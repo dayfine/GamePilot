@@ -8,9 +8,7 @@ let hard = 60.
 (* Closer to the line than this is on it. *)
 let on_line_s = 0.3
 let centre = Ground.columns / 2
-
-let free row c =
-  c >= 0 && c < Ground.columns && Array.get row c < blocked
+let free row c = c >= 0 && c < Ground.columns && Array.get row c < blocked
 
 (* The cells a path turned by [deg] runs through: straight on, the middle
    column; a mild turn leaves the near middle cell for the next far one; a hard
@@ -51,7 +49,9 @@ let hug ~rim (g : Ground.t) =
   if n 0 >= blocked then -.rim *. hard
   else if n 1 >= close || f 0 >= blocked then -.rim *. mild
   else if
-    n 1 < blocked && f 1 < blocked && n 2 < in_sight
+    n 1 < blocked
+    && f 1 < blocked
+    && n 2 < in_sight
     && (f 2 >= in_sight || n 2 >= blocked)
   then rim *. mild
   else 0.

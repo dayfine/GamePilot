@@ -220,15 +220,15 @@ type t = {
           ["wild": "flee_and_go"]: the camera tapped toward the landmark's
           target while the sticks play, with no stop. GamePilot's own. *)
   lanes : bool;
-      (** A plan's ["lanes": true] on timed sticks with
-          ["wild": "flee_and_go"], the camera at its top pitch: the sticks
-          turned to where the ground ahead is grass ({!Sv_readers.Ground_ahead})
-          and back onto their line. GamePilot's own. Default [false]. *)
+      (** A plan's ["lanes": true] on timed sticks with ["wild": "flee_and_go"],
+          the camera at its top pitch: the sticks turned to where the ground
+          ahead is grass ({!Sv_readers.Ground_ahead}) and back onto their line.
+          GamePilot's own. Default [false]. *)
   rim : float;
       (** A plan's ["rim": "right"] ([1.]) or ["left"] ([-1.]) with [lanes]: a
-          ledge's rim runs along that side, and the ground past it is a drop,
-          so the sticks never turn to that side around what is not grass.
-          Default [0.]: no rim. *)
+          ledge's rim runs along that side, and the ground past it is a drop, so
+          the sticks never turn to that side around what is not grass. Default
+          [0.]: no rim. *)
 }
 (** A walk event's args. *)
 

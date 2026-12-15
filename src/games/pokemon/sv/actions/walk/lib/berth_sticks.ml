@@ -10,10 +10,7 @@ type seen = {
 }
 
 type game_steps = {
-  race :
-    Wire.command list ->
-    turn:(t_ms:float -> seen -> bool) ->
-    stop option;
+  race : Wire.command list -> turn:(t_ms:float -> seen -> bool) -> stop option;
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
   now : unit -> float;
@@ -64,12 +61,7 @@ type state = {
   blind_until : float;
 }
 
-type setup = {
-  avoid : bool;
-  lanes : bool;
-  rim : float;
-  follow : follow option;
-}
+type setup = { avoid : bool; lanes : bool; rim : float; follow : follow option }
 
 (* The tap that brings the landmark to its target, when it is seen and off. *)
 let tap_for (f : follow) sightings =
@@ -79,7 +71,9 @@ let tap_for (f : follow) sightings =
       let off = Camera_aim.aim_x s - l.target_x in
       if abs off <= l.tolerance_px then None
       else
-        let right = if f.rate.right_moves_scene_left then off > 0 else off < 0 in
+        let right =
+          if f.rate.right_moves_scene_left then off > 0 else off < 0
+        in
         Some
           {
             side = (if right then 1. else -1.);
@@ -153,8 +147,7 @@ let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
   (w.want <> deg && t_ms -. start >= min_turn_ms) || Option.is_some w.tap
 
 let shares row =
-  String.concat " "
-    (List.map (Printf.sprintf "%.2f") (Array.to_list row))
+  String.concat " " (List.map (Printf.sprintf "%.2f") (Array.to_list row))
 
 let ground_text = function
   | Some (g : Sv_readers.Ground_ahead.t) ->
@@ -285,13 +278,7 @@ and finish setup steps moves ~hold_ms (state : state) w =
       play_from setup steps
         [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
         ~hold_ms:ms
-        {
-          state with
-          berth = w.berth;
-          deg = w.want;
-          tap = None;
-          tail_left = 0;
-        }
+        { state with berth = w.berth; deg = w.want; tap = None; tail_left = 0 }
   | _ -> Ok ()
 
 and after_stop setup steps moves ~hold_ms ~left state w = function

@@ -296,4 +296,16 @@ let walk ~where args =
       let+ stay_centred =
         Stay_centred_decode.stay_centred ~where args ~path ~until
       in
-      { by; recenter; path; until; wild; stay_centred; steer; wide_berth; follow; lanes; rim }
+      {
+        by;
+        recenter;
+        path;
+        until;
+        wild;
+        stay_centred;
+        steer;
+        wide_berth;
+        follow;
+        lanes;
+        rim;
+      }

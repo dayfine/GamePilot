@@ -7,7 +7,7 @@
 val turn :
   Wide_berth.t -> rim:float -> held:float -> Sv_readers.Ground_ahead.t -> float
 (** The turn to hold now: 0 with the way ahead clear and the walk on its line; a
-    turn back toward the line when that way is clear too; else the smallest
-    turn whose way is clear, on the side of the turn [held] now, or with none
-    held the side with more grass. With a [rim] (1. on the right, -1. on the
-    left) the walk follows it instead, its rock kept one cell to that side. *)
+    turn back toward the line when that way is clear too; else the smallest turn
+    whose way is clear, on the side of the turn [held] now, or with none held
+    the side with more grass. With a [rim] (1. on the right, -1. on the left)
+    the walk follows it instead, its rock kept one cell to that side. *)

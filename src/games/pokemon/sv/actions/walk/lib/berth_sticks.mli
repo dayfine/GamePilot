@@ -20,10 +20,7 @@ type seen = {
 (** What a frame of the race shows. *)
 
 type game_steps = {
-  race :
-    Wire.command list ->
-    turn:(t_ms:float -> seen -> bool) ->
-    stop option;
+  race : Wire.command list -> turn:(t_ms:float -> seen -> bool) -> stop option;
       (** Send the batch, calling [turn] with each overworld frame's sightings:
           [Some] when the battle menu showed or [turn] said to stop, [None] when
           the batch ran out. *)

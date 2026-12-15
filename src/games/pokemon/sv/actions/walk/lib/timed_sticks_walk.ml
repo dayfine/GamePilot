@@ -8,8 +8,8 @@ let blind steps moves =
   | presses -> steps.submit presses);
   Ok ()
 
-let play steps ~name ~by ~until ~wild ~wide_berth ?(lanes = false) ?(rim = 0.) ?follow
-    moves =
+let play steps ~name ~by ~until ~wild ~wide_berth ?(lanes = false) ?(rim = 0.)
+    ?follow moves =
   match (wild : Walk.wild) with
   | Fight None -> blind steps moves
   | Flee_and_go when wide_berth || lanes || Option.is_some follow ->

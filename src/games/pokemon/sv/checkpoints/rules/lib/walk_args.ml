@@ -199,7 +199,19 @@ let stay_centred_words = function
   | None -> []
 
 let to_string
-    { by; recenter; path; until; wild; stay_centred; steer; wide_berth = _; follow = _; lanes = _; rim = _ } =
+    {
+      by;
+      recenter;
+      path;
+      until;
+      wild;
+      stay_centred;
+      steer;
+      wide_berth = _;
+      follow = _;
+      lanes = _;
+      rim = _;
+    } =
   String.concat " "
     (("walk" :: travel_words by)
     @ recenter_words recenter @ path_words path @ until_words until

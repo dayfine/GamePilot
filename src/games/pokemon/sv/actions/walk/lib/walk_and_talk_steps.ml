@@ -288,8 +288,8 @@ let race_berth steps ?follow ~ground cs ~turn : Berth_sticks.stop option =
   in
   if steps.race_meadow ?follow ~ground cs ~stop then !stopped else None
 
-let berth_sticks_steps steps ?follow ?(ground = false) ~name ~by ~until ~wild
-    () : Berth_sticks.game_steps =
+let berth_sticks_steps steps ?follow ?(ground = false) ~name ~by ~until ~wild ()
+    : Berth_sticks.game_steps =
   {
     race = race_berth steps ?follow ~ground;
     check_interrupt =

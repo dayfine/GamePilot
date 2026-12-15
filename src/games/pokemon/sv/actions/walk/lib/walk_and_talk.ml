@@ -202,7 +202,19 @@ let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
 
 let walk_on steps ~name ~travel ~ends_on_foot
-    ({ by; recenter; path; until; wild; stay_centred; steer; wide_berth; follow; lanes; rim } :
+    ({
+       by;
+       recenter;
+       path;
+       until;
+       wild;
+       stay_centred;
+       steer;
+       wide_berth;
+       follow;
+       lanes;
+       rim;
+     } :
       Walk.t) =
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () =

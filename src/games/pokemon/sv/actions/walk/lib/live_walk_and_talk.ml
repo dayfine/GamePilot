@@ -169,16 +169,16 @@ let race_meadow_live ~picture ?follow ~ground cs ~stop =
       {
         Berth_sticks.pokemon = Meadow_pokemon.sightings m;
         landmark = seen m;
-        ground = (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
+        ground =
+          (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
       }
   in
   let lanes = if ground then Sv_readers.Ground_ahead.probes ~picture else [] in
-  let followed =
-    match watch with Some w -> w.probes | None -> []
-  in
+  let followed = match watch with Some w -> w.probes | None -> [] in
   Effects.with_probes
-    (Battle_menu.probes ~picture @ Meadow_pokemon.probes ~picture @ followed
-   @ lanes)
+    (Battle_menu.probes ~picture
+    @ Meadow_pokemon.probes ~picture
+    @ followed @ lanes)
     (fun () -> stopped (Effects.race cs ~stop))
 
 (* The corridor's probes only while a ["stay_centred"] walk's leg holds:
