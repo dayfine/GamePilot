@@ -177,10 +177,11 @@ module Action = struct
     | Box_withdraw of Transfer_zone.t
     | Pick_place_in_academy of { place : academy_place; max_presses : int }
 
-  let list_text label words =
-    match words with
+  let list_text label = function
     | [] -> ""
     | ws -> ", " ^ label ^ ": " ^ String.concat " " ws
+
+  let joined sep name items = String.concat sep (List.map name items)
 
   let titan_text ~phases ~ends ~double_phases ~unlocks ~moves =
     Printf.sprintf "titan_battle (%d phase%s, to the %s%s%s%s)" phases
@@ -199,7 +200,7 @@ module Action = struct
 
   let star_barrage_text ~steps ~lets_go_wait_ms ~end_wait_ms =
     Printf.sprintf "star_barrage (%s; wait %dms, end %dms)"
-      (String.concat ", " (List.map Barrage_step.to_string steps))
+      (joined ", " Barrage_step.to_string steps)
       lets_go_wait_ms end_wait_ms
 
   let box_text action (zone : Transfer_zone.t) =
@@ -212,10 +213,6 @@ module Action = struct
     Printf.sprintf
       "talk_refusing_choice (wait_for_talk %b, pass_on_no_talk %b, limit %dms)"
       wait_for_talk pass_on_no_talk limit_ms
-
-  let align_camera_text (landmark : Camera_aim.landmark) =
-    Printf.sprintf "align_camera (%s at x %d)" landmark.template
-      landmark.target_x
 
   let pick_place_in_academy_text place max_presses =
     Printf.sprintf "pick_place_in_academy %s (at most %d Downs)"
@@ -257,14 +254,13 @@ module Action = struct
     | Fly_to_overlapping_flypoint -> "fly_to_overlapping_flypoint"
     | Remember_moves { member; moves } ->
         Printf.sprintf "remember_moves (member %d: %s)" member
-          (String.concat ", " (List.map Remember_move.to_string moves))
+          (joined ", " Remember_move.to_string moves)
     | Lead_with { moves } ->
-        Printf.sprintf "lead_with (moves %s)"
-          (String.concat ", " (List.map Move_type.name moves))
+        Printf.sprintf "lead_with (moves %s)" (joined ", " Move_type.name moves)
     | Party_check { slots } ->
         Printf.sprintf "party_check (%s)"
-          (String.concat "; " (List.map party_slot_to_string slots))
-    | Align_camera { landmark } -> align_camera_text landmark
+          (joined "; " party_slot_to_string slots)
+    | Align_camera { landmark } -> "align_camera " ^ landmark.template
     | Mash_until_white_triangle { button; limit_ms } ->
         Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
           (button_name button) limit_ms
