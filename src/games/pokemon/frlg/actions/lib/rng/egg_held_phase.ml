@@ -252,10 +252,9 @@ let after_seed g t state ~seed ~loop =
       report g t state "missed";
       loop state
 
-(* GamePilot's own, with the saved histories: a held hit an earlier run
-   confirmed (its history holds the target's seed and advance) counts as this
-   run's [previously_hit_held_frame], so the next egg on the target seed
-   commits at once instead of waiting for another hatched hit. *)
+(* GamePilot's own, with the saved histories: when the held history holds the
+   target's seed and advance, the run starts as if this run had hit it, so the
+   next egg on the target seed commits at once. *)
 let resume_hit g t state =
   let hit (_, (s : H.state)) = s.seed = t.seed && s.advance = t.advance in
   if List.exists hit state.hist.held.entries then (
