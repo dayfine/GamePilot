@@ -168,7 +168,7 @@
       {
         "id": "over_the_brow",
         "kind": "walk",
-        "why": "No stop: the camera swung right and down to Station 1's huts and kept on them (by their stripes' colour) while running over the brow beside the boulder and down its right foot.",
+        "why": "No stop: the camera swung right and down to Station 1's huts and kept a little left of them (by their stripes' colour) while running over the brow beside the boulder, so the run comes down at the rock's foot every time: right of it is out of bounds (the fall's warp, runs 34 and 48).",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
@@ -203,7 +203,8 @@
             [0.0, 1.0, 0.0, 0.0, 2500]
           ],
           "wild": "flee_and_go",
-          "lanes": true
+          "lanes": true,
+          "rim": "left"
         }
       },
       {
@@ -264,7 +265,7 @@
           "area": {
             "x": 130,
             "y": 0,
-            "w": 980,
+            "w": 1200,
             "h": 620
           },
           "target_x": 330,

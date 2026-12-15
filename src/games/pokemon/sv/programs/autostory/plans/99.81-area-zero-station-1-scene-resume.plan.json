@@ -1,0 +1,43 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "20.04-area-zero-station-1, its last two events",
+    "notes": "One-off (2026-12-15): run testing-55 of 20.04 reached Station 1 and its story battle, then the capture feed stalled for 10 s and the run ended. This finishes the talk after the battle and checks the Station 1 pose, so the arrival can be saved. Not part of the story order."
+  },
+  "checkpoint": {
+    "id": "99.81-area-zero-station-1-scene-resume",
+    "title": "Area Zero: Station 1 scene, resumed after a lost capture feed",
+    "events": [
+      {
+        "id": "scene_over",
+        "kind": "mash_until_overworld",
+        "why": "The talk after the battle to its end.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "at_station_1",
+        "kind": "align_camera",
+        "why": "End check: the scene leaves the player before Research Station 1's wall and door, the same frame every time. A fall's warp ends at the river rocks instead and fails here.",
+        "args": {
+          "template": "area-zero-station-1-wall.png",
+          "area": {
+            "x": 130,
+            "y": 0,
+            "w": 1200,
+            "h": 620
+          },
+          "target_x": 330,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.8
+        }
+      }
+    ]
+  }
+}
