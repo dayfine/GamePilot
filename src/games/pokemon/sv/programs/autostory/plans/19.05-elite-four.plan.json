@@ -50,7 +50,7 @@
         "why": "Rika (Ground); Lv100 team, lead's moves in turn, a potion under 35% HP.",
         "args": {
           "confirm_intro": true,
-          "moves": [0, 2, 1],
+          "moves": [0, 2, 1, 3],
           "heal": [
             {
               "use": "hp",
@@ -88,7 +88,7 @@
         "why": "Poppy (Steel); Lv100 team, lead's moves in turn, a potion under 35% HP.",
         "args": {
           "confirm_intro": true,
-          "moves": [2, 1, 0],
+          "moves": [2, 1, 0, 3],
           "heal": [
             {
               "use": "hp",
@@ -126,7 +126,7 @@
         "why": "Larry (Flying); Lv100 team, lead's moves in turn, a potion under 35% HP.",
         "args": {
           "confirm_intro": true,
-          "moves": [2, 0, 1],
+          "moves": [2, 0, 1, 3],
           "heal": [
             {
               "use": "hp",
@@ -164,7 +164,7 @@
         "why": "Hassel (Dragon); Lv100 team, lead's moves in turn, a potion under 35% HP.",
         "args": {
           "confirm_intro": true,
-          "moves": [0, 2, 1],
+          "moves": [0, 2, 1, 3],
           "heal": [
             {
               "use": "hp",

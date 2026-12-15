@@ -64,7 +64,7 @@
         "why": "Nemona (Lv65-68); Azumarill leads: Play Rough, then Liquidation; a potion under 35% HP.",
         "args": {
           "confirm_intro": true,
-          "moves": [0, 2, 1],
+          "moves": [0, 2, 1, 3],
           "heal": [
             {
               "use": "hp",
