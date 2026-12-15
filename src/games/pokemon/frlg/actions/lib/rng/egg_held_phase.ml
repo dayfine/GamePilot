@@ -252,6 +252,19 @@ let after_seed g t state ~seed ~loop =
       report g t state "missed";
       loop state
 
+(* GamePilot's own, with the saved histories: a held hit an earlier run
+   confirmed (its history holds the target's seed and advance) counts as this
+   run's [previously_hit_held_frame], so the next egg on the target seed
+   commits at once instead of waiting for another hatched hit. *)
+let resume_hit g t state =
+  let hit (_, (s : H.state)) = s.seed = t.seed && s.advance = t.advance in
+  if List.exists hit state.hist.held.entries then (
+    g.log
+      "Egg RNG: an earlier run hit the target held frame; the next egg on the \
+       target seed commits.";
+    { state with previously_hit_held_frame = true })
+  else state
+
 (* Saving the histories is GamePilot's own: the fork keeps them in memory
    for one run. *)
 let run ?hist ?(save = ignore) g t calibrations ~max_resets =
@@ -266,7 +279,7 @@ let run ?hist ?(save = ignore) g t calibrations ~max_resets =
       | Ok (Pond_shiny, state) -> Ok (Shiny_at_pond, state)
       | Ok (Seed seed, state) -> after_seed g t state ~seed ~loop
   in
-  loop (start ~max_resets ?hist calibrations)
+  loop (resume_hit g t (start ~max_resets ?hist calibrations))
   |> Result.map (fun ((_, s) as r) ->
          save s.hist;
          r)

@@ -281,6 +281,28 @@ let test_resume_and_save () =
   check "the held hit saved"
     (match !saved with h :: _ -> h.held.entries <> [] | [] -> false)
 
+(* A saved held hit at the target: the first egg on the target seed commits,
+   with no hatched check before it. *)
+let test_resume_hit () =
+  let module EH = Frlg_rng.Egg_calibration_histories in
+  let at_target =
+    {
+      Frlg_rng.Rng_calibration_history.seed = target_seed;
+      advance = target_advance;
+    }
+  in
+  let hist = { (EH.make c0) with held = { entries = [ (c0, at_target) ] } } in
+  let calls = ref [] in
+  let g =
+    fake ~eggs:[ true ]
+      ~seeds:[ found target_seed ]
+      ~held_at:[ target_advance ] calls
+  in
+  (match P.run ~hist g (target ()) c0 ~max_resets:5 with
+  | Ok (P.Committed, state) -> check "one reset" (state.resets = 1)
+  | _ -> check "a saved hit commits on the first egg" false);
+  check "saved once" (List.filter (( = ) "save") !calls = [ "save" ])
+
 (* [label]'s value in a counter list. *)
 let value label items =
   List.find_map
@@ -372,4 +394,5 @@ let () =
   test_held_check ();
   test_run ();
   test_resume_and_save ();
+  test_resume_hit ();
   print_endline "egg_held_phase: ok"
