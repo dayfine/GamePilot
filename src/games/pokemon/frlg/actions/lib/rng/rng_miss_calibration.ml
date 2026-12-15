@@ -1,6 +1,7 @@
 (* Live RNG miss reporting and Switch auto-calibration, static/gift/wild;
-   misses feed the offset scores (Rng_offset_scores), GamePilot's own in place
-   of the fork's update_history. *)
+   misses are decided by the fork's update_history rule
+   (Rolling_calibrator.record) and their committed states feed the offset
+   scores (Rng_offset_scores), GamePilot's own. *)
 
 module R = Frlg_rng
 module MS = Frlg_rng.Rng_miss_search
@@ -106,9 +107,11 @@ let rolling ~calibrator ~used_boot_offset_ms ~used_ingame_offset
     ~used_csf_offset =
   { calibrator; used_boot_offset_ms; used_ingame_offset; used_csf_offset }
 
-(* The miss (the window's newest sample) as the history keeps it: its shifts,
-   and its candidates', from the offsets the attempt used. *)
-let history_miss (c : correction) state (est : R.Rolling_calibrator.estimate) =
+(* The misses a decision committed (the window's newest [attempts] samples),
+   oldest first, as the history keeps them: their shifts from the offsets the
+   attempt used. *)
+let history_misses (c : correction) state (est : R.Rolling_calibrator.estimate)
+    ~attempts =
   let boot_shift ms = ms -. float_of_int c.used_boot_offset_ms in
   let of_sample (s : R.Rolling_calibrator.sample) =
     {
@@ -121,7 +124,9 @@ let history_miss (c : correction) state (est : R.Rolling_calibrator.estimate) =
       window_size = est.sample_count;
     }
   in
-  List.nth_opt (R.Rolling_calibrator.samples state) 0 |> Option.map of_sample
+  R.Rolling_calibrator.samples state
+  |> List.filteri (fun i _ -> i < attempts)
+  |> List.rev_map of_sample
 
 let log_estimate ~log ~label (c : correction) state
     (est : R.Rolling_calibrator.estimate) =
@@ -143,17 +148,22 @@ let log_estimate ~log ~label (c : correction) state
        est.csf_offset
        (est.csf_offset -. c.used_csf_offset))
 
+(* Each committed miss joins the history; the last one carries the offsets'
+   change. *)
 let persist ~log ~label persistence (c : correction) state
-    (est : R.Rolling_calibrator.estimate) =
-  let save p miss =
+    (est : R.Rolling_calibrator.estimate) ~attempts =
+  let misses = history_misses c state est ~attempts in
+  let last = List.length misses - 1 in
+  let save p i miss =
+    let moved = i = last in
     persist_miss ~log ~label p
-      ~boot_delta_ms:(est.boot_offset_ms - c.used_boot_offset_ms)
-      ~ingame_delta:(est.ingame_offset - c.used_ingame_offset)
+      ~boot_delta_ms:
+        (if moved then est.boot_offset_ms - c.used_boot_offset_ms else 0)
+      ~ingame_delta:
+        (if moved then est.ingame_offset - c.used_ingame_offset else 0)
       miss
   in
-  Option.iter
-    (fun p -> Option.iter (save p) (history_miss c state est))
-    persistence;
+  Option.iter (fun p -> List.iteri (save p) misses) persistence;
   if est.csf_offset <> c.used_csf_offset then
     persist_csf ~log ~label persistence est.csf_offset
 
@@ -191,8 +201,29 @@ let locked_parity = function
       in
       Option.bind entry (fun e -> C.locked_parity e p.press_sequence)
 
-(* Every hit joins the offset scores; the next offsets are their best. The
-   landing joins the console's parity record (GamePilot's own, see
+(* A tie: the miss waits as uncertain, the offsets stay. *)
+let log_tie ~log ~label state =
+  log
+    (Printf.sprintf
+       "%s: More than 1 possible advances value hit (%d uncertain attempt(s)); \
+        offsets unchanged."
+       label
+       (R.Rolling_calibrator.uncertain_count state))
+
+let commit ~log ~label ~persistence (c : correction) hits state est ~attempts =
+  if attempts > 1 then
+    log
+      (Printf.sprintf "%s: hits from the previous %d attempt(s) decided." label
+         attempts);
+  persist_landing ~log ~label persistence hits;
+  log_estimate ~log ~label c state est;
+  persist ~log ~label persistence c state est ~attempts;
+  (state, Some est)
+
+(* The fork's update_history (Rolling_calibrator.record): a miss of several
+   in-game offsets moves the aim only when one repeats across attempts; its
+   committed states join the offset scores and the next offsets are their best.
+   The landing joins the console's parity record (GamePilot's own, see
    Landing_parity). *)
 let record ~log ~label ~persistence (c : correction) hits =
   match
@@ -201,12 +232,12 @@ let record ~log ~label ~persistence (c : correction) hits =
       ~used_ingame_offset:c.used_ingame_offset
       ~used_csf_offset:c.used_csf_offset ~hits:(List.map deltas hits)
   with
-  | None -> (c.calibrator, None)
-  | Some (state, est) ->
-      persist_landing ~log ~label persistence hits;
-      log_estimate ~log ~label c state est;
-      persist ~log ~label persistence c state est;
-      (state, Some est)
+  | Nothing_matched -> (c.calibrator, None)
+  | Tied state ->
+      log_tie ~log ~label state;
+      (state, None)
+  | Updated { state; estimate; attempts } ->
+      commit ~log ~label ~persistence c hits state estimate ~attempts
 
 type decision =
   | Undetermined
