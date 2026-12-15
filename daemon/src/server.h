@@ -82,6 +82,8 @@ struct ServerOptions {
   std::string run_folder;
   RecordMode record = RecordMode::kOff;  // record frames into run_folder/frames
   std::int64_t record_max_bytes = 0;     // hard byte cap on frames; 0 = none
+  double record_every_ms = 1000;         // a recorded frame this often
+  int record_width = 640;                // and this wide
   double record_input_tail_ms = 5000;    // kOnInput: tail after last input
   double record_lease_idle_ms = 300000;  // kOnInput: max idle while leased
   KeepAwakeOptions keepawake;
