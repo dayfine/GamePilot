@@ -46,16 +46,27 @@ val make :
     [total_ms] after the glider's press, and each of [turns] (none by default) a
     heading after [pre_ms], before [total_ms] and after the turn before it. *)
 
-val moves : t -> Walk_args.stick_move list
-(** The glide's timed stick moves after the turn: [pre_ms] neutral, the jump,
-    the glider's press at [open_ms], the stick at full tilt toward the face or
-    the last turn's heading (from the camera at [face_deg]) to [total_ms]. A
-    move ends at each press's start and end and at each turn. *)
+val moves : ?camera_deg:float -> t -> Walk_args.stick_move list
+(** The glide's timed stick moves: [pre_ms] neutral, the jump, the glider's
+    press at [open_ms], then full tilt toward the face or the last turn's
+    heading, seen from the camera at [camera_deg] ([face_deg] by default), to
+    [total_ms]. *)
+
+val steer : face:float -> float -> float * float
+(** [steer ~face heading]: the left stick at full tilt toward the compass
+    [heading] seen from a camera at compass [face] (straight on is (0, 1)). *)
+
+val mount : Walk_args.t
+(** A ride with no legs: on Koraidon or Miraidon, the camera left as it is. *)
+
+val fly : camera_deg:float -> t -> Walk_args.t
+(** {!moves} from the camera at [camera_deg] as [timed_sticks] that fail on a
+    wild battle ([Abort]): a glide cannot resume in the air. The stick points
+    each heading from where the camera looks, so the camera need not turn. *)
 
 val walks : t -> Walk_args.t * Walk_args.t
-(** The two walks it plays: the turn (a ride's [[face_deg, 0]] leg), then
-    {!moves} as [timed_sticks] that fail on a wild battle ([Abort]): a glide
-    cannot resume in the air. *)
+(** The turn (a ride's [[face_deg, 0]] leg), then {!fly} from [face_deg]: the
+    glide with the camera turned first. *)
 
 val to_string : t -> string
 (** ["glide face 159 (pre 100ms, open 884ms, total 12434ms, turns 141 at 600ms,

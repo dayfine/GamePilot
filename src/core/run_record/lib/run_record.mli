@@ -33,6 +33,7 @@ val run_log : t -> (string -> unit) * (unit -> unit)
 (** A logger to stdout and story.log, and what closes it. *)
 
 val copy_file : src:string -> dst:string -> unit
+(** Copies binary file [src] to [dst], overwriting [dst] if present. *)
 
 val modes : string list
 (** The modes a folder's name may end in: testing, verification, from-event,
@@ -44,9 +45,15 @@ val parse_name : string -> (string * string) option
 
 (** What ran: a series' run, the pre-flight, one checkpoint, a one-shot program,
     the Switch's bring-up checks. *)
-type kind = Checkpoints | Checkpoint | Program | Preflight | Bring_up
+type kind =
+  | Checkpoints  (** A checkpoint series run. *)
+  | Checkpoint  (** A single checkpoint run. *)
+  | Program  (** A one-shot program run. *)
+  | Preflight  (** A pre-flight save check. *)
+  | Bring_up  (** Switch bring-up verification checks. *)
 
 val kind_name : kind -> string
+(** Wire/JSON name for a {!kind} (e.g. ["checkpoints"], ["program"]). *)
 
 type info = {
   kind : kind;
@@ -130,7 +137,10 @@ val finish : runs_dir:string -> run -> summary:string -> ending -> unit
     folder's kept files copied to the kept folder and the runs folder's cleanup
     when it is due ({!Runs_gc.after_run}), which never fail the run. *)
 
-type save = Frame | State
+(** Artifact saved on failure. *)
+type save =
+  | Frame  (** A PNG screenshot of the current frame. *)
+  | State  (** An emulator save-state snapshot. *)
 
 val failure_saves : save_states:bool -> (string * save) list
 (** What a failed run saves in its folder: failure.png, the frame, and

@@ -74,7 +74,8 @@ let steer ~face heading =
 let move ~jump (x, y) hold_ms : Walk_args.stick_move =
   { x; y; right_stick = (0., 0.); hold_ms; jump; dash = false }
 
-let moves ({ face_deg; pre_ms; open_ms; total_ms; turns } as g) =
+let moves ?camera_deg ({ face_deg; pre_ms; open_ms; total_ms; turns } as g) =
+  let camera = Option.value camera_deg ~default:face_deg in
   let jump_end = pre_ms + jump_ms and open_end = open_ms + open_press_ms in
   let cuts =
     List.sort_uniq Int.compare
@@ -87,17 +88,22 @@ let moves ({ face_deg; pre_ms; open_ms; total_ms; turns } as g) =
   let rec go = function
     | a :: (b :: _ as rest) ->
         let stick =
-          if a < pre_ms then (0., 0.) else steer ~face:face_deg (heading_at g a)
+          if a < pre_ms then (0., 0.) else steer ~face:camera (heading_at g a)
         in
         move ~jump:(pressed a) stick (b - a) :: go rest
     | [ _ ] | [] -> []
   in
   go cuts
 
+let ride = { Walk_args.default with by = Ride }
+let mount = { ride with path = Legs [] }
+
+let fly ~camera_deg g =
+  { ride with path = Timed_sticks (moves ~camera_deg g); wild = Abort }
+
 let walks g =
-  let ride = { Walk_args.default with by = Ride } in
   ( { ride with path = Legs [ { angle_deg = g.face_deg; walk_ms = 0 } ] },
-    { ride with path = Timed_sticks (moves g); wild = Abort } )
+    fly ~camera_deg:g.face_deg g )
 
 let turn_to_string { at_ms; heading_deg } =
   Printf.sprintf "%.0f at %dms" heading_deg at_ms

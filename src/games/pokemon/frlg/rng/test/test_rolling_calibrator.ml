@@ -14,8 +14,8 @@ let check_eq ~show name expected actual =
     exit 1)
 
 let expect_accepted name = function
-  | Some (state, estimate) -> (state, estimate)
-  | None ->
+  | Rolling_calibrator.Updated { state; estimate; _ } -> (state, estimate)
+  | Nothing_matched | Tied _ ->
       Printf.eprintf "FAIL %s: no estimate\n%!" name;
       exit 1
 
@@ -470,7 +470,73 @@ let test_advances_radius () =
   check_eq ~show:string_of_int "advances radius" 1024
     Rolling_calibrator.advances_radius
 
+(* One miss of several states, each [(seed_delta_frames, advance_delta)], at
+   offsets 0 / 0: a state's implied in-game offset is [-advance_delta]. *)
+let record_cloud cal hits =
+  Rolling_calibrator.record cal ~used_boot_offset_ms:0 ~used_ingame_offset:0
+    ~used_csf_offset:0.0 ~hits
+
+let expect_tied name = function
+  | Rolling_calibrator.Tied state -> state
+  | Nothing_matched | Updated _ ->
+      Printf.eprintf "FAIL %s: expected a tie\n%!" name;
+      exit 1
+
+(* The fork's update_history: two ambiguous misses whose clouds meet at two
+   offsets by chance (100 and 500) tie, and nothing moves. *)
+let test_chance_clouds_tie () =
+  let show = string_of_int in
+  let cal =
+    record_cloud Rolling_calibrator.empty [ (0, -100); (1, -500) ]
+    |> expect_tied "first cloud"
+  in
+  check_eq ~show "first cloud held" 1 (Rolling_calibrator.uncertain_count cal);
+  let cal =
+    record_cloud cal [ (0, -101); (1, -500); (0, -900) ]
+    |> expect_tied "second cloud"
+  in
+  check_eq ~show "both clouds held" 2 (Rolling_calibrator.uncertain_count cal);
+  check_eq ~show "nothing scored" 0
+    (List.length (Rng_offset_scores.misses (Rolling_calibrator.scores cal)));
+  check_eq ~show "window empty" 0 (Rolling_calibrator.count cal)
+
+(* An offset a third miss repeats wins: every held miss commits its state
+   nearest it, and the aim moves there. *)
+let test_repeated_offset_moves () =
+  let show = string_of_int in
+  let cal =
+    record_cloud Rolling_calibrator.empty [ (0, -100); (1, -500) ]
+    |> expect_tied "first"
+  in
+  let cal =
+    record_cloud cal [ (0, -101); (1, -500); (0, -900) ] |> expect_tied "second"
+  in
+  match record_cloud cal [ (1, -500); (0, -1300) ] with
+  | Rolling_calibrator.Updated { state; estimate; attempts } ->
+      check_eq ~show "attempts decided" 3 attempts;
+      check_eq ~show "uncertain cleared" 0
+        (Rolling_calibrator.uncertain_count state);
+      check_eq ~show "window" 3 estimate.sample_count;
+      check_eq ~show "in-game moved to the repeat" 500 estimate.ingame_offset;
+      check_eq ~show "boot a frame earlier" (-17) estimate.boot_offset_ms
+  | Nothing_matched | Tied _ ->
+      Printf.eprintf "FAIL repeated offset: not decided\n%!";
+      exit 1
+
+(* One in-game offset, whatever the seeds: decided at once, as the fork. *)
+let test_one_offset_decides () =
+  match record_cloud Rolling_calibrator.empty [ (0, -40); (1, -40) ] with
+  | Rolling_calibrator.Updated { estimate; attempts; _ } ->
+      check_eq ~show:string_of_int "one attempt" 1 attempts;
+      check_eq ~show:string_of_int "in-game" 40 estimate.ingame_offset
+  | Nothing_matched | Tied _ ->
+      Printf.eprintf "FAIL one offset: not decided\n%!";
+      exit 1
+
 let () =
+  test_chance_clouds_tie ();
+  test_repeated_offset_moves ();
+  test_one_offset_decides ();
   test_advances_radius ();
   test_jitter_spike_ignored ();
   test_window_cap_at_10 ();

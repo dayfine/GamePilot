@@ -1,4 +1,4 @@
-# Wire protocol v1.29
+# Wire protocol v1.30
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -39,6 +39,11 @@ the share of a box's pixels passing a test of linear channel comparisons per row
 and `core.find@1`, blobs found by the fork's fixed pipeline (colour filter, waterfill, size filter,
 scores) (`46-subscribe.line_shares_find.request.json`, `47-frame.line_shares_find.notification.json`).
 `hello` lists both. A v1.12 program never subscribes them.
+v1.30 adds `space` and `ground` to `core.find@1` (`76-subscribe.find_hsv_ground.request.json`), both
+optional and GamePilot's own, for objects that stand on plain ground (wild Pokémon on a meadow):
+`space` `"hsv"` reads every range as the pixel's hue, saturation and value, and `ground` asks for
+each blob's `ground`, the share of the ring around its box that is ground-coloured. A v1.29 program
+sends neither.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one
@@ -154,7 +159,7 @@ size) every v1.1 message means the same in v1.2.
 | `backend.load_state` | `path` (a save state file; the daemon passes it to the backend unread) | `seq` after loading, the new `load` |
 | `backend.reset` | {} | `seq` after the reset, the new `load`: the machine restarts as from its power switch and boots from its cartridge save, held at its first frame until the next `submit` (or `cancel`), so that batch starts on the reset's frame (mGBA: the core's reset) |
 | `probe.upload_template` | `png`: a PNG file, base64 | `template`: the lowercase hex SHA-256 of the PNG bytes |
-| `subscribe` | `probes`: list of {`id`, `kind`, `box`, `delivery`, and `template` (and optionally `ink`, and with it `skip_seams`) for `core.template_match@1`, `template` for `core.template_ncc@1`, `min` and `max` for `core.color_count@1`, `test` for `core.line_shares@1`, `filters`, `min_area` and the optional `max_area`, `min_size`, `max_size`, `margin`, `template`, `shape`, `masked` for `core.find@1`} | `subscribed`: ids |
+| `subscribe` | `probes`: list of {`id`, `kind`, `box`, `delivery`, and `template` (and optionally `ink`, and with it `skip_seams`) for `core.template_match@1`, `template` for `core.template_ncc@1`, `min` and `max` for `core.color_count@1`, `test` for `core.line_shares@1`, `filters`, `min_area` and the optional `max_area`, `min_size`, `max_size`, `margin`, `template`, `shape`, `masked`, `space`, `ground` for `core.find@1`} | `subscribed`: ids |
 | `unsubscribe` | `ids`: probe ids | `unsubscribed`: the ids that were subscribed, now removed (others are ignored) |
 | `submit` | `batch_id`, optional `start_at_t_ms` (>= 0, absolute time on the daemon clock), `commands`: list of {`press`: buttons, optional `left_stick` and `right_stick`, `hold_ms`, `cooldown_ms`} or {`wait_ms`} | `batch_id`, `start_seq` |
 | `cancel` | {} or {`then`: {`batch_id`, `commands`}} | `released_seq`: drops queued commands and releases all buttons; with `then` (v1.15), releases none and runs that batch in their place, its `batch_done` as a submit's |
@@ -335,7 +340,7 @@ decodes it by kind, not by shape.
 | `core.line_shares@1` | `rows`, `columns`: the share of each row's and each column's pixels passing a test |
 | `core.gray_pixels@1` | `width`, `height`, `pixels`: the box's pixels in game pixels as 8-bit grayscale, row by row, base64 |
 | `core.motion_flow@1` | `dx`, `dy`, `speed`, `div`, `response`, `coherence`, `dt_ms`, optional `cells`: grid phase-correlation optical flow |
-| `core.find@1` | `blobs`: list of {`filter`, `x`, `y`, `w`, `h`, `fill`, and `stray`, `score`, `overlap` when asked} |
+| `core.find@1` | `blobs`: list of {`filter`, `x`, `y`, `w`, `h`, `fill`, and `stray`, `score`, `overlap`, `ground` when asked} |
 
 `core.template_match@1` takes the template in game pixels (a GBA tile is 8x8 whatever the capture).
 The daemon scales it to the frame by the viewport's pixels per game pixel (each axis: viewport size in
@@ -441,6 +446,15 @@ filter order, so a reader filters by size to keep the list short.
   pixels of the picture (not normalized: the fork's size tests are in pixels, and a fraction would
   round a 26-pixel width to 25.99), rounded to 1e-3. `fill`: its pixels over its box's
   (`WaterfillObject::area_ratio`).
+- `space` (v1.30, `"rgb"` or `"hsv"`, default `"rgb"`): with `"hsv"`, each range's `min` and `max`
+  are [h, s, v] of the pixel as OpenCV's 8-bit `COLOR_BGR2HSV` gives them (h 0..179, s and v
+  0..255), so one range can follow a colour through light and shade. It applies to `filters` and to
+  `ground`'s; `template` and `shape` scores are of the frame's own colours either way.
+- `ground` (v1.30, {`filters`, `margin`}: a non-empty list of ranges and game pixels, at least 1,
+  scaled by the height and rounded): `ground`, the share of the ring around the blob's box (the box
+  grown by the margin, clipped to the probe's box, less the box itself) whose pixels are in one of
+  those ranges, rounded to 1e-6; 0 when clipping leaves no ring. A blob standing on the ground
+  scores near 1, the same colour on a rock or a person near 0.
 - `margin` (game pixels, scaled by the height and rounded): `stray`, the filter's pixels within
   that margin around the blob's box (inside the probe's box) that are not the blob's, over the blob's
   pixels (AdvanceArrowDetector's stray share, `PokemonLZA_StoryDialogDetector.cpp`).

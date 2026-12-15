@@ -3,8 +3,9 @@
     the daemon clock, and a stop the daemon asked for. {!Session} answers the
     effects from it. *)
 
+(** One event delivered by {!transport.recv}. *)
 type event =
-  | Message of Wire.message
+  | Message of Wire.message  (** A decoded JSON-RPC message from the daemon. *)
   | Idle  (** nothing arrived for a while; lets [await] check the wall clock *)
   | Closed of string  (** no more messages, with the reason *)
 
@@ -14,8 +15,10 @@ type transport = {
   wall_ms : unit -> float;
       (** local clock; only used when frames stop arriving *)
 }
+(** Low-level message transport (TCP socket or replay log) backing a session. *)
 
 exception Protocol_error of string
+(** Raised when the daemon sends a malformed or unexpected protocol message. *)
 
 type t = {
   transport : transport;
@@ -47,8 +50,10 @@ type t = {
   mutable lease_take_over : bool;
       (** every [lease.acquire] takes the lease from another holder (v1.28) *)
 }
+(** Mutable client-side state for one daemon connection. *)
 
 val create : transport -> t
+(** Creates a fresh connection state over [transport]. *)
 
 val protocol_error : ('a, unit, string, 'b) format4 -> 'a
 (** Raises {!Protocol_error} with the formatted message. *)

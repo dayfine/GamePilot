@@ -1,9 +1,9 @@
 {
-  "note": "Each glide of the user's hand drives (15.03-15.08: the fifth drive, console A, Scarlet, 2026-12-13; area_two: the first drive past the ruins, 2026-12-12) from 100 ms before its first B to its landing: the wire log's sticks as a walk's timed_sticks ([x, y, ms] or [x, y, right x, right y, ms], tilts to 0.05), and the camera's compass heading read off the frames' minimaps ([ms, deg], straight between points).",
+  "note": "Each glide of the user's hand drives (15.03-15.04: the fifth drive, console A, Scarlet, 2026-12-13; area_two: the first drive past the ruins, 2026-12-12) from 100 ms before its first B to its landing: the wire log's sticks as a walk's timed_sticks ([x, y, ms] or [x, y, right x, right y, ms], tilts to 0.05), and the camera's compass heading read off the frames' minimaps ([ms, deg], straight between points).",
   "glides": [
     {
       "name": "lamp",
-      "plan": "15.03-glide-to-glaseado-trainer",
+      "plan": "15.02-to-glaseado-ridge-corner",
       "event": "lamp_glide",
       "camera": [
         [0, 159],
@@ -152,7 +152,7 @@
     },
     {
       "name": "corner",
-      "plan": "15.05-glide-to-glaseado-high-point",
+      "plan": "15.03-to-glaseado-watchtower-top",
       "event": "corner_glide",
       "camera": [
         [0, 69]
@@ -297,11 +297,13 @@
         [-0.05, 1.0, 62],
         [-0.1, 1.0, 66],
         [-0.05, 0.9, 14]
-      ]
+      ],
+      "console_turn_deg": 6,
+      "console_turn_why": "the plan's face 67 against the hand's 61: on console face 61 tracked 54 deg, 72 tracked 74, the corner-to-high-point line is 66 (12-14)"
     },
     {
       "name": "high_point",
-      "plan": "15.06-glide-to-watchtower-foot",
+      "plan": "15.03-to-glaseado-watchtower-top",
       "event": "high_point_glide",
       "camera": [
         [0, 72]
@@ -397,7 +399,7 @@
     },
     {
       "name": "tower_top",
-      "plan": "15.08-glide-to-area-one-center",
+      "plan": "15.04-glide-to-area-one-center",
       "event": "tower_glide",
       "camera": [
         [0, 88]
@@ -476,7 +478,7 @@
     },
     {
       "name": "area_two",
-      "plan": "15.10-climb-glide-to-area-two-center",
+      "plan": "15.06-climb-glide-to-area-two-center",
       "event": "glide_to_pad",
       "camera": [
         [0, 134.2],

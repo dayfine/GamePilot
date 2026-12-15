@@ -55,12 +55,12 @@ let rec collect_loop ~log ~quiet ~in_spot left acc =
         collect_loop ~log ~quiet:q' ~in_spot:spot' (left - 1) acc'
 
 let collect ~log ~picture () =
-  ignore
-    (Effects.subscribe
-       (Bdsp_readers.Underground_screen.probes ~picture
-       @ Bdsp_readers.Dig_result_reader.probes ~picture)
-      : string list);
-  ignore
-    (Effects.await ~timeout_ms:cfg.enter_timeout_ms post_dig_ui_active
-      : Effects.awaited);
-  collect_loop ~log ~quiet:0 ~in_spot:false cfg.max_presses []
+  let probes =
+    Bdsp_readers.Underground_screen.probes ~picture
+    @ Bdsp_readers.Dig_result_reader.probes ~picture
+  in
+  Effects.with_probes probes (fun () ->
+      ignore
+        (Effects.await ~timeout_ms:cfg.enter_timeout_ms post_dig_ui_active
+          : Effects.awaited);
+      collect_loop ~log ~quiet:0 ~in_spot:false cfg.max_presses [])

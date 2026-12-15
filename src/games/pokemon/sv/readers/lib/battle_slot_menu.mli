@@ -40,8 +40,8 @@ val read : ?greyed:int list -> layout -> Effects.measurements -> int option
     the rest as [unread_rows_need_steady] says. [greyed]: slots whose move is
     out of PP; slot 0 among them may be merely dim and lightly textured. *)
 
-val without_cursor : layout -> Effects.measurements -> greyed:int -> bool
-(** [true] when the cursor sits on the [greyed] slot (its move out of PP): that
-    slot a row or merely dim and lightly textured, every other an unselected row
-    (navy, or dark and even with [dark_even_rows]), and [slot 0] as {!read}
-    asks. *)
+val without_cursor : layout -> Effects.measurements -> greyed:int list -> bool
+(** [true] when no row is yellow because the cursor sits on one of the [greyed]
+    slots (their moves out of PP): each of those a row or merely dim and lightly
+    textured, every other an unselected row (navy, or dark and even with
+    [dark_even_rows]), and [slot 0] as {!read} asks. *)

@@ -10,10 +10,10 @@
     arithmetic is exact unsigned 32-bit as in the C++. *)
 
 type state = { s0 : int; s1 : int; s2 : int; s3 : int }
-(** [Xorshift128State]: four 32-bit words. *)
+(** Four 32-bit state words. *)
 
 val state_to_string : state -> string
-(** ["[0x0000000a, 0x...,  0x..., 0x...]"], as [Xorshift128State::to_string]. *)
+(** Formats the four words as ["[0x0000000a, 0x...,  0x..., 0x...]"]. *)
 
 val state_of_seed_pair : int64 -> int64 -> state
 (** [seed0] gives [s0] (high half) and [s1], [seed1] gives [s2] and [s3]. *)

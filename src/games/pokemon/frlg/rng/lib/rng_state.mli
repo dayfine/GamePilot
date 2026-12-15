@@ -1,10 +1,8 @@
 (** The window of six consecutive LCG states one Pokemon is generated from, at a
     known initial seed and advance.
 
-    Port of [AdvRngState], [AdvRngMethod], [rngstate_from_internal_state],
-    [rngstate_from_seed] and [advance_rng_state] in the fork's
-    [Pokemon/Pokemon_AdvRng.{h,cpp}]. {!of_seed} jumps with {!Lcg.jump} where
-    the C++ steps one by one; the states are the same. *)
+    Ported from the fork's [Pokemon/Pokemon_AdvRng.{h,cpp}]. {!of_seed} jumps
+    with {!Lcg.jump} where the C++ steps one by one; the states are the same. *)
 
 type rng_method =
   | Method1
@@ -12,9 +10,9 @@ type rng_method =
   | Method3
   | Method4
   | Any
-      (** [AdvRngMethod]: which of the states after the PID hold the IVs. The
-          searches try [Method1], [Method2] and [Method4]; [Method3] and [Any]
-          only appear as filters (and [Any] as a searcher's starting method). *)
+      (** Which of the states after the PID hold the IVs. The searches try
+          [Method1], [Method2] and [Method4]; [Method3] and [Any] only appear as
+          filters (and [Any] as a searcher's starting method). *)
 
 type t = {
   seed : int;  (** The 16-bit initial seed. *)

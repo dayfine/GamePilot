@@ -37,6 +37,9 @@ let play_timed_sticks steps ~name ~by ~until ~wild moves =
   | Fight (Some _) | Flee | Abort ->
       Timed_sticks.play (timed_sticks_steps steps ~name ~by ~until ~wild) moves
 
+let camera_heading steps ~name =
+  Steered_legs.camera_heading (turn_steps steps ~name)
+
 let leg_face steps ~name ~wild (first : Walk.leg) () =
   retry_on_wild_battle steps ~name ~wild (fun () ->
       face_heading steps ~name ~heading_deg:first.angle_deg)
@@ -180,7 +183,18 @@ let steady_steps steps ~map : Steady_ride.game_steps =
           (steps.read_screen ()).north);
   }
 
-let play_path steps ~name ~by ~until ~wild ~stay_centred = function
+let play_steered steps ~name ~by ~until ~wild legs =
+  match (legs : Walk.leg list) with
+  | [] -> Ok ()
+  | first :: _ ->
+      let* camera_deg =
+        camera_heading steps ~name ~fallback_deg:first.angle_deg
+      in
+      play_timed_sticks steps ~name ~by ~until ~wild
+        (Steered_legs.moves legs ~camera_deg)
+
+let play_path steps ~name ~by ~until ~wild ~stay_centred ~steer = function
+  | Walk.Legs legs when steer -> play_steered steps ~name ~by ~until ~wild legs
   | Walk.Legs legs -> play_legs steps ~name ~by ~until ~wild ~stay_centred legs
   | Walk.Route { map; start; waypoints; dash_from_px; start_unread; ride_speed }
     ->
@@ -199,9 +213,9 @@ let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
 
 let walk_on steps ~name ~travel ~ends_on_foot
-    ({ by; recenter; path; until; wild; stay_centred } : Walk.t) =
+    ({ by; recenter; path; until; wild; stay_centred; steer } : Walk.t) =
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
-  let* () = play_path steps ~name ~by ~until ~wild ~stay_centred path in
+  let* () = play_path steps ~name ~by ~until ~wild ~stay_centred ~steer path in
   let* () = Walk_end.finish (end_steps steps ~name ~wild) until in
   (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)
   let after : Walk.travel =

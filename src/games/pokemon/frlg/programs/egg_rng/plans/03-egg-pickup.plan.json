@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "03-egg-pickup",
+    "title": "Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check",
+    "start": {
+      "map": "FourIsland",
+      "tiles": [
+        [16, 14]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "egg_pickup",
+        "time_limit_s": 30000,
+        "kind": "game_action",
+        "action": "egg_rng",
+        "args": {
+          "phase": "pickup",
+          "compatibility": "low",
+          "egg_species": "squirtle",
+          "rare_candies": 10,
+          "parent_a_ivs": [31, 26, 22, 28, 29, 29],
+          "parent_b_ivs": [25, 5, 4, 13, 3, 25],
+          "attempts": 10
+        },
+        "why": "The same egg as 02 (the search is deterministic): reset, Start menu held for the in-game wait, the man's five lines and the timed YES, then the bike back and forth until it hatches (45 min at most) and the star on Summary; a plain egg resets."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Boots 02-egg-held's save: facing the Day Care man, the egg held. Bicycle on Select, one free party slot, sound Mono, button mode Help. Each attempt hatches the egg, minutes each; no shiny after many attempts means 02 missed its held advance: redo 01 from the drop-off."
+  }
+}

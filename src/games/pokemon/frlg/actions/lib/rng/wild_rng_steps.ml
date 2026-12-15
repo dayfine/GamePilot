@@ -153,24 +153,21 @@ let rng_target_of_wild (tgt : WT.t) : Cal.rng_target =
     adapt_policy = Fun.id;
   }
 
-let report_wild_miss ~log ~label (plan : P.t) ~target ~is_switch ?persistence
-    ~encounter ~species correction observation =
-  let timing : Rng_miss_calibration.target =
-    {
-      seeds = plan.seeds;
-      seed_shift = plan.seed_shift;
-      seed = target.Cal.seed;
-      delay_ms = target.table_delay_ms;
-      advance = target.advance;
-    }
-  in
-  let persistence = if is_switch then persistence else None in
-  Rng_miss_calibration.report_and_calibrate ~log ~label ~species ~encounter
-    ~target:timing ?persistence correction observation
+let miss_target (plan : P.t) (target : Cal.rng_target) :
+    Rng_miss_calibration.target =
+  {
+    seeds = plan.seeds;
+    seed_shift = plan.seed_shift;
+    seed = target.seed;
+    delay_ms = target.table_delay_ms;
+    advance = target.advance;
+  }
 
-let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label ~slot:_
-    ~(target : Cal.rng_target) ~calibrator ~used_boot_offset_ms
-    ~used_ingame_offset ~used_csf_offset
+(* The fork's WildRng: refine_calibration_with_rare_candy with MAX_RARE_CANDIES
+   on the caught Pokémon. *)
+let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence
+    ?(max_rare_candies = 0) ~label ~slot ~(target : Cal.rng_target) ~calibrator
+    ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
     (miss : Rng_miss_calibration.summary_miss) =
   let species = Option.value ~default:plan.species miss.species in
   match P.slots plan with
@@ -181,15 +178,17 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label ~slot:_
       let encounter : Rng_miss_calibration.encounter =
         Wild { slots; super_rod = plan.encounter_method = P.Super_rod }
       in
-      let correction : Rng_miss_calibration.correction =
-        Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
-          ~used_ingame_offset ~used_csf_offset
-      in
-      report_wild_miss ~log ~label plan ~target ~is_switch ?persistence
-        ~encounter ~species correction miss.observation
+      let persistence = if is_switch then persistence else None in
+      Rng_candy_refinement.calibrate ~log ~label ~species ~encounter
+        ~target:(miss_target plan target) ?persistence
+        ?candies:
+          (Rng_candy_refinement.live ~log ~species ~max_rare_candies ~slot)
+        (Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
+           ~used_ingame_offset ~used_csf_offset)
+        miss.observation
 
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
-    (plan : P.t) (tgt : WT.t) : Wild_rng.game_steps =
+    ?max_rare_candies (plan : P.t) (tgt : WT.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
   let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
@@ -221,5 +220,6 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
         find_encounter ~log ~reset_mode ~encounter_method:plan.encounter_method
           ~fishing_resets:(ref 0);
       reset_mode;
-      calibrate_miss = calibrate_wild_miss ~log plan ~is_switch ?persistence;
+      calibrate_miss =
+        calibrate_wild_miss ~log plan ~is_switch ?persistence ?max_rare_candies;
     }

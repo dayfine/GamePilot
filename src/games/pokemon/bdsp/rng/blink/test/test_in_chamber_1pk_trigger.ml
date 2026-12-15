@@ -1,3 +1,5 @@
+(* Tests in-chamber single-Pokemon blink RNG trigger timing and advance prediction. *)
+
 module EBR = Bdsp_readers.Eye_blink_reader
 module BM = Bdsp_rng.Blink_model
 module SE = Bdsp_rng.Static_encounter

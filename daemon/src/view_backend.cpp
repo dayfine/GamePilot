@@ -48,6 +48,7 @@ ViewBackend::ViewBackend(std::unique_ptr<FrameSource> source,
 
 ViewBackend::~ViewBackend() {
   stop_.store(true);
+  source_->stop();
   capture_thread_.join();
 }
 

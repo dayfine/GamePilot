@@ -129,6 +129,7 @@ function createWatchEnv(opts = {}) {
   reg("probe-filter");
   reg("probe-prefixes");
   reg("probe-table");
+  const probesBtn = reg("view-probes");
   reg("side-backdrop");
   reg("side-toggle");
   reg("side-hub");
@@ -253,6 +254,7 @@ function createWatchEnv(opts = {}) {
     overlay,
     stage,
     stageWrap,
+    probesBtn,
     wideToolbarBtn,
     wideStageBtn,
     fsToolbarBtn,
@@ -306,6 +308,37 @@ test("fit-width toggle expands game window to full stage-wrap width preserving a
   assert.equal(env.wideToolbarBtn.title, "Fit to window width");
   assert.ok(Math.abs(parseFloat(env.screen.style.width) - 960) < 0.01);
   assert.ok(Math.abs(parseFloat(env.screen.style.height) - 540) < 0.01);
+});
+
+test("Probes button collapses the probe list in fit width and keeps the choice", () => {
+  const css = fs.readFileSync(path.join(pageDir, "watch.css"), "utf8");
+  assert.match(css, /body\.view-wide\.probes-hidden #probe-side \{ display: none; \}/);
+  assert.match(css, /body\.view-wide #view-probes \{ display: inline-flex; \}/);
+  // With the list hidden the plan follows the frame, before the run, on every width.
+  const reordered = [...css.matchAll(/body\.view-wide\.probes-hidden main(\.has-counters)? \{\s*grid-template-areas: ([^;]+);/g)];
+  assert.equal(reordered.length, 4);
+  for (const [, , areas] of reordered) {
+    const rows = [...areas.matchAll(/"([^"]+)"/g)].map((m) => m[1].split(/\s+/)[0]);
+    assert.deepEqual(rows.slice(0, 3), ["frame", "plan", "run"]);
+  }
+
+  const env = createWatchEnv();
+  assert.equal(env.doc.body.classList.contains("probes-hidden"), false);
+  assert.equal(env.probesBtn.getAttribute("aria-pressed"), "true");
+
+  env.probesBtn.dispatchEvent("click");
+  assert.equal(env.doc.body.classList.contains("probes-hidden"), true);
+  assert.equal(env.probesBtn.getAttribute("aria-pressed"), "false");
+  assert.equal(env.probesBtn.title, "Show the probe list");
+  assert.equal(env.storage.get("watch.probes"), "hidden");
+
+  env.probesBtn.dispatchEvent("click");
+  assert.equal(env.doc.body.classList.contains("probes-hidden"), false);
+  assert.equal(env.storage.get("watch.probes"), "shown");
+
+  const kept = createWatchEnv({ storage: { "watch.view": "wide", "watch.probes": "hidden" } });
+  assert.equal(kept.doc.body.classList.contains("probes-hidden"), true);
+  assert.equal(kept.probesBtn.getAttribute("aria-pressed"), "false");
 });
 
 test("fullscreen enters on #stage with letterboxing and syncs button state on Esc", () => {

@@ -210,6 +210,18 @@
   image_probe_fixtures))
 
 (test
+ (name test_daycare_man)
+ (modules test_daycare_man)
+ (deps
+  (glob_files fixtures/daycare_man.*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.frlg_readers
+  image_probe_fixtures))
+
+(test
  (name test_box_wallpaper)
  (modules test_box_wallpaper)
  (deps

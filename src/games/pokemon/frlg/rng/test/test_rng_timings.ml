@@ -104,7 +104,7 @@ let () =
       (* +3 seed frames, -4 CSF frames (shifts recap, not csf), +10 advances. *)
       case "switch, calibrated" Rng_timings.switch ~seed:50920 ~advances:1555
         ~calibrations:
-          { seed_offset = 3; csf_offset = -4.0; ingame_offset = 10.0 }
+          { seed_offset = 3.0; csf_offset = -4.0; ingame_offset = 10.0 }
         "seed 50125 csf 3333 recap 1383 teachy 0 ingame 8441 total 61832";
       (* Odd vs even target parity on Switch (2 adv/frame in-game): csf_offset=1
          shifts recap_delay_ms by +1 frame (+17 ms) while preserving
@@ -190,7 +190,7 @@ let () =
       static_case "static, switch, calibrated" Rng_timings.switch ~seed:50920
         ~advances:1555
         ~calibrations:
-          { seed_offset = 3; csf_offset = -4.0; ingame_offset = 10.0 }
+          { seed_offset = 3.0; csf_offset = -4.0; ingame_offset = 10.0 }
         "seed 50125 csf 3333 recap 1383 teachy 0 ingame 12708 total 66099";
       (* Static encounter on mGBA: (1555 - 200 + 0) * 1000 / 59.7275 = 22686. *)
       static_case "static, mgba" Rng_timings.mgba ~seed:30740 ~advances:1555
