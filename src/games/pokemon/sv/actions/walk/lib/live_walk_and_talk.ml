@@ -171,6 +171,7 @@ let race_meadow_live ~picture ?follow ~ground cs ~stop =
         landmark = seen m;
         ground =
           (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
+        marks = Sv_readers.Alert_mark.marks m;
       }
   in
   let lanes = if ground then Sv_readers.Ground_ahead.probes ~picture else [] in
@@ -178,6 +179,7 @@ let race_meadow_live ~picture ?follow ~ground cs ~stop =
   Effects.with_probes
     (Battle_menu.probes ~picture
     @ Meadow_pokemon.probes ~picture
+    @ Sv_readers.Alert_mark.probes ~picture
     @ followed @ lanes)
     (fun () -> stopped (Effects.race cs ~stop))
 

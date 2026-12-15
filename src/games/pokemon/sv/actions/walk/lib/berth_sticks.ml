@@ -7,6 +7,7 @@ type seen = {
   pokemon : Sv_readers.Meadow_pokemon.sighting list;
   landmark : Camera_aim.sighting list;
   ground : Sv_readers.Ground_ahead.t option;
+  marks : Sv_readers.Alert_mark.mark list;
 }
 
 type game_steps = {
@@ -53,6 +54,7 @@ type follow = { landmark : Camera_aim.landmark; rate : Camera_aim.tap_rate }
 
 type state = {
   berth : Wide_berth.t;
+  alert : Alert_escape.t;
   deg : float;
   battles : int;
   tail_left : int;
@@ -120,6 +122,7 @@ let presses deg rest =
    turn the last frame asked for. *)
 type watch = {
   mutable berth : Wide_berth.t;
+  mutable alert : Alert_escape.t;
   mutable seen_at : float;
   mutable want : float;
   mutable tap : tap option;
@@ -141,10 +144,17 @@ let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
   | _ ->
       if setup.avoid then
         w.want <- Wide_berth.turn w.berth (pokemon_along stick seen.pokemon));
+  w.alert <-
+    Alert_escape.noticed w.alert ~t_ms ~stick ~held:deg
+      ~off_line:(Wide_berth.off_line w.berth)
+      seen.marks;
+  w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
   (match setup.follow with
   | Some f when t_ms >= state.tap_ready_at -> w.tap <- tap_for f seen.landmark
   | _ -> ());
-  (w.want <> deg && t_ms -. start >= min_turn_ms) || Option.is_some w.tap
+  let at_once = Alert_escape.fleeing w.alert ~t_ms in
+  (w.want <> deg && (at_once || t_ms -. start >= min_turn_ms))
+  || Option.is_some w.tap
 
 let shares row =
   String.concat " " (List.map (Printf.sprintf "%.2f") (Array.to_list row))
@@ -155,11 +165,14 @@ let ground_text = function
         (shares g.far)
   | None -> ""
 
-let log_turn steps (state : state) w ~left =
+let log_turn steps (state : state) w ~left ~at_ms =
   if w.want <> state.deg then
     steps.log
       (Printf.sprintf
-         "wide berth: turning %.0f deg (%.1f s off the line), %d ms left.%s"
+         "wide berth: %s %.0f deg (%.1f s off the line), %d ms left.%s"
+         (if Alert_escape.fleeing w.alert ~t_ms:at_ms then
+            "a Pokémon noticed us, running from it at"
+          else "turning")
          w.want
          (Wide_berth.off_line w.berth)
          left (ground_text w.ground));
@@ -233,6 +246,7 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
       let w =
         {
           berth = state.berth;
+          alert = state.alert;
           seen_at = start;
           want = state.deg;
           tap = None;
@@ -278,15 +292,28 @@ and finish setup steps moves ~hold_ms (state : state) w =
       play_from setup steps
         [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
         ~hold_ms:ms
-        { state with berth = w.berth; deg = w.want; tap = None; tail_left = 0 }
+        {
+          state with
+          berth = w.berth;
+          alert = w.alert;
+          deg = w.want;
+          tap = None;
+          tail_left = 0;
+        }
   | _ -> Ok ()
 
 and after_stop setup steps moves ~hold_ms ~left state w = function
   | None -> finish setup steps moves ~hold_ms state w
   | Some (Turn at_ms) ->
-      log_turn steps state w ~left:(left at_ms);
+      log_turn steps state w ~left:(left at_ms) ~at_ms;
       play_from setup steps moves ~hold_ms:(left at_ms)
-        { state with berth = w.berth; deg = w.want; tap = w.tap }
+        {
+          state with
+          berth = w.berth;
+          alert = w.alert;
+          deg = w.want;
+          tap = w.tap;
+        }
   | Some (Battle cut) ->
       let* intr = steps.check_interrupt () in
       after_battle setup steps moves ~left:(left cut.at_ms) state intr
@@ -307,6 +334,7 @@ and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
         {
           state with
           berth = Wide_berth.on_line;
+          alert = Alert_escape.calm;
           deg = 0.;
           tap = None;
           battles = state.battles + 1;
@@ -324,6 +352,7 @@ let play steps ?(berth = true) ?(lanes = false) ?(rim = 0.) ?follow moves =
     ~hold_ms:(Timed_sticks.total_ms moves)
     {
       berth = Wide_berth.on_line;
+      alert = Alert_escape.calm;
       deg = 0.;
       battles = 0;
       tail_left = max_tail_ms;

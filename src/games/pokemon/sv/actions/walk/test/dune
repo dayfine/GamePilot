@@ -235,6 +235,11 @@
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
 
 (test
+ (name test_alert_escape)
+ (modules test_alert_escape)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
+
+(test
  (name test_berth_sticks)
  (modules test_berth_sticks)
  (libraries

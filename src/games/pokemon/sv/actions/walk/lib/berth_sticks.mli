@@ -1,6 +1,7 @@
 (** A walk's ["timed_sticks"] with ["wide_berth": true]: the recorded sticks
     played back, turned off their line around the wild Pokémon in view and back
-    onto it ({!Wide_berth}), and gone on with at once after a battle that starts
+    onto it ({!Wide_berth}), turned away from one that shows a "!"
+    ({!Alert_escape}), and gone on with at once after a battle that starts
     anyway. GamePilot's own: the fork walks Area Zero's meadow by a trained
     object detector's landmarks. *)
 
@@ -16,6 +17,8 @@ type seen = {
       (** A followed landmark's placements; none when none is followed. *)
   ground : Sv_readers.Ground_ahead.t option;
       (** The ground ahead in the map-like view, when the walk reads it. *)
+  marks : Sv_readers.Alert_mark.mark list;
+      (** The "!" of the Pokémon that have noticed the player. *)
 }
 (** What a frame of the race shows. *)
 

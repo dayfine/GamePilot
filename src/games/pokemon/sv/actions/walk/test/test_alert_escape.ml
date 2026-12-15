@@ -1,0 +1,145 @@
+(* Sv_walk.Alert_escape: the turn a walk holds once a wild Pokémon's "!" shows,
+   away from a mark near the way ahead and past one at the side. *)
+open OUnit2
+open Matchers
+module Escape = Sv_walk.Alert_escape
+
+(* A mark whose bar's centre is [x] pixels across the 1920-wide frame. *)
+let mark_at ?(h = 60.) x : Sv_readers.Alert_mark.mark =
+  { x = x -. 8.; y = 300.; w = 16.; h; solid = 0.8; ring = 0.8 }
+
+let forward = (0., 1.)
+let deg = equal_to ~printer:(Printf.sprintf "%.0f")
+
+(* The frames at these times, each showing [marks], the stick forward. *)
+let after ?(held = 0.) ?(off_line = 0.) ?(stick = forward) frames =
+  List.fold_left
+    (fun t (t_ms, marks) -> Escape.noticed t ~t_ms ~stick ~held ~off_line marks)
+    Escape.calm frames
+
+let turn ?(held = 0.) ?(want = 0.) t ~t_ms = Escape.turn t ~t_ms ~held ~want
+let rounded x = Float.round x
+
+let bearing_cases =
+  [
+    ("the middle", 960., 0.);
+    ("the right edge", 1920., 34.);
+    ("left", 460., -20.);
+  ]
+
+let bearing_case (name, x, want) =
+  name >:: fun _ ->
+  assert_that (rounded (Escape.bearing (mark_at x))) (deg want)
+
+let calm_keeps_the_turn _ =
+  assert_that (turn Escape.calm ~t_ms:0. ~want:20.) (deg 20.)
+
+let one_frame_is_not_a_mark _ =
+  let t = after [ (0., [ mark_at 1000. ]) ] in
+  assert_that (turn t ~t_ms:16. ~want:10.) (deg 10.);
+  assert_bool "not fleeing" (not (Escape.fleeing t ~t_ms:16.))
+
+let two_frames_far_apart_are_not_a_mark _ =
+  let t = after [ (0., [ mark_at 1000. ]); (400., [ mark_at 1000. ]) ] in
+  assert_that (turn t ~t_ms:416. ~want:10.) (deg 10.)
+
+(* A mark 10 degrees right of the way ahead: left until it is 60 off. *)
+let ahead_on_the_right_turns_left _ =
+  let x = 960. +. (1400. *. tan (10. *. Float.pi /. 180.)) in
+  let t = after [ (0., [ mark_at x ]); (16., [ mark_at x ]) ] in
+  assert_bool "fleeing" (Escape.fleeing t ~t_ms:16.);
+  assert_that (rounded (turn t ~t_ms:16. ~want:20.)) (deg (-50.))
+
+let ahead_on_the_left_turns_right _ =
+  let x = 960. -. (1400. *. tan (20. *. Float.pi /. 180.)) in
+  let t = after [ (0., [ mark_at x ]); (16., [ mark_at x ]) ] in
+  assert_that (rounded (turn t ~t_ms:16.)) (deg 40.)
+
+let dead_ahead_turns_to_the_line's_side _ =
+  let frames = [ (0., [ mark_at 960. ]); (16., [ mark_at 960. ]) ] in
+  assert_that
+    (rounded (turn (after ~off_line:1.5 frames) ~t_ms:16.))
+    (deg (-60.));
+  assert_that
+    (rounded (turn (after ~off_line:(-1.5) frames) ~t_ms:16.))
+    (deg 60.)
+
+(* The way ahead is where the turned stick points: a mark in the middle of the
+   view is 30 degrees left of a walk already turned 30 right. *)
+let judged_from_the_turned_stick _ =
+  let frames = [ (0., [ mark_at 960. ]); (16., [ mark_at 960. ]) ] in
+  let t = after ~held:30. frames in
+  assert_bool "not fleeing" (not (Escape.fleeing t ~t_ms:16.));
+  assert_that (turn t ~t_ms:16. ~held:30. ~want:0.) (deg 30.);
+  assert_that (turn t ~t_ms:16. ~held:30. ~want:40.) (deg 40.)
+
+let at_the_side_is_run_past _ =
+  let frames = [ (0., [ mark_at 1800. ]); (16., [ mark_at 1800. ]) ] in
+  let t = after frames in
+  assert_bool "not fleeing" (not (Escape.fleeing t ~t_ms:16.));
+  assert_that (turn t ~t_ms:16. ~want:(-20.)) (deg (-20.));
+  assert_that (turn t ~t_ms:16. ~want:20.) (deg 0.)
+
+let held_after_the_mark_goes _ =
+  let x = 1100. in
+  let t = after [ (0., [ mark_at x ]); (16., [ mark_at x ]); (33., []) ] in
+  let fled = turn t ~t_ms:33. in
+  assert_bool "turned left" (fled < -40.);
+  assert_that (turn t ~t_ms:1900.) (deg fled);
+  assert_that (turn t ~t_ms:(16. +. Escape.hold_ms +. 1.) ~want:20.) (deg 20.);
+  assert_bool "over"
+    (not (Escape.fleeing t ~t_ms:(16. +. Escape.hold_ms +. 1.)))
+
+(* Once turned away the mark is at the side: the turn is kept, not redone. *)
+let the_turn_is_kept_while_the_mark_shows _ =
+  let x = 1100. in
+  let t = after [ (0., [ mark_at x ]); (16., [ mark_at x ]) ] in
+  let fled = turn t ~t_ms:16. in
+  let t =
+    List.fold_left
+      (fun t t_ms ->
+        Escape.noticed t ~t_ms ~stick:forward ~held:fled ~off_line:0.
+          [ mark_at x ])
+      t [ 33.; 50.; 66. ]
+  in
+  assert_that (turn t ~t_ms:66. ~held:fled) (deg fled);
+  assert_bool "still fleeing" (Escape.fleeing t ~t_ms:(66. +. Escape.hold_ms))
+
+let the_tallest_mark_counts _ =
+  let near = mark_at ~h:120. 700. and far = mark_at ~h:40. 1000. in
+  let t = after [ (0., [ far; near ]); (16., [ far; near ]) ] in
+  assert_bool "turned right, from the near one" (turn t ~t_ms:16. > 0.)
+
+let standing_still_heads_nowhere _ =
+  let frames = [ (0., [ mark_at 1000. ]); (16., [ mark_at 1000. ]) ] in
+  let t = after ~stick:(0., 0.) frames in
+  assert_that (turn t ~t_ms:16. ~want:10.) (deg 10.)
+
+let capped _ =
+  let frames = [ (0., [ mark_at 400. ]); (16., [ mark_at 400. ]) ] in
+  let t = after ~stick:(-0.5, 0.87) frames in
+  assert_bool "at most 90" (Float.abs (turn t ~t_ms:16.) <= 90.)
+
+let suite =
+  "Sv_walk.Alert_escape"
+  >::: List.map bearing_case bearing_cases
+       @ [
+           "calm keeps the walk's own turn" >:: calm_keeps_the_turn;
+           "one frame is not a mark" >:: one_frame_is_not_a_mark;
+           "two frames far apart are not a mark"
+           >:: two_frames_far_apart_are_not_a_mark;
+           "ahead on the right: left" >:: ahead_on_the_right_turns_left;
+           "ahead on the left: right" >:: ahead_on_the_left_turns_right;
+           "dead ahead: to the line's side"
+           >:: dead_ahead_turns_to_the_line's_side;
+           "judged from the turned stick" >:: judged_from_the_turned_stick;
+           "at the side: run past" >:: at_the_side_is_run_past;
+           "held after the mark goes" >:: held_after_the_mark_goes;
+           "the turn is kept while the mark shows"
+           >:: the_turn_is_kept_while_the_mark_shows;
+           "the tallest mark counts" >:: the_tallest_mark_counts;
+           "standing still heads nowhere" >:: standing_still_heads_nowhere;
+           "capped" >:: capped;
+         ]
+
+let () = run_test_tt_main suite
