@@ -1,16 +1,11 @@
 (** Reader: the "!" a wild Pokémon shows above its head when it has noticed the
-    player, in the overworld. It then runs at the player, so a walk that sees
-    the mark heads away from it. GamePilot's own; the fork fights every battle
-    and reads no mark.
+    player; it then runs at the player, so a walk that sees the mark heads away
+    from it. GamePilot's own: the fork reads no mark.
 
-    The mark is a HUD glyph: a pink-red bar over a dot with a white outline, for
-    a moment inside a white burst. Its colour does not change with the light or
-    with what is behind it. It shows for about 0.7 s, 30 to 110 pixels tall by
-    how far the Pokémon is.
-
-    Read from the 1080p feed. On frames saved 640 wide the white outline blurs
-    and a far mark can be missed. A mark the frame's left or right side cuts is
-    not read. *)
+    The mark is a HUD glyph, a pink-red bar over a dot with a white outline; its
+    colour does not change with the light. It shows for about 0.7 s. Read from
+    the 1080p feed: on frames saved 640 wide a far mark can be missed, and a
+    mark the frame's side cuts is not read. *)
 
 type mark = {
   x : float;
