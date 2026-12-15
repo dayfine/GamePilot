@@ -1,0 +1,93 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-golbat-resume",
+    "title": "Scratch: Golbat Wild RNG from the save at Victory Road 2F (45,10)",
+    "start": {
+      "map": "VictoryRoad_2F",
+      "tiles": [
+        [
+          45,
+          10
+        ]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "catch",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "wild_rng",
+        "args": {
+          "method": "grass",
+          "species": "golbat",
+          "location": "victory_road_2f"
+        },
+        "why": "Timed Wild RNG shiny catch for golbat from the cave save."
+      },
+      {
+        "id": "save_catch",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Keep the shiny golbat."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "indigo_plateau_center_pc"
+          },
+          "fight_trainers": true
+        },
+        "why": "Back to Indigo Plateau's PC."
+      },
+      {
+        "id": "deposit",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "golbat"
+          ],
+          "evolved": true,
+          "to": "living_dex_if_free"
+        },
+        "why": "Golbat to its living-dex slot."
+      },
+      {
+        "id": "to_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "indigo_plateau_nurse"
+          }
+        },
+        "why": "Nurse."
+      },
+      {
+        "id": "heal",
+        "kind": "heal"
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "indigo_plateau_center_outside"
+          }
+        },
+        "why": "Outdoors for the next checkpoint."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

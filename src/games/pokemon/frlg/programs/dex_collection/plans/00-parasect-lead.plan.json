@@ -1,0 +1,44 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-parasect-lead",
+    "title": "Scratch: Parasect (Spore) to party slot 1 for wild RNG catches, then save",
+    "start": {
+      "map": "FourIsland_PokemonCenter_1F",
+      "tiles": [
+        [
+          11,
+          2
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "parasect_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "parasect",
+          "target_slot": 1
+        },
+        "why": "wild_rng catches need Spore as the lead's move 1."
+      },
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "four_island_center_outside"
+          }
+        },
+        "why": "leave the Center so the next plan can Fly."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

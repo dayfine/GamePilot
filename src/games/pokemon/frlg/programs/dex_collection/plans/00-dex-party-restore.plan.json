@@ -1,0 +1,146 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: dex catch party back (Parasect, Pidgeotto, Scyther, Oddish, Lapras) after egg RNG; Blastoise and Ditto stay at the Day Care."
+  },
+  "checkpoint": {
+    "id": "00-dex-party-restore",
+    "title": "Four Island Center: the dex catchers back after egg RNG",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_four_island",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FourIsland"
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Fly lands outside the Four Island Pok\u00e9mon Center."
+      },
+      {
+        "id": "enter",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [
+            [
+              7,
+              4
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Into the Center."
+      },
+      {
+        "id": "to-pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "To the PC."
+      },
+      {
+        "id": "parasect",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "parasect",
+          "holding": "anything"
+        },
+        "why": "The Spore catcher."
+      },
+      {
+        "id": "scyther",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "scyther",
+          "holding": "anything"
+        },
+        "why": "The sweeper."
+      },
+      {
+        "id": "lead",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "parasect",
+          "target_slot": 1
+        },
+        "why": "Spore user leads."
+      },
+      {
+        "id": "flier",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "pidgeotto",
+          "target_slot": 2
+        },
+        "why": "Fly user in slot 2 (fly_slot=2)."
+      },
+      {
+        "id": "to-door",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            }
+          ]
+        },
+        "why": "To the door mat."
+      },
+      {
+        "id": "out",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true
+            }
+          ]
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Outdoors, where the pass saves."
+      }
+    ]
+  }
+}

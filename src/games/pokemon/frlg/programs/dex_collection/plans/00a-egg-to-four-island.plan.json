@@ -1,0 +1,81 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00a-egg-to-four-island",
+    "title": "From anywhere outdoors in Kanto: by ferry to Four Island and in its Pokemon Center, in front of the nurse",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_fuchsia",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FuchsiaCity"
+        },
+        "declared_after": {
+          "place": "fuchsia_center_outside"
+        },
+        "why": "Fuchsia first: Fly from Route 18 put the cursor one cell east of Vermilion."
+      },
+      {
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "sail_four_island",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "FourIsland"
+        },
+        "declared_after": {
+          "map": "FourIsland_Harbor",
+          "tiles": [
+            [
+              8,
+              5
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "The Rainbow Pass's destination pages: Four Island."
+      },
+      {
+        "id": "to_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "four_island_center_outside"
+          }
+        },
+        "why": "Below the Center's door."
+      },
+      {
+        "id": "four_island_nurse",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [
+            [
+              7,
+              4
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "the Center script in: through the door and up to the nurse; no map of the Center"
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: egg RNG setup, part 1."
+  }
+}

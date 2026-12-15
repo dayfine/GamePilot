@@ -1,0 +1,84 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00i-egg-untimed",
+    "title": "From 01-egg-prep's save at (28, 23): 38 more laps (10 egg rolls), then the Day Care man's egg",
+    "events": [
+      {
+        "id": "egg_laps",
+        "time_limit_s": 1500,
+        "kind": "game_action",
+        "action": "egg_rng",
+        "args": {
+          "phase": "prep",
+          "after_prep": true,
+          "steps": 2575
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [18, 14]
+          ],
+          "facing": "east"
+        },
+        "why": "From 01's save at (28, 23): east 2 (step 255, roll 1), the lap's rest and 38 laps: rolls at 255 ... 2559, ending at (18, 14) facing east."
+      },
+      {
+        "id": "to_man",
+        "kind": "route",
+        "action": "bike",
+        "args": {
+          "target": {
+            "place": "four_island_daycare_man"
+          }
+        },
+        "why": "Below the man."
+      },
+      {
+        "id": "face_man",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [16, 14]
+          ],
+          "facing": "north"
+        },
+        "why": "The bike route ended at (16, 14) facing west, no turn up (00i run 2): a tap north into the man only turns the player."
+      },
+      {
+        "id": "settle",
+        "kind": "scene",
+        "why": "The bike's last step still moving when to_man ended: A sent then was lost (00i run 1)."
+      },
+      {
+        "id": "take_egg",
+        "kind": "answer",
+        "args": {
+          "yes": true
+        },
+        "why": "\"Your POK\u00e9MON had an EGG!\" ... YES. No question = no egg."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: does the man hold an egg after untimed steps? Not saved.",
+    "postconditions": {
+      "party_includes": ["egg"]
+    }
+  }
+}

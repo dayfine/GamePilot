@@ -1,0 +1,81 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00b-egg-ditto",
+    "title": "From the Four Island Center's nurse: the Ditto from the PC, out of the Center",
+    "start": {
+      "map": "FourIsland_PokemonCenter_1F",
+      "tiles": [
+        [
+          7,
+          4
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "From the nurse (7, 4) to below the PC (11, 2): no map of this Center."
+      },
+      {
+        "id": "withdraw_ditto",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "ditto",
+          "holding": "anything"
+        },
+        "why": "The shiny Ditto, the egg's other parent.",
+        "time_limit_s": 1800
+      },
+      {
+        "id": "out_of_center",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 5
+            }
+          ]
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Back to the door mat (7, 8) and out."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: egg RNG setup, part 2."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-teach-surf-lapras",
+    "title": "At 01-egg-prep's end in the Four Island Day Care house: HM03 Surf taught to Lapras, no step taken",
+    "start": {
+      "map": "FourIsland_PokemonDayCare",
+      "tiles": [
+        [
+          4,
+          6
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "teach_surf",
+        "kind": "game_action",
+        "action": "teach",
+        "args": {
+          "item": "hm03",
+          "move": "surf",
+          "species": "lapras",
+          "keep": [
+            "body-slam",
+            "confuse-ray",
+            "perish-song",
+            "sing",
+            "ice-beam",
+            "blizzard",
+            "psychic",
+            "thunderbolt",
+            "hydro-pump",
+            "rest"
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [
+              4,
+              6
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "HM03 Surf from the TM Case to Lapras for the held phase's pond Surf, in place of its first move not in keep (a Lv25 Lapras: Mist). Menus take no step, so 01-egg-prep's 254 steps stand."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: Surf for the egg RNG's pond, taught in place at 01-egg-prep's save without a step.",
+    "postconditions": {
+      "position": {
+        "map": "FourIsland_PokemonDayCare",
+        "tiles": [
+          [4, 6]
+        ],
+        "facing": "north"
+      }
+    }
+  }
+}

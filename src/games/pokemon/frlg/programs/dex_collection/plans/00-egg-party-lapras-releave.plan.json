@@ -1,0 +1,210 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-egg-party-lapras-releave",
+    "title": "Re-leave Ditto after the hand candy trip",
+    "start": {
+      "map": "FourIsland_PokemonDayCare",
+      "tiles": [
+        [
+          10,
+          2
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_mat",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "west",
+              "tiles": 6
+            },
+            {
+              "direction": "south",
+              "tiles": 5
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [
+              4,
+              7
+            ]
+          ],
+          "facing": "west"
+        },
+        "why": "West to the wall at (5,2), down to (5,7), west onto the mat (4,7)."
+      },
+      {
+        "id": "out_of_daycare",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [
+              12,
+              14
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "Off the mat, out the door."
+      },
+      {
+        "id": "to_man",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland",
+            "tiles": [
+              [
+                16,
+                15
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Below the Day Care man, who stands on (16,14) while an egg waits."
+      },
+      {
+        "id": "talk_man",
+        "kind": "talk",
+        "why": "\"Do you want the EGG?\" twice; the talk's B presses answer NO both times, so he keeps it (RejectEggFromDayCare) and the lady takes parents back (run 2026-12-14 testing-2 frames 95-107)."
+      },
+      {
+        "id": "to_daycare_door",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [
+              12,
+              14
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "West along row 15 to (12,15), north to (12,14) below the door: the route went north first into the man, who still stands on (16,14) until the map reloads."
+      },
+      {
+        "id": "into_daycare",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 1,
+              "warp": true
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [
+              4,
+              7
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Through the door onto the mat (4, 7), the fade waited out."
+      },
+      {
+        "id": "to_lady",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [
+              2,
+              4
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Across the counter from the lady (2, 2); the last north tap bumps the counter."
+      },
+      {
+        "id": "take_ditto",
+        "kind": "game_action",
+        "action": "daycare_take",
+        "args": {
+          "species": "ditto"
+        },
+        "why": "00-egg-party-lapras left the Blastoise last, so the Ditto is her list's first row: back, then left again as the second parent, its step count from 0."
+      },
+      {
+        "id": "leave_ditto",
+        "kind": "game_action",
+        "action": "daycare_leave",
+        "args": {
+          "species": "ditto"
+        },
+        "why": "The Ditto left after the Blastoise: 01-egg-prep starts facing her, no step since."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: hand-saved at (10,2) after the user's candy trip; an egg waits, so the man is told NO twice, then Ditto is taken back and left again for 01-egg-prep."
+  }
+}

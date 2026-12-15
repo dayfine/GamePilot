@@ -1,0 +1,103 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00k-egg-hatch",
+    "title": "From 01-egg-prep's save at (28, 23): 00i's laps and the man's egg, then the lap on until it hatches",
+    "events": [
+      {
+        "id": "egg_laps",
+        "time_limit_s": 1500,
+        "kind": "game_action",
+        "action": "egg_rng",
+        "args": {
+          "phase": "prep",
+          "after_prep": true,
+          "steps": 2575
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [
+              18,
+              14
+            ]
+          ],
+          "facing": "east"
+        },
+        "why": "From 01's save at (28, 23): east 2 (step 255, roll 1), the lap's rest and 38 laps: rolls at 255 ... 2559, ending at (18, 14) facing east."
+      },
+      {
+        "id": "to_man",
+        "kind": "route",
+        "action": "bike",
+        "args": {
+          "target": {
+            "place": "four_island_daycare_man"
+          }
+        },
+        "why": "Below the man."
+      },
+      {
+        "id": "face_man",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [
+              16,
+              14
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "The bike route ended at (16, 14) facing west, no turn up (00i run 2): a tap north into the man only turns the player."
+      },
+      {
+        "id": "settle",
+        "kind": "scene",
+        "why": "The bike's last step still moving when to_man ended: A sent then was lost (00i run 1)."
+      },
+      {
+        "id": "take_egg",
+        "kind": "answer",
+        "args": {
+          "yes": true
+        },
+        "why": "\"Your POKéMON had an EGG!\" ... YES. No question = no egg."
+      },
+      {
+        "id": "hatch",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "egg_rng",
+        "args": {
+          "phase": "hatch",
+          "max_steps": 7000
+        },
+        "why": "The party shows an egg, then east 2 to (18, 14) and the user's lap until \"Huh?\" or the nickname question (Squirtle: 20 cycles, about 5120 steps); B through the hatch, nickname NO."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch, not saved: the egg taken as in 00i, hatched on the lap in the same run, so the 01-egg-prep save stays.",
+    "postconditions": {
+      "party_includes": [
+        "squirtle"
+      ]
+    }
+  }
+}

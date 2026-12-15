@@ -1,0 +1,57 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-sevii-to-vermilion",
+    "title": "Scratch: from Four Island back to Kanto by the Seagallop to Vermilion, so mainland Fly works",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_four_island",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FourIsland"
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Sevii Fly reaches Four Island; a start anywhere outdoors begins with a Fly."
+      },
+      {
+        "id": "to_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "four_island_harbor_sailor"
+          }
+        },
+        "why": "Facing the harbor sailor."
+      },
+      {
+        "id": "sail_vermilion",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [
+              23,
+              32
+            ]
+          ]
+        },
+        "why": "The Seagallop lands on Vermilion's pier (23, 32), outdoors in Kanto where Fly works."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

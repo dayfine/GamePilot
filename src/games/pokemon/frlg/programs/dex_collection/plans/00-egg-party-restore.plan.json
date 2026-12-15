@@ -1,0 +1,86 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-egg-party-restore",
+    "title": "Take Parasect, Scyther and Oddish back into the party at the Four Island PC",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_four_island",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FourIsland"
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Fly lands outside the Four Island Pokémon Center."
+      },
+      {
+        "id": "four_island_nurse",
+        "kind": "game_action",
+        "action": "center_enter",
+        "why": "Into the Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "Up to the PC."
+      },
+      {
+        "id": "withdraw_parasect",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "parasect",
+          "holding": "anything"
+        },
+        "why": "The Spore lead."
+      },
+      {
+        "id": "withdraw_scyther",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "scyther",
+          "holding": "anything"
+        },
+        "why": "The catch team's Scyther."
+      },
+      {
+        "id": "withdraw_oddish",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "oddish",
+          "holding": "anything"
+        },
+        "why": "Oddish, back with the team."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: the three catchers 00d stored come back; the party keeps two free slots for egg RNG. Ends facing the PC."
+  }
+}

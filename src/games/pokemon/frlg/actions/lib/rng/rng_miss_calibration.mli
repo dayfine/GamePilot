@@ -3,10 +3,9 @@
 
     A non-shiny Summary reading is searched for among nearby seeds and advances
     ({!Frlg_rng.Rng_miss_search}); the miss is logged and its correction may be
-    persisted. Every state the miss matched feeds the console's offset scores
-    ({!Frlg_rng.Rng_offset_scores}), and the next attempt aims at their best:
-    GamePilot's own, in place of the fork's [update_history] vote
-    ([PokemonFRLG_RngCalibration.cpp]). *)
+    persisted, decided by the fork's [update_history]
+    ({!Frlg_rng.Rolling_calibrator.record}); the next attempt aims at the offset
+    scores' best. *)
 
 type summary_miss = {
   species : string option;
@@ -106,8 +105,8 @@ type correction = {
   used_ingame_offset : int;  (** The in-game offset the attempt used. *)
   used_csf_offset : float;  (** The CSF offset the attempt used. *)
 }
-(** How a miss changes the existing offsets: its states join the offset scores.
-*)
+(** How a miss changes the existing offsets: the calibration it joins and the
+    offsets the attempt used. *)
 
 val rolling :
   calibrator:Frlg_rng.Rolling_calibrator.t ->
@@ -125,8 +124,9 @@ type decision =
   | Decided of
       (Frlg_rng.Rolling_calibrator.t
       * Frlg_rng.Rolling_calibrator.estimate option)
-      (** The calibrator after the decision, and the new estimate when there
-          were hits, persisted as {!report_and_calibrate} says. *)
+      (** The calibrator after the decision, and the new estimate when the miss
+          moved the offsets ([None]: no hit, or a tie held it as uncertain),
+          persisted as {!report_and_calibrate} says. *)
 
 val decide :
   log:(string -> unit) ->
@@ -138,7 +138,7 @@ val decide :
   decision
 (** One attempt's hits: more than one state, not all one, and not [force_finish]
     is {!Undetermined} (the fork's [MAX_ADVANCE_POSSIBILITIES] check); otherwise
-    every hit joins the offset scores. *)
+    {!Frlg_rng.Rolling_calibrator.record}, a tie logged as the fork's. *)
 
 val search_miss :
   log:(string -> unit) ->
@@ -166,7 +166,6 @@ val report_and_calibrate :
   correction ->
   Frlg_rng.Rng_miss_search.observation ->
   Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option
-(** Logs the miss, then {!decide} (forced): every state the search matched joins
-    the offset scores, the miss joins the console's history and parity record
-    ({!Frlg_rng.Landing_parity}), and the next offsets, their best, are
-    persisted. The estimate is [None] when nothing matched. *)
+(** Logs the miss, then {!decide} (forced): committed states join the scores,
+    the console's history and parity record ({!Frlg_rng.Landing_parity}), and
+    the next offsets are persisted. [None]: nothing matched, or a tie. *)

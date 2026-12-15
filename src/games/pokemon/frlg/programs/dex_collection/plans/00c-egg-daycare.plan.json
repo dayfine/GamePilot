@@ -1,0 +1,202 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00c-egg-daycare",
+    "title": "From outside the Four Island Center: Max Repels at the Mart, then Blastoise and Ditto left at the Day Care lady, facing her",
+    "start": {
+      "map": "FourIsland",
+      "tiles": [
+        [
+          18,
+          21
+        ]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "to_mart_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland",
+            "tiles": [
+              [
+                22,
+                27
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Below the Mart's door (22, 26)."
+      },
+      {
+        "id": "into_mart",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "Through the door, onto the mat (4, 7) inside."
+      },
+      {
+        "id": "to_clerk",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 4
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_Mart",
+          "tiles": [
+            [
+              4,
+              3
+            ]
+          ],
+          "facing": "west"
+        },
+        "why": "Across the counter from the clerk (2, 3); the west tap only turns. No map of this Mart."
+      },
+      {
+        "id": "buy_max_repels",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "FourIsland_Mart",
+          "items": [
+            {
+              "item": "max-repel",
+              "quantity": 3
+            }
+          ]
+        },
+        "why": "Egg RNG's prep paces the house on a Max Repel's 250 steps; the bag has none."
+      },
+      {
+        "id": "out_of_mart",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 5
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [
+              22,
+              27
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "Back to the mat and out."
+      },
+      {
+        "id": "to_daycare_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland",
+            "tiles": [
+              [
+                12,
+                14
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Below the Day Care house's door (12, 13)."
+      },
+      {
+        "id": "into_daycare",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "Through the door, onto the mat (4, 7) inside."
+      },
+      {
+        "id": "to_lady",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [
+              2,
+              4
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Across the counter from the lady (2, 2); the last north tap only turns."
+      },
+      {
+        "id": "leave_parents",
+        "kind": "game_action",
+        "action": "daycare_leave",
+        "args": {
+          "species": [
+            "blastoise",
+            "ditto"
+          ]
+        },
+        "why": "Both parents with her: the egg program starts facing her, no step since."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: egg RNG setup, part 2."
+  }
+}

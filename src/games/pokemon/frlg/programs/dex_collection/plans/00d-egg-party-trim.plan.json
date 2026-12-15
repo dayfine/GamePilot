@@ -1,0 +1,269 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00d-egg-party-trim",
+    "title": "From the Four Island Day Care mat: Parasect, Scyther and Oddish to Box 2 at the Center's PC, then the Ditto left with the lady again, facing her",
+    "start": {
+      "map": "FourIsland_PokemonDayCare",
+      "tiles": [
+        [
+          4,
+          7
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out_of_daycare",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [
+              12,
+              14
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "From the mat (4, 7) out below the door (12, 13); no map of the house to tap on."
+      },
+      {
+        "id": "to_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "four_island_center_outside"
+          }
+        },
+        "why": "Below the Center's door."
+      },
+      {
+        "id": "four_island_nurse",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [
+            [
+              7,
+              4
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Through the door and up to the nurse; no map of the Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "From the nurse (7, 4) to below the PC (11, 2)."
+      },
+      {
+        "id": "deposit_parasect",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "parasect"
+          ],
+          "to": {
+            "box": 2,
+            "pos": 1
+          }
+        },
+        "why": "Egg RNG wants party room: Parasect to Box 2 slot 1 (Box 2 holds 2 of 30, slots 0 and 5; Box 4 shows empty but holds 1 unseen, and Boxes 5-12 are the living dex).",
+        "time_limit_s": 900
+      },
+      {
+        "id": "deposit_scyther",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "scyther"
+          ],
+          "to": {
+            "box": 2,
+            "pos": 2
+          }
+        },
+        "why": "Scyther to Box 2 slot 2.",
+        "time_limit_s": 900
+      },
+      {
+        "id": "deposit_oddish",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "oddish"
+          ],
+          "to": {
+            "box": 2,
+            "pos": 3
+          }
+        },
+        "why": "Oddish to Box 2 slot 3; Pidgeotto (Fly) and the Ditto stay.",
+        "time_limit_s": 900
+      },
+      {
+        "id": "to_center_mat",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            }
+          ]
+        },
+        "why": "From the PC (11, 2) to the door mat (7, 8)."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true
+            }
+          ]
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Out, with the door's fade waited out: a route sent at once loses its first leg and walks back in."
+      },
+      {
+        "id": "to_daycare_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland",
+            "tiles": [
+              [
+                12,
+                14
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Below the Day Care house's door (12, 13)."
+      },
+      {
+        "id": "into_daycare",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 1,
+              "warp": true
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [
+              4,
+              7
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Through the door onto the mat (4, 7), the fade waited out."
+      },
+      {
+        "id": "to_lady",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [
+              2,
+              4
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Across the counter from the lady (2, 2); the last north tap bumps the counter. No map of the house."
+      },
+      {
+        "id": "leave_ditto",
+        "kind": "game_action",
+        "action": "daycare_leave",
+        "args": {
+          "species": "ditto"
+        },
+        "why": "The Blastoise is still with her: the Ditto joins it, so 01-egg-prep starts facing her, no step since."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: egg RNG second run, party trimmed to Pidgeotto."
+  }
+}

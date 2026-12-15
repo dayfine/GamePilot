@@ -1,0 +1,41 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00j-egg-repel-count",
+    "title": "Across the Day Care lady's counter after the drop-off: a Max Repel, then the 254-step route, its end watched",
+    "events": [
+      {
+        "id": "register_bike",
+        "kind": "game_action",
+        "action": "register_bike",
+        "why": "The Bicycle on SELECT for the step route: on console B SELECT held another item (OAK: this isn't the time). Menus take no step."
+      },
+      {
+        "id": "egg_prep_repel",
+        "time_limit_s": 600,
+        "kind": "game_action",
+        "action": "egg_rng",
+        "args": {
+          "phase": "prep",
+          "repel": true
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [28, 23]
+          ],
+          "facing": "south"
+        },
+        "why": "Where the Repel's 250 steps end on the route measures the house's steps: a = 250 - outside steps by then."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch calibration, not saved."
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00e-egg-leave-ditto",
+    "title": "From below the Four Island Day Care man: into the house to the lady, the Ditto left with her (the Blastoise already there), facing her",
+    "start": {
+      "map": "FourIsland",
+      "tiles": [
+        [
+          16,
+          14
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_daycare_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland",
+            "tiles": [
+              [
+                12,
+                14
+              ]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Below the Day Care house's door (12, 13)."
+      },
+      {
+        "id": "into_daycare",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 1,
+              "warp": true
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [
+              4,
+              7
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Through the door onto the mat (4, 7), the fade waited out."
+      },
+      {
+        "id": "to_lady",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [
+              2,
+              4
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Across the counter from the lady (2, 2); the last north tap bumps the counter. No map of the house."
+      },
+      {
+        "id": "leave_ditto",
+        "kind": "game_action",
+        "action": "daycare_leave",
+        "args": {
+          "species": "ditto"
+        },
+        "why": "The Blastoise is still with her: the Ditto joins it, so 01-egg-prep starts facing her, no step since."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: Ditto to the Day Care after 00d's leave failed."
+  }
+}

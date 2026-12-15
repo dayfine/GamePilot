@@ -1,0 +1,59 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-vr-to-four-island",
+    "title": "Scratch: Victory Road 2F save to Four Island harbor",
+    "start": {
+      "map": "VictoryRoad_2F",
+      "tiles": [
+        [
+          45,
+          10
+        ]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "escape_rope",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "declared_after": {
+          "map": "Route23",
+          "tiles": [
+            [
+              18,
+              29
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "Out of Victory Road to Route 23 so Fly works."
+      },
+      {
+        "id": "to_ferry",
+        "fragment": "vermilion_to_ferry_sailor",
+        "args": {}
+      },
+      {
+        "id": "ferry",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "FourIsland"
+        },
+        "declared_after": {
+          "place": "four_island_harbor_sailor"
+        },
+        "why": "Seagallop to Four Island for the egg setup."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

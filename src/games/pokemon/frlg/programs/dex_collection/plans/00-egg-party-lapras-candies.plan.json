@@ -1,0 +1,153 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-egg-party-lapras-candies",
+    "title": "From 01-egg-prep's save in the Four Island Day Care: 200 Rare Candies out of the Center PC's item storage, back to the lady, the Ditto taken back and left again, facing her",
+    "start": {
+      "map": "FourIsland_PokemonDayCare",
+      "tiles": [[4, 6]],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out_of_daycare",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {"direction": "south", "tiles": 1},
+            {"direction": "south", "tiles": 1, "warp": true}
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [[12, 14]],
+          "facing": "south"
+        },
+        "why": "From (4, 6) onto the mat (4, 7) and out below the door."
+      },
+      {
+        "id": "to_center",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "four_island_center_outside"}},
+        "why": "Below the Center's door."
+      },
+      {
+        "id": "four_island_nurse",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [[7, 4]],
+          "facing": "north"
+        },
+        "why": "Through the door and up to the nurse; no map of the Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "game_action",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {"direction": "east", "tiles": 4},
+            {"direction": "north", "tiles": 2}
+          ]
+        },
+        "why": "Facing the PC at the counter's east end, as 00d/00f."
+      },
+      {
+        "id": "candies",
+        "kind": "game_action",
+        "action": "withdraw_from_item_storage",
+        "args": {"item": "rare-candy", "count": 200},
+        "why": "The held check feeds the hatched egg Rare Candies; the bag's 4 ran out."
+      },
+      {
+        "id": "count_candies",
+        "kind": "game_action",
+        "action": "count_items",
+        "args": {"items": ["rare-candy"]},
+        "why": "The bag's Rare Candies after the withdraw."
+      },
+      {
+        "id": "to_center_mat",
+        "kind": "game_action",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {"direction": "south", "tiles": 2},
+            {"direction": "west", "tiles": 4},
+            {"direction": "south", "tiles": 4}
+          ]
+        },
+        "why": "Back to the mat."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {"steps": [{"direction": "south", "tiles": 1, "warp": true}]},
+        "declared_after": {"place": "four_island_center_outside"},
+        "why": "Out of the Center."
+      },
+      {
+        "id": "to_daycare_door",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "FourIsland", "tiles": [[12, 14]], "facing": "north"}},
+        "why": "Below the Day Care house's door (12, 13)."
+      },
+      {
+        "id": "into_daycare",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {"steps": [{"direction": "north", "tiles": 1, "warp": true}]},
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [[4, 7]],
+          "facing": "north"
+        },
+        "why": "Through the door onto the mat (4, 7), the fade waited out."
+      },
+      {
+        "id": "to_lady",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {"direction": "north", "tiles": 3},
+            {"direction": "west", "tiles": 2},
+            {"direction": "north", "tiles": 1}
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [[2, 4]],
+          "facing": "north"
+        },
+        "why": "Across the counter from the lady (2, 2); the last north tap bumps the counter."
+      },
+      {
+        "id": "take_ditto",
+        "kind": "game_action",
+        "action": "daycare_take",
+        "args": {"species": "ditto"},
+        "why": "00-egg-party-lapras left the Blastoise last, so the Ditto is her list's first row: back, then left again as the second parent, its step count from 0."
+      },
+      {
+        "id": "leave_ditto",
+        "kind": "game_action",
+        "action": "daycare_leave",
+        "args": {"species": "ditto"},
+        "why": "The Ditto left after the Blastoise: 01-egg-prep starts facing her, no step since."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: Rare Candies for the egg held check; the walk counts steps, so a parent is left again and 01-egg-prep reruns after it."
+  }
+}
