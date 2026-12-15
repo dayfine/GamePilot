@@ -1,0 +1,142 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 92 (PokemonSV_AutoStory_Segment_34.cpp)",
+    "notes": "From the Academy flypoint: fly to the lighthouse flypoint, A through the talk there, walk to Arven with A spammed, beat him, then fly to the Los Platos Pokecenter (left to the next checkpoint)."
+  },
+  "checkpoint": {
+    "id": "19.11-arven",
+    "title": "Arven at the lighthouse",
+    "events": [
+      {
+        "id": "fly_to_lighthouse",
+        "kind": "fly",
+        "args": {
+          "from": "naranja_uva_academy",
+          "to": "south_province_area_one_lighthouse"
+        }
+      },
+      {
+        "id": "after_landing",
+        "kind": "mash_until_overworld",
+        "why": "Fork: A until the overworld after landing (a talk may start).",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_lighthouse_door",
+        "kind": "walk",
+        "why": "Fork: down 800 ms, left 2400 ms, down-right 800 ms, then 3 s still.",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, -1, 800],
+            [-1, 0, 2400],
+            [1, -1, 800],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "face_marker",
+        "kind": "walk",
+        "why": "Fork: realign to the new marker with the stick at (-1, -0.488) for 400 ms.",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [-1, -0.488, 400]
+          ]
+        }
+      },
+      {
+        "id": "talk_arven",
+        "kind": "walk",
+        "why": "Fork: forward with A spammed until the talk (30 s).",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "call_and_talk",
+        "kind": "mash_until_overworld",
+        "why": "A through Arven's talk, the Professor's video call in the lighthouse room and Arven's challenge; he then leaves the room to battle outside (12-14).",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "out_of_room",
+        "kind": "walk",
+        "why": "The room's way out is the carpet's bottom-left corner by the kitchen (hand probe 12-14): down to the front wall, left to the sink, back right onto the carpet's bottom edge, then down-left through it; the load puts the player outside by the lighthouse wall.",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, -1, 3000],
+            [-1, 0, 6000],
+            [0, -1, 4000],
+            [1, 0, 1500],
+            [0, -1, 2000],
+            [-1, -0.3, 3000],
+            [0, 0, 5000]
+          ]
+        }
+      },
+      {
+        "id": "face_arven",
+        "kind": "walk",
+        "why": "Turn-around 12-14 at the outside landing: Arven waits at about 245 degrees, across the path.",
+        "args": {
+          "by": "on_foot",
+          "legs": [
+            [245, 0]
+          ]
+        }
+      },
+      {
+        "id": "to_arven",
+        "kind": "walk",
+        "why": "Fork: forward with A spammed until his talk.",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "arven_battle",
+        "kind": "trainer_battle",
+        "why": "Penny (Eeveelutions, Lv62-66); Azumarill leads: Play Rough, then Liquidation.",
+        "args": {
+          "confirm_intro": true,
+          "moves": [0, 2],
+          "heal": [
+            {
+              "use": "hp",
+              "when": "hp_below",
+              "hp_below": 35,
+              "max_uses": 10
+            }
+          ],
+          "event_timeout_s": 900
+        },
+        "time_limit_s": 900
+      },
+      {
+        "id": "after_arven",
+        "kind": "mash_until_overworld",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

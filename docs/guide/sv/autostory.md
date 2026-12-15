@@ -253,6 +253,12 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 19.05-elite-four | Elite Four: Rika, Poppy, Larry, Hassel |
 | 19.06-geeta | Top Champion Geeta |
 | 19.07-nemona | Champion Nemona at the Academy |
+| 19.08-penny | Penny in the schoolyard |
+| 19.09-director-office | Director's office after Penny |
+| 19.10-academy-steps | Out of the Academy to its flypoint |
+| 19.11-arven | Arven at the lighthouse |
+| 20.01-zero-gate | Ride to the Zero Gate |
+| 20.02-zero-gate-descent | Down from the Zero Gate into Area Zero |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
 | 99.93-fly-ruchbah-to-glaseado-center | Detour: fly from Ruchbah base to the Glaseado Gym Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
@@ -260,7 +266,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 7782f7d88400 -->
+<!-- plans: ca2c3c48aaff -->
 <!-- /generated -->
 
 ## When it stops

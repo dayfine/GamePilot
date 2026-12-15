@@ -28,7 +28,7 @@ let renewLeaseSeconds = 10.0
 let leaseTtlMs = 30000
 let holdMsLong = 10000
 let leaseHeld = -32004
-let frameWidth = 640
+var frameWidth = 640
 let frameJpegQuality = 0.8
 let frameReplySeconds = 5.0
 
@@ -40,13 +40,14 @@ func fail(_ s: String) -> Never {
 }
 
 let usage = """
-    usage: padbridge --console ID [--port N] [--record FILE] [--frames DIR [--frame-ms N]]
+    usage: padbridge --console ID [--port N] [--record FILE] [--frames DIR [--frame-ms N] [--frame-width N]]
       --console ID   the console to drive: its holder's daemon, as `gamepilot console status` shows it
       --port N       the daemon's RPC port, instead of looking it up (or to override it)
       --record FILE  write every controller state change to FILE (TSV); off by default
       --frames DIR   save the daemon's frame every --frame-ms as DIR/<t_ms>.jpg, 640 px wide,
                      t_ms on the recording's clock; off by default
       --frame-ms N   milliseconds between frames (default 500)
+      --frame-width N  the saved frames' width in px (default 640; 1920 keeps the capture's)
     """
 
 // --- arguments ---
@@ -71,6 +72,9 @@ while !args.isEmpty {
     case "--frame-ms":
         guard let n = Int(v), n > 0 else { fail("bad --frame-ms \(v)") }
         frameMs = n
+    case "--frame-width":
+        guard let n = Int(v), n >= 64 else { fail("bad --frame-width \(v)") }
+        frameWidth = n
     default: fail("unknown argument \(a)\n\(usage)")
     }
 }

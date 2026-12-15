@@ -176,9 +176,13 @@ FindResult find_blobs(const cv::Mat& bgr, const cv::Rect& pixels,
   FindResult result;
   result.x_scale = find.x_scale;
   result.y_scale = find.y_scale;
-  cv::Mat ranged = area;
+  // Its own pixels when converted: `area` is a view of the frame other probes
+  // and the recorder read.
+  cv::Mat ranged;
   if (find.hsv) {
     cv::cvtColor(area, ranged, cv::COLOR_BGR2HSV);
+  } else {
+    ranged = area;
   }
   cv::Mat ground;
   for (const ColorRange& range : find.ground) {
