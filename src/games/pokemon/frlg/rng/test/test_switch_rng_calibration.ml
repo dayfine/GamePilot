@@ -26,6 +26,7 @@ let entry_a : C.entry =
     csf_offsets = [];
     miss_history = [];
     landing_parities = [];
+    egg_histories = [];
     updated_at = "2026-11-27T00:00:00Z";
   }
 
@@ -37,6 +38,7 @@ let entry_b : C.entry =
     csf_offsets = [];
     miss_history = [];
     landing_parities = [];
+    egg_histories = [];
     updated_at = "2026-11-27T01:23:45Z";
   }
 
@@ -101,6 +103,7 @@ let test_decode_v1_migration () =
       csf_offsets = [];
       miss_history = [];
       landing_parities = [];
+      egg_histories = [];
       updated_at = "2026-11-27T16:23:00Z";
     }
   in
@@ -169,6 +172,7 @@ let test_refine_offset () =
       csf_offsets = [];
       miss_history = [];
       landing_parities = [];
+      egg_histories = [];
       updated_at = "2026-11-26T00:00:00Z";
     }
   in
@@ -191,6 +195,7 @@ let test_refine_offset () =
       csf_offsets = [];
       miss_history = [];
       landing_parities = [];
+      egg_histories = [];
       updated_at = "2026-11-27T00:00:00Z";
     };
   (* Landing early with 16-bit seed wraparound: 0x0001 -> 0xffff (-2 mod 65536). *)
@@ -263,6 +268,7 @@ let test_file_persistence () =
           csf_offsets = [];
           miss_history = [];
           landing_parities = [];
+          egg_histories = [];
           updated_at = "2026-11-27T08:00:00Z";
         }
       in
@@ -292,6 +298,7 @@ let test_file_persistence () =
              csf_offsets = [];
              miss_history = [];
              landing_parities = [];
+             egg_histories = [];
              updated_at = "2026-11-27T08:05:00Z";
            }))
 
@@ -304,6 +311,7 @@ let test_refine_timing_and_record () =
       csf_offsets = [];
       miss_history = [];
       landing_parities = [];
+      egg_histories = [];
       updated_at = "2026-11-26T00:00:00Z";
     }
   in
@@ -317,6 +325,7 @@ let test_refine_timing_and_record () =
       csf_offsets = [];
       miss_history = [];
       landing_parities = [];
+      egg_histories = [];
       updated_at = "2026-11-27T09:00:00Z";
     };
   with_temp_path (fun path ->
@@ -335,6 +344,7 @@ let test_refine_timing_and_record () =
           csf_offsets = [];
           miss_history = [];
           landing_parities = [];
+          egg_histories = [];
           updated_at = "";
         }
       in

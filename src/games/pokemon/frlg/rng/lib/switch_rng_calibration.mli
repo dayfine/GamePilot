@@ -24,12 +24,15 @@ val default_path : unit -> string
 
 val to_json : store -> Yojson.Safe.t
 (** Encodes a calibration {!store} as version 3 JSON: version 2 with each
-    console's ["miss_history"] and ["landing_parity"], when it has them. *)
+    console's ["miss_history"], ["landing_parity"] and ["egg_histories"]
+    ({!Egg_calibration_store.to_json}), when it has them; an older version 3
+    reader ignores ["egg_histories"]. *)
 
 val of_json : Yojson.Safe.t -> (store, string) result
-(** Decodes a version 3 calibration {!store} (["miss_history"] and
-    ["landing_parity"] optional), a version 2 one (no miss history), or a
-    version 1 one with each console's ["ingame_offset"] under {!Wild}. *)
+(** Decodes a version 3 calibration {!store} (["miss_history"],
+    ["landing_parity"] and ["egg_histories"] optional), a version 2 one (no miss
+    history), or a version 1 one with each console's ["ingame_offset"] under
+    {!Wild}. *)
 
 val find : store -> console_id:string -> entry option
 (** Looks up [console_id] in [store] (after trimming whitespace). *)
@@ -91,6 +94,18 @@ val record_csf :
     store and returns the updated {!entry}: a restart keeps the half-frame bump
     of the rolling calibration (only the whole in-game total was kept before).
 *)
+
+val record_egg_side :
+  ?path:string ->
+  console_id:string ->
+  Egg_calibration_store.target ->
+  Egg_calibration_histories.frame ->
+  Egg_calibration_histories.t ->
+  (entry, string) result
+(** Loads [path], sets that side of [target] in [console_id]'s
+    {!entry.egg_histories} from the histories ({!Egg_calibration_store}),
+    persists the store and returns the updated {!entry}; the rest of the file is
+    kept as loaded. *)
 
 val record_landing :
   ?path:string ->
