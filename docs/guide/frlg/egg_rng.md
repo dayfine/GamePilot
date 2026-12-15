@@ -64,7 +64,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check |
 
-<!-- plans: 642898ebbe07 -->
+<!-- plans: 97a165ad2f1c -->
 <!-- /generated -->
 
 ## When it stops
