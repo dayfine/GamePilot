@@ -1,0 +1,37 @@
+{
+  "jsonrpc": "2.0",
+  "id": 76,
+  "method": "subscribe",
+  "params": {
+    "probes": [
+      {
+        "id": "meadow.warm",
+        "kind": "core.find@1",
+        "box": {
+          "x": 0,
+          "y": 0.185185,
+          "w": 1,
+          "h": 0.814815
+        },
+        "delivery": "every",
+        "space": "hsv",
+        "filters": [
+          {
+            "min": [4, 116, 91],
+            "max": [31, 255, 255]
+          }
+        ],
+        "min_area": 100,
+        "ground": {
+          "filters": [
+            {
+              "min": [40, 81, 41],
+              "max": [88, 255, 255]
+            }
+          ],
+          "margin": 12
+        }
+      }
+    ]
+  }
+}

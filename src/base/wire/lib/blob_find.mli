@@ -27,6 +27,12 @@ type params = {
       (** (v1.15) score each blob's box with the pixels outside the filter's
           range black, as the fork's [filter_by_mask] before
           MoveEffectivenessSymbol's match; [false] scores the box as it is *)
+  hsv : bool;
+      (** (v1.30) every range is the pixel's (h, s, v), h 0..179, not its (r, g,
+          b). GamePilot's own. *)
+  ground : (filter list * float) option;
+      (** (v1.30) ground-coloured ranges and a margin in game pixels; asks for
+          each blob's [ground]. GamePilot's own. *)
 }
 (** What a [core.find@1] probe asks the daemon for: the filters, the size
     bounds, and which scores to give each blob. *)
@@ -45,6 +51,8 @@ type blob = {
       *)
   overlap : float option;
       (** with a shape: its pixels and the shape's, both over either *)
+  ground : float option;
+      (** with a ground: the share of the ring around its box that is ground *)
 }
 (** One blob the daemon found, in game pixels of the picture, with the scores
     the params asked for. *)
@@ -56,13 +64,16 @@ val params :
   ?margin:float ->
   ?shape:string ->
   ?masked:bool ->
+  ?hsv:bool ->
+  ?ground:filter list * float ->
   filters:filter list ->
   min_area:float ->
   unit ->
   (params, string) result
 (** The params, or why the daemon would refuse them: no filter, a range whose
     low end is above its high end or outside 0..255, [min_area] below 1 or above
-    [max_area], a negative size or margin. *)
+    [max_area], a negative size or margin, a ground with no filter or a margin
+    below 1. *)
 
 val params_of_json : string -> json -> (params, string) result
 (** From the probe object; [what] names it in an [Error]. *)

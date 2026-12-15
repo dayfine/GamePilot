@@ -392,11 +392,49 @@ void check_masked_score() {
   }
 }
 
+// space hsv and ground: an orange square on green ground, and one inside a
+// grey patch. Both are found by hue; only the first is ringed by ground.
+void check_hsv_ground() {
+  cv::Mat frame(20, 40, CV_8UC3, cv::Scalar(40, 200, 40));  // green
+  frame(cv::Rect(4, 6, 4, 4)).setTo(cv::Scalar(20, 140, 240));  // orange
+  frame(cv::Rect(22, 2, 14, 14)).setTo(cv::Scalar(128, 128, 128));
+  frame(cv::Rect(27, 7, 4, 4)).setTo(cv::Scalar(20, 140, 240));
+  FindSpec spec;
+  spec.hsv = true;
+  spec.filters.push_back(ColorRange{{5, 120, 90}, {30, 255, 255}});
+  spec.min_area = 4;
+  spec.ground.push_back(ColorRange{{40, 80, 40}, {88, 255, 255}});
+  spec.ground_margin = 2;
+  const FindResult found = find_blobs(
+      frame, cv::Rect(0, 0, 40, 20), map_find(spec, 1, 1, cv::Mat(), cv::Mat()));
+  CHECK(found.blobs.size() == 2);
+  if (found.blobs.size() == 2) {
+    CHECK(found.blobs[0].box == cv::Rect(4, 6, 4, 4));
+    CHECK(near(*found.blobs[0].ground, 1, 1e-9));
+    CHECK(near(*found.blobs[1].ground, 0, 1e-9));
+  }
+  // The same ranges read as r, g, b find nothing orange.
+  spec.hsv = false;
+  spec.ground.clear();
+  const FindResult rgb = find_blobs(
+      frame, cv::Rect(0, 0, 40, 20), map_find(spec, 1, 1, cv::Mat(), cv::Mat()));
+  CHECK(rgb.blobs.empty() || !rgb.blobs[0].ground);
+  // A box at the frame's edge: the ring is clipped, the share is of what is left.
+  cv::Mat edge(6, 6, CV_8UC3, cv::Scalar(40, 200, 40));
+  edge(cv::Rect(0, 0, 3, 3)).setTo(cv::Scalar(20, 140, 240));
+  spec.hsv = true;
+  spec.ground.push_back(ColorRange{{40, 80, 40}, {88, 255, 255}});
+  const FindResult clipped = find_blobs(
+      edge, cv::Rect(0, 0, 6, 6), map_find(spec, 1, 1, cv::Mat(), cv::Mat()));
+  CHECK(clipped.blobs.size() == 1 && near(*clipped.blobs[0].ground, 1, 1e-9));
+}
+
 int main() {
   check_passes();
   check_line_shares();
   check_find();
   check_masked_score();
+  check_hsv_ground();
   check_template_rmsd();
   check_shape_overlap();
   check_controls_hint_rows();

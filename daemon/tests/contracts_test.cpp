@@ -192,6 +192,17 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
   CHECK(masked.probes.size() == 1 && masked.probes[0].find &&
         masked.probes[0].find->masked &&
         masked.probes[0].find->template_hash.size() == 64);
+  CHECK(!masked.probes[0].find->hsv && masked.probes[0].find->ground.empty());
+
+  // v1.30: ranges read as HSV, and each blob's ground share.
+  const SubscribeParams meadow = decode_subscribe(
+      decode_request(files.at("76-subscribe.find_hsv_ground.request.json"))
+          .params);
+  CHECK(meadow.probes.size() == 1 && meadow.probes[0].find &&
+        meadow.probes[0].find->hsv &&
+        meadow.probes[0].find->ground.size() == 1 &&
+        meadow.probes[0].find->ground[0].max[0] == 88 &&
+        meadow.probes[0].find->ground_margin == 12);
 
   const Request submit = decode_request(files.at("08-submit.request.json"));
   const SubmitParams batch = decode_submit(submit.params);
@@ -815,7 +826,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 75;
+  constexpr std::size_t kGoldenFiles = 76;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);

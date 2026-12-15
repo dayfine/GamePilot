@@ -269,6 +269,25 @@ FindSpec require_find(const pa::JsonObject& probe,
     }
     find.masked = masked->to_boolean_default();
   }
+  if (probe.get_value("space") != nullptr) {
+    const std::string space = require_string(probe, "space");
+    if (space != "hsv" && space != "rgb") {
+      throw RpcError(kInvalidParams, "space must be rgb or hsv: " + probe_id);
+    }
+    find.hsv = space == "hsv";
+  }
+  if (const pa::JsonValue* ground = probe.get_value("ground")) {
+    const pa::JsonObject& object = require_object(*ground, "ground");
+    for (const pa::JsonValue& item : require_array(object, "filters")) {
+      find.ground.push_back(
+          require_color_range(require_object(item, "filter"), probe_id));
+    }
+    find.ground_margin = require_number(object, "margin");
+    if (find.ground.empty() || !(find.ground_margin >= 1)) {
+      throw RpcError(kInvalidParams,
+                     "ground needs a range and a margin >= 1: " + probe_id);
+    }
+  }
   return find;
 }
 
@@ -356,7 +375,8 @@ void decode_template_ncc(const pa::JsonObject& probe, ProbeSpec& spec) {
 void decode_find(const pa::JsonObject& probe, ProbeSpec& spec) {
   reject_unknown_keys(probe, spec.id, spec.kind,
                       {"filters", "min_area", "max_area", "min_size",
-                       "max_size", "margin", "template", "shape", "masked"});
+                       "max_size", "margin", "template", "shape", "masked",
+                       "space", "ground"});
   spec.find = require_find(probe, spec.id);
 }
 
@@ -438,6 +458,9 @@ pa::JsonObject blob_json(const FindResult& found, const Blob& blob) {
   }
   if (blob.overlap) {
     json["overlap"] = round_to(*blob.overlap, kShares);
+  }
+  if (blob.ground) {
+    json["ground"] = round_to(*blob.ground, kShares);
   }
   return json;
 }
