@@ -271,7 +271,10 @@ let timed_sticks_steps steps ~name ~by ~until ~wild : Timed_sticks.game_steps =
     race_until_battle = race_until_battle steps heading;
     check_interrupt =
       path_interrupt steps ~name ~by ~until ~wild ~expect_talk:true;
-    face_heading = face_back steps ~name ~wild;
+    face_heading =
+      (match (wild : Sv_rules.Walk_args.wild) with
+      | Flee_and_go -> None
+      | Fight _ | Flee | Abort -> Some (face_back steps ~name ~wild));
     now = steps.now;
     failed = failed ~name;
     log = log steps ~name;
