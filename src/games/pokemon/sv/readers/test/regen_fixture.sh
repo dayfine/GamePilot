@@ -323,6 +323,19 @@
 # rows by redact_frame.py with KEEP 'sv\.minimap_corridor') probed with
 # Minimap_corridor's rows (write_probe_spec.exe corridor), shifted as the
 # radar's.
+# And fixtures/academy-place-list.probes.jsonl and its .shifted.probes.jsonl:
+# images/academy-place-list (console A's Scarlet in Traditional Chinese at
+# the Academy dorm room's door, 2026-12-14: the place list with 操場
+# highlighted on two rows of the scrolled list, by hand at 1080p and in two
+# 640-wide run frames, and with six other places highlighted: the entrance
+# hall, the art room (whose description starts as 操場's), the principal's
+# office, the infirmary and 1-D either side of 操場, and the dorm room; PNG,
+# each redacted to the probed boxes by redact_frame.py with KEEP
+# 'sv\.academy_place_list'), with images/talk-menu's, images/dialog-box's,
+# images/main-menu's and images/box-screen's frames as screens that are not
+# the list, probed with Academy_place_list (write_probe_spec.exe
+# academy-place-list: 操場's search and 校長室's under its own id), the
+# templates beside the spec, shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -871,3 +884,23 @@ cp "$here"/images/minimap-corridor/*.png "$co"
   "$co/shifted" $(ls *.png))
 (cd "$co/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/corridor.shifted.probes.jsonl"
+
+pl="$work/academy-place-list"
+mkdir -p "$pl/frames" "$pl/shifted"
+for dir in "$pl" "$pl/shifted"; do
+  cp games/pokemon/sv/assets/templates/academy_place_schoolyard.png \
+    games/pokemon/sv/assets/templates/academy_place_principal_office.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" academy-place-list > "$dir/spec.json"
+done
+cp "$here"/images/academy-place-list/*.png "$pl/frames"
+for other in talk-menu dialog-box main-menu box-screen; do
+  for f in "$here"/images/"$other"/*.png; do
+    cp "$f" "$pl/frames/$other-$(basename "$f")"
+  done
+done
+(cd "$pl" && "$tool" --spec spec.json --viewport native $(ls -d frames/*.png)) \
+  > "$here/fixtures/academy-place-list.probes.jsonl"
+(cd "$pl/frames" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$pl/shifted" $(ls *.png))
+(cd "$pl/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/academy-place-list.shifted.probes.jsonl"
