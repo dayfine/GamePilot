@@ -196,6 +196,18 @@ let last_moving moves =
 let tapped (state : state) rest =
   match state.tap with Some t -> with_tap t rest | None -> rest
 
+(* How long the recording itself turns the camera at the start of the moves:
+   a landmark read while it swings would be answered with a tap too many. *)
+let rec camera_lead_ms = function
+  | (m : Walk.stick_move) :: rest when m.right_stick <> (0., 0.) ->
+      m.hold_ms + camera_lead_ms rest
+  | _ -> 0
+
+let swing_end ~at moves =
+  match camera_lead_ms moves with
+  | 0 -> at
+  | ms -> at +. float_of_int ms +. tap_settle_ms
+
 let tap_end ~at (tap : tap option) =
   match tap with
   | Some t -> at +. float_of_int t.ms +. tap_settle_ms
@@ -219,7 +231,8 @@ let look_down steps =
   ignore (steps.race (presses 0. [ still ]) ~turn:(fun ~t_ms:_ _ -> false))
 
 let rec play_from setup steps moves ~hold_ms (state : state) =
-  let rest = tapped state (Timed_sticks.last ~hold_ms moves) in
+  let recorded = Timed_sticks.last ~hold_ms moves in
+  let rest = tapped state recorded in
   match presses state.deg rest with
   | [] -> Ok ()
   | batch ->
@@ -236,11 +249,15 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
       let state =
         {
           state with
-          tap_ready_at = max state.tap_ready_at (tap_end ~at:start state.tap);
+          tap_ready_at =
+            max state.tap_ready_at
+              (max (tap_end ~at:start state.tap) (swing_end ~at:start recorded));
           blind_until =
-            (match state.tap with
-            | Some t when t.up <> 0. -> tap_end ~at:start state.tap
-            | _ -> state.blind_until);
+            max
+              (swing_end ~at:start recorded)
+              (match state.tap with
+              | Some t when t.up <> 0. -> tap_end ~at:start state.tap
+              | _ -> state.blind_until);
         }
       in
       let turn = on_frame setup w ~start ~state rest in

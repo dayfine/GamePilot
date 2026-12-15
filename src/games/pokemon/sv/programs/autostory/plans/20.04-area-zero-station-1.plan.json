@@ -158,7 +158,7 @@
             [0.0, 0.0, 0.0, 0.0, 17],
             [0.0, 1.0, 0.0, 0.0, 2500],
             [0.0, 1.0, 1.0, 0.0, 384],
-            [0.0, 1.0, 0.0, 0.0, 1400]
+            [0.0, 1.0, 0.0, 0.0, 2400]
           ],
           "wild": "flee_and_go",
           "lanes": true,
@@ -166,13 +166,53 @@
         }
       },
       {
-        "id": "station_scene",
+        "id": "over_the_brow",
         "kind": "walk",
-        "why": "No stop: the camera swung right and down to Station 1's huts and kept on them while running over the brow and down the slope, until the station's scene starts.",
+        "why": "No stop: the camera swung right and down to Station 1's huts and kept on them (by their stripes' colour) while running over the brow beside the boulder and down its right foot.",
         "args": {
+          "by": "on_foot",
           "timed_sticks": [
             [0.0, 1.0, 1.0, 1.0, 250],
-            [0.0, 1.0, 1.0, 0.0, 270],
+            [0.0, 1.0, 1.0, 0.0, 550],
+            [0.0, 1.0, 0.0, 0.0, 4800]
+          ],
+          "wild": "flee_and_go",
+          "follow": {
+            "template": "area-zero-station-huts.png",
+            "area": {
+              "x": 0,
+              "y": 0,
+              "w": 1920,
+              "h": 565
+            },
+            "target_x": 743,
+            "tolerance_px": 40,
+            "match": "ncc",
+            "min_score": 0.6
+          }
+        }
+      },
+      {
+        "id": "past_the_rock_foot",
+        "kind": "walk",
+        "why": "The rock's foot can stand in the way where the drop lands: the camera back to its top pitch and on, turned to where the ground ahead is grass.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 0.0, -1.0, 900],
+            [0.0, 1.0, 0.0, 0.0, 2500]
+          ],
+          "wild": "flee_and_go",
+          "lanes": true
+        }
+      },
+      {
+        "id": "station_scene",
+        "kind": "walk",
+        "why": "The camera down to the huts again and kept on them, forward until Station 1's scene starts.",
+        "args": {
+          "timed_sticks": [
+            [0.0, 1.0, 0.0, 1.0, 250],
             [0.0, 1.0, 0.0, 0.0, 9000]
           ],
           "wild": "flee_and_go",
@@ -187,8 +227,7 @@
             "target_x": 743,
             "tolerance_px": 40,
             "match": "ncc",
-            "min_score": 0.65,
-            "scales": [0.85, 1.1, 1.45, 1.9]
+            "min_score": 0.6
           },
           "by": "on_foot",
           "end": "dialog_race",

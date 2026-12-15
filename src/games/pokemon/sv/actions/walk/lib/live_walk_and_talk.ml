@@ -121,12 +121,41 @@ let landmark_assets = "src/games/pokemon/sv/assets/landmarks/"
 
 (* A followed landmark's probes and reader; none when its template does not
    load, so the walk goes on unfollowed. *)
-let landmark_watch ~picture (landmark : Camera_aim.landmark) =
+let template_watch ~picture (landmark : Camera_aim.landmark) =
   match Repo_io.Repo_files.read_bytes (landmark_assets ^ landmark.template) with
   | Error _ -> None
   | Ok template_png ->
       Result.to_option
         (Switch.Landmark_aim.watch ~picture ~template_png landmark)
+
+(* The station's huts are followed by colour: one sighting, as wide as the
+   landmark's template and as sure as a match can be. *)
+let huts_watch ~picture ~width_px : Switch.Landmark_aim.watch =
+  let module Huts = Sv_readers.Station_huts in
+  {
+    probes = Huts.probes ~picture;
+    read =
+      (fun m ->
+        match Huts.centre_x m with
+        | Some x ->
+            [
+              {
+                Camera_aim.scale = 1.;
+                left_px = x - (width_px / 2);
+                width_px;
+                score = 1.;
+              };
+            ]
+        | None -> []);
+  }
+
+(* The station huts' template as it is in the repo. *)
+let huts_width_px = 435
+
+let landmark_watch ~picture (landmark : Camera_aim.landmark) =
+  if landmark.template = Sv_readers.Station_huts.template then
+    Some (huts_watch ~picture ~width_px:huts_width_px)
+  else template_watch ~picture landmark
 
 let race_meadow_live ~picture ?follow ~ground cs ~stop =
   let watch = Option.bind follow (landmark_watch ~picture) in
