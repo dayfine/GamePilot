@@ -35,9 +35,9 @@ val roamer_repel :
 
 val calibration_candies :
   options:Run_options.t -> string -> Json_field.obj -> Need.t option
-(** The Rare Candies a [static_rng] or [gift_rng] that may run on the Switch may
-    use on a miss ({!Frlg_actions.Calibration_candies}, when above 0): the soft
-    reset gives them back, but the bag must hold them. *)
+(** The Rare Candies a [static_rng], [gift_rng] or [wild_rng] that may run on
+    the Switch may use on a miss ({!Frlg_actions.Calibration_candies}, when
+    above 0): the soft reset gives them back, but the bag must hold them. *)
 
 val add_extra :
   options:Run_options.t ->

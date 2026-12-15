@@ -237,6 +237,7 @@ let dex_collection_options : Run_options.declared list =
         Census_ledger.census_declared;
         Census_ledger.game_declared;
         Evolve_catch.declared;
+        Calibration_candies.declared;
       ]
   @ trainer_id_options @ [ fly_slot_option ]
 
@@ -253,7 +254,9 @@ let wild_rng =
     ~description:
       "Catches a chosen shiny wild Pokemon by timing the game's random numbers."
     ~dir:"wild_rng" ~backends:[ Mgba ]
-    ~options:(trainer_id_options @ [ fly_slot_option ])
+    ~options:
+      ((Frlg_actions.Calibration_candies.declared :: trainer_id_options)
+      @ [ fly_slot_option ])
     ()
 
 let static_rng =
