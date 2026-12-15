@@ -22,6 +22,7 @@ type end_ =
   | No_hatch
   | Party_full
   | Hatched
+  | Ivs_logged
   | No_egg
   | Pond_shiny
   | Target_not_shiny
@@ -166,6 +167,7 @@ let run steps (plan : P.plan) ~party =
       | Ok Egg_held_phase.Committed -> { end_ = Held_made; attempts = 1 }
       | Ok Commit_logged -> { end_ = Held_logged; attempts = 1 }
       | Ok Shiny_hatched -> { end_ = Shiny; attempts = 1 }
+      | Ok Ivs_logged -> { end_ = Ivs_logged; attempts = 1 }
       | Ok Shiny_at_pond -> { end_ = Pond_shiny; attempts = 1 }
       | Ok Out_of_resets -> { end_ = Held_failed; attempts = plan.attempts }
       | Error e ->
@@ -177,7 +179,7 @@ let run steps (plan : P.plan) ~party =
   | P.Hatch -> { end_ = hatch_phase steps plan; attempts = 1 }
 
 let failure_code = function
-  | Prepared | Held_made | Held_logged | Shiny | Hatched -> None
+  | Prepared | Held_made | Held_logged | Shiny | Hatched | Ivs_logged -> None
   | Prep_failed -> Some "egg_rng_prep_failed"
   | Held_failed -> Some "egg_rng_held_failed"
   | Not_shiny -> Some "egg_rng_not_shiny"
@@ -208,6 +210,9 @@ let message r =
       "Egg RNG: the party is too full; the egg and the pond catch need two \
        slots."
   | Hatched -> "Egg RNG: the egg hatched on the lap."
+  | Ivs_logged ->
+      "Egg RNG: the held check's egg hatched and its IVs were read with Rare \
+       Candies (see the IV read lines); nothing saved."
   | No_egg ->
       "Egg RNG: no egg in the party (after a pickup: the held step missed and \
        made none)."

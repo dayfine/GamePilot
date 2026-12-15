@@ -26,6 +26,7 @@ type plan = {
   held_save : bool;
   hatch_steps : int;
   rare_candies : int;
+  iv_candies : int;
   parents : R.Egg_search.parents option;
 }
 
@@ -126,6 +127,17 @@ let held_save ~where ~options args =
   | Some other -> J.error "%sheld_save is %s, not yes or no" where other
   | None -> J.bool_or ~where ~default:true "held_save" args
 
+(* ["iv_candies"]: GamePilot's own; 0 (unset): the held phase's egg search
+   and its candies as the fork's. *)
+let iv_candies ~where args =
+  W.opt_int ~where ~default:0 ~low:0 ~high:max_rare_candies "iv_candies" args
+
+let counts ~where args =
+  let* hatch = hatch_steps ~where args in
+  let* rare = rare_candies ~where args in
+  let+ iv = iv_candies ~where args in
+  (hatch, rare, iv)
+
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* phase = phase ~where args in
   let* compatibility = compatibility ~where args in
@@ -148,8 +160,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* prep_steps = prep_steps ~where ~after_prep args in
   let* prep_repel = J.bool_or ~where ~default:false "repel" args in
   let* held_save = held_save ~where ~options args in
-  let* rare_candies = rare_candies ~where args in
-  let* hatch_steps = hatch_steps ~where args in
+  let* hatch_steps, rare_candies, iv_candies = counts ~where args in
   let* parents = Egg_parent_ivs.decode ~where args in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let+ tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
@@ -174,6 +185,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     held_save;
     hatch_steps;
     rare_candies;
+    iv_candies;
     parents;
   }
 

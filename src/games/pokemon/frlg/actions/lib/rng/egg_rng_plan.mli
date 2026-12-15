@@ -60,6 +60,10 @@ type plan = {
   rare_candies : int;
       (** Rare Candies a seed ID or egg search may feed (["rare_candies"],
           default 5): the fork's MAX_RARE_CANDIES. *)
+  iv_candies : int;
+      (** GamePilot's own (["iv_candies"], default 0): above 0, the held phase's
+          first hatched egg has its IVs read with up to this many Rare Candies
+          ({!Egg_iv_read}) and the phase ends there. *)
   parents : Frlg_rng.Egg_search.parents option;
       (** The Day Care parents' IVs (["parent_a_ivs"], ["parent_b_ivs"]): the
           fork's [PARENT_A] and [PARENT_B]. [None]: inherited stats free. *)
@@ -72,6 +76,9 @@ type target = {
   pickup_timings : Frlg_rng.Rng_timings.t;
 }
 (** The shiny egg aimed at and each phase's waits. *)
+
+val max_rare_candies : int
+(** 999: a bag stack's most, the cap on ["rare_candies"] and ["iv_candies"]. *)
 
 val prep_route :
   after_prep:bool -> steps:int -> (Daycare_step_route.move list, string) result

@@ -42,6 +42,7 @@ type target = {
   model : Frlg_rng.Rng_timings.frame_model;
   rare_candies : int;
   commit : commit;
+  iv_read : Egg_iv_read.t option;
 }
 
 type state = {
@@ -80,7 +81,7 @@ type seed_check =
   | Seed_unknown of string
   | Pond_shiny
 
-type check = Locked_in | Not_locked | Missed_after_log | Shiny_egg
+type check = Locked_in | Not_locked | Missed_after_log | Shiny_egg | Ivs_read
 
 type end_ =
   | Committed
@@ -88,3 +89,4 @@ type end_ =
   | Out_of_resets
   | Shiny_at_pond
   | Shiny_hatched
+  | Ivs_logged

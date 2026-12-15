@@ -46,6 +46,9 @@ type end_ =
   | No_hatch  (** An egg did not hatch in the time limit. *)
   | Party_full  (** No party slot for the egg. *)
   | Hatched  (** The hatch phase's egg hatched on the lap, not shiny. *)
+  | Ivs_logged
+      (** The held phase's egg hatched and its IVs were read
+          ({!Egg_rng_plan.plan.iv_candies}); nothing saved. *)
   | No_egg
       (** No egg in the party: at the hatch phase's start, or right after a
           pickup's YES (the held step made none). *)

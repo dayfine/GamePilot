@@ -200,11 +200,25 @@ let refine_held g t state ~seed ~radius ~elapsed_ms obs =
     },
     possibly )
 
+(* GamePilot's own: the egg search on the hatched reading, logged as a check
+   of the plan's parents' IVs, then the IVs read with Rare Candies. *)
+let read_ivs g t ~seed ~radius ~elapsed_ms obs r =
+  let estimate = Id.advances_estimate t.model ~advances:t.advance ~elapsed_ms in
+  let pairs = (search g t ~seed ~radius ~estimate).pairs obs in
+  g.log
+    (Printf.sprintf "IV read: the egg search finds %d (held, pickup) pair(s)."
+       (List.length pairs));
+  List.iteri (fun k h -> if k < 5 then g.log ("  " ^ EM.format_hit h)) pairs;
+  ignore (Egg_iv_read.run g.candies r obs : _ option)
+
 let after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms =
   report g t state "egg search";
   match g.read_egg () with
   | Hatched_shiny -> Ok (Shiny_egg, state)
   | Hatch_unread why -> Error ("the hatched egg's Summary: " ^ why)
+  | Hatched obs when Option.is_some t.iv_read ->
+      Option.iter (read_ivs g t ~seed ~radius ~elapsed_ms obs) t.iv_read;
+      Ok (Ivs_read, state)
   | Hatched obs ->
       let state, possibly =
         refine_held g t state ~seed ~radius ~elapsed_ms obs
@@ -228,6 +242,7 @@ let after_seed g t state ~seed ~loop =
   match held_frame_check g t state ~seed with
   | Error _ as e -> e
   | Ok (Shiny_egg, state) -> Ok (Shiny_hatched, state)
+  | Ok (Ivs_read, state) -> Ok (Ivs_logged, state)
   | Ok (Locked_in, state) ->
       g.log "Hit held frame after saving. Back to the save for the pickup...";
       report g t state "locked in";

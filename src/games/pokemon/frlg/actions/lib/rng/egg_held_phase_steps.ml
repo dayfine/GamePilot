@@ -8,6 +8,18 @@ module Refine = Egg_calibration_refine
 
 let ( let* ) = Result.bind
 
+let base_stats (plan : Egg_rng_plan.plan) =
+  Result.to_option (Frlg_rng.Base_stats.load ())
+  |> Fun.flip Option.bind (fun db -> Frlg_rng.Base_stats.find db plan.species)
+
+let iv_read (plan : Egg_rng_plan.plan) : Egg_iv_read.t option =
+  if plan.iv_candies <= 0 then None
+  else
+    Option.map
+      (fun (e : Frlg_rng.Base_stats.entry) ->
+        { Egg_iv_read.base = e.base; max_candies = plan.iv_candies })
+      (base_stats plan)
+
 let target_of (plan : Egg_rng_plan.plan) (target : Egg_rng_plan.target) ~commit
     =
   let held = target.egg.held in
@@ -27,6 +39,7 @@ let target_of (plan : Egg_rng_plan.plan) (target : Egg_rng_plan.target) ~commit
         model;
         rare_candies = plan.rare_candies;
         commit;
+        iv_read = iv_read plan;
       },
       calibrations )
 
@@ -103,10 +116,6 @@ let show_counters (plan : Egg_rng_plan.plan)
     @ [
         Egg_rng_counters.boot_offset (plan.boot_offset_ms + side.boot_offset_ms);
       ])
-
-let base_stats (plan : Egg_rng_plan.plan) =
-  Result.to_option (Frlg_rng.Base_stats.load ())
-  |> Fun.flip Option.bind (fun db -> Frlg_rng.Base_stats.find db plan.species)
 
 let reset_and_leave ~log ~reset_mode ~started plan target calibrations =
   let* t =

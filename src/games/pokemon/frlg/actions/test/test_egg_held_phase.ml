@@ -26,6 +26,7 @@ let target ?(commit = P.Save) () : P.target =
     model = T.switch;
     rare_candies = 0;
     commit;
+    iv_read = None;
   }
 
 let c0 = T.no_calibrations

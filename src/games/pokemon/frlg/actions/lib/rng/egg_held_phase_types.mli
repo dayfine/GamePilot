@@ -67,6 +67,10 @@ type target = {
       (** For the pickup's advance estimate from the elapsed time. *)
   rare_candies : int;  (** Rare Candies one egg reading may use. *)
   commit : commit;
+  iv_read : Egg_iv_read.t option;
+      (** GamePilot's own: the first hatched egg's IVs pinned with Rare Candies
+          ({!Egg_iv_read}) in place of the egg search, then the phase ends,
+          nothing saved. *)
 }
 (** The held frame aimed at, and how the phase may use the game. *)
 
@@ -124,6 +128,7 @@ type check =
       (** {!Log_only} committed and the egg missed: reset, as nothing was saved.
       *)
   | Shiny_egg  (** The hatched egg is shiny. *)
+  | Ivs_read  (** The hatched egg's IVs were read ({!target.iv_read}). *)
 
 (** How {!Egg_held_phase.run} ended. *)
 type end_ =
@@ -136,3 +141,6 @@ type end_ =
   | Out_of_resets  (** The fork's [MAX_RESETS]. *)
   | Shiny_at_pond  (** The pond's Pokémon was shiny; it is left to a person. *)
   | Shiny_hatched  (** A held check's egg hatched shiny. *)
+  | Ivs_logged
+      (** A held check's egg had its IVs read and logged; nothing saved, the
+          hatched egg still in the party. *)
