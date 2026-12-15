@@ -116,6 +116,13 @@ type game_steps = {
       (** [race] with {!Sv_readers.Battle_menu}'s probes held for the batch, so
           [stop] sees each frame's battle menu and time: only timed sticks with
           a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
+  race_meadow :
+    Wire.command list ->
+    stop:(raced_frame -> Sv_readers.Meadow_pokemon.sighting list -> bool) ->
+    bool;
+      (** [race_battle] with {!Sv_readers.Meadow_pokemon}'s probe held too, so
+          [stop] also sees each frame's wild Pokémon: only timed sticks with a
+          [wide_berth] race it ({!Berth_sticks}). *)
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
@@ -205,6 +212,16 @@ val hold_steps :
   face_heading:(unit -> (unit, Engine_run.Failure.cause) result) ->
   Timed_hold.game_steps
 (** The steps of a mounted timed hold ({!Timed_hold.hold}). *)
+
+val berth_sticks_steps :
+  game_steps ->
+  name:string ->
+  by:Sv_rules.Walk_args.travel ->
+  until:Sv_rules.Walk_args.until option ->
+  wild:Sv_rules.Walk_args.wild ->
+  Berth_sticks.game_steps
+(** A wide-berth piece's steps: the battle menu and the meadow's Pokémon raced
+    together, a battle met as the walk's [wild] says. *)
 
 val timed_sticks_steps :
   game_steps ->

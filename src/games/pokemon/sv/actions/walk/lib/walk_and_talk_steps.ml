@@ -60,6 +60,10 @@ type game_steps = {
   wait_until : float -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
+  race_meadow :
+    Wire.command list ->
+    stop:(raced_frame -> Sv_readers.Meadow_pokemon.sighting list -> bool) ->
+    bool;
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
@@ -260,6 +264,37 @@ let race_until_battle steps heading cs : Timed_sticks.cut option =
       (fun at_ms -> { Timed_sticks.at_ms; heading_deg = !heading })
       !gone_at
   else None
+
+(* A wide-berth race: the battle menu stops it as [race_until_battle]'s, and
+   so does [turn] on an overworld frame. *)
+let race_berth steps cs ~turn : Berth_sticks.stop option =
+  let gone_at = ref None in
+  let stopped = ref None in
+  let stop ({ screen; t_ms; battle_slot } : raced_frame) sightings =
+    if Option.is_some battle_slot then (
+      let at_ms = Option.value ~default:t_ms !gone_at in
+      stopped := Some (Berth_sticks.Battle { at_ms; heading_deg = None });
+      true)
+    else if not screen.overworld then (
+      if Option.is_none !gone_at then gone_at := Some t_ms;
+      false)
+    else (
+      gone_at := None;
+      let turns = turn ~t_ms sightings in
+      if turns then stopped := Some (Berth_sticks.Turn t_ms);
+      turns)
+  in
+  if steps.race_meadow cs ~stop then !stopped else None
+
+let berth_sticks_steps steps ~name ~by ~until ~wild : Berth_sticks.game_steps =
+  {
+    race = race_berth steps;
+    check_interrupt =
+      path_interrupt steps ~name ~by ~until ~wild ~expect_talk:true;
+    now = steps.now;
+    failed = failed ~name;
+    log = log steps ~name;
+  }
 
 let face_back steps ~name ~wild heading_deg =
   retry_on_wild_battle steps ~name ~wild (fun () ->

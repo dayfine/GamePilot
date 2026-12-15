@@ -25,10 +25,17 @@ val on_line : t
 val off_line : t -> float
 (** Seconds of running to the right of the walk's line; negative to the left. *)
 
-val steer : t -> dt_ms:int -> pokemon list -> t * float
-(** The turn for the next [dt_ms] and the walk's state after it. With a Pokémon
-    within {!berth} of the path ahead: the smallest turn that clears every one,
-    away from the nearest. With none: back toward the line, and 0 once on it. *)
+val turn : t -> pokemon list -> float
+(** The turn to hold now. With a Pokémon within {!berth} of the path ahead: the
+    smallest turn that clears every one, away from the nearest. With none: back
+    toward the line, and 0 once on it. *)
+
+val moved : t -> dt_ms:float -> deg:float -> t
+(** The walk after running [dt_ms] turned by [deg]. *)
+
+val along : stick:float * float -> pokemon -> pokemon
+(** A Pokémon as seen along the stick's direction instead of the camera's: a
+    walk's path runs where its stick points. *)
 
 val berth : float
 (** How wide of a Pokémon the path must pass. *)

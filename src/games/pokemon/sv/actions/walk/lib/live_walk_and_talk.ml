@@ -106,14 +106,22 @@ let read_talk_menu_live ~picture () =
 
 (* The battle menu's probes only while timed sticks with a [wild_move] or a
    [wild] race it: walks' recorded wire logs hold none. *)
+let raced_frame (m : Effects.measurements) : Walk_and_talk_steps.raced_frame =
+  { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
+
+let stopped = function Effects.Stopped _ -> true | Effects.Finished _ -> false
+
 let race_battle_live ~picture cs ~stop =
-  let frame (m : Effects.measurements) : Walk_and_talk_steps.raced_frame =
-    { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
-  in
   Effects.with_probes (Battle_menu.probes ~picture) (fun () ->
-      match Effects.race cs ~stop:(fun m -> stop (frame m)) with
-      | Effects.Stopped _ -> true
-      | Effects.Finished _ -> false)
+      stopped (Effects.race cs ~stop:(fun m -> stop (raced_frame m))))
+
+(* The battle menu's and the meadow Pokémon's probes only while timed sticks
+   with a [wide_berth] race them. *)
+let race_meadow_live ~picture cs ~stop =
+  let stop m = stop (raced_frame m) (Meadow_pokemon.sightings m) in
+  Effects.with_probes
+    (Battle_menu.probes ~picture @ Meadow_pokemon.probes ~picture)
+    (fun () -> stopped (Effects.race cs ~stop))
 
 (* The corridor's probes only while a ["stay_centred"] walk's leg holds:
    other walks' recorded wire logs hold none. *)
@@ -173,6 +181,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
       race_battle = race_battle_live ~picture;
+      race_meadow = race_meadow_live ~picture;
       race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;

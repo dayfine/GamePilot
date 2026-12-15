@@ -33,7 +33,7 @@ let ground_case (name, (feet_x, feet_y), want) =
 
 let at ahead side : Wide_berth.pokemon = { ahead; side }
 let tick = 100
-let turn pokemon = snd (Wide_berth.steer Wide_berth.on_line ~dt_ms:tick pokemon)
+let turn pokemon = Wide_berth.turn Wide_berth.on_line pokemon
 
 let turn_cases =
   [
@@ -68,7 +68,8 @@ let rec run t ~ticks ~pokemon ~ahead_gone turns =
           else None)
         pokemon
     in
-    let t, deg = Wide_berth.steer t ~dt_ms:tick seen in
+    let deg = Wide_berth.turn t seen in
+    let t = Wide_berth.moved t ~dt_ms:(float_of_int tick) ~deg in
     run t ~ticks:(ticks - 1) ~pokemon
       ~ahead_gone:(ahead_gone +. (cos (deg *. Float.pi /. 180.) *. 0.1))
       (deg :: turns)
@@ -82,6 +83,19 @@ let passes_and_returns _ =
     (List.exists (fun d -> d > 0.) turns);
   assert_bool "it ends on its line" (Float.abs (Wide_berth.off_line t) <= 0.06);
   assert_that (List.nth turns 119) (equal_to ~printer:string_of_float 0.)
+
+let along_cases =
+  [
+    ("stick up: as the camera sees it", (0., 1.), "3.0 1.0");
+    ("stick right: what was right is ahead", (1., 0.), "1.0 -3.0");
+    ("stick down: behind", (0., -1.), "-3.0 -1.0");
+  ]
+
+let along_case (name, stick, want) =
+  name >:: fun _ ->
+  assert_that
+    (position_text (Some (Wide_berth.along ~stick (at 3. 1.))))
+    (equal_to ~printer:Fun.id want)
 
 let turned_cases =
   [
@@ -104,5 +118,6 @@ let () =
            "ground position" >::: List.map ground_case ground_cases;
            "turn" >::: List.map turn_case turn_cases;
            "a Pokémon is passed and the line regained" >:: passes_and_returns;
+           "along the stick" >::: List.map along_case along_cases;
            "turned stick" >::: List.map turned_case turned_cases;
          ])
