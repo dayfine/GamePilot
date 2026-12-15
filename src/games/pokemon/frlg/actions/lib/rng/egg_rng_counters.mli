@@ -33,8 +33,8 @@ val pickup_steps : step list
 (** Phase 3's steps, in order. *)
 
 val step_label : step -> string
-(** ["2.7/8 hatch ride"]: the phase and the step's number, the phase's step
-    count, the step's name. *)
+(** ["7/8 hatch ride"]: the step's number in its phase, the phase's step count,
+    the step's name. *)
 
 type progress = {
   step : step;  (** The step under way. *)

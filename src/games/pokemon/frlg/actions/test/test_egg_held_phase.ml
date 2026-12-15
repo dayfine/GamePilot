@@ -334,7 +334,7 @@ let test_counters () =
         c.label = "held off by" && c.value = "seed ?, adv ?"
     | _ -> false);
   check "first: reset 1/5"
-    (value "phase" first = Some "2.1/8 reset"
+    (value "phase" first = Some "1/8 reset"
     && value "attempt" first = Some "1/5");
   check "held target" (value "held target" first = Some "seed 5A0E adv 1000");
   check "no seed before the first ID" (value "last seed" first = None);
@@ -351,7 +351,7 @@ let test_counters () =
   let last = List.hd !shown in
   check "last: off by nothing" (value "held off by" last = Some "seed 0, adv 0");
   check "last: the egg search, a held hit"
-    (value "phase" last = Some "2.8/8 egg search"
+    (value "phase" last = Some "8/8 egg search"
     && value "held frame hit" last = Some "yes"
     && value "held hits" last <> Some "0")
 
@@ -377,9 +377,9 @@ let test_steps_in_order () =
   check "held steps: 2.1-2.4, 2.6-2.8, then 2.1-2.8"
     (entered (phases !shown) = first_reset @ all);
   check "step labels"
-    (label Held_hatch = "2.7/8 hatch ride"
-    && label Pickup_reset = "3.1/7 reset"
-    && label Pickup_egg_search = "3.7/7 egg search")
+    (label Held_hatch = "7/8 hatch ride"
+    && label Pickup_reset = "1/7 reset"
+    && label Pickup_egg_search = "7/7 egg search")
 
 (* The "off by" counter: seed rows in the table's window and advances from
    the target; 0, 0 is a hit. *)

@@ -67,16 +67,16 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-
 <!-- plans: 97a165ad2f1c -->
 <!-- /generated -->
 
-The watch page's `phase` counter names the step under way as `<phase>.<step>/<count> <name>`,
-e.g. `2.7/8 hatch ride`. A step a run does not need is skipped.
+The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
+e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 
-- Phase 2, held (`02-egg-held`): 2.1 reset (the timed boot, to the step that rolls the egg),
-  2.2 step out of the house, 2.3 egg check (does the man have one), 2.4 pond seed check (and
-  back to the man), 2.5 save (only on the commit rule: an earlier hit and the target seed), 2.6
-  test egg pickup (untimed), 2.7 hatch ride, 2.8 egg search (Summary, Rare Candies, search).
-- Phase 3, pickup (`03-egg-pickup`): 3.1 reset (the timed boot from the save), 3.2 timed pickup
-  (the YES; shown once the timed presses end), 3.3 pond seed check (and back to the man), 3.4
-  hatch ride, 3.5 star check, 3.6 save (a shiny: the save after the pass), 3.7 egg search (not
+- Phase 2, held (`02-egg-held`): 1 reset (the timed boot, to the step that rolls the egg),
+  2 step out of the house, 3 egg check (does the man have one), 4 pond seed check (and
+  back to the man), 5 save (only on the commit rule: an earlier hit and the target seed), 6
+  test egg pickup (untimed), 7 hatch ride, 8 egg search (Summary, Rare Candies, search).
+- Phase 3, pickup (`03-egg-pickup`): 1 reset (the timed boot from the save), 2 timed pickup
+  (the YES; shown once the timed presses end), 3 pond seed check (and back to the man), 4
+  hatch ride, 5 star check, 6 save (a shiny: the save after the pass), 7 egg search (not
   shiny).
 
 ## When it stops

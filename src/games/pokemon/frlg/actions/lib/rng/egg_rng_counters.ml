@@ -58,16 +58,11 @@ let step_name = function
   | Pickup_save -> "save (shiny)"
 
 (* The plans' numbers: 02 is the held phase, 03 the pickup. *)
-let held_phase = 2
-let pickup_phase = 3
 
 let step_label step =
-  let phase, steps =
-    if List.mem step held_steps then (held_phase, held_steps)
-    else (pickup_phase, pickup_steps)
-  in
+  let steps = if List.mem step held_steps then held_steps else pickup_steps in
   let n = Option.value ~default:0 (List.find_index (( = ) step) steps) + 1 in
-  Printf.sprintf "%d.%d/%d %s" phase n (List.length steps) (step_name step)
+  Printf.sprintf "%d/%d %s" n (List.length steps) (step_name step)
 
 type progress = {
   step : step;

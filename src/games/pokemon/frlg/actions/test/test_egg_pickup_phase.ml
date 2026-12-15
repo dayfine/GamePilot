@@ -244,12 +244,12 @@ let test_counters () =
   List.iter
     (fun p -> check ("phase " ^ p) (List.mem p all))
     [
-      "3.1/7 reset";
-      "3.2/7 timed pickup";
-      "3.3/7 pond seed check";
-      "3.4/7 hatch ride";
-      "3.5/7 star check";
-      "3.7/7 egg search";
+      "1/7 reset";
+      "2/7 timed pickup";
+      "3/7 pond seed check";
+      "4/7 hatch ride";
+      "5/7 star check";
+      "7/7 egg search";
     ];
   let last = List.hd !shown in
   check "attempt 2/5" (value "attempt" last = Some "2/5");
@@ -269,7 +269,7 @@ let test_counters () =
   let seeds = [ found pickup_seed ] in
   ignore (run (fake ~shown ~hatched:Hatched_shiny ~seeds (ref [])));
   check "a shiny ends on its save"
-    (value "phase" (List.hd !shown) = Some "3.6/7 save (shiny)")
+    (value "phase" (List.hd !shown) = Some "6/7 save (shiny)")
 
 let () =
   test_hit ();
