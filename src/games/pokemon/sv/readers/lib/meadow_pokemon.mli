@@ -1,16 +1,11 @@
-(** Reader: wild Pokémon standing on a grass meadow, seen from the overworld
-    camera (Area Zero's crater floor). GamePilot's own; the fork finds its way
-    there with a trained object detector instead.
+(** Reader: wild Pokémon of the herd's colour (Girafarig, Raichu, Pawmo: orange
+    to yellow) standing on Area Zero's grass, seen from the overworld camera.
+    GamePilot's own; the fork uses a trained object detector there.
 
-    One [core.find@1] probe over the whole frame, its ranges read as HSV: the
-    orange to yellow of the meadow's herd (Girafarig, Raichu, Pawmo, about hue 8
-    to 62 degrees, saturated), each blob with the share of the ring around it
-    that is grass. On console A's drive of 2026-12-14 the Pokémon nearest the
-    player scored 0.72 or more (0.59 with the colours shifted), against a floor
-    of 0.4. Not found: dark or pale Pokémon (Corviknight, Venomoth, Chansey),
-    and the herd's far ones under 100 pixels. A companion standing beside the
-    player can read as one (an orange glove or shorts over grass), so a caller
-    acts on sightings while running, when companions trail out of view. *)
+    Not found: dark or pale Pokémon (Corviknight, Venomoth, Chansey) and far
+    ones under 100 pixels. A companion standing beside the player can read as
+    one, so a caller acts on sightings while running, when companions trail out
+    of view. *)
 
 type sighting = {
   x : float;
