@@ -49,7 +49,7 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | P1 | `core.find@1`: HSV ranges and each blob's ring share | daemon tests, protocol v1.30 | merged ([#1706](https://github.com/dayfine/GamePilot/pull/1706)); a fix in draft ([#1712](https://github.com/dayfine/GamePilot/pull/1712)) |
 | P2 | Herd reader `Meadow_pokemon` (orange-yellow on grass) | 20 real frames and their colour shifts; E2's recall | draft ([#1707](https://github.com/dayfine/GamePilot/pull/1707)); E2: 56% of herd-coloured boxes, and near the player most misses are its own exclusion zones (the player box reaches up to row 320 and covers the ground straight ahead): to fix |
 | P3 | Ground grid `Ground_ahead` (top pitch, grass or not) | real frames as tests; E2's score | branch; E2: 47 of 50 Pokémon inside the grid marked, no false cell on grass, but 22% of frames have a Pokémon in view outside the grid |
-| P4 | Alert mark `Alert_mark` (the "!") | every alert event of drive 4 found, none invented; frames from runs as tests | offline prototype: 4 of 4 events on drive 4, 47 marks in run frames, 40 of 40 checked real |
+| P4 | Alert mark `Alert_mark` (the "!") | every alert event of drive 4 found, none invented; frames from runs as tests | draft ([#1725](https://github.com/dayfine/GamePilot/pull/1725)): one HSV blob probe, a solid bar ringed by white; all 27 mark frames of drive 4 and no other; 72 marks in 5,871 run frames, each checked by eye, none false; 28 test frames and their colour shifts |
 | P5 | More classes: dark, pale, pink, lilac; shade | E2's recall per class | offline (pink and lilac only); E2: 0 of 118 today, and the attacker was not herd-coloured in 10 of 12 labelled windows before a battle |
 | P6 | Tracks: sightings joined across frames, velocity, persistence | track continuity on the clips | offline |
 | P7 | Flyers: dark shape against cliff or sky, or its shadow | recall on the clips with a flyer | todo |
@@ -151,8 +151,8 @@ and the scorer: `padbridge/2026-12-15-area-zero-eval/perception/` (`report.md`, 
   minimap test.
 - Beyond 3 s most misses are blobs under the 100 pixel floor (63 of 92).
 - The ground grid's offline values match the run's logged ones in 92% of 2080 cells.
-- Drive 4 holds four "!" marks (14.5, 109.6, 111.9 and 117.1 s) and five "?" marks; no reader
-  scores them yet (P4).
+- Drive 4 holds four "!" marks (14.5, 109.6, 111.9 and 117.1 s) and five "?" marks; `Alert_mark`
+  (P4) finds the four and reads no "?" as one.
 - Not measurable from this drive: true distance (the user moved the camera pitch), the grid's
   warning time (run frames are one per second at 640 wide), shade, Violet, and a view with
   companions and no Pokémon.
