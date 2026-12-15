@@ -242,8 +242,8 @@
     },
     "south_province_area_one_lighthouse": {
       "region": "paldea",
-      "at": [123, -374],
-      "note": "The flypoint by the Poco Path lighthouse (South Province Area One), where Arven waits after Penny (the quest marker sits on it): read off the map one zoom out, 105 px east and 320 px south of the player at the Academy (1280-wide shot), scaled by the Mesagoza East Pokecenter entry, 2026-12-14.",
+      "at": [69, -434],
+      "note": "The flypoint by the Poco Path lighthouse (South Province Area One), where Arven waits after Penny (the quest marker sits on it): first read (123, -374) from Mesagoza's central Pokecenter, where Scarlet's fly to the Academy had snapped on 2026-12-14. From the Academy's own flypoint (Violet, 2026-12-15) the icon is near (84, -430), read off the frame before the last pulse. While Arven waits there his quest's icons sit on it (the marker's tip 4 px east and 5 px north, his portrait 10 px east) and the cursor snaps to the nearest: on the icon, or 6 px west of it, Violet's menu was the quest's, with no Fly here. This point is 15 px west and 4 px south of the icon, where the flypoint (Poco Path Lighthouse) is the nearest.",
       "flypoint": "fast_travel"
     }
   }
