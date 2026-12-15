@@ -81,6 +81,7 @@ let white_square _ =
       stray = None;
       score = Some 10.;
       overlap = None;
+      ground = None;
     }
   in
   assert_that

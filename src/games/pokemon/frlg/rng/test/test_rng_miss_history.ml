@@ -192,10 +192,15 @@ let window = H.window ~boot_base_ms:100 ~ingame_base:5 (history_of entry)
 let carried =
   RC.carry RC.empty ~origin_boot_offset_ms:454 ~origin_ingame_offset:(-94)
 
+let updated = function
+  | RC.Updated { state; estimate; _ } -> Some (state, estimate)
+  | Nothing_matched | Tied _ -> None
+
 let record_near cal ~seed_delta_frames ~advance_delta =
   RC.record cal ~used_boot_offset_ms:454 ~used_ingame_offset:(-94)
     ~used_csf_offset:0.0
     ~hits:[ (seed_delta_frames, advance_delta) ]
+  |> updated
 
 let estimate_is expected =
   is_some_and
@@ -250,8 +255,17 @@ let carry_tests =
       assert_that
         (record_near (carried window) ~seed_delta_frames:0 ~advance_delta:1)
         (estimate_is (3, 454, -94)) );
-    ( "a carried sample's candidates all join the scores" >:: fun _ ->
+    ( "a carried sample of several in-game offsets waits as uncertain"
+    >:: fun _ ->
       let w = H.window ~boot_base_ms:0 ~ingame_base:0 [ with_candidates ] in
+      let cal = carried w in
+      assert_that (Rng_offset_scores.misses (RC.scores cal)) (size_is 0);
+      assert_that (RC.uncertain_count cal) (equal_to 1) );
+    ( "a carried sample of one in-game offset joins the scores" >:: fun _ ->
+      let one =
+        { with_candidates with candidates = [ (363.0, -99); (380.0, -99) ] }
+      in
+      let w = H.window ~boot_base_ms:0 ~ingame_base:0 [ one ] in
       assert_that
         (Rng_offset_scores.misses (RC.scores (carried w)))
         (elements_are [ size_is 2 ]) );

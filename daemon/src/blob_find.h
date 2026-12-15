@@ -7,7 +7,9 @@
 // WaterfillTemplateMatcher.cpp with ExactImageMatcher.cpp (the template
 // score); the stray share and the shape overlap are the two blob tests of
 // PokemonLZA_StoryDialogDetector.cpp (AdvanceArrowDetector) that a colour
-// template cannot score. No thresholds: the reader judges every number.
+// template cannot score. Two additions are GamePilot's own, for objects that
+// stand on plain ground (wild Pokemon on a meadow): the ranges read as HSV, and
+// each blob's ground share. No thresholds: the reader judges every number.
 
 #pragma once
 
@@ -36,6 +38,13 @@ struct FindSpec {
   // Score each blob's box with the pixels outside the filter's range black,
   // as the fork's filter_by_mask before a match (MoveEffectivenessSymbol).
   bool masked = false;
+  // Read every range (the filters' and the ground's) as OpenCV's 8-bit HSV
+  // (h 0..179, s and v 0..255) of the pixel instead of its r, g, b.
+  bool hsv = false;
+  // Non-empty: report each blob's ground, the share of the ring `ground_margin`
+  // game pixels wide around its box that is in one of these ranges.
+  std::vector<ColorRange> ground;
+  double ground_margin = 0;
 };
 
 // A FindSpec mapped onto frames of one size.
@@ -51,6 +60,9 @@ struct FrameFind {
   cv::Mat template_bgra;  // the template as uploaded, with alpha; or empty
   cv::Mat shape;          // 8-bit, 255 on the shape's pixels; or empty
   bool masked = false;    // score the box with out-of-range pixels black
+  bool hsv = false;       // ranges are h, s, v of the pixel
+  std::vector<ColorRange> ground;
+  int ground_margin = 0;  // frame pixels
 };
 
 // Maps a spec onto frames whose game pixels are x_scale by y_scale frame

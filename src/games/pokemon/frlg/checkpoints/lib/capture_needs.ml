@@ -52,7 +52,7 @@ let calibration_candies ~options action args =
   let count = A.Calibration_candies.of_args ~options args in
   if
     count > 0
-    && List.mem action [ "static_rng"; "gift_rng" ]
+    && List.mem action [ "static_rng"; "gift_rng"; "wild_rng" ]
     && may_run_on_switch args
   then Some (Need.Item_at_least { item = "rare-candy"; count; for_ = action })
   else None
