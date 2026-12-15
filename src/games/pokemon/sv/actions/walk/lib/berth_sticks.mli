@@ -1,0 +1,35 @@
+(** A walk's ["timed_sticks"] with ["wide_berth": true]: the recorded sticks
+    played back, turned off their line around the wild Pokémon in view and back
+    onto it ({!Wide_berth}), and gone on with at once after a battle that starts
+    anyway. GamePilot's own: the fork walks Area Zero's meadow by a trained
+    object detector's landmarks. *)
+
+(** Why a race stopped before its batch ran out. *)
+type stop =
+  | Battle of Timed_sticks.cut  (** The battle's action menu showed. *)
+  | Turn of float  (** [turn] asked for another turn, at this daemon time. *)
+
+type game_steps = {
+  race :
+    Wire.command list ->
+    turn:(t_ms:float -> Sv_readers.Meadow_pokemon.sighting list -> bool) ->
+    stop option;
+      (** Send the batch, calling [turn] with each overworld frame's sightings:
+          [Some] when the battle menu showed or [turn] said to stop, [None] when
+          the batch ran out. *)
+  check_interrupt :
+    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+      (** The battle on screen met as the walk's [wild] says. *)
+  now : unit -> float;  (** The daemon's clock, ms. *)
+  failed : string -> string -> Engine_run.Failure.cause;
+  log : string -> unit;
+}
+(** What a wide-berth piece reads and does in the game. *)
+
+val play :
+  game_steps ->
+  Sv_rules.Walk_args.stick_move list ->
+  (unit, Engine_run.Failure.cause) result
+(** The moves, each stick turned by the berth's turn of the moment; after a wild
+    battle the time left, from the line as it then is. [Ok] also when a talk or
+    the battle the walk ends in starts. [leg_interrupted] after 3 battles. *)

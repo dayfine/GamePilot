@@ -88,16 +88,22 @@ let turn_back t =
   else if t.off_line > 0. then -.back_turn_deg
   else back_turn_deg
 
-let steer t ~dt_ms pokemon =
+let turn t pokemon =
   let in_view = List.filter (fun p -> p.ahead > 0.) pokemon in
-  let deg =
-    if clear in_view 0. then
-      let back = turn_back t in
-      if clear in_view back then back else 0.
-    else turn_away in_view
-  in
-  let dt = float_of_int dt_ms /. ms_per_s in
-  ({ off_line = t.off_line +. (sin (radians deg) *. dt) }, deg)
+  if clear in_view 0. then
+    let back = turn_back t in
+    if clear in_view back then back else 0.
+  else turn_away in_view
+
+let moved t ~dt_ms ~deg =
+  { off_line = t.off_line +. (sin (radians deg) *. dt_ms /. ms_per_s) }
+
+let along ~stick:(x, y) p =
+  let a = Float.atan2 x y in
+  {
+    ahead = (p.ahead *. cos a) +. (p.side *. sin a);
+    side = (p.side *. cos a) -. (p.ahead *. sin a);
+  }
 
 let turned deg (x, y) =
   let a = radians deg in
