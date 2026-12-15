@@ -50,6 +50,7 @@
   test_non_shiny_rng
   test_gift_rng
   test_egg_parent_ivs
+  test_daycare_step_route
   test_static_rng
   test_rng_miss_scores
   test_pokedex_entry
@@ -104,6 +105,7 @@
   test_non_shiny_rng
   test_gift_rng
   test_egg_parent_ivs
+  test_daycare_step_route
   test_static_rng
   test_rng_miss_scores
   test_pokedex_entry
