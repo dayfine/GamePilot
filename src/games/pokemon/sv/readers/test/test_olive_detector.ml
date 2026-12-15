@@ -9,7 +9,18 @@
 open OUnit2
 
 let blob ?(fill = 0.7) x y w h : Wire.Blob_find.blob =
-  { filter = 0; x; y; w; h; fill; stray = None; score = None; overlap = None }
+  {
+    filter = 0;
+    x;
+    y;
+    w;
+    h;
+    fill;
+    stray = None;
+    score = None;
+    overlap = None;
+    ground = None;
+  }
 
 let measurements blobs : Effects.measurements =
   { seq = 1; t_ms = 0.; probes = [ ("sv.olive", Wire.Find { blobs }) ] }

@@ -4,7 +4,7 @@ module Failure = Pokemon_engine.Failure
 (* The wild RNG catch ({!Wild_rng}): the target searched for, then either the
    legacy throw-only capture or optional visual shiny detection + policy catch
    ({!Battle_catch_steps}), and finally the summary's star. *)
-let run_wild_rng t ?persistence (plan : Wild_rng_plan.t) () =
+let run_wild_rng t ?persistence ~max_rare_candies (plan : Wild_rng_plan.t) () =
   let log = t.config.log in
   let target =
     let csf_offset = Rng_miss_calibration.saved_csf persistence in
@@ -15,7 +15,8 @@ let run_wild_rng t ?persistence (plan : Wild_rng_plan.t) () =
   in
   let game_steps =
     Wild_rng_steps.live_calibrated_game_steps ~log
-      ~reset_mode:t.config.rng_reset_mode ?persistence plan target
+      ~reset_mode:t.config.rng_reset_mode ?persistence ~max_rare_candies plan
+      target
   in
   let r =
     Wild_rng.run game_steps plan.capture ~party:(Party_roster.size !(t.party))
@@ -88,6 +89,10 @@ let shiny_wild_rng t options args =
   let* plan =
     Wild_rng_plan.decode ~options ~fallback ~default_frame_model args
   in
+  let* max_rare_candies =
+    Calibration_candies.read ~where:"wild_rng: " ~options args
+    |> Result.map_error (Failure.cause ~repeats:true "bad_args")
+  in
   let* plan, persistence =
     apply_switch_calibration t ~frame_model:plan.frame_model
       ~apply:Wild_rng_plan.apply_calibration
@@ -96,7 +101,7 @@ let shiny_wild_rng t options args =
            ~super_rod:(plan.encounter_method = Super_rod))
       plan
   in
-  Menu_input.run (run_wild_rng t ?persistence plan)
+  Menu_input.run (run_wild_rng t ?persistence ~max_rare_candies plan)
 
 let wild_rng t (_ : Pokemon_engine.Plan.event) args =
   let options = t.config.program_options in

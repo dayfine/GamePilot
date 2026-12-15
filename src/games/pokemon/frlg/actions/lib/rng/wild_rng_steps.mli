@@ -121,13 +121,35 @@ val shiny_at : log:(string -> unit) -> species:string -> int -> bool
     ({!check_summary}: a star's frame kept, named for [species]), back to the
     overworld. Fails as [no_party], [no_member_menu] or [no_summary]. *)
 
+val calibrate_wild_miss :
+  log:(string -> unit) ->
+  Wild_rng_plan.t ->
+  is_switch:bool ->
+  ?persistence:Rng_miss_calibration.persistence ->
+  ?max_rare_candies:int ->
+  label:string ->
+  slot:int ->
+  target:Rng_calibrated_steps.rng_target ->
+  calibrator:Frlg_rng.Rolling_calibrator.t ->
+  used_boot_offset_ms:int ->
+  used_ingame_offset:int ->
+  used_csf_offset:float ->
+  Rng_miss_calibration.summary_miss ->
+  Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option
+(** A wild miss's calibration ({!Rng_candy_refinement.calibrate}) against the
+    plan's slot table: up to [max_rare_candies] (default 0, the fork's
+    [MAX_RARE_CANDIES]) on the catch in [slot] while its reading matches several
+    states. Persisted to [persistence] only when [is_switch]. *)
+
 val live_calibrated_game_steps :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
   ?persistence:Rng_miss_calibration.persistence ->
+  ?max_rare_candies:int ->
   Wild_rng_plan.t ->
   Frlg_rng.Wild_target.t ->
   Wild_rng.game_steps
 (** Live {!Wild_rng.game_steps} built via {!Rng_calibrated_steps.make} for wild
     encounters. On Switch a miss's correction is persisted to [persistence] (the
-    run's console's entry; none: not persisted). *)
+    run's console's entry; none: not persisted), after up to [max_rare_candies]
+    Rare Candies ({!calibrate_wild_miss}). *)

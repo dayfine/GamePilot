@@ -107,6 +107,9 @@ val matches_observation :
 (** The generated Pokémon shows [observation]: its nature, gender and, when
     read, stats at the observed level. *)
 
+val gender_matches : obs:gender -> Base_stats.gender -> bool
+(** The observed gender shows the actual one ({!Unknown} shows any). *)
+
 val format_observation : observation -> string
 (** Formats an {!observation} as a single log line (e.g.
     ["Calm Female Lv16 (45/21/29/25/33/23)"]). *)

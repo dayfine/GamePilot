@@ -80,12 +80,13 @@ let roamer_fixed_duration_ms = fixed_durations.roamer
 let super_rod_max_rng_wait_ms = 1000
 
 type calibrations = {
-  seed_offset : int;
+  seed_offset : float;
   csf_offset : float;
   ingame_offset : float;
 }
 
-let no_calibrations = { seed_offset = 0; csf_offset = 0.0; ingame_offset = 0.0 }
+let no_calibrations =
+  { seed_offset = 0.0; csf_offset = 0.0; ingame_offset = 0.0 }
 
 type t = {
   seed_delay_ms : int;
@@ -151,8 +152,7 @@ let compute ~advances_offset ~fixed_duration_ms ~min_wait_ms ~label m
   in
   let teachy = teachy_advances ~use_teachy_tv modified in
   let seed =
-    float_of_int seed_delay_ms
-    +. (float_of_int c.seed_offset *. dur)
+    float_of_int seed_delay_ms +. (c.seed_offset *. dur)
     +. float_of_int m.fixed_seed_offset_ms
   in
   let csf = float_of_int continue_screen_frames *. dur in

@@ -88,7 +88,9 @@
 # 2026-12-07: Scarlet's move menu over the sand (04.01 testing-5) and
 # Violet's action menu by Klawf's road whose Run row lies over the Pokémon's
 # outline (03.03 testing-3), and Scarlet's move menu in Clive's battle with
-# the cursor on a move with 0 PP (05.01 testing-3); PNG, each redacted to the probed
+# the cursor on a move with 0 PP (05.01 testing-3), and two 1080p failure frames of
+# 2026-12-14 over Area Zero's meadow, whose rows read green over blue: the
+# cursor on Run (20.03 testing-2) and on Battle; PNG, each redacted to the probed
 # boxes by redact_frame.py with KEEP 'sv\.battle_') probed with Battle_menu's
 # and Battle_move_menu's rows and PP pills (write_probe_spec.exe battle-menu), shifted as
 # the radar's. And fixtures/evolution.probes.jsonl and its

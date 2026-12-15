@@ -25,6 +25,7 @@ let triangle : Wire.Blob_find.blob =
     stray = None;
     score = Some 6.;
     overlap = None;
+    ground = None;
   }
 
 let frame i shows : Effects.measurements =
