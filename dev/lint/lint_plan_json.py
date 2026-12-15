@@ -3,6 +3,8 @@
 
 Default caps:
   - $.checkpoint.events: max 25 items
+  - waypoint routes (*.route, *.route.offsets): max 40 items
+  - Team Star barrage stops (*.lets_go_stops): max 30 items
   - any other JSON list: max 20 items
 
 Existing lists above the cap are ratcheted in dev/lint/plan_json_lint_exceptions.conf
@@ -22,10 +24,20 @@ from typing import Any
 DEFAULT_MAX_LEN = 20
 EVENTS_MAX_LEN = 25
 EVENTS_PATH = "$.checkpoint.events"
+ROUTE_MAX_LEN = 40
+ROUTE_SUFFIXES = (".route", ".route.offsets")
+LETS_GO_STOPS_MAX_LEN = 30
+LETS_GO_STOPS_SUFFIX = ".lets_go_stops"
 
 
 def default_cap_for(json_path: str) -> int:
-    return EVENTS_MAX_LEN if json_path == EVENTS_PATH else DEFAULT_MAX_LEN
+    if json_path == EVENTS_PATH:
+        return EVENTS_MAX_LEN
+    if json_path.endswith(ROUTE_SUFFIXES):
+        return ROUTE_MAX_LEN
+    if json_path.endswith(LETS_GO_STOPS_SUFFIX):
+        return LETS_GO_STOPS_MAX_LEN
+    return DEFAULT_MAX_LEN
 
 
 def iter_lists(obj: Any, path: str = "$"):
@@ -126,7 +138,11 @@ def main(argv: list[str] | None = None) -> int:
             for err in parse_errors:
                 print(err, file=sys.stderr)
             return 1
-    plans = list((root / "src").rglob("*.plan.json"))
+    plans = [
+        p
+        for p in (root / "src").rglob("*.plan.json")
+        if "_build" not in p.relative_to(root).parts
+    ]
     findings = check_plans(root, plans, waivers)
     if findings:
         for f in findings:

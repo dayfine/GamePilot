@@ -75,6 +75,7 @@
  (name test_hand_drives)
  (modules test_hand_drives)
  (deps
+  ../../../programs/autostory/plans/12.02-ride-to-alfornada-cavern.plan.json
   ../../../programs/autostory/plans/18.01-caph-base-call-grunt.plan.json
   (glob_files hand_drives_as_recorded/*.json)
   ../../../fly_places/fly_places.json

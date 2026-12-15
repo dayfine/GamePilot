@@ -114,8 +114,17 @@ type tolerance = {
 let drive_1801 =
   { left_end = 40.; left_path = 50.; right_end = 5.; right_path = 80. }
 
-let both case =
-  match (recorded (fst case), collapsed case) with
+(* 12.02's two ledge drives (38 -> 9 and 90 -> 13 moves), compressed by
+   time-weighted RDP with jumps and the 258 ms camera turn pinned to the exact
+   recorded timestamps. *)
+let drive_1202_ledge_1 =
+  { left_end = 10.; left_path = 40.; right_end = 1.; right_path = 1. }
+
+let drive_1202_ledges_2_3 =
+  { left_end = 10.; left_path = 50.; right_end = 1.; right_path = 25. }
+
+let both (file, id, event_id) =
+  match (recorded file, collapsed (id, event_id)) with
   | Ok old, Ok fresh -> (old, fresh)
   | Error e, _ | _, Error e -> assert_failure e
 
@@ -155,12 +164,25 @@ let same_drive (case, tol) _ =
   assert_that over (equal_to ~printer [])
 
 let collapsed_drives =
-  [ (("18.01-caph-base-call-grunt", "walk_to_call"), drive_1801) ]
+  [
+    ( ( "12.02-ride-to-alfornada-cavern.ride_over_ledge_1",
+        "12.02-ride-to-alfornada-cavern",
+        "ride_over_ledge_1" ),
+      drive_1202_ledge_1 );
+    ( ( "12.02-ride-to-alfornada-cavern.ride_over_ledges_2_3",
+        "12.02-ride-to-alfornada-cavern",
+        "ride_over_ledges_2_3" ),
+      drive_1202_ledges_2_3 );
+    ( ( "18.01-caph-base-call-grunt",
+        "18.01-caph-base-call-grunt",
+        "walk_to_call" ),
+      drive_1801 );
+  ]
 
 let () =
   run_test_tt_main
     ("SV hand drives"
     >::: List.map
-           (fun (((id, _), _) as c) ->
-             id ^ ": the collapse drives as recorded" >:: same_drive c)
+           (fun (((file, _, _), _) as c) ->
+             file ^ ": the collapse drives as recorded" >:: same_drive c)
            collapsed_drives)

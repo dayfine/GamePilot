@@ -22,6 +22,7 @@ let mk_blob ~cx ~cy ~w ~h : BF.blob =
     stray = None;
     score = None;
     overlap = None;
+    ground = None;
   }
 
 let frame_of ?(left = []) right : Wire.frame =

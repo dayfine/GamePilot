@@ -1,0 +1,177 @@
+(* Port of the calibration-history half of PokemonFRLG_RngCalibration.cpp. *)
+
+type calibrations = Rng_timings.calibrations
+type state = { seed : int; advance : int }
+
+let state_of (s : Rng_state.t) = { seed = s.seed; advance = s.advance }
+
+type uncertain = { attempts : (calibrations * state list) list }
+type t = { entries : (calibrations * state) list }
+
+let empty_uncertain = { attempts = [] }
+let empty = { entries = [] }
+
+let have_hit_target ~seed ~advance (h : state) =
+  h.seed = seed && h.advance = advance
+
+(* SEED_BUMPS: 0, +1, -1, +2, -2. *)
+let seed_bumps = [| 0.; 1.; -1.; 2.; -2. |]
+
+let apply_seed_bump (c : calibrations) u =
+  let bump = seed_bumps.(List.length u.attempts mod Array.length seed_bumps) in
+  { c with seed_offset = c.seed_offset +. bump }
+
+let min_advances_radius = 4
+
+let advances_radius h ~initial =
+  let rec halve r n =
+    if n = 0 then r
+    else
+      let r = r / 2 in
+      if r <= min_advances_radius then min_advances_radius else halve r (n - 1)
+  in
+  halve initial (List.length h.entries)
+
+let average = function
+  | [] -> 0.
+  | xs -> List.fold_left ( +. ) 0. xs /. float_of_int (List.length xs)
+
+let position_in seed_values seed = List.find_index (( = ) seed) seed_values
+
+let seed_calibration_frames h ~seed_values ~seed_position =
+  List.filter_map
+    (fun ((c : calibrations), (s : state)) ->
+      Option.map
+        (fun position ->
+          float_of_int (seed_position - position) +. c.seed_offset)
+        (position_in seed_values s.seed))
+    h.entries
+  |> average
+
+let advances_calibration h ~advances =
+  List.map
+    (fun ((c : calibrations), (s : state)) ->
+      c.ingame_offset +. c.csf_offset +. float_of_int (advances - s.advance))
+    h.entries
+  |> average
+
+(* The C++'s fmod: the remainder keeps the dividend's sign. *)
+let fmod2 x = Float.rem x 2.
+
+let near_miss_csf ~prev_csf ~miss =
+  fmod2 (if miss > 0 then prev_csf -. 0.5 else prev_csf +. 0.5)
+
+let last_entry h = List.nth h.entries (List.length h.entries - 1)
+
+(* get_calibrations' four cases, from the last hit. *)
+let advance_offsets h ~advances ~csf_first =
+  let (prev : calibrations), (prev_hit : state) = last_entry h in
+  let miss = prev_hit.advance - advances in
+  let total () = advances_calibration h ~advances in
+  if miss = 0 then (prev.csf_offset, prev.ingame_offset)
+  else if abs miss < 2 then
+    let csf = near_miss_csf ~prev_csf:prev.csf_offset ~miss in
+    (csf, total () -. csf)
+  else if csf_first then
+    let total = total () in
+    let diff = total -. prev.ingame_offset -. prev.csf_offset in
+    let csf = fmod2 (prev.csf_offset +. diff) in
+    (csf, total -. csf)
+  else (prev.csf_offset, total () -. prev.csf_offset)
+
+let calibrations_of h ~seed_values ~seed_position ~advances ~csf_first =
+  if h.entries = [] then Rng_timings.no_calibrations
+  else
+    let csf_offset, ingame_offset = advance_offsets h ~advances ~csf_first in
+    {
+      Rng_timings.seed_offset =
+        seed_calibration_frames h ~seed_values ~seed_position;
+      csf_offset;
+      ingame_offset;
+    }
+
+let all_equal = function
+  | [] | [ _ ] -> true
+  | first :: rest -> List.for_all (fun s -> s = first) rest
+
+type update = { finished : bool; uncertain : uncertain; history : t }
+
+(* hit advance - calibrations, rounded as the C++'s std::round. *)
+let uncalibrated (c : calibrations) (s : state) =
+  Float.to_int
+    (Float.round (float_of_int s.advance -. c.csf_offset -. c.ingame_offset))
+
+(* The same, truncated as the C++'s int64_t cast where it picks the nearest
+   hit. *)
+let uncalibrated_truncated (c : calibrations) (s : state) =
+  Float.to_int (float_of_int s.advance -. c.csf_offset -. c.ingame_offset)
+
+(* Whether one attempt has a hit within [advance_radius] of [uadv]. *)
+let near ~advance_radius uadv (c, states) =
+  List.exists (fun s -> abs (uncalibrated c s - uadv) <= advance_radius) states
+
+(* Attempts with a hit within [advance_radius] of [uadv]. *)
+let count_near u ~advance_radius uadv =
+  List.length (List.filter (near ~advance_radius uadv) u.attempts)
+
+(* The C++'s loop over the unique advances: a higher count wins, an equal one
+   is a tie. *)
+let best_count u ~advance_radius (best, mode, tie) uadv =
+  let count = count_near u ~advance_radius uadv in
+  if count > best then (count, uadv, false)
+  else if count = best then (best, mode, true)
+  else (best, mode, tie)
+
+(* The advance the uncertain attempts agree on most; [None] on a tie. *)
+let mode u ~advance_radius = function
+  | [ only ] -> Some only
+  | uadvs ->
+      let _, mode, tie =
+        List.fold_left (best_count u ~advance_radius) (0, 0, false) uadvs
+      in
+      if tie then None else Some mode
+
+let most_likely_hit mode (c, states) =
+  let dist s = abs (uncalibrated_truncated c s - mode) in
+  let best =
+    List.fold_left
+      (fun best s ->
+        match best with Some b when dist b <= dist s -> best | _ -> Some s)
+      None states
+  in
+  (c, Option.value best ~default:{ seed = 0; advance = 0 })
+
+let keep_newest ~max_length entries =
+  let drop = List.length entries - max_length in
+  if drop <= 0 then entries else List.filteri (fun i _ -> i >= drop) entries
+
+let decide ~log u h ~max_length mode =
+  log
+    (Printf.sprintf "Hits from previous %d attempt(s): "
+       (List.length u.attempts));
+  let picked = List.map (most_likely_hit mode) u.attempts in
+  List.iter
+    (fun (_, (s : state)) ->
+      log (Printf.sprintf "   %04X / %d" s.seed s.advance))
+    picked;
+  let entries = keep_newest ~max_length (h.entries @ picked) in
+  { finished = true; uncertain = empty_uncertain; history = { entries } }
+
+let update ~log u h ~max_length c ~max_advance_possibilities ~advance_radius
+    ~force_finish hits =
+  if hits = [] then (
+    log "No matches found.";
+    { finished = true; uncertain = u; history = h })
+  else if
+    (not force_finish)
+    && List.length hits > max_advance_possibilities
+    && not (all_equal hits)
+  then { finished = false; uncertain = u; history = h }
+  else
+    let uadvs = List.sort_uniq compare (List.map (uncalibrated c) hits) in
+    let u = { attempts = u.attempts @ [ (c, hits) ] } in
+    match mode u ~advance_radius uadvs with
+    | None ->
+        log "More than 1 possible advances value hit.";
+        { finished = true; uncertain = u; history = h }
+    | Some mode -> decide ~log u h ~max_length mode

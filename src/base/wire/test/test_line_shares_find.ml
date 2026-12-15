@@ -99,6 +99,12 @@ let constructor_cases =
         find_params ~margin:(-1.) ~min_area:1. ());
     refused "a negative size" (fun () ->
         find_params ~min_size:(-1., 0.) ~min_area:1. ());
+    refused "a ground with no filter" (fun () ->
+        find_params ~ground:([], 4.) ~min_area:1. ());
+    refused "a ground margin below 1" (fun () ->
+        find_params
+          ~ground:([ { low = (40, 80, 40); high = (88, 255, 255) } ], 0.5)
+          ~min_area:1. ());
   ]
 
 let result_of id = List.assoc_opt id (frame_probes ())

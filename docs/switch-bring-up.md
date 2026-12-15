@@ -228,6 +228,35 @@ game wherever it stopped. Look at the screen, press B out of any menu, and rerun
 
 Never answer YES to "There is already a saved file" by hand unless the checkpoint just passed.
 
+### The capture card and macOS's camera permission
+
+macOS treats the capture card as a camera, and counts camera access to the app at the top of the
+process tree, not to the program that opens the device. So the same daemon opens the card when a run
+is started from a terminal that has camera permission, and fails when the run is started from inside
+an app that has none (an editor, an agent's shell):
+
+    OpenCV: not authorized to capture video (status 0), requesting...
+    daemon: cannot open capture device 0
+
+An app update can change which app that is: on 2026-12-14 a Claude Code update mid-session moved
+runs from the terminal's permission to Claude Code's own, which had none. A single `ffmpeg -f
+avfoundation` grab hangs while the decision is pending and stops on `kill`, unlike a wedged card.
+
+The permission belongs with the daemon. Started as a launchd job, the daemon has nothing above it
+and uses its own grant, whoever starts the run. `dev/macos/daemon_via_launchd.sh` does that: pass it
+as the run's daemon, with the real one in `GAMEPILOT_DAEMON_REAL` when it is not this checkout's
+`daemon/build/gamepilot_daemon`:
+
+    gamepilot run ... --daemon "$PWD/dev/macos/daemon_via_launchd.sh"
+
+It starts the real daemon with the same arguments under launchd, forwards its output, and removes
+the job when the run stops it or the daemon exits. Measured on console A: the daemon opens the card
+as a launchd job, and fails as a child of Claude Code, of a shell script under launchd, or of
+`gamepilot run` under launchd. The daemon already had its own grant on that machine; a first grant for it was not tried.
+
+The other way is to give the starting app the permission (System Settings → Privacy & Security →
+Camera), which holds until that app's identity changes again.
+
 ## Reference
 
 ### Keep-awake
