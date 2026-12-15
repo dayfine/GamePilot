@@ -58,29 +58,12 @@
    alone ({!Sv_readers.Dialog_box}); given [esp-training], ESP training's
    symbol, bubble and answer boxes ({!Sv_readers.Esp_training_screen});
    given [box-screen], the in-game box screen's boxes
-   ({!Sv_readers.Box_screen}); given [academy-place-list], a dorm door's
-   list of the Academy's places with 操場's and 校長室's descriptions searched
-   ({!Sv_readers.Academy_place_list}). Each
+   ({!Sv_readers.Box_screen}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let base name = Filename.basename name
-
-(* The list's probes searching 操場's description, and 校長室's search beside
-   them under the id ["sv.academy_place_list.description.principal_office"]. *)
-let academy_place_list_probes =
-  let module L = Sv_readers.Academy_place_list in
-  let probes template = L.probes ~picture:native ~description:(base template) in
-  let principal_office =
-    List.filter_map
-      (fun (p : Wire.probe_spec) ->
-        if p.id = "sv.academy_place_list.description" then
-          Some { p with id = p.id ^ ".principal_office" }
-        else None)
-      (probes L.principal_office_template)
-  in
-  probes L.schoolyard_template @ principal_office
 
 let print probes =
   let request =
@@ -263,7 +246,6 @@ let () =
       print (Sv_readers.Dialog_box.probes ~picture:native)
   | [| _; "box-screen" |] ->
       print (Sv_readers.Box_screen.probes ~picture:native)
-  | [| _; "academy-place-list" |] -> print academy_place_list_probes
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->
@@ -284,4 +266,4 @@ let () =
          battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
          orthworm | main-menu | wild-ball | battle-bag-icons | mart | \
          talk-menu | next-pokemon-prompt | dialog-box | blackout | gym-icon | \
-         esp-training | box-screen | corridor | academy-place-list"
+         esp-training | box-screen | corridor"

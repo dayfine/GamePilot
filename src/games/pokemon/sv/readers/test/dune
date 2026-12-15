@@ -675,17 +675,3 @@
   gamepilot.wire
   gamepilot.sv_readers
   image_probe_fixtures))
-
-(test
- (name test_academy_place_list)
- (modules test_academy_place_list)
- (deps
-  (glob_files fixtures/*.jsonl))
- (libraries
-  ounit2
-  matchers
-  gamepilot.effects
-  gamepilot.wire
-  gamepilot.switch
-  gamepilot.sv_readers
-  image_probe_fixtures))
