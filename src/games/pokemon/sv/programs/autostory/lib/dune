@@ -5,6 +5,7 @@
   yojson
   gamepilot.sv_engine
   gamepilot.sv_rules
+  gamepilot.camera_aim
   gamepilot.sv_readers
   gamepilot.sv_actions
   gamepilot.sv_walk

@@ -5,6 +5,7 @@
  (libraries
   yojson
   gamepilot.json_field
+  gamepilot.camera_aim
   gamepilot.engine_rules
   gamepilot.engine_plan
   gamepilot.stick_walk))
