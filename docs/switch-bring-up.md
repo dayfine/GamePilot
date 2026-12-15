@@ -252,7 +252,7 @@ as the run's daemon, with the real one in `GAMEPILOT_DAEMON_REAL` when it is not
 It starts the real daemon with the same arguments under launchd, forwards its output, and removes
 the job when the run stops it or the daemon exits. Measured on console A: the daemon opens the card
 as a launchd job, and fails as a child of Claude Code, of a shell script under launchd, or of
-`gamepilot run` under launchd. The first time on a machine, macOS asks once for `gamepilot_daemon`.
+`gamepilot run` under launchd. The daemon already had its own grant on that machine; a first grant for it was not tried.
 
 The other way is to give the starting app the permission (System Settings → Privacy & Security →
 Camera), which holds until that app's identity changes again.
