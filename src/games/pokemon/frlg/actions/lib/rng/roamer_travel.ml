@@ -1,6 +1,6 @@
 (* Port of travel_from_celio_to_kanto, travel_to_route1 and use_repel
    (PokemonFRLG_RngNavigation.cpp), with the Pokémon Center exit
-   (PokemonFRLG_Navigation.cpp), on the D-pad. The Fly is GamePilot's {!Fly};
+   ({!Building_exit}), on the D-pad. The Fly is GamePilot's {!Fly};
    the Repel is found by name ({!Roamer_repel}), not on the bag's second
    row. *)
 
@@ -10,10 +10,6 @@ module M = Menu_input
 (* The fork's waits and joystick holds (ms), on the D-pad. *)
 type timings = {
   leg_release_ms : int;
-  exit_hold_ms : int;
-  exit_settle_ms : int;
-  exit_tries : int;
-  unstick_ms : int;
   sign_hold_ms : int;
   sign_wait_ms : int;
   ferry_mash_ms : int;
@@ -26,10 +22,6 @@ type timings = {
 let fork =
   {
     leg_release_ms = 300;
-    exit_hold_ms = 10000;
-    exit_settle_ms = 2500;
-    exit_tries = 5;
-    unstick_ms = 1000;
     sign_hold_ms = 15000;
     sign_wait_ms = 500;
     ferry_mash_ms = 20000;
@@ -54,21 +46,9 @@ let faded m = (Screen_facts.of_measurements m).fade <> No_fade
 let stopped cmds ~stop =
   match Effects.race cmds ~stop with Stopped _ -> true | Finished _ -> false
 
-(* enter_leave_pokecenter(leave = true): down until the door's fade, B and
-   again after a miss, up to five misses. *)
-let rec leave_pokecenter ~log misses =
-  if misses > fork.exit_tries then
+let leave_pokecenter ~log =
+  if not (Building_exit.leave ~log ~place:"the Pokemon Center" ()) then
     M.fail "roamer_travel" "failed to exit the Pokemon Center"
-  else if
-    stopped
-      [ M.hold ~hold_ms:fork.exit_hold_ms ~cooldown_ms:0 Wire.Down ]
-      ~stop:faded
-  then (
-    wait fork.exit_settle_ms;
-    log "Roamer: exited the Pokemon Center.")
-  else (
-    M.mash Wire.B fork.unstick_ms;
-    leave_pokecenter ~log (misses + 1))
 
 (* Down held while A is mashed (the fork's ssf_press_left_joystick and
    ssf_mash1_button together): D-pad down in every press, A in every other. *)
@@ -100,7 +80,7 @@ let close_celio_dialog () =
 let travel_from_celio_to_kanto ~log =
   close_celio_dialog ();
   walk to_ferry_sign;
-  leave_pokecenter ~log 0;
+  leave_pokecenter ~log;
   if
     not
       (stopped
