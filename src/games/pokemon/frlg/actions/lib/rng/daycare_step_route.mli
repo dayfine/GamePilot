@@ -2,8 +2,8 @@
     by a wall, so each leg's steps are known: the prep's 254 steps inside the
     house ({!house_route}), and other counts on the bike round a loop below it
     ({!route}). Tiles are pokefirered's ([FourIsland_PokemonDayCare],
-    [FourIsland]). GamePilot's own, in place of the fork's [daycare_steps]
-    (PokemonFRLG_RngNavigation.cpp). *)
+    [FourIsland]). GamePilot's own, in place of the fork's step pacing in the
+    Day Care (PokemonFRLG_RngNavigation.cpp). *)
 
 open Grid_geometry
 
@@ -53,7 +53,7 @@ val house_loops : int
 (** 12: the east 10, west 10 crossings of the house's row 7. *)
 
 val house_route : move list
-(** The user's prep in the house from across the counter (2, 4), wall legs and
+(** The prep in the house from across the counter (2, 4), wall legs and
     {!house_loops} crossings, out of the door and back in, a tap north: 254
     steps, at (4, 6) facing north, one Down from the egg roll. *)
 

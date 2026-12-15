@@ -12,13 +12,12 @@ let bike_tile_ms = 117
 let bike_overshoot_ms = 250
 let walk_tile_ms = Mech.frlg.walk.tile.across_ms
 
-(* On foot a wall leg is held this long past its last tile: the user's limit on
-   time spent bumping the wall. *)
+(* On foot a wall leg is held this long past its last tile: the most time it
+   spends bumping the wall. *)
 let foot_overshoot_ms = 250
 
-(* A turn tap sent while a wall leg's last bump still runs walked a tile on
-   the console (1000 ms was measured after a two-tile overshoot): a tapped leg
-   waits this long first. *)
+(* A turn tap sent while a wall leg's last bump still runs walks a tile: a
+   tapped leg waits this long first. *)
 let tap_settle_ms = 700
 let box_clear_ms = 1500
 
@@ -103,8 +102,8 @@ let ride_hold_back_to_back leg =
       ~cooldown_ms:0 (M.dpad leg.direction);
   ]
 
-(* A box left up after a hold (a sign read on a bump into its wall, as the
-   Pokemon Center's on an earlier loop) is cleared, or the next leg's hold
+(* A box left up after a hold (a sign read on a bump into its wall) is
+   cleared, or the next leg's hold
    would not move the player. On foot this wait also lets the last bump end. *)
 let box_check_ms = 300
 

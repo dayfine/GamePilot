@@ -1,5 +1,5 @@
 (* Port of the Day Care egg presses of PokemonFRLG_BlindNavigation.cpp and
-   hatch_daycare_egg of PokemonFRLG_RngNavigation.cpp. *)
+   the egg's hatch of PokemonFRLG_RngNavigation.cpp. *)
 
 module M = Menu_input
 module T = Frlg_rng.Rng_timings
@@ -41,41 +41,11 @@ let held_presses (t : T.t) =
     M.hold ~hold_ms:w.hold ~cooldown_ms:0 Wire.Down;
   ]
 
-(* enter_leave_pokecenter: Down held up to 10 s until black, B for 1 s and
-   again on a miss, up to six tries; then 2.5 s. *)
-type leave_waits = {
-  down_ms : int;
-  retry_mash_ms : int;
-  tries : int;
-  after_ms : int;
-}
-
-let leave =
-  { down_ms = 10000; retry_mash_ms = 1000; tries = 6; after_ms = 2500 }
-
-let down_until_black () =
-  Effects.race
-    [ M.hold ~hold_ms:leave.down_ms ~cooldown_ms:0 Wire.Down ]
-    ~stop:Frlg_overworld.Warp_wait.faded
-
-let rec leave_tries ~log n =
-  if n >= leave.tries then false
-  else
-    match down_until_black () with
-    | Effects.Stopped _ ->
-        ignore (Effects.await ~timeout_ms:leave.after_ms (fun _ -> false));
-        log "Exited the Day Care.";
-        true
-    | Finished _ ->
-        log "Failed to exit the Day Care.";
-        M.mash Wire.B leave.retry_mash_ms;
-        leave_tries ~log (n + 1)
-
 let leave_pokecenter ~log () =
-  Effects.with_probes Frlg_readers.Screen_facts.probes (fun () ->
-      leave_tries ~log 0)
+  Effects.with_probes Frlg_readers.Screen_facts.probes
+    (Building_exit.leave ~log ~place:"the Day Care")
 
-(* leave_pokecenter holds down until the fade; this lets go after 1 s, before
+(* {!Building_exit} holds Down until the fade; this lets go after 1 s, before
    the fade-in, so the door's own step out leaves the player below it. Then
    2.5 s for the fade-in and that step: a walk sent sooner is dropped, and its
    last turn north takes the player back in. *)
@@ -104,7 +74,7 @@ let pickup_presses (t : T.t) =
   @ line_presses
   @ [ M.hold ~hold_ms:w.hold ~cooldown_ms:w.yes_release Wire.A ]
 
-(* hatch_daycare_egg's rides, in ms: left 1000 then 500 still, then 1700 each
+(* The fork's hatch rides, in ms: left 1000 then 500 still, then 1700 each
    way with 30 between, 45 minutes at most, and 15 s of B after. *)
 type ride = {
   lead : int;
@@ -161,7 +131,8 @@ let hatch ~log () =
   else log "Day Care egg: no hatch within 45 minutes.";
   hatched
 
-(* egg_pickup: B for the save's box (the fork's 5 s, until it is gone), then
+(* The fork's untimed pickup: B for the save's box (the fork's 5 s, until it
+   is gone), then
    the talk and YES as the timed pickup's, and B through the man's lines. *)
 let clear_box_mash_ms = 2000
 

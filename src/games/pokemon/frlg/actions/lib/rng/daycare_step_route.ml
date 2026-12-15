@@ -21,7 +21,7 @@ let house_exit =
     Leave_house;
   ]
 
-(* The user's lap from (18, 14), each leg to a wall; none rides north or
+(* The lap from (18, 14), each leg to a wall; none rides north or
    south, the only ways into a sign that show its box. *)
 let row_16_east = 10
 let row_22_west = 21
@@ -47,7 +47,7 @@ let filler = [ wall East lap_back; wall West lap_back ]
 let filler_steps = 2 * lap_back
 let prep_steps = 254
 
-(* The user's route inside the house, from the drop-off spot (2, 4); each wall
+(* The route inside the house, from the drop-off spot (2, 4); each wall
    leg ends on the house's west wall (x 1), east wall (x 11) or the counter
    (y 4). *)
 let house_crossing = 10
