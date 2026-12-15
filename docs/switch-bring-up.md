@@ -233,13 +233,14 @@ Never answer YES to "There is already a saved file" by hand unless the checkpoin
 ### Keep-awake
 
 A Switch daemon keeps the console awake by itself (`daemon/src/keep_awake.h`). After 180 s with no
-input it presses B, but only while no client batch is queued or running and no client submitted in
+input it nudges the right stick up then down (`RStickNudge`; never B, which crouches in
+Scarlet/Violet and backs out of PLZA's menus), but only while no client batch is queued or running and no client submitted in
 that window, so never inside a program's batch. It never presses while a client holds the input
 lease, and mGBA daemons have it off.
 
 Each press is a `daemon` line in the run's `wire.jsonl` (`"method":"keepawake"`, the key and the
 idle time) and a line in `daemon.out`. `--keepawake SECONDS` changes the wait (0 turns it off) and
-`--keepawake-key KEY` the key, a GBA button name; `gamepilot run ... --keepawake N` passes it on.
+`--keepawake-key KEY` the key, `RStickNudge` or a button name; `gamepilot run ... --keepawake N` passes it on.
 
 ### Looking at the console by hand
 

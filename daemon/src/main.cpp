@@ -75,7 +75,7 @@ int usage() {
       "         [--stream-width 1280] for the watch page\n"
       "       either with [--record | --record-on-input | --no-record] "
       "[--record-max-mb N]\n"
-      "         [--keepawake SECONDS] [--keepawake-key B]\n"
+      "         [--keepawake SECONDS] [--keepawake-key KEY]\n"
       "       gamepilot_daemon --backend view (--window-pid PID | "
       "--window-app PATH | --replay VIDEO) [--window-title T]\n"
       "         [--crop x,y,w,h | --crop auto] [--stale-s 10] [--name NAME] "
