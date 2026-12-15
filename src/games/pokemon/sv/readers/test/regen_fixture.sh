@@ -263,7 +263,7 @@
 # And fixtures/meadow-pokemon.probes.jsonl and its .shifted.probes.jsonl:
 # images/meadow-pokemon (console A's hand drive across Area Zero's meadow to
 # Station 1, Scarlet, 2026-12-14, padbridge frames scaled to 960x540, JPEG
-# quality 90: seven with the herd's Pokemon in view, thirteen with none)
+# quality 90: ten with the herd's Pokemon in view, thirteen with none)
 # probed with Meadow_pokemon's probe (write_probe_spec.exe meadow-pokemon),
 # shifted as the radar's.
 # fixtures/battle-move-pp-wire.probes.jsonl is not remade here: it holds

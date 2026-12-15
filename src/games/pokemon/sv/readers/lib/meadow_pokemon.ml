@@ -25,29 +25,56 @@ let min_grass = 0.4
 (* A subtitle's name bar is this colour too, and much wider than tall. *)
 let max_aspect = 5.
 
-(* The player stands at screen centre, with the pack's orange strap. *)
-let player_left = 760.
-let player_right = 1200.
-let player_top = 320.
+(* The player stands at screen centre, with the pack's orange strap: at the
+   walking camera the player's box is about 900 to 1044 across and 600 to 924
+   down. A wider box hides the ground straight ahead: of 32 herd Pokémon within
+   3 s of running that a box of 760 to 1200 by 320 to 900 lost, 22 stood in it
+   and one touched the player. *)
+let player_left = 840.
+let player_right = 1100.
+let player_top = 540.
 let player_bottom = 900.
 
-(* The minimap's corner: its orange quest marker. *)
-let minimap_left = 1500.
-let minimap_top = 750.
+(* The player's red gloves swing out to either side when turning; they are 14
+   pixels tall, and a Pokémon this near is 30 and more. *)
+let hands_left = 760.
+let hands_right = 1200.
+let hand_height = 24.
+
+(* The minimap is a circle 1601 to 1881 across and 763 to 1043 down; its brown
+   ground and orange quest marker read as one blob of about 130 by 145 inside
+   it. A blob that starts inside this corner is the minimap's; a Pokémon that
+   only reaches into the corner is still a Pokémon. *)
+let minimap_left = 1560.
+let minimap_top = 720.
+
+(* A subtitle's name bar ends in two gold dots, 14 pixels at most, on these
+   rows; a Pokémon that low on the screen is far larger. *)
+let name_bar_top = 800.
+let name_bar_bottom = 860.
+let name_bar_dot = 16.
 
 (* Below this row is what stands beside or behind the player: companions cut
    by the frame's edge. *)
 let beside_top = 930.
 let half = 0.5
 
-let overlaps_player (b : Wire.Blob_find.blob) =
-  b.x +. b.w > player_left
-  && b.x < player_right
+let overlaps ~left ~right (b : Wire.Blob_find.blob) =
+  b.x +. b.w > left
+  && b.x < right
   && b.y +. b.h > player_top
   && b.y < player_bottom
 
+let overlaps_player b =
+  overlaps ~left:player_left ~right:player_right b
+  || (b.h < hand_height && overlaps ~left:hands_left ~right:hands_right b)
+
 let in_minimap (b : Wire.Blob_find.blob) =
-  b.x +. b.w > minimap_left && b.y +. b.h > minimap_top
+  b.x >= minimap_left && b.y >= minimap_top
+
+let is_name_bar_dot (b : Wire.Blob_find.blob) =
+  b.y >= name_bar_top && b.y <= name_bar_bottom && b.w <= name_bar_dot
+  && b.h <= name_bar_dot
 
 let is_pokemon (b : Wire.Blob_find.blob) =
   b.h > 0.
@@ -55,7 +82,8 @@ let is_pokemon (b : Wire.Blob_find.blob) =
   && Option.fold ~none:false ~some:(fun g -> g >= min_grass) b.ground
   && b.y +. b.h < beside_top
   && (not (overlaps_player b))
-  && not (in_minimap b)
+  && (not (in_minimap b))
+  && not (is_name_bar_dot b)
 
 let sighting_of (b : Wire.Blob_find.blob) =
   {
