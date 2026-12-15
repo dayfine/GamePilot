@@ -35,12 +35,6 @@ type setup = {
   attempt : attempt;
 }
 
-(* The daemon's keep-awake presses B after 180 s idle. The right stick only
-   turns the camera in the field, up then down so its heading (walk legs are
-   aimed from it) never moves, and does nothing in a dialogue, a menu or a
-   battle. *)
-let keepawake_stick = [ "--keepawake-key"; "RStickNudge" ]
-
 let each_plan check plans =
   List.fold_left
     (fun acc plan -> Result.bind acc (fun () -> check plan))

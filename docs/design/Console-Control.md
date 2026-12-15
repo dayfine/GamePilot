@@ -48,8 +48,8 @@ Settled on 2026-11-29:
     `--override`), and the override is logged; the reservation stays.
 16. **The owner is `--owner`, else `GAMEPILOT_OWNER`, else the OS user**; the hub acts as the OS user.
     Every run, stop, Off, reservation and override records it.
-17. **A game that declares no keep-awake gets the right-stick nudge** (up, then down), PLZA's key
-    today; FireRed declares B.
+17. **A game that declares no keep-awake gets the right-stick nudge** (up, then down), the daemon's
+    own default since 2026-12-14; no game is pressed B unless it asks (B crouches in Scarlet/Violet).
 18. **No daemon opens a console's hardware without its claim**, enforced by the type of
     `Daemon_process.start`; every tool borrows the console as a run does.
 19. **Always-on sessions start on console A**, and reach B after about 3 days without surprises.
@@ -230,11 +230,13 @@ Keep-awake belongs to the console, not to one daemon (a run starts a daemon per 
 Keep-awake exists because an idle Switch dims its screen, and a dimmed screen reads as nothing
 (`daemon/src/keep_awake.h`; console B, 2026-11-25).
 
-- **The game's default**: each game in the program registry declares a safe keep-awake (seconds and
-  key, or off). FireRed declares B every 180 s; PLZA declares the right-stick nudge up then down
-  (`RStickNudge`), moving its `--keepawake-key RStickNudge` out of `plza/series/lib/checkpoint_series.ml`
-  (B backs out of its new-game menus, A answers). A game that declares nothing, and a console with
-  no game yet, get the right-stick nudge every 180 s.
+- **The daemon's default**: the right-stick nudge up then down (`RStickNudge`) every 180 s on the
+  Switch, for every game and for a console with no game yet. A daemon presses a button only when
+  asked for one (`--keepawake-key`, `keepawake.set`): B crouches on foot in Scarlet/Violet and
+  backs out of PLZA's new-game menus, and a toggle that ends at the next run must not bring it back
+  (2026-12-14; PLZA's own `--keepawake-key RStickNudge` went then).
+- **The game's default** (planned): each game in the program registry declares a safe keep-awake
+  (seconds and key, or off) where it needs other than the nudge.
 - **The console's override**: `keepawake` in `consoles.json` (seconds, 0 = off, and the key)
   replaces the game's default for that console.
 - **Per launch**: `--keepawake SECONDS` on `run`, and the same field in the hub's launch form,
@@ -363,8 +365,8 @@ the guide send people there first. It is never in the path, though:
    borrowing, a run leaving a session behind, sessions recording the wire log only. The agents'
    rules (`.agents/`) move from notes and `--keepawake 0` to reserve and release in the same PR.
    About 3 days later, a small PR turns the restorer on for console B and removes the setting.
-5. Keep-awake: the registry's game defaults (FireRed B, PLZA's `RStickNudge` moved out of its series,
-   the right-stick nudge for the rest), the `consoles.json` override, the setting in
+5. Keep-awake: the registry's game defaults (the daemon's own default is the right-stick nudge since
+   2026-12-14), the `consoles.json` override, the setting in
    `console.json`, the set-keep-awake RPC, the toggles and `console keepawake --console ID`.
    The RPC (`keepawake.set`), the toggle in `console.json` ending at the next run, the hub's and
    the watch page's toggles and `console keepawake on|off --console ID` came first (2026-12-01);
