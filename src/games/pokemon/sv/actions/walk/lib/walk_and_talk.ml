@@ -34,7 +34,7 @@ let play_timed_sticks steps ~name ~by ~until ~wild moves =
       | [] -> ()
       | presses -> steps.submit presses);
       Ok ()
-  | Fight (Some _) | Flee | Abort ->
+  | Fight (Some _) | Flee | Flee_and_go | Abort ->
       Timed_sticks.play (timed_sticks_steps steps ~name ~by ~until ~wild) moves
 
 let camera_heading steps ~name =
