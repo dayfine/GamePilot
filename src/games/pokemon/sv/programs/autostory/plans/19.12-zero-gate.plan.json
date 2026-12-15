@@ -1,0 +1,234 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the game's objective after Arven (Zero Gate, the fork's checkpoint 93 start); route measured on console A (Scarlet, 2026-12-14): the trail's centreline traced on a closest-zoom map shot laid on porto_marinada_medali (0.46 map px per 1080p px, NCC 0.97), the cave entrance and the gate read off the open map",
+    "notes": "From 19.11's end (the lighthouse): fly to Medali (East) Pokecenter, ride round the restaurant and down the tan trail south of Medali to the cave entrance, then on foot toward the Zero Gate until the scene with Nemona, Arven and Penny. Ends in the gate's hall. Unlike the fork's marker walk from Medali (West), it stays out of the town."
+  },
+  "checkpoint": {
+    "id": "19.12-zero-gate",
+    "title": "Ride to the Zero Gate",
+    "events": [
+      {
+        "id": "clear_wild_battle",
+        "kind": "ensure_overworld",
+        "why": "a wild battle that began as the save loaded is fought or fled before the map opens",
+        "args": {}
+      },
+      {
+        "id": "fly_to_medali_east",
+        "kind": "fly",
+        "why": "to Medali (East) Pokecenter, outside the town on the side of the trail to the gate",
+        "args": {
+          "from": "south_province_area_one_lighthouse",
+          "to": "medali_east_pokecenter"
+        }
+      },
+      {
+        "id": "ride_to_zero_gate",
+        "kind": "walk",
+        "why": "round the restaurant's east side (the street west of it is too narrow to ride), then down the tan trail south of Medali along its centreline to the cave entrance at its end",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "ride",
+          "route": [
+            {
+              "name": "restaurant_east",
+              "to": [2290, 575],
+              "radius": 8
+            },
+            {
+              "name": "field_south",
+              "to": [2285, 640],
+              "radius": 8
+            },
+            {
+              "name": "trail_01",
+              "to": [2220, 650],
+              "radius": 6
+            },
+            {
+              "name": "trail_02",
+              "to": [2228, 661],
+              "radius": 6
+            },
+            {
+              "name": "trail_03",
+              "to": [2234, 673],
+              "radius": 6
+            },
+            {
+              "name": "trail_04",
+              "to": [2235, 687],
+              "radius": 6
+            },
+            {
+              "name": "trail_05",
+              "to": [2229, 699],
+              "radius": 6
+            },
+            {
+              "name": "trail_06",
+              "to": [2219, 709],
+              "radius": 6
+            },
+            {
+              "name": "trail_07",
+              "to": [2209, 719],
+              "radius": 6
+            },
+            {
+              "name": "trail_08",
+              "to": [2198, 728],
+              "radius": 6
+            },
+            {
+              "name": "trail_09",
+              "to": [2187, 736],
+              "radius": 6
+            },
+            {
+              "name": "trail_10",
+              "to": [2175, 743],
+              "radius": 6
+            },
+            {
+              "name": "trail_11",
+              "to": [2164, 752],
+              "radius": 6
+            },
+            {
+              "name": "trail_12",
+              "to": [2153, 761],
+              "radius": 6
+            },
+            {
+              "name": "trail_13",
+              "to": [2142, 769],
+              "radius": 6
+            },
+            {
+              "name": "trail_14",
+              "to": [2130, 775],
+              "radius": 6
+            },
+            {
+              "name": "trail_15",
+              "to": [2118, 782],
+              "radius": 6
+            },
+            {
+              "name": "trail_16",
+              "to": [2110, 794],
+              "radius": 6
+            },
+            {
+              "name": "trail_17",
+              "to": [2113, 807],
+              "radius": 6
+            },
+            {
+              "name": "trail_18",
+              "to": [2122, 815],
+              "radius": 6
+            },
+            {
+              "name": "trail_19",
+              "to": [2135, 814],
+              "radius": 6
+            },
+            {
+              "name": "trail_20",
+              "to": [2147, 809],
+              "radius": 6
+            },
+            {
+              "name": "trail_21",
+              "to": [2159, 803],
+              "radius": 6
+            },
+            {
+              "name": "trail_22",
+              "to": [2170, 794],
+              "radius": 6
+            },
+            {
+              "name": "trail_23",
+              "to": [2182, 789],
+              "radius": 6
+            },
+            {
+              "name": "trail_24",
+              "to": [2194, 782],
+              "radius": 6
+            },
+            {
+              "name": "trail_25",
+              "to": [2205, 774],
+              "radius": 6
+            },
+            {
+              "name": "trail_26",
+              "to": [2215, 764],
+              "radius": 6
+            },
+            {
+              "name": "trail_27",
+              "to": [2226, 754],
+              "radius": 6
+            },
+            {
+              "name": "trail_28",
+              "to": [2238, 747],
+              "radius": 6
+            },
+            {
+              "name": "trail_29",
+              "to": [2251, 744],
+              "radius": 6
+            },
+            {
+              "name": "trail_30",
+              "to": [2265, 743],
+              "radius": 6
+            },
+            {
+              "name": "cave_entrance",
+              "to": [2282, 756],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_into_gate",
+        "kind": "walk",
+        "why": "on foot from the cave entrance straight (140 deg) toward the gate; the scene starts about 15 px on (the ride's track ended at (2294, 768) as it began, 12-14)",
+        "args": {
+          "map": "porto_marinada_medali",
+          "by": "on_foot",
+          "end": "dialog",
+          "route": [
+            {
+              "name": "zero_gate",
+              "to": [2351, 840],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "gate_scene",
+        "kind": "mash_until_overworld",
+        "why": "A through the scene with Nemona, Arven and Penny's voice to the overworld in the gate's hall; B after each batch closes Arven's repeat line, which a late A starts once the scene is over (12-14)",
+        "args": {
+          "stop_on_overworld": true,
+          "b_after_a": true
+        }
+      }
+    ]
+  }
+}

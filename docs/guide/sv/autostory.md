@@ -249,6 +249,15 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 17.04-false-dragon-titan-phase2 | The False Dragon Titan (Dondozo and Tatsugiri), phases 2 and 3 |
 | 18.01-caph-base-call-grunt | Caph base: the call and the gate grunt |
 | 18.02-caph-base-barrage-eri | Caph base: Star Barrage and Eri |
+| 19.01-academy-clavell | Academy: Clavell's battle |
+| 19.05-elite-four | Elite Four: Rika, Poppy, Larry, Hassel |
+| 19.06-geeta | Top Champion Geeta |
+| 19.07-nemona | Champion Nemona at the Academy |
+| 19.08-penny | Penny in the schoolyard |
+| 19.09-director-office | Director's office after Penny |
+| 19.10-academy-steps | Out of the Academy to its flypoint |
+| 19.11-arven | Arven at the lighthouse |
+| 19.12-zero-gate | Ride to the Zero Gate |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
 | 99.93-fly-ruchbah-to-glaseado-center | Detour: fly from Ruchbah base to the Glaseado Gym Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
@@ -256,7 +265,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 50ef06b3945f -->
+<!-- plans: f1aef3c9b5fd -->
 <!-- /generated -->
 
 ## When it stops
