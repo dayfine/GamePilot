@@ -21,6 +21,7 @@ let mon ?shiny box position species : E.entry =
 
 let order = Frlg_actions.Text_data.species_names ()
 let save = Census_cache.Console "B"
+let evolutions = Result.get_ok (Frlg_actions.Living_dex_evolutions.load ())
 
 let trades =
   match Dex_needs.load_ledger () with
@@ -157,7 +158,7 @@ let field name = function
 
 (* Census_after_pass.apply_deposits of one RNG catch stored with
    living_dex_if_free: where it lands, or why the census cannot know. *)
-let if_free species =
+let if_free ?(census = census) species =
   let d : Frlg_checkpoints.Box_deposits.deposit =
     {
       species;
@@ -169,7 +170,7 @@ let if_free species =
   Result.map
     (List.filter_map (fun (e : E.entry) ->
          if e.species = Some species then Some (e.box, e.position) else None))
-    (Census_after_pass.apply_deposits order [ d ] census)
+    (Census_after_pass.apply_deposits order evolutions [ d ] census)
 
 (* A census kept and its living dex written, then rounds of plan [p] passed:
    whether the census is still fresh and the living dex not stale. *)
@@ -220,12 +221,19 @@ let suite =
          >:: fun _ ->
            assert_that (if_free "ekans")
              (is_ok_and_holds (equal_to [ (8, 22) ])) );
-         ( "living_dex_if_free whose slot was held: the census cannot know"
+         ( "living_dex_if_free whose slot was held: its next stage's slot"
          >:: fun _ ->
-           assert_that (if_free "pidgey")
+           assert_that
+             (if_free
+                ~census:(mon ~shiny:true 6 27 "larvitar" :: census)
+                "larvitar")
+             (is_ok_and_holds (equal_to [ (6, 27); (6, 28) ])) );
+         ( "living_dex_if_free whose slots were all held: the census cannot know"
+         >:: fun _ ->
+           assert_that (if_free "raikou")
              (is_error_and_holds
                 (equal_to ~printer:Fun.id
-                   "pidgey: its slot was filled, so the PC chose the box")) );
+                   "raikou: its slots were filled, so the PC chose the box")) );
          ( "one row per living-dex slot, Boxes 5-12" >:: fun _ ->
            assert_that
              (Living_dex_file.summary (file census))

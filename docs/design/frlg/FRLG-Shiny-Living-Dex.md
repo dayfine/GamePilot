@@ -491,7 +491,9 @@ censuses only through moves the series runner knows:
 
 So a catch plan keeps the file current by depositing its shiny with `"to": "living_dex"`. The
 RNG catch fragments (wild and `gift_rng`) deposit with `"to": "living_dex_if_free"`: the
-species' slot when the census shows it empty, else the PC's next free place, which marks the
+species' slot when it is empty, else the slot of each stage it can evolve into, nearest first
+(the `"evolve"` steps of `shiny_living_dex.json`: a second Larvitar waits in Pupitar's slot, a
+third in Tyranitar's, to be evolved there later), else the PC's next free place, which marks the
 census stale like a deposit with no `"to"`. The other dex catch plans still deposit with no
 `"to"`.
 
