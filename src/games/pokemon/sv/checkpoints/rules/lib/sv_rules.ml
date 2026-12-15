@@ -98,6 +98,17 @@ module Action = struct
     | [] -> "trainer_battle"
     | notes -> Printf.sprintf "trainer_battle (%s)" (String.concat ", " notes)
 
+  type academy_place = Schoolyard | Principal_office
+
+  let academy_place_name = function
+    | Schoolyard -> "schoolyard"
+    | Principal_office -> "principal_office"
+
+  let academy_place_of_name name =
+    List.find_opt
+      (fun p -> academy_place_name p = name)
+      [ Schoolyard; Principal_office ]
+
   type party_slot = { slot : int; moves : Move_type.t list }
 
   let party_slot_to_string { slot; moves } =
@@ -154,11 +165,7 @@ module Action = struct
     | Lead_with of { moves : Move_type.t list }
     | Party_check of { slots : party_slot list }
     | Mash_until_white_triangle of { button : button; limit_ms : int }
-    | Mash_until_prompt of {
-        answers : int list;
-        settle_ms : int;
-        limit_ms : int;
-      }
+    | Mash_until_prompt of { settle_ms : int; limit_ms : int }
     | Talk_refusing_choice of {
         wait_for_talk : bool;
         pass_on_no_talk : bool;
@@ -167,6 +174,7 @@ module Action = struct
     | Mart of Mart_order.t
     | Box_deposit of Transfer_zone.t
     | Box_withdraw of Transfer_zone.t
+    | Pick_place_in_academy of { place : academy_place; max_presses : int }
 
   let list_text label words =
     match words with
@@ -204,15 +212,9 @@ module Action = struct
       "talk_refusing_choice (wait_for_talk %b, pass_on_no_talk %b, limit %dms)"
       wait_for_talk pass_on_no_talk limit_ms
 
-  let mash_until_prompt_text ~answers ~settle_ms ~limit_ms =
-    match answers with
-    | [] ->
-        Printf.sprintf "mash_until_prompt (settle %dms, limit %dms)" settle_ms
-          limit_ms
-    | _ ->
-        Printf.sprintf "mash_until_prompt [%s] (settle %dms, limit %dms)"
-          (String.concat ", " (List.map string_of_int answers))
-          settle_ms limit_ms
+  let pick_place_in_academy_text place max_presses =
+    Printf.sprintf "pick_place_in_academy %s (at most %d Downs)"
+      (academy_place_name place) max_presses
 
   let to_string = function
     | Opening_movie -> "opening_movie"
@@ -226,8 +228,9 @@ module Action = struct
           duration_ms wait_ms
     | Mash_until_overworld { button; b_after_a; stop_on_overworld } ->
         mash_until_overworld_text ~button ~b_after_a ~stop_on_overworld
-    | Mash_until_prompt { answers; settle_ms; limit_ms } ->
-        mash_until_prompt_text ~answers ~settle_ms ~limit_ms
+    | Mash_until_prompt { settle_ms; limit_ms } ->
+        Printf.sprintf "mash_until_prompt (settle %dms, limit %dms)" settle_ms
+          limit_ms
     | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
         talk_refusing_choice_text ~wait_for_talk ~pass_on_no_talk ~limit_ms
     | Open_menu -> "open_menu"
@@ -261,6 +264,8 @@ module Action = struct
           (button_name button) limit_ms
     | Mart order -> Mart_order.to_string order
     | (Box_deposit zone | Box_withdraw zone) as a -> box_text a zone
+    | Pick_place_in_academy { place; max_presses } ->
+        pick_place_in_academy_text place max_presses
 end
 
 module Postconditions = struct

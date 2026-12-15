@@ -92,29 +92,14 @@ let mash_until_white_triangle ~where args =
   if limit_ms < 1 then F.error "%slimit_ms must be positive." where
   else Ok (T.Action.Mash_until_white_triangle { button; limit_ms })
 
-(* A plan's [mash_until_prompt]: optional [answers] (non-empty list of cursor
-   moves from each choice box's default row: positive Down, negative Up;
-   omitted stops at the first prompt), [settle_ms] and [limit_ms] (60 s by
-   default), both positive. *)
+(* A plan's [mash_until_prompt]: optional [settle_ms] (how long a box stays
+   without its arrow to be a prompt) and [limit_ms] (60 s by default), both
+   positive. *)
 let default_prompt_settle_ms = 2_000
 let default_prompt_limit_ms = 60_000
 
-let prompt_answers ~where args =
-  match List.assoc_opt "answers" args with
-  | None -> Ok []
-  | Some (`List (_ :: _ as items)) ->
-      F.map_list
-        (function
-          | `Int n -> Ok n
-          | _ -> F.error "%sanswers must hold integers only." where)
-        items
-  | Some _ -> F.error "%sanswers must be a non-empty list of integers." where
-
 let mash_until_prompt ~where args =
-  let* () =
-    known_fields_only ~where [ "answers"; "settle_ms"; "limit_ms" ] args
-  in
-  let* answers = prompt_answers ~where args in
+  let* () = known_fields_only ~where [ "settle_ms"; "limit_ms" ] args in
   let* settle_ms =
     int_or ~where ~default:default_prompt_settle_ms "settle_ms" args
   in
@@ -123,7 +108,7 @@ let mash_until_prompt ~where args =
   in
   if settle_ms < 1 then F.error "%ssettle_ms must be positive." where
   else if limit_ms < 1 then F.error "%slimit_ms must be positive." where
-  else Ok (T.Action.Mash_until_prompt { answers; settle_ms; limit_ms })
+  else Ok (T.Action.Mash_until_prompt { settle_ms; limit_ms })
 
 (* A plan's [talk_refusing_choice]: optional [wait_for_talk] and
    [pass_on_no_talk] (false by default) and positive [limit_ms] (60 s by
@@ -146,6 +131,32 @@ let talk_refusing_choice ~where args =
     Ok
       (T.Action.Talk_refusing_choice
          { wait_for_talk; pass_on_no_talk; limit_ms })
+
+(* A plan's [pick_place_in_academy]: [place] (["schoolyard"] or ["principal_office"], the
+   places with a description template) and optional positive [max_presses]
+   (15 by default: the list's 10th row with room for a cursor that
+   overshoots). *)
+let default_pick_place_in_academy_presses = 15
+
+let academy_place ~where args =
+  let* name = F.string ~where "place" args in
+  match T.Action.academy_place_of_name name with
+  | Some place -> Ok place
+  | None ->
+      F.error
+        "%sunknown place %S (only \"schoolyard\" and \"principal_office\" can \
+         be picked)."
+        where name
+
+let pick_place_in_academy ~where args =
+  let* () = known_fields_only ~where [ "place"; "max_presses" ] args in
+  let* place = academy_place ~where args in
+  let* max_presses =
+    int_or ~where ~default:default_pick_place_in_academy_presses "max_presses"
+      args
+  in
+  if max_presses < 1 then F.error "%smax_presses must be positive." where
+  else Ok (T.Action.Pick_place_in_academy { place; max_presses })
 
 let zoom_of_name ~where = function
   | "keep" -> Ok T.Action.Keep_zoom
@@ -249,6 +260,7 @@ let action_of_plan ~game:_ = function
   | "mash_until_prompt" -> Some mash_until_prompt
   | "talk_refusing_choice" -> Some talk_refusing_choice
   | "mart" -> Some mart
+  | "pick_place_in_academy" -> Some pick_place_in_academy
   | "box_deposit" -> Some (box_event (fun z -> T.Action.Box_deposit z))
   | "box_withdraw" -> Some (box_event (fun z -> T.Action.Box_withdraw z))
   | kind -> Remember_moves_decode.action_of_plan kind

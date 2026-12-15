@@ -32,6 +32,10 @@ type entry = {
   landing_parities : (press_sequence * Landing_parity.t) list;
       (** The parity each sequence's misses keep landing on, per sequence that
           has a record ({!Landing_parity}), in {!Press_sequence.all} order. *)
+  egg_histories : Egg_calibration_store.t;
+      (** The egg RNG's calibration histories per target and side, saved after
+          each attempt so the next run resumes them (GamePilot's own: the fork
+          keeps them in memory for one run). *)
   updated_at : string;
       (** ISO-8601 UTC timestamp of the last calibration update (empty string
           when uncalibrated). *)

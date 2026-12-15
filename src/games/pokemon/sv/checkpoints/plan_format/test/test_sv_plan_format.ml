@@ -227,6 +227,11 @@ type party_slot = Sv_rules.Action.party_slot = {
 }
 [@@deriving show]
 
+type academy_place = Sv_rules.Action.academy_place =
+  | Schoolyard
+  | Principal_office
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -275,7 +280,7 @@ type action = Sv_rules.Action.t =
   | Lead_with of { moves : move_type list }
   | Party_check of { slots : party_slot list }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
-  | Mash_until_prompt of { answers : int list; settle_ms : int; limit_ms : int }
+  | Mash_until_prompt of { settle_ms : int; limit_ms : int }
   | Talk_refusing_choice of {
       wait_for_talk : bool;
       pass_on_no_talk : bool;
@@ -284,6 +289,7 @@ type action = Sv_rules.Action.t =
   | Mart of mart_order
   | Box_deposit of transfer_zone
   | Box_withdraw of transfer_zone
+  | Pick_place_in_academy of { place : academy_place; max_presses : int }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -2098,15 +2104,13 @@ let white_triangle_cases =
 
 let prompt_cases =
   [
-    "the defaults: no answers, 2 s without the arrow, the fork's 60 s"
+    "the defaults: 2 s without the arrow, the fork's 60 s"
     >:: decodes_to "mash_until_prompt" {|{}|}
-          (Mash_until_prompt
-             { answers = []; settle_ms = 2_000; limit_ms = 60_000 });
+          (Mash_until_prompt { settle_ms = 2_000; limit_ms = 60_000 });
     "a settle and limit of its own"
     >:: decodes_to "mash_until_prompt"
           {|{"settle_ms": 1500, "limit_ms": 30000}|}
-          (Mash_until_prompt
-             { answers = []; settle_ms = 1_500; limit_ms = 30_000 });
+          (Mash_until_prompt { settle_ms = 1_500; limit_ms = 30_000 });
     "a zero settle refused"
     >:: refused "mash_until_prompt" {|{"settle_ms": 0}|}
           "settle_ms must be positive.";
@@ -2116,27 +2120,30 @@ let prompt_cases =
     "a button refused: A is the only one pressed"
     >:: refused "mash_until_prompt" {|{"button": "B"}|}
           "button is not a known field.";
-    "answers with the prompt's default waits"
-    >:: decodes_to "mash_until_prompt" {|{"answers": [0, 1, -2]}|}
-          (Mash_until_prompt
-             { answers = [ 0; 1; -2 ]; settle_ms = 2_000; limit_ms = 60_000 });
-    "answers with waits of their own"
-    >:: decodes_to "mash_until_prompt"
-          {|{"answers": [1], "settle_ms": 1500, "limit_ms": 30000}|}
-          (Mash_until_prompt
-             { answers = [ 1 ]; settle_ms = 1_500; limit_ms = 30_000 });
-    "explicit empty answers refused"
-    >:: refused "mash_until_prompt" {|{"answers": []}|}
-          "answers must be a non-empty list of integers.";
-    "non-list answers refused"
-    >:: refused "mash_until_prompt" {|{"answers": 1}|}
-          "answers must be a non-empty list of integers.";
-    "an answer that is not an integer refused"
-    >:: refused "mash_until_prompt" {|{"answers": [0, "Up"]}|}
-          "answers must hold integers only.";
-    "a zero settle refused with answers too"
-    >:: refused "mash_until_prompt" {|{"answers": [0], "settle_ms": 0}|}
-          "settle_ms must be positive.";
+  ]
+
+let pick_place_in_academy_cases =
+  [
+    "the schoolyard, at most 15 Downs"
+    >:: decodes_to "pick_place_in_academy"
+          {|{"place": "schoolyard", "max_presses": 15}|}
+          (Pick_place_in_academy { place = Schoolyard; max_presses = 15 });
+    "the principal's office, 10 Downs at most"
+    >:: decodes_to "pick_place_in_academy"
+          {|{"place": "principal_office", "max_presses": 10}|}
+          (Pick_place_in_academy { place = Principal_office; max_presses = 10 });
+    "an unknown place refused"
+    >:: refused "pick_place_in_academy" {|{"place": "art_room"}|}
+          "unknown place \"art_room\" (only \"schoolyard\" and \
+           \"principal_office\" can be picked).";
+    "a zero max_presses refused"
+    >:: refused "pick_place_in_academy"
+          {|{"place": "schoolyard", "max_presses": 0}|}
+          "max_presses must be positive.";
+    "a negative max_presses refused"
+    >:: refused "pick_place_in_academy"
+          {|{"place": "schoolyard", "max_presses": -3}|}
+          "max_presses must be positive.";
   ]
 
 let refusing_choice_cases =
@@ -2236,7 +2243,7 @@ let () =
     ("SV plan format"
     >::: decode_cases @ stay_centred_cases @ dialog_if_any_cases @ battle_cases
          @ titan_cases @ barrage_cases @ remember_cases @ white_triangle_cases
-         @ prompt_cases @ refusing_choice_cases
+         @ prompt_cases @ refusing_choice_cases @ pick_place_in_academy_cases
          @ [
              enter_door_case;
              gym_icon_door_text_case;

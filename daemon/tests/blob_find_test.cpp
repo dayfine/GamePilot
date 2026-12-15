@@ -405,8 +405,11 @@ void check_hsv_ground() {
   spec.min_area = 4;
   spec.ground.push_back(ColorRange{{40, 80, 40}, {88, 255, 255}});
   spec.ground_margin = 2;
+  const cv::Mat before = frame.clone();
   const FindResult found = find_blobs(
       frame, cv::Rect(0, 0, 40, 20), map_find(spec, 1, 1, cv::Mat(), cv::Mat()));
+  // The frame is other probes' too: reading it as HSV leaves its pixels alone.
+  CHECK(cv::norm(frame, before, cv::NORM_INF) == 0);
   CHECK(found.blobs.size() == 2);
   if (found.blobs.size() == 2) {
     CHECK(found.blobs[0].box == cv::Rect(4, 6, 4, 4));

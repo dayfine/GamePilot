@@ -87,6 +87,17 @@ module Action : sig
   (** [[0; 2; 3; 1]]: the move slots a battle tries, in order, when its plan
       names none. *)
 
+  (** A place on the list of the Academy's places a dorm room's door opens. *)
+  type academy_place =
+    | Schoolyard  (** 操場, a plan's ["schoolyard"]. *)
+    | Principal_office  (** 校長室, a plan's ["principal_office"]. *)
+
+  val academy_place_name : academy_place -> string
+  (** The place as a plan writes it. *)
+
+  val academy_place_of_name : string -> academy_place option
+  (** {!academy_place_name} read back. *)
+
   type party_slot = {
     slot : int;  (** The party slot, 1 (the lead) to 6. *)
     moves : Move_type.t list;
@@ -208,15 +219,10 @@ module Action : sig
             until the Levincia gym's hide-and-seek triangle shows at the top
             right; fails after [limit_ms] (default 200000 for A, 100000 for B,
             the fork's checkpoint 52). *)
-    | Mash_until_prompt of {
-        answers : int list;
-        settle_ms : int;
-        limit_ms : int;
-      }
+    | Mash_until_prompt of { settle_ms : int; limit_ms : int }
         (** A plan's [mash_until_prompt]: A on each finished dialog line until a
-            choice prompt settles for [settle_ms] (limit [limit_ms]). When
-            [answers] is non-empty, answers each prompt in turn by moving the
-            cursor that many rows (Down positive, Up negative) and mashing A. *)
+            box has stayed without its advance arrow for [settle_ms] (a choice
+            prompt); fails after [limit_ms] (defaults 2000 and 60000). *)
     | Talk_refusing_choice of {
         wait_for_talk : bool;
         pass_on_no_talk : bool;
@@ -239,6 +245,11 @@ module Action : sig
         (** A plan's [box_withdraw]: on the box screen, the zone's slots moved
             onto the end of the party, the zone empty after
             ({!Sv_actions.Box_party_moves.withdraw}). *)
+    | Pick_place_in_academy of { place : academy_place; max_presses : int }
+        (** A plan's [pick_place_in_academy]: on the dorm door's place list,
+            Down until [place] reads highlighted on two reads, then A; fails
+            when the list never shows or after [max_presses] Downs (default 15)
+            ({!Sv_actions.Pick_place_in_academy}). *)
 
   include Engine_rules.ACTION with type t := t
 end
