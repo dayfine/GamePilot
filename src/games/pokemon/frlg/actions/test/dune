@@ -50,6 +50,7 @@
   test_non_shiny_rng
   test_gift_rng
   test_egg_parent_ivs
+  test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
   test_rng_candy_refinement
@@ -105,6 +106,7 @@
   test_non_shiny_rng
   test_gift_rng
   test_egg_parent_ivs
+  test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
   test_rng_candy_refinement
