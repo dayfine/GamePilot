@@ -572,6 +572,17 @@ let test_battle_soon_after_a_flee_is_fought _ =
   logged "wild battle again soon after a flee; fighting it off." lines;
   logged "won wild battle in 1 turn(s); back in the overworld." lines
 
+(* [Flee_and_go] runs from every battle, the one right after a flee too. *)
+let test_flee_and_go_runs_again_soon_after_a_flee _ =
+  let clock = ref 0. and fled = ref None in
+  let res, _, _ = meet ~clock ~fled Flee_and_go run_frames in
+  assert_that res battle_over;
+  ms_after_flee clock 2_000.;
+  let res, pressed, lines = meet ~clock ~fled Flee_and_go run_frames in
+  assert_that res battle_over;
+  assert_that pressed (buttons run_presses);
+  logged "wild battle interrupted the walk; fleeing." lines
+
 (* Past the 15 s the battle is another Pokémon's: run from again. *)
 let test_battle_long_after_a_flee_is_fled _ =
   let clock = ref 0. and fled = ref None in
@@ -1231,6 +1242,8 @@ let () =
            >:: test_battle_soon_after_a_flee_is_fought;
            "wild flee: a battle 15 s after a flee is fled"
            >:: test_battle_long_after_a_flee_is_fled;
+           "flee_and_go runs again soon after a flee"
+           >:: test_flee_and_go_runs_again_soon_after_a_flee;
            "wild flee: another checkpoint run's flee does not count"
            >:: test_another_runs_flee_does_not_count;
            "a wild_move fights soon after another walk's flee"
