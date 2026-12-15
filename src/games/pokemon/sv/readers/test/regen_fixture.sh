@@ -260,6 +260,12 @@
 # redacted to the probed boxes by redact_frame.py with KEEP 'sv\.battle_')
 # probed with Battle_menu's and Battle_move_menu's rows and PP pills
 # (write_probe_spec.exe battle-menu), shifted as the radar's.
+# And fixtures/meadow-pokemon.probes.jsonl and its .shifted.probes.jsonl:
+# images/meadow-pokemon (console A's hand drive across Area Zero's meadow to
+# Station 1, Scarlet, 2026-12-14, padbridge frames scaled to 960x540, JPEG
+# quality 90: seven with the herd's Pokemon in view, thirteen with none)
+# probed with Meadow_pokemon's probe (write_probe_spec.exe meadow-pokemon),
+# shifted as the radar's.
 # fixtures/battle-move-pp-wire.probes.jsonl is not remade here: it holds
 # readings console A's daemon measured in Ryme's double (10.03 testing-4 to
 # 19, 2026-12-10), cut from the runs' wire logs, each frame's battle-menu
@@ -546,6 +552,19 @@ cp "$here"/images/battle-menu/*.png "$bm"
   "$bm/shifted" $(ls *.png))
 (cd "$bm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/battle-menu.shifted.probes.jsonl"
+
+mp="$work/meadow-pokemon"
+mkdir -p "$mp/shifted"
+for dir in "$mp" "$mp/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" meadow-pokemon > "$dir/spec.json"
+done
+cp "$here"/images/meadow-pokemon/*.jpg "$mp"
+(cd "$mp" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/meadow-pokemon.probes.jsonl"
+(cd "$here/images/meadow-pokemon" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mp/shifted" $(ls *.jpg))
+(cd "$mp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/meadow-pokemon.shifted.probes.jsonl"
 
 ev="$work/evolution"
 mkdir -p "$ev/shifted"

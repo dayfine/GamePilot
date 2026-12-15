@@ -201,6 +201,8 @@ let () =
       print
         (Sv_readers.Battle_menu.probes ~picture:native
         @ Sv_readers.Battle_move_menu.probes ~picture:native)
+  | [| _; "meadow-pokemon" |] ->
+      print (Sv_readers.Meadow_pokemon.probes ~picture:native)
   | [| _; "evolution" |] ->
       print
         (Sv_readers.Evolution_scene.probes ~picture:native
@@ -261,9 +263,10 @@ let () =
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
          map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
          | map-place-menu | pokecenter-icons | destination-marker | \
-         fast-travel-icons | ride | battle-menu | dex-rewards | dex-counts | \
-         remember-moves | evolution | white-triangle | battle-status | \
-         battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
-         orthworm | main-menu | wild-ball | battle-bag-icons | mart | \
-         talk-menu | next-pokemon-prompt | dialog-box | blackout | gym-icon | \
-         esp-training | box-screen | corridor"
+         fast-travel-icons | ride | battle-menu | meadow-pokemon | dex-rewards \
+         | dex-counts | remember-moves | evolution | white-triangle | \
+         battle-status | battle-hp | battle-hp-double | battle-bag | \
+         battle-bag-party | orthworm | main-menu | wild-ball | \
+         battle-bag-icons | mart | talk-menu | next-pokemon-prompt | \
+         dialog-box | blackout | gym-icon | esp-training | box-screen | \
+         corridor"
