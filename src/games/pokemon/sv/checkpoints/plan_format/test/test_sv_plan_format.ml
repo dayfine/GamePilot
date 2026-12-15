@@ -98,6 +98,7 @@ type walk = Sv_rules.Walk_args.t = {
   wild : wild;
   stay_centred : stay_centred option;
   steer : bool;
+  wide_berth : bool;
 }
 [@@deriving test_matcher, show]
 
@@ -407,7 +408,8 @@ let nemona_walk _ =
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
              ~wild:(equal_to ~printer:show_wild (Fight None))
              ~stay_centred:is_none
-             ~steer:(equal_to ~printer:string_of_bool false))))
+             ~steer:(equal_to ~printer:string_of_bool false)
+             ~wide_berth:(equal_to ~printer:string_of_bool false))))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -975,6 +977,35 @@ let decode_cases =
                wild = Flee_and_go;
                path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
              });
+    "timed sticks that pass wild Pokémon wide"
+    >:: decodes_to "walk"
+          {|{"wild": "flee_and_go", "wide_berth": true,
+             "timed_sticks": [[0, 1, 2400]]}|}
+          (Walk
+             {
+               Sv_rules.Walk_args.default with
+               wild = Flee_and_go;
+               wide_berth = true;
+               path =
+                 Timed_sticks
+                   [
+                     {
+                       x = 0.;
+                       y = 1.;
+                       right_stick = (0., 0.);
+                       hold_ms = 2400;
+                       jump = false;
+                       dash = false;
+                     };
+                   ];
+             });
+    "a wide berth on legs refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "wide_berth": true, "legs": [[0, 500]]}|}
+          "\"wide_berth\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
+    "a wide berth that would fight refused"
+    >:: refused "walk" {|{"wide_berth": true, "timed_sticks": [[0, 1, 2400]]}|}
+          "\"wide_berth\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
     "a walk that fails on a wild battle after running"
     >:: decodes_to "walk"
           {|{"by": "ride", "wild": "abort", "legs": [[48.0, 2700]]}|}

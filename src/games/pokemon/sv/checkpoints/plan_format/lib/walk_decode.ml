@@ -247,7 +247,7 @@ let walk_fields =
   String.split_on_char ' '
     "legs route sticks timed_sticks by recenter map start start_unread \
      dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
-     stay_centred steer"
+     stay_centred steer wide_berth"
 
 let walk ~where args =
   let* () = known_fields_only ~where walk_fields args in
@@ -258,6 +258,7 @@ let walk ~where args =
   let* until = until ~where args in
   let* () = check_steer ~where ~steer ~until path in
   let* wild = Move_slots_decode.wild ~where args in
+  let* wide_berth = Wide_berth_decode.wide_berth ~where args ~wild path in
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
      kind for a trigger scene, not a ride that ends in a dialog. *)
@@ -292,4 +293,4 @@ let walk ~where args =
       let+ stay_centred =
         Stay_centred_decode.stay_centred ~where args ~path ~until
       in
-      { by; recenter; path; until; wild; stay_centred; steer }
+      { by; recenter; path; until; wild; stay_centred; steer; wide_berth }
