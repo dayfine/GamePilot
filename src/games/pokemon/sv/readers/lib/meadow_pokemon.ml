@@ -6,13 +6,12 @@ let whole_frame =
   Switch.Native_box.of_fractions
     { left = 0.; top = 0.; width = 1.; height = 1. }
 
-(* OpenCV's 8-bit HSV: hue 0..179 (degrees over 2), saturation and value
-   0..255. Measured on console A's drive across the meadow, 2026-12-14. *)
-let herd : Wire.Blob_find.filter = { low = (4, 116, 91); high = (31, 255, 255) }
-
-let grass : Wire.Blob_find.filter =
-  { low = (34, 55, 30); high = (92, 255, 255) }
-
+(* The probe reads its ranges as OpenCV's 8-bit HSV, so each range is written
+   0xffHHSSVV: hue 0..179 (degrees over 2), saturation and value 0..255. The
+   herd is hue 4 to 31, saturation 116 and value 91 or more; grass hue 34 to 92,
+   saturation 55 and value 30 or more, sunlit or in a tree's shade. *)
+let herd = Switch.Find_probe.filter { min = 0xff04745b; max = 0xff1fffff }
+let grass = Switch.Find_probe.filter { min = 0xff22371e; max = 0xff5cffff }
 let min_area = 100.
 let ring_px = 12.
 
