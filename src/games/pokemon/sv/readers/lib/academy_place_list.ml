@@ -81,7 +81,7 @@ let purple_bounds =
     r = { lo = 85.; hi = 165. };
     g = { lo = 45.; hi = 130. };
     b = { lo = 115.; hi = 205. };
-    blue_over_red = 15.;
+    blue_over_red = 5.;
   }
 
 let sky_bounds =

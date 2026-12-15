@@ -69,7 +69,7 @@ let base name = Filename.basename name
 
 (* The list's probes searching 操場's description, and 校長室's search beside
    them under the id ["sv.academy_place_list.description.principal_office"]. *)
-let academy_place_list_probes =
+let academy_place_list_probes_of ~schoolyard ~principal_office =
   let module L = Sv_readers.Academy_place_list in
   let probes template = L.probes ~picture:native ~description:(base template) in
   let principal_office =
@@ -78,9 +78,21 @@ let academy_place_list_probes =
         if p.id = "sv.academy_place_list.description" then
           Some { p with id = p.id ^ ".principal_office" }
         else None)
-      (probes L.principal_office_template)
+      (probes principal_office)
   in
-  probes L.schoolyard_template @ principal_office
+  probes schoolyard @ principal_office
+
+let academy_place_list_probes =
+  let module L = Sv_readers.Academy_place_list in
+  academy_place_list_probes_of ~schoolyard:L.schoolyard_template
+    ~principal_office:L.principal_office_template
+
+(* The same on Violet's list in English: the schoolyard's and the Director's
+   office's English descriptions under the same two ids. *)
+let academy_place_list_violet_probes =
+  let module L = Sv_readers.Academy_place_list in
+  academy_place_list_probes_of ~schoolyard:L.schoolyard_template_english
+    ~principal_office:L.principal_office_template_english
 
 let print probes =
   let request =
@@ -266,6 +278,8 @@ let () =
   | [| _; "box-screen" |] ->
       print (Sv_readers.Box_screen.probes ~picture:native)
   | [| _; "academy-place-list" |] -> print academy_place_list_probes
+  | [| _; "academy-place-list-violet" |] ->
+      print academy_place_list_violet_probes
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->

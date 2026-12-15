@@ -11,7 +11,13 @@
    strongest other, and how near the list's colours come to their bounds.
    校長室's search (its template cut from other-principal-run, so that frame's
    score is near-circular) is in the fixtures under its own id: read in the
-   description's place, it finds 校長室 on that frame alone. *)
+   description's place, it finds 校長室 on that frame alone.
+
+   And on console A's Violet in English (images/academy-place-list-violet,
+   2026-12-15, the list purple, six rows highlighted by hand at 1080p; the
+   fixtures academy-place-list-violet*, probed with the two English
+   descriptions): the same readings, "Schoolyard" on its row alone and
+   "Director's Office" on its own. *)
 
 open OUnit2
 open Matchers
@@ -23,6 +29,12 @@ let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 let frames = fixture "fixtures/academy-place-list.probes.jsonl"
 let shifted = fixture "fixtures/academy-place-list.shifted.probes.jsonl"
 let all = frames @ shifted
+let violet = fixture "fixtures/academy-place-list-violet.probes.jsonl"
+
+let violet_shifted =
+  fixture "fixtures/academy-place-list-violet.shifted.probes.jsonl"
+
+let violet_all = violet @ violet_shifted
 let schoolyard name = String.starts_with ~prefix:"schoolyard-" name
 let on_list name = schoolyard name || String.starts_with ~prefix:"other-" name
 let principal_office name = String.starts_with ~prefix:"other-principal" name
@@ -71,11 +83,42 @@ let score ?(id = description_id) probes =
 let most = List.fold_left Float.max Float.neg_infinity
 let least = List.fold_left Float.min Float.infinity
 
-let scores ?id pick =
+let scores ?id ?(among = all) pick =
   List.filter_map
     (fun (p, probes) ->
       if pick (frame_name p) then Some (score ?id probes) else None)
-    all
+    among
+
+(* Violet's list, shifts included: each English description on its own row
+   against every other frame. *)
+let violet_headroom _ =
+  let among = violet_all in
+  let gap ?id pick =
+    ( least (scores ?id ~among pick),
+      most (scores ?id ~among (fun n -> not (pick n))) )
+  in
+  let yes, no = gap schoolyard
+  and office_yes, office_no = gap ~id:principal_id principal_office in
+  Printf.printf
+    "academy place list, Violet: Schoolyard's description correlates >= %.3f, \
+     any other <= %.3f; Director's Office's >= %.3f, any other <= %.3f (limit \
+     %.2f)\n"
+    yes no office_yes office_no Academy_place_list.min_description_score;
+  let limit = Academy_place_list.min_description_score in
+  assert_that
+    (yes >= limit && no < limit && office_yes >= limit && office_no < limit)
+    (equal_to true)
+
+let violet_counts _ =
+  let count pick = List.length (List.filter (fun (p, _) -> pick p) violet) in
+  assert_that
+    ( count (fun p -> schoolyard (frame_name p)),
+      count (fun p -> on_list (frame_name p)),
+      List.length violet,
+      List.length violet_shifted )
+    (equal_to
+       ~printer:(fun (a, b, c, d) -> Printf.sprintf "%d, %d, %d, %d" a b c d)
+       (1, 6, 61, 9 * 61))
 
 let description_headroom _ =
   let yes = least (scores schoolyard)
@@ -106,17 +149,17 @@ let principal_headroom _ =
 let stats probes id =
   Switch.Solid_color.stats (measurements probes) ("sv.academy_place_list." ^ id)
 
-let on_list_stats id =
+let on_list_stats ?(among = all) id =
   List.filter_map
     (fun (p, probes) ->
       if on_list (frame_name p) then stats probes id else None)
-    all
+    among
 
 (* The list's colours, shifts included: each channel's range and the most
    spread, printed beside the bounds in Academy_place_list. *)
-let colour_headroom _ =
+let colour_headroom ?among ~label ~frames _ =
   let range id =
-    let s = on_list_stats id in
+    let s = on_list_stats ?among id in
     let ch f = (least (List.map f s), most (List.map f s)) in
     let (r0, r1), (g0, g1), (b0, b1) =
       ( ch (fun (x : Switch.Solid_color.stats) -> x.mean.r),
@@ -135,16 +178,16 @@ let colour_headroom _ =
            s)
     in
     Printf.printf
-      "academy place list %s: r %.0f-%.0f, g %.0f-%.0f, b %.0f-%.0f, b-r >= \
+      "academy place list%s %s: r %.0f-%.0f, g %.0f-%.0f, b %.0f-%.0f, b-r >= \
        %.0f, spread <= %.0f\n"
-      id r0 r1 g0 g1 b0 b1 blue_over_red spread;
+      label id r0 r1 g0 g1 b0 b1 blue_over_red spread;
     List.length s
   in
   assert_that
     (List.map range [ "orange"; "sky"; "panel" ])
     (equal_to
        ~printer:(fun l -> String.concat ", " (List.map string_of_int l))
-       [ 90; 90; 90 ])
+       [ frames; frames; frames ])
 
 let missing _ =
   let m = measurements [] in
@@ -165,8 +208,13 @@ let () =
            "9 list frames of 64, every shift" >:: counts;
            "description headroom" >:: description_headroom;
            "校長室's headroom" >:: principal_headroom;
-           "colour headroom" >:: colour_headroom;
+           "colour headroom" >:: colour_headroom ~label:"" ~frames:90;
+           "Violet: colour headroom"
+           >:: colour_headroom ~among:violet_all ~label:", Violet" ~frames:60;
            "missing probes read nothing" >:: missing;
            "four probes" >:: probes_count;
+           "Violet: 6 list frames of 61, every shift" >:: violet_counts;
+           "Violet: description headroom" >:: violet_headroom;
          ]
-         @ List.map frame_case all)
+         @ List.map frame_case all
+         @ List.map frame_case violet_all)

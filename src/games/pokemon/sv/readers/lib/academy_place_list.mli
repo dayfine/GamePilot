@@ -33,8 +33,9 @@ val probes :
 *)
 
 val shown : Effects.measurements -> bool
-(** The place list: the orange panel, the light blue sky and the dark panel,
-    each solid; [false] when a probe is missing. *)
+(** The place list: the list's panel (orange at Naranja, purple at Uva), the
+    light blue sky and the dark panel, each solid; [false] when a probe is
+    missing. *)
 
 val min_description_score : float
 (** The lowest correlation at which the description counts as found (0.6). *)
