@@ -9,6 +9,8 @@ type frame_model = {
   gift_advances_offset : int;
   static_advances_offset : int;
   super_rod_advances_offset : int;
+  egg_held_advances_offset : int;
+  egg_pickup_advances_offset : int;
 }
 
 let switch_framerate = 59.999977
@@ -24,6 +26,8 @@ let switch =
     gift_advances_offset = 160;
     static_advances_offset = 160;
     super_rod_advances_offset = 160;
+    egg_held_advances_offset = 135;
+    egg_pickup_advances_offset = -246;
   }
 
 (* Measured on mGBA FireRed 1.1 after a reset: the seed is set by the press on
@@ -37,6 +41,8 @@ let mgba =
     gift_advances_offset = 0;
     static_advances_offset = 0;
     super_rod_advances_offset = 0;
+    egg_held_advances_offset = 0;
+    egg_pickup_advances_offset = 0;
   }
 
 let continue_screen_frames = 200
@@ -53,6 +59,8 @@ type fixed_durations = {
   mewtwo : int;
   super_rod : int;
   roamer : int;
+  egg_held : int;
+  egg_pickup : int;
 }
 
 let fixed_durations =
@@ -65,6 +73,8 @@ let fixed_durations =
     mewtwo = 4200;
     super_rod = 4200;
     roamer = 26700;
+    egg_held = 4000;
+    egg_pickup = 12000;
   }
 
 let sweet_scent_fixed_duration_ms = fixed_durations.sweet_scent
@@ -78,6 +88,10 @@ let super_rod_fixed_duration_ms = fixed_durations.super_rod
 (* 5500 + 4 x 1500 + 3500 + 5500 + 4 x 1500 + 200 ms, the fork's sum. *)
 let roamer_fixed_duration_ms = fixed_durations.roamer
 let super_rod_max_rng_wait_ms = 1000
+let egg_held_fixed_duration_ms = fixed_durations.egg_held
+
+(* 4000 + 500 + 500 + 6000 + 1000 ms, the fork's sum. *)
+let egg_pickup_fixed_duration_ms = fixed_durations.egg_pickup
 
 type calibrations = {
   seed_offset : float;
@@ -225,3 +239,13 @@ let roamer m ~seed_delay_ms ~advances ~use_teachy_tv c =
   compute ~advances_offset:m.static_advances_offset
     ~fixed_duration_ms:roamer_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
     ~label:"roaming legendary" m ~seed_delay_ms ~advances ~use_teachy_tv c
+
+let egg_held m ~seed_delay_ms ~advances ~use_teachy_tv c =
+  compute ~advances_offset:m.egg_held_advances_offset
+    ~fixed_duration_ms:egg_held_fixed_duration_ms ~min_wait_ms:0
+    ~label:"Day Care held step" m ~seed_delay_ms ~advances ~use_teachy_tv c
+
+let egg_pickup m ~seed_delay_ms ~advances ~use_teachy_tv c =
+  compute ~advances_offset:m.egg_pickup_advances_offset
+    ~fixed_duration_ms:egg_pickup_fixed_duration_ms ~min_wait_ms:0
+    ~label:"Day Care egg pickup" m ~seed_delay_ms ~advances ~use_teachy_tv c
