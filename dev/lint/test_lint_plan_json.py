@@ -51,6 +51,40 @@ class TestLintPlanJson(unittest.TestCase):
             self.assertIn("$.checkpoint.events", findings[0])
             self.assertIn("26 items (max 25)", findings[0])
 
+    def test_route_cap_allows_up_to_40_waypoints(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            p_ok = self._write_plan(
+                root,
+                "src/ok.plan.json",
+                {
+                    "checkpoint": {
+                        "events": [
+                            {"args": {"route": list(range(40))}},
+                            {"args": {"route": {"offsets": list(range(40))}}},
+                        ]
+                    }
+                },
+            )
+            self.assertEqual(lint_plan_json.check_plans(root, [p_ok], {}), [])
+
+            p_bad = self._write_plan(
+                root,
+                "src/bad.plan.json",
+                {
+                    "checkpoint": {
+                        "events": [
+                            {"args": {"route": list(range(41))}},
+                            {"args": {"route": {"offsets": list(range(41))}}},
+                        ]
+                    }
+                },
+            )
+            findings = lint_plan_json.check_plans(root, [p_bad], {})
+            self.assertEqual(len(findings), 2)
+            self.assertIn("41 items (max 40)", findings[0])
+            self.assertIn("41 items (max 40)", findings[1])
+
     def test_waiver_ratchet_and_stale_detection(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
