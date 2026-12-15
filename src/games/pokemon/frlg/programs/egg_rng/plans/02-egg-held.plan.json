@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "02-egg-held",
+    "title": "From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule",
+    "events": [
+      {
+        "id": "egg_held",
+        "time_limit_s": 7200,
+        "kind": "game_action",
+        "action": "egg_rng",
+        "args": {
+          "phase": "held",
+          "compatibility": "low",
+          "egg_species": "squirtle",
+          "rare_candies": 10,
+          "parent_a_ivs": [31, 26, 22, 28, 29, 29],
+          "parent_b_ivs": [25, 5, 4, 13, 3, 25],
+          "attempts": 99
+        },
+        "why": "The fork's held calibration (Egg_held_phase): each reset timed on the calibrations its histories pick, Down from 01's end (4, 6) onto the mat (the 255th step) and out, the man read for an egg (none resets), the pond seed ID, then back to the man, a save on the fork's commit rule (or only a log line with --options held_save=no), the egg taken, hatched on the lap and searched. Ends when the egg confirms the held frame after the commit, then soft resets to the commit's save: below the man (16, 14) facing him, the egg waiting, so the runner's save after the pass keeps that and not the test egg's hatch.",
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [16, 14]
+          ],
+          "facing": "north"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Boots 01-egg-prep's save. compatibility is the man's words: low for a Ditto and our own Pokemon (same trainer), medium if the Ditto came from another trainer. 03 aims at the same egg and starts from the commit's save; with held_save=no the end is 01's save, so run it with --no-save-after-pass. attempts: resets (most find no egg yet)."
+  }
+}
