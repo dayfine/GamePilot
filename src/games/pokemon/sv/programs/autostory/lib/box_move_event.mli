@@ -2,11 +2,16 @@
     into or out of the transfer zone ({!Sv_actions.Live_box_party_moves}), the
     box screen already open. *)
 
-val run :
+val deposit :
   log:(string -> unit) ->
   backend:Wire.backend ->
-  Sv_rules.Action.t ->
+  Sv_rules.Transfer_zone.t ->
   (unit, Engine_run.Failure.cause) result
-(** The move [Box_deposit] or [Box_withdraw] names; a failure of kind
-    ["box_deposit"] or ["box_withdraw"] when it stops. Any other action fails as
-    a dispatch error. *)
+(** Deposit into the zone; a failure of kind ["box_deposit"] when it stops. *)
+
+val withdraw :
+  log:(string -> unit) ->
+  backend:Wire.backend ->
+  Sv_rules.Transfer_zone.t ->
+  (unit, Engine_run.Failure.cause) result
+(** Withdraw from the zone; a failure of kind ["box_withdraw"] when it stops. *)

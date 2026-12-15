@@ -17,7 +17,7 @@ let decode text =
       match Yojson.Safe.from_string text with
       | `Assoc args -> (
           match read ~where args with
-          | Ok (Sv_rules.Action.Glide g) -> Ok g
+          | Ok (Sv_rules.Action.Move (Glide g)) -> Ok g
           | Ok _ -> Error "not a glide"
           | Error e -> Error e)
       | _ -> Error "args are not an object")

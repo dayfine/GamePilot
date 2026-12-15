@@ -48,7 +48,7 @@ let remember_moves ~where args =
   let* member = member ~where args in
   let* moves = F.records ~where "moves" args move in
   if moves = [] then F.error "%smoves must list at least one move." where
-  else Ok (Sv_rules.Action.Remember_moves { member; moves })
+  else Ok (Sv_rules.Action.Menu (Remember_moves { member; moves }))
 
 let type_named ~where name =
   match Sv_rules.Move_type.of_name name with
@@ -81,12 +81,12 @@ let party_check ~where args =
   if slots = [] then F.error "%sslots must list at least one slot." where
   else if List.length (List.sort_uniq compare numbers) <> List.length numbers
   then F.error "%sslots: a party slot is listed twice." where
-  else Ok (Sv_rules.Action.Party_check { slots })
+  else Ok (Sv_rules.Action.Menu (Party_check { slots }))
 
 let lead_with ~where args =
   let* () = known_fields_only ~where [ "moves" ] args in
   let* moves = move_types ~where args in
-  Ok (Sv_rules.Action.Lead_with { moves })
+  Ok (Sv_rules.Action.Menu (Lead_with { moves }))
 
 let action_of_plan = function
   | "remember_moves" -> Some remember_moves

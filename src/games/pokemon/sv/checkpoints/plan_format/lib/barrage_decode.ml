@@ -170,4 +170,6 @@ let star_barrage ~where args =
     wait_or ~where ~default:default_end_wait_ms "end_wait_ms" args
   in
   let* steps = script ~where ~lets_go_wait_ms args in
-  Ok (Sv_rules.Action.Star_barrage { steps; lets_go_wait_ms; end_wait_ms })
+  Ok
+    (Sv_rules.Action.Minigame
+       (Star_barrage { steps; lets_go_wait_ms; end_wait_ms }))
