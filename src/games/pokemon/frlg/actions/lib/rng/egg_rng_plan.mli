@@ -48,9 +48,6 @@ type plan = {
   prep_steps : int;
       (** The prep's steps ({!Daycare_step_route.prep_steps} unless the plan
           says; more checks that an egg comes at all, untimed). *)
-  prep_repel : bool;
-      (** A Max Repel used before the prep's route: the leg its end shows on
-          measures the route's count. *)
   after_prep : bool;
       (** The prep starts at its own end (an earlier prep's save): it rides on,
           {!Daycare_step_route.route_on}. *)
@@ -97,9 +94,9 @@ val decode :
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
 (** Decodes ["phase"], ["compatibility"] (default low), ["held_save"], the
-    prep's ["steps"], ["repel"] and ["after_prep"], the hatch's ["max_steps"],
-    the parents' IVs, the two ["*_advances"] ([[min, max]]) and ["*_seed"] pins,
-    the two sides' offsets, ["egg_species"], and the rest as ["gift_rng"]. *)
+    prep's ["steps"] and ["after_prep"], the hatch's ["max_steps"], the parents'
+    IVs, the two ["*_advances"] ([[min, max]]) and ["*_seed"] pins, the two
+    sides' offsets, ["egg_species"], and the rest as ["gift_rng"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift. No learned in-game offset: the

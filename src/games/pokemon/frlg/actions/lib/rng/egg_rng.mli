@@ -8,9 +8,8 @@
 
 type game_steps = {
   prepare : unit -> bool;
-      (** The plan's steps on {!Daycare_step_route}, a Max Repel used first if
-          the plan says (the log names the leg its end showed on); [false] when
-          the route went wrong. *)
+      (** The plan's steps on {!Daycare_step_route}; [false] when the route went
+          wrong. *)
   held : party:int -> (Egg_held_phase.end_, string) result;
       (** {!Egg_held_phase.run} on the held side's target and calibrations, a
           [party] that many strong before the pond catch and the egg. *)
@@ -34,8 +33,8 @@ type game_steps = {
 type end_ =
   | Prepared  (** 254 steps since the drop-off; the plan saves next. *)
   | Prep_failed
-      (** The step route went wrong (no door fade), or the Max Repel's end never
-          showed. *)
+      (** The step route went wrong (no door fade, or SELECT did not mount the
+          bike). *)
   | Held_made  (** The held phase committed and saved. *)
   | Held_logged
       (** As {!Held_made} with ["held_save"] no: the commit only logged. *)

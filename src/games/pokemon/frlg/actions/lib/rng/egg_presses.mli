@@ -23,10 +23,6 @@ val leave_day_care : Wire.command list
     watch), then a wait for the fade-in and the door's step out, which the
     fork's pond walk does not need to wait for. *)
 
-val close_after_repel : unit -> unit
-(** After the Max Repel is picked in the bag: A through its message, then B back
-    to the overworld ([use_max_repel]'s mashes). *)
-
 val pickup_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 (** The Start menu held open for the remaining in-game wait, closed, the Day
     Care man's five lines and the timed YES that takes the egg. *)

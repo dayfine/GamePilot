@@ -23,7 +23,6 @@ type plan = {
   pickup_seed : int option;
   attempts : int;
   prep_steps : int;
-  prep_repel : bool;
   after_prep : bool;
   held_save : bool;
   hatch_steps : int;
@@ -160,7 +159,6 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* species = J.string_opt ~where "egg_species" args in
   let* after_prep = J.bool_or ~where ~default:false "after_prep" args in
   let* prep_steps = prep_steps ~where ~after_prep args in
-  let* prep_repel = J.bool_or ~where ~default:false "repel" args in
   let* held_save = held_save ~where ~options args in
   let* hatch_steps, rare_candies, iv_candies = counts ~where args in
   let* parents = Egg_parent_ivs.decode ~where args in
@@ -184,7 +182,6 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     pickup_seed;
     attempts;
     prep_steps;
-    prep_repel;
     after_prep;
     held_save;
     hatch_steps;

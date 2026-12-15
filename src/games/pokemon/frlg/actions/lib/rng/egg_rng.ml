@@ -41,18 +41,13 @@ let walk_moves ~log moves =
       log ("Egg RNG prep: " ^ e);
       false
 
-(* The route's steps; with a Max Repel first, the log names where its end
-   showed. *)
+(* The route's steps, each leg ended by a wall or tapped. *)
 let prepare ~log (plan : P.plan) =
   match P.prep_route ~after_prep:plan.after_prep ~steps:plan.prep_steps with
   | Error e ->
       log ("Egg RNG prep: " ^ e);
       false
-  | Ok moves ->
-      if plan.prep_repel then (
-        ignore (Roamer_repel.use ~log [ "max-repel" ] : string);
-        Egg_presses.close_after_repel ());
-      walk_moves ~log moves
+  | Ok moves -> walk_moves ~log moves
 
 let side_args name (s : Frlg_rng.Egg_calibration.side) =
   Printf.sprintf "%s_boot_offset_ms=%d %s_ingame_offset=%d" name

@@ -1,10 +1,9 @@
 (** The Day Care egg's step count on Four Island, every leg but the taps ended
-    by a wall, so the count needs no Max Repel: the prep's 254 steps inside the
+    by a wall, so each leg's steps are known: the prep's 254 steps inside the
     house ({!house_route}), and other counts on the bike round a loop below it
     ({!route}). Tiles are pokefirered's ([FourIsland_PokemonDayCare],
-    [FourIsland]). GamePilot's own: the fork's [daycare_steps]
-    (PokemonFRLG_RngNavigation.cpp) paces in the house and counts by a Max
-    Repel's end; one used before {!route} shows where its 250 steps end. *)
+    [FourIsland]). GamePilot's own, in place of the fork's [daycare_steps]
+    (PokemonFRLG_RngNavigation.cpp). *)
 
 open Grid_geometry
 
@@ -88,7 +87,7 @@ type ride_report = {
   leg : leg;
   tiles_in : int;  (** The tiles into the leg its timing guesses. *)
 }
-(** Where a watched box (a Max Repel's end) showed. *)
+(** Where a box (a sign bumped, the hatch's "Huh?") showed on a leg. *)
 
 type game_steps = {
   walk : leg -> int option;
@@ -108,6 +107,6 @@ type game_steps = {
 (** What {!walk_route} reads and does in the game. *)
 
 val walk_route : game_steps -> move list -> (ride_report list, string) result
-(** Each move in order, logged; the wall legs a box showed on (a Max Repel's
-    end, a sign bumped). An error, the count being wrong, when no door fade
+(** Each move in order, logged; the wall legs a box showed on (a sign bumped,
+    the hatch's "Huh?"). An error, the count being wrong, when no door fade
     comes out of or back into the house, or SELECT does not mount the bike. *)

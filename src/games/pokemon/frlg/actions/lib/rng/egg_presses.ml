@@ -85,15 +85,6 @@ let leave_settle_ms = 2500
 let leave_day_care =
   [ M.hold ~hold_ms:leave_hold_ms ~cooldown_ms:leave_settle_ms Wire.Down ]
 
-(* use_max_repel's mashes after the Max Repel is picked: A through "used the
-   MAX REPEL", then B out of the bag and the start menu to the overworld. *)
-let repel_use_mash_ms = 3000
-let repel_close_mash_ms = 5000
-
-let close_after_repel () =
-  M.mash Wire.A repel_use_mash_ms;
-  M.mash Wire.B repel_close_mash_ms
-
 (* Four lines at 1300 ms, the fifth at 800 ms. *)
 let line_presses =
   List.init man_lines (fun i ->
