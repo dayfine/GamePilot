@@ -12,6 +12,7 @@ exception Divergence of string
 (** Names the log line and what the program and the log each did. *)
 
 type log
+(** A parsed wire log ready for {!run} or {!run_with_backend}. *)
 
 (** Whether the program may subscribe probes the recording never had. They read
     missing in the log's frames, so a test that allows them names exactly which
