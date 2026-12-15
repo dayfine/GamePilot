@@ -22,8 +22,8 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 val sightings : Effects.measurements -> sighting list
 (** The Pokémon in view, nearest (lowest on screen) first: the probe's blobs
     ringed by grass, outside the player's own place at screen centre, the
-    minimap's corner and the frame's bottom rows. None when the probe is
-    missing. *)
+    minimap, a subtitle's name bar and the frame's bottom rows. None when the
+    probe is missing. *)
 
 val feet : sighting -> float * float
 (** Where the Pokémon stands: its box's bottom centre. *)

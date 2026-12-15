@@ -1,5 +1,5 @@
 (* Sv_readers.Meadow_pokemon over real frames: console A's hand drive across
-   Area Zero's meadow (Scarlet, 2026-12-14), seven frames with the herd's
+   Area Zero's meadow (Scarlet, 2026-12-14), ten frames with the herd's
    Pokémon in view and thirteen with none, each also with its colours shifted
    nine ways as another capture card might show them. *)
 open OUnit2
@@ -48,6 +48,20 @@ let expected =
     ("none-boulder-shoulder", None);
   ]
 
+(* A Girafarig whose box reaches into the minimap's corner reads as one blob
+   with the minimap's ground, and a shift moves that blob's edges a long way. *)
+let merged_with_minimap = (130., 100.)
+
+(* Frames where a Pokémon must be seen at a place, whichever reads as nearest:
+   straight ahead of the player, above the player's own box on the screen, and
+   over the minimap's corner. *)
+let standing =
+  [
+    ("girafarig-straight-ahead", ((998., 512.), one_pokemon));
+    ("girafarig-ahead-far", ((1012., 431.), one_pokemon));
+    ("girafarig-over-minimap", ((1712., 841.), merged_with_minimap));
+  ]
+
 let shifts = 9
 
 let nearest probes =
@@ -66,8 +80,7 @@ let close_to want got =
       Float.abs (wx -. gx) <= tx && Float.abs (wy -. gy) <= ty
   | _ -> false
 
-let frame_case (path, probes) =
-  path >:: fun _ ->
+let nearest_case path probes =
   let want = List.assoc (frame_name path) expected in
   let got = nearest probes in
   assert_bool
@@ -75,11 +88,28 @@ let frame_case (path, probes) =
        (feet_text (Option.map fst want)))
     (close_to want got)
 
+let standing_case path probes want =
+  let seen =
+    List.map Meadow_pokemon.feet
+      (Meadow_pokemon.sightings (measurements probes))
+  in
+  assert_bool
+    (Printf.sprintf "%s: none of %s at %s" path
+       (String.concat " " (List.map (fun p -> feet_text (Some p)) seen))
+       (feet_text (Some (fst want))))
+    (List.exists (fun p -> close_to (Some want) (Some p)) seen)
+
+let frame_case (path, probes) =
+  path >:: fun _ ->
+  match List.assoc_opt (frame_name path) standing with
+  | Some want -> standing_case path probes want
+  | None -> nearest_case path probes
+
 let every_frame_expected _ =
-  assert_that (List.length frames)
-    (equal_to ~printer:string_of_int (List.length expected));
+  let every = List.length expected + List.length standing in
+  assert_that (List.length frames) (equal_to ~printer:string_of_int every);
   assert_that (List.length shifted)
-    (equal_to ~printer:string_of_int (shifts * List.length expected))
+    (equal_to ~printer:string_of_int (shifts * every))
 
 let nearest_first _ =
   let herd =
