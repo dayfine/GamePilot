@@ -179,16 +179,16 @@ let search_window ~check ~delays ~seeds ~target_seed_index ~target_advance
   fold_seed_rows ~check ~delays ~seeds ~min_adv ~max_adv ~hi_seed lo_seed []
   |> List.sort compare_hits
 
-let expand_search ~check ~delays ~seeds ~target_seed_index ~target_advance
-    ~seed_radius ~advances_radius =
+let expand_search ?(max_radius = max_advances_radius) ~check ~delays ~seeds
+    ~target_seed_index ~target_advance ~seed_radius ~advances_radius () =
   let rec expand adv_radius =
     let hits =
       search_window ~check ~delays ~seeds ~target_seed_index ~target_advance
         ~seed_radius ~adv_radius
     in
     (* Nothing in the window: double the advances, up to the cap. *)
-    if hits <> [] || adv_radius >= max_advances_radius then hits
-    else expand (min max_advances_radius (adv_radius * 2))
+    if hits <> [] || adv_radius >= max_radius then hits
+    else expand (min max_radius (adv_radius * 2))
   in
   expand (max 0 advances_radius)
 
@@ -204,11 +204,11 @@ let search_method1 ?(roaming = false) ~base_stats ~delays ~seeds
         ~target_advance obs
     in
     expand_search ~check ~delays ~seeds ~target_seed_index ~target_advance
-      ~seed_radius ~advances_radius
+      ~seed_radius ~advances_radius ()
 
 let search_wild ~slots ~super_rod ~species ~base_stats ~delays ~seeds
     ~target_seed_index ~target_advance ?(seed_radius = default_seed_radius)
-    ?(advances_radius = default_advances_radius) obs =
+    ?(advances_radius = default_advances_radius) ?max_advances_radius obs =
   let n = min (Array.length delays) (Array.length seeds) in
   if target_seed_index < 0 || target_seed_index >= n || Array.length slots = 0
   then []
@@ -218,8 +218,8 @@ let search_wild ~slots ~super_rod ~species ~base_stats ~delays ~seeds
       check_wild_state ~slots ~super_rod ~species ~base_stats ~target_seed_index
         ~target_delay_ms ~target_advance obs
     in
-    expand_search ~check ~delays ~seeds ~target_seed_index ~target_advance
-      ~seed_radius ~advances_radius
+    expand_search ?max_radius:max_advances_radius ~check ~delays ~seeds
+      ~target_seed_index ~target_advance ~seed_radius ~advances_radius ()
 
 let gender_to_string = function
   | Male -> "Male"
