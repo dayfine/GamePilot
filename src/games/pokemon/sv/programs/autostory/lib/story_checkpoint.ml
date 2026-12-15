@@ -160,6 +160,8 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
         (fun () -> Sv_actions.Party_check.(run (live_game_steps ~log) ~slots))
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
+  | Align_camera { landmark } ->
+      Live_camera.align ~picture:backend.viewport ~log landmark
   | Mart order -> walk_and_talk (mart ~name ~picture:backend.viewport order)
   | Opening_movie | Walk _ | Glide _ | Press_button _ | Mash_button _
   | Mash_until_overworld _ | Mash_until_prompt _ | Talk_refusing_choice _

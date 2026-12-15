@@ -221,6 +221,23 @@ type mart_order = Sv_rules.Mart_order.t = {
 }
 [@@deriving show]
 
+type landmark_box = Camera_aim.box = { x : int; y : int; w : int; h : int }
+[@@deriving show]
+
+type landmark_matcher = Camera_aim.matcher =
+  | Colour_mse of { max_score : float }
+  | Grey_ncc of { min_score : float; scales : float list }
+[@@deriving show]
+
+type landmark = Camera_aim.landmark = {
+  template : string;
+  area : landmark_box;
+  target_x : int;
+  tolerance_px : int;
+  matcher : landmark_matcher;
+}
+[@@deriving show]
+
 type party_slot = Sv_rules.Action.party_slot = {
   slot : int;
   moves : move_type list;
@@ -274,6 +291,7 @@ type action = Sv_rules.Action.t =
   | Remember_moves of { member : int; moves : remember_move list }
   | Lead_with of { moves : move_type list }
   | Party_check of { slots : party_slot list }
+  | Align_camera of { landmark : landmark }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { settle_ms : int; limit_ms : int }
   | Talk_refusing_choice of {
@@ -1991,6 +2009,29 @@ let remember_cases =
                    { slot = 2; moves = [ Normal; Flying ] };
                  ];
              });
+    "align_camera: a landmark's template, area and target"
+    >:: decodes_to "align_camera"
+          {|{"template": "river-rocks-far-ledge.png",
+             "area": {"x": 0, "y": 0, "w": 1920, "h": 500},
+             "target_x": 900, "tolerance_px": 40,
+             "match": "ncc", "min_score": 0.6}|}
+          (Align_camera
+             {
+               landmark =
+                 {
+                   template = "river-rocks-far-ledge.png";
+                   area = { x = 0; y = 0; w = 1920; h = 500 };
+                   target_x = 900;
+                   tolerance_px = 40;
+                   matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
+                 };
+             });
+    "align_camera: a tolerance the shortest tap jumps over refused"
+    >:: refused "align_camera"
+          {|{"template": "a.png", "area": {"x": 0, "y": 0, "w": 100, "h": 100},
+             "target_x": 10, "tolerance_px": 20}|}
+          "tolerance_px 20 is under half the shortest tap's 70 px: the aim \
+           would bounce across the target.";
     "party_check: no slots refused"
     >:: refused "party_check" {|{"slots": []}|}
           "slots must list at least one slot.";

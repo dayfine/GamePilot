@@ -153,6 +153,7 @@ module Action = struct
     | Remember_moves of { member : int; moves : Remember_move.t list }
     | Lead_with of { moves : Move_type.t list }
     | Party_check of { slots : party_slot list }
+    | Align_camera of { landmark : Camera_aim.landmark }
     | Mash_until_white_triangle of { button : button; limit_ms : int }
     | Mash_until_prompt of { settle_ms : int; limit_ms : int }
     | Talk_refusing_choice of {
@@ -200,6 +201,10 @@ module Action = struct
       "talk_refusing_choice (wait_for_talk %b, pass_on_no_talk %b, limit %dms)"
       wait_for_talk pass_on_no_talk limit_ms
 
+  let align_camera_text (landmark : Camera_aim.landmark) =
+    Printf.sprintf "align_camera (%s at x %d)" landmark.template
+      landmark.target_x
+
   let to_string = function
     | Opening_movie -> "opening_movie"
     | Walk walk -> Walk_args.to_string walk
@@ -243,6 +248,7 @@ module Action = struct
     | Party_check { slots } ->
         Printf.sprintf "party_check (%s)"
           (String.concat "; " (List.map party_slot_to_string slots))
+    | Align_camera { landmark } -> align_camera_text landmark
     | Mash_until_white_triangle { button; limit_ms } ->
         Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
           (button_name button) limit_ms
@@ -257,6 +263,17 @@ module Postconditions = struct
   let check () () = []
   let to_lines () = []
 end
+
+(* The camera turns in whole game frames, each moving a far scene 68-75 px: a
+   30 ms tap turns 0 or 1 frame, 50 ms 1 or 2, 80 ms 2, 120 ms 3, 200 ms 6. *)
+let camera_tap_rate : Camera_aim.tap_rate =
+  {
+    ms_per_hundred_px = 45;
+    min_tap_ms = 40;
+    max_tap_ms = 250;
+    min_tap_px = 70;
+    right_moves_scene_left = true;
+  }
 
 let ends_at _ = None
 let position () = None

@@ -203,6 +203,11 @@ module Action : sig
             main menu and fail, naming every slot that differs with what it
             expected and read, unless each shows exactly its [moves]. Changes
             nothing in the game. *)
+    | Align_camera of { landmark : Camera_aim.landmark }
+        (** A plan's [align_camera]: tap the camera until a far landmark's
+            template sits at its target, so the next leg starts on a known
+            heading. Fails when the landmark is not in its area: the player is
+            not where the plan expects. *)
     | Mash_until_white_triangle of { button : button; limit_ms : int }
         (** A plan's [mash_until_white_triangle]: mash [button] (["A"] or ["B"])
             until the Levincia gym's hide-and-seek triangle shows at the top
@@ -241,6 +246,10 @@ end
 (** What an SV checkpoint promises at its end (none yet). *)
 module Postconditions :
   Engine_rules.POSTCONDITIONS with type t = unit and type reads = unit
+
+val camera_tap_rate : Camera_aim.tap_rate
+(** How SV's camera answers right-stick taps, for {!Action.Align_camera}: it
+    turns in whole game frames, about 70 px of a far scene each. *)
 
 val ends_at : Action.t -> Pose.t option
 (** [None]: SV actions do not declare a grid target pose. *)

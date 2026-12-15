@@ -210,6 +210,16 @@ let box_zone ~where args =
 
 let box_event action ~where args = Result.map action (box_zone ~where args)
 
+(* [align_camera]: a far landmark's template, area and target
+   ({!Engine_plan_format.Landmark_decode}). *)
+let align_camera ~where args =
+  let module L = Engine_plan_format.Landmark_decode in
+  let* () = known_fields_only ~where L.fields args in
+  let* landmark = L.landmark ~where args in
+  match Camera_aim.check_tolerance T.camera_tap_rate landmark with
+  | Ok () -> Ok (T.Action.Align_camera { landmark })
+  | Error detail -> F.error "%s%s" where detail
+
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | "walk" -> Some walk
@@ -220,6 +230,7 @@ let action_of_plan ~game:_ = function
   | "open_menu" -> Some (no_args_action T.Action.Open_menu)
   | "ensure_overworld" -> Some (no_args_action T.Action.Ensure_overworld)
   | "dismount" -> Some (no_args_action T.Action.Dismount)
+  | "align_camera" -> Some align_camera
   | "trainer_battle" -> Some Battle_decode.trainer_battle
   | "titan_battle" -> Some Battle_decode.titan_battle
   | "olive_roll" -> Some (no_args_action T.Action.Olive_roll)
