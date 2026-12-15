@@ -4,6 +4,17 @@ let template : Sv_rules.Action.academy_place -> string = function
   | Schoolyard -> List_reader.schoolyard_template
   | Principal_office -> List_reader.principal_office_template
 
+let templates : Sv_rules.Action.academy_place -> string list = function
+  | Schoolyard ->
+      [
+        List_reader.schoolyard_template; List_reader.schoolyard_template_english;
+      ]
+  | Principal_office ->
+      [
+        List_reader.principal_office_template;
+        List_reader.principal_office_template_english;
+      ]
+
 let shown_timeout_ms = 8_000
 let confirm_gap_ms = 500
 
@@ -68,10 +79,10 @@ let live_game_steps () =
     wait = Battle_press.wait_ms;
   }
 
-let run ~picture ~template_png ~place ~max_presses =
-  let description = Effects.upload_template template_png in
+let run ~picture ~template_pngs ~place ~max_presses =
+  let descriptions = List.map Effects.upload_template template_pngs in
   let place = Sv_rules.Action.academy_place_name place in
-  Effects.with_probes (List_reader.probes ~picture ~description) (fun () ->
+  Effects.with_probes (List_reader.probes_of ~picture ~descriptions) (fun () ->
       pick (live_game_steps ()) ~place ~max_presses)
   |> Result.map_error
        (Engine_run.Failure.cause ~repeats:false "pick_place_in_academy")
