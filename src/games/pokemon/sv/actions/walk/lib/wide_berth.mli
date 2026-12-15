@@ -44,6 +44,13 @@ val along : stick:float * float -> pokemon -> pokemon
 (** A Pokémon as seen along the stick's direction instead of the camera's: a
     walk's path runs where its stick points. *)
 
+val nearest : pokemon list -> pokemon option
+(** The Pokémon nearest the player. *)
+
+val clear_of : pokemon -> float
+(** The turn that passes one Pokémon ahead by {!berth}, however near it is: 0
+    when the path already does, or when it stands behind. *)
+
 val berth : float
 (** How wide of a Pokémon the path must pass. *)
 

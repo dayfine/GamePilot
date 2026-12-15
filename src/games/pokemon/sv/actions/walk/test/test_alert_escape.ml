@@ -111,6 +111,13 @@ let the_first_mark_counts _ =
   let t = after [ (0., [ near; far ]); (16., [ near; far ]) ] in
   assert_bool "turned right, from the near one" (turn t ~t_ms:16. > 0.)
 
+(* A turn given outright is held as one from a mark, and as long. *)
+let a_given_turn_is_held _ =
+  let t = Escape.turned Escape.calm ~t_ms:100. ~deg:40. in
+  assert_bool "fleeing" (Escape.fleeing t ~t_ms:100.);
+  assert_that (turn t ~t_ms:1500. ~want:(-20.)) (deg 40.);
+  assert_that (turn t ~t_ms:(101. +. Escape.hold_ms) ~want:(-20.)) (deg (-20.))
+
 let standing_still_heads_nowhere _ =
   let frames = [ (0., [ mark_at 1000. ]); (16., [ mark_at 1000. ]) ] in
   let t = after ~stick:(0., 0.) frames in
@@ -139,6 +146,7 @@ let suite =
            "the turn is kept while the mark shows"
            >:: the_turn_is_kept_while_the_mark_shows;
            "the first mark counts" >:: the_first_mark_counts;
+           "a given turn is held as long" >:: a_given_turn_is_held;
            "standing still heads nowhere" >:: standing_still_heads_nowhere;
            "capped" >:: capped;
          ]

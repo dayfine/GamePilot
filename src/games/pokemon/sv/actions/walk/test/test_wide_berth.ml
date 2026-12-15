@@ -41,15 +41,29 @@ let turn_cases =
     ("far to the side", [ at 3. 4. ], 0.);
     ("beyond reach", [ at 9. 0. ], 0.);
     ("behind", [ at (-1.) 0.2 ], 0.);
-    ("dead ahead, left by default", [ at 3. 0. ], -40.);
-    ("ahead a little right, turn left", [ at 3. 0.5 ], -30.);
-    ("ahead a little left, turn right", [ at 3. (-0.5) ], 30.);
+    ("dead ahead, left by default", [ at 3. 0. ], -50.);
+    ("ahead a little right, turn left", [ at 3. 0.5 ], -40.);
+    ("ahead a little left, turn right", [ at 3. (-0.5) ], 40.);
     ( "a wall of them, the widest turn",
-      [ at 1. (-1.); at 1. 0.; at 1. 1. ],
+      [ at 1.5 (-1.); at 1.5 0.; at 1.5 1. ],
       -60. );
-    ("the gap between two is too narrow", [ at 3. (-1.); at 3. 1. ], 50.);
+    ("the gap between two is too narrow", [ at 3. (-1.); at 3. 1. ], 60.);
+    ("at the player's side: the party, not turned from", [ at 0.8 0.5 ], 0.);
     ("a wide gap is taken straight", [ at 3. (-2.); at 3. 2. ], 0.);
   ]
+
+let clear_of_cases =
+  [
+    ("beside and a little ahead: the widest turn away", at 0.6 (-0.6), 60.);
+    ("ahead and wide of the path already", at 3. 2.5, 0.);
+    ("behind", at (-0.5) 0.3, 0.);
+  ]
+
+let clear_of_case (name, pokemon, want) =
+  name >:: fun _ ->
+  assert_that
+    (Wide_berth.clear_of pokemon)
+    (equal_to ~printer:string_of_float want)
 
 let turn_case (name, pokemon, want) =
   name >:: fun _ ->
@@ -117,6 +131,7 @@ let () =
     >::: [
            "ground position" >::: List.map ground_case ground_cases;
            "turn" >::: List.map turn_case turn_cases;
+           "clear of one" >::: List.map clear_of_case clear_of_cases;
            "a Pokémon is passed and the line regained" >:: passes_and_returns;
            "along the stick" >::: List.map along_case along_cases;
            "turned stick" >::: List.map turned_case turned_cases;

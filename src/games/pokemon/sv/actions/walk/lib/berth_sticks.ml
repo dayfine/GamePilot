@@ -43,8 +43,10 @@ type tap = { side : float; up : float; ms : int }
 let top_pitch_ms = 1500
 let to_top_pitch = { side = 0.; up = -1.; ms = top_pitch_ms }
 
-(* From the level camera a battle leaves, the top pitch is nearer. *)
-let after_battle_pitch_ms = 900
+(* From the level camera a battle leaves, the top pitch is nearer. The walk
+   runs on while the camera goes back there: standing by the Pokémon just fled
+   from is a second battle. *)
+let after_battle_pitch = { to_top_pitch with ms = 900 }
 
 (* The camera keeps swinging after a tap, and the frames lag: no tap is
    judged before this long after the last one ended. *)
@@ -61,6 +63,7 @@ type state = {
   tap : tap option;
   tap_ready_at : float;
   blind_until : float;
+  fled_at : float option;
 }
 
 type setup = { avoid : bool; lanes : bool; rim : float; follow : follow option }
@@ -129,6 +132,29 @@ type watch = {
   mutable ground : Sv_readers.Ground_ahead.t option;
 }
 
+(* After a flee the Pokémon fled from stands by the player still, and comes
+   again: the turn that clears the nearest one in the first frames, within
+   this many seconds of running, is held as from one that shows a "!". *)
+let fled_look_ms = 500.
+let beside_s = 2.5
+
+let fled_from (state : state) ~t_ms pokemon =
+  match (state.fled_at, Wide_berth.nearest pokemon) with
+  | Some at, Some p
+    when t_ms -. at <= fled_look_ms && Float.hypot p.ahead p.side <= beside_s ->
+      Wide_berth.clear_of p
+  | _ -> 0.
+
+let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
+  let held = state.deg and off_line = Wide_berth.off_line w.berth in
+  let alert =
+    Alert_escape.noticed w.alert ~t_ms ~stick ~held ~off_line seen.marks
+  in
+  let deg = fled_from state ~t_ms (pokemon_along stick seen.pokemon) in
+  if deg <> 0. && not (Alert_escape.fleeing alert ~t_ms) then
+    Alert_escape.turned alert ~t_ms ~deg
+  else alert
+
 (* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
    for another turn. *)
 let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
@@ -144,10 +170,7 @@ let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
   | _ ->
       if setup.avoid then
         w.want <- Wide_berth.turn w.berth (pokemon_along stick seen.pokemon));
-  w.alert <-
-    Alert_escape.noticed w.alert ~t_ms ~stick ~held:deg
-      ~off_line:(Wide_berth.off_line w.berth)
-      seen.marks;
+  w.alert <- noticed w ~state ~t_ms ~stick seen;
   w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
   (match setup.follow with
   | Some f when t_ms >= state.tap_ready_at -> w.tap <- tap_for f seen.landmark
@@ -218,23 +241,6 @@ let tap_end ~at (tap : tap option) =
   match tap with
   | Some t -> at +. float_of_int t.ms +. tap_settle_ms
   | None -> at
-
-(* A battle leaves the camera level, and the player perhaps at a ledge's rim:
-   the camera goes back to its top pitch with the player standing, so no step
-   is run before the ground is read again. *)
-let look_down steps =
-  let still : Walk.stick_move =
-    {
-      x = 0.;
-      y = 0.;
-      right_stick = (to_top_pitch.side, to_top_pitch.up);
-      hold_ms = after_battle_pitch_ms;
-      jump = false;
-      dash = false;
-    }
-  in
-  steps.log "wide berth: camera back to the top pitch, standing.";
-  ignore (steps.race (presses 0. [ still ]) ~turn:(fun ~t_ms:_ _ -> false))
 
 let rec play_from setup steps moves ~hold_ms (state : state) =
   let recorded = Timed_sticks.last ~hold_ms moves in
@@ -329,15 +335,15 @@ and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
       steps.log
         (Printf.sprintf "wide berth: going on after a wild battle, %d ms left."
            left);
-      if setup.lanes then look_down steps;
       play_from setup steps moves ~hold_ms:left
         {
           state with
           berth = Wide_berth.on_line;
           alert = Alert_escape.calm;
           deg = 0.;
-          tap = None;
+          tap = (if setup.lanes then Some after_battle_pitch else None);
           battles = state.battles + 1;
+          fled_at = Some (steps.now ());
         }
 
 let play steps ?(berth = true) ?(lanes = false) ?(rim = 0.) ?follow moves =
@@ -359,4 +365,5 @@ let play steps ?(berth = true) ?(lanes = false) ?(rim = 0.) ?follow moves =
       tap = None;
       tap_ready_at = 0.;
       blind_until = 0.;
+      fled_at = None;
     }

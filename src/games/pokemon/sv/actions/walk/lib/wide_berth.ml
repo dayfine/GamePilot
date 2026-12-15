@@ -87,6 +87,8 @@ let turn_away pokemon =
   in
   search 1
 
+let clear_of p = if p.ahead <= 0. || clear [ p ] 0. then 0. else turn_away [ p ]
+
 let turn_back t =
   if Float.abs t.off_line <= on_line_within then 0.
   else if t.off_line > 0. then -.back_turn_deg

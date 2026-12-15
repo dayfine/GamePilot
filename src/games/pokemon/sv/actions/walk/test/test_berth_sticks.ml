@@ -22,8 +22,15 @@ let frame_ms = 100.
 let ahead : Sv_readers.Meadow_pokemon.sighting =
   { x = 940.; y = 440.; w = 40.; h = 60.; grass = 0.8 }
 
-(* A batch: its first stick, how long it would run, and when it was sent. *)
-type sent = { stick_x : float; ms : int; at : float }
+(* A batch: its first press's sticks, how long it would run, and when it was
+   sent. *)
+type sent = {
+  stick_x : float;
+  stick_y : float;
+  camera_y : float;
+  ms : int;
+  at : float;
+}
 
 let batch_ms cs =
   List.fold_left
@@ -31,10 +38,15 @@ let batch_ms cs =
       match c with Press { hold_ms; _ } -> a + hold_ms | _ -> a)
     0 cs
 
-let first_stick_x cs =
+let pair = function
+  | Some s -> (s : Wire.stick :> float * float)
+  | None -> (0., 0.)
+
+let first_sticks cs =
   match (cs : Wire.command list) with
-  | Press { left_stick = Some s; _ } :: _ -> fst (s :> float * float)
-  | _ -> 0.
+  | Press { left_stick; right_stick; _ } :: _ ->
+      (pair left_stick, pair right_stick)
+  | _ -> ((0., 0.), (0., 0.))
 
 (* A "!" whose bar's centre is [x] pixels across the frame. *)
 let mark_at x : Sv_readers.Alert_mark.mark =
@@ -50,8 +62,9 @@ let fake ?battle_at ?(marks = fun _ -> []) ~seen () =
   let race cs ~turn =
     let total = float_of_int (batch_ms cs) in
     let start = !clock in
+    let (stick_x, stick_y), (_, camera_y) = first_sticks cs in
     sent :=
-      { stick_x = first_stick_x cs; ms = batch_ms cs; at = start } :: !sent;
+      { stick_x; stick_y; camera_y; ms = batch_ms cs; at = start } :: !sent;
     let rec frames () =
       if !clock -. start >= total then None
       else (
@@ -173,6 +186,36 @@ let runs_past_a_mark_at_the_side _ =
   assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 4000 ]));
   assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 1)
 
+(* A Pokémon whose feet show at this pixel: beside the player, a little ahead
+   and to the left, about 1 s of running off. *)
+let beside_left : Sv_readers.Meadow_pokemon.sighting =
+  { x = 600.; y = 640.; w = 60.; h = 80.; grass = 0.8 }
+
+(* The Pokémon fled from still stands ahead-left when the battle is over: the
+   walk goes on to the right of it, with no standing step. *)
+let runs_from_the_pokemon_fled_from _ =
+  let seen t = if t > 1000. && t <= 1400. then [ beside_left ] else [] in
+  let steps, sent, _ = fake ~battle_at:1000. ~seen () in
+  assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 5000 ]));
+  match sent () with
+  | _ :: after :: fled :: _ ->
+      assert_bool "moving at once" (after.stick_y > 0.5);
+      assert_bool "then right, away from it" (fled.stick_x > 0.3);
+      assert_bool "on the next frame" (fled.at -. after.at <= 2. *. frame_ms)
+  | _ -> assert_failure "no turn after the battle"
+
+(* In lanes mode the camera goes back to the top pitch while the walk runs. *)
+let no_standing_after_a_battle_in_lanes _ =
+  let steps, sent, _ = fake ~battle_at:1000. ~seen:(fun _ -> []) () in
+  assert_bool "played"
+    (Result.is_ok (Berth_sticks.play steps ~lanes:true [ forward 3000 ]));
+  match sent () with
+  | [ _; after ] ->
+      assert_bool "running" (after.stick_y > 0.9);
+      assert_bool "camera going up" (after.camera_y < -0.9);
+      assert_that after.ms (equal_to ~printer:string_of_int 2000)
+  | l -> assert_failure (Printf.sprintf "%d batches" (List.length l))
+
 let () =
   run_test_tt_main
     ("berth_sticks"
@@ -184,4 +227,8 @@ let () =
            "the rest is replayed after each turn" >:: time_is_kept;
            "a mark near the way ahead is run from" >:: runs_from_a_mark;
            "a mark at the side is run past" >:: runs_past_a_mark_at_the_side;
+           "after a flee: away from the Pokémon fled from"
+           >:: runs_from_the_pokemon_fled_from;
+           "after a battle in lanes: no standing step"
+           >:: no_standing_after_a_battle_in_lanes;
          ])

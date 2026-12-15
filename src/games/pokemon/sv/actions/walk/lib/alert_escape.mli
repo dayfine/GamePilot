@@ -28,6 +28,10 @@ val noticed :
     dead ahead is left on the side the line is on ([off_line], right when
     positive). *)
 
+val turned : t -> t_ms:float -> deg:float -> t
+(** The state holding the turn [deg] from now, as away from a mark: for a
+    Pokémon known to come at the player, as the one a battle was fled from. *)
+
 val turn : t -> t_ms:float -> held:float -> want:float -> float
 (** The turn to hold: away from a mark near the way ahead, else [want], but
     never nearer a mark at the side than [held] is. [want] again once the mark

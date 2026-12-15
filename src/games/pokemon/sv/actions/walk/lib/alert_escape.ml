@@ -81,6 +81,8 @@ let noticed t ~t_ms ~stick ~held ~off_line marks =
       in
       { last = Some (t_ms, at); running }
 
+let turned t ~t_ms ~deg = { t with running = Some (Away (clamp deg), t_ms) }
+
 let turn t ~t_ms ~held ~want =
   match t.running with
   | Some (_, seen_ms) when t_ms -. seen_ms > hold_ms -> want
