@@ -228,3 +228,8 @@
   gamepilot.sv_actions
   gamepilot.sv_walk
   gamepilot.engine_run))
+
+(test
+ (name test_wide_berth)
+ (modules test_wide_berth)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
