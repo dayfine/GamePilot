@@ -138,7 +138,11 @@ def main(argv: list[str] | None = None) -> int:
             for err in parse_errors:
                 print(err, file=sys.stderr)
             return 1
-    plans = list((root / "src").rglob("*.plan.json"))
+    plans = [
+        p
+        for p in (root / "src").rglob("*.plan.json")
+        if "_build" not in p.relative_to(root).parts
+    ]
     findings = check_plans(root, plans, waivers)
     if findings:
         for f in findings:
