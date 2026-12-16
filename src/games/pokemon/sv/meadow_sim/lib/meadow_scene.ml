@@ -54,23 +54,21 @@ let plane_of_json j =
 
 let ( let* ) = Option.bind
 
+let move x y rx ry ms : Walk.stick_move =
+  {
+    x;
+    y;
+    right_stick = (rx, ry);
+    hold_ms = int_of_float ms;
+    jump = false;
+    dash = false;
+  }
+
 let stick_move = function
-  | `List [ x; y; rx; ry; ms ] ->
-      let* x = number x in
-      let* y = number y in
-      let* rx = number rx in
-      let* ry = number ry in
-      let* ms = number ms in
-      Some
-        ({
-           x;
-           y;
-           right_stick = (rx, ry);
-           hold_ms = int_of_float ms;
-           jump = false;
-           dash = false;
-         }
-          : Walk.stick_move)
+  | `List [ x; y; rx; ry; ms ] -> (
+      match List.filter_map number [ x; y; rx; ry; ms ] with
+      | [ x; y; rx; ry; ms ] -> Some (move x y rx ry ms)
+      | _ -> None)
   | _ -> None
 
 let leg j : Meadow_run.leg option =
@@ -105,21 +103,20 @@ let notice ~(base : World.notice) j : World.notice =
     charge_ms = num_or "charge_ms" ~default:base.charge_ms j;
   }
 
+let num name j = num_or name ~default:0. j
+
+let walk w : World.motion =
+  Walk
+    {
+      heading = num "heading" w;
+      speed = num "speed" w;
+      wakes_within = num "wakes_within" w;
+    }
+
 let motion j : World.motion =
   match (field "follow" j, field "walk" j) with
-  | Some f, _ ->
-      Follow
-        {
-          ahead = num_or "ahead" ~default:0. f;
-          side = num_or "side" ~default:0. f;
-        }
-  | None, Some w ->
-      Walk
-        {
-          heading = num_or "heading" ~default:0. w;
-          speed = num_or "speed" ~default:0. w;
-          wakes_within = num_or "wakes_within" ~default:0. w;
-        }
+  | Some f, _ -> Follow { ahead = num "ahead" f; side = num "side" f }
+  | None, Some w -> walk w
   | None, None -> Stand
 
 let thing ~base j =
@@ -157,16 +154,12 @@ let scenes_of_json ~charge j =
         { range = 0.; half_cone = 0.; charge_speed = charge; charge_ms = 0. }
       n
   in
+  let group (g, l) =
+    (g, match l with `List l -> List.filter_map (thing ~base) l | _ -> [])
+  in
   let groups =
     match field "groups" j with
-    | Some (`Assoc gs) ->
-        List.map
-          (fun (g, l) ->
-            ( g,
-              match l with
-              | `List l -> List.filter_map (thing ~base) l
-              | _ -> [] ))
-          gs
+    | Some (`Assoc gs) -> List.map group gs
     | _ -> []
   in
   List.filter_map (scene ~groups) (items "scenes" j)

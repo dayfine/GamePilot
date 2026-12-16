@@ -51,35 +51,39 @@ let pair = function
   | Some s -> (s : Wire.stick :> float * float)
   | None -> (0., 0.)
 
+let score_near r read (t : World.thing) =
+  if World.wild t && World.distance t.at r.world.player <= near_s then (
+    r.near <- r.near + 1;
+    if List.exists (fun ((s : World.thing), _) -> s == t) read then
+      r.near_seen <- r.near_seen + 1)
+
+let remember r (t : World.thing) =
+  if World.wild t then
+    r.recent <- (t.name, r.world.t_ms) :: List.remove_assoc t.name r.recent
+  else r.false_sightings <- r.false_sightings + 1
+
+(* Lowest on screen first, as the reader lists them. *)
+let nearest_first (a : Sv_readers.Meadow_pokemon.sighting)
+    (b : Sv_readers.Meadow_pokemon.sighting) =
+  compare (b.y +. b.h) (a.y +. a.h)
+
 (* What the readers make of the world now, and the score of it. *)
 let look r : Berth_sticks.seen =
   let w = r.world in
   let read =
     List.filter
       (fun (_, b) -> Sv_readers.Meadow_pokemon.is_pokemon b)
-      (World.herd_blobs w)
+      (Meadow_view.herd_blobs w)
   in
-  List.iter
-    (fun (t : World.thing) ->
-      if World.wild t && World.distance t.at w.player <= near_s then (
-        r.near <- r.near + 1;
-        if List.exists (fun ((s : World.thing), _) -> s == t) read then
-          r.near_seen <- r.near_seen + 1))
-    w.things;
-  List.iter
-    (fun ((t : World.thing), _) ->
-      if World.wild t then
-        r.recent <- (t.name, w.t_ms) :: List.remove_assoc t.name r.recent
-      else r.false_sightings <- r.false_sightings + 1)
-    read;
+  List.iter (score_near r read) w.things;
+  List.iter (fun (t, _) -> remember r t) read;
   {
     pokemon =
-      List.map (fun (_, b) -> Sv_readers.Meadow_pokemon.sighting_of b) read
-      |> List.sort (fun (a : Sv_readers.Meadow_pokemon.sighting) b ->
-             compare (b.y +. b.h) (a.y +. a.h));
+      List.sort nearest_first
+        (List.map (fun (_, b) -> Sv_readers.Meadow_pokemon.sighting_of b) read);
     landmark = [];
     ground = None;
-    marks = (if r.avoid then World.marks w else []);
+    marks = (if r.avoid then Meadow_view.marks w else []);
   }
 
 (* The frame the walk gets: the readers' answer [lag_frames] ago. *)
@@ -87,25 +91,25 @@ let lagged r =
   Queue.push (look r) r.pending;
   if Queue.length r.pending > r.lag_frames then Queue.pop r.pending else nothing
 
+let seen_before r (t : World.thing) =
+  match List.assoc_opt t.name r.recent with
+  | Some at when r.world.t_ms -. at <= before_ms -> 1
+  | _ -> 0
+
+let battle_with r (t : World.thing) : Berth_sticks.stop =
+  let at_ms = r.world.t_ms in
+  r.battles <-
+    { at_ms; with_ = t.name; leg = r.leg; seen_before = seen_before r t }
+    :: r.battles;
+  t.calm_until <- at_ms +. flee_ms +. calm_after_flee_ms;
+  t.motion <- Stand;
+  Battle { at_ms; heading_deg = None }
+
 let stopped r : Berth_sticks.stop option =
   let w = r.world in
   if Option.is_some w.fell then
     Some (Battle { at_ms = w.t_ms; heading_deg = None })
-  else
-    match World.touching w with
-    | Some t ->
-        let seen_before =
-          match List.assoc_opt t.name r.recent with
-          | Some at when w.t_ms -. at <= before_ms -> 1
-          | _ -> 0
-        in
-        r.battles <-
-          { at_ms = w.t_ms; with_ = t.name; leg = r.leg; seen_before }
-          :: r.battles;
-        t.calm_until <- w.t_ms +. flee_ms +. calm_after_flee_ms;
-        t.motion <- Stand;
-        Some (Battle { at_ms = w.t_ms; heading_deg = None })
-    | None -> None
+  else Option.map (battle_with r) (World.touching w)
 
 let rec frames r ~turn ~left ~right ms =
   if ms <= 0. then None
@@ -155,18 +159,19 @@ let is_turn line =
   in
   has "turning" || has "running from it"
 
+(* A fall is the warp back's dialog; a battle is fled, taking [flee_ms]. *)
+let after_stop r =
+  match r.world.fell with
+  | Some where -> Error (failed "unexpected_dialog" ("fell over " ^ where))
+  | None ->
+      r.world.t_ms <- r.world.t_ms +. flee_ms;
+      Queue.clear r.pending;
+      Ok Sv_walk.Map_walk.Battle_over
+
 let game_steps r : Berth_sticks.game_steps =
   {
     race = race r;
-    check_interrupt =
-      (fun () ->
-        match r.world.fell with
-        | Some where ->
-            Error (failed "unexpected_dialog" ("fell over " ^ where))
-        | None ->
-            r.world.t_ms <- r.world.t_ms +. flee_ms;
-            Queue.clear r.pending;
-            Ok Sv_walk.Map_walk.Battle_over);
+    check_interrupt = (fun () -> after_stop r);
     now = (fun () -> r.world.t_ms);
     failed;
     log = (fun line -> if is_turn line then r.turns <- r.turns + 1);
@@ -176,6 +181,15 @@ let moves_at_all (l : leg) =
   List.exists
     (fun (m : Walk.stick_move) -> Float.hypot m.x m.y >= World.still)
     l.moves
+
+let rec walk_legs r steps = function
+  | [] -> None
+  | l :: rest -> (
+      r.leg <- l.name;
+      match Berth_sticks.play steps ~berth:r.avoid l.moves with
+      | Ok () -> walk_legs r steps rest
+      | Error (c : Engine_run.Failure.cause) ->
+          Some (l.name ^ ": " ^ c.code ^ " " ^ c.detail))
 
 let play world ~avoid ?(lag_frames = 3) legs =
   let r =
@@ -193,17 +207,7 @@ let play world ~avoid ?(lag_frames = 3) legs =
       pending = Queue.create ();
     }
   in
-  let steps = game_steps r in
-  let rec go = function
-    | [] -> None
-    | l :: rest -> (
-        r.leg <- l.name;
-        match Berth_sticks.play steps ~berth:r.avoid l.moves with
-        | Ok () -> go rest
-        | Error (c : Engine_run.Failure.cause) ->
-            Some (l.name ^ ": " ^ c.code ^ " " ^ c.detail))
-  in
-  let failure = go (List.filter moves_at_all legs) in
+  let failure = walk_legs r (game_steps r) (List.filter moves_at_all legs) in
   {
     battles = List.rev r.battles;
     fell = world.fell;

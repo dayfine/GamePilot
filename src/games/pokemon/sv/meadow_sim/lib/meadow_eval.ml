@@ -38,10 +38,12 @@ let wedged_most_ms = 500.
 (* How often the herd probe returns each thing per frame, from real frames
    with the real reader: a Girafarig within 3 s in 9 frames of 10, a friend or
    an item's beam in 1 of 100, a pale flyer never. *)
+let herd_seen = 0.9
+let stray_seen = 0.01
+
 let herd_colour : World.kind -> float = function
-  | Herd -> 0.9
-  | Companion -> 0.01
-  | Item -> 0.01
+  | Herd -> herd_seen
+  | Companion | Item -> stray_seen
   | Pale -> 0.
 
 let place_jitter = 0.3
@@ -87,20 +89,18 @@ let median l =
   | [] -> Float.nan
   | s -> List.nth s (List.length s / 2)
 
+let point_json (p : World.vec) : Yojson.Basic.t =
+  `List [ `Float p.x; `Float p.y ]
+
+let battle_json (b : Run.battle) : Yojson.Basic.t =
+  `String (b.leg ^ " " ^ b.with_)
+
 let trace_json (o : Run.outcome) : Yojson.Basic.t =
   `Assoc
     [
-      ( "trace",
-        `List
-          (List.map
-             (fun (p : World.vec) -> `List [ `Float p.x; `Float p.y ])
-             o.trace) );
-      ( "battles",
-        `List
-          (List.map
-             (fun (b : Run.battle) -> `String (b.leg ^ " " ^ b.with_))
-             o.battles) );
-      ("fell", match o.fell with Some s -> `String s | None -> `Null);
+      ("trace", `List (List.map point_json o.trace));
+      ("battles", `List (List.map battle_json o.battles));
+      ("fell", Option.fold ~none:`Null ~some:(fun s -> `String s) o.fell);
     ]
 
 let traced_runs = 3

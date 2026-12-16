@@ -1,0 +1,10 @@
+(** What the game's camera shows of the simulated meadow, as the readers' raw
+    output: the herd probe's blobs and the alert marks. *)
+
+val herd_blobs :
+  Meadow_world.t -> (Meadow_world.thing * Wire.Blob_find.blob) list
+(** The things the herd probe returns a blob for this frame, by their kind's
+    chance, with the blob each makes. *)
+
+val marks : Meadow_world.t -> Sv_readers.Alert_mark.mark list
+(** The "!" over the Pokémon that noticed the player, in view. *)

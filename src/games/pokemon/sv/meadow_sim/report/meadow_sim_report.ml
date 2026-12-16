@@ -31,6 +31,13 @@ let default_spread = 0.13
 let opt_float l i ~default =
   Option.value ~default (Option.bind (List.nth_opt l i) float_of_string_opt)
 
+let both plane legs ~target ~seeds ?trace_dir s scene =
+  List.iter
+    (fun avoid ->
+      Eval.run plane legs ~target ~seeds ?trace_dir s ~avoid scene
+      |> Eval.line |> print_endline)
+    [ false; true ]
+
 let report ~plane ~plan ~scenes ~first ~target ~seeds rest =
   let plane = Scene.plane_of_json (Yojson.Basic.from_file plane) in
   let legs = from first (Scene.legs_of_json (Yojson.Basic.from_file plan)) in
@@ -40,15 +47,7 @@ let report ~plane ~plan ~scenes ~first ~target ~seeds rest =
   let scenes = Scene.scenes_of_json ~charge (Yojson.Basic.from_file scenes) in
   match (List.assoc_opt target plane.waypoints, int_of_string_opt seeds) with
   | Some target, Some seeds ->
-      List.iter
-        (fun scene ->
-          List.iter
-            (fun avoid ->
-              print_endline
-                (Eval.line
-                   (Eval.run plane legs ~target ~seeds ?trace_dir s ~avoid scene)))
-            [ false; true ])
-        scenes
+      List.iter (both plane legs ~target ~seeds ?trace_dir s) scenes
   | _ -> prerr_endline "unknown target waypoint or seed count"
 
 let () =

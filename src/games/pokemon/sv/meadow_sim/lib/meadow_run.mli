@@ -1,0 +1,29 @@
+(** A steered walk's legs played in the simulated meadow by the real walk code
+    ({!Sv_walk.Berth_sticks}), its readers fed from {!Meadow_view} a few frames
+    late, and the outcome counted. *)
+
+type leg = { name : string; moves : Sv_rules.Walk_args.stick_move list }
+(** A plan event's timed sticks. *)
+
+type battle = { at_ms : float; with_ : string; leg : string; seen_before : int }
+(** A battle the walk ran into, and whether the reader listed that Pokémon in
+    the 5 s before (1) or not (0). *)
+
+type outcome = {
+  battles : battle list;
+  fell : string option;  (** the drop fallen over *)
+  wedged_ms : float;  (** time against a rock or wall *)
+  ended : Meadow_world.vec;
+  turns : int;
+  failure : string option;
+  trace : Meadow_world.vec list;
+  frames_wild_near : int;  (** frames with a wild Pokémon within 3 s *)
+  frames_wild_near_seen : int;  (** of those, with it read *)
+  false_sightings : int;  (** sightings of a friend or an item *)
+}
+(** How a run went. *)
+
+val play :
+  Meadow_world.t -> avoid:bool -> ?lag_frames:int -> leg list -> outcome
+(** The legs walked in order, with or without avoidance; a battle is fled and
+    the walk goes on. *)

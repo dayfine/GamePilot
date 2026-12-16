@@ -1,0 +1,132 @@
+(** The simulated meadow: the player run by the left stick and turned by the
+    camera, rocks and walls slid along, drops fallen over, and the things that
+    stand or walk there, the wild ones noticing the player in a cone and
+    charging. GamePilot's own, to test a steered walk offline. *)
+
+type vec = Meadow_geometry.vec = { x : float; y : float }
+(** A point, in seconds of running. *)
+
+val distance : vec -> vec -> float
+(** Between two points. *)
+
+val radians : float -> float
+(** Degrees to radians. *)
+
+(** What a thing is, for the readers. *)
+type kind =
+  | Herd  (** a Pokémon of the herd's colour *)
+  | Pale  (** a pale or flying one, which the herd probe misses *)
+  | Companion  (** a friend walking along *)
+  | Item  (** an item's beam *)
+
+type size = { tall : float; wide : float; base : float }
+(** A thing's height, width and height off the ground (a flyer's), in seconds of
+    running. *)
+
+val size : kind -> size
+(** A kind's size, measured on run frames. *)
+
+type notice = {
+  range : float;
+  half_cone : float;  (** degrees either side of where it faces *)
+  charge_speed : float;  (** a share of the player's speed *)
+  charge_ms : float;
+}
+(** How a wild Pokémon notices the player and runs at it. *)
+
+(** How a thing moves. *)
+type motion =
+  | Stand  (** stays put *)
+  | Walk of { heading : float; speed : float; wakes_within : float }
+      (** sets off when the player comes within [wakes_within] *)
+  | Follow of { ahead : float; side : float }  (** a friend at the player *)
+  | Charge of { until_ms : float; speed : float }  (** runs at the player *)
+
+type thing = {
+  name : string;
+  kind : kind;
+  mutable at : vec;
+  mutable facing : float;
+  mutable motion : motion;
+  notice : notice option;
+  mutable noticed_at : float option;
+  mutable calm_until : float;  (** no battle before: just fled *)
+  mutable awake : bool;  (** a walker set off *)
+}
+(** Something in the meadow. *)
+
+val thing :
+  ?notice:notice ->
+  ?facing:float ->
+  ?motion:motion ->
+  string ->
+  kind ->
+  vec ->
+  thing
+(** A thing standing at a place. *)
+
+(** A hazard's kind. *)
+type hazard_kind =
+  | Rock  (** an area slid along *)
+  | Drop  (** a line fallen over *)
+  | Wall  (** a line slid along *)
+
+type hazard = { id : string; what : hazard_kind; points : vec list }
+(** A hazard of the plane file. *)
+
+type camera = {
+  focal : float;
+  behind : float;
+  pitch_deg : float;
+  feet_row : float;
+  turn_deg_per_ms : float;
+}
+(** The game's camera: its fit, and how fast the right stick turns it. *)
+
+val fitted : camera
+(** The camera the walk was fitted to. *)
+
+type t = {
+  mutable t_ms : float;
+  mutable player : vec;
+  mutable camera : float;  (** heading *)
+  mutable moving : float;  (** heading the player last ran *)
+  mutable fell : string option;
+  mutable wedged_ms : float;
+  mutable trace : vec list;
+  speed : float;
+  cam : camera;
+  tilt : vec;  (** the ground's rise for each second of running east, north *)
+  things : thing list;
+  hazards : hazard list;
+  herd_colour : kind -> float;  (** how often the herd probe returns a kind *)
+  rng : Random.State.t;
+}
+(** The meadow at a moment. *)
+
+val make :
+  ?cam:camera ->
+  ?speed:float ->
+  ?camera:float ->
+  ?tilt:vec ->
+  herd_colour:(kind -> float) ->
+  rng:Random.State.t ->
+  hazards:hazard list ->
+  thing list ->
+  t
+(** The player at the plane's origin among these things. *)
+
+val still : float
+(** A stick this small does not move the player. *)
+
+val step : t -> left:float * float -> right:float * float -> dt_ms:float -> unit
+(** [dt_ms] on, the sticks held. *)
+
+val wild : thing -> bool
+(** Whether a thing starts a battle on touch. *)
+
+val touching : t -> thing option
+(** The wild Pokémon touching the player, if any. *)
+
+val alert_ms : float
+(** How long a "!" shows. *)
