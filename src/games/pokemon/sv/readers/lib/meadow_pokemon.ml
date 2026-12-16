@@ -75,14 +75,17 @@ let is_name_bar_dot (b : Wire.Blob_find.blob) =
   b.y >= name_bar.top && b.y <= name_bar.bottom && b.w <= name_bar.dot
   && b.h <= name_bar.dot
 
+let on_ground (b : Wire.Blob_find.blob) =
+  b.y +. b.h < beside_top
+  && (not (overlaps_player b))
+  && (not (in_minimap b))
+  && not (is_name_bar_dot b)
+
 let is_pokemon (b : Wire.Blob_find.blob) =
   b.h > 0.
   && b.w /. b.h < max_aspect
   && Option.fold ~none:false ~some:(fun g -> g >= min_grass) b.ground
-  && b.y +. b.h < beside_top
-  && (not (overlaps_player b))
-  && (not (in_minimap b))
-  && not (is_name_bar_dot b)
+  && on_ground b
 
 let sighting_of (b : Wire.Blob_find.blob) =
   {

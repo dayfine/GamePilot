@@ -167,7 +167,8 @@ let race_meadow_live ~picture ?follow ~ground cs ~stop =
   let stop m =
     stop (raced_frame m)
       {
-        Berth_sticks.pokemon = Meadow_pokemon.sightings m;
+        Berth_sticks.pokemon =
+          Meadow_pokemon.sightings m @ Meadow_pale_pokemon.sightings m;
         landmark = seen m;
         ground =
           (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
@@ -179,6 +180,7 @@ let race_meadow_live ~picture ?follow ~ground cs ~stop =
   Effects.with_probes
     (Battle_menu.probes ~picture
     @ Meadow_pokemon.probes ~picture
+    @ Meadow_pale_pokemon.probes ~picture
     @ Sv_readers.Alert_mark.probes ~picture
     @ followed @ lanes)
     (fun () -> stopped (Effects.race cs ~stop))

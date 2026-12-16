@@ -27,3 +27,11 @@ val sightings : Effects.measurements -> sighting list
 
 val feet : sighting -> float * float
 (** Where the Pokémon stands: its box's bottom centre. *)
+
+val on_ground : Wire.Blob_find.blob -> bool
+(** Whether a blob lies where a wild Pokémon can show: outside the player's own
+    place at screen centre, the minimap, a subtitle's name bar and the frame's
+    bottom rows. *)
+
+val sighting_of : Wire.Blob_find.blob -> sighting
+(** A blob's box as a sighting. *)
