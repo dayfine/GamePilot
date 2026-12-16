@@ -343,6 +343,13 @@
 # the Nurse's Office and Classroom 1-A; by hand at 1080p, redacted the same
 # way) with the same four folders of other screens, probed with the two
 # English descriptions (write_probe_spec.exe academy-place-list-violet).
+# And fixtures/item-beam.probes.jsonl and its .shifted.probes.jsonl:
+# images/item-beam (console A's Scarlet in Area Zero, 2026-12-15, 1080p, JPEG
+# quality 75: near beams by the waypoint's rock, far beams from a hand drive,
+# frames with none) probed with Item_beam's probe (write_probe_spec.exe
+# item-beam), shifted as the radar's; and fixtures/item-beam.others.probes.jsonl:
+# scenes/overworld's Area Zero meadow frames (alert-* and none-*) and
+# images/meadow-pokemon with the same probe.
 # And fixtures/cross.probes.jsonl, the cross-reader negatives' sample: the
 # images cross_sample.txt lists (every whole frame under images/, one that
 # dev/reader_fixtures/redact_frame.py has not greyed outside a reader's boxes)
@@ -901,3 +908,21 @@ dune build "./$here/write_cross_probe_spec.exe"
   > "$here/fixtures/scenes.probes.jsonl"
 (cd "$here/images" && "$tool" --spec "$cr/spec.json" --viewport native \
   $(cat ../cross_sample.txt)) > "$here/fixtures/cross.probes.jsonl"
+
+ib="$work/item-beam"
+mkdir -p "$ib/shifted" "$ib/others/alert-mark" "$ib/others/meadow-pokemon"
+for dir in "$ib" "$ib/shifted" "$ib/others"; do
+  "_build/default/$here/write_probe_spec.exe" item-beam > "$dir/spec.json"
+done
+cp "$here"/images/item-beam/*.jpg "$ib"
+(cd "$ib" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/item-beam.probes.jsonl"
+(cd "$here/images/item-beam" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$ib/shifted" $(ls *.jpg))
+(cd "$ib/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/item-beam.shifted.probes.jsonl"
+cp "$here"/scenes/overworld/alert-*.jpg "$here"/scenes/overworld/none-*.jpg \
+  "$ib/others/alert-mark"
+cp "$here"/images/meadow-pokemon/*.jpg "$ib/others/meadow-pokemon"
+(cd "$ib/others" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/item-beam.others.probes.jsonl"
