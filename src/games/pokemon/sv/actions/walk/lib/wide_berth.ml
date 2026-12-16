@@ -70,22 +70,34 @@ let nearest pokemon =
       | _ -> Some p)
     None pokemon
 
-(* The smallest clear turn, trying the side away from the nearest first; the
-   widest turn away when none is clear. *)
-let turn_away pokemon =
-  let away =
-    match nearest pokemon with Some p when p.side < 0. -> 1. | _ -> -1.
-  in
+(* The smallest clear turn among those [allowed], on one of [sides], the
+   earlier side first at each size. *)
+let smallest_clear ~sides ~allowed pokemon =
   let rec search step =
-    if step > max_turn_steps then
-      away *. turn_step_deg *. float_of_int max_turn_steps
+    if step > max_turn_steps then None
     else
       let deg = turn_step_deg *. float_of_int step in
-      if clear pokemon (away *. deg) then away *. deg
-      else if clear pokemon (-.away *. deg) then -.away *. deg
-      else search (step + 1)
+      let ok side = allowed (side *. deg) && clear pokemon (side *. deg) in
+      match List.find_opt ok sides with
+      | Some side -> Some (side *. deg)
+      | None -> search (step + 1)
   in
   search 1
+
+(* That turn, trying [first]'s side first; the widest allowed turn when none
+   is clear. *)
+let turn_toward ~first ~allowed pokemon =
+  let widest = turn_step_deg *. float_of_int max_turn_steps in
+  match smallest_clear ~sides:[ first; -.first ] ~allowed pokemon with
+  | Some deg -> deg
+  | None ->
+      if allowed (first *. widest) then first *. widest else -.first *. widest
+
+let away_side pokemon =
+  match nearest pokemon with Some p when p.side < 0. -> 1. | _ -> -1.
+
+let turn_away pokemon =
+  turn_toward ~first:(away_side pokemon) ~allowed:(fun _ -> true) pokemon
 
 let clear_of p = if p.ahead <= 0. || clear [ p ] 0. then 0. else turn_away [ p ]
 
@@ -95,20 +107,35 @@ let turn_back t =
   else back_turn_deg
 
 (* A sighting comes and goes from frame to frame: a turn away is held this
-   long after the last frame that asked for one. *)
+   long after the last frame that asked for one, and a new one keeps its side. *)
 let hold_ms = 1000.
+
+(* A detour this far off the line turns no farther from it: the walk's place
+   is known only along its line. *)
+let max_off = 3.
 let in_view pokemon = List.filter (fun p -> p.ahead > too_near) pokemon
+let holding t = t.away <> 0. && t.calm_ms < hold_ms
+
+(* A held turn's side is kept while any turn to that side is clear: two
+   Pokémon seen in turn do not flip the walk from one side to the other. *)
+let away t in_view =
+  let allowed deg = Float.abs t.off_line < max_off || deg *. t.off_line <= 0. in
+  let side = Float.copy_sign 1. t.away in
+  let kept =
+    if holding t then smallest_clear ~sides:[ side ] ~allowed in_view else None
+  in
+  match kept with
+  | Some deg -> deg
+  | None -> turn_toward ~first:(away_side in_view) ~allowed in_view
 
 let seen t pokemon =
   let in_view = in_view pokemon in
-  if clear in_view 0. then t
-  else { t with away = turn_away in_view; calm_ms = 0. }
+  if clear in_view 0. then t else { t with away = away t in_view; calm_ms = 0. }
 
 let turn t pokemon =
   let in_view = in_view pokemon in
-  if not (clear in_view 0.) then turn_away in_view
-  else if t.away <> 0. && t.calm_ms < hold_ms && clear in_view t.away then
-    t.away
+  if not (clear in_view 0.) then away t in_view
+  else if holding t && clear in_view t.away then t.away
   else
     let back = turn_back t in
     if clear in_view back then back else 0.

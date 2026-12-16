@@ -31,8 +31,9 @@ val seen : t -> pokemon list -> t
 
 val turn : t -> pokemon list -> float
 (** The turn to hold now. With a Pokémon within {!berth} of the path ahead: the
-    smallest turn that clears every one, away from the nearest. With none: the
-    remembered turn while it is held, then back toward the line, and 0 on it. *)
+    smallest turn that clears every one, to the side a held turn already took or
+    else away from the nearest, and never farther off the line than 3 s. With
+    none: the held turn, then back toward the line, and 0 on it. *)
 
 val back_ms : t -> float
 (** How long the walk back onto the line takes, in ms. *)
