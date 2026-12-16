@@ -13,6 +13,9 @@ module Keyframe_gate = Keyframe_gate
 module Keyframe_steer = Keyframe_steer
 (** {!Keyframe_steer}: a walk's heading kept on waypoint key frames. *)
 
+module Goal_route = Goal_route
+(** {!Goal_route}: a walk to a point on an area's plane. *)
+
 module Fly_route = Fly_route
 (** {!Fly_route}: a fly's map region and cursor move, from its places. *)
 

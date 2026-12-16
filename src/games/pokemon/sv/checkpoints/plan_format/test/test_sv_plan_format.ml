@@ -146,6 +146,36 @@ type keyframe_steer = Sv_rules.Keyframe_steer.t = {
 }
 [@@deriving show]
 
+type goal_point = Sv_rules.Goal_route.point = { x : float; y : float }
+[@@deriving show]
+
+type goal_landmark = Sv_rules.Goal_route.landmark = {
+  id : string;
+  at : goal_point;
+  error : float;
+  reference : keyframe_reference;
+  at_deg : float;
+}
+[@@deriving show]
+
+type goal_approach = Sv_rules.Goal_route.approach = {
+  look : keyframe_reference list;
+  gate : keyframe_gate;
+  walk_in_ms : int;
+}
+[@@deriving show]
+
+type goal = Sv_rules.Goal_route.t = {
+  from : goal_point;
+  from_heading : float;
+  via : goal_point list;
+  goal : goal_point;
+  within : float;
+  landmarks : goal_landmark list;
+  approach : goal_approach option;
+}
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
@@ -162,6 +192,7 @@ type walk = Sv_rules.Walk_args.t = {
   no_dialog : bool;
   keyframe : keyframe_gate option;
   keyframe_steer : keyframe_steer option;
+  goal : goal option;
 }
 [@@deriving test_matcher, show]
 
@@ -488,7 +519,7 @@ let nemona_walk _ =
              ~lanes:(equal_to ~printer:string_of_bool false)
              ~rim:(equal_to ~printer:string_of_float 0.)
              ~no_dialog:(equal_to ~printer:string_of_bool false)
-             ~keyframe:is_none ~keyframe_steer:is_none)))
+             ~keyframe:is_none ~keyframe_steer:is_none ~goal:is_none)))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -1373,8 +1404,10 @@ let decode_cases =
     >:: refused "walk" {|{"legs": [[146.86]]}|}
           "legs[0] is not [angle degrees, walk ms].";
     "no legs or route"
-    >:: refused "walk" {|{"end": "dialog"}|}
-          "needs \"legs\", \"route\", \"sticks\", or \"timed_sticks\".";
+    >:: refused "walk" {|{"end": "dialog"}|} "needs a path or a \"goal\".";
+    "a goal walk: a point on the plane, flee and go"
+    >:: refused "walk" {|{"goal": {"to": [1, 2]}}|}
+          "\"goal\" needs \"wild\": \"flee_and_go\".";
     "timed sticks: a recorded sequence, waits as (0, 0) holds"
     >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
           (Move

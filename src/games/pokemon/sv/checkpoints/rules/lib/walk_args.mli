@@ -248,6 +248,11 @@ type t = {
           ["wild": "flee_and_go"]: the camera tapped back onto the heading its
           waypoint key frames want while the sticks play, and after a fled
           battle turned to the nearest one. GamePilot's own. *)
+  goal : Goal_route.t option;
+      (** A plan's ["goal"] with ["wild": "flee_and_go"] and no path: the walk
+          heads for a point on the area's plane on its own integrated place,
+          dodging, its place fixed from landmarks after a fled battle
+          ({!Goal_route}). GamePilot's own. *)
 }
 (** A walk event's args. *)
 

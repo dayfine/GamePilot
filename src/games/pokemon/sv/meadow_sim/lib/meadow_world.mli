@@ -54,6 +54,9 @@ type motion =
       (** runs straight at where the player was when it noticed *)
   | Home of { until_ms : float; speed : float }
       (** comes at where the player is, every step *)
+  | Ambush of { at_ms : float }
+      (** at [at_ms] it is where the player is: a battle the readers never saw
+          coming *)
 
 type thing = {
   name : string;
@@ -161,3 +164,6 @@ val alert_ms : float
 
 val asking : t -> thing -> bool
 (** Whether a thing shows its "?" now. *)
+
+val free : t -> from:vec -> vec -> bool
+(** Whether a step from [from] meets no drop, rock or wall. *)

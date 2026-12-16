@@ -98,6 +98,21 @@ let turn_deg t c =
   | Some w when Float.abs c.off_deg > w.tolerance_deg -> Some (-.c.off_deg)
   | _ -> None
 
+(* A reading comes up to a second after the frame it was taken on: a tap
+   answered again on a reading from before it swings the heading both ways.
+   One tap, then a reading taken after it; half the error; nothing within 5
+   degrees; 15 at most. *)
+let reading_lag_ms = 1000.
+let gain = 0.5
+let deadband_deg = 5.
+let max_turn_deg = 15.
+
+let steer_deg t c =
+  match turn_deg t c with
+  | Some d when Float.abs c.off_deg > deadband_deg ->
+      Some (Float.max (-.max_turn_deg) (Float.min max_turn_deg (gain *. d)))
+  | _ -> None
+
 let probe_gate (gate : G.t option) steer =
   match (gate, steer) with
   | None, None -> None

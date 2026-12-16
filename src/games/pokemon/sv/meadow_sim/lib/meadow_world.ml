@@ -37,6 +37,7 @@ type motion =
   | Follow of { ahead : float; side : float }
   | Charge of { until_ms : float; speed : float; heading : float }
   | Home of { until_ms : float; speed : float }
+  | Ambush of { at_ms : float }
 
 type thing = {
   name : string;
@@ -262,6 +263,10 @@ let move_thing w ~dt_ms thing =
   | Home { until_ms; speed } ->
       if w.t_ms >= until_ms then thing.motion <- Stand
       else toward thing w.player ~speed ~dt_ms
+  | Ambush { at_ms } ->
+      if w.t_ms >= at_ms then (
+        thing.at <- w.player;
+        thing.motion <- Stand)
 
 let step w ~left ~right:(rx, _) ~dt_ms =
   w.t_ms <- w.t_ms +. dt_ms;

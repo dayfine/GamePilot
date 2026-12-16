@@ -222,6 +222,21 @@ val reaim_steps :
 (** Stand, read and turn toward one landmark: a fled battle's re-aim and a
     plan's ["seek_camera"]. *)
 
+val failed : name:string -> string -> string -> Engine_run.Failure.cause
+(** [failed ~name code detail]: the event's failure, its detail starting
+    ["SV <name>: "]. *)
+
+val turn_camera : game_steps -> x:float -> hold_ms:int -> unit
+(** Hold the right stick at [x] for [hold_ms], then let the camera settle. *)
+
+val read_keyframe_hits :
+  game_steps ->
+  Sv_rules.Keyframe_gate.t ->
+  unit ->
+  Sv_rules.Keyframe_gate.hit list option
+(** The gate's fits on one fresh reading of the key-frame probe, one per
+    reference; [None] with no reading. *)
+
 val dodge_sticks_steps :
   game_steps ->
   ?follow:Camera_aim.landmark ->
