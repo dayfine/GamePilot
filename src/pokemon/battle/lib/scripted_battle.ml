@@ -71,9 +71,11 @@ let use_attack (game_steps : 'pocket Battle.game_steps) p ~slot ~target =
       Continue { p with refused = slot :: p.refused; summary }
   | result -> move_failed p ~slot result
 
-let backup_in p ~target (b : Battle_script.backup) rest =
+let backup_in p ~best_of ~target (b : Battle_script.backup) rest =
   let fallback =
-    Battle_script.Attack { slots = b.move_slots; target; backups = rest }
+    if best_of then
+      Battle_script.Best_of { slots = b.move_slots; target; backups = rest }
+    else Battle_script.Attack { slots = b.move_slots; target; backups = rest }
   in
   Continue { p with fallback; refused = [] }
 
@@ -83,12 +85,14 @@ let count_switch_refused p =
 
 (* Every attack slot refused: the first backup whose switch the game takes
    comes in with its own slots, none refused yet. *)
-let rec switch_backup (game_steps : 'pocket Battle.game_steps) p ~target =
-  function
+let rec switch_backup (game_steps : 'pocket Battle.game_steps) p ~best_of
+    ~target = function
   | [] -> fail p "every attack slot was refused"
   | (b : Battle_script.backup) :: rest ->
-      if game_steps.switch_to ~slot:b.slot then backup_in p ~target b rest
-      else switch_backup game_steps (count_switch_refused p) ~target rest
+      if game_steps.switch_to ~slot:b.slot then
+        backup_in p ~best_of ~target b rest
+      else
+        switch_backup game_steps (count_switch_refused p) ~best_of ~target rest
 
 let attack (game_steps : 'pocket Battle.game_steps) p ~slots ~target ~backups =
   let slots =
@@ -97,10 +101,21 @@ let attack (game_steps : 'pocket Battle.game_steps) p ~slots ~target ~backups =
     else slots
   in
   match List.find_opt (fun s -> not (List.mem s p.refused)) slots with
-  | None -> switch_backup game_steps p ~target backups
+  | None -> switch_backup game_steps p ~best_of:false ~target backups
   | Some slot -> use_attack game_steps p ~slot ~target
 
-let fallback (game_steps : 'pocket Battle.game_steps) p :
+let best_of ~read_effectiveness (game_steps : 'pocket Battle.game_steps) p
+    ~slots ~target ~backups =
+  let has_remaining = List.exists (fun s -> not (List.mem s p.refused)) slots in
+  if not has_remaining then
+    switch_backup game_steps p ~best_of:true ~target backups
+  else
+    let effectiveness = read_effectiveness () in
+    match Move_choice.choose ~excluded:p.refused ~effectiveness slots with
+    | None -> switch_backup game_steps p ~best_of:true ~target backups
+    | Some slot -> use_attack game_steps p ~slot ~target
+
+let fallback ~read_effectiveness (game_steps : 'pocket Battle.game_steps) p :
     Battle_script.fallback -> 'pocket next = function
   | Stop -> fail p "an action menu after the script's last command"
   | Flee ->
@@ -108,11 +123,13 @@ let fallback (game_steps : 'pocket Battle.game_steps) p :
       Continue p
   | Attack { slots; target; backups } ->
       attack game_steps p ~slots ~target ~backups
+  | Best_of { slots; target; backups } ->
+      best_of ~read_effectiveness game_steps p ~slots ~target ~backups
 
 let count_menu p =
   { p with summary = { p.summary with menus = p.summary.menus + 1 } }
 
-let next_command ~log game_steps p =
+let next_command ~log ~read_effectiveness game_steps p =
   match p.opening with
   | c :: rest ->
       log
@@ -121,9 +138,9 @@ let next_command ~log game_steps p =
       command game_steps { p with opening = rest } c
   | [] ->
       log (Printf.sprintf "menu %d: fallback" p.summary.menus);
-      fallback game_steps p p.fallback
+      fallback ~read_effectiveness game_steps p p.fallback
 
-let try_heal ~log (game_steps : 'pocket Battle.game_steps) p
+let try_heal ~log ~read_effectiveness (game_steps : 'pocket Battle.game_steps) p
     (h : 'pocket Battle_script.heal) =
   if p.summary.heals < h.max_uses && game_steps.active_hp_low () then (
     log
@@ -136,19 +153,20 @@ let try_heal ~log (game_steps : 'pocket Battle.game_steps) p
       log
         (Printf.sprintf "menu %d: heal item unavailable; falling through"
            p.summary.menus);
-      next_command ~log game_steps { p with heal = None }))
-  else next_command ~log game_steps p
+      next_command ~log ~read_effectiveness game_steps { p with heal = None }))
+  else next_command ~log ~read_effectiveness game_steps p
 
-let maybe_heal ~log game_steps p =
+let maybe_heal ~log ~read_effectiveness game_steps p =
   match p.heal with
-  | None -> next_command ~log game_steps p
-  | Some h -> try_heal ~log game_steps p h
+  | None -> next_command ~log ~read_effectiveness game_steps p
+  | Some h -> try_heal ~log ~read_effectiveness game_steps p h
 
-let action_menu ~log game_steps (script : 'pocket Battle_script.t) p =
+let action_menu ~log ~read_effectiveness game_steps
+    (script : 'pocket Battle_script.t) p =
   let p = count_menu p in
   if p.summary.menus > script.max_menus then
     fail p "more than %d action menus" script.max_menus
-  else maybe_heal ~log game_steps p
+  else maybe_heal ~log ~read_effectiveness game_steps p
 
 (* The member sent in: the opening is over, the fallback may change. *)
 let sent_in p (s : Battle_script.send_in) rest =
@@ -179,14 +197,14 @@ let run_level_up p =
       let learned = List.rev (learned_names (Level_up.outcomes p.level_up)) in
       Continue { p with summary = { p.summary with learned } }
 
-let answer ~log (game_steps : 'pocket Battle.game_steps)
+let answer ~log ~read_effectiveness (game_steps : 'pocket Battle.game_steps)
     (script : 'pocket Battle_script.t) p event =
   log ("event: " ^ Battle.event_name event);
   match (event : Battle.event) with
   | Battle_over -> Stop (Over p.summary)
   | Timed_out -> fail p "no battle event within %d ms" script.event_timeout_ms
   | Stalled why -> fail p "stalled: %s" why
-  | Action_menu -> action_menu ~log game_steps script p
+  | Action_menu -> action_menu ~log ~read_effectiveness game_steps script p
   | Switch_in -> switch_in game_steps p
   | Level_up | Move_learn | Evolution -> run_level_up (prompted p)
   | Switch_offer ->
@@ -207,11 +225,11 @@ let empty_summary =
     heals = 0;
   }
 
-let run_from ~log (game_steps : 'pocket Battle.game_steps)
+let run_from ~log ~read_effectiveness (game_steps : 'pocket Battle.game_steps)
     (script : 'pocket Battle_script.t) level_up =
   let rec loop p =
     let event = game_steps.next_event ~timeout_ms:script.event_timeout_ms in
-    match answer ~log game_steps script p event with
+    match answer ~log ~read_effectiveness game_steps script p event with
     | Continue p -> loop p
     | Stop outcome -> outcome
   in
@@ -227,13 +245,16 @@ let run_from ~log (game_steps : 'pocket Battle.game_steps)
       summary = empty_summary;
     }
 
-let run ?(log = ignore) (game_steps : 'pocket Battle.game_steps)
-    (script : 'pocket Battle_script.t) =
+let no_effectiveness () _ = Move_choice.Unknown
+
+let run ?(log = ignore) ?(read_effectiveness = no_effectiveness)
+    (game_steps : 'pocket Battle.game_steps) (script : 'pocket Battle_script.t)
+    =
   match
     Level_up.start game_steps.level_up script.level_up ~members:default_party
   with
   | Error why -> Failed { why; summary = empty_summary }
-  | Ok level_up -> run_from ~log game_steps script level_up
+  | Ok level_up -> run_from ~log ~read_effectiveness game_steps script level_up
 
 let describe_summary s =
   Printf.sprintf "%d menus, %d send-ins, %d refused, %d prompts%s%s%s" s.menus

@@ -30,3 +30,10 @@
  (libraries ounit2 matchers gamepilot.pokemon_battle pokemon_level_up_fake)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_move_choice)
+ (modules test_move_choice)
+ (libraries ounit2 matchers gamepilot.pokemon_battle pokemon_level_up_fake)
+ (preprocess
+  (pps ppx_deriving.show)))

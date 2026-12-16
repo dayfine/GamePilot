@@ -12,6 +12,11 @@ type fallback =
       target : Battle.target;
       backups : backup list;
     }
+  | Best_of of {
+      slots : int list;
+      target : Battle.target;
+      backups : backup list;
+    }
   | Flee
   | Stop
 
