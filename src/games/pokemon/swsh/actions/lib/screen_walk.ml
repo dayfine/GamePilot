@@ -58,6 +58,7 @@ type walk_tracker = {
   mutable elapsed_ms : int;
   mutable ridden_ms : int;
   mutable slide_heading_deg : float option;
+  mutable hit_wall : bool;
 }
 
 let make_tracker ?(arrives = fun _ -> false) ~stall_check () =
@@ -68,6 +69,7 @@ let make_tracker ?(arrives = fun _ -> false) ~stall_check () =
     elapsed_ms = 0;
     ridden_ms = 0;
     slide_heading_deg = None;
+    hit_wall = false;
   }
 
 let make_monitor tracker ~motion ~style ~leg_index ~degrees =
@@ -97,6 +99,7 @@ let finish_race ~stop_on_stall steps tracker monitor = function
       steps.log "SwSh walk: area banner showed; stopping walk.";
       Error Area_watch.arrived
   | Stopped frame when stop_on_stall ->
+      tracker.hit_wall <- true;
       steps.log (Walk_monitor.format_stall ~label:"wall-arrival" monitor frame);
       Ok ()
   | Stopped frame -> stall_error steps monitor frame
@@ -220,7 +223,11 @@ let walk_legs ~stop_on_stall steps ~tracker ~motion (walk : Swsh_rules.walk)
       (ref 0)
   in
   match walk.endpoint with
-  | None -> Leg.play game_steps walk.legs
+  | None ->
+      let* () = Leg.play game_steps walk.legs in
+      if walk.stop_on_wall && not tracker.hit_wall then
+        Error Walk_failure.no_wall
+      else Ok ()
   | Some endpoint ->
       let* () = Leg.play game_steps (List.rev preceding) in
       run_last steps ~tracker ~motion ~style:walk.style

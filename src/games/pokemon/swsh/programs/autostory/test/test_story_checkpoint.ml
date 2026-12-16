@@ -550,11 +550,12 @@ let wall_walk_plan ?(after = []) ~clear_battles walk =
     postconditions = None;
   }
 
-let run_wall_walk ?confirm ?after ~clear_battles ~confirm_results ~race_batches
-    walk =
+let run_wall_walk ?confirm ?after ?(screens = []) ~clear_battles
+    ~confirm_results ~race_batches walk =
   let calls = ref []
   and confirms = ref confirm_results
   and batches = ref race_batches
+  and screen_queue = ref screens
   and logs = ref []
   and mashes = ref 0 in
   let record call = calls := call :: !calls in
@@ -564,6 +565,13 @@ let run_wall_walk ?confirm ?after ~clear_battles ~confirm_results ~race_batches
         confirms := rest;
         ok
     | [] -> true
+  in
+  let next_screen () =
+    match !screen_queue with
+    | obs :: rest ->
+        screen_queue := rest;
+        { Walk.at_ms = 0.; observation = obs }
+    | [] -> { Walk.at_ms = 0.; observation = Overworld }
   in
   let unsupported action =
     Error (Engine_run.Failure.cause ~repeats:true "unsupported" action)
@@ -589,7 +597,7 @@ let run_wall_walk ?confirm ?after ~clear_battles ~confirm_results ~race_batches
                   Error
                     (Engine_run.Failure.cause "walk_not_free"
                        "control not confirmed"));
-          read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
+          read_screen = next_screen;
           watch_area_banner = (fun walk -> walk ());
           log = (fun line -> logs := line :: !logs);
         };
@@ -608,10 +616,7 @@ let run_wall_walk ?confirm ?after ~clear_battles ~confirm_results ~race_batches
       log = (fun line -> logs := line :: !logs);
     }
   in
-  let result =
-    Story.run steps (wall_walk_plan ?after ~clear_battles walk)
-    |> Result.map_error Story.failure_to_string
-  in
+  let result = Story.run steps (wall_walk_plan ?after ~clear_battles walk) in
   (result, List.rev !calls, !mashes, List.rev !logs)
 
 let test_wall_arrival () =
@@ -703,6 +708,62 @@ let test_wall_arrival () =
         Confirm;
       ]);
   assert (mashes = 1)
+
+let assert_no_wall = function
+  | Error
+      (Story.Checkpoint
+         {
+           reason = Swsh_engine.Failure.Handler { code = "walk_no_wall"; _ };
+           _;
+         }) ->
+      ()
+  | Error f -> failwith (Story.failure_to_string f)
+  | Ok () -> failwith "expected walk_no_wall"
+
+let test_wall_walk_exhausted () =
+  let wall_walk : Swsh_rules.walk =
+    {
+      legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
+      style = Steer;
+      endpoint = None;
+      stop_on_wall = true;
+      stop_on_area = false;
+      stall_check = true;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+      area = None;
+    }
+  in
+  (* Legs run out without hitting a wall -> fails with walk_no_wall. *)
+  let result, _, mashes, _ =
+    run_wall_walk ~clear_battles:false ~confirm_results:[ true ]
+      ~race_batches:[ [] ] wall_walk
+  in
+  assert (mashes = 0);
+  assert_no_wall result;
+  (* Non-wall walk whose legs finish normally still succeeds. *)
+  let result, _, _, _ =
+    run_wall_walk ~clear_battles:false ~confirm_results:[ true ]
+      ~race_batches:[ [] ]
+      { wall_walk with stop_on_wall = false }
+  in
+  assert (result = Ok ());
+  (* Battle at the end of the last leg leaves no legs for resume_after_clear:
+     a wall-ending walk must fail rather than falsely succeeding. *)
+  let result, _, mashes, _ =
+    run_wall_walk ~clear_battles:true ~confirm_results:[ true ]
+      ~race_batches:[ [] ] ~screens:[ Battle ] wall_walk
+  in
+  assert (mashes = 1);
+  assert_no_wall result;
+  (* Same battle-at-end on a non-wall walk still succeeds. *)
+  let result, _, mashes, _ =
+    run_wall_walk ~clear_battles:true ~confirm_results:[ true ]
+      ~race_batches:[ [] ] ~screens:[ Battle ]
+      { wall_walk with stop_on_wall = false }
+  in
+  assert (mashes = 1);
+  assert (result = Ok ())
 
 (* A battle-clearing walk to a wall checks control at its start, at the stall
    and after the settle: with the Y-Comm icon on screen no check presses X,
@@ -1161,6 +1222,7 @@ let () =
   test_walk_clearing_battles_dialog_on_the_way ();
   test_walk_clearing_battles_early_fade ();
   test_wall_arrival ();
+  test_wall_walk_exhausted ();
   test_wall_walk_reads_y_comm_icon ();
   test_turn_after_walk_clears_battle ();
   test_battle_resumes_rest_of_leg ();

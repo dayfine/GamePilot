@@ -22,7 +22,7 @@ type walk = {
       (** The event required on the last leg, or [None] to finish all legs. *)
   stop_on_wall : bool;
       (** Treat a stall with confirmed free control as wall arrival instead of
-          sidestepping. *)
+          sidestepping; legs running out without a wall stop fail the walk. *)
   stop_on_area : bool;
       (** End the walk once [area]'s banner shows; legs running out first fail
           it. Needs [area]. *)

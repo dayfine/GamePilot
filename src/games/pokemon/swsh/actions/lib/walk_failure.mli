@@ -16,5 +16,8 @@ val wrong_endpoint : Engine_rules.Stick_endpoint.t -> Engine_run.Failure.cause
 val timed_out : Engine_rules.Stick_endpoint.t -> int -> Engine_run.Failure.cause
 (** The walk's event did not show within the last leg's milliseconds. *)
 
+val no_wall : Engine_run.Failure.cause
+(** A wall-ending walk ran out of legs without stalling on a wall. *)
+
 val no_legs : Engine_run.Failure.cause
 (** The walk has no leg to hold. *)
