@@ -1,13 +1,10 @@
 (** The way a walk's recorded sticks run on open ground, and where a walk stands
-    against it: every held stick integrated, the left stick's run along the
-    camera's heading and the right stick's turn of the camera at SV's rate
-    ({!Sv_rules.camera_yaw}). GamePilot's own: with no collision the walk's
-    place is known from its inputs alone, "it's just merging the vectors" (the
-    user).
-
-    Places are in seconds of running from where the walk started: [x] along the
-    camera's first heading, [y] to its right. A heading is in degrees from [x],
-    positive to the right. *)
+    against it: the left stick's run along the camera's heading, the right
+    stick's turn of it ({!Sv_rules.camera_yaw}). GamePilot's own: with no
+    collision the place is known from the inputs, "it's just merging the
+    vectors" (the user). Places are seconds of running from the start: [x] along
+    the camera's first heading, [y] to its right; headings are degrees from [x],
+    positive right. *)
 
 type point = float * float
 (** [(x, y)]. *)
