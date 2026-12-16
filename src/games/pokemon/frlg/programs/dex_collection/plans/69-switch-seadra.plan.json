@@ -17,7 +17,8 @@
           "location": "pallet_town",
           "species": "seadra"
         }
-      }
+      },
+      {"id": "seadra", "fragment": "store_catch_at_center", "args": {"town": "viridian", "species": "seadra"}}
     ]
   },
   "execution": {

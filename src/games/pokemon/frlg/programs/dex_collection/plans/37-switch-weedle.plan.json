@@ -17,7 +17,8 @@
           "location": "viridian_forest",
           "species": "weedle"
         }
-      }
+      },
+      {"id": "weedle", "fragment": "store_catch_at_center", "args": {"town": "pewter", "species": "weedle"}}
     ]
   },
   "execution": {

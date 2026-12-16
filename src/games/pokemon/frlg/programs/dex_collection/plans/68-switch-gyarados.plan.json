@@ -17,7 +17,8 @@
           "location": "route_22",
           "species": "gyarados"
         }
-      }
+      },
+      {"id": "gyarados", "fragment": "store_catch_at_center", "args": {"town": "viridian", "species": "gyarados"}}
     ]
   },
   "execution": {

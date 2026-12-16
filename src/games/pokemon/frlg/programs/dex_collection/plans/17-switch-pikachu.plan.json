@@ -10,7 +10,8 @@
         "id": "pikachu",
         "fragment": "wild_rng_power_plant_catch",
         "args": {"town": "lavender", "species": "pikachu"}
-      }
+      },
+      {"id": "pikachu", "fragment": "store_catch_at_center", "args": {"town": "lavender", "species": "pikachu"}}
     ]
   },
   "execution": {"menu": "full"}

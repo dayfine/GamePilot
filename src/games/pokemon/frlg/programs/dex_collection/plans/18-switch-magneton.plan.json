@@ -10,7 +10,8 @@
         "id": "magneton",
         "fragment": "wild_rng_power_plant_catch",
         "args": {"town": "lavender", "species": "magneton"}
-      }
+      },
+      {"id": "magneton", "fragment": "store_catch_at_center", "args": {"town": "lavender", "species": "magneton"}}
     ]
   },
   "execution": {"menu": "full"}

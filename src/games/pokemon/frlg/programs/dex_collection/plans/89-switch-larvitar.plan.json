@@ -28,7 +28,8 @@
           "harbor": "seven_island_harbor_sailor",
           "species": "larvitar"
         }
-      }
+      },
+      {"id": "larvitar", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "larvitar"}}
     ]
   },
   "execution": {

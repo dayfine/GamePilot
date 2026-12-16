@@ -28,7 +28,8 @@
           "harbor": "seven_island_harbor_sailor",
           "species": "phanpy"
         }
-      }
+      },
+      {"id": "phanpy", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "phanpy"}}
     ]
   },
   "execution": {

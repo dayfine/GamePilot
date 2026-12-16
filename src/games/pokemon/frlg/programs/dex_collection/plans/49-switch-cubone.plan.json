@@ -17,7 +17,8 @@
           "location": "pokemon_tower_7f",
           "species": "cubone"
         }
-      }
+      },
+      {"id": "cubone", "fragment": "store_catch_at_center", "args": {"town": "lavender", "species": "cubone"}}
     ]
   },
   "execution": {

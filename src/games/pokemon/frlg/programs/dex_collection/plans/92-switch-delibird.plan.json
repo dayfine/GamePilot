@@ -30,7 +30,8 @@
           "harbor": "four_island_harbor_sailor",
           "species": "delibird"
         }
-      }
+      },
+      {"id": "delibird", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "delibird"}}
     ]
   },
   "execution": {

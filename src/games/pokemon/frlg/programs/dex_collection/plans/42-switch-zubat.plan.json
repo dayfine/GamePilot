@@ -17,7 +17,8 @@
           "location": "mt_moon_1f",
           "species": "zubat"
         }
-      }
+      },
+      {"id": "zubat", "fragment": "store_catch_at_center", "args": {"town": "route4", "species": "zubat"}}
     ]
   },
   "execution": {

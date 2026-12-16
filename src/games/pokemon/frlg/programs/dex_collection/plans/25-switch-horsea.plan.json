@@ -10,7 +10,8 @@
         "id": "horsea",
         "fragment": "wild_rng_fish_catch",
         "args": {"town": "vermilion", "shore": "vermilion_shore", "location": "vermilion_city", "species": "horsea"}
-      }
+      },
+      {"id": "horsea", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "horsea"}}
     ]
   },
   "execution": {"menu": "full"}

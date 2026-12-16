@@ -10,7 +10,8 @@
         "id": "jigglypuff",
         "fragment": "wild_rng_grass_catch",
         "args": {"town": "route4", "spot": "route3_east_grass", "location": "route_3", "species": "jigglypuff"}
-      }
+      },
+      {"id": "jigglypuff", "fragment": "store_catch_at_center", "args": {"town": "route4", "species": "jigglypuff"}}
     ]
   },
   "execution": {"menu": "full"}

@@ -28,7 +28,8 @@
           "harbor": "six_island_harbor_sailor",
           "species": "yanma"
         }
-      }
+      },
+      {"id": "yanma", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "yanma"}}
     ]
   },
   "execution": {
