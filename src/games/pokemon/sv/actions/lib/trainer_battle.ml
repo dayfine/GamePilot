@@ -151,17 +151,10 @@ let track_turns ~history ~partner
   let send_in ~slot = changed (steps.send_in ~slot) in
   { steps with use_move; switch_to; send_in }
 
-(* The partner's menu in a double ({!Double_turn}): the lead's rules read the
-   left card only, so none is due there and the guards' turns skip it; the
-   partner's own heal is {!Partner_heal}'s, by the battle's [partner_heal]. *)
-let partner_menu ~log () =
-  log "SV battle: the partner's menu: no heal by the lead's rules";
-  false
-
 (* The battle's game steps with SV's healing rules: at the lead's action menu
-   (the left battler's in a double) the first rule whose trigger the frame
-   shows and that the heal-loop guards let heal is kept, and the Bag uses its
-   item on the lead. *)
+   (the left battler's in a double; the partner's menu is {!Partner_heal}'s)
+   the first rule whose trigger the frame shows and that the heal-loop guards
+   let heal is kept, and the Bag uses its item on the lead. *)
 let with_heal_rules ~log ~heal ~use_kind ~double ~turn
     (steps : unit Pokemon_battle.Battle.game_steps) =
   let rules = Array.of_list heal in
@@ -171,9 +164,15 @@ let with_heal_rules ~log ~heal ~use_kind ~double ~turn
   and history = ref Heal_policy.Hit_history.start in
   let partner () = double && Double_turn.position turn = Double_turn.Partner in
   let active_hp_low () =
-    if partner () then partner_menu ~log ()
+    if partner () then (
+      log "SV battle: the partner's menu: no heal by the lead's rules";
+      false)
     else
       let hp_fraction = Settled_hp_bar.read () in
+      log
+        (Option.fold ~none:"SV battle: action menu HP unread"
+           ~some:(Printf.sprintf "SV battle: action menu HP %.2f")
+           hp_fraction);
       history := Heal_policy.Hit_history.menu !history ~hp:hp_fraction;
       pending := rule_due ~log ~history:!history ~rules ~hp_fraction !state;
       Option.is_some !pending
