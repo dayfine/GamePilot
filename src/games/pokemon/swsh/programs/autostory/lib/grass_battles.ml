@@ -72,8 +72,8 @@ let degrees = function
 
 let sweep_of_args ~where args =
   match Json_field.find "sweep" args with
-  | None -> Ok headings
-  | Some (`List (_ :: _ as hs)) -> (
+  | None | Some (`List []) -> Ok headings
+  | Some (`List hs) -> (
       let parsed = List.filter_map degrees hs in
       match List.length parsed = List.length hs with
       | true -> Ok parsed

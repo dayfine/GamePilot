@@ -72,6 +72,30 @@ let test_sweep_headings _ =
   assert_that (code result) (equal_to ~printer:Fun.id "ok");
   assert_that calls (equal_to [ Leg 90.; Leg 270.; Leg 90.; Win ])
 
+let test_action_empty_sweep_uses_default _ =
+  let calls = ref [] and legs = ref 0 in
+  let steps : Grass.game_steps =
+    {
+      sweep =
+        (fun heading _ ->
+          incr legs;
+          calls := Leg heading :: !calls;
+          Ok (!legs = 3));
+      throw_balls = (fun () -> Ok ());
+      win_battle =
+        (fun () ->
+          calls := Win :: !calls;
+          Ok ());
+      log = ignore;
+    }
+  in
+  let result =
+    Grass.action steps ()
+      [ ("battles", `Int 1); ("max_legs", `Int 8); ("sweep", `List []) ]
+  in
+  assert_that (code result) (equal_to ~printer:Fun.id "ok");
+  assert_that (List.rev !calls) (equal_to [ Leg 0.; Leg 180.; Leg 0.; Win ])
+
 let test_bad_args _ =
   let steps : Grass.game_steps =
     {
@@ -96,5 +120,7 @@ let () =
            "enter leg counts" >:: test_enter_leg_counts;
            "catch throws first" >:: test_catch_throws_first;
            "sweep headings" >:: test_sweep_headings;
+           "action empty sweep uses default"
+           >:: test_action_empty_sweep_uses_default;
            "bad args" >:: test_bad_args;
          ])
