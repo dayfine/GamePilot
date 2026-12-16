@@ -2,7 +2,7 @@
     ({!Living_dex_file}) when no kept census stands for the boxes before it
     ({!Census_after_pass}): each deposit whose living-dex slot is known fills
     that row, and a borrowed shiny ({!Living_dex_borrowed}) put back in its slot
-    is no longer borrowed. The file is marked stale only for what it cannot
+    leaves the borrowed file. The file is marked stale only for what it cannot
     know: a [living_dex_if_free] deposit while the file is stale (which of its
     slots was free), a withdrawal, or a Day Care move. GamePilot's own. *)
 
