@@ -975,6 +975,37 @@ joins that list; a reader read in many scenes (a battle's, the menus', the map's
   outside `readers/`); and a game whose `readers/test` has no
   `test_cross_reader_negatives.ml` (every game but SV when this rule was written).
 
+### R41 Wide or evolving records expose a `make` constructor with optional arguments
+
+A config, descriptor or options record constructed across modules (six or more fields, or any
+record with optional or defaulted fields) exposes a `make` constructor with labelled and optional
+arguments, and prefers `type t = private { ... }` so callers read fields directly while
+construction goes through one function. Adding an optional field with a default then touches only
+`make` and the callers that opt in, instead of every construction site in the tree.
+
+- Why: wide records constructed with bare record literals across modules turn every new optional
+  field into a multi-file sweep (2026-12-16, in session).
+- Bad: exposing `type descriptor = { id : string; ...; notes : string option; ... }` and writing
+  `{ id = ...; ...; notes = None; ... }` at every registration site.
+- Good: `type descriptor = private { id : string; ...; notes : string option; ... }` with
+  `val make : id:string -> ... -> ?notes:string -> unit -> descriptor`, so callers omit defaults
+  and adding a new optional field touches one place.
+- Find: recipe for wide public records (`>= 6` fields) in `lib/*.mli` without `private`, then
+  judgment (is the record constructed across modules?):
+
+  ```sh
+  python3 -c '
+  import glob, re
+  for f in sorted(glob.glob("src/**/lib/*.mli", recursive=True)):
+      if "/_build/" in f: continue
+      text = open(f).read()
+      for m in re.finditer(r"type\s+([a-z_][a-z0-9_]*)\s*=\s*\{([^}]*)\}", text):
+          fields = [l for l in m.group(2).splitlines() if ":" in l]
+          if len(fields) >= 6:
+              line = text.count("\n", 0, m.start()) + 1
+              print(f"{f}:{line}: type {m.group(1)} ({len(fields)} fields)")'
+  ```
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and
