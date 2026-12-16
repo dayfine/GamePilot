@@ -105,6 +105,10 @@ val answer_yes :
     it once an A went in. Moves as {!Screen_state.Choice_talk}, a still box with
     no arrow a page too; fails as [code] when no page or question comes. *)
 
+val answer_no : code:string -> string -> unit
+(** After a talk: B through its pages, then NO (B) to the Yes/No box; fails as
+    [code] when no question comes within {!max_pages} pages. *)
+
 val answer_yes_if_asked : timeout_ms:int -> bool
 (** YES to a Yes/No box that shows within [timeout_ms], answered as
     {!answer_yes} answers it; whether one showed. *)

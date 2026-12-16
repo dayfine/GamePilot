@@ -216,7 +216,9 @@ let move_of_args ~options args = function
         (fun s -> [ Leaves s ])
         (Frlg_actions.Daycare_leave.decode args)
   | Some action when action = Frlg_actions.Daycare_take.name ->
-      Result.map (fun s -> [ Takes s ]) (Frlg_actions.Daycare_take.decode args)
+      Result.map
+        (fun (a : Frlg_actions.Daycare_take.args) -> [ Takes a.species ])
+        (Frlg_actions.Daycare_take.decode args)
   | _ -> Ok []
 
 let move_of_event ~options (e : P.event) =

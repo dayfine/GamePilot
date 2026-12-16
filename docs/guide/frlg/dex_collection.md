@@ -177,11 +177,11 @@ catch the target species (or claim a Game Corner prize) directly.
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 99-switch-misdreavus --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to s4-daycare-take --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 99-switch-misdreavus --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 99-switch-misdreavus
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to s4-daycare-take --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to s4-daycare-take
 ```
 <!-- /generated -->
 
@@ -291,8 +291,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 97-switch-dunsparce | From anywhere outdoors in Kanto: Dunsparce in Three Isle Port's east grass (100% grass, Lv 5-35) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 98-switch-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-switch-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| s4-daycare-take | s4-daycare-take |
 
-<!-- plans: 305a42bc291f -->
+<!-- plans: e88bdd45702d -->
 <!-- /generated -->
 
 
@@ -402,6 +403,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 97-switch-dunsparce | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 98-switch-murkrow | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x99 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 | 99-switch-misdreavus | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| s4-daycare-take | at the start, FourIsland_PokemonDayCare |
 <!-- /generated -->
 
 ## How many of each

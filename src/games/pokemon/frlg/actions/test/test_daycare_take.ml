@@ -5,7 +5,7 @@ let case name input expectation = { Table_test.name; input; expectation }
 
 let decoded json () =
   match Frlg_actions.Daycare_take.decode (Yojson.Safe.Util.to_assoc json) with
-  | Ok species -> species
+  | Ok { species; last } -> if last then species ^ " (last)" else species
   | Error e -> "error: " ^ e
 
 (* Fake steps: the party reads [reads] in turn; each step is logged. *)
@@ -52,6 +52,10 @@ let cases =
     case "args"
       (decoded (`Assoc [ ("species", `String "Blastoise") ]))
       "blastoise";
+    case "args: the last one"
+      (decoded
+         (`Assoc [ ("species", `String "scyther"); ("last", `Bool true) ]))
+      "scyther (last)";
     case "args: none"
       (decoded (`Assoc []))
       "error: daycare_take.species is missing.";

@@ -16,9 +16,17 @@ let party_size = 6
 let list_wait_ms = 1500
 let list_press_ms = 300
 
+(* How long the last take waits for her fee question. *)
+let fee_wait_ms = 3000
+
+type args = { species : string; last : bool }
+
 let decode args =
-  J.string ~where:"daycare_take." "species" args
-  |> Result.map String.lowercase_ascii
+  let where = "daycare_take." in
+  let ( let* ) = Result.bind in
+  let* species = J.string ~where "species" args in
+  let* last = J.bool_or ~where ~default:false "last" args in
+  Ok { species = String.lowercase_ascii species; last }
 
 type game_steps = { read_party : unit -> string list; take_back : unit -> unit }
 
@@ -53,6 +61,20 @@ let take_back ~log () =
   M.answer_yes ~code:"daycare_no_fee" ~taken:no_screen "the Day Care lady's fee";
   M.settle_back ~label:"Day Care" ~log
 
+(* pret's OneMonInDaycare: "We can raise one more" NO, "take your POKéMON back"
+   YES, and with one raised no list: her fee comes next. *)
+let take_back_last ~log () =
+  log "Day Care: take back the last one.";
+  M.press Wire.A;
+  M.answer_no ~code:"daycare_no_question"
+    "the Day Care lady's raise-another question";
+  M.answer_yes ~code:"daycare_no_question" ~taken:no_screen
+    "the Day Care lady's return question";
+  (* A fast YES can take the fee's YES with it (console 12-16): her fee is
+     answered if it still shows, and the party read after is the check. *)
+  ignore (M.answer_yes_if_asked ~timeout_ms:fee_wait_ms : bool);
+  M.settle_back ~label:"Day Care" ~log
+
 let read_party ~log () =
   Party_summary.read ~log
     ~read_level:(fun _ -> false)
@@ -60,10 +82,9 @@ let read_party ~log () =
     ()
   |> List.map (fun (m : Room_policy.member) -> m.species)
 
-let take_live ~log ~party species () =
-  match
-    take { read_party = read_party ~log; take_back = take_back ~log } species
-  with
+let take_live ~log ~party { species; last } () =
+  let take_back = if last then take_back_last ~log else take_back ~log in
+  match take { read_party = read_party ~log; take_back } species with
   | Ok after ->
       party := Party_roster.of_list after;
       log ("Day Care: party now " ^ String.concat ", " after ^ ".")
@@ -72,6 +93,6 @@ let take_live ~log ~party species () =
 let run ~log ~party (_ : Pokemon_engine.Plan.event) args =
   match decode args with
   | Error e -> Error (Failure.cause ~repeats:true "bad_args" e)
-  | Ok species -> M.run (take_live ~log ~party species)
+  | Ok args -> M.run (take_live ~log ~party args)
 
 let handlers ~log ~party = [ (name, run ~log ~party) ]

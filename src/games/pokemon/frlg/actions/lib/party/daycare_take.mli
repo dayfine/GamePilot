@@ -2,14 +2,18 @@
     across her counter), takes back the member on her list's first row (the one
     left first) and pays her fee, then reads the party: when that member did not
     come back the action fails as [daycare_not_taken]. Args:
-    [{"species": "blastoise"}], the member expected. New: the fork has no Day
-    Care action. *)
+    [{"species": "blastoise"}], the member expected; [{"last": true}] when she
+    raises only that one (she first asks to raise another: NO). New: the fork
+    has no Day Care action. *)
 
 val name : string
 (** ["daycare_take"]. *)
 
-val decode : Json_field.obj -> (string, string) result
-(** The args' ["species"]: a slug. *)
+type args = { species : string; last : bool }
+(** The member expected (a slug), and whether it is the last one she raises. *)
+
+val decode : Json_field.obj -> (args, string) result
+(** The args' ["species"] and ["last"] (default false). *)
 
 type game_steps = {
   read_party : unit -> string list;
