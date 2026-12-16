@@ -4,11 +4,7 @@
 # quality 80 at 1080p; the HOME frames redacted to HOME's title row, y 206 to
 # 278) probed by the daemon's probe_images on the native viewport with SV's
 # new-game readers' probes (write_probe_spec.exe TAG), the templates copied
-# from assets/new-game beside the spec. And fixtures/settings.probes.jsonl and
-# fixtures/settings.shifted.probes.jsonl: the remaining non-Options,
-# non-overworld frames in images/settings (main menu and save prompts, English,
-# 2026-11-30) probed with 01.01-options' screen readers (write_probe_spec.exe
-# settings) and shifted 9 ways. And fixtures/options.shifted.probes.jsonl: every frame in
+# from assets/new-game beside the spec. And fixtures/options.shifted.probes.jsonl: every frame in
 # scenes/options (English and Traditional Chinese Options screens) shifted 9
 # ways and probed with write_probe_spec.exe options, the templates copied from
 # assets/options beside the spec (unshifted scenes/options frames are probed
@@ -22,8 +18,8 @@
 # 01.02-map-tutorial's readers (write_probe_spec.exe map-tutorial), the map and
 # dialog templates copied beside the spec, the same way. And
 # fixtures/starter.probes.jsonl and its .shifted.probes.jsonl: the remaining
-# non-overworld frames in images/starter (console A's 01.03-pick-starter
-# screens, English, 2026-11-30) probed with 01.03-pick-starter's readers
+# non-overworld, non-main-menu frame in images/starter (Clavell's dialog,
+# English, 2026-11-30) probed with 01.03-pick-starter's readers
 # (write_probe_spec.exe starter), the same way. And
 # fixtures/radar.probes.jsonl:
 # every frame in images/radar (console A's Violet outside the player's house,
@@ -72,9 +68,9 @@
 # shifted 9 ways and probed with write_probe_spec.exe summary (unshifted
 # scenes/summary frames are probed into fixtures/scenes.probes.jsonl). And
 # fixtures/remember-moves.probes.jsonl and its .shifted.probes.jsonl: the
-# remaining non-summary frames in images/remember-moves (main menu, save
-# Yes/No, evolution's move offer and forget-or-keep choices, Yes/No on No and
-# Yes, and the nurse's menu on Cancel) probed with write_probe_spec.exe
+# remaining non-summary, non-main-menu frames in images/remember-moves
+# (evolution's move offer and forget-or-keep choices, Yes/No on No and Yes,
+# and the nurse's menu on Cancel) probed with write_probe_spec.exe
 # remember-moves, shifted as the radar's. And
 # fixtures/battle-menu.probes.jsonl and its .shifted.probes.jsonl:
 # images/battle-menu (console A's battle menus over South Province (Area
@@ -153,6 +149,10 @@
 # each redacted to the probed boxes by redact_frame.py with KEEP
 # 'sv\.(main_menu|menu_)') probed with Main_menu's, Menu_highlight's and
 # Menu_rows' strips (write_probe_spec.exe main-menu), shifted as the radar's.
+# And fixtures/main_menu.shifted.probes.jsonl: every frame in scenes/main_menu
+# (the whole Main Menu frames from settings, starter and remember-moves)
+# shifted 9 ways and probed with write_probe_spec.exe main_menu (unshifted
+# scenes/main_menu frames are probed into fixtures/scenes.probes.jsonl).
 # And fixtures/wild-ball.probes.jsonl and its .shifted.probes.jsonl:
 # images/wild-ball (console A's 1080p failure frames of 2026-12-01 to 12-09:
 # wild-* are wild battles' action menus, Scarlet in Traditional Chinese and
@@ -387,18 +387,6 @@ for tag in en zh-Hant; do
   (cd "$ng" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
     > "$here/fixtures/new-game.$tag.probes.jsonl"
 done
-
-st="$work/settings"
-mkdir -p "$st/shifted"
-"_build/default/$here/write_probe_spec.exe" settings > "$st/spec.json"
-cp "$st/spec.json" "$st/shifted/spec.json"
-cp "$here"/images/settings/*.jpg "$st"
-(cd "$st" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/settings.probes.jsonl"
-(cd "$here/images/settings" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$st/shifted" $(ls *.jpg))
-(cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/settings.shifted.probes.jsonl"
 
 op="$work/options"
 mkdir -p "$op/shifted"
@@ -648,6 +636,14 @@ cp "$here"/images/main-menu/*.png "$mm"
   "$mm/shifted" $(ls *.png))
 (cd "$mm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/main-menu.shifted.probes.jsonl"
+
+mms="$work/main_menu"
+mkdir -p "$mms/shifted"
+"_build/default/$here/write_probe_spec.exe" main_menu > "$mms/shifted/spec.json"
+(cd "$here/scenes/main_menu" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mms/shifted" $(ls *.jpg))
+(cd "$mms/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/main_menu.shifted.probes.jsonl"
 
 wb="$work/wild-ball"
 mkdir -p "$wb/shifted"

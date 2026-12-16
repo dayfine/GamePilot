@@ -11,7 +11,7 @@ box names left holding that item's code. The game is saved twice: once with the 
 "code save"), and again once the items are in the bag.
 
 <!-- generated:backends -->
-Runs on: mGBA.
+Runs on: mGBA, the Switch (in its GBA app).
 <!-- /generated -->
 
 ## Before you start
@@ -55,6 +55,10 @@ Give each as `--options KEY=VALUE`:
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
 sh run/run_checkpoints_on_mgba.sh frlg.ace --from 01-enter-code --to 02-trigger --mode verification
+
+# the Switch: check the save first, then run (each checkpoint once, saved when it passes)
+sh run/run_checkpoints_on_switch.sh frlg.ace --from 01-enter-code --to 02-trigger --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.ace --from 01-enter-code --to 02-trigger
 ```
 <!-- /generated -->
 
@@ -113,9 +117,10 @@ nothing the game runs until 02, so 01 retries.
 - The bag's pocket is not checked for a free slot. The Poké Balls pocket holds every kind of ball;
   a full Items pocket (Rare Candy, Metal Coat, King's Rock) refuses the withdrawal, and the run
   stops on the bag's count.
-- Registered for mGBA only. On the Switch, codes with the same exit and trigger have already run on
-  console B: it holds Luxury Balls, which no mart or map in FireRed gives, and Rare Candies made
-  there. Metal Coat's and King's Rock's Boxes 5-8 are not typed or run on either yet.
+- On the Switch, 01-enter-code passed on console B on 2026-12-02 (`item=rare-candy`), and codes
+  with the same exit and trigger have run there: it holds Luxury Balls, which no mart or map in
+  FireRed gives, and Rare Candies made there. Metal Coat's and King's Rock's Boxes 5-8 are not
+  typed or run on either yet.
 - A second run for an item already in the item storage adds a second stack of it.
 
 ## How it works

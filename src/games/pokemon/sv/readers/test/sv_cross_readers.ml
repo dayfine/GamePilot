@@ -24,7 +24,7 @@ let screens : C.reader list =
       [
         "dialog-box";
         "options";
-        "settings";
+        "main_menu";
         "map-tutorial";
         "overworld";
         "starter";
@@ -53,8 +53,7 @@ let screens : C.reader list =
     reader "New_game_screens" [ "new-game" ] (fun m ->
         if New_game_screens.look_picker_shown m then Some "look picker"
         else row (New_game_screens.ready_row m));
-    reader "Options_menu" [ "options"; "settings" ] (fun m ->
-        shown (Options_menu.shown m));
+    reader "Options_menu" [ "options" ] (fun m -> shown (Options_menu.shown m));
     reader "Pokedex_screen" [ "dex-rewards" ] (fun m ->
         shown (Pokedex_screen.read m <> Not_shown));
     reader "Tutorial_card" [ "overworld"; "starter" ] (fun m ->
@@ -66,7 +65,6 @@ let screens : C.reader list =
     reader "Yes_no"
       [
         "options";
-        "settings";
         "map-tutorial";
         "summary";
         "remember-moves";
@@ -75,7 +73,7 @@ let screens : C.reader list =
       ] (fun m -> shown (Yes_no.read m <> Not_shown));
   ]
 
-let menu_folders = [ "main-menu"; "options"; "settings" ]
+let menu_folders = [ "main_menu"; "main-menu"; "options" ]
 
 let menus : C.reader list =
   [
@@ -85,11 +83,17 @@ let menus : C.reader list =
         | None ->
             Option.map (Printf.sprintf "party %d") (Main_menu.party_cursor m));
     reader "Menu_highlight"
-      [ "main-menu"; "overworld"; "starter"; "summary"; "remember-moves" ]
-      (fun m -> shown (Menu_highlight.shown m));
-    reader "Menu_rows" [ "main-menu"; "dex-rewards" ] (fun m ->
+      [
+        "main_menu";
+        "main-menu";
+        "overworld";
+        "starter";
+        "summary";
+        "remember-moves";
+      ] (fun m -> shown (Menu_highlight.shown m));
+    reader "Menu_rows" [ "main_menu"; "main-menu"; "dex-rewards" ] (fun m ->
         shown (Menu_rows.read m <> None));
-    reader "Ride_indicator" [ "ride" ] (fun m ->
+    reader "Ride_indicator" [ "main_menu"; "ride" ] (fun m ->
         match Ride_indicator.read m with
         | None -> None
         | Some On_foot -> Some "on foot"

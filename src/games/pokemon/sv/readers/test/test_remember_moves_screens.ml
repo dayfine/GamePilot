@@ -3,9 +3,9 @@
    every Summary and move-list scene frame (scenes/summary, probed into
    fixtures/scenes.probes.jsonl) and its 9 colour shifts
    (fixtures/summary.shifted.probes.jsonl), plus remember_moves' remaining
-   non-summary frames (images/remember-moves, fixtures/remember-moves*.probes.jsonl:
-   the main menu, save Yes/No, evolution's field move offer and forget-or-keep
-   choices, other Yes/Nos and the nurse's menu on Cancel). Each type icon is
+   non-summary, non-main-menu frames (images/remember-moves,
+   fixtures/remember-moves*.probes.jsonl: evolution's field move offer and
+   forget-or-keep choices, other Yes/Nos and the nurse's menu on Cancel). Each type icon is
    told by Type_icon.shows among the three types these frames show (Fire,
    Normal, Dark: exactly one must match). Each shifted frame (<shift>/<frame>)
    reads the same, but for Dialog_box, whose arrow a darker frame can hide (the
@@ -165,18 +165,9 @@ let summary_expected =
 
 let remember_moves_expected =
   [
-    ("main-menu", { nothing with lead_card = true });
     ("evolution-learn-message", { nothing with dialog = Printing });
     ( "evolution-forget-or-keep",
       { nothing with dialog = Printing; choice = On_forget } );
-    ( "save-yes-no",
-      {
-        nothing with
-        dialog = Printing;
-        yes_no = On_yes;
-        choice = On_forget;
-        lead_card = true;
-      } );
     ( "evolution-forget-or-keep-2",
       { nothing with dialog = Printing; choice = On_forget } );
     ( "yes-no-on-no",

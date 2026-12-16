@@ -2,7 +2,9 @@
 
 Claims a shiny gift Pokémon by timing the game's random numbers: a Celadon Game Corner prize
 (Abra, Clefairy, Dratini, Scyther, Porygon), Hitmonchan or Hitmonlee at the Saffron Dojo, a fossil
-revived at the Cinnabar Lab (Omanyte, Kabuto, Aerodactyl), Lapras or Eevee.
+revived at the Cinnabar Lab (Omanyte, Kabuto, Aerodactyl), Lapras, Eevee, or your starter
+(Bulbasaur, Squirtle, Charmander) in Professor Oak's lab.
+
 `--options target=<species>` picks which; the options table below lists every gift. Without it,
 the plan's species is claimed: Hitmonchan.
 
@@ -51,6 +53,11 @@ button mode, standing where the gift needs you. A gift needs no Poké Balls.
   nothing is pressed before the RNG.
 - **Lapras** (Silph Co. 7F, after beating Giovanni) and **Eevee** (Celadon Condominiums roof room):
   facing the Silph employee or the Eevee ball.
+- **A starter: Bulbasaur, Squirtle or Charmander** (Professor Oak's lab, before you pick one):
+  south of Oak's table, facing the ball of the one you want (Bulbasaur from tile 8,5, Squirtle
+  from 9,5, Charmander from 10,5), saved there with no Pokémon yet. The attempt talks to the
+  ball, answers YES, times the A that closes "This POKéMON is really quite energetic!", then
+  mashes B past the nickname and your rival's pick.
 
 Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options sid=N`, or set
 `GAMEPILOT_FRLG_TID` and `GAMEPILOT_FRLG_SID`, or store `{"tid": N, "sid": N}` in
@@ -92,7 +99,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `target` | abra \| clefairy \| dratini \| scyther \| porygon \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee | optional | the gift or Game Corner prize to claim shiny (default hitmonchan, the plan's) |
+| `target` | abra \| clefairy \| dratini \| scyther \| porygon \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee \| bulbasaur \| squirtle \| charmander | optional | the gift or Game Corner prize to claim shiny (default hitmonchan, the plan's) |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
@@ -116,7 +123,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 |---|---|
 | 01-gift-rng | Facing a gift Pokemon (the prize clerk, a Dojo ball), or for a fossil on the Cinnabar Lab experiment room's mat with it in the bag (handed over, out and back in, saved facing the doctor): hard reset timed for a shiny Method 1 gift, summary star check |
 
-<!-- plans: 7c5b82a3f862 -->
+<!-- plans: e2ae8b6b1109 -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (the Switch's on the Switch), applies the console's
@@ -159,12 +166,16 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
   the one of the console the run drives (`--console ID`); a run whose console is not configured
   is refused before any button.
 - The boot offset is the console's; the in-game offset is kept per dialog: `gift` (the prize
-  clerk's, the key every gift shared before), `gift_dojo`, `gift_fossil`, `gift_eevee` and
-  `gift_lapras`. A dialog that has learned none starts from the prize clerk's and corrects it on
-  its first miss.
+  clerk's, the key every gift shared before), `gift_dojo`, `gift_fossil`, `gift_eevee`,
+  `gift_lapras` and `gift_starter`. A dialog that has learned none starts from the prize
+  clerk's and corrects it on its first miss.
 - The Dojo, fossil, Lapras and Eevee dialogs' presses and fixed durations are the fork's
   (`PokemonFRLG_BlindNavigation.cpp`), with GamePilot's 5 s recap lead and a 2 s floor before the
   timed A. They have not yet been run on a console here.
+- The starter ball's presses (a 7200 ms fixed duration) are the
+  fork's and have not run on a console here. Its in-game offset is learned as `gift_starter`.
+  Before the Pokédex the Start menu starts at POKéMON; the Summary check finds its row from the
+  menu's top row.
 - Lapras's count of dialog pages is the one for every language but French.
 - Plan-level parameters (`attempts`, `ingame_offset`, `advances`) are configured in the plan;
   `--options` sets `target`, `tid` and `sid`.

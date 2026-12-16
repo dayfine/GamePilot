@@ -1,4 +1,7 @@
-(* Ride_indicator on console A's frames (2026-12-05, images/ride, each
+(* Ride_indicator on every Main Menu scene frame (scenes/main_menu, probed into
+   fixtures/scenes.probes.jsonl) and its 9 colour shifts
+   (fixtures/main_menu.shifted.probes.jsonl), plus console A's redacted frames
+   (2026-12-05, images/ride, each
    redacted to the probed boxes): the main menu on foot, right after a fly and
    riding, in Scarlet (Traditional Chinese) and Violet (English); the overworld
    on the Blueberry bridge with no menu, and the same spot right after Plus,
@@ -11,6 +14,7 @@
 open OUnit2
 open Matchers
 open Sv_readers
+module Scenes = Reader_test_scenes
 
 type travel = Ride_indicator.t = On_foot | Riding [@@deriving show]
 type dialog = Dialog_box.t = No_dialog | Printing | Finished [@@deriving show]
@@ -93,12 +97,72 @@ let headroom _ =
        ~printer:(fun (a, b) -> Printf.sprintf "%d on foot, %d riding" a b)
        (40, 20))
 
+let main_menu_expected =
+  let none = { travel = None; dialog = No_dialog } in
+  [
+    ("auto-heal-card-page-2", none);
+    ("auto-heal-card-page-3", none);
+    ("main-menu-dark-background", menu On_foot);
+    ("main-menu-on-options", none);
+    ("main-menu-on-save", none);
+    ("main-menu", menu Riding);
+    ("menu-bag-over-sky", none);
+    ("menu-party-card", none);
+    ("save-prompt-on-yes", { none with dialog = Printing });
+    ("save-yes-no", { travel = Some On_foot; dialog = Printing });
+    ("saved-message", { none with dialog = Finished });
+    ("saving", { none with dialog = Printing });
+  ]
+
+let load_scenes () =
+  match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> assert_failure msg
+
+let main_menu_theme _ =
+  let frames = load_scenes () in
+  let check (frame : Scenes.scene_frame) want =
+    let got = reading frame.probes in
+    if got = want then Ok ()
+    else
+      Error
+        (Printf.sprintf "expected %s, got %s" (show_reading want)
+           (show_reading got))
+  in
+  match
+    Scenes.check_theme ~theme:"main_menu" ~frames ~expected:main_menu_expected
+      ~check
+  with
+  | Ok () -> ()
+  | Error errs ->
+      assert_failure
+        (String.concat "\n" (List.map Scenes.format_theme_error errs))
+
+let main_menu_shifted = fixture "main_menu.shifted"
+
+let every_main_menu_shifted _ =
+  assert_that
+    (List.length main_menu_shifted)
+    (equal_to ~printer:string_of_int (9 * List.length main_menu_expected))
+
+let main_menu_shifted_case (path, probes) =
+  path >:: fun _ ->
+  let name = frame_name path in
+  match List.assoc_opt name main_menu_expected with
+  | None -> assert_failure ("no expectation for " ^ name)
+  | Some want ->
+      assert_that (reading probes) (equal_to ~printer:show_reading want)
+
 let () =
   run_test_tt_main
     ("SV ride indicator"
     >::: [
+           "main_menu theme expectations" >:: main_menu_theme;
+           "every main_menu scene frame shifted 9 ways"
+           >:: every_main_menu_shifted;
            "every frame has an expectation" >:: every_frame_expected;
            "every frame shifted 9 ways" >:: every_frame_shifted;
            "headroom" >:: headroom;
          ]
+         @ List.map main_menu_shifted_case main_menu_shifted
          @ List.map case frames @ List.map case shifted)

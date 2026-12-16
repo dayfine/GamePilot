@@ -7,6 +7,7 @@ type t =
   | Fossil_scientist
   | Eevee_ball
   | Lapras_gift
+  | Starter_ball
 
 let names =
   [
@@ -15,6 +16,7 @@ let names =
     (Fossil_scientist, "fossil_scientist");
     (Eevee_ball, "eevee_ball");
     (Lapras_gift, "lapras_gift");
+    (Starter_ball, "starter_ball");
   ]
 
 let to_string d = List.assoc d names
@@ -90,12 +92,24 @@ let eevee_shape =
     min_wait_ms = 0;
   }
 
+(* The starter ball's (PokemonFRLG_BlindNavigation.cpp): two A presses, the
+   wait on "...really quite energetic!", the timed A released 5800 ms, then B
+   2500 ms past the nickname and 5000 ms past the rival's choice. *)
+let starter_shape =
+  {
+    prize_shape with
+    final_release_ms = 5800;
+    mash_ms = 7500;
+    fixed_duration_ms = 7200;
+  }
+
 let shape_of = function
   | Prize_counter -> prize_shape
   | Dojo_ball -> dojo_shape
   | Fossil_scientist -> fossil_shape
   | Eevee_ball -> eevee_shape
   | Lapras_gift -> lapras_shape
+  | Starter_ball -> starter_shape
 
 let fixed_duration_ms d = (shape_of d).fixed_duration_ms
 let min_wait_ms d = (shape_of d).min_wait_ms
@@ -163,3 +177,4 @@ let press_sequence : t -> Frlg_rng.Switch_rng_calibration.press_sequence =
   | Fossil_scientist -> Gift_fossil
   | Eevee_ball -> Gift_eevee
   | Lapras_gift -> Gift_lapras
+  | Starter_ball -> Gift_starter
