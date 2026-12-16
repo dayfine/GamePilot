@@ -28,9 +28,7 @@ let decode_stick ~where = function
 let stick_opt ~where args =
   match List.assoc_opt "stick" args with
   | None -> Ok None
-  | Some v ->
-      let+ pair = decode_stick ~where v in
-      Some pair
+  | Some v -> Result.map Option.some (decode_stick ~where v)
 
 (* The ends by an objective's marker (and a Titan's battle): no mode or
    stick. *)
@@ -225,7 +223,7 @@ let walk_fields =
     "legs route sticks timed_sticks by recenter map start start_unread \
      dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
      stay_centred steer dodge_pokemon follow arrive_x_px lanes rim no_dialog \
-     keyframe"
+     keyframe keyframe_steer"
 
 (* What a walk's travel and end allow together. *)
 let check_by_until ~where ~by ~until path =
@@ -274,7 +272,7 @@ let walk ~where args =
   let* lanes = Dodge_pokemon_decode.lanes ~where args ~wild path in
   let* rim = Dodge_pokemon_decode.rim ~where args ~lanes in
   let* no_dialog = Dodge_pokemon_decode.no_dialog ~where args ~wild path in
-  let* keyframe = Keyframe_decode.walk_keyframe ~where args ~wild path in
+  let* keyframe, keyframe_steer = Keyframe_decode.walk ~where args ~wild path in
   let* () = check_by_until ~where ~by ~until path in
   let* () = Route_path_decode.check_ride ~where args ~by path in
   let* () = Route_path_decode.check_steady ~where ~by path in
@@ -297,4 +295,5 @@ let walk ~where args =
     rim;
     no_dialog;
     keyframe;
+    keyframe_steer;
   }

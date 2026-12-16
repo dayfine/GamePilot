@@ -34,6 +34,10 @@ type state = {
   tap_ready_at : float;  (** no tap judged before *)
   blind_until : float;  (** no sighting placed before: the camera swings *)
   fled_at : float option;  (** when the last battle was fled *)
+  played_ms : int;  (** the recording's ms played before the batch *)
+  steered : bool;  (** whether [tap] is a key-frame steering tap *)
+  steered_on : Sv_rules.Keyframe_gate.hit list option;
+      (** the key-frame reading the last steering tap answered *)
 }
 (** A wide-gap walk between batches. *)
 
@@ -47,6 +51,14 @@ type setup = {
   streak : Sv_rules.Keyframe_gate.streak ref;
       (** the gate's readings in a row, kept across batches *)
   yaw : Sv_rules.camera_yaw;  (** how the right stick turns the camera *)
+  steer : Sv_rules.Keyframe_steer.t option;
+      (** waypoint key frames the camera is kept on; their fits follow the
+          gate's in [seen.keyframe] ({!Sv_rules.Keyframe_steer.probe_gate}) *)
+  total_ms : int;  (** the recording's length *)
+  recording : Sv_rules.Walk_args.stick_move list;  (** the whole recording *)
+  steer_reached : int ref;
+      (** the latest waypoint whose fit has held, kept across batches; -1 before
+          the first *)
 }
 (** The walk's options: Pokémon avoidance, ground lanes along a rim, a followed
     landmark, the x past which that landmark ends the walk, and a key-frame gate
@@ -60,9 +72,14 @@ type watch = {
   mutable tap : Walk_camera_taps.tap option;
   mutable ground : Sv_readers.Ground_ahead.t option;
   mutable arrived : bool;
+  mutable steer :
+    (Sv_rules.Keyframe_steer.correction * Sv_rules.Keyframe_gate.hit list)
+    option;
+      (** the steering tap's reading, when [tap] is one *)
 }
 (** What a batch's frames add up to: the walk's place off its line, the turn and
-    tap the last frame asked for, and whether the walk arrived: the followed
+    tap the last frame asked for (toward the followed landmark, or back onto the
+    waypoint key frames' heading), and whether the walk arrived: the followed
     landmark showed past [arrive_x_px], or the key-frame gate held. *)
 
 val still : float
@@ -71,17 +88,26 @@ val still : float
 val presses : float -> Sv_rules.Walk_args.stick_move list -> Wire.command list
 (** The moves turned by this many degrees, as presses. *)
 
+val turned : setup -> Sv_rules.Keyframe_steer.turned
+(** The recording's own camera turn between two of its ms. *)
+
+val recording_ms : state -> start:float -> t_ms:float -> float
+(** The recording's ms at [t_ms] of a batch sent at [start]: the way made along
+    the line, as the batch's time left is reckoned. *)
+
 val on_frame :
   setup ->
   watch ->
   start:float ->
   state:state ->
+  pose_moves:Sv_rules.Walk_args.stick_move list ->
   Sv_rules.Walk_args.stick_move list ->
   t_ms:float ->
   seen ->
   bool
 (** A frame of a batch sent at [start]: [watch] updated, and whether to stop the
-    batch for another turn or tap. *)
+    batch for another turn or tap. The walk's pose turns with [pose_moves]'
+    right stick: the batch's moves less a steering tap. *)
 
 val turn_text : watch -> left:int -> at_ms:float -> string
 (** The turn the watch asks for, for the log. *)

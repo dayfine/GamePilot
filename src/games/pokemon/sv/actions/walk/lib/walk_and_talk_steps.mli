@@ -235,7 +235,9 @@ val dodge_sticks_steps :
   unit ->
   Dodge_sticks.game_steps
 (** A wide-gap piece's steps: the battle menu and the meadow's Pokémon raced
-    together, a battle met as the walk's [wild] says. *)
+    together, a battle met as the walk's [wild] says. [keyframe] holds every
+    picture the walk's key-frame probe matches
+    ({!Sv_rules.Keyframe_steer.probe_gate}). *)
 
 val timed_sticks_steps :
   game_steps ->

@@ -128,6 +128,24 @@ type keyframe_gate = Sv_rules.Keyframe_gate.t = {
 }
 [@@deriving show]
 
+type keyframe_waypoint = Sv_rules.Keyframe_steer.waypoint = {
+  image : string;
+  min_inliers : int;
+  scale : keyframe_window option;
+  from_ms : int;
+  until_ms : int;
+  heading_deg : float * float;
+  tolerance_deg : float;
+  hold_until_next : bool;
+}
+[@@deriving show]
+
+type keyframe_steer = Sv_rules.Keyframe_steer.t = {
+  waypoints : keyframe_waypoint list;
+  reaim : bool;
+}
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
@@ -143,6 +161,7 @@ type walk = Sv_rules.Walk_args.t = {
   rim : float;
   no_dialog : bool;
   keyframe : keyframe_gate option;
+  keyframe_steer : keyframe_steer option;
 }
 [@@deriving test_matcher, show]
 
@@ -469,7 +488,7 @@ let nemona_walk _ =
              ~lanes:(equal_to ~printer:string_of_bool false)
              ~rim:(equal_to ~printer:string_of_float 0.)
              ~no_dialog:(equal_to ~printer:string_of_bool false)
-             ~keyframe:is_none)))
+             ~keyframe:is_none ~keyframe_steer:is_none)))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)

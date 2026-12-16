@@ -243,6 +243,11 @@ type t = {
       (** A plan's ["end": "keyframe"] with its gate, on timed sticks with
           ["wild": "flee_and_go"]: the walk stops once the gate holds, and fails
           [keyframe_not_reached] if the sticks run out first. *)
+  keyframe_steer : Keyframe_steer.t option;
+      (** A plan's ["keyframe_steer"] on timed sticks with
+          ["wild": "flee_and_go"]: the camera tapped back onto the heading its
+          waypoint key frames want while the sticks play, and after a fled
+          battle turned to the nearest one. GamePilot's own. *)
 }
 (** A walk event's args. *)
 

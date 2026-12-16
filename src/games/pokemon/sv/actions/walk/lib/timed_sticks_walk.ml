@@ -38,15 +38,19 @@ let timed steps ~name ~by ~until ~wild ~no_dialog =
   else s
 
 let play steps ~name ~by ~until ~wild ~dodge_pokemon ?(lanes = false)
-    ?(rim = 0.) ?(no_dialog = false) ?follow ?arrive_x_px ?keyframe moves =
+    ?(rim = 0.) ?(no_dialog = false) ?follow ?arrive_x_px ?keyframe ?steer moves
+    =
   match (wild : Walk.wild) with
   | Fight None -> blind steps moves
   | Flee_and_go
     when dodge_pokemon || lanes || Option.is_some follow
-         || Option.is_some keyframe ->
+         || Option.is_some keyframe || Option.is_some steer ->
+      let probe = Sv_rules.Keyframe_steer.probe_gate keyframe steer in
       Dodge_sticks.play
-        (gap steps ~name ~by ~until ~wild ~lanes ~no_dialog ?follow ?keyframe ())
-        ~gap:dodge_pokemon ~lanes ~rim ?follow ?arrive_x_px ?keyframe moves
+        (gap steps ~name ~by ~until ~wild ~lanes ~no_dialog ?follow
+           ?keyframe:probe ())
+        ~gap:dodge_pokemon ~lanes ~rim ?follow ?arrive_x_px ?keyframe ?steer
+        moves
   | Flee_and_go ->
       Timed_sticks.play (timed steps ~name ~by ~until ~wild ~no_dialog) moves
   | Fight (Some _) | Flee | Abort ->

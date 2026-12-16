@@ -101,6 +101,7 @@ let fake ?battle_at ?(marks = fun _ -> []) ?(curious = fun _ -> [])
       race;
       check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Battle_over);
       reaim_after_flee = reaim;
+      reaim_keyframe = (fun _ ~turned:_ ~at_ms:_ -> Ok ());
       now = (fun () -> !clock);
       failed =
         (fun code detail ->
