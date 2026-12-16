@@ -75,6 +75,15 @@ type game = {
       (** [None] while none of its HOME tiles was measured. *)
 }
 
+(** How many consoles a program drives concurrently. *)
+type console_spec =
+  | Single  (** Standard single-console program. *)
+  | Multi of {
+      min_consoles : int;  (** Minimum number of consoles required. *)
+      max_consoles : int;  (** Maximum number of consoles supported. *)
+      roles : string list;  (** Ordered role labels for each console slot. *)
+    }  (** Multi-console program driving multiple consoles together. *)
+
 type t = {
   id : string;  (** [<game>.<program>]: ["frlg.mail_glitch"]. *)
   game : game;
@@ -97,6 +106,8 @@ type t = {
   console_states :
     first_checkpoint:string option -> Run_options.t -> Console_state.endpoints;
       (** Entry and exit console states for static sequence-handoff checks. *)
+  consoles : console_spec;
+      (** Whether this program drives one console or several together. *)
 }
 
 val games : game list
@@ -116,6 +127,28 @@ val lab_game_of_env : unit -> (game * switch, string) result
 
 val all : t list
 (** By game, then group, then name. *)
+
+val make :
+  id:string ->
+  game:game ->
+  name:string ->
+  category:category ->
+  description:string ->
+  doc:string ->
+  ?checkpoints:string ->
+  backends:backend list ->
+  viewport:viewport ->
+  rules:rules ->
+  ?options:Run_options.declared list ->
+  ?console_states:
+    (first_checkpoint:string option -> Run_options.t -> Console_state.endpoints) ->
+  ?consoles:console_spec ->
+  unit ->
+  t
+(** Builds a program descriptor with defaults for optional fields
+    ([checkpoints = None], [options = []], [console_states = in_game_states],
+    [consoles = Single]). Prefer {!make} over record literals so adding future
+    optional fields touches one place. *)
 
 val short_id : t -> string
 (** The part of {!t.id} after [<game>.] (["mail_glitch"] for

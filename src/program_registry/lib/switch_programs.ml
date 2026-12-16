@@ -30,20 +30,14 @@ let delete_save_states ~first_checkpoint:_ options : Console_state.endpoints =
   { starts_on = Any; leaves }
 
 let delete_save ~games =
-  {
-    id = "switch.delete-save";
-    game;
-    name = "Delete Save Data";
-    category = System;
-    description =
-      "Deletes one game's save data from System Settings and returns to HOME.";
-    doc = "docs/guide/switch/delete-save.md";
-    checkpoints = Some "src/games/switch/programs/delete_save/plans";
-    backends = [ Switch ];
-    viewport = Native;
-    rules = Switch_delete_save;
-    options = [ game_option games ];
-    console_states = delete_save_states;
-  }
+  Descriptor.make ~id:"switch.delete-save" ~game ~name:"Delete Save Data"
+    ~category:System
+    ~description:
+      "Deletes one game's save data from System Settings and returns to HOME."
+    ~doc:"docs/guide/switch/delete-save.md"
+    ~checkpoints:"src/games/switch/programs/delete_save/plans"
+    ~backends:[ Switch ] ~viewport:Native ~rules:Switch_delete_save
+    ~options:[ game_option games ]
+    ~console_states:delete_save_states ()
 
 let all ~games = [ delete_save ~games ]

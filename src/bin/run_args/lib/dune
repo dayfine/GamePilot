@@ -1,3 +1,4 @@
 (library
  (name run_args)
- (public_name gamepilot.run_args))
+ (public_name gamepilot.run_args)
+ (libraries gamepilot.program_registry gamepilot.run_options))

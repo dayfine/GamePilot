@@ -30,20 +30,10 @@ let game =
   }
 
 let program ~id ~name ~category ~description ~dir ~backends ?(options = []) () =
-  {
-    id;
-    game;
-    name;
-    category;
-    description;
-    doc = "docs/guide/frlg/" ^ dir ^ ".md";
-    checkpoints = Some ("src/games/pokemon/frlg/programs/" ^ dir ^ "/plans");
-    backends;
-    viewport = Nso_gba;
-    rules = Pokemon_grid;
-    options;
-    console_states = in_game_states;
-  }
+  Descriptor.make ~id ~game ~name ~category ~description
+    ~doc:("docs/guide/frlg/" ^ dir ^ ".md")
+    ~checkpoints:("src/games/pokemon/frlg/programs/" ^ dir ^ "/plans")
+    ~backends ~viewport:Nso_gba ~rules:Pokemon_grid ~options ()
 
 let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared
     =

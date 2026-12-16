@@ -12,21 +12,13 @@ let game =
   }
 
 let autostory =
-  {
-    id = "swsh.autostory";
-    game;
-    name = "AutoStory";
-    category = Story;
-    description =
+  Descriptor.make ~id:"swsh.autostory" ~game ~name:"AutoStory" ~category:Story
+    ~description:
       "Plays the Sword and Shield story checkpoint by checkpoint to unlock the \
-       Crown Tundra DLC.";
-    doc = "docs/guide/swsh/autostory.md";
-    checkpoints = Some "src/games/pokemon/swsh/programs/autostory/plans";
-    backends = [ Switch ];
-    viewport = Native;
-    rules = Swsh_story;
-    options = Swsh_actions.New_game_choices.decls;
-    console_states = in_game_states;
-  }
+       Crown Tundra DLC."
+    ~doc:"docs/guide/swsh/autostory.md"
+    ~checkpoints:"src/games/pokemon/swsh/programs/autostory/plans"
+    ~backends:[ Switch ] ~viewport:Native ~rules:Swsh_story
+    ~options:Swsh_actions.New_game_choices.decls ()
 
 let all = [ autostory ]

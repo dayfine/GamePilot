@@ -40,3 +40,7 @@ val command_line : t -> string
 
 val old_command_notice : string -> t -> string
 (** The line an old command prints on stderr: its [gamepilot run] form. *)
+
+module Multi_console_flags = Multi_console_flags
+(** Multi-console CLI flags ([--consoles], [--mgba-ports], [--slot-options]) and
+    validation against {!Program_registry.console_spec}. *)

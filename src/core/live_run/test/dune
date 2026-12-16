@@ -148,3 +148,30 @@
  (flags
   (:standard -open Live_run))
  (libraries unix ounit2 matchers gamepilot.live_run))
+
+(test
+ (name test_multi_hold)
+ (modules test_multi_hold)
+ (flags
+  (:standard -open Live_run))
+ (libraries
+  ounit2
+  matchers
+  threads
+  gamepilot.live_run
+  gamepilot.console_claim
+  gamepilot.console_config))
+
+(test
+ (name test_multi_console_run)
+ (modules test_multi_console_run)
+ (flags
+  (:standard -open Live_run))
+ (libraries
+  ounit2
+  matchers
+  threads
+  unix
+  gamepilot.live_run
+  gamepilot.multi_console
+  gamepilot.console_claim))

@@ -41,6 +41,10 @@ type game = {
   switch : switch option;
 }
 
+type console_spec =
+  | Single
+  | Multi of { min_consoles : int; max_consoles : int; roles : string list }
+
 type t = {
   id : string;
   game : game;
@@ -55,10 +59,30 @@ type t = {
   options : Run_options.declared list;
   console_states :
     first_checkpoint:string option -> Run_options.t -> Console_state.endpoints;
+  consoles : console_spec;
 }
 
 let in_game_states ~first_checkpoint:_ _ : Console_state.endpoints =
   { starts_on = In_game; leaves = In_game }
+
+let make ~id ~game ~name ~category ~description ~doc ?checkpoints ~backends
+    ~viewport ~rules ?(options = []) ?(console_states = in_game_states)
+    ?(consoles = Single) () =
+  {
+    id;
+    game;
+    name;
+    category;
+    description;
+    doc;
+    checkpoints;
+    backends;
+    viewport;
+    rules;
+    options;
+    console_states;
+    consoles;
+  }
 
 let category_name = function
   | Testing -> "Testing"
