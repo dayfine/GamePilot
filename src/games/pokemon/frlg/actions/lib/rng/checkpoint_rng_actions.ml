@@ -61,13 +61,8 @@ let no_console =
 let console_calibration ~apply ~press_sequence plan console_id =
   let now_s = Frlg_rng.Switch_rng_calibration.wall_clock_s () in
   let persistence saved_entry =
-    {
-      Rng_miss_calibration.path = None;
-      console_id;
-      press_sequence;
-      saved_entry;
-      now_s;
-    }
+    Rng_miss_calibration.persistence ?saved_entry ~console_id ~press_sequence
+      ~now_s ()
   in
   let calibrated entry =
     ( Option.fold ~none:plan ~some:(fun e -> apply e plan) entry,

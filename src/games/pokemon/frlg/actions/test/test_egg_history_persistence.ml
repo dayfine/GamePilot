@@ -27,14 +27,9 @@ let held_hist : EH.t =
     held = { entries = [ (c1, { seed = 0x1234; advance = 1002 }) ] };
   }
 
-let persistence ?path ?saved_entry () : Rng_miss_calibration.persistence =
-  {
-    path;
-    console_id = "console-b";
-    press_sequence = Wild;
-    saved_entry;
-    now_s = 0.0;
-  }
+let persistence ?path ?saved_entry () =
+  Rng_miss_calibration.persistence ?path ?saved_entry ~console_id:"console-b"
+    ~press_sequence:Wild ~now_s:0.0 ()
 
 let place = P.make (persistence ()) egg
 
