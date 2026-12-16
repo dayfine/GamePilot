@@ -23,6 +23,9 @@ type t =
   | Gift_lapras
       (** The ["gift_rng"] action's Silph Co. Lapras employee (["gift_lapras"]).
       *)
+  | Gift_starter
+      (** The ["gift_rng"] action's starter ball in Oak's lab
+          (["gift_starter"]). *)
   | Static_talk
       (** The ["static_rng"] action's ["talk"] trigger: talking to the Pokémon
           from a Start menu hold (["static_talk"]). *)
@@ -49,8 +52,8 @@ val wild : super_rod:bool -> t
 val name : t -> string
 (** The sequence's key in the calibration file: ["wild"], ["super_rod"],
     ["gift"], ["gift_dojo"], ["gift_fossil"], ["gift_eevee"], ["gift_lapras"],
-    ["static_talk"], ["static_poke_flute"], ["static_walk_up"],
-    ["static_talk_then_a"] or ["roamer"]. *)
+    ["gift_starter"], ["static_talk"], ["static_poke_flute"],
+    ["static_walk_up"], ["static_talk_then_a"] or ["roamer"]. *)
 
 val of_name : string -> t option
 (** The sequence of this key; [None] for any other word. *)
