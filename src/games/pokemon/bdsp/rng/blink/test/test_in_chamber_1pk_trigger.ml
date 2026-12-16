@@ -101,13 +101,14 @@ let test_end_to_end_legendary ~target_id ~base_state ~start_advance ~true_period
     }
   in
   let expected_plan =
-    match SRT.plan trig_cfg anchor with
+    match SRT.plan trig_cfg (SRT.Chamber_1pk anchor) with
     | Ok p -> p
     | Error msg -> fail (target_id ^ " plan failed: " ^ msg)
   in
   let trig_res, trig_stats =
     run_with_frames ~frames:[||] ~injected_gaps:[]
-      ~start_t_ms:anchor.anchor_time_ms (fun () -> SRT.run trig_cfg anchor)
+      ~start_t_ms:anchor.anchor_time_ms (fun () ->
+        SRT.run trig_cfg (SRT.Chamber_1pk anchor))
   in
   match trig_res with
   | Error msg -> fail (target_id ^ " trigger failed: " ^ msg)
@@ -303,7 +304,7 @@ let verify_live_groudon_plan ~label ~base_state ~anchor_advance ~tick_seconds
   let trig_cfg =
     SRT.default_config ~target ~accept:(fun p -> p.SE.shiny <> SE.Not_shiny)
   in
-  match SRT.plan trig_cfg anchor with
+  match SRT.plan trig_cfg (SRT.Chamber_1pk anchor) with
   | Error msg -> fail (label ^ ": plan failed: " ^ msg)
   | Ok plan ->
       let pk = plan.hit.pokemon in

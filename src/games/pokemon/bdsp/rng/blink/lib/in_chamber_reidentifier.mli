@@ -1,9 +1,8 @@
 (** In-chamber [1PK] (1 player + 1 spawned 3D Pokemon model) state
     re-identification from player eye blinks.
 
-    Implements [docs/design/bdsp/BDSP-Static-Legendary-RNG.md] (§1.3,
-    dayfine/Arduino-Source#782), extending upstream
-    [PokemonBDSP_StateReidentifier.{h,cpp}]. *)
+    Implements [docs/design/bdsp/BDSP-Static-Legendary-RNG.md] (section 3.3),
+    extending upstream [PokemonBDSP_StateReidentifier.{h,cpp}]. *)
 
 type search_bounds = {
   search_min : int;  (** Lowest candidate advance for the first blink. *)

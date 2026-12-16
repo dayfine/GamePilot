@@ -226,7 +226,8 @@ let run_final ~log ~wall_now_ms ~(on_phase : phase_cb) ~prepare_for_trigger tcfg
     (Printf.sprintf "Triggering adv=%d on the %s model." p.hit.advances
        (Bdsp_blink_rng.Static_trigger_model.to_string p.model));
   prepare_for_trigger ();
-  Bdsp_blink_rng.Static_rng_trigger.run ~log tcfg anchor
+  Bdsp_blink_rng.Static_rng_trigger.run ~log tcfg
+    (Bdsp_blink_rng.Static_rng_trigger.Chamber_1pk anchor)
 
 let log_reset_fallback ~log ~error (p : Bdsp_blink_rng.Static_rng_trigger.plan)
     =
@@ -248,7 +249,7 @@ let far_reset_plan ~log ~error (tcfg : Bdsp_blink_rng.Static_rng_trigger.config)
   match
     Bdsp_blink_rng.Static_rng_trigger.plan
       (Final_press_plan.reset_config tcfg)
-      anchor
+      (Bdsp_blink_rng.Static_rng_trigger.Chamber_1pk anchor)
   with
   | Ok p when far p ->
       log_reset_fallback ~log ~error p;
@@ -257,7 +258,9 @@ let far_reset_plan ~log ~error (tcfg : Bdsp_blink_rng.Static_rng_trigger.config)
 
 let initial_plan ~log (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) anchor =
   match
-    (Bdsp_blink_rng.Static_rng_trigger.plan tcfg anchor, tcfg.trigger_model)
+    ( Bdsp_blink_rng.Static_rng_trigger.plan tcfg
+        (Bdsp_blink_rng.Static_rng_trigger.Chamber_1pk anchor),
+      tcfg.trigger_model )
   with
   | Ok p, _ -> Ok p
   | Error error, Continuous -> far_reset_plan ~log ~error tcfg anchor

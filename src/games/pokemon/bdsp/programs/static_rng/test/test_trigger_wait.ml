@@ -32,7 +32,7 @@ let anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor =
 
 let tcfg =
   SRT.default_config
-    ~target:(Option.get (Bdsp_rng.Static_targets.find "dialga"))
+    ~target:(Option.get (Bdsp_rng.Static_targets.find "kyogre"))
     ~accept:(fun p -> p.shiny <> Bdsp_rng.Static_encounter.Not_shiny)
 
 let with_clock = Fake_trigger_clock.with_clock
@@ -66,7 +66,11 @@ let record updates ~phase ?target:_ ?(countdowns = []) () =
 let reanchor_lead_ms = 240_000.
 
 let () =
-  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  let p0 =
+    match SRT.plan tcfg (SRT.Chamber_1pk anchor) with
+    | Ok p -> p
+    | Error e -> fail e
+  in
   let reanchor_stop = p0.open_t_ms -. reanchor_lead_ms in
   let start = anchor.anchor_time_ms in
   (* The wait ends on the first 500 ms tick at or after the re-anchor start. *)
@@ -77,7 +81,11 @@ let () =
   let anchor2 =
     { anchor with anchor_time_ms = anchor.anchor_time_ms +. 7_000. }
   in
-  let p2 = match SRT.plan tcfg anchor2 with Ok p -> p | Error e -> fail e in
+  let p2 =
+    match SRT.plan tcfg (SRT.Chamber_1pk anchor2) with
+    | Ok p -> p
+    | Error e -> fail e
+  in
   let result =
     with_clock ~t0:start (fun () ->
         TW.run
@@ -122,11 +130,13 @@ let () =
   let anchor2 =
     { anchor with anchor_time_ms = anchor.anchor_time_ms +. 7_000. }
   in
-  (match SRT.plan continuous anchor2 with
+  (match SRT.plan continuous (SRT.Chamber_1pk anchor2) with
   | Ok _ -> fail "continuous should find no confirm from the final anchor"
   | Error _ -> ());
   let expected =
-    match SRT.plan reset anchor2 with Ok p -> p | Error e -> fail e
+    match SRT.plan reset (SRT.Chamber_1pk anchor2) with
+    | Ok p -> p
+    | Error e -> fail e
   in
   let logs = ref [] in
   let timed_logs = ref [] in
@@ -178,13 +188,14 @@ let () =
 (* max_advance caps the in-chamber search: a cap just short of the first
    plan's target leaves nothing to plan, and a cap at it keeps the plan. *)
 let () =
+  let wrapped = SRT.Chamber_1pk anchor in
   let capped cap =
     { tcfg with search = { tcfg.search with max_target_advance = Some cap } }
   in
-  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  let p0 = match SRT.plan tcfg wrapped with Ok p -> p | Error e -> fail e in
   check "cap below the first target plans nothing"
-    (Result.is_error (SRT.plan (capped (p0.hit.advances - 1)) anchor));
-  match SRT.plan (capped p0.hit.advances) anchor with
+    (Result.is_error (SRT.plan (capped (p0.hit.advances - 1)) wrapped));
+  match SRT.plan (capped p0.hit.advances) wrapped with
   | Ok p -> check "cap at the target keeps it" (p.hit.advances = p0.hit.advances)
   | Error e -> fail e
 
@@ -192,7 +203,11 @@ let () =
    pick a later advance. Uncapped it does; capped at the first target, it plans
    nothing, the attempt misses and no press is sent. *)
 let () =
-  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  let p0 =
+    match SRT.plan tcfg (SRT.Chamber_1pk anchor) with
+    | Ok p -> p
+    | Error e -> fail e
+  in
   let anchor2 =
     {
       anchor with

@@ -130,7 +130,9 @@ let config_of ?(model = STM.Reset) (f : fixture) =
   }
 
 let plan_or_fail label cfg anchor =
-  match SRT.plan cfg anchor with Ok p -> p | Error e -> fail (label ^ ": " ^ e)
+  match SRT.plan cfg (SRT.Chamber_1pk anchor) with
+  | Ok p -> p
+  | Error e -> fail (label ^ ": " ^ e)
 
 let counts_or_fail label (p : SRT.plan) =
   match p.confirm_counts with
@@ -208,7 +210,7 @@ let test_continuous_plans () =
   List.iter
     (fun f ->
       let cfg = config_of ~model:STM.Continuous f in
-      let anchor = anchor_of f in
+      let anchor = SRT.Chamber_1pk (anchor_of f) in
       match (SRT.plan cfg anchor, SRT.plan cfg anchor) with
       | Error e1, Error e2 -> check (f.name ^ ": same error") (e1 = e2)
       | Ok p, Ok p2 ->
