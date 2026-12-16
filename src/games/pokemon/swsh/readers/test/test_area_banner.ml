@@ -1,7 +1,7 @@
-(* Tests SwSh's area-name banner reader on run frames
-   (fixtures/area_banner.probes.jsonl): <area>-<n> frames show the settled
-   banner of that area, not-* frames show no banner, or one sliding in or
-   fading out. Every frame shifted in colour as another capture card might
+(* Tests SwSh's area-name banner reader on run frames (scenes/area_banner,
+   probed into fixtures/scenes.probes.jsonl): <area>-<n> frames show the
+   settled banner of that area, not-* frames show no banner, or one sliding in
+   or fading out. Every frame shifted in colour as another capture card might
    show it (fixtures/area_banner.shifted.probes.jsonl, named <shift>/<frame>)
    reads the same, and the headroom test prints how far the frames sit from
    each limit. *)
@@ -9,59 +9,108 @@
 open OUnit2
 open Matchers
 open Swsh_readers
+module Scenes = Reader_test_scenes
 
 let fixture name =
   Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
 
-let frame_name path = Filename.remove_extension (Filename.basename path)
-let frames = fixture "area_banner"
+let load_scenes () =
+  match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> assert_failure msg
+
+let scenes = load_scenes ()
+let theme_frames = (Scenes.theme_frames ~theme:"area_banner" scenes).in_theme
 let shifted = fixture "area_banner.shifted"
 let shifts = 9
 let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
+let frame_name path = Filename.remove_extension (Filename.basename path)
 
-let slug name =
-  String.map (fun c -> if c = ' ' then '-' else c) (String.lowercase_ascii name)
+let expected : (string * string option) list =
+  [
+    ("bridge-field-1", Some "Bridge Field");
+    ("bridge-field-2", Some "Bridge Field");
+    ("bridge-field-3", Some "Bridge Field");
+    ("bridge-field-4", Some "Bridge Field");
+    ("dusty-bowl-1", Some "Dusty Bowl");
+    ("dusty-bowl-2", Some "Dusty Bowl");
+    ("dusty-bowl-3", Some "Dusty Bowl");
+    ("motostoke-riverbank-1", Some "Motostoke Riverbank");
+    ("motostoke-riverbank-2", Some "Motostoke Riverbank");
+    ("motostoke-riverbank-3", Some "Motostoke Riverbank");
+    ("north-lake-miloch-1", Some "North Lake Miloch");
+    ("north-lake-miloch-2", Some "North Lake Miloch");
+    ("north-lake-miloch-3", Some "North Lake Miloch");
+    ("not-fading-out", None);
+    ("not-fading-out-dark", None);
+    ("not-red-dialog", None);
+    ("not-riverbank-night", None);
+    ("not-sliding-in", None);
+    ("not-wild-area-grass", None);
+    ("stony-wilderness-1", Some "Stony Wilderness");
+    ("stony-wilderness-2", Some "Stony Wilderness");
+    ("stony-wilderness-3", Some "Stony Wilderness");
+    ("wedgehurst-1", Some "Wedgehurst");
+    ("wedgehurst-2", Some "Wedgehurst");
+  ]
 
-(* The area a frame's name gives: its name less the trailing "-<n>". *)
-let expected path =
-  let name = frame_name path in
-  match String.rindex_opt name '-' with
-  | Some i when not (String.starts_with ~prefix:"not-" name) ->
-      let stem = String.sub name 0 i in
-      List.find_map
-        (fun (area, _) -> if slug area = stem then Some area else None)
-        Area_banner.measured
-  | _ -> None
-
+let expected_of path = List.assoc (frame_name path) expected
 let printer = function Some s -> s | None -> "none"
 
-let case (path, probes) =
+let check_frame (frame : Scenes.scene_frame) want =
+  let m = measurements frame.probes in
+  let got = Area_banner.area m in
+  if got <> want then
+    Error
+      (Printf.sprintf "expected %s, got %s (shown %b, %s)" (printer want)
+         (printer got) (Area_banner.shown m)
+         (match Area_banner.read m with
+         | Some s -> Area_banner.signature_to_string s
+         | None -> "no signature"))
+  else if want = None && Option.is_some (Area_banner.read m) then
+    Error "expected no banner signature"
+  else Ok ()
+
+let area_banner_theme _ =
+  match
+    Scenes.check_theme ~theme:"area_banner" ~frames:scenes ~expected
+      ~check:check_frame
+  with
+  | Ok () -> ()
+  | Error errs ->
+      assert_failure
+        (String.concat "\n" (List.map Scenes.format_theme_error errs))
+
+let shifted_case (path, probes) =
   path >:: fun _ ->
   let m = measurements probes in
+  let want = expected_of path in
   let why =
     Printf.sprintf "%s (shown %b, %s)" path (Area_banner.shown m)
       (match Area_banner.read m with
       | Some s -> Area_banner.signature_to_string s
       | None -> "no signature")
   in
-  assert_that (Area_banner.area m) (equal_to ~printer ~msg:why (expected path));
-  match expected path with
+  assert_that (Area_banner.area m) (equal_to ~printer ~msg:why want);
+  match want with
   | Some _ -> ()
   | None ->
       assert_that
         (Option.is_some (Area_banner.read m))
         (equal_to ~printer:string_of_bool ~msg:path false)
 
+let all_frames =
+  List.map (fun (f : Scenes.scene_frame) -> (f.path, f.probes)) theme_frames
+  @ shifted
+
 let counts _ =
-  let positives =
-    List.filter (fun (p, _) -> Option.is_some (expected p)) frames
-  in
+  let positives = List.filter (fun (_, want) -> Option.is_some want) expected in
   assert_that (List.length positives) (equal_to ~printer:string_of_int 18);
   assert_that
-    (List.length frames - List.length positives)
-    (equal_to ~printer:string_of_int 11);
+    (List.length expected - List.length positives)
+    (equal_to ~printer:string_of_int 6);
   assert_that (List.length shifted)
-    (equal_to ~printer:string_of_int (shifts * List.length frames))
+    (equal_to ~printer:string_of_int (shifts * List.length expected))
 
 let shows _ =
   assert_that (Area_banner.shows "Hammerlocke Hills") is_error;
@@ -76,8 +125,8 @@ let shows _ =
              assert_that
                (shows (measurements probes))
                (equal_to ~printer:string_of_bool ~msg:path
-                  (expected path = Some "Bridge Field")))
-           (frames @ shifted))
+                  (expected_of path = Some "Bridge Field")))
+           all_frames)
 
 let gaps (seen : Area_banner.signature) (ref : Area_banner.signature) =
   ( Float.abs (seen.width -. ref.width),
@@ -88,10 +137,10 @@ let gaps (seen : Area_banner.signature) (ref : Area_banner.signature) =
 let signatures =
   List.filter_map
     (fun (path, probes) ->
-      match (expected path, Area_banner.read (measurements probes)) with
+      match (expected_of path, Area_banner.read (measurements probes)) with
       | Some area, Some s -> Some (area, s)
       | _ -> None)
-    (frames @ shifted)
+    all_frames
 
 (* Each area's frames against their own signature (the largest gaps), and
    against every other area's (the smallest: both gaps must stay over a limit
@@ -131,7 +180,7 @@ let stats id pick =
   List.filter_map
     (fun (path, probes) ->
       if pick path then Switch.Box_color.read (measurements probes) id else None)
-    (frames @ shifted)
+    all_frames
 
 let crimson_distance (s : Switch.Box_color.stats) =
   let total = Switch.Solid_color.sum s.mean in
@@ -140,7 +189,7 @@ let crimson_distance (s : Switch.Box_color.stats) =
     { r = 0.64; g = 0.10; b = 0.26 }
 
 let high f l = List.fold_left (fun a s -> Float.max a (f s)) 0. l
-let shown_frame path = Option.is_some (expected path)
+let shown_frame path = Option.is_some (expected_of path)
 
 (* The banner frames' bar and band against the limits of [shown]. *)
 let bar_headroom _ =
@@ -164,9 +213,10 @@ let () =
   run_test_tt_main
     ("SwSh area banner"
     >::: [
+           "area_banner theme expectations" >:: area_banner_theme;
            "positives and negatives" >:: counts;
            "shows" >:: shows;
            "headroom" >:: headroom;
            "bar headroom" >:: bar_headroom;
          ]
-         @ List.map case frames @ List.map case shifted)
+         @ List.map shifted_case shifted)

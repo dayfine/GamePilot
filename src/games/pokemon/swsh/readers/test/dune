@@ -11,8 +11,7 @@
 (test
  (name test_menus)
  (modules test_menus)
- (deps
-  (glob_files fixtures/*.jsonl))
+ (deps fixtures/scenes.probes.jsonl fixtures/menus.shifted.probes.jsonl)
  (libraries
   ounit2
   matchers
@@ -20,6 +19,7 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.swsh_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -30,8 +30,7 @@
 (test
  (name test_wooloo_flock)
  (modules test_wooloo_flock)
- (deps
-  (glob_files fixtures/wooloo*.jsonl))
+ (deps fixtures/scenes.probes.jsonl fixtures/wooloo.shifted.probes.jsonl)
  (libraries
   ounit2
   matchers
@@ -39,32 +38,29 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.swsh_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
  (name test_wooloo_mat)
  (modules test_wooloo_mat)
- (deps
-  (glob_files fixtures/*.jsonl))
+ (deps fixtures/scenes.probes.jsonl)
  (libraries
   ounit2
-  matchers
   gamepilot.effects
   gamepilot.wire
   gamepilot.swsh_readers
-  image_probe_fixtures))
+  gamepilot.reader_test_scenes))
 
 (test
  (name test_hay_bales)
  (modules test_hay_bales)
- (deps
-  (glob_files fixtures/*.jsonl))
+ (deps fixtures/scenes.probes.jsonl)
  (libraries
   ounit2
-  matchers
   gamepilot.effects
   gamepilot.swsh_readers
-  image_probe_fixtures))
+  gamepilot.reader_test_scenes))
 
 (test
  (name test_wooloo_board)
@@ -82,8 +78,7 @@
 (test
  (name test_y_comm_icon)
  (modules test_y_comm_icon)
- (deps
-  (glob_files fixtures/y_comm*.jsonl))
+ (deps fixtures/scenes.probes.jsonl fixtures/y_comm.shifted.probes.jsonl)
  (libraries
   ounit2
   matchers
@@ -91,30 +86,44 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.swsh_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
  (name test_area_banner)
  (modules test_area_banner)
  (deps
-  (glob_files fixtures/area_banner*.jsonl))
+  fixtures/scenes.probes.jsonl
+  fixtures/area_banner.shifted.probes.jsonl)
  (libraries
   ounit2
   matchers
   gamepilot.effects
   gamepilot.switch
   gamepilot.swsh_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
  (name test_cup_lane)
  (modules test_cup_lane)
- (deps
-  (glob_files fixtures/cup_lane*.jsonl))
+ (deps fixtures/scenes.probes.jsonl fixtures/cup_lane.shifted.probes.jsonl)
  (libraries
   ounit2
   matchers
   gamepilot.effects
   gamepilot.switch
   gamepilot.swsh_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
+
+(test
+ (name test_cross_reader_negatives)
+ (modules test_cross_reader_negatives)
+ (deps fixtures/scenes.probes.jsonl)
+ (libraries
+  ounit2
+  gamepilot.effects
+  gamepilot.switch
+  gamepilot.swsh_readers
+  gamepilot.reader_test_scenes))

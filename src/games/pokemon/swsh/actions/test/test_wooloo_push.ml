@@ -208,11 +208,11 @@ let test_start_row_at_the_last_mat _ =
    player's shirt is a Wooloo right ahead of it: push. *)
 let fixture =
   Image_probe_fixtures.read_image_probes
-    "../../readers/test/fixtures/wooloo.probes.jsonl"
+    "../../readers/test/fixtures/scenes.probes.jsonl"
 
 let test_flock_start_frame _ =
   let m : Effects.measurements =
-    { seq = 0; t_ms = 0.; probes = List.assoc "flock-start.jpg" fixture }
+    { seq = 0; t_ms = 0.; probes = List.assoc "wooloo/flock-start.jpg" fixture }
   in
   let player =
     Option.fold ~none:Push.usual_player
