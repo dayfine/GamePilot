@@ -74,7 +74,10 @@ let stick_move = function
 let leg j : Meadow_run.leg option =
   match (text "id" j, Option.map (items "timed_sticks") (field "args" j)) with
   | Some name, Some (_ :: _ as rows) ->
-      Some { name; moves = List.filter_map stick_move rows }
+      let steered =
+        Option.bind (field "args" j) (field "wide_berth") = Some (`Bool true)
+      in
+      Some { name; moves = List.filter_map stick_move rows; steered }
   | _ -> None
 
 let legs_of_json j =

@@ -161,7 +161,8 @@
             ]
           ],
           "wild": "flee_and_go",
-          "no_dialog": true
+          "no_dialog": true,
+          "wide_berth": true
         }
       },
       {

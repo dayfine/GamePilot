@@ -2,7 +2,7 @@ module World = Meadow_world
 module Berth_sticks = Sv_walk.Berth_sticks
 module Walk = Sv_rules.Walk_args
 
-type leg = { name : string; moves : Walk.stick_move list }
+type leg = { name : string; moves : Walk.stick_move list; steered : bool }
 type battle = { at_ms : float; with_ : string; leg : string; seen_before : int }
 
 type outcome = {
@@ -186,7 +186,7 @@ let rec walk_legs r steps = function
   | [] -> None
   | l :: rest -> (
       r.leg <- l.name;
-      match Berth_sticks.play steps ~berth:r.avoid l.moves with
+      match Berth_sticks.play steps ~berth:(r.avoid && l.steered) l.moves with
       | Ok () -> walk_legs r steps rest
       | Error (c : Engine_run.Failure.cause) ->
           Some (l.name ^ ": " ^ c.code ^ " " ^ c.detail))
