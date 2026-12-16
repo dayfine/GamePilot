@@ -254,6 +254,12 @@ the job when the run stops it or the daemon exits. Measured on console A: the da
 as a launchd job, and fails as a child of Claude Code, of a shell script under launchd, or of
 `gamepilot run` under launchd. The daemon already had its own grant on that machine; a first grant for it was not tried.
 
+The daemon's grant is keyed to its code signature. The linker signs it ad hoc, a signature that
+changes with every build, so each rebuild asks for the camera again. Sign it with one local identity
+instead and the grant is given once and kept across rebuilds: make the identity once with
+`sh dev/macos/make_signing_identity.sh`, set `GAMEPILOT_CODESIGN_IDENTITY="GamePilot Local Signing"`
+before configuring `daemon/`, and the build signs `gamepilot_daemon` after linking it.
+
 The other way is to give the starting app the permission (System Settings → Privacy & Security →
 Camera), which holds until that app's identity changes again.
 
