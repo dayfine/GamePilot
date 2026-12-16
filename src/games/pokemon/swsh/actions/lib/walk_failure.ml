@@ -18,4 +18,5 @@ let timed_out endpoint duration_ms =
        (Engine_rules.Stick_endpoint.name endpoint)
        duration_ms)
 
+let no_wall = Failure.cause "walk_no_wall" "legs ran out before reaching a wall"
 let no_legs = Failure.cause ~repeats:true "walk_no_legs" "walk needs a leg"
