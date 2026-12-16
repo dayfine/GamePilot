@@ -23,7 +23,10 @@ let standing ~along ~across ~hits =
     timed = false;
   }
 
-let confirmed track = track.hits >= 2
+(* A track is believed after three sightings: a friend or an item is taken
+   for a Pokémon in a frame now and then, seldom three times running. *)
+let confirm_hits = 3
+let confirmed track = track.hits >= confirm_hits
 
 type memory = {
   same_within : float;  (** a sighting this near a track is that Pokémon *)

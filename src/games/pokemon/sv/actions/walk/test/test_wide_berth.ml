@@ -54,13 +54,15 @@ let ground_case (name, (feet_x, feet_y, h), want) =
 let at ahead side : Wide_berth.pokemon = { ahead; side }
 let tick = 100
 
-(* The turn once the Pokémon have been seen in two frames: one frame's
-   sighting is not yet believed. *)
+(* The walk after the Pokémon were seen in enough frames to be believed. *)
+let seen_enough t pokemon =
+  List.fold_left
+    (fun t _ -> Wide_berth.seen t pokemon)
+    t
+    (List.init Sv_walk.Pokemon_tracks.confirm_hits Fun.id)
+
 let turn pokemon =
-  let t =
-    Wide_berth.seen (Wide_berth.seen Wide_berth.on_line pokemon) pokemon
-  in
-  Wide_berth.turn t pokemon
+  Wide_berth.turn (seen_enough Wide_berth.on_line pokemon) pokemon
 
 let no_turn_cases =
   [
@@ -163,10 +165,10 @@ let drive ?(shows = fun ~tick:_ ~index:_ -> true) ~ticks wilds =
   in
   (t, List.rev turns, nearest)
 
-let assert_clear nearest =
+let assert_clear ?(berth = Wide_berth.berths.standing) nearest =
   assert_bool
     (Printf.sprintf "it passes a berth away: %.2f" nearest)
-    (nearest >= Wide_berth.berth -. 0.2)
+    (nearest >= berth -. 0.2)
 
 let passes_and_returns _ =
   let t, turns, nearest = drive ~ticks:120 [ stands 3. 0.3 ] in
@@ -185,19 +187,19 @@ let lets_a_crosser_pass _ =
   let _, turns, nearest =
     drive ~ticks:60 [ { along = 3.; across = 1.5; crossing = -0.6 } ]
   in
-  assert_clear nearest;
+  assert_clear ~berth:Wide_berth.berths.walking_by nearest;
   (* Its speed is known from the fifth frame; it has crossed by the twentieth. *)
   let passing = List.filteri (fun i _ -> i >= 5 && i < 20) turns in
   assert_bool
     ("it turns right, behind it, while it crosses: " ^ turns_text turns)
     (List.for_all (fun d -> d > 0.) passing)
 
-(* A sighting that shows in one frame of three: the turn away is held between
-   them instead of flipping to the way back. *)
+(* A sighting that shows in one frame of three: once believed (its third
+   showing), the turn away is held between them instead of flipping back. *)
 let holds_through_flicker _ =
   let shows ~tick ~index:_ = tick mod 3 = 0 in
   let _, turns, nearest = drive ~shows ~ticks:40 [ stands 3. 0.3 ] in
-  let held = List.filteri (fun i _ -> i >= 3 && i < 12) turns in
+  let held = List.filteri (fun i _ -> i >= 6 && i < 15) turns in
   assert_bool
     ("away is to the left, held: " ^ turns_text turns)
     (List.for_all (fun d -> d < 0.) held);
@@ -223,7 +225,7 @@ let keeps_its_side _ =
 let detour_is_bounded _ =
   let far_left = Wide_berth.moved Wide_berth.on_line ~dt_ms:4000. ~deg:(-60.) in
   let seen = [ at 3. 0.3 ] in
-  let off = Wide_berth.seen (Wide_berth.seen far_left seen) seen in
+  let off = seen_enough far_left seen in
   assert_bool "on the line it turns left" (turn seen < 0.);
   assert_bool "3 s off to the left it turns right"
     (Wide_berth.turn off seen > 0.)
