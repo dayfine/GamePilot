@@ -228,3 +228,8 @@
   gamepilot.sv_actions
   gamepilot.sv_walk
   gamepilot.engine_run))
+
+(test
+ (name test_alert_escape)
+ (modules test_alert_escape)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
