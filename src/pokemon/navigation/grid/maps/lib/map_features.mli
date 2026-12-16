@@ -1,7 +1,7 @@
 (** What a map holds besides its tiles: where it came from, its warps, the
     objects standing on it, the scenes stepping somewhere starts, its edges and
-    the tiles measured on the console. Types only; {!Map_data} reads them from a
-    map file. *)
+    tile patches overriding the decompilation. Types only; {!Map_data} reads
+    them from a map file. *)
 
 type source = { decomp_file : string; revision : string; date : string }
 (** Where the tiles came from: the decompilation file, at which revision, read
@@ -90,4 +90,4 @@ type patch = {
   tile : Tile_kind.t;
   measured_by : string;
 }
-(** A tile measured on the console that differs from the decompilation's. *)
+(** A tile override that differs from the decompilation's map. *)
