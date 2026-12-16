@@ -29,7 +29,11 @@ let off_line t = t.off_line
 
 let seen t pokemon =
   let place p = (t.gone +. p.ahead, t.off_line +. p.side) in
-  { t with tracks = Tracks.seen t.tracks (List.map place pokemon) }
+  {
+    t with
+    tracks =
+      Tracks.seen ~from:(t.gone, t.off_line) t.tracks (List.map place pokemon);
+  }
 
 let nearest pokemon =
   List.fold_left
@@ -71,7 +75,7 @@ let clamp ~most v = Float.max (-.most) (Float.min most v)
    and across the line. *)
 let nearest_pass ?(horizon = reach.horizon) t deg (track : Tracks.track) =
   let a = radians deg in
-  let va, vc = track.moving in
+  let va, vc = Tracks.speed ~walk:(t.gone, t.off_line) track in
   let ra = track.along -. t.gone and rc = track.across -. t.off_line in
   let da = cos a -. va and dc = sin a -. vc in
   let closing = (ra *. da) +. (rc *. dc)
@@ -97,8 +101,8 @@ let roomy = { standing_room = 1.2; roomy_horizon = 3.5 }
 (* A track slower than this stands. *)
 let walking_speed = 0.2
 
-let need_of ~wide (track : Tracks.track) =
-  let va, vc = track.moving in
+let need_of t ~wide (track : Tracks.track) =
+  let va, vc = Tracks.speed ~walk:(t.gone, t.off_line) track in
   if wide && Float.hypot va vc < walking_speed then need +. roomy.standing_room
   else need
 
@@ -108,7 +112,7 @@ let margin ?(wide = false) t deg =
       if Tracks.confirmed track then
         let horizon = if wide then roomy.roomy_horizon else reach.horizon in
         let along, across = nearest_pass ~horizon t deg track in
-        Float.min least (Float.hypot along across -. need_of ~wide track)
+        Float.min least (Float.hypot along across -. need_of t ~wide track)
       else least)
     Float.infinity t.tracks
 
@@ -148,7 +152,7 @@ let allowed t deg =
 (* Whether the path turned by [deg] passes in front of a walking track: it
    comes nearest while the track is still coming on at it. *)
 let crosses_in_front t deg (track : Tracks.track) =
-  let va, vc = track.moving in
+  let va, vc = Tracks.speed ~walk:(t.gone, t.off_line) track in
   let along, across = nearest_pass ~horizon:roomy.roomy_horizon t deg track in
   Tracks.confirmed track
   && Float.hypot va vc >= walking_speed
