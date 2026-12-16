@@ -51,6 +51,17 @@ val mash_until_overworld :
     [true], races the mash batch and cancels on the first overworld frame
     without dialog. *)
 
+val mash_until_prompt :
+  game_steps ->
+  name:string ->
+  answers:int list ->
+  settle_ms:int ->
+  limit_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** A plan's [mash_until_prompt] ({!Mash_until_prompt.run_in_checkpoint}): A on
+    each finished dialog line until a choice prompt settles, optionally
+    answering each prompt in [answers] by cursor offset and an A mash. *)
+
 val talk_refusing_choice :
   game_steps ->
   name:string ->

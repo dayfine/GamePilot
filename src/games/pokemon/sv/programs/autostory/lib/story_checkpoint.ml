@@ -15,6 +15,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
   | Game Opening_movie -> false
   | Game _ | Talk -> true
+  | Named_action _ when event.way = Some "league_interview" -> true
   | _ -> false
 
 let walks_and_talks (c : Sv_engine.Plan.checkpoint) =
@@ -172,27 +173,6 @@ let run_battle_or_travel ~log ~(backend : Wire.backend) ~walk_and_talk ~travel
         (Engine_run.Failure.cause ~repeats:false "dispatch"
            "a walk or talk action reached the battle and travel dispatch")
 
-let prompt_steps (steps : Walk_and_talk.game_steps) ~name :
-    Sv_walk.Mash_until_prompt.game_steps =
-  let module Input = Sv_actions.Story_input in
-  {
-    read_dialog = (fun () -> (steps.read_screen ()).dialog);
-    press_a = (fun () -> Input.press steps.submit Wire.A);
-    wait = Input.wait steps.submit;
-    now = steps.now;
-    failed =
-      (fun kind message ->
-        Engine_run.Failure.cause kind ("SV " ^ name ^ ": " ^ message));
-  }
-
-let mash_until_prompt ~name ~settle_ms ~limit_ms steps =
-  Result.map
-    (fun () ->
-      steps.Sv_walk.Walk_and_talk_steps.log
-        ("SV " ^ name ^ ": a choice prompt shows."))
-    (Sv_walk.Mash_until_prompt.run (prompt_steps steps ~name) ~settle_ms
-       ~limit_ms)
-
 (* Off the ride; on foot after. *)
 let dismount ~walk_and_talk ~travel ~name =
   let result = walk_and_talk (Walk_and_talk.dismount ~name) in
@@ -224,7 +204,8 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
         (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a
            ~stop_on_overworld)
   | Mash_until_prompt { settle_ms; limit_ms } ->
-      walk_and_talk (mash_until_prompt ~name ~settle_ms ~limit_ms)
+      walk_and_talk
+        (Walk_and_talk.mash_until_prompt ~name ~answers:[] ~settle_ms ~limit_ms)
   | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
       walk_and_talk
         (Walk_and_talk.talk_refusing_choice ~name ~wait_for_talk
@@ -244,14 +225,19 @@ let run_builtin ~save ~walk_and_talk ~travel (event : Sv_engine.Plan.event) =
   | Answer _ | Scene | Named_action _ | Branch _ | Game _ ->
       unsupported event.id
 
+let league_interview_action ~options ~walk_and_talk
+    (event : Sv_engine.Plan.event) _args =
+  walk_and_talk (League_interview.run ~options ~name:event.id)
+
 let game_actions ~options ~new_game ~change_settings ~map_tutorial ~pick_starter
-    ~rescue_legendary =
+    ~rescue_legendary ~walk_and_talk =
   [
     ("new_game", new_game_action ~options ~new_game);
     ("change_settings", ignoring_args change_settings);
     ("map_tutorial", ignoring_args map_tutorial);
     ("pick_starter", ignoring_args pick_starter);
     ("rescue_legendary", ignoring_args rescue_legendary);
+    ("league_interview", league_interview_action ~options ~walk_and_talk);
   ]
 
 (* The end save, which the fork does not make (its next checkpoint saves
@@ -287,7 +273,7 @@ let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
       run_builtin = run_builtin ~save ~walk_and_talk ~travel;
       game_actions =
         game_actions ~options ~new_game ~change_settings ~map_tutorial
-          ~pick_starter ~rescue_legendary;
+          ~pick_starter ~rescue_legendary ~walk_and_talk;
       flag_holds = flag_holds ~walk_and_talk;
       position = (fun () -> None);
       pose_matches = None;
