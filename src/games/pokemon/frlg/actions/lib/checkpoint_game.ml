@@ -225,6 +225,7 @@ let battle_rng_and_save_actions t =
     ("wild_rng", wild_rng t);
     ("gift_rng", gift_rng t);
     ("static_rng", static_rng t);
+    ("egg_rng", egg_rng t);
     ("roamer_catch", roamer_catch t);
     ("save_game", save_game t);
     ("prepare_berry_pp", prepare_berry_pp t);

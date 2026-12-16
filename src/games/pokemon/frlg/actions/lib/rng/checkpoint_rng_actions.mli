@@ -1,10 +1,11 @@
-(** The RNG game actions: ["wild_rng"] ({!Wild_rng}), ["gift_rng"] ({!Gift_rng})
-    and ["static_rng"] ({!Static_rng}), each decoded with the program's options
-    and the trainer IDs file as fallback, its Switch calibration applied on the
-    ["switch"] frame model, hard-reset between attempts by the config's mode; a
-    catch or a shiny gift joins the reckoned party. The Switch calibration is
-    the run's console's ({!Checkpoint_state.config}'s [console_id]): without
-    one, the action fails as [no_console] before it presses a button. *)
+(** The RNG game actions: ["wild_rng"] ({!Wild_rng}), ["gift_rng"]
+    ({!Gift_rng}), ["static_rng"] ({!Static_rng}) and ["egg_rng"] ({!Egg_rng}),
+    each decoded with the program's options and the trainer IDs file as
+    fallback, its Switch calibration applied on the ["switch"] frame model,
+    hard-reset between attempts by the config's mode; a catch or a shiny gift
+    joins the reckoned party. The Switch calibration is the run's console's
+    ({!Checkpoint_state.config}'s [console_id]): without one, the action fails
+    as [no_console] before it presses a button. *)
 
 val runs_rng : Pokemon_engine.Plan.t -> bool
 (** Whether the plan runs one of these actions, so on the Switch needs to know
@@ -21,6 +22,10 @@ val gift_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 
 val static_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 (** The static encounter RNG, catching or parked on the shiny. *)
+
+val egg_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** The Day Care egg RNG ({!Egg_rng}): the held step, or the pickup and hatch; a
+    shiny egg joins the reckoned party. *)
 
 val roamer_catch : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 (** The shiny roamer a hunt saved, found again and caught ({!Roamer_catch});
