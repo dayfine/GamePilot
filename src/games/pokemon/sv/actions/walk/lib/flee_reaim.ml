@@ -50,6 +50,17 @@ let align steps rate landmark =
          steps.failed (Camera_aim.error_code e)
            (Camera_aim.error_detail landmark e))
 
+let not_found steps (landmark : Camera_aim.landmark) =
+  steps.failed "landmark_not_found"
+    (Printf.sprintf "%s did not show in %d camera turns of about 45 degrees."
+       landmark.template most_scan_turns)
+
+let seek steps rate (landmark : Camera_aim.landmark) =
+  steps.log ("seek: looking for " ^ landmark.template ^ ".");
+  steps.stand_still ();
+  if scan steps landmark ~turns:0 then align steps rate landmark
+  else Error (not_found steps landmark)
+
 let run steps rate (landmark : Camera_aim.landmark) =
   steps.log
     ("re-aim: a wild battle was fled; looking for " ^ landmark.template ^ ".");

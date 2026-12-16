@@ -101,6 +101,10 @@ type move =
           template sits at its target, so the next leg starts on a known
           heading. Fails when the landmark is not in its area: the player is not
           where the plan expects. *)
+  | Seek_camera of { landmark : Camera_aim.landmark }
+      (** A plan's [seek_camera]: as [align_camera], after turning the camera in
+          steps of about 45 degrees until the landmark shows, for a spot a walk
+          reaches facing any way. Fails after a full turn. *)
 
 (** Dialog clearing and controller button actions. *)
 type dialog =

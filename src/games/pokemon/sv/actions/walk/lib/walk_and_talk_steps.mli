@@ -215,6 +215,11 @@ val hold_steps :
   Timed_hold.game_steps
 (** The steps of a mounted timed hold ({!Timed_hold.hold}). *)
 
+val reaim_steps :
+  game_steps -> name:string -> Camera_aim.landmark -> Flee_reaim.game_steps
+(** Stand, read and turn toward one landmark: a fled battle's re-aim and a
+    plan's ["seek_camera"]. *)
+
 val dodge_sticks_steps :
   game_steps ->
   ?follow:Camera_aim.landmark ->

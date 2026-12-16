@@ -270,6 +270,7 @@ type move = Sv_rules.Action.move =
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
   | Fly_to_overlapping_flypoint
   | Align_camera of { landmark : landmark }
+  | Seek_camera of { landmark : landmark }
 [@@deriving show]
 
 type dialog = Sv_rules.Action.dialog =
@@ -2240,6 +2241,24 @@ let remember_cases =
                       { slot = 1; moves = [ Fire; Fire; Normal; Dark ] };
                       { slot = 2; moves = [ Normal; Flying ] };
                     ];
+                }));
+    "seek_camera: a landmark looked for, then aligned"
+    >:: decodes_to "seek_camera"
+          {|{"template": "rock.png",
+             "area": {"x": 0, "y": 0, "w": 1920, "h": 900},
+             "target_x": 1150, "tolerance_px": 40,
+             "match": "ncc", "min_score": 0.6}|}
+          (Move
+             (Seek_camera
+                {
+                  landmark =
+                    {
+                      template = "rock.png";
+                      area = { x = 0; y = 0; w = 1920; h = 900 };
+                      target_x = 1150;
+                      tolerance_px = 40;
+                      matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
+                    };
                 }));
     "align_camera: a landmark's template, area and target"
     >:: decodes_to "align_camera"

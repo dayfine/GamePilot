@@ -80,6 +80,14 @@ val talk : game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
     until the overworld, stopping on its first frame so a last A does not talk
     again ([overworld_failed] after 360 s). *)
 
+val seek_landmark :
+  game_steps ->
+  name:string ->
+  Camera_aim.landmark ->
+  (unit, Engine_run.Failure.cause) result
+(** A plan's ["seek_camera"]: stand, turn the camera until the landmark shows,
+    and align on it ({!Flee_reaim.seek}). *)
+
 val press_button :
   game_steps ->
   button:Sv_rules.Action.button ->

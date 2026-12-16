@@ -97,6 +97,7 @@ type move =
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : Fly_route.t }
   | Fly_to_overlapping_flypoint
   | Align_camera of { landmark : Camera_aim.landmark }
+  | Seek_camera of { landmark : Camera_aim.landmark }
 
 type dialog =
   | Press_button of { button : button; count : int; wait_ms : int }
@@ -208,6 +209,7 @@ let move_to_string = function
         (Fly_route.to_string route)
   | Fly_to_overlapping_flypoint -> "fly_to_overlapping_flypoint"
   | Align_camera { landmark } -> "align_camera " ^ landmark.template
+  | Seek_camera { landmark } -> "seek_camera " ^ landmark.template
 
 let mash_until_prompt_text ~answers ~settle_ms ~limit_ms =
   match answers with

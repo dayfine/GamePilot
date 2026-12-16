@@ -286,6 +286,11 @@ let talk steps ~name =
     (Story_walk.talk ~race:(race_story steps) (walk_steps steps ~name)
        ~limit_ms:mash_limit_ms)
 
+let seek_landmark steps ~name landmark =
+  Flee_reaim.seek
+    (reaim_steps steps ~name landmark)
+    Sv_rules.camera_tap_rate landmark
+
 let press_button steps ~button ~count ~wait_ms =
   Ok (Input.press_plan_button steps.submit ~button ~count ~wait_ms)
 

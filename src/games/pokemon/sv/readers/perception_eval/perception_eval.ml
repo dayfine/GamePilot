@@ -166,8 +166,38 @@ let replay ?(pale = false) path dt_ms =
       prerr_endline (path ^ ": " ^ e);
       exit 1
 
+let beam_spec () =
+  let request =
+    Wire.json_of_message
+      (Request
+         {
+           id = 1;
+           call = Subscribe (Sv_readers.Item_beam.probes ~picture:native);
+         })
+  in
+  print_endline
+    (Yojson.Safe.to_string (Yojson.Safe.Util.member "params" request))
+
+(* One line an image: the beams read, foot x and y and height. *)
+let beams path =
+  let frame (image, probes) =
+    let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
+    let text (b : Sv_readers.Item_beam.beam) =
+      Printf.sprintf "%.0f,%.0f h%.0f" b.foot_x b.foot_y b.height
+    in
+    Printf.printf "%s\t%s\n" image
+      (String.concat " " (List.map text (Sv_readers.Item_beam.beams m)))
+  in
+  match Wire.read_image_probes path with
+  | Ok images -> List.iter frame images
+  | Error e ->
+      prerr_endline (path ^ ": " ^ e);
+      exit 1
+
 let () =
   match Sys.argv with
+  | [| _; "beam_spec" |] -> beam_spec ()
+  | [| _; "beams"; path |] -> beams path
   | [| _; "replay"; path; dt |] ->
       replay path (Option.value ~default:100. (float_of_string_opt dt))
   | [| _; "replay"; path; dt; "pale" |] ->

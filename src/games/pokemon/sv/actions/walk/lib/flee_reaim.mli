@@ -42,3 +42,12 @@ val run :
     then align it at its target. [landmark_lost_after_flee] when it does not
     show once round; {!Camera_aim.error_code} when it shows but does not align.
 *)
+
+val seek :
+  game_steps ->
+  Camera_aim.tap_rate ->
+  Camera_aim.landmark ->
+  (unit, Engine_run.Failure.cause) result
+(** As {!run}, for a plan's ["seek_camera"] with no battle before it: stand,
+    turn the camera right in steps of about 45 degrees until the landmark shows,
+    then align on it; [landmark_not_found] after a full turn. *)

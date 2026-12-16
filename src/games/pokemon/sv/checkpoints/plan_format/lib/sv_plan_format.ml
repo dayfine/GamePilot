@@ -257,13 +257,23 @@ let box_event action ~where args = Result.map action (box_zone ~where args)
 
 (* [align_camera]: a far landmark's template (or SV colour reader), area and
    target ({!Engine_plan_format.Landmark_decode}). *)
-let align_camera ~where args =
+let camera_landmark ~where args =
   let module L = Engine_plan_format.Landmark_decode in
   let* () = known_fields_only ~where L.fields args in
   let* landmark = L.landmark ~readers:T.landmark_readers ~where args in
   match Camera_aim.check_tolerance T.camera_tap_rate landmark with
-  | Ok () -> Ok (T.Action.Move (Align_camera { landmark }))
+  | Ok () -> Ok landmark
   | Error detail -> F.error "%s%s" where detail
+
+let align_camera ~where args =
+  Result.map
+    (fun landmark -> T.Action.Move (Align_camera { landmark }))
+    (camera_landmark ~where args)
+
+let seek_camera ~where args =
+  Result.map
+    (fun landmark -> T.Action.Move (Seek_camera { landmark }))
+    (camera_landmark ~where args)
 
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action (T.Action.Minigame Opening_movie))
@@ -276,6 +286,7 @@ let action_of_plan ~game:_ = function
   | "ensure_overworld" -> Some (no_args_action (T.Action.Menu Ensure_overworld))
   | "dismount" -> Some (no_args_action (T.Action.Move Dismount))
   | "align_camera" -> Some align_camera
+  | "seek_camera" -> Some seek_camera
   | "trainer_battle" -> Some Battle_decode.trainer_battle
   | "titan_battle" -> Some Battle_decode.titan_battle
   | "olive_roll" -> Some (no_args_action (T.Action.Minigame Olive_roll))
