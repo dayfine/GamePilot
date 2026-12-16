@@ -125,6 +125,9 @@ val step : t -> left:float * float -> right:float * float -> dt_ms:float -> unit
 val wild : thing -> bool
 (** Whether a thing starts a battle on touch. *)
 
+val touch : float
+(** How near a wild Pokémon's centre comes to the player's for a battle. *)
+
 val touching : t -> thing option
 (** The wild Pokémon touching the player, if any. *)
 

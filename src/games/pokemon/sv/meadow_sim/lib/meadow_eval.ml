@@ -6,6 +6,7 @@ type settings = {
   fall : float;
   lag_frames : int;
   turn_spread : float;
+  noise : Meadow_noise.t;
 }
 
 let fitted =
@@ -14,6 +15,7 @@ let fitted =
     fall = 0.;
     lag_frames = 3;
     turn_spread = 0.;
+    noise = Meadow_noise.quiet;
   }
 
 type summary = {
@@ -30,6 +32,12 @@ type summary = {
   false_per_run : float;
   battles_unseen : int * int;
   end_miss : float;
+  clear_p5 : float;
+  time_ratio : float;
+  deg_per_run : float;
+  switches_per_run : float;
+  first_turn_range : float;
+  far_turns_per_run : float;
 }
 
 let arrive_within = 1.5
@@ -121,11 +129,55 @@ let run_seed ~seed = Random.State.make [| seed; rng_salt |]
 let outcomes plane legs ~seeds ?trace_dir s ~avoid scene =
   List.init seeds (fun seed ->
       let w = world (run_seed ~seed) s plane scene in
-      let o = Run.play w ~avoid ~lag_frames:s.lag_frames legs in
+      let o = Run.play w ~avoid ~lag_frames:s.lag_frames ~noise:s.noise legs in
       keep_trace ~trace_dir ~avoid scene seed o;
       o)
 
 let count p l = List.length (List.filter p l)
+
+let percentile share l =
+  match List.sort compare l with
+  | [] -> Float.nan
+  | s ->
+      let n = List.length s in
+      List.nth s (min (n - 1) (int_of_float (share *. float_of_int n)))
+
+let low_share = 0.05
+
+(* A run's legs' recorded time: what it takes with no detour. *)
+let moving (l : Run.leg) =
+  List.exists
+    (fun (m : Sv_rules.Walk_args.stick_move) ->
+      Float.hypot m.x m.y >= World.still)
+    l.moves
+
+let recorded_ms legs =
+  List.fold_left
+    (fun a (l : Run.leg) ->
+      List.fold_left
+        (fun a (m : Sv_rules.Walk_args.stick_move) ->
+          a +. float_of_int m.hold_ms)
+        a l.moves)
+    0. (List.filter moving legs)
+
+let steering_of ~legs ~seeds (os : Run.outcome list) s =
+  let st (o : Run.outcome) = o.steering in
+  let per f =
+    List.fold_left (fun a o -> a +. f o) 0. os /. float_of_int seeds
+  in
+  {
+    s with
+    clear_p5 = percentile low_share (List.map (fun o -> (st o).min_clear) os);
+    time_ratio =
+      median
+        (List.map (fun (o : Run.outcome) -> o.ran_ms /. recorded_ms legs) os);
+    deg_per_run = per (fun o -> (st o).deg_turned);
+    switches_per_run = per (fun o -> float_of_int (st o).side_switches);
+    first_turn_range =
+      median (List.filter_map (fun o -> (st o).first_turn_range) os);
+    far_turns_per_run = per (fun o -> float_of_int (st o).far_turns);
+  }
+
 let sum f l = List.fold_left (fun a x -> a + f x) 0 l
 let per_run seeds n = float_of_int n /. float_of_int seeds
 
@@ -160,20 +212,29 @@ let summarize ~target ~seeds ~avoid scene (os : Run.outcome list) =
       ( count (fun (b : Run.battle) -> b.seen_before = 0) battles,
         List.length battles );
     end_miss = median (List.map miss os);
+    clear_p5 = Float.nan;
+    time_ratio = Float.nan;
+    deg_per_run = 0.;
+    switches_per_run = 0.;
+    first_turn_range = Float.nan;
+    far_turns_per_run = 0.;
   }
 
 let run plane legs ~target ~seeds ?trace_dir s ~avoid
     (scene : Meadow_scene.scene) =
-  summarize ~target ~seeds ~avoid scene.name
-    (outcomes plane legs ~seeds ?trace_dir s ~avoid scene)
+  let os = outcomes plane legs ~seeds ?trace_dir s ~avoid scene in
+  steering_of ~legs ~seeds os (summarize ~target ~seeds ~avoid scene.name os)
 
 let line s =
   let unseen, all = s.battles_unseen in
   Printf.sprintf
     "%-8s %-6s pass %3d/%d | battle %3d fall %3d wedged %3d astray %3d | end \
      miss med %.1f s | turns/run %4.1f | near wild seen %3.0f%% | false \
-     sightings/run %5.1f | battles unseen %d/%d"
+     sightings/run %5.1f | battles unseen %d/%d | clear p5 %.2f | time x%.2f | \
+     deg/run %4.0f switches/run %.1f | first turn at %.1f s | far turns/run \
+     %.1f"
     s.scene
     (if s.avoid then "avoid" else "plain")
     s.pass s.seeds s.battle s.fall s.wedged s.astray s.end_miss s.turns_per_run
-    s.near_seen s.false_per_run unseen all
+    s.near_seen s.false_per_run unseen all s.clear_p5 s.time_ratio s.deg_per_run
+    s.switches_per_run s.first_turn_range s.far_turns_per_run

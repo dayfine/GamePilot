@@ -23,11 +23,18 @@ type outcome = {
   trace : Meadow_world.vec list;
   frames_wild_near : int;  (** frames with a wild Pokémon within 3 s *)
   frames_wild_near_seen : int;  (** of those, with it read *)
-  false_sightings : int;  (** sightings of a friend or an item *)
+  false_sightings : int;  (** sightings of a friend, an item or a stray *)
+  steering : Meadow_steering.t;
+  ran_ms : float;  (** the walk's time, battles' fleeing left out *)
 }
 (** How a run went. *)
 
 val play :
-  Meadow_world.t -> avoid:bool -> ?lag_frames:int -> leg list -> outcome
+  Meadow_world.t ->
+  avoid:bool ->
+  ?lag_frames:int ->
+  ?noise:Meadow_noise.t ->
+  leg list ->
+  outcome
 (** The legs walked in order, with or without avoidance; a battle is fled and
     the walk goes on. *)

@@ -7,11 +7,13 @@ type settings = {
   fall : float;  (** how much the lawn falls per second along the last leg *)
   lag_frames : int;  (** how many 50 ms frames late a reading is *)
   turn_spread : float;  (** how far a run's camera turn rate is off, a share *)
+  noise : Meadow_noise.t;  (** what the reader gets wrong *)
 }
 (** What a sweep varies besides the scene. *)
 
 val fitted : settings
-(** The walk's own fit: no fall, 3 frames of lag, the turn rate exact. *)
+(** The walk's own fit: no fall, 3 frames of lag, the turn rate exact, clean
+    readings. *)
 
 type summary = {
   scene : string;
@@ -27,6 +29,17 @@ type summary = {
   false_per_run : float;
   battles_unseen : int * int;  (** battles never seen before, of all *)
   end_miss : float;  (** median distance from the target at the end *)
+  clear_p5 : float;
+      (** the nearest a wild Pokémon came beyond contact, its 5th percentile
+          over the runs *)
+  time_ratio : float;
+      (** median of a run's walking time over its legs' recorded time *)
+  deg_per_run : float;  (** degrees of turn asked, a run *)
+  switches_per_run : float;  (** turns from one side to the other, a run *)
+  first_turn_range : float;
+      (** median distance of the nearest wild Pokémon when a run's first turn
+          started *)
+  far_turns_per_run : float;  (** turns started with none within 4 s, a run *)
 }
 (** A scene's outcome over its seeds. *)
 

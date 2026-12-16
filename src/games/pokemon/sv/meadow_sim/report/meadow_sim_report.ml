@@ -18,6 +18,10 @@ let settings turn_spread : Eval.settings =
         (setting "MEADOW_SIM_LAG"
            ~default:(float_of_int Eval.fitted.lag_frames));
     turn_spread;
+    noise =
+      (if Sys.getenv_opt "MEADOW_SIM_NOISE" = Some "console" then
+         Sv_meadow_sim.Meadow_noise.console
+       else Sv_meadow_sim.Meadow_noise.quiet);
   }
 
 let rec from first = function

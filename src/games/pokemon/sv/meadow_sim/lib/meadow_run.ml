@@ -16,6 +16,8 @@ type outcome = {
   frames_wild_near : int;
   frames_wild_near_seen : int;
   false_sightings : int;
+  steering : Meadow_steering.t;
+  ran_ms : float;
 }
 
 type run = {
@@ -30,6 +32,9 @@ type run = {
   mutable false_sightings : int;
   mutable recent : (string * float) list;
   pending : Dodge_sticks.seen Queue.t;
+  noise : Meadow_noise.t;
+  mutable held : float;
+  mutable steer : Meadow_steering.t;
 }
 
 let frame_ms = 50.
@@ -68,19 +73,30 @@ let nearest_first (a : Sv_readers.Meadow_pokemon.sighting)
   compare (b.y +. b.h) (a.y +. a.h)
 
 (* What the readers make of the world now, and the score of it. *)
+let noisy r (t, b) =
+  Option.map (fun b -> (t, b)) (Meadow_noise.blob r.world.rng r.noise b)
+
+let strays r =
+  match Meadow_noise.stray r.world.rng r.noise with
+  | Some b when Sv_readers.Meadow_pokemon.is_pokemon b ->
+      r.false_sightings <- r.false_sightings + 1;
+      [ b ]
+  | _ -> []
+
 let look r : Dodge_sticks.seen =
   let w = r.world in
   let read =
     List.filter
       (fun (_, b) -> Sv_readers.Meadow_pokemon.is_pokemon b)
-      (Meadow_view.herd_blobs w)
+      (List.filter_map (noisy r) (Meadow_view.herd_blobs w))
   in
   List.iter (score_near r read) w.things;
   List.iter (fun (t, _) -> remember r t) read;
   {
     pokemon =
       List.sort nearest_first
-        (List.map (fun (_, b) -> Sv_readers.Meadow_pokemon.sighting_of b) read);
+        (List.map Sv_readers.Meadow_pokemon.sighting_of
+           (List.map snd read @ strays r));
     landmark = [];
     ground = None;
     marks = (if r.avoid then Meadow_view.marks w else []);
@@ -116,6 +132,7 @@ let rec frames r ~turn ~left ~right ms =
   else
     let dt = Float.min frame_ms ms in
     World.step r.world ~left ~right ~dt_ms:dt;
+    r.steer <- Meadow_steering.passed r.steer r.world;
     match stopped r with
     | Some stop -> Some stop
     | None ->
@@ -168,13 +185,23 @@ let after_stop r =
       Queue.clear r.pending;
       Ok Sv_walk.Map_walk.Battle_over
 
+let steer_to r deg =
+  r.steer <-
+    Meadow_steering.turned r.steer ~held:r.held ~deg
+      ~range:(Meadow_steering.nearest_wild r.world);
+  r.held <- deg
+
+let logged r line =
+  if is_turn line then r.turns <- r.turns + 1;
+  Option.iter (steer_to r) (Meadow_steering.turn_of line)
+
 let game_steps r : Dodge_sticks.game_steps =
   {
     race = race r;
     check_interrupt = (fun () -> after_stop r);
     now = (fun () -> r.world.t_ms);
     failed;
-    log = (fun line -> if is_turn line then r.turns <- r.turns + 1);
+    log = logged r;
   }
 
 let moves_at_all (l : leg) =
@@ -191,7 +218,7 @@ let rec walk_legs r steps = function
       | Error (c : Engine_run.Failure.cause) ->
           Some (l.name ^ ": " ^ c.code ^ " " ^ c.detail))
 
-let play world ~avoid ?(lag_frames = 3) legs =
+let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet) legs =
   let r =
     {
       world;
@@ -205,6 +232,9 @@ let play world ~avoid ?(lag_frames = 3) legs =
       false_sightings = 0;
       recent = [];
       pending = Queue.create ();
+      noise;
+      held = 0.;
+      steer = Meadow_steering.quiet;
     }
   in
   let failure = walk_legs r (game_steps r) (List.filter moves_at_all legs) in
@@ -219,4 +249,6 @@ let play world ~avoid ?(lag_frames = 3) legs =
     frames_wild_near = r.near;
     frames_wild_near_seen = r.near_seen;
     false_sightings = r.false_sightings;
+    steering = r.steer;
+    ran_ms = world.t_ms -. (flee_ms *. float_of_int (List.length r.battles));
   }

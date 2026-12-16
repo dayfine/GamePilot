@@ -4,8 +4,9 @@
    file with the real walk code. With avoidance a scene must pass at its bar;
    without it, a scene with a Pokémon on the path must fail, so the simulator
    still reproduces the battles it is there to prevent. Scenes the walk cannot
-   pass yet (a pale flyer it does not see, a charge faster than the player)
-   are printed, not gated. *)
+   pass yet (a pale flyer it does not see, a charge faster than the player),
+   and scenes read through the console's reader noise, are printed, not
+   gated. *)
 open OUnit2
 module Eval = Sv_meadow_sim.Meadow_eval
 module Scene = Sv_meadow_sim.Meadow_scene
@@ -42,13 +43,13 @@ let scenes ~charge =
   Scene.scenes_of_json ~charge
     (Yojson.Basic.from_file "../scenes/area-zero-station-1-to-2.scenes.json")
 
-let summary ~charge ~avoid name =
+let summary ?(settings = Eval.fitted) ~charge ~avoid name =
   match
     ( target,
       List.find_opt (fun (s : Scene.scene) -> s.name = name) (scenes ~charge) )
   with
   | Some target, Some scene ->
-      let s = Eval.run plane legs ~target ~seeds Eval.fitted ~avoid scene in
+      let s = Eval.run plane legs ~target ~seeds settings ~avoid scene in
       print_endline (Eval.line s);
       s
   | _ -> assert_failure ("no target waypoint or no scene " ^ name)
@@ -99,7 +100,14 @@ let known_gaps _ =
     (fun name -> ignore (summary ~charge:drive_charge ~avoid:true name))
     [ "slab-side"; "gap-two"; "wall-three"; "crosser" ];
   ignore (summary ~charge:run_c_charge ~avoid:true "ahead");
-  ignore (summary ~charge:run_c_charge ~avoid:true "herd")
+  ignore (summary ~charge:run_c_charge ~avoid:true "herd");
+  let settings =
+    { Eval.fitted with noise = Sv_meadow_sim.Meadow_noise.console }
+  in
+  List.iter
+    (fun name ->
+      ignore (summary ~settings ~charge:drive_charge ~avoid:true name))
+    [ "friends"; "ahead"; "herd"; "no-flyer"; "crosser" ]
 
 let () =
   run_test_tt_main
