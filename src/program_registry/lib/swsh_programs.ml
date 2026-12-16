@@ -27,6 +27,7 @@ let autostory =
     rules = Swsh_story;
     options = Swsh_actions.New_game_choices.decls;
     console_states = in_game_states;
+    consoles = Single;
   }
 
 let all = [ autostory ]

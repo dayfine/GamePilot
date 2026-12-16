@@ -29,6 +29,7 @@ let autostory =
       Sv_actions.New_game_choices.decls
       @ [ Sv_actions.Game_choice.decl; Sv_actions.Starter_choice.decl ];
     console_states = in_game_states;
+    consoles = Single;
   }
 
 let dex_rewards =
@@ -59,6 +60,7 @@ let dex_rewards =
         };
       ];
     console_states = in_game_states;
+    consoles = Single;
   }
 
 let box_transfer =
@@ -85,6 +87,7 @@ let box_transfer =
         };
       ];
     console_states = in_game_states;
+    consoles = Single;
   }
 
 let all = [ autostory; dex_rewards; box_transfer ]

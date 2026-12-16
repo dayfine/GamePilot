@@ -43,6 +43,7 @@ let program ~id ~name ~category ~description ~dir ~backends ?(options = []) () =
     rules = Pokemon_grid;
     options;
     console_states = in_game_states;
+    consoles = Single;
   }
 
 let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared

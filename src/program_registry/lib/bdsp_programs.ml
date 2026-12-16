@@ -78,6 +78,7 @@ let underground =
     rules = Bdsp_underground;
     options = underground_options;
     console_states = in_game_states;
+    consoles = Single;
   }
 
 let battle_catch =
@@ -97,6 +98,7 @@ let battle_catch =
     rules = Bdsp_battle_catch;
     options = Bdsp_battle_catch_options.all;
     console_states = in_game_states;
+    consoles = Single;
   }
 
 let static_delay_limit_ms = 5000
@@ -211,6 +213,7 @@ let static_rng =
     rules = Bdsp_static_rng;
     options = static_rng_options;
     console_states = in_game_states;
+    consoles = Single;
   }
 
 (* The starter 00.02 picks; the fork's AutoStory offers the three and picks
@@ -238,6 +241,7 @@ let autostory =
     rules = Bdsp_story;
     options = [ starter_option ];
     console_states = in_game_states;
+    consoles = Single;
   }
 
 let all = [ underground; static_rng; battle_catch; autostory ]

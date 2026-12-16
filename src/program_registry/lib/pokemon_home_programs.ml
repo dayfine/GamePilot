@@ -27,6 +27,7 @@ let plza_bank_home =
     rules = Pokemon_home;
     options = [];
     console_states = home_states;
+    consoles = Single;
   }
 
 let sv_game_boxes = 32
@@ -60,6 +61,7 @@ let sv_dex_sync =
     rules = Pokemon_home_dex_sync_sv;
     options = dex_sync_sv_options;
     console_states = home_states;
+    consoles = Single;
   }
 
 let home_box_total = 300
@@ -92,6 +94,7 @@ let sv_team_check =
     rules = Pokemon_home_team_check_sv;
     options = check_sv_team_options;
     console_states = home_states;
+    consoles = Single;
   }
 
 let all = [ plza_bank_home; sv_dex_sync; sv_team_check ]

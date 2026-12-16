@@ -37,6 +37,7 @@ let autostory =
     rules = Plza_story;
     options = Plza_story.New_game_choices.decls @ Plza_story.Starter.decls;
     console_states = autostory_states;
+    consoles = Single;
   }
 
 let claim_gifts =
@@ -65,6 +66,7 @@ let claim_gifts =
         };
       ];
     console_states = in_game_states;
+    consoles = Single;
   }
 
 let all = [ autostory; claim_gifts ]

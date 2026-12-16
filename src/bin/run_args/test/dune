@@ -1,3 +1,9 @@
 (test
  (name test_run_args)
+ (modules test_run_args)
  (libraries gamepilot.table_test gamepilot.run_args))
+
+(test
+ (name test_multi_console_flags)
+ (modules test_multi_console_flags)
+ (libraries ounit2 matchers gamepilot.run_args gamepilot.program_registry))

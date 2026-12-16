@@ -44,6 +44,7 @@ let delete_save ~games =
     rules = Switch_delete_save;
     options = [ game_option games ];
     console_states = delete_save_states;
+    consoles = Single;
   }
 
 let all ~games = [ delete_save ~games ]

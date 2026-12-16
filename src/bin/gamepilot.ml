@@ -28,9 +28,19 @@ let exit_with = function
   | Ok code -> exit code
   | Error e -> die (e ^ "\n" ^ usage)
 
+let check_multi_console id multi_flags =
+  match Program_registry.find id with
+  | None -> Ok ()
+  | Some desc ->
+      Run_args.Multi_console_flags.validate ~program:desc.id desc.consoles
+        multi_flags
+
 let run_registered id flags =
-  Result.bind (Programs_command.plan_dir id) (fun dir ->
-      Checkpoint_families.main dir flags)
+  let ( let* ) = Result.bind in
+  let* multi_flags, remaining = Run_args.Multi_console_flags.parse flags in
+  let* () = check_multi_console id multi_flags in
+  let* dir = Programs_command.plan_dir id in
+  Checkpoint_families.main dir remaining
 
 (* gamepilot run: what [args] name, expanding [--console ID] if given into the
    console's backend flags. One plan (--plan) attaches to a running daemon, so
