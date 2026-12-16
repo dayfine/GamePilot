@@ -35,18 +35,38 @@ type game_steps = {
   log : string -> unit;
 }
 
-let point_text = Walk_reads.point_text
 let log steps ~name line = steps.log ("SV " ^ name ^ ": " ^ line)
+let keep_heading_deg = Camera_turn.keep_heading_deg
 
-(* A wild battle that starts while the camera turns hides the minimap's N: a
-   failed turn checks the screen and, after a battle, turns once more. *)
-let face steps ~heading_deg =
+let face_on_error steps ~name ~check_interrupt facing ~heading_deg e =
+  match check_interrupt () with
+  | Ok Battle_over ->
+      let* () = steps.face ~heading_deg in
+      Ok (facing := Some heading_deg)
+  | Ok Continue ->
+      Camera_turn.keep_heading ~log:(log steps ~name) ~prev:!facing ~heading_deg
+        e
+  | Ok (Talk_started | Battle_started) | Error _ -> Error e
+
+let face_tracked steps ~name ~check_interrupt facing ~heading_deg =
   match steps.face ~heading_deg with
-  | Ok () -> Ok ()
-  | Error e -> (
-      match steps.check_interrupt () with
-      | Ok Battle_over -> steps.face ~heading_deg
-      | Ok (Continue | Talk_started | Battle_started) | Error _ -> Error e)
+  | Ok () -> Ok (facing := Some heading_deg)
+  | Error e -> face_on_error steps ~name ~check_interrupt facing ~heading_deg e
+
+let face steps ~heading_deg =
+  face_tracked steps ~name:"" ~check_interrupt:steps.check_interrupt (ref None)
+    ~heading_deg
+
+(* Track the last real turn across a walk; a wild battle clears it. *)
+let with_heading_fallback steps ~name =
+  let facing = ref None in
+  let check_interrupt () =
+    let* intr = steps.check_interrupt () in
+    if intr = Battle_over then facing := None;
+    Ok intr
+  in
+  let face = face_tracked steps ~name ~check_interrupt facing in
+  { steps with check_interrupt; face }
 
 let estimate_hold_ms = Hold_cap.estimate_hold_ms
 
@@ -60,13 +80,12 @@ let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction
   let hold_ms = min hold_ms (Hold_cap.cap_ms ~confirm ~reckoned) in
   log steps ~name
     (Printf.sprintf "%s %s from %s -> %s, heading %.1f, %s." w.name label
-       (point_text pos) (point_text (Some w.pin)) heading
+       (Walk_reads.point_text pos)
+       (Walk_reads.point_text (Some w.pin))
+       heading
        (Hold_cap.hold_text ~planned_ms hold_ms));
-  let* () = face steps ~heading_deg:heading in
+  let* () = steps.face ~heading_deg:heading in
   Ok (steps.walk_forward ~hold_ms)
-
-let hold_px = Dead_reckoning.hold_px
-let distance = Walk_reads.distance
 
 let reads steps ~name : Walk_reads.game_steps =
   {
@@ -76,11 +95,9 @@ let reads steps ~name : Walk_reads.game_steps =
     log = log steps ~name;
   }
 
-let read_near steps ~name = Dead_reckoning.read_near (reads steps ~name)
-
 let side_steps steps ~name : Sidestep.game_steps =
   {
-    face = face steps;
+    face = steps.face;
     walk_forward = (fun ~hold_ms -> ignore (steps.walk_forward ~hold_ms : int));
     log = log steps ~name;
   }
@@ -88,10 +105,11 @@ let side_steps steps ~name : Sidestep.game_steps =
 let unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos =
   match (from, next_pos) with
   | Some f, Some p
-    when Sidestep.stuck ~moved_px:(distance f p)
-           ~hold_px:(hold_px physics ~hold_ms) ->
+    when Sidestep.stuck ~moved_px:(Walk_reads.distance f p)
+           ~hold_px:(Dead_reckoning.hold_px physics ~hold_ms) ->
       let* () = Sidestep.step (side_steps steps ~name) ~heading ~correction in
-      read_near steps ~name physics ~from:next_pos ~hold_ms:Sidestep.hold_ms
+      Dead_reckoning.read_near (reads steps ~name) physics ~from:next_pos
+        ~hold_ms:Sidestep.hold_ms
   | _ -> Ok next_pos
 
 (* Each battle or call restarts the leg; a waypoint that they interrupt again
@@ -114,24 +132,21 @@ let resume ~name w ~resumes =
    whether its waypoint is a confirm one ({!Confirm_arrival}). *)
 type along = { watch : Stall_watch.t; line : Leg_line.t; confirm : bool }
 
-(* The rejoin leg ({!Leg_line.rejoin_waypoint}): no line of its own. *)
-let to_line (back : Leg.waypoint) =
-  {
-    watch = Stall_watch.create ();
-    line = (back.pin, back.pin);
-    confirm = false;
-  }
+let along_of ~confirm line = { watch = Stall_watch.create (); line; confirm }
+
+let stop_early steps ~name pos reckoned intr =
+  let msg =
+    if intr = Talk_started then "reached the talk" else "a battle started"
+  in
+  log steps ~name (msg ^ "; the route left is skipped.");
+  Ok (pos, true, reckoned)
 
 let rec after_walk steps ~name ~along physics (w : Leg.waypoint) leg ~from
     ~heading ~hold_ms ~correction ~reckoned ~resumes =
   let* intr = steps.check_interrupt () in
   match intr with
-  | Talk_started ->
-      log steps ~name "reached the talk; the route left is skipped.";
-      Ok (None, true, reckoned)
-  | Battle_started ->
-      log steps ~name "a battle started; the route left is skipped.";
-      Ok (None, true, reckoned)
+  | (Talk_started | Battle_started) as intr ->
+      stop_early steps ~name None reckoned intr
   | Battle_over ->
       let* resumes = resume ~name w ~resumes in
       log steps ~name
@@ -204,12 +219,8 @@ and follow_leg steps ~name ~along physics (w : Leg.waypoint) leg pos ~reckoned
     ~resumes =
   let* intr = steps.check_interrupt () in
   match intr with
-  | Talk_started ->
-      log steps ~name "reached the talk; the route left is skipped.";
-      Ok (Some pos, true, reckoned)
-  | Battle_started ->
-      log steps ~name "a battle started; the route left is skipped.";
-      Ok (Some pos, true, reckoned)
+  | (Talk_started | Battle_started) as intr ->
+      stop_early steps ~name (Some pos) reckoned intr
   | Battle_over ->
       let* resumes = resume ~name w ~resumes in
       let* next_pos, reckoned =
@@ -236,7 +247,9 @@ and rejoin steps ~name ~along physics (w : Leg.waypoint) pos ~reckoned ~resumes
   | Some (back : Leg.waypoint) ->
       log steps ~name (Leg_line.rejoin_text pos back);
       on_to_waypoint
-        (follow_leg steps ~name ~along:(to_line back) physics back
+        (follow_leg steps ~name
+           ~along:(along_of ~confirm:false (back.pin, back.pin))
+           physics back
            (Leg.start physics back.pin ~stop_radius:back.stop_radius)
            pos ~reckoned ~resumes)
 
@@ -251,16 +264,11 @@ let walk_waypoint steps ~name physics ~confirm ~prev (pos, stopped, reckoned)
       | None -> Walk_reads.start_read (reads steps ~name) w ~last:None
     in
     let first = Option.value prev ~default:(Option.value pos ~default:w.pin) in
-    let along =
-      {
-        watch = Stall_watch.create ();
-        line = (first, w.pin);
-        confirm = List.mem w.name confirm;
-      }
-    in
+    let along = along_of ~confirm:(List.mem w.name confirm) (first, w.pin) in
     follow_leg steps ~name ~along physics w leg pos ~reckoned ~resumes:0
 
 let fold_waypoints steps ~name physics ~confirm ~first ~prev waypoints =
+  let steps = with_heading_fallback steps ~name in
   let go acc (w : Leg.waypoint) =
     let* state, prev = acc in
     walk_waypoint steps ~name physics ~confirm ~prev state w
@@ -268,13 +276,6 @@ let fold_waypoints steps ~name physics ~confirm ~first ~prev waypoints =
   in
   let* walked, _ = List.fold_left go (Ok ((first, false, 0), prev)) waypoints in
   Ok walked
-
-(* [Some p]: the walk starts from [p] (a plan start's read, or the start); [None]:
-   the first waypoint's walk reads where it starts. *)
-let first_position ?unread steps ~name = function
-  | None -> Ok None
-  | Some s ->
-      Result.map Option.some (Walk_reads.start_at ?unread (reads steps ~name) s)
 
 let checked_physics by =
   Result.map_error
@@ -286,7 +287,13 @@ let walk_waypoints ?(confirm = []) steps ~name physics ~from ~prev waypoints =
 
 let walk_route ?start ?start_unread ?(confirm = []) steps ~name ~by waypoints =
   let* physics = checked_physics by in
-  let* first = first_position ?unread:start_unread steps ~name start in
+  let* first =
+    match start with
+    | None -> Ok None
+    | Some s ->
+        Result.map Option.some
+          (Walk_reads.start_at ?unread:start_unread (reads steps ~name) s)
+  in
   let* walked =
     fold_waypoints steps ~name physics ~confirm ~first ~prev:None waypoints
   in
