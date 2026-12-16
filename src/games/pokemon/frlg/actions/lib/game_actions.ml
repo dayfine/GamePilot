@@ -1,8 +1,5 @@
 module R = Action_requests
 
-let ( let* ) = Result.bind
-let ( let+ ) r f = Result.map f r
-
 type context = {
   log : string -> unit;
   party : Party_roster.t ref;
@@ -134,34 +131,66 @@ let after_deposit party (targets : Pc_deposit_steps.target list) =
     (Party_roster.of_list kept)
     targets
 
-(* The PC's own deposit, when [living_dex_if_free]'s slot did not take the
-   member ({!Deposit_target.fallback}); else the failure. *)
+(* The PC's own deposit, when no [living_dex_if_free] slot took the member
+   ({!Deposit_target.fallback}); else the failure. *)
 let plain_deposit ctx fallback (cause : Pokemon_engine.Failure.cause) =
   match fallback cause with
   | Some plain ->
       ctx.log
-        ("living-dex slot not free (" ^ cause.detail ^ "): the PC's deposit.");
+        ("no living-dex slot free (" ^ cause.detail ^ "): the PC's deposit.");
       Pc_deposit.deposit_targets ~log:ctx.log plain;
       ctx.party := after_deposit !(ctx.party) plain
   | None -> raise (Menu_input.Action_failed cause)
 
-(* One member, placed in its slot by MOVE POKéMON ({!Party_to_box}). *)
-let deposit_to ctx targets to_ =
+(* The later stages [living_dex_if_free] may use; none when the living dex
+   requirement does not read. *)
+let evolutions ctx =
+  match Living_dex_evolutions.load () with
+  | Ok evolutions -> evolutions
+  | Error e ->
+      ctx.log ("living-dex evolutions not read (" ^ e ^ "): its own slot only.");
+      []
+
+(* The member in slot [c], else in the first of [rest] that takes it, by MOVE
+   POKéMON ({!Party_to_box}): a [living_dex_if_free] slot that did not moves on
+   to the next. [Error] with the member as it is now, when none took it. *)
+let rec store_in ctx to_ (t : Pc_deposit_steps.target)
+    (c : Deposit_target.choice) rest =
+  let steps = Move_pokemon.screen_game_steps ~log:ctx.log in
+  let where = Deposit_target.choice_text c in
+  match (Party_to_box.run ~log:ctx.log steps t c.slot, rest) with
+  | Ok k, _ ->
+      ctx.log (Printf.sprintf "%s stored in %s." t.species where);
+      Ok (Pc_deposit_steps.in_slot ~slot:k t.species)
+  | Error cause, next_choice :: rest -> (
+      match Deposit_target.fallback to_ [ t ] cause with
+      | Some [ next ] ->
+          ctx.log (where ^ " not free (" ^ cause.detail ^ "): the next.");
+          store_in ctx to_ next next_choice rest
+      | _ -> Error (cause, t))
+  | Error cause, [] -> Error (cause, t)
+
+(* One member, placed in a slot by MOVE POKéMON. *)
+let deposit_one ctx to_ (t : Pc_deposit_steps.target) =
+  let names = Text_data.species_names () in
   let stored =
-    match targets with
-    | [ (t : Pc_deposit_steps.target) ] ->
-        let* slot =
-          Deposit_target.slot (Text_data.species_names ()) t.species to_
-        in
-        let steps = Move_pokemon.screen_game_steps ~log:ctx.log in
-        let+ k = Party_to_box.run ~log:ctx.log steps t slot in
-        Pc_deposit_steps.in_slot ~slot:k t.species
-    | _ ->
-        Error (Pokemon_engine.Failure.cause "bad_args" "to stores one member")
+    match Deposit_target.choices names (evolutions ctx) t.species to_ with
+    | Ok (c :: rest) -> store_in ctx to_ t c rest
+    | Ok [] -> Error (Deposit_target.no_slot t.species, t)
+    | Error cause -> Error (cause, t)
   in
   match stored with
   | Ok t -> ctx.party := after_deposit !(ctx.party) [ t ]
-  | Error cause -> plain_deposit ctx (Deposit_target.fallback to_ targets) cause
+  | Error (cause, t) ->
+      plain_deposit ctx (Deposit_target.fallback to_ [ t ]) cause
+
+let deposit_to ctx targets to_ =
+  match targets with
+  | [ t ] -> deposit_one ctx to_ t
+  | _ ->
+      raise
+        (Menu_input.Action_failed
+           (Pokemon_engine.Failure.cause "bad_args" "to stores one member"))
 
 let facing ctx =
   Option.value (ctx.facing ()) ~default:Grid_geometry.Direction.North

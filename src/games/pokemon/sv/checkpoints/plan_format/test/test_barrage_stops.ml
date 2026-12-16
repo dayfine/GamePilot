@@ -22,7 +22,8 @@ let barrage_text b =
     (String.concat "\n" (List.map Step.to_string b.steps))
 
 let barrage_of = function
-  | Sv_rules.Action.Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
+  | Sv_rules.Action.Minigame
+      (Star_barrage { steps; lets_go_wait_ms; end_wait_ms }) ->
       Ok { steps; lets_go_wait_ms; end_wait_ms }
   | _ -> Error "not a star_barrage"
 

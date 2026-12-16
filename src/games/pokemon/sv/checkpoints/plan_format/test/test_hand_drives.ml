@@ -14,7 +14,7 @@ let where = "f: checkpoint.events[0].args."
 let ( let* ) = Result.bind
 
 let timed_sticks = function
-  | Sv_rules.Action.Walk { path = Timed_sticks moves; _ } -> Ok moves
+  | Sv_rules.Action.Move (Walk { path = Timed_sticks moves; _ }) -> Ok moves
   | _ -> Error "not a timed_sticks walk"
 
 let decode fields =

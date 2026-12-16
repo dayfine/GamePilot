@@ -25,17 +25,18 @@ let new_game_templates ~game choices =
     (fun t -> (choices, t))
     (Live_new_game.read_templates ~game choices)
 
-let picks_starter (p : Sv_engine.Plan.t) =
+let uses_starter (p : Sv_engine.Plan.t) =
   List.exists
     (fun (e : Sv_engine.Plan.event) ->
       match (e.kind, e.way) with
-      | Named_action _, Some "pick_starter" -> true
+      | Named_action _, Some ("pick_starter" | "league_interview") -> true
       | _ -> false)
     p.checkpoint.events
 
 let refused_starter =
-  "--options starter: no checkpoint in this run picks the starter; an option \
-   that would do nothing is refused, not ignored."
+  "--options starter: no checkpoint in this run uses the starter \
+   (01.03-pick-starter or 19.04-league-reception); an option that would do \
+   nothing is refused, not ignored."
 
 let language_key = "language"
 
@@ -82,7 +83,7 @@ let check_refused ~options ~choices plans =
   if choices = [] && new_game_keys <> [] then Error refused_new_game_options
   else if
     Sv_actions.Starter_choice.given options
-    && not (List.exists picks_starter plans)
+    && not (List.exists uses_starter plans)
   then Error refused_starter
   else Ok ()
 

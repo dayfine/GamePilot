@@ -19,7 +19,7 @@ let decode_walk args =
   | None -> Error "walk is not an SV event kind"
   | Some read -> (
       match read ~where args with
-      | Ok (Sv_rules.Action.Walk walk) -> Ok walk
+      | Ok (Sv_rules.Action.Move (Walk walk)) -> Ok walk
       | Ok _ -> Error "not a walk"
       | Error e -> Error e)
 

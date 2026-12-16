@@ -32,23 +32,38 @@ let elsewhere (slot : Frlg_actions.Living_dex_plan.slot) (e : E.entry) =
 let held_at (slot : Frlg_actions.Living_dex_plan.slot) entries =
   not (List.for_all (elsewhere slot) entries)
 
-let place names entries (d : D.deposit) =
-  match Frlg_actions.Deposit_target.slot names d.species d.target with
+module T = Frlg_actions.Deposit_target
+
+let free entries (c : T.choice) = not (held_at c.slot entries)
+
+(* The slot the deposit took: its one choice, or the first a
+   [living_dex_if_free] deposit found empty. *)
+let taken entries (d : D.deposit) (choices : T.choice list) =
+  let first =
+    if d.target = T.Living_dex_if_free then List.find_opt (free entries) choices
+    else List.nth_opt choices 0
+  in
+  match first with
+  | Some c -> Ok c.slot
+  | None ->
+      Error (d.species ^ ": its slots were filled, so the PC chose the box")
+
+let place names evolutions entries (d : D.deposit) =
+  match
+    Frlg_actions.Deposit_target.choices names evolutions d.species d.target
+  with
   | Error cause -> Error (d.species ^ ": " ^ cause.detail)
-  | Ok slot
-    when d.target = Frlg_actions.Deposit_target.Living_dex_if_free
-         && held_at slot entries ->
-      Error (d.species ^ ": its slot was filled, so the PC chose the box")
-  | Ok slot ->
+  | Ok choices ->
+      let* slot = taken entries d choices in
       let others = List.filter (elsewhere slot) entries in
       let others = if d.caught then others else leave_party d.species others in
       Ok (others @ [ deposited d slot ])
 
-let apply_deposits names deposits entries =
+let apply_deposits names evolutions deposits entries =
   List.fold_left
     (fun acc d ->
       let* entries = acc in
-      place names entries d)
+      place names evolutions entries d)
     (Ok entries) deposits
 
 let in_party species (e : E.entry) = e.box < 0 && e.species = Some species
@@ -188,7 +203,8 @@ let store_changes ?cache_dir save ~id file (changes : D.changes) moves =
   let* entries, after =
     apply_withdrawals changes.withdrawals (entries, borrowed)
   in
-  let* entries = apply_deposits names changes.deposits entries in
+  let* evolutions = Frlg_actions.Living_dex_evolutions.load () in
+  let* entries = apply_deposits names evolutions changes.deposits entries in
   let* entries, after = apply_party_moves moves (entries, after) in
   let* () = if after = borrowed then Ok () else B.store ?dir save after in
   let* () = keep ?cache_dir save ~from:("pass of " ^ id) entries in

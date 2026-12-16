@@ -53,6 +53,7 @@
   test_egg_history_persistence
   test_daycare_step_route
   test_egg_iv_read
+  test_egg_held_phase
   test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
@@ -113,6 +114,7 @@
   test_egg_history_persistence
   test_daycare_step_route
   test_egg_iv_read
+  test_egg_held_phase
   test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
@@ -615,3 +617,14 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_wild_miss_calibration)
+ (modules test_wild_miss_calibration)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.json_field
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions))

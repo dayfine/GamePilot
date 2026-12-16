@@ -4,12 +4,12 @@ let ( let* ) = Result.bind
 
 let unlocks_of (event : Sv_engine.Plan.event) =
   match event.kind with
-  | Game (Titan_battle { unlocks; _ }) -> unlocks
+  | Game (Battle (Titan_battle { unlocks; _ })) -> unlocks
   | _ -> []
 
 let locked ~unlocked (event : Sv_engine.Plan.event) =
   match event.kind with
-  | Game (Walk walk) -> (
+  | Game (Move (Walk walk)) -> (
       match Walk.walk_ability walk with
       | Some ability when not (List.mem ability unlocked) -> Some (walk, ability)
       | _ -> None)

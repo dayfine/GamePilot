@@ -41,5 +41,5 @@ let glide ~where args =
   let* total_ms = F.int ~where "total_ms" args in
   let* turns = turns ~where args in
   match Glide.make ~turns ~face_deg ~pre_ms ~open_ms ~total_ms () with
-  | Ok g -> Ok (Sv_rules.Action.Glide g)
+  | Ok g -> Ok (Sv_rules.Action.Move (Glide g))
   | Error e -> F.error "%s%s" where e

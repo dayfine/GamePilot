@@ -36,3 +36,13 @@
   gamepilot.sv_walk
   gamepilot.sv_engine
   gamepilot.sv_autostory))
+
+(test
+ (name test_league_interview)
+ (modules test_league_interview)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.sv_actions
+  gamepilot.sv_autostory))
