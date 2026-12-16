@@ -95,7 +95,8 @@ let make ~log ~reset_mode ~fly_slot ~species : Roamer_catch.game_steps =
     finish_catch = (fun () -> Capture_steps.finish_catch ~log Party);
     finish_run =
       (fun () -> Menu_step.result (fun () -> M.settle_closed ~label:"run" ~log));
-    shiny_at = Wild_rng_steps.shiny_at ~log ~species;
+    shiny_at =
+      (fun slot -> Option.is_some (Wild_rng_steps.shiny_at ~log ~species slot));
     hand_over = Rng_reset.hand_over ~log reset_mode;
     log;
   }

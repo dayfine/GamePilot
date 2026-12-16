@@ -274,7 +274,7 @@ let run_policy_case ~verdicts ~catch_outcome ~shiny_on ~attempts ~party =
       shiny_at =
         (fun slot ->
           summary_slots := slot :: !summary_slots;
-          !find_n = shiny_on);
+          if !find_n = shiny_on then Some "snorlax" else None);
       log = ignore;
       show_counters = ignore;
     }
@@ -378,7 +378,7 @@ let test_legacy_retry_loop () =
           incr n;
           capture_ok);
       policy_catch = None;
-      shiny_at = (fun _ -> !n = 2);
+      shiny_at = (fun _ -> if !n = 2 then Some "snorlax" else None);
       log = ignore;
       show_counters = ignore;
     }
@@ -577,7 +577,7 @@ let test_watch_counters_and_attempt_logging () =
     {
       catch = (fun _ ~party:_ -> failwith "unused");
       policy_catch = Some pc;
-      shiny_at = (fun _ -> true);
+      shiny_at = (fun _ -> Some "snorlax");
       log = ignore;
       show_counters = (fun items -> emitted := items :: !emitted);
     }

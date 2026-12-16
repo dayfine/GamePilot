@@ -43,3 +43,13 @@ val remove : t -> string -> t
 (** The last member of this species gone to the PC, as a deposit by species
     stores it ({!Pc_deposit_steps}: the last matching slot), the members after
     it moved up; the party as it was when none is. *)
+
+val stand_in : t -> for_:string -> string -> t
+(** [stand_in t ~for_ caught]: the last [caught] in the party was caught in
+    place of [for_] (a wild RNG that landed on another slot of the table, whose
+    shiny is kept); a plan's later steps naming [for_] take it ({!standing_in}).
+*)
+
+val standing_in : t -> string -> string option
+(** The species caught in this one's place ({!stand_in}), while this species is
+    not in the party and the stand-in is. *)

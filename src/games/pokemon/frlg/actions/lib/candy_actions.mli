@@ -4,8 +4,9 @@
     Candies, {!Candy_level.run_until_evolve}, or a stone,
     {!Stone_actions.use_stone}, as the [slot], [item] and [evolutions] options
     say) and ["evolve_catch"] (its ["species"] through [--options evolve]'s
-    steps the same way, {!Evolve_catch}). After an evolution the reckoned party
-    ({!Party_roster}) takes the species read on the summary. *)
+    steps the same way, {!Evolve_catch}; a catch that stood in for the species,
+    {!Party_roster.stand_in}, is kept as caught). After an evolution the
+    reckoned party ({!Party_roster}) takes the species read on the summary. *)
 
 val handlers :
   log:(string -> unit) ->
