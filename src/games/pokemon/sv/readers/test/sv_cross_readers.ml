@@ -23,8 +23,8 @@ let screens : C.reader list =
     reader "Dialog_box"
       [
         "dialog-box";
+        "options";
         "settings";
-        "settings-zh-Hant";
         "map-tutorial";
         "starter";
         "ride";
@@ -51,7 +51,7 @@ let screens : C.reader list =
     reader "New_game_screens" [ "new-game" ] (fun m ->
         if New_game_screens.look_picker_shown m then Some "look picker"
         else row (New_game_screens.ready_row m));
-    reader "Options_menu" [ "settings"; "settings-zh-Hant" ] (fun m ->
+    reader "Options_menu" [ "options"; "settings" ] (fun m ->
         shown (Options_menu.shown m));
     reader "Pokedex_screen" [ "dex-rewards" ] (fun m ->
         shown (Pokedex_screen.read m <> Not_shown));
@@ -63,8 +63,8 @@ let screens : C.reader list =
         shown (White_triangle.shown m));
     reader "Yes_no"
       [
+        "options";
         "settings";
-        "settings-zh-Hant";
         "map-tutorial";
         "remember-moves";
         "evolution";
@@ -72,7 +72,7 @@ let screens : C.reader list =
       ] (fun m -> shown (Yes_no.read m <> Not_shown));
   ]
 
-let menu_folders = [ "main-menu"; "settings"; "settings-zh-Hant" ]
+let menu_folders = [ "main-menu"; "options"; "settings" ]
 
 let menus : C.reader list =
   [
@@ -188,6 +188,43 @@ let bars =
   List.filter (fun (p : Wire.probe_spec) ->
       String.ends_with ~suffix:"_bar" p.id)
 
+let options_targets =
+  [
+    ("en", "text-speed", "fast");
+    ("en", "skip-cutscenes", "on");
+    ("en", "show-nicknames", "dont-show");
+    ("zh-Hant", "text-speed", "fast");
+    ("zh-Hant", "skip-move-learning", "on");
+    ("zh-Hant", "send-to-boxes", "automatic");
+    ("zh-Hant", "give-nicknames", "off");
+    ("zh-Hant", "vertical-camera-controls", "regular");
+    ("zh-Hant", "horizontal-camera-controls", "regular");
+    ("zh-Hant", "camera-support", "off");
+    ("zh-Hant", "camera-interpolation", "normal");
+    ("zh-Hant", "camera-distance", "close");
+    ("zh-Hant", "autosave", "off");
+    ("zh-Hant", "show-nicknames", "dont-show");
+    ("zh-Hant", "skip-cutscenes", "on");
+    ("zh-Hant", "controller-rumble", "on");
+    ("zh-Hant", "helping-functions", "off");
+  ]
+
+let options_target_probes ~picture ~file =
+  List.concat_map
+    (fun (language, row, value) ->
+      let rename (p : Wire.probe_spec) =
+        if p.id = "sv.options_row" then
+          { p with id = Printf.sprintf "sv.options_row.%s.%s" language row }
+        else if p.id = "sv.options_value" then
+          { p with id = Printf.sprintf "sv.options_value.%s.%s" language value }
+        else p
+      in
+      List.map rename
+        (Options_menu.target_probes ~picture
+           ~row:(file (Options_menu.row_template ~language row))
+           ~value:(Some (file (Options_menu.value_template ~language value)))))
+    options_targets
+
 (* Every reader's probes on the native viewport, each id once and none of raw
    pixels (the digits no screen-level reading needs); a template is its file's
    path under [root], the repo's root. *)
@@ -252,6 +289,7 @@ let probes ~root =
         Next_pokemon_prompt.probes ~picture;
         Olive_detector.probes ~picture;
         Options_menu.screen_probes ~picture;
+        options_target_probes ~picture ~file;
         Orthworm_in_sight.probes ~picture;
         Overworld.probes ~picture;
         Player_arrow.probes ~picture;

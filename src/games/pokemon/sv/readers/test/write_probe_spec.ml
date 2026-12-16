@@ -4,9 +4,11 @@
    ({!Sv_readers.Home_tile}), the language list with that tag's label
    ({!Sv_readers.Language_list}), the look picker and the ready screen
    ({!Sv_readers.New_game_screens}) and the name keyboard
-   ({!Switch.Keyboard_typing}); given [settings ROW VALUE], 01.01-options'
-   readers (Main_menu, Options_menu with that row and value searched, Yes_no,
-   Dialog_box); given [map-tutorial], 01.02-map-tutorial's (Main_menu, Yes_no,
+   ({!Switch.Keyboard_typing}); given [settings], 01.01-options' non-Options
+   readers (Main_menu, Options_menu screen, Yes_no, Dialog_box); given
+   [options], the Options theme's readers (Main_menu, Options_menu screen and
+   English/zh-Hant row and value searches, Yes_no, Dialog_box); given
+   [map-tutorial], 01.02-map-tutorial's (Main_menu, Yes_no,
    Dialog_box, Overworld, White_a_button, Map_screen); given [starter],
    01.03-pick-starter's (Tutorial_card, Menu_highlight, Dialog_box); given
    [radar], the minimap's N
@@ -100,15 +102,67 @@ let print probes =
   print_endline
     (Yojson.Safe.pretty_to_string (Yojson.Safe.Util.member "params" request))
 
-let settings_probes ~language row value =
+let settings_probes () =
   let open Sv_readers in
   Main_menu.probes ~picture:native
   @ Options_menu.screen_probes ~picture:native
-  @ Options_menu.target_probes ~picture:native
-      ~row:(base (Options_menu.row_template ~language row))
-      ~value:(Some (base (Options_menu.value_template ~language value)))
   @ Yes_no.probes ~picture:native
   @ Dialog_box.probes ~picture:native
+
+let options_targets =
+  [
+    ("en", "text-speed", "fast");
+    ("en", "skip-cutscenes", "on");
+    ("en", "show-nicknames", "dont-show");
+    ("zh-Hant", "text-speed", "fast");
+    ("zh-Hant", "skip-move-learning", "on");
+    ("zh-Hant", "send-to-boxes", "automatic");
+    ("zh-Hant", "give-nicknames", "off");
+    ("zh-Hant", "vertical-camera-controls", "regular");
+    ("zh-Hant", "horizontal-camera-controls", "regular");
+    ("zh-Hant", "camera-support", "off");
+    ("zh-Hant", "camera-interpolation", "normal");
+    ("zh-Hant", "camera-distance", "close");
+    ("zh-Hant", "autosave", "off");
+    ("zh-Hant", "show-nicknames", "dont-show");
+    ("zh-Hant", "skip-cutscenes", "on");
+    ("zh-Hant", "controller-rumble", "on");
+    ("zh-Hant", "helping-functions", "off");
+  ]
+
+let each_id_once probes =
+  let seen = Hashtbl.create (List.length probes) in
+  List.filter
+    (fun (p : Wire.probe_spec) ->
+      if Hashtbl.mem seen p.id then false
+      else (
+        Hashtbl.add seen p.id ();
+        true))
+    probes
+
+let options_probes () =
+  let open Sv_readers in
+  let targets =
+    List.concat_map
+      (fun (language, row, value) ->
+        let rename (p : Wire.probe_spec) =
+          if p.id = "sv.options_row" then
+            { p with id = Printf.sprintf "sv.options_row.%s.%s" language row }
+          else if p.id = "sv.options_value" then
+            {
+              p with
+              id = Printf.sprintf "sv.options_value.%s.%s" language value;
+            }
+          else p
+        in
+        let tpl path = language ^ "-" ^ base path in
+        List.map rename
+          (Options_menu.target_probes ~picture:native
+             ~row:(tpl (Options_menu.row_template ~language row))
+             ~value:(Some (tpl (Options_menu.value_template ~language value)))))
+      options_targets
+  in
+  each_id_once (settings_probes () @ targets)
 
 let map_tutorial_probes ~language =
   let open Sv_readers in
@@ -194,10 +248,8 @@ let () =
       print
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template))
-  | [| _; "settings"; row; value |] ->
-      print (settings_probes ~language:"en" row value)
-  | [| _; "settings"; language; row; value |] ->
-      print (settings_probes ~language row value)
+  | [| _; "settings" |] -> print (settings_probes ())
+  | [| _; "options" |] -> print (options_probes ())
   | [| _; "map-tutorial" |] -> print (map_tutorial_probes ~language:"en")
   | [| _; "map-tutorial"; language |] -> print (map_tutorial_probes ~language)
   | [| _; "starter" |] -> print (starter_probes ())
@@ -303,8 +355,8 @@ let () =
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
-        "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
-         map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-app | \
+        "usage: write_probe_spec TAG | settings | options | map-tutorial \
+         [LANGUAGE] | starter | radar | player-arrow | map-app | \
          destination-marker | ride | battle-menu | meadow-pokemon | \
          dex-rewards | dex-counts | remember-moves | evolution | \
          white-triangle | battle-status | battle-hp | battle-hp-double | \
