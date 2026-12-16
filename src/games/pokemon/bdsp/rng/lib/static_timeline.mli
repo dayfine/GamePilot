@@ -27,6 +27,10 @@ type context = {
       (** Seconds from trigger start until scene actors initialize. *)
   advance_delay : int;
       (** Fixed RNG advances consumed before the timeline begins. *)
+  opening_advances : int;
+      (** Advances consumed at the trigger press before [white_delay_seconds]
+          (Project_Xs: 1 trigger draw + 1 on menu close; 0 when already in the
+          chamber or direct). *)
   advances_after_accept : int;
       (** Fixed RNG advances consumed after the final confirm input. *)
   tick_seconds : float;

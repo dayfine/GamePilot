@@ -6,6 +6,7 @@ type context = {
   pokemon_models : int;
   white_delay_seconds : float;
   advance_delay : int;
+  opening_advances : int;
   advances_after_accept : int;
   tick_seconds : float;
 }
@@ -18,6 +19,7 @@ let default_context ~npcs ~pokemon_models =
     pokemon_models;
     white_delay_seconds = 0.0;
     advance_delay = 0;
+    opening_advances = 0;
     advances_after_accept = default_advances_after_accept;
     tick_seconds = Blink_model.npc_tick_seconds;
   }
@@ -61,6 +63,8 @@ let validate_context context ~duration_seconds =
     Error "Static_timeline: tick_seconds must be positive"
   else if context.advance_delay < 0 then
     Error "Static_timeline: advance_delay must be non-negative"
+  else if context.opening_advances < 0 then
+    Error "Static_timeline: opening_advances must be non-negative"
   else if duration_seconds < 0.0 then
     Error "Static_timeline: duration_seconds must be non-negative"
   else Ok ()
@@ -82,8 +86,10 @@ let init_one_pokemon rng context advance initial_events i =
   in
   { actor = Pokemon i; next_time }
 
+let pre_advances context = context.opening_advances + context.advance_delay
+
 let init_pokemon_actors rng context =
-  let advance = ref context.advance_delay in
+  let advance = ref (pre_advances context) in
   let initial_events = ref [] in
   let pokemon =
     Array.init context.pokemon_models
@@ -93,7 +99,7 @@ let init_pokemon_actors rng context =
 
 let run_timeline state ~context ~duration_seconds =
   let rng = Xorshift128.create state in
-  Xorshift128.advance rng context.advance_delay;
+  Xorshift128.advance rng (pre_advances context);
   let start_advance, initial, pokemon = init_pokemon_actors rng context in
   let initial =
     List.filter

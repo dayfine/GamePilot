@@ -44,8 +44,8 @@ let try_gap ~context ~timings ~events_before (prev : Static_timeline.event)
     Some
       {
         span =
-          context.Static_timeline.advance_delay + events_before
-          + context.advances_after_accept;
+          context.Static_timeline.opening_advances + context.advance_delay
+          + events_before + context.advances_after_accept;
         confirm_seconds = confirm;
         events_before_confirm = events_before;
         gap_margin_seconds = Float.min left_margin right_margin;
@@ -76,7 +76,9 @@ let schedule_timeline ~context ~timings state =
 let direct_schedule (context : Static_timeline.context) =
   Ok
     {
-      span = context.advance_delay + context.advances_after_accept;
+      span =
+        context.opening_advances + context.advance_delay
+        + context.advances_after_accept;
       confirm_seconds = 0.0;
       events_before_confirm = 0;
       gap_margin_seconds = 0.0;

@@ -104,7 +104,8 @@ let reset_advance_at ~(context : STL.context) ~start_state ~start_advance
     ~at_seconds =
   Result.map
     (fun events ->
-      start_advance + context.advance_delay + count_before events at_seconds)
+      start_advance + context.opening_advances + context.advance_delay
+      + count_before events at_seconds)
     (STL.simulate_timeline start_state ~context
        ~duration_seconds:(Float.max 0.0 at_seconds +. horizon_extra_s))
 
