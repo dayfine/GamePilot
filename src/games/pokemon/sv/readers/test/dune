@@ -21,7 +21,7 @@
 (test
  (name test_cross_reader_negatives)
  (modules test_cross_reader_negatives)
- (deps fixtures/cross.probes.jsonl)
+ (deps fixtures/scenes.probes.jsonl fixtures/cross.probes.jsonl)
  (libraries
   ounit2
   gamepilot.wire
@@ -73,6 +73,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -285,6 +286,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -300,6 +302,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -387,6 +390,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -400,6 +404,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test

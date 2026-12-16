@@ -436,14 +436,18 @@ cp "$here"/images/map-tutorial/*.jpg "$mt"
 (cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/map-tutorial.shifted.probes.jsonl"
 
-mz="$work/map-tutorial-zh-Hant"
-mkdir -p "$mz"
-cp games/pokemon/sv/assets/map/*.png games/pokemon/sv/assets/map/zh-Hant/*.png \
-  games/pokemon/sv/assets/dialog/*.png "$mz"
-"_build/default/$here/write_probe_spec.exe" map-tutorial zh-Hant > "$mz/spec.json"
-cp "$here"/images/map-tutorial-zh-Hant/*.jpg "$mz"
-(cd "$mz" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/map-tutorial-zh-Hant.probes.jsonl"
+ma="$work/map_app"
+mkdir -p "$ma/shifted"
+cp games/pokemon/sv/assets/map/exit.png "$ma/shifted"
+cp games/pokemon/sv/assets/map/en/rotate-hint.png "$ma/shifted/rotate-hint-en.png"
+cp games/pokemon/sv/assets/map/zh-Hant/rotate-hint.png "$ma/shifted/rotate-hint-zh-Hant.png"
+cp games/pokemon/sv/assets/templates/pokecenter_icon.png "$ma/shifted"
+cp games/pokemon/sv/assets/templates/fast_travel_icon.png "$ma/shifted"
+"_build/default/$here/write_probe_spec.exe" map-app > "$ma/shifted/spec.json"
+(cd "$here/scenes/map_app" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$ma/shifted" $(ls *.jpg))
+(cd "$ma/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/map_app.shifted.probes.jsonl"
 
 sr="$work/starter"
 mkdir -p "$sr/shifted"
@@ -472,19 +476,6 @@ cp "$here"/images/radar/*.jpg "$rd"
 (cd "$rd/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/radar.shifted.probes.jsonl"
 
-mr="$work/map-region"
-mkdir -p "$mr/shifted"
-for dir in "$mr" "$mr/shifted"; do
-  "_build/default/$here/write_probe_spec.exe" map-region > "$dir/spec.json"
-done
-cp "$here"/images/map-region/*.jpg "$mr"
-(cd "$mr" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/map-region.probes.jsonl"
-(cd "$here/images/map-region" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$mr/shifted" $(ls *.jpg))
-(cd "$mr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/map-region.shifted.probes.jsonl"
-
 rf="$work/ride"
 mkdir -p "$rf/shifted"
 for dir in "$rf" "$rf/shifted"; do
@@ -511,55 +502,10 @@ cp "$here"/images/dex-rewards/*.jpg "$dr"
 (cd "$dr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/dex-rewards.shifted.probes.jsonl"
 
-mp="$work/map-place-menu"
-mkdir -p "$mp/shifted"
-for dir in "$mp" "$mp/shifted"; do
-  "_build/default/$here/write_probe_spec.exe" map-place-menu > "$dir/spec.json"
-done
-cp "$here"/images/map-place-menu/*.jpg "$here"/images/map-tutorial/map-place-menu.jpg \
-  "$here"/images/map-tutorial/map-fixed.jpg \
-  "$here"/images/map-tutorial/overworld-path.jpg \
-  "$here"/images/map-region/kitakami-anchor.jpg \
-  "$here"/images/map-region/kitakami-fly-prompt-mossui.jpg "$mp"
-(cd "$mp" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/map-place-menu.probes.jsonl"
-(cd "$mp" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$mp/shifted" $(ls *.jpg))
-(cd "$mp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/map-place-menu.shifted.probes.jsonl"
-
 # fixtures/pokecenter-icons-wire.probes.jsonl is not remade here: it holds
 # the readings console A's daemon took live at a fly's first snap read (12.01,
 # 11.01, 11.03 and 10.01 runs of 2026-12-10 and 12-11), cut from the runs' wire
 # logs, as test_map_pokecenter_icons.ml lists them.
-pi="$work/pokecenter-icons"
-mkdir -p "$pi/shifted"
-for dir in "$pi" "$pi/shifted"; do
-  cp games/pokemon/sv/assets/templates/pokecenter_icon.png "$dir"
-  "_build/default/$here/write_probe_spec.exe" pokecenter-icons > "$dir/spec.json"
-done
-cp "$here"/images/pokecenter-icons/*.jpg "$pi"
-(cd "$pi" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/pokecenter-icons.probes.jsonl"
-(cd "$here/images/pokecenter-icons" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$pi/shifted" $(ls *.jpg))
-(cd "$pi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/pokecenter-icons.shifted.probes.jsonl"
-
-ft="$work/fast-travel-icons"
-mkdir -p "$ft/shifted"
-for dir in "$ft" "$ft/shifted"; do
-  cp games/pokemon/sv/assets/templates/fast_travel_icon.png "$dir"
-  cp games/pokemon/sv/assets/templates/pokecenter_icon.png "$dir"
-  "_build/default/$here/write_probe_spec.exe" fast-travel-icons > "$dir/spec.json"
-done
-cp "$here"/images/fast-travel-icons/*.jpg "$ft"
-(cd "$ft" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/fast-travel-icons.probes.jsonl"
-(cd "$here/images/fast-travel-icons" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$ft/shifted" $(ls *.jpg))
-(cd "$ft/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/fast-travel-icons.shifted.probes.jsonl"
 
 rm_dir="$work/remember-moves"
 mkdir -p "$rm_dir/shifted"
@@ -982,5 +928,8 @@ cr="$work/cross"
 mkdir -p "$cr"
 dune build "./$here/write_cross_probe_spec.exe"
 "_build/default/$here/write_cross_probe_spec.exe" "$(cd .. && pwd)" > "$cr/spec.json"
+(cd "$here/scenes" && "$tool" --spec "$cr/spec.json" --viewport native \
+  $(find . -mindepth 2 -maxdepth 2 -type f \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' \) | sed 's|^\./||' | sort)) \
+  > "$here/fixtures/scenes.probes.jsonl"
 (cd "$here/images" && "$tool" --spec "$cr/spec.json" --viewport native \
   $(cat ../cross_sample.txt)) > "$here/fixtures/cross.probes.jsonl"

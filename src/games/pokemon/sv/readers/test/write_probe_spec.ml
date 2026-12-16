@@ -12,18 +12,16 @@
    [radar], the minimap's N
    ({!Sv_readers.Radar_north}); given [player-arrow], the minimap's N and
    the player's arrow at its centre ({!Sv_readers.Radar_north},
-   {!Sv_readers.Player_arrow}); given [map-region], the map's region beside
-   the cursor ({!Sv_readers.Map_region}); given [map-place-menu], the menu A
-   opens at the map's cursor ({!Sv_readers.Map_place_menu}); given
-   [pokecenter-icons], the map's Pokémon Center icons
-   ({!Sv_readers.Map_pokecenter_icons}); given [destination-marker], the
+   {!Sv_readers.Player_arrow}); given [map-app], the map app theme's readers
+   ({!Sv_readers.Map_screen} with both English and zh-Hant rotate hints,
+   {!Sv_readers.Map_region}, {!Sv_readers.Map_place_menu},
+   {!Sv_readers.Map_pokecenter_icons}, {!Sv_readers.Map_fast_travel_icons});
+   given [destination-marker], the
    minimap's destination marker ({!Sv_readers.Minimap_destination_marker});
    given [gym-icon], the minimap's Gym icon ({!Sv_readers.Minimap_gym_icon});
    given [objective-marker], the minimap's objective marker
    ({!Sv_readers.Minimap_objective_marker}); given [corridor], the minimap's
    green band's rows ({!Sv_readers.Minimap_corridor});
-   given [fast-travel-icons], the map's
-   fast-travel icons ({!Sv_readers.Map_fast_travel_icons}) with the Centers';
    given [ride], the main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
    ({!Sv_readers.Dialog_box}); given [battle-menu], the action and move
    menus' rows ({!Sv_readers.Battle_menu}, {!Sv_readers.Battle_move_menu});
@@ -124,6 +122,29 @@ let map_tutorial_probes ~language =
       ~exit:(base Map_screen.exit_template)
       ~rotate:(base (Map_screen.rotate_template ~language))
 
+let map_app_probes () =
+  let open Sv_readers in
+  let zh_hant_rotate =
+    List.filter_map
+      (fun (p : Wire.probe_spec) ->
+        if p.id = "sv.map_rotate" then
+          Some { p with id = "sv.map_rotate.zh-Hant" }
+        else None)
+      (Map_screen.probes ~picture:native
+         ~exit:(base Map_screen.exit_template)
+         ~rotate:"rotate-hint-zh-Hant.png")
+  in
+  Map_screen.probes ~picture:native
+    ~exit:(base Map_screen.exit_template)
+    ~rotate:"rotate-hint-en.png"
+  @ zh_hant_rotate
+  @ Map_region.probes ~picture:native
+  @ Map_place_menu.probes ~picture:native
+  @ Map_pokecenter_icons.probes ~picture:native
+      ~template:(base Map_pokecenter_icons.template)
+  @ Map_fast_travel_icons.probes ~picture:native
+      ~template:(base Map_fast_travel_icons.template)
+
 let starter_probes () =
   let open Sv_readers in
   Tutorial_card.probes ~picture:native
@@ -185,14 +206,7 @@ let () =
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template)
         @ Sv_readers.Player_arrow.probes ~picture:native)
-  | [| _; "map-region" |] ->
-      print (Sv_readers.Map_region.probes ~picture:native)
-  | [| _; "map-place-menu" |] ->
-      print (Sv_readers.Map_place_menu.probes ~picture:native)
-  | [| _; "pokecenter-icons" |] ->
-      print
-        (Sv_readers.Map_pokecenter_icons.probes ~picture:native
-           ~template:(base Sv_readers.Map_pokecenter_icons.template))
+  | [| _; "map-app" |] -> print (map_app_probes ())
   | [| _; "destination-marker" |] ->
       print
         (Sv_readers.Minimap_destination_marker.probes ~picture:native
@@ -209,12 +223,6 @@ let () =
            ~template:(base Sv_readers.Minimap_objective_marker.template))
   | [| _; "corridor" |] ->
       print (Sv_readers.Minimap_corridor.probes ~picture:native)
-  | [| _; "fast-travel-icons" |] ->
-      print
-        (Sv_readers.Map_fast_travel_icons.probes ~picture:native
-           ~template:(base Sv_readers.Map_fast_travel_icons.template)
-        @ Sv_readers.Map_pokecenter_icons.probes ~picture:native
-            ~template:(base Sv_readers.Map_pokecenter_icons.template))
   | [| _; "ride" |] ->
       print
         (Sv_readers.Ride_indicator.probes ~picture:native
@@ -296,12 +304,11 @@ let () =
   | _ ->
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
-         map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
-         | map-place-menu | pokecenter-icons | destination-marker | \
-         fast-travel-icons | ride | battle-menu | meadow-pokemon | dex-rewards \
-         | dex-counts | remember-moves | evolution | white-triangle | \
-         battle-status | battle-hp | battle-hp-double | battle-bag | \
-         battle-bag-party | orthworm | main-menu | wild-ball | \
+         map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-app | \
+         destination-marker | ride | battle-menu | meadow-pokemon | \
+         dex-rewards | dex-counts | remember-moves | evolution | \
+         white-triangle | battle-status | battle-hp | battle-hp-double | \
+         battle-bag | battle-bag-party | orthworm | main-menu | wild-ball | \
          battle-bag-icons | mart | talk-menu | next-pokemon-prompt | \
          dialog-box | blackout | gym-icon | esp-training | box-screen | \
          corridor | academy-place-list | alert-mark"

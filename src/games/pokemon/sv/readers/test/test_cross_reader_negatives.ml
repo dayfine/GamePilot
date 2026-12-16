@@ -1,14 +1,16 @@
 (* SV's readers on the whole frames among each other's test images
-   (cross_sample.txt, probed into fixtures/cross.probes.jsonl): a reader reads
-   nothing on another reader's frame, but for the true overlaps listed here.
-   The known defects are readers that do read their target where it is not;
-   the test prints them and holds each to its count, so the list only shrinks. *)
+   (scenes/*/* probed into fixtures/scenes.probes.jsonl and cross_sample.txt
+   probed into fixtures/cross.probes.jsonl): a reader reads nothing on another
+   reader's frame, but for the true overlaps listed here. The known defects are
+   readers that do read their target where it is not; the test prints them and
+   holds each to its count, so the list only shrinks. *)
 open OUnit2
 module C = Cross_reader_negatives
 open C
 
 let sample =
-  Image_probe_fixtures.read_image_probes "fixtures/cross.probes.jsonl"
+  Image_probe_fixtures.read_image_probes "fixtures/scenes.probes.jsonl"
+  @ Image_probe_fixtures.read_image_probes "fixtures/cross.probes.jsonl"
 
 let overlap reader shows folder images : overlap =
   { reader; folder; images; shows }
@@ -38,9 +40,6 @@ let main_menu_frames =
     "saved-message";
     "saving";
   ]
-
-let place_menus =
-  [ "far-off-menu"; "off-east-menu"; "off-south-menu"; "zoomed-out-menu-small" ]
 
 let minimap_overlaps =
   let ball = overlap "Overworld" "the minimap's yellow ball" in
@@ -72,26 +71,6 @@ let minimap_overlaps =
     objective "starter" (Only [ "stairs-below" ]);
   ]
 
-let map_overlaps =
-  let map = overlap "Map_screen" "the map app, no menu over it" in
-  let menu = overlap "Map_place_menu" "the menu A opens at the cursor" in
-  let centre = overlap "Map_pokecenter_icons" "a Pokémon Center's icon" in
-  let fly = overlap "Map_fast_travel_icons" "a fast-travel icon" in
-  [
-    map "fast-travel-icons" (Only [ "arena-small"; "center-wing-small" ]);
-    map "map-region" (All_but [ "kitakami-fly-prompt-mossui" ]);
-    map "pokecenter-icons" (All_but place_menus);
-    menu "fast-travel-icons" (Only [ "short-north-menu"; "short-west-menu" ]);
-    menu "pokecenter-icons" (Only place_menus);
-    centre "map-place-menu" All;
-    centre "map-tutorial" (Only [ "map-place-menu"; "map-rotating" ]);
-    centre "map-tutorial-zh-Hant" (Only [ "map-rotating" ]);
-    fly "map-tutorial-zh-Hant" All;
-    fly "pokecenter-icons" (Only [ "off-east-menu"; "off-south-menu" ]);
-    overlap "Map_fast_travel_icons" "the icon in the tutorial's picture"
-      "map-tutorial" (Only [ "map-tutorial-page-4" ]);
-  ]
-
 let menu_overlaps =
   let open_menu reader = overlap reader "the main menu, open" in
   let fly_prompt = Only [ "kitakami-fly-prompt-mossui" ] in
@@ -113,11 +92,11 @@ let menu_overlaps =
       (Only [ "main-menu"; "save-yes-no" ]);
     open_menu "Ride_indicator" "settings" (Only [ "main-menu-dark-background" ]);
     overlap "Tutorial_card" "a page of the map's tutorial, a cream card"
-      "map-tutorial"
+      "map_app"
       (Only
          [ "map-switch-tutorial"; "map-tutorial-page-1"; "map-tutorial-page-4" ]);
-    overlap "Dialog_box" "the fly prompt's box" "map-region" fly_prompt;
-    overlap "Yes_no" "the fly prompt's Yes and No" "map-region" fly_prompt;
+    overlap "Dialog_box" "the fly prompt's box" "map_app" fly_prompt;
+    overlap "Yes_no" "the fly prompt's Yes and No" "map_app" fly_prompt;
   ]
 
 let defect reader cause wrong : defect = { reader; cause; wrong }
@@ -125,16 +104,12 @@ let defect reader cause wrong : defect = { reader; cause; wrong }
 (* Not fixed here: each is its reader's own follow-up. *)
 let known_defects =
   [
-    defect "Map_place_menu"
-      "Kitakami's pale Crystal Pool reads as the menu's white rows"
-      [ ("map-region", 1) ];
     defect "Map_region"
       "reads a region off the map app: the Options list, grass, snow"
       [
         ("alert-mark", 7);
         ("map-tutorial", 1);
         ("new-game", 3);
-        ("pokecenter-icons", 2);
         ("remember-moves", 5);
         ("settings", 13);
         ("settings-zh-Hant", 19);
@@ -148,11 +123,7 @@ let known_defects =
       ];
     defect "Lock_plate" "a pale pill-sized patch reads as the level pill"
       [
-        ("alert-mark", 1);
-        ("fast-travel-icons", 1);
-        ("map-place-menu", 1);
-        ("orthworm", 3);
-        ("remember-moves", 4);
+        ("alert-mark", 1); ("map_app", 2); ("orthworm", 3); ("remember-moves", 4);
       ];
     defect "Battle_party_menu"
       "the main menu's party column and a move list's rows read as the list"
@@ -161,13 +132,8 @@ let known_defects =
       "any white in its box reads as the arrow: the map app, move lists, a \
        keyboard"
       [
-        ("fast-travel-icons", 4);
-        ("map-place-menu", 2);
-        ("map-region", 4);
-        ("map-tutorial", 6);
-        ("map-tutorial-zh-Hant", 2);
+        ("map_app", 28);
         ("new-game", 1);
-        ("pokecenter-icons", 10);
         ("remember-moves", 10);
         ("settings", 1);
         ("starter", 1);
@@ -182,18 +148,11 @@ let known_defects =
       ];
     defect "Move_learn_choice"
       "any Yes/No prompt's two rows read as the choice's"
-      [ ("map-region", 1); ("settings", 3) ];
+      [ ("map_app", 1); ("settings", 3) ];
     defect "Ride_indicator"
       "a dark strip with no main menu reads as on foot: the map app, a new \
        game's screens"
-      [
-        ("alert-mark", 1);
-        ("fast-travel-icons", 4);
-        ("map-place-menu", 2);
-        ("new-game", 8);
-        ("orthworm", 2);
-        ("pokecenter-icons", 8);
-      ];
+      [ ("alert-mark", 1); ("map_app", 14); ("new-game", 8); ("orthworm", 2) ];
     defect "White_triangle"
       "a white shape on a snow slope reads as the triangle"
       [ ("remember-moves", 1) ];
@@ -205,7 +164,7 @@ let known_defects =
        list's"
       [ ("remember-moves", 13) ];
     defect "Home_tile" "a zoomed-out map scores as HOME's title"
-      [ ("pokecenter-icons", 1) ];
+      [ ("map_app", 1) ];
     defect "Esp_training_screen"
       "a black frame reads as the bubble's white edges"
       [ ("alert-mark", 1) ];
@@ -214,13 +173,9 @@ let known_defects =
        screens, black"
       [
         ("alert-mark", 1);
-        ("fast-travel-icons", 3);
-        ("map-place-menu", 2);
-        ("map-region", 2);
-        ("map-tutorial", 5);
+        ("map_app", 19);
         ("new-game", 7);
         ("orthworm", 1);
-        ("pokecenter-icons", 7);
         ("settings", 1);
       ];
     defect "Bag_menu"
@@ -244,7 +199,7 @@ let one_scene_readers : one_scene list =
 
 let lists : C.lists =
   {
-    true_overlaps = minimap_overlaps @ map_overlaps @ menu_overlaps;
+    true_overlaps = minimap_overlaps @ menu_overlaps;
     known_defects;
     one_scene_readers;
   }
