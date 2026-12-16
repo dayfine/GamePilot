@@ -32,7 +32,7 @@ val default_batch_size : int
 (** 10 moves per batch. *)
 
 val cursor_seconds : float
-(** 0.36 s per cursor press, measured on the console. *)
+(** 0.36 s per cursor press. *)
 
 val route : limit:int -> Spare_moves.move list -> t
 (** The quickest route for [moves], at most [limit] in a batch. *)
