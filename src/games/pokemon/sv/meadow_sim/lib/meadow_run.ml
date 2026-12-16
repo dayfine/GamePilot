@@ -45,6 +45,7 @@ type run = {
   fled_camera : bool;
   reaim : bool;
   curious : bool;
+  edges : bool;
 }
 
 let frame_ms = 50.
@@ -55,8 +56,7 @@ let calm_after_flee_ms = 2000.
 (* A wild Pokémon within this of the player should be in the reader's list. *)
 let near_s = 3.
 
-(* A battle's Pokémon counts as seen before when the reader listed it within
-   this long before the touch. *)
+(* Seen before a battle: listed by the reader this long before the touch. *)
 let before_ms = 5000.
 
 let pair = function
@@ -108,9 +108,7 @@ let look r : Dodge_sticks.seen =
     landmark = Option.fold ~none:[] ~some:(Meadow_follow.sightings w) r.follow;
     marks = (if r.avoid then Meadow_view.marks w else []);
     curious = (if r.avoid && r.curious then Meadow_view.curious_marks w else []);
-    rocks =
-      (if Sys.getenv_opt "MEADOW_SIM_GROUND" = None then []
-       else Meadow_view.ground w);
+    rocks = Meadow_view.ground_read w ~edges:r.edges;
   }
 
 (* The frame the walk gets: the readers' answer [lag_frames] ago. *)
@@ -252,7 +250,8 @@ let rec walk_legs r steps = function
           Some (l.name ^ ": " ^ c.code ^ " " ^ c.detail))
 
 let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
-    ?(fled_camera = false) ?(reaim = true) ?(curious = true) legs =
+    ?(fled_camera = false) ?(reaim = true) ?(curious = true) ?(edges = false)
+    legs =
   let r =
     {
       world;
@@ -273,6 +272,7 @@ let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
       fled_camera;
       reaim;
       curious;
+      edges;
     }
   in
   let failure = walk_legs r (game_steps r) (List.filter moves_at_all legs) in

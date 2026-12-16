@@ -3,7 +3,9 @@
    from FIRST_LEG walked with and without avoidance. MEADOW_SIM_PITCH,
    MEADOW_SIM_FALL and MEADOW_SIM_LAG vary the game's camera pitch, the lawn's
    fall along the last leg, and the readings' lag in frames; MEADOW_SIM_CURIOUS
-   off hides the "?" marks from the walk. *)
+   off hides the "?" marks from the walk; MEADOW_SIM_EDGES on shows it where
+   the ground ends by sector, and MEADOW_SIM_DRIFT turns every leg's sticks by
+   that many degrees. *)
 module Eval = Sv_meadow_sim.Meadow_eval
 module Scene = Sv_meadow_sim.Meadow_scene
 
@@ -26,6 +28,8 @@ let settings turn_spread : Eval.settings =
     fled_camera = Sys.getenv_opt "MEADOW_SIM_FLED_CAMERA" = Some "random";
     reaim = Sys.getenv_opt "MEADOW_SIM_REAIM" <> Some "off";
     curious = Sys.getenv_opt "MEADOW_SIM_CURIOUS" <> Some "off";
+    edges = Sys.getenv_opt "MEADOW_SIM_EDGES" = Some "on";
+    drift_deg = setting "MEADOW_SIM_DRIFT" ~default:0.;
   }
 
 let rec from first = function

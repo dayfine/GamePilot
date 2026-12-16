@@ -14,12 +14,19 @@ type settings = {
   reaim : bool;
       (** a leg that follows a landmark turns back to it after a flee *)
   curious : bool;  (** the walk is shown the "?" marks *)
+  edges : bool;
+      (** the walk is shown where the ground ends by sector
+          ({!Meadow_view.edge_sectors}) *)
+  drift_deg : float;
+      (** every leg's sticks turned by this much, > 0 right: a recording held
+          off its line *)
 }
 (** What a sweep varies besides the scene. *)
 
 val fitted : settings
 (** The walk's own fit: no fall, 3 frames of lag, the turn rate exact, clean
-    readings, the camera kept through a flee, re-aim on, "?" marks shown. *)
+    readings, the camera kept through a flee, re-aim on, "?" marks shown, no
+    ground edges shown, no drift. *)
 
 type summary = {
   scene : string;

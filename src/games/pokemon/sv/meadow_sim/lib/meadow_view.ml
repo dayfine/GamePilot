@@ -194,3 +194,43 @@ let ground w =
   List.filter_map
     (fun p -> if distance p w.player <= ground_reach then shown w p else None)
     (ground_points w.hazards)
+
+(* The sectors' reading a ground reader of the walking camera would give: in
+   each, the nearest point of a drop's or a wall's line within reach, ahead of
+   the player. Rocks (areas) are left out: the reader is for where the grass
+   ends, not for a boulder standing on it. *)
+module Edges = Sv_walk.Edge_sectors
+
+let edge_kind (h : hazard) : Edges.what option =
+  match h.what with Drop -> Some Drop | Wall -> Some Wall | Rock -> None
+
+let nearer (s : Edges.sector) what ahead : Edges.sector =
+  if s.what = Open || ahead < s.ahead then { what; ahead } else s
+
+let half_turn_deg = 180.
+
+(* The reading with one more point of a drop's or wall's line. *)
+let with_point w what (t : Edges.t) p =
+  let ahead, side = from_player w p in
+  let d = Float.hypot ahead side in
+  let deg = Float.atan2 side ahead *. half_turn_deg /. Float.pi in
+  match Edges.sector_of deg with
+  | _ when ahead <= 0. || d > Edges.reach -> t
+  | Some `Left -> { t with left = nearer t.left what d }
+  | Some `Centre -> { t with centre = nearer t.centre what d }
+  | Some `Right -> { t with right = nearer t.right what d }
+  | None -> t
+
+let with_hazard w t (h : hazard) =
+  match edge_kind h with
+  | None -> t
+  | Some what ->
+      List.fold_left (with_point w what) t
+        (List.concat_map (fun (a, b) -> along_edge a b) (edges h))
+
+let edge_sectors w = List.fold_left (with_hazard w) Edges.open_ground w.hazards
+
+let ground_read w ~edges =
+  if edges then Edges.rocks (edge_sectors w)
+  else if Sys.getenv_opt "MEADOW_SIM_GROUND" = None then []
+  else ground w
