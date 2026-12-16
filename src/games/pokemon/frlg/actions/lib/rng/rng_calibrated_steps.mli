@@ -160,9 +160,11 @@ val make :
   ?initial_csf_offset:float ->
   ?calibrator:Frlg_rng.Rolling_calibrator.t ->
   ?shiny_ball_row:int ->
+  ?excluded:(int * int) list ->
+  ?on_exclude:(int * int -> unit) ->
   spec ->
   Wild_rng.game_steps
-(** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration,
-    starting from [calibrator] (default empty; a Switch run passes the misses
-    its console kept, {!Rng_miss_calibration.carried_calibrator});
-    [shiny_ball_row] as {!policy_catch_for}'s. *)
+(** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration from
+    [calibrator] (default empty; {!Rng_miss_calibration.carried_calibrator} on a
+    Switch run), avoiding [excluded] and telling [on_exclude] each target a miss
+    adds; [shiny_ball_row] as {!policy_catch_for}'s. *)

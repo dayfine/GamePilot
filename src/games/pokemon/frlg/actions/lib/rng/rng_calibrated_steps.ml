@@ -142,6 +142,7 @@ type live_state = {
   target : rng_target ref;
   calibrator : RC.t ref;
   excluded : (int * int) list ref;
+  on_exclude : int * int -> unit;
   attempt : int ref;
   label : unit -> string;
 }
@@ -171,6 +172,7 @@ let skip_parity_locked ~log st (tgt : rng_target) next_cal =
         resetting advance history."
        (st.label ()) tgt.seed tgt.advance);
   st.excluded := (tgt.seed, tgt.advance) :: !(st.excluded);
+  st.on_exclude (tgt.seed, tgt.advance);
   st.calibrator := RC.reset next_cal
 
 let apply_rolling_update ~log st tgt (next_cal, (est : RC.estimate)) =
@@ -189,10 +191,11 @@ let keep_aim_moving ~log st (tgt : rng_target) est =
     RC.exclusions_after_miss ~excluded:before ~target:(tgt.seed, tgt.advance)
       ~used_boot_offset_ms:!(st.boot_offset_ms)
       ~used_ingame_offset:!(st.ingame_offset) est;
-  if List.length !(st.excluded) > List.length before then
+  if List.length !(st.excluded) > List.length before then (
+    st.on_exclude (tgt.seed, tgt.advance);
     log
       (Printf.sprintf "%s: aim unchanged; next, a target other than %04X / %d."
-         (st.label ()) tgt.seed tgt.advance)
+         (st.label ()) tgt.seed tgt.advance))
 
 let calibrated_shiny_at ~log st slot =
   let species = Capture_plan.target_name st.spec.capture.target in
@@ -255,8 +258,8 @@ let initial_csf_offset ?saved spec =
   | None -> 0.0
 
 let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
-    ?(calibrator = RC.empty) ?shiny_ball_row (spec : spec) : Wild_rng.game_steps
-    =
+    ?(calibrator = RC.empty) ?shiny_ball_row ?(excluded = [])
+    ?(on_exclude = ignore) (spec : spec) : Wild_rng.game_steps =
   let attempt = ref 0 and total = max 1 spec.total_attempts in
   let st =
     {
@@ -266,7 +269,8 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
       csf_offset = ref (initial_csf_offset ?saved spec);
       target = ref spec.initial_target;
       calibrator = ref calibrator;
-      excluded = ref [];
+      excluded = ref excluded;
+      on_exclude;
       attempt;
       label =
         (fun () ->
