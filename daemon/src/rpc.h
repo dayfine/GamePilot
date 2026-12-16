@@ -110,6 +110,9 @@ struct ProbeSpec {
   // core.template_ncc@1 only: the template's size as a multiple of its size in
   // frame pixels, for a landmark seen nearer or farther (a positive number).
   double template_scale = 1.0;
+  // core.gray_pixels@1 only: the returned pixels' size as a share of the box's
+  // game pixels, in (0, 1].
+  double pixels_scale = 1.0;
   // core.color_count@1 only.
   ColorRange color_range;
   // core.line_shares@1 only: what a counted pixel passes.

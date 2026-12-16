@@ -118,7 +118,15 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
   CHECK(gray.probes.size() == 1);
   CHECK(gray.probes[0].kind == kGrayPixelsKind &&
         gray.probes[0].delivery == "every" &&
-        gray.probes[0].template_hash.empty());
+        gray.probes[0].template_hash.empty() &&
+        gray.probes[0].pixels_scale == 1.0);
+
+  const SubscribeParams band = decode_subscribe(
+      decode_request(files.at("77-subscribe.gray_pixels.scale.request.json"))
+          .params);
+  CHECK(band.probes.size() == 1);
+  CHECK(band.probes[0].kind == kGrayPixelsKind &&
+        band.probes[0].pixels_scale == 0.0833);
 
   const SubscribeParams flow = decode_subscribe(
       decode_request(files.at("68-subscribe.motion_flow.request.json"))
@@ -733,7 +741,15 @@ void check_errors() {
           .c_str()));  // scale only for template_ncc
   CHECK(subscribe_error(
       (std::string(R"({"id":"p","kind":"core.gray_pixels@1",)") + kBox +
-       R"(,"scale":0.25})")
+       R"(,"scale":0})")
+          .c_str()));  // gray_pixels scale must be positive
+  CHECK(subscribe_error(
+      (std::string(R"({"id":"p","kind":"core.gray_pixels@1",)") + kBox +
+       R"(,"scale":1.5})")
+          .c_str()));  // gray_pixels scale at most 1
+  CHECK(subscribe_error(
+      (std::string(R"({"id":"p","kind":"core.gray_pixels@1",)") + kBox +
+       R"(,"template":"t"})")
           .c_str()));  // unexpected field on gray_pixels
   CHECK(subscribe_error(
       (find + filter + R"(,"min_area":1,"unknown":true})")
@@ -826,7 +842,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 76;
+  constexpr std::size_t kGoldenFiles = 77;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);

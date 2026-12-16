@@ -65,7 +65,7 @@ type probe_spec = Probe.probe_spec = {
   test : Line_shares.test;
   find : Blob_find.params option;
   motion_flow : Motion_flow.params option;
-  template_scale : float option;
+  scale : float option;
 }
 
 module Line_shares = Line_shares
@@ -80,6 +80,7 @@ let color_count_probe = Probe.color_count_probe
 let line_shares_probe = Probe.line_shares_probe
 let find_probe = Probe.find_probe
 let gray_pixels_probe = Probe.gray_pixels_probe
+let scaled_gray_pixels_probe = Probe.scaled_gray_pixels_probe
 let motion_flow_probe = Probe.motion_flow_probe
 
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }

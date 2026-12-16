@@ -44,6 +44,10 @@ optional and GamePilot's own, for objects that stand on plain ground (wild Poké
 `space` `"hsv"` reads every range as the pixel's hue, saturation and value, and `ground` asks for
 each blob's `ground`, the share of the ring around its box that is ground-coloured. A v1.29 program
 sends neither.
+v1.31 adds an optional `scale` to `core.gray_pixels@1` (`77-subscribe.gray_pixels.scale.request.json`),
+in (0, 1]: the pixels come back at that share of the box's game pixels (each side rounded, at least
+1), so a wide box (a far band for a camera's yaw) is a few kilobytes a frame. A v1.30 program sends
+none and gets game pixels as before.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one

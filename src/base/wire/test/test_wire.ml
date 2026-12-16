@@ -468,6 +468,25 @@ let test_v1_24 dir _ =
                     (4, 3, "\x0c\x28\xc8\xd2\x0f\x2c\xbe\xcd\x12\x3c\x78\x82")));
           ]))
 
+(* v1.31: a gray_pixels probe shrunk by [scale], a camera's far band. *)
+let test_gray_pixels_scale dir _ =
+  let box = { Wire.x = 0.; y = 0.; w = 1.; h = 0.4444 } in
+  assert_that
+    (golden_message dir "77-subscribe.gray_pixels.scale.request.json")
+    (matching ~msg:"gray_pixels scale subscribe decoded wrong" subscribed
+       (elements_are
+          [
+            equal_to ~printer:spec_text
+              ~msg:"gray_pixels scale subscribe differs from constructor"
+              (Result.get_ok
+                 (Wire.scaled_gray_pixels_probe ~scale:0.0833 ~id:"sv.far_band"
+                    ~box ~delivery:Every));
+          ]));
+  assert_that
+    (Result.is_error
+       (Wire.scaled_gray_pixels_probe ~scale:1.5 ~id:"x" ~box ~delivery:Every))
+    (equal_to true)
+
 (* A template_ncc probe resized by [scale]: one per scale aims at a landmark
    seen nearer or farther. *)
 let test_template_ncc_scale dir _ =
@@ -664,5 +683,6 @@ let () =
            "v1.24 gray_pixels" >:: test_v1_24 dir;
            "v1.27 motion_flow" >:: test_v1_27 dir;
            "template_ncc scale" >:: test_template_ncc_scale dir;
+           "gray_pixels scale" >:: test_gray_pixels_scale dir;
            "watch.counters with and without until_ms" >:: test_watch_counters;
          ])

@@ -262,3 +262,13 @@
   gamepilot.sv_readers
   gamepilot.sv_walk
   gamepilot.engine_run))
+
+(test
+ (name test_battle_heading)
+ (modules test_battle_heading)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_readers
+  gamepilot.sv_walk))
