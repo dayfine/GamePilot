@@ -1,18 +1,9 @@
-(* Map_pokecenter_icons on frames of the map (images/pokecenter-icons): two
-   1080p failure frames after a long fly's pulses, A's menu open (in the second
-   the menu hides the target Center), the same flies' 640-wide run frames just
-   before A, a 640-wide frame with the cursor on a Center, and a 640-wide frame
-   with a red Tera Raid star; and from console A's 12.01 and 11.01 runs of
-   2026-12-11 (Violet, English): 12.01 testing-35's 1080p failure frame, its
-   target Center 138 px east and 71 px north of the cursor (far-off-menu), 12.01
-   testing-32's cursor out at sea with no icon (at-sea-small), 11.01
-   testing-43's cursor on Glaseado Gym, whose card hides the Center beside it
-   (gym-card-small), and 10.03 testing-8's map zoomed out one step
-   (zoomed-out-menu-small). Each frame's Centers are listed: those every read
-   must find, and those a blurred 640-wide frame may lose. Shifted as another
-   capture card might show them (fixtures/pokecenter-icons.shifted.probes.jsonl,
-   named <shift>/<frame>), the 1080p frames read the same; the 640-wide ones
-   may lose a Center but read nothing else.
+(* Map_pokecenter_icons on every Map app scene frame (scenes/map_app, probed
+   into fixtures/scenes.probes.jsonl) and its 9 colour shifts
+   (fixtures/map_app.shifted.probes.jsonl): each frame's Centers are listed —
+   those every read must find, and those a blurred 640-wide frame may lose.
+   Shifted as another capture card might show them, the 1080p frames read the
+   same; the 640-wide ones may lose a Center but read nothing else.
 
    And the readings console A's daemon took live at 1080p, at the first read
    after a fly's pulses (fixtures/pokecenter-icons-wire.probes.jsonl, cut from
@@ -24,6 +15,7 @@
 open OUnit2
 open Matchers
 open Sv_readers
+module Scenes = Reader_test_scenes
 
 type icon = Map_pokecenter_icons.icon = { x : float; y : float }
 
@@ -37,20 +29,41 @@ let frame_name path = Filename.remove_extension (Filename.basename path)
 
 type centres = { must : (float * float) list; may : (float * float) list }
 
-let expected =
+let none = { must = []; may = [] }
+
+let expected : (string * centres) list =
   [
+    ("arena-small", none);
+    ("at-sea-small", none);
+    ("blueberry-open", none);
+    ("center-wing-small", { must = [ (1425., 633.) ]; may = [] });
+    ( "clear-destination-zh-Hant",
+      { must = [ (910., 446.); (1164., 468.); (1618., 602.) ]; may = [] } );
+    ("far-off-menu", { must = [ (1375., 326.) ]; may = [] });
+    ("fly-menu-zh-Hant-small", { must = [ (867., 704.) ]; may = [] });
+    ("gym-card-small", none);
+    ("kitakami-anchor", none);
+    ("kitakami-fly-prompt-mossui", none);
+    ("map-fixed", none);
+    ("map-fixed-zh-Hant", none);
+    ("map-place-menu", { must = [ (429., 314.) ]; may = [] });
+    ("map-rotating", { must = [ (429., 314.) ]; may = [] });
+    ("map-rotating-zh-Hant", { must = [ (1512., 496.) ]; may = [] });
+    ("map-switch-tutorial", none);
+    ("map-tutorial-page-1", none);
+    ("map-tutorial-page-4", none);
     ( "off-east-menu",
       { must = [ (1568., 380.); (629., 417.); (1040., 461.) ]; may = [] } );
-    ("off-south-menu", { must = [ (1538., 620.); (599., 656.) ]; may = [] });
     ( "off-east-small",
       { must = [ (1567., 381.); (630., 417.); (1039., 462.) ]; may = [] } );
+    ("off-south-menu", { must = [ (1538., 620.); (599., 656.) ]; may = [] });
     ( "off-south-small",
       { must = [ (1009., 702.); (1537., 621.) ]; may = [ (598., 654.) ] } );
     ("on-icon-small", { must = [ (966., 531.) ]; may = [ (1376., 577.) ] });
-    ("tera-raid-small", { must = []; may = [] });
-    ("far-off-menu", { must = [ (1375., 326.) ]; may = [] });
-    ("at-sea-small", { must = []; may = [] });
-    ("gym-card-small", { must = []; may = [] });
+    ("paldea-anchor", none);
+    ("short-north-menu", { must = [ (416., 349.); (1362., 838.) ]; may = [] });
+    ("short-west-menu", { must = [ (1332., 808.) ]; may = [] });
+    ("tera-raid-small", none);
     ( "zoomed-out-menu-small",
       {
         must = [ (681., 326.); (664., 531.); (1478., 693.) ];
@@ -73,7 +86,7 @@ let wire_expected =
     ("11.03-glaseado-gym-test-testing-1-21258", [ (432., 533.); (1121., 549.5) ]);
   ]
 
-let full_size = [ "off-east-menu"; "off-south-menu"; "far-off-menu" ]
+let is_small name = String.ends_with ~suffix:"-small" name
 
 (* A read centre this close to a listed one is that Center. *)
 let near_px = 6.
@@ -85,45 +98,67 @@ let show_icons icons =
   String.concat " "
     (List.map (fun i -> Printf.sprintf "(%.0f, %.0f)" i.x i.y) icons)
 
-let frames = fixture "pokecenter-icons"
-let shifted = fixture "pokecenter-icons.shifted"
+let check_icons ~lossy { must; may } probes =
+  let icons = read probes in
+  let found c = List.exists (near c) icons in
+  let listed i = List.exists (fun c -> near c i) (must @ may) in
+  let wanted = if lossy then [] else must in
+  let missing =
+    List.filter_map
+      (fun c ->
+        if found c then None
+        else
+          Some
+            (Printf.sprintf "no icon at (%.0f, %.0f): %s" (fst c) (snd c)
+               (show_icons icons)))
+      wanted
+  in
+  let extra =
+    List.filter_map
+      (fun i ->
+        if listed i then None
+        else
+          Some (Printf.sprintf "an icon at (%.0f, %.0f) is no Center" i.x i.y))
+      icons
+  in
+  match missing @ extra with
+  | [] -> Ok ()
+  | errs -> Error (String.concat "; " errs)
+
+let load_scenes () =
+  match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> assert_failure msg
+
+let map_app_theme _ =
+  let frames = load_scenes () in
+  let check (frame : Scenes.scene_frame) want =
+    check_icons ~lossy:false want frame.probes
+  in
+  match Scenes.check_theme ~theme:"map_app" ~frames ~expected ~check with
+  | Ok () -> ()
+  | Error errs ->
+      assert_failure
+        (String.concat "\n" (List.map Scenes.format_theme_error errs))
+
+let shifted = fixture "map_app.shifted"
 let shifts = 9
 let wire = fixture "pokecenter-icons-wire"
-
-let every_frame_expected _ =
-  assert_that (List.length frames)
-    (equal_to ~printer:string_of_int (List.length expected))
 
 let every_frame_shifted _ =
   assert_that (List.length shifted)
     (equal_to ~printer:string_of_int (shifts * List.length expected))
 
-let assert_reads ~lossy path probes =
-  let icons = read probes in
-  let { must; may } = List.assoc (frame_name path) expected in
-  let found c = List.exists (near c) icons in
-  let listed i = List.exists (fun c -> near c i) (must @ may) in
-  let wanted = if lossy then [] else must in
-  List.iter
-    (fun c ->
-      assert_bool
-        (Printf.sprintf "no icon at (%.0f, %.0f): %s" (fst c) (snd c)
-           (show_icons icons))
-        (found c))
-    wanted;
-  List.iter
-    (fun i ->
-      assert_bool
-        (Printf.sprintf "an icon at (%.0f, %.0f) is no Center" i.x i.y)
-        (listed i))
-    icons
-
-let case (path, probes) =
-  path >:: fun _ -> assert_reads ~lossy:false path probes
-
 let shifted_case (path, probes) =
-  let lossy = not (List.mem (frame_name path) full_size) in
-  path >:: fun _ -> assert_reads ~lossy path probes
+  let name = frame_name path in
+  let lossy = is_small name in
+  path >:: fun _ ->
+  match List.assoc_opt name expected with
+  | None -> assert_failure ("no expectation for " ^ name)
+  | Some want -> (
+      match check_icons ~lossy want probes with
+      | Ok () -> ()
+      | Error msg -> assert_failure msg)
 
 let every_wire_reading_expected _ =
   assert_that (List.length wire)
@@ -148,11 +183,10 @@ let () =
   run_test_tt_main
     ("SV map Pokémon Center icons"
     >::: [
-           "every frame has an expectation" >:: every_frame_expected;
+           "map_app theme expectations" >:: map_app_theme;
            "every frame shifted 9 ways" >:: every_frame_shifted;
            "every live reading has an expectation"
            >:: every_wire_reading_expected;
          ]
-         @ List.map case frames
          @ List.map shifted_case shifted
          @ List.map wire_case wire)

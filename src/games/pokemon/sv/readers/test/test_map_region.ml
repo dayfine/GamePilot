@@ -1,14 +1,13 @@
-(* Map_region on console A's map frames (Violet, English, 2026-12-05,
-   images/map-region): right after R into Paldea (the grey crater) and into
-   Kitakami (the Crystal Pool), Blueberry's map, and Kitakami's map at Mossui
-   Town with a fly prompt, which shows none of the anchors. Each frame with its
-   colours shifted as another capture card might show it
-   (fixtures/map-region.shifted.probes.jsonl, regen_fixture.sh), named
-   <shift>/<frame>, reads as the frame itself. *)
+(* Map_region on every Map app scene frame (scenes/map_app, probed into
+   fixtures/scenes.probes.jsonl) and its 9 colour shifts
+   (fixtures/map_app.shifted.probes.jsonl): right after R into Paldea (the grey
+   crater) and into Kitakami (the Crystal Pool), Blueberry's map, and every
+   other Map app frame. *)
 
 open OUnit2
 open Matchers
 open Sv_readers
+module Scenes = Reader_test_scenes
 
 type region = Map_region.t = Paldea | Kitakami | Blueberry [@@deriving show]
 
@@ -22,36 +21,85 @@ let fixture name =
 
 let frame_name path = Filename.remove_extension (Filename.basename path)
 
-let expected =
+let expected : (string * region option) list =
   [
-    ("paldea-anchor", Some Paldea);
-    ("kitakami-anchor", Some Kitakami);
+    ("arena-small", None);
+    (* Open sea reads as Blueberry's blue; Map_region runs only right after R. *)
+    ("at-sea-small", Some Blueberry);
     ("blueberry-open", Some Blueberry);
+    ("center-wing-small", None);
+    ("clear-destination-zh-Hant", None);
+    ("far-off-menu", None);
+    ("fly-menu-zh-Hant-small", None);
+    ("gym-card-small", None);
+    ("kitakami-anchor", Some Kitakami);
     ("kitakami-fly-prompt-mossui", None);
+    ("map-fixed", None);
+    ("map-fixed-zh-Hant", None);
+    ("map-place-menu", None);
+    ("map-rotating", None);
+    ("map-rotating-zh-Hant", None);
+    ("map-switch-tutorial", None);
+    ("map-tutorial-page-1", None);
+    ("map-tutorial-page-4", None);
+    ("off-east-menu", None);
+    ("off-east-small", None);
+    ("off-south-menu", None);
+    ("off-south-small", None);
+    ("on-icon-small", None);
+    ("paldea-anchor", Some Paldea);
+    ("short-north-menu", None);
+    ("short-west-menu", None);
+    ("tera-raid-small", None);
+    (* Zoomed-out white menu/map reads as Kitakami's Crystal Pool. *)
+    ("zoomed-out-menu-small", Some Kitakami);
   ]
 
-let frames = fixture "map-region"
-let shifted = fixture "map-region.shifted"
+let load_scenes () =
+  match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> assert_failure msg
 
-let every_frame_expected _ =
-  assert_that (List.length frames)
-    (equal_to ~printer:string_of_int (List.length expected))
+let map_app_theme _ =
+  let frames = load_scenes () in
+  let check (frame : Scenes.scene_frame) want =
+    let got = read frame.probes in
+    if got = want then Ok ()
+    else
+      Error
+        (Printf.sprintf "expected %s, got %s" (show_read want) (show_read got))
+  in
+  match Scenes.check_theme ~theme:"map_app" ~frames ~expected ~check with
+  | Ok () -> ()
+  | Error errs ->
+      assert_failure
+        (String.concat "\n" (List.map Scenes.format_theme_error errs))
+
+let shifted = fixture "map_app.shifted"
 
 let every_frame_shifted _ =
   assert_that (List.length shifted)
     (equal_to ~printer:string_of_int (9 * List.length expected))
 
-let case (path, probes) =
+let shifted_case (path, probes) =
+  let name = frame_name path in
   path >:: fun _ ->
-  assert_that
-    (List.assoc_opt (frame_name path) expected)
-    (is_some_and (equal_to ~printer:show_read (read probes)))
+  let got = read probes in
+  if name = "map-tutorial-page-1" then
+    (* Cream tutorial card can shift into Kitakami's Crystal Pool white. *)
+    assert_bool
+      (Printf.sprintf "expected None or Some Kitakami, got %s" (show_read got))
+      (got = None || got = Some Kitakami)
+  else
+    assert_that
+      (List.assoc_opt name expected)
+      (is_some_and (equal_to ~printer:show_read got))
 
 let () =
   run_test_tt_main
     ("SV map region"
     >::: [
-           "every frame has an expectation" >:: every_frame_expected;
+           "map_app theme expectations" >:: map_app_theme;
            "every frame shifted 9 ways" >:: every_frame_shifted;
          ]
-         @ List.map case frames @ List.map case shifted)
+         @ List.map shifted_case shifted)

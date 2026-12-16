@@ -26,7 +26,6 @@ let screens : C.reader list =
         "settings";
         "settings-zh-Hant";
         "map-tutorial";
-        "map-tutorial-zh-Hant";
         "starter";
         "ride";
         "remember-moves";
@@ -58,7 +57,7 @@ let screens : C.reader list =
         shown (Pokedex_screen.read m <> Not_shown));
     reader "Tutorial_card" [ "starter" ] (fun m ->
         shown (Tutorial_card.shown m));
-    reader "White_a_button" [ "map-tutorial"; "map-tutorial-zh-Hant" ] (fun m ->
+    reader "White_a_button" [ "map-tutorial" ] (fun m ->
         shown (White_a_button.shown m));
     reader "White_triangle" [ "white-triangle" ] (fun m ->
         shown (White_triangle.shown m));
@@ -67,7 +66,6 @@ let screens : C.reader list =
         "settings";
         "settings-zh-Hant";
         "map-tutorial";
-        "map-tutorial-zh-Hant";
         "remember-moves";
         "evolution";
         "dex-rewards";
@@ -78,9 +76,7 @@ let menu_folders = [ "main-menu"; "settings"; "settings-zh-Hant" ]
 
 let menus : C.reader list =
   [
-    reader "Main_menu"
-      (menu_folders @ [ "map-tutorial"; "map-tutorial-zh-Hant" ])
-      (fun m ->
+    reader "Main_menu" (menu_folders @ [ "map-tutorial" ]) (fun m ->
         match Main_menu.cursor m with
         | Some r -> row (Some r)
         | None ->
@@ -138,9 +134,8 @@ let fields : C.reader list =
     reader "Olive_detector" [] (fun m -> shown (Olive_detector.read m <> None));
     reader "Orthworm_in_sight" [ "orthworm" ] (fun m ->
         shown (Orthworm_in_sight.shown m));
-    reader "Overworld"
-      [ "map-tutorial"; "map-tutorial-zh-Hant"; "evolution"; "dex-rewards" ]
-      (fun m -> shown (Overworld.shown m));
+    reader "Overworld" [ "map-tutorial"; "evolution"; "dex-rewards" ] (fun m ->
+        shown (Overworld.shown m));
     reader "Radar_north" [ "radar"; "player-arrow" ] (fun m ->
         shown (Radar_north.read m <> None));
     reader "Player_arrow" [ "player-arrow" ] (fun m ->
@@ -151,15 +146,15 @@ let fields : C.reader list =
         shown (Minimap_gym_icon.read m <> None));
     reader "Minimap_objective_marker" [ "minimap-objective-marker" ] (fun m ->
         shown (Minimap_objective_marker.read m <> None));
-    reader "Map_screen" [ "map-tutorial"; "map-tutorial-zh-Hant" ] (fun m ->
+    reader "Map_screen" [ "map_app"; "map-tutorial" ] (fun m ->
         shown (Map_screen.read m <> Not_shown));
-    reader "Map_region" [ "map-region" ] (fun m ->
+    reader "Map_region" [ "map_app" ] (fun m ->
         shown (Map_region.read m <> None));
-    reader "Map_place_menu" [ "map-place-menu"; "map-tutorial" ] (fun m ->
+    reader "Map_place_menu" [ "map_app" ] (fun m ->
         shown (Map_place_menu.read m <> No_menu));
-    reader "Map_pokecenter_icons" [ "pokecenter-icons"; "fast-travel-icons" ]
-      (fun m -> count icons (Map_pokecenter_icons.read m));
-    reader "Map_fast_travel_icons" [ "fast-travel-icons" ] (fun m ->
+    reader "Map_pokecenter_icons" [ "map_app" ] (fun m ->
+        count icons (Map_pokecenter_icons.read m));
+    reader "Map_fast_travel_icons" [ "map_app" ] (fun m ->
         count icons (Map_fast_travel_icons.read_away_from_centres m));
   ]
 
@@ -233,6 +228,14 @@ let probes ~root =
         Map_screen.probes ~picture
           ~exit:(file Map_screen.exit_template)
           ~rotate:(file (Map_screen.rotate_template ~language:"en"));
+        List.filter_map
+          (fun (p : Wire.probe_spec) ->
+            if p.id = "sv.map_rotate" then
+              Some { p with id = "sv.map_rotate.zh-Hant" }
+            else None)
+          (Map_screen.probes ~picture
+             ~exit:(file Map_screen.exit_template)
+             ~rotate:(file (Map_screen.rotate_template ~language:"zh-Hant")));
         Mart_screens.probes ~picture;
         Menu_highlight.probes ~picture;
         Menu_rows.probes ~picture;
