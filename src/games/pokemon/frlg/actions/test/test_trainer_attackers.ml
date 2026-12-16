@@ -44,7 +44,7 @@ let attacks ~slots ~backups
   | Attack a ->
       assert_that a.slots (equal_to ~msg:"lead's slots" ~printer:ints slots);
       assert_that a.backups (elements_are backups)
-  | Flee | Stop -> assert_failure "not an attack"
+  | Best_of _ | Flee | Stop -> assert_failure "not an attack"
 
 let script party =
   match Trainer_attackers.plan party with
