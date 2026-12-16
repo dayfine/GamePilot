@@ -25,10 +25,14 @@ val on_line : t
 val off_line : t -> float
 (** Seconds of running to the right of the walk's line; negative to the left. *)
 
+val seen : t -> pokemon list -> t
+(** The walk after a frame's Pokémon: a turn away from one on the path is
+    remembered, to be held for a second after the last frame that asked it. *)
+
 val turn : t -> pokemon list -> float
 (** The turn to hold now. With a Pokémon within {!berth} of the path ahead: the
-    smallest turn that clears every one, away from the nearest. With none: back
-    toward the line, and 0 once on it. *)
+    smallest turn that clears every one, away from the nearest. With none: the
+    remembered turn while it is held, then back toward the line, and 0 on it. *)
 
 val back_ms : t -> float
 (** How long the walk back onto the line takes, in ms. *)

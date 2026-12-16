@@ -32,9 +32,9 @@ let ground_position s =
         side = (u -. centre_x) *. depth /. focal_px;
       }
 
-type t = { off_line : float }
+type t = { off_line : float; away : float; calm_ms : float }
 
-let on_line = { off_line = 0. }
+let on_line = { off_line = 0.; away = 0.; calm_ms = 0. }
 let off_line t = t.off_line
 let berth = 2.0
 
@@ -94,18 +94,34 @@ let turn_back t =
   else if t.off_line > 0. then -.back_turn_deg
   else back_turn_deg
 
+(* A sighting comes and goes from frame to frame: a turn away is held this
+   long after the last frame that asked for one. *)
+let hold_ms = 1000.
+let in_view pokemon = List.filter (fun p -> p.ahead > too_near) pokemon
+
+let seen t pokemon =
+  let in_view = in_view pokemon in
+  if clear in_view 0. then t
+  else { t with away = turn_away in_view; calm_ms = 0. }
+
 let turn t pokemon =
-  let in_view = List.filter (fun p -> p.ahead > too_near) pokemon in
-  if clear in_view 0. then
+  let in_view = in_view pokemon in
+  if not (clear in_view 0.) then turn_away in_view
+  else if t.away <> 0. && t.calm_ms < hold_ms && clear in_view t.away then
+    t.away
+  else
     let back = turn_back t in
     if clear in_view back then back else 0.
-  else turn_away in_view
 
 let back_ms t = Float.abs t.off_line /. sin (radians back_turn_deg) *. ms_per_s
 let progress ~deg ~ms = ms *. cos (radians deg)
 
 let moved t ~dt_ms ~deg =
-  { off_line = t.off_line +. (sin (radians deg) *. dt_ms /. ms_per_s) }
+  {
+    t with
+    off_line = t.off_line +. (sin (radians deg) *. dt_ms /. ms_per_s);
+    calm_ms = t.calm_ms +. dt_ms;
+  }
 
 let along ~stick:(x, y) p =
   let a = Float.atan2 x y in

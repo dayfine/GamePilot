@@ -98,6 +98,25 @@ let passes_and_returns _ =
   assert_bool "it ends on its line" (Float.abs (Wide_berth.off_line t) <= 0.06);
   assert_that (List.nth turns 119) (equal_to ~printer:string_of_float 0.)
 
+(* A sighting that shows in one frame of three: the turn away is held between
+   them instead of flipping to the way back, and is let go a second after. *)
+let holds_through_flicker _ =
+  let frame (t, turns) i =
+    let seen = if i mod 3 = 0 && i < 12 then [ at 3. 0.3 ] else [] in
+    let t = Wide_berth.seen t seen in
+    let deg = Wide_berth.turn t seen in
+    (Wide_berth.moved t ~dt_ms:(float_of_int tick) ~deg, deg :: turns)
+  in
+  let _, turns =
+    List.fold_left frame (Wide_berth.on_line, []) (List.init 30 Fun.id)
+  in
+  let turns = List.rev turns in
+  let held = List.filteri (fun i _ -> i < 19) turns in
+  assert_bool "one turn away, held"
+    (List.for_all (fun d -> d = List.hd turns) held);
+  assert_bool "away is to the left" (List.hd turns < 0.);
+  assert_bool "then it comes back" (List.nth turns 22 > 0.)
+
 let along_cases =
   [
     ("stick up: as the camera sees it", (0., 1.), "3.0 1.0");
@@ -133,6 +152,7 @@ let () =
            "turn" >::: List.map turn_case turn_cases;
            "clear of one" >::: List.map clear_of_case clear_of_cases;
            "a Pokémon is passed and the line regained" >:: passes_and_returns;
+           "a flickering sighting holds one turn" >:: holds_through_flicker;
            "along the stick" >::: List.map along_case along_cases;
            "turned stick" >::: List.map turned_case turned_cases;
          ])

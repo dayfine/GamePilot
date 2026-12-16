@@ -168,8 +168,10 @@ let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
       w.ground <- Some g;
       w.want <- Ground_lanes.turn w.berth ~rim:setup.rim ~held:state.deg g
   | _ ->
-      if setup.avoid then
-        w.want <- Wide_berth.turn w.berth (pokemon_along stick seen.pokemon));
+      if setup.avoid then (
+        let pokemon = pokemon_along stick seen.pokemon in
+        w.berth <- Wide_berth.seen w.berth pokemon;
+        w.want <- Wide_berth.turn w.berth pokemon));
   w.alert <- noticed w ~state ~t_ms ~stick seen;
   w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
   (match setup.follow with
