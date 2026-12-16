@@ -78,5 +78,20 @@ and resume steps moves ~left ~resumes =
        left);
   play_from steps moves ~hold_ms:left ~resumes:(resumes + 1)
 
-let play steps moves =
+let unexpected_dialog steps =
+  steps.failed "unexpected_dialog"
+    "a dialog cut the timed sticks: a fall's warp back, or a talk the plan \
+     does not expect."
+
+(* With [no_dialog] the moves meet no talk: a dialog that cuts them is a fall's
+   warp back (or a talk the plan does not know), and fails them. *)
+let no_talk steps () =
+  match steps.check_interrupt () with
+  | Ok Map_walk.Talk_started -> Error (unexpected_dialog steps)
+  | r -> r
+
+let play ?(no_dialog = false) steps moves =
+  let steps =
+    if no_dialog then { steps with check_interrupt = no_talk steps } else steps
+  in
   play_from steps moves ~hold_ms:(total_ms moves) ~resumes:0

@@ -211,6 +211,11 @@ type t = {
       (** A plan's ["steer": true] on legs: the camera's heading read once and
           each leg's heading played with the stick from it, back to back, with
           no camera turn. Default [false]: the camera turns to each leg. *)
+  no_dialog : bool;
+      (** A plan's ["no_dialog": true] on timed sticks with
+          ["wild": "flee_and_go"]: a dialog that cuts the leg (on open ground, a
+          fall's warp back) fails it instead of ending it. Default [false].
+          GamePilot's own. *)
 }
 (** A walk event's args. *)
 

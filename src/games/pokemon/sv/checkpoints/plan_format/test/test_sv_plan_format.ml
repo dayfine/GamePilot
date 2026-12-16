@@ -98,6 +98,7 @@ type walk = Sv_rules.Walk_args.t = {
   wild : wild;
   stay_centred : stay_centred option;
   steer : bool;
+  no_dialog : bool;
 }
 [@@deriving test_matcher, show]
 
@@ -433,7 +434,8 @@ let nemona_walk _ =
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
              ~wild:(equal_to ~printer:show_wild (Fight None))
              ~stay_centred:is_none
-             ~steer:(equal_to ~printer:string_of_bool false))))
+             ~steer:(equal_to ~printer:string_of_bool false)
+             ~no_dialog:(equal_to ~printer:string_of_bool false))))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -494,6 +496,40 @@ let stay_centred_cases =
     >:: refused "walk"
           {|{"legs": [[90, 500]], "stay_centred": {"max_ratio": 0}}|}
           "stay_centred.max_ratio must be a number above 0.";
+  ]
+
+let no_dialog_cases =
+  [
+    "timed sticks that flee and go may meet no dialog"
+    >:: decodes_to "walk"
+          {|{"timed_sticks": [[0, 1, 500]], "wild": "flee_and_go",
+             "no_dialog": true}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path =
+                    Timed_sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 500;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                  wild = Flee_and_go;
+                  no_dialog = true;
+                }));
+    "no_dialog needs flee_and_go"
+    >:: refused "walk" {|{"timed_sticks": [[0, 1, 500]], "no_dialog": true}|}
+          "\"no_dialog\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
+    "no_dialog needs timed sticks"
+    >:: refused "walk"
+          {|{"legs": [[90, 500]], "wild": "flee_and_go", "no_dialog": true}|}
+          "\"no_dialog\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
   ]
 
 let decode_cases =
@@ -2420,9 +2456,10 @@ let dialog_if_any_cases =
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ stay_centred_cases @ dialog_if_any_cases @ battle_cases
-         @ titan_cases @ barrage_cases @ remember_cases @ white_triangle_cases
-         @ prompt_cases @ refusing_choice_cases @ pick_place_in_academy_cases
+    >::: decode_cases @ stay_centred_cases @ no_dialog_cases
+         @ dialog_if_any_cases @ battle_cases @ titan_cases @ barrage_cases
+         @ remember_cases @ white_triangle_cases @ prompt_cases
+         @ refusing_choice_cases @ pick_place_in_academy_cases
          @ [
              enter_door_case;
              gym_icon_door_text_case;
