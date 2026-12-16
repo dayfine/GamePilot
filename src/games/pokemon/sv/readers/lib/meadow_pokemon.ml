@@ -6,15 +6,10 @@ let whole_frame =
   Switch.Native_box.of_fractions
     { left = 0.; top = 0.; width = 1.; height = 1. }
 
-(* The probe reads its ranges as OpenCV's 8-bit HSV, so each range is written
-   0xffHHSSVV: hue 0..179 (degrees over 2), saturation and value 0..255. The
-   herd is hue 16 to 28, saturation 116 and value 91 or more: a Girafarig's
-   yellow is hue 19 to 25, and the floor sits midway between it and the
-   uniform's, for another capture card's colours. Scarlet's uniform orange (the player's pack strap and
-   gloves, the friends who walk along) is hue 4 to 10, and a subtitle's gold
-   name bar 30 and 31: both stay outside, so no part of the screen needs
-   hiding for them. Grass is hue 34 to 92, saturation 55 and value 30 or more,
-   sunlit or in a tree's shade. *)
+(* OpenCV 8-bit HSV, 0xffHHSSVV (hue in half degrees). Herd: hue 16-28, a
+   Girafarig's yellow is 19-25. Scarlet's uniform orange (player, friends) is
+   4-10 and a subtitle's gold name bar 30-31, both outside, so nothing on
+   screen needs hiding. Grass: hue 34-92, sunlit or in shade. *)
 let herd = Switch.Find_probe.filter { min = 0xff10745b; max = 0xff1cffff }
 let grass = Switch.Find_probe.filter { min = 0xff22371e; max = 0xff5cffff }
 let min_area = 100.

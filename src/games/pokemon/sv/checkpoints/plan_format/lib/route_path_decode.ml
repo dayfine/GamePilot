@@ -153,3 +153,35 @@ let check_aim ~where ~by = function
     when by <> Ride && List.exists (fun (w : waypoint) -> w.aim) waypoints ->
       F.error "%s\"aim\" waypoints belong with by \"ride\"." where
   | Route _ | Legs _ | Sticks _ | Timed_sticks _ -> Ok ()
+
+let is_route = function
+  | Route _ -> true
+  | Legs _ | Sticks _ | Timed_sticks _ -> false
+
+(* A dash already dashes every move; on foot there is no ride to dash. *)
+let check_dash_from ~where args ~by path =
+  match by with
+  | _ when not (List.mem_assoc "dash_from_px" args) -> Ok ()
+  | On_foot | Ride_dash ->
+      F.error "%s\"dash_from_px\" belongs with by \"ride\"." where
+  | Ride when not (is_route path) ->
+      F.error "%s\"dash_from_px\" needs a \"route\"." where
+  | Ride -> Ok ()
+
+(* On foot there is no mount whose speed to state, and a dash goes at its
+   own speed, as a [dash_from_px] move does; only a route sizes holds from
+   distances. *)
+let check_ride_speed ~where args ~by path =
+  match by with
+  | _ when not (List.mem_assoc "ride_speed" args) -> Ok ()
+  | On_foot | Ride_dash ->
+      F.error "%s\"ride_speed\" belongs with by \"ride\"." where
+  | Ride when not (is_route path) ->
+      F.error "%s\"ride_speed\" needs a \"route\"." where
+  | Ride when List.mem_assoc "dash_from_px" args ->
+      F.error "%sgive only one of \"ride_speed\" and \"dash_from_px\"." where
+  | Ride -> Ok ()
+
+let check_ride ~where args ~by path =
+  let* () = check_dash_from ~where args ~by path in
+  check_ride_speed ~where args ~by path

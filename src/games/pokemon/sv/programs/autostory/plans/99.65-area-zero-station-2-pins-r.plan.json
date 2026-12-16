@@ -1,0 +1,239 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-15), not part of the story order: the corrected route as timed legs from the drive's inputs (every turn left): rim boulder, big tree, second tree, dirt path. No pins yet. Never saved."
+  },
+  "checkpoint": {
+    "id": "99.65-area-zero-station-2-pins-r",
+    "title": "Area Zero probe: the hand drive's route by its inputs, door to the dirt path, timed legs only",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              3200
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "leg1_a",
+        "kind": "walk",
+        "why": "5 degrees left of the pin line for 8.7 s, the pitch set level on the run: between the tilted rock slab and the lone tree, as the hand drive at 99 to 112 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              110
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.0,
+              375
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              6700
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "leg1_b",
+        "kind": "walk",
+        "why": "20 degrees more to the left (25 in all) and 5 s, as the hand drive at 112 to 117 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              250
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              5000
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "leg1_c",
+        "kind": "walk",
+        "why": "35 degrees more to the left (60 in all) and 2.4 s: the rim boulder with the waterfall on its left.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              390
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              2400
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "to_big_tree",
+        "kind": "walk",
+        "why": "26 degrees more to the left and 11 s: to the big tree of the hand drive at 150 s, by the drive's inputs.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              310
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              10700
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "to_second_tree",
+        "kind": "walk",
+        "why": "37 degrees more to the left and 9 s: to the second tree (157 to 161 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              400
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              8600
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "to_dirt",
+        "kind": "walk",
+        "why": "9 degrees more to the left and 10 s: to the dirt path (168 to 176 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              150
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              9850
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      }
+    ]
+  }
+}

@@ -210,30 +210,6 @@ let ends_confirmed = function
       match List.rev waypoints with w :: _ -> w.confirm | [] -> false)
   | Legs _ | Sticks _ | Timed_sticks _ -> false
 
-(* A dash already dashes every move; on foot there is no ride to dash. *)
-let check_dash_from ~where args ~by path =
-  match by with
-  | _ when not (has_field "dash_from_px" args) -> Ok ()
-  | On_foot | Ride_dash ->
-      F.error "%s\"dash_from_px\" belongs with by \"ride\"." where
-  | Ride when not (is_route path) ->
-      F.error "%s\"dash_from_px\" needs a \"route\"." where
-  | Ride -> Ok ()
-
-(* On foot there is no mount whose speed to state, and a dash goes at its
-   own speed, as a [dash_from_px] move does; only a route sizes holds from
-   distances. *)
-let check_ride_speed ~where args ~by path =
-  match by with
-  | _ when not (has_field "ride_speed" args) -> Ok ()
-  | On_foot | Ride_dash ->
-      F.error "%s\"ride_speed\" belongs with by \"ride\"." where
-  | Ride when not (is_route path) ->
-      F.error "%s\"ride_speed\" needs a \"route\"." where
-  | Ride when has_field "dash_from_px" args ->
-      F.error "%sgive only one of \"ride_speed\" and \"dash_from_px\"." where
-  | Ride -> Ok ()
-
 (* Only legs have headings to steer to; an area change ends a held leg. *)
 let check_steer ~where ~steer ~until path =
   if not steer then Ok ()
@@ -249,20 +225,8 @@ let walk_fields =
      dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
      stay_centred steer wide_berth follow lanes rim no_dialog"
 
-let walk ~where args =
-  let* () = known_fields_only ~where walk_fields args in
-  let* by = travel ~where args in
-  let* recenter = F.bool_or ~where ~default:false "recenter" args in
-  let* path = path ~where args in
-  let* steer = F.bool_or ~where ~default:false "steer" args in
-  let* until = until ~where args in
-  let* () = check_steer ~where ~steer ~until path in
-  let* wild = Move_slots_decode.wild ~where args in
-  let* wide_berth = Wide_berth_decode.wide_berth ~where args ~wild path in
-  let* follow = Wide_berth_decode.follow ~where args ~wild path in
-  let* lanes = Wide_berth_decode.lanes ~where args ~wild path in
-  let* rim = Wide_berth_decode.rim ~where args ~lanes in
-  let* no_dialog = Wide_berth_decode.no_dialog ~where args ~wild path in
+(* What a walk's travel and end allow together. *)
+let check_by_until ~where ~by ~until path =
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
      kind for a trigger scene, not a ride that ends in a dialog. *)
@@ -289,25 +253,40 @@ let walk ~where args =
   (* Stick moves play camera-relative holds; a dash wants a heading. *)
   | Ride_dash, _ when is_sticks path ->
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
-  | _ ->
-      let* () = check_dash_from ~where args ~by path in
-      let* () = check_ride_speed ~where args ~by path in
-      let* () = Route_path_decode.check_steady ~where ~by path in
-      let* () = Route_path_decode.check_aim ~where ~by path in
-      let+ stay_centred =
-        Stay_centred_decode.stay_centred ~where args ~path ~until
-      in
-      {
-        by;
-        recenter;
-        path;
-        until;
-        wild;
-        stay_centred;
-        steer;
-        wide_berth;
-        follow;
-        lanes;
-        rim;
-        no_dialog;
-      }
+  | _ -> Ok ()
+
+let walk ~where args =
+  let* () = known_fields_only ~where walk_fields args in
+  let* by = travel ~where args in
+  let* recenter = F.bool_or ~where ~default:false "recenter" args in
+  let* path = path ~where args in
+  let* steer = F.bool_or ~where ~default:false "steer" args in
+  let* until = until ~where args in
+  let* () = check_steer ~where ~steer ~until path in
+  let* wild = Move_slots_decode.wild ~where args in
+  let* wide_berth = Wide_berth_decode.wide_berth ~where args ~wild path in
+  let* follow = Wide_berth_decode.follow ~where args ~wild path in
+  let* lanes = Wide_berth_decode.lanes ~where args ~wild path in
+  let* rim = Wide_berth_decode.rim ~where args ~lanes in
+  let* no_dialog = Wide_berth_decode.no_dialog ~where args ~wild path in
+  let* () = check_by_until ~where ~by ~until path in
+  let* () = Route_path_decode.check_ride ~where args ~by path in
+  let* () = Route_path_decode.check_steady ~where ~by path in
+  let* () = Route_path_decode.check_aim ~where ~by path in
+  let+ stay_centred =
+    Stay_centred_decode.stay_centred ~where args ~path ~until
+  in
+  {
+    by;
+    recenter;
+    path;
+    until;
+    wild;
+    stay_centred;
+    steer;
+    wide_berth;
+    follow;
+    lanes;
+    rim;
+    no_dialog;
+  }

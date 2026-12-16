@@ -1,0 +1,36 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "padbridge drive 2026-12-14 34-52 s, 2 s bins, camera left alone",
+    "notes": "Probe: stretch 1 from 20.02's end to the tera crystal under the big tree."
+  },
+  "checkpoint": {
+    "id": "99.93-area-zero-stretch1-probe",
+    "title": "Probe: Area Zero stretch 1",
+    "events": [
+      {
+        "id": "stretch1",
+        "kind": "walk",
+        "why": "the user's stick legs, 34-52 s",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [-0.292, 0.956, 2000],
+            [-0.07, 0.998, 2000],
+            [0.174, 0.985, 2000],
+            [0.342, 0.94, 2000],
+            [-0.682, 0.731, 2000],
+            [-0.629, 0.777, 2000],
+            [-0.375, 0.927, 2000],
+            [-0.545, 0.839, 2000],
+            [-0.545, 0.839, 2000]
+          ]
+        }
+      }
+    ]
+  }
+}
