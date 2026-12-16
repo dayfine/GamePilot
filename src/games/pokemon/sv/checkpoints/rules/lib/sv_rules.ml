@@ -29,6 +29,13 @@ let camera_tap_rate : Camera_aim.tap_rate =
     right_moves_scene_left = true;
   }
 
+type camera_yaw = { standing : float; running : float; dead_ms : float }
+
+(* Far-band phase correlation between frames about 110 ms apart: running taps
+   of 169-353 ms turn 0.073-0.083 deg/ms, the fit through them crossing zero
+   (no dead time); standing hand taps of 117-501 ms 0.054-0.100, and the 200 ms
+   tap's 6 game frames of [camera_tap_rate] 0.085. *)
+let camera_yaw = { standing = 0.085; running = 0.079; dead_ms = 0. }
 let item_beam_landmark = "item_beam"
 let landmark_readers = [ item_beam_landmark ]
 let ends_at _ = None

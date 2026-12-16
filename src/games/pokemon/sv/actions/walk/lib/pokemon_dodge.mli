@@ -15,21 +15,27 @@ val ground_position : Sv_readers.Meadow_pokemon.sighting -> pokemon option
 (** {!Meadow_camera.ground_position}. *)
 
 type t
-(** How far to the side the walk has been turned off its line so far. *)
+(** Where the walk is against its line, integrated from every stick held: the
+    left stick's run, turned by the walk's turn, along the camera's heading, and
+    the right stick's turn of that heading ({!Recorded_path}). *)
+
+val on_path : Recorded_path.t -> t
+(** A walk that has not turned yet, at the start of its recording's path: its
+    detours end at the path's end point. *)
 
 val on_line : t
 (** A walk that has not turned yet, on a line with no end. *)
 
 val start : length:float -> t
-(** A walk that has not turned yet, on a line [length] seconds of running long:
-    its detours end at the line's end point. *)
+(** {!on_path} a straight line [length] seconds of running long. *)
 
 val to_end_ms : t -> float
 (** How long the run to the line's end point takes from where the walk is, in
     ms; to the line itself when it has no end. *)
 
 val off_line : t -> float
-(** Seconds of running to the right of the walk's line; negative to the left. *)
+(** Seconds of running to the right of the walk's line (the path's nearest
+    part); negative to the left. *)
 
 val seen_rocks : t -> pokemon list -> t
 (** The walk after a frame that shows ground not to run on (a rock, a wall, a
@@ -45,7 +51,8 @@ val seen : t -> pokemon list -> t
 val turn : t -> pokemon list -> float
 (** The turn to hold now: the one nearest the way back to the line whose path
     keeps outside every Pokémon's contact and margin ({!safety}) for the next 2
-    s, each moving on at its own speed. With none seen: back to the line. *)
+    s, each moving on at its own speed. With none seen: back to the line by
+    pursuit ({!Walk_pose.to_line}); on the line, along it. *)
 
 val to_end : t -> float
 (** The turn that heads straight for the leg's end point from where the walk is,
@@ -56,8 +63,16 @@ val progress : deg:float -> ms:float -> float
     running straight: at least a share of [ms], so a walk turned aside for long
     still ends by its clock. *)
 
-val moved : t -> dt_ms:float -> deg:float -> t
-(** The walk after running [dt_ms] turned by [deg]. *)
+val moved :
+  ?camera_turn:float ->
+  ?stick:float * float ->
+  t ->
+  dt_ms:float ->
+  deg:float ->
+  t
+(** The walk after [dt_ms] with the left [stick] (default straight up) turned by
+    [deg], the camera turning [camera_turn] degrees meanwhile (default none): it
+    runs at the stick's tilt, not at all under 0.2. *)
 
 val along : stick:float * float -> pokemon -> pokemon
 (** A Pokémon as seen along the stick's direction instead of the camera's: a

@@ -29,7 +29,6 @@ module Taps = Walk_camera_taps
 
 let ( let* ) = Result.bind
 let max_battles = 3
-let ms_per_s = 1000.
 
 (* The most a walk runs past its recording to finish its detours. *)
 let max_tail_ms = 4000
@@ -119,10 +118,13 @@ let tail_state state w ~ms =
     tail = true;
   }
 
-let after_battle_state setup steps (state : state) ~left =
+let on_recording setup moves =
+  Pokemon_dodge.on_path (Recorded_path.of_moves ~yaw:setup.yaw moves)
+
+let after_battle_state setup steps moves (state : state) ~left =
   {
     state with
-    gap = Pokemon_dodge.start ~length:(float_of_int left /. ms_per_s);
+    gap = on_recording setup (Timed_sticks.last ~hold_ms:left moves);
     alert = Alert_escape.calm;
     deg = 0.;
     tap = (if setup.lanes then Some Taps.after_battle_pitch else None);
@@ -197,7 +199,7 @@ and go_on setup steps moves ~left state (intr : Map_walk.interrupt) =
         (Printf.sprintf
            "Pokémon dodging: going on after a wild battle, %d ms left." left);
       play_from setup steps moves ~hold_ms:left
-        (after_battle_state setup steps state ~left)
+        (after_battle_state setup steps moves state ~left)
 
 (* A walk with a key-frame end that played out without the gate holding is
    not at the place. *)
@@ -214,11 +216,9 @@ let keyframe_reached setup steps played =
       Error (not_reached steps gate)
   | _ -> played
 
-let first_state moves : state =
+let first_state setup moves : state =
   {
-    gap =
-      Pokemon_dodge.start
-        ~length:(float_of_int (Timed_sticks.total_ms moves) /. ms_per_s);
+    gap = on_recording setup moves;
     alert = Alert_escape.calm;
     deg = 0.;
     battles = 0;
@@ -231,7 +231,7 @@ let first_state moves : state =
   }
 
 let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
-    ?keyframe moves =
+    ?keyframe ?(camera_yaw = Sv_rules.camera_yaw) moves =
   let follow =
     Option.map
       (fun landmark -> Taps.{ landmark; rate = Sv_rules.camera_tap_rate })
@@ -239,9 +239,18 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
   in
   let streak = ref Sv_rules.Keyframe_gate.no_streak in
   let setup =
-    { avoid = gap; lanes; rim; follow; arrive_x_px; keyframe; streak }
+    {
+      avoid = gap;
+      lanes;
+      rim;
+      follow;
+      arrive_x_px;
+      keyframe;
+      streak;
+      yaw = camera_yaw;
+    }
   in
   keyframe_reached setup steps
     (play_from setup steps moves
        ~hold_ms:(Timed_sticks.total_ms moves)
-       (first_state moves))
+       (first_state setup moves))

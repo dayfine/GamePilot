@@ -54,9 +54,10 @@ val play :
   ?follow:Camera_aim.landmark ->
   ?arrive_x_px:int ->
   ?keyframe:Sv_rules.Keyframe_gate.t ->
+  ?camera_yaw:Sv_rules.camera_yaw ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
-(** The moves, each stick turned by the gap's turn of the moment; after a wild
-    battle the time left, from the line as it then is, [follow]'s landmark
+(** The moves, each stick turned by the gap's turn of the moment, the camera at
+    [camera_yaw]; after a wild battle the time left, [follow]'s landmark
     re-aimed first. [Ok] also when a talk or the battle the walk ends in starts;
     [leg_interrupted] after 3 battles; a [keyframe] gate ends it as it holds. *)

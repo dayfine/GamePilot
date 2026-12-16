@@ -137,6 +137,10 @@ val make :
   t
 (** The player at the plane's origin among these things. *)
 
+val camera_yaw : t -> dead_ms:float -> Sv_rules.camera_yaw
+(** The camera's turn as the walk integrates it: the world's rate, standing or
+    running, after [dead_ms] each press. *)
+
 val still : float
 (** A stick this small does not move the player. *)
 

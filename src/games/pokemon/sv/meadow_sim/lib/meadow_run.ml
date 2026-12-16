@@ -180,14 +180,6 @@ let rec race r (cs : Wire.command list) ~turn =
 
 let failed code detail = { Engine_run.Failure.code; detail; repeats = false }
 
-let is_turn line =
-  let has sub =
-    let n = String.length sub and m = String.length line in
-    let rec at i = i + n <= m && (String.sub line i n = sub || at (i + 1)) in
-    at 0
-  in
-  has "turning" || has "running from it"
-
 (* A fall is the warp back's dialog; a battle is fled, taking [flee_ms]. *)
 let after_stop r =
   match r.world.fell with
@@ -207,7 +199,7 @@ let steer_to r deg =
   r.held <- deg
 
 let logged r line =
-  if is_turn line then r.turns <- r.turns + 1;
+  if Meadow_steering.is_turn line then r.turns <- r.turns + 1;
   Option.iter (steer_to r) (Meadow_steering.turn_of line)
 
 (* A standing tap turns the camera from its first frame, as measured. *)
@@ -238,15 +230,18 @@ let moves_at_all (l : leg) =
     (fun (m : Walk.stick_move) -> Float.hypot m.x m.y >= World.still)
     l.moves
 
+let play_leg r steps (l : leg) =
+  r.leg <- l.name;
+  r.follow <- l.follow;
+  let follow = Option.map (fun (f : Meadow_follow.far) -> f.aim) l.follow
+  and camera_yaw = World.camera_yaw r.world ~dead_ms:camera_dead_ms in
+  Dodge_sticks.play steps ~gap:(r.avoid && l.steered) ?follow ~camera_yaw
+    l.moves
+
 let rec walk_legs r steps = function
   | [] -> None
   | l :: rest -> (
-      r.leg <- l.name;
-      r.follow <- l.follow;
-      let follow = Option.map (fun (f : Meadow_follow.far) -> f.aim) l.follow in
-      match
-        Dodge_sticks.play steps ~gap:(r.avoid && l.steered) ?follow l.moves
-      with
+      match play_leg r steps l with
       | Ok () -> walk_legs r steps rest
       | Error (c : Engine_run.Failure.cause) ->
           Some (l.name ^ ": " ^ c.code ^ " " ^ c.detail))

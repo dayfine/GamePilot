@@ -46,6 +46,7 @@ type setup = {
   keyframe : Sv_rules.Keyframe_gate.t option;
   streak : Sv_rules.Keyframe_gate.streak ref;
       (** the gate's readings in a row, kept across batches *)
+  yaw : Sv_rules.camera_yaw;  (** how the right stick turns the camera *)
 }
 (** The walk's options: Pokémon avoidance, ground lanes along a rim, a followed
     landmark, the x past which that landmark ends the walk, and a key-frame gate

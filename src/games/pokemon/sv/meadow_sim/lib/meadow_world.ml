@@ -128,6 +128,10 @@ let make ?(cam = fitted) ?(speed = 1.) ?(camera = 0.)
     rng;
   }
 
+let camera_yaw w ~dead_ms : Sv_rules.camera_yaw =
+  let rate = w.cam.turn_deg_per_ms in
+  { standing = rate; running = rate; dead_ms }
+
 let still = 0.2
 let ms_per_s = 1000.
 

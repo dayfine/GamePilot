@@ -27,3 +27,6 @@ val turned : t -> held:float -> deg:float -> range:float -> t
 
 val passed : t -> Meadow_world.t -> t
 (** After a frame of the world, its nearest wild Pokémon measured. *)
+
+val is_turn : string -> bool
+(** Whether a walk's log line is a turn: turning, or running from a "!". *)

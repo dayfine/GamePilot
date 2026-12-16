@@ -19,6 +19,10 @@ let min_turn_ms = 300.
 (* A stick this small is a pause in the recording: nothing is run at. *)
 let still = 0.2
 
+(* A run from a "!" is turned to at once when it asks this much more: its mark's
+   bearing moves a little every frame while the camera turns. *)
+let flee_change_deg = 5.
+
 type tap = Taps.tap
 type follow = Taps.follow
 
@@ -43,6 +47,7 @@ type setup = {
   arrive_x_px : int option;
   keyframe : Sv_rules.Keyframe_gate.t option;
   streak : Sv_rules.Keyframe_gate.streak ref;
+  yaw : Sv_rules.camera_yaw;
 }
 
 let turned_move deg (m : Walk.stick_move) =
@@ -178,16 +183,25 @@ let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
    for another turn. *)
 let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
   let deg = state.deg in
-  w.gap <- Pokemon_dodge.moved w.gap ~dt_ms:(t_ms -. w.seen_at) ~deg;
-  w.seen_at <- t_ms;
   let stick = stick_at ~ms:(int_of_float (t_ms -. start)) rest in
+  let camera_turn =
+    Recorded_path.camera_turn ~yaw:setup.yaw rest ~from_ms:(w.seen_at -. start)
+      ~to_ms:(t_ms -. start)
+  in
+  w.gap <-
+    Pokemon_dodge.moved w.gap ~camera_turn ~stick ~dt_ms:(t_ms -. w.seen_at)
+      ~deg;
+  w.seen_at <- t_ms;
   read_frame setup w ~state ~t_ms ~stick seen;
   w.alert <- noticed w ~state ~t_ms ~stick seen;
   w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
   if setup.avoid then w.want <- Pokemon_dodge.clear_of_ground w.gap w.want;
   follow_tap setup w ~state ~t_ms seen;
   w.arrived <- arrived setup seen || at_keyframe setup seen;
-  let at_once = Alert_escape.fleeing w.alert ~t_ms in
+  let at_once =
+    Alert_escape.fleeing w.alert ~t_ms
+    && Float.abs (w.want -. deg) >= flee_change_deg
+  in
   w.arrived
   || (w.want <> deg && (at_once || t_ms -. start >= min_turn_ms))
   || Option.is_some w.tap

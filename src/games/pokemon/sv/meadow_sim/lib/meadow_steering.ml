@@ -70,3 +70,11 @@ let turned s ~held ~deg ~range =
 
 let passed s w =
   { s with min_clear = Float.min s.min_clear (nearest_wild w -. World.touch) }
+
+let is_turn line =
+  let has sub =
+    let n = String.length sub and m = String.length line in
+    let rec at i = i + n <= m && (String.sub line i n = sub || at (i + 1)) in
+    at 0
+  in
+  has "turning" || has "running from it"

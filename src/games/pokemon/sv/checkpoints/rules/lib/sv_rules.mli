@@ -48,6 +48,18 @@ val camera_tap_rate : Camera_aim.tap_rate
 (** How SV's camera answers right-stick taps, for {!Action.Align_camera}: it
     turns in whole game frames, about 70 px of a far scene each. *)
 
+type camera_yaw = {
+  standing : float;
+  running : float;
+  dead_ms : float;  (** a press's first ms that turn nothing *)
+}
+(** Degrees the camera turns for each ms the right stick is held full left or
+    right, standing and while the left stick runs. *)
+
+val camera_yaw : camera_yaw
+(** SV's, as measured from frames: 0.079 deg/ms running, the turn proportional
+    to the hold with no dead time; about 0.085 standing. *)
+
 val item_beam_landmark : string
 (** ["item_beam"]: a landmark's [reader] that is the item beam over a Poké Ball
     on the ground ([Sv_readers.Item_beam]), its centre the beam's foot. *)

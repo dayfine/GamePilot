@@ -11,3 +11,15 @@
  (name test_meadow_small_turns)
  (modules test_meadow_small_turns)
  (libraries ounit2 gamepilot.sv_meadow_sim))
+
+(test
+ (name test_meadow_charger_return)
+ (modules test_meadow_charger_return)
+ (deps
+  ../../programs/autostory/plans/99.55-area-zero-rock-spot-keyframe.plan.json)
+ (libraries
+  ounit2
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_walk
+  gamepilot.sv_meadow_sim))
