@@ -333,7 +333,9 @@ it is.
 ## Recording
 
 On the Switch backend the daemon records the run (`--record`, the default there; `--no-record`;
-off on mGBA unless `--record`, whose runs replay from save states): a 640-wide JPEG every second,
+off on mGBA unless `--record`, whose runs replay from save states): a 640-wide JPEG every second
+(`--record-every-ms N` from 50 to 60000 and `--record-width W` from 160 to 1920 change that, for a
+run whose frames must show what a reader saw: 10 a second at 1280 wide is about 1.3 MB a second),
 plus one at each new event of the plan (`step`) and one at a failure (the plan's failed event or
 the `backend.save_frame` the runner makes for `failure.png`, once) and one at each frame the run
 keeps for good (`kept`: a `kept-*.png`, `Effects.keep_run_frame`, such as a shiny's), into the run folder's

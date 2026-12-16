@@ -13,10 +13,6 @@ namespace gamepilot {
 
 namespace {
 
-// Recorded frames: one a second, 640 wide (Watch-Page.md, Recording).
-constexpr double kRecordEveryMs = 1000;
-constexpr int kRecordWidth = 640;
-
 RecordMode record_mode_of(const std::string& record) {
   if (record == "frames") {
     return RecordMode::kAlways;
@@ -57,10 +53,11 @@ void Server::record_frames(const std::string& folder, RecordMode mode) {
   if (stream() == nullptr) {
     record_stream_ = std::make_unique<FrameStream>(options_.stream);
   }
-  stream()->record_to(RecordOptions{folder + "/frames", kRecordEveryMs,
-                                    kRecordWidth, clock_zero_unix_ms_,
-                                    options_.record_max_bytes,
-                                    mode == RecordMode::kAlways});
+  // How often and how wide: Watch-Page.md, Recording.
+  stream()->record_to(
+      RecordOptions{folder + "/frames", options_.record_every_ms,
+                    options_.record_width, clock_zero_unix_ms_,
+                    options_.record_max_bytes, mode == RecordMode::kAlways});
   std::fprintf(stderr, "daemon: recording frames to %s/frames%s\n",
                folder.c_str(),
                mode == RecordMode::kOnInput ? " (on input)" : "");

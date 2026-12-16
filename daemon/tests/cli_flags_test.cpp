@@ -244,7 +244,26 @@ void check_watch_record_and_keepawake() {
   if (custom_cap) {
     CHECK(custom_cap->server.record == RecordMode::kAlways);
     CHECK(custom_cap->server.record_max_bytes == 128LL * 1024 * 1024);
+    CHECK(custom_cap->server.record_every_ms == 1000);
+    CHECK(custom_cap->server.record_width == 640);
   }
+
+  const auto dense = parse({"--backend", "switch", "--capture", "0",
+                            "--record-every-ms", "100", "--record-width",
+                            "1280"});
+  CHECK(dense.has_value());
+  if (dense) {
+    CHECK(dense->server.record_every_ms == 100);
+    CHECK(dense->server.record_width == 1280);
+  }
+  CHECK(!parse({"--backend", "switch", "--capture", "0", "--record-every-ms",
+                "10"})
+             .has_value());
+  CHECK(!parse({"--backend", "switch", "--capture", "0", "--record-width",
+                "4000"})
+             .has_value());
+  CHECK(!parse({"--backend", "switch", "--capture", "0", "--record-width"})
+             .has_value());
 
   const auto no_rec =
       parse({"--backend", "switch", "--capture", "0", "--no-record"});

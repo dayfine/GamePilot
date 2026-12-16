@@ -43,8 +43,8 @@ type 'game flags = {
           no program registers, else it must match the program's
           (Program_registry.check_viewport). *)
   daemon_flags : string list;
-      (** --record, --no-record, --keepawake N, --speed S: passed to each run's
-          daemon. *)
+      (** --record, --no-record, --record-every-ms N, --record-width W,
+          --keepawake N, --speed S: passed to each run's daemon. *)
   options : (string * string) list;
       (** --options KEY=VALUE, one pair each, repeatable: the program's own
           choices in the order given; [[]] when none. The program's registry
