@@ -1,0 +1,11 @@
+; Scratch (untracked): the offline perception score's bridge to the real readers.
+; See ~/.local/share/gamepilot/padbridge/2026-12-15-area-zero-eval/perception/.
+
+(executable
+ (name perception_eval)
+ (libraries
+  yojson
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.sv_readers
+  gamepilot.sv_walk))
