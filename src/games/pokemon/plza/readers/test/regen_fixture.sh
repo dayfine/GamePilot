@@ -61,11 +61,11 @@ SHIFT_PYTHON=${SHIFT_PYTHON:-python3}
 SHIFT_FRAME=$SRC/../dev/reader_fixtures/shift_frame.py
 FIXTURES=$HERE/fixtures
 if [ $# -eq 0 ]; then
-    set -- $(ls "$HERE/images/switch") synthetic intro gifts
+    set -- $(ls "$HERE/images/switch") synthetic intro gifts scenes
     rm -f "$FIXTURES"/*.probes.jsonl
 fi
 for folder in "$@"; do
-    case $folder in synthetic | intro | gifts) continue ;; esac
+    case $folder in synthetic | intro | gifts | scenes) continue ;; esac
     if [ ! -d "$HERE/images/switch/$folder" ]; then
         echo "no image folder images/switch/$folder" >&2
         exit 1
@@ -133,10 +133,10 @@ for path in sys.argv[2:]:
         "$FIXTURES/$folder.shifted.second.probes.jsonl"
 }
 
-# fixtures/intro/, as the header says.
+# fixtures/intro/, for the redacted Switch HOME frames kept in images/new-game/.
 regen_intro() {
     i=$work/intro
-    mkdir -p "$i/frames" "$i/lossless/new-game" "$i/shifted" "$FIXTURES/intro"
+    mkdir -p "$i/frames" "$i/shifted" "$FIXTURES/intro"
     (cd "$SRC" && dune exec games/pokemon/plza/readers/test/write_probe_spec.exe \
         -- --intro) >"$work/spec/intro.probes.json"
     cp "$SRC/games/pokemon/plza/assets/switch-home-title-legends-za.png" \
@@ -144,20 +144,45 @@ regen_intro() {
     cp -R "$HERE/images/new-game" "$i/frames/"
     rm -f "$i/frames/new-game/README.md"
     (cd "$i/frames" && "$PROBE_IMAGES" --spec "$work/spec/intro.probes.json" \
-        --viewport native ./new-game/*.jpg ./new-game/*.png) \
+        --viewport native ./new-game/*.png) \
         >"$FIXTURES/intro/intro.probes.jsonl"
-    (cd "$i/frames" && $SHIFT_PYTHON -c '
-import os, sys
-from PIL import Image
-for path in sys.argv[2:]:
-    out = os.path.join(sys.argv[1], os.path.splitext(path)[0] + ".png")
-    Image.open(path).convert("RGB").save(out)
-' "$i/lossless" ./new-game/*.jpg ./new-game/*.png)
-    (cd "$i/lossless" && $SHIFT_PYTHON "$SHIFT_FRAME" --one "$i/shifted" \
+    (cd "$i/frames" && $SHIFT_PYTHON "$SHIFT_FRAME" --one "$i/shifted" \
         ./new-game/*.png)
     (cd "$i/shifted" && "$PROBE_IMAGES" \
         --spec "$work/spec/intro.probes.json" --viewport native ./*/*/*.png) \
         >"$FIXTURES/intro/intro.shifted.probes.jsonl"
+}
+
+# fixtures/scenes.probes.jsonl and fixtures/<theme>.shifted.probes.jsonl for
+# every whole-frame theme under scenes/<theme>/.
+regen_scenes() {
+    s=$work/scenes
+    mkdir -p "$s/shifted"
+    (cd "$SRC" && dune exec games/pokemon/plza/readers/test/write_probe_spec.exe \
+        -- --scenes) >"$work/spec/scenes.probes.json"
+    (cd "$SRC" && dune exec games/pokemon/plza/readers/test/write_probe_spec.exe \
+        -- --scenes --no-minimap) >"$work/spec/scenes.shifted.probes.json"
+    scene_frames=$(cd "$HERE/scenes" && find . -mindepth 2 -maxdepth 2 -type f \
+        \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' \) \
+        | sed 's|^\./||' | sort)
+    (cd "$HERE/scenes" && "$PROBE_IMAGES" --spec "$work/spec/scenes.probes.json" \
+        --viewport native $scene_frames) >"$FIXTURES/scenes.probes.jsonl"
+    for theme_dir in "$HERE/scenes"/*; do
+        [ -d "$theme_dir" ] || continue
+        theme=$(basename "$theme_dir")
+        mkdir -p "$s/shifted/$theme"
+        theme_frames=$(cd "$theme_dir" && for f in *.jpg *.jpeg *.png; do
+            if [ -e "$f" ]; then echo "$f"; fi
+        done)
+        (cd "$theme_dir" && $SHIFT_PYTHON "$SHIFT_FRAME" --one \
+            "$s/shifted/$theme" $theme_frames)
+        shifted_frames=$(cd "$s/shifted/$theme" && find . -mindepth 2 -maxdepth 2 -type f \
+            \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' \) \
+            | sed 's|^\./||' | sort)
+        (cd "$s/shifted/$theme" && "$PROBE_IMAGES" \
+            --spec "$work/spec/scenes.shifted.probes.json" --viewport native \
+            $shifted_frames) >"$FIXTURES/$theme.shifted.probes.jsonl"
+    done
 }
 
 # fixtures/gifts/, as the header says.
@@ -171,6 +196,9 @@ regen_gifts() {
             -- --gifts "$language") >"$work/spec/gifts.$language.probes.json"
     done
     cp -R "$HERE/images/switch/." "$work/gifts/frames/"
+    if [ -d "$HERE/scenes" ]; then
+        cp -R "$HERE/scenes/." "$work/gifts/frames/"
+    fi
     cp -R "$HERE/images/mystery-gift" "$work/gifts/frames/mystery-gift"
     cp -R "$HERE/images/mystery-gift" "$work/gifts/lossless/mystery-gift"
     $SHIFT_PYTHON -c '
@@ -202,6 +230,7 @@ for folder in "$@"; do
     case $folder in
     intro) regen_intro ;;
     gifts) regen_gifts ;;
+    scenes) regen_scenes ;;
     *) regen_folder "$folder" ;;
     esac
 done

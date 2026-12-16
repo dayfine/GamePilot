@@ -14,12 +14,31 @@ let kind_of stem =
   | Some i -> String.sub stem i (String.length stem - i)
   | None -> ""
 
-(* Every fixtures/<folder><kind>.probes.jsonl, in file name order. *)
+let folder_of stem =
+  match String.index_opt stem '.' with
+  | Some i -> String.sub stem 0 i
+  | None -> stem
+
+let scenes =
+  match Reader_test_scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> failwith msg
+
+let scene_themes =
+  List.sort_uniq String.compare
+    (List.map (fun (f : Reader_test_scenes.scene_frame) -> f.theme) scenes)
+
+(* Every legacy fixtures/<folder><kind>.probes.jsonl, in file name order.
+   Scene fixtures (scenes.probes.jsonl and <theme>.shifted.probes.jsonl for
+   themes in scenes/) are loaded through [scenes] and per-theme helpers. *)
 let fixtures kind =
   Sys.readdir "fixtures" |> Array.to_list |> List.sort String.compare
   |> List.filter (fun file ->
          match Filename.chop_suffix_opt ~suffix:".probes.jsonl" file with
-         | Some stem -> kind_of stem = kind
+         | Some stem ->
+             stem <> "scenes"
+             && kind_of stem = kind
+             && not (List.mem (folder_of stem) scene_themes)
          | None -> false)
   |> List.concat_map (fun file ->
          Image_probe_fixtures.read_image_probes
@@ -41,7 +60,15 @@ let frame_name path =
 let frame name =
   match List.find_opt (fun (path, _) -> frame_name path = name) frames with
   | Some (_, probes) -> measurements probes
-  | None -> failwith ("no frame " ^ name ^ " in fixtures/*.probes.jsonl")
+  | None -> (
+      match
+        List.find_opt
+          (fun (f : Reader_test_scenes.scene_frame) ->
+            f.theme ^ "/" ^ f.name = name)
+          scenes
+      with
+      | Some f -> measurements f.probes
+      | None -> failwith ("no frame " ^ name ^ " in fixtures/*.probes.jsonl"))
 
 let second name =
   Option.map
@@ -116,3 +143,38 @@ let shifted_frame shift name =
   | None -> failwith ("no frame " ^ shift ^ "/" ^ name)
 
 let yes_no b = if b then "yes" else "no"
+
+let scene_shifted theme =
+  Image_probe_fixtures.read_image_probes
+    (Printf.sprintf "fixtures/%s.shifted.probes.jsonl" theme)
+
+let scene_theme_case ~theme ~expected ~check : Table_test.case =
+  {
+    name = Printf.sprintf "scenes/%s theme expectations" theme;
+    input =
+      (fun () ->
+        match
+          Reader_test_scenes.check_theme ~theme ~frames:scenes ~expected ~check
+        with
+        | Ok () -> "ok"
+        | Error errs ->
+            String.concat "\n"
+              (List.map Reader_test_scenes.format_theme_error errs));
+    expectation = "ok";
+  }
+
+let scene_cross_theme_case ~theme ?allowlist ~read () : Table_test.case =
+  {
+    name = Printf.sprintf "scenes/%s cross-theme negatives" theme;
+    input =
+      (fun () ->
+        match
+          Reader_test_scenes.check_cross_theme ~theme ~frames:scenes ?allowlist
+            ~read ()
+        with
+        | Ok () -> "ok"
+        | Error errs ->
+            String.concat "\n"
+              (List.map Reader_test_scenes.format_cross_theme_error errs));
+    expectation = "ok";
+  }
