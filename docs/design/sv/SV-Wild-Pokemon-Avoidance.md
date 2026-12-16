@@ -254,6 +254,43 @@ frames before it runs on the console.
 | 9 | Track intent: patrolling, noticed, charging; a charger predicted as a pursuer; outrun a slower one, sidestep a faster one late | Charges after "!" are the battles left once sighting works | chaser scenes split by speed ratio |
 | 10 | Distance from feet row and box height combined by their errors; camera self-calibrated from standing tracks against our own motion | One range cue, fitted once, biased on slopes | range residual on logged tracks we ran at |
 
+### Iteration plan: simulator and console
+
+The console is the scarce resource (one program at a time, minutes per run, battles cost a reload)
+and the only source of truth; the simulator is cheap and wrong in ways the console shows. Each
+feature goes through the same five steps, and the console is used for two different jobs: to
+collect data the simulator lacks, and to verify a feature the simulator already passes.
+
+| Step | Where | What | Gate to the next step |
+|---|---|---|---|
+| 1. Fail, then pass | simulator, noisy sensors | a scene family that fails today, then passes with the feature; unit tests | its bars pass; no other bar drops |
+| 2. Replay | recorded frames, open loop | the readers, tracker and planner over the runs and drives on disk | friends-only stretches ask 0 turns; no turn with the nearest track beyond 4 s; differences from the hand drive listed |
+| 3. Smoke | console, 1 run of the leg | the feature on, no save, graded by the run grader | no crash, no false stop, the grader's leg-end score readable |
+| 4. Verify | console, 5 runs on and 5 off (A/B) | the leg from Station 1, graded | the outcome bars: battles at most 2 in 10, leg ends at its waypoint, no wedge, no fall |
+| 5. Fold back | offline | every miss of step 3 or 4 becomes a clip; its scene, or a fitted number, goes into the simulator | the simulator reproduces the miss before the fix is tried |
+
+**Data runs** (console, separate from verification, avoidance off where the point is to watch the
+Pokémon): kept at 10 frames a second, cut into clips, and fitted into the simulator.
+
+| Data | Run | Feeds |
+|---|---|---|
+| Notice range and cone, alert delay, charge speed per species | walk past a standing Girafarig at set distances and angles, flee each battle | the simulator's Pokémon (W3), the standing margin (N8) |
+| Range error against distance | run straight at a standing Pokémon; box growth against stick time | sensor noise (E10), range fusion (W8) |
+| Yaw and stall truth | standing camera turns; a held stick into a rock | compass and stall detector (W6) |
+| Terrain | the slab, rim and rock corner at the walking pitch | terrain obstacles (N9), wedge scenes |
+| Displacement | where a battle on each leg leaves the player | teleport scenes (E11), position fix (W7) |
+
+**Cadence.** Simulator and replay work never waits for the console. The console runs in blocks:
+a data block when the simulator needs a number it does not have, and a verification block once two
+or three features have passed steps 1 and 2. A block starts with the run grader on the last block's
+runs, so each console hour starts from a measured baseline. Only one program drives the console;
+every run is a test run without a save, Scarlet first.
+
+**Order for the features of this section.** Block A (data): notice and charge, range error, wedge
+frames. Then features 1, 2 and 4 through steps 1-2, with 3 and 5 built in parallel; block B
+(verify) on the route from Station 1 to the rock spot. Then 6, 7 and 8 through steps 1-2; block C
+(verify) on the whole route to Station 2.
+
 ## 7. Open questions
 
 - The fitted numbers per species (sight, cone, chase speed): the simulator's results rank planners
