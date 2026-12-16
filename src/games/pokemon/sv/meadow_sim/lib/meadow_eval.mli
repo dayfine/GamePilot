@@ -1,0 +1,48 @@
+(** One scene of the meadow simulator run over many seeds, with and without
+    avoidance, and its outcome counted: the numbers the avoidance design's
+    simulator validators read (docs/design/sv/SV-Wild-Pokemon-Avoidance.md). *)
+
+type settings = {
+  pitch_deg : float;  (** the game's camera pitch, when not the fitted one *)
+  fall : float;  (** how much the lawn falls per second along the last leg *)
+  lag_frames : int;  (** how many 50 ms frames late a reading is *)
+  turn_spread : float;  (** how far a run's camera turn rate is off, a share *)
+}
+(** What a sweep varies besides the scene. *)
+
+val fitted : settings
+(** The walk's own fit: no fall, 3 frames of lag, the turn rate exact. *)
+
+type summary = {
+  scene : string;
+  avoid : bool;
+  seeds : int;
+  pass : int;  (** no battle, fall, wedge, and ended near the target *)
+  battle : int;
+  fall : int;
+  wedged : int;
+  astray : int;  (** ended farther than 1.5 s from the target *)
+  turns_per_run : float;
+  near_seen : float;  (** share of frames with a wild Pokémon within 3 s seen *)
+  false_per_run : float;
+  battles_unseen : int * int;  (** battles never seen before, of all *)
+  end_miss : float;  (** median distance from the target at the end *)
+}
+(** A scene's outcome over its seeds. *)
+
+val run :
+  Meadow_scene.plane ->
+  Meadow_run.leg list ->
+  target:Meadow_world.vec ->
+  seeds:int ->
+  ?trace_dir:string ->
+  settings ->
+  avoid:bool ->
+  Meadow_scene.scene ->
+  summary
+(** The legs walked [seeds] times in the scene, each seed its own placement
+    jitter, speed and turn rate. [trace_dir] keeps the first three runs' paths.
+*)
+
+val line : summary -> string
+(** One summary as a line of the report. *)

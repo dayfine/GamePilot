@@ -1,0 +1,179 @@
+module World = Meadow_world
+module Run = Meadow_run
+
+type settings = {
+  pitch_deg : float;
+  fall : float;
+  lag_frames : int;
+  turn_spread : float;
+}
+
+let fitted =
+  {
+    pitch_deg = World.fitted.pitch_deg;
+    fall = 0.;
+    lag_frames = 3;
+    turn_spread = 0.;
+  }
+
+type summary = {
+  scene : string;
+  avoid : bool;
+  seeds : int;
+  pass : int;
+  battle : int;
+  fall : int;
+  wedged : int;
+  astray : int;
+  turns_per_run : float;
+  near_seen : float;
+  false_per_run : float;
+  battles_unseen : int * int;
+  end_miss : float;
+}
+
+let arrive_within = 1.5
+let wedged_most_ms = 500.
+
+(* How often the herd probe returns each thing per frame, from real frames
+   with the real reader: a Girafarig within 3 s in 9 frames of 10, a friend or
+   an item's beam in 1 of 100, a pale flyer never. *)
+let herd_colour : World.kind -> float = function
+  | Herd -> 0.9
+  | Companion -> 0.01
+  | Item -> 0.01
+  | Pale -> 0.
+
+let place_jitter = 0.3
+let speed_jitter = 0.03
+let camera_jitter = 2.
+
+(* The last leg's heading: run c's Girafarig stood on lower ground along it. *)
+let last_leg_deg = -48.
+let jitter rng spread = Random.State.float rng (2. *. spread) -. spread
+
+let tilt fall : World.vec =
+  let leg = World.radians last_leg_deg in
+  { x = -.fall *. sin leg; y = -.fall *. cos leg }
+
+let jittered rng (t : World.thing) =
+  match t.motion with
+  | Follow _ -> ()
+  | _ ->
+      t.at <-
+        {
+          x = t.at.x +. jitter rng place_jitter;
+          y = t.at.y +. jitter rng place_jitter;
+        }
+
+let world rng s (plane : Meadow_scene.plane) (scene : Meadow_scene.scene) =
+  let cam =
+    {
+      World.fitted with
+      pitch_deg = s.pitch_deg;
+      turn_deg_per_ms =
+        World.fitted.turn_deg_per_ms *. (1. +. jitter rng s.turn_spread);
+    }
+  in
+  let things = scene.things () in
+  List.iter (jittered rng) things;
+  World.make ~cam ~tilt:(tilt s.fall)
+    ~speed:(1. +. jitter rng speed_jitter)
+    ~camera:(jitter rng camera_jitter) ~herd_colour ~rng ~hazards:plane.hazards
+    things
+
+let median l =
+  match List.sort compare l with
+  | [] -> Float.nan
+  | s -> List.nth s (List.length s / 2)
+
+let trace_json (o : Run.outcome) : Yojson.Basic.t =
+  `Assoc
+    [
+      ( "trace",
+        `List
+          (List.map
+             (fun (p : World.vec) -> `List [ `Float p.x; `Float p.y ])
+             o.trace) );
+      ( "battles",
+        `List
+          (List.map
+             (fun (b : Run.battle) -> `String (b.leg ^ " " ^ b.with_))
+             o.battles) );
+      ("fell", match o.fell with Some s -> `String s | None -> `Null);
+    ]
+
+let traced_runs = 3
+
+let keep_trace ~trace_dir ~avoid (scene : Meadow_scene.scene) seed o =
+  match trace_dir with
+  | Some dir when seed < traced_runs ->
+      Yojson.Basic.to_file
+        (Printf.sprintf "%s/%s.%s.%d.json" dir scene.name
+           (if avoid then "avoid" else "plain")
+           seed)
+        (trace_json o)
+  | _ -> ()
+
+let rng_salt = 20261215
+let run_seed ~seed = Random.State.make [| seed; rng_salt |]
+
+let outcomes plane legs ~seeds ?trace_dir s ~avoid scene =
+  List.init seeds (fun seed ->
+      let w = world (run_seed ~seed) s plane scene in
+      let o = Run.play w ~avoid ~lag_frames:s.lag_frames legs in
+      keep_trace ~trace_dir ~avoid scene seed o;
+      o)
+
+let count p l = List.length (List.filter p l)
+let sum f l = List.fold_left (fun a x -> a + f x) 0 l
+let per_run seeds n = float_of_int n /. float_of_int seeds
+
+let share a b =
+  if b = 0 then Float.nan else 100. *. float_of_int a /. float_of_int b
+
+let summarize ~target ~seeds ~avoid scene (os : Run.outcome list) =
+  let miss (o : Run.outcome) = World.distance o.ended target in
+  let battle (o : Run.outcome) = o.battles <> []
+  and fell (o : Run.outcome) = Option.is_some o.fell
+  and wedged (o : Run.outcome) = o.wedged_ms > wedged_most_ms
+  and astray o = miss o > arrive_within in
+  let failed o = battle o || fell o || wedged o || astray o in
+  let battles = List.concat_map (fun (o : Run.outcome) -> o.battles) os in
+  {
+    scene;
+    avoid;
+    seeds;
+    pass = count (fun o -> not (failed o)) os;
+    battle = count battle os;
+    fall = count fell os;
+    wedged = count wedged os;
+    astray = count astray os;
+    turns_per_run = per_run seeds (sum (fun (o : Run.outcome) -> o.turns) os);
+    near_seen =
+      share
+        (sum (fun (o : Run.outcome) -> o.frames_wild_near_seen) os)
+        (sum (fun (o : Run.outcome) -> o.frames_wild_near) os);
+    false_per_run =
+      per_run seeds (sum (fun (o : Run.outcome) -> o.false_sightings) os);
+    battles_unseen =
+      ( count (fun (b : Run.battle) -> b.seen_before = 0) battles,
+        List.length battles );
+    end_miss = median (List.map miss os);
+  }
+
+let run plane legs ~target ~seeds ?trace_dir s ~avoid
+    (scene : Meadow_scene.scene) =
+  summarize ~target ~seeds ~avoid scene.name
+    (outcomes plane legs ~seeds ?trace_dir s ~avoid scene)
+
+let line s =
+  let unseen, all = s.battles_unseen in
+  Printf.sprintf
+    "%-8s %-6s pass %3d/%d | battle %3d fall %3d wedged %3d astray %3d | end \
+     miss med %.1f s | turns/run %4.1f | near wild seen %3.0f%% | false \
+     sightings/run %5.1f | battles unseen %d/%d"
+    s.scene
+    (if s.avoid then "avoid" else "plain")
+    s.pass s.seeds s.battle s.fall s.wedged s.astray s.end_miss s.turns_per_run
+    s.near_seen s.false_per_run unseen all

@@ -1,0 +1,8 @@
+(test
+ (name test_meadow_sim_bars)
+ (modules test_meadow_sim_bars)
+ (deps
+  ../scenes/area-zero-station-1-to-2.scenes.json
+  ../../programs/autostory/planes/area-zero-station-1-to-2.plane.json
+  ../../programs/autostory/plans/99.32-area-zero-station-2-sc-rock-c.plan.json)
+ (libraries ounit2 yojson gamepilot.sv_meadow_sim))

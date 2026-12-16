@@ -52,21 +52,25 @@ let plane_of_json j =
     waypoints = List.filter_map waypoint (items "waypoints" j);
   }
 
+let ( let* ) = Option.bind
+
 let stick_move = function
-  | `List [ x; y; rx; ry; ms ] -> (
-      match (number x, number y, number rx, number ry, number ms) with
-      | Some x, Some y, Some rx, Some ry, Some ms ->
-          Some
-            ({
-               x;
-               y;
-               right_stick = (rx, ry);
-               hold_ms = int_of_float ms;
-               jump = false;
-               dash = false;
-             }
-              : Walk.stick_move)
-      | _ -> None)
+  | `List [ x; y; rx; ry; ms ] ->
+      let* x = number x in
+      let* y = number y in
+      let* rx = number rx in
+      let* ry = number ry in
+      let* ms = number ms in
+      Some
+        ({
+           x;
+           y;
+           right_stick = (rx, ry);
+           hold_ms = int_of_float ms;
+           jump = false;
+           dash = false;
+         }
+          : Walk.stick_move)
   | _ -> None
 
 let leg j : Meadow_run.leg option =
@@ -80,96 +84,89 @@ let legs_of_json j =
   | Some c -> List.filter_map leg (items "events" c)
   | None -> []
 
-(* What stands in the meadow in a scene. Places are the plane's, in seconds of
-   running from Station 1's door. *)
 type scene = { name : string; note : string; things : unit -> World.thing list }
 
-let v x y : World.vec = { x; y }
+let kind_of = function
+  | "herd" -> Some World.Herd
+  | "pale" -> Some World.Pale
+  | "companion" -> Some World.Companion
+  | "item" -> Some World.Item
+  | _ -> None
 
-let friends () =
-  [
-    World.thing "friend-left" Companion (v (-1.0) 1.2)
-      ~motion:(Follow { ahead = 1.2; side = -1.0 });
-    World.thing "friend-right" Companion (v 1.6 1.6)
-      ~motion:(Follow { ahead = 1.6; side = 1.6 });
-  ]
+let num_or name ~default j =
+  Option.value ~default (Option.bind (field name j) number)
 
-let flyer () = [ World.thing "flyer-slab-end" Pale (v (-5.6) 12.9) ]
+(* A thing's own "notice" overrides the file's; [charge] is the run's. *)
+let notice ~(base : World.notice) j : World.notice =
+  {
+    range = num_or "range" ~default:base.range j;
+    half_cone = num_or "half_cone" ~default:base.half_cone j;
+    charge_speed = base.charge_speed;
+    charge_ms = num_or "charge_ms" ~default:base.charge_ms j;
+  }
 
-(* A Girafarig that has noticed the player: in the hand drive three showed
-   their "!" 1.3 to 2.8 s away and were passed 0.6 to 1.3 s to the side one to
-   two seconds later with no battle, so the run at the player starts after the
-   mark and is no faster than the player. [charge] is that speed, of the
-   player's. *)
-let notice ~charge : World.notice =
-  { range = 2.5; half_cone = 70.; charge_speed = charge; charge_ms = 3000. }
+let motion j : World.motion =
+  match (field "follow" j, field "walk" j) with
+  | Some f, _ ->
+      Follow
+        {
+          ahead = num_or "ahead" ~default:0. f;
+          side = num_or "side" ~default:0. f;
+        }
+  | None, Some w ->
+      Walk
+        {
+          heading = num_or "heading" ~default:0. w;
+          speed = num_or "speed" ~default:0. w;
+          wakes_within = num_or "wakes_within" ~default:0. w;
+        }
+  | None, None -> Stand
 
-let walker ~charge () =
-  [
-    World.thing "girafarig-parallel" Herd (v (-9.9) 14.3)
-      ~motion:(Walk { heading = -44.; speed = 0.95; wakes_within = 1.3 })
-      ~notice:{ (notice ~charge) with range = 0.9; half_cone = 180. };
-  ]
+let thing ~base j =
+  let* name = text "name" j in
+  let* kind = Option.bind (text "kind" j) kind_of in
+  let* at = Option.bind (field "at" j) point in
+  let notice = Option.map (notice ~base) (field "notice" j) in
+  Some
+    (fun () ->
+      World.thing name kind at ?notice
+        ~facing:(num_or "facing" ~default:0. j)
+        ~motion:(motion j))
 
-(* Run c: one stands dead ahead on the last leg, under the big tree, and a
-   second to the right of the line. *)
-let ahead ~charge () =
-  [
-    World.thing "girafarig-dead-ahead" Herd (v (-15.6) 20.5) ~facing:130.
-      ~notice:(notice ~charge);
-    World.thing "girafarig-right" Herd (v (-13.2) 21.6) ~facing:200.
-      ~notice:(notice ~charge);
-  ]
-
-let herd ~charge () =
-  let notice = notice ~charge in
-  [
-    World.thing "girafarig-on-line" Herd (v (-14.2) 19.2) ~facing:140. ~notice;
-    World.thing "girafarig-left" Herd (v (-15.8) 19.4) ~facing:200. ~notice;
-    World.thing "girafarig-right" Herd (v (-12.4) 19.6) ~facing:60. ~notice;
-  ]
-
-let item () = [ World.thing "item" Item (v (-14.3) 21.2) ]
-
-let scenes ~charge =
-  let walker = walker ~charge
-  and herd = herd ~charge
-  and ahead = ahead ~charge in
-  [
-    { name = "empty"; note = "legs and rocks only"; things = (fun () -> []) };
+let scene ~groups j =
+  let* name = text "name" j in
+  let makers =
+    List.concat_map
+      (function
+        | `String g -> Option.value ~default:[] (List.assoc_opt g groups)
+        | _ -> [])
+      (items "groups" j)
+  in
+  Some
     {
-      name = "friends";
-      note = "two friends alongside (run 1)";
-      things = friends;
-    };
-    {
-      name = "flyer";
-      note = "pale flyer at the slab's low end (run 99.31)";
-      things = flyer;
-    };
-    {
-      name = "ahead";
-      note = "Girafarig dead ahead on the last leg (run c)";
-      things = ahead;
-    };
-    {
-      name = "walker";
-      note = "Girafarig walking beside the last leg";
-      things = walker;
-    };
-    {
-      name = "herd";
-      note = "three Girafarig across the last leg";
-      things = herd;
-    };
-    {
-      name = "all";
-      note = "friends, flyer, walker, herd, item";
-      things = (fun () -> friends () @ flyer () @ walker () @ herd () @ item ());
-    };
-    {
-      name = "no-flyer";
-      note = "friends, walker, herd, item";
-      things = (fun () -> friends () @ walker () @ herd () @ item ());
-    };
-  ]
+      name;
+      note = Option.value ~default:"" (text "note" j);
+      things = (fun () -> List.map (fun make -> make ()) makers);
+    }
+
+let scenes_of_json ~charge j =
+  let n = Option.value ~default:(`Assoc []) (field "notice" j) in
+  let base =
+    notice
+      ~base:
+        { range = 0.; half_cone = 0.; charge_speed = charge; charge_ms = 0. }
+      n
+  in
+  let groups =
+    match field "groups" j with
+    | Some (`Assoc gs) ->
+        List.map
+          (fun (g, l) ->
+            ( g,
+              match l with
+              | `List l -> List.filter_map (thing ~base) l
+              | _ -> [] ))
+          gs
+    | _ -> []
+  in
+  List.filter_map (scene ~groups) (items "scenes" j)
