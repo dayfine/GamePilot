@@ -274,7 +274,7 @@ type dialog = Sv_rules.Action.dialog =
       stop_on_overworld : bool;
     }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
-  | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+  | Mash_until_prompt of { answers : int list; settle_ms : int; limit_ms : int }
   | Talk_refusing_choice of {
       wait_for_talk : bool;
       pass_on_no_talk : bool;
@@ -2260,11 +2260,30 @@ let prompt_cases =
   [
     "the defaults: 2 s without the arrow, the fork's 60 s"
     >:: decodes_to "mash_until_prompt" {|{}|}
-          (Dialog (Mash_until_prompt { settle_ms = 2_000; limit_ms = 60_000 }));
+          (Dialog
+             (Mash_until_prompt
+                { answers = []; settle_ms = 2_000; limit_ms = 60_000 }));
     "a settle and limit of its own"
     >:: decodes_to "mash_until_prompt"
           {|{"settle_ms": 1500, "limit_ms": 30000}|}
-          (Dialog (Mash_until_prompt { settle_ms = 1_500; limit_ms = 30_000 }));
+          (Dialog
+             (Mash_until_prompt
+                { answers = []; settle_ms = 1_500; limit_ms = 30_000 }));
+    "answers with default waits"
+    >:: decodes_to "mash_until_prompt" {|{"answers": [0, 1, -1, 1]}|}
+          (Dialog
+             (Mash_until_prompt
+                {
+                  answers = [ 0; 1; -1; 1 ];
+                  settle_ms = 2_000;
+                  limit_ms = 60_000;
+                }));
+    "empty answers refused"
+    >:: refused "mash_until_prompt" {|{"answers": []}|}
+          "answers must be a non-empty list of integers.";
+    "non-integer answer refused"
+    >:: refused "mash_until_prompt" {|{"answers": [0, "Down"]}|}
+          "answers must hold integers only.";
     "a zero settle refused"
     >:: refused "mash_until_prompt" {|{"settle_ms": 0}|}
           "settle_ms must be positive.";

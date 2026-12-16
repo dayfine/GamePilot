@@ -35,93 +35,11 @@
         }
       },
       {
-        "id": "to_dish_prompt",
+        "id": "order_secret_menu",
         "kind": "mash_until_prompt",
-        "why": "his lines to the dish choice, as the fork's clear_dialog to the prompt"
-      },
-      {
-        "id": "grilled_rice_balls",
-        "kind": "press_button",
-        "why": "Grilled Rice Balls, the first choice",
+        "why": "the secret menu order as four choice prompts: Grilled Rice Balls (0), Medium Serving (+1 Down), Extra Crispy (-1 Up, wraps to last row), Lemon (+1 Down)",
         "args": {
-          "button": "A",
-          "count": 1,
-          "wait_ms": 400
-        }
-      },
-      {
-        "id": "to_size_prompt",
-        "kind": "mash_until_prompt",
-        "why": "to the serving size's choice"
-      },
-      {
-        "id": "down_to_medium",
-        "kind": "press_button",
-        "why": "Medium Serving, one row down",
-        "args": {
-          "button": "Down",
-          "count": 1,
-          "wait_ms": 160
-        }
-      },
-      {
-        "id": "medium",
-        "kind": "press_button",
-        "why": "picks it",
-        "args": {
-          "button": "A",
-          "count": 1,
-          "wait_ms": 400
-        }
-      },
-      {
-        "id": "to_crisp_prompt",
-        "kind": "mash_until_prompt",
-        "why": "to the crispiness's choice"
-      },
-      {
-        "id": "up_to_extra_crispy",
-        "kind": "press_button",
-        "why": "Extra Crispy, the last row: Up from the top wraps",
-        "args": {
-          "button": "Up",
-          "count": 1,
-          "wait_ms": 160
-        }
-      },
-      {
-        "id": "extra_crispy",
-        "kind": "press_button",
-        "why": "picks it",
-        "args": {
-          "button": "A",
-          "count": 1,
-          "wait_ms": 400
-        }
-      },
-      {
-        "id": "to_flavor_prompt",
-        "kind": "mash_until_prompt",
-        "why": "to the flavor's choice"
-      },
-      {
-        "id": "down_to_lemon",
-        "kind": "press_button",
-        "why": "Lemon, one row down",
-        "args": {
-          "button": "Down",
-          "count": 1,
-          "wait_ms": 160
-        }
-      },
-      {
-        "id": "lemon",
-        "kind": "press_button",
-        "why": "picks it",
-        "args": {
-          "button": "A",
-          "count": 1,
-          "wait_ms": 400
+          "answers": [0, 1, -1, 1]
         }
       },
       {

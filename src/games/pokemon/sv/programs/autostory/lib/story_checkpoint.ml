@@ -153,9 +153,9 @@ let run_dialog ~(backend : Wire.backend) ~walk_and_talk ~name :
            ~stop_on_overworld)
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
-  | Mash_until_prompt { settle_ms; limit_ms } ->
+  | Mash_until_prompt { answers; settle_ms; limit_ms } ->
       walk_and_talk
-        (Walk_and_talk.mash_until_prompt ~name ~answers:[] ~settle_ms ~limit_ms)
+        (Walk_and_talk.mash_until_prompt ~name ~answers ~settle_ms ~limit_ms)
   | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
       walk_and_talk
         (Walk_and_talk.talk_refusing_choice ~name ~wait_for_talk
