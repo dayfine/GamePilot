@@ -129,7 +129,7 @@ let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
     ingame_offset = p.ingame_offset + ingame;
   }
 
-let target ?(exclude_targets = []) ?csf_offset p =
+let target ?(exclude_targets = []) ?advance_parity ?csf_offset p =
   let* delays, seeds =
     W.seed_column_of ~seeds:p.seeds ~seed_shift:p.seed_shift
   in
@@ -149,7 +149,7 @@ let target ?(exclude_targets = []) ?csf_offset p =
   Option.to_result ~none
     (R.Gift_target.find ~calibrations
        ~timing:(Static_encounter_presses.timing p.trigger)
-       ~exclude_targets
+       ~exclude_targets ?advance_parity
        ~roaming:(Static_encounter_presses.roaming p.trigger)
        model ~delays ~seeds ~tid_xor_sid:(p.tid lxor p.sid)
        ~min_advance:p.min_advance ~max_advance:p.max_advance)
@@ -215,7 +215,8 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
   in
   let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
-    target ~exclude_targets ~csf_offset p |> Result.map of_gift
+    let advance_parity = Rng_miss_calibration.locked_parity persistence in
+    target ~exclude_targets ?advance_parity ~csf_offset p |> Result.map of_gift
   in
   let calibrate_miss =
     calibrate_miss ~log
