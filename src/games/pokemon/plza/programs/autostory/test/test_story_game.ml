@@ -111,8 +111,9 @@ let platform ?(lost = false) ?(faded = false) c =
 
 (* 01.03: free control (the hint) until the stick was held 20 s; then
    Pancham's scene, text until three B, the choice (row 1 once Down was
-   pressed) until A, text until two more A, then Ryon's A prompt. [lost]: the
-   walk ends by Ryon with no scene, his A prompt alone. *)
+   pressed) until A, text until two B, a black fade, blank frames while the
+   prompt fades in, then Ryon's A prompt. [lost]: the walk ends by Ryon with
+   no scene, his A prompt alone. *)
 let choice c ~after =
   let down = C.nth_after c Wire.Down ~after 0 <> None in
   {
@@ -124,6 +125,11 @@ let choice c ~after =
 
 let prompt c = { (look c) with interact_prompt = true }
 
+let pancham_battle_area c ~after =
+  if since c after < 500.0 then black c
+  else if since c after < 1250.0 then look c
+  else prompt c
+
 let pancham ?(lost = false) c =
   match C.stick_reached c 20_000 with
   | None -> hint c
@@ -134,8 +140,10 @@ let pancham ?(lost = false) c =
       | Some b3 -> (
           match C.nth_after c Wire.A ~after:b3 0 with
           | None -> choice c ~after:b3
-          | Some a when C.nth_after c Wire.A ~after:a 1 = None -> text c
-          | Some _ -> prompt c))
+          | Some a -> (
+              match C.nth_after c Wire.B ~after:a 1 with
+              | None -> text c
+              | Some b2 -> pancham_battle_area c ~after:b2)))
 
 (* 01.04: Urbain's prompt (control) until the stick was held 600 ms; then
    Chikorita's prompt until A; text until one more A, the choice until A, a
@@ -491,6 +499,13 @@ let logged ?starter checkpoint screen part () =
   let _, c = outcome ?starter checkpoint screen in
   string_of_bool
     (List.exists (fun line -> Strings.Contains.substring line part) (C.lines c))
+
+let pancham_no_a_in_battle_area () =
+  let _, c = outcome "01.03-chase-pancham" pancham in
+  match C.nth_after c Wire.A ~after:0.0 0 with
+  | None -> "no choose_1 A"
+  | Some choose_a ->
+      string_of_bool (C.nth_after c Wire.A ~after:choose_a 0 = None)
 
 (* The events the run on [screen] skipped, by their skip_if. *)
 let skipped checkpoint screen () =
@@ -1139,6 +1154,10 @@ let cases =
       (logged "01.03-chase-pancham" pancham
          "[PLZA] choose_1: row 0 of 2 highlighted")
       "true";
+    case
+      "01.03-chase-pancham: battle_area sends no A on fade or blank frames \
+       before the prompt"
+      pancham_no_a_in_battle_area "true";
     case
       "01.03-chase-pancham lost: no scene after the chase, Ryon's prompt alone"
       (result "01.03-chase-pancham" (pancham ~lost:true))
