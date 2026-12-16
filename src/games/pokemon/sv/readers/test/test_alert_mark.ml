@@ -165,6 +165,12 @@ let the_pack_is_not _ =
     (count [ blob ~fill:0.58 ~ground:0.63 (984., 617.) (11., 32.) ])
     none
 
+(* A ringed, solid bar on the pack, as a run frame read it, is not a mark; the
+   same bar over a Pokémon's head, higher up, is. *)
+let a_ringed_bar_on_the_pack_is_not _ =
+  assert_that (count [ blob (944., 698.) (12., 32.) ]) none;
+  assert_that (count [ blob (944., 300.) (12., 32.) ]) one
+
 let too_small_is_not _ =
   assert_that (count [ blob (500., 300.) (6., 20.) ]) none
 
@@ -203,6 +209,8 @@ let () =
            "a solid bar ringed by white is a mark" >:: a_bar_is_a_mark;
            "the dot under it is not a second mark" >:: the_dot_is_not;
            "the player's pack is not a mark" >:: the_pack_is_not;
+           "a ringed bar on the pack is not a mark"
+           >:: a_ringed_bar_on_the_pack_is_not;
            "a speck is not a mark" >:: too_small_is_not;
            "a shape the frame's side cuts is not a mark"
            >:: cut_by_the_edge_is_not;
