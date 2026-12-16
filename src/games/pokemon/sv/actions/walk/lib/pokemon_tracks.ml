@@ -112,7 +112,18 @@ let predict ~dt x =
 
 let clamp v = Float.max (-.memory.max_speed) (Float.min memory.max_speed v)
 
+(* A sighting this many of its standard deviations off the prediction means
+   the Pokémon changed pace (a standing one starting a charge): its speed is
+   opened up again so the next sightings set it at once. *)
+let manoeuvre_sigmas = 3.
+
 let update x z var =
+  let s0 = x.pp +. var in
+  let x =
+    if Float.abs (z -. x.pos) > manoeuvre_sigmas *. sqrt s0 then
+      { x with vv = Float.max x.vv start_vv; pv = 0. }
+    else x
+  in
   let s = x.pp +. var in
   let k1 = x.pp /. s and k2 = x.pv /. s and y = z -. x.pos in
   {

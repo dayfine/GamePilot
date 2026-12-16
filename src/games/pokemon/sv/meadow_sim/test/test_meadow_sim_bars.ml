@@ -3,9 +3,10 @@
    the big tree, walked 50 times in each scene of the Station 1 to 2 scenes
    file with the real walk code. With avoidance a scene must pass at its bar;
    without it, a scene with a Pokémon on the path must fail, so the simulator
-   still reproduces the battles it is there to prevent. Scenes the walk cannot
-   pass yet (a pale flyer it does not see, a charge faster than the player),
-   and scenes read through the console's reader noise, are printed, not
+   still reproduces the battles it is there to prevent. The same scenes are
+   gated again read through the console's reader noise, at their own bars.
+   Scenes the walk cannot pass yet (a pale flyer, Pokémon the readers miss
+   until close, a charge faster than the player, rocks) are printed, not
    gated. *)
 open OUnit2
 module Eval = Sv_meadow_sim.Meadow_eval
@@ -34,9 +35,9 @@ let legs =
 let target = List.assoc_opt "big-tree-gap" plane.waypoints
 let seeds = 50
 
-(* The charge measured in the hand drive (no faster than the player, 0.8 of
-   its speed) and on run c's second Girafarig (about 1.3). *)
-let drive_charge = 0.8
+(* The charge measured on 22 recorded notice events (2026-12-16): about the
+   player's own speed; run c's second Girafarig (about 1.3) is a stress case. *)
+let drive_charge = 1.0
 let run_c_charge = 1.3
 
 let scenes ~charge =
@@ -56,24 +57,39 @@ let summary ?(settings = Eval.fitted) ~charge ~avoid name =
 
 let rate (s : Eval.summary) = float_of_int s.pass /. float_of_int s.seeds
 
-(* Pass bars with avoidance, at the drive's charge. *)
+(* Pass bars with avoidance at the measured charge, clean and through the
+   console's noise: what the walk passes today, less a margin. *)
 let pass_bars =
   [
     ("empty", 1.);
     ("friends", 1.);
-    ("ahead", 0.95);
-    ("herd", 0.95);
+    ("ahead", 0.9);
+    ("herd", 0.85);
     ("walker", 0.85);
-    ("no-flyer", 0.85);
+    ("no-flyer", 0.75);
   ]
 
-(* Without avoidance these must fail at least this often. *)
-let plain_fail_bars = [ ("ahead", 0.9); ("herd", 0.9) ]
+let noisy_pass_bars =
+  [
+    ("empty", 1.);
+    ("friends", 1.);
+    ("ahead", 0.85);
+    ("herd", 0.75);
+    ("walker", 0.75);
+    ("no-flyer", 0.7);
+  ]
+
+let noisy = { Eval.fitted with noise = Sv_meadow_sim.Meadow_noise.console }
+
+(* Without avoidance these must fail at least this often. With the measured
+   notice (2 s ahead, 1 s around, a 1.5 s charge) a plain walk gets past a
+   Girafarig more often than with the old guess. *)
+let plain_fail_bars = [ ("ahead", 0.5); ("herd", 0.65) ]
 let friends_most_turns = 0.5
 
-let pass_case (name, bar) =
-  "avoid passes " ^ name >:: fun _ ->
-  let s = summary ~charge:drive_charge ~avoid:true name in
+let pass_case ?(settings = Eval.fitted) ?(how = "") (name, bar) =
+  "avoid passes " ^ name ^ how >:: fun _ ->
+  let s = summary ~settings ~charge:drive_charge ~avoid:true name in
   assert_bool
     (Printf.sprintf "%s: %d/%d passed, bar %.0f%%" name s.pass s.seeds
        (100. *. bar))
@@ -87,8 +103,8 @@ let plain_case (name, bar) =
        name s.pass s.seeds (100. *. bar))
     (1. -. rate s >= bar)
 
-let friends_no_turns _ =
-  let s = summary ~charge:drive_charge ~avoid:true "friends" in
+let friends_no_turns settings _ =
+  let s = summary ~settings ~charge:drive_charge ~avoid:true "friends" in
   assert_bool
     (Printf.sprintf "%.1f turns a run with only friends in view" s.turns_per_run)
     (s.turns_per_run <= friends_most_turns)
@@ -96,23 +112,34 @@ let friends_no_turns _ =
 (* Not gated: printed so a change that helps shows. *)
 let known_gaps _ =
   ignore (summary ~charge:drive_charge ~avoid:true "flyer");
-  List.iter
-    (fun name -> ignore (summary ~charge:drive_charge ~avoid:true name))
-    [ "slab-side"; "gap-two"; "wall-three"; "crosser" ];
-  ignore (summary ~charge:run_c_charge ~avoid:true "ahead");
-  ignore (summary ~charge:run_c_charge ~avoid:true "herd");
-  let settings =
-    { Eval.fitted with noise = Sv_meadow_sim.Meadow_noise.console }
+  let gaps =
+    [
+      "slab-side";
+      "alert-slab";
+      "gap-two";
+      "wall-three";
+      "crosser";
+      "venomoth-in";
+      "left-edge";
+      "behind-body";
+    ]
   in
   List.iter
-    (fun name ->
-      ignore (summary ~settings ~charge:drive_charge ~avoid:true name))
-    [ "friends"; "ahead"; "herd"; "no-flyer"; "crosser" ]
+    (fun settings ->
+      List.iter
+        (fun name ->
+          ignore (summary ~settings ~charge:drive_charge ~avoid:true name))
+        gaps)
+    [ Eval.fitted; noisy ];
+  ignore (summary ~charge:run_c_charge ~avoid:true "ahead");
+  ignore (summary ~charge:run_c_charge ~avoid:true "herd")
 
 let () =
   run_test_tt_main
     ("sv meadow simulator bars"
-    >::: ("friends ask no turns" >:: friends_no_turns)
+    >::: ("friends ask no turns" >:: friends_no_turns Eval.fitted)
+         :: ("friends ask no turns, noisy" >:: friends_no_turns noisy)
          :: ("known gaps, printed" >:: known_gaps)
          :: List.map pass_case pass_bars
+         @ List.map (pass_case ~settings:noisy ~how:", noisy") noisy_pass_bars
          @ List.map plain_case plain_fail_bars)

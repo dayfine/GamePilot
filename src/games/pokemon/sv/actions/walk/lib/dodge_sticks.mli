@@ -10,7 +10,7 @@ type stop =
   | Battle of Timed_sticks.cut  (** The battle's action menu showed. *)
   | Turn of float  (** [turn] asked for another turn, at this daemon time. *)
 
-type seen = {
+type seen = Dodge_frame.seen = {
   pokemon : Sv_readers.Meadow_pokemon.sighting list;
       (** The wild Pokémon in the walking camera's view. *)
   landmark : Camera_aim.sighting list;
@@ -19,6 +19,8 @@ type seen = {
       (** The ground ahead in the map-like view, when the walk reads it. *)
   marks : Sv_readers.Alert_mark.mark list;
       (** The "!" of the Pokémon that have noticed the player. *)
+  rocks : Meadow_camera.pokemon list;
+      (** Ground not to run on in the walking view, placed from the player. *)
 }
 (** What a frame of the race shows. *)
 

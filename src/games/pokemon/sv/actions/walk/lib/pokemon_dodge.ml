@@ -20,10 +20,13 @@ type t = {
   off_line : float;
   length : float;  (** the line's, to the leg's end *)
   tracks : Tracks.track list;
+  rocks : (float * float) list;  (** ground not to run on, along and across *)
   held : float;
 }
 
-let start ~length = { gone = 0.; off_line = 0.; length; tracks = []; held = 0. }
+let start ~length =
+  { gone = 0.; off_line = 0.; length; tracks = []; rocks = []; held = 0. }
+
 let on_line = start ~length:Float.infinity
 let off_line t = t.off_line
 
@@ -34,6 +37,24 @@ let seen t pokemon =
     tracks =
       Tracks.seen ~from:(t.gone, t.off_line) t.tracks (List.map place pokemon);
   }
+
+(* Ground not to run on (rock, wall, a drop's edge) is kept as points on the
+   line's ground, a [rock_cell] each, while within [rock_kept]; [most_rocks]. *)
+type rock_memory = { rock_cell : float; rock_kept : float; most_rocks : int }
+
+let rock_memory = { rock_cell = 0.25; rock_kept = 2.5; most_rocks = 120 }
+let cell v = Float.round (v /. rock_memory.rock_cell) *. rock_memory.rock_cell
+
+let seen_rocks t rocks =
+  let placed =
+    List.map
+      (fun p -> (cell (t.gone +. p.ahead), cell (t.off_line +. p.side)))
+      rocks
+  in
+  let near (a, c) = Float.hypot (a -. t.gone) (c -. t.off_line) in
+  let kept = List.filter (fun r -> near r <= rock_memory.rock_kept) t.rocks in
+  let all = List.sort_uniq compare (placed @ kept) in
+  { t with rocks = List.filteri (fun i _ -> i < rock_memory.most_rocks) all }
 
 let nearest pokemon =
   List.fold_left
@@ -106,7 +127,29 @@ let need_of t ~wide (track : Tracks.track) =
   if wide && Float.hypot va vc < walking_speed then need +. roomy.standing_room
   else need
 
-let margin ?(wide = false) t deg =
+(* Ground does not move or see: less room and a shorter look ahead. *)
+type ground_room = { rock_need : float; rock_horizon : float }
+
+let ground_room = { rock_need = 0.2; rock_horizon = 1.5 }
+
+(* How far the path turned by [deg] stays from the nearest rock within its
+   look ahead, less the room it keeps. *)
+let rock_margin t deg =
+  let a = radians deg in
+  let da = cos a and dc = sin a in
+  List.fold_left
+    (fun least (along, across) ->
+      let ra = along -. t.gone and rc = across -. t.off_line in
+      let at =
+        Float.max 0.
+          (Float.min ground_room.rock_horizon ((ra *. da) +. (rc *. dc)))
+      in
+      Float.min least
+        (Float.hypot (ra -. (da *. at)) (rc -. (dc *. at))
+        -. ground_room.rock_need))
+    Float.infinity t.rocks
+
+let pokemon_margin ?(wide = false) t deg =
   List.fold_left
     (fun least track ->
       if Tracks.confirmed track then
@@ -115,6 +158,9 @@ let margin ?(wide = false) t deg =
         Float.min least (Float.hypot along across -. need_of t ~wide track)
       else least)
     Float.infinity t.tracks
+
+let margin ?wide t deg =
+  Float.min (pokemon_margin ?wide t deg) (rock_margin t deg)
 
 let max_turn = turns.step_deg *. float_of_int turns.max_steps
 
@@ -192,8 +238,11 @@ let back_to_line t =
   let steps = Float.round (back /. turns.step_deg) in
   turns.step_deg *. if steps = 0. then Float.copy_sign 1. back else steps
 
+(* Ground blocks the way: the turn held, or the way back, would come onto it. *)
+let ground_ahead t = rock_margin t t.held < 0. || rock_margin t (to_line t) < 0.
+
 let turn t _pokemon =
-  if List.exists Tracks.confirmed t.tracks then
+  if List.exists Tracks.confirmed t.tracks || ground_ahead t then
     let deg = steer t in
     if Float.abs deg < turns.step_deg /. 2. then 0. else deg
   else if Float.abs t.off_line <= reach.on_line_within then 0.
@@ -211,8 +260,21 @@ let clear_of p =
          ~by:(fun d -> (-.margin ~wide:true t d, cost t ~goal:0. d))
          (List.filter (allowed t) candidates))
 
+(* The turn nearest [want] whose way keeps clear of the ground, for a turn
+   chosen for another reason (running from a "!"); [want] itself when no rock
+   is near or none is clear. *)
+let clear_of_ground t want =
+  if rock_margin t want >= 0. then want
+  else
+    let clear = List.filter (fun d -> rock_margin t d >= 0.) candidates in
+    Option.value ~default:want (best ~by:(fun d -> Float.abs (d -. want)) clear)
+
 let back_ms t = Float.abs t.off_line /. sin (radians turns.back_deg) *. ms_per_s
-let progress ~deg ~ms = ms *. cos (radians deg)
+
+(* A detour still uses up some of the recording, so that a walk turned across
+   or back along its line for long ends by its clock. *)
+let least_progress = 0.4
+let progress ~deg ~ms = ms *. Float.max least_progress (cos (radians deg))
 
 let moved t ~dt_ms ~deg =
   let a = radians deg and s = dt_ms /. ms_per_s in

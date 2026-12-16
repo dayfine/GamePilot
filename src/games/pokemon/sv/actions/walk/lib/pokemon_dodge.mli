@@ -31,6 +31,13 @@ val to_end_ms : t -> float
 val off_line : t -> float
 (** Seconds of running to the right of the walk's line; negative to the left. *)
 
+val seen_rocks : t -> pokemon list -> t
+(** The walk after a frame that shows ground not to run on (a rock, a wall, a
+    drop's edge) at these places from the player; kept until passed. *)
+
+val clear_of_ground : t -> float -> float
+(** The turn nearest this one whose way keeps clear of the ground seen. *)
+
 val seen : t -> pokemon list -> t
 (** The walk after a frame's Pokémon: a turn away from one on the path is
     remembered, to be held for a second after the last frame that asked it. *)
@@ -48,8 +55,9 @@ val back_ms : t -> float
 (** How long the walk back onto the line takes, in ms. *)
 
 val progress : deg:float -> ms:float -> float
-(** How far along the line [ms] of running turned by [deg] goes, in ms of
-    running straight. *)
+(** How much of the recording [ms] of running turned by [deg] uses up, in ms of
+    running straight: at least a share of [ms], so a walk turned aside for long
+    still ends by its clock. *)
 
 val moved : t -> dt_ms:float -> deg:float -> t
 (** The walk after running [dt_ms] turned by [deg]. *)

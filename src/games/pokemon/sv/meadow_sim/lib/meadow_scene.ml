@@ -102,6 +102,7 @@ let notice ~(base : World.notice) j : World.notice =
   {
     range = num_or "range" ~default:base.range j;
     half_cone = num_or "half_cone" ~default:base.half_cone j;
+    around = num_or "around" ~default:base.around j;
     charge_speed = base.charge_speed;
     charge_ms = num_or "charge_ms" ~default:base.charge_ms j;
   }
@@ -130,6 +131,7 @@ let thing ~base j =
   Some
     (fun () ->
       World.thing name kind at ?notice
+        ?unseen_beyond:(Option.bind (field "unseen_beyond" j) number)
         ~facing:(num_or "facing" ~default:0. j)
         ~motion:(motion j))
 
@@ -149,13 +151,24 @@ let scene ~groups j =
       things = (fun () -> List.map (fun make -> make ()) makers);
     }
 
-let scenes_of_json ~charge j =
+let scenes_of_json ?charge_ms ~charge j =
   let n = Option.value ~default:(`Assoc []) (field "notice" j) in
   let base =
     notice
       ~base:
-        { range = 0.; half_cone = 0.; charge_speed = charge; charge_ms = 0. }
+        {
+          range = 0.;
+          half_cone = 0.;
+          around = 0.;
+          charge_speed = charge;
+          charge_ms = 0.;
+        }
       n
+  in
+  let base =
+    match charge_ms with
+    | Some ms -> { base with charge_ms = ms }
+    | None -> base
   in
   let group (g, l) =
     (g, match l with `List l -> List.filter_map (thing ~base) l | _ -> [])

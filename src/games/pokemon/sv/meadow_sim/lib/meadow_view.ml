@@ -69,7 +69,8 @@ let blob (b : box) : Wire.Blob_find.blob =
   }
 
 let read_as_herd w thing (b : box) =
-  b.w *. b.h *. fill >= min_area
+  distance thing.at w.player <= thing.unseen_beyond
+  && b.w *. b.h *. fill >= min_area
   && Random.State.float w.rng 1. < w.herd_colour thing.kind
 
 let herd_blob w thing =
@@ -114,3 +115,51 @@ let marks w =
   List.filter_map
     (fun thing -> if showing w thing then mark w thing else None)
     w.things
+
+(* Ground not to run on, as a reader of the walking view would give it: points
+   [ground_step] apart along each hazard's edges that the camera shows within
+   [ground_reach] of the player. *)
+let ground_step = 0.2
+let ground_reach = 3.
+
+let along_edge a b =
+  let n = int_of_float (Float.ceil (distance a b /. ground_step)) in
+  List.init (max 1 n) (fun i ->
+      add a (scale (float_of_int i /. float_of_int (max 1 n)) (sub b a)))
+
+let edges (h : hazard) =
+  let rec pairs = function
+    | a :: (b :: _ as rest) -> (a, b) :: pairs rest
+    | _ -> []
+  in
+  match (h.what, h.points) with
+  | Rock, (first :: _ as ps) -> pairs (ps @ [ first ])
+  | _, ps -> pairs ps
+
+let shown w p =
+  let ahead, side = from_player w p in
+  match pixel w ~ahead ~side ~up:0. with
+  | Some (u, _, _)
+    when u >= 0. && u <= frame_w && Float.hypot ahead side <= ground_reach ->
+      Some ({ ahead; side } : Sv_walk.Meadow_camera.pokemon)
+  | _ -> None
+
+(* The points of a world's hazards, worked out once per hazard list. *)
+let sampled = ref ([], [])
+
+let ground_points hazards =
+  match !sampled with
+  | hs, points when hs == hazards -> points
+  | _ ->
+      let points =
+        List.concat_map
+          (fun h -> List.concat_map (fun (a, b) -> along_edge a b) (edges h))
+          hazards
+      in
+      sampled := (hazards, points);
+      points
+
+let ground w =
+  List.filter_map
+    (fun p -> if distance p w.player <= ground_reach then shown w p else None)
+    (ground_points w.hazards)

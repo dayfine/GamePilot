@@ -29,6 +29,7 @@ val size : kind -> size
 type notice = {
   range : float;
   half_cone : float;  (** degrees either side of where it faces *)
+  around : float;  (** the range it notices at in any direction *)
   charge_speed : float;  (** a share of the player's speed *)
   charge_ms : float;
 }
@@ -40,7 +41,8 @@ type motion =
   | Walk of { heading : float; speed : float; wakes_within : float }
       (** sets off when the player comes within [wakes_within] *)
   | Follow of { ahead : float; side : float }  (** a friend at the player *)
-  | Charge of { until_ms : float; speed : float }  (** runs at the player *)
+  | Charge of { until_ms : float; speed : float; heading : float }
+      (** runs straight at where the player was when it noticed *)
 
 type thing = {
   name : string;
@@ -50,8 +52,12 @@ type thing = {
   mutable motion : motion;
   notice : notice option;
   mutable noticed_at : float option;
+  mutable noticed_player : vec;  (** where the player was then *)
   mutable calm_until : float;  (** no battle before: just fled *)
   mutable awake : bool;  (** a walker set off *)
+  unseen_beyond : float;
+      (** the readers miss it farther than this: hidden by the player's body,
+          beyond the frame's edge, or a colour no reader knows *)
 }
 (** Something in the meadow. *)
 
@@ -59,6 +65,7 @@ val thing :
   ?notice:notice ->
   ?facing:float ->
   ?motion:motion ->
+  ?unseen_beyond:float ->
   string ->
   kind ->
   vec ->

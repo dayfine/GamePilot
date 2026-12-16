@@ -80,6 +80,7 @@ let fake ?battle_at ?(marks = fun _ -> []) ~seen () =
                 landmark = [];
                 ground = None;
                 marks = marks !clock;
+                rocks = [];
               }
             in
             if turn ~t_ms:!clock seen then Some (Dodge_sticks.Turn !clock)

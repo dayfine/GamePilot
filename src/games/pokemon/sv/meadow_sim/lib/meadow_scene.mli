@@ -21,6 +21,7 @@ type scene = {
 }
 (** One arrangement of Pokémon and friends on the plane. *)
 
-val scenes_of_json : charge:float -> Yojson.Basic.t -> scene list
+val scenes_of_json :
+  ?charge_ms:float -> charge:float -> Yojson.Basic.t -> scene list
 (** A scenes file ([*.scenes.json]) read; a Pokémon that notices the player
     charges at [charge] times the player's speed. *)

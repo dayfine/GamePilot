@@ -19,6 +19,7 @@ let size = function
 type notice = {
   range : float;
   half_cone : float;
+  around : float;
   charge_speed : float;
   charge_ms : float;
 }
@@ -27,7 +28,7 @@ type motion =
   | Stand
   | Walk of { heading : float; speed : float; wakes_within : float }
   | Follow of { ahead : float; side : float }
-  | Charge of { until_ms : float; speed : float }
+  | Charge of { until_ms : float; speed : float; heading : float }
 
 type thing = {
   name : string;
@@ -37,11 +38,14 @@ type thing = {
   mutable motion : motion;
   notice : notice option;
   mutable noticed_at : float option;
+  mutable noticed_player : vec;
   mutable calm_until : float;
   mutable awake : bool;
+  unseen_beyond : float;
 }
 
-let thing ?notice ?(facing = 0.) ?(motion = Stand) name kind at =
+let thing ?notice ?(facing = 0.) ?(motion = Stand)
+    ?(unseen_beyond = Float.infinity) name kind at =
   {
     name;
     kind;
@@ -50,8 +54,10 @@ let thing ?notice ?(facing = 0.) ?(motion = Stand) name kind at =
     motion;
     notice;
     noticed_at = None;
+    noticed_player = at;
     calm_until = 0.;
     awake = false;
+    unseen_beyond;
   }
 
 type hazard_kind = Rock | Drop | Wall
@@ -174,16 +180,22 @@ let notices w thing =
   | Some n, None ->
       let gap = sub w.player thing.at in
       if
-        norm gap <= n.range
-        && angle_between thing.facing (heading_of gap) <= n.half_cone
-      then thing.noticed_at <- Some w.t_ms
+        norm gap <= n.around
+        || norm gap <= n.range
+           && angle_between thing.facing (heading_of gap) <= n.half_cone
+      then (
+        thing.noticed_at <- Some w.t_ms;
+        thing.noticed_player <- w.player)
   | _ -> ()
+
+let charge w thing (n : notice) =
+  let heading = heading_of (sub thing.noticed_player thing.at) in
+  Charge { until_ms = w.t_ms +. n.charge_ms; speed = n.charge_speed; heading }
 
 let charges w thing =
   match (thing.notice, thing.noticed_at, thing.motion) with
   | Some n, Some at, (Stand | Walk _) when w.t_ms >= at +. charge_after_ms ->
-      thing.motion <-
-        Charge { until_ms = w.t_ms +. n.charge_ms; speed = n.charge_speed }
+      thing.motion <- charge w thing n
   | _ -> ()
 
 let walk_on w ~dt_ms thing ~heading ~speed ~wakes_within =
@@ -207,9 +219,12 @@ let move_thing w ~dt_ms thing =
   | Walk { heading; speed; wakes_within } ->
       walk_on w ~dt_ms thing ~heading ~speed ~wakes_within
   | Follow { ahead; side } -> follow w ~dt_ms thing ~ahead ~side
-  | Charge { until_ms; speed } ->
+  | Charge { until_ms; speed; heading } ->
       if w.t_ms >= until_ms then thing.motion <- Stand
-      else toward thing w.player ~speed ~dt_ms
+      else (
+        thing.facing <- heading;
+        thing.at <-
+          add thing.at (scale (speed *. dt_ms /. ms_per_s) (dir heading)))
 
 let step w ~left ~right:(rx, _) ~dt_ms =
   w.t_ms <- w.t_ms +. dt_ms;

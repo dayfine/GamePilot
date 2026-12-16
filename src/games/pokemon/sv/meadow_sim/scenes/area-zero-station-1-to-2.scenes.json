@@ -1,9 +1,10 @@
 {
-  "about": "Wild Pokemon and friends placed on the Station 1 to Station 2 plane (seconds of running from the Station 1 door, x right, y out of the door). A Girafarig that notices the player within range and cone shows its mark and charges for charge_ms at the run's charge speed, a share of the player's.",
+  "about": "Wild Pokemon and friends placed on the Station 1 to Station 2 plane (seconds of running from the Station 1 door, x right, y out of the door). A Girafarig notices the player within range inside its cone, or within around in any direction; it shows its mark and charges for charge_ms at the run's charge speed (a share of the player's) straight at where the player was when it noticed. Measured on 22 recorded events (2026-12-16 notice-charge study).",
   "notice": {
-    "range": 2.5,
-    "half_cone": 70,
-    "charge_ms": 3000
+    "range": 2.0,
+    "half_cone": 35,
+    "around": 1.0,
+    "charge_ms": 1500
   },
   "groups": {
     "friends": [
@@ -158,6 +159,55 @@
           "half_cone": 180
         }
       }
+    ],
+    "alert-slab": [
+      {
+        "name": "girafarig-alert-slab",
+        "kind": "herd",
+        "at": [-2.0, 10.8],
+        "facing": 175,
+        "notice": {}
+      }
+    ],
+    "venomoth-in": [
+      {
+        "name": "venomoth-in",
+        "kind": "herd",
+        "at": [-11.2, 16.9],
+        "walk": {
+          "heading": 135,
+          "speed": 0.7,
+          "wakes_within": 3.0
+        },
+        "unseen_beyond": 0.6
+      }
+    ],
+    "left-edge": [
+      {
+        "name": "girafarig-left-edge",
+        "kind": "herd",
+        "at": [-10.6, 17.6],
+        "walk": {
+          "heading": 150,
+          "speed": 1.0,
+          "wakes_within": 2.2
+        },
+        "notice": {
+          "range": 0.9,
+          "half_cone": 180
+        },
+        "unseen_beyond": 0.6
+      }
+    ],
+    "behind-body": [
+      {
+        "name": "girafarig-behind-body",
+        "kind": "herd",
+        "at": [-13.9, 18.4],
+        "facing": 150,
+        "notice": {},
+        "unseen_beyond": 0.6
+      }
     ]
   },
   "scenes": [
@@ -220,6 +270,26 @@
       "name": "crosser",
       "note": "a Girafarig walking across the rim leg as the walk comes: let it pass",
       "groups": ["crosser"]
+    },
+    {
+      "name": "alert-slab",
+      "note": "a Girafarig by the slab notices the walk and its mark turns the walk away, toward the rocks (run 99.32 of 2026-12-15 ended wedged so)",
+      "groups": ["alert-slab"]
+    },
+    {
+      "name": "venomoth-in",
+      "note": "a Venomoth (a colour the herd reader misses) crosses into the rim leg, unseen until 0.6 s (runs 99.32 c-2 and c-5): only the margin and recovery can help",
+      "groups": ["venomoth-in"]
+    },
+    {
+      "name": "left-edge",
+      "note": "a Girafarig comes in from beyond the view's left edge across the rim leg, seen at most 0.6 s before contact",
+      "groups": ["left-edge"]
+    },
+    {
+      "name": "behind-body",
+      "note": "a Girafarig standing on the line hidden by the player's body until close (run 99.33 data-off-1)",
+      "groups": ["behind-body"]
     }
   ]
 }

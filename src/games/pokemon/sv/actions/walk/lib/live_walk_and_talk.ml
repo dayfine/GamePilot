@@ -169,6 +169,7 @@ let race_meadow_live ~picture ?follow ~ground cs ~stop =
         ground =
           (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
         marks = Sv_readers.Alert_mark.marks m;
+        rocks = [];
       }
   in
   let lanes = if ground then Sv_readers.Ground_ahead.probes ~picture else [] in

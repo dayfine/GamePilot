@@ -50,7 +50,7 @@ let near_s = 3.
 let before_ms = 5000.
 
 let nothing : Dodge_sticks.seen =
-  { pokemon = []; landmark = []; ground = None; marks = [] }
+  { pokemon = []; landmark = []; ground = None; marks = []; rocks = [] }
 
 let pair = function
   | Some s -> (s : Wire.stick :> float * float)
@@ -100,6 +100,9 @@ let look r : Dodge_sticks.seen =
     landmark = [];
     ground = None;
     marks = (if r.avoid then Meadow_view.marks w else []);
+    rocks =
+      (if Sys.getenv_opt "MEADOW_SIM_GROUND" = None then []
+       else Meadow_view.ground w);
   }
 
 (* The frame the walk gets: the readers' answer [lag_frames] ago. *)

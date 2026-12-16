@@ -109,6 +109,8 @@ let trace_json (o : Run.outcome) : Yojson.Basic.t =
       ("trace", `List (List.map point_json o.trace));
       ("battles", `List (List.map battle_json o.battles));
       ("fell", Option.fold ~none:`Null ~some:(fun s -> `String s) o.fell);
+      ("failure", Option.fold ~none:`Null ~some:(fun s -> `String s) o.failure);
+      ("turns", `Int o.turns);
     ]
 
 let traced_runs = 3

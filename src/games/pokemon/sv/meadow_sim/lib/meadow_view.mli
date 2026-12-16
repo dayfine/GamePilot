@@ -8,3 +8,7 @@ val herd_blobs :
 
 val marks : Meadow_world.t -> Sv_readers.Alert_mark.mark list
 (** The "!" over the Pokémon that noticed the player, in view. *)
+
+val ground : Meadow_world.t -> Sv_walk.Meadow_camera.pokemon list
+(** Ground not to run on (the hazards' edges) that the camera shows near the
+    player, placed from the player as a ground reader would. *)

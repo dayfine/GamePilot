@@ -11,6 +11,10 @@ type seen = {
       (** The ground ahead in the map-like view, when the walk reads it. *)
   marks : Sv_readers.Alert_mark.mark list;
       (** The "!" of the Pokémon that have noticed the player. *)
+  rocks : Meadow_camera.pokemon list;
+      (** Ground not to run on (rock, wall, a drop's edge) in the walking view,
+          placed from the player like a Pokémon's feet; none until a reader
+          gives them. *)
 }
 (** What a frame of the race shows. *)
 

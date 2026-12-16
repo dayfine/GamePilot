@@ -8,6 +8,7 @@ type seen = Dodge_frame.seen = {
   landmark : Camera_aim.sighting list;
   ground : Sv_readers.Ground_ahead.t option;
   marks : Sv_readers.Alert_mark.mark list;
+  rocks : Meadow_camera.pokemon list;
 }
 
 type game_steps = {

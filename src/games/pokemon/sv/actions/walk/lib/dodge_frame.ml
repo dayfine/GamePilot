@@ -7,6 +7,7 @@ type seen = {
   landmark : Camera_aim.sighting list;
   ground : Sv_readers.Ground_ahead.t option;
   marks : Sv_readers.Alert_mark.mark list;
+  rocks : Meadow_camera.pokemon list;
 }
 
 (* A turn is held at least this long: a sighting that flickers must not make
@@ -43,6 +44,10 @@ let rec stick_at ~ms = function
   | [] -> (0., 0.)
   | (m : Walk.stick_move) :: rest ->
       if ms < m.hold_ms then (m.x, m.y) else stick_at ~ms:(ms - m.hold_ms) rest
+
+let rocks_along stick rocks =
+  if Float.hypot (fst stick) (snd stick) < still then []
+  else List.map (Pokemon_dodge.along ~stick) rocks
 
 let pokemon_along stick sightings =
   if Float.hypot (fst stick) (snd stick) < still then []
@@ -102,7 +107,10 @@ let read_frame setup w ~(state : state) ~t_ms ~stick (seen : seen) =
         w.want <- Ground_lanes.turn w.gap ~rim:setup.rim ~held:state.deg g)
   | _ when setup.avoid && not blind ->
       let pokemon = pokemon_along stick seen.pokemon in
-      w.gap <- Pokemon_dodge.seen w.gap pokemon;
+      w.gap <-
+        Pokemon_dodge.seen_rocks
+          (Pokemon_dodge.seen w.gap pokemon)
+          (rocks_along stick seen.rocks);
       w.want <- Pokemon_dodge.turn w.gap pokemon
   | _ -> ()
 
@@ -122,6 +130,7 @@ let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
   read_frame setup w ~state ~t_ms ~stick seen;
   w.alert <- noticed w ~state ~t_ms ~stick seen;
   w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
+  if setup.avoid then w.want <- Pokemon_dodge.clear_of_ground w.gap w.want;
   follow_tap setup w ~state ~t_ms seen;
   let at_once = Alert_escape.fleeing w.alert ~t_ms in
   (w.want <> deg && (at_once || t_ms -. start >= min_turn_ms))
