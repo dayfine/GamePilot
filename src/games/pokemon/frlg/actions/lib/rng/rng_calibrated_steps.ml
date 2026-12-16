@@ -6,8 +6,7 @@ let capture_steps ~log ?(show_counters = ignore) ~find_encounter
     (plan : Capture_plan.t) =
   let spot = ref (Pacing.on_patch None) in
   let base = Capture_steps.make ~log ~spot plan in
-  let total = plan.max_encounters in
-  let attempt = ref 0 in
+  let total = plan.max_encounters and attempt = ref 0 in
   let report phase =
     show_counters
       (Wild_rng.watch_counters ~attempt:(max 1 !attempt) ~total ~phase)
@@ -197,9 +196,10 @@ let keep_aim_moving ~log st (tgt : rng_target) est =
 
 let calibrated_shiny_at ~log st slot =
   let species = Capture_plan.target_name st.spec.capture.target in
-  match check_summary ~log ~species ~slot ~read_miss:st.spec.is_switch with
-  | `Shiny -> true
-  | `Not_shiny None -> false
+  let read_miss = st.spec.is_switch in
+  match Summary_shiny_check.check_caught ~log ~species ~slot ~read_miss with
+  | `Shiny caught -> Some caught
+  | `Not_shiny None -> None
   | `Not_shiny (Some miss) ->
       let tgt = !(st.target) in
       ( st.spec.calibrate_miss ~label:(st.label ()) ~slot ~target:tgt
@@ -211,7 +211,7 @@ let calibrated_shiny_at ~log st slot =
         match est with
         | Some est -> apply_rolling_update ~log st tgt (next_cal, est)
         | None -> st.calibrator := next_cal );
-      false
+      None
 
 (* A visual miss caught with row cal_ball_row's balls, its Summary read. *)
 let calibration_catch ~log st ~shiny_at ~party policy =
@@ -224,7 +224,7 @@ let calibration_catch ~log st ~shiny_at ~party policy =
   match Pokemon_catch.Catch_runner.run ~log steps policy with
   | Pokemon_catch.Catch_runner.Caught _ ->
       if Capture_steps.finish_catch ~log Party then
-        ignore (shiny_at (party + 1) : bool)
+        ignore (shiny_at (party + 1) : string option)
       else log (st.label () ^ ": calibration catch did not return to overworld.")
   | _ -> log (st.label () ^ ": calibration catch ended without catching.")
 

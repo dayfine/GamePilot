@@ -210,6 +210,19 @@ let last_of ~party species =
         (Pokemon_engine.Failure.cause "not_in_party"
            ("evolve_catch: no " ^ species ^ " in the party"))
 
+(* A catch that stood in for the plan's species ({!Party_roster.stand_in}) is
+   not the line the option's steps evolve: it is kept as caught. *)
+let evolve_species ~log ~party steps s =
+  match Party_roster.standing_in !party s with
+  | Some caught ->
+      log
+        (Printf.sprintf
+           "Evolve catch: %s was caught in %s's place; kept as caught." caught s);
+      Ok ()
+  | None ->
+      let* slot = last_of ~party s in
+      List.fold_left (evolve_step ~log ~party ~slot) (Ok ()) steps
+
 let evolve_catch ~log ~party ~options (_ : Pokemon_engine.Plan.event) args =
   let species ~where a = Json_field.string ~where "species" a in
   match Evolve_catch.of_options options with
@@ -219,8 +232,7 @@ let evolve_catch ~log ~party ~options (_ : Pokemon_engine.Plan.event) args =
       Ok ()
   | Ok steps ->
       let* s = Action_args.decode ~action:"evolve_catch" species args in
-      let* slot = last_of ~party s in
-      List.fold_left (evolve_step ~log ~party ~slot) (Ok ()) steps
+      evolve_species ~log ~party steps s
 
 let handlers ~log ~party ~options =
   [

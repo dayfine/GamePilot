@@ -111,8 +111,22 @@ let identified ctx identities =
   | Ok targets -> targets
   | Error cause -> raise (Menu_input.Action_failed cause)
 
+(* The species a deposit stores: the catch that stood in for it, when the
+   plan's catch got another species ({!Party_roster.standing_in}). *)
+let stored_species ctx species =
+  match Party_roster.standing_in !(ctx.party) species with
+  | Some caught ->
+      ctx.log
+        (Printf.sprintf "Deposit: %s was caught in %s's place; it goes instead."
+           caught species);
+      caught
+  | None -> species
+
 let deposited ctx : R.deposit -> Pc_deposit_steps.target list = function
-  | Members species -> List.map Pc_deposit_steps.by_species species
+  | Members species ->
+      List.map
+        (fun s -> Pc_deposit_steps.by_species (stored_species ctx s))
+        species
   | Holding_no_mail -> [ without_mail ctx ]
   | Identified identities -> identified ctx identities
 
