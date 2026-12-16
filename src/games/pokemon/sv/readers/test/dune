@@ -116,6 +116,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -533,6 +534,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -735,6 +737,7 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test

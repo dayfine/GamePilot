@@ -2,8 +2,8 @@
    every Options scene frame (scenes/options, probed into
    fixtures/scenes.probes.jsonl) and its 9 colour shifts
    (fixtures/options.shifted.probes.jsonl), plus 01.01-options' remaining
-   non-Options frames (images/settings, fixtures/settings*.probes.jsonl: the
-   bedroom, main menu and save prompts). English frames are checked with each
+   non-Options, non-overworld frames (images/settings,
+   fixtures/settings*.probes.jsonl: the main menu and save prompts). English frames are checked with each
    of the three rows 01.01-options sets (Text Speed = Fast, Skip Cutscenes = On,
    Show Nicknames = Don't show); Traditional Chinese frames (-zh-Hant) are
    checked with every row 01.01-options sets, and their row-template headroom
@@ -327,7 +327,6 @@ let options_shifted_case (path, probes) =
 
 let settings_expected =
   [
-    ("bedroom", blank);
     ("main-menu-dark-background", { blank with menu = Some 0 });
     ("main-menu-on-options", { blank with menu = Some 0 });
     ("main-menu-on-save", { blank with menu = Some 1 });
