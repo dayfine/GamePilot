@@ -619,3 +619,14 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_wild_miss_calibration)
+ (modules test_wild_miss_calibration)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.json_field
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions))

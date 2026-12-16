@@ -3,8 +3,8 @@
     throws balls only.
 
     Spore first, then up to 10 balls of the plan's kind; the Spore user never
-    heals. A foe with catch rate under 100 is left uncaught: one sample would
-    cost too many balls. *)
+    heals. A foe with catch rate under 50 (Gyarados, Onix) is left uncaught: one
+    sample would cost too many balls. *)
 
 val spore : string
 (** The move the catch uses first: ["spore"]. *)
@@ -20,4 +20,4 @@ val policy :
   species:(unit -> string option) ->
   Pokemon_catch.Catch_state.policy option
 (** The catch policy for the foe [species] reads, or [None] (logged) when its
-    catch rate is under 100; an unread species is caught. *)
+    catch rate is under 50; an unread species is caught. *)

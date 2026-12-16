@@ -12,6 +12,10 @@ let capture_steps ~log ?(show_counters = ignore) ~find_encounter
     show_counters
       (Wild_rng.watch_counters ~attempt:(max 1 !attempt) ~total ~phase)
   in
+  let reporting phase f () =
+    report phase;
+    f ()
+  in
   {
     base with
     find_encounter =
@@ -19,14 +23,8 @@ let capture_steps ~log ?(show_counters = ignore) ~find_encounter
         incr attempt;
         report "reset";
         find_encounter ());
-    read_encounter =
-      (fun () ->
-        report "encounter";
-        base.read_encounter ());
-    throw_ball =
-      (fun () ->
-        report "catch";
-        base.throw_ball ());
+    read_encounter = reporting "encounter" base.read_encounter;
+    throw_ball = reporting "catch" base.throw_ball;
     flee = (fun () -> true);
   }
 
@@ -216,8 +214,7 @@ let calibrated_shiny_at ~log st slot =
         | None -> st.calibrator := next_cal );
       false
 
-(* A visual Not_shiny miss caught with the spec's calibration balls (row
-   cal_ball_row), then its Summary read; the spec may leave it uncaught. *)
+(* A visual miss caught with row cal_ball_row's balls, its Summary read. *)
 let calibration_catch ~log st ~shiny_at ~party policy =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let config, policy =
@@ -232,9 +229,12 @@ let calibration_catch ~log st ~shiny_at ~party policy =
       else log (st.label () ^ ": calibration catch did not return to overworld.")
   | _ -> log (st.label () ^ ": calibration catch ended without catching.")
 
+(* Uncaught: no sample, so time another target (the fork keeps its own). *)
 let fast_calibration_on_miss ~log st ~shiny_at ~party =
   match st.spec.calibration_catch ~species:Capture_steps.read_foe_species with
-  | None -> log (st.label () ^ ": visual miss left uncaught: no sample.")
+  | None ->
+      log (st.label () ^ ": visual miss left uncaught: no sample.");
+      keep_aim_moving ~log st !(st.target) None
   | Some policy -> calibration_catch ~log st ~shiny_at ~party policy
 
 let calibrated_catch ~log ~show_counters ~find_encounter ~prepare capture ~party

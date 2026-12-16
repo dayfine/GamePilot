@@ -1,12 +1,15 @@
 (* A wild miss is caught Spore first, so the hook neither shrugs off balls nor
    catches Effect Spore's poison (testing-3: an awake one broke 5 balls). The
    Spore user never heals (floor 0): the bag's first item is no potion, and a
-   heal ended the catch (testing-4). A foe with catch rate under 100 (Gyarados,
-   45) is left uncaught: asleep at full HP it broke 6 balls (testing-4). *)
+   heal ended the catch (testing-4). A foe with catch rate under 50 (Gyarados,
+   Onix, 45) is left uncaught: asleep at full HP a Gyarados broke 6 balls
+   (testing-4). The fork catches every miss (PokemonFRLG_WildRng.cpp); 50, not
+   #511's 100, so Fearow and Persian (90) and Marowak (75), asleep in Ultra
+   Balls, still give their samples. *)
 let spore = "spore"
 let spore_move_slot = 1
 let max_balls = 10
-let min_catch_rate = 100
+let min_catch_rate = 50
 
 let hard_to_catch species =
   match Catch_ball_budget.catch_rate species with

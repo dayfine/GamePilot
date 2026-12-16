@@ -96,3 +96,8 @@
  (name test_egg_calibration_store)
  (modules test_egg_calibration_store)
  (libraries yojson gamepilot.frlg_rng))
+
+(test
+ (name test_rolling_calibrator_scores)
+ (modules test_rolling_calibrator_scores)
+ (libraries ounit2 matchers gamepilot.frlg_rng))

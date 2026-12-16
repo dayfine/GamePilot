@@ -48,8 +48,8 @@ let test_jitter_spike_ignored () =
 
 let test_window_cap_at_10 () =
   (* 10 samples implying boot = -100, then samples implying boot = 0 (6
-     frames later): the window stays capped at 10; each single-state miss
-     counts in the scores, so ten of each tie and the prior keeps the start. *)
+     frames later): the window stays capped at 10, and the scores hold only
+     the window's misses. *)
   let feed_n cal n ~boot ~seed_delta =
     let rec loop c last k =
       if k = 0 then (c, last)
@@ -83,13 +83,14 @@ let test_window_cap_at_10 () =
     est11.sample_count;
   check_eq ~show:string_of_int "one later miss does not move it" (-100)
     est11.boot_offset_ms;
-  (* 9 more at boot = 0 tie the -100 misses: the prior keeps the start. *)
+  (* 9 more at boot = 0 push the -100 misses out of the window, and out of
+     the scores with them: the offset moves to 0. *)
   let cal, est20 = feed_n cal 9 ~boot:0 ~seed_delta:0 in
   check_eq ~show:string_of_int "still capped at 10 on 20th" 10
     (Rolling_calibrator.count cal);
-  check_eq ~show:string_of_int "a tie keeps the start" (-100)
+  check_eq ~show:string_of_int "the window's misses move it" 0
     est20.boot_offset_ms;
-  check_eq ~show:string_of_int "each repeated single-state miss scored" 20
+  check_eq ~show:string_of_int "only the window's misses scored" 10
     (List.length (Rng_offset_scores.misses (Rolling_calibrator.scores cal)))
 
 let test_advance_convergence () =
