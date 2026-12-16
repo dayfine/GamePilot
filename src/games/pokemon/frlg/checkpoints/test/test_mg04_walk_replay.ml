@@ -35,22 +35,22 @@ let walk_plan () =
       (Frlg_checkpoints.Plan_file.load "04-grind-farfetchd.plan.json")
   in
   let first = List.hd p.checkpoint.events in
-  {
-    p with
-    checkpoint = { p.checkpoint with events = [ first ] };
-    postconditions =
-      Option.map
-        (fun (promised : Pokemon_engine.Postconditions.t) ->
-          {
-            promised with
-            party = None;
-            money = None;
-            items = [];
-            knows = [];
-            levels = [];
-          })
-        p.postconditions;
-  }
+  let postconditions =
+    Option.map
+      (fun (promised : Pokemon_engine.Postconditions.t) ->
+        {
+          promised with
+          party = None;
+          money = None;
+          items = [];
+          knows = [];
+          levels = [];
+        })
+      p.postconditions
+  in
+  Pokemon_engine.Plan.update
+    ~checkpoint:{ p.checkpoint with events = [ first ] }
+    ~postconditions p
 
 let fled line = String.starts_with ~prefix:"Wild battle: fled" line
 
