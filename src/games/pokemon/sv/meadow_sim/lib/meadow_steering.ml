@@ -3,6 +3,7 @@ module World = Meadow_world
 type t = {
   min_clear : float;
   deg_turned : float;
+  max_turn : float;
   side_switches : int;
   first_turn_range : float option;
   far_turns : int;
@@ -18,6 +19,7 @@ let quiet =
   {
     min_clear = Float.infinity;
     deg_turned = 0.;
+    max_turn = 0.;
     side_switches = 0;
     first_turn_range = None;
     far_turns = 0;
@@ -57,6 +59,7 @@ let turned s ~held ~deg ~range =
   {
     s with
     deg_turned = s.deg_turned +. Float.abs (deg -. held);
+    max_turn = Float.max s.max_turn (Float.abs deg);
     side_switches = (s.side_switches + if held *. deg < 0. then 1 else 0);
     first_turn_range =
       (match s.first_turn_range with

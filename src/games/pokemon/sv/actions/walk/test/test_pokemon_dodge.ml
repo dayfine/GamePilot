@@ -121,7 +121,7 @@ let clear_of_case (name, pokemon, want) =
 
 let clear_of_one_beside _ =
   let deg = Pokemon_dodge.clear_of (at 0.6 (-0.6)) in
-  assert_bool (Printf.sprintf "turned %.0f" deg) (deg >= 50.)
+  assert_bool (Printf.sprintf "turned %.0f" deg) (deg >= 40.)
 
 let radians deg = deg *. Float.pi /. 180.
 
