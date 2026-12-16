@@ -708,6 +708,10 @@ mantine.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
 mantine.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 mantine.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 mantine.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/102-daycare-take-parents.plan.json
+to_center: ok, on FourIsland (18, 21) south
+to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
 == dex_collection/plans/11-shiny-paras.plan.json
 to_spot: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch (wild_rng) declares no single-tile end
@@ -1247,10 +1251,6 @@ misdreavus.to_harbor: ok, on FiveIsland_Harbor (8, 5) south
 misdreavus.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 misdreavus.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 misdreavus.outside: ok, on VermilionCity (15, 7) south
-== dex_collection/plans/s4-daycare-take.plan.json
-to_center: ok, on FourIsland (18, 21) south
-to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
-to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
 == egg_rng/plans/04-egg-deposit.plan.json
 to-pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
 to-door: ok, on FourIsland_PokemonCenter_1F (7, 8) south

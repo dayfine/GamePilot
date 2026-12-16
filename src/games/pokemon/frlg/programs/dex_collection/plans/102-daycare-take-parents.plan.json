@@ -2,8 +2,8 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "s4-daycare-take",
-    "title": "s4-daycare-take",
+    "id": "102-daycare-take-parents",
+    "title": "At the Four Island Day Care lady's counter with Parasect and Scyther left: both taken back, Scyther to its living-dex slot and Parasect to the open box at the Four Island Center, back outdoors",
     "start": {
       "map": "FourIsland_PokemonDayCare",
       "tiles": [

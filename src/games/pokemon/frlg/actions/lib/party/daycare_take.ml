@@ -70,7 +70,7 @@ let take_back_last ~log () =
     "the Day Care lady's raise-another question";
   M.answer_yes ~code:"daycare_no_question" ~taken:no_screen
     "the Day Care lady's return question";
-  (* A fast YES can take the fee's YES with it (console 12-16): her fee is
+  (* A fast YES can take the fee's YES with it: her fee is
      answered if it still shows, and the party read after is the check. *)
   ignore (M.answer_yes_if_asked ~timeout_ms:fee_wait_ms : bool);
   M.settle_back ~label:"Day Care" ~log
