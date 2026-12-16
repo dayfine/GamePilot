@@ -82,8 +82,9 @@ val check_cross_theme :
   unit ->
   (unit, cross_theme_error list) result
 (** Checks every frame outside [theme]: fails if [read] returns [Some reading]
-    for a non-allowlisted frame, or if an allowlist entry has a blank reason,
-    names no frame outside [theme], or no longer matches. *)
+    for a non-allowlisted frame, or if an allowlist entry has a blank reason or
+    is stale: it names no frame outside [theme] that [read] returns
+    [Some reading] for. *)
 
 val format_theme_error : theme_error -> string
 (** Formats one {!theme_error} for test failure output. *)
