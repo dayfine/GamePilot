@@ -116,9 +116,10 @@ val check_summary :
     [read_miss], also reads the miss from Pages 1 and 2. Closes back to the
     overworld. *)
 
-val shiny_at : log:(string -> unit) -> species:string -> int -> bool
+val shiny_at : log:(string -> unit) -> species:string -> int -> string option
 (** From the overworld: slot's member's summary, its first page's star read
-    ({!check_summary}: a star's frame kept, named for [species]), back to the
+    ({!Summary_shiny_check.check_caught}: with the star, the species caught,
+    which may not be the target [species], and its frame kept), back to the
     overworld. Fails as [no_party], [no_member_menu] or [no_summary]. *)
 
 val calibrate_wild_miss :

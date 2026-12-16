@@ -141,7 +141,11 @@ let policy_catch_steps ~log ~species ?reset_mode ?encounter_method ~timings
 let check_summary = Cal.check_summary
 
 let shiny_at ~log ~species slot =
-  check_summary ~log ~species ~slot ~read_miss:false = `Shiny
+  match
+    Summary_shiny_check.check_caught ~log ~species ~slot ~read_miss:false
+  with
+  | `Shiny caught -> Some caught
+  | `Not_shiny _ -> None
 
 let rng_target_of_wild (tgt : WT.t) : Cal.rng_target =
   {

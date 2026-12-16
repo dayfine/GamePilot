@@ -17,6 +17,7 @@
 (tests
  (names
   test_pc_deposit_steps
+  test_party_roster
   test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
@@ -81,6 +82,7 @@
   test_foe_flight)
  (modules
   test_pc_deposit_steps
+  test_party_roster
   test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns

@@ -1,6 +1,18 @@
 open Checkpoint_state
 module Failure = Pokemon_engine.Failure
 
+(* A shiny of another species than the target's stands in for it, and for
+   the stage [--options evolve] would have deposited it as: the plan's deposit
+   of the target stores the catch ({!Party_roster.stand_in}). *)
+let record_stand_in t (plan : Wild_rng_plan.t) r =
+  let stand_in caught party for_ = Party_roster.stand_in party ~for_ caught in
+  match (plan.capture.target, Wild_rng.caught_instead plan.capture r) with
+  | Species target, Some caught ->
+      let stored = Evolve_catch.stored_as t.config.program_options target in
+      let named = List.sort_uniq compare [ target; stored ] in
+      t.party := List.fold_left (stand_in caught) !(t.party) named
+  | _ -> ()
+
 (* The wild RNG catch ({!Wild_rng}): the target searched for, then either the
    legacy throw-only capture or optional visual shiny detection + policy catch
    ({!Battle_catch_steps}), and finally the summary's star. *)
@@ -22,6 +34,7 @@ let run_wild_rng t ?persistence ~max_rare_candies (plan : Wild_rng_plan.t) () =
     Wild_rng.run game_steps plan.capture ~party:(Party_roster.size !(t.party))
   in
   Option.iter (fun c -> t.party := Capture.party_after !(t.party) c) r.capture;
+  record_stand_in t plan r;
   log (Wild_rng.message r);
   (* A shiny handed over repeats: nothing reloads to retry it. *)
   let repeats = Wild_rng.needs_takeover r.end_ in
