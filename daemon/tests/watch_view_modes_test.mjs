@@ -362,6 +362,47 @@ test("a blob probe's blobs are drawn on the frame at the displayed scale", () =>
   assert.equal(vm.runInContext('resultLabel({kind: "core.find@1", blobs: [{}, {}]})', env.ctx), "2 blobs");
 });
 
+test("a raced find's blobs are drawn beside probes with no result yet", () => {
+  const env = createWatchEnv();
+  vm.runInContext("frameW = 1920; frameH = 1080; layoutFrame();", env.ctx);
+  const scale = vm.runInContext("scale", env.ctx);
+  env.strokes.length = 0;
+  vm.runInContext(
+    `takeProbes([
+       {id: "sv.battle_menu.0", kind: "core.color_stats@1", box: {x: 0.9, y: 0.6, w: 0.05, h: 0.03}},
+       {id: "flow", kind: "core.motion_flow@1", box: {x: 0, y: 0, w: 1, h: 0.2}},
+       {id: "sv.meadow_pokemon", kind: "core.find@1", box: {x: 0, y: 0, w: 1, h: 1},
+        result: {kind: "core.find@1", blobs: [{filter: 0, x: 1845, y: 838, w: 54, h: 60, fill: 0.2}]}}])`,
+    env.ctx
+  );
+  const blob = env.strokes.find((r) => Math.abs(r.w - (54 * scale + 4)) < 0.01);
+  assert.ok(blob, "the herd's blob is stroked");
+  assert.ok(Math.abs(blob.x - (1845 * scale - 2)) < 0.01);
+  assert.ok(Math.abs(blob.y - (838 * scale - 2)) < 0.01);
+});
+
+test("a blob in game pixels lands on the picture inside a capture's side bars", () => {
+  const env = createWatchEnv();
+  vm.runInContext(
+    `info = {backend: {width: 1920, height: 1080, game_size: {width: 240, height: 160},
+       viewport: {x: 180 / 1920, y: 5 / 1080, w: 1560 / 1920, h: 1040 / 1080}}};
+     frameW = 1920; frameH = 1080; layoutFrame();`,
+    env.ctx
+  );
+  const scale = vm.runInContext("scale", env.ctx);
+  env.strokes.length = 0;
+  vm.runInContext(
+    `takeProbes([{id: "frlg.find", kind: "core.find@1", box: {x: 0, y: 0, w: 1, h: 1},
+       result: {kind: "core.find@1", blobs: [{filter: 0, x: 100, y: 40, w: 10, h: 20, fill: 0.5}]}}])`,
+    env.ctx
+  );
+  const blob = env.strokes.find((r) => Math.abs(r.w - (65 * scale + 4)) < 0.01);
+  assert.ok(blob, "the blob is 6.5 frame pixels per game pixel");
+  assert.ok(Math.abs(blob.x - ((180 + 650) * scale - 2)) < 0.01);
+  assert.ok(Math.abs(blob.y - ((5 + 260) * scale - 2)) < 0.01);
+  assert.ok(Math.abs(blob.h - (130 * scale + 4)) < 0.01);
+});
+
 test("fullscreen enters on #stage with letterboxing and syncs button state on Esc", () => {
   // 1920x1200 monitor displaying 1920x1080 game -> 1920x1080 centered
   const env = createWatchEnv({ stageWrapWidth: 800, stageWidth: 1920, stageHeight: 1200 });

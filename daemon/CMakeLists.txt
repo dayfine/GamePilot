@@ -141,6 +141,7 @@ add_library(gamepilot_core STATIC
   src/viewport.cpp
   watch/server/server_watch.cpp
   watch/server/watch_hub.cpp
+  watch/server/watch_probes.cpp
   watch/server/watch_registry.cpp
   watch/server/watch_series.cpp
   watch/server/watch_server.cpp
@@ -195,7 +196,7 @@ foreach(test blob_find_test board_session_test cli_flags_test contracts_test
              run_history_test run_scope_test stop_grace_test
              switch_backend_test
              switch_geometry_test video_capture_test view_source_test watch_test
-             watch_registry_test)
+             watch_probes_test watch_registry_test)
   add_executable(${test} tests/${test}.cpp)
   target_link_libraries(${test} PRIVATE gamepilot_core)
   target_compile_definitions(${test} PRIVATE

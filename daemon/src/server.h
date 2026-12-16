@@ -48,6 +48,7 @@
 #include "schedule.h"
 #include "sent_results.h"
 #include "template_store.h"
+#include "watch_probes.h"
 #include "watch_registry.h"
 #include "watch_server.h"
 
@@ -265,6 +266,7 @@ class Server {
   double frame_shown_ms_ = -1e9;
   double probes_shown_ms_ = -1e9;
   bool probes_shown_ = false;  // the page shows a non-empty probe list
+  WatchProbes watch_probes_;   // the watched client's probes' latest results
   double status_shown_ms_ = -1e9;
   WatchCost watch_cost_;
   std::optional<SourceStatus> source_shown_;

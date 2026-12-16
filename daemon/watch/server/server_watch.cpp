@@ -28,15 +28,6 @@ constexpr int kWatchJpegQuality = 85;
 constexpr int kWatchLosslessWidth = 320;
 constexpr int kWatchPngCompression = 9;
 
-pa::JsonObject box_json(const Box& box) {
-  pa::JsonObject json;
-  json["x"] = box.x;
-  json["y"] = box.y;
-  json["w"] = box.w;
-  json["h"] = box.h;
-  return json;
-}
-
 WatchFrame encode_frame(const cv::Mat& frame) {
   std::vector<unsigned char> bytes;
   if (frame.cols <= kWatchLosslessWidth) {
@@ -205,22 +196,13 @@ void Server::show_probes(
     std::int64_t seq, const std::vector<FrameProbe>& probes,
     const std::vector<std::pair<std::string, ProbeResult>>& results) {
   const double start = clock_.now_ms();
+  watch_probes_.note(results);
   if (start - probes_shown_ms_ < kWatchFrameMs) {
+    watch_cost_.ms += clock_.now_ms() - start;
     return;
   }
-  pa::JsonArray list;
-  for (std::size_t i = 0; i < probes.size() && i < results.size(); i++) {
-    pa::JsonObject probe;
-    probe["id"] = probes[i].spec.id;
-    probe["kind"] = probes[i].spec.kind;
-    probe["box"] = box_json(probes[i].spec.box);
-    probe["result"] = probe_result_json(results[i].second);
-    list.push_back(std::move(probe));
-  }
-  pa::JsonObject shown;
-  shown["seq"] = seq;
-  shown["probes"] = std::move(list);
-  watch_->set_probes(to_line(pa::JsonValue(std::move(shown))));
+  watch_->set_probes(
+      to_line(pa::JsonValue(watch_probes_.list(seq, probes))));
   probes_shown_ = !probes.empty();
   probes_shown_ms_ = start;
   watch_cost_.ms += clock_.now_ms() - start;
