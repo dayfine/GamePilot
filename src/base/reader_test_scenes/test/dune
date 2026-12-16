@@ -1,0 +1,4 @@
+(test
+ (name test_reader_test_scenes)
+ (modules test_reader_test_scenes)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.reader_test_scenes))
