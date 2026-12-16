@@ -1,7 +1,16 @@
-(** [pc_withdraw]'s args read into the picks {!Pc_withdraw_steps} takes:
-    optional ["species"], one or a list, and optional ["holding"]: ["nothing"]
-    (default) or ["anything"]. *)
+(** [pc_withdraw]'s args: optional ["species"], one or a list; optional
+    ["holding"]: ["nothing"] (default) or ["anything"]; optional ["box"]
+    (1..14), the box to walk first; optional ["from_living_dex"] (default
+    false): a Pokémon in its own living-dex slot may be taken. *)
 
-val of_args :
-  where:string -> Json_field.obj -> (Pc_withdraw_steps.pick list, string) result
-(** One pick per species named, or one for any Pokémon when none is. *)
+type t = {
+  picks : Pc_withdraw_steps.pick list;
+      (** One pick per species named, or one for any Pokémon when none is. *)
+  box : int option;  (** The box to walk first; [None]: Box 1. *)
+  from_living_dex : bool;  (** {!Box_to_party.request}'s. *)
+}
+(** A [pc_withdraw]: what to take, the box to walk first, and whether living-dex
+    slots may give. *)
+
+val of_args : where:string -> Json_field.obj -> (t, string) result
+(** The args read, or why not. *)
