@@ -13,6 +13,7 @@ val play :
   ?rim:float ->
   ?no_dialog:bool ->
   ?follow:Camera_aim.landmark ->
+  ?arrive_x_px:int ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
 (** The moves back to back as recorded (the fork's timed sequence under one

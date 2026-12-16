@@ -67,6 +67,7 @@ let watch_from (state : state) ~start =
     want = state.deg;
     tap = None;
     ground = None;
+    arrived = false;
   }
 
 (* A batch's state: when the camera stops swinging from the recording's own
@@ -128,6 +129,14 @@ let after_battle_state setup steps (state : state) ~left =
     fled_at = Some (steps.now ());
   }
 
+let arrived steps ~left =
+  steps.log
+    (Printf.sprintf
+       "Pokémon dodging: the followed landmark is beside us; arrived, %d ms of \
+        sticks left."
+       left);
+  Ok ()
+
 let rec play_from setup steps moves ~hold_ms (state : state) =
   let recorded = Timed_sticks.last ~hold_ms moves in
   let rest = tapped state recorded in
@@ -155,6 +164,7 @@ and finish setup steps moves (state : state) w =
 
 and after_stop setup steps moves ~left state w = function
   | None -> finish setup steps moves state w
+  | Some (Turn at_ms) when w.arrived -> arrived steps ~left:(left at_ms)
   | Some (Turn at_ms) ->
       log_turn steps state w ~left:(left at_ms) ~at_ms;
       play_from setup steps moves ~hold_ms:(left at_ms)
@@ -186,14 +196,15 @@ and go_on setup steps moves ~left state (intr : Map_walk.interrupt) =
       play_from setup steps moves ~hold_ms:left
         (after_battle_state setup steps state ~left)
 
-let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow moves =
+let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
+    moves =
   let follow =
     Option.map
       (fun landmark -> Taps.{ landmark; rate = Sv_rules.camera_tap_rate })
       follow
   in
   play_from
-    { avoid = gap; lanes; rim; follow }
+    { avoid = gap; lanes; rim; follow; arrive_x_px }
     steps moves
     ~hold_ms:(Timed_sticks.total_ms moves)
     {

@@ -219,6 +219,11 @@ type t = {
       (** A plan's ["follow": {landmark}] on timed sticks with
           ["wild": "flee_and_go"]: the camera tapped toward the landmark's
           target while the sticks play, with no stop. GamePilot's own. *)
+  arrive_x_px : int option;
+      (** A plan's ["arrive_x_px"] with [follow]: the walk ends at once when the
+          followed landmark shows at or right of this x (1920-wide pixels), as a
+          near item beam slides past the player's right. GamePilot's own.
+          Default [None]: the sticks' time alone. *)
   lanes : bool;
       (** A plan's ["lanes": true] on timed sticks with ["wild": "flee_and_go"],
           the camera at its top pitch: the sticks turned to where the ground

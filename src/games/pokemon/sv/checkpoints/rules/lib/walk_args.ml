@@ -67,6 +67,7 @@ type t = {
   steer : bool;
   dodge_pokemon : bool;
   follow : Camera_aim.landmark option;
+  arrive_x_px : int option;
   lanes : bool;
   rim : float;
   no_dialog : bool;
@@ -83,6 +84,7 @@ let default =
     steer = false;
     dodge_pokemon = false;
     follow = None;
+    arrive_x_px = None;
     lanes = false;
     rim = 0.;
     no_dialog = false;
@@ -211,6 +213,7 @@ let to_string
       steer;
       dodge_pokemon = _;
       follow = _;
+      arrive_x_px = _;
       lanes = _;
       rim = _;
       no_dialog = _;

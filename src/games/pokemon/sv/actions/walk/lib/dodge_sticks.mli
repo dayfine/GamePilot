@@ -50,6 +50,7 @@ val play :
   ?lanes:bool ->
   ?rim:float ->
   ?follow:Camera_aim.landmark ->
+  ?arrive_x_px:int ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
 (** The moves, each stick turned by the gap's turn of the moment; after a wild

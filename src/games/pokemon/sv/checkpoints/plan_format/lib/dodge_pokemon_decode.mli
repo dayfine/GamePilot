@@ -39,3 +39,10 @@ val no_dialog :
   (bool, string) result
 (** [false] when the walk gives no ["no_dialog"]; as [dodge_pokemon], only on
     timed sticks with ["wild": "flee_and_go"]. *)
+
+val arrive_x_px :
+  where:string ->
+  Json_field.obj ->
+  follow:Camera_aim.landmark option ->
+  (int option, string) result
+(** [None] when the walk gives no ["arrive_x_px"]; only with ["follow"]. *)

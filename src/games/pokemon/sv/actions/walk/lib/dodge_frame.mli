@@ -39,9 +39,10 @@ type setup = {
   lanes : bool;
   rim : float;
   follow : Walk_camera_taps.follow option;
+  arrive_x_px : int option;
 }
 (** The walk's options: Pokémon avoidance, ground lanes along a rim, a followed
-    landmark. *)
+    landmark, and the x past which that landmark ends the walk. *)
 
 type watch = {
   mutable gap : Pokemon_dodge.t;
@@ -50,9 +51,11 @@ type watch = {
   mutable want : float;
   mutable tap : Walk_camera_taps.tap option;
   mutable ground : Sv_readers.Ground_ahead.t option;
+  mutable arrived : bool;
 }
-(** What a batch's frames add up to: the walk's place off its line, and the turn
-    and tap the last frame asked for. *)
+(** What a batch's frames add up to: the walk's place off its line, the turn and
+    tap the last frame asked for, and whether the followed landmark showed past
+    [arrive_x_px]. *)
 
 val still : float
 (** A stick this small is a pause in the recording: nothing is run at. *)

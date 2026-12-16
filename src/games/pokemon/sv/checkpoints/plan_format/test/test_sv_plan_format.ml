@@ -118,6 +118,7 @@ type walk = Sv_rules.Walk_args.t = {
   steer : bool;
   dodge_pokemon : bool;
   follow : landmark option;
+  arrive_x_px : int option;
   lanes : bool;
   rim : float;
   no_dialog : bool;
@@ -441,7 +442,7 @@ let nemona_walk _ =
              ~stay_centred:is_none
              ~steer:(equal_to ~printer:string_of_bool false)
              ~dodge_pokemon:(equal_to ~printer:string_of_bool false)
-             ~follow:is_none
+             ~follow:is_none ~arrive_x_px:is_none
              ~lanes:(equal_to ~printer:string_of_bool false)
              ~rim:(equal_to ~printer:string_of_float 0.)
              ~no_dialog:(equal_to ~printer:string_of_bool false))))
@@ -1121,6 +1122,19 @@ let decode_cases =
                         "target_x": 10, "tolerance_px": 40},
              "timed_sticks": [[0, 1, 2400]]}|}
           "\"follow\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
+    "an arrival with no landmark followed refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "arrive_x_px": 1600,
+             "timed_sticks": [[0, 1, 2400]]}|}
+          "\"arrive_x_px\" needs \"follow\".";
+    "an arrival off the frame refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "arrive_x_px": 2400,
+             "follow": {"template": "a.png",
+                        "area": {"x": 0, "y": 0, "w": 100, "h": 100},
+                        "target_x": 10, "tolerance_px": 40},
+             "timed_sticks": [[0, 1, 2400]]}|}
+          "\"arrive_x_px\" is between 1 and 1919.";
     "a Pokémon dodging on legs refused"
     >:: refused "walk"
           {|{"wild": "flee_and_go", "dodge_pokemon": true, "legs": [[0, 500]]}|}

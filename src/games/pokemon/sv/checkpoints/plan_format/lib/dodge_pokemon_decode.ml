@@ -60,3 +60,18 @@ let follow ~where args ~wild path =
       F.error
         "%s\"follow\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\"."
         where
+
+(* The 1080p frame's width, in which a landmark's x is read. *)
+let frame_width = 1920
+
+let arrive_x_px ~where args ~follow =
+  let* x =
+    if F.has "arrive_x_px" args then
+      Result.map Option.some (F.int ~where "arrive_x_px" args)
+    else Ok None
+  in
+  match (x, follow) with
+  | None, _ -> Ok None
+  | Some x, Some _ when x > 0 && x < frame_width -> Ok (Some x)
+  | Some _, Some _ -> F.error "%s\"arrive_x_px\" is between 1 and 1919." where
+  | Some _, None -> F.error "%s\"arrive_x_px\" needs \"follow\"." where

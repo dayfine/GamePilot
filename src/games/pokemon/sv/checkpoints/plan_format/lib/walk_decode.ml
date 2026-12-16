@@ -223,7 +223,7 @@ let walk_fields =
   String.split_on_char ' '
     "legs route sticks timed_sticks by recenter map start start_unread \
      dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
-     stay_centred steer dodge_pokemon follow lanes rim no_dialog"
+     stay_centred steer dodge_pokemon follow arrive_x_px lanes rim no_dialog"
 
 (* What a walk's travel and end allow together. *)
 let check_by_until ~where ~by ~until path =
@@ -268,6 +268,7 @@ let walk ~where args =
     Dodge_pokemon_decode.dodge_pokemon ~where args ~wild path
   in
   let* follow = Dodge_pokemon_decode.follow ~where args ~wild path in
+  let* arrive_x_px = Dodge_pokemon_decode.arrive_x_px ~where args ~follow in
   let* lanes = Dodge_pokemon_decode.lanes ~where args ~wild path in
   let* rim = Dodge_pokemon_decode.rim ~where args ~lanes in
   let* no_dialog = Dodge_pokemon_decode.no_dialog ~where args ~wild path in
@@ -288,6 +289,7 @@ let walk ~where args =
     steer;
     dodge_pokemon;
     follow;
+    arrive_x_px;
     lanes;
     rim;
     no_dialog;

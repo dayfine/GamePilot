@@ -34,7 +34,13 @@ type state = {
   fled_at : float option;
 }
 
-type setup = { avoid : bool; lanes : bool; rim : float; follow : follow option }
+type setup = {
+  avoid : bool;
+  lanes : bool;
+  rim : float;
+  follow : follow option;
+  arrive_x_px : int option;
+}
 
 let turned_move deg (m : Walk.stick_move) =
   let x, y = Pokemon_dodge.turned deg (m.x, m.y) in
@@ -70,6 +76,7 @@ type watch = {
   mutable want : float;
   mutable tap : tap option;
   mutable ground : Sv_readers.Ground_ahead.t option;
+  mutable arrived : bool;
 }
 
 (* After a flee the Pokémon fled from stands by the player still, and comes
@@ -139,6 +146,16 @@ let read_frame setup w ~(state : state) ~t_ms ~stick (seen : seen) =
       w.want <- Pokemon_dodge.turn w.gap pokemon
   | _ -> ()
 
+(* The followed landmark at or right of [arrive_x_px]: a near item beam
+   slides past the player's right as the walk reaches it. *)
+let arrived setup (seen : seen) =
+  match setup.arrive_x_px with
+  | Some x ->
+      List.exists
+        (fun (s : Camera_aim.sighting) -> s.left_px >= x)
+        seen.landmark
+  | None -> false
+
 let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
   match setup.follow with
   | Some f when t_ms >= state.tap_ready_at ->
@@ -157,8 +174,10 @@ let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
   w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
   if setup.avoid then w.want <- Pokemon_dodge.clear_of_ground w.gap w.want;
   follow_tap setup w ~state ~t_ms seen;
+  w.arrived <- arrived setup seen;
   let at_once = Alert_escape.fleeing w.alert ~t_ms in
-  (w.want <> deg && (at_once || t_ms -. start >= min_turn_ms))
+  w.arrived
+  || (w.want <> deg && (at_once || t_ms -. start >= min_turn_ms))
   || Option.is_some w.tap
 
 let shares row =
