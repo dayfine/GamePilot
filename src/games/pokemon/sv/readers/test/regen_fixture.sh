@@ -350,7 +350,14 @@
 # of 2026-12-14, padbridge frames at 1080p, JPEG quality 75, and run frames
 # of 2026-12-15, 640 wide as the run saved them: ten with a "!" over a wild
 # Pokémon, eighteen with none) probed with Alert_mark's probe
-# (write_probe_spec.exe alert-mark), shifted as the radar's.
+# (write_probe_spec.exe alert-mark), shifted as the radar's. And
+# fixtures/curious-mark.probes.jsonl and its .shifted.probes.jsonl:
+# images/curious-mark (console A's Scarlet in Area Zero's meadow, run frames
+# of 2026-12-15 and 16 at 960x540 as the runs saved them: fifteen with a "?"
+# over a wild Pokémon, sixteen with none) probed with Curious_mark's probe
+# (write_probe_spec.exe curious-mark), shifted as the radar's; and
+# fixtures/curious-mark.alert-mark.probes.jsonl: images/alert-mark probed
+# with the same probe.
 # And fixtures/item-beam.probes.jsonl and its .shifted.probes.jsonl:
 # images/item-beam (console A's Scarlet in Area Zero, 2026-12-15, 1080p, JPEG
 # quality 75: near beams by the waypoint's rock, far beams from a hand drive,
@@ -923,6 +930,22 @@ cp "$here"/images/alert-mark/*.jpg "$am"
   "$am/shifted" $(ls *.jpg))
 (cd "$am/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/alert-mark.shifted.probes.jsonl"
+
+cm="$work/curious-mark"
+mkdir -p "$cm/shifted" "$cm/alert"
+for dir in "$cm" "$cm/shifted" "$cm/alert"; do
+  "_build/default/$here/write_probe_spec.exe" curious-mark > "$dir/spec.json"
+done
+cp "$here"/images/curious-mark/*.jpg "$cm"
+cp "$here"/images/alert-mark/*.jpg "$cm/alert"
+(cd "$cm" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/curious-mark.probes.jsonl"
+(cd "$cm/alert" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/curious-mark.alert-mark.probes.jsonl"
+(cd "$here/images/curious-mark" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$cm/shifted" $(ls *.jpg))
+(cd "$cm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/curious-mark.shifted.probes.jsonl"
 
 cr="$work/cross"
 mkdir -p "$cr"
