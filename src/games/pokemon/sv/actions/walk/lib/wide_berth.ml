@@ -116,17 +116,18 @@ let max_off = 3.
 let in_view pokemon = List.filter (fun p -> p.ahead > too_near) pokemon
 let holding t = t.away <> 0. && t.calm_ms < hold_ms
 
-(* A held turn's side is kept while any turn to that side is clear: two
-   Pokémon seen in turn do not flip the walk from one side to the other. *)
+(* A held turn's side is kept, at its widest when no turn to that side is
+   clear: sightings on both sides (the friends running alongside) do not flip
+   the walk from one side to the other. The side changes once the hold is over
+   or the walk is as far off its line as it may go. *)
 let away t in_view =
   let allowed deg = Float.abs t.off_line < max_off || deg *. t.off_line <= 0. in
   let side = Float.copy_sign 1. t.away in
-  let kept =
-    if holding t then smallest_clear ~sides:[ side ] ~allowed in_view else None
-  in
-  match kept with
-  | Some deg -> deg
-  | None -> turn_toward ~first:(away_side in_view) ~allowed in_view
+  let widest = side *. turn_step_deg *. float_of_int max_turn_steps in
+  if holding t && allowed widest then
+    Option.value ~default:widest
+      (smallest_clear ~sides:[ side ] ~allowed in_view)
+  else turn_toward ~first:(away_side in_view) ~allowed in_view
 
 let seen t pokemon =
   let in_view = in_view pokemon in

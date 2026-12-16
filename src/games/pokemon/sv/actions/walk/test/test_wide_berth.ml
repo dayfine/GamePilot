@@ -131,6 +131,22 @@ let keeps_its_side _ =
   in
   assert_bool "every turn is to the left" (List.for_all (fun d -> d < 0.) turns)
 
+(* Sightings close on both sides, no turn clear: the turn stays on the side
+   it took first. *)
+let stays_when_boxed_in _ =
+  let seen = [ at 1.5 0.4; at 1.5 (-0.5) ] in
+  let frame (t, turns) _ =
+    let t = Wide_berth.seen t seen in
+    let deg = Wide_berth.turn t seen in
+    (Wide_berth.moved t ~dt_ms:(float_of_int tick) ~deg, deg :: turns)
+  in
+  let _, turns =
+    List.fold_left frame (Wide_berth.on_line, []) (List.init 8 Fun.id)
+  in
+  let first = List.nth turns (List.length turns - 1) in
+  assert_bool "one side throughout"
+    (List.for_all (fun d -> d *. first > 0.) turns)
+
 (* A walk already 3 s left of its line turns right of a Pokémon that the
    nearest-side rule would pass on the left. *)
 let detour_is_bounded _ =
@@ -177,6 +193,7 @@ let () =
            "a Pokémon is passed and the line regained" >:: passes_and_returns;
            "a flickering sighting holds one turn" >:: holds_through_flicker;
            "two Pokémon in turn keep one side" >:: keeps_its_side;
+           "boxed in on both sides keeps one side" >:: stays_when_boxed_in;
            "a detour stops 3 s off the line" >:: detour_is_bounded;
            "along the stick" >::: List.map along_case along_cases;
            "turned stick" >::: List.map turned_case turned_cases;
