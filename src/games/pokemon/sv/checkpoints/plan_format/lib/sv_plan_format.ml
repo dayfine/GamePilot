@@ -96,9 +96,10 @@ let mash_until_white_triangle ~where args =
   if limit_ms < 1 then F.error "%slimit_ms must be positive." where
   else Ok (T.Action.Dialog (Mash_until_white_triangle { button; limit_ms }))
 
-(* A plan's [mash_until_prompt]: optional [settle_ms] (how long a box stays
-   without its arrow to be a prompt) and [limit_ms] (60 s by default), both
-   positive. *)
+(* A plan's [mash_until_prompt]: optional [answers] (non-empty list of cursor
+   row offsets, empty by default to stop at the prompt), [settle_ms] (how long
+   a box stays without its arrow to be a prompt, 2 s by default) and [limit_ms]
+   (60 s by default), waits positive. *)
 let default_prompt_settle_ms = 2_000
 let default_prompt_limit_ms = 60_000
 
