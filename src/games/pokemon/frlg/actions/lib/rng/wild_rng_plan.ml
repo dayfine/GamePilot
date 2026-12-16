@@ -233,11 +233,10 @@ let apply_timing_delta ~boot_delta_ms ~ingame_delta t =
   { t with boot_offset_ms; ingame_offset }
 
 let apply_calibration (e : R.Switch_rng_calibration.entry) t =
-  let sequence =
-    Frlg_rng.Press_sequence.wild ~super_rod:(t.encounter_method = Super_rod)
-  in
+  let super_rod = t.encounter_method = Super_rod in
+  let ingame = R.Switch_rng_calibration.ingame_offset ~location:t.location in
   apply_timing_delta ~boot_delta_ms:e.boot_offset_ms
-    ~ingame_delta:(R.Switch_rng_calibration.ingame_offset e sequence)
+    ~ingame_delta:(ingame e (R.Press_sequence.wild ~super_rod))
     { t with seed_shift = (t.seed_shift + e.seed_shift) land seed_mask }
 
 let decode ?(options = Run_options.none) ?(fallback = no_trainer_ids)

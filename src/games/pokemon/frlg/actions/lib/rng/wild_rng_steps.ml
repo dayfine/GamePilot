@@ -200,8 +200,15 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     P.target ~exclude_targets ?advance_parity ~csf_offset p
     |> Result.map rng_target_of_wild
   in
+  let on_exclude =
+    if is_switch then
+      Rng_miss_calibration.persist_exclusion ~log ~label:"Wild RNG" persistence
+    else ignore
+  in
   Cal.make ~log
     ?initial_csf_offset:(Rng_miss_calibration.saved_csf persistence)
+    ~excluded:(Rng_miss_calibration.saved_exclusions persistence)
+    ~on_exclude
     ~calibrator:
       (Rng_miss_calibration.carried_calibrator persistence
          ~used_boot_offset_ms:plan.boot_offset_ms

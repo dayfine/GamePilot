@@ -91,17 +91,19 @@ let uncaught_spec ~seen_exclusions : Rng_calibrated_steps.spec =
   }
 
 (* Attempt 1 at [first_target], its miss left uncaught, then attempt 2: the
-   targets attempt 2 is timed without. *)
+   targets attempt 2 is timed without, and the targets [on_exclude] was told. *)
 let uncaught_miss () =
-  let seen_exclusions = ref [] in
+  let seen_exclusions = ref [] and told = ref [] in
   let steps =
-    Rng_calibrated_steps.make ~log:ignore (uncaught_spec ~seen_exclusions)
+    Rng_calibrated_steps.make ~log:ignore
+      ~on_exclude:(fun t -> told := t :: !told)
+      (uncaught_spec ~seen_exclusions)
   in
   let catch = Option.get steps.policy_catch in
   ignore (catch.find_encounter () : bool);
   catch.on_miss ~party:1;
   ignore (catch.find_encounter () : bool);
-  !seen_exclusions
+  (!seen_exclusions, !told)
 
 let pairs =
   equal_to ~printer:(fun l ->
@@ -111,7 +113,9 @@ let pairs =
 let uncaught_cases =
   [
     ( "an uncaught miss's target is excluded from the next attempt" >:: fun _ ->
-      assert_that (uncaught_miss ()) (pairs [ (0x1E44, 1705) ]) );
+      assert_that (fst (uncaught_miss ())) (pairs [ (0x1E44, 1705) ]) );
+    ( "an uncaught miss tells on_exclude its target" >:: fun _ ->
+      assert_that (snd (uncaught_miss ())) (pairs [ (0x1E44, 1705) ]) );
   ]
 
 let () =
