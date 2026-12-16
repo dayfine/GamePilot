@@ -36,7 +36,7 @@ val seen : t -> pokemon list -> t
     remembered, to be held for a second after the last frame that asked it. *)
 
 val turn : t -> pokemon list -> float
-(** The turn to hold now. With a Pokémon within its berth ({!berths}) of the
+(** The turn to hold now. With a Pokémon within its gap ({!keep_away}) of the
     path ahead: the smallest turn that clears every one, to the side a held turn
     already took or else away from the nearest, and never farther off the line
     than 3 s. With none: the held turn, then back toward the line, and 0 on it.
@@ -64,15 +64,16 @@ val nearest : pokemon list -> pokemon option
 (** The Pokémon nearest the player. *)
 
 val clear_of : pokemon -> float
-(** The turn that passes one standing Pokémon ahead by its berth, however near
-    it is: 0 when the path already does, or when it stands behind. *)
+(** The turn that passes one standing Pokémon ahead by its gap, however near it
+    is: 0 when the path already does, or when it stands behind. *)
 
-type berths = { standing : float; walking_by : float }
+type keep_away = { standing : float; walking_by : float }
 (** How wide of a Pokémon the path must pass: one standing (it may notice the
     walk and charge) and one walking by. *)
 
-val berths : berths
-(** The berths the walk keeps. *)
+val keep_away : keep_away
+(** How far the walk keeps from a Pokémon standing still, and from one walking
+    by. *)
 
 val turned : float -> float * float -> float * float
 (** The stick turned by this many degrees, clockwise as seen from above. *)
