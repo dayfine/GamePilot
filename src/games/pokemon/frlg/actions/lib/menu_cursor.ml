@@ -41,9 +41,16 @@ let open_start_menu () =
   M.press_until ~max_presses:max_confirms ~code:"no_start_menu" "the Start menu"
     Wire.Start ~cooldown_ms:confirm_ms Start_menu.start_menu_open
 
+(* Rows of the full menu (POKéDEX at 0) the menu's top row moves them by:
+   the Safari Zone's RETIRE adds one; a menu before the Pokédex starts at
+   POKéMON, one before any Pokémon at BAG. *)
+let row_shift = function
+  | Some "RETIRE" -> 1
+  | Some "POKéMON" -> -1
+  | Some "BAG" -> -2
+  | _ -> 0
+
 let open_start_menu_row row =
   open_start_menu ();
-  let actual =
-    match Start_menu_names.read_row 0 with Some "RETIRE" -> row + 1 | _ -> row
-  in
+  let actual = row + row_shift (Start_menu_names.read_row 0) in
   choose ~code:"no_start_menu" start_menu actual ~taken:start_menu_taken

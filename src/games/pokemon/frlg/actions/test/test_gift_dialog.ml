@@ -17,6 +17,7 @@ type dialog = Gift_dialog.t =
   | Fossil_scientist
   | Eevee_ball
   | Lapras_gift
+  | Starter_ball
 [@@deriving show]
 
 type trigger = Static_encounter_presses.trigger =
@@ -40,6 +41,7 @@ type press_sequence = Frlg_rng.Press_sequence.t =
   | Gift_fossil
   | Gift_eevee
   | Gift_lapras
+  | Gift_starter
   | Static_talk
   | Static_poke_flute
   | Static_walk_up
@@ -126,6 +128,23 @@ let presses_tests =
              is_command (a ~release:2000);
              is_command (a ~release:3800);
            ]) );
+    ( "starter ball: talk, YES, wait on the last page, its A released 5800 ms"
+    >:: fun _ ->
+      assert_that
+        (dialog_presses Starter_ball 12000)
+        (elements_are
+           [
+             is_command (wait 2800);
+             is_command (a ~release:1300);
+             is_command (a ~release:1300);
+             is_command (a ~release:2000);
+             is_command (a ~release:5800);
+           ]) );
+    ( "starter ball: B mashed 7500 ms, past the nickname and the rival's pick"
+    >:: fun _ ->
+      assert_that
+        (Gift_dialog.mash_ms Starter_ball)
+        (equal_to ~printer:string_of_int 7500) );
   ]
 
 let lands_on_delay d =
@@ -141,7 +160,9 @@ let timeline_tests =
   [
     "every talk dialog's timed A starts at the in-game delay"
     >::: List.map lands_on_delay
-           [ Dojo_ball; Fossil_scientist; Eevee_ball; Lapras_gift ];
+           [
+             Dojo_ball; Fossil_scientist; Eevee_ball; Lapras_gift; Starter_ball;
+           ];
     ( "the Game Corner's timed A keeps the fork's 1000 ms past it" >:: fun _ ->
       assert_that
         (timed_a_start
@@ -153,8 +174,14 @@ let timeline_tests =
           assert_that
             (Gift_dialog.of_string (Gift_dialog.to_string d))
             (is_some_and (equal_to ~printer:show_dialog d)))
-        [ Prize_counter; Dojo_ball; Fossil_scientist; Eevee_ball; Lapras_gift ]
-    );
+        [
+          Prize_counter;
+          Dojo_ball;
+          Fossil_scientist;
+          Eevee_ball;
+          Lapras_gift;
+          Starter_ball;
+        ] );
   ]
 
 let mgba_timing d advances =
@@ -194,6 +221,10 @@ let gift_targets_tests =
       assert_that
         (Gift_targets.find "hitmonchan")
         (is_some_and (is_gift ~how:(Dialog Dojo_ball))) );
+    ( "the three starters are starter balls" >:: fun _ ->
+      assert_that
+        (List.map Gift_targets.find [ "bulbasaur"; "squirtle"; "charmander" ])
+        (each (is_some_and (is_gift ~how:(Dialog Starter_ball)))) );
     ( "omanyte is the fossil scientist's gift" >:: fun _ ->
       assert_that
         (Gift_targets.find "omanyte")
@@ -282,6 +313,10 @@ let press_sequence_tests =
     ( "the dojo ball learns its own offset" >:: fun _ ->
       assert_that (Gift_dialog.press_sequence Dojo_ball) (is_sequence Gift_dojo)
     );
+    ( "a starter ball learns its own offset" >:: fun _ ->
+      assert_that
+        (Gift_dialog.press_sequence Starter_ball)
+        (is_sequence Gift_starter) );
   ]
 
 let () =

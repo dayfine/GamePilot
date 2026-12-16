@@ -3,6 +3,7 @@ type how = Prize of prize | Dialog of Gift_dialog.t
 type t = { species : string; place : string; how : how }
 
 let prize_room = "Celadon Game Corner prize room"
+let oaks_lab = "Professor Oak's lab, Pallet Town"
 let gift dialog species place = { species; place; how = Dialog dialog }
 
 type price = { prize : string; coins : int }
@@ -40,6 +41,9 @@ let all =
       gift Fossil_scientist "aerodactyl" "Cinnabar Lab";
       gift Lapras_gift "lapras" "Silph Co. 7F";
       gift Eevee_ball "eevee" "Celadon Condominiums roof room";
+      gift Starter_ball "bulbasaur" oaks_lab;
+      gift Starter_ball "squirtle" oaks_lab;
+      gift Starter_ball "charmander" oaks_lab;
     ]
 
 let ids = List.map (fun t -> t.species) all
@@ -68,6 +72,7 @@ let how_text = function
   | Dialog Fossil_scientist -> "the revived fossil, from the scientist"
   | Dialog Eevee_ball -> "take the Poke Ball"
   | Dialog Lapras_gift -> "from the Silph employee"
+  | Dialog Starter_ball -> "its ball on Oak's table, from south of it"
 
 let describe t = Printf.sprintf "%s (%s, %s)" t.species t.place (how_text t.how)
 let of_species = Target_option.resolve ~ids ~find

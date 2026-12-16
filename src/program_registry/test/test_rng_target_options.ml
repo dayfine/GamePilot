@@ -14,6 +14,7 @@ type dialog = Gift_dialog.t =
   | Fossil_scientist
   | Eevee_ball
   | Lapras_gift
+  | Starter_ball
 [@@deriving show]
 
 type trigger = Static_encounter_presses.trigger =

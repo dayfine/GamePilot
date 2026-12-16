@@ -29,10 +29,15 @@ type t =
   | Lapras_gift
       (** The Silph Co. 7F employee ([SilphCo_7F_EventScript_LaprasGuy]): talk,
           two pages, and the A that closes the last; [givemon] follows it. *)
+  | Starter_ball
+      (** A starter's ball on Professor Oak's table
+          ([PalletTown_ProfessorOaksLab_EventScript_*Ball]): talk, YES, and the
+          A that closes "This POKéMON is really quite energetic!"; [givemon]
+          follows it. The fork's [collect_starter_after_delay]. *)
 
 val to_string : t -> string
 (** ["prize_counter"], ["dojo_ball"], ["fossil_scientist"], ["eevee_ball"],
-    ["lapras_gift"]: the plan's [dialog] values. *)
+    ["lapras_gift"], ["starter_ball"]: the plan's [dialog] values. *)
 
 val of_string : string -> t option
 (** The dialog a plan's [dialog] names; [None] for any other word. *)
