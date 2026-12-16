@@ -3,6 +3,7 @@ type wait_defaults = {
   secs_per_min : float;
   poll_ms : int;
   handoff_guard_ms : float;
+  countdown_ticks : float;
   reanchor_min_advances : int;
   reanchor_lead_ms : float;
   reanchor_margin_ms : float;
@@ -20,6 +21,7 @@ let cfg =
     secs_per_min = 60.0;
     poll_ms = 500;
     handoff_guard_ms = 2_500.0;
+    countdown_ticks = 10.0;
     reanchor_min_advances = 180;
     reanchor_lead_ms = 240_000.0;
     reanchor_margin_ms = 30_000.0;
@@ -175,48 +177,68 @@ let after_lock ~log ~wall_now_ms ~(on_phase : phase_cb) tcfg
   if Final_press_plan.refines tcfg then emit_refining ~wall_now_ms ~on_phase p;
   Final_press_plan.choose ~log tcfg ~first_plan:p anchor2 watch
 
-let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
-    ~reidentify_with_bounds tcfg
-    (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor)
-    (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
-  let gap_adv = p.hit.advances - anchor.advances_to_last_blink in
-  if gap_adv <= cfg.reanchor_min_advances then Ok (tcfg, anchor, p)
-  else
-    let reanchor_stop_ms = p.open_t_ms -. cfg.reanchor_lead_ms in
-    let target = Static_rng_workflow.format_target p.hit in
-    log
-      (Printf.sprintf
-         "Target adv=%d is %d advances away — waiting for final zero-drift 1PK \
-          re-anchor..."
-         p.hit.advances gap_adv);
-    emit_waiting ~wall_now_ms ~on_phase ~reanchor_at_ms:reanchor_stop_ms p
-      ~now:(Effects.now ());
-    wait_on_probes ~picture ~log ~target_adv:p.hit.advances
-      ~stop_ms:reanchor_stop_ms ~open_t_ms:p.open_t_ms;
-    let ( let* ) = Result.bind in
-    let* search_min, search_max = reanchor_bounds anchor p in
-    let estimate =
-      make_countdown ~label:encounter_est_label ~wall_now_ms ~at_ms:p.open_t_ms
-        ~now:(Effects.now ())
-    in
-    on_phase ~phase:"Final 1PK re-anchor" ~target ~countdowns:[ estimate ] ();
-    let timeout_seconds = reanchor_budget_seconds p in
-    log
-      (Printf.sprintf
-         "Running final 1PK re-anchor in [%d..%d] for up to %.0fs..." search_min
-         search_max timeout_seconds);
-    let* (f : Final_press_plan.t) =
-      reidentify_with_bounds ~search_min ~search_max ~timeout_seconds
-        (after_lock ~log ~wall_now_ms ~on_phase tcfg p)
-    in
-    Ok (f.config, f.anchor, f.plan)
+module SRT = Bdsp_blink_rng.Static_rng_trigger
 
-let run_final ~log ~wall_now_ms ~(on_phase : phase_cb) ~prepare_for_trigger tcfg
-    anchor (p : Bdsp_blink_rng.Static_rng_trigger.plan) () =
+let reanchor_chamber ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
+    ~reidentify_with_bounds tcfg
+    (chamber : Bdsp_blink_rng.In_chamber_reidentifier.anchor) (p : SRT.plan) =
+  let reanchor_stop_ms = p.open_t_ms -. cfg.reanchor_lead_ms in
+  let target = Static_rng_workflow.format_target p.hit in
+  let gap_adv = p.hit.advances - chamber.advances_to_last_blink in
+  log
+    (Printf.sprintf
+       "Target adv=%d is %d advances away — waiting for final 1PK re-anchor..."
+       p.hit.advances gap_adv);
+  emit_waiting ~wall_now_ms ~on_phase ~reanchor_at_ms:reanchor_stop_ms p
+    ~now:(Effects.now ());
+  wait_on_probes ~picture ~log ~target_adv:p.hit.advances
+    ~stop_ms:reanchor_stop_ms ~open_t_ms:p.open_t_ms;
+  let ( let* ) = Result.bind in
+  let* search_min, search_max = reanchor_bounds chamber p in
+  let est =
+    make_countdown ~label:encounter_est_label ~wall_now_ms ~at_ms:p.open_t_ms
+      ~now:(Effects.now ())
+  in
+  on_phase ~phase:"Final 1PK re-anchor" ~target ~countdowns:[ est ] ();
+  let timeout_seconds = reanchor_budget_seconds p in
+  log
+    (Printf.sprintf "Running final 1PK re-anchor in [%d..%d] for up to %.0fs..."
+       search_min search_max timeout_seconds);
+  let* (f : Final_press_plan.t) =
+    reidentify_with_bounds ~search_min ~search_max ~timeout_seconds
+      (after_lock ~log ~wall_now_ms ~on_phase tcfg p)
+  in
+  Ok (f.config, SRT.Chamber_1pk f.anchor, f.plan)
+
+let maybe_reanchor ~picture ~log ~wall_now_ms ~on_phase ~reidentify_with_bounds
+    tcfg anchor (p : SRT.plan) =
+  match anchor with
+  | SRT.Quiet_0pk _ -> Ok (tcfg, anchor, p)
+  | SRT.Chamber_1pk chamber
+    when p.hit.advances - chamber.advances_to_last_blink
+         <= cfg.reanchor_min_advances ->
+      Ok (tcfg, anchor, p)
+  | SRT.Chamber_1pk chamber ->
+      reanchor_chamber ~picture ~log ~wall_now_ms ~on_phase
+        ~reidentify_with_bounds tcfg chamber p
+
+let uses_timeline_walk_in (tcfg : SRT.config) = function
+  | SRT.Quiet_0pk _ -> Option.is_some tcfg.target.timeline.timeline_buffer
+  | SRT.Chamber_1pk _ -> false
+
+let handoff_lead_ms tcfg anchor =
+  match anchor with
+  | SRT.Quiet_0pk q when uses_timeline_walk_in tcfg anchor ->
+      Float.max cfg.handoff_guard_ms
+        (cfg.countdown_ticks *. q.fitted_tick_seconds *. cfg.ms_per_s)
+  | _ -> cfg.handoff_guard_ms
+
+let run_final ~log ~wall_now_ms ~(on_phase : phase_cb) ~prepare_for_trigger
+    ~walk_in tcfg anchor (p : SRT.plan) () =
   let now = Effects.now () in
   log_planned_hit ~log tcfg p ~now;
   emit_waiting ~wall_now_ms ~on_phase p ~now;
-  let stop_ms = p.open_t_ms -. cfg.handoff_guard_ms in
+  let stop_ms = p.open_t_ms -. handoff_lead_ms tcfg anchor in
   wait_loop ~log ~target_adv:p.hit.advances ~stop_ms ~open_t_ms:p.open_t_ms
     ~last_lease:now ~last_ka:now ~last_log:now;
   on_phase ~phase:"Triggering"
@@ -225,49 +247,45 @@ let run_final ~log ~wall_now_ms ~(on_phase : phase_cb) ~prepare_for_trigger tcfg
   log
     (Printf.sprintf "Triggering adv=%d on the %s model." p.hit.advances
        (Bdsp_blink_rng.Static_trigger_model.to_string p.model));
-  prepare_for_trigger ();
-  Bdsp_blink_rng.Static_rng_trigger.run ~log tcfg
-    (Bdsp_blink_rng.Static_rng_trigger.Chamber_1pk anchor)
+  let ( let* ) = Result.bind in
+  let* () =
+    if uses_timeline_walk_in tcfg anchor then walk_in ()
+    else (
+      prepare_for_trigger ();
+      Ok ())
+  in
+  SRT.run ~log tcfg anchor
 
-let log_reset_fallback ~log ~error (p : Bdsp_blink_rng.Static_rng_trigger.plan)
-    =
+let log_reset_fallback ~log ~error (p : SRT.plan) =
   log
     (Printf.sprintf
        "No continuous confirm from this anchor (%s); waiting on the reset plan \
         for adv=%d until the final re-anchor."
        error p.hit.advances)
 
-(* A continuous plan needs both ends of the blink-phase window to agree, which
-   rarely holds far from the anchor. When the target is far enough to be
-   re-anchored anyway, wait on the reset model's plan for it; the confirm is
-   planned again on the continuous model from the final anchor. *)
-let far_reset_plan ~log ~error (tcfg : Bdsp_blink_rng.Static_rng_trigger.config)
-    (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor) =
-  let far (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
-    p.hit.advances - anchor.advances_to_last_blink > cfg.reanchor_min_advances
-  in
-  match
-    Bdsp_blink_rng.Static_rng_trigger.plan
-      (Final_press_plan.reset_config tcfg)
-      (Bdsp_blink_rng.Static_rng_trigger.Chamber_1pk anchor)
-  with
-  | Ok p when far p ->
+let far_chamber_reset ~log ~error tcfg chamber anchor =
+  match SRT.plan (Final_press_plan.reset_config tcfg) anchor with
+  | Ok p
+    when p.hit.advances
+         - chamber.Bdsp_blink_rng.In_chamber_reidentifier.advances_to_last_blink
+         > cfg.reanchor_min_advances ->
       log_reset_fallback ~log ~error p;
       Ok p
   | _ -> Error error
 
-let initial_plan ~log (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) anchor =
-  match
-    ( Bdsp_blink_rng.Static_rng_trigger.plan tcfg
-        (Bdsp_blink_rng.Static_rng_trigger.Chamber_1pk anchor),
-      tcfg.trigger_model )
-  with
+let far_reset_plan ~log ~error tcfg anchor =
+  match anchor with
+  | SRT.Quiet_0pk _ -> Error error
+  | SRT.Chamber_1pk chamber -> far_chamber_reset ~log ~error tcfg chamber anchor
+
+let initial_plan ~log (tcfg : SRT.config) anchor =
+  match (SRT.plan tcfg anchor, tcfg.trigger_model) with
   | Ok p, _ -> Ok p
   | Error error, Continuous -> far_reset_plan ~log ~error tcfg anchor
   | Error error, Reset -> Error error
 
 let run ~picture ~log ~wall_now_ms ~on_phase ~prepare_for_trigger
-    ~reidentify_with_bounds tcfg anchor =
+    ?(walk_in = fun () -> Ok ()) ~reidentify_with_bounds tcfg anchor =
   let ( let* ) = Result.bind in
   let* p0 = initial_plan ~log tcfg anchor in
   log_planned_hit ~log tcfg p0 ~now:(Effects.now ());
@@ -277,5 +295,5 @@ let run ~picture ~log ~wall_now_ms ~on_phase ~prepare_for_trigger
   in
   let probes = Bdsp_readers.Battle_detector.probes ~picture in
   Effects.with_probes probes
-    (run_final ~log ~wall_now_ms ~on_phase ~prepare_for_trigger tcfg_final
-       anchor_final p_final)
+    (run_final ~log ~wall_now_ms ~on_phase ~prepare_for_trigger ~walk_in
+       tcfg_final anchor_final p_final)

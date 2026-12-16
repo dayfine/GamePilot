@@ -483,7 +483,8 @@ let run_trigger_wait a first =
           ~wall_now_ms:(fun () -> 0)
           ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:reidentify (tcfg_for a.model) first)
+          ~reidentify_with_bounds:reidentify (tcfg_for a.model)
+          (SRT.Chamber_1pk first))
   in
   {
     result;

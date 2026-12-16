@@ -52,13 +52,18 @@ type game_steps = {
   recover_pedestal_seed :
     timeout_s:int -> (Pedestal_seed_finder.outcome, string) result;
   enter_chamber : unit -> (unit, string) result;
+  walk_in : unit -> (unit, string) result;
+  reidentify_quiet_0pk :
+    base_state:Bdsp_rng.Xorshift128.state ->
+    npcs:int ->
+    (Trigger.quiet_anchor, string) result;
   reidentify_in_chamber :
     base_state:Bdsp_rng.Xorshift128.state ->
     (Bdsp_blink_rng.In_chamber_reidentifier.anchor, string) result;
   trigger_encounter :
     on_phase:phase_update ->
     Trigger.config ->
-    Bdsp_blink_rng.In_chamber_reidentifier.anchor ->
+    Trigger.anchor ->
     (Trigger.outcome, string) result;
   detect_shiny : unit -> R.reading;
   soft_reset_to_pedestal : unit -> (unit, string) result;
@@ -107,67 +112,75 @@ let log_phase ~steps ~attempt ~opts ?target ?countdowns phase msg =
   steps.log (Printf.sprintf "[attempt %d/%d] %s" attempt opts.max_attempts msg)
 
 let ( let* ) = Result.bind
-
-(* The pre-chamber seed check: a seed with no match in [400..max_advance] is
-   dropped before the slate ([max_advance] is at most 3500, the old end). *)
 let precheck_min_advances = 400
-
-let no_early_hit max_advances =
-  Printf.sprintf "no matching shiny in adv=[%d..%d] (pre-chamber seed check)"
-    precheck_min_advances max_advances
 
 let check_seed_early_hit ~(opts : Opts.t) state =
   let searcher =
     E.searcher state opts.target.template ~tsv:0 ~synchronize_nature:None
   in
-  let accept = Opts.accept_pokemon opts.shiny in
   match
     E.scan ~stop_at_first:true searcher ~min_advances:precheck_min_advances
-      ~max_advances:opts.max_advance ~accept
+      ~max_advances:opts.max_advance
+      ~accept:(Opts.accept_pokemon opts.shiny)
   with
   | hit :: _ -> Ok hit
-  | [] -> Error (no_early_hit opts.max_advance)
+  | [] ->
+      Error
+        (Printf.sprintf
+           "no matching shiny in adv=[%d..%d] (pre-chamber seed check)"
+           precheck_min_advances opts.max_advance)
 
-let anchor_of_seed (seed : Pedestal_seed_finder.outcome) :
-    Bdsp_blink_rng.In_chamber_reidentifier.anchor =
-  {
-    base_state = seed.state;
-    anchor_time_ms = seed.anchor_time_ms;
-    advances_to_first_blink = 0;
-    advances_to_last_blink = seed.anchor_advance;
-    next_pokemon_blink_min_seconds = 0.0;
-    next_pokemon_blink_max_seconds = 0.0;
-    fitted_tick_seconds = seed.tick_seconds;
-    gaps = [];
-  }
+let anchor_of_seed (seed : Pedestal_seed_finder.outcome) : Trigger.anchor =
+  Trigger.Quiet_0pk
+    {
+      base_state = seed.state;
+      anchor_time_ms = seed.anchor_time_ms;
+      anchor_advance = seed.anchor_advance;
+      fitted_tick_seconds = seed.tick_seconds;
+      npcs = 1;
+    }
+
+let reidentify_chamber ~steps ~attempt ~opts ~base_state =
+  let* () = stop (steps.ready_eye Chamber) in
+  log_phase ~steps ~attempt ~opts "1PK anchor"
+    "Re-identifying 1PK advance anchor...";
+  Result.map
+    (fun a -> Trigger.Chamber_1pk a)
+    (miss (steps.reidentify_in_chamber ~base_state))
 
 let enter_and_reidentify ~steps ~attempt ~opts ~seed_hex
     (seed : Pedestal_seed_finder.outcome) (preview : E.hit) =
-  let msg =
-    Printf.sprintf
-      "Seed confirmed %s (%d blinks, %.1fs, tick=%.4fs; earliest hit adv=%d). \
-       Inserting slate..."
-      seed_hex seed.events seed.elapsed_seconds seed.tick_seconds
-      preview.advances
-  in
-  log_phase ~steps ~attempt ~opts "Enter chamber" msg;
+  log_phase ~steps ~attempt ~opts "Enter chamber"
+    (Printf.sprintf
+       "Seed confirmed %s (%d blinks, %.1fs, tick=%.4fs; earliest hit adv=%d). \
+        Inserting slate..."
+       seed_hex seed.events seed.elapsed_seconds seed.tick_seconds
+       preview.advances);
   let* () = miss (steps.enter_chamber ()) in
-  let* () = stop (steps.ready_eye Chamber) in
-  log_phase ~steps ~attempt ~opts "1PK anchor"
-    "Re-identifying in-chamber 1PK advance anchor...";
-  miss (steps.reidentify_in_chamber ~base_state:seed.state)
+  reidentify_chamber ~steps ~attempt ~opts ~base_state:seed.state
 
-let lock_in_place ~steps ~attempt ~opts ~seed_hex
+let acquire_standing ~steps ~attempt ~(opts : Opts.t) ~seed_hex
     (seed : Pedestal_seed_finder.outcome) (preview : E.hit) =
-  let msg =
-    Printf.sprintf
-      "Seed confirmed in place %s (%d blinks, %.1fs, tick=%.4fs; earliest hit \
-       adv=%d)."
-      seed_hex seed.events seed.elapsed_seconds seed.tick_seconds
-      preview.advances
-  in
-  log_phase ~steps ~attempt ~opts "Seed locked" msg;
-  Ok (anchor_of_seed seed)
+  log_phase ~steps ~attempt ~opts "Seed locked"
+    (Printf.sprintf
+       "Quiet seed confirmed %s (%d blinks, %.1fs, tick=%.4fs; earliest hit \
+        adv=%d)."
+       seed_hex seed.events seed.elapsed_seconds seed.tick_seconds
+       preview.advances);
+  match (opts.target.fallback, opts.target.timeline.timeline_buffer) with
+  | Bdsp_rng.Static_targets.Doorway_0pk_reidentify { npcs }, _ ->
+      log_phase ~steps ~attempt ~opts "Walk in" "Walking to room doorway...";
+      let* () = miss (steps.walk_in ()) in
+      log_phase ~steps ~attempt ~opts "0PK doorway"
+        (Printf.sprintf "Re-identifying 0PK doorway anchor (npcs=%d)..." npcs);
+      Result.map
+        (fun q -> Trigger.Quiet_0pk q)
+        (miss (steps.reidentify_quiet_0pk ~base_state:seed.state ~npcs))
+  | Bdsp_rng.Static_targets.Reidentify_1pk, None ->
+      log_phase ~steps ~attempt ~opts "Walk in" "Walking to legendary...";
+      let* () = miss (steps.walk_in ()) in
+      reidentify_chamber ~steps ~attempt ~opts ~base_state:seed.state
+  | _ -> Ok (anchor_of_seed seed)
 
 let acquire_anchor ~steps ~attempt ~(opts : Opts.t) =
   steps.freeze_player ();
@@ -181,7 +194,7 @@ let acquire_anchor ~steps ~attempt ~(opts : Opts.t) =
   | Bdsp_rng.Static_targets.Ramanas_slate_chamber ->
       enter_and_reidentify ~steps ~attempt ~opts ~seed_hex seed preview
   | Bdsp_rng.Static_targets.Standing_at_encounter ->
-      lock_in_place ~steps ~attempt ~opts ~seed_hex seed preview
+      acquire_standing ~steps ~attempt ~opts ~seed_hex seed preview
 
 let classify_battle ~log ~(opts : Opts.t) ~base_state hit (reading : R.reading)
     =
@@ -204,29 +217,25 @@ let log_triggered ~steps ~attempt ~opts (trig : Trigger.outcome) =
         (Printf.sprintf "[attempt %d/%d] %s" attempt opts.Opts.max_attempts line))
     (Trigger_report.confirm_models opts trig.plan)
 
+let anchor_base_state = function
+  | Trigger.Quiet_0pk q -> q.base_state
+  | Trigger.Chamber_1pk a -> a.base_state
+
+let attempt_body ~steps ~attempt ~(opts : Opts.t) =
+  let* anchor = acquire_anchor ~steps ~attempt ~opts in
+  let species = opts.target.template.species in
+  let line = Trigger_report.anchor_locked ~species anchor in
+  steps.log (Printf.sprintf "[attempt %d/%d] %s" attempt opts.max_attempts line);
+  let on_phase = show_phase ~steps ~attempt ~opts in
+  let tcfg = trigger_config_of_options opts in
+  let* trig = miss (steps.trigger_encounter ~on_phase tcfg anchor) in
+  log_triggered ~steps ~attempt ~opts trig;
+  Ok (anchor_base_state anchor, trig.plan.hit, steps.detect_shiny ())
+
 let run_attempt ~steps ~attempt ~(opts : Opts.t) =
   log_phase ~steps ~attempt ~opts "0PK seed"
     "Freezing player and recovering 128-bit seed from player eye blinks...";
-  let res =
-    let* anchor = acquire_anchor ~steps ~attempt ~opts in
-    let on_phase = show_phase ~steps ~attempt ~opts in
-    steps.log
-      (Printf.sprintf
-         "[attempt %d/%d] Anchor locked at adv=%d (tick=%.4fs, \
-          pk_phase=[%.2f..%.2f]s). Scheduling %s encounter..."
-         attempt opts.max_attempts anchor.advances_to_last_blink
-         anchor.fitted_tick_seconds anchor.next_pokemon_blink_min_seconds
-         anchor.next_pokemon_blink_max_seconds opts.target.template.species);
-    let* trig =
-      miss
-        (steps.trigger_encounter ~on_phase
-           (trigger_config_of_options opts)
-           anchor)
-    in
-    log_triggered ~steps ~attempt ~opts trig;
-    Ok (anchor.base_state, trig.plan.hit, steps.detect_shiny ())
-  in
-  match res with
+  match attempt_body ~steps ~attempt ~opts with
   | Error (Miss e) -> Retry e
   | Error (Stop_hunt e) -> Stop e
   | Ok (base_state, hit, reading) ->
@@ -239,7 +248,7 @@ let retry_after_miss ~steps ~attempt ~(opts : Opts.t) ~reason next =
     Exhausted { attempts = attempt; last_reason = reason }
   else (
     log_phase ~steps ~attempt ~opts "Soft reset"
-      "Soft-resetting via Switch HOME back to empty pedestal...";
+      "Soft-resetting via Switch HOME back to saved spot...";
     match steps.soft_reset_to_pedestal () with
     | Ok () -> next (attempt + 1)
     | Error e ->
@@ -252,22 +261,24 @@ let stop_hunt ~steps ~attempt ~(opts : Opts.t) reason =
        reason);
   Exhausted { attempts = attempt; last_reason = reason }
 
+let handle_attempt ~steps ~attempt ~opts ~loop = function
+  | Hit (hit, reading) ->
+      log_phase ~steps ~attempt ~opts ~target:(format_target hit) "Shiny found"
+        ("SHINY CONFIRMED! " ^ R.format_reading reading
+       ^ " — parked on battle screen ready for capture.");
+      Shiny_found { attempt; hit; reading }
+  | Calibrate (advance, reading) ->
+      log_phase ~steps ~attempt ~opts "calibration"
+        "Parked on the battle screen for a calibration catch.";
+      Calibration_battle { attempt; advance; reading }
+  | Retry reason -> retry_after_miss ~steps ~attempt ~opts ~reason loop
+  | Stop reason -> stop_hunt ~steps ~attempt ~opts reason
+
 let run ~steps (opts : Opts.t) =
   steps.log ("Starting bdsp.static_rng: " ^ Opts.format_summary opts);
   let rec loop attempt =
-    match run_attempt ~steps ~attempt ~opts with
-    | Hit (hit, reading) ->
-        log_phase ~steps ~attempt ~opts ~target:(format_target hit)
-          "Shiny found"
-          ("SHINY CONFIRMED! " ^ R.format_reading reading
-         ^ " — parked on battle screen ready for capture.");
-        Shiny_found { attempt; hit; reading }
-    | Calibrate (advance, reading) ->
-        log_phase ~steps ~attempt ~opts "calibration"
-          "Parked on the battle screen for a calibration catch.";
-        Calibration_battle { attempt; advance; reading }
-    | Retry reason -> retry_after_miss ~steps ~attempt ~opts ~reason loop
-    | Stop reason -> stop_hunt ~steps ~attempt ~opts reason
+    handle_attempt ~steps ~attempt ~opts ~loop
+      (run_attempt ~steps ~attempt ~opts)
   in
   if not opts.reload_save then loop 1
   else (
@@ -276,25 +287,10 @@ let run ~steps (opts : Opts.t) =
     | Ok () -> loop 1
     | Error reason -> Exhausted { attempts = 0; last_reason = reason })
 
-let format_found (opts : Opts.t) attempt (hit : E.hit) reading =
-  Printf.sprintf "bdsp.static_rng: SHINY %s on attempt %d/%d (adv=%d, %s, %s)"
-    opts.target.template.species attempt opts.max_attempts hit.advances
-    (E.nature_name hit.pokemon.nature)
-    (R.format_reading reading)
-
-let format_exhausted (opts : Opts.t) attempts last_reason =
-  Printf.sprintf "bdsp.static_rng: no shiny %s after %d attempt(s) (%s)"
-    opts.target.template.species attempts last_reason
-
-let format_calibration (opts : Opts.t) attempt advance reading =
-  Printf.sprintf
-    "bdsp.static_rng: %s calibration battle on attempt %d (aimed at adv=%d, %s)"
-    opts.target.template.species attempt advance (R.format_reading reading)
-
 let outcome_to_result (opts : Opts.t) = function
   | Shiny_found { attempt; hit; reading } ->
-      (true, format_found opts attempt hit reading)
+      (true, Trigger_report.found opts attempt hit reading)
   | Calibration_battle { attempt; advance; reading } ->
-      (true, format_calibration opts attempt advance reading)
+      (true, Trigger_report.calibration opts attempt advance reading)
   | Exhausted { attempts; last_reason } ->
-      (false, format_exhausted opts attempts last_reason)
+      (false, Trigger_report.exhausted opts attempts last_reason)
