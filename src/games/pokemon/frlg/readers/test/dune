@@ -245,3 +245,13 @@
   gamepilot.effects
   gamepilot.frlg_readers
   image_probe_fixtures))
+
+(test
+ (name test_trade_center)
+ (modules test_trade_center)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.frlg_readers))

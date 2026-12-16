@@ -69,3 +69,17 @@ val run :
 (** Runs the full 3-phase link-trade state machine across [left] and [right]
     according to [plan]. Any failure on either console cancels the sibling via
     [Fail_fast] and barrier poisoning. *)
+
+val run_with_runner :
+  ?log:Multi_console.Coord_log.recorder ->
+  ?timeouts:timeouts ->
+  ?lease_interval_s:float ->
+  run_parallel:
+    ((scope:Multi_console.Scope.t -> slot:string -> (int, string) result) ->
+    int Multi_console.slot_result list) ->
+  steps_for_slot:(string -> game_steps) ->
+  Trade_plan.t ->
+  (summary, string) result
+(** Runs the link-trade state machine using a caller-provided parallel runner
+    (such as {!Multi_console_run.run_phase}) so each slot executes inside its
+    own session effect handler. *)
