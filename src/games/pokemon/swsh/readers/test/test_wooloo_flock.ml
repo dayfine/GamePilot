@@ -1,20 +1,34 @@
-(* Wooloo_flock on frames of Turffield's Gym mission (images/wooloo/): the
-   flock at the start, by the left wall, bunched at the mat, one Wooloo by the
-   wall, a walk through the flock, the mat with no Wooloo before and after the
-   bales fall, sixteen on the mat with the board near, far and the camera
-   zoomed in, and the player at the south wall by the bucket. fixtures/wooloo.probes.jsonl is probe_images output
-   (regen_fixture.sh); fixtures/wooloo.shifted.probes.jsonl holds every frame
-   at brightness x0.9 and x1.1, each channel +-12 and in grey 10 levels
+(* Wooloo_flock on frames of Turffield's Gym mission (scenes/wooloo, probed into
+   fixtures/scenes.probes.jsonl): the flock at the start, by the left wall,
+   bunched at the mat, one Wooloo by the wall, a walk through the flock, the mat
+   with no Wooloo before and after the bales fall, sixteen on the mat with the
+   board near, far and the camera zoomed in, and the player at the south wall by
+   the bucket. fixtures/wooloo.shifted.probes.jsonl holds every frame at
+   brightness x0.9 and x1.1, each channel +-12 and in grey 10 levels
    (dev/reader_fixtures/shift_frame.py), and each must find the same wool. The
    test prints the headroom of the reader's thresholds. *)
 
 open OUnit2
 open Matchers
 open Swsh_readers
+module Scenes = Reader_test_scenes
 
 let measurements probes : Effects.measurements = { seq = 0; t_ms = 0.; probes }
 let fixture name = Image_probe_fixtures.read_image_probes name
-let clean = fixture "fixtures/wooloo.probes.jsonl"
+
+let load_scenes () =
+  match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> assert_failure msg
+
+let scenes = load_scenes ()
+let theme_frames = (Scenes.theme_frames ~theme:"wooloo" scenes).in_theme
+
+let clean =
+  List.map
+    (fun (f : Scenes.scene_frame) -> (f.name ^ ".jpg", f.probes))
+    theme_frames
+
 let shifted = fixture "fixtures/wooloo.shifted.probes.jsonl"
 
 (* The wool blobs of each frame, counted by eye on the frames with the boxes
@@ -193,9 +207,28 @@ let test_named_kinds _ =
     mat_pictures
 
 let test_every_frame_counted _ =
-  assert_that
-    (List.sort compare (List.map fst clean))
-    (equal_to (List.sort compare (List.map fst counts)))
+  let expected =
+    List.map
+      (fun (image, count) -> (Filename.remove_extension image, count))
+      counts
+  in
+  let check (frame : Scenes.scene_frame) want =
+    let blobs = read frame.probes in
+    let got = List.length blobs in
+    if got <> want then
+      Error (Printf.sprintf "expected %d wool blobs, got %d" want got)
+    else
+      match
+        List.find_opt (covered blobs) (labelled not_wool (frame.name ^ ".jpg"))
+      with
+      | Some (x, y) -> Error (Printf.sprintf "(%.0f, %.0f) is not wool" x y)
+      | None -> Ok ()
+  in
+  match Scenes.check_theme ~theme:"wooloo" ~frames:scenes ~expected ~check with
+  | Ok () -> ()
+  | Error errs ->
+      assert_failure
+        (String.concat "\n" (List.map Scenes.format_theme_error errs))
 
 (* Each measure over its threshold, worst over the blobs kept (all frames,
    the board's parts left out) and nearest over the blobs dropped that fail

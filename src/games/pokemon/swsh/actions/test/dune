@@ -6,7 +6,7 @@
   test_wooloo_push
   test_wooloo_progress
   test_wooloo_herd)
- (deps ../../readers/test/fixtures/wooloo.probes.jsonl)
+ (deps ../../readers/test/fixtures/scenes.probes.jsonl)
  (libraries
   ounit2
   matchers
