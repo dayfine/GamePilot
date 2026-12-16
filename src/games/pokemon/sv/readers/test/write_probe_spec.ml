@@ -343,6 +343,7 @@ let () =
       print academy_place_list_violet_probes
   | [| _; "alert-mark" |] ->
       print (Sv_readers.Alert_mark.probes ~picture:native)
+  | [| _; "item-beam" |] -> print (Sv_readers.Item_beam.probes ~picture:native)
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->
@@ -363,4 +364,4 @@ let () =
          battle-bag | battle-bag-party | orthworm | main-menu | wild-ball | \
          battle-bag-icons | mart | talk-menu | next-pokemon-prompt | \
          dialog-box | blackout | gym-icon | esp-training | box-screen | \
-         corridor | academy-place-list | alert-mark"
+         corridor | academy-place-list | alert-mark | item-beam"
