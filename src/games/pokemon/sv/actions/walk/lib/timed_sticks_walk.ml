@@ -10,13 +10,14 @@ let blind steps moves =
 
 (* A leg that meets no dialog: one that cuts it is a fall's warp back (or a
    talk the plan does not know), so the leg fails instead of counting as done. *)
+let unexpected_dialog failed =
+  failed "unexpected_dialog"
+    "a dialog cut the timed sticks: a fall's warp back, or a talk the plan \
+     does not expect."
+
 let no_talk ~failed check () =
   match check () with
-  | Ok Map_walk.Talk_started ->
-      Error
-        (failed "unexpected_dialog"
-           "a dialog cut the timed sticks: a fall's warp back, or a talk the \
-            plan does not expect.")
+  | Ok Map_walk.Talk_started -> Error (unexpected_dialog failed)
   | r -> r
 
 let berth steps ~name ~by ~until ~wild ~lanes ~no_dialog ?follow () =

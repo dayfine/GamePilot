@@ -1,0 +1,146 @@
+module Walk = Sv_rules.Walk_args
+module Taps = Walk_camera_taps
+module Input = Sv_actions.Story_input
+
+type seen = {
+  pokemon : Sv_readers.Meadow_pokemon.sighting list;
+  landmark : Camera_aim.sighting list;
+  ground : Sv_readers.Ground_ahead.t option;
+  marks : Sv_readers.Alert_mark.mark list;
+}
+
+(* A turn is held at least this long: a sighting that flickers must not make
+   the stick flutter. *)
+let min_turn_ms = 300.
+
+(* A stick this small is a pause in the recording: nothing is run at. *)
+let still = 0.2
+
+type tap = Taps.tap
+type follow = Taps.follow
+
+type state = {
+  berth : Wide_berth.t;
+  alert : Alert_escape.t;
+  deg : float;
+  battles : int;
+  tail_left : int;
+  tail : bool;
+  tap : tap option;
+  tap_ready_at : float;
+  blind_until : float;
+  fled_at : float option;
+}
+
+type setup = { avoid : bool; lanes : bool; rim : float; follow : follow option }
+
+let turned_move deg (m : Walk.stick_move) =
+  let x, y = Wide_berth.turned deg (m.x, m.y) in
+  { m with x; y }
+
+(* The stick the recording holds [ms] into the moves. *)
+let rec stick_at ~ms = function
+  | [] -> (0., 0.)
+  | (m : Walk.stick_move) :: rest ->
+      if ms < m.hold_ms then (m.x, m.y) else stick_at ~ms:(ms - m.hold_ms) rest
+
+let pokemon_along stick sightings =
+  if Float.hypot (fst stick) (snd stick) < still then []
+  else
+    List.filter_map Wide_berth.ground_position sightings
+    |> List.map (Wide_berth.along ~stick)
+
+let presses deg rest =
+  List.filter_map
+    (fun m -> Input.stick_move_press ~release_ms:0 (turned_move deg m))
+    rest
+
+(* What a batch's frames add up to: the walk's place off its line, and the
+   turn the last frame asked for. *)
+type watch = {
+  mutable berth : Wide_berth.t;
+  mutable alert : Alert_escape.t;
+  mutable seen_at : float;
+  mutable want : float;
+  mutable tap : tap option;
+  mutable ground : Sv_readers.Ground_ahead.t option;
+}
+
+(* After a flee the Pokémon fled from stands by the player still, and comes
+   again: the turn that clears the nearest one in the first frames, within
+   this many seconds of running, is held as from one that shows a "!". *)
+let fled_look_ms = 500.
+let beside_s = 2.5
+
+let fled_from (state : state) ~t_ms pokemon =
+  match (state.fled_at, Wide_berth.nearest pokemon) with
+  | Some at, Some p
+    when t_ms -. at <= fled_look_ms && Float.hypot p.ahead p.side <= beside_s ->
+      Wide_berth.clear_of p
+  | _ -> 0.
+
+let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
+  let held = state.deg and off_line = Wide_berth.off_line w.berth in
+  let alert =
+    Alert_escape.noticed w.alert ~t_ms ~stick ~held ~off_line seen.marks
+  in
+  let deg = fled_from state ~t_ms (pokemon_along stick seen.pokemon) in
+  if deg <> 0. && not (Alert_escape.fleeing alert ~t_ms) then
+    Alert_escape.turned alert ~t_ms ~deg
+  else alert
+
+(* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
+   for another turn. *)
+(* The turn the frame's ground or Pokémon ask for. While the camera swings a
+   sighting's place is not the line's. *)
+let read_frame setup w ~(state : state) ~t_ms ~stick (seen : seen) =
+  let blind = t_ms < state.blind_until in
+  match seen.ground with
+  | Some g when setup.lanes ->
+      if not blind then (
+        w.ground <- Some g;
+        w.want <- Ground_lanes.turn w.berth ~rim:setup.rim ~held:state.deg g)
+  | _ when setup.avoid && not blind ->
+      let pokemon = pokemon_along stick seen.pokemon in
+      w.berth <- Wide_berth.seen w.berth pokemon;
+      w.want <- Wide_berth.turn w.berth pokemon
+  | _ -> ()
+
+let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
+  match setup.follow with
+  | Some f when t_ms >= state.tap_ready_at ->
+      w.tap <- Taps.tap_for f seen.landmark
+  | _ -> ()
+
+(* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
+   for another turn. *)
+let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
+  let deg = state.deg in
+  w.berth <- Wide_berth.moved w.berth ~dt_ms:(t_ms -. w.seen_at) ~deg;
+  w.seen_at <- t_ms;
+  let stick = stick_at ~ms:(int_of_float (t_ms -. start)) rest in
+  read_frame setup w ~state ~t_ms ~stick seen;
+  w.alert <- noticed w ~state ~t_ms ~stick seen;
+  w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
+  follow_tap setup w ~state ~t_ms seen;
+  let at_once = Alert_escape.fleeing w.alert ~t_ms in
+  (w.want <> deg && (at_once || t_ms -. start >= min_turn_ms))
+  || Option.is_some w.tap
+
+let shares row =
+  String.concat " " (List.map (Printf.sprintf "%.2f") (Array.to_list row))
+
+let ground_text = function
+  | Some (g : Sv_readers.Ground_ahead.t) ->
+      Printf.sprintf " Not grass near [%s], far [%s]." (shares g.near)
+        (shares g.far)
+  | None -> ""
+
+let turn_text w ~left ~at_ms =
+  Printf.sprintf "wide berth: %s %.0f deg (%.1f s off the line), %d ms left.%s"
+    (if Alert_escape.fleeing w.alert ~t_ms:at_ms then
+       "a Pokémon noticed us, running from it at"
+     else "turning")
+    w.want
+    (Wide_berth.off_line w.berth)
+    left (ground_text w.ground)

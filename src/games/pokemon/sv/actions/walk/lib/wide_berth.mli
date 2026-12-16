@@ -5,16 +5,14 @@
     Distances are seconds of running; a turn is in degrees, positive to the
     right of where the walk's stick points. *)
 
-type pokemon = {
+type pokemon = Meadow_camera.pokemon = {
   ahead : float;  (** along the camera's view from the player *)
   side : float;  (** to the right of it *)
 }
 (** Where a Pokémon stands on the ground, from the player. *)
 
 val ground_position : Sv_readers.Meadow_pokemon.sighting -> pokemon option
-(** Where a sighting stands, by the walking camera (pitched down so the player's
-    feet sit four fifths down the frame). [None] at or above the horizon. Good
-    to about a tenth within 4 seconds ahead; farther it only orders them. *)
+(** {!Meadow_camera.ground_position}. *)
 
 type t
 (** How far to the side the walk has been turned off its line so far. *)

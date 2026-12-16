@@ -130,23 +130,16 @@ let template_watch ~picture (landmark : Camera_aim.landmark) =
 
 (* The station's huts are followed by colour: one sighting, as wide as the
    landmark's template and as sure as a match can be. *)
+let huts_sighting ~width_px x : Camera_aim.sighting =
+  { scale = 1.; left_px = x - (width_px / 2); width_px; score = 1. }
+
 let huts_watch ~picture ~width_px : Switch.Landmark_aim.watch =
   let module Huts = Sv_readers.Station_huts in
   {
     probes = Huts.probes ~picture;
     read =
       (fun m ->
-        match Huts.centre_x m with
-        | Some x ->
-            [
-              {
-                Camera_aim.scale = 1.;
-                left_px = x - (width_px / 2);
-                width_px;
-                score = 1.;
-              };
-            ]
-        | None -> []);
+        Option.to_list (Option.map (huts_sighting ~width_px) (Huts.centre_x m)));
   }
 
 (* The station huts' template as it is in the repo. *)
