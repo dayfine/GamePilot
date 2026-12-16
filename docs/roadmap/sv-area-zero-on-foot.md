@@ -1,0 +1,97 @@
+# SV Area Zero on foot: issue log, lessons, design calls
+
+The running record for SV AutoStory's walk from Research Station 1 to Station 2 in Area Zero
+(Scarlet first; both games are saved inside Station 1). Update it after every console batch
+and every simulator result, so the next session starts from here and not from memory.
+Wild Pokémon avoidance has its own plan in [sv-wild-pokemon-avoidance.md](sv-wild-pokemon-avoidance.md)
+and design in [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoidance.md).
+
+## Where it stands (2026-12-16)
+
+- No program run has reached Station 2. The furthest is the rock spot under the big tree
+  (about a third of the way), in 3 of about 35 runs.
+- Route: the user's simplified plane route `station-1-to-2-simple` (#1792): door → past the
+  slab → the grey rock under the big tree, with an item's red beam on the rock's right →
+  one long leg to Station 2. "Doesn't need to literally be 3 straight lines."
+- Simulator, plan 99.57 (goal walk), 50 seeds: 50/50 with no battle, 40/50 with a battle
+  push. The bar is 45/50 (90%). These numbers are not yet realistic (issue S1).
+- Console, plan 99.57: 0 of 3 arrived (rock face, battles near the door, too far right).
+
+## Open issues
+
+| # | Issue | Evidence | Status |
+|---|---|---|---|
+| S1 | The simulator does not reproduce the console: it takes the map's leg angles as true, rocks do not block movement, taps turn as the walk assumes | sim 50/50 without battles while console 0/3 | building: sim must reproduce 99.57 runs 1 and 4 and 99.47's arrivals before any rate counts |
+| H1 | The map's leg angles are only good to 20–30°: they depend on the hand drive's camera turn rate (55–70°/s), which is known only roughly | re-derived legs move by up to 28° between plausible rates | building: per-leg heading shots cut from 99.47 run 2 |
+| H2 | 99.57 run 4 went 25–30° right of the drive on the past-slab → rim-boulder leg | frame match against the drive, stick angle subtracted | waits on H1 |
+| H3 | Camera taps turn 0.094–0.102°/ms; the walk assumes 0.085 | standing tap measurements; run 4's camera ended 14° left of commanded | measured; the walk's value is unchanged until H1 lands |
+| B1 | After a battle the walk does not know where it is | battle pushes of 1–3 s; runs end lost | building: re-fix by landmark bearings, aim at the next route point, reset the time limit to the remaining distance |
+| B2 | Battles before the goal walk (near the door) break the earlier alignment step | 99.57 testing-3 failed `landmark_not_seen` at the lone tree | open |
+| A1 | Dodges have no side preference beyond "away from the Pokémon"; with the herd on the left and the goal on the left, every dodge pushes away from the goal | 99.57 run 4: all dodges right | building: prefer the goal's side when there is room, never toward a rock |
+| A2 | The "!" escape turn is uncapped and ignores rocks | run 4 ran +21° at 29.9 s | building: cap at 45°, turn away from hazards |
+| A3 | Ledges and drops: the walk fell off the rim | 99.55 run 3 | reader built (`Ground_ahead`, #1804); wiring pending |
+| P1 | Some Pokémon are missed: the one on our line in 99.32 was never boxed | sightings replay | reader tuned; flyers and shade remain weak |
+| R1 | A second daemon starts about 1 s after each run on the same run folder and empties `wire.jsonl` | blank input logs on 99.55 runs | open |
+
+## Lessons
+
+- **Stopping on a reference shot needs shots from the approach.** Shots taken from the parked
+  pose never matched on the way in (99.55: no frame above 16 inliers, and those were the HUD).
+- **Late readings make a stop overshoot and a steer swing.** Reference readings arrive about
+  0.8 s late. Steering that tapped again on an old reading swung ±20° (99.56). Fix: one tap,
+  wait for a fresh reading past the settle time, half the error, a 5° deadband, a 15° cap.
+  The walk-in now goes in 400 ms steps and checks a fresh reading standing still.
+- **Uploading big reference images stalled the walk for 4–14 s** while its clock ran.
+  The daemon now reads 64 KiB at a time, and a batch's clock starts when its sticks go out.
+- **Matching against the hand drive's frames cannot steer.** The user weaves and taps the
+  camera while driving, so the drive's heading is noisy (false alarms of 17–82° on a run
+  that arrived) and the position along the route is good only to 3–5 s.
+- **Dead reckoning alone drifts.** After every dodge the walk called itself "0.0 s off" with
+  nothing on screen to confirm it. Something seen (a reference shot, a landmark bearing) has
+  to close the loop.
+- **Many short walks drift more than one long walk.** 99.50–99.53 split 99.47's single walk
+  into five and none arrived.
+- **macOS Camera permission follows the binary's path as well as its signature.** Each
+  worktree's daemon build prompted again. Console runs now use one installed, signed copy.
+  Any step that can raise a macOS prompt runs under a 60 s limit and notifies the user.
+
+## Design calls (the user's)
+
+- Avoidance is always on for moving legs; relying on no encounter is too fragile.
+- Two ways to survive battles, ideally both: avoidance good enough that the planned route
+  works, and landmarks to re-fix the position after a battle push. The camera can turn
+  during a battle to look for them before choosing Run.
+- Turns to avoid should be small (15–30°, not 60–90°), and the walk must return to its line
+  without overshooting it. Without collisions, position from the inputs should be exact:
+  it is merging vectors.
+- Ignore humans. Parallel with a Pokémon → take the other side and let it pass. "!" means it
+  will charge: run away from it.
+- Keep the camera low enough to see the ground ahead.
+- No learned detector (YOLO) for Area Zero: readers are colour and geometry.
+- Hand drives are guidance, read together with their frames; each segment is proven before
+  the next is added.
+- Fail it in the simulator first, then fix it there, then the console. No point playing on
+  the console while the parts are weak.
+- Don't save at the rock spot; save only at Station 2 after 3 arrivals in a row.
+
+## How a change is evaluated
+
+1. **Simulator fidelity first.** The simulator must reproduce known console outcomes before
+   its arrival rate counts: 99.56's old-rule swing, 99.57 run 1 stuck on the rock face, 99.57
+   run 4 ending right of the spot, 99.47's arrivals.
+2. **Simulator bar.** 45 of 50 seeds (90%) arrive, with and without a battle push, with leg
+   angle error, tap over-turn and 0.8 s reading lag modelled.
+3. **Offline replay** on recorded console runs for every new reading (hold one run out).
+4. **Console:** three runs in a row without saving; each run graded on the map (walked path
+   against the planned one).
+
+## Run log
+
+| Plan | What it tried | Console result |
+|---|---|---|
+| 99.47 | the user's sticks replayed, avoidance off | testing-2 and testing-4 reached the rock spot |
+| 99.50–99.53 | split walks, trunk-and-rock search | none arrived (99.53: 0 of 3, all against rock walls) |
+| 99.54 | one walk with avoidance, then search | run 1 walked past the target |
+| 99.55 | stop on parked-pose reference shots | 0 of 3 (stall, never matched, fell) |
+| 99.56 | steer by reference shots | swung ±20°, stopped |
+| 99.57 | goal walk along plane route points | 0 of 3 (rock face; battles at the door; too far right) |
