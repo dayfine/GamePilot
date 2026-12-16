@@ -79,6 +79,16 @@ let enter_chamber () =
   freeze_player ();
   Ok ()
 
+let walk_in () =
+  dismiss_dialog ();
+  Bdsp_actions.Overworld_actions.turn North;
+  submit_presses
+    [
+      Wire.press ~hold_ms:timings.walk_up_ms
+        ~cooldown_ms:timings.walk_cooldown_ms [ Wire.Up ];
+    ];
+  Ok ()
+
 let prepare_for_trigger () =
   dismiss_dialog ();
   Bdsp_actions.Overworld_actions.turn North
@@ -129,6 +139,12 @@ let reidentify_once ~picture ~base_state target =
 let reidentify_in_chamber ~picture ~eye ~base_state =
   Result.bind (ETC.target eye) (reidentify_once ~picture ~base_state)
 
+let reidentify_quiet_0pk ~picture ~eye ~base_state ~npcs =
+  Result.bind (ETC.target eye) (fun target ->
+      Pedestal_seed_finder.reidentify_0pk ~picture ~target ~base_state ~npcs
+        ~search_min:reid_cfg.search_min ~search_max:reid_cfg.search_max
+        ~threshold:reid_cfg.threshold)
+
 type frame_capture = { count : int; interval_s : int; ms_per_s : int }
 
 let post_intro_frames = { count = 15; interval_s = 2; ms_per_s = 1000 }
@@ -175,17 +191,27 @@ let detect_shiny ~picture ~frame_dir ~species () =
   capture_post_intro_frames ~picture ~frame_dir ();
   reading
 
-let trigger_with ~picture ~on_phase cfg
-    (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor) target =
+let trigger_with ~picture ~on_phase ~reidentify_with_bounds cfg anchor =
   Trigger_wait.run ~picture ~log:log_line ~wall_now_ms:Run_record.now_ms
-    ~on_phase ~prepare_for_trigger
-    ~reidentify_with_bounds:
-      (reidentify_with_bounds ~picture ~target ~base_state:anchor.base_state)
-    cfg anchor
+    ~on_phase ~prepare_for_trigger ~walk_in ~reidentify_with_bounds cfg anchor
+
+let no_reid_0pk ~search_min:_ ~search_max:_ ~timeout_seconds:_ _ =
+  Error "unexpected 1PK re-anchor on 0PK anchor"
+
+let trigger_chamber ~picture ~on_phase ~base_state cfg anchor target =
+  let reidentify_with_bounds =
+    reidentify_with_bounds ~picture ~target ~base_state
+  in
+  trigger_with ~picture ~on_phase ~reidentify_with_bounds cfg anchor
 
 let trigger_encounter ~picture ~chamber_eye ~on_phase cfg anchor =
-  Result.bind (ETC.target chamber_eye)
-    (trigger_with ~picture ~on_phase cfg anchor)
+  match anchor with
+  | Bdsp_blink_rng.Static_rng_trigger.Quiet_0pk _ ->
+      trigger_with ~picture ~on_phase ~reidentify_with_bounds:no_reid_0pk cfg
+        anchor
+  | Bdsp_blink_rng.Static_rng_trigger.Chamber_1pk a ->
+      Result.bind (ETC.target chamber_eye)
+        (trigger_chamber ~picture ~on_phase ~base_state:a.base_state cfg anchor)
 
 let live_game_steps ~picture ~frame_dir ~species ~pedestal_eye ~chamber_eye :
     WF.game_steps =
@@ -203,6 +229,8 @@ let live_game_steps ~picture ~frame_dir ~species ~pedestal_eye ~chamber_eye :
         Result.map ignore (ETC.target eye));
     recover_pedestal_seed = recover_pedestal_seed ~picture ~eye:pedestal_eye;
     enter_chamber;
+    walk_in;
+    reidentify_quiet_0pk = reidentify_quiet_0pk ~picture ~eye:pedestal_eye;
     reidentify_in_chamber = reidentify_in_chamber ~picture ~eye:chamber_eye;
     trigger_encounter = trigger_encounter ~picture ~chamber_eye;
     detect_shiny = detect_shiny ~picture ~frame_dir ~species;

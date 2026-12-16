@@ -35,3 +35,37 @@ let format_counts (opts : Opts.t) (plan : Trigger.plan)
 
 let confirm_models opts (plan : Trigger.plan) =
   Option.map (format_counts opts plan) plan.confirm_counts
+
+let format_chamber_anchor ~species
+    (a : Bdsp_blink_rng.In_chamber_reidentifier.anchor) =
+  Printf.sprintf
+    "Anchor locked at adv=%d (tick=%.4fs, pk_phase=[%.2f..%.2f]s). Scheduling \
+     %s encounter..."
+    a.advances_to_last_blink a.fitted_tick_seconds
+    a.next_pokemon_blink_min_seconds a.next_pokemon_blink_max_seconds species
+
+let format_quiet_anchor ~species (q : Trigger.quiet_anchor) =
+  Printf.sprintf
+    "Quiet 0PK anchor locked at adv=%d (tick=%.4fs, npcs=%d). Scheduling %s \
+     encounter..."
+    q.anchor_advance q.fitted_tick_seconds q.npcs species
+
+let anchor_locked ~species = function
+  | Trigger.Chamber_1pk a -> format_chamber_anchor ~species a
+  | Trigger.Quiet_0pk q -> format_quiet_anchor ~species q
+
+let found (opts : Opts.t) attempt (hit : E.hit) reading =
+  Printf.sprintf "bdsp.static_rng: SHINY %s on attempt %d/%d (adv=%d, %s, %s)"
+    opts.target.template.species attempt opts.max_attempts hit.advances
+    (E.nature_name hit.pokemon.nature)
+    (Bdsp_readers.Shiny_encounter_reader.format_reading reading)
+
+let calibration (opts : Opts.t) attempt advance reading =
+  Printf.sprintf
+    "bdsp.static_rng: %s calibration battle on attempt %d (aimed at adv=%d, %s)"
+    opts.target.template.species attempt advance
+    (Bdsp_readers.Shiny_encounter_reader.format_reading reading)
+
+let exhausted (opts : Opts.t) attempts last_reason =
+  Printf.sprintf "bdsp.static_rng: no shiny %s after %d attempt(s) (%s)"
+    opts.target.template.species attempts last_reason
