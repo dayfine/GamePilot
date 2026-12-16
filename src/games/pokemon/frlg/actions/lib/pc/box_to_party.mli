@@ -41,10 +41,9 @@ val run :
   request ->
   (string list, Pokemon_engine.Failure.cause) result
 (** One Pokémon per pick into the party, the PC closed after: the species taken.
-    Fails, nothing held, as [box_one_unread] (no Stars box), [party_full],
-    [no_withdraw_match], [withdraw_slot_mismatch] (a named slot shows another
-    species, none, or one holding an item a pick of nothing held refuses; the PC
-    closed, that slot untouched) or {!Move_pokemon}'s causes. *)
+    Fails, nothing held, as [box_one_unread], [party_full], [no_withdraw_match],
+    [withdraw_slot_mismatch] (a named slot not as asked, left untouched) or
+    {!Move_pokemon}'s causes. *)
 
 val withdraw :
   log:(string -> unit) ->

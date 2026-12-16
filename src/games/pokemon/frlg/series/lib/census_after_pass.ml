@@ -107,39 +107,50 @@ let take (entries, borrowed) species =
   let row = party_row species (if shiny then Some true else None) in
   (renumber (entries @ [ row ]), borrowed)
 
-(* The one box slot of the census holding the species goes to the end of the
-   party: a shiny one is borrowed there. *)
-let withdraw (entries, borrowed) species =
-  let in_box (e : E.entry) = e.box >= 0 in
-  let held =
-    List.filter (fun e -> in_box e && e.species = Some species) entries
+let in_box (e : E.entry) = e.box >= 0
+
+(* The named slot, which must hold the species. *)
+let named_entry entries species (slot : Frlg_actions.Living_dex_plan.slot) =
+  let at (e : E.entry) =
+    in_box e && (e.box, e.position) = (slot.box, slot.pos)
   in
+  let where = Printf.sprintf "%s: Box %d pos %d" species slot.box slot.pos in
+  match List.find_opt at entries with
+  | Some e when e.species = Some species -> Ok e
+  | Some _ -> Error (where ^ " holds another species")
+  | None -> Error (where ^ " is empty in the kept census")
+
+(* The one box slot of the census holding the species. *)
+let only_entry entries species =
+  let held = List.filter (fun e -> in_box e && e.species = Some species) in
   let unread = List.exists (fun e -> in_box e && e.species = None) entries in
-  match held with
-  | [ e ] when not unread ->
-      let borrowed =
-        if e.shiny = Some true then B.borrow species B.Party borrowed
-        else borrowed
-      in
-      let others = List.filter (fun o -> o != e) entries in
-      Ok (renumber (others @ [ party_row species e.shiny ]), borrowed)
+  match held entries with
+  | [ e ] when not unread -> Ok e
   | [ _ ] -> Error (species ^ ": a box slot's species was not read")
   | [] -> Error (species ^ ": no box slot of the kept census holds one")
   | _ -> Error (species ^ ": more than one box slot holds one")
 
-let apply_withdrawals species acc =
-  List.fold_left
-    (fun acc s ->
-      let* acc = acc in
-      withdraw acc s)
-    (Ok acc) species
+(* The box slot the withdrawal took goes to the end of the party: a shiny
+   one is borrowed there. *)
+let withdraw (entries, borrowed) (w : D.withdrawal) =
+  let* e =
+    match w.from with
+    | Some slot -> named_entry entries w.species slot
+    | None -> only_entry entries w.species
+  in
+  let borrowed =
+    if e.shiny = Some true then B.borrow w.species B.Party borrowed
+    else borrowed
+  in
+  let others = List.filter (fun o -> o != e) entries in
+  Ok (renumber (others @ [ party_row w.species e.shiny ]), borrowed)
 
-let leave_all acc species =
-  List.fold_left
-    (fun acc s ->
-      let* acc = acc in
-      leave acc s)
-    (Ok acc) species
+(* Each item applied in order; the first error stops. *)
+let fold_ok f acc items =
+  List.fold_left (fun acc x -> Result.bind acc (fun a -> f a x)) (Ok acc) items
+
+let apply_withdrawals withdrawals acc = fold_ok withdraw acc withdrawals
+let leave_all acc species = fold_ok leave acc species
 
 (* The party rows' indexes [a] and [b] (from 0) traded. *)
 let swap_rows entries a b =

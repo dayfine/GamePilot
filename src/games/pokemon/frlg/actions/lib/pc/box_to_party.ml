@@ -3,10 +3,9 @@
    1) on to the right. In each, only the slots Pc_box_occupancy reads as
    holding a Pokémon are visited, row-major, the hand moved the shortest way
    (Box_hand). A Pokémon a pick still open takes is grabbed (MOVE), carried to
-   the party panel and placed in its first free slot (PLACE). The party's room
-   is checked before anything is grabbed. With slots named, nothing is
-   walked: the title is scrolled to each slot's box, the hand taken there,
-   PKMN DATA checked, and the Pokémon grabbed the same way. *)
+   the party panel and placed in its first free slot (PLACE), the party's room
+   checked first. Slots named, the hand goes straight to each instead, PKMN
+   DATA checked before the grab. *)
 
 open Frlg_readers
 module M = Move_pokemon
@@ -31,7 +30,6 @@ type request = {
 let ( let* ) = Result.bind
 let fail code detail = Error (Pokemon_engine.Failure.cause code detail)
 let total_boxes = Pc_box_walk.total_boxes
-let party_slots = Party_to_box.party_slots
 
 (* Box 3's position 0 holds 0x0351: never visited (Move_pokemon). *)
 let ace_box = 3
@@ -39,8 +37,6 @@ let ace_box = 3
 (* Reads of a box's grid until two read alike; past them every slot is
    visited. *)
 let grid_reads = 6
-let species_reads = 2
-let slot_str box pos = Printf.sprintf "Box %d pos %d" box (pos + 1)
 
 let rec settled_grid steps last tries =
   match steps.read_grid () with
@@ -54,12 +50,6 @@ let targets steps box =
   let grid = settled_grid steps None grid_reads in
   List.sort compare (R.targets ~grid ~hand:R.Title)
   |> List.filter (fun p -> not (box = ace_box && p = 0))
-
-let rec read_species (steps : M.game_steps) tries =
-  match steps.read_species () with
-  | Some _ as s -> s
-  | None when tries > 1 -> read_species steps (tries - 1)
-  | None -> None
 
 (* This Pokémon sits in its own species' living-dex slot. *)
 let in_own_slot req species box pos =
@@ -87,55 +77,6 @@ let rec drop pick = function
   | p :: rest when p = pick -> rest
   | p :: rest -> p :: drop pick rest
 
-(* With the hand on party slot 1, the last [n] slots (UP wraps to CANCEL,
-   then 6, 5, ...) read empty. *)
-let party_has_room (steps : M.game_steps) n =
-  steps.press Wire.Up;
-  let rec go slot left =
-    if left = 0 then true
-    else (
-      steps.press Wire.Up;
-      read_species steps species_reads = None && go (slot - 1) (left - 1))
-  in
-  go party_slots n
-
-(* From the box title: the party shown (UP to PARTY POKéMON, A), its last
-   slots read, then hidden again (B puts the hand on position 0) and the hand
-   back on the title. *)
-let check_room (steps : M.game_steps) n =
-  steps.press Wire.Up;
-  steps.press Wire.A;
-  let room = party_has_room steps n in
-  steps.press Wire.B;
-  steps.press Wire.Up;
-  if room then Ok ()
-  else (
-    steps.close ();
-    fail "party_full" (Printf.sprintf "the party has no room for %d more" n))
-
-(* Holding the Pokémon, from its slot: to the party panel, into its first
-   free slot (Party_to_box.to_free_party_slot), checked, the party hidden. The
-   hand ends on the box's position 0. *)
-let to_party ~log (steps : M.game_steps) ~box ~pos species =
-  let* () = M.from_pos_to_title steps ~box pos in
-  steps.press Wire.Up;
-  steps.press Wire.A;
-  let* slot = Party_to_box.to_free_party_slot steps 1 in
-  steps.press Wire.A;
-  let where = Printf.sprintf "party slot %d" slot in
-  let* () =
-    M.expect_species steps ~cause:"move_place_unconfirmed" ~where species
-  in
-  steps.press Wire.B;
-  log (Printf.sprintf "PC move: %s %s -> party." species (slot_str box pos));
-  Ok ()
-
-let grab ~log (steps : M.game_steps) ~box ~pos species =
-  steps.press Wire.A;
-  let* () = M.expect_grab_menu steps ~where:(slot_str box pos) in
-  steps.press Wire.A;
-  to_party ~log steps ~box ~pos species
-
 type walk = {
   remaining : W.pick list;
   taken : string list;
@@ -145,7 +86,7 @@ type walk = {
 (* [pick] met on [pos]: the Pokémon into the party, the hand then on the
    box's position 0. *)
 let take ~log steps ~box ~pos w pick species =
-  let* () = grab ~log steps.move ~box ~pos species in
+  let* () = Box_grab.grab ~log steps.move ~box ~pos species in
   Ok
     {
       remaining = drop pick w.remaining;
@@ -161,7 +102,7 @@ let visit ~log steps req ~box w pos =
     wanted req w.remaining ~box ~pos species (steps.holds_item ())
     |> Option.map (fun pick -> (pick, species))
   in
-  match Option.bind (read_species steps.move species_reads) meets with
+  match Option.bind (Box_grab.read_species steps.move) meets with
   | None -> Ok at
   | Some (pick, species) -> take ~log steps ~box ~pos at pick species
 
@@ -212,22 +153,20 @@ let walk_session ~log steps req =
   if w.remaining = [] then Ok (List.rev w.taken)
   else fail "no_withdraw_match" (none_found req w first)
 
+let refused fmt = Printf.ksprintf (fun why -> Error why) fmt
+
 (* A named slot: the species of the Pokémon there when it is what the pick
    asks for, else why not. *)
 let slot_shows steps (pick : W.pick) ~where =
   let want = Option.value pick.species ~default:"a Pokemon" in
-  match read_species steps.move species_reads with
-  | None ->
-      Error (Printf.sprintf "%s: expected %s, read an empty slot" where want)
+  match Box_grab.read_species steps.move with
+  | None -> refused "%s: expected %s, read an empty slot" where want
   | Some got when not (takes got None { pick with holding = W.Anything }) ->
-      Error (Printf.sprintf "%s: expected %s, read %s" where want got)
+      refused "%s: expected %s, read %s" where want got
   | Some got when takes got (steps.holds_item ()) pick -> Ok got
   | Some got ->
-      Error
-        (Printf.sprintf
-           "%s: the %s there may hold an item (\"holding\": \"anything\" takes \
-            it)"
-           where got)
+      refused "%s: the %s there may hold an item (holding: anything takes it)"
+        where got
 
 (* The hand on the title of [cur]: to the pick's slot, the Pokémon there
    checked, then into the party and the hand back on the title. A mismatch
@@ -242,34 +181,27 @@ let take_from_slot ~log steps ~cur (pick, (slot : P.slot)) =
       steps.move.close ();
       fail "withdraw_slot_mismatch" why
   | Ok species ->
-      let* () = grab ~log steps.move ~box:slot.box ~pos:slot.pos species in
+      let* () =
+        Box_grab.grab ~log steps.move ~box:slot.box ~pos:slot.pos species
+      in
       let* () = M.from_pos_to_title steps.move ~box:slot.box 0 in
       Ok (slot.box, species)
 
-let rec take_all ~log steps ~cur taken = function
-  | [] -> Ok (List.rev taken)
-  | named :: rest ->
-      let* cur, species = take_from_slot ~log steps ~cur named in
-      take_all ~log steps ~cur (species :: taken) rest
-
-let rec paired picks slots =
+(* Each pick from its slot, in order ({!Pc_withdraw_args} pairs them). *)
+let rec take_all ~log steps ~cur taken picks slots =
   match (picks, slots) with
-  | p :: ps, s :: ss -> (p, s) :: paired ps ss
-  | _ -> []
+  | pick :: picks, slot :: slots ->
+      let* cur, species = take_from_slot ~log steps ~cur (pick, slot) in
+      take_all ~log steps ~cur (species :: taken) picks slots
+  | _ -> Ok (List.rev taken)
 
 let slot_session ~log steps req =
-  if List.length req.slots <> List.length req.picks then (
-    steps.move.close ();
-    fail "bad_args"
-      (Printf.sprintf "%d slots for %d picks" (List.length req.slots)
-         (List.length req.picks)))
-  else
-    let* taken = take_all ~log steps ~cur:1 [] (paired req.picks req.slots) in
-    steps.move.close ();
-    Ok taken
+  let* taken = take_all ~log steps ~cur:1 [] req.picks req.slots in
+  steps.move.close ();
+  Ok taken
 
 let session ~log steps req =
-  let* () = check_room steps.move (List.length req.picks) in
+  let* () = Box_grab.check_room steps.move (List.length req.picks) in
   if req.slots = [] then walk_session ~log steps req
   else slot_session ~log steps req
 

@@ -398,8 +398,8 @@ let slot_cases =
     ( "holding an item: refused for a pick of nothing held" >:: fun _ ->
       let st = make ~start_box:1 ~party ~items:[ (1, 18) ] box_one in
       mismatch
-        "Box 1 pos 18 (from 0): the larvitar there may hold an item \
-         (\"holding\": \"anything\" takes it)"
+        "Box 1 pos 18 (from 0): the larvitar there may hold an item (holding: \
+         anything takes it)"
         st
         (run st (request ~slots:[ (1, 18) ] [ "larvitar" ])) );
     ( "no room in the party: nothing grabbed" >:: fun _ ->
