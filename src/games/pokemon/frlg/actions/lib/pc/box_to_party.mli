@@ -1,8 +1,10 @@
 (** Withdraws box Pokémon into the party by MOVE POKéMON: boxes numbered from
     Box 1's Stars wallpaper, walked from a named box (else Box 1), only occupied
     slots visited, and never a Pokémon in its own living-dex slot unless
-    allowed. GamePilot's own, not a port: the fork has no withdraw, and
-    {!Pc_withdraw} walks WITHDRAW POKéMON's every slot from the PC's box. *)
+    allowed; or, slots named, the hand taken straight to each, its species
+    checked, and nothing walked. GamePilot's own, not a port: the fork has no
+    withdraw, and {!Pc_withdraw} walks WITHDRAW POKéMON's every slot from the
+    PC's box. *)
 
 type game_steps = {
   move : Move_pokemon.game_steps;  (** The box screen and its menus. *)
@@ -26,6 +28,10 @@ type request = {
       (** A Pokémon in its own living-dex slot may be taken too. *)
   living_dex_slot : string -> Living_dex_plan.slot option;
       (** A species' living-dex slot. *)
+  slots : Living_dex_plan.slot list;
+      (** The slot of each pick, in order: each taken from there, PKMN DATA
+          checked first ({!Pc_withdraw_args}' ["from"]); [box] and
+          [from_living_dex] unread. [[]]: the boxes walked. *)
 }
 (** What to withdraw, and from where. *)
 
@@ -36,7 +42,9 @@ val run :
   (string list, Pokemon_engine.Failure.cause) result
 (** One Pokémon per pick into the party, the PC closed after: the species taken.
     Fails, nothing held, as [box_one_unread] (no Stars box), [party_full],
-    [no_withdraw_match] or {!Move_pokemon}'s causes. *)
+    [no_withdraw_match], [withdraw_slot_mismatch] (a named slot shows another
+    species, none, or one holding an item a pick of nothing held refuses; the PC
+    closed, that slot untouched) or {!Move_pokemon}'s causes. *)
 
 val withdraw :
   log:(string -> unit) ->

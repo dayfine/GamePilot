@@ -224,11 +224,16 @@ let pick_text (p : Pc_withdraw_steps.pick) =
   Option.value p.species ~default:"any Pokemon"
   ^ match p.holding with Nothing -> "" | Anything -> " (an item or none)"
 
+let slot_text (s : Living_dex_plan.slot) =
+  Printf.sprintf "Box %d pos %d" s.box s.pos
+
 let withdraw_text (w : Pc_withdraw_args.t) =
   let from =
-    match w.box with
-    | Some b -> Printf.sprintf " from Box %d on" b
-    | None -> " from the boxes"
+    match (w.slots, w.box) with
+    | _ :: _, _ ->
+        " from " ^ String.concat ", " (List.map slot_text w.slots) ^ " (from 0)"
+    | [], Some b -> Printf.sprintf " from Box %d on" b
+    | [], None -> " from the boxes"
   in
   "withdraw "
   ^ String.concat ", " (List.map pick_text w.picks)

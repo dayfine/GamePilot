@@ -4,7 +4,9 @@
    holding a Pokémon are visited, row-major, the hand moved the shortest way
    (Box_hand). A Pokémon a pick still open takes is grabbed (MOVE), carried to
    the party panel and placed in its first free slot (PLACE). The party's room
-   is checked before anything is grabbed. *)
+   is checked before anything is grabbed. With slots named, nothing is
+   walked: the title is scrolled to each slot's box, the hand taken there,
+   PKMN DATA checked, and the Pokémon grabbed the same way. *)
 
 open Frlg_readers
 module M = Move_pokemon
@@ -23,6 +25,7 @@ type request = {
   box : int option;
   from_living_dex : bool;
   living_dex_slot : string -> P.slot option;
+  slots : P.slot list;
 }
 
 let ( let* ) = Result.bind
@@ -201,14 +204,74 @@ let rec walk_boxes ~log steps req ~cur w = function
       let* w = walk_box ~log steps req ~box w in
       walk_boxes ~log steps req ~cur:box w rest
 
-let session ~log steps req =
+let walk_session ~log steps req =
   let first = Option.value req.box ~default:1 in
-  let* () = check_room steps.move (List.length req.picks) in
   let w = { remaining = req.picks; taken = []; hand = Box_hand.Title } in
   let* _, w = walk_boxes ~log steps req ~cur:1 w (order first) in
   steps.move.close ();
   if w.remaining = [] then Ok (List.rev w.taken)
   else fail "no_withdraw_match" (none_found req w first)
+
+(* A named slot: the species of the Pokémon there when it is what the pick
+   asks for, else why not. *)
+let slot_shows steps (pick : W.pick) ~where =
+  let want = Option.value pick.species ~default:"a Pokemon" in
+  match read_species steps.move species_reads with
+  | None ->
+      Error (Printf.sprintf "%s: expected %s, read an empty slot" where want)
+  | Some got when not (takes got None { pick with holding = W.Anything }) ->
+      Error (Printf.sprintf "%s: expected %s, read %s" where want got)
+  | Some got when takes got (steps.holds_item ()) pick -> Ok got
+  | Some got ->
+      Error
+        (Printf.sprintf
+           "%s: the %s there may hold an item (\"holding\": \"anything\" takes \
+            it)"
+           where got)
+
+(* The hand on the title of [cur]: to the pick's slot, the Pokémon there
+   checked, then into the party and the hand back on the title. A mismatch
+   leaves the slot as it was and closes the PC. *)
+let take_from_slot ~log steps ~cur (pick, (slot : P.slot)) =
+  M.scroll_title steps.move ~from:cur ~to_:slot.box;
+  let* () = M.from_title_to_pos steps.move ~box:slot.box slot.pos in
+  let where = Printf.sprintf "Box %d pos %d (from 0)" slot.box slot.pos in
+  match slot_shows steps pick ~where with
+  | Error why ->
+      let* () = M.from_pos_to_title steps.move ~box:slot.box slot.pos in
+      steps.move.close ();
+      fail "withdraw_slot_mismatch" why
+  | Ok species ->
+      let* () = grab ~log steps.move ~box:slot.box ~pos:slot.pos species in
+      let* () = M.from_pos_to_title steps.move ~box:slot.box 0 in
+      Ok (slot.box, species)
+
+let rec take_all ~log steps ~cur taken = function
+  | [] -> Ok (List.rev taken)
+  | named :: rest ->
+      let* cur, species = take_from_slot ~log steps ~cur named in
+      take_all ~log steps ~cur (species :: taken) rest
+
+let rec paired picks slots =
+  match (picks, slots) with
+  | p :: ps, s :: ss -> (p, s) :: paired ps ss
+  | _ -> []
+
+let slot_session ~log steps req =
+  if List.length req.slots <> List.length req.picks then (
+    steps.move.close ();
+    fail "bad_args"
+      (Printf.sprintf "%d slots for %d picks" (List.length req.slots)
+         (List.length req.picks)))
+  else
+    let* taken = take_all ~log steps ~cur:1 [] (paired req.picks req.slots) in
+    steps.move.close ();
+    Ok taken
+
+let session ~log steps req =
+  let* () = check_room steps.move (List.length req.picks) in
+  if req.slots = [] then walk_session ~log steps req
+  else slot_session ~log steps req
 
 let run ~log steps req =
   steps.move.open_move_pokemon ();
@@ -249,10 +312,12 @@ let withdraw ~log (args : Pc_withdraw_args.t) =
       box = args.box;
       from_living_dex = args.from_living_dex;
       living_dex_slot = P.living_dex_slot (Text_data.species_names ());
+      slots = args.slots;
     }
   in
   match run ~log (screen_game_steps ~log) request with
-  | Error { code = "box_one_unread"; _ } when args.box = None ->
+  | Error { code = "box_one_unread"; _ } when args.box = None && args.slots = []
+    ->
       log "PC: no box shows the Stars wallpaper: WITHDRAW POKéMON instead.";
       Ok (Pc_withdraw.withdraw_all ~log args.picks)
   | result -> result

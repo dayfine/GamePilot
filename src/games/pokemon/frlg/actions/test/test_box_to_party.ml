@@ -183,12 +183,14 @@ let living_dex_slot = function
   | "larvitar" -> Some { P.box = 6; pos = 28 }
   | _ -> None
 
-let request ?box ?(from_living_dex = false) species : Box_to_party.request =
+let request ?box ?(from_living_dex = false) ?(slots = []) species :
+    Box_to_party.request =
   {
     picks = List.map W.of_species species;
     box;
     from_living_dex;
     living_dex_slot;
+    slots = List.map (fun (box, pos) -> { P.box; pos }) slots;
   }
 
 let run st req = Box_to_party.run ~log:ignore (steps st) req
@@ -331,4 +333,81 @@ let cases =
       fails "box_one_unread" st (run st (request [ "weedle" ])) );
   ]
 
-let () = run_test_tt_main ("box to party" >::: cases)
+(* Named slots (pc_withdraw's "from"): the hand goes straight to each slot,
+   nothing else in the boxes is read. *)
+let boxes_read st =
+  List.sort_uniq compare (List.map fst st.read)
+  |> List.map string_of_int |> String.concat " "
+
+let mismatch why st result =
+  fails "withdraw_slot_mismatch" st result;
+  match result with
+  | Error (f : Pokemon_engine.Failure.cause) ->
+      assert_that f.detail (equal_to ~printer:Fun.id why)
+  | Ok _ -> ()
+
+let slot_cases =
+  [
+    ( "a named slot: Box 6's Metapod taken, no other box read" >:: fun _ ->
+      let st =
+        make ~start_box:8 ~party
+          (box_one @ box_eight @ [ (6, 1, "qwilfish"); (6, 2, "metapod") ])
+      in
+      took ~party:"blastoise, haunter, metapod"
+        ~left:[ (6, 1, "qwilfish"); (8, 10, "metapod"); (1, 25, "metapod") ]
+        st
+        (run st (request ~slots:[ (6, 2) ] [ "metapod" ]));
+      assert_that (boxes_read st) (equal_to ~printer:Fun.id "6");
+      assert_that
+        (Hashtbl.find_opt st.board (6, 2))
+        (equal_to ~printer:opt None) );
+    ( "a named slot may be the living-dex slot" >:: fun _ ->
+      let st = make ~start_box:1 ~party box_eight in
+      took ~party:"blastoise, haunter, weedle" ~left:[] st
+        (run st (request ~slots:[ (8, 12) ] [ "weedle" ])) );
+    ( "several named slots, one session, in the order named" >:: fun _ ->
+      let st =
+        make ~start_box:4 ~party
+          (box_one @ [ (10, 29, "pikachu"); (6, 2, "metapod") ])
+      in
+      took ~party:"blastoise, haunter, pikachu, metapod, gloom" ~left:[] st
+        (run st
+           (request
+              ~slots:[ (10, 29); (6, 2); (1, 20) ]
+              [ "pikachu"; "metapod"; "gloom" ]));
+      assert_that (boxes_read st) (equal_to ~printer:Fun.id "1 6 10") );
+    ( "another species on the slot: none taken, the PC closed" >:: fun _ ->
+      let st = make ~start_box:8 ~party [ (6, 2, "scyther") ] in
+      mismatch "Box 6 pos 2 (from 0): expected metapod, read scyther" st
+        (run st (request ~slots:[ (6, 2) ] [ "metapod" ]));
+      assert_that
+        (Hashtbl.find_opt st.board (6, 2))
+        (equal_to ~printer:opt (Some "scyther"));
+      assert_that (party_text st)
+        (equal_to ~printer:Fun.id "blastoise, haunter") );
+    ( "an empty slot: none taken" >:: fun _ ->
+      let st = make ~start_box:8 ~party box_eight in
+      mismatch "Box 8 pos 11 (from 0): expected weedle, read an empty slot" st
+        (run st (request ~slots:[ (8, 11) ] [ "weedle" ])) );
+    ( "the second slot wrong: the first stays taken, the PC closed" >:: fun _ ->
+      let st = make ~start_box:1 ~party box_one in
+      mismatch "Box 1 pos 1 (from 0): expected gloom, read paras" st
+        (run st (request ~slots:[ (1, 26); (1, 1) ] [ "weedle"; "gloom" ]));
+      assert_that (party_text st)
+        (equal_to ~printer:Fun.id "blastoise, haunter, weedle") );
+    ( "holding an item: refused for a pick of nothing held" >:: fun _ ->
+      let st = make ~start_box:1 ~party ~items:[ (1, 18) ] box_one in
+      mismatch
+        "Box 1 pos 18 (from 0): the larvitar there may hold an item \
+         (\"holding\": \"anything\" takes it)"
+        st
+        (run st (request ~slots:[ (1, 18) ] [ "larvitar" ])) );
+    ( "no room in the party: nothing grabbed" >:: fun _ ->
+      let st =
+        make ~start_box:8 ~party:[ "a"; "b"; "c"; "d"; "e"; "f" ] box_one
+      in
+      fails "party_full" st (run st (request ~slots:[ (1, 26) ] [ "weedle" ]))
+    );
+  ]
+
+let () = run_test_tt_main ("box to party" >::: cases @ slot_cases)
