@@ -126,25 +126,28 @@ let agreed_read steps ~last =
 
 let far_start_px = 200.0
 
-let log_far_start steps (w : Leg.waypoint) (p : Leg.point) =
+let log_far_start steps (w : Leg.waypoint) (p : Leg.point) ~next =
   steps.log
-    (Printf.sprintf "first read %s is %.0f px from %s: checking on the map."
-       (point_text (Some p)) (distance p w.pin) w.name)
+    (Printf.sprintf "first read %s is %.0f px from %s: %s."
+       (point_text (Some p)) (distance p w.pin) w.name next)
 
 let rec start_read_left steps (w : Leg.waypoint) ~left ~last =
   let* pos = steps.read_position ~last in
   match pos with
   | Some p when distance p w.pin > far_start_px ->
-      log_far_start steps w p;
-      if left = 0 then Ok None
-      else start_read_left steps w ~left:(left - 1) ~last:(Some w.pin)
+      if left = 0 then (
+        log_far_start steps w p ~next:"taking no position";
+        Ok None)
+      else (
+        log_far_start steps w p ~next:("reading again near " ^ w.name);
+        start_read_left steps w ~left:(left - 1) ~last:(Some w.pin))
   | _ -> Ok pos
 
 (* A far first read can be right (a confident whole-map read) or a misread:
    the map check reads which, and only when it fails is the minimap read
    again near the waypoint. *)
 let far_start_on_map steps (w : Leg.waypoint) p =
-  log_far_start steps w p;
+  log_far_start steps w p ~next:"checking on the map";
   let* checked =
     map_check steps ~around:(around_both p w.pin)
       ~fallback:("reading again near " ^ w.name)

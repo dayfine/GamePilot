@@ -35,6 +35,23 @@ val heading_of_north_angle : float -> float
 val gap : current:float -> target:float -> float
 (** The turn from [current] to [target], in (-pi, pi]. *)
 
+val heading_gap_deg : float -> float -> float
+(** Shortest angular distance in degrees (0 to 180) between two compass
+    headings. *)
+
+val keep_heading_deg : float
+(** Largest heading gap (15 deg) where {!keep_heading} keeps the previous
+    heading on [direction_unread]. *)
+
+val keep_heading :
+  log:(string -> unit) ->
+  prev:float option ->
+  heading_deg:float ->
+  Engine_run.Failure.cause ->
+  (unit, Engine_run.Failure.cause) result
+(** On [direction_unread], succeeds and logs when [prev] is within
+    {!keep_heading_deg} of [heading_deg]; otherwise returns the failure. *)
+
 val recenter : game_steps -> unit
 (** L (160 ms, then 800 ms): the camera swung behind the player, for a walk's
     [recenter]. Not in the fork. *)
