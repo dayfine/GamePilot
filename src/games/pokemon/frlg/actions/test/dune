@@ -58,6 +58,7 @@
   test_egg_rng_plan
   test_egg_miss_report
   test_egg_held_phase
+  test_egg_pickup_phase
   test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
@@ -123,6 +124,7 @@
   test_egg_rng_plan
   test_egg_miss_report
   test_egg_held_phase
+  test_egg_pickup_phase
   test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores

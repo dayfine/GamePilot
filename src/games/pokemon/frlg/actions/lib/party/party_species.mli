@@ -6,9 +6,13 @@
     (Programs/MailGlitch/PokemonFRLG_MailGlitchActions.cpp). English species
     names only. *)
 
+val egg : string
+(** ["egg"]: what {!read_shown} names an egg, whose info page prints EGG on the
+    species line, so a plan's [party_includes] can name one. *)
+
 val read_shown : unit -> string option
-(** The species slug on the open info page; [None] when the line shows no
-    species name (an egg, another screen). *)
+(** The species slug on the open info page, {!egg} for an egg; [None] when the
+    line shows no species name (another screen). *)
 
 val read_all : log:(string -> unit) -> string option list
 (** From the overworld: each member's species in one pass over the summaries
