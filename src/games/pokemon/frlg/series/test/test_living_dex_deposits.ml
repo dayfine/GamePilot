@@ -9,6 +9,27 @@ module E = Frlg_actions.Box_census_steps
 module F = Living_dex_file
 module B = Living_dex_borrowed
 
+type where = Living_dex_borrowed.where = Daycare | Party [@@deriving show]
+
+type status = Living_dex_file.status =
+  | Filled
+  | Waiting
+  | Borrowed of where
+  | Empty
+  | Other
+[@@deriving show]
+
+type row = Living_dex_file.row = {
+  box : int;
+  pos : int;
+  species : string;
+  there : string option;
+  shiny : bool option;
+  waits : string option;
+  status : status;
+}
+[@@deriving test_matcher, show]
+
 let save = Census_cache.Console "B"
 
 let mon ?shiny box position species : E.entry =
@@ -67,7 +88,7 @@ let row (t : F.t) box pos =
   match
     List.find_opt (fun (r : F.row) -> r.box = box && r.pos = pos) t.rows
   with
-  | Some r -> (r.there, r.shiny, r.status)
+  | Some r -> r
   | None -> failwith "no such row"
 
 let slot_of species =
@@ -79,10 +100,19 @@ let slot_of species =
   | Some s -> (s.box, s.pos)
   | None -> failwith (species ^ ": no living-dex slot")
 
+let show_opt = [%show: string option]
+
 let holds there shiny status got =
-  assert_that got (equal_to (there, shiny, status))
+  assert_that got
+    (match_row ~box:__ ~pos:__ ~species:__ ~waits:__
+       ~there:(equal_to ~printer:show_opt there)
+       ~shiny:(equal_to ~printer:[%show: bool option] shiny)
+       ~status:(equal_to ~printer:show_status status))
 
 let is_stale (t : F.t) = t.stale_since <> None
+
+let stale_is expected t =
+  assert_that (is_stale t) (equal_to ~printer:string_of_bool expected)
 
 let suite =
   "living_dex_deposits"
@@ -93,7 +123,7 @@ let suite =
            in
            let box, pos = slot_of "scyther" in
            holds (Some "scyther") (Some true) F.Filled (row t box pos);
-           assert_that (is_stale t) (equal_to false);
+           stale_is false t;
            assert_that t.from (equal_to ~printer:Fun.id "pass of t") );
          ( "a borrowed shiny put back is filled, no longer borrowed" >:: fun _ ->
            let t, borrowed =
@@ -111,10 +141,10 @@ let suite =
              after_pass [ catch; deposit "larvitar" {|"living_dex_if_free"|} ]
            in
            let box, pos = slot_of "pupitar" in
-           let there, _, status = row t box pos in
-           assert_that there (equal_to (Some "larvitar"));
-           assert_that (status = F.Other) (equal_to true);
-           assert_that (is_stale t) (equal_to false) );
+           let r = row t box pos in
+           assert_that r.there (equal_to ~printer:show_opt (Some "larvitar"));
+           assert_that r.status (equal_to ~printer:show_status Other);
+           stale_is false t );
          ( "living_dex_if_free in a stale file is not known" >:: fun _ ->
            let t, _ =
              after_pass ~stale:true
@@ -122,7 +152,7 @@ let suite =
            in
            let box, pos = slot_of "ekans" in
            holds None None F.Empty (row t box pos);
-           assert_that (is_stale t) (equal_to true) );
+           stale_is true t );
          ( "a stale file still records a deposit to a known slot" >:: fun _ ->
            let t, _ =
              after_pass ~stale:true
@@ -130,7 +160,7 @@ let suite =
            in
            let box, pos = slot_of "scyther" in
            holds (Some "scyther") (Some true) F.Filled (row t box pos);
-           assert_that (is_stale t) (equal_to true) );
+           stale_is true t );
          ( "a deposit the plan does not place marks the file stale" >:: fun _ ->
            let t, _ =
              after_pass
@@ -141,7 +171,7 @@ let suite =
            in
            let box, pos = slot_of "scyther" in
            holds None None F.Empty (row t box pos);
-           assert_that (is_stale t) (equal_to true) );
+           stale_is true t );
          ( "the file reads back as written" >:: fun _ ->
            let t =
              F.of_entries

@@ -65,6 +65,14 @@ let status_of ~borrowed species there shiny waits =
   | None, None -> Empty
   | Some _, None -> Other
 
+let stored ~trades (r : row) held shiny =
+  let there = Some held in
+  let waits = waits trades r.species there shiny in
+  (* A plan stores the slot's shiny: with no star read it counts as one. *)
+  let as_read = if shiny = None then Some true else shiny in
+  let status = status_of ~borrowed:[] r.species there as_read waits in
+  { r with there; shiny; waits; status }
+
 let row ~trades ~borrowed entries species (s : P.slot) =
   let held = List.find_opt (at s) entries in
   let there = Option.bind held (fun (e : E.entry) -> e.species) in

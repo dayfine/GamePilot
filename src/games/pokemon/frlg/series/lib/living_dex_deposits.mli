@@ -22,9 +22,8 @@ val fill :
   Living_dex_file.t ->
   Living_dex_file.t
 (** The living dex once a [species] Pokémon was stored in the slot, [shiny] as
-    known: filled when it is the slot's own species not known to be plain (a
-    borrowed one put back too), waiting for a trade ({!Living_dex_file.waits}),
-    else other. A slot outside the living dex changes nothing. *)
+    known: its row as {!Living_dex_file.stored} gives it. A slot outside the
+    living dex changes nothing. *)
 
 val place :
   Frlg_text.Species_names.t ->

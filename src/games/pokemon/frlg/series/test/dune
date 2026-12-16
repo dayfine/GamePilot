@@ -115,6 +115,8 @@
 (test
  (name test_living_dex_deposits)
  (modules test_living_dex_deposits)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
  (libraries
   yojson
   ounit2

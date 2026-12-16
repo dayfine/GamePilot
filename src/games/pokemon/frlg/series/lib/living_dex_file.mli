@@ -8,20 +8,25 @@
 
 (** What a slot holds toward the living dex. *)
 type status =
-  | Filled  (** ["filled"]: a shiny of its species. *)
+  | Filled
+      (** ["filled"]: a shiny of its species, or one a pass stored there not
+          known to be plain ({!stored}). *)
   | Waiting
       (** ["waiting"]: its species' stage before a trade ({!row.waits}). *)
   | Borrowed of Living_dex_borrowed.where
       (** ["borrowed"]: the save owns its shiny, kept elsewhere on purpose
           ({!Living_dex_borrowed}); ["where"] says where. *)
   | Empty  (** ["empty"]. *)
-  | Other  (** ["other"]: another species, or one not shiny or not read. *)
+  | Other
+      (** ["other"]: another species, or one not shiny (or, in a census, not
+          read). *)
 
 type row = {
   box : int;
   pos : int;
   species : string;  (** The species the slot is for. *)
-  there : string option;  (** What the census holds there; [None] empty. *)
+  there : string option;
+      (** What the last census or pass put there; [None] empty. *)
   shiny : bool option;  (** [None] where no summary star was read. *)
   waits : string option;
       (** ["link trade"]: the slot holds its species' stage before a trade
@@ -107,15 +112,12 @@ val load : ?dir:string -> Census_cache.save -> (t option, string) result
 val write : ?dir:string -> Census_cache.save -> t -> (unit, string) result
 (** Writes the save's file as it is, its folder made if missing. *)
 
-val waits :
-  (string * string) list ->
-  string ->
-  string option ->
-  bool option ->
-  string option
-(** [waits trades species there shiny]: {!link_trade} when the slot of [species]
-    holds the stage before its trade evolution ([trades], {!trade_steps}), not
-    known to be plain; else [None]. *)
+val stored :
+  trades:(string * string) list -> row -> string -> bool option -> row
+(** [stored ~trades row held shiny]: the row once a pass stored a [held] Pokémon
+    in its slot, [shiny] as read. Its own species is {!Filled} unless known
+    plain; the stage before a trade evolution ([trades], {!trade_steps}) is
+    {!Waiting}; anything else {!Other}. *)
 
 val mark_stale : ?dir:string -> Census_cache.save -> (unit, string) result
 (** Sets the save's file's [stale_since] to now, when it has a file. *)

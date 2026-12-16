@@ -12,24 +12,13 @@ type placed =
 let row_at (t : F.t) (slot : Frlg_actions.Living_dex_plan.slot) =
   List.find_opt (fun (r : F.row) -> r.box = slot.box && r.pos = slot.pos) t.rows
 
-(* What a slot holds once [held] was stored in it. *)
-let stored_row ~trades (r : F.row) held shiny : F.row =
-  let there = Some held in
-  let waits = F.waits trades r.species there shiny in
-  let status : F.status =
-    if held = r.species && shiny <> Some false then Filled
-    else if waits <> None then Waiting
-    else Other
-  in
-  { r with there; shiny; waits; status }
-
 let fill ?(trades = []) (slot : Frlg_actions.Living_dex_plan.slot) ~species
     ~shiny (t : F.t) =
   let rows =
     List.map
       (fun (r : F.row) ->
         if r.box = slot.box && r.pos = slot.pos then
-          stored_row ~trades r species shiny
+          F.stored ~trades r species shiny
         else r)
       t.rows
   in
