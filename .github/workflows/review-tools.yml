@@ -15,6 +15,8 @@ on:
       - "dev/lint/test_lint_plan_json.py"
       - "dev/lint/plan_json_lint_exceptions.conf"
       - "src/**/*.plan.json"
+      - "src/**/*.plane.json"
+      - "src/**/*.plane.svg"
       - "dev/lib/run_diag.py"
       - "dev/lib/test_run_diag.py"
       - "dev/lib/probe_frame.py"
@@ -54,6 +56,9 @@ jobs:
         run: |
           python3 -m pip install --quiet numpy opencv-python-headless
           python3 -m unittest dev/maps/test_sv_route_plan.py dev/maps/test_sv_map_stitch.py dev/maps/test_sv_route_legs.py
+          python3 -m unittest dev/maps/test_plane_svg.py
+      - name: Check every plane file and its drawing (dev/maps/plane_svg.py)
+        run: python3 dev/maps/plane_svg.py --check src
       - name: Report formatting-only changes
         if: github.event_name == 'pull_request'
         run: |
