@@ -431,7 +431,11 @@ inputs nor its frames are enough alone.
   waypoint -- check for determinism", "get to each segment reliably one by one". That day a
   verbatim replay drifted onto rocks, a route drawn from frame shifts alone turned right where
   the drive turned left (11 console runs lost), and runs that pushed on through unproven legs
-  always ended wedged.
+  always ended wedged. On calibration and the map, the same day: "are you able to calibrate?",
+  "take it as a way to draw out the actual map", "try to draw it out in some minimal but readable
+  (machine and human) / visual format and check them in? could be better than storing the legs in
+  the plan". A four-straight-legs simplification that ignored the terrain walked under a tree's
+  ledge and over a rim.
 - Apply:
   - For every turn, the side read from the sticks must agree with what moves across the frames.
     Resolve a disagreement before drawing or running anything.
@@ -445,6 +449,19 @@ inputs nor its frames are enough alone.
     segment is added only after 3 arrivals in a row (2 while exploring).
   - Draw the program's legs over the drive's route, with the waypoint frames, and show the user
     before console runs; redraw when a run ends somewhere unexpected.
+  - Calibrate instead of judging by eye. Turn rate = the far scene's measured shift per ms of
+    camera stick over the focal length. Yaw error at a waypoint = the far scene's shift between
+    the run's end frame and the drive's frame, in degrees. Correct a turn by the measured error
+    and nothing else, one change per run. Rotation read from frames is only trusted while the
+    camera stick moves: a sideways walk shows as false yaw.
+  - Turn the measurements into the area's map and check it in as a plane file
+    (`<area>.plane.json`; unit: seconds of running; origin: a pinned pose): landmarks
+    triangulated from bearings (a standing look-around in the drive is a panorama from one
+    spot), hazards where runs wedged or fell, waypoints at the route's corners with the marks
+    that identify each, the driven path. `dev/maps/plane_svg.py` draws it as an SVG beside it
+    and fails a stale one (`--check`); legs are not stored, they follow from the waypoints
+    (`--legs`), so a correction moves one waypoint instead of every leg after it. Say in the
+    file's `source` and notes what is measured and what is dead reckoning.
 
 ## Housekeeping
 
