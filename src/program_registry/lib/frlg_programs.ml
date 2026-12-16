@@ -297,6 +297,7 @@ let all =
     catcher_prep;
     dex_collection;
     dex_evolutions;
+    Frlg_link_trade_options.program ~game;
     Frlg_living_dex_options.program program;
     wild_rng;
     static_rng;
