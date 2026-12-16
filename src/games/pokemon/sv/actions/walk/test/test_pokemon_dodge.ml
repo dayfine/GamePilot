@@ -168,7 +168,9 @@ let drive ?(shows = fun ~tick:_ ~index:_ -> true) ~ticks wilds =
   in
   (t, List.rev turns, nearest)
 
-let assert_clear ?(gap = Pokemon_dodge.keep_away.standing) nearest =
+let assert_clear
+    ?(gap = Pokemon_dodge.safety.contact +. Pokemon_dodge.safety.margin) nearest
+    =
   assert_bool
     (Printf.sprintf "it keeps its gap: %.2f" nearest)
     (nearest >= gap -. 0.2)
@@ -190,7 +192,7 @@ let lets_a_crosser_pass _ =
   let _, turns, nearest =
     drive ~ticks:60 [ { along = 3.; across = 1.5; crossing = -0.6 } ]
   in
-  assert_clear ~gap:Pokemon_dodge.keep_away.walking_by nearest;
+  assert_clear nearest;
   (* Its speed is known from the fifth frame; it has crossed by the twentieth. *)
   let passing = List.filteri (fun i _ -> i >= 5 && i < 20) turns in
   assert_bool
