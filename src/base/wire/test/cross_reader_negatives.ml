@@ -2,7 +2,8 @@
    frames among the other readers' test images, must read nothing but where the
    frame truly shows its target. A game adopts it with a table of its readers,
    one fixture of the frames probed with every reader's probes (images named
-   <folder>/<file>), its true overlaps and its known defects. *)
+   <folder>/<file>), its true overlaps, its known defects and the readers a
+   program reads in one scene only. *)
 open OUnit2
 
 type reader = {
@@ -25,7 +26,16 @@ type overlap = {
 (* A reader that reads its target where it is not: why, and how many frames of
    each folder it misreads. *)
 type defect = { reader : string; cause : string; wrong : (string * int) list }
-type lists = { true_overlaps : overlap list; known_defects : defect list }
+
+(* A reader a program reads in one scene only: its readings on other frames are
+   printed but not held to the bar. Where it is read, and why that is enough. *)
+type one_scene = { reader : string; read_in : string; reason : string }
+
+type lists = {
+  true_overlaps : overlap list;
+  known_defects : defect list;
+  one_scene_readers : one_scene list;
+}
 
 (* The share of its foreign frames a reader may misread. *)
 let max_wrong_share = 0.01
@@ -111,6 +121,15 @@ let wrong_by_folder o =
 let defect_of lists (r : reader) =
   List.find_opt (fun (d : defect) -> d.reader = r.name) lists.known_defects
 
+let one_scene_of lists (r : reader) =
+  List.find_opt
+    (fun (a : one_scene) -> a.reader = r.name)
+    lists.one_scene_readers
+
+(* Over the bar, and held to it. *)
+let fails lists sample (r : reader) =
+  one_scene_of lists r = None && over (outcome lists sample r)
+
 let counts_text counts =
   String.concat ", "
     (List.map (fun (f, n) -> Printf.sprintf "%s %d" f n) counts)
@@ -120,7 +139,16 @@ let print_outcome lists sample (r : reader) =
   Printf.printf "%-27s %3d foreign %3d overlap %3d wrong %5.1f%%%s\n" r.name
     o.foreign o.overlaps (List.length o.wrong)
     (100. *. share o)
-    (if over o then "  OVER THE BAR" else "");
+    (match (one_scene_of lists r, over o) with
+    | Some _, _ -> "  not held to the bar"
+    | None, true -> "  OVER THE BAR"
+    | None, false -> "");
+  Option.iter
+    (fun (a : one_scene) ->
+      Printf.printf "  ONE SCENE ONLY %s: read in %s; %s (%s)\n" r.name
+        a.read_in a.reason
+        (counts_text (wrong_by_folder o)))
+    (one_scene_of lists r);
   Option.iter
     (fun (d : defect) ->
       Printf.printf "  KNOWN DEFECT %s: %s (%s)\n" r.name d.cause
@@ -129,8 +157,9 @@ let print_outcome lists sample (r : reader) =
 
 let lines = String.concat "\n"
 
-(* Every wrong reading is counted in the reader's known defect, and every
-   frame listed as a true overlap is still read. *)
+(* Every wrong reading is counted in the reader's known defect, unless the
+   reader is read in one scene only, and every frame listed as a true overlap
+   is still read. *)
 let reader_case lists sample (r : reader) =
   r.name >:: fun _ ->
   let o = outcome lists sample r in
@@ -149,30 +178,43 @@ let reader_case lists sample (r : reader) =
        (counts_text (wrong_by_folder o))
        (counts_text known)
        (lines (List.map (fun (i, reading) -> i ^ ": " ^ reading) o.wrong)))
-    (wrong_by_folder o = known)
+    (one_scene_of lists r <> None || wrong_by_folder o = known)
 
-(* The lists name only readers of the table. *)
+(* The lists name only readers of the table, and none both as a known defect
+   and as read in one scene only. *)
 let lists_case readers lists =
   "lists" >:: fun _ ->
   let names = List.map (fun (r : reader) -> r.name) readers in
   let listed =
     List.map (fun (o : overlap) -> o.reader) lists.true_overlaps
     @ List.map (fun (d : defect) -> d.reader) lists.known_defects
+    @ List.map (fun (a : one_scene) -> a.reader) lists.one_scene_readers
   in
   assert_equal ~printer:lines ~msg:"listed readers not in the table" []
-    (List.filter (fun n -> not (List.mem n names)) listed)
+    (List.filter (fun n -> not (List.mem n names)) listed);
+  assert_equal ~printer:lines
+    ~msg:"read in one scene only, so not a known defect: drop one entry" []
+    (List.filter_map
+       (fun (r : reader) ->
+         match (one_scene_of lists r, defect_of lists r) with
+         | Some _, Some _ -> Some r.name
+         | _ -> None)
+       readers)
 
 let suite name ~readers ~sample lists =
   Printf.printf "%s: %d readers on %d frames, at most %.0f%% wrong each\n" name
     (List.length readers) (List.length sample) (100. *. max_wrong_share);
   List.iter (print_outcome lists sample) readers;
-  let failing =
-    List.filter (fun r -> over (outcome lists sample r)) readers
-    |> List.map (fun (r : reader) -> r.name)
-  in
-  Printf.printf "%d of %d readers within the bar; over it: %s\n"
-    (List.length readers - List.length failing)
-    (List.length readers)
-    (String.concat ", " failing);
+  let names = List.map (fun (r : reader) -> r.name) in
+  let allowed = List.filter (fun r -> one_scene_of lists r <> None) readers in
+  let failing = List.filter (fails lists sample) readers in
+  let held = List.length readers - List.length allowed in
+  Printf.printf
+    "%d of %d readers held to the bar are within it; over it: %s; read in one \
+     scene only, not held to it: %s\n"
+    (held - List.length failing)
+    held
+    (String.concat ", " (names failing))
+    (String.concat ", " (names allowed));
   name
   >::: lists_case readers lists :: List.map (reader_case lists sample) readers

@@ -949,10 +949,17 @@ into `fixtures/cross.probes.jsonl`. A reader PR that adds images adds its whole 
 reader to `sv_cross_readers.ml`. A wrong reading is never hidden by loosening the test: it is fixed
 in that reader's PR, or counted in the test's known defects, a list that only shrinks.
 
+A reader a program reads in one scene only (its probe subscribed for one plan step) may be listed
+in the test's `one_scene_readers`, with the step that reads it and the reason: the test still
+prints what it reads on the other frames, but does not hold it to the bar. The user decides who
+joins that list; a reader read in many scenes (a battle's, the menus', the map's) never does.
+
 - Why: "1725 added a bunch of images -- we should probably do something like run every readers on
   every images (maybe not literally, but sample a bunch of images from other reader's test image
   directories), and 99% of those should be false (unless trully overlapping)" (user, 2026-12-15,
   in chat, on #1725, the `Alert_mark` reader).
+- Why (one scene): "Olive_detector might be allowlist given we use it in a single scene in the game
+  / a single step in the plan" (user, 2026-12-15, in chat, on #1729).
 - Bad: a reader PR with twenty new frames that only its own test reads; a reader that takes the
   Options list's header for the Bag's, found on the console.
 - Good: the PR's whole frames in `cross_sample.txt`, the fixture remade, the new reader in the
@@ -963,7 +970,9 @@ in that reader's PR, or counted in the test's known defects, a list that only sh
   `fixtures/cross.probes.jsonl` and `sv_cross_readers.ml`. In a tree audit, the readers in neither
   the table nor its `not_run` list:
   `for m in $(ls src/games/pokemon/sv/readers/lib/*.mli | xargs -n1 basename | sed 's/\.mli$//'); do grep -qi "\"$m\"" src/games/pokemon/sv/readers/test/sv_cross_readers.ml || echo "$m"; done`;
-  the readers over the bar: the test's last printed line; and a game whose `readers/test` has no
+  the readers over the bar: the test's last printed line; a `one_scene_readers` entry whose
+  reader has a second caller (`grep -rn "Sv_readers.<Reader>\." src/games --include='*.ml'`
+  outside `readers/`); and a game whose `readers/test` has no
   `test_cross_reader_negatives.ml` (every game but SV when this rule was written).
 
 ## AGENTS.md hard rules no lint checks yet

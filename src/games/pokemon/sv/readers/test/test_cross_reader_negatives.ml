@@ -146,20 +146,6 @@ let known_defects =
       [
         ("alert-mark", 3); ("new-game", 4); ("remember-moves", 2); ("starter", 2);
       ];
-    defect "Olive_detector"
-      "green that is no olive: the map's land, lawns, a menu"
-      [
-        ("alert-mark", 2);
-        ("fast-travel-icons", 4);
-        ("map-place-menu", 2);
-        ("map-region", 4);
-        ("map-tutorial", 10);
-        ("map-tutorial-zh-Hant", 2);
-        ("orthworm", 1);
-        ("pokecenter-icons", 4);
-        ("remember-moves", 4);
-        ("starter", 10);
-      ];
     defect "Lock_plate" "a pale pill-sized patch reads as the level pill"
       [
         ("alert-mark", 1);
@@ -242,10 +228,25 @@ let known_defects =
       [ ("remember-moves", 14); ("settings", 13); ("settings-zh-Hant", 20) ];
   ]
 
+(* Readers a program reads in one scene only, so what they read elsewhere is
+   printed and not held to the bar (R40 says who may join). *)
+let one_scene_readers : one_scene list =
+  [
+    {
+      reader = "Olive_detector";
+      read_in =
+        "the olive_roll step of 02.07-olive-roll \
+         (Live_walk_and_talk.olive_roll subscribes its probe for that step \
+         alone)";
+      reason = "used in a single scene of the game, a single step of the plan";
+    };
+  ]
+
 let lists : C.lists =
   {
     true_overlaps = minimap_overlaps @ map_overlaps @ menu_overlaps;
     known_defects;
+    one_scene_readers;
   }
 
 let () =
