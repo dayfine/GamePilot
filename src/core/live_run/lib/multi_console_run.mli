@@ -12,14 +12,14 @@ type slot_paths = {
   wire_log : string;  (** Per-slot wire log ([<dir>/wire.jsonl]). *)
   out_file : string;  (** Per-slot daemon output log ([<dir>/daemon.log]). *)
 }
-(** Filesystem paths for one slot inside a unified multi-console run folder. *)
+(** Filesystem paths for one slot inside a unified multi-slot run folder. *)
 
 type folder = {
   dir : string;  (** Root unified run folder. *)
   coord_log : string;  (** Coordination log path ([<dir>/coord.jsonl]). *)
   slots : slot_paths list;  (** Per-slot subdirectories in slot order. *)
 }
-(** Unified run folder layout for a multi-console run. *)
+(** Unified run folder layout for a coordinated multi-slot job. *)
 
 type slot_config = {
   slot : string;  (** Logical slot label (e.g. ["left"], ["host"]). *)

@@ -128,6 +128,28 @@ val lab_game_of_env : unit -> (game * switch, string) result
 val all : t list
 (** By game, then group, then name. *)
 
+val make :
+  id:string ->
+  game:game ->
+  name:string ->
+  category:category ->
+  description:string ->
+  doc:string ->
+  ?checkpoints:string ->
+  backends:backend list ->
+  viewport:viewport ->
+  rules:rules ->
+  ?options:Run_options.declared list ->
+  ?console_states:
+    (first_checkpoint:string option -> Run_options.t -> Console_state.endpoints) ->
+  ?consoles:console_spec ->
+  unit ->
+  t
+(** Builds a program descriptor with defaults for optional fields
+    ([checkpoints = None], [options = []], [console_states = in_game_states],
+    [consoles = Single]). Prefer {!make} over record literals so adding future
+    optional fields touches one place. *)
+
 val short_id : t -> string
 (** The part of {!t.id} after [<game>.] (["mail_glitch"] for
     ["frlg.mail_glitch"]). *)

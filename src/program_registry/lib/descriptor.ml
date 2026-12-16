@@ -65,6 +65,25 @@ type t = {
 let in_game_states ~first_checkpoint:_ _ : Console_state.endpoints =
   { starts_on = In_game; leaves = In_game }
 
+let make ~id ~game ~name ~category ~description ~doc ?checkpoints ~backends
+    ~viewport ~rules ?(options = []) ?(console_states = in_game_states)
+    ?(consoles = Single) () =
+  {
+    id;
+    game;
+    name;
+    category;
+    description;
+    doc;
+    checkpoints;
+    backends;
+    viewport;
+    rules;
+    options;
+    console_states;
+    consoles;
+  }
+
 let category_name = function
   | Testing -> "Testing"
   | Story -> "Story"

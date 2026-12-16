@@ -9,7 +9,7 @@ type slot_request = {
   slot : string;  (** Logical slot label (e.g. ["left"], ["host"]). *)
   backend : Daemon_process.backend;  (** Backend this slot drives. *)
 }
-(** One console slot requested for a multi-console run. *)
+(** One console slot requested for a coordinated multi-slot job. *)
 
 type held_slot = {
   slot : string;  (** Logical slot label matching the request. *)
@@ -18,7 +18,7 @@ type held_slot = {
   target : Daemon_process.target;
       (** Daemon target bound to the held claim (or dry run). *)
 }
-(** One acquired console slot passed to a multi-console run body. *)
+(** One acquired console slot passed to a coordinated multi-slot body. *)
 
 val canonical_order :
   Console_config.t -> slot_request list -> (string * slot_request) list

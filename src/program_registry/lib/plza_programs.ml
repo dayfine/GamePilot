@@ -24,37 +24,24 @@ let autostory_states ~first_checkpoint _ : Console_state.endpoints =
   { starts_on; leaves = In_game }
 
 let autostory =
-  {
-    id = "plza.autostory";
-    game;
-    name = "AutoStory";
-    category = Story;
-    description = "Plays the story from a new game, checkpoint by checkpoint.";
-    doc = "docs/guide/plza/autostory.md";
-    checkpoints = Some "src/games/pokemon/plza/programs/autostory/plans";
-    backends = [ Switch ];
-    viewport = Native;
-    rules = Plza_story;
-    options = Plza_story.New_game_choices.decls @ Plza_story.Starter.decls;
-    console_states = autostory_states;
-    consoles = Single;
-  }
+  Descriptor.make ~id:"plza.autostory" ~game ~name:"AutoStory" ~category:Story
+    ~description:"Plays the story from a new game, checkpoint by checkpoint."
+    ~doc:"docs/guide/plza/autostory.md"
+    ~checkpoints:"src/games/pokemon/plza/programs/autostory/plans"
+    ~backends:[ Switch ] ~viewport:Native ~rules:Plza_story
+    ~options:(Plza_story.New_game_choices.decls @ Plza_story.Starter.decls)
+    ~console_states:autostory_states ()
 
 let claim_gifts =
-  {
-    id = "plza.claim-gifts";
-    game;
-    name = "Claim Gifts";
-    category = Gifts;
-    description =
+  Descriptor.make ~id:"plza.claim-gifts" ~game ~name:"Claim Gifts"
+    ~category:Gifts
+    ~description:
       "Claims the Mystery Gifts of its catalog that have not expired, puts \
-       their Pokémon in the Boxes and saves.";
-    doc = "docs/guide/plza/claim-gifts.md";
-    checkpoints = Some "src/games/pokemon/plza/programs/claim_gifts/plans";
-    backends = [ Switch ];
-    viewport = Native;
-    rules = Plza_gifts;
-    options =
+       their Pokémon in the Boxes and saves."
+    ~doc:"docs/guide/plza/claim-gifts.md"
+    ~checkpoints:"src/games/pokemon/plza/programs/claim_gifts/plans"
+    ~backends:[ Switch ] ~viewport:Native ~rules:Plza_gifts
+    ~options:
       [
         {
           key = "language";
@@ -64,9 +51,7 @@ let claim_gifts =
             "the game's language, by its language list's tag, in which the \
              Internet gifts' names are found in their list";
         };
-      ];
-    console_states = in_game_states;
-    consoles = Single;
-  }
+      ]
+    ()
 
 let all = [ autostory; claim_gifts ]

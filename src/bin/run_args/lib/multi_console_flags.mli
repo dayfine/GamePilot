@@ -2,7 +2,7 @@
     and repeatable [--slot-options], plus validation against a program's
     {!Program_registry.console_spec}. *)
 
-(** How the user selected the consoles for a multi-console run. *)
+(** How the user selected the consoles for a coordinated multi-slot job. *)
 type selection =
   | None_given  (** Neither [--consoles] nor [--mgba-ports] was passed. *)
   | Consoles of string list
