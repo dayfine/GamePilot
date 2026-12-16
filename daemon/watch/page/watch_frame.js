@@ -79,9 +79,18 @@ function resultLabel(r) {
       return "score " + f(r.score, 3);
     case "core.color_count@1":
       return "frac " + f(r.fraction, 3);
+    case "core.find@1":
+      return r.blobs.length + (r.blobs.length === 1 ? " blob" : " blobs");
     default:
       return r.kind || "";
   }
+}
+
+// What a blob probe found, in displayed pixels: its blobs are in the frame's
+// own pixels, unlike a probe's box.
+function blobRects(result) {
+  if (!result || result.kind !== "core.find@1") return [];
+  return result.blobs.map((b) => ({x: b.x * scale, y: b.y * scale, w: b.w * scale, h: b.h * scale}));
 }
 
 function renderProbeTable() {
@@ -158,7 +167,17 @@ function drawOverlay() {
     octx.globalAlpha = p.id === focus || recent(p.id) ? 1 : 0.55;
     octx.strokeRect(r.x + 0.75, r.y + 0.75, Math.max(1, r.w - 1.5), Math.max(1, r.h - 1.5));
   }
+  // A blob probe's blobs, whenever boxes are on: what it found says more than
+  // where it looked, and a find over the whole frame has no box worth drawing.
   octx.globalAlpha = 1;
+  octx.lineWidth = 2;
+  octx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--blob").trim() || "#ff3df2";
+  for (const p of probes.filter((q) => q.id === focus || (mode !== "off" && matches(q)))) {
+    for (const b of blobRects(p.result)) {
+      octx.strokeRect(b.x - 2, b.y - 2, Math.max(4, b.w + 4), Math.max(4, b.h + 4));
+    }
+  }
+  octx.lineWidth = 1.5;
   const p = probes.find((q) => q.id === focus);
   if (!p) return;
   const r = boxRect(p, W, H);
