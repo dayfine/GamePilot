@@ -771,3 +771,27 @@
  (name test_yaw_compass)
  (modules test_yaw_compass)
  (libraries ounit2 gamepilot.wire gamepilot.sv_readers))
+
+(test
+ (name test_curious_mark)
+ (modules test_curious_mark)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_ground_ahead)
+ (modules test_ground_ahead)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers))

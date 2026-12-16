@@ -61,9 +61,9 @@
    given [box-screen], the in-game box screen's boxes
    ({!Sv_readers.Box_screen}); given [academy-place-list], a dorm door's
    list of the Academy's places with 操場's and 校長室's descriptions searched
-   ({!Sv_readers.Academy_place_list}). Each
-   template is named by
-   its file, which the script copies beside the spec. *)
+   ({!Sv_readers.Academy_place_list}); given [curious-mark], the "?" over a
+   curious wild Pokémon ({!Sv_readers.Curious_mark}). Each template is named
+   by its file, which the script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let base name = Filename.basename name
@@ -348,6 +348,8 @@ let () =
   | [| _; "academy-place-list" |] -> print academy_place_list_probes
   | [| _; "academy-place-list-violet" |] ->
       print academy_place_list_violet_probes
+  | [| _; "curious-mark" |] ->
+      print (Sv_readers.Curious_mark.probes ~picture:native)
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->
@@ -368,4 +370,4 @@ let () =
          battle-bag | battle-bag-party | overworld | main-menu | wild-ball | \
          battle-bag-icons | mart | talk-menu | next-pokemon-prompt | \
          dialog-box | blackout | gym-icon | esp-training | box-screen | \
-         corridor | academy-place-list"
+         corridor | academy-place-list | curious-mark"
