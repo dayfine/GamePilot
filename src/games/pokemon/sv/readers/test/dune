@@ -750,3 +750,8 @@
   gamepilot.switch
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_yaw_compass)
+ (modules test_yaw_compass)
+ (libraries ounit2 gamepilot.wire gamepilot.sv_readers))
