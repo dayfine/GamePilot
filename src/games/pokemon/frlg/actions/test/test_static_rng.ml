@@ -652,15 +652,9 @@ let test_poke_flute_advance_parity () =
     (Result.get_ok
        (Cal.record_landing ~path:cal_path ~console_id:"switch-test" seq
           ~aimed:2164 ~landed:2165));
-  let persistence : Rng_miss_calibration.persistence =
-    {
-      path = Some cal_path;
-      console_id = "switch-test";
-      press_sequence = seq;
-      location = None;
-      saved_entry = None;
-      now_s = 1700000000.0;
-    }
+  let persistence =
+    Rng_miss_calibration.persistence ~path:cal_path ~console_id:"switch-test"
+      ~press_sequence:seq ~now_s:1700000000.0 ()
   in
   let locked = Rng_miss_calibration.locked_parity (Some persistence) in
   check_eq
