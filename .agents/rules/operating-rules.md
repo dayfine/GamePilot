@@ -382,6 +382,45 @@ when that task ends or after about 1.5 hours, whichever comes first.
   safe point (between runs or merges) and start a fresh one with a short brief: branch tips, PR
   numbers, where the save is, what is left. Don't send a finished agent a new task.
 
+### Read console frames small: one sheet per run
+
+Load a console frame into context only downscaled (640x360 jpg), or as a full-size crop of the
+small region that matters. A run is read as one contact sheet, at most 960 px wide and 12 tiles,
+plus at most one zoomed frame.
+
+- Why: contexts grew fast twice from frames: full-size shots while hand-walking (2026-12-05) and
+  18 contact sheets of 1280-1900 px in one stretch of Area Zero probes ("figure out why your
+  context grow so fast, too many images?", then "optimize your process to be more efficient",
+  user, 2026-12-15).
+- Apply: route every shot through a downscale step before reading it. Make the sheet from the
+  steps the run added, not the whole run; don't reread an old sheet. Read a run's log as counts
+  (battles, turns, failures) and only the failing lines, not the whole log.
+
+### One command per console probe, and several legs per run
+
+A probe loop on the console is one wrapper command per run: it takes the lock, runs the plan,
+and prints the result line, the counts and the path of that run's one sheet.
+
+- Why: each probe was three or four tool calls (run, log, sheet, zoom), and about 100 s of every
+  run is the reload and the walk to where the new ground starts, so a probe that adds one leg
+  wastes most of its run (2026-12-15).
+- Apply: write the wrapper before the first probe of a stretch. Add three or four new legs per
+  run. Generate the plans from a list of legs with a small script, so the next probe is a
+  one-line change. Stop when the goal is seen once, or when two runs in a row add no new ground;
+  then ask for a recorded hand drive rather than probing on blind.
+
+### An image-heavy loop goes to a subagent that reports text
+
+A loop that must look at frames run after run (route probing, reader tuning on console frames)
+runs in a short-lived subagent; the main session gets its findings as text with frame paths.
+
+- Why: the main session's context should hold decisions, not the frames behind them (same
+  session, 2026-12-15).
+- Apply: brief the subagent with the wrapper command, the frame limits above, the console rules
+  (one run at a time, no save, no hand driving, nothing rebuilt) and a time box. It sends its
+  first plan to the main session before the first console run, then runs on. It reports what it
+  saw, with run folders and frame numbers, and says "not reached" plainly.
+
 ## Housekeeping
 
 ### Watch disk space
