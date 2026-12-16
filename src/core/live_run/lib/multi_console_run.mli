@@ -21,7 +21,7 @@ type folder = {
 }
 (** Unified run folder layout for a coordinated multi-slot job. *)
 
-type slot_config = {
+type slot_config = private {
   slot : string;  (** Logical slot label (e.g. ["left"], ["host"]). *)
   role : string;  (** Role label from the program descriptor. *)
   target : Daemon_process.target;  (** Held target for this slot. *)
@@ -31,6 +31,18 @@ type slot_config = {
   options : (string * string) list;  (** Effective options for this slot. *)
 }
 (** Launch configuration for one console slot. *)
+
+val make_slot_config :
+  ?viewport:string ->
+  ?daemon_flags:string list ->
+  ?watch:Daemon_process.watch ->
+  ?options:(string * string) list ->
+  slot:string ->
+  role:string ->
+  target:Daemon_process.target ->
+  unit ->
+  slot_config
+(** Builds a {!slot_config}, defaulting optional fields to [None] or [[]]. *)
 
 type slot_daemon = {
   config : slot_config;  (** Original slot configuration. *)
