@@ -1,33 +1,24 @@
-(* The remember_moves event's readers on console A's frames of one relearn
-   (images/remember-moves, Scarlet in Traditional Chinese, 640-wide run frames):
-   Summary_moves' slots, Move_list's list and cursor, each type icon told by
-   Type_icon.shows among the three types these frames show (Fire, Normal,
-   Dark: exactly one must match), Dialog_box, Yes_no, Move_learn_choice and
-   the main menu's lead card, each frame read as the screen it is. With them,
-   three 640-wide run frames of Violet in English (09.06 testing-6,
-   2026-12-10) after Kirlia evolved into Gardevoir in the field: the message
-   offering Dazzling Gleam, the "Forget a move" / "Keep current moves" choice
-   (whose labels cover Yes_no's strips: only Move_learn_choice reads it) and
-   the list to forget from; and the save's Yes/No over the main menu
-   (01.09 testing-1, 2026-12-01, English), which both Yes_no and
-   Move_learn_choice read. And 640-wide run frames of other Yes/Nos and of
-   the choice once more: 09.06 testing-7's choice (Violet, 2026-12-10), a
-   Yes/No on No (Scarlet in Traditional Chinese, 02.12 testing-1,
-   2026-12-03) and on Yes (10.03 testing-2, 2026-12-10), a remember Yes/No in
-   English (03.03 testing-8, 2026-12-07), and the nurse's menu on Cancel
-   (08.06 testing-3, 2026-12-10), which reads as a No. Each frame with its colours
-   shifted as another capture card might show it
-   (fixtures/remember-moves.shifted.probes.jsonl, named <shift>/<frame>) reads
-   the same, but for Dialog_box, whose arrow a darker frame can hide (the
-   event's steps press A on a box that stays printing). The worst distance of
-   a matched icon to its type's colour is printed, the headroom under
-   Type_icon's 50, and Move_learn_choice's least margins to its colour tests
-   over every frame it reads. No fakes: the probe results are the daemon's on those
+(* The remember_moves event's readers (Summary_moves, Move_list, Type_icon,
+   Dialog_box, Yes_no, Move_learn_choice and Menu_highlight's lead card) on
+   every Summary and move-list scene frame (scenes/summary, probed into
+   fixtures/scenes.probes.jsonl) and its 9 colour shifts
+   (fixtures/summary.shifted.probes.jsonl), plus remember_moves' remaining
+   non-summary frames (images/remember-moves, fixtures/remember-moves*.probes.jsonl:
+   the main menu, save Yes/No, evolution's field move offer and forget-or-keep
+   choices, other Yes/Nos and the nurse's menu on Cancel). Each type icon is
+   told by Type_icon.shows among the three types these frames show (Fire,
+   Normal, Dark: exactly one must match). Each shifted frame (<shift>/<frame>)
+   reads the same, but for Dialog_box, whose arrow a darker frame can hide (the
+   event's steps press A on a box that stays printing). The worst distance of a
+   matched icon to its type's colour is printed, the headroom under Type_icon's
+   50, and Move_learn_choice's least margins to its colour tests over every
+   frame it reads. No fakes: the probe results are the daemon's on those
    frames. *)
 
 open OUnit2
 open Matchers
 open Sv_readers
+module Scenes = Reader_test_scenes
 
 type move_type = Sv_rules.Move_type.t =
   | Normal
@@ -124,9 +115,8 @@ let remember ~cursor t =
 
 let forget = Some { kind = Forget_list; cursor = 0; cursor_icon = Icon Fire }
 
-let expected =
+let summary_expected =
   [
-    ("main-menu", { nothing with lead_card = true });
     ("summary-info", nothing);
     ("summary-moves", { nothing with slots = three_moves });
     ("moves-menu", { nothing with slots = three_moves });
@@ -156,6 +146,26 @@ let expected =
       } );
     ("forgetting", { nothing with slots = four_moves; dialog = Finished });
     ("forgot", { nothing with slots = four_moves; dialog = Finished });
+    ( "evolution-forget-list",
+      {
+        nothing with
+        list =
+          Some { kind = Forget_list; cursor = 0; cursor_icon = Icon Normal };
+      } );
+    ( "remember-yes-no-english",
+      {
+        nothing with
+        list =
+          Some { kind = Remember_list; cursor = 2; cursor_icon = Icon Dark };
+        dialog = Finished;
+        yes_no = On_yes;
+        choice = On_forget;
+      } );
+  ]
+
+let remember_moves_expected =
+  [
+    ("main-menu", { nothing with lead_card = true });
     ("evolution-learn-message", { nothing with dialog = Printing });
     ( "evolution-forget-or-keep",
       { nothing with dialog = Printing; choice = On_forget } );
@@ -167,49 +177,66 @@ let expected =
         choice = On_forget;
         lead_card = true;
       } );
-    ( "evolution-forget-list",
-      {
-        nothing with
-        list =
-          Some { kind = Forget_list; cursor = 0; cursor_icon = Icon Normal };
-      } );
     ( "evolution-forget-or-keep-2",
       { nothing with dialog = Printing; choice = On_forget } );
     ( "yes-no-on-no",
       { nothing with dialog = Printing; yes_no = On_no; choice = On_keep } );
     ( "yes-no-on-yes",
       { nothing with dialog = Printing; yes_no = On_yes; choice = On_forget } );
-    ( "remember-yes-no-english",
-      {
-        nothing with
-        list =
-          Some { kind = Remember_list; cursor = 2; cursor_icon = Icon Dark };
-        dialog = Finished;
-        yes_no = On_yes;
-        choice = On_forget;
-      } );
     (* The nurse's four-row menu on its last row, Cancel: both readers take
        its last two rows for their answers. *)
     ( "nurse-menu-cancel",
       { nothing with dialog = Printing; yes_no = On_no; choice = On_keep } );
   ]
 
+let load_scenes () =
+  match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> assert_failure msg
+
+let summary_theme _ =
+  let frames = load_scenes () in
+  let check (frame : Scenes.scene_frame) want =
+    let got = read ~dialog:true frame.probes in
+    if got = want then Ok ()
+    else
+      Error
+        (Printf.sprintf "expected %s, got %s" (show_screen want)
+           (show_screen got))
+  in
+  match
+    Scenes.check_theme ~theme:"summary" ~frames ~expected:summary_expected
+      ~check
+  with
+  | Ok () -> ()
+  | Error errs ->
+      assert_failure
+        (String.concat "\n" (List.map Scenes.format_theme_error errs))
+
 let fixture name =
   Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
 
 let frame_name path = Filename.remove_extension (Filename.basename path)
-let frames = fixture "remember-moves"
-let shifted = fixture "remember-moves.shifted"
+let summary_shifted = fixture "summary.shifted"
+let remember_moves_frames = fixture "remember-moves"
+let remember_moves_shifted = fixture "remember-moves.shifted"
 
-let every_frame_expected _ =
-  assert_that (List.length frames)
-    (equal_to ~printer:string_of_int (List.length expected))
+let every_summary_shifted _ =
+  assert_that
+    (List.length summary_shifted)
+    (equal_to ~printer:string_of_int (9 * List.length summary_expected))
 
-let every_frame_shifted _ =
-  assert_that (List.length shifted)
-    (equal_to ~printer:string_of_int (9 * List.length expected))
+let every_remember_moves_expected _ =
+  assert_that
+    (List.length remember_moves_frames)
+    (equal_to ~printer:string_of_int (List.length remember_moves_expected))
 
-let case ~dialog (path, probes) =
+let every_remember_moves_shifted _ =
+  assert_that
+    (List.length remember_moves_shifted)
+    (equal_to ~printer:string_of_int (9 * List.length remember_moves_expected))
+
+let case ~expected ~dialog (path, probes) =
   path >:: fun _ ->
   match List.assoc_opt (frame_name path) expected with
   | None -> assert_that (Some (frame_name path)) is_none
@@ -248,7 +275,15 @@ let least f l = List.fold_left (fun a x -> Float.min a (f x)) Float.infinity l
 
 let headroom _ =
   Printf.printf "type icons: worst distance %.1f (limit 50)\n" !worst;
-  let read = List.filter_map choice_strips (frames @ shifted) in
+  let summary_frames =
+    (Scenes.theme_frames ~theme:"summary" (load_scenes ())).in_theme
+    |> List.map (fun (f : Scenes.scene_frame) -> (f.name, f.probes))
+  in
+  let read =
+    List.filter_map choice_strips
+      (summary_frames @ summary_shifted @ remember_moves_frames
+     @ remember_moves_shifted)
+  in
   Printf.printf
     "move learn choice (%d reads): lit strip's least margin to yellow %.1f, \
      unlit strip's to light grey %.1f\n"
@@ -260,9 +295,20 @@ let () =
   run_test_tt_main
     ("SV remember_moves screens"
     >::: [
-           "every frame has an expectation" >:: every_frame_expected;
-           "every frame shifted 9 ways" >:: every_frame_shifted;
+           "summary theme expectations" >:: summary_theme;
+           "every summary frame shifted 9 ways" >:: every_summary_shifted;
+           "every non-summary remember-moves frame has an expectation"
+           >:: every_remember_moves_expected;
+           "every non-summary remember-moves frame shifted 9 ways"
+           >:: every_remember_moves_shifted;
          ]
-         @ List.map (case ~dialog:true) frames
-         @ List.map (case ~dialog:false) shifted
+         @ List.map
+             (case ~expected:summary_expected ~dialog:false)
+             summary_shifted
+         @ List.map
+             (case ~expected:remember_moves_expected ~dialog:true)
+             remember_moves_frames
+         @ List.map
+             (case ~expected:remember_moves_expected ~dialog:false)
+             remember_moves_shifted
          @ [ "headroom" >:: headroom ])

@@ -32,8 +32,8 @@
    ({!Sv_readers.Pokedex_screen}'s colours, {!Sv_readers.Menu_rows},
    {!Sv_readers.Bag_screen}, {!Sv_readers.Dialog_box}, {!Sv_readers.Yes_no},
    {!Sv_readers.Overworld}); given [dex-counts], the counts' grey pixels
-   alone; given [remember-moves], the summary's moves page and move lists
-   ({!Sv_readers.Summary_moves}, {!Sv_readers.Move_list}), the main menu's
+   alone; given [summary] or [remember-moves], the summary's moves page and move
+   lists ({!Sv_readers.Summary_moves}, {!Sv_readers.Move_list}), the main menu's
    lead card ({!Sv_readers.Menu_highlight}), {!Sv_readers.Dialog_box},
    {!Sv_readers.Yes_no} and {!Sv_readers.Move_learn_choice}; given
    [evolution], the evolution scene's boxes ({!Sv_readers.Evolution_scene}), {!Sv_readers.Dialog_box},
@@ -279,7 +279,7 @@ let () =
       print
         (Sv_readers.Ride_indicator.probes ~picture:native
         @ Sv_readers.Dialog_box.probes ~picture:native)
-  | [| _; "remember-moves" |] ->
+  | [| _; "summary" | "remember-moves" |] ->
       print
         (Sv_readers.Summary_moves.probes ~picture:native
         @ Sv_readers.Move_list.probes ~picture:native
@@ -358,7 +358,7 @@ let () =
         "usage: write_probe_spec TAG | settings | options | map-tutorial \
          [LANGUAGE] | starter | radar | player-arrow | map-app | \
          destination-marker | ride | battle-menu | meadow-pokemon | \
-         dex-rewards | dex-counts | remember-moves | evolution | \
+         dex-rewards | dex-counts | summary | remember-moves | evolution | \
          white-triangle | battle-status | battle-hp | battle-hp-double | \
          battle-bag | battle-bag-party | orthworm | main-menu | wild-ball | \
          battle-bag-icons | mart | talk-menu | next-pokemon-prompt | \
