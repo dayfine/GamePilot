@@ -92,9 +92,9 @@ let eevee_shape =
     min_wait_ms = 0;
   }
 
-(* collect_starter_after_delay: two A presses, the wait on "...really quite
-   energetic!", the timed A released 5800 ms, then B 2500 ms past the nickname
-   and 5000 ms past the rival's choice. STARTER_FIXED_DURATION 7200. *)
+(* The starter ball's (PokemonFRLG_BlindNavigation.cpp): two A presses, the
+   wait on "...really quite energetic!", the timed A released 5800 ms, then B
+   2500 ms past the nickname and 5000 ms past the rival's choice. *)
 let starter_shape =
   {
     prize_shape with

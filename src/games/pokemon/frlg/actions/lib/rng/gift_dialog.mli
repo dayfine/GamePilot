@@ -33,7 +33,7 @@ type t =
       (** A starter's ball on Professor Oak's table
           ([PalletTown_ProfessorOaksLab_EventScript_*Ball]): talk, YES, and the
           A that closes "This POKéMON is really quite energetic!"; [givemon]
-          follows it. The fork's [collect_starter_after_delay]. *)
+          follows it. *)
 
 val to_string : t -> string
 (** ["prize_counter"], ["dojo_ball"], ["fossil_scientist"], ["eevee_ball"],

@@ -172,7 +172,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 - The Dojo, fossil, Lapras and Eevee dialogs' presses and fixed durations are the fork's
   (`PokemonFRLG_BlindNavigation.cpp`), with GamePilot's 5 s recap lead and a 2 s floor before the
   timed A. They have not yet been run on a console here.
-- The starter ball's presses (`collect_starter_after_delay`, a 7200 ms fixed duration) are the
+- The starter ball's presses (a 7200 ms fixed duration) are the
   fork's and have not run on a console here. Its in-game offset is learned as `gift_starter`.
   Before the Pokédex the Start menu starts at POKéMON; the Summary check finds its row from the
   menu's top row.
