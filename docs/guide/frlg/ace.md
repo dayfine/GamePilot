@@ -107,7 +107,7 @@ nothing the game runs until 02, so 01 retries.
 Handling 0x0351 (the trigger's swaps, or hovering the hand over it) can leave a Bad EGG in Box 13,
 usually slot 8, sometimes one that shows as an empty-looking slot. 01-enter-code then stops at its
 box check with `ace_box_not_empty: Box 13 slot 8 holds a Pokémon` (console B, 2026-12-16, after
-the first Rare Candy trigger; on mGBA the same on 2026-12-10). It does no harm, but the code's
+the first Rare Candy trigger; on mGBA the same on 2026-12-11). It does no harm, but the code's
 sled runs through Box 13 from slot 7, so it must go before the next run. RELEASE refuses an egg;
 the yellow hand removes it (shown in [this video at
 30:45](https://www.youtube.com/watch?v=2gzzreka6UA&t=1845s), and in pokefirered SELECT toggles
