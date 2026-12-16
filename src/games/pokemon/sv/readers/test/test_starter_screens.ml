@@ -1,15 +1,16 @@
-(* 01.03-pick-starter's own readers (Tutorial_card, Menu_highlight) on console
-   A's frames of the checkpoint's screens (English, 2026-11-30,
-   images/starter): the auto-heal tutorial's card over the open menu, the menu
-   lit on Bag over a bright sky and on the lead party card, Clavell's grey box,
-   the overworld and the white stairs to Nemona's house (no dialog box). Each
-   frame reads as everything it shows; and each frame with its colors shifted
-   as another capture card might show it (fixtures/starter.shifted.probes.jsonl,
-   regen_fixture.sh), named <shift>/<frame>, reads as the frame itself. *)
+(* 01.03-pick-starter's own readers (Tutorial_card, Menu_highlight, Dialog_box)
+   on every Overworld scene frame (scenes/overworld, probed into
+   fixtures/scenes.probes.jsonl) and its 9 colour shifts
+   (fixtures/overworld.shifted.probes.jsonl), plus 01.03-pick-starter's
+   remaining non-overworld frames (images/starter,
+   fixtures/starter*.probes.jsonl: the auto-heal tutorial's card over the open
+   menu, the menu lit on Bag over a bright sky and on the lead party card, and
+   Clavell's grey box). *)
 
 open OUnit2
 open Matchers
 open Sv_readers
+module Scenes = Reader_test_scenes
 
 (* Everything the checkpoint's own readers read on one frame. *)
 type dialog = Dialog_box.t = No_dialog | Printing | Finished [@@deriving show]
@@ -35,6 +36,117 @@ let frame_name path = Filename.remove_extension (Filename.basename path)
 let find_frame frames name =
   List.find_opt (fun (p, _) -> frame_name p = name) frames
 
+let overworld_expected =
+  [
+    ("alert-at-left-edge", blank);
+    ("alert-burst-large", blank);
+    ("alert-far-small", blank);
+    ("alert-far-small-later", blank);
+    ("alert-girafarig-right", blank);
+    ("alert-girafarig-right-later", blank);
+    ("alert-large-later", blank);
+    ("alert-left", blank);
+    ("alert-run-burst-largest", blank);
+    ("alert-run-burst-on-cliff", blank);
+    ("bedroom", blank);
+    ("bedroom-dressed", blank);
+    ("none-black", blank);
+    ("none-falling", blank);
+    ("none-herd-calm", blank);
+    ("none-meadow", blank);
+    ("none-pack-arm-out", blank);
+    ("none-pack-on-grass", blank);
+    ("none-pack-on-rock", blank);
+    ("none-question-mark-far", blank);
+    ("none-question-mark-herd", blank);
+    ("none-question-mark-left", blank);
+    (* Known false positive: sunlit grass at both edges reads as the tutorial
+       card's cream (previously listed under alert-mark in cross-reader
+       negatives). *)
+    ("none-question-mark-low", { blank with tutorial = true });
+    ("none-run-azumarill", blank);
+    ("none-run-battle-flash", blank);
+    ("none-run-nemona", blank);
+    ("none-run-pack-arm-up", blank);
+    ("none-run-pack-at-edge", blank);
+    ("none-run-pack-ledge", blank);
+    ("none-stream", blank);
+    ("overworld-after-swap", blank);
+    ("overworld-battle-prompt", blank);
+    ("overworld-mailbox", blank);
+    ("overworld-path", blank);
+    ("scarlet-end-1", blank);
+    ("scarlet-end-2", blank);
+    ("scarlet-end-3", blank);
+    ("scarlet-end-4", blank);
+    ("scarlet-sunlit-ground", blank);
+    ("stairs-below", blank);
+    ("stairs-climbing", blank);
+    ("stairs-top", blank);
+    ("stairs-walking", blank);
+    ("upstairs-walking", blank);
+    ("violet-chase-field", blank);
+    ("violet-missed-look", blank);
+    ("violet-missed-rain-on-foot", blank);
+    ("violet-missed-wall-riding", blank);
+    ("violet-sunlit-sand", blank);
+  ]
+
+let load_scenes () =
+  match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> assert_failure msg
+
+let overworld_theme _ =
+  let frames = load_scenes () in
+  let check (frame : Scenes.scene_frame) want =
+    let got = reading frame.probes in
+    if got = want then Ok ()
+    else
+      Error
+        (Printf.sprintf "expected %s, got %s" (show_reading want)
+           (show_reading got))
+  in
+  match
+    Scenes.check_theme ~theme:"overworld" ~frames ~expected:overworld_expected
+      ~check
+  with
+  | Ok () -> ()
+  | Error errs ->
+      assert_failure
+        (String.concat "\n" (List.map Scenes.format_theme_error errs))
+
+let overworld_shifted = fixture "overworld.shifted"
+
+let every_overworld_shifted _ =
+  assert_that
+    (List.length overworld_shifted)
+    (equal_to ~printer:string_of_int (9 * List.length overworld_expected))
+
+(* Non-starter overworld frames whose sunlit grass or sand enters
+   Tutorial_card's cream range under colour shifts; menu_lit and dialog still
+   stay false / No_dialog. *)
+let shifted_tutorial_false_positives =
+  [
+    "none-herd-calm";
+    "none-question-mark-low";
+    "none-stream";
+    "violet-sunlit-sand";
+  ]
+
+let overworld_shifted_case (path, probes) =
+  path >:: fun _ ->
+  let name = frame_name path in
+  match List.assoc_opt name overworld_expected with
+  | None -> assert_failure ("no expectation for " ^ name)
+  | Some want ->
+      let got = reading probes in
+      if List.mem name shifted_tutorial_false_positives then
+        assert_that
+          { got with tutorial = want.tutorial }
+          (equal_to ~printer:show_reading want)
+      else assert_that got (equal_to ~printer:show_reading want)
+
 let expected =
   [
     ("auto-heal-card-page-2", { blank with tutorial = true; menu_lit = true });
@@ -42,11 +154,6 @@ let expected =
     ("clavell-dialog", { blank with dialog = Printing });
     ("menu-bag-over-sky", { blank with menu_lit = true });
     ("menu-party-card", { blank with menu_lit = true });
-    ("overworld-after-swap", blank);
-    ("overworld-battle-prompt", blank);
-    ("stairs-below", blank);
-    ("stairs-climbing", blank);
-    ("stairs-top", blank);
   ]
 
 let frames = fixture "starter"
@@ -143,13 +250,18 @@ let () =
   run_test_tt_main
     ("SV starter screens"
     >::: [
-           "every frame has an expectation" >:: every_frame_expected;
-           "every frame shifted 9 ways" >:: every_frame_shifted;
+           "overworld theme expectations" >:: overworld_theme;
+           "every overworld frame shifted 9 ways" >:: every_overworld_shifted;
+           "every non-overworld starter frame has an expectation"
+           >:: every_frame_expected;
+           "every non-overworld starter frame shifted 9 ways"
+           >:: every_frame_shifted;
            "a white stair is no grey box" >:: white_stair;
            "Blueberry's lit party card is the menu"
            >:: test_blueberry_party_card;
            "a long name over the lit party card is the menu"
            >:: test_long_name_party_card;
          ]
+         @ List.map overworld_shifted_case overworld_shifted
          @ List.map frame_case expected
          @ List.map shifted_case shifted)

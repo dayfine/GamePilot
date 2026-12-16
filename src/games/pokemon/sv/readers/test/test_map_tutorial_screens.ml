@@ -1,7 +1,8 @@
 (* Map_screen on every Map app scene frame (scenes/map_app, probed into
    fixtures/scenes.probes.jsonl) and its 9 colour shifts
    (fixtures/map_app.shifted.probes.jsonl), plus 01.02-map-tutorial's remaining
-   non-map frames (images/map-tutorial, fixtures/map-tutorial*.probes.jsonl)
+   non-map, non-overworld frames (images/map-tutorial,
+   fixtures/map-tutorial*.probes.jsonl)
    for Dialog_box, Overworld, White_a_button, Main_menu, Yes_no and Map_screen.
    For Traditional Chinese map frames (map-fixed-zh-Hant, map-rotating-zh-Hant),
    Map_screen is read with the zh-Hant rotate hint probe (sv.map_rotate.zh-Hant
@@ -155,15 +156,10 @@ let map_app_shifted_case (path, probes) =
 
 let tutorial_expected =
   [
-    ("bedroom-dressed", blank);
     ("clavell-outside-printing", { blank with dialog = Printing });
     ("mom-finished", { blank with dialog = Finished });
     ("outside-finished", { blank with dialog = Finished });
-    ("overworld-mailbox", { blank with overworld = true });
-    ("overworld-path", { blank with overworld = true });
     ("rotom-phone-card", { blank with white_a = true });
-    ("stairs-walking", blank);
-    ("upstairs-walking", blank);
   ]
 
 let tutorial_frames = fixture "map-tutorial"

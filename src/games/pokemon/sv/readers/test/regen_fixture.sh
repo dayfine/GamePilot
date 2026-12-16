@@ -5,10 +5,10 @@
 # 278) probed by the daemon's probe_images on the native viewport with SV's
 # new-game readers' probes (write_probe_spec.exe TAG), the templates copied
 # from assets/new-game beside the spec. And fixtures/settings.probes.jsonl and
-# fixtures/settings.shifted.probes.jsonl: the remaining non-Options frames in
-# images/settings (bedroom, main menu and save prompts, English, 2026-11-30)
-# probed with 01.01-options' screen readers (write_probe_spec.exe settings) and
-# shifted 9 ways. And fixtures/options.shifted.probes.jsonl: every frame in
+# fixtures/settings.shifted.probes.jsonl: the remaining non-Options,
+# non-overworld frames in images/settings (main menu and save prompts, English,
+# 2026-11-30) probed with 01.01-options' screen readers (write_probe_spec.exe
+# settings) and shifted 9 ways. And fixtures/options.shifted.probes.jsonl: every frame in
 # scenes/options (English and Traditional Chinese Options screens) shifted 9
 # ways and probed with write_probe_spec.exe options, the templates copied from
 # assets/options beside the spec (unshifted scenes/options frames are probed
@@ -16,12 +16,13 @@
 # fixtures/map-tutorial-zh-Hant.probes.jsonl: images/map-tutorial-zh-Hant
 # (Scarlet's map in Traditional Chinese, rotating and fixed, console A,
 # 2026-11-30) probed with the zh-Hant rotate hint. And
-# fixtures/map-tutorial.probes.jsonl and its .shifted.probes.jsonl:
-# images/map-tutorial (console A's 01.02-map-tutorial screens, English,
-# 2026-11-30) probed with 01.02-map-tutorial's readers
-# (write_probe_spec.exe map-tutorial), the map and dialog templates copied
-# beside the spec, the same way. And fixtures/starter.probes.jsonl and its
-# .shifted.probes.jsonl: images/starter (console A's 01.03-pick-starter
+# fixtures/map-tutorial.probes.jsonl and its .shifted.probes.jsonl: the
+# remaining non-map, non-overworld frames in images/map-tutorial (console A's
+# 01.02-map-tutorial screens, English, 2026-11-30) probed with
+# 01.02-map-tutorial's readers (write_probe_spec.exe map-tutorial), the map and
+# dialog templates copied beside the spec, the same way. And
+# fixtures/starter.probes.jsonl and its .shifted.probes.jsonl: the remaining
+# non-overworld frames in images/starter (console A's 01.03-pick-starter
 # screens, English, 2026-11-30) probed with 01.03-pick-starter's readers
 # (write_probe_spec.exe starter), the same way. And
 # fixtures/radar.probes.jsonl:
@@ -126,15 +127,12 @@
 # probed boxes by redact_frame.py with KEEP 'sv\.battle_bag')
 # probed with Battle_bag's boxes (write_probe_spec.exe battle-bag), shifted
 # as the radar's.
-# And fixtures/orthworm.probes.jsonl and its .shifted.probes.jsonl:
-# images/orthworm (console A's 05.17-orthworm-chase 640-wide run frames: the
-# last frame of Scarlet's four passes of 2026-12-08, Orthworm on the ground,
-# Scarlet's first frame of 05.18 of 2026-12-09 with Orthworm in sunlight, and
-# Violet's missed chases of 2026-12-09: the last frames on foot in the rain
-# and riding into a wall, one more of the look, one of the chase over the
-# field, and sunlit sand after it, 1080p scaled to 640 wide) probed with
-# Orthworm_in_sight's box (write_probe_spec.exe orthworm), shifted as the
-# radar's. And fixtures/main-menu.probes.jsonl and its .shifted.probes.jsonl:
+# And fixtures/overworld.shifted.probes.jsonl: every frame in scenes/overworld
+# (Area Zero meadow alert-mark frames, 05.17-orthworm-chase frames, and
+# overworld/stairs/bedroom frames from starter, map-tutorial and settings)
+# shifted 9 ways and probed with write_probe_spec.exe overworld (unshifted
+# scenes/overworld frames are probed into fixtures/scenes.probes.jsonl). And
+# fixtures/main-menu.probes.jsonl and its .shifted.probes.jsonl:
 # images/main-menu (Violet's main menu on console A: the cursor on the party
 # column's third card, the 1080p failure frame of 05.19 testing-10 and a
 # 640-wide frame of 05.18 testing-5, 2026-12-09; on the lead's card, 02.17
@@ -344,13 +342,7 @@
 # highlighted, and the Entrance Hall, the Staff Room, the Director's Office,
 # the Nurse's Office and Classroom 1-A; by hand at 1080p, redacted the same
 # way) with the same four folders of other screens, probed with the two
-# English descriptions (write_probe_spec.exe academy-place-list-violet). And
-# fixtures/alert-mark.probes.jsonl and its .shifted.probes.jsonl:
-# images/alert-mark (console A's Scarlet in Area Zero's meadow: a hand drive
-# of 2026-12-14, padbridge frames at 1080p, JPEG quality 75, and run frames
-# of 2026-12-15, 640 wide as the run saved them: ten with a "!" over a wild
-# Pokémon, eighteen with none) probed with Alert_mark's probe
-# (write_probe_spec.exe alert-mark), shifted as the radar's.
+# English descriptions (write_probe_spec.exe academy-place-list-violet).
 # And fixtures/cross.probes.jsonl, the cross-reader negatives' sample: the
 # images cross_sample.txt lists (every whole frame under images/, one that
 # dev/reader_fixtures/redact_frame.py has not greyed outside a reader's boxes)
@@ -622,18 +614,13 @@ cp "$here"/images/battle-bag-icons/*.png "$bi"
 (cd "$bi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/battle-bag-icons.shifted.probes.jsonl"
 
-ow="$work/orthworm"
+ow="$work/overworld"
 mkdir -p "$ow/shifted"
-for dir in "$ow" "$ow/shifted"; do
-  "_build/default/$here/write_probe_spec.exe" orthworm > "$dir/spec.json"
-done
-cp "$here"/images/orthworm/*.jpg "$ow"
-(cd "$ow" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/orthworm.probes.jsonl"
-(cd "$here/images/orthworm" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+"_build/default/$here/write_probe_spec.exe" overworld > "$ow/shifted/spec.json"
+(cd "$here/scenes/overworld" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
   "$ow/shifted" $(ls *.jpg))
 (cd "$ow/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/orthworm.shifted.probes.jsonl"
+  > "$here/fixtures/overworld.shifted.probes.jsonl"
 
 mm="$work/main-menu"
 mkdir -p "$mm/shifted"
@@ -904,19 +891,6 @@ done
   "$pv/shifted" $(ls *.png))
 (cd "$pv/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/academy-place-list-violet.shifted.probes.jsonl"
-
-am="$work/alert-mark"
-mkdir -p "$am/shifted"
-for dir in "$am" "$am/shifted"; do
-  "_build/default/$here/write_probe_spec.exe" alert-mark > "$dir/spec.json"
-done
-cp "$here"/images/alert-mark/*.jpg "$am"
-(cd "$am" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/alert-mark.probes.jsonl"
-(cd "$here/images/alert-mark" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$am/shifted" $(ls *.jpg))
-(cd "$am/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/alert-mark.shifted.probes.jsonl"
 
 cr="$work/cross"
 mkdir -p "$cr"

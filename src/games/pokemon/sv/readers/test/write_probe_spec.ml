@@ -45,9 +45,10 @@
    [battle-hp-double], both cards' bars in a double (with
    {!Sv_readers.Battle_hp.partner_bar_probes}); given [battle-bag], the
    battle's Bag ({!Sv_readers.Battle_bag}); given [battle-bag-icons], the
-   Bag with its rows' icons ({!Sv_readers.Battle_bag_icons}); given
-   [orthworm], Orthworm's body above the player
-   ({!Sv_readers.Orthworm_in_sight}); given [main-menu], the main menu's
+   Bag with its rows' icons ({!Sv_readers.Battle_bag_icons}); given [overworld], the overworld theme's
+   readers ({!Sv_readers.Alert_mark}, {!Sv_readers.Orthworm_in_sight},
+   {!Sv_readers.Tutorial_card}, {!Sv_readers.Menu_highlight},
+   {!Sv_readers.Dialog_box}, {!Sv_readers.Overworld}); given [main-menu], the main menu's
    cursor on either side ({!Sv_readers.Main_menu}, {!Sv_readers.Menu_highlight},
    {!Sv_readers.Menu_rows}); given [wild-ball], the X under a wild
    battle's ball button ({!Sv_readers.Wild_ball_button}); given [mart],
@@ -60,8 +61,7 @@
    given [box-screen], the in-game box screen's boxes
    ({!Sv_readers.Box_screen}); given [academy-place-list], a dorm door's
    list of the Academy's places with 操場's and 校長室's descriptions searched
-   ({!Sv_readers.Academy_place_list}); given [alert-mark], the "!" over a
-   wild Pokémon that has noticed the player ({!Sv_readers.Alert_mark}). Each
+   ({!Sv_readers.Academy_place_list}). Each
    template is named by
    its file, which the script copies beside the spec. *)
 
@@ -205,6 +205,14 @@ let starter_probes () =
   @ Menu_highlight.probes ~picture:native
   @ Dialog_box.probes ~picture:native
 
+let overworld_probes () =
+  let open Sv_readers in
+  each_id_once
+    (Alert_mark.probes ~picture:native
+    @ Orthworm_in_sight.probes ~picture:native
+    @ starter_probes ()
+    @ Overworld.probes ~picture:native)
+
 let new_game_probes tag =
   let open Sv_readers in
   List.concat_map
@@ -323,8 +331,7 @@ let () =
       print
         (Sv_readers.Battle_bag.probes ~picture:native
         @ Sv_readers.Battle_bag_icons.probes ~picture:native)
-  | [| _; "orthworm" |] ->
-      print (Sv_readers.Orthworm_in_sight.probes ~picture:native)
+  | [| _; "overworld" |] -> print (overworld_probes ())
   | [| _; "main-menu" |] -> print (main_menu_probes ())
   | [| _; "wild-ball" |] ->
       print
@@ -341,8 +348,6 @@ let () =
   | [| _; "academy-place-list" |] -> print academy_place_list_probes
   | [| _; "academy-place-list-violet" |] ->
       print academy_place_list_violet_probes
-  | [| _; "alert-mark" |] ->
-      print (Sv_readers.Alert_mark.probes ~picture:native)
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->
@@ -360,7 +365,7 @@ let () =
          destination-marker | ride | battle-menu | meadow-pokemon | \
          dex-rewards | dex-counts | summary | remember-moves | evolution | \
          white-triangle | battle-status | battle-hp | battle-hp-double | \
-         battle-bag | battle-bag-party | orthworm | main-menu | wild-ball | \
+         battle-bag | battle-bag-party | overworld | main-menu | wild-ball | \
          battle-bag-icons | mart | talk-menu | next-pokemon-prompt | \
          dialog-box | blackout | gym-icon | esp-training | box-screen | \
-         corridor | academy-place-list | alert-mark"
+         corridor | academy-place-list"

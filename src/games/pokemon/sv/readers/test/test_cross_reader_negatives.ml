@@ -15,19 +15,42 @@ let sample =
 let overlap reader shows folder images : overlap =
   { reader; folder; images; shows }
 
-(* Area Zero's meadow frames with no minimap: a black frame, a fall and close-ups. *)
-let meadow_without_minimap =
+(* Overworld frames with no minimap: indoor/early-game frames, a black frame, a
+   fall and meadow close-ups. *)
+let overworld_without_minimap =
   [
+    "bedroom";
+    "bedroom-dressed";
     "none-black";
     "none-falling";
     "none-run-azumarill";
     "none-run-nemona";
     "none-run-pack-arm-up";
     "none-run-pack-at-edge";
+    "overworld-after-swap";
+    "overworld-battle-prompt";
+    "stairs-walking";
+    "upstairs-walking";
   ]
 
 (* The same, and the battle's red flash that recolours the minimap. *)
-let meadow_without_radar = "none-run-battle-flash" :: meadow_without_minimap
+let overworld_without_radar =
+  "none-run-battle-flash" :: overworld_without_minimap
+
+let orthworm_frames =
+  [
+    "scarlet-end-1";
+    "scarlet-end-2";
+    "scarlet-end-3";
+    "scarlet-end-4";
+    "scarlet-sunlit-ground";
+    "violet-chase-field";
+    "violet-missed-look";
+    "violet-missed-rain-on-foot";
+    "violet-missed-wall-riding";
+    "violet-sunlit-sand";
+  ]
+
 let stairs = [ "stairs-below"; "stairs-climbing"; "stairs-top" ]
 let path = [ "overworld-mailbox"; "overworld-path" ]
 
@@ -47,10 +70,18 @@ let minimap_overlaps =
   let arrow = overlap "Player_arrow" "the minimap's player arrow" in
   let flag = overlap "Minimap_destination_marker" "a destination flag" in
   let objective = overlap "Minimap_objective_marker" "an objective's hexagon" in
+  let orthworm_arrows =
+    List.filter (fun n -> n <> "violet-missed-look") orthworm_frames
+  in
+  let non_flag_overworld =
+    overworld_without_radar
+    @ List.filter
+        (fun n -> n <> "scarlet-end-4" && n <> "scarlet-sunlit-ground")
+        orthworm_frames
+    @ stairs @ path
+  in
   [
-    ball "alert-mark" (All_but meadow_without_minimap);
-    ball "orthworm" All;
-    ball "starter" (Only stairs);
+    ball "overworld" (All_but overworld_without_minimap);
     ball "remember-moves"
       (Only
          [
@@ -58,17 +89,10 @@ let minimap_overlaps =
            "evolution-forget-or-keep-2";
            "evolution-learn-message";
          ]);
-    north "alert-mark" (All_but meadow_without_radar);
-    north "orthworm" All;
-    north "starter" (Only stairs);
-    north "map-tutorial" (Only path);
-    arrow "orthworm" (All_but [ "violet-missed-look" ]);
-    arrow "starter" (Only stairs);
-    arrow "map-tutorial" (Only path);
-    flag "alert-mark" (All_but meadow_without_radar);
-    flag "orthworm" (Only [ "scarlet-end-4"; "scarlet-sunlit-ground" ]);
-    objective "orthworm" All;
-    objective "starter" (Only [ "stairs-below" ]);
+    north "overworld" (All_but overworld_without_radar);
+    arrow "overworld" (Only (orthworm_arrows @ stairs @ path));
+    flag "overworld" (All_but non_flag_overworld);
+    objective "overworld" (Only ("stairs-below" :: orthworm_frames));
   ]
 
 let menu_overlaps =
@@ -107,27 +131,21 @@ let known_defects =
     defect "Map_region"
       "reads a region off the map app: the Options list, grass, snow"
       [
-        ("alert-mark", 7);
         ("map-tutorial", 1);
         ("new-game", 3);
         ("options", 32);
+        ("overworld", 9);
         ("remember-moves", 4);
-        ("starter", 5);
+        ("starter", 3);
         ("summary", 1);
       ];
     defect "Orthworm_in_sight"
       "steel-grey that is no Orthworm: a wall, a look's portrait, the alert's \
        burst"
-      [
-        ("alert-mark", 3); ("new-game", 4); ("remember-moves", 2); ("starter", 2);
-      ];
+      [ ("new-game", 4); ("remember-moves", 2); ("starter", 2) ];
     defect "Lock_plate" "a pale pill-sized patch reads as the level pill"
       [
-        ("alert-mark", 1);
-        ("map_app", 2);
-        ("orthworm", 3);
-        ("remember-moves", 1);
-        ("summary", 3);
+        ("map_app", 2); ("overworld", 4); ("remember-moves", 1); ("summary", 3);
       ];
     defect "Battle_party_menu"
       "the main menu's party column and a move list's rows read as the list"
@@ -138,27 +156,24 @@ let known_defects =
       [
         ("map_app", 28);
         ("new-game", 1);
+        ("overworld", 1);
         ("remember-moves", 1);
-        ("settings", 1);
         ("starter", 1);
         ("summary", 9);
       ];
     defect "Battle_bag"
       "the Options list's and the summary's headers read as the Bag's"
-      [ ("map-tutorial", 1); ("options", 33); ("summary", 14) ];
+      [ ("options", 33); ("overworld", 1); ("summary", 14) ];
     defect "Move_learn_choice"
       "any Yes/No prompt's two rows read as the choice's"
       [ ("map_app", 1); ("options", 2); ("settings", 1) ];
     defect "Ride_indicator"
       "a dark strip with no main menu reads as on foot: the map app, a new \
        game's screens"
-      [ ("alert-mark", 1); ("map_app", 14); ("new-game", 8); ("orthworm", 2) ];
+      [ ("map_app", 14); ("new-game", 8); ("overworld", 3) ];
     defect "White_triangle"
       "a white shape on a snow slope reads as the triangle"
       [ ("remember-moves", 1) ];
-    defect "Tutorial_card"
-      "sunlit grass at both edges reads as the card's cream"
-      [ ("alert-mark", 1) ];
     defect "Options_menu"
       "the summary's and move lists' header and footer read as the Options \
        list's"
@@ -167,17 +182,11 @@ let known_defects =
       [ ("map_app", 1) ];
     defect "Esp_training_screen"
       "a black frame reads as the bubble's white edges"
-      [ ("alert-mark", 1) ];
+      [ ("overworld", 1) ];
     defect "Box_screen"
       "dark flat bars read as the box screen: the map app, a new game's \
        screens, black"
-      [
-        ("alert-mark", 1);
-        ("map_app", 19);
-        ("new-game", 7);
-        ("orthworm", 1);
-        ("settings", 1);
-      ];
+      [ ("map_app", 19); ("new-game", 7); ("overworld", 2); ("settings", 1) ];
     defect "Bag_menu"
       "the Options list's and the summary's headers read as the Bag's"
       [ ("options", 33); ("summary", 14) ];

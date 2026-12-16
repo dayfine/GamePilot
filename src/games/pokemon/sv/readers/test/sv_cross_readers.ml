@@ -26,6 +26,7 @@ let screens : C.reader list =
         "options";
         "settings";
         "map-tutorial";
+        "overworld";
         "starter";
         "ride";
         "summary";
@@ -56,7 +57,7 @@ let screens : C.reader list =
         shown (Options_menu.shown m));
     reader "Pokedex_screen" [ "dex-rewards" ] (fun m ->
         shown (Pokedex_screen.read m <> Not_shown));
-    reader "Tutorial_card" [ "starter" ] (fun m ->
+    reader "Tutorial_card" [ "overworld"; "starter" ] (fun m ->
         shown (Tutorial_card.shown m));
     reader "White_a_button" [ "map-tutorial" ] (fun m ->
         shown (White_a_button.shown m));
@@ -84,8 +85,8 @@ let menus : C.reader list =
         | None ->
             Option.map (Printf.sprintf "party %d") (Main_menu.party_cursor m));
     reader "Menu_highlight"
-      [ "main-menu"; "starter"; "summary"; "remember-moves" ] (fun m ->
-        shown (Menu_highlight.shown m));
+      [ "main-menu"; "overworld"; "starter"; "summary"; "remember-moves" ]
+      (fun m -> shown (Menu_highlight.shown m));
     reader "Menu_rows" [ "main-menu"; "dex-rewards" ] (fun m ->
         shown (Menu_rows.read m <> None));
     reader "Ride_indicator" [ "ride" ] (fun m ->
@@ -131,11 +132,11 @@ let icons n = Printf.sprintf "%d found" n
 
 let fields : C.reader list =
   [
-    reader "Alert_mark" [ "alert-mark" ] (fun m ->
+    reader "Alert_mark" [ "overworld" ] (fun m ->
         count icons (Alert_mark.marks m));
     reader "Lock_plate" [] (fun m -> shown (Lock_plate.pill m <> None));
     reader "Olive_detector" [] (fun m -> shown (Olive_detector.read m <> None));
-    reader "Orthworm_in_sight" [ "orthworm" ] (fun m ->
+    reader "Orthworm_in_sight" [ "overworld" ] (fun m ->
         shown (Orthworm_in_sight.shown m));
     reader "Overworld" [ "map-tutorial"; "evolution"; "dex-rewards" ] (fun m ->
         shown (Overworld.shown m));
