@@ -349,6 +349,14 @@
 # of 2026-12-15, 640 wide as the run saved them: ten with a "!" over a wild
 # Pokémon, eighteen with none) probed with Alert_mark's probe
 # (write_probe_spec.exe alert-mark), shifted as the radar's.
+# And fixtures/cross.probes.jsonl, the cross-reader negatives' sample: the
+# images cross_sample.txt lists (every whole frame under images/, one that
+# dev/reader_fixtures/redact_frame.py has not greyed outside a reader's boxes)
+# probed with every reader's probes (write_cross_probe_spec.exe ROOT), the
+# templates read from the repo by path; PROBE_IMAGES must be absolute. A new
+# whole frame is added to cross_sample.txt, a new reader to
+# sv_cross_readers.ml, and what the test then reports is listed in
+# test_cross_reader_negatives.ml as a true overlap or a known defect.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -950,3 +958,10 @@ cp "$here"/images/alert-mark/*.jpg "$am"
   "$am/shifted" $(ls *.jpg))
 (cd "$am/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/alert-mark.shifted.probes.jsonl"
+
+cr="$work/cross"
+mkdir -p "$cr"
+dune build "./$here/write_cross_probe_spec.exe"
+"_build/default/$here/write_cross_probe_spec.exe" "$(cd .. && pwd)" > "$cr/spec.json"
+(cd "$here/images" && "$tool" --spec "$cr/spec.json" --viewport native \
+  $(cat ../cross_sample.txt)) > "$here/fixtures/cross.probes.jsonl"
