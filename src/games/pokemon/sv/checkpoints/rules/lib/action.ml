@@ -107,7 +107,7 @@ type dialog =
       stop_on_overworld : bool;
     }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
-  | Mash_until_prompt of { settle_ms : int; limit_ms : int }
+  | Mash_until_prompt of { answers : int list; settle_ms : int; limit_ms : int }
   | Talk_refusing_choice of {
       wait_for_talk : bool;
       pass_on_no_talk : bool;
@@ -209,6 +209,16 @@ let move_to_string = function
   | Fly_to_overlapping_flypoint -> "fly_to_overlapping_flypoint"
   | Align_camera { landmark } -> "align_camera " ^ landmark.template
 
+let mash_until_prompt_text ~answers ~settle_ms ~limit_ms =
+  match answers with
+  | [] ->
+      Printf.sprintf "mash_until_prompt (settle %dms, limit %dms)" settle_ms
+        limit_ms
+  | _ ->
+      Printf.sprintf "mash_until_prompt [%s] (settle %dms, limit %dms)"
+        (String.concat ", " (List.map string_of_int answers))
+        settle_ms limit_ms
+
 let dialog_to_string = function
   | Press_button { button; count; wait_ms } ->
       Printf.sprintf "press_button %s x%d (wait %dms)" (button_name button)
@@ -221,9 +231,8 @@ let dialog_to_string = function
   | Mash_until_white_triangle { button; limit_ms } ->
       Printf.sprintf "mash_until_white_triangle %s (limit %dms)"
         (button_name button) limit_ms
-  | Mash_until_prompt { settle_ms; limit_ms } ->
-      Printf.sprintf "mash_until_prompt (settle %dms, limit %dms)" settle_ms
-        limit_ms
+  | Mash_until_prompt { answers; settle_ms; limit_ms } ->
+      mash_until_prompt_text ~answers ~settle_ms ~limit_ms
   | Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms } ->
       talk_refusing_choice_text ~wait_for_talk ~pass_on_no_talk ~limit_ms
 
