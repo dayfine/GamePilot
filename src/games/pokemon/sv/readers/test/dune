@@ -787,6 +787,20 @@
   image_probe_fixtures))
 
 (test
+ (name test_item_beam)
+ (modules test_item_beam)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_ground_ahead)
  (modules test_ground_ahead)
  (libraries

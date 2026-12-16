@@ -350,6 +350,13 @@
 # (write_probe_spec.exe curious-mark), shifted as the radar's; and
 # fixtures/curious-mark.alert-mark.probes.jsonl: scenes/overworld's Area Zero
 # meadow frames (alert-* and none-*) probed with the same probe.
+# And fixtures/item-beam.probes.jsonl and its .shifted.probes.jsonl:
+# images/item-beam (console A's Scarlet in Area Zero, 2026-12-15, 1080p, JPEG
+# quality 75: near beams by the waypoint's rock, far beams from a hand drive,
+# frames with none) probed with Item_beam's probe (write_probe_spec.exe
+# item-beam), shifted as the radar's; and fixtures/item-beam.others.probes.jsonl:
+# scenes/overworld's Area Zero meadow frames (alert-* and none-*) and
+# images/meadow-pokemon with the same probe.
 # And fixtures/cross.probes.jsonl, the cross-reader negatives' sample: the
 # images cross_sample.txt lists (every whole frame under images/, one that
 # dev/reader_fixtures/redact_frame.py has not greyed outside a reader's boxes)
@@ -925,3 +932,20 @@ cp "$here"/scenes/overworld/alert-*.jpg "$here"/scenes/overworld/none-*.jpg \
   "$cm/shifted" $(ls *.jpg))
 (cd "$cm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/curious-mark.shifted.probes.jsonl"
+ib="$work/item-beam"
+mkdir -p "$ib/shifted" "$ib/others/alert-mark" "$ib/others/meadow-pokemon"
+for dir in "$ib" "$ib/shifted" "$ib/others"; do
+  "_build/default/$here/write_probe_spec.exe" item-beam > "$dir/spec.json"
+done
+cp "$here"/images/item-beam/*.jpg "$ib"
+(cd "$ib" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/item-beam.probes.jsonl"
+(cd "$here/images/item-beam" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$ib/shifted" $(ls *.jpg))
+(cd "$ib/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/item-beam.shifted.probes.jsonl"
+cp "$here"/scenes/overworld/alert-*.jpg "$here"/scenes/overworld/none-*.jpg \
+  "$ib/others/alert-mark"
+cp "$here"/images/meadow-pokemon/*.jpg "$ib/others/meadow-pokemon"
+(cd "$ib/others" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/item-beam.others.probes.jsonl"
