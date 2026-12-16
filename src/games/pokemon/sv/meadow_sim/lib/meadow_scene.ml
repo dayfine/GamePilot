@@ -72,7 +72,7 @@ let stick_move = function
   | _ -> None
 
 let unfollowed name moves steered : Meadow_run.leg =
-  { name; moves; steered; follow = None }
+  { name; moves; steered; follow = None; keyframe = None; steer = None }
 
 let leg j : Meadow_run.leg option =
   match (text "id" j, Option.map (items "timed_sticks") (field "args" j)) with

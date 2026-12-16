@@ -1,8 +1,11 @@
 (** A goal walk ({!Sv_walk.Goal_walk}) played in the simulated meadow by the
     real walk code: straights raced by the real dodge ({!Meadow_run}), the
     landmarks' bearings read from where they truly stand, a little off, when
-    their picture would be in view. The approach's pictures are not simulated:
-    the walk ends at the goal as reckoned. *)
+    their picture would be in view. With the key frames placed
+    ({!Meadow_keyframe}), the goal's approach runs as on the console
+    ({!Sv_walk.Goal_approach}): the spot's pictures looked for, the camera
+    turned, the walk in stopped by the key-frame gate; without, the walk ends at
+    the goal as reckoned. *)
 
 type landmark = {
   mark : Sv_rules.Goal_route.landmark;  (** as the plan gives it *)
@@ -24,6 +27,7 @@ val play :
   Meadow_world.t ->
   avoid:bool ->
   ?pushed:bool ->
+  ?pictures:Meadow_keyframe.picture list ->
   landmarks:landmark list ->
   Sv_rules.Goal_route.t ->
   Meadow_run.outcome

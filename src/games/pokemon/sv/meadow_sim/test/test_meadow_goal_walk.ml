@@ -55,6 +55,30 @@ let landmarks =
         (List.find_opt (fun (i, _, _) -> i = id) marks))
     landmark_ids
 
+(* Plan 99.57's approach: the spot's pictures looked for, the walk in stopped
+   by its key-frame gate (Meadow_keyframe). *)
+let approach =
+  let open Yojson.Basic.Util in
+  let plan =
+    Yojson.Basic.from_file
+      "../../programs/autostory/plans/99.57-area-zero-rock-spot-goal-walk.plan.json"
+  in
+  let event =
+    List.find
+      (fun e -> e |> member "id" |> to_string = "to_rock_spot")
+      (plan |> member "checkpoint" |> member "events" |> to_list)
+  in
+  match
+    ( Sv_plan_format.action_of_plan ~game:"sv" "walk",
+      Yojson.Safe.from_string (Yojson.Basic.to_string (member "args" event)) )
+  with
+  | Some read, `Assoc args -> (
+      match read ~where:"to_rock_spot." args with
+      | Ok (Sv_rules.Action.Move (Walk { goal = Some g; _ })) -> g.approach
+      | Ok _ -> failwith "not a goal walk"
+      | Error e -> failwith e)
+  | _ -> failwith "no walk decoder"
+
 let goal =
   {
     R.from = { x = 0.; y = 0. };
@@ -63,7 +87,7 @@ let goal =
     goal = point "rock-item-spot";
     within = 1.;
     landmarks;
-    approach = None;
+    approach;
   }
 
 let replay =
@@ -119,9 +143,17 @@ let arrived (o : Run.outcome) =
 
 let count f = List.length (List.filter Fun.id (List.init seeds f))
 
+(* The spot's pictures stand on the rock spot, the camera as 99.56's recording
+   arrives there. *)
+let pictures =
+  Sv_meadow_sim.Meadow_pictures.at_spot ~spot:goal_vec
+    ~heading:
+      (Sv_walk.Recorded_path.camera_turn replay.moves ~from_ms:0.
+         ~to_ms:(float_of_int (Sv_walk.Timed_sticks.total_ms replay.moves)))
+
 let goal_arrives ~ambush seed =
   let w, landmarks = world ~ambush seed in
-  let o = Goal.play w ~avoid:true ~pushed:ambush ~landmarks goal in
+  let o = Goal.play w ~avoid:true ~pushed:ambush ~pictures ~landmarks goal in
   if Sys.getenv_opt "GOAL_DEBUG" <> None && not (arrived o) then
     Printf.printf "seed %d: ended (%.1f, %.1f) fell %s battles %d failure %s\n"
       seed o.ended.x o.ended.y

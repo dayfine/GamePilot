@@ -82,6 +82,7 @@ type camera = {
   pitch_deg : float;
   feet_row : float;
   turn_deg_per_ms : float;
+  press_dead_ms : float;
 }
 
 let fitted =
@@ -91,6 +92,7 @@ let fitted =
     pitch_deg = 16.;
     feet_row = 870.;
     turn_deg_per_ms = 0.092;
+    press_dead_ms = 60.;
   }
 
 type t = {

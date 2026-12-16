@@ -7,6 +7,8 @@ type leg = {
   moves : Walk.stick_move list;
   steered : bool;
   follow : Meadow_follow.far option;
+  keyframe : Sv_rules.Keyframe_gate.t option;
+  steer : Sv_rules.Keyframe_steer.t option;
 }
 
 type battle = Meadow_run_state.battle = {
@@ -34,7 +36,7 @@ type outcome = {
 open Meadow_run_state
 
 let frame_ms = 50.
-let camera_dead_ms = 60.
+let camera_dead_ms = World.fitted.press_dead_ms
 let flee_ms = 12000.
 let calm_after_flee_ms = 2000.
 
@@ -96,11 +98,23 @@ let look r : Dodge_sticks.seen =
     rocks = Meadow_view.ground_read w ~edges:r.edges;
   }
 
-(* The frame the walk gets: the readers' answer [lag_frames] ago. *)
+(* The frame the walk gets: the readers' answer [lag_frames] ago, and the
+   key-frame probe's latest reading, late by its own delay. *)
 let lagged r =
   Queue.push (look r) r.pending;
-  if Queue.length r.pending > r.lag_frames then Queue.pop r.pending
-  else Meadow_view.blind
+  let seen =
+    if Queue.length r.pending > r.lag_frames then Queue.pop r.pending
+    else Meadow_view.blind
+  in
+  {
+    seen with
+    keyframe =
+      Option.bind r.keyframe (fun p -> Meadow_keyframe.reading p r.world);
+  }
+
+(* The key-frame probe over a gate's pictures, fresh: no reading yet. *)
+let hold_probe r gate =
+  r.keyframe <- Option.map (Meadow_keyframe.for_gate r.pictures) gate
 
 let seen_before r (t : World.thing) =
   match List.assoc_opt t.name r.recent with
@@ -139,7 +153,7 @@ let rec frames r ~turn ~left ~right ms =
 let press r ~turn ~left ~right ms =
   if right = (0., 0.) then frames r ~turn ~left ~right ms
   else
-    let dead = Float.min camera_dead_ms ms in
+    let dead = Float.min r.world.cam.press_dead_ms ms in
     match frames r ~turn ~left ~right:(0., 0.) dead with
     | Some stop -> Some stop
     | None -> frames r ~turn ~left ~right (ms -. dead)
@@ -174,6 +188,8 @@ let after_stop r =
         r.world.camera <- Meadow_follow.random_heading r.world.rng;
       if r.pushed then Meadow_push.push r.world;
       Queue.clear r.pending;
+      (* The readings on their way were of the battle. *)
+      r.keyframe <- Option.map Meadow_keyframe.fresh r.keyframe;
       Ok Sv_walk.Map_walk.Battle_over
 
 let steer_to r deg =
@@ -199,6 +215,42 @@ let reaim_after_flee r (landmark : Camera_aim.landmark) =
         Sv_rules.camera_tap_rate landmark
   | _ -> Ok ()
 
+(* Standing, the key-frame probe's first reading over a gate's pictures. *)
+let reading_wait_ms = 3000.
+
+let read_fresh r gate =
+  hold_probe r (Some gate);
+  let got = ref None in
+  let (_ : Dodge_sticks.stop option) =
+    frames r
+      ~turn:(fun ~t_ms:_ (seen : Dodge_sticks.seen) ->
+        got := seen.keyframe;
+        Option.is_some seen.keyframe)
+      ~left:(0., 0.) ~right:(0., 0.) reading_wait_ms
+  in
+  !got
+
+let reaim_steps r steer : Sv_walk.Keyframe_reaim.game_steps =
+  let stand () = idle r ~right:(0., 0.) Sv_rules.Keyframe_steer.reading_lag_ms
+  and gate = Sv_rules.Keyframe_steer.probe_gate None (Some steer) in
+  {
+    stand_still = stand;
+    read_hits = (fun () -> Option.bind gate (read_fresh r));
+    turn = (fun ~x ~hold_ms -> idle r ~right:(x, 0.) (float_of_int hold_ms));
+    log = logged r;
+  }
+
+(* After a battle, standing, the camera turned back onto the waypoint key
+   frames as the console does; the walk's own probe held again after. *)
+let reaim_keyframe r steer ~turned ~at_ms =
+  let kept = r.keyframe in
+  let reaimed =
+    Sv_walk.Keyframe_reaim.run (reaim_steps r steer)
+      ~rate_deg_per_ms:r.world.cam.turn_deg_per_ms steer ~turned ~at_ms
+  in
+  r.keyframe <- Option.map Meadow_keyframe.fresh kept;
+  reaimed
+
 let game_steps r : Dodge_sticks.game_steps =
   {
     race =
@@ -207,7 +259,7 @@ let game_steps r : Dodge_sticks.game_steps =
         race r cs ~turn);
     check_interrupt = (fun () -> after_stop r);
     reaim_after_flee = reaim_after_flee r;
-    reaim_keyframe = (fun _ ~turned:_ ~at_ms:_ -> Ok ());
+    reaim_keyframe = reaim_keyframe r;
     now = (fun () -> r.world.t_ms);
     failed;
     log = logged r;
@@ -222,9 +274,12 @@ let play_leg r steps (l : leg) =
   r.leg <- l.name;
   r.follow <- l.follow;
   let follow = Option.map (fun (f : Meadow_follow.far) -> f.aim) l.follow
-  and camera_yaw = World.camera_yaw r.world ~dead_ms:camera_dead_ms in
-  Dodge_sticks.play steps ~gap:(r.avoid && l.steered) ?follow ~camera_yaw
-    l.moves
+  and camera_yaw =
+    World.camera_yaw r.world ~dead_ms:r.world.cam.press_dead_ms
+  in
+  hold_probe r (Sv_rules.Keyframe_steer.probe_gate l.keyframe l.steer);
+  Dodge_sticks.play steps ~gap:(r.avoid && l.steered) ?follow
+    ?keyframe:l.keyframe ?steer:l.steer ~camera_yaw l.moves
 
 let rec walk_legs r steps = function
   | [] -> None
@@ -256,14 +311,17 @@ let outcome r failure =
   }
 
 let play world ~avoid ?lag_frames ?noise ?fled_camera ?reaim ?curious ?edges
-    ?pushed legs =
+    ?pushed ?pictures legs =
   let r =
     start world ~avoid ?lag_frames ?noise ?fled_camera ?reaim ?curious ?edges
-      ?pushed ()
+      ?pushed ?pictures ()
   in
   outcome r (walk_legs r (game_steps r) (List.filter moves_at_all legs))
 
 let dodge_steps = game_steps
+let hold_probe = hold_probe
+let wait r ms = idle r ~right:(0., 0.) ms
+let read_fresh = read_fresh
 
 let turn r ~deg =
   idle r

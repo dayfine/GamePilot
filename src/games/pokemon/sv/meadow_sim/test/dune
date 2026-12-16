@@ -29,10 +29,26 @@
  (modules test_meadow_goal_walk)
  (deps
   ../../programs/autostory/planes/area-zero-station-1-to-2.plane.json
+  ../../programs/autostory/plans/99.56-area-zero-rock-spot-keyframe-steer.plan.json
+  ../../programs/autostory/plans/99.57-area-zero-rock-spot-goal-walk.plan.json)
+ (libraries
+  ounit2
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_plan_format
+  gamepilot.sv_walk
+  gamepilot.sv_meadow_sim))
+
+(test
+ (name test_meadow_keyframe)
+ (modules test_meadow_keyframe)
+ (deps
+  ../../programs/autostory/planes/area-zero-station-1-to-2.plane.json
   ../../programs/autostory/plans/99.56-area-zero-rock-spot-keyframe-steer.plan.json)
  (libraries
   ounit2
   yojson
   gamepilot.sv_rules
+  gamepilot.sv_plan_format
   gamepilot.sv_walk
   gamepilot.sv_meadow_sim))

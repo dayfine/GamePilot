@@ -104,6 +104,9 @@ type camera = {
   pitch_deg : float;
   feet_row : float;
   turn_deg_per_ms : float;
+  press_dead_ms : float;
+      (** a running press's first ms that turn the camera nothing: 60 fitted;
+          the console's yaw ({!Sv_rules.camera_yaw}) has none *)
 }
 (** The game's camera: its fit, and how fast the right stick turns it. *)
 

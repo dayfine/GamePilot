@@ -44,9 +44,11 @@ let forward hold_ms : Sv_rules.Walk_args.stick_move =
     dash = false;
   }
 
-(* The dodge's straight, a fled battle ending it at once. *)
-let run_straight (run : Run.run) ~hold_ms =
+(* The dodge's straight, a fled battle ending it at once; with [keyframe] the
+   walk in to the spot, stopped once its gate holds. *)
+let run_straight ?keyframe (run : Run.run) ~hold_ms =
   let w = run.world and d = Run.dodge_steps run in
+  Run.hold_probe run keyframe;
   let start = w.t_ms and ended = ref Goal_walk.Ran_out in
   let check () =
     let at = w.t_ms in
@@ -60,11 +62,36 @@ let run_straight (run : Run.run) ~hold_ms =
     (fun () -> !ended)
     (Sv_walk.Dodge_sticks.play
        { d with check_interrupt = check }
-       ~gap:run.avoid
-       ~camera_yaw:(World.camera_yaw w ~dead_ms:Run.camera_dead_ms)
+       ~gap:run.avoid ?keyframe
+       ~camera_yaw:(World.camera_yaw w ~dead_ms:w.cam.press_dead_ms)
        [ forward hold_ms ])
 
-let steps (run : Run.run) ~landmarks : Goal_walk.game_steps =
+(* The spot's pictures looked for, standing, once a reading is from after the
+   last turn, as the console's approach reads them. *)
+let fresh_hits (run : Run.run) gate () =
+  Run.wait run Sv_rules.Keyframe_steer.reading_lag_ms;
+  Run.read_fresh run gate
+
+let walk_in run (a : R.approach) () =
+  Result.map ignore (run_straight ~keyframe:a.gate run ~hold_ms:a.walk_in_ms)
+
+let approach_steps run (a : R.approach) : Sv_walk.Goal_approach.game_steps =
+  let look = { Sv_rules.Keyframe_gate.references = a.look; frames = 1 } in
+  {
+    read_hits = fresh_hits run look;
+    turn = Run.turn run;
+    walk_in = walk_in run a;
+    failed;
+    log = ignore;
+  }
+
+let approach (run : Run.run) (goal : R.t) () =
+  match goal.approach with
+  | Some a when run.pictures <> [] ->
+      Sv_walk.Goal_approach.run (approach_steps run a) a
+  | _ -> Ok ()
+
+let steps (run : Run.run) ~landmarks goal : Goal_walk.game_steps =
   {
     turn_camera = Run.turn run;
     run_straight = run_straight run;
@@ -73,15 +100,15 @@ let steps (run : Run.run) ~landmarks : Goal_walk.game_steps =
         Sv_walk.Landmark_fix.look_round
           { turn = Run.turn run; read = read run.world landmarks; log = ignore }
           ~prior ~radius);
-    approach = (fun () -> Ok ());
+    approach = approach run goal;
     failed;
     log = ignore;
   }
 
-let play world ~avoid ?pushed ~landmarks goal =
-  let run = Run.start world ~avoid ~fled_camera:true ?pushed () in
+let play world ~avoid ?pushed ?pictures ~landmarks goal =
+  let run = Run.start world ~avoid ~fled_camera:true ?pushed ?pictures () in
   let failure =
-    match Goal_walk.run (steps run ~landmarks) goal with
+    match Goal_walk.run (steps run ~landmarks goal) goal with
     | Ok _ -> None
     | Error c -> Some (c.code ^ " " ^ c.detail)
   in

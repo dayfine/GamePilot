@@ -26,6 +26,9 @@ type run = {
   curious : bool;
   edges : bool;
   pushed : bool;  (** a flee pushes the player 1 to 3 s *)
+  pictures : Meadow_keyframe.picture list;  (** the key frames' poses *)
+  mutable keyframe : Meadow_keyframe.probe option;
+      (** the key-frame probe the walk holds now *)
 }
 (** A walk under way. *)
 
@@ -39,8 +42,9 @@ val start :
   ?curious:bool ->
   ?edges:bool ->
   ?pushed:bool ->
+  ?pictures:Meadow_keyframe.picture list ->
   unit ->
   run
 (** A walk about to start in the world: 3 frames of lag, quiet readers, the
     camera kept and the player left in place through a flee, re-aim and "?"
-    marks on, no edges, unless given. *)
+    marks on, no edges, no key frames placed, unless given. *)

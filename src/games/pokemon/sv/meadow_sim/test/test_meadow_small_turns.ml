@@ -26,6 +26,8 @@ let leg : Run.leg =
       ];
     steered = true;
     follow = None;
+    keyframe = None;
+    steer = None;
   }
 
 let herd_colour : World.kind -> float = function

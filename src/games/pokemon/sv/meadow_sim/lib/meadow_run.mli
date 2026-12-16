@@ -7,6 +7,8 @@ type leg = {
   moves : Sv_rules.Walk_args.stick_move list;
   steered : bool;  (** the event asks for [dodge_pokemon] *)
   follow : Meadow_follow.far option;  (** the landmark the camera follows *)
+  keyframe : Sv_rules.Keyframe_gate.t option;  (** its ["end": "keyframe"] *)
+  steer : Sv_rules.Keyframe_steer.t option;  (** its ["keyframe_steer"] *)
 }
 (** A plan event's timed sticks. *)
 
@@ -45,13 +47,12 @@ val play :
   ?curious:bool ->
   ?edges:bool ->
   ?pushed:bool ->
+  ?pictures:Meadow_keyframe.picture list ->
   leg list ->
   outcome
-(** The legs walked in order, with or without avoidance, a battle fled: with
-    [fled_camera] from a random camera heading, [reaim] (default) re-aimed
-    ({!Sv_walk.Flee_reaim}), [curious] (default) shown the "?" marks, [edges]
-    shown where the ground ends, [pushed] moved by each flee ({!Meadow_push}).
-*)
+(** The legs walked in order, a battle fled: options as {!start}'s, [reaim] by
+    {!Sv_walk.Flee_reaim}, [pushed] by {!Meadow_push}, the legs' key frames read
+    off [pictures] ({!Meadow_keyframe}). *)
 
 type run = Meadow_run_state.run
 (** A walk under way. *)
@@ -66,12 +67,25 @@ val start :
   ?curious:bool ->
   ?edges:bool ->
   ?pushed:bool ->
+  ?pictures:Meadow_keyframe.picture list ->
   unit ->
   run
 (** A walk about to start, for a walk other than legs ({!Meadow_goal}). *)
 
 val dodge_steps : run -> Sv_walk.Dodge_sticks.game_steps
 (** The real dodge's steps on the simulated world. *)
+
+val hold_probe : run -> Sv_rules.Keyframe_gate.t option -> unit
+(** The key-frame probe the walk holds from now: over the gate's pictures,
+    fresh; none without a gate. *)
+
+val read_fresh :
+  run -> Sv_rules.Keyframe_gate.t -> Sv_rules.Keyframe_gate.hit list option
+(** Standing, the first reading of a fresh probe over the gate's pictures, as
+    the walk's [read_keyframe_hits] waits for one; the probe is left held. *)
+
+val wait : run -> float -> unit
+(** Stand this many ms. *)
 
 val turn : run -> deg:float -> unit
 (** The camera turned this many degrees right, standing. *)

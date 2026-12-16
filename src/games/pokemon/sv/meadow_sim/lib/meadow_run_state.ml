@@ -23,11 +23,13 @@ type run = {
   curious : bool;
   edges : bool;
   pushed : bool;
+  pictures : Meadow_keyframe.picture list;
+  mutable keyframe : Meadow_keyframe.probe option;
 }
 
 let start world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
     ?(fled_camera = false) ?(reaim = true) ?(curious = true) ?(edges = false)
-    ?(pushed = false) () =
+    ?(pushed = false) ?(pictures = []) () =
   {
     world;
     avoid;
@@ -49,4 +51,6 @@ let start world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
     curious;
     edges;
     pushed;
+    pictures;
+    keyframe = None;
   }
