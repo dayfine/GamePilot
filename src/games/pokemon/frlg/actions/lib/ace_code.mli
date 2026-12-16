@@ -31,8 +31,10 @@ type game_steps = {
       (** Which of these the box title reads, if any. *)
   read_wallpaper : unit -> wallpaper_read;
       (** What the title's bar shows, from one frame. *)
-  slot_empty : unit -> bool option;
-      (** PKMN DATA shows no text: the slot under the hand holds no Pokémon. *)
+  read_grid : unit -> bool list option;
+      (** With the hand on the title, which of the shown box's 30 slots hold a
+          Pokémon, row-major, from one frame
+          ({!Frlg_readers.Pc_box_occupancy.occupied}). *)
   ace_at_hand : unit -> bool;
       (** The slot under the hand shows species 0x0351 as frlg.ace_setup leaves
           it ({!Ace_mail.slot_verdict} for Box 3 slot 1). *)
@@ -50,10 +52,10 @@ val empty_slots : (int * int list) list
     names). *)
 
 val check_boxes : game_steps -> log:(string -> unit) -> Ace_presets.t -> unit
-(** Box 3 slot 1 shows 0x0351 and every slot of {!empty_slots} is empty. Fails
-    as [ace_box_lost] (boxes miscounted), [ace_box_wallpaper] (a wallpaper not
-    the default), [ace_box_unread] (no box screen, twice), [ace_not_in_slot] or
-    [ace_box_not_empty]. *)
+(** Box 3 slot 1 shows 0x0351 on PKMN DATA, and {!empty_slots} are empty on each
+    box's grid. Fails as [ace_box_lost] (boxes miscounted), [ace_box_wallpaper]
+    (a wallpaper not the default), [ace_box_unread] (no box screen, twice),
+    [ace_not_in_slot] or [ace_box_not_empty]. *)
 
 val enter_code :
   game_steps ->
@@ -67,7 +69,7 @@ val enter_code :
     {!Box_rename.name_on_title} does. *)
 
 val screen_game_steps : log:(string -> unit) -> game_steps
-(** {!Ace_trigger.screen_game_steps}'s reads and presses,
+(** {!Ace_trigger.screen_game_steps}'s reads (the grid among them) and presses,
     {!Box_rename.screen_game_steps}'s naming, and the wallpaper read from one
     frame ({!Ace_trigger.box_reading}) with the hand on the title. *)
 
