@@ -1,5 +1,5 @@
-(** 00.00-new-game's choices in Sword and Shield: the language, the look and the
-    trainer name, and whether 00.00-new-game can play them.
+(** New-game choices in Sword and Shield: the language, the look and the trainer
+    name, and whether the new-game action can play them.
 
     Sword and Shield's language picker is a 2x5 grid (ten entries, including
     hiragana and kanji Japanese); the name is typed on the Switch keyboard's
@@ -28,10 +28,10 @@ val name_limit : int
 (** 12, the Switch English keyboard's character limit. *)
 
 val problem : t -> string option
-(** Why 00.00-new-game cannot play the choices, before any press: an unknown
-    language tag, a look outside 1 to 8, an empty name, one over {!name_limit}
-    characters, or one with a character the keyboard's first page has no key
-    for. *)
+(** Why the new-game action cannot play the choices, before any press: an
+    unknown language tag, a look outside 1 to 8, an empty name, one over
+    {!name_limit} characters, or one with a character the keyboard's first page
+    has no key for. *)
 
 val decls : Run_options.declared list
 (** The options [language], [look] and [name]
