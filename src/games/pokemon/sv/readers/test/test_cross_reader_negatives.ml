@@ -110,9 +110,8 @@ let known_defects =
         ("alert-mark", 7);
         ("map-tutorial", 1);
         ("new-game", 3);
+        ("options", 32);
         ("remember-moves", 5);
-        ("settings", 13);
-        ("settings-zh-Hant", 19);
         ("starter", 5);
       ];
     defect "Orthworm_in_sight"
@@ -140,15 +139,10 @@ let known_defects =
       ];
     defect "Battle_bag"
       "the Options list's and the summary's headers read as the Bag's"
-      [
-        ("map-tutorial", 1);
-        ("remember-moves", 14);
-        ("settings", 13);
-        ("settings-zh-Hant", 20);
-      ];
+      [ ("map-tutorial", 1); ("options", 33); ("remember-moves", 14) ];
     defect "Move_learn_choice"
       "any Yes/No prompt's two rows read as the choice's"
-      [ ("map_app", 1); ("settings", 3) ];
+      [ ("map_app", 1); ("options", 2); ("settings", 1) ];
     defect "Ride_indicator"
       "a dark strip with no main menu reads as on foot: the map app, a new \
        game's screens"
@@ -180,7 +174,7 @@ let known_defects =
       ];
     defect "Bag_menu"
       "the Options list's and the summary's headers read as the Bag's"
-      [ ("remember-moves", 14); ("settings", 13); ("settings-zh-Hant", 20) ];
+      [ ("options", 33); ("remember-moves", 14) ];
   ]
 
 (* Readers a program reads in one scene only, so what they read elsewhere is

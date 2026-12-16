@@ -58,6 +58,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test

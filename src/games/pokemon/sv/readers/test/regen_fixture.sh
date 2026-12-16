@@ -4,17 +4,15 @@
 # quality 80 at 1080p; the HOME frames redacted to HOME's title row, y 206 to
 # 278) probed by the daemon's probe_images on the native viewport with SV's
 # new-game readers' probes (write_probe_spec.exe TAG), the templates copied
-# from assets/new-game beside the spec. And fixtures/settings.<row>.probes.jsonl:
-# every frame in images/settings (console A's 01.01-options screens, English,
-# 2026-11-30) probed with 01.01-options' readers, three rows searched with the
-# value the checkpoint sets (write_probe_spec.exe settings ROW VALUE), the
-# templates copied from assets/options beside the spec, and its
-# .shifted.probes.jsonl, shifted as the radar's below. And
-# fixtures/settings-zh-Hant.<row>.probes.jsonl: every frame in
-# images/settings-zh-Hant (console A's Scarlet Options list in Traditional
-# Chinese, 2026-11-30, each row highlighted, three of them on a second value)
-# probed with every row 01.01-options sets searched for its value
-# (write_probe_spec.exe settings zh-Hant ROW VALUE). And
+# from assets/new-game beside the spec. And fixtures/settings.probes.jsonl and
+# fixtures/settings.shifted.probes.jsonl: the remaining non-Options frames in
+# images/settings (bedroom, main menu and save prompts, English, 2026-11-30)
+# probed with 01.01-options' screen readers (write_probe_spec.exe settings) and
+# shifted 9 ways. And fixtures/options.shifted.probes.jsonl: every frame in
+# scenes/options (English and Traditional Chinese Options screens) shifted 9
+# ways and probed with write_probe_spec.exe options, the templates copied from
+# assets/options beside the spec (unshifted scenes/options frames are probed
+# into fixtures/scenes.probes.jsonl). And
 # fixtures/map-tutorial-zh-Hant.probes.jsonl: images/map-tutorial-zh-Hant
 # (Scarlet's map in Traditional Chinese, rotating and fixed, console A,
 # 2026-11-30) probed with the zh-Hant rotate hint. And
@@ -388,38 +386,28 @@ done
 
 st="$work/settings"
 mkdir -p "$st/shifted"
-cp games/pokemon/sv/assets/options/en/*.png "$st"
-cp games/pokemon/sv/assets/options/en/*.png "$st/shifted"
+"_build/default/$here/write_probe_spec.exe" settings > "$st/spec.json"
+cp "$st/spec.json" "$st/shifted/spec.json"
 cp "$here"/images/settings/*.jpg "$st"
+(cd "$st" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/settings.probes.jsonl"
 (cd "$here/images/settings" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
   "$st/shifted" $(ls *.jpg))
-for pair in text-speed:fast skip-cutscenes:on show-nicknames:dont-show; do
-  row=${pair%%:*}
-  "_build/default/$here/write_probe_spec.exe" settings "$row" "${pair#*:}" \
-    > "$st/spec.json"
-  cp "$st/spec.json" "$st/shifted/spec.json"
-  (cd "$st" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-    > "$here/fixtures/settings.$row.probes.jsonl"
-  (cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-    > "$here/fixtures/settings.$row.shifted.probes.jsonl"
-done
+(cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/settings.shifted.probes.jsonl"
 
-lt="$work/settings-zh-Hant"
-mkdir -p "$lt"
-cp games/pokemon/sv/assets/options/zh-Hant/*.png "$lt"
-cp "$here"/images/settings-zh-Hant/*.jpg "$lt"
-for pair in text-speed:fast skip-move-learning:on send-to-boxes:automatic \
-  give-nicknames:off vertical-camera-controls:regular \
-  horizontal-camera-controls:regular camera-support:off \
-  camera-interpolation:normal camera-distance:close autosave:off \
-  show-nicknames:dont-show skip-cutscenes:on controller-rumble:on \
-  helping-functions:off; do
-  row=${pair%%:*}
-  "_build/default/$here/write_probe_spec.exe" settings zh-Hant "$row" "${pair#*:}" \
-    > "$lt/spec.json"
-  (cd "$lt" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-    > "$here/fixtures/settings-zh-Hant.$row.probes.jsonl"
+op="$work/options"
+mkdir -p "$op/shifted"
+for lang in en zh-Hant; do
+  for f in "games/pokemon/sv/assets/options/$lang"/*.png; do
+    cp "$f" "$op/shifted/$lang-$(basename "$f")"
+  done
 done
+"_build/default/$here/write_probe_spec.exe" options > "$op/shifted/spec.json"
+(cd "$here/scenes/options" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$op/shifted" $(ls *.jpg))
+(cd "$op/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/options.shifted.probes.jsonl"
 
 mt="$work/map-tutorial"
 mkdir -p "$mt/shifted"
