@@ -214,7 +214,7 @@ let test_walk_taps_back _ =
   match List.rev !taps with
   | (_, x, ms) :: _ ->
       assert_that x (float_equal (-1.));
-      assert_that ms (equal_to 235)
+      assert_that ms (equal_to 118)
   | [] -> assert_failure "no steering tap"
 
 (* A replay's readings: each line's fits from its time on, less the gate's two. *)
@@ -266,14 +266,77 @@ let test_replay_good_run_holds _ =
 let test_replay_failed_run_corrected _ =
   (* 99.55-6 read the door-lawn picture at -1.3 degrees for its first 6.6 s,
      18.7 right of 99.47-2: its first tap was lost, the camera never turned.
-     The walk taps the camera left about 237 ms (18.7 degrees) at its first
-     reading in the window. *)
+     The walk taps the camera left about 118 ms (half of 18.7 degrees) at its
+     first reading in the window. *)
   match first_taps "99.55-6" 8600 with
   | (at, x, ms) :: _ ->
-      assert_bool "within the first second" (at <= 1000.);
+      assert_bool "once the recording's own tap is read" (at <= 2000.);
       assert_that x (float_equal (-1.));
-      assert_bool "about 18.7 degrees" (ms >= 230 && ms <= 240)
+      assert_bool "about 9.3 degrees" (ms >= 113 && ms <= 123)
   | [] -> assert_failure "no steering tap"
+
+(* Run 99.56-1 on console A swung the heading about 20 degrees either way:
+   its readings came 0.8 to 1.2 s late, so a tap was answered again on a
+   reading from before it. The camera here turns 0.079 deg/ms while the stick
+   is held, the reading reports the heading [lag_ms] late, [scale] times what
+   it is, starting 18.7 degrees right as 99.56-1 did. Over 15 s the heading
+   must settle within 5 degrees by 3 s and stay there. *)
+let rate = 0.079
+
+let heading_at taps ~start_off t =
+  List.fold_left
+    (fun h (at, x, ms) ->
+      let held = Float.max 0. (Float.min (float_of_int ms) (t -. at)) in
+      h +. (x *. rate *. held))
+    start_off taps
+
+let plant_walk ~lag_ms ~scale =
+  let sent = ref (ref []) in
+  let read t =
+    let h = heading_at !(!sent) ~start_off:18.7 (t -. lag_ms) in
+    Some [ hit 40 (-20. +. (scale *. h)); none; none; none ]
+  in
+  let steps, taps = fake ~read in
+  sent := taps;
+  ignore (Dodge_sticks.play steps ~gap:false ~steer [ forward 15000 ]);
+  let taps = List.rev !taps in
+  if Sys.getenv_opt "PLANT_DEBUG" <> None then
+    List.iter
+      (fun (at, x, ms) -> Printf.printf "  tap %.0f %.0f %d\n" at x ms)
+      taps;
+  List.init 150 (fun i ->
+      let t = float_of_int (i * 100) in
+      (t, heading_at taps ~start_off:18.7 t))
+
+let worst_after ms hs =
+  List.fold_left
+    (fun m (t, h) -> if t >= ms then Float.max m (Float.abs h) else m)
+    0. hs
+
+(* Each case: the readings' lag and scale, and by when the heading is within
+   5 degrees for good. A scale of 2, a reading twice the turn, settles later
+   but does not swing. *)
+let settle_cases =
+  [
+    (700., 1., 3000.);
+    (1000., 1., 3000.);
+    (1000., 1.3, 3000.);
+    (1000., 2., 5000.);
+  ]
+
+let test_late_readings_settle _ =
+  List.iter
+    (fun (lag_ms, scale, by_ms) ->
+      let hs = plant_walk ~lag_ms ~scale in
+      let late = worst_after by_ms hs in
+      Printf.printf
+        "lag %.0f ms, scale %.1f: worst heading after %.0f ms %.1f deg\n" lag_ms
+        scale by_ms late;
+      assert_bool
+        (Printf.sprintf "lag %.0f scale %.1f: %.1f deg off after %.0f ms" lag_ms
+           scale late by_ms)
+        (late <= 5.))
+    settle_cases
 
 let () =
   run_test_tt_main
@@ -286,4 +349,5 @@ let () =
            "the walk taps back" >:: test_walk_taps_back;
            "replay: 99.47-2 holds" >:: test_replay_good_run_holds;
            "replay: 99.55-6 corrected" >:: test_replay_failed_run_corrected;
+           "late readings settle" >:: test_late_readings_settle;
          ])

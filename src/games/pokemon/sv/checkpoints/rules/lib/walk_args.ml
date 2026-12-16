@@ -73,6 +73,7 @@ type t = {
   no_dialog : bool;
   keyframe : Keyframe_gate.t option;
   keyframe_steer : Keyframe_steer.t option;
+  goal : Goal_route.t option;
 }
 
 let default =
@@ -92,6 +93,7 @@ let default =
     no_dialog = false;
     keyframe = None;
     keyframe_steer = None;
+    goal = None;
   }
 
 let travel_name = function
@@ -229,6 +231,7 @@ let to_string
       no_dialog = _;
       keyframe;
       keyframe_steer;
+      goal;
     } =
   String.concat " "
     (("walk" :: travel_words by)
@@ -239,4 +242,5 @@ let to_string
     @ Option.fold ~none:[]
         ~some:(fun k -> [ Keyframe_gate.to_string k ])
         keyframe
-    @ steer_words keyframe_steer)
+    @ steer_words keyframe_steer
+    @ Option.fold ~none:[] ~some:(fun g -> [ Goal_route.to_string g ]) goal)

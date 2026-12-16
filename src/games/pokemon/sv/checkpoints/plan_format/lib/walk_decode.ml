@@ -189,9 +189,8 @@ let path ~where args =
   | [ "sticks" ] -> sticks_path ~where ~key:"sticks" (fun m -> Sticks m) args
   | [ "timed_sticks" ] ->
       sticks_path ~where ~key:"timed_sticks" (fun m -> Timed_sticks m) args
-  | [] ->
-      F.error "%sneeds \"legs\", \"route\", \"sticks\", or \"timed_sticks\"."
-        where
+  | [] when has_field "goal" args -> Ok (Timed_sticks [])
+  | [] -> F.error "%sneeds a path or a \"goal\"." where
   | _ ->
       F.error
         "%sgive only one of \"legs\", \"route\", \"sticks\", or \
@@ -223,7 +222,7 @@ let walk_fields =
     "legs route sticks timed_sticks by recenter map start start_unread \
      dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
      stay_centred steer dodge_pokemon follow arrive_x_px lanes rim no_dialog \
-     keyframe keyframe_steer"
+     keyframe keyframe_steer goal"
 
 (* What a walk's travel and end allow together. *)
 let check_by_until ~where ~by ~until path =
@@ -273,6 +272,7 @@ let walk ~where args =
   let* rim = Dodge_pokemon_decode.rim ~where args ~lanes in
   let* no_dialog = Dodge_pokemon_decode.no_dialog ~where args ~wild path in
   let* keyframe, keyframe_steer = Keyframe_decode.walk ~where args ~wild path in
+  let* goal = Goal_decode.walk_goal ~where args ~wild in
   let* () = check_by_until ~where ~by ~until path in
   let* () = Route_path_decode.check_ride ~where args ~by path in
   let* () = Route_path_decode.check_steady ~where ~by path in
@@ -296,4 +296,5 @@ let walk ~where args =
     no_dialog;
     keyframe;
     keyframe_steer;
+    goal;
   }

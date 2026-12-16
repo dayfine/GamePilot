@@ -73,6 +73,18 @@ val turn_deg : t -> correction -> float option
 (** The camera turn that brings the heading back, right positive, when it is
     more than the waypoint's tolerance off. *)
 
+val reading_lag_ms : float
+(** How long after a tap's settle a reading is still from before it: 1 s, run
+    99.56-1's 0.8 to 1.2 s. *)
+
+val deadband_deg : float
+(** 5: a heading this close is left alone. *)
+
+val steer_deg : t -> correction -> float option
+(** The tap a running walk makes: {!turn_deg} halved, none within 5 degrees, 15
+    at most either way, so a reading late or off by up to twice does not swing
+    the heading. *)
+
 val probe_gate : Keyframe_gate.t option -> t option -> Keyframe_gate.t option
 (** The pictures a walk's key-frame probe matches, as one gate: the end gate's
     references, then the waypoints'. *)

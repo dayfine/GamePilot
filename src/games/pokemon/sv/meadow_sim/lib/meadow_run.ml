@@ -9,7 +9,12 @@ type leg = {
   follow : Meadow_follow.far option;
 }
 
-type battle = { at_ms : float; with_ : string; leg : string; seen_before : int }
+type battle = Meadow_run_state.battle = {
+  at_ms : float;
+  with_ : string;
+  leg : string;
+  seen_before : int;
+}
 
 type outcome = {
   battles : battle list;
@@ -26,27 +31,7 @@ type outcome = {
   ran_ms : float;
 }
 
-type run = {
-  world : World.t;
-  avoid : bool;
-  lag_frames : int;
-  mutable leg : string;
-  mutable battles : battle list;
-  mutable turns : int;
-  mutable near : int;
-  mutable near_seen : int;
-  mutable false_sightings : int;
-  mutable recent : (string * float) list;
-  pending : Dodge_sticks.seen Queue.t;
-  noise : Meadow_noise.t;
-  mutable held : float;
-  mutable steer : Meadow_steering.t;
-  mutable follow : Meadow_follow.far option;
-  fled_camera : bool;
-  reaim : bool;
-  curious : bool;
-  edges : bool;
-}
+open Meadow_run_state
 
 let frame_ms = 50.
 let camera_dead_ms = 60.
@@ -187,6 +172,7 @@ let after_stop r =
       (* The battle faced the player at the Pokémon: some heading of its own. *)
       if r.fled_camera then
         r.world.camera <- Meadow_follow.random_heading r.world.rng;
+      if r.pushed then Meadow_push.push r.world;
       Queue.clear r.pending;
       Ok Sv_walk.Map_walk.Battle_over
 
@@ -248,33 +234,12 @@ let rec walk_legs r steps = function
       | Error (c : Engine_run.Failure.cause) ->
           Some (l.name ^ ": " ^ c.code ^ " " ^ c.detail))
 
-let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
-    ?(fled_camera = false) ?(reaim = true) ?(curious = true) ?(edges = false)
-    legs =
-  let r =
-    {
-      world;
-      avoid;
-      lag_frames;
-      leg = "";
-      battles = [];
-      turns = 0;
-      near = 0;
-      near_seen = 0;
-      false_sightings = 0;
-      recent = [];
-      pending = Queue.create ();
-      noise;
-      held = 0.;
-      steer = Meadow_steering.quiet;
-      follow = None;
-      fled_camera;
-      reaim;
-      curious;
-      edges;
-    }
-  in
-  let failure = walk_legs r (game_steps r) (List.filter moves_at_all legs) in
+type nonrec run = run
+
+let start = start
+
+let outcome r failure =
+  let world = r.world in
   {
     battles = List.rev r.battles;
     fell = world.fell;
@@ -289,6 +254,23 @@ let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
     steering = r.steer;
     ran_ms = world.t_ms -. (flee_ms *. float_of_int (List.length r.battles));
   }
+
+let play world ~avoid ?lag_frames ?noise ?fled_camera ?reaim ?curious ?edges
+    ?pushed legs =
+  let r =
+    start world ~avoid ?lag_frames ?noise ?fled_camera ?reaim ?curious ?edges
+      ?pushed ()
+  in
+  outcome r (walk_legs r (game_steps r) (List.filter moves_at_all legs))
+
+let dodge_steps = game_steps
+
+let turn r ~deg =
+  idle r
+    ~right:(Float.copy_sign 1. deg, 0.)
+    (Float.abs deg /. r.world.cam.turn_deg_per_ms)
+
+let camera_dead_ms = camera_dead_ms
 
 let piece (l : leg) i (moves, far) =
   { l with name = Printf.sprintf "%s#%d" l.name i; moves; follow = Some far }

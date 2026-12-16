@@ -4,6 +4,13 @@
     [{"image": "x.png", "min_inliers": 40, "scale": [lo, hi], "yaw_deg": [lo,
      hi]}], the windows optional. *)
 
+val reference :
+  where:string ->
+  Json_field.obj ->
+  (Sv_rules.Keyframe_gate.reference, string) result
+(** One reference: [image], [min_inliers], optional [scale] and [yaw_deg]
+    windows; unknown fields refused. *)
+
 val gate :
   where:string ->
   default_frames:int ->

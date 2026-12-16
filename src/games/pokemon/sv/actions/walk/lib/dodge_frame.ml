@@ -233,14 +233,15 @@ let steer_from (setup : setup) (w : watch) steer ~at_ms hits =
         (fun deg ->
           w.tap <- Some (steering_tap setup deg);
           w.steer <- Some (c, hits))
-        (S.turn_deg steer c)
+        (S.steer_deg steer c)
   | None -> ()
 
 let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
     (seen : seen) =
   match (setup.steer, seen.keyframe, setup.follow) with
   | Some steer, Some hits, None
-    when t_ms >= state.tap_ready_at && t_ms >= state.blind_until
+    when t_ms >= state.tap_ready_at +. S.reading_lag_ms
+         && t_ms >= state.blind_until
          && state.steered_on <> Some hits ->
       steer_from setup w steer ~at_ms:(recording_ms state ~start ~t_ms) hits
   | _ -> ()

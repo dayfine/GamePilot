@@ -1,0 +1,31 @@
+(** A goal walk ({!Sv_walk.Goal_walk}) played in the simulated meadow by the
+    real walk code: straights raced by the real dodge ({!Meadow_run}), the
+    landmarks' bearings read from where they truly stand, a little off, when
+    their picture would be in view. The approach's pictures are not simulated:
+    the walk ends at the goal as reckoned. *)
+
+type landmark = {
+  mark : Sv_rules.Goal_route.landmark;  (** as the plan gives it *)
+  truth : Meadow_world.vec;  (** where it stands in this run's meadow *)
+}
+(** A landmark the walk may read. *)
+
+val half_view_deg : float
+(** A landmark's picture is found within this of the camera's heading. *)
+
+val read_for_test :
+  Meadow_world.t ->
+  landmark list ->
+  unit ->
+  (Sv_rules.Goal_route.landmark * float) list
+(** The landmarks in view now, each at its bearing right of the camera. *)
+
+val play :
+  Meadow_world.t ->
+  avoid:bool ->
+  ?pushed:bool ->
+  landmarks:landmark list ->
+  Sv_rules.Goal_route.t ->
+  Meadow_run.outcome
+(** The goal walk in the world, a flee leaving the camera at a random heading
+    and, with [pushed], the player 1 to 3 s away ({!Meadow_push}). *)

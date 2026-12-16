@@ -335,14 +335,12 @@ let reaim_after_flee steps ~name landmark =
 (* Long enough for the key-frame probe's first reading, one per 200 ms. *)
 let keyframe_reading_ms = 600
 
-(* The waypoints' fits on one fresh reading, through the meadow race's
-   key-frame probe. *)
-let read_waypoint_hits steps steer () =
+(* A gate's fits on one fresh reading, through the meadow race's key-frame
+   probe. *)
+let read_keyframe_hits steps gate () =
   let got = ref None in
   let (_ : bool) =
-    steps.race_meadow
-      ?keyframe:(Sv_rules.Keyframe_steer.probe_gate None (Some steer))
-      ~ground:false
+    steps.race_meadow ~keyframe:gate ~ground:false
       [ Wire.Wait { wait_ms = keyframe_reading_ms } ]
       ~stop:(fun _ (seen : Dodge_sticks.seen) ->
         got := seen.keyframe;
@@ -350,10 +348,20 @@ let read_waypoint_hits steps steer () =
   in
   !got
 
+(* The waypoints' fits on one fresh reading. *)
+let read_waypoint_hits steps steer () =
+  match Sv_rules.Keyframe_steer.probe_gate None (Some steer) with
+  | Some gate -> read_keyframe_hits steps gate ()
+  | None -> None
+
+(* Stand until a reading is from after the last turn. *)
+let stand_for_reading steps () =
+  Input.wait steps.submit (int_of_float Sv_rules.Keyframe_steer.reading_lag_ms)
+
 let reaim_keyframe steps ~name steer ~turned ~at_ms =
   Keyframe_reaim.run
     {
-      stand_still = (fun () -> Input.wait steps.submit camera_settle_ms);
+      stand_still = stand_for_reading steps;
       read_hits = read_waypoint_hits steps steer;
       turn = turn_camera steps;
       log = log steps ~name;
