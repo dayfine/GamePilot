@@ -98,8 +98,9 @@ let batch_ms cs =
 let fake ~read =
   let clock = ref 0. in
   let lines = ref [] in
-  let race cs ~turn =
+  let race cs ~started ~turn =
     let start = !clock and total = float_of_int (batch_ms cs) in
+    started start;
     let rec frames () =
       if !clock -. start >= total then None
       else (

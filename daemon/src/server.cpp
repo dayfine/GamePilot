@@ -506,16 +506,26 @@ void Server::drop_client(ClientConnection& client, const char* reason) {
   client.socket.close();
 }
 
+// Reads all the client has sent, not one 4 KiB piece: the loop serves the
+// network once a frame when it lags, so a piece per call took 4-14 s to read
+// a key-frame gate's two 550 KB template uploads (run 99.55, the walk's
+// sticks held back until the uploads were in). Bounded per call, so a client
+// that never stops sending cannot hold the frames up.
 void Server::read_client(ClientConnection& client) {
-  auto data = client.socket.receive_some();
-  if (!data) {
-    drop_client(client, "closed");
-    return;
-  }
-  if (!client.lines.append(*data)) {
-    drop_client(client, "line too long");
-    return;
-  }
+  constexpr std::size_t kMaxBytesPerRead = 16u << 20;
+  std::size_t read = 0;
+  do {
+    auto data = client.socket.receive_some();
+    if (!data) {
+      drop_client(client, "closed");
+      return;
+    }
+    read += data->size();
+    if (!client.lines.append(*data)) {
+      drop_client(client, "line too long");
+      return;
+    }
+  } while (read < kMaxBytesPerRead && poll_readable({&client.socket}, 0)[0]);
   while (client.socket.valid()) {
     auto line = client.lines.next_line();
     if (!line) {

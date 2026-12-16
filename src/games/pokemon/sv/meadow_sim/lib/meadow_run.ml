@@ -215,7 +215,10 @@ let reaim_after_flee r (landmark : Camera_aim.landmark) =
 
 let game_steps r : Dodge_sticks.game_steps =
   {
-    race = race r;
+    race =
+      (fun cs ~started ~turn ->
+        started r.world.t_ms;
+        race r cs ~turn);
     check_interrupt = (fun () -> after_stop r);
     reaim_after_flee = reaim_after_flee r;
     now = (fun () -> r.world.t_ms);

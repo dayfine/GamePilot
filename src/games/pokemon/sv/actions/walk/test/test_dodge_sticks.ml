@@ -56,14 +56,18 @@ let mark_at x : Sv_readers.Alert_mark.mark =
    that show at daemon time [t]; [battle_at] the time the battle menu comes up,
    once. *)
 let fake ?battle_at ?(marks = fun _ -> []) ?(curious = fun _ -> [])
-    ?(reaim = fun _ -> Ok ()) ~seen () =
+    ?(reaim = fun _ -> Ok ()) ?(setup_ms = 0.) ~seen () =
   let clock = ref 0. in
   let sent = ref [] in
   let battle = ref battle_at in
   let lines = ref [] in
-  let race cs ~turn =
+  let race cs ~started ~turn =
     let total = float_of_int (batch_ms cs) in
+    (* [setup_ms]: the race's probes take that long to set up before the
+       batch goes out (99.55: a key frame's uploads). *)
+    clock := !clock +. setup_ms;
     let start = !clock in
+    started start;
     let (stick_x, stick_y), (_, camera_y) = first_sticks cs in
     sent :=
       { stick_x; stick_y; camera_y; ms = batch_ms cs; at = start } :: !sent;
@@ -165,6 +169,40 @@ let time_is_kept _ =
   assert_bool "batches shrink"
     (let ms = List.map (fun s -> s.ms) (sent ()) in
      ms = List.sort (fun a b -> compare b a) ms && total (sent ()) >= 6000)
+
+(* Probes that take 5 s to set up before each batch goes out: the time spent
+   there sends no sticks, so the walk still plays its whole recording, and
+   every batch's first frame comes within 200 ms of its sticks. *)
+let slow_probe_setup_keeps_the_sticks _ =
+  let seen t = if t >= 5500. && t <= 6500. then [ ahead ] else [] in
+  let steps, sent, lines = fake ~setup_ms:5000. ~seen () in
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 6000 ]));
+  let batches = sent () in
+  assert_bool "turned" (List.length batches >= 2);
+  assert_that (List.hd batches).ms (equal_to ~printer:string_of_int 6000);
+  let ran =
+    List.fold_left
+      (fun (a, prev) s ->
+        match prev with
+        | Some p -> (a +. (s.at -. 5000. -. p.at), Some s)
+        | None -> (a, Some s))
+      (0., None) batches
+    |> fst
+  in
+  let last = List.nth batches (List.length batches - 1) in
+  assert_bool "the whole recording is played"
+    (int_of_float ran + last.ms >= 6000 - int_of_float frame_ms);
+  (* The Pokémon shows 0.5 s after the sticks go out and the turn comes 2 s
+     in: 4 s of the recording left. Counted from before the setup, none. *)
+  let left l =
+    match String.split_on_char ',' l with
+    | _ :: rest :: _ -> Scanf.sscanf_opt rest " %d ms left" Fun.id
+    | _ -> None
+  in
+  match List.filter_map left (lines ()) with
+  | first :: _ ->
+      assert_bool "the first turn's clock starts with the sticks" (first >= 3500)
+  | [] -> assert_failure "no turn logged"
 
 (* A "!" a little right of the way ahead from 1.0 s to 1.6 s: the stick goes
    hard left on the second frame that shows it, stays there about 2 s after the
@@ -334,6 +372,8 @@ let () =
            "a flickering sighting does not flutter the stick" >:: no_flutter;
            "a battle: the time left goes on" >:: goes_on_after_a_battle;
            "the rest is replayed after each turn" >:: time_is_kept;
+           "a slow probe setup uses up no sticks"
+           >:: slow_probe_setup_keeps_the_sticks;
            "a mark near the way ahead is run from" >:: runs_from_a_mark;
            "one frame of a mark is run through"
            >:: one_frame_of_a_mark_is_run_through;

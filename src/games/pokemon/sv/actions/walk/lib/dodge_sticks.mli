@@ -29,10 +29,15 @@ type seen = Dodge_frame.seen = {
 (** What a frame of the race shows. *)
 
 type game_steps = {
-  race : Wire.command list -> turn:(t_ms:float -> seen -> bool) -> stop option;
-      (** Send the batch, calling [turn] with each overworld frame's sightings:
-          [Some] when the battle menu showed or [turn] said to stop, [None] when
-          the batch ran out. *)
+  race :
+    Wire.command list ->
+    started:(float -> unit) ->
+    turn:(t_ms:float -> seen -> bool) ->
+    stop option;
+      (** Send the batch, calling [started] with the daemon time the sticks go
+          out (after the probes are set up) and [turn] with each overworld
+          frame's sightings: [Some] when the battle menu showed or [turn] said
+          to stop, [None] when the batch ran out. *)
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
       (** The battle on screen met as the walk's [wild] says. *)

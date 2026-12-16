@@ -117,6 +117,7 @@ type game_steps = {
           [stop] sees each frame's battle menu and time: only timed sticks with
           a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
   race_meadow :
+    ?started:(float -> unit) ->
     ?follow:Camera_aim.landmark ->
     ?keyframe:Sv_rules.Keyframe_gate.t ->
     ground:bool ->

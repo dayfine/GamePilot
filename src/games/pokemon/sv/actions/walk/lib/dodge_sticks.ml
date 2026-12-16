@@ -14,7 +14,11 @@ type seen = Dodge_frame.seen = {
 }
 
 type game_steps = {
-  race : Wire.command list -> turn:(t_ms:float -> seen -> bool) -> stop option;
+  race :
+    Wire.command list ->
+    started:(float -> unit) ->
+    turn:(t_ms:float -> seen -> bool) ->
+    stop option;
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
   reaim_after_flee :
@@ -141,19 +145,42 @@ let arrived setup steps ~left =
        left);
   Ok ()
 
+(* A batch's watch, state and frame test, made once at the daemon time its
+   sticks go out (the first call's), not before the race: the probes' setup
+   (99.55: a key frame's uploads, 4-14 s) sends no sticks, so it must not use
+   up the recording. *)
+let batch_clock setup (state : state) recorded rest =
+  let began = ref None in
+  let make start =
+    let w = watch_from state ~start in
+    let state = batch_state state ~start recorded in
+    (start, w, state, on_frame setup w ~start ~state rest)
+  in
+  fun start ->
+    match !began with
+    | Some b -> b
+    | None ->
+        let b = make start in
+        began := Some b;
+        b
+
 let rec play_from setup steps moves ~hold_ms (state : state) =
   let recorded = Timed_sticks.last ~hold_ms moves in
   let rest = tapped state recorded in
   match presses state.deg rest with
   | [] -> Ok ()
   | batch ->
-      let start = steps.now () in
-      let w = watch_from state ~start in
-      let state = batch_state state ~start recorded in
-      let turn = on_frame setup w ~start ~state rest in
+      let clock = batch_clock setup state recorded rest in
+      let turn ~t_ms seen =
+        let _, _, _, turn = clock t_ms in
+        turn ~t_ms seen
+      in
+      let started start = ignore (clock start) in
+      let stop = steps.race batch ~started ~turn in
+      let start, w, state, _ = clock (steps.now ()) in
       after_stop setup steps moves
         ~left:(left_at state ~start ~hold_ms)
-        state w (steps.race batch ~turn)
+        state w stop
 
 (* The recording ran out on a detour: its last stick held on until the walk is
    back on the line and as far along it as the recording went. *)

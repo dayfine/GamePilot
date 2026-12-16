@@ -157,7 +157,8 @@ let landmark_watch ~picture (landmark : Camera_aim.landmark) =
    runs out its sticks and fails [keyframe_not_reached]. *)
 let keyframe_watch gate = Result.to_option (Keyframe_watch.watch gate)
 
-let race_meadow_live ~picture ?follow ?keyframe ~ground cs ~stop =
+let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ~ground cs
+    ~stop =
   let watch = Option.bind follow (landmark_watch ~picture) in
   let keyframes = Option.bind keyframe keyframe_watch in
   let seen m =
@@ -194,7 +195,9 @@ let race_meadow_live ~picture ?follow ?keyframe ~ground cs ~stop =
     @ Sv_readers.Alert_mark.probes ~picture
     @ Sv_readers.Curious_mark.probes ~picture
     @ followed @ lanes)
-    (fun () -> stopped (Effects.race cs ~stop))
+    (fun () ->
+      started (Effects.now ());
+      stopped (Effects.race cs ~stop))
 
 (* The corridor's probes only while a ["stay_centred"] walk's leg holds:
    other walks' recorded wire logs hold none. *)
