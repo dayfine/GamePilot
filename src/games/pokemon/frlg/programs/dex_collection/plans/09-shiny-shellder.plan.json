@@ -10,7 +10,8 @@
         "id": "shellder",
         "fragment": "wild_rng_fish_catch",
         "args": {"town": "vermilion", "shore": "vermilion_shore", "location": "vermilion_city", "species": "shellder"}
-      }
+      },
+      {"id": "shellder", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "shellder"}}
     ]
   },
   "execution": {"menu": "full"}

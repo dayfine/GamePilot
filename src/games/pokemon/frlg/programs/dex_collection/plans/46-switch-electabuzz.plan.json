@@ -15,7 +15,8 @@
           "town": "lavender",
           "species": "electabuzz"
         }
-      }
+      },
+      {"id": "electabuzz", "fragment": "store_catch_at_center", "args": {"town": "lavender", "species": "electabuzz"}}
     ]
   },
   "execution": {

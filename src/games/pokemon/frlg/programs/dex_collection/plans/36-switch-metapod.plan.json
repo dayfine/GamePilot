@@ -17,7 +17,8 @@
           "location": "viridian_forest",
           "species": "metapod"
         }
-      }
+      },
+      {"id": "metapod", "fragment": "store_catch_at_center", "args": {"town": "pewter", "species": "metapod"}}
     ]
   },
   "execution": {

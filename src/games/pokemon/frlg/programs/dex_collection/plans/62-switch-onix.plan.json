@@ -17,7 +17,8 @@
           "location": "victory_road_2f",
           "species": "onix"
         }
-      }
+      },
+      {"id": "onix", "fragment": "store_catch_at_center", "args": {"town": "indigo_plateau", "species": "onix"}}
     ]
   },
   "execution": {

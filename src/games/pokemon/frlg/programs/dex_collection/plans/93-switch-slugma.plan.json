@@ -30,7 +30,8 @@
           "harbor": "one_island_harbor_sailor",
           "species": "slugma"
         }
-      }
+      },
+      {"id": "slugma", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "slugma"}}
     ]
   },
   "execution": {

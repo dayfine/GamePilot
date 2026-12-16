@@ -28,7 +28,8 @@
           "harbor": "seven_island_harbor_sailor",
           "species": "mantine"
         }
-      }
+      },
+      {"id": "mantine", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "mantine"}}
     ]
   },
   "execution": {

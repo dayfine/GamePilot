@@ -10,7 +10,8 @@
         "id": "voltorb",
         "fragment": "wild_rng_grass_catch",
         "args": {"town": "route10", "spot": "route10_north_grass", "location": "route_10", "species": "voltorb"}
-      }
+      },
+      {"id": "voltorb", "fragment": "store_catch_at_center", "args": {"town": "route10", "species": "voltorb"}}
     ]
   },
   "execution": {"menu": "full"}

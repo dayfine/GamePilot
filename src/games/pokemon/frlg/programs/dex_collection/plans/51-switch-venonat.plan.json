@@ -17,7 +17,8 @@
           "location": "route_15",
           "species": "venonat"
         }
-      }
+      },
+      {"id": "venonat", "fragment": "store_catch_at_center", "args": {"town": "fuchsia", "species": "venonat"}}
     ]
   },
   "execution": {

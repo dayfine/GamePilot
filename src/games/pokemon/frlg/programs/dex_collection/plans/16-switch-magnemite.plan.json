@@ -10,7 +10,8 @@
         "id": "magnemite",
         "fragment": "wild_rng_power_plant_catch",
         "args": {"town": "lavender", "species": "magnemite"}
-      }
+      },
+      {"id": "magnemite", "fragment": "store_catch_at_center", "args": {"town": "lavender", "species": "magnemite"}}
     ]
   },
   "execution": {"menu": "full"}

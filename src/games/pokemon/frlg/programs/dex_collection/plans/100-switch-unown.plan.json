@@ -44,7 +44,8 @@
           "harbor": "seven_island_harbor_sailor",
           "species": "unown"
         }
-      }
+      },
+      {"id": "unown", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "unown"}}
     ]
   },
   "execution": {

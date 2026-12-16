@@ -17,7 +17,8 @@
           "location": "route_22",
           "species": "mankey"
         }
-      }
+      },
+      {"id": "mankey", "fragment": "store_catch_at_center", "args": {"town": "viridian", "species": "mankey"}}
     ]
   },
   "execution": {

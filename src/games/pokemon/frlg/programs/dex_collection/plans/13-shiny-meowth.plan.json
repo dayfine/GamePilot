@@ -10,7 +10,8 @@
         "id": "meowth",
         "fragment": "wild_rng_grass_catch",
         "args": {"town": "celadon", "spot": "route7_grass", "location": "route_7", "species": "meowth"}
-      }
+      },
+      {"id": "meowth", "fragment": "store_catch_at_center", "args": {"town": "celadon", "species": "meowth"}}
     ]
   },
   "execution": {"menu": "full"}

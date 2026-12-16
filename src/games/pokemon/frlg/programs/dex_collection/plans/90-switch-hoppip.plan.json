@@ -28,7 +28,8 @@
           "harbor": "five_island_harbor_sailor",
           "species": "hoppip"
         }
-      }
+      },
+      {"id": "hoppip", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "hoppip"}}
     ]
   },
   "execution": {

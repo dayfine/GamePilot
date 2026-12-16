@@ -43,7 +43,8 @@
           "harbor": "four_island_harbor_sailor",
           "species": "sneasel"
         }
-      }
+      },
+      {"id": "sneasel", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "sneasel"}}
     ]
   },
   "execution": {

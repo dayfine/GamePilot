@@ -35,8 +35,50 @@
         }
       ]
     },
+    "store_catch_at_center": {
+      "notes": "At a Pokemon Center's PC after a catch (same call id): evolve the catch with --options evolve, deposit it in its living-dex slot if free, heal at the nurse and step outdoors where the next checkpoint starts.",
+      "params": {
+        "town": "town",
+        "species": "string"
+      },
+      "events": [
+        {
+          "id": "evolve",
+          "time_limit_s": 1200,
+          "kind": "game_action",
+          "action": "evolve_catch",
+          "args": {"species": "{species}"},
+          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies and stones take {species} to that stage; nothing without it."
+        },
+        {
+          "id": "deposit",
+          "kind": "game_action",
+          "action": "pc_deposit",
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
+          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
+        },
+        {
+          "id": "to_nurse",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{town.nurse}"}},
+          "why": "Walk to {town}'s Pokemon Center nurse."
+        },
+        {
+          "id": "heal",
+          "kind": "heal"
+        },
+        {
+          "id": "outside",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{town.outside}"}},
+          "why": "Step outdoors where the next checkpoint starts."
+        }
+      ]
+    },
     "wild_rng_grass_catch": {
-      "notes": "catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded grass catch took 2550 s (2026-11-30-13-shiny-meowth-testing-3), and one that failed 2639 s.",
+      "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id). catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded grass catch took 2550 s (2026-11-30-13-shiny-meowth-testing-3), and one that failed 2639 s.",
       "params": {
         "town": "town",
         "spot": "place",
@@ -92,44 +134,11 @@
           "action": "run",
           "args": {"target": {"place": "{town.pc}"}, "fight_trainers": true},
           "why": "Return to {town}'s Pokemon Center PC."
-        },
-        {
-          "id": "evolve",
-          "time_limit_s": 1200,
-          "kind": "game_action",
-          "action": "evolve_catch",
-          "args": {"species": "{species}"},
-          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies and stones take {species} to that stage; nothing without it."
-        },
-        {
-          "id": "deposit",
-          "kind": "game_action",
-          "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
-          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
-        },
-        {
-          "id": "to_nurse",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"place": "{town.nurse}"}},
-          "why": "Walk to {town}'s Pokemon Center nurse."
-        },
-        {
-          "id": "heal",
-          "kind": "heal"
-        },
-        {
-          "id": "outside",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"place": "{town.outside}"}},
-          "why": "Step outdoors where the next checkpoint starts."
         }
       ]
     },
     "wild_rng_surf_catch": {
-      "notes": "catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded surf catch took 1040 s (2026-11-27-07-shiny-psyduck-testing-2), and the same handler's grass catches 2550 s.",
+      "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id). catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded surf catch took 1040 s (2026-11-27-07-shiny-psyduck-testing-2), and the same handler's grass catches 2550 s.",
       "params": {
         "town": "town",
         "shore": "place",
@@ -201,44 +210,11 @@
           "action": "run",
           "args": {"target": {"place": "{town.pc}"}},
           "why": "Return to {town}'s Pokemon Center PC."
-        },
-        {
-          "id": "evolve",
-          "time_limit_s": 1200,
-          "kind": "game_action",
-          "action": "evolve_catch",
-          "args": {"species": "{species}"},
-          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies and stones take {species} to that stage; nothing without it."
-        },
-        {
-          "id": "deposit",
-          "kind": "game_action",
-          "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
-          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
-        },
-        {
-          "id": "to_nurse",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"place": "{town.nurse}"}},
-          "why": "Walk to {town}'s Pokemon Center nurse."
-        },
-        {
-          "id": "heal",
-          "kind": "heal"
-        },
-        {
-          "id": "outside",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"place": "{town.outside}"}},
-          "why": "Step outdoors where the next checkpoint starts."
         }
       ]
     },
     "wild_rng_power_plant_catch": {
-      "notes": "catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded Power Plant catch took 2060 s (2026-11-30-17-switch-pikachu-testing-2).",
+      "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id). catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded Power Plant catch took 2060 s (2026-11-30-17-switch-pikachu-testing-2).",
       "params": {
         "town": "town",
         "species": "string"
@@ -337,44 +313,11 @@
           "action": "run",
           "args": {"target": {"place": "{town.pc}"}},
           "why": "Walk to {town}'s Pokemon Center PC."
-        },
-        {
-          "id": "evolve",
-          "time_limit_s": 1200,
-          "kind": "game_action",
-          "action": "evolve_catch",
-          "args": {"species": "{species}"},
-          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies and stones take {species} to that stage; nothing without it."
-        },
-        {
-          "id": "deposit",
-          "kind": "game_action",
-          "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
-          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
-        },
-        {
-          "id": "to_nurse",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"place": "{town.nurse}"}},
-          "why": "Walk to {town}'s Pokemon Center nurse."
-        },
-        {
-          "id": "heal",
-          "kind": "heal"
-        },
-        {
-          "id": "outside",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"place": "{town.outside}"}},
-          "why": "Step outdoors where the next checkpoint starts."
         }
       ]
     },
     "wild_rng_fish_catch": {
-      "notes": "catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded fishing catch took 1006 s (2026-11-30-25-switch-horsea-testing-4), and one that failed 1604 s.",
+      "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id). catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded fishing catch took 1006 s (2026-11-30-25-switch-horsea-testing-4), and one that failed 1604 s.",
       "params": {
         "town": "town",
         "shore": "place",
@@ -438,39 +381,6 @@
           "action": "run",
           "args": {"target": {"place": "{town.pc}"}},
           "why": "Return to {town}'s Pokemon Center PC."
-        },
-        {
-          "id": "evolve",
-          "time_limit_s": 1200,
-          "kind": "game_action",
-          "action": "evolve_catch",
-          "args": {"species": "{species}"},
-          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies and stones take {species} to that stage; nothing without it."
-        },
-        {
-          "id": "deposit",
-          "kind": "game_action",
-          "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
-          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
-        },
-        {
-          "id": "to_nurse",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"place": "{town.nurse}"}},
-          "why": "Walk to {town}'s Pokemon Center nurse."
-        },
-        {
-          "id": "heal",
-          "kind": "heal"
-        },
-        {
-          "id": "outside",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"place": "{town.outside}"}},
-          "why": "Step outdoors where the next checkpoint starts."
         }
       ]
     },
@@ -798,7 +708,7 @@
       ]
     },
     "sevii_to_vermilion_center": {
-      "notes": "After a Sevii catch (same call id): save it, Fly back to the island, sail home on the Seagallop and store it at Vermilion's PC (evolved first with --options evolve), then heal and step outdoors. Needs the Rainbow Pass and Fly.",
+      "notes": "After a Sevii catch (same call id), before store_catch_at_center: save it, Fly back to the island, sail home on the Seagallop and walk to Vermilion's Pokemon Center PC. Needs the Rainbow Pass and Fly.",
       "params": {
         "island": "string",
         "landing": "place",
@@ -842,39 +752,6 @@
           "action": "run",
           "args": {"target": {"place": "vermilion_center_pc"}},
           "why": "Up the pier into Vermilion's Pokemon Center, below its PC."
-        },
-        {
-          "id": "evolve",
-          "time_limit_s": 1200,
-          "kind": "game_action",
-          "action": "evolve_catch",
-          "args": {"species": "{species}"},
-          "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies take {species} to that stage; nothing without it."
-        },
-        {
-          "id": "deposit",
-          "kind": "game_action",
-          "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
-          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
-        },
-        {
-          "id": "to_nurse",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"place": "vermilion_nurse"}},
-          "why": "To Vermilion's Pokemon Center nurse."
-        },
-        {
-          "id": "heal",
-          "kind": "heal"
-        },
-        {
-          "id": "outside",
-          "kind": "route",
-          "action": "run",
-          "args": {"target": {"place": "vermilion_center_outside"}},
-          "why": "Step outdoors where the next checkpoint starts."
         }
       ]
     },

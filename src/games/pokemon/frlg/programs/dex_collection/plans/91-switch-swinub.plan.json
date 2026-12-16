@@ -30,7 +30,8 @@
           "harbor": "four_island_harbor_sailor",
           "species": "swinub"
         }
-      }
+      },
+      {"id": "swinub", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "swinub"}}
     ]
   },
   "execution": {

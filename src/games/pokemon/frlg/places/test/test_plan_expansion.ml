@@ -143,7 +143,7 @@ let () =
       (decode_events ~start:outdoors [ grass_call ])
   in
   check_eq ~show:(show_res show_item)
-    "wild_rng_grass_catch expands to 11 typed events"
+    "wild_rng_grass_catch expands to 6 typed events"
     (Ok
        [
          ("ekans.fly", `Action [ ("town", `String "Route10") ], Some "fly");
@@ -167,6 +167,23 @@ let () =
                [ { Tile_pos.x = 11; y = 2 } ],
                Some Direction.North ),
            Some "run" );
+       ])
+    grass_events;
+  let at_route10_pc =
+    {|{"map": "Route10_PokemonCenter_1F", "tiles": [[11, 2]], "facing": "north"}|}
+  in
+  let store_call =
+    {|{"id": "ekans", "fragment": "store_catch_at_center",
+       "args": {"town": "route10", "species": "ekans"}}|}
+  in
+  let store_events =
+    Result.map (List.map summarize)
+      (decode_events ~start:at_route10_pc [ store_call ])
+  in
+  check_eq ~show:(show_res show_item)
+    "store_catch_at_center expands to 5 typed events"
+    (Ok
+       [
          ( "ekans.evolve",
            `Action [ ("species", `String "ekans") ],
            Some "evolve_catch" );
@@ -190,7 +207,7 @@ let () =
              ("Route10", [ { Tile_pos.x = 13; y = 21 } ], Some Direction.South),
            Some "run" );
        ])
-    grass_events;
+    store_events;
   let surf_call =
     {|{"id": "psyduck", "fragment": "wild_rng_surf_catch",
        "args": {"town": "vermilion", "shore": "vermilion_center_outside",
@@ -214,11 +231,6 @@ let () =
          ("psyduck.save_catch", Some "save_game");
          ("psyduck.step_off", Some "surf_off");
          ("psyduck.to_pc", Some "run");
-         ("psyduck.evolve", Some "evolve_catch");
-         ("psyduck.deposit", Some "pc_deposit");
-         ("psyduck.to_nurse", Some "run");
-         ("psyduck.heal", None);
-         ("psyduck.outside", Some "run");
        ])
     surf_ids;
   let fish_call =
@@ -232,7 +244,7 @@ let () =
       (decode_events ~start:outdoors [ fish_call ])
   in
   check_eq ~show:(show_res show_id_way)
-    "wild_rng_fish_catch expands to 12 events, the rod registered before the \
+    "wild_rng_fish_catch expands to 7 events, the rod registered before the \
      save"
     (Ok
        [
@@ -243,11 +255,6 @@ let () =
          ("shellder.catch", Some "wild_rng");
          ("shellder.save_catch", Some "save_game");
          ("shellder.to_pc", Some "run");
-         ("shellder.evolve", Some "evolve_catch");
-         ("shellder.deposit", Some "pc_deposit");
-         ("shellder.to_nurse", Some "run");
-         ("shellder.heal", None);
-         ("shellder.outside", Some "run");
        ])
     fish_ids;
   let gift_call =
