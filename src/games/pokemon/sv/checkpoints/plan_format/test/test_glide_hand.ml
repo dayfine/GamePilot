@@ -49,7 +49,7 @@ let event_args ~plan ~id =
 
 let glide_moves ~plan ~id =
   match decode "glide" (event_args ~plan ~id) with
-  | Sv_rules.Action.Glide g -> (g, Glide.moves g)
+  | Sv_rules.Action.Move (Glide g) -> (g, Glide.moves g)
   | _ -> fail "%s.%s is not a glide" plan id
 
 let hand_moves timed_sticks =
@@ -57,7 +57,7 @@ let hand_moves timed_sticks =
     decode "walk"
       (`Assoc [ ("by", `String "ride"); ("timed_sticks", timed_sticks) ])
   with
-  | Sv_rules.Action.Walk { path = Timed_sticks moves; _ } -> moves
+  | Sv_rules.Action.Move (Walk { path = Timed_sticks moves; _ }) -> moves
   | _ -> fail "the hand's sticks are not a timed walk"
 
 (* Each move with its start: (start_ms, move). *)

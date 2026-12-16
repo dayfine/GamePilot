@@ -81,7 +81,7 @@ let route_walks (plan : Sv_engine.Plan.t) =
   List.filter_map
     (fun (e : Sv_engine.Plan.event) ->
       match e.kind with
-      | Game (Walk { by; path = Route r; _ }) -> (
+      | Game (Move (Walk { by; path = Route r; _ })) -> (
           match Bound.of_plan_route ~by r with
           | Ok b -> Some (plan.checkpoint.checkpoint_id, e.id, b)
           | Error m -> assert_failure m)
