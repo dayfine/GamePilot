@@ -36,11 +36,9 @@ val seen : t -> pokemon list -> t
     remembered, to be held for a second after the last frame that asked it. *)
 
 val turn : t -> pokemon list -> float
-(** The turn to hold now. With a Pokémon within its gap ({!keep_away}) of the
-    path ahead: the smallest turn that clears every one, to the side a held turn
-    already took or else away from the nearest, and never farther off the line
-    than 3 s. With none: the held turn, then back toward the line, and 0 on it.
-*)
+(** The turn to hold now: the one nearest the way back to the line whose path
+    keeps outside every Pokémon's contact and margin ({!safety}) for the next 2
+    s, each moving on at its own speed. With none seen: back to the line. *)
 
 val to_end : t -> float
 (** The turn that heads straight for the leg's end point from where the walk is,
@@ -64,15 +62,19 @@ val nearest : pokemon list -> pokemon option
 (** The Pokémon nearest the player. *)
 
 val clear_of : pokemon -> float
-(** The turn that passes one standing Pokémon ahead by its gap, however near it
-    is: 0 when the path already does, or when it stands behind. *)
+(** The turn that passes one standing Pokémon ahead outside its {!safety},
+    however near it is: 0 when the path already does, or when it stands behind.
+*)
 
-type keep_away = { standing : float; walking_by : float }
-(** How wide of a Pokémon the path must pass: one standing (it may notice the
-    walk and charge) and one walking by. *)
+type safety = {
+  contact : float;  (** centres this near: a battle starts *)
+  margin : float;  (** kept beyond contact, about 2.5 player widths *)
+}
+(** How near a Pokémon the path may pass: player and Pokémon are discs on the
+    ground, and a pass must stay [margin] outside [contact]. *)
 
-val keep_away : keep_away
-(** The keep_away the walk keeps. *)
+val safety : safety
+(** The walk's. *)
 
 val turned : float -> float * float -> float * float
 (** The stick turned by this many degrees, clockwise as seen from above. *)

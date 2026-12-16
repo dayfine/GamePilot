@@ -95,6 +95,9 @@ let friends_no_turns _ =
 (* Not gated: printed so a change that helps shows. *)
 let known_gaps _ =
   ignore (summary ~charge:drive_charge ~avoid:true "flyer");
+  List.iter
+    (fun name -> ignore (summary ~charge:drive_charge ~avoid:true name))
+    [ "slab-side"; "gap-two"; "wall-three"; "crosser" ];
   ignore (summary ~charge:run_c_charge ~avoid:true "ahead");
   ignore (summary ~charge:run_c_charge ~avoid:true "herd")
 

@@ -7,13 +7,13 @@ let radians = Meadow_camera.radians
 let ms_per_s = Tracks.ms_per_s
 let half_turn_deg = 180.
 
-(* How wide a Pokémon is passed. One standing may face the walk and notice it
-   (about 2.5 s of running off in the simulator's model): pass beyond that,
-   since one that charges runs faster than the player. One walking goes its
-   own way: in the hand drive such were passed 0.6 to 1.3 s off, no battle. *)
-type keep_away = { standing : float; walking_by : float }
+(* Player and Pokémon are discs on the ground. A battle starts when their
+   centres come within [contact]; the walk keeps [margin] more, two and a half
+   player widths (a player is about 0.1 s of running wide). *)
+type safety = { contact : float; margin : float }
 
-let keep_away = { standing = 2.0; walking_by = 1.2 }
+let safety = { contact = 0.35; margin = 0.25 }
+let need = safety.contact +. safety.margin
 
 type t = {
   gone : float;  (** along the line *)
@@ -52,36 +52,24 @@ type reach = {
   horizon : float;  (** how far ahead a turn is judged *)
   look_ahead : float;  (** the walk heads for the line's point this far on *)
   max_off : float;  (** rocks stand beside the line: no farther off it *)
-  wide_pass : float;  (** a Pokémon passed this wide sees the player less *)
-  pass_ahead : float;  (** a walking one farther than this is no worry *)
-  walking : float;  (** a track slower than this stands *)
   on_line_within : float;
 }
 
 let reach =
-  {
-    horizon = 3.5;
-    look_ahead = 3.;
-    max_off = 3.;
-    wide_pass = 2.;
-    pass_ahead = 7.;
-    walking = 0.2;
-    on_line_within = 0.05;
-  }
+  { horizon = 2.; look_ahead = 3.; max_off = 3.; on_line_within = 0.05 }
 
-(* Degrees of turn each fault costs: changing sides (at most, and never more
-   than the turn held, so a slight turn that only widened a pass does not
-   choose the side), a pass nearer than [wide_pass], and one in front of a
-   walking Pokémon. *)
-type costs = { switch : float; narrow : float; front : float }
+(* Degrees of turn each fault costs: a change of side (at most, and never
+   more than the turn held, so a slight turn does not choose the side), and a
+   path in front of a Pokémon walking across it, which is let pass instead. *)
+type costs = { switch : float; front : float }
 
-let costs = { switch = 25.; narrow = 30.; front = 40. }
+let costs = { switch = 25.; front = 40. }
 let clamp ~most v = Float.max (-.most) (Float.min most v)
 
 (* Where the path turned by [deg] comes nearest a track within the horizon,
    the track moving on at its own speed: the track from the walk then, along
    and across the line. *)
-let nearest_pass t deg (track : Tracks.track) =
+let nearest_pass ?(horizon = reach.horizon) t deg (track : Tracks.track) =
   let a = radians deg in
   let va, vc = track.moving in
   let ra = track.along -. t.gone and rc = track.across -. t.off_line in
@@ -90,45 +78,39 @@ let nearest_pass t deg (track : Tracks.track) =
   and speed2 = (da *. da) +. (dc *. dc) in
   let at =
     if speed2 <= 0. then 0.
-    else Float.max 0. (Float.min reach.horizon (closing /. speed2))
+    else Float.max 0. (Float.min horizon (closing /. speed2))
   in
   (ra -. (da *. at), rc -. (dc *. at))
 
-let clearance t deg =
+(* By how much the path turned by [deg] keeps outside every track's disc and
+   margin within the horizon; negative when it comes inside one. A Pokémon
+   that cannot come that near within the horizon, however far it is, asks
+   nothing. *)
+(* A standing Pokémon may face the walk, notice it and charge: where there is
+   room it is passed [standing_room] wider, judged over a longer horizon; where
+   there is not (a gap between two, a rock beside the line) the plain margin
+   is enough. *)
+type roomy = { standing_room : float; roomy_horizon : float }
+
+let roomy = { standing_room = 1.2; roomy_horizon = 3.5 }
+
+(* A track slower than this stands. *)
+let walking_speed = 0.2
+
+let need_of ~wide (track : Tracks.track) =
+  let va, vc = track.moving in
+  if wide && Float.hypot va vc < walking_speed then need +. roomy.standing_room
+  else need
+
+let margin ?(wide = false) t deg =
   List.fold_left
     (fun least track ->
       if Tracks.confirmed track then
-        let along, across = nearest_pass t deg track in
-        Float.min least (Float.hypot along across)
+        let horizon = if wide then roomy.roomy_horizon else reach.horizon in
+        let along, across = nearest_pass ~horizon t deg track in
+        Float.min least (Float.hypot along across -. need_of ~wide track)
       else least)
     Float.infinity t.tracks
-
-let walking_track (track : Tracks.track) =
-  let va, vc = track.moving in
-  Float.hypot va vc >= reach.walking
-
-let keep_away_from track =
-  if walking_track track then keep_away.walking_by else keep_away.standing
-
-(* By how much the path turned by [deg] keeps outside every track's gap;
-   negative when it comes inside one. *)
-let margin t deg =
-  List.fold_left
-    (fun least track ->
-      if Tracks.confirmed track then
-        let along, across = nearest_pass t deg track in
-        Float.min least (Float.hypot along across -. keep_away_from track)
-      else least)
-    Float.infinity t.tracks
-
-(* Whether the path turned by [deg] passes in front of a walking track coming
-   on at the walk: it is let by instead, the walk going round behind it. *)
-let crosses_in_front t deg (track : Tracks.track) =
-  let va, vc = track.moving in
-  let along, across = nearest_pass t deg track in
-  Tracks.confirmed track && walking_track track
-  && Float.hypot along across < reach.pass_ahead
-  && (along *. va) +. (across *. vc) < 0.
 
 let max_turn = turns.step_deg *. float_of_int turns.max_steps
 
@@ -163,31 +145,38 @@ let allowed t deg =
   Float.abs (t.off_line +. sin (radians deg)) < reach.max_off
   || deg *. t.off_line <= 0.
 
+(* Whether the path turned by [deg] passes in front of a walking track: it
+   comes nearest while the track is still coming on at it. *)
+let crosses_in_front t deg (track : Tracks.track) =
+  let va, vc = track.moving in
+  let along, across = nearest_pass ~horizon:roomy.roomy_horizon t deg track in
+  Tracks.confirmed track
+  && Float.hypot va vc >= walking_speed
+  && Float.hypot along across < need +. roomy.standing_room
+  && (along *. va) +. (across *. vc) < 0.
+
 let cost t ~goal deg =
-  let room = clearance t deg in
   let switch =
     if t.held *. deg < 0. then Float.min costs.switch (Float.abs t.held) else 0.
   and front =
     if List.exists (crosses_in_front t deg) t.tracks then costs.front else 0.
-  and narrow =
-    if room >= reach.wide_pass then 0.
-    else
-      costs.narrow *. Float.min 1. ((reach.wide_pass -. room) /. reach.wide_pass)
   in
-  Float.abs (deg -. goal) +. switch +. front +. narrow
+  Float.abs (deg -. goal) +. switch +. front
 
 let best ~by = function
   | [] -> None
   | first :: rest ->
       Some (List.fold_left (fun b d -> if by d < by b then d else b) first rest)
 
-(* The clear turn nearest the way back to the line; with none clear, the one
-   that passes widest. *)
+(* The turn nearest the way back to the line that passes standing Pokémon
+   roomily; else one that keeps the plain margin; else the one that passes
+   widest. *)
 let steer t =
   let goal = to_line t in
   let options = List.filter (allowed t) candidates in
-  let clear = List.filter (fun d -> margin t d >= 0.) options in
-  match best ~by:(cost t ~goal) clear with
+  let clear wide = List.filter (fun d -> margin ~wide t d >= 0.) options in
+  let first_of = List.find_map (best ~by:(cost t ~goal)) in
+  match first_of [ clear true; clear false ] with
   | Some deg -> deg
   | None ->
       Option.value ~default:0.
@@ -210,7 +199,13 @@ let clear_of p =
   let believed =
     Tracks.standing ~along:p.ahead ~across:p.side ~hits:Tracks.confirm_hits
   in
-  if p.ahead <= 0. then 0. else steer { on_line with tracks = [ believed ] }
+  let t = { on_line with tracks = [ believed ] } in
+  if p.ahead <= 0. || margin ~wide:true t 0. >= 0. then 0.
+  else
+    Option.value ~default:0.
+      (best
+         ~by:(fun d -> (-.margin ~wide:true t d, cost t ~goal:0. d))
+         (List.filter (allowed t) candidates))
 
 let back_ms t = Float.abs t.off_line /. sin (radians turns.back_deg) *. ms_per_s
 let progress ~deg ~ms = ms *. cos (radians deg)

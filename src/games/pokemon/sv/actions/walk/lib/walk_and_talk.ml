@@ -1,9 +1,8 @@
 open Walk_and_talk_steps
 module Input = Sv_actions.Story_input
+module Walk = Sv_rules.Walk_args
 
 let ( let* ) = Result.bind
-
-module Walk = Sv_rules.Walk_args
 
 type screen = Walk_and_talk_steps.screen
 type game_steps = Walk_and_talk_steps.game_steps
