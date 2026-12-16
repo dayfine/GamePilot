@@ -28,6 +28,7 @@ let screens : C.reader list =
         "map-tutorial";
         "starter";
         "ride";
+        "summary";
         "remember-moves";
         "evolution";
         "battle-blackout";
@@ -66,6 +67,7 @@ let screens : C.reader list =
         "options";
         "settings";
         "map-tutorial";
+        "summary";
         "remember-moves";
         "evolution";
         "dex-rewards";
@@ -81,8 +83,9 @@ let menus : C.reader list =
         | Some r -> row (Some r)
         | None ->
             Option.map (Printf.sprintf "party %d") (Main_menu.party_cursor m));
-    reader "Menu_highlight" [ "main-menu"; "starter"; "remember-moves" ]
-      (fun m -> shown (Menu_highlight.shown m));
+    reader "Menu_highlight"
+      [ "main-menu"; "starter"; "summary"; "remember-moves" ] (fun m ->
+        shown (Menu_highlight.shown m));
     reader "Menu_rows" [ "main-menu"; "dex-rewards" ] (fun m ->
         shown (Menu_rows.read m <> None));
     reader "Ride_indicator" [ "ride" ] (fun m ->
@@ -90,11 +93,11 @@ let menus : C.reader list =
         | None -> None
         | Some On_foot -> Some "on foot"
         | Some Riding -> Some "riding");
-    reader "Summary_moves" [ "remember-moves" ] (fun m ->
+    reader "Summary_moves" [ "summary"; "remember-moves" ] (fun m ->
         shown (Summary_moves.read m <> None));
-    reader "Move_list" [ "remember-moves" ] (fun m ->
+    reader "Move_list" [ "summary"; "remember-moves" ] (fun m ->
         shown (Move_list.read m <> None));
-    reader "Move_learn_choice" [ "remember-moves" ] (fun m ->
+    reader "Move_learn_choice" [ "summary"; "remember-moves" ] (fun m ->
         shown (Move_learn_choice.read m <> Not_shown));
     reader "Mart_screens" [ "mart" ] (fun m ->
         if Mart_screens.clerk_on_buy m then Some "clerk on buy"

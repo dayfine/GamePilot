@@ -111,8 +111,9 @@ let known_defects =
         ("map-tutorial", 1);
         ("new-game", 3);
         ("options", 32);
-        ("remember-moves", 5);
+        ("remember-moves", 4);
         ("starter", 5);
+        ("summary", 1);
       ];
     defect "Orthworm_in_sight"
       "steel-grey that is no Orthworm: a wall, a look's portrait, the alert's \
@@ -122,24 +123,29 @@ let known_defects =
       ];
     defect "Lock_plate" "a pale pill-sized patch reads as the level pill"
       [
-        ("alert-mark", 1); ("map_app", 2); ("orthworm", 3); ("remember-moves", 4);
+        ("alert-mark", 1);
+        ("map_app", 2);
+        ("orthworm", 3);
+        ("remember-moves", 1);
+        ("summary", 3);
       ];
     defect "Battle_party_menu"
       "the main menu's party column and a move list's rows read as the list"
-      [ ("remember-moves", 4) ];
+      [ ("remember-moves", 2); ("summary", 2) ];
     defect "Battle_intro_arrow"
       "any white in its box reads as the arrow: the map app, move lists, a \
        keyboard"
       [
         ("map_app", 28);
         ("new-game", 1);
-        ("remember-moves", 10);
+        ("remember-moves", 1);
         ("settings", 1);
         ("starter", 1);
+        ("summary", 9);
       ];
     defect "Battle_bag"
       "the Options list's and the summary's headers read as the Bag's"
-      [ ("map-tutorial", 1); ("options", 33); ("remember-moves", 14) ];
+      [ ("map-tutorial", 1); ("options", 33); ("summary", 14) ];
     defect "Move_learn_choice"
       "any Yes/No prompt's two rows read as the choice's"
       [ ("map_app", 1); ("options", 2); ("settings", 1) ];
@@ -156,7 +162,7 @@ let known_defects =
     defect "Options_menu"
       "the summary's and move lists' header and footer read as the Options \
        list's"
-      [ ("remember-moves", 13) ];
+      [ ("summary", 13) ];
     defect "Home_tile" "a zoomed-out map scores as HOME's title"
       [ ("map_app", 1) ];
     defect "Esp_training_screen"
@@ -174,7 +180,7 @@ let known_defects =
       ];
     defect "Bag_menu"
       "the Options list's and the summary's headers read as the Bag's"
-      [ ("options", 33); ("remember-moves", 14) ];
+      [ ("options", 33); ("summary", 14) ];
   ]
 
 (* Readers a program reads in one scene only, so what they read elsewhere is

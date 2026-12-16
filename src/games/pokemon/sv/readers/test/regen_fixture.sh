@@ -63,20 +63,18 @@
 # map-tutorial's place menu, fixed map and overworld and map-region's Crystal
 # Pool and fly prompt, probed with Map_place_menu's strips
 # (write_probe_spec.exe map-place-menu), shifted as the radar's. And
-# fixtures/remember-moves.probes.jsonl and its .shifted.probes.jsonl:
-# images/remember-moves (console A's Scarlet in Traditional Chinese,
-# 2026-12-06, 640-wide run frames: the main menu, the summary's info and moves
-# pages, the moves page's menu, the remember list at its top and scrolled,
-# its Yes/No and message, the forget prompt, the forget list and its Yes/No,
-# the messages after, and the moves page with the move learned; and 640-wide
-# run frames of Violet in English, 09.06 testing-6 of 2026-12-10: an
-# evolution's move offer, its forget-or-keep choice and its list to forget
-# from, 09.06 testing-7's choice, 01.09 testing-1's save Yes/No of
-# 2026-12-01, a remember Yes/No (03.03 testing-8, 2026-12-07), and of other
-# Yes/Nos: Scarlet's on No (02.12 testing-1, 2026-12-03) and on Yes (10.03
-# testing-2), and the nurse's menu on Cancel (08.06 testing-3)) probed with
-# the remember_moves event's readers and Move_learn_choice
-# (write_probe_spec.exe remember-moves), shifted as the radar's. And
+# fixtures/summary.shifted.probes.jsonl: every frame in scenes/summary (the
+# summary's info and moves pages, the moves page's menu, the remember list at
+# its top and scrolled, its Yes/No and message, the forget prompt, the forget
+# list and its Yes/No, the messages after, the moves page with the move
+# learned, and Violet's evolution forget list and English remember Yes/No)
+# shifted 9 ways and probed with write_probe_spec.exe summary (unshifted
+# scenes/summary frames are probed into fixtures/scenes.probes.jsonl). And
+# fixtures/remember-moves.probes.jsonl and its .shifted.probes.jsonl: the
+# remaining non-summary frames in images/remember-moves (main menu, save
+# Yes/No, evolution's move offer and forget-or-keep choices, Yes/No on No and
+# Yes, and the nurse's menu on Cancel) probed with write_probe_spec.exe
+# remember-moves, shifted as the radar's. And
 # fixtures/battle-menu.probes.jsonl and its .shifted.probes.jsonl:
 # images/battle-menu (console A's battle menus over South Province (Area
 # Three)'s orange sand, the two 1080p failure frames of 99.91 testing-48 and
@@ -494,6 +492,14 @@ cp "$here"/images/dex-rewards/*.jpg "$dr"
 # the readings console A's daemon took live at a fly's first snap read (12.01,
 # 11.01, 11.03 and 10.01 runs of 2026-12-10 and 12-11), cut from the runs' wire
 # logs, as test_map_pokecenter_icons.ml lists them.
+
+sm="$work/summary"
+mkdir -p "$sm/shifted"
+"_build/default/$here/write_probe_spec.exe" summary > "$sm/shifted/spec.json"
+(cd "$here/scenes/summary" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$sm/shifted" $(ls *.jpg))
+(cd "$sm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/summary.shifted.probes.jsonl"
 
 rm_dir="$work/remember-moves"
 mkdir -p "$rm_dir/shifted"
