@@ -255,12 +255,12 @@ let box_zone ~where args =
 
 let box_event action ~where args = Result.map action (box_zone ~where args)
 
-(* [align_camera]: a far landmark's template, area and target
-   ({!Engine_plan_format.Landmark_decode}). *)
+(* [align_camera]: a far landmark's template (or SV colour reader), area and
+   target ({!Engine_plan_format.Landmark_decode}). *)
 let align_camera ~where args =
   let module L = Engine_plan_format.Landmark_decode in
   let* () = known_fields_only ~where L.fields args in
-  let* landmark = L.landmark ~where args in
+  let* landmark = L.landmark ~readers:T.landmark_readers ~where args in
   match Camera_aim.check_tolerance T.camera_tap_rate landmark with
   | Ok () -> Ok (T.Action.Move (Align_camera { landmark }))
   | Error detail -> F.error "%s%s" where detail

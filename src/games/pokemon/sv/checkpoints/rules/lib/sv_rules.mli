@@ -44,6 +44,13 @@ val camera_tap_rate : Camera_aim.tap_rate
 (** How SV's camera answers right-stick taps, for {!Action.Align_camera}: it
     turns in whole game frames, about 70 px of a far scene each. *)
 
+val item_beam_landmark : string
+(** ["item_beam"]: a landmark's [reader] that is the item beam over a Poké Ball
+    on the ground ([Sv_readers.Item_beam]), its centre the beam's foot. *)
+
+val landmark_readers : string list
+(** The colour readers a plan's landmark may name in place of a template. *)
+
 val ends_at : Action.t -> Pose.t option
 (** [None]: SV actions do not declare a grid target pose. *)
 

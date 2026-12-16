@@ -264,6 +264,16 @@
   gamepilot.engine_run))
 
 (test
+ (name test_reader_landmark)
+ (modules test_reader_landmark)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.camera_aim
+  gamepilot.sv_readers
+  gamepilot.sv_walk))
+
+(test
  (name test_battle_heading)
  (modules test_battle_heading)
  (libraries

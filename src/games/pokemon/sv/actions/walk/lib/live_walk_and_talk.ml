@@ -146,9 +146,12 @@ let huts_watch ~picture ~width_px : Switch.Landmark_aim.watch =
 let huts_width_px = 435
 
 let landmark_watch ~picture (landmark : Camera_aim.landmark) =
-  if landmark.template = Sv_readers.Station_huts.template then
-    Some (huts_watch ~picture ~width_px:huts_width_px)
-  else template_watch ~picture landmark
+  match landmark.matcher with
+  | Colour_reader -> Reader_landmark.watch ~picture landmark
+  | Colour_mse _ | Grey_ncc _ ->
+      if landmark.template = Sv_readers.Station_huts.template then
+        Some (huts_watch ~picture ~width_px:huts_width_px)
+      else template_watch ~picture landmark
 
 let race_meadow_live ~picture ?follow ~ground cs ~stop =
   let watch = Option.bind follow (landmark_watch ~picture) in

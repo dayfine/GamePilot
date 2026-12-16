@@ -1,13 +1,15 @@
-type error = Off_picture | Not_png | Aim of Camera_aim.error
+type error = Off_picture | Not_png | Not_template | Aim of Camera_aim.error
 
 let error_code = function
   | Off_picture -> "landmark_off_picture"
   | Not_png -> "landmark_template_not_png"
+  | Not_template -> "landmark_not_template"
   | Aim e -> Camera_aim.error_code e
 
 let error_detail (landmark : Camera_aim.landmark) = function
   | Off_picture -> landmark.template ^ "'s area is outside the game picture"
   | Not_png -> landmark.template ^ " is not a PNG"
+  | Not_template -> landmark.template ^ " is read by colour, not a template"
   | Aim e -> Camera_aim.error_detail landmark e
 
 (* The camera keeps swinging a moment after the stick is let go. *)
@@ -59,55 +61,55 @@ let sightings (landmark : Camera_aim.landmark) ~template_w m =
     (sighting landmark ~template_w m)
     (Camera_aim.scales landmark.matcher)
 
-let probe (landmark : Camera_aim.landmark) ~box ~template scale =
+(* [ncc] is false for colour difference; {!template_box} keeps colour
+   readers out. *)
+let probe (landmark : Camera_aim.landmark) ~ncc ~box ~template scale =
   let id = probe_id landmark scale in
-  match landmark.matcher with
-  | Colour_mse _ ->
-      Wire.template_match_probe ~id ~box ~delivery:Latest ~template ()
-  | Grey_ncc _ ->
-      Wire.template_ncc_probe ~scale ~id ~box ~delivery:Latest ~template ()
+  if ncc then
+    Wire.template_ncc_probe ~scale ~id ~box ~delivery:Latest ~template ()
+  else Wire.template_match_probe ~id ~box ~delivery:Latest ~template ()
 
 type watch = {
   probes : Wire.probe_spec list;
   read : Effects.measurements -> Camera_aim.sighting list;
 }
 
-let watch_at (landmark : Camera_aim.landmark) ~box ~template_png ~template_w =
+let watch_at (landmark : Camera_aim.landmark) ~ncc ~box ~template_png
+    ~template_w =
   let template = Effects.upload_template template_png in
   let probes =
     List.map
-      (probe landmark ~box ~template)
+      (probe landmark ~ncc ~box ~template)
       (Camera_aim.scales landmark.matcher)
   in
   { probes; read = sightings landmark ~template_w }
 
+let ncc_of = function
+  | Camera_aim.Colour_mse _ -> Ok false
+  | Grey_ncc _ -> Ok true
+  | Colour_reader -> Error Not_template
+
 let watch ~picture ~template_png (landmark : Camera_aim.landmark) =
   match
-    ( Native_box.probe_box ~picture (area landmark),
+    ( ncc_of landmark.matcher,
+      Native_box.probe_box ~picture (area landmark),
       Png_encoding.width template_png )
   with
-  | None, _ -> Error Off_picture
-  | _, None -> Error Not_png
-  | Some box, Some template_w ->
-      Ok (watch_at landmark ~box ~template_png ~template_w)
+  | Error e, _, _ -> Error e
+  | _, None, _ -> Error Off_picture
+  | _, _, None -> Error Not_png
+  | Ok ncc, Some box, Some template_w ->
+      Ok (watch_at landmark ~ncc ~box ~template_png ~template_w)
 
-let align ~picture ~log ~template_png rate (landmark : Camera_aim.landmark) =
-  match
-    ( Native_box.probe_box ~picture (area landmark),
-      Png_encoding.width template_png )
-  with
-  | None, _ -> Error Off_picture
-  | _, None -> Error Not_png
-  | Some box, Some template_w ->
-      let template = Effects.upload_template template_png in
-      let read_sightings () =
-        Option.fold ~none:[]
-          ~some:(sightings landmark ~template_w)
-          (Fresh_frame.read ())
-      in
-      Effects.with_probes
-        (List.map
-           (probe landmark ~box ~template)
-           (Camera_aim.scales landmark.matcher))
-        (fun () -> Camera_aim.align { read_sightings; turn; log } rate landmark)
-      |> Result.map_error (fun e -> Aim e)
+let align_watch ~log rate landmark w =
+  let read_sightings () =
+    Option.fold ~none:[] ~some:w.read (Fresh_frame.read ())
+  in
+  Effects.with_probes w.probes (fun () ->
+      Camera_aim.align { read_sightings; turn; log } rate landmark)
+  |> Result.map_error (fun e -> Aim e)
+
+let align ~picture ~log ~template_png rate landmark =
+  Result.bind
+    (watch ~picture ~template_png landmark)
+    (align_watch ~log rate landmark)

@@ -96,6 +96,7 @@ type landmark_box = Camera_aim.box = { x : int; y : int; w : int; h : int }
 type landmark_matcher = Camera_aim.matcher =
   | Colour_mse of { max_score : float }
   | Grey_ncc of { min_score : float; scales : float list }
+  | Colour_reader
 [@@deriving show]
 
 type landmark = Camera_aim.landmark = {
@@ -2244,6 +2245,34 @@ let remember_cases =
                       matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
                     };
                 }));
+    "align_camera: the item beam read by colour, its foot's x the target"
+    >:: decodes_to "align_camera"
+          {|{"reader": "item_beam",
+             "area": {"x": 1250, "y": 300, "w": 670, "h": 500},
+             "target_x": 1850, "tolerance_px": 40}|}
+          (Move
+             (Align_camera
+                {
+                  landmark =
+                    {
+                      template = "item_beam";
+                      area = { x = 1250; y = 300; w = 670; h = 500 };
+                      target_x = 1850;
+                      tolerance_px = 40;
+                      matcher = Colour_reader;
+                    };
+                }));
+    "align_camera: a reader SV does not have refused"
+    >:: refused "align_camera"
+          {|{"reader": "huts", "area": {"x": 0, "y": 0, "w": 100, "h": 100},
+             "target_x": 10, "tolerance_px": 40}|}
+          "reader must be one of the game's landmark readers: item_beam.";
+    "align_camera: a reader with a template's match refused"
+    >:: refused "align_camera"
+          {|{"reader": "item_beam", "match": "ncc",
+             "area": {"x": 0, "y": 0, "w": 100, "h": 100},
+             "target_x": 10, "tolerance_px": 40}|}
+          "match does not go with reader.";
     "align_camera: a tolerance the shortest tap jumps over refused"
     >:: refused "align_camera"
           {|{"template": "a.png", "area": {"x": 0, "y": 0, "w": 100, "h": 100},

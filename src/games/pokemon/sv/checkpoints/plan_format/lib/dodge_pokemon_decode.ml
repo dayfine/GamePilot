@@ -50,7 +50,9 @@ let follow ~where args ~wild path =
       let* () =
         Engine_plan_format.Plan_fields.known_fields_only ~where L.fields obj
       in
-      let* landmark = L.landmark ~where obj in
+      let* landmark =
+        L.landmark ~readers:Sv_rules.landmark_readers ~where obj
+      in
       match Camera_aim.check_tolerance Sv_rules.camera_tap_rate landmark with
       | Ok () -> Ok (Some landmark)
       | Error detail -> F.error "%s%s" where detail)

@@ -28,6 +28,8 @@ let camera_tap_rate : Camera_aim.tap_rate =
     right_moves_scene_left = true;
   }
 
+let item_beam_landmark = "item_beam"
+let landmark_readers = [ item_beam_landmark ]
 let ends_at _ = None
 let position () = None
 let end_place () = None
