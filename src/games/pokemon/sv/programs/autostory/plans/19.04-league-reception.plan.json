@@ -21,7 +21,7 @@
             [312, 0]
           ]
         },
-        "why": "From the save at 19.03's end the door man stands at about 312 degrees (turn-around 12-14): face him, camera behind."
+        "why": "From the save at 19.03's end the door man stands at about 312 degrees: face him, camera behind."
       },
       {
         "id": "to_door_man",
@@ -68,7 +68,7 @@
           "duration_ms": 60000,
           "wait_ms": 500
         },
-        "why": "Rika's questions 9-10 and closing lines run past 45 s (12-14); A in the seated wide shot after them is harmless (a 360 s A mash there never restarted her)."
+        "why": "Rika's closing questions and lines run past 45 s while seated without an overworld HUD; A in the seated wide shot is harmless."
       },
       {
         "id": "stand_up",

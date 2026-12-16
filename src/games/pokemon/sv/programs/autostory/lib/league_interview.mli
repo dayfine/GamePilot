@@ -1,8 +1,10 @@
 (** Rika's Pokémon League reception interview
     (PokemonSV_AutoStory_Segment_33.cpp): computes the eight choice-box cursor
-    offsets from the run's game ({!Sv_actions.Game_choice}) and starter
-    ({!Sv_actions.Starter_choice}), then answers them via
-    {!Sv_walk.Walk_and_talk.mash_until_prompt}. *)
+    offsets from {!Sv_actions.Game_choice} and {!Sv_actions.Starter_choice} and
+    answers them via {!Sv_walk.Walk_and_talk.mash_until_prompt}.
+
+    Where it differs: reads [--options game] and [--options starter] instead of
+    probing the HOME title, and does not cycle Q8 across retries. *)
 
 val answers :
   game:Sv_actions.Game_choice.t ->

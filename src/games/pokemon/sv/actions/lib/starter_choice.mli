@@ -1,6 +1,6 @@
-(** 01.03-pick-starter's starter, as the fork's AutoStory option
-    (PokemonSV_AutoStory.cpp): Sprigatito, Fuecoco or Quaxly, Fuecoco when not
-    given (the fork's default). *)
+(** The run's starter choice (picking the starter and the League interview), as
+    the fork's AutoStory option (PokemonSV_AutoStory.cpp): Sprigatito, Fuecoco
+    or Quaxly, Fuecoco when not given (the fork's default). *)
 
 (** The three starters. *)
 type t =

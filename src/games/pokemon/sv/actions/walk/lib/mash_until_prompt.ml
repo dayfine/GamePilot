@@ -12,9 +12,9 @@ type game_steps = {
 
 let poll_ms = 250
 
-(* Each interview answer's input in the fork's checkpoint 87
-   (PokemonSV_AutoStory_Segment_33.cpp): D-pad per row, then A mashed 1 s,
-   with 300 ms after each cursor press and after the mash. *)
+(* Choice-box answer timing: D-pad per row then A mashed 1 s, as in
+   PokemonSV_AutoStory_Segment_33.cpp; where it differs, GamePilot waits 300 ms
+   after each cursor press and after the mash (the fork uses 160 ms and 0 ms). *)
 let cursor_wait_ms = 300
 let answer_mash_ms = 1_000
 let answer_mash_wait_ms = 300

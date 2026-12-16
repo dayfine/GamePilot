@@ -63,7 +63,7 @@ Give each as `--options KEY=VALUE`:
 | `look` | 1 to 8 | optional | the look: 1 to 4 along the picker's top row, 5 to 8 the bottom |
 | `name` | text | optional | the player's name, typed on the Switch keyboard |
 | `game` | scarlet \| violet | optional | the game played (scarlet when not given): 00.00-new-game launches it, and any other checkpoint's first attempt checks it runs |
-| `starter` | sprigatito \| fuecoco \| quaxly | optional | the starter 01.03-pick-starter picks (fuecoco when not given, the fork's default) |
+| `starter` | sprigatito \| fuecoco \| quaxly | optional | the starter used by 01.03-pick-starter and 19.04-league-reception (fuecoco when not given, the fork's default) |
 <!-- /generated -->
 
 A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
@@ -267,7 +267,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: 21ae3ee21513 -->
+<!-- plans: 6a5331733b5e -->
 <!-- /generated -->
 
 ## When it stops

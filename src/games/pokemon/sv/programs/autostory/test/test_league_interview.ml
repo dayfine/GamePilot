@@ -8,20 +8,10 @@ module LI = Sv_autostory.League_interview
 
 let list_printer xs = "[" ^ String.concat "; " (List.map string_of_int xs) ^ "]"
 
-let test_answers_scarlet_fuecoco _ =
+let check_answers ~game ~starter expected _ =
   assert_that
-    (LI.answers ~game:Scarlet ~starter:Fuecoco)
-    (equal_to ~printer:list_printer [ 0; 1; 1; 0; -1; -1; -2; 1 ])
-
-let test_answers_violet_sprigatito _ =
-  assert_that
-    (LI.answers ~game:Violet ~starter:Sprigatito)
-    (equal_to ~printer:list_printer [ 0; 2; 1; 0; -1; -1; -2; 0 ])
-
-let test_answers_violet_quaxly _ =
-  assert_that
-    (LI.answers ~game:Violet ~starter:Quaxly)
-    (equal_to ~printer:list_printer [ 0; 2; 1; 0; -1; -1; -2; 2 ])
+    (LI.answers ~game ~starter)
+    (equal_to ~printer:list_printer expected)
 
 let opts_of pairs =
   List.fold_left
@@ -48,9 +38,24 @@ let () =
   run_test_tt_main
     ("League_interview"
     >::: [
-           "Scarlet + Fuecoco answers" >:: test_answers_scarlet_fuecoco;
-           "Violet + Sprigatito answers" >:: test_answers_violet_sprigatito;
-           "Violet + Quaxly answers" >:: test_answers_violet_quaxly;
+           "Scarlet + Sprigatito answers"
+           >:: check_answers ~game:Scarlet ~starter:Sprigatito
+                 [ 0; 1; 1; 0; -1; -1; -2; 0 ];
+           "Scarlet + Fuecoco answers"
+           >:: check_answers ~game:Scarlet ~starter:Fuecoco
+                 [ 0; 1; 1; 0; -1; -1; -2; 1 ];
+           "Scarlet + Quaxly answers"
+           >:: check_answers ~game:Scarlet ~starter:Quaxly
+                 [ 0; 1; 1; 0; -1; -1; -2; 2 ];
+           "Violet + Sprigatito answers"
+           >:: check_answers ~game:Violet ~starter:Sprigatito
+                 [ 0; 2; 1; 0; -1; -1; -2; 0 ];
+           "Violet + Fuecoco answers"
+           >:: check_answers ~game:Violet ~starter:Fuecoco
+                 [ 0; 2; 1; 0; -1; -1; -2; 1 ];
+           "Violet + Quaxly answers"
+           >:: check_answers ~game:Violet ~starter:Quaxly
+                 [ 0; 2; 1; 0; -1; -1; -2; 2 ];
            "default options pick Scarlet + Fuecoco"
            >:: test_of_options_defaults_to_scarlet_fuecoco;
            "options pick Violet + Quaxly" >:: test_of_options_violet_quaxly;

@@ -12,8 +12,8 @@ let decl : Run_options.declared =
     value = One_of (List.map fst words);
     presence = Optional;
     doc =
-      "the starter 01.03-pick-starter picks (fuecoco when not given, the \
-       fork's default)";
+      "the starter used by 01.03-pick-starter and 19.04-league-reception \
+       (fuecoco when not given, the fork's default)";
   }
 
 let given options = Option.is_some (Run_options.find options key)
