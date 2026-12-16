@@ -3,10 +3,10 @@
     the waypoint would push into the same rock again. *)
 
 type game_steps = {
-  face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
-      (** Turn the camera to a compass heading in degrees clockwise from north.
-      *)
-  walk_forward : hold_ms:int -> unit;  (** Hold the left stick forward. *)
+  hold_toward :
+    heading_deg:float -> hold_ms:int -> (unit, Engine_run.Failure.cause) result;
+      (** Hold the left stick toward a compass heading (off the camera when the
+          minimap's N reads, else turning first) for [hold_ms]. *)
   log : string -> unit;  (** Log a progress line. *)
 }
 (** What a sidestep reads and does in the game. *)
@@ -24,7 +24,7 @@ val step :
   heading:float ->
   correction:int ->
   (unit, Engine_run.Failure.cause) result
-(** Turns to {!heading} and holds {!hold_ms}. *)
+(** Holds {!hold_ms} toward {!heading}. *)
 
 val hold_ms : int
 (** A sidestep's hold (700 ms). *)

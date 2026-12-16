@@ -83,8 +83,6 @@ let log_hold r k pos target ~heading ~hold_ms =
     (Printf.sprintf "toward %s from %s -> %s, heading %.1f, hold %d ms."
        r.waypoints.(k).name (point_text pos) (point_text target) heading hold_ms)
 
-let full_turn_deg = 360.
-
 (* With no fix after a hold, a few short steps on the reckoned position,
    all of them together within a ridge's misread patch
    (icons on the minimap). *)
@@ -92,23 +90,13 @@ type blind = { most_px : float; most_steps : int }
 
 let blind = { most_px = 10.; most_steps = 3 }
 
-(* [deg] turned into 0 to under 360, clockwise. *)
-let clockwise_deg deg =
-  Float.rem (Float.rem deg full_turn_deg +. full_turn_deg) full_turn_deg
-
 (* A hold toward the compass [heading]: the stick that far off the camera's
    heading; with no N to read, the camera turned there and the stick
    forward. The ms held. *)
 let hold_along r ~heading ~hold_ms =
-  match r.steps.read_heading () with
-  | Some camera ->
-      let stick_deg = clockwise_deg (heading -. camera) in
-      log r
-        (Printf.sprintf "camera %.1f, stick %.1f deg off it." camera stick_deg);
-      Ok (r.steps.ride_slowly ~stick_deg ~hold_ms)
-  | None ->
-      let* () = Map_walk.face r.walk ~heading_deg:heading in
-      Ok (r.steps.ride_slowly ~stick_deg:0. ~hold_ms)
+  Camera_stick.hold_toward ~read_camera_heading:r.steps.read_heading
+    ~face:(Map_walk.face r.walk) ~hold:r.steps.ride_slowly ~log:(log r) ~heading
+    ~hold_ms
 
 type progress = {
   passed : int;

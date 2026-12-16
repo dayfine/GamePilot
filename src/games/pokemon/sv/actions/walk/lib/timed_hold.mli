@@ -44,12 +44,12 @@ val hold_measured :
   race:(Wire.command list -> stop:(Story_walk.screen -> bool) -> bool) ->
   now:(unit -> float) ->
   submit:Sv_actions.Story_input.submit ->
+  stick_deg:float ->
   hold_ms:int ->
   int
-(** {!send_forward}'s hold for [hold_ms] and the ms it ran: a mounted hold
-    races, and ends when the overworld, once seen, goes (a wild battle stops the
-    ride there); on foot (doors and ladders hide the map) it runs blind, and
-    counts whole. A map walk's hold ({!Map_walk}). *)
+(** {!send_forward}'s hold for [hold_ms] at [stick_deg] and the ms it ran: a
+    mounted hold races, and ends when the overworld, once seen, goes; on foot it
+    runs blind, and counts whole. A map walk's hold ({!Map_walk}). *)
 
 val ride_at_tilt :
   tilt:float ->

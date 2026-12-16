@@ -155,6 +155,9 @@ val travel_steps : game_steps -> name:string -> Travel_change.game_steps
 val turn_steps : game_steps -> name:string -> Camera_turn.game_steps
 (** The steps of a camera turn ({!Camera_turn}). *)
 
+val read_camera_heading : game_steps -> unit -> float option
+(** The camera's compass heading from the minimap's N; [None] when unread. *)
+
 val face_heading :
   game_steps ->
   name:string ->

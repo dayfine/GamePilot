@@ -340,8 +340,26 @@ let replay_to_save_exit ?save_end ?new_probes ?plan ?options ?recorded_menu
                 ^ "]");
             ]))
 
+(* A recording from before held walks pointed the left stick off the camera
+   ({!Sv_walk.Camera_stick}): it replays up to the first held move at wire log
+   line [line], where the log has the camera turn (or straight-up hold) that
+   the angled left-stick hold replaces. *)
+let replay_to_camera_stick ?reload ?save_end ?new_probes ?new_templates ?plan
+    ?options ?recorded_menu ?(was = "right ") log ~line _ =
+  replay_matching ?reload ?save_end ?new_probes ?new_templates ?plan ?options
+    ?recorded_menu log
+    ~expect:
+      (is_error_and_holds
+         (all_of
+            [
+              contains_substring (Printf.sprintf "wire log line %d:" line);
+              contains_substring "log has submit";
+              contains_substring was;
+            ]))
+
 let save_exit_at_menu = replay_to_save_exit ~recorded_menu:true
 let sized_turn_at_menu = replay_to_sized_turn ~recorded_menu:true
+let camera_stick_at_menu = replay_to_camera_stick ~recorded_menu:true
 
 (* A recording from before walks fought wild battles, when they fled at once:
    it replays up to that battle, and stops where the recorded flee pressed Up
@@ -490,16 +508,17 @@ let () =
            >:: replay_to_wild_battle ~new_probes:party_cards
                  ~plan:mystery_cry_plan ~options:[ "language=en" ]
                  "mystery_cry.wire.jsonl" ~line:38;
-           "recorded rescue legendary (up to its first sized camera turn)"
-           >:: sized_turn_at_menu ~new_probes:party_cards
+           "recorded rescue legendary (up to its first camera-relative hold)"
+           >:: camera_stick_at_menu ~new_probes:party_cards
                  ~plan:rescue_legendary_plan "rescue_legendary.wire.jsonl"
-                 ~line:60;
-           "recorded Arven battle (up to its first sized camera turn)"
+                 ~line:25;
+           "recorded Arven battle (up to its first camera-relative hold)"
            (* Its log ends where its save began: that save waited 22 s for a
               menu the reader now sees at once (Menu_highlight's spread), so
               the rest no longer matched. The other recordings keep the save. *)
-           >:: sized_turn_at_menu ~new_probes:party_cards
-                 ~plan:arven_battle_plan "arven_battle.wire.jsonl" ~line:482;
+           >:: camera_stick_at_menu ~new_probes:party_cards
+                 ~plan:arven_battle_plan ~was:"left 0,1 "
+                 "arven_battle.wire.jsonl" ~line:25;
            "recorded Lighthouse Nemona (up to its first sized camera turn)"
            >:: sized_turn_at_menu ~new_probes:party_cards
                  ~plan:lighthouse_nemona_plan "lighthouse_nemona.wire.jsonl"
@@ -507,16 +526,16 @@ let () =
            "recorded Los Platos (up to its first sized camera turn)"
            >:: sized_turn_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:los_platos_plan "los_platos.wire.jsonl" ~line:56;
-           "recorded Mesagoza South (up to its first sized camera turn)"
-           >:: sized_turn_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:mesagoza_south_plan "mesagoza_south.wire.jsonl" ~line:277;
-           "recorded Nemona Mesagoza (up to its save's way out)"
-           >:: save_exit_at_menu ~new_probes:party_cards ~save_end:true
+           "recorded Mesagoza South (up to its first camera-relative hold)"
+           >:: camera_stick_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:mesagoza_south_plan "mesagoza_south.wire.jsonl" ~line:25;
+           "recorded Nemona Mesagoza (up to its first camera-relative hold)"
+           >:: camera_stick_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:nemona_mesagoza_plan "nemona_mesagoza.wire.jsonl"
-                 ~line:10794;
-           "recorded Team Star (up to its first sized camera turn)"
-           >:: sized_turn_at_menu ~new_probes:party_cards ~save_end:true
-                 ~plan:team_star_plan "team_star.wire.jsonl" ~line:108;
+                 ~line:25;
+           "recorded Team Star (up to its first camera-relative hold)"
+           >:: camera_stick_at_menu ~new_probes:party_cards ~save_end:true
+                 ~plan:team_star_plan "team_star.wire.jsonl" ~line:25;
            "recorded Jacq classroom (up to its first sized camera turn)"
            >:: sized_turn_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:jacq_classroom_plan "jacq_classroom.wire.jsonl" ~line:109;
@@ -541,10 +560,10 @@ let () =
            >:: save_exit_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:treasure_hunt_plan ~before_event:"get_off_ride"
                  "treasure_hunt.wire.jsonl" ~line:8263;
-           "recorded Mesagoza West Gate (up to its first sized camera turn)"
-           >:: sized_turn_at_menu ~new_probes:party_cards ~save_end:true
+           "recorded Mesagoza West Gate (up to its first camera-relative hold)"
+           >:: camera_stick_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:mesagoza_west_gate_plan "mesagoza_west_gate.wire.jsonl"
-                 ~line:74;
+                 ~line:25;
            "recorded South Province Area Two (up to its mount)"
            >:: replay_to_ride_read ~new_probes:party_cards ~recorded_menu:true
                  ~plan:south_province_area_two_plan
@@ -553,10 +572,10 @@ let () =
            >:: replay_to_ride_read ~new_probes:party_cards ~recorded_menu:true
                  ~plan:cortondo_east_plan "cortondo_east.wire.jsonl" ~line:17;
            "recorded Cortondo Gym reception (register and walk to West \
-            Pokécenter) (up to its first sized camera turn)"
-           >:: sized_turn_at_menu ~new_probes:party_cards ~save_end:true
+            Pokécenter) (up to its first camera-relative hold)"
+           >:: camera_stick_at_menu ~new_probes:party_cards ~save_end:true
                  ~plan:cortondo_gym_reception_plan
-                 "cortondo_gym_reception.wire.jsonl" ~line:62;
+                 "cortondo_gym_reception.wire.jsonl" ~line:32;
            "recorded Olive Roll Trainer 1 (up to its mount)"
            >:: replay_to_ride_read ~new_probes:party_cards
                  ~plan:olive_roll_trainer_1_plan ~options:[ "language=en" ]
@@ -572,19 +591,20 @@ let () =
            >:: sized_turn_with_wild_check ~plan:olive_roll_trainer_2_plan
                  ~options:[ "language=zh-Hant" ]
                  "olive_roll_trainer_2.wire.jsonl" ~line:2464;
-           "recorded Cortondo Gym entry (Pokecenter heal, up to its mount)"
-           >:: replay_to_ride_read ~new_probes:party_cards ~reload:true
-                 ~recorded_menu:true ~plan:cortondo_gym_entry_plan
-                 "cortondo_gym_entry.wire.jsonl" ~line:2784;
+           "recorded Cortondo Gym entry (Pokecenter heal, up to its first \
+            camera-relative hold)"
+           >:: camera_stick_at_menu ~new_probes:party_cards ~reload:true
+                 ~plan:cortondo_gym_entry_plan "cortondo_gym_entry.wire.jsonl"
+                 ~line:2590;
            "recorded Cortondo Gym battle (up to its heal's Bag read)"
            >:: replay_to_heal_read ~new_probes:party_cards
                  ~plan:cortondo_gym_battle_plan "cortondo_gym_battle.wire.jsonl"
                  ~line:2116 ~subscribe_id:11;
-           "recorded Kitakami bus stop to Mossui Town (up to its first sized \
-            camera turn)"
-           >:: replay_to_sized_turn ~new_probes:party_cards
+           "recorded Kitakami bus stop to Mossui Town (up to its first \
+            camera-relative hold)"
+           >:: replay_to_camera_stick ~new_probes:party_cards
                  ~plan:bus_stop_to_mossui_plan "bus_stop_to_mossui.wire.jsonl"
-                 ~line:265;
+                 ~line:25;
            "recorded Blueberry Academy entrance (up to its first sized camera \
             turn)"
            >:: sized_turn_with_wild_check ~plan:academy_entrance_plan

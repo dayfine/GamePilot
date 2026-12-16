@@ -33,7 +33,7 @@ let max_tries w p =
 let aim_game_steps w : Aim_leg.game_steps =
   {
     face = (fun ~heading_deg -> Map_walk.face w.map ~heading_deg);
-    hold_forward = w.map.walk_forward;
+    hold_forward = w.map.walk_forward ~stick_deg:0.;
     check_interrupt = w.map.check_interrupt;
     reads = reads w;
   }
