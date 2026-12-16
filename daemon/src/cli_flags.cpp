@@ -90,6 +90,12 @@ void apply_backend_defaults(Flags& flags) {
       flags.server.record == RecordMode::kOnInput ? kDefaultOnInputMaxMb : 0;
   flags.server.record_max_bytes =
       flags.record_max_mb.value_or(default_max_mb) * kBytesPerMb;
+  if (flags.record_every_ms) {
+    flags.server.record_every_ms = static_cast<double>(*flags.record_every_ms);
+  }
+  if (flags.record_width) {
+    flags.server.record_width = static_cast<int>(*flags.record_width);
+  }
   flags.server.keepawake.idle_ms =
       flags.keepawake_s.value_or(console ? kSwitchKeepAwakeS : 0) * 1000;
 }
@@ -269,6 +275,31 @@ FlagMatch parse_record_flag(FlagArgs& args, Flags& flags) {
       return FlagMatch::kInvalid;
     }
     flags.record_max_mb = static_cast<std::int64_t>(mb);
+    return FlagMatch::kMatched;
+  }
+  if (arg == "--record-every-ms") {
+    // From a frame at 20 a second to one a minute.
+    constexpr long kMinRecordEveryMs = 50;
+    constexpr long kMaxRecordEveryMs = 60000;
+    long ms = 0;
+    if (!args.has_value() ||
+        !parse_in_range(args.take_value(), kMinRecordEveryMs, kMaxRecordEveryMs,
+                        ms)) {
+      return FlagMatch::kInvalid;
+    }
+    flags.record_every_ms = ms;
+    return FlagMatch::kMatched;
+  }
+  if (arg == "--record-width") {
+    constexpr long kMinRecordWidth = 160;
+    constexpr long kMaxRecordWidth = 1920;
+    long width = 0;
+    if (!args.has_value() ||
+        !parse_in_range(args.take_value(), kMinRecordWidth, kMaxRecordWidth,
+                        width)) {
+      return FlagMatch::kInvalid;
+    }
+    flags.record_width = width;
     return FlagMatch::kMatched;
   }
   if (arg == "--keepawake") {

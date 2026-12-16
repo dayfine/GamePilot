@@ -33,6 +33,21 @@ let () =
         (options [ "--options"; "item" ])
         "error: --options item: not KEY=VALUE";
     ];
+  let daemon_flags args () =
+    match Run_flags.parse_no_game_flags args with
+    | Ok f -> String.concat " " f.daemon_flags
+    | Error e -> "error: " ^ e
+  in
+  Table_test.run "run_flags: the daemon's recording"
+    [
+      case "how often and how wide, passed on"
+        (daemon_flags
+           [ "--record-every-ms"; "100"; "--record-width"; "1280"; "--record" ])
+        "--record-every-ms 100 --record-width 1280 --record";
+      case "not a number"
+        (daemon_flags [ "--record-every-ms"; "fast" ])
+        "error: bad --record-every-ms fast";
+    ];
   let parse = Run_flags.parse_no_game_flags in
   let check_bool name ~expected actual =
     Table_test.report name

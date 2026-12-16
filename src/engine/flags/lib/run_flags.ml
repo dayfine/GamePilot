@@ -89,11 +89,10 @@ let speed_flag f text =
       Ok { f with daemon_flags = f.daemon_flags @ [ "--speed"; text ] }
   | _ -> Error ("bad --speed " ^ text)
 
-let keepawake_flag f seconds =
-  {
-    f with
-    daemon_flags = f.daemon_flags @ [ "--keepawake"; string_of_int seconds ];
-  }
+(* --keepawake N, --record-every-ms N, --record-width W: passed on with the
+   number; the daemon checks its range. *)
+let daemon_int_flag f name n =
+  { f with daemon_flags = f.daemon_flags @ [ name; string_of_int n ] }
 
 (* --options KEY=VALUE: one more pair, its syntax checked; the keys are the
    program's to check. *)
@@ -126,7 +125,8 @@ let valued f name v =
       Some (int_flag ~min:1 name v (fun n -> { f with max_rounds = Some n }))
   | "--from-event" -> Some (Ok { f with from_event = Some v })
   | "--to-event" -> Some (Ok { f with to_event = Some v })
-  | "--keepawake" -> Some (int_flag name v (keepawake_flag f))
+  | "--keepawake" | "--record-every-ms" | "--record-width" ->
+      Some (int_flag name v (daemon_int_flag f name))
   | "--speed" -> Some (speed_flag f v)
   | "--viewport" -> Some (Ok { f with viewport = Some v })
   | "--options" -> Some (options_flag f v)
