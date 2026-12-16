@@ -22,7 +22,8 @@ and design in [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoida
 | # | Issue | Evidence | Status |
 |---|---|---|---|
 | S1 | The simulator does not reproduce the console: it takes the map's leg angles as true, rocks do not block movement, taps turn as the walk assumes | sim 50/50 without battles while console 0/3 | building: sim must reproduce 99.57 runs 1 and 4 and 99.47's arrivals before any rate counts |
-| H1 | The map's leg angles are only good to 20–30°: they depend on the hand drive's camera turn rate (55–70°/s), which is known only roughly | re-derived legs move by up to 28° between plausible rates | building: per-leg heading shots cut from 99.47 run 2 |
+| H1 | The map's leg angles are only good to 20–30°, and the plane's angles are about 0.7× the camera angles measured from frames (focal 367 px). With taps over-turning as measured, 99.47's sticks cannot arrive in this plane | 99.47 sticks replayed on the plane: 1.9 s from the spot at nominal turns, 6.5 s off (across the rim) at ×1.2 | next: settle the camera-angle scale from full-circle pans, then rebuild the plane's angles |
+| H4 | Per-leg heading shots from 99.47 run 2 fail their held-out gate: 99.47 run 4 logged frames in bursts (4.9 s gap), 99.47 never ran the past-slab → rim-boulder leg, and the last leg has no usable shot | `dev/sv/heading_refs.py` on `sv-goal-walk-heading` | parked until H1 |
 | H2 | 99.57 run 4 went 25–30° right of the drive on the past-slab → rim-boulder leg | frame match against the drive, stick angle subtracted | waits on H1 |
 | H3 | Camera taps turn 0.094–0.102°/ms; the walk assumes 0.085 | standing tap measurements; run 4's camera ended 14° left of commanded | measured; the walk's value is unchanged until H1 lands |
 | B1 | After a battle the walk does not know where it is | battle pushes of 1–3 s; runs end lost | building: re-fix by landmark bearings, aim at the next route point, reset the time limit to the remaining distance |
