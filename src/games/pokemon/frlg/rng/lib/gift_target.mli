@@ -1,9 +1,10 @@
 (** The static / gift target an RNG attempt aims at: of the shiny Method 1
     Pokémon a seed table and an advance range offer, the one reached soonest.
 
-    Mirrors {!Wild_target} for Method 1 gift claims (such as Celadon Game Corner
-    prizes) that generate directly via {!Pokemon_generation.pokemon_of_state}
-    without an encounter-slot roll, timed with {!Rng_timings.gift}. *)
+    Mirrors {!Wild_target} for Method 1 gifts and static encounters, timed with
+    {!Rng_timings.gift} by default. Unlike the fork's
+    [PokemonFRLG_StaticRng.cpp] and [PokemonFRLG_GiftRng.cpp], it can keep to
+    one advance parity ([advance_parity], {!Landing_parity}). *)
 
 type t = {
   seed : int;  (** The initial seed, 16 bits, the title screen press sets. *)
@@ -30,6 +31,7 @@ val find :
     Rng_timings.calibrations ->
     (Rng_timings.t, string) result) ->
   ?exclude_targets:(int * int) list ->
+  ?advance_parity:Landing_parity.parity ->
   ?roaming:bool ->
   Rng_timings.frame_model ->
   delays:int array ->
@@ -38,10 +40,10 @@ val find :
   min_advance:int ->
   max_advance:int ->
   t option
-(** Over one seed column ([seeds.(i)] at [delays.(i)]) and advances
-    [min_advance..max_advance], timed by [timing] (default {!Rng_timings.gift})
-    and [calibrations], minus [exclude_targets]; [roaming] (default [false])
-    gives the Pokémon a roamer's IVs (same PID, so the same targets). *)
+(** Over [seeds.(i)] at [delays.(i)] and [min_advance..max_advance], timed by
+    [timing] (default {!Rng_timings.gift}) and [calibrations], skipping
+    [exclude_targets] and advances off [advance_parity]; [roaming] gives a
+    roamer's IVs. *)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: nature 6, PID 26D0850C"]. *)

@@ -180,7 +180,8 @@ let run_static_rng t ?persistence ?roamer (plan : Static_rng.plan) () =
   let log = t.config.log in
   let target =
     let csf_offset = Rng_miss_calibration.saved_csf persistence in
-    match Static_rng.target ?csf_offset plan with
+    let advance_parity = Rng_miss_calibration.locked_parity persistence in
+    match Static_rng.target ?advance_parity ?csf_offset plan with
     | Ok target -> target
     | Error e -> Menu_input.fail "static_rng_no_target" e
   in

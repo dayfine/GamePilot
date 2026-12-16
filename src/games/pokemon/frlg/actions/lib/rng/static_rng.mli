@@ -95,13 +95,14 @@ val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 
 val target :
   ?exclude_targets:(int * int) list ->
+  ?advance_parity:Frlg_rng.Landing_parity.parity ->
   ?csf_offset:float ->
   plan ->
   (Frlg_rng.Gift_target.t, string) result
 (** Searches the seed table for the soonest shiny Method 1 static target in
     [plan.min_advance .. plan.max_advance], timed for [plan.trigger] with
-    {!Wild_rng_plan.calibrated_model}, skipping the [(seed, advance)] pairs in
-    [exclude_targets] (default [[]]). *)
+    {!Wild_rng_plan.calibrated_model}, skipping [exclude_targets] and advances
+    off [advance_parity]. *)
 
 val find_encounter :
   log:(string -> unit) ->
