@@ -1,0 +1,145 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-16), not part of the story order: 99.42 t3 (clean) passed the item beam on its right at 9 s into the last leg, then ran into the cliff-foot rock on the right at 12-24 s; so a bend left at the rock spot. Never saved."
+  },
+  "checkpoint": {
+    "id": "99.43-area-zero-rock-spot-then-station-2",
+    "title": "Area Zero probe (Scarlet): 99.33 legs to the big-tree gap, on 9 s to the rock spot (item beam on the right), then 25 degrees left and on to Station 2; no dodging, a battle aborts",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, -1.0, 0.0, 0.0, 3200]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "pitch_low",
+        "kind": "walk",
+        "why": "Standing: camera to its top, then down 580 ms, so the horizon sits in the top fifth and the ground ahead fills the view.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 1500],
+            [0.0, 0.0, 0.0, -1.0, 580]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "to_big_tree_gap",
+        "kind": "walk",
+        "why": "Plane door to big-tree-gap in one steered walk, so a detour round a Pokemon near a corner carries on into the next stretch: 10 degrees left 8.8 s (terrace lawn), 27 more 3.9 s (slab's low end), 25 more 6 s (past the slab), 14 back right 11.75 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 169],
+            [0.0, 1.0, 0.0, 0.0, 8631],
+            [0.0, 1.0, -1.0, 0.0, 353],
+            [0.0, 1.0, 0.0, 0.0, 3547],
+            [0.0, 1.0, -1.0, 0.0, 332],
+            [0.0, 1.0, 0.0, 0.0, 5670],
+            [0.0, 1.0, 1.0, 0.0, 212],
+            [0.0, 1.0, 0.0, 0.0, 11540]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "to_rock_spot",
+        "kind": "walk",
+        "why": "From the gap: 32 degrees left and 9 s, past the big tree to the rock spot, the item beam passing close on the right (99.42 t3 at 9 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 460],
+            [0.0, 1.0, 0.0, 0.0, 9000]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "to_station_2",
+        "kind": "walk",
+        "why": "The user's leg 3: from the rock spot 25 degrees left, clear of the cliff-foot rock 99.42 t3 ran into, and 45 s to Station 2's huts; a dialog may start there, so no_dialog is off.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 360],
+            [0.0, 1.0, 0.0, 0.0, 45000]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "pan",
+        "kind": "walk",
+        "why": "Standing: camera level, then one full turn to the right, to compare with the look-around kept at the rock spot.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 1500],
+            [0.0, 0.0, 0.0, -1.0, 375],
+            [0.0, 0.0, 1.0, 0.0, 4800]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      }
+    ]
+  }
+}
