@@ -122,7 +122,7 @@ let turns_away_and_back _ =
   assert_bool "a batch turned left" (List.exists (fun x -> x < -0.3) xs);
   (* Back by heading for the line's point 3 s on: a slight turn. *)
   assert_bool "a batch turned right, back to the line"
-    (List.exists (fun x -> x > 0.1) xs);
+    (List.exists (fun x -> x > 0.05) xs);
   assert_that
     (List.nth xs (List.length xs - 1))
     (equal_to ~printer:string_of_float 0.);
@@ -176,7 +176,7 @@ let runs_from_a_mark _ =
   (match batches with
   | first :: fled :: _ ->
       assert_that first.ms (equal_to ~printer:string_of_int 8000);
-      assert_bool "hard left" (fled.stick_x < -0.7);
+      assert_bool "left, the mark 45 degrees off" (fled.stick_x < -0.5);
       assert_bool "held about 2 s after the mark" (fled.ms >= 6000)
   | _ -> assert_failure "no turn");
   assert_bool "back to the line afterwards"

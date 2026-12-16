@@ -4,6 +4,7 @@
 type t = {
   min_clear : float;  (** nearest a wild Pokémon came, beyond contact *)
   deg_turned : float;  (** all the turning the walk asked for *)
+  max_turn : float;  (** the widest turn off the recording held, either side *)
   side_switches : int;  (** turns from one side to the other *)
   first_turn_range : float option;
       (** the nearest wild Pokémon's distance when the first turn started *)

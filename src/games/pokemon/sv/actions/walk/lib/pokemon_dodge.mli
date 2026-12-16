@@ -51,9 +51,6 @@ val to_end : t -> float
 (** The turn that heads straight for the leg's end point from where the walk is,
     behind it if the walk ran past, in whole steps of turn. *)
 
-val back_ms : t -> float
-(** How long the walk back onto the line takes, in ms. *)
-
 val progress : deg:float -> ms:float -> float
 (** How much of the recording [ms] of running turned by [deg] uses up, in ms of
     running straight: at least a share of [ms], so a walk turned aside for long

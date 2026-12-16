@@ -68,10 +68,9 @@ let nearest pokemon =
 type turns = {
   step_deg : float;
   max_steps : int;  (** up to a quarter turn, for the way to a leg's end *)
-  back_deg : float;  (** the turn back onto the line *)
 }
 
-let turns = { step_deg = 10.; max_steps = 9; back_deg = 20. }
+let turns = { step_deg = 5.; max_steps = 18 }
 
 type reach = {
   horizon : float;  (** how far ahead a turn is judged *)
@@ -114,10 +113,10 @@ let nearest_pass ?(horizon = reach.horizon) t deg (track : Tracks.track) =
 (* A standing Pokémon may face the walk, notice it and charge: where there is
    room it is passed [standing_room] wider, judged over a longer horizon; where
    there is not (a gap between two, a rock beside the line) the plain margin
-   is enough. *)
+   is enough: just past the 1 s a Girafarig notices a player in any way. *)
 type roomy = { standing_room : float; roomy_horizon : float }
 
-let roomy = { standing_room = 1.2; roomy_horizon = 3.5 }
+let roomy = { standing_room = 0.5; roomy_horizon = 3.5 }
 
 (* A track slower than this stands. *)
 let walking_speed = 0.2
@@ -163,11 +162,15 @@ let margin ?wide t deg =
   Float.min (pokemon_margin ?wide t deg) (rock_margin t deg)
 
 let max_turn = turns.step_deg *. float_of_int turns.max_steps
+let end_within = 1.
 
 (* The turn that heads for the line's point [look_ahead] on, and for the leg's
-   end point once that is nearer: a detour ends where the leg does. *)
+   end point once that is nearer (at least [end_within] on), a detour ending
+   where the leg does. *)
 let to_line t =
-  let on = Float.min reach.look_ahead (t.length -. t.gone) in
+  let on =
+    Float.max end_within (Float.min reach.look_ahead (t.length -. t.gone))
+  in
   clamp ~most:max_turn
     (-.(Float.atan2 t.off_line on *. half_turn_deg /. Float.pi))
 
@@ -268,8 +271,6 @@ let clear_of_ground t want =
   else
     let clear = List.filter (fun d -> rock_margin t d >= 0.) candidates in
     Option.value ~default:want (best ~by:(fun d -> Float.abs (d -. want)) clear)
-
-let back_ms t = Float.abs t.off_line /. sin (radians turns.back_deg) *. ms_per_s
 
 (* A detour still uses up some of the recording, so that a walk turned across
    or back along its line for long ends by its clock. *)
