@@ -107,10 +107,13 @@ function createWatchEnv(opts = {}) {
     return el;
   };
 
+  const strokes = [];
   const octx = {
     setTransform() {},
     clearRect() {},
-    strokeRect() {},
+    strokeRect(x, y, w, h) {
+      strokes.push({ x, y, w, h });
+    },
     fillRect() {},
     fillText() {},
     measureText: (t) => ({ width: t.length * 7 }),
@@ -259,6 +262,7 @@ function createWatchEnv(opts = {}) {
     wideStageBtn,
     fsToolbarBtn,
     fsStageBtn,
+    strokes,
     getRequestFsCalls: () => requestFsCalls,
     getExitFsCalls: () => exitFsCalls,
     simulateEscapeFullscreen() {
@@ -339,6 +343,23 @@ test("Probes button collapses the probe list in fit width and keeps the choice",
   const kept = createWatchEnv({ storage: { "watch.view": "wide", "watch.probes": "hidden" } });
   assert.equal(kept.doc.body.classList.contains("probes-hidden"), true);
   assert.equal(kept.probesBtn.getAttribute("aria-pressed"), "false");
+});
+
+test("a blob probe's blobs are drawn on the frame at the displayed scale", () => {
+  const env = createWatchEnv();
+  vm.runInContext("frameW = 1920; frameH = 1080; layoutFrame();", env.ctx);
+  const scale = vm.runInContext("scale", env.ctx);
+  env.strokes.length = 0;
+  vm.runInContext(
+    `takeProbes([{id: "sv.meadow_pokemon", box: {x: 0, y: 0, w: 1, h: 1}, result: {kind: "core.find@1",
+       blobs: [{filter: 0, x: 960, y: 540, w: 100, h: 50, fill: 0.5}]}}])`,
+    env.ctx
+  );
+  const blob = env.strokes.find((r) => Math.abs(r.w - (100 * scale + 4)) < 0.01);
+  assert.ok(blob, "the blob's rectangle is stroked");
+  assert.ok(Math.abs(blob.x - (960 * scale - 2)) < 0.01);
+  assert.ok(Math.abs(blob.y - (540 * scale - 2)) < 0.01);
+  assert.equal(vm.runInContext('resultLabel({kind: "core.find@1", blobs: [{}, {}]})', env.ctx), "2 blobs");
 });
 
 test("fullscreen enters on #stage with letterboxing and syncs button state on Esc", () => {
