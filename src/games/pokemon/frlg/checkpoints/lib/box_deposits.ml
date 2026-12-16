@@ -51,6 +51,8 @@ let box_neutral_actions =
     "ride_bike";
     "center_enter";
     "center_exit";
+    Frlg_actions.Daycare_collect_egg.name;
+    Frlg_actions.Daycare_hatch_egg.name;
   ]
 
 (* Actions that move a member between the party and a Day Care: no box sees
