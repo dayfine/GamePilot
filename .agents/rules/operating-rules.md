@@ -421,6 +421,31 @@ runs in a short-lived subagent; the main session gets its findings as text with 
   first plan to the main session before the first console run, then runs on. It reports what it
   saw, with run folders and frame numbers, and says "not reached" plainly.
 
+### A hand drive is guidance: legs come from its inputs and frames together
+
+A recorded hand drive shows where a route goes. It is not a script to replay, and neither its
+inputs nor its frames are enough alone.
+
+- Why: the user, 2026-12-15 (SV Area Zero, Station 1 to Station 2): "my inputs are guidance",
+  "you need to use it together with the frame!!!! not alone", "find representative frames as
+  waypoint -- check for determinism", "get to each segment reliably one by one". That day a
+  verbatim replay drifted onto rocks, a route drawn from frame shifts alone turned right where
+  the drive turned left (11 console runs lost), and runs that pushed on through unproven legs
+  always ended wedged.
+- Apply:
+  - For every turn, the side read from the sticks must agree with what moves across the frames.
+    Resolve a disagreement before drawing or running anything.
+  - Each waypoint is one representative drive frame: where the user paused or turned, with two or
+    more far marks that do not move and the horizon in view. Write down the file, the second and
+    where each mark sits on screen.
+  - A waypoint counts only when the program arrives at the same picture run after run, from a
+    pinned start pose. Record the spread of the marks in pixels. A run with a battle proves
+    nothing: rerun it.
+  - One segment at a time: the plan ends right after the segment under test, and the next
+    segment is added only after 3 arrivals in a row (2 while exploring).
+  - Draw the program's legs over the drive's route, with the waypoint frames, and show the user
+    before console runs; redraw when a run ends somewhere unexpected.
+
 ## Housekeeping
 
 ### Watch disk space
