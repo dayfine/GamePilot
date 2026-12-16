@@ -75,9 +75,11 @@ struct WatchHooks {
 
 // Log lines a new viewer gets.
 constexpr std::size_t kWatchLogBacklog = 1000;
-// A viewer that does not take an event in this long is dropped, so a stalled
-// browser cannot hold up the frame loop.
+// A one-shot HTTP response that is not taken in this long is dropped, so a
+// stalled browser cannot hold up the frame loop.
 constexpr int kWatchSendTimeoutMs = 100;
+// Queued bytes allowed per non-blocking SSE viewer before it is dropped.
+constexpr std::size_t kWatchMaxPendingBytes = 256 * 1024;
 
 class WatchServer {
  public:
@@ -117,6 +119,8 @@ class WatchServer {
   struct Connection {
     Socket socket;
     std::string request;
+    std::string pending;
+    std::size_t sent = 0;
     bool streaming = false;
     bool local = false;  // the peer is on this machine
   };
@@ -128,6 +132,9 @@ class WatchServer {
   void start_frame_stream(Connection& connection, const HttpRequest& request);
   void stop(Connection& connection, const HttpRequest& request);
   void send(Connection& connection, const std::string& data);
+  void queue_event(Connection& connection, std::string_view data);
+  void flush(Connection& connection);
+  void drop(Connection& connection);
 
   Socket listener_;
   std::string token_;
