@@ -2,7 +2,7 @@
     rules ({!Talk_over}, {!Settle}) read only these facts, never a game's
     detectors, so every game shares them. *)
 
-type t = {
+type t = private {
   fade : Fade.t;
   banner : bool;  (** the location banner of the map the step expects *)
   arrived : bool;
@@ -18,6 +18,33 @@ type t = {
 
 val none : t
 (** Nothing seen: no fade, every flag false. *)
+
+val make :
+  ?fade:Fade.t ->
+  ?banner:bool ->
+  ?arrived:bool ->
+  ?dialog:bool ->
+  ?battle:bool ->
+  ?free_control:bool ->
+  ?screen_still:bool ->
+  ?player_still:bool ->
+  unit ->
+  t
+(** Screen facts with omitted fields defaulting to {!Fade.No_fade} or [false].
+*)
+
+val update :
+  ?fade:Fade.t ->
+  ?banner:bool ->
+  ?arrived:bool ->
+  ?dialog:bool ->
+  ?battle:bool ->
+  ?free_control:bool ->
+  ?screen_still:bool ->
+  ?player_still:bool ->
+  t ->
+  t
+(** Returns [t] with any supplied fields replaced. *)
 
 val shows_warp : t -> bool
 (** A fade, the banner or the arrival read: a sign the warp happened. *)

@@ -41,13 +41,11 @@ let facts ~menu_open ~arrived ~fade_in ~ignore_battle ~last m :
     | Some a, Some b -> moved a b < max_still_change
     | _ -> false
   in
-  {
-    seen with
-    battle = seen.battle && not ignore_battle;
-    free_control;
-    screen_still;
-    arrived = arrived_at ~arrived seen m;
-  }
+  Screen_state.Facts.update
+    ~battle:(seen.battle && not ignore_battle)
+    ~free_control ~screen_still
+    ~arrived:(arrived_at ~arrived seen m)
+    seen
 
 let see_fade_in fade_in m =
   Option.iter (fun w -> Fade_in.watch_frame w m) fade_in
@@ -73,7 +71,9 @@ let press_b () = Wire.press ~hold_ms:press_hold_ms ~cooldown_ms:0 [ Wire.B ]
 
 let warp_reading ~arrived m : Screen_state.Settle.reading option =
   let seen = Screen_facts.of_measurements m in
-  let facts = { seen with arrived = arrived_at ~arrived seen m } in
+  let facts =
+    Screen_state.Facts.update ~arrived:(arrived_at ~arrived seen m) seen
+  in
   if Screen_state.Facts.shows_warp facts then
     Some { facts; at_ms = m.t_ms; since_ms = None }
   else None

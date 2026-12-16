@@ -30,16 +30,15 @@ let menu_look_every_ms = 300
 let menu_cap_ms = 15_000
 
 let menu_judge =
-  {
-    Talk_over.default_rule with
-    calm_ms = menu_calm_ms;
-    quiet_ms = menu_quiet_ms;
-  }
+  Talk_over.make_rule ~calm_ms:menu_calm_ms ~quiet_ms:menu_quiet_ms ()
 
 let rule = function
   | Talk -> talk_rule
   | After_warp ->
-      { talk_rule with judge = { talk_rule.judge with warp = true } }
+      {
+        talk_rule with
+        judge = Talk_over.update_rule ~warp:true talk_rule.judge;
+      }
   | Menu_closed ->
       {
         talk_rule with

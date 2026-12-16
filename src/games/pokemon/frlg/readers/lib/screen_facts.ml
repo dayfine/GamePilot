@@ -13,10 +13,10 @@ let of_measurements m : Screen_state.Facts.t =
   if Dark_corners.dark_corners m then Screen_state.Facts.none
   else
     match fade m with
-    | (Black | White) as fade -> { Screen_state.Facts.none with fade }
+    | (Black | White) as fade -> Screen_state.Facts.make ~fade ()
     | No_fade ->
         let battle = Battle_screen.battle_shows m in
         let dialog =
           (not battle) && (Dialog.dialog_up m || Dialog.selection_dialog m)
         in
-        { Screen_state.Facts.none with battle; dialog }
+        Screen_state.Facts.make ~battle ~dialog ()

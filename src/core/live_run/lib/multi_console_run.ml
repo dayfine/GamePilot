@@ -22,6 +22,10 @@ type slot_config = {
   options : (string * string) list;
 }
 
+let make_slot_config ?viewport ?(daemon_flags = []) ?watch ?(options = []) ~slot
+    ~role ~target () =
+  { slot; role; target; viewport; daemon_flags; watch; options }
+
 type slot_daemon = {
   config : slot_config;
   paths : slot_paths;

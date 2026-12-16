@@ -11,8 +11,20 @@ type rule = {
 let quiet_ms = 5000
 let calm_ms = 15000
 
-let default_rule =
-  { warp = false; end_on_quiet = true; calm_ms; quiet_ms; still = Screen }
+let make_rule ?(warp = false) ?(end_on_quiet = true) ?(calm_ms = calm_ms)
+    ?(quiet_ms = quiet_ms) ?(still = Screen) () =
+  { warp; end_on_quiet; calm_ms; quiet_ms; still }
+
+let update_rule ?warp ?end_on_quiet ?calm_ms ?quiet_ms ?still r =
+  {
+    warp = Option.value warp ~default:r.warp;
+    end_on_quiet = Option.value end_on_quiet ~default:r.end_on_quiet;
+    calm_ms = Option.value calm_ms ~default:r.calm_ms;
+    quiet_ms = Option.value quiet_ms ~default:r.quiet_ms;
+    still = Option.value still ~default:r.still;
+  }
+
+let default_rule = make_rule ()
 
 type press = Next | B
 type move = Press of press | Battle | Done
