@@ -1,6 +1,6 @@
 (** Point the left stick toward a compass heading relative to the camera's
     heading, falling back to turning the camera when the minimap's N does not
-    read. Shared by {!Map_walk} and {!Steady_ride}. *)
+    read. *)
 
 val stick_deg : camera:float -> heading:float -> float
 (** Compass [heading] as degrees clockwise off [camera], 0 to under 360. *)

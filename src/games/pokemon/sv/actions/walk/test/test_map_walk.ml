@@ -2995,40 +2995,57 @@ let test_camera_unread_falls_back_to_face_and_zero_stick _ =
 let test_dash_forward_at_stick_deg _ =
   let cmds = ref [] in
   let submit cs = cmds := !cmds @ cs in
+  let stick_near ex ey (s : Wire.stick) =
+    let x, y = (s :> float * float) in
+    Float.abs (x -. ex) < 1e-6 && Float.abs (y -. ey) < 1e-6
+  in
   Sv_actions.Story_input.dash_forward ~stick_deg:180. submit ~hold_ms:1000
     ~release_ms:400;
-  (match !cmds with
-  | [
-   Wire.Press
-     { left_stick = Some s1; buttons = []; hold_ms = 400; cooldown_ms = 0; _ };
-   Wire.Press
-     {
-       left_stick = Some s2;
-       buttons = [ Wire.LStick ];
-       hold_ms = 600;
-       cooldown_ms = 400;
-       _;
-     };
-  ] ->
-      let x1, y1 = (s1 :> float * float) in
-      let x2, y2 = (s2 :> float * float) in
-      assert_bool "lead stick points down"
-        (Float.abs x1 < 1e-6 && Float.abs (y1 +. 1.) < 1e-6);
-      assert_bool "dash stick points down"
-        (Float.abs x2 < 1e-6 && Float.abs (y2 +. 1.) < 1e-6)
-  | _ -> assert_failure "expected lead press then LStick dash press");
+  assert_that !cmds
+    (matching
+       (function
+         | [
+             Wire.Press
+               {
+                 left_stick = Some s1;
+                 buttons = [];
+                 hold_ms = 400;
+                 cooldown_ms = 0;
+                 _;
+               };
+             Wire.Press
+               {
+                 left_stick = Some s2;
+                 buttons = [ Wire.LStick ];
+                 hold_ms = 600;
+                 cooldown_ms = 400;
+                 _;
+               };
+           ]
+           when stick_near 0. (-1.) s1 && stick_near 0. (-1.) s2 ->
+             Some ()
+         | _ -> None)
+       (equal_to ()));
   cmds := [];
   Sv_actions.Story_input.dash_forward ~stick_deg:90. submit ~hold_ms:300
     ~release_ms:400;
-  match !cmds with
-  | [
-   Wire.Press
-     { left_stick = Some s; buttons = []; hold_ms = 300; cooldown_ms = 400; _ };
-  ] ->
-      let x, y = (s :> float * float) in
-      assert_bool "short dash stick points right"
-        (Float.abs (x -. 1.) < 1e-6 && Float.abs y < 1e-6)
-  | _ -> assert_failure "expected single non-LStick press for short dash"
+  assert_that !cmds
+    (matching
+       (function
+         | [
+             Wire.Press
+               {
+                 left_stick = Some s;
+                 buttons = [];
+                 hold_ms = 300;
+                 cooldown_ms = 400;
+                 _;
+               };
+           ]
+           when stick_near 1. 0. s ->
+             Some ()
+         | _ -> None)
+       (equal_to ()))
 
 let () =
   run_test_tt_main
