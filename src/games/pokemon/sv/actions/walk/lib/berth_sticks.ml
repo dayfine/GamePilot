@@ -21,6 +21,7 @@ type game_steps = {
 
 let ( let* ) = Result.bind
 let max_battles = 3
+let ms_per_s = 1000.
 
 (* A turn is held at least this long: a sighting that flickers must not make
    the stick flutter. *)
@@ -30,7 +31,7 @@ let min_turn_ms = 300.
 let still = 0.2
 
 (* The most a walk runs past its recording to finish its detours. *)
-let max_tail_ms = 2500
+let max_tail_ms = 4000
 
 (* A tail shorter than this is not worth a batch. *)
 let min_tail_ms = 150
@@ -60,6 +61,7 @@ type state = {
   deg : float;
   battles : int;
   tail_left : int;
+  tail : bool;
   tap : tap option;
   tap_ready_at : float;
   blind_until : float;
@@ -168,7 +170,8 @@ let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
       w.ground <- Some g;
       w.want <- Ground_lanes.turn w.berth ~rim:setup.rim ~held:state.deg g
   | _ ->
-      if setup.avoid then (
+      (* While the camera swings a sighting's place is not the line's. *)
+      if setup.avoid && t_ms >= state.blind_until then (
         let pokemon = pokemon_along stick seen.pokemon in
         w.berth <- Wide_berth.seen w.berth pokemon;
         w.want <- Wide_berth.turn w.berth pokemon));
@@ -276,21 +279,25 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
         }
       in
       let turn = on_frame setup w ~start ~state rest in
+      (* The recording is used up by the way made along the line; the run to
+         the end point after it, by the clock. *)
       let left at_ms =
-        let gone = Wide_berth.progress ~deg:state.deg ~ms:(at_ms -. start) in
+        let ms = at_ms -. start in
+        let gone =
+          if state.tail then ms else Wide_berth.progress ~deg:state.deg ~ms
+        in
         hold_ms - max 0 (min hold_ms (int_of_float gone))
       in
-      after_stop setup steps moves ~hold_ms ~left state w
-        (steps.race batch ~turn)
+      after_stop setup steps moves ~left state w (steps.race batch ~turn)
 
 (* The recording ran out on a detour: its last stick held on until the walk is
    back on the line and as far along it as the recording went. *)
-and finish setup steps moves ~hold_ms (state : state) w =
-  let hold = float_of_int hold_ms in
-  let lost = hold -. Wide_berth.progress ~deg:state.deg ~ms:hold in
-  let need = int_of_float (lost +. Wide_berth.back_ms w.berth) in
+and finish setup steps moves (state : state) w =
+  let need = int_of_float (Wide_berth.to_end_ms w.berth) in
   match last_moving moves with
-  | Some m when need >= min_tail_ms && state.tail_left > 0 && setup.rim = 0. ->
+  | Some m
+    when need >= min_tail_ms && state.tail_left > 0 && setup.rim = 0.
+         && not state.tail ->
       let ms = min need state.tail_left in
       steps.log
         (Printf.sprintf
@@ -304,14 +311,15 @@ and finish setup steps moves ~hold_ms (state : state) w =
           state with
           berth = w.berth;
           alert = w.alert;
-          deg = w.want;
+          deg = Wide_berth.turn w.berth [];
           tap = None;
           tail_left = 0;
+          tail = true;
         }
   | _ -> Ok ()
 
-and after_stop setup steps moves ~hold_ms ~left state w = function
-  | None -> finish setup steps moves ~hold_ms state w
+and after_stop setup steps moves ~left state w = function
+  | None -> finish setup steps moves state w
   | Some (Turn at_ms) ->
       log_turn steps state w ~left:(left at_ms) ~at_ms;
       play_from setup steps moves ~hold_ms:(left at_ms)
@@ -340,7 +348,7 @@ and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
       play_from setup steps moves ~hold_ms:left
         {
           state with
-          berth = Wide_berth.on_line;
+          berth = Wide_berth.start ~length:(float_of_int left /. ms_per_s);
           alert = Alert_escape.calm;
           deg = 0.;
           tap = (if setup.lanes then Some after_battle_pitch else None);
@@ -359,11 +367,14 @@ let play steps ?(berth = true) ?(lanes = false) ?(rim = 0.) ?follow moves =
     steps moves
     ~hold_ms:(Timed_sticks.total_ms moves)
     {
-      berth = Wide_berth.on_line;
+      berth =
+        Wide_berth.start
+          ~length:(float_of_int (Timed_sticks.total_ms moves) /. ms_per_s);
       alert = Alert_escape.calm;
       deg = 0.;
       battles = 0;
       tail_left = max_tail_ms;
+      tail = false;
       tap = None;
       tap_ready_at = 0.;
       blind_until = 0.;

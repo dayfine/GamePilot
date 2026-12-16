@@ -18,48 +18,171 @@ let height = behind *. tan (pitch +. atan ((feet_row -. centre_y) /. focal_px))
 (* A ray this close to level meets the ground too far off to place. *)
 let min_dip = 0.02
 
-let ground_position s =
-  let u, v = Sv_readers.Meadow_pokemon.feet s in
+(* How tall the colour of the smallest and of the tallest Pokémon of the meadow
+   stands, in seconds of running (a Raichu's 0.8 m and a Girafarig's 1.5 m, the
+   player running 5 m a second): its height on screen bounds how far it is. *)
+let shortest = 0.15
+let tallest = 0.33
+
+(* Where the feet's ray meets level ground, from the camera's foot, and how
+   deep in the view; none for a ray that does not come down. *)
+let on_level_ground v =
   let slope = (v -. centre_y) /. focal_px in
   let dip = sin pitch +. (slope *. cos pitch) in
   if dip <= min_dip then None
   else
     let from_camera = height *. (cos pitch -. (slope *. sin pitch)) /. dip in
-    let depth = (from_camera *. cos pitch) +. (height *. sin pitch) in
+    Some (from_camera, (from_camera *. cos pitch) +. (height *. sin pitch))
+
+(* The feet's row places a Pokémon on level ground only: one on lower ground
+   is drawn low, as if beside the player (run c's Girafarig read 0.2 s ahead at
+   5 s), one on a rise high, as if far. So the depth the row gives is kept
+   within what the Pokémon's height on screen allows. *)
+let ground_position (s : Sv_readers.Meadow_pokemon.sighting) =
+  let u, v = Sv_readers.Meadow_pokemon.feet s in
+  let nearest = focal_px *. shortest /. s.h
+  and farthest = focal_px *. tallest /. s.h in
+  let place ~from_camera ~depth =
     Some
       {
         ahead = from_camera -. behind;
         side = (u -. centre_x) *. depth /. focal_px;
       }
-
-type t = { off_line : float; away : float; calm_ms : float }
-
-let on_line = { off_line = 0.; away = 0.; calm_ms = 0. }
-let off_line t = t.off_line
-let berth = 2.0
+  in
+  match on_level_ground v with
+  | None -> place ~from_camera:(nearest *. cos pitch) ~depth:nearest
+  | Some (from_camera, depth) ->
+      let kept = Float.min farthest (Float.max nearest depth) in
+      place ~from_camera:(from_camera *. kept /. depth) ~depth:kept
 
 (* Pokémon farther than this are passed by choosing the line, not by a turn. *)
 let reach = 7.
 
-(* Nearer than this is the player's own party walking beside them, or a
-   Pokémon too close to turn from. *)
-let too_near = 1.0
-let turn_step_deg = 10.
-let max_turn_steps = 6
-let back_turn_deg = 20.
-let on_line_within = 0.05
+(* In the hand drive a Girafarig that showed its "!" was passed 0.6 to 1.3 s of
+   running to the side, with no battle. *)
+let berth = 1.2
 let ms_per_s = 1000.
+let on_line_within = 0.05
 
-(* How close the path turned by [deg] comes to a Pokémon, within [reach]. *)
-let miss deg p =
-  let a = radians deg in
-  let along = (p.ahead *. cos a) +. (p.side *. sin a) in
-  let across = (p.side *. cos a) -. (p.ahead *. sin a) in
-  if along <= 0. then Float.hypot p.ahead p.side
-  else if along > reach then Float.infinity
-  else Float.abs across
+(* A Pokémon the walk has seen, placed along its line ([along], seconds of
+   running from the leg's start) and to the right of it ([across]): it is kept
+   after it leaves the view, beside or behind the player, where the camera does
+   not show it. *)
+type track = {
+  along : float;
+  across : float;
+  hits : int;
+  unseen_ms : float;
+  moving : float * float;  (** its own speed along and across the line *)
+  was : float * float;
+      (** where it stood [was_ms] ago, to measure that speed *)
+  was_ms : float;
+}
 
-let clear pokemon deg = List.for_all (fun p -> miss deg p >= berth) pokemon
+type t = {
+  gone : float;  (** along the line *)
+  off_line : float;
+  length : float;  (** the line's, to the leg's end *)
+  tracks : track list;
+  held : float;
+}
+
+let start ~length = { gone = 0.; off_line = 0.; length; tracks = []; held = 0. }
+let on_line = start ~length:Float.infinity
+let off_line t = t.off_line
+
+(* A sighting within this of a track is that Pokémon again. *)
+let same_within = 0.9
+
+(* A lone frame's blob is not acted on: a track counts from its second
+   sighting. *)
+let confirmed track = track.hits >= 2
+
+(* A track not seen again is forgotten after this long when the camera should
+   show it, and this long when it stands outside the view. *)
+let forget_in_view_ms = 500.
+let forget_out_of_view_ms = 5000.
+
+(* A first sighting not repeated within this long was a stray blob. *)
+let confirm_within_ms = 300.
+
+(* Half the camera's view across, as a slope, with a margin for a Pokémon cut
+   by the frame's side. *)
+let view_slope = 0.55
+let view_from = 0.8
+
+(* A Pokémon's own speed is measured between sightings this far apart; over
+   less the readings' noise is larger than its walk. *)
+let speed_over_ms = 400.
+let max_speed = 1.5
+
+let in_view t track =
+  let ahead = track.along -. t.gone and side = track.across -. t.off_line in
+  ahead > view_from && Float.abs side < ahead *. view_slope
+
+let passed t track = track.along -. t.gone < -.reach /. 2.
+let clamp ~most v = Float.max (-.most) (Float.min most v)
+
+(* The track moved on by its own speed for [dt_ms]. *)
+let drift ~dt_ms track =
+  let va, vc = track.moving in
+  {
+    track with
+    along = track.along +. (va *. dt_ms /. ms_per_s);
+    across = track.across +. (vc *. dt_ms /. ms_per_s);
+    unseen_ms = track.unseen_ms +. dt_ms;
+    was_ms = track.was_ms +. dt_ms;
+  }
+
+let keep t track =
+  (not (passed t track))
+  && track.unseen_ms
+     <=
+     if not (confirmed track) then confirm_within_ms
+     else if in_view t track then forget_in_view_ms
+     else forget_out_of_view_ms
+
+(* A track seen again at ([along], [across]). *)
+let seen_again track ~along ~across =
+  let seen =
+    { track with along; across; hits = track.hits + 1; unseen_ms = 0. }
+  in
+  if track.was_ms < speed_over_ms then seen
+  else
+    let per_s d = clamp ~most:max_speed (d /. track.was_ms *. ms_per_s) in
+    let va, vc = track.moving and wa, wc = track.was in
+    let half v w = (v +. w) /. 2. in
+    {
+      seen with
+      moving = (half va (per_s (along -. wa)), half vc (per_s (across -. wc)));
+      was = (along, across);
+      was_ms = 0.;
+    }
+
+let seen t pokemon =
+  let place (tracks, fresh) p =
+    let along = t.gone +. p.ahead and across = t.off_line +. p.side in
+    let near track =
+      Float.hypot (track.along -. along) (track.across -. across) <= same_within
+    in
+    match List.partition near tracks with
+    | track :: also, rest ->
+        (rest @ also, seen_again track ~along ~across :: fresh)
+    | [], rest ->
+        ( rest,
+          {
+            along;
+            across;
+            hits = 1;
+            unseen_ms = 0.;
+            moving = (0., 0.);
+            was = (along, across);
+            was_ms = 0.;
+          }
+          :: fresh )
+  in
+  let old, fresh = List.fold_left place (t.tracks, []) pokemon in
+  { t with tracks = fresh @ old }
 
 let nearest pokemon =
   List.fold_left
@@ -70,86 +193,149 @@ let nearest pokemon =
       | _ -> Some p)
     None pokemon
 
-(* The smallest clear turn among those [allowed], on one of [sides], the
-   earlier side first at each size. *)
-let smallest_clear ~sides ~allowed pokemon =
-  let rec search step =
-    if step > max_turn_steps then None
-    else
-      let deg = turn_step_deg *. float_of_int step in
-      let ok side = allowed (side *. deg) && clear pokemon (side *. deg) in
-      match List.find_opt ok sides with
-      | Some side -> Some (side *. deg)
-      | None -> search (step + 1)
-  in
-  search 1
+let turn_step_deg = 10.
 
-(* That turn, trying [first]'s side first; the widest allowed turn when none
-   is clear. *)
-let turn_toward ~first ~allowed pokemon =
-  let widest = turn_step_deg *. float_of_int max_turn_steps in
-  match smallest_clear ~sides:[ first; -.first ] ~allowed pokemon with
-  | Some deg -> deg
-  | None ->
-      if allowed (first *. widest) then first *. widest else -.first *. widest
+(* Up to a quarter turn: at the leg's end the way to its end point can be
+   straight across the line. *)
+let max_turn_steps = 9
 
-let away_side pokemon =
-  match nearest pokemon with Some p when p.side < 0. -> 1. | _ -> -1.
+(* How far ahead a turn is judged, in seconds of running. *)
+let horizon = 3.5
 
-let turn_away pokemon =
-  turn_toward ~first:(away_side pokemon) ~allowed:(fun _ -> true) pokemon
-
-let clear_of p = if p.ahead <= 0. || clear [ p ] 0. then 0. else turn_away [ p ]
-
-let turn_back t =
-  if Float.abs t.off_line <= on_line_within then 0.
-  else if t.off_line > 0. then -.back_turn_deg
-  else back_turn_deg
-
-(* A sighting comes and goes from frame to frame: a turn away is held this
-   long after the last frame that asked for one, and a new one keeps its side. *)
-let hold_ms = 1000.
+(* The walk heads for the point of its line this far ahead of it. *)
+let look_ahead = 3.
 
 (* A detour this far off the line turns no farther from it: the walk's place
-   is known only along its line. *)
+   is known only along its line, and rocks stand beside it. *)
 let max_off = 3.
-let in_view pokemon = List.filter (fun p -> p.ahead > too_near) pokemon
-let holding t = t.away <> 0. && t.calm_ms < hold_ms
 
-(* A held turn's side is kept, at its widest when no turn to that side is
-   clear: sightings on both sides (the friends running alongside) do not flip
-   the walk from one side to the other. The side changes once the hold is over
-   or the walk is as far off its line as it may go. *)
-let away t in_view =
-  let allowed deg = Float.abs t.off_line < max_off || deg *. t.off_line <= 0. in
-  let side = Float.copy_sign 1. t.away in
-  let widest = side *. turn_step_deg *. float_of_int max_turn_steps in
-  if holding t && allowed widest then
-    Option.value ~default:widest
-      (smallest_clear ~sides:[ side ] ~allowed in_view)
-  else turn_toward ~first:(away_side in_view) ~allowed in_view
+(* The nearest the path turned by [deg] comes to a track within the horizon,
+   the track moving on at its own speed. *)
+let miss t deg track =
+  let a = radians deg in
+  let va, vc = track.moving in
+  let ra = track.along -. t.gone and rc = track.across -. t.off_line in
+  let da = cos a -. va and dc = sin a -. vc in
+  let closing = (ra *. da) +. (rc *. dc)
+  and speed2 = (da *. da) +. (dc *. dc) in
+  let at =
+    if speed2 <= 0. then 0.
+    else Float.max 0. (Float.min horizon (closing /. speed2))
+  in
+  Float.hypot (ra -. (da *. at)) (rc -. (dc *. at))
 
-let seen t pokemon =
-  let in_view = in_view pokemon in
-  if clear in_view 0. then t else { t with away = away t in_view; calm_ms = 0. }
+let clearance t deg =
+  List.fold_left
+    (fun least track ->
+      if confirmed track then Float.min least (miss t deg track) else least)
+    Float.infinity t.tracks
 
-let turn t pokemon =
-  let in_view = in_view pokemon in
-  if not (clear in_view 0.) then away t in_view
-  else if holding t && clear in_view t.away then t.away
+(* The turn that heads for the line's point [look_ahead] on, and for the leg's
+   end point once that is nearer: a detour ends where the leg does, not past
+   it. *)
+let to_line t =
+  let on = Float.min look_ahead (t.length -. t.gone) in
+  clamp
+    ~most:(turn_step_deg *. float_of_int max_turn_steps)
+    (-.(Float.atan2 t.off_line on *. half_turn_deg /. Float.pi))
+
+let end_gap t =
+  if t.length = Float.infinity then Float.abs t.off_line
+  else Float.hypot (t.length -. t.gone) t.off_line
+
+let to_end_ms t = end_gap t *. ms_per_s
+
+let candidates =
+  List.init
+    ((2 * max_turn_steps) + 1)
+    (fun i -> turn_step_deg *. float_of_int (i - max_turn_steps))
+
+(* Changing sides costs this many degrees: a Pokémon dead ahead is passed on
+   the side first chosen. *)
+let switch_cost = 25.
+
+(* A turn may not take the walk past [max_off] within the next second. *)
+let allowed t deg =
+  Float.abs (t.off_line +. sin (radians deg)) < max_off
+  || deg *. t.off_line <= 0.
+
+(* A Pokémon passed this wide does not see the player as often; nearer than
+   that costs up to [narrow_cost] degrees of turn. *)
+let wide = 2.
+let narrow_cost = 30.
+
+let cost t ~goal deg =
+  let room = clearance t deg in
+  Float.abs (deg -. goal)
+  +. (if t.held *. deg < 0. then switch_cost else 0.)
+  +.
+  if room >= wide then 0. else narrow_cost *. (wide -. room) /. (wide -. berth)
+
+(* The clear turn nearest the way back to the line; with none clear, the one
+   that passes widest. *)
+let steer t =
+  let goal = to_line t in
+  let options = List.filter (allowed t) candidates in
+  let clear = List.filter (fun d -> clearance t d >= berth) options in
+  let best ~by = function
+    | [] -> None
+    | first :: rest ->
+        Some
+          (List.fold_left (fun b d -> if by d < by b then d else b) first rest)
+  in
+  match best ~by:(cost t ~goal) clear with
+  | Some deg -> deg
+  | None ->
+      Option.value ~default:0.
+        (best ~by:(fun d -> (-.clearance t d, cost t ~goal d)) options)
+
+let turn t _pokemon =
+  if List.exists confirmed t.tracks then
+    let deg = steer t in
+    if Float.abs deg < turn_step_deg /. 2. then 0. else deg
   else
-    let back = turn_back t in
-    if clear in_view back then back else 0.
+    let back = to_line t in
+    if Float.abs t.off_line <= on_line_within then 0.
+    else turn_step_deg *. Float.round (back /. turn_step_deg)
 
+(* The turn that passes one Pokémon ahead by {!berth}. *)
+let clear_of p =
+  if p.ahead <= 0. then 0.
+  else
+    let t =
+      {
+        (start ~length:Float.infinity) with
+        tracks =
+          [
+            {
+              along = p.ahead;
+              across = p.side;
+              hits = 2;
+              unseen_ms = 0.;
+              moving = (0., 0.);
+              was = (p.ahead, p.side);
+              was_ms = 0.;
+            };
+          ];
+      }
+    in
+    steer t
+
+let back_turn_deg = 20.
 let back_ms t = Float.abs t.off_line /. sin (radians back_turn_deg) *. ms_per_s
 let progress ~deg ~ms = ms *. cos (radians deg)
 
 let moved t ~dt_ms ~deg =
-  {
-    t with
-    off_line = t.off_line +. (sin (radians deg) *. dt_ms /. ms_per_s);
-    calm_ms = t.calm_ms +. dt_ms;
-  }
+  let a = radians deg and s = dt_ms /. ms_per_s in
+  let t =
+    {
+      t with
+      gone = t.gone +. (cos a *. s);
+      off_line = t.off_line +. (sin a *. s);
+      held = deg;
+    }
+  in
+  { t with tracks = List.filter (keep t) (List.map (drift ~dt_ms) t.tracks) }
 
 let along ~stick:(x, y) p =
   let a = Float.atan2 x y in

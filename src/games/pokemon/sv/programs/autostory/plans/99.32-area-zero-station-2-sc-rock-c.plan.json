@@ -1,0 +1,154 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-15), not part of the story order: as ext-d with a 2.2 s follow on the far rock arch and waterfall early in the first leg, so every run rounds the slab end on the same line. Never saved."
+  },
+  "checkpoint": {
+    "id": "99.32-area-zero-station-2-sc-rock-c",
+    "title": "Area Zero probe (Scarlet): Station 1's door to the gap right of the big tree, legs taken from the plane file's waypoints, low pitch, no wide berth",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, -1.0, 0.0, 0.0, 3200]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "pitch_low",
+        "kind": "walk",
+        "why": "Standing: camera to its top, then down 580 ms, so the horizon sits in the top fifth and the ground ahead fills the view.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 1500],
+            [0.0, 0.0, 0.0, -1.0, 580]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "to_terrace_lawn",
+        "kind": "walk",
+        "why": "Plane door -> terrace-lawn: 10 degrees left of the door line, 8.8 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 169],
+            [0.0, 1.0, 0.0, 0.0, 8631]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "to_slab_low_end",
+        "kind": "walk",
+        "why": "Plane terrace-lawn -> slab-low-end: 27 degrees more to the left, 3.9 s, so the slab rock stays on the right.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 353],
+            [0.0, 1.0, 0.0, 0.0, 3547]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "past_slab",
+        "kind": "walk",
+        "why": "25 degrees more to the left (62 in all) and 6 s: clear of the slab's low end, short of the rim boulder and the chasm rim.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 332],
+            [0.0, 1.0, 0.0, 0.0, 5670]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "to_big_tree_gap",
+        "kind": "walk",
+        "why": "14 degrees back to the right (48 left in all) and 11.75 s: to the plane's big-tree-gap, the big tree on the left.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 1.0, 0.0, 212],
+            [0.0, 1.0, 0.0, 0.0, 11540]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "pan",
+        "kind": "walk",
+        "why": "Standing: camera level, then one full turn to the right, to compare with the look-around kept at the rock spot.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 1500],
+            [0.0, 0.0, 0.0, -1.0, 375],
+            [0.0, 0.0, 1.0, 0.0, 4800]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      }
+    ]
+  }
+}

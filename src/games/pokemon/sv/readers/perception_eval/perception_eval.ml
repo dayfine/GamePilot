@@ -143,8 +143,39 @@ let plan path =
   in
   ignore (List.fold_left plan_frame Sv_walk.Alert_escape.calm (lines []))
 
+(* A walk's frames in order, [dt_ms] apart, the stick straight ahead: what
+   Wide_berth remembers and asks for on each, the walk never turning (open
+   loop). One line a frame: image, Pokémon seen (ahead, side), turn asked. *)
+let replay path dt_ms =
+  let frame berth (image, probes) =
+    let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
+    let seen =
+      Sv_readers.Meadow_pokemon.sightings m
+      @ Sv_readers.Meadow_pale_pokemon.sightings m
+      |> List.filter_map Sv_walk.Wide_berth.ground_position
+      |> List.map (Sv_walk.Wide_berth.along ~stick:(0., 1.))
+    in
+    let berth = Sv_walk.Wide_berth.moved berth ~dt_ms ~deg:0. in
+    let berth = Sv_walk.Wide_berth.seen berth seen in
+    Printf.printf "%s\t%s\t%.0f\n" image
+      (String.concat " "
+         (List.map
+            (fun (p : Sv_walk.Wide_berth.pokemon) ->
+              Printf.sprintf "%.1f/%+.1f" p.ahead p.side)
+            seen))
+      (Sv_walk.Wide_berth.turn berth seen);
+    berth
+  in
+  match Wire.read_image_probes path with
+  | Ok images -> ignore (List.fold_left frame Sv_walk.Wide_berth.on_line images)
+  | Error e ->
+      prerr_endline (path ^ ": " ^ e);
+      exit 1
+
 let () =
   match Sys.argv with
+  | [| _; "replay"; path; dt |] ->
+      replay path (Option.value ~default:100. (float_of_string_opt dt))
   | [| _; "spec" |] -> spec ()
   | [| _; "read"; path |] -> read path
   | [| _; "alert_spec" |] -> alert_spec ()

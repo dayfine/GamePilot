@@ -20,7 +20,15 @@ type t
 (** How far to the side the walk has been turned off its line so far. *)
 
 val on_line : t
-(** A walk that has not turned yet. *)
+(** A walk that has not turned yet, on a line with no end. *)
+
+val start : length:float -> t
+(** A walk that has not turned yet, on a line [length] seconds of running long:
+    its detours end at the line's end point. *)
+
+val to_end_ms : t -> float
+(** How long the run to the line's end point takes from where the walk is, in
+    ms; to the line itself when it has no end. *)
 
 val off_line : t -> float
 (** Seconds of running to the right of the walk's line; negative to the left. *)
