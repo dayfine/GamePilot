@@ -36,6 +36,16 @@ find_package(Threads REQUIRED)
 # release.yml in line with the Arduino-Source we pin: check it again whenever
 # either side bumps (docs/getting-started.md, "OpenCV version").
 find_package(OpenCV 4.10 REQUIRED COMPONENTS core imgproc imgcodecs videoio)
+# core.keyframe_match@1 uses SIFT and estimateAffinePartial2D: features2d and
+# calib3d in OpenCV 4, renamed features and geometry in OpenCV 5 (whose
+# features2d.hpp and calib3d.hpp headers still include them).
+if(OpenCV_VERSION_MAJOR GREATER_EQUAL 5)
+  find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio
+                                          features geometry)
+else()
+  find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio
+                                          features2d calib3d)
+endif()
 
 # CoreLib, through Arduino-Source's own cmake files. SourceFiles.cmake globs paths
 # relative to SerialPrograms/, so the folder is added as a subdirectory with
@@ -115,6 +125,7 @@ add_library(gamepilot_core STATIC
   src/input_lease.cpp
   src/input_record.cpp
   src/keep_awake.cpp
+  src/keyframe_match.cpp
   src/live_schedule.cpp
   src/log_tail.cpp
   src/mgba_backend.cpp
@@ -192,6 +203,7 @@ enable_testing()
 foreach(test blob_find_test board_session_test cli_flags_test contracts_test
              holder_watch_test
              input_lease_test input_record_test keep_awake_test
+             keyframe_match_test
              lockstep_speed_test probes_test
              run_history_test run_scope_test stop_grace_test
              switch_backend_test
@@ -203,6 +215,8 @@ foreach(test blob_find_test board_session_test cli_flags_test contracts_test
     GAMEPILOT_CONTRACTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../protocol/v1"
     GAMEPILOT_RUN_FOLDERS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../protocol/run_folders"
     GAMEPILOT_SWITCH_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/frlg/readers/test/images/switch/tmcase"
+    GAMEPILOT_SV_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/sv/readers/test/images"
+    GAMEPILOT_SV_LANDMARKS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/sv/assets/landmarks"
     GAMEPILOT_PLZA_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/plza/readers/test/images/switch"
     GAMEPILOT_SWITCH_CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/frlg/readers/test/images/switch"
     GAMEPILOT_TEST_OUTPUT_DIR="${CMAKE_CURRENT_BINARY_DIR}")

@@ -13,6 +13,7 @@
 #include <variant>
 #include <vector>
 
+#include "keyframe_match.h"
 #include "viewport.h"
 
 namespace gamepilot {
@@ -167,7 +168,7 @@ struct MotionFlowState {
 
 using ProbeResult =
     std::variant<ColorStats, TemplateMatch, TemplateNcc, ColorCount, LineShares,
-                 FindResult, GrayPixels, MotionFlowResult>;
+                 FindResult, GrayPixels, MotionFlowResult, KeyframeMatch>;
 
 inline constexpr std::string_view kColorStatsKind = "core.color_stats@1";
 inline constexpr std::string_view kTemplateMatchKind = "core.template_match@1";
@@ -177,6 +178,7 @@ inline constexpr std::string_view kLineSharesKind = "core.line_shares@1";
 inline constexpr std::string_view kFindKind = "core.find@1";
 inline constexpr std::string_view kGrayPixelsKind = "core.gray_pixels@1";
 inline constexpr std::string_view kMotionFlowKind = "core.motion_flow@1";
+inline constexpr std::string_view kKeyframeMatchKind = "core.keyframe_match@1";
 
 // The probe kinds this daemon evaluates, for hello and subscribe.
 const std::vector<std::string>& probe_kinds();

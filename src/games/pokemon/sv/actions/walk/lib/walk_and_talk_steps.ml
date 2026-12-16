@@ -62,6 +62,7 @@ type game_steps = {
   race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
   race_meadow :
     ?follow:Camera_aim.landmark ->
+    ?keyframe:Sv_rules.Keyframe_gate.t ->
     ground:bool ->
     Wire.command list ->
     stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
@@ -269,7 +270,8 @@ let race_until_battle steps heading cs : Timed_sticks.cut option =
 
 (* A wide-gap race: the battle menu stops it as [race_until_battle]'s, and
    so does [turn] on an overworld frame. *)
-let race_dodge steps ?follow ~ground cs ~turn : Dodge_sticks.stop option =
+let race_dodge steps ?follow ?keyframe ~ground cs ~turn :
+    Dodge_sticks.stop option =
   let gone_at = ref None in
   let stopped = ref None in
   let stop ({ screen; t_ms; battle_slot } : raced_frame) seen =
@@ -286,7 +288,8 @@ let race_dodge steps ?follow ~ground cs ~turn : Dodge_sticks.stop option =
       if turns then stopped := Some (Dodge_sticks.Turn t_ms);
       turns)
   in
-  if steps.race_meadow ?follow ~ground cs ~stop then !stopped else None
+  if steps.race_meadow ?follow ?keyframe ~ground cs ~stop then !stopped
+  else None
 
 (* The camera's settle after a hold, as {!Switch.Landmark_aim}'s taps wait. *)
 let camera_settle_ms = 300
@@ -328,10 +331,10 @@ let reaim_after_flee steps ~name landmark =
     (reaim_steps steps ~name landmark)
     Sv_rules.camera_tap_rate landmark
 
-let dodge_sticks_steps steps ?follow ?(ground = false) ~name ~by ~until ~wild ()
-    : Dodge_sticks.game_steps =
+let dodge_sticks_steps steps ?follow ?keyframe ?(ground = false) ~name ~by
+    ~until ~wild () : Dodge_sticks.game_steps =
   {
-    race = race_dodge steps ?follow ~ground;
+    race = race_dodge steps ?follow ?keyframe ~ground;
     check_interrupt =
       path_interrupt steps ~name ~by ~until ~wild ~expect_talk:true;
     reaim_after_flee = reaim_after_flee steps ~name;

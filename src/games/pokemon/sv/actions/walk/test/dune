@@ -282,3 +282,16 @@
   gamepilot.sv_rules
   gamepilot.sv_readers
   gamepilot.sv_walk))
+
+(test
+ (name test_keyframe_walk)
+ (modules test_keyframe_walk)
+ (deps
+  (glob_files keyframe_replays/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_walk
+  gamepilot.engine_run))

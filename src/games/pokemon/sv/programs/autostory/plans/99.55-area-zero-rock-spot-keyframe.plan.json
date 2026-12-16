@@ -1,0 +1,299 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-16), not part of the story order: 99.54 with the rock spot found by key frames instead of the trunk-and-rock search. The gate (near reference 40 inliers, far 30 at scale 0.85-1.15, two readings in a row) was replayed on 27 runs offline: it stops 99.48-1 at the spot and nothing else. Never saved."
+  },
+  "checkpoint": {
+    "id": "99.55-area-zero-rock-spot-keyframe",
+    "title": "Area Zero probe (Scarlet): 99.54's single walk to the rock spot, stopped by the spot's key frames, then the pose checked against them",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, -1.0, 0.0, 0.0, 3200]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "pitch_low",
+        "kind": "walk",
+        "why": "Standing: camera to its top, then down 580 ms, so the horizon sits in the top fifth and the ground ahead fills the view.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 1500],
+            [0.0, 0.0, 0.0, -1.0, 580]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "to_rock_spot",
+        "kind": "walk",
+        "why": "99.47's one walk from the pitch-low pose toward the rock spot, Pok\u00e9mon avoidance on, stopped as soon as the spot's two key frames match on two readings in a row (the near one: the rock and the beam beside the player; the far one: the arch and the compass, from the 2026-12-15 hand drive's h0 and h7). The last stretch runs 1 s longer than 99.54's so the gate has room; the walk fails if the sticks run out first.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 169],
+            [0.0, 1.0, 0.0, 0.0, 8631],
+            [0.0, 1.0, -1.0, 0.0, 353],
+            [0.0, 1.0, 0.0, 0.0, 3547],
+            [0.0, 1.0, -1.0, 0.0, 332],
+            [0.0, 1.0, 0.0, 0.0, 5670],
+            [0.0, 1.0, 1.0, 0.0, 212],
+            [0.0, 1.0, 0.0, 0.0, 11540],
+            [0.0, 1.0, -1.0, 0.0, 460],
+            [0.0, 1.0, 0.0, 0.0, 10000]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "end": "keyframe",
+          "keyframe": {
+            "references": [
+              {
+                "image": "area-zero-rock-spot-ref-near.png",
+                "min_inliers": 40
+              },
+              {
+                "image": "area-zero-rock-spot-ref-far.png",
+                "min_inliers": 30,
+                "scale": [0.85, 1.15]
+              }
+            ],
+            "frames": 2
+          }
+        }
+      },
+      {
+        "id": "settle_at_rock_spot",
+        "kind": "walk",
+        "why": "Standing 2.5 s with the battle watch on, so a wild battle that starts as the walk ends (99.47 f1: a Girafarig herd) is fled before the camera is squared.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 0.0, 2500]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "rock_spot_pose",
+        "kind": "keyframe_pose",
+        "why": "Standing at the stop: the frame matched to the same key frames, its heading against each. 99.48-1 at the spot read the near frame 21 degrees left (scale 1.08-1.22) and the far one 9-11 degrees right (scale 1.07-1.10); the walk fails here, naming the fits, rather than square the arch from the wrong place.",
+        "args": {
+          "references": [
+            {
+              "image": "area-zero-rock-spot-ref-near.png",
+              "min_inliers": 35,
+              "scale": [0.9, 1.35],
+              "yaw_deg": [-30, -12]
+            },
+            {
+              "image": "area-zero-rock-spot-ref-far.png",
+              "min_inliers": 25,
+              "scale": [0.9, 1.2],
+              "yaw_deg": [-5, 20]
+            }
+          ]
+        }
+      },
+      {
+        "id": "beam_at_rock_spot",
+        "kind": "align_camera",
+        "why": "The rock spot's check: the item beam just right of the rock, on the right of the walk's heading. 99.47 f2 read it at x 1824-1874 (foot y 490-590) in 21 of 23 settle frames. At the wrong tree 99.48 h4 read another item at x 550-644 and 99.47 g2 read none, so both fail here (landmark_not_seen) rather than square the arch on the wrong pillar.",
+        "args": {
+          "reader": "item_beam",
+          "area": {
+            "x": 1250,
+            "y": 300,
+            "w": 670,
+            "h": 500
+          },
+          "target_x": 1850,
+          "tolerance_px": 40
+        }
+      },
+      {
+        "id": "arch_at_rock_spot",
+        "kind": "align_camera",
+        "why": "Kept after the beam gate: at the beam's heading 99.47 f2 had the pillar at its target with no tap. At the rock spot, standing: the far rock arch pillar with the waterfall beside it (cut from 99.47 f2 standing there) 1090 px across: 14 degrees left of where 99.43 a2 faced (pillar at x 742), the heading 99.44 b2 passed the path tree on.",
+        "args": {
+          "template": "area-zero-rock-spot-arch-standing.png",
+          "area": {
+            "x": 200,
+            "y": 0,
+            "w": 1700,
+            "h": 800
+          },
+          "target_x": 1090,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.7
+        }
+      },
+      {
+        "id": "arch_pillar",
+        "kind": "walk",
+        "why": "Straight on the squared heading 11 s past the path tree, following the rock arch's pillar (99.47 g2, min 0.78).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 0.0, 0.0, 11000]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true,
+          "follow": {
+            "template": "area-zero-rock-spot-arch-pillar.png",
+            "area": {
+              "x": 924,
+              "y": 30,
+              "w": 786,
+              "h": 594
+            },
+            "target_x": 1079,
+            "tolerance_px": 40,
+            "match": "ncc",
+            "min_score": 0.62,
+            "scales": [0.9, 1.0, 1.1]
+          }
+        }
+      },
+      {
+        "id": "boulder_bend",
+        "kind": "walk",
+        "why": "12 degrees right, the grey boulder on the left: 13 s following the arch pillar and the waterfall beside it (99.47 g2 to 24 s into to_station_2, min 0.77; it fades after).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 1.0, 0.0, 170],
+            [0.0, 1.0, 0.0, 0.0, 12830]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true,
+          "follow": {
+            "template": "area-zero-arch-pillar-waterfall.png",
+            "area": {
+              "x": 1038,
+              "y": 54,
+              "w": 624,
+              "h": 618
+            },
+            "target_x": 1215,
+            "tolerance_px": 40,
+            "match": "ncc",
+            "min_score": 0.6,
+            "scales": [0.9, 1.0, 1.1]
+          }
+        }
+      },
+      {
+        "id": "dirt_path",
+        "kind": "walk",
+        "why": "On 11.5 s up the pale dirt path, until Station 2's huts come into view (99.47 g2, 35.5 s into to_station_2). No follow: the arch has faded and the huts are not yet seen.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 0.0, 0.0, 11500]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "to_huts",
+        "kind": "walk",
+        "why": "30.67 s homing on Station 2's huts, kept at the middle of the screen (99.47 g2 wedged on the rock face left of them, walking past with a fixed heading). A dialog may start there, so no_dialog is off. The leg runs its full time; it does not end on reaching the huts.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 0.0, 0.0, 30670]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true,
+          "follow": {
+            "template": "area-zero-station-2-huts-far.png",
+            "area": {
+              "x": 0,
+              "y": 150,
+              "w": 1920,
+              "h": 600
+            },
+            "target_x": 757,
+            "tolerance_px": 40,
+            "match": "ncc",
+            "min_score": 0.6,
+            "scales": [0.85, 0.92, 1.0, 1.08, 1.17, 1.27, 1.38, 1.5, 1.65]
+          }
+        }
+      },
+      {
+        "id": "pan",
+        "kind": "walk",
+        "why": "Standing: camera level, then one full turn to the right, to compare with the look-around kept at the rock spot.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 1500],
+            [0.0, 0.0, 0.0, -1.0, 375],
+            [0.0, 0.0, 1.0, 0.0, 4800]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      }
+    ]
+  }
+}

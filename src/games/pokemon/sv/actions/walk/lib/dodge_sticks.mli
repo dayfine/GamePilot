@@ -23,6 +23,8 @@ type seen = Dodge_frame.seen = {
       (** The "?" of the Pokémon about to come at the player. *)
   rocks : Meadow_camera.pokemon list;
       (** Ground not to run on in the walking view, placed from the player. *)
+  keyframe : Sv_rules.Keyframe_gate.hit list option;
+      (** The key-frame probe's fits, when the walk has a ["keyframe"] end. *)
 }
 (** What a frame of the race shows. *)
 
@@ -51,9 +53,10 @@ val play :
   ?rim:float ->
   ?follow:Camera_aim.landmark ->
   ?arrive_x_px:int ->
+  ?keyframe:Sv_rules.Keyframe_gate.t ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
 (** The moves, each stick turned by the gap's turn of the moment; after a wild
     battle the time left, from the line as it then is, [follow]'s landmark
-    re-aimed first ([reaim_after_flee]). [Ok] also when a talk or the battle the
-    walk ends in starts. [leg_interrupted] after 3 battles. *)
+    re-aimed first. [Ok] also when a talk or the battle the walk ends in starts;
+    [leg_interrupted] after 3 battles; a [keyframe] gate ends it as it holds. *)

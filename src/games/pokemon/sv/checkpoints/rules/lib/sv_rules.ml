@@ -1,5 +1,6 @@
 module Pose = Engine_rules.Zone_pose
 module Walk_args = Walk_args
+module Keyframe_gate = Keyframe_gate
 module Fly_route = Fly_route
 module Barrage_step = Barrage_step
 module Move_type = Move_type

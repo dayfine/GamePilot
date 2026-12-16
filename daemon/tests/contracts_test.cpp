@@ -149,6 +149,19 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
           flow.probes[1].motion_flow.include_cells);
   }
 
+  const SubscribeParams keyframe = decode_subscribe(
+      decode_request(files.at("78-subscribe.keyframe_match.request.json"))
+          .params);
+  CHECK(keyframe.probes.size() == 1);
+  if (keyframe.probes.size() == 1) {
+    const KeyframeSpec& spec = keyframe.probes[0].keyframe;
+    CHECK(keyframe.probes[0].kind == kKeyframeMatchKind &&
+          spec.references.size() == 2 && spec.exclude.size() == 2 &&
+          spec.exclude[1].x == 0.78125 && spec.work_width == 640 &&
+          spec.features == 1500 && spec.ratio == 0.75 &&
+          spec.ransac_px == 6.0 && spec.min_dt_ms == 200.0);
+  }
+
   const Request unsubscribe =
       decode_request(files.at("21-unsubscribe.request.json"));
   CHECK(unsubscribe.method == "unsubscribe");
@@ -380,6 +393,26 @@ void check_keepawake_set(const std::map<std::string, pa::JsonValue>& files) {
   }
 }
 
+// core.keyframe_match@1 (v1.32) refuses no references, a non-hash
+// reference, a ratio of 1, a fractional work width and an unknown key.
+void check_keyframe_refusals() {
+  const std::string head =
+      R"({"probes":[{"id":"k","kind":"core.keyframe_match@1",)"
+      R"("box":{"x":0.0,"y":0.0,"w":1.0,"h":1.0},"delivery":"latest",)";
+  for (const char* bad : {R"("references":[]}]})", R"("references":[3]}]})",
+                          R"("references":["a"],"ratio":1.0}]})",
+                          R"("references":["a"],"work_width":640.5}]})",
+                          R"("references":["a"],"inliers":40}]})"}) {
+    bool threw = false;
+    try {
+      decode_subscribe(parse_message(head + bad).to_object_throw());
+    } catch (const RpcError& error) {
+      threw = error.code() == kInvalidParams;
+    }
+    CHECK(threw);
+  }
+}
+
 // The golden upload decodes to a 3x2 PNG whose hash is the golden response's.
 void check_upload(const std::map<std::string, pa::JsonValue>& files) {
   const Request upload =
@@ -500,6 +533,12 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
                            probe_results_json({{"ground_flow", ground_flow},
                                                {"sky_flow", sky_flow}})) ==
         files.at("69-frame.motion_flow.notification.json"));
+  const ProbeResult rock_spot =
+      KeyframeMatch{{KeyframeHit{49, -0.22133, 0.0127, 1.0798, -0.23},
+                     KeyframeHit{55, 0.09905, -0.0213, 1.0952, 1.14}}};
+  CHECK(frame_notification(2590, 0, 43300.0,
+                           probe_results_json({{"rock_spot", rock_spot}})) ==
+        files.at("79-frame.keyframe_match.notification.json"));
   CHECK(gap_notification(1002, 1004, 16683.3, 16750.0) ==
         files.at("58-gap.notification.json"));
   CHECK(result_message(pa::JsonValue(std::int64_t{10}),
@@ -842,7 +881,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 77;
+  constexpr std::size_t kGoldenFiles = 79;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);
@@ -854,5 +893,6 @@ int main() {
     check_changed_results(files);
   }
   check_errors();
+  check_keyframe_refusals();
   return TEST_RESULT();
 }

@@ -118,13 +118,15 @@ type game_steps = {
           a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
   race_meadow :
     ?follow:Camera_aim.landmark ->
+    ?keyframe:Sv_rules.Keyframe_gate.t ->
     ground:bool ->
     Wire.command list ->
     stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
     bool;
       (** [race_battle] with {!Sv_readers.Meadow_pokemon}'s probe held too, so
           [stop] also sees each frame's wild Pokémon: only timed sticks with a
-          [dodge_pokemon] race it ({!Dodge_sticks}). *)
+          [dodge_pokemon] race it ({!Dodge_sticks}). With [keyframe], the
+          key-frame probe too ({!Keyframe_watch}). *)
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
@@ -223,6 +225,7 @@ val reaim_steps :
 val dodge_sticks_steps :
   game_steps ->
   ?follow:Camera_aim.landmark ->
+  ?keyframe:Sv_rules.Keyframe_gate.t ->
   ?ground:bool ->
   name:string ->
   by:Sv_rules.Walk_args.travel ->

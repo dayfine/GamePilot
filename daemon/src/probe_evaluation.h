@@ -21,6 +21,8 @@ struct FrameProbe {
   int frame_width = 0;   // frame dimensions this probe was mapped against
   int frame_height = 0;
   cv::Rect pixels;  // the box in frame pixels
+  // core.keyframe_match@1 only: the game picture in frame pixels.
+  cv::Rect picture;
   // core.template_match@1 (BGR, or with ink its mask) and core.template_ncc@1
   // (8-bit grayscale): the template scaled to frame pixels, and for
   // core.template_ncc@1 then by its scale.
@@ -36,6 +38,8 @@ struct FrameProbe {
   // core.motion_flow@1 only: per-probe temporal state (previous grayscale ROI,
   // timestamp, and precomputed Hann window).
   std::optional<MotionFlowState> motion_flow;
+  // core.keyframe_match@1 only: its work mask and its references' features.
+  std::optional<KeyframeState> keyframe;
 };
 
 // Maps the probe's picture-relative box (and template, given in game pixels)
@@ -44,7 +48,8 @@ struct FrameProbe {
 // is not in `templates` or, scaled, does not fit its box (or, with skip_seams,
 // has no whole pixel), for a find probe whose template or shape is not in
 // `templates`, and for a motion_flow probe whose scaled grid cell is smaller
-// than 16x16 pixels.
+// than 16x16 pixels, and for a keyframe_match probe whose reference is not
+// in `templates`.
 FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
                      const Viewport& viewport, int width, int height);
 

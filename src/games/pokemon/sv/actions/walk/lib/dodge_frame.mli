@@ -17,6 +17,9 @@ type seen = {
       (** Ground not to run on (rock, wall, a drop's edge) in the walking view,
           placed from the player like a Pokémon's feet; none until a reader
           gives them. *)
+  keyframe : Sv_rules.Keyframe_gate.hit list option;
+      (** The key-frame probe's fits, one per reference, when the walk has a
+          ["keyframe"] end. *)
 }
 (** What a frame of the race shows. *)
 
@@ -40,9 +43,13 @@ type setup = {
   rim : float;
   follow : Walk_camera_taps.follow option;
   arrive_x_px : int option;
+  keyframe : Sv_rules.Keyframe_gate.t option;
+  streak : Sv_rules.Keyframe_gate.streak ref;
+      (** the gate's readings in a row, kept across batches *)
 }
 (** The walk's options: Pokémon avoidance, ground lanes along a rim, a followed
-    landmark, and the x past which that landmark ends the walk. *)
+    landmark, the x past which that landmark ends the walk, and a key-frame gate
+    that ends it. *)
 
 type watch = {
   mutable gap : Pokemon_dodge.t;
@@ -54,8 +61,8 @@ type watch = {
   mutable arrived : bool;
 }
 (** What a batch's frames add up to: the walk's place off its line, the turn and
-    tap the last frame asked for, and whether the followed landmark showed past
-    [arrive_x_px]. *)
+    tap the last frame asked for, and whether the walk arrived: the followed
+    landmark showed past [arrive_x_px], or the key-frame gate held. *)
 
 val still : float
 (** A stick this small is a pause in the recording: nothing is run at. *)

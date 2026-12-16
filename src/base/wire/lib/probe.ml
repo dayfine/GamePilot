@@ -39,6 +39,7 @@ type probe_spec = {
   test : Line_shares.test;
   find : Blob_find.params option;
   motion_flow : Motion_flow.params option;
+  keyframe : Keyframe_match.params option;
   scale : float option;
 }
 
@@ -50,6 +51,7 @@ let line_shares_kind = "core.line_shares@1"
 let find_kind = "core.find@1"
 let gray_pixels_kind = "core.gray_pixels@1"
 let motion_flow_kind = "core.motion_flow@1"
+let keyframe_match_kind = "core.keyframe_match@1"
 
 let bare ~id ~kind ~box ~delivery =
   {
@@ -64,6 +66,7 @@ let bare ~id ~kind ~box ~delivery =
     test = [];
     find = None;
     motion_flow = None;
+    keyframe = None;
     scale = None;
   }
 
@@ -188,6 +191,18 @@ let motion_flow_of_json kind j =
     Some params
   else Ok None
 
+let keyframe_match_probe ~id ~box ~delivery params =
+  {
+    (bare ~id ~kind:keyframe_match_kind ~box ~delivery) with
+    keyframe = Some params;
+  }
+
+let keyframe_of_json kind j =
+  if kind = keyframe_match_kind then
+    let+ params = Keyframe_match.params_of_json "probe" j in
+    Some params
+  else Ok None
+
 let scale_of_json what kind j =
   if kind = template_ncc_kind || kind = gray_pixels_kind then
     let* scale = optional_field to_float what "scale" j in
@@ -214,6 +229,7 @@ let probe_spec_of_json j =
   let what = "probe" in
   let* kind = string_field what "kind" j in
   let* scale = scale_of_json what kind j in
+  let* keyframe = keyframe_of_json kind j in
   let* motion_flow, find, test, color_range, skip_seams, ink =
     kind_settings what kind j
   in
@@ -235,6 +251,7 @@ let probe_spec_of_json j =
     test;
     find;
     motion_flow;
+    keyframe;
     scale;
   }
 
@@ -256,7 +273,8 @@ let json_of_probe_spec p =
     @ opt "scale" (fun s -> `Float s) p.scale
     @ json_of_ink p
     @ json_of_color_range p.color_range
-    @ test @ find @ mf)
+    @ test @ find @ mf
+    @ Option.fold ~none:[] ~some:Keyframe_match.params_fields p.keyframe)
 
 let upload_template_result_of_json j =
   string_field "probe.upload_template.result" "template" j

@@ -71,6 +71,7 @@ type t = {
   lanes : bool;
   rim : float;
   no_dialog : bool;
+  keyframe : Keyframe_gate.t option;
 }
 
 let default =
@@ -88,6 +89,7 @@ let default =
     lanes = false;
     rim = 0.;
     no_dialog = false;
+    keyframe = None;
   }
 
 let travel_name = function
@@ -217,10 +219,14 @@ let to_string
       lanes = _;
       rim = _;
       no_dialog = _;
+      keyframe;
     } =
   String.concat " "
     (("walk" :: travel_words by)
     @ recenter_words recenter @ path_words path @ until_words until
     @ wild_words wild
     @ stay_centred_words stay_centred
-    @ if steer then [ "steer" ] else [])
+    @ (if steer then [ "steer" ] else [])
+    @ Option.fold ~none:[]
+        ~some:(fun k -> [ Keyframe_gate.to_string k ])
+        keyframe)

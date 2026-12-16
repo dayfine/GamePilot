@@ -6,6 +6,10 @@
 module Walk_args = Walk_args
 (** {!Walk_args}: a walk's legs and end. *)
 
+module Keyframe_gate = Keyframe_gate
+(** {!Keyframe_gate}: a place known by key frames, and the fits that say the
+    frame is there. *)
+
 module Fly_route = Fly_route
 (** {!Fly_route}: a fly's map region and cursor move, from its places. *)
 

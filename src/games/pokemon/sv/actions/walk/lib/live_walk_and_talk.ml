@@ -153,8 +153,13 @@ let landmark_watch ~picture (landmark : Camera_aim.landmark) =
         Some (huts_watch ~picture ~width_px:huts_width_px)
       else template_watch ~picture landmark
 
-let race_meadow_live ~picture ?follow ~ground cs ~stop =
+(* A key-frame gate's probe; none when a reference does not load, so the walk
+   runs out its sticks and fails [keyframe_not_reached]. *)
+let keyframe_watch gate = Result.to_option (Keyframe_watch.watch gate)
+
+let race_meadow_live ~picture ?follow ?keyframe ~ground cs ~stop =
   let watch = Option.bind follow (landmark_watch ~picture) in
+  let keyframes = Option.bind keyframe keyframe_watch in
   let seen m =
     match watch with
     | Some (w : Switch.Landmark_aim.watch) -> w.read m
@@ -174,10 +179,15 @@ let race_meadow_live ~picture ?follow ~ground cs ~stop =
         marks = Sv_readers.Alert_mark.marks m;
         curious = Sv_readers.Curious_mark.marks m;
         rocks = [];
+        keyframe =
+          Option.bind keyframes (fun (k : Keyframe_watch.watch) -> k.read m);
       }
   in
   let lanes = if ground then Sv_readers.Ground_ahead.probes ~picture else [] in
   let followed = match watch with Some w -> w.probes | None -> [] in
+  let followed =
+    match keyframes with Some k -> followed @ k.probes | None -> followed
+  in
   Effects.with_probes
     (Battle_menu.probes ~picture
     @ Meadow_pokemon.probes ~picture

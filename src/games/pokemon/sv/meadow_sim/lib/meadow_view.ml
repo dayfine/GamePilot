@@ -15,6 +15,7 @@ let blind : Sv_walk.Dodge_sticks.seen =
     marks = [];
     curious = [];
     rocks = [];
+    keyframe = None;
   }
 
 let centre_x = 960.

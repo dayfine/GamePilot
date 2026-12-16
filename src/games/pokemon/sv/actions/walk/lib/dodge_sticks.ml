@@ -10,6 +10,7 @@ type seen = Dodge_frame.seen = {
   marks : Sv_readers.Alert_mark.mark list;
   curious : Sv_readers.Curious_mark.mark list;
   rocks : Meadow_camera.pokemon list;
+  keyframe : Sv_rules.Keyframe_gate.hit list option;
 }
 
 type game_steps = {
@@ -129,11 +130,12 @@ let after_battle_state setup steps (state : state) ~left =
     fled_at = Some (steps.now ());
   }
 
-let arrived steps ~left =
+let arrived setup steps ~left =
   steps.log
-    (Printf.sprintf
-       "Pokémon dodging: the followed landmark is beside us; arrived, %d ms of \
-        sticks left."
+    (Printf.sprintf "Pokémon dodging: %s; arrived, %d ms of sticks left."
+       (if Option.is_some setup.keyframe then
+          "the key frames match on readings in a row"
+        else "the followed landmark is beside us")
        left);
   Ok ()
 
@@ -164,12 +166,13 @@ and finish setup steps moves (state : state) w =
 
 and after_stop setup steps moves ~left state w = function
   | None -> finish setup steps moves state w
-  | Some (Turn at_ms) when w.arrived -> arrived steps ~left:(left at_ms)
+  | Some (Turn at_ms) when w.arrived -> arrived setup steps ~left:(left at_ms)
   | Some (Turn at_ms) ->
       log_turn steps state w ~left:(left at_ms) ~at_ms;
       play_from setup steps moves ~hold_ms:(left at_ms)
         (resumed state w ~deg:w.want ~tap:w.tap)
   | Some (Battle cut) ->
+      setup.streak := Sv_rules.Keyframe_gate.no_streak;
       let* intr = steps.check_interrupt () in
       after_battle setup steps moves ~left:(left cut.at_ms) state intr
 
@@ -196,28 +199,49 @@ and go_on setup steps moves ~left state (intr : Map_walk.interrupt) =
       play_from setup steps moves ~hold_ms:left
         (after_battle_state setup steps state ~left)
 
+(* A walk with a key-frame end that played out without the gate holding is
+   not at the place. *)
+let not_reached steps gate =
+  steps.failed "keyframe_not_reached"
+    ("the timed sticks ran out before the key frames matched ("
+    ^ Sv_rules.Keyframe_gate.to_string gate
+    ^ ").")
+
+let keyframe_reached setup steps played =
+  match (played, setup.keyframe) with
+  | Ok (), Some gate
+    when not (Sv_rules.Keyframe_gate.reached gate !(setup.streak)) ->
+      Error (not_reached steps gate)
+  | _ -> played
+
+let first_state moves : state =
+  {
+    gap =
+      Pokemon_dodge.start
+        ~length:(float_of_int (Timed_sticks.total_ms moves) /. ms_per_s);
+    alert = Alert_escape.calm;
+    deg = 0.;
+    battles = 0;
+    tail_left = max_tail_ms;
+    tail = false;
+    tap = None;
+    tap_ready_at = 0.;
+    blind_until = 0.;
+    fled_at = None;
+  }
+
 let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
-    moves =
+    ?keyframe moves =
   let follow =
     Option.map
       (fun landmark -> Taps.{ landmark; rate = Sv_rules.camera_tap_rate })
       follow
   in
-  play_from
-    { avoid = gap; lanes; rim; follow; arrive_x_px }
-    steps moves
-    ~hold_ms:(Timed_sticks.total_ms moves)
-    {
-      gap =
-        Pokemon_dodge.start
-          ~length:(float_of_int (Timed_sticks.total_ms moves) /. ms_per_s);
-      alert = Alert_escape.calm;
-      deg = 0.;
-      battles = 0;
-      tail_left = max_tail_ms;
-      tail = false;
-      tap = None;
-      tap_ready_at = 0.;
-      blind_until = 0.;
-      fled_at = None;
-    }
+  let streak = ref Sv_rules.Keyframe_gate.no_streak in
+  let setup =
+    { avoid = gap; lanes; rim; follow; arrive_x_px; keyframe; streak }
+  in
+  keyframe_reached setup steps
+    (play_from setup steps moves
+       ~hold_ms:(Timed_sticks.total_ms moves)
+       (first_state moves))

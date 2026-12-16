@@ -100,12 +100,12 @@ let look r : Dodge_sticks.seen =
   List.iter (score_near r read) w.things;
   List.iter (fun (t, _) -> remember r t) read;
   {
+    Meadow_view.blind with
     pokemon =
       List.sort nearest_first
         (List.map Sv_readers.Meadow_pokemon.sighting_of
            (List.map snd read @ strays r));
     landmark = Option.fold ~none:[] ~some:(Meadow_follow.sightings w) r.follow;
-    ground = None;
     marks = (if r.avoid then Meadow_view.marks w else []);
     curious = (if r.avoid && r.curious then Meadow_view.curious_marks w else []);
     rocks =

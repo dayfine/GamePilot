@@ -9,6 +9,7 @@ type seen = {
   marks : Sv_readers.Alert_mark.mark list;
   curious : Sv_readers.Curious_mark.mark list;
   rocks : Meadow_camera.pokemon list;
+  keyframe : Sv_rules.Keyframe_gate.hit list option;
 }
 
 (* A turn is held at least this long: a sighting that flickers must not make
@@ -40,6 +41,8 @@ type setup = {
   rim : float;
   follow : follow option;
   arrive_x_px : int option;
+  keyframe : Sv_rules.Keyframe_gate.t option;
+  streak : Sv_rules.Keyframe_gate.streak ref;
 }
 
 let turned_move deg (m : Walk.stick_move) =
@@ -156,6 +159,15 @@ let arrived setup (seen : seen) =
         seen.landmark
   | None -> false
 
+(* The key-frame gate held on its readings in a row ({!Sv_rules.Keyframe_gate}):
+   the walk is at the place. *)
+let at_keyframe setup (seen : seen) =
+  match (setup.keyframe, seen.keyframe) with
+  | Some gate, Some hits ->
+      setup.streak := Sv_rules.Keyframe_gate.step gate !(setup.streak) hits;
+      Sv_rules.Keyframe_gate.reached gate !(setup.streak)
+  | _ -> false
+
 let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
   match setup.follow with
   | Some f when t_ms >= state.tap_ready_at ->
@@ -174,7 +186,7 @@ let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
   w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
   if setup.avoid then w.want <- Pokemon_dodge.clear_of_ground w.gap w.want;
   follow_tap setup w ~state ~t_ms seen;
-  w.arrived <- arrived setup seen;
+  w.arrived <- arrived setup seen || at_keyframe setup seen;
   let at_once = Alert_escape.fleeing w.alert ~t_ms in
   w.arrived
   || (w.want <> deg && (at_once || t_ms -. start >= min_turn_ms))

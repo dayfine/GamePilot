@@ -287,6 +287,7 @@ let action_of_plan ~game:_ = function
   | "dismount" -> Some (no_args_action (T.Action.Move Dismount))
   | "align_camera" -> Some align_camera
   | "seek_camera" -> Some seek_camera
+  | "keyframe_pose" -> Some Keyframe_decode.pose
   | "trainer_battle" -> Some Battle_decode.trainer_battle
   | "titan_battle" -> Some Battle_decode.titan_battle
   | "olive_roll" -> Some (no_args_action (T.Action.Minigame Olive_roll))

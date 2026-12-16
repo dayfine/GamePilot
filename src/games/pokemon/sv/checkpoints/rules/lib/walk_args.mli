@@ -239,6 +239,10 @@ type t = {
           ["wild": "flee_and_go"]: a dialog that cuts the leg (on open ground, a
           fall's warp back) fails it, [unexpected_dialog]. Default [false]: a
           dialog ends the leg. GamePilot's own. *)
+  keyframe : Keyframe_gate.t option;
+      (** A plan's ["end": "keyframe"] with its gate, on timed sticks with
+          ["wild": "flee_and_go"]: the walk stops once the gate holds, and fails
+          [keyframe_not_reached] if the sticks run out first. *)
 }
 (** A walk event's args. *)
 

@@ -207,7 +207,8 @@ let play_path steps ~name
   | Walk.Sticks moves -> play_sticks steps ~name moves
   | Walk.Timed_sticks moves ->
       Timed_sticks_walk.play steps ~name ~by ~until ~wild ~dodge_pokemon ~lanes
-        ~rim ~no_dialog:w.no_dialog ?follow ?arrive_x_px:w.arrive_x_px moves
+        ~rim ~no_dialog:w.no_dialog ?follow ?arrive_x_px:w.arrive_x_px
+        ?keyframe:w.keyframe moves
 
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
