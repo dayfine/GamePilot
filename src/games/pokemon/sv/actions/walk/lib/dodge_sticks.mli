@@ -32,6 +32,10 @@ type game_steps = {
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
       (** The battle on screen met as the walk's [wild] says. *)
+  reaim_after_flee :
+    Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
+      (** The camera turned back to the followed landmark's target after a fled
+          battle ({!Flee_reaim}). *)
   now : unit -> float;  (** The daemon's clock, ms. *)
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;
@@ -47,5 +51,6 @@ val play :
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
 (** The moves, each stick turned by the gap's turn of the moment; after a wild
-    battle the time left, from the line as it then is. [Ok] also when a talk or
-    the battle the walk ends in starts. [leg_interrupted] after 3 battles. *)
+    battle the time left, from the line as it then is, [follow]'s landmark
+    re-aimed first ([reaim_after_flee]). [Ok] also when a talk or the battle the
+    walk ends in starts. [leg_interrupted] after 3 battles. *)

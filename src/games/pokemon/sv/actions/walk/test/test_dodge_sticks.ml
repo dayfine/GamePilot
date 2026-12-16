@@ -54,7 +54,7 @@ let mark_at x : Sv_readers.Alert_mark.mark =
 
 (* [seen t] and [marks t] are the Pokémon and the "!" that show at daemon time
    [t]; [battle_at] the time the battle menu comes up, once. *)
-let fake ?battle_at ?(marks = fun _ -> []) ~seen () =
+let fake ?battle_at ?(marks = fun _ -> []) ?(reaim = fun _ -> Ok ()) ~seen () =
   let clock = ref 0. in
   let sent = ref [] in
   let battle = ref battle_at in
@@ -92,6 +92,7 @@ let fake ?battle_at ?(marks = fun _ -> []) ~seen () =
     {
       race;
       check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Battle_over);
+      reaim_after_flee = reaim;
       now = (fun () -> !clock);
       failed =
         (fun code detail ->
@@ -219,6 +220,71 @@ let no_standing_after_a_battle_in_lanes _ =
       assert_that after.ms (equal_to ~printer:string_of_int 2000)
   | l -> assert_failure (Printf.sprintf "%d batches" (List.length l))
 
+let followed : Camera_aim.landmark =
+  {
+    template = "area-zero-station-2-second-tree.png";
+    area = { x = 0; y = 0; w = 1920; h = 600 };
+    target_x = 900;
+    tolerance_px = 40;
+    matcher = Grey_ncc { min_score = 0.6; scales = [ 1.0 ] };
+  }
+
+(* The re-aims a walk asks for, each with the batches sent before it. *)
+let counting_reaim ?(result = Ok ()) () =
+  let asked = ref [] in
+  ( (fun (l : Camera_aim.landmark) ->
+      asked := l.template :: !asked;
+      result),
+    fun () -> List.rev !asked )
+
+(* No followed landmark: a fled battle goes on as before, no re-aim. *)
+let no_follow_no_reaim _ =
+  let reaim, asked = counting_reaim () in
+  let steps, sent, _ = fake ~reaim ~battle_at:1000. ~seen:(fun _ -> []) () in
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 3000 ]));
+  assert_that (List.length (asked ())) (equal_to ~printer:string_of_int 0);
+  assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 2)
+
+(* A followed landmark: the camera is re-aimed once after the flee, then the
+   time left goes on. *)
+let follow_reaims_after_a_flee _ =
+  let reaim, asked = counting_reaim () in
+  let steps, sent, _ = fake ~reaim ~battle_at:1000. ~seen:(fun _ -> []) () in
+  assert_bool "played"
+    (Result.is_ok (Dodge_sticks.play steps ~follow:followed [ forward 3000 ]));
+  assert_that (asked ())
+    (equal_to ~printer:(String.concat ",") [ followed.template ]);
+  assert_that
+    (List.map (fun s -> s.ms) (sent ()))
+    (equal_to
+       ~printer:(fun l -> String.concat "," (List.map string_of_int l))
+       [ 3000; 2000 ])
+
+(* No battle, no re-aim, even with a followed landmark. *)
+let follow_no_battle_no_reaim _ =
+  let reaim, asked = counting_reaim () in
+  let steps, _, _ = fake ~reaim ~seen:(fun _ -> []) () in
+  assert_bool "played"
+    (Result.is_ok (Dodge_sticks.play steps ~follow:followed [ forward 3000 ]));
+  assert_that (List.length (asked ())) (equal_to ~printer:string_of_int 0)
+
+(* A landmark lost after the flee fails the walk before any blind stick. *)
+let lost_landmark_fails_the_walk _ =
+  let lost =
+    {
+      Engine_run.Failure.code = "landmark_lost_after_flee";
+      detail = "not seen";
+      repeats = false;
+    }
+  in
+  let reaim, _ = counting_reaim ~result:(Error lost) () in
+  let steps, sent, _ = fake ~reaim ~battle_at:1000. ~seen:(fun _ -> []) () in
+  (match Dodge_sticks.play steps ~follow:followed [ forward 3000 ] with
+  | Ok () -> assert_failure "walked on blind"
+  | Error c ->
+      assert_that c.code (equal_to ~printer:Fun.id "landmark_lost_after_flee"));
+  assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 1)
+
 let () =
   run_test_tt_main
     ("dodge_sticks"
@@ -235,4 +301,9 @@ let () =
            >:: runs_from_the_pokemon_fled_from;
            "after a battle in lanes: no standing step"
            >:: no_standing_after_a_battle_in_lanes;
+           "no follow: no re-aim after a flee" >:: no_follow_no_reaim;
+           "follow: re-aimed after a flee" >:: follow_reaims_after_a_flee;
+           "follow, no battle: no re-aim" >:: follow_no_battle_no_reaim;
+           "follow: a lost landmark fails the walk"
+           >:: lost_landmark_fails_the_walk;
          ])

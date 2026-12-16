@@ -44,7 +44,7 @@ let scenes ~charge =
   Scene.scenes_of_json ~charge
     (Yojson.Basic.from_file "../scenes/area-zero-station-1-to-2.scenes.json")
 
-let summary ?(settings = Eval.fitted) ~charge ~avoid name =
+let summary ?(settings = Eval.fitted) ?(legs = legs) ~charge ~avoid name =
   match
     ( target,
       List.find_opt (fun (s : Scene.scene) -> s.name = name) (scenes ~charge) )
@@ -134,6 +134,55 @@ let known_gaps _ =
   ignore (summary ~charge:run_c_charge ~avoid:true "ahead");
   ignore (summary ~charge:run_c_charge ~avoid:true "herd")
 
+(* After a fled battle (Sv_walk.Flee_reaim): the legs cut at their camera
+   turns, each following a far landmark down its heading, and a flee leaving
+   the camera at a random heading. *)
+let followed_legs = List.concat_map Sv_meadow_sim.Meadow_run.followed legs
+let fled ~reaim = { Eval.fitted with fled_camera = true; reaim }
+
+let fled_summary ~reaim ~avoid name =
+  summary ~settings:(fled ~reaim) ~legs:followed_legs ~charge:drive_charge
+    ~avoid name
+
+let arrived_rate (s : Eval.summary) =
+  float_of_int s.arrived /. float_of_int s.seeds
+
+(* Bars over 50 seeds, measured 2026-12-16 (arrived without re-aim, with):
+   ahead plain 25 and 49, walker plain 33 and 50, herd plain 17 (9 falls) and
+   25 (no fall, as many as with the camera kept), herd with avoidance 44 and
+   50. Plain walks meet the battles the flee is there for. *)
+let reaim_bars =
+  [ ("ahead", false, 0.9); ("walker", false, 0.9); ("herd", true, 0.9) ]
+
+let no_reaim_bars = [ ("ahead", 0.6); ("walker", 0.75) ]
+let herd_plain_reaim_bar = 0.4
+let how avoid = if avoid then "with avoidance" else "plain"
+
+let reaim_case (name, avoid, bar) =
+  "fled camera, re-aimed: " ^ name ^ " " ^ how avoid >:: fun _ ->
+  let s = fled_summary ~reaim:true ~avoid name in
+  assert_bool
+    (Printf.sprintf "%s: %d/%d arrived, bar %.0f%%" name s.arrived s.seeds
+       (100. *. bar))
+    (arrived_rate s >= bar)
+
+let no_reaim_case (name, bar) =
+  "fled camera, no re-aim: " ^ name ^ " strays" >:: fun _ ->
+  let s = fled_summary ~reaim:false ~avoid:false name in
+  assert_bool
+    (Printf.sprintf "%s without re-aim: %d/%d arrived, at most %.0f%%" name
+       s.arrived s.seeds (100. *. bar))
+    (arrived_rate s <= bar)
+
+(* The herd plain walk strays as often with the camera kept; re-aim's part is
+   that it does not fall. *)
+let herd_reaim_no_fall _ =
+  let s = fled_summary ~reaim:true ~avoid:false "herd" in
+  assert_equal ~printer:string_of_int 0 s.fall;
+  assert_bool
+    (Printf.sprintf "herd: %d/%d arrived" s.arrived s.seeds)
+    (arrived_rate s >= herd_plain_reaim_bar)
+
 let () =
   run_test_tt_main
     ("sv meadow simulator bars"
@@ -142,4 +191,10 @@ let () =
          :: ("known gaps, printed" >:: known_gaps)
          :: List.map pass_case pass_bars
          @ List.map (pass_case ~settings:noisy ~how:", noisy") noisy_pass_bars
-         @ List.map plain_case plain_fail_bars)
+         @ List.map plain_case plain_fail_bars
+         @ List.map reaim_case reaim_bars
+         @ List.map no_reaim_case no_reaim_bars
+         @ [
+             "fled camera, re-aimed: herd plain does not fall"
+             >:: herd_reaim_no_fall;
+           ])

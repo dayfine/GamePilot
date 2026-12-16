@@ -288,12 +288,53 @@ let race_dodge steps ?follow ~ground cs ~turn : Dodge_sticks.stop option =
   in
   if steps.race_meadow ?follow ~ground cs ~stop then !stopped else None
 
+(* The camera's settle after a hold, as {!Switch.Landmark_aim}'s taps wait. *)
+let camera_settle_ms = 300
+
+(* Long enough for one frame of a standing race. *)
+let landmark_frame_ms = 150
+
+(* A followed landmark's placements on one fresh frame, through the meadow
+   race's probes ({!Dodge_sticks.seen}'s [landmark]). *)
+let read_landmark steps landmark () =
+  let got = ref [] in
+  let (_ : bool) =
+    steps.race_meadow ~follow:landmark ~ground:false
+      [ Wire.Wait { wait_ms = landmark_frame_ms } ]
+      ~stop:(fun _ (seen : Dodge_sticks.seen) ->
+        got := seen.landmark;
+        true)
+  in
+  !got
+
+let turn_camera steps ~x ~hold_ms =
+  match Wire.stick x 0. with
+  | Error _ -> ()
+  | Ok right_stick ->
+      steps.submit
+        [ Wire.press ~right_stick ~hold_ms ~cooldown_ms:camera_settle_ms [] ]
+
+let reaim_steps steps ~name landmark : Flee_reaim.game_steps =
+  {
+    stand_still = (fun () -> Input.wait steps.submit camera_settle_ms);
+    read_sightings = read_landmark steps landmark;
+    turn = turn_camera steps;
+    failed = failed ~name;
+    log = log steps ~name;
+  }
+
+let reaim_after_flee steps ~name landmark =
+  Flee_reaim.run
+    (reaim_steps steps ~name landmark)
+    Sv_rules.camera_tap_rate landmark
+
 let dodge_sticks_steps steps ?follow ?(ground = false) ~name ~by ~until ~wild ()
     : Dodge_sticks.game_steps =
   {
     race = race_dodge steps ?follow ~ground;
     check_interrupt =
       path_interrupt steps ~name ~by ~until ~wild ~expect_talk:true;
+    reaim_after_flee = reaim_after_flee steps ~name;
     now = steps.now;
     failed = failed ~name;
     log = log steps ~name;

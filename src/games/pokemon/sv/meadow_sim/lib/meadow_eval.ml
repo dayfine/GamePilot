@@ -7,6 +7,8 @@ type settings = {
   lag_frames : int;
   turn_spread : float;
   noise : Meadow_noise.t;
+  fled_camera : bool;
+  reaim : bool;
 }
 
 let fitted =
@@ -16,6 +18,8 @@ let fitted =
     lag_frames = 3;
     turn_spread = 0.;
     noise = Meadow_noise.quiet;
+    fled_camera = false;
+    reaim = true;
   }
 
 type summary = {
@@ -23,6 +27,7 @@ type summary = {
   avoid : bool;
   seeds : int;
   pass : int;
+  arrived : int;
   battle : int;
   fall : int;
   wedged : int;
@@ -128,10 +133,13 @@ let keep_trace ~trace_dir ~avoid (scene : Meadow_scene.scene) seed o =
 let rng_salt = 20261215
 let run_seed ~seed = Random.State.make [| seed; rng_salt |]
 
+let play w legs s ~avoid =
+  Run.play w ~avoid ~lag_frames:s.lag_frames ~noise:s.noise
+    ~fled_camera:s.fled_camera ~reaim:s.reaim legs
+
 let outcomes plane legs ~seeds ?trace_dir s ~avoid scene =
   List.init seeds (fun seed ->
-      let w = world (run_seed ~seed) s plane scene in
-      let o = Run.play w ~avoid ~lag_frames:s.lag_frames ~noise:s.noise legs in
+      let o = play (world (run_seed ~seed) s plane scene) legs s ~avoid in
       keep_trace ~trace_dir ~avoid scene seed o;
       o)
 
@@ -199,6 +207,7 @@ let summarize ~target ~seeds ~avoid scene (os : Run.outcome list) =
     avoid;
     seeds;
     pass = count (fun o -> not (failed o)) os;
+    arrived = count (fun o -> not (fell o || wedged o || astray o)) os;
     battle = count battle os;
     fall = count fell os;
     wedged = count wedged os;
@@ -230,13 +239,14 @@ let run plane legs ~target ~seeds ?trace_dir s ~avoid
 let line s =
   let unseen, all = s.battles_unseen in
   Printf.sprintf
-    "%-8s %-6s pass %3d/%d | battle %3d fall %3d wedged %3d astray %3d | end \
-     miss med %.1f s | turns/run %4.1f | near wild seen %3.0f%% | false \
-     sightings/run %5.1f | battles unseen %d/%d | clear p5 %.2f | time x%.2f | \
-     deg/run %4.0f switches/run %.1f | first turn at %.1f s | far turns/run \
-     %.1f"
+    "%-8s %-6s pass %3d/%d arrived %3d | battle %3d fall %3d wedged %3d astray \
+     %3d | end miss med %.1f s | turns/run %4.1f | near wild seen %3.0f%% | \
+     false sightings/run %5.1f | battles unseen %d/%d | clear p5 %.2f | time \
+     x%.2f | deg/run %4.0f switches/run %.1f | first turn at %.1f s | far \
+     turns/run %.1f"
     s.scene
     (if s.avoid then "avoid" else "plain")
-    s.pass s.seeds s.battle s.fall s.wedged s.astray s.end_miss s.turns_per_run
-    s.near_seen s.false_per_run unseen all s.clear_p5 s.time_ratio s.deg_per_run
-    s.switches_per_run s.first_turn_range s.far_turns_per_run
+    s.pass s.seeds s.arrived s.battle s.fall s.wedged s.astray s.end_miss
+    s.turns_per_run s.near_seen s.false_per_run unseen all s.clear_p5
+    s.time_ratio s.deg_per_run s.switches_per_run s.first_turn_range
+    s.far_turns_per_run

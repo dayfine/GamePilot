@@ -240,11 +240,23 @@
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
 
 (test
+ (name test_flee_reaim)
+ (modules test_flee_reaim)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.camera_aim
+  gamepilot.sv_rules
+  gamepilot.sv_walk
+  gamepilot.engine_run))
+
+(test
  (name test_dodge_sticks)
  (modules test_dodge_sticks)
  (libraries
   ounit2
   matchers
+  gamepilot.camera_aim
   gamepilot.wire
   gamepilot.sv_rules
   gamepilot.sv_readers

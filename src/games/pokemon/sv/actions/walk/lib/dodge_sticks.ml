@@ -15,6 +15,8 @@ type game_steps = {
   race : Wire.command list -> turn:(t_ms:float -> seen -> bool) -> stop option;
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+  reaim_after_flee :
+    Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;
@@ -160,8 +162,17 @@ and after_stop setup steps moves ~left state w = function
       let* intr = steps.check_interrupt () in
       after_battle setup steps moves ~left:(left cut.at_ms) state intr
 
-(* A battle leaves the player somewhere near: the line starts again there. *)
+(* A battle leaves the player somewhere near, facing where the Pokémon was:
+   the camera is turned back by the followed landmark, and the line starts
+   again there. *)
 and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
+  match (intr, setup.follow) with
+  | Battle_over, Some f ->
+      let* () = steps.reaim_after_flee f.landmark in
+      go_on setup steps moves ~left state intr
+  | _ -> go_on setup steps moves ~left state intr
+
+and go_on setup steps moves ~left state (intr : Map_walk.interrupt) =
   match intr with
   | Talk_started | Battle_started -> Ok ()
   | (Continue | Battle_over) when left <= 0 -> Ok ()

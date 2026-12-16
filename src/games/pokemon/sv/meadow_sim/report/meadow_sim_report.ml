@@ -22,6 +22,8 @@ let settings turn_spread : Eval.settings =
       (if Sys.getenv_opt "MEADOW_SIM_NOISE" = Some "console" then
          Sv_meadow_sim.Meadow_noise.console
        else Sv_meadow_sim.Meadow_noise.quiet);
+    fled_camera = Sys.getenv_opt "MEADOW_SIM_FLED_CAMERA" = Some "random";
+    reaim = Sys.getenv_opt "MEADOW_SIM_REAIM" <> Some "off";
   }
 
 let rec from first = function

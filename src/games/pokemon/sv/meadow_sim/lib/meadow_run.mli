@@ -6,6 +6,7 @@ type leg = {
   name : string;
   moves : Sv_rules.Walk_args.stick_move list;
   steered : bool;  (** the event asks for [dodge_pokemon] *)
+  follow : Meadow_follow.far option;  (** the landmark the camera follows *)
 }
 (** A plan event's timed sticks. *)
 
@@ -34,7 +35,14 @@ val play :
   avoid:bool ->
   ?lag_frames:int ->
   ?noise:Meadow_noise.t ->
+  ?fled_camera:bool ->
+  ?reaim:bool ->
   leg list ->
   outcome
 (** The legs walked in order, with or without avoidance; a battle is fled and
-    the walk goes on. *)
+    the walk goes on, with [fled_camera] from a random camera heading, with
+    [reaim] (default) a followed leg first re-aimed ({!Sv_walk.Flee_reaim}). *)
+
+val followed : leg -> leg list
+(** The leg cut before each of its recording's camera turns, each piece
+    following a landmark down its own heading ({!Meadow_follow.stretches}). *)

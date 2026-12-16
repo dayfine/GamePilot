@@ -8,18 +8,25 @@ type settings = {
   lag_frames : int;  (** how many 50 ms frames late a reading is *)
   turn_spread : float;  (** how far a run's camera turn rate is off, a share *)
   noise : Meadow_noise.t;  (** what the reader gets wrong *)
+  fled_camera : bool;
+      (** a fled battle leaves the camera at a random heading
+          ({!Meadow_run.play}) *)
+  reaim : bool;
+      (** a leg that follows a landmark turns back to it after a flee *)
 }
 (** What a sweep varies besides the scene. *)
 
 val fitted : settings
 (** The walk's own fit: no fall, 3 frames of lag, the turn rate exact, clean
-    readings. *)
+    readings, the camera kept through a flee, re-aim on. *)
 
 type summary = {
   scene : string;
   avoid : bool;
   seeds : int;
   pass : int;  (** no battle, fall, wedge, and ended near the target *)
+  arrived : int;
+      (** no fall or wedge, and ended near the target, battles or not *)
   battle : int;
   fall : int;
   wedged : int;

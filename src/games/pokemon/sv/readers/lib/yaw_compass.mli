@@ -1,14 +1,10 @@
 (** The camera's yaw, integrated from the far band's horizontal shift between
-    frames: a [core.motion_flow@1] probe over the band above the horizon (one
-    cell), where scenery is far enough that walking adds no parallax and the
-    whole shift is the camera turning. A shift of [dx] picture widths is a turn
-    of [atan (dx * picture_width_px / focal_px)], to the left when the picture
-    moves right.
-
-    New for the Area Zero avoidance (design [SV-Wild-Pokemon-Avoidance.md] §6,
-    feature 3); no C++ counterpart. Frames whose correlation is weak (fades, a
-    Pokémon filling the band) or whose shift is too large to be one frame's turn
-    are skipped and counted, so a caller sees how much of the turn it missed. *)
+    frames ([core.motion_flow@1] over the band above the horizon, where walking
+    adds no parallax): [dx] picture widths is a turn of
+    [atan (dx * picture_width_px / focal_px)], left when the picture moves
+    right. New for the Area Zero avoidance ([SV-Wild-Pokemon-Avoidance.md] §6);
+    no C++ counterpart. Weak-correlation frames (fades, a Pokémon filling the
+    band) and shifts too large for one frame are skipped and counted. *)
 
 type config = {
   focal_px : float;  (** The camera's focal length in game pixels. *)

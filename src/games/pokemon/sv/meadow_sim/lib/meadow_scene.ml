@@ -71,13 +71,16 @@ let stick_move = function
       | _ -> None)
   | _ -> None
 
+let unfollowed name moves steered : Meadow_run.leg =
+  { name; moves; steered; follow = None }
+
 let leg j : Meadow_run.leg option =
   match (text "id" j, Option.map (items "timed_sticks") (field "args" j)) with
   | Some name, Some (_ :: _ as rows) ->
       let steered =
         Option.bind (field "args" j) (field "dodge_pokemon") = Some (`Bool true)
       in
-      Some { name; moves = List.filter_map stick_move rows; steered }
+      Some (unfollowed name (List.filter_map stick_move rows) steered)
   | _ -> None
 
 let legs_of_json j =

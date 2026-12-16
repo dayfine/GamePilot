@@ -2,7 +2,13 @@ module World = Meadow_world
 module Dodge_sticks = Sv_walk.Dodge_sticks
 module Walk = Sv_rules.Walk_args
 
-type leg = { name : string; moves : Walk.stick_move list; steered : bool }
+type leg = {
+  name : string;
+  moves : Walk.stick_move list;
+  steered : bool;
+  follow : Meadow_follow.far option;
+}
+
 type battle = { at_ms : float; with_ : string; leg : string; seen_before : int }
 
 type outcome = {
@@ -35,6 +41,9 @@ type run = {
   noise : Meadow_noise.t;
   mutable held : float;
   mutable steer : Meadow_steering.t;
+  mutable follow : Meadow_follow.far option;
+  fled_camera : bool;
+  reaim : bool;
 }
 
 let frame_ms = 50.
@@ -97,7 +106,7 @@ let look r : Dodge_sticks.seen =
       List.sort nearest_first
         (List.map Sv_readers.Meadow_pokemon.sighting_of
            (List.map snd read @ strays r));
-    landmark = [];
+    landmark = Option.fold ~none:[] ~some:(Meadow_follow.sightings w) r.follow;
     ground = None;
     marks = (if r.avoid then Meadow_view.marks w else []);
     rocks =
@@ -185,6 +194,9 @@ let after_stop r =
   | Some where -> Error (failed "unexpected_dialog" ("fell over " ^ where))
   | None ->
       r.world.t_ms <- r.world.t_ms +. flee_ms;
+      (* The battle faced the player at the Pokémon: some heading of its own. *)
+      if r.fled_camera then
+        r.world.camera <- Meadow_follow.random_heading r.world.rng;
       Queue.clear r.pending;
       Ok Sv_walk.Map_walk.Battle_over
 
@@ -198,10 +210,24 @@ let logged r line =
   if is_turn line then r.turns <- r.turns + 1;
   Option.iter (steer_to r) (Meadow_steering.turn_of line)
 
+(* A standing tap turns the camera from its first frame, as measured. *)
+let idle r ~right ms =
+  ignore (frames r ~turn:(fun ~t_ms:_ _ -> false) ~left:(0., 0.) ~right ms)
+
+let reaim_after_flee r (landmark : Camera_aim.landmark) =
+  match r.follow with
+  | Some far when r.reaim ->
+      Sv_walk.Flee_reaim.run
+        (Meadow_follow.reaim_steps ~idle:(idle r) ~failed ~log:(logged r)
+           r.world far)
+        Sv_rules.camera_tap_rate landmark
+  | _ -> Ok ()
+
 let game_steps r : Dodge_sticks.game_steps =
   {
     race = race r;
     check_interrupt = (fun () -> after_stop r);
+    reaim_after_flee = reaim_after_flee r;
     now = (fun () -> r.world.t_ms);
     failed;
     log = logged r;
@@ -216,12 +242,17 @@ let rec walk_legs r steps = function
   | [] -> None
   | l :: rest -> (
       r.leg <- l.name;
-      match Dodge_sticks.play steps ~gap:(r.avoid && l.steered) l.moves with
+      r.follow <- l.follow;
+      let follow = Option.map (fun (f : Meadow_follow.far) -> f.aim) l.follow in
+      match
+        Dodge_sticks.play steps ~gap:(r.avoid && l.steered) ?follow l.moves
+      with
       | Ok () -> walk_legs r steps rest
       | Error (c : Engine_run.Failure.cause) ->
           Some (l.name ^ ": " ^ c.code ^ " " ^ c.detail))
 
-let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet) legs =
+let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
+    ?(fled_camera = false) ?(reaim = true) legs =
   let r =
     {
       world;
@@ -238,6 +269,9 @@ let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet) legs =
       noise;
       held = 0.;
       steer = Meadow_steering.quiet;
+      follow = None;
+      fled_camera;
+      reaim;
     }
   in
   let failure = walk_legs r (game_steps r) (List.filter moves_at_all legs) in
@@ -255,3 +289,11 @@ let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet) legs =
     steering = r.steer;
     ran_ms = world.t_ms -. (flee_ms *. float_of_int (List.length r.battles));
   }
+
+let piece (l : leg) i (moves, far) =
+  { l with name = Printf.sprintf "%s#%d" l.name i; moves; follow = Some far }
+
+let followed (l : leg) =
+  List.mapi (piece l)
+    (Meadow_follow.stretches ~dead_ms:camera_dead_ms
+       ~turn_deg_per_ms:World.fitted.turn_deg_per_ms l.moves)
