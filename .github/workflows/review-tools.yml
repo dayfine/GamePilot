@@ -30,6 +30,7 @@ on:
       - "dev/eval/**"
       - "dev/home_dex/**"
       - "dev/worktree/**"
+      - "dev/sv_team_move/**"
       - ".github/workflows/review-tools.yml"
 jobs:
   review-tools:
@@ -60,6 +61,8 @@ jobs:
         run: python3 -m unittest dev/home_dex/test_catch_plan.py
       - name: Test the worktree tools (dev/worktree/)
         run: sh dev/worktree/test_link_submodules.sh
+      - name: Test the SV team move chain (dev/sv_team_move/)
+        run: sh dev/sv_team_move/test_move_team_between_games.sh
       - name: Test the SV map tools (dev/maps/)
         run: |
           python3 -m pip install --quiet numpy opencv-python-headless
