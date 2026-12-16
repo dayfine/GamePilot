@@ -77,7 +77,19 @@ let late_scene c =
   if c.C.now < 1000.0 || c.C.now >= 3000.0 then hint c else text c
 
 let party c = { (look c) with party_bar = true }
+let prompt c = { (look c) with interact_prompt = true }
 let home c = { (look c) with home_menu = true }
+
+(* A black fade, then blank frames while the A prompt fades in, then the
+   prompt. *)
+let fade_blank_prompt c =
+  if c.C.now < 500.0 then { (look c) with fade_black = true }
+  else if c.C.now < 1250.0 then look c
+  else prompt c
+
+let no_a_on_blank_prompt () =
+  let _, c = run { M.default with button = Wire.B } fade_blank_prompt in
+  string_of_bool (C.last_press c Wire.A = None)
 
 (* One transient home_menu read during a fade, then control. *)
 let transient_home c =
@@ -96,6 +108,7 @@ let window = { M.default with start_window_ms = Some 2000 }
 let at_choice = { M.default with stop_at_choice = true }
 let at_battle = { M.default with stop_at_battle = true }
 let ending_at_battle = { M.default with end_at_battle = true }
+let button_b = { M.default with button = Wire.B }
 
 let cases =
   [
@@ -140,6 +153,11 @@ let cases =
       "passed";
     case "three consecutive HOME reads abort with game_not_running"
       (outcome M.default home) "game_not_running";
+    case "button B: fade, then blank frames, then the A prompt ends on control"
+      (outcome button_b fade_blank_prompt)
+      "passed";
+    case "button B: fade, then blank frames, then the A prompt sends no A"
+      no_a_on_blank_prompt "true";
   ]
 
 let () = Table_test.run "plza_scene_machine" cases
