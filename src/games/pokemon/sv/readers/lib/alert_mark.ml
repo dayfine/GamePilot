@@ -55,8 +55,23 @@ let half = 0.5
    not judged: the pack's strap at the left edge reads as a bar. *)
 let frame_width = 1920.
 
+(* The player's red pack, in the middle of the walking view and low, passes
+   for a ringed bar on some run frames, so a walk turned from a mark that was
+   not there. A mark stands over a Pokémon's head and is not read this low in
+   the middle: the lowest mark middle seen there is y 546, a Pokémon touching
+   the player. The box is where the pack's hits fall (x 850 to 1040, y 580 and
+   more), widened a little either side. *)
+let pack_left = 840.
+let pack_right = 1080.
+let pack_top = 580.
+
+let on_pack (b : Wire.Blob_find.blob) =
+  let cx = b.x +. (b.w *. half) and cy = b.y +. (b.h *. half) in
+  cx >= pack_left && cx <= pack_right && cy >= pack_top
+
 let is_bar (b : Wire.Blob_find.blob) =
   b.x > 0.
+  && (not (on_pack b))
   && b.x +. b.w < frame_width
   && b.w >= min_width && b.h >= min_height
   && b.h /. b.w >= min_aspect
