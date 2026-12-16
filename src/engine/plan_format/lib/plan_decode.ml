@@ -267,15 +267,8 @@ struct
     let* game = F.string ~where "game" obj in
     let* checkpoint = checkpoint ~game ~where:inner_where inner in
     check_repeat_ends_where_it_starts ~metadata_where
-      {
-        Plan.game;
-        checkpoint;
-        execution;
-        metadata;
-        postconditions;
-        retries;
-        repeat;
-      }
+      (Plan.make ?metadata ?postconditions ~retries ?repeat ~game ~checkpoint
+         ~execution ())
 
   let decode ~source json =
     let where = source ^ ": " in

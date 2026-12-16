@@ -62,7 +62,7 @@ let as_one_plan (loaded : Pokemon_engine.Plan.t list) =
       (fun (p : Pokemon_engine.Plan.t) -> p.checkpoint.events)
       loaded
   in
-  { first with checkpoint = { first.checkpoint with events } }
+  Pokemon_engine.Plan.update ~checkpoint:{ first.checkpoint with events } first
 
 (* A member that joins on the way (a Game Corner prize, a capture) is not the
    save's; the money is said once for all the purchases. *)
@@ -89,7 +89,7 @@ let until_sale (plan : Pokemon_engine.Plan.t) =
       plan.checkpoint.events
   in
   let events = take resolved in
-  { plan with checkpoint = { plan.checkpoint with events } }
+  Pokemon_engine.Plan.update ~checkpoint:{ plan.checkpoint with events } plan
 
 let is_money = function
   | Frlg_checkpoints.Need.Money_at_least _ -> true

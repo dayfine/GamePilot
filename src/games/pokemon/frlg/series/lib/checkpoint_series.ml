@@ -43,7 +43,9 @@ let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
       (Frlg_checkpoints.Plan_file.apply_postcondition_options
          setup.program_options)
   in
-  let plan = { plan with postconditions = apply plan.postconditions } in
+  let plan =
+    Pokemon_engine.Plan.update ~postconditions:(apply plan.postconditions) plan
+  in
   let next_id = Option.map fst next in
   let* next = next_plan ?route ~plan_dir next_id in
   let* start_state, partial = start_and_partial setup id plan in

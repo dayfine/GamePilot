@@ -14,10 +14,9 @@ let base =
   | Error e -> failwith e
 
 let with_preconditions json =
-  {
-    base with
-    metadata = Some [ ("preconditions", Yojson.Safe.from_string json) ];
-  }
+  Pokemon_engine.Plan.update
+    ~metadata:(Some [ ("preconditions", Yojson.Safe.from_string json) ])
+    base
 
 let declared json () =
   match Plan_preconditions.needs (with_preconditions json) with
@@ -109,7 +108,10 @@ let decode_cases =
   [
     case "none declared"
       (fun () ->
-        match Plan_preconditions.needs { base with metadata = None } with
+        match
+          Plan_preconditions.needs
+            (Pokemon_engine.Plan.update ~metadata:None base)
+        with
         | Ok [] -> "none"
         | _ -> "some")
       "none";

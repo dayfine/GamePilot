@@ -14,16 +14,6 @@ let item_of = function
 
 let is_attack = function Turn_policy.Attack _ -> true | Use_item _ -> false
 
-let base_goals =
-  {
-    Turn_policy.spa = 4;
-    accuracy = 0;
-    outspeed = true;
-    guard_accuracy = false;
-    torrent_power = false;
-    target_torrent = false;
-  }
-
 let dewgong =
   {
     Turn_policy.speed = 93;
@@ -123,13 +113,7 @@ let mk_view ?(hp = 160.0) ?(max_hp = 160.0) ?(status = Turn_policy.Healthy)
 
 let test_budget () =
   let b =
-    {
-      Fight_budget.empty with
-      full_restore = 1;
-      x_special = 2;
-      elixir = 1;
-      hyper_potion = 1;
-    }
+    Fight_budget.make ~full_restore:1 ~x_special:2 ~elixir:1 ~hyper_potion:1 ()
   in
   check "budget left for full-restore"
     (Fight_budget.left b "full-restore" = Some 1);
@@ -148,13 +132,13 @@ let test_budget () =
 let test_medicine_sizing () =
   let policy =
     {
-      Turn_policy.goals = { base_goals with spa = 0; outspeed = false };
+      Turn_policy.goals = Turn_policy.make_setup_goals ();
       foes = [ dewgong; machamp ];
       badge_speed_mult = 1.1;
     }
   in
   let st =
-    Turn_policy.start ~budget:{ Fight_budget.empty with full_restore = 1 } ()
+    Turn_policy.start ~budget:(Fight_budget.make ~full_restore:1 ()) ()
   in
   (* Dewgong D=30, mean=10 -> D+mean=40 <= 50: Super Potion wins over Full Restore! *)
   let _, d1 =
@@ -204,12 +188,12 @@ let test_medicine_sizing () =
 let test_reserve_heal_and_setup () =
   let policy =
     {
-      Turn_policy.goals = { base_goals with spa = 4; outspeed = false };
+      Turn_policy.goals = Turn_policy.make_setup_goals ~spa:4 ();
       foes = [ dewgong ];
       badge_speed_mult = 1.1;
     }
   in
-  let budget = { Fight_budget.empty with full_restore = 1; x_special = 4 } in
+  let budget = Fight_budget.make ~full_restore:1 ~x_special:4 () in
   let st = Turn_policy.start ~budget () in
   (* reserve = min(120, 30 + 3*10) = 60. At 90 HP -> use x-special directly! *)
   let _, d1 =
@@ -232,7 +216,7 @@ let test_reserve_heal_and_setup () =
   (* Against Machamp (D=75, mean=40, reserve=120) at 80 HP with FR budget 0 -> drops setup! *)
   let p_m = { policy with foes = [ machamp ] } in
   let st_no_fr =
-    Turn_policy.start ~budget:{ Fight_budget.empty with x_special = 4 } ()
+    Turn_policy.start ~budget:(Fight_budget.make ~x_special:4 ()) ()
   in
   let _, d3 =
     Turn_policy.choose p_m ~bag:full_bag st_no_fr
@@ -243,7 +227,7 @@ let test_reserve_heal_and_setup () =
 let test_status_and_poison () =
   let policy =
     {
-      Turn_policy.goals = { base_goals with spa = 0; outspeed = false };
+      Turn_policy.goals = Turn_policy.make_setup_goals ();
       foes = [ dewgong ];
       badge_speed_mult = 1.1;
     }
@@ -272,7 +256,7 @@ let test_status_and_poison () =
 let test_escalation_guard () =
   let policy =
     {
-      Turn_policy.goals = { base_goals with spa = 0; outspeed = false };
+      Turn_policy.goals = Turn_policy.make_setup_goals ();
       foes = [ dewgong ];
       badge_speed_mult = 1.1;
     }
@@ -297,7 +281,8 @@ let test_special_foes () =
   let policy =
     {
       Turn_policy.goals =
-        { base_goals with spa = 2; outspeed = true; guard_accuracy = true };
+        Turn_policy.make_setup_goals ~spa:2 ~outspeed:true ~guard_accuracy:true
+          ();
       foes = [ onix_roar; cloyster; pidgeot ];
       badge_speed_mult = 1.1;
     }
