@@ -868,6 +868,8 @@ description and guide prose (R25). Three things follow:
   origin/main...<tip> -- '*.mli'` shows whether signatures or only docs moved; a hunk that
   changes only comment lines, `notes` or `why` needs a contract change in the same PR to justify
   it; the PR body is read against `gh api --paginate "repos/dayfine/GamePilot/pulls/<N>/files"`.
+  Lint: `dev/review/pr_shape.sh` (the Review tools check enforces R36.3's opening sentence and
+  non-empty `## Why`, `## How`, `## Tested` sections in order).
 
 ## From the session of 2026-12-09 (reader test images, PR size)
 
