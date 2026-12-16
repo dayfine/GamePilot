@@ -115,8 +115,9 @@ let turns_away_and_back _ =
   assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 6000 ]));
   let xs = List.map (fun s -> s.stick_x) (sent ()) in
   assert_bool "a batch turned left" (List.exists (fun x -> x < -0.3) xs);
+  (* Back by heading for the line's point 3 s on: a slight turn. *)
   assert_bool "a batch turned right, back to the line"
-    (List.exists (fun x -> x > 0.2) xs);
+    (List.exists (fun x -> x > 0.1) xs);
   assert_that
     (List.nth xs (List.length xs - 1))
     (equal_to ~printer:string_of_float 0.);

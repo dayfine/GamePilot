@@ -77,6 +77,7 @@ type track = {
   was : float * float;
       (** where it stood [was_ms] ago, to measure that speed *)
   was_ms : float;
+  timed : bool;  (** whether that speed has been measured yet *)
 }
 
 type t = {
@@ -151,12 +152,14 @@ let seen_again track ~along ~across =
   else
     let per_s d = clamp ~most:max_speed (d /. track.was_ms *. ms_per_s) in
     let va, vc = track.moving and wa, wc = track.was in
-    let half v w = (v +. w) /. 2. in
+    (* The first measure whole, the later ones averaged in. *)
+    let mix v w = if track.timed then (v +. w) /. 2. else w in
     {
       seen with
-      moving = (half va (per_s (along -. wa)), half vc (per_s (across -. wc)));
+      moving = (mix va (per_s (along -. wa)), mix vc (per_s (across -. wc)));
       was = (along, across);
       was_ms = 0.;
+      timed = true;
     }
 
 let seen t pokemon =
@@ -178,6 +181,7 @@ let seen t pokemon =
             moving = (0., 0.);
             was = (along, across);
             was_ms = 0.;
+            timed = false;
           }
           :: fresh )
   in
@@ -209,9 +213,13 @@ let look_ahead = 3.
    is known only along its line, and rocks stand beside it. *)
 let max_off = 3.
 
-(* The nearest the path turned by [deg] comes to a track within the horizon,
-   the track moving on at its own speed. *)
-let miss t deg track =
+(* A Pokémon passed this wide does not see the player as often. *)
+let wide_pass = 2.
+
+(* Where the path turned by [deg] comes nearest a track within the horizon,
+   the track moving on at its own speed: the track from the walk then, along
+   and across the line. *)
+let nearest_pass t deg track =
   let a = radians deg in
   let va, vc = track.moving in
   let ra = track.along -. t.gone and rc = track.across -. t.off_line in
@@ -222,13 +230,35 @@ let miss t deg track =
     if speed2 <= 0. then 0.
     else Float.max 0. (Float.min horizon (closing /. speed2))
   in
-  Float.hypot (ra -. (da *. at)) (rc -. (dc *. at))
+  (ra -. (da *. at), rc -. (dc *. at))
+
+let miss t deg track =
+  let along, across = nearest_pass t deg track in
+  Float.hypot along across
 
 let clearance t deg =
   List.fold_left
     (fun least track ->
       if confirmed track then Float.min least (miss t deg track) else least)
     Float.infinity t.tracks
+
+(* A track slower than this stands. *)
+let walking = 0.2
+
+(* Whether the path turned by [deg] passes in front of a walking track, the
+   track coming on at the walk as they pass: it is let by instead, the walk
+   going round behind it. *)
+let crosses_in_front t deg track =
+  let va, vc = track.moving in
+  let along, across = nearest_pass t deg track in
+  Float.hypot va vc >= walking
+  && Float.hypot along across < reach
+  && (along *. va) +. (across *. vc) < 0.
+
+let in_front t deg =
+  List.exists
+    (fun track -> confirmed track && crosses_in_front t deg track)
+    t.tracks
 
 (* The turn that heads for the line's point [look_ahead] on, and for the leg's
    end point once that is nearer: a detour ends where the leg does, not past
@@ -250,8 +280,9 @@ let candidates =
     ((2 * max_turn_steps) + 1)
     (fun i -> turn_step_deg *. float_of_int (i - max_turn_steps))
 
-(* Changing sides costs this many degrees: a Pokémon dead ahead is passed on
-   the side first chosen. *)
+(* Changing sides costs as many degrees as the turn held, this many at most: a
+   Pokémon dead ahead is passed on the side first chosen, and a slight turn
+   that only widened a pass does not choose the side. *)
 let switch_cost = 25.
 
 (* A turn may not take the walk past [max_off] within the next second. *)
@@ -259,17 +290,20 @@ let allowed t deg =
   Float.abs (t.off_line +. sin (radians deg)) < max_off
   || deg *. t.off_line <= 0.
 
-(* A Pokémon passed this wide does not see the player as often; nearer than
-   that costs up to [narrow_cost] degrees of turn. *)
-let wide = 2.
+(* A pass nearer than {!wide_pass} costs up to [narrow_cost] degrees of turn,
+   one in front of a walking Pokémon [front_cost]. *)
 let narrow_cost = 30.
+let front_cost = 40.
 
 let cost t ~goal deg =
   let room = clearance t deg in
   Float.abs (deg -. goal)
-  +. (if t.held *. deg < 0. then switch_cost else 0.)
+  +. (if t.held *. deg < 0. then Float.min switch_cost (Float.abs t.held)
+      else 0.)
+  +. (if in_front t deg then front_cost else 0.)
   +.
-  if room >= wide then 0. else narrow_cost *. (wide -. room) /. (wide -. berth)
+  if room >= wide_pass then 0.
+  else narrow_cost *. (wide_pass -. room) /. (wide_pass -. berth)
 
 (* The clear turn nearest the way back to the line; with none clear, the one
    that passes widest. *)
@@ -296,7 +330,10 @@ let turn t _pokemon =
   else
     let back = to_line t in
     if Float.abs t.off_line <= on_line_within then 0.
-    else turn_step_deg *. Float.round (back /. turn_step_deg)
+    else
+      (* One step at least: the last of the way back is not rounded away. *)
+      let steps = Float.round (back /. turn_step_deg) in
+      turn_step_deg *. if steps = 0. then Float.copy_sign 1. back else steps
 
 (* The turn that passes one Pokémon ahead by {!berth}. *)
 let clear_of p =
@@ -314,6 +351,7 @@ let clear_of p =
               unseen_ms = 0.;
               moving = (0., 0.);
               was = (p.ahead, p.side);
+              timed = false;
               was_ms = 0.;
             };
           ];
