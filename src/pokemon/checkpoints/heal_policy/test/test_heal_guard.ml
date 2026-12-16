@@ -173,6 +173,23 @@ let test_no_hp_read _ =
   assert_that v.recent (equal_to [ Heal_guard.Healed ]);
   assert_that v.last_hit (float_opt None)
 
+(* An impossible 0.00 HP read at an action menu (a standing lead has HP > 0)
+   is ignored like an unread HP: it does not poison last_hit or heal on that
+   turn or on the next turn when HP reads normally again. *)
+let test_zero_hp_does_not_poison _ =
+  let h = play [ (Attack, 70.); (Heal 0, 85.) ] in
+  let h = Hit_history.menu (Hit_history.acted h Attack) ~hp:(Some 0.) in
+  let v_zero = view_of h in
+  assert_that v_zero.last_hit (float_opt (Some 30.));
+  assert_that v_zero.heal (float_opt (Some 45.));
+  assert_that v_zero.recent (equal_to [ Heal_guard.Attacked; Healed; Attacked ]);
+  let h = Hit_history.menu (Hit_history.acted h Attack) ~hp:(Some 46.) in
+  let v_next = view_of h in
+  assert_that v_next.last_hit (float_opt (Some 30.));
+  assert_that v_next.heal (float_opt (Some 45.));
+  let h = Hit_history.menu (Hit_history.acted h Attack) ~hp:(Some 26.) in
+  assert_that (view_of h).last_hit (float_opt (Some 20.))
+
 let () =
   run_test_tt_main
     ("heal guard"
@@ -196,4 +213,6 @@ let () =
            "a gain of 0 or less is not kept" >:: test_no_gain_not_kept;
            "a gain is fixed when measured" >:: test_gain_fixed_when_measured;
            "an unread HP breaks the measure" >:: test_unread_breaks_measure;
+           "an impossible 0 HP read does not poison history"
+           >:: test_zero_hp_does_not_poison;
          ])

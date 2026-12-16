@@ -481,15 +481,16 @@ let with_bar ~read ~hp ~max_hp (m : Effects.measurements) =
    the bar ([n] of [slide_in + 1] of the HP), as the card slides in. *)
 let turn_frames = 400
 
-let run_hp_battle ?(unread_below = 0.) ?(hits = []) ?(slide_in = 0) ~max_hp
-    ~start ~hit ~heal ~wins rules =
+let run_hp_battle ?(unread_below = 0.) ?(hits = []) ?(slide_in = 0)
+    ?(zero_menus = []) ~max_hp ~start ~hit ~heal ~wins rules =
   let state = ref `Battle_menu and menu_cursor = ref 0 and bag_row = ref 0 in
   let hp = ref start and attacks = ref 0 and actions = ref [] in
   let lines = ref [] and turn_reads = ref 0 and foe_turns = ref 0 in
-  let menu_frames = ref 0 and on_menu = ref false in
+  let menu_frames = ref 0 and on_menu = ref false and menu_num = ref 1 in
   let foe_turn ~next =
     let hit = Option.value ~default:hit (List.nth_opt hits !foe_turns) in
     incr foe_turns;
+    incr menu_num;
     hp := !hp -. hit;
     menu_cursor := 0;
     if !hp <= 0. then (
@@ -521,7 +522,8 @@ let run_hp_battle ?(unread_below = 0.) ?(hits = []) ?(slide_in = 0) ~max_hp
   let shown_hp () =
     if not !on_menu then menu_frames := 0;
     incr menu_frames;
-    if !menu_frames > slide_in then !hp
+    if List.mem !menu_num zero_menus then 0.
+    else if !menu_frames > slide_in then !hp
     else !hp *. float_of_int !menu_frames /. float_of_int (slide_in + 1)
   in
   let current_frame () =
@@ -661,6 +663,50 @@ let test_bar_read_once_slid_in _ =
   in
   assert_that actions (actions_are unslid);
   assert_that actions (actions_are "AAHAHA");
+  assert_that (String.concat "\n" lines) (not_ (contains_substring "held back"))
+
+(* Every action menu logs the HP read, even when no heal is used or held back. *)
+let test_menu_hp_logged_every_menu _ =
+  let actions, lines =
+    run_hp_battle ~max_hp:100. ~start:100. ~hit:20. ~heal:60. ~wins:3
+      (potion_below 50)
+  in
+  let hp_lines =
+    List.filter
+      (fun l -> String.starts_with ~prefix:"SV battle: action menu HP " l)
+      lines
+  in
+  assert_that actions (actions_are "AAA");
+  assert_that hp_lines
+    (equal_to
+       [
+         "SV battle: action menu HP 1.00";
+         "SV battle: action menu HP 0.80";
+         "SV battle: action menu HP 0.60";
+       ])
+
+(* A 0.00 HP bar read at an action menu (e.g. covered card) is logged as unread
+   and does not poison the heal guard on that menu or the following menu. *)
+let test_zero_hp_menu_does_not_poison_guard _ =
+  let actions, lines =
+    run_hp_battle ~zero_menus:[ 3 ] ~max_hp:100. ~start:100. ~hit:25. ~heal:60.
+      ~wins:4 (potion_below 60)
+  in
+  let hp_lines =
+    List.filter
+      (fun l -> String.starts_with ~prefix:"SV battle: action menu HP " l)
+      lines
+  in
+  assert_that actions (actions_are "AAAHA");
+  assert_that hp_lines
+    (equal_to
+       [
+         "SV battle: action menu HP 1.00";
+         "SV battle: action menu HP 0.75";
+         "SV battle: action menu HP unread";
+         "SV battle: action menu HP 0.25";
+         "SV battle: action menu HP 0.60";
+       ]);
   assert_that (String.concat "\n" lines) (not_ (contains_substring "held back"))
 
 (* A rule by item kind is not found in SV's Bag yet: it drops without opening
@@ -1327,6 +1373,10 @@ let () =
            >:: test_heal_measured_at_no_gain;
            "guards: the HP bar read once it has slid in"
            >:: test_bar_read_once_slid_in;
+           "guards: every action menu logs the HP read"
+           >:: test_menu_hp_logged_every_menu;
+           "guards: a 0.00 HP bar read does not poison the guard"
+           >:: test_zero_hp_menu_does_not_poison_guard;
            "ignores overworld false positive before first menu"
            >:: test_ignores_overworld_before_first_menu;
            "backs out of an open move list"

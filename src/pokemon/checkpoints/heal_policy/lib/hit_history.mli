@@ -20,11 +20,9 @@ val acted : t -> action -> t
 (** The lead did [action] this turn; measured at the next {!menu}. *)
 
 val menu : t -> hp:float option -> t
-(** An action menu, with the lead's HP when read: the turn acted on since the
-    last menu is measured and kept. A menu with no action since the last (a move
-    refused, an item not used) is the same turn: nothing is measured. An unread
-    HP measures nothing, and the next turn is not measured from an older read.
-*)
+(** An action menu with the lead's HP when read: measures the turn since the
+    last menu. A menu with no action since the last measures nothing; an unread
+    or non-positive HP measures nothing and clears the saved HP. *)
 
 val lead_changed : t -> t
 (** Another battler is out (sent in, switched): {!start} again. *)
