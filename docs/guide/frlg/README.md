@@ -10,7 +10,7 @@ Programs for Pokémon FireRed and LeafGreen on mGBA and the Switch (NSO GBA app)
 | [Sevii Story](sevii_story.md) | `frlg.sevii_story` | mGBA, the Switch | Plays the Sevii Islands story after the Cinnabar Gym. |
 | [Mail Glitch](mail_glitch.md) | `frlg.mail_glitch` | mGBA, the Switch | Turns on the Mail Glitch against Lea & Jed on Route 16 and copies one item with it. |
 | [ACE Setup](ace_setup.md) | `frlg.ace_setup` | mGBA | Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box 3 slot 1. |
-| [ACE](ace.md) | `frlg.ace` | mGBA | Runs code typed as PC box names through species 0x0351: 999 of an item in the PC, some of them to the bag. |
+| [ACE](ace.md) | `frlg.ace` | mGBA, the Switch | Runs code typed as PC box names through species 0x0351: 999 of an item in the PC, some of them to the bag. |
 | [Supplies](supplies.md) | `frlg.supplies` | mGBA, the Switch | Stocks what other programs use up: Retro Mail and Super Repels, and battle medicine for legendary catches. |
 | [Team Training](team_training.md) | `frlg.team_training` | mGBA, the Switch | Copies Rare Candies with the Mail Glitch to level the team. |
 | [Catcher Prep](catcher_prep.md) | `frlg.catcher_prep` | mGBA, the Switch | Catches Paras and levels it into a Spore Parasect for wild hunts. |

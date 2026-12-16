@@ -129,7 +129,7 @@ let ace =
     ~description:
       "Runs code typed as PC box names through species 0x0351: 999 of an item \
        in the PC, some of them to the bag."
-    ~dir:"ace" ~backends:[ Mgba ] ~options:ace_options ()
+    ~dir:"ace" ~backends:[ Mgba; Switch ] ~options:ace_options ()
 
 let supplies_options = Frlg_supplies_options.options @ [ fly_slot_option ]
 
