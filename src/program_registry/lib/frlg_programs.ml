@@ -112,6 +112,7 @@ let ace_options : Run_options.declared list =
             "rare-candy";
             "metal-coat";
             "kings-rock";
+            "sun-stone";
           ];
       presence = Required;
       doc = "the item the code makes, 999 of it in the PC's item storage";
