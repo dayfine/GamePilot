@@ -802,6 +802,21 @@ let test_rng_party_room_and_needs () =
   let gift_needs =
     Result.get_ok (Plan_needs.needs stocks ~before:None gift_plan)
   in
+  let take_plan =
+    decode "take"
+      {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+         "checkpoint": {"id": "take", "title": "Day Care take-back",
+           "events": [
+             {"id": "t", "kind": "game_action", "action": "daycare_take",
+              "args": {"species": "scyther", "last": true}},
+             {"id": "d", "kind": "game_action", "action": "pc_deposit",
+              "args": {"species": ["scyther"]}}]},
+         "execution": {"menu": "full"}}|}
+  in
+  let take_room = chain_need [ take_plan ] in
+  check "daycare_take needs 1 free slot" (Party_room.free_needed take_room = 1);
+  check "daycare_take joins scyther"
+    (List.map fst take_room.joins = [ "scyther" ]);
   check "gift_rng Plan_needs requires no start member" (gift_needs = []);
   let withdraw_plan =
     decode "withdraw"

@@ -119,7 +119,8 @@ let action_effect ~where action args =
     | "roamer_catch", _ -> map of_roamer_catch (A.Roamer_catch_plan.decode args)
     (* Its species is the gift's, read for the fossil: no member used. *)
     | "revive_fossil", _ -> Ok no_effect
-    | "gift_rng", _ ->
+    (* A gift, or a member taken back from the Day Care, joins the party. *)
+    | "gift_rng", _ | "daycare_take", _ ->
         let decode ~where a = Json_field.string ~where "species" a in
         map
           (fun s -> { no_effect with eff_joined = [ s ] })
