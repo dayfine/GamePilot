@@ -750,3 +750,16 @@
   gamepilot.switch
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_meadow_pokemon_perception)
+ (modules test_meadow_pokemon_perception)
+ (deps
+  (glob_files fixtures/meadow-pokemon-perception.*))
+ (libraries
+  ounit2
+  yojson
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
