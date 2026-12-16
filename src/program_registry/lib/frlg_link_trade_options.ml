@@ -1,31 +1,7 @@
 open Descriptor
 
-let min_party_slot = 1
-let max_party_slot = 6
 let console_count = 2
-
-let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared
-    =
-  { key; value; presence; doc }
-
-let options : Run_options.declared list =
-  [
-    opt "pairs" Text
-      "comma-separated left:right party slot pairs (1-6), e.g. 1:1,2:2";
-    opt "slots" Text
-      "comma-separated left party slots (1-6) for cyclic touch-trade, e.g. \
-       1,2,3,4,5";
-    opt ~presence:(Default "1") "receiver_slot"
-      (Int_range (min_party_slot, max_party_slot))
-      "right party slot (1-6) holding the fodder Pokemon in cyclic touch-trade";
-    opt ~presence:(Default "false") "touch_trade"
-      (One_of [ "true"; "false" ])
-      "true: return every traded Pokemon to its owner (cyclic k+1 with slots, \
-       or round-trip with pairs)";
-    opt ~presence:(Default "true") "allow_evolution"
-      (One_of [ "true"; "false" ])
-      "true: let trade evolutions finish; false: press B to cancel evolution";
-  ]
+let options = Frlg_actions.Link_trade_options.decls
 
 let program ~game =
   Descriptor.make ~id:"frlg.link_trade" ~game ~name:"Link Trade"
