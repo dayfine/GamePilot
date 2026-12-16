@@ -1,11 +1,13 @@
-(** Reader: wild Pokémon of the herd's colour (Girafarig, Raichu, Pawmo: orange
-    to yellow) standing on Area Zero's grass, seen from the overworld camera.
-    GamePilot's own; the fork uses a trained object detector there.
+(** Reader: wild Pokémon of the herd's colour (Girafarig's yellow) standing on
+    Area Zero's grass, seen from the overworld camera. GamePilot's own; the fork
+    uses a trained object detector there.
 
-    Not found: dark or pale Pokémon (Corviknight, Venomoth, Chansey) and far
-    ones under 100 pixels. A companion standing beside the player can read as
-    one, so a caller acts on sightings while running, when companions trail out
-    of view. *)
+    The colour range leaves out Scarlet's uniform orange, so the player and the
+    friends who walk along do not read, and a Pokémon dead ahead, which shows
+    beside the player's own figure, does.
+
+    Not found: dark or pale Pokémon (Corviknight, Venomoth, Chansey), the red
+    orange ones (Raichu), and far ones under 100 pixels. *)
 
 type sighting = {
   x : float;
@@ -21,9 +23,19 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 
 val sightings : Effects.measurements -> sighting list
 (** The Pokémon in view, nearest (lowest on screen) first: the probe's blobs
-    ringed by grass, outside the player's own place at screen centre, the
-    minimap, a subtitle's name bar and the frame's bottom rows. None when the
-    probe is missing. *)
+    ringed by grass, outside the minimap, a subtitle's name bar and the bottom
+    rows' prompts. None when the probe is missing. *)
 
 val feet : sighting -> float * float
 (** Where the Pokémon stands: its box's bottom centre. *)
+
+val on_ground : Wire.Blob_find.blob -> bool
+(** Whether a blob lies where a wild Pokémon can show: outside the minimap, a
+    subtitle's name bar, and not starting in the bottom rows. *)
+
+val is_pokemon : Wire.Blob_find.blob -> bool
+(** Whether a blob of the herd probe reads as a wild Pokémon: ringed by grass,
+    not a bar, and {!on_ground}. *)
+
+val sighting_of : Wire.Blob_find.blob -> sighting
+(** A blob's box as a sighting. *)
