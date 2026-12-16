@@ -86,19 +86,16 @@ let fix_place steps ~name (g : R.t) ~prior ~radius =
       }
       ~prior ~radius
 
-let walk_in steps ~name ~by ~until ~wild (a : R.approach) () =
-  let ended = ref Goal_walk.Ran_out in
-  Dodge_sticks.play
-    (straight_steps steps ~name ~by ~until ~wild ~keyframe:a.gate ended)
-    ~gap:true ~keyframe:a.gate
-    [ forward a.walk_in_ms ]
+let walk_in steps ~name ~by ~until ~wild ~hold_ms =
+  Result.map ignore (run_straight steps ~name ~by ~until ~wild ~hold_ms)
 
 let approach_steps steps ~name ~by ~until ~wild (a : R.approach) :
     Goal_approach.game_steps =
   {
     read_hits = fresh_hits steps { G.references = a.look; frames = 1 };
+    read_gate = fresh_hits steps { a.gate with frames = 1 };
     turn = turn_camera steps;
-    walk_in = walk_in steps ~name ~by ~until ~wild a;
+    walk_in = walk_in steps ~name ~by ~until ~wild;
     failed = W.failed ~name;
     log = W.log steps ~name;
   }

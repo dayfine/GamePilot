@@ -72,15 +72,15 @@ let fresh_hits (run : Run.run) gate () =
   Run.wait run Sv_rules.Keyframe_steer.reading_lag_ms;
   Run.read_fresh run gate
 
-let walk_in run (a : R.approach) () =
-  Result.map ignore (run_straight ~keyframe:a.gate run ~hold_ms:a.walk_in_ms)
+let walk_in run ~hold_ms = Result.map ignore (run_straight run ~hold_ms)
 
 let approach_steps run (a : R.approach) : Sv_walk.Goal_approach.game_steps =
   let look = { Sv_rules.Keyframe_gate.references = a.look; frames = 1 } in
   {
     read_hits = fresh_hits run look;
+    read_gate = fresh_hits run { a.gate with frames = 1 };
     turn = Run.turn run;
-    walk_in = walk_in run a;
+    walk_in = walk_in run;
     failed;
     log = ignore;
   }
