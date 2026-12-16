@@ -98,5 +98,24 @@ val keep :
 (** Writes the save's dex files from a census's entries: what it has
     ({!Dex_have}) and its living dex ({!store}). *)
 
+val of_json : where:string -> Yojson.Safe.t -> (t, string) result
+(** A file's living dex ({!to_json}'s inverse); [where] prefixes errors. *)
+
+val load : ?dir:string -> Census_cache.save -> (t option, string) result
+(** The save's file, [None] when it has none. *)
+
+val write : ?dir:string -> Census_cache.save -> t -> (unit, string) result
+(** Writes the save's file as it is, its folder made if missing. *)
+
+val waits :
+  (string * string) list ->
+  string ->
+  string option ->
+  bool option ->
+  string option
+(** [waits trades species there shiny]: {!link_trade} when the slot of [species]
+    holds the stage before its trade evolution ([trades], {!trade_steps}), not
+    known to be plain; else [None]. *)
+
 val mark_stale : ?dir:string -> Census_cache.save -> (unit, string) result
 (** Sets the save's file's [stale_since] to now, when it has a file. *)

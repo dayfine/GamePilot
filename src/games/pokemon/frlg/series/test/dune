@@ -111,3 +111,15 @@
   gamepilot.frlg_series
   gamepilot.frlg_actions
   gamepilot.frlg_checkpoints))
+
+(test
+ (name test_living_dex_deposits)
+ (modules test_living_dex_deposits)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.frlg_series
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints))
