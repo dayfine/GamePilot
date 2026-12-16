@@ -205,7 +205,56 @@ What the recordings lack today: runs save about one frame per second and the ale
 0.7 s, so most alerts in runs were never recorded. A run needs to keep the last few seconds at
 10 frames per second, with the reader values, and write them out on a battle, an alert or a fall.
 
-## 6. Open questions
+### What the evaluation adds next
+
+Run 99.32 with the disc planner (2026-12-15) logged PASS while it ended wedged in a rock corner by
+the cliff, and the simulator scored it well because its sightings are exact. Both hide the failures
+seen on the console. The evaluation changes so that a number cannot look better than the run was:
+
+- **A leg passes on where it ends, not on its clock.** Every route leg names its waypoint frame
+  (from the hand drive); the run's last frame of the leg is scored against it (far-band yaw
+  difference and landmark positions) and a wedge (no ground motion for 1 s) fails the leg. A run
+  that logs PASS but misses its waypoint is a fail in every table.
+- **Sensors in the simulator are as bad as the real ones.** Range error grows with the square of
+  distance (a 10 pixel feet error is 0.4 s at 8 s), sightings drop out, false blobs appear, and
+  readings arrive a frame late. Each scene runs with and without this noise; bars are on the noisy
+  run.
+- **Scenario families, not single scenes.** Pinch (two standing, a gap), wall (no gap), crossing
+  walker, head-on walker, chaser from the side and from behind, slab or rock beside the line, slope,
+  and teleport (the player moved 1-3 s mid-leg, as a battle does). Each family is swept over its
+  parameters and seeds.
+- **Metrics beyond pass rate**, all in the simulator summary and in the console run report:
+  minimum clearance (5th percentile), time to goal against the straight line (target 1.5x), degrees
+  turned and side switches per run, distance of the nearest Pokémon at the first turn, stops,
+  wedges, distance from the waypoint at the leg's end.
+- **Closed loop gates, open loop warns.** The simulator runs the real planner in closed loop and
+  carries the bars. Replay of recorded sightings through the tracker and planner is a smoke test:
+  it flags a turn with the nearest track beyond 4 s, or a side opposite to the user's in the same
+  clip, but carries no bar.
+- **Every console run is graded by a script, not by eye.** One command takes a run folder and
+  prints battles with their cause, wedges, falls, turns, and the leg-end score above, and writes a
+  small sheet of the leg ends beside their waypoint frames.
+
+## 6. Next features (2026-12-15)
+
+From the console runs of plan 99.32 and a review of how robot and driving stacks navigate with
+simple sensing. In build order; each is proved in the simulator (with sensor noise) and on replayed
+frames before it runs on the console.
+
+| # | Feature | Why | Proof before the console |
+|---|---|---|---|
+| 1 | Track filter: a constant-velocity filter per track, noise growing with distance squared, a gate that widens with range; speed believed only above its own error | Far Pokémon get speeds from two noisy points and look like they walk at us: the early swerves | noisy scenes: degrees turned per run and nearest range at the first turn drop, passes hold |
+| 2 | Act on the closest approach: margin = contact + safety + k times the position error there; beyond about 2.5 s to contact, at most a 10 degree bias | No full detour for a Pokémon that cannot reach us soon | same |
+| 3 | Yaw compass and stall detector: a daemon probe matching the far band (no parallax) between frames, and the ground patch for moving or not | Turn rate is the biggest dead-reckoning error; a wedge is only found when the leg times out | replayed drives: compass yaw against landmark yaw within 2 degrees; real wedge logs trip within 1 s |
+| 4 | Terrain as obstacles: ground-grid cells that are not grass (rock, slab, rim) enter the disc planner | Run 99.32 detoured from a Pokémon into a rock corner | slab and rock scenes pass; no turn toward a rim |
+| 5 | Recovery ladder: back up and turn from the hazard side; jump or strafe; stop and look around to re-locate; fly or reload | Wedged runs end there today | wedge scenes and real wedge logs recover |
+| 6 | Speed in the plan: run, walk or stop, waiting at most 3 s; choose a gap and hold it | Pokémon on both sides leave no good heading at full speed | pinch and wall scenes pass |
+| 7 | Position fix on the area plane: a particle filter fed by stick time, the compass and landmark bearings | Legs end 2-3 s short or off the line; nothing corrects the pose | teleport scenes reach the goal; leg-end score on replayed runs |
+| 8 | Route graph and pure pursuit: steer at a point ahead on the route from the estimated pose; after a battle, re-locate and re-plan | Timed legs replay the wrong rows once displaced | teleport and battle-displacement scenes |
+| 9 | Track intent: patrolling, noticed, charging; a charger predicted as a pursuer; outrun a slower one, sidestep a faster one late | Charges after "!" are the battles left once sighting works | chaser scenes split by speed ratio |
+| 10 | Distance from feet row and box height combined by their errors; camera self-calibrated from standing tracks against our own motion | One range cue, fitted once, biased on slopes | range residual on logged tracks we ran at |
+
+## 7. Open questions
 
 - The fitted numbers per species (sight, cone, chase speed): the simulator's results rank planners
   but do not predict console rates until these come from clips.

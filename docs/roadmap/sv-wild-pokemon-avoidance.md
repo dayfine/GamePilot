@@ -39,6 +39,11 @@ State: **merged**, **draft** (a PR, held), **branch** (on `az-console`, no PR), 
 | E6 | Simulator that calls the real planner, agents fitted from clips | battle rate per planner with fitted numbers | offline (own planner, guessed numbers) |
 | E7 | Console A/B protocol: N runs of one leg with the feature on and off | a table with denominators in the PR that turns a feature on | todo |
 | E8 | A few clips as CI tests | reader and planner results pinned on them | todo |
+| E9 | Leg passes on its end: last frame of the leg scored against its waypoint frame (far-band yaw, landmarks); a 1 s wedge fails it | a run that ends in the rock corner (99.32, 2026-12-15) is a fail | todo |
+| E10 | Simulator sensor noise: range error growing with distance squared, dropouts, false blobs, one frame late; bars on the noisy run | noisy and clean results side by side per scene | now |
+| E11 | Scenario families swept over parameters and seeds: pinch, wall, crossing, head-on, chaser side and behind, rock or slab beside, slope, teleport | each family in the simulator summary | partly (4 new scenes) |
+| E12 | Metrics: clearance 5th percentile, time to goal against the straight line, degrees turned, side switches, range at first turn, stops, wedges, leg-end distance | printed by the simulator and by the run grader | now (simulator part) |
+| E13 | Run grader: one command per console run folder prints battles with causes, wedges, falls, turns, leg-end scores, and a small sheet of leg ends beside waypoints | used on every console run | todo |
 
 The tools go in `dev/eval/`, beside the route pace eval.
 
@@ -64,6 +69,10 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | W2 | Camera policy: one middle pitch for both ranges, or a glance | E2 at each pitch | todo |
 | W3 | Species numbers fitted from clips: sight range and cone, alert delay, chase speed | prediction error at 1 s and 2 s | todo (guesses in the simulator) |
 | W4 | Track state: unaware, alerted, chasing, left behind | alerts called against labelled alert events | todo |
+| W5 | Track filter: constant velocity per track, noise growing with distance squared, range-widening gate, speed trusted above its error | noisy scenes: fewer degrees turned, later first turn | now |
+| W6 | Yaw compass and stall detector (daemon probe on the far band and a ground patch) | replayed drives within 2 degrees; wedge logs trip within 1 s | todo |
+| W7 | Position fix on the area plane (particle filter: sticks, compass, landmark bearings) | teleport scenes; leg-end scores on replays | todo |
+| W8 | Range from feet row and box height combined; camera self-calibrated from standing tracks | range residual on logged tracks | todo |
 
 ### N. Planning
 
@@ -75,6 +84,12 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | N4 | Lane choice: pass the herd wide from first sight | simulator 23-45% on a timed line, 4-20% with a goal | offline |
 | N5 | Goal-seeking legs: a landmark's bearing or a pinned heading instead of a timed replay | 20.03's meadow leg reaches the stream without a replay | branch (`follow`, one landmark) |
 | N6 | One planner module, called by the walk, the replay and the simulator | the same numbers from all three on one clip | todo |
+| N7 | Disc planner: player and Pokémon as discs, 2 s horizon, margin about 2.5 player widths, nearest clear heading back to the line | simulator gate; gap and wall scenes with noticing off 44 and 43 of 50 | branch (2026-12-15) |
+| N8 | Act on closest approach; beyond about 2.5 s to contact only a 10 degree bias | noisy scenes | now |
+| N9 | Terrain as obstacles from the ground grid | slab and rock scenes | todo |
+| N10 | Speed choice (run, walk, stop, at most 3 s) and a held gap | pinch and wall scenes | todo |
+| N11 | Route graph and pure pursuit on the estimated pose; re-plan after displacement | teleport scenes | todo (needs W7) |
+| N12 | Track intent (patrol, noticed, charging) and evasion by speed ratio | chaser scenes | todo |
 
 ### C. Control
 
@@ -84,6 +99,7 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | C2 | Reads wait out the plan's own camera swings; no standing step | no stop in a leg after its first seconds | branch |
 | C3 | Delay from decision to stick, measured | a number per console | todo |
 | C4 | Pinned on a rock or a fence is noticed and left within a second | no battle on a pinned player (4 in E3) | todo |
+| C5 | Recovery ladder: back up and turn from the hazard, jump or strafe, stop and re-locate, fly or reload | wedge scenes and wedge logs | todo (needs W6) |
 
 ### R. Recovery
 
