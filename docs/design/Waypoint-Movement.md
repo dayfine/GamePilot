@@ -111,10 +111,11 @@ and destination list, comes with the first program that flies.
   the frame against the reference, and the player is the match's offset plus the centre. That
   reader is being built in its own PR; its output is a `Stick_walk.Map_leg.point` in the
   reference's pixels.
-- **Heading**: `Camera_turn.face ~heading_deg` already turns the camera to a compass heading,
-  degrees clockwise from north, the same convention as `Map_leg.bearing`. So a planned
-  `Walk { heading; hold_ms }` is `face ~heading_deg:heading` then the stick held forward for
-  `hold_ms`.
+- **Heading**: when the minimap's N reads, a planned `Walk { heading; hold_ms }` points the left
+  stick at `heading - camera` clockwise of the camera's forward (`Camera_stick`) without turning
+  the camera; when N does not read, it falls back to `Camera_turn.face ~heading_deg:heading` then
+  the stick held straight forward (`stick_deg = 0`). Step-asides (`Sidestep`, `Restart_step`) and
+  long dashes (`Long_dash`) steer the same way.
 - **Physics**: SV's walk, run and ride speeds in reference pixels a second, measured between two
   readable points.
 - **Stated start**: an SV route may set `"start": [x, y]`, its checkpoint's save spot. Before it

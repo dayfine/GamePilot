@@ -77,14 +77,6 @@ let dash_lead s ~hold_ms ~cooldown_ms =
     dash_press s ~hold_ms:(hold_ms - dash_lead_ms) ~cooldown_ms;
   ]
 
-let dash_forward submit ~hold_ms ~release_ms =
-  if hold_ms <= dash_lead_ms then
-    stick_with submit (0., 1.) ~hold_ms ~release_ms
-  else
-    Result.iter
-      (fun up -> submit (dash_lead up ~hold_ms ~cooldown_ms:release_ms))
-      (Wire.stick 0. 1.)
-
 let half_turn_deg = 180.
 let full_turn_deg = 360.
 
@@ -97,6 +89,14 @@ let relative_deg ~facing deg =
 let steer_stick deg =
   let r = deg *. Float.pi /. half_turn_deg in
   Wire.stick (Float.sin r) (Float.cos r)
+
+let dash_forward ?(stick_deg = 0.) submit ~hold_ms ~release_ms =
+  Result.iter
+    (fun s ->
+      if hold_ms <= dash_lead_ms then
+        submit [ dash_press ~click:false s ~hold_ms ~cooldown_ms:release_ms ]
+      else submit (dash_lead s ~hold_ms ~cooldown_ms:release_ms))
+    (steer_stick stick_deg)
 
 (* The last [hold_ms] of [steer]'s holds: a resumed hold drops its start. *)
 let rec steer_tail steer ~skip_ms =

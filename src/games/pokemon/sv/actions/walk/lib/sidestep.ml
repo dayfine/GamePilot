@@ -1,6 +1,6 @@
 type game_steps = {
-  face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
-  walk_forward : hold_ms:int -> unit;
+  hold_toward :
+    heading_deg:float -> hold_ms:int -> (unit, Engine_run.Failure.cause) result;
   log : string -> unit;
 }
 
@@ -27,6 +27,4 @@ let step steps ~heading:h ~correction =
   steps.log
     (Printf.sprintf
        "the hold stopped short (a rock?); stepping aside to %.0f deg." side);
-  Result.map
-    (fun () -> steps.walk_forward ~hold_ms)
-    (steps.face ~heading_deg:side)
+  steps.hold_toward ~heading_deg:side ~hold_ms

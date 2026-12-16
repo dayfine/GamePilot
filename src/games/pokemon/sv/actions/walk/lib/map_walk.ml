@@ -27,8 +27,9 @@ type game_steps = {
   read_position :
     last:Leg.point option -> (Leg.point option, Engine_run.Failure.cause) result;
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
+  read_camera_heading : unit -> float option;
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
-  walk_forward : hold_ms:int -> int;
+  walk_forward : stick_deg:float -> hold_ms:int -> int;
   read_on_map :
     around:Leg.point * float -> (Leg.point, Engine_run.Failure.cause) result;
   wait_ms : int -> unit;
@@ -70,37 +71,35 @@ let with_heading_fallback steps ~name =
 
 let estimate_hold_ms = Hold_cap.estimate_hold_ms
 
+let hold_along steps ~name ~heading ~hold_ms =
+  Camera_stick.hold_toward ~read_camera_heading:steps.read_camera_heading
+    ~face:steps.face ~hold:steps.walk_forward ~log:(log steps ~name) ~heading
+    ~hold_ms
+
 (* The ms held: the whole hold, or up to the battle that cut it. *)
 let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction
     ~confirm ~reckoned =
   let label =
     if correction = 0 then "walk" else Printf.sprintf "correction %d" correction
   in
-  let planned_ms = hold_ms in
-  let hold_ms = min hold_ms (Hold_cap.cap_ms ~confirm ~reckoned) in
+  let cap = min hold_ms (Hold_cap.cap_ms ~confirm ~reckoned) in
   log steps ~name
     (Printf.sprintf "%s %s from %s -> %s, heading %.1f, %s." w.name label
        (Walk_reads.point_text pos)
        (Walk_reads.point_text (Some w.pin))
        heading
-       (Hold_cap.hold_text ~planned_ms hold_ms));
-  let* () = steps.face ~heading_deg:heading in
-  Ok (steps.walk_forward ~hold_ms)
+       (Hold_cap.hold_text ~planned_ms:hold_ms cap));
+  hold_along steps ~name ~heading ~hold_ms:cap
 
 let reads steps ~name : Walk_reads.game_steps =
-  {
-    read_position = steps.read_position;
-    read_on_map = steps.read_on_map;
-    wait_ms = steps.wait_ms;
-    log = log steps ~name;
-  }
+  let { read_position; read_on_map; wait_ms; _ } = steps in
+  { read_position; read_on_map; wait_ms; log = log steps ~name }
 
 let side_steps steps ~name : Sidestep.game_steps =
-  {
-    face = steps.face;
-    walk_forward = (fun ~hold_ms -> ignore (steps.walk_forward ~hold_ms : int));
-    log = log steps ~name;
-  }
+  let hold_toward ~heading_deg ~hold_ms =
+    Result.map ignore (hold_along steps ~name ~heading:heading_deg ~hold_ms)
+  in
+  { hold_toward; log = log steps ~name }
 
 let unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos =
   match (from, next_pos) with

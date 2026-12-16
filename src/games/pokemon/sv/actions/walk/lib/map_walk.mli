@@ -1,8 +1,8 @@
 (** Closed-loop waypoint walking for Scarlet and Violet overworld routes
     (docs/design/Waypoint-Movement.md). Uses {!Stick_walk.Map_leg} to plan each
-    leg from minimap position reads ({!Sv_readers.Minimap_position}), turns the
-    camera through {!Camera_turn.face}, and holds the left stick forward for the
-    planned duration. *)
+    leg from minimap position reads ({!Sv_readers.Minimap_position}), points the
+    left stick off the camera's heading ({!Camera_stick}) when the minimap's N
+    reads, and turns the camera through {!Camera_turn.face} otherwise. *)
 
 val walk_physics : Stick_walk.Move_physics.t
 (** On foot: 7.43 minimap px/s, the median measured; the reader repeats to ±1
@@ -45,14 +45,16 @@ type game_steps = {
           unreadable. *)
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
       (** What the screen shows between two moves of the walk. *)
+  read_camera_heading : unit -> float option;
+      (** The camera's compass heading from the minimap's N; [None] when the N
+          does not read. *)
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
       (** Turn the camera to a compass heading in degrees clockwise from north.
       *)
-  walk_forward : hold_ms:int -> int;
-      (** Hold the left stick forward for [hold_ms]; the ride's ms for the
-          distance covered before the overworld went (a [dash_from_px] dash
-          converts its own, {!Long_dash}); on foot the hold runs blind and
-          returns [hold_ms], an upper bound. *)
+  walk_forward : stick_deg:float -> hold_ms:int -> int;
+      (** Hold the left stick [stick_deg] clockwise of the camera's forward for
+          [hold_ms]; the ride's ms for the distance covered before the overworld
+          went ({!Long_dash} converts a dash's), or [hold_ms] on foot. *)
   read_on_map :
     around:Stick_walk.Map_leg.point * float ->
     (Stick_walk.Map_leg.point, Engine_run.Failure.cause) result;

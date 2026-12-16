@@ -13,12 +13,24 @@ module Walk = Sv_rules.Walk_args
 
 let ( let* ) = Result.bind
 let walk_release_ms = 400
+let half_turn_deg = 180.
+let rad_per_deg = Float.pi /. half_turn_deg
 
-let send_forward ?(by = Walk.On_foot) submit ~hold_ms =
+let stick_tilt ~tilt stick_deg =
+  let a = stick_deg *. rad_per_deg in
+  (tilt *. Float.sin a, tilt *. Float.cos a)
+
+let send_at ~by ~stick_deg submit ~hold_ms =
   if hold_ms <= 0 then ()
   else if by = Walk.Ride_dash then
-    Input.dash_forward submit ~hold_ms ~release_ms:walk_release_ms
-  else Input.stick_with submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
+    Input.dash_forward ~stick_deg submit ~hold_ms ~release_ms:walk_release_ms
+  else
+    Input.stick_with submit
+      (stick_tilt ~tilt:1. stick_deg)
+      ~hold_ms ~release_ms:walk_release_ms
+
+let send_forward ?(by = Walk.On_foot) submit ~hold_ms =
+  send_at ~by ~stick_deg:0. submit ~hold_ms
 
 let max_resumes = 3
 
@@ -40,8 +52,8 @@ let cut_after ~race ~now ~send ~hold_ms =
   if !stopped then Some (int_of_float (now () -. start)) else None
 
 (* Only a mounted hold races: on foot, doors and ladders hide the map. *)
-let hold_measured ~by ~race ~now ~submit ~hold_ms =
-  let send = send_forward ~by in
+let hold_measured ~by ~race ~now ~submit ~stick_deg ~hold_ms =
+  let send = send_at ~by ~stick_deg in
   if not (Walk.mounted by) then (
     send submit ~hold_ms;
     hold_ms)
@@ -50,17 +62,13 @@ let hold_measured ~by ~race ~now ~submit ~hold_ms =
     | Some held_ms -> min held_ms hold_ms
     | None -> hold_ms
 
-let half_turn_deg = 180.
-let rad_per_deg = Float.pi /. half_turn_deg
-
 (* A ride's hold at [tilt], [stick_deg] clockwise of the camera's forward,
    raced as a mounted {!hold_measured}. *)
 let ride_at_tilt ~tilt ~stick_deg ~race ~now ~hold_ms =
-  let a = stick_deg *. rad_per_deg in
   let send submit ~hold_ms =
     if hold_ms > 0 then
       Input.stick_with submit
-        (tilt *. Float.sin a, tilt *. Float.cos a)
+        (stick_tilt ~tilt stick_deg)
         ~hold_ms ~release_ms:walk_release_ms
   in
   match cut_after ~race ~now ~send ~hold_ms with
