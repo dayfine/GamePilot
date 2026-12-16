@@ -54,6 +54,8 @@
   test_daycare_step_route
   test_egg_iv_read
   test_egg_hatch_ride
+  test_egg_rng_plan
+  test_egg_miss_report
   test_egg_held_phase
   test_egg_calibration_refine
   test_static_rng
@@ -116,6 +118,8 @@
   test_daycare_step_route
   test_egg_iv_read
   test_egg_hatch_ride
+  test_egg_rng_plan
+  test_egg_miss_report
   test_egg_held_phase
   test_egg_calibration_refine
   test_static_rng
