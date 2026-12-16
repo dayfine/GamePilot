@@ -1,0 +1,4 @@
+(library
+ (name multi_console)
+ (public_name gamepilot.multi_console)
+ (libraries gamepilot.json_field gamepilot.repo_io unix threads.posix yojson))
