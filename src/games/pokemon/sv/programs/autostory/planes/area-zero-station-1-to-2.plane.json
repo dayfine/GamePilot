@@ -1,0 +1,304 @@
+{
+  "format": "gamepilot-sv-plane/1",
+  "id": "area-zero-station-1-to-2",
+  "unit": "seconds of running on foot",
+  "origin": "Station 1's door, facing out: +y is the camera's heading at the door pose, +x is to its right",
+  "source": "Measured from the 2026-12-15 Violet hand drive (padbridge area-zero-station-2-drive, frame-calibrated yaw) and runs 99.70 ext-a, 99.73 ext-c, 99.75 ext-e, 99.78 four-legs.",
+  "landmarks": [
+    {
+      "id": "big-tree",
+      "x": -23.7,
+      "y": 20.7,
+      "error": 0.8,
+      "note": "thick dark trunk, wide crown, on a ledge at the rim; pass with it on the LEFT"
+    },
+    {
+      "id": "rim-boulder",
+      "x": -14.4,
+      "y": 16.1,
+      "error": 1.5,
+      "note": "house-sized grey boulder at the rim; the drive stood 1 s in front of it"
+    },
+    {
+      "id": "station-2-huts",
+      "x": -79.6,
+      "y": 28.4,
+      "error": 2.1,
+      "note": "row of three white huts under the dark cliff; range from looming"
+    },
+    {
+      "id": "ledge-tree",
+      "x": -46.8,
+      "y": 19.2,
+      "error": 7.2,
+      "note": "bushy tree on a rim ledge; same tree at 115-128 s and 159 s is assumed"
+    },
+    {
+      "id": "boulder-pile",
+      "x": -22.8,
+      "y": 28.4,
+      "error": 9.4,
+      "note": "grey boulders at the cliff foot right of the big tree; two bearings only"
+    },
+    {
+      "id": "path-tree",
+      "x": -23.5,
+      "y": 26.0,
+      "error": 3.0,
+      "note": "tree right of the path after the big tree; from passage at 156 s, not triangula"
+    }
+  ],
+  "hazards": [
+    {
+      "id": "slab",
+      "kind": "rock",
+      "points": [
+        [-0.8, 9.1],
+        [-4.8, 14.1],
+        [-8.0, 16.5],
+        [-5.0, 18.5],
+        [1.0, 13.5],
+        [-0.8, 9.1]
+      ],
+      "note": "approx: the drive walks along its face, which is the lower-left edge here, drawn 0.9 s right of the driven path (unmeasured); ext-b n361, ext-d n392 hit it"
+    },
+    {
+      "id": "chasm-rim",
+      "kind": "drop",
+      "points": [
+        [-11.0, 11.5],
+        [-14.5, 14.3],
+        [-19.0, 17.0],
+        [-25.2, 18.7],
+        [-27.7, 20.2],
+        [-34.0, 20.0],
+        [-44.0, 17.0]
+      ],
+      "note": "approx: four-legs fell left of the big tree foot ~n590-613; white water below a"
+    },
+    {
+      "id": "big-tree-ledge",
+      "kind": "rock",
+      "points": [
+        [-26.2, 19.2],
+        [-24.2, 18.7],
+        [-22.7, 20.2],
+        [-24.7, 21.7],
+        [-26.2, 19.2]
+      ],
+      "note": "ext-a wedged in rock left of the big tree under its ledge, n468-523"
+    },
+    {
+      "id": "boulder-pile-rocks",
+      "kind": "rock",
+      "points": [
+        [-24.8, 26.4],
+        [-20.8, 26.4],
+        [-20.8, 30.4],
+        [-24.8, 30.4],
+        [-24.8, 26.4]
+      ],
+      "note": "ext-c n447+ ran into it; ext-e n452-484 crevice behind it; position +-9"
+    },
+    {
+      "id": "cliff-foot",
+      "kind": "wall",
+      "points": [
+        [-3.0, 20.5],
+        [-9.0, 24.0],
+        [-16.0, 28.5],
+        [-22.0, 32.0],
+        [-30.0, 30.5],
+        [-38.0, 30.0],
+        [-46.0, 30.0]
+      ],
+      "note": "approx: rock on the right of the drive frames at 115-172 s, foot not measured"
+    },
+    {
+      "id": "station-2-cliff",
+      "kind": "wall",
+      "points": [
+        [-82.6, 20.0],
+        [-83.1, 28.0],
+        [-82.6, 37.0]
+      ],
+      "note": "dark cliff behind the huts, drive 204-214 s; distance behind huts guessed"
+    }
+  ],
+  "waypoints": [
+    {
+      "id": "door",
+      "x": 0.0,
+      "y": 0.0,
+      "marks": "Station 1 door pose: stone apron, companions ahead, rope fence and rocks at the left edge",
+      "drive_s": 95.2
+    },
+    {
+      "id": "terrace-lawn",
+      "x": -1.5,
+      "y": 8.7,
+      "marks": "camera down on open lawn, grey rocks along the top-left (108 s); no far marks",
+      "drive_s": 107.2
+    },
+    {
+      "id": "slab-low-end",
+      "x": -3.8,
+      "y": 11.8,
+      "marks": "camera down, lawn only; with marks at 115 s: big tree at x 1000, ledge tree x 680, cliff arch right",
+      "drive_s": 111.1
+    },
+    {
+      "id": "at-rim-boulder",
+      "x": -13.2,
+      "y": 15.6,
+      "marks": "big grey boulder right ahead (x 1060), white water below left, big tree x 1048 above it (128.5 s)",
+      "drive_s": 127.1
+    },
+    {
+      "id": "big-tree-gap",
+      "x": -17.8,
+      "y": 22.5,
+      "marks": "big tree trunk at the left edge (x 270), path tree at x 1120, cliff on the right (150 s)",
+      "drive_s": 150.7
+    },
+    {
+      "id": "past-big-tree",
+      "x": -23.0,
+      "y": 25.0,
+      "marks": "camera down in the tree shadow; with marks at 159 s: waterfall x 110, ledge tree x 670, dark arch centre",
+      "drive_s": 156.5
+    },
+    {
+      "id": "lawn-before-dirt",
+      "x": -29.4,
+      "y": 26.6,
+      "marks": "camera down on lawn, pale dirt path at the top (x 1160 at 166 s), rocks top right",
+      "drive_s": 163.5
+    },
+    {
+      "id": "ramp-top",
+      "x": -45.5,
+      "y": 25.4,
+      "marks": "on the pale rocky ramp bending right, green lawn below right, dark cliffs ahead (188 s)",
+      "drive_s": 188.9
+    },
+    {
+      "id": "ramp-foot",
+      "x": -55.0,
+      "y": 28.3,
+      "marks": "rocky ramp foot: Station 2 huts ahead at x 860 over a lawn, dark cliff behind (197 s)",
+      "drive_s": 199.0
+    },
+    {
+      "id": "station-2-scene",
+      "x": -71.2,
+      "y": 29.3,
+      "marks": "Station 2 hut row at centre, 660 px wide, dark lawn, dark cliff behind (214 s); dialog starts",
+      "drive_s": 215.4
+    }
+  ],
+  "routes": [
+    {
+      "id": "station-1-to-2",
+      "waypoints": ["door", "terrace-lawn", "slab-low-end", "at-rim-boulder", "big-tree-gap", "past-big-tree", "lawn-before-dirt", "ramp-top", "ramp-foot", "station-2-scene"]
+    }
+  ],
+  "driven": [
+    [0.0, 0.0],
+    [-0.5, 0.9],
+    [-0.2, 1.3],
+    [-0.2, 2.3],
+    [-0.6, 3.2],
+    [-1.0, 4.1],
+    [-1.4, 4.9],
+    [-1.3, 5.9],
+    [-1.5, 6.7],
+    [-1.4, 7.7],
+    [-1.5, 8.7],
+    [-2.0, 9.6],
+    [-2.5, 10.4],
+    [-3.2, 11.1],
+    [-3.8, 11.9],
+    [-4.5, 12.6],
+    [-5.4, 13.1],
+    [-6.2, 13.7],
+    [-7.1, 14.2],
+    [-8.0, 14.6],
+    [-8.9, 15.0],
+    [-9.9, 14.7],
+    [-10.8, 14.4],
+    [-11.3, 14.4],
+    [-11.3, 15.2],
+    [-12.1, 15.5],
+    [-12.5, 15.3],
+    [-13.2, 15.6],
+    [-13.2, 16.4],
+    [-13.5, 17.3],
+    [-14.1, 18.1],
+    [-14.7, 18.8],
+    [-15.4, 19.6],
+    [-16.2, 20.2],
+    [-16.9, 20.2],
+    [-17.1, 21.1],
+    [-17.5, 22.1],
+    [-18.2, 22.7],
+    [-19.1, 23.1],
+    [-20.1, 23.4],
+    [-21.0, 23.8],
+    [-21.8, 24.4],
+    [-22.7, 24.9],
+    [-23.6, 25.2],
+    [-24.6, 25.2],
+    [-25.6, 25.3],
+    [-26.6, 25.4],
+    [-27.6, 25.5],
+    [-28.6, 25.7],
+    [-29.2, 26.4],
+    [-30.1, 26.2],
+    [-31.0, 26.5],
+    [-32.0, 26.5],
+    [-33.0, 26.4],
+    [-34.0, 26.3],
+    [-35.0, 26.1],
+    [-35.9, 26.1],
+    [-36.9, 26.3],
+    [-37.9, 26.2],
+    [-38.9, 26.1],
+    [-39.9, 26.0],
+    [-40.9, 26.0],
+    [-41.9, 25.9],
+    [-42.2, 25.9],
+    [-42.5, 25.9],
+    [-42.7, 25.8],
+    [-42.9, 25.7],
+    [-43.8, 25.5],
+    [-44.8, 25.4],
+    [-45.8, 25.5],
+    [-46.7, 25.8],
+    [-47.7, 26.0],
+    [-48.7, 26.2],
+    [-49.7, 26.3],
+    [-50.6, 26.5],
+    [-51.5, 26.9],
+    [-52.4, 27.4],
+    [-53.3, 27.7],
+    [-54.3, 28.1],
+    [-55.2, 28.2],
+    [-56.2, 28.1],
+    [-57.2, 28.1],
+    [-58.2, 28.2],
+    [-59.2, 28.4],
+    [-60.2, 28.5],
+    [-61.2, 28.6],
+    [-62.2, 28.7],
+    [-63.2, 28.8],
+    [-64.2, 28.9],
+    [-65.2, 29.0],
+    [-66.2, 29.0],
+    [-67.2, 29.1],
+    [-68.2, 29.1],
+    [-69.1, 29.2],
+    [-70.1, 29.2],
+    [-71.1, 29.2]
+  ]
+}
