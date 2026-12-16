@@ -6,11 +6,6 @@ for an egg (the held advance), the high half when the Day Care man hands it over
 advance). The program searches the seed table for the soonest pair that makes a shiny egg for your
 trainer IDs, then times each half from its own save.
 
-**Not runnable yet.** This page, the program's entry and its three plans come first; the `egg_rng`
-action that runs them (the prep walk, the held and pickup phases, the hatch ride) is ported from
-the fork in the PRs that follow. Until then a run stops at its first `egg_rng` event with
-`unknown_action`.
-
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
 <!-- /generated -->
@@ -23,6 +18,10 @@ Have the Bicycle registered on Select, two free party slots, and your options on
 and **Help** button mode. On the Switch, pass `--console ID` so the console's calibration applies.
 
 <!-- generated:needs -->
+- squirtle in the party (pc_deposit)
+- wooper in the party (pc_deposit)
+- squirtle holds no Mail (pc_deposit)
+- wooper holds no Mail (pc_deposit)
 <!-- /generated -->
 
 ## Running it
@@ -38,6 +37,10 @@ by the man once one has shown the held frame hit on the target seed.
 are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
 stops on a shiny, or as a failure when the hit is the target yet not shiny.
 
+`04-egg-deposit` starts outside the Four Island Center after the hatch: it puts the shiny in its
+living-dex slot and the two pond catches (the needs above: the hatched Squirtle and the Wooper
+`03` leaves in the party) in box 4, then walks back out.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -52,11 +55,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-pickup --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-deposit --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-pickup --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-pickup
+sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-deposit --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-deposit
 ```
 <!-- /generated -->
 
@@ -68,8 +71,9 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 03-egg-
 | 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check |
+| 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny to its living-dex slot, the pond catches to box 4, back outdoors |
 
-<!-- plans: 97a165ad2f1c -->
+<!-- plans: 61c37c9e4182 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -92,6 +96,7 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 | 01-egg-prep |  |
 | 02-egg-held |  |
 | 03-egg-pickup | at the start, FourIsland |
+| 04-egg-deposit | squirtle in the party (pc_deposit); wooper in the party (pc_deposit); squirtle holds no Mail (pc_deposit); wooper holds no Mail (pc_deposit); at the start, FourIsland |
 <!-- /generated -->
 
 ## Known limits
@@ -100,6 +105,5 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
   save after the pass keeps the commit. With `held_save=no` it ends on `01`'s save instead: run
   it with `--no-save-after-pass`.
 - Each pickup attempt hatches its egg, which takes minutes on the bike.
-- The `egg_rng` action is not on main yet (see the top of the page).
 - Not run on a console or mGBA yet; the house walk's timings are measured walking speeds.
 

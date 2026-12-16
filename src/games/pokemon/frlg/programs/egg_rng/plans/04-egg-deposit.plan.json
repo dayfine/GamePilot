@@ -1,0 +1,144 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "04-egg-deposit",
+    "title": "Outside the Four Island Center after the hatch: the shiny to its living-dex slot, the pond catches to box 4, back outdoors",
+    "events": [
+      {
+        "id": "enter",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [
+            [
+              7,
+              4
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Into the Center."
+      },
+      {
+        "id": "to-pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "To the PC."
+      },
+      {
+        "id": "deposit-shiny",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "squirtle"
+          ],
+          "to": "living_dex_if_free"
+        },
+        "why": "The hatched shiny Squirtle to its living-dex slot."
+      },
+      {
+        "id": "deposit-pond-1",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "wooper"
+          ],
+          "to": {
+            "box": 4,
+            "pos": 1
+          }
+        },
+        "why": "A pond seed-check catch to the staging box."
+      },
+      {
+        "id": "deposit-pond-2",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "wooper"
+          ],
+          "to": {
+            "box": 4,
+            "pos": 2
+          }
+        },
+        "why": "The other pond catch to the staging box."
+      },
+      {
+        "id": "to-door",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            }
+          ]
+        },
+        "why": "From the PC to the door mat."
+      },
+      {
+        "id": "out",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Outdoors, where the pass saves."
+      }
+    ],
+    "start": {
+      "map": "FourIsland",
+      "tiles": [
+        [
+          18,
+          21
+        ]
+      ],
+      "facing": "south"
+    }
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "The hatched shiny to its living-dex slot and the pond catches to staging box 4; starts and ends outdoors at the Center door. The flier is set up by hand before, not here."
+  }
+}
