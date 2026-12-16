@@ -12,5 +12,5 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 val sightings : Effects.measurements -> Meadow_pokemon.sighting list
 (** The Pokémon in view, nearest (lowest on screen) first: blobs of a size and
     grass ring their colour asks for, outside {!Meadow_pokemon.on_ground}'s
-    excluded places and a crystal tree's glitter, boxes that touch joined. None
-    when the probe is missing. *)
+    excluded places, the player's own box (a red pack and gloves) and a crystal
+    tree's glitter, boxes that touch joined. None when the probe is missing. *)

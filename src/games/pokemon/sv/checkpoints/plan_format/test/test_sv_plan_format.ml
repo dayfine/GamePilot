@@ -119,6 +119,7 @@ type walk = Sv_rules.Walk_args.t = {
   follow : landmark option;
   lanes : bool;
   rim : float;
+  no_dialog : bool;
 }
 [@@deriving test_matcher, show]
 
@@ -421,7 +422,8 @@ let nemona_walk _ =
              ~wide_berth:(equal_to ~printer:string_of_bool false)
              ~follow:is_none
              ~lanes:(equal_to ~printer:string_of_bool false)
-             ~rim:(equal_to ~printer:string_of_float 0.))))
+             ~rim:(equal_to ~printer:string_of_float 0.)
+             ~no_dialog:(equal_to ~printer:string_of_bool false))))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -1025,6 +1027,7 @@ let decode_cases =
                wild = Flee_and_go;
                lanes = true;
                rim = 1.;
+               no_dialog = false;
                follow =
                  Some
                    {

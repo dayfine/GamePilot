@@ -72,6 +72,43 @@ let passes (b : Wire.Blob_find.blob) c =
   && Option.value ~default:0. b.stray <= c.stray
   && b.h /. b.w < c.tall
 
+(* The player stands at screen centre with a red pack, this reader's own
+   red-pink: at the walking camera the player's box is about 900 to 1044
+   across and 600 to 924 down. The red gloves swing out to either side when
+   turning; they are 14 pixels tall. (The herd reader looks for a yellow the
+   player does not wear, and has no such box: it hid a Girafarig dead ahead.) *)
+type player = {
+  left : float;
+  right : float;
+  top : float;
+  bottom : float;
+  hands_left : float;
+  hands_right : float;
+  hand_height : float;
+}
+
+let player =
+  {
+    left = 840.;
+    right = 1100.;
+    top = 540.;
+    bottom = 900.;
+    hands_left = 760.;
+    hands_right = 1200.;
+    hand_height = 24.;
+  }
+
+let overlaps ~left ~right (b : Wire.Blob_find.blob) =
+  b.x +. b.w > left
+  && b.x < right
+  && b.y +. b.h > player.top
+  && b.y < player.bottom
+
+let overlaps_player (b : Wire.Blob_find.blob) =
+  overlaps ~left:player.left ~right:player.right b
+  || b.h < player.hand_height
+     && overlaps ~left:player.hands_left ~right:player.hands_right b
+
 let shaped (b : Wire.Blob_find.blob) =
   b.h > 0. && b.w > 0.
   && b.w /. b.h < shape.max_aspect
@@ -120,6 +157,7 @@ let sightings m =
       shaped b
       && List.exists (passes b) (clauses b.filter)
       && Meadow_pokemon.on_ground b
+      && (not (overlaps_player b))
       && not (glitter blobs b))
     blobs
   |> List.map Meadow_pokemon.sighting_of
