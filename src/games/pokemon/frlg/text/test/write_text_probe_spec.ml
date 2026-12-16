@@ -87,6 +87,16 @@ let dialog_lines =
     "I'll make you an offer.";
     "Give a nickname to the";
     "captured ARTICUNO?";
+    "Huh?";
+  ]
+
+(* The egg hatch scene's box (egg_hatch.c): light text on its blue window, on
+   the overworld box's lines. *)
+let hatch_lines =
+  [
+    "Would you like to nickname the newly";
+    "hatched SQUIRTLE?";
+    "SQUIRTLE hatched from the EGG!";
   ]
 
 (* Each screen: its font, its lines, their candidates and the ink they are read
@@ -247,15 +257,15 @@ let mail_probes dir screen =
     mail_candidates
 
 (* The message box: each candidate on its own line, on both lines. *)
-let dialog_probes dir screen =
+let dialog_probes ?(ink = dark) ?(candidates = dialog_lines) dir screen =
   List.concat_map
     (fun i ->
       List.concat_map
         (fun text ->
           match Dialog_lines.line glyphs i text with
-          | Ok line -> line_probes dir screen glyphs dark line [ text ]
+          | Ok line -> line_probes dir screen glyphs ink line [ text ]
           | Error why -> failwith why)
-        dialog_lines)
+        candidates)
     (List.init Dialog_lines.lines Fun.id)
 
 (* The box title: each candidate on its own line, centred as the game
@@ -325,5 +335,8 @@ let () =
   write_spec dir mail (mail_probes dir mail);
   let dialog = "dialog" in
   write_spec dir dialog (dialog_probes dir dialog);
+  let hatch = "hatch_message" in
+  write_spec dir hatch
+    (dialog_probes ~ink:Line_reading.light_ink ~candidates:hatch_lines dir hatch);
   let title = "box_title" in
   write_spec dir title (box_title_probes dir title)
