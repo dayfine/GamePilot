@@ -78,13 +78,8 @@ let calibrate ~logs ~cal_path calibrator obs =
     ~log:(fun s -> logs := s :: !logs)
     ~label:"Static RNG" ~species:"zapdos" ~encounter:Method1 ~target
     ~persistence:
-      {
-        path = Some cal_path;
-        console_id = "console-b";
-        press_sequence = Static_talk;
-        saved_entry = None;
-        now_s = 0.0;
-      }
+      (Rng_miss_calibration.persistence ~path:cal_path ~console_id:"console-b"
+         ~press_sequence:Static_talk ~now_s:0.0 ())
     (Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms:0
        ~used_ingame_offset:0 ~used_csf_offset:0.0)
     obs

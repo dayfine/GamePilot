@@ -59,6 +59,9 @@ type persistence = {
   now_s : float;
 }
 
+let persistence ?path ?saved_entry ~console_id ~press_sequence ~now_s () =
+  { path; console_id; press_sequence; saved_entry; now_s }
+
 let saved_csf p =
   Option.bind p (fun p ->
       Option.bind p.saved_entry (fun e ->

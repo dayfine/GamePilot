@@ -58,6 +58,17 @@ type persistence = {
 }
 (** Where a Switch run saves its corrections. *)
 
+val persistence :
+  ?path:string ->
+  ?saved_entry:Frlg_rng.Switch_rng_calibration.entry ->
+  console_id:string ->
+  press_sequence:Frlg_rng.Switch_rng_calibration.press_sequence ->
+  now_s:float ->
+  unit ->
+  persistence
+(** A {!persistence}; an optional field left out is [None]. Build one here
+    rather than as a record literal, so a new field touches one place. *)
+
 val saved_csf : persistence option -> float option
 (** The sequence's CSF offset as the console's calibration saved it
     ({!Frlg_rng.Switch_rng_calibration.csf_offset}), where the run starts;
