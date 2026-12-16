@@ -24,11 +24,6 @@ let menu_frames = [ "tutorial-cards/it-menu-no-card" ]
 
 let b_alone =
   [
-    "confirm-choices/English_0";
-    "confirm-choices/English_1";
-    "confirm-choices/English_2";
-    "confirm-choices/German_2";
-    "confirm-choices/Japanese_1";
     "dialog-boxes/mac-cannot-fast-travel-blue-box";
     "map-pin/zone1-at-north-fence";
     "map-pin/zone1-stop-10-under-badge";

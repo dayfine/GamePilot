@@ -99,7 +99,7 @@ let cases =
     case "battle-hud/es-0302b-tepig-battle-start" "no";
     case "battle-hud/it-0309-lab-gate-ryon-dialog" "no";
     case "dialog-choices/it-0102-villy-2-rows" "no";
-    case "interact-prompt/mission-complete-0001-prompt" "no";
+    case "interact_prompt/mission-complete-0001-prompt" "no";
     case "tutorial-cards/it-0302b-map-missions-card" "no";
     headroom "party-bar/0103-alley-party1" "inside 41, outside 38";
     headroom "party-bar/za2-m3v-s1-prompt" "inside 18, outside 12";

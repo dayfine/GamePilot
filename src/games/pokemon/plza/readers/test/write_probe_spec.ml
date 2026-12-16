@@ -19,6 +19,10 @@
    {!Switch.Keyboard_typing} and {!Plza_readers.Confirm_choices}), for
    fixtures/intro/intro.probes.jsonl.
 
+   With [--scenes] (and optional [--no-minimap]), the deduplicated union of
+   the story, confirm-choices, intro-screens and keyboard-typing probes, for
+   fixtures/scenes.probes.jsonl and fixtures/<theme>.shifted.probes.jsonl.
+
    With [--gifts LANGUAGE], only the Mystery Gift steps' readers' probes
    ({!Plza_readers.Main_menu_row}, {!Plza_readers.Mystery_gift_screen}, the
    Boxes', their cell's and their box title's, the SAVE dialog's, the info
@@ -65,11 +69,32 @@ let write_second_spec dir (path, probes) =
       Out_channel.with_open_text out (fun oc ->
           output_string oc (params second))
 
+let dedup_probes probes =
+  let seen = Hashtbl.create (List.length probes) in
+  List.filter
+    (fun (p : Wire.probe_spec) ->
+      if Hashtbl.mem seen p.id then false
+      else (
+        Hashtbl.replace seen p.id ();
+        true))
+    probes
+
+let scenes_probes () =
+  let assets = Plza_readers.Blob_assets.file_names in
+  dedup_probes
+    (Plza_readers.Story_screen.probes ~picture:native ~assets
+    @ Plza_readers.Confirm_choices.probes ~picture:native
+    @ Plza_readers.Intro_screens.probes ~picture:native
+    @ Switch.Keyboard_typing.probes)
+  |> List.filter kept
+
 let () =
   match Array.to_list Sys.argv with
   | [ _; "--second"; fixture; dir ] ->
       List.iter (write_second_spec dir)
         (Image_probe_fixtures.read_image_probes fixture)
+  | [ _; "--scenes" ] | [ _; "--scenes"; "--no-minimap" ] ->
+      print_endline (params (scenes_probes ()))
   | [ _; "--intro" ] ->
       print_endline
         (params

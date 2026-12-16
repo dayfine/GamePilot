@@ -44,7 +44,7 @@ let cases =
     case "battle-hud/it-0302b-battle-no-lock-on" none;
     case "battle-hud/es-0302b-tepig-battle-start" none;
     case "arrival-to-ad/0040-text-box-advance-arrow" none;
-    case "interact-prompt/arrival-to-ad-0005-prompt" none;
+    case "interact_prompt/arrival-to-ad-0005-prompt" none;
   ]
 
 let () =
