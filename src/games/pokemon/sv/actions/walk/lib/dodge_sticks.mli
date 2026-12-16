@@ -19,6 +19,8 @@ type seen = Dodge_frame.seen = {
       (** The ground ahead in the map-like view, when the walk reads it. *)
   marks : Sv_readers.Alert_mark.mark list;
       (** The "!" of the Pokémon that have noticed the player. *)
+  curious : Sv_readers.Curious_mark.mark list;
+      (** The "?" of the Pokémon about to come at the player. *)
   rocks : Meadow_camera.pokemon list;
       (** Ground not to run on in the walking view, placed from the player. *)
 }

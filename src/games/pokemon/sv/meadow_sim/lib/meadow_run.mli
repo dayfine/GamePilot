@@ -37,11 +37,13 @@ val play :
   ?noise:Meadow_noise.t ->
   ?fled_camera:bool ->
   ?reaim:bool ->
+  ?curious:bool ->
   leg list ->
   outcome
 (** The legs walked in order, with or without avoidance; a battle is fled and
     the walk goes on, with [fled_camera] from a random camera heading, with
-    [reaim] (default) a followed leg first re-aimed ({!Sv_walk.Flee_reaim}). *)
+    [reaim] (default) a followed leg first re-aimed ({!Sv_walk.Flee_reaim}),
+    with [curious] (default) the walk shown the "?" marks. *)
 
 val followed : leg -> leg list
 (** The leg cut before each of its recording's camera turns, each piece

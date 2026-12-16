@@ -7,6 +7,7 @@ type seen = {
   landmark : Camera_aim.sighting list;
   ground : Sv_readers.Ground_ahead.t option;
   marks : Sv_readers.Alert_mark.mark list;
+  curious : Sv_readers.Curious_mark.mark list;
   rocks : Meadow_camera.pokemon list;
 }
 
@@ -84,14 +85,38 @@ let fled_from (state : state) ~t_ms pokemon =
       Pokemon_dodge.clear_of p
   | _ -> 0.
 
+(* A Pokémon showing a "?" comes at the player about a second after the mark
+   shows (a Venomoth flies in). Its own place is not read, a flyer's box hanging
+   above the ground: it is taken to be along the mark's bearing, [curious_s] of
+   running away. The bearing is the walking camera's, as Meadow_camera's fit. *)
+let curious_s = 1.
+let focal_px = 1400.
+let centre_x = 960.
+
+let curious_place mark : Pokemon_dodge.pokemon =
+  let x, _ = Sv_readers.Curious_mark.centre mark in
+  let a = atan ((x -. centre_x) /. focal_px) in
+  { ahead = curious_s *. cos a; side = curious_s *. sin a }
+
+(* The turn that keeps widest of the nearest (tallest) "?" Pokémon, held as from
+   one that shows a "!" for as long as the "?" shows and a while after. *)
+let curious_turn ~stick (seen : seen) =
+  match seen.curious with
+  | m :: _ when Float.hypot (fst stick) (snd stick) >= still ->
+      Pokemon_dodge.clear_of (Pokemon_dodge.along ~stick (curious_place m))
+  | _ -> 0.
+
 let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
   let held = state.deg and off_line = Pokemon_dodge.off_line w.gap in
   let alert =
     Alert_escape.noticed w.alert ~t_ms ~stick ~held ~off_line seen.marks
   in
-  let deg = fled_from state ~t_ms (pokemon_along stick seen.pokemon) in
-  if deg <> 0. && not (Alert_escape.fleeing alert ~t_ms) then
-    Alert_escape.turned alert ~t_ms ~deg
+  let fled = fled_from state ~t_ms (pokemon_along stick seen.pokemon) in
+  let curious = curious_turn ~stick seen in
+  if fled <> 0. && not (Alert_escape.fleeing alert ~t_ms) then
+    Alert_escape.turned alert ~t_ms ~deg:fled
+  else if curious <> 0. && seen.marks = [] then
+    Alert_escape.turned alert ~t_ms ~deg:curious
   else alert
 
 (* A frame of a batch sent at [start] and turned by [deg]: whether to stop it

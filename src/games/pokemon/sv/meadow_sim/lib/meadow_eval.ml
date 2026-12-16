@@ -9,6 +9,7 @@ type settings = {
   noise : Meadow_noise.t;
   fled_camera : bool;
   reaim : bool;
+  curious : bool;
 }
 
 let fitted =
@@ -20,6 +21,7 @@ let fitted =
     noise = Meadow_noise.quiet;
     fled_camera = false;
     reaim = true;
+    curious = true;
   }
 
 type summary = {
@@ -135,7 +137,7 @@ let run_seed ~seed = Random.State.make [| seed; rng_salt |]
 
 let play w legs s ~avoid =
   Run.play w ~avoid ~lag_frames:s.lag_frames ~noise:s.noise
-    ~fled_camera:s.fled_camera ~reaim:s.reaim legs
+    ~fled_camera:s.fled_camera ~reaim:s.reaim ~curious:s.curious legs
 
 let outcomes plane legs ~seeds ?trace_dir s ~avoid scene =
   List.init seeds (fun seed ->

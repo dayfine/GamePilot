@@ -13,12 +13,13 @@ type settings = {
           ({!Meadow_run.play}) *)
   reaim : bool;
       (** a leg that follows a landmark turns back to it after a flee *)
+  curious : bool;  (** the walk is shown the "?" marks *)
 }
 (** What a sweep varies besides the scene. *)
 
 val fitted : settings
 (** The walk's own fit: no fall, 3 frames of lag, the turn rate exact, clean
-    readings, the camera kept through a flee, re-aim on. *)
+    readings, the camera kept through a flee, re-aim on, "?" marks shown. *)
 
 type summary = {
   scene : string;

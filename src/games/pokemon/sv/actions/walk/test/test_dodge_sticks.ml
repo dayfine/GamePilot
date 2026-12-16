@@ -52,9 +52,11 @@ let first_sticks cs =
 let mark_at x : Sv_readers.Alert_mark.mark =
   { x = x -. 8.; y = 300.; w = 16.; h = 60.; solid = 0.8; ring = 0.8 }
 
-(* [seen t] and [marks t] are the Pokémon and the "!" that show at daemon time
-   [t]; [battle_at] the time the battle menu comes up, once. *)
-let fake ?battle_at ?(marks = fun _ -> []) ?(reaim = fun _ -> Ok ()) ~seen () =
+(* [seen t], [marks t] and [curious t] are the Pokémon, the "!" and the "?"
+   that show at daemon time [t]; [battle_at] the time the battle menu comes up,
+   once. *)
+let fake ?battle_at ?(marks = fun _ -> []) ?(curious = fun _ -> [])
+    ?(reaim = fun _ -> Ok ()) ~seen () =
   let clock = ref 0. in
   let sent = ref [] in
   let battle = ref battle_at in
@@ -80,6 +82,7 @@ let fake ?battle_at ?(marks = fun _ -> []) ?(reaim = fun _ -> Ok ()) ~seen () =
                 landmark = [];
                 ground = None;
                 marks = marks !clock;
+                curious = curious !clock;
                 rocks = [];
               }
             in
@@ -190,6 +193,42 @@ let one_frame_of_a_mark_is_run_through _ =
   assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 4000 ]));
   assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 1)
 
+(* A "?" whose hook's centre is [x] pixels across the frame. *)
+let question_at x : Sv_readers.Curious_mark.mark =
+  { x = x -. 12.; y = 300.; w = 24.; h = 40.; solid = 0.4; ring = 0.6 }
+
+(* A "?" a little right of the way ahead from 1.0 s to 1.3 s, its Pokémon
+   unseen (a Venomoth): the walk turns left at once, holds it until about 2 s
+   after the mark is gone, then comes back to the line. *)
+let keeps_away_from_a_question_mark _ =
+  let curious t =
+    if t >= 1000. && t <= 1300. then [ question_at 1100. ] else []
+  in
+  let steps, sent, _ = fake ~curious ~seen:(fun _ -> []) () in
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 8000 ]));
+  let batches = sent () in
+  (match batches with
+  | first :: away :: _ ->
+      assert_that first.ms (equal_to ~printer:string_of_int 8000);
+      assert_bool "turned left" (away.stick_x < -0.5);
+      assert_bool "at the first frame of the mark" (away.at <= 1000.);
+      assert_bool "the rest sent turned" (away.ms >= 6000)
+  | _ -> assert_failure "no turn");
+  assert_bool "back to the line afterwards"
+    (List.exists (fun s -> s.stick_x > 0.2) batches)
+
+(* A "?" at the view's left edge is kept away from too, to the right: it comes
+   at the player wherever it is. *)
+let keeps_right_of_a_question_mark_on_the_left _ =
+  let curious t =
+    if t >= 1000. && t <= 1300. then [ question_at 40. ] else []
+  in
+  let steps, sent, _ = fake ~curious ~seen:(fun _ -> []) () in
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 4000 ]));
+  match sent () with
+  | _ :: away :: _ -> assert_bool "turned right" (away.stick_x > 0.5)
+  | _ -> assert_failure "no turn"
+
 (* A Pokémon whose feet show at this pixel: beside the player, a little ahead
    and to the left, about 1 s of running off. *)
 let beside_left : Sv_readers.Meadow_pokemon.sighting =
@@ -297,6 +336,10 @@ let () =
            "a mark near the way ahead is run from" >:: runs_from_a_mark;
            "one frame of a mark is run through"
            >:: one_frame_of_a_mark_is_run_through;
+           "a \"?\" near the way ahead is kept away from"
+           >:: keeps_away_from_a_question_mark;
+           "a \"?\" on the left is kept away from to the right"
+           >:: keeps_right_of_a_question_mark_on_the_left;
            "after a flee: away from the Pokémon fled from"
            >:: runs_from_the_pokemon_fled_from;
            "after a battle in lanes: no standing step"

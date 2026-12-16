@@ -35,6 +35,15 @@ type notice = {
 }
 (** How a wild Pokémon notices the player and runs at it. *)
 
+type curious = {
+  within : float;  (** it wonders about a player this near, any direction *)
+  ask_ms : float;  (** how long its "?" shows before it comes *)
+  home_speed : float;  (** a share of the player's speed *)
+  home_ms : float;  (** how long it comes at the player *)
+}
+(** How a curious Pokémon (a Venomoth) shows a "?" and then comes at the player
+    wherever the player goes. *)
+
 (** How a thing moves. *)
 type motion =
   | Stand  (** stays put *)
@@ -43,6 +52,8 @@ type motion =
   | Follow of { ahead : float; side : float }  (** a friend at the player *)
   | Charge of { until_ms : float; speed : float; heading : float }
       (** runs straight at where the player was when it noticed *)
+  | Home of { until_ms : float; speed : float }
+      (** comes at where the player is, every step *)
 
 type thing = {
   name : string;
@@ -55,6 +66,8 @@ type thing = {
   mutable noticed_player : vec;  (** where the player was then *)
   mutable calm_until : float;  (** no battle before: just fled *)
   mutable awake : bool;  (** a walker set off *)
+  curious : curious option;
+  mutable curious_at : float option;  (** when its "?" showed *)
   unseen_beyond : float;
       (** the readers miss it farther than this: hidden by the player's body,
           beyond the frame's edge, or a colour no reader knows *)
@@ -63,6 +76,7 @@ type thing = {
 
 val thing :
   ?notice:notice ->
+  ?curious:curious ->
   ?facing:float ->
   ?motion:motion ->
   ?unseen_beyond:float ->
@@ -140,3 +154,6 @@ val touching : t -> thing option
 
 val alert_ms : float
 (** How long a "!" shows. *)
+
+val asking : t -> thing -> bool
+(** Whether a thing shows its "?" now. *)

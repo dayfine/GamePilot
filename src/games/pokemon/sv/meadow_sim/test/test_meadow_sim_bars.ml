@@ -5,7 +5,8 @@
    without it, a scene with a Pokémon on the path must fail, so the simulator
    still reproduces the battles it is there to prevent. The same scenes are
    gated again read through the console's reader noise, at their own bars.
-   Scenes the walk cannot pass yet (a pale flyer, Pokémon the readers miss
+   A curious Venomoth, which the readers do not see, must be passed by its "?"
+   alone, and fail with the "?" unread. Scenes the walk cannot pass yet (a pale flyer, Pokémon the readers miss
    until close, a charge faster than the player, rocks) are printed, not
    gated. *)
 open OUnit2
@@ -67,6 +68,7 @@ let pass_bars =
     ("herd", 0.85);
     ("walker", 0.85);
     ("no-flyer", 0.75);
+    ("curious-flyer", 0.9);
   ]
 
 let noisy_pass_bars =
@@ -77,6 +79,7 @@ let noisy_pass_bars =
     ("herd", 0.75);
     ("walker", 0.75);
     ("no-flyer", 0.7);
+    ("curious-flyer", 0.9);
   ]
 
 let noisy = { Eval.fitted with noise = Sv_meadow_sim.Meadow_noise.console }
@@ -103,6 +106,20 @@ let plain_case (name, bar) =
        name s.pass s.seeds (100. *. bar))
     (1. -. rate s >= bar)
 
+(* A Venomoth the herd reader never sees shows its "?" a second before it flies
+   at the player: with avoidance but the "?" not shown to the walk, it must
+   still fail this often (6 of 50 passed, 2026-12-16), so the pass above is the
+   "?"'s doing. *)
+let curious_fail_bar = 0.8
+
+let unshown_curious_fails _ =
+  let settings = { Eval.fitted with curious = false } in
+  let s = summary ~settings ~charge:drive_charge ~avoid:true "curious-flyer" in
+  assert_bool
+    (Printf.sprintf "curious-flyer with no \"?\" read: %d/%d passed" s.pass
+       s.seeds)
+    (1. -. rate s >= curious_fail_bar)
+
 let friends_no_turns settings _ =
   let s = summary ~settings ~charge:drive_charge ~avoid:true "friends" in
   assert_bool
@@ -120,6 +137,7 @@ let known_gaps _ =
       "wall-three";
       "crosser";
       "venomoth-in";
+      "curious-flyer-slab";
       "left-edge";
       "behind-body";
     ]
@@ -192,6 +210,7 @@ let () =
          :: List.map pass_case pass_bars
          @ List.map (pass_case ~settings:noisy ~how:", noisy") noisy_pass_bars
          @ List.map plain_case plain_fail_bars
+         @ [ "the \"?\" unread fails curious-flyer" >:: unshown_curious_fails ]
          @ List.map reaim_case reaim_bars
          @ List.map no_reaim_case no_reaim_bars
          @ [

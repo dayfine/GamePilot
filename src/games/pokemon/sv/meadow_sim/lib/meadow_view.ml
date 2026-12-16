@@ -7,6 +7,16 @@ let from_player w at =
   let gap = sub at w.player in
   (dot gap (dir w.camera), dot gap (dir (right_of w.camera)))
 
+let blind : Sv_walk.Dodge_sticks.seen =
+  {
+    pokemon = [];
+    landmark = [];
+    ground = None;
+    marks = [];
+    curious = [];
+    rocks = [];
+  }
+
 let centre_x = 960.
 let centre_y = 540.
 let frame_w = 1920.
@@ -114,6 +124,26 @@ let showing w thing =
 let marks w =
   List.filter_map
     (fun thing -> if showing w thing then mark w thing else None)
+    w.things
+
+(* A "?" is drawn where a "!" would be; its hook is about as tall as wide. *)
+let hook_px = { x = 12.; y = 40.; w = 24.; h = 40. }
+let hook_solid = 0.4
+
+let hook_at (m : Sv_readers.Alert_mark.mark) : Sv_readers.Curious_mark.mark =
+  {
+    x = m.x +. (m.w /. 2.) -. hook_px.x;
+    y = m.y +. m.h -. hook_px.y;
+    w = hook_px.w;
+    h = hook_px.h;
+    solid = hook_solid;
+    ring = hook_solid;
+  }
+
+let curious_marks w =
+  List.filter_map
+    (fun thing ->
+      if asking w thing then Option.map hook_at (mark w thing) else None)
     w.things
 
 (* Ground not to run on, as a reader of the walking view would give it: points

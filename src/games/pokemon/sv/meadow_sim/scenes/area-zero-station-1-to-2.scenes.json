@@ -199,6 +199,34 @@
         "unseen_beyond": 0.6
       }
     ],
+    "curious-flyer": [
+      {
+        "name": "venomoth-curious",
+        "kind": "pale",
+        "at": [-13.2, 18.3],
+        "curious": {
+          "within": 2.0,
+          "ask_ms": 1000,
+          "speed": 0.7,
+          "home_ms": 2000
+        },
+        "unseen_beyond": 0.6
+      }
+    ],
+    "curious-flyer-slab": [
+      {
+        "name": "venomoth-curious-by-slab",
+        "kind": "pale",
+        "at": [-10.2, 15.4],
+        "curious": {
+          "within": 2.0,
+          "ask_ms": 1000,
+          "speed": 0.7,
+          "home_ms": 2000
+        },
+        "unseen_beyond": 0.6
+      }
+    ],
     "behind-body": [
       {
         "name": "girafarig-behind-body",
@@ -285,6 +313,16 @@
       "name": "left-edge",
       "note": "a Girafarig comes in from beyond the view's left edge across the rim leg, seen at most 0.6 s before contact",
       "groups": ["left-edge"]
+    },
+    {
+      "name": "curious-flyer",
+      "note": "a Venomoth near the rim leg shows its \"?\" when the walk comes within 2 s, then flies at the player for 2 s at 0.7 of its speed (runs 99.48 testing-2 and 3); the herd reader never sees it",
+      "groups": ["curious-flyer"]
+    },
+    {
+      "name": "curious-flyer-slab",
+      "note": "the same Venomoth left of the rim leg by the slab's far corner: the walk turns right from it into the slab, which no reader gives it yet",
+      "groups": ["curious-flyer-slab"]
     },
     {
       "name": "behind-body",

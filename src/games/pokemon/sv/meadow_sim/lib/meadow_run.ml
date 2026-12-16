@@ -44,6 +44,7 @@ type run = {
   mutable follow : Meadow_follow.far option;
   fled_camera : bool;
   reaim : bool;
+  curious : bool;
 }
 
 let frame_ms = 50.
@@ -57,9 +58,6 @@ let near_s = 3.
 (* A battle's Pokémon counts as seen before when the reader listed it within
    this long before the touch. *)
 let before_ms = 5000.
-
-let nothing : Dodge_sticks.seen =
-  { pokemon = []; landmark = []; ground = None; marks = []; rocks = [] }
 
 let pair = function
   | Some s -> (s : Wire.stick :> float * float)
@@ -109,6 +107,7 @@ let look r : Dodge_sticks.seen =
     landmark = Option.fold ~none:[] ~some:(Meadow_follow.sightings w) r.follow;
     ground = None;
     marks = (if r.avoid then Meadow_view.marks w else []);
+    curious = (if r.avoid && r.curious then Meadow_view.curious_marks w else []);
     rocks =
       (if Sys.getenv_opt "MEADOW_SIM_GROUND" = None then []
        else Meadow_view.ground w);
@@ -117,7 +116,8 @@ let look r : Dodge_sticks.seen =
 (* The frame the walk gets: the readers' answer [lag_frames] ago. *)
 let lagged r =
   Queue.push (look r) r.pending;
-  if Queue.length r.pending > r.lag_frames then Queue.pop r.pending else nothing
+  if Queue.length r.pending > r.lag_frames then Queue.pop r.pending
+  else Meadow_view.blind
 
 let seen_before r (t : World.thing) =
   match List.assoc_opt t.name r.recent with
@@ -252,7 +252,7 @@ let rec walk_legs r steps = function
           Some (l.name ^ ": " ^ c.code ^ " " ^ c.detail))
 
 let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
-    ?(fled_camera = false) ?(reaim = true) legs =
+    ?(fled_camera = false) ?(reaim = true) ?(curious = true) legs =
   let r =
     {
       world;
@@ -272,6 +272,7 @@ let play world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
       follow = None;
       fled_camera;
       reaim;
+      curious;
     }
   in
   let failure = walk_legs r (game_steps r) (List.filter moves_at_all legs) in

@@ -2,7 +2,8 @@
    [TURN_SPREAD [TRACE_DIR]]]: every scene of the scenes file, the plan's legs
    from FIRST_LEG walked with and without avoidance. MEADOW_SIM_PITCH,
    MEADOW_SIM_FALL and MEADOW_SIM_LAG vary the game's camera pitch, the lawn's
-   fall along the last leg, and the readings' lag in frames. *)
+   fall along the last leg, and the readings' lag in frames; MEADOW_SIM_CURIOUS
+   off hides the "?" marks from the walk. *)
 module Eval = Sv_meadow_sim.Meadow_eval
 module Scene = Sv_meadow_sim.Meadow_scene
 
@@ -24,6 +25,7 @@ let settings turn_spread : Eval.settings =
        else Sv_meadow_sim.Meadow_noise.quiet);
     fled_camera = Sys.getenv_opt "MEADOW_SIM_FLED_CAMERA" = Some "random";
     reaim = Sys.getenv_opt "MEADOW_SIM_REAIM" <> Some "off";
+    curious = Sys.getenv_opt "MEADOW_SIM_CURIOUS" <> Some "off";
   }
 
 let rec from first = function

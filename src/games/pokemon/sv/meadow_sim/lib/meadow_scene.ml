@@ -126,14 +126,23 @@ let motion j : World.motion =
   | None, Some w -> walk w
   | None, None -> Stand
 
+let curious j : World.curious =
+  {
+    within = num "within" j;
+    ask_ms = num "ask_ms" j;
+    home_speed = num "speed" j;
+    home_ms = num "home_ms" j;
+  }
+
 let thing ~base j =
   let* name = text "name" j in
   let* kind = Option.bind (text "kind" j) kind_of in
   let* at = Option.bind (field "at" j) point in
   let notice = Option.map (notice ~base) (field "notice" j) in
+  let curious = Option.map curious (field "curious" j) in
   Some
     (fun () ->
-      World.thing name kind at ?notice
+      World.thing name kind at ?notice ?curious
         ?unseen_beyond:(Option.bind (field "unseen_beyond" j) number)
         ~facing:(num_or "facing" ~default:0. j)
         ~motion:(motion j))

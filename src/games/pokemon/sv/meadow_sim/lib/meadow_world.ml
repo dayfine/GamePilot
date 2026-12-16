@@ -24,11 +24,19 @@ type notice = {
   charge_ms : float;
 }
 
+type curious = {
+  within : float;
+  ask_ms : float;
+  home_speed : float;
+  home_ms : float;
+}
+
 type motion =
   | Stand
   | Walk of { heading : float; speed : float; wakes_within : float }
   | Follow of { ahead : float; side : float }
   | Charge of { until_ms : float; speed : float; heading : float }
+  | Home of { until_ms : float; speed : float }
 
 type thing = {
   name : string;
@@ -41,10 +49,12 @@ type thing = {
   mutable noticed_player : vec;
   mutable calm_until : float;
   mutable awake : bool;
+  curious : curious option;
+  mutable curious_at : float option;
   unseen_beyond : float;
 }
 
-let thing ?notice ?(facing = 0.) ?(motion = Stand)
+let thing ?notice ?curious ?(facing = 0.) ?(motion = Stand)
     ?(unseen_beyond = Float.infinity) name kind at =
   {
     name;
@@ -57,6 +67,8 @@ let thing ?notice ?(facing = 0.) ?(motion = Stand)
     noticed_player = at;
     calm_until = 0.;
     awake = false;
+    curious;
+    curious_at = None;
     unseen_beyond;
   }
 
@@ -211,9 +223,27 @@ let follow w ~dt_ms thing ~ahead ~side =
   in
   toward thing slot ~speed:follower_speed ~dt_ms
 
+(* A curious one shows its "?" once the player comes within its reach, and
+   comes at the player when the "?" is gone. *)
+let wonders w thing =
+  match (thing.curious, thing.curious_at) with
+  | Some c, None when distance thing.at w.player <= c.within ->
+      thing.curious_at <- Some w.t_ms
+  | Some c, Some at when w.t_ms >= at +. c.ask_ms && thing.motion = Stand ->
+      if w.t_ms < at +. c.ask_ms +. c.home_ms then
+        thing.motion <-
+          Home { until_ms = at +. c.ask_ms +. c.home_ms; speed = c.home_speed }
+  | _ -> ()
+
+let asking w thing =
+  match (thing.curious, thing.curious_at) with
+  | Some c, Some at -> w.t_ms < at +. c.ask_ms
+  | _ -> false
+
 let move_thing w ~dt_ms thing =
   notices w thing;
   charges w thing;
+  wonders w thing;
   match thing.motion with
   | Stand -> ()
   | Walk { heading; speed; wakes_within } ->
@@ -225,6 +255,9 @@ let move_thing w ~dt_ms thing =
         thing.facing <- heading;
         thing.at <-
           add thing.at (scale (speed *. dt_ms /. ms_per_s) (dir heading)))
+  | Home { until_ms; speed } ->
+      if w.t_ms >= until_ms then thing.motion <- Stand
+      else toward thing w.player ~speed ~dt_ms
 
 let step w ~left ~right:(rx, _) ~dt_ms =
   w.t_ms <- w.t_ms +. dt_ms;
