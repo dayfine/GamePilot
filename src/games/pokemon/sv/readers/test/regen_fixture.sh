@@ -358,6 +358,11 @@
 # (write_probe_spec.exe curious-mark), shifted as the radar's; and
 # fixtures/curious-mark.alert-mark.probes.jsonl: images/alert-mark probed
 # with the same probe.
+# And fixtures/far-item-beam.probes.jsonl and its .shifted.probes.jsonl:
+# images/far-item-beam (console A's Scarlet walking to Area Zero's rock spot,
+# 2026-12-16, runs 99.47 to 99.54 as the run recorder kept them, and one
+# 1080p hand-drive frame) probed with Far_item_beam's probe
+# (write_probe_spec.exe far-item-beam), shifted as the radar's.
 # And fixtures/item-beam.probes.jsonl and its .shifted.probes.jsonl:
 # images/item-beam (console A's Scarlet in Area Zero, 2026-12-15, 1080p, JPEG
 # quality 75: near beams by the waypoint's rock, far beams from a hand drive,
@@ -975,3 +980,16 @@ for d in alert-mark meadow-pokemon; do
 done
 (cd "$ib/others" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/item-beam.others.probes.jsonl"
+
+fb="$work/far-item-beam"
+mkdir -p "$fb/shifted"
+for dir in "$fb" "$fb/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" far-item-beam > "$dir/spec.json"
+done
+cp "$here"/images/far-item-beam/*.jpg "$fb"
+(cd "$fb" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/far-item-beam.probes.jsonl"
+(cd "$here/images/far-item-beam" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$fb/shifted" $(ls *.jpg))
+(cd "$fb/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/far-item-beam.shifted.probes.jsonl"

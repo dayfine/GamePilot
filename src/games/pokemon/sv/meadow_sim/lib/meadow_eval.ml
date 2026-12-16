@@ -10,6 +10,8 @@ type settings = {
   fled_camera : bool;
   reaim : bool;
   curious : bool;
+  edges : bool;
+  drift_deg : float;
 }
 
 let fitted =
@@ -22,6 +24,8 @@ let fitted =
     fled_camera = false;
     reaim = true;
     curious = true;
+    edges = false;
+    drift_deg = 0.;
   }
 
 type summary = {
@@ -135,9 +139,19 @@ let keep_trace ~trace_dir ~avoid (scene : Meadow_scene.scene) seed o =
 let rng_salt = 20261215
 let run_seed ~seed = Random.State.make [| seed; rng_salt |]
 
+(* Every leg's sticks turned by the drift: a recording held a little off, as
+   the walk that ran left off the meadow's rim (run 99.55 testing-2). *)
+let drifted deg (l : Run.leg) =
+  let turn (m : Sv_rules.Walk_args.stick_move) =
+    let x, y = Sv_walk.Pokemon_dodge.turned deg (m.x, m.y) in
+    { m with x; y }
+  in
+  if deg = 0. then l else { l with moves = List.map turn l.moves }
+
 let play w legs s ~avoid =
   Run.play w ~avoid ~lag_frames:s.lag_frames ~noise:s.noise
-    ~fled_camera:s.fled_camera ~reaim:s.reaim ~curious:s.curious legs
+    ~fled_camera:s.fled_camera ~reaim:s.reaim ~curious:s.curious ~edges:s.edges
+    (List.map (drifted s.drift_deg) legs)
 
 let outcomes plane legs ~seeds ?trace_dir s ~avoid scene =
   List.init seeds (fun seed ->
