@@ -63,9 +63,10 @@ type t =
           ["species"], a list (["evolved"]: {!Evolve_catch.stored_as});
           ["members"], by ["target_slot"] or ["species"] and ["knows"]; or
           ["member"]: ["holding_no_mail"]. ["to"] for one: {!Deposit_target}. *)
-  | Pc_withdraw of Pc_withdraw_steps.pick list
-      (** [pc_withdraw] ({!Pc_withdraw}): optional ["species"], one or a list,
-          each the first of its kind in the box the PC opens on, in one session;
+  | Pc_withdraw of Pc_withdraw_args.t
+      (** [pc_withdraw] ({!Box_to_party}): optional ["species"], one or a list,
+          each the first of its kind from Box 1 or ["box"] on, in one session,
+          never one in its own living-dex slot unless ["from_living_dex"];
           optional ["holding"]: ["nothing"] (default) or ["anything"]. *)
   | Pick_up_item of string
       (** [pick_up_item]: ["item"], the hidden item or item ball the player

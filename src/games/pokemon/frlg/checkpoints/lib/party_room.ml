@@ -57,7 +57,7 @@ let of_request : A.Action_requests.t -> event_effect = function
       { no_effect with eff_used = [ s ] }
   | Party_swap (By_identity ({ species = None; _ }, _)) -> no_effect
   | Verify_mail_glitch m -> { no_effect with eff_used = member_species m }
-  | Pc_withdraw picks ->
+  | Pc_withdraw { picks; _ } ->
       { no_effect with eff_joined = A.Pc_withdraw_steps.named picks }
   | Cut_tree _ -> { no_effect with eff_moves = [ "cut" ] }
   | Surf -> { no_effect with eff_moves = [ "surf" ] }

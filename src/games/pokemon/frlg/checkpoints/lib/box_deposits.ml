@@ -80,7 +80,8 @@ let rec moves_party ~options (e : P.event) =
 let of_request (e : P.event) : R.t -> step = function
   | Pc_deposit (Members [ species ], Some target) -> Deposits (species, target)
   | Pc_deposit _ -> Changes_box (e.id ^ ": a pc_deposit with no single \"to\"")
-  | Pc_withdraw [ { species = Some species; _ } ] -> Withdraws species
+  | Pc_withdraw { picks = [ { species = Some species; _ } ]; _ } ->
+      Withdraws species
   | Pc_withdraw _ -> Changes_box (e.id ^ ": a pc_withdraw of no single species")
   | Ingame_trade _ -> Changes_box (e.id ^ ": an in-game trade")
   | Redeem_prize_mon _ -> Joins { rng = false }
