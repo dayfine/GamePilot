@@ -211,8 +211,8 @@ type t = {
       (** A plan's ["steer": true] on legs: the camera's heading read once and
           each leg's heading played with the stick from it, back to back, with
           no camera turn. Default [false]: the camera turns to each leg. *)
-  wide_berth : bool;
-      (** A plan's ["wide_berth": true] on timed sticks with
+  dodge_pokemon : bool;
+      (** A plan's ["dodge_pokemon": true] on timed sticks with
           ["wild": "flee_and_go"]: the sticks turned around the wild Pokémon in
           view and back onto their line. GamePilot's own. Default [false]. *)
   follow : Camera_aim.landmark option;

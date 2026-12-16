@@ -20,9 +20,9 @@ let no_talk ~failed check () =
   | Ok Map_walk.Talk_started -> Error (unexpected_dialog failed)
   | r -> r
 
-let berth steps ~name ~by ~until ~wild ~lanes ~no_dialog ?follow () =
-  let s : Berth_sticks.game_steps =
-    berth_sticks_steps steps ?follow ~ground:lanes ~name ~by ~until ~wild ()
+let gap steps ~name ~by ~until ~wild ~lanes ~no_dialog ?follow () =
+  let s : Dodge_sticks.game_steps =
+    dodge_sticks_steps steps ?follow ~ground:lanes ~name ~by ~until ~wild ()
   in
   if no_dialog then
     { s with check_interrupt = no_talk ~failed:s.failed s.check_interrupt }
@@ -36,14 +36,14 @@ let timed steps ~name ~by ~until ~wild ~no_dialog =
     { s with check_interrupt = no_talk ~failed:s.failed s.check_interrupt }
   else s
 
-let play steps ~name ~by ~until ~wild ~wide_berth ?(lanes = false) ?(rim = 0.)
-    ?(no_dialog = false) ?follow moves =
+let play steps ~name ~by ~until ~wild ~dodge_pokemon ?(lanes = false)
+    ?(rim = 0.) ?(no_dialog = false) ?follow moves =
   match (wild : Walk.wild) with
   | Fight None -> blind steps moves
-  | Flee_and_go when wide_berth || lanes || Option.is_some follow ->
-      Berth_sticks.play
-        (berth steps ~name ~by ~until ~wild ~lanes ~no_dialog ?follow ())
-        ~berth:wide_berth ~lanes ~rim ?follow moves
+  | Flee_and_go when dodge_pokemon || lanes || Option.is_some follow ->
+      Dodge_sticks.play
+        (gap steps ~name ~by ~until ~wild ~lanes ~no_dialog ?follow ())
+        ~gap:dodge_pokemon ~lanes ~rim ?follow moves
   | Flee_and_go ->
       Timed_sticks.play (timed steps ~name ~by ~until ~wild ~no_dialog) moves
   | Fight (Some _) | Flee | Abort ->

@@ -1,11 +1,11 @@
 (** A steered walk's legs played in the simulated meadow by the real walk code
-    ({!Sv_walk.Berth_sticks}), its readers fed from {!Meadow_view} a few frames
+    ({!Sv_walk.Dodge_sticks}), its readers fed from {!Meadow_view} a few frames
     late, and the outcome counted. *)
 
 type leg = {
   name : string;
   moves : Sv_rules.Walk_args.stick_move list;
-  steered : bool;  (** the event asks for [wide_berth] *)
+  steered : bool;  (** the event asks for [dodge_pokemon] *)
 }
 (** A plan event's timed sticks. *)
 

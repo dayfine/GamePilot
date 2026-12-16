@@ -10,7 +10,7 @@
   },
   "checkpoint": {
     "id": "99.30-area-zero-station-2-sc-rock-a",
-    "title": "Area Zero probe (Scarlet): Station 1's door to the rock with the item beam under the big tree, low pitch, wide berth on every moving leg",
+    "title": "Area Zero probe (Scarlet): Station 1's door to the rock with the item beam under the big tree, low pitch, Pokémon dodging on every moving leg",
     "events": [
       {
         "id": "start",
@@ -90,7 +90,7 @@
           ],
           "wild": "flee_and_go",
           "no_dialog": true,
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {
@@ -105,7 +105,7 @@
           ],
           "wild": "flee_and_go",
           "no_dialog": true,
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {
@@ -120,7 +120,7 @@
           ],
           "wild": "flee_and_go",
           "no_dialog": true,
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {
@@ -135,7 +135,7 @@
           ],
           "wild": "flee_and_go",
           "no_dialog": true,
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {
@@ -152,7 +152,7 @@
           ],
           "wild": "flee_and_go",
           "no_dialog": true,
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {

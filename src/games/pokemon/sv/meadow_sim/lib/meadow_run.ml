@@ -1,5 +1,5 @@
 module World = Meadow_world
-module Berth_sticks = Sv_walk.Berth_sticks
+module Dodge_sticks = Sv_walk.Dodge_sticks
 module Walk = Sv_rules.Walk_args
 
 type leg = { name : string; moves : Walk.stick_move list; steered : bool }
@@ -29,7 +29,7 @@ type run = {
   mutable near_seen : int;
   mutable false_sightings : int;
   mutable recent : (string * float) list;
-  pending : Berth_sticks.seen Queue.t;
+  pending : Dodge_sticks.seen Queue.t;
 }
 
 let frame_ms = 50.
@@ -44,7 +44,7 @@ let near_s = 3.
    this long before the touch. *)
 let before_ms = 5000.
 
-let nothing : Berth_sticks.seen =
+let nothing : Dodge_sticks.seen =
   { pokemon = []; landmark = []; ground = None; marks = [] }
 
 let pair = function
@@ -68,7 +68,7 @@ let nearest_first (a : Sv_readers.Meadow_pokemon.sighting)
   compare (b.y +. b.h) (a.y +. a.h)
 
 (* What the readers make of the world now, and the score of it. *)
-let look r : Berth_sticks.seen =
+let look r : Dodge_sticks.seen =
   let w = r.world in
   let read =
     List.filter
@@ -96,7 +96,7 @@ let seen_before r (t : World.thing) =
   | Some at when r.world.t_ms -. at <= before_ms -> 1
   | _ -> 0
 
-let battle_with r (t : World.thing) : Berth_sticks.stop =
+let battle_with r (t : World.thing) : Dodge_sticks.stop =
   let at_ms = r.world.t_ms in
   r.battles <-
     { at_ms; with_ = t.name; leg = r.leg; seen_before = seen_before r t }
@@ -105,7 +105,7 @@ let battle_with r (t : World.thing) : Berth_sticks.stop =
   t.motion <- Stand;
   Battle { at_ms; heading_deg = None }
 
-let stopped r : Berth_sticks.stop option =
+let stopped r : Dodge_sticks.stop option =
   let w = r.world in
   if Option.is_some w.fell then
     Some (Battle { at_ms = w.t_ms; heading_deg = None })
@@ -120,7 +120,7 @@ let rec frames r ~turn ~left ~right ms =
     | Some stop -> Some stop
     | None ->
         if turn ~t_ms:r.world.t_ms (lagged r) then
-          Some (Berth_sticks.Turn r.world.t_ms)
+          Some (Dodge_sticks.Turn r.world.t_ms)
         else frames r ~turn ~left ~right (ms -. dt)
 
 (* A press: the camera answers the right stick after a short dead time. *)
@@ -168,7 +168,7 @@ let after_stop r =
       Queue.clear r.pending;
       Ok Sv_walk.Map_walk.Battle_over
 
-let game_steps r : Berth_sticks.game_steps =
+let game_steps r : Dodge_sticks.game_steps =
   {
     race = race r;
     check_interrupt = (fun () -> after_stop r);
@@ -186,7 +186,7 @@ let rec walk_legs r steps = function
   | [] -> None
   | l :: rest -> (
       r.leg <- l.name;
-      match Berth_sticks.play steps ~berth:(r.avoid && l.steered) l.moves with
+      match Dodge_sticks.play steps ~gap:(r.avoid && l.steered) l.moves with
       | Ok () -> walk_legs r steps rest
       | Error (c : Engine_run.Failure.cause) ->
           Some (l.name ^ ": " ^ c.code ^ " " ^ c.detail))

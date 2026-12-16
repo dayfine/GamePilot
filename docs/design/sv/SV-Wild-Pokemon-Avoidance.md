@@ -100,8 +100,8 @@ frame -> probes (daemon) -> readers (sightings) -> tracks -> world model
 | Flyers | dark shape against cliff or sky, or its shadow | new | not started |
 | Tracks | sightings joined across frames, with velocity | new, pure OCaml | offline only |
 | World model | player-centred, units of running seconds; companions masked | new, pure OCaml | camera fit offline |
-| Planner | lane, dodge, alert reaction, back to the line | `Wide_berth`, `Ground_lanes` today | partly built |
-| Sticks | turns in steps, leg clock by progress, no stop | `Berth_sticks` | WIP (#1708) |
+| Planner | lane, dodge, alert reaction, back to the line | `Pokemon_dodge`, `Ground_lanes` today | partly built |
+| Sticks | turns in steps, leg clock by progress, no stop | `Dodge_sticks` | WIP (#1708) |
 
 ### Sensing
 

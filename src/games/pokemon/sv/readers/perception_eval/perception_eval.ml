@@ -19,8 +19,8 @@ let spec () =
 
 let sighting_json (s : Sv_readers.Meadow_pokemon.sighting) : Yojson.Safe.t =
   let position =
-    match Sv_walk.Wide_berth.ground_position s with
-    | Some (p : Sv_walk.Wide_berth.pokemon) ->
+    match Sv_walk.Pokemon_dodge.ground_position s with
+    | Some (p : Sv_walk.Pokemon_dodge.pokemon) ->
         [ ("ahead_s", `Float p.ahead); ("side_s", `Float p.side) ]
     | None -> []
   in
@@ -44,11 +44,16 @@ let image_json (image, probes) : Yojson.Safe.t =
     @ Sv_readers.Meadow_pale_pokemon.sightings m
   in
   let ground = Sv_readers.Ground_ahead.read m in
-  let pokemon = List.filter_map Sv_walk.Wide_berth.ground_position sightings in
-  let lanes_turn =
-    Sv_walk.Ground_lanes.turn Sv_walk.Wide_berth.on_line ~rim:0. ~held:0. ground
+  let pokemon =
+    List.filter_map Sv_walk.Pokemon_dodge.ground_position sightings
   in
-  let berth_turn = Sv_walk.Wide_berth.turn Sv_walk.Wide_berth.on_line pokemon in
+  let lanes_turn =
+    Sv_walk.Ground_lanes.turn Sv_walk.Pokemon_dodge.on_line ~rim:0. ~held:0.
+      ground
+  in
+  let dodge_turn =
+    Sv_walk.Pokemon_dodge.turn Sv_walk.Pokemon_dodge.on_line pokemon
+  in
   `Assoc
     [
       ("image", `String image);
@@ -56,7 +61,7 @@ let image_json (image, probes) : Yojson.Safe.t =
       ("near", floats ground.near);
       ("far", floats ground.far);
       ("lanes_turn", `Float lanes_turn);
-      ("berth_turn", `Float berth_turn);
+      ("dodge_turn", `Float dodge_turn);
     ]
 
 let read path =
@@ -92,17 +97,17 @@ let probes_of j =
 let seen_along ~pale ~stick m =
   (Sv_readers.Meadow_pokemon.sightings m
   @ if pale then Sv_readers.Meadow_pale_pokemon.sightings m else [])
-  |> List.filter_map Sv_walk.Wide_berth.ground_position
-  |> List.map (Sv_walk.Wide_berth.along ~stick)
+  |> List.filter_map Sv_walk.Pokemon_dodge.ground_position
+  |> List.map (Sv_walk.Pokemon_dodge.along ~stick)
 
 let seen_text seen =
   String.concat " "
     (List.map
-       (fun (p : Sv_walk.Wide_berth.pokemon) ->
+       (fun (p : Sv_walk.Pokemon_dodge.pokemon) ->
          Printf.sprintf "%.1f/%+.1f" p.ahead p.side)
        seen)
 
-(* One frame of a drive: Wide_berth's turn from the line for the Pokémon seen
+(* One frame of a drive: Pokemon_dodge's turn from the line for the Pokémon seen
    along the stick, then Alert_escape's say, its state carried over frames. *)
 let plan_frame alert line =
   let open Yojson.Safe.Util in
@@ -113,19 +118,19 @@ let plan_frame alert line =
   let m : Effects.measurements = { seq = 1; t_ms; probes } in
   let moving = Float.hypot (fst stick) (snd stick) >= 0.2 in
   let pokemon = if moving then seen_along ~pale:true ~stick m else [] in
-  let berth = Sv_walk.Wide_berth.turn Sv_walk.Wide_berth.on_line pokemon in
+  let gap = Sv_walk.Pokemon_dodge.turn Sv_walk.Pokemon_dodge.on_line pokemon in
   let marks = Sv_readers.Alert_mark.marks m in
   let alert =
     Sv_walk.Alert_escape.noticed alert ~t_ms ~stick ~held:0. ~off_line:0. marks
   in
-  let turn = Sv_walk.Alert_escape.turn alert ~t_ms ~held:0. ~want:berth in
+  let turn = Sv_walk.Alert_escape.turn alert ~t_ms ~held:0. ~want:gap in
   let fleeing = Sv_walk.Alert_escape.fleeing alert ~t_ms in
   `Assoc
     [
       ("t_ms", `Float t_ms);
       ("pokemon", `Int (List.length pokemon));
       ("marks", `Int (List.length marks));
-      ("berth_turn", `Float berth);
+      ("dodge_turn", `Float gap);
       ("fleeing", `Bool fleeing);
       ("turn", `Float turn);
     ]
@@ -142,20 +147,21 @@ let plan path =
   ignore (List.fold_left plan_frame Sv_walk.Alert_escape.calm (lines []))
 
 (* A walk's frames in order, [dt_ms] apart, the stick straight ahead: what
-   Wide_berth remembers and asks for on each, the walk never turning (open
+   Pokemon_dodge remembers and asks for on each, the walk never turning (open
    loop). One line a frame: image, Pokémon seen (ahead, side), turn asked. *)
 let replay ?(pale = false) path dt_ms =
-  let frame berth (image, probes) =
+  let frame gap (image, probes) =
     let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
     let seen = seen_along ~pale ~stick:(0., 1.) m in
-    let berth = Sv_walk.Wide_berth.moved berth ~dt_ms ~deg:0. in
-    let berth = Sv_walk.Wide_berth.seen berth seen in
+    let gap = Sv_walk.Pokemon_dodge.moved gap ~dt_ms ~deg:0. in
+    let gap = Sv_walk.Pokemon_dodge.seen gap seen in
     Printf.printf "%s\t%s\t%.0f\n" image (seen_text seen)
-      (Sv_walk.Wide_berth.turn berth seen);
-    berth
+      (Sv_walk.Pokemon_dodge.turn gap seen);
+    gap
   in
   match Wire.read_image_probes path with
-  | Ok images -> ignore (List.fold_left frame Sv_walk.Wide_berth.on_line images)
+  | Ok images ->
+      ignore (List.fold_left frame Sv_walk.Pokemon_dodge.on_line images)
   | Error e ->
       prerr_endline (path ^ ": " ^ e);
       exit 1

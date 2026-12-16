@@ -230,8 +230,8 @@
   gamepilot.engine_run))
 
 (test
- (name test_wide_berth)
- (modules test_wide_berth)
+ (name test_pokemon_dodge)
+ (modules test_pokemon_dodge)
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
 
 (test
@@ -240,8 +240,8 @@
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
 
 (test
- (name test_berth_sticks)
- (modules test_berth_sticks)
+ (name test_dodge_sticks)
+ (modules test_dodge_sticks)
  (libraries
   ounit2
   matchers

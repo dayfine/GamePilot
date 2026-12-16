@@ -1,6 +1,6 @@
-(** A walk's ["timed_sticks"] with ["wide_berth": true]: the recorded sticks
+(** A walk's ["timed_sticks"] with ["dodge_pokemon": true]: the recorded sticks
     played back, turned off their line around the wild Pokémon in view and back
-    onto it ({!Wide_berth}), turned away from one that shows a "!"
+    onto it ({!Pokemon_dodge}), turned away from one that shows a "!"
     ({!Alert_escape}), and gone on with at once after a battle that starts
     anyway. GamePilot's own: the fork walks Area Zero's meadow by a trained
     object detector's landmarks. *)
@@ -34,16 +34,16 @@ type game_steps = {
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;
 }
-(** What a wide-berth piece reads and does in the game. *)
+(** What a wide-gap piece reads and does in the game. *)
 
 val play :
   game_steps ->
-  ?berth:bool ->
+  ?gap:bool ->
   ?lanes:bool ->
   ?rim:float ->
   ?follow:Camera_aim.landmark ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
-(** The moves, each stick turned by the berth's turn of the moment; after a wild
+(** The moves, each stick turned by the gap's turn of the moment; after a wild
     battle the time left, from the line as it then is. [Ok] also when a talk or
     the battle the walk ends in starts. [leg_interrupted] after 3 battles. *)

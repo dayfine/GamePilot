@@ -20,7 +20,7 @@ type tap = Taps.tap
 type follow = Taps.follow
 
 type state = {
-  berth : Wide_berth.t;
+  gap : Pokemon_dodge.t;
   alert : Alert_escape.t;
   deg : float;
   battles : int;
@@ -35,7 +35,7 @@ type state = {
 type setup = { avoid : bool; lanes : bool; rim : float; follow : follow option }
 
 let turned_move deg (m : Walk.stick_move) =
-  let x, y = Wide_berth.turned deg (m.x, m.y) in
+  let x, y = Pokemon_dodge.turned deg (m.x, m.y) in
   { m with x; y }
 
 (* The stick the recording holds [ms] into the moves. *)
@@ -47,8 +47,8 @@ let rec stick_at ~ms = function
 let pokemon_along stick sightings =
   if Float.hypot (fst stick) (snd stick) < still then []
   else
-    List.filter_map Wide_berth.ground_position sightings
-    |> List.map (Wide_berth.along ~stick)
+    List.filter_map Pokemon_dodge.ground_position sightings
+    |> List.map (Pokemon_dodge.along ~stick)
 
 let presses deg rest =
   List.filter_map
@@ -58,7 +58,7 @@ let presses deg rest =
 (* What a batch's frames add up to: the walk's place off its line, and the
    turn the last frame asked for. *)
 type watch = {
-  mutable berth : Wide_berth.t;
+  mutable gap : Pokemon_dodge.t;
   mutable alert : Alert_escape.t;
   mutable seen_at : float;
   mutable want : float;
@@ -73,14 +73,14 @@ let fled_look_ms = 500.
 let beside_s = 2.5
 
 let fled_from (state : state) ~t_ms pokemon =
-  match (state.fled_at, Wide_berth.nearest pokemon) with
+  match (state.fled_at, Pokemon_dodge.nearest pokemon) with
   | Some at, Some p
     when t_ms -. at <= fled_look_ms && Float.hypot p.ahead p.side <= beside_s ->
-      Wide_berth.clear_of p
+      Pokemon_dodge.clear_of p
   | _ -> 0.
 
 let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
-  let held = state.deg and off_line = Wide_berth.off_line w.berth in
+  let held = state.deg and off_line = Pokemon_dodge.off_line w.gap in
   let alert =
     Alert_escape.noticed w.alert ~t_ms ~stick ~held ~off_line seen.marks
   in
@@ -99,11 +99,11 @@ let read_frame setup w ~(state : state) ~t_ms ~stick (seen : seen) =
   | Some g when setup.lanes ->
       if not blind then (
         w.ground <- Some g;
-        w.want <- Ground_lanes.turn w.berth ~rim:setup.rim ~held:state.deg g)
+        w.want <- Ground_lanes.turn w.gap ~rim:setup.rim ~held:state.deg g)
   | _ when setup.avoid && not blind ->
       let pokemon = pokemon_along stick seen.pokemon in
-      w.berth <- Wide_berth.seen w.berth pokemon;
-      w.want <- Wide_berth.turn w.berth pokemon
+      w.gap <- Pokemon_dodge.seen w.gap pokemon;
+      w.want <- Pokemon_dodge.turn w.gap pokemon
   | _ -> ()
 
 let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
@@ -116,7 +116,7 @@ let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
    for another turn. *)
 let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
   let deg = state.deg in
-  w.berth <- Wide_berth.moved w.berth ~dt_ms:(t_ms -. w.seen_at) ~deg;
+  w.gap <- Pokemon_dodge.moved w.gap ~dt_ms:(t_ms -. w.seen_at) ~deg;
   w.seen_at <- t_ms;
   let stick = stick_at ~ms:(int_of_float (t_ms -. start)) rest in
   read_frame setup w ~state ~t_ms ~stick seen;
@@ -137,10 +137,11 @@ let ground_text = function
   | None -> ""
 
 let turn_text w ~left ~at_ms =
-  Printf.sprintf "wide berth: %s %.0f deg (%.1f s off the line), %d ms left.%s"
+  Printf.sprintf
+    "Pokémon dodging: %s %.0f deg (%.1f s off the line), %d ms left.%s"
     (if Alert_escape.fleeing w.alert ~t_ms:at_ms then
        "a Pokémon noticed us, running from it at"
      else "turning")
     w.want
-    (Wide_berth.off_line w.berth)
+    (Pokemon_dodge.off_line w.gap)
     left (ground_text w.ground)

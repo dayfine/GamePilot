@@ -11,9 +11,9 @@ let half_turn_deg = 180.
    (about 2.5 s of running off in the simulator's model): pass beyond that,
    since one that charges runs faster than the player. One walking goes its
    own way: in the hand drive such were passed 0.6 to 1.3 s off, no battle. *)
-type berths = { standing : float; walking_by : float }
+type keep_away = { standing : float; walking_by : float }
 
-let berths = { standing = 2.0; walking_by = 1.2 }
+let keep_away = { standing = 2.0; walking_by = 1.2 }
 
 type t = {
   gone : float;  (** along the line *)
@@ -107,17 +107,17 @@ let walking_track (track : Tracks.track) =
   let va, vc = track.moving in
   Float.hypot va vc >= reach.walking
 
-let berth_of track =
-  if walking_track track then berths.walking_by else berths.standing
+let keep_away_from track =
+  if walking_track track then keep_away.walking_by else keep_away.standing
 
-(* By how much the path turned by [deg] keeps outside every track's berth;
+(* By how much the path turned by [deg] keeps outside every track's gap;
    negative when it comes inside one. *)
 let margin t deg =
   List.fold_left
     (fun least track ->
       if Tracks.confirmed track then
         let along, across = nearest_pass t deg track in
-        Float.min least (Float.hypot along across -. berth_of track)
+        Float.min least (Float.hypot along across -. keep_away_from track)
       else least)
     Float.infinity t.tracks
 

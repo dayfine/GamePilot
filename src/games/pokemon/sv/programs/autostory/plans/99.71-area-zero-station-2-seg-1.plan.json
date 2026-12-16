@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
-    "notes": "Probe (2026-12-15), not part of the story order: the route to Station 2 proven one segment at a time against the hand drive's frames; this plan ends right after segment 1 (rim boulder). wide_berth on the straight legs, no ground steering (level pitch). Never saved."
+    "notes": "Probe (2026-12-15), not part of the story order: the route to Station 2 proven one segment at a time against the hand drive's frames; this plan ends right after segment 1 (rim boulder). dodge_pokemon on the straight legs, no ground steering (level pitch). Never saved."
   },
   "checkpoint": {
     "id": "99.71-area-zero-station-2-seg-1",
@@ -107,7 +107,7 @@
             ]
           ],
           "wild": "flee_and_go",
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {
@@ -162,7 +162,7 @@
             ]
           ],
           "wild": "flee_and_go",
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {
@@ -188,7 +188,7 @@
             ]
           ],
           "wild": "flee_and_go",
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {
@@ -214,7 +214,7 @@
             ]
           ],
           "wild": "flee_and_go",
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {
@@ -240,7 +240,7 @@
             ]
           ],
           "wild": "flee_and_go",
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       }
     ]

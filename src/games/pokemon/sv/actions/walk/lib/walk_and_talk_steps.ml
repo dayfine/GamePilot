@@ -64,7 +64,7 @@ type game_steps = {
     ?follow:Camera_aim.landmark ->
     ground:bool ->
     Wire.command list ->
-    stop:(raced_frame -> Berth_sticks.seen -> bool) ->
+    stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
     bool;
   race_corridor :
     Wire.command list ->
@@ -267,15 +267,15 @@ let race_until_battle steps heading cs : Timed_sticks.cut option =
       !gone_at
   else None
 
-(* A wide-berth race: the battle menu stops it as [race_until_battle]'s, and
+(* A wide-gap race: the battle menu stops it as [race_until_battle]'s, and
    so does [turn] on an overworld frame. *)
-let race_berth steps ?follow ~ground cs ~turn : Berth_sticks.stop option =
+let race_dodge steps ?follow ~ground cs ~turn : Dodge_sticks.stop option =
   let gone_at = ref None in
   let stopped = ref None in
   let stop ({ screen; t_ms; battle_slot } : raced_frame) seen =
     if Option.is_some battle_slot then (
       let at_ms = Option.value ~default:t_ms !gone_at in
-      stopped := Some (Berth_sticks.Battle { at_ms; heading_deg = None });
+      stopped := Some (Dodge_sticks.Battle { at_ms; heading_deg = None });
       true)
     else if not screen.overworld then (
       if Option.is_none !gone_at then gone_at := Some t_ms;
@@ -283,15 +283,15 @@ let race_berth steps ?follow ~ground cs ~turn : Berth_sticks.stop option =
     else (
       gone_at := None;
       let turns = turn ~t_ms seen in
-      if turns then stopped := Some (Berth_sticks.Turn t_ms);
+      if turns then stopped := Some (Dodge_sticks.Turn t_ms);
       turns)
   in
   if steps.race_meadow ?follow ~ground cs ~stop then !stopped else None
 
-let berth_sticks_steps steps ?follow ?(ground = false) ~name ~by ~until ~wild ()
-    : Berth_sticks.game_steps =
+let dodge_sticks_steps steps ?follow ?(ground = false) ~name ~by ~until ~wild ()
+    : Dodge_sticks.game_steps =
   {
-    race = race_berth steps ?follow ~ground;
+    race = race_dodge steps ?follow ~ground;
     check_interrupt =
       path_interrupt steps ~name ~by ~until ~wild ~expect_talk:true;
     now = steps.now;

@@ -65,7 +65,7 @@ type t = {
   wild : wild;
   stay_centred : stay_centred option;
   steer : bool;
-  wide_berth : bool;
+  dodge_pokemon : bool;
   follow : Camera_aim.landmark option;
   lanes : bool;
   rim : float;
@@ -81,7 +81,7 @@ let default =
     wild = Fight None;
     stay_centred = None;
     steer = false;
-    wide_berth = false;
+    dodge_pokemon = false;
     follow = None;
     lanes = false;
     rim = 0.;
@@ -209,7 +209,7 @@ let to_string
       wild;
       stay_centred;
       steer;
-      wide_berth = _;
+      dodge_pokemon = _;
       follow = _;
       lanes = _;
       rim = _;

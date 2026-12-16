@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
-    "notes": "Probe (2026-12-15), not part of the story order: segment 1 alone (door to corner A, 13 s), pitch row 580 ms so the horizon sits in the top fifth, the turn before corner A corrected by the yaw error measured against the drive frame (SIFT far scene, f 1375 px). wide_berth on the straight legs. Never saved."
+    "notes": "Probe (2026-12-15), not part of the story order: segment 1 alone (door to corner A, 13 s), pitch row 580 ms so the horizon sits in the top fifth, the turn before corner A corrected by the yaw error measured against the drive frame (SIFT far scene, f 1375 px). dodge_pokemon on the straight legs. Never saved."
   },
   "checkpoint": {
     "id": "99.76-area-zero-station-2-seg-a1",
@@ -107,7 +107,7 @@
             ]
           ],
           "wild": "flee_and_go",
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {
@@ -176,7 +176,7 @@
             ]
           ],
           "wild": "flee_and_go",
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       },
       {
@@ -216,7 +216,7 @@
             ]
           ],
           "wild": "flee_and_go",
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       }
     ]

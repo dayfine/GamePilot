@@ -4,7 +4,7 @@
     until the mark is well off the way ahead, and runs past one that is.
 
     Angles are degrees, positive to the right; a turn is from where the walk's
-    stick points, as {!Wide_berth}'s. *)
+    stick points, as {!Pokemon_dodge}'s. *)
 
 val bearing : Sv_readers.Alert_mark.mark -> float
 (** Where a mark stands, right of the middle of the camera's view. *)

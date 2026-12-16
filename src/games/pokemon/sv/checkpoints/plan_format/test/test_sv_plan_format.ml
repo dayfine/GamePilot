@@ -115,7 +115,7 @@ type walk = Sv_rules.Walk_args.t = {
   wild : wild;
   stay_centred : stay_centred option;
   steer : bool;
-  wide_berth : bool;
+  dodge_pokemon : bool;
   follow : landmark option;
   lanes : bool;
   rim : float;
@@ -439,7 +439,7 @@ let nemona_walk _ =
              ~wild:(equal_to ~printer:show_wild (Fight None))
              ~stay_centred:is_none
              ~steer:(equal_to ~printer:string_of_bool false)
-             ~wide_berth:(equal_to ~printer:string_of_bool false)
+             ~dodge_pokemon:(equal_to ~printer:string_of_bool false)
              ~follow:is_none
              ~lanes:(equal_to ~printer:string_of_bool false)
              ~rim:(equal_to ~printer:string_of_float 0.)
@@ -1040,14 +1040,14 @@ let decode_cases =
                 }));
     "timed sticks that pass wild Pokémon wide"
     >:: decodes_to "walk"
-          {|{"wild": "flee_and_go", "wide_berth": true,
+          {|{"wild": "flee_and_go", "dodge_pokemon": true,
              "timed_sticks": [[0, 1, 2400]]}|}
           (Move
              (Walk
                 {
                   Sv_rules.Walk_args.default with
                   wild = Flee_and_go;
-                  wide_berth = true;
+                  dodge_pokemon = true;
                   path =
                     Timed_sticks
                       [
@@ -1120,13 +1120,16 @@ let decode_cases =
                         "target_x": 10, "tolerance_px": 40},
              "timed_sticks": [[0, 1, 2400]]}|}
           "\"follow\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
-    "a wide berth on legs refused"
+    "a Pokémon dodging on legs refused"
     >:: refused "walk"
-          {|{"wild": "flee_and_go", "wide_berth": true, "legs": [[0, 500]]}|}
-          "\"wide_berth\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
-    "a wide berth that would fight refused"
-    >:: refused "walk" {|{"wide_berth": true, "timed_sticks": [[0, 1, 2400]]}|}
-          "\"wide_berth\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
+          {|{"wild": "flee_and_go", "dodge_pokemon": true, "legs": [[0, 500]]}|}
+          "\"dodge_pokemon\" needs \"timed_sticks\" and \"wild\": \
+           \"flee_and_go\".";
+    "a Pokémon dodging that would fight refused"
+    >:: refused "walk"
+          {|{"dodge_pokemon": true, "timed_sticks": [[0, 1, 2400]]}|}
+          "\"dodge_pokemon\" needs \"timed_sticks\" and \"wild\": \
+           \"flee_and_go\".";
     "a walk that fails on a wild battle after running"
     >:: decodes_to "walk"
           {|{"by": "ride", "wild": "abort", "legs": [[48.0, 2700]]}|}

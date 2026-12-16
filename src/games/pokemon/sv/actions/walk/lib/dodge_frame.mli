@@ -1,6 +1,6 @@
-(** One frame of a wide-berth walk ({!Berth_sticks}): what it shows, and the
-    turn it asks for from the ground ahead, the wild Pokémon in view, a "!" and
-    a followed landmark. GamePilot's own. *)
+(** One frame of a wide-gap walk ({!Dodge_sticks}): what it shows, and the turn
+    it asks for from the ground ahead, the wild Pokémon in view, a "!" and a
+    followed landmark. GamePilot's own. *)
 
 type seen = {
   pokemon : Sv_readers.Meadow_pokemon.sighting list;
@@ -15,7 +15,7 @@ type seen = {
 (** What a frame of the race shows. *)
 
 type state = {
-  berth : Wide_berth.t;
+  gap : Pokemon_dodge.t;
   alert : Alert_escape.t;
   deg : float;  (** the turn the batch is sent with *)
   battles : int;
@@ -26,7 +26,7 @@ type state = {
   blind_until : float;  (** no sighting placed before: the camera swings *)
   fled_at : float option;  (** when the last battle was fled *)
 }
-(** A wide-berth walk between batches. *)
+(** A wide-gap walk between batches. *)
 
 type setup = {
   avoid : bool;
@@ -38,7 +38,7 @@ type setup = {
     landmark. *)
 
 type watch = {
-  mutable berth : Wide_berth.t;
+  mutable gap : Pokemon_dodge.t;
   mutable alert : Alert_escape.t;
   mutable seen_at : float;
   mutable want : float;

@@ -3,7 +3,7 @@ module Input = Sv_actions.Story_input
 
 type stop = Battle of Timed_sticks.cut | Turn of float
 
-type seen = Berth_frame.seen = {
+type seen = Dodge_frame.seen = {
   pokemon : Sv_readers.Meadow_pokemon.sighting list;
   landmark : Camera_aim.sighting list;
   ground : Sv_readers.Ground_ahead.t option;
@@ -19,7 +19,7 @@ type game_steps = {
   log : string -> unit;
 }
 
-open Berth_frame
+open Dodge_frame
 module Taps = Walk_camera_taps
 
 let ( let* ) = Result.bind
@@ -42,7 +42,7 @@ let log_turn steps (state : state) w ~left ~at_ms =
 let too_many_battles steps =
   steps.failed "leg_interrupted"
     (Printf.sprintf
-       "%d wild battles cut the wide-berth sticks; the Pokémon there are not \
+       "%d wild battles cut the wide-gap sticks; the Pokémon there are not \
         being passed."
        max_battles)
 
@@ -57,7 +57,7 @@ let tapped (state : state) rest =
 
 let watch_from (state : state) ~start =
   {
-    berth = state.berth;
+    gap = state.gap;
     alert = state.alert;
     seen_at = start;
     want = state.deg;
@@ -86,29 +86,29 @@ let batch_state (state : state) ~start recorded =
 let left_at (state : state) ~start ~hold_ms at_ms =
   let ms = at_ms -. start in
   let gone =
-    if state.tail then ms else Wide_berth.progress ~deg:state.deg ~ms
+    if state.tail then ms else Pokemon_dodge.progress ~deg:state.deg ~ms
   in
   hold_ms - max 0 (min hold_ms (int_of_float gone))
 
 let resumed (state : state) w ~deg ~tap =
-  { state with berth = w.berth; alert = w.alert; deg; tap }
+  { state with gap = w.gap; alert = w.alert; deg; tap }
 
 let tail_ms setup (state : state) w =
-  let need = int_of_float (Wide_berth.to_end_ms w.berth) in
+  let need = int_of_float (Pokemon_dodge.to_end_ms w.gap) in
   if need >= min_tail_ms && state.tail_left >= min_tail_ms && setup.rim = 0.
   then Some (min need state.tail_left)
   else None
 
 let tail_text w ~ms =
   Printf.sprintf
-    "wide berth: %d ms more to finish the detour (%.1f s off the line)." ms
-    (Wide_berth.off_line w.berth)
+    "Pokémon dodging: %d ms more to finish the detour (%.1f s off the line)." ms
+    (Pokemon_dodge.off_line w.gap)
 
 (* A tail is aimed at the end point from where the walk is; one that a Pokémon
    turned aside is followed by another, while the tails' time lasts. *)
 let tail_state state w ~ms =
   {
-    (resumed state w ~deg:(Wide_berth.to_end w.berth) ~tap:None) with
+    (resumed state w ~deg:(Pokemon_dodge.to_end w.gap) ~tap:None) with
     tail_left = state.tail_left - ms;
     tail = true;
   }
@@ -116,7 +116,7 @@ let tail_state state w ~ms =
 let after_battle_state setup steps (state : state) ~left =
   {
     state with
-    berth = Wide_berth.start ~length:(float_of_int left /. ms_per_s);
+    gap = Pokemon_dodge.start ~length:(float_of_int left /. ms_per_s);
     alert = Alert_escape.calm;
     deg = 0.;
     tap = (if setup.lanes then Some Taps.after_battle_pitch else None);
@@ -168,24 +168,24 @@ and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
       Error (too_many_battles steps)
   | Continue | Battle_over ->
       steps.log
-        (Printf.sprintf "wide berth: going on after a wild battle, %d ms left."
-           left);
+        (Printf.sprintf
+           "Pokémon dodging: going on after a wild battle, %d ms left." left);
       play_from setup steps moves ~hold_ms:left
         (after_battle_state setup steps state ~left)
 
-let play steps ?(berth = true) ?(lanes = false) ?(rim = 0.) ?follow moves =
+let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow moves =
   let follow =
     Option.map
       (fun landmark -> Taps.{ landmark; rate = Sv_rules.camera_tap_rate })
       follow
   in
   play_from
-    { avoid = berth; lanes; rim; follow }
+    { avoid = gap; lanes; rim; follow }
     steps moves
     ~hold_ms:(Timed_sticks.total_ms moves)
     {
-      berth =
-        Wide_berth.start
+      gap =
+        Pokemon_dodge.start
           ~length:(float_of_int (Timed_sticks.total_ms moves) /. ms_per_s);
       alert = Alert_escape.calm;
       deg = 0.;

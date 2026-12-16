@@ -1,6 +1,7 @@
-(** A walk's ["wide_berth": true] ({!Sv_rules.Walk_args.t}'s [wide_berth]): on
-    ["timed_sticks"] alone and with ["wild": "flee_and_go"], since the sticks
-    left go on at once after a battle. *)
+(** A walk's ["dodge_pokemon": true] ({!Sv_rules.Walk_args.t}'s
+    [dodge_pokemon]): on ["timed_sticks"] alone and with
+    ["wild": "flee_and_go"], since the sticks left go on at once after a battle.
+*)
 
 val lanes :
   where:string ->
@@ -21,14 +22,14 @@ val follow :
   (Camera_aim.landmark option, string) result
 (** The landmark a walk's ["follow"] names, [None] when it gives none. *)
 
-val wide_berth :
+val dodge_pokemon :
   where:string ->
   Json_field.obj ->
   wild:Sv_rules.Walk_args.wild ->
   Sv_rules.Walk_args.path ->
   (bool, string) result
-(** [false] when the walk gives no ["wide_berth"]; [where] prefixes its errors
-    (["...args."]). *)
+(** [false] when the walk gives no ["dodge_pokemon"]; [where] prefixes its
+    errors (["...args."]). *)
 
 val no_dialog :
   where:string ->
@@ -36,5 +37,5 @@ val no_dialog :
   wild:Sv_rules.Walk_args.wild ->
   Sv_rules.Walk_args.path ->
   (bool, string) result
-(** [false] when the walk gives no ["no_dialog"]; as [wide_berth], only on timed
-    sticks with ["wild": "flee_and_go"]. *)
+(** [false] when the walk gives no ["no_dialog"]; as [dodge_pokemon], only on
+    timed sticks with ["wild": "flee_and_go"]. *)

@@ -116,7 +116,7 @@ let race_battle_live ~picture cs ~stop =
       stopped (Effects.race cs ~stop:(fun m -> stop (raced_frame m))))
 
 (* The battle menu's and the meadow Pokémon's probes only while timed sticks
-   with a [wide_berth] race them. *)
+   with a [dodge_pokemon] race them. *)
 let landmark_assets = "src/games/pokemon/sv/assets/landmarks/"
 
 (* A followed landmark's probes and reader; none when its template does not
@@ -164,7 +164,7 @@ let race_meadow_live ~picture ?follow ~ground cs ~stop =
            passes a friends-only leg: replayed on run 99.30's first leg it saw
            flowers, the station's paving and the friends' clothes in 76 of
            135 frames, and the walk would have turned on 53. *)
-        Berth_sticks.pokemon = Meadow_pokemon.sightings m;
+        Dodge_sticks.pokemon = Meadow_pokemon.sightings m;
         landmark = seen m;
         ground =
           (if ground then Some (Sv_readers.Ground_ahead.read m) else None);

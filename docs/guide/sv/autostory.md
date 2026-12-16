@@ -264,10 +264,10 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 20.04-area-zero-station-1 | Area Zero: river rocks to Research Station 1 |
 | 20.05-area-zero-station-1-lock | Area Zero: Research Station 1, its lock |
 | 20.06-area-zero-leave-station-1 | Area Zero: out of Research Station 1 |
-| 99.30-area-zero-station-2-sc-a1 | Area Zero probe (Scarlet): door to corner A at the low pitch, wide berth on, falls fail |
-| 99.30-area-zero-station-2-sc-rock-a | Area Zero probe (Scarlet): Station 1's door to the rock with the item beam under the big tree, low pitch, wide berth on every moving leg |
-| 99.31-area-zero-station-2-sc-rock-b | Area Zero probe (Scarlet): Station 1's door to the rock with the item beam, low pitch, legs alone (no wide berth), to compare each leg's end with the hand drive |
-| 99.32-area-zero-station-2-sc-rock-c | Area Zero probe (Scarlet): Station 1's door to the gap right of the big tree, legs taken from the plane file's waypoints, low pitch, no wide berth |
+| 99.30-area-zero-station-2-sc-a1 | Area Zero probe (Scarlet): door to corner A at the low pitch, Pokémon dodging on, falls fail |
+| 99.30-area-zero-station-2-sc-rock-a | Area Zero probe (Scarlet): Station 1's door to the rock with the item beam under the big tree, low pitch, Pokémon dodging on every moving leg |
+| 99.31-area-zero-station-2-sc-rock-b | Area Zero probe (Scarlet): Station 1's door to the rock with the item beam, low pitch, legs alone (no Pokémon dodging), to compare each leg's end with the hand drive |
+| 99.32-area-zero-station-2-sc-rock-c | Area Zero probe (Scarlet): Station 1's door to the gap right of the big tree, legs taken from the plane file's waypoints, low pitch, no Pokémon dodging |
 | 99.50-area-zero-station-2-pan-door | Area Zero map: panorama at Station 1 door pose |
 | 99.51-area-zero-station-2-pan-slab-end | Area Zero map: panorama at the slab low end |
 | 99.52-area-zero-station-2-pan-rim | Area Zero map: panorama near the rim boulder |
@@ -323,7 +323,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.88-area-zero-station-2-probe-c | Area Zero probe: to the boulder at the rim left of the lone tree, then a look around and down |
 | 99.89-area-zero-station-2-probe-d | Area Zero probe: to the boulder at the rim left of the lone tree, then a look around and down |
 | 99.89-area-zero-station-2-probe-h | Area Zero probe: along the rim past the boulder on its right, two 20 degree curves to the left, then a running circle |
-| 99.89-area-zero-station-2-probe-h-avoiding | Area Zero probe: along the rim past the boulder on its right, two 20 degree curves to the left, then a running circle (wide berth on after the tree) |
+| 99.89-area-zero-station-2-probe-h-avoiding | Area Zero probe: along the rim past the boulder on its right, two 20 degree curves to the left, then a running circle (Pokémon dodging on after the tree) |
 | 99.90-area-zero-station-2-probe-e | Area Zero probe: past the rim rocks without a standing step, then two running circles to look around |
 | 99.91-area-zero-station-2-probe-f | Area Zero probe: past the rim boulder on its right, 30 degrees left behind it, then a running circle |
 | 99.92-area-zero-station1-probe | Probe: Area Zero to Station 1 |

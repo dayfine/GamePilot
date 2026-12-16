@@ -177,12 +177,22 @@ let play_steered steps ~name ~by ~until ~wild legs =
       let* camera_deg =
         camera_heading steps ~name ~fallback_deg:first.angle_deg
       in
-      Timed_sticks_walk.play steps ~name ~by ~until ~wild ~wide_berth:false
+      Timed_sticks_walk.play steps ~name ~by ~until ~wild ~dodge_pokemon:false
         (Steered_legs.moves legs ~camera_deg)
 
 let play_path steps ~name
-    ({ by; until; wild; stay_centred; steer; wide_berth; follow; lanes; rim; _ }
-     as w :
+    ({
+       by;
+       until;
+       wild;
+       stay_centred;
+       steer;
+       dodge_pokemon;
+       follow;
+       lanes;
+       rim;
+       _;
+     } as w :
       Walk.t) = function
   | Walk.Legs legs when steer -> play_steered steps ~name ~by ~until ~wild legs
   | Walk.Legs legs -> play_legs steps ~name ~by ~until ~wild ~stay_centred legs
@@ -197,7 +207,7 @@ let play_path steps ~name
         ~name ~by waypoints
   | Walk.Sticks moves -> play_sticks steps ~name moves
   | Walk.Timed_sticks moves ->
-      Timed_sticks_walk.play steps ~name ~by ~until ~wild ~wide_berth ~lanes
+      Timed_sticks_walk.play steps ~name ~by ~until ~wild ~dodge_pokemon ~lanes
         ~rim ~no_dialog:w.no_dialog ?follow moves
 
 let then_log steps ~name line result =

@@ -10,7 +10,7 @@
   },
   "checkpoint": {
     "id": "99.89-area-zero-station-2-probe-h-avoiding",
-    "title": "Area Zero probe: along the rim past the boulder on its right, two 20 degree curves to the left, then a running circle (wide berth on after the tree)",
+    "title": "Area Zero probe: along the rim past the boulder on its right, two 20 degree curves to the left, then a running circle (Pokémon dodging on after the tree)",
     "events": [
       {
         "id": "start",
@@ -181,7 +181,7 @@
             ]
           ],
           "wild": "flee_and_go",
-          "wide_berth": true
+          "dodge_pokemon": true
         }
       }
     ]

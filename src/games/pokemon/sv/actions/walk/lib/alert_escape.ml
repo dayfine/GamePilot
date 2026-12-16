@@ -1,6 +1,6 @@
 module Mark = Sv_readers.Alert_mark
 
-(* The walking camera's focal length, as Wide_berth's fit. *)
+(* The walking camera's focal length, as Pokemon_dodge's fit. *)
 let focal_px = 1400.
 let centre_x = 960.
 let half_turn_deg = 180.

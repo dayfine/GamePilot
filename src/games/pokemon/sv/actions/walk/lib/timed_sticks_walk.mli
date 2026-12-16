@@ -1,6 +1,6 @@
 (** How a walk's ["timed_sticks"] go out, by what the walk says of wild battles:
     blind in one batch, raced against the battle menu ({!Timed_sticks}), or
-    turned around the Pokémon in view ({!Berth_sticks}). *)
+    turned around the Pokémon in view ({!Dodge_sticks}). *)
 
 val play :
   Walk_and_talk_steps.game_steps ->
@@ -8,7 +8,7 @@ val play :
   by:Sv_rules.Walk_args.travel ->
   until:Sv_rules.Walk_args.until option ->
   wild:Sv_rules.Walk_args.wild ->
-  wide_berth:bool ->
+  dodge_pokemon:bool ->
   ?lanes:bool ->
   ?rim:float ->
   ?no_dialog:bool ->

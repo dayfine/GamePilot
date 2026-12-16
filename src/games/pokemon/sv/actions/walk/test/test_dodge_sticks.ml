@@ -1,9 +1,9 @@
-(* Sv_walk.Berth_sticks: recorded sticks turned around a sighted Pokémon and
+(* Sv_walk.Dodge_sticks: recorded sticks turned around a sighted Pokémon and
    back, and gone on with after a battle. The fake game plays each batch frame
    by frame against a scripted meadow. *)
 open OUnit2
 open Matchers
-module Berth_sticks = Sv_walk.Berth_sticks
+module Dodge_sticks = Sv_walk.Dodge_sticks
 module Walk = Sv_rules.Walk_args
 
 let forward ms : Walk.stick_move =
@@ -72,9 +72,9 @@ let fake ?battle_at ?(marks = fun _ -> []) ~seen () =
         match !battle with
         | Some at when !clock >= at ->
             battle := None;
-            Some (Berth_sticks.Battle { at_ms = !clock; heading_deg = None })
+            Some (Dodge_sticks.Battle { at_ms = !clock; heading_deg = None })
         | _ ->
-            let seen : Berth_sticks.seen =
+            let seen : Dodge_sticks.seen =
               {
                 pokemon = seen !clock;
                 landmark = [];
@@ -82,12 +82,12 @@ let fake ?battle_at ?(marks = fun _ -> []) ~seen () =
                 marks = marks !clock;
               }
             in
-            if turn ~t_ms:!clock seen then Some (Berth_sticks.Turn !clock)
+            if turn ~t_ms:!clock seen then Some (Dodge_sticks.Turn !clock)
             else frames ())
     in
     frames ()
   in
-  let steps : Berth_sticks.game_steps =
+  let steps : Dodge_sticks.game_steps =
     {
       race;
       check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Battle_over);
@@ -104,7 +104,7 @@ let total sent = List.fold_left (fun a s -> a + s.ms) 0 sent
 
 let nothing_in_view _ =
   let steps, sent, _ = fake ~seen:(fun _ -> []) () in
-  assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 3000 ]));
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 3000 ]));
   assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 1);
   assert_that (List.hd (sent ())).stick_x (equal_to ~printer:string_of_float 0.)
 
@@ -112,7 +112,7 @@ let turns_away_and_back _ =
   (* In view for the first second, then passed. *)
   let seen t = if t <= 1000. then [ ahead ] else [] in
   let steps, sent, lines = fake ~seen () in
-  assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 6000 ]));
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 6000 ]));
   let xs = List.map (fun s -> s.stick_x) (sent ()) in
   assert_bool "a batch turned left" (List.exists (fun x -> x < -0.3) xs);
   (* Back by heading for the line's point 3 s on: a slight turn. *)
@@ -129,7 +129,7 @@ let no_flutter _ =
     if int_of_float (t /. frame_ms) mod 2 = 0 then [ ahead ] else []
   in
   let steps, sent, _ = fake ~seen () in
-  assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 3000 ]));
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 3000 ]));
   let rec gaps = function
     | a :: (b :: _ as rest) -> (b.at -. a.at) :: gaps rest
     | _ -> []
@@ -139,7 +139,7 @@ let no_flutter _ =
 
 let goes_on_after_a_battle _ =
   let steps, sent, lines = fake ~battle_at:1000. ~seen:(fun _ -> []) () in
-  assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 3000 ]));
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 3000 ]));
   assert_that
     (List.map (fun s -> s.ms) (sent ()))
     (equal_to
@@ -147,13 +147,14 @@ let goes_on_after_a_battle _ =
        [ 3000; 2000 ]);
   assert_bool "said so"
     (List.exists
-       (fun l -> l = "wide berth: going on after a wild battle, 2000 ms left.")
+       (fun l ->
+         l = "Pokémon dodging: going on after a wild battle, 2000 ms left.")
        (lines ()))
 
 let time_is_kept _ =
   let seen t = if t <= 1000. then [ ahead ] else [] in
   let steps, sent, _ = fake ~seen () in
-  ignore (Berth_sticks.play steps [ forward 2000; forward 4000 ]);
+  ignore (Dodge_sticks.play steps [ forward 2000; forward 4000 ]);
   (* Each batch is the whole rest; the last one runs out. *)
   assert_bool "batches shrink"
     (let ms = List.map (fun s -> s.ms) (sent ()) in
@@ -165,7 +166,7 @@ let time_is_kept _ =
 let runs_from_a_mark _ =
   let marks t = if t >= 1000. && t <= 1600. then [ mark_at 1100. ] else [] in
   let steps, sent, lines = fake ~marks ~seen:(fun _ -> []) () in
-  assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 8000 ]));
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 8000 ]));
   let batches = sent () in
   (match batches with
   | first :: fled :: _ ->
@@ -184,7 +185,7 @@ let runs_from_a_mark _ =
 let one_frame_of_a_mark_is_run_through _ =
   let marks t = if t = 1000. then [ mark_at 1100. ] else [] in
   let steps, sent, _ = fake ~marks ~seen:(fun _ -> []) () in
-  assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 4000 ]));
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 4000 ]));
   assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 1)
 
 (* A Pokémon whose feet show at this pixel: beside the player, a little ahead
@@ -197,7 +198,7 @@ let beside_left : Sv_readers.Meadow_pokemon.sighting =
 let runs_from_the_pokemon_fled_from _ =
   let seen t = if t > 1000. && t <= 1400. then [ beside_left ] else [] in
   let steps, sent, _ = fake ~battle_at:1000. ~seen () in
-  assert_bool "played" (Result.is_ok (Berth_sticks.play steps [ forward 5000 ]));
+  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 5000 ]));
   match sent () with
   | _ :: after :: fled :: _ ->
       assert_bool "moving at once" (after.stick_y > 0.5);
@@ -209,7 +210,7 @@ let runs_from_the_pokemon_fled_from _ =
 let no_standing_after_a_battle_in_lanes _ =
   let steps, sent, _ = fake ~battle_at:1000. ~seen:(fun _ -> []) () in
   assert_bool "played"
-    (Result.is_ok (Berth_sticks.play steps ~lanes:true [ forward 3000 ]));
+    (Result.is_ok (Dodge_sticks.play steps ~lanes:true [ forward 3000 ]));
   match sent () with
   | [ _; after ] ->
       assert_bool "running" (after.stick_y > 0.9);
@@ -219,7 +220,7 @@ let no_standing_after_a_battle_in_lanes _ =
 
 let () =
   run_test_tt_main
-    ("berth_sticks"
+    ("dodge_sticks"
     >::: [
            "nothing in view: one batch, straight" >:: nothing_in_view;
            "a Pokémon ahead: away, then back" >:: turns_away_and_back;
