@@ -105,7 +105,8 @@ let uncaught_miss () =
 
 let pairs =
   equal_to ~printer:(fun l ->
-      String.concat ";" (List.map (fun (s, a) -> Printf.sprintf "%04X/%d" s a) l))
+      String.concat ";"
+        (List.map (fun (s, a) -> Printf.sprintf "%04X/%d" s a) l))
 
 let uncaught_cases =
   [
