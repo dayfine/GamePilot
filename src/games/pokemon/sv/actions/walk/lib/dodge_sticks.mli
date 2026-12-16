@@ -40,6 +40,13 @@ type game_steps = {
     Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
       (** The camera turned back to the followed landmark's target after a fled
           battle ({!Flee_reaim}). *)
+  reaim_keyframe :
+    Sv_rules.Keyframe_steer.t ->
+    turned:Sv_rules.Keyframe_steer.turned ->
+    at_ms:float ->
+    (unit, Engine_run.Failure.cause) result;
+      (** The camera turned back onto the waypoint key frame nearest the
+          recording's [at_ms] after a fled battle ({!Keyframe_reaim}). *)
   now : unit -> float;  (** The daemon's clock, ms. *)
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;
@@ -54,10 +61,11 @@ val play :
   ?follow:Camera_aim.landmark ->
   ?arrive_x_px:int ->
   ?keyframe:Sv_rules.Keyframe_gate.t ->
+  ?steer:Sv_rules.Keyframe_steer.t ->
   ?camera_yaw:Sv_rules.camera_yaw ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
-(** The moves, each stick turned by the gap's turn of the moment, the camera at
-    [camera_yaw]; after a wild battle the time left, [follow]'s landmark
-    re-aimed first. [Ok] also when a talk or the battle the walk ends in starts;
-    [leg_interrupted] after 3 battles; a [keyframe] gate ends it as it holds. *)
+(** The moves turned by the gap's turn, the camera at [camera_yaw]; after a
+    battle the time left, [follow] or [steer] re-aimed first. [Ok] also when a
+    talk or the walk's own battle starts; [leg_interrupted] after 3 battles; a
+    [keyframe] gate ends it; [steer]'s key frames keep its heading. *)

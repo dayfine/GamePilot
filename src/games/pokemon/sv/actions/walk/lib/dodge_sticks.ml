@@ -19,6 +19,11 @@ type game_steps = {
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
   reaim_after_flee :
     Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
+  reaim_keyframe :
+    Sv_rules.Keyframe_steer.t ->
+    turned:Sv_rules.Keyframe_steer.turned ->
+    at_ms:float ->
+    (unit, Engine_run.Failure.cause) result;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;
@@ -36,12 +41,17 @@ let max_tail_ms = 4000
 (* A tail shorter than this is not worth a batch. *)
 let min_tail_ms = 150
 
-let log_turn steps (state : state) w ~left ~at_ms =
+let log_turn (setup : setup) steps (state : state) (w : watch) ~left ~at_ms =
   if w.want <> state.deg then steps.log (turn_text w ~left ~at_ms);
-  Option.iter
-    (fun t ->
-      steps.log (Printf.sprintf "follow: %s, %d ms left." (Taps.text t) left))
-    w.tap
+  match (w.tap, w.steer, setup.steer) with
+  | Some t, Some (c, _), Some steer ->
+      steps.log
+        (Printf.sprintf "keyframe steer: %s; %s, %d ms left."
+           (Sv_rules.Keyframe_steer.off_text steer c)
+           (Taps.text t) left)
+  | Some t, _, _ ->
+      steps.log (Printf.sprintf "follow: %s, %d ms left." (Taps.text t) left)
+  | None, _, _ -> ()
 
 let too_many_battles steps =
   steps.failed "leg_interrupted"
@@ -68,6 +78,7 @@ let watch_from (state : state) ~start =
     tap = None;
     ground = None;
     arrived = false;
+    steer = None;
   }
 
 (* A batch's state: when the camera stops swinging from the recording's own
@@ -96,7 +107,18 @@ let left_at (state : state) ~start ~hold_ms at_ms =
   hold_ms - max 0 (min hold_ms (int_of_float gone))
 
 let resumed (state : state) w ~deg ~tap =
-  { state with gap = w.gap; alert = w.alert; deg; tap }
+  {
+    state with
+    gap = w.gap;
+    alert = w.alert;
+    deg;
+    tap;
+    steered = Option.is_some tap && Option.is_some w.steer;
+    steered_on =
+      (match w.steer with
+      | Some (_, hits) -> Some hits
+      | None -> state.steered_on);
+  }
 
 let tail_ms setup (state : state) w =
   let need = int_of_float (Pokemon_dodge.to_end_ms w.gap) in
@@ -128,6 +150,7 @@ let after_battle_state setup steps moves (state : state) ~left =
     alert = Alert_escape.calm;
     deg = 0.;
     tap = (if setup.lanes then Some Taps.after_battle_pitch else None);
+    steered = false;
     battles = state.battles + 1;
     fled_at = Some (steps.now ());
   }
@@ -141,6 +164,14 @@ let arrived setup steps ~left =
        left);
   Ok ()
 
+(* A batch's state as it starts: [batch_state], and the recording played
+   before it. *)
+let started setup (state : state) ~start ~hold_ms recorded =
+  let played =
+    if state.tail then setup.total_ms else setup.total_ms - hold_ms
+  in
+  { (batch_state state ~start recorded) with played_ms = played }
+
 let rec play_from setup steps moves ~hold_ms (state : state) =
   let recorded = Timed_sticks.last ~hold_ms moves in
   let rest = tapped state recorded in
@@ -149,8 +180,9 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
   | batch ->
       let start = steps.now () in
       let w = watch_from state ~start in
-      let state = batch_state state ~start recorded in
-      let turn = on_frame setup w ~start ~state rest in
+      let state = started setup state ~start ~hold_ms recorded in
+      let pose_moves = if state.steered then recorded else rest in
+      let turn = on_frame setup w ~start ~state ~pose_moves rest in
       after_stop setup steps moves
         ~left:(left_at state ~start ~hold_ms)
         state w (steps.race batch ~turn)
@@ -170,7 +202,7 @@ and after_stop setup steps moves ~left state w = function
   | None -> finish setup steps moves state w
   | Some (Turn at_ms) when w.arrived -> arrived setup steps ~left:(left at_ms)
   | Some (Turn at_ms) ->
-      log_turn steps state w ~left:(left at_ms) ~at_ms;
+      log_turn setup steps state w ~left:(left at_ms) ~at_ms;
       play_from setup steps moves ~hold_ms:(left at_ms)
         (resumed state w ~deg:w.want ~tap:w.tap)
   | Some (Battle cut) ->
@@ -182,9 +214,13 @@ and after_stop setup steps moves ~left state w = function
    the camera is turned back by the followed landmark, and the line starts
    again there. *)
 and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
-  match (intr, setup.follow) with
-  | Battle_over, Some f ->
+  match (intr, setup.follow, setup.steer) with
+  | Battle_over, Some f, _ ->
       let* () = steps.reaim_after_flee f.landmark in
+      go_on setup steps moves ~left state intr
+  | Battle_over, None, Some steer when steer.reaim ->
+      let at_ms = float_of_int (setup.total_ms - left) in
+      let* () = steps.reaim_keyframe steer ~turned:(turned setup) ~at_ms in
       go_on setup steps moves ~left state intr
   | _ -> go_on setup steps moves ~left state intr
 
@@ -228,10 +264,13 @@ let first_state setup moves : state =
     tap_ready_at = 0.;
     blind_until = 0.;
     fled_at = None;
+    played_ms = 0;
+    steered = false;
+    steered_on = None;
   }
 
 let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
-    ?keyframe ?(camera_yaw = Sv_rules.camera_yaw) moves =
+    ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw) moves =
   let follow =
     Option.map
       (fun landmark -> Taps.{ landmark; rate = Sv_rules.camera_tap_rate })
@@ -248,9 +287,12 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
       keyframe;
       streak;
       yaw = camera_yaw;
+      steer;
+      total_ms = Timed_sticks.total_ms moves;
+      recording = moves;
+      steer_reached = ref (-1);
     }
   in
   keyframe_reached setup steps
-    (play_from setup steps moves
-       ~hold_ms:(Timed_sticks.total_ms moves)
+    (play_from setup steps moves ~hold_ms:setup.total_ms
        (first_state setup moves))

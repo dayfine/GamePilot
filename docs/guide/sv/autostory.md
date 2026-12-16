@@ -287,6 +287,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.52-area-zero-station-2-pan-rim | Area Zero map: panorama near the rim boulder |
 | 99.53-area-zero-station-2-pan-gap | Area Zero map: panorama at the gap right of the big tree |
 | 99.55-area-zero-rock-spot-keyframe | Area Zero probe (Scarlet): 99.54's single walk to the rock spot, stopped by the spot's key frames, then the pose checked against them |
+| 99.56-area-zero-rock-spot-keyframe-steer | Area Zero probe (Scarlet): 99.55's walk to the rock spot, its heading kept on the hand drive's waypoint key frames |
 | 99.60-area-zero-station-2-replay-a | Area Zero probe: the Station 2 hand drive replayed in legs from Station 1's door to Station 2's scene |
 | 99.61-area-zero-station-2-route-a | Area Zero route probe A: probe K to the ramp below Station 1, then right of the big tree on the lower lawn, a wide sweep on the run, and on |
 | 99.62-area-zero-station-2-pins-a | Area Zero probe: at the lone tree, stepped right turn to find the second tree's bearing |
@@ -355,7 +356,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.98-area-zero-station-2-probe-j | Area Zero probe: the fork's line, past the boulder pair on its right, then 20 degrees left, two look-arounds on the run |
 | 99.99-area-zero-station-2-probe-k | Area Zero probe: probe J's line past the boulders, then the long left turn onto the slope below Station 1's terrace, glances on the run |
 
-<!-- plans: 9e9c5c8e30f8 -->
+<!-- plans: 821e264eed24 -->
 <!-- /generated -->
 
 ## When it stops

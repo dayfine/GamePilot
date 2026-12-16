@@ -125,6 +125,7 @@ let fake ~read =
       race;
       check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Battle_over);
       reaim_after_flee = (fun _ -> Ok ());
+      reaim_keyframe = (fun _ ~turned:_ ~at_ms:_ -> Ok ());
       now = (fun () -> !clock);
       failed =
         (fun code detail ->

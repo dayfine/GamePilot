@@ -331,6 +331,34 @@ let reaim_after_flee steps ~name landmark =
     (reaim_steps steps ~name landmark)
     Sv_rules.camera_tap_rate landmark
 
+(* Long enough for the key-frame probe's first reading, one per 200 ms. *)
+let keyframe_reading_ms = 600
+
+(* The waypoints' fits on one fresh reading, through the meadow race's
+   key-frame probe. *)
+let read_waypoint_hits steps steer () =
+  let got = ref None in
+  let (_ : bool) =
+    steps.race_meadow
+      ?keyframe:(Sv_rules.Keyframe_steer.probe_gate None (Some steer))
+      ~ground:false
+      [ Wire.Wait { wait_ms = keyframe_reading_ms } ]
+      ~stop:(fun _ (seen : Dodge_sticks.seen) ->
+        got := seen.keyframe;
+        Option.is_some seen.keyframe)
+  in
+  !got
+
+let reaim_keyframe steps ~name steer ~turned ~at_ms =
+  Keyframe_reaim.run
+    {
+      stand_still = (fun () -> Input.wait steps.submit camera_settle_ms);
+      read_hits = read_waypoint_hits steps steer;
+      turn = turn_camera steps;
+      log = log steps ~name;
+    }
+    ~rate_deg_per_ms:Sv_rules.camera_yaw.standing steer ~turned ~at_ms
+
 let dodge_sticks_steps steps ?follow ?keyframe ?(ground = false) ~name ~by
     ~until ~wild () : Dodge_sticks.game_steps =
   {
@@ -338,6 +366,7 @@ let dodge_sticks_steps steps ?follow ?keyframe ?(ground = false) ~name ~by
     check_interrupt =
       path_interrupt steps ~name ~by ~until ~wild ~expect_talk:true;
     reaim_after_flee = reaim_after_flee steps ~name;
+    reaim_keyframe = reaim_keyframe steps ~name;
     now = steps.now;
     failed = failed ~name;
     log = log steps ~name;

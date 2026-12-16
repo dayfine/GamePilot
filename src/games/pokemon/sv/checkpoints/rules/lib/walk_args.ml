@@ -72,6 +72,7 @@ type t = {
   rim : float;
   no_dialog : bool;
   keyframe : Keyframe_gate.t option;
+  keyframe_steer : Keyframe_steer.t option;
 }
 
 let default =
@@ -90,6 +91,7 @@ let default =
     rim = 0.;
     no_dialog = false;
     keyframe = None;
+    keyframe_steer = None;
   }
 
 let travel_name = function
@@ -204,6 +206,12 @@ let stay_centred_words = function
   | Some { max_ratio } -> [ Printf.sprintf "stay_centred %g" max_ratio ]
   | None -> []
 
+let steer_words = function
+  | Some (k : Keyframe_steer.t) ->
+      let image (w : Keyframe_steer.waypoint) = w.image in
+      [ "keyframe_steer " ^ String.concat "," (List.map image k.waypoints) ]
+  | None -> []
+
 let to_string
     {
       by;
@@ -220,6 +228,7 @@ let to_string
       rim = _;
       no_dialog = _;
       keyframe;
+      keyframe_steer;
     } =
   String.concat " "
     (("walk" :: travel_words by)
@@ -229,4 +238,5 @@ let to_string
     @ (if steer then [ "steer" ] else [])
     @ Option.fold ~none:[]
         ~some:(fun k -> [ Keyframe_gate.to_string k ])
-        keyframe)
+        keyframe
+    @ steer_words keyframe_steer)

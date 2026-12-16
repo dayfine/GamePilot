@@ -218,6 +218,7 @@ let game_steps r : Dodge_sticks.game_steps =
     race = race r;
     check_interrupt = (fun () -> after_stop r);
     reaim_after_flee = reaim_after_flee r;
+    reaim_keyframe = (fun _ ~turned:_ ~at_ms:_ -> Ok ());
     now = (fun () -> r.world.t_ms);
     failed;
     log = logged r;

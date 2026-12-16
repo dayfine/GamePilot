@@ -37,6 +37,9 @@ type state = {
   tap_ready_at : float;
   blind_until : float;
   fled_at : float option;
+  played_ms : int;
+  steered : bool;
+  steered_on : Sv_rules.Keyframe_gate.hit list option;
 }
 
 type setup = {
@@ -48,6 +51,10 @@ type setup = {
   keyframe : Sv_rules.Keyframe_gate.t option;
   streak : Sv_rules.Keyframe_gate.streak ref;
   yaw : Sv_rules.camera_yaw;
+  steer : Sv_rules.Keyframe_steer.t option;
+  total_ms : int;
+  recording : Walk.stick_move list;
+  steer_reached : int ref;
 }
 
 let turned_move deg (m : Walk.stick_move) =
@@ -85,6 +92,9 @@ type watch = {
   mutable tap : tap option;
   mutable ground : Sv_readers.Ground_ahead.t option;
   mutable arrived : bool;
+  mutable steer :
+    (Sv_rules.Keyframe_steer.correction * Sv_rules.Keyframe_gate.hit list)
+    option;
 }
 
 (* After a flee the Pokémon fled from stands by the player still, and comes
@@ -169,6 +179,7 @@ let arrived setup (seen : seen) =
 let at_keyframe setup (seen : seen) =
   match (setup.keyframe, seen.keyframe) with
   | Some gate, Some hits ->
+      let hits = Sv_rules.Keyframe_steer.gate_hits setup.keyframe hits in
       setup.streak := Sv_rules.Keyframe_gate.step gate !(setup.streak) hits;
       Sv_rules.Keyframe_gate.reached gate !(setup.streak)
   | _ -> false
@@ -179,14 +190,72 @@ let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
       w.tap <- Taps.tap_for f seen.landmark
   | _ -> ()
 
+(* The recording's ms a frame of a batch sent at [start] is at: the way made
+   along the line counts, as the batch's time left is reckoned. *)
+let recording_ms (state : state) ~start ~t_ms =
+  float_of_int state.played_ms
+  +.
+  if state.tail then 0.
+  else Pokemon_dodge.progress ~deg:state.deg ~ms:(t_ms -. start)
+
+(* The recording's own camera turn between two of its ms. *)
+let turned setup ~from_ms ~to_ms =
+  Recorded_path.camera_turn ~yaw:setup.yaw setup.recording ~from_ms ~to_ms
+
+(* The camera tapped back onto the heading the waypoint key frames want
+   (Sv_rules.Keyframe_steer), once the last tap has settled, on a reading not
+   already steered on; a followed landmark steers instead when there is one. *)
+module S = Sv_rules.Keyframe_steer
+
+(* The waypoint the reading steers on, kept as the latest that held. *)
+let steer_reading (setup : setup) steer ~at_ms hits =
+  let read =
+    S.read steer ~reached:!(setup.steer_reached) ~turned:(turned setup) ~at_ms
+      (S.steer_hits setup.keyframe hits)
+  in
+  Option.iter
+    (fun (c : S.correction) ->
+      setup.steer_reached := max !(setup.steer_reached) c.waypoint)
+    read;
+  read
+
+let steering_tap (setup : setup) deg : tap =
+  {
+    side = (if deg > 0. then 1. else -1.);
+    up = 0.;
+    ms = S.tap_ms ~rate_deg_per_ms:setup.yaw.running deg;
+  }
+
+let steer_from (setup : setup) (w : watch) steer ~at_ms hits =
+  match steer_reading setup steer ~at_ms hits with
+  | Some c ->
+      Option.iter
+        (fun deg ->
+          w.tap <- Some (steering_tap setup deg);
+          w.steer <- Some (c, hits))
+        (S.turn_deg steer c)
+  | None -> ()
+
+let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
+    (seen : seen) =
+  match (setup.steer, seen.keyframe, setup.follow) with
+  | Some steer, Some hits, None
+    when t_ms >= state.tap_ready_at && t_ms >= state.blind_until
+         && state.steered_on <> Some hits ->
+      steer_from setup w steer ~at_ms:(recording_ms state ~start ~t_ms) hits
+  | _ -> ()
+
 (* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
-   for another turn. *)
-let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
+   for another turn. A steering tap is no turn off the line: it puts the
+   heading back where the walk's pose already has it, so the pose leaves it
+   out ([pose_moves], the moves without it). *)
+let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
+    (seen : seen) =
   let deg = state.deg in
   let stick = stick_at ~ms:(int_of_float (t_ms -. start)) rest in
   let camera_turn =
-    Recorded_path.camera_turn ~yaw:setup.yaw rest ~from_ms:(w.seen_at -. start)
-      ~to_ms:(t_ms -. start)
+    Recorded_path.camera_turn ~yaw:setup.yaw pose_moves
+      ~from_ms:(w.seen_at -. start) ~to_ms:(t_ms -. start)
   in
   w.gap <-
     Pokemon_dodge.moved w.gap ~camera_turn ~stick ~dt_ms:(t_ms -. w.seen_at)
@@ -197,6 +266,7 @@ let on_frame setup w ~start ~(state : state) rest ~t_ms (seen : seen) =
   w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
   if setup.avoid then w.want <- Pokemon_dodge.clear_of_ground w.gap w.want;
   follow_tap setup w ~state ~t_ms seen;
+  if Option.is_none w.tap then steer_tap setup w ~start ~state ~t_ms seen;
   w.arrived <- arrived setup seen || at_keyframe setup seen;
   let at_once =
     Alert_escape.fleeing w.alert ~t_ms
