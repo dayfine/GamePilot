@@ -302,7 +302,31 @@ let test_static_press_schedule () =
   done;
   Table_test.report
     "Static_press_schedule TimelineSingleConfirm respects guard margin"
-    (if !ok_all then Ok () else Error "guard margin or span invariant violated")
+    (if !ok_all then Ok () else Error "guard margin or span invariant violated");
+
+  (* Opening advances (Project_Xs trigger draw + menu close = 2) shift both
+     the RNG state and the scheduled span by opening_advances. *)
+  let ctx_open = { ctx with opening_advances = 2 } in
+  let sched_open =
+    Static_press_schedule.schedule
+      ~trigger_kind:Static_targets.Timeline_single_confirm ~context:ctx_open
+      ~timings base_state
+    |> Result.get_ok
+  in
+  let ev_open =
+    Static_timeline.simulate_timeline base_state ~context:ctx_open
+      ~duration_seconds:(timings.max_wait_seconds +. 15.0)
+    |> Result.get_ok
+  in
+  let first_open_adv = (List.hd ev_open).advance in
+  Table_test.report "Static_timeline opening_advances shifts start and span"
+    (if
+       first_open_adv = ctx_open.opening_advances + ctx_open.advance_delay
+       && sched_open.span
+          = ctx_open.opening_advances + ctx_open.advance_delay
+            + sched_open.events_before_confirm + ctx_open.advances_after_accept
+     then Ok ()
+     else Error "opening_advances did not shift start/span as expected")
 
 let () =
   test_50_seeds_1pk ();

@@ -73,6 +73,7 @@ let timeline_context config (anchor : ICR.anchor) : STL.context =
     pokemon_models;
     white_delay_seconds = config.white_delay_seconds;
     advance_delay = config.advance_delay;
+    opening_advances = 0;
     advances_after_accept = config.target.advances_after_accept;
     tick_seconds = anchor.fitted_tick_seconds;
   }
