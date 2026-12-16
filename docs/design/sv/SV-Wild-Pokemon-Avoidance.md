@@ -178,6 +178,29 @@ of labelled frames; every alert event found, none invented over a full drive; a 
 2 of 10 runs of a leg; three passes in a row from a fresh save on each game; time within 1.5x of
 the hand drive.
 
+### Validators
+
+Each metric with a bar is a validator: a check that fails when a change drops under the bar. CI
+runs the ones whose data is checked in; the others run offline from a run folder and print the
+same numbers. A bar moves only up, with today's value and the commit that reached it.
+
+| Layer | Metric | Bar | Today (2026-12-15) | Validator |
+|---|---|---|---|---|
+| Perception | herd-coloured Pokémon seen, under 1 s | 90% | 95% (19/20) | CI: `test_meadow_pokemon_perception` (160 labelled frames of drive 4) |
+| Perception | same, 1-3 s | 80% | 83% (58/70) | CI: same |
+| Perception | same, over 3 s | 55% | 60% (116/194) | CI: same |
+| Perception | false sightings in the 160 frames | at most 3 | 1 | CI: same |
+| Perception | other colours (pale, flying, red-orange) seen | none yet | 0% | not gated until a reader exists |
+| Planning | turns asked on a leg with only friends in view | 0 | 0 of 135 frames | offline replay of a run's frames (`perception_eval replay`) |
+| Planning + control | simulator passes, Girafarig dead ahead, charge 0.8x | 95% | 50/50 | CI: `test_meadow_sim_bars` (plan 99.32, the Station 1 to 2 scenes) |
+| Planning + control | simulator passes, herd of three, charge 0.8x | 95% | 50/50 | same |
+| Planning + control | simulator passes, one walking beside the route | 85% | 48/50 | same |
+| Planning + control | simulator passes, all but the flyer | 85% | 48/50 | same |
+| Planning + control | simulator passes and turns, friends only | 100%, at most 0.5 turns a run | 50/50, 0.0 | same |
+| Planning + control | without avoidance, dead ahead and herd still fail | 90% fail | 50/50 fail | same: the simulator still makes the battles |
+| Planning + control | simulator passes, charge 1.3x (measured on run c) | to set | ahead 0/50, herd 0/50 | same, printed only until steering handles it |
+| Outcome | battles per moving leg, console | at most 2 in 10 runs | not measured with avoidance on | run log, every battle tagged with its cause |
+
 What the recordings lack today: runs save about one frame per second and the alert mark lasts
 0.7 s, so most alerts in runs were never recorded. A run needs to keep the last few seconds at
 10 frames per second, with the reader values, and write them out on a battle, an alert or a fall.

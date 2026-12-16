@@ -25,7 +25,13 @@
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, -1.0, 0.0, 0.0, 3200]
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              3200
+            ]
           ],
           "wild": "flee_and_go"
         }
@@ -71,50 +77,20 @@
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 0.0, 0.0, 1.0, 1500],
-            [0.0, 0.0, 0.0, -1.0, 580]
-          ],
-          "wild": "flee_and_go",
-          "no_dialog": true
-        }
-      },
-      {
-        "id": "to_terrace_lawn",
-        "kind": "walk",
-        "why": "Plane door -> terrace-lawn: 10 degrees left of the door line, 8.8 s.",
-        "args": {
-          "by": "on_foot",
-          "timed_sticks": [
-            [0.0, 1.0, -1.0, 0.0, 169],
-            [0.0, 1.0, 0.0, 0.0, 8631]
-          ],
-          "wild": "flee_and_go",
-          "no_dialog": true
-        }
-      },
-      {
-        "id": "to_slab_low_end",
-        "kind": "walk",
-        "why": "Plane terrace-lawn -> slab-low-end: 27 degrees more to the left, 3.9 s, so the slab rock stays on the right.",
-        "args": {
-          "by": "on_foot",
-          "timed_sticks": [
-            [0.0, 1.0, -1.0, 0.0, 353],
-            [0.0, 1.0, 0.0, 0.0, 3547]
-          ],
-          "wild": "flee_and_go",
-          "no_dialog": true
-        }
-      },
-      {
-        "id": "past_slab",
-        "kind": "walk",
-        "why": "25 degrees more to the left (62 in all) and 6 s: clear of the slab's low end, short of the rim boulder and the chasm rim.",
-        "args": {
-          "by": "on_foot",
-          "timed_sticks": [
-            [0.0, 1.0, -1.0, 0.0, 332],
-            [0.0, 1.0, 0.0, 0.0, 5670]
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              -1.0,
+              580
+            ]
           ],
           "wild": "flee_and_go",
           "no_dialog": true
@@ -123,12 +99,66 @@
       {
         "id": "to_big_tree_gap",
         "kind": "walk",
-        "why": "14 degrees back to the right (48 left in all) and 11.75 s: to the plane's big-tree-gap, the big tree on the left.",
+        "why": "Plane door to big-tree-gap in one steered walk, so a detour round a Pokemon near a corner carries on into the next stretch: 10 degrees left 8.8 s (terrace lawn), 27 more 3.9 s (slab's low end), 25 more 6 s (past the slab), 14 back right 11.75 s.",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 1.0, 1.0, 0.0, 212],
-            [0.0, 1.0, 0.0, 0.0, 11540]
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              169
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              8631
+            ],
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              353
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              3547
+            ],
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              332
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              5670
+            ],
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              212
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              11540
+            ]
           ],
           "wild": "flee_and_go",
           "no_dialog": true
@@ -141,9 +171,27 @@
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 0.0, 0.0, 1.0, 1500],
-            [0.0, 0.0, 0.0, -1.0, 375],
-            [0.0, 0.0, 1.0, 0.0, 4800]
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              -1.0,
+              375
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              4800
+            ]
           ],
           "wild": "flee_and_go",
           "no_dialog": true

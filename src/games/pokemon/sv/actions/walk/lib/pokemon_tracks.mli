@@ -19,6 +19,9 @@ type track = {
 val standing : along:float -> across:float -> hits:int -> track
 (** A track at a place, not moving. *)
 
+val confirm_hits : int
+(** Sightings a track needs to be believed. *)
+
 val confirmed : track -> bool
 (** Seen twice: a lone frame's blob is not acted on. *)
 

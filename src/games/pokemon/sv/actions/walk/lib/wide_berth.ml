@@ -7,9 +7,13 @@ let radians = Meadow_camera.radians
 let ms_per_s = Tracks.ms_per_s
 let half_turn_deg = 180.
 
-(* In the hand drive a Girafarig that showed its "!" was passed 0.6 to 1.3 s of
-   running to the side, with no battle. *)
-let berth = 1.2
+(* How wide a Pokémon is passed. One standing may face the walk and notice it
+   (about 2.5 s of running off in the simulator's model): pass beyond that,
+   since one that charges runs faster than the player. One walking goes its
+   own way: in the hand drive such were passed 0.6 to 1.3 s off, no battle. *)
+type berths = { standing : float; walking_by : float }
+
+let berths = { standing = 2.0; walking_by = 1.2 }
 
 type t = {
   gone : float;  (** along the line *)
@@ -99,13 +103,30 @@ let clearance t deg =
       else least)
     Float.infinity t.tracks
 
+let walking_track (track : Tracks.track) =
+  let va, vc = track.moving in
+  Float.hypot va vc >= reach.walking
+
+let berth_of track =
+  if walking_track track then berths.walking_by else berths.standing
+
+(* By how much the path turned by [deg] keeps outside every track's berth;
+   negative when it comes inside one. *)
+let margin t deg =
+  List.fold_left
+    (fun least track ->
+      if Tracks.confirmed track then
+        let along, across = nearest_pass t deg track in
+        Float.min least (Float.hypot along across -. berth_of track)
+      else least)
+    Float.infinity t.tracks
+
 (* Whether the path turned by [deg] passes in front of a walking track coming
    on at the walk: it is let by instead, the walk going round behind it. *)
 let crosses_in_front t deg (track : Tracks.track) =
   let va, vc = track.moving in
   let along, across = nearest_pass t deg track in
-  Tracks.confirmed track
-  && Float.hypot va vc >= reach.walking
+  Tracks.confirmed track && walking_track track
   && Float.hypot along across < reach.pass_ahead
   && (along *. va) +. (across *. vc) < 0.
 
@@ -117,6 +138,14 @@ let to_line t =
   let on = Float.min reach.look_ahead (t.length -. t.gone) in
   clamp ~most:max_turn
     (-.(Float.atan2 t.off_line on *. half_turn_deg /. Float.pi))
+
+(* The turn that heads straight for the leg's end point, behind the walk if it
+   ran past it, in whole steps. *)
+let to_end t =
+  let deg =
+    -.(Float.atan2 t.off_line (t.length -. t.gone) *. half_turn_deg /. Float.pi)
+  in
+  turns.step_deg *. Float.round (deg /. turns.step_deg)
 
 let end_gap t =
   if t.length = Float.infinity then Float.abs t.off_line
@@ -142,7 +171,8 @@ let cost t ~goal deg =
     if List.exists (crosses_in_front t deg) t.tracks then costs.front else 0.
   and narrow =
     if room >= reach.wide_pass then 0.
-    else costs.narrow *. (reach.wide_pass -. room) /. (reach.wide_pass -. berth)
+    else
+      costs.narrow *. Float.min 1. ((reach.wide_pass -. room) /. reach.wide_pass)
   in
   Float.abs (deg -. goal) +. switch +. front +. narrow
 
@@ -156,12 +186,12 @@ let best ~by = function
 let steer t =
   let goal = to_line t in
   let options = List.filter (allowed t) candidates in
-  let clear = List.filter (fun d -> clearance t d >= berth) options in
+  let clear = List.filter (fun d -> margin t d >= 0.) options in
   match best ~by:(cost t ~goal) clear with
   | Some deg -> deg
   | None ->
       Option.value ~default:0.
-        (best ~by:(fun d -> (-.clearance t d, cost t ~goal d)) options)
+        (best ~by:(fun d -> (-.margin t d, cost t ~goal d)) options)
 
 (* One step at least: the last of the way back is not rounded away. *)
 let back_to_line t =
@@ -177,13 +207,10 @@ let turn t _pokemon =
   else back_to_line t
 
 let clear_of p =
-  if p.ahead <= 0. then 0.
-  else
-    steer
-      {
-        on_line with
-        tracks = [ Tracks.standing ~along:p.ahead ~across:p.side ~hits:2 ];
-      }
+  let believed =
+    Tracks.standing ~along:p.ahead ~across:p.side ~hits:Tracks.confirm_hits
+  in
+  if p.ahead <= 0. then 0. else steer { on_line with tracks = [ believed ] }
 
 let back_ms t = Float.abs t.off_line /. sin (radians turns.back_deg) *. ms_per_s
 let progress ~deg ~ms = ms *. cos (radians deg)

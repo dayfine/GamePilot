@@ -95,9 +95,7 @@ let resumed (state : state) w ~deg ~tap =
 
 let tail_ms setup (state : state) w =
   let need = int_of_float (Wide_berth.to_end_ms w.berth) in
-  if
-    need >= min_tail_ms && state.tail_left > 0 && setup.rim = 0.
-    && not state.tail
+  if need >= min_tail_ms && state.tail_left >= min_tail_ms && setup.rim = 0.
   then Some (min need state.tail_left)
   else None
 
@@ -106,10 +104,12 @@ let tail_text w ~ms =
     "wide berth: %d ms more to finish the detour (%.1f s off the line)." ms
     (Wide_berth.off_line w.berth)
 
-let tail_state state w =
+(* A tail is aimed at the end point from where the walk is; one that a Pokémon
+   turned aside is followed by another, while the tails' time lasts. *)
+let tail_state state w ~ms =
   {
-    (resumed state w ~deg:(Wide_berth.turn w.berth []) ~tap:None) with
-    tail_left = 0;
+    (resumed state w ~deg:(Wide_berth.to_end w.berth) ~tap:None) with
+    tail_left = state.tail_left - ms;
     tail = true;
   }
 
@@ -146,7 +146,7 @@ and finish setup steps moves (state : state) w =
       steps.log (tail_text w ~ms);
       play_from setup steps
         [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
-        ~hold_ms:ms (tail_state state w)
+        ~hold_ms:ms (tail_state state w ~ms)
   | _ -> Ok ()
 
 and after_stop setup steps moves ~left state w = function

@@ -23,7 +23,7 @@ let legs =
   in
   let rec from = function
     | (l : Sv_meadow_sim.Meadow_run.leg) :: _ as legs
-      when l.name = "to_terrace_lawn" ->
+      when l.name = "to_big_tree_gap" ->
         legs
     | _ :: rest -> from rest
     | [] -> []
@@ -60,10 +60,10 @@ let pass_bars =
   [
     ("empty", 1.);
     ("friends", 1.);
-    ("ahead", 0.9);
-    ("herd", 0.9);
-    ("walker", 0.6);
-    ("no-flyer", 0.8);
+    ("ahead", 0.95);
+    ("herd", 0.95);
+    ("walker", 0.85);
+    ("no-flyer", 0.85);
   ]
 
 (* Without avoidance these must fail at least this often. *)
