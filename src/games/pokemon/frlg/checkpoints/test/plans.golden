@@ -3651,6 +3651,23 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/s4-daycare-take.plan.json
+frlg s4-daycare-take from FourIsland_PokemonDayCare (2, 4) north: 8 game_action, 1 route, 2 legs
+take_parasect: [daycare_take] game_action {"species":"parasect"}
+take_scyther: [daycare_take] game_action {"species":"scyther","last":true}
+out_door: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1},{"direction":"east","tiles":2},{"direction":"south","tiles":4,"warp":true,"warp_settle_ms":4000}]} => FourIsland (12, 14) south
+face_east: [scripted_walk] game_action {"steps":[{"direction":"east","tiles":1}]} => FourIsland (13, 14) east
+to_center: [run] route to FourIsland (18, 21) south
+enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
+to_pc: [taps] legs east 4, north 2
+deposit_scyther: [pc_deposit] game_action {"species":["scyther"],"to":"living_dex_if_free"}
+deposit_parasect: [pc_deposit] game_action {"species":["parasect"]}
+to_door: [taps] legs south 2, west 4, south 4
+out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200

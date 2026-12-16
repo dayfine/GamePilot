@@ -3444,6 +3444,10 @@ misdreavus.outside: slow fade-in after every warp: 1 variants, 0 fail
 misdreavus.outside: warp no-op once: 1 variants, 0 fail
 misdreavus.outside: warp no-op: 1 variants, 0 fail
 misdreavus.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/s4-daycare-take.plan.json
+to_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (18, 21) east, not the target
+to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
 == egg_rng/plans/04-egg-deposit.plan.json
 to-pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
 to-door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
@@ -4113,10 +4117,10 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 457 variants, 0 fail, on 0 route events
 == warp no-op once: 622 variants, 41 fail, on 32 route events
 == warp no-op: 622 variants, 0 fail, on 0 route events
-== dropped turn tap: 2331 variants, 1076 fail, on 684 route events
+== dropped turn tap: 2337 variants, 1080 fail, on 687 route events
 == wild battle, flash seen late: 1112 variants, 143 fail, on 56 route events
 == wild battle seen after a hold to a wall: 342 variants, 74 fail, on 49 route events
 == map-seam optical-flow drop: 60 variants, 45 fail, on 43 route events
 == walk_into door-turn overshoot: 37 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 964 variants, 31 fail, on 31 route events
+== unwatched trainer sightline: 967 variants, 31 fail, on 31 route events
 == repel budget: 168 variants, 13 fail, on 13 route events
