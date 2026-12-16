@@ -10,6 +10,7 @@ type game_steps = {
 
 let full_turn = 2. *. Float.pi
 let degrees_per_turn = 360.
+let half_turn_deg = 180.
 
 (* The N sits clockwise of the minimap's top by as much as the camera faces
    anticlockwise of north. *)
@@ -31,6 +32,10 @@ let gap ~current ~target =
   if d > Float.pi then d -. full_turn
   else if d <= -.Float.pi then d +. full_turn
   else d
+
+let heading_gap_deg a b =
+  let d = Float.rem (Float.abs (b -. a)) degrees_per_turn in
+  if d > half_turn_deg then degrees_per_turn -. d else d
 
 (* Within 0.1 rad of north. *)
 let north_margin = 0.1
@@ -71,6 +76,19 @@ let unread =
   Failure.cause "direction_unread"
     "SV camera turn: the minimap's N did not read. Reload the save made at the \
      checkpoint's start and run it again."
+
+let keep_heading_deg = 15.0
+
+let keep_heading ~log ~prev ~heading_deg (e : Failure.cause) =
+  let gap = Option.map (fun p -> (p, heading_gap_deg p heading_deg)) prev in
+  match gap with
+  | Some (p, d) when e.code = unread.code && d <= keep_heading_deg ->
+      log
+        (Printf.sprintf
+           "N unread; keeping previous heading %.1f deg (%.1f deg from %.1f)." p
+           d heading_deg);
+      Ok ()
+  | _ -> Error e
 
 let log steps line = steps.log ("SV camera turn: " ^ line)
 
@@ -184,6 +202,12 @@ let north_by_map steps =
   if Option.is_some n then log steps "the N is hidden; read from the map.";
   n
 
+(* Undo the opening nudge when neither radar retries nor the map read N, so
+   the camera stays near where the turn began. *)
+let undo_nudge steps =
+  Sv_actions.Story_input.right_stick steps.submit (1., 0.)
+    ~hold_ms:hidden_n.nudge_ms ~release_ms:lock_probe.release_ms
+
 let rec turn steps target ~push ~n ~unlocked ~last ~hidden ~by_map =
   if n >= turn_limits.max_pushes then (
     log steps
@@ -191,17 +215,19 @@ let rec turn steps target ~push ~n ~unlocked ~last ~hidden ~by_map =
     Ok ())
   else
     match read_north_retry steps turn_limits.max_unread with
-    | None when by_map -> map_north steps target ~push ~n ~last
+    | None when by_map -> map_north steps target ~push ~n ~last ~nudged:false
     | None -> unread_north steps target ~push ~n ~unlocked ~last ~hidden
     | Some current when (not unlocked) && pointing_north current ->
         unlock_if_locked steps target ~push
     | Some current ->
         turn_from steps target ~push ~n ~last ~by_map:false current
 
-and map_north steps target ~push ~n ~last =
+and map_north steps target ~push ~n ~last ~nudged =
   match north_by_map steps with
   | Some current -> turn_from steps target ~push ~n ~last ~by_map:true current
-  | None -> Error unread
+  | None ->
+      if nudged then undo_nudge steps;
+      Error unread
 
 and unread_north steps target ~push ~n ~unlocked ~last ~hidden =
   match hidden_north steps ~last ~hidden with
@@ -209,7 +235,8 @@ and unread_north steps target ~push ~n ~unlocked ~last ~hidden =
   | `Retry ->
       turn steps target ~push ~n ~unlocked ~last ~hidden:(hidden + 1)
         ~by_map:false
-  | `Unread -> map_north steps target ~push ~n ~last
+  | `Unread ->
+      map_north steps target ~push ~n ~last ~nudged:(Option.is_none last)
 
 and turn_from steps target ~push ~n ~last ~by_map current =
   let d = gap ~current ~target in

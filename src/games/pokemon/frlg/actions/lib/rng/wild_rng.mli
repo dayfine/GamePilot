@@ -37,7 +37,10 @@ type game_steps = {
   policy_catch : policy_catch_steps option;
       (** Optional visual shiny check and {!Pokemon_catch.Catch_runner} path.
           When [Some _], replaces [catch]. *)
-  shiny_at : int -> bool;  (** The party member in this slot shows the star. *)
+  shiny_at : int -> string option;
+      (** The species of the party member in this slot when its summary shows
+          the star (another species than the target's when the RNG landed on
+          another slot of the table); [None] without the star. *)
   log : string -> unit;  (** Writes a line to the run log. *)
   show_counters : Wire.Watch.counter list -> unit;
       (** Publishes live [watch.counters] updates to the watch page. *)
@@ -66,7 +69,8 @@ type end_ =
 type result = {
   end_ : end_;  (** Terminal outcome of the action. *)
   capture : Capture.result option;
-      (** [None] when the capture never ran or ended before catching. *)
+      (** [None] when the capture never ran or ended before catching. A [Shiny]
+          end names its last catch as the summary read it. *)
 }
 (** The action's end and the capture's own result. *)
 
@@ -87,6 +91,10 @@ val run :
     detector's log line (defaults to ["Wild RNG"]). [attempt] and [total]
     override the starting attempt number and total shown in [watch.counters]
     (defaulting to [1] and [max 1 plan.max_encounters]). *)
+
+val caught_instead : Capture_plan.t -> result -> string option
+(** The species a [Shiny] end caught in place of the plan's species target, when
+    its summary read another; [None] otherwise. *)
 
 val failure_code : end_ -> string option
 (** [None] for [Shiny]; else ["wild_rng_not_shiny"],

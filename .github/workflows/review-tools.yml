@@ -14,7 +14,14 @@ on:
       - "dev/lint/lint_plan_json.py"
       - "dev/lint/test_lint_plan_json.py"
       - "dev/lint/plan_json_lint_exceptions.conf"
+      - "dev/lint/lint_reader_scenes.py"
+      - "dev/lint/test_lint_reader_scenes.py"
+      - "src/games/**/readers/test/scenes/**"
+      - "src/games/**/readers/test/fixtures/scenes.probes.jsonl"
+      - "src/games/**/readers/test/fixtures/*.shifted.probes.jsonl"
       - "src/**/*.plan.json"
+      - "src/**/*.plane.json"
+      - "src/**/*.plane.svg"
       - "dev/lib/run_diag.py"
       - "dev/lib/test_run_diag.py"
       - "dev/lib/probe_frame.py"
@@ -23,6 +30,7 @@ on:
       - "dev/eval/**"
       - "dev/home_dex/**"
       - "dev/worktree/**"
+      - "dev/sv_team_move/**"
       - ".github/workflows/review-tools.yml"
 jobs:
   review-tools:
@@ -42,18 +50,26 @@ jobs:
           python3 -m unittest dev/lib/test_run_diag.py
           python3 -m unittest dev/lib/test_probe_frame.py
           python3 -m unittest dev/lint/test_lint_plan_json.py
+          python3 -m unittest dev/lint/test_lint_reader_scenes.py
       - name: Lint plan JSON list lengths
         run: python3 dev/lint/lint_plan_json.py
+      - name: Lint reader test scenes layout
+        run: python3 dev/lint/lint_reader_scenes.py
       - name: Test the route pace eval (dev/eval/)
         run: python3 -m unittest dev/eval/test_route_pace.py
       - name: Test the HOME dex catch plan (dev/home_dex/)
         run: python3 -m unittest dev/home_dex/test_catch_plan.py
       - name: Test the worktree tools (dev/worktree/)
         run: sh dev/worktree/test_link_submodules.sh
+      - name: Test the SV team move chain (dev/sv_team_move/)
+        run: sh dev/sv_team_move/test_move_team_between_games.sh
       - name: Test the SV map tools (dev/maps/)
         run: |
           python3 -m pip install --quiet numpy opencv-python-headless
           python3 -m unittest dev/maps/test_sv_route_plan.py dev/maps/test_sv_map_stitch.py dev/maps/test_sv_route_legs.py
+          python3 -m unittest dev/maps/test_plane_svg.py
+      - name: Check every plane file and its drawing (dev/maps/plane_svg.py)
+        run: python3 dev/maps/plane_svg.py --check src
       - name: Report formatting-only changes
         if: github.event_name == 'pull_request'
         run: |

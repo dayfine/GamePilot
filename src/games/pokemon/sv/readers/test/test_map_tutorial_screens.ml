@@ -1,17 +1,16 @@
-(* 01.02-map-tutorial's readers (Dialog_box, Overworld, White_a_button,
-   Map_screen, with Main_menu and Yes_no for its save) on console A's frames of
-   the checkpoint's screens (English, 2026-11-30, images/map-tutorial): walking
-   the house, Mom's and Clavell's grey boxes finished and printing, the Rotom
-   Phone's card, the overworld, the map's tutorial, its rotating and fixed
-   views and a place's menu; and Violet's "Switching between Maps" page,
-   which the first map opened with two regions unlocked shows (2026-12-05). Each frame reads as everything it shows; and each
-   frame with its colors shifted as another capture card might show it
-   (fixtures/map-tutorial.shifted.probes.jsonl, regen_fixture.sh), named
-   <shift>/<frame>, reads as the frame itself. *)
+(* Map_screen on every Map app scene frame (scenes/map_app, probed into
+   fixtures/scenes.probes.jsonl) and its 9 colour shifts
+   (fixtures/map_app.shifted.probes.jsonl), plus 01.02-map-tutorial's remaining
+   non-map frames (images/map-tutorial, fixtures/map-tutorial*.probes.jsonl)
+   for Dialog_box, Overworld, White_a_button, Main_menu, Yes_no and Map_screen.
+   For Traditional Chinese map frames (map-fixed-zh-Hant, map-rotating-zh-Hant),
+   Map_screen is read with the zh-Hant rotate hint probe (sv.map_rotate.zh-Hant
+   substituted for sv.map_rotate). *)
 
 open OUnit2
 open Matchers
 open Sv_readers
+module Scenes = Reader_test_scenes
 
 type yes_no = Yes_no.t = On_yes | On_no | Not_shown [@@deriving show]
 type dialog = Dialog_box.t = No_dialog | Printing | Finished [@@deriving show]
@@ -51,6 +50,79 @@ let reading (probes : (string * Wire.probe_result) list) =
     white_a = White_a_button.shown m;
   }
 
+let rotate_id = "sv.map_rotate"
+let zh_hant_rotate_id = "sv.map_rotate.zh-Hant"
+
+(* Substitute the zh-Hant rotate-hint probe for zh-Hant map frames. *)
+let with_zh_hant_rotate probes =
+  List.filter_map
+    (fun (id, r) ->
+      if id = rotate_id then None
+      else if id = zh_hant_rotate_id then Some (rotate_id, r)
+      else Some (id, r))
+    probes
+
+let is_zh_hant name = String.ends_with ~suffix:"-zh-Hant" name
+
+let read_map ~name probes =
+  let probes = if is_zh_hant name then with_zh_hant_rotate probes else probes in
+  Map_screen.read { seq = 1; t_ms = 0.; probes }
+
+let map_app_expected : (string * map) list =
+  [
+    ("arena-small", Fixed);
+    ("at-sea-small", Fixed);
+    ("blueberry-open", Fixed);
+    ("center-wing-small", Fixed);
+    ("clear-destination-zh-Hant", Not_shown);
+    ("far-off-menu", Not_shown);
+    ("fly-menu-zh-Hant-small", Not_shown);
+    ("gym-card-small", Fixed);
+    ("kitakami-anchor", Fixed);
+    ("kitakami-fly-prompt-mossui", Not_shown);
+    ("map-fixed", Fixed);
+    ("map-fixed-zh-Hant", Fixed);
+    ("map-place-menu", Not_shown);
+    ("map-rotating", Rotating);
+    ("map-rotating-zh-Hant", Rotating);
+    ("map-switch-tutorial", Tutorial);
+    ("map-tutorial-page-1", Tutorial);
+    ("map-tutorial-page-4", Tutorial);
+    ("off-east-menu", Not_shown);
+    ("off-east-small", Fixed);
+    ("off-south-menu", Not_shown);
+    ("off-south-small", Fixed);
+    ("on-icon-small", Fixed);
+    ("paldea-anchor", Fixed);
+    ("short-north-menu", Not_shown);
+    ("short-west-menu", Not_shown);
+    ("tera-raid-small", Fixed);
+    ("zoomed-out-menu-small", Not_shown);
+  ]
+
+let load_scenes () =
+  match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> assert_failure msg
+
+let map_app_theme _ =
+  let frames = load_scenes () in
+  let check (frame : Scenes.scene_frame) want =
+    let got = read_map ~name:frame.name frame.probes in
+    if got = want then Ok ()
+    else
+      Error
+        (Printf.sprintf "expected %s, got %s" (show_map want) (show_map got))
+  in
+  match
+    Scenes.check_theme ~theme:"map_app" ~frames ~expected:map_app_expected
+      ~check
+  with
+  | Ok () -> ()
+  | Error errs ->
+      assert_failure
+        (String.concat "\n" (List.map Scenes.format_theme_error errs))
+
 let fixture name =
   Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
 
@@ -59,16 +131,32 @@ let frame_name path = Filename.remove_extension (Filename.basename path)
 let find_frame frames name =
   List.find_opt (fun (p, _) -> frame_name p = name) frames
 
-let expected =
+let map_app_shifted = fixture "map_app.shifted"
+
+let every_map_app_shifted _ =
+  assert_that
+    (List.length map_app_shifted)
+    (equal_to ~printer:string_of_int (9 * List.length map_app_expected))
+
+let is_small name = String.ends_with ~suffix:"-small" name
+
+let map_app_shifted_case (path, probes) =
+  path >:: fun _ ->
+  let name = frame_name path in
+  let got = read_map ~name probes in
+  match List.assoc_opt name map_app_expected with
+  | None -> assert_failure ("no expectation for " ^ name)
+  | Some Fixed when is_small name ->
+      (* 640-wide frames blur the 1080p orange Y exit button under shifts. *)
+      assert_bool
+        (Printf.sprintf "expected Fixed or Not_shown, got %s" (show_map got))
+        (got = Fixed || got = Not_shown)
+  | Some want -> assert_that got (equal_to ~printer:show_map want)
+
+let tutorial_expected =
   [
     ("bedroom-dressed", blank);
     ("clavell-outside-printing", { blank with dialog = Printing });
-    ("map-fixed", { blank with map = Fixed });
-    ("map-place-menu", blank);
-    ("map-rotating", { blank with map = Rotating });
-    ("map-switch-tutorial", { blank with map = Tutorial });
-    ("map-tutorial-page-1", { blank with map = Tutorial });
-    ("map-tutorial-page-4", { blank with map = Tutorial });
     ("mom-finished", { blank with dialog = Finished });
     ("outside-finished", { blank with dialog = Finished });
     ("overworld-mailbox", { blank with overworld = true });
@@ -78,44 +166,33 @@ let expected =
     ("upstairs-walking", blank);
   ]
 
-let frames = fixture "map-tutorial"
+let tutorial_frames = fixture "map-tutorial"
+let tutorial_shifted = fixture "map-tutorial.shifted"
 
-let every_frame_expected _ =
-  assert_that (List.length frames)
-    (equal_to ~printer:string_of_int (List.length expected))
+let every_tutorial_frame_expected _ =
+  assert_that
+    (List.length tutorial_frames)
+    (equal_to ~printer:string_of_int (List.length tutorial_expected))
 
-let frame_case (name, want) =
+let tutorial_frame_case (name, want) =
   name >:: fun _ ->
-  match find_frame frames name with
+  match find_frame tutorial_frames name with
   | None -> assert_failure ("no frame " ^ name)
   | Some (_, probes) ->
       assert_that (reading probes) (equal_to ~printer:show_reading want)
 
-let shifted = fixture "map-tutorial.shifted"
+let every_tutorial_frame_shifted _ =
+  assert_that
+    (List.length tutorial_shifted)
+    (equal_to ~printer:string_of_int (9 * List.length tutorial_frames))
 
-let every_frame_shifted _ =
-  assert_that (List.length shifted)
-    (equal_to ~printer:string_of_int (9 * List.length frames))
-
-let shifted_case (path, probes) =
+let tutorial_shifted_case (path, probes) =
   path >:: fun _ ->
-  match find_frame frames (frame_name path) with
+  match find_frame tutorial_frames (frame_name path) with
   | None -> assert_failure ("no original for " ^ path)
   | Some (_, original) ->
       assert_that (reading probes)
         (equal_to ~printer:show_reading (reading original))
-
-(* Scarlet's map in Traditional Chinese (images/map-tutorial-zh-Hant), read
-   with the zh-Hant rotate hint (旋轉地圖): rotating, then fixed. *)
-let zh_hant = fixture "map-tutorial-zh-Hant"
-
-let zh_hant_case (name, map) =
-  "zh-Hant " ^ name >:: fun _ ->
-  match find_frame zh_hant name with
-  | None -> assert_failure ("no frame " ^ name)
-  | Some (_, probes) ->
-      assert_that (reading probes)
-        (equal_to ~printer:show_reading { blank with map })
 
 let overworld_accepts_yellow_ball _ =
   let ball_at ?(green = 210.) fraction : Effects.measurements =
@@ -140,12 +217,15 @@ let () =
   run_test_tt_main
     ("SV map tutorial screens"
     >::: [
-           "every frame has an expectation" >:: every_frame_expected;
-           "every frame shifted 9 ways" >:: every_frame_shifted;
+           "map_app theme expectations" >:: map_app_theme;
+           "every map_app frame shifted 9 ways" >:: every_map_app_shifted;
+           "every non-map tutorial frame has an expectation"
+           >:: every_tutorial_frame_expected;
+           "every non-map tutorial frame shifted 9 ways"
+           >:: every_tutorial_frame_shifted;
            "overworld accepts the radar ball and rejects scenery"
            >:: overworld_accepts_yellow_ball;
          ]
-         @ List.map frame_case expected
-         @ List.map shifted_case shifted
-         @ List.map zh_hant_case
-             [ ("map-rotating", Rotating); ("map-fixed", Fixed) ])
+         @ List.map map_app_shifted_case map_app_shifted
+         @ List.map tutorial_frame_case tutorial_expected
+         @ List.map tutorial_shifted_case tutorial_shifted)

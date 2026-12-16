@@ -258,13 +258,19 @@ type academy_place = Sv_rules.Action.academy_place =
   | Principal_office
 [@@deriving show]
 
-type action = Sv_rules.Action.t =
-  | Opening_movie
+type move = Sv_rules.Action.move =
   | Walk of walk
   | Glide of
       (Sv_rules.Glide.t
       [@printer
         fun fmt g -> Format.pp_print_string fmt (Sv_rules.Glide.to_string g)])
+  | Dismount
+  | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
+  | Fly_to_overlapping_flypoint
+  | Align_camera of { landmark : landmark }
+[@@deriving show]
+
+type dialog = Sv_rules.Action.dialog =
   | Press_button of { button : button; count : int; wait_ms : int }
   | Mash_button of { button : button; duration_ms : int; wait_ms : int }
   | Mash_until_overworld of {
@@ -272,9 +278,16 @@ type action = Sv_rules.Action.t =
       b_after_a : bool;
       stop_on_overworld : bool;
     }
-  | Open_menu
-  | Ensure_overworld
-  | Dismount
+  | Mash_until_white_triangle of { button : button; limit_ms : int }
+  | Mash_until_prompt of { answers : int list; settle_ms : int; limit_ms : int }
+  | Talk_refusing_choice of {
+      wait_for_talk : bool;
+      pass_on_no_talk : bool;
+      limit_ms : int;
+    }
+[@@deriving show]
+
+type battle = Sv_rules.Action.battle =
   | Trainer_battle of {
       heal : heal_rule list;
       partner_heal : heal_rule list;
@@ -293,6 +306,22 @@ type action = Sv_rules.Action.t =
       unlocks : ability list;
       moves : int list;
     }
+[@@deriving show]
+
+type menu = Sv_rules.Action.menu =
+  | Open_menu
+  | Ensure_overworld
+  | Remember_moves of { member : int; moves : remember_move list }
+  | Lead_with of { moves : move_type list }
+  | Party_check of { slots : party_slot list }
+  | Mart of mart_order
+  | Box_deposit of transfer_zone
+  | Box_withdraw of transfer_zone
+  | Pick_place_in_academy of { place : academy_place; max_presses : int }
+[@@deriving show]
+
+type minigame = Sv_rules.Action.minigame =
+  | Opening_movie
   | Olive_roll
   | Esp_training
   | Star_barrage of {
@@ -300,23 +329,14 @@ type action = Sv_rules.Action.t =
       lets_go_wait_ms : int;
       end_wait_ms : int;
     }
-  | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
-  | Fly_to_overlapping_flypoint
-  | Remember_moves of { member : int; moves : remember_move list }
-  | Lead_with of { moves : move_type list }
-  | Party_check of { slots : party_slot list }
-  | Align_camera of { landmark : landmark; absent : bool }
-  | Mash_until_white_triangle of { button : button; limit_ms : int }
-  | Mash_until_prompt of { settle_ms : int; limit_ms : int }
-  | Talk_refusing_choice of {
-      wait_for_talk : bool;
-      pass_on_no_talk : bool;
-      limit_ms : int;
-    }
-  | Mart of mart_order
-  | Box_deposit of transfer_zone
-  | Box_withdraw of transfer_zone
-  | Pick_place_in_academy of { place : academy_place; max_presses : int }
+[@@deriving show]
+
+type action = Sv_rules.Action.t =
+  | Move of move
+  | Dialog of dialog
+  | Battle of battle
+  | Menu of menu
+  | Minigame of minigame
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -353,7 +373,7 @@ let refused kind args message _ =
 (* A route walk's start and whether the plan calls it unread. *)
 let start_decodes args ~start ~start_unread _ =
   let stated = function
-    | Ok (Walk { path = Route r; _ }) ->
+    | Ok (Move (Walk { path = Route r; _ })) ->
         Ok (Option.map (fun (p : point) -> (p.x, p.y)) r.start, r.start_unread)
     | Ok _ -> Error "not a route walk"
     | Error e -> Error e
@@ -366,7 +386,7 @@ let start_decodes args ~start ~start_unread _ =
 (* A route walk's stated ride speed. *)
 let ride_speed_decodes args ~ride_speed _ =
   let stated = function
-    | Ok (Walk { path = Route r; _ }) -> Ok r.ride_speed
+    | Ok (Move (Walk { path = Route r; _ })) -> Ok r.ride_speed
     | Ok _ -> Error "not a route walk"
     | Error e -> Error e
   in
@@ -378,7 +398,7 @@ let ride_speed_decodes args ~ride_speed _ =
    follow (Sv_rules.Fly_route). *)
 let fly_measured args ~switch_to ~east_px ~north_px _ =
   let moved = function
-    | Ok (Fly { route; _ }) ->
+    | Ok (Move (Fly { route; _ })) ->
         Ok (route.switch_to, route.east_px, route.north_px)
     | Ok _ -> Error "not a fly"
     | Error e -> Error e
@@ -393,7 +413,7 @@ let fly_measured args ~switch_to ~east_px ~north_px _ =
               e n)
           (switch_to, east_px, north_px)))
 
-let walk_of = function Walk walk -> Some walk | _ -> None
+let walk_of = function Move (Walk walk) -> Some walk | _ -> None
 
 let nemona_walk _ =
   assert_that
@@ -431,43 +451,45 @@ let test_dash_element =
   decodes_to "walk"
     {|{"by": "ride", "timed_sticks": [[0, 1, 0.5, 0, 500, "dash"],
                                        [0, 1, 0, 0, 300]]}|}
-    (Walk
-       {
-         Sv_rules.Walk_args.default with
-         by = Ride;
-         path =
-           Timed_sticks
-             [
-               {
-                 x = 0.;
-                 y = 1.;
-                 right_stick = (0.5, 0.);
-                 hold_ms = 500;
-                 jump = false;
-                 dash = true;
-               };
-               {
-                 x = 0.;
-                 y = 1.;
-                 right_stick = (0., 0.);
-                 hold_ms = 300;
-                 jump = false;
-                 dash = false;
-               };
-             ];
-       })
+    (Move
+       (Walk
+          {
+            Sv_rules.Walk_args.default with
+            by = Ride;
+            path =
+              Timed_sticks
+                [
+                  {
+                    x = 0.;
+                    y = 1.;
+                    right_stick = (0.5, 0.);
+                    hold_ms = 500;
+                    jump = false;
+                    dash = true;
+                  };
+                  {
+                    x = 0.;
+                    y = 1.;
+                    right_stick = (0., 0.);
+                    hold_ms = 300;
+                    jump = false;
+                    dash = false;
+                  };
+                ];
+          }))
 
 let stay_centred_cases =
   [
     "legs that stay centred"
     >:: decodes_to "walk"
           {|{"legs": [[90, 500]], "stay_centred": {"max_ratio": 0.6}}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
-               stay_centred = Some { max_ratio = 0.6 };
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
+                  stay_centred = Some { max_ratio = 0.6 };
+                }));
     "stay_centred needs legs"
     >:: refused "walk"
           {|{"route": [{"name": "a", "to": [1, 2]}], "map": "poco_path",
@@ -489,28 +511,31 @@ let decode_cases =
     "01.04's walk: decimal headings, the end with A mashed" >:: nemona_walk;
     "a whole-degree heading"
     >:: decodes_to "walk" {|{"legs": [[90, 500]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
+                }));
     "the end with no mode: the stick only"
     >:: decodes_to "walk" {|{"legs": [[242.54, 7000]], "end": "dialog"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path = Legs [ { angle_deg = 242.54; walk_ms = 7000 } ];
-               until = Some (Dialog Directional);
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Legs [ { angle_deg = 242.54; walk_ms = 7000 } ];
+                  until = Some (Dialog Directional);
+                }));
     "the mode named"
     >:: decodes_to "walk"
           {|{"legs": [[0, 0]], "end": "dialog", "mode": "directional"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path = Legs [ { angle_deg = 0.; walk_ms = 0 } ];
-               until = Some (Dialog Directional);
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Legs [ { angle_deg = 0.; walk_ms = 0 } ];
+                  until = Some (Dialog Directional);
+                }));
     "waypoint route with default walk method"
     >:: decodes_to "walk"
           {|{"map": "poco_path",
@@ -519,39 +544,40 @@ let decode_cases =
                {"name": "cliff", "to": [470, 260], "radius": 8}
              ],
              "end": "dialog"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path =
-                 Route
-                   {
-                     map = "poco_path";
-                     start = None;
-                     dash_from_px = None;
-                     start_unread = false;
-                     ride_speed = None;
-                     waypoints =
-                       [
-                         {
-                           name = "bend";
-                           pin = { x = 415.; y = 290. };
-                           stop_radius = 0.;
-                           confirm = false;
-                           steady = false;
-                           aim = false;
-                         };
-                         {
-                           name = "cliff";
-                           pin = { x = 470.; y = 260. };
-                           stop_radius = 8.;
-                           confirm = false;
-                           steady = false;
-                           aim = false;
-                         };
-                       ];
-                   };
-               until = Some (Dialog Directional);
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path =
+                    Route
+                      {
+                        map = "poco_path";
+                        start = None;
+                        dash_from_px = None;
+                        start_unread = false;
+                        ride_speed = None;
+                        waypoints =
+                          [
+                            {
+                              name = "bend";
+                              pin = { x = 415.; y = 290. };
+                              stop_radius = 0.;
+                              confirm = false;
+                              steady = false;
+                              aim = false;
+                            };
+                            {
+                              name = "cliff";
+                              pin = { x = 470.; y = 260. };
+                              stop_radius = 8.;
+                              confirm = false;
+                              steady = false;
+                              aim = false;
+                            };
+                          ];
+                      };
+                  until = Some (Dialog Directional);
+                }));
     "both legs and route refused"
     >:: refused "walk"
           {|{"legs": [[0, 500]], "map": "poco_path",
@@ -563,90 +589,93 @@ let decode_cases =
           {|{"map": "glaseado", "by": "ride",
              "route": [{"name": "ramp_entry", "to": [1545, 743],
                         "confirm": true}]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path =
-                 Route
-                   {
-                     map = "glaseado";
-                     start = None;
-                     dash_from_px = None;
-                     start_unread = false;
-                     ride_speed = None;
-                     waypoints =
-                       [
-                         {
-                           name = "ramp_entry";
-                           pin = { x = 1545.; y = 743. };
-                           stop_radius = 0.;
-                           confirm = true;
-                           steady = false;
-                           aim = false;
-                         };
-                       ];
-                   };
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path =
+                    Route
+                      {
+                        map = "glaseado";
+                        start = None;
+                        dash_from_px = None;
+                        start_unread = false;
+                        ride_speed = None;
+                        waypoints =
+                          [
+                            {
+                              name = "ramp_entry";
+                              pin = { x = 1545.; y = 743. };
+                              stop_radius = 0.;
+                              confirm = true;
+                              steady = false;
+                              aim = false;
+                            };
+                          ];
+                      };
+                }));
     "a steady waypoint on a ride decodes"
     >:: decodes_to "walk"
           {|{"map": "south_province_six", "by": "ride",
              "route": [{"name": "neck", "to": [530, 505], "steady": true}]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path =
-                 Route
-                   {
-                     map = "south_province_six";
-                     start = None;
-                     dash_from_px = None;
-                     start_unread = false;
-                     ride_speed = None;
-                     waypoints =
-                       [
-                         {
-                           name = "neck";
-                           pin = { x = 530.; y = 505. };
-                           stop_radius = 0.;
-                           confirm = false;
-                           steady = true;
-                           aim = false;
-                         };
-                       ];
-                   };
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path =
+                    Route
+                      {
+                        map = "south_province_six";
+                        start = None;
+                        dash_from_px = None;
+                        start_unread = false;
+                        ride_speed = None;
+                        waypoints =
+                          [
+                            {
+                              name = "neck";
+                              pin = { x = 530.; y = 505. };
+                              stop_radius = 0.;
+                              confirm = false;
+                              steady = true;
+                              aim = false;
+                            };
+                          ];
+                      };
+                }));
     "an aim waypoint decodes"
     >:: decodes_to "walk"
           {|{"map": "alfornada", "by": "ride",
              "route": [{"name": "ridge_mid", "to": [551, 491], "aim": true,
                         "confirm": true}]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path =
-                 Route
-                   {
-                     map = "alfornada";
-                     start = None;
-                     start_unread = false;
-                     ride_speed = None;
-                     dash_from_px = None;
-                     waypoints =
-                       [
-                         {
-                           name = "ridge_mid";
-                           pin = { x = 551.; y = 491. };
-                           stop_radius = 0.;
-                           confirm = true;
-                           steady = false;
-                           aim = true;
-                         };
-                       ];
-                   };
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path =
+                    Route
+                      {
+                        map = "alfornada";
+                        start = None;
+                        start_unread = false;
+                        ride_speed = None;
+                        dash_from_px = None;
+                        waypoints =
+                          [
+                            {
+                              name = "ridge_mid";
+                              pin = { x = 551.; y = 491. };
+                              stop_radius = 0.;
+                              confirm = true;
+                              steady = false;
+                              aim = true;
+                            };
+                          ];
+                      };
+                }));
     "a steady waypoint on foot refused"
     >:: refused "walk"
           {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2], "steady": true}]}|}
@@ -678,89 +707,92 @@ let decode_cases =
     >:: decodes_to "walk"
           {|{"map": "mesagoza_cortondo", "by": "ride",
              "route": [{"name": "west_gate", "to": [1228, 175]}]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path =
-                 Route
-                   {
-                     map = "mesagoza_cortondo";
-                     start = None;
-                     dash_from_px = None;
-                     start_unread = false;
-                     ride_speed = None;
-                     waypoints =
-                       [
-                         {
-                           name = "west_gate";
-                           pin = { x = 1228.; y = 175. };
-                           stop_radius = 0.;
-                           confirm = false;
-                           steady = false;
-                           aim = false;
-                         };
-                       ];
-                   };
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path =
+                    Route
+                      {
+                        map = "mesagoza_cortondo";
+                        start = None;
+                        dash_from_px = None;
+                        start_unread = false;
+                        ride_speed = None;
+                        waypoints =
+                          [
+                            {
+                              name = "west_gate";
+                              pin = { x = 1228.; y = 175. };
+                              stop_radius = 0.;
+                              confirm = false;
+                              steady = false;
+                              aim = false;
+                            };
+                          ];
+                      };
+                }));
     "a route by dash decodes"
     >:: decodes_to "walk"
           {|{"map": "poco_path", "by": "dash",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride_dash;
-               path =
-                 Route
-                   {
-                     map = "poco_path";
-                     start = None;
-                     dash_from_px = None;
-                     start_unread = false;
-                     ride_speed = None;
-                     waypoints =
-                       [
-                         {
-                           name = "a";
-                           pin = { x = 1.; y = 2. };
-                           stop_radius = 0.;
-                           confirm = false;
-                           steady = false;
-                           aim = false;
-                         };
-                       ];
-                   };
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride_dash;
+                  path =
+                    Route
+                      {
+                        map = "poco_path";
+                        start = None;
+                        dash_from_px = None;
+                        start_unread = false;
+                        ride_speed = None;
+                        waypoints =
+                          [
+                            {
+                              name = "a";
+                              pin = { x = 1.; y = 2. };
+                              stop_radius = 0.;
+                              confirm = false;
+                              steady = false;
+                              aim = false;
+                            };
+                          ];
+                      };
+                }));
     "a ride's dash_from_px decodes"
     >:: decodes_to "walk"
           {|{"map": "poco_path", "by": "ride", "dash_from_px": 80,
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path =
-                 Route
-                   {
-                     map = "poco_path";
-                     start = None;
-                     dash_from_px = Some 80.;
-                     start_unread = false;
-                     ride_speed = None;
-                     waypoints =
-                       [
-                         {
-                           name = "a";
-                           pin = { x = 1.; y = 2. };
-                           stop_radius = 0.;
-                           confirm = false;
-                           steady = false;
-                           aim = false;
-                         };
-                       ];
-                   };
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path =
+                    Route
+                      {
+                        map = "poco_path";
+                        start = None;
+                        dash_from_px = Some 80.;
+                        start_unread = false;
+                        ride_speed = None;
+                        waypoints =
+                          [
+                            {
+                              name = "a";
+                              pin = { x = 1.; y = 2. };
+                              stop_radius = 0.;
+                              confirm = false;
+                              steady = false;
+                              aim = false;
+                            };
+                          ];
+                      };
+                }));
     "dash_from_px by dash refused"
     >:: refused "walk"
           {|{"map": "p", "by": "dash", "dash_from_px": 80,
@@ -782,12 +814,13 @@ let decode_cases =
           "dash_from_px must be a positive number.";
     "legs by dash decode"
     >:: decodes_to "walk" {|{"by": "dash", "legs": [[90, 3000]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride_dash;
-               path = Legs [ { angle_deg = 90.; walk_ms = 3000 } ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride_dash;
+                  path = Legs [ { angle_deg = 90.; walk_ms = 3000 } ];
+                }));
     "sticks by dash refused"
     >:: refused "walk" {|{"by": "dash", "sticks": [["forward", 500]]}|}
           "by \"dash\" needs \"legs\" or a \"route\".";
@@ -814,45 +847,49 @@ let decode_cases =
     "legs by ride: mounts, then to a door"
     >:: decodes_to "walk"
           {|{"by": "ride", "legs": [[0.0, 3000]], "end": "enter_door"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
-               until = Some Enter_door;
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
+                  until = Some Enter_door;
+                }));
     "a ride's legs, then an area change"
     >:: decodes_to "walk"
           {|{"by": "ride", "legs": [[0.0, 7500]], "end": "area_change"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path = Legs [ { angle_deg = 0.; walk_ms = 7500 } ];
-               until = Some Area_change;
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path = Legs [ { angle_deg = 0.; walk_ms = 7500 } ];
+                  until = Some Area_change;
+                }));
     "an area change after a route refused"
     >:: refused "walk"
           {|{"map": "poco_path", "route": [{"name": "a", "to": [1, 2]}], "end": "area_change"}|}
           "\"end\": \"area_change\" needs \"legs\".";
     "legs on foot, then a talk probe"
     >:: decodes_to "walk" {|{"legs": [[225.0, 300]], "end": "talk_probe"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
-               until = Some Talk_probe;
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
+                  until = Some Talk_probe;
+                }));
     "a ride, then Orthworm in sight"
     >:: decodes_to "walk"
           {|{"by": "ride", "legs": [[10.0, 100]], "end": "orthworm_in_sight"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path = Legs [ { angle_deg = 10.; walk_ms = 100 } ];
-               until = Some Orthworm_in_sight;
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path = Legs [ { angle_deg = 10.; walk_ms = 100 } ];
+                  until = Some Orthworm_in_sight;
+                }));
     "Orthworm in sight takes no stick"
     >:: refused "walk"
           {|{"legs": [], "end": "orthworm_in_sight", "stick": [0, 1]}|}
@@ -860,33 +897,36 @@ let decode_cases =
     "a ride at a Titan through its talk to its battle"
     >:: decodes_to "walk"
           {|{"by": "ride", "legs": [[90.0, 1000]], "end": "titan_battle"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
-               until = Some Titan_battle;
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
+                  until = Some Titan_battle;
+                }));
     "a ride that ends where the Titan's marker shows"
     >:: decodes_to "walk"
           {|{"by": "ride", "legs": [[90.0, 1000]], "end": "objective_marker_shown"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
-               until = Some Objective_marker_shown;
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
+                  until = Some Objective_marker_shown;
+                }));
     "a ride on to the Titan's marker"
     >:: decodes_to "walk"
           {|{"by": "ride", "legs": [[90.0, 1000]], "end": "objective_marker_near"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
-               until = Some Objective_marker_near;
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path = Legs [ { angle_deg = 90.; walk_ms = 1000 } ];
+                  until = Some Objective_marker_near;
+                }));
     "a objective marker's end takes no mode"
     >:: refused "walk"
           {|{"legs": [], "end": "objective_marker_near", "mode": "directional"}|}
@@ -894,21 +934,23 @@ let decode_cases =
            \"objective_marker_near\".";
     "a walk on foot into the Gym's doors by its icon"
     >:: decodes_to "walk" {|{"legs": [[287.0, 300]], "end": "gym_icon_door"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path = Legs [ { angle_deg = 287.; walk_ms = 300 } ];
-               until = Some (Gym_icon_door { aim_offset_px = (0., 0.) });
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Legs [ { angle_deg = 287.; walk_ms = 300 } ];
+                  until = Some (Gym_icon_door { aim_offset_px = (0., 0.) });
+                }));
     "a walk into the Gym's doors aimed off its icon"
     >:: decodes_to "walk"
           {|{"legs": [], "end": "gym_icon_door", "aim_offset_px": [-9, -7.5]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path = Legs [];
-               until = Some (Gym_icon_door { aim_offset_px = (-9., -7.5) });
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Legs [];
+                  until = Some (Gym_icon_door { aim_offset_px = (-9., -7.5) });
+                }));
     "an aim offset needs the Gym icon's door"
     >:: refused "walk"
           {|{"legs": [], "end": "enter_door", "aim_offset_px": [1, 2]}|}
@@ -927,46 +969,49 @@ let decode_cases =
           "mode and stick do not belong with \"end\": \"talk_probe\".";
     "sticks by ride"
     >:: decodes_to "walk" {|{"by": "ride", "sticks": [["forward", 500]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path =
-                 Sticks
-                   [
-                     {
-                       x = 0.;
-                       y = 1.;
-                       right_stick = (0., 0.);
-                       hold_ms = 500;
-                       jump = false;
-                       dash = false;
-                     };
-                   ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path =
+                    Sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 500;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                }));
     "by ride, recentered with L first"
     >:: decodes_to "walk"
           {|{"by": "ride", "recenter": true, "legs": [[48.0, 2700]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               recenter = true;
-               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  recenter = true;
+                  path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+                }));
     "a recenter that is not a bool refused"
     >:: refused "walk" {|{"recenter": "yes", "legs": [[0, 500]]}|}
           "recenter is not true or false.";
     "a ride's wild battles start on the move named"
     >:: decodes_to "walk"
           {|{"by": "ride", "wild_move": 1, "legs": [[48.0, 2700]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               wild = Fight (Some 1);
-               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  wild = Fight (Some 1);
+                  path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+                }));
     "a wild_move past the 4 move slots refused"
     >:: refused "walk" {|{"wild_move": 4, "legs": [[0, 500]]}|}
           "wild_move must be a move slot, 0 to 3.";
@@ -976,43 +1021,46 @@ let decode_cases =
     "a walk that runs from its wild battles"
     >:: decodes_to "walk"
           {|{"by": "ride", "wild": "flee", "legs": [[48.0, 2700]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               wild = Flee;
-               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  wild = Flee;
+                  path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+                }));
     "a walk that runs from every wild battle and goes on at once"
     >:: decodes_to "walk" {|{"wild": "flee_and_go", "legs": [[48.0, 2700]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               wild = Flee_and_go;
-               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  wild = Flee_and_go;
+                  path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+                }));
     "timed sticks that pass wild Pokémon wide"
     >:: decodes_to "walk"
           {|{"wild": "flee_and_go", "wide_berth": true,
              "timed_sticks": [[0, 1, 2400]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               wild = Flee_and_go;
-               wide_berth = true;
-               path =
-                 Timed_sticks
-                   [
-                     {
-                       x = 0.;
-                       y = 1.;
-                       right_stick = (0., 0.);
-                       hold_ms = 2400;
-                       jump = false;
-                       dash = false;
-                     };
-                   ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  wild = Flee_and_go;
+                  wide_berth = true;
+                  path =
+                    Timed_sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 2400;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                }));
     "timed sticks that pick a lane along a ledge's rim, following a landmark"
     >:: decodes_to "walk"
           {|{"wild": "flee_and_go", "lanes": true, "rim": "right",
@@ -1021,35 +1069,36 @@ let decode_cases =
                         "target_x": 900, "tolerance_px": 40,
                         "match": "ncc", "min_score": 0.6},
              "timed_sticks": [[0, 1, 2400]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               wild = Flee_and_go;
-               lanes = true;
-               rim = 1.;
-               no_dialog = false;
-               follow =
-                 Some
-                   {
-                     template = "lone-tree.png";
-                     area = { x = 0; y = 0; w = 1920; h = 500 };
-                     target_x = 900;
-                     tolerance_px = 40;
-                     matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
-                   };
-               path =
-                 Timed_sticks
-                   [
-                     {
-                       x = 0.;
-                       y = 1.;
-                       right_stick = (0., 0.);
-                       hold_ms = 2400;
-                       jump = false;
-                       dash = false;
-                     };
-                   ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  wild = Flee_and_go;
+                  lanes = true;
+                  rim = 1.;
+                  no_dialog = false;
+                  follow =
+                    Some
+                      {
+                        template = "lone-tree.png";
+                        area = { x = 0; y = 0; w = 1920; h = 500 };
+                        target_x = 900;
+                        tolerance_px = 40;
+                        matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
+                      };
+                  path =
+                    Timed_sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 2400;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                }));
     "lanes on legs refused"
     >:: refused "walk"
           {|{"wild": "flee_and_go", "lanes": true, "legs": [[0, 500]]}|}
@@ -1081,13 +1130,14 @@ let decode_cases =
     "a walk that fails on a wild battle after running"
     >:: decodes_to "walk"
           {|{"by": "ride", "wild": "abort", "legs": [[48.0, 2700]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               wild = Abort;
-               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  wild = Abort;
+                  path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+                }));
     "a wild abort and a wild_move together refused"
     >:: refused "walk" {|{"wild": "abort", "wild_move": 1, "legs": [[0, 500]]}|}
           "wild takes no wild_move beside it.";
@@ -1105,11 +1155,12 @@ let decode_cases =
           "wild takes no wild_move beside it.";
     "on_foot named"
     >:: decodes_to "walk" {|{"by": "on_foot", "legs": [[0, 500]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path = Legs [ { angle_deg = 0.; walk_ms = 500 } ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Legs [ { angle_deg = 0.; walk_ms = 500 } ];
+                }));
     "a ride to a dialog refused"
     >:: refused "walk" {|{"by": "ride", "legs": [[0, 500]], "end": "dialog"}|}
           "a ride does not end in a dialog: ride to the spot, then walk on \
@@ -1129,23 +1180,25 @@ let decode_cases =
            \"gym_icon_door\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path = Legs [];
-               until =
-                 Some (Dialog_race { mode = Directional; stick = (0., 1.) });
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Legs [];
+                  until =
+                    Some (Dialog_race { mode = Directional; stick = (0., 1.) });
+                }));
     "dialog_race with backwards stick"
     >:: decodes_to "walk"
           {|{"legs": [], "end": "dialog_race", "stick": [0, -1]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path = Legs [];
-               until =
-                 Some (Dialog_race { mode = Directional; stick = (0., -1.) });
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Legs [];
+                  until =
+                    Some (Dialog_race { mode = Directional; stick = (0., -1.) });
+                }));
     "stick with polled dialog refused"
     >:: refused "walk" {|{"legs": [], "end": "dialog", "stick": [0, -1]}|}
           "stick only belongs with \"end\": \"dialog_race\".";
@@ -1163,57 +1216,59 @@ let decode_cases =
           "needs \"legs\", \"route\", \"sticks\", or \"timed_sticks\".";
     "timed sticks: a recorded sequence, waits as (0, 0) holds"
     >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path =
-                 Timed_sticks
-                   [
-                     {
-                       x = 0.;
-                       y = 1.;
-                       right_stick = (0., 0.);
-                       hold_ms = 2412;
-                       jump = false;
-                       dash = false;
-                     };
-                     {
-                       x = 0.;
-                       y = 0.;
-                       right_stick = (0., 0.);
-                       hold_ms = 3612;
-                       jump = false;
-                       dash = false;
-                     };
-                   ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path =
+                    Timed_sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 2412;
+                          jump = false;
+                          dash = false;
+                        };
+                        {
+                          x = 0.;
+                          y = 0.;
+                          right_stick = (0., 0.);
+                          hold_ms = 3612;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                }));
     "timed sticks with the right stick: [lx, ly, rx, ry, ms]"
     >:: decodes_to "walk"
           {|{"timed_sticks": [[0, 1, -0.5, 0.25, 120], [1, 0, 300]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path =
-                 Timed_sticks
-                   [
-                     {
-                       x = 0.;
-                       y = 1.;
-                       right_stick = (-0.5, 0.25);
-                       hold_ms = 120;
-                       jump = false;
-                       dash = false;
-                     };
-                     {
-                       x = 1.;
-                       y = 0.;
-                       right_stick = (0., 0.);
-                       hold_ms = 300;
-                       jump = false;
-                       dash = false;
-                     };
-                   ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path =
+                    Timed_sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (-0.5, 0.25);
+                          hold_ms = 120;
+                          jump = false;
+                          dash = false;
+                        };
+                        {
+                          x = 1.;
+                          y = 0.;
+                          right_stick = (0., 0.);
+                          hold_ms = 300;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                }));
     "a right stick tilt past 1 refused"
     >:: refused "walk" {|{"timed_sticks": [[0, 1, 0, 1.5, 120]]}|}
           "sticks[0] must be [x, y, hold_ms] or [x, y, right x, right y, \
@@ -1225,133 +1280,137 @@ let decode_cases =
            \"timed_sticks\".";
     "indoor sticks walk"
     >:: decodes_to "walk" {|{"sticks": [[-1, 0, 3200], [0, -1, 2400]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path =
-                 Sticks
-                   [
-                     {
-                       x = -1.;
-                       y = 0.;
-                       right_stick = (0., 0.);
-                       hold_ms = 3200;
-                       jump = false;
-                       dash = false;
-                     };
-                     {
-                       x = 0.;
-                       y = -1.;
-                       right_stick = (0., 0.);
-                       hold_ms = 2400;
-                       jump = false;
-                       dash = false;
-                     };
-                   ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path =
+                    Sticks
+                      [
+                        {
+                          x = -1.;
+                          y = 0.;
+                          right_stick = (0., 0.);
+                          hold_ms = 3200;
+                          jump = false;
+                          dash = false;
+                        };
+                        {
+                          x = 0.;
+                          y = -1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 2400;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                }));
     "sticks by named direction, beside a diagonal"
     >:: decodes_to "walk"
           {|{"sticks": [["forward", 2000], ["back", 0], ["left", 300],
                         ["right", 400], [0.5, 0.5, 600]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path =
-                 Sticks
-                   [
-                     {
-                       x = 0.;
-                       y = 1.;
-                       right_stick = (0., 0.);
-                       hold_ms = 2000;
-                       jump = false;
-                       dash = false;
-                     };
-                     {
-                       x = 0.;
-                       y = -1.;
-                       right_stick = (0., 0.);
-                       hold_ms = 0;
-                       jump = false;
-                       dash = false;
-                     };
-                     {
-                       x = -1.;
-                       y = 0.;
-                       right_stick = (0., 0.);
-                       hold_ms = 300;
-                       jump = false;
-                       dash = false;
-                     };
-                     {
-                       x = 1.;
-                       y = 0.;
-                       right_stick = (0., 0.);
-                       hold_ms = 400;
-                       jump = false;
-                       dash = false;
-                     };
-                     {
-                       x = 0.5;
-                       y = 0.5;
-                       right_stick = (0., 0.);
-                       hold_ms = 600;
-                       jump = false;
-                       dash = false;
-                     };
-                   ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path =
+                    Sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 2000;
+                          jump = false;
+                          dash = false;
+                        };
+                        {
+                          x = 0.;
+                          y = -1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 0;
+                          jump = false;
+                          dash = false;
+                        };
+                        {
+                          x = -1.;
+                          y = 0.;
+                          right_stick = (0., 0.);
+                          hold_ms = 300;
+                          jump = false;
+                          dash = false;
+                        };
+                        {
+                          x = 1.;
+                          y = 0.;
+                          right_stick = (0., 0.);
+                          hold_ms = 400;
+                          jump = false;
+                          dash = false;
+                        };
+                        {
+                          x = 0.5;
+                          y = 0.5;
+                          right_stick = (0., 0.);
+                          hold_ms = 600;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                }));
     "a timed stick move's 6th element \"dash\" clicks the left stick"
     >:: test_dash_element;
     "a stick move with a jump (Cascarrafa's lift, the fork's checkpoint 35)"
     >:: decodes_to "walk"
           {|{"by": "ride", "sticks": [["forward", 1600, "jump"]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path =
-                 Sticks
-                   [
-                     {
-                       x = 0.;
-                       y = 1.;
-                       right_stick = (0., 0.);
-                       hold_ms = 1600;
-                       jump = true;
-                       dash = false;
-                     };
-                   ];
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path =
+                    Sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 1600;
+                          jump = true;
+                          dash = false;
+                        };
+                      ];
+                }));
     "sticks by camera-relative degrees, the shared stick leg"
     >:: decodes_to "walk"
           {|{"sticks": [[0, 100], [90, 200], [-90, 300], [180, 400],
                         [60, 4000], [0, 1600, "jump"]]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path =
-                 Sticks
-                   (List.map
-                      (fun (deg, hold_ms, jump) ->
-                        let x, y = tilt deg in
-                        {
-                          x;
-                          y;
-                          right_stick = (0., 0.);
-                          hold_ms;
-                          jump;
-                          dash = false;
-                        })
-                      [
-                        (0., 100, false);
-                        (90., 200, false);
-                        (-90., 300, false);
-                        (180., 400, false);
-                        (60., 4000, false);
-                        (0., 1600, true);
-                      ]);
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path =
+                    Sticks
+                      (List.map
+                         (fun (deg, hold_ms, jump) ->
+                           let x, y = tilt deg in
+                           {
+                             x;
+                             y;
+                             right_stick = (0., 0.);
+                             hold_ms;
+                             jump;
+                             dash = false;
+                           })
+                         [
+                           (0., 100, false);
+                           (90., 200, false);
+                           (-90., 300, false);
+                           (180., 400, false);
+                           (60., 4000, false);
+                           (0., 1600, true);
+                         ]);
+                }));
     ( "degree sticks tilt as named directions and 60 degrees" >:: fun _ ->
       assert_that
         (List.map tilt [ 0.; 90.; -90.; 180.; 60. ])
@@ -1371,226 +1430,243 @@ let decode_cases =
           "sticks[0]'s hold_ms must be non-negative.";
     "press_button with defaults"
     >:: decodes_to "press_button" {|{"button": "L"}|}
-          (Press_button { button = L; count = 1; wait_ms = 800 });
+          (Dialog (Press_button { button = L; count = 1; wait_ms = 800 }));
     "mash_button with wait"
     >:: decodes_to "mash_button"
           {|{"button": "Plus", "duration_ms": 1000, "wait_ms": 500}|}
-          (Mash_button { button = Plus; duration_ms = 1000; wait_ms = 500 });
+          (Dialog
+             (Mash_button { button = Plus; duration_ms = 1000; wait_ms = 500 }));
     "unknown button refused"
     >:: refused "press_button" {|{"button": "Start"}|}
           "unknown button \"Start\".";
     "the mash: A only by default"
     >:: decodes_to "mash_until_overworld" {|{}|}
-          (Mash_until_overworld
-             { button = A; b_after_a = false; stop_on_overworld = false });
+          (Dialog
+             (Mash_until_overworld
+                { button = A; b_after_a = false; stop_on_overworld = false }));
     "the mash: B only"
     >:: decodes_to "mash_until_overworld" {|{"button": "B"}|}
-          (Mash_until_overworld
-             { button = B; b_after_a = false; stop_on_overworld = false });
+          (Dialog
+             (Mash_until_overworld
+                { button = B; b_after_a = false; stop_on_overworld = false }));
     "the mash: B after A"
     >:: decodes_to "mash_until_overworld" {|{"b_after_a": true}|}
-          (Mash_until_overworld
-             { button = A; b_after_a = true; stop_on_overworld = false });
+          (Dialog
+             (Mash_until_overworld
+                { button = A; b_after_a = true; stop_on_overworld = false }));
     "the mash: stop_on_overworld"
     >:: decodes_to "mash_until_overworld" {|{"stop_on_overworld": true}|}
-          (Mash_until_overworld
-             { button = A; b_after_a = false; stop_on_overworld = true });
+          (Dialog
+             (Mash_until_overworld
+                { button = A; b_after_a = false; stop_on_overworld = true }));
     "the mash: invalid stop_on_overworld refused"
     >:: refused "mash_until_overworld" {|{"stop_on_overworld": "yes"}|}
           "stop_on_overworld is not true or false.";
     "the mash: unknown button refused"
     >:: refused "mash_until_overworld" {|{"button": "Start"}|}
           "unknown button \"Start\".";
-    "open_menu" >:: decodes_to "open_menu" {|{}|} Open_menu;
-    "ensure_overworld" >:: decodes_to "ensure_overworld" {|{}|} Ensure_overworld;
-    "dismount" >:: decodes_to "dismount" {|{}|} Dismount;
-    "olive_roll" >:: decodes_to "olive_roll" {|{}|} Olive_roll;
-    "esp_training" >:: decodes_to "esp_training" {|{}|} Esp_training;
+    "open_menu" >:: decodes_to "open_menu" {|{}|} (Menu Open_menu);
+    "ensure_overworld"
+    >:: decodes_to "ensure_overworld" {|{}|} (Menu Ensure_overworld);
+    "dismount" >:: decodes_to "dismount" {|{}|} (Move Dismount);
+    "olive_roll" >:: decodes_to "olive_roll" {|{}|} (Minigame Olive_roll);
+    "esp_training" >:: decodes_to "esp_training" {|{}|} (Minigame Esp_training);
     "trainer_battle default heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle" {|{}|}
-          (Trainer_battle
-             {
-               heal = [];
-               partner_heal = [];
-               terastallize = false;
-               confirm_intro = false;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = false;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal = [];
+                  terastallize = false;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer_battle with heal_max_uses"
     >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
-          (Trainer_battle
-             {
-               heal =
-                 [
-                   {
-                     item = Row 0;
-                     trigger = Hp_yellow;
-                     max_uses = 5;
-                     stock = None;
-                     hp_below = None;
-                   };
-                 ];
-               partner_heal = [];
-               terastallize = false;
-               confirm_intro = false;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = false;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal =
+                    [
+                      {
+                        item = Row 0;
+                        trigger = Hp_yellow;
+                        max_uses = 5;
+                        stock = None;
+                        hp_below = None;
+                      };
+                    ];
+                  partner_heal = [];
+                  terastallize = false;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer_battle with terastallize"
     >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
-          (Trainer_battle
-             {
-               heal = [];
-               partner_heal = [];
-               terastallize = true;
-               confirm_intro = false;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = false;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal = [];
+                  terastallize = true;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer_battle with heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle"
           {|{"heal_max_uses": 5, "terastallize": true}|}
-          (Trainer_battle
-             {
-               heal =
-                 [
-                   {
-                     item = Row 0;
-                     trigger = Hp_yellow;
-                     max_uses = 5;
-                     stock = None;
-                     hp_below = None;
-                   };
-                 ];
-               partner_heal = [];
-               terastallize = true;
-               confirm_intro = false;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = false;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal =
+                    [
+                      {
+                        item = Row 0;
+                        trigger = Hp_yellow;
+                        max_uses = 5;
+                        stock = None;
+                        hp_below = None;
+                      };
+                    ];
+                  partner_heal = [];
+                  terastallize = true;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer battle can accept a challenge in its intro"
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true}|}
-          (Trainer_battle
-             {
-               heal = [];
-               partner_heal = [];
-               terastallize = false;
-               confirm_intro = true;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = false;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal = [];
+                  terastallize = false;
+                  confirm_intro = true;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer battle can wait longer for its next event"
     >:: decodes_to "trainer_battle" {|{"event_timeout_s": 600}|}
-          (Trainer_battle
-             {
-               heal = [];
-               partner_heal = [];
-               terastallize = false;
-               confirm_intro = false;
-               end_on_dialog = false;
-               event_timeout_s = 600;
-               double = false;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal = [];
+                  terastallize = false;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 600;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer battle can end at the talk after it"
     >:: decodes_to "trainer_battle"
           {|{"confirm_intro": true, "end_on_dialog": true}|}
-          (Trainer_battle
-             {
-               heal = [];
-               partner_heal = [];
-               terastallize = false;
-               confirm_intro = true;
-               end_on_dialog = true;
-               event_timeout_s = 240;
-               double = false;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal = [];
+                  terastallize = false;
+                  confirm_intro = true;
+                  end_on_dialog = true;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer battle in a double battle"
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true, "double": true}|}
-          (Trainer_battle
-             {
-               heal = [];
-               partner_heal = [];
-               terastallize = false;
-               confirm_intro = true;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = true;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal = [];
+                  terastallize = false;
+                  confirm_intro = true;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = true;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer_battle with a plan's move order"
     >:: decodes_to "trainer_battle" {|{"moves": [1, 0]}|}
-          (Trainer_battle
-             {
-               heal = [];
-               partner_heal = [];
-               terastallize = false;
-               confirm_intro = false;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = false;
-               moves = [ 1; 0 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal = [];
+                  terastallize = false;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 1; 0 ];
+                  partner_moves = None;
+                }));
     "trainer_battle with the partner's own moves"
     >:: decodes_to "trainer_battle"
           {|{"double": true, "partner_moves": [2, 0]}|}
-          (Trainer_battle
-             {
-               heal = [];
-               partner_heal = [];
-               terastallize = false;
-               confirm_intro = false;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = true;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = Some [ 2; 0 ];
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal = [];
+                  terastallize = false;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = true;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = Some [ 2; 0 ];
+                }));
     "trainer_battle with partner heal rules"
     >:: decodes_to "trainer_battle"
           {|{"double": true, "partner_heal": [{"use": "hp", "when": "hp_below", "hp_below": 60, "max_uses": 10}]}|}
-          (Trainer_battle
-             {
-               heal = [];
-               partner_heal =
-                 [
-                   {
-                     item = Kind Hp_restore;
-                     trigger = Hp_below;
-                     max_uses = 10;
-                     stock = None;
-                     hp_below = Some 60;
-                   };
-                 ];
-               terastallize = false;
-               confirm_intro = false;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = true;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal =
+                    [
+                      {
+                        item = Kind Hp_restore;
+                        trigger = Hp_below;
+                        max_uses = 10;
+                        stock = None;
+                        hp_below = Some 60;
+                      };
+                    ];
+                  terastallize = false;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = true;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer_battle partner heal on poison refused"
     >:: refused "trainer_battle"
           {|{"partner_heal": [{"use": "poison_cure", "when": "poisoned", "max_uses": 1}]}|}
@@ -1614,66 +1690,68 @@ let decode_cases =
     >:: decodes_to "trainer_battle"
           {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 2},
                       {"row": 0, "when": "hp_yellow", "max_uses": 3, "stock": 3}]}|}
-          (Trainer_battle
-             {
-               heal =
-                 [
-                   {
-                     item = Row 2;
-                     trigger = Poisoned;
-                     max_uses = 2;
-                     stock = None;
-                     hp_below = None;
-                   };
-                   {
-                     item = Row 0;
-                     trigger = Hp_yellow;
-                     max_uses = 3;
-                     stock = Some 3;
-                     hp_below = None;
-                   };
-                 ];
-               partner_heal = [];
-               terastallize = false;
-               confirm_intro = false;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = false;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal =
+                    [
+                      {
+                        item = Row 2;
+                        trigger = Poisoned;
+                        max_uses = 2;
+                        stock = None;
+                        hp_below = None;
+                      };
+                      {
+                        item = Row 0;
+                        trigger = Hp_yellow;
+                        max_uses = 3;
+                        stock = Some 3;
+                        hp_below = None;
+                      };
+                    ];
+                  partner_heal = [];
+                  terastallize = false;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer_battle heal rules with HP limits"
     >:: decodes_to "trainer_battle"
           {|{"heal": [{"row": 2, "when": "poisoned", "max_uses": 2, "hp_below": 60},
                       {"row": 0, "when": "hp_below", "max_uses": 3, "hp_below": 35}]}|}
-          (Trainer_battle
-             {
-               heal =
-                 [
-                   {
-                     item = Row 2;
-                     trigger = Poisoned;
-                     max_uses = 2;
-                     stock = None;
-                     hp_below = Some 60;
-                   };
-                   {
-                     item = Row 0;
-                     trigger = Hp_below;
-                     max_uses = 3;
-                     stock = None;
-                     hp_below = Some 35;
-                   };
-                 ];
-               partner_heal = [];
-               terastallize = false;
-               confirm_intro = false;
-               end_on_dialog = false;
-               event_timeout_s = 240;
-               double = false;
-               moves = [ 0; 2; 3; 1 ];
-               partner_moves = None;
-             });
+          (Battle
+             (Trainer_battle
+                {
+                  heal =
+                    [
+                      {
+                        item = Row 2;
+                        trigger = Poisoned;
+                        max_uses = 2;
+                        stock = None;
+                        hp_below = Some 60;
+                      };
+                      {
+                        item = Row 0;
+                        trigger = Hp_below;
+                        max_uses = 3;
+                        stock = None;
+                        hp_below = Some 35;
+                      };
+                    ];
+                  partner_heal = [];
+                  terastallize = false;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "trainer_battle heal when hp_below without a percent refused"
     >:: refused "trainer_battle"
           {|{"heal": [{"row": 0, "when": "hp_below", "max_uses": 1}]}|}
@@ -1716,7 +1794,7 @@ let decode_cases =
            {|{"from": "cortondo_gym", "to": "naranja_uva_academy", "zoom": "out"}|})
         (is_ok_and_holds
            (matching
-              (function Fly { zoom; _ } -> Some zoom | _ -> None)
+              (function Move (Fly { zoom; _ }) -> Some zoom | _ -> None)
               (equal_to ~printer:show_map_zoom Zoom_out))) );
     "fly to an unknown place refused"
     >:: refused "fly" {|{"from": "cortondo_gym", "to": "naranja_academy"}|}
@@ -1732,16 +1810,22 @@ let decode_cases =
     "mart: rows and prices from the 3-badge stock, cut to the budget"
     >:: decodes_to "mart"
           {|{"badges": 3, "budget": 5000, "items": [{"item": "super-potion", "quantity": 6}, {"item": "antidote", "quantity": 4}]}|}
-          (Mart
-             {
-               badges = 3;
-               budget = Some 5000;
-               buys =
-                 [
-                   { row = 1; item = "super-potion"; quantity = 6; price = 700 };
-                   { row = 6; item = "antidote"; quantity = 4; price = 200 };
-                 ];
-             });
+          (Menu
+             (Mart
+                {
+                  badges = 3;
+                  budget = Some 5000;
+                  buys =
+                    [
+                      {
+                        row = 1;
+                        item = "super-potion";
+                        quantity = 6;
+                        price = 700;
+                      };
+                      { row = 6; item = "antidote"; quantity = 4; price = 200 };
+                    ];
+                }));
     "mart: an item the 3-badge stock does not sell refused"
     >:: refused "mart"
           {|{"badges": 3, "items": [{"item": "full-heal", "quantity": 1}]}|}
@@ -1763,7 +1847,7 @@ let decode_cases =
           "unknown zoom \"far\" (expected keep, in, or out).";
     "fly_to_overlapping_flypoint"
     >:: decodes_to "fly_to_overlapping_flypoint" {|{}|}
-          Fly_to_overlapping_flypoint;
+          (Move Fly_to_overlapping_flypoint);
     "fly_to_overlapping_flypoint takes no args"
     >:: refused "fly_to_overlapping_flypoint" {|{"to": "area_zero"}|}
           "to is not a known field.";
@@ -1792,35 +1876,38 @@ let catch_tutorial_plan _ =
           [
             Saved;
             Own
-              (Walk
-                 {
-                   Sv_rules.Walk_args.default with
-                   path =
-                     Legs
-                       [
-                         { angle_deg = 268.33; walk_ms = 2500 };
-                         { angle_deg = 311.87; walk_ms = 3900 };
-                         { angle_deg = 337.08; walk_ms = 12000 };
-                         { angle_deg = 282.65; walk_ms = 3500 };
-                         { angle_deg = 346.82; walk_ms = 0 };
-                       ];
-                   until = Some (Dialog Directional);
-                 });
+              (Move
+                 (Walk
+                    {
+                      Sv_rules.Walk_args.default with
+                      path =
+                        Legs
+                          [
+                            { angle_deg = 268.33; walk_ms = 2500 };
+                            { angle_deg = 311.87; walk_ms = 3900 };
+                            { angle_deg = 337.08; walk_ms = 12000 };
+                            { angle_deg = 282.65; walk_ms = 3500 };
+                            { angle_deg = 346.82; walk_ms = 0 };
+                          ];
+                      until = Some (Dialog Directional);
+                    }));
             Own
-              (Mash_until_overworld
-                 { button = A; b_after_a = true; stop_on_overworld = false });
-            Own Ensure_overworld;
+              (Dialog
+                 (Mash_until_overworld
+                    { button = A; b_after_a = true; stop_on_overworld = false }));
+            Own (Menu Ensure_overworld);
           ]))
 
 let enter_door_case =
   "walk with enter_door end"
   >:: decodes_to "walk" {|{"legs": [[195.0, 0]], "end": "enter_door"}|}
-        (Walk
-           {
-             Sv_rules.Walk_args.default with
-             path = Legs [ { angle_deg = 195.0; walk_ms = 0 } ];
-             until = Some Enter_door;
-           })
+        (Move
+           (Walk
+              {
+                Sv_rules.Walk_args.default with
+                path = Legs [ { angle_deg = 195.0; walk_ms = 0 } ];
+                until = Some Enter_door;
+              }))
 
 (* A half-pixel aim offset prints as written, not rounded. *)
 let gym_icon_door_text_case =
@@ -1840,61 +1927,63 @@ let battle_cases =
     >:: decodes_to "walk"
           {|{"map": "west_province_one", "by": "ride", "end": "battle",
              "route": [{"name": "summit", "to": [10, 20]}]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path =
-                 Route
-                   {
-                     map = "west_province_one";
-                     start = None;
-                     dash_from_px = None;
-                     start_unread = false;
-                     ride_speed = None;
-                     waypoints =
-                       [
-                         {
-                           name = "summit";
-                           pin = { x = 10.; y = 20. };
-                           stop_radius = 0.;
-                           confirm = false;
-                           steady = false;
-                           aim = false;
-                         };
-                       ];
-                   };
-               until = Some Battle;
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path =
+                    Route
+                      {
+                        map = "west_province_one";
+                        start = None;
+                        dash_from_px = None;
+                        start_unread = false;
+                        ride_speed = None;
+                        waypoints =
+                          [
+                            {
+                              name = "summit";
+                              pin = { x = 10.; y = 20. };
+                              stop_radius = 0.;
+                              confirm = false;
+                              steady = false;
+                              aim = false;
+                            };
+                          ];
+                      };
+                  until = Some Battle;
+                }));
     "a ride route from its start spot"
     >:: decodes_to "walk"
           {|{"map": "west_province_one", "by": "ride", "start": [606, 908],
              "route": [{"name": "road", "to": [622, 914]}]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               by = Ride;
-               path =
-                 Route
-                   {
-                     map = "west_province_one";
-                     start = Some { x = 606.; y = 908. };
-                     dash_from_px = None;
-                     start_unread = false;
-                     ride_speed = None;
-                     waypoints =
-                       [
-                         {
-                           name = "road";
-                           pin = { x = 622.; y = 914. };
-                           stop_radius = 0.;
-                           confirm = false;
-                           steady = false;
-                           aim = false;
-                         };
-                       ];
-                   };
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  by = Ride;
+                  path =
+                    Route
+                      {
+                        map = "west_province_one";
+                        start = Some { x = 606.; y = 908. };
+                        dash_from_px = None;
+                        start_unread = false;
+                        ride_speed = None;
+                        waypoints =
+                          [
+                            {
+                              name = "road";
+                              pin = { x = 622.; y = 914. };
+                              stop_radius = 0.;
+                              confirm = false;
+                              steady = false;
+                              aim = false;
+                            };
+                          ];
+                      };
+                }));
     "a start that is not a point refused"
     >:: refused "walk"
           {|{"map": "m", "start": [1], "route": [{"name": "a", "to": [1, 2]}]}|}
@@ -1981,64 +2070,70 @@ let titan_cases =
   [
     "a titan battle with defaults"
     >:: decodes_to "titan_battle" {|{}|}
-          (Titan_battle
-             {
-               phases = 1;
-               ends = Closing_dialog;
-               double_phases = [];
-               unlocks = [];
-               moves = [ 0; 2; 3; 1 ];
-             });
+          (Battle
+             (Titan_battle
+                {
+                  phases = 1;
+                  ends = Closing_dialog;
+                  double_phases = [];
+                  unlocks = [];
+                  moves = [ 0; 2; 3; 1 ];
+                }));
     "Bombirdier's two phases"
     >:: decodes_to "titan_battle" {|{"phases": 2}|}
-          (Titan_battle
-             {
-               phases = 2;
-               ends = Closing_dialog;
-               double_phases = [];
-               unlocks = [];
-               moves = [ 0; 2; 3; 1 ];
-             });
+          (Battle
+             (Titan_battle
+                {
+                  phases = 2;
+                  ends = Closing_dialog;
+                  double_phases = [];
+                  unlocks = [];
+                  moves = [ 0; 2; 3; 1 ];
+                }));
     "a first phase that ends in the overworld"
     >:: decodes_to "titan_battle" {|{"end": "overworld"}|}
-          (Titan_battle
-             {
-               phases = 1;
-               ends = Overworld;
-               double_phases = [];
-               unlocks = [];
-               moves = [ 0; 2; 3; 1 ];
-             });
+          (Battle
+             (Titan_battle
+                {
+                  phases = 1;
+                  ends = Overworld;
+                  double_phases = [];
+                  unlocks = [];
+                  moves = [ 0; 2; 3; 1 ];
+                }));
     "Bombirdier's second phase a double battle"
     >:: decodes_to "titan_battle" {|{"phases": 2, "double_phases": [2]}|}
-          (Titan_battle
-             {
-               phases = 2;
-               ends = Closing_dialog;
-               double_phases = [ 2 ];
-               unlocks = [];
-               moves = [ 0; 2; 3; 1 ];
-             });
+          (Battle
+             (Titan_battle
+                {
+                  phases = 2;
+                  ends = Closing_dialog;
+                  double_phases = [ 2 ];
+                  unlocks = [];
+                  moves = [ 0; 2; 3; 1 ];
+                }));
     "a titan battle with a plan's move order"
     >:: decodes_to "titan_battle" {|{"moves": [2]}|}
-          (Titan_battle
-             {
-               phases = 1;
-               ends = Closing_dialog;
-               double_phases = [];
-               unlocks = [];
-               moves = [ 2 ];
-             });
+          (Battle
+             (Titan_battle
+                {
+                  phases = 1;
+                  ends = Closing_dialog;
+                  double_phases = [];
+                  unlocks = [];
+                  moves = [ 2 ];
+                }));
     "Klawf's win unlocks dash"
     >:: decodes_to "titan_battle" {|{"unlocks": ["dash"]}|}
-          (Titan_battle
-             {
-               phases = 1;
-               ends = Closing_dialog;
-               double_phases = [];
-               unlocks = [ Dash ];
-               moves = [ 0; 2; 3; 1 ];
-             });
+          (Battle
+             (Titan_battle
+                {
+                  phases = 1;
+                  ends = Closing_dialog;
+                  double_phases = [];
+                  unlocks = [ Dash ];
+                  moves = [ 0; 2; 3; 1 ];
+                }));
     "an unknown ability unlocked refused"
     >:: refused "titan_battle" {|{"unlocks": ["fly"]}|}
           "unlocks: unknown ability \"fly\".";
@@ -2064,27 +2159,30 @@ let barrage_cases =
     >:: decodes_to "star_barrage"
           {|{"steps": [["hold", 2000], ["face", 188.2], ["face", 90],
                        ["lets_go"]]}|}
-          (Star_barrage
-             {
-               steps = [ Hold 2000; Face 188.2; Face 90.; Lets_go ];
-               lets_go_wait_ms = 6000;
-               end_wait_ms = 20000;
-             });
+          (Minigame
+             (Star_barrage
+                {
+                  steps = [ Hold 2000; Face 188.2; Face 90.; Lets_go ];
+                  lets_go_wait_ms = 6000;
+                  end_wait_ms = 20000;
+                }));
     "a barrage's own waits"
     >:: decodes_to "star_barrage"
           {|{"steps": [["lets_go"]], "lets_go_wait_ms": 5000,
              "end_wait_ms": 0}|}
-          (Star_barrage
-             { steps = [ Lets_go ]; lets_go_wait_ms = 5000; end_wait_ms = 0 });
+          (Minigame
+             (Star_barrage
+                { steps = [ Lets_go ]; lets_go_wait_ms = 5000; end_wait_ms = 0 }));
     "a barrage's explicit wait step"
     >:: decodes_to "star_barrage"
           {|{"steps": [["lets_go"], ["wait", 8000]], "lets_go_wait_ms": 0}|}
-          (Star_barrage
-             {
-               steps = [ Lets_go; Wait 8000 ];
-               lets_go_wait_ms = 0;
-               end_wait_ms = 20000;
-             });
+          (Minigame
+             (Star_barrage
+                {
+                  steps = [ Lets_go; Wait 8000 ];
+                  lets_go_wait_ms = 0;
+                  end_wait_ms = 20000;
+                }));
     "no steps refused"
     >:: refused "star_barrage" {|{"steps": []}|}
           "steps must be a list of at least one step.";
@@ -2105,7 +2203,7 @@ let remember_cases =
     "lead with the member whose moves show these types"
     >:: decodes_to "lead_with"
           {|{"moves": ["fire", "normal", "normal", "dark"]}|}
-          (Lead_with { moves = [ Fire; Normal; Normal; Dark ] });
+          (Menu (Lead_with { moves = [ Fire; Normal; Normal; Dark ] }));
     "lead_with: an unknown type refused"
     >:: refused "lead_with" {|{"moves": ["sound"]}|}
           "moves: unknown move type \"sound\".";
@@ -2116,50 +2214,33 @@ let remember_cases =
     >:: decodes_to "party_check"
           {|{"slots": [{"slot": 1, "moves": ["fire", "fire", "normal", "dark"]},
                        {"slot": 2, "moves": ["normal", "flying"]}]}|}
-          (Party_check
-             {
-               slots =
-                 [
-                   { slot = 1; moves = [ Fire; Fire; Normal; Dark ] };
-                   { slot = 2; moves = [ Normal; Flying ] };
-                 ];
-             });
+          (Menu
+             (Party_check
+                {
+                  slots =
+                    [
+                      { slot = 1; moves = [ Fire; Fire; Normal; Dark ] };
+                      { slot = 2; moves = [ Normal; Flying ] };
+                    ];
+                }));
     "align_camera: a landmark's template, area and target"
     >:: decodes_to "align_camera"
           {|{"template": "river-rocks-far-ledge.png",
              "area": {"x": 0, "y": 0, "w": 1920, "h": 500},
              "target_x": 900, "tolerance_px": 40,
              "match": "ncc", "min_score": 0.6}|}
-          (Align_camera
-             {
-               landmark =
-                 {
-                   template = "river-rocks-far-ledge.png";
-                   area = { x = 0; y = 0; w = 1920; h = 500 };
-                   target_x = 900;
-                   tolerance_px = 40;
-                   matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
-                 };
-               absent = false;
-             });
-    "align_camera: a landmark that must not be in view"
-    >:: decodes_to "align_camera"
-          {|{"template": "start-side-fence.png", "absent": true,
-             "area": {"x": 0, "y": 0, "w": 1920, "h": 500},
-             "target_x": 900, "tolerance_px": 40,
-             "match": "ncc", "min_score": 0.6}|}
-          (Align_camera
-             {
-               landmark =
-                 {
-                   template = "start-side-fence.png";
-                   area = { x = 0; y = 0; w = 1920; h = 500 };
-                   target_x = 900;
-                   tolerance_px = 40;
-                   matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
-                 };
-               absent = true;
-             });
+          (Move
+             (Align_camera
+                {
+                  landmark =
+                    {
+                      template = "river-rocks-far-ledge.png";
+                      area = { x = 0; y = 0; w = 1920; h = 500 };
+                      target_x = 900;
+                      tolerance_px = 40;
+                      matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
+                    };
+                }));
     "align_camera: a tolerance the shortest tap jumps over refused"
     >:: refused "align_camera"
           {|{"template": "a.png", "area": {"x": 0, "y": 0, "w": 100, "h": 100},
@@ -2174,10 +2255,10 @@ let remember_cases =
           "slots[0].slot must be a party slot from 1 to 6.";
     "box_deposit: the default zone, box 31's top row"
     >:: decodes_to "box_deposit" {|{"count": 5}|}
-          (Box_deposit (box_zone ~box:31 ~row:0 5));
+          (Menu (Box_deposit (box_zone ~box:31 ~row:0 5)));
     "box_withdraw: a zone of the plan's own"
     >:: decodes_to "box_withdraw" {|{"count": 3, "box": 2, "row": 4}|}
-          (Box_withdraw (box_zone ~box:2 ~row:4 3));
+          (Menu (Box_withdraw (box_zone ~box:2 ~row:4 3)));
     "box_deposit: a count past the row refused"
     >:: refused "box_deposit" {|{"count": 7}|}
           "transfer zone: 7 slots is not 1 to 6.";
@@ -2198,35 +2279,38 @@ let remember_cases =
     "remember a move into a free slot, forget_slot left out"
     >:: decodes_to "remember_moves"
           {|{"member": 1, "moves": [{"row": 0, "type": "fire"}]}|}
-          (Remember_moves
-             {
-               member = 1;
-               moves =
-                 [ { row = Some 0; move_type = Fire; forget_slot = None } ];
-             });
+          (Menu
+             (Remember_moves
+                {
+                  member = 1;
+                  moves =
+                    [ { row = Some 0; move_type = Fire; forget_slot = None } ];
+                }));
     "remember two moves, the second over slot 1, a null forget_slot"
     >:: decodes_to "remember_moves"
           {|{"member": 3, "moves": [
                {"row": 2, "type": "psychic", "forget_slot": null},
                {"row": 5, "type": "dark", "forget_slot": 1}]}|}
-          (Remember_moves
-             {
-               member = 3;
-               moves =
-                 [
-                   { row = Some 2; move_type = Psychic; forget_slot = None };
-                   { row = Some 5; move_type = Dark; forget_slot = Some 1 };
-                 ];
-             });
+          (Menu
+             (Remember_moves
+                {
+                  member = 3;
+                  moves =
+                    [
+                      { row = Some 2; move_type = Psychic; forget_slot = None };
+                      { row = Some 5; move_type = Dark; forget_slot = Some 1 };
+                    ];
+                }));
     "a move with no row: the first row of its type"
     >:: decodes_to "remember_moves"
           {|{"member": 1, "moves": [{"type": "dark", "forget_slot": 2}]}|}
-          (Remember_moves
-             {
-               member = 1;
-               moves =
-                 [ { row = None; move_type = Dark; forget_slot = Some 2 } ];
-             });
+          (Menu
+             (Remember_moves
+                {
+                  member = 1;
+                  moves =
+                    [ { row = None; move_type = Dark; forget_slot = Some 2 } ];
+                }));
     "member past slot 6 refused"
     >:: refused "remember_moves"
           {|{"member": 7, "moves": [{"row": 0, "type": "fire"}]}|}
@@ -2253,14 +2337,14 @@ let white_triangle_cases =
   [
     "mash A into the hide-and-seek: the fork's 200 s"
     >:: decodes_to "mash_until_white_triangle" {|{"button": "A"}|}
-          (Mash_until_white_triangle { button = A; limit_ms = 200_000 });
+          (Dialog (Mash_until_white_triangle { button = A; limit_ms = 200_000 }));
     "mash B after a battle: the fork's 100 s"
     >:: decodes_to "mash_until_white_triangle" {|{"button": "B"}|}
-          (Mash_until_white_triangle { button = B; limit_ms = 100_000 });
+          (Dialog (Mash_until_white_triangle { button = B; limit_ms = 100_000 }));
     "a limit of its own"
     >:: decodes_to "mash_until_white_triangle"
           {|{"button": "B", "limit_ms": 30000}|}
-          (Mash_until_white_triangle { button = B; limit_ms = 30_000 });
+          (Dialog (Mash_until_white_triangle { button = B; limit_ms = 30_000 }));
     "no button refused"
     >:: refused "mash_until_white_triangle" {|{}|} "button is missing.";
     "a button other than A or B refused"
@@ -2275,11 +2359,30 @@ let prompt_cases =
   [
     "the defaults: 2 s without the arrow, the fork's 60 s"
     >:: decodes_to "mash_until_prompt" {|{}|}
-          (Mash_until_prompt { settle_ms = 2_000; limit_ms = 60_000 });
+          (Dialog
+             (Mash_until_prompt
+                { answers = []; settle_ms = 2_000; limit_ms = 60_000 }));
     "a settle and limit of its own"
     >:: decodes_to "mash_until_prompt"
           {|{"settle_ms": 1500, "limit_ms": 30000}|}
-          (Mash_until_prompt { settle_ms = 1_500; limit_ms = 30_000 });
+          (Dialog
+             (Mash_until_prompt
+                { answers = []; settle_ms = 1_500; limit_ms = 30_000 }));
+    "answers with default waits"
+    >:: decodes_to "mash_until_prompt" {|{"answers": [0, 1, -1, 1]}|}
+          (Dialog
+             (Mash_until_prompt
+                {
+                  answers = [ 0; 1; -1; 1 ];
+                  settle_ms = 2_000;
+                  limit_ms = 60_000;
+                }));
+    "empty answers refused"
+    >:: refused "mash_until_prompt" {|{"answers": []}|}
+          "answers must be a non-empty list of integers.";
+    "non-integer answer refused"
+    >:: refused "mash_until_prompt" {|{"answers": [0, "Down"]}|}
+          "answers must hold integers only.";
     "a zero settle refused"
     >:: refused "mash_until_prompt" {|{"settle_ms": 0}|}
           "settle_ms must be positive.";
@@ -2296,11 +2399,13 @@ let pick_place_in_academy_cases =
     "the schoolyard, at most 15 Downs"
     >:: decodes_to "pick_place_in_academy"
           {|{"place": "schoolyard", "max_presses": 15}|}
-          (Pick_place_in_academy { place = Schoolyard; max_presses = 15 });
+          (Menu (Pick_place_in_academy { place = Schoolyard; max_presses = 15 }));
     "the principal's office, 10 Downs at most"
     >:: decodes_to "pick_place_in_academy"
           {|{"place": "principal_office", "max_presses": 10}|}
-          (Pick_place_in_academy { place = Principal_office; max_presses = 10 });
+          (Menu
+             (Pick_place_in_academy
+                { place = Principal_office; max_presses = 10 }));
     "an unknown place refused"
     >:: refused "pick_place_in_academy" {|{"place": "art_room"}|}
           "unknown place \"art_room\" (only \"schoolyard\" and \
@@ -2319,29 +2424,32 @@ let refusing_choice_cases =
   [
     "the default: A starts the talk, the fork's 60 s"
     >:: decodes_to "talk_refusing_choice" {|{}|}
-          (Talk_refusing_choice
-             {
-               wait_for_talk = false;
-               pass_on_no_talk = false;
-               limit_ms = 60_000;
-             });
+          (Dialog
+             (Talk_refusing_choice
+                {
+                  wait_for_talk = false;
+                  pass_on_no_talk = false;
+                  limit_ms = 60_000;
+                }));
     "a talk the game starts, a limit of its own"
     >:: decodes_to "talk_refusing_choice"
           {|{"wait_for_talk": true, "limit_ms": 30000}|}
-          (Talk_refusing_choice
-             {
-               wait_for_talk = true;
-               pass_on_no_talk = false;
-               limit_ms = 30_000;
-             });
+          (Dialog
+             (Talk_refusing_choice
+                {
+                  wait_for_talk = true;
+                  pass_on_no_talk = false;
+                  limit_ms = 30_000;
+                }));
     "a talk that may start none"
     >:: decodes_to "talk_refusing_choice" {|{"pass_on_no_talk": true}|}
-          (Talk_refusing_choice
-             {
-               wait_for_talk = false;
-               pass_on_no_talk = true;
-               limit_ms = 60_000;
-             });
+          (Dialog
+             (Talk_refusing_choice
+                {
+                  wait_for_talk = false;
+                  pass_on_no_talk = true;
+                  limit_ms = 60_000;
+                }));
     "a zero limit refused"
     >:: refused "talk_refusing_choice" {|{"limit_ms": 0}|}
           "limit_ms must be positive.";
@@ -2356,31 +2464,32 @@ let dialog_if_any_cases =
     >:: decodes_to "walk"
           {|{"map": "m", "end": "dialog_if_any",
              "route": [{"name": "a", "to": [1, 2], "confirm": true}]}|}
-          (Walk
-             {
-               Sv_rules.Walk_args.default with
-               path =
-                 Route
-                   {
-                     map = "m";
-                     start = None;
-                     dash_from_px = None;
-                     start_unread = false;
-                     ride_speed = None;
-                     waypoints =
-                       [
-                         {
-                           name = "a";
-                           pin = { x = 1.; y = 2. };
-                           stop_radius = 0.;
-                           confirm = true;
-                           steady = false;
-                           aim = false;
-                         };
-                       ];
-                   };
-               until = Some Dialog_if_any;
-             });
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path =
+                    Route
+                      {
+                        map = "m";
+                        start = None;
+                        dash_from_px = None;
+                        start_unread = false;
+                        ride_speed = None;
+                        waypoints =
+                          [
+                            {
+                              name = "a";
+                              pin = { x = 1.; y = 2. };
+                              stop_radius = 0.;
+                              confirm = true;
+                              steady = false;
+                              aim = false;
+                            };
+                          ];
+                      };
+                  until = Some Dialog_if_any;
+                }));
     "dialog_if_any whose last waypoint is not a confirm one refused"
     >:: refused "walk"
           {|{"map": "m", "end": "dialog_if_any",

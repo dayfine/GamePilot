@@ -55,6 +55,7 @@ let test_decode () =
           csf_offsets = [];
           miss_history = [];
           landing_parities = [];
+          locations = [];
           egg_histories = [];
           updated_at = "2026-11-27T00:00:00Z";
         }
@@ -429,13 +430,8 @@ let test_miss_calibration () =
       ~log:(fun s -> logs := s :: !logs)
       ~label:"Gift RNG" ~species:plan.species ~encounter:Method1 ~target:goal
       ~persistence:
-        {
-          path = Some cal_path;
-          console_id = "console-b";
-          press_sequence = Gift;
-          saved_entry = None;
-          now_s = 0.0;
-        }
+        (Rng_miss_calibration.persistence ~path:cal_path ~console_id:"console-b"
+           ~press_sequence:Gift ~now_s:0.0 ())
       (Rng_miss_calibration.rolling
          ~calibrator:Frlg_rng.Rolling_calibrator.empty ~used_boot_offset_ms:0
          ~used_ingame_offset:0 ~used_csf_offset:0.0)

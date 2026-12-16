@@ -48,7 +48,7 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
         (List.fold_left (use_member action) acc species)
         species
   | Pick_up_item item -> gain acc (item, 1)
-  | Pc_withdraw picks -> bring (A.Pc_withdraw_steps.named picks) acc
+  | Pc_withdraw { picks; _ } -> bring (A.Pc_withdraw_steps.named picks) acc
   | Redeem_prize_mon _ | Spin_for_encounter _ | Register_item _ -> acc
   | Heal_party cfg ->
       let n =

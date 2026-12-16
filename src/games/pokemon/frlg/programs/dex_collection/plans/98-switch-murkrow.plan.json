@@ -30,7 +30,8 @@
           "harbor": "five_island_harbor_sailor",
           "species": "murkrow"
         }
-      }
+      },
+      {"id": "murkrow", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "murkrow"}}
     ]
   },
   "execution": {

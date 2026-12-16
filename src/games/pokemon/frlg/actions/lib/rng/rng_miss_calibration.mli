@@ -47,6 +47,11 @@ type persistence = {
   press_sequence : Frlg_rng.Switch_rng_calibration.press_sequence;
       (** The presses the attempt timed, whose in-game offset the corrections
           update; the console's boot offset is shared. *)
+  location : string option;
+      (** Where the presses were timed, when their wait depends on the map (a
+          wild run's encounter table): its calibration is the location's own
+          ({!Frlg_rng.Location_calibration}), offsets falling back to the
+          sequence's until it learns some; [None]: the sequence's. *)
   saved_entry : Frlg_rng.Switch_rng_calibration.entry option;
       (** The console's calibration as the run loaded it; [None] when it has
           none. The run starts from its CSF offset ({!saved_csf}) and its misses
@@ -57,6 +62,18 @@ type persistence = {
           are kept by, and the time the run's misses are recorded at. *)
 }
 (** Where a Switch run saves its corrections. *)
+
+val persistence :
+  ?path:string ->
+  ?location:string ->
+  ?saved_entry:Frlg_rng.Switch_rng_calibration.entry ->
+  console_id:string ->
+  press_sequence:Frlg_rng.Switch_rng_calibration.press_sequence ->
+  now_s:float ->
+  unit ->
+  persistence
+(** A {!persistence}; an optional field left out is [None]. Build one here
+    rather than as a record literal, so a new field touches one place. *)
 
 val saved_csf : persistence option -> float option
 (** The sequence's CSF offset as the console's calibration saved it
@@ -73,6 +90,20 @@ val carried_calibrator :
     calibration kept for the sequence, and their offset scores, relative to the
     run's first offsets ([used_boot_offset_ms], [used_ingame_offset]); empty
     without persistence. *)
+
+val saved_exclusions : persistence option -> (int * int) list
+(** The [(seed, advance)] targets the console's misses at the run's location
+    said to avoid ({!Frlg_rng.Switch_rng_calibration.excluded_targets}); [[]]
+    without persistence, a saved entry or a location. *)
+
+val persist_exclusion :
+  log:(string -> unit) ->
+  label:string ->
+  persistence option ->
+  int * int ->
+  unit
+(** Saves a target to avoid at the run's location, so the next run picks
+    another; nothing without persistence or a location. *)
 
 val locked_parity : persistence option -> Frlg_rng.Landing_parity.parity option
 (** The parity the sequence's targets keep to on this console, read from the

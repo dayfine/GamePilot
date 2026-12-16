@@ -1,27 +1,26 @@
-(* The new game's readers (Switch_home_tile, Intro_screens, the keyboard's cursor and text
-   field as Switch.Keyboard_typing reads them, Confirm_choices) on the
-   fork's frames of 2026-11-15 (PokemonLZA_AutoStoryIntroScreens_Tests.cpp,
-   AutoStoryNewGame/2026-11-15, images/new-game): the language list on each
-   of its ten entries, the look picker before the stick moves and after the
-   first tilt, the name keyboard in nine languages with the cursor on "1",
-   Simplified Chinese's keyboard keeping "1" after the first +, and console
-   B's Simplified Chinese keyboard of 2026-11-26 (dark, in English), and Confirm
-   Choices after the name "1" (none of the others); and console B's Switch
-   HOME (the home- frames, redacted to PLZA's title band, another game's title
-   made a checkerboard: images/new-game/README.md): the cursor on PLZA's tile, first or scrolled to, reads as
-   PLZA's tile, and on another tile with PLZA's in view (Pokémon HOME first
-   and PLZA fourth, as the first 00.00-new-game run found it on 2026-11-25) does not. A frame reads as
-   everything it shows, in one line. Every frame also reads the same with
-   its colours shifted as another capture card might show them
-   (fixtures/intro/intro.shifted.probes.jsonl, one shift per frame). *)
+(* The new game's readers (Switch_home_tile, Intro_screens, the keyboard's cursor
+   and text field as Switch.Keyboard_typing reads them, Confirm_choices) on the
+   whole new-game captures (scenes/new_game, probed into
+   fixtures/scenes.probes.jsonl, shifted in fixtures/new_game.shifted.probes.jsonl)
+   and on console B's redacted Switch HOME frames (images/new-game/home-*.png,
+   probed into fixtures/intro/intro.probes.jsonl and
+   fixtures/intro/intro.shifted.probes.jsonl): the language list on each of its
+   ten entries, the look picker before the stick moves and after the first tilt,
+   the name keyboard in nine languages with the cursor on "1", Simplified
+   Chinese's keyboard keeping "1" after the first +, console B's Simplified
+   Chinese keyboard of 2026-11-26 (dark, in English), and Confirm Choices after
+   the name "1"; cross-theme negatives for Intro_screens across the other scene
+   themes; and Switch HOME where the cursor on PLZA's tile reads as PLZA's tile
+   and on another tile does not. *)
 
 open Plza_readers
 module T = Switch.Keyboard_typing
+module Scenes = Reader_test_scenes
 
-let frames =
+let home_frames =
   Image_probe_fixtures.read_image_probes "fixtures/intro/intro.probes.jsonl"
 
-let shifted =
+let home_shifted =
   Image_probe_fixtures.read_image_probes
     "fixtures/intro/intro.shifted.probes.jsonl"
 
@@ -39,108 +38,131 @@ let keyboard_parts m =
     (if T.text_pixels m >= has_text then Some "text" else None);
   ]
 
-let parts (m : Effects.measurements) =
+let intro_screen_parts (m : Effects.measurements) =
   [
-    (if Switch_home_tile.on_plza_tile m then Some "PLZA's tile" else None);
     Option.map (Printf.sprintf "language %d") (Intro_screens.language_entry m);
     (if Intro_screens.look_picker_shown m then Some "look picker" else None);
     Option.map (Printf.sprintf "look %d") (Intro_screens.highlighted_look m);
   ]
-  @ (if Intro_screens.name_keyboard_shown m then keyboard_parts m else [])
+  @ if Intro_screens.name_keyboard_shown m then keyboard_parts m else []
+
+let scene_parts (m : Effects.measurements) =
+  intro_screen_parts m
   @ [ Option.map (Printf.sprintf "confirm row %d") (Confirm_choices.read m) ]
 
-let text probes =
-  let m : Wire.frame = { seq = 1; t_ms = 0.; probes } in
-  match List.filter_map Fun.id (parts m) with
+let home_parts (m : Effects.measurements) =
+  (if Switch_home_tile.on_plza_tile m then Some "PLZA's tile" else None)
+  :: scene_parts m
+
+let format_parts parts =
+  match List.filter_map Fun.id parts with
   | [] -> "nothing"
   | p -> String.concat ", " p
 
-(* The fork's frames are jpg, console B's redacted ones png. *)
-let frame name =
-  List.find_map
-    (fun ext -> List.assoc_opt ("./new-game/" ^ name ^ ext) frames)
-    [ ".jpg"; ".png" ]
+let scene_text probes =
+  format_parts (scene_parts (Fixture_frames.measurements probes))
 
-let read name () =
-  match frame name with
+let home_text probes =
+  format_parts (home_parts (Fixture_frames.measurements probes))
+
+let read_home name () =
+  match List.assoc_opt ("./new-game/" ^ name ^ ".png") home_frames with
   | None -> "no frame " ^ name
-  | Some probes -> text probes
+  | Some probes -> home_text probes
 
-(* "./<shift>/new-game/<frame>.png" to "<frame>". *)
 let frame_of path = Filename.remove_extension (Filename.basename path)
+
+let home_case name expectation : Table_test.case =
+  { name; input = read_home name; expectation }
+
+let home =
+  [
+    home_case "home-cursor-on-za-first-tile" "PLZA's tile";
+    home_case "home-scrolled-cursor-on-za" "PLZA's tile";
+    home_case "home-cursor-on-pokemon-home-za-fourth" "nothing";
+    home_case "home-cursor-on-brilliant-diamond-za-fourth" "nothing";
+    home_case "home-scrolled-cursor-on-lets-go-pikachu" "nothing";
+  ]
+
+let home_shifted_cases =
+  List.map
+    (fun (path, probes) : Table_test.case ->
+      {
+        name = path ^ ": reads as unshifted";
+        input = (fun () -> home_text probes);
+        expectation = read_home (frame_of path) ();
+      })
+    home_shifted
+
+let expected_new_game =
+  [
+    ("language-list-en-opens-on-english", "language 0");
+    ("language-list-on-1-espanol-espana", "language 1");
+    ("language-list-on-2-espanol-latinoamerica", "language 2");
+    ("language-list-on-3-francais", "language 3");
+    ("language-list-on-4-deutsch", "language 4");
+    ("language-list-on-5-italiano", "language 5");
+    ("language-list-on-6-japanese", "language 6");
+    ("language-list-on-7-korean", "language 7");
+    ("language-list-on-8-chinese-simplified", "language 8");
+    ("language-list-on-9-chinese-traditional", "language 9");
+    ("look-picker-en-none-highlighted", "look picker");
+    ("look-picker-en-on-6", "look picker, look 6");
+    ("look-picker-ja-on-7", "look picker, look 7");
+  ]
+  @ List.map
+      (fun l ->
+        ("name-keyboard-" ^ l ^ "-cursor-on-1", "keyboard, cursor (0, 0)"))
+      [ "en"; "esES"; "esLA"; "fr"; "de"; "it"; "ja"; "zhHans"; "zhHant" ]
+  @ [
+      ( "name-keyboard-zhHans-typed-1-after-plus",
+        "keyboard, cursor (0, 0), text" );
+      (* Console B, 2026-11-26: the dark theme, opened in English (英文),
+         the Latin page every other language types on. *)
+      ( "name-keyboard-zhHans-english-dark-cursor-on-1",
+        "keyboard, cursor (0, 0)" );
+      ("confirm-choices-en-name-1", "confirm row 0");
+      ("confirm-choices-de-after-one-plus", "confirm row 0");
+      ("confirm-choices-zhHant-after-two-plus", "confirm row 0");
+    ]
+
+let check_scene (frame : Scenes.scene_frame) want =
+  let got = scene_text frame.probes in
+  if got = want then Ok ()
+  else Error (Printf.sprintf "expected %s, got %s" want got)
+
+let read_intro_cross (frame : Scenes.scene_frame) =
+  match
+    List.filter_map Fun.id
+      (intro_screen_parts (Fixture_frames.measurements frame.probes))
+  with
+  | [] -> None
+  | parts -> Some (String.concat ", " parts)
 
 (* The fork's light key row needs brightness 185: Traditional Chinese's
    keyboard is 206, 184 at 0.9 times as bright (the other keyboards 209). *)
-let known_misses =
-  [ "./bright90/new-game/name-keyboard-zhHant-cursor-on-1.png" ]
+let known_misses = [ "bright90/name-keyboard-zhHant-cursor-on-1.jpg" ]
 
-let shifted_cases =
+let new_game_shifted_cases =
   List.filter_map
     (fun (path, probes) : Table_test.case option ->
       if List.mem path known_misses then None
       else
+        let name = frame_of path in
         Some
           {
-            name = path ^ ": reads as unshifted";
-            input = (fun () -> text probes);
-            expectation = read (frame_of path) ();
+            name = Printf.sprintf "new_game/%s: reads as unshifted" path;
+            input = (fun () -> scene_text probes);
+            expectation = List.assoc name expected_new_game;
           })
-    shifted
-
-let case name expectation : Table_test.case =
-  { name; input = read name; expectation }
-
-let home =
-  [
-    case "home-cursor-on-za-first-tile" "PLZA's tile";
-    case "home-scrolled-cursor-on-za" "PLZA's tile";
-    case "home-cursor-on-pokemon-home-za-fourth" "nothing";
-    case "home-cursor-on-brilliant-diamond-za-fourth" "nothing";
-    case "home-scrolled-cursor-on-lets-go-pikachu" "nothing";
-  ]
-
-let languages =
-  [
-    case "language-list-en-opens-on-english" "language 0";
-    case "language-list-on-1-espanol-espana" "language 1";
-    case "language-list-on-2-espanol-latinoamerica" "language 2";
-    case "language-list-on-3-francais" "language 3";
-    case "language-list-on-4-deutsch" "language 4";
-    case "language-list-on-5-italiano" "language 5";
-    case "language-list-on-6-japanese" "language 6";
-    case "language-list-on-7-korean" "language 7";
-    case "language-list-on-8-chinese-simplified" "language 8";
-    case "language-list-on-9-chinese-traditional" "language 9";
-  ]
-
-let looks =
-  [
-    case "look-picker-en-none-highlighted" "look picker";
-    case "look-picker-en-on-6" "look picker, look 6";
-    case "look-picker-ja-on-7" "look picker, look 7";
-  ]
-
-let keyboards =
-  List.map
-    (fun l ->
-      case ("name-keyboard-" ^ l ^ "-cursor-on-1") "keyboard, cursor (0, 0)")
-    [ "en"; "esES"; "esLA"; "fr"; "de"; "it"; "ja"; "zhHans"; "zhHant" ]
-  @ [
-      case "name-keyboard-zhHans-typed-1-after-plus"
-        "keyboard, cursor (0, 0), text";
-      (* Console B, 2026-11-26: the dark theme, opened in English (英文),
-         the Latin page every other language types on. *)
-      case "name-keyboard-zhHans-english-dark-cursor-on-1"
-        "keyboard, cursor (0, 0)";
-    ]
-
-let confirms =
-  [
-    case "confirm-choices-en-name-1" "confirm row 0";
-    case "confirm-choices-de-after-one-plus" "confirm row 0";
-    case "confirm-choices-zhHant-after-two-plus" "confirm row 0";
-  ]
+    (Fixture_frames.scene_shifted "new_game")
 
 let () =
   Table_test.run "intro_screens"
-    (home @ languages @ looks @ keyboards @ confirms @ shifted_cases)
+    ([
+       Fixture_frames.scene_theme_case ~theme:"new_game"
+         ~expected:expected_new_game ~check:check_scene;
+       Fixture_frames.scene_cross_theme_case ~theme:"new_game"
+         ~read:read_intro_cross ();
+     ]
+    @ home @ home_shifted_cases @ new_game_shifted_cases)

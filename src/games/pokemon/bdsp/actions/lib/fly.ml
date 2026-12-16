@@ -27,8 +27,8 @@ let press_t =
     btn_hold_ms = 120;
     nav_hold_ms = 110;
     nav_wait_ms = 180;
-    map_open_wait_ms = 1500;
-    clamp_hold_ms = 2200;
+    map_open_wait_ms = 3000;
+    clamp_hold_ms = 3500;
     clamp_wait_ms = 250;
     confirm_wait_ms = 1000;
   }
@@ -49,7 +49,7 @@ type town_pos = { right_taps : int; down_taps : int }
 
 let pair_of pos = (pos.right_taps, pos.down_taps)
 
-(* Calibrated on Console A from top-left hold-clamp (Up 2200ms, Left 2200ms).
+(* Offsets from the top-left hold-clamped cursor.
    Extend with remaining Sinnoh towns from BDSP Town Map data / decomp. *)
 let known_towns =
   [

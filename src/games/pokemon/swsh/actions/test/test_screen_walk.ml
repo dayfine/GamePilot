@@ -843,6 +843,48 @@ let test_resume_after_banner_drops_area _ =
       assert_that remaining.area (equal_to None)
   | Interrupted _ | Done -> assert_failure "expected a stall"
 
+let wall_end_walk : Rules.walk =
+  {
+    legs = [ { Leg.angle_deg = 90.0; walk_ms = 500 } ];
+    style = Steer;
+    endpoint = None;
+    stop_on_wall = true;
+    stop_on_area = false;
+    stall_check = true;
+    wait_before_ms = 0;
+    earliest_end_ms = 0;
+    area = None;
+  }
+
+let test_wall_end_fails_when_legs_run_out _ =
+  let moving =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 10 (fun _ ->
+        moving_flow ~heading_deg:90.0 ~speed_per_s:0.20 ())
+  in
+  let steps, _, _, _ = fake_game_steps ~race_batches:[ moving ] () in
+  assert_that (Walk.run steps wall_end_walk) (is_error_code "walk_no_wall");
+  let steps, _, _, _ = fake_game_steps ~race_batches:[ moving ] () in
+  assert_that
+    (Walk.run ~stop_on_stall:true steps wall_end_walk)
+    (is_error_code "walk_no_wall")
+
+let test_wall_end_passes_when_stopped_on_wall _ =
+  let frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 12 (fun i ->
+        if i < 4 then moving_flow ~heading_deg:90.0 ~speed_per_s:0.20 ()
+        else stalled_flow ())
+  in
+  let steps, _, _, _ = fake_game_steps ~race_batches:[ frames ] () in
+  assert_that (Walk.run ~stop_on_stall:true steps wall_end_walk) is_ok
+
+let test_done_walk_passes_when_legs_finish _ =
+  let moving =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 10 (fun _ ->
+        moving_flow ~heading_deg:90.0 ~speed_per_s:0.20 ())
+  in
+  let steps, _, _, _ = fake_game_steps ~race_batches:[ moving ] () in
+  assert_that (Walk.run steps { wall_end_walk with stop_on_wall = false }) is_ok
+
 let suite =
   "Swsh_actions.Screen_walk"
   >::: [
@@ -858,6 +900,12 @@ let suite =
          "area end with no legs left fails" >:: test_area_end_out_of_legs;
          "resume after banner drops area"
          >:: test_resume_after_banner_drops_area;
+         "wall end fails when legs run out"
+         >:: test_wall_end_fails_when_legs_run_out;
+         "wall end passes when stopped on wall"
+         >:: test_wall_end_passes_when_stopped_on_wall;
+         "done walk passes when legs finish"
+         >:: test_done_walk_passes_when_legs_finish;
          "stall persists across last-leg slices"
          >:: test_stall_persists_across_last_leg_slices;
          "last leg is one hold" >:: test_last_leg_is_one_hold;

@@ -29,6 +29,22 @@ let both f =
   | Some plain, Some roamer -> f plain roamer
   | _ -> assert_failure "no shiny target found"
 
+let shiny_tid_xor_sid ~advance =
+  let p =
+    (Pokemon_generation.pokemon_of_state
+       (Rng_state.of_seed ~seed ~advance Method1))
+      .pid
+  in
+  (p lsr 16) lxor (p land 0xffff)
+
+let find_parity ?advance_parity ~tid_xor_sid ~min_advance ~max_advance () =
+  Gift_target.find ?advance_parity ~timing:Rng_timings.snorlax
+    Rng_timings.switch ~delays:[| 50920 |] ~seeds:[| seed |] ~tid_xor_sid
+    ~min_advance ~max_advance
+
+let even_advance = advance + 1
+let even_tid_xor_sid = shiny_tid_xor_sid ~advance:even_advance
+
 let tests =
   [
     ( "the roamer's target is the plain one's advance" >:: fun _ ->
@@ -49,6 +65,30 @@ let tests =
           assert_that
             [ ivs.defense; ivs.spatk; ivs.spdef; ivs.speed ]
             (each (int 0))) );
+    ( "advance_parity Odd accepts the odd shiny advance" >:: fun _ ->
+      match
+        find_parity ~advance_parity:Odd ~tid_xor_sid ~min_advance:advance
+          ~max_advance:(advance + 10) ()
+      with
+      | Some tgt -> assert_that tgt.advance (int advance)
+      | None -> assert_failure "expected odd shiny target" );
+    ( "advance_parity Even skips the odd shiny advance" >:: fun _ ->
+      assert_that
+        (find_parity ~advance_parity:Even ~tid_xor_sid ~min_advance:advance
+           ~max_advance:(advance + 10) ())
+        (equal_to None) );
+    ( "advance_parity Even accepts an even shiny advance" >:: fun _ ->
+      match
+        find_parity ~advance_parity:Even ~tid_xor_sid:even_tid_xor_sid
+          ~min_advance:even_advance ~max_advance:(even_advance + 10) ()
+      with
+      | Some tgt -> assert_that tgt.advance (int even_advance)
+      | None -> assert_failure "expected even shiny target" );
+    ( "advance_parity Odd skips an even shiny advance" >:: fun _ ->
+      assert_that
+        (find_parity ~advance_parity:Odd ~tid_xor_sid:even_tid_xor_sid
+           ~min_advance:even_advance ~max_advance:(even_advance + 10) ())
+        (equal_to None) );
   ]
 
 let () = run_test_tt_main ("gift_target" >::: tests)

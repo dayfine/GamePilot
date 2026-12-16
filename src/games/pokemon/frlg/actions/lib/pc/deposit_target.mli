@@ -10,20 +10,37 @@ type t =
       (** [{"box": 9, "pos": 13}]: Box 1..12, row-major position 0..29. *)
   | Living_dex  (** ["living_dex"]: the slot of the member's species. *)
   | Living_dex_if_free
-      (** ["living_dex_if_free"]: that slot when it is empty, else (or when the
-          species has none) the PC's own deposit to the first box with room. *)
+      (** ["living_dex_if_free"]: the first empty of the species' slot and its
+          later stages' ({!Living_dex_evolutions.later_stages}; Larvitar #2 in
+          Pupitar's, to evolve later); else the PC's own deposit. *)
 
 val decode :
   where:string -> members:int -> Json_field.obj -> (t option, string) result
 (** ["to"], when given; it needs a deposit of exactly one member. *)
 
-val slot :
+type choice = {
+  slot : Living_dex_plan.slot;
+  stage : string option;
+      (** The species whose living-dex slot it is; [None] for a named slot. *)
+}
+(** One slot a deposit may use. *)
+
+val choices :
   Frlg_text.Species_names.t ->
+  Living_dex_evolutions.t ->
   string ->
   t ->
-  (Living_dex_plan.slot, Pokemon_engine.Failure.cause) result
-(** The slot for a member of this species; [no_living_dex_slot] (repeats) for a
-    species past #150, Mew included. *)
+  (choice list, Pokemon_engine.Failure.cause) result
+(** The slots for a member of this species, to try in order: the named slot; the
+    species' living-dex slot; for [living_dex_if_free], that slot then each
+    later stage's that has one. [no_living_dex_slot] (repeats) when there is
+    none (Mew, a species no FRLG living dex slot holds). *)
+
+val no_slot : string -> Pokemon_engine.Failure.cause
+(** [no_living_dex_slot] (repeats): the species has no slot to store in. *)
+
+val choice_text : choice -> string
+(** ["Box 9 pos 14"] or ["pupitar's living-dex slot Box 6 pos 29"]: for logs. *)
 
 val fallback :
   t ->
@@ -31,8 +48,9 @@ val fallback :
   Pokemon_engine.Failure.cause ->
   Pc_deposit_steps.target list option
 (** For [living_dex_if_free] whose slot did not take the member
-    ({!Party_to_box.run}'s failure), what the PC's own deposit stores instead;
-    [None] for any other target or failure. *)
+    ({!Party_to_box.run}'s failure), the member to store next: in the next
+    {!choices} slot, else by the PC's own deposit; [None] for any other target
+    or failure. *)
 
 val suffix : t option -> string
 (** [""], [", to Box 9 pos 14"] or [", to its living-dex slot"]: for logs. *)

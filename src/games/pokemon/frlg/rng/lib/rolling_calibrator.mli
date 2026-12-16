@@ -64,7 +64,8 @@ val samples : t -> sample list
 (** The window, newest first. *)
 
 val scores : t -> Rng_offset_scores.t
-(** The grid's misses, relative to the origin. *)
+(** The grid's misses, relative to the origin: the window's, so never more than
+    [max_history]. *)
 
 val uncertain_count : t -> int
 (** Misses waiting in the uncertain history. *)

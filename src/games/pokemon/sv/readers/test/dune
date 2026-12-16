@@ -3,6 +3,32 @@
  (modules write_probe_spec)
  (libraries yojson gamepilot.wire gamepilot.switch gamepilot.sv_readers))
 
+(library
+ (name sv_cross_readers)
+ (modules sv_cross_readers)
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.switch
+  gamepilot.sv_readers
+  cross_reader_negatives))
+
+(executable
+ (name write_cross_probe_spec)
+ (modules write_cross_probe_spec)
+ (libraries yojson gamepilot.wire sv_cross_readers))
+
+(test
+ (name test_cross_reader_negatives)
+ (modules test_cross_reader_negatives)
+ (deps fixtures/scenes.probes.jsonl fixtures/cross.probes.jsonl)
+ (libraries
+  ounit2
+  gamepilot.wire
+  image_probe_fixtures
+  cross_reader_negatives
+  sv_cross_readers))
+
 (test
  (name test_new_game_screens)
  (modules test_new_game_screens)
@@ -32,6 +58,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -47,6 +74,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -259,6 +287,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -274,6 +303,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -361,6 +391,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -374,6 +405,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -403,6 +435,7 @@
   gamepilot.wire
   gamepilot.sv_rules
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test

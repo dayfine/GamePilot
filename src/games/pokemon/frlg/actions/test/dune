@@ -17,6 +17,7 @@
 (tests
  (names
   test_pc_deposit_steps
+  test_party_roster
   test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
@@ -49,10 +50,16 @@
   test_wild_rng
   test_non_shiny_rng
   test_gift_rng
+  test_egg_rng
   test_egg_parent_ivs
   test_egg_history_persistence
   test_daycare_step_route
   test_egg_iv_read
+  test_egg_hatch_ride
+  test_egg_rng_plan
+  test_egg_miss_report
+  test_egg_held_phase
+  test_egg_pickup_phase
   test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
@@ -77,6 +84,7 @@
   test_foe_flight)
  (modules
   test_pc_deposit_steps
+  test_party_roster
   test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
@@ -109,10 +117,16 @@
   test_wild_rng
   test_non_shiny_rng
   test_gift_rng
+  test_egg_rng
   test_egg_parent_ivs
   test_egg_history_persistence
   test_daycare_step_route
   test_egg_iv_read
+  test_egg_hatch_ride
+  test_egg_rng_plan
+  test_egg_miss_report
+  test_egg_held_phase
+  test_egg_pickup_phase
   test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
@@ -477,6 +491,16 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_box_to_party)
+ (modules test_box_to_party)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
+
+(test
  (name test_party_to_box)
  (modules test_party_to_box)
  (libraries
@@ -615,3 +639,14 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_wild_miss_calibration)
+ (modules test_wild_miss_calibration)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.json_field
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions))

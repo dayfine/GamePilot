@@ -47,6 +47,9 @@ let bdsp =
     bike = None;
   }
 
+(* Walk 16 frames/tile, run 8; rock stairs 23 frames walking and 11-12 running
+   (400 and 200 ms end a hold half a tile past the last step's start). Bicycle
+   taps 40 ms per 100 ms period (shorter periods drop taps). *)
 let frlg_foot_tap = { hold_ms = 66; release_ms = 700 }
 
 let frlg =

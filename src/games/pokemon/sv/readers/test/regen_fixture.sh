@@ -4,17 +4,15 @@
 # quality 80 at 1080p; the HOME frames redacted to HOME's title row, y 206 to
 # 278) probed by the daemon's probe_images on the native viewport with SV's
 # new-game readers' probes (write_probe_spec.exe TAG), the templates copied
-# from assets/new-game beside the spec. And fixtures/settings.<row>.probes.jsonl:
-# every frame in images/settings (console A's 01.01-options screens, English,
-# 2026-11-30) probed with 01.01-options' readers, three rows searched with the
-# value the checkpoint sets (write_probe_spec.exe settings ROW VALUE), the
-# templates copied from assets/options beside the spec, and its
-# .shifted.probes.jsonl, shifted as the radar's below. And
-# fixtures/settings-zh-Hant.<row>.probes.jsonl: every frame in
-# images/settings-zh-Hant (console A's Scarlet Options list in Traditional
-# Chinese, 2026-11-30, each row highlighted, three of them on a second value)
-# probed with every row 01.01-options sets searched for its value
-# (write_probe_spec.exe settings zh-Hant ROW VALUE). And
+# from assets/new-game beside the spec. And fixtures/settings.probes.jsonl and
+# fixtures/settings.shifted.probes.jsonl: the remaining non-Options frames in
+# images/settings (bedroom, main menu and save prompts, English, 2026-11-30)
+# probed with 01.01-options' screen readers (write_probe_spec.exe settings) and
+# shifted 9 ways. And fixtures/options.shifted.probes.jsonl: every frame in
+# scenes/options (English and Traditional Chinese Options screens) shifted 9
+# ways and probed with write_probe_spec.exe options, the templates copied from
+# assets/options beside the spec (unshifted scenes/options frames are probed
+# into fixtures/scenes.probes.jsonl). And
 # fixtures/map-tutorial-zh-Hant.probes.jsonl: images/map-tutorial-zh-Hant
 # (Scarlet's map in Traditional Chinese, rotating and fixed, console A,
 # 2026-11-30) probed with the zh-Hant rotate hint. And
@@ -65,20 +63,18 @@
 # map-tutorial's place menu, fixed map and overworld and map-region's Crystal
 # Pool and fly prompt, probed with Map_place_menu's strips
 # (write_probe_spec.exe map-place-menu), shifted as the radar's. And
-# fixtures/remember-moves.probes.jsonl and its .shifted.probes.jsonl:
-# images/remember-moves (console A's Scarlet in Traditional Chinese,
-# 2026-12-06, 640-wide run frames: the main menu, the summary's info and moves
-# pages, the moves page's menu, the remember list at its top and scrolled,
-# its Yes/No and message, the forget prompt, the forget list and its Yes/No,
-# the messages after, and the moves page with the move learned; and 640-wide
-# run frames of Violet in English, 09.06 testing-6 of 2026-12-10: an
-# evolution's move offer, its forget-or-keep choice and its list to forget
-# from, 09.06 testing-7's choice, 01.09 testing-1's save Yes/No of
-# 2026-12-01, a remember Yes/No (03.03 testing-8, 2026-12-07), and of other
-# Yes/Nos: Scarlet's on No (02.12 testing-1, 2026-12-03) and on Yes (10.03
-# testing-2), and the nurse's menu on Cancel (08.06 testing-3)) probed with
-# the remember_moves event's readers and Move_learn_choice
-# (write_probe_spec.exe remember-moves), shifted as the radar's. And
+# fixtures/summary.shifted.probes.jsonl: every frame in scenes/summary (the
+# summary's info and moves pages, the moves page's menu, the remember list at
+# its top and scrolled, its Yes/No and message, the forget prompt, the forget
+# list and its Yes/No, the messages after, the moves page with the move
+# learned, and Violet's evolution forget list and English remember Yes/No)
+# shifted 9 ways and probed with write_probe_spec.exe summary (unshifted
+# scenes/summary frames are probed into fixtures/scenes.probes.jsonl). And
+# fixtures/remember-moves.probes.jsonl and its .shifted.probes.jsonl: the
+# remaining non-summary frames in images/remember-moves (main menu, save
+# Yes/No, evolution's move offer and forget-or-keep choices, Yes/No on No and
+# Yes, and the nurse's menu on Cancel) probed with write_probe_spec.exe
+# remember-moves, shifted as the radar's. And
 # fixtures/battle-menu.probes.jsonl and its .shifted.probes.jsonl:
 # images/battle-menu (console A's battle menus over South Province (Area
 # Three)'s orange sand, the two 1080p failure frames of 99.91 testing-48 and
@@ -355,6 +351,14 @@
 # of 2026-12-15, 640 wide as the run saved them: ten with a "!" over a wild
 # Pokémon, eighteen with none) probed with Alert_mark's probe
 # (write_probe_spec.exe alert-mark), shifted as the radar's.
+# And fixtures/cross.probes.jsonl, the cross-reader negatives' sample: the
+# images cross_sample.txt lists (every whole frame under images/, one that
+# dev/reader_fixtures/redact_frame.py has not greyed outside a reader's boxes)
+# probed with every reader's probes (write_cross_probe_spec.exe ROOT), the
+# templates read from the repo by path; PROBE_IMAGES must be absolute. A new
+# whole frame is added to cross_sample.txt, a new reader to
+# sv_cross_readers.ml, and what the test then reports is listed in
+# test_cross_reader_negatives.ml as a true overlap or a known defect.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -380,38 +384,28 @@ done
 
 st="$work/settings"
 mkdir -p "$st/shifted"
-cp games/pokemon/sv/assets/options/en/*.png "$st"
-cp games/pokemon/sv/assets/options/en/*.png "$st/shifted"
+"_build/default/$here/write_probe_spec.exe" settings > "$st/spec.json"
+cp "$st/spec.json" "$st/shifted/spec.json"
 cp "$here"/images/settings/*.jpg "$st"
+(cd "$st" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/settings.probes.jsonl"
 (cd "$here/images/settings" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
   "$st/shifted" $(ls *.jpg))
-for pair in text-speed:fast skip-cutscenes:on show-nicknames:dont-show; do
-  row=${pair%%:*}
-  "_build/default/$here/write_probe_spec.exe" settings "$row" "${pair#*:}" \
-    > "$st/spec.json"
-  cp "$st/spec.json" "$st/shifted/spec.json"
-  (cd "$st" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-    > "$here/fixtures/settings.$row.probes.jsonl"
-  (cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-    > "$here/fixtures/settings.$row.shifted.probes.jsonl"
-done
+(cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/settings.shifted.probes.jsonl"
 
-lt="$work/settings-zh-Hant"
-mkdir -p "$lt"
-cp games/pokemon/sv/assets/options/zh-Hant/*.png "$lt"
-cp "$here"/images/settings-zh-Hant/*.jpg "$lt"
-for pair in text-speed:fast skip-move-learning:on send-to-boxes:automatic \
-  give-nicknames:off vertical-camera-controls:regular \
-  horizontal-camera-controls:regular camera-support:off \
-  camera-interpolation:normal camera-distance:close autosave:off \
-  show-nicknames:dont-show skip-cutscenes:on controller-rumble:on \
-  helping-functions:off; do
-  row=${pair%%:*}
-  "_build/default/$here/write_probe_spec.exe" settings zh-Hant "$row" "${pair#*:}" \
-    > "$lt/spec.json"
-  (cd "$lt" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-    > "$here/fixtures/settings-zh-Hant.$row.probes.jsonl"
+op="$work/options"
+mkdir -p "$op/shifted"
+for lang in en zh-Hant; do
+  for f in "games/pokemon/sv/assets/options/$lang"/*.png; do
+    cp "$f" "$op/shifted/$lang-$(basename "$f")"
+  done
 done
+"_build/default/$here/write_probe_spec.exe" options > "$op/shifted/spec.json"
+(cd "$here/scenes/options" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$op/shifted" $(ls *.jpg))
+(cd "$op/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/options.shifted.probes.jsonl"
 
 mt="$work/map-tutorial"
 mkdir -p "$mt/shifted"
@@ -428,14 +422,18 @@ cp "$here"/images/map-tutorial/*.jpg "$mt"
 (cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/map-tutorial.shifted.probes.jsonl"
 
-mz="$work/map-tutorial-zh-Hant"
-mkdir -p "$mz"
-cp games/pokemon/sv/assets/map/*.png games/pokemon/sv/assets/map/zh-Hant/*.png \
-  games/pokemon/sv/assets/dialog/*.png "$mz"
-"_build/default/$here/write_probe_spec.exe" map-tutorial zh-Hant > "$mz/spec.json"
-cp "$here"/images/map-tutorial-zh-Hant/*.jpg "$mz"
-(cd "$mz" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/map-tutorial-zh-Hant.probes.jsonl"
+ma="$work/map_app"
+mkdir -p "$ma/shifted"
+cp games/pokemon/sv/assets/map/exit.png "$ma/shifted"
+cp games/pokemon/sv/assets/map/en/rotate-hint.png "$ma/shifted/rotate-hint-en.png"
+cp games/pokemon/sv/assets/map/zh-Hant/rotate-hint.png "$ma/shifted/rotate-hint-zh-Hant.png"
+cp games/pokemon/sv/assets/templates/pokecenter_icon.png "$ma/shifted"
+cp games/pokemon/sv/assets/templates/fast_travel_icon.png "$ma/shifted"
+"_build/default/$here/write_probe_spec.exe" map-app > "$ma/shifted/spec.json"
+(cd "$here/scenes/map_app" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$ma/shifted" $(ls *.jpg))
+(cd "$ma/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/map_app.shifted.probes.jsonl"
 
 sr="$work/starter"
 mkdir -p "$sr/shifted"
@@ -464,19 +462,6 @@ cp "$here"/images/radar/*.jpg "$rd"
 (cd "$rd/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/radar.shifted.probes.jsonl"
 
-mr="$work/map-region"
-mkdir -p "$mr/shifted"
-for dir in "$mr" "$mr/shifted"; do
-  "_build/default/$here/write_probe_spec.exe" map-region > "$dir/spec.json"
-done
-cp "$here"/images/map-region/*.jpg "$mr"
-(cd "$mr" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/map-region.probes.jsonl"
-(cd "$here/images/map-region" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$mr/shifted" $(ls *.jpg))
-(cd "$mr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/map-region.shifted.probes.jsonl"
-
 rf="$work/ride"
 mkdir -p "$rf/shifted"
 for dir in "$rf" "$rf/shifted"; do
@@ -503,55 +488,18 @@ cp "$here"/images/dex-rewards/*.jpg "$dr"
 (cd "$dr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/dex-rewards.shifted.probes.jsonl"
 
-mp="$work/map-place-menu"
-mkdir -p "$mp/shifted"
-for dir in "$mp" "$mp/shifted"; do
-  "_build/default/$here/write_probe_spec.exe" map-place-menu > "$dir/spec.json"
-done
-cp "$here"/images/map-place-menu/*.jpg "$here"/images/map-tutorial/map-place-menu.jpg \
-  "$here"/images/map-tutorial/map-fixed.jpg \
-  "$here"/images/map-tutorial/overworld-path.jpg \
-  "$here"/images/map-region/kitakami-anchor.jpg \
-  "$here"/images/map-region/kitakami-fly-prompt-mossui.jpg "$mp"
-(cd "$mp" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/map-place-menu.probes.jsonl"
-(cd "$mp" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$mp/shifted" $(ls *.jpg))
-(cd "$mp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/map-place-menu.shifted.probes.jsonl"
-
 # fixtures/pokecenter-icons-wire.probes.jsonl is not remade here: it holds
 # the readings console A's daemon took live at a fly's first snap read (12.01,
 # 11.01, 11.03 and 10.01 runs of 2026-12-10 and 12-11), cut from the runs' wire
 # logs, as test_map_pokecenter_icons.ml lists them.
-pi="$work/pokecenter-icons"
-mkdir -p "$pi/shifted"
-for dir in "$pi" "$pi/shifted"; do
-  cp games/pokemon/sv/assets/templates/pokecenter_icon.png "$dir"
-  "_build/default/$here/write_probe_spec.exe" pokecenter-icons > "$dir/spec.json"
-done
-cp "$here"/images/pokecenter-icons/*.jpg "$pi"
-(cd "$pi" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/pokecenter-icons.probes.jsonl"
-(cd "$here/images/pokecenter-icons" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$pi/shifted" $(ls *.jpg))
-(cd "$pi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/pokecenter-icons.shifted.probes.jsonl"
 
-ft="$work/fast-travel-icons"
-mkdir -p "$ft/shifted"
-for dir in "$ft" "$ft/shifted"; do
-  cp games/pokemon/sv/assets/templates/fast_travel_icon.png "$dir"
-  cp games/pokemon/sv/assets/templates/pokecenter_icon.png "$dir"
-  "_build/default/$here/write_probe_spec.exe" fast-travel-icons > "$dir/spec.json"
-done
-cp "$here"/images/fast-travel-icons/*.jpg "$ft"
-(cd "$ft" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/fast-travel-icons.probes.jsonl"
-(cd "$here/images/fast-travel-icons" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$ft/shifted" $(ls *.jpg))
-(cd "$ft/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/fast-travel-icons.shifted.probes.jsonl"
+sm="$work/summary"
+mkdir -p "$sm/shifted"
+"_build/default/$here/write_probe_spec.exe" summary > "$sm/shifted/spec.json"
+(cd "$here/scenes/summary" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$sm/shifted" $(ls *.jpg))
+(cd "$sm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/summary.shifted.probes.jsonl"
 
 rm_dir="$work/remember-moves"
 mkdir -p "$rm_dir/shifted"
@@ -969,3 +917,13 @@ cp "$here"/images/alert-mark/*.jpg "$am"
   "$am/shifted" $(ls *.jpg))
 (cd "$am/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/alert-mark.shifted.probes.jsonl"
+
+cr="$work/cross"
+mkdir -p "$cr"
+dune build "./$here/write_cross_probe_spec.exe"
+"_build/default/$here/write_cross_probe_spec.exe" "$(cd .. && pwd)" > "$cr/spec.json"
+(cd "$here/scenes" && "$tool" --spec "$cr/spec.json" --viewport native \
+  $(find . -mindepth 2 -maxdepth 2 -type f \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' \) | sed 's|^\./||' | sort)) \
+  > "$here/fixtures/scenes.probes.jsonl"
+(cd "$here/images" && "$tool" --spec "$cr/spec.json" --viewport native \
+  $(cat ../cross_sample.txt)) > "$here/fixtures/cross.probes.jsonl"

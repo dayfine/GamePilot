@@ -28,7 +28,8 @@
           "harbor": "three_island_harbor_sailor",
           "species": "dunsparce"
         }
-      }
+      },
+      {"id": "dunsparce", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "dunsparce"}}
     ]
   },
   "execution": {

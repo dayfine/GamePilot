@@ -89,9 +89,10 @@ let badge_needed action =
 
 (* A capture counts the party, to know whether a catch joins it or goes to the
    PC; a deposit's member may be named by what it holds, and is looked for by
-   its species. *)
+   its species; an egg RNG pickup checks the hatched egg's star in the slot
+   after the party's last. *)
 let picks_member ~action args =
-  action = "capture" || action = "pc_deposit"
+  action = "capture" || action = "pc_deposit" || action = "egg_rng"
   || (not (List.mem_assoc action field_move_users))
      && (J.has "role" args
         || List.exists (fun key -> J.has key args) member_keys)

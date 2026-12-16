@@ -13,7 +13,7 @@ type policy_catch_steps = {
 type game_steps = {
   catch : Capture_plan.t -> party:int -> Capture.result;
   policy_catch : policy_catch_steps option;
-  shiny_at : int -> bool;
+  shiny_at : int -> string option;
   log : string -> unit;
   show_counters : Wire.Watch.counter list -> unit;
 }
@@ -51,12 +51,26 @@ let watch_counters ~attempt ~total ~phase : Wire.Watch.counter list =
 let report game_steps ~attempt ~total phase =
   game_steps.show_counters (watch_counters ~attempt ~total ~phase)
 
+(* The capture with its last catch named as its summary read: the RNG may
+   land on another slot of the table. *)
+let caught_as (cap : Capture.result) species =
+  let last = List.length cap.caught - 1 in
+  {
+    cap with
+    caught =
+      List.mapi
+        (fun i (c : Capture.catch) ->
+          if i = last then { c with Capture.species = Some species } else c)
+        cap.caught;
+  }
+
 let confirm_summary game_steps ~attempt ~total ~party cap =
   report game_steps ~attempt ~total "summary";
-  if game_steps.shiny_at (party + 1) then (
-    report game_steps ~attempt ~total "shiny";
-    { end_ = Shiny; capture = Some cap })
-  else { end_ = Not_shiny; capture = Some cap }
+  match game_steps.shiny_at (party + 1) with
+  | Some species ->
+      report game_steps ~attempt ~total "shiny";
+      { end_ = Shiny; capture = Some (caught_as cap species) }
+  | None -> { end_ = Not_shiny; capture = Some cap }
 
 (* What the intro check said: no check, a miss, or maybe a shiny (Shiny or
    Unknown: either may be the target, so it is never reset away). *)
@@ -180,6 +194,15 @@ let run ?(label = "Wild RNG") ?attempt ?total game_steps (plan : Capture_plan.t)
       if is_miss r.end_ && n < max_attempts then loop (n + 1) else r
     in
     loop 1
+
+let caught_instead (plan : Capture_plan.t) r =
+  match (plan.target, r.end_, r.capture) with
+  | Species target, Shiny, Some cap -> (
+      match List.rev cap.caught with
+      | { Capture.species = Some caught; _ } :: _ when caught <> target ->
+          Some caught
+      | _ -> None)
+  | _ -> None
 
 let failure_code = function
   | Shiny -> None

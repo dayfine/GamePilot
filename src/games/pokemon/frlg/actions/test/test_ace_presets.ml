@@ -74,6 +74,30 @@ let show_code (item : Ace_presets.item) =
     (List.map (fun (off, v) -> Printf.sprintf "+0x%X <- %d" off v) stores)
   ^ if tail = exit_words then "; exits" else "; no exit"
 
+(* Sleipnir's digit tables, as arithmetic: Boxes 5 to 8 put 0xC0 + d, the
+   letters F (0) to U (15), as the immediates of movs #0xC?, adc #0xC?0,
+   #0xC?00 and #0xC?000. Their sum is 0xCCCC0 plus the digits, so the digits
+   are those of id + 0x3340 (= -0xCCC0) in the low halfword. The three items
+   run on mGBA follow it (as do Repel and Escape Rope in the design note), so it
+   gives the names of any item added later. *)
+let item_names id =
+  let v = (id + 0x3340) land 0xFFFF in
+  let digit k =
+    String.make 1 (Char.chr (Char.code 'F' + ((v lsr (4 * k)) land 0xF)))
+  in
+  [
+    digit 0 ^ "……o";
+    "EEE" ^ digit 1 ^ "D!n";
+    "EE" ^ digit 2 ^ "B!n";
+    "E" ^ digit 3 ^ "/!n";
+  ]
+
+let item_boxes (item : Ace_presets.item) =
+  List.map (Ace_presets.box_name item) [ 5; 6; 7; 8 ]
+
+let names slug =
+  String.concat " " (item_boxes (Option.get (Ace_presets.find table slug)))
+
 let bad json =
   match Ace_presets.parse (Yojson.Safe.from_string json) with
   | Ok _ -> "parsed"
@@ -96,7 +120,7 @@ let () =
     [
       case "the table's items"
         (fun () -> String.concat ", " (Ace_presets.slugs table))
-        "master-ball, luxury-ball, rare-candy";
+        "master-ball, luxury-ball, rare-candy, metal-coat, kings-rock";
       case "Master Ball: 999, then item 1"
         (fun () -> show_code (item "master-ball"))
         "+0xC6 <- 999, +0xC4 <- 1; exits";
@@ -106,6 +130,35 @@ let () =
       case "Rare Candy: 999, then item 68"
         (fun () -> show_code (item "rare-candy"))
         "+0xC6 <- 999, +0xC4 <- 68; exits";
+      case "Metal Coat: 999, then item 199"
+        (fun () -> show_code (item "metal-coat"))
+        "+0xC6 <- 999, +0xC4 <- 199; exits";
+      case "King's Rock: 999, then item 187"
+        (fun () -> show_code (item "kings-rock"))
+        "+0xC6 <- 999, +0xC4 <- 187; exits";
+      case "Metal Coat's Boxes 5 to 8 (id 199 + 0x3340 = 0x3407)"
+        (fun () -> names "metal-coat")
+        "M……o EEEFD!n EEJB!n EI/!n";
+      case "King's Rock's Boxes 5 to 8 (id 187 + 0x3340 = 0x33FB)"
+        (fun () -> names "kings-rock")
+        "Q……o EEEUD!n EEIB!n EI/!n";
+      case "Boxes 5 to 8 are the digits of every item's id"
+        (fun () ->
+          List.filter
+            (fun (i : Ace_presets.item) -> item_boxes i <> item_names i.id)
+            table.items
+          |> List.map (fun (i : Ace_presets.item) -> i.slug)
+          |> String.concat ", ")
+        "";
+      case "the ids are pret's ITEM_* (include/constants/items.h)"
+        (fun () ->
+          String.concat ", "
+            (List.map
+               (fun (i : Ace_presets.item) ->
+                 Printf.sprintf "%s %d" i.slug i.id)
+               table.items))
+        "master-ball 1, luxury-ball 11, rare-candy 68, metal-coat 199, \
+         kings-rock 187";
       case "every item stores its own id"
         (fun () ->
           List.filter
@@ -117,7 +170,7 @@ let () =
         "";
       case "names Box 5 to 8 by item"
         (fun () -> String.concat " | " (Ace_presets.known_names table 5))
-        "BOX5 | G……o | J……o | Q……o";
+        "BOX5 | G……o | J……o | M……o | Q……o";
       case "boxes 12 to 14 named A"
         (fun () -> Ace_presets.box_name (item "luxury-ball") 13)
         "A";

@@ -39,10 +39,31 @@ let no_slot species =
     (species
    ^ " has no living-dex slot (dex #1-#150, or an FRLG species past #151)")
 
-let slot names species = function
-  | Slot s -> Ok s
-  | Living_dex | Living_dex_if_free ->
-      Option.to_result ~none:(no_slot species) (P.living_dex_slot names species)
+type choice = { slot : P.slot; stage : string option }
+
+let living_dex_choice names species =
+  Option.map
+    (fun slot -> { slot; stage = Some species })
+    (P.living_dex_slot names species)
+
+let choices names evolutions species = function
+  | Slot s -> Ok [ { slot = s; stage = None } ]
+  | (Living_dex | Living_dex_if_free) as to_ -> (
+      let later =
+        if to_ = Living_dex_if_free then
+          Living_dex_evolutions.later_stages evolutions species
+        else []
+      in
+      match List.filter_map (living_dex_choice names) (species :: later) with
+      | [] -> Error (no_slot species)
+      | found -> Ok found)
+
+let slot_text (s : P.slot) = Printf.sprintf "Box %d pos %d" s.box (s.pos + 1)
+
+let choice_text c =
+  match c.stage with
+  | None -> slot_text c.slot
+  | Some stage -> stage ^ "'s living-dex slot " ^ slot_text c.slot
 
 let by_species (t : Pc_deposit_steps.target) =
   Pc_deposit_steps.by_species t.species
@@ -60,6 +81,6 @@ let fallback to_ targets (cause : Pokemon_engine.Failure.cause) =
 
 let suffix = function
   | None -> ""
-  | Some (Slot s) -> Printf.sprintf ", to Box %d pos %d" s.box (s.pos + 1)
+  | Some (Slot s) -> ", to " ^ slot_text s
   | Some Living_dex -> ", to its living-dex slot"
   | Some Living_dex_if_free -> ", to its living-dex slot when free"

@@ -13,7 +13,7 @@ type entry = {
 type ledger = entry list
 
 let ( let* ) = Result.bind
-let asset = "src/games/pokemon/frlg/assets/shiny_living_dex.json"
+let asset = Frlg_actions.Living_dex_evolutions.asset
 let format = "gamepilot-living-dex/1"
 let slug s = String.lowercase_ascii (String.trim s)
 

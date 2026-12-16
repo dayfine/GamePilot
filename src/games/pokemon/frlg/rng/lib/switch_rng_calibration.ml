@@ -37,6 +37,10 @@ let entry_to_json e =
           offsets_json Landing_parity.to_json e.landing_parities );
       ]
   in
+  let locations =
+    if e.locations = [] then []
+    else [ ("locations", Location_calibration.map_to_json e.locations) ]
+  in
   let eggs =
     if e.egg_histories = [] then []
     else [ ("egg_histories", Egg_calibration_store.to_json e.egg_histories) ]
@@ -47,7 +51,7 @@ let entry_to_json e =
        ("seed_shift", `Int e.seed_shift);
        ("ingame_offsets", offsets_json (fun n -> `Int n) e.ingame_offsets);
      ]
-    @ csf @ history @ parities @ eggs
+    @ csf @ history @ parities @ locations @ eggs
     @ [ ("updated_at", `String e.updated_at) ])
 
 (* Version 3: {"version": 3, "consoles": {"console-b": {"boot_offset_ms": 754,
@@ -55,8 +59,8 @@ let entry_to_json e =
    "csf_offsets": {"super_rod": 0.5}, "miss_history": {"static_poke_flute":
    [{"boot_offset_ms": 751.7, "ingame_offset": 2, "recorded_at_s": 1.7e9}]},
    "landing_parity": {"wild": {"parity": "even", "misses": 13}},
-   "egg_histories": [...], "updated_at": ""}}}; version 2 has none of
-   "miss_history", "landing_parity" and "egg_histories", all optional. *)
+   "locations": {"wild": {...}}, "egg_histories": [...], "updated_at": ""}}};
+   version 2 has none of the last four, all optional. *)
 let to_json store =
   let sorted = List.sort (fun (a, _) (b, _) -> String.compare a b) store in
   `Assoc
@@ -153,6 +157,15 @@ let landing_parities ~ctx fields entry =
   | Some _ -> Error (ctx ^ ".landing_parity must be a JSON object")
   | None -> Ok entry
 
+(* Optional in version 3: what a sequence learned per location; old entries
+   have none, and every location falls back to the sequence's values. *)
+let locations ~ctx fields entry =
+  match List.assoc_opt "locations" fields with
+  | None -> Ok entry
+  | Some j ->
+      let* m = Location_calibration.map_of_json ~ctx:(ctx ^ ".locations") j in
+      Ok (List.fold_left (fun e ((s, l), c) -> with_location e s l c) entry m)
+
 (* Version 1: one console-wide in-game offset, the wild RNG runs'; read as the
    ["wild"] offset, and the next save writes version 2. *)
 let ingame_offsets_v1 ~ctx fields entry =
@@ -172,6 +185,7 @@ let entry_fields_v2 ~ctx fields entry =
   let* entry = csf_offsets ~ctx fields entry in
   let* entry = miss_histories ~ctx fields entry in
   let* entry = landing_parities ~ctx fields entry in
+  let* entry = locations ~ctx fields entry in
   egg_histories ~ctx fields entry
 
 let entry_of_json ~version ~ctx = function
@@ -256,16 +270,20 @@ let record_miss ?path ~console_id ?updated_at sequence obs =
 
 let wall_clock_s = Unix.gettimeofday
 
-let record_timing_miss ?path ~console_id ?updated_at ?miss ~now_s sequence
-    ~boot_delta_ms ~ingame_delta () =
+let record_timing_miss ?path ~console_id ?updated_at ?miss ?location ~now_s
+    sequence ~boot_delta_ms ~ingame_delta () =
   update_entry ?path ~console_id (fun e ->
-      refine_timing ?updated_at ?miss ~now_s sequence e ~boot_delta_ms
+      refine_timing ?updated_at ?miss ?location ~now_s sequence e ~boot_delta_ms
         ~ingame_delta)
 
-let record_csf ?path ~console_id ?updated_at sequence csf =
+let record_csf ?path ~console_id ?updated_at ?location sequence csf =
   update_entry ?path ~console_id (fun e ->
       let updated_at = Option.value updated_at ~default:e.updated_at in
-      with_csf_offset { e with updated_at } sequence csf)
+      with_csf_offset ?location { e with updated_at } sequence csf)
+
+let record_excluded_target ?path ~console_id ~now_s sequence ~location target =
+  update_entry ?path ~console_id (fun e ->
+      exclude_target ~now_s e sequence ~location target)
 
 let record_egg_side ?path ~console_id target frame histories =
   update_entry ?path ~console_id (fun e ->
@@ -275,6 +293,6 @@ let record_egg_side ?path ~console_id target frame histories =
       in
       { e with egg_histories })
 
-let record_landing ?path ~console_id sequence ~aimed ~landed =
+let record_landing ?path ~console_id ?location sequence ~aimed ~landed =
   update_entry ?path ~console_id (fun e ->
-      observe_landing e sequence ~aimed ~landed)
+      observe_landing ?location e sequence ~aimed ~landed)

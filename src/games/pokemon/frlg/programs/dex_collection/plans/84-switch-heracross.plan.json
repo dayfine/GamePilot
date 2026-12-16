@@ -29,7 +29,8 @@
           "harbor": "six_island_harbor_sailor",
           "species": "heracross"
         }
-      }
+      },
+      {"id": "heracross", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "heracross"}}
     ]
   },
   "execution": {

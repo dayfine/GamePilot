@@ -701,6 +701,102 @@ let test_far_first_read_is_checked_on_the_map _ =
   assert_that (List.rev !turns) (equal_to [ 270. ]);
   assert_that (List.rev !lasts) (equal_to [ None; Some (pt 400. 71.) ])
 
+let contains_sub ~needle hay =
+  let n = String.length needle and h = String.length hay in
+  let rec at i =
+    if i + n > h then false
+    else if String.sub hay i n = needle then true
+    else at (i + 1)
+  in
+  at 0
+
+let test_far_first_read_fallback_log_names_retry _ =
+  let logs = ref [] in
+  let steps, _, _ =
+    fake_game_steps
+      [
+        Some (pt 1937. 496.);
+        Some (pt 1937. 496.);
+        Some (pt 100. 100.);
+        Some (pt 100. 71.);
+      ]
+  in
+  let steps = { steps with log = (fun s -> logs := s :: !logs) } in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  let map_checks =
+    List.filter (contains_sub ~needle:"checking on the map") !logs
+  in
+  assert_that (List.length map_checks) (equal_to 1);
+  assert_bool "fallback retry logged"
+    (List.exists (contains_sub ~needle:"reading again near north") !logs)
+
+let face_script results =
+  let left = ref results in
+  fun ~heading_deg:_ ->
+    match !left with
+    | r :: rest ->
+        left := rest;
+        r
+    | [] -> Ok ()
+
+let dir_unread = Error (Engine_run.Failure.cause "direction_unread" "no N")
+
+let test_direction_unread_keeps_close_previous_heading _ =
+  (* From (98.2, 80) to (100, 70) is ~10 deg, within 15 deg of north (0 deg). *)
+  let steps, _, walks =
+    fake_game_steps
+      [ Some (pt 100. 100.); Some (pt 98.2 80.); Some (pt 100. 71.) ]
+  in
+  let steps = { steps with face = face_script [ Ok (); dir_unread ] } in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 2)
+
+let test_direction_unread_fails_on_large_turn _ =
+  let steps, _, walks =
+    fake_game_steps
+      [ Some (pt 100. 100.); Some (pt 100. 71.); Some (pt 130. 71.) ]
+  in
+  let steps = { steps with face = face_script [ Ok (); dir_unread ] } in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk
+      [ wp "north" 100. 70.; wp "east" 130. 71. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "direction_unread"));
+  assert_that (List.length !walks) (equal_to 1)
+
+let test_direction_unread_fails_after_battle _ =
+  let steps, _, walks =
+    fake_game_steps ~flee_on_step:1
+      [ Some (pt 100. 100.); Some (pt 100. 85.); Some (pt 100. 71.) ]
+  in
+  let steps = { steps with face = face_script [ Ok (); dir_unread ] } in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "direction_unread"));
+  assert_that (List.length !walks) (equal_to 1)
+
+let test_direction_unread_measures_gap_from_last_real_turn _ =
+  (* First turn faces 0 deg. Second wants ~10 deg (kept at 0 deg). Third
+     wants ~20 deg (10 deg from second, 20 deg from real 0 deg) -> fails. *)
+  let steps, _, walks =
+    fake_game_steps
+      [ Some (pt 100. 100.); Some (pt 98.2 80.); Some (pt 96.4 80.) ]
+  in
+  let steps =
+    { steps with face = face_script [ Ok (); dir_unread; dir_unread ] }
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "direction_unread"));
+  assert_that (List.length !walks) (equal_to 2)
+
 let test_read_on_the_hold_opens_no_map _ =
   let calls, read_on_map = map_reads (Ok (pt 0. 0.)) in
   let steps, _, _ =
@@ -2777,6 +2873,16 @@ let () =
            >:: test_repeated_jump_is_checked_on_the_map;
            "a far first read is checked on the map"
            >:: test_far_first_read_is_checked_on_the_map;
+           "a far first read fallback logs retry instead of map check"
+           >:: test_far_first_read_fallback_log_names_retry;
+           "direction_unread keeps a close previous heading"
+           >:: test_direction_unread_keeps_close_previous_heading;
+           "direction_unread fails when the turn is large"
+           >:: test_direction_unread_fails_on_large_turn;
+           "direction_unread fails after a wild battle cleared the heading"
+           >:: test_direction_unread_fails_after_battle;
+           "direction_unread measures gap from the last real turn"
+           >:: test_direction_unread_measures_gap_from_last_real_turn;
            "a read on the hold's end opens no map"
            >:: test_read_on_the_hold_opens_no_map;
            "a second read on the hold's end opens no map"

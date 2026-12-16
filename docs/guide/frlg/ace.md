@@ -29,8 +29,8 @@ What the save needs:
   the box title's menu.
 - Fewer than 30 kinds of item in the PC's item storage, and room in the bag: what it holds of the
   item plus `withdraw` at most 999.
-- English FireRed 1.1. The code's exit jumps to an address in that ROM; other versions and the
-  Switch release are not checked yet.
+- English FireRed 1.1, or the Switch release (see "Known limits"). The code's exit jumps to an
+  address in the ROM; other versions are not checked.
 
 What the pre-flight checks (generated from the plan):
 
@@ -47,7 +47,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `item` | master-ball \| luxury-ball \| rare-candy | required | the item the code makes, 999 of it in the PC's item storage |
+| `item` | master-ball \| luxury-ball \| rare-candy \| metal-coat \| kings-rock | required | the item the code makes, 999 of it in the PC's item storage |
 | `withdraw` | 1 to 999 | required | how many of them go from the PC to the bag |
 <!-- /generated -->
 
@@ -101,10 +101,21 @@ nothing the game runs until 02, so 01 retries.
 ## Known limits
 
 - Only the `item` values listed in the `Options` table under [Running it](#running-it) are
-  supported; another item joins `ace_presets.json` (and the program's `item` choices) once its code
-  is checked on mGBA (see docs/design/frlg/FRLG-ACE-Execution.md).
-- The bag's pocket is not checked for a free slot: the Poké Balls pocket holds every kind of ball.
-- mGBA only. The Switch release's ROM differs, and the code's exit has not been tried there.
+  supported. Another item joins `ace_presets.json` and the program's `item` choices with Boxes
+  5-8 worked out from its id (see "How it works"); the unit test checks the sum.
+- Items a shop sells or a quick pick-up gives are left out: we need one or two of each. Fire,
+  Thunder, Water and Leaf Stones are sold on Celadon Dept. Store 4F; Moon Stones are in Mt. Moon
+  B2F and Pokémon Mansion 1F, and Two Island's Joyful Game Corner gives one; the Sun Stone is in
+  Six Island's Ruin Valley, the Dragon Scale on its Water Path, the Up-Grade in Five Island's
+  Rocket Warehouse.
+- Metal Coat and King's Rock are in the table: we need two of each (Scizor and Steelix, Politoed
+  and Slowking), and each lies in one place only (Memorial Pillar, Sevault Canyon).
+- The bag's pocket is not checked for a free slot. The Poké Balls pocket holds every kind of ball;
+  a full Items pocket (Rare Candy, Metal Coat, King's Rock) refuses the withdrawal, and the run
+  stops on the bag's count.
+- Registered for mGBA only. On the Switch, codes with the same exit and trigger have already run on
+  console B: it holds Luxury Balls, which no mart or map in FireRed gives, and Rare Candies made
+  there. Metal Coat's and King's Rock's Boxes 5-8 are not typed or run on either yet.
 - A second run for an item already in the item storage adds a second stack of it.
 
 ## How it works
@@ -117,5 +128,10 @@ code box by box and what was verified on mGBA.
 The names are data
 (`src/games/pokemon/frlg/assets/ace_presets.json`); a unit test (`test_ace_presets`) encodes them with the
 game's character table and runs the ARM words, checking the code stores 999 and the item's id.
+
+Boxes 5-8 add up the item's id: each holds one letter from F (0) to U (15), which the code reads
+as 0xC0 plus a hex digit, so the four digits are those of the id plus 0x3340 (Rare Candy, 68 =
+0x44: 0x3384, so Box 5 `J……o`, Box 6 `EEEND!n`, Boxes 7 and 8 `EEIB!n`, `EI/!n`).
+
 The actions are `Ace_code` (the checks and the typing, on `Box_rename`'s naming), `Ace_trigger`
 (the swaps) and `Ace_item` (room, x999, withdraw), in `src/games/pokemon/frlg/actions/`.

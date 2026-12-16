@@ -1,6 +1,18 @@
 open Checkpoint_state
 module Failure = Pokemon_engine.Failure
 
+(* A shiny of another species than the target's stands in for it, and for
+   the stage [--options evolve] would have deposited it as: the plan's deposit
+   of the target stores the catch ({!Party_roster.stand_in}). *)
+let record_stand_in t (plan : Wild_rng_plan.t) r =
+  let stand_in caught party for_ = Party_roster.stand_in party ~for_ caught in
+  match (plan.capture.target, Wild_rng.caught_instead plan.capture r) with
+  | Species target, Some caught ->
+      let stored = Evolve_catch.stored_as t.config.program_options target in
+      let named = List.sort_uniq compare [ target; stored ] in
+      t.party := List.fold_left (stand_in caught) !(t.party) named
+  | _ -> ()
+
 (* The wild RNG catch ({!Wild_rng}): the target searched for, then either the
    legacy throw-only capture or optional visual shiny detection + policy catch
    ({!Battle_catch_steps}), and finally the summary's star. *)
@@ -9,7 +21,10 @@ let run_wild_rng t ?persistence ~max_rare_candies (plan : Wild_rng_plan.t) () =
   let target =
     let csf_offset = Rng_miss_calibration.saved_csf persistence in
     let advance_parity = Rng_miss_calibration.locked_parity persistence in
-    match Wild_rng_plan.target ?advance_parity ?csf_offset plan with
+    let exclude_targets = Rng_miss_calibration.saved_exclusions persistence in
+    match
+      Wild_rng_plan.target ~exclude_targets ?advance_parity ?csf_offset plan
+    with
     | Ok target -> target
     | Error e -> Menu_input.fail "wild_rng_no_target" e
   in
@@ -22,6 +37,7 @@ let run_wild_rng t ?persistence ~max_rare_candies (plan : Wild_rng_plan.t) () =
     Wild_rng.run game_steps plan.capture ~party:(Party_roster.size !(t.party))
   in
   Option.iter (fun c -> t.party := Capture.party_after !(t.party) c) r.capture;
+  record_stand_in t plan r;
   log (Wild_rng.message r);
   (* A shiny handed over repeats: nothing reloads to retry it. *)
   let repeats = Wild_rng.needs_takeover r.end_ in
@@ -29,7 +45,7 @@ let run_wild_rng t ?persistence ~max_rare_candies (plan : Wild_rng_plan.t) () =
     (fun code -> Menu_input.fail ~repeats code (Wild_rng.message r))
     (Wild_rng.failure_code r.end_)
 
-let actions = [ "wild_rng"; "gift_rng"; "static_rng" ]
+let actions = [ "wild_rng"; "gift_rng"; "static_rng"; "egg_rng" ]
 
 let runs_rng (plan : Pokemon_engine.Plan.t) =
   List.exists
@@ -45,16 +61,11 @@ let no_console =
 
 (* The plan with the console's calibration applied, and where a miss's
    correction is saved: the console's entry, under the plan's press sequence. *)
-let console_calibration ~apply ~press_sequence plan console_id =
+let console_calibration ~apply ~press_sequence ?location plan console_id =
   let now_s = Frlg_rng.Switch_rng_calibration.wall_clock_s () in
   let persistence saved_entry =
-    {
-      Rng_miss_calibration.path = None;
-      console_id;
-      press_sequence;
-      saved_entry;
-      now_s;
-    }
+    Rng_miss_calibration.persistence ?location ?saved_entry ~console_id
+      ~press_sequence ~now_s ()
   in
   let calibrated entry =
     ( Option.fold ~none:plan ~some:(fun e -> apply e plan) entry,
@@ -66,12 +77,13 @@ let console_calibration ~apply ~press_sequence plan console_id =
 
 (* On the "switch" frame model, the run's console's calibration; the run must
    know its console. *)
-let apply_switch_calibration t ~frame_model ~apply ~press_sequence plan =
+let apply_switch_calibration t ~frame_model ~apply ~press_sequence ?location
+    plan =
   match (frame_model, t.config.console_id) with
   | "switch", None ->
       Error (Failure.cause ~repeats:true "no_console" no_console)
   | "switch", Some console_id ->
-      console_calibration ~apply ~press_sequence plan console_id
+      console_calibration ~apply ~press_sequence ?location plan console_id
   | _ -> Ok (plan, None)
 
 let load_wild_rng_fallback options =
@@ -99,7 +111,7 @@ let shiny_wild_rng t options args =
       ~press_sequence:
         (Frlg_rng.Press_sequence.wild
            ~super_rod:(plan.encounter_method = Super_rod))
-      plan
+      ~location:plan.location plan
   in
   Menu_input.run (run_wild_rng t ?persistence ~max_rare_candies plan)
 
@@ -168,7 +180,8 @@ let run_static_rng t ?persistence ?roamer (plan : Static_rng.plan) () =
   let log = t.config.log in
   let target =
     let csf_offset = Rng_miss_calibration.saved_csf persistence in
-    match Static_rng.target ?csf_offset plan with
+    let advance_parity = Rng_miss_calibration.locked_parity persistence in
+    match Static_rng.target ?advance_parity ?csf_offset plan with
     | Ok target -> target
     | Error e -> Menu_input.fail "static_rng_no_target" e
   in
@@ -233,3 +246,38 @@ let roamer_catch t (_ : Pokemon_engine.Plan.event) args =
       Menu_input.raise_error
         (Roamer_catch.run steps plan ~party:(Party_roster.size !(t.party)));
       t.party := Party_roster.add !(t.party) species)
+
+let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
+  let log = t.config.log in
+  let target =
+    match Egg_rng_plan.target plan with
+    | Ok target -> target
+    | Error e -> Menu_input.fail "egg_rng_no_target" e
+  in
+  let history =
+    Option.map (fun p -> Egg_history_persistence.make p target.egg) persistence
+  in
+  let steps =
+    Egg_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode ?history
+      plan target
+  in
+  let r = Egg_rng.run steps plan ~party:(Party_roster.size !(t.party)) in
+  if r.end_ = Egg_rng.Shiny then
+    t.party := Party_roster.add !(t.party) plan.species;
+  log (Egg_rng.message r);
+  Option.iter
+    (fun code -> Menu_input.fail code (Egg_rng.message r))
+    (Egg_rng.failure_code r.end_)
+
+let egg_rng t (_ : Pokemon_engine.Plan.event) args =
+  let options = t.config.program_options in
+  let default_frame_model = t.config.default_frame_model in
+  let* fallback = load_wild_rng_fallback options in
+  let* plan =
+    Egg_rng_plan.decode ~options ~fallback ~default_frame_model args
+  in
+  let* plan, persistence =
+    apply_switch_calibration t ~frame_model:plan.frame_model
+      ~apply:Egg_rng_plan.apply_calibration ~press_sequence:Static_talk plan
+  in
+  Menu_input.run (run_egg_rng t ?persistence plan)

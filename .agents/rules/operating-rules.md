@@ -382,6 +382,87 @@ when that task ends or after about 1.5 hours, whichever comes first.
   safe point (between runs or merges) and start a fresh one with a short brief: branch tips, PR
   numbers, where the save is, what is left. Don't send a finished agent a new task.
 
+### Read console frames small: one sheet per run
+
+Load a console frame into context only downscaled (640x360 jpg), or as a full-size crop of the
+small region that matters. A run is read as one contact sheet, at most 960 px wide and 12 tiles,
+plus at most one zoomed frame.
+
+- Why: contexts grew fast twice from frames: full-size shots while hand-walking (2026-12-05) and
+  18 contact sheets of 1280-1900 px in one stretch of Area Zero probes ("figure out why your
+  context grow so fast, too many images?", then "optimize your process to be more efficient",
+  user, 2026-12-15).
+- Apply: route every shot through a downscale step before reading it. Make the sheet from the
+  steps the run added, not the whole run; don't reread an old sheet. Read a run's log as counts
+  (battles, turns, failures) and only the failing lines, not the whole log.
+
+### One command per console probe, and several legs per run
+
+A probe loop on the console is one wrapper command per run: it takes the lock, runs the plan,
+and prints the result line, the counts and the path of that run's one sheet.
+
+- Why: each probe was three or four tool calls (run, log, sheet, zoom), and about 100 s of every
+  run is the reload and the walk to where the new ground starts, so a probe that adds one leg
+  wastes most of its run (2026-12-15).
+- Apply: write the wrapper before the first probe of a stretch. Add three or four new legs per
+  run. Generate the plans from a list of legs with a small script, so the next probe is a
+  one-line change. Stop when the goal is seen once, or when two runs in a row add no new ground;
+  then ask for a recorded hand drive rather than probing on blind.
+
+### An image-heavy loop goes to a subagent that reports text
+
+A loop that must look at frames run after run (route probing, reader tuning on console frames)
+runs in a short-lived subagent; the main session gets its findings as text with frame paths.
+
+- Why: the main session's context should hold decisions, not the frames behind them (same
+  session, 2026-12-15).
+- Apply: brief the subagent with the wrapper command, the frame limits above, the console rules
+  (one run at a time, no save, no hand driving, nothing rebuilt) and a time box. It sends its
+  first plan to the main session before the first console run, then runs on. It reports what it
+  saw, with run folders and frame numbers, and says "not reached" plainly.
+
+### A hand drive is guidance: legs come from its inputs and frames together
+
+A recorded hand drive shows where a route goes. It is not a script to replay, and neither its
+inputs nor its frames are enough alone.
+
+- Why: the user, 2026-12-15 (SV Area Zero, Station 1 to Station 2): "my inputs are guidance",
+  "you need to use it together with the frame!!!! not alone", "find representative frames as
+  waypoint -- check for determinism", "get to each segment reliably one by one". That day a
+  verbatim replay drifted onto rocks, a route drawn from frame shifts alone turned right where
+  the drive turned left (11 console runs lost), and runs that pushed on through unproven legs
+  always ended wedged. On calibration and the map, the same day: "are you able to calibrate?",
+  "take it as a way to draw out the actual map", "try to draw it out in some minimal but readable
+  (machine and human) / visual format and check them in? could be better than storing the legs in
+  the plan". A four-straight-legs simplification that ignored the terrain walked under a tree's
+  ledge and over a rim.
+- Apply:
+  - For every turn, the side read from the sticks must agree with what moves across the frames.
+    Resolve a disagreement before drawing or running anything.
+  - Each waypoint is one representative drive frame: where the user paused or turned, with two or
+    more far marks that do not move and the horizon in view. Write down the file, the second and
+    where each mark sits on screen.
+  - A waypoint counts only when the program arrives at the same picture run after run, from a
+    pinned start pose. Record the spread of the marks in pixels. A run with a battle proves
+    nothing: rerun it.
+  - One segment at a time: the plan ends right after the segment under test, and the next
+    segment is added only after 3 arrivals in a row (2 while exploring).
+  - Draw the program's legs over the drive's route, with the waypoint frames, and show the user
+    before console runs; redraw when a run ends somewhere unexpected.
+  - Calibrate instead of judging by eye. Turn rate = the far scene's measured shift per ms of
+    camera stick over the focal length. Yaw error at a waypoint = the far scene's shift between
+    the run's end frame and the drive's frame, in degrees. Correct a turn by the measured error
+    and nothing else, one change per run. Rotation read from frames is only trusted while the
+    camera stick moves: a sideways walk shows as false yaw.
+  - Turn the measurements into the area's map and check it in as a plane file
+    (`<area>.plane.json`; unit: seconds of running; origin: a pinned pose): landmarks
+    triangulated from bearings (a standing look-around in the drive is a panorama from one
+    spot), hazards where runs wedged or fell, waypoints at the route's corners with the marks
+    that identify each, the driven path. `dev/maps/plane_svg.py` draws it as an SVG beside it
+    and fails a stale one (`--check`); legs are not stored, they follow from the waypoints
+    (`--legs`), so a correction moves one waypoint instead of every leg after it. Say in the
+    file's `source` and notes what is measured and what is dead reckoning.
+
 ## Housekeeping
 
 ### Watch disk space

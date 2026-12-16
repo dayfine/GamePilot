@@ -63,6 +63,7 @@ let test_decode () =
       csf_offsets = [];
       miss_history = [];
       landing_parities = [];
+      locations = [];
       egg_histories = [];
       updated_at = "2026-11-27T00:00:00Z";
     }
@@ -273,7 +274,7 @@ let run_policy_case ~verdicts ~catch_outcome ~shiny_on ~attempts ~party =
       shiny_at =
         (fun slot ->
           summary_slots := slot :: !summary_slots;
-          !find_n = shiny_on);
+          if !find_n = shiny_on then Some "snorlax" else None);
       log = ignore;
       show_counters = ignore;
     }
@@ -377,7 +378,7 @@ let test_legacy_retry_loop () =
           incr n;
           capture_ok);
       policy_catch = None;
-      shiny_at = (fun _ -> !n = 2);
+      shiny_at = (fun _ -> if !n = 2 then Some "snorlax" else None);
       log = ignore;
       show_counters = ignore;
     }
@@ -514,13 +515,8 @@ let test_method1_rolling_miss_calibration () =
           advance = tgt.advance;
         }
       ~persistence:
-        {
-          path = Some cal_path;
-          console_id = "console-b";
-          press_sequence = Static_talk;
-          saved_entry = None;
-          now_s = 0.0;
-        }
+        (Rng_miss_calibration.persistence ~path:cal_path ~console_id:"console-b"
+           ~press_sequence:Static_talk ~now_s:0.0 ())
       (Rng_miss_calibration.rolling
          ~calibrator:Frlg_rng.Rolling_calibrator.empty ~used_boot_offset_ms:0
          ~used_ingame_offset:0 ~used_csf_offset:0.0)
@@ -575,7 +571,7 @@ let test_watch_counters_and_attempt_logging () =
     {
       catch = (fun _ ~party:_ -> failwith "unused");
       policy_catch = Some pc;
-      shiny_at = (fun _ -> true);
+      shiny_at = (fun _ -> Some "snorlax");
       log = ignore;
       show_counters = (fun items -> emitted := items :: !emitted);
     }
@@ -630,10 +626,51 @@ let test_park_shiny () =
   check_eq ~show:string_of_int "one retry before parking" 2 !finds;
   check_eq ~show:string_of_int "unknown intro does not calibrate" 0 !misses
 
+let test_poke_flute_advance_parity () =
+  let plan =
+    Result.get_ok
+      (Static_rng.decode ~fallback
+         (obj
+            {|{"species": "snorlax", "trigger": "poke_flute",
+               "frame_model": "switch"}|}))
+  in
+  let module LP = Frlg_rng.Landing_parity in
+  let module Cal = Frlg_rng.Switch_rng_calibration in
+  let odd = Result.get_ok (Static_rng.target ~advance_parity:Odd plan) in
+  let even = Result.get_ok (Static_rng.target ~advance_parity:Even plan) in
+  check_eq ~show:string_of_int "odd Snorlax target is odd" 1 (odd.advance land 1);
+  check_eq ~show:string_of_int "even Snorlax target is even" 0
+    (even.advance land 1);
+  let cal_path = Filename.temp_file "gp_snorlax_parity_" ".json" in
+  Sys.remove cal_path;
+  let seq = Static_rng.press_sequence plan.trigger in
+  ignore
+    (Result.get_ok
+       (Cal.record_landing ~path:cal_path ~console_id:"switch-test" seq
+          ~aimed:2016 ~landed:2015));
+  ignore
+    (Result.get_ok
+       (Cal.record_landing ~path:cal_path ~console_id:"switch-test" seq
+          ~aimed:2164 ~landed:2165));
+  let persistence =
+    Rng_miss_calibration.persistence ~path:cal_path ~console_id:"switch-test"
+      ~press_sequence:seq ~now_s:1700000000.0 ()
+  in
+  let locked = Rng_miss_calibration.locked_parity (Some persistence) in
+  check_eq
+    ~show:(function
+      | None -> "none" | Some LP.Even -> "even" | Some Odd -> "odd")
+    "two off-aim odd landings lock Poke_flute to Odd" (Some LP.Odd) locked;
+  let chosen = Result.get_ok (Static_rng.target ?advance_parity:locked plan) in
+  check_eq ~show:string_of_int "locked Poke_flute target matches odd parity" 1
+    (chosen.advance land 1);
+  if Sys.file_exists cal_path then Sys.remove cal_path
+
 let () =
   test_decode ();
   test_target_and_presses ();
   test_poke_flute_trigger ();
+  test_poke_flute_advance_parity ();
   test_walk_up_trigger ();
   test_mewtwo_trigger ();
   test_visual_shiny_and_reset_loop ();

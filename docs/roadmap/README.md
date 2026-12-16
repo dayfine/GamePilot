@@ -24,9 +24,13 @@ issue tracks the work, the page holds the plan. Slices S2-S4 are the ones in
 | F. SV Snacksworth legendaries | [sv-snacksworth-legendaries.md](sv-snacksworth-legendaries.md) | [#21](https://github.com/dayfine/GamePilot/issues/21) | S3 | yes (research: [plan](sv-snacksworth/plan.md), [routes](sv-snacksworth/routes.md)) |
 | G. PLZA story port | [plza-autostory-port.md](plza-autostory-port.md) | [#22](https://github.com/dayfine/GamePilot/issues/22) | new | yes (C++ code) |
 | H. SwSh: story from Wedgehurst to the eighth badge | [swsh-autostory-gyms.md](swsh-autostory-gyms.md) | none yet | new | no |
+| I. SV: walking past wild Pokémon without a battle | [sv-wild-pokemon-avoidance.md](sv-wild-pokemon-avoidance.md) | [#1719](https://github.com/dayfine/GamePilot/issues/1719) | S3 | no (the fork uses a trained detector there and fights every battle) |
 
 The [SV AutoStory port plan](sv-autostory-port.md) covers the base game, both DLC stories and
 Perrin’s Paradox catches. Its SV readers and actions also serve items E and F.
+
+Item I serves that port's Area Zero checkpoints first; its design is
+[SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoidance.md).
 
 Rules every item follows (from `docs/roadmap.md` and R21): ports are transparent (same behaviour and
 timings as the C++, each module names its C++ source), mGBA first where the game runs there, the

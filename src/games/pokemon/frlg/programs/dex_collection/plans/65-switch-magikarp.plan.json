@@ -17,7 +17,8 @@
           "location": "celadon_city",
           "species": "magikarp"
         }
-      }
+      },
+      {"id": "magikarp", "fragment": "store_catch_at_center", "args": {"town": "celadon", "species": "magikarp"}}
     ]
   },
   "execution": {

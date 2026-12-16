@@ -37,7 +37,7 @@ let picks json =
       (Result.get_ok (Mart_plan.load ()))
       "pc_withdraw" (obj json)
   with
-  | Ok (Pc_withdraw picks) -> Ok picks
+  | Ok (Pc_withdraw { picks; _ }) -> Ok picks
   | Ok other -> Error (Action_requests.to_string other)
   | Error c -> Error (Pokemon_engine.Failure.cause_to_string c)
 

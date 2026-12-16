@@ -10,7 +10,8 @@
         "id": "psyduck",
         "fragment": "wild_rng_surf_catch",
         "args": {"town": "viridian", "shore": "viridian_pond_shore", "location": "viridian_city", "species": "psyduck", "land": "east"}
-      }
+      },
+      {"id": "psyduck", "fragment": "store_catch_at_center", "args": {"town": "viridian", "species": "psyduck"}}
     ]
   },
   "execution": {"menu": "full"}

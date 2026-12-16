@@ -58,9 +58,13 @@ let measured t action ~before ~after =
 
 let turn_of = function Heal _ -> Heal_guard.Healed | Attack -> Attacked
 
-(* An unread HP clears the last one: the next turn's change, from a read two
-   turns back, would cover two turns. *)
+(* An unread or non-positive HP (a standing lead at an action menu has HP > 0)
+   measures nothing and clears the last one, so the next turn is not measured
+   from a bad read or one two turns back. *)
 let menu t ~hp =
+  let hp =
+    match hp with Some x when x > 0. -> Some x | Some _ | None -> None
+  in
   let t =
     match (t.pending, t.last_hp, hp) with
     | None, _, _ -> t

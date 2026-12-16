@@ -1,10 +1,14 @@
 (* Pc_box_occupancy on box screens: console A and B's census runs of
    2026-11-30, 2026-12-01 and 2026-12-10 (the hand on the box title after
    START or a box change, or on a slot), a move run's held hand and egg
-   (organize 2026-12-01), mGBA's 16 wallpapers (box-titles/) and the ACE
+   (organize 2026-12-01), console B's box screens of 2026-12-15 (pc_box/:
+   Box 1 with the hand on the title and on four slots, Boxes 7 to 10 of the
+   s7-evo-pupitar run), mGBA's 16 wallpapers (box-titles/) and the ACE
    setup's boxes. Each name ends in its 30 slots, row by row: 1 holds a
    Pokémon, 0 is empty, x is not checked (the slot the hand points at, whose
-   shadow darkens it when empty, and the one above it, under the hand). The
+   shadow darkens it when empty, and the one above it, under the hand; and
+   Box 7's slot 5, empty, which Deoxys's outline beside it reaches: it reads
+   occupied once the frame is darkened, a visit to an empty slot). The
    fixtures are probe_images output (regen_fixtures.sh occupancy); the shifted
    fixtures hold every frame at brightness x0.9 and x1.1, each channel +-12
    and in grey 10 levels (dev/reader_fixtures/shift_frame.py), and each must

@@ -17,7 +17,8 @@
           "location": "route_3",
           "species": "nidoran-f"
         }
-      }
+      },
+      {"id": "nidoran_f", "fragment": "store_catch_at_center", "args": {"town": "pewter", "species": "nidoran-f"}}
     ]
   },
   "execution": {

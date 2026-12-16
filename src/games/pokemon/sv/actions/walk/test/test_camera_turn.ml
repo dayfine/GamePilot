@@ -219,6 +219,36 @@ let test_changing_rate_converges_without_oscillating _ =
   assert_that (List.nth gaps !(cam.pushes)) within_close_enough;
   assert_that !(cam.pushes) (le (module Int_order) 5)
 
+let test_heading_gap_deg_wraps _ =
+  assert_that (CT.heading_gap_deg 355. 5.) (equal_to 10.);
+  assert_that (CT.heading_gap_deg 5. 355.) (equal_to 10.);
+  assert_that (CT.heading_gap_deg 10. 25.) (equal_to 15.);
+  assert_that (CT.heading_gap_deg 0. 180.) (equal_to 180.)
+
+let test_persistently_unread_undoes_nudge _ =
+  let sticks = ref [] in
+  let steps : CT.game_steps =
+    {
+      read_north = (fun () -> None);
+      read_north_by_map = (fun () -> None);
+      submit =
+        List.iter (function
+          | Wire.Press { right_stick = Some s; hold_ms; _ } ->
+              let x, _ = (s :> float * float) in
+              sticks := (x, hold_ms) :: !sticks
+          | _ -> ());
+      unlock_minimap = (fun () -> Ok ());
+      log = (fun _ -> ());
+    }
+  in
+  let res = CT.face steps ~heading_deg:270. in
+  assert_that res
+    (is_error_and_holds
+       (matching
+          (fun (c : Engine_run.Failure.cause) -> Some c.code)
+          (equal_to "direction_unread")));
+  assert_that (List.rev !sticks) (equal_to [ (-1., 400); (1., 400) ])
+
 let () =
   run_test_tt_main
     ("Sv_walk.Camera_turn"
@@ -227,6 +257,9 @@ let () =
            >:: test_retries_transient_unread;
            "fails with direction_unread after consecutive misses"
            >:: test_fails_when_persistently_unread;
+           "persistently unread undoes its opening nudge"
+           >:: test_persistently_unread_undoes_nudge;
+           "heading_gap_deg wraps across north" >:: test_heading_gap_deg_wraps;
            "a north hidden right after a push has arrived"
            >:: test_hidden_north_after_push_arrives;
            "a north hidden from the start is nudged into view"

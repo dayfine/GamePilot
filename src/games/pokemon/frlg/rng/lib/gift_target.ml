@@ -29,8 +29,9 @@ let sooner a b =
 let excluded ~exclude_targets ~seed ~advance =
   List.exists (fun (s, a) -> s = seed && a = advance) exclude_targets
 
-let first_hit ~roaming timing model calibrations ~exclude_targets ~tid_xor_sid
-    ~max_advance ~table_delay_ms ~seed ~min_advance =
+let first_hit ~roaming timing model calibrations ~exclude_targets
+    ~advance_parity ~tid_xor_sid ~max_advance ~table_delay_ms ~seed ~min_advance
+    =
   let rec walk (state : Rng_state.t) =
     if state.advance > max_advance then None
     else
@@ -38,6 +39,7 @@ let first_hit ~roaming timing model calibrations ~exclude_targets ~tid_xor_sid
       let hit =
         if
           (not (excluded ~exclude_targets ~seed ~advance:state.advance))
+          && Landing_parity.accepts advance_parity state.advance
           && is_shiny ~tid_xor_sid pokemon
         then timed timing model calibrations ~table_delay_ms ~seed state pokemon
         else None
@@ -47,11 +49,13 @@ let first_hit ~roaming timing model calibrations ~exclude_targets ~tid_xor_sid
   walk (Rng_state.of_seed ~seed ~advance:min_advance Method1)
 
 let find ?(calibrations = Rng_timings.no_calibrations)
-    ?(timing = Rng_timings.gift) ?(exclude_targets = []) ?(roaming = false)
-    model ~delays ~seeds ~tid_xor_sid ~min_advance ~max_advance =
+    ?(timing = Rng_timings.gift) ?(exclude_targets = []) ?advance_parity
+    ?(roaming = false) model ~delays ~seeds ~tid_xor_sid ~min_advance
+    ~max_advance =
   let row i =
-    first_hit ~roaming timing model calibrations ~exclude_targets ~tid_xor_sid
-      ~max_advance ~table_delay_ms:delays.(i) ~seed:seeds.(i) ~min_advance
+    first_hit ~roaming timing model calibrations ~exclude_targets
+      ~advance_parity ~tid_xor_sid ~max_advance ~table_delay_ms:delays.(i)
+      ~seed:seeds.(i) ~min_advance
   in
   let rows = min (Array.length delays) (Array.length seeds) in
   List.fold_left

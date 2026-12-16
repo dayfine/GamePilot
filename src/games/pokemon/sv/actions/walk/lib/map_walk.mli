@@ -71,6 +71,10 @@ val face :
     starts in the turn hides the minimap's N, so it is fought
     ([check_interrupt]) and the turn made once more; else the turn's failure. *)
 
+val keep_heading_deg : float
+(** Largest heading gap (15 deg) where a [direction_unread] turn keeps the
+    previous turn's heading instead of failing the leg. *)
+
 val estimate_hold_ms : int
 (** The longest hold from an estimate (3000 ms): a spot no read confirmed
     ({!Dead_reckoning}) is held from that long, then read. *)

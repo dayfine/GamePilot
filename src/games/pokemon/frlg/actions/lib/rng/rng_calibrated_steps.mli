@@ -122,9 +122,10 @@ type spec = {
           bumps then move. *)
   calibration_catch :
     species:(unit -> string option) -> Pokemon_catch.Catch_state.policy option;
-      (** How a visual miss is caught for its Summary, [species] reading the
-          foe's: throw-only, or Spore first where the party has a Spore user;
-          [None] leaves it uncaught, no sample. *)
+      (** How a visual miss is caught for its Summary ([species] reads the foe):
+          throw-only, or Spore first with a Spore user. [None] leaves it
+          uncaught and sets its target aside, unlike the fork (which keeps one
+          target): an unchanged aim lands on the same uncaught state again. *)
   initial_target : rng_target;  (** Target for attempt 1. *)
   find_target :
     boot_offset_ms:int ->
@@ -159,9 +160,11 @@ val make :
   ?initial_csf_offset:float ->
   ?calibrator:Frlg_rng.Rolling_calibrator.t ->
   ?shiny_ball_row:int ->
+  ?excluded:(int * int) list ->
+  ?on_exclude:(int * int -> unit) ->
   spec ->
   Wild_rng.game_steps
-(** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration,
-    starting from [calibrator] (default empty; a Switch run passes the misses
-    its console kept, {!Rng_miss_calibration.carried_calibrator});
-    [shiny_ball_row] as {!policy_catch_for}'s. *)
+(** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration from
+    [calibrator] (default empty; {!Rng_miss_calibration.carried_calibrator} on a
+    Switch run), avoiding [excluded] and telling [on_exclude] each target a miss
+    adds; [shiny_ball_row] as {!policy_catch_for}'s. *)

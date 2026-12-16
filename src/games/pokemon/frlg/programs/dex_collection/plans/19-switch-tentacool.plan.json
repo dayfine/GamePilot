@@ -10,7 +10,8 @@
         "id": "tentacool",
         "fragment": "wild_rng_surf_catch",
         "args": {"town": "vermilion", "shore": "vermilion_shore", "location": "vermilion_city", "species": "tentacool", "land": "north"}
-      }
+      },
+      {"id": "tentacool", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "tentacool"}}
     ]
   },
   "execution": {"menu": "full"}

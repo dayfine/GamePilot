@@ -59,7 +59,7 @@ let cases =
     case "battle-hud/it-0308b-zone-pillar-no-battle" "no";
     case "battle-hud/it-0308-zone1-road-no-battle" "no";
     case "battle-hud/it-0309-lab-gate-ryon-dialog" "no";
-    case "interact-prompt/arrival-to-ad-0005-prompt" "no";
+    case "interact_prompt/arrival-to-ad-0005-prompt" "no";
     case "arrival-to-ad/0001-platform-controls-hint" "no";
     case "arrival-to-ad/0040-text-box-advance-arrow" "no";
     case "dialog-choices/it-0102-villy-2-rows" "no";

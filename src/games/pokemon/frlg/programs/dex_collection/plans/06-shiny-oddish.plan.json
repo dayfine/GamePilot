@@ -10,7 +10,8 @@
         "id": "oddish",
         "fragment": "wild_rng_grass_catch",
         "args": {"town": "saffron", "spot": "route7_grass", "location": "route_7", "species": "oddish"}
-      }
+      },
+      {"id": "oddish", "fragment": "store_catch_at_center", "args": {"town": "saffron", "species": "oddish"}}
     ]
   },
   "execution": {"menu": "full"}

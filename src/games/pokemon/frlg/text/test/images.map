@@ -418,6 +418,12 @@ dialog mgba repo src/games/pokemon/frlg/readers/test/images/mgba/mail-glitch-rou
 dialog mgba repo src/games/pokemon/frlg/readers/test/images/mgba/three-island-bikers/switch-offer.png|mgba/dialog/bikers-switch-offer.png
 dialog mgba shift=bright90 src/games/pokemon/frlg/readers/test/images/mgba/emu-1/screenshots-779/20261122-080642-10.04.png|mgba/dialog/bright90/emu1-10.04.png
 dialog mgba shift=grey10 src/games/pokemon/frlg/readers/test/images/mgba/emu-1/screenshots-779/20261122-164509-20.05.png|mgba/dialog/grey10/emu1-20.05.png
+dialog switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-hatch-20261213/00k-egg-hatch-testing-1-001870.jpg|switch_lab/egg-hatch/001870.jpg
+dialog switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-hatch-20261213/00k-egg-hatch-testing-1-001869.jpg|switch_lab/egg-hatch/001869.jpg
+hatch_message switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-hatch-20261213/00k-egg-hatch-testing-1-001882.jpg|switch_lab/egg-hatch/001882.jpg
+hatch_message switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-hatch-20261213/00k-egg-hatch-testing-1-001879.jpg|switch_lab/egg-hatch/001879.jpg
+hatch_message switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-hatch-20261213/00k-egg-hatch-testing-1-001876.jpg|switch_lab/egg-hatch/001876.jpg
+hatch_message switch repo src/games/pokemon/frlg/readers/test/images/switch/egg-hatch-20261213/00k-egg-hatch-testing-1-001870.jpg|switch_lab/egg-hatch/001870.jpg
 mart_money switch repo src/games/pokemon/frlg/readers/test/images/switch/mart-20261210/money-2064.png|switch_lab/mart-20261210/money-2064.png
 mart_money switch repo src/games/pokemon/frlg/readers/test/images/switch/mart-20261210/money-564.png|switch_lab/mart-20261210/money-564.png
 mart_money switch repo src/games/pokemon/frlg/readers/test/images/switch/mart-20261210/money-10586-fuchsia-20261112.png|switch_lab/mart-20261210/money-10586-fuchsia-20261112.png

@@ -249,7 +249,7 @@ let decide ~capture_end ~shiny ~party () =
       shiny_at =
         (fun slot ->
           steps := Printf.sprintf "summary %d" slot :: !steps;
-          shiny);
+          if shiny then Some "ekans" else None);
       log = ignore;
       show_counters = ignore;
     }
@@ -304,7 +304,7 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
       shiny_at =
         (fun slot ->
           add (Printf.sprintf "summary %d" slot);
-          shiny);
+          if shiny then Some "ekans" else None);
       log = ignore;
       show_counters = ignore;
     }
@@ -361,6 +361,7 @@ let policy_decoding =
             csf_offsets = [];
             miss_history = [];
             landing_parities = [];
+            locations = [];
             egg_histories = [];
             updated_at = "2026-11-27T00:00:00Z";
           }
@@ -595,7 +596,7 @@ let policy_decisions =
               (fun _ ->
                 let ok = !attempt = 2 in
                 add (Printf.sprintf "summary#%d=%b" !attempt ok);
-                ok);
+                if ok then Some "ekans" else None);
             log = ignore;
             show_counters = ignore;
           }
@@ -650,7 +651,7 @@ let policy_decisions =
             shiny_at =
               (fun slot ->
                 add (Printf.sprintf "summary#%d(slot=%d)" !attempt slot);
-                true);
+                Some "ekans");
             log = ignore;
             show_counters = ignore;
           }
@@ -1030,7 +1031,7 @@ let wild_counters_policy ?(found = true) ?intro_verdict ~catch_outcome ~shiny
     {
       catch = (fun _ ~party:_ -> failwith "legacy catch should not run");
       policy_catch = Some pc;
-      shiny_at = (fun _ -> shiny);
+      shiny_at = (fun _ -> if shiny then Some "ekans" else None);
       log = ignore;
       show_counters = (fun items -> emitted := items :: !emitted);
     }
@@ -1051,7 +1052,7 @@ let wild_counters_legacy ~encounters ~capture_end ~shiny ~attempts ~party () =
       catch =
         (fun _ ~party:_ -> { (capture_result capture_end) with encounters });
       policy_catch = None;
-      shiny_at = (fun _ -> shiny);
+      shiny_at = (fun _ -> if shiny then Some "ekans" else None);
       log = ignore;
       show_counters = (fun items -> emitted := items :: !emitted);
     }
@@ -1190,10 +1191,50 @@ let intro verdict ~log () =
 let summary_star ~log () =
   let screen = S.create ~react:(Party.react [ Party.member "SQUIRTLE" 5 ]) () in
   S.run screen (fun () ->
-      ignore (Wild_rng_steps.shiny_at ~log ~species:"squirtle" 1 : bool))
+      ignore
+        (Wild_rng_steps.shiny_at ~log ~species:"squirtle" 1 : string option))
+
+(* Slot 1's summary, a shiny [shown] (the info page's name) for a [target]
+   plan: what {!Wild_rng_steps.shiny_at} said and the lines it logged. *)
+let summary_of ~shown ~target () =
+  let screen = S.create ~react:(Party.react [ Party.member shown 5 ]) () in
+  let logs = ref [] and caught = ref None in
+  let log line = logs := line :: !logs in
+  ignore
+    (S.run screen (fun () ->
+         caught := Wild_rng_steps.shiny_at ~log ~species:target 1));
+  (Option.value !caught ~default:"none", List.rev !logs)
+
+let summary_caught ~shown ~target () = fst (summary_of ~shown ~target ())
+
+let summary_caught_line ~shown ~target () =
+  snd (summary_of ~shown ~target ())
+  |> List.filter (String.starts_with ~prefix:"Wild RNG: caught")
+  |> String.concat "; "
+
+let other_species_star ~log () =
+  let screen = S.create ~react:(Party.react [ Party.member "MEOWTH" 43 ]) () in
+  S.run screen (fun () ->
+      ignore (Wild_rng_steps.shiny_at ~log ~species:"cubone" 1 : string option))
 
 let shiny_frame_cases =
   [
+    case "another species' star: the frame named for it"
+      (kept_frames other_species_star)
+      "run/kept-shiny-meowth-summary-1.png; Kept the shiny's frame: \
+       run/kept-shiny-meowth-summary-1.png";
+    case "another species' star: shiny_at names it"
+      (summary_caught ~shown:"MEOWTH" ~target:"cubone")
+      "meowth";
+    case "another species' star: the log names both"
+      (summary_caught_line ~shown:"MEOWTH" ~target:"cubone")
+      "Wild RNG: caught a shiny meowth, not the target cubone.";
+    case "the target's star: shiny_at names the target"
+      (summary_caught ~shown:"CUBONE" ~target:"cubone")
+      "cubone";
+    case "the target's star: no other-species line"
+      (summary_caught_line ~shown:"CUBONE" ~target:"cubone")
+      "";
     case "a shiny intro: its frame kept"
       (kept_frames (intro Frlg_readers.Shiny_encounter_reader.Shiny))
       "run/kept-shiny-shellder-encounter-1.png; Kept the shiny's frame: \
@@ -1340,8 +1381,65 @@ let version_slots_cases =
       "bad_args: wild_rng: version is emerald, not firered or leafgreen";
   ]
 
+(* A policy catch whose summary shows [summary] ([None]: no star), on the
+   ekans plan; the run's result. *)
+let caught_with summary =
+  let pc : Wild_rng.policy_catch_steps =
+    {
+      find_encounter = (fun () -> true);
+      detect_shiny = None;
+      on_miss = (fun ~party:_ -> ());
+      catch_battle = (fun () -> Caught caught_summary);
+      finish_catch = (fun _ -> true);
+      hand_over = ignore;
+    }
+  in
+  let game_steps : Wild_rng.game_steps =
+    {
+      catch = (fun _ ~party:_ -> failwith "legacy catch should not run");
+      policy_catch = Some pc;
+      shiny_at = (fun _ -> summary);
+      log = ignore;
+      show_counters = ignore;
+    }
+  in
+  let plan =
+    {
+      (Result.get_ok (Wild_rng_plan.decode (obj plan_args))).capture with
+      max_encounters = 1;
+    }
+  in
+  (plan, Wild_rng.run game_steps plan ~party:5)
+
+let caught_instead summary () =
+  let plan, r = caught_with summary in
+  Option.value (Wild_rng.caught_instead plan r) ~default:"none"
+
+let party_after summary () =
+  let _, r = caught_with summary in
+  Option.fold ~none:"none"
+    ~some:(fun c ->
+      String.concat ","
+        (Party_roster.to_list (Capture.party_after (Party_roster.of_list []) c)))
+    r.capture
+
+let caught_instead_cases =
+  [
+    case "a shiny meowth for the ekans plan: caught instead"
+      (caught_instead (Some "meowth"))
+      "meowth";
+    case "a shiny meowth for the ekans plan: the party has the meowth"
+      (party_after (Some "meowth"))
+      "meowth";
+    case "a shiny ekans: nothing caught instead"
+      (caught_instead (Some "ekans"))
+      "none";
+    case "no star: nothing caught instead" (caught_instead None) "none";
+  ]
+
 let () =
   Table_test.run "wild_rng"
     (decoding @ policy_decoding @ medicine_decoding @ method_decoding
    @ version_slots_cases @ presses @ decisions @ policy_decisions
-   @ watch_counters_cases @ calibration_catch_cases @ shiny_frame_cases)
+   @ watch_counters_cases @ calibration_catch_cases @ shiny_frame_cases
+   @ caught_instead_cases)

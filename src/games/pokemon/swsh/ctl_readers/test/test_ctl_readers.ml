@@ -83,9 +83,7 @@ let reads name file image key value =
        (on (frame file image) (fun () -> r.read ~picture:whole_frame)))
     (is_some_and (text value))
 
-let menus = "menus.probes.jsonl"
-let y_comm = "y_comm.probes.jsonl"
-let banner = "area_banner.probes.jsonl"
+let scenes = "scenes.probes.jsonl"
 
 let () =
   run_test_tt_main
@@ -111,16 +109,19 @@ let () =
                  (text
                     "error: unknown reader battle_menu; each reader names its \
                      game: swsh_battle_menu") );
-             reads "battle_menu" menus "battle-menu.jpg" "shown" "yes";
-             reads "battle_menu" menus "battle-menu.jpg" "selected" "0 Fight";
-             reads "battle_menu" menus "living-room.jpg" "shown" "no";
-             reads "main_menu" menus "main-menu.jpg" "open" "yes";
-             reads "main_menu" menus "living-room.jpg" "open" "no";
-             reads "dialog" menus "white-dialog.jpg" "box" "white";
-             reads "overworld" y_comm "free-route-5-bridge.jpg" "y_comm_icon"
-               "yes";
-             reads "overworld" y_comm "not-battle-menu.jpg" "y_comm_icon" "no";
-             reads "area_banner" banner "bridge-field-1.jpg" "area"
+             reads "battle_menu" scenes "menus/battle-menu.jpg" "shown" "yes";
+             reads "battle_menu" scenes "menus/battle-menu.jpg" "selected"
+               "0 Fight";
+             reads "battle_menu" scenes "menus/living-room.jpg" "shown" "no";
+             reads "main_menu" scenes "menus/main-menu.jpg" "open" "yes";
+             reads "main_menu" scenes "menus/living-room.jpg" "open" "no";
+             reads "dialog" scenes "menus/white-dialog.jpg" "box" "white";
+             reads "overworld" scenes "y_comm/free-route-5-bridge.jpg"
+               "y_comm_icon" "yes";
+             reads "overworld" scenes "y_comm/not-battle-menu.jpg" "y_comm_icon"
+               "no";
+             reads "area_banner" scenes "area_banner/bridge-field-1.jpg" "area"
                "Bridge Field";
-             reads "area_banner" banner "not-battle-menu.jpg" "shown" "no";
+             reads "area_banner" scenes "y_comm/not-battle-menu.jpg" "shown"
+               "no";
            ])

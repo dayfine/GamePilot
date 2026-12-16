@@ -1,7 +1,7 @@
 (** One structured record per walked leg, shared by the games' walkers and their
-    simulations, so a console run's route can be compared leg by leg with the
+    simulations, so a live route can be compared leg by leg with the
     simulation's (PokemonSimulation's [leg_trace.py] reads it): one [[Leg]] log
-    line of what was planned, what was measured, where the leg ended and how
+    line of what was planned, what was observed, where the leg ended and how
     that is known, and what interrupted it. The JSON (compact, keys sorted)
     matches the C++ walkers' byte for byte (the fork's
     [Pokemon/Navigation/Grid/Trace/Pokemon_LegTrace.{h,cpp}]). *)

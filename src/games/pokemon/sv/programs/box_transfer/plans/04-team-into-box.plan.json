@@ -1,0 +1,190 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the team moves between Scarlet and Violet of 2026-12-15, run both ways on the console as one-off plans (Sv_actions.Box_party_moves)",
+    "notes": "The giving game's side of a team move. Starts in the overworld with the six travellers as the party, box 32 empty and the game's own three in box 31 (lead row 1 slot 0, the others row 0 slots 0-1). Ends saved with the own three as the party and the travellers in box 32 (lead row 0 slot 0, the five row 1). Run with --no-save-after-pass: the plan saves itself."
+  },
+  "checkpoint": {
+    "id": "04-team-into-box",
+    "title": "Team into box 32: the six travellers off the party, the game's own three on, saved",
+    "events": [
+      {
+        "id": "overworld_first",
+        "kind": "ensure_overworld",
+        "why": "the plan starts in the overworld, nothing open",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X: the main menu, the cursor on the party column",
+        "args": {}
+      },
+      {
+        "id": "to_menu_column",
+        "kind": "press_button",
+        "why": "Right: from the party column to the menu column, on Bag",
+        "args": {
+          "button": "Right",
+          "count": 1,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "down_to_boxes",
+        "kind": "press_button",
+        "why": "Down: from Bag to Boxes",
+        "args": {
+          "button": "Down",
+          "count": 1,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "open_boxes",
+        "kind": "press_button",
+        "why": "A: the box screen, 4 s for it to draw",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 4000
+        }
+      },
+      {
+        "id": "team_five_out",
+        "kind": "box_deposit",
+        "why": "the five travellers after the lead into box 32 row 1, which must read empty",
+        "args": {
+          "count": 5,
+          "box": 32,
+          "row": 1
+        }
+      },
+      {
+        "id": "own_lead_in",
+        "kind": "box_withdraw",
+        "why": "the game's own lead from box 31 row 1 onto the party, second",
+        "args": {
+          "count": 1,
+          "box": 31,
+          "row": 1
+        }
+      },
+      {
+        "id": "back_to_menu",
+        "kind": "press_button",
+        "why": "B: from the box screen back to the main menu, on Boxes",
+        "args": {
+          "button": "B",
+          "count": 1,
+          "wait_ms": 3000
+        }
+      },
+      {
+        "id": "to_party_column",
+        "kind": "press_button",
+        "why": "Left: to the party column, on the second member",
+        "args": {
+          "button": "Left",
+          "count": 1,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "make_lead",
+        "kind": "press_button",
+        "why": "Y on the second member, the game's own lead, makes it the lead; the travelling lead is second",
+        "args": {
+          "button": "Y",
+          "count": 1,
+          "wait_ms": 2000
+        }
+      },
+      {
+        "id": "to_menu_column_again",
+        "kind": "press_button",
+        "why": "Right: back to the menu column, on Bag",
+        "args": {
+          "button": "Right",
+          "count": 1,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "down_to_boxes_again",
+        "kind": "press_button",
+        "why": "Down: from Bag to Boxes",
+        "args": {
+          "button": "Down",
+          "count": 1,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "open_boxes_again",
+        "kind": "press_button",
+        "why": "A: the box screen again",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 4000
+        }
+      },
+      {
+        "id": "team_lead_out",
+        "kind": "box_deposit",
+        "why": "the travelling lead, now second, into box 32 row 0, which must read empty",
+        "args": {
+          "count": 1,
+          "box": 32,
+          "row": 0
+        }
+      },
+      {
+        "id": "own_two_in",
+        "kind": "box_withdraw",
+        "why": "the game's own two from box 31 row 0 onto the party",
+        "args": {
+          "count": 2,
+          "box": 31,
+          "row": 0
+        }
+      },
+      {
+        "id": "show_team_box",
+        "kind": "press_button",
+        "why": "R: from box 31 to box 32, the box left showing as on the proven runs",
+        "args": {
+          "button": "R",
+          "count": 1,
+          "wait_ms": 2000
+        }
+      },
+      {
+        "id": "close_boxes",
+        "kind": "press_button",
+        "why": "B twice: the box screen and the main menu closed",
+        "args": {
+          "button": "B",
+          "count": 2,
+          "wait_ms": 3000
+        }
+      },
+      {
+        "id": "overworld_last",
+        "kind": "ensure_overworld",
+        "why": "back in the overworld before the save",
+        "args": {}
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "the moved party and boxes saved before the game is closed for Pok\u00e9mon HOME or play"
+      }
+    ]
+  }
+}

@@ -87,7 +87,8 @@ val run_step :
   progress
 (** Run [walk] once, returning {!Done} or {!Interrupted} with the remaining legs
     and elapsed-time deduction, after the [area] check ({!Area_watch.guard}). A
-    walk with [stop_on_area] ends as its area's banner shows. *)
+    walk with [stop_on_area] ends as its area's banner shows; one with
+    [stop_on_wall] fails if its legs run out without a stall. *)
 
 val run :
   ?motion:motion_config ->

@@ -3,6 +3,11 @@
  (modules image_probe_fixtures)
  (libraries gamepilot.wire gamepilot.table_test))
 
+(library
+ (name cross_reader_negatives)
+ (modules cross_reader_negatives)
+ (libraries ounit2 gamepilot.wire))
+
 (tests
  (names
   test_wire

@@ -62,19 +62,21 @@ let trainer_battle ~where args =
   let* double = F.bool_or ~where ~default:false "double" args in
   let* moves = Move_slots_decode.move_slots ~where args in
   let* partner_moves = Move_slots_decode.partner_move_slots ~where args in
-  Ok
-    (T.Action.Trainer_battle
-       {
-         heal;
-         partner_heal;
-         terastallize;
-         confirm_intro;
-         end_on_dialog;
-         event_timeout_s;
-         double;
-         moves;
-         partner_moves;
-       })
+  let battle : T.Action.battle =
+    Trainer_battle
+      {
+        heal;
+        partner_heal;
+        terastallize;
+        confirm_intro;
+        end_on_dialog;
+        event_timeout_s;
+        double;
+        moves;
+        partner_moves;
+      }
+  in
+  Ok (T.Action.Battle battle)
 
 let titan_end ~where args =
   let* name = F.string_opt ~where "end" args in
@@ -128,4 +130,6 @@ let titan_battle ~where args =
     let* double_phases = double_phases ~where ~phases args in
     let* unlocks = unlocks ~where args in
     let* moves = Move_slots_decode.move_slots ~where args in
-    Ok (T.Action.Titan_battle { phases; ends; double_phases; unlocks; moves })
+    Ok
+      (T.Action.Battle
+         (Titan_battle { phases; ends; double_phases; unlocks; moves }))

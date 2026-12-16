@@ -4,26 +4,26 @@
    ({!Sv_readers.Home_tile}), the language list with that tag's label
    ({!Sv_readers.Language_list}), the look picker and the ready screen
    ({!Sv_readers.New_game_screens}) and the name keyboard
-   ({!Switch.Keyboard_typing}); given [settings ROW VALUE], 01.01-options'
-   readers (Main_menu, Options_menu with that row and value searched, Yes_no,
-   Dialog_box); given [map-tutorial], 01.02-map-tutorial's (Main_menu, Yes_no,
+   ({!Switch.Keyboard_typing}); given [settings], 01.01-options' non-Options
+   readers (Main_menu, Options_menu screen, Yes_no, Dialog_box); given
+   [options], the Options theme's readers (Main_menu, Options_menu screen and
+   English/zh-Hant row and value searches, Yes_no, Dialog_box); given
+   [map-tutorial], 01.02-map-tutorial's (Main_menu, Yes_no,
    Dialog_box, Overworld, White_a_button, Map_screen); given [starter],
    01.03-pick-starter's (Tutorial_card, Menu_highlight, Dialog_box); given
    [radar], the minimap's N
    ({!Sv_readers.Radar_north}); given [player-arrow], the minimap's N and
    the player's arrow at its centre ({!Sv_readers.Radar_north},
-   {!Sv_readers.Player_arrow}); given [map-region], the map's region beside
-   the cursor ({!Sv_readers.Map_region}); given [map-place-menu], the menu A
-   opens at the map's cursor ({!Sv_readers.Map_place_menu}); given
-   [pokecenter-icons], the map's Pokémon Center icons
-   ({!Sv_readers.Map_pokecenter_icons}); given [destination-marker], the
+   {!Sv_readers.Player_arrow}); given [map-app], the map app theme's readers
+   ({!Sv_readers.Map_screen} with both English and zh-Hant rotate hints,
+   {!Sv_readers.Map_region}, {!Sv_readers.Map_place_menu},
+   {!Sv_readers.Map_pokecenter_icons}, {!Sv_readers.Map_fast_travel_icons});
+   given [destination-marker], the
    minimap's destination marker ({!Sv_readers.Minimap_destination_marker});
    given [gym-icon], the minimap's Gym icon ({!Sv_readers.Minimap_gym_icon});
    given [objective-marker], the minimap's objective marker
    ({!Sv_readers.Minimap_objective_marker}); given [corridor], the minimap's
    green band's rows ({!Sv_readers.Minimap_corridor});
-   given [fast-travel-icons], the map's
-   fast-travel icons ({!Sv_readers.Map_fast_travel_icons}) with the Centers';
    given [ride], the main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
    ({!Sv_readers.Dialog_box}); given [battle-menu], the action and move
    menus' rows ({!Sv_readers.Battle_menu}, {!Sv_readers.Battle_move_menu});
@@ -32,8 +32,8 @@
    ({!Sv_readers.Pokedex_screen}'s colours, {!Sv_readers.Menu_rows},
    {!Sv_readers.Bag_screen}, {!Sv_readers.Dialog_box}, {!Sv_readers.Yes_no},
    {!Sv_readers.Overworld}); given [dex-counts], the counts' grey pixels
-   alone; given [remember-moves], the summary's moves page and move lists
-   ({!Sv_readers.Summary_moves}, {!Sv_readers.Move_list}), the main menu's
+   alone; given [summary] or [remember-moves], the summary's moves page and move
+   lists ({!Sv_readers.Summary_moves}, {!Sv_readers.Move_list}), the main menu's
    lead card ({!Sv_readers.Menu_highlight}), {!Sv_readers.Dialog_box},
    {!Sv_readers.Yes_no} and {!Sv_readers.Move_learn_choice}; given
    [evolution], the evolution scene's boxes ({!Sv_readers.Evolution_scene}), {!Sv_readers.Dialog_box},
@@ -102,15 +102,67 @@ let print probes =
   print_endline
     (Yojson.Safe.pretty_to_string (Yojson.Safe.Util.member "params" request))
 
-let settings_probes ~language row value =
+let settings_probes () =
   let open Sv_readers in
   Main_menu.probes ~picture:native
   @ Options_menu.screen_probes ~picture:native
-  @ Options_menu.target_probes ~picture:native
-      ~row:(base (Options_menu.row_template ~language row))
-      ~value:(Some (base (Options_menu.value_template ~language value)))
   @ Yes_no.probes ~picture:native
   @ Dialog_box.probes ~picture:native
+
+let options_targets =
+  [
+    ("en", "text-speed", "fast");
+    ("en", "skip-cutscenes", "on");
+    ("en", "show-nicknames", "dont-show");
+    ("zh-Hant", "text-speed", "fast");
+    ("zh-Hant", "skip-move-learning", "on");
+    ("zh-Hant", "send-to-boxes", "automatic");
+    ("zh-Hant", "give-nicknames", "off");
+    ("zh-Hant", "vertical-camera-controls", "regular");
+    ("zh-Hant", "horizontal-camera-controls", "regular");
+    ("zh-Hant", "camera-support", "off");
+    ("zh-Hant", "camera-interpolation", "normal");
+    ("zh-Hant", "camera-distance", "close");
+    ("zh-Hant", "autosave", "off");
+    ("zh-Hant", "show-nicknames", "dont-show");
+    ("zh-Hant", "skip-cutscenes", "on");
+    ("zh-Hant", "controller-rumble", "on");
+    ("zh-Hant", "helping-functions", "off");
+  ]
+
+let each_id_once probes =
+  let seen = Hashtbl.create (List.length probes) in
+  List.filter
+    (fun (p : Wire.probe_spec) ->
+      if Hashtbl.mem seen p.id then false
+      else (
+        Hashtbl.add seen p.id ();
+        true))
+    probes
+
+let options_probes () =
+  let open Sv_readers in
+  let targets =
+    List.concat_map
+      (fun (language, row, value) ->
+        let rename (p : Wire.probe_spec) =
+          if p.id = "sv.options_row" then
+            { p with id = Printf.sprintf "sv.options_row.%s.%s" language row }
+          else if p.id = "sv.options_value" then
+            {
+              p with
+              id = Printf.sprintf "sv.options_value.%s.%s" language value;
+            }
+          else p
+        in
+        let tpl path = language ^ "-" ^ base path in
+        List.map rename
+          (Options_menu.target_probes ~picture:native
+             ~row:(tpl (Options_menu.row_template ~language row))
+             ~value:(Some (tpl (Options_menu.value_template ~language value)))))
+      options_targets
+  in
+  each_id_once (settings_probes () @ targets)
 
 let map_tutorial_probes ~language =
   let open Sv_readers in
@@ -123,6 +175,29 @@ let map_tutorial_probes ~language =
   @ Map_screen.probes ~picture:native
       ~exit:(base Map_screen.exit_template)
       ~rotate:(base (Map_screen.rotate_template ~language))
+
+let map_app_probes () =
+  let open Sv_readers in
+  let zh_hant_rotate =
+    List.filter_map
+      (fun (p : Wire.probe_spec) ->
+        if p.id = "sv.map_rotate" then
+          Some { p with id = "sv.map_rotate.zh-Hant" }
+        else None)
+      (Map_screen.probes ~picture:native
+         ~exit:(base Map_screen.exit_template)
+         ~rotate:"rotate-hint-zh-Hant.png")
+  in
+  Map_screen.probes ~picture:native
+    ~exit:(base Map_screen.exit_template)
+    ~rotate:"rotate-hint-en.png"
+  @ zh_hant_rotate
+  @ Map_region.probes ~picture:native
+  @ Map_place_menu.probes ~picture:native
+  @ Map_pokecenter_icons.probes ~picture:native
+      ~template:(base Map_pokecenter_icons.template)
+  @ Map_fast_travel_icons.probes ~picture:native
+      ~template:(base Map_fast_travel_icons.template)
 
 let starter_probes () =
   let open Sv_readers in
@@ -173,10 +248,8 @@ let () =
       print
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template))
-  | [| _; "settings"; row; value |] ->
-      print (settings_probes ~language:"en" row value)
-  | [| _; "settings"; language; row; value |] ->
-      print (settings_probes ~language row value)
+  | [| _; "settings" |] -> print (settings_probes ())
+  | [| _; "options" |] -> print (options_probes ())
   | [| _; "map-tutorial" |] -> print (map_tutorial_probes ~language:"en")
   | [| _; "map-tutorial"; language |] -> print (map_tutorial_probes ~language)
   | [| _; "starter" |] -> print (starter_probes ())
@@ -185,14 +258,7 @@ let () =
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template)
         @ Sv_readers.Player_arrow.probes ~picture:native)
-  | [| _; "map-region" |] ->
-      print (Sv_readers.Map_region.probes ~picture:native)
-  | [| _; "map-place-menu" |] ->
-      print (Sv_readers.Map_place_menu.probes ~picture:native)
-  | [| _; "pokecenter-icons" |] ->
-      print
-        (Sv_readers.Map_pokecenter_icons.probes ~picture:native
-           ~template:(base Sv_readers.Map_pokecenter_icons.template))
+  | [| _; "map-app" |] -> print (map_app_probes ())
   | [| _; "destination-marker" |] ->
       print
         (Sv_readers.Minimap_destination_marker.probes ~picture:native
@@ -209,17 +275,11 @@ let () =
            ~template:(base Sv_readers.Minimap_objective_marker.template))
   | [| _; "corridor" |] ->
       print (Sv_readers.Minimap_corridor.probes ~picture:native)
-  | [| _; "fast-travel-icons" |] ->
-      print
-        (Sv_readers.Map_fast_travel_icons.probes ~picture:native
-           ~template:(base Sv_readers.Map_fast_travel_icons.template)
-        @ Sv_readers.Map_pokecenter_icons.probes ~picture:native
-            ~template:(base Sv_readers.Map_pokecenter_icons.template))
   | [| _; "ride" |] ->
       print
         (Sv_readers.Ride_indicator.probes ~picture:native
         @ Sv_readers.Dialog_box.probes ~picture:native)
-  | [| _; "remember-moves" |] ->
+  | [| _; "summary" | "remember-moves" |] ->
       print
         (Sv_readers.Summary_moves.probes ~picture:native
         @ Sv_readers.Move_list.probes ~picture:native
@@ -295,13 +355,12 @@ let () =
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
-        "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
-         map-tutorial [LANGUAGE] | starter | radar | player-arrow | map-region \
-         | map-place-menu | pokecenter-icons | destination-marker | \
-         fast-travel-icons | ride | battle-menu | meadow-pokemon | dex-rewards \
-         | dex-counts | remember-moves | evolution | white-triangle | \
-         battle-status | battle-hp | battle-hp-double | battle-bag | \
-         battle-bag-party | orthworm | main-menu | wild-ball | \
+        "usage: write_probe_spec TAG | settings | options | map-tutorial \
+         [LANGUAGE] | starter | radar | player-arrow | map-app | \
+         destination-marker | ride | battle-menu | meadow-pokemon | \
+         dex-rewards | dex-counts | summary | remember-moves | evolution | \
+         white-triangle | battle-status | battle-hp | battle-hp-double | \
+         battle-bag | battle-bag-party | orthworm | main-menu | wild-ball | \
          battle-bag-icons | mart | talk-menu | next-pokemon-prompt | \
          dialog-box | blackout | gym-icon | esp-training | box-screen | \
          corridor | academy-place-list | alert-mark"

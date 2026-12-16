@@ -30,7 +30,8 @@
           "harbor": "five_island_harbor_sailor",
           "species": "misdreavus"
         }
-      }
+      },
+      {"id": "misdreavus", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "misdreavus"}}
     ]
   },
   "execution": {

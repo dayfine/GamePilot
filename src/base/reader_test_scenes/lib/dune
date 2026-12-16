@@ -1,0 +1,4 @@
+(library
+ (name reader_test_scenes)
+ (public_name gamepilot.reader_test_scenes)
+ (libraries gamepilot.wire))

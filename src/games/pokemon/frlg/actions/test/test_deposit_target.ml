@@ -24,17 +24,27 @@ let species_order =
   in
   Frlg_text.Species_names.load path
 
-let slot_text = function
-  | Ok (s : Living_dex_plan.slot) -> Printf.sprintf "Box %d pos %d" s.box s.pos
+let evolutions = Result.get_ok (Living_dex_evolutions.load ())
+
+(* Each choice as "Box b pos p" (pos from 0) with whose slot it is, in order. *)
+let choices_text = function
+  | Ok choices ->
+      String.concat "; "
+        (List.map
+           (fun (c : D.choice) ->
+             Printf.sprintf "%sBox %d pos %d"
+               (Option.fold ~none:"" ~some:(fun s -> s ^ " ") c.stage)
+               c.slot.box c.slot.pos)
+           choices)
   | Error c -> Pokemon_engine.Failure.cause_to_string c
 
 let reads json want =
   json >:: fun _ -> assert_that (decode json) (equal_to ~printer:Fun.id want)
 
 let lands species to_ want =
-  species >:: fun _ ->
+  species ^ D.suffix (Some to_) >:: fun _ ->
   assert_that
-    (slot_text (D.slot species_order species to_))
+    (choices_text (D.choices species_order evolutions species to_))
     (equal_to ~printer:Fun.id want)
 
 let decoding =
@@ -63,9 +73,9 @@ let decoding =
 
 let slots =
   [
-    lands "bulbasaur" D.Living_dex "Box 8 pos 0";
-    lands "ekans" D.Living_dex "Box 8 pos 22";
-    lands "dragonite" D.Living_dex "Box 12 pos 28";
+    lands "bulbasaur" D.Living_dex "bulbasaur Box 8 pos 0";
+    lands "ekans" D.Living_dex "ekans Box 8 pos 22";
+    lands "dragonite" D.Living_dex "dragonite Box 12 pos 28";
     lands "mew" D.Living_dex
       "no_living_dex_slot: mew has no living-dex slot (dex #1-#150, or an FRLG \
        species past #151)";
@@ -73,7 +83,56 @@ let slots =
       "no_living_dex_slot: chikorita has no living-dex slot (dex #1-#150, or \
        an FRLG species past #151)";
     lands "mew" (D.Slot { box = 4; pos = 7 }) "Box 4 pos 7";
-    lands "fearow" D.Living_dex_if_free "Box 8 pos 21";
+    lands "fearow" D.Living_dex_if_free "fearow Box 8 pos 21";
+    lands "larvitar" D.Living_dex "larvitar Box 6 pos 27";
+    lands "larvitar" D.Living_dex_if_free
+      "larvitar Box 6 pos 27; pupitar Box 6 pos 28; tyranitar Box 6 pos 29";
+    lands "pupitar" D.Living_dex_if_free
+      "pupitar Box 6 pos 28; tyranitar Box 6 pos 29";
+    lands "onix" D.Living_dex_if_free "onix Box 11 pos 4; steelix Box 6 pos 0";
+    lands "phanpy" D.Living_dex_if_free
+      "phanpy Box 6 pos 15; donphan Box 6 pos 16";
+    lands "sentret" D.Living_dex_if_free
+      "sentret Box 5 pos 0; furret Box 5 pos 1";
+    lands "mew" D.Living_dex_if_free
+      "no_living_dex_slot: mew has no living-dex slot (dex #1-#150, or an FRLG \
+       species past #151)";
+  ]
+
+(* Later stages from a small evolution list: a chain, a branch, a stage
+   reached from the middle, and a last stage. *)
+let pairs =
+  [
+    ("oddish", "gloom");
+    ("gloom", "vileplume");
+    ("eevee", "vaporeon");
+    ("eevee", "jolteon");
+  ]
+
+let evolves species want =
+  "later stages of " ^ species >:: fun _ ->
+  assert_that
+    (Living_dex_evolutions.later_stages pairs species)
+    (equal_to ~printer:(String.concat ", ") want)
+
+let later =
+  [
+    evolves "oddish" [ "gloom"; "vileplume" ];
+    evolves "gloom" [ "vileplume" ];
+    evolves "eevee" [ "vaporeon"; "jolteon" ];
+    evolves "vileplume" [];
+  ]
+
+let says (c : D.choice) want =
+  want >:: fun _ ->
+  assert_that (D.choice_text c) (equal_to ~printer:Fun.id want)
+
+let texts =
+  [
+    says
+      { slot = { box = 6; pos = 28 }; stage = Some "pupitar" }
+      "pupitar's living-dex slot Box 6 pos 29";
+    says { slot = { box = 9; pos = 13 }; stage = None } "Box 9 pos 14";
   ]
 
 (* What deposit_to's living_dex_if_free deposits by the PC when Party_to_box
@@ -106,4 +165,6 @@ let fallbacks =
     falls_back D.Living_dex "move_slot_occupied" "none";
   ]
 
-let () = run_test_tt_main ("deposit target" >::: decoding @ slots @ fallbacks)
+let () =
+  run_test_tt_main
+    ("deposit target" >::: decoding @ slots @ later @ texts @ fallbacks)

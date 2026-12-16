@@ -17,7 +17,8 @@
           "location": "route_18",
           "species": "raticate"
         }
-      }
+      },
+      {"id": "raticate", "fragment": "store_catch_at_center", "args": {"town": "fuchsia", "species": "raticate"}}
     ]
   },
   "execution": {

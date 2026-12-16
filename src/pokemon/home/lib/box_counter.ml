@@ -78,6 +78,8 @@ let probes t =
   F.template_probe ~ink slash_id counter t.slash
   :: List.concat_map (window_probes t) (List.concat_map layout lengths)
 
+(* Slash <= 0.020 on boxes, >= 0.273 elsewhere; matching digit <= 0.038,
+   next best >= 0.102. *)
 let max_slash_score = 0.1
 let max_digit_score = 0.08
 let min_blank_score = 0.15

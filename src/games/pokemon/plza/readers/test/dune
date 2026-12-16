@@ -51,6 +51,7 @@
  (libraries
   gamepilot.wire
   gamepilot.table_test
+  gamepilot.reader_test_scenes
   gamepilot.switch
   gamepilot.plza_readers
   image_probe_fixtures))
