@@ -34,7 +34,7 @@ type t =
   | Surf
   | Verify_mail_glitch of Action_args.member
   | Pc_deposit of deposit * Deposit_target.t option
-  | Pc_withdraw of Pc_withdraw_steps.pick list
+  | Pc_withdraw of Pc_withdraw_args.t
   | Pick_up_item of string
   | Read_caught of { at_least : int option }
   | Register_item of string
@@ -224,6 +224,17 @@ let pick_text (p : Pc_withdraw_steps.pick) =
   Option.value p.species ~default:"any Pokemon"
   ^ match p.holding with Nothing -> "" | Anything -> " (an item or none)"
 
+let withdraw_text (w : Pc_withdraw_args.t) =
+  let from =
+    match w.box with
+    | Some b -> Printf.sprintf " from Box %d on" b
+    | None -> " from the boxes"
+  in
+  "withdraw "
+  ^ String.concat ", " (List.map pick_text w.picks)
+  ^ from
+  ^ if w.from_living_dex then ", living-dex slots too" else ""
+
 let deposit_species = function
   | Members species -> species
   | Identified identities ->
@@ -268,14 +279,7 @@ let to_string = function
   | Surf -> "surf onto water"
   | Verify_mail_glitch m -> "verify the mail glitch on " ^ member_text m
   | Pc_deposit (d, to_) -> deposit_text d ^ Deposit_target.suffix to_
-  | Pc_withdraw [ { species = None; holding = Nothing } ] ->
-      "withdraw the first Pokemon in the box at the PC"
-  | Pc_withdraw [ { species = Some s; holding = Nothing } ] ->
-      "withdraw the first " ^ s ^ " in the box at the PC"
-  | Pc_withdraw picks ->
-      "withdraw "
-      ^ String.concat ", " (List.map pick_text picks)
-      ^ " from the box at the PC"
+  | Pc_withdraw w -> withdraw_text w
   | Pick_up_item item -> "pick up " ^ item
   | Read_caught { at_least } ->
       "read the species caught"

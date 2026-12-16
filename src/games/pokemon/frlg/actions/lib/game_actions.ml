@@ -235,9 +235,11 @@ let body ctx (request : R.t) () =
       Pc_deposit.deposit_targets ~log targets;
       ctx.party := after_deposit !(ctx.party) targets
   | Pc_deposit (deposit, Some to_) -> deposit_to ctx (deposited ctx deposit) to_
-  | Pc_withdraw picks ->
-      let species = Pc_withdraw.withdraw_all ~log picks in
-      ctx.party := List.fold_left Party_roster.add !(ctx.party) species
+  | Pc_withdraw w -> (
+      match Box_to_party.withdraw ~log w with
+      | Ok species ->
+          ctx.party := List.fold_left Party_roster.add !(ctx.party) species
+      | Error cause -> raise (Menu_input.Action_failed cause))
   | Verify_mail_glitch member ->
       Party_actions.verify_mail_glitch ~log
         ~who:(Action_args.member_to_string member)

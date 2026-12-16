@@ -6,6 +6,13 @@
 val party_slots : int
 (** 6. *)
 
+val to_free_party_slot :
+  Move_pokemon.game_steps -> int -> (int, Pokemon_engine.Failure.cause) result
+(** Holding a Pokémon, the party shown, the hand on this party slot (from 1): A
+    on each slot down until the menu offers PLACE; that slot. PKMN DATA shows
+    the held Pokémon, not the slot, so only the menu tells an empty one. Fails
+    as [party_return_failed] when no slot offers PLACE. *)
+
 val run :
   log:(string -> unit) ->
   Move_pokemon.game_steps ->

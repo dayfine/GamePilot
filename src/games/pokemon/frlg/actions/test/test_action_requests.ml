@@ -135,13 +135,20 @@ let decoding =
       "deposit eevee, magikarp at the PC";
     case "pc_withdraw: no args"
       (decode "pc_withdraw" {|{}|})
-      "withdraw the first Pokemon in the box at the PC";
+      "withdraw any Pokemon from the boxes";
     case "pc_withdraw: a species"
       (decode "pc_withdraw" {|{"species": "ekans"}|})
-      "withdraw the first ekans in the box at the PC";
+      "withdraw ekans from the boxes";
     case "pc_withdraw: several species"
       (decode "pc_withdraw" {|{"species": ["ekans", "eevee"]}|})
-      "withdraw ekans, eevee from the box at the PC";
+      "withdraw ekans, eevee from the boxes";
+    case "pc_withdraw: a box, living-dex slots too"
+      (decode "pc_withdraw"
+         {|{"species": "weedle", "box": 1, "from_living_dex": true}|})
+      "withdraw weedle from Box 1 on, living-dex slots too";
+    case "pc_withdraw: a box past 14"
+      (decode "pc_withdraw" {|{"box": 15}|})
+      "bad_args: pc_withdraw: box is 15, not 1..14.";
     case "pc_withdraw: an empty list of species"
       (decode "pc_withdraw" {|{"species": []}|})
       "bad_args: pc_withdraw: species is empty: name one species or more.";
