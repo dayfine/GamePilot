@@ -55,6 +55,7 @@ let test_decode () =
           csf_offsets = [];
           miss_history = [];
           landing_parities = [];
+          locations = [];
           egg_histories = [];
           updated_at = "2026-11-27T00:00:00Z";
         }
