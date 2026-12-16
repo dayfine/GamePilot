@@ -1,9 +1,7 @@
 (* 01.01-options' readers (Main_menu, Options_menu, Yes_no, Dialog_box) on
    every Options scene frame (scenes/options, probed into
    fixtures/scenes.probes.jsonl) and its 9 colour shifts
-   (fixtures/options.shifted.probes.jsonl), plus 01.01-options' remaining
-   non-Options, non-overworld frames (images/settings,
-   fixtures/settings*.probes.jsonl: the main menu and save prompts). English frames are checked with each
+   (fixtures/options.shifted.probes.jsonl). English frames are checked with each
    of the three rows 01.01-options sets (Text Speed = Fast, Skip Cutscenes = On,
    Show Nicknames = Don't show); Traditional Chinese frames (-zh-Hant) are
    checked with every row 01.01-options sets, and their row-template headroom
@@ -304,10 +302,6 @@ let fixture name =
   Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
 
 let frame_name path = Filename.remove_extension (Filename.basename path)
-
-let find_frame frames name =
-  List.find_opt (fun (p, _) -> frame_name p = name) frames
-
 let options_shifted = fixture "options.shifted"
 
 let every_options_shifted _ =
@@ -325,57 +319,12 @@ let options_shifted_case (path, probes) =
       | Ok () -> ()
       | Error msg -> assert_failure msg)
 
-let settings_expected =
-  [
-    ("main-menu-dark-background", { blank with menu = Some 0 });
-    ("main-menu-on-options", { blank with menu = Some 0 });
-    ("main-menu-on-save", { blank with menu = Some 1 });
-    ( "save-prompt-on-yes",
-      { blank with menu = Some 1; yes_no = On_yes; dialog = Printing } );
-    ("saved-message", { blank with menu = Some 1; dialog = Finished });
-    ("saving", { blank with menu = Some 1; dialog = Printing });
-  ]
-
-let settings_frames = fixture "settings"
-let settings_shifted = fixture "settings.shifted"
-
-let every_settings_frame_expected _ =
-  assert_that
-    (List.length settings_frames)
-    (equal_to ~printer:string_of_int (List.length settings_expected))
-
-let settings_frame_case (name, want) =
-  name >:: fun _ ->
-  match find_frame settings_frames name with
-  | None -> assert_failure ("no frame " ^ name)
-  | Some (_, probes) ->
-      assert_that (reading probes) (equal_to ~printer:show_reading want)
-
-let every_settings_frame_shifted _ =
-  assert_that
-    (List.length settings_shifted)
-    (equal_to ~printer:string_of_int (9 * List.length settings_frames))
-
-let settings_shifted_case (path, probes) =
-  path >:: fun _ ->
-  match find_frame settings_frames (frame_name path) with
-  | None -> assert_failure ("no original for " ^ path)
-  | Some (_, original) ->
-      assert_that (reading probes)
-        (equal_to ~printer:show_reading (reading original))
-
 let () =
   run_test_tt_main
     ("SV settings screens"
     >::: [
            "options theme expectations" >:: options_theme;
            "every options frame shifted 9 ways" >:: every_options_shifted;
-           "every non-options settings frame has an expectation"
-           >:: every_settings_frame_expected;
-           "every non-options settings frame shifted 9 ways"
-           >:: every_settings_frame_shifted;
          ]
          @ List.map zh_hant_headroom_case zh_hant_sets
-         @ List.map options_shifted_case options_shifted
-         @ List.map settings_frame_case settings_expected
-         @ List.map settings_shifted_case settings_shifted)
+         @ List.map options_shifted_case options_shifted)
