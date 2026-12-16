@@ -148,6 +148,13 @@
       "drive_s": 111.1
     },
     {
+      "id": "past-slab",
+      "x": -8.6,
+      "y": 14.8,
+      "marks": "slab's low end passed on the right, rim boulder ahead-left and big tree beyond it; drawn by the user as the end of leg 1",
+      "drive_s": 119.0
+    },
+    {
       "id": "at-rim-boulder",
       "x": -13.2,
       "y": 15.6,
@@ -160,6 +167,13 @@
       "y": 22.5,
       "marks": "big tree trunk at the left edge (x 270), path tree at x 1120, cliff on the right (150 s)",
       "drive_s": 150.7
+    },
+    {
+      "id": "rock-item-spot",
+      "x": -21.2,
+      "y": 20.8,
+      "marks": "left side of a grey rock with an item beam on its right, big tree trunk close behind-left; where the user parked on 2026-12-15",
+      "drive_s": 153.0
     },
     {
       "id": "past-big-tree",
@@ -201,6 +215,10 @@
     {
       "id": "station-1-to-2",
       "waypoints": ["door", "terrace-lawn", "slab-low-end", "at-rim-boulder", "big-tree-gap", "past-big-tree", "lawn-before-dirt", "ramp-top", "ramp-foot", "station-2-scene"]
+    },
+    {
+      "id": "station-1-to-2-simple",
+      "waypoints": ["door", "past-slab", "rock-item-spot", "station-2-scene"]
     }
   ],
   "driven": [
