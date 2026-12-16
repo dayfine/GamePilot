@@ -11,8 +11,10 @@ let bearing mark =
   degrees (atan ((x -. centre_x) /. focal_px))
 
 (* A mark is kept at least this far off the way ahead: the hand drive turned
-   from marks 3, 11, 16 and 29 degrees off it, to 45-70 degrees. *)
-let clear_deg = 60.
+   from marks 3, 11, 16 and 29 degrees off it, to 45-70 degrees. The least of
+   those: the meadow simulator's chargers are cleared at 45 as at 60, and a
+   smaller swing keeps the walk nearer its line. *)
+let clear_deg = 45.
 let max_turn_deg = 90.
 
 (* A mark shows for about 0.7 s and the charge goes on after it. *)
