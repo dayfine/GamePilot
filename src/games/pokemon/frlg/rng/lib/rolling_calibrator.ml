@@ -130,6 +130,12 @@ let sample_offsets s =
 let distinct_ingame offsets = List.sort_uniq compare (List.map snd offsets)
 let several_ingame offsets = List.length (distinct_ingame offsets) > 1
 
+(* A window's scores: a miss (another session's too) leaves with the window. *)
+let window_scores t o samples =
+  List.fold_left
+    (fun acc s -> OS.add acc (List.map (cell t o) (sample_offsets s)))
+    OS.empty (List.rev samples)
+
 let carried_held s =
   {
     states = List.map (fun offsets -> { offsets; hit = None }) s.candidates;
@@ -144,16 +150,11 @@ let carry t ~origin_boot_offset_ms ~origin_ingame_offset samples =
   let ambiguous, settled =
     List.partition (fun s -> several_ingame (sample_offsets s)) samples
   in
-  let scores =
-    List.fold_left
-      (fun acc s -> OS.add acc (List.map (cell t o) (sample_offsets s)))
-      OS.empty (List.rev settled)
-  in
   {
     (reset t) with
     samples = settled;
     origin = Some o;
-    scores;
+    scores = window_scores t o settled;
     uncertain = List.rev_map carried_held ambiguous;
   }
 
@@ -213,7 +214,7 @@ let observed ~used_ingame (sd, ad) =
     advance_delta = ad;
   }
 
-(* One decided attempt: its state joins the scores and the window. *)
+(* One decided attempt: its state joins the window, and the window's scores. *)
 let commit t o state (s, used_ingame) =
   let boot_ms, ingame = s.offsets in
   let sample =
@@ -224,11 +225,12 @@ let commit t o state (s, used_ingame) =
     }
   in
   let obs = Option.map (observed ~used_ingame) s.hit |> Option.to_list in
+  let samples = take t.max_history (sample :: state.samples) in
   {
     state with
-    samples = take t.max_history (sample :: state.samples);
+    samples;
     advance_obs = take t.max_history (obs @ state.advance_obs);
-    scores = OS.add state.scores [ cell t o s.offsets ];
+    scores = window_scores t o samples;
   }
 
 let estimate t o u (best : OS.cell) ~advance_delta state =
