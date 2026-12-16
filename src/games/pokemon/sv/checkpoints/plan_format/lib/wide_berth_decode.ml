@@ -21,6 +21,15 @@ let lanes ~where args ~wild path =
         "%s\"lanes\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\"."
         where
 
+let no_dialog ~where args ~wild path =
+  let* on = F.bool_or ~where ~default:false "no_dialog" args in
+  match (on, path, (wild : wild)) with
+  | false, _, _ | true, Timed_sticks _, Flee_and_go -> Ok on
+  | true, _, _ ->
+      F.error
+        "%s\"no_dialog\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\"."
+        where
+
 let rim ~where args ~lanes =
   let* side = F.string_opt ~where "rim" args in
   match (side, lanes) with

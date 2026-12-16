@@ -11,9 +11,12 @@ val play :
   wide_berth:bool ->
   ?lanes:bool ->
   ?rim:float ->
+  ?no_dialog:bool ->
   ?follow:Camera_aim.landmark ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
 (** The moves back to back as recorded, with no rest and no read between (the
     fork's timed sequence under one run_until). Only a walk that names a
-    [wild_move] or a [wild] races them against a wild battle's menu. *)
+    [wild_move] or a [wild] races them against a wild battle's menu. With
+    [no_dialog] (flee_and_go only) a dialog that cuts the moves fails them,
+    [unexpected_dialog]: on open ground it is a fall's warp back. *)

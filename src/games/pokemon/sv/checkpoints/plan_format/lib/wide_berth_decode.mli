@@ -29,3 +29,12 @@ val wide_berth :
   (bool, string) result
 (** [false] when the walk gives no ["wide_berth"]; [where] prefixes its errors
     (["...args."]). *)
+
+val no_dialog :
+  where:string ->
+  Json_field.obj ->
+  wild:Sv_rules.Walk_args.wild ->
+  Sv_rules.Walk_args.path ->
+  (bool, string) result
+(** [false] when the walk gives no ["no_dialog"]; as [wide_berth], only on timed
+    sticks with ["wild": "flee_and_go"]. *)

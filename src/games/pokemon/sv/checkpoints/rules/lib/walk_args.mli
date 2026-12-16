@@ -229,6 +229,12 @@ type t = {
           ledge's rim runs along that side, and the ground past it is a drop, so
           the sticks never turn to that side around what is not grass. Default
           [0.]: no rim. *)
+  no_dialog : bool;
+      (** A plan's ["no_dialog": true] on timed sticks with
+          ["wild": "flee_and_go"]: the leg meets no dialog, so one that cuts it
+          fails the leg ([unexpected_dialog]) instead of ending it. On open
+          ground that dialog is a fall's warp back. Default [false]: a dialog
+          ends the leg and the next step sees it. GamePilot's own. *)
 }
 (** A walk event's args. *)
 

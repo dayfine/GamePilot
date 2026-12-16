@@ -8,14 +8,42 @@ let blind steps moves =
   | presses -> steps.submit presses);
   Ok ()
 
+(* A leg that meets no dialog: one that cuts it is a fall's warp back (or a
+   talk the plan does not know), so the leg fails instead of counting as done. *)
+let no_talk ~failed check () =
+  match check () with
+  | Ok Map_walk.Talk_started ->
+      Error
+        (failed "unexpected_dialog"
+           "a dialog cut the timed sticks: a fall's warp back, or a talk the \
+            plan does not expect.")
+  | r -> r
+
+let berth steps ~name ~by ~until ~wild ~lanes ~no_dialog ?follow () =
+  let s : Berth_sticks.game_steps =
+    berth_sticks_steps steps ?follow ~ground:lanes ~name ~by ~until ~wild ()
+  in
+  if no_dialog then
+    { s with check_interrupt = no_talk ~failed:s.failed s.check_interrupt }
+  else s
+
+let timed steps ~name ~by ~until ~wild ~no_dialog =
+  let s : Timed_sticks.game_steps =
+    timed_sticks_steps steps ~name ~by ~until ~wild
+  in
+  if no_dialog then
+    { s with check_interrupt = no_talk ~failed:s.failed s.check_interrupt }
+  else s
+
 let play steps ~name ~by ~until ~wild ~wide_berth ?(lanes = false) ?(rim = 0.)
-    ?follow moves =
+    ?(no_dialog = false) ?follow moves =
   match (wild : Walk.wild) with
   | Fight None -> blind steps moves
   | Flee_and_go when wide_berth || lanes || Option.is_some follow ->
       Berth_sticks.play
-        (berth_sticks_steps steps ?follow ~ground:lanes ~name ~by ~until ~wild
-           ())
+        (berth steps ~name ~by ~until ~wild ~lanes ~no_dialog ?follow ())
         ~berth:wide_berth ~lanes ~rim ?follow moves
-  | Fight (Some _) | Flee | Flee_and_go | Abort ->
+  | Flee_and_go ->
+      Timed_sticks.play (timed steps ~name ~by ~until ~wild ~no_dialog) moves
+  | Fight (Some _) | Flee | Abort ->
       Timed_sticks.play (timed_sticks_steps steps ~name ~by ~until ~wild) moves

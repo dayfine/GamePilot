@@ -69,6 +69,7 @@ type t = {
   follow : Camera_aim.landmark option;
   lanes : bool;
   rim : float;
+  no_dialog : bool;
 }
 
 let default =
@@ -84,6 +85,7 @@ let default =
     follow = None;
     lanes = false;
     rim = 0.;
+    no_dialog = false;
   }
 
 let travel_name = function
@@ -211,6 +213,7 @@ let to_string
       follow = _;
       lanes = _;
       rim = _;
+      no_dialog = _;
     } =
   String.concat " "
     (("walk" :: travel_words by)
