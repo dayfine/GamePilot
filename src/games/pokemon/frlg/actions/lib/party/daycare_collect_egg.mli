@@ -1,18 +1,9 @@
 (** The [daycare_collect_egg] game action: below Four Island's Day Care man (on
-    foot at (16, 14), the man at (16, 13)), turns north and talks to him, and
-    while he has no egg rides a visit on the bike ({!visit}: the egg hatch's
-    laps, then back below him) and talks again, until his egg joins the party or
-    [max_steps] are ridden. Each talk is the untimed pickup
-    ({!Egg_presses.untimed_pickup}): with an egg his YES takes it; with none
-    (his "check on" lines) the presses end in B through his lines. A party read
-    after each talk tells which. Ends where it starts, the egg last in the
-    party. Args: [{"max_steps": 6000}], optional.
-
-    The man stands at (16, 13) unless an egg was already waiting when Four
-    Island last loaded (pret's FourIsland_EventScript_TrySetDayCareManPos moves
-    him to (16, 14) then); a plan that walks out of the house just after leaving
-    the parents has him at (16, 13). New: the fork's egg pickup is timed for the
-    RNG only. *)
+    foot at (16, 14), facing him at (16, 13)), talks to him and, while he has no
+    egg, rides a visit on the bike ({!visit}) and talks again, until his egg
+    joins the party or [max_steps] are ridden. Ends where it starts, the egg
+    last in the party. Args: [{"max_steps": 6000}], optional. New: the fork's
+    egg pickup is timed for the RNG only. *)
 
 val name : string
 (** ["daycare_collect_egg"]. *)
@@ -55,11 +46,9 @@ val collect :
   game_steps ->
   max_steps:int ->
   (string list, Pokemon_engine.Failure.cause) result
-(** Reads the party, then talks and reads again, riding a visit between talks:
-    [Ok] the party with the egg last, or [daycare_party_full] (six members),
-    [daycare_no_egg] (none once [max_steps] are ridden), [daycare_ride_failed]
-    or [daycare_party_changed] (a read neither the party before nor it with an
-    egg). *)
+(** [Ok] the party with the egg last, or [daycare_party_full], [daycare_no_egg]
+    (none once [max_steps] are ridden), [daycare_ride_failed] or
+    [daycare_party_changed] (a party read neither before nor with an egg). *)
 
 val handlers :
   log:(string -> unit) ->

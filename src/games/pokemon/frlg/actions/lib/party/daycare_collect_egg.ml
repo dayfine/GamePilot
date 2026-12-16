@@ -66,7 +66,9 @@ let no_egg ~ridden ~max_steps =
   Printf.sprintf "no egg from the Day Care man in %d steps (max_steps %d)"
     ridden max_steps
 
-(* A talk and a read; another visit while under [max_steps]. *)
+(* A talk and a read; another visit while under [max_steps]. Each talk is the
+   untimed pickup: with an egg his YES takes it; with none the presses end in
+   B through his lines, so the party read tells which. *)
 let rec talk steps ~before ~max_steps ridden =
   steps.talk_to_man ();
   let after = steps.read_party () in
@@ -94,8 +96,11 @@ let ride_visit ~log () =
   R.walk_route (Daycare_route_presses.live_game_steps ~log) visit
   |> Result.map (fun _ -> visit_steps)
 
-(* A turn north first: the plan may leave the player facing another way, and
-   north into the man is only a bump. *)
+(* The man stands at (16, 13) unless an egg was already waiting when Four
+   Island last loaded (pret's FourIsland_EventScript_TrySetDayCareManPos moves
+   him to (16, 14) then); a plan that walks out of the house just after leaving
+   the parents has him at (16, 13). A turn north first: the plan may leave the
+   player facing another way, and north into the man is only a bump. *)
 let talk_to_man ~log () =
   ignore
     (Effects.submit (Frlg_overworld.Route_legs.turn_tap North)
