@@ -12,6 +12,7 @@
   matchers
   yojson
   gamepilot.engine_rules
+  gamepilot.camera_aim
   gamepilot.stick_walk
   gamepilot.sv_rules
   gamepilot.heal_policy

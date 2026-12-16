@@ -3,5 +3,6 @@
  (public_name gamepilot.sv_rules)
  (libraries
   gamepilot.engine_rules
+  gamepilot.camera_aim
   gamepilot.heal_policy
   gamepilot.shop_order))
