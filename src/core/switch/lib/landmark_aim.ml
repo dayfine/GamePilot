@@ -72,6 +72,15 @@ type watch = {
   read : Effects.measurements -> Camera_aim.sighting list;
 }
 
+let watch_at (landmark : Camera_aim.landmark) ~box ~template_png ~template_w =
+  let template = Effects.upload_template template_png in
+  let probes =
+    List.map
+      (probe landmark ~box ~template)
+      (Camera_aim.scales landmark.matcher)
+  in
+  { probes; read = sightings landmark ~template_w }
+
 let watch ~picture ~template_png (landmark : Camera_aim.landmark) =
   match
     ( Native_box.probe_box ~picture (area landmark),
@@ -80,15 +89,7 @@ let watch ~picture ~template_png (landmark : Camera_aim.landmark) =
   | None, _ -> Error Off_picture
   | _, None -> Error Not_png
   | Some box, Some template_w ->
-      let template = Effects.upload_template template_png in
-      Ok
-        {
-          probes =
-            List.map
-              (probe landmark ~box ~template)
-              (Camera_aim.scales landmark.matcher);
-          read = sightings landmark ~template_w;
-        }
+      Ok (watch_at landmark ~box ~template_png ~template_w)
 
 let align ~picture ~log ~template_png rate (landmark : Camera_aim.landmark) =
   match

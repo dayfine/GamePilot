@@ -1,17 +1,7 @@
-(* Scratch (untracked): Sv_readers.Meadow_pokemon and Sv_readers.Ground_ahead
-   applied to probe_images output, one JSON line per image, for the offline
-   perception score.
-
-   perception_eval spec            the two readers' probes, as subscribe params
-   perception_eval read FILE.jsonl each image's sightings (with Wide_berth's
-                                   ground position), the ground grid and
-                                   Ground_lanes' turn from the line
-   perception_eval alert_spec      Alert_mark's probe, as subscribe params
-   perception_eval plan FILE.jsonl the turn a steered walk standing on its
-                                   line would ask for at each frame of a
-                                   drive: probe_images lines with t_ms and
-                                   stick added, in time order, the probes of
-                                   both readers in each *)
+(* The SV readers and the steering run offline on probe_images output, one
+   JSON line per image: the perception score, a drive's turns, a walk's
+   replay. Commands: spec, read FILE, alert_spec, plan FILE, replay FILE DT
+   [pale]; see usage below. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
@@ -55,18 +45,18 @@ let image_json (image, probes) : Yojson.Safe.t =
   in
   let ground = Sv_readers.Ground_ahead.read m in
   let pokemon = List.filter_map Sv_walk.Wide_berth.ground_position sightings in
+  let lanes_turn =
+    Sv_walk.Ground_lanes.turn Sv_walk.Wide_berth.on_line ~rim:0. ~held:0. ground
+  in
+  let berth_turn = Sv_walk.Wide_berth.turn Sv_walk.Wide_berth.on_line pokemon in
   `Assoc
     [
       ("image", `String image);
       ("sightings", `List (List.map sighting_json sightings));
       ("near", floats ground.near);
       ("far", floats ground.far);
-      ( "lanes_turn",
-        `Float
-          (Sv_walk.Ground_lanes.turn Sv_walk.Wide_berth.on_line ~rim:0. ~held:0.
-             ground) );
-      ( "berth_turn",
-        `Float (Sv_walk.Wide_berth.turn Sv_walk.Wide_berth.on_line pokemon) );
+      ("lanes_turn", `Float lanes_turn);
+      ("berth_turn", `Float berth_turn);
     ]
 
 let read path =
@@ -87,51 +77,59 @@ let alert_spec () =
   print_endline
     (Yojson.Safe.to_string (Yojson.Safe.Util.member "params" request))
 
+let stick_of j =
+  let open Yojson.Safe.Util in
+  match to_list j with [ x; y ] -> (to_number x, to_number y) | _ -> (0., 0.)
+
+let probes_of j =
+  match Wire.image_probes_of_json j with
+  | Ok (_, p) -> p
+  | Error e ->
+      prerr_endline e;
+      exit 1
+
+(* The Pokémon read on a frame, on the ground along the stick. *)
+let seen_along ~pale ~stick m =
+  (Sv_readers.Meadow_pokemon.sightings m
+  @ if pale then Sv_readers.Meadow_pale_pokemon.sightings m else [])
+  |> List.filter_map Sv_walk.Wide_berth.ground_position
+  |> List.map (Sv_walk.Wide_berth.along ~stick)
+
+let seen_text seen =
+  String.concat " "
+    (List.map
+       (fun (p : Sv_walk.Wide_berth.pokemon) ->
+         Printf.sprintf "%.1f/%+.1f" p.ahead p.side)
+       seen)
+
 (* One frame of a drive: Wide_berth's turn from the line for the Pokémon seen
    along the stick, then Alert_escape's say, its state carried over frames. *)
 let plan_frame alert line =
   let open Yojson.Safe.Util in
   let j = Yojson.Safe.from_string line in
   let t_ms = to_number (member "t_ms" j) in
-  let stick =
-    match to_list (member "stick" j) with
-    | [ x; y ] -> (to_number x, to_number y)
-    | _ -> (0., 0.)
-  in
-  let probes =
-    match Wire.image_probes_of_json j with
-    | Ok (_, p) -> p
-    | Error e ->
-        prerr_endline e;
-        exit 1
-  in
+  let stick = stick_of (member "stick" j) in
+  let probes = probes_of j in
   let m : Effects.measurements = { seq = 1; t_ms; probes } in
   let moving = Float.hypot (fst stick) (snd stick) >= 0.2 in
-  let pokemon =
-    if moving then
-      Sv_readers.Meadow_pokemon.sightings m
-      @ Sv_readers.Meadow_pale_pokemon.sightings m
-      |> List.filter_map Sv_walk.Wide_berth.ground_position
-      |> List.map (Sv_walk.Wide_berth.along ~stick)
-    else []
-  in
+  let pokemon = if moving then seen_along ~pale:true ~stick m else [] in
   let berth = Sv_walk.Wide_berth.turn Sv_walk.Wide_berth.on_line pokemon in
   let marks = Sv_readers.Alert_mark.marks m in
   let alert =
     Sv_walk.Alert_escape.noticed alert ~t_ms ~stick ~held:0. ~off_line:0. marks
   in
   let turn = Sv_walk.Alert_escape.turn alert ~t_ms ~held:0. ~want:berth in
-  print_endline
-    (Yojson.Safe.to_string
-       (`Assoc
-          [
-            ("t_ms", `Float t_ms);
-            ("pokemon", `Int (List.length pokemon));
-            ("marks", `Int (List.length marks));
-            ("berth_turn", `Float berth);
-            ("fleeing", `Bool (Sv_walk.Alert_escape.fleeing alert ~t_ms));
-            ("turn", `Float turn);
-          ]));
+  let fleeing = Sv_walk.Alert_escape.fleeing alert ~t_ms in
+  `Assoc
+    [
+      ("t_ms", `Float t_ms);
+      ("pokemon", `Int (List.length pokemon));
+      ("marks", `Int (List.length marks));
+      ("berth_turn", `Float berth);
+      ("fleeing", `Bool fleeing);
+      ("turn", `Float turn);
+    ]
+  |> Yojson.Safe.to_string |> print_endline;
   alert
 
 let plan path =
@@ -149,20 +147,10 @@ let plan path =
 let replay ?(pale = false) path dt_ms =
   let frame berth (image, probes) =
     let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
-    let seen =
-      (Sv_readers.Meadow_pokemon.sightings m
-      @ if pale then Sv_readers.Meadow_pale_pokemon.sightings m else [])
-      |> List.filter_map Sv_walk.Wide_berth.ground_position
-      |> List.map (Sv_walk.Wide_berth.along ~stick:(0., 1.))
-    in
+    let seen = seen_along ~pale ~stick:(0., 1.) m in
     let berth = Sv_walk.Wide_berth.moved berth ~dt_ms ~deg:0. in
     let berth = Sv_walk.Wide_berth.seen berth seen in
-    Printf.printf "%s\t%s\t%.0f\n" image
-      (String.concat " "
-         (List.map
-            (fun (p : Sv_walk.Wide_berth.pokemon) ->
-              Printf.sprintf "%.1f/%+.1f" p.ahead p.side)
-            seen))
+    Printf.printf "%s\t%s\t%.0f\n" image (seen_text seen)
       (Sv_walk.Wide_berth.turn berth seen);
     berth
   in

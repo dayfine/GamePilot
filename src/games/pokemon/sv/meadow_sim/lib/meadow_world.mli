@@ -24,7 +24,7 @@ type size = { tall : float; wide : float; base : float }
     running. *)
 
 val size : kind -> size
-(** A kind's size, measured on run frames. *)
+(** A kind's size, as run frames show it. *)
 
 type notice = {
   range : float;

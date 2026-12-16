@@ -9,6 +9,7 @@ type t = {
           share that is not grass, 0 to 1, left to right. *)
   far : float array;  (** The row beyond it, to about 2 s. *)
 }
+(** Two rows of cells ahead of the player, the nearer first. *)
 
 val columns : int
 (** How many columns a row has; the middle one is straight ahead. *)
