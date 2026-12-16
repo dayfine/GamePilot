@@ -14,6 +14,11 @@ on:
       - "dev/lint/lint_plan_json.py"
       - "dev/lint/test_lint_plan_json.py"
       - "dev/lint/plan_json_lint_exceptions.conf"
+      - "dev/lint/lint_reader_scenes.py"
+      - "dev/lint/test_lint_reader_scenes.py"
+      - "src/games/**/readers/test/scenes/**"
+      - "src/games/**/readers/test/fixtures/scenes.probes.jsonl"
+      - "src/games/**/readers/test/fixtures/*.shifted.probes.jsonl"
       - "src/**/*.plan.json"
       - "src/**/*.plane.json"
       - "src/**/*.plane.svg"
@@ -44,8 +49,11 @@ jobs:
           python3 -m unittest dev/lib/test_run_diag.py
           python3 -m unittest dev/lib/test_probe_frame.py
           python3 -m unittest dev/lint/test_lint_plan_json.py
+          python3 -m unittest dev/lint/test_lint_reader_scenes.py
       - name: Lint plan JSON list lengths
         run: python3 dev/lint/lint_plan_json.py
+      - name: Lint reader test scenes layout
+        run: python3 dev/lint/lint_reader_scenes.py
       - name: Test the route pace eval (dev/eval/)
         run: python3 -m unittest dev/eval/test_route_pace.py
       - name: Test the HOME dex catch plan (dev/home_dex/)
