@@ -87,3 +87,9 @@ val confirm_counts :
 (** Counts the advance at [confirm_t_ms] on the timeline restarted at
     [open_t_ms] from [start_advance] under [context], and on the chamber
     timeline from [anchor]. *)
+
+val open_time_1pk :
+  In_chamber_reidentifier.anchor -> target_advance:int -> (float, string) result
+(** Daemon clock timestamp in ms of the midpoint of [target_advance] on the
+    [1PK] chamber timeline from [anchor], using the midpoint of its blink-phase
+    window. *)

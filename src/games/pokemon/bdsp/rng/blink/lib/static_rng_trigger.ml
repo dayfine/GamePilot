@@ -6,6 +6,16 @@ module STL = Bdsp_rng.Static_timeline
 module ICR = In_chamber_reidentifier
 module STM = Static_trigger_model
 
+type quiet_anchor = {
+  base_state : Bdsp_rng.Xorshift128.state;
+  anchor_time_ms : float;
+  anchor_advance : int;
+  fitted_tick_seconds : float;
+  npcs : int;
+}
+
+type anchor = Quiet_0pk of quiet_anchor | Chamber_1pk of ICR.anchor
+
 type search_config = {
   tsv : int;
   synchronize_nature : int option;
@@ -21,6 +31,7 @@ type config = {
   timings : SPS.timings;
   white_delay_seconds : float;
   advance_delay : int;
+  opening_advances : int;
   aim_offset_ms : float;
   lease_renew_seconds : float;
   trigger_model : STM.t;
@@ -42,52 +53,74 @@ let ms_per_s = 1000.0
 let min_prep_advances = 10
 let span_extra_events = 10
 
-let default_config ~target ~accept =
+let default_config ~(target : ST.t) ~accept =
+  let tl = target.timeline in
+  let w = tl.white_delay_seconds in
+  let b = SPS.default_timings in
+  let timings =
+    {
+      b with
+      ready_seconds = b.ready_seconds +. w;
+      max_wait_seconds = b.max_wait_seconds +. w;
+    }
+  in
+  let search =
+    {
+      tsv = 0;
+      synchronize_nature = None;
+      min_wait_advances = 20;
+      max_wait_advances = 3000;
+      max_target_advance = None;
+      accept;
+    }
+  in
   {
     target;
-    search =
-      {
-        tsv = 0;
-        synchronize_nature = None;
-        min_wait_advances = 20;
-        max_wait_advances = 3000;
-        max_target_advance = None;
-        accept;
-      };
-    timings = SPS.default_timings;
-    white_delay_seconds = 0.0;
-    advance_delay = 0;
+    search;
+    timings;
+    white_delay_seconds = w;
+    advance_delay = tl.advance_delay;
+    opening_advances = tl.opening_advances;
     aim_offset_ms = 0.0;
     lease_renew_seconds = 30.0;
     trigger_model = STM.Reset;
   }
 
-let timeline_context config (anchor : ICR.anchor) : STL.context =
-  let pokemon_models =
-    match config.target.default_trigger with
-    | ST.Direct_no_pokemon_model -> 0
-    | ST.Timeline_single_confirm -> 1
-  in
+let anchor_fields = function
+  | Quiet_0pk q -> (q.base_state, q.anchor_advance, q.fitted_tick_seconds)
+  | Chamber_1pk a ->
+      (a.base_state, a.advances_to_last_blink, a.fitted_tick_seconds)
+
+let timeline_context config anchor : STL.context =
+  let _, _, tick_seconds = anchor_fields anchor in
+  let tl = config.target.timeline in
   {
-    npcs = 1;
-    pokemon_models;
+    npcs = tl.npcs;
+    pokemon_models = tl.pokemon_models;
     white_delay_seconds = config.white_delay_seconds;
     advance_delay = config.advance_delay;
-    opening_advances = 0;
+    opening_advances = config.opening_advances;
     advances_after_accept = config.target.advances_after_accept;
-    tick_seconds = anchor.fitted_tick_seconds;
+    tick_seconds;
   }
 
 let max_span_for config (context : STL.context) =
-  let max_events =
-    int_of_float (Float.ceil (config.timings.max_wait_seconds *. 2.0))
-    + span_extra_events
+  let active_s =
+    Float.max 0.0
+      (config.timings.max_wait_seconds -. context.white_delay_seconds)
   in
-  context.advance_delay + context.advances_after_accept + max_events
+  let max_events =
+    int_of_float (Float.ceil (active_s *. 2.0)) + span_extra_events
+  in
+  context.opening_advances + context.advance_delay
+  + context.advances_after_accept + max_events
 
 let rec find_start_for_hit config ~context ~min_start ~base_state (hit : SE.hit)
     candidate =
-  let min_span = context.STL.advance_delay + context.advances_after_accept in
+  let min_span =
+    context.STL.opening_advances + context.advance_delay
+    + context.advances_after_accept
+  in
   let max_start = hit.advances - min_span in
   if candidate > max_start then None
   else
@@ -115,88 +148,70 @@ let rec first_reachable config ~context ~min_start ~base_state = function
           Ok (hit, timeline_start_advance, schedule)
       | None -> first_reachable config ~context ~min_start ~base_state rest)
 
-let midpoint_of_event (anchor : ICR.anchor) ~rel_index events =
-  match List.nth_opt events rel_index with
-  | None -> Error "Static_rng_trigger: timeline horizon too short for open"
-  | Some (ev : STL.event) ->
-      let prev_s =
-        if rel_index = 0 then 0.0
-        else (List.nth events (rel_index - 1)).time_seconds
-      in
-      let mid_s = (prev_s +. ev.time_seconds) /. 2.0 in
-      Ok (anchor.anchor_time_ms +. (mid_s *. ms_per_s))
-
-let open_time_1pk (anchor : ICR.anchor) ~target_advance =
-  let rel_index = target_advance - STM.first_chamber_advance anchor in
-  let first_pokemon_blink_seconds =
-    (anchor.next_pokemon_blink_min_seconds
-   +. anchor.next_pokemon_blink_max_seconds)
-    /. 2.0
-  in
-  Result.bind
-    (STM.chamber_events anchor ~first_pokemon_blink_seconds
-       ~duration_seconds:(STM.horizon_seconds anchor ~events:(max 1 rel_index)))
-    (midpoint_of_event anchor ~rel_index)
-
-let open_time_direct (anchor : ICR.anchor) ~target_advance =
+let open_time_clock ~anchor_time_ms ~anchor_advance ~tick_seconds ~npcs
+    ~target_advance =
   let clock : AC.t =
     {
-      anchor_time = anchor.anchor_time_ms /. ms_per_s;
-      anchor_advance = anchor.advances_to_last_blink;
-      tick_seconds = anchor.fitted_tick_seconds;
-      npcs = 1;
+      anchor_time = anchor_time_ms /. ms_per_s;
+      anchor_advance;
+      tick_seconds;
+      npcs;
     }
   in
   Ok (AC.middle_of_advance clock target_advance *. ms_per_s)
 
-let compute_open_t_ms config (anchor : ICR.anchor) ~target_advance =
-  match config.target.default_trigger with
-  | ST.Direct_no_pokemon_model -> open_time_direct anchor ~target_advance
-  | ST.Timeline_single_confirm -> open_time_1pk anchor ~target_advance
+let compute_open_t_ms config anchor ~target_advance =
+  match (anchor, config.target.default_trigger) with
+  | Quiet_0pk q, _ ->
+      open_time_clock ~anchor_time_ms:q.anchor_time_ms
+        ~anchor_advance:q.anchor_advance ~tick_seconds:q.fitted_tick_seconds
+        ~npcs:q.npcs ~target_advance
+  | Chamber_1pk a, ST.Direct_no_pokemon_model ->
+      open_time_clock ~anchor_time_ms:a.anchor_time_ms
+        ~anchor_advance:a.advances_to_last_blink
+        ~tick_seconds:a.fitted_tick_seconds ~npcs:1 ~target_advance
+  | Chamber_1pk a, ST.Timeline_single_confirm ->
+      STM.open_time_1pk a ~target_advance
 
 let ( let* ) = Result.bind
 
-let make_plan ~model ~hit ~timeline_start_advance ~schedule ~open_t_ms
-    ~confirm_t_ms =
-  {
-    hit;
-    timeline_start_advance;
-    schedule;
-    open_t_ms;
-    confirm_t_ms;
-    model;
-    confirm_counts = None;
-  }
-
-let counts_for config anchor (p : plan) =
-  STM.confirm_counts
-    ~context:(timeline_context config anchor)
-    anchor ~start_advance:p.timeline_start_advance ~open_t_ms:p.open_t_ms
-    ~confirm_t_ms:p.confirm_t_ms
+let counts_for config a (p : plan) =
+  let context = timeline_context config (Chamber_1pk a) in
+  STM.confirm_counts ~context a ~start_advance:p.timeline_start_advance
+    ~open_t_ms:p.open_t_ms ~confirm_t_ms:p.confirm_t_ms
 
 let with_counts config anchor (p : plan) =
-  match config.target.default_trigger with
-  | ST.Direct_no_pokemon_model -> Ok p
-  | ST.Timeline_single_confirm ->
-      let* counts = counts_for config anchor p in
-      Ok { p with confirm_counts = Some counts }
+  match (anchor, config.target.default_trigger) with
+  | Chamber_1pk a, ST.Timeline_single_confirm ->
+      Result.map
+        (fun c -> { p with confirm_counts = Some c })
+        (counts_for config a p)
+  | Quiet_0pk _, _ | Chamber_1pk _, ST.Direct_no_pokemon_model -> Ok p
 
 let build_plan config anchor (hit, timeline_start_advance, schedule) =
   let* open_t_ms =
     compute_open_t_ms config anchor ~target_advance:timeline_start_advance
   in
-  let confirm_s = schedule.SPS.confirm_seconds in
   let confirm_t_ms =
-    open_t_ms +. (confirm_s *. ms_per_s) +. config.aim_offset_ms
+    open_t_ms
+    +. (schedule.SPS.confirm_seconds *. ms_per_s)
+    +. config.aim_offset_ms
   in
   with_counts config anchor
-    (make_plan ~model:STM.Reset ~hit ~timeline_start_advance ~schedule
-       ~open_t_ms ~confirm_t_ms)
+    {
+      hit;
+      timeline_start_advance;
+      schedule;
+      open_t_ms;
+      confirm_t_ms;
+      model = STM.Reset;
+      confirm_counts = None;
+    }
 
-let reset_plan config (anchor : ICR.anchor) hits =
+let reset_plan config anchor hits =
+  let base_state, anchor_adv, _ = anchor_fields anchor in
   let context = timeline_context config anchor in
-  let min_start = anchor.advances_to_last_blink + min_prep_advances in
-  let base_state = anchor.base_state in
+  let min_start = anchor_adv + min_prep_advances in
   let* found = first_reachable config ~context ~min_start ~base_state hits in
   build_plan config anchor found
 
@@ -218,47 +233,48 @@ let chamber_schedule config ~start (hit : SE.hit) (c : STM.chamber_confirm) =
     gap_margin_seconds = c.margin_seconds;
   }
 
-let chamber_plan config (anchor : ICR.anchor) hit (c : STM.chamber_confirm) =
+let chamber_plan config (a : ICR.anchor) hit (c : STM.chamber_confirm) =
   let open_s = c.confirm_seconds -. open_lead_seconds config in
-  let* start, _ = STM.chamber_advances_at anchor ~at_seconds:open_s in
-  let at_ms s = anchor.anchor_time_ms +. (s *. ms_per_s) in
+  let* start, _ = STM.chamber_advances_at a ~at_seconds:open_s in
+  let at_ms s = a.anchor_time_ms +. (s *. ms_per_s) in
   let schedule = chamber_schedule config ~start hit c in
-  with_counts config anchor
-    (make_plan ~model:STM.Continuous ~hit ~timeline_start_advance:start
-       ~schedule ~open_t_ms:(at_ms open_s)
-       ~confirm_t_ms:(at_ms c.confirm_seconds))
+  with_counts config (Chamber_1pk a)
+    {
+      hit;
+      timeline_start_advance = start;
+      schedule;
+      open_t_ms = at_ms open_s;
+      confirm_t_ms = at_ms c.confirm_seconds;
+      model = STM.Continuous;
+      confirm_counts = None;
+    }
 
-let chamber_confirm_for config (anchor : ICR.anchor) hit =
-  let prep_s = float_of_int min_prep_advances *. anchor.fitted_tick_seconds in
-  STM.find_chamber_confirm anchor
-    ~advance:(chamber_confirm_advance config hit)
+let chamber_confirm_for config (a : ICR.anchor) (hit : SE.hit) =
+  let prep_s = float_of_int min_prep_advances *. a.fitted_tick_seconds in
+  STM.find_chamber_confirm a
+    ~advance:(hit.advances - config.target.advances_after_chamber_confirm)
     ~guard_seconds:config.timings.guard_seconds
     ~earliest_seconds:(open_lead_seconds config +. prep_s)
 
-let no_chamber_confirm () =
-  Error
-    "Static_rng_trigger: no target advance with a confirm gap both blink phase \
-     ends agree on"
-
-let rec first_chamber_reachable config anchor = function
-  | [] -> no_chamber_confirm ()
+let rec first_chamber_reachable config a = function
+  | [] ->
+      Error
+        "Static_rng_trigger: no target advance with a confirm gap both blink \
+         phase ends agree on"
   | hit :: rest -> (
-      match chamber_confirm_for config anchor hit with
+      match chamber_confirm_for config a hit with
       | Error e -> Error e
-      | Ok (Some c) -> chamber_plan config anchor hit c
-      | Ok None -> first_chamber_reachable config anchor rest)
+      | Ok (Some c) -> chamber_plan config a hit c
+      | Ok None -> first_chamber_reachable config a rest)
 
-let plan config (anchor : ICR.anchor) =
+let plan config anchor =
+  let base_state, anchor_adv, _ = anchor_fields anchor in
   let searcher =
-    SE.searcher anchor.base_state config.target.template ~tsv:config.search.tsv
+    SE.searcher base_state config.target.template ~tsv:config.search.tsv
       ~synchronize_nature:config.search.synchronize_nature
   in
-  let min_advances =
-    anchor.advances_to_last_blink + config.search.min_wait_advances
-  in
-  let wait_max =
-    anchor.advances_to_last_blink + config.search.max_wait_advances
-  in
+  let min_advances = anchor_adv + config.search.min_wait_advances in
+  let wait_max = anchor_adv + config.search.max_wait_advances in
   let max_advances =
     Option.fold ~none:wait_max ~some:(min wait_max)
       config.search.max_target_advance
@@ -266,18 +282,13 @@ let plan config (anchor : ICR.anchor) =
   let hits =
     SE.scan searcher ~min_advances ~max_advances ~accept:config.search.accept
   in
-  match (config.trigger_model, config.target.default_trigger) with
-  | STM.Continuous, ST.Timeline_single_confirm ->
-      first_chamber_reachable config anchor hits
-  | STM.Reset, _ | STM.Continuous, ST.Direct_no_pokemon_model ->
-      reset_plan config anchor hits
+  match (anchor, config.trigger_model, config.target.default_trigger) with
+  | Chamber_1pk a, STM.Continuous, ST.Timeline_single_confirm ->
+      first_chamber_reachable config a hits
+  | _ -> reset_plan config anchor hits
 
 let execute_plan ~log config (p : plan) =
-  let open_press =
-    match config.target.default_trigger with
-    | ST.Direct_no_pokemon_model -> false
-    | ST.Timeline_single_confirm -> true
-  in
+  let open_press = config.target.default_trigger = ST.Timeline_single_confirm in
   let batch_done =
     Static_trigger_press.fire ~log
       ~lease_renew_ms:(config.lease_renew_seconds *. ms_per_s)
