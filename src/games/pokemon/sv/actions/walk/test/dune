@@ -233,3 +233,8 @@
  (name test_alert_escape)
  (modules test_alert_escape)
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
+
+(test
+ (name test_wide_berth)
+ (modules test_wide_berth)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
