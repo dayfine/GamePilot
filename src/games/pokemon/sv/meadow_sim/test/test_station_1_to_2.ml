@@ -227,11 +227,14 @@ let run_suite ~label ~with_herd seeds =
   in
   Printf.printf
     "station 1 -> 2 (%s, %d seeds): arrived %d/%d (<= %.1f s), fell %d, wedged \
-     %d, battles %.2f/run, miss med %.1f s p90 %.1f s\n"
+     %d, battles %.2f/run, miss med %.1f s p90 %.1f s\n\
+    \  nav: %s\n"
     label seeds (n arrived) seeds s2_reach
     (n (fun o -> Option.is_some o.fell))
     (n (fun o -> o.wedged_ms >= 1000.))
-    battles med p90;
+    battles med p90
+    (Sv_meadow_sim.Nav_metrics.summary_text
+       (List.map (fun (o : Run.outcome) -> o.metrics) outcomes));
   outcomes
 
 let test_station_1_to_2 _ =

@@ -137,6 +137,8 @@ type t = {
   mutable wedged_ms : float;
   mutable friend_ms : float;  (** time pressed against a trailing friend *)
   mutable trace : vec list;  (** the player's places, newest first *)
+  mutable samples : Nav_metrics.sample list;
+      (** per-step places and durations, newest first *)
   speed : float;
   cam : camera;
   tilt : vec;  (** the ground's rise for each second of running east, north *)

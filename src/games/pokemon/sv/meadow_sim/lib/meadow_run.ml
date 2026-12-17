@@ -32,6 +32,7 @@ type outcome = {
   false_sightings : int;
   steering : Meadow_steering.t;
   ran_ms : float;
+  metrics : Nav_metrics.t;
 }
 
 open Meadow_run_state
@@ -315,6 +316,8 @@ let outcome r failure =
     false_sightings = r.false_sightings;
     steering = r.steer;
     ran_ms = world.t_ms -. (flee_ms *. float_of_int (List.length r.battles));
+    metrics =
+      Nav_metrics.of_samples ~start:{ x = 0.; y = 0. } (List.rev world.samples);
   }
 
 let play world ~avoid ?lag_frames ?noise ?fled_camera ?reaim ?curious ?edges

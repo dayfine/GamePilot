@@ -35,6 +35,8 @@ type outcome = {
   false_sightings : int;  (** sightings of a friend, an item or a stray *)
   steering : Meadow_steering.t;
   ran_ms : float;  (** the walk's time, battles' fleeing left out *)
+  metrics : Nav_metrics.t;
+      (** trajectory smoothness, pause time, and effective velocity *)
 }
 (** How a run went. *)
 

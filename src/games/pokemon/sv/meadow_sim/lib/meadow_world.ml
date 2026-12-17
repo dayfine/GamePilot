@@ -116,6 +116,7 @@ type t = {
   mutable wedged_ms : float;
   mutable friend_ms : float;
   mutable trace : vec list;
+  mutable samples : Nav_metrics.sample list;
   speed : float;
   cam : camera;
   tilt : vec;  (** the ground's rise for each second of running east, north *)
@@ -137,6 +138,7 @@ let make ?(cam = fitted) ?(speed = 1.) ?(camera = 0.)
     wedged_ms = 0.;
     friend_ms = 0.;
     trace = [];
+    samples = [];
     speed;
     cam;
     tilt;
@@ -363,6 +365,7 @@ let step w ~left ~right:(rx, _) ~dt_ms =
   w.camera <- w.camera +. (rx *. w.cam.turn_deg_per_ms *. w.turn_gain *. dt_ms);
   move_player w ~left ~dt_ms;
   w.trace <- w.player :: w.trace;
+  w.samples <- { Nav_metrics.at = w.player; dt_ms } :: w.samples;
   List.iter (move_thing w ~dt_ms) w.things
 
 let wild thing = match thing.kind with Herd | Pale -> true | _ -> false

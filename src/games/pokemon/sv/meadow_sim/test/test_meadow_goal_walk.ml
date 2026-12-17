@@ -612,6 +612,11 @@ let test_crowd _ =
     (per (fun r -> r.escapes) pushed)
     (per (fun r -> r.noticed) quiet)
     (per (fun r -> r.noticed) pushed);
+  Printf.printf "  nav (no battle): %s\n  nav (battle push): %s\n"
+    (Sv_meadow_sim.Nav_metrics.summary_text
+       (List.map (fun r -> r.o.metrics) quiet))
+    (Sv_meadow_sim.Nav_metrics.summary_text
+       (List.map (fun r -> r.o.metrics) pushed));
   cause_table "no battle" quiet;
   cause_table "battle push" pushed
 
