@@ -13,15 +13,17 @@ and design in [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoida
 - Route: the user's simplified plane route `station-1-to-2-simple` (#1792): door → past the
   slab → the grey rock under the big tree, with an item's red beam on the rock's right →
   one long leg to Station 2. "Doesn't need to literally be 3 straight lines."
-- Simulator, plan 99.57 (goal walk), 50 seeds: 50/50 with no battle, 40/50 with a battle
-  push. The bar is 45/50 (90%). These numbers are not yet realistic (issue S1).
+- Realistic simulator (corrected plane, rocks block, true tap rate, late readings), 50 seeds:
+  99.57 arrives 3/50 with no battle and 5/50 with a battle push; 99.58 (new route points)
+  23/50 and 15/50. The bar is 45/50 (90%). The old 50/50 came from a simulator that took the
+  map as true.
 - Console, plan 99.57: 0 of 3 arrived (rock face, battles near the door, too far right).
 
 ## Open issues
 
 | # | Issue | Evidence | Status |
 |---|---|---|---|
-| S1 | The simulator does not reproduce the console: it takes the map's leg angles as true, rocks do not block movement, taps turn as the walk assumes | sim 50/50 without battles while console 0/3 | building: sim must reproduce 99.57 runs 1 and 4 and 99.47's arrivals before any rate counts |
+| S1 | The simulator must reproduce the console before its rates count | on the corrected plane with blocking rocks and real tap and lag: 99.47 arrives 48/50, 99.57 run 4 ends right 44/50, 99.56's old rule swings; 99.57 run 1's long wedge does not reproduce (rock pile placed only to ±9 s, flee detour not in the scene) | 3 of 4; run 1 being added |
 | H1 | The plane's angles were too small and the focal length wrong. From recorded full circles (view back at its start): taps turn 0.088°/ms, the focal length is 1260 px at 1920 wide (the code used 367 at 640 and 1400 at 1920), and the plane's bearings need ×1.15 | 99.47's sticks on the corrected plane come within 0.4–0.6 s of the spot (3.5–4.3 s before); 99.57 run 4 ends 5.7 s right of it | settled; corrected plane `area-zero-station-1-to-2-scaled` on `sv-goal-walk-heading`; next: one focal constant in the code, simulator on the new plane |
 | H4 | Per-leg heading shots from 99.47 run 2 fail their held-out gate: 99.47 run 4 logged frames in bursts (4.9 s gap), 99.47 never ran the past-slab → rim-boulder leg, and the last leg has no usable shot | `dev/sv/heading_refs.py` on `sv-goal-walk-heading` | parked until H1 |
 | H2 | 99.57 run 4 went 25–30° right of the drive on the past-slab → rim-boulder leg | frame match against the drive, stick angle subtracted | waits on H1 |
@@ -100,3 +102,4 @@ and design in [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoida
 | 99.55 | stop on parked-pose reference shots | 0 of 3 (stall, never matched, fell) |
 | 99.56 | steer by reference shots | swung ±20°, stopped |
 | 99.57 | goal walk along plane route points | 0 of 3 (rock face; battles at the door; too far right) |
+| 99.58 | 99.57 on the corrected plane, one focal length | running (sim: 23/50 without battles) |
