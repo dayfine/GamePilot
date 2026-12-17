@@ -34,8 +34,10 @@ and design in [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoida
 | A2 | The "!" escape turn is uncapped and ignores rocks | run 4 ran +21° at 29.9 s | building: cap at 45°, turn away from hazards |
 | A3 | Ledges and drops: the walk fell off the rim | 99.55 run 3 | reader built (`Ground_ahead`, #1804); wiring pending |
 | P1 | Some Pokémon are missed: the one on our line in 99.32 was never boxed | sightings replay | reader tuned; flyers and shade remain weak |
-| N1 | The approach pictures for the rock spot are too narrow: a run that ended at the big tree did not match any of them on a 45° look-round | 99.58 run 1 | open |
-| N2 | The friends walking with us block the path, and the simulator has no friends | 99.58 run 2 ended pressed against them | open |
+| N1 | The approach pictures for the rock spot are too narrow: a run that ended at the big tree did not match any of them on a 45° look-round | 99.58 run 1 | building: wider pictures, gated on run 1's end pose |
+| S2 | The simulator's perception is too generous: landmarks seen at any range, spot pictures holding from 4–12 s away, and no Pokémon in no-battle runs | 99.58 console 0/3 against sim 29/50; run 3 saw fewer than 2 landmarks in both fixes | building: measured visibility per picture; Pokémon and friends in every sim run |
+| A4 | The "!" escape turned 55–90° on the console (no cap yet) | 99.58 runs 1 and 2 | building: cap 45°, away from hazards |
+| N2 | The friends walking with us block the path, and the simulator has no friends | 99.58 run 2 ended pressed against them | building: friends follow in the sim; the walk steps around them |
 | R1 | A second daemon starts about 1 s after each run on the same run folder and empties `wire.jsonl` | blank input logs on 99.55 runs | open |
 
 ## Lessons
