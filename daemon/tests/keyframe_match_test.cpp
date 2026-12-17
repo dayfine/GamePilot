@@ -42,6 +42,14 @@ cv::Mat make_scene(int seed) {
   return img;
 }
 
+cv::Mat make_noise_scene(int seed) {
+  cv::Mat img(360, 640, CV_8UC3);
+  cv::RNG rng(static_cast<std::uint64_t>(seed));
+  rng.fill(img, cv::RNG::UNIFORM, 20, 235);
+  cv::GaussianBlur(img, img, cv::Size(9, 9), 2.0);
+  return img;
+}
+
 std::string upload_mat(TemplateStore& templates, const cv::Mat& img) {
   std::vector<unsigned char> png;
   CHECK(cv::imencode(".png", img, png));
@@ -73,16 +81,16 @@ KeyframeMatch match_frame(FrameProbe& probe, const cv::Mat& frame) {
 
 void check_shifted_and_scaled() {
   const cv::Mat ref_a = make_scene(101);
-  const cv::Mat ref_b = make_scene(202);
+  const cv::Mat ref_b = make_noise_scene(202);
   TemplateStore templates;
   FrameProbe probe =
       map_probe(make_probe(templates, ref_a, ref_b), templates, Viewport{}, 640,
                 360);
 
-  // Translate ref_a right by 48 px (+0.075 of width) and scale by 1.10.
-  const cv::Mat warp =
-      (cv::Mat_<double>(2, 3) << 1.10, 0.0, 48.0 - 0.10 * 320.0, 0.0, 1.10,
-       -0.10 * 180.0);
+  // Warp ref_a right by 48 px and scale by 1.10 around its centre; the probe
+  // fits frame -> reference, so scale is 1 / 1.10 and dx is -(48 / 1.10) / 640.
+  const cv::Matx23d warp(1.10, 0.0, 48.0 - 0.10 * 320.0, 0.0, 1.10,
+                         -0.10 * 180.0);
   cv::Mat shifted;
   cv::warpAffine(ref_a, shifted, warp, ref_a.size(), cv::INTER_LINEAR,
                  cv::BORDER_CONSTANT, cv::Scalar(40, 50, 45));
@@ -90,8 +98,9 @@ void check_shifted_and_scaled() {
   const KeyframeMatch m = match_frame(probe, shifted);
   if (m.hits.size() == 2) {
     CHECK(m.hits[0].inliers >= 30);
-    CHECK(std::abs(m.hits[0].scale - 1.10) < 0.05);
-    CHECK(std::abs(m.hits[0].dx - (48.0 / 640.0)) < 0.03);
+    CHECK(std::abs(m.hits[0].scale - (1.0 / 1.10)) < 0.05);
+    CHECK(std::abs(m.hits[0].dx - (-(48.0 / 1.10) / 640.0)) < 0.03);
+    CHECK(std::abs(m.hits[0].dy) < 0.03);
     CHECK(m.hits[1].inliers < 10);
   }
 }
