@@ -30,8 +30,26 @@ let number_or ~where ~default key obj =
       | Some f -> Ok f
       | None -> F.error "%s%s must be a number." where key)
 
+let number_opt ~where key obj =
+  match F.find key obj with
+  | None -> Ok None
+  | Some v -> (
+      match num v with
+      | Some f -> Ok (Some f)
+      | None -> F.error "%s%s must be a number." where key)
+
 let landmark_fields =
-  [ "id"; "at"; "error"; "at_deg"; "image"; "min_inliers"; "scale" ]
+  [
+    "id";
+    "at";
+    "error";
+    "at_deg";
+    "range_s";
+    "range_sd";
+    "image";
+    "min_inliers";
+    "scale";
+  ]
 
 let picture_fields = [ "image"; "min_inliers"; "scale" ]
 
@@ -41,11 +59,13 @@ let landmark ~where obj : (R.landmark, string) result =
   let* at = point ~where "at" obj in
   let* error = number_or ~where ~default:0. "error" obj in
   let* at_deg = number_or ~where ~default:0. "at_deg" obj in
+  let* range_s = number_opt ~where "range_s" obj in
+  let* range_sd = number_opt ~where "range_sd" obj in
   let+ reference =
     Keyframe_decode.reference ~where
       (List.filter (fun (k, _) -> List.mem k picture_fields) obj)
   in
-  { R.id; at; error; reference; at_deg }
+  { R.id; at; error; reference; at_deg; range_s; range_sd }
 
 let approach ~where obj : (R.approach, string) result =
   let* () = known ~where [ "look"; "keyframe"; "walk_in_ms" ] obj in

@@ -6,6 +6,8 @@ type landmark = {
   error : float;
   reference : Keyframe_gate.reference;
   at_deg : float;
+  range_s : float option;
+  range_sd : float option;
 }
 
 type approach = {

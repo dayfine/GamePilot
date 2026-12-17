@@ -63,8 +63,8 @@ val seen : t -> pokemon list -> t
     remembered, to be held for a second after the last frame that asked it. *)
 
 val turn : t -> pokemon list -> float
-(** Turn to hold now: nearest to the line that clears all tracked Pokémon over
-    2 s and stays off known hazards; with none seen, pursues the line
+(** Turn to hold now: nearest to the line that clears all tracked Pokémon over 2
+    s and stays off known hazards; with none seen, pursues the line
     ({!Walk_pose.to_line}) or holds along it. *)
 
 val to_line : t -> float

@@ -155,6 +155,8 @@ type goal_landmark = Sv_rules.Goal_route.landmark = {
   error : float;
   reference : keyframe_reference;
   at_deg : float;
+  range_s : float option;
+  range_sd : float option;
 }
 [@@deriving show]
 

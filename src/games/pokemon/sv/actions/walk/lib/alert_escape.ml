@@ -52,7 +52,7 @@ let clamp deg = Float.max (-.max_turn_deg) (Float.min max_turn_deg deg)
 
 (* A turn past the mark's other side, capped, must still leave it this far off
    the way ahead to count as a run from it. *)
-let least_clear_deg = 30.
+let least_clear_deg = 35.
 
 (* How a run's two sides are judged: the room each keeps from the plane's
    hazards (not negative: 1 s kept), and the turn the walk would rather hold

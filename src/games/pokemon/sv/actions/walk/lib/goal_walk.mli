@@ -34,9 +34,12 @@ type game_steps = {
       (** Run with the left stick forward for the straight's [hold_ms], dodging.
       *)
   fix_place :
-    prior:Sv_rules.Goal_route.point -> radius:float -> Landmark_fix.fix option;
+    heading_prior:(float * float) option ->
+    prior:Sv_rules.Goal_route.point ->
+    radius:float ->
+    Landmark_fix.fix option;
       (** Look round and fix the place from the landmarks near [prior]. *)
-  approach : unit -> (unit, Engine_run.Failure.cause) result;
+  approach : pose -> (unit, Engine_run.Failure.cause) result;
       (** Past the goal: find the spot's key frames and walk in. *)
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;

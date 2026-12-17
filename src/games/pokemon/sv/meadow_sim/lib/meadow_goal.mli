@@ -17,6 +17,8 @@ type sight = {
   false_deg : float option;
       (** where a false match reads the landmark, right of the camera; [None]:
           anywhere in view *)
+  range_rel_sd : float;
+      (** relative standard deviation of scale-derived range *)
 }
 (** How a landmark's picture matches on the console's frames. *)
 
@@ -35,10 +37,7 @@ type landmark = {
 (** A landmark the walk may read. *)
 
 val read_for_test :
-  Meadow_world.t ->
-  landmark list ->
-  unit ->
-  (Sv_rules.Goal_route.landmark * float) list
+  Meadow_world.t -> landmark list -> unit -> Sv_walk.Landmark_fix.sighting list
 (** The landmarks in view now, each at its bearing right of the camera. *)
 
 val play :

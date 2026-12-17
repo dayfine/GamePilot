@@ -15,6 +15,10 @@ type landmark = {
   at_deg : float;
       (** where the landmark stands in its picture, degrees right of the
           picture's middle *)
+  range_s : float option;
+      (** reference distance at scale 1.0, seconds of running *)
+  range_sd : float option;
+      (** range uncertainty from fit scale, seconds of running *)
 }
 (** A far landmark whose bearing places the walk. *)
 
@@ -65,7 +69,7 @@ val bearing : point -> point -> float
 (** The heading from the first point to the second, degrees clockwise from y. *)
 
 val wrap : float -> float
-(** An angle brought into [(-180, 180]]. *)
+(** An angle brought into (-180, 180\]. *)
 
 val length : t -> float
 (** The straight distance through [via] to [goal], seconds of running. *)

@@ -122,6 +122,8 @@ let measured_sight (l : R.landmark) : Goal.sight =
     hit_rate = j |> member "hit_rate" |> to_number;
     false_rate = j |> member "false_rate" |> to_number;
     false_deg = j |> member "false_deg" |> to_number_option;
+    range_rel_sd =
+      (match j |> member "range_rel_sd" with `Null -> 0.12 | v -> to_number v);
   }
 
 let generous_sight (_ : R.landmark) = Goal.any_range

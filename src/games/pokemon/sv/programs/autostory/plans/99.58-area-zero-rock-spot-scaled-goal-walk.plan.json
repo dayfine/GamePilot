@@ -95,10 +95,10 @@
               [-1.71, 8.53],
               [-4.28, 11.4],
               [-9.46, 13.65],
-              [-13.84, 13.37],
-              [-18.9, 19.7]
+              [-14.2, 16.2],
+              [-18.0, 20.0]
             ],
-            "to": [-26.0, 19.2],
+            "to": [-23.5, 20.0],
             "within": 1.0,
             "hazards": [
               {
@@ -177,6 +177,8 @@
                 "at": [-24.46, 16.94],
                 "error": 0.8,
                 "at_deg": -5.6,
+                "range_s": 17.3,
+                "range_sd": 2.0,
                 "image": "area-zero-big-tree-frame.png",
                 "min_inliers": 40,
                 "scale": [0.3, 3.0]
@@ -186,6 +188,8 @@
                 "at": [-45.2, 19.06],
                 "error": 6.0,
                 "at_deg": 9.9,
+                "range_s": 37.8,
+                "range_sd": 2.5,
                 "image": "area-zero-ledge-tree-frame-near.png",
                 "min_inliers": 12,
                 "scale": [0.3, 3.0]
@@ -195,6 +199,8 @@
                 "at": [-45.2, 19.06],
                 "error": 6.0,
                 "at_deg": -11.9,
+                "range_s": 40.8,
+                "range_sd": 2.5,
                 "image": "area-zero-ledge-tree-frame-far.png",
                 "min_inliers": 12,
                 "scale": [0.3, 3.0]
@@ -204,49 +210,67 @@
                 "at": [-65.77, 7.1],
                 "error": 5.9,
                 "at_deg": -31.7,
+                "range_s": 51.7,
+                "range_sd": 1.5,
                 "image": "area-zero-stone-arch-frame.png",
                 "min_inliers": 12,
+                "scale": [0.3, 3.0]
+              },
+              {
+                "id": "south-waterfall",
+                "at": [-38.3, -17.5],
+                "error": 5.0,
+                "at_deg": 14.3,
+                "range_s": 42.5,
+                "range_sd": 2.5,
+                "image": "area-zero-south-waterfall-frame.png",
+                "min_inliers": 15,
+                "scale": [0.3, 3.0]
+              },
+              {
+                "id": "rock-spot-big-tree",
+                "at": [-25.99, 19.2],
+                "error": 1.0,
+                "at_deg": -0.5,
+                "range_s": 2.74,
+                "range_sd": 1.3,
+                "image": "area-zero-rock-spot-big-tree-frame.png",
+                "min_inliers": 15,
+                "scale": [0.3, 3.0]
+              },
+              {
+                "id": "north-cliff",
+                "at": [-35.0, 42.0],
+                "error": 4.0,
+                "at_deg": -4.6,
+                "range_s": 24.8,
+                "range_sd": 2.6,
+                "image": "area-zero-north-cliff-frame.png",
+                "min_inliers": 15,
                 "scale": [0.3, 3.0]
               }
             ],
             "approach": {
               "look": [
                 {
-                  "image": "area-zero-rock-spot-ref-near.png",
-                  "min_inliers": 35,
-                  "scale": [0.9, 1.35],
-                  "yaw_deg": [-30, -12]
-                },
-                {
-                  "image": "area-zero-rock-spot-ref-far.png",
-                  "min_inliers": 25,
-                  "scale": [0.85, 1.2],
-                  "yaw_deg": [-5, 20]
-                },
-                {
-                  "image": "area-zero-rock-spot-approach-1s.png",
-                  "min_inliers": 30
-                },
-                {
-                  "image": "area-zero-rock-spot-approach-4s.png",
-                  "min_inliers": 30
+                  "image": "area-zero-rock-spot-big-tree-frame.png",
+                  "min_inliers": 15,
+                  "scale": [0.5, 2.0],
+                  "yaw_deg": [-15, 15]
                 }
               ],
               "keyframe": {
                 "references": [
                   {
-                    "image": "area-zero-rock-spot-ref-near.png",
-                    "min_inliers": 40
-                  },
-                  {
-                    "image": "area-zero-rock-spot-ref-far.png",
-                    "min_inliers": 30,
-                    "scale": [0.85, 1.15]
+                    "image": "area-zero-rock-spot-big-tree-frame.png",
+                    "min_inliers": 20,
+                    "scale": [0.5, 1.03],
+                    "yaw_deg": [-25, 25]
                   }
                 ],
                 "frames": 2
               },
-              "walk_in_ms": 4000
+              "walk_in_ms": 5000
             }
           }
         }

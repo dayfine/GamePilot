@@ -11,8 +11,12 @@ type straight_end =
 type game_steps = {
   turn_camera : deg:float -> unit;
   run_straight : straight -> (straight_end, Engine_run.Failure.cause) result;
-  fix_place : prior:R.point -> radius:float -> Landmark_fix.fix option;
-  approach : unit -> (unit, Engine_run.Failure.cause) result;
+  fix_place :
+    heading_prior:(float * float) option ->
+    prior:R.point ->
+    radius:float ->
+    Landmark_fix.fix option;
+  approach : pose -> (unit, Engine_run.Failure.cause) result;
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;
 }
@@ -78,7 +82,10 @@ let too_many_battles steps =
 let after_flee steps (w : walk) target ~ran_ms =
   let believed = ran_along w.pose target ~ran_ms in
   let pose =
-    match steps.fix_place ~prior:(point_of believed) ~radius:fled_radius with
+    match
+      steps.fix_place ~heading_prior:None ~prior:(point_of believed)
+        ~radius:fled_radius
+    with
     | Some f -> ({ x = f.x; y = f.y; heading = f.heading }, drifts.fixed)
     | None ->
         steps.log
@@ -135,6 +142,9 @@ let ended_at (p : pose) (target : R.point) = function
    landmarks' range: at the goal the near ones place the walk again. *)
 let recheck_radius = 3.
 
+(* Heading spread accumulated over a battle-free walk before recheck. *)
+let recheck_heading_sd = 8.
+
 let after_ran_out steps w target ~hold_ms at =
   let pose = ended_at w.pose target at in
   let away = R.distance (point_of pose) target in
@@ -152,7 +162,8 @@ let after_ran_out steps w target ~hold_ms at =
   }
 
 let rec walk_to steps (g : R.t) (w : walk) = function
-  | [] when w.doubt -> recheck steps g { w with doubt = false }
+  | [ target ] when w.doubt && w.spent_ms > 0. ->
+      recheck steps g { w with doubt = false } target
   | [] -> Ok w
   | target :: rest ->
       let d = R.distance (point_of w.pose) target in
@@ -179,15 +190,21 @@ and straight steps g w target rest ~d =
   | Fled { ran_ms } ->
       walk_to steps g (after_flee steps w target ~ran_ms) (target :: rest)
 
-and recheck steps g w =
-  match steps.fix_place ~prior:(point_of w.pose) ~radius:recheck_radius with
+and recheck steps g w target =
+  let heading_prior =
+    if w.battles = 0 then Some (w.pose.heading, recheck_heading_sd) else None
+  in
+  match
+    steps.fix_place ~heading_prior ~prior:(point_of w.pose)
+      ~radius:recheck_radius
+  with
   | Some f ->
       let pose = { x = f.x; y = f.y; heading = f.heading } in
       steps.log
-        (Printf.sprintf "goal walk: checked again at the goal, (%.1f, %.1f)."
-           f.x f.y);
-      walk_to steps g { w with pose } [ g.goal ]
-  | None -> Ok w
+        (Printf.sprintf "goal walk: checked before final leg, (%.1f, %.1f)." f.x
+           f.y);
+      walk_to steps g { w with pose } [ target ]
+  | None -> walk_to steps g w [ target ]
 
 (* Every walk checks its place at the goal, battle or not: over 99.58's 38 s
    the straights' heading errors leave the walk 1.5 to 3 s off the spot in the
@@ -209,5 +226,5 @@ let run steps (g : R.t) =
        "goal walk: at the goal as reckoned, (%.1f, %.1f), %.1f s running, %d \
         battle(s)."
        w.pose.x w.pose.y (w.spent_ms /. ms_per_s) w.battles);
-  let* () = steps.approach () in
+  let* () = steps.approach w.pose in
   Ok w.pose

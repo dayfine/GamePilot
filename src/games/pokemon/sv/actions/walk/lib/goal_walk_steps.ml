@@ -65,17 +65,25 @@ let landmark_gate (g : R.t) =
   }
 
 let half_turn_deg = 180.
+let ms_per_s = 1000.
 let radians_per_degree = Float.pi /. half_turn_deg
 
 (* The landmark at [at_deg] in a full-frame picture lands, in the frame, at its
    place there less the fit's shift, over its scale: (u - dx) / scale. *)
-let bearing ((l : R.landmark), (h : G.hit)) =
+let bearing ((l : R.landmark), (h : G.hit)) : Landmark_fix.sighting option =
   if not (G.reference_holds l.reference h) then None
-  else if h.scale <= 0. then Some (l, l.at_deg -. G.yaw_deg h)
+  else if h.scale <= 0. then
+    Some { landmark = l; bearing_deg = l.at_deg -. G.yaw_deg h; range_s = None }
   else
     let u = Float.tan (l.at_deg *. radians_per_degree) in
     let v = (u -. (h.dx /. G.focal_widths)) /. h.scale in
-    Some (l, Float.atan v /. radians_per_degree)
+    let range_s = Option.map (fun r -> r *. h.scale) l.range_s in
+    Some
+      {
+        landmark = l;
+        bearing_deg = Float.atan v /. radians_per_degree;
+        range_s;
+      }
 
 (* The landmarks whose pictures hold, each at its bearing right of the
    camera. *)
@@ -90,10 +98,10 @@ let read_landmarks steps (g : R.t) () =
       List.filter_map bearing (List.combine g.landmarks hits)
   | _ -> []
 
-let fix_place steps ~name (g : R.t) ~prior ~radius =
+let fix_place steps ~name (g : R.t) ~heading_prior ~prior ~radius =
   if g.landmarks = [] then None
   else
-    Landmark_fix.look_round
+    Landmark_fix.look_round ?heading_prior
       {
         turn = turn_camera steps;
         read = read_landmarks steps g;
@@ -101,27 +109,55 @@ let fix_place steps ~name (g : R.t) ~prior ~radius =
       }
       ~prior ~radius
 
-let walk_in steps ~name ~by ~until ~wild ~hold_ms =
-  Result.map ignore
+let advance_pose (cur : Goal_walk.pose) ~hold_ms = function
+  | Goal_walk.Ran_out (Some (along, across)) ->
+      let h = cur.heading *. radians_per_degree in
+      {
+        cur with
+        x = cur.x +. (along *. sin h) +. (across *. cos h);
+        y = cur.y +. (along *. cos h) -. (across *. sin h);
+      }
+  | Goal_walk.Ran_out None ->
+      let h = cur.heading *. radians_per_degree in
+      let s = float_of_int hold_ms /. ms_per_s in
+      { cur with x = cur.x +. (s *. sin h); y = cur.y +. (s *. cos h) }
+  | Goal_walk.Fled _ | Goal_walk.Stopped -> cur
+
+let approach_walk_in steps ~name ~by ~until ~wild (g : R.t)
+    (pose : Goal_walk.pose ref) ~hold_ms =
+  let cur = !pose in
+  let hazards =
+    Plane_hazards.in_frame g.hazards ~from:{ R.x = cur.x; y = cur.y }
+      ~heading:cur.heading
+  in
+  Result.map
+    (fun ended -> pose := advance_pose cur ~hold_ms ended)
     (run_straight steps ~name ~by ~until ~wild
-       { hold_ms; hazards = Plane_hazards.none; goal_side = 0. })
+       { hold_ms; hazards; goal_side = 0. })
 
-let approach_steps steps ~name ~by ~until ~wild (a : R.approach) :
-    Goal_approach.game_steps =
-  {
-    read_hits = fresh_hits steps { G.references = a.look; frames = 1 };
-    read_gate = fresh_hits steps { a.gate with frames = 1 };
-    turn = turn_camera steps;
-    walk_in = walk_in steps ~name ~by ~until ~wild;
-    failed = W.failed ~name;
-    log = W.log steps ~name;
-  }
+let run_approach steps ~name ~by ~until ~wild (g : R.t) (a : R.approach)
+    (p : Goal_walk.pose) =
+  let pose = ref p in
+  let turn ~deg =
+    turn_camera steps ~deg;
+    pose := { !pose with heading = R.wrap (!pose.heading +. deg) }
+  in
+  let s : Goal_approach.game_steps =
+    {
+      read_hits = fresh_hits steps { G.references = a.look; frames = 1 };
+      read_gate = fresh_hits steps { a.gate with frames = 1 };
+      turn;
+      walk_in = approach_walk_in steps ~name ~by ~until ~wild g pose;
+      failed = W.failed ~name;
+      log = W.log steps ~name;
+    }
+  in
+  Goal_approach.run s a
 
-let approach steps ~name ~by ~until ~wild (g : R.t) () =
+let approach steps ~name ~by ~until ~wild (g : R.t) (p : Goal_walk.pose) =
   match g.approach with
   | None -> Ok ()
-  | Some a ->
-      Goal_approach.run (approach_steps steps ~name ~by ~until ~wild a) a
+  | Some a -> run_approach steps ~name ~by ~until ~wild g a p
 
 let make steps ~name ~by ~until ~wild g : Goal_walk.game_steps =
   {

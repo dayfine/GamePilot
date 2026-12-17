@@ -1,6 +1,17 @@
 module R = Sv_rules.Goal_route
 
-type bearing = { at : R.point; deg : float; sd : float }
+type bearing = {
+  at : R.point;
+  deg : float;
+  sd : float;
+  range : (float * float) option;
+}
+
+type sighting = {
+  landmark : R.landmark;
+  bearing_deg : float;
+  range_s : float option;
+}
 
 type fix = {
   x : float;
@@ -18,32 +29,109 @@ let degrees r = r *. half_turn /. Float.pi
 let coarse = 0.25
 let fine = 0.05
 
-(* The heading that best lines the bearings up from [p]: their offsets'
-   weighted circular mean. *)
-let offset p bs =
-  let s, c =
+(* Cauchy robust scale (z-score): keeps small residuals quadratic while
+   limiting single false SIFT matches so they cannot pull the fix away. *)
+let robust_z = 3.5
+let robust_z2 = robust_z *. robust_z
+
+let robust_loss z =
+  let z2 = z *. z in
+  z2 /. (1. +. (z2 /. robust_z2))
+
+let robust_weight z = 1. /. (1. +. (z *. z /. robust_z2))
+
+let add_angle (s, c) w deg =
+  let o = radians deg in
+  (s +. (w *. sin o), c +. (w *. cos o))
+
+let weighted_offset ?heading_prior p bs ~weight_of =
+  let acc =
     List.fold_left
-      (fun (s, c) b ->
-        let w = 1. /. (b.sd *. b.sd) in
-        let o = radians (R.bearing p b.at -. b.deg) in
-        (s +. (w *. sin o), c +. (w *. cos o)))
+      (fun acc b ->
+        let o = R.bearing p b.at -. b.deg in
+        add_angle acc (weight_of b o) o)
       (0., 0.) bs
+  in
+  let s, c =
+    match heading_prior with
+    | Some (hp, hsd) -> add_angle acc (1. /. (hsd *. hsd)) hp
+    | None -> acc
   in
   degrees (Float.atan2 s c)
 
-let residuals p bs heading =
-  List.map (fun b -> (R.wrap (R.bearing p b.at -. b.deg -. heading), b.sd)) bs
-
-let cost ~prior ~spread p bs =
-  let heading = offset p bs in
-  let fit =
+let heading_loss ?heading_prior p bs h =
+  let b_loss =
     List.fold_left
-      (fun acc (r, sd) -> acc +. ((r /. sd) ** 2.))
-      0. (residuals p bs heading)
+      (fun acc b ->
+        let r = R.wrap (R.bearing p b.at -. b.deg -. h) in
+        acc +. robust_loss (r /. b.sd))
+      0. bs
   in
-  (fit +. ((R.distance p prior /. spread) ** 2.), heading)
+  match heading_prior with
+  | Some (hp, hsd) -> b_loss +. ((R.wrap (h -. hp) /. hsd) ** 2.)
+  | None -> b_loss
 
-let best ~prior ~spread ~centre ~half ~step bs =
+let pick_heading loss (bh, bc) h =
+  let c = loss h in
+  if c < bc then (h, c) else (bh, bc)
+
+let best_heading ?heading_prior p bs = function
+  | [] -> 0.
+  | first :: rest ->
+      let loss = heading_loss ?heading_prior p bs in
+      fst (List.fold_left (pick_heading loss) (first, loss first) rest)
+
+(* Exact medoid over each observation's implied heading (and optional prior),
+   followed by one IRLS circular mean step so false SIFT matches cannot pull
+   the heading estimate. *)
+let offset ?heading_prior p bs =
+  let cands = List.map (fun b -> R.bearing p b.at -. b.deg) bs in
+  let cands =
+    match heading_prior with Some (hp, _) -> hp :: cands | None -> cands
+  in
+  let h0 = best_heading ?heading_prior p bs cands in
+  let weight_of b o =
+    let z = R.wrap (o -. h0) /. b.sd in
+    robust_weight z /. (b.sd *. b.sd)
+  in
+  weighted_offset ?heading_prior p bs ~weight_of
+
+let rms_deg p heading bs =
+  let sum2 =
+    List.fold_left
+      (fun a b ->
+        let r = R.wrap (R.bearing p b.at -. b.deg -. heading) in
+        a +. (r *. r))
+      0. bs
+  in
+  sqrt (sum2 /. float_of_int (List.length bs))
+
+let range_loss p b zb =
+  match b.range with
+  | Some (rm, rsd) ->
+      robust_weight zb *. robust_loss ((R.distance p b.at -. rm) /. rsd)
+  | None -> 0.
+
+(* Gate each observation's range contribution by its bearing consistency so a
+   false SIFT match's random scale never pulls the position estimate. *)
+let obs_cost p heading bs =
+  let add acc b =
+    let zb = R.wrap (R.bearing p b.at -. b.deg -. heading) /. b.sd in
+    acc +. robust_loss zb +. range_loss p b zb
+  in
+  List.fold_left add 0. bs
+
+let heading_cost heading = function
+  | Some (hp, hsd) -> (R.wrap (heading -. hp) /. hsd) ** 2.
+  | None -> 0.
+
+let cost ?heading_prior ~prior ~spread p bs =
+  let heading = offset ?heading_prior p bs in
+  let fit_o = obs_cost p heading bs in
+  let fit_h = heading_cost heading heading_prior in
+  (fit_o +. fit_h +. ((R.distance p prior /. spread) ** 2.), heading)
+
+let best ?heading_prior ~prior ~spread ~centre ~half ~step bs =
   let n = int_of_float (Float.round (half /. step)) in
   let pick ((c0, _, _) as acc) i j =
     let p =
@@ -52,7 +140,7 @@ let best ~prior ~spread ~centre ~half ~step bs =
         y = centre.y +. (float_of_int j *. step);
       }
     in
-    let c, h = cost ~prior ~spread p bs in
+    let c, h = cost ?heading_prior ~prior ~spread p bs in
     if c < c0 then (c, p, h) else acc
   in
   let rec rows acc i =
@@ -66,70 +154,145 @@ let best ~prior ~spread ~centre ~half ~step bs =
 let distinct bs =
   List.length (List.sort_uniq compare (List.map (fun b -> (b.at.x, b.at.y)) bs))
 
-let solve ~prior ~radius bs =
+let inliers_of p heading bs =
+  List.filter
+    (fun b ->
+      let r = R.wrap (R.bearing p b.at -. b.deg -. heading) in
+      Float.abs r <= robust_z *. b.sd)
+    bs
+
+let fit_grid ?heading_prior ~prior ~spread ~radius bs =
+  let _, p, _ =
+    best ?heading_prior ~prior ~spread ~centre:prior ~half:(2. *. radius)
+      ~step:coarse bs
+  in
+  best ?heading_prior ~prior ~spread ~centre:p ~half:coarse ~step:fine bs
+
+let solve ?heading_prior ~prior ~radius bs =
   if distinct bs < 2 then None
   else
-    let spread = Float.max fine radius in
-    let _, p, _ =
-      best ~prior ~spread ~centre:prior ~half:(2. *. radius) ~step:coarse bs
-    in
+    let spread = Float.max fine (0.5 *. radius) in
+    let _, p0, h0 = fit_grid ?heading_prior ~prior ~spread ~radius bs in
+    let clean = inliers_of p0 h0 bs in
+    let used = if distinct clean >= 2 then clean else bs in
     let _, p, heading =
-      best ~prior ~spread ~centre:p ~half:coarse ~step:fine bs
-    in
-    let rs = residuals p bs heading in
-    let rms =
-      sqrt
-        (List.fold_left (fun a (r, _) -> a +. (r *. r)) 0. rs
-        /. float_of_int (List.length rs))
+      if List.length used < List.length bs then
+        fit_grid ?heading_prior ~prior ~spread ~radius used
+      else (0., p0, h0)
     in
     Some
       {
         x = p.x;
         y = p.y;
         heading = R.wrap heading;
-        rms_deg = rms;
-        landmarks = distinct bs;
+        rms_deg = rms_deg p heading used;
+        landmarks = distinct used;
       }
 
 type game_steps = {
   turn : deg:float -> unit;
-  read : unit -> (R.landmark * float) list;
+  read : unit -> sighting list;
   log : string -> unit;
 }
 
-let step_deg = 45.
-let steps_round = 8
-
-(* A read bearing's own spread: the picture's fit, a few pixels of 1920. *)
+(* Look-round step and noise scales: bearing spread (deg), default scale-range
+   sigma (s), and plane [error] half-width divisor. *)
+let step_deg = 30.
+let steps_round = 12
 let bearing_sd = 1.5
+let default_range_sd = 3.
+let error_sigma_div = 2.0
 
-(* The landmark's own place's spread seen from the prior, in degrees. *)
-let sd_from ~prior (l : R.landmark) =
-  let range = Float.max 1. (R.distance prior l.at) in
-  Float.hypot bearing_sd (degrees (Float.atan2 l.error range))
+let circular_mean_deg ds =
+  let s, c =
+    List.fold_left (fun (s, c) d -> add_angle (s, c) 1. d) (0., 0.) ds
+  in
+  degrees (Float.atan2 s c)
 
-let seen ~prior ~turned (l, deg) =
-  { at = l.R.at; deg = turned +. deg; sd = sd_from ~prior l }
+let median_float xs =
+  let sorted = Array.of_list (List.sort Float.compare xs) in
+  sorted.(Array.length sorted / 2)
 
-let look_round steps ~prior ~radius =
+let group_by_id readings =
+  List.fold_left
+    (fun acc (turned, (s : sighting)) ->
+      let id = s.landmark.R.id in
+      let prev = Option.value (List.assoc_opt id acc) ~default:[] in
+      (id, (turned, s) :: prev) :: List.remove_assoc id acc)
+    [] readings
+
+(* Cluster readings of one landmark that agree within [cluster_deg] so a
+   single false SIFT match never merges with or deletes a true reading; the
+   multi-landmark medoid in [solve] then rejects stray clusters cleanly. *)
+let cluster_deg = 15.
+
+let same_cluster d = function
+  | (ct, cs) :: _ ->
+      Float.abs (R.wrap (d -. R.wrap (ct +. cs.bearing_deg))) <= cluster_deg
+  | [] -> false
+
+let rec add_to_clusters d item acc = function
+  | [] -> List.rev ([ item ] :: acc)
+  | c :: rest when same_cluster d c -> List.rev_append acc ((item :: c) :: rest)
+  | c :: rest -> add_to_clusters d item (c :: acc) rest
+
+let cluster_readings readings =
+  let add clusters ((t, s) as item) =
+    add_to_clusters (R.wrap (t +. s.bearing_deg)) item [] clusters
+  in
+  List.fold_left add [] readings
+
+let range_of_cluster (l : R.landmark) pos_sd kept =
+  match List.filter_map (fun (_, s) -> s.range_s) kept with
+  | [] -> None
+  | rs ->
+      let base = Option.value l.range_sd ~default:default_range_sd in
+      let rsd =
+        Float.hypot (base /. sqrt (float_of_int (List.length rs))) pos_sd
+      in
+      Some (median_float rs, rsd)
+
+let summarize_cluster ~prior kept =
+  let _, first = List.hd kept in
+  let l = first.landmark in
+  let k = float_of_int (List.length kept) in
+  let deg =
+    circular_mean_deg (List.map (fun (t, s) -> t +. s.bearing_deg) kept)
+  in
+  let range_dist = Float.max 1. (R.distance prior l.at) in
+  let pos_sd = l.error /. error_sigma_div in
+  let sd =
+    Float.hypot (bearing_sd /. sqrt k) (degrees (Float.atan2 pos_sd range_dist))
+  in
+  { at = l.R.at; deg; sd; range = range_of_cluster l pos_sd kept }
+
+let aggregate_landmark ~prior readings =
+  List.map (summarize_cluster ~prior) (cluster_readings readings)
+
+let look_round ?heading_prior steps ~prior ~radius =
   let rec go i acc =
     let turned = float_of_int i *. step_deg in
-    let acc = acc @ List.map (seen ~prior ~turned) (steps.read ()) in
+    let acc = acc @ List.map (fun s -> (turned, s)) (steps.read ()) in
     steps.turn ~deg:step_deg;
     if i + 1 >= steps_round then acc else go (i + 1) acc
   in
-  let bs = go 0 [] in
-  let fix = solve ~prior ~radius bs in
+  let raw = go 0 [] in
+  let bs =
+    List.concat_map
+      (fun (_, rs) -> aggregate_landmark ~prior rs)
+      (group_by_id raw)
+  in
+  let fix = solve ?heading_prior ~prior ~radius bs in
   steps.log
     (match fix with
     | Some f ->
         Printf.sprintf
           "landmark fix: %d bearings of %d landmarks place us at (%.1f, %.1f) \
            heading %.0f deg, %.1f deg rms."
-          (List.length bs) f.landmarks f.x f.y f.heading f.rms_deg
+          (List.length raw) f.landmarks f.x f.y f.heading f.rms_deg
     | None ->
         Printf.sprintf
-          "landmark fix: %d bearings, fewer than 2 landmarks; the place stays \
-           in doubt."
-          (List.length bs));
+          "landmark fix: %d bearings, not enough landmarks; the place stays in \
+           doubt."
+          (List.length raw));
   fix
