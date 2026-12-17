@@ -1976,6 +1976,147 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/102-switch-tangela.plan.json
+frlg 102-switch-tangela from anywhere outdoors: 8 game_action, 6 route, 1 heal
+tangela.fly: [fly] game_action {"town":"PalletTown"} => PalletTown (6, 8) south
+tangela.to_shore: [run] route to PalletTown (8, 16) south
+tangela.surf: [surf] game_action {} => PalletTown (8, 17) south
+tangela.land_route21: [run] route to Route21_North (11, 3) south fighting trainers
+tangela.to_spot: [run] route to Route21_North (11, 8) south fighting trainers
+tangela.save_before: [save_game] game_action {}
+tangela.catch: [wild_rng] game_action {"method":"grass","species":"tangela","location":"route_21"} time_limit_s 3600
+tangela.save_catch: [save_game] game_action {}
+tangela.fly_out: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
+tangela.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
+tangela.evolve: [evolve_catch] game_action {"species":"tangela"} time_limit_s 1200
+tangela.deposit: [pc_deposit] game_action {"species":["tangela"],"evolved":true,"to":"living_dex_if_free"}
+tangela.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
+tangela.heal: heal
+tangela.outside: [run] route to ViridianCity (26, 27) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/103-switch-seel.plan.json
+frlg 103-switch-seel from anywhere outdoors: 12 game_action, 9 route, 1 heal
+seel.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+seel.off_aide_row: [run] route to VermilionCity (15, 8) south
+seel.east_on_row_8: [run] route to VermilionCity (24, 8) east
+seel.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+seel.sail_out: [ferry] game_action {"to":"FourIsland"} => FourIsland_Harbor (8, 5) south
+seel.to_east_shore: [run] route to FourIsland (39, 23) north
+seel.surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
+seel.to_spot: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north fighting trainers
+seel.save_before: [save_game] game_action {}
+seel.catch: [wild_rng] game_action {"method":"grass","species":"seel","location":"icefall_cave_entrance"} time_limit_s 3600
+seel.save_in_cave: [save_game] game_action {}
+seel.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
+seel.save_catch: [save_game] game_action {}
+seel.fly_island: [fly] game_action {"town":"FourIsland"} => FourIsland (18, 21) south
+seel.to_harbor: [run] route to FourIsland_Harbor (8, 5) south
+seel.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+seel.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+seel.evolve: [evolve_catch] game_action {"species":"seel"} time_limit_s 1200
+seel.deposit: [pc_deposit] game_action {"species":["seel"],"evolved":true,"to":"living_dex_if_free"}
+seel.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+seel.heal: heal
+seel.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/104-switch-dewgong.plan.json
+frlg 104-switch-dewgong from anywhere outdoors: 12 game_action, 9 route, 1 heal
+dewgong.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+dewgong.off_aide_row: [run] route to VermilionCity (15, 8) south
+dewgong.east_on_row_8: [run] route to VermilionCity (24, 8) east
+dewgong.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+dewgong.sail_out: [ferry] game_action {"to":"FourIsland"} => FourIsland_Harbor (8, 5) south
+dewgong.to_east_shore: [run] route to FourIsland (39, 23) north
+dewgong.surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
+dewgong.to_spot: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north fighting trainers
+dewgong.save_before: [save_game] game_action {}
+dewgong.catch: [wild_rng] game_action {"method":"grass","species":"dewgong","location":"icefall_cave_entrance"} time_limit_s 3600
+dewgong.save_in_cave: [save_game] game_action {}
+dewgong.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
+dewgong.save_catch: [save_game] game_action {}
+dewgong.fly_island: [fly] game_action {"town":"FourIsland"} => FourIsland (18, 21) south
+dewgong.to_harbor: [run] route to FourIsland_Harbor (8, 5) south
+dewgong.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+dewgong.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+dewgong.evolve: [evolve_catch] game_action {"species":"dewgong"} time_limit_s 1200
+dewgong.deposit: [pc_deposit] game_action {"species":["dewgong"],"evolved":true,"to":"living_dex_if_free"}
+dewgong.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+dewgong.heal: heal
+dewgong.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/105-switch-ponyta.plan.json
+frlg 105-switch-ponyta from anywhere outdoors: 10 game_action, 9 route, 1 heal
+ponyta.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+ponyta.off_aide_row: [run] route to VermilionCity (15, 8) south
+ponyta.east_on_row_8: [run] route to VermilionCity (24, 8) east
+ponyta.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+ponyta.sail_out: [ferry] game_action {"to":"OneIsland"} => OneIsland_Harbor (8, 5) south
+ponyta.to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) east
+ponyta.surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (4, 132) east
+ponyta.to_spot: [run] route to OneIsland_KindleRoad (10, 113) north fighting trainers
+ponyta.save_before: [save_game] game_action {}
+ponyta.catch: [wild_rng] game_action {"method":"grass","species":"ponyta","location":"kindle_road"} time_limit_s 3600
+ponyta.save_catch: [save_game] game_action {}
+ponyta.fly_island: [fly] game_action {"town":"OneIsland"} => OneIsland (14, 6) south
+ponyta.to_harbor: [run] route to OneIsland_Harbor (8, 5) south
+ponyta.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+ponyta.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+ponyta.evolve: [evolve_catch] game_action {"species":"ponyta"} time_limit_s 1200
+ponyta.deposit: [pc_deposit] game_action {"species":["ponyta"],"evolved":true,"to":"living_dex_if_free"}
+ponyta.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+ponyta.heal: heal
+ponyta.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/106-switch-koffing.plan.json
+frlg 106-switch-koffing from anywhere outdoors: 8 game_action, 4 route, 1 heal
+koffing.fly: [fly] game_action {"town":"CinnabarIsland"} => CinnabarIsland (14, 12) south skip_if on_map:CinnabarIsland
+koffing.to_spot: [run] route to PokemonMansion_1F (8, 31) north
+koffing.save_before: [save_game] game_action {}
+koffing.catch: [wild_rng] game_action {"method":"grass","species":"koffing","location":"pokemon_mansion_upper_floors"} time_limit_s 3600
+koffing.save_catch: [save_game] game_action {}
+koffing.escape_rope: [use_item] game_action {"item":"escape-rope"} => CinnabarIsland (8, 4) south
+koffing.fly_out: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
+koffing.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
+koffing.evolve: [evolve_catch] game_action {"species":"koffing"} time_limit_s 1200
+koffing.deposit: [pc_deposit] game_action {"species":["koffing"],"evolved":true,"to":"living_dex_if_free"}
+koffing.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
+koffing.heal: heal
+koffing.outside: [run] route to ViridianCity (26, 27) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/107-switch-grimer.plan.json
+frlg 107-switch-grimer from anywhere outdoors: 8 game_action, 4 route, 1 heal
+grimer.fly: [fly] game_action {"town":"CinnabarIsland"} => CinnabarIsland (14, 12) south skip_if on_map:CinnabarIsland
+grimer.to_spot: [run] route to PokemonMansion_1F (8, 31) north
+grimer.save_before: [save_game] game_action {}
+grimer.catch: [wild_rng] game_action {"method":"grass","species":"grimer","location":"pokemon_mansion_upper_floors"} time_limit_s 3600
+grimer.save_catch: [save_game] game_action {}
+grimer.escape_rope: [use_item] game_action {"item":"escape-rope"} => CinnabarIsland (8, 4) south
+grimer.fly_out: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
+grimer.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
+grimer.evolve: [evolve_catch] game_action {"species":"grimer"} time_limit_s 1200
+grimer.deposit: [pc_deposit] game_action {"species":["grimer"],"evolved":true,"to":"living_dex_if_free"}
+grimer.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
+grimer.heal: heal
+grimer.outside: [run] route to ViridianCity (26, 27) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_collection/plans/11-shiny-paras.plan.json
 frlg 11-shiny-paras from anywhere outdoors: 5 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south

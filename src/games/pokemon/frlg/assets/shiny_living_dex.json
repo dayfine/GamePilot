@@ -725,7 +725,7 @@
       "species": "ponyta",
       "wanted": 2,
       "why": "Rapidash not caught in Kanto: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "105-switch-ponyta",
       "also": ["rapidash"],
       "evolve": [
         {
@@ -780,19 +780,19 @@
       "species": "seel",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "103-switch-seel"
     },
     {
       "species": "dewgong",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "104-switch-dewgong"
     },
     {
       "species": "grimer",
       "wanted": 2,
       "why": "Muk not caught in Kanto: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "107-switch-grimer",
       "also": ["muk"],
       "evolve": [
         {
@@ -906,7 +906,7 @@
       "species": "koffing",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "106-switch-koffing"
     },
     {
       "species": "weezing",
@@ -945,7 +945,7 @@
       "species": "tangela",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null,
+      "checkpoint": "102-switch-tangela",
       "later": [
         {
           "keep": "tangela",

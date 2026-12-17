@@ -1,0 +1,29 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "106-switch-koffing",
+    "title": "From anywhere outdoors: Koffing in Pokemon Mansion 1F (30% floor in FireRed, Lv 28-30), timed for the Switch (or regular catch with shiny=false), deposited and healed at Viridian",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "koffing",
+        "fragment": "wild_rng_pokemon_mansion_1f_catch",
+        "args": {
+          "town": "viridian",
+          "species": "koffing"
+        }
+      },
+      {"id": "koffing", "fragment": "store_catch_at_center", "args": {"town": "viridian", "species": "koffing"}}
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs Fly (--options fly_slot=N) and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Viridian's PC (after Escape Rope to Cinnabar Island and Fly to Viridian, avoiding Cinnabar's wandering woman)."
+  }
+}
