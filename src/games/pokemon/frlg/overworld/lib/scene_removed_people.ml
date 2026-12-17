@@ -13,6 +13,13 @@ let flags =
        MtEmber_Exterior_EventScript_DefeatedBothGrunts removes them (their
        removeobject sets the hide flag). *)
     "FLAG_HIDE_MT_EMBER_EXTERIOR_ROCKETS";
+    (* Cinnabar Center's Bill at (11, 5): hidden at the new game and removed for
+       good once he sails to One Island
+       (CinnabarIsland_PokemonCenter_1F_EventScript_Bill). Hiding him lets the
+       PC-to-nurse walk align on the table below (11, 6) instead of holding to
+       his empty tile; the walk to talk to him approaches (10, 5) from the west
+       and never crosses (11, 5). *)
+    "FLAG_HIDE_CINNABAR_POKECENTER_BILL";
     (* One Island's Bill at (12, 16), on the harbor's walk: the first arrival
        walks him into the Center and removes him for good
        (OneIsland_EventScript_EnterOneIslandFirstTime). *)
