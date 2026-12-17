@@ -3,9 +3,9 @@
 
 let show = function
   | Ok None -> "skip"
-  | Ok (Some (Ctl_script.Press { button; hold_ms; wait_ms; times })) ->
+  | Ok (Some (Ctl_script.Press { buttons; hold_ms; wait_ms; times })) ->
       Printf.sprintf "press %s hold %d wait %d x%d"
-        (Wire.string_of_button button)
+        (String.concat "+" (List.map Wire.string_of_button buttons))
         hold_ms wait_ms times
   | Ok (Some (Stick { side; stick; hold_ms; wait_ms })) ->
       let x, y = (stick :> float * float) in
@@ -102,6 +102,26 @@ let () =
       line "the Switch's ZL" "press zl 2000 0" "press ZL hold 2000 wait 0 x1";
       line "the Switch's ZR" "press zr 1500 0" "press ZR hold 1500 wait 0 x1";
       line "unknown button" "press ZX" "error: unknown button \"ZX\"";
+      line "a chord: A held with the d-pad" "press A+RIGHT 600 200"
+        "press A+Right hold 600 wait 200 x1";
+      line "a chord in any case" "press a+up" "press A+Up hold 100 wait 500 x1";
+      line "an unknown button in a chord" "press A+RITE"
+        "error: unknown button \"RITE\"";
+      line "dpad takes no chord" "dpad UP+LEFT"
+        "error: unknown button \"UP+LEFT\"";
+      {
+        Table_test.name = "a chord is one press of every button";
+        input =
+          (fun () ->
+            match Ctl_script.parse_line "press A+RIGHT" with
+            | Ok (Some step) -> (
+                match Ctl_script.commands step with
+                | [ Wire.Press { buttons; _ } ] ->
+                    String.concat "+" (List.map Wire.string_of_button buttons)
+                | _ -> "not one press")
+            | _ -> "parse failed");
+        expectation = "A+Right";
+      };
       line "dpad needs a direction" "dpad A" "error: \"A\" is not a direction";
       line "dpad count of 0" "dpad UP 0" "error: dpad: N must be at least 1";
       line "not a number" "press A soon"
