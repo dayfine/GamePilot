@@ -361,6 +361,276 @@ let fix_error seed =
   | Some f -> Float.hypot (f.x -. w.player.x) (f.y -. w.player.y)
   | None -> Float.infinity
 
+(* Realism: plan 99.58 among the wild Pokémon the console's runs saw along the
+   route (dev/sv/herd_sightings.py: about 14 a run, most left of the legs that
+   turn left), each where one run saw it, 0.4 s either way, facing anywhere,
+   noticing and charging as the scenes file's Girafarig (2 s in a 35-degree
+   cone or 1 s around, 1.5 s at the player's speed); and the three friends
+   walking with us, standing ahead at the door and trailing the player by about
+   a second (Meadow_world.Trail), in its way. Seed i takes run i mod 5's
+   Pokémon. *)
+let herd_json = Yojson.Basic.from_file "../scenes/area-zero-goal-walk-herd.json"
+
+let herd_runs =
+  let open Yojson.Basic.Util in
+  List.map
+    (fun (_, l) ->
+      List.map
+        (fun j ->
+          ( j |> member "leg" |> to_int,
+            j |> member "along" |> to_number,
+            j |> member "side" |> to_number ))
+        (to_list l))
+    (herd_json |> member "runs" |> to_assoc)
+
+let route_points (g : R.t) = Array.of_list ((g.from :: g.via) @ [ g.goal ])
+let herd_jitter = 0.4
+
+let herd_notice : World.notice =
+  {
+    range = 2.0;
+    half_cone = 35.;
+    around = 1.0;
+    charge_speed = 1.0;
+    charge_ms = 1500.;
+  }
+
+let on_leg (g : R.t) (leg, along, side) : World.vec =
+  let pts = route_points g in
+  let a = pts.(leg) and b = pts.(leg + 1) in
+  let d = R.distance a b in
+  let ux = (b.x -. a.x) /. d and uy = (b.y -. a.y) /. d in
+  {
+    x = a.x +. (along *. ux) +. (side *. uy);
+    y = a.y +. (along *. uy) -. (side *. ux);
+  }
+
+let herd (g : R.t) seed =
+  let rng = Random.State.make [| seed; 58 |] in
+  let run = List.nth herd_runs (seed mod List.length herd_runs) in
+  List.mapi
+    (fun i p ->
+      let at = on_leg g p in
+      World.thing
+        (Printf.sprintf "herd-%d" i)
+        Herd
+        {
+          x = at.x +. jitter rng herd_jitter;
+          y = at.y +. jitter rng herd_jitter;
+        }
+        ~facing:(Random.State.float rng 360.)
+        ~notice:herd_notice)
+    run
+
+(* Run 2's frames at the door: Arven left, Nemona and Penny right, 0.8 to 1.1 s
+   ahead; running, Nemona keeps beside the player for 3 s, then none is in
+   view. *)
+let friends () =
+  [
+    World.thing "arven" Companion { x = -0.6; y = 0.9 }
+      ~motion:(Trail { lag_ms = 900.; side = -0.6 });
+    World.thing "nemona" Companion { x = 0.3; y = 1.1 }
+      ~motion:(Trail { lag_ms = 1000.; side = 0.5 });
+    World.thing "penny" Companion { x = 1.0; y = 0.8 }
+      ~motion:(Trail { lag_ms = 1300.; side = 0. });
+  ]
+
+let crowd g seed = herd g seed @ friends ()
+
+(* A "!" run from 55 degrees or more off the line, as the console's 99.58 runs 1
+   and 2 did 3 to 4 times each: a run counted once however many frames log it. *)
+let wide_escape = 55.
+
+let escape_deg line =
+  try
+    Scanf.sscanf line
+      "Pokémon dodging: a Pokémon noticed us, running from it at %f deg"
+      Option.some
+  with Scanf.Scan_failure _ | End_of_file | Failure _ -> None
+
+type realistic = { o : Run.outcome; wide : int; escapes : int; noticed : int }
+
+let realistic ?(ambush = false) g seed =
+  let w, landmarks = world ~ambush ~extra:(crowd g seed) g seed in
+  let wide = ref 0 and escapes = ref 0 and last = ref None in
+  let log ((_ : World.t), line) =
+    match escape_deg line with
+    | Some deg ->
+        if Option.is_none !last then incr escapes;
+        if
+          Float.abs deg >= wide_escape
+          && Float.abs (Option.value !last ~default:0.) < wide_escape
+        then incr wide;
+        last := Some deg
+    | None -> last := None
+  in
+  let o = Goal.play w ~avoid:true ~pushed:ambush ~pictures ~log ~landmarks g in
+  write_trace ~label:"crowd" ~ambush seed o;
+  let noticed =
+    List.length
+      (List.filter
+         (fun (t : World.thing) -> Option.is_some t.noticed_at)
+         w.things)
+  in
+  if debug then
+    Printf.printf
+      "  crowd seed %d: %s, friend %.1f s, escapes %d (wide %d), noticed %d, \
+       battles %d\n"
+      seed
+      (if arrived o then "arrived" else "missed")
+      (o.friend_ms /. 1000.) !escapes !wide noticed (List.length o.battles);
+  { o; wide = !wide; escapes = !escapes; noticed }
+
+(* A walk pressed against a friend for a second or more that ends short. *)
+let friend_pressed r = r.o.friend_ms >= 1000. && not (arrived r.o)
+
+let cause r =
+  let o = r.o in
+  if arrived o then "arrived"
+  else if Option.is_some o.fell then "fell"
+  else if friend_pressed r then "pressed against friends"
+  else if o.wedged_ms >= 1000. then "wedged on rock"
+  else if o.battles <> [] then "battle, ended off"
+  else
+    match o.failure with
+    | Some f when String.length f >= 8 && String.sub f 0 8 = "approach" ->
+        "approach failed"
+    | Some f when String.length f >= 8 && String.sub f 0 8 = "keyframe" ->
+        "walk-in failed"
+    | Some f -> "failed: " ^ List.hd (String.split_on_char ' ' f)
+    | None -> "ended off the spot"
+
+let cause_table label rs =
+  let causes = List.sort_uniq compare (List.map cause rs) in
+  List.iter
+    (fun c ->
+      Printf.printf "  %s %s: %d\n" label c
+        (List.length (List.filter (fun r -> cause r = c) rs)))
+    causes
+
+let test_crowd _ =
+  let quiet = List.init seeds (realistic g99_58)
+  and pushed = List.init seeds (realistic ~ambush:true g99_58) in
+  let n f rs = List.length (List.filter f rs) in
+  let wide rs = List.fold_left (fun s r -> s + r.wide) 0 rs in
+  Printf.printf
+    "99.58 among the herd and friends, %d seeds: arrived no battle %d | battle \
+     push %d; pressed against friends %d | %d; wide escapes (>= %.0f deg) %.1f \
+     | %.1f a run; battles %.1f | %.1f a run\n"
+    seeds
+    (n (fun r -> arrived r.o) quiet)
+    (n (fun r -> arrived r.o) pushed)
+    (n friend_pressed quiet) (n friend_pressed pushed) wide_escape
+    (float_of_int (wide quiet) /. float_of_int seeds)
+    (float_of_int (wide pushed) /. float_of_int seeds)
+    (float_of_int
+       (List.fold_left (fun s r -> s + List.length r.o.battles) 0 quiet)
+    /. float_of_int seeds)
+    (float_of_int
+       (List.fold_left (fun s r -> s + List.length r.o.battles) 0 pushed)
+    /. float_of_int seeds);
+  let per f rs =
+    float_of_int (List.fold_left (fun s r -> s + f r) 0 rs)
+    /. float_of_int seeds
+  in
+  Printf.printf
+    "  escapes from a \"!\" %.1f | %.1f a run, Pokémon noticing %.1f | %.1f\n"
+    (per (fun r -> r.escapes) quiet)
+    (per (fun r -> r.escapes) pushed)
+    (per (fun r -> r.noticed) quiet)
+    (per (fun r -> r.noticed) pushed);
+  cause_table "no battle" quiet;
+  cause_table "battle push" pushed
+
+(* The herd left of a route that turns left (A1, A2): 10 s north, then 8 s at
+   -60 degrees to the goal, on open ground with a drop 2.2 s right of the first
+   straight, as the chasm's rim lies right of 99.58's first legs. Three of the
+   herd stand 0.4 to 0.9 s left of the first straight's second half, as the
+   console saw them left of 99.58's left-turning legs (most at -0.7 on leg 4),
+   facing it, and notice the walk as the scenes file's Girafarig. The walk must not fall,
+   must end within 1.5 s of the goal, and must not run from a "!" at 55 degrees
+   or more. *)
+let left_turn : R.t =
+  {
+    from = { x = 0.; y = 0. };
+    from_heading = 0.;
+    via = [ { x = 0.; y = 10. } ];
+    goal = { x = -6.93; y = 14. };
+    within = 1.;
+    landmarks = [];
+    approach = None;
+  }
+
+let rim : World.hazard =
+  {
+    id = "rim";
+    what = Drop;
+    points = [ { x = 2.2; y = 1. }; { x = 2.2; y = 13. } ];
+  }
+
+let left_herd seed =
+  let rng = Random.State.make [| seed; 60 |] in
+  List.mapi
+    (fun i (x, y) ->
+      World.thing
+        (Printf.sprintf "left-%d" i)
+        Herd
+        { x = x +. jitter rng 0.2; y = y +. jitter rng 0.5 }
+        ~facing:(90. +. jitter rng 20.)
+        ~notice:herd_notice)
+    [ (-0.5, 5.5); (-0.9, 7.); (-0.4, 8.5) ]
+
+type scene_end = { scene_o : Run.outcome; scene_wide : int }
+
+let left_turn_walk seed =
+  let rng = Random.State.make [| seed; 61 |] in
+  let w =
+    World.make ~cam:World.measured
+      ~speed:(1. +. jitter rng 0.03)
+      ~herd_colour ~rng ~hazards:[ rim ] (left_herd seed)
+  in
+  let wide = ref 0 and last = ref 0. in
+  let log ((_ : World.t), line) =
+    match escape_deg line with
+    | Some deg ->
+        if Float.abs deg >= wide_escape && Float.abs !last < wide_escape then
+          incr wide;
+        last := deg
+    | None -> ()
+  in
+  let o = Goal.play w ~avoid:true ~pictures:[] ~log ~landmarks:[] left_turn in
+  if debug then
+    Printf.printf
+      "  left-turn seed %d: ended (%.1f, %.1f), fell %s, wide %d, battles %d\n"
+      seed o.ended.x o.ended.y
+      (Option.value o.fell ~default:"-")
+      !wide (List.length o.battles);
+  { scene_o = o; scene_wide = !wide }
+
+let scene_passes e =
+  Option.is_none e.scene_o.fell
+  && World.distance e.scene_o.ended
+       { x = left_turn.goal.x; y = left_turn.goal.y }
+     <= near
+  && e.scene_wide = 0
+
+let test_herd_left_of_left_turn _ =
+  let ends = List.init seeds left_turn_walk in
+  let n f = List.length (List.filter f ends) in
+  let passed = n scene_passes in
+  Printf.printf
+    "herd left of a left-turning route: %d/%d pass (fell %d, wide escapes in \
+     %d, ended off %d)\n"
+    passed seeds
+    (n (fun e -> Option.is_some e.scene_o.fell))
+    (n (fun e -> e.scene_wide > 0))
+    (n (fun e ->
+         Option.is_none e.scene_o.fell
+         && World.distance e.scene_o.ended
+              { x = left_turn.goal.x; y = left_turn.goal.y }
+            > near));
+  assert_bool (Printf.sprintf "%d/%d" passed seeds) (passed >= goal_bar)
+
 let test_fix_error _ =
   let errs = List.sort compare (List.init seeds fix_error) in
   let median = List.nth errs (seeds / 2)
@@ -376,4 +646,6 @@ let () =
            "fidelity: console results reproduced" >:: test_fidelity;
            "goal walk arrives, replay misses" >:: test_goal_vs_replay;
            "landmark fix error" >:: test_fix_error;
+           "99.58 among the herd and friends" >:: test_crowd;
+           "herd left of a left-turning route" >:: test_herd_left_of_left_turn;
          ])

@@ -29,6 +29,7 @@ type run = {
   pictures : Meadow_keyframe.picture list;  (** the key frames' poses *)
   mutable keyframe : Meadow_keyframe.probe option;
       (** the key-frame probe the walk holds now *)
+  mutable dodge_log : string -> unit;  (** gets the dodge's log lines *)
 }
 (** A walk under way. *)
 

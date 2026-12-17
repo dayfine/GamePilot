@@ -29,6 +29,7 @@
  (modules test_meadow_goal_walk)
  (deps
   ../../programs/autostory/planes/area-zero-station-1-to-2-scaled.plane.json
+  ../scenes/area-zero-goal-walk-herd.json
   ../../programs/autostory/plans/99.47-area-zero-rock-spot-aligned-b.plan.json
   ../../programs/autostory/plans/99.56-area-zero-rock-spot-keyframe-steer.plan.json
   ../../programs/autostory/plans/99.57-area-zero-rock-spot-goal-walk.plan.json

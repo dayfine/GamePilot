@@ -25,6 +25,7 @@ type outcome = {
   battles : battle list;
   fell : string option;  (** the drop fallen over *)
   wedged_ms : float;  (** time against a rock or wall *)
+  friend_ms : float;  (** time pressed against a trailing friend *)
   ended : Meadow_world.vec;
   turns : int;
   failure : string option;

@@ -120,6 +120,7 @@ let play world ~avoid ?pushed ?pictures ?(leg_spread_deg = leg_spread_deg)
     ?(log = ignore) ~landmarks goal =
   let run = Run.start world ~avoid ~fled_camera:true ?pushed ?pictures () in
   let log line = log (world, line) in
+  run.dodge_log <- log;
   let failure =
     match
       Goal_walk.run (steps ~log run ~leg_spread_deg ~landmarks goal) goal

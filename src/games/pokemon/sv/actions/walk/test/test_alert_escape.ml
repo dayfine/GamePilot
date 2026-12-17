@@ -157,7 +157,8 @@ let standing_still_heads_nowhere _ =
 let capped _ =
   let frames = [ (0., [ mark_at 400. ]); (16., [ mark_at 400. ]) ] in
   let t = after ~stick:(-0.5, 0.87) frames in
-  assert_bool "at most 90" (Float.abs (turn t ~t_ms:16.) <= 90.)
+  assert_bool "at most 45" (Float.abs (turn t ~t_ms:16.) <= Escape.max_turn_deg);
+  assert_that Escape.max_turn_deg (deg 45.)
 
 let suite =
   "Sv_walk.Alert_escape"

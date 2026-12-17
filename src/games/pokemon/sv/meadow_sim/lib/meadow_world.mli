@@ -50,6 +50,10 @@ type motion =
   | Walk of { heading : float; speed : float; wakes_within : float }
       (** sets off when the player comes within [wakes_within] *)
   | Follow of { ahead : float; side : float }  (** a friend at the player *)
+  | Trail of { lag_ms : float; side : float }
+      (** a friend walking with the player: heads for where the player was
+          [lag_ms] ago, [side] to the right of its way, once the player sets
+          off; it stands in the player's way ({!friend_reach}) *)
   | Charge of { until_ms : float; speed : float; heading : float }
       (** runs straight at where the player was when it noticed *)
   | Home of { until_ms : float; speed : float }
@@ -131,7 +135,8 @@ type t = {
   mutable moving : float;  (** heading the player last ran *)
   mutable fell : string option;
   mutable wedged_ms : float;
-  mutable trace : vec list;
+  mutable friend_ms : float;  (** time pressed against a trailing friend *)
+  mutable trace : vec list;  (** the player's places, newest first *)
   speed : float;
   cam : camera;
   tilt : vec;  (** the ground's rise for each second of running east, north *)
@@ -163,6 +168,13 @@ val still : float
 
 val step : t -> left:float * float -> right:float * float -> dt_ms:float -> unit
 (** [dt_ms] on, the sticks held. *)
+
+val friend_reach : float
+(** A trailing friend's centre stops the player's this near: the player slides
+    round it, and stands against it running straight at it. *)
+
+val frame_ms : float
+(** The steps a trailing friend's lag is counted in: {!Meadow_run}'s frames. *)
 
 val wild : thing -> bool
 (** Whether a thing starts a battle on touch. *)

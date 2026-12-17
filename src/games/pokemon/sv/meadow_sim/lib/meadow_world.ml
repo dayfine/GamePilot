@@ -35,6 +35,7 @@ type motion =
   | Stand
   | Walk of { heading : float; speed : float; wakes_within : float }
   | Follow of { ahead : float; side : float }
+  | Trail of { lag_ms : float; side : float }
   | Charge of { until_ms : float; speed : float; heading : float }
   | Home of { until_ms : float; speed : float }
   | Ambush of { at_ms : float }
@@ -113,6 +114,7 @@ type t = {
   mutable moving : float;
   mutable fell : string option;
   mutable wedged_ms : float;
+  mutable friend_ms : float;
   mutable trace : vec list;
   speed : float;
   cam : camera;
@@ -133,6 +135,7 @@ let make ?(cam = fitted) ?(speed = 1.) ?(camera = 0.)
     moving = camera;
     fell = None;
     wedged_ms = 0.;
+    friend_ms = 0.;
     trace = [];
     speed;
     cam;
@@ -166,8 +169,59 @@ let free w ~from next =
     (fun what -> Option.is_none (meets w ~from next what))
     [ Drop; Rock; Wall ]
 
+(* Run frames (99.58 run 2): the friends stand ahead at the door and
+   fall in behind as the player runs past; the player stopped, the first comes
+   into the camera's view at its side about 1 s later and they gather round
+   within 2 s; a player 1.63 s ahead of the camera runs with none in view. *)
+let friend_reach = 0.3
+let friend_keep = 0.45
+let frame_ms = 50.
+let half = 0.5
+
+let trailing t =
+  match t.motion with Trail _ -> t.kind = Companion | _ -> false
+
+(* The trailing friend a step to [next] runs into, if any. *)
+let friend_in_way w ~from next =
+  List.find_opt
+    (fun t ->
+      trailing t && t.awake
+      && distance next t.at < friend_reach
+      && distance next t.at < distance from t.at)
+    w.things
+
+(* Into a friend the player slides round it: the step's part toward its centre
+   taken away. *)
+let round_friend w ~from next (t : thing) ~dt_ms =
+  let toward = sub t.at from in
+  let n = norm toward in
+  let step = sub next from in
+  let slid =
+    if n <= 0. then from
+    else
+      let u = scale (1. /. n) toward in
+      let into = (step.x *. u.x) +. (step.y *. u.y) in
+      add from (sub step (scale (Float.max 0. into) u))
+  in
+  if
+    distance slid t.at >= distance from t.at
+    && Option.is_none (friend_in_way w ~from slid)
+    && free w ~from slid
+  then w.player <- slid;
+  if distance w.player from < half *. norm step then
+    w.friend_ms <- w.friend_ms +. dt_ms
+
 (* Against a rock or a wall the player slides along it, as in the game; the
    time in touch is counted. *)
+let slide w ~from next ~dt_ms =
+  if free w ~from next then w.player <- next
+  else (
+    w.wedged_ms <- w.wedged_ms +. dt_ms;
+    let slides = [ { next with y = from.y }; { next with x = from.x } ] in
+    match List.find_opt (free w ~from) slides with
+    | Some p -> w.player <- p
+    | None -> ())
+
 let move_player w ~left:(lx, ly) ~dt_ms =
   let tilt = Float.hypot lx ly in
   if tilt >= still && Option.is_none w.fell then (
@@ -178,14 +232,10 @@ let move_player w ~left:(lx, ly) ~dt_ms =
     w.moving <- heading;
     match meets w ~from next Drop with
     | Some h -> w.fell <- Some h.id
-    | None ->
-        if free w ~from next then w.player <- next
-        else (
-          w.wedged_ms <- w.wedged_ms +. dt_ms;
-          let slides = [ { next with y = from.y }; { next with x = from.x } ] in
-          match List.find_opt (free w ~from) slides with
-          | Some p -> w.player <- p
-          | None -> ()))
+    | None -> (
+        match friend_in_way w ~from next with
+        | Some t when free w ~from next -> round_friend w ~from next t ~dt_ms
+        | _ -> slide w ~from next ~dt_ms))
 
 let follower_speed = 1.2
 let alert_ms = 700.
@@ -242,6 +292,31 @@ let follow w ~dt_ms thing ~ahead ~side =
   in
   toward thing slot ~speed:follower_speed ~dt_ms
 
+(* A trailing friend sets off once the player has run this far from it. *)
+let sets_off = 1.5
+
+(* Where the player was [lag_ms] ago, the trace holding a place a frame. *)
+let player_ago w ~lag_ms =
+  let back = int_of_float (lag_ms /. frame_ms) in
+  match List.nth_opt w.trace back with
+  | Some p -> p
+  | None -> ( match List.rev w.trace with p :: _ -> p | [] -> w.player)
+
+let trail w ~dt_ms thing ~lag_ms ~side =
+  if distance thing.at w.player >= sets_off then thing.awake <- true;
+  if thing.awake then
+    let slot =
+      add (player_ago w ~lag_ms) (scale side (dir (right_of w.moving)))
+    in
+    let gap = sub slot w.player in
+    let slot =
+      if norm gap >= friend_keep then slot
+      else if norm gap <= 0. then
+        sub w.player (scale friend_keep (dir w.moving))
+      else add w.player (scale (friend_keep /. norm gap) gap)
+    in
+    toward thing slot ~speed:follower_speed ~dt_ms
+
 (* A curious one shows its "?" once the player comes within its reach, and
    comes at the player when the "?" is gone. *)
 let wonders w thing =
@@ -268,6 +343,7 @@ let move_thing w ~dt_ms thing =
   | Walk { heading; speed; wakes_within } ->
       walk_on w ~dt_ms thing ~heading ~speed ~wakes_within
   | Follow { ahead; side } -> follow w ~dt_ms thing ~ahead ~side
+  | Trail { lag_ms; side } -> trail w ~dt_ms thing ~lag_ms ~side
   | Charge { until_ms; speed; heading } ->
       if w.t_ms >= until_ms then thing.motion <- Stand
       else (

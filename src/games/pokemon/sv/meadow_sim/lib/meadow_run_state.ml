@@ -25,6 +25,7 @@ type run = {
   pushed : bool;
   pictures : Meadow_keyframe.picture list;
   mutable keyframe : Meadow_keyframe.probe option;
+  mutable dodge_log : string -> unit;
 }
 
 let start world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
@@ -53,4 +54,5 @@ let start world ~avoid ?(lag_frames = 3) ?(noise = Meadow_noise.quiet)
     pushed;
     pictures;
     keyframe = None;
+    dodge_log = ignore;
   }

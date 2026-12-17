@@ -22,6 +22,7 @@ type outcome = {
   battles : battle list;
   fell : string option;
   wedged_ms : float;
+  friend_ms : float;
   ended : World.vec;
   turns : int;
   failure : string option;
@@ -203,6 +204,7 @@ let steer_to r deg =
   r.held <- deg
 
 let logged r line =
+  r.dodge_log line;
   if Meadow_steering.is_turn line then r.turns <- r.turns + 1;
   Option.iter (steer_to r) (Meadow_steering.turn_of line)
 
@@ -303,6 +305,7 @@ let outcome r failure =
     battles = List.rev r.battles;
     fell = world.fell;
     wedged_ms = world.wedged_ms;
+    friend_ms = world.friend_ms;
     ended = world.player;
     turns = r.turns;
     failure;

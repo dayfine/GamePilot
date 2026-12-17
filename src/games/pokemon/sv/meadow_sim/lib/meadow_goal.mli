@@ -35,8 +35,8 @@ val play :
   Meadow_run.outcome
 (** The goal walk in the world: a flee turns the camera at random and, with
     [pushed], moves the player 1 to 3 s ({!Meadow_push}); each straight runs
-    [leg_spread_deg] off its heading at random; [log] gets each log line with
-    the world then. *)
+    [leg_spread_deg] off its heading at random; [log] gets each log line, the
+    dodge's too, with the world then. *)
 
 val leg_spread_deg : float
 (** 2: the plane's angle spread, from the fits of its scale. *)

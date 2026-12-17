@@ -14,7 +14,11 @@ let bearing mark =
    those: the meadow simulator's chargers are cleared at 45 as at 60, and a
    smaller swing keeps the walk nearer its line. *)
 let clear_deg = 45.
-let max_turn_deg = 90.
+
+(* Turns to avoid are small (the user: "15-30 deg, not 60-90"): runs from
+   chargers at 55 to 90 degrees ended far off their lines. A run from a "!"
+   turns 45 degrees at most. *)
+let max_turn_deg = 45.
 
 (* A mark shows for about 0.7 s and the charge goes on after it. *)
 let hold_ms = 2000.
