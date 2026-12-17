@@ -304,6 +304,32 @@ let test_no_wild_move_sends_one_batch _ =
   assert_that (console.battle_races ()) (equal_to ~printer:string_of_int 0);
   assert_that (console.lines ()) (equal_to ~printer:[%show: string list] [])
 
+(* Sv_walk.Timed_sticks alone. Fake: [cut_by_talk] cuts the first batch at
+   500 ms, and the screen after the cut is a talk ([Talk_started]); a failure
+   is its code alone. *)
+let cut_by_talk () : Sv_walk.Timed_sticks.game_steps =
+  {
+    race_until_battle =
+      (fun _ -> Some { Sv_walk.Timed_sticks.at_ms = 500.; heading_deg = None });
+    check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Talk_started);
+    face_heading = None;
+    now = (fun () -> 0.);
+    failed = (fun code detail -> Engine_run.Failure.cause code detail);
+    log = ignore;
+  }
+
+let code (c : Engine_run.Failure.cause) = c.code
+
+let test_talk_ends_the_moves _ =
+  assert_that
+    (Sv_walk.Timed_sticks.play (cut_by_talk ()) piece)
+    (is_ok_and_holds (equal_to ()))
+
+let test_no_dialog_fails_on_a_talk _ =
+  assert_that
+    (Sv_walk.Timed_sticks.play ~no_dialog:true (cut_by_talk ()) piece)
+    (is_error_and_holds (field code (equal_to "unexpected_dialog")))
+
 let () =
   run_test_tt_main
     ("timed sticks over a wild battle"
@@ -316,4 +342,7 @@ let () =
            >:: test_battle_fought_with_the_walks_move;
            "the camera is turned back to the heading before the cut"
            >:: test_camera_turned_back_before_the_rest;
+           "a talk that cuts the moves ends them" >:: test_talk_ends_the_moves;
+           "with no_dialog a talk that cuts the moves fails them"
+           >:: test_no_dialog_fails_on_a_talk;
          ])

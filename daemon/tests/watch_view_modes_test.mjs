@@ -351,7 +351,7 @@ test("a blob probe's blobs are drawn on the frame at the displayed scale", () =>
   const scale = vm.runInContext("scale", env.ctx);
   env.strokes.length = 0;
   vm.runInContext(
-    `takeProbes([{id: "sv.meadow_pokemon", box: {x: 0, y: 0, w: 1, h: 1}, result: {kind: "core.find@1",
+    `takeProbes([{id: "sv.overworld_pokemon", box: {x: 0, y: 0, w: 1, h: 1}, result: {kind: "core.find@1",
        blobs: [{filter: 0, x: 960, y: 540, w: 100, h: 50, fill: 0.5}]}}])`,
     env.ctx
   );

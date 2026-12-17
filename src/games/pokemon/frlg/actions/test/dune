@@ -80,7 +80,7 @@
   test_new_game_steps
   test_roamer_catch
   test_daycare_leave
-  test_daycare_take
+  test_daycare_egg
   test_foe_flight)
  (modules
   test_pc_deposit_steps
@@ -147,7 +147,7 @@
   test_new_game_steps
   test_roamer_catch
   test_daycare_leave
-  test_daycare_take
+  test_daycare_egg
   test_foe_flight)
  (deps
   mgba.probes.jsonl
@@ -650,3 +650,51 @@
   gamepilot.json_field
   gamepilot.frlg_rng
   gamepilot.frlg_actions))
+
+(test
+ (name test_sid_finder)
+ (modules test_sid_finder)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.run_options
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions))
+
+(test
+ (name test_daycare_take)
+ (modules test_daycare_take)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_menu_input)
+ (modules test_menu_input)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

@@ -62,8 +62,8 @@ let remember r (t : World.thing) =
   else r.false_sightings <- r.false_sightings + 1
 
 (* Lowest on screen first, as the reader lists them. *)
-let nearest_first (a : Sv_readers.Meadow_pokemon.sighting)
-    (b : Sv_readers.Meadow_pokemon.sighting) =
+let nearest_first (a : Sv_readers.Overworld_pokemon.sighting)
+    (b : Sv_readers.Overworld_pokemon.sighting) =
   compare (b.y +. b.h) (a.y +. a.h)
 
 (* What the readers make of the world now, and the score of it. *)
@@ -72,7 +72,7 @@ let noisy r (t, b) =
 
 let strays r =
   match Meadow_noise.stray r.world.rng r.noise with
-  | Some b when Sv_readers.Meadow_pokemon.is_pokemon b ->
+  | Some b when Sv_readers.Overworld_pokemon.is_pokemon b ->
       r.false_sightings <- r.false_sightings + 1;
       [ b ]
   | _ -> []
@@ -81,7 +81,7 @@ let look r : Dodge_sticks.seen =
   let w = r.world in
   let read =
     List.filter
-      (fun (_, b) -> Sv_readers.Meadow_pokemon.is_pokemon b)
+      (fun (_, b) -> Sv_readers.Overworld_pokemon.is_pokemon b)
       (List.filter_map (noisy r) (Meadow_view.herd_blobs w))
   in
   List.iter (score_near r read) w.things;
@@ -90,7 +90,7 @@ let look r : Dodge_sticks.seen =
     Meadow_view.blind with
     pokemon =
       List.sort nearest_first
-        (List.map Sv_readers.Meadow_pokemon.sighting_of
+        (List.map Sv_readers.Overworld_pokemon.sighting_of
            (List.map snd read @ strays r));
     landmark = Option.fold ~none:[] ~some:(Meadow_follow.sightings w) r.follow;
     marks = (if r.avoid then Meadow_view.marks w else []);

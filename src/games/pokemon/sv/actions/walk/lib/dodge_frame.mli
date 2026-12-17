@@ -3,7 +3,7 @@
     followed landmark. GamePilot's own. *)
 
 type seen = {
-  pokemon : Sv_readers.Meadow_pokemon.sighting list;
+  pokemon : Sv_readers.Overworld_pokemon.sighting list;
       (** The wild Pokémon in the walking camera's view. *)
   landmark : Camera_aim.sighting list;
       (** A followed landmark's placements; none when none is followed. *)
@@ -13,7 +13,7 @@ type seen = {
       (** The "!" of the Pokémon that have noticed the player. *)
   curious : Sv_readers.Curious_mark.mark list;
       (** The "?" of the Pokémon about to come at the player. *)
-  rocks : Meadow_camera.pokemon list;
+  rocks : Overworld_camera.pokemon list;
       (** Ground not to run on (rock, wall, a drop's edge) in the walking view,
           placed from the player like a Pokémon's feet; none until a reader
           gives them. *)

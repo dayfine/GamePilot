@@ -18,7 +18,7 @@ Station 1 in 137 s with no battle).
 
 Both games are saved inside Research Station 1, reached by program. Plan 20.04 (river rocks to the
 station) steers by a ground grid and passed 7 of 8 runs, then lost 3 of 12 to a battle on the
-ledge. Plan 20.03 (through the herd's meadow) has no avoidance and meets a battle in most runs.
+ledge. Plan 20.03 (through the herd's overworld) has no avoidance and meets a battle in most runs.
 Nothing reads the "!" on console yet. No planned console comparison of avoidance on against off
 exists; the recorded runs give a first, rough one (below).
 
@@ -39,11 +39,6 @@ State: **merged**, **draft** (a PR, held), **branch** (on `az-console`, no PR), 
 | E6 | Simulator that calls the real planner, agents fitted from clips | battle rate per planner with fitted numbers | offline (own planner, guessed numbers) |
 | E7 | Console A/B protocol: N runs of one leg with the feature on and off | a table with denominators in the PR that turns a feature on | todo |
 | E8 | A few clips as CI tests | reader and planner results pinned on them | todo |
-| E9 | Leg passes on its end: last frame of the leg scored against its waypoint frame (far-band yaw, landmarks); a 1 s wedge fails it | a run that ends in the rock corner (99.32, 2026-12-15) is a fail | todo |
-| E10 | Simulator sensor noise: range error growing with distance squared, dropouts, false blobs, one frame late; bars on the noisy run | noisy and clean results side by side per scene | now |
-| E11 | Scenario families swept over parameters and seeds: pinch, wall, crossing, head-on, chaser side and behind, rock or slab beside, slope, teleport | each family in the simulator summary | partly (4 new scenes) |
-| E12 | Metrics: clearance 5th percentile, time to goal against the straight line, degrees turned, side switches, range at first turn, stops, wedges, leg-end distance | printed by the simulator and by the run grader | now (simulator part) |
-| E13 | Run grader: one command per console run folder prints battles with causes, wedges, falls, turns, leg-end scores, and a small sheet of leg ends beside waypoints | used on every console run | todo |
 
 The tools go in `dev/eval/`, beside the route pace eval.
 
@@ -52,10 +47,10 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | # | Item | Proof | State |
 |---|---|---|---|
 | P1 | `core.find@1`: HSV ranges and each blob's ring share | daemon tests, protocol v1.30 | merged ([#1706](https://github.com/dayfine/GamePilot/pull/1706)); a fix in draft ([#1712](https://github.com/dayfine/GamePilot/pull/1712)) |
-| P2 | Herd reader `Meadow_pokemon` (orange-yellow on grass) | 20 real frames and their colour shifts; E2's recall | draft ([#1707](https://github.com/dayfine/GamePilot/pull/1707)); E2: 56% of herd-coloured boxes at first, most near misses its own exclusion zones; zones fixed 2026-12-15, now 73% (60 of 70 at 1-3 s) |
+| P2 | Herd reader `Overworld_pokemon` (orange-yellow on grass) | 20 real frames and their colour shifts; E2's recall | draft ([#1707](https://github.com/dayfine/GamePilot/pull/1707)); E2: 56% of herd-coloured boxes at first, most near misses its own exclusion zones; zones fixed 2026-12-15, now 73% (60 of 70 at 1-3 s) |
 | P3 | Ground grid `Ground_ahead` (top pitch, grass or not) | real frames as tests; E2's score | branch; E2: 47 of 50 Pokémon inside the grid marked, no false cell on grass, but 22% of frames have a Pokémon in view outside the grid |
 | P4 | Alert mark `Alert_mark` (the "!") | every alert event of drive 4 found, none invented; frames from runs as tests | draft ([#1725](https://github.com/dayfine/GamePilot/pull/1725)): one HSV blob probe, a solid bar ringed by white; all 27 mark frames of drive 4 and no other; 72 marks in 5,871 run frames, each checked by eye, none false; 28 test frames and their colour shifts |
-| P5 | More classes: dark, pale, pink, lilac; shade | E2's recall per class | offline rule found 2026-12-15 (`detector-v2/`, a Python mirror of the blob probe, not the daemon): Venomoth's violet-white (hue 112-135) and Chansey's pink (hue 136-164) are colours little else in the meadow has. On the 160 label frames it finds 59 of the 118 other-colour boxes (herd reader: 0) with 9 false sightings; flying 46 of 64. Held out by clip before any tuning on it: 16 of 63. Still unseen: Meditite and the small pale ground ones (0 of 35), dark flyers (2 of 9). False near a crystal tree and in stream water. Next: port as a second probe of the herd reader, in its own PR after #1707 |
+| P5 | More classes: dark, pale, pink, lilac; shade | E2's recall per class | offline rule found 2026-12-15 (`detector-v2/`, a Python mirror of the blob probe, not the daemon): Venomoth's violet-white (hue 112-135) and Chansey's pink (hue 136-164) are colours little else in the overworld has. On the 160 label frames it finds 59 of the 118 other-colour boxes (herd reader: 0) with 9 false sightings; flying 46 of 64. Held out by clip before any tuning on it: 16 of 63. Still unseen: Meditite and the small pale ground ones (0 of 35), dark flyers (2 of 9). False near a crystal tree and in stream water. Next: port as a second probe of the herd reader, in its own PR after #1707 |
 | P6 | Tracks: sightings joined across frames, velocity, persistence | track continuity on the clips | offline |
 | P7 | Flyers: dark shape against cliff or sky, or its shadow | recall on the clips with a flyer | violet-white flyers by colour (P5's rule: 44 of 55 pale and lilac flying boxes); dark flyers 2 of 9, their colour is the companions' clothes; shadows not tried |
 | P8 | Companions masked out of the near readings | false sightings near the player in E2 | todo; P5's rule leaves 3 on companions (hair, a shoe) in 160 frames, a dark-violet filter 36 |
@@ -69,10 +64,6 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | W2 | Camera policy: one middle pitch for both ranges, or a glance | E2 at each pitch | todo |
 | W3 | Species numbers fitted from clips: sight range and cone, alert delay, chase speed | prediction error at 1 s and 2 s | todo (guesses in the simulator) |
 | W4 | Track state: unaware, alerted, chasing, left behind | alerts called against labelled alert events | todo |
-| W5 | Track filter: constant velocity per track, noise growing with distance squared, range-widening gate, speed trusted above its error | noisy scenes: fewer degrees turned, later first turn | now |
-| W6 | Yaw compass and stall detector (daemon probe on the far band and a ground patch) | replayed drives within 2 degrees; wedge logs trip within 1 s | todo |
-| W7 | Position fix on the area plane (particle filter: sticks, compass, landmark bearings) | teleport scenes; leg-end scores on replays | todo |
-| W8 | Range from feet row and box height combined; camera self-calibrated from standing tracks | range residual on logged tracks | todo |
 
 ### N. Planning
 
@@ -80,16 +71,10 @@ The tools go in `dev/eval/`, beside the route pace eval.
 |---|---|---|---|
 | N1 | `dodge_pokemon`: turn around what is in view, then back | simulator 53-85% battles: weak, likely replaced by N4 | draft WIP ([#1708](https://github.com/dayfine/GamePilot/pull/1708)) |
 | N2 | `lanes` and `rim`: near dodge on the ground grid, a rim never turned toward | 20.04 passes; E7 on its ledge legs | branch; `rim` reads only the centre and rim-side cells and always turns to the open side, so it turned into 7 Pokémon standing there (E3): to fix |
-| N3 | Alert reaction: head away from a mark within about 25 degrees of the heading; run on past one far to the side | simulator with alerts; E7 | branch `az-console`: `Alert_escape`, read by every steered leg (`dodge_pokemon`, `lanes`). Any mark less than 60 degrees off the way ahead is turned from at once, by what is missing, held 2 s past the mark's last frame; one farther to the side is run past, with no turn toward it; a mark counts on two frames in a row (first a 25 degree cone: the replay showed the hand drive turning from a mark 29 degrees off). Rule and loop tests. Replayed over drive 4's marks with the real code it picks the side the hand drive took each time (left 49 degrees against 29 by hand in 1.5 s, right 57 against 70, right 31 against 91). Console: not shown, both saves are past the meadow. From E3: 9 of 13 marks followed by a battle were within 25 degrees, 20 of 30 escapes were further to the side |
+| N3 | Alert reaction: head away from a mark within about 25 degrees of the heading; run on past one far to the side | simulator with alerts; E7 | branch `az-console`: `Alert_escape`, read by every steered leg (`dodge_pokemon`, `lanes`). Any mark less than 60 degrees off the way ahead is turned from at once, by what is missing, held 2 s past the mark's last frame; one farther to the side is run past, with no turn toward it; a mark counts on two frames in a row (first a 25 degree cone: the replay showed the hand drive turning from a mark 29 degrees off). Rule and loop tests. Replayed over drive 4's marks with the real code it picks the side the hand drive took each time (left 49 degrees against 29 by hand in 1.5 s, right 57 against 70, right 31 against 91). Console: not shown, both saves are past the bright_ground. From E3: 9 of 13 marks followed by a battle were within 25 degrees, 20 of 30 escapes were further to the side |
 | N4 | Lane choice: pass the herd wide from first sight | simulator 23-45% on a timed line, 4-20% with a goal | offline |
-| N5 | Goal-seeking legs: a landmark's bearing or a pinned heading instead of a timed replay | 20.03's meadow leg reaches the stream without a replay | branch (`follow`, one landmark) |
+| N5 | Goal-seeking legs: a landmark's bearing or a pinned heading instead of a timed replay | 20.03's overworld leg reaches the stream without a replay | branch (`follow`, one landmark) |
 | N6 | One planner module, called by the walk, the replay and the simulator | the same numbers from all three on one clip | todo |
-| N7 | Disc planner: player and Pokémon as discs, 2 s horizon, margin about 2.5 player widths, nearest clear heading back to the line | simulator gate; gap and wall scenes with noticing off 44 and 43 of 50 | branch (2026-12-15) |
-| N8 | Act on closest approach; beyond about 2.5 s to contact only a 10 degree bias | noisy scenes | now |
-| N9 | Terrain as obstacles from the ground grid | slab and rock scenes | todo |
-| N10 | Speed choice (run, walk, stop, at most 3 s) and a held gap | pinch and wall scenes | todo |
-| N11 | Route graph and pure pursuit on the estimated pose; re-plan after displacement | teleport scenes | todo (needs W7) |
-| N12 | Track intent (patrol, noticed, charging) and evasion by speed ratio | chaser scenes | todo |
 
 ### C. Control
 
@@ -99,7 +84,6 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | C2 | Reads wait out the plan's own camera swings; no standing step | no stop in a leg after its first seconds | branch |
 | C3 | Delay from decision to stick, measured | a number per console | todo |
 | C4 | Pinned on a rock or a fence is noticed and left within a second | no battle on a pinned player (4 in E3) | todo |
-| C5 | Recovery ladder: back up and turn from the hazard, jump or strafe, stop and re-locate, fly or reload | wedge scenes and wedge logs | todo (needs W6) |
 
 ### R. Recovery
 
@@ -119,7 +103,7 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | # | Item | Proof | State |
 |---|---|---|---|
 | I1 | 20.04's ledge legs with `lanes` | three passes in a row from a fresh save, each game | branch: 7 of 8 then 9 of 12 on Scarlet, 2 of 2 walks on Violet |
-| I2 | 20.03's meadow leg: goal-seeking, lane, alert reaction | battle in at most 2 of 10 runs | todo |
+| I2 | 20.03's overworld leg: goal-seeking, lane, alert reaction | battle in at most 2 of 10 runs | todo |
 | I3 | Research Station 2 and on | a recorded hand drive first | todo |
 | I4 | `az-console` carved into reviewable PRs (readers alone, walk options with tests) | the branch is empty against main | todo |
 
@@ -157,9 +141,9 @@ and the scorer: `padbridge/2026-12-15-area-zero-eval/perception/` (`report.md`, 
 
 | Reader | On | Result |
 |---|---|---|
-| `Meadow_pokemon` | 160 label frames of drive 4 | herd-coloured 160 of 284 (56%); under 1 s 15 of 20, 1-3 s 43 of 70, over 3 s 102 of 194; pale, lilac, pink, dark 0 of 118; flying 0 of 64 |
-| `Meadow_pokemon` | false sightings | 22 in 160 frames: 18 on companions, 4 on the subtitle name bar's gold dots |
-| `Meadow_pokemon` | warning time | 25 herd tracks came within 3 s: 2 never seen, median 1.5 s before the closest approach |
+| `Overworld_pokemon` | 160 label frames of drive 4 | herd-coloured 160 of 284 (56%); under 1 s 15 of 20, 1-3 s 43 of 70, over 3 s 102 of 194; pale, lilac, pink, dark 0 of 118; flying 0 of 64 |
+| `Overworld_pokemon` | false sightings | 22 in 160 frames: 18 on companions, 4 on the subtitle name bar's gold dots |
+| `Overworld_pokemon` | warning time | 25 herd tracks came within 3 s: 2 never seen, median 1.5 s before the closest approach |
 | `Ground_ahead` | 78 top-pitch frames of 20.04 runs | 47 of 50 Pokémon inside the grid marked (ground 25 of 28, flying 22 of 22); 0 of 269 grass cells marked; a bare patch or a companion reads the same as a Pokémon |
 
 - Of the herd reader's 32 misses within 3 s, 22 were its player box, 4 its minimap test, 3 its
@@ -182,7 +166,7 @@ and the scorer: `padbridge/2026-12-15-area-zero-eval/perception/` (`report.md`, 
 1. **Measure** (E1-E4): a baseline for perception and a cause for every battle. Nothing else is
    turned on by guess after this.
 2. **React** (P4, N3, R3, C2): the "!" read on console, the walk runs from it, a flee ends with a
-   heading. A/B on 20.04's ledge and 20.03's meadow.
+   heading. A/B on 20.04's ledge and 20.03's bright_ground.
 3. **Plan ahead** (P5-P8, W1-W4, N4-N6, E5-E6): the herd passed wide on a goal-seeking leg, with
    the planner the simulator tested.
 4. **Carry over** (I1-I4): Station 2 onward, three passes in a row on both games, and the same

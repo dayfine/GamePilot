@@ -468,11 +468,11 @@ let test_v1_24 dir _ =
                     (4, 3, "\x0c\x28\xc8\xd2\x0f\x2c\xbe\xcd\x12\x3c\x78\x82")));
           ]))
 
-(* v1.31: a gray_pixels probe shrunk by [scale], a camera's far band. *)
+(* v1.32: a gray_pixels probe shrunk by [scale], a camera's far band. *)
 let test_gray_pixels_scale dir _ =
   let box = { Wire.x = 0.; y = 0.; w = 1.; h = 0.4444 } in
   assert_that
-    (golden_message dir "77-subscribe.gray_pixels.scale.request.json")
+    (golden_message dir "79-subscribe.gray_pixels.scale.request.json")
     (matching ~msg:"gray_pixels scale subscribe decoded wrong" subscribed
        (elements_are
           [
@@ -601,11 +601,11 @@ let test_v1_27 dir _ =
   is_rejected ~msg:"invalid scale in JSON"
     {|{"jsonrpc":"2.0","id":71,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.motion_flow@1","box":{"x":0.0,"y":0.0,"w":1.0,"h":1.0},"delivery":"latest","scale":0.0}]}}|}
 
-(* v1.32: core.keyframe_match@1. The golden probe is the constructor's; its
+(* v1.31: core.keyframe_match@1. The golden probe is the constructor's; its
    frame decodes to one hit per reference; bad settings are refused. *)
 let test_v1_32 dir _ =
   let module K = Wire.Keyframe_match in
-  let golden = golden_message dir "78-subscribe.keyframe_match.request.json" in
+  let golden = golden_message dir "77-subscribe.keyframe_match.request.json" in
   let references =
     match subscribed golden with
     | Some [ (s : Wire.probe_spec) ] ->
@@ -634,7 +634,7 @@ let test_v1_32 dir _ =
                  params);
           ]));
   assert_that
-    (golden_message dir "79-frame.keyframe_match.notification.json")
+    (golden_message dir "78-frame.keyframe_match.notification.json")
     (matching ~msg:"keyframe frame decoded wrong" frame_probes
        (elements_are
           [
@@ -751,7 +751,7 @@ let () =
            "v1.21 template_ncc, gap, start_at_t_ms" >:: test_v1_21 dir;
            "v1.24 gray_pixels" >:: test_v1_24 dir;
            "v1.27 motion_flow" >:: test_v1_27 dir;
-           "v1.32 keyframe_match" >:: test_v1_32 dir;
+           "v1.31 keyframe_match" >:: test_v1_32 dir;
            "template_ncc scale" >:: test_template_ncc_scale dir;
            "gray_pixels scale" >:: test_gray_pixels_scale dir;
            "watch.counters with and without until_ms" >:: test_watch_counters;

@@ -152,19 +152,19 @@ let test_gym_floor_rejected _ =
        (measurements_of_slots [ yellow; gym_grey; gym_grey; gym_grey ]))
     is_none
 
-(* The rows over Area Zero's meadow (20.03 testing-2's failure frame, Scarlet,
+(* The rows over Area Zero's overworld (20.03 testing-2's failure frame, Scarlet,
    console A, 2026-12-14): green just over blue. Bare grass is still no row. *)
-let meadow_rows =
+let overworld_rows =
   List.map
     (fun (r, g, b) -> stats (r, g, b) 3.0)
     [ (55.3, 96.6, 89.7); (54.3, 95.6, 89.6); (54.2, 94.1, 88.8) ]
 
-let test_rows_over_meadow _ =
+let test_rows_over_overworld _ =
   assert_that
-    (Battle_menu.read (measurements_of_slots (meadow_rows @ [ yellow ])))
+    (Battle_menu.read (measurements_of_slots (overworld_rows @ [ yellow ])))
     (is_some_and (equal_to 3));
   assert_that
-    (Battle_menu.read (measurements_of_slots (yellow :: meadow_rows)))
+    (Battle_menu.read (measurements_of_slots (yellow :: overworld_rows)))
     (is_some_and (equal_to 0));
   assert_that
     (Battle_menu.read (measurements_of_slots [ yellow; grass; grass; grass ]))
@@ -189,8 +189,8 @@ let expected =
     ("scarlet-sand-moves", None);
     ("violet-klawf-road-menu", Some 0);
     ("scarlet-clive-zero-pp", None);
-    ("scarlet-meadow-run", Some 3);
-    ("scarlet-meadow-fight", Some 0);
+    ("scarlet-overworld-run", Some 3);
+    ("scarlet-overworld-fight", Some 0);
   ]
 
 (* The move menu over orange sand (04.01 testing-5's failure frame, Scarlet,
@@ -267,9 +267,9 @@ let print_steady label rows =
     (most (fun s -> s.mean.b) rows)
     (most stddev_sum rows)
 
-(* Area Zero's meadow rows against {!Battle_slot_menu}'s meadow limits: green
+(* Area Zero's overworld rows against {!Battle_slot_menu}'s overworld limits: green
    and blue over red (at least 18 and 14) and green over blue (at most 25). *)
-let print_meadow_rows label rows =
+let print_overworld_rows label rows =
   let least f =
     List.fold_left
       (fun a (s : Switch.Solid_color.stats) -> Float.min a (f s.mean))
@@ -283,14 +283,14 @@ let print_meadow_rows label rows =
     (least (fun c -> c.b -. c.r))
     (most (fun s -> s.mean.g -. s.mean.b) rows)
 
-(* The meadow frames' unselected rows, raw and shifted (ten each of two
+(* The overworld frames' unselected rows, raw and shifted (ten each of two
    frames, three rows). *)
-let meadow_headroom _ =
+let overworld_headroom _ =
   let rows =
-    rows_of "scarlet-meadow-run" "sv.battle_menu" [ 0; 1; 2 ]
-    @ rows_of "scarlet-meadow-fight" "sv.battle_menu" [ 1; 2; 3 ]
+    rows_of "scarlet-overworld-run" "sv.battle_menu" [ 0; 1; 2 ]
+    @ rows_of "scarlet-overworld-fight" "sv.battle_menu" [ 1; 2; 3 ]
   in
-  print_meadow_rows "battle menu over Area Zero's meadow" rows;
+  print_overworld_rows "battle menu over Area Zero's overworld" rows;
   assert_that (List.length rows) (equal_to ~printer:string_of_int (3 * 2 * 10))
 
 (* The sand frames' action menus, raw and shifted (ten each). *)
@@ -359,8 +359,8 @@ let () =
            "rejects non-battle combinations" >:: test_non_battle_rejected;
            "every frame has an expectation" >:: every_frame_expected;
            "headroom" >:: headroom;
-           "rows over Area Zero's meadow" >:: test_rows_over_meadow;
-           "headroom over the meadow" >:: meadow_headroom;
+           "rows over Area Zero's overworld" >:: test_rows_over_overworld;
+           "headroom over the overworld" >:: overworld_headroom;
            "headroom of the move menu and an unread row"
            >:: headroom_moves_and_unread_row;
            "one dim unread row under a steady yellow" >:: test_unread_row;

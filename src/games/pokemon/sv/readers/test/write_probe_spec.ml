@@ -4,10 +4,9 @@
    ({!Sv_readers.Home_tile}), the language list with that tag's label
    ({!Sv_readers.Language_list}), the look picker and the ready screen
    ({!Sv_readers.New_game_screens}) and the name keyboard
-   ({!Switch.Keyboard_typing}); given [settings], 01.01-options' non-Options
-   readers (Main_menu, Options_menu screen, Yes_no, Dialog_box); given
-   [options], the Options theme's readers (Main_menu, Options_menu screen and
-   English/zh-Hant row and value searches, Yes_no, Dialog_box); given
+   ({!Switch.Keyboard_typing}); given [options], the Options theme's readers
+   (Main_menu, Options_menu screen and English/zh-Hant row and value searches,
+   Yes_no, Dialog_box); given
    [map-tutorial], 01.02-map-tutorial's (Main_menu, Yes_no,
    Dialog_box, Overworld, White_a_button, Map_screen); given [starter],
    01.03-pick-starter's (Tutorial_card, Menu_highlight, Dialog_box); given
@@ -45,11 +44,14 @@
    [battle-hp-double], both cards' bars in a double (with
    {!Sv_readers.Battle_hp.partner_bar_probes}); given [battle-bag], the
    battle's Bag ({!Sv_readers.Battle_bag}); given [battle-bag-icons], the
-   Bag with its rows' icons ({!Sv_readers.Battle_bag_icons}); given
-   [orthworm], Orthworm's body above the player
-   ({!Sv_readers.Orthworm_in_sight}); given [main-menu], the main menu's
+   Bag with its rows' icons ({!Sv_readers.Battle_bag_icons}); given [overworld], the overworld theme's
+   readers ({!Sv_readers.Alert_mark}, {!Sv_readers.Orthworm_in_sight},
+   {!Sv_readers.Tutorial_card}, {!Sv_readers.Menu_highlight},
+   {!Sv_readers.Dialog_box}, {!Sv_readers.Overworld}); given [main-menu], the main menu's
    cursor on either side ({!Sv_readers.Main_menu}, {!Sv_readers.Menu_highlight},
-   {!Sv_readers.Menu_rows}); given [wild-ball], the X under a wild
+   {!Sv_readers.Menu_rows}); given [main_menu], the main menu theme's readers
+   (those plus {!Sv_readers.Ride_indicator}, {!Sv_readers.Dialog_box},
+   {!Sv_readers.Yes_no} and {!Sv_readers.Tutorial_card}); given [wild-ball], the X under a wild
    battle's ball button ({!Sv_readers.Wild_ball_button}); given [mart],
    a Poké Mart's clerk menu and buying list ({!Sv_readers.Mart_screens});
    given [talk-menu], a talk's menu at the right ({!Sv_readers.Talk_menu});
@@ -60,12 +62,12 @@
    given [box-screen], the in-game box screen's boxes
    ({!Sv_readers.Box_screen}); given [academy-place-list], a dorm door's
    list of the Academy's places with 操場's and 校長室's descriptions searched
-   ({!Sv_readers.Academy_place_list}); given [alert-mark], the "!" over a
-   wild Pokémon that has noticed the player ({!Sv_readers.Alert_mark}); given
-   [curious-mark], the "?" over a curious one ({!Sv_readers.Curious_mark}).
-   Each
-   template is named by
-   its file, which the script copies beside the spec. *)
+   ({!Sv_readers.Academy_place_list}); given [alert-mark], the "!" over a wild
+   Pokémon that has noticed the player ({!Sv_readers.Alert_mark}); given
+   [curious-mark], the "?" over a curious wild Pokémon
+   ({!Sv_readers.Curious_mark}); given [item-beam], the pink-red pillar over an
+   item on the ground ({!Sv_readers.Item_beam}). Each template is named by its
+   file, which the script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let base name = Filename.basename name
@@ -207,6 +209,14 @@ let starter_probes () =
   @ Menu_highlight.probes ~picture:native
   @ Dialog_box.probes ~picture:native
 
+let overworld_probes () =
+  let open Sv_readers in
+  each_id_once
+    (Alert_mark.probes ~picture:native
+    @ Orthworm_in_sight.probes ~picture:native
+    @ starter_probes ()
+    @ Overworld.probes ~picture:native)
+
 let new_game_probes tag =
   let open Sv_readers in
   List.concat_map
@@ -244,13 +254,21 @@ let main_menu_probes () =
   @ others (Menu_highlight.probes ~picture:native)
   @ others (Menu_rows.probes ~picture:native)
 
+let main_menu_scene_probes () =
+  let open Sv_readers in
+  each_id_once
+    (main_menu_probes ()
+    @ Ride_indicator.probes ~picture:native
+    @ Dialog_box.probes ~picture:native
+    @ Yes_no.probes ~picture:native
+    @ Tutorial_card.probes ~picture:native)
+
 let () =
   match Sys.argv with
   | [| _; "radar" |] ->
       print
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template))
-  | [| _; "settings" |] -> print (settings_probes ())
   | [| _; "options" |] -> print (options_probes ())
   | [| _; "map-tutorial" |] -> print (map_tutorial_probes ~language:"en")
   | [| _; "map-tutorial"; language |] -> print (map_tutorial_probes ~language)
@@ -293,8 +311,8 @@ let () =
       print
         (Sv_readers.Battle_menu.probes ~picture:native
         @ Sv_readers.Battle_move_menu.probes ~picture:native)
-  | [| _; "meadow-pokemon" |] ->
-      print (Sv_readers.Meadow_pokemon.probes ~picture:native)
+  | [| _; "overworld-pokemon" |] ->
+      print (Sv_readers.Overworld_pokemon.probes ~picture:native)
   | [| _; "evolution" |] ->
       print
         (Sv_readers.Evolution_scene.probes ~picture:native
@@ -325,9 +343,9 @@ let () =
       print
         (Sv_readers.Battle_bag.probes ~picture:native
         @ Sv_readers.Battle_bag_icons.probes ~picture:native)
-  | [| _; "orthworm" |] ->
-      print (Sv_readers.Orthworm_in_sight.probes ~picture:native)
+  | [| _; "overworld" |] -> print (overworld_probes ())
   | [| _; "main-menu" |] -> print (main_menu_probes ())
+  | [| _; "main_menu" |] -> print (main_menu_scene_probes ())
   | [| _; "wild-ball" |] ->
       print
         (Sv_readers.Wild_ball_button.probes ~picture:native
@@ -362,13 +380,12 @@ let () =
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
-        "usage: write_probe_spec TAG | settings | options | map-tutorial \
-         [LANGUAGE] | starter | radar | player-arrow | map-app | \
-         destination-marker | ride | battle-menu | meadow-pokemon | \
-         dex-rewards | dex-counts | summary | remember-moves | evolution | \
-         white-triangle | battle-status | battle-hp | battle-hp-double | \
-         battle-bag | battle-bag-party | orthworm | main-menu | wild-ball | \
-         battle-bag-icons | mart | talk-menu | next-pokemon-prompt | \
-         dialog-box | blackout | gym-icon | esp-training | box-screen | \
-         corridor | academy-place-list | alert-mark | curious-mark | item-beam \
-         | far-item-beam"
+        "usage: write_probe_spec TAG | options | map-tutorial [LANGUAGE] | \
+         starter | radar | player-arrow | map-app | destination-marker | ride \
+         | battle-menu | overworld-pokemon | dex-rewards | dex-counts | \
+         summary | remember-moves | evolution | white-triangle | battle-status \
+         | battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
+         overworld | main-menu | main_menu | wild-ball | battle-bag-icons | \
+         mart | talk-menu | next-pokemon-prompt | dialog-box | blackout | \
+         gym-icon | esp-training | box-screen | corridor | academy-place-list \
+         | alert-mark | curious-mark | item-beam | far-item-beam"

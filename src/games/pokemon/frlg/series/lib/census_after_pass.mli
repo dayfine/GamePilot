@@ -4,8 +4,8 @@
     census, what the save has ({!Dex_have}) and its living dex
     ({!Living_dex_file}), after its withdrawals ({!apply_withdrawals}) and
     before its party moves ({!apply_party_moves}), and the census stays fresh;
-    otherwise the census is marked out of date and the living dex file stale.
-    GamePilot's own. *)
+    otherwise the census is marked out of date and the plan's deposits recorded
+    in the living dex ({!Living_dex_deposits}). GamePilot's own. *)
 
 val apply_deposits :
   Frlg_text.Species_names.t ->
@@ -18,14 +18,14 @@ val apply_deposits :
     console tries them; [Error] when all were held: the PC chose the box. *)
 
 val apply_withdrawals :
-  string list ->
+  Frlg_checkpoints.Box_deposits.withdrawal list ->
   Frlg_actions.Box_census_steps.entry list * Living_dex_borrowed.t ->
   ( Frlg_actions.Box_census_steps.entry list * Living_dex_borrowed.t,
     string )
   result
-(** The census and borrowed shinies after each species was withdrawn: its one
-    box slot moved to the end of the party, a shiny borrowed there. An [Error]
-    when not exactly one box slot is known to hold it. *)
+(** The census and borrowed shinies after each withdrawal: its box slot (the one
+    named, else the species' only one) emptied into the end of the party, a
+    shiny borrowed there. An [Error] when that slot is not known to hold it. *)
 
 val apply_party_moves :
   Frlg_checkpoints.Box_deposits.party_move list ->
@@ -62,8 +62,9 @@ val after_pass :
   options:Run_options.t ->
   Pokemon_engine.Plan.t ->
   unit
-(** {!update}, else marks the census out of date and the living dex stale; logs
-    which. *)
+(** {!update}, else marks the census out of date and records the deposits in the
+    living dex ({!Living_dex_deposits.record}), or marks it stale when the
+    plan's box changes are not known; logs which. *)
 
 val of_pass : Live_checkpoint.setup -> Live_checkpoint.checkpoint -> unit
 (** {!after_pass} for a checkpoint that passed on the console (on mGBA the start

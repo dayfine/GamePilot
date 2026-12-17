@@ -15,7 +15,7 @@ val marks : Meadow_world.t -> Sv_readers.Alert_mark.mark list
 val curious_marks : Meadow_world.t -> Sv_readers.Curious_mark.mark list
 (** The "?" over the curious Pokémon about to come at the player, in view. *)
 
-val ground : Meadow_world.t -> Sv_walk.Meadow_camera.pokemon list
+val ground : Meadow_world.t -> Sv_walk.Overworld_camera.pokemon list
 (** Ground not to run on (the hazards' edges) that the camera shows near the
     player, placed from the player as a ground reader would. *)
 
@@ -24,6 +24,6 @@ val edge_sectors : Meadow_world.t -> Sv_walk.Edge_sectors.t
     nearest point of a drop's or a wall's line within reach. *)
 
 val ground_read :
-  Meadow_world.t -> edges:bool -> Sv_walk.Meadow_camera.pokemon list
+  Meadow_world.t -> edges:bool -> Sv_walk.Overworld_camera.pokemon list
 (** The ground the walk is shown: {!edge_sectors}' with [edges], else {!ground}
     when [MEADOW_SIM_GROUND] is set, else none. *)

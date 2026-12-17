@@ -89,8 +89,8 @@ type camera = {
 let fitted =
   {
     focal = Sv_rules.Camera_focal.full_hd_px;
-    behind = Sv_walk.Meadow_camera.fit.behind;
-    pitch_deg = Sv_walk.Meadow_camera.fit.pitch_deg;
+    behind = Sv_walk.Overworld_camera.fit.behind;
+    pitch_deg = Sv_walk.Overworld_camera.fit.pitch_deg;
     feet_row = 870.;
     turn_deg_per_ms = 0.092;
     press_dead_ms = 60.;

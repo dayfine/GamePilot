@@ -52,12 +52,9 @@ let expected_facts tags =
   in
   let battle = has "battle" in
   facts_text
-    {
-      Screen_state.Facts.none with
-      fade;
-      battle;
-      dialog = (not battle) && (has "dialog" || has "choice");
-    }
+    (Screen_state.Facts.make ~fade ~battle
+       ~dialog:((not battle) && (has "dialog" || has "choice"))
+       ())
 
 let readers =
   [

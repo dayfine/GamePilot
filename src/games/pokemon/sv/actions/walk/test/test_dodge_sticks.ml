@@ -1,6 +1,6 @@
 (* Sv_walk.Dodge_sticks: recorded sticks turned around a sighted Pokémon and
    back, and gone on with after a battle. The fake game plays each batch frame
-   by frame against a scripted meadow. *)
+   by frame against a scripted overworld. *)
 open OUnit2
 open Matchers
 module Dodge_sticks = Sv_walk.Dodge_sticks
@@ -19,7 +19,7 @@ let forward ms : Walk.stick_move =
 let frame_ms = 100.
 
 (* A Pokémon whose feet show at this pixel: dead ahead, about 2.3 s off. *)
-let ahead : Sv_readers.Meadow_pokemon.sighting =
+let ahead : Sv_readers.Overworld_pokemon.sighting =
   { x = 940.; y = 440.; w = 40.; h = 60.; grass = 0.8 }
 
 (* A batch: its first press's sticks, how long it would run, and when it was
@@ -271,7 +271,7 @@ let keeps_right_of_a_question_mark_on_the_left _ =
 
 (* A Pokémon whose feet show at this pixel: beside the player, a little ahead
    and to the left, about 1 s of running off. *)
-let beside_left : Sv_readers.Meadow_pokemon.sighting =
+let beside_left : Sv_readers.Overworld_pokemon.sighting =
   { x = 600.; y = 640.; w = 60.; h = 80.; grass = 0.8 }
 
 (* The Pokémon fled from still stands ahead-left when the battle is over: the

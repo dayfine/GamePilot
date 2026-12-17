@@ -124,7 +124,7 @@ type game_steps = {
     Wire.command list ->
     stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
     bool;
-      (** [race_battle] with {!Sv_readers.Meadow_pokemon}'s probe held too, so
+      (** [race_battle] with {!Sv_readers.Overworld_pokemon}'s probe held too, so
           [stop] also sees each frame's wild Pokémon: only timed sticks with a
           [dodge_pokemon] race it ({!Dodge_sticks}). With [keyframe], the
           key-frame probe too ({!Keyframe_watch}). *)
@@ -166,6 +166,9 @@ val travel_steps : game_steps -> name:string -> Travel_change.game_steps
 
 val turn_steps : game_steps -> name:string -> Camera_turn.game_steps
 (** The steps of a camera turn ({!Camera_turn}). *)
+
+val read_camera_heading : game_steps -> unit -> float option
+(** The camera's compass heading from the minimap's N; [None] when unread. *)
 
 val face_heading :
   game_steps ->

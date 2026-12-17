@@ -122,7 +122,7 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
         gray.probes[0].pixels_scale == 1.0);
 
   const SubscribeParams band = decode_subscribe(
-      decode_request(files.at("77-subscribe.gray_pixels.scale.request.json"))
+      decode_request(files.at("79-subscribe.gray_pixels.scale.request.json"))
           .params);
   CHECK(band.probes.size() == 1);
   CHECK(band.probes[0].kind == kGrayPixelsKind &&
@@ -150,7 +150,7 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
   }
 
   const SubscribeParams keyframe = decode_subscribe(
-      decode_request(files.at("78-subscribe.keyframe_match.request.json"))
+      decode_request(files.at("77-subscribe.keyframe_match.request.json"))
           .params);
   CHECK(keyframe.probes.size() == 1);
   if (keyframe.probes.size() == 1) {
@@ -393,7 +393,7 @@ void check_keepawake_set(const std::map<std::string, pa::JsonValue>& files) {
   }
 }
 
-// core.keyframe_match@1 (v1.32) refuses no references, a non-hash
+// core.keyframe_match@1 (v1.31) refuses no references, a non-hash
 // reference, a ratio of 1, a fractional work width and an unknown key.
 void check_keyframe_refusals() {
   const std::string head =
@@ -538,7 +538,7 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
                      KeyframeHit{55, 0.09905, -0.0213, 1.0952, 1.14}}};
   CHECK(frame_notification(2590, 0, 43300.0,
                            probe_results_json({{"rock_spot", rock_spot}})) ==
-        files.at("79-frame.keyframe_match.notification.json"));
+        files.at("78-frame.keyframe_match.notification.json"));
   CHECK(gap_notification(1002, 1004, 16683.3, 16750.0) ==
         files.at("58-gap.notification.json"));
   CHECK(result_message(pa::JsonValue(std::int64_t{10}),

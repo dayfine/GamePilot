@@ -3,12 +3,12 @@ module Taps = Walk_camera_taps
 module Input = Sv_actions.Story_input
 
 type seen = {
-  pokemon : Sv_readers.Meadow_pokemon.sighting list;
+  pokemon : Sv_readers.Overworld_pokemon.sighting list;
   landmark : Camera_aim.sighting list;
   ground : Sv_readers.Ground_ahead.t option;
   marks : Sv_readers.Alert_mark.mark list;
   curious : Sv_readers.Curious_mark.mark list;
-  rocks : Meadow_camera.pokemon list;
+  rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
 }
 
@@ -113,7 +113,7 @@ let fled_from (state : state) ~t_ms pokemon =
 (* A Pokémon showing a "?" comes at the player about a second after the mark
    shows (a Venomoth flies in). Its own place is not read, a flyer's box hanging
    above the ground: it is taken to be along the mark's bearing, [curious_s] of
-   running away. The bearing is the walking camera's, as Meadow_camera's fit. *)
+   running away. The bearing is the walking camera's, as Overworld_camera's fit. *)
 let curious_s = 1.
 let focal_px = Sv_rules.Camera_focal.full_hd_px
 let centre_x = 960.
@@ -200,7 +200,8 @@ let recording_ms (state : state) ~start ~t_ms =
 
 (* The recording's own camera turn between two of its ms. *)
 let turned setup ~from_ms ~to_ms =
-  Recorded_path.camera_turn ~yaw:setup.yaw setup.recording ~from_ms ~to_ms
+  Sv_nav.Recorded_path.camera_turn ~yaw:setup.yaw setup.recording ~from_ms
+    ~to_ms
 
 (* The camera tapped back onto the heading the waypoint key frames want
    (Sv_rules.Keyframe_steer), once the last tap has settled, on a reading not
@@ -255,7 +256,7 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
   let deg = state.deg in
   let stick = stick_at ~ms:(int_of_float (t_ms -. start)) rest in
   let camera_turn =
-    Recorded_path.camera_turn ~yaw:setup.yaw pose_moves
+    Sv_nav.Recorded_path.camera_turn ~yaw:setup.yaw pose_moves
       ~from_ms:(w.seen_at -. start) ~to_ms:(t_ms -. start)
   in
   w.gap <-

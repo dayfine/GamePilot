@@ -28,7 +28,8 @@ let no_map ~around:_ =
 let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
     ?(flee_on_step = -1) ?(always_over = false) ?(lasts = ref [])
     ?(interrupts = ref []) ?(face_fails = 0) ?(read_on_map = no_map)
-    ?(held = ref []) positions =
+    ?(held = ref []) ?(read_camera_heading = fun () -> None)
+    ?(stick_degs = ref []) positions =
   let face_fails = ref face_fails in
   let battle_shown = ref false in
   let queue = ref positions in
@@ -63,6 +64,7 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
                 fled_once := true;
                 Ok MW.Battle_over)
               else Ok MW.Continue);
+      read_camera_heading;
       face =
         (fun ~heading_deg ->
           turns := heading_deg :: !turns;
@@ -72,8 +74,9 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
             Error (Engine_run.Failure.cause "direction_unread" "no N"))
           else Ok ());
       walk_forward =
-        (fun ~hold_ms ->
+        (fun ~stick_deg ~hold_ms ->
           incr step_count;
+          stick_degs := stick_deg :: !stick_degs;
           walks := hold_ms :: !walks;
           match !held with
           | ms :: rest ->
@@ -165,9 +168,9 @@ let test_battle_with_no_plausible_read_goes_on_from_before _ =
 
 (* A ride with dash_from_px 60: [sent] records each hold as "dash" or "ride". *)
 let dashing steps sent : MW.game_steps =
-  let record kind ~hold_ms =
+  let record kind ~stick_deg ~hold_ms =
     sent := kind :: !sent;
-    steps.MW.walk_forward ~hold_ms
+    steps.MW.walk_forward ~stick_deg ~hold_ms
   in
   {
     steps with
@@ -209,9 +212,9 @@ let test_long_moves_dash _ =
 let test_cut_dash_counts_ride_ms _ =
   let ridden ~dashed =
     Sv_walk.Long_dash.dash_long_moves ~from_px:60.
-      ~ride:(fun ~hold_ms -> hold_ms)
-      ~dash:(fun ~hold_ms -> min dashed hold_ms)
-      ~log:ignore ~hold_ms:15_038
+      ~ride:(fun ~stick_deg:_ ~hold_ms -> hold_ms)
+      ~dash:(fun ~stick_deg:_ ~hold_ms -> min dashed hold_ms)
+      ~log:ignore ~stick_deg:0. ~hold_ms:15_038
   in
   assert_that (ridden ~dashed:2_500) (equal_to ~printer:string_of_int 3_759);
   assert_that (ridden ~dashed:max_int) (equal_to ~printer:string_of_int 15_038)
@@ -459,9 +462,9 @@ let test_one_misread_at_the_start_is_skipped _ =
 let walk_from_start ?start_unread ~reads_before_hold positions =
   let lasts = ref [] in
   let steps, turns, walks = fake_game_steps ~lasts positions in
-  let walk_forward ~hold_ms =
+  let walk_forward ~stick_deg ~hold_ms =
     if !walks = [] then reads_before_hold := List.length !lasts;
-    steps.walk_forward ~hold_ms
+    steps.walk_forward ~stick_deg ~hold_ms
   in
   let res =
     MW.walk_route ~start:(pt 100. 100.) ?start_unread
@@ -1572,7 +1575,7 @@ module Steered = struct
       log = ignore;
     }
 
-  let map_steps c : Sv_walk.Map_walk.game_steps =
+  let map_steps ?(no_north = false) c : Sv_walk.Map_walk.game_steps =
     {
       read_position = (fun ~last:_ -> Ok (read c));
       check_interrupt =
@@ -1584,6 +1587,10 @@ module Steered = struct
             c.trail_at_battle <- List.length c.trail;
             Ok Sv_walk.Map_walk.Battle_over)
           else Ok Continue);
+      read_camera_heading =
+        (fun () ->
+          if no_north || c.in_battle then None
+          else Some (Float.rem c.heading 360.));
       face =
         (fun ~heading_deg ->
           c.faces <- c.faces + 1;
@@ -1596,10 +1603,10 @@ module Steered = struct
             c.heading <- heading_deg;
             Ok ()));
       walk_forward =
-        (fun ~hold_ms ->
+        (fun ~stick_deg ~hold_ms ->
           c.holds <- c.holds + 1;
-          move c ~speed:Sv_walk.Map_walk.ride_physics.speed
-            (float_of_int hold_ms);
+          move ~stick:(rad stick_deg) c
+            ~speed:Sv_walk.Map_walk.ride_physics.speed (float_of_int hold_ms);
           c.clock <- c.clock +. float_of_int hold_ms;
           hold_ms);
       read_on_map = (fun ~around:_ -> Ok c.at);
@@ -1678,11 +1685,12 @@ module Steered = struct
   let slow_mount_steps c =
     let steps = map_steps c in
     let asked = ref [] in
-    let walk_forward ~hold_ms =
+    let walk_forward ~stick_deg ~hold_ms =
       asked := hold_ms :: !asked;
       let usual = Sv_walk.Map_walk.ride_physics.speed in
       let moved_ms = float_of_int hold_ms *. slow_px_per_s /. usual in
-      ignore (steps.walk_forward ~hold_ms:(int_of_float moved_ms) : int);
+      ignore
+        (steps.walk_forward ~stick_deg ~hold_ms:(int_of_float moved_ms) : int);
       hold_ms
     in
     ({ steps with walk_forward }, asked)
@@ -2126,8 +2134,8 @@ module Steered = struct
       {
         steps with
         walk_forward =
-          (fun ~hold_ms ->
-            ignore (steps.walk_forward ~hold_ms:(hold_ms * 5 / 4));
+          (fun ~stick_deg ~hold_ms ->
+            ignore (steps.walk_forward ~stick_deg ~hold_ms:(hold_ms * 5 / 4));
             xs := c.at.x :: !xs;
             hold_ms);
       }
@@ -2162,8 +2170,8 @@ module Steered = struct
       {
         steps with
         walk_forward =
-          (fun ~hold_ms ->
-            let ms = steps.walk_forward ~hold_ms in
+          (fun ~stick_deg ~hold_ms ->
+            let ms = steps.walk_forward ~stick_deg ~hold_ms in
             incr held;
             if !held = 1 then c.in_battle <- true;
             ms);
@@ -2227,9 +2235,9 @@ module Steered = struct
       {
         steps with
         walk_forward =
-          (fun ~hold_ms ->
+          (fun ~stick_deg ~hold_ms ->
             let ms = if c.holds = 0 then hold_ms / 2 else hold_ms in
-            ignore (steps.walk_forward ~hold_ms:ms);
+            ignore (steps.walk_forward ~stick_deg ~hold_ms:ms);
             hold_ms);
         read_on_map =
           (fun ~around:(hint, radius) ->
@@ -2435,9 +2443,15 @@ module Steered = struct
                { c.at with y = c.at.y +. 65. }
              else c.at));
       walk_forward =
-        (fun ~hold_ms ->
+        (fun ~stick_deg ~hold_ms ->
           c.holds <- c.holds + 1;
-          ride_held c ~speed:Sv_walk.Map_walk.ride_physics.speed hold_ms);
+          let camera = c.heading in
+          c.heading <- camera +. stick_deg;
+          let held =
+            ride_held c ~speed:Sv_walk.Map_walk.ride_physics.speed hold_ms
+          in
+          c.heading <- camera;
+          held);
     }
 
   let walk_ridge ?steady c =
@@ -2691,8 +2705,177 @@ module Steered = struct
       (equal_to true);
     near_end c ridge
 
+  (* Held walk (Map_walk.walk_route) on the fake console: camera-relative
+     stick steering, no-north fallback, sidestep, restart step, long dash,
+     and wild battle interrupts. *)
+  let held_route = [ waypoint 0 (0., 60.); waypoint 1 (-60., 60.) ]
+
+  let test_held_walk_90_and_180_turns_no_camera _ =
+    let c = console ~heading:90. { x = 0.; y = 0. } in
+    assert_that
+      (MW.walk_route (map_steps c) ~name:"test" ~by:Ride held_route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to 0);
+    assert_that c.heading (float_equal 90.);
+    near_end c held_route
+
+  let test_held_walk_without_north_falls_back_to_face _ =
+    let c = console ~heading:90. { x = 0.; y = 0. } in
+    assert_that
+      (MW.walk_route
+         (map_steps ~no_north:true c)
+         ~name:"test" ~by:Ride held_route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (ge (module Int_order) 2);
+    near_end c held_route
+
+  let test_held_walk_sidestep_off_camera _ =
+    let post (p : Leg.point) = distance p { x = -10.; y = -2. } < 3. in
+    let c = console ~heading:90. ~wall:post { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let walk_forward ~stick_deg ~hold_ms =
+      c.holds <- c.holds + 1;
+      let camera = c.heading in
+      c.heading <- camera +. stick_deg;
+      let held =
+        ride_held c ~speed:Sv_walk.Map_walk.ride_physics.speed hold_ms
+      in
+      c.heading <- camera;
+      held
+    in
+    let goal = [ waypoint 0 (-60., 0.) ] in
+    assert_that
+      (MW.walk_route { steps with walk_forward } ~name:"test" ~by:Ride goal)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to 0);
+    assert_that c.heading (float_equal 90.);
+    near_end c goal
+
+  let test_held_walk_restart_step_off_camera _ =
+    let blocked = ref true in
+    let c =
+      console ~heading:90.
+        ~wall:(fun p -> !blocked && p.x < -10.)
+        { x = 0.; y = 0. }
+    in
+    let steps = map_steps c in
+    let restarts = ref 0 in
+    let read_position ~last =
+      if !blocked && c.holds = 1 then Ok None
+      else if !blocked && c.holds >= 2 then (
+        incr restarts;
+        if !restarts >= 4 then blocked := false;
+        Ok (Some c.at))
+      else steps.read_position ~last
+    in
+    let goal = [ waypoint 0 (-40., 0.) ] in
+    assert_that
+      (MW.walk_route { steps with read_position } ~name:"test" ~by:Ride goal)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to 0);
+    assert_that c.heading (float_equal 90.);
+    near_end c goal
+
+  let test_held_walk_long_dash_off_camera _ =
+    let c = console ~heading:90. { x = 0.; y = 0. } in
+    let sent = ref [] in
+    let steps = map_steps c in
+    let run kind ~speed ~stick_deg ~hold_ms =
+      sent := (kind, stick_deg) :: !sent;
+      c.holds <- c.holds + 1;
+      move ~stick:(rad stick_deg) c ~speed (float_of_int hold_ms);
+      c.clock <- c.clock +. float_of_int hold_ms;
+      hold_ms
+    in
+    let walk_forward =
+      Sv_walk.Long_dash.dash_long_moves ~from_px:60.
+        ~ride:(run "ride" ~speed:Sv_walk.Map_walk.ride_physics.speed)
+        ~dash:(run "dash" ~speed:Sv_walk.Map_walk.dash_physics.speed)
+        ~log:ignore
+    in
+    let route = [ waypoint 0 (-120., 0.); waypoint 1 (-120., 30.) ] in
+    assert_that
+      (MW.walk_route { steps with walk_forward } ~name:"test" ~by:Ride route)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to 0);
+    assert_that c.heading (float_equal 90.);
+    assert_that (List.rev !sent)
+      (matching
+         (function
+           | [ ("dash", d1); ("ride", d2) ]
+             when Float.abs (d1 -. 180.) < 1. && Float.abs (d2 -. 90.) < 1. ->
+               Some ()
+           | _ -> None)
+         (equal_to ()));
+    near_end c route
+
+  let test_held_walk_wild_battle_re_reads_camera _ =
+    let c = console ~heading:90. { x = 0.; y = 0. } in
+    let steps = map_steps c in
+    let check_interrupt () =
+      let was_in_battle = c.in_battle in
+      let r = steps.check_interrupt () in
+      if was_in_battle then c.heading <- 180.;
+      r
+    in
+    let stick_degs = ref [] in
+    let walk_forward ~stick_deg ~hold_ms =
+      stick_degs := stick_deg :: !stick_degs;
+      c.holds <- c.holds + 1;
+      let ran =
+        if c.holds = 1 then (
+          c.in_battle <- true;
+          min 1000 hold_ms)
+        else hold_ms
+      in
+      move ~stick:(rad stick_deg) c ~speed:Sv_walk.Map_walk.ride_physics.speed
+        (float_of_int ran);
+      c.clock <- c.clock +. float_of_int ran;
+      ran
+    in
+    let goal = [ waypoint 0 (-120., 0.) ] in
+    assert_that
+      (MW.walk_route
+         { steps with check_interrupt; walk_forward }
+         ~name:"test" ~by:Ride goal)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to 0);
+    assert_that (List.rev !stick_degs)
+      (matching
+         (function
+           | [ first; second ]
+             when Float.abs (first -. 180.) < 1.
+                  && Float.abs (second -. 90.) < 1. ->
+               Some ()
+           | _ -> None)
+         (equal_to ()));
+    near_end c goal
+
+  let test_held_walk_wild_battle_in_fallback_face _ =
+    let c = console ~heading:90. ~battle_in_turn:true { x = 0.; y = 0. } in
+    let goal = [ waypoint 0 (-60., 0.) ] in
+    assert_that
+      (MW.walk_route (map_steps ~no_north:true c) ~name:"test" ~by:Ride goal)
+      (is_ok_and_holds (equal_to ()));
+    assert_that c.faces (equal_to 2);
+    near_end c goal
+
   let tests =
     [
+      "held walk steers 90 and 180 deg off camera without turning"
+      >:: test_held_walk_90_and_180_turns_no_camera;
+      "held walk without N falls back to turning the camera"
+      >:: test_held_walk_without_north_falls_back_to_face;
+      "held walk sidestep steers off camera without turning"
+      >:: test_held_walk_sidestep_off_camera;
+      "held walk restart step steers off camera without turning"
+      >:: test_held_walk_restart_step_off_camera;
+      "held walk long dash steers off camera without turning"
+      >:: test_held_walk_long_dash_off_camera;
+      "held walk wild battle re-reads camera heading on resume"
+      >:: test_held_walk_wild_battle_re_reads_camera;
+      "held walk wild battle in fallback face is fought and turns again"
+      >:: test_held_walk_wild_battle_in_fallback_face;
       "steady holds cover their step" >:: test_steady_holds_cover_their_step;
       "a steady ride refuses a read that jumps back along the route"
       >:: test_steady_refuses_a_jump_back;
@@ -2776,10 +2959,104 @@ module Steered = struct
     ]
 end
 
+let test_camera_relative_stick_without_facing _ =
+  let stick_degs = ref [] in
+  let steps, turns, walks =
+    fake_game_steps
+      ~read_camera_heading:(fun () -> Some 90.)
+      ~stick_degs
+      [ Some (pt 100. 100.); Some (pt 100. 70.); Some (pt 70. 70.) ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk
+      [ wp "north" 100. 70.; wp "west" 70. 70. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !turns (equal_to []);
+  assert_that (List.length !walks) (equal_to 2);
+  assert_that (List.rev !stick_degs) (equal_to [ 270.; 180. ])
+
+let test_camera_unread_falls_back_to_face_and_zero_stick _ =
+  let stick_degs = ref [] in
+  let steps, turns, _ =
+    fake_game_steps
+      ~read_camera_heading:(fun () -> None)
+      ~stick_degs
+      [ Some (pt 100. 100.); Some (pt 100. 70.); Some (pt 70. 70.) ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk
+      [ wp "north" 100. 70.; wp "west" 70. 70. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.rev !turns) (equal_to [ 0.; 270. ]);
+  assert_that (List.rev !stick_degs) (equal_to [ 0.; 0. ])
+
+let test_dash_forward_at_stick_deg _ =
+  let cmds = ref [] in
+  let submit cs = cmds := !cmds @ cs in
+  let stick_near ex ey (s : Wire.stick) =
+    let x, y = (s :> float * float) in
+    Float.abs (x -. ex) < 1e-6 && Float.abs (y -. ey) < 1e-6
+  in
+  Sv_actions.Story_input.dash_forward ~stick_deg:180. submit ~hold_ms:1000
+    ~release_ms:400;
+  assert_that !cmds
+    (matching
+       (function
+         | [
+             Wire.Press
+               {
+                 left_stick = Some s1;
+                 buttons = [];
+                 hold_ms = 400;
+                 cooldown_ms = 0;
+                 _;
+               };
+             Wire.Press
+               {
+                 left_stick = Some s2;
+                 buttons = [ Wire.LStick ];
+                 hold_ms = 600;
+                 cooldown_ms = 400;
+                 _;
+               };
+           ]
+           when stick_near 0. (-1.) s1 && stick_near 0. (-1.) s2 ->
+             Some ()
+         | _ -> None)
+       (equal_to ()));
+  cmds := [];
+  Sv_actions.Story_input.dash_forward ~stick_deg:90. submit ~hold_ms:300
+    ~release_ms:400;
+  assert_that !cmds
+    (matching
+       (function
+         | [
+             Wire.Press
+               {
+                 left_stick = Some s;
+                 buttons = [];
+                 hold_ms = 300;
+                 cooldown_ms = 400;
+                 _;
+               };
+           ]
+           when stick_near 1. 0. s ->
+             Some ()
+         | _ -> None)
+       (equal_to ()))
+
 let () =
   run_test_tt_main
     ("Sv_walk.Map_walk"
     >::: [
+           "camera-relative stick steers without calling face"
+           >:: test_camera_relative_stick_without_facing;
+           "unread camera falls back to face and stick 0"
+           >:: test_camera_unread_falls_back_to_face_and_zero_stick;
+           "dash_forward holds angled stick through lead and LStick click"
+           >:: test_dash_forward_at_stick_deg;
            "map checks within the budget pass"
            >:: test_map_checks_within_the_budget_pass;
            "a map check past the budget fails"

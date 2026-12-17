@@ -1,4 +1,7 @@
-(* Main_menu's party column, with Menu_highlight and Menu_rows over it
+(* Main_menu's party column, with Menu_highlight and Menu_rows over it, on
+   every Main Menu scene frame (scenes/main_menu, probed into
+   fixtures/scenes.probes.jsonl) and its 9 colour shifts
+   (fixtures/main_menu.shifted.probes.jsonl), plus the redacted frames
    (images/main-menu, regen_fixture.sh): the cursor on the lead's card
    (Violet; Scarlet over a Pokémon Center's floor and over sand; Scarlet in
    Traditional Chinese with an orange HP bar and with the lead's icon over its
@@ -15,6 +18,7 @@
 open OUnit2
 open Matchers
 open Sv_readers
+module Scenes = Reader_test_scenes
 
 let fixture path = Image_probe_fixtures.read_image_probes path
 let frame_name path = Filename.remove_extension (Filename.basename path)
@@ -259,6 +263,72 @@ let fainted_track _ =
 
 let missing_probe _ = assert_that (read []) (equal_to ~printer:show_read none)
 
+type scene_read = { cursor : int option; menu : read } [@@deriving show]
+
+let read_scene probes =
+  let m = measurements probes in
+  { cursor = Main_menu.cursor m; menu = read probes }
+
+let on_row ?(cursor = None) r =
+  { cursor; menu = { none with shown = true; place = Some (Row r) } }
+
+let on_lead_scene = { cursor = None; menu = on_party 0 }
+
+let main_menu_expected =
+  [
+    ("auto-heal-card-page-2", on_row 0);
+    ("auto-heal-card-page-3", on_row 0);
+    ("main-menu-dark-background", on_row ~cursor:(Some 0) 0);
+    ("main-menu-on-options", on_row ~cursor:(Some 0) 0);
+    ("main-menu-on-save", on_row ~cursor:(Some 1) 1);
+    ("main-menu", on_lead_scene);
+    ("menu-bag-over-sky", on_row 0);
+    ("menu-party-card", on_lead_scene);
+    ("save-prompt-on-yes", on_row ~cursor:(Some 1) 1);
+    ("save-yes-no", on_lead_scene);
+    ("saved-message", on_row ~cursor:(Some 1) 1);
+    ("saving", on_row ~cursor:(Some 1) 1);
+  ]
+
+let load_scenes () =
+  match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> assert_failure msg
+
+let main_menu_theme _ =
+  let frames = load_scenes () in
+  let check (frame : Scenes.scene_frame) want =
+    let got = read_scene frame.probes in
+    if got = want then Ok ()
+    else
+      Error
+        (Printf.sprintf "expected %s, got %s" (show_scene_read want)
+           (show_scene_read got))
+  in
+  match
+    Scenes.check_theme ~theme:"main_menu" ~frames ~expected:main_menu_expected
+      ~check
+  with
+  | Ok () -> ()
+  | Error errs ->
+      assert_failure
+        (String.concat "\n" (List.map Scenes.format_theme_error errs))
+
+let main_menu_shifted = fixture "fixtures/main_menu.shifted.probes.jsonl"
+
+let every_main_menu_shifted _ =
+  assert_that
+    (List.length main_menu_shifted)
+    (equal_to ~printer:string_of_int (shifts * List.length main_menu_expected))
+
+let main_menu_shifted_case (path, probes) =
+  path >:: fun _ ->
+  let name = frame_name path in
+  match List.assoc_opt name main_menu_expected with
+  | None -> assert_failure ("no expectation for " ^ name)
+  | Some want ->
+      assert_that (read_scene probes) (equal_to ~printer:show_scene_read want)
+
 let () =
   List.iter headroom (frames @ shifted);
   summary ();
@@ -266,6 +336,9 @@ let () =
   run_test_tt_main
     ("SV main menu's party column"
     >::: [
+           "main_menu theme expectations" >:: main_menu_theme;
+           "every main_menu scene frame shifted 9 ways"
+           >:: every_main_menu_shifted;
            "every frame has an expectation" >:: every_frame_expected;
            "every frame shifted 9 ways" >:: every_frame_shifted;
            "no probe, no menu" >:: missing_probe;
@@ -273,4 +346,5 @@ let () =
            "the fainted track, not a fill" >:: fainted_track;
            "an older wire log reads the strip alone" >:: sand_without_card;
          ]
+         @ List.map main_menu_shifted_case main_menu_shifted
          @ List.map case frames @ List.map case shifted)

@@ -30,20 +30,10 @@ let game =
   }
 
 let program ~id ~name ~category ~description ~dir ~backends ?(options = []) () =
-  {
-    id;
-    game;
-    name;
-    category;
-    description;
-    doc = "docs/guide/frlg/" ^ dir ^ ".md";
-    checkpoints = Some ("src/games/pokemon/frlg/programs/" ^ dir ^ "/plans");
-    backends;
-    viewport = Nso_gba;
-    rules = Pokemon_grid;
-    options;
-    console_states = in_game_states;
-  }
+  Descriptor.make ~id ~game ~name ~category ~description
+    ~doc:("docs/guide/frlg/" ^ dir ^ ".md")
+    ~checkpoints:("src/games/pokemon/frlg/programs/" ^ dir ^ "/plans")
+    ~backends ~viewport:Nso_gba ~rules:Pokemon_grid ~options ()
 
 let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared
     =
@@ -122,6 +112,8 @@ let ace_options : Run_options.declared list =
             "rare-candy";
             "metal-coat";
             "kings-rock";
+            "sun-stone";
+            "moon-stone";
           ];
       presence = Required;
       doc = "the item the code makes, 999 of it in the PC's item storage";
@@ -139,7 +131,7 @@ let ace =
     ~description:
       "Runs code typed as PC box names through species 0x0351: 999 of an item \
        in the PC, some of them to the bag."
-    ~dir:"ace" ~backends:[ Mgba ] ~options:ace_options ()
+    ~dir:"ace" ~backends:[ Mgba; Switch ] ~options:ace_options ()
 
 let supplies_options = Frlg_supplies_options.options @ [ fly_slot_option ]
 
@@ -295,6 +287,15 @@ let gift_rng =
      :: Frlg_actions.Calibration_candies.declared :: trainer_id_options)
     ()
 
+(* The fork's SidHelper: Switch only, as its timing is the Switch's frame. *)
+let sid_finder =
+  program ~id:"frlg.sid_finder" ~name:"SID Finder" ~category:Shiny_hunting
+    ~description:
+      "Starts a new game at a chosen RNG advance and lists the secret IDs it \
+       may have drawn."
+    ~dir:"sid_finder" ~backends:[ Switch ]
+    ~options:Frlg_actions.Sid_finder.declared ()
+
 let all =
   [
     autostory;
@@ -315,5 +316,6 @@ let all =
       ~trainer_ids:trainer_id_options
   @ [
       gift_rng;
+      sid_finder;
       Frlg_egg_rng_options.program program ~trainer_ids:trainer_id_options;
     ]

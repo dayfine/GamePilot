@@ -273,10 +273,13 @@ let handlers ctx =
   @ Ace_code.handlers ~log:ctx.log ~options:ctx.options
   @ Ace_item.handlers ~log:ctx.log ~options:ctx.options
   @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options
+  @ Sid_finder.handlers ~log:ctx.log ~options:ctx.options
   @ Overworld_return.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log
   @ Story_pc.handlers ~log:ctx.log ~party:ctx.party
   @ Daycare_leave.handlers ~log:ctx.log ~party:ctx.party
   @ Daycare_take.handlers ~log:ctx.log ~party:ctx.party
+  @ Daycare_collect_egg.handlers ~log:ctx.log ~party:ctx.party
+  @ Daycare_hatch_egg.handlers ~log:ctx.log ~party:ctx.party
   @ Teach_move.handlers ~log:ctx.log
   @ [ ("fossil", fun _ _ -> Talk.answer ~log:ctx.log ~yes:true ()) ]

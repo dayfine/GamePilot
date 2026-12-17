@@ -24,7 +24,7 @@ type foe_threat = {
 }
 (** One foe's threat row from a plan's [foe_threats]. *)
 
-type setup_goals = {
+type setup_goals = private {
   spa : int;
   accuracy : int;
   outspeed : bool;
@@ -33,6 +33,18 @@ type setup_goals = {
   target_torrent : bool;
 }
 (** Target stat stages and Guard Spec / Torrent flags for a battle. *)
+
+val make_setup_goals :
+  ?spa:int ->
+  ?accuracy:int ->
+  ?outspeed:bool ->
+  ?guard_accuracy:bool ->
+  ?torrent_power:bool ->
+  ?target_torrent:bool ->
+  unit ->
+  setup_goals
+(** Builds {!setup_goals}, defaulting omitted stages to [0] and flags to
+    [false]. *)
 
 type policy = {
   goals : setup_goals;

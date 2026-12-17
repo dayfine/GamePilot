@@ -173,7 +173,7 @@ let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ~ground cs
            passes a friends-only leg: replayed on run 99.30's first leg it saw
            flowers, the station's paving and the friends' clothes in 76 of
            135 frames, and the walk would have turned on 53. *)
-        Dodge_sticks.pokemon = Meadow_pokemon.sightings m;
+        Dodge_sticks.pokemon = Overworld_pokemon.sightings m;
         landmark = seen m;
         ground =
           (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
@@ -191,7 +191,7 @@ let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ~ground cs
   in
   Effects.with_probes
     (Battle_menu.probes ~picture
-    @ Meadow_pokemon.probes ~picture
+    @ Overworld_pokemon.probes ~picture
     @ Sv_readers.Alert_mark.probes ~picture
     @ Sv_readers.Curious_mark.probes ~picture
     @ followed @ lanes)

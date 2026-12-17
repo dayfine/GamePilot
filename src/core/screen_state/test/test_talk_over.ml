@@ -3,20 +3,20 @@
 
 open Screen_state
 
-let quiet = { Facts.none with free_control = true; screen_still = true }
-let calm = { Facts.none with free_control = true }
-let box = { quiet with dialog = true }
+let quiet = Facts.make ~free_control:true ~screen_still:true ()
+let calm = Facts.make ~free_control:true ()
+let box = Facts.update ~dialog:true quiet
 
 (* A black frame as BDSP's eyes see it: no box, so "overworld", and still. *)
-let faded = { quiet with fade = Fade.Black }
-let calm_faded = { calm with fade = Fade.Black }
-let black = { Facts.none with fade = Fade.Black }
-let banner = { Facts.none with banner = true; free_control = true }
-let battle = { Facts.none with battle = true }
+let faded = Facts.update ~fade:Fade.Black quiet
+let calm_faded = Facts.update ~fade:Fade.Black calm
+let black = Facts.make ~fade:Fade.Black ()
+let banner = Facts.make ~banner:true ~free_control:true ()
+let battle = Facts.make ~battle:true ()
 
 (* The overworld with people walking about: the screen moves, the player does
    not. *)
-let people_walking = { calm with player_still = true }
+let people_walking = Facts.update ~player_still:true calm
 
 (* The player walking: the box around the player moves too. *)
 let player_moving = calm
@@ -48,11 +48,10 @@ let case name ?(rule = Talk_over.default_rule) beats want expectation =
     expectation;
   }
 
-let default = Talk_over.default_rule
-let short_calm = { default with calm_ms = 1000 }
+let short_calm = Talk_over.make_rule ~calm_ms:1000 ()
 
 (* Stillness judged by the player alone, as the fork's settle after a door. *)
-let player_still = { default with still = Player }
+let player_still = Talk_over.make_rule ~still:Player ()
 
 let () =
   Table_test.run "Talk_over"
@@ -73,17 +72,17 @@ let () =
         ([ calm; box ] @ repeat calm 5)
         "done" "done at beat 3";
       case "a warp rule waits for the fade"
-        ~rule:{ default with warp = true }
+        ~rule:(Talk_over.make_rule ~warp:true ())
         (repeat quiet 8 @ [ black ] @ repeat quiet 8)
         "done" "done at beat 14";
       case "a banner is the warp too"
-        ~rule:{ default with warp = true }
+        ~rule:(Talk_over.make_rule ~warp:true ())
         (banner :: repeat quiet 8) "done" "done at beat 6";
       case "no quiet ends a talk before a battle"
-        ~rule:{ default with end_on_quiet = false }
+        ~rule:(Talk_over.make_rule ~end_on_quiet:false ())
         (repeat quiet 30) "done" "never done (no fade or banner)";
       case "a battle"
-        ~rule:{ default with end_on_quiet = false }
+        ~rule:(Talk_over.make_rule ~end_on_quiet:false ())
         (repeat quiet 6 @ [ battle ])
         "battle" "battle at beat 6";
       (* Quiet, then the scene's closing fade: the scene must not end at the

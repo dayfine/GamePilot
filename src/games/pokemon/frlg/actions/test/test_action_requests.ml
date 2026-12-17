@@ -149,6 +149,34 @@ let decoding =
     case "pc_withdraw: a box past 14"
       (decode "pc_withdraw" {|{"box": 15}|})
       "bad_args: pc_withdraw: box is 15, not 1..14.";
+    case "pc_withdraw: named slots"
+      (decode "pc_withdraw"
+         {|{"species": ["metapod", "pikachu"],
+            "from": [{"box": 6, "pos": 2}, {"box": 10, "pos": 29}]}|})
+      "withdraw metapod, pikachu from Box 6 pos 2, Box 10 pos 29 (from 0)";
+    case "pc_withdraw: a slot for each species"
+      (decode "pc_withdraw"
+         {|{"species": ["metapod", "pikachu"], "from": [{"box": 6, "pos": 2}]}|})
+      "bad_args: pc_withdraw: from has 1 slots for 2 species: name one species \
+       a slot.";
+    case "pc_withdraw: named slots need species"
+      (decode "pc_withdraw" {|{"from": [{"box": 6, "pos": 2}]}|})
+      "bad_args: pc_withdraw: from has 1 slots for 0 species: name one species \
+       a slot.";
+    case "pc_withdraw: a pos past 29"
+      (decode "pc_withdraw"
+         {|{"species": "metapod", "from": [{"box": 6, "pos": 30}]}|})
+      "bad_args: pc_withdraw: from[0].pos is 30, not 0..29 (row-major, from 0).";
+    case "pc_withdraw: a slot named twice"
+      (decode "pc_withdraw"
+         {|{"species": ["metapod", "metapod"],
+            "from": [{"box": 6, "pos": 2}, {"box": 6, "pos": 2}]}|})
+      "bad_args: pc_withdraw: from names Box 6 pos 2 twice.";
+    case "pc_withdraw: named slots and a box"
+      (decode "pc_withdraw"
+         {|{"species": "metapod", "box": 6, "from": [{"box": 6, "pos": 2}]}|})
+      "bad_args: pc_withdraw: from names each slot: no box or from_living_dex \
+       with it.";
     case "pc_withdraw: an empty list of species"
       (decode "pc_withdraw" {|{"species": []}|})
       "bad_args: pc_withdraw: species is empty: name one species or more.";

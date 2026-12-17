@@ -36,7 +36,7 @@ let straight_steps steps ~name ~by ~until ~wild ?keyframe ended =
     let at = steps.now () in
     match s.check_interrupt () with
     | Ok Map_walk.Battle_over ->
-        ended := Goal_walk.Fled { ran_ms = at -. start };
+        ended := Sv_nav.Goal_walk.Fled { ran_ms = at -. start };
         Ok Map_walk.Battle_started
     | Ok Talk_started -> Error (unexpected_dialog s)
     | Ok Battle_started ->
@@ -46,14 +46,14 @@ let straight_steps steps ~name ~by ~until ~wild ?keyframe ended =
   in
   { s with check_interrupt = check }
 
-let run_straight steps ~name ~by ~until ~wild ~hold_ms =
-  let ended = ref Goal_walk.Ran_out in
+let run_straight steps ~name ~by ~until ~wild (s : Sv_nav.Goal_walk.straight) =
+  let ended = ref (Sv_nav.Goal_walk.Ran_out None) in
   Result.map
     (fun () -> !ended)
     (Dodge_sticks.play
-       (straight_steps steps ~name ~by ~until ~wild ended)
-       ~gap:true
-       [ forward hold_ms ])
+       (straight_steps steps ~name ~by ~until ~wild ?keyframe:s.stop_gate ended)
+       ~gap:true ?keyframe:s.stop_gate
+       [ forward s.hold_ms ])
 
 let landmark_gate (g : R.t) =
   {
@@ -61,8 +61,9 @@ let landmark_gate (g : R.t) =
     frames = 1;
   }
 
-let bearing ((l : R.landmark), h) =
-  if G.reference_holds l.reference h then Some (l, l.at_deg -. G.yaw_deg h)
+let bearing ((l : R.landmark), h) : Sv_nav.Landmark_fix.sighting option =
+  if G.reference_holds l.reference h then
+    Some { landmark = l; bearing_deg = l.at_deg -. G.yaw_deg h; range_s = None }
   else None
 
 (* The landmarks whose pictures hold, each at its bearing right of the
@@ -78,10 +79,10 @@ let read_landmarks steps (g : R.t) () =
       List.filter_map bearing (List.combine g.landmarks hits)
   | _ -> []
 
-let fix_place steps ~name (g : R.t) ~prior ~radius =
+let fix_place steps ~name (g : R.t) ~heading_prior ~prior ~radius =
   if g.landmarks = [] then None
   else
-    Landmark_fix.look_round
+    Sv_nav.Landmark_fix.look_round ?heading_prior
       {
         turn = turn_camera steps;
         read = read_landmarks steps g;
@@ -90,10 +91,20 @@ let fix_place steps ~name (g : R.t) ~prior ~radius =
       ~prior ~radius
 
 let walk_in steps ~name ~by ~until ~wild ~hold_ms =
-  Result.map ignore (run_straight steps ~name ~by ~until ~wild ~hold_ms)
+  Result.map
+    (function
+      | Sv_nav.Goal_walk.Fled _ -> Sv_nav.Goal_approach.Fled
+      | Ran_out _ | Stopped -> Stepped)
+    (run_straight steps ~name ~by ~until ~wild
+       {
+         hold_ms;
+         hazards = Sv_nav.Plane_hazards.none;
+         goal_side = 0.;
+         stop_gate = None;
+       })
 
 let approach_steps steps ~name ~by ~until ~wild (a : R.approach) :
-    Goal_approach.game_steps =
+    Sv_nav.Goal_approach.game_steps =
   {
     read_hits = fresh_hits steps { G.references = a.look; frames = 1 };
     read_gate = fresh_hits steps { a.gate with frames = 1 };
@@ -103,13 +114,13 @@ let approach_steps steps ~name ~by ~until ~wild (a : R.approach) :
     log = W.log steps ~name;
   }
 
-let approach steps ~name ~by ~until ~wild (g : R.t) () =
+let approach steps ~name ~by ~until ~wild (g : R.t) (_pose : Sv_nav.Goal_walk.pose) =
   match g.approach with
   | None -> Ok ()
   | Some a ->
-      Goal_approach.run (approach_steps steps ~name ~by ~until ~wild a) a
+      Sv_nav.Goal_approach.run (approach_steps steps ~name ~by ~until ~wild a) a
 
-let make steps ~name ~by ~until ~wild g : Goal_walk.game_steps =
+let make steps ~name ~by ~until ~wild g : Sv_nav.Goal_walk.game_steps =
   {
     turn_camera = turn_camera steps;
     run_straight = run_straight steps ~name ~by ~until ~wild;
@@ -122,4 +133,4 @@ let make steps ~name ~by ~until ~wild g : Goal_walk.game_steps =
 let play steps ~name ~by ~until ~wild = function
   | None -> Ok ()
   | Some g ->
-      Result.map ignore (Goal_walk.run (make steps ~name ~by ~until ~wild g) g)
+      Result.map ignore (Sv_nav.Goal_walk.run (make steps ~name ~by ~until ~wild g) g)

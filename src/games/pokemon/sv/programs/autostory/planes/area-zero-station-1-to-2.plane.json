@@ -3,7 +3,7 @@
   "id": "area-zero-station-1-to-2",
   "unit": "seconds of running on foot",
   "origin": "Station 1's door, facing out: +y is the camera's heading at the door pose, +x is to its right",
-  "source": "Measured from the 2026-12-15 Violet hand drive (padbridge area-zero-station-2-drive, frame-calibrated yaw) and runs 99.70 ext-a, 99.73 ext-c, 99.75 ext-e, 99.78 four-legs. Calibrated 2026-12-16 offline from 28 runs 99.43-99.54 (landmark bearings: ledge-top-tree, arch pillar, item beam; reached runs 99.47 t2/t4/t6); old values kept as old_x/old_y.",
+  "source": "Measured from the 2026-12-15 Violet hand drive (padbridge area-zero-station-2-drive, frame-calibrated yaw) and runs 99.70 ext-a, 99.73 ext-c, 99.75 ext-e, 99.78 four-legs.",
   "landmarks": [
     {
       "id": "big-tree",
@@ -28,13 +28,10 @@
     },
     {
       "id": "ledge-tree",
-      "x": -43.85,
-      "y": 27.64,
-      "error": 6.0,
-      "note": "bushy tree on a rim ledge; same tree at 115-128 s and 159 s is assumed",
-      "old_x": -46.8,
-      "old_y": 19.2,
-      "old_error": 7.2
+      "x": -46.8,
+      "y": 19.2,
+      "error": 7.2,
+      "note": "bushy tree on a rim ledge; same tree at 115-128 s and 159 s is assumed"
     },
     {
       "id": "boulder-pile",
@@ -49,34 +46,6 @@
       "y": 26.0,
       "error": 3.0,
       "note": "tree right of the path after the big tree; from passage at 156 s, not triangula"
-    },
-    {
-      "id": "arch-pillar",
-      "x": -66.83,
-      "y": 20.25,
-      "error": 5.9,
-      "note": "far rock arch pillar with waterfall (template area-zero-rock-spot-arch-pillar); fitted from run bearings, range weak"
-    },
-    {
-      "id": "item-beam",
-      "x": -25.8,
-      "y": 23.46,
-      "error": 1.7,
-      "note": "red item beam right of the grey rock; fitted from run bearings + the reached runs' ends"
-    },
-    {
-      "id": "stone-arch",
-      "x": -66.8,
-      "y": 20.3,
-      "error": 5.9,
-      "note": "the far stone arch's left pillar (template area-zero-rock-spot-arch-pillar); the arch-pillar fit from run bearings, range weak; seen from the door lawn to the rock spot"
-    },
-    {
-      "id": "tall-waterfall",
-      "x": -66.0,
-      "y": 22.0,
-      "error": 6.5,
-      "note": "the tall waterfall right beside the arch's pillar (template area-zero-arch-pillar-waterfall); placed by the pillar fit, not fitted on its own"
     }
   ],
   "hazards": [
@@ -201,13 +170,10 @@
     },
     {
       "id": "rock-item-spot",
-      "x": -25.0,
-      "y": 23.3,
+      "x": -21.2,
+      "y": 20.8,
       "marks": "left side of a grey rock with an item beam on its right, big tree trunk close behind-left; where the user parked on 2026-12-15",
-      "drive_s": 153.0,
-      "old_x": -21.2,
-      "old_y": 20.8,
-      "error": 1.7
+      "drive_s": 153.0
     },
     {
       "id": "past-big-tree",

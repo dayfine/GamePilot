@@ -187,6 +187,19 @@ target_compile_definitions(gamepilot_daemon PRIVATE
   GAMEPILOT_VERSION="${GAMEPILOT_VERSION}")
 gamepilot_warnings(gamepilot_daemon)
 
+# macOS keys the Camera permission to the binary's signature. The linker's
+# ad-hoc signature changes on every build, so each rebuild asks again; a
+# signature from one local identity keeps the permission across rebuilds
+# (dev/macos/make_signing_identity.sh makes one).
+set(GAMEPILOT_CODESIGN_IDENTITY "$ENV{GAMEPILOT_CODESIGN_IDENTITY}" CACHE STRING
+  "macOS code-signing identity for gamepilot_daemon (empty: ad-hoc)")
+if(APPLE AND GAMEPILOT_CODESIGN_IDENTITY)
+  add_custom_command(TARGET gamepilot_daemon POST_BUILD
+    COMMAND codesign --force --sign "${GAMEPILOT_CODESIGN_IDENTITY}"
+      --identifier dev.gamepilot.daemon "$<TARGET_FILE:gamepilot_daemon>"
+    VERBATIM)
+endif()
+
 add_executable(probe_images src/probe_images.cpp)
 target_link_libraries(probe_images PRIVATE gamepilot_core)
 gamepilot_warnings(probe_images)

@@ -44,13 +44,13 @@ optional and GamePilot's own, for objects that stand on plain ground (wild Poké
 `space` `"hsv"` reads every range as the pixel's hue, saturation and value, and `ground` asks for
 each blob's `ground`, the share of the ring around its box that is ground-coloured. A v1.29 program
 sends neither.
-v1.31 adds an optional `scale` to `core.gray_pixels@1` (`77-subscribe.gray_pixels.scale.request.json`),
+v1.31 adds `core.keyframe_match@1` (`77-subscribe.keyframe_match.request.json`,
+`78-frame.keyframe_match.notification.json`): where the frame sits relative to reference frames of
+a place, by matched SIFT features. `hello` lists it; a v1.30 program never subscribes it.
+v1.32 adds an optional `scale` to `core.gray_pixels@1` (`79-subscribe.gray_pixels.scale.request.json`),
 in (0, 1]: the pixels come back at that share of the box's game pixels (each side rounded, at least
-1), so a wide box (a far band for a camera's yaw) is a few kilobytes a frame. A v1.30 program sends
+1), so a wide box (a far band for a camera's yaw) is a few kilobytes a frame. A v1.31 program sends
 none and gets game pixels as before.
-v1.32 adds `core.keyframe_match@1` (`78-subscribe.keyframe_match.request.json`,
-`79-frame.keyframe_match.notification.json`): where the frame sits relative to reference frames of
-a place, by matched SIFT features. `hello` lists it; a v1.31 program never subscribes it.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one
@@ -419,7 +419,7 @@ agreement in `0..1`, and `dt_ms` is the elapsed time in milliseconds; when `incl
 to 1e-5 and `dt_ms` to 1e-3; v1.4 changed-only delivery compares `core.motion_flow@1` results
 without `dt_ms` so frozen frames deduplicate under live clock jitter.
 
-`core.keyframe_match@1` (v1.32) matches the game picture against reference pictures (key frames of
+`core.keyframe_match@1` (v1.31) matches the game picture against reference pictures (key frames of
 a place): `references`, 1..8 `probe.upload_template` hashes of whole game pictures. The picture and
 every reference are resized to `work_width` (an integer in 64..1920, default 640; height by the
 picture's aspect) and converted to grayscale; SIFT (`features` per image, default 1500) finds

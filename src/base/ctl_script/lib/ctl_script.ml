@@ -1,5 +1,10 @@
 type step =
-  | Press of { button : Wire.button; hold_ms : int; wait_ms : int; times : int }
+  | Press of {
+      buttons : Wire.button list;
+      hold_ms : int;
+      wait_ms : int;
+      times : int;
+    }
   | Stick of {
       side : [ `Left | `Right ];
       stick : Wire.stick;
@@ -45,17 +50,29 @@ let button kind name =
   | Some ((Wire.Up | Down | Left | Right) as b), `Dpad | Some b, `Press -> Ok b
   | Some _, `Dpad -> Error (Printf.sprintf "%S is not a direction" name)
 
-let press ~times button hold wait =
+(* A press's buttons: one name, or a chord of names joined by [+] ([A+RIGHT])
+   held together; [dpad] takes one direction. *)
+let add_button name acc =
+  let* b = button `Press name in
+  let* bs = acc in
+  Ok (b :: bs)
+
+let buttons kind word =
+  match (kind, String.split_on_char '+' word) with
+  | `Dpad, _ | `Press, [ _ ] -> Result.map (fun b -> [ b ]) (button kind word)
+  | `Press, names -> List.fold_right add_button names (Ok [])
+
+let press ~times buttons hold wait =
   Press
     {
-      button;
+      buttons;
       hold_ms = Option.value hold ~default:default_hold_ms;
       wait_ms = Option.value wait ~default:default_wait_ms;
       times;
     }
 
 let parse_press kind name words =
-  let* b = button kind name in
+  let* b = buttons kind name in
   let* hold, wait, numbers = flags None None [] words in
   let numbers = List.map (ms (kind_name kind)) numbers in
   match (kind, numbers) with
@@ -133,9 +150,9 @@ let sends_input = function
   | Shot _ | Read _ | Status -> false
 
 let commands = function
-  | Press { button; hold_ms; wait_ms; times } ->
+  | Press { buttons; hold_ms; wait_ms; times } ->
       List.init times (fun _ ->
-          Wire.press ~hold_ms ~cooldown_ms:wait_ms [ button ])
+          Wire.press ~hold_ms ~cooldown_ms:wait_ms buttons)
   | Stick { side = `Left; stick; hold_ms; wait_ms } ->
       [ Wire.press ~left_stick:stick ~hold_ms ~cooldown_ms:wait_ms [] ]
   | Stick { side = `Right; stick; hold_ms; wait_ms } ->

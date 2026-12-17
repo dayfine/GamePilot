@@ -31,13 +31,8 @@ let unit_box b =
   && b.x +. b.w <= 1. +. Float.epsilon
   && b.y +. b.h <= 1. +. Float.epsilon
 
-let check p =
-  let n = List.length p.references in
-  if n < 1 || n > max_references then
-    Error (kind ^ ": references needs 1..8 hashes")
-  else if not (List.for_all unit_box p.exclude) then
-    Error (kind ^ ": exclude boxes must lie in 0..1")
-  else if p.work_width < min_work_width || p.work_width > max_work_width then
+let check_bounds p =
+  if p.work_width < min_work_width || p.work_width > max_work_width then
     Error (kind ^ ": work_width must be in 64..1920")
   else if p.features < 1 then Error (kind ^ ": features must be positive")
   else if not (positive p.ratio && p.ratio < 1.) then
@@ -47,6 +42,14 @@ let check p =
   else if not (Float.is_finite p.min_dt_ms && p.min_dt_ms >= 0.) then
     Error (kind ^ ": min_dt_ms must be finite and >= 0")
   else Ok p
+
+let check p =
+  let n = List.length p.references in
+  if n < 1 || n > max_references then
+    Error (kind ^ ": references needs 1..8 hashes")
+  else if not (List.for_all unit_box p.exclude) then
+    Error (kind ^ ": exclude boxes must lie in 0..1")
+  else check_bounds p
 
 let params ?(exclude = []) ?(work_width = default_work_width)
     ?(features = default_features) ?(ratio = default_ratio)

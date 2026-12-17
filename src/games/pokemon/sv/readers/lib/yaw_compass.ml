@@ -5,7 +5,7 @@ type config = {
   max_step : float;
 }
 
-let default_focal_px = Sv_rules.Camera_focal.full_hd_px
+let default_focal_px = 1400.0
 let switch_picture_width_px = 1920.0
 let default_min_response = 0.5
 let default_max_step = 0.08

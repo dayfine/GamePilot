@@ -45,7 +45,7 @@ let landmark ~where obj : (R.landmark, string) result =
     Keyframe_decode.reference ~where
       (List.filter (fun (k, _) -> List.mem k picture_fields) obj)
   in
-  { R.id; at; error; reference; at_deg }
+  { R.id; at; error; reference; at_deg; range_s = None; range_sd = None }
 
 let approach ~where obj : (R.approach, string) result =
   let* () = known ~where [ "look"; "keyframe"; "walk_in_ms" ] obj in
@@ -93,7 +93,8 @@ let goal ~where obj =
     F.map_option (approach ~where:(where ^ "approach.")) approach_obj
   in
   match
-    R.check { from; from_heading; via; goal; within; landmarks; approach }
+    R.check
+      { from; from_heading; via; goal; within; landmarks; approach; hazards = [] }
   with
   | Ok g -> Ok g
   | Error detail -> F.error "%s%s." where detail

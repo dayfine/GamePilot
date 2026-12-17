@@ -127,6 +127,9 @@ let turn_steps steps ~name : Camera_turn.game_steps =
     log = steps.log;
   }
 
+let read_camera_heading steps () =
+  Option.map Camera_turn.heading_of_north_angle (steps.read_screen ()).north
+
 let max_wild_battles = 3
 let face_heading steps ~name = Camera_turn.face (turn_steps steps ~name)
 
@@ -224,6 +227,7 @@ let map_walk_steps steps ~name ~map ~by ~dash_from_px ~expect_talk ~until ~wild
   {
     read_position = steps.read_position ~map;
     check_interrupt = path_interrupt steps ~name ~by ~until ~wild ~expect_talk;
+    read_camera_heading = read_camera_heading steps;
     face = face_heading steps ~name;
     walk_forward =
       Long_dash.forward dash_from_px ~by ~hold:(hold_measured steps)

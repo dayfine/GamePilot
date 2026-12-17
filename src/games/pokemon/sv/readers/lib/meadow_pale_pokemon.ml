@@ -4,7 +4,7 @@ let whole_frame =
   Switch.Native_box.of_fractions
     { left = 0.; top = 0.; width = 1.; height = 1. }
 
-(* Ranges as OpenCV's 8-bit HSV, written 0xffHHSSVV as {!Meadow_pokemon}'s:
+(* Ranges as OpenCV's 8-bit HSV, written 0xffHHSSVV as {!Overworld_pokemon}'s:
    violet to lilac is hue 112 to 135, pale or not; pink 136 to 164 and red-pink
    165 to 179, both of low saturation; all of value 150 or more. *)
 let violet = Switch.Find_probe.filter { min = 0xff700896; max = 0xff87ffff }
@@ -123,14 +123,14 @@ let glitter blobs b =
   List.length (List.filter (fun o -> o != b && near b o) blobs)
   > clutter.neighbours
 
-let touch (a : Meadow_pokemon.sighting) (b : Meadow_pokemon.sighting) =
+let touch (a : Overworld_pokemon.sighting) (b : Overworld_pokemon.sighting) =
   a.x <= b.x +. b.w +. join_px
   && b.x <= a.x +. a.w +. join_px
   && a.y <= b.y +. b.h +. join_px
   && b.y <= a.y +. a.h +. join_px
 
-let union (a : Meadow_pokemon.sighting) (b : Meadow_pokemon.sighting) :
-    Meadow_pokemon.sighting =
+let union (a : Overworld_pokemon.sighting) (b : Overworld_pokemon.sighting) :
+    Overworld_pokemon.sighting =
   let x = Float.min a.x b.x and y = Float.min a.y b.y in
   {
     x;
@@ -156,11 +156,11 @@ let sightings m =
     (fun (b : Wire.Blob_find.blob) ->
       shaped b
       && List.exists (passes b) (clauses b.filter)
-      && Meadow_pokemon.on_ground b
+      && Overworld_pokemon.on_ground b
       && (not (overlaps_player b))
       && not (glitter blobs b))
     blobs
-  |> List.map Meadow_pokemon.sighting_of
+  |> List.map Overworld_pokemon.sighting_of
   |> joined
-  |> List.sort (fun (a : Meadow_pokemon.sighting) b ->
+  |> List.sort (fun (a : Overworld_pokemon.sighting) b ->
          compare (b.y +. b.h) (a.y +. a.h))

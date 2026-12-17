@@ -3,10 +3,10 @@
    (by the waypoint's rock and the big tree, some with the beam over or behind
    the minimap, one close enough to fill a fifth of the frame), two hand-drive
    frames with a far beam the reader does not read, and fourteen with no beam
-   (companions in red and orange, the player's pack, the meadow, a sliver of
+   (companions in red and orange, the player's pack, the overworld, a sliver of
    beam cut by the frame's side); each also shifted nine ways as another
-   capture card might show them. And the alert-mark and meadow-Pokémon frames,
-   and hand-made blobs for the rule. *)
+   capture card might show them. And scenes/overworld's Area Zero overworld
+   frames, the overworld-Pokémon frames, and hand-made blobs for the rule. *)
 open OUnit2
 open Matchers
 module Item_beam = Sv_readers.Item_beam
@@ -48,7 +48,7 @@ let expected =
     ("none-companions", None);
     ("none-l6", None);
     ("none-l7", None);
-    ("none-meadow-drive", None);
+    ("none-overworld-drive", None);
     ("none-nemona-legs", None);
     ("none-nemona-right", None);
     ("none-nemona-rock", None);

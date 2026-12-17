@@ -1,6 +1,7 @@
 module Mark = Sv_readers.Alert_mark
 
-let focal_px = Sv_rules.Camera_focal.full_hd_px
+(* The walking camera's focal length, fitted to Pokémon tracks. *)
+let focal_px = 1400.
 let centre_x = 960.
 let half_turn_deg = 180.
 let degrees rad = rad *. half_turn_deg /. Float.pi
@@ -10,10 +11,8 @@ let bearing mark =
   degrees (atan ((x -. centre_x) /. focal_px))
 
 (* A mark is kept at least this far off the way ahead: the hand drive turned
-   from marks 3, 11, 16 and 29 degrees off it, to 45-70 degrees. The least of
-   those: the meadow simulator's chargers are cleared at 45 as at 60, and a
-   smaller swing keeps the walk nearer its line. *)
-let clear_deg = 45.
+   from marks 3, 11, 16 and 29 degrees off it, to 45-70 degrees. *)
+let clear_deg = 60.
 let max_turn_deg = 90.
 
 (* A mark shows for about 0.7 s and the charge goes on after it. *)

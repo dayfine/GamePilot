@@ -42,26 +42,34 @@
 <text x="488.8" y="185.0" font-size="11" fill="#17468c">16 s, turn -18</text>
 <text x="373.6" y="177.3" font-size="11" fill="#17468c">10 s, turn +21</text>
 <text x="258.0" y="159.8" font-size="11" fill="#17468c">16 s, turn -13</text>
+<polyline id="station-1-to-2-simple" points="817.9,403.0 740.5,269.8 627.1,215.8 177.1,139.3" fill="none" stroke="#1f5fbf" stroke-width="3"/>
+<text x="787.2" y="352.4" font-size="11" fill="#17468c">17 s</text>
+<text x="691.8" y="258.8" font-size="11" fill="#17468c">14 s, turn -34</text>
+<text x="410.1" y="193.6" font-size="11" fill="#17468c">51 s, turn -16</text>
 <circle id="door" cx="817.9" cy="403.0" r="6" fill="#c62828"/>
 <text x="825.9" y="395.0" font-size="13" fill="#8e1b1b">0 door</text>
 <circle id="terrace-lawn" cx="804.4" cy="324.7" r="6" fill="#c62828"/>
 <text x="812.4" y="316.7" font-size="13" fill="#8e1b1b">1 terrace-lawn</text>
 <circle id="slab-low-end" cx="783.7" cy="296.8" r="6" fill="#c62828"/>
 <text x="791.7" y="288.8" font-size="13" fill="#8e1b1b">2 slab-low-end</text>
+<circle id="past-slab" cx="740.5" cy="269.8" r="6" fill="#c62828"/>
+<text x="748.5" y="261.8" font-size="13" fill="#8e1b1b">3 past-slab</text>
 <circle id="at-rim-boulder" cx="699.1" cy="262.6" r="6" fill="#c62828"/>
-<text x="707.1" y="254.60000000000002" font-size="13" fill="#8e1b1b">3 at-rim-boulder</text>
+<text x="707.1" y="254.60000000000002" font-size="13" fill="#8e1b1b">4 at-rim-boulder</text>
 <circle id="big-tree-gap" cx="657.7" cy="200.5" r="6" fill="#c62828"/>
-<text x="665.7" y="192.5" font-size="13" fill="#8e1b1b">4 big-tree-gap</text>
+<text x="665.7" y="192.5" font-size="13" fill="#8e1b1b">5 big-tree-gap</text>
+<circle id="rock-item-spot" cx="627.1" cy="215.8" r="6" fill="#c62828"/>
+<text x="635.1" y="207.8" font-size="13" fill="#8e1b1b">6 rock-item-spot</text>
 <circle id="past-big-tree" cx="610.9" cy="178.0" r="6" fill="#c62828"/>
-<text x="618.9" y="170.0" font-size="13" fill="#8e1b1b">5 past-big-tree</text>
+<text x="618.9" y="170.0" font-size="13" fill="#8e1b1b">7 past-big-tree</text>
 <circle id="lawn-before-dirt" cx="553.3" cy="163.6" r="6" fill="#c62828"/>
-<text x="561.3" y="155.6" font-size="13" fill="#8e1b1b">6 lawn-before-dirt</text>
+<text x="561.3" y="155.6" font-size="13" fill="#8e1b1b">8 lawn-before-dirt</text>
 <circle id="ramp-top" cx="408.4" cy="174.4" r="6" fill="#c62828"/>
-<text x="416.4" y="166.4" font-size="13" fill="#8e1b1b">7 ramp-top</text>
+<text x="416.4" y="166.4" font-size="13" fill="#8e1b1b">9 ramp-top</text>
 <circle id="ramp-foot" cx="322.9" cy="148.3" r="6" fill="#c62828"/>
-<text x="330.9" y="140.3" font-size="13" fill="#8e1b1b">8 ramp-foot</text>
+<text x="330.9" y="140.3" font-size="13" fill="#8e1b1b">10 ramp-foot</text>
 <circle id="station-2-scene" cx="177.1" cy="139.3" r="6" fill="#c62828"/>
-<text x="185.1" y="131.3" font-size="13" fill="#8e1b1b">9 station-2-scene</text>
+<text x="185.1" y="131.3" font-size="13" fill="#8e1b1b">11 station-2-scene</text>
 <line x1="20" y1="451" x2="110.0" y2="451" stroke="#333" stroke-width="2"/>
 <text x="118.0" y="455" font-size="11" fill="#333">10 seconds of running on foot; up = the origin's heading; turn: minus = left</text>
 </svg>

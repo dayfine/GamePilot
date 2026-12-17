@@ -1,25 +1,26 @@
-(** Steering a meadow walk wide of the wild Pokémon in view. GamePilot's own:
-    the rule a person follows when crossing Area Zero's meadow by hand, a short
-    turn away from a Pokémon on the path and the same turn back once past it.
+(** Steering a overworld walk wide of the wild Pokémon in view. GamePilot's own:
+    the rule a person follows when crossing Area Zero's overworld by hand, a
+    short turn away from a Pokémon on the path and the same turn back once past
+    it.
 
     Distances are seconds of running; a turn is in degrees, positive to the
     right of where the walk's stick points. *)
 
-type pokemon = Meadow_camera.pokemon = {
+type pokemon = Overworld_camera.pokemon = {
   ahead : float;  (** along the camera's view from the player *)
   side : float;  (** to the right of it *)
 }
 (** Where a Pokémon stands on the ground, from the player. *)
 
-val ground_position : Sv_readers.Meadow_pokemon.sighting -> pokemon option
-(** {!Meadow_camera.ground_position}. *)
+val ground_position : Sv_readers.Overworld_pokemon.sighting -> pokemon option
+(** {!Overworld_camera.ground_position}. *)
 
 type t
 (** Where the walk is against its line, integrated from every stick held: the
     left stick's run, turned by the walk's turn, along the camera's heading, and
-    the right stick's turn of that heading ({!Recorded_path}). *)
+    the right stick's turn of that heading ({!Sv_nav.Recorded_path}). *)
 
-val on_path : Recorded_path.t -> t
+val on_path : Sv_nav.Recorded_path.t -> t
 (** A walk that has not turned yet, at the start of its recording's path: its
     detours end at the path's end point. *)
 
@@ -52,7 +53,7 @@ val turn : t -> pokemon list -> float
 (** The turn to hold now: the one nearest the way back to the line whose path
     keeps outside every Pokémon's contact and margin ({!safety}) for the next 2
     s, each moving on at its own speed. With none seen: back to the line by
-    pursuit ({!Walk_pose.to_line}); on the line, along it. *)
+    pursuit ({!Sv_nav.Walk_pose.to_line}); on the line, along it. *)
 
 val to_end : t -> float
 (** The turn that heads straight for the leg's end point from where the walk is,

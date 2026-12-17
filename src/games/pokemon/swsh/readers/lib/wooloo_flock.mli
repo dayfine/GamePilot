@@ -43,11 +43,11 @@ type shape = {
     player. *)
 
 val shape : shape
-(** The reader's thresholds, measured on frames of the pen. *)
+(** The reader's shape thresholds for the Turffield pen. *)
 
 val expected_width : float -> float
-(** A lone Wooloo's width in pixels when its box's centre is at this row (the
-    camera's perspective, measured on frames of the pen). *)
+(** A lone Wooloo's width in pixels when its box's centre is at this row,
+    accounting for the pen camera's perspective. *)
 
 val in_player_rows : float -> bool
 (** Whether a box centred on this row is level with the player, whose white

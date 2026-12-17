@@ -1,10 +1,9 @@
-(** Reader: the item beam, the thin pink-red pillar of light over a Poké Ball
-    item on the ground; it marks a waypoint of Area Zero's route. GamePilot's
-    own: the fork reads no beam. One colour probe over the whole 1080p frame;
-    the reader joins the pieces the daemon's blobs cut a beam into. It reads
-    near beams, 80 pixels tall or more, not far ones. Known false reads: a
-    companion's red legs in full sun, the alert mark's burst in a 640-wide frame
-    scaled up, some red-lit indoor scenes. *)
+(** Reader: the item beam, the thin pink-red pillar of light standing over a
+    Poké Ball item on the ground. It marks a waypoint of Area Zero's route (the
+    item just right of a grey rock). GamePilot's own: the fork reads no beam.
+    Near beams only (80 pixels tall or more). Known false reads: a companion's
+    red legs in full sun, the alert mark's burst in a 640-wide frame scaled up,
+    and some red-lit indoor scenes. *)
 
 type beam = {
   foot_x : float;  (** the middle of its lowest piece *)

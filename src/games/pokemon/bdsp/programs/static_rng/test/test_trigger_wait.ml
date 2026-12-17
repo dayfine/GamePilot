@@ -32,7 +32,7 @@ let anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor =
 
 let tcfg =
   SRT.default_config
-    ~target:(Option.get (Bdsp_rng.Static_targets.find "dialga"))
+    ~target:(Option.get (Bdsp_rng.Static_targets.find "kyogre"))
     ~accept:(fun p -> p.shiny <> Bdsp_rng.Static_encounter.Not_shiny)
 
 let with_clock = Fake_trigger_clock.with_clock
@@ -66,7 +66,8 @@ let record updates ~phase ?target:_ ?(countdowns = []) () =
 let reanchor_lead_ms = 240_000.
 
 let () =
-  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  let wrapped = SRT.Chamber_1pk anchor in
+  let p0 = match SRT.plan tcfg wrapped with Ok p -> p | Error e -> fail e in
   let reanchor_stop = p0.open_t_ms -. reanchor_lead_ms in
   let start = anchor.anchor_time_ms in
   (* The wait ends on the first 500 ms tick at or after the re-anchor start. *)
@@ -77,7 +78,11 @@ let () =
   let anchor2 =
     { anchor with anchor_time_ms = anchor.anchor_time_ms +. 7_000. }
   in
-  let p2 = match SRT.plan tcfg anchor2 with Ok p -> p | Error e -> fail e in
+  let p2 =
+    match SRT.plan tcfg (SRT.Chamber_1pk anchor2) with
+    | Ok p -> p
+    | Error e -> fail e
+  in
   let result =
     with_clock ~t0:start (fun () ->
         TW.run
@@ -86,7 +91,7 @@ let () =
           ~wall_now_ms:(fun () -> wall_ms)
           ~on_phase:(record updates)
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:(locks anchor2) tcfg anchor)
+          ~reidentify_with_bounds:(locks anchor2) tcfg wrapped)
   in
   (match result with Ok _ -> () | Error e -> fail e);
   let ms f = int_of_float f in
@@ -122,11 +127,13 @@ let () =
   let anchor2 =
     { anchor with anchor_time_ms = anchor.anchor_time_ms +. 7_000. }
   in
-  (match SRT.plan continuous anchor2 with
+  (match SRT.plan continuous (SRT.Chamber_1pk anchor2) with
   | Ok _ -> fail "continuous should find no confirm from the final anchor"
   | Error _ -> ());
   let expected =
-    match SRT.plan reset anchor2 with Ok p -> p | Error e -> fail e
+    match SRT.plan reset (SRT.Chamber_1pk anchor2) with
+    | Ok p -> p
+    | Error e -> fail e
   in
   let logs = ref [] in
   let timed_logs = ref [] in
@@ -140,7 +147,8 @@ let () =
           ~wall_now_ms:(fun () -> wall_ms)
           ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:(locks anchor2) continuous anchor)
+          ~reidentify_with_bounds:(locks anchor2) continuous
+          (SRT.Chamber_1pk anchor))
   in
   let outcome = match result with Ok o -> o | Error e -> fail e in
   check "fallback triggers on the reset model" (outcome.plan.model = Reset);
@@ -178,13 +186,14 @@ let () =
 (* max_advance caps the in-chamber search: a cap just short of the first
    plan's target leaves nothing to plan, and a cap at it keeps the plan. *)
 let () =
+  let wrapped = SRT.Chamber_1pk anchor in
   let capped cap =
     { tcfg with search = { tcfg.search with max_target_advance = Some cap } }
   in
-  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  let p0 = match SRT.plan tcfg wrapped with Ok p -> p | Error e -> fail e in
   check "cap below the first target plans nothing"
-    (Result.is_error (SRT.plan (capped (p0.hit.advances - 1)) anchor));
-  match SRT.plan (capped p0.hit.advances) anchor with
+    (Result.is_error (SRT.plan (capped (p0.hit.advances - 1)) wrapped));
+  match SRT.plan (capped p0.hit.advances) wrapped with
   | Ok p -> check "cap at the target keeps it" (p.hit.advances = p0.hit.advances)
   | Error e -> fail e
 
@@ -192,7 +201,8 @@ let () =
    pick a later advance. Uncapped it does; capped at the first target, it plans
    nothing, the attempt misses and no press is sent. *)
 let () =
-  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  let wrapped = SRT.Chamber_1pk anchor in
+  let p0 = match SRT.plan tcfg wrapped with Ok p -> p | Error e -> fail e in
   let anchor2 =
     {
       anchor with
@@ -211,7 +221,7 @@ let () =
           ~wall_now_ms:(fun () -> wall_ms)
           ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:(locks anchor2) cfg anchor)
+          ~reidentify_with_bounds:(locks anchor2) cfg wrapped)
   in
   (match run_with tcfg (ref []) with
   | Ok o ->
@@ -228,3 +238,89 @@ let () =
   check "capped re-plan finds nothing"
     (Result.is_error (run_with capped presses));
   check "no press after a capped re-plan" (!presses = [])
+
+(* Quiet 0PK timeline target (Dialga): skips 1PK re-anchor, runs walk_in during
+   the countdown before open_t_ms, and plans with per-target white_delay=2.0 and
+   opening_advances=2. Arceus's 30s Azure Flute white_delay shifts timings so a
+   confirm gap is found past 35s. Rotom (Direct) skips walk_in. *)
+let () =
+  let quiet : SRT.quiet_anchor =
+    {
+      base_state = anchor.base_state;
+      anchor_time_ms = 50_000.0;
+      anchor_advance = 45;
+      fitted_tick_seconds = 1.015;
+      npcs = 1;
+    }
+  in
+  let dialga = Option.get (Bdsp_rng.Static_targets.find "dialga") in
+  let dcfg =
+    SRT.default_config ~target:dialga ~accept:(fun p ->
+        p.shiny <> Bdsp_rng.Static_encounter.Not_shiny)
+  in
+  check "dialga default_config carries white_delay=2.0 and opening_advances=2"
+    (dcfg.white_delay_seconds = 2.0 && dcfg.opening_advances = 2);
+  let walked = ref 0 and reidentified = ref 0 and prepared = ref 0 in
+  let res =
+    with_clock ~t0:quiet.anchor_time_ms (fun () ->
+        TW.run
+          ~picture:{ x = 0.; y = 0.; w = 1.; h = 1. }
+          ~log:(fun _ -> ())
+          ~wall_now_ms:(fun () -> wall_ms)
+          ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
+          ~prepare_for_trigger:(fun () -> incr prepared)
+          ~walk_in:(fun () ->
+            incr walked;
+            Ok ())
+          ~reidentify_with_bounds:(fun
+              ~search_min:_ ~search_max:_ ~timeout_seconds:_ _ ->
+            incr reidentified;
+            Error "should not reidentify 1PK")
+          dcfg (SRT.Quiet_0pk quiet))
+  in
+  (match res with
+  | Ok o ->
+      check "quiet 0PK plan has no 1PK confirm_counts"
+        (o.plan.confirm_counts = None);
+      check "dialga walk_in ran once" (!walked = 1);
+      check "dialga skipped 1PK re-anchor" (!reidentified = 0);
+      check "dialga skipped chamber prepare_for_trigger" (!prepared = 0)
+  | Error e -> fail ("dialga quiet trigger failed: " ^ e));
+  let arceus = Option.get (Bdsp_rng.Static_targets.find "arceus") in
+  let acfg =
+    SRT.default_config ~target:arceus ~accept:(fun p ->
+        p.shiny <> Bdsp_rng.Static_encounter.Not_shiny)
+  in
+  (match SRT.plan acfg (SRT.Quiet_0pk quiet) with
+  | Ok p ->
+      check "arceus confirm occurs after 30s white_delay + 5s ready"
+        (p.schedule.confirm_seconds >= 35.0)
+  | Error e -> fail ("arceus quiet plan failed: " ^ e));
+  let rotom = Option.get (Bdsp_rng.Static_targets.find "rotom") in
+  let rcfg =
+    SRT.default_config ~target:rotom ~accept:(fun p ->
+        p.shiny <> Bdsp_rng.Static_encounter.Not_shiny)
+  in
+  let r_walked = ref 0 and r_prepared = ref 0 in
+  let r_res =
+    with_clock ~t0:quiet.anchor_time_ms (fun () ->
+        TW.run
+          ~picture:{ x = 0.; y = 0.; w = 1.; h = 1. }
+          ~log:(fun _ -> ())
+          ~wall_now_ms:(fun () -> wall_ms)
+          ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
+          ~prepare_for_trigger:(fun () -> incr r_prepared)
+          ~walk_in:(fun () ->
+            incr r_walked;
+            Ok ())
+          ~reidentify_with_bounds:(fun
+              ~search_min:_ ~search_max:_ ~timeout_seconds:_ _ ->
+            Error "unused")
+          rcfg (SRT.Quiet_0pk quiet))
+  in
+  match r_res with
+  | Ok o ->
+      check "rotom direct skips walk_in" (!r_walked = 0);
+      check "rotom direct runs prepare_for_trigger" (!r_prepared = 1);
+      check "rotom span equals 89" (o.plan.schedule.span = 89)
+  | Error e -> fail ("rotom direct trigger failed: " ^ e)

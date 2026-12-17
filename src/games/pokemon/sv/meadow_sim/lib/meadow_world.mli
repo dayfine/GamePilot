@@ -114,7 +114,7 @@ type camera = {
 
 val fitted : camera
 (** The camera the meadow bars' recordings were fitted to:
-    {!Sv_walk.Meadow_camera}'s geometry, turning 0.092 deg/ms after 60 ms a
+    {!Sv_walk.Overworld_camera}'s geometry, turning 0.092 deg/ms after 60 ms a
     press (and a short tap's loss), exactly. *)
 
 val measured : camera

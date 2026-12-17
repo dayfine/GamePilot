@@ -2,7 +2,7 @@
     played back, turned off their line around the wild Pokémon in view and back
     onto it ({!Pokemon_dodge}), turned away from one that shows a "!"
     ({!Alert_escape}), and gone on with at once after a battle that starts
-    anyway. GamePilot's own: the fork walks Area Zero's meadow by a trained
+    anyway. GamePilot's own: the fork walks Area Zero's overworld by a trained
     object detector's landmarks. *)
 
 (** Why a race stopped before its batch ran out. *)
@@ -11,7 +11,7 @@ type stop =
   | Turn of float  (** [turn] asked for another turn, at this daemon time. *)
 
 type seen = Dodge_frame.seen = {
-  pokemon : Sv_readers.Meadow_pokemon.sighting list;
+  pokemon : Sv_readers.Overworld_pokemon.sighting list;
       (** The wild Pokémon in the walking camera's view. *)
   landmark : Camera_aim.sighting list;
       (** A followed landmark's placements; none when none is followed. *)
@@ -21,7 +21,7 @@ type seen = Dodge_frame.seen = {
       (** The "!" of the Pokémon that have noticed the player. *)
   curious : Sv_readers.Curious_mark.mark list;
       (** The "?" of the Pokémon about to come at the player. *)
-  rocks : Meadow_camera.pokemon list;
+  rocks : Overworld_camera.pokemon list;
       (** Ground not to run on in the walking view, placed from the player. *)
   keyframe : Sv_rules.Keyframe_gate.hit list option;
       (** The key-frame probe's fits, when the walk has a ["keyframe"] end. *)

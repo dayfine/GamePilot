@@ -3650,7 +3650,7 @@ to_bill: late warp fade: 1 variants, 0 fail
 to_bill: slow fade-in after every warp: 1 variants, 0 fail
 to_bill: warp no-op once: 1 variants, 0 fail
 to_bill: warp no-op: 1 variants, 0 fail
-to_bill: dropped turn tap: 2 variants, 0 fail
+to_bill: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CinnabarIsland_PokemonCenter_1F (9, 5) east, reckoned on CinnabarIsland_PokemonCenter_1F (10, 5) east
 == sevii_story/plans/02-to-two-island.plan.json
 to_harbor_sailor: late warp fade: 1 variants, 0 fail
 to_harbor_sailor: slow fade-in after every warp: 1 variants, 0 fail
@@ -4113,7 +4113,7 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 457 variants, 0 fail, on 0 route events
 == warp no-op once: 622 variants, 41 fail, on 32 route events
 == warp no-op: 622 variants, 0 fail, on 0 route events
-== dropped turn tap: 2331 variants, 1076 fail, on 684 route events
+== dropped turn tap: 2331 variants, 1077 fail, on 685 route events
 == wild battle, flash seen late: 1112 variants, 143 fail, on 56 route events
 == wild battle seen after a hold to a wall: 342 variants, 74 fail, on 49 route events
 == map-seam optical-flow drop: 60 variants, 45 fail, on 43 route events

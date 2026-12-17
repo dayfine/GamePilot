@@ -45,3 +45,15 @@ val run : config -> (outcome, string) result
 (** Subscribes to [config.target], collects player eye-blink samples, and polls
     {!Bdsp_rng.Blink_recovery} until the 128-bit seed is [Confirmed] or the run
     gives up / times out. *)
+
+val reidentify_0pk :
+  picture:Wire.box ->
+  target:Bdsp_readers.Eye_blink_reader.target ->
+  base_state:Bdsp_rng.Xorshift128.state ->
+  npcs:int ->
+  search_min:int ->
+  search_max:int ->
+  threshold:float ->
+  (Bdsp_blink_rng.Static_rng_trigger.quiet_anchor, string) result
+(** Re-identifies the current advance under [0PK] with [npcs] periodic people
+    (including the player) using {!Bdsp_rng.State_reidentifier}. *)

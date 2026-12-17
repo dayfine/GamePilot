@@ -87,15 +87,21 @@ let frame_width = 1920.
    row 708 (a Pokémon beside the player). *)
 let bottom_rows = 780.
 
-let is_hook (b : Wire.Blob_find.blob) =
-  b.x > 0. && b.y > 0.
-  && b.x +. b.w < frame_width
-  && b.y < bottom_rows && b.w >= hook.min_width && b.h >= hook.min_height
+(* Wholly in the frame and above the subtitle rows. *)
+let placed (b : Wire.Blob_find.blob) =
+  b.x > 0. && b.y > 0. && b.x +. b.w < frame_width && b.y < bottom_rows
+
+let shaped (b : Wire.Blob_find.blob) =
+  b.w >= hook.min_width && b.h >= hook.min_height
   && b.h /. b.w >= hook.min_aspect
   && b.h /. b.w <= hook.max_aspect
   && b.fill >= hook.min_solid && b.fill <= hook.max_solid
-  && Option.fold ~none:false ~some:(fun r -> r >= hook.min_ring) b.ground
+
+let ringed (b : Wire.Blob_find.blob) =
+  Option.fold ~none:false ~some:(fun r -> r >= hook.min_ring) b.ground
   && Option.fold ~none:false ~some:(fun s -> s <= hook.max_stray) b.stray
+
+let is_hook b = placed b && shaped b && ringed b
 
 let mark_of (b : Wire.Blob_find.blob) =
   {

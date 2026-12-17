@@ -13,8 +13,9 @@ val coin_batches : int -> int list
 type purchase =
   | Coins of int  (** This many, a positive multiple of 50. *)
   | Up_to of int
-      (** Enough 50s that the Coin Case holds at least this many (1 to
-          {!max_coins}), counting the coins it holds; none when it does. *)
+      (** Enough 50s to reach this many (1 to {!max_coins}) without passing
+          {!max_coins}, counting the coins held; none when held or another 50
+          would overflow. *)
 
 val max_coins : int
 (** 9,999: the Coin Case holds no more. *)

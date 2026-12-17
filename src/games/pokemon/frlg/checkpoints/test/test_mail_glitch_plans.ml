@@ -248,7 +248,8 @@ let cases : Table_test.case list =
             (Frlg_checkpoints.Plan_file.apply_postcondition_options options)
             p.postconditions
         in
-        Pokemon_engine.Plan_text.postconditions { p with postconditions })
+        Pokemon_engine.Plan_text.postconditions
+          (Pokemon_engine.Plan.update ~postconditions p))
       "farfetchd in slot 1\n\
        charizard in slot 2\n\
        mr-mime in slot 3\n\

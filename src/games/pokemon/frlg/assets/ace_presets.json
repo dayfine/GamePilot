@@ -70,6 +70,26 @@
         "7": "EEIB!n",
         "8": "EI/!n"
       }
+    },
+    "sun-stone": {
+      "code": "get_item_999",
+      "id": 93,
+      "boxes": {
+        "5": "S……o",
+        "6": "EEEOD!n",
+        "7": "EEIB!n",
+        "8": "EI/!n"
+      }
+    },
+    "moon-stone": {
+      "code": "get_item_999",
+      "id": 94,
+      "boxes": {
+        "5": "T……o",
+        "6": "EEEOD!n",
+        "7": "EEIB!n",
+        "8": "EI/!n"
+      }
     }
   }
 }

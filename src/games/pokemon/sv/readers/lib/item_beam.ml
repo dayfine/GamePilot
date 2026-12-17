@@ -1,3 +1,8 @@
+(* Read from the 1080p feed with one colour probe over the whole frame; the
+   daemon's blobs cut a beam into pieces along its length, which the reader
+   joins again. A far beam (60 to 70 pixels, a few hundred of its pixels) is
+   not read. *)
+
 type beam = { foot_x : float; foot_y : float; height : float; width : float }
 
 let probe_id = "sv.item_beam"

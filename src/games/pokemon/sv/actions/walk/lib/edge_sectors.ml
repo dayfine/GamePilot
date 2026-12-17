@@ -19,14 +19,14 @@ let sector_of deg =
    (cells of a quarter second) holds a line, not a dot. *)
 let spacing = 0.25
 
-let point ~ahead deg : Meadow_camera.pokemon =
-  let a = Meadow_camera.radians deg in
+let point ~ahead deg : Overworld_camera.pokemon =
+  let a = Overworld_camera.radians deg in
   { ahead = ahead *. cos a; side = ahead *. sin a }
 
 let points ~middle_deg (s : sector) =
   if s.what = Open || s.ahead > reach then []
   else
-    let span = Meadow_camera.radians (2. *. half_width_deg) *. s.ahead in
+    let span = Overworld_camera.radians (2. *. half_width_deg) *. s.ahead in
     let n = max 1 (int_of_float (Float.ceil (span /. spacing))) in
     let step = 2. *. half_width_deg /. float_of_int n in
     List.init (n + 1) (fun i ->

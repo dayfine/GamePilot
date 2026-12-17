@@ -102,3 +102,5 @@ let command_line t =
 let old_command_notice command t =
   Printf.sprintf "gamepilot %s is now gamepilot run: %s" command
     (command_line t)
+
+module Multi_console_flags = Multi_console_flags

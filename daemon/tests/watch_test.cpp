@@ -406,6 +406,60 @@ void check_listen_error_types() {
   CHECK(got_bad_addr && !was_in_use);
 }
 
+void check_stalled_sse_viewer() {
+  WatchServer server(
+      WatchOptions{"127.0.0.1", 0, "t0"},
+      WatchHooks{[] { return WatchFrame{}; }, [] { return false; }});
+
+  Socket stalled = connect_local(server.port());
+  stalled.send_all("GET /events HTTP/1.1\r\n\r\n");
+  CHECK(exchange(server, stalled, "text/event-stream")
+            .find("text/event-stream") != std::string::npos);
+
+  Socket healthy = connect_local(server.port());
+  healthy.send_all("GET /events HTTP/1.1\r\n\r\n");
+  CHECK(exchange(server, healthy, "text/event-stream")
+            .find("text/event-stream") != std::string::npos);
+  CHECK(server.sockets().size() == 3);
+
+  // Stop reading from `stalled`. Flooding events must not block broadcast()
+  // and must drop `stalled` once its pending queue exceeds the cap while
+  // `healthy` keeps receiving events.
+  const std::string payload =
+      "{\"pad\":\"" + std::string(64 * 1024, 'x') + "\"}";
+  long long max_broadcast_ms = 0;
+  for (int round = 0; round < 512 && server.sockets().size() == 3; round++) {
+    const auto start = std::chrono::steady_clock::now();
+    server.broadcast("status", payload);
+    const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+                             std::chrono::steady_clock::now() - start)
+                             .count();
+    if (elapsed > max_broadcast_ms) {
+      max_broadcast_ms = elapsed;
+    }
+    server.serve(poll_readable(server.sockets(), 0));
+    while (poll_readable({&healthy}, 0)[0]) {
+      if (!healthy.receive_some()) {
+        break;
+      }
+    }
+  }
+  CHECK(server.sockets().size() == 2);
+  CHECK(max_broadcast_ms < kWatchSendTimeoutMs);
+
+  server.broadcast("status", "{\"alive\":true}");
+  const std::string live = exchange(server, healthy, "\"alive\":true");
+  CHECK(live.find("event: status\ndata: {\"alive\":true}") !=
+        std::string::npos);
+
+  healthy.close();
+  for (int round = 0; round < 20 && server.has_viewers(); round++) {
+    server.serve(poll_readable(server.sockets(), 20));
+  }
+  CHECK(!server.has_viewers());
+  CHECK(server.sockets().size() == 1);
+}
+
 void check_line_buffer_cap() {
   LineBuffer buf;
   CHECK(buf.append("hello", 8));
@@ -432,6 +486,7 @@ int main() {
   check_saved_frame_marks();
   check_listen_no_shadow();
   check_listen_error_types();
+  check_stalled_sse_viewer();
   check_line_buffer_cap();
   return TEST_RESULT();
 }

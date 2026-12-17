@@ -10,7 +10,7 @@ val make :
   until:Sv_rules.Walk_args.until option ->
   wild:Sv_rules.Walk_args.wild ->
   Sv_rules.Goal_route.t ->
-  Goal_walk.game_steps
+  Sv_nav.Goal_walk.game_steps
 (** The steps of a walk to the route's goal; a dialog that cuts a straight (on
     open ground, a fall's warp back) fails it, [unexpected_dialog]. *)
 

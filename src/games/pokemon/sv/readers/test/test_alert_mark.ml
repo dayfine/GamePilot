@@ -1,19 +1,20 @@
-(* Sv_readers.Alert_mark over real frames: console A's Scarlet in Area Zero's
-   meadow, a hand drive (2026-12-14, 1080p) and run frames (2026-12-15, 640
-   wide): ten with a "!" over a wild Pokémon and eighteen with none (the
-   player's red pack, also cut by the frame's edge, a "?" over a Pokémon, a
-   battle's red flash, a companion in red), each also with its colours shifted
-   nine ways as another capture card might show them. And over hand-made blobs, for the rule itself. *)
+(* Sv_readers.Alert_mark over every Overworld scene frame (scenes/overworld,
+   probed into fixtures/scenes.probes.jsonl) and its 9 colour shifts
+   (fixtures/overworld.shifted.probes.jsonl): ten Area Zero overworld frames with a
+   "!" over a wild Pokémon and 39 frames with none (the player's red pack, a "?"
+   over a Pokémon, a battle's red flash, a companion in red, Orthworm chases,
+   starter/map-tutorial/settings overworld frames). And over hand-made blobs,
+   for the rule itself. *)
 open OUnit2
 open Matchers
 module Alert_mark = Sv_readers.Alert_mark
+module Scenes = Reader_test_scenes
 
 let fixture name =
   Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
 
 let frame_name path = Filename.remove_extension (Filename.basename path)
-let frames = fixture "alert-mark"
-let shifted = fixture "alert-mark.shifted"
+let shifted = fixture "overworld.shifted"
 let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 
 (* A shift moves a bar's edge by a pixel or two; a run frame's pixel is three
@@ -41,7 +42,7 @@ let expected =
     ("none-question-mark-low", None);
     ("none-question-mark-left", None);
     ("none-question-mark-herd", None);
-    ("none-meadow", None);
+    ("none-overworld", None);
     ("none-stream", None);
     ("none-herd-calm", None);
     ("none-falling", None);
@@ -52,6 +53,27 @@ let expected =
     ("none-run-battle-flash", None);
     ("none-run-pack-ledge", None);
     ("none-run-pack-at-edge", None);
+    ("bedroom", None);
+    ("bedroom-dressed", None);
+    ("overworld-after-swap", None);
+    ("overworld-battle-prompt", None);
+    ("overworld-mailbox", None);
+    ("overworld-path", None);
+    ("scarlet-end-1", None);
+    ("scarlet-end-2", None);
+    ("scarlet-end-3", None);
+    ("scarlet-end-4", None);
+    ("scarlet-sunlit-ground", None);
+    ("stairs-below", None);
+    ("stairs-climbing", None);
+    ("stairs-top", None);
+    ("stairs-walking", None);
+    ("upstairs-walking", None);
+    ("violet-chase-field", None);
+    ("violet-missed-look", None);
+    ("violet-missed-rain-on-foot", None);
+    ("violet-missed-wall-riding", None);
+    ("violet-sunlit-sand", None);
   ]
 
 let shifts = 9
@@ -72,7 +94,28 @@ let close_to want got =
       Float.abs (wx -. gx) <= fst near && Float.abs (wy -. gy) <= snd near
   | _ -> false
 
-let frame_case (path, probes) =
+let load_scenes () =
+  match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+  | Ok frames -> frames
+  | Error msg -> assert_failure msg
+
+let overworld_theme _ =
+  let frames = load_scenes () in
+  let check (frame : Scenes.scene_frame) want =
+    let got = nearest frame.probes in
+    if close_to want got then Ok ()
+    else
+      Error
+        (Printf.sprintf "mark at %s, expected %s" (point_text got)
+           (point_text want))
+  in
+  match Scenes.check_theme ~theme:"overworld" ~frames ~expected ~check with
+  | Ok () -> ()
+  | Error errs ->
+      assert_failure
+        (String.concat "\n" (List.map Scenes.format_theme_error errs))
+
+let shifted_case (path, probes) =
   path >:: fun _ ->
   let want = List.assoc (frame_name path) expected in
   let got = nearest probes in
@@ -81,9 +124,7 @@ let frame_case (path, probes) =
        (point_text want))
     (close_to want got)
 
-let every_frame_expected _ =
-  assert_that (List.length frames)
-    (equal_to ~printer:string_of_int (List.length expected));
+let every_frame_shifted _ =
   assert_that (List.length shifted)
     (equal_to ~printer:string_of_int (shifts * List.length expected))
 
@@ -162,9 +203,9 @@ let () =
   run_test_tt_main
     ("alert_mark"
     >::: [
-           "every frame has an expectation" >:: every_frame_expected;
-           "frames" >::: List.map frame_case frames;
-           "shifted frames" >::: List.map frame_case shifted;
+           "overworld theme expectations" >:: overworld_theme;
+           "every overworld frame shifted 9 ways" >:: every_frame_shifted;
+           "shifted frames" >::: List.map shifted_case shifted;
            "a solid bar ringed by white is a mark" >:: a_bar_is_a_mark;
            "the dot under it is not a second mark" >:: the_dot_is_not;
            "the player's pack is not a mark" >:: the_pack_is_not;

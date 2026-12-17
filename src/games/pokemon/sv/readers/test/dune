@@ -116,6 +116,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -147,8 +148,8 @@
   image_probe_fixtures))
 
 (test
- (name test_meadow_pokemon)
- (modules test_meadow_pokemon)
+ (name test_overworld_pokemon)
+ (modules test_overworld_pokemon)
  (deps
   (glob_files fixtures/*.jsonl))
  (libraries
@@ -320,6 +321,7 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -533,6 +535,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -549,6 +552,7 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -735,6 +739,7 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.sv_readers
+  gamepilot.reader_test_scenes
   image_probe_fixtures))
 
 (test
@@ -748,6 +753,19 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_overworld_pokemon_perception)
+ (modules test_overworld_pokemon_perception)
+ (deps
+  (glob_files fixtures/overworld-pokemon-perception.*))
+ (libraries
+  ounit2
+  yojson
+  gamepilot.effects
+  gamepilot.wire
   gamepilot.sv_readers
   image_probe_fixtures))
 
@@ -804,3 +822,13 @@
   gamepilot.switch
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_ground_ahead)
+ (modules test_ground_ahead)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers))

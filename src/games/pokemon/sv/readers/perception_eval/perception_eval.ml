@@ -7,7 +7,7 @@ let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
 let spec () =
   let probes =
-    (Sv_readers.Meadow_pokemon.probes ~picture:native
+    (Sv_readers.Overworld_pokemon.probes ~picture:native
     @ Sv_readers.Meadow_pale_pokemon.probes ~picture:native)
     @ Sv_readers.Ground_ahead.probes ~picture:native
   in
@@ -17,7 +17,7 @@ let spec () =
   print_endline
     (Yojson.Safe.to_string (Yojson.Safe.Util.member "params" request))
 
-let sighting_json (s : Sv_readers.Meadow_pokemon.sighting) : Yojson.Safe.t =
+let sighting_json (s : Sv_readers.Overworld_pokemon.sighting) : Yojson.Safe.t =
   let position =
     match Sv_walk.Pokemon_dodge.ground_position s with
     | Some (p : Sv_walk.Pokemon_dodge.pokemon) ->
@@ -40,7 +40,7 @@ let floats a : Yojson.Safe.t =
 let image_json (image, probes) : Yojson.Safe.t =
   let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
   let sightings =
-    Sv_readers.Meadow_pokemon.sightings m
+    Sv_readers.Overworld_pokemon.sightings m
     @ Sv_readers.Meadow_pale_pokemon.sightings m
   in
   let ground = Sv_readers.Ground_ahead.read m in
@@ -95,7 +95,7 @@ let probes_of j =
 
 (* The Pokémon read on a frame, on the ground along the stick. *)
 let seen_along ~pale ~stick m =
-  (Sv_readers.Meadow_pokemon.sightings m
+  (Sv_readers.Overworld_pokemon.sightings m
   @ if pale then Sv_readers.Meadow_pale_pokemon.sightings m else [])
   |> List.filter_map Sv_walk.Pokemon_dodge.ground_position
   |> List.map (Sv_walk.Pokemon_dodge.along ~stick)

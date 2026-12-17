@@ -3,7 +3,7 @@
     [PokemonFRLG_AutoStoryLeagueBudget.h] ([FightBudget], [budget_left],
     [spend_budget], [budget_text]). *)
 
-type t = {
+type t = private {
   full_restore : int;
   x_special : int;
   x_speed : int;
@@ -17,6 +17,19 @@ type t = {
     covers both [elixir] and [max-elixir]; [hyper_potion] covers both
     [hyper-potion] and [max-potion]. Items not in this record (e.g. [potion],
     [super-potion], [antidote]) are unbudgeted. *)
+
+val make :
+  ?full_restore:int ->
+  ?x_special:int ->
+  ?x_speed:int ->
+  ?x_accuracy:int ->
+  ?guard_spec:int ->
+  ?elixir:int ->
+  ?hyper_potion:int ->
+  ?full_heal:int ->
+  unit ->
+  t
+(** Builds a {!t} with omitted item budgets defaulting to [0]. *)
 
 val empty : t
 (** All counts zero. *)

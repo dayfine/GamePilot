@@ -1,6 +1,9 @@
 #!/bin/sh
-# Checks a PR's shape against review rules R37 and R38 (.agents/rules/review-rules.md), off the
-# files it changes (the merge base of BASE and HEAD against HEAD, as a PR's diff) and its body:
+# Checks a PR's shape against review rules R36.3, R37 and R38 (.agents/rules/review-rules.md), off
+# the files it changes (the merge base of BASE and HEAD against HEAD, as a PR's diff) and its body:
+#   R36         when BODY_FILE is given, the body opens with a plain-text summary sentence before
+#               the first heading, followed by ## Why, ## How and ## Tested in that exact order,
+#               each with at least one non-empty body line before the next heading or EOF.
 #   R38         20 or more files fail, unless the body has a line "R38: <reason>".
 #   R37-split   a reader (src/games/[pokemon/]<game>/readers/lib/) changed beside behaviour
 #               (actions/, programs/, checkpoints/, series/ or a *.plan.json) fails, unless the
@@ -31,6 +34,99 @@ reason() { # tag: the text after "<tag>:" on the body's first such line, empty i
 files=$(git diff --name-only "$base...$head")
 count=$(printf '%s' "$files" | grep -c . || true)
 status=0
+
+check_r36() { # prints the failure reasons for $body against R36.3, empty if OK
+    printf '%s\n' "$body" | awk '
+        BEGIN {
+            in_fence = 0
+            first_seen = 0
+            first_ok = 0
+            why_line = 0; how_line = 0; tested_line = 0
+            why_body = 0; how_body = 0; tested_body = 0
+            cur = ""
+        }
+        {
+            line = $0
+            trimmed = line
+            sub(/^[ \t]+/, "", trimmed)
+            sub(/[ \t]+$/, "", trimmed)
+            if (trimmed == "") next
+
+            if (!first_seen) {
+                first_seen = 1
+                if (trimmed !~ /^(#|-|\*|```|~~~)/) first_ok = 1
+            }
+
+            if (trimmed ~ /^(```|~~~)/) {
+                in_fence = !in_fence
+                if (cur == "why") why_body = 1
+                else if (cur == "how") how_body = 1
+                else if (cur == "tested") tested_body = 1
+                next
+            }
+            if (in_fence) {
+                if (cur == "why") why_body = 1
+                else if (cur == "how") how_body = 1
+                else if (cur == "tested") tested_body = 1
+                next
+            }
+
+            if (line ~ /^##[ \t]/) {
+                if (trimmed == "## Why" && why_line == 0) {
+                    why_line = NR
+                    cur = "why"
+                } else if (trimmed == "## How" && how_line == 0) {
+                    how_line = NR
+                    cur = "how"
+                } else if (trimmed == "## Tested" && tested_line == 0) {
+                    tested_line = NR
+                    cur = "tested"
+                } else {
+                    cur = ""
+                }
+                next
+            }
+
+            if (cur == "why") why_body = 1
+            else if (cur == "how") how_body = 1
+            else if (cur == "tested") tested_body = 1
+        }
+        END {
+            errs = ""
+            if (!first_seen || !first_ok)
+                errs = errs (errs ? "; " : "") "must open with a plain-text summary sentence before the first heading"
+            if (why_line == 0)
+                errs = errs (errs ? "; " : "") "missing ## Why"
+            if (how_line == 0)
+                errs = errs (errs ? "; " : "") "missing ## How"
+            if (tested_line == 0)
+                errs = errs (errs ? "; " : "") "missing ## Tested"
+            if ((why_line > 0 && how_line > 0 && why_line > how_line) ||
+                (how_line > 0 && tested_line > 0 && how_line > tested_line) ||
+                (why_line > 0 && tested_line > 0 && why_line > tested_line))
+                errs = errs (errs ? "; " : "") "headings must appear in order: ## Why, ## How, ## Tested"
+            if (why_line > 0 && !why_body)
+                errs = errs (errs ? "; " : "") "## Why has no body"
+            if (how_line > 0 && !how_body)
+                errs = errs (errs ? "; " : "") "## How has no body"
+            if (tested_line > 0 && !tested_body)
+                errs = errs (errs ? "; " : "") "## Tested has no body"
+            if (errs != "") print errs
+        }
+    '
+}
+
+if [ -z "$body_file" ]; then
+    echo "R36 OK: skipped (no body file)"
+else
+    r36_err=$(check_r36)
+    if [ -z "$r36_err" ]; then
+        echo "R36 OK: opening sentence, ## Why, ## How, ## Tested"
+    else
+        echo "R36 FAIL: $r36_err"
+        status=1
+    fi
+fi
 
 r38=$(reason R38)
 if [ "$count" -lt "$max_files" ]; then

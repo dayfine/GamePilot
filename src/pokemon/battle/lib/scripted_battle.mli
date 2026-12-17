@@ -30,10 +30,13 @@ val empty_summary : summary
 
 val run :
   ?log:(string -> unit) ->
+  ?read_effectiveness:(unit -> int -> Move_choice.effectiveness) ->
   'pocket Battle.game_steps ->
   'pocket Battle_script.t ->
   outcome
-(** [log] gets a line per event and per command. *)
+(** [log] gets a line per event and per command. [read_effectiveness] is called
+    on each {!Battle_script.Best_of} menu to score candidate slots; by default
+    every slot is {!Move_choice.Unknown} (plan order). *)
 
 val describe : outcome -> string
 (** One line. *)

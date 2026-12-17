@@ -38,7 +38,7 @@ val sector_of : float -> [ `Left | `Centre | `Right ] option
 (** The sector a bearing (degrees, > 0 right of the view) falls in; [None]
     outside the view's three sectors. *)
 
-val rocks : t -> Meadow_camera.pokemon list
+val rocks : t -> Overworld_camera.pokemon list
 (** Points along the end of the ground across each sector that is not [Open], at
     its distance, a quarter second apart. *)
 

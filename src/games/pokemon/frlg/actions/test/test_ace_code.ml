@@ -1,7 +1,8 @@
 (* Ace_code on a fake box screen: 14 boxes of 30 slots with their titles
    and wallpapers (a new game's unless [walls] says otherwise; [None] reads as
    none of the four; the first [no_screen] reads show no box screen), the
-   hand on the title or a slot, RIGHT on the title to
+   hand on the title or a slot, a box's grid read only with the hand on its
+   title (each read noted; [grid_unread] reads as nothing), RIGHT on the title to
    the next box, and a rename that sets the shown box's title. Run against the
    real preset table. *)
 
@@ -26,6 +27,8 @@ type fake = {
   mutable drops : int;  (** RIGHT presses on the title still to drop *)
   drop_after_rename : int;  (** RIGHT presses dropped after each rename *)
   mutable no_screen : int;  (** wallpaper reads still to see no box screen *)
+  grid_unread : int option;  (** a box (1-based) whose grid reads as nothing *)
+  mutable grids : int list;  (** the boxes (1-based) whose grid was read *)
 }
 
 let press f (b : Wire.button) =
@@ -36,7 +39,13 @@ let press f (b : Wire.button) =
   | at, b -> Option.iter (fun s -> f.at <- s) (Box_hand.step at b)
 
 let held f = match f.at with Slot s -> f.slots.(f.box).(s) | _ -> None
-let on_slot f = match f.at with Slot _ -> true | _ -> false
+
+let read_grid f () =
+  match f.at with
+  | Title when Some (f.box + 1) <> f.grid_unread ->
+      f.grids <- (f.box + 1) :: f.grids;
+      Some (Array.to_list (Array.map Option.is_some f.slots.(f.box)))
+  | _ -> None
 
 let steps f : C.game_steps =
   {
@@ -53,7 +62,7 @@ let steps f : C.game_steps =
           C.No_box_screen)
         else if List.mem (f.box + 1) f.stars_boxes then C.Stars
         else C.Shows f.walls.(f.box));
-    slot_empty = (fun () -> if on_slot f then Some (held f = None) else None);
+    read_grid = read_grid f;
     ace_at_hand = (fun () -> held f = Some ace);
     name_title =
       (fun ~others:_ name ->
@@ -67,7 +76,7 @@ let new_game i = Some (W.default_wallpaper (i + 1))
 
 let make ?(box = 2) ?(titles = fun i -> Printf.sprintf "BOX%d" (i + 1))
     ?(walls = new_game) ?(stars_boxes = []) ?(stray = None) ?unread
-    ?(drop_after_rename = 0) ?(no_screen = 0) () =
+    ?(drop_after_rename = 0) ?(no_screen = 0) ?grid_unread () =
   let slots = Array.init 14 (fun _ -> Array.make 30 None) in
   slots.(2).(0) <- Some ace;
   slots.(0).(0) <- Some "MIMIEN";
@@ -84,6 +93,8 @@ let make ?(box = 2) ?(titles = fun i -> Printf.sprintf "BOX%d" (i + 1))
     drops = 0;
     drop_after_rename;
     no_screen;
+    grid_unread;
+    grids = [];
   }
 
 let outcome f run =
@@ -91,7 +102,10 @@ let outcome f run =
   | () -> "ok"
   | exception Menu_input.Action_failed c -> c.code ^ ": " ^ c.detail
 
-let check f = outcome f (fun s -> C.check_boxes s ~log:ignore table)
+let check f =
+  let o = outcome f (fun s -> C.check_boxes s ~log:ignore table) in
+  Printf.sprintf "%s; grids read: %s" o
+    (String.concat " " (List.rev_map string_of_int f.grids))
 
 let enter item f =
   let o = outcome f (fun s -> C.enter_code s ~log:ignore table item) in
@@ -104,22 +118,28 @@ let case name input expectation = { Table_test.name; input; expectation }
 let () =
   Table_test.run "ace_code"
     [
-      case "the boxes as ace_setup leaves them" (fun () -> check (make ())) "ok";
+      case "the boxes as ace_setup leaves them: one grid read a box"
+        (fun () -> check (make ()))
+        "ok; grids read: 13 14";
       case "a Pokémon in Box 13 slot 9"
         (fun () -> check (make ~stray:(Some (13, 9)) ()))
-        "ace_box_not_empty: Box 13 slot 9 holds a Pokémon";
+        "ace_box_not_empty: Box 13 slot 9 holds a Pokémon; grids read: 13";
       case "Box 13 slot 6 may hold one"
         (fun () -> check (make ~stray:(Some (13, 6)) ()))
-        "ok";
+        "ok; grids read: 13 14";
       case "a Pokémon in Box 14 slot 30"
         (fun () -> check (make ~stray:(Some (14, 30)) ()))
-        "ace_box_not_empty: Box 14 slot 30 holds a Pokémon";
+        "ace_box_not_empty: Box 14 slot 30 holds a Pokémon; grids read: 13 14";
+      case "Box 14's grid does not read"
+        (fun () -> check (make ~grid_unread:14 ()))
+        "ace_box_not_empty: Box 14's slots do not read; grids read: 13";
       case "no 0x0351 in Box 3 slot 1"
         (fun () ->
           let f = make () in
           f.slots.(2).(0) <- None;
           check f)
-        "ace_not_in_slot: Box 3 slot 1 does not show species 0x0351";
+        "ace_not_in_slot: Box 3 slot 1 does not show species 0x0351; grids \
+         read: ";
       case "default names: all 14 typed, from Box 1"
         (fun () -> enter master (make ~box:7 ()))
         "ok; typed 14: 1:xFUnDRRn, 2:……o/E!n, 3:EE …l‘, 4:E♀BRm, 5:G……o, \
@@ -164,7 +184,7 @@ let () =
                ()))
         "ace_box_wallpaper: Box 6 shows the Desert wallpaper, not its default \
          City: set it back to City (WALLPAPER on the box title's menu) before \
-         the code is entered";
+         the code is entered; grids read: ";
       case "Box 1's wallpaper none of the four: stopped at once"
         (fun () ->
           enter master
@@ -175,7 +195,7 @@ let () =
          entered; typed 0: ";
       case "Box 1's box screen missed once: read again, the check goes on"
         (fun () -> check (make ~no_screen:1 ()))
-        "ok";
+        "ok; grids read: 13 14";
       case "Box 1's box screen missed twice: unread, not a wallpaper to fix"
         (fun () -> enter master (make ~no_screen:2 ()))
         "ace_box_unread: Box 1's wallpaper was not read: the box screen did \

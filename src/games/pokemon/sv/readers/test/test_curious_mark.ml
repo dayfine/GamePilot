@@ -1,12 +1,12 @@
 (* Sv_readers.Curious_mark over real frames: console A's Scarlet in Area Zero's
-   meadow, run frames of 2026-12-15 and 16 (960x540 as the runs saved them),
+   overworld, run frames of 2026-12-15 and 16 (960x540 as the runs saved them),
    fifteen with a "?" over a wild Pokémon (eight runs: Venomoth flying in, the
    mark over rock, grass, paving, fog and leaves, near and far) and sixteen
    with none (flowers, a friend's and the player's shoes, trees, the minimap,
    a subtitle, a battle's HP bar, the "!" over Venomoth, Venomoth close by, a
    mark the frame's side or top cuts), each also with its colours shifted nine
-   ways as another capture card might show them. Then Alert_mark's frames
-   (1080p): its four "?" frames read here, its "!" frames do not. And
+   ways as another capture card might show them. Then Alert_mark's frames in
+   scenes/overworld (1080p): its four "?" frames read here, its "!" frames do not. And
    hand-made blobs, for the rule itself. The headroom between the weakest
    mark and the nearest shape that is none is printed. *)
 open OUnit2

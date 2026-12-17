@@ -14,3 +14,27 @@ val confirm_models :
 (** ["Confirm models (aimed <model>): adv_at_confirm reset=N (encounter E),
      continuous=L..H (encounter EL..EH); target adv=T"], with each model's
     final-A delay plus [advance_offset]; [None] for a direct trigger. *)
+
+val anchor_locked :
+  species:string -> Bdsp_blink_rng.Static_rng_trigger.anchor -> string
+(** Formats the anchor-locked log line for either a [Quiet_0pk] or [Chamber_1pk]
+    anchor. *)
+
+val found :
+  Static_rng_options.t ->
+  int ->
+  Bdsp_rng.Static_encounter.hit ->
+  Bdsp_readers.Shiny_encounter_reader.reading ->
+  string
+(** Summary line when a shiny encounter is confirmed. *)
+
+val calibration :
+  Static_rng_options.t ->
+  int ->
+  int ->
+  Bdsp_readers.Shiny_encounter_reader.reading ->
+  string
+(** Summary line when a non-shiny battle is parked for calibration. *)
+
+val exhausted : Static_rng_options.t -> int -> string -> string
+(** Summary line when attempts are exhausted without a shiny encounter. *)

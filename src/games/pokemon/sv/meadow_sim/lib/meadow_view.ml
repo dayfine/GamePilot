@@ -172,7 +172,7 @@ let shown w p =
   match pixel w ~ahead ~side ~up:0. with
   | Some (u, _, _)
     when u >= 0. && u <= frame_w && Float.hypot ahead side <= ground_reach ->
-      Some ({ ahead; side } : Sv_walk.Meadow_camera.pokemon)
+      Some ({ ahead; side } : Sv_walk.Overworld_camera.pokemon)
   | _ -> None
 
 (* The points of a world's hazards, worked out once per hazard list. *)

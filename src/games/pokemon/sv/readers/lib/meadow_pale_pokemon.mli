@@ -9,8 +9,8 @@
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The violet, pink and red-pink probe over the whole frame. *)
 
-val sightings : Effects.measurements -> Meadow_pokemon.sighting list
+val sightings : Effects.measurements -> Overworld_pokemon.sighting list
 (** The Pokémon in view, nearest (lowest on screen) first: blobs of a size and
-    grass ring their colour asks for, outside {!Meadow_pokemon.on_ground}'s
+    grass ring their colour asks for, outside {!Overworld_pokemon.on_ground}'s
     excluded places, the player's own box (a red pack and gloves) and a crystal
     tree's glitter, boxes that touch joined. None when the probe is missing. *)

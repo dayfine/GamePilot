@@ -59,10 +59,12 @@ val stick_with :
 (** {!stick} with its release given, and [buttons] (none by default) held with
     it. *)
 
-val dash_forward : submit -> hold_ms:int -> release_ms:int -> unit
-(** The stick forward for [hold_ms] on a ride, dashing (the left stick clicked
-    and held after a 400 ms lead, as the fork charges Orthworm), then centred
-    for [release_ms]. A hold of 400 ms or less is the stick alone. *)
+val dash_forward :
+  ?stick_deg:float -> submit -> hold_ms:int -> release_ms:int -> unit
+(** The stick at [stick_deg] degrees clockwise of the camera's forward (default
+    [0.]) for [hold_ms] on a ride, dashing (the left stick clicked and held
+    after a 400 ms lead), then centred for [release_ms]. A hold of 400 ms or
+    less is the stick alone. *)
 
 val dash_steered :
   legs:Sv_rules.Walk_args.leg list ->

@@ -1,4 +1,4 @@
-(** The params and result of [core.keyframe_match@1] (protocol v1.32): where the
+(** The params and result of [core.keyframe_match@1] (protocol v1.31): where the
     frame sits relative to reference frames of a place, by SIFT features matched
     to each reference and a similarity fitted to them. The daemon judges
     nothing; the program gates on the inliers and the pose. *)

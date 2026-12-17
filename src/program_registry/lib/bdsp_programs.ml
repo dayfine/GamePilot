@@ -64,40 +64,26 @@ let underground_options =
   [ mode_option; door_option; cycles_option; slates_option ]
 
 let underground =
-  {
-    id = "bdsp.underground";
-    game;
-    name = "Grand Underground";
-    category = Farming;
-    description =
-      "Farms Mysterious Shards and treasures in the Grand Underground.";
-    doc = "docs/guide/bdsp/underground.md";
-    checkpoints = Some "src/games/pokemon/bdsp/programs/underground/plans";
-    backends = [ Switch ];
-    viewport = Native;
-    rules = Bdsp_underground;
-    options = underground_options;
-    console_states = in_game_states;
-  }
+  Descriptor.make ~id:"bdsp.underground" ~game ~name:"Grand Underground"
+    ~category:Farming
+    ~description:
+      "Farms Mysterious Shards and treasures in the Grand Underground."
+    ~doc:"docs/guide/bdsp/underground.md"
+    ~checkpoints:"src/games/pokemon/bdsp/programs/underground/plans"
+    ~backends:[ Switch ] ~viewport:Native ~rules:Bdsp_underground
+    ~options:underground_options ()
 
 let battle_catch =
-  {
-    id = "bdsp.battle_catch";
-    game;
-    name = "Battle Catch";
-    category = Shiny_hunting;
-    description =
+  Descriptor.make ~id:"bdsp.battle_catch" ~game ~name:"Battle Catch"
+    ~category:Shiny_hunting
+    ~description:
       "Catches an active BDSP wild encounter using Sleep or Paralysis, \
        optional tank heavy-chipping to 20–30%, False Swipe to 1 HP, and Poké \
-       Balls.";
-    doc = "docs/guide/bdsp/battle_catch.md";
-    checkpoints = Some "src/games/pokemon/bdsp/programs/battle_catch/plans";
-    backends = [ Switch ];
-    viewport = Native;
-    rules = Bdsp_battle_catch;
-    options = Bdsp_battle_catch_options.all;
-    console_states = in_game_states;
-  }
+       Balls."
+    ~doc:"docs/guide/bdsp/battle_catch.md"
+    ~checkpoints:"src/games/pokemon/bdsp/programs/battle_catch/plans"
+    ~backends:[ Switch ] ~viewport:Native ~rules:Bdsp_battle_catch
+    ~options:Bdsp_battle_catch_options.all ()
 
 let static_delay_limit_ms = 5000
 let static_max_attempts = 999
@@ -195,23 +181,16 @@ let static_rng_options : Run_options.declared list =
   ]
 
 let static_rng =
-  {
-    id = "bdsp.static_rng";
-    game;
-    name = "Static Legendary RNG";
-    category = Shiny_hunting;
-    description =
+  Descriptor.make ~id:"bdsp.static_rng" ~game ~name:"Static Legendary RNG"
+    ~category:Shiny_hunting
+    ~description:
       "Hunts shiny static legendaries using 0PK pedestal player-blink seed \
        recovery, in-chamber 1PK re-identification, and timed encounter \
-       triggers.";
-    doc = "docs/guide/bdsp/static_rng.md";
-    checkpoints = Some "src/games/pokemon/bdsp/programs/static_rng/plans";
-    backends = [ Switch ];
-    viewport = Native;
-    rules = Bdsp_static_rng;
-    options = static_rng_options;
-    console_states = in_game_states;
-  }
+       triggers."
+    ~doc:"docs/guide/bdsp/static_rng.md"
+    ~checkpoints:"src/games/pokemon/bdsp/programs/static_rng/plans"
+    ~backends:[ Switch ] ~viewport:Native ~rules:Bdsp_static_rng
+    ~options:static_rng_options ()
 
 (* The starter 00.02 picks; the fork's AutoStory offers the three and picks
    Chimchar by default. *)
@@ -225,19 +204,11 @@ let starter_option : Run_options.declared =
 
 (* The fork's BDSP AutoStory (its StoryData plans), from a new game on. *)
 let autostory =
-  {
-    id = "bdsp.autostory";
-    game;
-    name = "AutoStory";
-    category = Story;
-    description = "Plays the story from a new game, checkpoint by checkpoint.";
-    doc = "docs/guide/bdsp/autostory.md";
-    checkpoints = Some "src/games/pokemon/bdsp/programs/autostory/plans";
-    backends = [ Switch ];
-    viewport = Native;
-    rules = Bdsp_story;
-    options = [ starter_option ];
-    console_states = in_game_states;
-  }
+  Descriptor.make ~id:"bdsp.autostory" ~game ~name:"AutoStory" ~category:Story
+    ~description:"Plays the story from a new game, checkpoint by checkpoint."
+    ~doc:"docs/guide/bdsp/autostory.md"
+    ~checkpoints:"src/games/pokemon/bdsp/programs/autostory/plans"
+    ~backends:[ Switch ] ~viewport:Native ~rules:Bdsp_story
+    ~options:[ starter_option ] ()
 
 let all = [ underground; static_rng; battle_catch; autostory ]
