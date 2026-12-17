@@ -51,5 +51,5 @@ val withdraw :
   (string list, Pokemon_engine.Failure.cause) result
 (** [pc_withdraw] on the game: {!run} with the save's living-dex slots; on a
     save whose boxes show no Stars wallpaper (no Box 1 to number them from, so
-    no living dex) and no box named, {!Pc_withdraw}'s WITHDRAW POKéMON walk as
-    before. *)
+    no living dex) and no box or slots named, falls back to {!Pc_withdraw}'s
+    WITHDRAW POKéMON walk. *)

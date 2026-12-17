@@ -64,10 +64,10 @@ type t =
           ["members"], by ["target_slot"] or ["species"] and ["knows"]; or
           ["member"]: ["holding_no_mail"]. ["to"] for one: {!Deposit_target}. *)
   | Pc_withdraw of Pc_withdraw_args.t
-      (** [pc_withdraw] ({!Box_to_party}): optional ["species"], one or a list,
-          each the first of its kind from Box 1 or ["box"] on, in one session,
-          never one in its own living-dex slot unless ["from_living_dex"];
-          optional ["holding"]: ["nothing"] (default) or ["anything"]. *)
+      (** [pc_withdraw] ({!Box_to_party}): withdraw from named ["from"] slots
+          for each ["species"], or walk from Box 1 or ["box"] (skipping
+          living-dex slots unless ["from_living_dex"]); optional ["holding"].
+          See {!Pc_withdraw_args}. *)
   | Pick_up_item of string
       (** [pick_up_item]: ["item"], the hidden item or item ball the player
           faces: a talk that names what it gains, so a pre-flight counts it. *)

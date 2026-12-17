@@ -14,8 +14,8 @@ type t = {
   slots : Living_dex_plan.slot list;
       (** ["from"]: the slot of each pick, in order; [[]]: walk the boxes. *)
 }
-(** A [pc_withdraw]: what to take, the box to walk first, and whether living-dex
-    slots may give. *)
+(** A [pc_withdraw]: what to take, and either the named slots to take them from
+    or the box to walk first and whether living-dex slots may give. *)
 
 val of_args : where:string -> Json_field.obj -> (t, string) result
 (** The args read, or why not. *)
