@@ -34,6 +34,8 @@ and design in [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoida
 | A2 | The "!" escape turn is uncapped and ignores rocks | run 4 ran +21° at 29.9 s | building: cap at 45°, turn away from hazards |
 | A3 | Ledges and drops: the walk fell off the rim | 99.55 run 3 | reader built (`Ground_ahead`, #1804); wiring pending |
 | P1 | Some Pokémon are missed: the one on our line in 99.32 was never boxed | sightings replay | reader tuned; flyers and shade remain weak |
+| N1 | The approach pictures for the rock spot are too narrow: a run that ended at the big tree did not match any of them on a 45° look-round | 99.58 run 1 | open |
+| N2 | The friends walking with us block the path, and the simulator has no friends | 99.58 run 2 ended pressed against them | open |
 | R1 | A second daemon starts about 1 s after each run on the same run folder and empties `wire.jsonl` | blank input logs on 99.55 runs | open |
 
 ## Lessons
@@ -102,4 +104,4 @@ and design in [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoida
 | 99.55 | stop on parked-pose reference shots | 0 of 3 (stall, never matched, fell) |
 | 99.56 | steer by reference shots | swung ±20°, stopped |
 | 99.57 | goal walk along plane route points | 0 of 3 (rock face; battles at the door; too far right) |
-| 99.58 | 99.57 on the corrected plane, one focal length | running (sim: 23/50 without battles) |
+| 99.58 | 99.57 on the corrected plane, one focal length | 0 of 3 (sim predicted about half): run 1 reached the big tree but the look-round matched no spot picture; run 2 stopped short against the friends by the rim; run 3 lost after a battle |
