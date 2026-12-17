@@ -1,20 +1,38 @@
 (** A goal walk ({!Sv_walk.Goal_walk}) played in the simulated meadow by the
     real walk code: straights raced by the real dodge ({!Meadow_run}), the
-    landmarks' bearings read from where they truly stand, a little off, when
-    their picture would be in view. With the key frames placed
-    ({!Meadow_keyframe}), the goal's approach runs as on the console
-    ({!Sv_walk.Goal_approach}): the spot's pictures looked for, the camera
-    turned, the walk in stopped by the key-frame gate; without, the walk ends at
-    the goal as reckoned. *)
+    landmarks' bearings read, a little off, when their picture would match by
+    its {!sight}. With the key frames placed ({!Meadow_keyframe}), the goal's
+    approach runs as on the console ({!Sv_walk.Goal_approach}): the spot's
+    pictures looked for, the camera turned, the walk in stopped by the key-frame
+    gate; without, the walk ends at the goal as reckoned. *)
+
+type sight = {
+  min_range : float;  (** s: nearer, the picture does not match *)
+  max_range : float;  (** s: farther off, the picture does not match *)
+  half_view_deg : float;  (** and beyond this off the camera's heading *)
+  hit_rate : float;  (** the share of frames within both that match *)
+  false_rate : float;
+      (** the share of the other frames that match anyway (dev/sv/perception.py:
+          out of view, or a degenerate fit of scale 0) *)
+  false_deg : float option;
+      (** where a false match reads the landmark, right of the camera; [None]:
+          anywhere in view *)
+}
+(** How a landmark's picture matches on the console's frames. *)
+
+val half_view_deg : float
+(** Half the camera's view, degrees. *)
+
+val any_range : sight
+(** Seen at any range within {!half_view_deg}, nine looks in ten, never falsely:
+    the simulator's model before the console's frames were measured. *)
 
 type landmark = {
   mark : Sv_rules.Goal_route.landmark;  (** as the plan gives it *)
   truth : Meadow_world.vec;  (** where it stands in this run's meadow *)
+  sight : sight;  (** how its picture matches *)
 }
 (** A landmark the walk may read. *)
-
-val half_view_deg : float
-(** A landmark's picture is found within this of the camera's heading. *)
 
 val read_for_test :
   Meadow_world.t ->

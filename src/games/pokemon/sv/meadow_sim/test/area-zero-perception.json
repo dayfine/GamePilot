@@ -1,0 +1,137 @@
+{
+  "format": "gamepilot-sv-perception/1",
+  "plane": "area-zero-station-1-to-2-scaled",
+  "note": "Each picture's visibility as the console's frames show it (dev/sv/perception.py table --write): matched (inliers >= the plan's, scale >= 0.3) within max_range_s of what it shows and half_view_deg of the camera's heading, hit_rate of the frames there; false_rate of the other frames held anyway (out of view, or a degenerate fit of scale ~0), each read at false_deg right of the camera when they agree.",
+  "pictures": {
+    "area-zero-station-2-big-tree.png": {
+      "max_range_s": 0.0,
+      "half_view_deg": 0.0,
+      "hit_rate": 0.0,
+      "false_rate": 0.0,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 0
+    },
+    "area-zero-ledge-top-tree.png": {
+      "max_range_s": 0.0,
+      "half_view_deg": 0.0,
+      "hit_rate": 0.0,
+      "false_rate": 0.0,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 0
+    },
+    "area-zero-rock-spot-arch-pillar.png": {
+      "max_range_s": 0.0,
+      "half_view_deg": 0.0,
+      "hit_rate": 0.0,
+      "false_rate": 0.896,
+      "false_deg": -36.0,
+      "bearing_err_deg": null,
+      "hits": 0
+    },
+    "area-zero-arch-pillar-waterfall.png": {
+      "max_range_s": 0.0,
+      "half_view_deg": 0.0,
+      "hit_rate": 0.0,
+      "false_rate": 0.001,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 0
+    },
+    "area-zero-rock-spot-rock-beam.png": {
+      "max_range_s": 0.0,
+      "half_view_deg": 0.0,
+      "hit_rate": 0.0,
+      "false_rate": 0.0,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 0
+    },
+    "area-zero-rock-spot-trunk-rock.png": {
+      "max_range_s": 0.0,
+      "half_view_deg": 0.0,
+      "hit_rate": 0.0,
+      "false_rate": 0.0,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 0
+    },
+    "area-zero-rock-spot-ref-near.png": {
+      "max_range_s": 0.0,
+      "half_view_deg": 0.0,
+      "hit_rate": 0.0,
+      "false_rate": 0.0,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 0
+    },
+    "area-zero-rock-spot-ref-far.png": {
+      "max_range_s": 3.8,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.01,
+      "false_rate": 0.008,
+      "false_deg": -0.8,
+      "bearing_err_deg": null,
+      "hits": 3
+    },
+    "area-zero-rock-spot-approach-1s.png": {
+      "max_range_s": 0.9,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.31,
+      "false_rate": 0.039,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 43
+    },
+    "area-zero-rock-spot-approach-4s.png": {
+      "max_range_s": 3.9,
+      "half_view_deg": 19.1,
+      "hit_rate": 0.29,
+      "false_rate": 0.034,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 74
+    },
+    "area-zero-big-tree-frame.png": {
+      "min_range_s": 10.0,
+      "max_range_s": 25.0,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.7,
+      "false_rate": 0.011,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 365
+    },
+    "area-zero-ledge-tree-frame-near.png": {
+      "min_range_s": 0.0,
+      "max_range_s": 50.0,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.54,
+      "false_rate": 0.006,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 453
+    },
+    "area-zero-ledge-tree-frame-far.png": {
+      "min_range_s": 0.0,
+      "max_range_s": 50.0,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.54,
+      "false_rate": 0.006,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 450
+    },
+    "area-zero-stone-arch-frame.png": {
+      "min_range_s": 50.0,
+      "max_range_s": 70.0,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.64,
+      "false_rate": 0.009,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 186
+    }
+  }
+}

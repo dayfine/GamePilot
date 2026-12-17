@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
-    "notes": "Probe (2026-12-16), not part of the story order: 99.57 on area-zero-station-1-to-2-scaled.plane.json, whose bearings from the door heading are 1.15 times the old plane's (full-circle camera scale). Goal walk to the rock spot at (-26.0, 19.2) through terrace-lawn, slab-low-end, past-slab, at-rim-boulder and big-tree-gap, dodging; after a fled battle it fixes its place from landmark bearings and heads for the next route point. Never saved."
+    "notes": "Probe (2026-12-16), not part of the story order: 99.57 on area-zero-station-1-to-2-scaled.plane.json, whose bearings from the door heading are 1.15 times the old plane's (full-circle camera scale). Goal walk to the rock spot at (-26.0, 19.2) through terrace-lawn, slab-low-end, past-slab, at-rim-boulder and big-tree-gap, dodging; after a fled battle it fixes its place from landmark bearings and heads for the next route point. Landmarks are full-frame pictures (dev/sv/landmark_refs.py), each fit's scale kept to 0.3-3. Never saved."
   },
   "checkpoint": {
     "id": "99.58-area-zero-rock-spot-scaled-goal-walk",
@@ -176,41 +176,37 @@
                 "id": "big-tree",
                 "at": [-24.46, 16.94],
                 "error": 0.8,
-                "at_deg": 0,
-                "image": "area-zero-station-2-big-tree.png",
-                "min_inliers": 15
+                "at_deg": -5.6,
+                "image": "area-zero-big-tree-frame.png",
+                "min_inliers": 40,
+                "scale": [0.3, 3.0]
               },
               {
                 "id": "ledge-tree",
                 "at": [-45.2, 19.06],
                 "error": 6.0,
-                "at_deg": 0,
-                "image": "area-zero-ledge-top-tree.png",
-                "min_inliers": 15
+                "at_deg": 9.9,
+                "image": "area-zero-ledge-tree-frame-near.png",
+                "min_inliers": 12,
+                "scale": [0.3, 3.0]
+              },
+              {
+                "id": "ledge-tree",
+                "at": [-45.2, 19.06],
+                "error": 6.0,
+                "at_deg": -11.9,
+                "image": "area-zero-ledge-tree-frame-far.png",
+                "min_inliers": 12,
+                "scale": [0.3, 3.0]
               },
               {
                 "id": "stone-arch",
                 "at": [-65.77, 7.1],
                 "error": 5.9,
-                "at_deg": 0,
-                "image": "area-zero-rock-spot-arch-pillar.png",
-                "min_inliers": 15
-              },
-              {
-                "id": "tall-waterfall",
-                "at": [-65.38, 8.94],
-                "error": 6.5,
-                "at_deg": 0,
-                "image": "area-zero-arch-pillar-waterfall.png",
-                "min_inliers": 15
-              },
-              {
-                "id": "item-beam",
-                "at": [-26.82, 19.18],
-                "error": 1.7,
-                "at_deg": 0,
-                "image": "area-zero-rock-spot-rock-beam.png",
-                "min_inliers": 15
+                "at_deg": -31.7,
+                "image": "area-zero-stone-arch-frame.png",
+                "min_inliers": 12,
+                "scale": [0.3, 3.0]
               }
             ],
             "approach": {
