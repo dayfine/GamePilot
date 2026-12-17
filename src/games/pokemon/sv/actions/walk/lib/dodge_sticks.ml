@@ -173,13 +173,14 @@ let left_at (setup : setup) (state : state) (w : watch) ~start ~hold_ms at_ms =
   in
   hold_ms - max 0 (min hold_ms (int_of_float gone))
 
-let resumed ?(lead_deg = 0.) (state : state) w ~deg ~tap =
+let resumed ?(lead_deg = 0.) ?(alert_turn = false) (state : state) w ~deg ~tap =
   {
     state with
     gap = w.gap;
     alert = w.alert;
     deg;
     lead_deg;
+    alert_turn;
     tap;
     steered = Option.is_some tap && Option.is_some w.steer;
     steered_on =
@@ -224,6 +225,7 @@ let after_battle_state setup steps moves (state : state) ~left =
     alert = Alert_escape.calm;
     deg = 0.;
     lead_deg = 0.;
+    alert_turn = false;
     tap = (if setup.lanes then Some Taps.after_battle_pitch else None);
     steered = false;
     battles = state.battles + 1;
@@ -353,7 +355,8 @@ and after_stop setup steps moves ~left state w = function
           else 0.
         in
         play_from setup steps moves ~hold_ms:(left at_ms)
-          (resumed ~lead_deg state { w with alert } ~deg:0. ~tap)
+          (resumed ~lead_deg ~alert_turn:fleeing state { w with alert } ~deg:0.
+             ~tap)
       else
         play_from setup steps moves ~hold_ms:(left at_ms)
           (resumed state w ~deg:w.want ~tap:w.tap)
@@ -412,6 +415,7 @@ let first_state setup moves : state =
     alert = Alert_escape.calm;
     deg = 0.;
     lead_deg = 0.;
+    alert_turn = false;
     battles = 0;
     tail_left = max_tail_ms;
     tail = false;

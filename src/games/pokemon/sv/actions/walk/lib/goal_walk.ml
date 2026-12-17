@@ -58,6 +58,7 @@ type walk = {
   spent_ms : float;
   battles : int;
   doubt : bool;
+  checked_mid : bool;
   goal_runs : int;  (** straights run again at the goal *)
   drift : float;  (** how far off its reckoned place the walk may be *)
 }
@@ -204,9 +205,9 @@ let recheck_heading_sd = 8.
    landmarks lie ahead within visual range so the walk never pauses pointlessly
    where no landmarks can match. *)
 let mid_recheck_drift = 1.05
-let mid_recheck_min_landmarks = 2
+let mid_recheck_min_landmarks = 3
 let mid_recheck_max_rms_deg = 4.5
-let mid_recheck_max_jump_s = 2.5
+let mid_recheck_max_heading_jump_deg = 15.
 let landmark_min_range = 2.5
 let landmark_max_range = 65.
 let landmark_cone_deg = 85.
@@ -223,13 +224,14 @@ let landmarks_ahead (g : R.t) (p : pose) =
        g.landmarks)
 
 let accept_recheck (w : walk) rest (f : Landmark_fix.fix) =
-  let jump = R.distance (point_of w.pose) { x = f.x; y = f.y } in
-  usable_fix f
+  let heading_jump = Float.abs (R.wrap (f.heading -. w.pose.heading)) in
+  let heading_ok =
+    w.battles > 0 || heading_jump <= mid_recheck_max_heading_jump_deg
+  in
+  usable_fix f && heading_ok
   && ((rest = [] && (w.battles > 0 || f.rms_deg <= mid_recheck_max_rms_deg))
-     || (f.landmarks >= 3 && f.rms_deg <= mid_recheck_max_rms_deg)
      || f.landmarks >= mid_recheck_min_landmarks
-        && f.rms_deg <= mid_recheck_max_rms_deg
-        && jump <= mid_recheck_max_jump_s)
+        && f.rms_deg <= mid_recheck_max_rms_deg)
 
 let after_ran_out steps w ~want_heading target ~hold_ms at =
   let pose = ended_at w.pose ~want_heading target at in
@@ -255,9 +257,10 @@ let rec walk_to steps (g : R.t) (w : walk) = function
                && landmarks_ahead g w.pose >= fix_min_landmarks) ->
       recheck steps g { w with doubt = false } target []
   | target :: (_ :: _ as rest)
-    when w.drift >= mid_recheck_drift
+    when ((not w.checked_mid) || w.battles > 0)
+         && w.drift >= mid_recheck_drift
          && landmarks_ahead g w.pose >= mid_recheck_min_landmarks ->
-      recheck steps g { w with drift = 0. } target rest
+      recheck steps g { w with drift = 0.; checked_mid = true } target rest
   | [] -> Ok w
   | target :: rest ->
       let d = R.distance (point_of w.pose) target in
@@ -324,6 +327,7 @@ let run steps (g : R.t) =
       spent_ms = 0.;
       battles = 0;
       doubt = true;
+      checked_mid = false;
       goal_runs = 0;
       drift = 0.;
     }

@@ -35,6 +35,7 @@ type state = {
   alert : Alert_escape.t;
   deg : float;
   lead_deg : float;
+  alert_turn : bool;
   battles : int;
   tail_left : int;
   tail : bool;
@@ -278,7 +279,10 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
       ~deg;
   w.seen_at <- t_ms;
   read_frame setup w ~state ~t_ms ~stick seen;
-  w.alert <- noticed w ~state ~t_ms ~stick seen;
+  let ignore_marks =
+    setup.camera_steer && state.alert_turn && t_ms < state.blind_until
+  in
+  if not ignore_marks then w.alert <- noticed w ~state ~t_ms ~stick seen;
   w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
   if setup.avoid then w.want <- Pokemon_dodge.clear_of_ground w.gap w.want;
   follow_tap setup w ~state ~t_ms seen;
@@ -291,7 +295,7 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
   let need_turn =
     if setup.camera_steer then
       Float.abs w.want >= min_cam_turn_deg
-      && (at_once || t_ms >= state.blind_until)
+      && ((at_once && not state.alert_turn) || t_ms >= state.blind_until)
     else
       let worth_turning =
         w.want = 0.

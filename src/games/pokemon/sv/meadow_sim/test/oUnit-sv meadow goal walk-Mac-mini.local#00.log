@@ -1,162 +1,163 @@
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Runner: processes
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Chooser: simple
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration suite_name = "sv meadow goal walk"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration cache_filename = "/Users/difan/Projects/wt/GamePilot-stall/src/games/pokemon/sv/meadow_sim/test/oUnit-$(suite_name).cache"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration run_gc_full_major = "true"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration display = "false"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration results_style_1_X = "false"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration testdata_dir = "none"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration health_check_interval = "1."
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration verbose = "false"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration chooser = "simple"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration output_html_dir = "none"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration processes_kill_period = "5."
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration runner = "processes"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration shards = "2"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration processes_grace_period = "5."
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration log_encoding = "utf-8"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration output_junit_file = "none"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration ci = "false"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Configuration output_file = "/Users/difan/Projects/wt/GamePilot-stall/src/games/pokemon/sv/meadow_sim/test/oUnit-$(suite_name)-$(shard_id).log"
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Using 2 workers maximum.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Starting worker number Mac-mini.local#01.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Worker Mac-mini.local#01 started.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Starting worker number Mac-mini.local#02.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: Worker Mac-mini.local#02 started.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#01 I: Start test sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#02 I: Start test sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#01 I: Test sv meadow goal walk:0:fidelity: console results reproduced is successful.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#01 I: End test sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:53+00:00 Mac-mini.local#01 I: Start test sv meadow goal walk:2:landmark fix error.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:53+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#01 I: Test sv meadow goal walk:2:landmark fix error is successful.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#01 I: End test sv meadow goal walk:2:landmark fix error.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#01 I: Start test sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:54+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: Test sv meadow goal walk:1:goal walk arrives, replay misses has failed.
-2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: 99.58 with a battle push arrived 42/50 in test sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
-2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: Called from OUnitAssert.assert_bool in file "src/lib/ounit2/advanced/oUnitAssert.ml" (inlined), line 48, characters 16-34
-2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: Called from Dune__exe__Test_meadow_goal_walk.test_goal_vs_replay in file "games/pokemon/sv/meadow_sim/test/test_meadow_goal_walk.ml", lines 403-405, characters 2-19
-2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
-2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: 
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#02 I: End test sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: Still 2 tests running : sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:55+00:00 Mac-mini.local#02 I: Start test sv meadow goal walk:4:herd left of a left-turning route.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: Still 2 tests running : sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:55+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#02 E: Test sv meadow goal walk:4:herd left of a left-turning route has failed.
-2026-12-17T08:16:56+00:00 Mac-mini.local#02 E: 44/50 in test sv meadow goal walk:4:herd left of a left-turning route.
-2026-12-17T08:16:56+00:00 Mac-mini.local#02 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
-2026-12-17T08:16:56+00:00 Mac-mini.local#02 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
-2026-12-17T08:16:56+00:00 Mac-mini.local#02 E: 
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 2 tests running : sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#02 I: End test sv meadow goal walk:4:herd left of a left-turning route.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 2 tests running : sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:56+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#01 I: Test sv meadow goal walk:3:99.58 among the herd and friends is successful.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#01 I: End test sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: 0 tests running: .
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Worker Mac-mini.local#02 has ended.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Worker Mac-mini.local#01 has ended.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Used 2 worker during test execution.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Run 3 tests with shard Mac-mini.local#01.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Run 2 tests with shard Mac-mini.local#02.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Check health of shard Mac-mini.local#01, 4 times.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Check health of shard Mac-mini.local#02, 20 times.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: ==============
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Summary:
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Test sv meadow goal walk:3:99.58 among the herd and friends is successful.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: Test sv meadow goal walk:4:herd left of a left-turning route has failed.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: 44/50 in test sv meadow goal walk:4:herd left of a left-turning route.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: 
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: Test sv meadow goal walk:1:goal walk arrives, replay misses has failed.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: 99.58 with a battle push arrived 42/50 in test sv meadow goal walk:1:goal walk arrives, replay misses.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: Called from OUnitAssert.assert_bool in file "src/lib/ounit2/advanced/oUnitAssert.ml" (inlined), line 48, characters 16-34
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: Called from Dune__exe__Test_meadow_goal_walk.test_goal_vs_replay in file "games/pokemon/sv/meadow_sim/test/test_meadow_goal_walk.ml", lines 403-405, characters 2-19
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 E: 
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Test sv meadow goal walk:2:landmark fix error is successful.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Test sv meadow goal walk:0:fidelity: console results reproduced is successful.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Ran: 5 tests in: 4.36 seconds.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Cases: 5.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Tried: 5.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Errors: 0.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Failures: 2.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Skip: 0.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Todo: 0.
-2026-12-17T08:16:57+00:00 Mac-mini.local#00 I: Timeout: 0.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Runner: processes
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Chooser: simple
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration suite_name = "sv meadow goal walk"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration cache_filename = "/Users/difan/Projects/wt/GamePilot-stall/src/games/pokemon/sv/meadow_sim/test/oUnit-$(suite_name).cache"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration run_gc_full_major = "true"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration display = "false"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration results_style_1_X = "false"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration testdata_dir = "none"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration health_check_interval = "1."
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration verbose = "false"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration chooser = "simple"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration output_html_dir = "none"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration processes_kill_period = "5."
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration runner = "processes"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration shards = "2"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration processes_grace_period = "5."
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration log_encoding = "utf-8"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration output_junit_file = "none"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration ci = "false"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Configuration output_file = "/Users/difan/Projects/wt/GamePilot-stall/src/games/pokemon/sv/meadow_sim/test/oUnit-$(suite_name)-$(shard_id).log"
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Using 2 workers maximum.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Starting worker number Mac-mini.local#01.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Worker Mac-mini.local#01 started.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Starting worker number Mac-mini.local#02.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: Worker Mac-mini.local#02 started.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
+2026-12-17T08:33:44+00:00 Mac-mini.local#01 I: Start test sv meadow goal walk:0:fidelity: console results reproduced.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
+2026-12-17T08:33:44+00:00 Mac-mini.local#02 I: Start test sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
+2026-12-17T08:33:44+00:00 Mac-mini.local#01 I: Test sv meadow goal walk:0:fidelity: console results reproduced is successful.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
+2026-12-17T08:33:44+00:00 Mac-mini.local#01 I: End test sv meadow goal walk:0:fidelity: console results reproduced.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:1:goal walk arrives, replay misses, sv meadow goal walk:0:fidelity: console results reproduced.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:44+00:00 Mac-mini.local#01 I: Start test sv meadow goal walk:2:landmark fix error.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:44+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#01 I: Test sv meadow goal walk:2:landmark fix error is successful.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#01 I: End test sv meadow goal walk:2:landmark fix error.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:2:landmark fix error, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#01 I: Start test sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:45+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:46+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:46+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:46+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:46+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:46+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:46+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:46+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:46+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:46+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: Test sv meadow goal walk:1:goal walk arrives, replay misses has failed.
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: 99.58 with a battle push arrived 42/50 in test sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: Called from OUnitAssert.assert_bool in file "src/lib/ounit2/advanced/oUnitAssert.ml" (inlined), line 48, characters 16-34
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: Called from Dune__exe__Test_meadow_goal_walk.test_goal_vs_replay in file "games/pokemon/sv/meadow_sim/test/test_meadow_goal_walk.ml", lines 403-405, characters 2-19
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: 
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 I: End test sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:3:99.58 among the herd and friends, sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: Still 2 tests running : sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 I: Start test sv meadow goal walk:4:herd left of a left-turning route.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: Still 2 tests running : sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: Test sv meadow goal walk:4:herd left of a left-turning route has failed.
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: 37/50 in test sv meadow goal walk:4:herd left of a left-turning route.
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 E: 
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: Still 2 tests running : sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#02 I: End test sv meadow goal walk:4:herd left of a left-turning route.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: Still 2 tests running : sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 2 tests running: sv meadow goal walk:4:herd left of a left-turning route, sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:47+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#01 I: Test sv meadow goal walk:3:99.58 among the herd and friends is successful.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#01 I: End test sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Still 1 tests running : sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 1 tests running: sv meadow goal walk:3:99.58 among the herd and friends.
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: 0 tests running: .
+2026-12-17T08:33:48+00:00 Mac-mini.local#00 I: Worker Mac-mini.local#02 has ended.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Worker Mac-mini.local#01 died unexpectedly.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Used 2 worker during test execution.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Run 3 tests with shard Mac-mini.local#01.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Run 2 tests with shard Mac-mini.local#02.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Check health of shard Mac-mini.local#01, 5 times.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Check health of shard Mac-mini.local#02, 20 times.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: ==============
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Summary:
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Test sv meadow goal walk:3:99.58 among the herd and friends is successful.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: Test sv meadow goal walk:4:herd left of a left-turning route has failed.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: 37/50 in test sv meadow goal walk:4:herd left of a left-turning route.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: 
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: Test sv meadow goal walk:1:goal walk arrives, replay misses has failed.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: 99.58 with a battle push arrived 42/50 in test sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: Called from OUnitAssert.assert_bool in file "src/lib/ounit2/advanced/oUnitAssert.ml" (inlined), line 48, characters 16-34
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: Called from Dune__exe__Test_meadow_goal_walk.test_goal_vs_replay in file "games/pokemon/sv/meadow_sim/test/test_meadow_goal_walk.ml", lines 403-405, characters 2-19
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 E: 
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Test sv meadow goal walk:2:landmark fix error is successful.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Test sv meadow goal walk:0:fidelity: console results reproduced is successful.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Ran: 5 tests in: 4.61 seconds.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Cases: 5.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Tried: 5.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Errors: 0.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Failures: 2.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Skip: 0.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Todo: 0.
+2026-12-17T08:33:49+00:00 Mac-mini.local#00 I: Timeout: 0.
