@@ -802,6 +802,35 @@ let test_rng_party_room_and_needs () =
   let gift_needs =
     Result.get_ok (Plan_needs.needs stocks ~before:None gift_plan)
   in
+  let take_plan =
+    decode "take"
+      {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+         "checkpoint": {"id": "take", "title": "Day Care take-back",
+           "events": [
+             {"id": "t", "kind": "game_action", "action": "daycare_take",
+              "args": {"species": "scyther", "last": true}},
+             {"id": "d", "kind": "game_action", "action": "pc_deposit",
+              "args": {"species": ["scyther"]}}]},
+         "execution": {"menu": "full"}}|}
+  in
+  let take_room = chain_need [ take_plan ] in
+  check "daycare_take needs 1 free slot" (Party_room.free_needed take_room = 1);
+  check "daycare_take joins scyther"
+    (List.map fst take_room.joins = [ "scyther" ]);
+  check "daycare_take does not require taken species in start party"
+    (take_room.used = []);
+  let swap_plan =
+    decode "swap"
+      {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+         "checkpoint": {"id": "swap", "title": "Swap lead to Scyther",
+           "events": [
+             {"id": "s", "kind": "game_action", "action": "party_swap",
+              "args": {"species": "scyther", "target_slot": 1}}]},
+         "execution": {"menu": "full"}}|}
+  in
+  let swap_then_take = chain_need [ swap_plan; take_plan ] in
+  check "species used before a later daycare_take stays in used"
+    (swap_then_take.used = [ "scyther" ]);
   check "gift_rng Plan_needs requires no start member" (gift_needs = []);
   let withdraw_plan =
     decode "withdraw"
