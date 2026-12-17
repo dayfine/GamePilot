@@ -25,19 +25,12 @@ let half_turn = 180.
 let radians d = d *. Float.pi /. half_turn
 let degrees r = r *. half_turn /. Float.pi
 
-(* The coarse grid's step and the fine grid's, seconds of running. *)
+(* Coarse/fine grid steps (s) and Cauchy robust scale (z-score). *)
 let coarse = 0.25
 let fine = 0.05
-
-(* Cauchy robust scale (z-score): keeps small residuals quadratic while
-   limiting single false SIFT matches so they cannot pull the fix away. *)
 let robust_z = 3.5
 let robust_z2 = robust_z *. robust_z
-
-let robust_loss z =
-  let z2 = z *. z in
-  z2 /. (1. +. (z2 /. robust_z2))
-
+let robust_loss z = z *. z /. (1. +. (z *. z /. robust_z2))
 let robust_weight z = 1. /. (1. +. (z *. z /. robust_z2))
 
 let add_angle (s, c) w deg =
@@ -266,33 +259,49 @@ let summarize_cluster ~prior kept =
   in
   { at = l.R.at; deg; sd; range = range_of_cluster l pos_sd kept }
 
-let aggregate_landmark ~prior readings =
-  List.map (summarize_cluster ~prior) (cluster_readings readings)
+let heading_only ~prior clusters =
+  let best =
+    List.fold_left
+      (fun a c -> if List.length c > List.length a then c else a)
+      [] clusters
+  in
+  if List.length best < 2 then None
+  else
+    let b = summarize_cluster ~prior best in
+    let heading = R.wrap (R.bearing prior b.at -. b.deg) in
+    Some { x = prior.x; y = prior.y; heading; rms_deg = 0.; landmarks = 1 }
+
+let log_fix steps raw = function
+  | Some f ->
+      steps.log
+        (Printf.sprintf
+           "landmark fix: %d bearings of %d landmarks place us at (%.1f, %.1f) \
+            heading %.0f deg, %.1f deg rms."
+           raw f.landmarks f.x f.y f.heading f.rms_deg)
+  | None ->
+      steps.log
+        (Printf.sprintf
+           "landmark fix: %d bearings, not enough landmarks; the place stays \
+            in doubt."
+           raw)
 
 let look_round ?heading_prior steps ~prior ~radius =
   let rec go i acc =
-    let turned = float_of_int i *. step_deg in
-    let acc = acc @ List.map (fun s -> (turned, s)) (steps.read ()) in
+    let t = float_of_int i *. step_deg in
+    let acc = acc @ List.map (fun s -> (t, s)) (steps.read ()) in
     steps.turn ~deg:step_deg;
     if i + 1 >= steps_round then acc else go (i + 1) acc
   in
   let raw = go 0 [] in
-  let bs =
-    List.concat_map
-      (fun (_, rs) -> aggregate_landmark ~prior rs)
-      (group_by_id raw)
+  let cs =
+    List.concat_map (fun (_, r) -> cluster_readings r) (group_by_id raw)
   in
-  let fix = solve ?heading_prior ~prior ~radius bs in
-  steps.log
-    (match fix with
-    | Some f ->
-        Printf.sprintf
-          "landmark fix: %d bearings of %d landmarks place us at (%.1f, %.1f) \
-           heading %.0f deg, %.1f deg rms."
-          (List.length raw) f.landmarks f.x f.y f.heading f.rms_deg
-    | None ->
-        Printf.sprintf
-          "landmark fix: %d bearings, not enough landmarks; the place stays in \
-           doubt."
-          (List.length raw));
+  let bs = List.map (summarize_cluster ~prior) cs in
+  let fix =
+    match solve ?heading_prior ~prior ~radius bs with
+    | Some _ as f -> f
+    | None when Option.is_none heading_prior -> heading_only ~prior cs
+    | None -> None
+  in
+  log_fix steps (List.length raw) fix;
   fix

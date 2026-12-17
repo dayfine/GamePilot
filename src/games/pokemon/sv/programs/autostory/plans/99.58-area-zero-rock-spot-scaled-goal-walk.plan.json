@@ -282,11 +282,11 @@
       {
         "id": "settle_at_rock_spot",
         "kind": "walk",
-        "why": "Standing 2.5 s with the battle watch on, so a wild battle that starts as the walk ends (99.47 f1: a Girafarig herd) is fled before the camera is squared.",
+        "why": "Standing 4.5 s with the battle watch on, so a wild battle that starts as the walk ends (longer than a ~3.5 s battle intro) reaches its menu and is fled before rock_spot_pose.",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 0.0, 0.0, 0.0, 2500]
+            [0.0, 0.0, 0.0, 0.0, 4500]
           ],
           "wild": "flee_and_go",
           "no_dialog": true

@@ -92,6 +92,11 @@ let fresh_hits steps gate () =
     (int_of_float Sv_rules.Keyframe_steer.reading_lag_ms);
   W.read_keyframe_hits steps gate ()
 
+(* Refuse gate hits when a wild battle intro/menu hides the overworld minimap. *)
+let overworld_gate_hits steps gate () =
+  let hits = fresh_hits steps gate () in
+  if (steps.W.read_screen ()).overworld then hits else None
+
 let read_landmarks steps (g : R.t) () =
   match fresh_hits steps (landmark_gate g) () with
   | Some hits when List.length hits = List.length g.landmarks ->
@@ -149,7 +154,7 @@ let run_approach steps ~name ~by ~until ~wild (g : R.t) (a : R.approach)
   let s : Goal_approach.game_steps =
     {
       read_hits = fresh_hits steps { G.references = a.look; frames = 1 };
-      read_gate = fresh_hits steps { a.gate with frames = 1 };
+      read_gate = overworld_gate_hits steps { a.gate with frames = 1 };
       turn;
       walk_in = approach_walk_in steps ~name ~by ~until ~wild g pose;
       failed = W.failed ~name;
