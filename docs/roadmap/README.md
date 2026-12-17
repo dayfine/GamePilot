@@ -31,7 +31,8 @@ Perrin’s Paradox catches. Its SV readers and actions also serve items E and F.
 
 Item I serves that port's Area Zero checkpoints first; its design is
 [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoidance.md). The Area Zero walk keeps its
-issue log and lessons in [sv-area-zero-on-foot.md](sv-area-zero-on-foot.md).
+issue log and lessons in [sv-area-zero-on-foot.md](sv-area-zero-on-foot.md), and its handoff
+(where the work stopped, and where everything lives) in [sv-area-zero-handoff.md](sv-area-zero-handoff.md).
 
 Rules every item follows (from `docs/roadmap.md` and R21): ports are transparent (same behaviour and
 timings as the C++, each module names its C++ source), mGBA first where the game runs there, the

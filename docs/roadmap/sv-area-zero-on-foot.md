@@ -3,6 +3,8 @@
 The running record for SV AutoStory's walk from Research Station 1 to Station 2 in Area Zero
 (Scarlet first; both games are saved inside Station 1). Update it after every console batch
 and every simulator result, so the next session starts from here and not from memory.
+Where the work stopped, and where every branch, PR, run and tool lives:
+[sv-area-zero-handoff.md](sv-area-zero-handoff.md).
 Wild Pokémon avoidance has its own plan in [sv-wild-pokemon-avoidance.md](sv-wild-pokemon-avoidance.md)
 and design in [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoidance.md).
 
