@@ -54,18 +54,22 @@ let coins_of_args ~where args =
 
 let round_up_to_batch n = (n + small - 1) / small * small
 
+(* The clerk rejects any batch that would push the Coin Case past max_coins. *)
+let max_buyable ~held = max 0 (max_coins - held) / small * small
+
 let to_buy ~held = function
   | Coins n -> n
-  | Up_to total -> max 0 (round_up_to_batch (total - held))
+  | Up_to total ->
+      let wanted =
+        if held >= total then 0 else round_up_to_batch (total - held)
+      in
+      min wanted (max_buyable ~held)
 
 let describe = function
   | Coins n -> Printf.sprintf "buy %d coins" n
   | Up_to total -> Printf.sprintf "buy coins up to %d" total
 
-let most_yen = function
-  | Coins n -> n * yen_per_coin
-  | Up_to total -> total * yen_per_coin
-
+let most_yen purchase = to_buy ~held:0 purchase * yen_per_coin
 let fire_red_prizes = [ "abra"; "clefairy"; "dratini"; "scyther"; "porygon" ]
 let prize_slots = List.length fire_red_prizes
 
@@ -122,11 +126,17 @@ let buy_counted ~log ~before coins =
          "the Coin Case holds %d, not %d + %d: the clerk sold none or fewer."
          after before coins)
 
+let no_purchase_message ~before = function
+  | Up_to total when before < total ->
+      Printf.sprintf
+        "Game Corner: the Coin Case holds %d; another %d would pass %d." before
+        small max_coins
+  | _ -> Printf.sprintf "Game Corner: the Coin Case holds %d already." before
+
 let buy_coins ~log purchase =
   let before = read_coins ~log "before" in
   match to_buy ~held:before purchase with
-  | 0 ->
-      log (Printf.sprintf "Game Corner: the Coin Case holds %d already." before)
+  | 0 -> log (no_purchase_message ~before purchase)
   | coins -> buy_counted ~log ~before coins
 
 (* The prize clerk talks in blue, so his page's arrow is blue, and the arrow

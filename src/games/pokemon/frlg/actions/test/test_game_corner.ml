@@ -34,6 +34,38 @@ let test_up_to_rounds_up _ =
 let test_up_to_held_already _ =
   assert_that (G.to_buy ~held:6000 (G.Up_to 5600)) (equal_to 0)
 
+let test_up_to_cap_from_empty _ =
+  assert_that (G.to_buy ~held:0 (G.Up_to 9999)) (equal_to 9950)
+
+let test_up_to_cap_from_twenty _ =
+  assert_that (G.to_buy ~held:20 (G.Up_to 9999)) (equal_to 9950)
+
+let test_up_to_cap_reaches_exact_max _ =
+  assert_that (G.to_buy ~held:49 (G.Up_to 9999)) (equal_to 9950)
+
+let test_up_to_cap_from_fifty _ =
+  assert_that (G.to_buy ~held:50 (G.Up_to 9999)) (equal_to 9900)
+
+let test_up_to_cap_last_batch_fits _ =
+  assert_that (G.to_buy ~held:9949 (G.Up_to 9999)) (equal_to 50)
+
+let test_up_to_cap_no_room_for_batch _ =
+  assert_that (G.to_buy ~held:9950 (G.Up_to 9999)) (equal_to 0)
+
+let test_up_to_cap_already_full _ =
+  assert_that (G.to_buy ~held:9999 (G.Up_to 9999)) (equal_to 0)
+
+let test_up_to_never_overflows_cap _ =
+  for held = 0 to G.max_coins do
+    let buy = G.to_buy ~held (G.Up_to G.max_coins) in
+    assert_bool "multiple of 50" (buy mod 50 = 0);
+    assert_bool "fits in Coin Case" (held + buy <= G.max_coins);
+    assert_bool "another 50 would overflow" (held + buy + 50 > G.max_coins)
+  done
+
+let test_most_yen_caps_at_9950 _ =
+  assert_that (G.most_yen (G.Up_to 9999)) (equal_to 199_000)
+
 let test_affordable _ =
   assert_that (G.affordable ~money:113_492 5450) (equal_to true)
 
@@ -51,6 +83,19 @@ let () =
            "up_to: counts the coins held" >:: test_up_to_counts_held;
            "up_to: rounds up to a batch" >:: test_up_to_rounds_up;
            "up_to: none when held already" >:: test_up_to_held_already;
+           "up_to: 9999 from 0 caps at 9950" >:: test_up_to_cap_from_empty;
+           "up_to: 9999 from 20 caps at 9950" >:: test_up_to_cap_from_twenty;
+           "up_to: 9999 from 49 reaches 9999"
+           >:: test_up_to_cap_reaches_exact_max;
+           "up_to: 9999 from 50 caps at 9900" >:: test_up_to_cap_from_fifty;
+           "up_to: 9999 from 9949 buys 50" >:: test_up_to_cap_last_batch_fits;
+           "up_to: 9999 from 9950 buys none"
+           >:: test_up_to_cap_no_room_for_batch;
+           "up_to: 9999 from 9999 buys none" >:: test_up_to_cap_already_full;
+           "up_to: 9999 never overflows max_coins"
+           >:: test_up_to_never_overflows_cap;
+           "most_yen: up_to 9999 prices the 9950 cap"
+           >:: test_most_yen_caps_at_9950;
            "affordable" >:: test_affordable;
            "not affordable" >:: test_not_affordable;
          ])
