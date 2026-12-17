@@ -95,10 +95,10 @@
               [-1.71, 8.53],
               [-4.28, 11.4],
               [-9.46, 13.65],
-              [-14.2, 16.2],
-              [-18.0, 20.0]
+              [-14.2, 15.2],
+              [-19.0, 17.2]
             ],
-            "to": [-23.5, 20.0],
+            "to": [-23.8, 19.0],
             "within": 1.0,
             "hazards": [
               {
@@ -178,7 +178,7 @@
                 "error": 0.8,
                 "at_deg": -5.6,
                 "range_s": 17.3,
-                "range_sd": 2.0,
+                "range_sd": 2.7,
                 "image": "area-zero-big-tree-frame.png",
                 "min_inliers": 40,
                 "scale": [0.3, 3.0]
@@ -189,7 +189,7 @@
                 "error": 6.0,
                 "at_deg": 9.9,
                 "range_s": 37.8,
-                "range_sd": 2.5,
+                "range_sd": 3.8,
                 "image": "area-zero-ledge-tree-frame-near.png",
                 "min_inliers": 12,
                 "scale": [0.3, 3.0]
@@ -200,7 +200,7 @@
                 "error": 6.0,
                 "at_deg": -11.9,
                 "range_s": 40.8,
-                "range_sd": 2.5,
+                "range_sd": 4.0,
                 "image": "area-zero-ledge-tree-frame-far.png",
                 "min_inliers": 12,
                 "scale": [0.3, 3.0]
@@ -211,7 +211,7 @@
                 "error": 5.9,
                 "at_deg": -31.7,
                 "range_s": 51.7,
-                "range_sd": 1.5,
+                "range_sd": 2.1,
                 "image": "area-zero-stone-arch-frame.png",
                 "min_inliers": 12,
                 "scale": [0.3, 3.0]
@@ -222,7 +222,7 @@
                 "error": 5.0,
                 "at_deg": 14.3,
                 "range_s": 42.5,
-                "range_sd": 2.5,
+                "range_sd": 3.4,
                 "image": "area-zero-south-waterfall-frame.png",
                 "min_inliers": 15,
                 "scale": [0.3, 3.0]
@@ -232,8 +232,6 @@
                 "at": [-25.99, 19.2],
                 "error": 1.0,
                 "at_deg": -0.5,
-                "range_s": 2.74,
-                "range_sd": 1.3,
                 "image": "area-zero-rock-spot-big-tree-frame.png",
                 "min_inliers": 15,
                 "scale": [0.3, 3.0]
@@ -244,7 +242,7 @@
                 "error": 4.0,
                 "at_deg": -4.6,
                 "range_s": 24.8,
-                "range_sd": 2.6,
+                "range_sd": 2.7,
                 "image": "area-zero-north-cliff-frame.png",
                 "min_inliers": 15,
                 "scale": [0.3, 3.0]
@@ -257,6 +255,12 @@
                   "min_inliers": 15,
                   "scale": [0.5, 2.0],
                   "yaw_deg": [-15, 15]
+                },
+                {
+                  "image": "area-zero-rock-spot-mid-frame.png",
+                  "min_inliers": 20,
+                  "scale": [0.5, 2.0],
+                  "yaw_deg": [-15, 15]
                 }
               ],
               "keyframe": {
@@ -264,13 +268,13 @@
                   {
                     "image": "area-zero-rock-spot-big-tree-frame.png",
                     "min_inliers": 20,
-                    "scale": [0.5, 1.03],
+                    "scale": [0.5, 1.18],
                     "yaw_deg": [-25, 25]
                   }
                 ],
                 "frames": 2
               },
-              "walk_in_ms": 5000
+              "walk_in_ms": 8000
             }
           }
         }
@@ -291,20 +295,14 @@
       {
         "id": "rock_spot_pose",
         "kind": "keyframe_pose",
-        "why": "Standing at the stop: the frame matched to the same key frames, its heading against each. 99.48-1 at the spot read the near frame 21 degrees left (scale 1.08-1.22) and the far one 9-11 degrees right (scale 1.07-1.10); the walk fails here, naming the fits, rather than square the arch from the wrong place.",
+        "why": "Standing at the rock spot: verify the big-tree/rock-ridge reference holds after settling.",
         "args": {
           "references": [
             {
-              "image": "area-zero-rock-spot-ref-near.png",
-              "min_inliers": 35,
-              "scale": [0.9, 1.35],
-              "yaw_deg": [-30, -12]
-            },
-            {
-              "image": "area-zero-rock-spot-ref-far.png",
-              "min_inliers": 25,
-              "scale": [0.9, 1.2],
-              "yaw_deg": [-5, 20]
+              "image": "area-zero-rock-spot-big-tree-frame.png",
+              "min_inliers": 20,
+              "scale": [0.5, 1.3],
+              "yaw_deg": [-25, 25]
             }
           ]
         }

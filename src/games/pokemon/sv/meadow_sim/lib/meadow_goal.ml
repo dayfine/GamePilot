@@ -161,7 +161,11 @@ let approach_walk_in (run : Run.run) (goal : R.t) (pose : Goal_walk.pose ref)
       ~heading:cur.heading
   in
   Result.map
-    (fun ended -> pose := advance_pose cur ~hold_ms ended)
+    (fun ended ->
+      pose := advance_pose cur ~hold_ms ended;
+      match ended with
+      | Goal_walk.Fled _ -> Sv_walk.Goal_approach.Fled
+      | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Sv_walk.Goal_approach.Stepped)
     (run_straight ~leg_spread_deg:0. run { hold_ms; hazards; goal_side = 0. })
 
 let run_approach ~log (run : Run.run) (goal : R.t) (a : R.approach)

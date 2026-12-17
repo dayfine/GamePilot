@@ -6,6 +6,11 @@
     gate holds. When none holds, the camera turns 45 degrees right and looks
     again, and the walk fails only once round. GamePilot's own. *)
 
+(** Outcome of one walk-in step. *)
+type step =
+  | Stepped  (** moved forward one pulse *)
+  | Fled  (** a wild battle interrupted and left the camera heading unknown *)
+
 type game_steps = {
   read_hits : unit -> Sv_rules.Keyframe_gate.hit list option;
       (** The look pictures' fits on a fresh frame, one per picture, standing.
@@ -15,7 +20,7 @@ type game_steps = {
           picture, standing. *)
   turn : deg:float -> unit;
       (** Turn the camera this many degrees right, standing, and settle. *)
-  walk_in : hold_ms:int -> (unit, Engine_run.Failure.cause) result;
+  walk_in : hold_ms:int -> (step, Engine_run.Failure.cause) result;
       (** Run straight ahead this long, dodging, then stand. *)
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;

@@ -9,9 +9,9 @@ type mark = {
 
 let probe_id = "sv.curious_mark"
 
-let whole_frame =
+let search_frame =
   Switch.Native_box.of_fractions
-    { left = 0.; top = 0.; width = 1.; height = 1. }
+    { left = 0.; top = 0.; width = 1.; height = 0.78 }
 
 (* Ranges as OpenCV's 8-bit HSV, written 0xffHHSSVV as {!Alert_mark}'s. The
    mark's green measures hue 48 to 60, saturation 100 to 220 and value 133 to
@@ -70,7 +70,7 @@ let hook =
   }
 
 let probes ~picture =
-  Switch.Find_probe.probe ~picture ~id:probe_id whole_frame
+  Switch.Find_probe.probe ~picture ~id:probe_id search_frame
     (Wire.Blob_find.params ~hsv:true ~margin:stray_px
        ~min_size:(hook.min_width, hook.min_height)
        ~max_size:(hook.max_width, hook.max_height)

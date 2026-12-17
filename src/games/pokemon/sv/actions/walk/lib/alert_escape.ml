@@ -51,8 +51,10 @@ let confirmed t ~t_ms at =
 let clamp deg = Float.max (-.max_turn_deg) (Float.min max_turn_deg deg)
 
 (* A turn past the mark's other side, capped, must still leave it this far off
-   the way ahead to count as a run from it. *)
+   the way ahead to count as a run from it. Once running at [max_turn_deg],
+   hysteresis down to [keep_clear_deg] prevents rapid side-to-side flipping. *)
 let least_clear_deg = 35.
+let keep_clear_deg = 25.
 
 (* How a run's two sides are judged: the room each keeps from the plane's
    hazards (not negative: 1 s kept), and the turn the walk would rather hold
@@ -131,7 +133,7 @@ let run_from ?sides t ~t_ms ~stick:(x, y) ~held ~off_line at =
   match current t ~t_ms with
   | Some (Away deg)
     when Float.abs off >= clear_deg
-         || (Float.abs deg >= max_turn_deg && Float.abs off >= least_clear_deg)
+         || (Float.abs deg >= max_turn_deg && Float.abs off >= keep_clear_deg)
     ->
       Some (Away deg, t_ms)
   | Some (Away deg) when Float.abs off < clear_deg ->

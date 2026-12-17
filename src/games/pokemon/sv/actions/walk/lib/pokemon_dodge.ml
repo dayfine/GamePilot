@@ -83,10 +83,10 @@ let nearest pokemon =
 
 type turns = {
   step_deg : float;
-  max_steps : int;  (** up to a quarter turn, for the way to a leg's end *)
+  max_steps : int;  (** up to 60 deg for a wall; normal dodges stay small *)
 }
 
-let turns = { step_deg = 5.; max_steps = 18 }
+let turns = { step_deg = 5.; max_steps = 12 }
 
 type reach = {
   horizon : float;  (** how far ahead a turn is judged *)
@@ -230,13 +230,20 @@ let crosses_in_front t deg (track : Tracks.track) =
   && Float.hypot along across < need +. roomy.standing_room
   && (along *. va) +. (across *. vc) < 0.
 
+(* Prefer turns within [gentle_turn_deg] unless a wider turn is the only clear
+   way past a wall of Pokémon. *)
+let gentle_turn_deg = 35.
+
 let cost t ~goal deg =
   let switch =
     if t.held *. deg < 0. then Float.min costs.switch (Float.abs t.held) else 0.
   and front =
     if List.exists (crosses_in_front t deg) t.tracks then costs.front else 0.
-  and side = if t.goal_side *. deg < 0. then off_goal_side else 0. in
-  Float.abs (deg -. goal) +. switch +. front +. side
+  and side = if t.goal_side *. deg < 0. then off_goal_side else 0.
+  and sharp =
+    Float.max 0. (Float.abs (deg -. along_line t) -. gentle_turn_deg)
+  in
+  Float.abs (deg -. goal) +. switch +. front +. side +. sharp
 
 let best ~by = function
   | [] -> None

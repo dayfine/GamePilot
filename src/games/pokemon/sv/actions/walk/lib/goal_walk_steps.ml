@@ -131,7 +131,11 @@ let approach_walk_in steps ~name ~by ~until ~wild (g : R.t)
       ~heading:cur.heading
   in
   Result.map
-    (fun ended -> pose := advance_pose cur ~hold_ms ended)
+    (fun ended ->
+      pose := advance_pose cur ~hold_ms ended;
+      match ended with
+      | Goal_walk.Fled _ -> Goal_approach.Fled
+      | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Goal_approach.Stepped)
     (run_straight steps ~name ~by ~until ~wild
        { hold_ms; hazards; goal_side = 0. })
 

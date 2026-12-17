@@ -188,7 +188,9 @@ and straight steps g w target rest ~d =
   | Stopped -> Ok w
   | Fled _ when w.battles + 1 >= most_battles -> Error (too_many_battles steps)
   | Fled { ran_ms } ->
-      walk_to steps g (after_flee steps w target ~ran_ms) (target :: rest)
+      let w = after_flee steps w target ~ran_ms in
+      let w = if rest = [] then { w with doubt = false } else w in
+      walk_to steps g w (target :: rest)
 
 and recheck steps g w target =
   let heading_prior =

@@ -158,6 +158,16 @@
       "bearing_err_deg": null,
       "hits": 118
     },
+    "area-zero-rock-spot-mid-frame.png": {
+      "min_range_s": 1.5,
+      "max_range_s": 7.5,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.85,
+      "false_rate": 0.0,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 3
+    },
     "area-zero-north-cliff-frame.png": {
       "min_range_s": 24.0,
       "max_range_s": 36.0,

@@ -56,9 +56,9 @@ let picture image ~at ~heading ~depth ~range : K.picture =
 let behind spot heading s = sub spot (scale s (dir heading))
 
 (* Big-tree / trunk-and-rock arrival picture taken at the spot (99.58-2; held
-   out on 99.47-4 and 99.58-1): scale changes ~0.10/s with distance (depth 10),
-   matching out to ~7.5 s. *)
-let big_tree_depth = 10.
+   out on 99.47-4, 99.58-1 and console trials 1-2): scale drops ~0.15/s with
+   distance (depth 6.5: 1.68 at ~4.5 s, 1.13-1.17 at ~0.8 s), out to ~7.5 s. *)
+let big_tree_depth = 6.5
 let big_tree_range = 7.5
 
 let at_spot ~spot ~heading =
@@ -67,6 +67,9 @@ let at_spot ~spot ~heading =
   [
     picture "area-zero-rock-spot-big-tree-frame.png" ~at:spot ~heading
       ~depth:big_tree_depth ~range:big_tree_range;
+    picture "area-zero-rock-spot-mid-frame.png"
+      ~at:(behind spot heading approach.far_s)
+      ~heading ~depth:approach.depth ~range:big_tree_range;
     picture "area-zero-rock-spot-ref-near.png" ~at:spot
       ~heading:(heading -. near_yaw) ~depth:near_depth ~range:near_range;
     picture "area-zero-rock-spot-ref-far.png"
