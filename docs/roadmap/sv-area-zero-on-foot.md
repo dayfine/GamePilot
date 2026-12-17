@@ -35,12 +35,16 @@ and design in [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoida
 | A3 | Ledges and drops: the walk fell off the rim | 99.55 run 3 | reader built (`Ground_ahead`, #1804); wiring pending |
 | P1 | Some Pokémon are missed: the one on our line in 99.32 was never boxed | sightings replay | reader tuned; flyers and shade remain weak |
 | N1 | The approach pictures for the rock spot are too narrow: a run that ended at the big tree did not match any of them on a 45° look-round | 99.58 run 1 | building: wider pictures, gated on run 1's end pose |
-| S2 | The simulator's perception is too generous: landmarks seen at any range, spot pictures holding from 4–12 s away, and no Pokémon in no-battle runs | 99.58 console 0/3 against sim 29/50; run 3 saw fewer than 2 landmarks in both fixes | building: measured visibility per picture; Pokémon and friends in every sim run |
+| S2 | The console walks never had a real landmark fix. With the daemon's SIFT matcher on 1573 console frames, every landmark crop fails (9–17 inliers, 15 needed): the daemon stretches each reference to a full frame and masks its centre and bottom. The arch's holds are all false (scale-0 fits, 641 of them with the arch out of view). The item beam gets no SIFT match. The rock-spot near picture never reaches its threshold | `dev/sv/perception.py`; with this perception in the sim, 99.58 arrives 2/50 (0/50 with a battle) | building: pictures that match as crops, reject degenerate fits, beam bearing from the colour reader |
 | A4 | The "!" escape turned 55–90° on the console (no cap yet) | 99.58 runs 1 and 2 | building: cap 45°, away from hazards |
 | N2 | The friends walking with us block the path, and the simulator has no friends | 99.58 run 2 ended pressed against them | building: friends follow in the sim; the walk steps around them |
 | R1 | A second daemon starts about 1 s after each run on the same run folder and empties `wire.jsonl` | blank input logs on 99.55 runs | open |
 
 ## Lessons
+
+- **Measure each picture on real frames before the walk relies on it.** Landmark pictures
+  were used for months of console runs without ever matching. Their gate is: holds on most
+  in-view frames, rarely out of view, measured with the daemon's own matcher.
 
 - **Measure scale from something that does not depend on it.** The tap rate and the focal
   length were each measured using the other, so both were off. A full camera circle (the view
