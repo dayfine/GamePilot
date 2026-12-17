@@ -201,7 +201,7 @@ type game_steps = {
    known, scan only the front 180 deg cone instead of spinning 360 deg. *)
 let step_deg = 30.
 let steps_round = 12
-let front_cone = [ 0.; -30.; -60.; 30.; 60. ]
+let front_cone = [ 0.; -30.; 30. ]
 let full_circle = List.init steps_round (fun i -> float_of_int i *. step_deg)
 let turn_eps_deg = 0.5
 let bearing_sd = 1.5

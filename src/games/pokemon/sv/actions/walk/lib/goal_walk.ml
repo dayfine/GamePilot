@@ -219,9 +219,9 @@ and recheck steps g w target =
       walk_to steps g { w with pose } [ target ]
   | None -> walk_to steps g w [ target ]
 
-(* Every walk checks its place at the goal, battle or not: over 99.58's 38 s
-   the straights' heading errors leave the walk 1.5 to 3 s off the spot in the
-   meadow sim (12 of 50 seeds), past what the spot's pictures bring in. *)
+(* Every walk checks its place before the final leg, battle or not: over a long
+   dodging walk heading errors accumulate 1.5 to 3 s of drift, which a quick
+   forward-cone landmark check corrects before the final approach. *)
 let run steps (g : R.t) =
   let start =
     {

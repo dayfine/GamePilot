@@ -46,20 +46,28 @@ let on_level_ground v =
     let from_camera = height *. (cos pitch -. (slope *. sin pitch)) /. dip in
     Some (from_camera, (from_camera *. cos pitch) +. (height *. sin pitch))
 
+(* A blob whose feet sit above the horizon or in the top third of the frame
+   ([v < min_ground_feet_y], > 6 s away on level ground) is a high-flying
+   Pokémon (e.g. Corviknight/Braviary) that needs time to descend before it
+   can collide; ignore it instead of clamping it close onto the ground ahead. *)
+let min_ground_feet_y = 360.
+
 (* Run c's Girafarig on lower ground read 0.2 s ahead by its feet at 5 s. *)
 let ground_position (s : Sv_readers.Meadow_pokemon.sighting) =
   let u, v = Sv_readers.Meadow_pokemon.feet s in
-  let nearest = fit.focal_px *. shortest /. s.h
-  and farthest = fit.focal_px *. tallest /. s.h in
-  let place ~from_camera ~depth =
-    Some
-      {
-        ahead = from_camera -. fit.behind;
-        side = (u -. centre_x) *. depth /. fit.focal_px;
-      }
-  in
-  match on_level_ground v with
-  | None -> place ~from_camera:(nearest *. cos pitch) ~depth:nearest
-  | Some (from_camera, depth) ->
-      let kept = Float.min farthest (Float.max nearest depth) in
-      place ~from_camera:(from_camera *. kept /. depth) ~depth:kept
+  if v < min_ground_feet_y then None
+  else
+    let nearest = fit.focal_px *. shortest /. s.h
+    and farthest = fit.focal_px *. tallest /. s.h in
+    let place ~from_camera ~depth =
+      Some
+        {
+          ahead = from_camera -. fit.behind;
+          side = (u -. centre_x) *. depth /. fit.focal_px;
+        }
+    in
+    match on_level_ground v with
+    | None -> None
+    | Some (from_camera, depth) ->
+        let kept = Float.min farthest (Float.max nearest depth) in
+        place ~from_camera:(from_camera *. kept /. depth) ~depth:kept

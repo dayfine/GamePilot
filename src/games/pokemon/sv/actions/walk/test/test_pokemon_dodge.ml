@@ -41,9 +41,10 @@ let sloping_ground_cases =
     ( "large far up the ground: on a rise, as far as a tall one",
       (960., 400., 200.),
       "0.4 0.0" );
-    ( "above the horizon: as near as a small one of its height",
-      (960., 160., 60.),
-      "1.4 0.0" );
+    ("above the horizon: high-flying, ignored", (960., 160., 60.), "none");
+    ( "high in the air below horizon: flying, ignored",
+      (960., 300., 120.),
+      "none" );
   ]
 
 let ground_case (name, (feet_x, feet_y, h), want) =
