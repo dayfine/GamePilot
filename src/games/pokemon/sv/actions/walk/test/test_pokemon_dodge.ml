@@ -5,7 +5,7 @@ open Matchers
 module Pokemon_dodge = Sv_walk.Pokemon_dodge
 
 (* A sighting whose feet are at a pixel, [h] pixels tall. *)
-let sighting ~feet_x ~feet_y ~h : Sv_readers.Meadow_pokemon.sighting =
+let sighting ~feet_x ~feet_y ~h : Sv_readers.Overworld_pokemon.sighting =
   { x = feet_x -. 20.; y = feet_y -. h; w = 40.; h; grass = 0.8 }
 
 let position ~feet_x ~feet_y ~h =

@@ -1,5 +1,5 @@
-(* The herd reader's perception score: Sv_readers.Meadow_pokemon over 160
-   hand-labelled frames of console A's drive 4 across Area Zero's meadow
+(* The herd reader's perception score: Sv_readers.Overworld_pokemon over 160
+   hand-labelled frames of console A's drive 4 across Area Zero's overworld
    (Scarlet, 2026-12-14; 16 clips, 2 labelled frames a second). Each label is
    a box with its kind (pokemon, companion, player, unsure), colour class and
    distance band in seconds of running (<1, 1-3, >3, unknown). A labelled
@@ -9,13 +9,13 @@
    (docs/design/sv/SV-Wild-Pokemon-Avoidance.md): a reader change that drops
    under one fails here. *)
 open OUnit2
-module Meadow_pokemon = Sv_readers.Meadow_pokemon
+module Overworld_pokemon = Sv_readers.Overworld_pokemon
 
 type label = { kind : string; cls : string; band : string; box : float array }
 
 let frames =
   Image_probe_fixtures.read_image_probes
-    "fixtures/meadow-pokemon-perception.probes.jsonl"
+    "fixtures/overworld-pokemon-perception.probes.jsonl"
 
 let labels =
   let open Yojson.Safe.Util in
@@ -30,13 +30,14 @@ let labels =
   List.map
     (fun (frame, ls) -> (frame, List.map label (to_list ls)))
     (to_assoc
-       (Yojson.Safe.from_file "fixtures/meadow-pokemon-perception.labels.json"))
+       (Yojson.Safe.from_file
+          "fixtures/overworld-pokemon-perception.labels.json"))
 
 let frame_name path = Filename.remove_extension (Filename.basename path)
 let herd_classes = [ "orange"; "yellow"; "red_orange" ]
 let same_thing = 0.3
 
-let overlaps (l : float array) (s : Meadow_pokemon.sighting) =
+let overlaps (l : float array) (s : Overworld_pokemon.sighting) =
   let w = Float.min (l.(0) +. l.(2)) (s.x +. s.w) -. Float.max l.(0) s.x in
   let h = Float.min (l.(1) +. l.(3)) (s.y +. s.h) -. Float.max l.(1) s.y in
   let smaller = Float.min (l.(2) *. l.(3)) (s.w *. s.h) in
@@ -54,7 +55,7 @@ let add band counts =
   (band, n + 1) :: List.remove_assoc band counts
 
 let score_frame acc (path, probes) =
-  let sightings = Meadow_pokemon.sightings { seq = 1; t_ms = 0.; probes } in
+  let sightings = Overworld_pokemon.sightings { seq = 1; t_ms = 0.; probes } in
   let ls = List.assoc (frame_name path) labels in
   let pokemon = List.filter (fun l -> l.kind = "pokemon") ls in
   let herd = List.filter (fun l -> List.mem l.cls herd_classes) pokemon in
@@ -94,8 +95,9 @@ let recall_case (band, bar) =
   >:: with_score (fun s ->
           let seen, labelled = recall s band in
           let r = float_of_int seen /. float_of_int (max 1 labelled) in
-          Printf.printf "meadow perception %s s: %d/%d (%.0f%%, bar %.0f%%)\n"
-            band seen labelled (100. *. r) (100. *. bar);
+          Printf.printf
+            "overworld perception %s s: %d/%d (%.0f%%, bar %.0f%%)\n" band seen
+            labelled (100. *. r) (100. *. bar);
           assert_bool
             (Printf.sprintf "%s s: %d/%d seen, under the bar of %.0f%%" band
                seen labelled (100. *. bar))
@@ -105,7 +107,7 @@ let false_case =
   "false sightings"
   >:: with_score (fun s ->
           Printf.printf
-            "meadow perception: %d false sightings in %d frames (bar %d)\n"
+            "overworld perception: %d false sightings in %d frames (bar %d)\n"
             s.false_sightings s.frames max_false_sightings;
           assert_bool
             (Printf.sprintf "%d false sightings in %d frames, over %d"
@@ -119,6 +121,6 @@ let every_frame_labelled =
 
 let () =
   run_test_tt_main
-    ("sv meadow pokemon perception"
+    ("sv overworld pokemon perception"
     >::: every_frame_labelled :: false_case :: List.map recall_case recall_bars
     )

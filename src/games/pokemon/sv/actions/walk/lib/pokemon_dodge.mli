@@ -1,18 +1,19 @@
-(** Steering a meadow walk wide of the wild Pokémon in view. GamePilot's own:
-    the rule a person follows when crossing Area Zero's meadow by hand, a short
-    turn away from a Pokémon on the path and the same turn back once past it.
+(** Steering a overworld walk wide of the wild Pokémon in view. GamePilot's own:
+    the rule a person follows when crossing Area Zero's overworld by hand, a
+    short turn away from a Pokémon on the path and the same turn back once past
+    it.
 
     Distances are seconds of running; a turn is in degrees, positive to the
     right of where the walk's stick points. *)
 
-type pokemon = Meadow_camera.pokemon = {
+type pokemon = Overworld_camera.pokemon = {
   ahead : float;  (** along the camera's view from the player *)
   side : float;  (** to the right of it *)
 }
 (** Where a Pokémon stands on the ground, from the player. *)
 
-val ground_position : Sv_readers.Meadow_pokemon.sighting -> pokemon option
-(** {!Meadow_camera.ground_position}. *)
+val ground_position : Sv_readers.Overworld_pokemon.sighting -> pokemon option
+(** {!Overworld_camera.ground_position}. *)
 
 type t
 (** How far to the side the walk has been turned off its line so far. *)

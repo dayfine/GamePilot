@@ -1,5 +1,6 @@
-(** The wild Pokémon a meadow walk has seen, kept on the ground along its line
-    after they leave the view, with the speed each walks at. GamePilot's own.
+(** The wild Pokémon a overworld walk has seen, kept on the ground along its
+    line after they leave the view, with the speed each walks at. GamePilot's
+    own.
 
     A place is ([along], [across]): seconds of running along the walk's line
     from the leg's start, and to its right. *)

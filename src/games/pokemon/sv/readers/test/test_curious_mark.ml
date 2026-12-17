@@ -1,5 +1,5 @@
 (* Sv_readers.Curious_mark over real frames: console A's Scarlet in Area Zero's
-   meadow, run frames of 2026-12-15 and 16 (960x540 as the runs saved them),
+   overworld, run frames of 2026-12-15 and 16 (960x540 as the runs saved them),
    fifteen with a "?" over a wild Pokémon (eight runs: Venomoth flying in, the
    mark over rock, grass, paving, fog and leaves, near and far) and sixteen
    with none (flowers, a friend's and the player's shoes, trees, the minimap,

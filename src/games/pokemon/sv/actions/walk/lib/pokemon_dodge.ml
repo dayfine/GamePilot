@@ -1,9 +1,9 @@
 module Tracks = Pokemon_tracks
 
-type pokemon = Meadow_camera.pokemon = { ahead : float; side : float }
+type pokemon = Overworld_camera.pokemon = { ahead : float; side : float }
 
-let ground_position = Meadow_camera.ground_position
-let radians = Meadow_camera.radians
+let ground_position = Overworld_camera.ground_position
+let radians = Overworld_camera.radians
 let ms_per_s = Tracks.ms_per_s
 let half_turn_deg = 180.
 

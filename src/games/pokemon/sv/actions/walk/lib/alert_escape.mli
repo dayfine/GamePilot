@@ -1,7 +1,7 @@
 (** Running from a wild Pokémon that has noticed the player: the turn a walk
     holds once a "!" shows ({!Sv_readers.Alert_mark}). GamePilot's own, the rule
-    a person follows crossing Area Zero's meadow by hand: the walk turns at once
-    until the mark is well off the way ahead, and runs past one that is.
+    a person follows crossing Area Zero's overworld by hand: the walk turns at
+    once until the mark is well off the way ahead, and runs past one that is.
 
     Angles are degrees, positive to the right; a turn is from where the walk's
     stick points. *)
