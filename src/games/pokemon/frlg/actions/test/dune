@@ -648,6 +648,7 @@
   matchers
   yojson
   gamepilot.json_field
+  gamepilot.frlg_text
   gamepilot.frlg_rng
   gamepilot.frlg_actions))
 
