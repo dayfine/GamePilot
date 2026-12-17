@@ -81,7 +81,7 @@
       {
         "id": "to_ramp_foot",
         "kind": "walk",
-        "why": "Goal walk on area-zero-station-1-to-2-scaled past the slab, rim boulder, mid-route 3-look landmark check before the big-tree gap, lawn before dirt, and rocky ramp down to the apron facing Research Station 2's huts (-60.0, 16.2).",
+        "why": "Goal walk on area-zero-station-1-to-2-scaled past the slab, rim boulder, mid-route 3-look landmark check before the big-tree gap, lawn before dirt, and rocky ramp down to the apron facing Research Station 2's huts (-67.0, 15.5).",
         "args": {
           "by": "on_foot",
           "wild": "flee_and_go",
@@ -101,9 +101,9 @@
               [-31.0, 19.8],
               [-38.5, 19.0],
               [-46.2, 17.0],
-              [-55.5, 17.4]
+              [-56.0, 17.4]
             ],
-            "to": [-60.0, 16.2],
+            "to": [-67.0, 15.5],
             "within": 2.0,
             "hazards": [
               {

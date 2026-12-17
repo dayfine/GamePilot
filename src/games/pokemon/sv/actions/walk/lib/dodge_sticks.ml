@@ -79,37 +79,11 @@ let strip_right_stick moves =
     (fun (m : Walk.stick_move) -> { m with right_stick = (0., 0.) })
     moves
 
-(* Hold the LStick lead only for the first half of the RStick turn so escape
-   starts immediately while the second half straightens to (0, +1) without
-   overshooting past the target heading. *)
-let with_lead_tap (t : Taps.tap) ~lead_deg moves =
-  let lead_ms = if lead_deg = 0. then 0 else t.ms / 2 in
-  let rec go left lead_left = function
-    | [] -> []
-    | rest when left <= 0 -> rest
-    | (m : Walk.stick_move) :: rest ->
-        let use_lead = lead_left > 0 in
-        let seg = min m.hold_ms (if use_lead then lead_left else left) in
-        let x, y =
-          if use_lead then Pokemon_dodge.turned lead_deg (m.x, m.y)
-          else (m.x, m.y)
-        in
-        let head =
-          { m with x; y; right_stick = (t.side, t.up); hold_ms = seg }
-        in
-        let tail =
-          if seg < m.hold_ms then { m with hold_ms = m.hold_ms - seg } :: rest
-          else rest
-        in
-        head :: go (left - seg) (max 0 (lead_left - seg)) tail
-  in
-  go t.ms lead_ms moves
-
 let tapped (setup : setup) (state : state) rest =
   match state.tap with
-  | Some t when setup.camera_steer ->
-      with_lead_tap t ~lead_deg:state.lead_deg (strip_right_stick rest)
-  | Some t -> Taps.with_tap t rest
+  | Some t ->
+      let base = if setup.camera_steer then strip_right_stick rest else rest in
+      Taps.with_tap t base
   | None -> rest
 
 let camera_dodge_tap (setup : setup) deg =
@@ -173,13 +147,12 @@ let left_at (setup : setup) (state : state) (w : watch) ~start ~hold_ms at_ms =
   in
   hold_ms - max 0 (min hold_ms (int_of_float gone))
 
-let resumed ?(lead_deg = 0.) ?(alert_turn = false) (state : state) w ~deg ~tap =
+let resumed ?(alert_turn = false) (state : state) w ~deg ~tap =
   {
     state with
     gap = w.gap;
     alert = w.alert;
     deg;
-    lead_deg;
     alert_turn;
     tap;
     steered = Option.is_some tap && Option.is_some w.steer;
@@ -224,7 +197,6 @@ let after_battle_state setup steps moves (state : state) ~left =
     gap = after_battle_line setup (Timed_sticks.last ~hold_ms:left moves);
     alert = Alert_escape.calm;
     deg = 0.;
-    lead_deg = 0.;
     alert_turn = false;
     tap = (if setup.lanes then Some Taps.after_battle_pitch else None);
     steered = false;
@@ -268,16 +240,6 @@ let batch_clock setup (state : state) ~hold_ms recorded rest =
         let b = make start in
         began := Some b;
         b
-
-(* Fraction of a camera-steered dodge turn applied as a brief LStick lead
-   while RStick rotates, so evasion starts immediately before straightening. *)
-let min_lead_deg = 25.
-let camera_lead_share = 0.5
-let max_camera_lead_deg = 25.
-
-let camera_lead deg =
-  Float.max (-.max_camera_lead_deg)
-    (Float.min max_camera_lead_deg (deg *. camera_lead_share))
 
 (* Forward-only camera-steered tail when a detour left the walk short of its
    leg's end point; never backtracks past 60 deg. *)
@@ -337,6 +299,9 @@ and after_stop setup steps moves ~left state w = function
   | Some (Turn at_ms) ->
       log_turn setup steps state w ~left:(left at_ms) ~at_ms;
       if setup.camera_steer then
+        let follow_reanchor =
+          Option.is_some setup.follow && Option.is_some w.tap
+        in
         let tap =
           match w.tap with
           | Some _ -> w.tap
@@ -348,15 +313,14 @@ and after_stop setup steps moves ~left state w = function
             Alert_escape.cleared_by_camera w.alert ~t_ms:at_ms ~deg:w.want
           else w.alert
         in
-        let lead_deg =
-          if
-            Option.is_none w.tap && (fleeing || Float.abs w.want >= min_lead_deg)
-          then camera_lead w.want
-          else 0.
+        let rem = left at_ms in
+        let gap =
+          if follow_reanchor then
+            on_recording setup (Timed_sticks.last ~hold_ms:rem moves)
+          else w.gap
         in
-        play_from setup steps moves ~hold_ms:(left at_ms)
-          (resumed ~lead_deg ~alert_turn:fleeing state { w with alert } ~deg:0.
-             ~tap)
+        play_from setup steps moves ~hold_ms:rem
+          (resumed ~alert_turn:fleeing state { w with alert; gap } ~deg:0. ~tap)
       else
         play_from setup steps moves ~hold_ms:(left at_ms)
           (resumed state w ~deg:w.want ~tap:w.tap)
@@ -414,7 +378,6 @@ let first_state setup moves : state =
     gap = on_recording setup moves;
     alert = Alert_escape.calm;
     deg = 0.;
-    lead_deg = 0.;
     alert_turn = false;
     battles = 0;
     tail_left = max_tail_ms;
@@ -462,10 +425,10 @@ let run steps ?(gap = true) ?(camera_steer = false) ?(lanes = false) ?(rim = 0.)
     (play_from setup steps moves ~hold_ms:setup.total_ms
        (first_state setup moves))
 
-let play steps ?gap ?lanes ?rim ?follow ?arrive_x_px ?keyframe ?steer
-    ?camera_yaw moves =
-  run steps ?gap ?lanes ?rim ?follow ?arrive_x_px ?keyframe ?steer ?camera_yaw
-    ~reckoned:(ref None) moves
+let play steps ?gap ?camera_steer ?lanes ?rim ?follow ?arrive_x_px ?keyframe
+    ?steer ?camera_yaw moves =
+  run steps ?gap ?camera_steer ?lanes ?rim ?follow ?arrive_x_px ?keyframe ?steer
+    ?camera_yaw ~reckoned:(ref None) moves
 
 let play_reckoned steps ?gap ?camera_steer ?keyframe ?require_keyframe
     ?keyframe_hit ?camera_yaw ?hazards ?goal_side moves =

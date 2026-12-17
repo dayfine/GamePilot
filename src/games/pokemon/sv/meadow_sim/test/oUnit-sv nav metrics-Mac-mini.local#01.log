@@ -1,0 +1,9 @@
+2026-12-17T09:00:25+00:00 Mac-mini.local#01 I: Start test sv nav metrics:0:straight full speed.
+2026-12-17T09:00:25+00:00 Mac-mini.local#01 I: Test sv nav metrics:0:straight full speed is successful.
+2026-12-17T09:00:25+00:00 Mac-mini.local#01 I: End test sv nav metrics:0:straight full speed.
+2026-12-17T09:00:25+00:00 Mac-mini.local#01 I: Start test sv nav metrics:2:zigzag jitter and detour.
+2026-12-17T09:00:25+00:00 Mac-mini.local#01 I: Test sv nav metrics:2:zigzag jitter and detour is successful.
+2026-12-17T09:00:25+00:00 Mac-mini.local#01 I: End test sv nav metrics:2:zigzag jitter and detour.
+2026-12-17T09:00:25+00:00 Mac-mini.local#01 I: Start test sv nav metrics:3:xtm vs human baseline.
+2026-12-17T09:00:25+00:00 Mac-mini.local#01 I: Test sv nav metrics:3:xtm vs human baseline is successful.
+2026-12-17T09:00:25+00:00 Mac-mini.local#01 I: End test sv nav metrics:3:xtm vs human baseline.

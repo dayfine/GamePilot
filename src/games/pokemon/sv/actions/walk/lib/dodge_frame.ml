@@ -34,7 +34,6 @@ type state = {
   gap : Pokemon_dodge.t;
   alert : Alert_escape.t;
   deg : float;
-  lead_deg : float;
   alert_turn : bool;
   battles : int;
   tail_left : int;

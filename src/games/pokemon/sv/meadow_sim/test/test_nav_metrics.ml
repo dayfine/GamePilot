@@ -60,6 +60,24 @@ let test_zigzag_jitter_and_detour _ =
   assert_near ~eps:1e-3 "detour_ratio" (sqrt 2.) m.detour_ratio;
   assert_near ~eps:1e-3 "effective_speed" (1. /. sqrt 2.) m.effective_speed
 
+let test_xtm_vs_human _ =
+  let leg1 =
+    List.init 10 (fun i -> sample 0. (float_of_int (i + 1) *. 0.05) 50.)
+  in
+  let pause = List.init 10 (fun _ -> sample 0. 0.5 50.) in
+  let leg2 =
+    List.init 10 (fun i ->
+        sample 0. (0.5 +. (float_of_int (i + 1) *. 0.05)) 50.)
+  in
+  let m = M.of_samples ~start:(pt 0. 0.) (leg1 @ pause @ leg2) in
+  let baseline : M.human_baseline =
+    { total_s = 1.0; reversals = 2.0; pause_s = 0.25; jitter_deg_per_s = 10.0 }
+  in
+  let x = M.xtm ~baseline m in
+  assert_near ~eps:1e-3 "time_xtm" 1.5 x.time_xtm;
+  assert_near ~eps:1e-3 "pause_xtm" 2.0 x.pause_xtm;
+  assert_near ~eps:1e-3 "turns_xtm" 0.0 x.turns_xtm
+
 let () =
   run_test_tt_main
     ("sv nav metrics"
@@ -68,4 +86,5 @@ let () =
            "pauses reduce effective speed"
            >:: test_pauses_reduce_effective_speed;
            "zigzag jitter and detour" >:: test_zigzag_jitter_and_detour;
+           "xtm vs human baseline" >:: test_xtm_vs_human;
          ])

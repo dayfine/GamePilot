@@ -27,9 +27,6 @@ type state = {
   gap : Pokemon_dodge.t;
   alert : Alert_escape.t;
   deg : float;  (** the turn the batch is sent with *)
-  lead_deg : float;
-      (** brief left-stick lead angle held only during a camera-steer RStick
-          turn for instant dodge response before straightening to (0, +1) *)
   alert_turn : bool;
       (** true while executing a camera-steered escape from a "!" mark so the
           same mark cannot re-trigger another turn before the camera settles *)

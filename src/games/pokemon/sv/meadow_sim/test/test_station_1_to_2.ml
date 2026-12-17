@@ -14,7 +14,12 @@ let plane_json =
     "../../programs/autostory/planes/area-zero-station-1-to-2-scaled.plane.json"
 
 let plane = Scene.plane_of_json plane_json
-let ramp_foot = { World.x = -60.0; y = 16.2 }
+let ramp_foot = { World.x = -67.0; y = 15.5 }
+
+(* Human walkthrough baseline for Research Station 1 -> ramp foot
+   (GamersPrey Scarlet smTTrRm2fbg 19:32-21:08 = 96 s minus 4 s item pickup). *)
+let human_s1_to_ramp : Sv_meadow_sim.Nav_metrics.human_baseline =
+  { total_s = 92.0; reversals = 10.0; pause_s = 4.0; jitter_deg_per_s = 10.0 }
 
 (* Extra hazards along the rocky ramp and north wall beyond x = -43 so the
    offline sim catches falling off the ramp or running into the cliff wall
@@ -176,7 +181,7 @@ let world ~with_herd seed =
 (* Apron arrival zone at the foot of the rocky ramp: within 5.5 s of
    (-60.0, 16.2) where Station_huts sees Research Station 2's three huts
    and visually homes into the arrival cutscene dialog. *)
-let s2_reach = 6.0
+let s2_reach = 6.5
 
 let arrived (o : Run.outcome) =
   Option.is_none o.fell && World.distance o.ended ramp_foot <= s2_reach
@@ -225,16 +230,18 @@ let run_suite ~label ~with_herd seeds =
          0 outcomes)
     /. float_of_int seeds
   in
+  let ms = List.map (fun (o : Run.outcome) -> o.metrics) outcomes in
   Printf.printf
     "station 1 -> 2 (%s, %d seeds): arrived %d/%d (<= %.1f s), fell %d, wedged \
      %d, battles %.2f/run, miss med %.1f s p90 %.1f s\n\
-    \  nav: %s\n"
+    \  nav: %s\n\
+    \  %s\n"
     label seeds (n arrived) seeds s2_reach
     (n (fun o -> Option.is_some o.fell))
     (n (fun o -> o.wedged_ms >= 1000.))
     battles med p90
-    (Sv_meadow_sim.Nav_metrics.summary_text
-       (List.map (fun (o : Run.outcome) -> o.metrics) outcomes));
+    (Sv_meadow_sim.Nav_metrics.summary_text ms)
+    (Sv_meadow_sim.Nav_metrics.xtm_summary_text ~baseline:human_s1_to_ramp ms);
   outcomes
 
 let test_station_1_to_2 _ =

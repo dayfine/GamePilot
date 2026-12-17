@@ -49,8 +49,9 @@ let play steps ~name ~by ~until ~wild ~dodge_pokemon ?(lanes = false)
       Dodge_sticks.play
         (gap steps ~name ~by ~until ~wild ~lanes ~no_dialog ?follow
            ?keyframe:probe ())
-        ~gap:dodge_pokemon ~lanes ~rim ?follow ?arrive_x_px ?keyframe ?steer
-        moves
+        ~gap:dodge_pokemon
+        ~camera_steer:(dodge_pokemon && Option.is_some follow)
+        ~lanes ~rim ?follow ?arrive_x_px ?keyframe ?steer moves
   | Flee_and_go ->
       Timed_sticks.play (timed steps ~name ~by ~until ~wild ~no_dialog) moves
   | Fight (Some _) | Flee | Abort ->

@@ -82,6 +82,7 @@ class Report:
     compared: Pace | None = None
     from_event: str | None = None
     reference_s: float | None = None
+    reference_holds: int | None = None
     hand: Pace | None = None
 
 
@@ -298,6 +299,7 @@ def build_report(run: Path, reference: dict | None, hand: Pace | None) -> Report
         report.total.ideal_ms = sum(p.ideal_ms for p in report.events)
     if reference:
         report.reference_s = reference.get("reference_s")
+        report.reference_holds = reference.get("reference_holds")
         report.from_event = reference.get("from_event")
         starts = [e for e in events if e.id == report.from_event]
         if starts and events:
@@ -336,9 +338,12 @@ def markdown(report: Report) -> str:
     if c and report.reference_s:
         ref_ms = report.reference_s * 1000
         ratio = c.wall_ms / ref_ms
+        holds_note = ""
+        if report.reference_holds:
+            holds_note = f", holds x{c.holds / report.reference_holds:.2f} ({c.holds} vs {report.reference_holds})"
         out += ["", f"{verdict(ratio)} {c.name}: {seconds(c.wall_ms)} s against the hand run's "
                     f"{report.reference_s:.1f} s: x{ratio:.2f} "
-                    f"(x{(c.wall_ms - c.battle_ms) / ref_ms:.2f} without battles), "
+                    f"(x{(c.wall_ms - c.battle_ms) / ref_ms:.2f} without battles{holds_note}), "
                     f"target x{TARGET_RATIO:.1f}"]
     if c and c.ideal_ms:
         out += ["", f"{c.name}: x{c.wall_ms / c.ideal_ms:.2f} the ideal {seconds(c.ideal_ms)} s "

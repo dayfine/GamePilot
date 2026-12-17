@@ -14,6 +14,13 @@
       "recording": "tulip2.tsv, console A (Scarlet), 2026-12-11",
       "window_ms": [230484, 310627],
       "note": "from 12.01's end, west over the three ledges (B jumps them), dash from 301.2 s, stop at the cave mouth (524, 796) at 310.6 s"
+    },
+    "20.06-area-zero-station-1-to-station-2": {
+      "reference_s": 104.0,
+      "reference_holds": 8,
+      "from_event": "to_ramp_foot",
+      "recording": "GamersPrey Scarlet walkthrough smTTrRm2fbg (19:32-21:20, minus 4 s Max Ether pickup)",
+      "note": "From outside Research Station 1 (after lone-tree aim) through big shade tree, plateau, rocky ramp, and lawn into Research Station 2 cutscene"
     }
   }
 }

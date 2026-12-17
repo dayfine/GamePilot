@@ -65,5 +65,13 @@ let run steps rate (landmark : Camera_aim.landmark) =
   steps.log
     ("re-aim: a wild battle was fled; looking for " ^ landmark.template ^ ".");
   steps.stand_still ();
-  if scan steps landmark ~turns:0 then align steps rate landmark
-  else Error (lost steps landmark)
+  if not (scan steps landmark ~turns:0) then Error (lost steps landmark)
+  else
+    match align steps rate landmark with
+    | Ok () -> Ok ()
+    | Error _ ->
+        steps.log
+          ("re-aim: retrying " ^ landmark.template ^ " after obstruction.");
+        steps.stand_still ();
+        if scan steps landmark ~turns:0 then align steps rate landmark
+        else Error (lost steps landmark)

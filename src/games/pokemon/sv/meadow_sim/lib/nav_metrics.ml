@@ -3,6 +3,7 @@ module G = Meadow_geometry
 type sample = { at : G.vec; dt_ms : float }
 
 type t = {
+  total_s : float;
   jitter_deg_per_s : float;
   direction_reversals : int;
   pause_ms : float;
@@ -12,6 +13,20 @@ type t = {
   net_distance : float;
   effective_speed : float;
   detour_ratio : float;
+}
+
+type human_baseline = {
+  total_s : float;
+  reversals : float;
+  pause_s : float;
+  jitter_deg_per_s : float;
+}
+
+type xtm = {
+  time_xtm : float;
+  turns_xtm : float;
+  pause_xtm : float;
+  jitter_xtm : float;
 }
 
 let ms_per_s = 1000.
@@ -128,6 +143,7 @@ let of_samples ~start samples =
     else 1.
   in
   {
+    total_s;
     jitter_deg_per_s;
     direction_reversals = a.reversals;
     pause_ms = a.pause_ms;
@@ -137,6 +153,16 @@ let of_samples ~start samples =
     net_distance;
     effective_speed;
     detour_ratio;
+  }
+
+let ratio num den = if den > 0. then num /. den else 0.
+
+let xtm ~baseline (m : t) =
+  {
+    time_xtm = ratio m.total_s baseline.total_s;
+    turns_xtm = ratio (float_of_int m.direction_reversals) baseline.reversals;
+    pause_xtm = ratio (m.pause_ms /. ms_per_s) baseline.pause_s;
+    jitter_xtm = ratio m.jitter_deg_per_s baseline.jitter_deg_per_s;
   }
 
 let mean f xs =
@@ -164,3 +190,12 @@ let summary_text (xs : t list) =
     (mean (fun (m : t) -> float_of_int m.pauses) xs)
     (median (fun (m : t) -> m.effective_speed) xs)
     (median (fun (m : t) -> m.detour_ratio) xs)
+
+let xtm_summary_text ~baseline (xs : t list) =
+  let rs = List.map (xtm ~baseline) xs in
+  Printf.sprintf
+    "XTM vs human: time %.2fx, turns %.2fx, pause %.2fx, jitter %.2fx"
+    (median (fun r -> r.time_xtm) rs)
+    (mean (fun r -> r.turns_xtm) rs)
+    (median (fun r -> r.pause_xtm) rs)
+    (median (fun r -> r.jitter_xtm) rs)

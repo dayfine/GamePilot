@@ -138,14 +138,17 @@ let after_flee steps (w : walk) target ~ran_ms =
     drift;
   }
 
-(* Face [target]: large turns stop and turn standing; normal waypoint bends
-   stay moving and pass [turn_deg] into the leg's curved start. *)
+(* Face [target]: large turns and the very first turn from standstill stop and
+   turn standing (a curved turn from standstill loses ~6 deg of yaw); normal
+   mid-walk waypoint bends stay moving and pass [turn_deg] into the leg's
+   curved start. *)
 let face steps (w : walk) target =
   let want = R.bearing (point_of w.pose) target in
   let turn = R.wrap (want -. w.pose.heading) in
   if Float.abs turn < least_turn_deg then
     ({ w with pose = { w.pose with heading = want } }, 0., want)
-  else if Float.abs turn <= running_turn_max_deg then (w, turn, want)
+  else if w.spent_ms > 0. && Float.abs turn <= running_turn_max_deg then
+    (w, turn, want)
   else (
     steps.turn_camera ~deg:turn;
     ({ w with pose = { w.pose with heading = want } }, 0., want))
@@ -207,6 +210,8 @@ let recheck_heading_sd = 8.
 let mid_recheck_drift = 1.05
 let mid_recheck_min_landmarks = 3
 let mid_recheck_max_rms_deg = 4.5
+let mid_recheck_two_lm_max_rms_deg = 3.0
+let mid_recheck_two_lm_max_jump_s = 2.5
 let mid_recheck_max_heading_jump_deg = 15.
 let landmark_min_range = 2.5
 let landmark_max_range = 65.
@@ -225,13 +230,17 @@ let landmarks_ahead (g : R.t) (p : pose) =
 
 let accept_recheck (w : walk) rest (f : Landmark_fix.fix) =
   let heading_jump = Float.abs (R.wrap (f.heading -. w.pose.heading)) in
+  let pos_jump = R.distance (point_of w.pose) { x = f.x; y = f.y } in
   let heading_ok =
     w.battles > 0 || heading_jump <= mid_recheck_max_heading_jump_deg
   in
   usable_fix f && heading_ok
   && ((rest = [] && (w.battles > 0 || f.rms_deg <= mid_recheck_max_rms_deg))
      || f.landmarks >= mid_recheck_min_landmarks
-        && f.rms_deg <= mid_recheck_max_rms_deg)
+        && f.rms_deg <= mid_recheck_max_rms_deg
+     || f.landmarks >= fix_min_landmarks
+        && f.rms_deg <= mid_recheck_two_lm_max_rms_deg
+        && pos_jump <= mid_recheck_two_lm_max_jump_s)
 
 let after_ran_out steps w ~want_heading target ~hold_ms at =
   let pose = ended_at w.pose ~want_heading target at in

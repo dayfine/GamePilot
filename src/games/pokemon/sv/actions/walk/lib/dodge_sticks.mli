@@ -61,6 +61,7 @@ type game_steps = {
 val play :
   game_steps ->
   ?gap:bool ->
+  ?camera_steer:bool ->
   ?lanes:bool ->
   ?rim:float ->
   ?follow:Camera_aim.landmark ->
