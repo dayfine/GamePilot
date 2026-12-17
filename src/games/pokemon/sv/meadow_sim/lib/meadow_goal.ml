@@ -3,7 +3,13 @@ module World = Meadow_world
 module Run = Meadow_run
 module Goal_walk = Sv_walk.Goal_walk
 
-type landmark = { mark : R.landmark; truth : World.vec }
+type sight = {
+  max_range : float;
+  half_view_deg : float;
+  hit_rate : float;
+  false_rate : float;
+  false_deg : float option;
+}
 
 let half_view_deg =
   Meadow_geometry.degrees (atan (0.5 /. Sv_rules.Camera_focal.widths))
@@ -16,6 +22,17 @@ let leg_spread_deg = 2.
 (* A picture missed one look in ten; its bearing off by a degree or so. *)
 let miss = 0.1
 let bearing_sd = 1.
+
+let any_range =
+  {
+    max_range = Float.infinity;
+    half_view_deg;
+    hit_rate = 1. -. miss;
+    false_rate = 0.;
+    false_deg = None;
+  }
+
+type landmark = { mark : R.landmark; truth : World.vec; sight : sight }
 
 (* Keeps the log of a uniform draw finite. *)
 let tiny = 1e-9
@@ -30,10 +47,21 @@ let bearing_to (w : World.t) l =
     (Meadow_geometry.heading_of (Meadow_geometry.sub l.truth w.player)
     -. w.camera)
 
+let false_reading (w : World.t) s =
+  match s.false_deg with
+  | Some d -> d
+  | None -> Random.State.float w.rng (2. *. half_view_deg) -. half_view_deg
+
 let in_view (w : World.t) l =
-  let rel = bearing_to w l in
-  if Float.abs rel <= half_view_deg && Random.State.float w.rng 1. >= miss then
+  let rel = bearing_to w l and s = l.sight in
+  let seen =
+    Float.abs rel <= s.half_view_deg
+    && World.distance w.player l.truth <= s.max_range
+  in
+  if seen && Random.State.float w.rng 1. < s.hit_rate then
     Some (l.mark, rel +. (bearing_sd *. gauss w.rng))
+  else if s.false_rate > 0. && Random.State.float w.rng 1. < s.false_rate then
+    Some (l.mark, false_reading w s)
   else None
 
 let read (w : World.t) landmarks () = List.filter_map (in_view w) landmarks

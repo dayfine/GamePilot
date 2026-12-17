@@ -3,6 +3,9 @@
    right-stick full circles), the camera turning as measured (0.088 deg/ms, a
    short tap's loss, 2% a press), each straight 2 degrees off at random, the
    key frames read 0.8 s late and the plane's rocks and walls in the way.
+   Pictures match as the console's frames show (area-zero-perception.json):
+   a landmark only within its measured range and view, at its hit rate, with
+   its false matches; each spot picture out to its measured range.
 
    Fidelity first: before any arrival rate counts, the simulator must give
    what the console gave. 99.47's sticks pass the rock spot; 99.57 run 1 (the
@@ -97,7 +100,31 @@ let herd_colour : World.kind -> float = function
    player's speed 3% either way, and with [ambush] a battle 4 to 22 s in. *)
 let jitter rng spread = (Random.State.float rng 2. -. 1.) *. spread
 
-let truth rng (l : R.landmark) =
+(* Each picture's sight as the console's frames show it (dev/sv/perception.py
+   table --write): how far and how far off centre it matches, how often, and
+   its false matches. *)
+let perception = Yojson.Basic.from_file "area-zero-perception.json"
+
+let measured_entry image =
+  let open Yojson.Basic.Util in
+  match perception |> member "pictures" |> member image with
+  | `Null -> failwith ("no measured sight for " ^ image)
+  | j -> j
+
+let measured_sight (l : R.landmark) : Goal.sight =
+  let open Yojson.Basic.Util in
+  let j = measured_entry l.reference.image in
+  {
+    max_range = j |> member "max_range_s" |> to_number;
+    half_view_deg = j |> member "half_view_deg" |> to_number;
+    hit_rate = j |> member "hit_rate" |> to_number;
+    false_rate = j |> member "false_rate" |> to_number;
+    false_deg = j |> member "false_deg" |> to_number_option;
+  }
+
+let generous_sight (_ : R.landmark) = Goal.any_range
+
+let truth ?(sight = measured_sight) rng (l : R.landmark) =
   let at, error =
     match List.assoc_opt l.id marks with
     | Some m -> m
@@ -110,9 +137,10 @@ let truth rng (l : R.landmark) =
         x = at.x +. jitter rng (error /. 2.);
         y = at.y +. jitter rng (error /. 2.);
       };
+    sight = sight l;
   }
 
-let world ?(ambush = false) ?(extra = []) (g : R.t) seed =
+let world ?(ambush = false) ?(extra = []) ?sight (g : R.t) seed =
   let rng = Random.State.make [| seed; 9957 |] in
   let things =
     extra
@@ -127,7 +155,7 @@ let world ?(ambush = false) ?(extra = []) (g : R.t) seed =
   ( World.make ~cam:World.measured
       ~speed:(1. +. jitter rng 0.03)
       ~herd_colour ~rng ~hazards:plane.hazards things,
-    List.map (truth rng) g.landmarks )
+    List.map (truth ?sight rng) g.landmarks )
 
 let seeds = 50
 let near = 1.5
@@ -186,9 +214,38 @@ let log =
     Printf.printf "    [%.1f (%.2f,%.2f) cam %.0f] %s\n" (w.t_ms /. 1000.)
       w.player.x w.player.y w.camera line
 
-let goal_play ?(label = "") ?(ambush = false) ?extra ?(pictures = pictures) g
-    seed =
-  let w, landmarks = world ~ambush ?extra g seed in
+(* The spot's pictures as measured: each fits out to the range where the
+   console's frames last held it at the plan's least inliers, none for a
+   picture that never held. *)
+let measured_pictures (g : R.t) =
+  let open Yojson.Basic.Util in
+  let least image =
+    match g.approach with
+    | Some a -> (
+        match
+          List.find_opt
+            (fun (r : Sv_rules.Keyframe_gate.reference) -> r.image = image)
+            a.look
+        with
+        | Some r -> float_of_int r.min_inliers
+        | None -> 0.)
+    | None -> 0.
+  in
+  List.map
+    (fun (p : Sv_meadow_sim.Meadow_keyframe.picture) ->
+      let reach = measured_entry p.image |> member "max_range_s" |> to_number in
+      {
+        p with
+        range =
+          reach
+          /. (1.
+             -. (least p.image /. Sv_meadow_sim.Meadow_keyframe.peak_inliers));
+      })
+    pictures
+
+let goal_play ?(label = "") ?(ambush = false) ?extra ?sight
+    ?(pictures = measured_pictures g99_58) g seed =
+  let w, landmarks = world ~ambush ?extra ?sight g seed in
   let o = Goal.play w ~avoid:true ~pushed:ambush ~pictures ~log ~landmarks g in
   write_trace ~label ~ambush seed o;
   if debug then
@@ -308,8 +365,8 @@ let test_fidelity _ =
       assert_bool (Printf.sprintf "%s: %d/%d" name n seeds) (n > most))
     rows
 
-let goal_arrives ?label ~ambush g seed =
-  arrived (goal_play ?label ~ambush g seed)
+let goal_arrives ?label ?sight ?pictures ~ambush g seed =
+  arrived (goal_play ?label ?sight ?pictures ~ambush g seed)
 
 let replay_arrives ~ambush seed =
   let w, _ = world ~ambush g99_58 seed in
@@ -325,6 +382,13 @@ let test_goal_vs_replay _ =
   and g0 = count (goal_arrives ~label:"99.58" ~ambush:false g99_58)
   and g = count (goal_arrives ~label:"99.58" ~ambush:true g99_58)
   and r = count (replay_arrives ~ambush:true) in
+  let generous ambush =
+    count (goal_arrives ~sight:generous_sight ~pictures ~ambush g99_58)
+  in
+  Printf.printf
+    "99.58 as the simulator saw before (landmarks at any range, the spot's \
+     pictures 4-12 s): no battle %d battle push %d\n"
+    (generous false) (generous true);
   Printf.printf
     "rock spot within %.1f s of %d: no battle 99.57 %d 99.58 %d | battle push \
      99.57 %d 99.58 %d replay %d\n"
@@ -341,8 +405,8 @@ let test_goal_vs_replay _ =
 
 (* The landmark fix alone: a player pushed anywhere within 4 s of a believed
    place, the camera at a random heading, placed again from the bearings. *)
-let fix_error seed =
-  let w, landmarks = world g99_58 seed in
+let fix_error ?sight g seed =
+  let w, landmarks = world ?sight g seed in
   let rng = Random.State.make [| seed; 4 |] in
   let believed = { R.x = -15. +. jitter rng 6.; y = 15. +. jitter rng 6. } in
   w.player <-
@@ -361,12 +425,17 @@ let fix_error seed =
   | Some f -> Float.hypot (f.x -. w.player.x) (f.y -. w.player.y)
   | None -> Float.infinity
 
+let fix_errors ?sight g =
+  let errs = List.sort compare (List.init seeds (fix_error ?sight g)) in
+  (List.nth errs (seeds / 2), List.nth errs (seeds * 9 / 10))
+
 let test_fix_error _ =
-  let errs = List.sort compare (List.init seeds fix_error) in
-  let median = List.nth errs (seeds / 2)
-  and p90 = List.nth errs (seeds * 9 / 10) in
-  Printf.printf "landmark fix error over %d pushes: median %.2f s, p90 %.2f s\n"
-    seeds median p90;
+  let before, _ = fix_errors ~sight:generous_sight g99_58 in
+  let median, p90 = fix_errors g99_58 in
+  Printf.printf
+    "landmark fix error over %d pushes: median %.2f s, p90 %.2f s (landmarks \
+     at any range: %.2f s)\n"
+    seeds median p90 before;
   assert_bool (Printf.sprintf "median fix error %.2f s" median) (median <= 1.)
 
 let () =
