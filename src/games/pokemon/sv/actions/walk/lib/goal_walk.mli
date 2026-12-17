@@ -14,6 +14,9 @@ type straight = {
   hazards : Plane_hazards.t;  (** the plane's, in the straight's own frame *)
   goal_side : float;
       (** where the way turns at its end: 1 right, -1 left, 0 at the goal *)
+  stop_gate : Sv_rules.Keyframe_gate.t option;
+      (** approach gate watched on the final leg so a fast run stops at the spot
+          rather than overshooting it *)
 }
 (** A straight run toward the next point. *)
 

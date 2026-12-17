@@ -79,6 +79,8 @@ val play_reckoned :
   game_steps ->
   ?gap:bool ->
   ?keyframe:Sv_rules.Keyframe_gate.t ->
+  ?require_keyframe:bool ->
+  ?keyframe_hit:bool ref ->
   ?camera_yaw:Sv_rules.camera_yaw ->
   ?hazards:Plane_hazards.t ->
   ?goal_side:float ->

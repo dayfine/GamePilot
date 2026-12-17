@@ -1,7 +1,13 @@
 module R = Sv_rules.Goal_route
 
 type pose = { x : float; y : float; heading : float }
-type straight = { hold_ms : int; hazards : Plane_hazards.t; goal_side : float }
+
+type straight = {
+  hold_ms : int;
+  hazards : Plane_hazards.t;
+  goal_side : float;
+  stop_gate : Sv_rules.Keyframe_gate.t option;
+}
 
 type straight_end =
   | Ran_out of Recorded_path.point option
@@ -124,7 +130,11 @@ let course (g : R.t) (w : walk) target rest ~hold_ms =
     Plane_hazards.in_frame ~slack g.hazards ~from:(point_of w.pose)
       ~heading:w.pose.heading
   in
-  { hold_ms; hazards; goal_side = goal_side w target rest }
+  let stop_gate =
+    if rest = [] then Option.map (fun (a : R.approach) -> a.gate) g.approach
+    else None
+  in
+  { hold_ms; hazards; goal_side = goal_side w target rest; stop_gate }
 
 (* A straight's reckoned end, from its own frame (along its heading, to its
    right) to the plane. *)

@@ -116,4 +116,7 @@ and look steps (a : Sv_rules.Goal_route.approach) ~relooks ~left_ms i =
       look steps a ~relooks ~left_ms (i + 1)
 
 let run steps (a : Sv_rules.Goal_route.approach) =
-  look steps a ~relooks:max_relooks ~left_ms:a.walk_in_ms 0
+  if gate_holds steps a then (
+    steps.log "goal approach: the gate already holds standing.";
+    Ok ())
+  else look steps a ~relooks:max_relooks ~left_ms:a.walk_in_ms 0

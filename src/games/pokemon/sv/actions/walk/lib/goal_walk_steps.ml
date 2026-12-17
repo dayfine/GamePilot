@@ -50,12 +50,16 @@ let straight_steps steps ~name ~by ~until ~wild ?keyframe ended =
 
 let run_straight steps ~name ~by ~until ~wild (c : Goal_walk.straight) =
   let ended = ref (Goal_walk.Ran_out None) in
+  let keyframe_hit = ref false in
   Result.map
     (fun at ->
-      match !ended with Goal_walk.Ran_out _ -> Goal_walk.Ran_out at | e -> e)
+      if !keyframe_hit then Goal_walk.Stopped
+      else
+        match !ended with Goal_walk.Ran_out _ -> Goal_walk.Ran_out at | e -> e)
     (Dodge_sticks.play_reckoned
-       (straight_steps steps ~name ~by ~until ~wild ended)
-       ~gap:true ~hazards:c.hazards ~goal_side:c.goal_side
+       (straight_steps steps ~name ~by ~until ~wild ?keyframe:c.stop_gate ended)
+       ~gap:true ?keyframe:c.stop_gate ~require_keyframe:false ~keyframe_hit
+       ~hazards:c.hazards ~goal_side:c.goal_side
        [ forward c.hold_ms ])
 
 let landmark_gate (g : R.t) =
@@ -152,7 +156,7 @@ let approach_walk_in steps ~name ~by ~until ~wild (g : R.t)
       | Goal_walk.Fled _ -> Goal_approach.Fled
       | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Goal_approach.Stepped)
     (run_straight steps ~name ~by ~until ~wild
-       { hold_ms; hazards; goal_side = 0. })
+       { hold_ms; hazards; goal_side = 0.; stop_gate = None })
 
 let run_approach steps ~name ~by ~until ~wild (g : R.t) (a : R.approach)
     (p : Goal_walk.pose) =

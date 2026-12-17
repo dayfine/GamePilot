@@ -279,11 +279,13 @@ let not_reached steps gate =
     ^ Sv_rules.Keyframe_gate.to_string gate
     ^ ").")
 
-let keyframe_reached setup steps played =
+let keyframe_reached setup steps ~require_keyframe ~keyframe_hit played =
   match (played, setup.keyframe) with
-  | Ok (), Some gate
-    when not (Sv_rules.Keyframe_gate.reached gate !(setup.streak)) ->
-      Error (not_reached steps gate)
+  | Ok (), Some gate ->
+      let hit = Sv_rules.Keyframe_gate.reached gate !(setup.streak) in
+      Option.iter (fun r -> r := hit) keyframe_hit;
+      if require_keyframe && not hit then Error (not_reached steps gate)
+      else Ok ()
   | _ -> played
 
 let first_state setup moves : state =
@@ -304,8 +306,9 @@ let first_state setup moves : state =
   }
 
 let run steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
-    ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw)
-    ?(hazards = Plane_hazards.none) ?(goal_side = 0.) ~reckoned moves =
+    ?keyframe ?(require_keyframe = true) ?keyframe_hit ?steer
+    ?(camera_yaw = Sv_rules.camera_yaw) ?(hazards = Plane_hazards.none)
+    ?(goal_side = 0.) ~reckoned moves =
   let follow =
     Option.map
       (fun landmark -> Taps.{ landmark; rate = Sv_rules.camera_tap_rate })
@@ -331,7 +334,7 @@ let run steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
       steer_reached = ref (-1);
     }
   in
-  keyframe_reached setup steps
+  keyframe_reached setup steps ~require_keyframe ~keyframe_hit
     (play_from setup steps moves ~hold_ms:setup.total_ms
        (first_state setup moves))
 
@@ -340,8 +343,10 @@ let play steps ?gap ?lanes ?rim ?follow ?arrive_x_px ?keyframe ?steer
   run steps ?gap ?lanes ?rim ?follow ?arrive_x_px ?keyframe ?steer ?camera_yaw
     ~reckoned:(ref None) moves
 
-let play_reckoned steps ?gap ?keyframe ?camera_yaw ?hazards ?goal_side moves =
+let play_reckoned steps ?gap ?keyframe ?require_keyframe ?keyframe_hit
+    ?camera_yaw ?hazards ?goal_side moves =
   let reckoned = ref None in
   Result.map
     (fun () -> Option.map Pokemon_dodge.reckoned !reckoned)
-    (run steps ?gap ?keyframe ?camera_yaw ?hazards ?goal_side ~reckoned moves)
+    (run steps ?gap ?keyframe ?require_keyframe ?keyframe_hit ?camera_yaw
+       ?hazards ?goal_side ~reckoned moves)

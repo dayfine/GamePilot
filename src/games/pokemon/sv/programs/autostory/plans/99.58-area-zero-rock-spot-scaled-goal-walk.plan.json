@@ -258,14 +258,14 @@
                 },
                 {
                   "image": "area-zero-rock-spot-mid-frame.png",
-                  "min_inliers": 20,
+                  "min_inliers": 15,
                   "scale": [0.5, 2.0],
                   "yaw_deg": [-15, 15]
                 },
                 {
                   "image": "area-zero-rock-spot-ref-near.png",
-                  "min_inliers": 30,
-                  "scale": [0.85, 1.4],
+                  "min_inliers": 20,
+                  "scale": [0.85, 1.5],
                   "yaw_deg": [-25, 25]
                 }
               ],
@@ -273,14 +273,14 @@
                 "references": [
                   {
                     "image": "area-zero-rock-spot-ref-near.png",
-                    "min_inliers": 35,
+                    "min_inliers": 45,
                     "scale": [0.89, 1.12],
                     "yaw_deg": [-32, 32]
                   }
                 ],
                 "frames": 2
               },
-              "walk_in_ms": 8000
+              "walk_in_ms": 10000
             }
           }
         }
@@ -301,13 +301,13 @@
       {
         "id": "rock_spot_pose",
         "kind": "keyframe_pose",
-        "why": "Standing at the exact rock-item-spot under the big tree: verify ref-near holds in the overworld at scale 0.88..1.12 (rejects both stopping short and overshooting past the tree).",
+        "why": "Standing at the exact rock-item-spot under the big tree: verify ref-near holds in the overworld at scale 0.89..1.12 (rejects both stopping short and overshooting past the tree).",
         "args": {
           "references": [
             {
               "image": "area-zero-rock-spot-ref-near.png",
-              "min_inliers": 35,
-              "scale": [0.88, 1.12],
+              "min_inliers": 45,
+              "scale": [0.89, 1.12],
               "yaw_deg": [-25, 25]
             }
           ]

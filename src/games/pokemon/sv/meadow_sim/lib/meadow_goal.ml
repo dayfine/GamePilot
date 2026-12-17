@@ -109,10 +109,12 @@ let forward hold_ms : Sv_rules.Walk_args.stick_move =
 let run_straight ?keyframe ~leg_spread_deg (run : Run.run)
     (c : Goal_walk.straight) =
   let w = run.world and d = Run.dodge_steps run in
+  let gate = match keyframe with Some _ -> keyframe | None -> c.stop_gate in
   if Option.is_none keyframe then
     w.camera <- w.camera +. Meadow_noise.normal w.rng leg_spread_deg;
-  Run.hold_probe run keyframe;
+  Run.hold_probe run gate;
   let start = w.t_ms and ended = ref (Goal_walk.Ran_out None) in
+  let keyframe_hit = ref false in
   let check () =
     let at = w.t_ms in
     match d.check_interrupt () with
@@ -123,10 +125,13 @@ let run_straight ?keyframe ~leg_spread_deg (run : Run.run)
   in
   Result.map
     (fun at ->
-      match !ended with Goal_walk.Ran_out _ -> Goal_walk.Ran_out at | e -> e)
+      if !keyframe_hit then Goal_walk.Stopped
+      else
+        match !ended with Goal_walk.Ran_out _ -> Goal_walk.Ran_out at | e -> e)
     (Sv_walk.Dodge_sticks.play_reckoned
        { d with check_interrupt = check }
-       ~gap:run.avoid ?keyframe ~hazards:c.hazards ~goal_side:c.goal_side
+       ~gap:run.avoid ?keyframe:gate ~require_keyframe:false ~keyframe_hit
+       ~hazards:c.hazards ~goal_side:c.goal_side
        ~camera_yaw:(World.camera_yaw w ~dead_ms:w.cam.press_dead_ms)
        [ forward c.hold_ms ])
 
@@ -166,7 +171,8 @@ let approach_walk_in (run : Run.run) (goal : R.t) (pose : Goal_walk.pose ref)
       match ended with
       | Goal_walk.Fled _ -> Sv_walk.Goal_approach.Fled
       | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Sv_walk.Goal_approach.Stepped)
-    (run_straight ~leg_spread_deg:0. run { hold_ms; hazards; goal_side = 0. })
+    (run_straight ~leg_spread_deg:0. run
+       { hold_ms; hazards; goal_side = 0.; stop_gate = None })
 
 let run_approach ~log (run : Run.run) (goal : R.t) (a : R.approach)
     (p : Goal_walk.pose) =
