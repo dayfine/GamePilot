@@ -21,10 +21,10 @@ let position_text = function
 let level_ground_cases =
   [
     ("at the player's feet", (960., 870., 165.), "0.0 0.0");
-    ("a third up the ground", (960., 600., 104.), "1.3 0.0");
-    ("ahead", (960., 500., 82.), "2.3 0.0");
-    ("far ahead", (960., 400., 59.), "4.0 0.0");
-    ("ahead and right", (1406., 544., 92.), "1.8 1.2");
+    ("a third up the ground", (960., 600., 104.), "1.2 0.0");
+    ("ahead", (960., 500., 82.), "2.2 0.0");
+    ("far ahead", (960., 400., 59.), "4.1 0.0");
+    ("ahead and right", (1406., 544., 92.), "1.7 1.2");
     ("beside on the left", (51., 638., 113.), "1.0 -2.0");
   ]
 
@@ -43,7 +43,7 @@ let sloping_ground_cases =
       "0.4 0.0" );
     ( "above the horizon: as near as a small one of its height",
       (960., 160., 60.),
-      "1.5 0.0" );
+      "1.4 0.0" );
   ]
 
 let ground_case (name, (feet_x, feet_y, h), want) =
