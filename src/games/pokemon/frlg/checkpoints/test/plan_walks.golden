@@ -708,6 +708,53 @@ mantine.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
 mantine.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 mantine.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 mantine.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/102-switch-tangela.plan.json
+tangela.to_shore: ok, on PalletTown (8, 16) south
+tangela.land_route21: ok (no trainer on the sim), on Route21_North (11, 3) south
+tangela.to_spot: ok (no trainer on the sim), on Route21_North (11, 8) south
+tangela.to_pc: ok, on ViridianCity_PokemonCenter_1F (11, 2) north
+tangela.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+tangela.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/103-switch-seel.plan.json
+seel.off_aide_row: ok, on VermilionCity (15, 8) south
+seel.east_on_row_8: ok, on VermilionCity (24, 8) east
+seel.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+seel.to_east_shore: ok, on FourIsland (39, 23) north
+seel.to_spot: ok (no trainer on the sim), on FourIsland_IcefallCave_Entrance (17, 28) north
+seel.to_harbor: ok, on FourIsland_Harbor (8, 5) south
+seel.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+seel.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+seel.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/104-switch-dewgong.plan.json
+dewgong.off_aide_row: ok, on VermilionCity (15, 8) south
+dewgong.east_on_row_8: ok, on VermilionCity (24, 8) east
+dewgong.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+dewgong.to_east_shore: ok, on FourIsland (39, 23) north
+dewgong.to_spot: ok (no trainer on the sim), on FourIsland_IcefallCave_Entrance (17, 28) north
+dewgong.to_harbor: ok, on FourIsland_Harbor (8, 5) south
+dewgong.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+dewgong.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+dewgong.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/105-switch-ponyta.plan.json
+ponyta.off_aide_row: ok, on VermilionCity (15, 8) south
+ponyta.east_on_row_8: ok, on VermilionCity (24, 8) east
+ponyta.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+ponyta.to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
+ponyta.to_spot: ok (no trainer on the sim), on OneIsland_KindleRoad (10, 113) north
+ponyta.to_harbor: ok, on OneIsland_Harbor (8, 5) south
+ponyta.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+ponyta.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+ponyta.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/106-switch-koffing.plan.json
+koffing.to_spot: ok, on PokemonMansion_1F (8, 31) north
+koffing.to_pc: ok, on ViridianCity_PokemonCenter_1F (11, 2) north
+koffing.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+koffing.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/107-switch-grimer.plan.json
+grimer.to_spot: ok, on PokemonMansion_1F (8, 31) north
+grimer.to_pc: ok, on ViridianCity_PokemonCenter_1F (11, 2) north
+grimer.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
+grimer.outside: ok, on ViridianCity (26, 27) south
 == dex_collection/plans/11-shiny-paras.plan.json
 to_spot: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch (wild_rng) declares no single-tile end
@@ -1451,4 +1498,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1220 route events: 1070 ok, 29 failed, 121 not walked
+== 1261 route events: 1111 ok, 29 failed, 121 not walked

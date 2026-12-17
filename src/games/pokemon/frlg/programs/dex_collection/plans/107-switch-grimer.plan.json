@@ -1,0 +1,29 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "107-switch-grimer",
+    "title": "From anywhere outdoors: Grimer in Pokemon Mansion 1F (5% floor in FireRed, Lv 28), timed for the Switch (or regular catch with shiny=false), deposited and healed at Viridian",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "grimer",
+        "fragment": "wild_rng_pokemon_mansion_1f_catch",
+        "args": {
+          "town": "viridian",
+          "species": "grimer"
+        }
+      },
+      {"id": "grimer", "fragment": "store_catch_at_center", "args": {"town": "viridian", "species": "grimer"}}
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs Fly (--options fly_slot=N) and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Viridian's PC. Same Pokemon Mansion 1F entrance floor (8, 31) and Escape Rope route as 106-switch-koffing."
+  }
+}
