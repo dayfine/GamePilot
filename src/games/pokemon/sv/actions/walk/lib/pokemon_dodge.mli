@@ -39,6 +39,15 @@ val reckoned : t -> Recorded_path.point
 (** Where the walk reckons it is on its path's plane: along the path's start
     heading and to its right, seconds of running. *)
 
+val heading : t -> float
+(** Walk heading delta in degrees from the path's start heading. *)
+
+val camera : t -> float
+(** Camera yaw delta in degrees from the path's start heading. *)
+
+val along_line : t -> float
+(** Degrees from the walk's current heading to the path's nearest part. *)
+
 val off_line : t -> float
 (** Seconds of running to the right of the walk's line (the path's nearest
     part); negative to the left. *)

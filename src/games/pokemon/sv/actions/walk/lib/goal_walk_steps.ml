@@ -90,9 +90,9 @@ let run_straight steps ~name ~by ~until ~wild ~no_dialog
       ended
   in
   Result.bind
-    (Dodge_sticks.play_reckoned s ~gap:true ?keyframe:c.stop_gate
-       ~require_keyframe:false ~keyframe_hit ~hazards:c.hazards
-       ~goal_side:c.goal_side ~camera_yaw:Sv_rules.camera_yaw
+    (Dodge_sticks.play_reckoned s ~gap:true ~camera_steer:true
+       ?keyframe:c.stop_gate ~require_keyframe:false ~keyframe_hit
+       ~hazards:c.hazards ~goal_side:c.goal_side ~camera_yaw:Sv_rules.camera_yaw
        (leg_moves ~camera_yaw:Sv_rules.camera_yaw ~turn_deg:c.turn_deg
           ~hold_ms:c.hold_ms))
     (finish_straight steps s ~keyframe_hit ~ended)
@@ -195,12 +195,12 @@ let fix_place steps ~name ~by ~wild (g : R.t) ~heading_prior ~prior ~radius =
     else first
 
 let advance_pose (cur : Goal_walk.pose) ~hold_ms = function
-  | Goal_walk.Ran_out (Some (along, across)) ->
+  | Goal_walk.Ran_out (Some ((along, across), yaw_delta)) ->
       let h = cur.heading *. radians_per_degree in
       {
-        cur with
-        x = cur.x +. (along *. sin h) +. (across *. cos h);
+        Goal_walk.x = cur.x +. (along *. sin h) +. (across *. cos h);
         y = cur.y +. (along *. cos h) -. (across *. sin h);
+        heading = R.wrap (cur.heading +. yaw_delta);
       }
   | Goal_walk.Ran_out None ->
       let h = cur.heading *. radians_per_degree in

@@ -158,6 +158,10 @@ let noticed ?sides t ~t_ms ~stick ~held ~off_line marks =
 
 let turned t ~t_ms ~deg = { t with running = Some (Away (clamp deg), t_ms) }
 
+let cleared_by_camera _t ~t_ms ~deg =
+  let side = if deg < 0. then 1. else -1. in
+  { last = None; running = Some (Past side, t_ms) }
+
 let turn t ~t_ms ~held ~want =
   match current t ~t_ms with
   | Some (Away deg) -> deg

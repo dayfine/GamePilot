@@ -11,7 +11,7 @@ type straight = {
 }
 
 type straight_end =
-  | Ran_out of Recorded_path.point option
+  | Ran_out of (Recorded_path.point * float) option
   | Fled of { ran_ms : float }
   | Stopped
 
@@ -179,15 +179,16 @@ let course (g : R.t) (w : walk) ~turn_deg ~want_heading target rest ~hold_ms =
   }
 
 (* A straight's reckoned end, from its own frame (along its starting heading,
-   to its right) to the plane, with heading updated to [want_heading]. *)
+   to its right) to the plane, with heading updated by its actual camera yaw
+   delta so right-stick dodge turns carry cleanly into the next leg. *)
 let ended_at (p : pose) ~want_heading (target : R.point) = function
   | None -> { x = target.x; y = target.y; heading = want_heading }
-  | Some (along, across) ->
+  | Some ((along, across), yaw_delta) ->
       let h = p.heading *. Float.pi /. half_turn in
       {
         x = p.x +. (along *. sin h) +. (across *. cos h);
         y = p.y +. (along *. cos h) -. (across *. sin h);
-        heading = want_heading;
+        heading = R.wrap (p.heading +. yaw_delta);
       }
 
 (* A fix after a flee may be off by a second or more along the far
@@ -203,8 +204,9 @@ let recheck_heading_sd = 8.
    landmarks lie ahead within visual range so the walk never pauses pointlessly
    where no landmarks can match. *)
 let mid_recheck_drift = 1.05
-let mid_recheck_min_landmarks = 3
-let mid_recheck_max_rms_deg = 5.
+let mid_recheck_min_landmarks = 2
+let mid_recheck_max_rms_deg = 4.5
+let mid_recheck_max_jump_s = 2.5
 let landmark_min_range = 2.5
 let landmark_max_range = 65.
 let landmark_cone_deg = 85.
@@ -221,10 +223,13 @@ let landmarks_ahead (g : R.t) (p : pose) =
        g.landmarks)
 
 let accept_recheck (w : walk) rest (f : Landmark_fix.fix) =
+  let jump = R.distance (point_of w.pose) { x = f.x; y = f.y } in
   usable_fix f
   && ((rest = [] && (w.battles > 0 || f.rms_deg <= mid_recheck_max_rms_deg))
+     || (f.landmarks >= 3 && f.rms_deg <= mid_recheck_max_rms_deg)
      || f.landmarks >= mid_recheck_min_landmarks
-        && f.rms_deg <= mid_recheck_max_rms_deg)
+        && f.rms_deg <= mid_recheck_max_rms_deg
+        && jump <= mid_recheck_max_jump_s)
 
 let after_ran_out steps w ~want_heading target ~hold_ms at =
   let pose = ended_at w.pose ~want_heading target at in
@@ -245,7 +250,9 @@ let after_ran_out steps w ~want_heading target ~hold_ms at =
 let rec walk_to steps (g : R.t) (w : walk) = function
   | [ target ]
     when w.doubt && w.spent_ms > 0.
-         && (w.battles > 0 || landmarks_ahead g w.pose >= fix_min_landmarks) ->
+         && (w.battles > 0
+            || Option.is_some g.approach
+               && landmarks_ahead g w.pose >= fix_min_landmarks) ->
       recheck steps g { w with doubt = false } target []
   | target :: (_ :: _ as rest)
     when w.drift >= mid_recheck_drift
@@ -304,10 +311,7 @@ and recheck steps g w target rest =
            "goal walk: ignored weak %s fix (%d landmarks, %.1f deg rms); \
             keeping reckoned pose."
            label f.landmarks f.rms_deg);
-      let retry_drift =
-        if rest <> [] then Float.max 0. (mid_recheck_drift -. 0.35) else w.drift
-      in
-      walk_to steps g { w with drift = retry_drift } (target :: rest)
+      walk_to steps g w (target :: rest)
   | None -> walk_to steps g w (target :: rest)
 
 (* Every walk checks its place before the final leg, battle or not: over a long

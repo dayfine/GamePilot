@@ -1,0 +1,16 @@
+2026-12-17T08:16:53+00:00 Mac-mini.local#02 I: Start test sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: Test sv meadow goal walk:1:goal walk arrives, replay misses has failed.
+2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: 99.58 with a battle push arrived 42/50 in test sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
+2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: Called from OUnitAssert.assert_bool in file "src/lib/ounit2/advanced/oUnitAssert.ml" (inlined), line 48, characters 16-34
+2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: Called from Dune__exe__Test_meadow_goal_walk.test_goal_vs_replay in file "games/pokemon/sv/meadow_sim/test/test_meadow_goal_walk.ml", lines 403-405, characters 2-19
+2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
+2026-12-17T08:16:55+00:00 Mac-mini.local#02 E: 
+2026-12-17T08:16:55+00:00 Mac-mini.local#02 I: End test sv meadow goal walk:1:goal walk arrives, replay misses.
+2026-12-17T08:16:55+00:00 Mac-mini.local#02 I: Start test sv meadow goal walk:4:herd left of a left-turning route.
+2026-12-17T08:16:56+00:00 Mac-mini.local#02 E: Test sv meadow goal walk:4:herd left of a left-turning route has failed.
+2026-12-17T08:16:56+00:00 Mac-mini.local#02 E: 44/50 in test sv meadow goal walk:4:herd left of a left-turning route.
+2026-12-17T08:16:56+00:00 Mac-mini.local#02 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
+2026-12-17T08:16:56+00:00 Mac-mini.local#02 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
+2026-12-17T08:16:56+00:00 Mac-mini.local#02 E: 
+2026-12-17T08:16:56+00:00 Mac-mini.local#02 I: End test sv meadow goal walk:4:herd left of a left-turning route.

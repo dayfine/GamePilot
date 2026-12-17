@@ -40,6 +40,10 @@ val turned : t -> t_ms:float -> deg:float -> t
 (** The state holding the turn [deg] from now, as away from a mark: for a
     Pokémon known to come at the player, as the one a battle was fled from. *)
 
+val cleared_by_camera : t -> t_ms:float -> deg:float -> t
+(** After turning the camera by [deg] away from a mark, hold the mark on its
+    side ([Past]) so the walk does not turn back into it for {!hold_ms}. *)
+
 val turn : t -> t_ms:float -> held:float -> want:float -> float
 (** The turn to hold: away from a mark less than 45 degrees off the way ahead
     (at most {!max_turn_deg}), else [want], but never nearer a mark at the side

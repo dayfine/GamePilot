@@ -25,10 +25,10 @@ type straight = {
 
 (** How a straight ended. *)
 type straight_end =
-  | Ran_out of Recorded_path.point option
+  | Ran_out of (Recorded_path.point * float) option
       (** its time ran out, the dodge reckoning it ended here: along the
-          straight's heading and to its right from its start, seconds; [None] at
-          its end point *)
+          straight's heading and to its right from its start (seconds) and the
+          camera yaw delta (degrees); [None] at its end point *)
   | Fled of { ran_ms : float }
       (** a wild battle fled [ran_ms] after it started *)
   | Stopped  (** a talk or the walk's own battle started *)

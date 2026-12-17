@@ -18,6 +18,7 @@ type seen = {
 let min_turn_ms = 300.
 let min_change_deg = 10.
 let damp_from_deg = 25.
+let min_cam_turn_deg = 10.
 
 (* A stick this small is a pause in the recording: nothing is run at. *)
 let still = 0.2
@@ -33,6 +34,7 @@ type state = {
   gap : Pokemon_dodge.t;
   alert : Alert_escape.t;
   deg : float;
+  lead_deg : float;
   battles : int;
   tail_left : int;
   tail : bool;
@@ -47,6 +49,7 @@ type state = {
 
 type setup = {
   avoid : bool;
+  camera_steer : bool;
   hazards : Plane_hazards.t;
   goal_side : float;
   reckoned : Pokemon_dodge.t option ref;
@@ -285,15 +288,20 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
     Alert_escape.fleeing w.alert ~t_ms
     && Float.abs (w.want -. deg) >= flee_change_deg
   in
-  let worth_turning =
-    w.want = 0.
-    || Float.abs deg < damp_from_deg
-    || Float.abs (w.want -. deg) >= min_change_deg
+  let need_turn =
+    if setup.camera_steer then
+      Float.abs w.want >= min_cam_turn_deg
+      && (at_once || t_ms >= state.blind_until)
+    else
+      let worth_turning =
+        w.want = 0.
+        || Float.abs deg < damp_from_deg
+        || Float.abs (w.want -. deg) >= min_change_deg
+      in
+      w.want <> deg
+      && (at_once || (worth_turning && t_ms -. start >= min_turn_ms))
   in
-  w.arrived
-  || w.want <> deg
-     && (at_once || (worth_turning && t_ms -. start >= min_turn_ms))
-  || Option.is_some w.tap
+  w.arrived || need_turn || Option.is_some w.tap
 
 let shares row =
   String.concat " " (List.map (Printf.sprintf "%.2f") (Array.to_list row))

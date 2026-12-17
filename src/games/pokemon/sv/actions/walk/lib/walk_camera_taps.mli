@@ -23,6 +23,9 @@ val with_tap :
   Sv_rules.Walk_args.stick_move list
 (** The moves with the right stick held to the tap for their first [tap.ms]. *)
 
+val camera_lead_ms : Sv_rules.Walk_args.stick_move list -> int
+(** Leading right-stick duration in [moves], in ms. *)
+
 val swing_end : at:float -> Sv_rules.Walk_args.stick_move list -> float
 (** When the camera stops swinging, for moves sent at [at] that start with the
     recording's own camera turn: a landmark read before is not answered. *)

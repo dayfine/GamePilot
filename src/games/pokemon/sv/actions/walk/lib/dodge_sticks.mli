@@ -78,6 +78,7 @@ val play :
 val play_reckoned :
   game_steps ->
   ?gap:bool ->
+  ?camera_steer:bool ->
   ?keyframe:Sv_rules.Keyframe_gate.t ->
   ?require_keyframe:bool ->
   ?keyframe_hit:bool ref ->
@@ -85,8 +86,11 @@ val play_reckoned :
   ?hazards:Plane_hazards.t ->
   ?goal_side:float ->
   Sv_rules.Walk_args.stick_move list ->
-  (Recorded_path.point option, Engine_run.Failure.cause) result
+  ((Recorded_path.point * float) option, Engine_run.Failure.cause) result
 (** {!play}, the turns keeping their room from [hazards] (in the moves' own
     frame, {!Pokemon_dodge.on_path}, until a battle) and preferring [goal_side];
-    and where the walk reckons it ended on the moves' plane: along the first
-    move's heading and to its right ([None] when no batch ran). *)
+    with [camera_steer], turns steer the camera via the right stick while
+    holding the left stick straight forward. Returns where the walk reckons it
+    ended on the moves' plane (along the first move's heading and to its right,
+    seconds) and the total camera yaw delta in degrees ([None] when no batch
+    ran). *)

@@ -20,6 +20,7 @@ let still = 0.2
 let on_path path = { x = 0.; y = 0.; camera = 0.; heading = 0.; path }
 let at t = (t.x, t.y)
 let heading t = t.heading
+let camera t = t.camera
 let place t = Path.place t.path (t.x, t.y)
 
 let on_plane t ~ahead ~side =

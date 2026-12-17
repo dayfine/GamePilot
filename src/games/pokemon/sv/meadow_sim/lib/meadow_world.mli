@@ -113,6 +113,9 @@ type camera = {
           tap's loss ({!Sv_rules.Camera_turn.turned_ms}): none measured *)
   tap_spread : float;
       (** each press turns its rate times [1 + tap_spread * N(0, 1)] *)
+  auto_follow_deg_per_ms : float;
+      (** camera yaw rate when running with sideways left stick and no right
+          stick (~0.012 deg/ms measured in SV Area Zero) *)
 }
 (** The game's camera: its fit, and how fast the right stick turns it. *)
 

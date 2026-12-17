@@ -85,6 +85,7 @@ type camera = {
   turn_deg_per_ms : float;
   press_dead_ms : float;
   tap_spread : float;
+  auto_follow_deg_per_ms : float;
 }
 
 let fitted =
@@ -96,6 +97,7 @@ let fitted =
     turn_deg_per_ms = 0.092;
     press_dead_ms = 60.;
     tap_spread = 0.;
+    auto_follow_deg_per_ms = 0.;
   }
 
 let measured =
@@ -104,6 +106,7 @@ let measured =
     turn_deg_per_ms = Sv_rules.Camera_turn.deg_per_ms;
     press_dead_ms = 0.;
     tap_spread = 0.02;
+    auto_follow_deg_per_ms = 0.012;
   }
 
 type t = {
@@ -360,9 +363,15 @@ let move_thing w ~dt_ms thing =
         thing.at <- w.player;
         thing.motion <- Stand)
 
+let auto_follow w ~left:(lx, ly) ~rx ~dt_ms =
+  if rx = 0. && w.cam.auto_follow_deg_per_ms > 0. && Float.hypot lx ly >= still
+  then lx *. w.cam.auto_follow_deg_per_ms *. dt_ms
+  else 0.
+
 let step w ~left ~right:(rx, _) ~dt_ms =
   w.t_ms <- w.t_ms +. dt_ms;
-  w.camera <- w.camera +. (rx *. w.cam.turn_deg_per_ms *. w.turn_gain *. dt_ms);
+  let rstick_yaw = rx *. w.cam.turn_deg_per_ms *. w.turn_gain *. dt_ms in
+  w.camera <- w.camera +. rstick_yaw +. auto_follow w ~left ~rx ~dt_ms;
   move_player w ~left ~dt_ms;
   w.trace <- w.player :: w.trace;
   w.samples <- { Nav_metrics.at = w.player; dt_ms } :: w.samples;

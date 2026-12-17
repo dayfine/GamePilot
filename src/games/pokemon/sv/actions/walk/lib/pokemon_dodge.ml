@@ -44,6 +44,7 @@ let reckoned t = Walk_pose.at t.pose
 let on_plane t p = Walk_pose.on_plane t.pose ~ahead:p.ahead ~side:p.side
 let at t = Walk_pose.at t.pose
 let heading t = Walk_pose.heading t.pose
+let camera t = Walk_pose.camera t.pose
 
 let seen t pokemon =
   {

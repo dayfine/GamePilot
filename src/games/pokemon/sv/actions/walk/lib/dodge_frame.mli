@@ -27,6 +27,9 @@ type state = {
   gap : Pokemon_dodge.t;
   alert : Alert_escape.t;
   deg : float;  (** the turn the batch is sent with *)
+  lead_deg : float;
+      (** brief left-stick lead angle held only during a camera-steer RStick
+          turn for instant dodge response before straightening to (0, +1) *)
   battles : int;
   tail_left : int;  (** ms the walk may still run past its recording *)
   tail : bool;  (** whether this batch is that run *)
@@ -43,6 +46,9 @@ type state = {
 
 type setup = {
   avoid : bool;
+  camera_steer : bool;
+      (** dodge by turning the camera with the right stick while holding the
+          left stick straight forward, avoiding sideways auto-follow drift *)
   hazards : Plane_hazards.t;
       (** the plane's, in the recording's frame: turns keep their room *)
   goal_side : float;  (** the way's next turn: 1 right, -1 left, 0 none *)
@@ -89,6 +95,9 @@ type watch = {
 
 val still : float
 (** A stick this small is a pause in the recording: nothing is run at. *)
+
+val min_cam_turn_deg : float
+(** Minimum turn angle that triggers a right-stick camera steering curve. *)
 
 val presses : float -> Sv_rules.Walk_args.stick_move list -> Wire.command list
 (** The moves turned by this many degrees, as presses. *)

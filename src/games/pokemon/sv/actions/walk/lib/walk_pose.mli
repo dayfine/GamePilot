@@ -15,6 +15,9 @@ val at : t -> Recorded_path.point
 val heading : t -> float
 (** Where the unturned stick runs: the camera's heading and the stick's. *)
 
+val camera : t -> float
+(** Camera yaw delta in degrees from the path's start heading. *)
+
 val place : t -> Recorded_path.place
 (** The walk against its path. *)
 

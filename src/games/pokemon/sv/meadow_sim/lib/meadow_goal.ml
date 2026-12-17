@@ -146,8 +146,8 @@ let run_straight ?keyframe ~leg_spread_deg (run : Run.run)
         match !ended with Goal_walk.Ran_out _ -> Goal_walk.Ran_out at | e -> e)
     (Sv_walk.Dodge_sticks.play_reckoned
        { d with check_interrupt = check }
-       ~gap:run.avoid ?keyframe:gate ~require_keyframe:false ~keyframe_hit
-       ~hazards:c.hazards ~goal_side:c.goal_side ~camera_yaw
+       ~gap:run.avoid ~camera_steer:true ?keyframe:gate ~require_keyframe:false
+       ~keyframe_hit ~hazards:c.hazards ~goal_side:c.goal_side ~camera_yaw
        (leg_moves ~camera_yaw ~turn_deg:c.turn_deg ~hold_ms:c.hold_ms))
 
 (* The spot's pictures looked for, standing, once a reading is from after the
@@ -160,12 +160,12 @@ let half_turn_deg = 180.
 let ms_per_s = 1000.
 
 let advance_pose (cur : Goal_walk.pose) ~hold_ms = function
-  | Goal_walk.Ran_out (Some (along, across)) ->
+  | Goal_walk.Ran_out (Some ((along, across), yaw_delta)) ->
       let h = cur.heading *. Float.pi /. half_turn_deg in
       {
-        cur with
-        x = cur.x +. (along *. sin h) +. (across *. cos h);
+        Goal_walk.x = cur.x +. (along *. sin h) +. (across *. cos h);
         y = cur.y +. (along *. cos h) -. (across *. sin h);
+        heading = R.wrap (cur.heading +. yaw_delta);
       }
   | Goal_walk.Ran_out None ->
       let h = cur.heading *. Float.pi /. half_turn_deg in
