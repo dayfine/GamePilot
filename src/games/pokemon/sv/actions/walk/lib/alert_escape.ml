@@ -1,7 +1,6 @@
 module Mark = Sv_readers.Alert_mark
 
-(* The walking camera's focal length, as Pokemon_dodge's fit. *)
-let focal_px = 1400.
+let focal_px = Sv_rules.Camera_focal.full_hd_px
 let centre_x = 960.
 let half_turn_deg = 180.
 let degrees rad = rad *. half_turn_deg /. Float.pi

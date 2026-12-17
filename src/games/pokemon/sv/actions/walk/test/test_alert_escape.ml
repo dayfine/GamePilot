@@ -45,13 +45,17 @@ let two_frames_far_apart_are_not_a_mark _ =
 
 (* A mark 10 degrees right of the way ahead: left until it is 45 off. *)
 let ahead_on_the_right_turns_left _ =
-  let x = 960. +. (1400. *. tan (10. *. Float.pi /. 180.)) in
+  let x =
+    960. +. (Sv_rules.Camera_focal.full_hd_px *. tan (10. *. Float.pi /. 180.))
+  in
   let t = after [ (0., [ mark_at x ]); (16., [ mark_at x ]) ] in
   assert_bool "fleeing" (Escape.fleeing t ~t_ms:16.);
   assert_that (rounded (turn t ~t_ms:16. ~want:20.)) (deg (-35.))
 
 let ahead_on_the_left_turns_right _ =
-  let x = 960. -. (1400. *. tan (20. *. Float.pi /. 180.)) in
+  let x =
+    960. -. (Sv_rules.Camera_focal.full_hd_px *. tan (20. *. Float.pi /. 180.))
+  in
   let t = after [ (0., [ mark_at x ]); (16., [ mark_at x ]) ] in
   assert_that (rounded (turn t ~t_ms:16.)) (deg 25.)
 
@@ -80,7 +84,9 @@ let at_the_frame's_edge_is_turned_from_a_little _ =
 (* A walk already turned 40 left of a mark 30 right of the view: the mark is 70
    off its way, run past, and no turn back toward it. *)
 let well_to_the_side_is_run_past _ =
-  let x = 960. +. (1400. *. tan (30. *. Float.pi /. 180.)) in
+  let x =
+    960. +. (Sv_rules.Camera_focal.full_hd_px *. tan (30. *. Float.pi /. 180.))
+  in
   let frames = [ (0., [ mark_at x ]); (16., [ mark_at x ]) ] in
   let t = after ~held:(-40.) frames in
   assert_bool "not fleeing" (not (Escape.fleeing t ~t_ms:16.));
@@ -90,7 +96,9 @@ let well_to_the_side_is_run_past _ =
 (* A mark long gone leaves nothing behind: a new one is judged afresh. *)
 let an_old_escape_is_forgotten _ =
   let later = 5000. in
-  let far_x = 960. +. (1400. *. tan (30. *. Float.pi /. 180.)) in
+  let far_x =
+    960. +. (Sv_rules.Camera_focal.full_hd_px *. tan (30. *. Float.pi /. 180.))
+  in
   let t =
     after
       [

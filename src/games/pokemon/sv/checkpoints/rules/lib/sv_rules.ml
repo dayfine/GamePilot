@@ -1,5 +1,7 @@
 module Pose = Engine_rules.Zone_pose
 module Walk_args = Walk_args
+module Camera_focal = Camera_focal
+module Camera_turn = Camera_turn
 module Keyframe_gate = Keyframe_gate
 module Keyframe_steer = Keyframe_steer
 module Goal_route = Goal_route
@@ -33,11 +35,15 @@ let camera_tap_rate : Camera_aim.tap_rate =
 
 type camera_yaw = { standing : float; running : float; dead_ms : float }
 
-(* Far-band phase correlation between frames about 110 ms apart: running taps
-   of 169-353 ms turn 0.073-0.083 deg/ms, the fit through them crossing zero
-   (no dead time); standing hand taps of 117-501 ms 0.054-0.100, and the 200 ms
-   tap's 6 game frames of [camera_tap_rate] 0.085. *)
-let camera_yaw = { standing = 0.085; running = 0.079; dead_ms = 0. }
+(* Full circles (Camera_turn): 0.088 deg/ms. The far-band reads of 0.079
+   running and 0.085 standing took the focal length as 1400 px. *)
+let camera_yaw =
+  {
+    standing = Camera_turn.deg_per_ms;
+    running = Camera_turn.deg_per_ms;
+    dead_ms = 0.;
+  }
+
 let item_beam_landmark = "item_beam"
 let landmark_readers = [ item_beam_landmark ]
 let ends_at _ = None

@@ -6,6 +6,12 @@
 module Walk_args = Walk_args
 (** {!Walk_args}: a walk's legs and end. *)
 
+module Camera_focal = Camera_focal
+(** {!Camera_focal}: the walking camera's focal length. *)
+
+module Camera_turn = Camera_turn
+(** {!Camera_turn}: how far a right-stick press turns the camera. *)
+
 module Keyframe_gate = Keyframe_gate
 (** {!Keyframe_gate}: a place known by key frames, and the fits that say the
     frame is there. *)
@@ -63,8 +69,8 @@ type camera_yaw = {
     right, standing and while the left stick runs. *)
 
 val camera_yaw : camera_yaw
-(** SV's, as measured from frames: 0.079 deg/ms running, the turn proportional
-    to the hold with no dead time; about 0.085 standing. *)
+(** SV's, {!Camera_turn.deg_per_ms} standing and running, from full circles; a
+    short press's loss is {!Camera_turn.short_tap}'s. *)
 
 val item_beam_landmark : string
 (** ["item_beam"]: a landmark's [reader] that is the item beam over a Poké Ball

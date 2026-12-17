@@ -83,22 +83,33 @@ type camera = {
   feet_row : float;
   turn_deg_per_ms : float;
   press_dead_ms : float;
+  tap_spread : float;
 }
 
 let fitted =
   {
-    focal = 1400.;
-    behind = 1.9;
-    pitch_deg = 16.;
+    focal = Sv_rules.Camera_focal.full_hd_px;
+    behind = Sv_walk.Meadow_camera.fit.behind;
+    pitch_deg = Sv_walk.Meadow_camera.fit.pitch_deg;
     feet_row = 870.;
     turn_deg_per_ms = 0.092;
     press_dead_ms = 60.;
+    tap_spread = 0.;
+  }
+
+let measured =
+  {
+    fitted with
+    turn_deg_per_ms = Sv_rules.Camera_turn.deg_per_ms;
+    press_dead_ms = 0.;
+    tap_spread = 0.02;
   }
 
 type t = {
   mutable t_ms : float;
   mutable player : vec;
   mutable camera : float;
+  mutable turn_gain : float;
   mutable moving : float;
   mutable fell : string option;
   mutable wedged_ms : float;
@@ -118,6 +129,7 @@ let make ?(cam = fitted) ?(speed = 1.) ?(camera = 0.)
     t_ms = 0.;
     player = { x = 0.; y = 0. };
     camera;
+    turn_gain = 1.;
     moving = camera;
     fell = None;
     wedged_ms = 0.;
@@ -272,7 +284,7 @@ let move_thing w ~dt_ms thing =
 
 let step w ~left ~right:(rx, _) ~dt_ms =
   w.t_ms <- w.t_ms +. dt_ms;
-  w.camera <- w.camera +. (rx *. w.cam.turn_deg_per_ms *. dt_ms);
+  w.camera <- w.camera +. (rx *. w.cam.turn_deg_per_ms *. w.turn_gain *. dt_ms);
   move_player w ~left ~dt_ms;
   w.trace <- w.player :: w.trace;
   List.iter (move_thing w ~dt_ms) w.things

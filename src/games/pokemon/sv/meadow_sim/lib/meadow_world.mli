@@ -105,18 +105,29 @@ type camera = {
   feet_row : float;
   turn_deg_per_ms : float;
   press_dead_ms : float;
-      (** a running press's first ms that turn the camera nothing: 60 fitted;
-          the console's yaw ({!Sv_rules.camera_yaw}) has none *)
+      (** a press's first ms that turn the camera nothing, on top of a short
+          tap's loss ({!Sv_rules.Camera_turn.turned_ms}): none measured *)
+  tap_spread : float;
+      (** each press turns its rate times [1 + tap_spread * N(0, 1)] *)
 }
 (** The game's camera: its fit, and how fast the right stick turns it. *)
 
 val fitted : camera
-(** The camera the walk was fitted to. *)
+(** The camera the meadow bars' recordings were fitted to:
+    {!Sv_walk.Meadow_camera}'s geometry, turning 0.092 deg/ms after 60 ms a
+    press (and a short tap's loss), exactly. *)
+
+val measured : camera
+(** The camera as measured: [fitted]'s geometry, turning
+    {!Sv_rules.Camera_turn.deg_per_ms} with no dead time but a short tap's loss,
+    each press 2% off at random: the closed circles' tap totals spread 0.6% over
+    8 to 14 taps. *)
 
 type t = {
   mutable t_ms : float;
   mutable player : vec;
   mutable camera : float;  (** heading *)
+  mutable turn_gain : float;  (** the press under way's rate, times the rate *)
   mutable moving : float;  (** heading the player last ran *)
   mutable fell : string option;
   mutable wedged_ms : float;

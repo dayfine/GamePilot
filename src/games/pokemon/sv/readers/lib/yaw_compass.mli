@@ -17,9 +17,9 @@ type config = {
 (** The camera and the limits a frame's reading must meet to count. *)
 
 val default_config : config
-(** Focal 1400 px on the 1920 px picture, response at least 0.5, at most 0.08
-    picture widths (about 6 degrees) a frame: twice a 90 degree/s turn at 30
-    frames a second. *)
+(** Focal {!Sv_rules.Camera_focal.full_hd_px} on the 1920 px picture, response
+    at least 0.5, at most 0.08 picture widths (about 6 degrees) a frame: twice a
+    90 degree/s turn at 30 frames a second. *)
 
 (** What one frame did to the compass. *)
 type step =

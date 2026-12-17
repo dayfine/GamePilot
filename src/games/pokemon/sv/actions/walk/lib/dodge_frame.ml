@@ -115,7 +115,7 @@ let fled_from (state : state) ~t_ms pokemon =
    above the ground: it is taken to be along the mark's bearing, [curious_s] of
    running away. The bearing is the walking camera's, as Meadow_camera's fit. *)
 let curious_s = 1.
-let focal_px = 1400.
+let focal_px = Sv_rules.Camera_focal.full_hd_px
 let centre_x = 960.
 
 let curious_place mark : Pokemon_dodge.pokemon =

@@ -48,10 +48,10 @@ let test_holds _ =
 
 let test_yaw _ =
   (* 99.48-1 at the spot: the frame's centre 142 px left in the near reference
-     at 640 wide, about 21 degrees left. *)
+     at 640 wide, about 19 degrees left at the focal of 420 px. *)
   assert_that
     (G.yaw_deg (hit 49 ~dx:(-0.22133)))
-    (float_equal ~epsilon:0.2 (-21.1))
+    (float_equal ~epsilon:0.2 (-18.6))
 
 let test_streak _ =
   let s = G.step gate G.no_streak at_spot in
@@ -264,7 +264,7 @@ let test_pose_holds _ =
     (equal_to "ok")
 
 let test_pose_off _ =
-  (* Facing 40 degrees right of the far reference: off, and the failure says
+  (* Facing 36 degrees right of the far reference: off, and the failure says
      by how much. *)
   let steps, _ =
     pose_steps
@@ -275,7 +275,7 @@ let test_pose_off _ =
   | Error c ->
       assert_that c.code (equal_to "keyframe_pose_off");
       assert_bool c.detail
-        (List.exists (fun w -> w = "39.9") (String.split_on_char ' ' c.detail))
+        (List.exists (fun w -> w = "36.2") (String.split_on_char ' ' c.detail))
   | Ok () -> assert_failure "a pose off its window passed"
 
 let () =

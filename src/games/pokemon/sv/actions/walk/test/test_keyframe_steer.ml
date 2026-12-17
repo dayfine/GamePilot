@@ -214,7 +214,7 @@ let test_walk_taps_back _ =
   match List.rev !taps with
   | (_, x, ms) :: _ ->
       assert_that x (float_equal (-1.));
-      assert_that ms (equal_to 118)
+      assert_that ms (equal_to ~printer:string_of_int 106)
   | [] -> assert_failure "no steering tap"
 
 (* A replay's readings: each line's fits from its time on, less the gate's two. *)
@@ -266,13 +266,16 @@ let test_replay_good_run_holds _ =
 let test_replay_failed_run_corrected _ =
   (* 99.55-6 read the door-lawn picture at -1.3 degrees for its first 6.6 s,
      18.7 right of 99.47-2: its first tap was lost, the camera never turned.
-     The walk taps the camera left about 118 ms (half of 18.7 degrees) at its
+     The walk taps the camera left about 106 ms (half of 18.7 degrees at 0.088
+     deg/ms) at its
      first reading in the window. *)
   match first_taps "99.55-6" 8600 with
   | (at, x, ms) :: _ ->
       assert_bool "once the recording's own tap is read" (at <= 2000.);
       assert_that x (float_equal (-1.));
-      assert_bool "about 9.3 degrees" (ms >= 113 && ms <= 123)
+      assert_bool
+        (Printf.sprintf "about 9.3 degrees: %d ms" ms)
+        (ms >= 101 && ms <= 112)
   | [] -> assert_failure "no steering tap"
 
 (* Run 99.56-1 on console A swung the heading about 20 degrees either way:

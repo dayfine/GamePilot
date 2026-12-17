@@ -10,10 +10,7 @@ type reference = {
 type t = { references : reference list; frames : int }
 type hit = { inliers : int; dx : float; dy : float; scale : float; rot : float }
 
-(* The focal length measured on Area Zero frames: 367 px at 640 wide. *)
-let focal_px = 367.
-let study_width_px = 640.
-let focal_widths = focal_px /. study_width_px
+let focal_widths = Camera_focal.widths
 let half_turn_deg = 180.
 let degrees_per_radian = half_turn_deg /. Float.pi
 let yaw_deg h = atan (h.dx /. focal_widths) *. degrees_per_radian

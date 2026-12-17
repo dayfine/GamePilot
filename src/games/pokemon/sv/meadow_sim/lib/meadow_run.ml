@@ -149,11 +149,15 @@ let rec frames r ~turn ~left ~right ms =
           Some (Dodge_sticks.Turn r.world.t_ms)
         else frames r ~turn ~left ~right (ms -. dt)
 
-(* A press: the camera answers the right stick after a short dead time. *)
+(* A press: the camera answers the right stick after its dead time and a short
+   tap's loss, each press at a rate a little off the measured one. *)
 let press r ~turn ~left ~right ms =
   if right = (0., 0.) then frames r ~turn ~left ~right ms
   else
-    let dead = Float.min r.world.cam.press_dead_ms ms in
+    let w = r.world in
+    let lost = ms -. Sv_rules.Camera_turn.turned_ms ms in
+    let dead = Float.min (w.cam.press_dead_ms +. lost) ms in
+    w.turn_gain <- 1. +. Meadow_noise.normal w.rng w.cam.tap_spread;
     match frames r ~turn ~left ~right:(0., 0.) dead with
     | Some stop -> Some stop
     | None -> frames r ~turn ~left ~right (ms -. dead)
@@ -324,9 +328,18 @@ let wait r ms = idle r ~right:(0., 0.) ms
 let read_fresh = read_fresh
 
 let turn r ~deg =
-  idle r
-    ~right:(Float.copy_sign 1. deg, 0.)
-    (Float.abs deg /. r.world.cam.turn_deg_per_ms)
+  let hold =
+    Float.round
+      (Sv_rules.Camera_turn.hold_ms
+         ~rate_deg_per_ms:Sv_rules.camera_yaw.standing deg)
+  in
+  if hold > 0. then
+    ignore
+      (press r
+         ~turn:(fun ~t_ms:_ _ -> false)
+         ~left:(0., 0.)
+         ~right:(Float.copy_sign 1. deg, 0.)
+         hold)
 
 let camera_dead_ms = camera_dead_ms
 

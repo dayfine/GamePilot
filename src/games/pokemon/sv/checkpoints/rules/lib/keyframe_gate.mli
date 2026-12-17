@@ -33,8 +33,7 @@ type hit = {
 (** One reference's fit on one frame, as [core.keyframe_match@1] reports it. *)
 
 val focal_widths : float
-(** The game camera's focal length in picture widths: 367 px at 640 wide,
-    measured on Area Zero frames. *)
+(** The game camera's focal length in picture widths, {!Camera_focal.widths}. *)
 
 val yaw_deg : hit -> float
 (** [atan (dx / focal)] in degrees: positive when the frame's centre lands right

@@ -150,7 +150,9 @@ let min_tap_ms = 40
 let max_tap_ms = 450
 
 let tap_ms ~rate_deg_per_ms deg =
-  let ms = int_of_float (Float.round (Float.abs deg /. rate_deg_per_ms)) in
+  let ms =
+    int_of_float (Float.round (Camera_turn.hold_ms ~rate_deg_per_ms deg))
+  in
   max min_tap_ms (min max_tap_ms ms)
 
 let off_text t c =

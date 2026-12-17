@@ -5,7 +5,13 @@ module Goal_walk = Sv_walk.Goal_walk
 
 type landmark = { mark : R.landmark; truth : World.vec }
 
-let half_view_deg = 34.
+let half_view_deg =
+  Meadow_geometry.degrees (atan (0.5 /. Sv_rules.Camera_focal.widths))
+
+(* Each straight's heading off the plane's bearing, degrees: the plane's scale
+   (1.15 from the door heading) fits 99.47's sticks from 1.12 to 1.18, 2
+   degrees on its 60-degree legs. *)
+let leg_spread_deg = 2.
 
 (* A picture missed one look in ten; its bearing off by a degree or so. *)
 let miss = 0.1
@@ -46,8 +52,10 @@ let forward hold_ms : Sv_rules.Walk_args.stick_move =
 
 (* The dodge's straight, a fled battle ending it at once; with [keyframe] the
    walk in to the spot, stopped once its gate holds. *)
-let run_straight ?keyframe (run : Run.run) ~hold_ms =
+let run_straight ?keyframe ~leg_spread_deg (run : Run.run) ~hold_ms =
   let w = run.world and d = Run.dodge_steps run in
+  if Option.is_none keyframe then
+    w.camera <- w.camera +. Meadow_noise.normal w.rng leg_spread_deg;
   Run.hold_probe run keyframe;
   let start = w.t_ms and ended = ref Goal_walk.Ran_out in
   let check () =
@@ -72,7 +80,8 @@ let fresh_hits (run : Run.run) gate () =
   Run.wait run Sv_rules.Keyframe_steer.reading_lag_ms;
   Run.read_fresh run gate
 
-let walk_in run ~hold_ms = Result.map ignore (run_straight run ~hold_ms)
+let walk_in run ~hold_ms =
+  Result.map ignore (run_straight ~leg_spread_deg:0. run ~hold_ms)
 
 let approach_steps run (a : R.approach) : Sv_walk.Goal_approach.game_steps =
   let look = { Sv_rules.Keyframe_gate.references = a.look; frames = 1 } in
@@ -91,10 +100,11 @@ let approach (run : Run.run) (goal : R.t) () =
       Sv_walk.Goal_approach.run (approach_steps run a) a
   | _ -> Ok ()
 
-let steps (run : Run.run) ~landmarks goal : Goal_walk.game_steps =
+let steps (run : Run.run) ~leg_spread_deg ~landmarks goal : Goal_walk.game_steps
+    =
   {
     turn_camera = Run.turn run;
-    run_straight = run_straight run;
+    run_straight = run_straight ~leg_spread_deg run;
     fix_place =
       (fun ~prior ~radius ->
         Sv_walk.Landmark_fix.look_round
@@ -105,10 +115,11 @@ let steps (run : Run.run) ~landmarks goal : Goal_walk.game_steps =
     log = ignore;
   }
 
-let play world ~avoid ?pushed ?pictures ~landmarks goal =
+let play world ~avoid ?pushed ?pictures ?(leg_spread_deg = leg_spread_deg)
+    ~landmarks goal =
   let run = Run.start world ~avoid ~fled_camera:true ?pushed ?pictures () in
   let failure =
-    match Goal_walk.run (steps run ~landmarks goal) goal with
+    match Goal_walk.run (steps run ~leg_spread_deg ~landmarks goal) goal with
     | Ok _ -> None
     | Error c -> Some (c.code ^ " " ^ c.detail)
   in

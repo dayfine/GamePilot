@@ -21,5 +21,8 @@ val blob :
   Random.State.t -> t -> Wire.Blob_find.blob -> Wire.Blob_find.blob option
 (** One clean blob as the noisy reader reads it; none when it is missed. *)
 
+val normal : Random.State.t -> float -> float
+(** A normal draw of this spread around 0; 0 with no draw for a spread of 0. *)
+
 val stray : Random.State.t -> t -> Wire.Blob_find.blob option
 (** A blob read on the grass where nothing stands, now and then. *)

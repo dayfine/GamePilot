@@ -94,9 +94,9 @@ let test_shift_is_yaw _ =
       (fun (r : Far_band.reading) -> r.yaw_deg)
       (Far_band.measure ~reference ~current:(moved reference dx))
   in
-  (* 10 band px are 120 game px: atan (120 / 1400) is 4.9 degrees. *)
-  assert_that (yaw 10) (is_some_and (float_equal ~epsilon:0.3 (-4.9)));
-  assert_that (yaw (-20)) (is_some_and (float_equal ~epsilon:0.3 9.7));
+  (* 10 band px are 120 game px: atan (120 / 1260) is 5.4 degrees. *)
+  assert_that (yaw 10) (is_some_and (float_equal ~epsilon:0.3 (-5.4)));
+  assert_that (yaw (-20)) (is_some_and (float_equal ~epsilon:0.3 10.8));
   assert_that (yaw 0) (is_some_and (float_equal ~epsilon:0.1 0.))
 
 let test_wrong_size _ =

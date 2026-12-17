@@ -42,7 +42,7 @@ let memory =
   }
 
 (* The camera's errors. One pixel row of the feet is [range²/px_range] of
-   range (focal 1400 px, the camera about 1.07 s above the ground); the
+   range (focal {!Sv_rules.Camera_focal}, the camera about 1.07 s above the ground); the
    reader's rows are off by about [feet_px], its columns by [side_px]. Range
    is from the camera, [behind] the player. *)
 type camera = {
@@ -59,7 +59,7 @@ let camera =
     px_range = 1500.;
     feet_px = 5.;
     side_px = 3.;
-    focal_px = 1400.;
+    focal_px = Sv_rules.Camera_focal.full_hd_px;
     behind = 1.9;
     least_side = 0.05;
   }

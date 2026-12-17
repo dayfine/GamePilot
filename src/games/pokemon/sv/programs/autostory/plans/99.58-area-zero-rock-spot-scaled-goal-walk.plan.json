@@ -1,0 +1,215 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-16), not part of the story order: 99.57 on area-zero-station-1-to-2-scaled.plane.json, whose bearings from the door heading are 1.15 times the old plane's (full-circle camera scale). Goal walk to the rock spot at (-26.0, 19.2) through terrace-lawn, slab-low-end, past-slab, at-rim-boulder and big-tree-gap, dodging; after a fled battle it fixes its place from landmark bearings and heads for the next route point. Never saved."
+  },
+  "checkpoint": {
+    "id": "99.58-area-zero-rock-spot-scaled-goal-walk",
+    "title": "Area Zero probe (Scarlet): 99.57's goal walk to the rock spot on the scaled plane (bearings x1.15), its place fixed from landmarks after a battle",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, -1.0, 0.0, 0.0, 3200]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "pitch_low",
+        "kind": "walk",
+        "why": "Standing: camera to its top, then down 580 ms, so the horizon sits in the top fifth and the ground ahead fills the view.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 1500],
+            [0.0, 0.0, 0.0, -1.0, 580]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "to_rock_spot",
+        "kind": "walk",
+        "why": "Steered to the rock spot's point on the scaled plane (area-zero-station-1-to-2-scaled: the 2026-12-16 calibration with every bearing from the door heading times 1.15, from right-stick full circles; 99.47's sticks pass within 0.6 s of the spot on it) through terrace-lawn, slab-low-end, past-slab, at-rim-boulder and big-tree-gap, as the user's drive went: past the slab on its left, north of the chasm rim, by the rim boulder and the big tree's gap. A fled battle fixes the place from the landmarks' bearings and heads for the next route point. Within 1 s of the point the spot's pictures take over; 99.56's end key frames stop the walk in.",
+        "args": {
+          "by": "on_foot",
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "goal": {
+            "plane": "area-zero-station-1-to-2-scaled",
+            "from": [0, 0],
+            "from_heading": 0,
+            "via": [
+              [-1.71, 8.53],
+              [-4.28, 11.4],
+              [-9.46, 13.65],
+              [-13.84, 13.37],
+              [-18.9, 19.7]
+            ],
+            "to": [-26.0, 19.2],
+            "within": 1.0,
+            "landmarks": [
+              {
+                "id": "big-tree",
+                "at": [-24.46, 16.94],
+                "error": 0.8,
+                "at_deg": 0,
+                "image": "area-zero-station-2-big-tree.png",
+                "min_inliers": 15
+              },
+              {
+                "id": "ledge-tree",
+                "at": [-45.2, 19.06],
+                "error": 6.0,
+                "at_deg": 0,
+                "image": "area-zero-ledge-top-tree.png",
+                "min_inliers": 15
+              },
+              {
+                "id": "stone-arch",
+                "at": [-65.77, 7.1],
+                "error": 5.9,
+                "at_deg": 0,
+                "image": "area-zero-rock-spot-arch-pillar.png",
+                "min_inliers": 15
+              },
+              {
+                "id": "tall-waterfall",
+                "at": [-65.38, 8.94],
+                "error": 6.5,
+                "at_deg": 0,
+                "image": "area-zero-arch-pillar-waterfall.png",
+                "min_inliers": 15
+              }
+            ],
+            "approach": {
+              "look": [
+                {
+                  "image": "area-zero-rock-spot-ref-near.png",
+                  "min_inliers": 35,
+                  "scale": [0.9, 1.35],
+                  "yaw_deg": [-30, -12]
+                },
+                {
+                  "image": "area-zero-rock-spot-ref-far.png",
+                  "min_inliers": 25,
+                  "scale": [0.85, 1.2],
+                  "yaw_deg": [-5, 20]
+                },
+                {
+                  "image": "area-zero-rock-spot-approach-1s.png",
+                  "min_inliers": 30
+                },
+                {
+                  "image": "area-zero-rock-spot-approach-4s.png",
+                  "min_inliers": 30
+                }
+              ],
+              "keyframe": {
+                "references": [
+                  {
+                    "image": "area-zero-rock-spot-ref-near.png",
+                    "min_inliers": 40
+                  },
+                  {
+                    "image": "area-zero-rock-spot-ref-far.png",
+                    "min_inliers": 30,
+                    "scale": [0.85, 1.15]
+                  }
+                ],
+                "frames": 2
+              },
+              "walk_in_ms": 4000
+            }
+          }
+        }
+      },
+      {
+        "id": "settle_at_rock_spot",
+        "kind": "walk",
+        "why": "Standing 2.5 s with the battle watch on, so a wild battle that starts as the walk ends (99.47 f1: a Girafarig herd) is fled before the camera is squared.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 0.0, 2500]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "rock_spot_pose",
+        "kind": "keyframe_pose",
+        "why": "Standing at the stop: the frame matched to the same key frames, its heading against each. 99.48-1 at the spot read the near frame 21 degrees left (scale 1.08-1.22) and the far one 9-11 degrees right (scale 1.07-1.10); the walk fails here, naming the fits, rather than square the arch from the wrong place.",
+        "args": {
+          "references": [
+            {
+              "image": "area-zero-rock-spot-ref-near.png",
+              "min_inliers": 35,
+              "scale": [0.9, 1.35],
+              "yaw_deg": [-30, -12]
+            },
+            {
+              "image": "area-zero-rock-spot-ref-far.png",
+              "min_inliers": 25,
+              "scale": [0.9, 1.2],
+              "yaw_deg": [-5, 20]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

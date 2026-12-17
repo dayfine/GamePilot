@@ -7,8 +7,17 @@ type fit = {
   feet_row : float;  (** the player's feet's row *)
 }
 
-(* Fitted to tracks of Pokémon the player ran at. *)
-let fit = { focal_px = 1400.; behind = 1.9; pitch_deg = 16.; feet_row = 870. }
+(* Fitted to tracks of Pokémon the player ran at (behind 1.9, pitch 16 at
+   focal 1400); refitted at the measured focal to the same ranges, the feet's
+   row kept, within 0.1 s. *)
+let fit =
+  {
+    focal_px = Sv_rules.Camera_focal.full_hd_px;
+    behind = 1.63;
+    pitch_deg = 15.9;
+    feet_row = 870.;
+  }
+
 let centre_x = 960.
 let centre_y = 540.
 let half_turn_deg = 180.

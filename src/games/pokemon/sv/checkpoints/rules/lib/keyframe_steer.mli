@@ -103,7 +103,8 @@ val nearest : t -> at_ms:float -> int
 
 val tap_ms : rate_deg_per_ms:float -> float -> int
 (** The right-stick hold that turns the camera by this many degrees at the rate,
-    at least 40 ms and at most 450 ms. *)
+    a short tap's loss made up ({!Camera_turn.hold_ms}), at least 40 ms and at
+    most 450 ms. *)
 
 val off_text : t -> correction -> string
 (** The waypoint and how far off it reads, for the log. *)

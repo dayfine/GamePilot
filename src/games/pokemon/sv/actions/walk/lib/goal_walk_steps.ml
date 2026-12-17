@@ -14,7 +14,10 @@ let forward hold_ms : Sv_rules.Walk_args.stick_move =
 
 let turn_camera steps ~deg =
   let hold_ms =
-    int_of_float (Float.round (Float.abs deg /. Sv_rules.camera_yaw.standing))
+    int_of_float
+      (Float.round
+         (Sv_rules.Camera_turn.hold_ms
+            ~rate_deg_per_ms:Sv_rules.camera_yaw.standing deg))
   in
   if hold_ms > 0 then
     W.turn_camera steps ~x:(if deg > 0. then 1. else -1.) ~hold_ms

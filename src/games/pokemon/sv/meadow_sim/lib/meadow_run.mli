@@ -88,7 +88,9 @@ val wait : run -> float -> unit
 (** Stand this many ms. *)
 
 val turn : run -> deg:float -> unit
-(** The camera turned this many degrees right, standing. *)
+(** The press the walk sends to turn the camera this many degrees right,
+    standing ({!Sv_rules.Camera_turn.hold_ms} at the walk's rate), as the
+    world's camera answers it. *)
 
 val camera_dead_ms : float
 (** A press's first ms that turn the camera nothing. *)
