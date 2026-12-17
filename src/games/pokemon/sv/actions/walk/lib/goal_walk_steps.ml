@@ -89,6 +89,23 @@ let bearing ((l : R.landmark), (h : G.hit)) : Landmark_fix.sighting option =
         range_s;
       }
 
+let pitch_top_ms = 1200
+let pitch_down_ms = 620
+let pitch_settle_ms = 200
+
+(* Reset camera pitch to the walking horizon (without changing yaw) after a
+   wild battle, which can leave the camera pointing straight down at the grass. *)
+let level_pitch steps =
+  match (Wire.stick 0. 1., Wire.stick 0. (-1.)) with
+  | Ok up, Ok down ->
+      steps.W.submit
+        [
+          Wire.press ~right_stick:up ~hold_ms:pitch_top_ms ~cooldown_ms:100 [];
+          Wire.press ~right_stick:down ~hold_ms:pitch_down_ms
+            ~cooldown_ms:pitch_settle_ms [];
+        ]
+  | _ -> ()
+
 let flee_if_battling ?fled steps ~name ~by ~wild =
   if (steps.W.read_screen ()).overworld then ()
   else
@@ -97,7 +114,9 @@ let flee_if_battling ?fled steps ~name ~by ~wild =
     match
       Walk_wild_battle.check_interrupt battle ~wild ~ride ~expect_talk:false ()
     with
-    | Ok Map_walk.Battle_over -> Option.iter (fun r -> r := true) fled
+    | Ok Map_walk.Battle_over ->
+        level_pitch steps;
+        Option.iter (fun r -> r := true) fled
     | _ -> ()
 
 (* The landmarks whose pictures hold, each at its bearing right of the
@@ -122,14 +141,15 @@ let read_landmarks steps ~name ~by ~wild (g : R.t) () =
 
 let fix_place steps ~name ~by ~wild (g : R.t) ~heading_prior ~prior ~radius =
   if g.landmarks = [] then None
-  else
+  else (
+    if Option.is_none heading_prior then level_pitch steps;
     Landmark_fix.look_round ?heading_prior
       {
         turn = turn_camera steps;
         read = read_landmarks steps ~name ~by ~wild g;
         log = W.log steps ~name;
       }
-      ~prior ~radius
+      ~prior ~radius)
 
 let advance_pose (cur : Goal_walk.pose) ~hold_ms = function
   | Goal_walk.Ran_out (Some (along, across)) ->
