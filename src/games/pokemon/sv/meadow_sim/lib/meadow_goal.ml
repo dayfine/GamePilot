@@ -83,7 +83,8 @@ let fresh_hits (run : Run.run) gate () =
 let walk_in run ~hold_ms =
   Result.map ignore (run_straight ~leg_spread_deg:0. run ~hold_ms)
 
-let approach_steps run (a : R.approach) : Sv_walk.Goal_approach.game_steps =
+let approach_steps ~log run (a : R.approach) : Sv_walk.Goal_approach.game_steps
+    =
   let look = { Sv_rules.Keyframe_gate.references = a.look; frames = 1 } in
   {
     read_hits = fresh_hits run look;
@@ -91,35 +92,38 @@ let approach_steps run (a : R.approach) : Sv_walk.Goal_approach.game_steps =
     turn = Run.turn run;
     walk_in = walk_in run;
     failed;
-    log = ignore;
+    log;
   }
 
-let approach (run : Run.run) (goal : R.t) () =
+let approach ~log (run : Run.run) (goal : R.t) () =
   match goal.approach with
   | Some a when run.pictures <> [] ->
-      Sv_walk.Goal_approach.run (approach_steps run a) a
+      Sv_walk.Goal_approach.run (approach_steps ~log run a) a
   | _ -> Ok ()
 
-let steps (run : Run.run) ~leg_spread_deg ~landmarks goal : Goal_walk.game_steps
-    =
+let steps ~log (run : Run.run) ~leg_spread_deg ~landmarks goal :
+    Goal_walk.game_steps =
   {
     turn_camera = Run.turn run;
     run_straight = run_straight ~leg_spread_deg run;
     fix_place =
       (fun ~prior ~radius ->
         Sv_walk.Landmark_fix.look_round
-          { turn = Run.turn run; read = read run.world landmarks; log = ignore }
+          { turn = Run.turn run; read = read run.world landmarks; log }
           ~prior ~radius);
-    approach = approach run goal;
+    approach = approach ~log run goal;
     failed;
-    log = ignore;
+    log;
   }
 
 let play world ~avoid ?pushed ?pictures ?(leg_spread_deg = leg_spread_deg)
-    ~landmarks goal =
+    ?(log = ignore) ~landmarks goal =
   let run = Run.start world ~avoid ~fled_camera:true ?pushed ?pictures () in
+  let log line = log (world, line) in
   let failure =
-    match Goal_walk.run (steps run ~leg_spread_deg ~landmarks goal) goal with
+    match
+      Goal_walk.run (steps ~log run ~leg_spread_deg ~landmarks goal) goal
+    with
     | Ok _ -> None
     | Error c -> Some (c.code ^ " " ^ c.detail)
   in

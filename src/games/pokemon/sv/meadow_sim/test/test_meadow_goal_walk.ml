@@ -16,6 +16,7 @@ module World = Sv_meadow_sim.Meadow_world
 module Run = Sv_meadow_sim.Meadow_run
 module Scene = Sv_meadow_sim.Meadow_scene
 module Goal = Sv_meadow_sim.Meadow_goal
+module G = Sv_meadow_sim.Meadow_geometry
 module R = Sv_rules.Goal_route
 
 let plane_json =
@@ -111,9 +112,11 @@ let truth rng (l : R.landmark) =
       };
   }
 
-let world ?(ambush = false) (g : R.t) seed =
+let world ?(ambush = false) ?(extra = []) (g : R.t) seed =
   let rng = Random.State.make [| seed; 9957 |] in
   let things =
+    extra
+    @
     if ambush then
       [
         World.thing "ambusher" Herd { x = 1000.; y = 1000. } ~unseen_beyond:0.
@@ -143,9 +146,51 @@ let pictures =
       (Sv_walk.Recorded_path.camera_turn replay.moves ~from_ms:0.
          ~to_ms:(float_of_int (Sv_walk.Timed_sticks.total_ms replay.moves)))
 
-let goal_play ?(label = "") ?(ambush = false) ?(pictures = pictures) g seed =
-  let w, landmarks = world ~ambush g seed in
-  let o = Goal.play w ~avoid:true ~pushed:ambush ~pictures ~landmarks g in
+(* With GOAL_TRACE=<file>, each goal walk's outcome and path (every 200 ms) as
+   a JSON line, for dev/sv/goal_walk_diag.py to sort and draw. *)
+let trace_file = Sys.getenv_opt "GOAL_TRACE"
+let trace_every = 4
+
+let trace_json ~label ~ambush seed (o : Run.outcome) =
+  let pt (p : World.vec) = `List [ `Float p.x; `Float p.y ] in
+  `Assoc
+    [
+      ("label", `String label);
+      ("seed", `Int seed);
+      ("ambush", `Bool ambush);
+      ("ended", pt o.ended);
+      ("wedged_ms", `Float o.wedged_ms);
+      ("fell", Option.fold ~none:`Null ~some:(fun s -> `String s) o.fell);
+      ("failure", Option.fold ~none:`Null ~some:(fun s -> `String s) o.failure);
+      ( "battles",
+        `List (List.map (fun (b : Run.battle) -> `Float b.at_ms) o.battles) );
+      ( "trace",
+        `List
+          (List.map pt
+             (List.filteri (fun i _ -> i mod trace_every = 0) o.trace)) );
+    ]
+
+let write_trace ~label ~ambush seed o =
+  Option.iter
+    (fun file ->
+      let oc = open_out_gen [ Open_append; Open_creat; Open_text ] 0o644 file in
+      output_string oc
+        (Yojson.Basic.to_string (trace_json ~label ~ambush seed o) ^ "\n");
+      close_out oc)
+    trace_file
+
+(* With GOAL_LOG, the walk's log lines, the true place and camera in brackets. *)
+let log =
+  if Sys.getenv_opt "GOAL_LOG" = None then ignore
+  else fun ((w : World.t), line) ->
+    Printf.printf "    [%.1f (%.2f,%.2f) cam %.0f] %s\n" (w.t_ms /. 1000.)
+      w.player.x w.player.y w.camera line
+
+let goal_play ?(label = "") ?(ambush = false) ?extra ?(pictures = pictures) g
+    seed =
+  let w, landmarks = world ~ambush ?extra g seed in
+  let o = Goal.play w ~avoid:true ~pushed:ambush ~pictures ~log ~landmarks g in
+  write_trace ~label ~ambush seed o;
   if debug then
     Printf.printf
       "  %s seed %d: ended (%.1f, %.1f) %.1f s off, wedged %.1f s, fell %s, \
@@ -183,10 +228,56 @@ let sticks_pass seed =
       (closest o) o.ended.x o.ended.y;
   Option.is_none o.fell && closest o <= near
 
-(* 99.57 run 1 pressed into the rock face left of the big tree. *)
-let run1_wedged seed =
-  let o = goal_play ~label:"run1" ~pictures:[] g99_57_run1 seed in
-  o.wedged_ms >= 1000. && not (arrived o)
+(* 99.57 run 1's last straight (past-slab to the spot, 18.5 s) met a Pokémon
+   that noticed the walk 12.2 s in: the walk ran from it at 60 to 90 degrees
+   right, stood 2.3 s right of its line, and came back over the last 5 s
+   (story.log). The same Pokémon, as test_meadow_charger_return places run 3's:
+   1.5 s ahead and 1.3 s left of where the walk is then, facing it. Run 1's
+   first three straights are 18.4 s of running. *)
+let run1_noticed_s = 18.4 +. 12.2
+
+let along_trace (trace : World.vec list) s =
+  let rec go ran = function
+    | a :: (b :: _ as rest) ->
+        let ran = ran +. World.distance a b in
+        if ran >= s then Some (a, b) else go ran rest
+    | _ -> None
+  in
+  go 0. trace
+
+let run1_charger seed =
+  let quiet = goal_play ~pictures:[] g99_57_run1 seed in
+  match along_trace quiet.trace run1_noticed_s with
+  | None -> []
+  | Some (a, b) ->
+      let h = G.heading_of (G.sub b a) in
+      let at =
+        G.(add a (add (scale 1.5 (dir h)) (scale 1.3 (dir (h -. 90.)))))
+      in
+      [
+        World.thing "run-1-charger" Herd at
+          ~facing:(G.heading_of (G.sub a at))
+          ~notice:
+            {
+              range = 2.0;
+              half_cone = 35.;
+              around = 1.0;
+              charge_speed = 1.0;
+              charge_ms = 1500.;
+            };
+      ]
+
+(* 99.57 run 1 pressed into the rock face left of the big tree for 6 s or
+   more. *)
+let run1_wedge seed =
+  let o =
+    goal_play ~label:"run1" ~extra:(run1_charger seed) ~pictures:[] g99_57_run1
+      seed
+  in
+  if arrived o then 0. else o.wedged_ms
+
+(* The console's wedge: 6 s or more. *)
+let console_wedge_ms = 6000.
 
 (* 99.57 run 4 ended about 5 s right of the spot. *)
 let run4_right seed =
@@ -194,10 +285,18 @@ let run4_right seed =
   right_of_gap_line o.ended >= near
 
 let test_fidelity _ =
+  let wedges = List.init seeds run1_wedge in
+  let wedged least = List.length (List.filter (fun w -> w >= least) wedges) in
+  Printf.printf
+    "fidelity: 99.57-1 with its flee detour wedged >= %.0f s %d/%d (median \
+     %.1f s)\n"
+    (console_wedge_ms /. 1000.)
+    (wedged console_wedge_ms) seeds
+    (List.nth (List.sort compare wedges) (seeds / 2) /. 1000.);
   let rows =
     [
       ("99.47 sticks pass the spot", count sticks_pass);
-      ("99.57-1 wedged on rock", count run1_wedged);
+      ("99.57-1 wedged on rock", wedged 1000.);
       ("99.57-4 ends right of the spot", count run4_right);
     ]
   in
@@ -209,7 +308,8 @@ let test_fidelity _ =
       assert_bool (Printf.sprintf "%s: %d/%d" name n seeds) (n > most))
     rows
 
-let goal_arrives ~ambush g seed = arrived (goal_play ~ambush g seed)
+let goal_arrives ?label ~ambush g seed =
+  arrived (goal_play ?label ~ambush g seed)
 
 let replay_arrives ~ambush seed =
   let w, _ = world ~ambush g99_58 seed in
@@ -220,10 +320,10 @@ let replay_arrives ~ambush seed =
 let goal_bar = 45
 
 let test_goal_vs_replay _ =
-  let old0 = count (goal_arrives ~ambush:false g99_57)
-  and old = count (goal_arrives ~ambush:true g99_57)
-  and g0 = count (goal_arrives ~ambush:false g99_58)
-  and g = count (goal_arrives ~ambush:true g99_58)
+  let old0 = count (goal_arrives ~label:"99.57" ~ambush:false g99_57)
+  and old = count (goal_arrives ~label:"99.57" ~ambush:true g99_57)
+  and g0 = count (goal_arrives ~label:"99.58" ~ambush:false g99_58)
+  and g = count (goal_arrives ~label:"99.58" ~ambush:true g99_58)
   and r = count (replay_arrives ~ambush:true) in
   Printf.printf
     "rock spot within %.1f s of %d: no battle 99.57 %d 99.58 %d | battle push \

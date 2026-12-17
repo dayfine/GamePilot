@@ -114,13 +114,16 @@ and recheck steps g w =
       walk_to steps g { w with pose } [ g.goal ]
   | None -> Ok w
 
+(* Every walk checks its place at the goal, battle or not: over 99.58's 38 s
+   the straights' heading errors leave the walk 1.5 to 3 s off the spot in the
+   meadow sim (12 of 50 seeds), past what the spot's pictures bring in. *)
 let run steps (g : R.t) =
   let start =
     {
       pose = { x = g.from.x; y = g.from.y; heading = g.from_heading };
       spent_ms = 0.;
       battles = 0;
-      doubt = false;
+      doubt = true;
     }
   in
   let* w = walk_to steps g start (g.via @ [ g.goal ]) in

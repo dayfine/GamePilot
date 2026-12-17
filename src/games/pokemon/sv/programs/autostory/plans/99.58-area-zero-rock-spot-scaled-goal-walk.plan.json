@@ -132,6 +132,14 @@
                 "at_deg": 0,
                 "image": "area-zero-arch-pillar-waterfall.png",
                 "min_inliers": 15
+              },
+              {
+                "id": "item-beam",
+                "at": [-26.82, 19.18],
+                "error": 1.7,
+                "at_deg": 0,
+                "image": "area-zero-rock-spot-rock-beam.png",
+                "min_inliers": 15
               }
             ],
             "approach": {

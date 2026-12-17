@@ -29,13 +29,14 @@ val play :
   ?pushed:bool ->
   ?pictures:Meadow_keyframe.picture list ->
   ?leg_spread_deg:float ->
+  ?log:(Meadow_world.t * string -> unit) ->
   landmarks:landmark list ->
   Sv_rules.Goal_route.t ->
   Meadow_run.outcome
-(** The goal walk in the world, a flee leaving the camera at a random heading
-    and, with [pushed], the player 1 to 3 s away ({!Meadow_push}). Each straight
-    runs [leg_spread_deg] (by default {!leg_spread_deg}) off its heading at
-    random, the plane's angles being that good. *)
+(** The goal walk in the world: a flee turns the camera at random and, with
+    [pushed], moves the player 1 to 3 s ({!Meadow_push}); each straight runs
+    [leg_spread_deg] off its heading at random; [log] gets each log line with
+    the world then. *)
 
 val leg_spread_deg : float
 (** 2: the plane's angle spread, from the fits of its scale. *)
