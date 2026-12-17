@@ -145,12 +145,18 @@ let tail_state state w ~ms =
   }
 
 let on_recording setup moves =
+  Pokemon_dodge.on_path ~hazards:setup.hazards ~goal_side:setup.goal_side
+    (Recorded_path.of_moves ~yaw:setup.yaw moves)
+
+(* After a battle the walk is somewhere near, its line starting there: the
+   hazards' places from the old line no longer hold. *)
+let after_battle_line setup moves =
   Pokemon_dodge.on_path (Recorded_path.of_moves ~yaw:setup.yaw moves)
 
 let after_battle_state setup steps moves (state : state) ~left =
   {
     state with
-    gap = on_recording setup (Timed_sticks.last ~hold_ms:left moves);
+    gap = after_battle_line setup (Timed_sticks.last ~hold_ms:left moves);
     alert = Alert_escape.calm;
     deg = 0.;
     tap = (if setup.lanes then Some Taps.after_battle_pitch else None);
@@ -210,6 +216,7 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
       let started start = ignore (clock start) in
       let stop = steps.race batch ~started ~turn in
       let start, w, state, _ = clock (steps.now ()) in
+      setup.reckoned := Some w.gap;
       after_stop setup steps moves
         ~left:(left_at state ~start ~hold_ms)
         state w stop
@@ -296,8 +303,9 @@ let first_state setup moves : state =
     steered_on = None;
   }
 
-let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
-    ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw) moves =
+let run steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
+    ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw)
+    ?(hazards = Plane_hazards.none) ?(goal_side = 0.) ~reckoned moves =
   let follow =
     Option.map
       (fun landmark -> Taps.{ landmark; rate = Sv_rules.camera_tap_rate })
@@ -307,6 +315,9 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
   let setup =
     {
       avoid = gap;
+      hazards;
+      goal_side;
+      reckoned;
       lanes;
       rim;
       follow;
@@ -323,3 +334,14 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
   keyframe_reached setup steps
     (play_from setup steps moves ~hold_ms:setup.total_ms
        (first_state setup moves))
+
+let play steps ?gap ?lanes ?rim ?follow ?arrive_x_px ?keyframe ?steer
+    ?camera_yaw moves =
+  run steps ?gap ?lanes ?rim ?follow ?arrive_x_px ?keyframe ?steer ?camera_yaw
+    ~reckoned:(ref None) moves
+
+let play_reckoned steps ?gap ?keyframe ?camera_yaw ?hazards ?goal_side moves =
+  let reckoned = ref None in
+  Result.map
+    (fun () -> Option.map Pokemon_dodge.reckoned !reckoned)
+    (run steps ?gap ?keyframe ?camera_yaw ?hazards ?goal_side ~reckoned moves)

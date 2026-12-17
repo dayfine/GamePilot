@@ -74,3 +74,17 @@ val play :
     battle the time left, [follow] or [steer] re-aimed first. [Ok] also when a
     talk or the walk's own battle starts; [leg_interrupted] after 3 battles; a
     [keyframe] gate ends it; [steer]'s key frames keep its heading. *)
+
+val play_reckoned :
+  game_steps ->
+  ?gap:bool ->
+  ?keyframe:Sv_rules.Keyframe_gate.t ->
+  ?camera_yaw:Sv_rules.camera_yaw ->
+  ?hazards:Plane_hazards.t ->
+  ?goal_side:float ->
+  Sv_rules.Walk_args.stick_move list ->
+  (Recorded_path.point option, Engine_run.Failure.cause) result
+(** {!play}, the turns keeping their room from [hazards] (in the moves' own
+    frame, {!Pokemon_dodge.on_path}, until a battle) and preferring [goal_side];
+    and where the walk reckons it ended on the moves' plane: along the first
+    move's heading and to its right ([None] when no batch ran). *)

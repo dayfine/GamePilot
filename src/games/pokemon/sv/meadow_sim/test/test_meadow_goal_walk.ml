@@ -453,7 +453,8 @@ type realistic = { o : Run.outcome; wide : int; escapes : int; noticed : int }
 let realistic ?(ambush = false) g seed =
   let w, landmarks = world ~ambush ~extra:(crowd g seed) g seed in
   let wide = ref 0 and escapes = ref 0 and last = ref None in
-  let log ((_ : World.t), line) =
+  let log ((w : World.t), line) =
+    log (w, line);
     match escape_deg line with
     | Some deg ->
         if Option.is_none !last then incr escapes;
@@ -550,6 +551,14 @@ let test_crowd _ =
    facing it, and notice the walk as the scenes file's Girafarig. The walk must not fall,
    must end within 1.5 s of the goal, and must not run from a "!" at 55 degrees
    or more. *)
+let rim : World.hazard =
+  {
+    id = "rim";
+    what = Drop;
+    points = [ { x = 2.2; y = 1. }; { x = 2.2; y = 13. } ];
+  }
+
+(* The walk knows the rim as the plane would draw it. *)
 let left_turn : R.t =
   {
     from = { x = 0.; y = 0. };
@@ -559,13 +568,15 @@ let left_turn : R.t =
     within = 1.;
     landmarks = [];
     approach = None;
-  }
-
-let rim : World.hazard =
-  {
-    id = "rim";
-    what = Drop;
-    points = [ { x = 2.2; y = 1. }; { x = 2.2; y = 13. } ];
+    hazards =
+      [
+        {
+          id = rim.id;
+          kind = Drop;
+          points =
+            List.map (fun (p : World.vec) -> { R.x = p.x; y = p.y }) rim.points;
+        };
+      ];
   }
 
 let left_herd seed =
@@ -590,7 +601,8 @@ let left_turn_walk seed =
       ~herd_colour ~rng ~hazards:[ rim ] (left_herd seed)
   in
   let wide = ref 0 and last = ref 0. in
-  let log ((_ : World.t), line) =
+  let log ((w : World.t), line) =
+    log (w, line);
     match escape_deg line with
     | Some deg ->
         if Float.abs deg >= wide_escape && Float.abs !last < wide_escape then

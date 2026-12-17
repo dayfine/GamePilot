@@ -44,6 +44,9 @@ type state = {
 
 type setup = {
   avoid : bool;
+  hazards : Plane_hazards.t;
+  goal_side : float;
+  reckoned : Pokemon_dodge.t option ref;
   lanes : bool;
   rim : float;
   follow : follow option;
@@ -133,8 +136,14 @@ let curious_turn ~stick (seen : seen) =
 
 let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
   let held = state.deg and off_line = Pokemon_dodge.off_line w.gap in
+  let sides : Alert_escape.sides =
+    {
+      room = Pokemon_dodge.escape_room w.gap;
+      prefer = Pokemon_dodge.to_line w.gap;
+    }
+  in
   let alert =
-    Alert_escape.noticed w.alert ~t_ms ~stick ~held ~off_line seen.marks
+    Alert_escape.noticed ~sides w.alert ~t_ms ~stick ~held ~off_line seen.marks
   in
   let fled = fled_from state ~t_ms (pokemon_along stick seen.pokemon) in
   let curious = curious_turn ~stick seen in

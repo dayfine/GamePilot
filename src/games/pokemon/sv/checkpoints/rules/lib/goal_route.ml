@@ -14,6 +14,15 @@ type approach = {
   walk_in_ms : int;
 }
 
+type hazard_kind = Rock | Drop | Wall
+type hazard = { id : string; kind : hazard_kind; points : point list }
+
+let hazard_kind_of_name = function
+  | "rock" -> Some Rock
+  | "drop" -> Some Drop
+  | "wall" -> Some Wall
+  | _ -> None
+
 type t = {
   from : point;
   from_heading : float;
@@ -22,6 +31,7 @@ type t = {
   within : float;
   landmarks : landmark list;
   approach : approach option;
+  hazards : hazard list;
 }
 
 (* The key-frame probe matches 8 pictures at most. *)
@@ -45,6 +55,8 @@ let check t =
     Error "8 landmarks at most"
   else if looks > most_pictures then
     Error "the approach's look and gate pictures are 8 at most"
+  else if List.exists (fun h -> List.length h.points < 2) t.hazards then
+    Error "a hazard needs 2 points at least"
   else
     match t.approach with
     | Some a when a.walk_in_ms <= 0 -> Error "walk_in_ms must be above 0"
@@ -70,6 +82,8 @@ let time_limit_ms t = slack *. length t *. ms_per_s
 let point_text p = Printf.sprintf "(%.1f, %.1f)" p.x p.y
 
 let to_string t =
-  Printf.sprintf "goal %s via %d point(s), within %.1f s, %d landmark(s)%s"
+  Printf.sprintf
+    "goal %s via %d point(s), within %.1f s, %d landmark(s), %d hazard(s)%s"
     (point_text t.goal) (List.length t.via) t.within (List.length t.landmarks)
+    (List.length t.hazards)
     (match t.approach with Some _ -> ", approach" | None -> "")

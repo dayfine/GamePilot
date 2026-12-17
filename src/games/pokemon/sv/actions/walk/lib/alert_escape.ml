@@ -50,9 +50,39 @@ let confirmed t ~t_ms at =
 
 let clamp deg = Float.max (-.max_turn_deg) (Float.min max_turn_deg deg)
 
-(* The turn that leaves a mark at [at] [clear_deg] off the way ahead, on the
-   side it is already off, or the line's side when it is dead ahead. *)
-let away ~stick_deg ~held ~off_line at =
+(* A turn past the mark's other side, capped, must still leave it this far off
+   the way ahead to count as a run from it. *)
+let least_clear_deg = 30.
+
+(* How a run's two sides are judged: the room each keeps from the plane's
+   hazards (not negative: 1 s kept), and the turn the walk would rather hold
+   (toward its line and goal). *)
+type sides = { room : float -> float; prefer : float }
+
+let no_sides = { room = (fun _ -> Float.infinity); prefer = Float.nan }
+
+(* Turns past a mark on one side ([side] 1: the mark left of the way), from
+   the full [clear_deg] down to [least_clear_deg] in [clear_step] steps,
+   capped; those that still leave it [least_clear_deg] off. *)
+let clear_step = 5.
+
+let past ~stick_deg ~at side =
+  let steps = int_of_float ((clear_deg -. least_clear_deg) /. clear_step) in
+  List.init (steps + 1) (fun i ->
+      clamp
+        (at
+        -. (side *. (clear_deg -. (clear_step *. float_of_int i)))
+        -. stick_deg))
+  |> List.filter (fun d ->
+         Float.abs (at -. (stick_deg +. d)) >= least_clear_deg)
+
+(* The turn that leaves a mark at [at] [clear_deg] off the way ahead: on the
+   side it is already off, or the line's side when it is dead ahead. With the
+   plane's hazards (A2): of that side's turn and the one past its other side,
+   capped, the one that keeps its room, the nearer [prefer] when both do; when
+   neither, a smaller turn on its own side that keeps the mark 30 degrees off
+   and its room (turns are small); else the one with more room. *)
+let away ?(sides = no_sides) ~stick_deg ~held ~off_line at =
   let off = at -. (stick_deg +. held) in
   let mark_side =
     if off > 0. then 1.
@@ -60,7 +90,25 @@ let away ~stick_deg ~held ~off_line at =
     else if off_line > 0. then 1.
     else -1.
   in
-  clamp (at -. (mark_side *. clear_deg) -. stick_deg)
+  let own = clamp (at -. (mark_side *. clear_deg) -. stick_deg) in
+  let others = past ~stick_deg ~at (-.mark_side) in
+  let roomy d = sides.room d >= 0. in
+  let nearer a b =
+    Float.is_nan sides.prefer
+    || Float.abs (a -. sides.prefer) <= Float.abs (b -. sides.prefer)
+  in
+  let roomiest =
+    List.fold_left
+      (fun b d -> if sides.room d > sides.room b then d else b)
+      own others
+  in
+  match List.find_opt roomy others with
+  | Some other when roomy own -> if nearer own other then own else other
+  | _ when roomy own -> own
+  | other -> (
+      match List.find_opt roomy (past ~stick_deg ~at mark_side) with
+      | Some d -> d
+      | None -> Option.value other ~default:roomiest)
 
 (* What is still being run from at [t_ms]. *)
 let current t ~t_ms =
@@ -68,16 +116,20 @@ let current t ~t_ms =
   | Some (running, seen_ms) when t_ms -. seen_ms <= hold_ms -> Some running
   | _ -> None
 
-let run_from t ~t_ms ~stick:(x, y) ~held ~off_line at =
+(* A run under way keeps its side: the turn it holds is the one preferred. *)
+let run_from ?sides t ~t_ms ~stick:(x, y) ~held ~off_line at =
   let stick_deg = degrees (Float.atan2 x y) in
   let off = at -. (stick_deg +. held) in
   match current t ~t_ms with
   | Some (Away deg) when Float.abs off >= clear_deg -> Some (Away deg, t_ms)
+  | Some (Away deg) when Float.abs off < clear_deg ->
+      let sides = Option.map (fun s -> { s with prefer = deg }) sides in
+      Some (Away (away ?sides ~stick_deg ~held ~off_line at), t_ms)
   | _ when Float.abs off < clear_deg ->
-      Some (Away (away ~stick_deg ~held ~off_line at), t_ms)
+      Some (Away (away ?sides ~stick_deg ~held ~off_line at), t_ms)
   | _ -> Some (Past (if off > 0. then 1. else -1.), t_ms)
 
-let noticed t ~t_ms ~stick ~held ~off_line marks =
+let noticed ?sides t ~t_ms ~stick ~held ~off_line marks =
   match marks with
   | [] -> { t with last = None }
   | mark :: _ ->
@@ -85,7 +137,7 @@ let noticed t ~t_ms ~stick ~held ~off_line marks =
       let moving = Float.hypot (fst stick) (snd stick) >= still in
       let running =
         if moving && confirmed t ~t_ms at then
-          run_from t ~t_ms ~stick ~held ~off_line at
+          run_from ?sides t ~t_ms ~stick ~held ~off_line at
         else t.running
       in
       { last = Some (t_ms, at); running }

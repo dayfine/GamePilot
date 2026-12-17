@@ -58,6 +58,23 @@ let approach ~where obj : (R.approach, string) result =
   let+ walk_in_ms = F.int ~where "walk_in_ms" obj in
   { R.look; gate; walk_in_ms }
 
+let hazard_kind ~where obj =
+  let* name = F.string ~where "kind" obj in
+  match R.hazard_kind_of_name name with
+  | Some k -> Ok k
+  | None -> F.error "%skind must be \"rock\", \"drop\" or \"wall\"." where
+
+let hazard ~where obj : (R.hazard, string) result =
+  let* () = known ~where [ "id"; "kind"; "points"; "note" ] obj in
+  let* id = F.string ~where "id" obj in
+  let* kind = hazard_kind ~where obj in
+  let+ points =
+    match F.find "points" obj with
+    | Some (`List items) -> F.map_list (point_of ~where "points") items
+    | _ -> F.error "%spoints must be a list of [x, y] points." where
+  in
+  { R.id; kind; points }
+
 let goal_fields =
   [
     "plane";
@@ -68,6 +85,7 @@ let goal_fields =
     "within";
     "landmarks";
     "approach";
+    "hazards";
   ]
 
 let via ~where obj =
@@ -92,8 +110,10 @@ let goal ~where obj =
   let* approach =
     F.map_option (approach ~where:(where ^ "approach.")) approach_obj
   in
+  let* hazards = F.records ~where "hazards" obj hazard in
   match
-    R.check { from; from_heading; via; goal; within; landmarks; approach }
+    R.check
+      { from; from_heading; via; goal; within; landmarks; approach; hazards }
   with
   | Ok g -> Ok g
   | Error detail -> F.error "%s%s." where detail

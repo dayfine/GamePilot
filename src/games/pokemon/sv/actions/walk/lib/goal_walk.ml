@@ -1,11 +1,16 @@
 module R = Sv_rules.Goal_route
 
 type pose = { x : float; y : float; heading : float }
-type straight_end = Ran_out | Fled of { ran_ms : float } | Stopped
+type straight = { hold_ms : int; hazards : Plane_hazards.t; goal_side : float }
+
+type straight_end =
+  | Ran_out of Recorded_path.point option
+  | Fled of { ran_ms : float }
+  | Stopped
 
 type game_steps = {
   turn_camera : deg:float -> unit;
-  run_straight : hold_ms:int -> (straight_end, Engine_run.Failure.cause) result;
+  run_straight : straight -> (straight_end, Engine_run.Failure.cause) result;
   fix_place : prior:R.point -> radius:float -> Landmark_fix.fix option;
   approach : unit -> (unit, Engine_run.Failure.cause) result;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -30,8 +35,28 @@ let ran_along (p : pose) target ~ran_ms =
   let h = R.bearing (point_of p) target *. Float.pi /. half_turn in
   { p with x = p.x +. (s *. sin h); y = p.y +. (s *. cos h) }
 
-type walk = { pose : pose; spent_ms : float; battles : int; doubt : bool }
+type walk = {
+  pose : pose;
+  spent_ms : float;
+  battles : int;
+  doubt : bool;
+  goal_runs : int;  (** straights run again at the goal *)
+  drift : float;  (** how far off its reckoned place the walk may be *)
+}
 
+(* How far off the walk may be: a straight's heading is a few degrees off
+   (the plane's scale, the camera's taps: 2 to 10 degrees after four straights
+   in the meadow sim), 0.05 s for each second run; a landmark fix, 1 s (the
+   meadow sim's median fix error 1.34 s); no fix after a battle, its push. A
+   drop's room grows by it, up to [most_drift]: 99.58's route runs 1.8 s from
+   the chasm's rim. *)
+type drifts = { per_s : float; fixed : float; most_drift : float }
+
+let drifts = { per_s = 0.05; fixed = 1.; most_drift = 1.5 }
+
+(* At the goal a straight that ends more than [within] off it is run again,
+   this many times at most: a dodge's detour may end it short. *)
+let most_goal_runs = 2
 let point_text (p : R.point) = Printf.sprintf "(%.1f, %.1f)" p.x p.y
 
 let not_reached steps (g : R.t) (w : walk) =
@@ -54,17 +79,20 @@ let after_flee steps (w : walk) target ~ran_ms =
   let believed = ran_along w.pose target ~ran_ms in
   let pose =
     match steps.fix_place ~prior:(point_of believed) ~radius:fled_radius with
-    | Some f -> { x = f.x; y = f.y; heading = f.heading }
+    | Some f -> ({ x = f.x; y = f.y; heading = f.heading }, drifts.fixed)
     | None ->
         steps.log
           "goal walk: no landmark fix; going on from where the sticks put us.";
-        believed
+        (believed, w.drift +. fled_radius)
   in
+  let pose, drift = pose in
   {
+    w with
     pose;
     spent_ms = w.spent_ms +. ran_ms;
     battles = w.battles + 1;
     doubt = true;
+    drift;
   }
 
 let face steps (w : walk) target =
@@ -72,6 +100,39 @@ let face steps (w : walk) target =
   let turn = R.wrap (want -. w.pose.heading) in
   if Float.abs turn >= least_turn_deg then steps.turn_camera ~deg:turn;
   { w with pose = { w.pose with heading = want } }
+
+(* Where the way turns at a point: a turn this small is no side. *)
+let side_deg = 10.
+
+let goal_side (w : walk) target = function
+  | next :: _ ->
+      let turn = R.wrap (R.bearing target next -. w.pose.heading) in
+      if turn >= side_deg then 1. else if turn <= -.side_deg then -1. else 0.
+  | [] -> 0.
+
+let course (g : R.t) (w : walk) target rest ~hold_ms =
+  {
+    hold_ms;
+    hazards =
+      Plane_hazards.in_frame
+        ~slack:
+          (Float.min drifts.most_drift
+             (w.drift +. (drifts.per_s *. float_of_int hold_ms /. ms_per_s)))
+        g.hazards ~from:(point_of w.pose) ~heading:w.pose.heading;
+    goal_side = goal_side w target rest;
+  }
+
+(* A straight's reckoned end, from its own frame (along its heading, to its
+   right) to the plane. *)
+let ended_at (p : pose) (target : R.point) = function
+  | None -> { p with x = target.x; y = target.y }
+  | Some (along, across) ->
+      let h = p.heading *. Float.pi /. half_turn in
+      {
+        p with
+        x = p.x +. (along *. sin h) +. (across *. cos h);
+        y = p.y +. (along *. cos h) -. (across *. sin h);
+      }
 
 (* A fix after a flee may be off by a second or more along the far
    landmarks' range: at the goal the near ones place the walk again. *)
@@ -92,13 +153,29 @@ and straight steps g w target rest ~d =
        "goal walk: from (%.1f, %.1f) to %s, %.1f s at heading %.0f deg."
        w.pose.x w.pose.y (point_text target) d w.pose.heading);
   let hold_ms = int_of_float (d *. ms_per_s) in
-  let* ended = steps.run_straight ~hold_ms in
+  let* ended = steps.run_straight (course g w target rest ~hold_ms) in
   match ended with
-  | Ran_out ->
-      let pose = { w.pose with x = target.x; y = target.y } in
-      walk_to steps g
-        { w with pose; spent_ms = w.spent_ms +. float_of_int hold_ms }
-        rest
+  | Ran_out at ->
+      let pose = ended_at w.pose target at in
+      steps.log
+        (Printf.sprintf
+           "goal walk: the straight ended at %s reckoned, %.1f s from %s."
+           (point_text (point_of pose))
+           (R.distance (point_of pose) target)
+           (point_text target));
+      let ran_s = float_of_int hold_ms /. ms_per_s in
+      let w =
+        {
+          w with
+          pose;
+          spent_ms = w.spent_ms +. float_of_int hold_ms;
+          drift = w.drift +. (drifts.per_s *. ran_s);
+        }
+      in
+      if rest <> [] then walk_to steps g w rest
+      else if w.goal_runs < most_goal_runs then
+        walk_to steps g { w with goal_runs = w.goal_runs + 1 } [ target ]
+      else walk_to steps g w []
   | Stopped -> Ok w
   | Fled _ when w.battles + 1 >= most_battles -> Error (too_many_battles steps)
   | Fled { ran_ms } ->
@@ -124,6 +201,8 @@ let run steps (g : R.t) =
       spent_ms = 0.;
       battles = 0;
       doubt = true;
+      goal_runs = 0;
+      drift = 0.;
     }
   in
   let* w = walk_to steps g start (g.via @ [ g.goal ]) in

@@ -4,8 +4,10 @@
     [{"plane": id, "from": [x, y], "from_heading": deg, "via": [[x, y], ...],
      "to": [x, y], "within": s, "landmarks": [{"id", "at": [x, y], "error",
      "at_deg", "image", "min_inliers", "scale"}], "approach": {"look":
-     [reference...], "keyframe": gate, "walk_in_ms": ms}}]; [plane] names the
-    plane file the points come from, [from] defaults to [[0, 0]] heading 0,
+     [reference...], "keyframe": gate, "walk_in_ms": ms}, "hazards": [{"id",
+     "kind": "rock" | "drop" | "wall", "points": [[x, y], ...], "note"}]}];
+    [plane] names the plane file the points, landmarks and hazards come from
+    (copied as the plane has them), [from] defaults to [[0, 0]] heading 0,
     [within] to 1. *)
 
 val walk_goal :

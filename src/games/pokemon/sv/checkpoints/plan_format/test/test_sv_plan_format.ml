@@ -165,6 +165,16 @@ type goal_approach = Sv_rules.Goal_route.approach = {
 }
 [@@deriving show]
 
+type goal_hazard_kind = Sv_rules.Goal_route.hazard_kind = Rock | Drop | Wall
+[@@deriving show]
+
+type goal_hazard = Sv_rules.Goal_route.hazard = {
+  id : string;
+  kind : goal_hazard_kind;
+  points : goal_point list;
+}
+[@@deriving show]
+
 type goal = Sv_rules.Goal_route.t = {
   from : goal_point;
   from_heading : float;
@@ -173,6 +183,7 @@ type goal = Sv_rules.Goal_route.t = {
   within : float;
   landmarks : goal_landmark list;
   approach : goal_approach option;
+  hazards : goal_hazard list;
 }
 [@@deriving show]
 
@@ -520,6 +531,39 @@ let nemona_walk _ =
              ~rim:(equal_to ~printer:string_of_float 0.)
              ~no_dialog:(equal_to ~printer:string_of_bool false)
              ~keyframe:is_none ~keyframe_steer:is_none ~goal:is_none)))
+
+let goal_of = function
+  | Move (Walk { goal = Some g; _ }) -> Some g.hazards
+  | _ -> None
+
+let goal_hazards _ =
+  assert_that
+    (decode "walk"
+       {|{"wild": "flee_and_go", "goal": {"plane": "p", "to": [-6, 14],
+          "hazards": [{"id": "rim", "kind": "drop", "points": [[2, 1], [2, 13]],
+                       "note": "white water below"},
+                      {"id": "slab", "kind": "rock",
+                       "points": [[-1, 9], [-5, 13], [0, 13]]}]}}|})
+    (is_ok_and_holds
+       (matching goal_of
+          (equal_to ~printer:[%show: goal_hazard list]
+             [
+               {
+                 id = "rim";
+                 kind = Drop;
+                 points = [ { x = 2.; y = 1. }; { x = 2.; y = 13. } ];
+               };
+               {
+                 id = "slab";
+                 kind = Rock;
+                 points =
+                   [
+                     { x = -1.; y = 9. };
+                     { x = -5.; y = 13. };
+                     { x = 0.; y = 13. };
+                   ];
+               };
+             ])))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -1408,6 +1452,17 @@ let decode_cases =
     "a goal walk: a point on the plane, flee and go"
     >:: refused "walk" {|{"goal": {"to": [1, 2]}}|}
           "\"goal\" needs \"wild\": \"flee_and_go\".";
+    "a goal walk's hazards, as the plane has them" >:: goal_hazards;
+    "a goal hazard of one kind of three"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "goal": {"to": [1, 2],
+             "hazards": [{"id": "pit", "kind": "hole", "points": [[0, 1], [1, 1]]}]}}|}
+          "goal.hazards[0].kind must be \"rock\", \"drop\" or \"wall\".";
+    "a goal hazard of two points at least"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "goal": {"to": [1, 2],
+             "hazards": [{"id": "rim", "kind": "drop", "points": [[0, 1]]}]}}|}
+          "goal.a hazard needs 2 points at least.";
     "timed sticks: a recorded sequence, waits as (0, 0) holds"
     >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
           (Move

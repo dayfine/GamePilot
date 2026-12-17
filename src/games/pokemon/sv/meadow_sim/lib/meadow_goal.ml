@@ -52,12 +52,13 @@ let forward hold_ms : Sv_rules.Walk_args.stick_move =
 
 (* The dodge's straight, a fled battle ending it at once; with [keyframe] the
    walk in to the spot, stopped once its gate holds. *)
-let run_straight ?keyframe ~leg_spread_deg (run : Run.run) ~hold_ms =
+let run_straight ?keyframe ~leg_spread_deg (run : Run.run)
+    (c : Goal_walk.straight) =
   let w = run.world and d = Run.dodge_steps run in
   if Option.is_none keyframe then
     w.camera <- w.camera +. Meadow_noise.normal w.rng leg_spread_deg;
   Run.hold_probe run keyframe;
-  let start = w.t_ms and ended = ref Goal_walk.Ran_out in
+  let start = w.t_ms and ended = ref (Goal_walk.Ran_out None) in
   let check () =
     let at = w.t_ms in
     match d.check_interrupt () with
@@ -67,12 +68,13 @@ let run_straight ?keyframe ~leg_spread_deg (run : Run.run) ~hold_ms =
     | r -> r
   in
   Result.map
-    (fun () -> !ended)
-    (Sv_walk.Dodge_sticks.play
+    (fun at ->
+      match !ended with Goal_walk.Ran_out _ -> Goal_walk.Ran_out at | e -> e)
+    (Sv_walk.Dodge_sticks.play_reckoned
        { d with check_interrupt = check }
-       ~gap:run.avoid ?keyframe
+       ~gap:run.avoid ?keyframe ~hazards:c.hazards ~goal_side:c.goal_side
        ~camera_yaw:(World.camera_yaw w ~dead_ms:w.cam.press_dead_ms)
-       [ forward hold_ms ])
+       [ forward c.hold_ms ])
 
 (* The spot's pictures looked for, standing, once a reading is from after the
    last turn, as the console's approach reads them. *)
@@ -81,7 +83,9 @@ let fresh_hits (run : Run.run) gate () =
   Run.read_fresh run gate
 
 let walk_in run ~hold_ms =
-  Result.map ignore (run_straight ~leg_spread_deg:0. run ~hold_ms)
+  Result.map ignore
+    (run_straight ~leg_spread_deg:0. run
+       { hold_ms; hazards = Sv_walk.Plane_hazards.none; goal_side = 0. })
 
 let approach_steps ~log run (a : R.approach) : Sv_walk.Goal_approach.game_steps
     =

@@ -46,14 +46,15 @@ let straight_steps steps ~name ~by ~until ~wild ?keyframe ended =
   in
   { s with check_interrupt = check }
 
-let run_straight steps ~name ~by ~until ~wild ~hold_ms =
-  let ended = ref Goal_walk.Ran_out in
+let run_straight steps ~name ~by ~until ~wild (c : Goal_walk.straight) =
+  let ended = ref (Goal_walk.Ran_out None) in
   Result.map
-    (fun () -> !ended)
-    (Dodge_sticks.play
+    (fun at ->
+      match !ended with Goal_walk.Ran_out _ -> Goal_walk.Ran_out at | e -> e)
+    (Dodge_sticks.play_reckoned
        (straight_steps steps ~name ~by ~until ~wild ended)
-       ~gap:true
-       [ forward hold_ms ])
+       ~gap:true ~hazards:c.hazards ~goal_side:c.goal_side
+       [ forward c.hold_ms ])
 
 let landmark_gate (g : R.t) =
   {
@@ -90,7 +91,9 @@ let fix_place steps ~name (g : R.t) ~prior ~radius =
       ~prior ~radius
 
 let walk_in steps ~name ~by ~until ~wild ~hold_ms =
-  Result.map ignore (run_straight steps ~name ~by ~until ~wild ~hold_ms)
+  Result.map ignore
+    (run_straight steps ~name ~by ~until ~wild
+       { hold_ms; hazards = Plane_hazards.none; goal_side = 0. })
 
 let approach_steps steps ~name ~by ~until ~wild (a : R.approach) :
     Goal_approach.game_steps =

@@ -22,15 +22,25 @@ type t = {
   tracks : Tracks.track list;
   rocks : (float * float) list;  (** ground not to run on *)
   held : float;
+  hazards : Plane_hazards.t;  (** the plane's, in the line's frame *)
+  goal_side : float;  (** the way's next turn: 1 right, -1 left, 0 none *)
 }
 
-let on_path path =
-  { pose = Walk_pose.on_path path; tracks = []; rocks = []; held = 0. }
+let on_path ?(hazards = Plane_hazards.none) ?(goal_side = 0.) path =
+  {
+    pose = Walk_pose.on_path path;
+    tracks = [];
+    rocks = [];
+    held = 0.;
+    hazards;
+    goal_side;
+  }
 
 let start ~length = on_path (Path.straight ~length)
 let on_line = start ~length:Float.infinity
 let place t = Walk_pose.place t.pose
 let off_line t = (place t).across
+let reckoned t = Walk_pose.at t.pose
 let on_plane t p = Walk_pose.on_plane t.pose ~ahead:p.ahead ~side:p.side
 let at t = Walk_pose.at t.pose
 let heading t = Walk_pose.heading t.pose
@@ -91,7 +101,11 @@ let reach = { horizon = 2.; max_off = 3.; on_line_within = 0.05 }
    path in front of a Pokémon walking across it, which is let pass instead. *)
 type costs = { switch : float; front : float }
 
+(* And a dodge to the side away from the way's next turn, so that a herd on
+   the side the way turns to is passed on that side when it costs little
+   more (A1). *)
 let costs = { switch = 25.; front = 40. }
+let off_goal_side = 10.
 let clamp ~most v = Float.max (-.most) (Float.min most v)
 
 (* Where the path turned by [deg] comes nearest a track within the horizon,
@@ -162,6 +176,25 @@ let pokemon_margin ?(wide = false) t deg =
       else least)
     Float.infinity t.tracks
 
+(* The plane's hazards: a dodge never turns toward one ({!Plane_hazards.keep}),
+   and within that of one never heads nearer it. *)
+let hazard_margin t deg =
+  Plane_hazards.margin t.hazards ~at:(at t)
+    ~heading:(heading t +. deg)
+    ~horizon:reach.horizon
+
+let hazard_ok t deg = hazard_margin t deg >= 0.
+
+(* A run from a "!" keeps 1 s off every hazard for as long as it is held. *)
+type escape_room = { escape_keep : float; escape_horizon : float }
+
+let escape_room_of = { escape_keep = 1.; escape_horizon = 2. }
+
+let escape_room t deg =
+  Plane_hazards.margin ~keep:escape_room_of.escape_keep t.hazards ~at:(at t)
+    ~heading:(heading t +. deg)
+    ~horizon:escape_room_of.escape_horizon
+
 let margin ?wide t deg =
   Float.min (pokemon_margin ?wide t deg) (rock_margin t deg)
 
@@ -202,8 +235,8 @@ let cost t ~goal deg =
     if t.held *. deg < 0. then Float.min costs.switch (Float.abs t.held) else 0.
   and front =
     if List.exists (crosses_in_front t deg) t.tracks then costs.front else 0.
-  in
-  Float.abs (deg -. goal) +. switch +. front
+  and side = if t.goal_side *. deg < 0. then off_goal_side else 0. in
+  Float.abs (deg -. goal) +. switch +. front +. side
 
 let best ~by = function
   | [] -> None
@@ -213,16 +246,22 @@ let best ~by = function
 (* The turn nearest the way back to the line that passes standing Pokémon
    roomily; else one that keeps the plain margin; else the one that passes
    widest. *)
+let roomiest t =
+  Option.value ~default:0. (best ~by:(fun d -> -.hazard_margin t d) candidates)
+
 let steer t =
   let goal = to_line t in
-  let options = List.filter (allowed t (place t)) candidates in
+  let options =
+    List.filter (fun d -> allowed t (place t) d && hazard_ok t d) candidates
+  in
   let clear wide = List.filter (fun d -> margin ~wide t d >= 0.) options in
   let first_of = List.find_map (best ~by:(cost t ~goal)) in
   match first_of [ clear true; clear false ] with
   | Some deg -> deg
-  | None ->
-      Option.value ~default:0.
-        (best ~by:(fun d -> (-.margin t d, cost t ~goal d)) options)
+  | None -> (
+      match best ~by:(fun d -> (-.margin t d, cost t ~goal d)) options with
+      | Some deg -> deg
+      | None -> roomiest t)
 
 (* Whole steps off the line's heading, one at least: the last of the way back
    is not rounded away. *)
@@ -248,8 +287,12 @@ let turn t _pokemon =
   if List.exists Tracks.confirmed t.tracks || ground_ahead t then
     let deg = steer t in
     if Float.abs deg < turns.step_deg /. 2. then 0. else deg
-  else if Float.abs (off_line t) <= reach.on_line_within then hold_line t
-  else back_to_line t
+  else
+    let deg =
+      if Float.abs (off_line t) <= reach.on_line_within then hold_line t
+      else back_to_line t
+    in
+    if hazard_ok t deg then deg else steer t
 
 let clear_of p =
   let believed =
@@ -267,10 +310,16 @@ let clear_of p =
    chosen for another reason (running from a "!"); [want] itself when no rock
    is near or none is clear. *)
 let clear_of_ground t want =
-  if rock_margin t want >= 0. then want
+  let clear d = rock_margin t d >= 0. && hazard_ok t d in
+  if clear want then want
   else
-    let clear = List.filter (fun d -> rock_margin t d >= 0.) candidates in
-    Option.value ~default:want (best ~by:(fun d -> Float.abs (d -. want)) clear)
+    let nearest = best ~by:(fun d -> Float.abs (d -. want)) in
+    match nearest (List.filter clear candidates) with
+    | Some d -> d
+    | None -> (
+        match nearest (List.filter (hazard_ok t) candidates) with
+        | Some d -> d
+        | None -> if hazard_ok t want then want else roomiest t)
 
 (* A detour still uses up some of the recording, so that a walk turned across
    or back along its line for long ends by its clock. *)

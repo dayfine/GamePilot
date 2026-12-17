@@ -38,7 +38,8 @@ val to_end : t -> float
 
 val to_line : t -> float
 (** Pursuit: the turn that heads for the point 3 s on along the path's nearest
-    part (1 s at least near its end), so the walk comes in along the line. *)
+    part, the end point at most, so the walk comes in along the line and does
+    not run past its end. *)
 
 val along_line : t -> float
 (** The turn that runs along the path where the walk is, to a whole degree. *)

@@ -43,6 +43,11 @@ type state = {
 
 type setup = {
   avoid : bool;
+  hazards : Plane_hazards.t;
+      (** the plane's, in the recording's frame: turns keep their room *)
+  goal_side : float;  (** the way's next turn: 1 right, -1 left, 0 none *)
+  reckoned : Pokemon_dodge.t option ref;
+      (** the walk's place after the last batch *)
   lanes : bool;
   rim : float;
   follow : Walk_camera_taps.follow option;

@@ -309,3 +309,8 @@
   gamepilot.engine_run
   gamepilot.sv_rules
   gamepilot.sv_walk))
+
+(test
+ (name test_plane_hazards)
+ (modules test_plane_hazards)
+ (libraries ounit2 gamepilot.sv_rules gamepilot.sv_walk))

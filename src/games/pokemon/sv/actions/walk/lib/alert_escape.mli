@@ -15,7 +15,16 @@ type t
 val calm : t
 (** No Pokémon has noticed the player. *)
 
+type sides = {
+  room : float -> float;
+      (** the room a turn keeps from the plane's hazards: not negative when it
+          keeps 1 s off them ({!Pokemon_dodge.escape_room}) *)
+  prefer : float;  (** the turn the walk would rather hold: toward its line *)
+}
+(** How a run's two sides are judged. *)
+
 val noticed :
+  ?sides:sides ->
   t ->
   t_ms:float ->
   stick:float * float ->
@@ -26,7 +35,10 @@ val noticed :
 (** The state after a frame at [t_ms], the stick turned by [held]. The first
     mark counts (the reader's tallest), once two frames in a row show it. A mark
     dead ahead is left on the side the line is on ([off_line], right when
-    positive). *)
+    positive). With [sides], the run goes past the mark's other side instead
+    (capped, still 30 degrees off it) when that side keeps its room and the
+    mark's own does not, or both do and it is nearer [prefer]; a run under way
+    keeps its side while both do. *)
 
 val turned : t -> t_ms:float -> deg:float -> t
 (** The state holding the turn [deg] from now, as away from a mark: for a

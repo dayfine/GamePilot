@@ -12,9 +12,8 @@ let ms_per_s = 1000.
 let half_turn = 180.
 let radians d = d *. Float.pi /. half_turn
 
-(* How far on along the line the way back heads; at least [end_within] on. *)
+(* How far on along the line the way back heads. *)
 let look_ahead = 3.
-let end_within = 1.
 
 (* A stick this small does not move the player. *)
 let still = 0.2
@@ -46,13 +45,15 @@ let moved ?(camera_turn = 0.) ?(stick = (0., 1.)) t ~dt_ms ~deg =
 let toward t p = Path.wrap (Path.bearing (t.x, t.y) p -. t.heading)
 
 (* Pursuit: the point [look_ahead] past the walk's nearest on the line's nearest
-   part, straight on (not round its next bend, a corner cut). *)
+   part, straight on (not round its next bend, a corner cut); never past the
+   line's end, so a walk back from a detour near the end heads for the end
+   point and does not run on past it (it aimed 1 s past: the meadow sim's
+   herd-left scene ended 1.5-3 s past its corner). *)
 let to_line t =
   let pl = place t in
   let ahead =
     if Path.ends t.path then
-      Float.max end_within
-        (Float.min look_ahead (Path.length t.path -. pl.along))
+      Float.min look_ahead (Path.length t.path -. pl.along)
     else look_ahead
   in
   let h = radians pl.heading in
