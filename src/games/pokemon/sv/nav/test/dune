@@ -2,3 +2,13 @@
  (name test_plane_hazards)
  (modules test_plane_hazards)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_goal_walk)
+ (modules test_goal_walk)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_nav
+  gamepilot.engine_run))
