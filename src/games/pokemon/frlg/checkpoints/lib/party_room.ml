@@ -163,6 +163,9 @@ let pair_skipped skip n pending =
   let left, pending = go n [] pending in
   (n - left, pending)
 
+let not_brought acc s =
+  not (List.mem_assoc s acc.scan_joins || List.mem s acc.scan_traded)
+
 (* A [pc_deposit] frees party slots: 1 for a role deposit ("member":
    "holding_no_mail"), or one per species in ["species"]. An unconditional
    one always does; one with a [skip_if] only as many as the joins skipped on
@@ -183,7 +186,7 @@ let apply_effect id ~skip acc eff =
   let peak = max acc.peak (max delta (acc.delta + joined)) in
   {
     scan_joins = acc.scan_joins @ List.map (fun s -> (s, id)) eff.eff_joined;
-    scan_used = acc.scan_used @ eff.eff_used;
+    scan_used = acc.scan_used @ List.filter (not_brought acc) eff.eff_used;
     scan_traded = Option.to_list eff.eff_traded @ acc.scan_traded;
     scan_moves = eff.eff_moves @ acc.scan_moves;
     delta;
@@ -219,24 +222,19 @@ let plan acc (p : P.t) =
       ~flag_holds:(A.Skip_conditions.option_holds Run_options.none)
       p.checkpoint.events
   in
-  Result.map
-    (fun acc ->
-      {
-        acc with
-        scan_used =
-          acc.scan_used @ promised (Postconditions.stated p.postconditions);
-      })
-    (List.fold_left step (Ok acc) events)
+  let add_promised acc =
+    let extra = promised (Postconditions.stated p.postconditions) in
+    { acc with scan_used = acc.scan_used @ List.filter (not_brought acc) extra }
+  in
+  Result.map add_promised (List.fold_left step (Ok acc) events)
 
 let chain_need plans =
   let step acc p = Result.bind acc (fun acc -> plan acc p) in
   Result.map
     (fun acc ->
-      let brought = List.map fst acc.scan_joins @ acc.scan_traded in
-      let used = List.sort_uniq compare acc.scan_used in
       {
         joins = acc.scan_joins;
-        used = List.filter (fun s -> not (List.mem s brought)) used;
+        used = List.sort_uniq compare acc.scan_used;
         moves = List.sort_uniq compare acc.scan_moves;
         free = acc.peak;
       })

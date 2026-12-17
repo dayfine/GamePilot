@@ -817,6 +817,20 @@ let test_rng_party_room_and_needs () =
   check "daycare_take needs 1 free slot" (Party_room.free_needed take_room = 1);
   check "daycare_take joins scyther"
     (List.map fst take_room.joins = [ "scyther" ]);
+  check "daycare_take does not require taken species in start party"
+    (take_room.used = []);
+  let swap_plan =
+    decode "swap"
+      {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+         "checkpoint": {"id": "swap", "title": "Swap lead to Scyther",
+           "events": [
+             {"id": "s", "kind": "game_action", "action": "party_swap",
+              "args": {"species": "scyther", "target_slot": 1}}]},
+         "execution": {"menu": "full"}}|}
+  in
+  let swap_then_take = chain_need [ swap_plan; take_plan ] in
+  check "species used before a later daycare_take stays in used"
+    (swap_then_take.used = [ "scyther" ]);
   check "gift_rng Plan_needs requires no start member" (gift_needs = []);
   let withdraw_plan =
     decode "withdraw"

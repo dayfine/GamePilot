@@ -64,12 +64,15 @@ let as_one_plan (loaded : Pokemon_engine.Plan.t list) =
   in
   Pokemon_engine.Plan.update ~checkpoint:{ first.checkpoint with events } first
 
-(* A member that joins on the way (a Game Corner prize, a capture) is not the
-   save's; the money is said once for all the purchases. *)
+(* A member that joins before anything uses it (a Game Corner prize, a capture)
+   is not the save's; the money is said once for all the purchases. *)
 let chain_need (room : Frlg_checkpoints.Party_room.need) =
   let module Need = Frlg_checkpoints.Need in
   function
-  | Need.Member { species; _ } when List.mem_assoc species room.joins -> None
+  | Need.Member { species; _ }
+    when List.mem_assoc species room.joins && not (List.mem species room.used)
+    ->
+      None
   | Need.Money_at_least { amount; _ } ->
       Some (Need.Money_at_least { amount; for_ = "all the purchases" })
   | n -> Some n

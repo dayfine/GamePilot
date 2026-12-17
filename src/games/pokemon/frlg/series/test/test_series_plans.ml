@@ -97,6 +97,16 @@ let () =
                (Guide_tables.needs ~plan_dir:dir
                   [ "06.02-vermilion-gym-puzzle" ])
                (is_ok_and_holds (contains_substring "a member knows cut")) );
+           ( "Guide_tables.needs: species used before a later daycare_take \
+              stays needed"
+           >:: fun _ ->
+             let dir = plan_dir "dex_collection" in
+             assert_that
+               (Guide_tables.needs ~plan_dir:dir
+                  [ "08-wake-snorlax"; "102-daycare-take-parents" ])
+               (is_ok_and_holds
+                  (contains_substring "- parasect in the party (party_swap)"))
+           );
            ( "Chain_needs.needs: every FRLG program's chain reads" >:: fun _ ->
              let unreadable (program, dir) =
                Result.fold
