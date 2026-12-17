@@ -1,0 +1,308 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-15), not part of the story order: as 99.87, then the camera 45 degrees further left and 2 s to the boulder at the meadow's rim (the fork's first rock, by its place on screen), then views from 90 degrees right round to 150 left in 30 degree steps, the camera lifted half way, and four 45 degree views to the right from above. Recorded at 10 frames a second. Never saved."
+  },
+  "checkpoint": {
+    "id": "99.99-area-zero-station-2-probe-k",
+    "title": "Area Zero probe: probe J's line past the boulders, then the long left turn onto the slope below Station 1's terrace, glances on the run",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              3200
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "toward_tree",
+        "kind": "walk",
+        "why": "Probe E's opening as it ran: a side step right of the tree's line, then 4.5 s along it.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              523
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              2000
+            ],
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              523
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4500
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "to_boulders",
+        "kind": "walk",
+        "why": "Left on the run and 2.7 s, as probe E: the boulder pair at the rim comes into view ahead-left (the fork's rock 1, by its place on screen).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              530
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              2700
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "past_boulders",
+        "kind": "walk",
+        "why": "Left again, 12 degrees less than probe E's turn that ran into the big boulder: past it with the boulder on the left, as the fork passes rock 1.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              460
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              3600
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "beyond",
+        "kind": "walk",
+        "why": "Two seconds further on that line, toward the grass bridge beyond the boulders.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              2000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "turn_down",
+        "kind": "walk",
+        "why": "The long left turn on the run, as the fork's line curves left about 130 degrees in all: to the heading where probe J's look-around showed a grass slope going down below Station 1's terrace (its frames n384 to n387).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              1300
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "down_1",
+        "kind": "walk",
+        "why": "4 s down that slope.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "glance_1",
+        "kind": "walk",
+        "why": "A glance left and right on the run and back to the line: what lies to both sides. No standing step.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              400
+            ],
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              800
+            ],
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              400
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "down_2",
+        "kind": "walk",
+        "why": "3 s more.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              3000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "glance_2",
+        "kind": "walk",
+        "why": "A second glance on the run.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              400
+            ],
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              800
+            ],
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              400
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      }
+    ]
+  }
+}

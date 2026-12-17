@@ -1,0 +1,224 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-15), not part of the story order: segment 1 alone (door to corner A, 13 s), pitch row 580 ms so the horizon sits in the top fifth, the turn before corner A corrected by the yaw error measured against the drive frame (SIFT far scene, f 1375 px). dodge_pokemon on the straight legs. Never saved."
+  },
+  "checkpoint": {
+    "id": "99.76-area-zero-station-2-seg-a1",
+    "title": "Area Zero probe, segment 1 only at the lower pitch: door to corner A, the turn row calibrated on the drive's far scene",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              3200
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "leg1_a",
+        "kind": "walk",
+        "why": "10 degrees left of the pin line, the pitch set on the run with the horizon in the top fifth.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              160
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.0,
+              580
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              60
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "leg1_yaw",
+        "kind": "walk",
+        "why": "3.2 s with the far rock arch and waterfall held at x 185: the door pin leaves the camera at one of two yaws 82 px apart.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              3200
+            ]
+          ],
+          "wild": "flee_and_go",
+          "follow": {
+            "template": "area-zero-station-2-arch-fall-low.png",
+            "area": {
+              "x": 0,
+              "y": 0,
+              "w": 1100,
+              "h": 450
+            },
+            "target_x": 185,
+            "tolerance_px": 40,
+            "match": "ncc",
+            "min_score": 0.55,
+            "scales": [
+              0.9,
+              1.0,
+              1.1
+            ]
+          }
+        }
+      },
+      {
+        "id": "leg1_a2",
+        "kind": "walk",
+        "why": "The rest of the first 9 s to the face of the tilted rock slab.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.0,
+              580
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1620
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "corner_a",
+        "kind": "walk",
+        "why": "Left turn row 183 ms (was 250: the far scene put the run 6.2 degrees left of the drive's camera at 106.6 s, 67 ms at 0.092 deg/ms) and 3.6 s: corner A, 13 s of running from the door.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              183
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.0,
+              580
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1520
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      }
+    ]
+  }
+}

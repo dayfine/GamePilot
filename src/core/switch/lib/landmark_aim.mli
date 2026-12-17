@@ -6,14 +6,41 @@
 type error =
   | Off_picture  (** The landmark's area is not inside the game picture. *)
   | Not_png  (** The template's bytes do not start as a PNG's. *)
+  | Not_template
+      (** The landmark is read by the game's colour reader
+          ({!Camera_aim.Colour_reader}): the game gives its {!watch}. *)
   | Aim of Camera_aim.error  (** Not seen, or not aimed in time. *)
 
 val error_code : error -> string
-(** ["landmark_off_picture"], ["landmark_template_not_png"], or
-    {!Camera_aim.error_code}. *)
+(** ["landmark_off_picture"], ["landmark_template_not_png"],
+    ["landmark_not_template"], or {!Camera_aim.error_code}. *)
 
 val error_detail : Camera_aim.landmark -> error -> string
 (** What went wrong. *)
+
+type watch = {
+  probes : Wire.probe_spec list;  (** The landmark's probes, one per scale. *)
+  read : Effects.measurements -> Camera_aim.sighting list;
+      (** The template's best placement at each scale on a frame. *)
+}
+(** A landmark watched on the frames of a race the caller runs. *)
+
+val watch :
+  picture:Wire.box ->
+  template_png:string ->
+  Camera_aim.landmark ->
+  (watch, error) result
+(** Upload [template_png] and give the probes to hold and how to read them. *)
+
+val align_watch :
+  log:(string -> unit) ->
+  Camera_aim.tap_rate ->
+  Camera_aim.landmark ->
+  watch ->
+  (unit, error) result
+(** Hold the watch's probes and tap the camera until its best sighting sits at
+    the landmark's target: how a game aims at a landmark its own colour reader
+    reads. *)
 
 val align :
   picture:Wire.box ->

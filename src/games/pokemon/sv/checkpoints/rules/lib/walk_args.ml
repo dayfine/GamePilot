@@ -65,7 +65,15 @@ type t = {
   wild : wild;
   stay_centred : stay_centred option;
   steer : bool;
+  dodge_pokemon : bool;
+  follow : Camera_aim.landmark option;
+  arrive_x_px : int option;
+  lanes : bool;
+  rim : float;
   no_dialog : bool;
+  keyframe : Keyframe_gate.t option;
+  keyframe_steer : Keyframe_steer.t option;
+  goal : Goal_route.t option;
 }
 
 let default =
@@ -77,7 +85,15 @@ let default =
     wild = Fight None;
     stay_centred = None;
     steer = false;
+    dodge_pokemon = false;
+    follow = None;
+    arrive_x_px = None;
+    lanes = false;
+    rim = 0.;
     no_dialog = false;
+    keyframe = None;
+    keyframe_steer = None;
+    goal = None;
   }
 
 let travel_name = function
@@ -192,12 +208,39 @@ let stay_centred_words = function
   | Some { max_ratio } -> [ Printf.sprintf "stay_centred %g" max_ratio ]
   | None -> []
 
+let steer_words = function
+  | Some (k : Keyframe_steer.t) ->
+      let image (w : Keyframe_steer.waypoint) = w.image in
+      [ "keyframe_steer " ^ String.concat "," (List.map image k.waypoints) ]
+  | None -> []
+
 let to_string
-    { by; recenter; path; until; wild; stay_centred; steer; no_dialog } =
+    {
+      by;
+      recenter;
+      path;
+      until;
+      wild;
+      stay_centred;
+      steer;
+      dodge_pokemon = _;
+      follow = _;
+      arrive_x_px = _;
+      lanes = _;
+      rim = _;
+      no_dialog = _;
+      keyframe;
+      keyframe_steer;
+      goal;
+    } =
   String.concat " "
     (("walk" :: travel_words by)
     @ recenter_words recenter @ path_words path @ until_words until
     @ wild_words wild
     @ stay_centred_words stay_centred
     @ (if steer then [ "steer" ] else [])
-    @ if no_dialog then [ "no_dialog" ] else [])
+    @ Option.fold ~none:[]
+        ~some:(fun k -> [ Keyframe_gate.to_string k ])
+        keyframe
+    @ steer_words keyframe_steer
+    @ Option.fold ~none:[] ~some:(fun g -> [ Goal_route.to_string g ]) goal)

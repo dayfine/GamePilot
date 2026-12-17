@@ -1,0 +1,359 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-15), not part of the story order: the route to Station 2 proven one segment at a time against the hand drive's frames; this plan ends right after segment 3 (wide lawn). dodge_pokemon on the straight legs, no ground steering (level pitch). Never saved."
+  },
+  "checkpoint": {
+    "id": "99.73-area-zero-station-2-seg-3",
+    "title": "Area Zero probe, segments 1-3: to the wide lawn past the boulder pile (drive 158 s)",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              3200
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "leg1_a",
+        "kind": "walk",
+        "why": "10 degrees left of the pin line, the pitch set level on the run, as pins-u.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              160
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.0,
+              375
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              200
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "leg1_yaw",
+        "kind": "walk",
+        "why": "3.2 s with the far rock arch and waterfall held at x 185: the door pin leaves the camera at one of two yaws 82 px apart, and the right one ends against the rim boulder (ext-b, ext-d).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              3200
+            ]
+          ],
+          "wild": "flee_and_go",
+          "follow": {
+            "template": "area-zero-station-2-arch-fall.png",
+            "area": {
+              "x": 0,
+              "y": 150,
+              "w": 1100,
+              "h": 650
+            },
+            "target_x": 185,
+            "tolerance_px": 40,
+            "match": "ncc",
+            "min_score": 0.55,
+            "scales": [
+              0.9,
+              1.0,
+              1.1
+            ]
+          }
+        }
+      },
+      {
+        "id": "leg1_a2",
+        "kind": "walk",
+        "why": "The rest of the first 9 s to the face of the tilted rock slab.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              3700
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "leg1_b",
+        "kind": "walk",
+        "why": "20 degrees more to the left (30 in all) and 5 s: down along the slab to its low end by the bushy tree.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              250
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              5000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "leg1_c",
+        "kind": "walk",
+        "why": "35 degrees more to the left (65 in all) and 2.4 s: round the low end of the slab, the rim on the left.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              390
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              2400
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "rim_boulder",
+        "kind": "walk",
+        "why": "20 degrees back to the right and 3.5 s: to the rim boulder the hand drive stood at (119-141 s), on its rim side; the big tree ahead on the right.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              250
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              3500
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "to_big_tree",
+        "kind": "walk",
+        "why": "Straight on 2.8 s past the rim boulder's end, to 2 s short of the big tree.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              2800
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "big_tree",
+        "kind": "walk",
+        "why": "25 degrees to the right, 1 s, 14 more: right of the big tree's trunk (the ledge left of it is a wall), the tree on the left as the hand drive at 150-152 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              300
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1000
+            ],
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              200
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1300
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "boulder_pile",
+        "kind": "walk",
+        "why": "35 degrees to the right and 2.8 s: the waterfall off the left edge, into the grass strip between the boulder pile (left) and the dark cliff (right), drive 152-156 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              390
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              2800
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "wide_lawn",
+        "kind": "walk",
+        "why": "33 degrees to the left and 3 s: round the back of the boulder pile onto the wide lawn of drive 158 s (waterfall far left, second tree left third, dark cliff centre).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              370
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              3000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      }
+    ]
+  }
+}

@@ -32,7 +32,8 @@ struct FrameProbe {
   cv::Mat compared;
   // core.find@1 only: its params in frame pixels, with its template and shape.
   FrameFind find;
-  // core.gray_pixels@1 only: the box's size in game pixels.
+  // core.gray_pixels@1 only: the box's size in game pixels, times its
+  // pixels_scale.
   cv::Size game_size;
   // core.motion_flow@1 only: per-probe temporal state (previous grayscale ROI,
   // timestamp, and precomputed Hann window).

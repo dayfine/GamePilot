@@ -72,6 +72,13 @@ val camera_yaw : camera_yaw
 (** SV's, {!Camera_turn.deg_per_ms} standing and running, from full circles; a
     short press's loss is {!Camera_turn.short_tap}'s. *)
 
+val item_beam_landmark : string
+(** ["item_beam"]: a landmark's [reader] that is the item beam over a Poké Ball
+    on the ground ([Sv_readers.Item_beam]), its centre the beam's foot. *)
+
+val landmark_readers : string list
+(** The colour readers a plan's landmark may name in place of a template. *)
+
 val ends_at : Action.t -> Pose.t option
 (** [None]: SV actions do not declare a grid target pose. *)
 

@@ -116,6 +116,18 @@ type game_steps = {
       (** [race] with {!Sv_readers.Battle_menu}'s probes held for the batch, so
           [stop] sees each frame's battle menu and time: only timed sticks with
           a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
+  race_meadow :
+    ?started:(float -> unit) ->
+    ?follow:Camera_aim.landmark ->
+    ?keyframe:Sv_rules.Keyframe_gate.t ->
+    ground:bool ->
+    Wire.command list ->
+    stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
+    bool;
+      (** [race_battle] with {!Sv_readers.Overworld_pokemon}'s probe held too, so
+          [stop] also sees each frame's wild Pokémon: only timed sticks with a
+          [dodge_pokemon] race it ({!Dodge_sticks}). With [keyframe], the
+          key-frame probe too ({!Keyframe_watch}). *)
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
@@ -208,6 +220,42 @@ val hold_steps :
   face_heading:(unit -> (unit, Engine_run.Failure.cause) result) ->
   Timed_hold.game_steps
 (** The steps of a mounted timed hold ({!Timed_hold.hold}). *)
+
+val reaim_steps :
+  game_steps -> name:string -> Camera_aim.landmark -> Flee_reaim.game_steps
+(** Stand, read and turn toward one landmark: a fled battle's re-aim and a
+    plan's ["seek_camera"]. *)
+
+val failed : name:string -> string -> string -> Engine_run.Failure.cause
+(** [failed ~name code detail]: the event's failure, its detail starting
+    ["SV <name>: "]. *)
+
+val turn_camera : game_steps -> x:float -> hold_ms:int -> unit
+(** Hold the right stick at [x] for [hold_ms], then let the camera settle. *)
+
+val read_keyframe_hits :
+  game_steps ->
+  Sv_rules.Keyframe_gate.t ->
+  unit ->
+  Sv_rules.Keyframe_gate.hit list option
+(** The gate's fits on one fresh reading of the key-frame probe, one per
+    reference; [None] with no reading. *)
+
+val dodge_sticks_steps :
+  game_steps ->
+  ?follow:Camera_aim.landmark ->
+  ?keyframe:Sv_rules.Keyframe_gate.t ->
+  ?ground:bool ->
+  name:string ->
+  by:Sv_rules.Walk_args.travel ->
+  until:Sv_rules.Walk_args.until option ->
+  wild:Sv_rules.Walk_args.wild ->
+  unit ->
+  Dodge_sticks.game_steps
+(** A wide-gap piece's steps: the battle menu and the meadow's Pokémon raced
+    together, a battle met as the walk's [wild] says. [keyframe] holds every
+    picture the walk's key-frame probe matches
+    ({!Sv_rules.Keyframe_steer.probe_gate}). *)
 
 val timed_sticks_steps :
   game_steps ->

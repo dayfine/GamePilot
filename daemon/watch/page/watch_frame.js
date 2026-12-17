@@ -86,11 +86,19 @@ function resultLabel(r) {
   }
 }
 
-// What a blob probe found, in displayed pixels: its blobs are in the frame's
-// own pixels, unlike a probe's box.
+// What a blob probe found, in displayed pixels. Its blobs are in game pixels
+// from the picture's corner (the daemon's blob_json): a full-screen Switch
+// game's are frame pixels, the GBA picture's on a Switch capture are not.
 function blobRects(result) {
   if (!result || result.kind !== "core.find@1") return [];
-  return result.blobs.map((b) => ({x: b.x * scale, y: b.y * scale, w: b.w * scale, h: b.h * scale}));
+  const backend = (info && info.backend) || {};
+  const vp = backend.viewport || {x: 0, y: 0, w: 1, h: 1};
+  const game = backend.game_size || {};
+  const W = frameW, H = frameH;
+  const sx = game.width ? vp.w * W / game.width : 1;
+  const sy = game.height ? vp.h * H / game.height : 1;
+  return result.blobs.map((b) => ({x: (vp.x * W + b.x * sx) * scale, y: (vp.y * H + b.y * sy) * scale,
+                                   w: b.w * sx * scale, h: b.h * sy * scale}));
 }
 
 function renderProbeTable() {

@@ -7,6 +7,7 @@ let ( let+ ) = F.( let+ )
 let fields =
   [
     "template";
+    "reader";
     "area";
     "target_x";
     "tolerance_px";
@@ -97,10 +98,29 @@ let matcher ~where args =
       | _ -> F.error "%smatch ncc needs min_score, between 0 and 1." where)
   | Some _ -> F.error "%smatch must be mse or ncc." where
 
-let landmark ~where args =
-  let* template = template_name ~where args in
+(* A colour reader stands in for the template and its matcher. *)
+let template_only = [ "template"; "match"; "max_score"; "min_score"; "scales" ]
+
+let reader_name ~where ~readers args =
+  let* name = F.string ~where "reader" args in
+  match List.find_opt (fun f -> F.find f args <> None) template_only with
+  | Some f -> F.error "%s%s does not go with reader." where f
+  | None when List.mem name readers -> Ok (name, Camera_aim.Colour_reader)
+  | None ->
+      F.error "%sreader must be one of the game's landmark readers: %s." where
+        (match readers with [] -> "none" | _ -> String.concat ", " readers)
+
+let source ~where ~readers args =
+  match F.find "reader" args with
+  | Some _ -> reader_name ~where ~readers args
+  | None ->
+      let* template = template_name ~where args in
+      let+ matcher = matcher ~where args in
+      (template, matcher)
+
+let landmark ?(readers = []) ~where args =
+  let* template, matcher = source ~where ~readers args in
   let* area = area ~where args in
   let* target_x = F.int ~where "target_x" args in
-  let* tolerance_px = F.int ~where "tolerance_px" args in
-  let+ matcher = matcher ~where args in
+  let+ tolerance_px = F.int ~where "tolerance_px" args in
   ({ template; area; target_x; tolerance_px; matcher } : Camera_aim.landmark)

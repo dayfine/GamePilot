@@ -1,0 +1,140 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-15), not part of the story order: out of Station 1 as 20.06, the lone tree aimed right of the middle, round the friends and 8 s up the slope to the tree (the fork's first landmark toward Station 2), then the camera round to the left in eight 45 degree steps, for the fork's next landmark (a rock to the left). Recorded at 10 frames a second."
+  },
+  "checkpoint": {
+    "id": "99.95-area-zero-station-1-pad-probe",
+    "title": "Area Zero probe: Research Station 1's floor pad, A on it at three spots",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "down_1",
+        "kind": "walk",
+        "why": "Down the screen from the lock's panel toward the hexagon pad in the floor (the room's camera is fixed).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              450
+            ]
+          ]
+        }
+      },
+      {
+        "id": "a_on_pad_1",
+        "kind": "press_button",
+        "why": "A here: the pad's list of places if this is the pad; the recorded frames show what opened.",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 2500
+        }
+      },
+      {
+        "id": "close_1",
+        "kind": "press_button",
+        "why": "B out of whatever opened.",
+        "args": {
+          "button": "B",
+          "count": 3,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "down_2",
+        "kind": "walk",
+        "why": "Down the screen from the lock's panel toward the hexagon pad in the floor (the room's camera is fixed).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              350
+            ]
+          ]
+        }
+      },
+      {
+        "id": "a_on_pad_2",
+        "kind": "press_button",
+        "why": "A here: the pad's list of places if this is the pad; the recorded frames show what opened.",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 2500
+        }
+      },
+      {
+        "id": "close_2",
+        "kind": "press_button",
+        "why": "B out of whatever opened.",
+        "args": {
+          "button": "B",
+          "count": 3,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "down_3",
+        "kind": "walk",
+        "why": "Down the screen from the lock's panel toward the hexagon pad in the floor (the room's camera is fixed).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              350
+            ]
+          ]
+        }
+      },
+      {
+        "id": "a_on_pad_3",
+        "kind": "press_button",
+        "why": "A here: the pad's list of places if this is the pad; the recorded frames show what opened.",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 2500
+        }
+      },
+      {
+        "id": "close_3",
+        "kind": "press_button",
+        "why": "B out of whatever opened.",
+        "args": {
+          "button": "B",
+          "count": 3,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "end",
+        "kind": "ensure_overworld",
+        "why": "Back in the overworld inside the station.",
+        "args": {}
+      }
+    ]
+  }
+}

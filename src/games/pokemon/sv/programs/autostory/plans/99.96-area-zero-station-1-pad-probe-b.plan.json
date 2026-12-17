@@ -1,0 +1,117 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-15), not part of the story order: out of Station 1 as 20.06, the lone tree aimed right of the middle, round the friends and 8 s up the slope to the tree (the fork's first landmark toward Station 2), then the camera round to the left in eight 45 degree steps, for the fork's next landmark (a rock to the left). Recorded at 10 frames a second."
+  },
+  "checkpoint": {
+    "id": "99.96-area-zero-station-1-pad-probe-b",
+    "title": "Area Zero probe: Research Station 1's floor pad, A at its centre and lower half facing up",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "past_centre",
+        "kind": "walk",
+        "why": "Down past the pad's centre, then a short step back up: at the centre, facing the lock's panel, the friends behind.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              1350
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              220
+            ]
+          ]
+        }
+      },
+      {
+        "id": "a_at_centre",
+        "kind": "press_button",
+        "why": "A here, facing up the screen with the friends behind: the pad's list of places if the pad answers; the recorded frames show what opened.",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 2500
+        }
+      },
+      {
+        "id": "close_1",
+        "kind": "press_button",
+        "why": "B twice: out of whatever opened, and an even count leaves the player standing (B crouches).",
+        "args": {
+          "button": "B",
+          "count": 2,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "lower_half",
+        "kind": "walk",
+        "why": "Half a second lower on the pad, facing up again.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              500
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              150
+            ]
+          ]
+        }
+      },
+      {
+        "id": "a_lower",
+        "kind": "press_button",
+        "why": "A here, facing up the screen with the friends behind: the pad's list of places if the pad answers; the recorded frames show what opened.",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 2500
+        }
+      },
+      {
+        "id": "close_2",
+        "kind": "press_button",
+        "why": "B twice: out of whatever opened, and an even count leaves the player standing (B crouches).",
+        "args": {
+          "button": "B",
+          "count": 2,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "end",
+        "kind": "ensure_overworld",
+        "why": "Back in the overworld inside the station.",
+        "args": {}
+      }
+    ]
+  }
+}

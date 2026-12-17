@@ -68,7 +68,28 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
     return mapped;
   }
   if (probe.kind == kGrayPixelsKind) {
-    mapped.game_size = game_size_of(mapped.pixels, viewport, width, height);
+    const cv::Size game = game_size_of(mapped.pixels, viewport, width, height);
+    const auto scaled = [&probe](int side) {
+      return std::max(
+          1, static_cast<int>(std::lround(side * probe.pixels_scale)));
+    };
+    mapped.game_size = cv::Size(scaled(game.width), scaled(game.height));
+    return mapped;
+  }
+  if (probe.kind == kKeyframeMatchKind) {
+    std::vector<cv::Mat> references;
+    for (const std::string& hash : probe.keyframe.references) {
+      const cv::Mat* image = templates.find(hash);
+      if (image == nullptr) {
+        throw RpcError(kInvalidParams, "unknown template: " + hash);
+      }
+      references.push_back(*image);
+    }
+    mapped.picture = box_to_pixels(viewport.picture, width, height);
+    mapped.keyframe = make_keyframe_state(
+        probe.keyframe, probe.box,
+        static_cast<double>(mapped.picture.width) / mapped.picture.height,
+        references);
     return mapped;
   }
   if (probe.kind == kKeyframeMatchKind) {

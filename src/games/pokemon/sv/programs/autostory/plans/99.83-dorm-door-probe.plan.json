@@ -1,0 +1,30 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's checkpoint 91 (PokemonSV_AutoStory_Segment_34.cpp), up to Penny's battle",
+    "notes": "Probe: the dorm door walk of 19.08 alone, to read the place list by hand (English templates for Violet)."
+  },
+  "checkpoint": {
+    "id": "99.83-dorm-door-probe",
+    "title": "Probe: to the dorm door, its place list open",
+    "events": [
+      {
+        "id": "to_dorm_door",
+        "kind": "walk",
+        "why": "Fork: down 800 ms, right 1600 ms to the dorm door; then 3 s still while the door's place list opens (Up came too early on 12-14).",
+        "args": {
+          "by": "on_foot",
+          "sticks": [
+            [0, -1, 800],
+            [1, 0, 1600],
+            [0, 0, 5000]
+          ]
+        }
+      }
+    ]
+  }
+}

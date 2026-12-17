@@ -1,0 +1,3 @@
+(executable
+ (name meadow_sim_report)
+ (libraries yojson gamepilot.sv_meadow_sim))

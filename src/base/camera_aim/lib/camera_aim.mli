@@ -22,16 +22,24 @@ type matcher =
           best): the landmark scores [min_score] or more. Holds in haze. The
           template is matched at each of [scales] (times its size; [[1.0]]
           matches it as cut) and the best score is the placement. *)
+  | Colour_reader
+      (** No template: the game's own colour reader that the landmark's
+          [template] names reads it, one sighting per frame at the landmark's
+          centre ([left_px] the centre, [width_px] 0, [score] 1), so [target_x]
+          is where its centre sits when the camera is aimed. *)
 
 val is_landmark : matcher -> float -> bool
-(** Whether a placement scoring that much is the landmark. *)
+(** Whether a placement scoring that much is the landmark: any positive score
+    for a {!Colour_reader}. *)
 
 val scales : matcher -> float list
-(** The template sizes the matcher tries: [[1.0]] for colour difference. *)
+(** The template sizes the matcher tries: [[1.0]] for colour difference and a
+    colour reader. *)
 
 type landmark = {
   template : string;
-      (** The template PNG's file name, in the game's assets folder. *)
+      (** The template PNG's file name, in the game's assets folder; for a
+          {!Colour_reader} landmark, the reader's name. *)
   area : box;  (** Where on screen to look for it. *)
   target_x : int;
       (** The template's left edge at scale 1.0, in 1920-wide pixels, when the

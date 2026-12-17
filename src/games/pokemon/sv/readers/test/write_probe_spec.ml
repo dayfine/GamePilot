@@ -62,10 +62,12 @@
    given [box-screen], the in-game box screen's boxes
    ({!Sv_readers.Box_screen}); given [academy-place-list], a dorm door's
    list of the Academy's places with 操場's and 校長室's descriptions searched
-   ({!Sv_readers.Academy_place_list}); given [curious-mark], the "?" over a
-   curious wild Pokémon ({!Sv_readers.Curious_mark}); given [item-beam], the
-   pink-red pillar over an item on the ground ({!Sv_readers.Item_beam}). Each
-   template is named by its file, which the script copies beside the spec. *)
+   ({!Sv_readers.Academy_place_list}); given [alert-mark], the "!" over a wild
+   Pokémon that has noticed the player ({!Sv_readers.Alert_mark}); given
+   [curious-mark], the "?" over a curious wild Pokémon
+   ({!Sv_readers.Curious_mark}); given [item-beam], the pink-red pillar over an
+   item on the ground ({!Sv_readers.Item_beam}). Each template is named by its
+   file, which the script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let base name = Filename.basename name
@@ -359,9 +361,13 @@ let () =
   | [| _; "academy-place-list" |] -> print academy_place_list_probes
   | [| _; "academy-place-list-violet" |] ->
       print academy_place_list_violet_probes
+  | [| _; "alert-mark" |] ->
+      print (Sv_readers.Alert_mark.probes ~picture:native)
   | [| _; "curious-mark" |] ->
       print (Sv_readers.Curious_mark.probes ~picture:native)
   | [| _; "item-beam" |] -> print (Sv_readers.Item_beam.probes ~picture:native)
+  | [| _; "far-item-beam" |] ->
+      print (Sv_readers.Far_item_beam.probes ~picture:native)
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->
@@ -382,4 +388,4 @@ let () =
          overworld | main-menu | main_menu | wild-ball | battle-bag-icons | \
          mart | talk-menu | next-pokemon-prompt | dialog-box | blackout | \
          gym-icon | esp-training | box-screen | corridor | academy-place-list \
-         | curious-mark | item-beam"
+         | alert-mark | curious-mark | item-beam | far-item-beam"

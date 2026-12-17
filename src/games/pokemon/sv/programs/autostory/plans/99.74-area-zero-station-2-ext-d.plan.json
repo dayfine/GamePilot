@@ -1,0 +1,352 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-15), not part of the story order: as ext-c right of the big tree, then 35 degrees right (ext-c turned 22 and ran into the boulder pile): the drive's frames have the waterfall at the far left of a camera 16 degrees left of its travel. Never saved."
+  },
+  "checkpoint": {
+    "id": "99.74-area-zero-station-2-ext-d",
+    "title": "Area Zero probe: right of the big tree, then right of the boulder pile with the waterfall off the left edge",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              3200
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "leg1_a",
+        "kind": "walk",
+        "why": "10 degrees left of the pin line for 9 s, the pitch set level on the run: to the face of the tilted rock slab, as pins-p.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              160
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.0,
+              375
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              7100
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "leg1_b",
+        "kind": "walk",
+        "why": "20 degrees more to the left (30 in all) and 5 s: down along the slab to its low end by the bushy tree.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              250
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              5000
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "leg1_c",
+        "kind": "walk",
+        "why": "35 degrees more to the left (65 in all) and 2.4 s: round the low end of the slab, the rim on the left.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              390
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              2400
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "rim_meadow",
+        "kind": "walk",
+        "why": "20 degrees back to the right (45 left of the pin line) and 6.3 s: round the slab end to 2 s short of the big tree, past the slab rock's end.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              250
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              6300
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "big_tree",
+        "kind": "walk",
+        "why": "25 degrees to the right, 1 s, 14 more: right of the big tree's trunk (the ledge left of it is a wall), the tree on the left as the hand drive at 150-152 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              300
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1000
+            ],
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              200
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1300
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "past_tree",
+        "kind": "walk",
+        "why": "35 degrees more to the right and 6.5 s: the waterfall off the screen's left edge (the drive travels 50 degrees right of it), right of the boulder pile at the cliff's foot (drive 152-158 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              1.0,
+              0.0,
+              390
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              1200
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.0,
+              375
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              3000
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "onward",
+        "kind": "walk",
+        "why": "8 degrees to the left and 8 s (drive 158-166 s): the second tree on the left, toward the herd.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              140
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.0,
+              375
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              6000
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "to_dirt",
+        "kind": "walk",
+        "why": "6 degrees to the left and 7 s (drive 166-173 s): the pale dirt path ahead.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              125
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -1.0,
+              375
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              5000
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      }
+    ]
+  }
+}

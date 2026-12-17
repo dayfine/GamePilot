@@ -115,10 +115,12 @@ type probe_spec = Probe.probe_spec = {
   test : Line_shares.test;  (** [core.line_shares@1] only; else [[]] *)
   find : Blob_find.params option;  (** [core.find@1] only *)
   motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
-  template_scale : float option;
-      (** [core.template_ncc@1] only: the template's size, as a multiple of its
-          size in frame pixels ([scale] on the wire); [None] is 1.0. *)
   keyframe : Keyframe_match.params option;  (** [core.keyframe_match@1] only *)
+  scale : float option;
+      (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
+          template's size, as a multiple of its size in frame pixels.
+          [core.gray_pixels@1]: the pixels' size as a share of the box's game
+          pixels, above 0 and at most 1. *)
 }
 (** [kind] is an open set, e.g. ["core.color_stats@1"]. Programs build specs
     with the constructors below. *)
@@ -205,6 +207,17 @@ val gray_pixels_probe : id:string -> box:box -> delivery:delivery -> probe_spec
     resized to game pixels, so a crop of them uploads as a template at its game
     size. Every frame carries [box.w * box.h] game pixels: keep the box small
     and subscribe it only while it is needed. *)
+
+val scaled_gray_pixels_probe :
+  scale:float ->
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  (probe_spec, string) result
+(** {!gray_pixels_probe} with the pixels shrunk to [scale] of the box's game
+    pixels (OpenCV [INTER_AREA]), each side rounded and at least 1: a wide box
+    at a few kilobytes a frame. [Error] unless [scale] is above 0 and at most 1.
+*)
 
 val motion_flow_probe :
   ?scale:float ->

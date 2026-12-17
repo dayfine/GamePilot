@@ -1,0 +1,28 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "dev tool, 2026-12-14",
+    "notes": "Probe: save where the player stands, so the next small checkpoint's retries reload this pose."
+  },
+  "checkpoint": {
+    "id": "99.80-save-here",
+    "title": "Probe: save here",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "only save from the overworld",
+        "args": {}
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "the pose the next checkpoint starts from"
+      }
+    ]
+  }
+}

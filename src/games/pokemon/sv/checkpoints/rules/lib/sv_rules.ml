@@ -44,6 +44,8 @@ let camera_yaw =
     dead_ms = 0.;
   }
 
+let item_beam_landmark = "item_beam"
+let landmark_readers = [ item_beam_landmark ]
 let ends_at _ = None
 let position () = None
 let end_place () = None

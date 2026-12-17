@@ -3,14 +3,16 @@ type box = { x : int; y : int; w : int; h : int }
 type matcher =
   | Colour_mse of { max_score : float }
   | Grey_ncc of { min_score : float; scales : float list }
+  | Colour_reader
 
 let is_landmark matcher score =
   match matcher with
   | Colour_mse { max_score } -> score <= max_score
   | Grey_ncc { min_score; _ } -> score >= min_score
+  | Colour_reader -> score > 0.
 
 let scales = function
-  | Colour_mse _ -> [ 1. ]
+  | Colour_mse _ | Colour_reader -> [ 1. ]
   | Grey_ncc { scales; _ } -> scales
 
 type landmark = {
@@ -34,7 +36,7 @@ type sighting = { scale : float; left_px : int; width_px : int; score : float }
 let better matcher a b =
   match matcher with
   | Colour_mse _ -> b.score < a.score
-  | Grey_ncc _ -> b.score > a.score
+  | Grey_ncc _ | Colour_reader -> b.score > a.score
 
 let keep_better matcher best s =
   match best with Some b when not (better matcher b s) -> best | _ -> Some s
@@ -70,6 +72,7 @@ let error_code = function
 let needs = function
   | Colour_mse { max_score } -> Printf.sprintf "at most %.4f" max_score
   | Grey_ncc { min_score; _ } -> Printf.sprintf "at least %.4f" min_score
+  | Colour_reader -> "read by its colours"
 
 let error_detail landmark = function
   | Not_seen { score = None } -> landmark.template ^ " is not on screen"

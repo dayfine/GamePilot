@@ -372,6 +372,17 @@ void decode_template_ncc(const pa::JsonObject& probe, ProbeSpec& spec) {
   }
 }
 
+void decode_gray_pixels(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind, {"scale"});
+  if (probe.get_value("scale") != nullptr) {
+    spec.pixels_scale = require_number(probe, "scale");
+    if (!std::isfinite(spec.pixels_scale) || !(spec.pixels_scale > 0.0) ||
+        spec.pixels_scale > 1.0) {
+      throw RpcError(kInvalidParams, "scale must be in (0, 1]: " + spec.id);
+    }
+  }
+}
+
 void decode_find(const pa::JsonObject& probe, ProbeSpec& spec) {
   reject_unknown_keys(probe, spec.id, spec.kind,
                       {"filters", "min_area", "max_area", "min_size",
@@ -496,9 +507,11 @@ ProbeSpec decode_probe(const pa::JsonObject& probe) {
     decode_color_count(probe, spec);
   } else if (spec.kind == kMotionFlowKind) {
     decode_motion_flow(probe, spec);
+  } else if (spec.kind == kGrayPixelsKind) {
+    decode_gray_pixels(probe, spec);
   } else if (spec.kind == kKeyframeMatchKind) {
     decode_keyframe_match(probe, spec);
-  } else if (spec.kind == kColorStatsKind || spec.kind == kGrayPixelsKind) {
+  } else if (spec.kind == kColorStatsKind) {
     reject_unknown_keys(probe, spec.id, spec.kind, {});
   }
   return spec;

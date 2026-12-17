@@ -1,0 +1,165 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-16), not part of the story order: as 99.46; 3 of 11 runs met a wild battle 0.1 s into to_rock_spot, standing at the gap end, and fell into the chasm after the flee; one walk keeps the player moving there. Never saved. f1 (no battle on the way) met a battle just as the walk ended and the align saw the battle screen; a 2.5 s standing watch flees it first. f2 reached the spot but the standing camera sits higher than the running one (template score 0.66): the template is now cut standing."
+  },
+  "checkpoint": {
+    "id": "99.47-area-zero-rock-spot-aligned-b",
+    "title": "Area Zero probe (Scarlet): as 99.46, with the gap leg and the rock-spot leg one walk, so the player does not stop at the gap",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, -1.0, 0.0, 0.0, 3200]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "pitch_low",
+        "kind": "walk",
+        "why": "Standing: camera to its top, then down 580 ms, so the horizon sits in the top fifth and the ground ahead fills the view.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 1500],
+            [0.0, 0.0, 0.0, -1.0, 580]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "to_rock_spot",
+        "kind": "walk",
+        "why": "Door to the rock spot in one steered walk, so a detour round a Pokemon near a corner carries on into the next stretch: 10 degrees left 8.8 s (terrace lawn), 27 more 3.9 s (slab's low end), 25 more 6 s (past the slab), 14 back right 11.75 s. Then 32 degrees left and 9 s past the big tree to the rock spot (item beam close on the right), without stopping at the gap where a Pokemon waits.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 169],
+            [0.0, 1.0, 0.0, 0.0, 8631],
+            [0.0, 1.0, -1.0, 0.0, 353],
+            [0.0, 1.0, 0.0, 0.0, 3547],
+            [0.0, 1.0, -1.0, 0.0, 332],
+            [0.0, 1.0, 0.0, 0.0, 5670],
+            [0.0, 1.0, 1.0, 0.0, 212],
+            [0.0, 1.0, 0.0, 0.0, 11540],
+            [0.0, 1.0, -1.0, 0.0, 460],
+            [0.0, 1.0, 0.0, 0.0, 9000]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "settle_at_rock_spot",
+        "kind": "walk",
+        "why": "Standing 2.5 s with the battle watch on, so a wild battle that starts as the walk ends (99.47 f1: a Girafarig herd) is fled before the camera is squared.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 0.0, 2500]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "arch_at_rock_spot",
+        "kind": "align_camera",
+        "why": "At the rock spot, standing: the far rock arch pillar with the waterfall beside it (cut from 99.47 f2 standing there) 1090 px across: 14 degrees left of where 99.43 a2 faced (pillar at x 742), the heading 99.44 b2 passed the path tree on.",
+        "args": {
+          "template": "area-zero-rock-spot-arch-standing.png",
+          "area": {
+            "x": 200,
+            "y": 0,
+            "w": 1700,
+            "h": 800
+          },
+          "target_x": 1090,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.7
+        }
+      },
+      {
+        "id": "to_station_2",
+        "kind": "walk",
+        "why": "The user's leg 3 with one bend: straight on the squared heading past the path tree (drive 158-166 s), then at 11 s 12 degrees right, the grey boulder on the left and the pale dirt path ahead (drive 168-180 s), and on to Station 2's huts; a dialog may start there, so no_dialog is off.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 0.0, 0.0, 11000],
+            [0.0, 1.0, 1.0, 0.0, 170],
+            [0.0, 1.0, 0.0, 0.0, 55000]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "pan",
+        "kind": "walk",
+        "why": "Standing: camera level, then one full turn to the right, to compare with the look-around kept at the rock spot.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 1500],
+            [0.0, 0.0, 0.0, -1.0, 375],
+            [0.0, 0.0, 1.0, 0.0, 4800]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      }
+    ]
+  }
+}

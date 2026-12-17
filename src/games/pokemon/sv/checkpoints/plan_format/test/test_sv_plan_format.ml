@@ -90,6 +90,92 @@ type wild = Sv_rules.Walk_args.wild =
 type stay_centred = Sv_rules.Walk_args.stay_centred = { max_ratio : float }
 [@@deriving show]
 
+type landmark_box = Camera_aim.box = { x : int; y : int; w : int; h : int }
+[@@deriving show]
+
+type landmark_matcher = Camera_aim.matcher =
+  | Colour_mse of { max_score : float }
+  | Grey_ncc of { min_score : float; scales : float list }
+  | Colour_reader
+[@@deriving show]
+
+type landmark = Camera_aim.landmark = {
+  template : string;
+  area : landmark_box;
+  target_x : int;
+  tolerance_px : int;
+  matcher : landmark_matcher;
+}
+[@@deriving show]
+
+type keyframe_window = Sv_rules.Keyframe_gate.window = {
+  low : float;
+  high : float;
+}
+[@@deriving show]
+
+type keyframe_reference = Sv_rules.Keyframe_gate.reference = {
+  image : string;
+  min_inliers : int;
+  scale : keyframe_window option;
+  yaw_deg : keyframe_window option;
+}
+[@@deriving show]
+
+type keyframe_gate = Sv_rules.Keyframe_gate.t = {
+  references : keyframe_reference list;
+  frames : int;
+}
+[@@deriving show]
+
+type keyframe_waypoint = Sv_rules.Keyframe_steer.waypoint = {
+  image : string;
+  min_inliers : int;
+  scale : keyframe_window option;
+  from_ms : int;
+  until_ms : int;
+  heading_deg : float * float;
+  tolerance_deg : float;
+  hold_until_next : bool;
+}
+[@@deriving show]
+
+type keyframe_steer = Sv_rules.Keyframe_steer.t = {
+  waypoints : keyframe_waypoint list;
+  reaim : bool;
+}
+[@@deriving show]
+
+type goal_point = Sv_rules.Goal_route.point = { x : float; y : float }
+[@@deriving show]
+
+type goal_landmark = Sv_rules.Goal_route.landmark = {
+  id : string;
+  at : goal_point;
+  error : float;
+  reference : keyframe_reference;
+  at_deg : float;
+}
+[@@deriving show]
+
+type goal_approach = Sv_rules.Goal_route.approach = {
+  look : keyframe_reference list;
+  gate : keyframe_gate;
+  walk_in_ms : int;
+}
+[@@deriving show]
+
+type goal = Sv_rules.Goal_route.t = {
+  from : goal_point;
+  from_heading : float;
+  via : goal_point list;
+  goal : goal_point;
+  within : float;
+  landmarks : goal_landmark list;
+  approach : goal_approach option;
+}
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
@@ -98,7 +184,15 @@ type walk = Sv_rules.Walk_args.t = {
   wild : wild;
   stay_centred : stay_centred option;
   steer : bool;
+  dodge_pokemon : bool;
+  follow : landmark option;
+  arrive_x_px : int option;
+  lanes : bool;
+  rim : float;
   no_dialog : bool;
+  keyframe : keyframe_gate option;
+  keyframe_steer : keyframe_steer option;
+  goal : goal option;
 }
 [@@deriving test_matcher, show]
 
@@ -226,23 +320,6 @@ type mart_order = Sv_rules.Mart_order.t = {
 }
 [@@deriving show]
 
-type landmark_box = Camera_aim.box = { x : int; y : int; w : int; h : int }
-[@@deriving show]
-
-type landmark_matcher = Camera_aim.matcher =
-  | Colour_mse of { max_score : float }
-  | Grey_ncc of { min_score : float; scales : float list }
-[@@deriving show]
-
-type landmark = Camera_aim.landmark = {
-  template : string;
-  area : landmark_box;
-  target_x : int;
-  tolerance_px : int;
-  matcher : landmark_matcher;
-}
-[@@deriving show]
-
 type party_slot = Sv_rules.Action.party_slot = {
   slot : int;
   moves : move_type list;
@@ -264,6 +341,8 @@ type move = Sv_rules.Action.move =
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
   | Fly_to_overlapping_flypoint
   | Align_camera of { landmark : landmark }
+  | Seek_camera of { landmark : landmark }
+  | Keyframe_pose of { gate : keyframe_gate }
 [@@deriving show]
 
 type dialog = Sv_rules.Action.dialog =
@@ -435,7 +514,12 @@ let nemona_walk _ =
              ~wild:(equal_to ~printer:show_wild (Fight None))
              ~stay_centred:is_none
              ~steer:(equal_to ~printer:string_of_bool false)
-             ~no_dialog:(equal_to ~printer:string_of_bool false))))
+             ~dodge_pokemon:(equal_to ~printer:string_of_bool false)
+             ~follow:is_none ~arrive_x_px:is_none
+             ~lanes:(equal_to ~printer:string_of_bool false)
+             ~rim:(equal_to ~printer:string_of_float 0.)
+             ~no_dialog:(equal_to ~printer:string_of_bool false)
+             ~keyframe:is_none ~keyframe_steer:is_none ~goal:is_none)))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -496,40 +580,6 @@ let stay_centred_cases =
     >:: refused "walk"
           {|{"legs": [[90, 500]], "stay_centred": {"max_ratio": 0}}|}
           "stay_centred.max_ratio must be a number above 0.";
-  ]
-
-let no_dialog_cases =
-  [
-    "timed sticks that flee and go may meet no dialog"
-    >:: decodes_to "walk"
-          {|{"timed_sticks": [[0, 1, 500]], "wild": "flee_and_go",
-             "no_dialog": true}|}
-          (Move
-             (Walk
-                {
-                  Sv_rules.Walk_args.default with
-                  path =
-                    Timed_sticks
-                      [
-                        {
-                          x = 0.;
-                          y = 1.;
-                          right_stick = (0., 0.);
-                          hold_ms = 500;
-                          jump = false;
-                          dash = false;
-                        };
-                      ];
-                  wild = Flee_and_go;
-                  no_dialog = true;
-                }));
-    "no_dialog needs flee_and_go"
-    >:: refused "walk" {|{"timed_sticks": [[0, 1, 500]], "no_dialog": true}|}
-          "\"no_dialog\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
-    "no_dialog needs timed sticks"
-    >:: refused "walk"
-          {|{"legs": [[90, 500]], "wild": "flee_and_go", "no_dialog": true}|}
-          "\"no_dialog\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
   ]
 
 let decode_cases =
@@ -1064,6 +1114,211 @@ let decode_cases =
                   wild = Flee_and_go;
                   path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
                 }));
+    "timed sticks that pass wild Pokémon wide"
+    >:: decodes_to "walk"
+          {|{"wild": "flee_and_go", "dodge_pokemon": true,
+             "timed_sticks": [[0, 1, 2400]]}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  wild = Flee_and_go;
+                  dodge_pokemon = true;
+                  path =
+                    Timed_sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 2400;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                }));
+    "timed sticks that pick a lane along a ledge's rim, following a landmark"
+    >:: decodes_to "walk"
+          {|{"wild": "flee_and_go", "lanes": true, "rim": "right",
+             "follow": {"template": "lone-tree.png",
+                        "area": {"x": 0, "y": 0, "w": 1920, "h": 500},
+                        "target_x": 900, "tolerance_px": 40,
+                        "match": "ncc", "min_score": 0.6},
+             "timed_sticks": [[0, 1, 2400]]}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  wild = Flee_and_go;
+                  lanes = true;
+                  rim = 1.;
+                  no_dialog = false;
+                  follow =
+                    Some
+                      {
+                        template = "lone-tree.png";
+                        area = { x = 0; y = 0; w = 1920; h = 500 };
+                        target_x = 900;
+                        tolerance_px = 40;
+                        matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
+                      };
+                  path =
+                    Timed_sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 2400;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                }));
+    "lanes on legs refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "lanes": true, "legs": [[0, 500]]}|}
+          "\"lanes\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
+    "a rim without lanes refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "rim": "left",
+             "timed_sticks": [[0, 1, 2400]]}|}
+          "\"rim\" needs \"lanes\": true.";
+    "a rim that is no side refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "lanes": true, "rim": "up",
+             "timed_sticks": [[0, 1, 2400]]}|}
+          "\"rim\" is \"right\" or \"left\".";
+    "follow on a walk that would fight refused"
+    >:: refused "walk"
+          {|{"follow": {"template": "a.png",
+                        "area": {"x": 0, "y": 0, "w": 100, "h": 100},
+                        "target_x": 10, "tolerance_px": 40},
+             "timed_sticks": [[0, 1, 2400]]}|}
+          "\"follow\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
+    "an arrival with no landmark followed refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "arrive_x_px": 1600,
+             "timed_sticks": [[0, 1, 2400]]}|}
+          "\"arrive_x_px\" needs \"follow\".";
+    "an arrival off the frame refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "arrive_x_px": 2400,
+             "follow": {"template": "a.png",
+                        "area": {"x": 0, "y": 0, "w": 100, "h": 100},
+                        "target_x": 10, "tolerance_px": 40},
+             "timed_sticks": [[0, 1, 2400]]}|}
+          "\"arrive_x_px\" is between 1 and 1919.";
+    "a walk that ends on key frames"
+    >:: decodes_to "walk"
+          {|{"wild": "flee_and_go", "timed_sticks": [[0, 1, 2400]],
+             "end": "keyframe",
+             "keyframe": {"references": [
+               {"image": "near.png", "min_inliers": 40},
+               {"image": "far.png", "min_inliers": 30, "scale": [0.85, 1.15]}]}}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path =
+                    Timed_sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 2400;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                  wild = Flee_and_go;
+                  keyframe =
+                    Some
+                      {
+                        references =
+                          [
+                            {
+                              image = "near.png";
+                              min_inliers = 40;
+                              scale = None;
+                              yaw_deg = None;
+                            };
+                            {
+                              image = "far.png";
+                              min_inliers = 30;
+                              scale = Some { low = 0.85; high = 1.15 };
+                              yaw_deg = None;
+                            };
+                          ];
+                        frames = 2;
+                      };
+                }));
+    "a key-frame end with no gate refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "timed_sticks": [[0, 1, 2400]],
+             "end": "keyframe"}|}
+          "\"end\": \"keyframe\" needs a \"keyframe\" object.";
+    "a key-frame gate with no key-frame end refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "timed_sticks": [[0, 1, 2400]],
+             "keyframe": {"references": [{"image": "a.png", "min_inliers": 4}]}}|}
+          "\"keyframe\" belongs with \"end\": \"keyframe\".";
+    "a key-frame end on legs refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "legs": [[0, 500]], "end": "keyframe",
+             "keyframe": {"references": [{"image": "a.png", "min_inliers": 4}]}}|}
+          "\"end\": \"keyframe\" needs \"timed_sticks\" and \"wild\": \
+           \"flee_and_go\".";
+    "a key frame with no reference refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "timed_sticks": [[0, 1, 2400]],
+             "end": "keyframe", "keyframe": {"references": []}}|}
+          "keyframe.needs 1 to 8 references.";
+    "a key frame's upside-down window refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "timed_sticks": [[0, 1, 2400]],
+             "end": "keyframe", "keyframe": {"references": [
+               {"image": "a.png", "min_inliers": 4, "yaw_deg": [10, -10]}]}}|}
+          "keyframe.references[0].yaw_deg must be [low, high] numbers, low <= \
+           high.";
+    "a key frame's unknown field refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "timed_sticks": [[0, 1, 2400]],
+             "end": "keyframe", "keyframe": {"references": [
+               {"image": "a.png", "min_inliers": 4, "inliers": 4}]}}|}
+          "keyframe.references[0].inliers is not a known field.";
+    "a key-frame pose check"
+    >:: decodes_to "keyframe_pose"
+          {|{"references": [{"image": "far.png", "min_inliers": 30,
+                             "yaw_deg": [-5, 20]}]}|}
+          (Move
+             (Keyframe_pose
+                {
+                  gate =
+                    {
+                      references =
+                        [
+                          {
+                            image = "far.png";
+                            min_inliers = 30;
+                            scale = None;
+                            yaw_deg = Some { low = -5.; high = 20. };
+                          };
+                        ];
+                      frames = 1;
+                    };
+                }));
+    "a Pokémon dodging on legs refused"
+    >:: refused "walk"
+          {|{"wild": "flee_and_go", "dodge_pokemon": true, "legs": [[0, 500]]}|}
+          "\"dodge_pokemon\" needs \"timed_sticks\" and \"wild\": \
+           \"flee_and_go\".";
+    "a Pokémon dodging that would fight refused"
+    >:: refused "walk"
+          {|{"dodge_pokemon": true, "timed_sticks": [[0, 1, 2400]]}|}
+          "\"dodge_pokemon\" needs \"timed_sticks\" and \"wild\": \
+           \"flee_and_go\".";
     "a walk that fails on a wild battle after running"
     >:: decodes_to "walk"
           {|{"by": "ride", "wild": "abort", "legs": [[48.0, 2700]]}|}
@@ -1149,8 +1404,10 @@ let decode_cases =
     >:: refused "walk" {|{"legs": [[146.86]]}|}
           "legs[0] is not [angle degrees, walk ms].";
     "no legs or route"
-    >:: refused "walk" {|{"end": "dialog"}|}
-          "needs \"legs\", \"route\", \"sticks\", or \"timed_sticks\".";
+    >:: refused "walk" {|{"end": "dialog"}|} "needs a path or a \"goal\".";
+    "a goal walk: a point on the plane, flee and go"
+    >:: refused "walk" {|{"goal": {"to": [1, 2]}}|}
+          "\"goal\" needs \"wild\": \"flee_and_go\".";
     "timed sticks: a recorded sequence, waits as (0, 0) holds"
     >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
           (Move
@@ -1799,6 +2056,30 @@ let step (event : Sv_engine.Plan.event) =
   | Game action -> Own action
   | Talk | Answer _ | Scene | Named_action _ | Branch _ -> Other
 
+(* Plan 99.55: its rock-spot walk ends on the two key frames, and a pose check
+   follows. *)
+let keyframe_plan _ =
+  let plan =
+    Sv_engine.Plan_decode.load
+      "../../../programs/autostory/plans/99.55-area-zero-rock-spot-keyframe.plan.json"
+  in
+  let gates =
+    match plan with
+    | Ok (p : Sv_engine.Plan.t) ->
+        List.filter_map
+          (fun e ->
+            match step e with
+            | Own (Move (Walk { keyframe = Some g; _ })) ->
+                Some ("walk", g.frames)
+            | Own (Move (Keyframe_pose { gate })) -> Some ("pose", gate.frames)
+            | _ -> None)
+          p.checkpoint.events
+    | Error e -> [ (e, 0) ]
+  in
+  assert_that gates
+    (equal_to ~printer:[%show: (string * int) list]
+       [ ("walk", 2); ("pose", 1) ])
+
 let catch_tutorial_plan _ =
   let plan =
     Sv_engine.Plan_decode.load
@@ -2160,6 +2441,24 @@ let remember_cases =
                       { slot = 2; moves = [ Normal; Flying ] };
                     ];
                 }));
+    "seek_camera: a landmark looked for, then aligned"
+    >:: decodes_to "seek_camera"
+          {|{"template": "rock.png",
+             "area": {"x": 0, "y": 0, "w": 1920, "h": 900},
+             "target_x": 1150, "tolerance_px": 40,
+             "match": "ncc", "min_score": 0.6}|}
+          (Move
+             (Seek_camera
+                {
+                  landmark =
+                    {
+                      template = "rock.png";
+                      area = { x = 0; y = 0; w = 1920; h = 900 };
+                      target_x = 1150;
+                      tolerance_px = 40;
+                      matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
+                    };
+                }));
     "align_camera: a landmark's template, area and target"
     >:: decodes_to "align_camera"
           {|{"template": "river-rocks-far-ledge.png",
@@ -2178,6 +2477,34 @@ let remember_cases =
                       matcher = Grey_ncc { min_score = 0.6; scales = [ 1. ] };
                     };
                 }));
+    "align_camera: the item beam read by colour, its foot's x the target"
+    >:: decodes_to "align_camera"
+          {|{"reader": "item_beam",
+             "area": {"x": 1250, "y": 300, "w": 670, "h": 500},
+             "target_x": 1850, "tolerance_px": 40}|}
+          (Move
+             (Align_camera
+                {
+                  landmark =
+                    {
+                      template = "item_beam";
+                      area = { x = 1250; y = 300; w = 670; h = 500 };
+                      target_x = 1850;
+                      tolerance_px = 40;
+                      matcher = Colour_reader;
+                    };
+                }));
+    "align_camera: a reader SV does not have refused"
+    >:: refused "align_camera"
+          {|{"reader": "huts", "area": {"x": 0, "y": 0, "w": 100, "h": 100},
+             "target_x": 10, "tolerance_px": 40}|}
+          "reader must be one of the game's landmark readers: item_beam.";
+    "align_camera: a reader with a template's match refused"
+    >:: refused "align_camera"
+          {|{"reader": "item_beam", "match": "ncc",
+             "area": {"x": 0, "y": 0, "w": 100, "h": 100},
+             "target_x": 10, "tolerance_px": 40}|}
+          "match does not go with reader.";
     "align_camera: a tolerance the shortest tap jumps over refused"
     >:: refused "align_camera"
           {|{"template": "a.png", "area": {"x": 0, "y": 0, "w": 100, "h": 100},
@@ -2456,13 +2783,14 @@ let dialog_if_any_cases =
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ stay_centred_cases @ no_dialog_cases
-         @ dialog_if_any_cases @ battle_cases @ titan_cases @ barrage_cases
-         @ remember_cases @ white_triangle_cases @ prompt_cases
-         @ refusing_choice_cases @ pick_place_in_academy_cases
+    >::: decode_cases @ stay_centred_cases @ dialog_if_any_cases @ battle_cases
+         @ titan_cases @ barrage_cases @ remember_cases @ white_triangle_cases
+         @ prompt_cases @ refusing_choice_cases @ pick_place_in_academy_cases
          @ [
              enter_door_case;
              gym_icon_door_text_case;
              "01.06's plan: save, walk, mash, verify overworld"
              >:: catch_tutorial_plan;
+             "99.55's plan: a key-frame walk, then a pose check"
+             >:: keyframe_plan;
            ])

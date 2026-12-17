@@ -441,6 +441,23 @@ void check_gray_pixels() {
   const auto* game = up ? std::get_if<GrayPixels>(&*up) : nullptr;
   CHECK(game != nullptr && game->width == 8 && game->height == 8 &&
         game->pixels.size() == 64);
+
+  // A scale shrinks the game pixels (INTER_AREA): a 1920x480 band at 1/12 is
+  // 160x40, a 12x12 white block one white pixel.
+  cv::Mat band(1080, 1920, CV_8UC3, cv::Scalar(0, 0, 0));
+  band(cv::Rect(120, 24, 12, 12)).setTo(cv::Scalar(255, 255, 255));
+  spec.box = Box{0.0, 0.0, 1.0, 480.0 / 1080};
+  spec.pixels_scale = 1.0 / 12;
+  FrameProbe shrunk =
+      map_probe(spec, templates, native_switch_viewport(), 1920, 1080);
+  const std::optional<ProbeResult> small = evaluate_probe(shrunk, band);
+  const auto* far = small ? std::get_if<GrayPixels>(&*small) : nullptr;
+  CHECK(far != nullptr && far->width == 160 && far->height == 40 &&
+        far->pixels.size() == 6400);
+  if (far != nullptr && far->pixels.size() == 6400) {
+    CHECK(static_cast<unsigned char>(far->pixels[(2 * 160) + 10]) == 255);
+    CHECK(static_cast<unsigned char>(far->pixels[(2 * 160) + 11]) == 0);
+  }
 }
 
 void check_schedule() {

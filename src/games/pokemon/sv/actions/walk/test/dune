@@ -230,11 +230,82 @@
   gamepilot.engine_run))
 
 (test
+ (name test_pokemon_dodge)
+ (modules test_pokemon_dodge)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
+
+(test
  (name test_alert_escape)
  (modules test_alert_escape)
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
 
 (test
- (name test_pokemon_dodge)
- (modules test_pokemon_dodge)
- (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
+ (name test_flee_reaim)
+ (modules test_flee_reaim)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.camera_aim
+  gamepilot.sv_rules
+  gamepilot.sv_walk
+  gamepilot.engine_run))
+
+(test
+ (name test_dodge_sticks)
+ (modules test_dodge_sticks)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.camera_aim
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_readers
+  gamepilot.sv_walk
+  gamepilot.engine_run))
+
+(test
+ (name test_reader_landmark)
+ (modules test_reader_landmark)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.camera_aim
+  gamepilot.sv_readers
+  gamepilot.sv_walk))
+
+(test
+ (name test_battle_heading)
+ (modules test_battle_heading)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_readers
+  gamepilot.sv_walk))
+
+(test
+ (name test_keyframe_walk)
+ (modules test_keyframe_walk)
+ (deps
+  (glob_files keyframe_replays/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_walk
+  gamepilot.engine_run))
+
+(test
+ (name test_keyframe_steer)
+ (modules test_keyframe_steer)
+ (deps
+  (glob_files keyframe_replays/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.wire
+  gamepilot.engine_run
+  gamepilot.sv_rules
+  gamepilot.sv_walk))

@@ -152,6 +152,7 @@ add_library(gamepilot_core STATIC
   src/viewport.cpp
   watch/server/server_watch.cpp
   watch/server/watch_hub.cpp
+  watch/server/watch_probes.cpp
   watch/server/watch_registry.cpp
   watch/server/watch_series.cpp
   watch/server/watch_server.cpp
@@ -220,13 +221,15 @@ foreach(test blob_find_test board_session_test cli_flags_test contracts_test
              run_history_test run_scope_test stop_grace_test
              switch_backend_test
              switch_geometry_test video_capture_test view_source_test watch_test
-             watch_registry_test)
+             watch_probes_test watch_registry_test)
   add_executable(${test} tests/${test}.cpp)
   target_link_libraries(${test} PRIVATE gamepilot_core)
   target_compile_definitions(${test} PRIVATE
     GAMEPILOT_CONTRACTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../protocol/v1"
     GAMEPILOT_RUN_FOLDERS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../protocol/run_folders"
     GAMEPILOT_SWITCH_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/frlg/readers/test/images/switch/tmcase"
+    GAMEPILOT_SV_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/sv/readers/test/images"
+    GAMEPILOT_SV_LANDMARKS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/sv/assets/landmarks"
     GAMEPILOT_PLZA_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/plza/readers/test/images/switch"
     GAMEPILOT_SWITCH_CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/frlg/readers/test/images/switch"
     GAMEPILOT_TEST_OUTPUT_DIR="${CMAKE_CURRENT_BINARY_DIR}")

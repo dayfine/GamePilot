@@ -1,0 +1,322 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
+    "notes": "Probe (2026-12-15), not part of the story order: as 99.87, then the camera 45 degrees further left and 2 s to the boulder at the meadow's rim (the fork's first rock, by its place on screen), then views from 90 degrees right round to 150 left in 30 degree steps, the camera lifted half way, and four 45 degree views to the right from above. Recorded at 10 frames a second. Never saved."
+  },
+  "checkpoint": {
+    "id": "99.85-area-zero-wander-avoiding",
+    "title": "Area Zero wander test, avoidance on: a square of 4 s sides by the lone tree, twice round",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              3200
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside the station once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "toward_tree",
+        "kind": "walk",
+        "why": "Round the friends and up the slope to just short of the lone tree; no steering here, as the friends stand in view.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0,
+              523
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              2000
+            ],
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              523
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4500
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "side_1",
+        "kind": "walk",
+        "why": "One side of the square: 90 degrees left on the run, then 4 s straight, steered wide of the Pokémon in view. Each side is its own walk so a detour is measured against one straight line.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              530
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "side_2",
+        "kind": "walk",
+        "why": "One side of the square: 90 degrees left on the run, then 4 s straight, steered wide of the Pokémon in view. Each side is its own walk so a detour is measured against one straight line.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              530
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "side_3",
+        "kind": "walk",
+        "why": "One side of the square: 90 degrees left on the run, then 4 s straight, steered wide of the Pokémon in view. Each side is its own walk so a detour is measured against one straight line.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              530
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "side_4",
+        "kind": "walk",
+        "why": "One side of the square: 90 degrees left on the run, then 4 s straight, steered wide of the Pokémon in view. Each side is its own walk so a detour is measured against one straight line.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              530
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "side_5",
+        "kind": "walk",
+        "why": "One side of the square: 90 degrees left on the run, then 4 s straight, steered wide of the Pokémon in view. Each side is its own walk so a detour is measured against one straight line.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              530
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "side_6",
+        "kind": "walk",
+        "why": "One side of the square: 90 degrees left on the run, then 4 s straight, steered wide of the Pokémon in view. Each side is its own walk so a detour is measured against one straight line.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              530
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "side_7",
+        "kind": "walk",
+        "why": "One side of the square: 90 degrees left on the run, then 4 s straight, steered wide of the Pokémon in view. Each side is its own walk so a detour is measured against one straight line.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              530
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "side_8",
+        "kind": "walk",
+        "why": "One side of the square: 90 degrees left on the run, then 4 s straight, steered wide of the Pokémon in view. Each side is its own walk so a detour is measured against one straight line.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              530
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              4000
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true
+        }
+      }
+    ]
+  }
+}

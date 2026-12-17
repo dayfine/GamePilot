@@ -775,6 +775,27 @@
  (libraries ounit2 gamepilot.wire gamepilot.sv_readers))
 
 (test
+ (name test_item_beam)
+ (modules test_item_beam)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_far_band)
+ (modules test_far_band)
+ (deps
+  (glob_files fixtures/far_band/*.pgm))
+ (libraries ounit2 matchers gamepilot.sv_readers))
+
+(test
  (name test_curious_mark)
  (modules test_curious_mark)
  (deps
@@ -789,8 +810,8 @@
   image_probe_fixtures))
 
 (test
- (name test_item_beam)
- (modules test_item_beam)
+ (name test_far_item_beam)
+ (modules test_far_item_beam)
  (deps
   (glob_files fixtures/*.jsonl))
  (libraries

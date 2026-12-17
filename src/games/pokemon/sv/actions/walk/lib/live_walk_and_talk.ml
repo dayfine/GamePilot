@@ -106,14 +106,98 @@ let read_talk_menu_live ~picture () =
 
 (* The battle menu's probes only while timed sticks with a [wild_move] or a
    [wild] race it: walks' recorded wire logs hold none. *)
+let raced_frame (m : Effects.measurements) : Walk_and_talk_steps.raced_frame =
+  { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
+
+let stopped = function Effects.Stopped _ -> true | Effects.Finished _ -> false
+
 let race_battle_live ~picture cs ~stop =
-  let frame (m : Effects.measurements) : Walk_and_talk_steps.raced_frame =
-    { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
-  in
   Effects.with_probes (Battle_menu.probes ~picture) (fun () ->
-      match Effects.race cs ~stop:(fun m -> stop (frame m)) with
-      | Effects.Stopped _ -> true
-      | Effects.Finished _ -> false)
+      stopped (Effects.race cs ~stop:(fun m -> stop (raced_frame m))))
+
+(* The battle menu's and the meadow Pokémon's probes only while timed sticks
+   with a [dodge_pokemon] race them. *)
+let landmark_assets = "src/games/pokemon/sv/assets/landmarks/"
+
+(* A followed landmark's probes and reader; none when its template does not
+   load, so the walk goes on unfollowed. *)
+let template_watch ~picture (landmark : Camera_aim.landmark) =
+  match Repo_io.Repo_files.read_bytes (landmark_assets ^ landmark.template) with
+  | Error _ -> None
+  | Ok template_png ->
+      Result.to_option
+        (Switch.Landmark_aim.watch ~picture ~template_png landmark)
+
+(* The station's huts are followed by colour: one sighting, as wide as the
+   landmark's template and as sure as a match can be. *)
+let huts_sighting ~width_px x : Camera_aim.sighting =
+  { scale = 1.; left_px = x - (width_px / 2); width_px; score = 1. }
+
+let huts_watch ~picture ~width_px : Switch.Landmark_aim.watch =
+  let module Huts = Sv_readers.Station_huts in
+  {
+    probes = Huts.probes ~picture;
+    read =
+      (fun m ->
+        Option.to_list (Option.map (huts_sighting ~width_px) (Huts.centre_x m)));
+  }
+
+(* The station huts' template as it is in the repo. *)
+let huts_width_px = 435
+
+let landmark_watch ~picture (landmark : Camera_aim.landmark) =
+  match landmark.matcher with
+  | Colour_reader -> Reader_landmark.watch ~picture landmark
+  | Colour_mse _ | Grey_ncc _ ->
+      if landmark.template = Sv_readers.Station_huts.template then
+        Some (huts_watch ~picture ~width_px:huts_width_px)
+      else template_watch ~picture landmark
+
+(* A key-frame gate's probe; none when a reference does not load, so the walk
+   runs out its sticks and fails [keyframe_not_reached]. *)
+let keyframe_watch gate = Result.to_option (Keyframe_watch.watch gate)
+
+let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ~ground cs
+    ~stop =
+  let watch = Option.bind follow (landmark_watch ~picture) in
+  let keyframes = Option.bind keyframe keyframe_watch in
+  let seen m =
+    match watch with
+    | Some (w : Switch.Landmark_aim.watch) -> w.read m
+    | None -> []
+  in
+  let stop m =
+    stop (raced_frame m)
+      {
+        (* The herd reader alone. Meadow_pale_pokemon is left out until it
+           passes a friends-only leg: replayed on run 99.30's first leg it saw
+           flowers, the station's paving and the friends' clothes in 76 of
+           135 frames, and the walk would have turned on 53. *)
+        Dodge_sticks.pokemon = Overworld_pokemon.sightings m;
+        landmark = seen m;
+        ground =
+          (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
+        marks = Sv_readers.Alert_mark.marks m;
+        curious = Sv_readers.Curious_mark.marks m;
+        rocks = [];
+        keyframe =
+          Option.bind keyframes (fun (k : Keyframe_watch.watch) -> k.read m);
+      }
+  in
+  let lanes = if ground then Sv_readers.Ground_ahead.probes ~picture else [] in
+  let followed = match watch with Some w -> w.probes | None -> [] in
+  let followed =
+    match keyframes with Some k -> followed @ k.probes | None -> followed
+  in
+  Effects.with_probes
+    (Battle_menu.probes ~picture
+    @ Overworld_pokemon.probes ~picture
+    @ Sv_readers.Alert_mark.probes ~picture
+    @ Sv_readers.Curious_mark.probes ~picture
+    @ followed @ lanes)
+    (fun () ->
+      started (Effects.now ());
+      stopped (Effects.race cs ~stop))
 
 (* The corridor's probes only while a ["stay_centred"] walk's leg holds:
    other walks' recorded wire logs hold none. *)
@@ -173,6 +257,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
       race_battle = race_battle_live ~picture;
+      race_meadow = race_meadow_live ~picture;
       race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;

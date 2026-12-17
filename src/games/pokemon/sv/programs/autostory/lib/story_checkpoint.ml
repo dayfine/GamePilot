@@ -140,6 +140,10 @@ let run_move ~log ~(backend : Wire.backend) ~walk_and_talk ~travel ~last ~name :
         Overworld_menu.fly_to_overlapping_flypoint
   | Align_camera { landmark } ->
       Live_camera.align ~picture:backend.viewport ~log landmark
+  | Seek_camera { landmark } ->
+      walk_and_talk (fun steps ->
+          Walk_and_talk.seek_landmark steps ~name landmark)
+  | Keyframe_pose { gate } -> Keyframe_pose.live ~log gate
 
 let run_dialog ~(backend : Wire.backend) ~walk_and_talk ~name :
     Sv_rules.Action.dialog -> _ = function
