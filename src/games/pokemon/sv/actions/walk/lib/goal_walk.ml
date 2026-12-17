@@ -213,6 +213,7 @@ let mid_recheck_max_rms_deg = 4.5
 let mid_recheck_two_lm_max_rms_deg = 3.0
 let mid_recheck_two_lm_max_jump_s = 2.5
 let mid_recheck_max_heading_jump_deg = 15.
+let strong_fix_max_rms_deg = 3.5
 let landmark_min_range = 2.5
 let landmark_max_range = 65.
 let landmark_cone_deg = 85.
@@ -231,8 +232,13 @@ let landmarks_ahead (g : R.t) (p : pose) =
 let accept_recheck (w : walk) rest (f : Landmark_fix.fix) =
   let heading_jump = Float.abs (R.wrap (f.heading -. w.pose.heading)) in
   let pos_jump = R.distance (point_of w.pose) { x = f.x; y = f.y } in
+  let strong_fix =
+    f.landmarks >= mid_recheck_min_landmarks
+    && f.rms_deg <= strong_fix_max_rms_deg
+  in
   let heading_ok =
-    w.battles > 0 || heading_jump <= mid_recheck_max_heading_jump_deg
+    w.battles > 0 || strong_fix
+    || heading_jump <= mid_recheck_max_heading_jump_deg
   in
   usable_fix f && heading_ok
   && ((rest = [] && (w.battles > 0 || f.rms_deg <= mid_recheck_max_rms_deg))

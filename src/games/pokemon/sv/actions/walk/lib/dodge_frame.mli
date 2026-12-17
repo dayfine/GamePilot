@@ -96,6 +96,9 @@ type watch = {
 val still : float
 (** A stick this small is a pause in the recording: nothing is run at. *)
 
+val stick_at : ms:int -> Sv_rules.Walk_args.stick_move list -> float * float
+(** The left stick the moves hold at [ms] ms into the batch. *)
+
 val min_cam_turn_deg : float
 (** Minimum turn angle that triggers a right-stick camera steering curve. *)
 

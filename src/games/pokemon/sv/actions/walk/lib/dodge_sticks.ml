@@ -255,6 +255,20 @@ let camera_tail_state setup state w ~ms =
         tail = true;
       }
 
+let advance_to_end (setup : setup) (state : state) w ~start ~hold_ms recorded
+    rest =
+  let from_ms = w.seen_at -. start and to_ms = float_of_int hold_ms in
+  if to_ms > from_ms then (
+    let pose_moves = if state.steered then recorded else rest in
+    let stick = stick_at ~ms:(int_of_float from_ms) rest in
+    let camera_turn =
+      Recorded_path.camera_turn ~yaw:setup.yaw pose_moves ~from_ms ~to_ms
+    in
+    w.gap <-
+      Pokemon_dodge.moved w.gap ~camera_turn ~stick ~dt_ms:(to_ms -. from_ms)
+        ~deg:state.deg;
+    w.seen_at <- start +. to_ms)
+
 let rec play_from setup steps moves ~hold_ms (state : state) =
   let recorded = Timed_sticks.last ~hold_ms moves in
   let rest = tapped setup state recorded in
@@ -269,6 +283,8 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
       let started start = ignore (clock start) in
       let stop = steps.race batch ~started ~turn in
       let start, w, state, _ = clock (steps.now ()) in
+      if Option.is_none stop then
+        advance_to_end setup state w ~start ~hold_ms recorded rest;
       setup.reckoned := Some w.gap;
       after_stop setup steps moves
         ~left:(left_at setup state w ~start ~hold_ms)

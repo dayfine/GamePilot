@@ -19,6 +19,7 @@ let min_turn_ms = 300.
 let min_change_deg = 10.
 let damp_from_deg = 25.
 let min_cam_turn_deg = 10.
+let min_cam_rem_ms = 350.
 
 (* A stick this small is a pause in the recording: nothing is run at. *)
 let still = 0.2
@@ -291,10 +292,12 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
     Alert_escape.fleeing w.alert ~t_ms
     && Float.abs (w.want -. deg) >= flee_change_deg
   in
+  let rem_ms = float_of_int (Timed_sticks.total_ms rest) -. (t_ms -. start) in
   let need_turn =
     if setup.camera_steer then
       Float.abs w.want >= min_cam_turn_deg
-      && ((at_once && not state.alert_turn) || t_ms >= state.blind_until)
+      && ((at_once && not state.alert_turn)
+         || (t_ms >= state.blind_until && rem_ms >= min_cam_rem_ms))
     else
       let worth_turning =
         w.want = 0.
