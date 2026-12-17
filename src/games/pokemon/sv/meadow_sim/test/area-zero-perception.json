@@ -92,6 +92,46 @@
       "false_deg": null,
       "bearing_err_deg": null,
       "hits": 74
+    },
+    "area-zero-big-tree-frame.png": {
+      "min_range_s": 10.0,
+      "max_range_s": 25.0,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.7,
+      "false_rate": 0.011,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 365
+    },
+    "area-zero-ledge-tree-frame-near.png": {
+      "min_range_s": 0.0,
+      "max_range_s": 50.0,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.54,
+      "false_rate": 0.006,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 453
+    },
+    "area-zero-ledge-tree-frame-far.png": {
+      "min_range_s": 0.0,
+      "max_range_s": 50.0,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.54,
+      "false_rate": 0.006,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 450
+    },
+    "area-zero-stone-arch-frame.png": {
+      "min_range_s": 50.0,
+      "max_range_s": 70.0,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.64,
+      "false_rate": 0.009,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "hits": 186
     }
   }
 }

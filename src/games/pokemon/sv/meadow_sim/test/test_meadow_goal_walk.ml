@@ -115,6 +115,8 @@ let measured_sight (l : R.landmark) : Goal.sight =
   let open Yojson.Basic.Util in
   let j = measured_entry l.reference.image in
   {
+    min_range =
+      (match j |> member "min_range_s" with `Null -> 0. | v -> to_number v);
     max_range = j |> member "max_range_s" |> to_number;
     half_view_deg = j |> member "half_view_deg" |> to_number;
     hit_rate = j |> member "hit_rate" |> to_number;

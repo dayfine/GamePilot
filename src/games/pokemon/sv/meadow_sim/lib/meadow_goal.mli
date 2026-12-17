@@ -7,6 +7,7 @@
     gate; without, the walk ends at the goal as reckoned. *)
 
 type sight = {
+  min_range : float;  (** s: nearer, the picture does not match *)
   max_range : float;  (** s: farther off, the picture does not match *)
   half_view_deg : float;  (** and beyond this off the camera's heading *)
   hit_rate : float;  (** the share of frames within both that match *)

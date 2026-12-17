@@ -61,9 +61,18 @@ let landmark_gate (g : R.t) =
     frames = 1;
   }
 
-let bearing ((l : R.landmark), h) =
-  if G.reference_holds l.reference h then Some (l, l.at_deg -. G.yaw_deg h)
-  else None
+let half_turn_deg = 180.
+let radians_per_degree = Float.pi /. half_turn_deg
+
+(* The landmark at [at_deg] in a full-frame picture lands, in the frame, at its
+   place there less the fit's shift, over its scale: (u - dx) / scale. *)
+let bearing ((l : R.landmark), (h : G.hit)) =
+  if not (G.reference_holds l.reference h) then None
+  else if h.scale <= 0. then Some (l, l.at_deg -. G.yaw_deg h)
+  else
+    let u = Float.tan (l.at_deg *. radians_per_degree) in
+    let v = (u -. (h.dx /. G.focal_widths)) /. h.scale in
+    Some (l, Float.atan v /. radians_per_degree)
 
 (* The landmarks whose pictures hold, each at its bearing right of the
    camera. *)

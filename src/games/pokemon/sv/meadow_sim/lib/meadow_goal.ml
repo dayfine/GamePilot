@@ -4,6 +4,7 @@ module Run = Meadow_run
 module Goal_walk = Sv_walk.Goal_walk
 
 type sight = {
+  min_range : float;
   max_range : float;
   half_view_deg : float;
   hit_rate : float;
@@ -25,6 +26,7 @@ let bearing_sd = 1.
 
 let any_range =
   {
+    min_range = 0.;
     max_range = Float.infinity;
     half_view_deg;
     hit_rate = 1. -. miss;
@@ -56,6 +58,7 @@ let in_view (w : World.t) l =
   let rel = bearing_to w l and s = l.sight in
   let seen =
     Float.abs rel <= s.half_view_deg
+    && World.distance w.player l.truth >= s.min_range
     && World.distance w.player l.truth <= s.max_range
   in
   if seen && Random.State.float w.rng 1. < s.hit_rate then
