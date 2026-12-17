@@ -8,9 +8,9 @@ type t =
       (** The ["wild_rng"] action's Sweet Scent, in grass or on water
           (["wild"]). *)
   | Super_rod
-      (** The ["wild_rng"] action's registered Super Rod, its cast and timed
-          hook A (["super_rod"]): the fork's fishing target, its own advances
-          offset, so its correction is kept apart from Sweet Scent's. *)
+      (** The ["wild_rng"] action's registered fishing rod (Good Rod or Super
+          Rod), its cast and timed hook A (["super_rod"]): the fork's fishing
+          target, kept apart from Sweet Scent's offset. *)
   | Gift
       (** The ["gift_rng"] action's Celadon Game Corner prize claim (["gift"]:
           the key every gift shared before each dialog learned its own). *)
@@ -45,9 +45,9 @@ type t =
 val all : t list
 (** Every sequence, in the order the calibration file lists them. *)
 
-val wild : super_rod:bool -> t
-(** The ["wild_rng"] action's presses: [Super_rod] for the Super Rod, else
-    [Wild] (Sweet Scent). *)
+val wild : fishing:bool -> t
+(** The ["wild_rng"] action's presses: [Super_rod] for a fishing rod (Good Rod
+    or Super Rod), else [Wild] (Sweet Scent). *)
 
 val name : t -> string
 (** The sequence's key in the calibration file: ["wild"], ["super_rod"],

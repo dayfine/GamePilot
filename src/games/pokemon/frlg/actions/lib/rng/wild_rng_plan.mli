@@ -10,6 +10,7 @@
 type encounter_method =
   | Grass  (** Sweet Scent in tall grass or indoor encounter floors. *)
   | Surf  (** Sweet Scent while surfing on water. *)
+  | Good_rod  (** Registered Good Rod ([Select]) facing water + bite A. *)
   | Super_rod  (** Registered Super Rod ([Select]) facing water + bite A. *)
 
 (** How {!Wild_rng} catches a wild encounter once it begins. *)
@@ -96,8 +97,16 @@ type trainer_ids = {
 val no_trainer_ids : trainer_ids
 (** No fallback trainer IDs. *)
 
+val is_fishing : encounter_method -> bool
+(** [true] for [Good_rod] and [Super_rod] (registered rod cast + bite A). *)
+
 val encounter_method_to_string : encounter_method -> string
-(** ["grass"], ["surf"], or ["super_rod"]. *)
+(** ["grass"], ["surf"], ["good_rod"], or ["super_rod"]. *)
+
+val encounter_method :
+  where:string -> Json_field.obj -> (encounter_method, string) result
+(** Reads optional ["method"] (["grass"] | ["surf"] | ["good_rod"] |
+    ["super_rod"], default [Grass]). *)
 
 val default_seeds : string
 (** Default mGBA seed table filename when ["seeds"] is omitted from a plan. *)

@@ -380,11 +380,11 @@ let test_super_rod_sequence () =
             "seed_shift": 0, "ingame_offsets": {"wild": -22, "super_rod": 16},
             "updated_at": ""}}}|})
   in
-  let offset super_rod =
+  let offset fishing =
     Result.map
       (fun s ->
         Option.map
-          (fun e -> C.ingame_offset e (Frlg_rng.Press_sequence.wild ~super_rod))
+          (fun e -> C.ingame_offset e (Frlg_rng.Press_sequence.wild ~fishing))
           (C.find s ~console_id:"switch-b"))
       decoded
   in

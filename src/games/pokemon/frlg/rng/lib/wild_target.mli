@@ -25,6 +25,7 @@ val total_ms : t -> int
 val find :
   ?calibrations:Rng_timings.calibrations ->
   ?super_rod:bool ->
+  ?fishing:bool ->
   ?exclude_targets:(int * int) list ->
   ?advance_parity:Landing_parity.parity ->
   ?min_delay_ms:int ->
@@ -37,11 +38,10 @@ val find :
   min_advance:int ->
   max_advance:int ->
   t option
-(** Over the rows of one seed column ([seeds.(i)] at [delays.(i)]) and the
-    advances [min_advance] to [max_advance] inclusive, timed with
-    [calibrations]; [super_rod] for a 5-slot Super Rod table. Skips
-    [exclude_targets], advances off [advance_parity], rows under [min_delay_ms].
-*)
+(** Over [seeds.(i)] at [delays.(i)] and [min_advance..max_advance], timed with
+    [calibrations]; [super_rod] selects 5-slot Super Rod thresholds, [fishing]
+    (default [super_rod]) fishing timings. Skips [exclude_targets], advances off
+    [advance_parity], and rows under [min_delay_ms]. *)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: ekans Lv 15, nature 6, PID 26D0850C"].

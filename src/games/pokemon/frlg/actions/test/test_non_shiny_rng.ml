@@ -128,16 +128,16 @@ let () =
       case "wild_rng shiny=false accepts super_rod and good_rod"
         (decode_wild {|{"species": "shellder", "method": "super_rod"}|})
         "super_rod: 1 shellder, 100 encounters, 20 ultra-ball";
-      case "wild_rng shiny=false maps good_rod to super_rod"
-        (decode_wild {|{"species": "horsea", "method": "good_rod"}|})
-        "super_rod: 1 horsea, 100 encounters, 20 ultra-ball";
+      case "wild_rng shiny=false keeps good_rod distinct from super_rod"
+        (decode_wild {|{"species": "krabby", "method": "good_rod"}|})
+        "good_rod: 1 krabby, 100 encounters, 20 ultra-ball";
       case "wild_rng shiny=false accepts surf"
         (decode_wild {|{"species": "psyduck", "method": "surf"}|})
         "surf: 1 psyduck, 100 encounters, 20 ultra-ball";
       case "wild_rng shiny=false refuses unknown method"
         (decode_wild {|{"species": "psyduck", "method": "headbutt"}|})
-        "bad_args: wild_rng: method is headbutt, not grass, surf, super_rod, \
-         or good_rod";
+        "bad_args: wild_rng: method is headbutt, not grass, surf, good_rod, or \
+         super_rod";
       case "wild_rng shiny=false refuses empty species"
         (decode_wild {|{"species": ""}|})
         "bad_args: wild_rng: species is empty";

@@ -31,7 +31,7 @@ let names =
   ]
 
 let all = List.map fst names
-let wild ~super_rod = if super_rod then Super_rod else Wild
+let wild ~fishing = if fishing then Super_rod else Wild
 let name s = List.assoc s names
 
 let of_name n =

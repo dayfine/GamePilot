@@ -936,6 +936,98 @@ let method_decoding =
     | Ok t -> t.encounter.species
     | Error c -> Pokemon_engine.Failure.cause_to_string c
   in
+  let good_rod_blind () =
+    Wild_rng_steps.blind_presses_for Wild_rng_plan.Good_rod rod_timings
+    |> List.map command_text |> String.concat ", "
+  in
+  let check_good_rod_target frame_model () =
+    let args =
+      obj
+        (Printf.sprintf
+           {|{"method": "good_rod", "species": "krabby",
+              "location": "pallet_town", "frame_model": %S,
+              "advances": [1400, 4000], "tid": 12345, "sid": 54321}|}
+           frame_model)
+    in
+    match
+      Result.bind (Wild_rng_plan.decode args) (fun p ->
+          Result.map_error
+            (Pokemon_engine.Failure.cause "target")
+            (Wild_rng_plan.target p))
+    with
+    | Ok t ->
+        let m = Option.get (Wild_rng_plan.find_frame_model frame_model) in
+        let fishing =
+          Result.get_ok
+            (Frlg_rng.Rng_timings.super_rod m ~seed_delay_ms:t.table_delay_ms
+               ~advances:t.advance ~use_teachy_tv:false
+               Frlg_rng.Rng_timings.no_calibrations)
+        in
+        Printf.sprintf "%s slot=%d fishing=%b" t.encounter.species
+          t.encounter.slot (t.timings = fishing)
+    | Error c -> Pokemon_engine.Failure.cause_to_string c
+  in
+  let check_good_rod_calibration () =
+    let module C = Frlg_rng.Switch_rng_calibration in
+    let entry =
+      { C.empty_entry with boot_offset_ms = 10; seed_shift = 2 } |> fun e ->
+      C.with_ingame_offset e Wild (-12) |> fun e ->
+      C.with_ingame_offset e Super_rod 16
+    in
+    let plan =
+      Result.get_ok
+        (Wild_rng_plan.decode
+           (obj
+              {|{"method": "good_rod", "species": "krabby",
+                 "location": "pallet_town", "tid": 1, "sid": 2}|}))
+    in
+    let cal = Wild_rng_plan.apply_calibration entry plan in
+    Printf.sprintf "boot=%d seed=%d ingame=%d" cal.boot_offset_ms cal.seed_shift
+      cal.ingame_offset
+  in
+  let check_good_rod_miss_search () =
+    let plan =
+      Result.get_ok
+        (Wild_rng_plan.decode
+           (obj
+              {|{"method": "good_rod", "species": "krabby",
+                 "location": "pallet_town", "tid": 12345, "sid": 54321}|}))
+    in
+    let slots = Result.get_ok (Wild_rng_plan.slots plan) in
+    let tgt = Result.get_ok (Wild_rng_plan.target plan) in
+    let miss_state =
+      Frlg_rng.Rng_state.of_seed ~seed:tgt.seed ~advance:(tgt.advance + 4)
+        Method1
+    in
+    let enc =
+      Frlg_rng.Wild_encounter.pokemon_of_state miss_state slots ~super_rod:false
+    in
+    let db = Result.get_ok (Frlg_rng.Base_stats.load ()) in
+    let bs = Option.get (Frlg_rng.Base_stats.find db enc.species) in
+    let stats =
+      Frlg_rng.Base_stats.compute_stats ~base:bs.base ~nature:enc.pokemon.nature
+        ~ivs:enc.pokemon.ivs ~level:enc.level
+    in
+    let obs : Frlg_rng.Rng_miss_search.observation =
+      {
+        nature = Some enc.pokemon.nature;
+        gender = Unknown;
+        level = enc.level;
+        stats = Some stats;
+      }
+    in
+    let hits =
+      Frlg_rng.Rng_miss_search.search_wild ~slots ~super_rod:false
+        ~species:enc.species ~base_stats:bs ~delays:[| tgt.table_delay_ms |]
+        ~seeds:[| tgt.seed |] ~target_seed_index:0 ~target_advance:tgt.advance
+        ~advances_radius:20 obs
+    in
+    Printf.sprintf "slots=%d matched=%b" (Array.length slots)
+      (List.exists
+         (fun (h : Frlg_rng.Rng_miss_search.hit) ->
+           h.seed = tgt.seed && h.advance = tgt.advance + 4)
+         hits)
+  in
   let check_super_rod_target () =
     let args =
       obj
@@ -957,6 +1049,11 @@ let method_decoding =
          {|{"method": "surf", "species": "psyduck",
             "location": "viridian_city", "tid": 1, "sid": 2}|})
       "psyduck at viridian_city (surf, rng_seeds_mgba_sevii_save.json, mgba)";
+    case "good_rod method with default seeds and frame_model"
+      (decode_method
+         {|{"method": "good_rod", "species": "krabby",
+            "location": "pallet_town", "tid": 1, "sid": 2}|})
+      "krabby at pallet_town (good_rod, rng_seeds_mgba_sevii_save.json, mgba)";
     case "super_rod method with default seeds and frame_model"
       (decode_method
          {|{"method": "super_rod", "species": "shellder",
@@ -967,7 +1064,11 @@ let method_decoding =
       (decode_method
          {|{"method": "old_rod", "species": "magikarp",
             "location": "vermilion_city", "tid": 1, "sid": 2}|})
-      "bad_args: wild_rng: method is old_rod, not grass, surf, or super_rod";
+      "bad_args: wild_rng: method is old_rod, not grass, surf, good_rod, or \
+       super_rod";
+    case "good_rod blind presses match registered fishing rod" good_rod_blind
+      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, Select 200/5929, \
+       A 200/800";
     case "super_rod blind presses: cast with Select, A at the in-game wait"
       super_rod_blind
       "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, Select 200/5929, \
@@ -980,6 +1081,18 @@ let method_decoding =
       "0 50 1000 0 50";
     case "surf target search finds shiny psyduck in viridian_city"
       check_surf_target "psyduck";
+    case
+      "good_rod target search finds shiny krabby on mgba with fishing timings"
+      (check_good_rod_target "mgba")
+      "krabby slot=2 fishing=true";
+    case
+      "good_rod target search finds shiny krabby on switch with fishing timings"
+      (check_good_rod_target "switch")
+      "krabby slot=2 fishing=true";
+    case "good_rod calibration uses the fishing (super_rod) in-game offset"
+      check_good_rod_calibration "boot=10 seed=2 ingame=16";
+    case "good_rod miss search matches a 3-slot pallet_town encounter"
+      check_good_rod_miss_search "slots=3 matched=true";
     case "super_rod target search finds shiny shellder in vermilion_city"
       check_super_rod_target "shellder";
     case "exclude_targets skips parity-locked electabuzz 4ADF/1732"
@@ -1362,6 +1475,13 @@ let version_slots_cases =
       (has_species ~meth:"grass" ~location:"ruin_valley" ~species:"marill"
          {|, "version": "leafgreen"|})
       "leafgreen:true";
+    case "FireRed good_rod loads krabby in pallet_town (3 slots)"
+      (has_species ~meth:"good_rod" ~location:"pallet_town" ~species:"krabby" "")
+      "firered:true";
+    case "FireRed super_rod has no krabby in pallet_town"
+      (has_species ~meth:"super_rod" ~location:"pallet_town" ~species:"krabby"
+         "")
+      "firered:false";
     case "LeafGreen plan loads remoraid on water_path super_rod"
       (has_species ~meth:"super_rod" ~location:"water_path" ~species:"remoraid"
          {|, "version": "leafgreen"|})
