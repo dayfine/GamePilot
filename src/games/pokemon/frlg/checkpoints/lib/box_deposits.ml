@@ -17,10 +17,15 @@ let rng_catches =
 (* Actions that add a member to the party, or to a box when it is full. *)
 let joins = [ "capture"; "revive_fossil" ] @ rng_catches
 
+type withdrawal = {
+  species : string;
+  from : Frlg_actions.Living_dex_plan.slot option;
+}
+
 type step =
   | Joins of { rng : bool }
   | Deposits of string * Frlg_actions.Deposit_target.t
-  | Withdraws of string
+  | Withdraws of withdrawal list
   | Changes_box of string
   | Keeps_boxes
 
@@ -79,11 +84,21 @@ let rec moves_party ~options (e : P.event) =
   | Named_action _, Some action -> List.mem action daycare_actions
   | _ -> false
 
+(* A withdraw's named slots, each with the species taken from it
+   ([pc_withdraw]'s args pair them one to one). *)
+let rec from_slots species slots =
+  match (species, slots) with
+  | s :: ss, slot :: rest ->
+      { species = s; from = Some slot } :: from_slots ss rest
+  | _ -> []
+
 let of_request (e : P.event) : R.t -> step = function
   | Pc_deposit (Members [ species ], Some target) -> Deposits (species, target)
   | Pc_deposit _ -> Changes_box (e.id ^ ": a pc_deposit with no single \"to\"")
+  | Pc_withdraw { slots = _ :: _ as slots; picks; _ } ->
+      Withdraws (from_slots (Frlg_actions.Pc_withdraw_steps.named picks) slots)
   | Pc_withdraw { picks = [ { species = Some species; _ } ]; _ } ->
-      Withdraws species
+      Withdraws [ { species; from = None } ]
   | Pc_withdraw _ -> Changes_box (e.id ^ ": a pc_withdraw of no single species")
   | Ingame_trade _ -> Changes_box (e.id ^ ": an in-game trade")
   | Redeem_prize_mon _ -> Joins { rng = false }
@@ -150,7 +165,7 @@ and step_of ~options (e : P.event) =
 
 type walk = {
   pending : bool list;
-  withdrawals : string list;
+  withdrawals : withdrawal list;
   deposits : deposit list;
 }
 
@@ -169,9 +184,9 @@ let deposited (w : walk) species target =
 
 (* A withdraw after a deposit could take the member just stored: the census
    applies the withdrawals first, so it only follows them before. *)
-let withdrawn (w : walk) (e : P.event) species =
+let withdrawn (w : walk) (e : P.event) taken =
   if w.deposits <> [] then Error (e.id ^ ": a pc_withdraw after a deposit")
-  else Ok { w with withdrawals = species :: w.withdrawals }
+  else Ok { w with withdrawals = List.rev_append taken w.withdrawals }
 
 let next (w : walk) (e : P.event) step =
   let skipped = e.skip_if <> [] in
@@ -181,7 +196,7 @@ let next (w : walk) (e : P.event) step =
       Error (e.id ^ ": may be skipped (skip_if)")
   | Changes_box why -> Error why
   | Joins { rng } -> Ok { w with pending = rng :: w.pending }
-  | Withdraws species -> withdrawn w e species
+  | Withdraws taken -> withdrawn w e taken
   | Deposits (species, target) -> Ok (deposited w species target)
 
 type party_move =
@@ -235,7 +250,7 @@ let party_moves ~options (plan : P.t) =
         Ok (acc @ moves))
     (Ok []) plan.checkpoint.events
 
-type changes = { withdrawals : string list; deposits : deposit list }
+type changes = { withdrawals : withdrawal list; deposits : deposit list }
 
 let none = { withdrawals = []; deposits = [] }
 

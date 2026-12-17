@@ -34,10 +34,18 @@ val party_moves :
 (** The plan's party moves, in order, or why they are not known: one in a
     branch, one that may be skipped, or a PC move after a swap. *)
 
+type withdrawal = {
+  species : string;
+  from : Frlg_actions.Living_dex_plan.slot option;
+      (** The slot [pc_withdraw]'s ["from"] named for it; [None]: the one box
+          slot holding the species. *)
+}
+(** One Pokémon withdrawn into the party. *)
+
 type changes = {
-  withdrawals : string list;
-      (** [pc_withdraw]s of one named species each, in order, all before the
-          first deposit. *)
+  withdrawals : withdrawal list;
+      (** [pc_withdraw]s of one named species each, or of named slots, in order,
+          all before the first deposit. *)
   deposits : deposit list;  (** In order. *)
 }
 (** What a plan did to the boxes. *)
