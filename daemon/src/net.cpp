@@ -140,7 +140,9 @@ std::optional<std::size_t> Socket::send_some(const char* data,
 }
 
 std::optional<std::string> Socket::receive_some() {
-  char buffer[4096];
+  // A template upload is hundreds of KB on one line: 64 KiB a read.
+  constexpr std::size_t kReadBytes = 64u << 10;
+  static thread_local char buffer[kReadBytes];
   while (true) {
 #ifdef _WIN32
     const int n =

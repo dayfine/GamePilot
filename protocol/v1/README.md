@@ -1,4 +1,4 @@
-# Wire protocol v1.31
+# Wire protocol v1.32
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -47,6 +47,10 @@ sends neither.
 v1.31 adds `core.keyframe_match@1` (`77-subscribe.keyframe_match.request.json`,
 `78-frame.keyframe_match.notification.json`): where the frame sits relative to reference frames of
 a place, by matched SIFT features. `hello` lists it; a v1.30 program never subscribes it.
+v1.32 adds an optional `scale` to `core.gray_pixels@1` (`79-subscribe.gray_pixels.scale.request.json`),
+in (0, 1]: the pixels come back at that share of the box's game pixels (each side rounded, at least
+1), so a wide box (a far band for a camera's yaw) is a few kilobytes a frame. A v1.31 program sends
+none and gets game pixels as before.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one

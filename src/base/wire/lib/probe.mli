@@ -47,10 +47,12 @@ type probe_spec = {
   test : Line_shares.test;  (** [core.line_shares@1] only; else [[]] *)
   find : Blob_find.params option;  (** [core.find@1] only *)
   motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
-  template_scale : float option;
-      (** [core.template_ncc@1] only: the template's size, as a multiple of its
-          size in frame pixels ([scale] on the wire); [None] is 1.0. *)
   keyframe : Keyframe_match.params option;  (** [core.keyframe_match@1] only *)
+  scale : float option;
+      (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
+          template's size, as a multiple of its size in frame pixels.
+          [core.gray_pixels@1]: the pixels' size as a share of the box's game
+          pixels, above 0 and at most 1. *)
 }
 (** One probe a client subscribes: its [id] (which names its results), its
     [kind], its [box] and [delivery], and the settings of its kind; the other
@@ -144,6 +146,15 @@ val find_probe :
 val gray_pixels_probe : id:string -> box:box -> delivery:delivery -> probe_spec
 (** A [core.gray_pixels@1] probe: [box]'s pixels as 8-bit grayscale, in game
     pixels. *)
+
+val scaled_gray_pixels_probe :
+  scale:float ->
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  (probe_spec, string) result
+(** A [core.gray_pixels@1] probe whose pixels come back at [scale] of the box's
+    game pixels; [Error] unless [scale] is above 0 and at most 1. *)
 
 val motion_flow_probe :
   ?scale:float ->
