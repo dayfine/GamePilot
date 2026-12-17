@@ -218,7 +218,8 @@ let screens =
     ( "card_numbers",
       glyphs,
       List.init 6 Text_lines.trainer_card_money_digit
-      @ List.init 3 Text_lines.trainer_card_dex_digit,
+      @ List.init 3 Text_lines.trainer_card_dex_digit
+      @ List.init Trainer_card_lines.tid_digits Trainer_card_lines.tid_digit,
       Number_reading.digits,
       dark );
   ]

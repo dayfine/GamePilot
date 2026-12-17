@@ -73,6 +73,9 @@ let line_of_id id =
       normal (Text_lines.trainer_card_money_digit (int_of_string k))
   | [ "card_dex"; k ] ->
       normal (Text_lines.trainer_card_dex_digit (int_of_string k))
+  | [ "card_tid"; k ] ->
+      ( Trainer_card_lines.tid_digit (int_of_string k),
+        Trainer_card_lines.tid_max_score )
   | [ "pc_message" ] -> normal Text_lines.pc_message
   | [ "player_pc_menu"; i ] -> normal (Item_pc_lines.menu_row (int_of_string i))
   | [ "item_pc"; i ] -> normal (Item_pc_lines.row (int_of_string i))
@@ -198,6 +201,35 @@ let print_dialog_headroom () =
     (List.fold_left Float.min Float.infinity wrong)
     Dialog_lines.max_score
 
+let print_card_tid_headroom () =
+  let tid =
+    List.filter
+      (fun e ->
+        String.starts_with ~prefix:"card_tid." e.line && e.reads = e.shows)
+      expectations
+  in
+  let right =
+    List.filter_map
+      (fun e -> if e.shows = "-" then None else Some (score_of (picked e)))
+      tid
+  and wrong =
+    List.map
+      (fun e ->
+        let line, max_score = line_of_id e.line in
+        let candidates, m = frame_of e in
+        score_of
+          (Line_reading.pick ~max_score line
+             (List.filter (fun c -> c <> e.shows) candidates)
+             m))
+      tid
+  in
+  Printf.printf
+    "card_tid: right reads score %.4f at most, a wrong digit or non-card frame \
+     %.4f at least (max_score %.4f)\n"
+    (List.fold_left Float.max 0. right)
+    (List.fold_left Float.min Float.infinity wrong)
+    Trainer_card_lines.tid_max_score
+
 let source image = List.hd (String.split_on_char '/' image)
 
 let print_accuracy () =
@@ -215,6 +247,7 @@ let print_accuracy () =
 let () =
   print_accuracy ();
   print_dialog_headroom ();
+  print_card_tid_headroom ();
   Table_test.run "text_reading"
     (List.map
        (fun e ->
