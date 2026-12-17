@@ -1,19 +1,10 @@
 (** A walk to a point on an area's plane ({!Sv_rules.Goal_route}), steered on
-    its own place rather than replaying a recording's sticks. GamePilot's own:
-    the user, "we know its location, right? we still first try to reach that
-    location by coordinate / position?"
+    its integrated pose rather than replaying a recording's sticks.
 
-    The place is integrated from the sticks the walk sends: from each point it
-    turns the camera, standing, onto the bearing of the next, and runs straight
-    for the distance with the left stick forward, the dodge on ({!Dodge_sticks}:
-    its pose is integrated from every stick, its returns aim at the straight's
-    end, the next point, and its turns keep their room from the plane's hazards,
-    {!Plane_hazards}). Where the dodge reckons the straight ended is where the
-    walk goes on from: past a point it heads for the next, and at the goal it
-    runs again while more than [within] off it. A fled battle stops the
-    straight: the walk believes itself as far along it as it ran, fixes its
-    place from the landmarks' bearings ({!Landmark_fix}) and heads for the point
-    again from there. Past the goal, the approach. *)
+    From each waypoint the walk turns the camera onto the next bearing and runs
+    straight with dodging and hazard avoidance on ({!Dodge_sticks},
+    {!Plane_hazards}). After a fled battle it fixes its place from landmark
+    bearings ({!Landmark_fix}), then resumes toward the goal and approach. *)
 
 type pose = { x : float; y : float; heading : float }
 (** The walk's place on the plane and its camera's heading. *)

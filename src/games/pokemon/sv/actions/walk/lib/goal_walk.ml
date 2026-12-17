@@ -111,16 +111,13 @@ let goal_side (w : walk) target = function
   | [] -> 0.
 
 let course (g : R.t) (w : walk) target rest ~hold_ms =
-  {
-    hold_ms;
-    hazards =
-      Plane_hazards.in_frame
-        ~slack:
-          (Float.min drifts.most_drift
-             (w.drift +. (drifts.per_s *. float_of_int hold_ms /. ms_per_s)))
-        g.hazards ~from:(point_of w.pose) ~heading:w.pose.heading;
-    goal_side = goal_side w target rest;
-  }
+  let added = drifts.per_s *. float_of_int hold_ms /. ms_per_s in
+  let slack = Float.min drifts.most_drift (w.drift +. added) in
+  let hazards =
+    Plane_hazards.in_frame ~slack g.hazards ~from:(point_of w.pose)
+      ~heading:w.pose.heading
+  in
+  { hold_ms; hazards; goal_side = goal_side w target rest }
 
 (* A straight's reckoned end, from its own frame (along its heading, to its
    right) to the plane. *)
@@ -137,6 +134,22 @@ let ended_at (p : pose) (target : R.point) = function
 (* A fix after a flee may be off by a second or more along the far
    landmarks' range: at the goal the near ones place the walk again. *)
 let recheck_radius = 3.
+
+let after_ran_out steps w target ~hold_ms at =
+  let pose = ended_at w.pose target at in
+  let away = R.distance (point_of pose) target in
+  steps.log
+    (Printf.sprintf
+       "goal walk: the straight ended at %s reckoned, %.1f s from %s."
+       (point_text (point_of pose))
+       away (point_text target));
+  let ran_s = float_of_int hold_ms /. ms_per_s in
+  {
+    w with
+    pose;
+    spent_ms = w.spent_ms +. float_of_int hold_ms;
+    drift = w.drift +. (drifts.per_s *. ran_s);
+  }
 
 let rec walk_to steps (g : R.t) (w : walk) = function
   | [] when w.doubt -> recheck steps g { w with doubt = false }
@@ -156,22 +169,7 @@ and straight steps g w target rest ~d =
   let* ended = steps.run_straight (course g w target rest ~hold_ms) in
   match ended with
   | Ran_out at ->
-      let pose = ended_at w.pose target at in
-      steps.log
-        (Printf.sprintf
-           "goal walk: the straight ended at %s reckoned, %.1f s from %s."
-           (point_text (point_of pose))
-           (R.distance (point_of pose) target)
-           (point_text target));
-      let ran_s = float_of_int hold_ms /. ms_per_s in
-      let w =
-        {
-          w with
-          pose;
-          spent_ms = w.spent_ms +. float_of_int hold_ms;
-          drift = w.drift +. (drifts.per_s *. ran_s);
-        }
-      in
+      let w = after_ran_out steps w target ~hold_ms at in
       if rest <> [] then walk_to steps g w rest
       else if w.goal_runs < most_goal_runs then
         walk_to steps g { w with goal_runs = w.goal_runs + 1 } [ target ]

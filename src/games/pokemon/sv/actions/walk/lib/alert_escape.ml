@@ -76,12 +76,25 @@ let past ~stick_deg ~at side =
   |> List.filter (fun d ->
          Float.abs (at -. (stick_deg +. d)) >= least_clear_deg)
 
+(* A mark within this many degrees of straight ahead has no clear side yet, so
+   either escape side may be chosen toward [sides.prefer]. *)
+let dead_ahead_deg = 5.
+
+let pick_nearer sides a b =
+  if Float.is_nan sides.prefer then a
+  else if Float.abs (a -. sides.prefer) <= Float.abs (b -. sides.prefer) then a
+  else b
+
+let roomiest_of sides first rest =
+  List.fold_left
+    (fun b d -> if sides.room d > sides.room b then d else b)
+    first rest
+
 (* The turn that leaves a mark at [at] [clear_deg] off the way ahead: on the
-   side it is already off, or the line's side when it is dead ahead. With the
-   plane's hazards (A2): of that side's turn and the one past its other side,
-   capped, the one that keeps its room, the nearer [prefer] when both do; when
-   neither, a smaller turn on its own side that keeps the mark 30 degrees off
-   and its room (turns are small); else the one with more room. *)
+   side it is already off, or toward [sides.prefer] (else the line's side) when
+   it is nearly dead ahead. When a hazard blocks that turn, try a smaller turn
+   on the same side down to [least_clear_deg], then the other side, else the
+   turn with the most room. *)
 let away ?(sides = no_sides) ~stick_deg ~held ~off_line at =
   let off = at -. (stick_deg +. held) in
   let mark_side =
@@ -91,24 +104,19 @@ let away ?(sides = no_sides) ~stick_deg ~held ~off_line at =
     else -1.
   in
   let own = clamp (at -. (mark_side *. clear_deg) -. stick_deg) in
+  let own_turns = past ~stick_deg ~at mark_side in
   let others = past ~stick_deg ~at (-.mark_side) in
   let roomy d = sides.room d >= 0. in
-  let nearer a b =
-    Float.is_nan sides.prefer
-    || Float.abs (a -. sides.prefer) <= Float.abs (b -. sides.prefer)
-  in
-  let roomiest =
-    List.fold_left
-      (fun b d -> if sides.room d > sides.room b then d else b)
-      own others
-  in
-  match List.find_opt roomy others with
-  | Some other when roomy own -> if nearer own other then own else other
-  | _ when roomy own -> own
-  | other -> (
-      match List.find_opt roomy (past ~stick_deg ~at mark_side) with
-      | Some d -> d
-      | None -> Option.value other ~default:roomiest)
+  let clears d = Float.abs (at -. (stick_deg +. d)) >= least_clear_deg in
+  if roomy own && clears own then
+    match List.find_opt roomy others with
+    | Some other when Float.abs off <= dead_ahead_deg ->
+        pick_nearer sides own other
+    | _ -> own
+  else
+    match List.find_opt roomy (own_turns @ others) with
+    | Some d -> d
+    | None -> roomiest_of sides own (own_turns @ others)
 
 (* What is still being run from at [t_ms]. *)
 let current t ~t_ms =
@@ -121,7 +129,11 @@ let run_from ?sides t ~t_ms ~stick:(x, y) ~held ~off_line at =
   let stick_deg = degrees (Float.atan2 x y) in
   let off = at -. (stick_deg +. held) in
   match current t ~t_ms with
-  | Some (Away deg) when Float.abs off >= clear_deg -> Some (Away deg, t_ms)
+  | Some (Away deg)
+    when Float.abs off >= clear_deg
+         || (Float.abs deg >= max_turn_deg && Float.abs off >= least_clear_deg)
+    ->
+      Some (Away deg, t_ms)
   | Some (Away deg) when Float.abs off < clear_deg ->
       let sides = Option.map (fun s -> { s with prefer = deg }) sides in
       Some (Away (away ?sides ~stick_deg ~held ~off_line at), t_ms)

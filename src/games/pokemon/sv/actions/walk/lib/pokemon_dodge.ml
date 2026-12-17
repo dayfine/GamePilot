@@ -283,16 +283,18 @@ let hold_line t =
   let along = along_line t in
   if Float.abs (along -. t.held) <= hold_slack then t.held else along
 
+let clear_turn t =
+  let deg =
+    if Float.abs (off_line t) <= reach.on_line_within then hold_line t
+    else back_to_line t
+  in
+  if hazard_ok t deg then deg else steer t
+
 let turn t _pokemon =
   if List.exists Tracks.confirmed t.tracks || ground_ahead t then
     let deg = steer t in
     if Float.abs deg < turns.step_deg /. 2. then 0. else deg
-  else
-    let deg =
-      if Float.abs (off_line t) <= reach.on_line_within then hold_line t
-      else back_to_line t
-    in
-    if hazard_ok t deg then deg else steer t
+  else clear_turn t
 
 let clear_of p =
   let believed =

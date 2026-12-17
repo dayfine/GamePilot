@@ -1,12 +1,7 @@
-(** A walk to a point on an area's plane (the [*.plane.json] beside the
-    program's plans): seconds of running from where the walk starts, x to the
-    right of the start's camera heading, y along it, headings in degrees
-    clockwise from y. The walk heads for each point in turn on its own place,
-    integrated from the sticks it sends, and fixes that place from far
-    landmarks' bearings when a fled battle leaves it in doubt. Past the last
-    point an optional approach finds the spot's key frames, looking round when
-    they do not show, and walks in. GamePilot's own: the fork walks Area Zero by
-    a trained object detector's landmarks. *)
+(** A walk to a point on an area's plane ([*.plane.json]): seconds of running
+    from start (x right, y along start heading, headings clockwise from y).
+    Integrates sticks between waypoints, fixes place from far landmarks after a
+    fled battle, and hands over to an optional approach at the goal. *)
 
 type point = { x : float; y : float }
 (** A point on the plane, in seconds of running. *)

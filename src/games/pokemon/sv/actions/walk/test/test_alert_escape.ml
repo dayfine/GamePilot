@@ -23,8 +23,8 @@ let rounded x = Float.round x
 let bearing_cases =
   [
     ("the middle", 960., 0.);
-    ("the right edge", 1920., 34.);
-    ("left", 460., -20.);
+    ("the right edge", 1920., 37.);
+    ("left", 460., -22.);
   ]
 
 let bearing_case (name, x, want) =
@@ -75,11 +75,11 @@ let judged_from_the_turned_stick _ =
   let t = after ~held:30. frames in
   assert_that (rounded (turn t ~t_ms:16. ~held:30.)) (deg 45.)
 
-(* A mark at the frame's right edge is 34 degrees off a walk running straight:
-   turned from, by the 11 that are missing. *)
+(* A mark at the frame's right edge is 37 degrees off a walk running straight:
+   turned from, by the 8 that are missing. *)
 let at_the_frame's_edge_is_turned_from_a_little _ =
   let frames = [ (0., [ mark_at 1912. ]); (16., [ mark_at 1912. ]) ] in
-  assert_that (rounded (turn (after frames) ~t_ms:16.)) (deg (-11.))
+  assert_that (rounded (turn (after frames) ~t_ms:16.)) (deg (-8.))
 
 (* A walk already turned 40 left of a mark 30 right of the view: the mark is 70
    off its way, run past, and no turn back toward it. *)

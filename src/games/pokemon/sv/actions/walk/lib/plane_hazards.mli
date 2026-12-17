@@ -32,11 +32,9 @@ val margin :
   heading:float ->
   horizon:float ->
   float
-(** The least, over the hazards, of how near the way from [at] along [heading]
-    for [horizon] seconds comes to it, less the room wanted: [keep] (default
-    {!keep} of its kind), or the room the walk has now when it is already
-    nearer. Not negative: the heading keeps its room, or at least comes no
-    nearer. [infinity] with none. *)
+(** Least clearance over all hazards along [heading] for [horizon] seconds from
+    [at], minus [keep] (default {!keep} of its kind) or current distance if
+    already nearer; non-negative when safe, [infinity] with no hazards. *)
 
 val distance : t -> at:Recorded_path.point -> float
 (** How far [at] is from the nearest hazard; [infinity] with none. *)

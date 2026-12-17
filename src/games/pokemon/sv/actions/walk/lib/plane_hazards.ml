@@ -20,6 +20,9 @@ let rec edges = function
   | a :: (b :: _ as rest) -> (a, b) :: edges rest
   | [ _ ] | [] -> []
 
+let to_hazard local (z : R.hazard) =
+  { kind = z.kind; edges = edges (List.map local (closed z.kind z.points)) }
+
 let in_frame ?(slack = 0.) hazards ~(from : R.point) ~heading =
   let h = radians heading in
   let s = sin h and c = cos h in
@@ -27,17 +30,7 @@ let in_frame ?(slack = 0.) hazards ~(from : R.point) ~heading =
     let dx = p.x -. from.x and dy = p.y -. from.y in
     ((dx *. s) +. (dy *. c), (dx *. c) -. (dy *. s))
   in
-  {
-    hazards =
-      List.map
-        (fun (z : R.hazard) ->
-          {
-            kind = z.kind;
-            edges = edges (List.map local (closed z.kind z.points));
-          })
-        hazards;
-    slack;
-  }
+  { hazards = List.map (to_hazard local) hazards; slack }
 
 (* The plane's hazards are drawn to a second or so; a rim is fallen over, a
    rock or a wall only slid along. *)

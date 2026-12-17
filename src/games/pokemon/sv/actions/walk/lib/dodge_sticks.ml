@@ -148,8 +148,8 @@ let on_recording setup moves =
   Pokemon_dodge.on_path ~hazards:setup.hazards ~goal_side:setup.goal_side
     (Recorded_path.of_moves ~yaw:setup.yaw moves)
 
-(* After a battle the walk is somewhere near, its line starting there: the
-   hazards' places from the old line no longer hold. *)
+(* After a battle the walk restarts from a fresh pose without the old frame's
+   hazards. *)
 let after_battle_line setup moves =
   Pokemon_dodge.on_path (Recorded_path.of_moves ~yaw:setup.yaw moves)
 

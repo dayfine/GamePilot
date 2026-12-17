@@ -21,11 +21,9 @@ type t
 
 val on_path :
   ?hazards:Plane_hazards.t -> ?goal_side:float -> Recorded_path.t -> t
-(** A walk that has not turned yet, at the start of its recording's path: its
-    detours end at the path's end point. Its turns keep their room from
-    [hazards] ({!Plane_hazards.keep}; none by default); a dodge to the side of
-    [goal_side] (1 right, -1 left: where the way turns next) costs 10 degrees
-    less than one away from it. *)
+(** A walk at the start of its recording's path, keeping clear of [hazards]
+    ({!Plane_hazards.keep}; none by default) and preferring [goal_side] (1
+    right, -1 left) by 10 degrees. *)
 
 val on_line : t
 (** A walk that has not turned yet, on a line with no end. *)
@@ -65,11 +63,9 @@ val seen : t -> pokemon list -> t
     remembered, to be held for a second after the last frame that asked it. *)
 
 val turn : t -> pokemon list -> float
-(** The turn to hold now: the one nearest the way back to the line whose path
-    keeps outside every Pokémon's contact and margin ({!safety}) for the next 2
-    s, each moving on at its own speed, and never heads into a hazard known.
-    With none seen: back to the line by pursuit ({!Walk_pose.to_line}); on the
-    line, along it. *)
+(** Turn to hold now: nearest to the line that clears all tracked Pokémon over
+    2 s and stays off known hazards; with none seen, pursues the line
+    ({!Walk_pose.to_line}) or holds along it. *)
 
 val to_line : t -> float
 (** The turn back onto the line by pursuit ({!Walk_pose.to_line}), up to a

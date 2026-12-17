@@ -32,13 +32,9 @@ val noticed :
   off_line:float ->
   Sv_readers.Alert_mark.mark list ->
   t
-(** The state after a frame at [t_ms], the stick turned by [held]. The first
-    mark counts (the reader's tallest), once two frames in a row show it. A mark
-    dead ahead is left on the side the line is on ([off_line], right when
-    positive). With [sides], the run goes past the mark's other side instead
-    (capped, still 30 degrees off it) when that side keeps its room and the
-    mark's own does not, or both do and it is nearer [prefer]; a run under way
-    keeps its side while both do. *)
+(** State after a frame at [t_ms], the stick turned by [held]. The first mark
+    counts once two frames in a row show it; with [sides], a hazard-blocked side
+    falls back to a smaller turn or the other side. *)
 
 val turned : t -> t_ms:float -> deg:float -> t
 (** The state holding the turn [deg] from now, as away from a mark: for a
