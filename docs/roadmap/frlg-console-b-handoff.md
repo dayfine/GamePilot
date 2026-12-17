@@ -25,8 +25,8 @@ what is next. Everything here points at the record it comes from; check that bef
 - The file is `~/.local/share/gamepilot/frlg/dex/console-console-b.living-dex.json` (format and
   rules: `docs/design/FRLG-Shiny-Living-Dex.md`; deposits are recorded by slot since #1806/#1797).
   12-16 21:45 UTC: 215 slots, 93 filled, 1 waiting, 7 holding another species, 114 empty. It is
-  marked stale since the 12-17 00:41 UTC deposit (Pidgeot); a census or the next recorded deposit
-  refreshes it.
+  marked stale since the 12-17 00:41 UTC deposit (Nidorina, run
+  `2026-12-16-s0-evo-nidorina-testing-2`); a census or the next recorded deposit refreshes it.
 - 12-16 evolutions by slot (withdraw from the evolution's slot, candy, deposit back): Nidorino
   (Box 9 pos 3), Nidorina (Box 8 pos 30), Dodrio (Box 10 pos 25), Pidgeot (Box 8 pos 18). The
   Pidgeot run failed only at its end check (see "Known problems") and was saved by hand.
@@ -40,7 +40,7 @@ log and every local plan is on the branch `archive/frlg-console-b-1216`
 (`scratch/console-b/` and the dex_collection plans folder).
 
 - `consoleb28.sh PROGRAM FROM TO LOG --options ...`: one console B run (lab lock, daemon, watch).
-  Needs `GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh` and the binary in `GP_EXE`.
+  Needs `GAMEPILOT_LABLOCK=$HOME/.lab/lablock.sh` and the binary in `GP_EXE`.
 - `dex_queue_runner.sh` reads `dex_queue.txt` one line at a time and waits while the console is
   busy; it logs `=== queue ...` lines to `dex_tries.log` and halts when a run ends under 90 s (a
   sleeping console). `wait_manual.sh TAG` holds the queue until `manual_done.flag` is touched.
@@ -114,6 +114,6 @@ is the FRLG PR cap, may be merged.
 
 - Queue log: `dex_tries.log` (scratchpad; copy on the archive branch).
 - Run folders: `~/.local/share/gamepilot/runs/2026-12-16-*` (story.log, kept shiny frames).
-- Memory notes (Claude's, under `~/.claude/projects/-Users-difan-Projects-GamePilot/memory/`):
+- Memory notes (Claude's, under `~/.claude/projects/<project>/memory/`):
   `frlg-b-order-1215`, `frlg-dex-count-needs`, `dex-catch-timebox`, `queue-dont-list`,
   `egg-rng-no-repel`, `frlg-keep-a-flier`, `frlg-catch-prep-supplies`, `console-b-taken`.
