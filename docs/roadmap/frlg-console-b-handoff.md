@@ -7,13 +7,9 @@ what is next. Everything here points at the record it comes from; check that bef
 
 - Console B (the lab Switch's second console: controller serial `5C940521411`, capture 1). Console
   A runs SV for another lane: never drive it.
-- Last save: on the Power Plant floor, 2026-12-16 ~17:25, right after a **shiny Magnemite** was
-  caught (kept frame: run `2026-12-16-16-switch-magnemite-testing-2`, Lv 22, Luxury Ball). The run
-  then deposited it in its slot (Box 10 pos 21) at the Lavender Center, but was stopped at the
-  heal before its closing save, and the console went to sleep (colour bars; HOME does not wake
-  it). If the game was closed, the save has the Magnemite in the party at the Power Plant: walk
-  out, and deposit it into Box 10 pos 21 again. If the game is still suspended at the Lavender
-  Center, save there.
+- Last save: at the Lavender Center after a **shiny Magnemite** (run
+  `2026-12-16-16-switch-magnemite-testing-2`, Lv 22, Luxury Ball) went into its slot, Box 10 pos 21.
+  The user finished the deposit and saved by hand on 12-16.
 - Queue stopped for this handoff after that run (queue log below).
 - Party: Parasect Lv 100 (Spore, False Swipe, Pursuit, Stun Spore; slot 1), a flier, Lapras,
   Oddish Lv 14 (the Cut/Sweet Scent helper, not a shiny). Keep a flier in the party.
@@ -21,8 +17,8 @@ what is next. Everything here points at the record it comes from; check that bef
   Ball 51, King's Rock 5, Metal Coat 5, Sun Stone 3, Moon Stone 1, Escape Rope 21, the stones the
   user bought at Celadon. PC: 499 Rare Candy, 499 Luxury Ball, 994 King's Rock, 994 Metal Coat,
   996 Sun Stone (all from ACE).
-- Box 13 slot 2 holds a Bad EGG (harmless: ACE needs only slot 7 on empty). Box 13 slot 7+ and
-  Box 14 must stay empty for ACE.
+- Box 13 slot 7+ and Box 14 must stay empty for ACE. The Bad EGG ACE left there was removed by
+  hand on 12-16.
 
 ## Living dex
 
@@ -91,7 +87,7 @@ log and every local plan is on the branch `archive/frlg-console-b-1216`
 | #1806 | pc_withdraw from named box slots | ran on console 12-16 (four evolutions); needs qc |
 | #1807 | ACE Sun Stone and Moon Stone | Sun Stone ran on console 12-16; Moon Stone not yet |
 | #1808 | ACE box check from one frame per box | ran on console 12-16 (all ACE runs); needs qc |
-| #1809 | Guide: clearing a Bad EGG | the steps did not work by `ctl` (see below) |
+| #1809 | Guide: clearing a Bad EGG | done by hand on 12-16; not doable by `ctl` yet (see below) |
 | #1811 | `ctl press A+RIGHT` | works, but the yellow hand needs A pressed before the d-pad |
 
 The user's merge rule (12-16): a PR that passed qc and ran on a console, whose only failing check
@@ -105,9 +101,10 @@ is the FRLG PR cap, may be merged.
 - **Runs that end inside a building** leave the next "outdoors" plan unable to Fly
   (`fly_unavailable: ... party still open after FLY`). Chain an exit plan or start the next plan at
   that spot.
-- **The Bad EGG**: the yellow-hand delete needs A held, then a d-pad press while A is still held.
-  `ctl press A+RIGHT` (#1811) presses both on one frame and the game only moves the cursor. Needs a
-  `ctl` sequence (A down, then the d-pad, then A up) or a program step.
+- **Bad EGGs from ACE**: the yellow-hand delete needs A held, then a d-pad press while A is still
+  held. `ctl press A+RIGHT` (#1811) presses both on one frame and the game only moves the cursor,
+  so a `ctl` sequence (A down, d-pad, A up) or a program step is still missing. The user removed
+  the 12-16 one by hand.
 - **Slow party reads** under heavy machine load (load average over 100 on 12-16) hit the 420 s
   event limit; check `uptime` before blaming the program.
 - **Disk**: `~/Projects/wt` was 48 GB on 12-16 (budget 30 GB with GamePilot and Arduino-Source);
