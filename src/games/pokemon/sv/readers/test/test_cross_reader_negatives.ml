@@ -16,7 +16,7 @@ let overlap reader shows folder images : overlap =
   { reader; folder; images; shows }
 
 (* Overworld frames with no minimap: indoor/early-game frames, a black frame, a
-   fall and meadow close-ups. *)
+   fall and overworld close-ups. *)
 let overworld_without_minimap =
   [
     "bedroom";

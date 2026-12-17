@@ -1,6 +1,6 @@
 type sighting = { x : float; y : float; w : float; h : float; grass : float }
 
-let probe_id = "sv.meadow_pokemon"
+let probe_id = "sv.overworld_pokemon"
 
 let whole_frame =
   Switch.Native_box.of_fractions

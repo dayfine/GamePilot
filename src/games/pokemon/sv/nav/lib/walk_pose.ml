@@ -47,7 +47,7 @@ let toward t p = Path.wrap (Path.bearing (t.x, t.y) p -. t.heading)
 (* Pursuit: the point [look_ahead] past the walk's nearest on the line's nearest
    part, straight on (not round its next bend, a corner cut); never past the
    line's end, so a walk back from a detour near the end heads for the end
-   point and does not run on past it (it aimed 1 s past: the meadow sim's
+   point and does not run on past it (it aimed 1 s past: the overworld sim's
    herd-left scene ended 1.5-3 s past its corner). *)
 let to_line t =
   let pl = place t in

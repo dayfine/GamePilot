@@ -21,7 +21,7 @@ let height =
 (* A ray this close to level meets the ground too far off to place. *)
 let min_dip = 0.02
 
-(* How tall the colour of the smallest and of the tallest Pokémon of the meadow
+(* How tall the colour of the smallest and of the tallest Pokémon of the overworld
    stands, in seconds of running (a Raichu's 0.8 m and a Girafarig's 1.5 m, the
    player running 5 m a second). *)
 let shortest = 0.15
@@ -38,8 +38,8 @@ let on_level_ground v =
     Some (from_camera, (from_camera *. cos pitch) +. (height *. sin pitch))
 
 (* Run c's Girafarig on lower ground read 0.2 s ahead by its feet at 5 s. *)
-let ground_position (s : Sv_readers.Meadow_pokemon.sighting) =
-  let u, v = Sv_readers.Meadow_pokemon.feet s in
+let ground_position (s : Sv_readers.Overworld_pokemon.sighting) =
+  let u, v = Sv_readers.Overworld_pokemon.feet s in
   let nearest = fit.focal_px *. shortest /. s.h
   and farthest = fit.focal_px *. tallest /. s.h in
   let place ~from_camera ~depth =

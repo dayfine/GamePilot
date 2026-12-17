@@ -1,6 +1,6 @@
 (* Sv_readers.Alert_mark over every Overworld scene frame (scenes/overworld,
    probed into fixtures/scenes.probes.jsonl) and its 9 colour shifts
-   (fixtures/overworld.shifted.probes.jsonl): ten Area Zero meadow frames with a
+   (fixtures/overworld.shifted.probes.jsonl): ten Area Zero overworld frames with a
    "!" over a wild Pokémon and 39 frames with none (the player's red pack, a "?"
    over a Pokémon, a battle's red flash, a companion in red, Orthworm chases,
    starter/map-tutorial/settings overworld frames). And over hand-made blobs,
@@ -42,7 +42,7 @@ let expected =
     ("none-question-mark-low", None);
     ("none-question-mark-left", None);
     ("none-question-mark-herd", None);
-    ("none-meadow", None);
+    ("none-overworld", None);
     ("none-stream", None);
     ("none-herd-calm", None);
     ("none-falling", None);

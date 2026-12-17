@@ -309,8 +309,8 @@ let () =
       print
         (Sv_readers.Battle_menu.probes ~picture:native
         @ Sv_readers.Battle_move_menu.probes ~picture:native)
-  | [| _; "meadow-pokemon" |] ->
-      print (Sv_readers.Meadow_pokemon.probes ~picture:native)
+  | [| _; "overworld-pokemon" |] ->
+      print (Sv_readers.Overworld_pokemon.probes ~picture:native)
   | [| _; "evolution" |] ->
       print
         (Sv_readers.Evolution_scene.probes ~picture:native
@@ -376,9 +376,9 @@ let () =
       prerr_endline
         "usage: write_probe_spec TAG | options | map-tutorial [LANGUAGE] | \
          starter | radar | player-arrow | map-app | destination-marker | ride \
-         | battle-menu | meadow-pokemon | dex-rewards | dex-counts | summary | \
-         remember-moves | evolution | white-triangle | battle-status | \
-         battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
+         | battle-menu | overworld-pokemon | dex-rewards | dex-counts | \
+         summary | remember-moves | evolution | white-triangle | battle-status \
+         | battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
          overworld | main-menu | main_menu | wild-ball | battle-bag-icons | \
          mart | talk-menu | next-pokemon-prompt | dialog-box | blackout | \
          gym-icon | esp-training | box-screen | corridor | academy-place-list \

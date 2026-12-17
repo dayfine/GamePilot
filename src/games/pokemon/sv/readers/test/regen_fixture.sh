@@ -82,7 +82,7 @@
 # Violet's action menu by Klawf's road whose Run row lies over the Pokémon's
 # outline (03.03 testing-3), and Scarlet's move menu in Clive's battle with
 # the cursor on a move with 0 PP (05.01 testing-3), and two 1080p failure frames of
-# 2026-12-14 over Area Zero's meadow, whose rows read green over blue: the
+# 2026-12-14 over Area Zero's overworld, whose rows read green over blue: the
 # cursor on Run (20.03 testing-2) and on Battle; PNG, each redacted to the probed
 # boxes by redact_frame.py with KEEP 'sv\.battle_') probed with Battle_menu's
 # and Battle_move_menu's rows and PP pills (write_probe_spec.exe battle-menu), shifted as
@@ -124,7 +124,7 @@
 # probed with Battle_bag's boxes (write_probe_spec.exe battle-bag), shifted
 # as the radar's.
 # And fixtures/overworld.shifted.probes.jsonl: every frame in scenes/overworld
-# (Area Zero meadow alert-mark frames, 05.17-orthworm-chase frames, and
+# (Area Zero overworld alert-mark frames, 05.17-orthworm-chase frames, and
 # overworld/stairs/bedroom frames from starter, map-tutorial and settings)
 # shifted 9 ways and probed with write_probe_spec.exe overworld (unshifted
 # scenes/overworld frames are probed into fixtures/scenes.probes.jsonl). And
@@ -254,11 +254,11 @@
 # redacted to the probed boxes by redact_frame.py with KEEP 'sv\.battle_')
 # probed with Battle_menu's and Battle_move_menu's rows and PP pills
 # (write_probe_spec.exe battle-menu), shifted as the radar's.
-# And fixtures/meadow-pokemon.probes.jsonl and its .shifted.probes.jsonl:
-# images/meadow-pokemon (console A's hand drive across Area Zero's meadow to
+# And fixtures/overworld-pokemon.probes.jsonl and its .shifted.probes.jsonl:
+# images/overworld-pokemon (console A's hand drive across Area Zero's overworld to
 # Station 1, Scarlet, 2026-12-14, padbridge frames scaled to 960x540, JPEG
 # quality 90: ten with the herd's Pokemon in view, thirteen with none)
-# probed with Meadow_pokemon's probe (write_probe_spec.exe meadow-pokemon),
+# probed with Overworld_pokemon's probe (write_probe_spec.exe overworld-pokemon),
 # shifted as the radar's.
 # fixtures/battle-move-pp-wire.probes.jsonl is not remade here: it holds
 # readings console A's daemon measured in Ryme's double (10.03 testing-4 to
@@ -344,19 +344,19 @@
 # way) with the same four folders of other screens, probed with the two
 # English descriptions (write_probe_spec.exe academy-place-list-violet).
 # And fixtures/curious-mark.probes.jsonl and its .shifted.probes.jsonl:
-# images/curious-mark (console A's Scarlet in Area Zero's meadow, run frames
+# images/curious-mark (console A's Scarlet in Area Zero's overworld, run frames
 # of 2026-12-15 and 16 at 960x540 as the runs saved them: fifteen with a "?"
 # over a wild Pokémon, sixteen with none) probed with Curious_mark's probe
 # (write_probe_spec.exe curious-mark), shifted as the radar's; and
 # fixtures/curious-mark.alert-mark.probes.jsonl: scenes/overworld's Area Zero
-# meadow frames (alert-* and none-*) probed with the same probe.
+# overworld frames (alert-* and none-*) probed with the same probe.
 # And fixtures/item-beam.probes.jsonl and its .shifted.probes.jsonl:
 # images/item-beam (console A's Scarlet in Area Zero, 2026-12-15, 1080p, JPEG
 # quality 75: near beams by the waypoint's rock, far beams from a hand drive,
 # frames with none) probed with Item_beam's probe (write_probe_spec.exe
 # item-beam), shifted as the radar's; and fixtures/item-beam.others.probes.jsonl:
-# scenes/overworld's Area Zero meadow frames (alert-* and none-*) and
-# images/meadow-pokemon with the same probe.
+# scenes/overworld's Area Zero overworld frames (alert-* and none-*) and
+# images/overworld-pokemon with the same probe.
 # And fixtures/cross.probes.jsonl, the cross-reader negatives' sample: the
 # images cross_sample.txt lists (every whole frame under images/, one that
 # dev/reader_fixtures/redact_frame.py has not greyed outside a reader's boxes)
@@ -521,18 +521,18 @@ cp "$here"/images/battle-menu/*.png "$bm"
 (cd "$bm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/battle-menu.shifted.probes.jsonl"
 
-mp="$work/meadow-pokemon"
+mp="$work/overworld-pokemon"
 mkdir -p "$mp/shifted"
 for dir in "$mp" "$mp/shifted"; do
-  "_build/default/$here/write_probe_spec.exe" meadow-pokemon > "$dir/spec.json"
+  "_build/default/$here/write_probe_spec.exe" overworld-pokemon > "$dir/spec.json"
 done
-cp "$here"/images/meadow-pokemon/*.jpg "$mp"
+cp "$here"/images/overworld-pokemon/*.jpg "$mp"
 (cd "$mp" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/meadow-pokemon.probes.jsonl"
-(cd "$here/images/meadow-pokemon" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  > "$here/fixtures/overworld-pokemon.probes.jsonl"
+(cd "$here/images/overworld-pokemon" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
   "$mp/shifted" $(ls *.jpg))
 (cd "$mp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/meadow-pokemon.shifted.probes.jsonl"
+  > "$here/fixtures/overworld-pokemon.shifted.probes.jsonl"
 
 ev="$work/evolution"
 mkdir -p "$ev/shifted"
@@ -929,7 +929,7 @@ cp "$here"/scenes/overworld/alert-*.jpg "$here"/scenes/overworld/none-*.jpg \
 (cd "$cm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/curious-mark.shifted.probes.jsonl"
 ib="$work/item-beam"
-mkdir -p "$ib/shifted" "$ib/others/alert-mark" "$ib/others/meadow-pokemon"
+mkdir -p "$ib/shifted" "$ib/others/alert-mark" "$ib/others/overworld-pokemon"
 for dir in "$ib" "$ib/shifted" "$ib/others"; do
   "_build/default/$here/write_probe_spec.exe" item-beam > "$dir/spec.json"
 done
@@ -942,6 +942,6 @@ cp "$here"/images/item-beam/*.jpg "$ib"
   > "$here/fixtures/item-beam.shifted.probes.jsonl"
 cp "$here"/scenes/overworld/alert-*.jpg "$here"/scenes/overworld/none-*.jpg \
   "$ib/others/alert-mark"
-cp "$here"/images/meadow-pokemon/*.jpg "$ib/others/meadow-pokemon"
+cp "$here"/images/overworld-pokemon/*.jpg "$ib/others/overworld-pokemon"
 (cd "$ib/others" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/item-beam.others.probes.jsonl"

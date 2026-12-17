@@ -3,7 +3,7 @@
    (fixtures/overworld.shifted.probes.jsonl): console A's 05.17-orthworm-chase
    run frames (640 wide: Scarlet's four night passes and sunlit ground with
    Orthworm, Violet's missed chases and sunlit sand without) plus the other
-   Overworld theme frames (Area Zero meadow, starter/map-tutorial/settings).
+   Overworld theme frames (Area Zero overworld, starter/map-tutorial/settings).
 
    Headroom on the orthworm-chase frames, shifts included: Orthworm's largest
    blob is 0.0026 to 0.0049 of the frame (limit 0.001, 2.6 times under) and
@@ -52,7 +52,7 @@ let expected =
     ("none-black", No_orthworm);
     ("none-falling", No_orthworm);
     ("none-herd-calm", No_orthworm);
-    ("none-meadow", No_orthworm);
+    ("none-overworld", No_orthworm);
     ("none-pack-arm-out", No_orthworm);
     ("none-pack-on-grass", No_orthworm);
     ("none-pack-on-rock", No_orthworm);

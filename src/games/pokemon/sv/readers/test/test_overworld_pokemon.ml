@@ -1,17 +1,17 @@
-(* Sv_readers.Meadow_pokemon over real frames: console A's hand drive across
-   Area Zero's meadow (Scarlet, 2026-12-14), ten frames with the herd's
+(* Sv_readers.Overworld_pokemon over real frames: console A's hand drive across
+   Area Zero's overworld (Scarlet, 2026-12-14), ten frames with the herd's
    Pokémon in view and thirteen with none, each also with its colours shifted
    nine ways as another capture card might show them. *)
 open OUnit2
 open Matchers
-module Meadow_pokemon = Sv_readers.Meadow_pokemon
+module Overworld_pokemon = Sv_readers.Overworld_pokemon
 
 let fixture name =
   Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
 
 let frame_name path = Filename.remove_extension (Filename.basename path)
-let frames = fixture "meadow-pokemon"
-let shifted = fixture "meadow-pokemon.shifted"
+let frames = fixture "overworld-pokemon"
+let shifted = fixture "overworld-pokemon.shifted"
 let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 
 (* A shift moves a blob's edge by a few pixels. *)
@@ -33,7 +33,7 @@ let expected =
     ("small-orange-near", Some ((1537., 744.), one_pokemon));
     ("girafarig-close-pair", Some ((461., 852.), one_pokemon));
     ("girafarig-at-edge", Some ((51., 638.), one_pokemon));
-    ("none-meadow", None);
+    ("none-overworld", None);
     ("none-crystal-tree-shade", None);
     ("none-venomoth-subtitle", None);
     ("none-cliff", None);
@@ -65,9 +65,9 @@ let standing =
 let shifts = 9
 
 let nearest probes =
-  match Meadow_pokemon.sightings (measurements probes) with
+  match Overworld_pokemon.sightings (measurements probes) with
   | [] -> None
-  | s :: _ -> Some (Meadow_pokemon.feet s)
+  | s :: _ -> Some (Overworld_pokemon.feet s)
 
 let feet_text = function
   | Some (x, y) -> Printf.sprintf "%.0f,%.0f" x y
@@ -90,8 +90,8 @@ let nearest_case path probes =
 
 let standing_case path probes want =
   let seen =
-    List.map Meadow_pokemon.feet
-      (Meadow_pokemon.sightings (measurements probes))
+    List.map Overworld_pokemon.feet
+      (Overworld_pokemon.sightings (measurements probes))
   in
   assert_bool
     (Printf.sprintf "%s: none of %s at %s" path
@@ -118,20 +118,20 @@ let nearest_first _ =
   in
   let rows =
     List.map
-      (fun s -> snd (Meadow_pokemon.feet s))
-      (Meadow_pokemon.sightings (measurements herd))
+      (fun s -> snd (Overworld_pokemon.feet s))
+      (Overworld_pokemon.sightings (measurements herd))
   in
   assert_bool "several of the herd are seen" (List.length rows >= 4);
   assert_that rows (equal_to (List.sort (fun a b -> compare b a) rows))
 
 let no_probe _ =
   assert_that
-    (List.length (Meadow_pokemon.sightings (measurements [])))
+    (List.length (Overworld_pokemon.sightings (measurements [])))
     (equal_to ~printer:string_of_int 0)
 
 let () =
   run_test_tt_main
-    ("meadow_pokemon"
+    ("overworld_pokemon"
     >::: [
            "every frame has an expectation" >:: every_frame_expected;
            "frames" >::: List.map frame_case frames;

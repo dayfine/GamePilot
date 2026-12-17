@@ -148,8 +148,8 @@
   image_probe_fixtures))
 
 (test
- (name test_meadow_pokemon)
- (modules test_meadow_pokemon)
+ (name test_overworld_pokemon)
+ (modules test_overworld_pokemon)
  (deps
   (glob_files fixtures/*.jsonl))
  (libraries
@@ -757,10 +757,10 @@
   image_probe_fixtures))
 
 (test
- (name test_meadow_pokemon_perception)
- (modules test_meadow_pokemon_perception)
+ (name test_overworld_pokemon_perception)
+ (modules test_overworld_pokemon_perception)
  (deps
-  (glob_files fixtures/meadow-pokemon-perception.*))
+  (glob_files fixtures/overworld-pokemon-perception.*))
  (libraries
   ounit2
   yojson

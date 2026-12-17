@@ -51,7 +51,7 @@ let overworld_expected =
     ("none-black", blank);
     ("none-falling", blank);
     ("none-herd-calm", blank);
-    ("none-meadow", blank);
+    ("none-overworld", blank);
     ("none-pack-arm-out", blank);
     ("none-pack-on-grass", blank);
     ("none-pack-on-rock", blank);
