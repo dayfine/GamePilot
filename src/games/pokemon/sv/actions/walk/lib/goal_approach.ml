@@ -11,8 +11,13 @@ type game_steps = {
   log : string -> unit;
 }
 
-let step_deg = 30.
-let steps_round = 12
+(* Targeted scan: check straight ahead, sweep the front-left 90 deg first
+   (-30, -60, -90), then front-right (+30, +60, +90) for a 180 deg front cone;
+   only sweep the back 180 deg (+120..+240) if nothing holds ahead (e.g. spun
+   around after a wild battle). *)
+let scan_angles =
+  [ 0.; -30.; -60.; -90.; 30.; 60.; 90.; 120.; 150.; 180.; 210.; 240. ]
+
 let least_turn_deg = Sv_rules.Keyframe_steer.deadband_deg
 let max_look_yaw_deg = 32.
 let max_relooks = 2
@@ -88,18 +93,17 @@ and step_in steps a ~relooks ~pulses ~left_ms =
         steps.log
           "goal approach: wild battle during walk-in; looking for the spot \
            again.";
-        look steps a ~relooks:(relooks - 1) ~left_ms 0
+        look steps a ~relooks:(relooks - 1) ~left_ms ~at:0. scan_angles
     | Fled ->
         walk_in steps a ~relooks ~pulses:(pulses + 1)
           ~left_ms:(left_ms - hold_ms))
 
-and found steps a ~relooks ~left_ms i turn =
+and found steps a ~relooks ~left_ms at turn =
   steps.log
     (Printf.sprintf
-       "goal approach: the spot's pictures hold %.0f deg round; turning %.1f \
-        deg and walking in."
-       (float_of_int i *. step_deg)
-       turn);
+       "goal approach: the spot's pictures hold %.0f deg from start; turning \
+        %.1f deg and walking in."
+       at turn);
   if Float.abs turn >= least_turn_deg then steps.turn ~deg:turn;
   walk_in steps a ~relooks ~pulses:0 ~left_ms
 
@@ -107,16 +111,19 @@ and not_found steps =
   steps.failed "approach_not_found"
     "none of the spot's pictures held once round."
 
-and look steps (a : Sv_rules.Goal_route.approach) ~relooks ~left_ms i =
-  match read steps a with
-  | Some turn -> found steps a ~relooks ~left_ms i turn
-  | None when i + 1 >= steps_round -> Error (not_found steps)
-  | None ->
-      steps.turn ~deg:step_deg;
-      look steps a ~relooks ~left_ms (i + 1)
+and look steps (a : Sv_rules.Goal_route.approach) ~relooks ~left_ms ~at =
+  function
+  | [] -> Error (not_found steps)
+  | angle :: rest -> (
+      let delta = angle -. at in
+      if Float.abs delta >= least_turn_deg then steps.turn ~deg:delta;
+      match read steps a with
+      | Some turn -> found steps a ~relooks ~left_ms angle turn
+      | None -> look steps a ~relooks ~left_ms ~at:angle rest)
 
 let run steps (a : Sv_rules.Goal_route.approach) =
   if gate_holds steps a then (
     steps.log "goal approach: the gate already holds standing.";
     Ok ())
-  else look steps a ~relooks:max_relooks ~left_ms:a.walk_in_ms 0
+  else
+    look steps a ~relooks:max_relooks ~left_ms:a.walk_in_ms ~at:0. scan_angles
