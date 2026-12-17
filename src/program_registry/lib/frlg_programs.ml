@@ -287,6 +287,15 @@ let gift_rng =
      :: Frlg_actions.Calibration_candies.declared :: trainer_id_options)
     ()
 
+(* The fork's SidHelper: Switch only, as its timing is the Switch's frame. *)
+let sid_finder =
+  program ~id:"frlg.sid_finder" ~name:"SID Finder" ~category:Shiny_hunting
+    ~description:
+      "Starts a new game at a chosen RNG advance and lists the secret IDs it \
+       may have drawn."
+    ~dir:"sid_finder" ~backends:[ Switch ]
+    ~options:Frlg_actions.Sid_finder.declared ()
+
 let all =
   [
     autostory;
@@ -307,5 +316,6 @@ let all =
       ~trainer_ids:trainer_id_options
   @ [
       gift_rng;
+      sid_finder;
       Frlg_egg_rng_options.program program ~trainer_ids:trainer_id_options;
     ]
