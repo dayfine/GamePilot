@@ -227,8 +227,6 @@ foreach(test blob_find_test board_session_test cli_flags_test contracts_test
     GAMEPILOT_CONTRACTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../protocol/v1"
     GAMEPILOT_RUN_FOLDERS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../protocol/run_folders"
     GAMEPILOT_SWITCH_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/frlg/readers/test/images/switch/tmcase"
-    GAMEPILOT_SV_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/sv/readers/test/images"
-    GAMEPILOT_SV_LANDMARKS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/sv/assets/landmarks"
     GAMEPILOT_PLZA_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/plza/readers/test/images/switch"
     GAMEPILOT_SWITCH_CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/frlg/readers/test/images/switch"
     GAMEPILOT_TEST_OUTPUT_DIR="${CMAKE_CURRENT_BINARY_DIR}")

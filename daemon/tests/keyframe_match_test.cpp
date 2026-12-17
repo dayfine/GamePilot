@@ -1,17 +1,16 @@
-// core.keyframe_match@1 on real Area Zero frames: the rock spot's frame from
-// run 99.48-1 (where the walk should stop) fits both references, a decoy frame
-// from run 99.51-2 (the far reference only) does not fit the near one. The
-// numbers are the offline study's (km.py), within SIFT's run-to-run noise.
+// core.keyframe_match@1 on synthetic textured frames: a shifted and scaled view
+// of a scene matches its reference with the expected shift and scale, while a
+// different scene does not.
 
 #include "keyframe_match.h"
 
 #include <cmath>
-#include <fstream>
-#include <iterator>
 #include <opencv2/imgcodecs.hpp>
+#include <opencv2/imgproc.hpp>
 #include <optional>
 #include <string>
 #include <variant>
+#include <vector>
 
 #include "check.h"
 #include "probe_evaluation.h"
@@ -22,36 +21,49 @@ using namespace gamepilot;
 
 namespace {
 
-std::string read_file(const std::string& path) {
-  std::ifstream in(path, std::ios::binary);
-  return std::string(std::istreambuf_iterator<char>(in), {});
+cv::Mat make_scene(int seed) {
+  cv::Mat img(360, 640, CV_8UC3, cv::Scalar(40, 50, 45));
+  cv::RNG rng(static_cast<std::uint64_t>(seed));
+  for (int i = 0; i < 90; ++i) {
+    const cv::Point c(rng.uniform(30, 610), rng.uniform(30, 330));
+    const int r = rng.uniform(8, 34);
+    const cv::Scalar col(rng.uniform(40, 240), rng.uniform(40, 240),
+                         rng.uniform(40, 240));
+    if (i % 3 == 0) {
+      cv::circle(img, c, r, col, -1);
+    } else if (i % 3 == 1) {
+      cv::rectangle(img, cv::Rect(c.x - r, c.y - r / 2, r * 2, r), col, -1);
+    } else {
+      const std::vector<cv::Point> tri = {
+          {c.x, c.y - r}, {c.x - r, c.y + r}, {c.x + r, c.y + r}};
+      cv::fillConvexPoly(img, tri, col);
+    }
+  }
+  return img;
 }
 
-std::string upload(TemplateStore& templates, const std::string& name) {
-  const std::optional<std::string> hash = templates.add_png(
-      read_file(std::string(GAMEPILOT_SV_LANDMARKS_DIR) + "/" + name));
+std::string upload_mat(TemplateStore& templates, const cv::Mat& img) {
+  std::vector<unsigned char> png;
+  CHECK(cv::imencode(".png", img, png));
+  const std::string bytes(reinterpret_cast<const char*>(png.data()),
+                          png.size());
+  const std::optional<std::string> hash = templates.add_png(bytes);
   CHECK(hash.has_value());
   return hash.value_or("");
 }
 
-ProbeSpec rock_spot_probe(TemplateStore& templates) {
-  ProbeSpec spec{.id = "rock_spot",
+ProbeSpec make_probe(TemplateStore& templates, const cv::Mat& ref_a,
+                     const cv::Mat& ref_b) {
+  ProbeSpec spec{.id = "kf",
                  .kind = std::string(kKeyframeMatchKind),
-                 .box = Box{0, 0, 1, 250.0 / 360},
+                 .box = Box{0, 0, 1, 1},
                  .delivery = "latest"};
-  spec.keyframe.references = {
-      upload(templates, "area-zero-rock-spot-ref-near.png"),
-      upload(templates, "area-zero-rock-spot-ref-far.png")};
-  spec.keyframe.exclude = {
-      Box{270.0 / 640, 120.0 / 360, 100.0 / 640, 240.0 / 360},
-      Box{500.0 / 640, 230.0 / 360, 140.0 / 640, 130.0 / 360}};
+  spec.keyframe.references = {upload_mat(templates, ref_a),
+                              upload_mat(templates, ref_b)};
   return spec;
 }
 
-KeyframeMatch match_frame(FrameProbe& probe, const std::string& name) {
-  const cv::Mat frame = cv::imread(std::string(GAMEPILOT_SV_IMAGES_DIR) +
-                                   "/keyframe-area-zero/" + name);
-  CHECK(!frame.empty());
+KeyframeMatch match_frame(FrameProbe& probe, const cv::Mat& frame) {
   reset_probe_state(probe);
   const std::optional<ProbeResult> result = evaluate_probe(probe, frame, 0);
   const auto* match = result ? std::get_if<KeyframeMatch>(&*result) : nullptr;
@@ -59,48 +71,50 @@ KeyframeMatch match_frame(FrameProbe& probe, const std::string& name) {
   return match != nullptr ? *match : KeyframeMatch{};
 }
 
-void check_rock_spot() {
+void check_shifted_and_scaled() {
+  const cv::Mat ref_a = make_scene(101);
+  const cv::Mat ref_b = make_scene(202);
   TemplateStore templates;
   FrameProbe probe =
-      map_probe(rock_spot_probe(templates), templates, Viewport{}, 960, 540);
-  const KeyframeMatch spot = match_frame(probe, "rock-spot-99.48-1.jpg");
-  if (spot.hits.size() == 2) {
-    const KeyframeHit& near_hit = spot.hits[0];
-    const KeyframeHit& far_hit = spot.hits[1];
-    std::fprintf(stderr, "spot near %d %.3f %.4f far %d %.3f %.4f\n",
-                 near_hit.inliers, near_hit.scale, near_hit.dx, far_hit.inliers,
-                 far_hit.scale, far_hit.dx);
-    // km.py: near 49 inliers at scale 1.08, far 55 at scale 1.10.
-    CHECK(near_hit.inliers >= 40 && std::abs(near_hit.scale - 1.08) < 0.05);
-    CHECK(far_hit.inliers >= 30 && far_hit.scale > 0.85 &&
-          far_hit.scale < 1.15);
-  }
-  const KeyframeMatch decoy = match_frame(probe, "decoy-99.51-2.jpg");
-  if (decoy.hits.size() == 2) {
-    std::fprintf(stderr, "decoy near %d far %d %.3f\n", decoy.hits[0].inliers,
-                 decoy.hits[1].inliers, decoy.hits[1].scale);
-    // km.py: near 24, far 50 at scale 1.09: only the far reference fits.
-    CHECK(decoy.hits[0].inliers < 40);
-    CHECK(decoy.hits[1].inliers >= 30);
+      map_probe(make_probe(templates, ref_a, ref_b), templates, Viewport{}, 640,
+                360);
+
+  // Translate ref_a right by 48 px (+0.075 of width) and scale by 1.10.
+  const cv::Mat warp =
+      (cv::Mat_<double>(2, 3) << 1.10, 0.0, 48.0 - 0.10 * 320.0, 0.0, 1.10,
+       -0.10 * 180.0);
+  cv::Mat shifted;
+  cv::warpAffine(ref_a, shifted, warp, ref_a.size(), cv::INTER_LINEAR,
+                 cv::BORDER_CONSTANT, cv::Scalar(40, 50, 45));
+
+  const KeyframeMatch m = match_frame(probe, shifted);
+  if (m.hits.size() == 2) {
+    CHECK(m.hits[0].inliers >= 30);
+    CHECK(std::abs(m.hits[0].scale - 1.10) < 0.05);
+    CHECK(std::abs(m.hits[0].dx - (48.0 / 640.0)) < 0.03);
+    CHECK(m.hits[1].inliers < 10);
   }
 }
 
 void check_min_dt_and_unknown_reference() {
+  const cv::Mat ref_a = make_scene(101);
+  const cv::Mat ref_b = make_scene(202);
   TemplateStore templates;
-  ProbeSpec spec = rock_spot_probe(templates);
+  ProbeSpec spec = make_probe(templates, ref_a, ref_b);
   spec.keyframe.min_dt_ms = 250;
-  FrameProbe probe = map_probe(spec, templates, Viewport{}, 960, 540);
-  const cv::Mat frame(540, 960, CV_8UC3, cv::Scalar(40, 60, 50));
-  CHECK(evaluate_probe(probe, frame, 1000).has_value());
-  CHECK(!evaluate_probe(probe, frame, 1100).has_value());
-  const std::optional<ProbeResult> flat = evaluate_probe(probe, frame, 1250);
+  FrameProbe probe = map_probe(spec, templates, Viewport{}, 640, 360);
+  const cv::Mat flat_frame(360, 640, CV_8UC3, cv::Scalar(40, 60, 50));
+  CHECK(evaluate_probe(probe, flat_frame, 1000).has_value());
+  CHECK(!evaluate_probe(probe, flat_frame, 1100).has_value());
+  const std::optional<ProbeResult> flat =
+      evaluate_probe(probe, flat_frame, 1250);
   const auto* none = flat ? std::get_if<KeyframeMatch>(&*flat) : nullptr;
   CHECK(none != nullptr && none->hits.size() == 2 &&
         none->hits[0].inliers == 0);
   spec.keyframe.references.push_back("no-such-hash");
   bool refused = false;
   try {
-    map_probe(spec, templates, Viewport{}, 960, 540);
+    map_probe(spec, templates, Viewport{}, 640, 360);
   } catch (const RpcError&) {
     refused = true;
   }
@@ -110,7 +124,7 @@ void check_min_dt_and_unknown_reference() {
 }  // namespace
 
 int main() {
-  check_rock_spot();
+  check_shifted_and_scaled();
   check_min_dt_and_unknown_reference();
   return TEST_RESULT();
 }
