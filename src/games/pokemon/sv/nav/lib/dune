@@ -1,0 +1,4 @@
+(library
+ (name sv_nav)
+ (public_name gamepilot.sv_nav)
+ (libraries gamepilot.sv_rules))
