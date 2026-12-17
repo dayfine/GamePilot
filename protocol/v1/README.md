@@ -1,4 +1,4 @@
-# Wire protocol v1.30
+# Wire protocol v1.31
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -44,6 +44,9 @@ optional and GamePilot's own, for objects that stand on plain ground (wild Poké
 `space` `"hsv"` reads every range as the pixel's hue, saturation and value, and `ground` asks for
 each blob's `ground`, the share of the ring around its box that is ground-coloured. A v1.29 program
 sends neither.
+v1.31 adds `core.keyframe_match@1` (`77-subscribe.keyframe_match.request.json`,
+`78-frame.keyframe_match.notification.json`): where the frame sits relative to reference frames of
+a place, by matched SIFT features. `hello` lists it; a v1.30 program never subscribes it.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one
@@ -411,6 +414,22 @@ agreement in `0..1`, and `dt_ms` is the elapsed time in milliseconds; when `incl
 `true`, `cells` lists each cell's `{dx, dy, response}` in row-major order. Flow fields are rounded
 to 1e-5 and `dt_ms` to 1e-3; v1.4 changed-only delivery compares `core.motion_flow@1` results
 without `dt_ms` so frozen frames deduplicate under live clock jitter.
+
+`core.keyframe_match@1` (v1.31) matches the game picture against reference pictures (key frames of
+a place): `references`, 1..8 `probe.upload_template` hashes of whole game pictures. The picture and
+every reference are resized to `work_width` (an integer in 64..1920, default 640; height by the
+picture's aspect) and converted to grayscale; SIFT (`features` per image, default 1500) finds
+features inside the probe's `box` less each box in `exclude` (picture-relative boxes, default none:
+the player, the minimap), in the frame and in every reference alike. Each reference's matches pass
+Lowe's ratio test (`ratio` in (0, 1), default 0.75), and `cv::estimateAffinePartial2D` with RANSAC
+(`ransac_px`, the reprojection threshold in work pixels, default 6) fits a similarity from frame to
+reference. `min_dt_ms` (default 0) skips frames as for `core.motion_flow@1` (omitted from
+`probes`). The result's `hits` has one entry per reference, in order: `inliers` (an integer),
+`dx` and `dy` (where the frame's centre lands in the reference, less the reference's centre, as a
+share of the picture's width and height, rounded to 1e-5), `scale` (frame to reference, above 1
+when the reference was taken nearer, rounded to 1e-4) and `rot` (degrees, rounded to 1e-2); all
+zero when no similarity fits. An unknown reference hash is -32602 at subscribe time. It has no
+threshold: the program decides from the inliers and the pose whether the frame is at the place.
 
 `core.color_count@1` takes `min` and `max`, [r, g, b] integers 0..255 with `min` <= `max` per
 channel (else -32602), and counts the box's pixels whose every channel lies in `min`..`max`, both

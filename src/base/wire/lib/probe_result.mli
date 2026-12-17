@@ -33,6 +33,8 @@ type probe_result =
   | Motion_flow of Motion_flow.t
       (** [core.motion_flow@1]: grid phase-correlation optical flow between
           consecutive evaluated frames *)
+  | Keyframe_match of Keyframe_match.t
+      (** [core.keyframe_match@1]: one fit per reference, in order. *)
   | Other of json  (** a kind this side does not know, kept verbatim *)
 
 val probes_of_json :

@@ -26,6 +26,7 @@ type probe_result =
   | Find of { blobs : Blob_find.blob list }
   | Gray_pixels of { width : int; height : int; pixels : string }
   | Motion_flow of Motion_flow.t
+  | Keyframe_match of Keyframe_match.t
   | Other of json
 
 let color_stats_of_json what j =
@@ -89,7 +90,10 @@ let probe_result_of_kind what j = function
 let probe_result_of_json j =
   let what = "probe result" in
   let* kind = string_field what "kind" j in
-  probe_result_of_kind what j kind
+  if kind = Probe.keyframe_match_kind then
+    let+ hits = Keyframe_match.of_json what j in
+    Keyframe_match hits
+  else probe_result_of_kind what j kind
 
 let json_of_color_stats mean stddev =
   let f = [ ("mean", json_of_rgb mean); ("stddev", json_of_rgb stddev) ] in
@@ -126,6 +130,7 @@ let json_of_probe_result = function
           ("pixels", `String (Base64.encode pixels));
         ]
   | Motion_flow mf -> Motion_flow.to_json mf
+  | Keyframe_match hits -> Keyframe_match.to_json hits
   | Other j -> j
 
 let probes_of_json what j =

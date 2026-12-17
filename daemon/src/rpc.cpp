@@ -396,6 +396,78 @@ void decode_motion_flow(const pa::JsonObject& probe, ProbeSpec& spec) {
   spec.motion_flow = decode_motion_flow_spec(probe, spec.id);
 }
 
+Box require_unit_box(const pa::JsonValue& value, const std::string& probe_id) {
+  const pa::JsonObject& object = require_object(value, "box");
+  const Box box{require_number(object, "x"), require_number(object, "y"),
+                require_number(object, "w"), require_number(object, "h")};
+  if (!is_unit_box(box)) {
+    throw RpcError(kInvalidParams,
+                   "box must lie in 0..1 with w, h > 0: " + probe_id);
+  }
+  return box;
+}
+
+// A positive number at `key`, or `fallback` when it is absent.
+double optional_positive(const pa::JsonObject& probe, const char* key,
+                         double fallback, const std::string& probe_id) {
+  if (probe.get_value(key) == nullptr) {
+    return fallback;
+  }
+  const double value = require_number(probe, key);
+  if (!std::isfinite(value) || !(value > 0.0)) {
+    throw RpcError(kInvalidParams,
+                   std::string(key) + " must be positive: " + probe_id);
+  }
+  return value;
+}
+
+void decode_keyframe_match(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind,
+                      {"references", "exclude", "work_width", "features",
+                       "ratio", "ransac_px", "min_dt_ms"});
+  KeyframeSpec& keyframe = spec.keyframe;
+  for (const pa::JsonValue& item : require_array(probe, "references")) {
+    const std::string* hash = item.to_string();
+    if (hash == nullptr) {
+      throw RpcError(kInvalidParams,
+                     "references must be template hashes: " + spec.id);
+    }
+    keyframe.references.push_back(*hash);
+  }
+  constexpr std::size_t kMaxReferences = 8;
+  if (keyframe.references.empty() ||
+      keyframe.references.size() > kMaxReferences) {
+    throw RpcError(kInvalidParams, "references needs 1..8 hashes: " + spec.id);
+  }
+  if (probe.get_value("exclude") != nullptr) {
+    for (const pa::JsonValue& item : require_array(probe, "exclude")) {
+      keyframe.exclude.push_back(require_unit_box(item, spec.id));
+    }
+  }
+  constexpr double kMinWorkWidth = 64;
+  constexpr double kMaxWorkWidth = 1920;
+  const double width =
+      optional_positive(probe, "work_width", keyframe.work_width, spec.id);
+  const double features =
+      optional_positive(probe, "features", keyframe.features, spec.id);
+  if (width < kMinWorkWidth || width > kMaxWorkWidth ||
+      width != std::floor(width) || features != std::floor(features)) {
+    throw RpcError(kInvalidParams,
+                   "work_width must be an integer in 64..1920 and features "
+                   "an integer: " +
+                       spec.id);
+  }
+  keyframe.work_width = static_cast<int>(width);
+  keyframe.features = static_cast<int>(features);
+  keyframe.ratio = optional_positive(probe, "ratio", keyframe.ratio, spec.id);
+  if (keyframe.ratio >= 1.0) {
+    throw RpcError(kInvalidParams, "ratio must be in (0, 1): " + spec.id);
+  }
+  keyframe.ransac_px =
+      optional_positive(probe, "ransac_px", keyframe.ransac_px, spec.id);
+  keyframe.min_dt_ms = optional_ms(probe, "min_dt_ms");
+}
+
 ProbeSpec decode_probe(const pa::JsonObject& probe) {
   ProbeSpec spec;
   spec.id = require_string(probe, "id");
@@ -424,6 +496,8 @@ ProbeSpec decode_probe(const pa::JsonObject& probe) {
     decode_color_count(probe, spec);
   } else if (spec.kind == kMotionFlowKind) {
     decode_motion_flow(probe, spec);
+  } else if (spec.kind == kKeyframeMatchKind) {
+    decode_keyframe_match(probe, spec);
   } else if (spec.kind == kColorStatsKind || spec.kind == kGrayPixelsKind) {
     reject_unknown_keys(probe, spec.id, spec.kind, {});
   }
@@ -528,6 +602,22 @@ pa::JsonObject probe_result_json(const ProbeResult& result) {
             }
             json["cells"] = std::move(cells);
           }
+        } else if constexpr (std::is_same_v<T, KeyframeMatch>) {
+          constexpr double kShiftScale = 1e5;
+          constexpr double kScaleScale = 1e4;
+          constexpr double kDegreeScale = 1e2;
+          json["kind"] = std::string(kKeyframeMatchKind);
+          pa::JsonArray hits;
+          for (const KeyframeHit& hit : value.hits) {
+            pa::JsonObject entry;
+            entry["inliers"] = static_cast<std::int64_t>(hit.inliers);
+            entry["dx"] = round_to(hit.dx, kShiftScale);
+            entry["dy"] = round_to(hit.dy, kShiftScale);
+            entry["scale"] = round_to(hit.scale, kScaleScale);
+            entry["rot"] = round_to(hit.rot, kDegreeScale);
+            hits.push_back(std::move(entry));
+          }
+          json["hits"] = std::move(hits);
         } else if constexpr (std::is_same_v<T, TemplateNcc>) {
           json["kind"] = std::string(kTemplateNccKind);
           json["score"] = round_to(value.score, 1e6);

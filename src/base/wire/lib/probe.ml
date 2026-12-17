@@ -40,6 +40,7 @@ type probe_spec = {
   find : Blob_find.params option;
   motion_flow : Motion_flow.params option;
   template_scale : float option;
+  keyframe : Keyframe_match.params option;
 }
 
 let color_stats_kind = "core.color_stats@1"
@@ -50,6 +51,7 @@ let line_shares_kind = "core.line_shares@1"
 let find_kind = "core.find@1"
 let gray_pixels_kind = "core.gray_pixels@1"
 let motion_flow_kind = "core.motion_flow@1"
+let keyframe_match_kind = "core.keyframe_match@1"
 
 let bare ~id ~kind ~box ~delivery =
   {
@@ -65,6 +67,7 @@ let bare ~id ~kind ~box ~delivery =
     find = None;
     motion_flow = None;
     template_scale = None;
+    keyframe = None;
   }
 
 let color_stats_probe ~id ~box ~delivery =
@@ -178,6 +181,18 @@ let motion_flow_of_json kind j =
     Some params
   else Ok None
 
+let keyframe_match_probe ~id ~box ~delivery params =
+  {
+    (bare ~id ~kind:keyframe_match_kind ~box ~delivery) with
+    keyframe = Some params;
+  }
+
+let keyframe_of_json kind j =
+  if kind = keyframe_match_kind then
+    let+ params = Keyframe_match.params_of_json "probe" j in
+    Some params
+  else Ok None
+
 let template_scale_of_json what kind j =
   if kind = template_ncc_kind then
     let* scale = optional_field to_float what "scale" j in
@@ -202,6 +217,7 @@ let probe_spec_of_json j =
   let what = "probe" in
   let* kind = string_field what "kind" j in
   let* template_scale = template_scale_of_json what kind j in
+  let* keyframe = keyframe_of_json kind j in
   let* motion_flow, find, test, color_range, skip_seams, ink =
     kind_settings what kind j
   in
@@ -224,6 +240,7 @@ let probe_spec_of_json j =
     find;
     motion_flow;
     template_scale;
+    keyframe;
   }
 
 let json_of_probe_spec p =
@@ -244,7 +261,8 @@ let json_of_probe_spec p =
     @ opt "scale" (fun s -> `Float s) p.template_scale
     @ json_of_ink p
     @ json_of_color_range p.color_range
-    @ test @ find @ mf)
+    @ test @ find @ mf
+    @ Option.fold ~none:[] ~some:Keyframe_match.params_fields p.keyframe)
 
 let upload_template_result_of_json j =
   string_field "probe.upload_template.result" "template" j
