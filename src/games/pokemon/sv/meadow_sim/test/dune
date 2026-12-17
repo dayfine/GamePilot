@@ -63,7 +63,7 @@
  (deps
   area-zero-perception.json
   ../../programs/autostory/planes/area-zero-station-1-to-2-scaled.plane.json
-  ../../programs/autostory/plans/99.60-area-zero-station-1-to-2-goal-walk.plan.json)
+  ../../programs/autostory/plans/20.06-area-zero-station-1-to-station-2.plan.json)
  (libraries
   ounit2
   yojson

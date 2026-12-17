@@ -14,13 +14,7 @@ let plane_json =
     "../../programs/autostory/planes/area-zero-station-1-to-2-scaled.plane.json"
 
 let plane = Scene.plane_of_json plane_json
-
-let waypoint id =
-  match List.assoc_opt id plane.waypoints with
-  | Some v -> v
-  | None -> { World.x = Float.nan; y = Float.nan }
-
-let s2_scene = waypoint "station-2-scene"
+let ramp_foot = { World.x = -60.0; y = 16.2 }
 
 (* Extra hazards along the rocky ramp and north wall beyond x = -43 so the
    offline sim catches falling off the ramp or running into the cliff wall
@@ -64,13 +58,13 @@ let marks =
 
 let plan_json =
   Yojson.Basic.from_file
-    "../../programs/autostory/plans/99.60-area-zero-station-1-to-2-goal-walk.plan.json"
+    "../../programs/autostory/plans/20.06-area-zero-station-1-to-station-2.plan.json"
 
 let goal_s2 =
   let open Yojson.Basic.Util in
   let e =
     List.find
-      (fun e -> e |> member "id" |> to_string = "to_station_2")
+      (fun e -> e |> member "id" |> to_string = "to_ramp_foot")
       (plan_json |> member "checkpoint" |> member "events" |> to_list)
   in
   match
@@ -78,9 +72,9 @@ let goal_s2 =
       Yojson.Safe.from_string (Yojson.Basic.to_string (member "args" e)) )
   with
   | Some read, `Assoc args -> (
-      match read ~where:"to_station_2." args with
+      match read ~where:"to_ramp_foot." args with
       | Ok (Sv_rules.Action.Move (Walk { goal = Some g; _ })) -> g
-      | _ -> assert_failure "expected goal walk in 99.60")
+      | _ -> assert_failure "expected goal walk in 20.06")
   | _ -> assert_failure "no walk decoder"
 
 let perception = Yojson.Basic.from_file "area-zero-perception.json"
@@ -179,12 +173,13 @@ let world ~with_herd seed =
   in
   (w, landmarks)
 
-(* Station 2 arrival zone: within 6.5 s of station-2-scene (-72.1, 14.9)
-   without falling or getting wedged in the boulder crevice. *)
-let s2_reach = 6.5
+(* Apron arrival zone at the foot of the rocky ramp: within 5.5 s of
+   (-60.0, 16.2) where Station_huts sees Research Station 2's three huts
+   and visually homes into the arrival cutscene dialog. *)
+let s2_reach = 5.5
 
 let arrived (o : Run.outcome) =
-  Option.is_none o.fell && World.distance o.ended s2_scene <= s2_reach
+  Option.is_none o.fell && World.distance o.ended ramp_foot <= s2_reach
 
 let dump_traces path outcomes =
   let trace_json (o : Run.outcome) =
@@ -218,7 +213,7 @@ let run_suite ~label ~with_herd seeds =
   let dists =
     List.sort Float.compare
       (List.map
-         (fun (o : Run.outcome) -> World.distance o.ended s2_scene)
+         (fun (o : Run.outcome) -> World.distance o.ended ramp_foot)
          outcomes)
   in
   let med = List.nth dists (seeds / 2)

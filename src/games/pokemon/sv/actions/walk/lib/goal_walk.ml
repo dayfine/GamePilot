@@ -156,9 +156,19 @@ let recheck_radius = 3.
 (* Heading spread accumulated over a battle-free walk before recheck. *)
 let recheck_heading_sd = 8.
 
-(* Mid-route 3-look forward recheck after ~27 s of running without a fix so
-   long routes (e.g. Station 1 -> Station 2) re-centre before narrow gaps. *)
-let mid_recheck_drift = 1.35
+(* Mid-route 3-look forward recheck after ~21 s of running without a fix so
+   long routes (e.g. Station 1 -> Station 2) re-centre at the overlook
+   before narrow gaps where 3+ landmarks are in clear view.
+   On a battle-free mid-route check, require at least 3 distinct landmarks and
+   low RMS so a noisy 2-landmark match cannot pull a good heading off course. *)
+let mid_recheck_drift = 1.05
+let mid_recheck_min_landmarks = 3
+let mid_recheck_max_rms_deg = 5.
+
+let accept_recheck (w : walk) rest (f : Landmark_fix.fix) =
+  w.battles > 0 || rest = []
+  || f.landmarks >= mid_recheck_min_landmarks
+     && f.rms_deg <= mid_recheck_max_rms_deg
 
 let after_ran_out steps w target ~hold_ms at =
   let pose = ended_at w.pose target at in
@@ -219,11 +229,18 @@ and recheck steps g w target rest =
     steps.fix_place ~heading_prior ~prior:(point_of w.pose)
       ~radius:recheck_radius
   with
-  | Some f ->
+  | Some f when accept_recheck w rest f ->
       let pose = { x = f.x; y = f.y; heading = f.heading } in
       steps.log
         (Printf.sprintf "goal walk: checked %s, (%.1f, %.1f)." label f.x f.y);
       walk_to steps g { w with pose; drift = 0. } (target :: rest)
+  | Some f ->
+      steps.log
+        (Printf.sprintf
+           "goal walk: ignored weak %s fix (%d landmarks, %.1f deg rms); \
+            keeping reckoned pose."
+           label f.landmarks f.rms_deg);
+      walk_to steps g w (target :: rest)
   | None -> walk_to steps g w (target :: rest)
 
 (* Every walk checks its place before the final leg, battle or not: over a long

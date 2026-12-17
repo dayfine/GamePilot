@@ -269,20 +269,42 @@ let race_until_battle steps heading cs : Timed_sticks.cut option =
       !gone_at
   else None
 
-(* A wide-gap race: the battle menu stops it as [race_until_battle]'s, and
-   so does [turn] on an overworld frame. *)
+(* Off the overworld, a teal box can flash briefly during a wild battle's
+   fade-to-black; once it holds this long (e.g. Area Zero's cliff-fall warp
+   dialog), stop the hold and hand off to [check_interrupt]. *)
+let dialog_off_overworld_ms = 1200.
+
+let held_off_overworld_dialog gone_at ({ screen; t_ms; _ } : raced_frame) =
+  let since =
+    match !gone_at with
+    | Some t -> t
+    | None ->
+        gone_at := Some t_ms;
+        t_ms
+  in
+  let held_dialog =
+    screen.dialog <> Sv_readers.Dialog_box.No_dialog
+    && t_ms -. since >= dialog_off_overworld_ms
+  in
+  screen.grey_box || held_dialog
+
+(* A wide-gap race: the battle menu or a non-overworld dialog stops it (handed
+   to [check_interrupt], which distinguishes wild battles, expected cutscenes
+   and unexpected warp dialogs), and so does [turn] on an overworld frame. *)
 let race_dodge steps ?follow ?keyframe ~ground cs ~started ~turn :
     Dodge_sticks.stop option =
   let gone_at = ref None in
   let stopped = ref None in
-  let stop ({ screen; t_ms; battle_slot } : raced_frame) seen =
-    if Option.is_some battle_slot then (
-      let at_ms = Option.value ~default:t_ms !gone_at in
-      stopped := Some (Dodge_sticks.Battle { at_ms; heading_deg = None });
-      true)
-    else if not screen.overworld then (
-      if Option.is_none !gone_at then gone_at := Some t_ms;
-      false)
+  let stop_interrupt t_ms =
+    let at_ms = Option.value ~default:t_ms !gone_at in
+    stopped := Some (Dodge_sticks.Battle { at_ms; heading_deg = None });
+    true
+  in
+  let stop ({ screen; t_ms; battle_slot } as frame : raced_frame) seen =
+    if Option.is_some battle_slot then stop_interrupt t_ms
+    else if not screen.overworld then
+      if held_off_overworld_dialog gone_at frame then stop_interrupt t_ms
+      else false
     else (
       gone_at := None;
       let turns = turn ~t_ms seen in

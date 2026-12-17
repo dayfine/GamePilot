@@ -51,21 +51,35 @@ let straight_steps steps ~name ~by ~until ~wild ~no_dialog ?keyframe ended =
   in
   { s with check_interrupt = check }
 
+let finish_straight steps (s : Dodge_sticks.game_steps) ~keyframe_hit ~ended at
+    =
+  if !keyframe_hit then Ok Goal_walk.Stopped
+  else
+    match !ended with
+    | Goal_walk.Ran_out _ when not (steps.W.read_screen ()).overworld ->
+        Result.map
+          (fun (_ : Map_walk.interrupt) ->
+            match !ended with
+            | Goal_walk.Ran_out _ -> Goal_walk.Ran_out at
+            | e -> e)
+          (s.check_interrupt ())
+    | Goal_walk.Ran_out _ -> Ok (Goal_walk.Ran_out at)
+    | e -> Ok e
+
 let run_straight steps ~name ~by ~until ~wild ~no_dialog
     (c : Goal_walk.straight) =
   let ended = ref (Goal_walk.Ran_out None) in
   let keyframe_hit = ref false in
-  Result.map
-    (fun at ->
-      if !keyframe_hit then Goal_walk.Stopped
-      else
-        match !ended with Goal_walk.Ran_out _ -> Goal_walk.Ran_out at | e -> e)
-    (Dodge_sticks.play_reckoned
-       (straight_steps steps ~name ~by ~until ~wild ~no_dialog
-          ?keyframe:c.stop_gate ended)
-       ~gap:true ?keyframe:c.stop_gate ~require_keyframe:false ~keyframe_hit
-       ~hazards:c.hazards ~goal_side:c.goal_side
+  let s =
+    straight_steps steps ~name ~by ~until ~wild ~no_dialog ?keyframe:c.stop_gate
+      ended
+  in
+  Result.bind
+    (Dodge_sticks.play_reckoned s ~gap:true ?keyframe:c.stop_gate
+       ~require_keyframe:false ~keyframe_hit ~hazards:c.hazards
+       ~goal_side:c.goal_side
        [ forward c.hold_ms ])
+    (finish_straight steps s ~keyframe_hit ~ended)
 
 let landmark_gate (g : R.t) =
   {
@@ -117,7 +131,7 @@ let flee_if_battling ?fled steps ~name ~by ~wild =
     let battle = W.battle_steps steps ~name in
     let ride = by <> Sv_rules.Walk_args.On_foot in
     match
-      Walk_wild_battle.check_interrupt battle ~wild ~ride ~expect_talk:false ()
+      Walk_wild_battle.check_interrupt battle ~wild ~ride ~expect_talk:true ()
     with
     | Ok Map_walk.Battle_over ->
         level_pitch steps;
