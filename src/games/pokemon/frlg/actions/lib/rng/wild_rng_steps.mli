@@ -31,7 +31,7 @@ val fishing_rng_wait_ms : reset:int -> int
 val blind_presses_for :
   Wild_rng_plan.encounter_method -> Frlg_rng.Rng_timings.t -> Wire.command list
 (** Selects {!blind_presses} for [Grass] / [Surf] (Sweet Scent) or
-    {!super_rod_presses} for [Super_rod]. *)
+    {!super_rod_presses} for [Good_rod] / [Super_rod]. *)
 
 val find_encounter :
   log:(string -> unit) ->
@@ -43,8 +43,9 @@ val find_encounter :
   bool
 (** The reset ({!Rng_reset.reset_and_submit}, default {!Rng_reset.Mgba}),
     {!blind_presses_for} [encounter_method] (default [Grass]), and the wild
-    battle's screen within {!battle_timeout_ms}. A [Super_rod] cast with no bite
-    resets with the next wait (counted in [fishing_resets]), up to 21 times. *)
+    battle's screen within {!battle_timeout_ms}. A [Good_rod] or [Super_rod]
+    cast with no bite resets with the next wait (in [fishing_resets]), up to 21.
+*)
 
 val battle_shows : unit -> bool
 (** Waits up to {!battle_timeout_ms} for the battle screen. *)

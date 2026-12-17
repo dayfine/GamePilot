@@ -14,10 +14,10 @@ let wanted ~species ~tid_xor_sid (e : Wild_encounter.result) =
   Wild_encounter.species_matches ~observed:species ~candidate:e.species
   && Pokemon_generation.shiny_type_of_pid e.pokemon.pid ~tid_xor_sid <> Normal
 
-let timed model calibrations ~super_rod ~table_delay_ms ~seed
+let timed model calibrations ~fishing ~table_delay_ms ~seed
     (state : Rng_state.t) encounter =
   let timing =
-    if super_rod then Rng_timings.super_rod else Rng_timings.sweet_scent
+    if fishing then Rng_timings.super_rod else Rng_timings.sweet_scent
   in
   timing model ~seed_delay_ms:table_delay_ms ~advances:state.advance
     ~use_teachy_tv:false calibrations
@@ -34,9 +34,9 @@ let excluded ~exclude_targets ~seed ~advance =
   List.exists (fun (s, a) -> s = seed && a = advance) exclude_targets
 
 (* The soonest hit of one seed: the first wanted advance whose timings pass. *)
-let first_hit model calibrations ~super_rod ~exclude_targets ~advance_parity
-    slots ~species ~tid_xor_sid ~max_advance ~table_delay_ms ~seed ~min_advance
-    =
+let first_hit model calibrations ~super_rod ~fishing ~exclude_targets
+    ~advance_parity slots ~species ~tid_xor_sid ~max_advance ~table_delay_ms
+    ~seed ~min_advance =
   let rec walk (state : Rng_state.t) =
     if state.advance > max_advance then None
     else
@@ -46,7 +46,7 @@ let first_hit model calibrations ~super_rod ~exclude_targets ~advance_parity
           (not (excluded ~exclude_targets ~seed ~advance:state.advance))
           && Landing_parity.accepts advance_parity state.advance
           && wanted ~species ~tid_xor_sid e
-        then timed model calibrations ~super_rod ~table_delay_ms ~seed state e
+        then timed model calibrations ~fishing ~table_delay_ms ~seed state e
         else None
       in
       if Option.is_some hit then hit else walk (Rng_state.next state)
@@ -54,14 +54,15 @@ let first_hit model calibrations ~super_rod ~exclude_targets ~advance_parity
   walk (Rng_state.of_seed ~seed ~advance:min_advance Method1)
 
 let find ?(calibrations = Rng_timings.no_calibrations) ?(super_rod = false)
-    ?(exclude_targets = []) ?advance_parity ?(min_delay_ms = 0) model ~delays
-    ~seeds slots ~species ~tid_xor_sid ~min_advance ~max_advance =
+    ?(fishing = super_rod) ?(exclude_targets = []) ?advance_parity
+    ?(min_delay_ms = 0) model ~delays ~seeds slots ~species ~tid_xor_sid
+    ~min_advance ~max_advance =
   let row i =
     if delays.(i) < min_delay_ms then None
     else
-      first_hit model calibrations ~super_rod ~exclude_targets ~advance_parity
-        slots ~species ~tid_xor_sid ~max_advance ~table_delay_ms:delays.(i)
-        ~seed:seeds.(i) ~min_advance
+      first_hit model calibrations ~super_rod ~fishing ~exclude_targets
+        ~advance_parity slots ~species ~tid_xor_sid ~max_advance
+        ~table_delay_ms:delays.(i) ~seed:seeds.(i) ~min_advance
   in
   let rows = min (Array.length delays) (Array.length seeds) in
   List.fold_left

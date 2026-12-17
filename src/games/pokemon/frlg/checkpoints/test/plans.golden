@@ -2982,9 +2982,9 @@ no repeat
 frlg 71-switch-krabby from anywhere outdoors: 7 game_action, 4 route, 1 heal
 krabby.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 krabby.to_shore: [run] route to PalletTown (8, 16) south
-krabby.register_rod: [register_item] game_action {"item":"super-rod"}
+krabby.register_rod: [register_item] game_action {"item":"good-rod"}
 krabby.save_before: [save_game] game_action {}
-krabby.catch: [wild_rng] game_action {"method":"super_rod","species":"krabby","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
+krabby.catch: [wild_rng] game_action {"method":"good_rod","species":"krabby","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
 krabby.save_catch: [save_game] game_action {}
 krabby.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
 krabby.evolve: [evolve_catch] game_action {"species":"krabby"} time_limit_s 1200

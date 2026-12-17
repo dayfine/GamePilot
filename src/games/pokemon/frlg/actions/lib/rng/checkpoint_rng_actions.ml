@@ -110,7 +110,7 @@ let shiny_wild_rng t options args =
       ~apply:Wild_rng_plan.apply_calibration
       ~press_sequence:
         (Frlg_rng.Press_sequence.wild
-           ~super_rod:(plan.encounter_method = Super_rod))
+           ~fishing:(Wild_rng_plan.is_fishing plan.encounter_method))
       ~location:plan.location plan
   in
   Menu_input.run (run_wild_rng t ?persistence ~max_rare_candies plan)

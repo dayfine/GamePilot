@@ -23,7 +23,7 @@ val run_wild :
   unit ->
   unit
 (** Runs a non-shiny wild encounter and catch via {!Capture.run}, casting the
-    registered rod for [Super_rod] or pacing otherwise. *)
+    registered rod for [Good_rod] / [Super_rod] or pacing otherwise. *)
 
 val run_gift :
   Checkpoint_state.t ->
