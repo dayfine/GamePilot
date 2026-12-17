@@ -1,0 +1,72 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: the shiny Metapod sits in Scizor's slot (Box 6 pos 3); move it to Metapod's own slot (Box 8 pos 11)."
+  },
+  "checkpoint": {
+    "id": "s0-fix-metapod",
+    "title": "s0-fix-metapod",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeladonCity"
+        },
+        "declared_after": {
+          "map": "CeladonCity",
+          "tiles": [
+            [
+              48,
+              12
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "Celadon's Center, for its PC."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_pc"
+          }
+        },
+        "why": "Below the Center's PC, facing it."
+      },
+      {
+        "id": "move",
+        "kind": "game_action",
+        "action": "move_pokemon",
+        "args": {
+          "moves": [
+            {
+              "from": [
+                6,
+                2
+              ],
+              "to": [
+                8,
+                10
+              ],
+              "species": "metapod"
+            }
+          ]
+        },
+        "why": "Shiny Metapod from Scizor's slot (Box 6 pos 3) into its own (Box 8 pos 11).",
+        "time_limit_s": 600
+      }
+    ]
+  }
+}

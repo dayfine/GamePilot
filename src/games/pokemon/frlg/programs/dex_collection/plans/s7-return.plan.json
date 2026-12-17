@@ -1,0 +1,72 @@
+{
+ "format": "gamepilot-checkpoint/1",
+ "game": "frlg",
+ "checkpoint": {
+  "id": "s7-return",
+  "title": "Seven Island back to Vermilion over the Seagallop",
+  "start": {
+   "anywhere": "outdoors"
+  },
+  "events": [
+   {
+    "id": "fly7",
+    "kind": "game_action",
+    "action": "fly",
+    "args": {
+     "town": "SevenIsland"
+    },
+    "declared_after": {
+     "place": "seven_island_center_outside"
+    },
+    "why": "Fly to Seven Island."
+   },
+   {
+    "id": "to_harbor",
+    "kind": "route",
+    "action": "run",
+    "args": {
+     "target": {
+      "place": "seven_island_harbor_sailor"
+     }
+    },
+    "why": "Into the harbor."
+   },
+   {
+    "id": "sail_home",
+    "kind": "game_action",
+    "action": "ferry",
+    "args": {
+     "to": "VermilionCity"
+    },
+    "declared_after": {
+     "map": "VermilionCity",
+     "tiles": [
+      [
+       23,
+       32
+      ]
+     ]
+    },
+    "why": "Seagallop to Vermilion."
+   },
+   {
+    "id": "outside",
+    "kind": "route",
+    "action": "run",
+    "args": {
+     "target": {
+      "place": "vermilion_center_outside"
+     }
+    },
+    "why": "Outside Vermilion's Center."
+   }
+  ]
+ },
+ "execution": {
+  "menu": "full"
+ },
+ "metadata": {
+  "phase": "testing",
+  "notes": "Scratch: ends a Seven Island stay."
+ }
+}

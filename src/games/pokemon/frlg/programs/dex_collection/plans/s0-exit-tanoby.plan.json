@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: out of the Monean Chamber after a missed try left the save on its floor."
+  },
+  "checkpoint": {
+    "id": "s0-exit-tanoby",
+    "title": "s0-exit-tanoby",
+    "start": {
+      "map": "SevenIsland_TanobyRuins_MoneanChamber",
+      "tiles": [
+        [
+          11,
+          14
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "seven_island_center_outside"
+          }
+        },
+        "why": "Out of the Monean Chamber, where Fly works again."
+      }
+    ]
+  }
+}

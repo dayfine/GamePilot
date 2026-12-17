@@ -602,6 +602,18 @@
       "stand": [8, 9],
       "facing": "east"
     },
+    "seven_island_center_pc": {
+      "map": "SevenIsland_PokemonCenter_1F",
+      "object": {"not_in_maps": "the Pokemon Center's PC, at the counter's east end"},
+      "stand": [11, 2],
+      "facing": "north"
+    },
+    "seven_island_nurse": {
+      "map": "SevenIsland_PokemonCenter_1F",
+      "object": {"npc": "SevenIsland_PokemonCenter_1F_EventScript_Nurse"},
+      "stand": [7, 4],
+      "facing": "north"
+    },
     "seven_island_center_outside": {
       "map": "SevenIsland",
       "object": {"warp": "warp_2", "to_map": "SevenIsland_PokemonCenter_1F"},

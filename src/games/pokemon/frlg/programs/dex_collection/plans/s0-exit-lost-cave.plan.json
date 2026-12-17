@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: out of Lost Cave after a missed try left the save on its floor."
+  },
+  "checkpoint": {
+    "id": "s0-exit-lost-cave",
+    "title": "s0-exit-lost-cave",
+    "start": {
+      "map": "FiveIsland_LostCave_Room1",
+      "tiles": [
+        [
+          7,
+          6
+        ]
+      ],
+      "facing": "east"
+    },
+    "events": [
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "five_island_center_outside"
+          }
+        },
+        "why": "Out of Lost Cave, where Fly works again."
+      }
+    ]
+  }
+}

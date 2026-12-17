@@ -1,0 +1,69 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: the shiny pidgey waiting in pidgeot's slot, evolved there (--options evolve)."
+  },
+  "checkpoint": {
+    "id": "s0-evo-pidgeot",
+    "title": "s0-evo-pidgeot",
+    "start": {
+      "map": "CeladonCity_PokemonCenter_1F",
+      "tiles": [
+        [
+          11,
+          2
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "withdraw",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": [
+            "pidgey"
+          ],
+          "from": [
+            {
+              "box": 8,
+              "pos": 17
+            }
+          ]
+        },
+        "why": "The pidgey waiting in its evolution's slot (Box 8 pos 18).",
+        "time_limit_s": 600
+      },
+      {
+        "id": "evolve",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "evolve_catch",
+        "args": {
+          "species": "pidgey"
+        },
+        "why": "Rare Candies or a stone take it to pidgeot (--options evolve)."
+      },
+      {
+        "id": "deposit",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "pidgey"
+          ],
+          "evolved": true,
+          "to": "living_dex_if_free"
+        },
+        "why": "The evolved one back into the slot it came from.",
+        "time_limit_s": 1800
+      }
+    ]
+  }
+}

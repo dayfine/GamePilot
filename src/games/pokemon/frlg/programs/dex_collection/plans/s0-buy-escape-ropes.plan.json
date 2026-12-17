@@ -1,0 +1,76 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: Escape Ropes for the cave catches (each cave catch uses one; the bag had none)."
+  },
+  "checkpoint": {
+    "id": "s0-buy-escape-ropes",
+    "title": "s0-buy-escape-ropes",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_lavender",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "LavenderTown"
+        },
+        "declared_after": {
+          "map": "LavenderTown",
+          "tiles": [
+            [
+              6,
+              6
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "Lavender, for its Mart."
+      },
+      {
+        "id": "to_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "lavender_mart_clerk"
+          }
+        },
+        "why": "Facing the Mart clerk."
+      },
+      {
+        "id": "buy",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "LavenderTown_Mart",
+          "items": [
+            {
+              "item": "escape-rope",
+              "quantity": 20
+            }
+          ]
+        },
+        "why": "20 Escape Ropes: one per cave catch."
+      },
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "lavender_mart_outside"
+          }
+        },
+        "why": "Back outside, where the next catch's Fly works."
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "s7-evo-butterfree",
+    "title": "s7-evo-butterfree",
+    "start": {
+      "map": "SevenIsland_PokemonCenter_1F",
+      "tiles": [
+        [
+          11,
+          2
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "withdraw",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": [
+            "metapod"
+          ]
+        },
+        "why": "The spare shiny metapod from Box 1."
+      },
+      {
+        "id": "evolve",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "evolve_catch",
+        "args": {
+          "species": "metapod"
+        },
+        "why": "Rare Candies take it to butterfree (--options evolve)."
+      },
+      {
+        "id": "deposit",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "metapod"
+          ],
+          "evolved": true,
+          "to": "living_dex_if_free"
+        },
+        "why": "Into butterfree's living-dex slot."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: evolve a Box 1 spare into its later stage's slot."
+  }
+}

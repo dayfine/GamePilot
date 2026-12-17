@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: out of Victory Road 2F after a missed try left the save on its floor."
+  },
+  "checkpoint": {
+    "id": "s0-exit-victory-road",
+    "title": "s0-exit-victory-road",
+    "start": {
+      "map": "VictoryRoad_2F",
+      "tiles": [
+        [
+          45,
+          10
+        ]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "indigo_plateau_center_outside"
+          }
+        },
+        "why": "Out of Victory Road to Indigo Plateau, where Fly works again."
+      }
+    ]
+  }
+}

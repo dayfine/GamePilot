@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: out of Ruby Path after a missed try left the save on its floor."
+  },
+  "checkpoint": {
+    "id": "s0-exit-ruby-path",
+    "title": "s0-exit-ruby-path",
+    "start": {
+      "map": "MtEmber_RubyPath_B2F",
+      "tiles": [
+        [
+          3,
+          7
+        ]
+      ],
+      "facing": "east"
+    },
+    "events": [
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "one_island_center_outside"
+          }
+        },
+        "why": "Out of Ruby Path, where Fly works again."
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: out of the Route 4 Center after frlg.ace, where Fly works again."
+  },
+  "checkpoint": {
+    "id": "s0-out-route4",
+    "title": "s0-out-route4",
+    "start": {
+      "map": "Route4_PokemonCenter_1F",
+      "tiles": [
+        [
+          11,
+          2
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route4_center_outside"
+          }
+        },
+        "why": "Out of the Center, where the next run's Fly works."
+      }
+    ]
+  }
+}

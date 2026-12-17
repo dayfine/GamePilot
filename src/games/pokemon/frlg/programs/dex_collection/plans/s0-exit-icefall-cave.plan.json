@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: out of Icefall Cave after a missed try left the save on its floor."
+  },
+  "checkpoint": {
+    "id": "s0-exit-icefall-cave",
+    "title": "s0-exit-icefall-cave",
+    "start": {
+      "map": "FourIsland_IcefallCave_1F",
+      "tiles": [
+        [
+          3,
+          15
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "four_island_center_outside"
+          }
+        },
+        "why": "Out of Icefall Cave, where Fly works again."
+      }
+    ]
+  }
+}

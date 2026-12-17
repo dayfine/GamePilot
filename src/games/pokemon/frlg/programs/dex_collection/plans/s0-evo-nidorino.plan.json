@@ -1,0 +1,92 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: the shiny nidoran-m waiting in nidorino's slot, evolved there (--options evolve)."
+  },
+  "checkpoint": {
+    "id": "s0-evo-nidorino",
+    "title": "s0-evo-nidorino",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeladonCity"
+        },
+        "declared_after": {
+          "map": "CeladonCity",
+          "tiles": [
+            [
+              48,
+              12
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "Celadon's Center, for its PC."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_pc"
+          }
+        },
+        "why": "Below the Center's PC, facing it."
+      },
+      {
+        "id": "withdraw",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": [
+            "nidoran-m"
+          ],
+          "from": [
+            {
+              "box": 9,
+              "pos": 2
+            }
+          ]
+        },
+        "why": "The nidoran-m waiting in its evolution's slot (Box 9 pos 3).",
+        "time_limit_s": 600
+      },
+      {
+        "id": "evolve",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "evolve_catch",
+        "args": {
+          "species": "nidoran-m"
+        },
+        "why": "Rare Candies or a stone take it to nidorino (--options evolve)."
+      },
+      {
+        "id": "deposit",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "nidoran-m"
+          ],
+          "evolved": true,
+          "to": "living_dex_if_free"
+        },
+        "why": "The evolved one back into the slot it came from.",
+        "time_limit_s": 1800
+      }
+    ]
+  }
+}

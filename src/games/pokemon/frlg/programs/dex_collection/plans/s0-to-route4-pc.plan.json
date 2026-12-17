@@ -1,0 +1,50 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: to the Route 4 Center's PC, where frlg.ace starts."
+  },
+  "checkpoint": {
+    "id": "s0-to-route4-pc",
+    "title": "s0-to-route4-pc",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_route4",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "Route4"
+        },
+        "declared_after": {
+          "map": "Route4",
+          "tiles": [
+            [
+              12,
+              6
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "The Route 4 Pokemon Center, where ACE runs."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route4_center_pc"
+          }
+        },
+        "why": "Below the Center's PC, facing it: frlg.ace's start."
+      }
+    ]
+  }
+}

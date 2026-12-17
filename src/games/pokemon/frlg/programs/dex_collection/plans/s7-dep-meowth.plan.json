@@ -1,0 +1,80 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "s7-dep-meowth",
+    "title": "s7-dep-meowth",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly7",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "SevenIsland"
+        },
+        "declared_after": {
+          "place": "seven_island_center_outside"
+        },
+        "why": "Fly to Seven Island, below its Pokemon Center's door."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "seven_island_center_pc"
+          }
+        },
+        "why": "Into the Center, below its PC."
+      },
+      {
+        "id": "deposit",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "meowth"
+          ]
+        },
+        "why": "The spare shiny Meowth, caught by a Cubone run, to the first box with room."
+      },
+      {
+        "id": "to_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "seven_island_nurse"
+          }
+        },
+        "why": "To the nurse."
+      },
+      {
+        "id": "heal",
+        "kind": "heal"
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "seven_island_center_outside"
+          }
+        },
+        "why": "Outdoors, where the next one starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: stays on Seven Island between catches instead of the Seagallop to Vermilion."
+  }
+}

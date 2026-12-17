@@ -1,0 +1,74 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: the shiny oddish waiting in bellossom's slot, evolved there (--options evolve)."
+  },
+  "checkpoint": {
+    "id": "s0-evo-bellossom",
+    "title": "s0-evo-bellossom",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeladonCity"
+        },
+        "declared_after": {
+          "map": "CeladonCity",
+          "tiles": [
+            [
+              48,
+              12
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "Celadon's Center, for its PC."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_pc"
+          }
+        },
+        "why": "Below the Center's PC, facing it."
+      },
+      {
+        "id": "evolve",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "evolve_catch",
+        "args": {
+          "species": "oddish"
+        },
+        "why": "Rare Candies to Gloom (21), then the Sun Stone to Bellossom (--options evolve)."
+      },
+      {
+        "id": "deposit",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "oddish"
+          ],
+          "evolved": true,
+          "to": "living_dex_if_free"
+        },
+        "why": "Bellossom into its living-dex slot (Box 5 pos 15).",
+        "time_limit_s": 1800
+      }
+    ]
+  }
+}

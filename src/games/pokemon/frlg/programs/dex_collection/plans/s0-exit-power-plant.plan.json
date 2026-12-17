@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: out of the Power Plant after a missed Magnemite try left the save on its floor."
+  },
+  "checkpoint": {
+    "id": "s0-exit-power-plant",
+    "title": "s0-exit-power-plant",
+    "start": {
+      "map": "PowerPlant",
+      "tiles": [
+        [
+          5,
+          37
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route10_power_plant_outside"
+          }
+        },
+        "why": "Out of the Power Plant, where Fly works again."
+      }
+    ]
+  }
+}

@@ -1,0 +1,467 @@
+=== 52-switch-gloom try 1
+=== 52-switch-gloom try 2
+=== 52-switch-gloom try 3
+=== 52-switch-gloom try 4
+=== 52-switch-gloom try 5
+=== 52-switch-gloom try 6
+=== 52-switch-gloom try 7
+=== 52-switch-gloom try 8
+=== 52-switch-gloom try 9
+=== 52-switch-gloom try 10
+=== 52-switch-gloom try 11
+=== 52-switch-gloom try 12
+=== 52-switch-gloom PASS on try 12
+=== 53-switch-pidgeotto try 1
+=== 53-switch-pidgeotto try 2
+=== 53-switch-pidgeotto stop: other failure on try 2
+[Run] 53-switch-pidgeotto #3 pidgeotto.save_before: failed: stopped by user
+=== 53-switch-pidgeotto try 1
+=== 53-switch-pidgeotto try 2
+=== 53-switch-pidgeotto try 3
+=== 53-switch-pidgeotto try 4
+=== 53-switch-pidgeotto stop: other failure on try 4
+[Run] 53-switch-pidgeotto #4 pidgeotto.catch: failed: wild_rng_shiny_lost: Wild RNG: the last attempt's shiny was lost: the battle ended with no nickname question
+=== 56-switch-fearow try 1
+=== 56-switch-fearow try 2
+=== 56-switch-fearow try 3
+=== 56-switch-fearow try 4
+=== 56-switch-fearow try 5
+=== 56-switch-fearow try 6
+=== 56-switch-fearow PASS on try 6
+=== 57-switch-raticate try 1
+=== chain: stopped census before 57; restarting species-named (missing_chain3)
+=== 57-switch-raticate try 1
+=== chain: stopped at 57 try 1 for egg RNG setup (user)
+=== chain4 start (sweeper scyther, fly_slot 1, census reuse) 23:52
+=== 57-switch-raticate try 1
+=== 57-switch-raticate stop: other failure on try 1
+the lead's move 1 is spore (wild_rng)             pidgeotto's move 1 is wing-attack                                                   MISMATCH
+[Preflight] 57-switch-raticate: MISMATCH: not starting
+=== chain: 57-switch-raticate did not pass, next
+=== 59-switch-golbat try 1
+=== 59-switch-golbat stop: other failure on try 1
+the lead's move 1 is spore (wild_rng)            pidgeotto's move 1 is wing-attack                                                   MISMATCH
+[Preflight] 59-switch-golbat: MISMATCH: not starting
+=== chain: 59-switch-golbat did not pass, next
+=== 60-switch-machop try 1
+=== chain4 restart: parasect leads, fly_slot 2 00:02
+=== 57-switch-raticate try 1
+=== 57-switch-raticate stop: other failure on try 1
+[Run] 57-switch-raticate #1 raticate.fly: failed: fly_no_takeoff: FuchsiaCity: no fade after the town's A (not visited yet, or the player is not on the kanto region map)
+=== chain: 57-switch-raticate did not pass, next
+=== 59-switch-golbat try 1
+=== chain4 restart: in Vermilion after ferry 00:10
+=== 57-switch-raticate try 1
+=== 57-switch-raticate try 2
+=== 57-switch-raticate try 3
+=== 57-switch-raticate try 4
+=== 57-switch-raticate stop: other failure on try 4
+[Run] 57-switch-raticate #3 raticate.save_before: failed: no_start_menu: the Start menu did not show
+=== chain: 57-switch-raticate did not pass, next
+=== 59-switch-golbat try 1
+=== 59-switch-golbat try 2
+=== 59-switch-golbat stop: other failure on try 2
+[Run] 59-switch-golbat #1 golbat.fly: failed: fly_unavailable: IndigoPlateau: party still open after FLY (slot 2): the player must be outdoors
+=== chain: 59-switch-golbat did not pass, next
+=== 60-switch-machop try 1
+=== 60-switch-machop stop: other failure on try 1
+[Run] 60-switch-machop #1 machop.fly: failed: fly_unavailable: IndigoPlateau: party still open after FLY (slot 2): the player must be outdoors
+=== chain: 60-switch-machop did not pass, next
+=== 61-switch-machoke try 1
+=== 61-switch-machoke stop: other failure on try 1
+[Run] 61-switch-machoke #1 machoke.fly: failed: fly_unavailable: IndigoPlateau: party still open after FLY (slot 2): the player must be outdoors
+=== chain: 61-switch-machoke did not pass, next
+=== 62-switch-onix try 1
+=== 62-switch-onix stop: other failure on try 1
+[Run] 62-switch-onix #1 onix.fly: failed: fly_unavailable: IndigoPlateau: party still open after FLY (slot 2): the player must be outdoors
+=== chain: 62-switch-onix did not pass, next
+=== 63-switch-marowak try 1
+=== chain5 start 00:54
+=== 59-switch-golbat try 1 --from-event golbat.catch
+=== 59-switch-golbat stop: other failure on try 1
+=== chain5 stop at golbat
+=== chain5b start 00:55
+=== 00-golbat-resume try 1 
+=== 00-golbat-resume try 2 
+=== 00-golbat-resume try 3 
+=== 00-golbat-resume try 4 
+=== 00-golbat-resume try 5 
+=== 00-golbat-resume try 6 
+=== 00-golbat-resume try 7 
+=== 00-golbat-resume try 8 
+=== 00-golbat-resume try 9 
+=== 00-golbat-resume try 10 
+=== 00-golbat-resume try 11 
+=== 00-golbat-resume try 12 
+=== 00-golbat-resume try 13 
+=== 00-golbat-resume try 14 
+=== 00-golbat-resume try 15 
+=== 00-golbat-resume try 16 
+=== chain6 start 00:52
+=== 59-switch-golbat try 1
+=== 59-switch-golbat try 2
+=== 59-switch-golbat stop: other failure on try 2
+[Run] 59-switch-golbat #1 golbat.fly: failed: fly_unavailable: IndigoPlateau: party still open after FLY (slot 2): the player must be outdoors
+=== chain6: 59-switch-golbat did not pass, stop
+=== chain6 start 01:02
+=== 00-golbat-resume try 1
+=== 00-golbat-resume try 2
+=== 00-golbat-resume try 3
+=== 00-golbat-resume try 4
+=== 00-golbat-resume try 5
+=== chain6b start 01:26
+=== 00-golbat-resume try 1
+=== 00-golbat-resume try 2
+=== 00-golbat-resume try 3
+=== chain7 start 01:46
+=== 34-switch-rattata try 1
+=== 34-switch-rattata try 2
+=== 34-switch-rattata try 3
+=== 34-switch-rattata try 4
+=== 34-switch-rattata try 5
+=== 34-switch-rattata try 6
+=== 34-switch-rattata try 7
+=== 34-switch-rattata try 8
+=== 34-switch-rattata try 9
+=== 34-switch-rattata try 10
+=== 34-switch-rattata try 11
+=== 34-switch-rattata try 12
+=== chain7b start 03:08
+=== 34-switch-rattata try 1
+=== 34-switch-rattata try 2
+=== 34-switch-rattata try 3
+=== 34-switch-rattata try 4
+=== 34-switch-rattata try 5
+=== 34-switch-rattata try 6
+=== chain7c start 04:04
+=== 34-switch-rattata try 1
+=== 34-switch-rattata PASS on try 1
+=== 50-switch-doduo try 1
+=== 50-switch-doduo try 2
+=== 50-switch-doduo PASS on try 2
+=== 57-switch-raticate try 1
+=== 57-switch-raticate PASS on try 1
+=== 67-switch-poliwhirl try 1
+=== 67-switch-poliwhirl stop: other failure on try 1
+[Run] 67-switch-poliwhirl #5 poliwhirl.catch: failed: event_time_limit: ran past its 3600 s limit
+=== chain7: 67-switch-poliwhirl did not pass, next
+=== 68-switch-gyarados try 1
+=== 68-switch-gyarados PASS on try 1
+=== 71-switch-krabby try 1
+=== 71-switch-krabby stop: other failure on try 1
+good-rod at least x1 (promised before)           good-rod x0                                                                         MISMATCH
+[Preflight] 71-switch-krabby: MISMATCH: not starting
+=== chain7: 71-switch-krabby did not pass, next
+=== 78-switch-natu try 1
+=== 78-switch-natu PASS on try 1
+=== 79-switch-yanma try 1
+=== 79-switch-yanma PASS on try 1
+=== 80-switch-wooper try 1
+=== 80-switch-wooper PASS on try 1
+=== 81-switch-wobbuffet try 1
+=== 81-switch-wobbuffet PASS on try 1
+=== 82-switch-spinarak try 1
+=== 82-switch-spinarak PASS on try 1
+=== 83-switch-ledyba try 1
+=== 83-switch-ledyba PASS on try 1
+=== 84-switch-heracross try 1
+=== 84-switch-heracross PASS on try 1
+=== 85-switch-qwilfish try 1
+=== 85-switch-qwilfish PASS on try 1
+=== 86-switch-sentret try 1
+=== 86-switch-sentret stop: other failure on try 1
+[Run] 86-switch-sentret #11 sentret.to_harbor: failed: no_warp_fade: no fade after the hold onto the warp
+=== chain7: 86-switch-sentret did not pass, next
+=== 87-switch-phanpy try 1
+=== chain8 start 12:15
+=== 86b-sentret-return try 1
+=== 86b-sentret-return stop: other failure on try 1
+=== chain8: 86b-sentret-return did not pass, next
+=== 87-switch-phanpy try 1
+=== chain8b start 12:15
+=== 86b-sentret-return try 1
+=== 86b-sentret-return stop: other failure on try 1
+[Run] 86b-sentret-return #5 verdict: failed: mismatch: the save does not hold what it needs
+[Preflight] 86b-sentret-return: MISMATCH: not starting
+=== chain8: 86b-sentret-return did not pass, next
+=== 87-switch-phanpy try 1
+=== chain8c start 12:18
+=== 86b-sentret-return try 1
+=== 86b-sentret-return stop: other failure on try 1
+=== chain8: 86b did not pass, chain stopped
+=== chain8d start 12:18
+=== 86b-sentret-return try 1
+=== 86b-sentret-return PASS on try 1
+=== 87-switch-phanpy try 1
+=== 87-switch-phanpy PASS on try 1
+=== 88-switch-skarmory try 1
+=== 88-switch-skarmory PASS on try 1
+=== 89-switch-larvitar try 1
+=== 89-switch-larvitar try 2
+=== 89-switch-larvitar stop: other failure on try 2
+[Run] 89-switch-larvitar #1 larvitar.fly_vermilion: failed: fly_no_takeoff: VermilionCity: no fade after the town's A (not visited yet, or the player is not on the kanto region map)
+=== chain11 start 13:49
+=== s7-larvitar-in try 1
+=== chain12 start 13:51
+=== s7-larvitar try 1
+=== s7-larvitar PASS on try 1
+=== s7-larvitar try 1
+=== s7-larvitar PASS on try 1
+=== s7-larvitar try 1
+=== s7-larvitar stop: other failure on try 1
+[Run] /Users/difan/.local/share/gamepilot/runs/2026-12-15-s7-larvitar-testing-3: FAIL s7-larvitar run 1 at #4 larvitar.catch: rng_reset_failed: Switch RNG hard reset (close): the capture shows no signal (the card's colour bars): check the console is on and awake, docked, and its HDMI cable plugged in
+[Park] failed: the HOME menu did not show
+=== chain12: s7-larvitar did not pass, next
+=== s7-onix try 1
+=== chain12b start 15:04
+=== s7-larvitar try 1
+=== s7-larvitar stop: other failure on try 1
+[Resume] failed: the capture shows no signal (the card's colour bars): check the console is on and awake, docked, and its HDMI cable plugged in
+[Park] failed: the HOME menu did not show
+=== chain12: s7-larvitar did not pass, next
+=== s7-onix try 1
+=== chain12c start 15:08
+=== s7-larvitar try 1
+=== s7-larvitar stop: other failure on try 1
+[Resume] failed: the game did not show after A on HOME
+=== chain12: s7-larvitar did not pass, next
+=== s7-onix try 1
+=== chain12d start 15:11
+=== s7-larvitar try 1
+=== s7-larvitar PASS on try 1
+=== s7-onix try 1
+=== s7-onix try 2
+=== s7-onix 2 misses
+=== chain12: s7-onix did not pass, next
+=== s7-onix try 1 
+=== chain12: s7-onix did not pass, next
+=== s7-cubone try 1 
+=== s7-cubone stop: other failure on try 1
+=== chain12: s7-cubone did not pass, next
+=== s7-marowak try 1 
+=== s7-marowak stop: other failure on try 1
+=== chain12: s7-marowak did not pass, next
+=== s7-geodude try 1 
+=== s7-geodude stop: other failure on try 1
+=== chain12: s7-geodude did not pass, next
+=== s7-phanpy try 1 (evolve donphan:25)
+=== s7-phanpy stop: other failure on try 1
+=== chain12: s7-phanpy did not pass, next
+=== s7-sentret try 1 (evolve furret:15)
+=== s7-sentret stop: other failure on try 1
+=== chain12: s7-sentret did not pass, next
+=== s7-return try 1 
+=== s7-return stop: other failure on try 1
+=== chain12: s7-return did not pass, chain stopped
+=== chain13 start 16:32
+=== s7-cubone try 1 
+=== s7-cubone stop: other failure on try 1
+[Run] s7-cubone #9 deposit: failed: no_member: cubone is not in the party
+=== chain13: s7-cubone did not pass, next
+=== s7-marowak try 1 
+=== chain13b start 16:56
+=== s7-cubone try 1 
+=== s7-cubone PASS on try 1
+=== s7-marowak try 1 
+=== s7-marowak PASS on try 1
+=== s7-geodude try 1 
+=== s7-geodude PASS on try 1
+=== s7-phanpy try 1 (evolve donphan:25)
+=== s7-phanpy PASS on try 1
+=== s7-sentret try 1 (evolve furret:15)
+=== s7-sentret try 2 (evolve furret:15)
+=== s7-sentret 2 misses
+=== chain13: s7-sentret did not pass, next
+=== s7-onix try 1 
+=== s7-evo-beedrill start 20:32
+=== s7-evo-beedrill stop: failed
+[Run] s7-evo-beedrill #5 verdict: failed: mismatch: the save does not hold what it needs
+[Preflight] s7-evo-beedrill: MISMATCH: not starting
+=== s7-evo-beedrill start 20:34
+=== s7-evo-beedrill PASS
+=== s7-evo-butterfree start 20:40
+=== s7-evo-butterfree PASS
+=== s7-evo-pupitar start 20:45
+=== s7-evo-pupitar start 20:50
+=== evo2 s7-evo-tyranitar start 21:47
+=== evo2 s7-evo-tyranitar PASS 22:01
+=== evo2 s7-evo-poliwhirl start 22:01
+=== evo2 s7-evo-poliwhirl PASS 22:07
+=== s7-daycare-paras start 22:07
+=== s7-daycare-paras start 22:11
+=== s7-daycare-paras FAIL 22:16
+=== s7-daycare-paras start 22:16
+=== s7-daycare-paras FAIL 22:21
+=== s7-daycare-paras start 22:31
+=== s7-daycare-paras FAIL 22:35
+=== s7-daycare-paras start 22:36
+=== s7-daycare-paras FAIL 22:40
+=== s7-daycare-paras start 22:40
+=== s7-daycare-paras FAIL 22:45
+=== s7-daycare-paras start 22:46
+=== s7-daycare-paras FAIL 22:51
+=== s7-daycare-paras start 22:51
+=== s7-daycare-paras FAIL 22:58
+=== s7-daycare-paras start 22:58
+=== s7-daycare-paras FAIL 23:02
+=== s7-daycare-paras start 23:03
+=== s7-daycare-paras FAIL 23:10
+=== s7-daycare-paras start 23:11
+=== chain14 start 02:42
+=== s7-sentret try 1 (evolve furret:15)
+=== s7-sentret stop: other failure on try 1
+the lead's move 1 is spore (wild_rng)            pidgeotto's move 1 is wing-attack                                                   MISMATCH
+[Preflight] s7-sentret: MISMATCH: not starting
+=== chain14: s7-sentret did not pass, next
+=== s7-return try 1 
+=== chain14 start 02:46
+=== s7-sentret try 1 (evolve furret:15)
+=== s7-sentret try 2 (evolve furret:15)
+=== s7-sentret try 3 (evolve furret:15)
+=== s7-sentret 3 misses
+=== chain14: s7-sentret did not pass, next
+=== s7-return try 1 
+=== chain14 start 03:08
+=== s7-sentret try 1 (evolve furret:15)
+=== s7-sentret PASS on try 1
+=== s7-return try 1 
+=== s7-return PASS on try 1
+=== 90-switch-hoppip try 1 
+=== 90-switch-hoppip PASS on try 1
+=== 67-switch-poliwhirl try 1 
+=== 67-switch-poliwhirl try 2 
+=== 67-switch-poliwhirl PASS on try 2
+=== 67-switch-poliwhirl try 1 
+=== 67-switch-poliwhirl PASS on try 1
+=== chain14 done 05:49
+=== roundrobin round 1: 16-switch-magnemite:magnemite 25-switch-horsea:horsea 33-switch-pidgey:pidgey 39-switch-nidoran-m:nidoran-m 40-switch-nidoran-f:nidoran-f 42-switch-zubat:zubat 59-switch-golbat:golbat 60-switch-machop:machop 61-switch-machoke:machoke 64-switch-primeape:primeape 66-switch-poliwag:poliwag 71-switch-krabby:krabby 50-switch-doduo:doduo 55-switch-porygon:porygon 06:17
+=== 16-switch-magnemite try 1 
+=== 16-switch-magnemite 1 misses
+=== 25-switch-horsea try 1 
+=== 25-switch-horsea stop: other failure on try 1
+[Run] 25-switch-horsea #1 horsea.fly: failed: fly_unavailable: VermilionCity: party still open after FLY (slot 3): the player must be outdoors
+=== 33-switch-pidgey try 1 
+=== roundrobin round 1: 25-switch-horsea:horsea 33-switch-pidgey:pidgey 39-switch-nidoran-m:nidoran-m 40-switch-nidoran-f:nidoran-f 66-switch-poliwag:poliwag 71-switch-krabby:krabby 50-switch-doduo:doduo 06:49
+=== 25-switch-horsea try 1 
+=== 25-switch-horsea 1 misses
+=== 33-switch-pidgey try 1 
+=== 33-switch-pidgey 1 misses
+=== 39-switch-nidoran-m try 1 
+=== 39-switch-nidoran-m PASS on try 1
+=== 40-switch-nidoran-f try 1 
+=== 40-switch-nidoran-f PASS on try 1
+=== 66-switch-poliwag try 1 
+=== 66-switch-poliwag 1 misses
+=== 71-switch-krabby try 1 
+=== 71-switch-krabby stop: other failure on try 1
+good-rod at least x1 (promised before)           good-rod x0                                                                         MISMATCH
+[Preflight] 71-switch-krabby: MISMATCH: not starting
+=== 50-switch-doduo try 1 
+=== 50-switch-doduo stop: other failure on try 1
+[Run] 50-switch-doduo #3 doduo.save_before: failed: no_start_menu: the Start menu did not show
+=== roundrobin round 2:  25-switch-horsea:horsea 33-switch-pidgey:pidgey 66-switch-poliwag:poliwag 71-switch-krabby:krabby 50-switch-doduo:doduo 09:34
+=== 25-switch-horsea try 1 
+=== 25-switch-horsea 1 misses
+=== 33-switch-pidgey try 1 
+=== 33-switch-pidgey PASS on try 1
+=== 66-switch-poliwag try 1 
+=== 66-switch-poliwag 1 misses
+=== 71-switch-krabby try 1 
+=== 71-switch-krabby stop: other failure on try 1
+good-rod at least x1 (promised before)           good-rod x0                                                                         MISMATCH
+[Preflight] 71-switch-krabby: MISMATCH: not starting
+=== 50-switch-doduo try 1 
+=== 50-switch-doduo 1 misses
+=== roundrobin round 3:  25-switch-horsea:horsea 66-switch-poliwag:poliwag 71-switch-krabby:krabby 50-switch-doduo:doduo 11:27
+=== 25-switch-horsea try 1 
+=== 25-switch-horsea PASS on try 1
+=== 66-switch-poliwag try 1 
+=== 66-switch-poliwag 1 misses
+=== 71-switch-krabby try 1 
+=== 71-switch-krabby stop: other failure on try 1
+good-rod at least x1 (promised before)           good-rod x0                                                                         MISMATCH
+[Preflight] 71-switch-krabby: MISMATCH: not starting
+=== 50-switch-doduo try 1 
+=== 50-switch-doduo PASS on try 1
+=== roundrobin done; left: 66-switch-poliwag:poliwag 71-switch-krabby:krabby 12:56
+=== roundrobin round 1: 66-switch-poliwag:poliwag 13:10
+=== 66-switch-poliwag try 1 
+=== queue: sh /private/tmp/claude-501/s/215309118803/scratchpad/roundrobin.sh 3 97-switch-dunsparce:dunsparce:00-sevii-to-vermilion 91-switch-swinub:swinub:s0-exit-icefall-cave+00-sevii-to-vermilion 92-switch-delibird:delibird:s0-exit-icefall-cave+00-sevii-to-vermilion 93-switch-slugma:slugma:s0-exit-ruby-path+00-sevii-to-vermilion 98-switch-murkrow:murkrow:s0-exit-lost-cave+00-sevii-to-vermilion 100-switch-unown:unown:s0-exit-tanoby+00-sevii-to-vermilion 13:14
+=== roundrobin round 1: 97-switch-dunsparce:dunsparce:00-sevii-to-vermilion 91-switch-swinub:swinub:s0-exit-icefall-cave+00-sevii-to-vermilion 92-switch-delibird:delibird:s0-exit-icefall-cave+00-sevii-to-vermilion 93-switch-slugma:slugma:s0-exit-ruby-path+00-sevii-to-vermilion 98-switch-murkrow:murkrow:s0-exit-lost-cave+00-sevii-to-vermilion 100-switch-unown:unown:s0-exit-tanoby+00-sevii-to-vermilion 13:14
+=== 97-switch-dunsparce try 1 
+=== 97-switch-dunsparce stop: other failure on try 1
+[Run] 97-switch-dunsparce #6 dunsparce.to_spot: failed: no_route: no walk reaches ThreeIsland_Port (34, 7) east
+=== 00-sevii-to-vermilion after 97-switch-dunsparce miss
+=== 00-sevii-to-vermilion PASS
+=== 91-switch-swinub try 1 
+=== 91-switch-swinub stop: other failure on try 1
+escape-rope at least x1 (use_item)               escape-rope x0                                                                      MISMATCH
+[Preflight] 91-switch-swinub: MISMATCH: not starting
+=== s0-exit-icefall-cave after 91-switch-swinub miss
+=== s0-exit-icefall-cave PASS
+=== 00-sevii-to-vermilion after 91-switch-swinub miss
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-fix-metapod s0-fix-metapod /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-fix-metapod.log --options game=firered --options census=reuse --options target=specific-list --options species=metapod --options fly_slot=3 13:51
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-buy-escape-ropes s0-buy-escape-ropes /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-buy-escape-ropes.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=swinub 14:00
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-fix-metapod s0-fix-metapod /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-fix-metapod.log --options game=firered --options census=reuse --options target=specific-list --options species=metapod --options fly_slot=3 14:02
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-sell-candies s0-sell-candies /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-sell-candies.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=swinub 14:24
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-sell-candies 14:24
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-to-route4-pc s0-to-route4-pc /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-to-route4-pc.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=swinub 14:24
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-to-route4-pc 14:24
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_candy.log --options item=rare-candy --options withdraw=500 14:24
+=== queue done rc=0: consoleb28.sh frlg.ace 01-enter-code 14:24
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-out-route4 s0-out-route4 /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-out-route4.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=swinub 14:24
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-out-route4 14:24
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-buy-escape-ropes s0-buy-escape-ropes /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-buy-escape-ropes.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=swinub 14:24
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-buy-escape-ropes 14:24
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-sell-candies s0-sell-candies /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-sell-candies.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=swinub 14:25
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-to-route4-pc s0-to-route4-pc /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-to-route4-pc.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=swinub 14:26
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-to-route4-pc 14:26
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_candy.log --options item=rare-candy --options withdraw=500 14:26
+=== queue HALT: that run ended in under 90 s (console asleep? no signal?); fix and restart dex_queue_runner.sh
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-to-route4-pc s0-to-route4-pc /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-to-route4-pc.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=swinub 14:40
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-to-route4-pc 14:46
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_candy.log --options item=rare-candy --options withdraw=500 14:46
+=== queue done rc=0: consoleb28.sh frlg.ace 01-enter-code 14:54
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_luxury.log --options item=luxury-ball --options withdraw=500 14:54
+=== queue done rc=0: consoleb28.sh frlg.ace 01-enter-code 15:02
+=== queue: GP_EXE=gp-aceitems.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_metalcoat.log --options item=metal-coat --options withdraw=5 15:02
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_luxury.log --options item=luxury-ball --options withdraw=500 15:08
+=== queue done rc=0: consoleb28.sh frlg.ace 01-enter-code 15:16
+=== queue: sh /private/tmp/claude-501/s/215309118803/scratchpad/wait_manual.sh box13-check 15:16
+=== queue MANUAL: box13-check 15:16
+=== queue done rc=0:  15:21
+=== queue: GP_EXE=gp-acegrid.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_luxury.log --options item=luxury-ball --options withdraw=500 15:21
+=== queue done rc=0: consoleb28.sh frlg.ace 01-enter-code 15:28
+=== queue: sh /private/tmp/claude-501/s/215309118803/scratchpad/wait_manual.sh box13-check 15:28
+=== queue MANUAL: box13-check 15:28
+=== queue done rc=0:  15:31
+=== queue: GP_EXE=gp-acegrid.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_metalcoat.log --options item=metal-coat --options withdraw=5 15:31
+=== queue done rc=0: consoleb28.sh frlg.ace 01-enter-code 15:35
+=== queue: GP_EXE=gp-acegrid.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_kingsrock.log --options item=kings-rock --options withdraw=5 15:35
+=== queue done rc=0: consoleb28.sh frlg.ace 01-enter-code 15:43
+=== queue: GP_EXE=gp-acegrid.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_metalcoat.log --options item=metal-coat --options withdraw=5 15:43
+=== queue done rc=0: consoleb28.sh frlg.ace 01-enter-code 15:52
+=== queue: GP_EXE=gp-aceitems.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.ace 01-enter-code 02-trigger /private/tmp/claude-501/s/215309118803/scratchpad/ace_sunstone.log --options item=sun-stone --options withdraw=3 15:52
+=== queue done rc=0: consoleb28.sh frlg.ace 01-enter-code 16:04
+=== queue: sh /private/tmp/claude-501/s/215309118803/scratchpad/wait_manual.sh bag-order 16:04
+=== queue MANUAL: bag-order 16:04
+=== queue done rc=0:  16:10
+=== queue: GP_EXE=gp-wip62.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-out-route4 s0-out-route4 /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-out-route4.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=swinub 16:10
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-out-route4 16:14
+=== queue: GP_EXE=gp-slot.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-evo-nidorino s0-evo-nidorino /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-evo-nidorino.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=nidoran-m --options evolve=nidorino:16 --options max_rare_candies=20 16:14
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-evo-nidorino 16:21
+=== queue: GP_EXE=gp-slot.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-evo-nidorina s0-evo-nidorina /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-evo-nidorina.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=nidoran-f --options evolve=nidorina:16 --options max_rare_candies=20 16:21
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-evo-nidorina 16:25
+=== queue: GP_EXE=gp-slot.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-evo-dodrio s0-evo-dodrio /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-evo-dodrio.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=doduo --options evolve=dodrio:31 --options max_rare_candies=20 16:25
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-evo-dodrio 16:32
+=== queue: GP_EXE=gp-slot.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-evo-nidorina s0-evo-nidorina /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-evo-nidorina.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=nidoran-f --options evolve=nidorina:16 --options max_rare_candies=20 16:32
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-evo-nidorina 16:41
+=== queue: GP_EXE=gp-slot.exe GAMEPILOT_LABLOCK=/Users/difan/.lab/lablock.sh sh /private/tmp/claude-501/s/215309118803/scratchpad/consoleb28.sh frlg.dex_collection s0-evo-pidgeot s0-evo-pidgeot /private/tmp/claude-501/s/215309118803/scratchpad/dex_s0-evo-pidgeot.log --options game=firered --options census=reuse --options target=specific-list --options fly_slot=3 --options species=pidgey --options evolve=pidgeotto:18,pidgeot:36 --options max_rare_candies=40 16:41
+=== queue done rc=0: consoleb28.sh frlg.dex_collection s0-evo-pidgeot 16:56
+=== queue: sh /private/tmp/claude-501/s/215309118803/scratchpad/wait_manual.sh bad-egg-delete 16:56
+=== queue MANUAL: bad-egg-delete 16:56
+=== queue done rc=0:  17:02
+=== queue: sh /private/tmp/claude-501/s/215309118803/scratchpad/roundrobin.sh 3 16-switch-magnemite:magnemite:s0-exit-power-plant 42-switch-zubat:zubat:s0-exit-mt-moon 59-switch-golbat:golbat:s0-exit-victory-road 60-switch-machop:machop:s0-exit-victory-road 61-switch-machoke:machoke:s0-exit-victory-road 64-switch-primeape:primeape:s0-exit-victory-road 55-switch-porygon:porygon:s0-exit-prize-room 17:02
+=== roundrobin round 1: 16-switch-magnemite:magnemite:s0-exit-power-plant 42-switch-zubat:zubat:s0-exit-mt-moon 59-switch-golbat:golbat:s0-exit-victory-road 60-switch-machop:machop:s0-exit-victory-road 61-switch-machoke:machoke:s0-exit-victory-road 64-switch-primeape:primeape:s0-exit-victory-road 55-switch-porygon:porygon:s0-exit-prize-room 17:02
+=== 16-switch-magnemite try 1 
+=== queue STOPPED for handoff 17:29

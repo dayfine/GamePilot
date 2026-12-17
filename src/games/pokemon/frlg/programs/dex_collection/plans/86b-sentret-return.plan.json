@@ -1,0 +1,37 @@
+{
+ "format": "gamepilot-checkpoint/1",
+ "game": "frlg",
+ "checkpoint": {
+  "id": "86b-sentret-return",
+  "title": "From Sevault Canyon Entrance with the shiny Sentret in the party: back over the Seagallop, deposited at Vermilion",
+  "start": {
+   "map": "SevenIsland_SevaultCanyon_Entrance",
+   "tiles": [
+    [
+     7,
+     9
+    ]
+   ],
+   "facing": "south"
+  },
+  "events": [
+   {
+    "id": "sentret",
+    "fragment": "sevii_to_vermilion_center",
+    "args": {
+     "island": "SevenIsland",
+     "landing": "seven_island_center_outside",
+     "harbor": "seven_island_harbor_sailor",
+     "species": "sentret"
+    }
+   }
+  ]
+ },
+ "execution": {
+  "menu": "full"
+ },
+ "metadata": {
+  "phase": "testing",
+  "notes": "Scratch: finishes 86 after its harbor walk failed."
+ }
+}

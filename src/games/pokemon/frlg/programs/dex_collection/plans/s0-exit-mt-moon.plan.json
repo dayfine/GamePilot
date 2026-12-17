@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: out of Mt. Moon 1F after a missed Zubat try left the save on its floor."
+  },
+  "checkpoint": {
+    "id": "s0-exit-mt-moon",
+    "title": "s0-exit-mt-moon",
+    "start": {
+      "map": "MtMoon_1F",
+      "tiles": [
+        [
+          18,
+          36
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "route4_center_outside"
+          }
+        },
+        "why": "Out of Mt. Moon, where Fly works again."
+      }
+    ]
+  }
+}

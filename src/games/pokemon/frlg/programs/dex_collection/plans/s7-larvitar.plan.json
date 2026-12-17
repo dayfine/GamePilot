@@ -1,0 +1,120 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "s7-larvitar",
+    "title": "Seven Island stay: shiny larvitar in sevault_canyon, deposited at Seven Island's Center",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly7",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "SevenIsland"
+        },
+        "declared_after": {
+          "place": "seven_island_center_outside"
+        },
+        "why": "Fly to Seven Island, below its Pokemon Center's door."
+      },
+      {
+        "id": "larvitar",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "sevault_canyon_west_grass",
+          "location": "sevault_canyon",
+          "species": "larvitar"
+        }
+      },
+      {
+        "id": "save_catch",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Keep the shiny larvitar."
+      },
+      {
+        "id": "fly_back",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "SevenIsland"
+        },
+        "declared_after": {
+          "place": "seven_island_center_outside"
+        },
+        "why": "Back to Seven Island's Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "seven_island_center_pc"
+          }
+        },
+        "why": "Into the Center, below its PC."
+      },
+      {
+        "id": "evolve",
+        "time_limit_s": 1200,
+        "kind": "game_action",
+        "action": "evolve_catch",
+        "args": {
+          "species": "larvitar"
+        },
+        "why": "With --options evolve (Dex Collection's copy meant for a later stage): Rare Candies take larvitar to that stage; nothing without it."
+      },
+      {
+        "id": "deposit",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "larvitar"
+          ],
+          "evolved": true,
+          "to": "living_dex_if_free"
+        },
+        "why": "larvitar to its living-dex slot when empty, else the first free box."
+      },
+      {
+        "id": "to_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "seven_island_nurse"
+          }
+        },
+        "why": "To the nurse."
+      },
+      {
+        "id": "heal",
+        "kind": "heal"
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "seven_island_center_outside"
+          }
+        },
+        "why": "Outdoors, where the next one starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: stays on Seven Island between catches instead of the Seagallop to Vermilion."
+  }
+}

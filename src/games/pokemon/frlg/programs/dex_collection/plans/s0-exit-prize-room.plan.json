@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Scratch: out of the Celadon prize room after a missed Porygon try left the save there."
+  },
+  "checkpoint": {
+    "id": "s0-exit-prize-room",
+    "title": "s0-exit-prize-room",
+    "start": {
+      "map": "CeladonCity_GameCorner_PrizeRoom",
+      "tiles": [
+        [
+          4,
+          4
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_prize_room_outside"
+          }
+        },
+        "why": "Out of the prize room, where Fly works again."
+      }
+    ]
+  }
+}
