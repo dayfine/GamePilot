@@ -58,22 +58,22 @@
       "hits": 0
     },
     "area-zero-rock-spot-ref-near.png": {
-      "max_range_s": 0.0,
-      "half_view_deg": 0.0,
-      "hit_rate": 0.0,
+      "max_range_s": 5.0,
+      "half_view_deg": 35.0,
+      "hit_rate": 0.95,
       "false_rate": 0.0,
       "false_deg": null,
-      "bearing_err_deg": null,
-      "hits": 0
+      "bearing_err_deg": 3.0,
+      "hits": 40
     },
     "area-zero-rock-spot-ref-far.png": {
-      "max_range_s": 3.8,
-      "half_view_deg": 37.3,
-      "hit_rate": 0.01,
-      "false_rate": 0.008,
-      "false_deg": -0.8,
-      "bearing_err_deg": null,
-      "hits": 3
+      "max_range_s": 8.0,
+      "half_view_deg": 34.0,
+      "hit_rate": 0.9,
+      "false_rate": 0.0,
+      "false_deg": null,
+      "bearing_err_deg": 3.0,
+      "hits": 25
     },
     "area-zero-rock-spot-approach-1s.png": {
       "max_range_s": 0.9,

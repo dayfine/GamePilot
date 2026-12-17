@@ -12,7 +12,7 @@ let whole_frame =
    uniform H 4-10; filter 1 requires >= 300 px so tiny lilac flowers drop).
    Grass: hue 34-92, sunlit or in shade. *)
 let herd = Switch.Find_probe.filter { min = 0xff10745b; max = 0xff1cffff }
-let venomoth = Switch.Find_probe.filter { min = 0xff721e73; max = 0xff94beff }
+let venomoth = Switch.Find_probe.filter { min = 0xff722a73; max = 0xff94beff }
 let grass = Switch.Find_probe.filter { min = 0xff22371e; max = 0xff5cffff }
 let min_area = 100.
 let min_side = 14.

@@ -161,6 +161,21 @@ let fit_grid ?heading_prior ~prior ~spread ~radius bs =
   in
   best ?heading_prior ~prior ~spread ~centre:p ~half:coarse ~step:fine bs
 
+let max_rms_deg = 25.
+
+let build_fix ~used p heading =
+  let rms = rms_deg p heading used in
+  if rms > max_rms_deg then None
+  else
+    Some
+      {
+        x = p.x;
+        y = p.y;
+        heading = R.wrap heading;
+        rms_deg = rms;
+        landmarks = distinct used;
+      }
+
 let solve ?heading_prior ~prior ~radius bs =
   if distinct bs < 2 then None
   else
@@ -173,14 +188,7 @@ let solve ?heading_prior ~prior ~radius bs =
         fit_grid ?heading_prior ~prior ~spread ~radius used
       else (0., p0, h0)
     in
-    Some
-      {
-        x = p.x;
-        y = p.y;
-        heading = R.wrap heading;
-        rms_deg = rms_deg p heading used;
-        landmarks = distinct used;
-      }
+    build_fix ~used p heading
 
 type game_steps = {
   turn : deg:float -> unit;

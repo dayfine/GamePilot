@@ -85,31 +85,41 @@ let bearing ((l : R.landmark), (h : G.hit)) : Landmark_fix.sighting option =
         range_s;
       }
 
+let flee_if_battling steps ~name ~by ~wild =
+  if (steps.W.read_screen ()).overworld then ()
+  else
+    let battle = W.battle_steps steps ~name in
+    let ride = by <> Sv_rules.Walk_args.On_foot in
+    ignore
+      (Walk_wild_battle.check_interrupt battle ~wild ~ride ~expect_talk:false ())
+
 (* The landmarks whose pictures hold, each at its bearing right of the
    camera. *)
-let fresh_hits steps gate () =
+let fresh_hits steps ~name ~by ~wild gate () =
+  flee_if_battling steps ~name ~by ~wild;
   Sv_actions.Story_input.wait steps.W.submit
     (int_of_float Sv_rules.Keyframe_steer.reading_lag_ms);
+  flee_if_battling steps ~name ~by ~wild;
   W.read_keyframe_hits steps gate ()
 
 (* Refuse gate hits when a wild battle intro/menu hides the overworld minimap. *)
-let overworld_gate_hits steps gate () =
-  let hits = fresh_hits steps gate () in
+let overworld_gate_hits steps ~name ~by ~wild gate () =
+  let hits = fresh_hits steps ~name ~by ~wild gate () in
   if (steps.W.read_screen ()).overworld then hits else None
 
-let read_landmarks steps (g : R.t) () =
-  match fresh_hits steps (landmark_gate g) () with
+let read_landmarks steps ~name ~by ~wild (g : R.t) () =
+  match fresh_hits steps ~name ~by ~wild (landmark_gate g) () with
   | Some hits when List.length hits = List.length g.landmarks ->
       List.filter_map bearing (List.combine g.landmarks hits)
   | _ -> []
 
-let fix_place steps ~name (g : R.t) ~heading_prior ~prior ~radius =
+let fix_place steps ~name ~by ~wild (g : R.t) ~heading_prior ~prior ~radius =
   if g.landmarks = [] then None
   else
     Landmark_fix.look_round ?heading_prior
       {
         turn = turn_camera steps;
-        read = read_landmarks steps g;
+        read = read_landmarks steps ~name ~by ~wild g;
         log = W.log steps ~name;
       }
       ~prior ~radius
@@ -153,8 +163,10 @@ let run_approach steps ~name ~by ~until ~wild (g : R.t) (a : R.approach)
   in
   let s : Goal_approach.game_steps =
     {
-      read_hits = fresh_hits steps { G.references = a.look; frames = 1 };
-      read_gate = overworld_gate_hits steps { a.gate with frames = 1 };
+      read_hits =
+        fresh_hits steps ~name ~by ~wild { G.references = a.look; frames = 1 };
+      read_gate =
+        overworld_gate_hits steps ~name ~by ~wild { a.gate with frames = 1 };
       turn;
       walk_in = approach_walk_in steps ~name ~by ~until ~wild g pose;
       failed = W.failed ~name;
@@ -172,7 +184,7 @@ let make steps ~name ~by ~until ~wild g : Goal_walk.game_steps =
   {
     turn_camera = turn_camera steps;
     run_straight = run_straight steps ~name ~by ~until ~wild;
-    fix_place = fix_place steps ~name g;
+    fix_place = fix_place steps ~name ~by ~wild g;
     approach = approach steps ~name ~by ~until ~wild g;
     failed = W.failed ~name;
     log = W.log steps ~name;
