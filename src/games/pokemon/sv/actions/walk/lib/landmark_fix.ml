@@ -197,9 +197,13 @@ type game_steps = {
 }
 
 (* Look-round step and noise scales: bearing spread (deg), default scale-range
-   sigma (s), and plane [error] half-width divisor. *)
+   sigma (s), and plane [error] half-width divisor. When [heading_prior] is
+   known, scan only the front 180 deg cone instead of spinning 360 deg. *)
 let step_deg = 30.
 let steps_round = 12
+let front_cone = [ 0.; -30.; -60.; 30.; 60. ]
+let full_circle = List.init steps_round (fun i -> float_of_int i *. step_deg)
+let turn_eps_deg = 0.5
 let bearing_sd = 1.5
 let default_range_sd = 3.
 let error_sigma_div = 2.0
@@ -293,14 +297,25 @@ let log_fix steps raw = function
             in doubt."
            raw)
 
-let look_round ?heading_prior steps ~prior ~radius =
-  let rec go i acc =
-    let t = float_of_int i *. step_deg in
-    let acc = acc @ List.map (fun s -> (t, s)) (steps.read ()) in
-    steps.turn ~deg:step_deg;
-    if i + 1 >= steps_round then acc else go (i + 1) acc
+let scan_angles steps angles =
+  let rec go at acc = function
+    | [] ->
+        let back = R.wrap (-.at) in
+        if Float.abs back > turn_eps_deg then steps.turn ~deg:back;
+        acc
+    | target :: rest ->
+        let delta = target -. at in
+        if Float.abs delta > turn_eps_deg then steps.turn ~deg:delta;
+        let acc = acc @ List.map (fun s -> (target, s)) (steps.read ()) in
+        go target acc rest
   in
-  let raw = go 0 [] in
+  go 0. [] angles
+
+let look_round ?heading_prior steps ~prior ~radius =
+  let angles =
+    if Option.is_some heading_prior then front_cone else full_circle
+  in
+  let raw = scan_angles steps angles in
   let cs =
     List.concat_map (fun (_, r) -> cluster_readings r) (group_by_id raw)
   in

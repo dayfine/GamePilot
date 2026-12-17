@@ -279,7 +279,7 @@
                 "references": [
                   {
                     "image": "area-zero-rock-spot-ref-near.png",
-                    "min_inliers": 25,
+                    "min_inliers": 22,
                     "scale": [0.91, 1.03],
                     "yaw_deg": [-32, 32]
                   }
@@ -312,7 +312,7 @@
           "references": [
             {
               "image": "area-zero-rock-spot-ref-near.png",
-              "min_inliers": 25,
+              "min_inliers": 20,
               "scale": [0.9, 1.06],
               "yaw_deg": [-25, 25]
             }
