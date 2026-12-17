@@ -131,7 +131,8 @@ let course (g : R.t) (w : walk) target rest ~hold_ms =
       ~heading:w.pose.heading
   in
   let stop_gate =
-    if rest = [] then Option.map (fun (a : R.approach) -> a.gate) g.approach
+    if List.length rest <= 1 then
+      Option.map (fun (a : R.approach) -> a.gate) g.approach
     else None
   in
   { hold_ms; hazards; goal_side = goal_side w target rest; stop_gate }

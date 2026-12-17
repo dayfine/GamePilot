@@ -98,7 +98,7 @@
               [-14.2, 15.2],
               [-19.5, 17.0]
             ],
-            "to": [-24.5, 19.2],
+            "to": [-24.5, 18.6],
             "within": 1.0,
             "hazards": [
               {
@@ -253,7 +253,7 @@
                 {
                   "image": "area-zero-rock-spot-big-tree-frame.png",
                   "min_inliers": 15,
-                  "scale": [0.5, 2.0],
+                  "scale": [1.25, 2.5],
                   "yaw_deg": [-15, 15]
                 },
                 {

@@ -89,26 +89,29 @@ let bearing ((l : R.landmark), (h : G.hit)) : Landmark_fix.sighting option =
         range_s;
       }
 
-let flee_if_battling steps ~name ~by ~wild =
+let flee_if_battling ?fled steps ~name ~by ~wild =
   if (steps.W.read_screen ()).overworld then ()
   else
     let battle = W.battle_steps steps ~name in
     let ride = by <> Sv_rules.Walk_args.On_foot in
-    ignore
-      (Walk_wild_battle.check_interrupt battle ~wild ~ride ~expect_talk:false ())
+    match
+      Walk_wild_battle.check_interrupt battle ~wild ~ride ~expect_talk:false ()
+    with
+    | Ok Map_walk.Battle_over -> Option.iter (fun r -> r := true) fled
+    | _ -> ()
 
 (* The landmarks whose pictures hold, each at its bearing right of the
    camera. *)
-let fresh_hits steps ~name ~by ~wild gate () =
-  flee_if_battling steps ~name ~by ~wild;
+let fresh_hits ?fled steps ~name ~by ~wild gate () =
+  flee_if_battling ?fled steps ~name ~by ~wild;
   Sv_actions.Story_input.wait steps.W.submit
     (int_of_float Sv_rules.Keyframe_steer.reading_lag_ms);
-  flee_if_battling steps ~name ~by ~wild;
+  flee_if_battling ?fled steps ~name ~by ~wild;
   W.read_keyframe_hits steps gate ()
 
 (* Refuse gate hits when a wild battle intro/menu hides the overworld minimap. *)
-let overworld_gate_hits steps ~name ~by ~wild gate () =
-  let hits = fresh_hits steps ~name ~by ~wild gate () in
+let overworld_gate_hits ?fled steps ~name ~by ~wild gate () =
+  let hits = fresh_hits ?fled steps ~name ~by ~wild gate () in
   if (steps.W.read_screen ()).overworld then hits else None
 
 let read_landmarks steps ~name ~by ~wild (g : R.t) () =
@@ -143,24 +146,29 @@ let advance_pose (cur : Goal_walk.pose) ~hold_ms = function
   | Goal_walk.Fled _ | Goal_walk.Stopped -> cur
 
 let approach_walk_in steps ~name ~by ~until ~wild (g : R.t)
-    (pose : Goal_walk.pose ref) ~hold_ms =
-  let cur = !pose in
-  let hazards =
-    Plane_hazards.in_frame g.hazards ~from:{ R.x = cur.x; y = cur.y }
-      ~heading:cur.heading
-  in
-  Result.map
-    (fun ended ->
-      pose := advance_pose cur ~hold_ms ended;
-      match ended with
-      | Goal_walk.Fled _ -> Goal_approach.Fled
-      | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Goal_approach.Stepped)
-    (run_straight steps ~name ~by ~until ~wild
-       { hold_ms; hazards; goal_side = 0.; stop_gate = None })
+    (pose : Goal_walk.pose ref) ~fled ~hold_ms =
+  if !fled then (
+    fled := false;
+    Ok Goal_approach.Fled)
+  else
+    let cur = !pose in
+    let hazards =
+      Plane_hazards.in_frame g.hazards ~from:{ R.x = cur.x; y = cur.y }
+        ~heading:cur.heading
+    in
+    Result.map
+      (fun ended ->
+        pose := advance_pose cur ~hold_ms ended;
+        match ended with
+        | Goal_walk.Fled _ -> Goal_approach.Fled
+        | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Goal_approach.Stepped)
+      (run_straight steps ~name ~by ~until ~wild
+         { hold_ms; hazards; goal_side = 0.; stop_gate = None })
 
 let run_approach steps ~name ~by ~until ~wild (g : R.t) (a : R.approach)
     (p : Goal_walk.pose) =
   let pose = ref p in
+  let fled = ref false in
   let turn ~deg =
     turn_camera steps ~deg;
     pose := { !pose with heading = R.wrap (!pose.heading +. deg) }
@@ -168,11 +176,16 @@ let run_approach steps ~name ~by ~until ~wild (g : R.t) (a : R.approach)
   let s : Goal_approach.game_steps =
     {
       read_hits =
-        fresh_hits steps ~name ~by ~wild { G.references = a.look; frames = 1 };
+        (fun () ->
+          fled := false;
+          fresh_hits steps ~name ~by ~wild
+            { G.references = a.look; frames = 1 }
+            ());
       read_gate =
-        overworld_gate_hits steps ~name ~by ~wild { a.gate with frames = 1 };
+        overworld_gate_hits ~fled steps ~name ~by ~wild
+          { a.gate with frames = 1 };
       turn;
-      walk_in = approach_walk_in steps ~name ~by ~until ~wild g pose;
+      walk_in = approach_walk_in steps ~name ~by ~until ~wild g pose ~fled;
       failed = W.failed ~name;
       log = W.log steps ~name;
     }
