@@ -6,6 +6,22 @@
 module Walk_args = Walk_args
 (** {!Walk_args}: a walk's legs and end. *)
 
+module Camera_focal = Camera_focal
+(** {!Camera_focal}: the walking camera's focal length. *)
+
+module Camera_turn = Camera_turn
+(** {!Camera_turn}: how far a right-stick press turns the camera. *)
+
+module Keyframe_gate = Keyframe_gate
+(** {!Keyframe_gate}: a place known by key frames, and the fits that say the
+    frame is there. *)
+
+module Keyframe_steer = Keyframe_steer
+(** {!Keyframe_steer}: a walk's heading kept on waypoint key frames. *)
+
+module Goal_route = Goal_route
+(** {!Goal_route}: a walk to a point on an area's plane. *)
+
 module Fly_route = Fly_route
 (** {!Fly_route}: a fly's map region and cursor move, from its places. *)
 
@@ -43,6 +59,18 @@ module Postconditions :
 val camera_tap_rate : Camera_aim.tap_rate
 (** How SV's camera answers right-stick taps, for {!Action.Align_camera}: it
     turns in whole game frames, about 70 px of a far scene each. *)
+
+type camera_yaw = {
+  standing : float;
+  running : float;
+  dead_ms : float;  (** a press's first ms that turn nothing *)
+}
+(** Degrees the camera turns for each ms the right stick is held full left or
+    right, standing and while the left stick runs. *)
+
+val camera_yaw : camera_yaw
+(** SV's, {!Camera_turn.deg_per_ms} standing and running, from full circles; a
+    short press's loss is {!Camera_turn.short_tap}'s. *)
 
 val ends_at : Action.t -> Pose.t option
 (** [None]: SV actions do not declare a grid target pose. *)
