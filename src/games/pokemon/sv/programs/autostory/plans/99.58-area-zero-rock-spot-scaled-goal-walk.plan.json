@@ -279,8 +279,8 @@
                 "references": [
                   {
                     "image": "area-zero-rock-spot-ref-near.png",
-                    "min_inliers": 45,
-                    "scale": [0.89, 1.12],
+                    "min_inliers": 25,
+                    "scale": [0.91, 1.09],
                     "yaw_deg": [-32, 32]
                   }
                 ],
@@ -307,13 +307,13 @@
       {
         "id": "rock_spot_pose",
         "kind": "keyframe_pose",
-        "why": "Standing at the exact rock-item-spot under the big tree: verify ref-near holds in the overworld at scale 0.89..1.12 (rejects both stopping short and overshooting past the tree).",
+        "why": "Standing at the exact rock-item-spot under the big tree: verify ref-near holds in the overworld at scale 0.90..1.12 (rejects both stopping short and overshooting past the tree).",
         "args": {
           "references": [
             {
               "image": "area-zero-rock-spot-ref-near.png",
-              "min_inliers": 45,
-              "scale": [0.89, 1.12],
+              "min_inliers": 25,
+              "scale": [0.9, 1.12],
               "yaw_deg": [-25, 25]
             }
           ]
