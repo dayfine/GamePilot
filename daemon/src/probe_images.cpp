@@ -7,8 +7,9 @@
 //                [--game-size WxH] [--dt-ms MS] image.png [image.png ...]
 //
 // The spec file holds the `subscribe` params ({"probes": [...]}); a
-// core.template_match@1 probe's `template`, and a core.find@1 probe's
-// `template` and `shape`, are PNG paths, relative to the spec file's folder,
+// core.template_match@1 probe's `template`, a core.find@1 probe's
+// `template` and `shape`, and a core.keyframe_match@1 probe's `references` are
+// PNG paths, relative to the spec file's folder,
 // that the tool uploads to its own template store.
 // --viewport is where the game picture sits in every image, normalized
 // (default the whole image, as on mGBA; a Switch capture has side bars, and
@@ -114,6 +115,10 @@ std::vector<gp::ProbeSpec> load_probes(const std::string& spec_path,
     } else if (probe.find) {
       upload(probe.find->template_hash);
       upload(probe.find->shape_hash);
+    } else if (probe.kind == gp::kKeyframeMatchKind) {
+      for (std::string& reference : probe.keyframe.references) {
+        upload(reference);
+      }
     }
   }
   return probes;

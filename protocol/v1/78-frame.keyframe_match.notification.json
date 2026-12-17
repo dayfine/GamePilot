@@ -1,0 +1,30 @@
+{
+  "jsonrpc": "2.0",
+  "method": "frame",
+  "params": {
+    "seq": 2590,
+    "load": 0,
+    "t_ms": 43300.0,
+    "probes": {
+      "rock_spot": {
+        "kind": "core.keyframe_match@1",
+        "hits": [
+          {
+            "inliers": 49,
+            "dx": -0.22133,
+            "dy": 0.0127,
+            "scale": 1.0798,
+            "rot": -0.23
+          },
+          {
+            "inliers": 55,
+            "dx": 0.09905,
+            "dy": -0.0213,
+            "scale": 1.0952,
+            "rot": 1.14
+          }
+        ]
+      }
+    }
+  }
+}

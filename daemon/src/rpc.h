@@ -118,6 +118,8 @@ struct ProbeSpec {
   std::optional<FindSpec> find;
   // core.motion_flow@1 only.
   MotionFlowSpec motion_flow;
+  // core.keyframe_match@1 only.
+  KeyframeSpec keyframe;
 };
 
 struct SubscribeParams {

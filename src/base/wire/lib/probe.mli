@@ -50,6 +50,7 @@ type probe_spec = {
   template_scale : float option;
       (** [core.template_ncc@1] only: the template's size, as a multiple of its
           size in frame pixels ([scale] on the wire); [None] is 1.0. *)
+  keyframe : Keyframe_match.params option;  (** [core.keyframe_match@1] only *)
 }
 (** One probe a client subscribes: its [id] (which names its results), its
     [kind], its [box] and [delivery], and the settings of its kind; the other
@@ -78,6 +79,9 @@ val gray_pixels_kind : string
 
 val motion_flow_kind : string
 (** ["core.motion_flow@1"], the kind {!motion_flow_probe} subscribes. *)
+
+val keyframe_match_kind : string
+(** ["core.keyframe_match@1"], the kind {!keyframe_match_probe} subscribes. *)
 
 val color_stats_probe : id:string -> box:box -> delivery:delivery -> probe_spec
 (** A [core.color_stats@1] probe: the mean and standard deviation of [box]'s
@@ -153,6 +157,15 @@ val motion_flow_probe :
   (probe_spec, string) result
 (** A [core.motion_flow@1] probe: grid phase-correlation optical flow over
     [box]. Returns [Error] if any parameter is outside its allowed range. *)
+
+val keyframe_match_probe :
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  Keyframe_match.params ->
+  probe_spec
+(** A [core.keyframe_match@1] probe: the picture inside [box] (less the params'
+    excludes) matched against each reference. *)
 
 val probe_spec_of_json : json -> (probe_spec, string) result
 (** One probe of a [subscribe] request; a missing field, an unknown delivery or

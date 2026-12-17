@@ -71,6 +71,22 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
     mapped.game_size = game_size_of(mapped.pixels, viewport, width, height);
     return mapped;
   }
+  if (probe.kind == kKeyframeMatchKind) {
+    std::vector<cv::Mat> references;
+    for (const std::string& hash : probe.keyframe.references) {
+      const cv::Mat* image = templates.find(hash);
+      if (image == nullptr) {
+        throw RpcError(kInvalidParams, "unknown template: " + hash);
+      }
+      references.push_back(*image);
+    }
+    mapped.picture = box_to_pixels(viewport.picture, width, height);
+    mapped.keyframe = make_keyframe_state(
+        probe.keyframe, probe.box,
+        static_cast<double>(mapped.picture.width) / mapped.picture.height,
+        references);
+    return mapped;
+  }
   if (probe.kind == kMotionFlowKind) {
     constexpr int kMinCellPx = 16;
     const MotionFlowSpec& mf = probe.motion_flow;
@@ -153,6 +169,9 @@ void reset_probe_state(FrameProbe& probe) {
   if (probe.motion_flow) {
     probe.motion_flow->reset();
   }
+  if (probe.keyframe) {
+    probe.keyframe->prev_t_ms.reset();
+  }
 }
 
 std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
@@ -165,6 +184,14 @@ std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
       return std::nullopt;
     }
     return ProbeResult(std::move(*flow));
+  }
+  if (probe.spec.kind == kKeyframeMatchKind && probe.keyframe) {
+    std::optional<KeyframeMatch> match = keyframe_match(
+        frame, probe.picture, probe.spec.keyframe, *probe.keyframe, t_ms);
+    if (!match) {
+      return std::nullopt;
+    }
+    return ProbeResult(std::move(*match));
   }
   if (probe.spec.kind == kTemplateMatchKind) {
     TemplateMatch match =

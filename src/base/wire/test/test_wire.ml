@@ -582,6 +582,75 @@ let test_v1_27 dir _ =
   is_rejected ~msg:"invalid scale in JSON"
     {|{"jsonrpc":"2.0","id":71,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.motion_flow@1","box":{"x":0.0,"y":0.0,"w":1.0,"h":1.0},"delivery":"latest","scale":0.0}]}}|}
 
+(* v1.31: core.keyframe_match@1. The golden probe is the constructor's; its
+   frame decodes to one hit per reference; bad settings are refused. *)
+let test_v1_32 dir _ =
+  let module K = Wire.Keyframe_match in
+  let golden = golden_message dir "77-subscribe.keyframe_match.request.json" in
+  let references =
+    match subscribed golden with
+    | Some [ (s : Wire.probe_spec) ] ->
+        Option.fold ~none:[]
+          ~some:(fun (p : K.params) -> p.references)
+          s.keyframe
+    | _ -> []
+  in
+  let params =
+    decoded
+      (K.params
+         ~exclude:
+           [
+             { x = 0.42188; y = 0.33333; w = 0.15625; h = 0.66667 };
+             { x = 0.78125; y = 0.63889; w = 0.21875; h = 0.36111 };
+           ]
+         ~min_dt_ms:200. references)
+  in
+  let box = { Wire.x = 0.; y = 0.; w = 1.; h = 0.69444 } in
+  assert_that golden
+    (matching ~msg:"keyframe subscribe decoded wrong" subscribed
+       (elements_are
+          [
+            equal_to ~printer:spec_text ~msg:"keyframe probe differs"
+              (Wire.keyframe_match_probe ~id:"rock_spot" ~box ~delivery:Latest
+                 params);
+          ]));
+  assert_that
+    (golden_message dir "78-frame.keyframe_match.notification.json")
+    (matching ~msg:"keyframe frame decoded wrong" frame_probes
+       (elements_are
+          [
+            probe "rock_spot"
+              (matching ~msg:"not keyframe_match"
+                 (function Wire.Keyframe_match h -> Some h | _ -> None)
+                 (elements_are
+                    [
+                      equal_to
+                        {
+                          K.inliers = 49;
+                          dx = -0.22133;
+                          dy = 0.0127;
+                          scale = 1.0798;
+                          rot = -0.23;
+                        };
+                      equal_to
+                        {
+                          K.inliers = 55;
+                          dx = 0.09905;
+                          dy = -0.0213;
+                          scale = 1.0952;
+                          rot = 1.14;
+                        };
+                    ]));
+          ]));
+  let refused ~msg r = assert_bool msg (Result.is_error r) in
+  refused ~msg:"no references" (K.params []);
+  refused ~msg:"nine references" (K.params (List.init 9 string_of_int));
+  refused ~msg:"ratio 1" (K.params ~ratio:1. [ "a" ]);
+  refused ~msg:"work width 32" (K.params ~work_width:32 [ "a" ]);
+  refused ~msg:"negative min_dt_ms" (K.params ~min_dt_ms:(-1.) [ "a" ]);
+  refused ~msg:"exclude off the picture"
+    (K.params ~exclude:[ { x = 0.9; y = 0.; w = 0.2; h = 1. } ] [ "a" ])
+
 (* Lease.describe_error: a lease refusal names its holder as Lease.describe
    does; any other error gives its code and message. *)
 let holder : Wire.Lease.t =
@@ -663,6 +732,7 @@ let () =
            "v1.21 template_ncc, gap, start_at_t_ms" >:: test_v1_21 dir;
            "v1.24 gray_pixels" >:: test_v1_24 dir;
            "v1.27 motion_flow" >:: test_v1_27 dir;
+           "v1.31 keyframe_match" >:: test_v1_32 dir;
            "template_ncc scale" >:: test_template_ncc_scale dir;
            "watch.counters with and without until_ms" >:: test_watch_counters;
          ])
