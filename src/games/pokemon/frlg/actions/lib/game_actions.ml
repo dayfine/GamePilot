@@ -278,5 +278,7 @@ let handlers ctx =
   @ Story_pc.handlers ~log:ctx.log ~party:ctx.party
   @ Daycare_leave.handlers ~log:ctx.log ~party:ctx.party
   @ Daycare_take.handlers ~log:ctx.log ~party:ctx.party
+  @ Daycare_collect_egg.handlers ~log:ctx.log ~party:ctx.party
+  @ Daycare_hatch_egg.handlers ~log:ctx.log ~party:ctx.party
   @ Teach_move.handlers ~log:ctx.log
   @ [ ("fossil", fun _ _ -> Talk.answer ~log:ctx.log ~yes:true ()) ]

@@ -27,6 +27,10 @@ val take :
     [daycare_not_taken] (the party after is not the one before plus the
     species). *)
 
+val read_party : log:(string -> unit) -> unit -> string list
+(** From the overworld to the overworld: the party's species by slot off their
+    summaries, ["egg"] for an egg ({!Party_species.egg}). *)
+
 val handlers :
   log:(string -> unit) ->
   party:Party_roster.t ref ->

@@ -81,6 +81,7 @@
   test_roamer_catch
   test_daycare_leave
   test_daycare_take
+  test_daycare_egg
   test_foe_flight)
  (modules
   test_pc_deposit_steps
@@ -148,6 +149,7 @@
   test_roamer_catch
   test_daycare_leave
   test_daycare_take
+  test_daycare_egg
   test_foe_flight)
  (deps
   mgba.probes.jsonl

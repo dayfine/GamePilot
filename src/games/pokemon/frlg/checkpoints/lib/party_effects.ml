@@ -21,7 +21,7 @@ let default_option_slot = 1
 (* Named actions that leave the members it holds as they are: menus, field
    moves, saves, and the catches and gifts that join at the end of the party
    (a catch gives no experience in Gen 3; the catch actions flee other
-   encounters). *)
+   encounters; the Day Care man's egg joins last). *)
 let keeping_actions =
   [
     "mart";
@@ -44,6 +44,7 @@ let keeping_actions =
     "gift_rng";
     "revive_fossil";
     A.Daycare_take.name;
+    A.Daycare_collect_egg.name;
   ]
 
 (* Named actions that use the member in --options slot. *)
