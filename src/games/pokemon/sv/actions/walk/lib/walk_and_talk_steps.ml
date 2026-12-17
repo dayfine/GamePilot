@@ -103,8 +103,14 @@ let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
     log = log steps ~name;
   }
 
+(* Off the overworld, only a person's light grey dialog box counts as talk:
+   a dark teal box on a black screen (e.g. Area Zero's cliff-fall warp back,
+   or a wild battle's fade to black) is never a cutscene dialog. *)
 let story_screen (s : screen) : Story_walk.screen =
-  { dialog = s.dialog <> No_dialog; overworld = s.overworld }
+  {
+    dialog = s.dialog <> No_dialog && (s.overworld || s.grey_box);
+    overworld = s.overworld;
+  }
 
 let race_story steps cs ~stop =
   steps.race cs ~stop:(fun s -> stop (story_screen s))

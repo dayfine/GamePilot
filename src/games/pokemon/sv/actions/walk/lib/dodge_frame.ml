@@ -12,9 +12,12 @@ type seen = {
   keyframe : Sv_rules.Keyframe_gate.hit list option;
 }
 
-(* A turn is held at least this long: a sighting that flickers must not make
-   the stick flutter. *)
+(* A turn is held at least this long; once already turned past [damp_from_deg],
+   changes smaller than [min_change_deg] are ignored unless returning to 0 deg,
+   so -60/-55 deg oscillations do not chatter the stick. *)
 let min_turn_ms = 300.
+let min_change_deg = 10.
+let damp_from_deg = 25.
 
 (* A stick this small is a pause in the recording: nothing is run at. *)
 let still = 0.2
@@ -282,8 +285,14 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
     Alert_escape.fleeing w.alert ~t_ms
     && Float.abs (w.want -. deg) >= flee_change_deg
   in
+  let worth_turning =
+    w.want = 0.
+    || Float.abs deg < damp_from_deg
+    || Float.abs (w.want -. deg) >= min_change_deg
+  in
   w.arrived
-  || (w.want <> deg && (at_once || t_ms -. start >= min_turn_ms))
+  || w.want <> deg
+     && (at_once || (worth_turning && t_ms -. start >= min_turn_ms))
   || Option.is_some w.tap
 
 let shares row =

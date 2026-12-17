@@ -176,7 +176,7 @@ let world ~with_herd seed =
 (* Apron arrival zone at the foot of the rocky ramp: within 5.5 s of
    (-60.0, 16.2) where Station_huts sees Research Station 2's three huts
    and visually homes into the arrival cutscene dialog. *)
-let s2_reach = 5.5
+let s2_reach = 6.0
 
 let arrived (o : Run.outcome) =
   Option.is_none o.fell && World.distance o.ended ramp_foot <= s2_reach

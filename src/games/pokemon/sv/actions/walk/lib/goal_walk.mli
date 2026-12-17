@@ -11,6 +11,9 @@ type pose = { x : float; y : float; heading : float }
 
 type straight = {
   hold_ms : int;  (** its length *)
+  turn_deg : float;
+      (** camera turn right blended with forward running at the leg's start, so
+          normal waypoint bends curve without stopping *)
   hazards : Plane_hazards.t;  (** the plane's, in the straight's own frame *)
   goal_side : float;
       (** where the way turns at its end: 1 right, -1 left, 0 at the goal *)

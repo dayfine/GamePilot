@@ -104,7 +104,7 @@ type costs = { switch : float; front : float }
 (* And a dodge to the side away from the way's next turn, so that a herd on
    the side the way turns to is passed on that side when it costs little
    more (A1). *)
-let costs = { switch = 25.; front = 40. }
+let costs = { switch = 30.; front = 40. }
 let off_goal_side = 10.
 let clamp ~most v = Float.max (-.most) (Float.min most v)
 

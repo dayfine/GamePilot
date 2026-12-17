@@ -104,6 +104,21 @@ let forward hold_ms : Sv_rules.Walk_args.stick_move =
     dash = false;
   }
 
+let leg_moves ~(camera_yaw : Sv_rules.camera_yaw) ~turn_deg ~hold_ms =
+  let turn_ms =
+    int_of_float
+      (Float.round
+         (Sv_rules.Camera_turn.hold_ms ~rate_deg_per_ms:camera_yaw.running
+            turn_deg))
+  in
+  if turn_ms <= 0 || Float.abs turn_deg < 2. then [ forward hold_ms ]
+  else
+    let turn_hold = min hold_ms turn_ms in
+    let rest_hold = max 0 (hold_ms - turn_hold) in
+    let rx = if turn_deg > 0. then 1. else -1. in
+    let curved = { (forward turn_hold) with right_stick = (rx, 0.) } in
+    if rest_hold > 0 then [ curved; forward rest_hold ] else [ curved ]
+
 (* The dodge's straight, a fled battle ending it at once; with [keyframe] the
    walk in to the spot, stopped once its gate holds. *)
 let run_straight ?keyframe ~leg_spread_deg (run : Run.run)
@@ -123,6 +138,7 @@ let run_straight ?keyframe ~leg_spread_deg (run : Run.run)
         Ok Sv_walk.Map_walk.Battle_started
     | r -> r
   in
+  let camera_yaw = World.camera_yaw w ~dead_ms:w.cam.press_dead_ms in
   Result.map
     (fun at ->
       if !keyframe_hit then Goal_walk.Stopped
@@ -131,9 +147,8 @@ let run_straight ?keyframe ~leg_spread_deg (run : Run.run)
     (Sv_walk.Dodge_sticks.play_reckoned
        { d with check_interrupt = check }
        ~gap:run.avoid ?keyframe:gate ~require_keyframe:false ~keyframe_hit
-       ~hazards:c.hazards ~goal_side:c.goal_side
-       ~camera_yaw:(World.camera_yaw w ~dead_ms:w.cam.press_dead_ms)
-       [ forward c.hold_ms ])
+       ~hazards:c.hazards ~goal_side:c.goal_side ~camera_yaw
+       (leg_moves ~camera_yaw ~turn_deg:c.turn_deg ~hold_ms:c.hold_ms))
 
 (* The spot's pictures looked for, standing, once a reading is from after the
    last turn, as the console's approach reads them. *)
@@ -172,7 +187,7 @@ let approach_walk_in (run : Run.run) (goal : R.t) (pose : Goal_walk.pose ref)
       | Goal_walk.Fled _ -> Sv_walk.Goal_approach.Fled
       | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Sv_walk.Goal_approach.Stepped)
     (run_straight ~leg_spread_deg:0. run
-       { hold_ms; hazards; goal_side = 0.; stop_gate = None })
+       { hold_ms; turn_deg = 0.; hazards; goal_side = 0.; stop_gate = None })
 
 let run_approach ~log (run : Run.run) (goal : R.t) (a : R.approach)
     (p : Goal_walk.pose) =

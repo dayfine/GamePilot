@@ -64,12 +64,13 @@ let stick_deg (m : Walk.stick_move) = degrees (Float.atan2 m.x m.y)
 let yaw_rate (yaw : Sv_rules.camera_yaw) (m : Walk.stick_move) =
   if tilt m >= still then yaw.running else yaw.standing
 
-(* Degrees the move turns the camera from [from_ms] to [to_ms] into it. *)
+(* Degrees the move turns the camera from [from_ms] to [to_ms] into it,
+   accounting for short-tap dead time ({!Sv_rules.Camera_turn.turned_ms}). *)
 let move_yaw yaw (m : Walk.stick_move) ~from_ms ~to_ms =
-  let turning =
-    Float.min to_ms (float_of_int m.hold_ms)
-    -. Float.max from_ms yaw.Sv_rules.dead_ms
-  in
+  let total = float_of_int m.hold_ms in
+  let lost = total -. Sv_rules.Camera_turn.turned_ms total in
+  let dead = Float.min total (yaw.Sv_rules.dead_ms +. lost) in
+  let turning = Float.min to_ms total -. Float.max from_ms dead in
   if turning > 0. then fst m.right_stick *. yaw_rate yaw m *. turning else 0.
 
 type pen = { at : point; camera : float; heading : float; trail : point list }

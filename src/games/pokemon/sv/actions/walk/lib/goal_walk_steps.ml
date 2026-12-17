@@ -12,6 +12,21 @@ let forward hold_ms : Sv_rules.Walk_args.stick_move =
     dash = false;
   }
 
+let leg_moves ~(camera_yaw : Sv_rules.camera_yaw) ~turn_deg ~hold_ms =
+  let turn_ms =
+    int_of_float
+      (Float.round
+         (Sv_rules.Camera_turn.hold_ms ~rate_deg_per_ms:camera_yaw.running
+            turn_deg))
+  in
+  if turn_ms <= 0 || Float.abs turn_deg < 2. then [ forward hold_ms ]
+  else
+    let turn_hold = min hold_ms turn_ms in
+    let rest_hold = max 0 (hold_ms - turn_hold) in
+    let rx = if turn_deg > 0. then 1. else -1. in
+    let curved = { (forward turn_hold) with right_stick = (rx, 0.) } in
+    if rest_hold > 0 then [ curved; forward rest_hold ] else [ curved ]
+
 let turn_ms deg =
   let raw =
     Sv_rules.Camera_turn.hold_ms ~rate_deg_per_ms:Sv_rules.camera_yaw.standing
@@ -77,8 +92,9 @@ let run_straight steps ~name ~by ~until ~wild ~no_dialog
   Result.bind
     (Dodge_sticks.play_reckoned s ~gap:true ?keyframe:c.stop_gate
        ~require_keyframe:false ~keyframe_hit ~hazards:c.hazards
-       ~goal_side:c.goal_side
-       [ forward c.hold_ms ])
+       ~goal_side:c.goal_side ~camera_yaw:Sv_rules.camera_yaw
+       (leg_moves ~camera_yaw:Sv_rules.camera_yaw ~turn_deg:c.turn_deg
+          ~hold_ms:c.hold_ms))
     (finish_straight steps s ~keyframe_hit ~ended)
 
 let landmark_gate (g : R.t) =
@@ -152,23 +168,31 @@ let overworld_gate_hits ?fled steps ~name ~by ~wild gate () =
   let hits = fresh_hits ?fled steps ~name ~by ~wild gate () in
   if (steps.W.read_screen ()).overworld then hits else None
 
-let read_landmarks steps ~name ~by ~wild (g : R.t) () =
-  match fresh_hits steps ~name ~by ~wild (landmark_gate g) () with
+let read_landmarks ?fled steps ~name ~by ~wild (g : R.t) () =
+  match fresh_hits ?fled steps ~name ~by ~wild (landmark_gate g) () with
   | Some hits when List.length hits = List.length g.landmarks ->
       List.filter_map bearing (List.combine g.landmarks hits)
   | _ -> []
 
 let fix_place steps ~name ~by ~wild (g : R.t) ~heading_prior ~prior ~radius =
   if g.landmarks = [] then None
-  else (
-    if Option.is_none heading_prior then level_pitch steps;
-    Landmark_fix.look_round ?heading_prior
-      {
-        turn = turn_camera steps;
-        read = read_landmarks steps ~name ~by ~wild g;
-        log = W.log steps ~name;
-      }
-      ~prior ~radius)
+  else
+    let fled = ref false in
+    let run_fix heading_prior =
+      if Option.is_none heading_prior then level_pitch steps;
+      Landmark_fix.look_round ?heading_prior
+        {
+          turn = turn_camera steps;
+          read = read_landmarks ~fled steps ~name ~by ~wild g;
+          log = W.log steps ~name;
+        }
+        ~prior ~radius
+    in
+    let first = run_fix heading_prior in
+    if !fled && Option.is_some heading_prior then (
+      fled := false;
+      run_fix None)
+    else first
 
 let advance_pose (cur : Goal_walk.pose) ~hold_ms = function
   | Goal_walk.Ran_out (Some (along, across)) ->
@@ -202,7 +226,7 @@ let approach_walk_in steps ~name ~by ~until ~wild ~no_dialog (g : R.t)
         | Goal_walk.Fled _ -> Goal_approach.Fled
         | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Goal_approach.Stepped)
       (run_straight steps ~name ~by ~until ~wild ~no_dialog
-         { hold_ms; hazards; goal_side = 0.; stop_gate = None })
+         { hold_ms; turn_deg = 0.; hazards; goal_side = 0.; stop_gate = None })
 
 let run_approach steps ~name ~by ~until ~wild ~no_dialog (g : R.t)
     (a : R.approach) (p : Goal_walk.pose) =
