@@ -294,11 +294,11 @@
       {
         "id": "settle_at_rock_spot",
         "kind": "walk",
-        "why": "Standing 4.5 s with the battle watch on, so a wild battle that starts as the walk ends (longer than a ~3.5 s battle intro) reaches its menu and is fled before rock_spot_pose.",
+        "why": "Brief 0.8 s settle with the battle watch on after stopping; shorter than 4.5 s so roaming Braviary do not ambush the standing player before rock_spot_pose (which also checks Overworld.shown).",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 0.0, 0.0, 0.0, 4500]
+            [0.0, 0.0, 0.0, 0.0, 800]
           ],
           "wild": "flee_and_go",
           "no_dialog": true
