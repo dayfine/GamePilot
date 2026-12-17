@@ -94,7 +94,7 @@ type reach = {
   on_line_within : float;
 }
 
-let reach = { horizon = 2.; max_off = 3.; on_line_within = 0.05 }
+let reach = { horizon = 2.; max_off = 3.; on_line_within = 0.10 }
 
 (* Degrees of turn each fault costs: a change of side (at most, and never
    more than the turn held, so a slight turn does not choose the side), and a

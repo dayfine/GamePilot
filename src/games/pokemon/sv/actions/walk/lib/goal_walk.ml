@@ -43,6 +43,8 @@ let least_turn_deg = 2.
 let running_turn_max_deg = 25.
 let fix_min_landmarks = 2
 let fix_max_rms_deg = 10.
+let two_lm_max_jump_s = 3.0
+let two_lm_max_rms_deg = 5.
 let point_of (p : pose) = { R.x = p.x; y = p.y }
 
 let ran_along (p : pose) target ~ran_ms =
@@ -93,6 +95,17 @@ let too_many_battles steps =
 let usable_fix (f : Landmark_fix.fix) =
   f.landmarks >= fix_min_landmarks && f.rms_deg <= fix_max_rms_deg
 
+(* A 2-landmark bearing fix can slide along its range ambiguity up to the full
+   search radius; accept its heading, but only accept a position jump > 2.5 s
+   when 3+ landmarks constrain the point. *)
+let apply_flee_fix (believed : pose) (f : Landmark_fix.fix) =
+  let jump = R.distance (point_of believed) { x = f.x; y = f.y } in
+  if
+    f.landmarks >= 3
+    || (f.rms_deg <= two_lm_max_rms_deg && jump <= two_lm_max_jump_s)
+  then ({ x = f.x; y = f.y; heading = f.heading }, 0.)
+  else ({ believed with heading = f.heading }, drifts.fixed)
+
 (* A fled battle: as far along as it ran, then fixed from the landmarks. *)
 let after_flee steps (w : walk) target ~ran_ms =
   let believed = ran_along w.pose target ~ran_ms in
@@ -101,8 +114,7 @@ let after_flee steps (w : walk) target ~ran_ms =
       steps.fix_place ~heading_prior:None ~prior:(point_of believed)
         ~radius:fled_radius
     with
-    | Some f when usable_fix f ->
-        ({ x = f.x; y = f.y; heading = f.heading }, drifts.fixed)
+    | Some f when usable_fix f -> apply_flee_fix believed f
     | Some f ->
         steps.log
           (Printf.sprintf
@@ -210,7 +222,7 @@ let landmarks_ahead (g : R.t) (p : pose) =
 
 let accept_recheck (w : walk) rest (f : Landmark_fix.fix) =
   usable_fix f
-  && (w.battles > 0 || rest = []
+  && ((rest = [] && (w.battles > 0 || f.rms_deg <= mid_recheck_max_rms_deg))
      || f.landmarks >= mid_recheck_min_landmarks
         && f.rms_deg <= mid_recheck_max_rms_deg)
 
@@ -273,7 +285,8 @@ and straight steps g w ~turn_deg ~want_heading target rest ~d =
 
 and recheck steps g w target rest =
   let heading_prior =
-    if w.battles = 0 then Some (w.pose.heading, recheck_heading_sd) else None
+    if rest <> [] || w.battles = 0 then Some (w.pose.heading, recheck_heading_sd)
+    else None
   in
   let label = if rest = [] then "before final leg" else "mid-route" in
   match
