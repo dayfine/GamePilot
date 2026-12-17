@@ -708,10 +708,6 @@ mantine.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
 mantine.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 mantine.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 mantine.outside: ok, on VermilionCity (15, 7) south
-== dex_collection/plans/102-daycare-take-parents.plan.json
-to_center: ok, on FourIsland (18, 21) south
-to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
-to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
 == dex_collection/plans/11-shiny-paras.plan.json
 to_spot: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch (wild_rng) declares no single-tile end
@@ -1455,4 +1451,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1223 route events: 1073 ok, 29 failed, 121 not walked
+== 1220 route events: 1070 ok, 29 failed, 121 not walked
