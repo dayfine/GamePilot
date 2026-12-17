@@ -217,12 +217,17 @@ let store_changes ?cache_dir save ~id file (changes : D.changes) moves =
        (List.length moves)
        (if changes.deposits = [] then "" else ": " ^ names_of changes.deposits))
 
-let update ?cache_dir save ~id ~partial ~options plan =
-  let* () =
-    if partial then Error "the run covered part of its events" else Ok ()
-  in
+let whole ~partial =
+  if partial then Error "the run covered part of its events" else Ok ()
+
+let known_changes ~partial ~options plan =
+  let* () = whole ~partial in
   let* changes = D.of_plan ~options plan in
   let* moves = D.party_moves ~options plan in
+  Ok (changes, moves)
+
+let update ?cache_dir save ~id ~partial ~options plan =
+  let* changes, moves = known_changes ~partial ~options plan in
   let* file =
     Option.to_result ~none:"no kept census since the save's last pass"
       (Census_cache.fresh ?dir:cache_dir save)
@@ -243,7 +248,12 @@ let after_pass ?cache_dir save ~id ~partial ~options plan =
   | Ok kept -> say kept
   | Error why ->
       say ("census out of date: " ^ why);
-      mark_stale ?cache_dir save
+      report "census not marked stale"
+        (Census_cache.mark_pass ?dir:cache_dir save);
+      Living_dex_deposits.after_pass
+        ?dir:(Dex_folder.of_census_dir cache_dir)
+        save ~id
+        (known_changes ~partial ~options plan)
 
 let console_save (setup : Live_checkpoint.setup) =
   match (setup.backend, setup.console_id) with
@@ -253,9 +263,7 @@ let console_save (setup : Live_checkpoint.setup) =
 (* A repeating checkpoint's rounds: each pass of the plan keeps every box only
    when its plan is known to change none. *)
 let rounds_keep_boxes ~partial ~options plan =
-  let* () =
-    if partial then Error "the run covered part of its events" else Ok ()
-  in
+  let* () = whole ~partial in
   let* changes = D.of_plan ~options plan in
   if changes = D.none then Ok ()
   else
