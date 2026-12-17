@@ -47,7 +47,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `item` | master-ball \| luxury-ball \| rare-candy \| metal-coat \| kings-rock | required | the item the code makes, 999 of it in the PC's item storage |
+| `item` | master-ball \| luxury-ball \| rare-candy \| metal-coat \| kings-rock \| sun-stone \| moon-stone | required | the item the code makes, 999 of it in the PC's item storage |
 | `withdraw` | 1 to 999 | required | how many of them go from the PC to the bag |
 <!-- /generated -->
 
@@ -133,19 +133,20 @@ program does not do.
   supported. Another item joins `ace_presets.json` and the program's `item` choices with Boxes
   5-8 worked out from its id (see "How it works"); the unit test checks the sum.
 - Items a shop sells or a quick pick-up gives are left out: we need one or two of each. Fire,
-  Thunder, Water and Leaf Stones are sold on Celadon Dept. Store 4F; Moon Stones are in Mt. Moon
-  B2F and Pokémon Mansion 1F, and Two Island's Joyful Game Corner gives one; the Sun Stone is in
-  Six Island's Ruin Valley, the Dragon Scale on its Water Path, the Up-Grade in Five Island's
-  Rocket Warehouse.
+  Thunder, Water and Leaf Stones are sold on Celadon Dept. Store 4F; the Dragon Scale is on Six
+  Island's Water Path, the Up-Grade in Five Island's Rocket Warehouse.
 - Metal Coat and King's Rock are in the table: we need two of each (Scizor and Steelix, Politoed
-  and Slowking), and each lies in one place only (Memorial Pillar, Sevault Canyon).
+  and Slowking), and each lies in one place only (Memorial Pillar, Sevault Canyon). So is the Sun
+  Stone (Bellossom and Sunflora), which lies only in Six Island's Ruin Valley, and the Moon Stone
+  (Nidoqueen, Nidoking, Clefable and Wigglytuff): too few lie in Mt. Moon B2F and Pokémon Mansion
+  1F, and Two Island's Joyful Game Corner gives one.
 - The bag's pocket is not checked for a free slot. The Poké Balls pocket holds every kind of ball;
-  a full Items pocket (Rare Candy, Metal Coat, King's Rock) refuses the withdrawal, and the run
-  stops on the bag's count.
+  a full Items pocket (Rare Candy, Metal Coat, King's Rock, Sun Stone, Moon Stone) refuses the
+  withdrawal, and the run stops on the bag's count.
 - On the Switch, 01-enter-code passed on console B on 2026-12-02 (`item=rare-candy`), and codes
   with the same exit and trigger have run there: it holds Luxury Balls, which no mart or map in
-  FireRed gives, and Rare Candies made there. Metal Coat's and King's Rock's Boxes 5-8 are not
-  typed or run on either yet.
+  FireRed gives, and Rare Candies made there. Metal Coat's, King's Rock's, Sun Stone's and Moon
+  Stone's Boxes 5-8 are not typed or run on either yet.
 - A second run for an item already in the item storage adds a second stack of it.
 
 ## How it works
