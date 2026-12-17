@@ -25,6 +25,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | [Roaming RNG](frlg/roaming_rng.md) | `frlg.roaming_rng` | mGBA, the Switch | Finds a shiny roaming legendary by timing the game's random numbers. |
 | [Roamer Catcher](frlg/roamer_catcher.md) | `frlg.roamer_catcher` | mGBA, the Switch | Trains a level 100 Haunter with Mean Look to catch a roaming legendary. |
 | [Gift RNG](frlg/gift_rng.md) | `frlg.gift_rng` | mGBA, the Switch | Claims a shiny gift Pokemon by timing the game's random numbers. |
+| [SID Finder](frlg/sid_finder.md) | `frlg.sid_finder` | the Switch | Starts a new game at a chosen RNG advance and lists the secret IDs it may have drawn. |
 | [Egg RNG](frlg/egg_rng.md) | `frlg.egg_rng` | mGBA, the Switch | Hatches a shiny Day Care egg on Four Island by timing the game's random numbers. |
 
 ### [Pokémon Legends: Z-A](plza/README.md)

@@ -652,3 +652,14 @@
   gamepilot.json_field
   gamepilot.frlg_rng
   gamepilot.frlg_actions))
+
+(test
+ (name test_sid_finder)
+ (modules test_sid_finder)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.run_options
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions))
