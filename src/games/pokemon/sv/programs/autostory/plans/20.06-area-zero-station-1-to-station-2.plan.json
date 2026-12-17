@@ -5,12 +5,12 @@
   "metadata": {
     "phase": "testing",
     "retries": 0,
-    "source": "the fork's direction (AutoStory segment 36, checkpoint 96's first steps)",
-    "notes": "Starts inside Research Station 1 before its lock's panel where 20.05-area-zero-station-1-lock ends. Backs out of the station, aligns to the lone tree, sets walking pitch, runs the scaled-plane goal walk (dodging wild Pok\u00e9mon, re-fixing from front-180\u00b0 landmarks before the final leg, and recovering after fled battles) to the left of the grey rock + red item beam under the first big tree, then verifies the overworld arrival pose against area-zero-rock-spot-ref-near.png."
+    "source": "area-zero-station-1-to-2-scaled.plane.json (2026-12-16 scaled Violet drive) and fork AutoStory segment 36 checkpoint 96",
+    "notes": "Starts inside Research Station 1 before its lock's panel where 20.05-area-zero-station-1-lock ends. Backs out of Station 1, aligns to the lone tree, sets walking pitch, runs the scaled-plane goal walk (dodging wild Pok\u00e9mon, ignoring high-flying birds, and re-centring via a quick 3-look forward landmark check before the big-tree gap) down to the rocky ramp foot (-60.0, 16.2), then homes visually onto Research Station 2's huts (Station_huts blue stripes) while dodging wild Pok\u00e9mon until Station 2's arrival cutscene dialog triggers."
   },
   "checkpoint": {
-    "id": "20.06-area-zero-station-1-to-rock-spot",
-    "title": "Area Zero: Research Station 1 to the big-tree rock spot",
+    "id": "20.06-area-zero-station-1-to-station-2",
+    "title": "Area Zero: Research Station 1 to Research Station 2 cutscene",
     "events": [
       {
         "id": "start",
@@ -33,7 +33,7 @@
       {
         "id": "door_load",
         "kind": "mash_button",
-        "why": "The door's loading screen takes about 6 s, longer than the overworld wait: L once (the camera reset, nothing on a loading screen), then a 9 s wait, as the fork waits before its wait_for_overworld.",
+        "why": "The door's loading screen takes about 6 s: L once then a 9 s wait before ensure_overworld.",
         "args": {
           "button": "L",
           "duration_ms": 200,
@@ -43,13 +43,13 @@
       {
         "id": "outside",
         "kind": "ensure_overworld",
-        "why": "The overworld outside the station once the door's fade is over.",
+        "why": "The overworld outside Research Station 1 once the door's fade is over.",
         "args": {}
       },
       {
         "id": "tree_right_of_middle",
         "kind": "align_camera",
-        "why": "The lone tree's trunk about 440 px right of the screen's middle: the walk passes it on its left, as the fork keeps it at x 0.7.",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle.",
         "args": {
           "template": "area-zero-station-1-lone-tree.png",
           "area": {
@@ -61,7 +61,7 @@
           "target_x": 1245,
           "tolerance_px": 40,
           "match": "ncc",
-          "min_score": 0.45
+          "min_score": 0.4
         }
       },
       {
@@ -79,9 +79,9 @@
         }
       },
       {
-        "id": "to_rock_spot",
+        "id": "to_ramp_foot",
         "kind": "walk",
-        "why": "Goal walk on area-zero-station-1-to-2-scaled through terrace-lawn, slab-low-end, past-slab, at-rim-boulder and big-tree-gap to the left of the grey rock and red item beam under the first big tree. Re-checks position via front-180\u00b0 landmarks before the final leg, dodges wild Pok\u00e9mon, recovers after fled battles, and stops cleanly on area-zero-rock-spot-ref-near.png.",
+        "why": "Goal walk on area-zero-station-1-to-2-scaled past the slab, rim boulder, mid-route 3-look landmark check before the big-tree gap, lawn before dirt, and rocky ramp down to the apron facing Research Station 2's huts (-60.0, 16.2).",
         "args": {
           "by": "on_foot",
           "wild": "flee_and_go",
@@ -96,10 +96,15 @@
               [-4.28, 11.4],
               [-9.46, 13.65],
               [-14.2, 15.2],
-              [-19.5, 16.5]
+              [-19.5, 18.2],
+              [-25.0, 20.0],
+              [-31.0, 20.5],
+              [-38.5, 19.3],
+              [-46.2, 16.8],
+              [-55.5, 17.2]
             ],
-            "to": [-23.3, 16.9],
-            "within": 1.0,
+            "to": [-60.0, 16.2],
+            "within": 2.0,
             "hazards": [
               {
                 "id": "slab",
@@ -247,76 +252,37 @@
                 "min_inliers": 15,
                 "scale": [0.3, 3.0]
               }
-            ],
-            "approach": {
-              "look": [
-                {
-                  "image": "area-zero-rock-spot-first-tree-approach.png",
-                  "min_inliers": 25,
-                  "scale": [0.8, 1.8],
-                  "yaw_deg": [-15, 15]
-                },
-                {
-                  "image": "area-zero-rock-spot-big-tree-frame.png",
-                  "min_inliers": 15,
-                  "scale": [1.25, 2.5],
-                  "yaw_deg": [-15, 15]
-                },
-                {
-                  "image": "area-zero-rock-spot-mid-frame.png",
-                  "min_inliers": 15,
-                  "scale": [0.85, 2.0],
-                  "yaw_deg": [-15, 15]
-                },
-                {
-                  "image": "area-zero-rock-spot-ref-near.png",
-                  "min_inliers": 20,
-                  "scale": [0.85, 1.5],
-                  "yaw_deg": [-12, 12]
-                }
-              ],
-              "keyframe": {
-                "references": [
-                  {
-                    "image": "area-zero-rock-spot-ref-near.png",
-                    "min_inliers": 22,
-                    "scale": [0.94, 1.05],
-                    "yaw_deg": [-25, 25]
-                  }
-                ],
-                "frames": 2
-              },
-              "walk_in_ms": 10000
-            }
+            ]
           }
         }
       },
       {
-        "id": "settle_at_rock_spot",
+        "id": "station_2_scene",
         "kind": "walk",
-        "why": "Brief 0.8 s settle with the battle watch on after stopping; shorter than 4.5 s so roaming Braviary do not ambush the standing player before rock_spot_pose (which also checks Overworld.shown).",
+        "why": "Across the flat apron visually homing onto Research Station 2's three white huts (Station_huts blue stripes kept centred at x=960) while dodging wild Pok\u00e9mon until Station 2's arrival cutscene dialog triggers.",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 0.0, 0.0, 0.0, 800]
+            [0.0, 1.0, 0.0, 0.0, 24000]
           ],
           "wild": "flee_and_go",
-          "no_dialog": true
-        }
-      },
-      {
-        "id": "rock_spot_pose",
-        "kind": "keyframe_pose",
-        "why": "Standing to the left of the grey rock and red item beam under the first big tree: verify ref-near holds in the overworld at scale 0.92..1.08 (rejects both stopping short and overshooting past the tree).",
-        "args": {
-          "references": [
-            {
-              "image": "area-zero-rock-spot-ref-near.png",
-              "min_inliers": 20,
-              "scale": [0.92, 1.08],
-              "yaw_deg": [-25, 25]
-            }
-          ]
+          "dodge_pokemon": true,
+          "follow": {
+            "template": "area-zero-station-huts.png",
+            "area": {
+              "x": 0,
+              "y": 0,
+              "w": 1920,
+              "h": 565
+            },
+            "target_x": 960,
+            "tolerance_px": 60,
+            "match": "ncc",
+            "min_score": 0.6
+          },
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0.0, 1.0]
         }
       }
     ]

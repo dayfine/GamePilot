@@ -263,7 +263,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 20.03-area-zero-warp-reset | Area Zero: past the river, off the cliff, reset by warp |
 | 20.04-area-zero-station-1 | Area Zero: river rocks to Research Station 1 |
 | 20.05-area-zero-station-1-lock | Area Zero: Research Station 1, its lock |
-| 20.06-area-zero-station-1-to-rock-spot | Area Zero: Research Station 1 to the big-tree rock spot |
+| 20.06-area-zero-station-1-to-station-2 | Area Zero: Research Station 1 to Research Station 2 cutscene |
 | 99.30-area-zero-station-2-sc-a1 | Area Zero probe (Scarlet): door to corner A at the low pitch, Pokémon dodging on, falls fail |
 | 99.30-area-zero-station-2-sc-rock-a | Area Zero probe (Scarlet): Station 1's door to the rock with the item beam under the big tree, low pitch, Pokémon dodging on every moving leg |
 | 99.31-area-zero-station-2-sc-rock-b | Area Zero probe (Scarlet): Station 1's door to the rock with the item beam, low pitch, legs alone (no Pokémon dodging), to compare each leg's end with the hand drive |
@@ -361,7 +361,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.98-area-zero-station-2-probe-j | Area Zero probe: the fork's line, past the boulder pair on its right, then 20 degrees left, two look-arounds on the run |
 | 99.99-area-zero-station-2-probe-k | Area Zero probe: probe J's line past the boulders, then the long left turn onto the slope below Station 1's terrace, glances on the run |
 
-<!-- plans: b6ace56a482a -->
+<!-- plans: c7ef4ab0a9a2 -->
 <!-- /generated -->
 
 ## When it stops

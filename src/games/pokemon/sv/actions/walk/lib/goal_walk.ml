@@ -156,6 +156,10 @@ let recheck_radius = 3.
 (* Heading spread accumulated over a battle-free walk before recheck. *)
 let recheck_heading_sd = 8.
 
+(* Mid-route 3-look forward recheck after ~27 s of running without a fix so
+   long routes (e.g. Station 1 -> Station 2) re-centre before narrow gaps. *)
+let mid_recheck_drift = 1.35
+
 let after_ran_out steps w target ~hold_ms at =
   let pose = ended_at w.pose target at in
   let away = R.distance (point_of pose) target in
@@ -174,7 +178,10 @@ let after_ran_out steps w target ~hold_ms at =
 
 let rec walk_to steps (g : R.t) (w : walk) = function
   | [ target ] when w.doubt && w.spent_ms > 0. ->
-      recheck steps g { w with doubt = false } target
+      recheck steps g { w with doubt = false } target []
+  | target :: (_ :: _ as rest)
+    when w.drift >= mid_recheck_drift && g.landmarks <> [] ->
+      recheck steps g { w with drift = 0. } target rest
   | [] -> Ok w
   | target :: rest ->
       let d = R.distance (point_of w.pose) target in
@@ -203,10 +210,11 @@ and straight steps g w target rest ~d =
       let w = if rest = [] then { w with doubt = false } else w in
       walk_to steps g w (target :: rest)
 
-and recheck steps g w target =
+and recheck steps g w target rest =
   let heading_prior =
     if w.battles = 0 then Some (w.pose.heading, recheck_heading_sd) else None
   in
+  let label = if rest = [] then "before final leg" else "mid-route" in
   match
     steps.fix_place ~heading_prior ~prior:(point_of w.pose)
       ~radius:recheck_radius
@@ -214,10 +222,9 @@ and recheck steps g w target =
   | Some f ->
       let pose = { x = f.x; y = f.y; heading = f.heading } in
       steps.log
-        (Printf.sprintf "goal walk: checked before final leg, (%.1f, %.1f)." f.x
-           f.y);
-      walk_to steps g { w with pose } [ target ]
-  | None -> walk_to steps g w [ target ]
+        (Printf.sprintf "goal walk: checked %s, (%.1f, %.1f)." label f.x f.y);
+      walk_to steps g { w with pose; drift = 0. } (target :: rest)
+  | None -> walk_to steps g w (target :: rest)
 
 (* Every walk checks its place before the final leg, battle or not: over a long
    dodging walk heading errors accumulate 1.5 to 3 s of drift, which a quick
