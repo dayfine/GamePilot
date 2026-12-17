@@ -11,11 +11,12 @@ type game_steps = {
   log : string -> unit;
 }
 
-let step_deg = 45.
-let steps_round = 8
+let step_deg = 30.
+let steps_round = 12
 let least_turn_deg = Sv_rules.Keyframe_steer.deadband_deg
 let max_look_yaw_deg = 32.
 let max_relooks = 2
+let recenter_pulses = 3
 
 (* A reading reaches the walk about 0.8 s after its frame (run 99.56-1), and a
    running walk stopped on it stood 1.6 s past the spot in the meadow sim. So
@@ -61,25 +62,36 @@ let not_reached steps (a : Sv_rules.Goal_route.approach) =
        "walked in %d ms in steps and the key frames never held (%s)."
        a.walk_in_ms (G.to_string a.gate))
 
-let rec walk_in steps (a : Sv_rules.Goal_route.approach) ~relooks ~left_ms =
+let rec walk_in steps (a : Sv_rules.Goal_route.approach) ~relooks ~pulses
+    ~left_ms =
   if gate_holds steps a then (
     steps.log
       (Printf.sprintf "goal approach: the gate holds standing, %d ms unwalked."
          left_ms);
     Ok ())
   else if left_ms <= 0 then Error (not_reached steps a)
-  else step_in steps a ~relooks ~left_ms
+  else (
+    if pulses > 0 && pulses mod recenter_pulses = 0 then
+      Option.iter
+        (fun turn ->
+          if Float.abs turn >= least_turn_deg then steps.turn ~deg:turn)
+        (read steps a);
+    step_in steps a ~relooks ~pulses ~left_ms)
 
-and step_in steps a ~relooks ~left_ms =
+and step_in steps a ~relooks ~pulses ~left_ms =
   let hold_ms = min pulse_ms left_ms in
   Result.bind (steps.walk_in ~hold_ms) (function
-    | Stepped -> walk_in steps a ~relooks ~left_ms:(left_ms - hold_ms)
+    | Stepped ->
+        walk_in steps a ~relooks ~pulses:(pulses + 1)
+          ~left_ms:(left_ms - hold_ms)
     | Fled when relooks > 0 ->
         steps.log
           "goal approach: wild battle during walk-in; looking for the spot \
            again.";
         look steps a ~relooks:(relooks - 1) ~left_ms 0
-    | Fled -> walk_in steps a ~relooks ~left_ms:(left_ms - hold_ms))
+    | Fled ->
+        walk_in steps a ~relooks ~pulses:(pulses + 1)
+          ~left_ms:(left_ms - hold_ms))
 
 and found steps a ~relooks ~left_ms i turn =
   steps.log
@@ -89,7 +101,7 @@ and found steps a ~relooks ~left_ms i turn =
        (float_of_int i *. step_deg)
        turn);
   if Float.abs turn >= least_turn_deg then steps.turn ~deg:turn;
-  walk_in steps a ~relooks ~left_ms
+  walk_in steps a ~relooks ~pulses:0 ~left_ms
 
 and not_found steps =
   steps.failed "approach_not_found"

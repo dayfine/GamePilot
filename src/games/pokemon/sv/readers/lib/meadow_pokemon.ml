@@ -7,19 +7,21 @@ let whole_frame =
     { left = 0.; top = 0.; width = 1.; height = 1. }
 
 (* OpenCV 8-bit HSV, 0xffHHSSVV (hue in half degrees). Herd: hue 16-28, a
-   Girafarig's yellow is 19-25. Venomoth: lavender/purple body hue 120-148,
-   S 35-185, V >= 135 (distinct from rocks S < 25, blue flowers H < 115, and
-   Scarlet's uniform H 4-10). Grass: hue 34-92, sunlit or in shade. *)
+   Girafarig's yellow is 19-25. Venomoth: lavender/violet wings and body
+   hue 114-148, S 30-190, V >= 115 (distinct from rocks S < 25 and Scarlet's
+   uniform H 4-10; filter 1 requires >= 300 px so tiny lilac flowers drop).
+   Grass: hue 34-92, sunlit or in shade. *)
 let herd = Switch.Find_probe.filter { min = 0xff10745b; max = 0xff1cffff }
-let venomoth = Switch.Find_probe.filter { min = 0xff782387; max = 0xff94b9ff }
+let venomoth = Switch.Find_probe.filter { min = 0xff721e73; max = 0xff94beff }
 let grass = Switch.Find_probe.filter { min = 0xff22371e; max = 0xff5cffff }
 let min_area = 100.
+let min_side = 14.
 let ring_px = 12.
 
 let probes ~picture =
   Switch.Find_probe.probe ~picture ~id:probe_id whole_frame
-    (Wire.Blob_find.params ~hsv:true ~ground:([ grass ], ring_px)
-       ~filters:[ herd; venomoth ] ~min_area ())
+    (Wire.Blob_find.params ~hsv:true ~min_size:(min_side, min_side)
+       ~ground:([ grass ], ring_px) ~filters:[ herd; venomoth ] ~min_area ())
 
 (* A Pokémon beside the player has the player, not grass, on one side of its
    box. *)
@@ -76,9 +78,15 @@ let on_ground (b : Wire.Blob_find.blob) =
   && (not (is_name_bar_dot b))
   && not (is_dialog_mark b)
 
+let venomoth_min_area = 300.
+
+let big_enough (b : Wire.Blob_find.blob) =
+  b.filter = 0 || b.fill *. b.w *. b.h >= venomoth_min_area
+
 let is_pokemon (b : Wire.Blob_find.blob) =
   b.h > 0.
   && b.w /. b.h < max_aspect
+  && big_enough b
   && Option.fold ~none:false ~some:(fun g -> g >= min_grass) b.ground
   && on_ground b
 

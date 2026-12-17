@@ -28,20 +28,21 @@ let min_area = 40.
 
 (* The outline is 4 to 6 pixels wide. *)
 let ring_px = 6.
+let min_width = 7.
+let min_height = 27.
+let max_width = 80.
+let max_height = 200.
 
 let probes ~picture =
   Switch.Find_probe.probe ~picture ~id:probe_id whole_frame
-    (Wire.Blob_find.params ~hsv:true ~ground:([ white ], ring_px)
+    (Wire.Blob_find.params ~hsv:true ~min_size:(min_width, min_height)
+       ~max_size:(max_width, max_height) ~ground:([ white ], ring_px)
        ~filters:[ mark_colour ] ~min_area ())
 
 (* The bar is 3.3 to 3.7 times as tall as wide; the player's red pack and
    jacket read as wider or ragged shapes. *)
 let min_aspect = 2.2
 let max_aspect = 6.5
-
-(* The farthest bar seen is 8 pixels by 31. *)
-let min_width = 7.
-let min_height = 27.
 
 (* Over the test frames and their colour shifts a bar fills 0.65 of its box or
    more with a ring 0.58 white or more. What comes nearest without being one

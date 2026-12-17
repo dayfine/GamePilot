@@ -41,13 +41,16 @@ let check steps (gate : G.t) =
 (* A reading comes every 200 ms; wait a little longer for the next. *)
 let reading_wait_ms = 300
 
+let overworld_hits (w : Keyframe_watch.watch) m =
+  if Sv_readers.Overworld.shown m then w.read m else None
+
 let differs (w : Keyframe_watch.watch) last m =
-  match w.read m with Some hits -> Some hits <> last | None -> false
+  match overworld_hits w m with Some hits -> Some hits <> last | None -> false
 
 let live_read (w : Keyframe_watch.watch) () =
-  let last = Option.bind (Effects.read ()) w.read in
+  let last = Option.bind (Effects.read ()) (overworld_hits w) in
   match Effects.await ~timeout_ms:reading_wait_ms (differs w last) with
-  | Holds m -> w.read m
+  | Holds m -> overworld_hits w m
   | Timeout -> last
 
 let live_steps ~log w =
@@ -63,4 +66,6 @@ let live ~log gate =
   | Error detail ->
       Error (Engine_run.Failure.cause "missing_landmark_asset" detail)
   | Ok w ->
-      Effects.with_probes w.probes (fun () -> check (live_steps ~log w) gate)
+      let full : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+      let probes = w.probes @ Sv_readers.Overworld.probes ~picture:full in
+      Effects.with_probes probes (fun () -> check (live_steps ~log w) gate)
