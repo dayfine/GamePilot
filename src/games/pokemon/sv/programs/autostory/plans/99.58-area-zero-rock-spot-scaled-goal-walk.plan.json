@@ -251,6 +251,12 @@
             "approach": {
               "look": [
                 {
+                  "image": "area-zero-rock-spot-first-tree-approach.png",
+                  "min_inliers": 25,
+                  "scale": [0.8, 1.8],
+                  "yaw_deg": [-15, 15]
+                },
+                {
                   "image": "area-zero-rock-spot-big-tree-frame.png",
                   "min_inliers": 15,
                   "scale": [1.25, 2.5],
