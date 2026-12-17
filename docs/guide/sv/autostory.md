@@ -292,6 +292,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.56-area-zero-rock-spot-keyframe-steer | Area Zero probe (Scarlet): 99.55's walk to the rock spot, its heading kept on the hand drive's waypoint key frames |
 | 99.57-area-zero-rock-spot-goal-walk | Area Zero probe (Scarlet): the walk to the rock spot steered to its point on the plane, its place fixed from landmarks after a battle |
 | 99.58-area-zero-rock-spot-scaled-goal-walk | Area Zero probe (Scarlet): 99.57's goal walk to the rock spot on the scaled plane (bearings x1.15), its place fixed from landmarks after a battle |
+| 99.60-area-zero-station-1-to-2-goal-walk | Area Zero: Research Station 1 to Research Station 2 (goal walk) |
 | 99.60-area-zero-station-2-replay-a | Area Zero probe: the Station 2 hand drive replayed in legs from Station 1's door to Station 2's scene |
 | 99.61-area-zero-station-2-route-a | Area Zero route probe A: probe K to the ramp below Station 1, then right of the big tree on the lower lawn, a wide sweep on the run, and on |
 | 99.62-area-zero-station-2-pins-a | Area Zero probe: at the lone tree, stepped right turn to find the second tree's bearing |
@@ -360,7 +361,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.98-area-zero-station-2-probe-j | Area Zero probe: the fork's line, past the boulder pair on its right, then 20 degrees left, two look-arounds on the run |
 | 99.99-area-zero-station-2-probe-k | Area Zero probe: probe J's line past the boulders, then the long left turn onto the slope below Station 1's terrace, glances on the run |
 
-<!-- plans: 3dca5d1f97cf -->
+<!-- plans: 0064b2fe15eb -->
 <!-- /generated -->
 
 ## When it stops

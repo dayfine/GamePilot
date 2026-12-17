@@ -31,7 +31,7 @@ let unexpected_dialog (s : Dodge_sticks.game_steps) =
 
 (* The dodge's steps, a fled battle recorded and ended at once: the goal walk
    fixes its place before it goes on. *)
-let straight_steps steps ~name ~by ~until ~wild ?keyframe ended =
+let straight_steps steps ~name ~by ~until ~wild ~no_dialog ?keyframe ended =
   let s = W.dodge_sticks_steps steps ?keyframe ~name ~by ~until ~wild () in
   let start = steps.now () in
   let check () =
@@ -40,7 +40,10 @@ let straight_steps steps ~name ~by ~until ~wild ?keyframe ended =
     | Ok Map_walk.Battle_over ->
         ended := Goal_walk.Fled { ran_ms = at -. start };
         Ok Map_walk.Battle_started
-    | Ok Talk_started -> Error (unexpected_dialog s)
+    | Ok Talk_started when no_dialog -> Error (unexpected_dialog s)
+    | Ok Talk_started ->
+        ended := Stopped;
+        Ok Map_walk.Talk_started
     | Ok Battle_started ->
         ended := Stopped;
         Ok Map_walk.Battle_started
@@ -48,7 +51,8 @@ let straight_steps steps ~name ~by ~until ~wild ?keyframe ended =
   in
   { s with check_interrupt = check }
 
-let run_straight steps ~name ~by ~until ~wild (c : Goal_walk.straight) =
+let run_straight steps ~name ~by ~until ~wild ~no_dialog
+    (c : Goal_walk.straight) =
   let ended = ref (Goal_walk.Ran_out None) in
   let keyframe_hit = ref false in
   Result.map
@@ -57,7 +61,8 @@ let run_straight steps ~name ~by ~until ~wild (c : Goal_walk.straight) =
       else
         match !ended with Goal_walk.Ran_out _ -> Goal_walk.Ran_out at | e -> e)
     (Dodge_sticks.play_reckoned
-       (straight_steps steps ~name ~by ~until ~wild ?keyframe:c.stop_gate ended)
+       (straight_steps steps ~name ~by ~until ~wild ~no_dialog
+          ?keyframe:c.stop_gate ended)
        ~gap:true ?keyframe:c.stop_gate ~require_keyframe:false ~keyframe_hit
        ~hazards:c.hazards ~goal_side:c.goal_side
        [ forward c.hold_ms ])
@@ -165,7 +170,7 @@ let advance_pose (cur : Goal_walk.pose) ~hold_ms = function
       { cur with x = cur.x +. (s *. sin h); y = cur.y +. (s *. cos h) }
   | Goal_walk.Fled _ | Goal_walk.Stopped -> cur
 
-let approach_walk_in steps ~name ~by ~until ~wild (g : R.t)
+let approach_walk_in steps ~name ~by ~until ~wild ~no_dialog (g : R.t)
     (pose : Goal_walk.pose ref) ~fled ~hold_ms =
   if !fled then (
     fled := false;
@@ -182,11 +187,11 @@ let approach_walk_in steps ~name ~by ~until ~wild (g : R.t)
         match ended with
         | Goal_walk.Fled _ -> Goal_approach.Fled
         | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Goal_approach.Stepped)
-      (run_straight steps ~name ~by ~until ~wild
+      (run_straight steps ~name ~by ~until ~wild ~no_dialog
          { hold_ms; hazards; goal_side = 0.; stop_gate = None })
 
-let run_approach steps ~name ~by ~until ~wild (g : R.t) (a : R.approach)
-    (p : Goal_walk.pose) =
+let run_approach steps ~name ~by ~until ~wild ~no_dialog (g : R.t)
+    (a : R.approach) (p : Goal_walk.pose) =
   let pose = ref p in
   let fled = ref false in
   let turn ~deg =
@@ -205,29 +210,32 @@ let run_approach steps ~name ~by ~until ~wild (g : R.t) (a : R.approach)
         overworld_gate_hits ~fled steps ~name ~by ~wild
           { a.gate with frames = 1 };
       turn;
-      walk_in = approach_walk_in steps ~name ~by ~until ~wild g pose ~fled;
+      walk_in =
+        approach_walk_in steps ~name ~by ~until ~wild ~no_dialog g pose ~fled;
       failed = W.failed ~name;
       log = W.log steps ~name;
     }
   in
   Goal_approach.run s a
 
-let approach steps ~name ~by ~until ~wild (g : R.t) (p : Goal_walk.pose) =
+let approach steps ~name ~by ~until ~wild ~no_dialog (g : R.t)
+    (p : Goal_walk.pose) =
   match g.approach with
   | None -> Ok ()
-  | Some a -> run_approach steps ~name ~by ~until ~wild g a p
+  | Some a -> run_approach steps ~name ~by ~until ~wild ~no_dialog g a p
 
-let make steps ~name ~by ~until ~wild g : Goal_walk.game_steps =
+let make steps ~name ~by ~until ~wild ~no_dialog g : Goal_walk.game_steps =
   {
     turn_camera = turn_camera steps;
-    run_straight = run_straight steps ~name ~by ~until ~wild;
+    run_straight = run_straight steps ~name ~by ~until ~wild ~no_dialog;
     fix_place = fix_place steps ~name ~by ~wild g;
-    approach = approach steps ~name ~by ~until ~wild g;
+    approach = approach steps ~name ~by ~until ~wild ~no_dialog g;
     failed = W.failed ~name;
     log = W.log steps ~name;
   }
 
-let play steps ~name ~by ~until ~wild = function
+let play steps ~name ~by ~until ~wild ~no_dialog = function
   | None -> Ok ()
   | Some g ->
-      Result.map ignore (Goal_walk.run (make steps ~name ~by ~until ~wild g) g)
+      Result.map ignore
+        (Goal_walk.run (make steps ~name ~by ~until ~wild ~no_dialog g) g)

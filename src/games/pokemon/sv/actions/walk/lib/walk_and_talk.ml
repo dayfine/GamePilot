@@ -206,7 +206,8 @@ let play_path steps ~name
         ~name ~by waypoints
   | Walk.Sticks moves -> play_sticks steps ~name moves
   | Walk.Timed_sticks _ when Option.is_some w.goal ->
-      Goal_walk_steps.play steps ~name ~by ~until ~wild w.goal
+      Goal_walk_steps.play steps ~name ~by ~until ~wild ~no_dialog:w.no_dialog
+        w.goal
   | Walk.Timed_sticks moves ->
       Timed_sticks_walk.play steps ~name ~by ~until ~wild ~dodge_pokemon ~lanes
         ~rim ~no_dialog:w.no_dialog ?follow ?arrive_x_px:w.arrive_x_px

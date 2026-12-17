@@ -1,0 +1,261 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "area-zero-station-1-to-2-scaled.plane.json (2026-12-16 scaled Violet drive) and fork AutoStory segment 36 checkpoint 96",
+    "notes": "Full non-stop goal walk from Research Station 1 to Research Station 2's arrival cutscene dialog (no stop at the rock spot). Exits Station 1, aligns on the lone tree, sets walking pitch, dodges wild Pok\u00e9mon (ignoring high-flying birds), follows the scaled-plane waypoints past the slab, rim boulder, big tree, dirt trail, and rocky ramp directly to station-2-scene (-72.1, 14.9) until the Station 2 cutscene dialog triggers."
+  },
+  "checkpoint": {
+    "id": "99.60-area-zero-station-1-to-2-goal-walk",
+    "title": "Area Zero: Research Station 1 to Research Station 2 (goal walk)",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind, as the fork holds the stick back 3.2 s.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, -1.0, 0.0, 0.0, 3200]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s: L once then a 9 s wait before ensure_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside Research Station 1 once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "The lone tree's trunk about 440 px right of the screen's middle.",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.4
+        }
+      },
+      {
+        "id": "pitch_low",
+        "kind": "walk",
+        "why": "Standing: camera to its top, then down 580 ms, so the horizon sits in the top fifth and the ground ahead fills the view.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, 0.0, 1.0, 1500],
+            [0.0, 0.0, 0.0, -1.0, 580]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "to_station_2",
+        "kind": "walk",
+        "why": "Non-stop goal walk on area-zero-station-1-to-2-scaled past the slab, rim boulder, big tree gap, lawn before dirt, and rocky ramp directly into Research Station 2's arrival cutscene dialog.",
+        "args": {
+          "by": "on_foot",
+          "wild": "flee_and_go",
+          "dodge_pokemon": true,
+          "end": "dialog_race",
+          "goal": {
+            "plane": "area-zero-station-1-to-2-scaled",
+            "from": [0, 0],
+            "from_heading": 0,
+            "via": [
+              [-1.71, 8.53],
+              [-4.28, 11.4],
+              [-9.46, 13.65],
+              [-14.2, 15.2],
+              [-19.5, 18.8],
+              [-25.0, 20.8],
+              [-31.0, 21.0],
+              [-38.5, 19.3],
+              [-46.2, 16.6],
+              [-56.1, 17.4]
+            ],
+            "to": [-72.1, 14.9],
+            "within": 2.0,
+            "hazards": [
+              {
+                "id": "slab",
+                "kind": "rock",
+                "points": [
+                  [-1.03, 8.96],
+                  [-5.59, 13.54],
+                  [-9.25, 15.44],
+                  [-6.52, 17.88],
+                  [0.33, 13.58],
+                  [-1.03, 8.96]
+                ]
+              },
+              {
+                "id": "chasm-rim",
+                "kind": "drop",
+                "points": [
+                  [-10.9, 9.82],
+                  [-15.02, 11.96],
+                  [-19.52, 14.01],
+                  [-25.15, 14.68],
+                  [-28.0, 15.58],
+                  [-33.76, 14.06],
+                  [-42.81, 8.68]
+                ]
+              },
+              {
+                "id": "big-tree-ledge",
+                "kind": "rock",
+                "points": [
+                  [-26.28, 14.94],
+                  [-24.64, 14.88],
+                  [-23.4, 16.6],
+                  [-25.34, 17.71],
+                  [-26.28, 14.94]
+                ]
+              },
+              {
+                "id": "boulder-pile-rocks",
+                "kind": "rock",
+                "points": [
+                  [-26.5, 22.27],
+                  [-22.46, 23.03],
+                  [-23.2, 27.0],
+                  [-27.36, 26.18],
+                  [-26.5, 22.27]
+                ]
+              },
+              {
+                "id": "cliff-foot",
+                "kind": "wall",
+                "points": [
+                  [-4.76, 20.15],
+                  [-10.42, 22.2],
+                  [-18.02, 25.9],
+                  [-24.92, 28.36],
+                  [-32.33, 25.22],
+                  [-40.12, 22.81],
+                  [-47.62, 20.92]
+                ]
+              },
+              {
+                "id": "station-2-cliff",
+                "kind": "wall",
+                "points": [
+                  [-81.01, 3.16],
+                  [-83.36, 10.82],
+                  [-84.98, 19.69]
+                ]
+              }
+            ],
+            "landmarks": [
+              {
+                "id": "big-tree",
+                "at": [-24.46, 16.94],
+                "error": 0.8,
+                "at_deg": -5.6,
+                "range_s": 17.3,
+                "range_sd": 2.7,
+                "image": "area-zero-big-tree-frame.png",
+                "min_inliers": 40,
+                "scale": [0.3, 3.0]
+              },
+              {
+                "id": "ledge-tree",
+                "at": [-45.2, 19.06],
+                "error": 6.0,
+                "at_deg": 9.9,
+                "range_s": 37.8,
+                "range_sd": 3.8,
+                "image": "area-zero-ledge-tree-frame-near.png",
+                "min_inliers": 12,
+                "scale": [0.3, 3.0]
+              },
+              {
+                "id": "ledge-tree",
+                "at": [-45.2, 19.06],
+                "error": 6.0,
+                "at_deg": -11.9,
+                "range_s": 40.8,
+                "range_sd": 4.0,
+                "image": "area-zero-ledge-tree-frame-far.png",
+                "min_inliers": 12,
+                "scale": [0.3, 3.0]
+              },
+              {
+                "id": "stone-arch",
+                "at": [-65.77, 7.1],
+                "error": 5.9,
+                "at_deg": -31.7,
+                "range_s": 51.7,
+                "range_sd": 2.1,
+                "image": "area-zero-stone-arch-frame.png",
+                "min_inliers": 12,
+                "scale": [0.3, 3.0]
+              },
+              {
+                "id": "south-waterfall",
+                "at": [-38.3, -17.5],
+                "error": 5.0,
+                "at_deg": 14.3,
+                "range_s": 42.5,
+                "range_sd": 3.4,
+                "image": "area-zero-south-waterfall-frame.png",
+                "min_inliers": 15,
+                "scale": [0.3, 3.0]
+              },
+              {
+                "id": "rock-spot-big-tree",
+                "at": [-25.99, 19.2],
+                "error": 1.0,
+                "at_deg": -0.5,
+                "image": "area-zero-rock-spot-big-tree-frame.png",
+                "min_inliers": 15,
+                "scale": [0.3, 3.0]
+              },
+              {
+                "id": "north-cliff",
+                "at": [-35.0, 42.0],
+                "error": 4.0,
+                "at_deg": -4.6,
+                "range_s": 24.8,
+                "range_sd": 2.7,
+                "image": "area-zero-north-cliff-frame.png",
+                "min_inliers": 15,
+                "scale": [0.3, 3.0]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

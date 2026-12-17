@@ -9,10 +9,12 @@ val make :
   by:Sv_rules.Walk_args.travel ->
   until:Sv_rules.Walk_args.until option ->
   wild:Sv_rules.Walk_args.wild ->
+  no_dialog:bool ->
   Sv_rules.Goal_route.t ->
   Goal_walk.game_steps
-(** The steps of a walk to the route's goal; a dialog that cuts a straight (on
-    open ground, a fall's warp back) fails it, [unexpected_dialog]. *)
+(** The steps of a walk to the route's goal; when [no_dialog] is true, a dialog
+    cutting a straight fails it ([unexpected_dialog]), otherwise it stops the
+    walk cleanly (e.g. a destination cutscene). *)
 
 val play :
   Walk_and_talk_steps.game_steps ->
@@ -20,6 +22,7 @@ val play :
   by:Sv_rules.Walk_args.travel ->
   until:Sv_rules.Walk_args.until option ->
   wild:Sv_rules.Walk_args.wild ->
+  no_dialog:bool ->
   Sv_rules.Goal_route.t option ->
   (unit, Engine_run.Failure.cause) result
 (** {!Goal_walk.run} on {!make}'s steps; nothing with no goal. *)
