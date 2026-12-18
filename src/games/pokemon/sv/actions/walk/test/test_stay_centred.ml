@@ -99,6 +99,8 @@ let fake_console ?(overworld = fun _ -> true) corridor =
       read_lead_fainted = unexpected "lead card read";
       last_flee = (fun () -> None);
       record_flee = ignore;
+      minimap_unlocked = (fun () -> false);
+      record_minimap_unlocked = ignore;
       submit;
       queue = submit;
       wait_until = ignore;

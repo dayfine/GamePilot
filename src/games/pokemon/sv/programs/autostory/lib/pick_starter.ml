@@ -113,6 +113,8 @@ let turn_steps steps : Camera_turn.game_steps =
     submit = steps.submit;
     unlock_minimap =
       (fun () -> Overworld_menu.unlock_minimap (menu_steps steps));
+    minimap_unlocked = (fun () -> false);
+    record_minimap_unlocked = ignore;
     log = steps.log;
   }
 

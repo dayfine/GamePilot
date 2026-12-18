@@ -5,6 +5,8 @@ type game_steps = {
   read_north_by_map : unit -> float option;
   submit : Sv_actions.Story_input.submit;
   unlock_minimap : unit -> (unit, Failure.cause) result;
+  minimap_unlocked : unit -> bool;
+  record_minimap_unlocked : unit -> unit;
   log : string -> unit;
 }
 
@@ -92,9 +94,14 @@ let keep_heading ~log ~prev ~heading_deg (e : Failure.cause) =
 
 let log steps line = steps.log ("SV camera turn: " ^ line)
 
+(* A locked minimap always shows its N straight up, and nothing but
+   [unlock_minimap] clicks the stick that locks it: an N read off north proves
+   it unlocked for the rest of the run. *)
 let rec read_north_retry steps left =
   match steps.read_north () with
-  | Some d -> Some d
+  | Some d ->
+      if not (pointing_north d) then steps.record_minimap_unlocked ();
+      Some d
   | None when left > 1 -> read_north_retry steps (left - 1)
   | None -> None
 
@@ -258,7 +265,7 @@ and unlock_if_locked steps target ~push =
   let result =
     if definitely_locked steps then (
       log steps "minimap locked: unlocking it.";
-      steps.unlock_minimap ())
+      Result.map steps.record_minimap_unlocked (steps.unlock_minimap ()))
     else Ok ()
   in
   Result.bind result (fun () ->
@@ -268,7 +275,9 @@ and unlock_if_locked steps target ~push =
 let face steps ~heading_deg =
   turn steps
     (north_angle_of_heading heading_deg)
-    ~push:coarse ~n:0 ~unlocked:false ~last:None ~hidden:0 ~by_map:false
+    ~push:coarse ~n:0
+    ~unlocked:(steps.minimap_unlocked ())
+    ~last:None ~hidden:0 ~by_map:false
 
 let recenter_timing = { hold_ms = 160; release_ms = 800 }
 

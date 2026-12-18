@@ -55,6 +55,8 @@ type game_steps = {
   read_lead_fainted : unit -> bool option;
   last_flee : unit -> float option;
   record_flee : float -> unit;
+  minimap_unlocked : unit -> bool;
+  record_minimap_unlocked : unit -> unit;
   submit : Wire.command list -> unit;
   queue : Wire.command list -> unit;
   wait_until : float -> unit;
@@ -116,6 +118,8 @@ let turn_steps steps ~name : Camera_turn.game_steps =
     submit = steps.submit;
     unlock_minimap =
       (fun () -> Overworld_menu.unlock_minimap (menu_steps steps ~name));
+    minimap_unlocked = steps.minimap_unlocked;
+    record_minimap_unlocked = steps.record_minimap_unlocked;
     log = steps.log;
   }
 
