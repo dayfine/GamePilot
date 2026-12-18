@@ -34,8 +34,9 @@ Live, not lockstep (a capture card cannot be paused): a capture thread reads fra
 rate, stamps each with a `seq` and the daemon clock, and pushes it into a bounded ring; the server
 thread probes each frame from the ring and hands timed key segments to the controller when they are
 due. A full ring drops its oldest frame, which the server counts as a gap. `--replay` plays a recorded
-video at its own frame rate; `--capture` opens a capture card through OpenCV (by index; 1920x1080 at
-60 fps requested). `--viewport` says where the game picture sits (`src/viewport.h`). `nso-gba`, the
+video at its own frame rate; `--capture` opens a capture card through OpenCV (by index, or a path such as
+`/dev/video0`; 1920x1080 at 60 fps requested, in `MJPG` on Linux unless `--capture-fourcc` names
+another format, e.g. `YUYV`). `--capture-check` skips black frames for up to 5 s before it saves one. `--viewport` says where the game picture sits (`src/viewport.h`). `nso-gba`, the
 default, is the GBA picture in the Switch's GBA app (`nso_gba_viewport()`, FRLG), checked on the
 lab's captures. `native` is a full-screen Switch game (`native_switch_viewport()`): the whole frame,
 in 1920x1080 game pixels, so a probe box is a fraction of the frame as the fork's `ImageFloatBox` is

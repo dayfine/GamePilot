@@ -114,6 +114,9 @@ FlagMatch parse_backend_flag(FlagArgs& args, Flags& flags) {
   if (arg == "--capture") {
     return take_string(args, flags.capture);
   }
+  if (arg == "--capture-fourcc") {
+    return take_string(args, flags.capture_fourcc);
+  }
   if (arg == "--serial") {
     return take_string(args, flags.serial);
   }
@@ -405,6 +408,11 @@ bool validate_view(Flags& flags) {
 }
 
 bool validate_switch(const Flags& flags) {
+  constexpr std::size_t kFourccLength = 4;
+  if (!flags.capture_fourcc.empty() &&
+      (flags.capture_fourcc.size() != kFourccLength || flags.capture.empty())) {
+    return false;
+  }
   if (flags.board_check) {
     return flags.capture.empty() && flags.replay.empty();
   }

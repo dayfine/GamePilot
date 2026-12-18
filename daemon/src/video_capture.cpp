@@ -149,9 +149,10 @@ std::string effective_capture_fourcc(const std::string& configured_fourcc,
 }
 
 bool read_warmup_frame(FrameSource& source, const Clock& clock, cv::Mat& frame,
-                       int max_frames, double timeout_ms) {
+                       int max_frames, double timeout_ms, int* black_frames) {
   const double start_ms = clock.now_ms();
   bool got_frame = false;
+  int blacks = 0;
   for (int i = 0; i < max_frames; i++) {
     cv::Mat candidate;
     if (!source.read(candidate) || candidate.empty()) {
@@ -160,11 +161,15 @@ bool read_warmup_frame(FrameSource& source, const Clock& clock, cv::Mat& frame,
     frame = std::move(candidate);
     got_frame = true;
     if (!is_black_frame(frame)) {
-      return true;
+      break;
     }
+    blacks++;
     if (clock.now_ms() - start_ms >= timeout_ms) {
       break;
     }
+  }
+  if (black_frames != nullptr) {
+    *black_frames = blacks;
   }
   return got_frame;
 }

@@ -68,6 +68,8 @@ int usage() {
       "[--set-controller-mode]\n"
       "       gamepilot_daemon --backend switch (--capture DEVICE | --replay "
       "VIDEO) --capture-check PNG\n"
+      "       either --capture with [--capture-fourcc MJPG|YUYV|...] "
+      "(default: the card's; MJPG on Linux)\n"
       "       either with [--watch-port 47901] [--listen 127.0.0.1] "
       "[--watch-token T]\n"
       "         [--registry DIR] [--checkpoint ID] [--run-folder DIR] "
@@ -196,20 +198,27 @@ int run_capture_check(const Flags& flags) {
   // With --replay, the video's first frame: a dry run of the check.
   const std::unique_ptr<gamepilot::FrameSource> source =
       flags.replay.empty()
-          ? gamepilot::open_capture_card({.device = flags.capture})
+          ? gamepilot::open_capture_card(
+                {.device = flags.capture, .fourcc = flags.capture_fourcc})
           : gamepilot::open_video_replay(flags.replay, clock);
   const std::string& from =
       flags.replay.empty() ? flags.capture : flags.replay;
   cv::Mat frame;
-  if (!gamepilot::read_warmup_frame(*source, clock, frame)) {
+  int black_frames = 0;
+  if (!gamepilot::read_warmup_frame(*source, clock, frame,
+                                    gamepilot::kWarmupMaxFrames,
+                                    gamepilot::kWarmupTimeoutMs,
+                                    &black_frames)) {
     std::fprintf(stderr, "daemon: no frame from %s\n", from.c_str());
     return 1;
   }
   gamepilot::save_png(flags.capture_check, frame);
   const gamepilot::GeometryCheck check = gamepilot::check_geometry(
       frame, flags.switch_options.viewport.picture);
-  std::fprintf(stderr, "daemon: %dx%d at %.2f fps, saved %s; %s\n",
-               frame.cols, frame.rows, source->frame_rate(),
+  std::fprintf(stderr,
+               "daemon: %dx%d at %.2f fps after %d black frames, saved %s; "
+               "%s\n",
+               frame.cols, frame.rows, source->frame_rate(), black_frames,
                flags.capture_check.c_str(), gamepilot::describe(check).c_str());
   return check.ok ? 0 : 1;
 }
@@ -219,7 +228,8 @@ int serve_switch(const Flags& flags, const gamepilot::Clock& clock,
                  gamepilot::BoardSession& session, const char* inputs) {
   std::unique_ptr<gamepilot::FrameSource> source =
       flags.replay.empty()
-          ? gamepilot::open_capture_card({.device = flags.capture})
+          ? gamepilot::open_capture_card(
+                {.device = flags.capture, .fourcc = flags.capture_fourcc})
           : gamepilot::open_video_replay(flags.replay, clock);
   gamepilot::SwitchBackend backend(std::move(source), session, clock,
                                    flags.switch_options);
