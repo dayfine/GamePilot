@@ -1,4 +1,5 @@
-(* The HOME reader on console B's captures (images/, 2026-11-24 and 25), and
+(* The HOME reader, the close-game popup, the online check, the system error
+   and the launch's black on console B's captures (images/, 2026-11-24 and 25, 2026-12-18), and
    on each capture with its colors shifted as another capture card might show
    them (fixtures/switch.shifted.probes.jsonl, regen_fixture.sh: brightness
    times 0.9 and 1.1, one channel plus or minus 12, 10% toward mid-grey),
@@ -11,17 +12,28 @@ let fixtures = Image_probe_fixtures.read_image_probes "switch.probes.jsonl"
 let shifted =
   Image_probe_fixtures.read_image_probes "switch.shifted.probes.jsonl"
 
+(* Behind the online check, HOME reads lit on the capture and not HOME on
+   some brighter copies: a dialog is read instead. *)
 let text probes =
   let m : Wire.frame = { seq = 1; t_ms = 0.; probes } in
   String.concat ""
     [
-      Home_screen.to_string (Home_screen.read m);
+      (if Check_online.shown m then "the online check over HOME"
+       else if System_error_dialog.shown m then "a system error over HOME"
+       else Home_screen.to_string (Home_screen.read m));
       (if Home_screen.black m then ", black" else "");
       (if Close_game_popup.shown m then ", the close-game popup" else "");
       (if Black_screen.shown m then ", the launch's black" else "");
     ]
 
-let read name () = text (List.assoc ("./" ^ name ^ ".png") fixtures)
+let probes_of name = List.assoc ("./" ^ name ^ ".png") fixtures
+let read name () = text (probes_of name)
+
+(* The HOME reader alone, on a capture. *)
+let home_read name () =
+  let m : Wire.frame = { seq = 1; t_ms = 0.; probes = probes_of name } in
+  Home_screen.to_string (Home_screen.read m)
+
 let shifted_cases = Image_probe_fixtures.shifted_cases ~fixtures ~shifted text
 
 let case name input expectation : Table_test.case =
@@ -122,5 +134,20 @@ let () =
        case "FireRed's load menu" "firered-load-menu" "not HOME";
        case "X on FireRed's tile: the close-software popup"
          "home-close-software-popup" "not HOME, the close-game popup";
+       case "FireRed running, back on HOME: its Playing badge"
+         "home-firered-playing" "HOME (cursor on tile 0, the game's tile 0)";
+       case "a launch's online license check: its dialog over a dimmed HOME"
+         "home-online-license-check" "the online check over HOME";
+       case "the online license check, its spinner turned"
+         "home-online-license-check-spinner-on" "the online check over HOME";
+       case "a server communication error (2137-8028), Close highlighted"
+         "home-system-error-2137-8028" "a system error over HOME";
+       {
+         name =
+           "the HOME reader alone behind the online check: HOME, its cursor \
+            hidden (an A there hits the dialog's Cancel)";
+         input = home_read "home-online-license-check";
+         expectation = "HOME (cursor on tile none, the game's tile none)";
+       };
      ]
     @ shifted_cases @ viewport_cases)
