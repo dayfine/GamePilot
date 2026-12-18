@@ -1,0 +1,150 @@
+{
+  "about": "Auto-placed Area Zero spawns along 10Hz Section 6 driven corridor.",
+  "notice": {
+    "range": 2.0,
+    "half_cone": 40,
+    "around": 1.0,
+    "charge_ms": 1500
+  },
+  "groups": {
+    "friends": [
+      {
+        "name": "nemona",
+        "kind": "companion",
+        "at": [
+          -0.9,
+          1.0
+        ],
+        "follow": {
+          "ahead": 1.2,
+          "side": -1.0
+        }
+      },
+      {
+        "name": "arven",
+        "kind": "companion",
+        "at": [
+          1.4,
+          1.4
+        ],
+        "follow": {
+          "ahead": 1.5,
+          "side": 1.3
+        }
+      }
+    ],
+    "early-spawns": [
+      {
+        "name": "early-herd",
+        "kind": "herd",
+        "at": [
+          -4.22,
+          20.66
+        ],
+        "facing": 171.8,
+        "notice": {}
+      },
+      {
+        "name": "early-pale",
+        "kind": "pale",
+        "at": [
+          -9.64,
+          26.57
+        ],
+        "curious": {
+          "within": 2.2,
+          "ask_ms": 900,
+          "home_speed": 0.7,
+          "home_ms": 1800
+        }
+      }
+    ],
+    "mid-spawns": [
+      {
+        "name": "mid-herd-1",
+        "kind": "herd",
+        "at": [
+          -10.97,
+          48.75
+        ],
+        "facing": 230.3,
+        "notice": {}
+      },
+      {
+        "name": "mid-herd-2",
+        "kind": "herd",
+        "at": [
+          -4.1,
+          54.39
+        ],
+        "facing": 187.8,
+        "notice": {}
+      }
+    ],
+    "late-spawns": [
+      {
+        "name": "late-herd-1",
+        "kind": "herd",
+        "at": [
+          5.32,
+          76.42
+        ],
+        "facing": 234.2,
+        "notice": {}
+      },
+      {
+        "name": "late-herd-2",
+        "kind": "herd",
+        "at": [
+          13.13,
+          73.46
+        ],
+        "facing": 4.3,
+        "notice": {}
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "name": "clean",
+      "note": "Empty corridor",
+      "groups": [
+        "friends"
+      ]
+    },
+    {
+      "name": "early-spawns",
+      "note": "Early spawns",
+      "groups": [
+        "friends",
+        "early-spawns"
+      ]
+    },
+    {
+      "name": "mid-spawns",
+      "note": "Mid spawns",
+      "groups": [
+        "friends",
+        "mid-spawns"
+      ]
+    },
+    {
+      "name": "late-spawns",
+      "note": "Late spawns",
+      "groups": [
+        "friends",
+        "late-spawns"
+      ]
+    },
+    {
+      "name": "full-gauntlet",
+      "note": "All spawns",
+      "groups": [
+        "friends",
+        "early-spawns",
+        "mid-spawns",
+        "late-spawns"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "legs.md Section 4 (35:38-36:26, 48 s route from Station 3 into the Crystal Cavern entrance cutscene) + fork AutoStory segment 38 checkpoint 100",
+    "notes": "Starts inside Research Station 3 before Lock 3's console where 20.09-area-zero-station-3-lock ends. Backs out of Station 3 facing the arched cave mouth dead-center ahead, walks straight into the blue stone tunnel curving gently left, passes through the rock pinch to the waterfall railing cutscene, and clears the cutscene to the Crystal Cavern start."
+  },
+  "checkpoint": {
+    "id": "20.10-area-zero-station-3-to-cavern",
+    "title": "Area Zero: Research Station 3 to Crystal Cavern entrance",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 3, before Lock 3's console.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Walk backward from the console through Research Station 3's exit door (3.2 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, -1.0, 0.0, 0.0, 3200]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "Wait out the door's loading screen (L once, then 9 s wait before ensure_overworld).",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside Research Station 3 directly facing the arched cave mouth.",
+        "args": {}
+      },
+      {
+        "id": "into_cave_tunnel",
+        "kind": "walk",
+        "why": "Follow the calibrated Section 4 plane curve (0..48 s): 4 s lawn (0 deg), 12 s into cave mouth (-8 deg), 12 s down blue tunnel (-16 deg), 5 s through rock pinch (-14 deg), 5 s right sweep across inner chamber (+40 deg), 5.5 s through cave-archway-1 (+22 deg), 4.5 s to waterfall railing (+14 deg), with dodge_pokemon and keyframe_steer (reaim: true).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 1.0, 0.0, 35],
+            [0.0, 1.0, 0.0, 0.0, 3965],
+            [0.0, 1.0, -1.0, 0.0, 115],
+            [0.0, 1.0, 0.0, 0.0, 11885],
+            [0.0, 1.0, -1.0, 0.0, 80],
+            [0.0, 1.0, 0.0, 0.0, 8920],
+            [0.0, 1.0, 1.0, 0.0, 35],
+            [0.0, 1.0, 0.0, 0.0, 7965],
+            [0.0, 1.0, -1.0, 0.0, 25],
+            [0.0, 1.0, 0.0, 0.0, 7475],
+            [0.0, 1.0, 1.0, 0.0, 1020],
+            [0.0, 1.0, 0.0, 0.0, 6480]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true,
+          "keyframe_steer": {
+            "waypoints": [
+              {
+                "image": "area-zero-st3-cave-mouth.png",
+                "min_inliers": 20,
+                "scale": [0.7, 1.35],
+                "from_ms": 2500,
+                "until_ms": 13500,
+                "heading_deg": [0, 0],
+                "tolerance_deg": 4
+              },
+              {
+                "image": "area-zero-st3-rock-pinch.png",
+                "min_inliers": 16,
+                "scale": [0.7, 1.35],
+                "from_ms": 17500,
+                "until_ms": 27500,
+                "heading_deg": [0, 0],
+                "tolerance_deg": 4
+              },
+              {
+                "image": "area-zero-st3-cave-exit.png",
+                "min_inliers": 16,
+                "scale": [0.7, 1.35],
+                "from_ms": 43800,
+                "until_ms": 48000,
+                "heading_deg": [0, 0],
+                "tolerance_deg": 5
+              }
+            ],
+            "reaim": true
+          },
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0.0, 1.0]
+        }
+      },
+      {
+        "id": "cavern_scene_over",
+        "kind": "mash_until_overworld",
+        "why": "Clear the Crystal Cavern entrance cutscene to the overworld at the top of the cavern ramp.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

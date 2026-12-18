@@ -323,8 +323,7 @@ let look_round ?heading_prior steps ~prior ~radius =
   let fix =
     match solve ?heading_prior ~prior ~radius bs with
     | Some _ as f -> f
-    | None when Option.is_none heading_prior -> heading_only ~prior cs
-    | None -> None
+    | None -> heading_only ~prior cs
   in
   log_fix steps (List.length raw) fix;
   fix

@@ -1,7 +1,0 @@
-2026-12-17T09:00:50+00:00 Mac-mini.local#01 I: Start test sv station 1 to 2:0:99.60 reaches Station 2 offline.
-2026-12-17T09:00:53+00:00 Mac-mini.local#01 E: Test sv station 1 to 2:0:99.60 reaches Station 2 offline has failed.
-2026-12-17T09:00:53+00:00 Mac-mini.local#01 E: herd arrival >= 38/50 in test sv station 1 to 2:0:99.60 reaches Station 2 offline.
-2026-12-17T09:00:53+00:00 Mac-mini.local#01 E: Raised at OUnitAssert.assert_failure in file "src/lib/ounit2/advanced/oUnitAssert.ml", line 45, characters 2-27
-2026-12-17T09:00:53+00:00 Mac-mini.local#01 E: Called from OUnitRunner.run_one_test.(fun) in file "src/lib/ounit2/advanced/oUnitRunner.ml", line 83, characters 13-26
-2026-12-17T09:00:53+00:00 Mac-mini.local#01 E: 
-2026-12-17T09:00:53+00:00 Mac-mini.local#01 I: End test sv station 1 to 2:0:99.60 reaches Station 2 offline.

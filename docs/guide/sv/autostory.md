@@ -264,6 +264,13 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 20.04-area-zero-station-1 | Area Zero: river rocks to Research Station 1 |
 | 20.05-area-zero-station-1-lock | Area Zero: Research Station 1, its lock |
 | 20.06-area-zero-station-1-to-station-2 | Area Zero: Research Station 1 to Research Station 2 cutscene |
+| 20.07-area-zero-station-2-lock | Area Zero: Research Station 2, its lock |
+| 20.08-area-zero-station-2-to-station-3 | Area Zero: Research Station 2 to Research Station 3 |
+| 20.09-area-zero-station-3-lock | Area Zero: Research Station 3, its lock |
+| 20.10-area-zero-station-3-to-cavern | Area Zero: Research Station 3 to Crystal Cavern entrance |
+| 20.11-area-zero-cavern-to-station-4 | Area Zero: Crystal Cavern to Research Station 4, its lock |
+| 20.12-area-zero-station-4-to-zero-lab | Area Zero: Research Station 4 to Zero Lab, Paradox battles |
+| 20.13-area-zero-finale | Area Zero: Zero Lab finale, AI Professor, credits |
 | 99.30-area-zero-station-2-sc-a1 | Area Zero probe (Scarlet): door to corner A at the low pitch, Pokémon dodging on, falls fail |
 | 99.30-area-zero-station-2-sc-rock-a | Area Zero probe (Scarlet): Station 1's door to the rock with the item beam under the big tree, low pitch, Pokémon dodging on every moving leg |
 | 99.31-area-zero-station-2-sc-rock-b | Area Zero probe (Scarlet): Station 1's door to the rock with the item beam, low pitch, legs alone (no Pokémon dodging), to compare each leg's end with the hand drive |
@@ -361,7 +368,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.98-area-zero-station-2-probe-j | Area Zero probe: the fork's line, past the boulder pair on its right, then 20 degrees left, two look-arounds on the run |
 | 99.99-area-zero-station-2-probe-k | Area Zero probe: probe J's line past the boulders, then the long left turn onto the slope below Station 1's terrace, glances on the run |
 
-<!-- plans: 4c81e8c2d1d4 -->
+<!-- plans: e3b64d8a3c59 -->
 <!-- /generated -->
 
 ## When it stops

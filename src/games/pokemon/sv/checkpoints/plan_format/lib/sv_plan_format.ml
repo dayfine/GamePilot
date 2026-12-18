@@ -23,11 +23,17 @@ let button_field ~where args =
   let* name = F.string ~where "button" args in
   button_of_name ~where name
 
+let default_mash_limit_s = 360
+let ms_per_s = 1_000
+
 (* [mash_until_overworld]: optional [button] (default ["A"]), [b_after_a]
-   (default false) and [stop_on_overworld] (default false). *)
+   (default false), [stop_on_overworld] (default false) and [limit_s] (default
+   360). *)
 let mash_until_overworld ~where args =
   let* () =
-    known_fields_only ~where [ "button"; "b_after_a"; "stop_on_overworld" ] args
+    known_fields_only ~where
+      [ "button"; "b_after_a"; "stop_on_overworld"; "limit_s" ]
+      args
   in
   let* button =
     match F.string_opt ~where "button" args with
@@ -39,9 +45,21 @@ let mash_until_overworld ~where args =
   let* stop_on_overworld =
     F.bool_or ~where ~default:false "stop_on_overworld" args
   in
+  let* limit_s =
+    match List.assoc_opt "limit_s" args with
+    | None -> Ok default_mash_limit_s
+    | Some (`Int n) when n >= 1 -> Ok n
+    | Some _ -> F.error "%slimit_s must be a positive integer." where
+  in
   Ok
     (T.Action.Dialog
-       (Mash_until_overworld { button; b_after_a; stop_on_overworld }))
+       (Mash_until_overworld
+          {
+            button;
+            b_after_a;
+            stop_on_overworld;
+            limit_ms = limit_s * ms_per_s;
+          }))
 
 let int_or ~where ~default key args =
   match List.assoc_opt key args with

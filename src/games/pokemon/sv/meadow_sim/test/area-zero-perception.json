@@ -178,6 +178,28 @@
       "bearing_err_deg": null,
       "range_rel_sd": 0.11,
       "hits": 157
+    },
+    "area-zero-station-2-huts-far.png": {
+      "min_range_s": 12.0,
+      "max_range_s": 46.0,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.72,
+      "false_rate": 0.008,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "range_rel_sd": 0.12,
+      "hits": 80
+    },
+    "area-zero-station-2-arch-fall.png": {
+      "min_range_s": 14.0,
+      "max_range_s": 52.0,
+      "half_view_deg": 37.3,
+      "hit_rate": 0.65,
+      "false_rate": 0.008,
+      "false_deg": null,
+      "bearing_err_deg": null,
+      "range_rel_sd": 0.1,
+      "hits": 80
     }
   }
 }

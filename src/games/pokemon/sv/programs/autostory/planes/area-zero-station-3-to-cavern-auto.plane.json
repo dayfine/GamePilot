@@ -1,0 +1,385 @@
+{
+  "format": "gamepilot-sv-plane/1",
+  "id": "area-zero-station-3-to-cavern-auto",
+  "unit": "seconds of running on foot",
+  "origin": "Start of segment (+y initial camera heading, +x right)",
+  "source": "Auto-reconstructed by dev/sv/build_plane_map.py from video.mp4 (2138-2186s, 5Hz build vs 10Hz verify: ATE=1.44s, YawRMSE=8.0deg, Acc=92.2%, WalkIoU=91.9%)",
+  "landmarks": [
+    {
+      "id": "lm-wp-01",
+      "x": -0.43,
+      "y": 7.97,
+      "error": 0.8,
+      "note": "Auto visual landmark at +8.0s"
+    },
+    {
+      "id": "lm-wp-02",
+      "x": -3.54,
+      "y": 15.28,
+      "error": 0.8,
+      "note": "Auto visual landmark at +16.0s"
+    },
+    {
+      "id": "lm-wp-03",
+      "x": -5.97,
+      "y": 22.9,
+      "error": 0.8,
+      "note": "Auto visual landmark at +24.0s"
+    },
+    {
+      "id": "lm-wp-04",
+      "x": -4.66,
+      "y": 30.65,
+      "error": 0.8,
+      "note": "Auto visual landmark at +32.0s"
+    },
+    {
+      "id": "lm-wp-05",
+      "x": -0.0,
+      "y": 36.82,
+      "error": 0.8,
+      "note": "Auto visual landmark at +40.0s"
+    },
+    {
+      "id": "lm-goal",
+      "x": 7.72,
+      "y": 37.01,
+      "error": 0.8,
+      "note": "Auto visual landmark at +48.0s"
+    }
+  ],
+  "hazards": [
+    {
+      "id": "auto-rock-2",
+      "kind": "rock",
+      "points": [
+        [
+          -0.73,
+          34.95
+        ],
+        [
+          1.02,
+          35.65
+        ],
+        [
+          0.67,
+          34.95
+        ],
+        [
+          -0.73,
+          34.95
+        ]
+      ],
+      "note": "Auto-extracted obstacle contour (area=4.5 cells)"
+    },
+    {
+      "id": "auto-rock-4",
+      "kind": "rock",
+      "points": [
+        [
+          -8.08,
+          23.05
+        ],
+        [
+          -8.08,
+          26.2
+        ],
+        [
+          -7.38,
+          25.5
+        ],
+        [
+          -7.38,
+          23.4
+        ],
+        [
+          -8.08,
+          23.05
+        ]
+      ],
+      "note": "Auto-extracted obstacle contour (area=15.5 cells)"
+    },
+    {
+      "id": "left-lawn-slope",
+      "kind": "drop",
+      "points": [
+        [
+          -2.0,
+          2.0
+        ],
+        [
+          -2.5,
+          6.5
+        ],
+        [
+          -4.5,
+          11.0
+        ]
+      ],
+      "note": "Steep grass-colored drop slope to the left at +03..10s (confirmed by cav_v6 & cav_v19 console falls; non-visual because slope is green grass)"
+    }
+  ],
+  "waypoints": [
+    {
+      "id": "start",
+      "x": 0.0,
+      "y": 0.0,
+      "marks": "Auto waypoint at +0.0s",
+      "drive_s": 0.0
+    },
+    {
+      "id": "wp-01",
+      "x": -0.43,
+      "y": 7.97,
+      "marks": "Auto waypoint at +8.0s",
+      "drive_s": 8.0
+    },
+    {
+      "id": "wp-02",
+      "x": -3.54,
+      "y": 15.28,
+      "marks": "Auto waypoint at +16.0s",
+      "drive_s": 16.0
+    },
+    {
+      "id": "wp-03",
+      "x": -5.97,
+      "y": 22.9,
+      "marks": "Auto waypoint at +24.0s",
+      "drive_s": 24.0
+    },
+    {
+      "id": "wp-04",
+      "x": -4.66,
+      "y": 30.65,
+      "marks": "Auto waypoint at +32.0s",
+      "drive_s": 32.0
+    },
+    {
+      "id": "wp-05",
+      "x": -0.0,
+      "y": 36.82,
+      "marks": "Auto waypoint at +40.0s",
+      "drive_s": 40.0
+    },
+    {
+      "id": "goal",
+      "x": 7.72,
+      "y": 37.01,
+      "marks": "Auto waypoint at +48.0s",
+      "drive_s": 48.0
+    }
+  ],
+  "routes": [
+    {
+      "id": "area-zero-station-3-to-cavern-auto",
+      "waypoints": [
+        "start",
+        "wp-01",
+        "wp-02",
+        "wp-03",
+        "wp-04",
+        "wp-05",
+        "goal"
+      ]
+    }
+  ],
+  "driven": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.01,
+      1.0
+    ],
+    [
+      0.02,
+      2.0
+    ],
+    [
+      0.01,
+      3.0
+    ],
+    [
+      -0.02,
+      4.0
+    ],
+    [
+      -0.04,
+      5.0
+    ],
+    [
+      -0.12,
+      5.99
+    ],
+    [
+      -0.26,
+      6.98
+    ],
+    [
+      -0.43,
+      7.97
+    ],
+    [
+      -0.62,
+      8.95
+    ],
+    [
+      -0.88,
+      9.92
+    ],
+    [
+      -1.21,
+      10.86
+    ],
+    [
+      -1.61,
+      11.78
+    ],
+    [
+      -2.09,
+      12.65
+    ],
+    [
+      -2.59,
+      13.52
+    ],
+    [
+      -3.08,
+      14.39
+    ],
+    [
+      -3.54,
+      15.28
+    ],
+    [
+      -3.9,
+      16.21
+    ],
+    [
+      -4.2,
+      17.17
+    ],
+    [
+      -4.46,
+      18.13
+    ],
+    [
+      -4.75,
+      19.09
+    ],
+    [
+      -5.04,
+      20.04
+    ],
+    [
+      -5.34,
+      21.0
+    ],
+    [
+      -5.65,
+      21.95
+    ],
+    [
+      -5.97,
+      22.9
+    ],
+    [
+      -6.05,
+      23.89
+    ],
+    [
+      -6.12,
+      24.89
+    ],
+    [
+      -6.1,
+      25.89
+    ],
+    [
+      -5.93,
+      26.87
+    ],
+    [
+      -5.63,
+      27.82
+    ],
+    [
+      -5.34,
+      28.78
+    ],
+    [
+      -5.06,
+      29.74
+    ],
+    [
+      -4.66,
+      30.65
+    ],
+    [
+      -4.05,
+      31.44
+    ],
+    [
+      -3.54,
+      32.3
+    ],
+    [
+      -3.21,
+      33.25
+    ],
+    [
+      -2.95,
+      34.21
+    ],
+    [
+      -2.38,
+      35.03
+    ],
+    [
+      -1.67,
+      35.72
+    ],
+    [
+      -0.83,
+      36.27
+    ],
+    [
+      -0.0,
+      36.82
+    ],
+    [
+      0.89,
+      37.28
+    ],
+    [
+      1.87,
+      37.48
+    ],
+    [
+      2.81,
+      37.19
+    ],
+    [
+      3.8,
+      37.06
+    ],
+    [
+      4.79,
+      37.19
+    ],
+    [
+      5.79,
+      37.26
+    ],
+    [
+      6.74,
+      37.01
+    ],
+    [
+      7.72,
+      37.01
+    ]
+  ]
+}

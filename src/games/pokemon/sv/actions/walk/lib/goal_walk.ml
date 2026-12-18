@@ -58,7 +58,6 @@ type walk = {
   spent_ms : float;
   battles : int;
   doubt : bool;
-  checked_mid : bool;
   goal_runs : int;  (** straights run again at the goal *)
   drift : float;  (** how far off its reckoned place the walk may be *)
 }
@@ -104,8 +103,8 @@ let apply_flee_fix (believed : pose) (f : Landmark_fix.fix) =
   if
     f.landmarks >= 3
     || (f.rms_deg <= two_lm_max_rms_deg && jump <= two_lm_max_jump_s)
-  then ({ x = f.x; y = f.y; heading = f.heading }, 0.)
-  else ({ believed with heading = f.heading }, drifts.fixed)
+  then ({ x = f.x; y = f.y; heading = f.heading }, drifts.fixed)
+  else ({ believed with heading = f.heading }, drifts.most_drift)
 
 (* A fled battle: as far along as it ran, then fixed from the landmarks. *)
 let after_flee steps (w : walk) target ~ran_ms =
@@ -116,6 +115,13 @@ let after_flee steps (w : walk) target ~ran_ms =
         ~radius:fled_radius
     with
     | Some f when usable_fix f -> apply_flee_fix believed f
+    | Some f when f.landmarks = 1 ->
+        steps.log
+          (Printf.sprintf
+             "goal walk: post-battle heading fix from 1 landmark, heading %.0f \
+              deg."
+             f.heading);
+        ({ believed with heading = f.heading }, drifts.most_drift)
     | Some f ->
         steps.log
           (Printf.sprintf
@@ -207,12 +213,19 @@ let recheck_heading_sd = 8.
    where 3+ landmarks are in clear view. Skip scanning when fewer than 2
    landmarks lie ahead within visual range so the walk never pauses pointlessly
    where no landmarks can match. *)
-let mid_recheck_drift = 1.05
+let mid_recheck_drift = 1.15
 let mid_recheck_min_landmarks = 3
 let mid_recheck_max_rms_deg = 4.5
 let mid_recheck_two_lm_max_rms_deg = 3.0
 let mid_recheck_two_lm_max_jump_s = 2.5
+let mid_recheck_strong_max_jump_s = 4.0
 let mid_recheck_max_heading_jump_deg = 15.
+
+(* A single landmark seen in two or more looks fixes only the heading (from the
+   reckoned point); late on long walks, e.g. the Station 2 huts on the last
+   legs, it is often the only landmark in view. Past this jump it is likelier a
+   false match than drift. *)
+let one_landmark_max_heading_jump_deg = 30.
 let strong_fix_max_rms_deg = 3.5
 let landmark_min_range = 2.5
 let landmark_max_range = 65.
@@ -240,13 +253,28 @@ let accept_recheck (w : walk) rest (f : Landmark_fix.fix) =
     w.battles > 0 || strong_fix
     || heading_jump <= mid_recheck_max_heading_jump_deg
   in
-  usable_fix f && heading_ok
-  && ((rest = [] && (w.battles > 0 || f.rms_deg <= mid_recheck_max_rms_deg))
-     || f.landmarks >= mid_recheck_min_landmarks
-        && f.rms_deg <= mid_recheck_max_rms_deg
-     || f.landmarks >= fix_min_landmarks
-        && f.rms_deg <= mid_recheck_two_lm_max_rms_deg
-        && pos_jump <= mid_recheck_two_lm_max_jump_s)
+  let quality_ok =
+    usable_fix f && heading_ok
+    && ((rest = [] && (w.battles > 0 || f.rms_deg <= mid_recheck_max_rms_deg))
+       || f.landmarks >= mid_recheck_min_landmarks
+          && f.rms_deg <= mid_recheck_max_rms_deg
+       || f.landmarks >= fix_min_landmarks
+          && f.rms_deg <= mid_recheck_two_lm_max_rms_deg
+          && pos_jump <= mid_recheck_two_lm_max_jump_s)
+  in
+  if not quality_ok then
+    if
+      f.landmarks = 1
+      && (w.battles > 0 || heading_jump <= one_landmark_max_heading_jump_deg)
+    then `Heading_only
+    else `Reject
+  else if w.battles = 0 then
+    let max_full_jump =
+      if strong_fix then mid_recheck_strong_max_jump_s
+      else mid_recheck_two_lm_max_jump_s
+    in
+    if pos_jump > max_full_jump then `Heading_only else `Full
+  else `Full
 
 let after_ran_out steps w ~want_heading target ~hold_ms at =
   let pose = ended_at w.pose ~want_heading target at in
@@ -264,18 +292,33 @@ let after_ran_out steps w ~want_heading target ~hold_ms at =
     drift = w.drift +. (drifts.per_s *. ran_s);
   }
 
+let sharp_turn_deg = 45.
+
+let is_sharp_turn (w : walk) target =
+  Float.abs (R.wrap (R.bearing (point_of w.pose) target -. w.pose.heading))
+  >= sharp_turn_deg
+
 let rec walk_to steps (g : R.t) (w : walk) = function
-  | [ target ]
-    when w.doubt && w.spent_ms > 0.
-         && (w.battles > 0
-            || Option.is_some g.approach
-               && landmarks_ahead g w.pose >= fix_min_landmarks) ->
+  | [ target ] when w.doubt && w.spent_ms > 0. && g.landmarks <> [] ->
+      let w =
+        if is_sharp_turn w target then
+          let w, _, _ = face steps w target in
+          w
+        else w
+      in
       recheck steps g { w with doubt = false } target []
   | target :: (_ :: _ as rest)
-    when ((not w.checked_mid) || w.battles > 0)
-         && w.drift >= mid_recheck_drift
+    when w.drift >= mid_recheck_drift
          && landmarks_ahead g w.pose >= mid_recheck_min_landmarks ->
-      recheck steps g { w with drift = 0.; checked_mid = true } target rest
+      recheck steps g { w with drift = 0. } target rest
+  | target :: (_ :: _ as rest)
+    when w.drift >= mid_recheck_drift && is_sharp_turn w target ->
+      let corner = point_of w.pose in
+      let w, _, _ = face steps w target in
+      if landmarks_ahead g w.pose >= fix_min_landmarks then
+        let w = { w with drift = 0. } in
+        recheck steps g w corner (target :: rest)
+      else walk_to steps g { w with drift = 0. } (target :: rest)
   | [] -> Ok w
   | target :: rest ->
       let d = R.distance (point_of w.pose) target in
@@ -310,7 +353,10 @@ and straight steps g w ~turn_deg ~want_heading target rest ~d =
 
 and recheck steps g w target rest =
   let heading_prior =
-    if rest <> [] || w.battles = 0 then Some (w.pose.heading, recheck_heading_sd)
+    if
+      rest <> []
+      || (w.battles = 0 && landmarks_ahead g w.pose >= fix_min_landmarks)
+    then Some (w.pose.heading, recheck_heading_sd)
     else None
   in
   let label = if rest = [] then "before final leg" else "mid-route" in
@@ -318,18 +364,26 @@ and recheck steps g w target rest =
     steps.fix_place ~heading_prior ~prior:(point_of w.pose)
       ~radius:recheck_radius
   with
-  | Some f when accept_recheck w rest f ->
-      let pose = { x = f.x; y = f.y; heading = f.heading } in
-      steps.log
-        (Printf.sprintf "goal walk: checked %s, (%.1f, %.1f)." label f.x f.y);
-      walk_to steps g { w with pose; drift = 0. } (target :: rest)
-  | Some f ->
-      steps.log
-        (Printf.sprintf
-           "goal walk: ignored weak %s fix (%d landmarks, %.1f deg rms); \
-            keeping reckoned pose."
-           label f.landmarks f.rms_deg);
-      walk_to steps g w (target :: rest)
+  | Some f -> (
+      match accept_recheck w rest f with
+      | `Full ->
+          let pose = { x = f.x; y = f.y; heading = f.heading } in
+          steps.log
+            (Printf.sprintf "goal walk: checked %s, (%.1f, %.1f)." label f.x f.y);
+          walk_to steps g { w with pose; drift = 0. } (target :: rest)
+      | `Heading_only ->
+          let pose = { w.pose with heading = f.heading } in
+          steps.log
+            (Printf.sprintf "goal walk: checked %s heading %.0f deg." label
+               f.heading);
+          walk_to steps g { w with pose; drift = 0. } (target :: rest)
+      | `Reject ->
+          steps.log
+            (Printf.sprintf
+               "goal walk: ignored weak %s fix (%d landmarks, %.1f deg rms); \
+                keeping reckoned pose."
+               label f.landmarks f.rms_deg);
+          walk_to steps g w (target :: rest))
   | None -> walk_to steps g w (target :: rest)
 
 (* Every walk checks its place before the final leg, battle or not: over a long
@@ -342,7 +396,6 @@ let run steps (g : R.t) =
       spent_ms = 0.;
       battles = 0;
       doubt = true;
-      checked_mid = false;
       goal_runs = 0;
       drift = 0.;
     }

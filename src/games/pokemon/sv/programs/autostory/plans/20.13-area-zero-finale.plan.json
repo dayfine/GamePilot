@@ -1,0 +1,194 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "fork AutoStory segment 40 checkpoint 104 lines 81-170 (Zero Lab elevator, Time Machine, AI Sada/Turo, Paradise Protection Protocol Koraidon/Miraidon Tera Blast, credits, and postgame form-change tutorial)",
+    "notes": "Starts inside Zero Lab after speaking to the AI Professor where 20.12 ends. Rides the elevator down to the Time Machine, inserts the Scarlet/Violet Book, defeats the AI Professor (Psychic + Moonblast), sends out Koraidon/Miraidon and wins round 2 with Tera Blast + Terastallize on turn 6, clears the ~13 min ending & credits (limit_s: 960), and clears the postgame form-change tutorial."
+  },
+  "checkpoint": {
+    "id": "20.13-area-zero-finale",
+    "title": "Area Zero: Zero Lab finale, AI Professor, credits",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "Inside Zero Lab after speaking to the AI Professor.",
+        "args": {}
+      },
+      {
+        "id": "recenter_corridor",
+        "kind": "press_button",
+        "why": "Recenter the camera behind the player (fork checkpoint_104 line 81).",
+        "args": {
+          "button": "L",
+          "count": 1,
+          "wait_ms": 80
+        }
+      },
+      {
+        "id": "to_elevator",
+        "kind": "walk",
+        "why": "Walk down the upper Zero Lab corridor and left to the elevator door (fork checkpoint_104 lines 82-84).",
+        "args": {
+          "sticks": [
+            [0.0, 1.0, 3200],
+            [-1.0, 0.0, 1040]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0.0, 1.0]
+        }
+      },
+      {
+        "id": "elevator_ride",
+        "kind": "mash_until_overworld",
+        "why": "Clear the elevator descent cutscene into the Time Machine dome (fork line 87).",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_ai_professor",
+        "kind": "walk",
+        "why": "Step right and walk up to the AI Professor beside the Time Machine (fork lines 89-92).",
+        "args": {
+          "sticks": [
+            [1.0, 0.0, 560]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0.0, 1.0]
+        }
+      },
+      {
+        "id": "time_machine_talk",
+        "kind": "mash_until_overworld",
+        "why": "Clear the Time Machine explanation back to free control (fork line 93).",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "recenter_pedestal",
+        "kind": "press_button",
+        "why": "Recenter camera facing the central hexagonal pedestal (fork line 96).",
+        "args": {
+          "button": "L",
+          "count": 1,
+          "wait_ms": 80
+        }
+      },
+      {
+        "id": "insert_book",
+        "kind": "walk",
+        "why": "Walk onto the central pedestal and press A to insert the Scarlet/Violet Book (fork line 97).",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0.0, 1.0]
+        }
+      },
+      {
+        "id": "battle_ai_professor",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "Battle AI Sada/Turo using Psychic (slot 3) then Moonblast (slot 1), matching fork lines 104-111.",
+        "args": {
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [2, 0]
+        }
+      },
+      {
+        "id": "select_koraidon_party",
+        "kind": "mash_button",
+        "why": "Advance the Paradise Protection Protocol dialog until the party selection prompt appears, then send out Koraidon/Miraidon.",
+        "args": {
+          "button": "A",
+          "duration_ms": 12000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "pick_koraidon_down",
+        "kind": "press_button",
+        "why": "Highlight Koraidon/Miraidon at the bottom of the party list (fork line 128).",
+        "args": {
+          "button": "Down",
+          "count": 1,
+          "wait_ms": 200
+        }
+      },
+      {
+        "id": "pick_koraidon_confirm",
+        "kind": "press_button",
+        "why": "Open Koraidon/Miraidon's action menu (fork line 129).",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "pick_koraidon_send",
+        "kind": "press_button",
+        "why": "Select Send Out (fork line 132).",
+        "args": {
+          "button": "Up",
+          "count": 1,
+          "wait_ms": 200
+        }
+      },
+      {
+        "id": "battle_koraidon",
+        "kind": "trainer_battle",
+        "time_limit_s": 900,
+        "why": "Round 2 vs. Paradise Protection Protocol Koraidon/Miraidon: spam Tera Blast (slot 4) and press R every turn so turn 6 Terastallizes immediately (fork lines 136-139).",
+        "args": {
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [3],
+          "terastallize_every_turn": true
+        }
+      },
+      {
+        "id": "ending_and_credits",
+        "kind": "mash_until_overworld",
+        "time_limit_s": 1020,
+        "why": "Clear the ~13 min ending cutscene and credits roll back to the postgame overworld (fork line 148, limit_s: 960).",
+        "args": {
+          "stop_on_overworld": true,
+          "limit_s": 960
+        }
+      },
+      {
+        "id": "open_form_change_tutorial",
+        "kind": "press_button",
+        "why": "Press X to trigger the postgame Koraidon/Miraidon form-change tutorial (fork lines 156-160).",
+        "args": {
+          "button": "X",
+          "count": 2,
+          "wait_ms": 1500
+        }
+      },
+      {
+        "id": "clear_form_change_tutorial",
+        "kind": "mash_until_overworld",
+        "why": "Clear the form-change tutorial back to free control in the postgame overworld (fork line 169).",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "end",
+        "kind": "ensure_overworld",
+        "why": "Postgame overworld with main story complete.",
+        "args": {}
+      }
+    ]
+  }
+}

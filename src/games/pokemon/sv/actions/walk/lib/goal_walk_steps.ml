@@ -81,7 +81,7 @@ let finish_straight steps (s : Dodge_sticks.game_steps) ~keyframe_hit ~ended at
     | Goal_walk.Ran_out _ -> Ok (Goal_walk.Ran_out at)
     | e -> Ok e
 
-let run_straight steps ~name ~by ~until ~wild ~no_dialog
+let run_straight steps ~name ~by ~until ~wild ~dodge_pokemon ~no_dialog
     (c : Goal_walk.straight) =
   let ended = ref (Goal_walk.Ran_out None) in
   let keyframe_hit = ref false in
@@ -90,7 +90,7 @@ let run_straight steps ~name ~by ~until ~wild ~no_dialog
       ended
   in
   Result.bind
-    (Dodge_sticks.play_reckoned s ~gap:true ~camera_steer:true
+    (Dodge_sticks.play_reckoned s ~gap:dodge_pokemon ~camera_steer:true
        ?keyframe:c.stop_gate ~require_keyframe:false ~keyframe_hit
        ~hazards:c.hazards ~goal_side:c.goal_side ~camera_yaw:Sv_rules.camera_yaw
        (leg_moves ~camera_yaw:Sv_rules.camera_yaw ~turn_deg:c.turn_deg
@@ -225,7 +225,7 @@ let approach_walk_in steps ~name ~by ~until ~wild ~no_dialog (g : R.t)
         match ended with
         | Goal_walk.Fled _ -> Goal_approach.Fled
         | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Goal_approach.Stepped)
-      (run_straight steps ~name ~by ~until ~wild ~no_dialog
+      (run_straight steps ~name ~by ~until ~wild ~dodge_pokemon:true ~no_dialog
          { hold_ms; turn_deg = 0.; hazards; goal_side = 0.; stop_gate = None })
 
 let run_approach steps ~name ~by ~until ~wild ~no_dialog (g : R.t)
@@ -262,18 +262,23 @@ let approach steps ~name ~by ~until ~wild ~no_dialog (g : R.t)
   | None -> Ok ()
   | Some a -> run_approach steps ~name ~by ~until ~wild ~no_dialog g a p
 
-let make steps ~name ~by ~until ~wild ~no_dialog g : Goal_walk.game_steps =
+let make steps ~name ~by ~until ~wild ?(dodge_pokemon = true) ~no_dialog g :
+    Goal_walk.game_steps =
   {
     turn_camera = turn_camera steps;
-    run_straight = run_straight steps ~name ~by ~until ~wild ~no_dialog;
+    run_straight =
+      run_straight steps ~name ~by ~until ~wild ~dodge_pokemon ~no_dialog;
     fix_place = fix_place steps ~name ~by ~wild g;
     approach = approach steps ~name ~by ~until ~wild ~no_dialog g;
     failed = W.failed ~name;
     log = W.log steps ~name;
   }
 
-let play steps ~name ~by ~until ~wild ~no_dialog = function
+let play steps ~name ~by ~until ~wild ?(dodge_pokemon = true) ~no_dialog =
+  function
   | None -> Ok ()
   | Some g ->
       Result.map ignore
-        (Goal_walk.run (make steps ~name ~by ~until ~wild ~no_dialog g) g)
+        (Goal_walk.run
+           (make steps ~name ~by ~until ~wild ~dodge_pokemon ~no_dialog g)
+           g)

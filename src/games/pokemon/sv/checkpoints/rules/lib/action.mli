@@ -122,10 +122,13 @@ type dialog =
       button : button;
       b_after_a : bool;
       stop_on_overworld : bool;
+      limit_ms : int;
     }
       (** A plan's [mash_until_overworld]: mash [button] (default [A]) until the
           overworld; [b_after_a] adds B after each batch; [stop_on_overworld]
-          cancels the batch on the first overworld frame without dialog. *)
+          cancels the batch on the first overworld frame without dialog;
+          [limit_ms] caps total time (default 360000 ms, set higher for credits
+          via ["limit_s"]). *)
   | Mash_until_white_triangle of { button : button; limit_ms : int }
       (** A plan's [mash_until_white_triangle]: mash [button] (["A"] or ["B"])
           until the Levincia gym's hide-and-seek triangle shows at the top
@@ -153,6 +156,10 @@ type battle =
           (** A double's partner heals the lower of the two battlers by these
               [hp_below] rules ({!Sv_actions.Partner_heal}); [[]], never. *)
       terastallize : bool;
+      terastallize_every_turn : bool;
+          (** When [true] alongside [terastallize], press R on every turn until
+              Tera unlocks (e.g. the scripted Koraidon/Miraidon finale battle
+              where Terastallization unlocks mid-battle). *)
       confirm_intro : bool;
       end_on_dialog : bool;
       event_timeout_s : int;

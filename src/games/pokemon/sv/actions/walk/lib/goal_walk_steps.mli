@@ -9,6 +9,7 @@ val make :
   by:Sv_rules.Walk_args.travel ->
   until:Sv_rules.Walk_args.until option ->
   wild:Sv_rules.Walk_args.wild ->
+  ?dodge_pokemon:bool ->
   no_dialog:bool ->
   Sv_rules.Goal_route.t ->
   Goal_walk.game_steps
@@ -22,6 +23,7 @@ val play :
   by:Sv_rules.Walk_args.travel ->
   until:Sv_rules.Walk_args.until option ->
   wild:Sv_rules.Walk_args.wild ->
+  ?dodge_pokemon:bool ->
   no_dialog:bool ->
   Sv_rules.Goal_route.t option ->
   (unit, Engine_run.Failure.cause) result

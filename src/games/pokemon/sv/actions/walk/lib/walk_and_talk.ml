@@ -206,8 +206,8 @@ let play_path steps ~name
         ~name ~by waypoints
   | Walk.Sticks moves -> play_sticks steps ~name moves
   | Walk.Timed_sticks _ when Option.is_some w.goal ->
-      Goal_walk_steps.play steps ~name ~by ~until ~wild ~no_dialog:w.no_dialog
-        w.goal
+      Goal_walk_steps.play steps ~name ~by ~until ~wild ~dodge_pokemon
+        ~no_dialog:w.no_dialog w.goal
   | Walk.Timed_sticks moves ->
       Timed_sticks_walk.play steps ~name ~by ~until ~wild ~dodge_pokemon ~lanes
         ~rim ~no_dialog:w.no_dialog ?follow ?arrive_x_px:w.arrive_x_px
@@ -253,11 +253,12 @@ let walk steps ~name ~from ~ends_on_foot (w : Walk.t) =
 let dismount steps ~name =
   Travel_change.dismount (travel_steps steps ~name) ~log:(log steps ~name)
 
-let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
+let mash_until_overworld ?(limit_ms = mash_limit_ms) steps ~name ~button
+    ~b_after_a ~stop_on_overworld =
   let race = if stop_on_overworld then Some (race_story steps) else None in
   then_log steps ~name "back in the overworld."
     (Story_walk.mash_until_overworld ~button:(Input.plan_button button)
-       ~b_after_a ?race (walk_steps steps ~name) ~limit_ms:mash_limit_ms)
+       ~b_after_a ?race (walk_steps steps ~name) ~limit_ms)
 
 let mash_until_prompt = Mash_until_prompt.run_in_checkpoint
 

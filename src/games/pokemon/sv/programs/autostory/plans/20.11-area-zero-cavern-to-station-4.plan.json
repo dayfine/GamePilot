@@ -1,0 +1,107 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "legs.md Section 5 (37:58-39:50, 112 s cavern descent to Research Station 4) + area-zero-cavern-to-station-4.plane.json (5 Hz -> 10 Hz ATE=5.26 s, Acc=93.4%) + fork AutoStory segment 38 checkpoint 101",
+    "notes": "Starts at the top of the Crystal Cavern ramp where 20.10-area-zero-station-3-to-cavern ends. Follows the 180 deg spiral descent down the blue crystal cavern to Research Station 4's sliding door (with unified grass+cave dodge_pokemon), clears the entry dialog, disables Lock 4 at the green console, and clears the glitching professor call back to free control inside Station 4."
+  },
+  "checkpoint": {
+    "id": "20.11-area-zero-cavern-to-station-4",
+    "title": "Area Zero: Crystal Cavern to Research Station 4, its lock",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld at the top of the Crystal Cavern ramp.",
+        "args": {}
+      },
+      {
+        "id": "down_to_station_4",
+        "kind": "walk",
+        "why": "Follow the calibrated Section 5 spiral descent (109.5 s) from the Crystal Cavern entrance down to Research Station 4's sliding door with unified cave pokemon avoidance.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 1.0, 0.0, 186],
+            [0.0, 1.0, 0.0, 0.0, 7421],
+            [0.0, 1.0, 1.0, 0.0, 87],
+            [0.0, 1.0, 0.0, 0.0, 7367],
+            [0.0, 1.0, -1.0, 0.0, 138],
+            [0.0, 1.0, 0.0, 0.0, 7750],
+            [0.0, 1.0, 1.0, 0.0, 428],
+            [0.0, 1.0, 0.0, 0.0, 7474],
+            [0.0, 1.0, 1.0, 0.0, 412],
+            [0.0, 1.0, 0.0, 0.0, 7530],
+            [0.0, 1.0, 1.0, 0.0, 274],
+            [0.0, 1.0, 0.0, 0.0, 7489],
+            [0.0, 1.0, 1.0, 0.0, 97],
+            [0.0, 1.0, 0.0, 0.0, 7886],
+            [0.0, 1.0, 1.0, 0.0, 107],
+            [0.0, 1.0, 0.0, 0.0, 7760],
+            [0.0, 1.0, 1.0, 0.0, 199],
+            [0.0, 1.0, 0.0, 0.0, 7773],
+            [0.0, 1.0, 1.0, 0.0, 265],
+            [0.0, 1.0, 0.0, 0.0, 7607],
+            [0.0, 1.0, 0.0, 0.0, 7953],
+            [0.0, 1.0, 1.0, 0.0, 137],
+            [0.0, 1.0, 0.0, 0.0, 7566],
+            [0.0, 1.0, 1.0, 0.0, 254],
+            [0.0, 1.0, 0.0, 0.0, 7576],
+            [0.0, 1.0, -1.0, 0.0, 71],
+            [0.0, 1.0, 0.0, 0.0, 7703]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true,
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0.0, 1.0]
+        }
+      },
+      {
+        "id": "entering_talk",
+        "kind": "mash_until_overworld",
+        "why": "Clear Station 4's entry dialog to free control inside Research Station 4.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_lock_4",
+        "kind": "walk",
+        "why": "Walk straight forward (1.6 s) to stand before Lock 4's green console.",
+        "args": {
+          "sticks": [
+            [0, 1, 1600]
+          ]
+        }
+      },
+      {
+        "id": "open_lock_4",
+        "kind": "press_button",
+        "why": "Interact with Lock 4's console to open its deactivation prompt.",
+        "args": {
+          "button": "A",
+          "count": 2,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "lock_4_off",
+        "kind": "mash_until_overworld",
+        "why": "Confirm Lock 4 deactivation and clear the glitching professor cutscene back to the overworld inside Research Station 4.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "end",
+        "kind": "ensure_overworld",
+        "why": "Free control inside Research Station 4 before Lock 4's console.",
+        "args": {}
+      }
+    ]
+  }
+}

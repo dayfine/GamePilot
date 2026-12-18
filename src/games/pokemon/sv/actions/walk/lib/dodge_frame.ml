@@ -282,9 +282,11 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
   let ignore_marks =
     setup.camera_steer && state.alert_turn && t_ms < state.blind_until
   in
-  if not ignore_marks then w.alert <- noticed w ~state ~t_ms ~stick seen;
-  w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
-  if setup.avoid then w.want <- Pokemon_dodge.clear_of_ground w.gap w.want;
+  if setup.avoid && not ignore_marks then
+    w.alert <- noticed w ~state ~t_ms ~stick seen;
+  if setup.avoid then (
+    w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
+    w.want <- Pokemon_dodge.clear_of_ground w.gap w.want);
   follow_tap setup w ~state ~t_ms seen;
   if Option.is_none w.tap then steer_tap setup w ~start ~state ~t_ms seen;
   w.arrived <- arrived setup seen || at_keyframe setup seen;

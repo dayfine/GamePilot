@@ -1,0 +1,150 @@
+{
+  "about": "Auto-placed Area Zero spawns and companions along area-zero-cavern-to-station-4 driven corridor.",
+  "notice": {
+    "range": 2.0,
+    "half_cone": 40,
+    "around": 1.0,
+    "charge_ms": 1500
+  },
+  "groups": {
+    "friends": [
+      {
+        "name": "nemona",
+        "kind": "companion",
+        "at": [
+          -0.9,
+          1.0
+        ],
+        "follow": {
+          "ahead": 1.2,
+          "side": -1.0
+        }
+      },
+      {
+        "name": "arven",
+        "kind": "companion",
+        "at": [
+          1.4,
+          1.4
+        ],
+        "follow": {
+          "ahead": 1.5,
+          "side": 1.3
+        }
+      }
+    ],
+    "early-spawns": [
+      {
+        "name": "early-herd",
+        "kind": "herd",
+        "at": [
+          5.75,
+          18.01
+        ],
+        "facing": 193.3,
+        "notice": {}
+      },
+      {
+        "name": "early-pale",
+        "kind": "pale",
+        "at": [
+          8.97,
+          25.33
+        ],
+        "curious": {
+          "within": 2.2,
+          "ask_ms": 900,
+          "home_speed": 0.7,
+          "home_ms": 1800
+        }
+      }
+    ],
+    "mid-spawns": [
+      {
+        "name": "mid-herd-1",
+        "kind": "herd",
+        "at": [
+          29.66,
+          23.72
+        ],
+        "facing": 296.1,
+        "notice": {}
+      },
+      {
+        "name": "mid-herd-2",
+        "kind": "herd",
+        "at": [
+          38.73,
+          19.46
+        ],
+        "facing": 302.3,
+        "notice": {}
+      }
+    ],
+    "late-spawns": [
+      {
+        "name": "late-herd-1",
+        "kind": "herd",
+        "at": [
+          48.09,
+          -1.86
+        ],
+        "facing": 345.3,
+        "notice": {}
+      },
+      {
+        "name": "late-herd-2",
+        "kind": "herd",
+        "at": [
+          48.78,
+          -11.52
+        ],
+        "facing": 15.4,
+        "notice": {}
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "name": "clean",
+      "note": "Empty corridor to verify centerline and obstacle clearance",
+      "groups": [
+        "friends"
+      ]
+    },
+    {
+      "name": "early-spawns",
+      "note": "Early herd + curious pale spawn",
+      "groups": [
+        "friends",
+        "early-spawns"
+      ]
+    },
+    {
+      "name": "mid-spawns",
+      "note": "Mid-route herd pair",
+      "groups": [
+        "friends",
+        "mid-spawns"
+      ]
+    },
+    {
+      "name": "late-spawns",
+      "note": "Late-route herd pair near exit",
+      "groups": [
+        "friends",
+        "late-spawns"
+      ]
+    },
+    {
+      "name": "full-gauntlet",
+      "note": "All spawns + companions together",
+      "groups": [
+        "friends",
+        "early-spawns",
+        "mid-spawns",
+        "late-spawns"
+      ]
+    }
+  ]
+}

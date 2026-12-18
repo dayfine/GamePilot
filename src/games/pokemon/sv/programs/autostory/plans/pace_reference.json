@@ -18,9 +18,33 @@
     "20.06-area-zero-station-1-to-station-2": {
       "reference_s": 104.0,
       "reference_holds": 8,
-      "from_event": "to_ramp_foot",
+      "from_event": "to_station_2_ramp",
       "recording": "GamersPrey Scarlet walkthrough smTTrRm2fbg (19:32-21:20, minus 4 s Max Ether pickup)",
       "note": "From outside Research Station 1 (after lone-tree aim) through big shade tree, plateau, rocky ramp, and lawn into Research Station 2 cutscene"
+    },
+    "20.08-area-zero-station-2-to-station-3": {
+      "reference_s": 98.0,
+      "from_event": "to_station_3_fence",
+      "recording": "GamersPrey Scarlet walkthrough smTTrRm2fbg (28:14-29:52, 98 s Station 2 to Station 3 arrival)",
+      "note": "From outside Research Station 1 (after Station 2 warp pad) down the canyon shelves to Research Station 3 courtyard arrival"
+    },
+    "20.10-area-zero-station-3-to-cavern": {
+      "reference_s": 48.0,
+      "from_event": "into_cave_tunnel",
+      "recording": "GamersPrey Scarlet walkthrough smTTrRm2fbg (35:38-36:26, 48 s Station 3 to Crystal Cavern entrance)",
+      "note": "From outside Research Station 3 across the lawn into the blue stone tunnel, past the +25 s left black rock and +82 deg right exit to the waterfall railing cutscene"
+    },
+    "20.11-area-zero-cavern-to-station-4": {
+      "reference_s": 112.0,
+      "from_event": "down_to_station_4",
+      "recording": "GamersPrey Scarlet walkthrough smTTrRm2fbg (37:58-39:50, 112 s Crystal Cavern to Research Station 4)",
+      "note": "From Crystal Cavern ramp start down the 180 deg crystal spiral into Research Station 4's sliding door"
+    },
+    "20.12-area-zero-station-4-to-zero-lab": {
+      "reference_s": 118.0,
+      "from_event": "down_to_zero_lab",
+      "recording": "GamersPrey Scarlet walkthrough smTTrRm2fbg (42:16-44:14, 118 s Research Station 4 to Zero Lab arrival)",
+      "note": "From outside Research Station 4 down the lower cavern spiral shelf to Zero Lab's arrival cutscene"
     }
   }
 }

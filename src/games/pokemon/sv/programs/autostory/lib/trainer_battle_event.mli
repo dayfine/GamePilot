@@ -8,6 +8,7 @@ val run :
   heal:Heal_policy.Heal_rule.t list ->
   partner_heal:Heal_policy.Heal_rule.t list ->
   terastallize:bool ->
+  terastallize_every_turn:bool ->
   confirm_intro:bool ->
   end_on_dialog:bool ->
   event_timeout_s:int ->

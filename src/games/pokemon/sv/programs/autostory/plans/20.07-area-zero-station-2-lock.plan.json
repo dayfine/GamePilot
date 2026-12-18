@@ -1,0 +1,67 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "fork AutoStory segment 36 checkpoint 96 lines 279-303; start pose verified from 20.06 end frame",
+    "notes": "Starts in the overworld facing Research Station 2's door dead-center where 20.06-area-zero-station-1-to-station-2 ends. Walks straight into the door, clears the entry cutscene, walks forward pressing A to Lock 2's panel, and mashes through the lock prompt and Scarlet/Violet Book cutscene back to free control inside Research Station 2."
+  },
+  "checkpoint": {
+    "id": "20.07-area-zero-station-2-lock",
+    "title": "Area Zero: Research Station 2, its lock",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld directly facing Research Station 2's sliding door.",
+        "args": {}
+      },
+      {
+        "id": "into_station_2",
+        "kind": "walk",
+        "why": "Walk straight forward into Research Station 2's door until the entry dialog triggers.",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "entering_talk",
+        "kind": "mash_until_overworld",
+        "why": "Clear the entry dialog and cutscene to the overworld inside Research Station 2.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_lock_2",
+        "kind": "walk",
+        "why": "Walk straight forward pressing A to Lock 2's green console until its prompt starts.",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "lock_2_off",
+        "kind": "mash_until_overworld",
+        "why": "Confirm Lock 2 deactivation and clear the Scarlet/Violet Book cutscene back to the overworld inside Research Station 2.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "end",
+        "kind": "ensure_overworld",
+        "why": "Free control inside Research Station 2 before Lock 2's console.",
+        "args": {}
+      }
+    ]
+  }
+}

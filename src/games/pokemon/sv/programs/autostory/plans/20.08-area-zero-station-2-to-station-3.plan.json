@@ -1,0 +1,154 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "fork AutoStory segment 37 checkpoint 98 (Station 2 warp pad to Station 1, cliff drops past rock-3-0 / tree-3-1 / beyond-cliff-3, back up 6.4 s, straight into Station 3 courtyard and Great Tusk / Iron Treads double battle)",
+    "notes": "Starts inside Research Station 2 before Lock 2's console where 20.07-area-zero-station-2-lock ends. Steps onto Station 2's green warp pad to teleport to Research Station 1, exits Station 1, drops off the canyon shelves past the slanted boulder and shade tree into the Station 3 valley, backs up 6.4 s and recenters the camera, walks straight through the archway into Research Station 3's courtyard, defeats Great Tusk (Scarlet) / Iron Treads (Violet) beside Arven, and ends in the overworld facing Station 3's door."
+  },
+  "checkpoint": {
+    "id": "20.08-area-zero-station-2-to-station-3",
+    "title": "Area Zero: Research Station 2 to Research Station 3",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 2, before Lock 2's console.",
+        "args": {}
+      },
+      {
+        "id": "to_warp_pad",
+        "kind": "walk",
+        "why": "Step back from Lock 2's console (1.6 s) and walk right (2.6 s) onto Station 2's green warp pad to open the destination prompt.",
+        "args": {
+          "sticks": [
+            [0, -1, 1600],
+            [1, 0, 2600]
+          ]
+        }
+      },
+      {
+        "id": "open_warp_menu",
+        "kind": "press_button",
+        "why": "Advance the warp pad intro line to open the destination choice list.",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "select_station_1",
+        "kind": "press_button",
+        "why": "Move down once from Zero Gate to Research Station No. 1.",
+        "args": {
+          "button": "Down",
+          "count": 1,
+          "wait_ms": 400
+        }
+      },
+      {
+        "id": "confirm_warp",
+        "kind": "press_button",
+        "why": "Confirm the warp to Research Station No. 1 and wait out the teleport.",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 8000
+        }
+      },
+      {
+        "id": "inside_station_1",
+        "kind": "ensure_overworld",
+        "why": "Arrive in the overworld inside Research Station 1 on its warp pad.",
+        "args": {}
+      },
+      {
+        "id": "exit_station_1",
+        "kind": "walk",
+        "why": "Walk down-left from Research Station 1's warp pad through its exit door (2.4 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [-1.0, -1.0, 0.0, 0.0, 2400]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "Wait out the door's loading screen (L once, then 9 s wait before ensure_overworld).",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside_station_1",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside Research Station 1 facing the canyon rim.",
+        "args": {}
+      },
+      {
+        "id": "to_station_3_fence",
+        "kind": "walk",
+        "why": "Continuous non-stop descent from Research Station 1: -280 ms left past the slanted boulder (5.5 s), -620 ms left off the upper cliff onto the middle shelf (22.5 s, turning well before the shade tree), smooth -740 ms left curve clearing the slope rocks on the left and off the canyon rim onto Station 3's valley floor (40 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, -1.0, 0.0, 280],
+            [0.0, 1.0, 0.0, 0.0, 5500],
+            [0.0, 0.0, -1.0, 0.0, 620],
+            [0.0, 1.0, 0.0, 0.0, 22500],
+            [0.0, 1.0, -1.0, 0.0, 740],
+            [0.0, 1.0, 0.0, 0.0, 40000]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "station_3_scene",
+        "kind": "walk",
+        "why": "Turn -920 ms left clearing the near slope rock (6 s onto Station 3's flat lawn), then curve -240 ms left clearing the far corner boulder on the right straight into Research Station 3's courtyard until the arrival cutscene dialog triggers.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 0.0, -1.0, 0.0, 920],
+            [0.0, 1.0, 0.0, 0.0, 6000],
+            [0.0, 1.0, -1.0, 0.0, 240],
+            [0.0, 1.0, 0.0, 0.0, 16000]
+          ],
+          "wild": "flee_and_go",
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0.0, 1.0]
+        }
+      },
+      {
+        "id": "station_3_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 600,
+        "why": "Paradox double battle outside Research Station 3 (Great Tusk in Scarlet, Iron Treads in Violet) fought beside Arven; Liquidation (slot 2) is super-effective.",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [2, 1, 0]
+        }
+      },
+      {
+        "id": "scene_over",
+        "kind": "mash_until_overworld",
+        "why": "Clear the post-battle talk back to the overworld facing Research Station 3's door.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

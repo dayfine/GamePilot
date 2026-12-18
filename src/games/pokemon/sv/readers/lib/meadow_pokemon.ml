@@ -1,19 +1,24 @@
 type sighting = { x : float; y : float; w : float; h : float; grass : float }
 
 let probe_id = "sv.meadow_pokemon"
+let cave_probe_id = "sv.cave_pokemon"
 
 let whole_frame =
   Switch.Native_box.of_fractions
     { left = 0.; top = 0.; width = 1.; height = 1. }
 
-(* OpenCV 8-bit HSV, 0xffHHSSVV (hue in half degrees). Herd: hue 16-28, a
-   Girafarig's yellow is 19-25. Venomoth: lavender/violet wings and body
-   hue 114-148, S 30-190, V >= 115 (distinct from rocks S < 25 and Scarlet's
-   uniform H 4-10; filter 1 requires >= 300 px so tiny lilac flowers drop).
-   Grass: hue 34-92, sunlit or in shade. *)
+(* OpenCV 8-bit HSV (0xffHHSSVV, hue in half degrees). Two ground-contrast
+   probes: grass (H 34-92) matches high-sat yellow (herd) and violet (Venomoth)
+   so sunlit dirt never false-triggers; cave stone (slate blue, H 94-110)
+   matches warm tan/lemon (Dugtrio, Dudunsparce, Hypno, Raichu, Espathra),
+   pink (Scream Tail), and violet (Glimmet, Glimmora), excluding the player. *)
 let herd = Switch.Find_probe.filter { min = 0xff10745b; max = 0xff1cffff }
 let venomoth = Switch.Find_probe.filter { min = 0xff722a73; max = 0xff94beff }
+let warm = Switch.Find_probe.filter { min = 0xff0b325f; max = 0xff20ffff }
+let pink_hi = Switch.Find_probe.filter { min = 0xffa41c8c; max = 0xffb355dc }
+let pink_lo = Switch.Find_probe.filter { min = 0xff001c8c; max = 0xff0655dc }
 let grass = Switch.Find_probe.filter { min = 0xff22371e; max = 0xff5cffff }
+let cave_stone = Switch.Find_probe.filter { min = 0xff5e5037; max = 0xff6ef0b4 }
 let min_area = 100.
 let min_side = 14.
 let ring_px = 12.
@@ -22,6 +27,11 @@ let probes ~picture =
   Switch.Find_probe.probe ~picture ~id:probe_id whole_frame
     (Wire.Blob_find.params ~hsv:true ~min_size:(min_side, min_side)
        ~ground:([ grass ], ring_px) ~filters:[ herd; venomoth ] ~min_area ())
+  @ Switch.Find_probe.probe ~picture ~id:cave_probe_id whole_frame
+      (Wire.Blob_find.params ~hsv:true ~min_size:(min_side, min_side)
+         ~ground:([ cave_stone ], ring_px)
+         ~filters:[ warm; pink_hi; pink_lo; venomoth ]
+         ~min_area ())
 
 (* A Pokémon beside the player has the player, not grass, on one side of its
    box. *)
@@ -79,9 +89,27 @@ let on_ground (b : Wire.Blob_find.blob) =
   && not (is_dialog_mark b)
 
 let venomoth_min_area = 300.
+let player_left = 820.
+let player_right = 1100.
+let player_top = 450.
+let player_bottom = 960.
+let half = 0.5
+
+let on_player (b : Wire.Blob_find.blob) =
+  let cx = b.x +. (b.w *. half) and cy = b.y +. (b.h *. half) in
+  cx >= player_left && cx <= player_right && cy >= player_top
+  && cy <= player_bottom
 
 let big_enough (b : Wire.Blob_find.blob) =
   b.filter = 0 || b.fill *. b.w *. b.h >= venomoth_min_area
+
+let is_cave_pokemon (b : Wire.Blob_find.blob) =
+  b.h > 0.
+  && b.w /. b.h < max_aspect
+  && b.fill *. b.w *. b.h >= venomoth_min_area
+  && (not (on_player b))
+  && Option.fold ~none:false ~some:(fun g -> g >= min_grass) b.ground
+  && on_ground b
 
 let is_pokemon (b : Wire.Blob_find.blob) =
   b.h > 0.
@@ -99,10 +127,17 @@ let sighting_of (b : Wire.Blob_find.blob) =
     grass = Option.value ~default:0. b.ground;
   }
 
-let half = 0.5
 let feet s = (s.x +. (s.w *. half), s.y +. s.h)
 
 let sightings m =
-  Switch.Find_probe.read m probe_id
-  |> List.filter is_pokemon |> List.map sighting_of
+  let grass_hits =
+    Switch.Find_probe.read m probe_id
+    |> List.filter is_pokemon |> List.map sighting_of
+  in
+  let cave_hits =
+    Switch.Find_probe.read m cave_probe_id
+    |> List.filter is_cave_pokemon
+    |> List.map sighting_of
+  in
+  grass_hits @ cave_hits
   |> List.sort (fun a b -> compare (b.y +. b.h) (a.y +. a.h))
