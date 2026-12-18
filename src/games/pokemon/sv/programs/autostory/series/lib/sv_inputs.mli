@@ -17,8 +17,8 @@ type t = {
   game : Sv_actions.Game_choice.t;
       (** The run's game: 00.00-new-game launches it, and a first attempt of any
           other checkpoint checks that it runs. *)
-  home_titles : (Sv_readers.Home_tile.game * string) list;
-      (** Both games' HOME title PNG bytes, to tell which one runs. *)
+  home_arts : (Sv_readers.Home_tile.game * string) list;
+      (** Both games' HOME tile art PNG bytes, to tell which one runs. *)
 }
 (** Templates and choices read before claiming the console. *)
 

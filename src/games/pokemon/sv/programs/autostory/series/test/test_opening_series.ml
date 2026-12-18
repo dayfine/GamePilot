@@ -483,14 +483,28 @@ let diverges_at_fly ?(options = [ "language=zh-Hant" ]) ?(check_game = false)
               (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
           ]))
 
+(* Recorded while Home_tile read HOME's title (a Traditional Chinese glyph):
+   it reads the tile's art now, so the replay stops at the first template
+   upload, the art's where the log has the title's. A new console recording
+   brings each back to a full replay. *)
+let diverges_at_home_art ?(options = []) ?(check_game = false) ~plan log _ =
+  assert_that
+    (Runs.replay ~check_game log plan options)
+    (is_error_and_holds
+       (all_of
+          [
+            contains_substring "replay diverged";
+            contains_substring "template differs";
+          ]))
+
 let () =
   run_test_tt_main
     ("SV opening series"
     >::: [
-           "recorded new game"
-           >:: replay ~plan:new_game_plan
+           "recorded new game: diverges at HOME's tile art"
+           >:: diverges_at_home_art ~plan:new_game_plan
                  ~options:[ "game=scarlet"; "language=zh-Hant"; "look=7" ]
-                 "new_game.wire.jsonl" 0;
+                 "new_game.wire.jsonl";
            "recorded settings"
            >:: replay ~plan:settings_plan "settings.wire.jsonl" 0;
            "recorded map tutorial"
@@ -621,11 +635,10 @@ let () =
            "a walk by ride after a fly: diverges at the menu's probes"
            >:: diverges_at_fly ~new_probes:party_cards
                  ~plan:ride_into_academy_plan "ride_into_academy.wire.jsonl";
-           "fly back to Cortondo West: diverges at the menu's probes"
-           >:: diverges_at_fly ~new_probes:party_cards
-                 ~plan:back_to_cortondo_plan ~check_game:true
+           "fly back to Cortondo West: diverges at HOME's tile art"
+           >:: diverges_at_home_art ~plan:back_to_cortondo_plan ~check_game:true
                  ~options:[ "language=en"; "game=violet" ]
-                 ~subscribe_id:18 "back_to_cortondo.wire.jsonl";
+                 "back_to_cortondo.wire.jsonl";
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

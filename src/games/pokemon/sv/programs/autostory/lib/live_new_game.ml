@@ -1,6 +1,6 @@
 open Sv_readers
 
-type templates = { game : Home_tile.game; label : string; home_title : string }
+type templates = { game : Home_tile.game; label : string; home_art : string }
 
 let ( let* ) = Result.bind
 
@@ -13,10 +13,8 @@ let read_templates ~game (c : Sv_actions.New_game_choices.t) =
   let* label =
     Repo_io.Repo_files.read_bytes (Language_list.label_template c.language)
   in
-  let* home_title =
-    Repo_io.Repo_files.read_bytes (Home_tile.title_template game)
-  in
-  Ok { game; label; home_title }
+  let* home_art = Repo_io.Repo_files.read_bytes (Home_tile.art_template game) in
+  Ok { game; label; home_art }
 
 let screen_of m : New_game.screen =
   {
@@ -56,15 +54,15 @@ let game_steps ~picture ~log game : New_game.game_steps =
     log;
   }
 
-let probes ~picture ~label ~home_title game =
+let probes ~picture ~label ~home_art game =
   Switch.Home_screen.probes ~picture (Home_tile.tile_color game)
-  @ Home_tile.probes game ~title:home_title
+  @ Home_tile.probes game ~art:home_art
   @ Language_list.probes ~picture ~label
   @ New_game_screens.probes ~picture
   @ Switch.Keyboard_typing.probes
 
 let run ~picture ~log t choices =
   let label = Effects.upload_template t.label
-  and home_title = Effects.upload_template t.home_title in
-  Effects.with_probes (probes ~picture ~label ~home_title t.game) (fun () ->
+  and home_art = Effects.upload_template t.home_art in
+  Effects.with_probes (probes ~picture ~label ~home_art t.game) (fun () ->
       New_game.run (game_steps ~picture ~log t.game) choices)

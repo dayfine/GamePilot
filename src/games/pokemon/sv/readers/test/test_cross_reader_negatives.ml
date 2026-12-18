@@ -159,8 +159,6 @@ let known_defects =
       "the summary's and move lists' header and footer read as the Options \
        list's"
       [ ("summary", 13) ];
-    defect "Home_tile" "a zoomed-out map scores as HOME's title"
-      [ ("map_app", 1) ];
     defect "Esp_training_screen"
       "a black frame reads as the bubble's white edges"
       [ ("overworld", 1) ];
