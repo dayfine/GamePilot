@@ -257,9 +257,9 @@ let probes ~root =
         Dialog_box.probes ~picture;
         Esp_training_screen.probes ~picture;
         Evolution_scene.probes ~picture;
-        Home_tile.probes Scarlet
-          ~title:(file (Home_tile.title_template Scarlet));
-        Home_tile.probes Violet ~title:(file (Home_tile.title_template Violet));
+        Switch.Home_screen.probes ~picture (Home_tile.tile_color Scarlet);
+        Home_tile.probes Scarlet ~art:(file (Home_tile.art_template Scarlet));
+        Home_tile.probes Violet ~art:(file (Home_tile.art_template Violet));
         Language_list.probes ~picture
           ~label:(file (Language_list.label_template "en"));
         Lock_plate.probes ~picture;

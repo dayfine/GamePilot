@@ -30,6 +30,20 @@
   sv_cross_readers))
 
 (test
+ (name test_home_tile)
+ (modules test_home_tile)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_new_game_screens)
  (modules test_new_game_screens)
  (deps

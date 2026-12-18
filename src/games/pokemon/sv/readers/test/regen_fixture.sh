@@ -1,8 +1,7 @@
 #!/bin/sh
 # Remakes fixtures/new-game.<tag>.probes.jsonl for tag en and zh-Hant: every
 # frame in images/new-game (console A's Violet new game of 2026-11-30, JPEG
-# quality 80 at 1080p; the HOME frames redacted to HOME's title row, y 206 to
-# 278) probed by the daemon's probe_images on the native viewport with SV's
+# quality 80 at 1080p) probed by the daemon's probe_images on the native viewport with SV's
 # new-game readers' probes (write_probe_spec.exe TAG), the templates copied
 # from assets/new-game beside the spec. And fixtures/options.shifted.probes.jsonl: every frame in
 # scenes/options (English and Traditional Chinese Options screens) shifted 9
@@ -367,6 +366,13 @@
 # test_cross_reader_negatives.ml as a true overlap or a known defect.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
+#
+# And fixtures/home-tile.probes.jsonl and its .shifted.probes.jsonl:
+# images/home-tile (HOME in English and in Traditional Chinese, 2026-12-17,
+# 1080p and 640x360 (640-*), each greyed outside y 264 to 496 of
+# 1080: the cursor's strip and the tiles' art) probed with the HOME reader's and
+# Home_tile's probes (write_probe_spec.exe home-tile), the art templates copied
+# from assets/new-game beside the spec, shifted as the radar's.
 #
 # PROBE_IMAGES: the daemon's tool (default ../daemon/build/probe_images).
 set -eu
@@ -945,3 +951,17 @@ cp "$here"/scenes/overworld/alert-*.jpg "$here"/scenes/overworld/none-*.jpg \
 cp "$here"/images/overworld-pokemon/*.jpg "$ib/others/overworld-pokemon"
 (cd "$ib/others" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/item-beam.others.probes.jsonl"
+
+ht="$work/home-tile"
+mkdir -p "$ht/shifted"
+for dir in "$ht" "$ht/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" home-tile > "$dir/spec.json"
+  cp games/pokemon/sv/assets/new-game/switch-home-art-*.png "$dir"
+done
+cp "$here"/images/home-tile/*.jpg "$ht"
+(cd "$ht" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/home-tile.probes.jsonl"
+(cd "$here/images/home-tile" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$ht/shifted" $(ls *.jpg))
+(cd "$ht/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/home-tile.shifted.probes.jsonl"
