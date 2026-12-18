@@ -68,7 +68,12 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
     return mapped;
   }
   if (probe.kind == kGrayPixelsKind) {
-    mapped.game_size = game_size_of(mapped.pixels, viewport, width, height);
+    const cv::Size game = game_size_of(mapped.pixels, viewport, width, height);
+    const auto scaled = [&probe](int side) {
+      return std::max(
+          1, static_cast<int>(std::lround(side * probe.pixels_scale)));
+    };
+    mapped.game_size = cv::Size(scaled(game.width), scaled(game.height));
     return mapped;
   }
   if (probe.kind == kKeyframeMatchKind) {
