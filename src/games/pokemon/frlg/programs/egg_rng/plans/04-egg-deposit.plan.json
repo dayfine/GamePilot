@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "04-egg-deposit",
-    "title": "Outside the Four Island Center after the hatch: the shiny to its living-dex slot, the pond catches to box 4, back outdoors",
+    "title": "Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catches to box 4, back outdoors",
     "events": [
       {
         "id": "enter",
@@ -12,10 +12,7 @@
         "declared_after": {
           "map": "FourIsland_PokemonCenter_1F",
           "tiles": [
-            [
-              7,
-              4
-            ]
+            [7, 4]
           ],
           "facing": "north"
         },
@@ -40,25 +37,34 @@
         "why": "To the PC."
       },
       {
+        "id": "evolve-shiny",
+        "kind": "game_action",
+        "action": "candy_level",
+        "time_limit_s": 900,
+        "args": {
+          "species": "squirtle",
+          "target_level": 16,
+          "evolve": true,
+          "expect_species": "wartortle"
+        },
+        "why": "The Squirtle slot is filled since 12-14: this egg is for Wartortle's, so Rare Candies to Lv 16 and the evolution (11 candies from Lv 5)."
+      },
+      {
         "id": "deposit-shiny",
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {
-          "species": [
-            "squirtle"
-          ],
+          "species": ["wartortle"],
           "to": "living_dex_if_free"
         },
-        "why": "The hatched shiny Squirtle to its living-dex slot."
+        "why": "The shiny Wartortle to its living-dex slot."
       },
       {
         "id": "deposit-pond-1",
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {
-          "species": [
-            "wooper"
-          ],
+          "species": ["wooper"],
           "to": {
             "box": 4,
             "pos": 1
@@ -71,9 +77,7 @@
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {
-          "species": [
-            "wooper"
-          ],
+          "species": ["wooper"],
           "to": {
             "box": 4,
             "pos": 2
@@ -126,10 +130,7 @@
     "start": {
       "map": "FourIsland",
       "tiles": [
-        [
-          18,
-          21
-        ]
+        [18, 21]
       ],
       "facing": "south"
     }
@@ -139,6 +140,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "The hatched shiny to its living-dex slot and the pond catches to staging box 4; starts and ends outdoors at the Center door. The flier is set up by hand before, not here."
+    "notes": "The hatched shiny to its living-dex slot (Squirtle's is filled, so Wartortle's: 11 Rare Candies in the bag) and the pond catches to staging box 4; starts and ends outdoors at the Center door. Another egg's route (routes/<species>/) deposits its own species."
   }
 }

@@ -12,16 +12,19 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Before you start
 
-Leave both parents at the Day Care lady on Four Island (a shiny Ditto and one of your Pokémon
-make an egg of the other's species) and save right there, facing her, without taking a step.
-Have the Bicycle registered on Select, two free party slots, and your options on **Mono** sound
+Stand outside the Four Island Center with the Day Care empty, the parent and the shiny Ditto in
+their living-dex slots (or the Ditto in the party). `00-parents-in` takes them from the PC and
+leaves them with the Day Care lady; a Ditto and one of your Pokémon make an egg of the other's
+species. Have the Bicycle registered on Select, two free party slots, and your options on **Mono** sound
 and **Help** button mode. On the Switch, pass `--console ID` so the console's calibration applies.
 
 <!-- generated:needs -->
-- squirtle in the party (pc_deposit)
+- 2 free party slots (joining: blastoise in 00-parents-in, ditto in 00-parents-in, blastoise in 05-parents-out, ditto in 05-parents-out)
+- squirtle in the party (candy_level)
 - wooper in the party (pc_deposit)
-- squirtle holds no Mail (pc_deposit)
 - wooper holds no Mail (pc_deposit)
+- rare-candy at least x1 (candy_level)
+- at the start, FourIsland
 <!-- /generated -->
 
 ## Which egg
@@ -54,8 +57,12 @@ inherited stats left free, which still finds the hit but less surely.
 | Smoochum | Jynx | medium | the in-game trade's |
 
 "Low" is a Ditto and a Pokémon of your own trainer ID, "medium" one of another trainer's (the
-man says "fairly well"). For one egg after another, take the last parent back from the Day Care
-lady, leave the next with the Ditto and start again at `01-egg-prep`, right after the drop-off.
+man says "fairly well").
+
+The same option picks the egg's route, `plans/routes/<species>.json`: its own `00-parents-in`,
+`04-egg-deposit` and `05-parents-out` (that parent's living-dex slot, that egg's deposit) and the
+shared `01` to `03`. Squirtle's are the folder's own; a species with no route yet runs `01` to
+`03` only.
 
 ## Running it
 
@@ -75,8 +82,9 @@ are searched for the pickup advance it hit, and the next reset is timed from tho
 stops on a shiny, or as a failure when the hit is the target yet not shiny.
 
 `04-egg-deposit` starts outside the Four Island Center after the hatch: it puts the shiny in its
-living-dex slot and the two pond catches (the needs above: the hatched Squirtle and the Wooper
-`03` leaves in the party) in box 4, then walks back out.
+living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle first) and the two
+pond catches in box 4, then walks back out. `05-parents-out` takes both parents back from the
+lady, puts the parent back in its slot and keeps the Ditto in the party for the next egg.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -97,11 +105,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-deposit --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.egg_rng --from 00-parents-in --to 05-parents-out --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-deposit --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-deposit
+sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-parents-in --to 05-parents-out --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-parents-in --to 05-parents-out
 ```
 <!-- /generated -->
 
@@ -110,12 +118,14 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
+| 00-parents-in | Outside the Four Island Center: Blastoise and the Ditto from their living-dex slots to the Day Care lady, left with her for a Squirtle egg |
 | 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check |
-| 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny to its living-dex slot, the pond catches to box 4, back outdoors |
+| 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catches to box 4, back outdoors |
+| 05-parents-out | Outside the Four Island Center after the Squirtle: Blastoise and the Ditto taken back from the Day Care lady, Blastoise to its living-dex slot |
 
-<!-- plans: ed431751ca2d -->
+<!-- plans: c7b8e5060244 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -135,10 +145,12 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
+| 00-parents-in | at the start, FourIsland |
 | 01-egg-prep |  |
 | 02-egg-held |  |
 | 03-egg-pickup | at the start, FourIsland |
-| 04-egg-deposit | squirtle in the party (pc_deposit); wooper in the party (pc_deposit); squirtle holds no Mail (pc_deposit); wooper holds no Mail (pc_deposit); at the start, FourIsland |
+| 04-egg-deposit | squirtle in the party (candy_level); wooper in the party (pc_deposit); wooper holds no Mail (pc_deposit); rare-candy at least x1 (candy_level); at the start, FourIsland |
+| 05-parents-out | at the start, FourIsland |
 <!-- /generated -->
 
 ## Known limits
@@ -146,8 +158,8 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 - `02-egg-held` hatches a test egg after its commit save, then soft resets to that save, so the
   save after the pass keeps the commit. With `held_save=no` it ends on `01`'s save instead: run
   it with `--no-save-after-pass`.
-- `04-egg-deposit` and the needs above are Squirtle's: for another egg, put the shiny away by hand
-  (or with `frlg.living_dex`) until the per-species parent swap and deposit plans land.
+- Routes exist for Squirtle (the default) and Pichu; the other eggs' parents-in, deposit and
+  parents-out plans follow the same shape.
 - The target search asks only for a shiny PID: a Tyrogue meant for Hitmonlee or Hitmontop (its
   Attack against its Defense at Lv 20) needs a stat condition the search does not have yet.
 - Each pickup attempt hatches its egg, which takes minutes on the bike.

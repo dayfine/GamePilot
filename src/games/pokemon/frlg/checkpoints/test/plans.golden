@@ -3799,6 +3799,22 @@ retries 0
 postconditions:
 none
 no repeat
+== egg_rng/plans/00-parents-in.plan.json
+frlg 00-parents-in from FourIsland (18, 21) south: 5 game_action, 4 legs, 1 route
+enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
+to_pc: [taps] legs east 4, north 2
+withdraw_parent: [pc_withdraw] game_action {"species":["blastoise"],"from":[{"box":8,"pos":8}]}
+withdraw_ditto: [pc_withdraw] game_action {"species":["ditto"],"from":[{"box":12,"pos":11}]} skip_if party_has_species:ditto
+to_door: [taps] legs south 2, west 4, south 4
+out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
+to_daycare_door: [run] route to FourIsland (12, 14) north
+into_daycare: [taps] legs north 1
+to_lady: [taps] legs north 3, west 2, north 1 => FourIsland_PokemonDayCare (2, 4) north
+leave_parents: [daycare_leave] game_action {"species":["blastoise","ditto"]}
+retries 0
+postconditions:
+none
+no repeat
 == egg_rng/plans/01-egg-prep.plan.json
 frlg 01-egg-prep from (no start): 2 game_action
 register_bike: [register_bike] game_action {}
@@ -3809,26 +3825,46 @@ none
 no repeat
 == egg_rng/plans/02-egg-held.plan.json
 frlg 02-egg-held from (no start): 1 game_action
-egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low","egg_species":"squirtle","rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":99} => FourIsland (16, 14) north time_limit_s 7200
+egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low","egg_species":"squirtle","species_option":"species","rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":99} => FourIsland (16, 14) north time_limit_s 7200
 retries 0
 postconditions:
 none
 no repeat
 == egg_rng/plans/03-egg-pickup.plan.json
 frlg 03-egg-pickup from FourIsland (16, 14) north: 1 game_action
-egg_pickup: [egg_rng] game_action {"phase":"pickup","compatibility":"low","egg_species":"squirtle","held_seed":"A91A","held_advances":[594,594],"pickup_seed":"4AA3","pickup_advances":[2000,20000],"pickup_ingame_offset":-25,"rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":10} time_limit_s 30000
+egg_pickup: [egg_rng] game_action {"phase":"pickup","compatibility":"low","egg_species":"squirtle","species_option":"species","pickup_seed":"4AA3","pickup_advances":[2000,20000],"pickup_ingame_offset":-25,"rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":10} time_limit_s 30000
 retries 0
 postconditions:
 none
 no repeat
 == egg_rng/plans/04-egg-deposit.plan.json
-frlg 04-egg-deposit from FourIsland (18, 21) south: 5 game_action, 2 legs
+frlg 04-egg-deposit from FourIsland (18, 21) south: 6 game_action, 2 legs
 enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
 to-pc: [taps] legs east 4, north 2
-deposit-shiny: [pc_deposit] game_action {"species":["squirtle"],"to":"living_dex_if_free"}
+evolve-shiny: [candy_level] game_action {"species":"squirtle","target_level":16,"evolve":true,"expect_species":"wartortle"} time_limit_s 900
+deposit-shiny: [pc_deposit] game_action {"species":["wartortle"],"to":"living_dex_if_free"}
 deposit-pond-1: [pc_deposit] game_action {"species":["wooper"],"to":{"box":4,"pos":1}}
 deposit-pond-2: [pc_deposit] game_action {"species":["wooper"],"to":{"box":4,"pos":2}}
 to-door: [taps] legs south 2, west 4, south 4
+out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
+retries 0
+postconditions:
+none
+no repeat
+== egg_rng/plans/05-parents-out.plan.json
+frlg 05-parents-out from FourIsland (18, 21) south: 2 route, 4 legs, 7 game_action
+to_daycare_door: [run] route to FourIsland (12, 14) north
+into_daycare: [taps] legs north 1
+to_lady: [taps] legs north 3, west 2, north 1 => FourIsland_PokemonDayCare (2, 4) north
+take_parent: [daycare_take] game_action {"species":"blastoise"}
+take_ditto: [daycare_take] game_action {"species":"ditto","last":true}
+out_door: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1},{"direction":"east","tiles":2},{"direction":"south","tiles":4,"warp":true,"warp_settle_ms":4000}]} => FourIsland (12, 14) south
+face_east: [scripted_walk] game_action {"steps":[{"direction":"east","tiles":1}]} => FourIsland (13, 14) east
+to_center: [run] route to FourIsland (18, 21) south
+enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
+to_pc: [taps] legs east 4, north 2
+deposit_parent: [pc_deposit] game_action {"species":["blastoise"],"to":"living_dex"}
+to_door: [taps] legs south 2, west 4, south 4
 out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
 retries 0
 postconditions:

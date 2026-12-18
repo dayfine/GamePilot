@@ -1,0 +1,194 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-parents-in",
+    "title": "Outside the Four Island Center: Pikachu and the Ditto from their living-dex slots to the Day Care lady, left with her for a Pichu egg",
+    "start": {
+      "map": "FourIsland",
+      "tiles": [
+        [18, 21]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "enter",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [
+            [7, 4]
+          ],
+          "facing": "north"
+        },
+        "why": "Into the Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "To the PC."
+      },
+      {
+        "id": "withdraw_parent",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": ["pikachu"],
+          "from": [
+            {
+              "box": 8,
+              "pos": 24
+            }
+          ]
+        },
+        "why": "The shiny Pikachu from its living-dex slot; the census marks it borrowed while it is out."
+      },
+      {
+        "id": "withdraw_ditto",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": ["ditto"],
+          "from": [
+            {
+              "box": 12,
+              "pos": 11
+            }
+          ]
+        },
+        "skip_if": ["party_has_species:ditto"],
+        "why": "The shiny Ditto from its living-dex slot, unless the last egg's parents-out left it in the party."
+      },
+      {
+        "id": "to_door",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            }
+          ]
+        },
+        "why": "From the PC to the door mat."
+      },
+      {
+        "id": "out",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Outdoors, where the pass saves."
+      },
+      {
+        "id": "to_daycare_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland",
+            "tiles": [
+              [12, 14]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Below the Day Care house's door (12, 13)."
+      },
+      {
+        "id": "into_daycare",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "Through the door, onto the mat (4, 7) inside."
+      },
+      {
+        "id": "to_lady",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [2, 4]
+          ],
+          "facing": "north"
+        },
+        "why": "Across the counter from the lady (2, 2); the last north tap only turns."
+      },
+      {
+        "id": "leave_parents",
+        "kind": "game_action",
+        "action": "daycare_leave",
+        "args": {
+          "species": ["pikachu", "ditto"]
+        },
+        "why": "Pikachu first (parent A), then the Ditto (parent B), as the plans' IV rows: 01-egg-prep starts here, no step since."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts outside the Four Island Center with two free party slots (one if the Ditto is in the party). Ends across the lady's counter right after the drop-off: 01-egg-prep's start."
+  }
+}

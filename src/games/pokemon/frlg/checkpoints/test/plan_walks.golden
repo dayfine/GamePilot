@@ -1294,9 +1294,22 @@ misdreavus.to_harbor: ok, on FiveIsland_Harbor (8, 5) south
 misdreavus.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 misdreavus.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 misdreavus.outside: ok, on VermilionCity (15, 7) south
+== egg_rng/plans/00-parents-in.plan.json
+to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
+to_daycare_door: ok, on FourIsland (12, 14) north
+into_daycare: FAILED: bad legs: no step north from (12, 14)
+to_lady: not walked: no start pose: into_daycare (legs) was not walked
 == egg_rng/plans/04-egg-deposit.plan.json
 to-pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
-to-door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
+to-door: not walked: no start pose: evolve-shiny (candy_level) declares no single-tile end
+== egg_rng/plans/05-parents-out.plan.json
+to_daycare_door: ok, on FourIsland (12, 14) north
+into_daycare: FAILED: bad legs: no step north from (12, 14)
+to_lady: not walked: no start pose: into_daycare (legs) was not walked
+to_center: ok, on FourIsland (18, 21) south
+to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
@@ -1498,4 +1511,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1261 route events: 1111 ok, 29 failed, 121 not walked
+== 1272 route events: 1117 ok, 31 failed, 124 not walked

@@ -29,6 +29,7 @@ let route_of_lookup ~plan_dir lookup =
       starter_route ~starter:(lookup "starter")
         ~use_mail_glitch:(lookup "use_mail_glitch");
       lookup "sweeper";
+      lookup "species";
     ]
 
 let route_of_options ~plan_dir options =
