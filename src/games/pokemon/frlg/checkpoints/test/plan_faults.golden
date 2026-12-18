@@ -3599,9 +3599,22 @@ misdreavus.outside: slow fade-in after every warp: 1 variants, 0 fail
 misdreavus.outside: warp no-op once: 1 variants, 0 fail
 misdreavus.outside: warp no-op: 1 variants, 0 fail
 misdreavus.outside: dropped turn tap: 1 variants, 0 fail
+== egg_rng/plans/00-ditto-out.plan.json
+to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
+== egg_rng/plans/00-parents-in.plan.json
+to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
+to_daycare_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland (14, 20) north, reckoned on FourIsland (12, 14) north
+to_daycare_door: walk_into door-turn overshoot: 1 variants, 0 fail
 == egg_rng/plans/04-egg-deposit.plan.json
 to-pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
-to-door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
+== egg_rng/plans/05-parents-out.plan.json
+to_daycare_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland (14, 20) north, reckoned on FourIsland (12, 14) north
+to_daycare_door: walk_into door-turn overshoot: 1 variants, 0 fail
+to_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (18, 21) east, not the target
+to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: late warp fade: 1 variants, 0 fail
 to_coin_case_man: slow fade-in after every warp: 1 variants, 0 fail
@@ -4268,10 +4281,10 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 479 variants, 0 fail, on 0 route events
 == warp no-op once: 644 variants, 41 fail, on 32 route events
 == warp no-op: 644 variants, 0 fail, on 0 route events
-== dropped turn tap: 2409 variants, 1099 fail, on 700 route events
+== dropped turn tap: 2425 variants, 1111 fail, on 708 route events
 == wild battle, flash seen late: 1131 variants, 145 fail, on 57 route events
 == wild battle seen after a hold to a wall: 344 variants, 74 fail, on 49 route events
 == map-seam optical-flow drop: 61 variants, 45 fail, on 43 route events
-== walk_into door-turn overshoot: 37 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 1000 variants, 31 fail, on 31 route events
+== walk_into door-turn overshoot: 39 variants, 22 fail, on 22 route events
+== unwatched trainer sightline: 1008 variants, 31 fail, on 31 route events
 == repel budget: 168 variants, 13 fail, on 13 route events
