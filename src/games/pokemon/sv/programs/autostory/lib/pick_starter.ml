@@ -100,7 +100,10 @@ let walk_steps steps : Story_walk.game_steps =
     failed;
   }
 
-let door_limit_ms = 20_000
+(* From the last face at the road to the first dialog in the starter yard:
+   stairs, gate, a fade and the scene's load, which takes about 20 s, so the
+   limit is twice that. *)
+let door_limit_ms = 40_000
 let mash_limit_ms = 360_000
 
 let turn_steps steps : Camera_turn.game_steps =
