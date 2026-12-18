@@ -63,12 +63,14 @@ fi
 
 if [ "$(uname -s)" = Darwin ] &&
   security find-identity -p codesigning 2>/dev/null | grep -qF "\"$identity\""; then
-  # A keychain prompt would block an unattended update: give up after 60 s.
-  ( codesign --force --sign "$identity" "$part/bin/gamepilot_daemon" ) & sign=$!
-  ( sleep 60 && kill "$sign" 2>/dev/null ) & guard=$!
-  if wait "$sign"; then log "daemon signed by \"$identity\""
-  else log "daemon left unsigned: codesign failed or waited on the keychain"; fi
-  kill "$guard" 2>/dev/null || true
+  # A keychain prompt would block an unattended update: give up after 60 s
+  # (perl's alarm, as macOS has no timeout command).
+  if perl -e 'alarm 60; exec @ARGV' codesign --force --timestamp=none --sign "$identity" \
+    "$part/bin/gamepilot_daemon"; then
+    log "daemon signed by \"$identity\""
+  else
+    log "daemon left unsigned: codesign failed or waited on the keychain"
+  fi
 fi
 
 # Smoke test from the data folder, as the hub runs it.
