@@ -60,6 +60,8 @@ type start_timings = {
   user_lefts : int;
   online_check_ms : int;
   online_checks : int;
+  server_error_retries : int;
+  server_error_close_ms : int;
 }
 
 let start_cfg =
@@ -74,6 +76,8 @@ let start_cfg =
     user_lefts = 9;
     online_check_ms = 1000;
     online_checks = 90;
+    server_error_retries = 4;
+    server_error_close_ms = 3000;
   }
 
 type screen = Close_game | Home | User_select
@@ -223,8 +227,10 @@ let press_a () =
   P.press ~hold_ms:press.button_hold_ms ~cooldown_ms:start_cfg.a_cooldown_ms
     Wire.A
 
-(* One round of the start's loop, on the screen that held. *)
-let start_step ~log ~user_slot = function
+(* One round of the start's loop, on the screen that held. A system error's
+   Close is highlighted (System_error_dialog reads it so): A closes it, as the
+   fork's failed-to-connect step does, then HOME's A launches again. *)
+let start_step ~log ~user_slot ~retries = function
   | Some W.Black -> Done (Ok ())
   | Some W.Home_again ->
       P.wait start_cfg.settle_ms;
@@ -242,17 +248,26 @@ let start_step ~log ~user_slot = function
       log "Detected check online.";
       P.wait start_cfg.online_check_ms;
       Again ()
-  | Some W.System_error ->
+  | Some W.System_error when retries >= start_cfg.server_error_retries ->
       Done (Error "A system error (server communication) is shown over HOME.")
+  | Some W.System_error ->
+      log
+        (Printf.sprintf "Server error shown over HOME; retry %d/%d."
+           (retries + 1) start_cfg.server_error_retries);
+      press_a ();
+      P.wait start_cfg.server_error_close_ms;
+      Again ()
   | None -> (
       log "No recognizable state after 30 seconds.";
       match go_home ~log with Ok () -> Again () | Error e -> Done (Error e))
 
 (* Bounded where the fork loops on: 10 rounds of 30 s, and 90 online checks
    (about the fork's 2 minutes). The update menu and failed-to-connect screens
-   are not read (30 s, then HOME); a system error, which the fork does not
-   read, ends the start. The black is read while waiting, not during presses. *)
-let rec start_loop ~log ~user_slot ~black ~round ~checks =
+   are not read (30 s, then HOME). A system error, which the fork does not
+   read, is closed and the launch retried 4 times, each with fresh bounds. The
+   black is read while waiting, not during presses. *)
+let rec start_loop ~log ~user_slot ~black ~retries ~round ~checks =
+  let again = start_loop ~log ~user_slot ~black in
   if round >= start_cfg.rounds then Error "Failed to start game."
   else if checks >= start_cfg.online_checks then
     Error "The online license check did not clear."
@@ -260,12 +275,12 @@ let rec start_loop ~log ~user_slot ~black ~round ~checks =
     let screen =
       wait_for ~timeout_ms:start_cfg.state_wait_ms (W.watch ~black)
     in
-    match (start_step ~log ~user_slot screen, screen) with
+    match (start_step ~log ~user_slot ~retries screen, screen) with
     | Done r, _ -> r
-    | Again (), Some W.Online_check ->
-        start_loop ~log ~user_slot ~black ~round ~checks:(checks + 1)
-    | Again (), _ ->
-        start_loop ~log ~user_slot ~black ~round:(round + 1) ~checks
+    | Again (), Some W.Online_check -> again ~retries ~round ~checks:(checks + 1)
+    | Again (), Some W.System_error ->
+        again ~retries:(retries + 1) ~round:0 ~checks:0
+    | Again (), _ -> again ~retries ~round:(round + 1) ~checks
 
 let black_watch () =
   held holds.black_ms (fun m -> if Black_screen.shown m then Some () else None)
@@ -291,7 +306,7 @@ let start_game ~log ~picture ~game_slot ~user_slot color =
       let black = black_watch () in
       let started =
         if first_a_shows_black black then Ok ()
-        else start_loop ~log ~user_slot ~black ~round:0 ~checks:0
+        else start_loop ~log ~user_slot ~black ~retries:0 ~round:0 ~checks:0
       in
       Result.map
         (fun () -> log "Detected black screen. Game started...")

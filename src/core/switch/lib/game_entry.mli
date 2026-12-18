@@ -5,7 +5,8 @@
 
     Differs, deliberately: a dimmed HOME counts as HOME; open-ended loops are
     bounded; the update menu and failed-to-connect are not read; a system error
-    ({!System_error_dialog}) ends the start; the console type is not read. *)
+    ({!System_error_dialog}) is closed and the launch retried 4 times; the
+    console type is not read. *)
 
 val close_game :
   log:(string -> unit) ->
