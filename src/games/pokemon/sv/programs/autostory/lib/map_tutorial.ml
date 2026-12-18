@@ -25,6 +25,7 @@ let nothing =
 type game_steps = {
   read_screen : unit -> screen;
   submit : Input.submit;
+  race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
   log : string -> unit;
 }
@@ -65,22 +66,25 @@ let save_steps steps : Sv_actions.Tutorial_save.game_steps =
     log = steps.log;
   }
 
-(* A walk: the tilt held until a dialog box shows. *)
-let walk_step_ms = 500
+(* A walk: the tilt held until a dialog box shows ({!Sv_walk.Story_walk}). *)
 let walk_limit_ms = 60_000
 
-let walk_until_dialog_at steps (x, y) =
-  let deadline = steps.now () +. float_of_int walk_limit_ms in
-  let rec go () =
-    if (steps.read_screen ()).dialog <> No_dialog then Ok ()
-    else if steps.now () >= deadline then
-      Error
-        (failed "walk_failed" "no dialog box showed within 60 s of walking.")
-    else (
-      Input.stick steps.submit (x, y) walk_step_ms;
-      go ())
-  in
-  go ()
+let story_screen s : Sv_walk.Story_walk.screen =
+  { dialog = s.dialog <> No_dialog; overworld = s.overworld }
+
+let walk_steps steps : Sv_walk.Story_walk.game_steps =
+  {
+    read_screen = (fun () -> story_screen (steps.read_screen ()));
+    submit = steps.submit;
+    now = steps.now;
+    failed;
+  }
+
+let walk_until_dialog_at steps stick =
+  Sv_walk.Story_walk.until_dialog ~stick
+    ~failure_text:"no dialog box showed within 60 s of walking."
+    ~race:(fun cs ~stop -> steps.race cs ~stop:(fun s -> stop (story_screen s)))
+    (walk_steps steps) Directional ~limit_ms:walk_limit_ms
 
 let walk steps t = walk_until_dialog_at steps (t.x, t.y)
 

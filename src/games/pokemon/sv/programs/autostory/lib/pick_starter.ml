@@ -30,6 +30,7 @@ let nothing =
 type game_steps = {
   read_screen : unit -> screen;
   submit : Wire.command list -> unit;
+  race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
   log : string -> unit;
 }
@@ -89,12 +90,15 @@ let menu_steps steps : Overworld_menu.game_steps =
     log = log steps;
   }
 
+let story_screen s : Story_walk.screen =
+  { dialog = s.dialog <> No_dialog; overworld = s.overworld }
+
+let story_race steps cs ~stop =
+  steps.race cs ~stop:(fun s -> stop (story_screen s))
+
 let walk_steps steps : Story_walk.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        { dialog = s.dialog <> No_dialog; overworld = s.overworld });
+    read_screen = (fun () -> story_screen (steps.read_screen ()));
     submit = steps.submit;
     now = steps.now;
     failed;
@@ -242,8 +246,8 @@ let to_nemona steps =
   walk_road steps;
   let* () = face steps in
   let* () =
-    Story_walk.until_dialog (walk_steps steps) Directional
-      ~limit_ms:door_limit_ms
+    Story_walk.until_dialog ~race:(story_race steps) (walk_steps steps)
+      Directional ~limit_ms:door_limit_ms
   in
   log steps "at Nemona's house.";
   Story_walk.mash_until_overworld (walk_steps steps) ~limit_ms:mash_limit_ms

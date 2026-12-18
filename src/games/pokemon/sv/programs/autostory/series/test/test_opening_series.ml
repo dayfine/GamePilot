@@ -320,6 +320,22 @@ let replay_to_sized_turn ?save_end ?new_probes ?new_templates ?plan ?options
             (contains_substring (Printf.sprintf "wire log line %d:" line)
             :: List.map contains_substring recorded_fine_push)))
 
+(* A recording from before a walk to a dialog box held the stick in one go
+   ({!Sv_walk.Story_walk.until_dialog}): it replays up to that walk, at wire
+   log line [line], where the log has the first of its 500 ms steps at
+   [stick]. *)
+let replay_to_held_walk ?plan log ~line ~stick _ =
+  replay_matching ?plan log
+    ~expect:
+      (is_error_and_holds
+         (all_of
+            [
+              contains_substring (Printf.sprintf "wire log line %d:" line);
+              contains_substring "log has submit";
+              contains_substring
+                (Printf.sprintf "[press  left %s hold 500 cooldown 160]" stick);
+            ]))
+
 (* A recording from before the save left the menu one read B at a time
    ({!Sv_actions.Tutorial_save.run_to_overworld}): it replays up to the save's
    way out, at wire log line [line], where the log has the 1600 ms B mash that
@@ -507,8 +523,9 @@ let () =
                  "new_game.wire.jsonl";
            "recorded settings"
            >:: replay ~plan:settings_plan "settings.wire.jsonl" 0;
-           "recorded map tutorial"
-           >:: replay ~plan:map_tutorial_plan "map_tutorial.wire.jsonl" 0;
+           "recorded map tutorial (up to its first walk to a dialog box)"
+           >:: replay_to_held_walk ~plan:map_tutorial_plan
+                 "map_tutorial.wire.jsonl" ~line:1096 ~stick:"-1,0";
            "recorded pick starter (up to its first sized camera turn)"
            >:: replay_to_sized_turn ~new_probes:party_cards
                  ~plan:pick_starter_plan "pick_starter.wire.jsonl" ~line:612;
