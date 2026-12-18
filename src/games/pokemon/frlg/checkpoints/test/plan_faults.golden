@@ -3599,6 +3599,9 @@ misdreavus.outside: slow fade-in after every warp: 1 variants, 0 fail
 misdreavus.outside: warp no-op once: 1 variants, 0 fail
 misdreavus.outside: warp no-op: 1 variants, 0 fail
 misdreavus.outside: dropped turn tap: 1 variants, 0 fail
+== egg_rng/plans/00-ditto-out.plan.json
+to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
 == egg_rng/plans/00-parents-in.plan.json
 to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
 to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
@@ -4278,10 +4281,10 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 479 variants, 0 fail, on 0 route events
 == warp no-op once: 644 variants, 41 fail, on 32 route events
 == warp no-op: 644 variants, 0 fail, on 0 route events
-== dropped turn tap: 2421 variants, 1108 fail, on 706 route events
+== dropped turn tap: 2425 variants, 1111 fail, on 708 route events
 == wild battle, flash seen late: 1131 variants, 145 fail, on 57 route events
 == wild battle seen after a hold to a wall: 344 variants, 74 fail, on 49 route events
 == map-seam optical-flow drop: 61 variants, 45 fail, on 43 route events
 == walk_into door-turn overshoot: 39 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 1006 variants, 31 fail, on 31 route events
+== unwatched trainer sightline: 1008 variants, 31 fail, on 31 route events
 == repel budget: 168 variants, 13 fail, on 13 route events

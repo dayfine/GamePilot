@@ -12,14 +12,14 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Before you start
 
-Stand outside the Four Island Center with the Day Care empty, the parent and the shiny Ditto in
-their living-dex slots (or the Ditto in the party). `00-parents-in` takes them from the PC and
-leaves them with the Day Care lady; a Ditto and one of your Pokémon make an egg of the other's
+Stand outside the Four Island Center with the Day Care empty and the parent in its living-dex
+slot. `00-ditto-out` takes the shiny Ditto from its slot once, before the first egg; it then stays
+in the party. `00-parents-in` takes the parent from the PC and leaves both with the Day Care lady; a Ditto and one of your Pokémon make an egg of the other's
 species. Have the Bicycle registered on Select, two free party slots, and your options on **Mono** sound
 and **Help** button mode. On the Switch, pass `--console ID` so the console's calibration applies.
 
 <!-- generated:needs -->
-- 2 free party slots (joining: blastoise in 00-parents-in, ditto in 00-parents-in, blastoise in 05-parents-out, ditto in 05-parents-out)
+- 2 free party slots (joining: ditto in 00-ditto-out, blastoise in 00-parents-in, blastoise in 05-parents-out, ditto in 05-parents-out)
 - squirtle in the party (candy_level)
 - wooper in the party (pc_deposit)
 - wooper holds no Mail (pc_deposit)
@@ -86,6 +86,9 @@ living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle f
 pond catches in box 4, then walks back out. `05-parents-out` takes both parents back from the
 lady, puts the parent back in its slot and keeps the Ditto in the party for the next egg.
 
+Each pass records where the two are in the save's borrowed file (`daycare` or `party`), so the living
+dex shows their slots borrowed, not empty, while they are out.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -105,11 +108,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.egg_rng --from 00-parents-in --to 05-parents-out --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.egg_rng --from 00-ditto-out --to 05-parents-out --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-parents-in --to 05-parents-out --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-parents-in --to 05-parents-out
+sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-parents-out --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-parents-out
 ```
 <!-- /generated -->
 
@@ -118,14 +121,15 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-parents-in --to 05-pa
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
-| 00-parents-in | Outside the Four Island Center: Blastoise and the Ditto from their living-dex slots to the Day Care lady, left with her for a Squirtle egg |
+| 00-ditto-out | Outside the Four Island Center before the first egg: the shiny Ditto from its living-dex slot to the party, back outdoors |
+| 00-parents-in | Outside the Four Island Center: Blastoise from its living-dex slot and the party's Ditto to the Day Care lady, left with her for a Squirtle egg |
 | 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check |
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catches to box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the Squirtle: Blastoise and the Ditto taken back from the Day Care lady, Blastoise to its living-dex slot |
 
-<!-- plans: c7b8e5060244 -->
+<!-- plans: 0aad2a300f15 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -145,7 +149,8 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
-| 00-parents-in | at the start, FourIsland |
+| 00-ditto-out | at the start, FourIsland |
+| 00-parents-in | ditto in the party (daycare_leave); at the start, FourIsland |
 | 01-egg-prep |  |
 | 02-egg-held |  |
 | 03-egg-pickup | at the start, FourIsland |

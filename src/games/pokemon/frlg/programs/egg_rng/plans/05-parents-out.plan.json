@@ -87,7 +87,7 @@
           "species": "ditto",
           "last": true
         },
-        "why": "The Ditto back; the Day Care is empty and the next egg's parents-in leaves it again."
+        "why": "The Ditto back; the Day Care is empty. It stays in the party, recorded borrowed there, for the next egg's 00-parents-in."
       },
       {
         "id": "out_door",
@@ -191,7 +191,7 @@
           "species": ["blastoise"],
           "to": "living_dex"
         },
-        "why": "Blastoise back to its living-dex slot. The Ditto stays in the party for the next egg."
+        "why": "Blastoise back to its living-dex slot, which gives it back in the borrowed file. The Ditto stays in the party for the next egg."
       },
       {
         "id": "to_door",

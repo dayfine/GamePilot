@@ -1,3 +1,3 @@
 {
-  "checkpoints": ["00-parents-in", "01-egg-prep", "02-egg-held", "03-egg-pickup", "04-egg-deposit", "05-parents-out"]
+  "checkpoints": ["00-ditto-out", "00-parents-in", "01-egg-prep", "02-egg-held", "03-egg-pickup", "04-egg-deposit", "05-parents-out"]
 }
