@@ -76,6 +76,10 @@ contract.
 | Keep-awake defaults | shown on the console card | the game's default, `keepawake` in `consoles.json`, `--keepawake SECONDS` per launch | – |
 | Drive by hand | the keyboard panel (`Hub-Manual-Control.md`) | `gamepilot ctl --console ID ...` | the pad (later) |
 
+`ID` is a console's id as a person types it: `console-b`, `Console-B`, `b`, `B` or its name
+(`"console b"`). With one console configured, `--console` may be left out. `ctl --console ID` drives
+the daemon of the console's watch session when one is up, instead of starting its own.
+
 Two rules make the cells agree:
 
 1. **One record per console** says who holds it. Every entry point reads and writes it through one
