@@ -42,6 +42,10 @@ val require_console_owner : cmd:string -> t -> (string * string, string) result
 (** Resolves a required [--console ID] to its claim key and resolves the owner,
     failing with ["<cmd>: --console ID is required"] when unset. *)
 
+val console_key : string -> (string, string) result
+(** The claim key of the console a person named ({!Console_config.lookup}: ["b"]
+    for ["console-b"]), or of the name as typed when none is configured. *)
+
 val resolve_console_key_opt : t -> (string option, string) result
 (** Resolves an optional [--console ID] to its claim key, or [Ok None] when
     unset. *)

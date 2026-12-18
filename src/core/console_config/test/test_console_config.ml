@@ -95,6 +95,16 @@ let resolve_case ?(env_console_id = None) consoles explicit () =
       | Ok c -> describe c
       | Error e -> "error: " ^ e)
 
+let lookup_case consoles typed () =
+  match lookup consoles typed with Ok c -> c.id | Error e -> "error: " ^ e
+
+(* Two consoles whose names read alike once lowercased. *)
+let twins =
+  [
+    { sample_switch with id = "Console-x"; name = "X one" };
+    { sample_switch_watched with id = "console-X"; name = "X two" };
+  ]
+
 let () =
   let all_consoles =
     [ sample_switch; sample_switch_watched; sample_mgba; sample_mgba_watched ]
@@ -197,7 +207,54 @@ let () =
          capture=Cam 2, watch_port=47910";
       case "resolve errors when neither --console nor env is set"
         (resolve_case all_consoles None)
-        "error: specify --console ID or set GAMEPILOT_CONSOLE_ID";
+        "error: specify --console ID (configured: console-a, console-b, mgba, \
+         mgba-w) or set GAMEPILOT_CONSOLE_ID";
+      case "resolve picks the only configured console"
+        (resolve_case [ sample_switch_watched ] None)
+        "console-b (Console B): switch, serial=/dev/cu.usbserial-2, \
+         capture=Cam 2, watch_port=47910";
+      case "resolve with nothing configured says to run setup"
+        (resolve_case [] None)
+        "error: no console configured (run: gamepilot setup)";
+      case "lookup by exact id"
+        (lookup_case all_consoles "console-b")
+        "console-b";
+      case "lookup by id in another case"
+        (lookup_case all_consoles "Console-B")
+        "console-b";
+      case "lookup by the letter after console-"
+        (lookup_case all_consoles "b")
+        "console-b";
+      case "lookup by the letter in capitals"
+        (lookup_case all_consoles "A")
+        "console-a";
+      case "lookup by name in any case"
+        (lookup_case all_consoles "watched MGBA")
+        "mgba-w";
+      case "lookup prefers the exact id to a looser form"
+        (lookup_case twins "console-X")
+        "console-X";
+      case "lookup names the consoles a loose form matches"
+        (lookup_case twins "x")
+        "error: console \"x\" is ambiguous: Console-x, console-X";
+      case "lookup lists the configured ids for an unknown name"
+        (lookup_case all_consoles "c")
+        "error: unknown console \"c\" (configured: console-a, console-b, mgba, \
+         mgba-w)";
+      case "expand with no flags uses the only configured console"
+        (expand_with [ sample_switch_watched ] [ "--runs"; "1" ])
+        "--backend switch --capture Cam 2 --serial /dev/cu.usbserial-2 \
+         --watch-port 47910 --runs 1";
+      case "expand with --console b"
+        (expand_with all_consoles [ "--console"; "b"; "--runs"; "1" ])
+        "--backend switch --capture Cam 2 --serial /dev/cu.usbserial-2 \
+         --watch-port 47910 --runs 1";
+      case "expand leaves backend flags alone with one console"
+        (expand_with [ sample_switch_watched ] [ "--mgba-port"; "47810" ])
+        "--mgba-port 47810";
+      case "expand with several consoles and no flags leaves them alone"
+        (expand_with all_consoles [ "--runs"; "1" ])
+        "--runs 1";
       case "effective_watch_port prefers explicit, then configured, else 0"
         (fun () ->
           Printf.sprintf "%d:%d:%d"

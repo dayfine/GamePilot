@@ -175,6 +175,14 @@ let start_session (o : options) ~root ~key c flags =
         (Printf.sprintf "session %s did not start a daemon within %.0f s: %s" id
            session_start_s log)
 
+let session_port (o : options) ~console_id =
+  let* c = Console_config.resolve ?path:o.config console_id in
+  let* key = Claim.key_of_console c.id in
+  match Claim.read ~root:(Claim.default_root ()) key with
+  | Claim.Held { holder = { kind = R.Session; daemon = Some d; _ }; _ } ->
+      Ok (Some d.port)
+  | Claim.Free | Claim.Held _ | Claim.Held_unread _ -> Ok None
+
 (* [console watch]: the console's session, started detached when none is up
    (docs/design/Console-Watch-Session.md, phase 1); [flags] are the command's
    own, passed on to the session. *)
