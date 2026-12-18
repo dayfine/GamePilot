@@ -68,8 +68,11 @@ void check_warmup_returns_first_lit_frame() {
        solid_frame(120, 140, 160), solid_frame(255, 255, 255)},
       &clock, 16.0);
   cv::Mat frame;
-  CHECK(read_warmup_frame(source, clock, frame));
+  int blacks = -1;
+  CHECK(read_warmup_frame(source, clock, frame, kWarmupMaxFrames,
+                          kWarmupTimeoutMs, &blacks));
   CHECK(source.reads() == 4);
+  CHECK(blacks == 3);
   CHECK(frame.at<cv::Vec3b>(0, 0) == cv::Vec3b(120, 140, 160));
 }
 
@@ -106,6 +109,21 @@ void check_warmup_stops_at_timeout() {
   CHECK(!frame.empty());
 }
 
+// Issue #1134: a card that sends 2 s of black after the stream opens (120
+// frames at 60 fps) still gets its first lit frame within the default window.
+void check_warmup_waits_out_seconds_of_black() {
+  ManualClock clock;
+  std::vector<cv::Mat> frames(120, solid_frame(0, 0, 0));
+  frames.push_back(solid_frame(120, 140, 160));
+  SequenceFrameSource source(std::move(frames), &clock, 1000.0 / 60);
+  cv::Mat frame;
+  int blacks = 0;
+  CHECK(read_warmup_frame(source, clock, frame, kWarmupMaxFrames,
+                          kWarmupTimeoutMs, &blacks));
+  CHECK(blacks == 120);
+  CHECK(frame.at<cv::Vec3b>(0, 0) == cv::Vec3b(120, 140, 160));
+}
+
 void check_warmup_keeps_last_frame_on_eof() {
   ManualClock clock;
   SequenceFrameSource source({solid_frame(0, 0, 0), solid_frame(1, 2, 3)},
@@ -134,6 +152,7 @@ int main() {
   check_warmup_immediate_lit_frame();
   check_warmup_stops_at_max_frames();
   check_warmup_stops_at_timeout();
+  check_warmup_waits_out_seconds_of_black();
   check_warmup_keeps_last_frame_on_eof();
   check_warmup_empty_source_fails();
   return TEST_RESULT();

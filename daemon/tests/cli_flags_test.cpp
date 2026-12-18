@@ -141,6 +141,18 @@ void check_switch() {
 
   // Source conflicts, speed, and bad viewport.
   CHECK(!parse({"--backend", "switch"}).has_value());
+  // --capture-fourcc: four characters, with --capture only.
+  const auto yuyv = parse({"--backend", "switch", "--capture", "/dev/video0",
+                           "--capture-fourcc", "YUYV", "--capture-check",
+                           "frame.png"});
+  CHECK(yuyv.has_value());
+  CHECK(yuyv->capture_fourcc == "YUYV");
+  CHECK(!parse({"--backend", "switch", "--capture", "0", "--capture-fourcc",
+                "MJPEG"})
+             .has_value());
+  CHECK(!parse({"--backend", "switch", "--replay", "a.mp4", "--capture-fourcc",
+                "YUYV"})
+             .has_value());
   CHECK(!parse({"--backend", "switch", "--capture", "0", "--replay", "a.mp4"})
              .has_value());
   CHECK(!parse({"--backend", "switch", "--capture", "0", "--speed", "2"})

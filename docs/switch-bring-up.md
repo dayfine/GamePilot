@@ -113,10 +113,16 @@ A full-screen game (Legends Z-A) has no bars. Its registry descriptor says `view
 passes to every daemon as `--viewport native`. By hand, use `gamepilot bring-up --program ID` or
 the daemon's own `--viewport native`. The check then only asks that the frame is not mostly dark.
 
-`--capture-check` discards initial all-black frames while HDMI locks in. If `frame.png` is still all
-black (`lit nothing`), confirm the Switch is docked, awake and outputting HDMI on a non-black
-screen; on Linux you can also check the card's supported formats with
-`v4l2-ctl -d /dev/videoN --list-formats-ext`.
+`--capture-check` discards all-black frames for up to 5 s after the stream opens (HDMI lock-in, and
+some USB cards send seconds of black after opening in MJPG) and prints how many it skipped, e.g.
+`1920x1080 at 60.00 fps after 42 black frames`. If `frame.png` is still all black (`lit nothing`):
+
+- confirm the Switch is docked, awake and outputting HDMI on a non-black screen;
+- on Linux, list the card's formats with `v4l2-ctl -d /dev/videoN --list-formats-ext`, then ask
+  for another one with `--capture-fourcc`: the daemon asks for `MJPG` by default, while players
+  such as VLC often use `YUYV`. Try `--capture-fourcc YUYV` (expect a lower frame rate at 1080p on
+  USB 2.0) and, if it works, say so in an issue with the card's name and its format list;
+- close any other program that has the card open (VLC, OBS): a second reader may get black frames.
 
 A capture card with no HDMI signal shows its own colour bars (console A's: eight equal bands,
 white, yellow, cyan, green, magenta, red, blue, black), which are not dark. `gamepilot bring-up`
