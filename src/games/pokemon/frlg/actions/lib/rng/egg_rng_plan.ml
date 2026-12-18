@@ -72,15 +72,6 @@ let phase ~where args =
   | other ->
       J.error "%sphase is %s, not prep, held, pickup or hatch" where other
 
-let compatibility ~where args =
-  let* name = J.string_opt ~where "compatibility" args in
-  match Option.value ~default:"low" name with
-  | "low" -> Ok R.Egg_search.Low
-  | "medium" -> Ok R.Egg_search.Medium
-  | "high" -> Ok R.Egg_search.High
-  | other ->
-      J.error "%scompatibility is %s, not low, medium or high" where other
-
 let prep_route ~after_prep ~steps =
   if after_prep then Daycare_step_route.route_on ~steps
   else if steps = Daycare_step_route.prep_steps then
@@ -145,9 +136,11 @@ let counts ~where args =
 
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* phase = phase ~where args in
-  let* compatibility = compatibility ~where args in
   let* held_advances, pickup_advances = advances ~where args in
   let* held_seed, pickup_seed = Egg_seed_pin.decode_both ~where args in
+  let* c =
+    Egg_run_options.decode ~options ~where args ~held_advances ~held_seed
+  in
   let* model = W.frame_model ~default:default_frame_model ~where args in
   let* attempts = W.resolved_attempts ~where ~options args in
   let* held_offsets = side_offsets ~where ~side:"held" args in
@@ -156,18 +149,16 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     W.opt_int ~where ~default:0 ~low:0 ~high:W.max_id "seed_shift" args
   in
   let* seeds = J.string_opt ~where "seeds" args in
-  let* species = J.string_opt ~where "egg_species" args in
   let* after_prep = J.bool_or ~where ~default:false "after_prep" args in
   let* prep_steps = prep_steps ~where ~after_prep args in
   let* held_save = held_save ~where ~options args in
   let* hatch_steps, rare_candies, iv_candies = counts ~where args in
-  let* parents = Egg_parent_ivs.decode ~where args in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let+ tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
   {
     phase;
-    species = Option.value ~default:"egg" species;
-    compatibility;
+    species = c.species;
+    compatibility = c.compatibility;
     tid;
     sid;
     seeds = Option.value ~default:(W.default_seeds_for_model model) seeds;
@@ -176,9 +167,9 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     held_offsets;
     pickup_offsets;
     frame_model = model;
-    held_advances;
+    held_advances = c.held_advances;
     pickup_advances;
-    held_seed;
+    held_seed = c.held_seed;
     pickup_seed;
     attempts;
     prep_steps;
@@ -187,7 +178,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     hatch_steps;
     rare_candies;
     iv_candies;
-    parents;
+    parents = c.parents;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)

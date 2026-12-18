@@ -21,8 +21,7 @@
           "phase": "pickup",
           "compatibility": "low",
           "egg_species": "squirtle",
-          "held_seed": "A91A",
-          "held_advances": [594, 594],
+          "species_option": "species",
           "pickup_seed": "4AA3",
           "pickup_advances": [2000, 20000],
           "pickup_ingame_offset": -25,
@@ -31,7 +30,7 @@
           "parent_b_ivs": [25, 5, 4, 13, 3, 25],
           "attempts": 10
         },
-        "why": "The egg on the held frame the save holds (A91A 594, pinned: 02 aimed at 600 and saved 594), its shiny pickup on seed 4AA3 at 4260 (the row before the calibrated 9177; 9177's own is 16916, a 4.5 min wait), 25 advances earlier for the late landing measured at 2000: reset, Start menu held for the in-game wait, the man's five lines and the timed YES, then the bike back and forth until it hatches (45 min at most) and the star on Summary; a plain egg resets."
+        "why": "The egg on the held frame the save holds (02's target, or --options held_seed and held_advance when 02 saved on another: the 12-14 Squirtle saved A91A 594 for 600), its shiny pickup on seed 4AA3 (the row before the calibrated 9177; 9177's own pickups wait minutes), 25 advances earlier for the late landing measured at 2000: reset, Start menu held for the in-game wait, the man's five lines and the timed YES, then the bike back and forth until it hatches (45 min at most) and the star on Summary; a plain egg resets."
       }
     ]
   },
