@@ -26,6 +26,7 @@ val find :
   ?calibrations:Rng_timings.calibrations ->
   ?super_rod:bool ->
   ?fishing:bool ->
+  ?safari_route_ms:int ->
   ?exclude_targets:(int * int) list ->
   ?advance_parity:Landing_parity.parity ->
   ?min_delay_ms:int ->
@@ -39,9 +40,10 @@ val find :
   max_advance:int ->
   t option
 (** Over [seeds.(i)] at [delays.(i)] and [min_advance..max_advance], timed with
-    [calibrations]; [super_rod] selects 5-slot Super Rod thresholds, [fishing]
-    (default [super_rod]) fishing timings. Skips [exclude_targets], advances off
-    [advance_parity], and rows under [min_delay_ms]. *)
+    [calibrations] for fishing ([fishing], default [super_rod]: 5-slot
+    thresholds), a Safari Zone route ([safari_route_ms]) or Sweet Scent. Skips
+    [exclude_targets], advances off [advance_parity], rows under [min_delay_ms].
+*)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: ekans Lv 15, nature 6, PID 26D0850C"].
