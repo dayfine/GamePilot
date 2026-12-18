@@ -24,6 +24,39 @@ and **Help** button mode. On the Switch, pass `--console ID` so the console's ca
 - wooper holds no Mail (pc_deposit)
 <!-- /generated -->
 
+## Which egg
+
+The plans hatch a Squirtle from Blastoise. `--options species=...` picks another egg from the
+table below: `02-egg-held` and `03-egg-pickup` then aim at that species' egg, with that pair's
+compatibility (`--options compatibility=` overrides it). The Ditto pairs with every parent here,
+whatever its gender.
+
+Pass the parent's IVs as `--options parent_ivs=HP/Atk/Def/SpA/SpD/Spe` when
+you know them: the test eggs' searches then predict the egg's IVs from both parents, as the plans
+do for Blastoise and the Ditto. Without them a species other than Squirtle searches with the
+inherited stats left free, which still finds the hit but less surely.
+
+| Egg | Parent with the Ditto | Compatibility | Also needs |
+|---|---|---|---|
+| Squirtle | Blastoise | low | |
+| Pichu | Pikachu | low | |
+| Cleffa | Clefairy | low | |
+| Igglybuff | Jigglypuff | low | |
+| Elekid | Electabuzz | low | |
+| Wynaut | Wobbuffet | low | the Wobbuffet holds the Lax Incense (Lost Cave) |
+| Eevee | Eevee | low | |
+| Omanyte | Omastar | low | |
+| Tyrogue | Hitmonchan | low | |
+| Mr. Mime | Mr. Mime | medium | the in-game trade's: another trainer's ID |
+| Farfetch'd | Farfetch'd | medium | the in-game trade's |
+| Togepi | Togetic | low | a Togetic, from the Water Labyrinth's egg |
+| Lickitung | Lickitung | medium | the in-game trade's |
+| Smoochum | Jynx | medium | the in-game trade's |
+
+"Low" is a Ditto and a Pokémon of your own trainer ID, "medium" one of another trainer's (the
+man says "fairly well"). For one egg after another, take the last parent back from the Day Care
+lady, leave the next with the Ditto and start again at `01-egg-prep`, right after the drop-off.
+
 ## Running it
 
 `01-egg-prep` walks 254 steps inside the house, each leg ended by a wall so no Max Repel is
@@ -32,7 +65,11 @@ needed, and saves one step above the door mat. `02-egg-held` resets, times the s
 egg, and it resets. With an egg it learns the seed from a pond catch, hatches test eggs, and saves
 by the man once one has shown the held frame hit on the target seed.
 
-`03-egg-pickup` resets, takes the egg on the timed YES, catches a pond Pokémon to learn the seed
+`03-egg-pickup` aims at the egg `02` committed to. When `02`'s log shows the save holds
+another held frame than the one aimed at (the 12-14 Squirtle aimed at 600 and saved on 594), pass
+it: `--options held_seed=A91A --options held_advance=594`.
+
+Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to learn the seed
 (another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
 are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
 stops on a shiny, or as a failure when the hit is the target yet not shiny.
@@ -46,6 +83,11 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
+| `species` | squirtle \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
+| `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |
+| `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (another species than the plan's without them: inherited stats free) |
+| `held_seed` | text | optional | the held frame's seed (hex) 02-egg-held saved on, for 03-egg-pickup |
+| `held_advance` | 0 to 100000 | optional | the held frame's advance 02-egg-held saved on, for 03-egg-pickup |
 | `attempts` | 1 to 99 | optional | pickup attempts, each a reset, the timed egg and its hatch (default: the plan's) |
 | `held_save` | yes \| no | optional | the held phase saves on the commit rule (yes, the default) or only logs it (no: a first console test that keeps the save) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
@@ -73,7 +115,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 01-egg-prep --to 04-egg-
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check |
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny to its living-dex slot, the pond catches to box 4, back outdoors |
 
-<!-- plans: 61c37c9e4182 -->
+<!-- plans: ed431751ca2d -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -104,6 +146,10 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 - `02-egg-held` hatches a test egg after its commit save, then soft resets to that save, so the
   save after the pass keeps the commit. With `held_save=no` it ends on `01`'s save instead: run
   it with `--no-save-after-pass`.
+- `04-egg-deposit` and the needs above are Squirtle's: for another egg, put the shiny away by hand
+  (or with `frlg.living_dex`) until the per-species parent swap and deposit plans land.
+- The target search asks only for a shiny PID: a Tyrogue meant for Hitmonlee or Hitmontop (its
+  Attack against its Defense at Lv 20) needs a stat condition the search does not have yet.
 - Each pickup attempt hatches its egg, which takes minutes on the bike.
 - Not run on a console or mGBA yet; the house walk's timings are measured walking speeds.
 

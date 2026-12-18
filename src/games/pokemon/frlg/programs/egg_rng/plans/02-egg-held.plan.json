@@ -14,6 +14,7 @@
           "phase": "held",
           "compatibility": "low",
           "egg_species": "squirtle",
+          "species_option": "species",
           "rare_candies": 10,
           "parent_a_ivs": [31, 26, 22, 28, 29, 29],
           "parent_b_ivs": [25, 5, 4, 13, 3, 25],
@@ -35,6 +36,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Boots 01-egg-prep's save. compatibility is the man's words: low for a Ditto and our own Pokemon (same trainer), medium if the Ditto came from another trainer. 03 aims at the same egg and starts from the commit's save; with held_save=no the end is 01's save, so run it with --no-save-after-pass. attempts: resets (most find no egg yet)."
+    "notes": "Boots 01-egg-prep's save. Squirtle from Blastoise unless --options species=... picks another egg (Egg_targets: its parent, its compatibility; parent_ivs for the parent's row). 03 aims at the same egg and starts from the commit's save; with held_save=no the end is 01's save, so run it with --no-save-after-pass. attempts: resets (most find no egg yet)."
   }
 }
