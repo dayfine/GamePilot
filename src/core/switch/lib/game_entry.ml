@@ -24,13 +24,9 @@ let press =
     settings_to_home_delay_ms = 960;
   }
 
-type watch_holds = {
-  watcher_ms : float;
-  black_ms : float;
-  home_again_ms : float;
-}
+type watch_holds = { watcher_ms : float; black_ms : float }
 
-let holds = { watcher_ms = 250.; black_ms = 100.; home_again_ms = 2000. }
+let holds = { watcher_ms = 250.; black_ms = 100. }
 
 type close_timings = {
   home_wait_ms : int;
@@ -62,6 +58,8 @@ type start_timings = {
   settle_ms : int;
   rounds : int;
   user_lefts : int;
+  online_check_ms : int;
+  online_checks : int;
 }
 
 let start_cfg =
@@ -74,6 +72,8 @@ let start_cfg =
     settle_ms = 100;
     rounds = 10;
     user_lefts = 9;
+    online_check_ms = 1000;
+    online_checks = 90;
   }
 
 type screen = Close_game | Home | User_select
@@ -217,19 +217,7 @@ let to_game_slot game_slot =
       dpad Wire.Right
     done)
 
-type after_a = Black | Home_again | User_select_shown
-
-(* The round's watchers, the black one kept across rounds (run_until). *)
-let after_a_watch ~black =
-  let home = held holds.home_again_ms (screen_is Home)
-  and user = held holds.watcher_ms (screen_is User_select) in
-  fun m ->
-    let b = black m and h = home m and u = user m in
-    match (b, h, u) with
-    | Some (), _, _ -> Some Black
-    | None, Some (), _ -> Some Home_again
-    | None, None, Some () -> Some User_select_shown
-    | None, None, None -> None
+module W = Start_screens
 
 let press_a () =
   P.press ~hold_ms:press.button_hold_ms ~cooldown_ms:start_cfg.a_cooldown_ms
@@ -237,35 +225,47 @@ let press_a () =
 
 (* One round of the start's loop, on the screen that held. *)
 let start_step ~log ~user_slot = function
-  | Some Black -> Done (Ok ())
-  | Some Home_again ->
+  | Some W.Black -> Done (Ok ())
+  | Some W.Home_again ->
       P.wait start_cfg.settle_ms;
       log "Detected home screen (again).";
       press_a ();
       Again ()
-  | Some User_select_shown ->
+  | Some W.User_select_shown ->
       P.wait start_cfg.settle_ms;
       log "Detected user-select screen.";
       move_to_user user_slot;
       press_a ();
       Again ()
+  | Some W.Online_check ->
+      P.wait start_cfg.settle_ms;
+      log "Detected check online.";
+      P.wait start_cfg.online_check_ms;
+      Again ()
+  | Some W.System_error ->
+      Done (Error "A system error (server communication) is shown over HOME.")
   | None -> (
       log "No recognizable state after 30 seconds.";
       match go_home ~log with Ok () -> Again () | Error e -> Done (Error e))
 
-(* Bounded where the fork loops on (10 rounds of 30 s). The update menu,
-   online check and failed-to-connect screens are not read: they fall to the
-   30 s "no recognizable state" path (HOME again). The black watcher is read
-   while waiting, not during presses. *)
-let rec start_loop ~log ~user_slot ~black round =
+(* Bounded where the fork loops on: 10 rounds of 30 s, and 90 online checks
+   (about the fork's 2 minutes). The update menu and failed-to-connect screens
+   are not read (30 s, then HOME); a system error, which the fork does not
+   read, ends the start. The black is read while waiting, not during presses. *)
+let rec start_loop ~log ~user_slot ~black ~round ~checks =
   if round >= start_cfg.rounds then Error "Failed to start game."
+  else if checks >= start_cfg.online_checks then
+    Error "The online license check did not clear."
   else
     let screen =
-      wait_for ~timeout_ms:start_cfg.state_wait_ms (after_a_watch ~black)
+      wait_for ~timeout_ms:start_cfg.state_wait_ms (W.watch ~black)
     in
-    match start_step ~log ~user_slot screen with
-    | Done r -> r
-    | Again () -> start_loop ~log ~user_slot ~black (round + 1)
+    match (start_step ~log ~user_slot screen, screen) with
+    | Done r, _ -> r
+    | Again (), Some W.Online_check ->
+        start_loop ~log ~user_slot ~black ~round ~checks:(checks + 1)
+    | Again (), _ ->
+        start_loop ~log ~user_slot ~black ~round:(round + 1) ~checks
 
 let black_watch () =
   held holds.black_ms (fun m -> if Black_screen.shown m then Some () else None)
@@ -282,7 +282,7 @@ let first_a_shows_black black =
 
 let start_game ~log ~picture ~game_slot ~user_slot color =
   Effects.with_probes
-    (H.probes ~picture color @ Black_screen.probes ~picture)
+    (H.probes ~picture color @ Black_screen.probes ~picture @ W.probes ~picture)
     (fun () ->
       let* () = b_until_home () in
       log "Detected Home screen.";
@@ -291,7 +291,7 @@ let start_game ~log ~picture ~game_slot ~user_slot color =
       let black = black_watch () in
       let started =
         if first_a_shows_black black then Ok ()
-        else start_loop ~log ~user_slot ~black 0
+        else start_loop ~log ~user_slot ~black ~round:0 ~checks:0
       in
       Result.map
         (fun () -> log "Detected black screen. Game started...")

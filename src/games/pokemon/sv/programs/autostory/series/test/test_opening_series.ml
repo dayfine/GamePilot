@@ -286,6 +286,22 @@ let party_card_ids =
 
 let party_cards = Replay.Allowed party_card_ids
 
+(* The dialogs a start from HOME reads since the log was recorded
+   (Switch.Start_screens: the online check and a system error). *)
+let start_dialog_ids =
+  [
+    "check_online.box_top";
+    "check_online.box_mid";
+    "check_online.top";
+    "check_online.left";
+    "check_online.bottom_solid";
+    "check_online.bottom_buttons";
+    "system_error.close_edge";
+    "system_error.details_edge";
+    "system_error.top";
+    "system_error.bottom";
+  ]
+
 let replay_matching ?(reload = false) ?(save_end = false) ?(check_game = false)
     ?new_probes ?new_templates ?(plan = plan) ?(options = [])
     ?(recorded_menu = false) ?before_event log ~expect =
@@ -624,9 +640,11 @@ let () =
                  "olive_roll_trainer_2.wire.jsonl" ~line:2464;
            "recorded Cortondo Gym entry (Pokecenter heal, up to its first \
             camera-relative hold)"
-           >:: camera_stick_at_menu ~new_probes:party_cards ~reload:true
-                 ~plan:cortondo_gym_entry_plan "cortondo_gym_entry.wire.jsonl"
-                 ~line:2590;
+           >:: camera_stick_at_menu
+                 ~new_probes:
+                   (Replay.Allowed (party_card_ids @ start_dialog_ids))
+                 ~reload:true ~plan:cortondo_gym_entry_plan
+                 "cortondo_gym_entry.wire.jsonl" ~line:2590;
            "recorded Cortondo Gym battle (up to its heal's Bag read)"
            >:: replay_to_heal_read ~new_probes:party_cards
                  ~plan:cortondo_gym_battle_plan "cortondo_gym_battle.wire.jsonl"

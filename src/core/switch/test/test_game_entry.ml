@@ -39,6 +39,21 @@ let user_select_stays t b screen =
       S.show t ~after:300 S.User_select
   | _ -> ()
 
+(* The user select's A starts the online license check; [after] it, its
+   result shows (none: it never clears). An A on a dialog presses its
+   highlighted button: Cancel or Close, back to HOME. *)
+let license_check after t b screen =
+  match (b, screen) with
+  | Wire.A, S.Home_on_fire_red -> S.show t ~after:800 S.User_select
+  | Wire.A, S.User_select -> (
+      S.show t ~after:300 S.Online_check;
+      match after with
+      | Some (ms, s) -> S.show t ~after:(300 + ms) s
+      | None -> ())
+  | Wire.A, (S.Online_check | S.System_error) ->
+      S.show t ~after:100 S.Home_on_fire_red
+  | _ -> ()
+
 let picture = Fire_red.nso_gba_picture
 
 let run start react body () =
@@ -84,4 +99,21 @@ let () =
       case "start: tile 0 starts the cursor's tile"
         (run S.Home_on_fire_red (console ()) (start ~game_slot:0))
         "ok; B x4, A x2; ends on black";
+      case
+        "start: the online check for 5 s, no A on it (HOME reads behind it), \
+         then the black"
+        (run S.Home_on_fire_red
+           (license_check (Some (5000, S.Black)))
+           (start ~game_slot:0))
+        "ok; B x4, A x2; ends on black";
+      case "start: a system error after the online check, an error, no A on it"
+        (run S.Home_on_fire_red
+           (license_check (Some (3000, S.System_error)))
+           (start ~game_slot:0))
+        "error: A system error (server communication) is shown over HOME.; B \
+         x4, A x2; ends on the system error";
+      case "start: an online check that never clears, an error after 90 checks"
+        (run S.Home_on_fire_red (license_check None) (start ~game_slot:0))
+        "error: The online license check did not clear.; B x4, A x2; ends on \
+         the online check";
     ]
