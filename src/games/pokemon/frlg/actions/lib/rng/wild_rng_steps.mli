@@ -18,6 +18,13 @@ val blind_presses : Frlg_rng.Rng_timings.t -> Wire.command list
     menu and Sweet Scent, its A after the in-game wait. The Sweet Scent user is
     the party's last member, Sweet Scent its menu's second row. *)
 
+val safari_presses :
+  Frlg_rng.Safari_zone_route.area -> Frlg_rng.Rng_timings.t -> Wire.command list
+(** From the reset to a Safari Zone grass area's Sweet Scent: {!title_presses},
+    {!Safari_zone_presses.presses}, then {!blind_presses}'s Sweet Scent with one
+    Down more (the Safari Start menu's RETIRE) and the route's time out of its
+    wait. *)
+
 val super_rod_presses :
   ?rng_wait_ms:int -> Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset, as the fork's registered rod use: {!title_presses},
@@ -30,8 +37,9 @@ val fishing_rng_wait_ms : reset:int -> int
 
 val blind_presses_for :
   Wild_rng_plan.encounter_method -> Frlg_rng.Rng_timings.t -> Wire.command list
-(** Selects {!blind_presses} for [Grass] / [Surf] (Sweet Scent) or
-    {!super_rod_presses} for [Good_rod] / [Super_rod]. *)
+(** Selects {!blind_presses} for [Grass] / [Surf] (Sweet Scent),
+    {!safari_presses} for [Safari], or {!super_rod_presses} for [Good_rod] /
+    [Super_rod]. *)
 
 val find_encounter :
   log:(string -> unit) ->

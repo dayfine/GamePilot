@@ -58,6 +58,10 @@ val recap_base_delay_ms : int
 val sweet_scent_fixed_duration_ms : int
 (** 7400: the Sweet Scent presses' own share of the in-game wait, in ms. *)
 
+val safari_sweet_scent_fixed_duration_ms : int
+(** 7900: the Sweet Scent presses' own share of the in-game wait in the Safari
+    Zone, whose Start menu has RETIRE above the POKéDEX (one press more). *)
+
 val gift_min_wait_ms : int
 (** 2000: the least in-game wait a gift target leaves after its fixed presses,
     the time between selecting the prize and the claim's A for the YES/NO to
@@ -165,6 +169,19 @@ val sweet_scent :
     delay, [advances] the target's (the continue screen's 200 included). Error
     when a wait comes out negative or under the C++'s minimums (continue screen
     3200 ms, title screen 29650 ms, room for the Sweet Scent presses). *)
+
+val safari_sweet_scent :
+  route_ms:int ->
+  frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  calibrations ->
+  (t, string) result
+(** The waits for a Safari Zone Sweet Scent target: {!sweet_scent}'s timing,
+    checked against [route_ms] (the gate's dialog and the walk,
+    {!Safari_zone_route.route_ms}) plus {!safari_sweet_scent_fixed_duration_ms}
+    and the C++'s 300 ms press gap. *)
 
 val gift :
   frame_model ->

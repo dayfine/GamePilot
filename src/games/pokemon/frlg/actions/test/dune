@@ -48,6 +48,7 @@
   test_ace_actions
   test_pc_box
   test_wild_rng
+  test_safari_zone_rng
   test_non_shiny_rng
   test_gift_rng
   test_egg_rng
@@ -115,6 +116,7 @@
   test_ace_actions
   test_pc_box
   test_wild_rng
+  test_safari_zone_rng
   test_non_shiny_rng
   test_gift_rng
   test_egg_rng
