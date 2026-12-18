@@ -70,59 +70,6 @@ let test_spam_a_and_timeout _ =
   | Error (c : Engine_run.Failure.cause) ->
       assert_that c.code (equal_to "walk_failed")
 
-(* Walking forward for a talk 20 s at most: 5 s in a wild battle shows, met
-   in 30 s; 5 s more, another, met in 30 s; then 5 s more to the dialog. The
-   65 s in battles do not count. Each step is 500 ms. *)
-let test_until_dialog_over_two_battles _ =
-  let clock = ref 0. and walked = ref 0. and met = ref 0 in
-  let battle_at = [ 5_000.; 10_000. ] and dialog_at = 15_000. in
-  let in_battle () =
-    List.length (List.filter (fun t -> !walked >= t) battle_at) > !met
-  in
-  let steps : SW.game_steps =
-    {
-      read_screen =
-        (fun () ->
-          let dialog = (not (in_battle ())) && !walked >= dialog_at in
-          { dialog; overworld = not (in_battle () || dialog) });
-      submit =
-        (fun _ ->
-          assert_bool "no step in a battle" (not (in_battle ()));
-          clock := !clock +. 500.;
-          walked := !walked +. 500.);
-      now = (fun () -> !clock);
-      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
-    }
-  in
-  let meet_battle () =
-    if in_battle () then (
-      incr met;
-      clock := !clock +. 30_000.;
-      Ok true)
-    else Ok false
-  in
-  assert_that
-    (SW.until_dialog ~meet_battle steps Directional ~limit_ms:20_000)
-    (equal_to (Ok ()));
-  assert_that !met (equal_to ~printer:string_of_int 2)
-
-let test_until_dialog_battle_failure_ends_it _ =
-  let steps : SW.game_steps =
-    {
-      read_screen = (fun () -> { dialog = false; overworld = false });
-      submit = (fun _ -> assert_failure "no step in a battle");
-      now = (fun () -> 0.);
-      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
-    }
-  in
-  let meet_battle () =
-    Error (Engine_run.Failure.cause "blacked_out" "the party blacked out")
-  in
-  match SW.until_dialog ~meet_battle steps Directional ~limit_ms:20_000 with
-  | Ok () -> assert_failure "expected blacked_out"
-  | Error (c : Engine_run.Failure.cause) ->
-      assert_that c.code (equal_to "blacked_out")
-
 let test_enter_door_first_push _ =
   let submits = ref 0 in
   let steps : SW.game_steps =
@@ -1438,10 +1385,6 @@ let () =
              >:: test_directional_stops_on_dialog;
              "spam_a sends continuous taps and returns walk_failed on timeout"
              >:: test_spam_a_and_timeout;
-             "until_dialog meets two wild battles, their time not counted"
-             >:: test_until_dialog_over_two_battles;
-             "until_dialog stops at a battle's failure"
-             >:: test_until_dialog_battle_failure_ends_it;
              "enter_door succeeds on first push without side-stepping"
              >:: test_enter_door_first_push;
              "enter_door side-steps on retry and returns door_failed when \

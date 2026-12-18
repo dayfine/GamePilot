@@ -15,6 +15,7 @@ let nothing =
 type game_steps = {
   read_screen : unit -> screen;
   submit : Wire.command list -> unit;
+  race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
   log : string -> unit;
 }
@@ -102,12 +103,15 @@ let clear_dialog_quiet steps ~quiet_ms ~max_ms ~need_dialog =
   in
   go false start
 
+let story_screen s : Story_walk.screen =
+  { dialog = s.dialog <> No_dialog; overworld = s.overworld }
+
+let story_race steps cs ~stop =
+  steps.race cs ~stop:(fun s -> stop (story_screen s))
+
 let walk_steps steps : Story_walk.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        { dialog = s.dialog <> No_dialog; overworld = s.overworld });
+    read_screen = (fun () -> story_screen (steps.read_screen ()));
     submit = steps.submit;
     now = steps.now;
     failed;
@@ -250,15 +254,15 @@ let run steps =
     ~max_ms:timing.beach_max_ms ~need_dialog:false;
   log steps "walking to Koraidon/Miraidon on the beach.";
   let* () =
-    Story_walk.until_dialog (walk_steps steps) Directional_spam_a
-      ~limit_ms:timing.beach_walk_limit_ms
+    Story_walk.until_dialog ~race:(story_race steps) (walk_steps steps)
+      Directional_spam_a ~limit_ms:timing.beach_walk_limit_ms
   in
   let* () = feed_sandwich steps in
   log steps "entering Inlet Grotto cave.";
   let* () = run_cave_steps steps enter_cave_steps in
   let* () =
-    Story_walk.until_dialog (walk_steps steps) Directional
-      ~limit_ms:timing.houndoom_walk_limit_ms
+    Story_walk.until_dialog ~race:(story_race steps) (walk_steps steps)
+      Directional ~limit_ms:timing.houndoom_walk_limit_ms
   in
   clear_dialog_quiet steps ~quiet_ms:timing.nemona_quiet_ms
     ~max_ms:timing.nemona_max_ms ~need_dialog:false;
@@ -268,8 +272,8 @@ let run steps =
   let* () = run_cave_steps steps houndoom_approach_steps in
   Input.press steps.submit Wire.L;
   let* () =
-    Story_walk.until_dialog (walk_steps steps) Directional
-      ~limit_ms:timing.houndoom_walk_limit_ms
+    Story_walk.until_dialog ~race:(story_race steps) (walk_steps steps)
+      Directional ~limit_ms:timing.houndoom_walk_limit_ms
   in
   Story_walk.mash_until_overworld ~b_after_a:false (walk_steps steps)
     ~limit_ms:timing.escape_mash_limit_ms
