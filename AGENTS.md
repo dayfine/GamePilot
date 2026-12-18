@@ -54,7 +54,7 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   returns and guarantees, and why a non-obvious choice was made, in few words. How it does it and
   how we got there (runs, dates, consoles, PR numbers, "now", "no longer") stay out. A change to
   the implementation alone leaves them untouched. A PR body describes the change the same way, in
-  2–5 sentences (`.agents/rules/review-rules.md`, R36).
+  a few sentences under fixed headers (`.agents/rules/review-rules.md`, R36; shape below).
 - **OCaml passes `sh dev/lint/lint_ocaml.sh`** (`dev/lint/`, configured by `dev/lint/ocaml_lint.conf`): function
   length, nesting, magic numbers, file length, `.mli` for every `lib/` module, layer boundaries,
   no exceptions; complexity is advisory. Waive only in `dev/lint/ocaml_lint_exceptions.conf`,
@@ -128,7 +128,10 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   Vision is OpenCV. Paths go through `Common/Cpp/Filesystem` (UTF-8 on Windows).
 - Nothing here is published upstream. PRs: `--repo dayfine/GamePilot --draft --label <scope>`, one
   scope label (`game:<game>` or `core`), after `python3 -I dev/review/pr_labels.py --check-new <scope>`
-  (at most five open PRs per game; `.agents/rules/operating-rules.md`). A draft is work in
+  (at most five open PRs per game; `.agents/rules/operating-rules.md`). The body is one sentence on
+  its own line, then `## Why`, `## How` and `## Tested`, a sentence or two each (R36); check it
+  with `sh dev/review/pr_shape.sh origin/main HEAD <body file>` before `gh pr create`. CI runs both
+  checks (`pr-labels`, `review-tools`). A brief for an agent that opens PRs says both. A draft is work in
   progress; a PR is marked ready once only a merge or the user's review is left (the gate below),
   and goes back to draft when a new commit makes its verdict stale.
 - The FireRed ROM, its path and its hash never enter this repo or any log.
