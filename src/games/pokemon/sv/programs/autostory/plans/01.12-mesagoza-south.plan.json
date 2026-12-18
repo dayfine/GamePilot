@@ -34,31 +34,9 @@
         }
       },
       {
-        "id": "south_province_road",
-        "kind": "walk",
-        "why": "follow the dirt road north across South Province (Area One)",
-        "args": {
-          "map": "los_platos_mesagoza",
-          "route": [
-            {"name": "mid_road", "to": [180, 950], "radius": 8}
-          ]
-        }
-      },
-      {
-        "id": "approach_mesagoza_south",
-        "kind": "walk",
-        "why": "follow the road northwest toward Mesagoza (South)",
-        "args": {
-          "map": "los_platos_mesagoza",
-          "route": [
-            {"name": "south_approach", "to": [168, 865], "radius": 8}
-          ]
-        }
-      },
-      {
         "id": "mesagoza_south_center",
         "kind": "walk",
-        "why": "arrive at the Mesagoza (South) Pokécenter",
+        "why": "walk the South Province road north in one straight leg into Mesagoza South",
         "args": {
           "map": "los_platos_mesagoza",
           "route": [
