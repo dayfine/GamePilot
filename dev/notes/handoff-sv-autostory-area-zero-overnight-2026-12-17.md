@@ -62,7 +62,7 @@ WIP commit on top (the uncommitted tree as found, 2026-12-17 02:51 to 19:40):
 (no arrival dialog). The Violet runs (14:37 to 20:20) also hit start-up trouble
 (wrong game, user select screen, `camera_not_aimed` at the tree).
 
-Which save each game is on now is not recorded here; take a shot before any run.
+Saves (user, 2026-12-17), both on console A: Scarlet is at Research Station 3, ready for 20.10 (Station 3 to the cavern); Violet is at Research Station 1, ready for 20.06 (Station 1 to Station 2). Still take a shot before any run.
 
 ## Offline tests at the WIP tip
 
