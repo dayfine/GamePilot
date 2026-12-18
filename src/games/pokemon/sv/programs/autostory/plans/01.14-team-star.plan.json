@@ -12,69 +12,9 @@
     "title": "Battle Team Star at the academy stairs",
     "events": [
       {
-        "id": "plaza_south",
-        "kind": "walk",
-        "why": "walk north from the Mesagoza South Gate into the entrance plaza",
-        "args": {
-          "map": "los_platos_mesagoza",
-          "route": [
-            {
-              "name": "plaza_south",
-              "to": [130, 520],
-              "radius": 10
-            }
-          ]
-        }
-      },
-      {
-        "id": "plaza_north",
-        "kind": "walk",
-        "why": "cross the Mesagoza entrance plaza past the fountain",
-        "args": {
-          "map": "los_platos_mesagoza",
-          "route": [
-            {
-              "name": "plaza_north",
-              "to": [130, 465],
-              "radius": 10
-            }
-          ]
-        }
-      },
-      {
-        "id": "avenue_mid",
-        "kind": "walk",
-        "why": "walk north along the Mesagoza grand avenue",
-        "args": {
-          "map": "los_platos_mesagoza",
-          "route": [
-            {
-              "name": "avenue_mid",
-              "to": [132, 405],
-              "radius": 10
-            }
-          ]
-        }
-      },
-      {
-        "id": "stairs_base",
-        "kind": "walk",
-        "why": "reach the base of the academy grand staircase",
-        "args": {
-          "map": "los_platos_mesagoza",
-          "route": [
-            {
-              "name": "stairs_base",
-              "to": [134, 350],
-              "radius": 10
-            }
-          ]
-        }
-      },
-      {
         "id": "academy_stairs",
         "kind": "walk",
-        "why": "climb the grand staircase toward the academy until Team Star's dialog starts",
+        "why": "walk north in one straight leg from the Mesagoza South Gate across the plaza, up the grand avenue and the staircase until Team Star's dialog starts",
         "args": {
           "map": "los_platos_mesagoza",
           "route": [
