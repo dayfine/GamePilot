@@ -368,8 +368,8 @@
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
 # And fixtures/home-tile.probes.jsonl and its .shifted.probes.jsonl:
-# images/home-tile (HOME in English and in Traditional Chinese, named by
-# language, 2026-12-17, 1080p and 640x360, each greyed outside y 264 to 496 of
+# images/home-tile (HOME in English and in Traditional Chinese, 2026-12-17,
+# 1080p and 640x360 (640-*), each greyed outside y 264 to 496 of
 # 1080: the cursor's strip and the tiles' art) probed with the HOME reader's and
 # Home_tile's probes (write_probe_spec.exe home-tile), the art templates copied
 # from assets/new-game beside the spec, shifted as the radar's.

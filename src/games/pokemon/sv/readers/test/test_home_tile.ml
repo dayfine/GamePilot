@@ -1,10 +1,9 @@
 (* Sv_readers.Home_tile on HOME frames in two languages (images/home-tile,
-   2026-12-17, each redacted to the band of the tiles and the cursor's strip
-   above them), named by HOME's language: English (en-) at 1080p with the
-   cursor on Scarlet and on LeafGreen (the row scrolled), and as a run saved
-   them at 640x360 with the cursor on Scarlet, FireRed, Violet and Shield;
-   Traditional Chinese (zh-hant-, another capture card) at 1080p with the cursor
-   on Violet, Scarlet the tile beside it. The logo and HOME's title differ
+   each redacted to the band of the tiles and the cursor's strip above them):
+   English at 1080p with the cursor on Scarlet and on LeafGreen (the row
+   scrolled), and as a run saved them at 640x360 (named 640-) with the cursor on
+   Scarlet, FireRed, Violet and Shield; Traditional Chinese (another capture
+   card) at 1080p with the cursor on Violet, Scarlet the tile beside it. The logo and HOME's title differ
    between the languages, the art above the logo does not. Each frame again with its colours shifted 9 ways
    (fixtures/home-tile.shifted.probes.jsonl). *)
 open OUnit2
@@ -23,13 +22,13 @@ let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 (* Frame, then whether the cursor is on Scarlet's tile and on Violet's. *)
 let expected =
   [
-    ("en-cursor-on-scarlet", (true, false));
-    ("en-cursor-on-leafgreen", (false, false));
-    ("en-640-cursor-on-scarlet", (true, false));
-    ("en-640-cursor-on-firered", (false, false));
-    ("en-640-cursor-on-violet", (false, true));
-    ("en-640-cursor-on-shield", (false, false));
-    ("zh-hant-cursor-on-violet", (false, true));
+    ("cursor-on-scarlet", (true, false));
+    ("cursor-on-leafgreen", (false, false));
+    ("640-cursor-on-scarlet", (true, false));
+    ("640-cursor-on-firered", (false, false));
+    ("640-cursor-on-violet", (false, true));
+    ("640-cursor-on-shield", (false, false));
+    ("cursor-on-violet", (false, true));
   ]
 
 let reading probes =
@@ -59,9 +58,7 @@ let score probes id =
    the English one's does under it: the art is the same in every language. *)
 let zh_hant_scarlet _ =
   match
-    List.find_opt
-      (fun (p, _) -> frame_name p = "zh-hant-cursor-on-violet")
-      frames
+    List.find_opt (fun (p, _) -> frame_name p = "cursor-on-violet") frames
   with
   | None -> assert_failure "no zh-Hant frame"
   | Some (_, probes) ->
