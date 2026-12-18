@@ -1,13 +1,7 @@
-(** The run options that pick a [frlg.egg_rng] egg over its plan's: the egg's
-    species ([--options species=pichu], read through the action's
-    ["species_option"] as {!Target_option}'s rule), the Day Care's
-    [compatibility], the first parent's IVs ([parent_ivs]) and the held frame a
-    save holds ([held_seed], [held_advance]).
-
-    GamePilot's own: the fork's
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp] takes all of
-    these from its UI, one program run per egg. Here one set of plans serves
-    every egg of {!Egg_targets}, and the run's options say which. *)
+(** The run options that pick a [frlg.egg_rng] egg over its plan's: species,
+    compatibility, the first parent's IVs and the held frame a save holds. The
+    fork's [PokemonFRLG_EggRng.cpp] takes these from its UI; here one set of
+    plans serves every egg of {!Egg_targets}. *)
 
 type choice = {
   species : string;  (** The egg's species slug. *)
@@ -28,20 +22,10 @@ val apply :
   Json_field.obj ->
   choice ->
   (choice, string) result
-(** The plan's [choice] with the run's options over it:
-
-    - [species]: with the args' ["species_option"] (a run option's key) given in
-      the run, that species, which must be in {!Egg_targets}; otherwise the
-      plan's.
-    - [compatibility]: the [compatibility] option; else, for a species the run
-      picked, its {!Egg_targets} entry's; else the plan's.
-    - [parents]: the plan's rows belong to the plan's own species' parents. For
-      another species the Ditto's row ([parent_b]) stays and [parent_ivs] gives
-      the first parent's; without it, no parents (the egg search leaves
-      inherited stats free). [parent_ivs] also replaces the plan's own first
-      row.
-    - [held_seed] (16-bit hex) and [held_advance] ([[n, n]]): the held frame
-      [02-egg-held] committed to, for [03-egg-pickup]. *)
+(** The plan's [choice] with the run's options [species] (through the args'
+    ["species_option"]), [compatibility], [parent_ivs], [held_seed] and
+    [held_advance] over it. Another species than the plan's keeps only the
+    Ditto's row of parents, and none without [parent_ivs]. *)
 
 val decode :
   options:Run_options.t ->

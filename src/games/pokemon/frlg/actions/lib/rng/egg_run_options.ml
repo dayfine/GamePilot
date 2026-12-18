@@ -1,5 +1,10 @@
 (* The run's options over an egg_rng plan's species, compatibility, parents
-   and held pin. *)
+   and held pin. The species comes through the args' "species_option" (a run
+   option's key), as Target_option's rule. Compatibility: the option, else the
+   picked species' table row, else the plan's. Parents: the plan's rows belong
+   to its own species; for another, the Ditto's row (parent_b) stays and
+   parent_ivs gives parent_a, else no parents (inherited stats free).
+   held_seed (hex) and held_advance ([n, n]) pin 02's commit for 03. *)
 
 module J = Json_field
 module G = Frlg_rng.Pokemon_generation

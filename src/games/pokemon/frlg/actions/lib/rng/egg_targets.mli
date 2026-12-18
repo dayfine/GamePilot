@@ -1,14 +1,8 @@
-(** The eggs the [frlg.egg_rng] program hatches, by species: the Pokémon left at
-    the Four Island Day Care with the save's Ditto to make each, and how well
-    the two get along. The run option [species] names one.
-
-    GamePilot's own table, as {!Gift_targets} and {!Static_targets}: the fork's
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp] takes the
-    egg's species and [COMPATIBILITY] from its UI. Which species an egg is and
-    the compatibility are pret's (pokefirered [src/daycare.c]: a Ditto pair
-    makes the other parent's first stage, or its baby; a Ditto and a Pokémon of
-    the same trainer ID get along a little, of another trainer's, fairly well).
-    Not {!Frlg_rng.Egg_target}, the shiny egg a run is timed for. *)
+(** The eggs [frlg.egg_rng] hatches, by species: the Pokémon left with the
+    save's Ditto at the Four Island Day Care and how well the two get along
+    (pret pokefirered [src/daycare.c]). The run option [species] names one.
+    GamePilot's own: the fork's [PokemonFRLG_EggRng.cpp] takes the species and
+    [COMPATIBILITY] from its UI. *)
 
 type t = {
   species : string;  (** The egg's species slug, the option's value. *)
