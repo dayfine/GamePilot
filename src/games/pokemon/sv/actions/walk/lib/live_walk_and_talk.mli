@@ -12,8 +12,9 @@ val holding_probes :
 
 type memory
 (** What one checkpoint run's events keep from one to the next: where they last
-    read the player on the minimap, and when a walk last ran from a wild battle
-    ({!Wild_battle_policy}). *)
+    read the player on the minimap, when a walk last ran from a wild battle
+    ({!Wild_battle_policy}), and whether a camera turn proved the minimap
+    unlocked ({!Camera_turn}). *)
 
 val memory : unit -> memory
 (** An empty one, for one checkpoint run. *)
@@ -27,8 +28,8 @@ val run :
   (unit, Engine_run.Failure.cause) result
 (** [run ~picture ~log t play] plays one event's step with the game picture at
     [picture], its probes subscribed unless held already ({!holding_probes}).
-    [memory] is what the event shares with the run's others: its first minimap
-    read searches near their last (under 20 s old), and their flee counts. *)
+    [memory] is what the event shares with the run's others (see
+    {!type-memory}). *)
 
 val olive_roll :
   Walk_and_talk.game_steps ->

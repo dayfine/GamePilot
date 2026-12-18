@@ -32,10 +32,15 @@ let holding_probes ~picture t f = Effects.with_probes (probes ~picture t) f
 type memory = {
   position : Live_minimap_position.memory;
   mutable last_flee_ms : float option;
+  mutable minimap_unlocked : bool;
 }
 
 let memory () =
-  { position = Live_minimap_position.memory (); last_flee_ms = None }
+  {
+    position = Live_minimap_position.memory ();
+    last_flee_ms = None;
+    minimap_unlocked = false;
+  }
 
 (* One reader on a fresh frame, its probes held only for that read. *)
 let fresh_read probes read =
@@ -164,6 +169,8 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_lead_fainted = Lead_auto_heal.live_read_lead_fainted;
       last_flee = (fun () -> memory.last_flee_ms);
       record_flee = (fun ms -> memory.last_flee_ms <- Some ms);
+      minimap_unlocked = (fun () -> memory.minimap_unlocked);
+      record_minimap_unlocked = (fun () -> memory.minimap_unlocked <- true);
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       queue = Effects.queue;
       wait_until;
