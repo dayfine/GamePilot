@@ -23,6 +23,8 @@ type screen =
   | Home_on_buttons  (** HOME, the cursor on the eShop button below the row *)
   | Close_popup  (** X on FireRed's tile: "Close the software...?" *)
   | User_select
+  | Online_check  (** a launch's online license check over HOME *)
+  | System_error  (** a server communication error over HOME *)
   | Black  (** a launch's loading screen: every probe black *)
   | Intro  (** the Game Freak logo *)
   | No_signal
@@ -55,6 +57,8 @@ let screen_name = function
   | Home_on_buttons -> "HOME (cursor on the buttons)"
   | Close_popup -> "the close popup"
   | User_select -> "user select"
+  | Online_check -> "the online check"
+  | System_error -> "the system error"
   | Black -> "black"
   | Intro -> "intro"
   | No_signal -> "the no-signal bars"
@@ -132,6 +136,8 @@ let probes = function
   | Home_on_buttons -> capture "home-cursor-on-eshop-button"
   | Close_popup -> capture "home-close-software-popup"
   | User_select -> capture "user-select"
+  | Online_check -> capture "home-online-license-check"
+  | System_error -> capture "home-system-error-2137-8028"
   | Black -> black_probes
   | Intro -> capture "launch-game-freak-intro"
   | No_signal -> capture "no-signal-bars"
