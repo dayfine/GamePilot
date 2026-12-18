@@ -114,6 +114,87 @@ let is_stale (t : F.t) = t.stale_since <> None
 let stale_is expected t =
   assert_that (is_stale t) (equal_to ~printer:string_of_bool expected)
 
+let action ?(id = "a") name args =
+  Printf.sprintf
+    {|{"id": "%s", "kind": "game_action", "action": "%s", "args": %s}|} id name
+    args
+
+(* The shiny Larvitar from its own slot, as 00-parents-in takes a parent. *)
+let withdraw_larvitar =
+  action ~id:"w" "pc_withdraw"
+    {|{"species": ["larvitar"], "from": [{"box": 6, "pos": 27}]}|}
+
+let leave species =
+  action ~id:"l" "daycare_leave"
+    (Printf.sprintf {|{"species": [%s]}|}
+       (String.concat ", " (List.map (Printf.sprintf "%S") species)))
+
+let take ?(last = false) species =
+  action ~id:("t-" ^ species) "daycare_take"
+    (Printf.sprintf {|{"species": "%s", "last": %b}|} species last)
+
+let borrowed_as species expected borrowed =
+  assert_that
+    (List.assoc_opt species borrowed)
+    (equal_to ~printer:[%show: where option] expected)
+
+let owned t = (F.summary t).filled + (F.summary t).borrowed
+
+let lending_tests =
+  [
+    ( "a parent left at the Day Care is borrowed there" >:: fun _ ->
+      let t, borrowed =
+        after_pass [ withdraw_larvitar; leave [ "larvitar" ] ]
+      in
+      borrowed_as "larvitar" (Some B.Daycare) borrowed;
+      holds None None (F.Borrowed B.Daycare) (row t 6 27);
+      stale_is false t );
+    ( "owned stays the same while the parent is out" >:: fun _ ->
+      let t, _ = after_pass [ withdraw_larvitar; leave [ "larvitar" ] ] in
+      assert_that (owned t) (equal_to ~printer:string_of_int 2) );
+    ( "the Ditto with it is borrowed at the Day Care" >:: fun _ ->
+      let _, borrowed =
+        after_pass
+          ~borrowed:[ ("ditto", B.Party) ]
+          [ withdraw_larvitar; leave [ "larvitar"; "ditto" ] ]
+      in
+      borrowed_as "ditto" (Some B.Daycare) borrowed );
+    ( "a parent taken back to its slot is given back" >:: fun _ ->
+      let t, borrowed =
+        after_pass
+          ~borrowed:[ ("larvitar", B.Daycare) ]
+          [ take "larvitar"; deposit "larvitar" {|"living_dex"|} ]
+      in
+      borrowed_as "larvitar" None borrowed;
+      holds (Some "larvitar") None F.Filled (row t 6 27) );
+    ( "the Ditto taken back stays borrowed in the party" >:: fun _ ->
+      let t, borrowed =
+        after_pass
+          ~borrowed:[ ("ditto", B.Daycare) ]
+          [ take ~last:true "ditto" ]
+      in
+      borrowed_as "ditto" (Some B.Party) borrowed;
+      let box, pos = slot_of "ditto" in
+      holds None None (F.Borrowed B.Party) (row t box pos);
+      stale_is false t );
+    ( "another borrowed entry is kept" >:: fun _ ->
+      let _, borrowed =
+        after_pass
+          ~borrowed:[ ("lapras", B.Party) ]
+          [ withdraw_larvitar; leave [ "larvitar" ] ]
+      in
+      borrowed_as "lapras" (Some B.Party) borrowed );
+    ( "a withdrawal from another slot marks the file stale" >:: fun _ ->
+      let t, _ =
+        after_pass
+          [
+            action "pc_withdraw"
+              {|{"species": ["larvitar"], "from": [{"box": 6, "pos": 1}]}|};
+          ]
+      in
+      stale_is true t );
+  ]
+
 let suite =
   "living_dex_deposits"
   >::: [
@@ -182,6 +263,7 @@ let suite =
            assert_that
              (F.of_json ~where:"" (F.to_json t))
              (is_ok_and_holds (equal_to t)) );
+         "lending" >::: lending_tests;
        ]
 
 let () = run_test_tt_main suite

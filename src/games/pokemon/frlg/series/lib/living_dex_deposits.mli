@@ -2,9 +2,9 @@
     ({!Living_dex_file}) when no kept census stands for the boxes before it
     ({!Census_after_pass}): each deposit whose living-dex slot is known fills
     that row, and a borrowed shiny ({!Living_dex_borrowed}) put back in its slot
-    leaves the borrowed file. The file is marked stale only for what it cannot
-    know: a [living_dex_if_free] deposit while the file is stale (which of its
-    slots was free), a withdrawal, or a Day Care move. GamePilot's own. *)
+    leaves the borrowed file; withdrawals and Day Care moves of living-dex
+    shinies are followed ({!Living_dex_lending}). Stale only for what it cannot
+    know. GamePilot's own. *)
 
 (** Where a deposit went, as the living dex file tells. *)
 type placed =

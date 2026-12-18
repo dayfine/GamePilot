@@ -3799,12 +3799,22 @@ retries 0
 postconditions:
 none
 no repeat
+== egg_rng/plans/00-ditto-out.plan.json
+frlg 00-ditto-out from FourIsland (18, 21) south: 3 game_action, 2 legs
+enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
+to_pc: [taps] legs east 4, north 2
+withdraw_ditto: [pc_withdraw] game_action {"species":["ditto"],"from":[{"box":12,"pos":11}]}
+to_door: [taps] legs south 2, west 4, south 4
+out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
+retries 0
+postconditions:
+none
+no repeat
 == egg_rng/plans/00-parents-in.plan.json
-frlg 00-parents-in from FourIsland (18, 21) south: 5 game_action, 4 legs, 1 route
+frlg 00-parents-in from FourIsland (18, 21) south: 4 game_action, 4 legs, 1 route
 enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
 to_pc: [taps] legs east 4, north 2
 withdraw_parent: [pc_withdraw] game_action {"species":["blastoise"],"from":[{"box":8,"pos":8}]}
-withdraw_ditto: [pc_withdraw] game_action {"species":["ditto"],"from":[{"box":12,"pos":11}]} skip_if party_has_species:ditto
 to_door: [taps] legs south 2, west 4, south 4
 out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
 to_daycare_door: [run] route to FourIsland (12, 14) north

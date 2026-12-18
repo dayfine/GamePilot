@@ -1294,6 +1294,9 @@ misdreavus.to_harbor: ok, on FiveIsland_Harbor (8, 5) south
 misdreavus.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
 misdreavus.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 misdreavus.outside: ok, on VermilionCity (15, 7) south
+== egg_rng/plans/00-ditto-out.plan.json
+to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
 == egg_rng/plans/00-parents-in.plan.json
 to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
 to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
@@ -1511,4 +1514,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1272 route events: 1117 ok, 31 failed, 124 not walked
+== 1274 route events: 1119 ok, 31 failed, 124 not walked

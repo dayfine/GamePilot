@@ -54,16 +54,6 @@ let apply ?trades names evolutions deposits t =
       | Unknown why -> (t, unknown @ [ why ]))
     (t, []) deposits
 
-(* What the file cannot follow besides the deposits: a withdrawal (which slot
-   it left) and a Day Care move (whether a shiny went or came back). *)
-let unfollowed (changes : D.changes) moves =
-  let daycare = function
-    | D.Leaves _ | D.Takes _ -> true
-    | D.Swaps _ | D.Swaps_to _ -> false
-  in
-  (if changes.withdrawals = [] then [] else [ "a withdrawal" ])
-  @ if List.exists daycare moves then [ "a Day Care move" ] else []
-
 (* The borrowed shinies whose slot is filled again. *)
 let given_back ?dir save (t : F.t) =
   let* borrowed = Living_dex_borrowed.load ?dir save in
@@ -88,16 +78,13 @@ let write ?dir save ~id (changes : D.changes) ~moves (t : F.t) =
   let* ledger = Dex_needs.load_ledger () in
   let* evolutions = Frlg_actions.Living_dex_evolutions.load () in
   let names = Frlg_actions.Text_data.species_names () in
-  let t =
-    if changes.withdrawals = [] then t
-    else
-      let since = Option.value t.F.stale_since ~default:(Dex_have.utc_now ()) in
-      { t with F.stale_since = Some since }
-  in
+  let* borrowed = Living_dex_borrowed.load ?dir save in
+  let lent = Living_dex_lending.apply changes.withdrawals moves t borrowed in
   let after, unknown =
-    apply ~trades:(F.trade_steps ledger) names evolutions changes.deposits t
+    apply ~trades:(F.trade_steps ledger) names evolutions changes.deposits
+      lent.file
   in
-  let unknown = unknown @ unfollowed changes moves in
+  let unknown = lent.unknown @ unknown in
   let stale_since =
     match (after.stale_since, unknown) with
     | None, _ :: _ -> Some (Dex_have.utc_now ())
@@ -108,6 +95,10 @@ let write ?dir save ~id (changes : D.changes) ~moves (t : F.t) =
     { after with stale_since; updated_at = now; from = "pass of " ^ id }
   in
   let* () = F.write ?dir save after in
+  let* () =
+    if lent.borrowed = borrowed then Ok ()
+    else Living_dex_borrowed.store ?dir save lent.borrowed
+  in
   let* () = given_back ?dir save after in
   Ok (summary changes.deposits unknown)
 
@@ -115,7 +106,7 @@ let record ?dir save ~id changes ~moves =
   let* file = F.load ?dir save in
   match file with
   | None -> Ok "living dex: no file to record the pass in"
-  | Some _ when changes = D.none && unfollowed changes moves = [] ->
+  | Some _ when changes = D.none && moves = [] ->
       Ok "living dex: no box changed"
   | Some t -> write ?dir save ~id changes ~moves t
 
