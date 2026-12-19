@@ -83,6 +83,9 @@ Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to 
 are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
 stops on a shiny, or as a failure when the hit is the target yet not shiny.
 
+After a shiny, `03` rides west along the lap to the wall, gets off the bike and walks to the
+Center's door, where the pass saves and `04-egg-deposit` starts.
+
 `04-egg-deposit` starts outside the Four Island Center after the hatch: it puts the shiny in its
 living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle first) and `03`'s
 pond catch in Box 4, then walks back out. `05-parents-out` takes both parents back from the
