@@ -169,7 +169,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
 | 00b-to-cinnabar-lab-mat | From anywhere outdoors: to the Cinnabar Lab experiment room's mat, where 01-gift-rng starts a fossil |
 | 01-gift-rng | Facing a gift Pokemon (the prize clerk, a Dojo ball), or for a fossil on the Cinnabar Lab experiment room's mat with it in the bag (handed over, out and back in, saved facing the doctor): hard reset timed for a shiny Method 1 gift, summary star check |
 
-<!-- plans: 63bd0022451e -->
+<!-- plans: 03cc82316bea -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (the Switch's on the Switch), applies the console's
@@ -205,7 +205,8 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
 - The walk ends facing the doctor's desk from the west. He wanders a tile round his desk and is
   back at it each time the room loads, but if he has stepped away before the save, the gift's A
   finds no one and every attempt misses (`gift_rng_not_shiny`). Then face him by hand, save, and
-  run again: the hand-over is skipped once the fossil is out of the bag.
+  run again: the hand-over is skipped once the fossil is out of the bag. On mGBA the hand-over
+  has needed its third try, the doctor a tile south of his desk on the first two.
 - For Aerodactyl, the doctor's list shows the Mt. Moon fossil above the Old Amber when you hold
   both; the bag is read to pick the right row.
 - The pre-flight does not count the Coin Case: a prize with too few coins ends each attempt at

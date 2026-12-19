@@ -19,6 +19,11 @@ let out_of_door = L.leg ~warp:Fade D.South 1
 let into_door = L.leg ~warp:Fade D.North 1
 let door_legs = [ out_of_door; into_door ]
 let door_exit_ms = 600
+
+(* Back on the room's mat, the D-pad is not read for a while after the fade:
+   a turn tap sent sooner is lost, the leg's first step only turns, and the
+   walk to the doctor ends a tile short of him. *)
+let door_entry_ms = 1000
 let doctor_answer_ms = 1500
 let pages_to_list = 3
 let list_wait_ms = 1500
@@ -29,7 +34,8 @@ let walk ~log facing legs = List.iter (L.walk_leg ~log facing) legs
 let door_round_trip ~log facing () =
   L.walk_leg ~log facing out_of_door;
   ignore (Effects.submit [ Wire.Wait { wait_ms = door_exit_ms } ]);
-  L.walk_leg ~log facing into_door
+  L.walk_leg ~log facing into_door;
+  ignore (Effects.submit [ Wire.Wait { wait_ms = door_entry_ms } ])
 
 let doctor_talks () =
   M.press Wire.A;
