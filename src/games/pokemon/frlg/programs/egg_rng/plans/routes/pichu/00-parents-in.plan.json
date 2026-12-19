@@ -116,24 +116,33 @@
       },
       {
         "id": "into_daycare",
-        "kind": "legs",
-        "action": "taps",
+        "kind": "game_action",
+        "action": "scripted_walk",
         "args": {
-          "legs": [
+          "steps": [
             {
               "direction": "north",
-              "tiles": 1
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
             }
           ]
         },
-        "why": "Through the door, onto the mat (4, 7) inside."
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [4, 7]
+          ],
+          "facing": "north"
+        },
+        "why": "Through the door, onto the mat (4, 7) inside. A scripted walk waits out the door warp (taps right after it lost a step on console B, 2026-12-18)."
       },
       {
         "id": "to_lady",
-        "kind": "legs",
-        "action": "taps",
+        "kind": "game_action",
+        "action": "scripted_walk",
         "args": {
-          "legs": [
+          "steps": [
             {
               "direction": "north",
               "tiles": 3
@@ -148,14 +157,14 @@
             }
           ]
         },
+        "why": "Across the counter from the lady (2, 2); the last north tap only turns.",
         "declared_after": {
           "map": "FourIsland_PokemonDayCare",
           "tiles": [
             [2, 4]
           ],
           "facing": "north"
-        },
-        "why": "Across the counter from the lady (2, 2); the last north tap only turns."
+        }
       },
       {
         "id": "leave_parents",

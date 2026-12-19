@@ -3811,15 +3811,15 @@ postconditions:
 none
 no repeat
 == egg_rng/plans/00-parents-in.plan.json
-frlg 00-parents-in from FourIsland (18, 21) south: 4 game_action, 4 legs, 1 route
+frlg 00-parents-in from FourIsland (18, 21) south: 6 game_action, 2 legs, 1 route
 enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
 to_pc: [taps] legs east 4, north 2
 withdraw_parent: [pc_withdraw] game_action {"species":["blastoise"],"from":[{"box":8,"pos":8}]}
 to_door: [taps] legs south 2, west 4, south 4
 out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
 to_daycare_door: [run] route to FourIsland (12, 14) north
-into_daycare: [taps] legs north 1
-to_lady: [taps] legs north 3, west 2, north 1 => FourIsland_PokemonDayCare (2, 4) north
+into_daycare: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland_PokemonDayCare (4, 7) north
+to_lady: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":3},{"direction":"west","tiles":2},{"direction":"north","tiles":1}]} => FourIsland_PokemonDayCare (2, 4) north
 leave_parents: [daycare_leave] game_action {"species":["blastoise","ditto"]}
 retries 0
 postconditions:
@@ -3865,10 +3865,10 @@ postconditions:
 none
 no repeat
 == egg_rng/plans/05-parents-out.plan.json
-frlg 05-parents-out from FourIsland (18, 21) south: 2 route, 4 legs, 7 game_action
+frlg 05-parents-out from FourIsland (18, 21) south: 2 route, 9 game_action, 2 legs
 to_daycare_door: [run] route to FourIsland (12, 14) north
-into_daycare: [taps] legs north 1
-to_lady: [taps] legs north 3, west 2, north 1 => FourIsland_PokemonDayCare (2, 4) north
+into_daycare: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland_PokemonDayCare (4, 7) north
+to_lady: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":3},{"direction":"west","tiles":2},{"direction":"north","tiles":1}]} => FourIsland_PokemonDayCare (2, 4) north
 take_parent: [daycare_take] game_action {"species":"blastoise"}
 take_ditto: [daycare_take] game_action {"species":"ditto","last":true}
 out_door: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1},{"direction":"east","tiles":2},{"direction":"south","tiles":4,"warp":true,"warp_settle_ms":4000}]} => FourIsland (12, 14) south

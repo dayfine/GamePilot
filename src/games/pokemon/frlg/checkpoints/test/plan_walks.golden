@@ -1301,8 +1301,6 @@ to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
 to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
 to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
 to_daycare_door: ok, on FourIsland (12, 14) north
-into_daycare: FAILED: bad legs: no step north from (12, 14)
-to_lady: not walked: no start pose: into_daycare (legs) was not walked
 == egg_rng/plans/03-egg-pickup.plan.json
 to_lap_west_wall: not walked: no start pose: egg_pickup (egg_rng) declares no single-tile end
 to_center: ok, on FourIsland (18, 21) south
@@ -1311,8 +1309,6 @@ to-pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
 to-door: not walked: no start pose: evolve-shiny (candy_level) declares no single-tile end
 == egg_rng/plans/05-parents-out.plan.json
 to_daycare_door: ok, on FourIsland (12, 14) north
-into_daycare: FAILED: bad legs: no step north from (12, 14)
-to_lady: not walked: no start pose: into_daycare (legs) was not walked
 to_center: ok, on FourIsland (18, 21) south
 to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
 to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
@@ -1517,4 +1513,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1276 route events: 1120 ok, 31 failed, 125 not walked
+== 1272 route events: 1120 ok, 29 failed, 123 not walked
