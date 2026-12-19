@@ -93,6 +93,9 @@ let rec from_slots species slots =
   | _ -> []
 
 let of_request (e : P.event) : R.t -> step = function
+  | Pc_deposit (_, Some (Box box)) ->
+      Changes_box
+        (Printf.sprintf "%s: a pc_deposit to Box %d's first empty slot" e.id box)
   | Pc_deposit (Members [ species ], Some target) -> Deposits (species, target)
   | Pc_deposit _ -> Changes_box (e.id ^ ": a pc_deposit with no single \"to\"")
   | Pc_withdraw { slots = _ :: _ as slots; picks; _ } ->
@@ -143,7 +146,8 @@ let party_unknown ~options (e : P.event) =
    no Pokémon in a box keep them (walks, travel, field moves, battles that
    catch nothing, shops, heals, saves, menus, talks and scenes: a gift comes
    through its own action, never a bare talk). An in-game trade, a withdraw, a deposit with no
-   single "to" or an action not on the list may change any slot. *)
+   single "to" or to a box's first empty slot, or an action not on the list
+   may change any slot. *)
 let rec box_step ~options (e : P.event) =
   match e.kind with
   | Branch { then_; else_; _ } ->
