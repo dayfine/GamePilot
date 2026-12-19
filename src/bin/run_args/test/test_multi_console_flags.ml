@@ -108,13 +108,26 @@ let test_validate_multi_spec _ =
     (F.validate ~program:"sv.tera_multi_farmer" spec bad_slot)
     (is_error_and_holds (contains_substring "unknown --slot-options slot"))
 
-let test_existing_registry_defaults_to_single _ =
-  let all_single =
-    List.for_all
-      (fun (p : Program_registry.t) -> p.consoles = Single)
+let test_registry_console_specs _ =
+  let multi_ids =
+    List.filter_map
+      (fun (p : Program_registry.t) ->
+        match p.consoles with Single -> None | Multi _ -> Some p.id)
       Program_registry.all
   in
-  assert_that all_single (equal_to true)
+  assert_that multi_ids (equal_to [ "sv.tera_multi_farmer" ]);
+  assert_that
+    (Option.map
+       (fun (p : Program_registry.t) -> p.consoles)
+       (Program_registry.find "sv.tera_multi_farmer"))
+    (is_some_and
+       (equal_to
+          (Program_registry.Multi
+             {
+               min_consoles = 2;
+               max_consoles = 4;
+               roles = [ "host"; "joiner_1"; "joiner_2"; "joiner_3" ];
+             })))
 
 let () =
   run_test_tt_main
@@ -127,6 +140,6 @@ let () =
            >:: test_parse_rejects_errors;
            "validates against Single console_spec" >:: test_validate_single_spec;
            "validates against Multi console_spec" >:: test_validate_multi_spec;
-           "all existing registered programs default to Single"
-           >:: test_existing_registry_defaults_to_single;
+           "registered programs declare expected console specs"
+           >:: test_registry_console_specs;
          ])
