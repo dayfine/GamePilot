@@ -568,13 +568,13 @@
       "species": "diglett",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "108-switch-diglett"
     },
     {
       "species": "dugtrio",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "109-switch-dugtrio"
     },
     {
       "species": "golduck",

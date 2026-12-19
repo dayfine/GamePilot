@@ -1951,6 +1951,38 @@ grimer.outside: slow fade-in after every warp: 1 variants, 0 fail
 grimer.outside: warp no-op once: 1 variants, 0 fail
 grimer.outside: warp no-op: 1 variants, 0 fail
 grimer.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/108-switch-diglett.plan.json
+diglett.to_spot: wild battle: 1 variants, 0 fail
+diglett.to_spot: wild battle, flash missed: 1 variants, 0 fail
+diglett.to_spot: late warp fade: 1 variants, 0 fail
+diglett.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+diglett.to_spot: warp no-op once: 2 variants, 0 fail
+diglett.to_spot: warp no-op: 2 variants, 0 fail
+diglett.to_spot: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on DiglettsCave_B1F (82, 71) west, reckoned on DiglettsCave_B1F (81, 71) west
+diglett.to_spot: wild battle, flash seen late: 1 variants, 0 fail
+diglett.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route11): FAILED: no_warp_fade: no fade after the hold onto the warp
+diglett.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+diglett.outside: late warp fade: 1 variants, 0 fail
+diglett.outside: slow fade-in after every warp: 1 variants, 0 fail
+diglett.outside: warp no-op once: 1 variants, 0 fail
+diglett.outside: warp no-op: 1 variants, 0 fail
+diglett.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/109-switch-dugtrio.plan.json
+dugtrio.to_spot: wild battle: 1 variants, 0 fail
+dugtrio.to_spot: wild battle, flash missed: 1 variants, 0 fail
+dugtrio.to_spot: late warp fade: 1 variants, 0 fail
+dugtrio.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+dugtrio.to_spot: warp no-op once: 2 variants, 0 fail
+dugtrio.to_spot: warp no-op: 2 variants, 0 fail
+dugtrio.to_spot: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on DiglettsCave_B1F (82, 71) west, reckoned on DiglettsCave_B1F (81, 71) west
+dugtrio.to_spot: wild battle, flash seen late: 1 variants, 0 fail
+dugtrio.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route11): FAILED: no_warp_fade: no fade after the hold onto the warp
+dugtrio.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+dugtrio.outside: late warp fade: 1 variants, 0 fail
+dugtrio.outside: slow fade-in after every warp: 1 variants, 0 fail
+dugtrio.outside: warp no-op once: 1 variants, 0 fail
+dugtrio.outside: warp no-op: 1 variants, 0 fail
+dugtrio.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/11-shiny-paras.plan.json
 to_spot: wild battle: 13 variants, 1 fail; first: wild step 28 (MtMoon_1F (26, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_spot: wild battle, flash missed: 13 variants, 10 fail; first: wild step 1 (MtMoon_1F (18, 36)): FAILED: no_warp_fade: no fade after the hold onto the warp
@@ -4280,16 +4312,16 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 1854 variants, 147 fail, on 84 route events
-== wild battle, flash missed: 1854 variants, 1291 fail, on 207 route events
-== late warp fade: 479 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 479 variants, 0 fail, on 0 route events
-== warp no-op once: 644 variants, 41 fail, on 32 route events
-== warp no-op: 644 variants, 0 fail, on 0 route events
-== dropped turn tap: 2433 variants, 1116 fail, on 712 route events
-== wild battle, flash seen late: 1131 variants, 145 fail, on 57 route events
+== wild battle: 1856 variants, 147 fail, on 84 route events
+== wild battle, flash missed: 1856 variants, 1291 fail, on 207 route events
+== late warp fade: 483 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 483 variants, 0 fail, on 0 route events
+== warp no-op once: 650 variants, 41 fail, on 32 route events
+== warp no-op: 650 variants, 0 fail, on 0 route events
+== dropped turn tap: 2445 variants, 1122 fail, on 716 route events
+== wild battle, flash seen late: 1133 variants, 145 fail, on 57 route events
 == wild battle seen after a hold to a wall: 344 variants, 74 fail, on 49 route events
-== map-seam optical-flow drop: 61 variants, 45 fail, on 43 route events
+== map-seam optical-flow drop: 63 variants, 47 fail, on 45 route events
 == walk_into door-turn overshoot: 39 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 1012 variants, 31 fail, on 31 route events
+== unwatched trainer sightline: 1016 variants, 31 fail, on 31 route events
 == repel budget: 168 variants, 13 fail, on 13 route events
