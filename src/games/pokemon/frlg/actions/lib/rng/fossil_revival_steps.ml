@@ -37,13 +37,25 @@ let door_round_trip ~log facing () =
   L.walk_leg ~log facing into_door;
   ignore (Effects.submit [ Wire.Wait { wait_ms = door_entry_ms } ])
 
-let doctor_talks () =
+let talks_ahead () =
   M.press Wire.A;
   match
     Effects.await ~timeout_ms:doctor_answer_ms Frlg_readers.Dialog.dialog_up
   with
   | Holds _ -> true
   | Timeout -> false
+
+(* The walk ends at (11, 3) facing his desk (12, 3); he wanders a tile from
+   it, and of his tiles only (11, 2) and (11, 4) are also next to the
+   player's, so A is tried facing east, then north, then south. *)
+let doctor_sides = [ D.East; D.North; D.South ]
+
+let doctor_talks ~log facing () =
+  List.exists
+    (fun side ->
+      L.walk_leg ~log facing (L.leg side 0);
+      talks_ahead ())
+    doctor_sides
 
 (* pret: the doctor's YES leads to more of his pages, which the settle B's. *)
 let never_past_question (_ : Effects.measurements) = false
@@ -68,7 +80,7 @@ let live_game_steps ~log : Fossil_revival.game_steps =
     fossil_count = Bag_items.count ~log;
     door_round_trip = door_round_trip ~log facing;
     to_doctor = (fun () -> walk ~log facing to_doctor_legs);
-    doctor_talks;
+    doctor_talks = doctor_talks ~log facing;
     hand_over = (fun ~row -> hand_over ~log ~row);
     back_to_mat = (fun () -> walk ~log facing back_to_mat_legs);
     log;
