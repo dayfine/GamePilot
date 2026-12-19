@@ -21,6 +21,8 @@ and **Help** button mode. On the Switch, pass `--console ID` so the console's ca
 <!-- generated:needs -->
 - 2 free party slots (joining: ditto in 00-ditto-out, blastoise in 00-parents-in, blastoise in 05-parents-out, ditto in 05-parents-out)
 - squirtle in the party (candy_level)
+- a member knows fly (fly)
+- the thunder badge (fly)
 - rare-candy at least x1 (candy_level)
 - at the start, FourIsland
 <!-- /generated -->
@@ -83,8 +85,8 @@ Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to 
 are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
 stops on a shiny, or as a failure when the hit is the target yet not shiny.
 
-After a shiny, `03` rides west along the lap to the wall, gets off the bike and walks to the
-Center's door, where the pass saves and `04-egg-deposit` starts.
+After a shiny, `03` saves at once wherever it hatched (so a later failure keeps it), then flies to
+Four Island's Center door, where the pass saves and `04-egg-deposit` starts.
 
 `04-egg-deposit` starts outside the Four Island Center after the hatch: it puts the shiny in its
 living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle first) and `03`'s
@@ -135,7 +137,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catch to Box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the Squirtle: Blastoise and the Ditto taken back from the Day Care lady, Blastoise to its living-dex slot |
 
-<!-- plans: e1631b3d4988 -->
+<!-- plans: 4e0367fcccf8 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -160,7 +162,7 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 | 01-egg-prep |  |
 | 02-egg-held |  |
 | 02-pond-catch-to-box | at the start, FourIsland |
-| 03-egg-pickup | at the start, FourIsland |
+| 03-egg-pickup | a member knows fly (fly); the thunder badge (fly); at the start, FourIsland |
 | 04-egg-deposit | squirtle in the party (candy_level); rare-candy at least x1 (candy_level); at the start, FourIsland |
 | 05-parents-out | at the start, FourIsland |
 <!-- /generated -->
