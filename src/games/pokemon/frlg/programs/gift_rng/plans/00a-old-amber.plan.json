@@ -1,0 +1,70 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00a-old-amber",
+    "title": "From anywhere outdoors: the OLD AMBER from the scientist in the Pewter Museum's back room (through the Cut tree east of it), out again on Pewter City's back-door path",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "fly_pewter",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "PewterCity"},
+        "skip_if": ["bag_has_item:old-amber:1", "on_map:PewterCity"],
+        "declared_after": {"place": "pewter_center_outside"},
+        "why": "Fly to Pewter City's Pokemon Center door (17, 25). A bag that holds the OLD AMBER already skips the whole checkpoint; a start in Pewter walks from there."
+      },
+      {
+        "id": "east_of_museum_tree",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "PewterCity", "tiles": [[31, 5]], "facing": "west"}},
+        "skip_if": ["bag_has_item:old-amber:1"],
+        "why": "North through the city to the path east of the museum, facing its Cut tree (30, 5): the ledge row 7 keeps the back door (25, 4) from the south."
+      },
+      {
+        "id": "cut_museum_tree",
+        "kind": "game_action",
+        "action": "cut_tree",
+        "args": {"direction": "west"},
+        "skip_if": ["bag_has_item:old-amber:1"],
+        "declared_after": {"map": "PewterCity", "tiles": [[30, 5]], "facing": "west"},
+        "why": "A party member with Cut fells the tree; a step onto its tile."
+      },
+      {
+        "id": "below_amber_scientist",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "PewterCity_Museum_1F", "tiles": [[21, 4]], "facing": "north"}},
+        "skip_if": ["bag_has_item:old-amber:1"],
+        "why": "West along row 5, north into the museum's back door (25, 4), which lands on the back room's mat (21, 9), and north up column 21 to face the scientist (21, 3) (pret PewterCity_Museum_1F: OldAmberScientist)."
+      },
+      {
+        "id": "amber_scientist",
+        "kind": "game_action",
+        "action": "talk_check",
+        "args": {"expect": ["secret with someone."]},
+        "skip_if": ["bag_has_item:old-amber:1"],
+        "declared_after": {"map": "PewterCity_Museum_1F", "tiles": [[21, 4]], "facing": "north"},
+        "why": "His first page ends \"secret with someone.\" (PewterCity_Museum_1F_Text_WantYouToGetAmberExamined; a line is matched from its start) only before FLAG_GOT_OLD_AMBER; the talk's settle presses through the rest and the OLD AMBER's fanfare. A save that took it already hears \"Ssh! / Get the OLD AMBER checked!\" and fails here as not_said."
+      },
+      {
+        "id": "out_back_door",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "PewterCity", "tiles": [[25, 5]], "facing": "south"}},
+        "skip_if": ["bag_has_item:old-amber:1"],
+        "why": "South out of the back room's mat (21, 9); the door walks the player a tile south of (25, 4). Outdoors, where Fly works for 00b (the tree has grown back)."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "For an Aerodactyl: the OLD AMBER for 00b and 01-gift-rng. Needs Fly (--options fly_slot=N) and a Cut user. A save without the OLD AMBER whose scientist gave it already fails at the talk.",
+    "postconditions": {
+      "items": [{"item": "old-amber", "at_least": 1}]
+    }
+  }
+}

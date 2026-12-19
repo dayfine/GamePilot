@@ -51,6 +51,9 @@ button mode, standing where the gift needs you. A gift needs no Poké Balls.
 
   A save already facing the doctor with the fossil revived (no fossil left in the bag) works too:
   nothing is pressed before the RNG.
+
+  No Old Amber yet, or not at the lab? `00a-old-amber` and `00b-to-cinnabar-lab-mat` fetch it
+  and walk you onto the mat (see "The Old Amber" below).
 - **Lapras** (Silph Co. 7F, after beating Giovanni) and **Eevee** (Celadon Condominiums roof room):
   facing the Silph employee or the Eevee ball.
 - **A starter: Bulbasaur, Squirtle or Charmander** (Professor Oak's lab, before you pick one):
@@ -71,7 +74,7 @@ apart before calibrating; it stops early when no level within the rest can tell 
 pre-flight then wants N Rare Candies in the bag; the soft reset gives them back. Without it (0),
 every state the miss matches counts toward the calibration, and later misses settle which one.
 
-<!-- generated:needs -->
+<!-- generated:needs 01-gift-rng -->
 - 1 free party slot (joining: hitmonchan in 01-gift-rng)
 <!-- /generated -->
 
@@ -103,9 +106,10 @@ Give each as `--options KEY=VALUE`:
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
 <!-- /generated -->
 
-<!-- generated:commands -->
+<!-- generated:commands 01-gift-rng -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
 sh run/run_checkpoints_on_mgba.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --mode verification
@@ -116,14 +120,56 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 ```
 <!-- /generated -->
 
+### The Old Amber
+
+For an Aerodactyl on a save that never took the Old Amber. Start anywhere outdoors in Kanto,
+with a Cut user and a Fly user in the party, and give the Fly user's slot as
+`--options fly_slot=N`.
+
+- `00a-old-amber` flies to Pewter City, cuts the tree east of the museum, goes in by the back
+  door and talks to the scientist, who gives the Old Amber. It walks out the back door and ends
+  outdoors there. A bag that already holds the Old Amber skips it. If he gave it before on this
+  save (and it is no longer in the bag), he says "Get the OLD AMBER checked!" instead, and the
+  checkpoint stops (`not_said`).
+- `00b-to-cinnabar-lab-mat` flies to Cinnabar Island and walks into the Pokémon Lab and onto the
+  experiment room's mat, where `01-gift-rng` starts. The runner saves there.
+
+<!-- generated:needs 00a-old-amber..00b-to-cinnabar-lab-mat -->
+- a member knows fly (fly)
+- a member knows cut (cut_tree)
+- the thunder badge (fly)
+- the cascade badge (cut_tree)
+- at the start, anywhere outdoors where Fly works
+<!-- /generated -->
+
+Then `01-gift-rng` with `--options target=aerodactyl`, or all three in one run:
+
+```sh
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 01-gift-rng --options target=aerodactyl --options fly_slot=3 --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 01-gift-rng --options target=aerodactyl --options fly_slot=3
+```
+
+<!-- generated:commands 00a-old-amber..00b-to-cinnabar-lab-mat -->
+```sh
+# mGBA: each checkpoint three times from its start state, two must pass
+sh run/run_checkpoints_on_mgba.sh frlg.gift_rng --from 00a-old-amber --to 00b-to-cinnabar-lab-mat --mode verification
+
+# the Switch: check the save first, then run (each checkpoint once, saved when it passes)
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-to-cinnabar-lab-mat --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-to-cinnabar-lab-mat
+```
+<!-- /generated -->
+
 ## What happens
 
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
+| 00a-old-amber | From anywhere outdoors: the OLD AMBER from the scientist in the Pewter Museum's back room (through the Cut tree east of it), out again on Pewter City's back-door path |
+| 00b-to-cinnabar-lab-mat | From anywhere outdoors: to the Cinnabar Lab experiment room's mat, where 01-gift-rng starts a fossil |
 | 01-gift-rng | Facing a gift Pokemon (the prize clerk, a Dojo ball), or for a fossil on the Cinnabar Lab experiment room's mat with it in the bag (handed over, out and back in, saved facing the doctor): hard reset timed for a shiny Method 1 gift, summary star check |
 
-<!-- plans: e2ae8b6b1109 -->
+<!-- plans: 63bd0022451e -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (the Switch's on the Switch), applies the console's
@@ -141,6 +187,8 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
+| 00a-old-amber | a member knows fly (fly); a member knows cut (cut_tree); the thunder badge (fly); the cascade badge (cut_tree); at the start, anywhere outdoors where Fly works |
+| 00b-to-cinnabar-lab-mat | a member knows fly (fly); the thunder badge (fly); old-amber at least x1 (promised before); at the start, anywhere outdoors where Fly works |
 | 01-gift-rng |  |
 <!-- /generated -->
 
@@ -151,9 +199,9 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 
 ## Known limits
 
-- The fossil's walk is counted steps on pret's room layout (the Cinnabar Lab is in no map of the
-  map set yet), so a step lost on the console leaves the player off the path. None of it has run
-  on a console yet.
+- The fossil's walk, and `00b`'s from the lab's door to the mat, are counted steps on pret's
+  room layouts (the Cinnabar Lab is in no map of the map set yet), so a step lost on the console
+  leaves the player off the path. None of it has run on a console yet.
 - The walk ends facing the doctor's desk from the west. He wanders a tile round his desk and is
   back at it each time the room loads, but if he has stepped away before the save, the gift's A
   finds no one and every attempt misses (`gift_rng_not_shiny`). Then face him by hand, save, and
@@ -178,7 +226,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
   menu's top row.
 - Lapras's count of dialog pages is the one for every language but French.
 - Plan-level parameters (`attempts`, `ingame_offset`, `advances`) are configured in the plan;
-  `--options` sets `target`, `tid` and `sid`.
+  `--options` sets `target`, `tid`, `sid` and `fly_slot`.
 
 ## How it works
 
