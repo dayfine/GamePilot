@@ -575,6 +575,66 @@ let duplicate_cases =
        the MAIL.\")";
   ]
 
+(* A named box: the chooser opens on Box 1 in each PC session (pokefirered
+   InitStartingPosData), RIGHT to it, and after a store on the box stored in. *)
+let to_box box targets looks () =
+  let _, out =
+    List.fold_left
+      (fun (t, out) l ->
+        let t, p = P.next t l in
+        (t, P.press_to_string p :: out))
+      (P.start_targets ~box targets, [])
+      looks
+  in
+  String.concat " " (List.rev out)
+
+let eevee_to_chooser =
+  [ look Overworld ]
+  @ scan [ Some "blastoise"; Some "eevee" ]
+  @ [
+      look Party_panel ~cursor:6;
+      look Party_panel ~cursor:1 ~species:"eevee";
+      look Mon_menu ~cursor:0 ~label:"STORE";
+    ]
+
+let chooser n = List.init n (fun _ -> look Box_chooser)
+
+let box_cases =
+  [
+    case "Box 4: RIGHT three times from Box 1, then A"
+      (to_box 4
+         [ P.by_species "eevee" ]
+         (eevee_to_chooser @ chooser 5 @ [ look Party_panel ~cursor:1 ]))
+      "A DOWN DOWN UP A A RIGHT RIGHT RIGHT A wait B";
+    case "Box 1: A on the box the chooser opens on"
+      (to_box 1
+         [ P.by_species "eevee" ]
+         (eevee_to_chooser @ chooser 2 @ [ look Party_panel ~cursor:1 ]))
+      "A DOWN DOWN UP A A A wait B";
+    case "Box 4 full: fails, no RIGHT to another box"
+      (to_box 4
+         [ P.by_species "eevee" ]
+         (eevee_to_chooser @ chooser 4 @ [ look Box_chooser ~box_full:true ]))
+      "A DOWN DOWN UP A A RIGHT RIGHT RIGHT A fail: Box 4 is full";
+    case "Box 4 twice: the second store finds the chooser on Box 4"
+      (to_box 4
+         [ P.in_slot ~slot:2 "eevee"; P.in_slot ~slot:3 "pidgey" ]
+         ([
+            look Overworld;
+            look Party_panel ~cursor:0 ~species:"blastoise";
+            look Party_panel ~cursor:1 ~species:"eevee";
+            look Mon_menu ~cursor:0 ~label:"STORE";
+          ]
+         @ chooser 4
+         @ [
+             look Party_panel ~cursor:1 ~species:"pidgey";
+             look Mon_menu ~cursor:0 ~label:"STORE";
+             look Box_chooser;
+             look Party_panel ~cursor:1;
+           ]))
+      "A DOWN A A RIGHT RIGHT RIGHT A A A A B";
+  ]
+
 let () =
   Table_test.run "pc deposit steps"
-    (cases @ fake_cases @ duplicate_cases @ slot_cases)
+    (cases @ fake_cases @ duplicate_cases @ slot_cases @ box_cases)
