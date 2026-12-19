@@ -81,6 +81,9 @@ Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to 
 are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
 stops on a shiny, or as a failure when the hit is the target yet not shiny.
 
+After a shiny, `03` rides west along the lap to the wall, gets off the bike and walks to the
+Center's door, where the pass saves and `04-egg-deposit` starts.
+
 `04-egg-deposit` starts outside the Four Island Center after the hatch: it puts the shiny in its
 living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle first) and the two
 pond catches in box 4, then walks back out. `05-parents-out` takes both parents back from the
@@ -125,11 +128,11 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 00-parents-in | Outside the Four Island Center: Blastoise from its living-dex slot and the party's Ditto to the Day Care lady, left with her for a Squirtle egg |
 | 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
-| 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check |
+| 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check, then outside the Center |
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catches to box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the Squirtle: Blastoise and the Ditto taken back from the Day Care lady, Blastoise to its living-dex slot |
 
-<!-- plans: 0aad2a300f15 -->
+<!-- plans: 747079bffa7c -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
