@@ -1,19 +1,23 @@
 module J = Json_field
 module P = Living_dex_plan
 
-type t = Slot of P.slot | Living_dex | Living_dex_if_free
+type t = Slot of P.slot | Box of int | Living_dex | Living_dex_if_free
 
 let ( let* ) = Result.bind
 let living_dex = "living_dex"
 let living_dex_if_free = "living_dex_if_free"
 let last_box = List.fold_left min Pc_box_walk.total_boxes P.reserved_boxes - 1
 
-let box_slot ~where o =
+let box_number ~where o =
   let* box = J.int ~where "box" o in
-  let* pos = J.int ~where "pos" o in
   if box < 1 || box > last_box then
     J.error "%sto's box is %d, not 1..%d." where box last_box
-  else if pos < 0 || pos >= Pc_box_walk.box_slots then
+  else Ok box
+
+let box_slot ~where o =
+  let* box = box_number ~where o in
+  let* pos = J.int ~where "pos" o in
+  if pos < 0 || pos >= Pc_box_walk.box_slots then
     J.error "%sto's pos is %d, not 0..%d." where pos (Pc_box_walk.box_slots - 1)
   else Ok (Slot { box; pos })
 
@@ -22,17 +26,21 @@ let decode_to ~where = function
   | `String s when s = living_dex_if_free -> Ok Living_dex_if_free
   | `Assoc _ as j ->
       let* o = J.as_object where j in
-      box_slot ~where o
+      if J.has "pos" o then box_slot ~where o
+      else Result.map (fun box -> Box box) (box_number ~where o)
   | _ ->
-      J.error "%sto is {\"box\", \"pos\"}, %S or %S." where living_dex
-        living_dex_if_free
+      J.error "%sto is {\"box\", \"pos\"}, {\"box\"}, %S or %S." where
+        living_dex living_dex_if_free
 
 let decode ~where ~members args =
   match J.find "to" args with
   | None -> Ok None
-  | Some _ when members <> 1 ->
-      J.error "%sto stores one member, not %d." where members
-  | Some j -> Result.map Option.some (decode_to ~where j)
+  | Some j -> (
+      let* to_ = decode_to ~where j in
+      match to_ with
+      | (Slot _ | Living_dex | Living_dex_if_free) when members <> 1 ->
+          J.error "%sto stores one member, not %d." where members
+      | _ -> Ok (Some to_))
 
 let no_slot species =
   Pokemon_engine.Failure.cause ~repeats:true "no_living_dex_slot"
@@ -46,8 +54,14 @@ let living_dex_choice names species =
     (fun slot -> { slot; stage = Some species })
     (P.living_dex_slot names species)
 
+let box_deposit box =
+  Pokemon_engine.Failure.cause "box_deposit"
+    (Printf.sprintf
+       "Box %d's first empty slot is the game's choice, not a named slot" box)
+
 let choices names evolutions species = function
   | Slot s -> Ok [ { slot = s; stage = None } ]
+  | Box box -> Error (box_deposit box)
   | (Living_dex | Living_dex_if_free) as to_ -> (
       let later =
         if to_ = Living_dex_if_free then
@@ -82,5 +96,6 @@ let fallback to_ targets (cause : Pokemon_engine.Failure.cause) =
 let suffix = function
   | None -> ""
   | Some (Slot s) -> ", to " ^ slot_text s
+  | Some (Box box) -> Printf.sprintf ", to Box %d's first empty slot" box
   | Some Living_dex -> ", to its living-dex slot"
   | Some Living_dex_if_free -> ", to its living-dex slot when free"

@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "04-egg-deposit",
-    "title": "Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catches to box 4, back outdoors",
+    "title": "Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catch to Box 4, back outdoors",
     "events": [
       {
         "id": "enter",
@@ -60,30 +60,20 @@
         "why": "The shiny Wartortle to its living-dex slot."
       },
       {
-        "id": "deposit-pond-1",
+        "id": "deposit-pond",
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {
-          "species": ["wooper"],
+          "members": [
+            {
+              "target_slot": 5
+            }
+          ],
           "to": {
-            "box": 4,
-            "pos": 1
+            "box": 4
           }
         },
-        "why": "A pond seed-check catch to the staging box."
-      },
-      {
-        "id": "deposit-pond-2",
-        "kind": "game_action",
-        "action": "pc_deposit",
-        "args": {
-          "species": ["wooper"],
-          "to": {
-            "box": 4,
-            "pos": 2
-          }
-        },
-        "why": "The other pond catch to the staging box."
+        "why": "03's pond catch (a Wooper or a Psyduck), fifth once the shiny is stored: to Box 4's first empty slot. 02's went there in 02-pond-catch-to-box."
       },
       {
         "id": "to-door",
@@ -140,6 +130,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "The hatched shiny to its living-dex slot (Squirtle's is filled, so Wartortle's: 11 Rare Candies in the bag) and the pond catches to staging box 4; starts and ends outdoors at the Center door. Another egg's route (routes/<species>/) deposits its own species."
+    "notes": "The hatched shiny to its living-dex slot (Squirtle's is filled, so Wartortle's: 11 Rare Candies in the bag) and the pond catch to Box 4; starts and ends outdoors at the Center door. Another egg's route (routes/<species>/) deposits its own species."
   }
 }

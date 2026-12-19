@@ -1,13 +1,17 @@
-(** Where [pc_deposit]'s ["to"] stores its one member: a box slot, or the
+(** Where [pc_deposit]'s ["to"] stores: one member in a box slot or in the
     species' living-dex slot ({!Living_dex_plan.living_dex_slot}: dex #1-#150 in
     Boxes 8-12, the FRLG species past #151 in Boxes 5-7), placed by
-    {!Party_to_box}. Boxes 13-14 are kept for ACE
+    {!Party_to_box}; or any number in a box's first empty slots, for throwaway
+    catches (Box 4, the intake box). Boxes 13-14 are kept for ACE
     ({!Living_dex_plan.reserved_boxes}). Pure. *)
 
 (** Where the member goes. *)
 type t =
   | Slot of Living_dex_plan.slot
       (** [{"box": 9, "pos": 13}]: Box 1..12, row-major position 0..29. *)
+  | Box of int
+      (** [{"box": 4}]: the box's first empty slots, by the PC's own deposit
+          ({!Pc_deposit_steps.start_targets}); fails when it is full. *)
   | Living_dex  (** ["living_dex"]: the slot of the member's species. *)
   | Living_dex_if_free
       (** ["living_dex_if_free"]: the first empty of the species' slot and its
@@ -16,7 +20,8 @@ type t =
 
 val decode :
   where:string -> members:int -> Json_field.obj -> (t option, string) result
-(** ["to"], when given; it needs a deposit of exactly one member. *)
+(** ["to"], when given; all but [{"box"}] need a deposit of exactly one member.
+*)
 
 type choice = {
   slot : Living_dex_plan.slot;
@@ -34,7 +39,7 @@ val choices :
 (** The slots for a member of this species, to try in order: the named slot; the
     species' living-dex slot; for [living_dex_if_free], that slot then each
     later stage's that has one. [no_living_dex_slot] (repeats) when there is
-    none (Mew, a species no FRLG living dex slot holds). *)
+    none (Mew); [box_deposit] for [Box], whose slot the game picks. *)
 
 val no_slot : string -> Pokemon_engine.Failure.cause
 (** [no_living_dex_slot] (repeats): the species has no slot to store in. *)
@@ -53,4 +58,5 @@ val fallback :
     or failure. *)
 
 val suffix : t option -> string
-(** [""], [", to Box 9 pos 14"] or [", to its living-dex slot"]: for logs. *)
+(** [""], [", to Box 9 pos 14"], [", to Box 4's first empty slot"] or
+    [", to its living-dex slot"]: for logs. *)

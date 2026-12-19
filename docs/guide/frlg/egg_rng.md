@@ -21,8 +21,6 @@ and **Help** button mode. On the Switch, pass `--console ID` so the console's ca
 <!-- generated:needs -->
 - 2 free party slots (joining: ditto in 00-ditto-out, blastoise in 00-parents-in, blastoise in 05-parents-out, ditto in 05-parents-out)
 - squirtle in the party (candy_level)
-- wooper in the party (pc_deposit)
-- wooper holds no Mail (pc_deposit)
 - rare-candy at least x1 (candy_level)
 - at the start, FourIsland
 <!-- /generated -->
@@ -72,6 +70,10 @@ needed, and saves one step above the door mat. `02-egg-held` resets, times the s
 egg, and it resets. With an egg it learns the seed from a pond catch, hatches test eggs, and saves
 by the man once one has shown the held frame hit on the target seed.
 
+`02-pond-catch-to-box` takes that pond catch, fifth in the party, to the Center's PC and Box 4's
+first empty slot, and walks back to the man: `03` needs two free slots, for the egg and its own pond
+catch.
+
 `03-egg-pickup` aims at the egg `02` committed to. When `02`'s log shows the save holds
 another held frame than the one aimed at (the 12-14 Squirtle aimed at 600 and saved on 594), pass
 it: `--options held_seed=A91A --options held_advance=594`.
@@ -81,12 +83,9 @@ Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to 
 are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
 stops on a shiny, or as a failure when the hit is the target yet not shiny.
 
-After a shiny, `03` rides west along the lap to the wall, gets off the bike and walks to the
-Center's door, where the pass saves and `04-egg-deposit` starts.
-
 `04-egg-deposit` starts outside the Four Island Center after the hatch: it puts the shiny in its
-living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle first) and the two
-pond catches in box 4, then walks back out. `05-parents-out` takes both parents back from the
+living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle first) and `03`'s
+pond catch in Box 4, then walks back out. `05-parents-out` takes both parents back from the
 lady, puts the parent back in its slot and keeps the Ditto in the party for the next egg.
 
 Each pass records where the two are in the save's borrowed file (`daycare` or `party`), so the living
@@ -128,11 +127,12 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 00-parents-in | Outside the Four Island Center: Blastoise from its living-dex slot and the party's Ditto to the Day Care lady, left with her for a Squirtle egg |
 | 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
+| 02-pond-catch-to-box | Below the Four Island Day Care man with the egg held: the held phase's pond catch to Box 4 at the Center's PC, back below the man |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check, then outside the Center |
-| 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catches to box 4, back outdoors |
+| 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catch to Box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the Squirtle: Blastoise and the Ditto taken back from the Day Care lady, Blastoise to its living-dex slot |
 
-<!-- plans: a538d4da8825 -->
+<!-- plans: e1631b3d4988 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -156,8 +156,9 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 | 00-parents-in | ditto in the party (daycare_leave); at the start, FourIsland |
 | 01-egg-prep |  |
 | 02-egg-held |  |
+| 02-pond-catch-to-box | at the start, FourIsland |
 | 03-egg-pickup | at the start, FourIsland |
-| 04-egg-deposit | squirtle in the party (candy_level); wooper in the party (pc_deposit); wooper holds no Mail (pc_deposit); rare-candy at least x1 (candy_level); at the start, FourIsland |
+| 04-egg-deposit | squirtle in the party (candy_level); rare-candy at least x1 (candy_level); at the start, FourIsland |
 | 05-parents-out | at the start, FourIsland |
 <!-- /generated -->
 

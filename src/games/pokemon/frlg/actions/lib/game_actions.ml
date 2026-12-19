@@ -145,6 +145,13 @@ let after_deposit party (targets : Pc_deposit_steps.target list) =
     (Party_roster.of_list kept)
     targets
 
+(* The PC's own deposit: the first boxes with room, or [box]'s first empty
+   slots. *)
+let pc_deposit ?box ctx deposit =
+  let targets = deposited ctx deposit in
+  Pc_deposit.deposit_targets ?box ~log:ctx.log targets;
+  ctx.party := after_deposit !(ctx.party) targets
+
 (* The PC's own deposit, when no [living_dex_if_free] slot took the member
    ({!Deposit_target.fallback}); else the failure. *)
 let plain_deposit ctx fallback (cause : Pokemon_engine.Failure.cause) =
@@ -230,10 +237,9 @@ let body ctx (request : R.t) () =
       Spin_for_encounter.spin ~log ~facing:(facing ctx) ~max_batches
   | Cut_tree d -> Cut_tree.cut ~log d
   | Surf -> Surf.surf ~log
-  | Pc_deposit (deposit, None) ->
-      let targets = deposited ctx deposit in
-      Pc_deposit.deposit_targets ~log targets;
-      ctx.party := after_deposit !(ctx.party) targets
+  | Pc_deposit (deposit, None) -> pc_deposit ctx deposit
+  | Pc_deposit (deposit, Some (Deposit_target.Box box)) ->
+      pc_deposit ~box ctx deposit
   | Pc_deposit (deposit, Some to_) -> deposit_to ctx (deposited ctx deposit) to_
   | Pc_withdraw w -> (
       match Box_to_party.withdraw ~log w with

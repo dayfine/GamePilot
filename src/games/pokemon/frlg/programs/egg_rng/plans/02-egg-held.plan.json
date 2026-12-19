@@ -36,6 +36,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Boots 01-egg-prep's save. Squirtle from Blastoise unless --options species=... picks another egg (Egg_targets: its parent, its compatibility; parent_ivs for the parent's row). 03 aims at the same egg and starts from the commit's save; with held_save=no the end is 01's save, so run it with --no-save-after-pass. attempts: resets (most find no egg yet)."
+    "notes": "Boots 01-egg-prep's save. Squirtle from Blastoise unless --options species=... picks another egg (Egg_targets: its parent, its compatibility; parent_ivs for the parent's row). 02-pond-catch-to-box takes the pond catch to Box 4 from the commit's save, and 03 aims at the same egg; with held_save=no the end is 01's save, so run it with --no-save-after-pass. attempts: resets (most find no egg yet)."
   }
 }
