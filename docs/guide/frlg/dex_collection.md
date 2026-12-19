@@ -41,6 +41,9 @@ Runs on: mGBA, the Switch (in its GBA app).
   before `09-shiny-shellder` and `25-switch-horsea`.
 - `09-shiny-shellder` and `25-switch-horsea` require the Super Rod registered on Select, and
   `10-shiny-scyther` requires 5,500 Game Corner coins.
+- `55-switch-porygon` requires 9,999 coins, a full Coin Case. The coins clerk sells none once it
+  holds 9,950, so the last coins come from the slots, by hand for now. The claim reads the Coin
+  Case first and stops as `prize_too_few_coins` when it falls short.
 - `11-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
   [Catcher Prep](catcher_prep.md)'s `02-train-catchers`), so it needs a free party slot; it
   ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.

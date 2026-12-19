@@ -118,6 +118,7 @@ let run_gift t ~species ~dialog ~prize_row () =
     Menu_input.fail "gift_rng_party_full"
       "Gift RNG (shiny=false): the party is full."
   else (
+    Game_corner.check_prize_coins ~log:t.config.log prize_row;
     Game_corner.redeem_prize_mon ~log:t.config.log prize_row;
     t.party := Party_roster.add !(t.party) species;
     t.config.log ("Gift RNG (shiny=false): claimed " ^ species ^ "."))
