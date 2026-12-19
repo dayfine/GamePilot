@@ -755,6 +755,16 @@ grimer.to_spot: ok, on PokemonMansion_1F (8, 31) north
 grimer.to_pc: ok, on ViridianCity_PokemonCenter_1F (11, 2) north
 grimer.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
 grimer.outside: ok, on ViridianCity (26, 27) south
+== dex_collection/plans/108-switch-diglett.plan.json
+diglett.to_spot: ok (no trainer on the sim), on DiglettsCave_B1F (81, 71) west
+diglett.to_pc: not walked: no start pose: diglett.catch (wild_rng) declares no single-tile end
+diglett.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+diglett.outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/109-switch-dugtrio.plan.json
+dugtrio.to_spot: ok (no trainer on the sim), on DiglettsCave_B1F (81, 71) west
+dugtrio.to_pc: not walked: no start pose: dugtrio.catch (wild_rng) declares no single-tile end
+dugtrio.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+dugtrio.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/11-shiny-paras.plan.json
 to_spot: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch (wild_rng) declares no single-tile end
@@ -1519,4 +1529,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1278 route events: 1123 ok, 31 failed, 124 not walked
+== 1286 route events: 1129 ok, 31 failed, 126 not walked

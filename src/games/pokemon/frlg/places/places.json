@@ -116,6 +116,12 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "digletts_cave_b1f_floor": {
+      "map": "DiglettsCave_B1F",
+      "object": {"not_in_maps": "Diglett's Cave B1F's encounter floor one tile west of the south ladder (82, 71), up to Route 11's entrance; no trainer in the cave"},
+      "stand": [81, 71],
+      "facing": "west"
+    },
     "five_island_center_outside": {
       "map": "FiveIsland",
       "object": {"warp": "warp_1", "to_map": "FiveIsland_PokemonCenter_1F"},
