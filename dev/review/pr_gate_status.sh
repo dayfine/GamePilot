@@ -8,7 +8,7 @@
 # merge (structural: reason) / user review (reason). DRAFT is what the PR's
 # draft flag should be: ready once only a merge or the user's review is left, else draft.
 # dev/review/gate_row.py reads the verdicts. The label gates (dev/review/pr_labels.py) come
-# first: a PR with no scope label, or past five open PRs of its game, shows NEXT `add label` or
+# first: a PR with no scope label, or past fifteen open PRs of its game, shows NEXT `add label` or
 # `over cap (<label> #k)` and DRAFT draft.
 #   sh dev/review/pr_gate_status.sh            every open PR
 #   sh dev/review/pr_gate_status.sh 25 26      these PRs

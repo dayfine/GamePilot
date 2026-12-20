@@ -285,13 +285,16 @@ Add closed-loop corrections only where that drifts.
   twice, console tested)` in `dev/review/gate_row.py`). A design doc, a `gate/policy` change and
   the `review:user` label still wait for the user.
 
-### Keep at most five open PRs per game, and label every PR
+### Keep at most fifteen open PRs per game, and label every PR
 
 - Why: "try to keep the working set under 5, also we should label the PRs" (user, 2026-12-06).
+  The cap went to 15 with 27 FRLG PRs open across lanes: "can we bump the limit to 15 now?" (user,
+  2026-12-20).
   Many open PRs at once hide which ones need the user, and stacks drift from main.
 - Apply: before starting or delegating new PR work for a game, and again right before
   `gh pr create`, run `python3 -I dev/review/pr_labels.py --check-new game:<game>`: it fails when
-  the game already has five open PRs (drafts count). At five, merge, finish or close one first.
+  the game already has fifteen open PRs (drafts count). At fifteen, merge, finish or close one
+  first.
   Set the scope label at creation (`gh pr create --repo dayfine/GamePilot --draft --label game:sv`)
   and keep the labels current:
   - exactly one scope label: `game:<game>` (`game:frlg`, `game:bdsp`, `game:sv`, `game:plza`,
@@ -303,8 +306,8 @@ Add closed-loop corrections only where that drifts.
   - `stacked` while its base is another open PR; remove it when it is retargeted to main.
   - `design` for a design doc or a PR whose main question is a design call.
   Briefs for agents that open PRs say which labels to set. The `PR labels` workflow
-  (`dev/review/pr_labels.py`) fails a PR with no scope label or two, and the sixth and later open
-  PR of a game by creation time; `sh dev/review/pr_gate_status.sh` shows them as `add label` or
+  (`dev/review/pr_labels.py`) fails a PR with no scope label or two, and the sixteenth and later
+  open PR of a game by creation time; `sh dev/review/pr_gate_status.sh` shows them as `add label` or
   `over cap`. An over-cap PR passes once an older one closes and its check reruns (a push, or the
   label removed and added again).
 
@@ -319,7 +322,7 @@ Add closed-loop corrections only where that drifts.
   branch, and console runs build from it. When a piece stands alone on main, cut it as its own small
   PR from `origin/main` (no "Depends on"), take it through the gate, and rebase the WIP branch on
   main once it merges, so the WIP diff shrinks. Never stack a chunk on another open chunk, and never
-  fold open PRs together without the user's word. The WIP draft takes one of the game's five slots.
+  fold open PRs together without the user's word. The WIP draft takes one of the game's fifteen slots.
 
 ### Hold some structural PRs for the user, and read inline comments first
 
