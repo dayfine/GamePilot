@@ -56,8 +56,16 @@ let encounter_slots_for = function
   | "leafgreen" -> assets ^ "encounter_slots_leafgreen.json"
   | _ -> encounter_slots
 
-let default_seeds_for_model m =
-  if m = "switch" then "rng_seeds_switch_fr_eng.json" else default_seeds
+let default_seeds_for_model ?(version = "firered") m =
+  match (m, version) with
+  | "switch", "leafgreen" -> "rng_seeds_switch_lg_eng.json"
+  | "switch", _ -> "rng_seeds_switch_fr_eng.json"
+  | _ -> default_seeds
+
+let version_of_options options =
+  match Run_options.find options Census_ledger.game_option with
+  | Some "leafgreen" -> "leafgreen"
+  | _ -> "firered"
 
 let frame_model_for_backend b =
   if b = "switch" then "switch" else default_frame_model
@@ -213,7 +221,8 @@ let read ~options ~fallback ~default_frame_model ~where args =
     location;
     tid = fst ids;
     sid = snd ids;
-    seeds = Option.value ~default:(default_seeds_for_model frame_model) seeds;
+    seeds =
+      Option.value ~default:(default_seeds_for_model ~version frame_model) seeds;
     boot_offset_ms = 0;
     seed_shift;
     ingame_offset;

@@ -161,7 +161,13 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     compatibility = c.compatibility;
     tid;
     sid;
-    seeds = Option.value ~default:(W.default_seeds_for_model model) seeds;
+    seeds =
+      Option.value
+        ~default:
+          (W.default_seeds_for_model
+             ~version:(W.version_of_options options)
+             model)
+        seeds;
     boot_offset_ms = 0;
     seed_shift;
     held_offsets;

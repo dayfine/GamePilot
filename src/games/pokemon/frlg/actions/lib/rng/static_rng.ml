@@ -91,7 +91,13 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     species;
     tid;
     sid;
-    seeds = Option.value ~default:(W.default_seeds_for_model frame_model) seeds;
+    seeds =
+      Option.value
+        ~default:
+          (W.default_seeds_for_model
+             ~version:(W.version_of_options options)
+             frame_model)
+        seeds;
     boot_offset_ms;
     seed_shift;
     ingame_offset;
