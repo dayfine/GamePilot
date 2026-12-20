@@ -269,9 +269,11 @@ let make ?battle ?use_medicine ?use_revive ?catch_end ?foe_flight
   and use_revive =
     Option.value ~default:(Battle_medicine.use_on_row ~log) use_revive
   in
-  let catch_end =
-    Option.value ~default:(Battle_catch_end.on_console ~log) catch_end
+  let fled = Option.is_some cfg.safari_species in
+  let on_console ~balls_thrown =
+    Battle_catch_end.on_console ~log ~fled ~balls_thrown ()
   in
+  let catch_end = Option.value ~default:on_console catch_end in
   let tr =
     {
       subscribed = false;

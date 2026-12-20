@@ -2,7 +2,8 @@
    (PokemonFRLG_BlindNavigation.cpp) add up to its walk durations (but West's,
    whose constant counts 200 ms more than its presses: both kept), a "grass"
    plan at a Safari Zone location decodes to its area, and its target is timed
-   past the route with Sweet Scent's last Down waiting for the rest. *)
+   past the route with Sweet Scent's last Down waiting for the rest. A miss is
+   caught by the table of the species it shows. *)
 
 open Frlg_actions
 module Route = Frlg_rng.Safari_zone_route
@@ -80,8 +81,26 @@ let north_target () =
           - T.safari_sweet_scent_fixed_duration_ms)
         (List.length presses)
 
+(* The table a visual miss is caught by: the species the battle's opening
+   reads (testing-3: an Exeggcute met by Chansey's table), the plan's when
+   unread, none off the Safari Zone. *)
+let miss_table ?(location = "safari_zone_area_2_north") foe () =
+  let t = Result.get_ok (Wild_rng_plan.decode (obj (plan location))) in
+  let config =
+    Rng_calibrated_steps.miss_config ~foe_species:(fun () -> foe) t.catch_mode
+  in
+  Option.value config.safari_species ~default:"none"
+
 let cases =
   [
+    case "a Safari miss is caught by the read foe's table"
+      (miss_table (Some "exeggcute"))
+      "exeggcute";
+    case "a Safari miss whose species did not read: the plan's table"
+      (miss_table None) "chansey";
+    case "a miss off the Safari Zone has no table"
+      (miss_table ~location:"route_10" (Some "exeggcute"))
+      "none";
     case "the fork's presses add up to its durations, West's 200 ms short"
       durations
       "entrance 20000=20000; center 2170=2170; east 17660=17660; north \

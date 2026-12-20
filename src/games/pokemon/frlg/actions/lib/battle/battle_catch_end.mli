@@ -61,16 +61,21 @@ val live_game_steps : unit -> game_steps
 
 val finish :
   log:(string -> unit) ->
+  ?fled:bool ->
   timing ->
   game_steps ->
   balls_thrown:int ->
   Pokemon_catch.Catch_runner.event
-(** After a ball, once the battle shows its end: [Caught] when the nickname
-    question held after a ball, [Foe_fainted] when the overworld came back
-    without it, else [Unexpected] (no ball, a black screen that held, or
-    [timing.timeout_ms]). The question is left unanswered for the caller. *)
+(** After a ball: [Caught] when the nickname question held, [Foe_fainted] when
+    the overworld came back without it ([Foe_ended] when [fled], the Safari
+    Zone), else [Unexpected] (no ball, a black screen held, or a timeout). The
+    question is left unanswered for the caller. *)
 
 val on_console :
-  log:(string -> unit) -> balls_thrown:int -> Pokemon_catch.Catch_runner.event
+  log:(string -> unit) ->
+  ?fled:bool ->
+  balls_thrown:int ->
+  unit ->
+  Pokemon_catch.Catch_runner.event
 (** {!finish} with {!default_timing} and {!live_game_steps}, {!probes}
     subscribed for it. *)
