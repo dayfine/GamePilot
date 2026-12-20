@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "77-leave-cerulean-cave",
+    "id": "33-leave-cerulean-cave",
     "title": "From Mewtwo's spot in Cerulean Cave B1F: Escape Rope out to Cerulean City, outdoors for Fly",
     "start": {
       "map": "CeruleanCave_B1F",
@@ -34,6 +34,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts where 76-mewtwo saves, at CeruleanCave_B1F (7, 13) after the catch, with an Escape Rope in the bag. Ends in Cerulean City below the cave's mouth, a ledge of land the river surrounds: Fly out from there."
+    "notes": "Starts where 32-mewtwo saves, at CeruleanCave_B1F (7, 13) after the catch, with an Escape Rope in the bag. Ends in Cerulean City below the cave's mouth, a ledge of land the river surrounds: Fly out from there."
   }
 }

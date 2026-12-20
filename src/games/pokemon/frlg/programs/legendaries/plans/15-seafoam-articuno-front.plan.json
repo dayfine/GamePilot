@@ -2,8 +2,8 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "31-seafoam-articuno-front",
-    "title": "From Seafoam Islands B4F where 30 dropped: in front of Articuno, the Spore Parasect leading, saved",
+    "id": "15-seafoam-articuno-front",
+    "title": "From Seafoam Islands B4F where 14 dropped: in front of Articuno, the Spore Parasect leading, saved",
     "start": {"map": "SeafoamIslands_B4F", "tiles": [[9, 17]], "facing": "south"},
     "events": [
       {
@@ -18,7 +18,7 @@
         "kind": "game_action",
         "action": "party_swap",
         "args": {"species": "parasect", "target_slot": 1},
-        "why": "The Spore Parasect leads, as 32-articuno's catch expects."
+        "why": "The Spore Parasect leads, as 16-articuno's catch expects."
       }
     ]
   },
@@ -26,6 +26,6 @@
   "metadata": {
     "phase": "testing",
     "preconditions": {"free_party_slots": 1},
-    "notes": "Catches nothing: the end of the Articuno trip (dayfine/GamePilot#593). Starts where 30-seafoam-b3f-boulders saves, surfing on B4F with its current stopped. Refused before its first event when the party has no free slot: 32-articuno's catch needs one, and a static RNG cannot make room in front of Articuno. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
+    "notes": "Catches nothing: the end of the Articuno trip (dayfine/GamePilot#593). Starts where 14-seafoam-b3f-boulders saves, surfing on B4F with its current stopped. Refused before its first event when the party has no free slot: 16-articuno's catch needs one, and a static RNG cannot make room in front of Articuno. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
   }
 }

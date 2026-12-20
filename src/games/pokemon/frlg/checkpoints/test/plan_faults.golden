@@ -1577,24 +1577,6 @@ below_agathas_door: walk_into door-turn overshoot: 1 variants, 1 fail; first: tu
 == autostory/plans/20.05-league-lance.plan.json
 below_champions_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_LancesRoom (6, 6) west, not the target
 below_champions_door: walk_into door-turn overshoot: 1 variants, 1 fail; first: turn tap 4: FAILED: on PokemonLeague_ChampionsRoom (6, 19) north, reckoned on PokemonLeague_LancesRoom (6, 6) north
-== birth_island/plans/00-to-birth-island.plan.json
-east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
-to_birth_island_exterior: late warp fade: 1 variants, 0 fail
-to_birth_island_exterior: slow fade-in after every warp: 1 variants, 0 fail
-to_birth_island_exterior: warp no-op once: 1 variants, 0 fail
-to_birth_island_exterior: warp no-op: 1 variants, 0 fail
-to_birth_island_exterior: dropped turn tap: 1 variants, 0 fail
-== birth_island/plans/01-triangle-puzzle.plan.json
-to_triangle_1: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 13) south, reckoned on BirthIsland_Exterior (11, 13) south
-to_triangle_2: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 9) north, reckoned on BirthIsland_Exterior (15, 9) north
-to_triangle_3: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 13) south, reckoned on BirthIsland_Exterior (19, 13) south
-to_triangle_4: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 13) west, reckoned on BirthIsland_Exterior (13, 11) west
-to_triangle_5: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (15, 11) east, reckoned on BirthIsland_Exterior (17, 11) east
-to_triangle_6: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 13) south, reckoned on BirthIsland_Exterior (15, 13) south
-to_triangle_7: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (14, 14) west, reckoned on BirthIsland_Exterior (12, 14) west
-to_triangle_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (16, 14) east, reckoned on BirthIsland_Exterior (18, 14) east
-to_triangle_9: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 14) south, reckoned on BirthIsland_Exterior (15, 14) south
 == catcher_prep/plans/01-catch-paras.plan.json
 to_mt_moon_b1f_paras: wild battle: 13 variants, 1 fail; first: wild step 28 (MtMoon_1F (26, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_mt_moon_b1f_paras: wild battle, flash missed: 13 variants, 10 fail; first: wild step 1 (MtMoon_1F (18, 36)): FAILED: no_warp_fade: no fade after the hold onto the warp
@@ -2189,162 +2171,6 @@ horsea.outside: slow fade-in after every warp: 1 variants, 0 fail
 horsea.outside: warp no-op once: 1 variants, 0 fail
 horsea.outside: warp no-op: 1 variants, 0 fail
 horsea.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/26-seafoam-west-entrance.plan.json
-heal_fuchsia.walk: late warp fade: 1 variants, 0 fail
-heal_fuchsia.walk: slow fade-in after every warp: 1 variants, 0 fail
-heal_fuchsia.walk: warp no-op once: 1 variants, 0 fail
-heal_fuchsia.walk: warp no-op: 1 variants, 0 fail
-heal_fuchsia.walk: dropped turn tap: 1 variants, 0 fail
-to_beach: late warp fade: 1 variants, 0 fail
-to_beach: slow fade-in after every warp: 1 variants, 0 fail
-to_beach: warp no-op once: 1 variants, 0 fail
-to_beach: warp no-op: 1 variants, 0 fail
-to_beach: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on Route19 (16, 8) east, not the target
-to_beach: map-seam optical-flow drop: 1 variants, 0 fail
-to_plateau: wild battle: 35 variants, 1 fail; first: wild step 103 (Route20 (78, 6)): FAILED: on Route20 (78, 6) west, reckoned on Route20 (77, 6) west
-to_plateau: wild battle, flash missed: 35 variants, 29 fail; first: wild step 1 (Route19 (16, 10)): FAILED: on Route19 (8, 10) west, reckoned on Route20 (77, 6) west
-to_plateau: dropped turn tap: 4 variants, 2 fail; first: turn tap 7: FAILED: on Route20 (98, 4) west, reckoned on Route20 (77, 6) west
-to_plateau: wild battle, flash seen late: 18 variants, 8 fail; first: wild step 49 (Route19 (2, 44)): FAILED: walk_blocked: 0 of 19 tiles walked west after 3 holds again: something stands in the way.
-to_plateau: wild battle seen after a hold to a wall: 5 variants, 2 fail; first: wild step 22 (Route19 (6, 21)): FAILED: walk_blocked: 0 of 7 tiles walked south after 3 holds again: something stands in the way.
-to_plateau: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (Route19 -> Route20): FAILED: walk_blocked: 0 of 19 tiles walked west after 3 holds again: something stands in the way.
-into_cave: late warp fade: 1 variants, 0 fail
-into_cave: slow fade-in after every warp: 1 variants, 0 fail
-into_cave: warp no-op once: 1 variants, 0 fail
-into_cave: warp no-op: 1 variants, 0 fail
-into_cave: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/27-seafoam-1f-boulders.plan.json
-to_first_boulder: wild battle: 10 variants, 1 fail; first: wild step 25 (SeafoamIslands_1F (23, 13)): FAILED: on SeafoamIslands_1F (23, 13) west, reckoned on SeafoamIslands_1F (23, 12) west
-to_first_boulder: wild battle, flash missed: 10 variants, 9 fail; first: wild step 1 (SeafoamIslands_1F (6, 20)): FAILED: on SeafoamIslands_1F (7, 17) west, reckoned on SeafoamIslands_1F (23, 12) west
-to_first_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on SeafoamIslands_1F (23, 12) north, not the target
-to_first_boulder: wild battle, flash seen late: 6 variants, 0 fail
-to_first_boulder: wild battle seen after a hold to a wall: 2 variants, 1 fail; first: wild step 22 (SeafoamIslands_1F (22, 15)): FAILED: walk_blocked: 0 of 1 tiles walked north after 3 holds again: something stands in the way.
-below_first: wild battle: 2 variants, 0 fail
-below_first: wild battle, flash missed: 2 variants, 0 fail
-below_first: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_1F (22, 12) north, reckoned on SeafoamIslands_1F (21, 13) north
-below_first: wild battle, flash seen late: 2 variants, 0 fail
-to_west_cave_top: wild battle: 11 variants, 0 fail
-to_west_cave_top: wild battle, flash missed: 11 variants, 10 fail; first: wild step 1 (SeafoamIslands_1F (21, 10)): FAILED: on SeafoamIslands_1F (15, 8) north, reckoned on SeafoamIslands_1F (9, 3) north
-to_west_cave_top: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_1F (15, 8) north, reckoned on SeafoamIslands_1F (9, 3) north
-to_west_cave_top: wild battle, flash seen late: 6 variants, 2 fail; first: wild step 7 (SeafoamIslands_1F (20, 15)): FAILED: on SeafoamIslands_1F (10, 15) north, reckoned on SeafoamIslands_1F (9, 3) north
-to_west_cave_top: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 29 (SeafoamIslands_1F (9, 4)): FAILED: on SeafoamIslands_1F (9, 4) north, reckoned on SeafoamIslands_1F (9, 3) north
-to_second_boulder: wild battle: 12 variants, 1 fail; first: wild step 1 (SeafoamIslands_1F (9, 4)): FAILED: on SeafoamIslands_1F (31, 8) west, reckoned on SeafoamIslands_1F (33, 9) west
-to_second_boulder: wild battle, flash missed: 12 variants, 9 fail; first: wild step 1 (SeafoamIslands_1F (9, 4)): FAILED: on SeafoamIslands_1F (31, 8) west, reckoned on SeafoamIslands_1F (33, 9) west
-to_second_boulder: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on SeafoamIslands_1F (28, 5) west, reckoned on SeafoamIslands_1F (33, 9) west
-to_second_boulder: wild battle, flash seen late: 7 variants, 0 fail
-to_second_boulder: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 18 (SeafoamIslands_1F (25, 5)): FAILED: walk_blocked: 0 of 2 tiles walked south after 3 holds again: something stands in the way.
-below_second: wild battle: 2 variants, 0 fail
-below_second: wild battle, flash missed: 2 variants, 0 fail
-below_second: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_1F (31, 9) north, reckoned on SeafoamIslands_1F (30, 10) north
-below_second: wild battle, flash seen late: 2 variants, 0 fail
-drop_to_b1f: late warp fade: 1 variants, 0 fail
-drop_to_b1f: slow fade-in after every warp: 1 variants, 0 fail
-drop_to_b1f: warp no-op once: 1 variants, 0 fail
-drop_to_b1f: warp no-op: 1 variants, 0 fail
-== dex_collection/plans/28-seafoam-b1f-boulders.plan.json
-to_east_boulder: wild battle: 2 variants, 0 fail
-to_east_boulder: wild battle, flash missed: 2 variants, 0 fail
-to_east_boulder: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (29, 8) west, reckoned on SeafoamIslands_B1F (31, 8) west
-to_east_boulder: wild battle, flash seen late: 2 variants, 0 fail
-up_to_1f: wild battle: 22 variants, 0 fail
-up_to_1f: wild battle, flash missed: 22 variants, 16 fail; first: wild step 1 (SeafoamIslands_B1F (29, 7)): FAILED: no_warp_fade: no fade after the hold onto the warp
-up_to_1f: late warp fade: 1 variants, 0 fail
-up_to_1f: slow fade-in after every warp: 1 variants, 0 fail
-up_to_1f: warp no-op once: 1 variants, 0 fail
-up_to_1f: warp no-op: 1 variants, 0 fail
-up_to_1f: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-up_to_1f: wild battle, flash seen late: 12 variants, 6 fail; first: wild step 25 (SeafoamIslands_1F (20, 5)): FAILED: walk_blocked: 0 of 12 tiles walked east after 3 holds again: something stands in the way.
-up_to_1f: wild battle seen after a hold to a wall: 2 variants, 0 fail
-to_west_boulder: late warp fade: 1 variants, 0 fail
-to_west_boulder: slow fade-in after every warp: 1 variants, 0 fail
-to_west_boulder: warp no-op once: 1 variants, 0 fail
-to_west_boulder: warp no-op: 1 variants, 0 fail
-to_west_boulder: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (21, 8) south, not the target
-drop_to_b2f: late warp fade: 1 variants, 0 fail
-drop_to_b2f: slow fade-in after every warp: 1 variants, 0 fail
-drop_to_b2f: warp no-op once: 1 variants, 0 fail
-drop_to_b2f: warp no-op: 1 variants, 0 fail
-== dex_collection/plans/29-seafoam-b2f-boulders.plan.json
-to_west_boulder: wild battle: 2 variants, 0 fail
-to_west_boulder: wild battle, flash missed: 2 variants, 0 fail
-to_west_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on SeafoamIslands_B2F (21, 8) south, not the target
-to_west_boulder: wild battle, flash seen late: 2 variants, 0 fail
-up_to_b1f_ledge: wild battle: 9 variants, 0 fail
-up_to_b1f_ledge: wild battle, flash missed: 9 variants, 7 fail; first: wild step 1 (SeafoamIslands_B2F (23, 7)): FAILED: no_warp_fade: no fade after the hold onto the warp
-up_to_b1f_ledge: late warp fade: 1 variants, 0 fail
-up_to_b1f_ledge: slow fade-in after every warp: 1 variants, 0 fail
-up_to_b1f_ledge: warp no-op once: 1 variants, 0 fail
-up_to_b1f_ledge: warp no-op: 1 variants, 0 fail
-up_to_b1f_ledge: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-up_to_b1f_ledge: wild battle, flash seen late: 5 variants, 0 fail
-up_to_b1f_ledge: wild battle seen after a hold to a wall: 1 variants, 0 fail
-down_b1f_west_side: wild battle: 4 variants, 1 fail; first: wild step 7 (SeafoamIslands_B1F (3, 11)): FAILED: on SeafoamIslands_B1F (3, 11) south, reckoned on SeafoamIslands_B1F (3, 12) south
-down_b1f_west_side: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (SeafoamIslands_B1F (3, 5)): FAILED: on SeafoamIslands_B1F (3, 5) south, reckoned on SeafoamIslands_B1F (3, 12) south
-down_b1f_west_side: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (3, 10) south, reckoned on SeafoamIslands_B1F (3, 12) south
-down_b1f_west_side: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 1 (SeafoamIslands_B1F (3, 5)): FAILED: on SeafoamIslands_B1F (3, 11) south, reckoned on SeafoamIslands_B1F (3, 12) south
-to_b1f_stairs: wild battle: 3 variants, 1 fail; first: wild step 4 (SeafoamIslands_B1F (7, 12)): FAILED: on SeafoamIslands_B1F (7, 12) east, reckoned on SeafoamIslands_B1F (8, 12) east
-to_b1f_stairs: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (SeafoamIslands_B1F (4, 12)): FAILED: on SeafoamIslands_B1F (4, 12) east, reckoned on SeafoamIslands_B1F (8, 12) east
-to_b1f_stairs: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (6, 12) east, reckoned on SeafoamIslands_B1F (8, 12) east
-to_b1f_stairs: wild battle, flash seen late: 2 variants, 0 fail
-up_to_1f: wild battle: 12 variants, 1 fail; first: wild step 31 (SeafoamIslands_1F (29, 9)): FAILED: on SeafoamIslands_1F (29, 9) north, reckoned on SeafoamIslands_1F (30, 9) north
-up_to_1f: wild battle, flash missed: 12 variants, 8 fail; first: wild step 1 (SeafoamIslands_B1F (8, 11)): FAILED: no_warp_fade: no fade after the hold onto the warp
-up_to_1f: late warp fade: 1 variants, 0 fail
-up_to_1f: slow fade-in after every warp: 1 variants, 0 fail
-up_to_1f: warp no-op once: 1 variants, 0 fail
-up_to_1f: warp no-op: 1 variants, 0 fail
-up_to_1f: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-up_to_1f: wild battle, flash seen late: 7 variants, 0 fail
-up_to_1f: wild battle seen after a hold to a wall: 2 variants, 0 fail
-to_east_boulder: wild battle: 2 variants, 0 fail
-to_east_boulder: wild battle, flash missed: 2 variants, 0 fail
-to_east_boulder: late warp fade: 1 variants, 0 fail
-to_east_boulder: slow fade-in after every warp: 1 variants, 0 fail
-to_east_boulder: warp no-op once: 2 variants, 0 fail
-to_east_boulder: warp no-op: 2 variants, 0 fail
-to_east_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on SeafoamIslands_B2F (31, 8) north, not the target
-to_east_boulder: wild battle, flash seen late: 2 variants, 0 fail
-drop_to_b3f: late warp fade: 1 variants, 0 fail
-drop_to_b3f: slow fade-in after every warp: 1 variants, 0 fail
-drop_to_b3f: warp no-op once: 1 variants, 0 fail
-drop_to_b3f: warp no-op: 1 variants, 0 fail
-== dex_collection/plans/30-seafoam-b3f-boulders.plan.json
-up_the_middle: wild battle: 5 variants, 1 fail; first: wild step 7 (SeafoamIslands_B3F (21, 13)): FAILED: on SeafoamIslands_B3F (18, 7) west, reckoned on SeafoamIslands_B3F (17, 7) west
-up_the_middle: wild battle, flash missed: 5 variants, 3 fail; first: wild step 1 (SeafoamIslands_B3F (24, 10)): FAILED: on SeafoamIslands_B3F (23, 9) west, reckoned on SeafoamIslands_B3F (17, 7) west
-up_the_middle: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_B3F (19, 11) west, reckoned on SeafoamIslands_B3F (17, 7) west
-up_the_middle: wild battle, flash seen late: 3 variants, 0 fail
-up_the_middle: wild battle seen after a hold to a wall: 2 variants, 0 fail
-above_west_boulder: wild battle: 12 variants, 1 fail; first: wild step 31 (SeafoamIslands_B3F (7, 16)): FAILED: on SeafoamIslands_B3F (7, 16) south, reckoned on SeafoamIslands_B3F (6, 16) south
-above_west_boulder: wild battle, flash missed: 12 variants, 10 fail; first: wild step 1 (SeafoamIslands_B3F (17, 8)): FAILED: on SeafoamIslands_B3F (18, 7) south, reckoned on SeafoamIslands_B3F (6, 16) south
-above_west_boulder: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on SeafoamIslands_B3F (6, 16) west, not the target
-above_west_boulder: wild battle, flash seen late: 7 variants, 0 fail
-above_west_boulder: wild battle seen after a hold to a wall: 4 variants, 1 fail; first: wild step 26 (SeafoamIslands_B3F (9, 19)): FAILED: walk_blocked: 0 of 1 tiles walked west after 3 holds again: something stands in the way.
-below_east_boulder: wild battle: 4 variants, 0 fail
-below_east_boulder: wild battle, flash missed: 4 variants, 1 fail; first: wild step 7 (SeafoamIslands_B3F (11, 17)): FAILED: on SeafoamIslands_B3F (11, 17) north, reckoned on SeafoamIslands_B3F (13, 17) north
-below_east_boulder: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on SeafoamIslands_B3F (13, 17) east, not the target
-below_east_boulder: wild battle, flash seen late: 3 variants, 0 fail
-below_east_boulder: wild battle seen after a hold to a wall: 2 variants, 0 fail
-above_middle_boulder: wild battle: 1 variants, 0 fail
-above_middle_boulder: wild battle, flash missed: 1 variants, 0 fail
-above_middle_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on SeafoamIslands_B3F (12, 15) west, not the target
-above_middle_boulder: wild battle, flash seen late: 1 variants, 0 fail
-east_of_middle_boulder: wild battle: 2 variants, 0 fail
-east_of_middle_boulder: wild battle, flash missed: 2 variants, 0 fail
-east_of_middle_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on SeafoamIslands_B3F (13, 17) south, not the target
-east_of_middle_boulder: wild battle, flash seen late: 2 variants, 0 fail
-east_of_other_boulder: wild battle: 1 variants, 0 fail
-east_of_other_boulder: wild battle, flash missed: 1 variants, 0 fail
-east_of_other_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on SeafoamIslands_B3F (10, 16) north, not the target
-east_of_other_boulder: wild battle, flash seen late: 1 variants, 0 fail
-face_middle_boulder: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_B3F (9, 16) west, not the target
-drop_to_b4f: late warp fade: 1 variants, 0 fail
-drop_to_b4f: slow fade-in after every warp: 1 variants, 0 fail
-drop_to_b4f: warp no-op once: 1 variants, 0 fail
-drop_to_b4f: warp no-op: 1 variants, 0 fail
-== dex_collection/plans/31-seafoam-articuno-front.plan.json
-to_articuno: wild battle: 6 variants, 0 fail
-to_articuno: wild battle, flash missed: 6 variants, 4 fail; first: wild step 1 (SeafoamIslands_B4F (9, 16)): FAILED: on SeafoamIslands_B4F (9, 14) north, reckoned on SeafoamIslands_B4F (9, 3) north
-to_articuno: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on SeafoamIslands_B4F (10, 3) north, reckoned on SeafoamIslands_B4F (9, 3) north
-to_articuno: wild battle, flash seen late: 4 variants, 0 fail
-to_articuno: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 11 (SeafoamIslands_B4F (9, 6)): FAILED: walk_blocked: 0 of 1 tiles walked west after 3 holds again: something stands in the way.
 == dex_collection/plans/33-pidgey.plan.json
 pidgey.to_spot: wild battle: 2 variants, 0 fail
 pidgey.to_spot: wild battle, flash missed: 2 variants, 0 fail
@@ -2878,68 +2704,6 @@ krabby.outside: slow fade-in after every warp: 1 variants, 0 fail
 krabby.outside: warp no-op once: 1 variants, 0 fail
 krabby.outside: warp no-op: 1 variants, 0 fail
 krabby.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/72-to-mt-ember.plan.json
-to_vermilion_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
-to_kindle_south_shore: late warp fade: 1 variants, 0 fail
-to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
-to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
-to_kindle_south_shore: warp no-op: 1 variants, 0 fail
-to_kindle_south_shore: dropped turn tap: 3 variants, 0 fail
-to_kindle_mid_landing: wild battle: 5 variants, 2 fail; first: wild step 4 (OneIsland_KindleRoad (8, 132)): FAILED: on OneIsland_KindleRoad (8, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
-to_kindle_mid_landing: wild battle, flash missed: 5 variants, 5 fail; first: wild step 1 (OneIsland_KindleRoad (5, 132)): FAILED: on OneIsland_KindleRoad (5, 127) north, reckoned on OneIsland_KindleRoad (9, 123) north
-to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
-to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
-to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
-to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (8, 105) north, reckoned on OneIsland_KindleRoad (13, 66) north
-to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (13, 66) north
-to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 6 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (13, 66) north
-to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
-to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
-to_kindle_north_landing: wild battle, flash missed: 14 variants, 14 fail; first: wild step 1 (OneIsland_KindleRoad (10, 51)): FAILED: on OneIsland_KindleRoad (15, 18) north, reckoned on OneIsland_KindleRoad (11, 19) north
-to_kindle_north_landing: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 21) north, reckoned on OneIsland_KindleRoad (11, 19) north
-to_kindle_north_landing: wild battle, flash seen late: 8 variants, 4 fail; first: wild step 25 (OneIsland_KindleRoad (10, 35)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
-to_kindle_north_landing: wild battle seen after a hold to a wall: 2 variants, 1 fail; first: wild step 19 (OneIsland_KindleRoad (6, 37)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
-into_mt_ember: late warp fade: 1 variants, 0 fail
-into_mt_ember: slow fade-in after every warp: 1 variants, 0 fail
-into_mt_ember: warp no-op once: 1 variants, 0 fail
-into_mt_ember: warp no-op: 1 variants, 0 fail
-== dex_collection/plans/73-mt-ember-moltres-front.plan.json
-to_exterior_boulder_1: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on MtEmber_Exterior (25, 45) west, reckoned on MtEmber_Exterior (23, 45) west
-to_exterior_boulder_2: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Exterior (20, 46) west, reckoned on MtEmber_Exterior (18, 46) west
-to_jocelyn_stairs: wild battle: 5 variants, 0 fail
-to_jocelyn_stairs: wild battle, flash missed: 5 variants, 3 fail; first: wild step 1 (MtEmber_Exterior (10, 43)): FAILED: on MtEmber_Exterior (20, 45) north, reckoned on MtEmber_Exterior (25, 40) north
-to_jocelyn_stairs: dropped turn tap: 5 variants, 1 fail; first: turn tap 13: FAILED: on MtEmber_Exterior (25, 41) north, reckoned on MtEmber_Exterior (25, 40) north
-to_jocelyn_stairs: wild battle, flash seen late: 3 variants, 0 fail
-to_jocelyn_stairs: wild battle seen after a hold to a wall: 1 variants, 0 fail
-to_summit_path: wild battle: 1 variants, 0 fail
-to_summit_path: wild battle, flash missed: 1 variants, 0 fail
-to_summit_path: late warp fade: 1 variants, 0 fail
-to_summit_path: slow fade-in after every warp: 1 variants, 0 fail
-to_summit_path: warp no-op once: 1 variants, 0 fail
-to_summit_path: warp no-op: 1 variants, 0 fail
-to_summit_path: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
-to_summit_path: wild battle, flash seen late: 1 variants, 0 fail
-to_summit_path_2f: wild battle: 8 variants, 0 fail
-to_summit_path_2f: wild battle, flash missed: 8 variants, 5 fail; first: wild step 1 (MtEmber_SummitPath_1F (2, 13)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_summit_path_2f: late warp fade: 1 variants, 0 fail
-to_summit_path_2f: slow fade-in after every warp: 1 variants, 0 fail
-to_summit_path_2f: warp no-op once: 1 variants, 0 fail
-to_summit_path_2f: warp no-op: 1 variants, 0 fail
-to_summit_path_2f: dropped turn tap: 3 variants, 0 fail
-to_summit_path_2f: wild battle, flash seen late: 5 variants, 0 fail
-to_summit_path_2f: wild battle seen after a hold to a wall: 6 variants, 0 fail
-to_summit_boulder_1: wild battle: 27 variants, 1 fail; first: wild step 52 (MtEmber_SummitPath_2F (29, 7)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_summit_boulder_1: wild battle, flash missed: 27 variants, 22 fail; first: wild step 1 (MtEmber_SummitPath_2F (8, 37)): FAILED: no_warp_fade: no fade after the hold onto the warp
-to_summit_boulder_1: late warp fade: 1 variants, 0 fail
-to_summit_boulder_1: slow fade-in after every warp: 1 variants, 0 fail
-to_summit_boulder_1: warp no-op once: 3 variants, 0 fail
-to_summit_boulder_1: warp no-op: 3 variants, 0 fail
-to_summit_boulder_1: dropped turn tap: 9 variants, 1 fail; first: turn tap 24: FAILED: on MtEmber_Summit (10, 13) east, not the target
-to_summit_boulder_1: wild battle, flash seen late: 14 variants, 0 fail
-to_summit_boulder_1: wild battle seen after a hold to a wall: 16 variants, 0 fail
-to_summit_boulder_3: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Summit (9, 11) north, not the target
-to_summit_boulder_4_west: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on MtEmber_Summit (7, 9) north, not the target
-to_moltres: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/78-natu.plan.json
 natu.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
 natu.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
@@ -3672,6 +3436,274 @@ out_back_door: dropped turn tap: 1 variants, 0 fail
 == gift_rng/plans/00b-to-cinnabar-lab-mat.plan.json
 below_lab_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CinnabarIsland (8, 12) north, reckoned on CinnabarIsland (8, 10) north
 below_lab_door: walk_into door-turn overshoot: 1 variants, 0 fail
+== legendaries/plans/10-seafoam-west-entrance.plan.json
+heal_fuchsia.walk: late warp fade: 1 variants, 0 fail
+heal_fuchsia.walk: slow fade-in after every warp: 1 variants, 0 fail
+heal_fuchsia.walk: warp no-op once: 1 variants, 0 fail
+heal_fuchsia.walk: warp no-op: 1 variants, 0 fail
+heal_fuchsia.walk: dropped turn tap: 1 variants, 0 fail
+to_beach: late warp fade: 1 variants, 0 fail
+to_beach: slow fade-in after every warp: 1 variants, 0 fail
+to_beach: warp no-op once: 1 variants, 0 fail
+to_beach: warp no-op: 1 variants, 0 fail
+to_beach: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on Route19 (16, 8) east, not the target
+to_beach: map-seam optical-flow drop: 1 variants, 0 fail
+to_plateau: wild battle: 35 variants, 1 fail; first: wild step 103 (Route20 (78, 6)): FAILED: on Route20 (78, 6) west, reckoned on Route20 (77, 6) west
+to_plateau: wild battle, flash missed: 35 variants, 29 fail; first: wild step 1 (Route19 (16, 10)): FAILED: on Route19 (8, 10) west, reckoned on Route20 (77, 6) west
+to_plateau: dropped turn tap: 4 variants, 2 fail; first: turn tap 7: FAILED: on Route20 (98, 4) west, reckoned on Route20 (77, 6) west
+to_plateau: wild battle, flash seen late: 18 variants, 8 fail; first: wild step 49 (Route19 (2, 44)): FAILED: walk_blocked: 0 of 19 tiles walked west after 3 holds again: something stands in the way.
+to_plateau: wild battle seen after a hold to a wall: 5 variants, 2 fail; first: wild step 22 (Route19 (6, 21)): FAILED: walk_blocked: 0 of 7 tiles walked south after 3 holds again: something stands in the way.
+to_plateau: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (Route19 -> Route20): FAILED: walk_blocked: 0 of 19 tiles walked west after 3 holds again: something stands in the way.
+into_cave: late warp fade: 1 variants, 0 fail
+into_cave: slow fade-in after every warp: 1 variants, 0 fail
+into_cave: warp no-op once: 1 variants, 0 fail
+into_cave: warp no-op: 1 variants, 0 fail
+into_cave: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== legendaries/plans/11-seafoam-1f-boulders.plan.json
+to_first_boulder: wild battle: 10 variants, 1 fail; first: wild step 25 (SeafoamIslands_1F (23, 13)): FAILED: on SeafoamIslands_1F (23, 13) west, reckoned on SeafoamIslands_1F (23, 12) west
+to_first_boulder: wild battle, flash missed: 10 variants, 9 fail; first: wild step 1 (SeafoamIslands_1F (6, 20)): FAILED: on SeafoamIslands_1F (7, 17) west, reckoned on SeafoamIslands_1F (23, 12) west
+to_first_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on SeafoamIslands_1F (23, 12) north, not the target
+to_first_boulder: wild battle, flash seen late: 6 variants, 0 fail
+to_first_boulder: wild battle seen after a hold to a wall: 2 variants, 1 fail; first: wild step 22 (SeafoamIslands_1F (22, 15)): FAILED: walk_blocked: 0 of 1 tiles walked north after 3 holds again: something stands in the way.
+below_first: wild battle: 2 variants, 0 fail
+below_first: wild battle, flash missed: 2 variants, 0 fail
+below_first: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_1F (22, 12) north, reckoned on SeafoamIslands_1F (21, 13) north
+below_first: wild battle, flash seen late: 2 variants, 0 fail
+to_west_cave_top: wild battle: 11 variants, 0 fail
+to_west_cave_top: wild battle, flash missed: 11 variants, 10 fail; first: wild step 1 (SeafoamIslands_1F (21, 10)): FAILED: on SeafoamIslands_1F (15, 8) north, reckoned on SeafoamIslands_1F (9, 3) north
+to_west_cave_top: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_1F (15, 8) north, reckoned on SeafoamIslands_1F (9, 3) north
+to_west_cave_top: wild battle, flash seen late: 6 variants, 2 fail; first: wild step 7 (SeafoamIslands_1F (20, 15)): FAILED: on SeafoamIslands_1F (10, 15) north, reckoned on SeafoamIslands_1F (9, 3) north
+to_west_cave_top: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 29 (SeafoamIslands_1F (9, 4)): FAILED: on SeafoamIslands_1F (9, 4) north, reckoned on SeafoamIslands_1F (9, 3) north
+to_second_boulder: wild battle: 12 variants, 1 fail; first: wild step 1 (SeafoamIslands_1F (9, 4)): FAILED: on SeafoamIslands_1F (31, 8) west, reckoned on SeafoamIslands_1F (33, 9) west
+to_second_boulder: wild battle, flash missed: 12 variants, 9 fail; first: wild step 1 (SeafoamIslands_1F (9, 4)): FAILED: on SeafoamIslands_1F (31, 8) west, reckoned on SeafoamIslands_1F (33, 9) west
+to_second_boulder: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on SeafoamIslands_1F (28, 5) west, reckoned on SeafoamIslands_1F (33, 9) west
+to_second_boulder: wild battle, flash seen late: 7 variants, 0 fail
+to_second_boulder: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 18 (SeafoamIslands_1F (25, 5)): FAILED: walk_blocked: 0 of 2 tiles walked south after 3 holds again: something stands in the way.
+below_second: wild battle: 2 variants, 0 fail
+below_second: wild battle, flash missed: 2 variants, 0 fail
+below_second: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_1F (31, 9) north, reckoned on SeafoamIslands_1F (30, 10) north
+below_second: wild battle, flash seen late: 2 variants, 0 fail
+drop_to_b1f: late warp fade: 1 variants, 0 fail
+drop_to_b1f: slow fade-in after every warp: 1 variants, 0 fail
+drop_to_b1f: warp no-op once: 1 variants, 0 fail
+drop_to_b1f: warp no-op: 1 variants, 0 fail
+== legendaries/plans/12-seafoam-b1f-boulders.plan.json
+to_east_boulder: wild battle: 2 variants, 0 fail
+to_east_boulder: wild battle, flash missed: 2 variants, 0 fail
+to_east_boulder: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (29, 8) west, reckoned on SeafoamIslands_B1F (31, 8) west
+to_east_boulder: wild battle, flash seen late: 2 variants, 0 fail
+up_to_1f: wild battle: 22 variants, 0 fail
+up_to_1f: wild battle, flash missed: 22 variants, 16 fail; first: wild step 1 (SeafoamIslands_B1F (29, 7)): FAILED: no_warp_fade: no fade after the hold onto the warp
+up_to_1f: late warp fade: 1 variants, 0 fail
+up_to_1f: slow fade-in after every warp: 1 variants, 0 fail
+up_to_1f: warp no-op once: 1 variants, 0 fail
+up_to_1f: warp no-op: 1 variants, 0 fail
+up_to_1f: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+up_to_1f: wild battle, flash seen late: 12 variants, 6 fail; first: wild step 25 (SeafoamIslands_1F (20, 5)): FAILED: walk_blocked: 0 of 12 tiles walked east after 3 holds again: something stands in the way.
+up_to_1f: wild battle seen after a hold to a wall: 2 variants, 0 fail
+to_west_boulder: late warp fade: 1 variants, 0 fail
+to_west_boulder: slow fade-in after every warp: 1 variants, 0 fail
+to_west_boulder: warp no-op once: 1 variants, 0 fail
+to_west_boulder: warp no-op: 1 variants, 0 fail
+to_west_boulder: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (21, 8) south, not the target
+drop_to_b2f: late warp fade: 1 variants, 0 fail
+drop_to_b2f: slow fade-in after every warp: 1 variants, 0 fail
+drop_to_b2f: warp no-op once: 1 variants, 0 fail
+drop_to_b2f: warp no-op: 1 variants, 0 fail
+== legendaries/plans/13-seafoam-b2f-boulders.plan.json
+to_west_boulder: wild battle: 2 variants, 0 fail
+to_west_boulder: wild battle, flash missed: 2 variants, 0 fail
+to_west_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on SeafoamIslands_B2F (21, 8) south, not the target
+to_west_boulder: wild battle, flash seen late: 2 variants, 0 fail
+up_to_b1f_ledge: wild battle: 9 variants, 0 fail
+up_to_b1f_ledge: wild battle, flash missed: 9 variants, 7 fail; first: wild step 1 (SeafoamIslands_B2F (23, 7)): FAILED: no_warp_fade: no fade after the hold onto the warp
+up_to_b1f_ledge: late warp fade: 1 variants, 0 fail
+up_to_b1f_ledge: slow fade-in after every warp: 1 variants, 0 fail
+up_to_b1f_ledge: warp no-op once: 1 variants, 0 fail
+up_to_b1f_ledge: warp no-op: 1 variants, 0 fail
+up_to_b1f_ledge: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+up_to_b1f_ledge: wild battle, flash seen late: 5 variants, 0 fail
+up_to_b1f_ledge: wild battle seen after a hold to a wall: 1 variants, 0 fail
+down_b1f_west_side: wild battle: 4 variants, 1 fail; first: wild step 7 (SeafoamIslands_B1F (3, 11)): FAILED: on SeafoamIslands_B1F (3, 11) south, reckoned on SeafoamIslands_B1F (3, 12) south
+down_b1f_west_side: wild battle, flash missed: 4 variants, 3 fail; first: wild step 1 (SeafoamIslands_B1F (3, 5)): FAILED: on SeafoamIslands_B1F (3, 5) south, reckoned on SeafoamIslands_B1F (3, 12) south
+down_b1f_west_side: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (3, 10) south, reckoned on SeafoamIslands_B1F (3, 12) south
+down_b1f_west_side: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 1 (SeafoamIslands_B1F (3, 5)): FAILED: on SeafoamIslands_B1F (3, 11) south, reckoned on SeafoamIslands_B1F (3, 12) south
+to_b1f_stairs: wild battle: 3 variants, 1 fail; first: wild step 4 (SeafoamIslands_B1F (7, 12)): FAILED: on SeafoamIslands_B1F (7, 12) east, reckoned on SeafoamIslands_B1F (8, 12) east
+to_b1f_stairs: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (SeafoamIslands_B1F (4, 12)): FAILED: on SeafoamIslands_B1F (4, 12) east, reckoned on SeafoamIslands_B1F (8, 12) east
+to_b1f_stairs: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_B1F (6, 12) east, reckoned on SeafoamIslands_B1F (8, 12) east
+to_b1f_stairs: wild battle, flash seen late: 2 variants, 0 fail
+up_to_1f: wild battle: 12 variants, 1 fail; first: wild step 31 (SeafoamIslands_1F (29, 9)): FAILED: on SeafoamIslands_1F (29, 9) north, reckoned on SeafoamIslands_1F (30, 9) north
+up_to_1f: wild battle, flash missed: 12 variants, 8 fail; first: wild step 1 (SeafoamIslands_B1F (8, 11)): FAILED: no_warp_fade: no fade after the hold onto the warp
+up_to_1f: late warp fade: 1 variants, 0 fail
+up_to_1f: slow fade-in after every warp: 1 variants, 0 fail
+up_to_1f: warp no-op once: 1 variants, 0 fail
+up_to_1f: warp no-op: 1 variants, 0 fail
+up_to_1f: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+up_to_1f: wild battle, flash seen late: 7 variants, 0 fail
+up_to_1f: wild battle seen after a hold to a wall: 2 variants, 0 fail
+to_east_boulder: wild battle: 2 variants, 0 fail
+to_east_boulder: wild battle, flash missed: 2 variants, 0 fail
+to_east_boulder: late warp fade: 1 variants, 0 fail
+to_east_boulder: slow fade-in after every warp: 1 variants, 0 fail
+to_east_boulder: warp no-op once: 2 variants, 0 fail
+to_east_boulder: warp no-op: 2 variants, 0 fail
+to_east_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on SeafoamIslands_B2F (31, 8) north, not the target
+to_east_boulder: wild battle, flash seen late: 2 variants, 0 fail
+drop_to_b3f: late warp fade: 1 variants, 0 fail
+drop_to_b3f: slow fade-in after every warp: 1 variants, 0 fail
+drop_to_b3f: warp no-op once: 1 variants, 0 fail
+drop_to_b3f: warp no-op: 1 variants, 0 fail
+== legendaries/plans/14-seafoam-b3f-boulders.plan.json
+up_the_middle: wild battle: 5 variants, 1 fail; first: wild step 7 (SeafoamIslands_B3F (21, 13)): FAILED: on SeafoamIslands_B3F (18, 7) west, reckoned on SeafoamIslands_B3F (17, 7) west
+up_the_middle: wild battle, flash missed: 5 variants, 3 fail; first: wild step 1 (SeafoamIslands_B3F (24, 10)): FAILED: on SeafoamIslands_B3F (23, 9) west, reckoned on SeafoamIslands_B3F (17, 7) west
+up_the_middle: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SeafoamIslands_B3F (19, 11) west, reckoned on SeafoamIslands_B3F (17, 7) west
+up_the_middle: wild battle, flash seen late: 3 variants, 0 fail
+up_the_middle: wild battle seen after a hold to a wall: 2 variants, 0 fail
+above_west_boulder: wild battle: 12 variants, 1 fail; first: wild step 31 (SeafoamIslands_B3F (7, 16)): FAILED: on SeafoamIslands_B3F (7, 16) south, reckoned on SeafoamIslands_B3F (6, 16) south
+above_west_boulder: wild battle, flash missed: 12 variants, 10 fail; first: wild step 1 (SeafoamIslands_B3F (17, 8)): FAILED: on SeafoamIslands_B3F (18, 7) south, reckoned on SeafoamIslands_B3F (6, 16) south
+above_west_boulder: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on SeafoamIslands_B3F (6, 16) west, not the target
+above_west_boulder: wild battle, flash seen late: 7 variants, 0 fail
+above_west_boulder: wild battle seen after a hold to a wall: 4 variants, 1 fail; first: wild step 26 (SeafoamIslands_B3F (9, 19)): FAILED: walk_blocked: 0 of 1 tiles walked west after 3 holds again: something stands in the way.
+below_east_boulder: wild battle: 4 variants, 0 fail
+below_east_boulder: wild battle, flash missed: 4 variants, 1 fail; first: wild step 7 (SeafoamIslands_B3F (11, 17)): FAILED: on SeafoamIslands_B3F (11, 17) north, reckoned on SeafoamIslands_B3F (13, 17) north
+below_east_boulder: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on SeafoamIslands_B3F (13, 17) east, not the target
+below_east_boulder: wild battle, flash seen late: 3 variants, 0 fail
+below_east_boulder: wild battle seen after a hold to a wall: 2 variants, 0 fail
+above_middle_boulder: wild battle: 1 variants, 0 fail
+above_middle_boulder: wild battle, flash missed: 1 variants, 0 fail
+above_middle_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on SeafoamIslands_B3F (12, 15) west, not the target
+above_middle_boulder: wild battle, flash seen late: 1 variants, 0 fail
+east_of_middle_boulder: wild battle: 2 variants, 0 fail
+east_of_middle_boulder: wild battle, flash missed: 2 variants, 0 fail
+east_of_middle_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on SeafoamIslands_B3F (13, 17) south, not the target
+east_of_middle_boulder: wild battle, flash seen late: 2 variants, 0 fail
+east_of_other_boulder: wild battle: 1 variants, 0 fail
+east_of_other_boulder: wild battle, flash missed: 1 variants, 0 fail
+east_of_other_boulder: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on SeafoamIslands_B3F (10, 16) north, not the target
+east_of_other_boulder: wild battle, flash seen late: 1 variants, 0 fail
+face_middle_boulder: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on SeafoamIslands_B3F (9, 16) west, not the target
+drop_to_b4f: late warp fade: 1 variants, 0 fail
+drop_to_b4f: slow fade-in after every warp: 1 variants, 0 fail
+drop_to_b4f: warp no-op once: 1 variants, 0 fail
+drop_to_b4f: warp no-op: 1 variants, 0 fail
+== legendaries/plans/15-seafoam-articuno-front.plan.json
+to_articuno: wild battle: 6 variants, 0 fail
+to_articuno: wild battle, flash missed: 6 variants, 4 fail; first: wild step 1 (SeafoamIslands_B4F (9, 16)): FAILED: on SeafoamIslands_B4F (9, 14) north, reckoned on SeafoamIslands_B4F (9, 3) north
+to_articuno: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on SeafoamIslands_B4F (10, 3) north, reckoned on SeafoamIslands_B4F (9, 3) north
+to_articuno: wild battle, flash seen late: 4 variants, 0 fail
+to_articuno: wild battle seen after a hold to a wall: 1 variants, 1 fail; first: wild step 11 (SeafoamIslands_B4F (9, 6)): FAILED: walk_blocked: 0 of 1 tiles walked west after 3 holds again: something stands in the way.
+== legendaries/plans/20-to-mt-ember.plan.json
+to_vermilion_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+to_kindle_south_shore: late warp fade: 1 variants, 0 fail
+to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
+to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
+to_kindle_south_shore: warp no-op: 1 variants, 0 fail
+to_kindle_south_shore: dropped turn tap: 3 variants, 0 fail
+to_kindle_mid_landing: wild battle: 5 variants, 2 fail; first: wild step 4 (OneIsland_KindleRoad (8, 132)): FAILED: on OneIsland_KindleRoad (8, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
+to_kindle_mid_landing: wild battle, flash missed: 5 variants, 5 fail; first: wild step 1 (OneIsland_KindleRoad (5, 132)): FAILED: on OneIsland_KindleRoad (5, 127) north, reckoned on OneIsland_KindleRoad (9, 123) north
+to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
+to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
+to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
+to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (8, 105) north, reckoned on OneIsland_KindleRoad (13, 66) north
+to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (13, 66) north
+to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 6 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (13, 66) north
+to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
+to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
+to_kindle_north_landing: wild battle, flash missed: 14 variants, 14 fail; first: wild step 1 (OneIsland_KindleRoad (10, 51)): FAILED: on OneIsland_KindleRoad (15, 18) north, reckoned on OneIsland_KindleRoad (11, 19) north
+to_kindle_north_landing: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 21) north, reckoned on OneIsland_KindleRoad (11, 19) north
+to_kindle_north_landing: wild battle, flash seen late: 8 variants, 4 fail; first: wild step 25 (OneIsland_KindleRoad (10, 35)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
+to_kindle_north_landing: wild battle seen after a hold to a wall: 2 variants, 1 fail; first: wild step 19 (OneIsland_KindleRoad (6, 37)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
+into_mt_ember: late warp fade: 1 variants, 0 fail
+into_mt_ember: slow fade-in after every warp: 1 variants, 0 fail
+into_mt_ember: warp no-op once: 1 variants, 0 fail
+into_mt_ember: warp no-op: 1 variants, 0 fail
+== legendaries/plans/21-mt-ember-moltres-front.plan.json
+to_exterior_boulder_1: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on MtEmber_Exterior (25, 45) west, reckoned on MtEmber_Exterior (23, 45) west
+to_exterior_boulder_2: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Exterior (20, 46) west, reckoned on MtEmber_Exterior (18, 46) west
+to_jocelyn_stairs: wild battle: 5 variants, 0 fail
+to_jocelyn_stairs: wild battle, flash missed: 5 variants, 3 fail; first: wild step 1 (MtEmber_Exterior (10, 43)): FAILED: on MtEmber_Exterior (20, 45) north, reckoned on MtEmber_Exterior (25, 40) north
+to_jocelyn_stairs: dropped turn tap: 5 variants, 1 fail; first: turn tap 13: FAILED: on MtEmber_Exterior (25, 41) north, reckoned on MtEmber_Exterior (25, 40) north
+to_jocelyn_stairs: wild battle, flash seen late: 3 variants, 0 fail
+to_jocelyn_stairs: wild battle seen after a hold to a wall: 1 variants, 0 fail
+to_summit_path: wild battle: 1 variants, 0 fail
+to_summit_path: wild battle, flash missed: 1 variants, 0 fail
+to_summit_path: late warp fade: 1 variants, 0 fail
+to_summit_path: slow fade-in after every warp: 1 variants, 0 fail
+to_summit_path: warp no-op once: 1 variants, 0 fail
+to_summit_path: warp no-op: 1 variants, 0 fail
+to_summit_path: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_summit_path: wild battle, flash seen late: 1 variants, 0 fail
+to_summit_path_2f: wild battle: 8 variants, 0 fail
+to_summit_path_2f: wild battle, flash missed: 8 variants, 5 fail; first: wild step 1 (MtEmber_SummitPath_1F (2, 13)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_summit_path_2f: late warp fade: 1 variants, 0 fail
+to_summit_path_2f: slow fade-in after every warp: 1 variants, 0 fail
+to_summit_path_2f: warp no-op once: 1 variants, 0 fail
+to_summit_path_2f: warp no-op: 1 variants, 0 fail
+to_summit_path_2f: dropped turn tap: 3 variants, 0 fail
+to_summit_path_2f: wild battle, flash seen late: 5 variants, 0 fail
+to_summit_path_2f: wild battle seen after a hold to a wall: 6 variants, 0 fail
+to_summit_boulder_1: wild battle: 27 variants, 1 fail; first: wild step 52 (MtEmber_SummitPath_2F (29, 7)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_summit_boulder_1: wild battle, flash missed: 27 variants, 22 fail; first: wild step 1 (MtEmber_SummitPath_2F (8, 37)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_summit_boulder_1: late warp fade: 1 variants, 0 fail
+to_summit_boulder_1: slow fade-in after every warp: 1 variants, 0 fail
+to_summit_boulder_1: warp no-op once: 3 variants, 0 fail
+to_summit_boulder_1: warp no-op: 3 variants, 0 fail
+to_summit_boulder_1: dropped turn tap: 9 variants, 1 fail; first: turn tap 24: FAILED: on MtEmber_Summit (10, 13) east, not the target
+to_summit_boulder_1: wild battle, flash seen late: 14 variants, 0 fail
+to_summit_boulder_1: wild battle seen after a hold to a wall: 16 variants, 0 fail
+to_summit_boulder_3: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Summit (9, 11) north, not the target
+to_summit_boulder_4_west: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on MtEmber_Summit (7, 9) north, not the target
+to_moltres: dropped turn tap: 1 variants, 0 fail
+== legendaries/plans/40-to-navel-rock.plan.json
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+== legendaries/plans/41-ho-oh-front.plan.json
+to_ho_oh_step: late warp fade: 1 variants, 0 fail
+to_ho_oh_step: slow fade-in after every warp: 1 variants, 0 fail
+to_ho_oh_step: warp no-op once: 9 variants, 0 fail
+to_ho_oh_step: warp no-op: 9 variants, 0 fail
+to_ho_oh_step: dropped turn tap: 6 variants, 2 fail; first: turn tap 13: FAILED: on NavelRock_Summit (10, 16) north, reckoned on NavelRock_Summit (9, 13) north
+== legendaries/plans/43-lugia-front.plan.json
+to_lugia_base: late warp fade: 1 variants, 0 fail
+to_lugia_base: slow fade-in after every warp: 1 variants, 0 fail
+to_lugia_base: warp no-op once: 17 variants, 0 fail
+to_lugia_base: warp no-op: 17 variants, 0 fail
+to_lugia_base: dropped turn tap: 12 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== legendaries/plans/45-leave-navel-rock.plan.json
+to_navel_sailor: late warp fade: 1 variants, 0 fail
+to_navel_sailor: slow fade-in after every warp: 1 variants, 0 fail
+to_navel_sailor: warp no-op once: 16 variants, 0 fail
+to_navel_sailor: warp no-op: 16 variants, 0 fail
+to_navel_sailor: dropped turn tap: 11 variants, 0 fail
+== legendaries/plans/46-restock.plan.json
+to_clerk: late warp fade: 1 variants, 0 fail
+to_clerk: slow fade-in after every warp: 1 variants, 0 fail
+to_clerk: warp no-op once: 1 variants, 0 fail
+to_clerk: warp no-op: 1 variants, 0 fail
+to_clerk: dropped turn tap: 2 variants, 0 fail
+out_of_center: late warp fade: 1 variants, 0 fail
+out_of_center: slow fade-in after every warp: 1 variants, 0 fail
+out_of_center: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+out_of_center: warp no-op: 1 variants, 0 fail
+out_of_center: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+== legendaries/plans/50-to-birth-island.plan.json
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+to_birth_island_exterior: late warp fade: 1 variants, 0 fail
+to_birth_island_exterior: slow fade-in after every warp: 1 variants, 0 fail
+to_birth_island_exterior: warp no-op once: 1 variants, 0 fail
+to_birth_island_exterior: warp no-op: 1 variants, 0 fail
+to_birth_island_exterior: dropped turn tap: 1 variants, 0 fail
+== legendaries/plans/51-triangle-puzzle.plan.json
+to_triangle_1: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 13) south, reckoned on BirthIsland_Exterior (11, 13) south
+to_triangle_2: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 9) north, reckoned on BirthIsland_Exterior (15, 9) north
+to_triangle_3: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 13) south, reckoned on BirthIsland_Exterior (19, 13) south
+to_triangle_4: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (13, 13) west, reckoned on BirthIsland_Exterior (13, 11) west
+to_triangle_5: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (15, 11) east, reckoned on BirthIsland_Exterior (17, 11) east
+to_triangle_6: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 13) south, reckoned on BirthIsland_Exterior (15, 13) south
+to_triangle_7: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (14, 14) west, reckoned on BirthIsland_Exterior (12, 14) west
+to_triangle_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (16, 14) east, reckoned on BirthIsland_Exterior (18, 14) east
+to_triangle_9: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on BirthIsland_Exterior (17, 14) south, reckoned on BirthIsland_Exterior (15, 14) south
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: late warp fade: 1 variants, 0 fail
 to_coin_case_man: slow fade-in after every warp: 1 variants, 0 fail
@@ -3811,38 +3843,6 @@ to_4f_clerk: walk_into door-turn overshoot: 1 variants, 0 fail
 to_4f_clerk.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_DepartmentStore_4F (4, 11) south, reckoned on CeladonCity_DepartmentStore_4F (3, 11) south
 to_1f_save_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_4F (6, 2) east, not the target
 to_1f_save_spot: walk_into door-turn overshoot: 1 variants, 0 fail
-== navel_rock/plans/00-to-navel-rock.plan.json
-east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
-== navel_rock/plans/01-ho-oh-front.plan.json
-to_ho_oh_step: late warp fade: 1 variants, 0 fail
-to_ho_oh_step: slow fade-in after every warp: 1 variants, 0 fail
-to_ho_oh_step: warp no-op once: 9 variants, 0 fail
-to_ho_oh_step: warp no-op: 9 variants, 0 fail
-to_ho_oh_step: dropped turn tap: 6 variants, 2 fail; first: turn tap 13: FAILED: on NavelRock_Summit (10, 16) north, reckoned on NavelRock_Summit (9, 13) north
-== navel_rock/plans/03-lugia-front.plan.json
-to_lugia_base: late warp fade: 1 variants, 0 fail
-to_lugia_base: slow fade-in after every warp: 1 variants, 0 fail
-to_lugia_base: warp no-op once: 17 variants, 0 fail
-to_lugia_base: warp no-op: 17 variants, 0 fail
-to_lugia_base: dropped turn tap: 12 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== navel_rock/plans/05-leave-navel-rock.plan.json
-to_navel_sailor: late warp fade: 1 variants, 0 fail
-to_navel_sailor: slow fade-in after every warp: 1 variants, 0 fail
-to_navel_sailor: warp no-op once: 16 variants, 0 fail
-to_navel_sailor: warp no-op: 16 variants, 0 fail
-to_navel_sailor: dropped turn tap: 11 variants, 0 fail
-== navel_rock/plans/06-restock.plan.json
-to_clerk: late warp fade: 1 variants, 0 fail
-to_clerk: slow fade-in after every warp: 1 variants, 0 fail
-to_clerk: warp no-op once: 1 variants, 0 fail
-to_clerk: warp no-op: 1 variants, 0 fail
-to_clerk: dropped turn tap: 2 variants, 0 fail
-out_of_center: late warp fade: 1 variants, 0 fail
-out_of_center: slow fade-in after every warp: 1 variants, 0 fail
-out_of_center: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-out_of_center: warp no-op: 1 variants, 0 fail
-out_of_center: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 == roamer_catcher/plans/00-gastly-to-haunter.plan.json
 to_pc: late warp fade: 1 variants, 0 fail
 to_pc: slow fade-in after every warp: 1 variants, 0 fail

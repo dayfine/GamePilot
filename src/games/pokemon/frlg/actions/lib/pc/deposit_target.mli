@@ -71,3 +71,11 @@ val fallback :
 val suffix : t option -> string
 (** [""], [", to Box 9 pos 14"], [", to Box 4's first empty slot"] or
     [", to its living-dex slot"]: for logs. *)
+
+val exact_slot_failed :
+  Pc_deposit_steps.target ->
+  string ->
+  Pokemon_engine.Failure.cause ->
+  Pokemon_engine.Failure.cause
+(** [cause] for the slot named by the string that did not take the member,
+    naming it: the deposit stores it nowhere else. *)
