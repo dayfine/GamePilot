@@ -48,11 +48,10 @@ val plan :
   trades:(string * string) list ->
   Box_census_steps.entry list ->
   (move list, string * string) result
-(** Plans the full sequence of empty-target moves for all boxed Pokémon in the
-    census. A shiny in the slot of what its trade evolution makes ([trades]:
-    [(from, into)], e.g. a Kadabra in Alakazam's, waiting for the trade) stays
-    there. Returns [Error ("no_room", msg)] when holding Boxes 1-2 exceed 60
-    Pokémon or Boxes 4 and 3 have no free slot to break a cycle. *)
+(** Plans the empty-target moves for all boxed Pokémon in the census; a shiny
+    waiting in its trade evolution's slot ([trades]: [(from, into)]) stays.
+    [Error ("no_room", _)] when Boxes 1-2 hold over 60 or Boxes 4 and 3 have no
+    free slot to break a cycle. *)
 
 val apply_moves :
   move list -> Box_census_steps.entry list -> Box_census_steps.entry list

@@ -165,17 +165,21 @@ let exact_slot_failed (t : Pc_deposit_steps.target) where
 
 (* The member in slot [c] by MOVE POKéMON ({!Party_to_box}), or the failure:
    no other box is tried. *)
+let move_to_choice ctx (t : Pc_deposit_steps.target) c =
+  let steps = Move_pokemon.screen_game_steps ~log:ctx.log in
+  let where = Deposit_target.choice_text c in
+  match Party_to_box.run ~log:ctx.log steps t c.Deposit_target.slot with
+  | Ok k ->
+      ctx.log (Printf.sprintf "%s stored in %s." t.species where);
+      Ok (Pc_deposit_steps.in_slot ~slot:k t.species)
+  | Error cause -> Error (exact_slot_failed t where cause)
+
 let deposit_one ctx to_ (t : Pc_deposit_steps.target) =
   let names = Text_data.species_names () in
   let stored =
-    Result.bind (Deposit_target.choice names t.species to_) (fun c ->
-        let steps = Move_pokemon.screen_game_steps ~log:ctx.log in
-        let where = Deposit_target.choice_text c in
-        match Party_to_box.run ~log:ctx.log steps t c.slot with
-        | Ok k ->
-            ctx.log (Printf.sprintf "%s stored in %s." t.species where);
-            Ok (Pc_deposit_steps.in_slot ~slot:k t.species)
-        | Error cause -> Error (exact_slot_failed t where cause))
+    Result.bind
+      (Deposit_target.choice names t.species to_)
+      (move_to_choice ctx t)
   in
   match stored with
   | Ok t -> ctx.party := after_deposit !(ctx.party) [ t ]
