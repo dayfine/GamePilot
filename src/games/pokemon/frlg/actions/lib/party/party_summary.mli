@@ -20,11 +20,10 @@ val read :
   read_moves:(string -> bool) ->
   unit ->
   Room_policy.member list
-(** From the overworld and back, in one pass: every member, its level only when
-    [read_level] holds for its species, its moves only when [read_moves] does
-    (else [None]); an egg's only its species ({!Party_species.egg}), no level or
-    moves. Run it inside {!Menu_input.run}. Fails as [no_party],
-    [no_member_menu] or [no_summary]. *)
+(** Every member in one pass from the overworld: its level and moves only when
+    [read_level] / [read_moves] hold for its species, an egg as
+    {!Party_species.egg} alone. Run it inside {!Menu_input.run}. Fails as
+    [no_party], [no_member_menu] or [no_summary]. *)
 
 val read_all : log:(string -> unit) -> unit -> Room_policy.member list
 (** {!read} with every member's level and moves. *)
