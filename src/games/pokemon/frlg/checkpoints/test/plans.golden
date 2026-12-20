@@ -90,9 +90,13 @@ postconditions:
 position PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north
 no repeat
 == autostory/plans/01.05b-starter-rng.plan.json
-frlg 01.05b-starter-rng from PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north: 2 game_action
+frlg 01.05b-starter-rng from PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north: 6 game_action
 starter_rng: [gift_rng] game_action {"species":"squirtle","species_option":"starter","attempts":40,"min_seed_ms":31500} skip_if option:starter_rng!=true time_limit_s 3600
 leave_starter_summary: [leave_gift_summary] game_action {} => PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north skip_if option:starter_rng!=true
+save_shiny: [save_game] game_action {} skip_if option:starter_rng!=true
+at_bulbasaur_ball: [leave_gift_summary] game_action {} => PalletTown_ProfessorOaksLab (8, 5) north skip_if option:starter_rng!=true,option:starter!=bulbasaur
+at_squirtle_ball: [leave_gift_summary] game_action {} => PalletTown_ProfessorOaksLab (9, 5) north skip_if option:starter_rng!=true,option:starter!=squirtle
+at_charmander_ball: [leave_gift_summary] game_action {} => PalletTown_ProfessorOaksLab (10, 5) north skip_if option:starter_rng!=true,option:starter!=charmander
 retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north
