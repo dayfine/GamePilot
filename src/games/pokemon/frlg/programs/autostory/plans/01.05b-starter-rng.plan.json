@@ -62,6 +62,59 @@
           "facing": "north"
         },
         "why": "Gift RNG leaves the starter's summary open, or HOME"
+      },
+      {
+        "id": "save_shiny",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "skip_if": ["option:starter_rng!=true"],
+        "why": "The shiny is saved at once, before the end check, which could otherwise reset to 01.05's save."
+      },
+      {
+        "id": "at_bulbasaur_ball",
+        "kind": "game_action",
+        "action": "leave_gift_summary",
+        "args": {},
+        "skip_if": ["option:starter_rng!=true", "option:starter!=bulbasaur"],
+        "declared_after": {
+          "map": "PalletTown_ProfessorOaksLab",
+          "tiles": [
+            [8, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "Back on the overworld under Bulbasaur's ball: one tile, so the run adopts the pose for the end check."
+      },
+      {
+        "id": "at_squirtle_ball",
+        "kind": "game_action",
+        "action": "leave_gift_summary",
+        "args": {},
+        "skip_if": ["option:starter_rng!=true", "option:starter!=squirtle"],
+        "declared_after": {
+          "map": "PalletTown_ProfessorOaksLab",
+          "tiles": [
+            [9, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "Back on the overworld under Squirtle's ball: one tile, so the run adopts the pose for the end check."
+      },
+      {
+        "id": "at_charmander_ball",
+        "kind": "game_action",
+        "action": "leave_gift_summary",
+        "args": {},
+        "skip_if": ["option:starter_rng!=true", "option:starter!=charmander"],
+        "declared_after": {
+          "map": "PalletTown_ProfessorOaksLab",
+          "tiles": [
+            [10, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "Back on the overworld under Charmander's ball: one tile, so the run adopts the pose for the end check."
       }
     ]
   }

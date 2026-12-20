@@ -43,8 +43,8 @@ let sid_finder_option : Run_options.declared =
     presence = Run_options.Default "false";
     doc =
       "true: 01.02b starts a new game over the first save and the SID Finder \
-       times the IDs, keeping the TID and the target's SID for the console \
-       (Switch)";
+       times the IDs, keeping the TID and the target's SID for the console. \
+       Switch only: mGBA has no console timing to aim with";
   }
 
 let starter_rng_option : Run_options.declared =
@@ -53,8 +53,8 @@ let starter_rng_option : Run_options.declared =
     value = Run_options.One_of [ "true"; "false" ];
     presence = Run_options.Default "false";
     doc =
-      "true: 01.05b takes a shiny starter by Gift RNG on the console's TID/SID \
-       (Switch)";
+      "true: 01.05b takes a shiny starter by Gift RNG on the console's TID/SID. \
+       Switch only";
   }
 
 let program
