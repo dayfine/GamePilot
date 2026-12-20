@@ -239,7 +239,15 @@ let dex_collection_options : Run_options.declared list =
         Evolve_catch.declared;
         Calibration_candies.declared;
       ]
-  @ trainer_id_options @ [ fly_slot_option ]
+  @ trainer_id_options
+  @ [
+      fly_slot_option;
+      opt "battler" Text
+        "party member (species slug) that fights trainer battles on walks, \
+         switched in on each battle's first turn so the lead stays in front \
+         for wild catches; withdraw_battler withdraws it (default: the lead \
+         fights)";
+    ]
 
 let dex_collection =
   program ~id:"frlg.dex_collection" ~name:"Dex Collection"
