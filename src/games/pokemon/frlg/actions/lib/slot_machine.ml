@@ -23,9 +23,36 @@ let spin_presses =
     press ~cooldown_ms:payout_ms Wire.A;
   ]
 
-let step direction =
+(* Tap_walk's one-tile tap: a turn tap when the player faces another way, the
+   D-pad held for a tile, the pause after. *)
+let walk_hold_ms = 100
+let walk_pause_ms = 260
+let to_seat : Grid_geometry.Direction.t list = [ East; South; South ]
+let seat_faces : Grid_geometry.Direction.t = West
+let to_clerk : Grid_geometry.Direction.t list = [ North; North; West ]
+let clerk_faces : Grid_geometry.Direction.t = North
+
+let turn direction =
+  ignore (Effects.submit (Legs.turn_tap direction) : Wire.batch_done)
+
+let tap facing direction =
+  if facing <> direction then turn direction;
   ignore
-    (Effects.submit (Legs.mover ~running:false direction 1) : Wire.batch_done)
+    (Effects.submit
+       (Legs.mover ~running:false direction walk_hold_ms
+       @ [ Wire.Wait { wait_ms = walk_pause_ms } ])
+      : Wire.batch_done);
+  direction
+
+(* The legs tapped tile by tile from [facing], then a turn to [faces]. *)
+let walk ~facing legs ~faces =
+  let ended = List.fold_left tap facing legs in
+  if ended <> faces then turn faces
+
+let dialog_up () =
+  match Effects.read () with
+  | Some m -> Frlg_readers.Dialog.dialog_up m
+  | None -> false
 
 let wait ms =
   ignore (Effects.submit [ Wire.Wait { wait_ms = ms } ] : Wire.batch_done)
@@ -34,7 +61,10 @@ let no_screen _ = false
 
 let play ~log ~spins =
   log (Printf.sprintf "Slots: %d 1-coin spins." spins);
-  step South;
+  walk ~facing:clerk_faces to_seat ~faces:seat_faces;
+  if dialog_up () then
+    M.fail "slots_walk_blocked"
+      "a page showed on the way to the slot machine's seat";
   M.press Wire.A;
   M.answer_yes ~code:"slots_no_question" ~taken:no_screen
     "the slot machine's play question";
@@ -45,4 +75,4 @@ let play ~log ~spins =
   M.press ~cooldown_ms:quit_box_ms Wire.B;
   M.press ~cooldown_ms:screen_fade_ms Wire.A;
   M.settle_back ~label:"slots" ~log;
-  step North
+  walk ~facing:seat_faces to_clerk ~faces:clerk_faces

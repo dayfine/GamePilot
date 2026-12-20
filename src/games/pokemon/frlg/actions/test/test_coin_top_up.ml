@@ -68,7 +68,26 @@ let test_rounds_run_out _ =
   | Ok n -> assert_failure (Printf.sprintf "Ok %d" n)
 
 let test_slot_spins _ =
-  assert_that (Coin_top_up.slot_spins ~held:9950) (equal_to 1)
+  assert_that (Coin_top_up.slot_spins ~held:9950 9999) (equal_to 1);
+  assert_that (Coin_top_up.slot_spins ~held:9949 9999) (equal_to 0);
+  assert_that (Coin_top_up.slot_spins ~held:9930 9970) (equal_to 10)
+
+(* Console B, 2026-12-20: 9,780 held. *)
+let test_from_9780 _ =
+  let calls, result = run ~held:9780 (G.Up_to 9999) in
+  assert_that calls (strings [ "buy 200 at 9780"; "spin 31"; "buy 50 at 9949" ]);
+  assert_that (held_ok result) (equal_to 9999)
+
+(* No buy order needs fewer spins: lots keep the count mod 50. *)
+let test_spins_are_fewest _ =
+  for held = 0 to 9999 do
+    let spins = Coin_top_up.slot_spins ~held 9999 in
+    let can_reach s = (9999 - (held - s)) mod 50 = 0 in
+    assert_bool (string_of_int held) (spins < 50 && can_reach spins);
+    for s = 0 to spins - 1 do
+      assert_bool (string_of_int held) (not (can_reach s))
+    done
+  done
 
 let suite =
   "coin_top_up"
@@ -80,6 +99,8 @@ let suite =
          >:: test_reachable_by_50s_plays_no_slots;
          "the rounds run out" >:: test_rounds_run_out;
          "slot spins to 9949" >:: test_slot_spins;
+         "up to 9999 from 9780" >:: test_from_9780;
+         "spins are the fewest" >:: test_spins_are_fewest;
        ]
 
 let () = run_test_tt_main suite

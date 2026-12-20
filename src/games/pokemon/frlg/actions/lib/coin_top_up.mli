@@ -10,9 +10,11 @@
 val max_slot_rounds : int
 (** 5: slot rounds before [coins_slots_short]. *)
 
-val slot_spins : held:int -> int
-(** The 1-coin spins that take [held] (above 9,949) down to 9,949, where one
-    more 50 fills the Coin Case: [held - 9949]. *)
+val slot_spins : held:int -> int -> int
+(** The fewest losing 1-coin spins after which 50s make [held] up to the total
+    exactly: [(held - total) mod 50], 0 to 49. The clerk's lots (50 or 500)
+    never change the count mod 50, so no buy order needs fewer: from 9,780,
+    buying first (to 9,980) or last, 31 spins reach 9,949. *)
 
 type game_steps = {
   read_coins : unit -> int;  (** The Coin Case's count. *)

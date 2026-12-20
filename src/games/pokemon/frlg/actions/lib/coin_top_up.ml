@@ -5,9 +5,10 @@ module Failure = Pokemon_engine.Failure
 let max_slot_rounds = 5
 let small = 50
 
-(* 9,949 + 50 = 9,999: the last 50 the clerk sells. *)
-let last_lot_from = G.max_coins - small
-let slot_spins ~held = held - last_lot_from
+(* Losing 1-coin spins lower the count by 1 and the clerk's lots keep it the
+   same mod 50: the fewest spins are those that bring it to [total]'s residue,
+   whichever order the buys and spins come in. *)
+let slot_spins ~held total = (((held - total) mod small) + small) mod small
 
 type game_steps = {
   read_coins : unit -> int;
@@ -24,7 +25,7 @@ let short ~held total =
        held max_slot_rounds total)
 
 let play_short steps ~held total =
-  let spins = slot_spins ~held in
+  let spins = slot_spins ~held total in
   steps.log
     (Printf.sprintf
        "Game Corner: %d coins, %d short of %d; %d 1-coin spins at the slots."
