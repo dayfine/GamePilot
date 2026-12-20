@@ -1,14 +1,11 @@
 (** The way from wherever a save stands to a checkpoint's declared start, one
-    move at a time: walk there when a walk reaches it; else leave the building,
-    Fly within the region, and take the Seagallop between Kanto (Vermilion's
-    pier) and the Sevii Islands (One, Four or Six Island's harbor). Pure: the
-    caller says where the player is, whether a walk reaches a pose and whether
-    the map is outdoors, and moves the player ({!Start_travel}).
+    move at a time: a walk when one reaches it; else leave the building, Fly
+    within the region, and take the Seagallop between Kanto and the Sevii
+    Islands. Pure: the caller reads the player and moves them ({!Start_travel}).
 
-    Not in the fork, whose AutoStory checkpoints start where the previous one
-    ended; this lets an unattended queue of dex plans (issue 1852) start each
-    plan after any other one, passed or reloaded. Navel Rock and Birth Island
-    are not reached: a start there, or a save there, is an error. *)
+    Not in the fork, whose checkpoints start where the previous one ended; an
+    unattended dex queue (issue 1852) starts each plan after any other. Navel
+    Rock and Birth Island are not reached: a start or save there is an error. *)
 
 (** One move toward the start. *)
 type move =
