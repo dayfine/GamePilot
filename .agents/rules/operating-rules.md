@@ -269,6 +269,36 @@ Add closed-loop corrections only where that drifts.
   and merge when the gate allows (`sh dev/review/merge_pr.sh`), without waiting for the owning
   agent.
 
+### Show the console run on the PR; a console-tested PR is not held for being reworked
+
+- Why: on #1858, held as reworked twice after its console pass: "you tested that on console right?
+  then with QC / CI passes if can just go in. The PR testing evidence is the console run
+  (screenshot / low res recording) would have been helpful" (user, 2026-12-20).
+- Apply: a PR tested on a console links that run in its `## Tested` section: a frame sheet (one
+  frame every few seconds, 240 px wide tiles) and a low-res clip (480 px, 4 fps) made from the run's
+  `frames/` with ffmpeg, uploaded to the `console-evidence` pre-release
+  (`gh release upload console-evidence --repo dayfine/GamePilot --clobber <files>`, files named
+  `pr<N>-<checkpoint>-...`) and linked by its download URL. Look at the sheet before linking it:
+  it must show the step the PR changed. Then add the `console:tested` label. The run must be of the
+  PR's code; a later commit that changes what ran needs a new run and new links. With the label, a
+  PR reworked twice merges on CI and an APPROVED verdict at the tip (`merge (structural: reworked
+  twice, console tested)` in `dev/review/gate_row.py`). A design doc, a `gate/policy` change and
+  the `review:user` label still wait for the user.
+
+### Answer every review comment before a merge
+
+- Why: a line comment on #1859 ("nit: these do not run in the mgba app") sat unanswered while the
+  gate showed the PR as mergeable: "do you also check PRs for comment as part of the process?"
+  (user, 2026-12-20). The gate read only qc verdicts.
+- Apply: `dev/review/gate_row.py` holds a PR with an unresolved review thread at `answer comments
+  (<n>)` (`dev/review/add_unresolved_threads.py` counts them for `pr_gate_status.sh` and
+  `merge_pr.sh`). Answer each thread with a reply saying what changed (or why nothing does), push
+  the fix, then resolve it: `gh api graphql -f query='mutation { resolveReviewThread(input:
+  {threadId: "<id>"}) { thread { isResolved } } }'` (ids from the PR's `reviewThreads`). A
+  question for the user stays open until the user answers. Read the PR's plain comments too
+  (`gh api repos/dayfine/GamePilot/issues/<n>/comments`) at every gate check; the gate does not
+  count them.
+
 ### Keep at most five open PRs per game, and label every PR
 
 - Why: "try to keep the working set under 5, also we should label the PRs" (user, 2026-12-06).
