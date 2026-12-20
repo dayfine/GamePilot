@@ -39,10 +39,17 @@ val type_text :
     long, or only spaces, which keeps the old name), then as [naming_no_page],
     [naming_no_cursor], [naming_wrong_page] or [naming_text_wrong]. *)
 
+val type_chars : game_steps -> max_chars:int -> string -> unit
+(** {!type_text} without the OK: the text typed and checked, the screen left
+    open (for an OK timed by its caller, as the SID Finder's). *)
+
 val screen_game_steps : max_chars:int -> game_steps
 (** The game's: the readers awaited on the frames, presses paced as measured on
     mGBA (a D-pad tap 80 ms held and 240 ms released, A and B 80 then 400,
     SELECT 80 then 1000 for the page's slide). *)
+
+val player_name_chars : int
+(** 7: the player's name ([PLAYER_NAME_LENGTH]). *)
 
 val box_name_chars : int
 (** 8: a box's name ([BOX_NAME_LENGTH]). *)
