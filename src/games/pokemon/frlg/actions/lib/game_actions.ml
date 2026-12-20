@@ -6,6 +6,7 @@ type context = {
   facing : unit -> Grid_geometry.Direction.t option;
   stocks : unit -> (Mart_plan.stocks, string) result;
   options : Run_options.t;
+  console_id : string option;
 }
 
 let resolve ctx member =
@@ -281,6 +282,7 @@ let handlers ctx =
   @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options
   @ New_game_intro.handlers ~log:ctx.log ~options:ctx.options
   @ Sid_finder.handlers ~log:ctx.log ~options:ctx.options
+      ~console_id:ctx.console_id
   @ Overworld_return.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log
   @ Story_pc.handlers ~log:ctx.log ~party:ctx.party
