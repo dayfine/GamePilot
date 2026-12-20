@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "73-mt-ember-moltres-front",
+    "id": "21-mt-ember-moltres-front",
     "title": "From Mt. Ember Exterior's entrance: climb through Summit Path, push the Summit Strength boulders, stand facing Moltres, saved",
     "start": {
       "map": "MtEmber_Exterior",
@@ -88,7 +88,7 @@
           },
           "fight_trainers": true
         },
-        "why": "Up the slope past the Picnicker at (14, 42) to below the stairs (25, 39) into Crush Girl Jocelyn's loop, under 72-to-mt-ember's Super Repel from Kindle Road, which is still on at the save (the game refuses a Repel while one is, so none is tried here)."
+        "why": "Up the slope past the Picnicker at (14, 42) to below the stairs (25, 39) into Crush Girl Jocelyn's loop, under 20-to-mt-ember's Super Repel from Kindle Road, which is still on at the save (the game refuses a Repel while one is, so none is tried here)."
       },
       {
         "id": "slope_repel",
@@ -98,7 +98,7 @@
           "item": "repel",
           "if_held": true
         },
-        "why": "A Repel for the rest of the slope (about 40 steps): taken if 72's Super Repel wore off, refused at no cost if it is still on."
+        "why": "A Repel for the rest of the slope (about 40 steps): taken if 20's Super Repel wore off, refused at no cost if it is still on."
       },
       {
         "id": "to_summit_path",
@@ -276,7 +276,7 @@
         "kind": "game_action",
         "action": "party_swap",
         "args": {"species": "parasect", "target_slot": 1},
-        "why": "The Spore Parasect leads again for 74-moltres's catch; the sweeper goes back to its slot."
+        "why": "The Spore Parasect leads again for 22-moltres's catch; the sweeper goes back to its slot."
       }
     ]
   },
@@ -285,6 +285,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts where 72-to-mt-ember saves, at MtEmber_Exterior's Kindle Road entrance (28, 48, warp_0), facing north, with a party member that knows Strength, two Repels and a Super Repel, and a free party slot for 74-moltres. MtEmber_Exterior's west slope has trainers (Picnicker at (14, 42) and Camper at (15, 28)); on a save where they are still unbeaten, verify the route clears or defeats them during testing. No Rock Smash is needed on MtEmber_Exterior or MtEmber_SummitPath_2F. The runner saves after the checkpoint passes, leaving the save at MtEmber_Summit (9, 7) facing Moltres (9, 6) for 74-moltres. to_summit_path and to_summit_boulder_1 get 600 s each: the slope fights up to three trainers, the caves cross three floors; as one event it was in its third battle at the default 420 s."
+    "notes": "Starts where 20-to-mt-ember saves, at MtEmber_Exterior's Kindle Road entrance (28, 48, warp_0), facing north, with a party member that knows Strength, two Repels and a Super Repel, and a free party slot for 22-moltres. MtEmber_Exterior's west slope has trainers (Picnicker at (14, 42) and Camper at (15, 28)); on a save where they are still unbeaten, verify the route clears or defeats them during testing. No Rock Smash is needed on MtEmber_Exterior or MtEmber_SummitPath_2F. The runner saves after the checkpoint passes, leaving the save at MtEmber_Summit (9, 7) facing Moltres (9, 6) for 22-moltres. to_summit_path and to_summit_boulder_1 get 600 s each: the slope fights up to three trainers, the caves cross three floors; as one event it was in its third battle at the default 420 s."
   }
 }

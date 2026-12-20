@@ -428,5 +428,38 @@ let candy_evolve =
        bag=1/1";
   ]
 
+(* The item menu a late A opens over the bag after a candy's stats window
+   (the two failure frames of rare-candy-crobat/ among them): read on every real menu frame,
+   Switch and mGBA, exactly where the image's tags say "itemmenu"; on none of
+   them is it also the bag that ends a candy's screens. *)
+let image_tags image =
+  match
+    String.split_on_char '_'
+      (Filename.remove_extension (Filename.basename image))
+    |> List.rev
+  with
+  | last :: "" :: _ -> String.split_on_char '-' last
+  | _ -> []
+
+let stray_menu_cases =
+  List.concat_map
+    (fun backend ->
+      Image_probe_fixtures.read_image_probes
+        ("menus." ^ backend ^ ".probes.jsonl")
+      |> List.map (fun (image, probes) ->
+             let m : Effects.measurements = { seq = 0; t_ms = 0.; probes } in
+             let menu = List.mem "itemmenu" (image_tags image) in
+             case
+               (Printf.sprintf "%s stray item menu %s" backend image)
+               (fun () ->
+                 Printf.sprintf "%b %b"
+                   (Rare_candy_steps.stray_item_menu m)
+                   (Rare_candy_steps.classify m
+                    = Some Pokemon_battle.Level_up.Back
+                   && menu))
+               (Printf.sprintf "%b false" menu)))
+    [ "switch"; "mgba" ]
+
 let () =
-  Table_test.run "rare candy" (decoding @ candies @ leveling @ candy_evolve)
+  Table_test.run "rare candy"
+    (decoding @ candies @ leveling @ candy_evolve @ stray_menu_cases)
