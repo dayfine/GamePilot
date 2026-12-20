@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "From Cerulean Cave's mat after 18a. Catches nothing: the end of the walk to Mewtwo (Lv 70), as dex_collection's 31 ends in front of Articuno. A shiny Mewtwo is a static RNG (static_targets has it), a dex_collection checkpoint from a save here. The rock-smash rocks are off the way.",
+    "notes": "From Cerulean Cave's mat after 18a. Catches nothing: the end of the walk to Mewtwo (Lv 70), as frlg.legendaries' 15-seafoam-articuno-front ends in front of Articuno. A shiny Mewtwo is a static RNG (static_targets has it), frlg.legendaries' 32-mewtwo from a save here. The rock-smash rocks are off the way.",
     "postconditions": {
       "position": {
         "map": "CeruleanCave_B1F",

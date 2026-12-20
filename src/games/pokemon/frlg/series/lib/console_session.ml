@@ -66,6 +66,12 @@ let start_check ~log ~frame_path ~start_path party =
 
 let ( let* ) = Result.bind
 
+let is_new_game (e : Plan.event) =
+  match e.kind with Plan.Game Pokemon_action.New_game -> true | _ -> false
+
+let starts_new_game (plan : Plan.t) =
+  List.exists is_new_game (Plan.flatten_events plan.checkpoint.events)
+
 let reset_to_save ~log =
   log "[Console] back to the last save";
   Result.map_error
@@ -77,8 +83,15 @@ let before_step ~log = function
   | Save_in_game | Keep_start_frame -> Ok ()
 
 (* No [Return_to_save] step: chained from a pass, already at the start. *)
-let before ~log ~picture ~home_tile ~frame_path ~start_path ~steps party =
+let before ?(new_game = false) ~log ~picture ~home_tile ~frame_path ~start_path
+    ~steps party =
   let already_at_start = not (List.mem Console_runs.Return_to_save steps) in
+  let steps =
+    if new_game then List.filter (( <> ) Console_runs.Return_to_save) steps
+    else steps
+  in
+  if new_game && not already_at_start then
+    log "[Console] a new game: no save to return to";
   let* () =
     Switch.Initial_screen.check_unless_chained ~already_at_start ~log ~picture
       (In_game_or_resume home_tile)

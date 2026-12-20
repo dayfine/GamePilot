@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "05-leave-navel-rock",
+    "id": "45-leave-navel-rock",
     "title": "From in front of Lugia's spot back to Navel Rock's harbor and the Seagallop to Vermilion",
     "start": {
       "map": "NavelRock_Base",
@@ -49,6 +49,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts where 04-lugia leaves the player. Ends on Vermilion's pier (23, 32), saved."
+    "notes": "Starts where 44-lugia leaves the player. Ends on Vermilion's pier (23, 32), saved."
   }
 }

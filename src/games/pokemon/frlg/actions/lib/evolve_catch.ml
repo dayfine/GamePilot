@@ -14,6 +14,20 @@ let declared : Run_options.declared =
        metapod:7,butterfree:10); set per copy from the census";
   }
 
+let stage_key = "stage"
+
+let stage_declared : Run_options.declared =
+  {
+    key = stage_key;
+    value = Text;
+    presence = Optional;
+    doc =
+      "the living-dex stage a catch fills (e.g. alakazam): its deposit goes to \
+       that slot, a stage before a trade waiting there; set per copy from the \
+       census";
+  }
+
+let stage options = Run_options.find options stage_key
 let trade_items = [ "kings-rock"; "metal-coat"; "dragon-scale"; "up-grade" ]
 
 let rec by_hand = function

@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "02-deoxys",
+    "id": "52-deoxys",
     "title": "In front of the final red triangle on Birth Island: hard reset timed for a shiny Deoxys (Lv 30), caught, summary star checked, saved",
     "start": {
       "map": "BirthIsland_Exterior",
@@ -53,6 +53,6 @@
     "preconditions": {
       "free_party_slots": 1
     },
-    "notes": "Starts where 01-triangle-puzzle saves, at (15, 11) facing north toward the final red triangle at (15, 10) with Spore Parasect leading, False Swipe Scyther second, and a free party slot. A static RNG resets the console, so it runs on the Switch. In FireRed (Attack Forme), Lv 30 Deoxys knows Taunt, Pursuit, Psychic, and Superpower (base 150 Speed: 95-114 at Lv 30), so Parasect needs Speed >= 115 to outspeed Taunt on turn 1. A lead slower than that is Taunted on turn 1, so the catch policy must switch out of a Taunt-blocked Spore and back. Effect Spore can paralyse or poison Deoxys on its contact moves; a poisoned Deoxys at 1 HP faints to poison."
+    "notes": "Starts where 51-triangle-puzzle saves, at (15, 11) facing north toward the final red triangle at (15, 10) with Spore Parasect leading, False Swipe Scyther second, and a free party slot. A static RNG resets the console, so it runs on the Switch. In FireRed (Attack Forme), Lv 30 Deoxys knows Taunt, Pursuit, Psychic, and Superpower (base 150 Speed: 95-114 at Lv 30), so Parasect needs Speed >= 115 to outspeed Taunt on turn 1. A lead slower than that is Taunted on turn 1, so the catch policy must switch out of a Taunt-blocked Spore and back. Effect Spore can paralyse or poison Deoxys on its contact moves; a poisoned Deoxys at 1 HP faints to poison."
   }
 }

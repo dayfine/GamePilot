@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "03-lugia-front",
+    "id": "43-lugia-front",
     "title": "From Ho-Oh's spot on Navel Rock's summit back down to the fork and down the Base Path to Lugia, saved",
     "start": {
       "map": "NavelRock_Summit",
@@ -34,6 +34,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts where 02-ho-oh leaves the player. No wild Pokemon or trainers on the way. The runner saves after it passes, at NavelRock_Base (10, 16) facing north, 04-lugia's start."
+    "notes": "Starts where 42-ho-oh leaves the player. No wild Pokemon or trainers on the way. The runner saves after it passes, at NavelRock_Base (10, 16) facing north, 44-lugia's start."
   }
 }

@@ -115,6 +115,17 @@ approved='{"name": "user:approved"}'
 check "the user:approved label merges a reworked PR" "merge (structural: user approved)" \
     "$(pr "$code" "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK), $(review "$tip" APPROVED)" |
         sed "s/^{/{\"labels\": [$approved], /" | column 4)"
+tested='{"name": "console:tested"}'
+check "a reworked PR with console evidence merges, marked structural" \
+    "merge (structural: reworked twice, console tested)" \
+    "$(pr "$code" "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK), $(review "$tip" APPROVED)" |
+        sed "s/^{/{\"labels\": [$tested], /" | column 4)"
+check "console evidence does not lift a design doc's hold" "user review (design doc: docs/design/a.md)" \
+    "$(pr '{"path": "docs/design/a.md"}, '"$code" "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK), $(review "$tip" APPROVED)" |
+        sed "s/^{/{\"labels\": [$tested], /" | column 4)"
+check "console evidence still needs an APPROVED verdict at the tip" "run qc-structural" \
+    "$(pr "$code" "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK)" |
+        sed "s/^{/{\"labels\": [$tested], /" | column 4)"
 check "the label still needs an APPROVED verdict at the tip" "run qc-structural" \
     "$(pr '{"path": "docs/design/a.md"}, '"$code" "$green" "" | sed "s/^{/{\"labels\": [$approved], /" | column 4)"
 rest=$(mktemp)
