@@ -163,6 +163,7 @@ let on_pass ?passed ~last_at (setup : Run.setup) (cp : Run.checkpoint) ~next
     runs =
   Option.iter (fun f -> Option.iter f (last_pass runs)) passed;
   last_at := Run.carried_position setup cp runs;
+  Run.keep_last_end setup print_endline !last_at;
   let held = Party_upkeep.held setup in
   if cp.id <> Census_command.id then Census_after_pass.of_pass setup cp;
   Party_upkeep.after_pass setup cp (passes runs) held;
@@ -204,6 +205,7 @@ let rounds_ended ~last_at (setup : Run.setup) (cp : Run.checkpoint) chain ~next
   Party_upkeep.forget setup;
   if passed then (
     last_at := Run.carried_position setup cp runs;
+    Run.keep_last_end setup print_endline !last_at;
     Census_after_pass.of_rounds setup cp);
   if passed && setup.policy.keeps_end then
     keep_uncapped_end setup cp.id ~next runs;

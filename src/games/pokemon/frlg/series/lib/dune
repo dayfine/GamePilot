@@ -19,6 +19,7 @@
   gamepilot.engine_run
   gamepilot.engine_series
   gamepilot.pokemon_engine
+  gamepilot.pokemon_event_snapshot
   gamepilot.checkpoint_end
   gamepilot.room_policy
   gamepilot.checkpoints_series

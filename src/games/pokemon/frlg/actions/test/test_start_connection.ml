@@ -97,6 +97,10 @@ let () =
         (fun () -> route (at "SevenIsland" 5 5) (start "FiveIsland" 18 7))
         "fly SixIsland, walk SixIsland_Harbor, sail FourIsland, out, fly \
          FiveIsland, walk FiveIsland";
+      case "a Celadon save to a Five Island start: the Seagallop, then Fly"
+        (fun () -> route (at "CeladonCity" 39 21) (start "FiveIsland" 8 10))
+        "fly VermilionCity, walk VermilionCity, sail FourIsland, out, fly \
+         FiveIsland, walk FiveIsland";
       case "a save on Navel Rock is not connected"
         (fun () ->
           route (at "NavelRock_Harbor" 8 5) (start "CeladonCity" 48 12))
