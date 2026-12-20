@@ -37,10 +37,19 @@ let plan_dir = function
 
 let step_flags ~base_flags (step : Q.step) =
   let range = [ "--from"; step.checkpoint; "--to"; step.checkpoint ] in
+  (* A plan folder takes no options: the queue's own are for programs. *)
   let opts =
-    List.concat_map (fun (k, v) -> [ "--options"; k ^ "=" ^ v ]) step.options
+    match step.target with
+    | Q.Plan_dir _ -> []
+    | Q.Program _ ->
+        List.concat_map
+          (fun (k, v) -> [ "--options"; k ^ "=" ^ v ])
+          step.options
   in
-  range @ base_flags @ opts
+  let mode =
+    if List.mem "--mode" base_flags then [] else [ "--mode"; "testing" ]
+  in
+  range @ mode @ base_flags @ opts
 
 let action_label = function
   | S.Try e -> e.Q.id

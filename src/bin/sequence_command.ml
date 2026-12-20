@@ -200,8 +200,22 @@ and handle_failure ~held ~base_flags ~on_failure st c rest code =
   | F.Next_iteration ->
       run_steps ~held ~base_flags ~on_failure st (next_iter_steps c rest)
 
+(* A game's own flags (Pokémon: --party, --center, ...) pass to each run; the
+   backend is read from the engine flags only. *)
+let game_flags_with_value =
+  [ "--party"; "--center"; "--make-room"; "--grind-battles" ]
+
+let game_flags_alone = [ "--walk"; "--full-party-read"; "--end-check-only" ]
+
+let rec engine_flags_only = function
+  | f :: _ :: rest when List.mem f game_flags_with_value ->
+      engine_flags_only rest
+  | f :: rest when List.mem f game_flags_alone -> engine_flags_only rest
+  | a :: rest -> a :: engine_flags_only rest
+  | [] -> []
+
 let backend_from_flags flags =
-  let* rf = Run_flags.parse_no_game_flags flags in
+  let* rf = Run_flags.parse_no_game_flags (engine_flags_only flags) in
   Run_flags.daemon_backend rf Engine_run.Checkpoint_trials.Testing
 
 let execute_checked ~base_flags ~on_failure st remaining =
