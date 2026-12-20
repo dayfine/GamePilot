@@ -117,12 +117,52 @@ let table_tests =
       | None -> assert_failure "no pichu" );
   ]
 
+(* 03 aims at the held frame 02 saved for its species (Egg_held_commit),
+   unless the run pins one. *)
+let saved : Frlg_rng.Egg_held_commit.t =
+  { species = "pichu"; seed = 0x2EC0; advance = 599; verified = true }
+
+let pickup_args =
+  {|{"phase": "pickup", "compatibility": "low", "egg_species": "squirtle",
+     "species_option": "species"}|}
+
+let with_commit ?(args = pickup_args) ?(c = saved) pairs =
+  match decode ~args pairs with
+  | Error _ -> assert_failure "does not decode"
+  | Ok p -> Egg_held_handoff.with_held_commit ~options:(options pairs) p c
+
+let commit_tests =
+  [
+    ( "the pickup aims at 02's saved frame" >:: fun _ ->
+      match with_commit [ ("species", "pichu") ] with
+      | Some p ->
+          assert_that
+            (p.held_seed = Some 0x2EC0 && p.held_advances = (599, 599))
+            (bool true)
+      | None -> assert_failure "not aimed" );
+    ( "another species' frame is not taken" >:: fun _ ->
+      assert_that (with_commit [] = None) (bool true) );
+    ( "a run's held_seed wins" >:: fun _ ->
+      assert_that
+        (with_commit [ ("species", "pichu"); ("held_seed", "A91A") ] = None)
+        (bool true) );
+    ( "a run's held_advance wins" >:: fun _ ->
+      assert_that
+        (with_commit [ ("species", "pichu"); ("held_advance", "600") ] = None)
+        (bool true) );
+    ( "the held phase does not take it" >:: fun _ ->
+      assert_that
+        (with_commit ~args:held_args [ ("species", "pichu") ] = None)
+        (bool true) );
+  ]
+
 let suite =
   "egg_run_options"
   >::: [
          "species" >::: species_tests;
          "held pin" >::: held_pin_tests;
          "table" >::: table_tests;
+         "held commit" >::: commit_tests;
        ]
 
 let () = run_test_tt_main suite

@@ -130,9 +130,18 @@ type seed_check =
       (** The catch failed or nothing matched: the fork resets. *)
   | Pond_shiny  (** A shiny at the pond: the fork's [shiny_found]. *)
 
+type saved_held = {
+  frame : H.state;  (** The target's, or the one held frame the egg fits. *)
+  verified : bool;
+      (** The egg fits [frame] alone; [false]: it fits the target and others
+          too, and the target is assumed. *)
+}
+(** The held frame a commit's save holds, from the egg taken after it. *)
+
 (** How {!Egg_held_phase.held_frame_check} ended. *)
 type check =
-  | Locked_in  (** Committed, and the egg says the held frame was hit. *)
+  | Locked_in of saved_held
+      (** Committed, and the egg fits the held frame the save holds. *)
   | Not_locked  (** No commit, or no decision yet: reset. *)
   | Missed_after_log
       (** {!Log_only} committed and the egg missed: reset, as nothing was saved.
@@ -142,9 +151,10 @@ type check =
 
 (** How {!Egg_held_phase.run} ended. *)
 type end_ =
-  | Committed
-      (** Saved on the commit rule, the egg confirmed the hit, and the game back
-          on that save: at the man, the egg waiting. *)
+  | Committed of saved_held
+      (** Saved on the commit rule, the egg fits the held frame given (the
+          target's, or another the save holds instead), and the game back on
+          that save: at the man, the egg waiting. *)
   | Commit_logged
       (** As {!Committed}, under {!Log_only}: nothing saved, the game back on
           the save it booted. *)

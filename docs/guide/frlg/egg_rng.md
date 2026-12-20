@@ -76,9 +76,10 @@ by the man once one has shown the held frame hit on the target seed.
 first empty slot, and walks back to the man: `03` needs two free slots, for the egg and its own pond
 catch.
 
-`03-egg-pickup` aims at the egg `02` committed to. When `02`'s log shows the save holds
-another held frame than the one aimed at (the 12-14 Squirtle aimed at 600 and saved on 594), pass
-it: `--options held_seed=A91A --options held_advance=594`.
+`02` and `03` pick one target from the same seeds and advances. After the commit, `02` names the
+held frame its test egg fits (the target's, or another one the save holds instead) and keeps it in
+`egg_held_commit.json` beside the console's calibration file; `03` aims at that frame for the same
+species. To aim elsewhere, pass it: `--options held_seed=2EC0 --options held_advance=599`.
 
 Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to learn the seed
 (another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
@@ -138,7 +139,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catch to Box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the Squirtle: Blastoise and the Ditto taken back from the Day Care lady, Blastoise to its living-dex slot |
 
-<!-- plans: 9a185a84b380 -->
+<!-- plans: 5250a1471df0 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
