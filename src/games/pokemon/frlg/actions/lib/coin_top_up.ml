@@ -2,7 +2,8 @@ module G = Game_corner
 module M = Menu_input
 module Failure = Pokemon_engine.Failure
 
-let max_slot_rounds = 5
+let spin_batch = 10
+let max_spins = 150
 let small = 50
 
 (* Losing 1-coin spins lower the count by 1 and the clerk's lots keep it the
@@ -17,37 +18,43 @@ type game_steps = {
   log : string -> unit;
 }
 
-let short ~held total =
+(* A win pays coins back, so a batch is at most [spin_batch] and the count is
+   re-read before the next: the loop ends only on the residue, never on a
+   precomputed spin count. *)
+let batch_spins ~held total = min spin_batch (slot_spins ~held total)
+
+let short ~held ~spun total =
   Failure.cause "coins_slots_short"
     (Printf.sprintf
-       "the Coin Case holds %d after %d slot rounds, not %d: the spins kept \
+       "the Coin Case holds %d after %d slot spins, not %d: the spins kept \
         winning."
-       held max_slot_rounds total)
+       held spun total)
 
-let play_short steps ~held total =
-  let spins = slot_spins ~held total in
+let play_short steps ~held ~spins total =
   steps.log
     (Printf.sprintf
-       "Game Corner: %d coins, %d short of %d; %d 1-coin spins at the slots."
-       held (total - held) total spins);
+       "Game Corner: %d coins, %d short of %d, %d over a 50's step; %d 1-coin \
+        spins at the slots."
+       held (total - held) total (slot_spins ~held total) spins);
   steps.play_slots ~spins
 
-(* A buy, then the slots when the clerk's 50s fall short: each round re-reads,
+(* A buy, then the slots when the clerk's 50s fall short: each batch re-reads,
    a win may land anywhere. *)
-let rec fill_from steps purchase ~rounds =
+let rec fill_from steps purchase ~spun =
   let held = steps.read_coins () in
   match (G.to_buy ~held purchase, purchase) with
   | n, _ when n > 0 ->
       steps.buy ~before:held n;
-      fill_from steps purchase ~rounds
-  | _, G.Up_to total when held < total && rounds >= max_slot_rounds ->
-      Error (short ~held total)
+      fill_from steps purchase ~spun
   | _, G.Up_to total when held < total ->
-      play_short steps ~held total;
-      fill_from steps purchase ~rounds:(rounds + 1)
+      let spins = min (batch_spins ~held total) (max_spins - spun) in
+      if spins <= 0 then Error (short ~held ~spun total)
+      else (
+        play_short steps ~held ~spins total;
+        fill_from steps purchase ~spun:(spun + spins))
   | _ -> Ok held
 
-let fill steps purchase = fill_from steps purchase ~rounds:0
+let fill steps purchase = fill_from steps purchase ~spun:0
 
 let buy_coins ~log purchase =
   let steps =

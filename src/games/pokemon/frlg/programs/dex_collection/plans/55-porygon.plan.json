@@ -15,9 +15,7 @@
         "args": {
           "town": "CeladonCity"
         },
-        "skip_if": [
-          "on_map:CeladonCity"
-        ],
+        "skip_if": ["on_map:CeladonCity"],
         "declared_after": {
           "place": "celadon_center_outside"
         },
@@ -38,13 +36,12 @@
         "id": "buy_coins",
         "kind": "game_action",
         "action": "buy_coins",
+        "time_limit_s": 1800,
         "args": {
           "up_to": 9999
         },
-        "skip_if": [
-          "coins_at_least:9999"
-        ],
-        "why": "Porygon costs 9,999 coins: the clerk's 50s up to 9,950 (¥1,000 each), then 1-coin slot spins at the machine below him down to 9,949 and one more 50."
+        "skip_if": ["coins_at_least:9999"],
+        "why": "Porygon costs 9,999 coins: the clerk's 50s up to 9,950 (\u00a51,000 each), then 1-coin slot spins at the machine below him down to 9,949 and one more 50. Wins pay back, so the spins go 10 at a time, the Coin Case read between, 150 at most (about 7 s each): 1,800 s."
       },
       {
         "id": "out_of_game_corner",
