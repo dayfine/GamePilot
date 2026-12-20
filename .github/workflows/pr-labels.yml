@@ -1,9 +1,9 @@
 # harness: project
 # The PR label gates (dev/review/pr_labels.py, .agents/rules/operating-rules.md): every open PR
-# carries exactly one scope label (game:<game> or core), and no game has more than five open PRs
-# (drafts count; the sixth and later by creation time fail). A label change reruns the check; a
-# PR over the cap passes on its next run once an older one merges or closes. Its tests run in
-# review-tools.yml.
+# carries exactly one scope label (game:<game> or core), and no game has more than CAP (15) open
+# PRs (drafts count; the ones past the cap by creation time fail). A label change reruns the
+# check; a PR over the cap passes on its next run once an older one merges or closes. Its tests
+# run in review-tools.yml.
 name: PR labels
 on:
   pull_request:

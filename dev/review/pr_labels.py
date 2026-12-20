@@ -17,10 +17,10 @@ and label every PR"):
 
 The open PRs come from one `gh pr list --state open` (number, title, createdAt, labels), or with
 --open FILE from that command's JSON saved in FILE. A PR that is not open passes: there is
-nothing to gate. GAMEPILOT_REPO overrides the repository (default dayfine/GamePilot), and GAMEPILOT_PR_CAP the cap
-(dev/review/test_pr_labels.sh's small fixtures). The
-`PR labels` workflow runs the first form on each PR; a PR over the cap passes once an older one
-merges or closes and the check reruns (a push, or the label removed and added again)."""
+nothing to gate. GAMEPILOT_REPO overrides the repository (default dayfine/GamePilot), and
+GAMEPILOT_PR_CAP the cap (dev/review/test_pr_labels.sh's small fixtures). The `PR labels`
+workflow runs the first form on each PR; a PR over the cap passes once an older one merges or
+closes and the check reruns (a push, or the label removed and added again)."""
 import json
 import os
 import subprocess
@@ -28,8 +28,6 @@ import sys
 
 GAMES = ("game:frlg", "game:bdsp", "game:sv", "game:plza", "game:swsh")
 CORE = "core"
-# Raised from 5 (user, 2026-12-20: "can we bump the limit to 15 now?"), with 27 FRLG PRs open
-# across lanes.
 CAP = int(os.environ.get("GAMEPILOT_PR_CAP", "15"))
 LIST_LIMIT = "300"
 ORDINALS = {1: "st", 2: "nd", 3: "rd"}
