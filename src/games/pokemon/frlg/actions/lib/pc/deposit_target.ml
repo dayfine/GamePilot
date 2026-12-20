@@ -81,3 +81,12 @@ let suffix = function
   | Some (Box box) -> Printf.sprintf ", to Box %d's first empty slot" box
   | Some Living_dex -> ", to its living-dex slot"
   | Some (Stage stage) -> ", to " ^ stage ^ "'s living-dex slot"
+
+let exact_slot_failed (t : Pc_deposit_steps.target) where
+    (cause : Pokemon_engine.Failure.cause) =
+  {
+    cause with
+    detail =
+      Printf.sprintf "%s not stored: %s (%s); no other box tried" t.species
+        where cause.detail;
+  }

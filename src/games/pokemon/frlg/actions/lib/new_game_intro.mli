@@ -1,8 +1,11 @@
-(** FireRed's new game, from the title screen with no save to the bedroom: the
-    plan's [new_game] event. Ported from the fork's [NewGameIntro] and
+(** FireRed's new game, from the title screen to the bedroom: the plan's
+    [new_game] event. Ported from the fork's [NewGameIntro] and
     [play_new_game_intro] (AutoStory/PokemonFRLG_AutoStoryActions.cpp) with its
-    timings. Unlike the fork, it plays only as the boy with the default name:
-    the GIRL pick, a typed name and the stop for SID Helper are not ported. *)
+    timings. It plays only as the boy (the GIRL pick is not ported); the name is
+    the game's default or one typed. The fork's stop for SID Helper is
+    {!play_to_name_screen}. GamePilot's own, not in the fork: a save's load menu
+    on the way is passed by NEW GAME, so a new game can start over a save and
+    keep its options ({!over_save}). *)
 
 (** What the intro reads on a naming screen. *)
 type screen =
@@ -30,7 +33,47 @@ val probes : Wire.probe_spec list
     and the Start menu's. *)
 
 val play :
-  log:(string -> unit) -> unit -> (unit, Pokemon_engine.Failure.cause) result
-(** From the title screen of a game with no save. Fails as [new_game_no_message]
-    (no message after 80 A on the title) or [new_game_timeout] (10 minutes
-    without the bedroom). *)
+  ?name:string ->
+  log:(string -> unit) ->
+  unit ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** From the title screen (a save's load menu passed by NEW GAME), the player
+    named [name] ({!Naming_entry}; the game's default without one). Fails as
+    [new_game_no_message] (no message after 80 A on the title) or
+    [new_game_timeout] (10 minutes without the bedroom). *)
+
+val play_to_name_screen :
+  ?name:string ->
+  log:(string -> unit) ->
+  unit ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** As {!play}, up to the player's keyboard: [name] typed (else left empty) and
+    OK not pressed, for the SID Finder to press it on its own timing. *)
+
+val over_save :
+  ?name:string ->
+  log:(string -> unit) ->
+  unit ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** From a saved game: a soft reset to NEW GAME ({!Soft_reset.to_new_game}),
+    then {!play_to_name_screen}. The save's options stay, FAST text among them.
+*)
+
+val name_option : string
+(** ["player_name"]: the run option naming the player. *)
+
+val name_of_options : Run_options.t -> string option
+(** {!name_option}'s value; [None] when unset or empty (the game's default). *)
+
+val new_game :
+  log:(string -> unit) ->
+  Run_options.t ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** {!play} with {!name_of_options}: the plan's [new_game] event. *)
+
+val handlers :
+  log:(string -> unit) ->
+  options:Run_options.t ->
+  (string * Pokemon_engine.Game.game_action) list
+(** [new_game_to_name_screen]: {!play_to_name_screen}; [new_game_over_save]:
+    {!over_save}; both with {!name_of_options}. *)

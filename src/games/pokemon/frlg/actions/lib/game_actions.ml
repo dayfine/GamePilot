@@ -152,17 +152,6 @@ let pc_deposit ?box ctx deposit =
   Pc_deposit.deposit_targets ?box ~log:ctx.log targets;
   ctx.party := after_deposit !(ctx.party) targets
 
-(* A slot that did not take the member, named with it: the deposit stores
-   nowhere else. *)
-let exact_slot_failed (t : Pc_deposit_steps.target) where
-    (cause : Pokemon_engine.Failure.cause) =
-  {
-    cause with
-    detail =
-      Printf.sprintf "%s not stored: %s (%s); no other box tried" t.species
-        where cause.detail;
-  }
-
 (* The member in slot [c] by MOVE POKéMON ({!Party_to_box}), or the failure:
    no other box is tried. *)
 let move_to_choice ctx (t : Pc_deposit_steps.target) c =
@@ -172,7 +161,7 @@ let move_to_choice ctx (t : Pc_deposit_steps.target) c =
   | Ok k ->
       ctx.log (Printf.sprintf "%s stored in %s." t.species where);
       Ok (Pc_deposit_steps.in_slot ~slot:k t.species)
-  | Error cause -> Error (exact_slot_failed t where cause)
+  | Error cause -> Error (Deposit_target.exact_slot_failed t where cause)
 
 let deposit_one ctx to_ (t : Pc_deposit_steps.target) =
   let names = Text_data.species_names () in
@@ -259,6 +248,7 @@ let handlers ctx =
   @ Ace_code.handlers ~log:ctx.log ~options:ctx.options
   @ Ace_item.handlers ~log:ctx.log ~options:ctx.options
   @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options
+  @ New_game_intro.handlers ~log:ctx.log ~options:ctx.options
   @ Sid_finder.handlers ~log:ctx.log ~options:ctx.options
   @ Overworld_return.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log
