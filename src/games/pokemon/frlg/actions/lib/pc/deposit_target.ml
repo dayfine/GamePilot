@@ -113,3 +113,12 @@ let suffix = function
   | Some Living_dex -> ", to its living-dex slot"
   | Some Living_dex_if_free -> ", to its living-dex slot when free"
   | Some (Stage stage) -> ", to " ^ stage ^ "'s living-dex slot"
+
+let exact_slot_failed (t : Pc_deposit_steps.target) where
+    (cause : Pokemon_engine.Failure.cause) =
+  {
+    cause with
+    detail =
+      Printf.sprintf "%s not stored: %s (%s); no other box tried" t.species
+        where cause.detail;
+  }

@@ -172,17 +172,6 @@ let evolutions ctx =
       ctx.log ("living-dex evolutions not read (" ^ e ^ "): its own slot only.");
       []
 
-(* A slot that did not take the member, named with it: the deposit stores
-   nowhere else. *)
-let exact_slot_failed (t : Pc_deposit_steps.target) where
-    (cause : Pokemon_engine.Failure.cause) =
-  {
-    cause with
-    detail =
-      Printf.sprintf "%s not stored: %s (%s); no other box tried" t.species
-        where cause.detail;
-  }
-
 (* The member in slot [c], else in the first of [rest] that takes it, by MOVE
    POKéMON ({!Party_to_box}): a [living_dex_if_free] slot that did not moves on
    to the next. [Error] with the member as it is now, when none took it. *)
@@ -200,7 +189,7 @@ let rec store_in ctx to_ (t : Pc_deposit_steps.target)
           ctx.log (where ^ " not free (" ^ cause.detail ^ "): the next.");
           store_in ctx to_ next next_choice rest
       | _ -> Error (cause, t))
-  | Error cause, [] -> Error (exact_slot_failed t where cause, t)
+  | Error cause, [] -> Error (Deposit_target.exact_slot_failed t where cause, t)
 
 (* One member, placed in a slot by MOVE POKéMON. *)
 let deposit_one ctx to_ (t : Pc_deposit_steps.target) =
