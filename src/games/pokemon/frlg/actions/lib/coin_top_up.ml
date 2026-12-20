@@ -23,6 +23,14 @@ let short ~held total =
         winning."
        held max_slot_rounds total)
 
+let play_short steps ~held total =
+  let spins = slot_spins ~held in
+  steps.log
+    (Printf.sprintf
+       "Game Corner: %d coins, %d short of %d; %d 1-coin spins at the slots."
+       held (total - held) total spins);
+  steps.play_slots ~spins
+
 (* A buy, then the slots when the clerk's 50s fall short: each round re-reads,
    a win may land anywhere. *)
 let rec fill_from steps purchase ~rounds =
@@ -34,13 +42,7 @@ let rec fill_from steps purchase ~rounds =
   | _, G.Up_to total when held < total && rounds >= max_slot_rounds ->
       Error (short ~held total)
   | _, G.Up_to total when held < total ->
-      let spins = slot_spins ~held in
-      steps.log
-        (Printf.sprintf
-           "Game Corner: %d coins, %d short of %d; %d 1-coin spins at the \
-            slots."
-           held (total - held) total spins);
-      steps.play_slots ~spins;
+      play_short steps ~held total;
       fill_from steps purchase ~rounds:(rounds + 1)
   | _ -> Ok held
 
