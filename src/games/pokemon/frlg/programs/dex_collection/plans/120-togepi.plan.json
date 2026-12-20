@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "110-togepi",
+    "id": "120-togepi",
     "title": "From anywhere outdoors in Kanto: the Water Labyrinth gentleman's Togepi egg over the Seagallop, timed for the Switch and hatched shiny on the island, saved outside Five Island's Pokemon Center",
     "start": {"anywhere": "outdoors"},
     "events": [

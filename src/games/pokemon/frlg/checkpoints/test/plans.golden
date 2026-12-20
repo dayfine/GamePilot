@@ -2166,8 +2166,23 @@ retries 0
 postconditions:
 party includes paras
 no repeat
-== dex_collection/plans/110-togepi.plan.json
-frlg 110-togepi from anywhere outdoors: 6 game_action, 6 route
+== dex_collection/plans/12-super-rod.plan.json
+frlg 12-super-rod from anywhere outdoors: 4 game_action, 2 route, 1 talk, 1 answer, 1 scene
+fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+attacker_leads: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+to_brother: [run] route to Route12_FishingHouse (4, 5) north fighting trainers
+talk_brother: talk skip_if bag_has_item:super-rod:1
+like_to_fish: answer yes skip_if bag_has_item:super-rod:1 once_per_save
+rod_received: scene => Route12_FishingHouse (4, 5) north skip_if bag_has_item:super-rod:1
+register_rod: [register_item] game_action {"item":"super-rod"} skip_if bag_has_item:super-rod:1
+out_of_house: [run] route to Route12 (12, 87) south
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+retries 0
+postconditions:
+item super-rod at least 1
+no repeat
+== dex_collection/plans/120-togepi.plan.json
+frlg 120-togepi from anywhere outdoors: 6 game_action, 6 route
 togepi.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 togepi.off_aide_row: [run] route to VermilionCity (15, 8) south
 togepi.east_on_row_8: [run] route to VermilionCity (24, 8) east
@@ -2183,21 +2198,6 @@ to_center: [run] route to FiveIsland (18, 7) south
 retries 0
 postconditions:
 none
-no repeat
-== dex_collection/plans/12-super-rod.plan.json
-frlg 12-super-rod from anywhere outdoors: 4 game_action, 2 route, 1 talk, 1 answer, 1 scene
-fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
-attacker_leads: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
-to_brother: [run] route to Route12_FishingHouse (4, 5) north fighting trainers
-talk_brother: talk skip_if bag_has_item:super-rod:1
-like_to_fish: answer yes skip_if bag_has_item:super-rod:1 once_per_save
-rod_received: scene => Route12_FishingHouse (4, 5) north skip_if bag_has_item:super-rod:1
-register_rod: [register_item] game_action {"item":"super-rod"} skip_if bag_has_item:super-rod:1
-out_of_house: [run] route to Route12 (12, 87) south
-catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
-retries 0
-postconditions:
-item super-rod at least 1
 no repeat
 == dex_collection/plans/13-meowth.plan.json
 frlg 13-meowth from anywhere outdoors: 6 game_action, 4 route, 1 heal

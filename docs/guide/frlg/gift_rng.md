@@ -63,7 +63,7 @@ button mode, standing where the gift needs you. A gift needs no Poké Balls.
   mashes B past the nickname and your rival's pick.
 - **Togepi** (Five Island's Water Labyrinth): below the gentleman (14, 12), facing him, with a
   free party slot, the Bicycle on SELECT, and your lead (the first Pokémon that is not an egg) at
-  friendship 255; below that he gives nothing. Dex Collection's `110-togepi` gets you there.
+  friendship 255; below that he gives nothing. Dex Collection's `120-togepi` gets you there.
 
   The egg's personality is made when he gives it, so each attempt times the A that closes
   "Please, I'd like you to have this.", rides the island's row 13 on the bike until the egg
