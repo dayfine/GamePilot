@@ -25,10 +25,10 @@ did by hand between its AutoStory runs:
 
 - `--options sid_finder=true`: after 01.01 and 01.02 have saved with FAST text, 01.02b starts a
   NEW GAME over that save (a new game keeps the save's options, and the SID Finder's blind presses
-  need FAST text, which a cartridge with no save cannot have) and runs the SID Finder
-  ([SID Finder](sid_finder.md)) from the player's keyboard: it presses OK on its own timing, reads
-  the TID off the Trainer Card and keeps it, with the SID of the target advance, as this console's
-  ids in `trainer_ids.json` (under `consoles`). Other consoles keep the file's top-level ids.
+  need FAST text, which a cartridge with no save cannot have).
+- It then runs the SID Finder ([SID Finder](sid_finder.md)) from the player's keyboard: it presses
+  OK on its own timing, reads the TID off the Trainer Card and keeps it, with the SID of the
+  target advance, as this console's ids in `trainer_ids.json` (under `consoles`).
 - `--options starter_rng=true`: 01.05b runs Gift RNG ([Gift RNG](gift_rng.md)) on the starter's
   ball from 01.05's save, on the console's ids (`--options tid=… sid=…` win over the file), and
   its end save keeps the shiny before 01.06's rival battle. 01.06 then only steps south past the
@@ -51,7 +51,7 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `starter` | bulbasaur \| charmander \| squirtle | default `squirtle` | starter picked from Oak's table (squirtle is the default) |
 | `use_mail_glitch` | true \| false | default `true` | use Mail Glitch + Lv 100 Lapras carry after Safari Zone (default true; false allowed for squirtle) |
-| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 | `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
 | `player_name` | text | optional | the player's name, typed at the new game's keyboard (up to 7 characters); the game's default without it |
 | `sid_finder` | true \| false | default `false` | true: 01.02b starts a new game over the first save and the SID Finder times the IDs, keeping the TID and the target's SID for the console (Switch) |
