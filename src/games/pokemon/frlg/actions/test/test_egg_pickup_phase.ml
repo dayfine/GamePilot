@@ -54,7 +54,8 @@ let obs : MS.observation =
 
 (* [seeds]: what each seed ID gives (the last repeats); [deltas]: the pickup
    advance each egg search finds past the target (the last repeats; none:
-   no match); [calibs] and [windows] collect each reset's calibrations and
+   no match), on the held advance [held_delta] off the target (no match in a
+   held window that leaves it out); [calibs] and [windows] collect each reset's calibrations and
    each search's windows. *)
 let fake ?(egg = Some 3) ?(hatches = true)
     ?(hatched = Egg_held_phase.Hatched obs) ?(deltas = []) ?(held_delta = 0)
@@ -96,6 +97,7 @@ let fake ?(egg = Some 3) ?(hatches = true)
          windows := (held, pickup, o.level) :: !windows;
          match deltas with
          | [] -> []
+         | _ when abs held_delta > held.radius -> []
          | l -> [ pair ~held_delta held pickup (nth l (!searches - 1)) ]);
      indistinguishable = (fun _ -> true);
      show_counters = (fun items -> shown := items :: !shown);
@@ -151,9 +153,9 @@ let hit_tests =
     ( "held window: the saved frame's advance" >:: fun _ ->
       let held, _, _ = hit_window () in
       int 1000 held.target_advance );
-    ( "held window: held_search_radius" >:: fun _ ->
+    ( "held window: the saved frame exactly first" >:: fun _ ->
       let held, _, _ = hit_window () in
-      int P.held_search_radius held.radius );
+      int 0 held.radius );
     ( "pickup window: the target seed" >:: fun _ ->
       let _, pickup, _ = hit_window () in
       assert_equal [ pickup_seed ] pickup.seeds );
@@ -289,6 +291,54 @@ let one_attempt_log ~held_delta =
   (r, !lines)
 
 let held_missed = lazy (one_attempt_log ~held_delta:(-6))
+
+(* The held windows one egg's search used, its pair [held_delta] off. *)
+let held_radii ~held_delta =
+  let windows = ref [] in
+  let g =
+    fake ~windows ~held_delta ~deltas:[ 25 ]
+      ~seeds:[ found pickup_seed ]
+      (ref [])
+  in
+  ignore (run ~max_attempts:1 g);
+  List.rev_map
+    (fun ((h : Frlg_rng.Egg_miss_search.window), _, _) -> h.radius)
+    !windows
+
+let held_window_tests =
+  let show l = String.concat " " (List.map string_of_int l) in
+  [
+    ( "a pair on the saved frame: no wider held search" >:: fun _ ->
+      assert_equal ~printer:show [ 0 ] (held_radii ~held_delta:0) );
+    ( "none on it: held_search_radius next" >:: fun _ ->
+      assert_equal ~printer:show
+        [ 0; P.held_search_radius ]
+        (held_radii ~held_delta:(-6)) );
+  ]
+
+(* A pickup history of five decided hits: the radius stops at
+   min_pickup_radius, not the fork's 4. *)
+let floored_radius () =
+  let windows = ref [] in
+  let entry = (c0, H.{ seed = pickup_seed; advance = pickup_advance }) in
+  let hist : Frlg_rng.Egg_calibration_histories.t =
+    {
+      (Frlg_rng.Egg_calibration_histories.make c0) with
+      pickup = { entries = List.init P.max_history (fun _ -> entry) };
+    }
+  in
+  let g = fake ~windows ~deltas:[ 0 ] ~seeds:[ found pickup_seed ] (ref []) in
+  ignore (P.run ~hist g target c0 ~max_attempts:1);
+  match !windows with
+  | (_, pickup, _) :: _ -> pickup.radius
+  | [] -> assert_failure "one search"
+
+let radius_floor_tests =
+  [
+    ( "five hits: the pickup radius floored" >:: fun _ ->
+      int P.min_pickup_radius (floored_radius ()) );
+  ]
+
 let logged sub lines = List.exists (contains sub) lines
 
 let log_tests =
@@ -431,5 +481,5 @@ let counter_tests =
 let () =
   run_test_tt_main
     ("egg_pickup_phase"
-    >::: hit_tests @ miss_then_hit_tests @ resume_tests @ log_tests @ end_tests
-         @ counter_tests)
+    >::: hit_tests @ miss_then_hit_tests @ resume_tests @ log_tests
+         @ held_window_tests @ radius_floor_tests @ end_tests @ counter_tests)
