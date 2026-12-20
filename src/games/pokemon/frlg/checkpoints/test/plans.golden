@@ -2116,12 +2116,7 @@ postconditions:
 party includes paras
 no repeat
 == dex_collection/plans/110-lost-cave-incense.plan.json
-frlg 110-lost-cave-incense from anywhere outdoors: 18 game_action, 8 route
-incense.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
-incense.off_aide_row: [run] route to VermilionCity (15, 8) south
-incense.east_on_row_8: [run] route to VermilionCity (24, 8) east
-incense.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
-incense.sail_out: [ferry] game_action {"to":"FiveIsland"} => FiveIsland_Harbor (8, 5) south
+frlg 110-lost-cave-incense from FiveIsland (8, 10) west: 5 route, 16 game_action
 incense.to_west_shore: [run] route to FiveIsland (8, 10) west
 incense.surf_west: [surf] game_action {} => FiveIsland (7, 10) west
 to_room1_east: [run] route to FiveIsland_LostCave_Room1 (7, 5) east
@@ -2129,11 +2124,11 @@ to_room2: [scripted_walk] game_action {"steps":[{"direction":"east","tiles":2,"w
 to_room11: [scripted_walk] game_action {"steps":[{"direction":"east","tiles":3},{"direction":"south","tiles":4,"warp":true,"warp_settle_ms":2500}]} => FiveIsland_LostCave_Room11 (5, 1) south
 to_lax_incense: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":3}]} => FiveIsland_LostCave_Room11 (5, 4) south
 take_lax_incense: [pick_up_item] game_action {"item":"lax-incense"} skip_if bag_has_item:lax-incense:1
-to_room1_again: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":3,"warp":true,"warp_settle_ms":2500}]} => FiveIsland_LostCave_Room1 (5, 8) north
-to_room2_again: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":3},{"direction":"east","tiles":4,"warp":true,"warp_settle_ms":2500}]} => FiveIsland_LostCave_Room2 (2, 5) east
-to_room3: [scripted_walk] game_action {"steps":[{"direction":"east","tiles":3},{"direction":"north","tiles":4,"warp":true,"warp_settle_ms":2500}]} => FiveIsland_LostCave_Room3 (5, 8) north
+to_room1_again: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":4,"warp":true,"warp_settle_ms":2500}]} => FiveIsland_LostCave_Room1 (5, 8) north
+to_room2_again: [scripted_walk] game_action {"steps":[{"direction":"east","tiles":3},{"direction":"north","tiles":3},{"direction":"east","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FiveIsland_LostCave_Room2 (2, 5) east
+to_room3: [scripted_walk] game_action {"steps":[{"direction":"east","tiles":3},{"direction":"north","tiles":5,"warp":true,"warp_settle_ms":2500}]} => FiveIsland_LostCave_Room3 (5, 8) north
 to_room4: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FiveIsland_LostCave_Room4 (5, 1) south
-to_room12: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1},{"direction":"north","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FiveIsland_LostCave_Room12 (5, 8) north
+to_room12: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1},{"direction":"north","tiles":2,"warp":true,"warp_settle_ms":2500}]} => FiveIsland_LostCave_Room12 (5, 8) north
 to_sea_incense: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":2}]} => FiveIsland_LostCave_Room12 (5, 6) north
 take_sea_incense: [pick_up_item] game_action {"item":"sea-incense"} skip_if bag_has_item:sea-incense:1
 escape_rope: [use_item] game_action {"item":"escape-rope"} => FiveIsland_ResortGorgeous (64, 14) south

@@ -1981,13 +1981,6 @@ outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/110-lost-cave-incense.plan.json
-incense.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-incense.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
-incense.to_west_shore: late warp fade: 1 variants, 0 fail
-incense.to_west_shore: slow fade-in after every warp: 1 variants, 0 fail
-incense.to_west_shore: warp no-op once: 1 variants, 0 fail
-incense.to_west_shore: warp no-op: 1 variants, 0 fail
-incense.to_west_shore: dropped turn tap: 2 variants, 0 fail
 to_room1_east: wild battle: 38 variants, 2 fail; first: wild step 94 (FiveIsland_ResortGorgeous (55, 8)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_room1_east: wild battle, flash missed: 38 variants, 25 fail; first: wild step 19 (FiveIsland_WaterLabyrinth (55, 11)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_room1_east: late warp fade: 1 variants, 0 fail
@@ -4362,14 +4355,14 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 1894 variants, 149 fail, on 85 route events
 == wild battle, flash missed: 1894 variants, 1316 fail, on 208 route events
-== late warp fade: 490 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 490 variants, 0 fail, on 0 route events
-== warp no-op once: 658 variants, 41 fail, on 32 route events
-== warp no-op: 658 variants, 0 fail, on 0 route events
-== dropped turn tap: 2472 variants, 1131 fail, on 721 route events
+== late warp fade: 489 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 489 variants, 0 fail, on 0 route events
+== warp no-op once: 657 variants, 41 fail, on 32 route events
+== warp no-op: 657 variants, 0 fail, on 0 route events
+== dropped turn tap: 2466 variants, 1128 fail, on 719 route events
 == wild battle, flash seen late: 1153 variants, 145 fail, on 57 route events
 == wild battle seen after a hold to a wall: 350 variants, 77 fail, on 50 route events
 == map-seam optical-flow drop: 63 variants, 47 fail, on 45 route events
 == walk_into door-turn overshoot: 40 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 1028 variants, 32 fail, on 32 route events
+== unwatched trainer sightline: 1025 variants, 32 fail, on 32 route events
 == repel budget: 168 variants, 13 fail, on 13 route events

@@ -3,23 +3,18 @@
   "game": "frlg",
   "checkpoint": {
     "id": "110-lost-cave-incense",
-    "title": "From anywhere outdoors in Kanto: Lax Incense (Room 11) and Sea Incense (Room 12) from Five Island's Lost Cave over the Seagallop, back outside Vermilion's Center",
+    "title": "From Five Island's west shore (reached from anywhere by Seagallop and Fly): Lax Incense (Room 11) and Sea Incense (Room 12) from Lost Cave, back outside Vermilion's Center",
     "start": {
-      "anywhere": "outdoors"
+      "map": "FiveIsland",
+      "tiles": [
+        [
+          8,
+          10
+        ]
+      ],
+      "facing": "west"
     },
     "events": [
-      {
-        "id": "incense",
-        "fragment": "vermilion_to_ferry_sailor"
-      },
-      {
-        "id": "incense",
-        "fragment": "seagallop_to_sevii",
-        "args": {
-          "island": "FiveIsland",
-          "harbor": "five_island_harbor_sailor"
-        }
-      },
       {
         "id": "incense",
         "fragment": "five_island_to_lost_cave"
@@ -66,7 +61,7 @@
           ],
           "facing": "east"
         },
-        "why": "Onto the arrow (8, 5) and east through it: Room 2's west arrow (2, 5) (pret FiveIsland_LostCave_Room1 warp 2)."
+        "why": "Onto the arrow (8, 5) and press east once more: Room 2's west arrow (2, 5) (pret FiveIsland_LostCave_Room1 warp 2 to Room 2 warp 3). An arrow warps on the press after the step onto it."
       },
       {
         "id": "to_room11",
@@ -96,7 +91,7 @@
           ],
           "facing": "south"
         },
-        "why": "East to (5, 5), south down column 5 onto the south arrow (5, 8) and through it: Room 11's mouth (5, 1). The scripted walks stand in for routes until PokemonSimulation has Rooms 2-12."
+        "why": "East to (5, 5), south down column 5 onto the south arrow (5, 8) (3 steps) and one more press through it: Room 11's mouth (5, 1). Proven on console B (testing-7). The scripted walks stand in for routes until PokemonSimulation has Rooms 2-12."
       },
       {
         "id": "to_lax_incense",
@@ -142,7 +137,7 @@
           "steps": [
             {
               "direction": "north",
-              "tiles": 3,
+              "tiles": 4,
               "warp": true,
               "warp_settle_ms": 2500
             }
@@ -158,7 +153,7 @@
           ],
           "facing": "north"
         },
-        "why": "Back up onto the mouth (5, 1): Room 1's south arrow (5, 8) (Room 11 warp 0 to Room 1 warp 3)."
+        "why": "Up onto the mouth (5, 1) (3 steps) and one more press through it: Room 1's south arrow (5, 8) (Room 11 warp 0 to Room 1 warp 3). Console B testing-7 walked only 3 and stayed in Room 11."
       },
       {
         "id": "to_room2_again",
@@ -167,12 +162,16 @@
         "args": {
           "steps": [
             {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
               "direction": "north",
               "tiles": 3
             },
             {
               "direction": "east",
-              "tiles": 4,
+              "tiles": 1,
               "warp": true,
               "warp_settle_ms": 2500
             }
@@ -188,7 +187,7 @@
           ],
           "facing": "east"
         },
-        "why": "North to (5, 5), east onto the arrow (8, 5) and through it: Room 2 again."
+        "why": "East along row 8 to (8, 8), north up column 8 onto the arrow (8, 5), one press east through it: Room 2's west arrow (2, 5). Keeps off the Hiker's wander box (4..6, 3..5) and the rock at (7, 7) (pret Room 1 map.json, layout collision)."
       },
       {
         "id": "to_room3",
@@ -202,7 +201,7 @@
             },
             {
               "direction": "north",
-              "tiles": 4,
+              "tiles": 5,
               "warp": true,
               "warp_settle_ms": 2500
             }
@@ -218,7 +217,7 @@
           ],
           "facing": "north"
         },
-        "why": "East to (5, 5), north up column 5 onto the mouth (5, 1): Room 3's south arrow (5, 8) (Room 2 warp 0 to Room 3 warp 2)."
+        "why": "East to (5, 5), north up column 5 onto the mouth (5, 1) (4 steps) and one more press through it: Room 3's south arrow (5, 8) (Room 2 warp 0 to Room 3 warp 2)."
       },
       {
         "id": "to_room4",
@@ -258,7 +257,7 @@
             },
             {
               "direction": "north",
-              "tiles": 1,
+              "tiles": 2,
               "warp": true,
               "warp_settle_ms": 2500
             }
@@ -274,7 +273,7 @@
           ],
           "facing": "north"
         },
-        "why": "Off Room 4's mouth and back on it: Room 12's arrow (5, 8) (Room 4 warp 0 to Room 12 warp 0)."
+        "why": "Off Room 4's mouth, back onto it and one more press north through it: Room 12's arrow (5, 8) (Room 4 warp 0 to Room 12 warp 0)."
       },
       {
         "id": "to_sea_incense",
@@ -352,6 +351,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Collects nothing alive: the incenses for Gen 3 baby eggs (Wynaut, Azurill). Needs the Rainbow Pass, Fly, Surf and an Escape Rope. Inside the cave the walks are scripted until PokemonSimulation has Rooms 2-12 (dayfine/PokemonSimulation#141)."
+    "notes": "Collects nothing alive: the incenses for Gen 3 baby eggs (Wynaut, Azurill). Needs the Rainbow Pass, Fly (to Five Island), Surf and an Escape Rope. Inside the cave the walks are scripted and dead-reckoned until PokemonSimulation has Rooms 2-12 (dayfine/PokemonSimulation#141): an arrow warps on the press after the step onto it."
   }
 }
