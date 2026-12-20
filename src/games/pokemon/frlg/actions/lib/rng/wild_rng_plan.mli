@@ -119,6 +119,11 @@ val default_seeds_for_model : ?version:string -> string -> string
 val version_of_options : Run_options.t -> string
 (** ["leafgreen"] when [--options game=leafgreen], else ["firered"]. *)
 
+val seeds_or_default :
+  options:Run_options.t -> string -> string option -> string
+(** The plan's [seeds], or the frame model's table for the run's game
+    ({!default_seeds_for_model}, {!version_of_options}). *)
+
 val default_frame_model : string
 (** Default frame model (["mgba"]) when ["frame_model"] is omitted. *)
 
