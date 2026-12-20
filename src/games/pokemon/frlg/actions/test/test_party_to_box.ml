@@ -242,11 +242,9 @@ let names =
           "src/games/pokemon/frlg/assets/species_names_eng.txt"))
 
 let stage_slot species stage =
-  match
-    Deposit_target.choices names [] species (Deposit_target.Stage stage)
-  with
-  | Ok [ c ] -> c.slot
-  | _ -> assert_failure ("one slot for " ^ stage)
+  match Deposit_target.choice names species (Deposit_target.Stage stage) with
+  | Ok c -> c.slot
+  | Error _ -> assert_failure ("no slot for " ^ stage)
 
 let alakazam : P.slot = { box = 10; pos = 4 }
 

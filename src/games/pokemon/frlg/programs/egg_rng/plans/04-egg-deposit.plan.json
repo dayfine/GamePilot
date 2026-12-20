@@ -55,7 +55,7 @@
         "action": "pc_deposit",
         "args": {
           "species": ["wartortle"],
-          "to": "living_dex_if_free"
+          "to": "living_dex"
         },
         "why": "The shiny Wartortle to its living-dex slot."
       },

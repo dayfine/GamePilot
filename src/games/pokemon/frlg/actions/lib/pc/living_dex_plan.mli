@@ -45,10 +45,13 @@ val species_dex : Frlg_text.Species_names.t -> string -> int option
 
 val plan :
   species_order:Frlg_text.Species_names.t ->
+  trades:(string * string) list ->
   Box_census_steps.entry list ->
   (move list, string * string) result
 (** Plans the full sequence of empty-target moves for all boxed Pokémon in the
-    census. Returns [Error ("no_room", msg)] when holding Boxes 1-2 exceed 60
+    census. A shiny in the slot of what its trade evolution makes ([trades]:
+    [(from, into)], e.g. a Kadabra in Alakazam's, waiting for the trade) stays
+    there. Returns [Error ("no_room", msg)] when holding Boxes 1-2 exceed 60
     Pokémon or Boxes 4 and 3 have no free slot to break a cycle. *)
 
 val apply_moves :

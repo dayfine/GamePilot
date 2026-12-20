@@ -42,7 +42,7 @@
         "action": "pc_deposit",
         "args": {
           "species": ["pichu"],
-          "to": "living_dex_if_free"
+          "to": "living_dex"
         },
         "why": "The hatched shiny Pichu to its living-dex slot."
       },

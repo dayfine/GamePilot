@@ -12,11 +12,9 @@ type t =
   | Box of int
       (** [{"box": 4}]: the box's first empty slots, by the PC's own deposit
           ({!Pc_deposit_steps.start_targets}); fails when it is full. *)
-  | Living_dex  (** ["living_dex"]: the slot of the member's species. *)
-  | Living_dex_if_free
-      (** ["living_dex_if_free"]: the first empty of the species' slot and its
-          later stages' ({!Living_dex_evolutions.later_stages}; Larvitar #2 in
-          Pupitar's, to evolve later); else the PC's own deposit. *)
+  | Living_dex
+      (** ["living_dex"]: the slot of the member's species; a held one fails, no
+          other box is tried. *)
   | Stage of string
       (** ["living_dex_stage"] under [--options stage] (Dex Collection's copy
           meant for a later stage, {!Evolve_catch.stage_declared}): exactly that
@@ -40,33 +38,22 @@ type choice = {
 }
 (** One slot a deposit may use. *)
 
-val choices :
+val choice :
   Frlg_text.Species_names.t ->
-  Living_dex_evolutions.t ->
   string ->
   t ->
-  (choice list, Pokemon_engine.Failure.cause) result
-(** The slots for a member of this species, to try in order: the named slot; the
-    species' living-dex slot; for [living_dex_if_free], that slot then each
-    later stage's that has one; for [Stage], that stage's slot alone.
-    [no_living_dex_slot] (repeats) when there is none (Mew); [box_deposit] for
-    [Box], whose slot the game picks. *)
+  (choice, Pokemon_engine.Failure.cause) result
+(** The one slot for a member of this species: the named slot, the species'
+    living-dex slot, or for [Stage] that stage's. [no_living_dex_slot] (repeats)
+    when there is none (Mew); [box_deposit] for [Box], whose slot the game
+    picks. *)
 
 val no_slot : string -> Pokemon_engine.Failure.cause
 (** [no_living_dex_slot] (repeats): the species has no slot to store in. *)
 
 val choice_text : choice -> string
-(** ["Box 9 pos 14"] or ["pupitar's living-dex slot Box 6 pos 29"]: for logs. *)
-
-val fallback :
-  t ->
-  Pc_deposit_steps.target list ->
-  Pokemon_engine.Failure.cause ->
-  Pc_deposit_steps.target list option
-(** For [living_dex_if_free] whose slot did not take the member
-    ({!Party_to_box.run}'s failure), the member to store next: in the next
-    {!choices} slot, else by the PC's own deposit; [None] for any other target
-    or failure. *)
+(** ["Box 9 pos 14"] or ["alakazam's living-dex slot Box 10 pos 5"]: for logs.
+*)
 
 val suffix : t option -> string
 (** [""], [", to Box 9 pos 14"], [", to Box 4's first empty slot"] or
