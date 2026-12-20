@@ -2,8 +2,8 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "29-seafoam-b2f-boulders",
-    "title": "From Seafoam Islands B2F where 28 dropped: both B2F Strength boulders pushed into their holes, dropped to B3F with its current stopped, saved",
+    "id": "13-seafoam-b2f-boulders",
+    "title": "From Seafoam Islands B2F where 12 dropped: both B2F Strength boulders pushed into their holes, dropped to B3F with its current stopped, saved",
     "start": {"map": "SeafoamIslands_B2F", "tiles": [[22, 7]], "facing": "south"},
     "events": [
       {
@@ -11,7 +11,7 @@
         "kind": "route",
         "action": "run",
         "args": {"target": {"map": "SeafoamIslands_B2F", "tiles": [[21, 8]], "facing": "east"}},
-        "why": "Round to the west of the boulder 28 brought down to (22, 8), facing it."
+        "why": "Round to the west of the boulder 12 brought down to (22, 8), facing it."
       },
       {
         "id": "push_west_in",
@@ -53,7 +53,7 @@
         "kind": "route",
         "action": "run",
         "args": {"target": {"map": "SeafoamIslands_B2F", "tiles": [[31, 8]], "facing": "west"}, "avoid_holes": false},
-        "why": "Down 1F's east hole to B1F (29, 8), west into B1F's east hole to B2F (29, 8), and round to the east of the boulder 28 brought down to (30, 8), facing it."
+        "why": "Down 1F's east hole to B1F (29, 8), west into B1F's east hole to B2F (29, 8), and round to the east of the boulder 12 brought down to (30, 8), facing it."
       },
       {
         "id": "push_east_in",
@@ -74,6 +74,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Catches nothing: the third floor of the Articuno trip (dayfine/GamePilot#593). Starts where 28-seafoam-b1f-boulders saves, on B2F below B1F's west hole, with a party member that knows Strength. Both boulders must fall before the player drops: a drop into B3F while its current runs carries the player off. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
+    "notes": "Catches nothing: the third floor of the Articuno trip (dayfine/GamePilot#593). Starts where 12-seafoam-b1f-boulders saves, on B2F below B1F's west hole, with a party member that knows Strength. Both boulders must fall before the player drops: a drop into B3F while its current runs carries the player off. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
   }
 }

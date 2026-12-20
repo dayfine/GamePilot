@@ -148,7 +148,9 @@ Tier 0) → squash merge**. A Tier 3 PR — a design doc (`docs/design/`), a PR 
 `gate/policy` change (`AGENTS.md`, `dev/review/`, `.agents/checks/`, `.github/workflows/`, or gate
 rule files), or a PR labeled `review:user` — waits for the user's review instead; once the user
 approves it (in chat or on GitHub), the main session adds the `user:approved` label and the gate
-merges it like any other at an APPROVED verdict. A Tier 2 PR that changes structure merges on its
+merges it like any other at an APPROVED verdict. A PR reworked twice whose body shows a console run of the
+change (frames and a low-res clip) and that carries the `console:tested` label is not held: it
+merges at an APPROVED verdict like a Tier 2 PR (user, 2026-12-20). A Tier 2 PR that changes structure merges on its
 APPROVED verdict like any other (user, 2026-11-24); the main session holds one now and then for
 the user to spot check.
 
