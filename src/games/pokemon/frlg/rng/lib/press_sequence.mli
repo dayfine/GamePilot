@@ -26,6 +26,9 @@ type t =
   | Gift_starter
       (** The ["gift_rng"] action's starter ball in Oak's lab
           (["gift_starter"]). *)
+  | Gift_egg
+      (** The ["gift_rng"] action's Water Labyrinth egg gentleman
+          (["gift_egg"]). *)
   | Static_talk
       (** The ["static_rng"] action's ["talk"] trigger: talking to the Pokémon
           from a Start menu hold (["static_talk"]). *)

@@ -36,8 +36,10 @@ type plan = {
 type game_steps = {
   claim_prize : unit -> bool;
       (** Hard-resets, executes the timed claim presses of the plan's dialog,
-          mashes B past the nickname, and settles back to the overworld. Returns
-          [true] if the claim sequence completed. *)
+          mashes B past the nickname, and settles back to the overworld; an egg
+          ({!Gift_dialog.is_egg}) is then hatched on the bike
+          ({!Egg_hatch_ride.water_labyrinth}). Returns [true] if the claim
+          sequence completed (and the egg hatched). *)
   shiny_at : int -> bool;
       (** Checks party slot [slot] (1-based) for the Summary shiny star. *)
   log : string -> unit;  (** Logs progress messages. *)

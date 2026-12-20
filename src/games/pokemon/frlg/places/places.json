@@ -134,6 +134,12 @@
       "stand": [8, 5],
       "facing": "south"
     },
+    "five_island_water_labyrinth_gentleman": {
+      "map": "FiveIsland_WaterLabyrinth",
+      "object": {"npc": "FiveIsland_WaterLabyrinth_EventScript_EggGentleman"},
+      "stand": [14, 12],
+      "facing": "north"
+    },
     "five_isle_meadow_grass": {
       "map": "FiveIsland_Meadow",
       "object": {"not_in_maps": "Five Isle Meadow's west grass on column 5, its second grass tile north from the path (x 2 to 5, y 8 to 12) in from Five Island, with grass on all four sides; out of grunt (17, 5)'s west line on row 5"},

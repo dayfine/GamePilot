@@ -13,7 +13,7 @@ let int = equal_to ~printer:string_of_int
 let bool = equal_to ~printer:string_of_bool
 let show_tile (x, y) = Printf.sprintf "(%d, %d)" x y
 let tile = equal_to ~printer:show_tile
-let hatch_legs = lazy (Egg_hatch_ride.legs ~max_steps:7000)
+let hatch_legs = lazy (Egg_hatch_ride.legs ~max_steps:7000 ())
 
 (* Each leg's end, from the man. *)
 let ends legs =
@@ -26,7 +26,7 @@ let ends legs =
           (man, []) legs))
 
 let suite =
-  "egg_hatch_ride"
+  "day_care"
   >::: [
          ( "the man to the lap is 14 steps" >:: fun _ ->
            assert_that (total Egg_hatch_ride.man_to_lap) (int 14) );
@@ -55,7 +55,41 @@ let suite =
              (List.map (fun (l : R.leg) -> l.to_wall) (Lazy.force hatch_legs))
              (each (bool true)) );
          ( "a step limit under the man's legs rides only those" >:: fun _ ->
-           assert_that (total (Egg_hatch_ride.legs ~max_steps:1)) (int 14) );
+           assert_that (total (Egg_hatch_ride.legs ~max_steps:1 ())) (int 14) );
        ]
 
-let () = run_test_tt_main suite
+(* The Water Labyrinth's course, from below the gentleman (14, 12), on its
+   island's land (x 11 to 17 on row 13; water at x 10, x 18 and (14, 14)). *)
+let below_gentleman = (14, 12)
+let labyrinth = Egg_hatch_ride.water_labyrinth
+
+let labyrinth_legs =
+  lazy
+    (Egg_hatch_ride.legs ~course:labyrinth
+       ~max_steps:Egg_hatch_ride.water_labyrinth_max_steps ())
+
+let labyrinth_suite =
+  "water_labyrinth"
+  >::: [
+         ( "below the gentleman to the lap ends at row 13's east end"
+         >:: fun _ ->
+           assert_that
+             (R.ends_at below_gentleman labyrinth.to_lap)
+             (tile (17, 13)) );
+         ( "a lap's first leg ends at row 13's west end" >:: fun _ ->
+           assert_that
+             (R.ends_at (17, 13) [ List.hd labyrinth.lap ])
+             (tile (11, 13)) );
+         ( "the ride passes a Togepi's 10 cycles of 255 steps" >:: fun _ ->
+           assert_that
+             (total (Lazy.force labyrinth_legs) >= 11 * 255)
+             (bool true) );
+         ( "every leg stays on row 13 once there" >:: fun _ ->
+           let start = R.ends_at below_gentleman labyrinth.to_lap in
+           assert_that
+             (R.ends_at start (Lazy.force labyrinth_legs |> List.tl |> List.tl)
+             |> snd)
+             (int 13) );
+       ]
+
+let () = run_test_tt_main ("egg_hatch_ride" >::: [ suite; labyrinth_suite ])

@@ -18,12 +18,33 @@ let man_to_lap = [ wall South 2; wall East row_16_east ]
 let lap_width = 19
 let lap = [ wall West lap_width; wall East lap_width ]
 let leg_steps = List.fold_left (fun n (l : R.leg) -> n + l.tiles) 0
-let lap_steps = leg_steps lap
 let default_max_steps = 7000
 
-let legs ~max_steps =
-  let laps = (max_steps - leg_steps man_to_lap + lap_steps - 1) / lap_steps in
-  man_to_lap @ List.concat (List.init (max 0 laps) (fun _ -> lap))
+type course = { to_lap : R.leg list; lap : R.leg list }
+
+let daycare = { to_lap = man_to_lap; lap }
+
+(* FiveIsland_WaterLabyrinth's island (pokefirered's layout, PokemonSimulation's
+   map): from below the gentleman (14, 12), south to row 13 (water at (14, 14)),
+   east to its end (17, 13) (water at x 18), then row 13 west to (11, 13)
+   (water at x 10) and back, wall to wall. Clear of Alize, who wanders x 8 to 10
+   and y 6 to 8 and sees one tile. *)
+let labyrinth_row_13 = 6
+
+let water_labyrinth =
+  {
+    to_lap = [ wall South 1; wall East 3 ];
+    lap = [ wall West labyrinth_row_13; wall East labyrinth_row_13 ];
+  }
+
+let water_labyrinth_max_steps = 3500
+
+let legs ?(course = daycare) ~max_steps () =
+  let lap_steps = leg_steps course.lap in
+  let laps =
+    (max_steps - leg_steps course.to_lap + lap_steps - 1) / lap_steps
+  in
+  course.to_lap @ List.concat (List.init (max 0 laps) (fun _ -> course.lap))
 
 (* FireRed's hatch starts with "Huh?" in the overworld box; the scene's own
    blue box then asks the nickname question (egg_hatch.c), read in light ink on
@@ -93,9 +114,7 @@ let ride_leg glyphs leg =
       submit (Daycare_route_presses.ride_hold_back_to_back leg);
       after_hold glyphs
 
-let lap_legs = List.length lap
-
-let log_lap ~log ~on_steps ~steps k =
+let log_lap ~log ~on_steps ~lap_legs ~steps k =
   if k mod lap_legs = 1 then (
     log
       (Printf.sprintf "Egg hatch: lap %d, %d steps ridden." (k / lap_legs) steps);
@@ -107,21 +126,21 @@ let log_hatch ~log steps =
 let log_none ~log steps =
   log (Printf.sprintf "Egg hatch: no hatch in %d steps." steps)
 
-let rec ride_from ~log ~on_steps glyphs k steps = function
+let rec ride_from ~log ~on_steps ~lap_legs glyphs k steps = function
   | [] ->
       log_none ~log steps;
       false
   | (leg : R.leg) :: rest ->
-      log_lap ~log ~on_steps ~steps k;
+      log_lap ~log ~on_steps ~lap_legs ~steps k;
       let steps = steps + leg.tiles in
       if ride_leg glyphs leg = Hatch then (
         log_hatch ~log steps;
         on_steps steps;
         true)
-      else ride_from ~log ~on_steps glyphs (k + 1) steps rest
+      else ride_from ~log ~on_steps ~lap_legs glyphs (k + 1) steps rest
 
-let ride_legs ~log ~on_steps glyphs legs =
-  ride_from ~log ~on_steps glyphs 0 0 legs
+let ride_legs ~log ~on_steps ~course glyphs legs =
+  ride_from ~log ~on_steps ~lap_legs:(List.length course.lap) glyphs 0 0 legs
 
 let ( let* ) = Result.bind
 let ( let+ ) x f = Result.map f x
@@ -135,7 +154,7 @@ let hatch_probes glyphs =
   in
   white @ blue
 
-let ride ~log ?(on_steps = ignore) ~max_steps () =
+let ride ~log ?(on_steps = ignore) ?(course = daycare) ~max_steps () =
   let glyphs = Text_data.glyphs () in
   match hatch_probes glyphs with
   | Error e ->
@@ -144,7 +163,8 @@ let ride ~log ?(on_steps = ignore) ~max_steps () =
   | Ok text_probes ->
       let hatched =
         Effects.with_probes (Frlg_readers.Dialog.probes @ text_probes)
-          (fun () -> ride_legs ~log ~on_steps glyphs (legs ~max_steps))
+          (fun () ->
+            ride_legs ~log ~on_steps ~course glyphs (legs ~course ~max_steps ()))
       in
       if hatched then (
         M.mash Wire.B mash_ms;

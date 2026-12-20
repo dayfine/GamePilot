@@ -18,6 +18,7 @@ type dialog = Gift_dialog.t =
   | Eevee_ball
   | Lapras_gift
   | Starter_ball
+  | Egg_gentleman
 [@@deriving show]
 
 type trigger = Static_encounter_presses.trigger =
@@ -42,6 +43,7 @@ type press_sequence = Frlg_rng.Press_sequence.t =
   | Gift_eevee
   | Gift_lapras
   | Gift_starter
+  | Gift_egg
   | Static_talk
   | Static_poke_flute
   | Static_walk_up
@@ -140,6 +142,21 @@ let presses_tests =
              is_command (a ~release:2000);
              is_command (a ~release:5800);
            ]) );
+    ( "egg gentleman: talk, five pages, then the A that closes the last"
+    >:: fun _ ->
+      assert_that
+        (dialog_presses Egg_gentleman 16000)
+        (elements_are
+           [
+             is_command (wait 2300);
+             is_command (a ~release:1300);
+             is_command (a ~release:1300);
+             is_command (a ~release:1300);
+             is_command (a ~release:1300);
+             is_command (a ~release:1300);
+             is_command (a ~release:2000);
+             is_command (a ~release:3800);
+           ]) );
     ( "starter ball: B mashed 7500 ms, past the nickname and the rival's pick"
     >:: fun _ ->
       assert_that
@@ -154,14 +171,22 @@ let lands_on_delay d =
       assert_that
         (timed_a_start (dialog_presses d ms))
         (equal_to ~printer:string_of_int ms))
-    [ 9000; 15000; 30000 ]
+    (List.filter
+       (fun ms ->
+         ms >= Gift_dialog.fixed_duration_ms d + Gift_dialog.min_wait_ms d)
+       [ 9000; 15000; 30000 ])
 
 let timeline_tests =
   [
     "every talk dialog's timed A starts at the in-game delay"
     >::: List.map lands_on_delay
            [
-             Dojo_ball; Fossil_scientist; Eevee_ball; Lapras_gift; Starter_ball;
+             Dojo_ball;
+             Fossil_scientist;
+             Eevee_ball;
+             Lapras_gift;
+             Starter_ball;
+             Egg_gentleman;
            ];
     ( "the Game Corner's timed A keeps the fork's 1000 ms past it" >:: fun _ ->
       assert_that
@@ -181,6 +206,7 @@ let timeline_tests =
           Eevee_ball;
           Lapras_gift;
           Starter_ball;
+          Egg_gentleman;
         ] );
   ]
 
@@ -225,6 +251,14 @@ let gift_targets_tests =
       assert_that
         (List.map Gift_targets.find [ "bulbasaur"; "squirtle"; "charmander" ])
         (each (is_some_and (is_gift ~how:(Dialog Starter_ball)))) );
+    ( "togepi is the egg gentleman's, an egg" >:: fun _ ->
+      assert_that
+        (Gift_targets.find "togepi")
+        (is_some_and (is_gift ~how:(Dialog Egg_gentleman)));
+      assert_that
+        (List.filter Gift_dialog.is_egg
+           (List.map Gift_targets.dialog Gift_targets.all))
+        (elements_are [ equal_to ~printer:show_dialog Egg_gentleman ]) );
     ( "omanyte is the fossil scientist's gift" >:: fun _ ->
       assert_that
         (Gift_targets.find "omanyte")
@@ -317,6 +351,10 @@ let press_sequence_tests =
       assert_that
         (Gift_dialog.press_sequence Starter_ball)
         (is_sequence Gift_starter) );
+    ( "the egg gentleman learns its own offset" >:: fun _ ->
+      assert_that
+        (Gift_dialog.press_sequence Egg_gentleman)
+        (is_sequence Gift_egg) );
   ]
 
 let () =

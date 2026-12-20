@@ -178,12 +178,31 @@ let dialog_presses ~dialog ~prize_row t =
 let blind_presses ~prize_row t =
   dialog_presses ~dialog:Gift_dialog.Prize_counter ~prize_row t
 
+(* The fork's MINUS press, 200 ms then 800 ms, as Egg_held_phase_steps': on
+   the Bicycle registered on SELECT. *)
+let bike_on = [ M.hold ~hold_ms:200 ~cooldown_ms:800 Wire.Select ]
+
+(* An egg (the Water Labyrinth's) is hatched below the gentleman before its
+   Summary can show a star: no hatch (no egg given, as when the lead's
+   friendship is under 255) fails the claim. *)
+let hatch_egg ~log =
+  ignore (Effects.submit bike_on : Wire.batch_done);
+  let hatched =
+    Egg_hatch_ride.ride ~log ~course:Egg_hatch_ride.water_labyrinth
+      ~max_steps:Egg_hatch_ride.water_labyrinth_max_steps ()
+  in
+  if not hatched then
+    log
+      "Gift RNG: no egg hatched; the gentleman gives it only when the party's \
+       lead is at friendship 255.";
+  hatched
+
 let execute_claim ~log ~reset_mode (plan : plan) timings =
   Rng_reset.reset_and_submit ~log reset_mode
     (dialog_presses ~dialog:plan.dialog ~prize_row:plan.prize_row timings);
   M.mash Wire.B (Gift_dialog.mash_ms plan.dialog);
   M.settle_back ~label:"gift rng prize" ~log;
-  true
+  if Gift_dialog.is_egg plan.dialog then hatch_egg ~log else true
 
 let attempt_label ~attempt ~total =
   Printf.sprintf "Gift RNG (attempt %d/%d)" !attempt total

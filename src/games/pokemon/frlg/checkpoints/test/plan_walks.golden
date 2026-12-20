@@ -769,6 +769,13 @@ dugtrio.outside: ok, on VermilionCity (15, 7) south
 to_spot: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch (wild_rng) declares no single-tile end
 outside: ok, on Route4 (12, 6) south
+== dex_collection/plans/110-togepi.plan.json
+togepi.off_aide_row: ok, on VermilionCity (15, 8) south
+togepi.east_on_row_8: ok, on VermilionCity (24, 8) east
+togepi.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+togepi.to_west_shore: ok, on FiveIsland (8, 10) west
+to_gentleman: ok, on FiveIsland_WaterLabyrinth (14, 12) north
+to_center: not walked: no start pose: claim (gift_rng) declares no single-tile end
 == dex_collection/plans/12-super-rod.plan.json
 to_brother: ok (no trainer on the sim), on Route12_FishingHouse (4, 5) north
 out_of_house: ok, on Route12 (12, 87) south
@@ -1531,4 +1538,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1286 route events: 1133 ok, 29 failed, 124 not walked
+== 1292 route events: 1138 ok, 29 failed, 125 not walked
