@@ -2882,7 +2882,11 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/55-porygon.plan.json
-frlg 55-porygon from anywhere outdoors: 6 game_action, 3 route
+frlg 55-porygon from anywhere outdoors: 8 game_action, 5 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_coins_clerk: [run] route to CeladonCity_GameCorner (6, 4) north
+buy_coins: [buy_coins] game_action {"up_to":9999} skip_if coins_at_least:9999
+out_of_game_corner: [run] route to CeladonCity (39, 21) south
 porygon.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 porygon.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 porygon.save_before: [save_game] game_action {}

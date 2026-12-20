@@ -708,3 +708,8 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_coin_top_up)
+ (modules test_coin_top_up)
+ (libraries ounit2 matchers gamepilot.pokemon_engine gamepilot.frlg_actions))

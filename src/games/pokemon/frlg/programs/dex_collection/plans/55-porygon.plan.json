@@ -3,11 +3,60 @@
   "game": "frlg",
   "checkpoint": {
     "id": "55-porygon",
-    "title": "From anywhere outdoors: Porygon prize at Celadon Game Corner (9999 coins, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited",
+    "title": "From anywhere outdoors: Porygon prize at Celadon Game Corner (9999 coins bought, the last 50 after slot spins; FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited",
     "start": {
       "anywhere": "outdoors"
     },
     "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeladonCity"
+        },
+        "skip_if": [
+          "on_map:CeladonCity"
+        ],
+        "declared_after": {
+          "place": "celadon_center_outside"
+        },
+        "why": "Fly to Celadon City."
+      },
+      {
+        "id": "to_coins_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_game_corner_coins_clerk"
+          }
+        },
+        "why": "Into the Game Corner, facing the coins clerk."
+      },
+      {
+        "id": "buy_coins",
+        "kind": "game_action",
+        "action": "buy_coins",
+        "args": {
+          "up_to": 9999
+        },
+        "skip_if": [
+          "coins_at_least:9999"
+        ],
+        "why": "Porygon costs 9,999 coins: the clerk's 50s up to 9,950 (¥1,000 each), then 1-coin slot spins at the machine below him down to 9,949 and one more 50."
+      },
+      {
+        "id": "out_of_game_corner",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_prize_room_outside"
+          }
+        },
+        "why": "Outdoors at the prize room's door: the prize step's Fly is skipped in Celadon City."
+      },
       {
         "id": "porygon",
         "fragment": "gift_rng_prize",
