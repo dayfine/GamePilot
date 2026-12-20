@@ -72,41 +72,54 @@ let ending_text = function
   | Runner.Hard_stop why -> "hard(" ^ why ^ ")"
   | Runner.Stopped -> "stopped"
 
-let status_text (st : S.t) =
-  List.map
-    (fun (s : S.entry_state) ->
-      Printf.sprintf "%s=%s/%d" s.id
-        (match s.status with
-        | S.Pending -> "pending"
-        | S.Following i -> "following" ^ string_of_int i
-        | S.Passed -> "passed"
-        | S.Spent -> "spent")
-        s.tries)
-    st.entries
-  |> String.concat " "
+let entry_text (s : S.entry_state) =
+  Printf.sprintf "%s/%d"
+    (match s.status with
+    | S.Pending -> "pending"
+    | S.Following i -> "following" ^ string_of_int i
+    | S.Passed -> "passed"
+    | S.Spent -> "spent")
+    s.tries
 
-let run_text script () =
+(* What one queue run left: how it ended, the checkpoints it ran in order, and
+   its final progress. *)
+type outcome = { ending : Runner.ending; trace : string list; final : S.t }
+
+let run_outcome script =
   let steps, log, _ = fake script in
-  let st, ending = Runner.run steps queue (S.init ~run_id:"r" queue) in
-  Printf.sprintf "%s | %s | %s" (ending_text ending)
-    (String.concat "," (List.rev !log))
-    (status_text st)
+  let final, ending = Runner.run steps queue (S.init ~run_id:"r" queue) in
+  { ending; trace = List.rev !log; final }
 
 let miss = S.Miss
 let hard = S.Hard "exit 1: walk: blocked"
 
 (* Stops on a hard failure of b, then resumes from the progress saved (read
    back from its JSON) with b passing. *)
-let resume_text () =
+let resume_outcome () =
   let steps, _, saved = fake [ ("c-a", [ miss ]); ("c-b", [ miss; hard ]) ] in
   let _ = Runner.run steps queue (S.init ~run_id:"r" queue) in
   let saved = Option.get !saved in
   let back = Result.get_ok (S.of_json (S.to_json saved)) in
   let steps2, log2, _ = fake [ ("c-a", [ miss ]) ] in
-  let st, ending = Runner.run steps2 queue back in
-  Printf.sprintf "%s | %s | %s" (ending_text ending)
-    (String.concat "," (List.rev !log2))
-    (status_text st)
+  let final, ending = Runner.run steps2 queue back in
+  { ending; trace = List.rev !log2; final }
+
+(* One case per fact of a scenario: how it ended, the checkpoints run, and each
+   entry's status as [status/tries]. *)
+let scenario name outcome ~ending ~trace ~statuses =
+  let entry id () =
+    let o = outcome () in
+    entry_text
+      (List.find (fun (s : S.entry_state) -> s.id = id) o.final.S.entries)
+  in
+  case (name ^ ": ending") (fun () -> ending_text (outcome ()).ending) ending
+  :: case
+       (name ^ ": checkpoints run")
+       (fun () -> String.concat "," (outcome ()).trace)
+       trace
+  :: List.map
+       (fun (id, status) -> case (name ^ ": " ^ id) (entry id) status)
+       statuses
 
 let classify_text exit endings () =
   match S.classify ~miss_reasons:[ "wild_rng_not_shiny" ] ~exit ~endings with
@@ -116,7 +129,7 @@ let classify_text exit endings () =
   | S.Stop_asked -> "stop"
 
 let () =
-  Table_test.run "program_queue"
+  let cases =
     [
       case "example decodes with merged options" example_text
         "egg-squirtle:4:2:luxury-ball voltorb:2:0:ultra-ball \
@@ -146,21 +159,31 @@ let () =
            [ "catch: wild_rng_not_shiny"; "fly: fly_unavailable" ])
         "hard: exit 1: fly: fly_unavailable";
       case "classify hard without endings" (classify_text 2 []) "hard: exit 2";
-      case "all pass: follow-ups after the egg" (run_text [])
-        "done | egg,deposit,out,c-a,c-b | egg=passed/1 a=passed/1 b=passed/1";
-      case "round-robin: a spends 2x2, b passes in round 2"
-        (run_text [ ("c-a", [ miss ]); ("c-b", [ miss; miss; S.Pass ]) ])
-        "done | egg,deposit,out,c-a,c-a,c-b,c-b,c-a,c-a,c-b | egg=passed/1 \
-         a=spent/4 b=passed/3";
-      case "hard failure stops; later entries untouched"
-        (run_text [ ("c-a", [ miss; hard ]) ])
-        "hard(a: exit 1: walk: blocked) | egg,deposit,out,c-a,c-a | \
-         egg=passed/1 a=pending/1 b=pending/0";
-      case "failed follow-up stops at that follow-up"
-        (run_text [ ("out", [ hard ]) ])
-        "hard(egg on_pass 2: exit 1: walk: blocked) | egg,deposit,out | \
-         egg=following1/1 a=pending/0 b=pending/0";
-      case "resume keeps the tries and the round" resume_text
-        "done | c-b,c-a,c-a | egg=passed/1 a=spent/4 b=passed/2";
-    ];
+    ]
+    @ scenario "all pass: follow-ups after the egg"
+        (fun () -> run_outcome [])
+        ~ending:"done" ~trace:"egg,deposit,out,c-a,c-b"
+        ~statuses:[ ("egg", "passed/1"); ("a", "passed/1"); ("b", "passed/1") ]
+    @ scenario "round-robin: a spends 2x2, b passes in round 2"
+        (fun () ->
+          run_outcome [ ("c-a", [ miss ]); ("c-b", [ miss; miss; S.Pass ]) ])
+        ~ending:"done" ~trace:"egg,deposit,out,c-a,c-a,c-b,c-b,c-a,c-a,c-b"
+        ~statuses:[ ("egg", "passed/1"); ("a", "spent/4"); ("b", "passed/3") ]
+    @ scenario "hard failure stops; later entries untouched"
+        (fun () -> run_outcome [ ("c-a", [ miss; hard ]) ])
+        ~ending:"hard(a: exit 1: walk: blocked)"
+        ~trace:"egg,deposit,out,c-a,c-a"
+        ~statuses:
+          [ ("egg", "passed/1"); ("a", "pending/1"); ("b", "pending/0") ]
+    @ scenario "failed follow-up stops at that follow-up"
+        (fun () -> run_outcome [ ("out", [ hard ]) ])
+        ~ending:"hard(egg on_pass 2: exit 1: walk: blocked)"
+        ~trace:"egg,deposit,out"
+        ~statuses:
+          [ ("egg", "following1/1"); ("a", "pending/0"); ("b", "pending/0") ]
+    @ scenario "resume keeps the tries and the round" resume_outcome
+        ~ending:"done" ~trace:"c-b,c-a,c-a"
+        ~statuses:[ ("egg", "passed/1"); ("a", "spent/4"); ("b", "passed/2") ]
+  in
+  Table_test.run "program_queue" cases;
   Table_test.finish ()
