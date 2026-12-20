@@ -39,6 +39,6 @@ let () =
   check "json round trip" (E.of_json (E.to_json squirtle) = Ok squirtle);
   check "beside the calibration file"
     (E.path_beside (Some "/x/frlg/switch_rng_calibration.json")
-    = "/x/frlg/egg_held_commit.json");
+    = Filename.concat "/x/frlg" "egg_held_commit.json");
   check "describe" (E.describe pichu = "pichu held 2EC0 advance 599 (verified)");
   print_endline "egg_held_commit: ok"
