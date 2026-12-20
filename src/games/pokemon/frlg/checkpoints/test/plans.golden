@@ -58,6 +58,14 @@ retries 0
 postconditions:
 position PalletTown_PlayersHouse_2F (6, 6) north
 no repeat
+== autostory/plans/01.02b-sid-finder.plan.json
+frlg 01.02b-sid-finder from PalletTown_PlayersHouse_2F (6, 6) north: 2 game_action
+new_game_over_save: [new_game_over_save] game_action {} skip_if option:sid_finder!=true
+sid_finder: [sid_finder] game_action {"target_advances":3001,"candidates":5,"record_ids":true} => PalletTown_PlayersHouse_2F (6, 6) north skip_if option:sid_finder!=true
+retries 0
+postconditions:
+position PalletTown_PlayersHouse_2F (6, 6) north
+no repeat
 == autostory/plans/01.03-bedroom-to-pallet.plan.json
 frlg 01.03-bedroom-to-pallet from PalletTown_PlayersHouse_2F (6, 6) north: 1 route
 front_door: [walk] route to PalletTown (6, 8)
@@ -81,9 +89,18 @@ retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north
 no repeat
+== autostory/plans/01.05b-starter-rng.plan.json
+frlg 01.05b-starter-rng from PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north: 2 game_action
+starter_rng: [gift_rng] game_action {"species":"squirtle","species_option":"starter","attempts":40,"min_seed_ms":31500} skip_if option:starter_rng!=true time_limit_s 3600
+leave_starter_summary: [leave_gift_summary] game_action {} => PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north skip_if option:starter_rng!=true
+retries 0
+postconditions:
+position PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north
+no repeat
 == autostory/plans/01.06-squirtle-and-rival.plan.json
-frlg 01.06-squirtle-and-rival from PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north: 1 game_action, 1 route, 1 step, 1 battle
-choose_starter: [choose_starter] game_action {"step":"pick"}
+frlg 01.06-squirtle-and-rival from PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north: 2 game_action, 1 route, 1 step, 1 battle
+choose_starter: [choose_starter] game_action {"step":"pick"} skip_if option:starter_rng=true
+clear_rival: [choose_starter] game_action {"step":"clear"} skip_if option:starter_rng!=true
 above_rival_trigger: [walk] route to PalletTown_ProfessorOaksLab (7, 7) south
 rival_trigger: step south
 rival_battle: battle (may lose) => PalletTown_ProfessorOaksLab (7, 8) south
