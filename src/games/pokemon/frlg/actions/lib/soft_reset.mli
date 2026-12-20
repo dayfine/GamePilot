@@ -5,7 +5,7 @@
     save state. Ported from the fork's soft reset (PokemonFRLG_Navigation.cpp)
     with its timings (PokemonFRLG_Settings.cpp), then the settle of its save
     launch (AutoStory/PokemonFRLG_AutoStoryLaunch.cpp), without its random waits
-    (they spread an RNG program's frames; the story needs none). *)
+    (an RNG program's). GamePilot's own: {!to_new_game}, to NEW GAME. *)
 
 val combo_hold_ms : int
 (** A + B + SELECT + START held 360 ms... *)
@@ -25,6 +25,9 @@ val title_wait_ms : int
 val menu_settle_ms : int
 (** 500 ms for the load menu's animation before CONTINUE. *)
 
+val pick_new_game : unit -> unit
+(** On the settled load menu: Down to NEW GAME and A, each with its release. *)
+
 val enter_game_wait_ms : int
 (** 3 s for the black screen after CONTINUE to come and go. *)
 
@@ -39,6 +42,11 @@ val attempt : log:(string -> unit) -> unit -> unit
 
 val probes : Wire.probe_spec list
 (** The load menu's, the screen facts', the Start menu's and the YES/NO's. *)
+
+val to_new_game : log:(string -> unit) -> unit -> unit
+(** One reset to the load menu, then Down and A on NEW GAME: a new game over the
+    save, keeping its options. GamePilot's own (the fork's soft reset always
+    CONTINUEs). Raises as {!attempt}. Needs {!probes} subscribed. *)
 
 val return_to_save :
   log:(string -> unit) -> unit -> (unit, Pokemon_engine.Failure.cause) result

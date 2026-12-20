@@ -275,20 +275,6 @@ let slots t =
   R.Encounters_database.slots db ~kind ~location:t.location
   |> Option.to_result ~none:("no " ^ kind ^ " slots for " ^ t.location)
 
-let parity_csf_offset ~ingame_offset (m : R.Rng_timings.frame_model) =
-  if m.ingame_advances_per_frame > 1.0 then float_of_int (ingame_offset land 1)
-  else 0.0
-
-let calibrated_model ~boot_offset_ms ~ingame_offset ?csf_offset
-    (m : R.Rng_timings.frame_model) =
-  let csf_offset =
-    Option.value csf_offset ~default:(parity_csf_offset ~ingame_offset m)
-  in
-  let fixed_seed_offset_ms = m.fixed_seed_offset_ms + boot_offset_ms in
-  let ingame_offset = float_of_int ingame_offset -. csf_offset in
-  ( { m with fixed_seed_offset_ms },
-    { R.Rng_timings.no_calibrations with csf_offset; ingame_offset } )
-
 let no_target t =
   Printf.sprintf "no shiny %s in %s at advances %d..%d" t.species t.seeds
     t.min_advance t.max_advance
@@ -301,7 +287,7 @@ let target ?(exclude_targets = []) ?advance_parity ?csf_offset t =
     |> Option.to_result ~none:("unknown frame_model " ^ t.frame_model)
   in
   let m, calibrations =
-    calibrated_model ~boot_offset_ms:t.boot_offset_ms
+    Frame_model_calibration.calibrated_model ~boot_offset_ms:t.boot_offset_ms
       ~ingame_offset:t.ingame_offset ?csf_offset raw
   in
   R.Wild_target.find ~calibrations ~exclude_targets ~min_delay_ms:t.min_seed_ms
