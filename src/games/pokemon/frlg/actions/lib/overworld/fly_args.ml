@@ -36,14 +36,35 @@ let decode args =
   let* name = Json_field.string ~where "town" args in
   Result.map (fun town -> { town; slot }) (town_named name)
 
-let unset =
-  Pokemon_engine.Failure.cause ~repeats:true "fly_slot_unset"
-    "no slot flies: pass --options fly_slot=N, N the party slot (from 1) of \
-     the member that knows Fly"
+type game_steps = {
+  read_party_moves :
+    unit -> (Room_policy.member list, Pokemon_engine.Failure.cause) result;
+}
 
-let slot options request =
+let fly_move = "FLY"
+
+let no_member_knows =
+  Pokemon_engine.Failure.cause ~repeats:true "fly_slot_unset"
+    "no party member knows Fly (moves read once, no fly_slot option and no \
+     plan slot): teach one Fly or pass --options fly_slot=N"
+
+let knows_fly (m : Room_policy.member) =
+  Option.fold ~none:false ~some:(List.mem fly_move) m.moves
+
+let party_slot steps =
+  Result.bind (steps.read_party_moves ()) (fun members ->
+      match List.find_opt knows_fly members with
+      | Some m -> Ok m.slot
+      | None -> Error no_member_knows)
+
+let run_slot steps options =
+  match Run_options.int options option_key with
+  | Some slot -> Ok slot
+  | None -> party_slot steps
+
+let slot steps options request =
   match request.slot with
   | Some slot -> Ok slot
-  | None -> Option.to_result ~none:unset (Run_options.int options option_key)
+  | None -> run_slot steps options
 
 let plan request ~slot = { Fly.town = request.town; slot; from_cell = None }

@@ -280,16 +280,13 @@ let with_stashed_reading ~log ~species ~reading (steps : Wild_rng.game_steps) =
   in
   { steps with policy_catch = Option.map pc steps.policy_catch }
 
-let fly_slot_unset =
-  Pokemon_engine.Failure.cause ~repeats:true "fly_slot_unset"
-    "the roamer's search flies to Celadon City: pass --options fly_slot=N"
-
-let config ~options args =
-  let fly_slot = Run_options.int options Fly_args.option_key in
-  match (fly_slot, Roamer_repel.of_args args) with
-  | _, Error e -> Error (Pokemon_engine.Failure.cause "bad_args" e)
-  | None, _ -> Error fly_slot_unset
-  | Some fly_slot, Ok repels -> Ok { fly_slot; repels; roamer_route = None }
+let config ~fly ~options args =
+  match Roamer_repel.of_args args with
+  | Error e -> Error (Pokemon_engine.Failure.cause "bad_args" e)
+  | Ok repels ->
+      Result.map
+        (fun fly_slot -> { fly_slot; repels; roamer_route = None })
+        (Fly_args.run_slot fly options)
 
 let live_calibrated_game_steps ~log ?reset_mode ?persistence config
     (plan : Static_rng.plan) target =

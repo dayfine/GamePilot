@@ -15,7 +15,11 @@ let walks t (from : Pokemon_engine.Pose.observed) target =
 
 let fly_to t (town : Fly_towns.town) =
   let request : Fly_args.request = { town; slot = None } in
-  Result.bind (Fly_args.slot t.config.program_options request) (fun slot ->
+  Result.bind
+    (Fly_args.slot
+       (Checkpoint_walks.checkpoint_fly_game_steps t)
+       t.config.program_options request)
+    (fun slot ->
       let plan = Fly_args.plan request ~slot in
       Fly.fly ~log:t.config.log plan |> lands t town.landing)
 
