@@ -53,8 +53,8 @@ let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared
 let fly_slot_option =
   opt "fly_slot"
     (Int_range (1, 6))
-    "party slot (from 1) of the member that flies; each Fly checks its menu \
-     lists FLY, and fails at once without the option"
+    "party slot (from 1) of the member that flies; without it the first member \
+     whose moves include FLY flies; each Fly checks its menu lists FLY"
 
 let sweeper_option =
   opt ~presence:(Default "blastoise") "sweeper" Text
