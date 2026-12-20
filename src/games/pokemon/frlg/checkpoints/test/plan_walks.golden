@@ -1318,6 +1318,12 @@ to_lady: not walked: no start pose: into_daycare (legs) was not walked
 to_center: ok, on FourIsland (18, 21) south
 to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
 to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
+== gift_rng/plans/00a-old-amber.plan.json
+east_of_museum_tree: ok, on PewterCity (31, 5) west
+below_amber_scientist: ok, on PewterCity_Museum_1F (21, 4) north
+out_back_door: ok, on PewterCity (25, 5) south
+== gift_rng/plans/00b-to-cinnabar-lab-mat.plan.json
+below_lab_door: ok, on CinnabarIsland (8, 10) north
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
@@ -1519,4 +1525,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1278 route events: 1123 ok, 31 failed, 124 not walked
+== 1282 route events: 1127 ok, 31 failed, 124 not walked

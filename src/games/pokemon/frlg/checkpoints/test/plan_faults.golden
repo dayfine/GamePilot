@@ -3620,6 +3620,21 @@ to_daycare_door: walk_into door-turn overshoot: 1 variants, 0 fail
 to_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (18, 21) east, not the target
 to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
 to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
+== gift_rng/plans/00a-old-amber.plan.json
+east_of_museum_tree: dropped turn tap: 3 variants, 0 fail
+below_amber_scientist: late warp fade: 1 variants, 0 fail
+below_amber_scientist: slow fade-in after every warp: 1 variants, 0 fail
+below_amber_scientist: warp no-op once: 1 variants, 0 fail
+below_amber_scientist: warp no-op: 1 variants, 0 fail
+below_amber_scientist: dropped turn tap: 1 variants, 0 fail
+out_back_door: late warp fade: 1 variants, 0 fail
+out_back_door: slow fade-in after every warp: 1 variants, 0 fail
+out_back_door: warp no-op once: 1 variants, 0 fail
+out_back_door: warp no-op: 1 variants, 0 fail
+out_back_door: dropped turn tap: 1 variants, 0 fail
+== gift_rng/plans/00b-to-cinnabar-lab-mat.plan.json
+below_lab_door: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on CinnabarIsland (8, 12) north, reckoned on CinnabarIsland (8, 10) north
+below_lab_door: walk_into door-turn overshoot: 1 variants, 0 fail
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: late warp fade: 1 variants, 0 fail
 to_coin_case_man: slow fade-in after every warp: 1 variants, 0 fail
@@ -4282,14 +4297,14 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 1854 variants, 147 fail, on 84 route events
 == wild battle, flash missed: 1854 variants, 1291 fail, on 207 route events
-== late warp fade: 479 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 479 variants, 0 fail, on 0 route events
-== warp no-op once: 644 variants, 41 fail, on 32 route events
-== warp no-op: 644 variants, 0 fail, on 0 route events
-== dropped turn tap: 2433 variants, 1116 fail, on 712 route events
+== late warp fade: 481 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 481 variants, 0 fail, on 0 route events
+== warp no-op once: 646 variants, 41 fail, on 32 route events
+== warp no-op: 646 variants, 0 fail, on 0 route events
+== dropped turn tap: 2440 variants, 1117 fail, on 713 route events
 == wild battle, flash seen late: 1131 variants, 145 fail, on 57 route events
 == wild battle seen after a hold to a wall: 344 variants, 74 fail, on 49 route events
 == map-seam optical-flow drop: 61 variants, 45 fail, on 43 route events
-== walk_into door-turn overshoot: 39 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 1012 variants, 31 fail, on 31 route events
+== walk_into door-turn overshoot: 40 variants, 22 fail, on 22 route events
+== unwatched trainer sightline: 1016 variants, 31 fail, on 31 route events
 == repel budget: 168 variants, 13 fail, on 13 route events
