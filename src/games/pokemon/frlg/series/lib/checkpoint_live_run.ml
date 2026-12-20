@@ -101,7 +101,9 @@ let console_run setup ~picture cp ~already_at_start log =
   let party = Console_session.start_party ~roster cp.before in
   let steps = Console_runs.before_run ~already_at_start in
   match
-    Console_session.before ~log ~picture ~home_tile:setup.home_tile
+    Console_session.before
+      ~new_game:(Console_session.starts_new_game cp.plan)
+      ~log ~picture ~home_tile:setup.home_tile
       ~frame_path:(start_frame_path setup cp)
       ~start_path:
         (Frlg_checkpoints.Start_check.start_file ~states:setup.states

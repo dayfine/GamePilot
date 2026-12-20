@@ -101,8 +101,8 @@ val target :
   (Frlg_rng.Gift_target.t, string) result
 (** Searches the seed table for the soonest shiny Method 1 static target in
     [plan.min_advance .. plan.max_advance], timed for [plan.trigger] with
-    {!Wild_rng_plan.calibrated_model}, skipping [exclude_targets] and advances
-    off [advance_parity]. *)
+    {!Frame_model_calibration}, skipping [exclude_targets] and advances off
+    [advance_parity]. *)
 
 val find_encounter :
   log:(string -> unit) ->

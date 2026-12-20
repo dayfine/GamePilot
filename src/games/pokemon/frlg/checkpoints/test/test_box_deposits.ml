@@ -39,6 +39,7 @@ type target = Frlg_actions.Deposit_target.t =
   | Box of int
   | Living_dex
   | Living_dex_if_free
+  | Stage of string
 [@@deriving show]
 
 type deposit = Box_deposits.deposit = {
