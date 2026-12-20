@@ -225,7 +225,10 @@ let static_rng t (_ : Pokemon_engine.Plan.event) args =
   let* plan = Static_rng.decode ~options ~fallback ~default_frame_model args in
   let* roamer =
     if Static_encounter_presses.roaming plan.trigger then
-      Result.map Option.some (Roamer_search.config ~options args)
+      Result.map Option.some
+        (Roamer_search.config
+           ~fly:(Checkpoint_walks.checkpoint_fly_game_steps t)
+           ~options args)
     else Ok None
   in
   let* plan, persistence =
@@ -236,16 +239,11 @@ let static_rng t (_ : Pokemon_engine.Plan.event) args =
   in
   Menu_input.run (run_static_rng t ?persistence ?roamer plan)
 
-let no_fly_slot =
-  Failure.cause ~repeats:true "fly_slot_unset"
-    "the roamer's search flies to Pallet Town: pass --options fly_slot=N"
-
 let roamer_catch t (_ : Pokemon_engine.Plan.event) args =
   let options = t.config.program_options in
   let* plan = Roamer_catch_plan.decode ~options args in
   let* fly_slot =
-    Option.to_result ~none:no_fly_slot
-      (Run_options.int options Fly_args.option_key)
+    Fly_args.run_slot (Checkpoint_walks.checkpoint_fly_game_steps t) options
   in
   let species = Capture_plan.target_name plan.capture.target in
   let steps =

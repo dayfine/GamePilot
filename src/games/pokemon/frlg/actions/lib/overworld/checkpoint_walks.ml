@@ -107,6 +107,15 @@ let party_for ~needs_moves t =
           Some party)
         (Trainer_attackers.read_with_kept ~log:t.config.log ~kept:t.kept_party)
 
+(* A Fly with no slot given finds its member in the party's moves, read as a
+   trainer walk reads them and kept the same way. *)
+let checkpoint_fly_game_steps t : Fly_args.game_steps =
+  {
+    read_party_moves =
+      (fun () ->
+        Result.map (Option.value ~default:[]) (party_for ~needs_moves:true t));
+  }
+
 let arrived t (ended : Route_walk.at) =
   t.at <- Some (Route_target.observed_of t.world ended.place ended.facing)
 
