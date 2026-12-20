@@ -20,6 +20,11 @@ val party_menu : Frlg_battle.Level_up_screens.context
 val classify : Effects.measurements -> Pokemon_battle.Level_up.look option
 (** {!Frlg_battle.Level_up_screens.classify} on {!party_menu}. *)
 
+val stray_item_menu : Effects.measurements -> bool
+(** The bag with an item's menu open over it, which a late A opens on RARE CANDY
+    after the stats window closed: the party menu's steps close it with B and
+    take it as {!Pokemon_battle.Level_up.Back}. *)
+
 val still_ms : int
 (** 1500 ms. *)
 
