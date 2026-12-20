@@ -70,9 +70,12 @@ let scenarios =
     ( "recording again replaces the console's entry, keeps another's",
       fun _ ->
         fresh ();
-        ignore (Trainer_ids.record ~console_id:"A" ~game:"firered" ~tid:1 ~sid:2);
-        ignore (Trainer_ids.record ~console_id:"B" ~game:"firered" ~tid:3 ~sid:4);
-        ignore (Trainer_ids.record ~console_id:"B" ~game:"firered" ~tid:5 ~sid:6);
+        ignore
+          (Trainer_ids.record ~console_id:"A" ~game:"firered" ~tid:1 ~sid:2);
+        ignore
+          (Trainer_ids.record ~console_id:"B" ~game:"firered" ~tid:3 ~sid:4);
+        ignore
+          (Trainer_ids.record ~console_id:"B" ~game:"firered" ~tid:5 ~sid:6);
         assert_that
           (ids_text (Trainer_ids.load ~console_id:"A" ()))
           (is_ids "tid 1 sid 2");
