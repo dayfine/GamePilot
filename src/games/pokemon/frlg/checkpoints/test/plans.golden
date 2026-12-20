@@ -3926,6 +3926,27 @@ retries 0
 postconditions:
 none
 no repeat
+== gift_rng/plans/00a-old-amber.plan.json
+frlg 00a-old-amber from anywhere outdoors: 3 game_action, 3 route
+fly_pewter: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if bag_has_item:old-amber:1,on_map:PewterCity
+east_of_museum_tree: [run] route to PewterCity (31, 5) west skip_if bag_has_item:old-amber:1
+cut_museum_tree: [cut_tree] game_action {"direction":"west"} => PewterCity (30, 5) west skip_if bag_has_item:old-amber:1
+below_amber_scientist: [run] route to PewterCity_Museum_1F (21, 4) north skip_if bag_has_item:old-amber:1
+amber_scientist: [talk_check] game_action {"expect":["secret with someone."]} => PewterCity_Museum_1F (21, 4) north skip_if bag_has_item:old-amber:1
+out_back_door: [run] route to PewterCity (25, 5) south skip_if bag_has_item:old-amber:1
+retries 0
+postconditions:
+item old-amber at least 1
+no repeat
+== gift_rng/plans/00b-to-cinnabar-lab-mat.plan.json
+frlg 00b-to-cinnabar-lab-mat from anywhere outdoors: 2 game_action, 1 route
+fly_cinnabar: [fly] game_action {"town":"CinnabarIsland"} => CinnabarIsland (14, 12) south skip_if on_map:CinnabarIsland
+below_lab_door: [run] route to CinnabarIsland (8, 10) north
+to_experiment_room_mat: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1,"warp":true},{"direction":"north","tiles":1},{"direction":"east","tiles":21},{"direction":"north","tiles":2},{"direction":"north","tiles":1,"warp":true}]}
+retries 0
+postconditions:
+none
+no repeat
 == gift_rng/plans/01-gift-rng.plan.json
 frlg 01-gift-rng from (no start): 3 game_action
 revive_fossil: [revive_fossil] game_action {"species":"hitmonchan","species_option":"target"} skip_if target_not_fossil

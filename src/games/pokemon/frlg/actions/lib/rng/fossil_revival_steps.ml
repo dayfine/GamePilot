@@ -19,6 +19,11 @@ let out_of_door = L.leg ~warp:Fade D.South 1
 let into_door = L.leg ~warp:Fade D.North 1
 let door_legs = [ out_of_door; into_door ]
 let door_exit_ms = 600
+
+(* Back on the room's mat, the D-pad is not read for a while after the fade:
+   a turn tap sent sooner is lost, the leg's first step only turns, and the
+   walk to the doctor ends a tile short of him. *)
+let door_entry_ms = 1000
 let doctor_answer_ms = 1500
 let pages_to_list = 3
 let list_wait_ms = 1500
@@ -29,15 +34,28 @@ let walk ~log facing legs = List.iter (L.walk_leg ~log facing) legs
 let door_round_trip ~log facing () =
   L.walk_leg ~log facing out_of_door;
   ignore (Effects.submit [ Wire.Wait { wait_ms = door_exit_ms } ]);
-  L.walk_leg ~log facing into_door
+  L.walk_leg ~log facing into_door;
+  ignore (Effects.submit [ Wire.Wait { wait_ms = door_entry_ms } ])
 
-let doctor_talks () =
+let talks_ahead () =
   M.press Wire.A;
   match
     Effects.await ~timeout_ms:doctor_answer_ms Frlg_readers.Dialog.dialog_up
   with
   | Holds _ -> true
   | Timeout -> false
+
+(* The walk ends at (11, 3) facing his desk (12, 3); he wanders a tile from
+   it, and of his tiles only (11, 2) and (11, 4) are also next to the
+   player's, so A is tried facing east, then north, then south. *)
+let doctor_sides = [ D.East; D.North; D.South ]
+
+let doctor_talks ~log facing () =
+  List.exists
+    (fun side ->
+      L.walk_leg ~log facing (L.leg side 0);
+      talks_ahead ())
+    doctor_sides
 
 (* pret: the doctor's YES leads to more of his pages, which the settle B's. *)
 let never_past_question (_ : Effects.measurements) = false
@@ -62,7 +80,7 @@ let live_game_steps ~log : Fossil_revival.game_steps =
     fossil_count = Bag_items.count ~log;
     door_round_trip = door_round_trip ~log facing;
     to_doctor = (fun () -> walk ~log facing to_doctor_legs);
-    doctor_talks;
+    doctor_talks = doctor_talks ~log facing;
     hand_over = (fun ~row -> hand_over ~log ~row);
     back_to_mat = (fun () -> walk ~log facing back_to_mat_legs);
     log;

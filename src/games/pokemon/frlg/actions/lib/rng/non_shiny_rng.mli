@@ -33,4 +33,5 @@ val run_gift :
   unit ->
   unit
 (** Claims a Game Corner prize directly via {!Game_corner.redeem_prize_mon}
-    without RNG soft-reset or shiny check. *)
+    without RNG soft-reset or shiny check, once {!Game_corner.check_prize_coins}
+    has found the coins to pay for it. *)

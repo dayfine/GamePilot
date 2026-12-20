@@ -18,7 +18,9 @@ val wild_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 (** The wild RNG catch. *)
 
 val gift_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
-(** The gift Pokémon RNG. *)
+(** The gift Pokémon RNG. A Game Corner prize reads the Coin Case first and
+    fails as [prize_too_few_coins] when it can't pay
+    ({!Game_corner.check_prize_coins}). *)
 
 val static_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 (** The static encounter RNG, catching or parked on the shiny. *)
