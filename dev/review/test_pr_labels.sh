@@ -31,7 +31,7 @@ print(json.dumps(out))' "$@" >"$fake/list"
 }
 run() { # args: the script's output and exit, one string
     status=0
-    out=$(python3 -I "$here/pr_labels.py" "$@" 2>&1) || status=$?
+    out=$(GAMEPILOT_PR_CAP=5 python3 -I "$here/pr_labels.py" "$@" 2>&1) || status=$?
     printf '%s\nexit %s' "$out" "$status"
 }
 
@@ -91,6 +91,9 @@ has "--short ok" "$(printf '1\tok')" "$got"
 has "--short add label" "$(printf '2\tadd label')" "$got"
 has "--short over cap" "$(printf '7\tover cap (game:sv #6)')" "$got"
 has "--short exits 0" "exit 0" "$got"
+# The real cap, with no override: 15 (user, 2026-12-20), so the 7th open PR passes.
+has "the default cap lets the 7th pass" "$(printf '7\tok')" \
+    "$(env -u GAMEPILOT_PR_CAP python3 -I "$here/pr_labels.py" --open "$fake/saved" --short 7)"
 has "a bad argument is a usage error" "exit 2" "$(run --short x)"
 
 exit $failures
