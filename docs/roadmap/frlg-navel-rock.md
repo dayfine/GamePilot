@@ -5,20 +5,20 @@ Balls via `static_rng`, starting from anywhere outdoors.
 
 Status: both caught on console B on 2026-12-10 with these plans (Ho-Oh in run
 `2026-12-10-04-ho-oh-testing-4`, 29 balls; Lugia in `2026-12-10-06-lugia-testing-4`, 110 balls).
-The plans live in `src/games/pokemon/frlg/programs/navel_rock/plans/`:
+The plans live in `src/games/pokemon/frlg/programs/legendaries/plans/` (`frlg.legendaries`, 40-46; they were `navel_rock/` 00-06):
 
-- `00-to-navel-rock` (anywhere outdoors -> Fly to `VermilionCity` -> pier sailor -> Seagallop to `NavelRock_Harbor` `(8, 5)`)
-- `01-ho-oh-front` (`NavelRock_Harbor` -> `NavelRock_Fork` -> Summit Path -> `NavelRock_Summit` `(9, 13)` north, saved)
-- `02-ho-oh` (`static_rng`, `walk_up` trigger onto Ho-Oh's coord event `(9, 12)`)
-- `03-lugia-front` (`NavelRock_Summit` `(9, 12)` -> `NavelRock_Fork` -> Base Path -> `NavelRock_Base` `(10, 16)` north, saved)
-- `04-lugia` (`static_rng`, talked to from `(10, 16)`)
-- `05-leave-navel-rock` (`NavelRock_Base` -> `NavelRock_Harbor` -> Seagallop to Vermilion's pier `(23, 32)`)
-- `06-restock` (Indigo Plateau Mart: 10 Full Restores and 5 Max Potions, what one trip needs)
+- `40-to-navel-rock` (anywhere outdoors -> Fly to `VermilionCity` -> pier sailor -> Seagallop to `NavelRock_Harbor` `(8, 5)`)
+- `41-ho-oh-front` (`NavelRock_Harbor` -> `NavelRock_Fork` -> Summit Path -> `NavelRock_Summit` `(9, 13)` north, saved)
+- `42-ho-oh` (`static_rng`, `walk_up` trigger onto Ho-Oh's coord event `(9, 12)`)
+- `43-lugia-front` (`NavelRock_Summit` `(9, 12)` -> `NavelRock_Fork` -> Base Path -> `NavelRock_Base` `(10, 16)` north, saved)
+- `44-lugia` (`static_rng`, talked to from `(10, 16)`)
+- `45-leave-navel-rock` (`NavelRock_Base` -> `NavelRock_Harbor` -> Seagallop to Vermilion's pier `(23, 32)`)
+- `46-restock` (Indigo Plateau Mart: 10 Full Restores and 5 Max Potions, what one trip needs)
 
-The program is not registered in `frlg_programs.ml` yet; run the folder:
-`gamepilot run src/games/pokemon/frlg/programs/navel_rock/plans --options fly_slot=N ...`.
+Run them as `frlg.legendaries --from 40-to-navel-rock --to 45-leave-navel-rock`
+([guide](../guide/frlg/legendaries.md)).
 Navel Rock has no PC, so the chain's two catches need two free party slots; the runner's
-make-room step frees them at a Pokémon Center before `00-to-navel-rock` when the party is too
+make-room step frees them at a Pokémon Center before `40-to-navel-rock` when the party is too
 full.
 
 ## 1. Access: MysticTicket & Vermilion Harbor ferry
@@ -57,8 +57,8 @@ Checked every `data/maps/NavelRock_*/map.json` in `pret/pokefirered` (all 22 map
 | `NavelRock_BasePath_B1F`..`B11F`, `NavelRock_Base` | `MAP_TYPE_UNDERGROUND` | **`false`** | `false` | `true` |
 
 Because **`allow_escaping` is `false` on all 22 maps**, Escape Rope and Dig cannot be used
-anywhere inside Navel Rock. So `03-lugia-front` walks from Ho-Oh's spot back down the Summit Path
-to `NavelRock_Fork` and down the Base Path to Lugia, and `05-leave-navel-rock` walks back out to
+anywhere inside Navel Rock. So `43-lugia-front` walks from Ho-Oh's spot back down the Summit Path
+to `NavelRock_Fork` and down the Base Path to Lugia, and `45-leave-navel-rock` walks back out to
 the harbor.
 
 ## 3. Trigger difference: Ho-Oh (step) vs Lugia (A-press)
@@ -83,5 +83,5 @@ What caught both: the Phase 1 policy with Parasect's **Stun Spore** (`status_mov
 does not wear off, so a knocked-out sleeper is not needed again), Scyther's False Swipe, and a
 Lv 100 **Blastoise** in slot 4 (`wall_slot` 4) as the tank and the `chipper` (Bite, Strength, Surf,
 Blizzard) that wears the target down when False Swipe alone is not enough. Up to 300 Luxury Balls
-(Lugia took 110), medicine from `06-restock` or `frlg.supplies`, and `cure_party` before each
+(Lugia took 110), medicine from `46-restock` or `frlg.supplies`, and `cure_party` before each
 save, which also revives a member the last battle knocked out.

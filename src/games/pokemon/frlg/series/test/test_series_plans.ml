@@ -1,5 +1,5 @@
 (* The FRLG series modules that read a program's plan folder (Plan_dir,
-   Run_line, Guide_tables, Chain_needs), on the repo's own FRLG program plans
+   Run_line, Guide_tables, Chain_needs, Console_session), on the repo's own FRLG program plans
    (found with Repo_io.Repo_files.require, as gamepilot run finds them). No
    fakes: nothing here touches a daemon. *)
 
@@ -140,6 +140,16 @@ let () =
                   (text
                      "- 1 free party slot (joining: parasect in \
                       02-take-parasect)")) );
+           ( "Console_session.starts_new_game: 01.01 does, 01.02 does not"
+           >:: fun _ ->
+             let dir = plan_dir "autostory" in
+             let starts id =
+               Result.map Console_session.starts_new_game
+                 (Plan_dir.load_plan ~plan_dir:dir id)
+             in
+             assert_that
+               (starts "01.01-new-game", starts "01.02-bedroom-save")
+               (equal_to (Ok true, Ok false)) );
            ( "Chain_needs.needs: every FRLG program's chain reads" >:: fun _ ->
              let unreadable (program, dir) =
                Result.fold
