@@ -192,7 +192,7 @@ let () =
              [
                ("species", `List [ `String "ekans" ]);
                ("evolved", `Bool true);
-               ("to", `String "living_dex_if_free");
+               ("to", `String "living_dex_stage");
              ],
            Some "pc_deposit" );
          ( "ekans.to_nurse",

@@ -17,11 +17,21 @@ type t =
       (** ["living_dex_if_free"]: the first empty of the species' slot and its
           later stages' ({!Living_dex_evolutions.later_stages}; Larvitar #2 in
           Pupitar's, to evolve later); else the PC's own deposit. *)
+  | Stage of string
+      (** ["living_dex_stage"] under [--options stage] (Dex Collection's copy
+          meant for a later stage, {!Evolve_catch.stage_declared}): exactly that
+          species' slot, whatever stage the member reached (a Kadabra in
+          Alakazam's, waiting for a trade). Without the option it reads as
+          [Living_dex]. Never another slot: a held one fails. *)
 
 val decode :
-  where:string -> members:int -> Json_field.obj -> (t option, string) result
-(** ["to"], when given; all but [{"box"}] need a deposit of exactly one member.
-*)
+  ?stage:string ->
+  where:string ->
+  members:int ->
+  Json_field.obj ->
+  (t option, string) result
+(** ["to"], when given ([stage]: the run's [--options stage]); all but [{"box"}]
+    need a deposit of exactly one member. *)
 
 type choice = {
   slot : Living_dex_plan.slot;
@@ -38,8 +48,9 @@ val choices :
   (choice list, Pokemon_engine.Failure.cause) result
 (** The slots for a member of this species, to try in order: the named slot; the
     species' living-dex slot; for [living_dex_if_free], that slot then each
-    later stage's that has one. [no_living_dex_slot] (repeats) when there is
-    none (Mew); [box_deposit] for [Box], whose slot the game picks. *)
+    later stage's that has one; for [Stage], that stage's slot alone.
+    [no_living_dex_slot] (repeats) when there is none (Mew); [box_deposit] for
+    [Box], whose slot the game picks. *)
 
 val no_slot : string -> Pokemon_engine.Failure.cause
 (** [no_living_dex_slot] (repeats): the species has no slot to store in. *)

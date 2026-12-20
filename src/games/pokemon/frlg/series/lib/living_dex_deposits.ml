@@ -42,7 +42,7 @@ let place names evolutions t (d : D.deposit) =
   | Ok (c :: _ as choices) -> (
       match d.target with
       | T.Living_dex_if_free -> first_free t d choices
-      | T.Living_dex | T.Slot _ | T.Box _ -> Into c.slot)
+      | T.Living_dex | T.Stage _ | T.Slot _ | T.Box _ -> Into c.slot)
 
 let apply ?trades names evolutions deposits t =
   List.fold_left
