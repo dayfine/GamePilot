@@ -220,4 +220,7 @@ that declares options with no `options` block on its page.
 Harness from `dayfine/agent-harness` (`.agents/agents/`, `.agents/rules/`, `dev/lib/`, `.agents/checks/`).
 
 Standing rules for console runs, catching, testing, merging and housekeeping: `.agents/rules/operating-rules.md`.
+An agent starts a program run on a console only with `sh dev/scarce/console_run.sh --kind ... -- <gamepilot run arguments>`, which
+asks the scarce-run gate first (`.agents/rules/scarce-runs.md`, set up in `dev/scarce-run.conf`); a hook refuses the raw command.
+A run the human starts by hand is not gated (`SCARCE_RUN_HUMAN=1` in front of a command is the human's override), and neither is the emulator.
 Checkpoint dev-loop guardrails and workflow: `.agents/rules/self-correcting-dev-loop.md` and `.agents/skills/checkpoint-dev-loop/SKILL.md`.
