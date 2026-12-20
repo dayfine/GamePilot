@@ -281,6 +281,7 @@ let handlers ctx =
   @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options
   @ Sid_finder.handlers ~log:ctx.log ~options:ctx.options
   @ Overworld_return.handlers ~log:ctx.log
+  @ Safari_retire.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log
   @ Story_pc.handlers ~log:ctx.log ~party:ctx.party
   @ Daycare_leave.handlers ~log:ctx.log ~party:ctx.party

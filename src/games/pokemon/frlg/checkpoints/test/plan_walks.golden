@@ -769,6 +769,46 @@ dugtrio.outside: ok, on VermilionCity (15, 7) south
 to_spot: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch (wild_rng) declares no single-tile end
 outside: ok, on Route4 (12, 6) south
+== dex_collection/plans/110-chansey.plan.json
+chansey.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+chansey.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+chansey.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+chansey.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/111-chansey.plan.json
+chansey.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+chansey.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+chansey.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+chansey.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/112-kangaskhan.plan.json
+kangaskhan.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+kangaskhan.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+kangaskhan.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+kangaskhan.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/113-tauros.plan.json
+tauros.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+tauros.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+tauros.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+tauros.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/114-rhyhorn.plan.json
+rhyhorn.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+rhyhorn.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+rhyhorn.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+rhyhorn.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/115-rhyhorn.plan.json
+rhyhorn.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+rhyhorn.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+rhyhorn.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+rhyhorn.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/116-exeggcute.plan.json
+exeggcute.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+exeggcute.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+exeggcute.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+exeggcute.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/117-exeggcute.plan.json
+exeggcute.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+exeggcute.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+exeggcute.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+exeggcute.outside: ok, on FuchsiaCity (25, 32) south
 == dex_collection/plans/12-super-rod.plan.json
 to_brother: ok (no trainer on the sim), on Route12_FishingHouse (4, 5) north
 out_of_house: ok, on Route12 (12, 87) south
@@ -1531,4 +1571,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1286 route events: 1133 ok, 29 failed, 124 not walked
+== 1318 route events: 1165 ok, 29 failed, 124 not walked
