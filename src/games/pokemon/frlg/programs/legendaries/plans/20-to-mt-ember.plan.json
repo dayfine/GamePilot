@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "72-to-mt-ember",
+    "id": "20-to-mt-ember",
     "title": "From anywhere outdoors: Fly to Vermilion, take the Seagallop to One Island, Surf and walk Kindle Road to Mt. Ember Exterior, saved",
     "start": {
       "anywhere": "outdoors"
@@ -62,7 +62,7 @@
             "facing": "north"
           }
         },
-        "why": "Walk north up the stairs through warp_0 (11, 6) into MtEmber_Exterior (28, 48), facing north \u2014 the exact start tile of 73-mt-ember-moltres-front."
+        "why": "Walk north up the stairs through warp_0 (11, 6) into MtEmber_Exterior (28, 48), facing north \u2014 the exact start tile of 21-mt-ember-moltres-front."
       }
     ]
   },
@@ -74,6 +74,6 @@
     "preconditions": {
       "free_party_slots": 1
     },
-    "notes": "Travel-in checkpoint for Moltres: starts anywhere outdoors in Kanto with the Tri-Pass (or Rainbow Pass), Fly, Surf, at least one Super Repel, and a free party slot (73-mt-ember-moltres-front needs Strength, another Super Repel and two Repels besides). The Seagallop sailor's Vermilion list has ONE ISLAND on row 0 with either pass. No Rock Smash is needed on OneIsland_KindleRoad. The runner saves after the checkpoint passes, leaving the save at MtEmber_Exterior (28, 48) facing north for 73-mt-ember-moltres-front."
+    "notes": "Travel-in checkpoint for Moltres: starts anywhere outdoors in Kanto with the Tri-Pass (or Rainbow Pass), Fly, Surf, at least one Super Repel, and a free party slot (21-mt-ember-moltres-front needs Strength, another Super Repel and two Repels besides). The Seagallop sailor's Vermilion list has ONE ISLAND on row 0 with either pass. No Rock Smash is needed on OneIsland_KindleRoad. The runner saves after the checkpoint passes, leaving the save at MtEmber_Exterior (28, 48) facing north for 21-mt-ember-moltres-front."
   }
 }

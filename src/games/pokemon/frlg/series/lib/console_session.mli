@@ -15,7 +15,12 @@ val start_party :
     checkpoint, the series drops the promise when --party is given:
     Checkpoint_series). *)
 
+val starts_new_game : Pokemon_engine.Plan.t -> bool
+(** Whether the plan starts a new game (a [new_game] event): its run has no save
+    to return to. *)
+
 val before :
+  ?new_game:bool ->
   log:(string -> unit) ->
   picture:Wire.box ->
   home_tile:Switch.Home_screen.tile_color option ->
@@ -24,10 +29,10 @@ val before :
   steps:Checkpoints_series.Console_runs.step list ->
   Postconditions.party option ->
   (unit, string) result
-(** With [Return_to_save] in [steps], checks the initial screen
-    ({!Switch.Initial_screen.check}) and returns to the last save; with none
-    (chained from a pass), neither. Always runs the start check against the
-    party and the frame kept at [frame_path] or [start_path]. *)
+(** With [Return_to_save] in [steps], checks the initial screen and returns to
+    the last save (to none for a [new_game]); with none (chained from a pass),
+    neither. Always runs the start check against the party and the frame kept at
+    [frame_path] or [start_path]. *)
 
 val after :
   log:(string -> unit) ->

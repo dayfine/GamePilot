@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "06-restock",
+    "id": "46-restock",
     "title": "Restock Full Restores and Max Potions (Indigo Plateau)",
     "start": {
       "anywhere": "outdoors"
