@@ -550,7 +550,7 @@
       "species": "parasect",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "31-seafoam-articuno-front"
+      "checkpoint": "frlg.legendaries 15-seafoam-articuno-front"
     },
     {
       "species": "venonat",
@@ -1559,14 +1559,14 @@
       "species": "lugia",
       "wanted": 1,
       "why": "Navel Rock Base, Lv70 (Mystic Ticket; event item, here via ACE)",
-      "checkpoint": "frlg.navel_rock 04-lugia",
+      "checkpoint": "frlg.legendaries 44-lugia",
       "requires": "event ticket"
     },
     {
       "species": "ho-oh",
       "wanted": 1,
       "why": "Navel Rock Summit, Lv70 (Mystic Ticket; event item, here via ACE)",
-      "checkpoint": "frlg.navel_rock 02-ho-oh",
+      "checkpoint": "frlg.legendaries 42-ho-oh",
       "requires": "event ticket"
     },
     {
@@ -1588,7 +1588,7 @@
       "species": "deoxys",
       "wanted": 1,
       "why": "Birth Island, Lv30, triangle puzzle (Aurora Ticket; event item, here via ACE)",
-      "checkpoint": "frlg.birth_island 02-deoxys",
+      "checkpoint": "frlg.legendaries 52-deoxys",
       "requires": "event ticket"
     }
   ]

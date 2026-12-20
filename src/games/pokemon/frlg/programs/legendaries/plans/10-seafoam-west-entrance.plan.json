@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "26-seafoam-west-entrance",
+    "id": "10-seafoam-west-entrance",
     "title": "From anywhere outdoors: on Seafoam Islands 1F inside its west entrance, surfed there from Fuchsia over Routes 19 and 20, saved",
     "start": {"anywhere": "outdoors"},
     "events": [
