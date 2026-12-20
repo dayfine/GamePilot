@@ -67,6 +67,10 @@ let version_of_options options =
   | Some "leafgreen" -> "leafgreen"
   | _ -> "firered"
 
+let seeds_or_default ~options m seeds =
+  Option.value seeds
+    ~default:(default_seeds_for_model ~version:(version_of_options options) m)
+
 let frame_model_for_backend b =
   if b = "switch" then "switch" else default_frame_model
 
@@ -222,7 +226,7 @@ let read ~options ~fallback ~default_frame_model ~where args =
     tid = fst ids;
     sid = snd ids;
     seeds =
-      Option.value ~default:(default_seeds_for_model ~version frame_model) seeds;
+      Option.value seeds ~default:(default_seeds_for_model ~version frame_model);
     boot_offset_ms = 0;
     seed_shift;
     ingame_offset;

@@ -49,7 +49,9 @@ let console_entry ~path ~console_id ~game fields =
   | None -> Ok None
   | Some id -> (
       let where = Printf.sprintf "%s: consoles.%s" path id in
-      let* consoles = sub_object ~where:(path ^ ": consoles") consoles_key fields in
+      let* consoles =
+        sub_object ~where:(path ^ ": consoles") consoles_key fields
+      in
       let* console =
         Option.fold ~none:(Ok None) ~some:(sub_object ~where id) consoles
       in
@@ -77,7 +79,6 @@ let file_ids ~console_id ~game =
   Ok (Option.value entry ~default:top)
 
 let pick a b = if Option.is_some a then a else b
-
 let default_game = "firered"
 
 let load ?console_id ?(game = default_game) () =
