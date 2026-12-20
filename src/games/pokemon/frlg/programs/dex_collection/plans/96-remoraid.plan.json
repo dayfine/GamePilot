@@ -1,0 +1,68 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "96-remoraid",
+    "title": "From anywhere outdoors in Kanto: Remoraid on Six Island's Water Path (40% Super Rod, Lv 15-25, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {"id": "remoraid", "fragment": "vermilion_to_ferry_sailor"},
+      {"id": "remoraid", "fragment": "seagallop_to_sevii", "args": {"island": "SixIsland", "harbor": "six_island_harbor_sailor"}},
+      {
+        "id": "to_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "water_path_south_shore"}, "fight_trainers": true},
+        "why": "Walk to water_path_south_shore to fish for remoraid."
+      },
+      {
+        "id": "register_rod",
+        "kind": "game_action",
+        "action": "register_item",
+        "args": {"item": "super-rod"},
+        "why": "The SUPER ROD on SELECT, saved next: the catch casts with SELECT after every reset."
+      },
+      {
+        "id": "save_before",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Save at water_path_south_shore so the RNG reset boots here."
+      },
+      {
+        "id": "catch",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "wild_rng",
+        "args": {
+          "method": "super_rod",
+          "version": "leafgreen",
+          "species": "remoraid",
+          "location": "water_path",
+          "advances": [1400, 4000]
+        },
+        "why": "Timed Wild RNG Super Rod encounter and shiny catch for remoraid (LeafGreen encounter table)."
+      },
+      {
+        "id": "remoraid",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "SixIsland",
+          "landing": "six_island_center_outside",
+          "harbor": "six_island_harbor_sailor",
+          "species": "remoraid"
+        }
+      },
+      {"id": "remoraid", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "remoraid"}}
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "LeafGreen only. Needs the Rainbow Pass with Six Island visited (sevii_story 15a), Fly (--options fly_slot=N) and the Super Rod. The party is five; the catch joins as the sixth and is stored at Vermilion's PC. The shore is a few steps in from Six Island, out of the trainers' sight."
+  }
+}

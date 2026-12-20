@@ -72,7 +72,7 @@ let test_affordable _ =
 let test_not_affordable _ =
   assert_that (G.affordable ~money:692 5450) (equal_to false)
 
-(* 55-switch-porygon: a Coin Case short of Porygon's 9,999 gets no prize, and
+(* 55-porygon: a Coin Case short of Porygon's 9,999 gets no prize, and
    the gift RNG failed later as no_member_menu. *)
 let test_porygon_short _ =
   assert_that

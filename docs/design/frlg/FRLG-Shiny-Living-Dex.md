@@ -345,7 +345,7 @@ back, and ends healed at Vermilion's Center with the catch deposited.
 
 Each plan is one species: a round trip, Vermilion → Seagallop → island → catch → back. Plans that
 share an island run one after another; the numbers are their `dex_collection` checkpoints
-(`78-switch-natu` and on):
+(`78-natu` and on):
 
 1. **Sun Stone** from Ruin Valley (behind three Strength boulders), for Bellossom at the end.
 2. **Six Island:**
@@ -532,16 +532,16 @@ is this save's own and obeys.
 
 | Evolves into | Send one more | Held item: where in FRLG | only_in | Partner save needs the National Dex | Copy caught by |
 |---|---|---|---|---|---|
-| Alakazam | Kadabra | none | both | no | Abra, `45-switch-abra`, Rare Candies to Lv 16 |
-| Machamp | Machoke | none | both | no | `61-switch-machoke` |
-| Golem | Graveler | none | both | no | Geodude, `43-switch-geodude`, Rare Candies to Lv 25 |
-| Gengar | Haunter | none | both | no | `48-switch-haunter` |
-| Politoed | Poliwhirl | King's Rock: one ball, Sevault Canyon (18, 45) | both | yes | `67-switch-poliwhirl` |
+| Alakazam | Kadabra | none | both | no | Abra, `45-abra`, Rare Candies to Lv 16 |
+| Machamp | Machoke | none | both | no | `61-machoke` |
+| Golem | Graveler | none | both | no | Geodude, `43-geodude`, Rare Candies to Lv 25 |
+| Gengar | Haunter | none | both | no | `48-haunter` |
+| Politoed | Poliwhirl | King's Rock: one ball, Sevault Canyon (18, 45) | both | yes | `67-poliwhirl` |
 | Slowking | Slowpoke | King's Rock: the same ball, so a LeafGreen save needs a second | leafgreen | yes | none yet (LeafGreen) |
-| Steelix | Onix | Metal Coat: one ball, Memorial Pillar (4, 47) | both | yes | `62-switch-onix` |
-| Scizor | Scyther | Metal Coat: a second one, copied with the Mail Glitch | firered | yes | `10-shiny-scyther` |
-| Kingdra | Seadra | Dragon Scale: one ball, Water Path (17, 87) | both | yes | `69-switch-seadra` |
-| Porygon2 | Porygon | Up-Grade: one ball, Rocket Warehouse (4, 5) | both | yes | `55-switch-porygon` (Game Corner prize) |
+| Steelix | Onix | Metal Coat: one ball, Memorial Pillar (4, 47) | both | yes | `62-onix` |
+| Scizor | Scyther | Metal Coat: a second one, copied with the Mail Glitch | firered | yes | `10-scyther` |
+| Kingdra | Seadra | Dragon Scale: one ball, Water Path (17, 87) | both | yes | `69-seadra` |
+| Porygon2 | Porygon | Up-Grade: one ball, Rocket Warehouse (4, 5) | both | yes | `55-porygon` (Game Corner prize) |
 
 **Counts.** A FireRed save needs 9 more copies (every row but Slowking); a LeafGreen save 9 too (every
 row but Scizor), each traded there and back. Trades can
@@ -591,26 +591,26 @@ later game and need no copy here, since a shiny parent does not make a shiny egg
 
 | Later species | Gen | Keep one more | How it evolves there (PokeAPI) | only_in | Copy caught by |
 |---|---|---|---|---|---|
-| Magnezone | 4 | Magneton | Thunder Stone (SwSh, BDSP); level up at a magnetic field | both | `18-switch-magneton` |
+| Magnezone | 4 | Magneton | Thunder Stone (SwSh, BDSP); level up at a magnetic field | both | `18-magneton` |
 | Lickilicky | 4 | Lickitung | level up knowing Rollout | both | eggs |
 | Rhyperior | 4 | Rhydon | trade holding a Protector; Protector in Legends: Arceus | both | Rhyhorn, none yet; Rare Candies to Lv 42 |
 | Tangrowth | 4 | Tangela | level up knowing Ancient Power | both | none yet |
-| Electivire | 4 | Electabuzz | trade holding an Electirizer; the item in Legends: Arceus | firered | `46-switch-electabuzz` |
+| Electivire | 4 | Electabuzz | trade holding an Electirizer; the item in Legends: Arceus | firered | `46-electabuzz` |
 | Magmortar | 4 | Magmar | trade holding a Magmarizer; the item in Legends: Arceus | leafgreen | none yet (LeafGreen) |
-| Porygon-Z | 4 | Porygon2 | trade holding a Dubious Disc; the item in Legends: Arceus | both | `55-switch-porygon`, traded with a second Up-Grade (Mail Glitch) |
+| Porygon-Z | 4 | Porygon2 | trade holding a Dubious Disc; the item in Legends: Arceus | both | `55-porygon`, traded with a second Up-Grade (Mail Glitch) |
 | Togekiss | 4 | Togetic | Shiny Stone | both | eggs (Togepi) |
-| Yanmega | 4 | Yanma | level up knowing Ancient Power | both | `79-switch-yanma` |
+| Yanmega | 4 | Yanma | level up knowing Ancient Power | both | `79-yanma` |
 | Mismagius | 4 | Misdreavus | Dusk Stone | leafgreen | none yet (LeafGreen) |
 | Honchkrow | 4 | Murkrow | Dusk Stone | firered | none yet (Lost Cave) |
 | Weavile | 4 | Sneasel | level up at night holding a Razor Claw | leafgreen | none yet (LeafGreen) |
-| Mamoswine | 4 | Piloswine | level up knowing Ancient Power | both | Swinub, `91-switch-swinub`, Rare Candies to Lv 33 |
+| Mamoswine | 4 | Piloswine | level up knowing Ancient Power | both | Swinub, `91-swinub`, Rare Candies to Lv 33 |
 | Leafeon | 4 | Eevee | Leaf Stone (SwSh, BDSP, SV); level up by a Moss Rock | both | eggs |
 | Glaceon | 4 | Eevee | Ice Stone (SwSh, BDSP, SV); level up by an Ice Rock | both | eggs |
 | Sylveon | 6 | Eevee | level up knowing a Fairy move with high friendship | both | eggs |
 | Espeon | 2 | Eevee | level up with high friendship by day | both | eggs |
 | Umbreon | 2 | Eevee | level up with high friendship at night | both | eggs |
-| Kleavor | 8 | Scyther | Black Augurite (Legends: Arceus only) | firered | `10-shiny-scyther` |
-| Annihilape | 9 | Primeape | use Rage Fist 20 times (SV) | both | `64-switch-primeape` |
+| Kleavor | 8 | Scyther | Black Augurite (Legends: Arceus only) | firered | `10-scyther` |
+| Annihilape | 9 | Primeape | use Rage Fist 20 times (SV) | both | `64-primeape` |
 | Dudunsparce | 9 | Dunsparce | level up knowing Hyper Drill (SV) | both | none yet (Three Isle Port) |
 | Munchlax | 4 | none | pre-evolution: Snorlax bred holding a Full Incense | both | - |
 | Mime Jr. | 4 | none | pre-evolution: Mr. Mime bred holding an Odd Incense | both | - |
@@ -648,7 +648,7 @@ the line's `wanted` grows by one. The step takes `"trade"` with the held item, o
   "species": "haunter",
   "wanted": 2,
   "why": "Gengar evolves only by a link trade: a second Haunter traded there and back",
-  "checkpoint": "48-switch-haunter",
+  "checkpoint": "48-haunter",
   "also": ["gengar"],
   "evolve": [{ "from": "haunter", "into": "gengar", "trade": null }]
 }

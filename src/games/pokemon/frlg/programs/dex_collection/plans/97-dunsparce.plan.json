@@ -1,0 +1,42 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "97-dunsparce",
+    "title": "From anywhere outdoors in Kanto: Dunsparce in Three Isle Port's east grass (100% grass, Lv 5-35) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {"id": "dunsparce", "fragment": "vermilion_to_ferry_sailor"},
+      {"id": "dunsparce", "fragment": "seagallop_to_sevii", "args": {"island": "ThreeIsland", "harbor": "three_island_harbor_sailor"}},
+      {
+        "id": "dunsparce",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "three_isle_port_grass",
+          "location": "three_isle_port",
+          "species": "dunsparce"
+        }
+      },
+      {
+        "id": "dunsparce",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "ThreeIsland",
+          "landing": "three_island_center_outside",
+          "harbor": "three_island_harbor_sailor",
+          "species": "dunsparce"
+        }
+      },
+      {"id": "dunsparce", "fragment": "store_catch_at_center", "args": {"town": "vermilion", "species": "dunsparce"}}
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs the National Dex (so the prospector has dug Dunsparce Tunnel through to Three Isle Port's east grass), the Tri-Pass or Rainbow Pass, and Fly (--options fly_slot=N). The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC."
+  }
+}

@@ -362,22 +362,22 @@ let () =
       [] (verify_plan_routes plan)
   in
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/05-shiny-growlithe.plan.json"
-    ~expected_id:"05-shiny-growlithe" ~expected_events:11
-    ~expected_town:"CeladonCity" ~catch_index:3 ~expected_species:"growlithe";
+    "src/games/pokemon/frlg/programs/dex_collection/plans/05-growlithe.plan.json"
+    ~expected_id:"05-growlithe" ~expected_events:11 ~expected_town:"CeladonCity"
+    ~catch_index:3 ~expected_species:"growlithe";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/06-shiny-oddish.plan.json"
-    ~expected_id:"06-shiny-oddish" ~expected_events:11
-    ~expected_town:"SaffronCity" ~catch_index:3 ~expected_species:"oddish";
+    "src/games/pokemon/frlg/programs/dex_collection/plans/06-oddish.plan.json"
+    ~expected_id:"06-oddish" ~expected_events:11 ~expected_town:"SaffronCity"
+    ~catch_index:3 ~expected_species:"oddish";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/07-shiny-psyduck.plan.json"
-    ~expected_id:"07-shiny-psyduck" ~expected_events:13
-    ~expected_town:"ViridianCity" ~catch_index:4 ~expected_species:"psyduck";
+    "src/games/pokemon/frlg/programs/dex_collection/plans/07-psyduck.plan.json"
+    ~expected_id:"07-psyduck" ~expected_events:13 ~expected_town:"ViridianCity"
+    ~catch_index:4 ~expected_species:"psyduck";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/09-shiny-shellder.plan.json"
-    ~expected_id:"09-shiny-shellder" ~expected_events:12
+    "src/games/pokemon/frlg/programs/dex_collection/plans/09-shellder.plan.json"
+    ~expected_id:"09-shellder" ~expected_events:12
     ~expected_town:"VermilionCity" ~catch_index:4 ~expected_species:"shellder";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/10-shiny-scyther.plan.json"
-    ~expected_id:"10-shiny-scyther" ~expected_events:9
-    ~expected_town:"CeladonCity" ~catch_index:3 ~expected_species:"scyther"
+    "src/games/pokemon/frlg/programs/dex_collection/plans/10-scyther.plan.json"
+    ~expected_id:"10-scyther" ~expected_events:9 ~expected_town:"CeladonCity"
+    ~catch_index:3 ~expected_species:"scyther"
