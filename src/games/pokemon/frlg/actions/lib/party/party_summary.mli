@@ -9,6 +9,11 @@
 val unread_species : string
 (** ["?"]: the [species] of a member whose info page did not settle. *)
 
+val reads_more_pages : (string -> bool) -> string -> bool
+(** Whether a page past the info page (level, moves) is read for a member of
+    this species: as the caller asks, but never for an egg
+    ({!Party_species.egg}), whose summary has no other page. *)
+
 val read :
   log:(string -> unit) ->
   read_level:(string -> bool) ->
@@ -17,7 +22,8 @@ val read :
   Room_policy.member list
 (** From the overworld and back, in one pass: every member, its level only when
     [read_level] holds for its species, its moves only when [read_moves] does
-    (else [None]). Run it inside {!Menu_input.run}. Fails as [no_party],
+    (else [None]); an egg's only its species ({!Party_species.egg}), no level or
+    moves. Run it inside {!Menu_input.run}. Fails as [no_party],
     [no_member_menu] or [no_summary]. *)
 
 val read_all : log:(string -> unit) -> unit -> Room_policy.member list
