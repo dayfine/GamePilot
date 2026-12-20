@@ -115,8 +115,31 @@ approved='{"name": "user:approved"}'
 check "the user:approved label merges a reworked PR" "merge (structural: user approved)" \
     "$(pr "$code" "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK), $(review "$tip" APPROVED)" |
         sed "s/^{/{\"labels\": [$approved], /" | column 4)"
+tested='{"name": "console:tested"}'
+check "a reworked PR with console evidence merges, marked structural" \
+    "merge (structural: reworked twice, console tested)" \
+    "$(pr "$code" "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK), $(review "$tip" APPROVED)" |
+        sed "s/^{/{\"labels\": [$tested], /" | column 4)"
+check "console evidence does not lift a design doc's hold" "user review (design doc: docs/design/a.md)" \
+    "$(pr '{"path": "docs/design/a.md"}, '"$code" "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK), $(review "$tip" APPROVED)" |
+        sed "s/^{/{\"labels\": [$tested], /" | column 4)"
+check "console evidence still needs an APPROVED verdict at the tip" "run qc-structural" \
+    "$(pr "$code" "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK)" |
+        sed "s/^{/{\"labels\": [$tested], /" | column 4)"
 check "the label still needs an APPROVED verdict at the tip" "run qc-structural" \
     "$(pr '{"path": "docs/design/a.md"}, '"$code" "$green" "" | sed "s/^{/{\"labels\": [$approved], /" | column 4)"
+threads() { # n: the PR with n unresolved review threads
+    pr "$code" "$green" "$(review "$tip" APPROVED)" | sed "s/^{/{\"unresolvedThreads\": $1, /"
+}
+check "an open review thread holds the merge" "answer comments (1)" "$(threads 1 | column 4)"
+check "an open review thread marks the PR draft" draft "$(threads 1 | column 5)"
+check "threads that could not be read hold the merge" "answer comments (unread)" "$(threads -1 | column 4)"
+check "no open thread merges" merge "$(threads 0 | column 4)"
+check "red CI comes before the comments" "fix CI" \
+    "$(pr "$code" "$red" "" | sed 's/^{/{"unresolvedThreads": 2, /' | column 4)"
+check "an open thread holds a user review too" "answer comments (1)" \
+    "$(pr '{"path": "docs/design/a.md"}, '"$code" "$green" "$(review "$tip" APPROVED)" |
+        sed 's/^{/{"unresolvedThreads": 1, /' | column 4)"
 rest=$(mktemp)
 printf '%s\n' '{"path": "src/a.ml", "status": "modified"}' \
     '{"path": "src/x/lib/dune", "status": "removed"}' >"$rest"
