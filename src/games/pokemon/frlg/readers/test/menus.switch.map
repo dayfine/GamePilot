@@ -109,3 +109,5 @@ clt PokemonFRLG/PartyLevelUpReader/dratini_4.png|PartyLevelUpReader/dratini_4__l
 clt PokemonFRLG/PartyLevelUpReader/dratini_5.png|PartyLevelUpReader/dratini_5__levelup2.png
 repo src/games/pokemon/frlg/readers/test/images/switch/seagallop-vermilion-20261208/list-row0.png|seagallop-vermilion-20261208/list-row0__vermilion0.png
 repo src/games/pokemon/frlg/readers/test/images/switch/seagallop-vermilion-20261208/tri-pass-page.png|seagallop-vermilion-20261208/tri-pass-page__none.png
+repo src/games/pokemon/frlg/readers/test/images/switch/rare-candy-crobat/testing-3-failure.png|rare-candy-crobat/testing-3-failure__itemmenu.png
+repo src/games/pokemon/frlg/readers/test/images/switch/rare-candy-crobat/testing-4-failure.png|rare-candy-crobat/testing-4-failure__itemmenu.png

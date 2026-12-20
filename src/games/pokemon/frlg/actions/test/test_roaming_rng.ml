@@ -104,18 +104,21 @@ let press_tests =
       assert_that (List.nth celio 12) (text "A 200/800") );
   ]
 
+let no_fly : Fly_args.game_steps = { read_party_moves = (fun () -> Ok []) }
+
 let config_tests =
   [
     ( "no fly slot fails" >:: fun _ ->
       assert_that
         (Result.map_error Pokemon_engine.Failure.cause_to_string
-           (Roamer_search.config ~options:Run_options.none (obj "{}")))
+           (Roamer_search.config ~fly:no_fly ~options:Run_options.none
+              (obj "{}")))
         (is_error_and_holds (contains_substring "fly_slot_unset")) );
     ( "the fly slot comes from the run's option" >:: fun _ ->
       assert_that
         (Result.map
            (fun (c : Roamer_search.config) -> c.fly_slot)
-           (Roamer_search.config
+           (Roamer_search.config ~fly:no_fly
               ~options:(options [ ("fly_slot", "3") ])
               (obj "{}")))
         (is_ok_and_holds (int 3)) );
@@ -123,7 +126,7 @@ let config_tests =
       assert_that
         (Result.map
            (fun (c : Roamer_search.config) -> c.repels)
-           (Roamer_search.config
+           (Roamer_search.config ~fly:no_fly
               ~options:(options [ ("fly_slot", "3") ])
               (obj {|{"repel": "repel"}|})))
         (is_ok_and_holds
@@ -132,7 +135,7 @@ let config_tests =
     ( "a repel that is no string fails" >:: fun _ ->
       assert_that
         (Result.map_error Pokemon_engine.Failure.cause_to_string
-           (Roamer_search.config
+           (Roamer_search.config ~fly:no_fly
               ~options:(options [ ("fly_slot", "3") ])
               (obj {|{"repel": 3}|})))
         (is_error_and_holds (contains_substring "bad_args")) );
