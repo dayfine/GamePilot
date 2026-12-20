@@ -30,8 +30,10 @@
 #             target's trials are is in dev/scarce/console_run_trials.py.
 #   resource  the console's id in consoles.json ($GAMEPILOT_CONFIG, as Console_config finds it):
 #             the one --console names (console-a, a, "Console A"), or the one whose serial port
-#             and capture device are the run's --serial and --capture. With no consoles.json a
-#             name becomes console-<name>. Devices that match no console need --resource.
+#             and capture device are the run's --serial and --capture, or for --backend switch
+#             with no devices the only Switch console listed. With no consoles.json a name
+#             becomes console-<name>. Devices that match no console, and --backend switch where
+#             several Switch consoles are listed, need --resource.
 #   kind      verification for --mode verification, when --kind is not given.
 #
 # It refuses, before the gate is asked:
@@ -123,6 +125,7 @@ for a in "$@"; do
     case $a in
     --program | --plan-dir | --from | --to | --mode | --runs | --retries | --console | --serial | \
         --capture | --backend | --replay | --runs-dir) want=$a ;;
+    --backend=*) backend=${a#--backend=} ;;
     --plan | --resume | --consoles | --detach) unsupported=$a ;;
     --preflight) preflight=1 ;;
     -*) ;;
@@ -146,8 +149,8 @@ done
 [ -f "$gate" ] || die "no $gate: this checkout has no scarce-run gate"
 
 # The console in consoles.json: "ID BACKEND" for the one a name ($2) or a serial port and capture
-# device ($3, $4) pick, as Console_name and Console_config.match_by_flags pick it; nothing when
-# there is no file or no single match.
+# device ($3, $4) pick, as Console_name and Console_config.match_by_flags pick it, or with none
+# of the three for the only Switch console; nothing when there is no file or no single match.
 configured_console() {
     python3 -c '
 import json, sys
@@ -165,8 +168,8 @@ forms = [
     lambda c: str(c.get("name", "")).lower() == low,
 ]
 if not name:
-    forms = [lambda c: c.get("backend") == "switch" and c.get("capture") == capture
-             and (c.get("serial") or "") == serial]
+    forms = [lambda c: c.get("backend") == "switch" and (not (serial and capture) or (
+        c.get("capture") == capture and (c.get("serial") or "") == serial))]
 for form in forms:
     hits = [c for c in consoles if form(c)]
     if hits:
@@ -193,13 +196,17 @@ if [ -n "$console" ]; then
         *) console_id=console-$console_id ;;
         esac
     fi
-elif [ "$backend" = switch ] && [ -n "$serial" ] && [ -n "$capture" ] && [ -z "$replay" ]; then
+elif [ "$backend" = switch ] && [ -z "$replay" ]; then
+    # By its devices; with none on the command line, the only Switch console there is.
     found=$(configured_console "$config_dir/consoles.json" "" "$serial" "$capture")
     console_id=${found%% *}
+    unknown="no console in $config_dir/consoles.json has this --serial and --capture"
+    [ -n "$serial" ] && [ -n "$capture" ] ||
+        unknown="--backend switch names no console, and $config_dir/consoles.json does not list exactly one Switch console"
     [ -n "$console_id" ] || [ -n "$resource" ] ||
-        die "no console in $config_dir/consoles.json has this --serial and --capture, so the gate cannot tell which console this is. Fix: name it in the run with --console ID (in place of --backend, --serial and --capture), or here with --resource console-a|console-b"
+        die "$unknown, so the gate cannot tell which console this run is on. Fix: name it in the run with --console ID (in place of --backend, --serial and --capture), or here with --resource console-a|console-b"
 else
-    die "this run names no console (no --console ID, and no --backend switch with --serial and --capture). An emulator run or a --replay dry run $not_console. For a console run, add --console ID"
+    die "this run names no console (no --console ID and no --backend switch). An emulator run or a --replay dry run $not_console. For a console run, add --console ID"
 fi
 [ -n "$resource" ] || resource=$console_id
 case $resource in "" | *[[:space:]]*) die "--resource must be one word without blanks: '$resource'" ;; esac

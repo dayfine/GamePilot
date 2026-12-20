@@ -64,6 +64,20 @@ gamepilot run sv.autostory --console $CONSOLE --from 05.21
 # the console by its devices, as the guide pages print it
 gamepilot run plza.autostory --from 00.00-new-game --mode testing --backend switch --serial /dev/cu.made-up-board --capture 0 --watch
 gamepilot run plza.autostory --backend switch --capture 0 --serial "$SERIAL"
+# --backend switch with no device on the command line, in any place, behind any prefix
+gamepilot run sv.autostory --backend switch --from 05.21 --to 05.23
+gamepilot run sv.autostory --from 05.21 --to 05.23 --mode testing --backend switch
+gamepilot run sv.autostory --backend=switch --from 05.21
+gamepilot run sv.autostory --backend "switch" --from 05.21 --no-save-after-pass
+timeout 900 gamepilot run sv.autostory --backend switch --from 05.21 --to 05.23
+cd src && gamepilot run swsh.autostory --from 04.62 --backend switch --watch
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --backend switch --from 04.62 --to 04.63
+cd src && timeout 600 opam exec -- dune exec -- gamepilot run swsh.autostory --from 04.62 --backend switch
+src/_build/default/bin/gamepilot.exe run bdsp.underground --backend switch
+nohup gamepilot run sv.autostory --backend switch --from 05.21 > /tmp/made-up.log 2>&1 &
+gamepilot run sv.autostory --backend switch --from 05.21 --retries 0 2>&1 | tail -5
+bash -lc "cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 05.21 --backend switch"
+gamepilot checkpoints src/games/pokemon/frlg/programs/navel_rock/plans --backend switch --from 01
 # through dune and opam, from src/
 cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --mode testing --backend switch --serial PORT --capture DEVICE --watch
 cd src && dune exec -- gamepilot run swsh.autostory --console console-b --from 04.62
@@ -123,8 +137,16 @@ gamepilot run frlg.supplies --console "mGBA (FireRed)" --from 01-retro-mail
 nohup gamepilot run frlg.mail_glitch --from 01-celadon-setup --mode verification &
 sh run/run_checkpoints_on_mgba.sh frlg.mail_glitch --from 01-celadon-setup --to 08-activate-and-verify --mode verification
 timeout 900 sh run/run_checkpoints_on_mgba.sh frlg.mail_glitch --from 01-celadon-setup
-# a dry run on the fake board, and a replay of a wire log
+gamepilot run frlg.supplies --backend mgba --from 01-retro-mail --to 02-buy-balls
+gamepilot run frlg.supplies --from 01-retro-mail --backend=mgba
+timeout 900 gamepilot run frlg.supplies --backend mgba --from 01-retro-mail
+cd src && gamepilot run frlg.supplies --from 01-retro-mail --backend mgba
+cd src && timeout 600 opam exec -- dune exec -- gamepilot run frlg.supplies --backend mgba --from 01-retro-mail
+gamepilot run frlg.supplies --backend mgba --note switch
+# a dry run on the fake board (--backend switch with --replay), and a replay of a wire log
 gamepilot run sv.autostory --mode testing --backend switch --replay opening.mkv
+gamepilot run sv.autostory --replay opening.mkv --mode testing --backend switch
+cd src && timeout 600 opam exec -- dune exec -- gamepilot run sv.autostory --backend switch --replay opening.mkv --from 00.01
 src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl src/games/pokemon/sv/programs/autostory/plans/00.01-opening-movie.plan.json
 # ctl, also its own run FILE, and the other commands that name a console
 gamepilot ctl --console console-a press A
@@ -147,6 +169,8 @@ sh dev/sv_team_move/test_move_team_between_games.sh
 sh dev/scarce/test_console_run.sh
 # naming the command is not running it
 grep -rn "gamepilot run .* --console" docs
+grep -rn -- "--backend switch" docs src/engine/flags
+echo "gamepilot run sv.autostory --backend switch --from 05.21"
 rg -n -- '--serial' src/engine/flags
 git commit -m "docs: gamepilot run sv.autostory --console console-a example"
 echo "gamepilot run sv.autostory --console console-a"
@@ -156,6 +180,7 @@ ls run/run_checkpoints_on_switch.sh
 sh dev/scarce/console_run.sh --kind probe --question "does gamepilot run pass now" --prediction p --change c -- sv.autostory --console console-a --from 05.21 --retries 0
 sh dev/scarce/console_run.sh -- sv.autostory --console console-a --from 05.21 --to 05.23 --mode verification
 sh dev/scarce/console_run.sh --kind baseline -- plza.autostory --from 00.00-new-game --backend switch --serial PORT --capture 0
+sh dev/scarce/console_run.sh --kind baseline --resource console-a -- sv.autostory --backend switch --from 05.21 --to 05.23
 GAMEPILOT_BIN=src/_build/default/bin/gamepilot.exe sh dev/scarce/console_run.sh --kind baseline -- sv.autostory --console console-a --from 05.21
 timeout 60 sh dev/scarce/console_run.sh --kind probe --question "does gamepilot run pass now" --prediction p --change c -- sv.autostory --console console-a --from 05.21 --retries 0
 sh dev/lib/scarce-run.sh run --target sv.autostory/05.21-made-up --kind verification --resource console-a -- gamepilot run sv.autostory --console console-a --from 05.21

@@ -173,6 +173,33 @@ dry "devices of no listed console, named with --resource" \
 refuses "devices of no listed console" 4 "--resource console-a|console-b" \
     --kind baseline -- "$plans" --from cp-04 --backend switch --serial /dev/made-up-other --capture 1
 
+# --backend switch with no devices: the only Switch console listed, else --resource says which.
+mkdir -p "$tmp/one_console"
+cat > "$tmp/one_console/consoles.json" << 'EOF'
+{"consoles": [
+  {"id": "console-b", "name": "Console B", "backend": "switch", "capture": "1", "serial": "/dev/made-up-board-b"},
+  {"id": "mgba", "name": "mGBA (made up)", "backend": "mgba", "mgba_port": 47810}
+]}
+EOF
+config_dir=$tmp/one_console
+dry "--backend switch where one Switch console is listed" \
+    "--target made_up_program/cp-04 --kind baseline --resource console-b -- gamepilot run $plans --backend switch --from cp-04" \
+    --kind baseline -- "$plans" --backend switch --from cp-04
+dry "--backend=switch where one Switch console is listed" \
+    "--target made_up_program/cp-04 --kind baseline --resource console-b -- gamepilot run $plans --from cp-04 --backend=switch" \
+    --kind baseline -- "$plans" --from cp-04 --backend=switch
+config_dir=$tmp/config
+refuses "--backend switch where two Switch consoles are listed" 4 "does not list exactly one Switch console" \
+    --kind baseline -- "$plans" --backend switch --from cp-04
+if grep -q -- "--resource console-a|console-b" "$tmp/err"; then ok; else bad "no fix for --backend switch with two consoles"; fi
+dry "--backend switch, named with --resource" \
+    "--target made_up_program/cp-04 --kind baseline --resource console-a -- gamepilot run $plans --backend switch --from cp-04" \
+    --kind baseline --resource console-a -- "$plans" --backend switch --from cp-04
+config_dir=$tmp/empty
+refuses "--backend switch with no consoles.json" 4 "does not list exactly one Switch console" \
+    --kind baseline -- "$plans" --backend switch --from cp-04
+config_dir=$tmp/config
+
 # --- the kind, the gate's fields, the runs folder ---
 dry "verification mode is kind verification" \
     "--target made_up_program/cp-04 --kind verification --resource console-a -- gamepilot run $plans --console console-a --from cp-04 --mode verification" \
@@ -224,7 +251,7 @@ refuses "the emulator by name" 4 "is the emulator" --kind baseline -- "$plans" -
 refuses "the default backend" 4 "names no console" --kind baseline -- "$plans" --from cp-04
 refuses "the emulator by flag" 4 "names no console" --kind baseline -- "$plans" --backend mgba --from cp-04
 refuses "a replay dry run" 4 "names no console" \
-    --kind baseline -- "$plans" --backend switch --serial /dev/made-up-board-a --capture 0 --replay made-up.mkv
+    --kind baseline -- "$plans" --backend switch --replay made-up.mkv --from cp-04
 refuses "--detach" 4 "background task" --kind baseline -- "$plans" --console console-a --from cp-04 --detach
 refuses "--consoles" 4 "sh dev/lib/scarce-run.sh run --target" --kind baseline -- "$plans" --consoles console-a,console-b
 refuses "--plan" 4 "not supported here" --kind baseline -- --plan "$plans/cp-04.plan.json" --console console-a
