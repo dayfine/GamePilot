@@ -1,0 +1,90 @@
+# Queue runner: checkpoints with attempt budgets, one job (draft, 2026-12-20)
+
+Issue #1852. Console B's dex catches run from a text queue of shell commands
+(`dex_queue_runner.sh`, `roundrobin.sh`, `dexloop8.sh`): each line runs one checkpoint folder,
+retries it on an RNG miss, gives every unfinished target a few tries per round, and after a pass
+may run follow-up plans (egg pickup, deposit, parents out). A queue file replaces them. #1855
+already moves the player from wherever a plan ended to the next plan's start (`Start_travel`, run
+by every FRLG grid checkpoint), so the queue does not move anyone itself.
+
+A queue sits beside program sequences (`Program-Sequences.md`): a sequence runs whole programs once
+each in a fixed order; a queue runs single checkpoints, each tried up to a budget, and keeps going
+past a target that runs out of tries.
+
+## The format
+
+`*.queue.json`, `"format": "gamepilot-queue/1"`:
+
+```json
+{
+  "format": "gamepilot-queue/1",
+  "id": "frlg-dex-b",
+  "title": "Console B dex catches",
+  "options": {"game": "firered", "fly_slot": "3"},
+  "miss_reasons": ["wild_rng_no_encounter", "wild_rng_not_shiny"],
+  "items": [
+    {"id": "egg-squirtle", "program": "frlg.dex_collection", "checkpoint": "06.10-egg",
+     "attempts": 4,
+     "on_pass": [
+       {"program": "frlg.dex_collection", "checkpoint": "06.11-deposit"},
+       {"program": "frlg.dex_collection", "checkpoint": "06.12-parents-out"}]},
+    {"rounds": 3, "entries": [
+      {"id": "seel", "program": "frlg.dex_collection", "checkpoint": "05.20-seel",
+       "options": {"species": "seel"}, "attempts": 8},
+      {"id": "ponyta", "plan_dir": "/abs/plans/ponyta", "checkpoint": "05.30-ponyta",
+       "attempts": 8}]}
+  ]
+}
+```
+
+- **An entry** is one checkpoint: a registered `program` or a `plan_dir`, the `checkpoint` id (run
+  as `--from C --to C`), its `options` (over the queue's own `options`), and `attempts`, the runs
+  it gets per round (default 1). `id` names it in the progress file (default: the checkpoint) and
+  is unique in the queue.
+- **An item** is an entry, or a round-robin group: `rounds` and its `entries`. Each round gives
+  every entry of the group that has not passed its `attempts`, in order; a pass takes it out of
+  later rounds. A lone entry is a group of one round.
+- **`on_pass`**: steps (same fields as an entry, no budget) run once, in order, after the entry
+  passes. A failed follow-up stops the queue: the save is mid-way (an egg in the party).
+- **`miss_reasons`**: what a "no luck within budget" failure says. A failed run whose last ending
+  (`at: reason`) contains one of them is a miss and counts against the budget. The engine knows
+  no reason names; the game's queue files list them.
+
+## Running
+
+`gamepilot queue run FILE.queue.json [--dry-run] [FLAGS]` takes the console's claim once (as a
+sequence does) and runs the items in order. The runner's flags (`--console`, `--watch`, ...) pass
+to every run.
+
+- **Pass**: the entry is done; its `on_pass` steps run next.
+- **Miss**: one attempt used. When the round's attempts are used, the entry waits for the next
+  round, or is spent after its last round. The queue goes on.
+- **Any other failure** (a run's hard failure, a refused plan, a failed follow-up): the queue
+  stops, with the entry, the run's `at: reason`, and exit code 1. The attempt is not counted.
+- **Stop** (`gamepilot stop`, the hub): the queue stops after the current run, exit 130.
+
+## Progress and resume
+
+Progress lives at `<runs>/queues/<run id>/queue.json` beside a copy of the file (`spec.json`),
+rewritten after every run: each entry's status (`pending`, `following N`, `passed`, `spent`),
+rounds done, tries this round and tries in all, and the stop reason. An entry is consumed only
+when it passes (with its follow-ups) or spends its budget, so `gamepilot queue resume RUN_ID`
+starts at the same entry, round and try count. `gamepilot queue status RUN_ID` prints it.
+
+## The watch page
+
+Each run goes under `Series_watch.with_sequence`, as a sequence step: the hub shows the queue id and
+title, the run's number in the queue and its program, as for a sequence.
+
+## Layers
+
+- `src/program_sequence/lib` (pure): `queue_format` (the file), `queue_state` (progress, the next
+  action, an outcome applied, JSON), `queue_runner` (the loop over a `game_steps` record: run a
+  step, save progress, stop asked). Tests drive it with a fake runner.
+- `src/core/live_run`: `Series_watch.with_endings` collects the endings of the runs inside a call,
+  so the runner reads why a run failed without parsing logs.
+- `src/bin/queue_command.ml`: the command, the claim, runs through `Checkpoint_families`.
+
+## Not in v1
+
+Branching on outcomes other than a pass, a per-entry time box, and a hub Resume button.

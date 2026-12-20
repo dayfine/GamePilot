@@ -7,13 +7,14 @@
 let usage =
   "usage:\n" ^ Checkpoint_families.run_usage ^ Checkpoint_families.usage
   ^ "  (gamepilot checkpoints and gamepilot checkpoint: old forms of gamepilot \
-     run)\n" ^ Sequence_command.usage ^ Programs_command.usage
-  ^ Guide_command.usage ^ Status_command.usage ^ Ctl_command.usage
-  ^ Runs_command.usage ^ Runs_wait_command.usage ^ Home_dex_boxes_command.usage
-  ^ Switch_devices.usage ^ Bring_up_command.usage ^ Console_park_command.usage
-  ^ Console_status_command.usage ^ Console_access_command.usage
-  ^ Console_keepawake_command.usage ^ Stop_command.usage ^ Setup_command.usage
-  ^ Ui_command.usage ^ "  gamepilot --version\n"
+     run)\n" ^ Sequence_command.usage ^ Queue_command.usage
+  ^ Programs_command.usage ^ Guide_command.usage ^ Status_command.usage
+  ^ Ctl_command.usage ^ Runs_command.usage ^ Runs_wait_command.usage
+  ^ Home_dex_boxes_command.usage ^ Switch_devices.usage ^ Bring_up_command.usage
+  ^ Console_park_command.usage ^ Console_status_command.usage
+  ^ Console_access_command.usage ^ Console_keepawake_command.usage
+  ^ Stop_command.usage ^ Setup_command.usage ^ Ui_command.usage
+  ^ "  gamepilot --version\n"
 
 let version_string () =
   let ver = if Version.version = "" then "dev" else Version.version in
@@ -118,6 +119,7 @@ let () =
   | "ui" :: args -> exit_with (Ui_command.main args)
   | "programs" :: flags -> exit_with (Programs_command.main flags)
   | "sequence" :: args -> exit_with (Sequence_command.main args)
+  | "queue" :: args -> exit_with (Queue_command.main args)
   | "guide" :: args -> exit_with (Guide_command.main args)
   | "replay" :: "checkpoint" :: wirelog :: plan :: flags ->
       exit_with (Checkpoint_families.replay_checkpoint wirelog plan flags)
