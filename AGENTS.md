@@ -161,6 +161,10 @@ the user to spot check.
   count. The gate marks these `merge (structural: <reason>)`, so they are easy to pick for a spot
   check.
 
+- A review thread (a line comment) left unresolved holds the merge: the gate's next step is
+  `answer comments (<n>)` until each is answered, fixed and resolved
+  (`.agents/rules/operating-rules.md`).
+
 - qc-structural (`.agents/agents/qc-structural.md`, rows in
   `.agents/rules/qc-structural-authority.md`) runs only on green CI. It posts its verdict as a
   COMMENT review: `Reviewed SHA: <sha>` on line 1, `## Verdict` then `APPROVED` or `NEEDS_REWORK`.
