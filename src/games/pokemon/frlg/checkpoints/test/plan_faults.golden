@@ -3643,7 +3643,7 @@ to_daycare_door: walk_into door-turn overshoot: 1 variants, 0 fail
 to_center: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (18, 21) east, not the target
 to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
 to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
-to_daycare_man: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (16, 14) east, not the target
+to_daycare_man: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (16, 15) west, not the target
 == egg_rng/plans/04-egg-deposit.plan.json
 to-pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
 == egg_rng/plans/05-parents-out.plan.json

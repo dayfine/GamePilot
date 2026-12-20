@@ -69,7 +69,7 @@ let program
       backends:Descriptor.backend list ->
       ?options:Run_options.declared list ->
       unit ->
-      Descriptor.t) ~trainer_ids =
+      Descriptor.t) ~fly_slot ~trainer_ids =
   program ~id:"frlg.egg_rng" ~name:"Egg RNG" ~category:Shiny_hunting
     ~description:
       "Hatches a shiny Day Care egg on Four Island by timing the game's random \
@@ -77,5 +77,6 @@ let program
     ~dir:"egg_rng" ~backends:[ Mgba; Switch ]
     ~options:
       (Frlg_actions.Egg_targets.species_declared :: compatibility :: parent_ivs
-     :: held_seed :: held_advance :: attempts :: held_save :: trainer_ids)
+     :: held_seed :: held_advance :: attempts :: held_save :: fly_slot
+     :: trainer_ids)
     ()

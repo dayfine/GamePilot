@@ -21,6 +21,8 @@ and **Help** button mode. On the Switch, pass `--console ID` so the console's ca
 <!-- generated:needs -->
 - 2 free party slots (joining: ditto in 00-ditto-out, blastoise in 00-parents-in, blastoise in 05-parents-out, ditto in 05-parents-out)
 - squirtle in the party (candy_level)
+- a member knows fly (fly)
+- the thunder badge (fly)
 - rare-candy at least x1 (candy_level)
 - at the start, FourIsland
 <!-- /generated -->
@@ -83,6 +85,9 @@ Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to 
 are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
 stops on a shiny, or as a failure when the hit is the target yet not shiny.
 
+After a shiny, `03` saves at once wherever it hatched (so a later failure keeps it), then flies to
+Four Island's Center door, where the pass saves and `04-egg-deposit` starts.
+
 `04-egg-deposit` starts outside the Four Island Center after the hatch: it puts the shiny in its
 living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle first) and `03`'s
 pond catch in Box 4, then walks back out. `05-parents-out` takes both parents back from the
@@ -103,6 +108,7 @@ Give each as `--options KEY=VALUE`:
 | `held_advance` | 0 to 100000 | optional | the held frame's advance 02-egg-held saved on, for 03-egg-pickup |
 | `attempts` | 1 to 99 | optional | pickup attempts, each a reset, the timed egg and its hatch (default: the plan's) |
 | `held_save` | yes \| no | optional | the held phase saves on the commit rule (yes, the default) or only logs it (no: a first console test that keeps the save) |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 <!-- /generated -->
@@ -128,11 +134,11 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
 | 02-pond-catch-to-box | Below the Four Island Day Care man with the egg held: the held phase's pond catch to Box 4 at the Center's PC, back below the man |
-| 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check |
+| 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check, then outside the Center |
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catch to Box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the Squirtle: Blastoise and the Ditto taken back from the Day Care lady, Blastoise to its living-dex slot |
 
-<!-- plans: 15bd555350ad -->
+<!-- plans: 9a185a84b380 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -157,7 +163,7 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 | 01-egg-prep |  |
 | 02-egg-held |  |
 | 02-pond-catch-to-box | at the start, FourIsland |
-| 03-egg-pickup | at the start, FourIsland |
+| 03-egg-pickup | a member knows fly (fly); the thunder badge (fly); at the start, FourIsland |
 | 04-egg-deposit | squirtle in the party (candy_level); rare-candy at least x1 (candy_level); at the start, FourIsland |
 | 05-parents-out | at the start, FourIsland |
 <!-- /generated -->
