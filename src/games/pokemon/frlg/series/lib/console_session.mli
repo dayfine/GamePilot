@@ -24,15 +24,16 @@ val before :
   log:(string -> unit) ->
   picture:Wire.box ->
   home_tile:Switch.Home_screen.tile_color option ->
+  keep_frames:bool ->
   frame_path:string option ->
   start_path:string option ->
   steps:Checkpoints_series.Console_runs.step list ->
   Postconditions.party option ->
-  (unit, string) result
-(** With [Return_to_save] in [steps], checks the initial screen and returns to
-    the last save (to none for a [new_game]); with none (chained from a pass),
-    neither. Always runs the start check against the party and the frame kept at
-    [frame_path] or [start_path]. *)
+  (bool, string) result
+(** Back to the last save when [steps] say so (not for a [new_game]), then the
+    start check against the party and the frame kept at [frame_path] or
+    [start_path]: [Ok true] when that frame proved the place. A frame is first
+    kept only with [keep_frames] (the player known at the start). *)
 
 val after :
   log:(string -> unit) ->

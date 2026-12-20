@@ -161,6 +161,10 @@ the user to spot check.
   count. The gate marks these `merge (structural: <reason>)`, so they are easy to pick for a spot
   check.
 
+- A review thread (a line comment) left unresolved holds the merge: the gate's next step is
+  `answer comments (<n>)` until each is answered, fixed and resolved
+  (`.agents/rules/operating-rules.md`).
+
 - qc-structural (`.agents/agents/qc-structural.md`, rows in
   `.agents/rules/qc-structural-authority.md`) runs only on green CI. It posts its verdict as a
   COMMENT review: `Reviewed SHA: <sha>` on line 1, `## Verdict` then `APPROVED` or `NEEDS_REWORK`.
@@ -222,4 +226,7 @@ that declares options with no `options` block on its page.
 Harness from `dayfine/agent-harness` (`.agents/agents/`, `.agents/rules/`, `dev/lib/`, `.agents/checks/`).
 
 Standing rules for console runs, catching, testing, merging and housekeeping: `.agents/rules/operating-rules.md`.
+An agent starts a program run on a console only with `sh dev/scarce/console_run.sh --kind ... -- <gamepilot run arguments>`, which
+asks the scarce-run gate first (`.agents/rules/scarce-runs.md`, set up in `dev/scarce-run.conf`); a hook refuses the raw command.
+A run the human starts by hand is not gated (`SCARCE_RUN_HUMAN=1` in front of a command is the human's override), and neither is the emulator.
 Checkpoint dev-loop guardrails and workflow: `.agents/rules/self-correcting-dev-loop.md` and `.agents/skills/checkpoint-dev-loop/SKILL.md`.
