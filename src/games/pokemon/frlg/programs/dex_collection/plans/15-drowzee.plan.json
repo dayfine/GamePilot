@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "15-switch-drowzee",
+    "id": "15-drowzee",
     "title": "From anywhere outdoors: shiny Drowzee in Route 11's west grass, timed for the Switch, deposited and healed",
     "start": {"anywhere": "outdoors"},
     "events": [

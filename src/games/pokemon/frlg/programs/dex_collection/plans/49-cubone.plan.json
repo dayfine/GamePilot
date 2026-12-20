@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "49-switch-cubone",
+    "id": "49-cubone",
     "title": "From anywhere outdoors: Cubone in Pokemon Tower 7F (10% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

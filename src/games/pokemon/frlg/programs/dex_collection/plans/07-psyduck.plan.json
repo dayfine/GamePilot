@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "07-shiny-psyduck",
+    "id": "07-psyduck",
     "title": "From anywhere outdoors: shiny Psyduck surfing in Viridian City pond, deposited and healed",
     "start": {"anywhere": "outdoors"},
     "events": [

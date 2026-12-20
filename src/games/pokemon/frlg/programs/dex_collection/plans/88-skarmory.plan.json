@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "88-switch-skarmory",
+    "id": "88-skarmory",
     "title": "From anywhere outdoors in Kanto: Skarmory in Seven Island's Sevault Canyon (5% grass, Lv 30, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"

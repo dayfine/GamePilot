@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "105-switch-ponyta",
+    "id": "105-ponyta",
     "title": "From anywhere outdoors in Kanto: Ponyta on One Island's Kindle Road (30% grass, Lv 31-34) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"

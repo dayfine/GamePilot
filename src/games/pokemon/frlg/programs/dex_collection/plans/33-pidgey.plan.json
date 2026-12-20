@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "33-switch-pidgey",
+    "id": "33-pidgey",
     "title": "From anywhere outdoors: Pidgey on Route 1 (50% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

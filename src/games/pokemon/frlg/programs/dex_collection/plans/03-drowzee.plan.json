@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "03-shiny-drowzee",
+    "id": "03-drowzee",
     "title": "From anywhere outdoors: a shiny Drowzee in Route 11's grass by the wild RNG, stored in the PC, back to the nurse",
     "start": {"anywhere": "outdoors"},
     "events": [

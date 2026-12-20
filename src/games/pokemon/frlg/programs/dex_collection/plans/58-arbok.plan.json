@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "58-switch-arbok",
+    "id": "58-arbok",
     "title": "From anywhere outdoors: Arbok in Victory Road 2F (5% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

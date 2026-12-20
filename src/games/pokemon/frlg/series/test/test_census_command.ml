@@ -52,11 +52,11 @@ let fake_series runs_dir ran ~plan_dir:_ _ =
         census);
   Some record
 
-let ids = [ "22-switch-dratini"; "23-switch-clefairy" ]
+let ids = [ "22-dratini"; "23-clefairy" ]
 
 (* An mGBA start state in [runs_dir]: the census starts from a copy. *)
 let start runs_dir =
-  let path = Filename.concat runs_dir "22-switch-dratini.start.ss" in
+  let path = Filename.concat runs_dir "22-dratini.start.ss" in
   if not (Sys.file_exists path) then
     Out_channel.with_open_bin path (fun oc -> output_string oc "state");
   Ok (Census_cache.Mgba_state path)
@@ -109,8 +109,8 @@ let cases =
         (equal_to
            (Ok
               [
-                ("23-switch-clefairy", None);
-                ("23-switch-clefairy", Some "clefable:moon-stone");
+                ("23-clefairy", None);
+                ("23-clefairy", Some "clefable:moon-stone");
               ])) );
     ( "census=reuse: the fresh census, no run" >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" and ran = ref 0 in
@@ -118,7 +118,7 @@ let cases =
       let kept = filter ~pairs:[ ("census", "reuse") ] runs ran in
       assert_that
         (Result.map (List.map fst) kept, !ran)
-        (equal_to (Ok [ "23-switch-clefairy"; "23-switch-clefairy" ], 1)) );
+        (equal_to (Ok [ "23-clefairy"; "23-clefairy" ], 1)) );
     ( "target=specific-list: no census" >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" and ran = ref 0 in
       ignore

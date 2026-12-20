@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "66-switch-poliwag",
+    "id": "66-poliwag",
     "title": "From anywhere outdoors: Poliwag on Route 22 (40% Super Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

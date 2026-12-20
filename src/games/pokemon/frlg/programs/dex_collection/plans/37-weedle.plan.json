@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "37-switch-weedle",
+    "id": "37-weedle",
     "title": "From anywhere outdoors: Weedle in Viridian Forest (40% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

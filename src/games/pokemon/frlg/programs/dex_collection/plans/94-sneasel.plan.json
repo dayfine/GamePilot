@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "94-switch-sneasel",
+    "id": "94-sneasel",
     "title": "From anywhere outdoors in Kanto: Sneasel in Four Island's Icefall Cave 1F (5% cave, Lv 30, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"

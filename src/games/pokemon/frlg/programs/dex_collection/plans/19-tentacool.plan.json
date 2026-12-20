@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "19-switch-tentacool",
+    "id": "19-tentacool",
     "title": "From anywhere outdoors: shiny Tentacool surfing in Vermilion City's harbor, timed for the Switch, deposited and healed",
     "start": {"anywhere": "outdoors"},
     "events": [

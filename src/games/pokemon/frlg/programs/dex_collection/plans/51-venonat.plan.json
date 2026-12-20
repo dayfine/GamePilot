@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "51-switch-venonat",
+    "id": "51-venonat",
     "title": "From anywhere outdoors: Venonat on Route 15 (30% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

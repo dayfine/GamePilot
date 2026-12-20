@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "02-shiny-voltorb",
+    "id": "02-voltorb",
     "title": "From anywhere outdoors: a shiny Voltorb in Route 10's grass by the wild RNG, stored in the PC, back to the nurse",
     "start": {"anywhere": "outdoors"},
     "events": [

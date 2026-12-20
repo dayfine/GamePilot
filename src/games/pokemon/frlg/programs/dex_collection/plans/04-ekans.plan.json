@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "04-shiny-ekans",
+    "id": "04-ekans",
     "title": "From anywhere outdoors: a shiny Ekans in Route 10's grass by the wild RNG, stored in the PC, back to the nurse",
     "start": {"anywhere": "outdoors"},
     "events": [

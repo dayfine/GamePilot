@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "38-switch-kakuna",
+    "id": "38-kakuna",
     "title": "From anywhere outdoors: Kakuna in Viridian Forest (10% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

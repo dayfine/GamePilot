@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "102-switch-tangela",
+    "id": "102-tangela",
     "title": "From anywhere outdoors: Tangela on Route 21 North (100% grass, Lv 17-28, reached on Surf from Pallet Town), timed for the Switch (or regular catch with shiny=false), deposited and healed at Viridian",
     "start": {
       "anywhere": "outdoors"

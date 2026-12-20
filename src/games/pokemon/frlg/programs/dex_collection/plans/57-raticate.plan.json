@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "57-switch-raticate",
+    "id": "57-raticate",
     "title": "From anywhere outdoors: Raticate on Route 18 (15% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

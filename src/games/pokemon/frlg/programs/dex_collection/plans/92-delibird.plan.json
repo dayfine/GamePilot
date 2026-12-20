@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "92-switch-delibird",
+    "id": "92-delibird",
     "title": "From anywhere outdoors in Kanto: Delibird in Four Island's Icefall Cave 1F (5% cave, Lv 30, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"

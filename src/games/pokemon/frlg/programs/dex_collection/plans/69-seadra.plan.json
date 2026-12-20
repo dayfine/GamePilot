@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "69-switch-seadra",
+    "id": "69-seadra",
     "title": "From anywhere outdoors: Seadra in Pallet Town (4% Super Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

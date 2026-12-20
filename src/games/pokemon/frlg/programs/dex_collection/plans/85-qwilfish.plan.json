@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "85-switch-qwilfish",
+    "id": "85-qwilfish",
     "title": "From anywhere outdoors in Kanto: Qwilfish on Six Island's Water Path (40% Super Rod, Lv 15-25, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"

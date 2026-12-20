@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "17-switch-pikachu",
+    "id": "17-pikachu",
     "title": "From anywhere outdoors: shiny Pikachu in the Power Plant, reached on Surf, timed for the Switch, deposited and healed in Lavender Town",
     "start": {"anywhere": "outdoors"},
     "events": [

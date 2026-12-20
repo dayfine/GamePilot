@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "106-switch-koffing",
+    "id": "106-koffing",
     "title": "From anywhere outdoors: Koffing in Pokemon Mansion 1F (30% floor in FireRed, Lv 28-30), timed for the Switch (or regular catch with shiny=false), deposited and healed at Viridian",
     "start": {
       "anywhere": "outdoors"

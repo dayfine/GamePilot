@@ -37,7 +37,7 @@ costs and levels:
 
 - **Encounter table hardcoded (`wild_rng_plan.ml`):** loads `encounter_slots_firered.json` even
   though `src/games/pokemon/frlg/assets/encounter_slots_leafgreen.json` is already extracted.
-- **FR-only targets:** `dex_collection/plans/04-shiny-ekans.plan.json` and
+- **FR-only targets:** `dex_collection/plans/04-ekans.plan.json` and
   `wild_rng/plans/02-shiny-ekans.plan.json` target Ekans on Route 10 (LG has Sandshrew).
 - **Cut / Sweet Scent carrier (`05.09`, `06.02`, `wild_rng_steps.ml`, Sevii Ruin Valley):**
   - Oddish (Route 24, learns Sweet Scent at Lv 7) is FR-only; LG has Bellsprout (Route 24,
@@ -100,7 +100,7 @@ Switch LeafGreen before enabling `frlg.ace` on LG.
   row dynamically via `Fly_user`-style summary scanning instead of blind-pressing last slot / row 2.
 - **Wild RNG & Dex Collection:** load `encounter_slots_firered.json` or
   `encounter_slots_leafgreen.json` from `version`; split or version-key exclusive catch plans
-  (e.g., `04-shiny-ekans` vs `04-shiny-sandshrew`).
+  (e.g., `04-ekans` vs `04-sandshrew`).
 
 ### 4. Switch HOME and ACE version keying
 

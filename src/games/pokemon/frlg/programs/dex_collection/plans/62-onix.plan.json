@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "62-switch-onix",
+    "id": "62-onix",
     "title": "From anywhere outdoors: Onix in Victory Road 2F (20% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

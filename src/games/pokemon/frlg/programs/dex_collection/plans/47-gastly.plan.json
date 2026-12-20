@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "47-switch-gastly",
+    "id": "47-gastly",
     "title": "From anywhere outdoors: Gastly in Pokemon Tower 3F (90% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

@@ -295,20 +295,16 @@ let () =
         (walks "08-activate-and-verify.plan.json")
         "to_4f_clerk 7; to_4f_clerk.walk 3; to_1f_save_spot 3; \
          out_of_dept_store 3";
-      case
-        "16-switch-magnemite's walks plan on the maps, the river crossed on \
-         Surf"
-        (walks "16-switch-magnemite.plan.json")
+      case "16-magnemite's walks plan on the maps, the river crossed on Surf"
+        (walks "16-magnemite.plan.json")
         "magnemite.to_shore 5; magnemite.to_spot 3; magnemite.out 1; \
          magnemite.to_pc 7; magnemite.to_nurse 3; magnemite.outside 1";
-      case
-        "17-switch-pikachu's walks plan on the maps, the river crossed on Surf"
-        (walks "17-switch-pikachu.plan.json")
+      case "17-pikachu's walks plan on the maps, the river crossed on Surf"
+        (walks "17-pikachu.plan.json")
         "pikachu.to_shore 5; pikachu.to_spot 3; pikachu.out 1; pikachu.to_pc \
          7; pikachu.to_nurse 3; pikachu.outside 1";
-      case
-        "18-switch-magneton's walks plan on the maps, the river crossed on Surf"
-        (walks "18-switch-magneton.plan.json")
+      case "18-magneton's walks plan on the maps, the river crossed on Surf"
+        (walks "18-magneton.plan.json")
         "magneton.to_shore 5; magneton.to_spot 3; magneton.out 1; \
          magneton.to_pc 7; magneton.to_nurse 3; magneton.outside 1";
       case "a start anywhere outdoors that flies first"

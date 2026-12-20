@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "46-switch-electabuzz",
+    "id": "46-electabuzz",
     "title": "From anywhere outdoors: Electabuzz in the Power Plant (5% floor, FireRed exclusive), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

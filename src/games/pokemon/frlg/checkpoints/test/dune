@@ -65,18 +65,18 @@
 
 (rule
  (copy
-  ../../programs/dex_collection/plans/16-switch-magnemite.plan.json
-  16-switch-magnemite.plan.json))
+  ../../programs/dex_collection/plans/16-magnemite.plan.json
+  16-magnemite.plan.json))
 
 (rule
  (copy
-  ../../programs/dex_collection/plans/17-switch-pikachu.plan.json
-  17-switch-pikachu.plan.json))
+  ../../programs/dex_collection/plans/17-pikachu.plan.json
+  17-pikachu.plan.json))
 
 (rule
  (copy
-  ../../programs/dex_collection/plans/18-switch-magneton.plan.json
-  18-switch-magneton.plan.json))
+  ../../programs/dex_collection/plans/18-magneton.plan.json
+  18-magneton.plan.json))
 
 (rule
  (target mg04_walk_two_fled_battles.wire.jsonl)
@@ -101,9 +101,9 @@
   01-rare-candy-farm.plan.json
   01-mail-and-repels.plan.json
   02-battle-medicine.plan.json
-  16-switch-magnemite.plan.json
-  17-switch-pikachu.plan.json
-  18-switch-magneton.plan.json)
+  16-magnemite.plan.json
+  17-pikachu.plan.json
+  18-magneton.plan.json)
  (libraries
   gamepilot.table_test
   gamepilot.pokemon_engine

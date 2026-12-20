@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "90-switch-hoppip",
+    "id": "90-hoppip",
     "title": "From anywhere outdoors in Kanto: Hoppip in Five Island's Meadow (15% grass, Lv 10-15) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"

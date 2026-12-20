@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "97-switch-dunsparce",
+    "id": "97-dunsparce",
     "title": "From anywhere outdoors in Kanto: Dunsparce in Three Isle Port's east grass (100% grass, Lv 5-35) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"

@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "40-switch-nidoran-f",
+    "id": "40-nidoran-f",
     "title": "From anywhere outdoors: Nidoran-F on Route 3 (1% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

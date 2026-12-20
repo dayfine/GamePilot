@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "104-switch-dewgong",
+    "id": "104-dewgong",
     "title": "From anywhere outdoors in Kanto: Dewgong in Four Island's Icefall Cave Entrance (20% cave, Lv 49-53) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"
@@ -39,6 +39,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Needs the Rainbow Pass (Four Island visited, sevii_story 11), Fly (--options fly_slot=N), Surf and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. Same Icefall Cave Entrance south bank floor (17, 28) as 103-switch-seel."
+    "notes": "Needs the Rainbow Pass (Four Island visited, sevii_story 11), Fly (--options fly_slot=N), Surf and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. Same Icefall Cave Entrance south bank floor (17, 28) as 103-seel."
   }
 }

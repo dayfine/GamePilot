@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "96-switch-remoraid",
+    "id": "96-remoraid",
     "title": "From anywhere outdoors in Kanto: Remoraid on Six Island's Water Path (40% Super Rod, Lv 15-25, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"

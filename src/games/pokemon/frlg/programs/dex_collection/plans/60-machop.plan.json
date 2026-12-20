@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "60-switch-machop",
+    "id": "60-machop",
     "title": "From anywhere outdoors: Machop in Victory Road 2F (20% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

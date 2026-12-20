@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "68-switch-gyarados",
+    "id": "68-gyarados",
     "title": "From anywhere outdoors: Gyarados on Route 22 (15% Super Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

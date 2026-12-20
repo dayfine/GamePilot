@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "99-switch-misdreavus",
+    "id": "99-misdreavus",
     "title": "From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"
@@ -39,6 +39,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "LeafGreen only. Needs the Rainbow Pass (Five Island visited, sevii_story 13), Fly (--options fly_slot=N), Surf and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. Same Lost Cave Room 1 route and south-east floor as 98-switch-murkrow."
+    "notes": "LeafGreen only. Needs the Rainbow Pass (Five Island visited, sevii_story 13), Fly (--options fly_slot=N), Surf and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. Same Lost Cave Room 1 route and south-east floor as 98-murkrow."
   }
 }

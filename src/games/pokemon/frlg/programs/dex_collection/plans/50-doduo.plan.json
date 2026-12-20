@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "50-switch-doduo",
+    "id": "50-doduo",
     "title": "From anywhere outdoors: Doduo on Route 18 (35% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"

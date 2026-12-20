@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "64-switch-primeape",
+    "id": "64-primeape",
     "title": "From anywhere outdoors: Primeape in Victory Road 2F (10% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
     "start": {
       "anywhere": "outdoors"
