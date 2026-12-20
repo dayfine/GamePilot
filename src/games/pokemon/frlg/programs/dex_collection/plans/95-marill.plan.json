@@ -12,6 +12,7 @@
       {"id": "marill", "fragment": "seagallop_to_sevii", "args": {"island": "SixIsland", "harbor": "six_island_harbor_sailor"}},
       {
         "id": "to_spot",
+        "time_limit_s": 1500,
         "kind": "route",
         "action": "run",
         "args": {"target": {"place": "ruin_valley_east_grass"}, "fight_trainers": true},
