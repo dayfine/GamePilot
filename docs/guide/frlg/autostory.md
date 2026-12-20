@@ -23,20 +23,19 @@ the options again (the fork's return from SID Helper).
 On the Switch, two options make the start a shiny one, as the fork's SID Helper and Starter RNG
 did by hand between its AutoStory runs:
 
-- `--options sid_finder=true`: after 01.01 and 01.02 have saved with FAST text, 01.02b starts a
-  NEW GAME over that save (a new game keeps the save's options, and the SID Finder's blind presses
-  need FAST text, which a cartridge with no save cannot have).
+- `--options sid_finder=true`: once the first new game has saved in the bedroom with FAST text,
+  the run starts a NEW GAME over that save (a new game keeps the save's options, and the SID
+  Finder's blind presses need FAST text, which a cartridge with no save cannot have).
 - It then runs the SID Finder ([SID Finder](sid_finder.md)) from the player's keyboard: it presses
   OK on its own timing, reads the TID off the Trainer Card and keeps it, with the SID of the
   target advance, as this console's ids in `trainer_ids.json` (under `consoles`).
-- `--options starter_rng=true`: 01.05b runs Gift RNG ([Gift RNG](gift_rng.md)) on the starter's
-  ball from 01.05's save, on the console's ids (`--options tid=… sid=…` win over the file), and
-  its end save keeps the shiny before 01.06's rival battle. 01.06 then only steps south past the
-  rival.
+- `--options starter_rng=true`: from the save in front of the starter's ball, the run uses Gift RNG
+  ([Gift RNG](gift_rng.md)) on the console's ids (`--options tid=… sid=…` win over the file), and
+  saves the shiny before the rival's battle, which then only needs a step south past the rival.
 
 With `--options game=leafgreen` the run opens LeafGreen's tile and Gift RNG uses its seed table.
-Both need `--console ID` (the ids and the RNG calibration are per console). Without them, 01.05b
-runs no event and the story is the same as before.
+Both need `--console ID` (the ids and the RNG calibration are per console). Without them the story is
+the same as before.
 
 <!-- generated:needs -->
 - no existing save (starts a new game from the title screen)
@@ -299,7 +298,6 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 
 - The SID kept is the target advance's: if the intro's timing slipped, the real SID is one of the
   neighbours the log lists, and Starter RNG claims a starter that is not shiny until it gives up.
-  Nobody has run the SID Finder or Starter RNG inside AutoStory on a console yet.
 
 - A step into a trainer's line takes one tile and does not watch for the trainer: the fork steps
   up to three tiles until the trainer sees the player (`trainer_line`), or waits for a trainer who
