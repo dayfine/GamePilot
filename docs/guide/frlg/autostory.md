@@ -21,7 +21,8 @@ the options again (the fork's return from SID Helper).
 ### A shiny starter on the Switch
 
 On the Switch, two options make the start a shiny one, as the fork's SID Helper and Starter RNG
-did by hand between its AutoStory runs:
+did by hand between its AutoStory runs. They work only on the Switch, whose timing they are
+calibrated for; on mGBA leave them off:
 
 - `--options sid_finder=true`: once the first new game has saved in the bedroom with FAST text,
   the run starts a NEW GAME over that save (a new game keeps the save's options, and the SID
@@ -53,8 +54,8 @@ Give each as `--options KEY=VALUE`:
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 | `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
 | `player_name` | text | optional | the player's name, typed at the new game's keyboard (up to 7 characters); the game's default without it |
-| `sid_finder` | true \| false | default `false` | true: 01.02b starts a new game over the first save and the SID Finder times the IDs, keeping the TID and the target's SID for the console (Switch) |
-| `starter_rng` | true \| false | default `false` | true: 01.05b takes a shiny starter by Gift RNG on the console's TID/SID (Switch) |
+| `sid_finder` | true \| false | default `false` | true: 01.02b starts a new game over the first save and the SID Finder times the IDs, keeping the TID and the target's SID for the console. Switch only: mGBA has no console timing to aim with |
+| `starter_rng` | true \| false | default `false` | true: 01.05b takes a shiny starter by Gift RNG on the console's TID/SID. Switch only |
 | `target_advances` | 2275 to 99999 | default `3001` | the advance the trainer IDs are drawn at; odd. Arbitrary unless you aim for a given TID/SID pair |
 | `candidates` | 1 to 11 | default `5` | how many SIDs to list around the target |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
@@ -183,7 +184,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: e0f72e304cc5 -->
+<!-- plans: b23ab770a681 -->
 <!-- /generated -->
 
 ## When it stops
