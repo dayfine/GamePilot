@@ -21,6 +21,7 @@
   test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
+  test_start_connection
   test_member_menu_moves
   test_actions
   test_checkpoint_game
@@ -89,6 +90,7 @@
   test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
+  test_start_connection
   test_member_menu_moves
   test_actions
   test_checkpoint_game
