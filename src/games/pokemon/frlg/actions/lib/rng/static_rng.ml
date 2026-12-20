@@ -139,7 +139,7 @@ let target ?(exclude_targets = []) ?advance_parity ?csf_offset p =
       (W.find_frame_model p.frame_model)
   in
   let model, calibrations =
-    W.calibrated_model ~boot_offset_ms:p.boot_offset_ms
+    Frame_model_calibration.calibrated_model ~boot_offset_ms:p.boot_offset_ms
       ~ingame_offset:p.ingame_offset ?csf_offset raw
   in
   let none =
