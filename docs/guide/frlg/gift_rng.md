@@ -209,8 +209,9 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
   has needed its third try, the doctor a tile south of his desk on the first two.
 - For Aerodactyl, the doctor's list shows the Mt. Moon fossil above the Old Amber when you hold
   both; the bag is read to pick the right row.
-- The pre-flight does not count the Coin Case: a prize with too few coins ends each attempt at
-  the clerk's "You need more coins" and misses.
+- The pre-flight does not count the Coin Case, but a prize claim reads it from the bag before the
+  first reset and stops as `prize_too_few_coins` when it can't pay. The coins clerk sells no
+  more once the Coin Case holds 9,950, so Porygon's 9,999 needs a slot machine win on top.
 - On Switch, console boot and in-game timing offsets depend on your console's calibration entry,
   the one of the console the run drives (`--console ID`); a run whose console is not configured
   is refused before any button.
