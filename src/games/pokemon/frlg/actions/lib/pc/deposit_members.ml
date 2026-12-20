@@ -15,10 +15,12 @@ let no_member (i : R.identity) =
   Pokemon_engine.Failure.cause ~repeats:true "no_member"
     ("no " ^ R.identity_text i ^ " in the party as read")
 
+(* No [knows] fits any member, its moves read or not: a read for a slot alone
+   skips the moves page. *)
 let knows_all knows (m : Room_policy.member) =
   match m.moves with
   | Some moves -> List.for_all (fun k -> List.mem k moves) knows
-  | None -> false
+  | None -> knows = []
 
 (* The member an identity names in the party as read. *)
 let find members (i : R.identity) =

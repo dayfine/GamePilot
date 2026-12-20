@@ -2117,6 +2117,40 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/108-switch-diglett.plan.json
+frlg 108-switch-diglett from anywhere outdoors: 6 game_action, 4 route, 1 heal
+diglett.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+diglett.to_spot: [run] route to DiglettsCave_B1F (81, 71) west fighting trainers
+diglett.save_before: [save_game] game_action {}
+diglett.catch: [wild_rng] game_action {"method":"grass","species":"diglett","location":"digletts_cave"} time_limit_s 3600
+diglett.save_catch: [save_game] game_action {}
+diglett.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north fighting trainers
+diglett.evolve: [evolve_catch] game_action {"species":"diglett"} time_limit_s 1200
+diglett.deposit: [pc_deposit] game_action {"species":["diglett"],"evolved":true,"to":"living_dex_if_free"}
+diglett.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+diglett.heal: heal
+diglett.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/109-switch-dugtrio.plan.json
+frlg 109-switch-dugtrio from anywhere outdoors: 6 game_action, 4 route, 1 heal
+dugtrio.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+dugtrio.to_spot: [run] route to DiglettsCave_B1F (81, 71) west fighting trainers
+dugtrio.save_before: [save_game] game_action {}
+dugtrio.catch: [wild_rng] game_action {"method":"grass","species":"dugtrio","location":"digletts_cave"} time_limit_s 3600
+dugtrio.save_catch: [save_game] game_action {}
+dugtrio.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north fighting trainers
+dugtrio.evolve: [evolve_catch] game_action {"species":"dugtrio"} time_limit_s 1200
+dugtrio.deposit: [pc_deposit] game_action {"species":["dugtrio"],"evolved":true,"to":"living_dex_if_free"}
+dugtrio.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+dugtrio.heal: heal
+dugtrio.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_collection/plans/11-shiny-paras.plan.json
 frlg 11-shiny-paras from anywhere outdoors: 5 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
