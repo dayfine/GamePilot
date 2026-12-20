@@ -1,6 +1,6 @@
 (* Seafoam Islands B3F and B4F (pret pokefirered), their currents stopped:
-   the walks of dex_collection's 30-seafoam-b3f-boulders and
-   31-seafoam-articuno-front, each planned on the world a checkpoint starts
+   the walks of frlg.legendaries' 14-seafoam-b3f-boulders and
+   15-seafoam-articuno-front, each planned on the world a checkpoint starts
    with, one walk a case. *)
 
 open OUnit2

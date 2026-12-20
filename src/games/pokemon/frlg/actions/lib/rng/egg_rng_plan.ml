@@ -229,7 +229,7 @@ let seed_delay p =
   delay_of ~delays ~seeds
 
 let side_calibrated p model (side : R.Egg_calibration.side) =
-  W.calibrated_model
+  Frame_model_calibration.calibrated_model
     ~boot_offset_ms:(p.boot_offset_ms + side.boot_offset_ms)
     ~ingame_offset:side.ingame_offset model
 

@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "00-to-birth-island",
+    "id": "50-to-birth-island",
     "title": "From anywhere outdoors: Fly to Vermilion, take the Seagallop ferry to Birth Island, and step onto BirthIsland_Exterior (15, 24) facing north",
     "start": {
       "anywhere": "outdoors"
@@ -40,7 +40,7 @@
             "facing": "north"
           }
         },
-        "why": "Walk north from BirthIsland_Harbor (8, 5) through warp_0 at (8, 2) (cave_entrance) onto BirthIsland_Exterior warp_0 at (15, 24) facing north, matching 01-triangle-puzzle's start tile."
+        "why": "Walk north from BirthIsland_Harbor (8, 5) through warp_0 at (8, 2) (cave_entrance) onto BirthIsland_Exterior warp_0 at (15, 24) facing north, matching 51-triangle-puzzle's start tile."
       }
     ]
   },
@@ -58,6 +58,6 @@
         "facing": "north"
       }
     },
-    "notes": "Starts anywhere outdoors in Kanto with the AuroraTicket in Key Items (no Sevii story required) and a Fly user in the party. Flies to Vermilion City, walks south onto the Vermilion Harbor pier at (24, 32), above LOCALID_VERMILION_FERRY_SAILOR at (24, 33), takes the Seagallop ferry to BirthIsland_Harbor (8, 5), and steps north through warp_0 (8, 2) onto BirthIsland_Exterior (15, 24) facing north where 01-triangle-puzzle begins."
+    "notes": "Starts anywhere outdoors in Kanto with the AuroraTicket in Key Items (no Sevii story required) and a Fly user in the party. Flies to Vermilion City, walks south onto the Vermilion Harbor pier at (24, 32), above LOCALID_VERMILION_FERRY_SAILOR at (24, 33), takes the Seagallop ferry to BirthIsland_Harbor (8, 5), and steps north through warp_0 (8, 2) onto BirthIsland_Exterior (15, 24) facing north where 51-triangle-puzzle begins."
   }
 }
