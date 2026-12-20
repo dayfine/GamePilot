@@ -78,6 +78,22 @@ let test_lone_lead_keeps_status_moves_after_ranking _ =
         ~slots:[ 3; 0; 1; 2 ] ~backups:[]
   | Error (c : Failure.cause) -> assert_failure (c.code ^ ": " ^ c.detail)
 
+(* No foes known: a lone Ivysaur's Vine Whip, with its type's bonus, before
+   Tackle of the same power; its status moves last. *)
+let test_lead_type_bonus_without_foes _ =
+  match
+    Trainer_attackers.plan_for_foes ~foes:[]
+      [
+        member 1 "ivysaur"
+          ~moves:[ "tackle"; "growl"; "leech-seed"; "vine-whip" ];
+      ]
+  with
+  | Ok plan ->
+      attacks
+        (Trainer_battles.damage_script plan)
+        ~slots:[ 3; 0; 1; 2 ] ~backups:[]
+  | Error (c : Failure.cause) -> assert_failure (c.code ^ ": " ^ c.detail)
+
 let test_status_lead_switches _ =
   attacks
     (script
@@ -163,6 +179,7 @@ let () =
            "lead_uses_its_one_attack" >:: test_lead_uses_its_one_attack;
            "lone_lead_keeps_status_moves_after_ranking"
            >:: test_lone_lead_keeps_status_moves_after_ranking;
+           "lead_type_bonus_without_foes" >:: test_lead_type_bonus_without_foes;
            "status_lead_switches" >:: test_status_lead_switches;
            "nobody_damages" >:: test_nobody_damages;
            "battler_switched_in_first" >:: test_battler_switched_in_first;
