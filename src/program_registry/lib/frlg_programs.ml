@@ -318,5 +318,6 @@ let all =
   @ [
       gift_rng;
       sid_finder;
-      Frlg_egg_rng_options.program program ~trainer_ids:trainer_id_options;
+      Frlg_egg_rng_options.program program ~fly_slot:fly_slot_option
+        ~trainer_ids:trainer_id_options;
     ]
