@@ -66,7 +66,7 @@ let decoding =
       "bad_args: pc_deposit: to's pos is 30, not 0..29.";
     reads {|{"species": ["ekans"], "to": "first_free"}|}
       "bad_args: pc_deposit: to is {\"box\", \"pos\"}, {\"box\"}, \
-       \"living_dex\" or \"living_dex_if_free\".";
+       \"living_dex\", \"living_dex_if_free\" or \"living_dex_stage\".";
     reads {|{"species": ["wooper"], "to": {"box": 4}}|}
       "deposit wooper at the PC, to Box 4's first empty slot";
     reads {|{"species": ["wooper", "psyduck"], "to": {"box": 4}}|}
@@ -176,6 +176,44 @@ let fallbacks =
     falls_back D.Living_dex "move_slot_occupied" "none";
   ]
 
+let decode_with options json =
+  let options =
+    Result.get_ok
+      (Run_options.check
+         [ Evolve_catch.declared; Evolve_catch.stage_declared ]
+         options)
+  in
+  match
+    Action_requests.decode ~options stocks "pc_deposit"
+      (Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json)))
+  with
+  | Ok r -> Action_requests.to_string r
+  | Error c -> Pokemon_engine.Failure.cause_to_string c
+
+let reads_with options json want =
+  json ^ " with " ^ String.concat "," (List.map fst options) >:: fun _ ->
+  assert_that (decode_with options json) (equal_to ~printer:Fun.id want)
+
+let stage_json =
+  {|{"species": ["abra"], "evolved": true, "to": "living_dex_stage"}|}
+
+let stages =
+  [
+    reads_with
+      [ ("evolve", "kadabra:16"); ("stage", "alakazam") ]
+      stage_json "deposit kadabra at the PC, to alakazam's living-dex slot";
+    reads_with [] stage_json "deposit abra at the PC, to its living-dex slot";
+    reads_with
+      [ ("stage", "abra") ]
+      stage_json "deposit abra at the PC, to abra's living-dex slot";
+    lands "kadabra" (D.Stage "alakazam") "alakazam Box 10 pos 4";
+    lands "abra" (D.Stage "mew")
+      "no_living_dex_slot: mew has no living-dex slot (dex #1-#150, or an FRLG \
+       species past #151)";
+    falls_back (D.Stage "alakazam") "deposit_slot_occupied" "none";
+    falls_back (D.Stage "alakazam") "move_slot_occupied" "none";
+  ]
+
 let () =
   run_test_tt_main
-    ("deposit target" >::: decoding @ slots @ later @ texts @ fallbacks)
+    ("deposit target" >::: decoding @ slots @ later @ texts @ fallbacks @ stages)

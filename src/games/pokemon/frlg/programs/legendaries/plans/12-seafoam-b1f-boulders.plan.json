@@ -2,8 +2,8 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "28-seafoam-b1f-boulders",
-    "title": "From Seafoam Islands B1F where 27 dropped: both B1F Strength boulders pushed into their holes, dropped to B2F, saved",
+    "id": "12-seafoam-b1f-boulders",
+    "title": "From Seafoam Islands B1F where 11 dropped: both B1F Strength boulders pushed into their holes, dropped to B2F, saved",
     "start": {"map": "SeafoamIslands_B1F", "tiles": [[29, 8]], "facing": "south"},
     "events": [
       {
@@ -11,7 +11,7 @@
         "kind": "route",
         "action": "run",
         "args": {"target": {"map": "SeafoamIslands_B1F", "tiles": [[31, 8]], "facing": "west"}},
-        "why": "Round to the east of the boulder 27 brought down to (30, 8), facing it: the hole (28, 8) is two tiles beyond it."
+        "why": "Round to the east of the boulder 11 brought down to (30, 8), facing it: the hole (28, 8) is two tiles beyond it."
       },
       {
         "id": "push_east_in",
@@ -32,7 +32,7 @@
         "kind": "route",
         "action": "run",
         "args": {"target": {"map": "SeafoamIslands_B1F", "tiles": [[21, 8]], "facing": "east"}, "avoid_holes": false},
-        "why": "Through 1F's west hole: it lands the player on B1F (21, 8), just west of the boulder 27 brought down to (22, 8), and they turn to face it."
+        "why": "Through 1F's west hole: it lands the player on B1F (21, 8), just west of the boulder 11 brought down to (22, 8), and they turn to face it."
       },
       {
         "id": "push_west_in",
@@ -53,6 +53,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Catches nothing: the second floor of the Articuno trip (dayfine/GamePilot#593). Starts where 27-seafoam-1f-boulders saves, on B1F below 1F's east hole, with a party member that knows Strength. 27's Super Repel, used about 40 steps before 27 ends, lasts this whole checkpoint (about 75 steps). On the mGBA save, run it with --options target=version-exclusive to skip the box census."
+    "notes": "Catches nothing: the second floor of the Articuno trip (dayfine/GamePilot#593). Starts where 11-seafoam-1f-boulders saves, on B1F below 1F's east hole, with a party member that knows Strength. 11's Super Repel, used about 40 steps before 11 ends, lasts this whole checkpoint (about 75 steps). On the mGBA save, run it with --options target=version-exclusive to skip the box census."
   }
 }
