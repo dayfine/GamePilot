@@ -267,7 +267,7 @@ let pose_matches (t : t) = Route_target.pose_matches t.world
 
 (* Move to a checkpoint's declared start when reckoned elsewhere. *)
 let move_to_start t : Pokemon_engine.Pose.t -> _ = function
-  | Grid target -> regrowing t (fun () -> walk_to t target)
+  | Grid target -> regrowing t (fun () -> Start_travel.connect t target)
   | Anywhere Outdoors -> regrowing t (fun () -> walk_outdoors t)
   | Zone _ ->
       Error
