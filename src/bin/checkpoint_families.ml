@@ -32,9 +32,15 @@ let viewport plan_dir (f : _ Run_flags.flags) =
 let program_options plan_dir (f : _ Run_flags.flags) =
   R.check_options (R.of_plan_dir plan_dir) f.options
 
-let home_tile plan_dir =
+(* The game's tile, or another title's by [--options game=...]. *)
+let home_tile plan_dir options =
+  let tile (s : R.switch) =
+    Option.value ~default:s.home_tile
+      (Option.bind (Run_options.find options "game") (fun g ->
+           List.assoc_opt g s.game_tiles))
+  in
   Option.bind (R.of_plan_dir plan_dir) (fun (p : R.t) ->
-      Option.map (fun (s : R.switch) -> s.home_tile) p.game.switch)
+      Option.map tile p.game.switch)
 
 let grid_series plan_dir args =
   let* f = Pokemon_flags.parse Pokemon_flags.defaults args in
@@ -44,7 +50,7 @@ let grid_series plan_dir args =
       {
         fields = program_fields;
         viewport = viewport plan_dir f;
-        home_tile = home_tile plan_dir;
+        home_tile = home_tile plan_dir options;
         options;
       }
     plan_dir f
