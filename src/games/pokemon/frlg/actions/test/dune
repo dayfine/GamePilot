@@ -657,6 +657,11 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_trainer_ids)
+ (modules test_trainer_ids)
+ (libraries ounit2 matchers unix gamepilot.frlg_actions))
+
+(test
  (name test_sid_finder)
  (modules test_sid_finder)
  (libraries

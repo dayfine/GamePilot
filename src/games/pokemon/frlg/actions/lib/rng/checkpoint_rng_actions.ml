@@ -86,18 +86,22 @@ let apply_switch_calibration t ~frame_model ~apply ~press_sequence ?location
       console_calibration ~apply ~press_sequence ?location plan console_id
   | _ -> Ok (plan, None)
 
-let load_wild_rng_fallback options =
+let load_wild_rng_fallback ?console_id options =
   match (Run_options.int options "tid", Run_options.int options "sid") with
   | Some _, Some _ -> Ok Wild_rng_plan.no_trainer_ids
   | _ ->
-      Wild_rng_plan.load_trainer_ids ()
+      Wild_rng_plan.load_trainer_ids ?console_id
+        ~game:(Wild_rng_plan.version_of_options options)
+        ()
       |> Result.map_error (Failure.cause ~repeats:true "bad_args")
 
 let ( let* ) = Result.bind
 
 let shiny_wild_rng t options args =
   let default_frame_model = t.config.default_frame_model in
-  let* fallback = load_wild_rng_fallback options in
+  let* fallback =
+    load_wild_rng_fallback ?console_id:t.config.console_id options
+  in
   let* plan =
     Wild_rng_plan.decode ~options ~fallback ~default_frame_model args
   in
@@ -153,7 +157,9 @@ let gift_rng t (_ : Pokemon_engine.Plan.event) args =
     Menu_input.run (Non_shiny_rng.run_gift t ~species ~dialog ~prize_row)
   else
     let default_frame_model = t.config.default_frame_model in
-    let* fallback = load_wild_rng_fallback options in
+    let* fallback =
+      load_wild_rng_fallback ?console_id:t.config.console_id options
+    in
     let* plan = Gift_rng.decode ~options ~fallback ~default_frame_model args in
     let* plan, persistence =
       apply_switch_calibration t ~frame_model:plan.frame_model
@@ -213,7 +219,9 @@ let static_rng t (_ : Pokemon_engine.Plan.event) args =
   let ( let* ) = Result.bind in
   let options = t.config.program_options in
   let default_frame_model = t.config.default_frame_model in
-  let* fallback = load_wild_rng_fallback options in
+  let* fallback =
+    load_wild_rng_fallback ?console_id:t.config.console_id options
+  in
   let* plan = Static_rng.decode ~options ~fallback ~default_frame_model args in
   let* roamer =
     if Static_encounter_presses.roaming plan.trigger then
@@ -274,7 +282,9 @@ let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
 let egg_rng t (_ : Pokemon_engine.Plan.event) args =
   let options = t.config.program_options in
   let default_frame_model = t.config.default_frame_model in
-  let* fallback = load_wild_rng_fallback options in
+  let* fallback =
+    load_wild_rng_fallback ?console_id:t.config.console_id options
+  in
   let* plan =
     Egg_rng_plan.decode ~options ~fallback ~default_frame_model args
   in

@@ -111,10 +111,13 @@ val encounter_method :
 val default_seeds : string
 (** Default mGBA seed table filename when ["seeds"] is omitted from a plan. *)
 
-val default_seeds_for_model : string -> string
-(** Default seed table filename for a frame model:
-    ["rng_seeds_switch_fr_eng.json"] for ["switch"], {!default_seeds} otherwise.
-*)
+val default_seeds_for_model : ?version:string -> string -> string
+(** Default seed table filename for a frame model: on ["switch"] the game's
+    (["rng_seeds_switch_lg_eng.json"] for ["leafgreen"], else
+    ["rng_seeds_switch_fr_eng.json"]), {!default_seeds} otherwise. *)
+
+val version_of_options : Run_options.t -> string
+(** ["leafgreen"] when [--options game=leafgreen], else ["firered"]. *)
 
 val default_frame_model : string
 (** Default frame model (["mgba"]) when ["frame_model"] is omitted. *)
@@ -239,11 +242,11 @@ val visual_shiny_check :
     summary read to calibrate, as the fork's WildRng and StaticRng do), [false]
     otherwise. *)
 
-val load_trainer_ids : unit -> (trainer_ids, string) result
-(** Reads fallback trainer IDs from [GAMEPILOT_FRLG_TID] / [GAMEPILOT_FRLG_SID],
-    falling back to [trainer_ids.json] inside the FRLG config directory
-    ([Repo_io.Repo_files.data_dir "GAMEPILOT_FRLG_CONFIG" "frlg"]). Missing
-    files or unset variables yield [None]; malformed values return [Error]. *)
+val load_trainer_ids :
+  ?console_id:string -> ?game:string -> unit -> (trainer_ids, string) result
+(** {!Trainer_ids.load}: the environment's ids, else [trainer_ids.json]'s (the
+    console's entry for [game] first); [None] where unset, [Error] when
+    malformed. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> t -> t
 (** Applies a persisted per-console Switch calibration entry to [t], combining
