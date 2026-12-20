@@ -153,7 +153,7 @@ let target ?csf_offset p =
       (Wild_rng_plan.find_frame_model p.frame_model)
   in
   let model, calibrations =
-    Wild_rng_plan.calibrated_model ~boot_offset_ms:p.boot_offset_ms
+    Frame_model_calibration.calibrated_model ~boot_offset_ms:p.boot_offset_ms
       ~ingame_offset:p.ingame_offset ?csf_offset model
   in
   let none =

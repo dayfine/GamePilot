@@ -189,7 +189,7 @@ let rec store_in ctx to_ (t : Pc_deposit_steps.target)
           ctx.log (where ^ " not free (" ^ cause.detail ^ "): the next.");
           store_in ctx to_ next next_choice rest
       | _ -> Error (cause, t))
-  | Error cause, [] -> Error (cause, t)
+  | Error cause, [] -> Error (Deposit_target.exact_slot_failed t where cause, t)
 
 (* One member, placed in a slot by MOVE POKéMON. *)
 let deposit_one ctx to_ (t : Pc_deposit_steps.target) =
@@ -279,6 +279,7 @@ let handlers ctx =
   @ Ace_code.handlers ~log:ctx.log ~options:ctx.options
   @ Ace_item.handlers ~log:ctx.log ~options:ctx.options
   @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options
+  @ New_game_intro.handlers ~log:ctx.log ~options:ctx.options
   @ Sid_finder.handlers ~log:ctx.log ~options:ctx.options
   @ Overworld_return.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log

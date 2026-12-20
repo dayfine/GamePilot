@@ -9,7 +9,7 @@ type t = {
 
 let parity_csf ~frame_model ~ingame_offset =
   match Wild_rng_plan.find_frame_model frame_model with
-  | Some m -> Wild_rng_plan.parity_csf_offset ~ingame_offset m
+  | Some m -> Frame_model_calibration.parity_csf_offset ~ingame_offset m
   | None -> 0.0
 
 let start ?persistence ~frame_model ~boot_offset_ms ~ingame_offset () =

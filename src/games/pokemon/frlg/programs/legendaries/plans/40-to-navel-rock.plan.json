@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "00-to-navel-rock",
+    "id": "40-to-navel-rock",
     "title": "From anywhere outdoors: Fly to Vermilion City, walk to the harbor sailor, sail to Navel Rock",
     "start": {
       "anywhere": "outdoors"

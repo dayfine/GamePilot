@@ -96,7 +96,11 @@ let deposit ~options ~where args =
 let pc_deposit ~options ~where args =
   let* d = deposit ~options ~where args in
   let members = deposit_count d in
-  let+ to_ = Deposit_target.decode ~where ~members args in
+  let+ to_ =
+    Deposit_target.decode
+      ?stage:(Evolve_catch.stage options)
+      ~where ~members args
+  in
   Pc_deposit (d, to_)
 
 let use_item ~options ~where args =
