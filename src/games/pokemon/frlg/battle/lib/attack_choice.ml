@@ -69,16 +69,26 @@ let backups table members =
   |> List.stable_sort (fun (a, _) (b, _) -> compare b a)
   |> List.map snd
 
+(* The slots (from 0) of the moves the table lists that deal no damage, in
+   slot order: Leech Seed, Growl. *)
+let status_moves table moves =
+  List.filter_map
+    (fun (i, slug) ->
+      match Move_powers.find table slug with
+      | Some m when not (damaging m) -> Some i
+      | Some _ | None -> None)
+    (List.mapi (fun i slug -> (i, slug)) moves)
+
 let choose table members =
   let lead, others = List.partition (fun (m : member) -> m.slot = 1) members in
-  let lead =
-    match lead with
-    | m :: _ -> List.map snd (strongest_first (damaging_moves table m.moves))
-    | [] -> []
+  let lead_moves = match lead with m :: _ -> m.moves | [] -> [] in
+  let damaging =
+    List.map snd (strongest_first (damaging_moves table lead_moves))
   in
-  match (lead, backups table others) with
+  match (damaging, backups table others) with
   | [], [] -> Error (no_damage members)
-  | lead, backups -> Ok { lead; backups }
+  | lead, (_ :: _ as backups) -> Ok { lead; backups }
+  | lead, [] -> Ok { lead = lead @ status_moves table lead_moves; backups = [] }
 
 (* GamePilot's own: a trainer battle on a walk fought by a strong member while
    a catcher leads for wild encounters. *)

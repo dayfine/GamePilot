@@ -25,6 +25,10 @@ surf 95 hit
 blizzard 120 freeze-hit
 explosion 250 explosion
 seismic-toss 1 level-damage
+tackle 35 hit
+growl 0 attack-down
+leech-seed 0 leech-seed
+vine-whip 35 hit
 |}
 
 let table =
@@ -82,7 +86,7 @@ let test_one_damaging_move _ =
          member 1 [ "spore"; "stun-spore"; "poison-powder"; "leech-life" ];
          member 2 [ "toxic"; "agility" ];
        ])
-    (has_plan ~lead:[ 3 ] ~backups:[])
+    (has_plan ~lead:[ 3; 0; 1; 2 ] ~backups:[])
 
 let test_nobody_damages _ =
   assert_that
@@ -105,7 +109,7 @@ let test_never_chosen _ =
          "spore";
          "seismic-toss";
          "leech-life";
-         "tackle";
+         "hyper-fang";
        ])
     (equal_to ~msg:"damaging, by move" ~printer:[%show: bool option list]
        [ Some false; Some false; Some false; Some true; Some true; None ])
@@ -114,7 +118,24 @@ let test_variable_damage_ranks_last _ =
   assert_that
     (Attack_choice.choose table
        [ member 1 [ "seismic-toss"; "leech-life"; "spore" ] ])
-    (has_plan ~lead:[ 1; 0 ] ~backups:[])
+    (has_plan ~lead:[ 1; 0; 2 ] ~backups:[])
+
+(* Console A's Ivysaur on Route 3 (2026-12-20): Tackle disabled and Vine Whip
+   out of PP, alone in the party, so Leech Seed and Growl come next. *)
+let test_lone_lead_plays_status_moves_last _ =
+  assert_that
+    (Attack_choice.choose table
+       [ member 1 [ "tackle"; "growl"; "leech-seed"; "vine-whip" ] ])
+    (has_plan ~lead:[ 0; 3; 1; 2 ] ~backups:[])
+
+let test_backups_before_status_moves _ =
+  assert_that
+    (Attack_choice.choose table
+       [
+         member 1 [ "tackle"; "growl"; "leech-seed"; "vine-whip" ];
+         member 2 [ "bite" ];
+       ])
+    (has_plan ~lead:[ 0; 3 ] ~backups:[ is_attacker ~slot:2 ~move_slots:[ 0 ] ])
 
 let test_bad_line _ =
   assert_that
@@ -167,6 +188,9 @@ let () =
            "nobody_damages" >:: test_nobody_damages;
            "never_chosen" >:: test_never_chosen;
            "variable_damage_ranks_last" >:: test_variable_damage_ranks_last;
+           "lone_lead_plays_status_moves_last"
+           >:: test_lone_lead_plays_status_moves_last;
+           "backups_before_status_moves" >:: test_backups_before_status_moves;
            "bad_line" >:: test_bad_line;
            "led_by_battler" >:: test_led_by_battler;
            "led_by_lead" >:: test_led_by_lead;

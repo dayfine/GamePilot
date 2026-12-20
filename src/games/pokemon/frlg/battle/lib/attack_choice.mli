@@ -37,8 +37,9 @@ type attacker = {
 
 type plan = {
   lead : int list;
-      (** The lead's (slot 1's) damaging moves' slots, strongest first; [[]]
-          when it has none. *)
+      (** The lead's (slot 1's) damaging moves' slots, strongest first, then,
+          with no backup, its other moves in slot order: a lone lead plays on
+          when its attacks are out of PP or disabled. *)
   backups : attacker list;
       (** The other members that can deal damage, the one with the strongest
           move first (ties by slot): who is switched in when the lead has no
