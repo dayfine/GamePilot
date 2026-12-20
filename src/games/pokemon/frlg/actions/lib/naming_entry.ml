@@ -11,6 +11,7 @@ type game_steps = {
 }
 
 let max_tries = 3
+let player_name_chars = 7
 let box_name_chars = 8
 let blank = " "
 let repeat n b = List.init (max 0 n) (fun _ -> b)
@@ -124,7 +125,7 @@ let check_cell steps cs i =
 let check_all steps ~max_chars cs =
   List.iter (check_cell steps cs) (List.init max_chars Fun.id)
 
-let type_text steps ~log ~max_chars text =
+let type_chars steps ~max_chars text =
   let cs = check_args ~max_chars text in
   let page = steps.read_page () in
   ignore
@@ -133,7 +134,10 @@ let type_text steps ~log ~max_chars text =
          (type_char steps ~max_chars page i c max_tries, i + 1))
        (page, 0) cs
       : N.page * int);
-  check_all steps ~max_chars cs;
+  check_all steps ~max_chars cs
+
+let type_text steps ~log ~max_chars text =
+  type_chars steps ~max_chars text;
   (* START puts the cursor on OK. *)
   steps.press Wire.Start;
   steps.press Wire.A;

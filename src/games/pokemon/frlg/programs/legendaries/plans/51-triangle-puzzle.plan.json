@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "01-triangle-puzzle",
+    "id": "51-triangle-puzzle",
     "title": "From Birth Island exterior entrance: solve the 10-move triangle puzzle to stop in front of the final red triangle with the Spore Parasect leading, saved",
     "start": {
       "map": "BirthIsland_Exterior",
@@ -265,7 +265,7 @@
           "species": "parasect",
           "target_slot": 1
         },
-        "why": "Put the Spore Parasect in slot 1 for 02-deoxys (takes 0 overworld steps). The series runner saves after a pass (save-after-pass), preserving VAR_DEOXYS_INTERACTION_NUM = 10, VAR_DEOXYS_INTERACTION_STEP_COUNTER = 3, and the triangle's template position at (15, 10)."
+        "why": "Put the Spore Parasect in slot 1 for 52-deoxys (takes 0 overworld steps). The series runner saves after a pass (save-after-pass), preserving VAR_DEOXYS_INTERACTION_NUM = 10, VAR_DEOXYS_INTERACTION_STEP_COUNTER = 3, and the triangle's template position at (15, 10)."
       }
     ]
   },
