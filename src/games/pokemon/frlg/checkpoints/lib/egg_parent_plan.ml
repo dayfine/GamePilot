@@ -137,6 +137,11 @@ let hatch_args c args =
         |> set "expect_species" (`String c.stored))
   | _ -> None
 
+(* By ["egg_role"]: "parent" renames ["blastoise"] in ["species"] to the parent
+   (the Ditto dropped unless [ditto=party]; a ["from"] gets living-dex slots; a
+   [daycare_take] takes row 2 when the Ditto went in first, pret
+   ShiftDaycareSlots); "ditto_back" goes with [ditto=daycare]; "hatch" candies
+   the egg to the stored stage; "deposit" stores that stage. *)
 let role_args c ~slot_of ~action role args =
   match role with
   | "parent" -> parent_args c ~slot_of ~action args
