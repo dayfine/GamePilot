@@ -3910,8 +3910,10 @@ postconditions:
 none
 no repeat
 == egg_rng/plans/05-parents-out.plan.json
-frlg 05-parents-out from FourIsland (18, 21) south: 2 route, 9 game_action, 2 legs
-to_daycare_door: [run] route to FourIsland (12, 14) north
+frlg 05-parents-out from FourIsland (18, 21) south: 2 route, 11 game_action, 2 legs
+below_man: [run] route to FourIsland (16, 15) north
+decline_egg: [daycare_decline_egg] game_action {}
+to_daycare_door: [scripted_walk] game_action {"steps":[{"direction":"west","tiles":4},{"direction":"north","tiles":1}]} => FourIsland (12, 14) north
 into_daycare: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland_PokemonDayCare (4, 7) north
 to_lady: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":3},{"direction":"west","tiles":2},{"direction":"north","tiles":1}]} => FourIsland_PokemonDayCare (2, 4) north
 take_parent: [daycare_take] game_action {"species":"blastoise"}
