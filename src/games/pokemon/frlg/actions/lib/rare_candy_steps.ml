@@ -37,7 +37,14 @@ let forget_list = Level_up_screens.forget_list
 let question = Level_up_screens.question party_menu
 let classify = Level_up_screens.classify party_menu
 let arrow m = Dialog.advance_arrow m || Battle_text_arrow.advance_arrow m
-let watched m = classify m <> None || arrow m
+
+(* The bag with an item's menu (USE, GIVE, TOSS, CANCEL) open over it: an A
+   meant for the stats window that landed after it closed, on RARE CANDY (a
+   stale frame still showed the window). The C++ mashes B there and never opens it. Its "RARE CANDY is
+   selected." box is a text box: left to the quiet A below, it would take
+   USE. *)
+let stray_item_menu m = Bag_screen.item_menu m
+let watched m = classify m <> None || arrow m || stray_item_menu m
 let press_a () = M.press ~cooldown_ms:page_press_ms Wire.A
 
 type party_choose_timing = { input_ms : int; press_ms : int; max_presses : int }
@@ -99,6 +106,21 @@ let still_since m ~quiet_since =
   if not (Dialog.dialog_up m) then None
   else Some (Option.value quiet_since ~default:(Effects.now ()))
 
+let shows ~timeout_ms pred =
+  match Effects.await ~timeout_ms pred with
+  | Effects.Holds _ -> true
+  | Timeout -> false
+
+(* B closes the item menu, back to the bag where the candy's screens end. *)
+let item_menu_taps = 3
+let item_menu_closed_ms = 1500
+
+let rec close_item_menu taps =
+  M.press ~cooldown_ms:page_press_ms Wire.B;
+  if shows ~timeout_ms:item_menu_closed_ms in_bag then Level_up.Back
+  else if taps > 1 then close_item_menu (taps - 1)
+  else Level_up.Timed_out
+
 let rec next_look ~started ~quiet_since =
   if timed_out started then Level_up.Timed_out
   else
@@ -109,6 +131,7 @@ let rec next_look ~started ~quiet_since =
 and on_look m ~started =
   match classify m with
   | Some look -> look
+  | None when stray_item_menu m -> close_item_menu item_menu_taps
   | None ->
       press_a ();
       next_look ~started ~quiet_since:None
@@ -120,11 +143,6 @@ and quiet ~started ~quiet_since =
       next_look ~started ~quiet_since:None
   | since -> next_look ~started ~quiet_since:since
 
-let shows ~timeout_ms pred =
-  match Effects.await ~timeout_ms pred with
-  | Effects.Holds _ -> true
-  | Timeout -> false
-
 (* Page 1, page 2, then the window closes: A while it shows, at most one per
    page and one lost. *)
 let stats_presses = 3
@@ -133,6 +151,11 @@ let rec through_stats presses =
   if presses > 0 && shows ~timeout_ms:look_ms Party_dialogs.level_up_box then (
     press_a ();
     through_stats (presses - 1))
+  else
+    (* Until the window is gone, so a late frame of it is not read as another
+       level. *)
+    ignore
+      (shows ~timeout_ms:still_ms (fun m -> not (Party_dialogs.level_up_box m)))
 
 let next () =
   match next_look ~started:(Effects.now ()) ~quiet_since:None with

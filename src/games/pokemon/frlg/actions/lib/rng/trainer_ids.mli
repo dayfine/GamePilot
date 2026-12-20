@@ -34,14 +34,17 @@ val consoles_key : string
 val default_game : string
 (** ["firered"]: the game {!load} assumes when none is given. *)
 
-val load :
-  ?console_id:string -> ?game:string -> unit -> (t, string) result
+val load : ?console_id:string -> ?game:string -> unit -> (t, string) result
 (** Reads fallback trainer IDs from environment variables, falling back to
     [trainer_ids.json] inside the FRLG config directory: [console_id]'s entry
     for [game] ([firered] or [leafgreen], default {!default_game}) under
     {!consoles_key} when it has one, else the top-level ids. *)
 
 val record :
-  console_id:string -> game:string -> tid:int -> sid:int -> (unit, string) result
+  console_id:string ->
+  game:string ->
+  tid:int ->
+  sid:int ->
+  (unit, string) result
 (** Writes [console_id]'s entry for [game] under {!consoles_key} in
     [trainer_ids.json], keeping the file's other fields, consoles and games. *)
