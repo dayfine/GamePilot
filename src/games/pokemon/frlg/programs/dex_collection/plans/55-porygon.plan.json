@@ -3,9 +3,16 @@
   "game": "frlg",
   "checkpoint": {
     "id": "55-porygon",
-    "title": "From anywhere outdoors: Porygon prize at Celadon Game Corner (9999 coins, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited",
+    "title": "Facing the Celadon prize clerk (55-0-porygon-to-counter's save): Porygon prize at Celadon Game Corner (9999 coins, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited",
     "start": {
-      "anywhere": "outdoors"
+      "map": "CeladonCity_GameCorner_PrizeRoom",
+      "tiles": [
+        [
+          4,
+          4
+        ]
+      ],
+      "facing": "north"
     },
     "events": [
       {

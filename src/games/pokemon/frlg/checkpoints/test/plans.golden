@@ -1908,11 +1908,16 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/10-scyther.plan.json
-frlg 10-scyther from anywhere outdoors: 6 game_action, 3 route
+== dex_collection/plans/10-0-scyther-to-counter.plan.json
+frlg 10-0-scyther-to-counter from anywhere outdoors: 1 game_action, 1 route
 scyther.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 scyther.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-scyther.save_before: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/10-scyther.plan.json
+frlg 10-scyther from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
 scyther.claim: [gift_rng] game_action {"species":"scyther","prize_row":"3"} time_limit_s 1800
 scyther.save_claim: [save_game] game_action {}
 scyther.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
@@ -2341,11 +2346,16 @@ retries 0
 postconditions:
 coins at least 5600
 no repeat
-== dex_collection/plans/22-dratini.plan.json
-frlg 22-dratini from anywhere outdoors: 6 game_action, 3 route
+== dex_collection/plans/22-0-dratini-to-counter.plan.json
+frlg 22-0-dratini-to-counter from anywhere outdoors: 1 game_action, 1 route
 dratini.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 dratini.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-dratini.save_before: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/22-dratini.plan.json
+frlg 22-dratini from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
 dratini.claim: [gift_rng] game_action {"species":"dratini","prize_row":"2"} time_limit_s 1800
 dratini.save_claim: [save_game] game_action {}
 dratini.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
@@ -2356,11 +2366,16 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/23-clefairy.plan.json
-frlg 23-clefairy from anywhere outdoors: 6 game_action, 3 route
+== dex_collection/plans/23-0-clefairy-to-counter.plan.json
+frlg 23-0-clefairy-to-counter from anywhere outdoors: 1 game_action, 1 route
 clefairy.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 clefairy.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-clefairy.save_before: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/23-clefairy.plan.json
+frlg 23-clefairy from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
 clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"} time_limit_s 1800
 clefairy.save_claim: [save_game] game_action {}
 clefairy.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
@@ -2708,11 +2723,16 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/45-abra.plan.json
-frlg 45-abra from anywhere outdoors: 6 game_action, 3 route
+== dex_collection/plans/45-0-abra-to-counter.plan.json
+frlg 45-0-abra-to-counter from anywhere outdoors: 1 game_action, 1 route
 abra.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 abra.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-abra.save_before: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/45-abra.plan.json
+frlg 45-abra from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
 abra.claim: [gift_rng] game_action {"species":"abra","prize_row":"0"} time_limit_s 1800
 abra.save_claim: [save_game] game_action {}
 abra.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
@@ -2881,11 +2901,16 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/55-porygon.plan.json
-frlg 55-porygon from anywhere outdoors: 6 game_action, 3 route
+== dex_collection/plans/55-0-porygon-to-counter.plan.json
+frlg 55-0-porygon-to-counter from anywhere outdoors: 1 game_action, 1 route
 porygon.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 porygon.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-porygon.save_before: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/55-porygon.plan.json
+frlg 55-porygon from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
 porygon.claim: [gift_rng] game_action {"species":"porygon","prize_row":"4"} time_limit_s 1800
 porygon.save_claim: [save_game] game_action {}
 porygon.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
