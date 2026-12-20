@@ -161,13 +161,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     compatibility = c.compatibility;
     tid;
     sid;
-    seeds =
-      Option.value
-        ~default:
-          (W.default_seeds_for_model
-             ~version:(W.version_of_options options)
-             model)
-        seeds;
+    seeds = W.seeds_or_default ~options model seeds;
     boot_offset_ms = 0;
     seed_shift;
     held_offsets;
@@ -235,7 +229,7 @@ let seed_delay p =
   delay_of ~delays ~seeds
 
 let side_calibrated p model (side : R.Egg_calibration.side) =
-  W.calibrated_model
+  Frame_model_calibration.calibrated_model
     ~boot_offset_ms:(p.boot_offset_ms + side.boot_offset_ms)
     ~ingame_offset:side.ingame_offset model
 

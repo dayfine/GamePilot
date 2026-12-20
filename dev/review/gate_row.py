@@ -14,7 +14,9 @@ NEXT is the one next step: "merge main" first when the PR conflicts with main; o
 the verdict is ok (or skip), "merge" (Tier 1 or docs-only), "merge (tier 0: <reason>)" (non-docs
 Tier 0), "merge (structural: <reason>)" (Tier 2), or "user review (<reason>)" (Tier 3: reworked
 twice, design doc, gate/policy, or review:user label; AGENTS.md, "PR gate loop", and
-.agents/rules/autosubmission-policy.md). DRAFT is what the PR's draft flag should be: ready when NEXT
+.agents/rules/autosubmission-policy.md). A PR reworked twice with the console:tested label (its body
+links a console run of the change) is Tier 2 instead: "merge (structural: reworked twice, console
+tested)", unless another Tier 3 reason holds. DRAFT is what the PR's draft flag should be: ready when NEXT
 is a merge or the user's review (the gate is through, or only the user is left), else draft.
 Structure, read off the file list: a library module or dune file added, deleted or renamed under
 src/; a changed .mli of a library shared across games (src/base, src/core, src/engine, src/pokemon);
@@ -161,6 +163,13 @@ USER_REASONS = ("design doc", "reworked twice", "gate/policy", "review:user")
 USER_APPROVED_LABEL = "user:approved"
 REVIEW_USER_LABEL = "review:user"
 
+# The label an agent sets on a PR whose body shows a console run of its change (a low-res frame
+# sheet or clip, linked from the console-evidence release). A PR reworked twice that carries it
+# merges on CI and an APPROVED verdict at the tip like a structural PR (user, 2026-12-20, on #1858:
+# "you tested that on console right? then with QC / CI passes if can just go in").
+CONSOLE_TESTED_LABEL = "console:tested"
+CONSOLE_TESTED_REWORK = "reworked twice, console tested"
+
 
 def has_label(pr, name):
     return any(l.get("name") == name for l in pr.get("labels") or [])
@@ -174,8 +183,11 @@ def owner_reason(pr):
     """Why the PR needs the user's review (Tier 3) or is marked structural (Tier 2), or None."""
     files = pr.get("files") or []
     reworks = [v for v in map(verdict, pr.get("reviews") or []) if v and v[1] == "NEEDS_REWORK"]
+    held = None
     if len(reworks) >= 2:
-        return "reworked twice"
+        if not has_label(pr, CONSOLE_TESTED_LABEL):
+            return "reworked twice"
+        held = CONSOLE_TESTED_REWORK
     design = [f["path"] for f in files if f["path"].startswith("docs/design/")]
     if design:
         return "design doc: " + design[0]
@@ -184,7 +196,7 @@ def owner_reason(pr):
         return "gate/policy: " + policy[0]
     if has_label(pr, REVIEW_USER_LABEL):
         return "review:user label"
-    return structural_reason(files)
+    return held or structural_reason(files)
 
 
 def docs_only(files):
@@ -283,7 +295,7 @@ def next_action(ci, struct, owner=None, conflicting=False, tier0=None):
     if struct in ("ok", "skip"):
         if not owner:
             return "merge (tier 0: " + tier0 + ")" if tier0 else "merge"
-        if owner.startswith(USER_REASONS):
+        if owner.startswith(USER_REASONS) and owner != CONSOLE_TESTED_REWORK:
             return "user review (" + owner + ")"
         return "merge (structural: " + owner + ")"
     return "run qc-structural"

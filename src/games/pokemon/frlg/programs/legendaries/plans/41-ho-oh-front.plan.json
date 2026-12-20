@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "01-ho-oh-front",
+    "id": "41-ho-oh-front",
     "title": "From Navel Rock's harbor up the Summit Path to one tile south of Ho-Oh's step, saved",
     "start": {
       "map": "NavelRock_Harbor",
@@ -34,6 +34,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "No wild Pokemon or trainers on the way. The runner saves after it passes, at NavelRock_Summit (9, 13) facing north, 02-ho-oh's start; the walk must not step onto (9, 12)."
+    "notes": "No wild Pokemon or trainers on the way. The runner saves after it passes, at NavelRock_Summit (9, 13) facing north, 42-ho-oh's start; the walk must not step onto (9, 12)."
   }
 }

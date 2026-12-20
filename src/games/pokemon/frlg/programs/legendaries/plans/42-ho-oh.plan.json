@@ -2,12 +2,12 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "04-lugia",
-    "title": "In front of Lugia at Navel Rock's base: hard reset timed for a shiny Lugia, caught in a Luxury Ball, summary star checked, saved",
+    "id": "42-ho-oh",
+    "title": "One tile south of Ho-Oh on Navel Rock's summit: hard reset timed for a shiny Ho-Oh, caught in a Luxury Ball, summary star checked, saved",
     "start": {
-      "map": "NavelRock_Base",
+      "map": "NavelRock_Summit",
       "tiles": [
-        [10, 16]
+        [9, 13]
       ],
       "facing": "north"
     },
@@ -42,7 +42,8 @@
         "kind": "game_action",
         "action": "static_rng",
         "args": {
-          "species": "lugia",
+          "species": "ho-oh",
+          "trigger": "walk_up",
           "advances": [900, 4000],
           "ball": "luxury-ball",
           "balls": 300,
@@ -61,13 +62,13 @@
           "attempts": 25
         },
         "declared_after": {
-          "map": "NavelRock_Base",
+          "map": "NavelRock_Summit",
           "tiles": [
-            [10, 16]
+            [9, 12]
           ],
           "facing": "north"
         },
-        "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Lugia (Lv 70, pret NavelRock_Base/scripts.inc: setwildbattle SPECIES_LUGIA, 70) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Lugia is talked to (A) from (10, 16) facing north, where the player stays. Non-shiny intros are caught with the cal_ball_row ball (row 1) to calibrate and never saved. A shiny is caught with the Phase 1 policy in a Luxury Ball. Lugia knows Recover, Hydro Pump, Rain Dance and Swift: Parasect's Stun Spore (move 2) paralyses for good, and Blastoise (slot 4, Lv 100) walls Hydro Pump and chips Lugia down when False Swipe is not enough."
+        "why": "Hard-reset and time the title screen and the in-game wait for the soonest shiny Method 1 Ho-Oh (Lv 70, pret NavelRock_Summit/scripts.inc: seteventmon SPECIES_HO_OH, 70) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Ho-Oh starts when the player steps onto (9, 12): the walk_up trigger waits with no Start menu and steps up (the fork's encounter_hooh_after_delay), so the player ends on (9, 12) facing north. Non-shiny intros are caught with the cal_ball_row ball (row 1) to calibrate and never saved. A shiny is caught with the Phase 1 policy in a Luxury Ball. Ho-Oh knows Recover, Fire Blast, Sunny Day and Swift: Parasect's Stun Spore (move 2) paralyses for good, and Blastoise (slot 4, Lv 100, resists Fire) is the wall Scyther retreats to and the chipper that wears Ho-Oh down when False Swipe is not enough."
       }
     ]
   },
@@ -79,6 +80,6 @@
     "preconditions": {
       "free_party_slots": 1
     },
-    "notes": "Starts where 03-lugia-front saves. Phase 1 catching party: Parasect with Stun Spore (move 2) in slot 1, Scyther with False Swipe in slot 2, Lv 100 Blastoise (Bite, Strength, Surf, Blizzard) in slot 4 as the wall and chipper, and a free party slot; Mono sound and Help button mode. Ends on (10, 16) facing north, 05-leave-navel-rock's start. static_rng's time_limit_s, 30000 s: up to 25 calibration attempts and a shiny battle of up to 300 balls; a catch takes up to about an hour."
+    "notes": "Starts where 41-ho-oh-front saves. Phase 1 catching party: Parasect with Stun Spore (move 2) in slot 1, Scyther with False Swipe in slot 2, Lv 100 Blastoise (Bite, Strength, Surf, Blizzard) in slot 4 as the wall and chipper, and a free party slot; Mono sound and Help button mode. Ends on (9, 12) facing north, 43-lugia-front's start. No Escape Rope: every NavelRock_* map has allow_escaping false. static_rng's time_limit_s, 30000 s: up to 25 calibration attempts and a shiny battle of up to 300 balls; a catch takes up to about an hour."
   }
 }
