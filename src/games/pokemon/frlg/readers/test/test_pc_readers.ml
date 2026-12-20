@@ -8,7 +8,10 @@
    cursorN when the cursor reads as row N, then on the party panel litA+B
    when the lit hand areas (Pc_screen.party_panel_hands) are other than the
    cursor's alone: Lugia's white icon lights the area of the slot below its
-   own (console B, 2026-12-10). *)
+   own (console B, 2026-12-10). pc-deposit-box-chooser-20261220/ holds two
+   deposits that failed on Box 2's ACE name, whose raised glyph
+   darkens pc.chooser: their failure.png (the live frame, lossless) and frames
+   of the walk to the chooser around them. *)
 
 open Frlg_readers
 

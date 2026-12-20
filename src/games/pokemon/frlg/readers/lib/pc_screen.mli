@@ -17,7 +17,9 @@ type screen =
   | Mon_menu
       (** A Pokémon's menu (STORE, SUMMARY, MARK, RELEASE, CANCEL), with a
           visible cursor arrow. *)
-  | Box_chooser  (** "Deposit in which BOX?". *)
+  | Box_chooser
+      (** "Deposit in which BOX?": the yellow margin above its box name, read on
+          two patches so a raised glyph of the name cannot hide it. *)
   | Yes_no
       (** "Continue BOX operations?" YES/NO, with a visible cursor arrow. *)
   | Other  (** A fade, a frame between two screens. *)

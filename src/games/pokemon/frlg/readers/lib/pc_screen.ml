@@ -32,6 +32,11 @@ let patches =
        (y 76..85): the fork's (160, 68, 30, 18) sits over long box names such as
        8-character ACE names and blows stddev past 30. *)
     ("pc.chooser", gba { x = 136.; y = 69.; w = 48.; h = 6. });
+    (* The margin's plain rows (y 68..72): a raised glyph of the box name, such
+       as the "‘" of an ACE name, reaches up to y 74
+       and blows pc.chooser's stddev past 30. Either patch flat yellow is the
+       chooser; the fork's CommandLineTests fixtures predate this one. *)
+    ("pc.chooser_margin", gba { x = 136.; y = 68.; w = 48.; h = 5. });
     ("pc.party_panel", gba { x = 122.; y = 96.; w = 12.; h = 36. });
     ("pc.message", gba { x = 10.; y = 148.; w = 160.; h = 4. });
     ( "pc.game",
@@ -231,8 +236,10 @@ let box_screen m =
   match box_popup m with
   | Some v -> v
   | None ->
-      if holds m "pc.chooser" (solid chooser_yellow) then
-        { screen = Box_chooser; cursor = None }
+      if
+        holds m "pc.chooser" (solid chooser_yellow)
+        || holds m "pc.chooser_margin" (solid chooser_yellow)
+      then { screen = Box_chooser; cursor = None }
       else if holds m "pc.party_panel" (solid party_teal) then
         { screen = Party_panel; cursor = party_panel_cursor m }
       else { screen = Box_grid; cursor = None }
