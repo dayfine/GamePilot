@@ -7,10 +7,7 @@
     "start": {
       "map": "FourIsland",
       "tiles": [
-        [
-          18,
-          21
-        ]
+        [18, 21]
       ],
       "facing": "south"
     },
@@ -23,10 +20,7 @@
           "target": {
             "map": "FourIsland",
             "tiles": [
-              [
-                16,
-                15
-              ]
+              [16, 15]
             ],
             "facing": "north"
           }
@@ -59,10 +53,7 @@
         "declared_after": {
           "map": "FourIsland",
           "tiles": [
-            [
-              12,
-              14
-            ]
+            [12, 14]
           ],
           "facing": "north"
         },
@@ -85,10 +76,7 @@
         "declared_after": {
           "map": "FourIsland_PokemonDayCare",
           "tiles": [
-            [
-              4,
-              7
-            ]
+            [4, 7]
           ],
           "facing": "north"
         },
@@ -118,10 +106,7 @@
         "declared_after": {
           "map": "FourIsland_PokemonDayCare",
           "tiles": [
-            [
-              2,
-              4
-            ]
+            [2, 4]
           ],
           "facing": "north"
         }
@@ -170,10 +155,7 @@
         "declared_after": {
           "map": "FourIsland",
           "tiles": [
-            [
-              12,
-              14
-            ]
+            [12, 14]
           ],
           "facing": "south"
         },
@@ -194,10 +176,7 @@
         "declared_after": {
           "map": "FourIsland",
           "tiles": [
-            [
-              13,
-              14
-            ]
+            [13, 14]
           ],
           "facing": "east"
         },
@@ -221,10 +200,7 @@
         "declared_after": {
           "map": "FourIsland_PokemonCenter_1F",
           "tiles": [
-            [
-              7,
-              4
-            ]
+            [7, 4]
           ],
           "facing": "north"
         },
@@ -253,9 +229,7 @@
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {
-          "species": [
-            "blastoise"
-          ],
+          "species": ["blastoise"],
           "to": "living_dex"
         },
         "why": "Blastoise back to its living-dex slot, which gives it back in the borrowed file. The Ditto stays in the party for the next egg."
