@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Adds `"unresolvedThreads": N` to a PR's `gh pr view` JSON: how many of its review threads (line
 comments) are not resolved. dev/review/gate_row.py holds a PR with any open thread at
-"answer comments (N)" (user, 2026-12-20: "do you also check PRs for comment as part of the
-process?"). A thread is answered by a reply and the fix pushed, then resolved
+"answer comments (N)". A thread is answered by a reply and the fix pushed, then resolved
 (.agents/rules/operating-rules.md, "Answer every review comment before a merge"). When the
 threads cannot be read, N is -1 and the gate holds the PR as "answer comments (unread)".
 
