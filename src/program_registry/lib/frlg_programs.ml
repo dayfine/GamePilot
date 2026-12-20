@@ -249,6 +249,17 @@ let dex_collection =
     ~dir:"dex_collection" ~backends:[ Mgba; Switch ]
     ~options:dex_collection_options ()
 
+(* The legendary and event-island chains, moved out of dex_collection's catch
+   list (docs/design/frlg/FRLG-Dex-Plans-Audit.md): the same catch options,
+   as their catch plans are dex_collection's. *)
+let legendaries =
+  program ~id:"frlg.legendaries" ~name:"Legendaries" ~category:Dex_collection
+    ~description:
+      "Walks to each legendary (Articuno, Moltres, Mewtwo, Ho-Oh, Lugia, \
+       Deoxys) and catches it shiny."
+    ~dir:"legendaries" ~backends:[ Mgba; Switch ]
+    ~options:dex_collection_options ()
+
 let wild_rng =
   program ~id:"frlg.wild_rng" ~name:"Wild RNG" ~category:Shiny_hunting
     ~description:
@@ -308,6 +319,7 @@ let all =
     team_training;
     catcher_prep;
     dex_collection;
+    legendaries;
     dex_evolutions;
     Frlg_living_dex_options.program program;
     wild_rng;

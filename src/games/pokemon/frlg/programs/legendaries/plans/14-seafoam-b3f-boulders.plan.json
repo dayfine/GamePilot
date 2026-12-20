@@ -2,8 +2,8 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "30-seafoam-b3f-boulders",
-    "title": "From Seafoam Islands B3F where 29 dropped: both B3F Strength boulders that block B4F's current pushed into their holes, dropped to B4F with its current stopped, saved",
+    "id": "14-seafoam-b3f-boulders",
+    "title": "From Seafoam Islands B3F where 13 dropped: both B3F Strength boulders that block B4F's current pushed into their holes, dropped to B4F with its current stopped, saved",
     "start": {"map": "SeafoamIslands_B3F", "tiles": [[24, 9]], "facing": "south"},
     "events": [
       {
@@ -11,7 +11,7 @@
         "kind": "route",
         "action": "run",
         "args": {"target": {"map": "SeafoamIslands_B3F", "tiles": [[17, 7]]}},
-        "why": "Off the water where 29 dropped and up onto the middle ledge (pret elevation 4) by the rock stairs (21, 9), in one walk: the check that Surf is off reads the water at the shore tile (21, 10) as Surf's mount (mGBA, 2026-11-30), so the walk does not stop there. 29's Super Repel runs out on the way (12 steps left at 29's end on mGBA)."
+        "why": "Off the water where 13 dropped and up onto the middle ledge (pret elevation 4) by the rock stairs (21, 9), in one walk: the check that Surf is off reads the water at the shore tile (21, 10) as Surf's mount (mGBA, 2026-11-30), so the walk does not stop there. 13's Super Repel runs out on the way (12 steps left at 13's end on mGBA)."
       },
       {
         "id": "repel",
@@ -116,6 +116,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Catches nothing: the fourth floor of the Articuno trip (dayfine/GamePilot#593). Starts where 29-seafoam-b2f-boulders saves, surfing on B3F with its current stopped, with a party member that knows Strength and a Super Repel in the bag. The boulders at (6, 17) and (12, 16) are the ones whose fall stops B4F's current (pret SeafoamIslands_B3F/scripts.inc: FLAG_HIDE_SEAFOAM_B4F_BOULDER_1 and _2); the other two are pushed out of the way. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
+    "notes": "Catches nothing: the fourth floor of the Articuno trip (dayfine/GamePilot#593). Starts where 13-seafoam-b2f-boulders saves, surfing on B3F with its current stopped, with a party member that knows Strength and a Super Repel in the bag. The boulders at (6, 17) and (12, 16) are the ones whose fall stops B4F's current (pret SeafoamIslands_B3F/scripts.inc: FLAG_HIDE_SEAFOAM_B4F_BOULDER_1 and _2); the other two are pushed out of the way. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
   }
 }

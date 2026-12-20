@@ -250,8 +250,8 @@ Emerald, Colosseum, XD, events) are not listed.
   Magcargo, Piloswine, Donphan, Pupitar, Tyranitar by level (`candy_level`), Bellossom by the Sun
   Stone (`use_evolution_stone`). The ledger's `evolve` steps and `candy_level` know levels and
   stones only, so friendship evolutions are in (d).
-- **(c) static, gift or roamer: 5.** Lugia and Ho-Oh (`frlg.navel_rock`), Deoxys
-  (`frlg.birth_island`), Raikou (`frlg.roaming_rng`; this save's roamer, from Squirtle), and
+- **(c) static, gift or roamer: 5.** Lugia and Ho-Oh (`frlg.legendaries`), Deoxys
+  (`frlg.legendaries`), Raikou (`frlg.roaming_rng`; this save's roamer, from Squirtle), and
   Togepi: an egg from the Water Labyrinth's gentleman, which needs a `gift_rng` target first
   (#600 tracks gifts).
 - **(d) needs a new program or a second save: 19.** Eggs: Pichu, Cleffa, Igglybuff, Togetic (a
@@ -316,10 +316,10 @@ Each row was read again against pret's tables and the maps (rates are a map's su
 | 246 | Larvitar | a | Sevault Canyon grass 5% Lv15-20 | Sevii 6-7 (Rainbow Pass, sevii_story 10) |
 | 247 | Pupitar | b | Larvitar copy, Lv 30 | Sevii 6-7 (Rainbow Pass, sevii_story 10) |
 | 248 | Tyranitar | b | Larvitar copy, Lv 30 then 55 | Sevii 6-7 (Rainbow Pass, sevii_story 10) |
-| 249 | Lugia | c | Navel Rock; frlg.navel_rock | Mystic Ticket (ACE) |
-| 250 | Ho-Oh | c | Navel Rock; frlg.navel_rock | Mystic Ticket (ACE) |
+| 249 | Lugia | c | Navel Rock; frlg.legendaries | Mystic Ticket (ACE) |
+| 250 | Ho-Oh | c | Navel Rock; frlg.legendaries | Mystic Ticket (ACE) |
 | 335 | Wynaut | d | breed Wobbuffet + Ditto, Lax Incense (Lost Cave) | Four Island Day Care |
-| 385 | Deoxys | c | Birth Island; frlg.birth_island | Aurora Ticket (ACE) |
+| 385 | Deoxys | c | Birth Island; frlg.legendaries | Aurora Ticket (ACE) |
 
 **Corrections to the first draft.** Sentret's Seven Island grass is the Sevault Canyon *Entrance*,
 not the Canyon. Phanpy is 20% Lv15 in the Canyon and 15% Lv10-15 in the Entrance. Murkrow is 20%
