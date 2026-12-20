@@ -1,0 +1,374 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "121-kings-rock",
+    "title": "From anywhere outdoors in Kanto: the King's Rock item ball in Seven Island's Sevault Canyon over the Seagallop, back outside Vermilion's Pokemon Center",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "ferry",
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "ferry",
+        "fragment": "seagallop_to_sevii",
+        "args": {
+          "island": "SevenIsland",
+          "harbor": "seven_island_harbor_sailor"
+        }
+      },
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "blastoise",
+          "role": "sweeper",
+          "target_slot": 1
+        },
+        "why": "The sweeper leads: the repel goes by the lead's level, and every trainer's battle opens on it."
+      },
+      {
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": ["bag_has_item:super-repel:1"],
+        "why": "A Max Repel when no Super Repel is held: no wild battles on the way. If one still lingers, the game keeps it and says so."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+      },
+      {
+        "id": "west_of_rock_row47",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SevenIsland_SevaultCanyon",
+            "tiles": [
+              [11, 47]
+            ],
+            "facing": "east"
+          },
+          "fight_trainers": true
+        },
+        "why": "From Seven Island through the Sevault Canyon Entrance into the canyon and down its west side to (11, 47), facing the rock (12, 47): two rocks and two boulders (pret map objects) close row 47 to the King's Rock's corner (18, 45)."
+      },
+      {
+        "id": "smash_12_47",
+        "kind": "talk",
+        "why": "A on the rock (12, 47): \"This rock appears to be breakable. Would you like to use ROCK SMASH?\" (pret EventScript_RockSmash)."
+      },
+      {
+        "id": "smash_12_47_yes",
+        "kind": "answer",
+        "args": {
+          "yes": true
+        },
+        "why": "YES: the party's Rock Smash user breaks the rock (12, 47)."
+      },
+      {
+        "id": "onto_12_47",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon",
+          "tiles": [
+            [12, 47]
+          ],
+          "facing": "east"
+        },
+        "why": "not_using_planner_route: onto the smashed rock's tile (12, 47), facing the boulder (13, 47)."
+      },
+      {
+        "id": "push_13_47",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "east",
+          "tiles": 2,
+          "activate": true
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon",
+          "tiles": [
+            [14, 47]
+          ],
+          "facing": "east"
+        },
+        "why": "Strength on, the boulder (13, 47) two tiles east to (15, 47), against the rock (16, 47)."
+      },
+      {
+        "id": "above_rock_15_46",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon",
+          "tiles": [
+            [15, 45]
+          ],
+          "facing": "south"
+        },
+        "why": "not_using_planner_route: up column 14 to (14, 45), east to (15, 45), and a tap south that only turns: the rock (15, 46) stands there."
+      },
+      {
+        "id": "smash_15_46",
+        "kind": "talk",
+        "why": "A on the rock (15, 46): \"This rock appears to be breakable. Would you like to use ROCK SMASH?\" (pret EventScript_RockSmash)."
+      },
+      {
+        "id": "smash_15_46_yes",
+        "kind": "answer",
+        "args": {
+          "yes": true
+        },
+        "why": "YES: the party's Rock Smash user breaks the rock (15, 46)."
+      },
+      {
+        "id": "onto_15_46",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon",
+          "tiles": [
+            [15, 46]
+          ],
+          "facing": "south"
+        },
+        "why": "not_using_planner_route: onto the smashed rock's tile (15, 46), above the boulder (15, 47)."
+      },
+      {
+        "id": "push_15_47",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "south",
+          "tiles": 1
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon",
+          "tiles": [
+            [15, 47]
+          ],
+          "facing": "south"
+        },
+        "why": "The boulder (15, 47) a tile south into the pocket (15, 48), off row 47."
+      },
+      {
+        "id": "face_rock_16_47",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon",
+          "tiles": [
+            [15, 47]
+          ],
+          "facing": "east"
+        },
+        "why": "not_using_planner_route: a tap east that only turns: the rock (16, 47) stands there."
+      },
+      {
+        "id": "smash_16_47",
+        "kind": "talk",
+        "why": "A on the rock (16, 47): \"This rock appears to be breakable. Would you like to use ROCK SMASH?\" (pret EventScript_RockSmash)."
+      },
+      {
+        "id": "smash_16_47_yes",
+        "kind": "answer",
+        "args": {
+          "yes": true
+        },
+        "why": "YES: the party's Rock Smash user breaks the rock (16, 47)."
+      },
+      {
+        "id": "onto_16_47",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon",
+          "tiles": [
+            [16, 47]
+          ],
+          "facing": "east"
+        },
+        "why": "not_using_planner_route: onto the smashed rock's tile (16, 47), facing the boulder (17, 47)."
+      },
+      {
+        "id": "push_17_47",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "east",
+          "tiles": 2
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon",
+          "tiles": [
+            [18, 47]
+          ],
+          "facing": "east"
+        },
+        "why": "The boulder (17, 47) two tiles east to (19, 47), against the wall (20, 47)."
+      },
+      {
+        "id": "below_kings_rock",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon",
+          "tiles": [
+            [18, 46]
+          ],
+          "facing": "north"
+        },
+        "why": "not_using_planner_route: up to (18, 46), below the item ball (18, 45)."
+      },
+      {
+        "id": "kings_rock",
+        "kind": "game_action",
+        "action": "pick_up_item",
+        "args": {
+          "item": "kings-rock"
+        },
+        "why": "The item ball (18, 45): \"found a KING'S ROCK!\" (pret SevenIsland_SevaultCanyon_EventScript_ItemKingsRock, FLAG_HIDE_SEVEN_ISLAND_SEVAULT_CANYON_KINGS_ROCK)."
+      },
+      {
+        "id": "fly_sevenisland",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "SevenIsland"
+        },
+        "declared_after": {
+          "place": "seven_island_center_outside"
+        },
+        "why": "Fly to Seven Island, below its Pokemon Center's door: Fly from the Sevii Islands reaches only Sevii towns."
+      },
+      {
+        "id": "to_harbor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "seven_island_harbor_sailor"
+          }
+        },
+        "why": "Into the harbor, above the Seagallop's sailor."
+      },
+      {
+        "id": "sail_home",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ]
+        },
+        "why": "The top row of the Rainbow Pass's page: VERMILION, landing on its pier (23, 32)."
+      },
+      {
+        "id": "to_center_outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_center_outside"
+          }
+        },
+        "why": "Up the pier to Vermilion's Pokemon Center door, outdoors in Kanto where the next dex plan starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "For Politoed: Poliwhirl trades holding it. Needs the Rainbow Pass (Seven Island visited), Fly (--options fly_slot=N), Rock Smash and Strength in the party and a Max or Super Repel. The ball sits behind two rocks and two boulders (pret map objects); the plan smashes and pushes by taps, as the planner walks neither. The only King's Rock in FireRed besides Trainer Tower's Mixed prize.",
+    "preconditions": {
+      "any_item": ["super-repel", "max-repel"]
+    },
+    "postconditions": {
+      "items": [
+        {
+          "item": "kings-rock",
+          "gained": 1
+        }
+      ]
+    }
+  }
+}

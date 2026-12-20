@@ -1,0 +1,223 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "122-up-grade",
+    "title": "From anywhere outdoors in Kanto: the Up-Grade item ball in Five Island's Rocket Warehouse over the Seagallop, back outside Vermilion's Pokemon Center",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "ferry",
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "ferry",
+        "fragment": "seagallop_to_sevii",
+        "args": {
+          "island": "FiveIsland",
+          "harbor": "five_island_harbor_sailor"
+        }
+      },
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "blastoise",
+          "role": "sweeper",
+          "target_slot": 1
+        },
+        "why": "The sweeper leads: the repel goes by the lead's level, and every trainer's battle opens on it."
+      },
+      {
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": ["bag_has_item:super-repel:1"],
+        "why": "A Max Repel when no Super Repel is held: no wild battles on the way. If one still lingers, the game keeps it and says so."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+      },
+      {
+        "id": "below_warehouse_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_Meadow",
+            "tiles": [
+              [12, 22]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "North out of the harbor, east onto the Meadow and south round to the warehouse door (12, 21); its Rockets left with Gideon's Sapphire (sevii_story 16d); trainers are fought should any still stand."
+      },
+      {
+        "id": "into_warehouse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_RocketWarehouse",
+            "tiles": [
+              [24, 24]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "North through the door, unlocked since 16b, onto the warehouse's mat (24, 25) and a step in."
+      },
+      {
+        "id": "to_west_room",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 6
+            },
+            {
+              "direction": "east",
+              "tiles": 3
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_RocketWarehouse",
+          "tiles": [
+            [5, 6]
+          ],
+          "facing": "east"
+        },
+        "why": "not_using_planner_route: 16c's first leg. Up to (24, 22), west onto the left arrows (19, 22): they slide the player to the stop (3, 21), a tap west slides up column 2 to (2, 6), and three east to (5, 6). The grunt who stood at (6, 6) left with the others."
+      },
+      {
+        "id": "below_up_grade",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_RocketWarehouse",
+            "tiles": [
+              [4, 6]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "One step west on plain floor to (4, 6), below the item ball (4, 5)."
+      },
+      {
+        "id": "up_grade",
+        "kind": "game_action",
+        "action": "pick_up_item",
+        "args": {
+          "item": "up-grade"
+        },
+        "why": "The item ball (4, 5): \"found an UP-GRADE!\" (pret FiveIsland_RocketWarehouse_EventScript_ItemUpGrade, FLAG_HIDE_FIVE_ISLAND_ROCKET_WAREHOUSE_UP_GRADE)."
+      },
+      {
+        "id": "escape_rope",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "declared_after": {
+          "map": "FiveIsland_Meadow",
+          "tiles": [
+            [12, 22]
+          ]
+        },
+        "why": "The warehouse allows escaping (pret allow_escaping): out to the Meadow below the door, the escape warp set on the way in, instead of tapping back over the arrows."
+      },
+      {
+        "id": "fly_fiveisland",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FiveIsland"
+        },
+        "declared_after": {
+          "place": "five_island_center_outside"
+        },
+        "why": "Fly to Five Island, below its Pokemon Center's door: Fly from the Sevii Islands reaches only Sevii towns."
+      },
+      {
+        "id": "to_harbor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "five_island_harbor_sailor"
+          }
+        },
+        "why": "Into the harbor, above the Seagallop's sailor."
+      },
+      {
+        "id": "sail_home",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ]
+        },
+        "why": "The top row of the Rainbow Pass's page: VERMILION, landing on its pier (23, 32)."
+      },
+      {
+        "id": "to_center_outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_center_outside"
+          }
+        },
+        "why": "Up the pier to Vermilion's Pokemon Center door, outdoors in Kanto where the next dex plan starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "For Porygon2: Porygon trades holding it. Needs sevii_story 16d done (warehouse open, Rockets gone), the Rainbow Pass, Fly (--options fly_slot=N), an Escape Rope and a Max or Super Repel. The only Up-Grade in FireRed besides Trainer Tower's Single prize.",
+    "preconditions": {
+      "any_item": ["super-repel", "max-repel"]
+    },
+    "postconditions": {
+      "items": [
+        {
+          "item": "up-grade",
+          "gained": 1
+        }
+      ]
+    }
+  }
+}

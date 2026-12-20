@@ -1,0 +1,177 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "120-dragon-scale",
+    "title": "From anywhere outdoors in Kanto: the Dragon Scale item ball on Six Island's Water Path over the Seagallop, back outside Vermilion's Pokemon Center",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "ferry",
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "ferry",
+        "fragment": "seagallop_to_sevii",
+        "args": {
+          "island": "SixIsland",
+          "harbor": "six_island_harbor_sailor"
+        }
+      },
+      {
+        "id": "lead_blastoise",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {
+          "species": "blastoise",
+          "role": "sweeper",
+          "target_slot": 1
+        },
+        "why": "The sweeper leads: the repel goes by the lead's level, and every trainer's battle opens on it."
+      },
+      {
+        "id": "max_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "max-repel",
+          "if_held": true
+        },
+        "skip_if": ["bag_has_item:super-repel:1"],
+        "why": "A Max Repel when no Super Repel is held: no wild battles on the way. If one still lingers, the game keeps it and says so."
+      },
+      {
+        "id": "super_repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel",
+          "if_held": true
+        },
+        "why": "A Super Repel when held (with none, the Max Repel before is on)."
+      },
+      {
+        "id": "to_surf_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "water_path_south_shore"
+          },
+          "fight_trainers": true
+        },
+        "why": "Out of Six Island east onto the Water Path, to its west bank below the sign (12, 54), facing the water."
+      },
+      {
+        "id": "surf_channel",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {
+          "direction": "east"
+        },
+        "declared_after": {
+          "map": "SixIsland_WaterPath",
+          "tiles": [
+            [13, 55]
+          ],
+          "facing": "east"
+        },
+        "why": "Surf from the bank onto (13, 55); the channel runs south past Hiker Earl's corridor to the Dragon Scale's ledge."
+      },
+      {
+        "id": "above_dragon_scale",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SixIsland_WaterPath",
+            "tiles": [
+              [17, 86]
+            ],
+            "facing": "south"
+          },
+          "fight_trainers": true
+        },
+        "why": "South down the channel (columns 17-20) and onto the ledge (17, 85-86) from the water at (18, 86), facing the item ball (17, 87)."
+      },
+      {
+        "id": "dragon_scale",
+        "kind": "game_action",
+        "action": "pick_up_item",
+        "args": {
+          "item": "dragon-scale"
+        },
+        "why": "The item ball (17, 87): \"found a DRAGON SCALE!\" (pret SixIsland_WaterPath_EventScript_ItemDragonScale, FLAG_HIDE_SIX_ISLAND_WATER_PATH_DRAGON_SCALE)."
+      },
+      {
+        "id": "fly_sixisland",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "SixIsland"
+        },
+        "declared_after": {
+          "place": "six_island_center_outside"
+        },
+        "why": "Fly to Six Island, below its Pokemon Center's door: Fly from the Sevii Islands reaches only Sevii towns."
+      },
+      {
+        "id": "to_harbor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "six_island_harbor_sailor"
+          }
+        },
+        "why": "Into the harbor, above the Seagallop's sailor."
+      },
+      {
+        "id": "sail_home",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ]
+        },
+        "why": "The top row of the Rainbow Pass's page: VERMILION, landing on its pier (23, 32)."
+      },
+      {
+        "id": "to_center_outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_center_outside"
+          }
+        },
+        "why": "Up the pier to Vermilion's Pokemon Center door, outdoors in Kanto where the next dex plan starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "For Kingdra: Seadra trades holding it. Needs the Rainbow Pass (Six Island visited, sevii_story 15a), Fly (--options fly_slot=N), Surf and a Max or Super Repel. The only Dragon Scale in FireRed besides Trainer Tower's Double prize; no wild Pokemon holds one.",
+    "preconditions": {
+      "any_item": ["super-repel", "max-repel"]
+    },
+    "postconditions": {
+      "items": [
+        {
+          "item": "dragon-scale",
+          "gained": 1
+        }
+      ]
+    }
+  }
+}

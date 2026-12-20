@@ -1991,6 +1991,68 @@ out_of_house: slow fade-in after every warp: 1 variants, 0 fail
 out_of_house: warp no-op once: 1 variants, 0 fail
 out_of_house: warp no-op: 1 variants, 0 fail
 out_of_house: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/120-dragon-scale.plan.json
+ferry.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+ferry.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+to_surf_shore: late warp fade: 1 variants, 0 fail
+to_surf_shore: slow fade-in after every warp: 1 variants, 0 fail
+to_surf_shore: warp no-op once: 1 variants, 0 fail
+to_surf_shore: warp no-op: 1 variants, 0 fail
+to_surf_shore: dropped turn tap: 3 variants, 0 fail
+above_dragon_scale: wild battle: 13 variants, 0 fail
+above_dragon_scale: wild battle, flash missed: 13 variants, 7 fail; first: wild step 4 (SixIsland_WaterPath (15, 57)): FAILED: on SixIsland_WaterPath (16, 77) south, reckoned on SixIsland_WaterPath (17, 86) south
+above_dragon_scale: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on SixIsland_WaterPath (16, 77) south, reckoned on SixIsland_WaterPath (17, 86) south
+above_dragon_scale: wild battle, flash seen late: 7 variants, 0 fail
+above_dragon_scale: wild battle seen after a hold to a wall: 3 variants, 1 fail; first: wild step 26 (SixIsland_WaterPath (18, 76)): FAILED: walk_blocked: 0 of 8 tiles walked south after 3 holds again: something stands in the way.
+to_harbor: late warp fade: 1 variants, 0 fail
+to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+to_harbor: warp no-op once: 1 variants, 0 fail
+to_harbor: warp no-op: 1 variants, 0 fail
+to_center_outside: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on VermilionCity (17, 8) south, reckoned on VermilionCity (15, 7) south
+== dex_collection/plans/121-kings-rock.plan.json
+ferry.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+ferry.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+west_of_rock_row47: wild battle: 20 variants, 0 fail
+west_of_rock_row47: wild battle, flash missed: 20 variants, 18 fail; first: wild step 1 (SevenIsland_SevaultCanyon_Entrance (5, 9)): FAILED: on SevenIsland_SevaultCanyon_Entrance (8, 31) east, reckoned on SevenIsland_SevaultCanyon (11, 47) east
+west_of_rock_row47: late warp fade: 1 variants, 0 fail
+west_of_rock_row47: slow fade-in after every warp: 1 variants, 0 fail
+west_of_rock_row47: warp no-op once: 1 variants, 0 fail
+west_of_rock_row47: warp no-op: 1 variants, 0 fail
+west_of_rock_row47: dropped turn tap: 14 variants, 4 fail; first: turn tap 10: FAILED: on SevenIsland_SevaultCanyon_Entrance (8, 31) east, reckoned on SevenIsland_SevaultCanyon (11, 47) east
+west_of_rock_row47: wild battle, flash seen late: 11 variants, 0 fail
+west_of_rock_row47: wild battle seen after a hold to a wall: 5 variants, 1 fail; first: wild step 44 (SevenIsland_SevaultCanyon (15, 37)): FAILED: walk_short: west 4: the screen moved 3 of 4 tiles: the walk ended short of the leg's end, and no one wanders onto it.
+west_of_rock_row47: map-seam optical-flow drop: 1 variants, 0 fail
+below_kings_rock: dropped turn tap: 1 variants, 0 fail
+to_harbor: late warp fade: 1 variants, 0 fail
+to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+to_harbor: warp no-op once: 1 variants, 0 fail
+to_harbor: warp no-op: 1 variants, 0 fail
+to_harbor: dropped turn tap: 2 variants, 0 fail
+to_center_outside: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on VermilionCity (17, 8) south, reckoned on VermilionCity (15, 7) south
+== dex_collection/plans/122-up-grade.plan.json
+ferry.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
+ferry.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+below_warehouse_door: wild battle: 11 variants, 0 fail
+below_warehouse_door: wild battle, flash missed: 11 variants, 7 fail; first: wild step 7 (FiveIsland_Meadow (8, 6)): FAILED: on FiveIsland_Meadow (2, 7) north, reckoned on FiveIsland_Meadow (12, 22) north
+below_warehouse_door: late warp fade: 1 variants, 0 fail
+below_warehouse_door: slow fade-in after every warp: 1 variants, 0 fail
+below_warehouse_door: warp no-op once: 1 variants, 0 fail
+below_warehouse_door: warp no-op: 1 variants, 0 fail
+below_warehouse_door: dropped turn tap: 6 variants, 1 fail; first: turn tap 15: FAILED: on FiveIsland_Meadow (12, 24) north, reckoned on FiveIsland_Meadow (12, 22) north
+below_warehouse_door: wild battle, flash seen late: 6 variants, 0 fail
+below_warehouse_door: wild battle seen after a hold to a wall: 3 variants, 0 fail
+below_warehouse_door: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (FiveIsland -> FiveIsland_Meadow): FAILED: walk_blocked: 0 of 1 tiles walked north after 3 holds again: something stands in the way.
+below_warehouse_door: walk_into door-turn overshoot: 1 variants, 1 fail; first: hold 16: FAILED: on FiveIsland_RocketWarehouse (24, 25) north, reckoned on FiveIsland_Meadow (12, 22) north
+into_warehouse: late warp fade: 1 variants, 0 fail
+into_warehouse: slow fade-in after every warp: 1 variants, 0 fail
+into_warehouse: warp no-op once: 1 variants, 0 fail
+into_warehouse: warp no-op: 1 variants, 0 fail
+to_harbor: late warp fade: 1 variants, 0 fail
+to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+to_harbor: warp no-op once: 1 variants, 0 fail
+to_harbor: warp no-op: 1 variants, 0 fail
+to_harbor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_center_outside: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on VermilionCity (17, 8) south, reckoned on VermilionCity (15, 7) south
 == dex_collection/plans/13-meowth.plan.json
 meowth.to_spot: wild battle: 1 variants, 0 fail
 meowth.to_spot: wild battle, flash missed: 1 variants, 0 fail
@@ -4337,16 +4399,16 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 1856 variants, 147 fail, on 84 route events
-== wild battle, flash missed: 1856 variants, 1291 fail, on 207 route events
-== late warp fade: 487 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 487 variants, 0 fail, on 0 route events
-== warp no-op once: 654 variants, 41 fail, on 32 route events
-== warp no-op: 654 variants, 0 fail, on 0 route events
-== dropped turn tap: 2458 variants, 1128 fail, on 719 route events
-== wild battle, flash seen late: 1133 variants, 145 fail, on 57 route events
-== wild battle seen after a hold to a wall: 344 variants, 74 fail, on 49 route events
-== map-seam optical-flow drop: 63 variants, 47 fail, on 45 route events
-== walk_into door-turn overshoot: 40 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 1022 variants, 31 fail, on 31 route events
-== repel budget: 168 variants, 13 fail, on 13 route events
+== wild battle: 1900 variants, 147 fail, on 84 route events
+== wild battle, flash missed: 1900 variants, 1323 fail, on 210 route events
+== late warp fade: 494 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 494 variants, 0 fail, on 0 route events
+== warp no-op once: 661 variants, 41 fail, on 32 route events
+== warp no-op: 661 variants, 0 fail, on 0 route events
+== dropped turn tap: 2510 variants, 1151 fail, on 732 route events
+== wild battle, flash seen late: 1157 variants, 145 fail, on 57 route events
+== wild battle seen after a hold to a wall: 355 variants, 76 fail, on 51 route events
+== map-seam optical-flow drop: 65 variants, 48 fail, on 46 route events
+== walk_into door-turn overshoot: 41 variants, 23 fail, on 23 route events
+== unwatched trainer sightline: 1039 variants, 31 fail, on 31 route events
+== repel budget: 180 variants, 13 fail, on 13 route events
