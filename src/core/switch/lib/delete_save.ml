@@ -74,6 +74,19 @@ let opened_page key =
   let page m = if S.game_page m then Some (S.is_game key m) else None in
   Screen_graph.Held_screen.wait_for ~timeout_ms:page_wait_ms page
 
+(* The list can still be loading (a spinner) after [to_list]: console A,
+   2026-12-20, twice. A on it opens nothing; the row is opened again after a
+   wait. *)
+let page_tries = 3
+let loading_wait_ms = 3000
+
+let rec opened_page_or_loading key ~tries =
+  match opened_page key with
+  | None when tries > 1 ->
+      P.wait loading_wait_ms;
+      opened_page_or_loading key ~tries:(tries - 1)
+  | page -> page
+
 let no_row key =
   Printf.sprintf
     "no row of the first %d is %s's; left on the list, nothing deleted" max_rows
@@ -90,7 +103,7 @@ let rec scan_rows ~log key row =
   let number = row + 1 in
   if row >= max_rows then Absent
   else
-    match opened_page key with
+    match opened_page_or_loading key ~tries:page_tries with
     | None -> Unexpected (no_page number)
     | Some true ->
         log (Printf.sprintf "Row %d is %s." number key);
