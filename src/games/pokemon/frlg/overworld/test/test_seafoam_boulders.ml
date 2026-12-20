@@ -3,7 +3,7 @@
    stands where it went, one pushed onto a hole is gone, and a step onto a
    hole drops the player to B1F, facing south, only on a route that opts in
    (holes are avoided by default). The walks are those of
-   dex_collection's 27-seafoam-1f-boulders. One fact a case. *)
+   frlg.legendaries' 11-seafoam-1f-boulders. One fact a case. *)
 
 open OUnit2
 open Matchers

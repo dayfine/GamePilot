@@ -1,11 +1,17 @@
 module J = Json_field
 module P = Living_dex_plan
 
-type t = Slot of P.slot | Box of int | Living_dex | Living_dex_if_free
+type t =
+  | Slot of P.slot
+  | Box of int
+  | Living_dex
+  | Living_dex_if_free
+  | Stage of string
 
 let ( let* ) = Result.bind
 let living_dex = "living_dex"
 let living_dex_if_free = "living_dex_if_free"
+let living_dex_stage = "living_dex_stage"
 let last_box = List.fold_left min Pc_box_walk.total_boxes P.reserved_boxes - 1
 
 let box_number ~where o =
@@ -21,24 +27,27 @@ let box_slot ~where o =
     J.error "%sto's pos is %d, not 0..%d." where pos (Pc_box_walk.box_slots - 1)
   else Ok (Slot { box; pos })
 
-let decode_to ~where = function
+let decode_to ~stage ~where = function
   | `String s when s = living_dex -> Ok Living_dex
+  | `String s when s = living_dex_stage ->
+      Ok (Option.fold ~none:Living_dex ~some:(fun s -> Stage s) stage)
   | `String s when s = living_dex_if_free -> Ok Living_dex_if_free
   | `Assoc _ as j ->
       let* o = J.as_object where j in
       if J.has "pos" o then box_slot ~where o
       else Result.map (fun box -> Box box) (box_number ~where o)
   | _ ->
-      J.error "%sto is {\"box\", \"pos\"}, {\"box\"}, %S or %S." where
-        living_dex living_dex_if_free
+      J.error "%sto is {\"box\", \"pos\"}, {\"box\"}, %S, %S or %S." where
+        living_dex living_dex_if_free living_dex_stage
 
-let decode ~where ~members args =
+let decode ?stage ~where ~members args =
   match J.find "to" args with
   | None -> Ok None
   | Some j -> (
-      let* to_ = decode_to ~where j in
+      let* to_ = decode_to ~stage ~where j in
       match to_ with
-      | (Slot _ | Living_dex | Living_dex_if_free) when members <> 1 ->
+      | (Slot _ | Living_dex | Living_dex_if_free | Stage _) when members <> 1
+        ->
           J.error "%sto stores one member, not %d." where members
       | _ -> Ok (Some to_))
 
@@ -62,6 +71,10 @@ let box_deposit box =
 let choices names evolutions species = function
   | Slot s -> Ok [ { slot = s; stage = None } ]
   | Box box -> Error (box_deposit box)
+  | Stage stage -> (
+      match living_dex_choice names stage with
+      | Some c -> Ok [ c ]
+      | None -> Error (no_slot stage))
   | (Living_dex | Living_dex_if_free) as to_ -> (
       let later =
         if to_ = Living_dex_if_free then
@@ -99,3 +112,13 @@ let suffix = function
   | Some (Box box) -> Printf.sprintf ", to Box %d's first empty slot" box
   | Some Living_dex -> ", to its living-dex slot"
   | Some Living_dex_if_free -> ", to its living-dex slot when free"
+  | Some (Stage stage) -> ", to " ^ stage ^ "'s living-dex slot"
+
+let exact_slot_failed (t : Pc_deposit_steps.target) where
+    (cause : Pokemon_engine.Failure.cause) =
+  {
+    cause with
+    detail =
+      Printf.sprintf "%s not stored: %s (%s); no other box tried" t.species
+        where cause.detail;
+  }

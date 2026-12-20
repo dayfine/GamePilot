@@ -111,13 +111,7 @@ let read ~options ~(fallback : Wild_rng_plan.trainer_ids) ~default_frame_model
     prize_row;
     tid;
     sid;
-    seeds =
-      Option.value
-        ~default:
-          (W.default_seeds_for_model
-             ~version:(W.version_of_options options)
-             model)
-        seeds;
+    seeds = W.seeds_or_default ~options model seeds;
     boot_offset_ms = 0;
     seed_shift;
     ingame_offset;
@@ -159,7 +153,7 @@ let target ?csf_offset p =
       (Wild_rng_plan.find_frame_model p.frame_model)
   in
   let model, calibrations =
-    Wild_rng_plan.calibrated_model ~boot_offset_ms:p.boot_offset_ms
+    Frame_model_calibration.calibrated_model ~boot_offset_ms:p.boot_offset_ms
       ~ingame_offset:p.ingame_offset ?csf_offset model
   in
   let none =

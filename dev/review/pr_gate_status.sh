@@ -49,6 +49,7 @@ for pr in "$@"; do
     base_sha=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("baseRefOid") or "")' "$view")
     head_sha=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("headRefOid") or "")' "$view")
     python3 -I "$here/annotate_comment_only.py" "$repo" "$base_sha" "$head_sha" "$files"
+    python3 -I "$here/add_unresolved_threads.py" "$repo" "$pr" "$view"
     row=$(python3 -I "$here/gate_row.py" "$files" <"$view")
     labels=$(python3 -I "$here/pr_labels.py" --open "$open" --short "$pr" | cut -f 2)
     if [ "$labels" != ok ]; then

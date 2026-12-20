@@ -19,6 +19,14 @@ val declared : Run_options.declared
 (** ["evolve"]: [<into>:<level or stone>,...], e.g. [metapod:7,butterfree:10] or
     [gloom:21,vileplume:leaf-stone]. *)
 
+val stage_declared : Run_options.declared
+(** ["stage"]: the species whose living-dex slot this copy fills (Alakazam for
+    an Abra the {!declared} steps take to Kadabra), for a [pc_deposit] to
+    ["living_dex_stage"] ({!Deposit_target.Stage}). *)
+
+val stage : Run_options.t -> string option
+(** The run's {!stage_declared}, when set. *)
+
 val trade_items : string list
 (** The held items a FRLG trade evolution uses: [kings-rock], [metal-coat],
     [dragon-scale], [up-grade]. *)
