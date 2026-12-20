@@ -75,8 +75,8 @@ type t = {
       (** The species, the ball, the balls; its encounters are the attempts. *)
   catch_mode : catch_mode;
       (** Catch strategy: [Throw_only] by default, or [Catch_policy] for
-          {!Battle_catch_steps} Phase 1, Phase 2, or Spore-then-throw catching.
-      *)
+          {!Battle_catch_steps} Phase 1, Phase 2, Spore-then-throw, or the
+          Safari Zone's turns ({!Wild_encounter_method.safari_catch}). *)
   visual_shiny_check : bool;
       (** When [true], run {!Frlg_readers.Shiny_encounter_detector} during the
           wild battle intro to skip catch turns and balls on visual misses.

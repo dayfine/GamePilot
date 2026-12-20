@@ -35,3 +35,15 @@ val at_location : where:string -> location:string -> t -> (t, string) result
 (** [Grass] at a Safari Zone location is [Safari] of its area, as the fork picks
     its Safari targets by location; the Safari Zone's other methods are an error
     (not ported); elsewhere the method is kept. *)
+
+val safari_catch :
+  where:string ->
+  species:string ->
+  Capture_plan.t ->
+  t ->
+  ( (Pokemon_catch.Catch_state.policy * Battle_catch_steps.config) option,
+    string )
+  result
+(** A [Safari] method's catch: throws only (no moves, no party), each turn the
+    species' table's ({!Safari_turns}), up to 60 turns; [None] elsewhere. An
+    error for a Safari target with another ball, or a Safari Ball elsewhere. *)

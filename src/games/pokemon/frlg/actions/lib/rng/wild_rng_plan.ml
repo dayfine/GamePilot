@@ -203,8 +203,16 @@ let read ~options ~fallback ~default_frame_model ~where args =
   let* species = J.string ~where "species" args in
   let* version = version ~where ~options args in
   let* planned_method = encounter_method ~where args in
-  let+ encounter_method =
+  let* encounter_method =
     Wild_encounter_method.at_location ~where ~location planned_method
+  in
+  let+ safari =
+    Wild_encounter_method.safari_catch ~where ~species capture encounter_method
+  in
+  let catch_mode =
+    Option.fold ~none:catch_mode
+      ~some:(fun (policy, config) -> Catch_policy { policy; config })
+      safari
   in
   {
     encounter_method;

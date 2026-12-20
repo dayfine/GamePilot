@@ -40,3 +40,27 @@ let at_location ~where ~location m =
   | Some _, (Surf | Good_rod | Super_rod | Safari _) ->
       J.error "%sthe Safari Zone's %s target is not ported, only its grass"
         where (to_string m)
+
+let safari_ball = "safari-ball"
+
+(* Turns a Safari catch may take: the table's BAITs and ROCKs count as
+   throws in the catch loop, at most as many as the 30 balls. *)
+let safari_turns = 2 * Safari_actions.max_balls
+
+let safari_catch ~where ~species (c : Capture_plan.t) = function
+  | Safari _ when c.ball = safari_ball ->
+      let policy =
+        Catch_policies.spore_ball_policy ~ball_name:safari_ball
+          ~max_balls:safari_turns ~max_turns:safari_turns ()
+      in
+      let policy =
+        { policy with status_setter = None; reapply_status = false }
+      in
+      let safari_species = Some species in
+      Ok
+        (Some (policy, { Battle_catch_steps.default_config with safari_species }))
+  | Safari _ ->
+      J.error "%sthe Safari Zone throws %s, not %s" where safari_ball c.ball
+  | (Grass | Surf | Good_rod | Super_rod) when c.ball = safari_ball ->
+      J.error "%s%s is for the Safari Zone only" where safari_ball
+  | Grass | Surf | Good_rod | Super_rod -> Ok None

@@ -211,6 +211,12 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence
            ~used_ingame_offset ~used_csf_offset)
         miss.observation
 
+(* A miss in the Safari Zone: no Spore there, the plan's own turns. *)
+let calibration_catch ~log (plan : P.t) =
+  match (plan.encounter_method, plan.catch_mode) with
+  | Safari _, Catch_policy { policy; _ } -> fun ~species:_ -> Some policy
+  | _ -> Wild_calibration_catch.policy ~log ~ball:plan.capture.ball
+
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     ?max_rare_candies (plan : P.t) (tgt : WT.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
@@ -243,8 +249,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       visual_shiny_check = plan.visual_shiny_check;
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
-      calibration_catch =
-        Wild_calibration_catch.policy ~log ~ball:plan.capture.ball;
+      calibration_catch = calibration_catch ~log plan;
       initial_target = rng_target_of_wild tgt;
       find_target;
       find_encounter =

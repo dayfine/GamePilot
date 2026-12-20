@@ -25,11 +25,15 @@ let durations () =
     (String.concat "; " (List.map walk Route.all))
 
 let plan ?(method_ = "grass") location =
+  let ball =
+    if String.starts_with ~prefix:"safari" location then "safari-ball"
+    else "poke-ball"
+  in
   Printf.sprintf
     {|{"species": "chansey", "location": "%s", "method": "%s",
        "tid": 12345, "sid": 54321, "frame_model": "switch",
-       "advances": [1000, 60000], "ball": "poke-ball", "balls": 30}|}
-    location method_
+       "advances": [1000, 60000], "ball": "%s", "balls": 30}|}
+    location method_ ball
 
 let decode json () =
   match Wild_rng_plan.decode (obj json) with

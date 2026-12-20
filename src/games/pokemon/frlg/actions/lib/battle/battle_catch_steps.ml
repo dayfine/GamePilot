@@ -13,6 +13,7 @@ type config = {
   bag : bag_layout;
   medicines : string list;
   event_timeout_ms : int;
+  safari_species : string option;
 }
 
 let default_event_timeout_ms = 30_000
@@ -23,6 +24,7 @@ let default_config : config =
     bag = { ball_row = 0 };
     medicines = [];
     event_timeout_ms = default_event_timeout_ms;
+    safari_species = None;
   }
 
 (* Each name once, where it is first listed: Full Restore may heal HP and
@@ -255,12 +257,12 @@ let send_in ~log (battle : _ B.game_steps) tr slot =
 
 let make ?battle ?use_medicine ?use_revive ?catch_end ?foe_flight
     ?(log = ignore) cfg : CR.game_steps =
+  let on_frame = Option.map Foe_flight.see foe_flight in
   let battle =
-    match battle with
-    | Some b -> b
-    | None ->
-        let on_frame = Option.map Foe_flight.see foe_flight in
-        BS.make ?on_frame ~log ()
+    match (battle, cfg.safari_species) with
+    | Some b, _ -> b
+    | None, Some species -> Safari_turns.battle_steps ~log ~species ?on_frame ()
+    | None, None -> BS.make ?on_frame ~log ()
   in
   let use_medicine =
     Option.value ~default:(Battle_medicine.use_on_active ~log) use_medicine

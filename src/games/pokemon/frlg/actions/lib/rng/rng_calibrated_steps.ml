@@ -216,12 +216,19 @@ let calibrated_shiny_at ~log st slot =
         | None -> st.calibrator := next_cal );
       None
 
+(* The Safari Zone's misses are caught with its turns too (the fork's
+   auto_catch_safari for every encounter). *)
+let miss_config = function
+  | P.Catch_policy { config; _ } ->
+      { P.default_catch_config with safari_species = config.safari_species }
+  | P.Throw_only -> P.default_catch_config
+
 (* A visual miss caught with row cal_ball_row's balls, its Summary read. *)
 let calibration_catch ~log st ~shiny_at ~party policy =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let config, policy =
     ball_row_catch ~ball_row:st.spec.cal_ball_row
-      (P.default_catch_config, policy)
+      (miss_config st.spec.catch_mode, policy)
   in
   let steps = Battle_catch_steps.make ~log config in
   match Pokemon_catch.Catch_runner.run ~log steps policy with

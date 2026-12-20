@@ -24,6 +24,9 @@ type config = {
           the count. *)
   event_timeout_ms : int;
       (** Maximum time in ms to wait for the next FRLG battle event. *)
+  safari_species : string option;
+      (** In the Safari Zone, the species whose turn table each throw follows
+          ({!Safari_turns}); [None] elsewhere. *)
 }
 (** Configuration for {!make}. *)
 
