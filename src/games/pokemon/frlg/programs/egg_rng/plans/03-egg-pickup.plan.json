@@ -7,7 +7,7 @@
     "start": {
       "map": "FourIsland",
       "tiles": [
-        [16, 14]
+        [16, 15]
       ],
       "facing": "north"
     },

@@ -284,7 +284,8 @@ let gift_rng =
     ~dir:"gift_rng" ~backends:[ Mgba; Switch ]
     ~options:
       (Frlg_actions.Gift_targets.target_declared
-     :: Frlg_actions.Calibration_candies.declared :: trainer_id_options)
+       :: Frlg_actions.Calibration_candies.declared :: trainer_id_options
+      @ [ fly_slot_option ])
     ()
 
 (* The fork's SidHelper: Switch only, as its timing is the Switch's frame. *)

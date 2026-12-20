@@ -70,8 +70,48 @@ let describe = function
   | Up_to total -> Printf.sprintf "buy coins up to %d" total
 
 let most_yen purchase = to_buy ~held:0 purchase * yen_per_coin
-let fire_red_prizes = [ "abra"; "clefairy"; "dratini"; "scyther"; "porygon" ]
+
+(* pret CeladonCity_GameCorner_PrizeRoom/scripts.inc: each FireRed prize and
+   its [setvar VAR_TEMP_2], which [ConfirmPrizeMon] checks the Coin Case
+   against. *)
+type prize = { species : string; coins : int }
+
+let fire_red_prize_table =
+  [
+    { species = "abra"; coins = 180 };
+    { species = "clefairy"; coins = 500 };
+    { species = "dratini"; coins = 2800 };
+    { species = "scyther"; coins = 5500 };
+    { species = "porygon"; coins = max_coins };
+  ]
+
+let fire_red_prizes = List.map (fun p -> p.species) fire_red_prize_table
 let prize_slots = List.length fire_red_prizes
+
+let prize_coins row =
+  if row < 0 then None
+  else
+    List.nth_opt fire_red_prize_table row
+    |> Option.map (fun p -> (p.species, p.coins))
+
+(* The clerk sells no 50 once the Coin Case holds 9,950, and the gamblers'
+   gifts come in tens: only a slot machine win, which the Coin Case caps at
+   9,999 (pret coins.c [AddCoins]), fills it. *)
+let full_case_note cost =
+  if cost = max_coins then
+    Printf.sprintf
+      " (the coins clerk stops at %d; the last coins come from the slots)"
+      (max_coins - small + 1)
+  else ""
+
+let prize_shortfall ~held row =
+  match prize_coins row with
+  | Some (species, cost) when held < cost ->
+      Some
+        (Printf.sprintf
+           "prize row %d (%s) costs %d coins; the Coin Case holds %d%s." row
+           species cost held (full_case_note cost))
+  | Some _ | None -> None
 
 let prize_slot_of_args ~where args =
   let* slot = J.int ~where "slot" args in
@@ -162,6 +202,16 @@ let prize_question_wait_ms = 1200
    it from the clerk's own pages, so nothing counts as taken. The clerk's blue
    arrow is unread anyway, so no page gets an A here. *)
 let prize_given _ = false
+
+(* New here: the fork claims without reading the coins. The clerk's "You don't
+   have enough coins" leaves no prize, which a gift RNG otherwise finds only on
+   the party screen, as a missing member (no_member_menu). An unread count
+   claims anyway, as before. *)
+let check_prize_coins ~log row =
+  match Coin_case.read ~log with
+  | None -> log "Game Corner: the Coin Case did not read; claiming anyway."
+  | Some held ->
+      Option.iter (M.fail "prize_too_few_coins") (prize_shortfall ~held row)
 
 let redeem_prize_mon ~log slot =
   log (Printf.sprintf "Game Corner: redeem prize row %d." slot);
