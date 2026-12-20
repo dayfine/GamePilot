@@ -219,11 +219,11 @@ let start_reads options ~from_event checked =
       kept.start
   | None -> Postcondition_reads.at_start ~log:options.log checked
 
-(* Where the player stands at the first event: a partial run's kept pose,
-   the caller's known pose, or the checkpoint's declared start. *)
-let start_pose ?at (plan : Pokemon_engine.Plan.t) = function
+(* The first event's pose: kept, given, or the start if [assume_start]. *)
+let start_pose ?at ~assume_start (plan : Pokemon_engine.Plan.t) = function
   | Some { kept; _ } -> kept.Pokemon_engine.Saved.at
-  | None -> ( match at with Some _ -> at | None -> start_of plan.checkpoint)
+  | None when Option.is_some at || not assume_start -> at
+  | None -> start_of plan.checkpoint
 
 (* [on_event], and the state kept at each event reached cleanly with what
    [kept ()] says then. *)
@@ -240,13 +240,13 @@ let keeping_states ?on_event ~keep ~first
 (* The overworld's probes stay subscribed through the run; a walk, a menu
    action and a battle add their own. [end_at] is where the walks reckon the
    player: FireRed reads no position. *)
-let run_with_center ?at ?end_at ?on_event ~actions ?from_event ?keep_event_state
-    ?kept_party options ~center world (plan : Pokemon_engine.Plan.t) =
+let run_with_center ?at ~assume_start ?end_at ?on_event ~actions ?from_event
+    ?keep_event_state ?kept_party options ~center world plan =
   Option.iter (fun s -> ignore (Effects.load_state s)) options.state;
   let game =
     A.Checkpoint_game.create ?kept_party
       (config options ~center world)
-      ~start:(start_pose ?at plan from_event)
+      ~start:(start_pose ?at ~assume_start plan from_event)
   in
   let checkpoint, end_at = to_run options ~end_at plan in
   let checked, skipped =
@@ -280,16 +280,16 @@ let run_with_center ?at ?end_at ?on_event ~actions ?from_event ?keep_event_state
           (fun p -> (p, observe))
           (Pokemon_engine.Postconditions.at_end checked)
       in
-      Pokemon_engine.Runner.run ?end_at ?end_state ~on_event ?events game
-        checkpoint
+      Pokemon_engine.Runner.run ?end_at ?end_state ~on_event ?events
+        ~require_start:(not assume_start) game checkpoint
       |> Result.map (fun () -> game.position ()))
 
-let run ?at ?end_at ?on_event ?(actions = []) ?from_event ?keep_event_state
-    ?kept_party options world (plan : Pokemon_engine.Plan.t) =
+let run ?at ?(assume_start = true) ?end_at ?on_event ?(actions = []) ?from_event
+    ?keep_event_state ?kept_party options world plan =
   match resolve_center options.center with
   | Error msg -> Error (bad_center plan msg)
   | Ok center ->
-      run_with_center ?at ?end_at ?on_event ~actions ?from_event
+      run_with_center ?at ~assume_start ?end_at ?on_event ~actions ?from_event
         ?keep_event_state ?kept_party options ~center world plan
 
 let goal_holds ~log ~id (goal : Pokemon_engine.Postconditions.t) =
