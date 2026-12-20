@@ -935,6 +935,8 @@ ditto.to_pc: not walked: no start pose: ditto.catch (wild_rng) declares no singl
 ditto.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
 ditto.outside: ok, on FuchsiaCity (25, 32) south
 == dex_collection/plans/55-porygon.plan.json
+to_coins_clerk: ok, on CeladonCity_GameCorner (6, 4) north
+out_of_game_corner: ok, on CeladonCity (39, 21) south
 porygon.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
 porygon.to_pc: not walked: no start pose: porygon.claim (gift_rng) declares no single-tile end
 porygon.outside: ok, on CeladonCity (39, 21) south
@@ -1531,4 +1533,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1286 route events: 1133 ok, 29 failed, 124 not walked
+== 1288 route events: 1135 ok, 29 failed, 124 not walked
