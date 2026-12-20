@@ -54,6 +54,7 @@ Give each as `--options KEY=VALUE`:
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 | `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
 | `player_name` | text | optional | the player's name, typed at the new game's keyboard (up to 7 characters); the game's default without it |
+| `fossil` | helix \| dome | default `helix` | the Mt. Moon fossil taken in 04.05: helix (Omanyte) or dome (Kabuto) |
 | `sid_finder` | true \| false | default `false` | true: 01.02b starts a new game over the first save and the SID Finder times the IDs, keeping the TID and the target's SID for the console. Switch only: mGBA has no console timing to aim with |
 | `starter_rng` | true \| false | default `false` | true: 01.05b takes a shiny starter by Gift RNG on the console's TID/SID. Switch only |
 | `target_advances` | 2275 to 99999 | default `3001` | the advance the trainer IDs are drawn at; odd. Arbitrary unless you aim for a given TID/SID pair |
@@ -100,7 +101,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 04.02-to-magikarp-salesman | Route 3 and 4 to the Magikarp salesman |
 | 04.03-after-magikarp-save | after Gift RNG: save with the Magikarp |
 | 04.04-magikarp-to-box | Route 4 Center: the Magikarp into BOX 1 |
-| 04.05-mt-moon-fossil | Mt. Moon: a Moon Stone, a Rocket, Miguel and the Helix Fossil |
+| 04.05-mt-moon-fossil | Mt. Moon: a Moon Stone, a Rocket, Miguel and a fossil |
 | 04.06-mega-kick-to-cerulean | Route 4: Mega Kick from its tutor, then east to Cerulean's Pokemon Center |
 | 05.01-cerulean-catch-rattata | Cerulean: Buy balls/potions, catch Rattata (Cut user), return to Center |
 | 05.02-cerulean-grind-bite | Cerulean: Grind to Lv19 (Bite), return to Center |
@@ -184,7 +185,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 5535cc14c1b5 -->
+<!-- plans: f0eb243c9157 -->
 <!-- /generated -->
 
 ## When it stops

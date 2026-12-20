@@ -224,7 +224,7 @@ postconditions:
 none
 no repeat
 == autostory/plans/04.05-mt-moon-fossil.plan.json
-frlg 04.05-mt-moon-fossil from Route4_PokemonCenter_1F (11, 2) north: 5 route, 1 heal, 3 branch, 4 legs, 1 talk, 1 scene, 3 step, 2 battle, 1 ready, 1 game_action
+frlg 04.05-mt-moon-fossil from Route4_PokemonCenter_1F (11, 2) north: 6 route, 1 heal, 3 branch, 4 legs, 1 talk, 1 scene, 4 step, 2 battle, 1 ready, 2 game_action
 route4_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
 heal_route4: heal
 mt_moon_entrance: [run] route to MtMoon_1F (18, 37) north
@@ -244,8 +244,11 @@ below_miguel_trigger: [run] legs east 1, north 9, east 1
 miguel_trigger: step north
 super_nerd_miguel: battle => MtMoon_B2F (14, 11) north
 below_helix_fossil: [run] legs north 3
-helix_fossil: [fossil] game_action {"fossil":"helix"}
-helix_gap: step north
+helix_fossil: [fossil] game_action {"fossil":"helix"} skip_if option:fossil=dome
+helix_gap: step north skip_if option:fossil=dome
+below_dome_fossil: [run] route to MtMoon_B2F (13, 8) north skip_if option:fossil!=dome
+dome_fossil: [fossil] game_action {"fossil":"dome"} skip_if option:fossil!=dome
+dome_gap: step north skip_if option:fossil!=dome
 route4_east: [run] route to Route4 (32, 6) south
 retries 0
 postconditions:
