@@ -50,7 +50,12 @@ let row_shift = function
   | Some "BAG" -> -2
   | _ -> 0
 
-let open_start_menu_row row =
-  open_start_menu ();
+let start_menu_has_party () = Start_menu_names.read_row 0 <> Some "BAG"
+
+let choose_start_menu_row row =
   let actual = row + row_shift (Start_menu_names.read_row 0) in
   choose ~code:"no_start_menu" start_menu actual ~taken:start_menu_taken
+
+let open_start_menu_row row =
+  open_start_menu ();
+  choose_start_menu_row row
