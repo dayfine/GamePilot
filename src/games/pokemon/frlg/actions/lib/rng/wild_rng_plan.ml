@@ -7,7 +7,7 @@ type encounter_method = Wild_encounter_method.t =
   | Surf
   | Good_rod
   | Super_rod
-  | Safari of R.Safari_zone_route.area
+  | Safari of Safari_zone_presses.t
 
 type catch_mode =
   | Throw_only

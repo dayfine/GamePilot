@@ -16,6 +16,7 @@
   gamepilot.json_field
   gamepilot.strings
   gamepilot.grid_planning
+  gamepilot.grid_walker
   gamepilot.pokemon_engine
   gamepilot.pokemon_catch
   gamepilot.room_policy

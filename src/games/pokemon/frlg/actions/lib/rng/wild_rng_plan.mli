@@ -13,7 +13,7 @@ type encounter_method = Wild_encounter_method.t =
   | Surf  (** Sweet Scent while surfing on water. *)
   | Good_rod  (** Registered Good Rod ([Select]) facing water + bite A. *)
   | Super_rod  (** Registered Super Rod ([Select]) facing water + bite A. *)
-  | Safari of Frlg_rng.Safari_zone_route.area
+  | Safari of Safari_zone_presses.t
       (** Sweet Scent in a Safari Zone grass area: ["grass"] at a Safari
           location. *)
 

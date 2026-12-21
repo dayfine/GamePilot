@@ -8,9 +8,10 @@ type t =
   | Surf  (** Sweet Scent while surfing on water. *)
   | Good_rod  (** Registered Good Rod ([Select]) facing water + bite A. *)
   | Super_rod  (** Registered Super Rod ([Select]) facing water + bite A. *)
-  | Safari of Frlg_rng.Safari_zone_route.area
+  | Safari of Safari_zone_presses.t
       (** Sweet Scent in a Safari Zone grass area after the gate's dialog and
-          the walk ({!Safari_zone_presses}): ["grass"] at a Safari location. *)
+          the walk planned there ({!Safari_zone_presses}): ["grass"] at a Safari
+          location. *)
 
 val is_fishing : t -> bool
 (** [true] for [Good_rod] and [Super_rod] (registered rod cast + bite A). *)
@@ -25,7 +26,7 @@ val table_kind : t -> string
 
 val safari_route_ms : t -> int option
 (** A Safari Zone target's presses before Sweet Scent, in ms
-    ({!Frlg_rng.Safari_zone_route.route_ms}); [None] for the others. *)
+    ({!Safari_zone_presses.duration_ms}); [None] for the others. *)
 
 val decode : where:string -> Json_field.obj -> (t, string) result
 (** Reads optional ["method"] (["grass"] | ["surf"] | ["good_rod"] |
@@ -33,5 +34,6 @@ val decode : where:string -> Json_field.obj -> (t, string) result
 
 val at_location : where:string -> location:string -> t -> (t, string) result
 (** [Grass] at a Safari Zone location is [Safari] of its area, as the fork picks
-    its Safari targets by location; the Safari Zone's other methods are an error
-    (not ported); elsewhere the method is kept. *)
+    its Safari targets by location, with its walk planned on the maps (an error
+    when that fails); the Safari Zone's other methods are an error (not ported);
+    elsewhere the method is kept. *)
