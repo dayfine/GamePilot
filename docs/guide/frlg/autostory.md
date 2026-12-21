@@ -108,7 +108,8 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 05.01-cerulean-catch-rattata | Cerulean: Buy balls/potions, catch Rattata (Cut user), return to Center |
 | 05.02-cerulean-grind-bite | Cerulean: Grind to Lv19 (Bite), return to Center |
 | 05.02b-cerulean-gym-misty | Cerulean Gym: Beat Misty, return to Center, teach Water Pulse |
-| 05.02c-cerulean-rival | Cerulean: Beat Rival, return to Center |
+| 05.02c-route4-razor-leaf | Route 4: Ivysaur to Lv22 for Razor Leaf, healed, back below the rival |
+| 05.02d-cerulean-rival | Cerulean: Beat Rival, return to Center |
 | 05.03-nugget-bridge-trainers | Nugget Bridge: Beat 5 trainers, return to Center |
 | 05.04-nugget-bridge-farm | Nugget Bridge 10x farm: deposit lead, farm 10 Nuggets, withdraw lead |
 | 05.05-nugget-bridge-rocket | Nugget Bridge: beat the Rocket |
@@ -187,7 +188,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 8c982db3feb3 -->
+<!-- plans: a5d32203795b -->
 <!-- /generated -->
 
 ## When it stops
@@ -220,7 +221,8 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 05.01-cerulean-catch-rattata | money at least ¥2500 (mart); at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02-cerulean-grind-bite | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02b-cerulean-gym-misty | at the start, CeruleanCity_PokemonCenter_1F |
-| 05.02c-cerulean-rival | at the start, CeruleanCity |
+| 05.02c-route4-razor-leaf | at the start, CeruleanCity |
+| 05.02d-cerulean-rival | at the start, CeruleanCity |
 | 05.03-nugget-bridge-trainers | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.04-nugget-bridge-farm | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.05-nugget-bridge-rocket | at the start, CeruleanCity_PokemonCenter_1F |

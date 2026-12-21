@@ -256,7 +256,7 @@ below_rival: slow fade-in after every warp: 1 variants, 0 fail
 below_rival: warp no-op once: 1 variants, 0 fail
 below_rival: warp no-op: 1 variants, 0 fail
 below_rival: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on CeruleanCity (21, 12) north, reckoned on CeruleanCity (23, 7) north
-== autostory/plans/05.02c-cerulean-rival.plan.json
+== autostory/plans/05.02c-route4-razor-leaf.plan.json
 route4_razor_leaf_patch: wild battle: 1 variants, 0 fail
 route4_razor_leaf_patch: wild battle, flash missed: 1 variants, 0 fail
 route4_razor_leaf_patch: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: on CeruleanCity (7, 28) west, reckoned on Route4 (86, 16) west
@@ -273,6 +273,7 @@ back_below_rival_bulbasaur: slow fade-in after every warp: 1 variants, 0 fail
 back_below_rival_bulbasaur: warp no-op once: 1 variants, 0 fail
 back_below_rival_bulbasaur: warp no-op: 1 variants, 0 fail
 back_below_rival_bulbasaur: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on CeruleanCity (21, 12) north, reckoned on CeruleanCity (23, 7) north
+== autostory/plans/05.02d-cerulean-rival.plan.json
 cerulean_mart_clerk: late warp fade: 1 variants, 0 fail
 cerulean_mart_clerk: slow fade-in after every warp: 1 variants, 0 fail
 cerulean_mart_clerk: warp no-op once: 1 variants, 0 fail
