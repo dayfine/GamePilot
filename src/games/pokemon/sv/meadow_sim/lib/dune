@@ -8,4 +8,5 @@
   gamepilot.camera_aim
   gamepilot.sv_rules
   gamepilot.sv_readers
+  gamepilot.sv_nav
   gamepilot.sv_walk))

@@ -394,8 +394,4 @@ let () =
          overworld | main-menu | main_menu | wild-ball | battle-bag-icons | \
          mart | talk-menu | next-pokemon-prompt | dialog-box | blackout | \
          gym-icon | esp-training | box-screen | corridor | academy-place-list \
-<<<<<<< HEAD
-         | alert-mark | curious-mark | item-beam | far-item-beam"
-=======
-         | curious-mark | item-beam | home-tile"
->>>>>>> origin/main
+         | alert-mark | curious-mark | item-beam | far-item-beam | home-tile"

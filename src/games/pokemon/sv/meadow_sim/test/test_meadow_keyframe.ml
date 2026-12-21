@@ -85,7 +85,7 @@ let recording : Pictures.recording =
                  (min (Array.length clean - 1) (int_of_float (ms /. step_ms)))));
     camera =
       (fun ms ->
-        Sv_walk.Recorded_path.camera_turn ~yaw replay.moves ~from_ms:0.
+        Sv_nav.Recorded_path.camera_turn ~yaw replay.moves ~from_ms:0.
           ~to_ms:ms);
   }
 

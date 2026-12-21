@@ -140,7 +140,7 @@ let debug = Sys.getenv_opt "GOAL_DEBUG" <> None
 let pictures =
   Sv_meadow_sim.Meadow_pictures.at_spot ~spot
     ~heading:
-      (Sv_walk.Recorded_path.camera_turn replay.moves ~from_ms:0.
+      (Sv_nav.Recorded_path.camera_turn replay.moves ~from_ms:0.
          ~to_ms:(float_of_int (Sv_walk.Timed_sticks.total_ms replay.moves)))
 
 let goal_play ?(label = "") ?(ambush = false) ?(pictures = pictures) g seed =
@@ -250,7 +250,7 @@ let fix_error seed =
   w.camera <- Random.State.float rng 360.;
   let run = Run.start w ~avoid:false () in
   match
-    Sv_walk.Landmark_fix.look_round
+    Sv_nav.Landmark_fix.look_round
       {
         turn = Run.turn run;
         read = Sv_meadow_sim.Meadow_goal.read_for_test w landmarks;

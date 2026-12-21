@@ -21,6 +21,7 @@
   ounit2
   yojson
   gamepilot.sv_rules
+  gamepilot.sv_nav
   gamepilot.sv_walk
   gamepilot.sv_meadow_sim))
 
@@ -38,6 +39,7 @@
   yojson
   gamepilot.sv_rules
   gamepilot.sv_plan_format
+  gamepilot.sv_nav
   gamepilot.sv_walk
   gamepilot.sv_meadow_sim))
 
@@ -52,5 +54,6 @@
   yojson
   gamepilot.sv_rules
   gamepilot.sv_plan_format
+  gamepilot.sv_nav
   gamepilot.sv_walk
   gamepilot.sv_meadow_sim))

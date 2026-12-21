@@ -155,6 +155,8 @@ type goal_landmark = Sv_rules.Goal_route.landmark = {
   error : float;
   reference : keyframe_reference;
   at_deg : float;
+  range_s : float option;
+  range_sd : float option;
 }
 [@@deriving show]
 
@@ -162,6 +164,19 @@ type goal_approach = Sv_rules.Goal_route.approach = {
   look : keyframe_reference list;
   gate : keyframe_gate;
   walk_in_ms : int;
+}
+[@@deriving show]
+
+type goal_hazard_kind = Sv_rules.Goal_route.hazard_kind =
+  | Rock
+  | Drop
+  | Wall
+[@@deriving show]
+
+type goal_hazard = Sv_rules.Goal_route.hazard = {
+  id : string;
+  kind : goal_hazard_kind;
+  points : goal_point list;
 }
 [@@deriving show]
 
@@ -173,6 +188,7 @@ type goal = Sv_rules.Goal_route.t = {
   within : float;
   landmarks : goal_landmark list;
   approach : goal_approach option;
+  hazards : goal_hazard list;
 }
 [@@deriving show]
 

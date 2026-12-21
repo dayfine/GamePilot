@@ -16,7 +16,7 @@ open OUnit2
 module World = Sv_meadow_sim.Meadow_world
 module Run = Sv_meadow_sim.Meadow_run
 module Scene = Sv_meadow_sim.Meadow_scene
-module Path = Sv_walk.Recorded_path
+module Path = Sv_nav.Recorded_path
 
 let leg =
   List.find

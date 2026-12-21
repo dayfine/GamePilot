@@ -1,7 +1,7 @@
 module R = Sv_rules.Goal_route
 module World = Meadow_world
 module Run = Meadow_run
-module Goal_walk = Sv_walk.Goal_walk
+module Goal_walk = Sv_nav.Goal_walk
 
 type landmark = { mark : R.landmark; truth : World.vec }
 
@@ -30,10 +30,15 @@ let bearing_to (w : World.t) l =
     (Meadow_geometry.heading_of (Meadow_geometry.sub l.truth w.player)
     -. w.camera)
 
-let in_view (w : World.t) l =
+let in_view (w : World.t) l : Sv_nav.Landmark_fix.sighting option =
   let rel = bearing_to w l in
   if Float.abs rel <= half_view_deg && Random.State.float w.rng 1. >= miss then
-    Some (l.mark, rel +. (bearing_sd *. gauss w.rng))
+    Some
+      {
+        landmark = l.mark;
+        bearing_deg = rel +. (bearing_sd *. gauss w.rng);
+        range_s = None;
+      }
   else None
 
 let read (w : World.t) landmarks () = List.filter_map (in_view w) landmarks
@@ -57,7 +62,7 @@ let run_straight ?keyframe ~leg_spread_deg (run : Run.run) ~hold_ms =
   if Option.is_none keyframe then
     w.camera <- w.camera +. Meadow_noise.normal w.rng leg_spread_deg;
   Run.hold_probe run keyframe;
-  let start = w.t_ms and ended = ref Goal_walk.Ran_out in
+  let start = w.t_ms and ended = ref (Goal_walk.Ran_out None) in
   let check () =
     let at = w.t_ms in
     match d.check_interrupt () with
@@ -81,9 +86,13 @@ let fresh_hits (run : Run.run) gate () =
   Run.read_fresh run gate
 
 let walk_in run ~hold_ms =
-  Result.map ignore (run_straight ~leg_spread_deg:0. run ~hold_ms)
+  Result.map
+    (function
+      | Goal_walk.Fled _ -> Sv_nav.Goal_approach.Fled
+      | Goal_walk.Ran_out _ | Goal_walk.Stopped -> Sv_nav.Goal_approach.Stepped)
+    (run_straight ~leg_spread_deg:0. run ~hold_ms)
 
-let approach_steps run (a : R.approach) : Sv_walk.Goal_approach.game_steps =
+let approach_steps run (a : R.approach) : Sv_nav.Goal_approach.game_steps =
   let look = { Sv_rules.Keyframe_gate.references = a.look; frames = 1 } in
   {
     read_hits = fresh_hits run look;
@@ -94,20 +103,23 @@ let approach_steps run (a : R.approach) : Sv_walk.Goal_approach.game_steps =
     log = ignore;
   }
 
-let approach (run : Run.run) (goal : R.t) () =
+let approach (run : Run.run) (goal : R.t) (_ : Goal_walk.pose) =
   match goal.approach with
   | Some a when run.pictures <> [] ->
-      Sv_walk.Goal_approach.run (approach_steps run a) a
+      Sv_nav.Goal_approach.run (approach_steps run a) a
   | _ -> Ok ()
 
 let steps (run : Run.run) ~leg_spread_deg ~landmarks goal : Goal_walk.game_steps
     =
   {
     turn_camera = Run.turn run;
-    run_straight = run_straight ~leg_spread_deg run;
+    run_straight =
+      (fun (s : Goal_walk.straight) ->
+        run_straight ?keyframe:s.stop_gate ~leg_spread_deg run
+          ~hold_ms:s.hold_ms);
     fix_place =
-      (fun ~prior ~radius ->
-        Sv_walk.Landmark_fix.look_round
+      (fun ~heading_prior ~prior ~radius ->
+        Sv_nav.Landmark_fix.look_round ?heading_prior
           { turn = Run.turn run; read = read run.world landmarks; log = ignore }
           ~prior ~radius);
     approach = approach run goal;

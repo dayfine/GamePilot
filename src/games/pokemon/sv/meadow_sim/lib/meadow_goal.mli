@@ -20,7 +20,7 @@ val read_for_test :
   Meadow_world.t ->
   landmark list ->
   unit ->
-  (Sv_rules.Goal_route.landmark * float) list
+  Sv_nav.Landmark_fix.sighting list
 (** The landmarks in view now, each at its bearing right of the camera. *)
 
 val play :
