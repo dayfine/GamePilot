@@ -31,9 +31,12 @@ let read_rocks surface m =
       (Sv_readers.Corridor_surface.read (surface_of surface) m)
   in
   let wall_rocks =
-    match Sv_readers.Far_band.read m with
-    | Some fb -> Corridor_edges.far_band_rocks fb
-    | None -> []
+    match surface with
+    | Sv_rules.Walk_args.Cave_stone -> []
+    | Grass | Rock_trail -> (
+        match Sv_readers.Far_band.read m with
+        | Some fb -> Corridor_edges.far_band_rocks fb
+        | None -> [])
   in
   floor_rocks @ wall_rocks
 
@@ -51,17 +54,23 @@ let check_stall s ~t_ms m =
           s.prev_t_ms <- t_ms;
           s.still_streak <- 0;
           None
-      | Some _ when t_ms -. s.prev_t_ms < sample_interval_ms -> None
+      | Some _ when t_ms -. s.prev_t_ms < sample_interval_ms && t_ms >= s.prev_t_ms ->
+          None
+      | Some _ when t_ms < s.prev_t_ms || t_ms -. s.prev_t_ms > 5000. ->
+          s.prev_fb <- Some fb;
+          s.prev_t_ms <- t_ms;
+          s.still_streak <- 0;
+          None
       | Some prev ->
           let mad = Corridor_edges.far_band_mad prev fb in
           s.prev_fb <- Some fb;
           s.prev_t_ms <- t_ms;
           if mad < max_still_mad then (
             s.still_streak <- s.still_streak + 1;
-            if s.still_streak >= stall_samples then
-              Some
-                ( s.still_streak * int_of_float sample_interval_ms,
-                  Corridor_edges.far_band_open_side fb )
+            if s.still_streak >= stall_samples then (
+              let held = s.still_streak * int_of_float sample_interval_ms in
+              s.still_streak <- 0;
+              Some (held, Corridor_edges.far_band_open_side fb))
             else None)
           else (
             s.still_streak <- 0;

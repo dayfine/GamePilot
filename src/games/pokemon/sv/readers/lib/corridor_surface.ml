@@ -29,7 +29,8 @@ let sector_box x : Switch.Native_box.t =
    Console A recordings:
    - Grass: sunlit H 48..72 S 35..145 V 100..255 + shaded H 73..95 S 70..225 V 45..135
    - Rock_trail: neutral grey S 0..40 V 95..215
-   - Cave_stone: cyan-blue H 98..114 S 65..255 V 75..175 *)
+   - Cave_stone: bright cyan-blue floor H 98..114 S 100..255 V 105..185
+     (excludes darker blue cave walls and boulders V 65..95) *)
 let filters_of = function
   | Grass ->
       List.map Switch.Find_probe.filter
@@ -40,7 +41,7 @@ let filters_of = function
   | Rock_trail ->
       [ Switch.Find_probe.filter { min = 0xff00005f; max = 0xffb328d7 } ]
   | Cave_stone ->
-      [ Switch.Find_probe.filter { min = 0xff62414b; max = 0xff72ffaf } ]
+      [ Switch.Find_probe.filter { min = 0xff626469; max = 0xff72ffb9 } ]
 
 let min_area = 250.
 

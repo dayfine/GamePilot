@@ -162,11 +162,13 @@ let landmark_watch ~picture (landmark : Camera_aim.landmark) =
    runs out its sticks and fails [keyframe_not_reached]. *)
 let keyframe_watch gate = Result.to_option (Keyframe_watch.watch gate)
 
+let corridor_stall_state = Live_corridor.create ()
+
 let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ?corridor
     ?stalled ?far_band ~ground cs ~stop =
   let watch = Option.bind follow (landmark_watch ~picture) in
   let keyframes = Option.bind keyframe keyframe_watch in
-  let corridor_st = Option.map (fun _ -> Live_corridor.create ()) corridor in
+  let corridor_st = Option.map (fun _ -> corridor_stall_state) corridor in
   let stall_escape = ref None in
   let seen m =
     match watch with
