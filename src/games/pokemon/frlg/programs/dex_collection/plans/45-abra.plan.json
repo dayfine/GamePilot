@@ -3,9 +3,16 @@
   "game": "frlg",
   "checkpoint": {
     "id": "45-abra",
-    "title": "From anywhere outdoors: Abra prize at Celadon Game Corner (180 coins, avoids Teleport, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited",
+    "title": "Facing the Celadon prize clerk (45-0-abra-to-counter's save): Abra prize at Celadon Game Corner (180 coins, avoids Teleport, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited",
     "start": {
-      "anywhere": "outdoors"
+      "map": "CeladonCity_GameCorner_PrizeRoom",
+      "tiles": [
+        [
+          4,
+          4
+        ]
+      ],
+      "facing": "north"
     },
     "events": [
       {

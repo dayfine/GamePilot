@@ -12,9 +12,9 @@ val member_switch_ms : int
     late) and the redraw (about 10 frames) are over. *)
 
 val each_member : label:string -> log:(string -> unit) -> (int -> 'a) -> 'a list
-(** From the overworld: [read slot] (from 1) for each member the party shows,
-    each run on that member's info page and back on it when it returns, then out
-    to the overworld. In {!Frlg_readers.Summary_screen}'s probes. Fails as
+(** From the overworld: [read slot] (from 1) for each member (none before the
+    first Pokémon), each run on and back on that member's info page, then out to
+    the overworld, in {!Frlg_readers.Summary_screen}'s probes. Fails as
     [no_party], [no_member_menu], [no_summary] or the close's cause. *)
 
 val until_member :

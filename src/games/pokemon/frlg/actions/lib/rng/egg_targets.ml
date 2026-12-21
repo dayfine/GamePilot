@@ -50,6 +50,73 @@ let species_declared : Run_options.declared =
 
 let find species = List.find_opt (fun t -> t.species = species) all
 
+(* A second parent the egg's row does not name: Tyrogue from Hitmonlee as
+   from Hitmonchan. *)
+let other_parents = [ ("hitmonlee", "tyrogue") ]
+
+let of_parent parent =
+  match List.find_opt (fun t -> t.parent = parent) all with
+  | Some t -> Some t
+  | None ->
+      Option.bind (List.assoc_opt parent other_parents) (fun species ->
+          Option.map (fun t -> { t with parent }) (find species))
+
+let parent_ids =
+  List.sort_uniq compare
+    (List.map (fun t -> t.parent) all @ List.map fst other_parents)
+
+let parent_declared : Run_options.declared =
+  {
+    key = "parent";
+    value = One_of parent_ids;
+    presence = Optional;
+    doc =
+      "the Pokémon left with the Ditto, withdrawn from its living-dex slot; \
+       the egg is its baby (default blastoise, a squirtle egg)";
+  }
+
+let ditto_declared : Run_options.declared =
+  {
+    key = "ditto";
+    value = One_of [ "party"; "daycare"; "back" ];
+    presence = Optional;
+    doc =
+      "where the Ditto is around this egg: party (the default: left after the \
+       parent, taken back with it), daycare (left there before: only the \
+       parent goes in and out) or back (at the Day Care, taken back to the \
+       party with the parent)";
+  }
+
+(* Level evolutions an egg is candied into when its own slot is filled (pret
+   pokefirered src/data/pokemon/evolution.h): the stage, the egg it comes
+   from and the level. *)
+let squirtle_level = 16
+let elekid_level = 30
+let tyrogue_level = 20
+let omanyte_level = 40
+
+let candied_stages =
+  [
+    ("wartortle", ("squirtle", squirtle_level));
+    ("electabuzz", ("elekid", elekid_level));
+    ("hitmonlee", ("tyrogue", tyrogue_level));
+    ("hitmonchan", ("tyrogue", tyrogue_level));
+    ("omastar", ("omanyte", omanyte_level));
+  ]
+
+let candied_stage stage = List.assoc_opt stage candied_stages
+
+let deposit_as_declared : Run_options.declared =
+  {
+    key = "deposit_as";
+    value = One_of (List.map fst candied_stages);
+    presence = Optional;
+    doc =
+      "the stage the hatched shiny is candied to and stored as, when the egg's \
+       own slot is filled (default: the egg itself, uncandied; with neither \
+       parent nor species, wartortle as the plans)";
+  }
+
 let compatibility_of_name = function
   | "low" -> Ok S.Low
   | "medium" -> Ok S.Medium

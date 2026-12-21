@@ -1,0 +1,107 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "30-to-cerulean-cave",
+    "title": "From anywhere outdoors: Fly to Cerulean, healed; Surf down the river into Cerulean Cave",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_cerulean",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeruleanCity"
+        },
+        "declared_after": {
+          "place": "cerulean_center_outside"
+        },
+        "why": "Fly to Cerulean City, below its Pokemon Center's door."
+      },
+      {
+        "id": "to_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "cerulean_nurse"
+          }
+        },
+        "why": "Into the Center, to its nurse."
+      },
+      {
+        "id": "heal",
+        "kind": "heal",
+        "why": "Full HP and PP before the cave."
+      },
+      {
+        "id": "route24_bank",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route24",
+            "tiles": [
+              [8, 15]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "Out, north through Cerulean onto Route 24 up column 10, west to the bank (8, 15) above the river (8, 16). The bridge's trainers are beaten since the main story."
+      },
+      {
+        "id": "surf_river",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "declared_after": {
+          "map": "Route24",
+          "tiles": [
+            [8, 16]
+          ],
+          "facing": "south"
+        },
+        "why": "Surf south onto the river."
+      },
+      {
+        "id": "beside_guard_tile",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [2, 13]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "South down the river into Cerulean City (20, 0), west along row 4, south down column 6 and ashore at (3, 13), to (2, 13), beside the tile (1, 13) below the cave's mouth."
+      },
+      {
+        "id": "into_cave_mouth",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCave_1F",
+            "tiles": [
+              [33, 21]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "West onto the tile below the mouth (1, 13), where the guard stood until Celio's link hid him, then north into the mouth (1, 12), onto 1F's mat (33, 21). A route, not a blind step: it waits out the warp's fade, so the save after it finds the Start menu: a blind step's Start presses can land mid-fade."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Sevii Story's 18a-to-cerulean-cave from its Fly on (its Seagallop home from One Island left out), so the Mewtwo chain starts anywhere outdoors in Kanto. Needs the Sevii story's end (FLAG_HIDE_CERULEAN_CAVE_GUARD set), a Fly user and a Surf user. Ends on the cave's mat (33, 21), where 31-mewtwo-front starts."
+  }
+}

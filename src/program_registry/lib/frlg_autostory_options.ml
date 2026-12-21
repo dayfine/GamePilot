@@ -18,6 +18,53 @@ let use_mail_glitch_option : Run_options.declared =
        false allowed for squirtle)";
   }
 
+let game_option : Run_options.declared =
+  {
+    key = Frlg_actions.Census_ledger.game_option;
+    value = Run_options.One_of [ "firered"; "leafgreen" ];
+    presence = Run_options.Default "firered";
+    doc = "the game played: its tile on the Switch HOME and its RNG seed table";
+  }
+
+let fossil_option : Run_options.declared =
+  {
+    key = "fossil";
+    value = Run_options.One_of [ "helix"; "dome" ];
+    presence = Run_options.Default "helix";
+    doc = "the Mt. Moon fossil taken in 04.05: helix (Omanyte) or dome (Kabuto)";
+  }
+
+let player_name_option : Run_options.declared =
+  {
+    key = Frlg_actions.New_game_intro.name_option;
+    value = Run_options.Text;
+    presence = Run_options.Optional;
+    doc =
+      "the player's name, typed at the new game's keyboard (up to 7 \
+       characters); the game's default without it";
+  }
+
+let sid_finder_option : Run_options.declared =
+  {
+    key = "sid_finder";
+    value = Run_options.One_of [ "true"; "false" ];
+    presence = Run_options.Default "false";
+    doc =
+      "true: 01.02b starts a new game over the first save and the SID Finder \
+       times the IDs, keeping the TID and the target's SID for the console. \
+       Switch only: mGBA has no console timing to aim with";
+  }
+
+let starter_rng_option : Run_options.declared =
+  {
+    key = "starter_rng";
+    value = Run_options.One_of [ "true"; "false" ];
+    presence = Run_options.Default "false";
+    doc =
+      "true: 01.05b takes a shiny starter by Gift RNG on the console's \
+       TID/SID. Switch only";
+  }
+
 let program
     (make :
       id:string ->
@@ -28,9 +75,22 @@ let program
       backends:Descriptor.backend list ->
       ?options:Run_options.declared list ->
       unit ->
-      Descriptor.t) ~fly_slot =
+      Descriptor.t) ~fly_slot ~trainer_ids =
   make ~id:"frlg.autostory" ~name:"AutoStory" ~category:Descriptor.Story
     ~description:"Plays the story from a new game to Lavender Town."
-    ~dir:"autostory" ~backends:[ Descriptor.Mgba ]
-    ~options:[ starter_option; use_mail_glitch_option; fly_slot ]
+    ~dir:"autostory"
+    ~backends:[ Descriptor.Mgba; Descriptor.Switch ]
+    ~options:
+      ([
+         starter_option;
+         use_mail_glitch_option;
+         fly_slot;
+         game_option;
+         player_name_option;
+         fossil_option;
+         sid_finder_option;
+         starter_rng_option;
+       ]
+      @ Frlg_actions.Sid_finder.declared
+      @ (Frlg_actions.Calibration_candies.declared :: trainer_ids))
     ()
