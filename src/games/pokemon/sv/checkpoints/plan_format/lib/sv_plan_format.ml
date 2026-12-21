@@ -23,31 +23,46 @@ let button_field ~where args =
   let* name = F.string ~where "button" args in
   button_of_name ~where name
 
-(* [mash_until_overworld]: optional [button] (default ["A"]), [b_after_a]
-   (default false) and [stop_on_overworld] (default false). *)
-let mash_until_overworld ~where args =
-  let* () =
-    known_fields_only ~where [ "button"; "b_after_a"; "stop_on_overworld" ] args
-  in
-  let* button =
-    match F.string_opt ~where "button" args with
-    | Error _ as e -> e
-    | Ok None -> Ok T.Action.A
-    | Ok (Some name) -> button_of_name ~where name
-  in
-  let* b_after_a = F.bool_or ~where ~default:false "b_after_a" args in
-  let* stop_on_overworld =
-    F.bool_or ~where ~default:false "stop_on_overworld" args
-  in
-  Ok
-    (T.Action.Dialog
-       (Mash_until_overworld { button; b_after_a; stop_on_overworld }))
+let default_mash_limit_s = 360
+let ms_per_s = 1_000
 
 let int_or ~where ~default key args =
   match List.assoc_opt key args with
   | None -> Ok default
   | Some (`Int n) -> Ok n
   | Some _ -> F.error "%s%s must be an integer." where key
+
+let positive_int_or ~where ~default key args =
+  let* n = int_or ~where ~default key args in
+  if n < 1 then F.error "%s%s must be positive." where key else Ok n
+
+let opt_button ~where args =
+  match F.string_opt ~where "button" args with
+  | Error _ as e -> e
+  | Ok None -> Ok T.Action.A
+  | Ok (Some name) -> button_of_name ~where name
+
+(* [mash_until_overworld]: optional [button] (default ["A"]), [b_after_a]
+   (default false), [stop_on_overworld] (default false) and [limit_s] (default
+   360). *)
+let mash_until_overworld ~where args =
+  let* () =
+    known_fields_only ~where
+      [ "button"; "b_after_a"; "stop_on_overworld"; "limit_s" ]
+      args
+  in
+  let* button = opt_button ~where args in
+  let* b_after_a = F.bool_or ~where ~default:false "b_after_a" args in
+  let* stop_on_overworld =
+    F.bool_or ~where ~default:false "stop_on_overworld" args
+  in
+  let* limit_s =
+    positive_int_or ~where ~default:default_mash_limit_s "limit_s" args
+  in
+  let limit_ms = limit_s * ms_per_s in
+  Ok
+    (T.Action.Dialog
+       (Mash_until_overworld { button; b_after_a; stop_on_overworld; limit_ms }))
 
 let default_press_wait_ms = 800
 
@@ -92,9 +107,8 @@ let mash_until_white_triangle ~where args =
     | _ -> F.error "%sbutton must be \"A\" or \"B\"." where
   in
   let default = default_white_triangle_limit_ms button in
-  let* limit_ms = int_or ~where ~default "limit_ms" args in
-  if limit_ms < 1 then F.error "%slimit_ms must be positive." where
-  else Ok (T.Action.Dialog (Mash_until_white_triangle { button; limit_ms }))
+  let* limit_ms = positive_int_or ~where ~default "limit_ms" args in
+  Ok (T.Action.Dialog (Mash_until_white_triangle { button; limit_ms }))
 
 (* A plan's [mash_until_prompt]: optional [answers] (non-empty list of cursor
    row offsets, empty by default to stop at the prompt), [settle_ms] (how long
@@ -120,14 +134,12 @@ let mash_until_prompt ~where args =
   in
   let* answers = prompt_answers ~where args in
   let* settle_ms =
-    int_or ~where ~default:default_prompt_settle_ms "settle_ms" args
+    positive_int_or ~where ~default:default_prompt_settle_ms "settle_ms" args
   in
   let* limit_ms =
-    int_or ~where ~default:default_prompt_limit_ms "limit_ms" args
+    positive_int_or ~where ~default:default_prompt_limit_ms "limit_ms" args
   in
-  if settle_ms < 1 then F.error "%ssettle_ms must be positive." where
-  else if limit_ms < 1 then F.error "%slimit_ms must be positive." where
-  else Ok (T.Action.Dialog (Mash_until_prompt { answers; settle_ms; limit_ms }))
+  Ok (T.Action.Dialog (Mash_until_prompt { answers; settle_ms; limit_ms }))
 
 (* A plan's [talk_refusing_choice]: optional [wait_for_talk] and
    [pass_on_no_talk] (false by default) and positive [limit_ms] (60 s by
@@ -143,13 +155,11 @@ let talk_refusing_choice ~where args =
     F.bool_or ~where ~default:false "pass_on_no_talk" args
   in
   let* limit_ms =
-    int_or ~where ~default:default_prompt_limit_ms "limit_ms" args
+    positive_int_or ~where ~default:default_prompt_limit_ms "limit_ms" args
   in
-  if limit_ms < 1 then F.error "%slimit_ms must be positive." where
-  else
-    Ok
-      (T.Action.Dialog
-         (Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms }))
+  Ok
+    (T.Action.Dialog
+       (Talk_refusing_choice { wait_for_talk; pass_on_no_talk; limit_ms }))
 
 (* A plan's [pick_place_in_academy]: [place] (["schoolyard"] or ["principal_office"], the
    places with a description template) and optional positive [max_presses]
@@ -171,11 +181,10 @@ let pick_place_in_academy ~where args =
   let* () = known_fields_only ~where [ "place"; "max_presses" ] args in
   let* place = academy_place ~where args in
   let* max_presses =
-    int_or ~where ~default:default_pick_place_in_academy_presses "max_presses"
-      args
+    positive_int_or ~where ~default:default_pick_place_in_academy_presses
+      "max_presses" args
   in
-  if max_presses < 1 then F.error "%smax_presses must be positive." where
-  else Ok (T.Action.Menu (Pick_place_in_academy { place; max_presses }))
+  Ok (T.Action.Menu (Pick_place_in_academy { place; max_presses }))
 
 let zoom_of_name ~where = function
   | "keep" -> Ok T.Action.Keep_zoom
@@ -191,18 +200,14 @@ let fly_place ~where key args =
   | Ok _ -> Ok name
   | Error e -> F.error "%s%s: %s" where key e
 
-(* [fly]: [from] and [to] places of the fly place table and optional [zoom]
-   (["keep"], the default, ["in"] or ["out"]); an unknown place, or two places
-   with no measured way between them, is an error. *)
 let fly ~where args =
   let* () = known_fields_only ~where [ "from"; "to"; "zoom" ] args in
   let* from = fly_place ~where "from" args in
   let* to_ = fly_place ~where "to" args in
   let* zoom_name = F.string_opt ~where "zoom" args in
   let* zoom =
-    match zoom_name with
-    | None -> Ok T.Action.Keep_zoom
-    | Some s -> zoom_of_name ~where s
+    Option.fold ~none:(Ok T.Action.Keep_zoom) ~some:(zoom_of_name ~where)
+      zoom_name
   in
   let* table = Sv_fly_places.Fly_place_table.load () in
   match Sv_fly_places.Fly_place_table.route table ~from ~to_ with
@@ -223,10 +228,6 @@ let budget ~where args =
   | Some (`Int b) -> Ok (Some b)
   | Some _ -> F.error "%sbudget must be an integer." where
 
-(* [mart]: [badges] (picks the stock of
-   [src/games/pokemon/sv/mart_stock/pokecenter_stock.json]), [items] (each an
-   [item] the stock sells and a [quantity]) and an optional [budget], as
-   FRLG's [mart] writes its items and budget. *)
 let mart ~where args =
   let* () = known_fields_only ~where [ "badges"; "items"; "budget" ] args in
   let* badges = F.int ~where "badges" args in

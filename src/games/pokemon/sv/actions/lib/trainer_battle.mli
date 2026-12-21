@@ -14,6 +14,7 @@ val run :
   ?partner_heal:Heal_policy.Heal_rule.t list ->
   ?bag_icons:Sv_readers.Battle_bag_icons.t ->
   ?terastallize:bool ->
+  ?terastallize_every_turn:bool ->
   ?confirm_intro:bool ->
   ?end_on_dialog:bool ->
   ?event_timeout_ms:int ->
