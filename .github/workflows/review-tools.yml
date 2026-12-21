@@ -33,6 +33,7 @@ on:
       - "dev/sv_team_move/**"
       - "dev/scarce/**"
       - "dev/scarce-run.conf"
+      - "dev/harness-contract.conf"
       - "dev/lib/scarce-run.sh"
       - "dev/lib/scarce-run-hook.sh"
       - "dev/lib/brief-check.sh"
@@ -74,6 +75,7 @@ jobs:
           sh dev/scarce/test_raw_run_patterns.sh
           sh dev/scarce/test_console_run.sh
           python3 -m unittest dev/scarce/test_console_run_trials.py
+          python3 -m unittest dev/scarce/test_milestones.py
       - name: Test the SV map tools (dev/maps/)
         run: |
           python3 -m pip install --quiet numpy opencv-python-headless

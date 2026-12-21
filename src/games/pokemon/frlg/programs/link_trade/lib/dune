@@ -1,0 +1,7 @@
+(library
+ (name frlg_link_trade)
+ (public_name gamepilot.frlg_link_trade)
+ (libraries
+  gamepilot.run_options
+  gamepilot.multi_console
+  gamepilot.frlg_actions))

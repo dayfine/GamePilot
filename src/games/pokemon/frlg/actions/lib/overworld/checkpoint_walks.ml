@@ -1,6 +1,5 @@
 open Frlg_overworld
 open Checkpoint_state
-open Checkpoint_battles
 module Failure = Pokemon_engine.Failure
 
 let ( let* ) = Result.bind
@@ -76,14 +75,14 @@ let trainer_script t party =
    out, or, with none read, the lead's moves in slot order; then the statuses
    it left are cured. *)
 let fight_trainer t party () =
-  let choose_slots =
+  let chooser =
     Foe_moves.walk_chooser ~log:t.config.log ~options:t.config.program_options
       party
   in
   let fight script =
     let play () =
       Trainer_battles.play ?script ~log:t.config.log
-        ~fight:(battle_on t (Foe_moves.per_foe choose_slots))
+        ~fight:(Foe_moves.battle_on t chooser)
         ~battles:1 ()
     in
     Result.bind (fight_chain ~log:t.config.log ~play 1) (fun () ->

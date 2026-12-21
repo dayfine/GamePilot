@@ -1,0 +1,356 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "110-lost-cave-incense",
+    "title": "From Five Island's west shore (reached from anywhere by Seagallop and Fly): Lax Incense (Room 11) and Sea Incense (Room 12) from Lost Cave, back outside Vermilion's Center",
+    "start": {
+      "map": "FiveIsland",
+      "tiles": [
+        [
+          8,
+          10
+        ]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "incense",
+        "fragment": "five_island_to_lost_cave"
+      },
+      {
+        "id": "to_room1_east",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FiveIsland_LostCave_Room1",
+            "tiles": [
+              [
+                7,
+                5
+              ]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "Lost Cave Room 1, west of its east arrow warp (8, 5)."
+      },
+      {
+        "id": "to_room2",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "east",
+              "tiles": 2,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_LostCave_Room2",
+          "tiles": [
+            [
+              2,
+              5
+            ]
+          ],
+          "facing": "east"
+        },
+        "why": "Onto the arrow (8, 5) and press east once more: Room 2's west arrow (2, 5) (pret FiveIsland_LostCave_Room1 warp 2 to Room 2 warp 3). An arrow warps on the press after the step onto it."
+      },
+      {
+        "id": "to_room11",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
+              "direction": "south",
+              "tiles": 4,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_LostCave_Room11",
+          "tiles": [
+            [
+              5,
+              1
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "East to (5, 5), south down column 5 onto the south arrow (5, 8) (3 steps) and one more press through it: Room 11's mouth (5, 1). Proven on console B (testing-7). The scripted walks stand in for routes until PokemonSimulation has Rooms 2-12."
+      },
+      {
+        "id": "to_lax_incense",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 3
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_LostCave_Room11",
+          "tiles": [
+            [
+              5,
+              4
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "Down to (5, 4), facing the item ball at (5, 5)."
+      },
+      {
+        "id": "take_lax_incense",
+        "kind": "game_action",
+        "action": "pick_up_item",
+        "args": {
+          "item": "lax-incense"
+        },
+        "skip_if": [
+          "bag_has_item:lax-incense:1"
+        ],
+        "why": "\"Found a LAX INCENSE!\" (pret FiveIsland_LostCave_Room11_EventScript_ItemLaxIncense): Wynaut eggs from a Wobbuffet holding it."
+      },
+      {
+        "id": "to_room1_again",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 4,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_LostCave_Room1",
+          "tiles": [
+            [
+              5,
+              8
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Up onto the mouth (5, 1) (3 steps) and one more press through it: Room 1's south arrow (5, 8) (Room 11 warp 0 to Room 1 warp 3). Console B testing-7 walked only 3 and stayed in Room 11."
+      },
+      {
+        "id": "to_room2_again",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "east",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_LostCave_Room2",
+          "tiles": [
+            [
+              2,
+              5
+            ]
+          ],
+          "facing": "east"
+        },
+        "why": "East along row 8 to (8, 8), north up column 8 onto the arrow (8, 5), one press east through it: Room 2's west arrow (2, 5). Keeps off the Hiker's wander box (4..6, 3..5) and the rock at (7, 7) (pret Room 1 map.json, layout collision)."
+      },
+      {
+        "id": "to_room3",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
+              "direction": "north",
+              "tiles": 5,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_LostCave_Room3",
+          "tiles": [
+            [
+              5,
+              8
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "East to (5, 5), north up column 5 onto the mouth (5, 1) (4 steps) and one more press through it: Room 3's south arrow (5, 8) (Room 2 warp 0 to Room 3 warp 2)."
+      },
+      {
+        "id": "to_room4",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_LostCave_Room4",
+          "tiles": [
+            [
+              5,
+              1
+            ]
+          ],
+          "facing": "south"
+        },
+        "why": "South through Room 3's south arrow, where the player stands: Room 4's mouth (5, 1) (Room 3 warp 2 to Room 4 warp 0)."
+      },
+      {
+        "id": "to_room12",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 2,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_LostCave_Room12",
+          "tiles": [
+            [
+              5,
+              8
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Off Room 4's mouth, back onto it and one more press north through it: Room 12's arrow (5, 8) (Room 4 warp 0 to Room 12 warp 0)."
+      },
+      {
+        "id": "to_sea_incense",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FiveIsland_LostCave_Room12",
+          "tiles": [
+            [
+              5,
+              6
+            ]
+          ],
+          "facing": "north"
+        },
+        "why": "Up to (5, 6), facing the item ball at (5, 5)."
+      },
+      {
+        "id": "take_sea_incense",
+        "kind": "game_action",
+        "action": "pick_up_item",
+        "args": {
+          "item": "sea-incense"
+        },
+        "skip_if": [
+          "bag_has_item:sea-incense:1"
+        ],
+        "why": "\"Found a SEA INCENSE!\" (pret FiveIsland_LostCave_Room12_EventScript_ItemSeaIncense): Azurill eggs from a Marill holding it."
+      },
+      {
+        "id": "escape_rope",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "declared_after": {
+          "place": "lost_cave_mouth_outside"
+        },
+        "why": "Out to the tile below Lost Cave's mouth, so Fly works."
+      },
+      {
+        "id": "incense",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "FiveIsland",
+          "landing": "five_island_center_outside",
+          "harbor": "five_island_harbor_sailor",
+          "species": "incense"
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_center_outside"
+          }
+        },
+        "why": "Outdoors at Vermilion's Center door, where the next plan starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Collects nothing alive: the incenses for Gen 3 baby eggs (Wynaut, Azurill). Needs the Rainbow Pass, Fly (to Five Island), Surf and an Escape Rope. Inside the cave the walks are scripted and dead-reckoned until PokemonSimulation has Rooms 2-12 (dayfine/PokemonSimulation#141): an arrow warps on the press after the step onto it."
+  }
+}

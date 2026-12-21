@@ -108,7 +108,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - luxury-ball at least x30 (wild_rng)
 - rare-candy at least x1 (mart_sell)
 - poke-ball at least x2635 (wild_rng)
-- escape-rope at least x11 (use_item)
+- escape-rope at least x13 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -195,7 +195,10 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 108-diglett | From anywhere outdoors: Diglett in Diglett's Cave B1F (95% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 109-dugtrio | From anywhere outdoors: Dugtrio in Diglett's Cave B1F (5% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 11-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
+| 110-lost-cave-incense | From Five Island's west shore (reached from anywhere by Seagallop and Fly): Lax Incense (Room 11) and Sea Incense (Room 12) from Lost Cave, back outside Vermilion's Center |
 | 12-super-rod | From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it |
+| 120-dragon-scale | From anywhere outdoors in Kanto: the Dragon Scale item ball on Six Island's Water Path over the Seagallop, back outside Vermilion's Pokemon Center |
+| 122-up-grade | From anywhere outdoors in Kanto: the Up-Grade item ball in Five Island's Rocket Warehouse over the Seagallop, back outside Vermilion's Pokemon Center |
 | 13-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
 | 14-voltorb | From anywhere outdoors: shiny Voltorb in Route 10's north grass, timed for the Switch, deposited and healed |
 | 15-drowzee | From anywhere outdoors: shiny Drowzee in Route 11's west grass, timed for the Switch, deposited and healed |
@@ -275,7 +278,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 467da9be9aea -->
+<!-- plans: 35bf01b7202c -->
 <!-- /generated -->
 
 
@@ -306,8 +309,11 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 108-diglett | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 109-dugtrio | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x72 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 11-paras | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x30 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 12-super-rod | party includes paras; blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 13-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 110-lost-cave-incense | party includes paras; a member knows surf (surf); a member knows fly (fly); the soul badge (surf); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, FiveIsland |
+| 12-super-rod | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 120-dragon-scale | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); super-rod at least x1 (promised before); at the start, anywhere outdoors where Fly works |
+| 122-up-grade | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 13-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 14-voltorb | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 15-drowzee | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 16-magnemite | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
