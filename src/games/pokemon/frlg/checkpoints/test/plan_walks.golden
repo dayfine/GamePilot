@@ -777,6 +777,7 @@ onto_15_46: not walked: no start pose: above_rock_15_46 (legs) was not walked
 face_rock_16_47: FAILED: bad legs: no step east from (15, 47)
 onto_16_47: not walked: no start pose: face_rock_16_47 (legs) was not walked
 below_kings_rock: ok, on SevenIsland_SevaultCanyon (18, 46) north
+round_the_scientist: ok, on SevenIsland (8, 10) south
 to_harbor: ok, on SevenIsland_Harbor (8, 5) south
 below_aide_row: ok, on VermilionCity (15, 8) north
 to_center_outside: ok, on VermilionCity (15, 7) south
@@ -1601,4 +1602,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1342 route events: 1182 ok, 33 failed, 127 not walked
+== 1343 route events: 1183 ok, 33 failed, 127 not walked

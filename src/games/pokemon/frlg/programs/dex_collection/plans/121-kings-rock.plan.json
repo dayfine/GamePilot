@@ -316,6 +316,21 @@
         "why": "Fly to Seven Island, below its Pokemon Center's door: Fly from the Sevii Islands reaches only Sevii towns."
       },
       {
+        "id": "round_the_scientist",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SevenIsland",
+            "tiles": [
+              [8, 10]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "West of the Center and down column 8 to row 10: the direct way east along row 6 crosses the Scientist's wander box (14..16, 4..6), and on mGBA he stopped the east walk two runs in three."
+      },
+      {
         "id": "to_harbor",
         "kind": "route",
         "action": "run",

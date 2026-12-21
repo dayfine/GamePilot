@@ -2025,11 +2025,12 @@ west_of_rock_row47: wild battle, flash seen late: 11 variants, 0 fail
 west_of_rock_row47: wild battle seen after a hold to a wall: 5 variants, 1 fail; first: wild step 44 (SevenIsland_SevaultCanyon (15, 37)): FAILED: walk_short: west 4: the screen moved 3 of 4 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 west_of_rock_row47: map-seam optical-flow drop: 1 variants, 0 fail
 below_kings_rock: dropped turn tap: 1 variants, 0 fail
+round_the_scientist: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SevenIsland (10, 6) south, reckoned on SevenIsland (8, 10) south
 to_harbor: late warp fade: 1 variants, 0 fail
 to_harbor: slow fade-in after every warp: 1 variants, 0 fail
 to_harbor: warp no-op once: 1 variants, 0 fail
 to_harbor: warp no-op: 1 variants, 0 fail
-to_harbor: dropped turn tap: 2 variants, 0 fail
+to_harbor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 below_aide_row: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on VermilionCity (15, 8) west, not the target
 to_center_outside: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (15, 7) north, not the target
 == dex_collection/plans/122-up-grade.plan.json
@@ -4520,10 +4521,10 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 508 variants, 0 fail, on 0 route events
 == warp no-op once: 677 variants, 41 fail, on 32 route events
 == warp no-op: 677 variants, 0 fail, on 0 route events
-== dropped turn tap: 2574 variants, 1169 fail, on 743 route events
+== dropped turn tap: 2576 variants, 1172 fail, on 745 route events
 == wild battle, flash seen late: 1223 variants, 154 fail, on 60 route events
 == wild battle seen after a hold to a wall: 392 variants, 83 fail, on 54 route events
 == map-seam optical-flow drop: 66 variants, 49 fail, on 47 route events
 == walk_into door-turn overshoot: 40 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1065 variants, 32 fail, on 32 route events
-== repel budget: 187 variants, 14 fail, on 14 route events
+== unwatched trainer sightline: 1066 variants, 32 fail, on 32 route events
+== repel budget: 188 variants, 14 fail, on 14 route events

@@ -2180,7 +2180,7 @@ postconditions:
 item dragon-scale gained 1
 no repeat
 == dex_collection/plans/121-kings-rock.plan.json
-frlg 121-kings-rock from anywhere outdoors: 11 game_action, 7 route, 3 talk, 3 answer, 6 legs
+frlg 121-kings-rock from anywhere outdoors: 11 game_action, 8 route, 3 talk, 3 answer, 6 legs
 ferry.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 ferry.off_aide_row: [run] route to VermilionCity (15, 8) south
 ferry.east_on_row_8: [run] route to VermilionCity (24, 8) east
@@ -2207,6 +2207,7 @@ push_17_47: [push_boulder] game_action {"direction":"east","tiles":2} => SevenIs
 below_kings_rock: [taps] legs north 1 => SevenIsland_SevaultCanyon (18, 46) north
 kings_rock: [pick_up_item] game_action {"item":"kings-rock"}
 fly_sevenisland: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
+round_the_scientist: [run] route to SevenIsland (8, 10) south
 to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
 sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
 below_aide_row: [run] route to VermilionCity (15, 8) north
