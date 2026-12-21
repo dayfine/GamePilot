@@ -320,6 +320,26 @@ function renderProgram() {
     .join('');
 }
 
+// The hub writes its person token into this page (<meta name="gamepilot-person">,
+// src/hub/lib/person_token.mli). A request that starts or resumes a run sends it
+// back, so the hub counts the run as a person's and does not ask the
+// scarce-run gate; a request without it is an agent's.
+function personToken() {
+  const meta =
+    typeof document.querySelector === 'function'
+      ? document.querySelector('meta[name="gamepilot-person"]')
+      : null;
+  return (meta && meta.getAttribute('content')) || '';
+}
+
+// Headers for a JSON request that starts or resumes a run.
+function runHeaders() {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = personToken();
+  if (token) headers['X-Gamepilot-Person'] = token;
+  return headers;
+}
+
 async function launch(preflight) {
   const err = document.getElementById('launchErr');
   err.textContent = '';
@@ -342,7 +362,7 @@ async function launch(preflight) {
   };
   const r = await fetch('/api/runs', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: runHeaders(),
     body: JSON.stringify(body),
   });
   const j = await r.json();

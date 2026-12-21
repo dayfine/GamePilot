@@ -28,7 +28,7 @@ type context = {
 val human_env : string
 (** ["SCARCE_RUN_HUMAN"]: set to ["1"] it marks a person's run. A run decided
     {!Human} by its terminal sets it, so the runs it starts (--detach) are a
-    person's too; the hub sets it for the runs it starts. *)
+    person's too; the hub sets it for the runs its own page starts. *)
 
 val decide :
   ?implicit_console:bool -> context -> string list -> (decision, string) result

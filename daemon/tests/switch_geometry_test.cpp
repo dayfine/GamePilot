@@ -73,7 +73,8 @@ void check_wrong_geometry() {
       cv::imread(kDir + "/pc_box/deposit/switch/pc-deposit-20261102/pc6_n.png");
   CHECK(!check_geometry(bdsp, picture).ok);
   // The FRLG picture moved 3 game pixels (20 frame pixels) right.
-  const cv::Mat frame = cv::imread(kDir + "/bag/switch/tmcase/01-bag-items.png");
+  const cv::Mat frame =
+      cv::imread(kDir + "/bag/switch/tmcase/01-bag-items.png");
   cv::Mat shifted = cv::Mat::zeros(frame.size(), frame.type());
   frame(cv::Rect(0, 0, 1900, 1080))
       .copyTo(shifted(cv::Rect(20, 0, 1900, 1080)));
