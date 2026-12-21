@@ -330,4 +330,4 @@
 (test
  (name test_corridor_edges)
  (modules test_corridor_edges)
- (libraries ounit2 gamepilot.sv_readers gamepilot.sv_walk))
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))

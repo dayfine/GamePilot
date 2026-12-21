@@ -1,6 +1,10 @@
-type state = { mutable stall : Visual_stall.t }
+type state = {
+  mutable prev_fb : Sv_readers.Gray_pgm.t option;
+  mutable prev_t_ms : float;
+  mutable still_streak : int;
+}
 
-let create () = { stall = Visual_stall.create () }
+let create () = { prev_fb = None; prev_t_ms = 0.; still_streak = 0 }
 
 let surface_of :
     Sv_rules.Walk_args.corridor_surface -> Sv_readers.Corridor_surface.surface =
@@ -22,11 +26,43 @@ let probes ~picture surface =
   @ extra
 
 let read_rocks surface m =
-  Corridor_edges.rocks (Sv_readers.Corridor_surface.read (surface_of surface) m)
+  let floor_rocks =
+    Corridor_edges.rocks
+      (Sv_readers.Corridor_surface.read (surface_of surface) m)
+  in
+  let wall_rocks =
+    match Sv_readers.Far_band.read m with
+    | Some fb -> Corridor_edges.far_band_rocks fb
+    | None -> []
+  in
+  floor_rocks @ wall_rocks
+
+let sample_interval_ms = 950.
+let max_still_mad = 1.5
+let stall_samples = 2
 
 let check_stall s ~t_ms m =
-  let stall, verdict = Visual_stall.update s.stall ~t_ms m in
-  s.stall <- stall;
-  match verdict with
-  | Visual_stall.Moving -> None
-  | Visual_stall.Stalled held_ms -> Some held_ms
+  match Sv_readers.Far_band.read m with
+  | None -> None
+  | Some fb -> (
+      match s.prev_fb with
+      | None ->
+          s.prev_fb <- Some fb;
+          s.prev_t_ms <- t_ms;
+          s.still_streak <- 0;
+          None
+      | Some _ when t_ms -. s.prev_t_ms < sample_interval_ms -> None
+      | Some prev ->
+          let mad = Corridor_edges.far_band_mad prev fb in
+          s.prev_fb <- Some fb;
+          s.prev_t_ms <- t_ms;
+          if mad < max_still_mad then (
+            s.still_streak <- s.still_streak + 1;
+            if s.still_streak >= stall_samples then
+              Some
+                ( s.still_streak * int_of_float sample_interval_ms,
+                  Corridor_edges.far_band_open_side fb )
+            else None)
+          else (
+            s.still_streak <- 0;
+            None))

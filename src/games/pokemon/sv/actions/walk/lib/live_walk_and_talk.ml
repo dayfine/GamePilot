@@ -167,6 +167,7 @@ let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ?corridor
   let watch = Option.bind follow (landmark_watch ~picture) in
   let keyframes = Option.bind keyframe keyframe_watch in
   let corridor_st = Option.map (fun _ -> Live_corridor.create ()) corridor in
+  let stall_escape = ref None in
   let seen m =
     match watch with
     | Some (w : Switch.Landmark_aim.watch) -> w.read m
@@ -174,35 +175,44 @@ let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ?corridor
   in
   let stop (m : Effects.measurements) =
     let rf = raced_frame m in
-    (if rf.screen.overworld then
-       match far_band with
+    (if rf.screen.overworld then (
+       (match far_band with
        | Some cell ->
            Option.iter (fun fb -> cell := Some fb) (Sv_readers.Far_band.read m)
        | None -> ());
-    ignore (corridor_st, stalled);
-    stop rf
-      {
-        (* The herd reader alone. Meadow_pale_pokemon is left out until it
-           passes a friends-only leg: replayed on run 99.30's first leg it saw
-           flowers, the station's paving and the friends' clothes in 76 of
-           135 frames, and the walk would have turned on 53. *)
-        Dodge_sticks.pokemon =
-          (match corridor with
-          | Some Sv_rules.Walk_args.Cave_stone ->
-              Overworld_pokemon.sightings m @ Overworld_pokemon.cave_sightings m
-          | _ -> Overworld_pokemon.sightings m);
-        landmark = seen m;
-        ground =
-          (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
-        marks = Sv_readers.Alert_mark.marks m;
-        curious = Sv_readers.Curious_mark.marks m;
-        rocks =
-          Option.fold ~none:[]
-            ~some:(fun s -> Live_corridor.read_rocks s m)
-            corridor;
-        keyframe =
-          Option.bind keyframes (fun (k : Keyframe_watch.watch) -> k.read m);
-      }
+       match corridor_st with
+       | Some cs_st -> (
+           match Live_corridor.check_stall cs_st ~t_ms:m.t_ms m with
+           | Some (held_ms, open_dir) ->
+               stall_escape := Some (held_ms, open_dir)
+           | None -> ())
+       | None -> ()));
+    if Option.is_some !stall_escape then true
+    else
+      stop rf
+        {
+          (* The herd reader alone. Meadow_pale_pokemon is left out until it
+             passes a friends-only leg: replayed on run 99.30's first leg it saw
+             flowers, the station's paving and the friends' clothes in 76 of
+             135 frames, and the walk would have turned on 53. *)
+          Dodge_sticks.pokemon =
+            (match corridor with
+            | Some Sv_rules.Walk_args.Cave_stone ->
+                Overworld_pokemon.sightings m
+                @ Overworld_pokemon.cave_sightings m
+            | _ -> Overworld_pokemon.sightings m);
+          landmark = seen m;
+          ground =
+            (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
+          marks = Sv_readers.Alert_mark.marks m;
+          curious = Sv_readers.Curious_mark.marks m;
+          rocks =
+            Option.fold ~none:[]
+              ~some:(fun s -> Live_corridor.read_rocks s m)
+              corridor;
+          keyframe =
+            Option.bind keyframes (fun (k : Keyframe_watch.watch) -> k.read m);
+        }
   in
   let lanes = if ground then Sv_readers.Ground_ahead.probes ~picture else [] in
   let corridor_ps =
@@ -220,7 +230,22 @@ let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ?corridor
     @ followed @ lanes @ corridor_ps)
     (fun () ->
       started (Effects.now ());
-      stopped (Effects.race cs ~stop))
+      let res = stopped (Effects.race cs ~stop) in
+      (match !stall_escape with
+      | Some (_held_ms, open_dir) ->
+          let step x y hold_ms =
+            match Wire.stick x y with
+            | Ok s -> Some (Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:0 [])
+            | Error _ -> None
+          in
+          let escape =
+            List.filter_map Fun.id
+              [ step 0. (-1.) 500; step (open_dir *. 0.85) 0.5 1200 ]
+          in
+          ignore (Effects.submit escape : Wire.batch_done);
+          ignore stalled
+      | None -> ());
+      res)
 
 (* The corridor's probes only while a ["stay_centred"] walk's leg holds:
    other walks' recorded wire logs hold none. *)

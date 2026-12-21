@@ -1,5 +1,6 @@
-(** Live daemon probe wiring for corridor surface edges ({!Corridor_edges}) and
-    visual stall detection ({!Visual_stall}) during Area Zero walks. *)
+(** Live daemon probe wiring for corridor surface edges ({!Corridor_edges}),
+    upper-mid wall centering ({!Sv_readers.Far_band}), and 1 Hz visual stall
+    detection during Area Zero walks. *)
 
 type state
 (** Mutable per-batch visual stall state. *)
@@ -15,15 +16,18 @@ val probes :
   picture:Wire.box ->
   Sv_rules.Walk_args.corridor_surface ->
   Wire.probe_spec list
-(** Surface sector probes plus lower-ground optical-flow stall probes. *)
+(** Surface sector probes, upper-mid {!Sv_readers.Far_band} probe, and
+    cavern wild-Pokémon probe when on [Cave_stone]. *)
 
 val read_rocks :
   Sv_rules.Walk_args.corridor_surface ->
   Effects.measurements ->
   Overworld_camera.pokemon list
-(** Obstacle points from the surface sectors where walkable floor drops out. *)
+(** Obstacle points combining near-ground surface edges and upper-mid dark wall
+    asymmetry from {!Sv_readers.Far_band}. *)
 
 val check_stall :
-  state -> t_ms:float -> Effects.measurements -> int option
-(** Updates the stall watch; returns [Some held_ms] once stalled for
-    {!Visual_stall.stall_ms}. *)
+  state -> t_ms:float -> Effects.measurements -> (int * float) option
+(** Updates the 1 Hz {!Sv_readers.Far_band} MAD stall watch; returns
+    [Some (held_ms, open_dir)] (where [open_dir] is [+1.] right or [-1.] left)
+    after 2 consecutive still 1-second samples (MAD < 1.5). *)
