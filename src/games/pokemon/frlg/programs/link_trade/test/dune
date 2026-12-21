@@ -1,0 +1,9 @@
+(tests
+ (names test_link_trade)
+ (libraries
+  ounit2
+  matchers
+  threads.posix
+  gamepilot.run_options
+  gamepilot.multi_console
+  gamepilot.frlg_link_trade))

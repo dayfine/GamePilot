@@ -20,6 +20,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | [Dex Collection](frlg/dex_collection.md) | `frlg.dex_collection` | mGBA, the Switch | Catches Pokemon the Pokedex lacks, toward the National Pokedex. |
 | [Legendaries](frlg/legendaries.md) | `frlg.legendaries` | mGBA, the Switch | Walks to each legendary (Articuno, Moltres, Mewtwo, Ho-Oh, Lugia, Deoxys) and catches it shiny. |
 | [Dex Evolutions](frlg/dex_evolutions.md) | `frlg.dex_evolutions` | mGBA, the Switch | Evolves a party Pokemon with Rare Candies or an evolution stone. |
+| [Link Trade](frlg/link_trade.md) | `frlg.link_trade` | mGBA, the Switch | Trades party Pokemon between two linked consoles, supporting straight swaps and cyclic touch-trades. |
 | [Living Dex](frlg/living_dex.md) | `frlg.living_dex` | mGBA, the Switch | Organizes boxed shinies into Boxes 8-12 and extras into Boxes 1-2. |
 | [Wild RNG](frlg/wild_rng.md) | `frlg.wild_rng` | mGBA | Catches a chosen shiny wild Pokemon by timing the game's random numbers. |
 | [Static RNG](frlg/static_rng.md) | `frlg.static_rng` | mGBA, the Switch | Catches a shiny static Pokemon by timing the game's random numbers. |
