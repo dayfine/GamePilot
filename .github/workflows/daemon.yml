@@ -45,7 +45,11 @@ jobs:
       - name: Install OpenCV (macOS)
         if: runner.os == 'macOS'
         # opencv@4 as Arduino-Source's macOS CI; keg-only, so point CMake at it.
+        # The runner image's Homebrew does not auto-update, so its formula data can
+        # name an opencv@4 bottle built against an older ffmpeg than the one it
+        # pours (dyld: Symbol not found at test time); brew update first.
         run: |
+          brew update --quiet
           brew install opencv@4 ninja
           echo "CMAKE_PREFIX_PATH=$(brew --prefix opencv@4)" >> "$GITHUB_ENV"
       - name: Install OpenCV (Windows)
