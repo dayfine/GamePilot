@@ -8,7 +8,9 @@
    [status], Surf's mount under the player with [surf], what the battle
    steps' classifier (Frlg_battle.Battle_look) reads with [battle_look], the
    party menu's text looks with [party_menu_text], a box's slots with
-   [occupancy], the Four Island Day Care man with [daycare_man]. Boxes are relative to the game
+   [occupancy], the Four Island Day Care man with [daycare_man], a Center's 2F column with
+   [upstairs_column], the Cable Club and Trade Center screens with
+   [link_trade]. Boxes are relative to the game
    picture, so one spec serves every backend; [probe_images --viewport] says
    where the picture sits in the images. regen_fixtures.sh makes the fixtures
    with it. *)
@@ -50,6 +52,10 @@ let () =
     | [| _; "route12" |] -> Route12_bridge.probes
     | [| _; "surf" |] -> Surf_blob.probes
     | [| _; "daycare_man" |] -> Daycare_man.probes
+    | [| _; "upstairs_column" |] -> Upstairs_column.probes
+    | [| _; "link_trade" |] ->
+        Trade_center.probes @ Cable_club.probes @ Downstairs_column.probes
+        @ Upstairs_column.probes
     | [| _; "pc" |] -> Pc_screen.probes
     | [| _; "card" |] -> Trainer_card_front.probes
     | [| _; "ace" |] ->
