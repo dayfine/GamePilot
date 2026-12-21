@@ -15,14 +15,17 @@ val route_of_pairs : plan_dir:string -> (string * string) list -> string option
 
 val load_plan :
   ?route:string ->
+  ?options:Run_options.t ->
   plan_dir:string ->
   string ->
   (Pokemon_engine.Plan.t, string) result
-(** The checkpoint's plan, loaded and checked
-    (Frlg_checkpoints.Checkpoint_run.check_plan). *)
+(** The checkpoint's plan, loaded with the run's [options] over an egg_rng
+    plan's parent and egg (Frlg_checkpoints.Egg_parent_plan; default none) and
+    checked (Frlg_checkpoints.Checkpoint_run.check_plan). *)
 
 val promised_before :
   ?route:string ->
+  ?options:Run_options.t ->
   plan_dir:string ->
   string ->
   (Pokemon_engine.Postconditions.t option, string) result

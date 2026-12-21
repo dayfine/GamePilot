@@ -29,9 +29,13 @@ and **Help** button mode. On the Switch, pass `--console ID` so the console's ca
 
 ## Which egg
 
-The plans hatch a Squirtle from Blastoise. `--options species=...` picks another egg from the
-table below: `02-egg-held` and `03-egg-pickup` then aim at that species' egg, with that pair's
-compatibility (`--options compatibility=` overrides it). The Ditto pairs with every parent here,
+The plans hatch a Squirtle from Blastoise. `--options parent=...` picks the Pokémon left with the
+Ditto, and its egg from the table below (`--options species=...` picks the egg itself, with the
+row's parent): `00-parents-in` withdraws that parent from its living-dex slot, `05-parents-out`
+puts it back, `02-egg-held` and `03-egg-pickup` aim at its egg with that pair's compatibility
+(`--options compatibility=` overrides it).
+
+Hitmonlee is a parent too, for a Tyrogue. The Ditto pairs with every parent here,
 whatever its gender.
 
 Pass the parent's IVs as `--options parent_ivs=HP/Atk/Def/SpA/SpD/Spe` when
@@ -59,10 +63,19 @@ inherited stats left free, which still finds the hit but less surely.
 "Low" is a Ditto and a Pokémon of your own trainer ID, "medium" one of another trainer's (the
 man says "fairly well").
 
-The same option picks the egg's route, `plans/routes/<species>.json`: its own `00-parents-in`,
-`04-egg-deposit` and `05-parents-out` (that parent's living-dex slot, that egg's deposit) and the
-shared `01` to `03`. Squirtle's are the folder's own; a species with no route yet runs `01` to
-`03` only.
+`04-egg-deposit` stores the hatched shiny in its own living-dex slot. When that slot is filled,
+`--options deposit_as=<stage>` candies it to a later stage first and stores that (Wartortle at 16,
+Electabuzz at 30, Hitmonlee or Hitmonchan at 20, Omastar at 40); with neither `parent` nor
+`species` the plans' own Squirtle goes to Wartortle's slot as before.
+
+`--options ditto=` says where the Ditto is: `party` (the default: it goes in after the parent and
+comes back with it), `daycare` (left with the lady before, it stays: only the parent goes in and
+out, from her second row) or `back` (at the Day Care at the start, taken back with the parent:
+the last egg of a run).
+
+With the Ditto there first its IV row is the Day Care's first, so the
+searches swap the rows. For example, Pichu with the Ditto already at the Day Care:
+`--options parent=pikachu --options ditto=daycare`.
 
 ## Running it
 
@@ -76,10 +89,9 @@ by the man once one has shown the held frame hit on the target seed.
 first empty slot, and walks back to the man: `03` needs two free slots, for the egg and its own pond
 catch.
 
-`02` and `03` pick one target from the same seeds and advances. After the commit, `02` names the
-held frame its test egg fits (the target's, or another one the save holds instead) and keeps it in
-`egg_held_commit.json` beside the console's calibration file; `03` aims at that frame for the same
-species. To aim elsewhere, pass it: `--options held_seed=2EC0 --options held_advance=599`.
+`03-egg-pickup` aims at the egg `02` committed to. When `02`'s log shows the save holds
+another held frame than the one aimed at (the 12-14 Squirtle aimed at 600 and saved on 594), pass
+it: `--options held_seed=A91A --options held_advance=594`.
 
 Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to learn the seed
 (another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
@@ -102,7 +114,10 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
+| `parent` | blastoise \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| jigglypuff \| jynx \| lickitung \| mr-mime \| omastar \| pikachu \| togetic \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot; the egg is its baby (default blastoise, a squirtle egg) |
 | `species` | squirtle \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
+| `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg: party (the default: left after the parent, taken back with it), daycare (left there before: only the parent goes in and out) or back (at the Day Care, taken back to the party with the parent) |
+| `deposit_as` | wartortle \| electabuzz \| hitmonlee \| hitmonchan \| omastar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
 | `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |
 | `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (another species than the plan's without them: inherited stats free) |
 | `held_seed` | text | optional | the held frame's seed (hex) 02-egg-held saved on, for 03-egg-pickup |
@@ -131,15 +146,15 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | Checkpoint | What its plan does |
 |---|---|
 | 00-ditto-out | Outside the Four Island Center before the first egg: the shiny Ditto from its living-dex slot to the party, back outdoors |
-| 00-parents-in | Outside the Four Island Center: Blastoise from its living-dex slot and the party's Ditto to the Day Care lady, left with her for a Squirtle egg |
+| 00-parents-in | Outside the Four Island Center: the parent (Blastoise, or --options parent) from its living-dex slot and the party's Ditto to the Day Care lady, left with her for its egg |
 | 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
 | 02-pond-catch-to-box | Below the Four Island Day Care man with the egg held: the held phase's pond catch to Box 4 at the Center's PC, back below the man |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check, then outside the Center |
-| 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catch to Box 4, back outdoors |
-| 05-parents-out | Outside the Four Island Center after the Squirtle: Blastoise and the Ditto taken back from the Day Care lady, Blastoise to its living-dex slot |
+| 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to Box 4, back outdoors |
+| 05-parents-out | Outside the Four Island Center after the egg: the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 5250a1471df0 -->
+<!-- plans: cdb6d3f08431 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -174,8 +189,9 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 - `02-egg-held` hatches a test egg after its commit save, then soft resets to that save, so the
   save after the pass keeps the commit. With `held_save=no` it ends on `01`'s save instead: run
   it with `--no-save-after-pass`.
-- Routes exist for Squirtle (the default) and Pichu; the other eggs' parents-in, deposit and
-  parents-out plans follow the same shape.
+- No parent's IVs are read from the game: a high-level parent's stats carry EVs. Pass
+  `parent_ivs` when known; otherwise inherited stats are left free.
+- An Eevee egg whose slot is filled has no `deposit_as` (its evolutions take stones).
 - The target search asks only for a shiny PID: a Tyrogue meant for Hitmonlee or Hitmontop (its
   Attack against its Defense at Lv 20) needs a stat condition the search does not have yet.
 - Each pickup attempt hatches its egg, which takes minutes on the bike.

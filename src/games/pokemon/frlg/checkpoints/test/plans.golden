@@ -1857,11 +1857,16 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/10-scyther.plan.json
-frlg 10-scyther from anywhere outdoors: 6 game_action, 3 route
+== dex_collection/plans/10-0-scyther-to-counter.plan.json
+frlg 10-0-scyther-to-counter from anywhere outdoors: 1 game_action, 1 route
 scyther.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 scyther.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-scyther.save_before: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/10-scyther.plan.json
+frlg 10-scyther from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
 scyther.claim: [gift_rng] game_action {"species":"scyther","prize_row":"3"} time_limit_s 1800
 scyther.save_claim: [save_game] game_action {}
 scyther.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
@@ -2284,17 +2289,22 @@ no repeat
 frlg 21-game-corner-coins from anywhere outdoors: 2 game_action, 2 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 to_coins_clerk: [run] route to CeladonCity_GameCorner (6, 4) north
-buy_coins: [buy_coins] game_action {"up_to":5600} skip_if coins_at_least:5600
+buy_coins: [buy_coins] game_action {"up_to":5600} time_limit_s 1800
 outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 coins at least 5600
 no repeat
-== dex_collection/plans/22-dratini.plan.json
-frlg 22-dratini from anywhere outdoors: 6 game_action, 3 route
+== dex_collection/plans/22-0-dratini-to-counter.plan.json
+frlg 22-0-dratini-to-counter from anywhere outdoors: 1 game_action, 1 route
 dratini.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 dratini.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-dratini.save_before: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/22-dratini.plan.json
+frlg 22-dratini from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
 dratini.claim: [gift_rng] game_action {"species":"dratini","prize_row":"2"} time_limit_s 1800
 dratini.save_claim: [save_game] game_action {}
 dratini.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
@@ -2305,11 +2315,16 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/23-clefairy.plan.json
-frlg 23-clefairy from anywhere outdoors: 6 game_action, 3 route
+== dex_collection/plans/23-0-clefairy-to-counter.plan.json
+frlg 23-0-clefairy-to-counter from anywhere outdoors: 1 game_action, 1 route
 clefairy.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 clefairy.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-clefairy.save_before: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/23-clefairy.plan.json
+frlg 23-clefairy from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
 clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"} time_limit_s 1800
 clefairy.save_claim: [save_game] game_action {}
 clefairy.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
@@ -2559,11 +2574,16 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/45-abra.plan.json
-frlg 45-abra from anywhere outdoors: 6 game_action, 3 route
+== dex_collection/plans/45-0-abra-to-counter.plan.json
+frlg 45-0-abra-to-counter from anywhere outdoors: 1 game_action, 1 route
 abra.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 abra.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-abra.save_before: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/45-abra.plan.json
+frlg 45-abra from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
 abra.claim: [gift_rng] game_action {"species":"abra","prize_row":"0"} time_limit_s 1800
 abra.save_claim: [save_game] game_action {}
 abra.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
@@ -2732,15 +2752,16 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/55-porygon.plan.json
-frlg 55-porygon from anywhere outdoors: 8 game_action, 5 route
-fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
-to_coins_clerk: [run] route to CeladonCity_GameCorner (6, 4) north
-buy_coins: [buy_coins] game_action {"up_to":9999} skip_if coins_at_least:9999 time_limit_s 1800
-out_of_game_corner: [run] route to CeladonCity (39, 21) south
+== dex_collection/plans/55-0-porygon-to-counter.plan.json
+frlg 55-0-porygon-to-counter from anywhere outdoors: 1 game_action, 1 route
 porygon.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 porygon.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-porygon.save_before: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/55-porygon.plan.json
+frlg 55-porygon from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
 porygon.claim: [gift_rng] game_action {"species":"porygon","prize_row":"4"} time_limit_s 1800
 porygon.save_claim: [save_game] game_action {}
 porygon.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
@@ -3624,13 +3645,13 @@ no repeat
 frlg 00-parents-in from FourIsland (18, 21) south: 6 game_action, 2 legs, 1 route
 enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
 to_pc: [taps] legs east 4, north 2
-withdraw_parent: [pc_withdraw] game_action {"species":["blastoise"],"from":[{"box":8,"pos":8}]}
+withdraw_parent: [pc_withdraw] game_action {"egg_role":"parent","species":["blastoise"],"from":[{"box":8,"pos":8}]}
 to_door: [taps] legs south 2, west 4, south 4
 out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
 to_daycare_door: [run] route to FourIsland (12, 14) north
 into_daycare: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland_PokemonDayCare (4, 7) north
 to_lady: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":3},{"direction":"west","tiles":2},{"direction":"north","tiles":1}]} => FourIsland_PokemonDayCare (2, 4) north
-leave_parents: [daycare_leave] game_action {"species":["blastoise","ditto"]}
+leave_parents: [daycare_leave] game_action {"egg_role":"parent","species":["blastoise","ditto"]}
 retries 0
 postconditions:
 none
@@ -3676,8 +3697,8 @@ no repeat
 frlg 04-egg-deposit from FourIsland (18, 21) south: 5 game_action, 2 legs
 enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
 to-pc: [taps] legs east 4, north 2
-evolve-shiny: [candy_level] game_action {"species":"squirtle","target_level":16,"evolve":true,"expect_species":"wartortle"} time_limit_s 900
-deposit-shiny: [pc_deposit] game_action {"species":["wartortle"],"to":"living_dex_if_free"}
+evolve-shiny: [candy_level] game_action {"egg_role":"hatch","species":"squirtle","target_level":16,"evolve":true,"expect_species":"wartortle"} time_limit_s 900
+deposit-shiny: [pc_deposit] game_action {"egg_role":"deposit","species":["wartortle"],"to":"living_dex_if_free"}
 deposit-pond: [pc_deposit] game_action {"members":[{"target_slot":5}],"to":{"box":4}}
 to-door: [taps] legs south 2, west 4, south 4
 out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
@@ -3690,14 +3711,14 @@ frlg 05-parents-out from FourIsland (18, 21) south: 2 route, 9 game_action, 2 le
 to_daycare_door: [run] route to FourIsland (12, 14) north
 into_daycare: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland_PokemonDayCare (4, 7) north
 to_lady: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":3},{"direction":"west","tiles":2},{"direction":"north","tiles":1}]} => FourIsland_PokemonDayCare (2, 4) north
-take_parent: [daycare_take] game_action {"species":"blastoise"}
-take_ditto: [daycare_take] game_action {"species":"ditto","last":true}
+take_parent: [daycare_take] game_action {"egg_role":"parent","species":"blastoise"}
+take_ditto: [daycare_take] game_action {"egg_role":"ditto_back","species":"ditto","last":true}
 out_door: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1},{"direction":"east","tiles":2},{"direction":"south","tiles":4,"warp":true,"warp_settle_ms":4000}]} => FourIsland (12, 14) south
 face_east: [scripted_walk] game_action {"steps":[{"direction":"east","tiles":1}]} => FourIsland (13, 14) east
 to_center: [run] route to FourIsland (18, 21) south
 enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
 to_pc: [taps] legs east 4, north 2
-deposit_parent: [pc_deposit] game_action {"species":["blastoise"],"to":"living_dex"}
+deposit_parent: [pc_deposit] game_action {"egg_role":"parent","species":["blastoise"],"to":"living_dex"}
 to_door: [taps] legs south 2, west 4, south 4
 out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
 retries 0

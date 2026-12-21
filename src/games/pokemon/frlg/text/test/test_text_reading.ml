@@ -3,8 +3,9 @@
    per screen), over the images images.map names, each line trimmed to its best
    candidates; CommandLineTests images stay in that repo. Image paths start
    with their source: switch_clt (the fork's CommandLineTests/PokemonFRLG), switch_lab
-   (Switch captures under readers/test/images/switch) and mgba (mGBA frames
-   under readers/test/images/mgba). regen_fixtures.sh makes them again. *)
+   (Switch captures under readers/test/images/<theme>/switch) and mgba (mGBA
+   frames under readers/test/images/<theme>/mgba). regen_fixtures.sh makes
+   them again. *)
 
 open Frlg_text
 

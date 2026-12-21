@@ -79,3 +79,12 @@ let choose table members =
   match (lead, backups table others) with
   | [], [] -> Error (no_damage members)
   | lead, backups -> Ok { lead; backups }
+
+(* GamePilot's own: a trainer battle on a walk fought by a strong member while
+   a catcher leads for wild encounters. *)
+let led_by slot plan =
+  let is_battler (a : attacker) = a.slot = slot in
+  match List.partition is_battler plan.backups with
+  | _ when slot = 1 -> Ok plan
+  | battler :: _, others -> Ok { lead = []; backups = battler :: others }
+  | [], _ -> Error (Printf.sprintf "slot %d knows no damaging move" slot)

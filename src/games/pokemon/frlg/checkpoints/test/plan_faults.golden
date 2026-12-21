@@ -1705,12 +1705,13 @@ shellder.outside: slow fade-in after every warp: 1 variants, 0 fail
 shellder.outside: warp no-op once: 1 variants, 0 fail
 shellder.outside: warp no-op: 1 variants, 0 fail
 shellder.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/10-scyther.plan.json
+== dex_collection/plans/10-0-scyther-to-counter.plan.json
 scyther.to_counter: late warp fade: 1 variants, 0 fail
 scyther.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 scyther.to_counter: warp no-op once: 1 variants, 0 fail
 scyther.to_counter: warp no-op: 1 variants, 0 fail
 scyther.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/10-scyther.plan.json
 scyther.outside: late warp fade: 1 variants, 0 fail
 scyther.outside: slow fade-in after every warp: 1 variants, 0 fail
 scyther.outside: warp no-op once: 1 variants, 0 fail
@@ -2127,23 +2128,25 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/22-dratini.plan.json
+== dex_collection/plans/22-0-dratini-to-counter.plan.json
 dratini.to_counter: late warp fade: 1 variants, 0 fail
 dratini.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 dratini.to_counter: warp no-op once: 1 variants, 0 fail
 dratini.to_counter: warp no-op: 1 variants, 0 fail
 dratini.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/22-dratini.plan.json
 dratini.outside: late warp fade: 1 variants, 0 fail
 dratini.outside: slow fade-in after every warp: 1 variants, 0 fail
 dratini.outside: warp no-op once: 1 variants, 0 fail
 dratini.outside: warp no-op: 1 variants, 0 fail
 dratini.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
-== dex_collection/plans/23-clefairy.plan.json
+== dex_collection/plans/23-0-clefairy-to-counter.plan.json
 clefairy.to_counter: late warp fade: 1 variants, 0 fail
 clefairy.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 clefairy.to_counter: warp no-op once: 1 variants, 0 fail
 clefairy.to_counter: warp no-op: 1 variants, 0 fail
 clefairy.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/23-clefairy.plan.json
 clefairy.outside: late warp fade: 1 variants, 0 fail
 clefairy.outside: slow fade-in after every warp: 1 variants, 0 fail
 clefairy.outside: warp no-op once: 1 variants, 0 fail
@@ -2326,12 +2329,13 @@ spearow.outside: slow fade-in after every warp: 1 variants, 0 fail
 spearow.outside: warp no-op once: 1 variants, 0 fail
 spearow.outside: warp no-op: 1 variants, 0 fail
 spearow.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/45-abra.plan.json
+== dex_collection/plans/45-0-abra-to-counter.plan.json
 abra.to_counter: late warp fade: 1 variants, 0 fail
 abra.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 abra.to_counter: warp no-op once: 1 variants, 0 fail
 abra.to_counter: warp no-op: 1 variants, 0 fail
 abra.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/45-abra.plan.json
 abra.outside: late warp fade: 1 variants, 0 fail
 abra.outside: slow fade-in after every warp: 1 variants, 0 fail
 abra.outside: warp no-op once: 1 variants, 0 fail
@@ -2477,22 +2481,13 @@ ditto.outside: slow fade-in after every warp: 1 variants, 0 fail
 ditto.outside: warp no-op once: 1 variants, 0 fail
 ditto.outside: warp no-op: 1 variants, 0 fail
 ditto.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/55-porygon.plan.json
-to_coins_clerk: late warp fade: 1 variants, 0 fail
-to_coins_clerk: slow fade-in after every warp: 1 variants, 0 fail
-to_coins_clerk: warp no-op once: 1 variants, 0 fail
-to_coins_clerk: warp no-op: 1 variants, 0 fail
-to_coins_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-out_of_game_corner: late warp fade: 1 variants, 0 fail
-out_of_game_corner: slow fade-in after every warp: 1 variants, 0 fail
-out_of_game_corner: warp no-op once: 1 variants, 0 fail
-out_of_game_corner: warp no-op: 1 variants, 0 fail
-out_of_game_corner: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/55-0-porygon-to-counter.plan.json
 porygon.to_counter: late warp fade: 1 variants, 0 fail
 porygon.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 porygon.to_counter: warp no-op once: 1 variants, 0 fail
 porygon.to_counter: warp no-op: 1 variants, 0 fail
 porygon.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/55-porygon.plan.json
 porygon.outside: late warp fade: 1 variants, 0 fail
 porygon.outside: slow fade-in after every warp: 1 variants, 0 fail
 porygon.outside: warp no-op once: 1 variants, 0 fail
@@ -4339,14 +4334,14 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 1856 variants, 147 fail, on 84 route events
 == wild battle, flash missed: 1856 variants, 1291 fail, on 207 route events
-== late warp fade: 487 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 487 variants, 0 fail, on 0 route events
-== warp no-op once: 654 variants, 41 fail, on 32 route events
-== warp no-op: 654 variants, 0 fail, on 0 route events
-== dropped turn tap: 2458 variants, 1128 fail, on 719 route events
+== late warp fade: 485 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 485 variants, 0 fail, on 0 route events
+== warp no-op once: 652 variants, 41 fail, on 32 route events
+== warp no-op: 652 variants, 0 fail, on 0 route events
+== dropped turn tap: 2452 variants, 1123 fail, on 717 route events
 == wild battle, flash seen late: 1133 variants, 145 fail, on 57 route events
 == wild battle seen after a hold to a wall: 344 variants, 74 fail, on 49 route events
 == map-seam optical-flow drop: 63 variants, 47 fail, on 45 route events
 == walk_into door-turn overshoot: 40 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 1022 variants, 31 fail, on 31 route events
+== unwatched trainer sightline: 1020 variants, 31 fail, on 31 route events
 == repel budget: 168 variants, 13 fail, on 13 route events

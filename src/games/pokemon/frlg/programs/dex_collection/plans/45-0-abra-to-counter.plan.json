@@ -1,0 +1,25 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "45-0-abra-to-counter",
+    "title": "From anywhere outdoors: to the Celadon prize clerk for Abra, saved there by the runner, where 45-abra starts",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "abra",
+        "fragment": "gift_rng_prize_to_counter",
+        "args": {
+          "town": "celadon",
+          "counter": "celadon_prize_room_mon_clerk",
+          "species": "abra"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

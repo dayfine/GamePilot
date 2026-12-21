@@ -89,6 +89,20 @@ let tests =
         (find_parity ~advance_parity:Odd ~tid_xor_sid:even_tid_xor_sid
            ~min_advance:even_advance ~max_advance:(even_advance + 10) ())
         (equal_to None) );
+    ( "min_delay_ms after the seed's delay leaves the seed out" >:: fun _ ->
+      assert_that
+        (Gift_target.find ~min_delay_ms:50921 ~timing:Rng_timings.roamer
+           Rng_timings.switch ~delays:[| 50920 |] ~seeds:[| seed |] ~tid_xor_sid
+           ~min_advance:advance ~max_advance:(advance + 10))
+        (equal_to None) );
+    ( "min_delay_ms at the seed's delay keeps it" >:: fun _ ->
+      assert_that
+        (Option.map
+           (fun (t : Gift_target.t) -> t.advance)
+           (Gift_target.find ~min_delay_ms:50920 ~timing:Rng_timings.roamer
+              Rng_timings.switch ~delays:[| 50920 |] ~seeds:[| seed |]
+              ~tid_xor_sid ~min_advance:advance ~max_advance:(advance + 10)))
+        (equal_to (Some advance)) );
   ]
 
 let () = run_test_tt_main ("gift_target" >::: tests)

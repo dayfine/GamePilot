@@ -30,6 +30,26 @@ val species_declared : Run_options.declared
 val find : string -> t option
 (** The egg of this species. *)
 
+val of_parent : string -> t option
+(** The egg a parent gives: the row naming it, or Tyrogue's for a Hitmonlee
+    ([parent] is then the one given). *)
+
+val parent_ids : string list
+(** Every parent {!of_parent} knows, sorted: the [parent] option's values. *)
+
+val parent_declared : Run_options.declared
+(** The [parent] option: optional, one of {!parent_ids}. *)
+
+val ditto_declared : Run_options.declared
+(** The [ditto] option: ["party"], ["daycare"] or ["back"]. *)
+
+val candied_stage : string -> (string * int) option
+(** For a level evolution the [deposit_as] option names (["wartortle"]): the egg
+    it is candied from and the level (["squirtle"], 16). *)
+
+val deposit_as_declared : Run_options.declared
+(** The [deposit_as] option: optional, a stage {!candied_stage} knows. *)
+
 val compatibility_of_name :
   string -> (Frlg_rng.Egg_search.compatibility, string) result
 (** ["low"], ["medium"] or ["high"]; [Error] for another word. *)
