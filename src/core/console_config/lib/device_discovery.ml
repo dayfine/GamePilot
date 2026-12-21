@@ -63,6 +63,15 @@ let slot_label idx =
     let n = idx + 1 in
     (Printf.sprintf "console-%d" n, Printf.sprintf "Console %d" n)
 
+(* A card's [--capture] value (daemon/src/capture_device.h): its macOS
+   AVFoundation id as "avf:ID", the same card on every launch, where two
+   identical cards can swap indices; a Linux device path as is; else the
+   index. *)
+let capture_flag c =
+  if c.device_id = "" then c.index
+  else if String.starts_with ~prefix:"/" c.device_id then c.device_id
+  else "avf:" ^ c.device_id
+
 let suggest_consoles ~serials ~captures =
   let count = max (List.length serials) (List.length captures) in
   let rec build idx acc =
@@ -72,7 +81,7 @@ let suggest_consoles ~serials ~captures =
       let serial = List.nth_opt serials idx in
       let capture =
         match List.nth_opt captures idx with
-        | Some c -> c.index
+        | Some c -> capture_flag c
         | None -> string_of_int idx
       in
       let entry = (id, name, serial, capture) in

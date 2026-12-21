@@ -180,6 +180,10 @@ FlagMatch parse_server_flag(FlagArgs& args, Flags& flags) {
     flags.version = true;
     return FlagMatch::kMatched;
   }
+  if (arg == "--list-captures") {
+    flags.list_captures = true;
+    return FlagMatch::kMatched;
+  }
   if (arg == "--fast") {
     flags.server.fast = true;
     return FlagMatch::kMatched;
@@ -424,7 +428,7 @@ bool validate_switch(const Flags& flags) {
 }
 
 bool validate_flags(int argc, Flags& flags) {
-  if (flags.version) {
+  if (flags.version || flags.list_captures) {
     return argc == 2;
   }
   if (flags.hub) {

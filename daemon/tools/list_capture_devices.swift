@@ -1,21 +1,17 @@
 // Lists the video capture devices as OpenCV's AVFoundation backend numbers
-// them (cap_avfoundation_mac.mm: a discovery session for built-in and external
-// cameras, video media), one line each: index, unique id, name. The lab app
-// stores a card by its unique id (gamepilot switch-devices prints it); the
-// daemon's --capture takes the index. Lists only: opens no device, so it is
-// safe while the lab app uses a card.
+// them, one line each: index, unique id, name. Same list and order as
+// `gamepilot_daemon --list-captures` (daemon/src/capture_device_list_mac.mm,
+// after OpenCV's cap_avfoundation_mac.mm): the video and muxed devices, sorted
+// by unique id. The daemon's --capture takes the index or, stable across
+// launches, "avf:" followed by the id. Lists only: opens no device, so it is
+// safe while another program uses a card.
 //
 //   swift daemon/tools/list_capture_devices.swift
 import AVFoundation
 
-var types: [AVCaptureDevice.DeviceType] = [.builtInWideAngleCamera]
-if #available(macOS 14.0, *) {
-  types.append(.external)
-} else {
-  types.append(.externalUnknown)
-}
-let session = AVCaptureDevice.DiscoverySession(
-  deviceTypes: types, mediaType: .video, position: .unspecified)
-for (index, device) in session.devices.enumerated() {
+let devices = (AVCaptureDevice.devices(for: .video)
+  + AVCaptureDevice.devices(for: .muxed))
+  .sorted { ($0.uniqueID as NSString).compare($1.uniqueID) == .orderedAscending }
+for (index, device) in devices.enumerated() {
   print("\(index)\t\(device.uniqueID)\t\(device.localizedName)")
 }

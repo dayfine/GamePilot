@@ -310,6 +310,6 @@ let () =
                    (Option.value ser ~default:"none")
                    cap)
                suggested))
-        "console-a:Console A:/dev/cu.usbmodemA:0 | console-b:Console \
-         B:/dev/cu.usbmodemB:1";
+        "console-a:Console A:/dev/cu.usbmodemA:avf:0x1100 | console-b:Console \
+         B:/dev/cu.usbmodemB:avf:0x1140";
     ]
