@@ -25,8 +25,7 @@ let right_x = 1229
 let sector_box x : Switch.Native_box.t =
   { x; y = sector_y; w = sector_w; h = sector_h }
 
-(* Calibrated OpenCV 8-bit HSV (0xffHHSSVV) from Area Zero walkthrough and
-   Console A recordings:
+(* OpenCV 8-bit HSV ranges (0xffHHSSVV) for walkable Area Zero surfaces:
    - Grass: sunlit H 48..72 S 35..145 V 100..255 + shaded H 73..95 S 70..225 V 45..135
    - Rock_trail: neutral grey S 0..32 V 95..215
    - Cave_stone: cyan-blue H 98..114 S 65..215 V 75..175 *)

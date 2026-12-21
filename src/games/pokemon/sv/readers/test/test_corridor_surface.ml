@@ -1,4 +1,8 @@
+(* Synthetic core.find@1 measurement frames testing Sv_readers.Corridor_surface:
+   probe construction per surface, string round-trips, pixel-share normalization
+   across the three lower walking-camera sectors, and ahead_present gating. *)
 open OUnit2
+open Matchers
 module Cs = Sv_readers.Corridor_surface
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
@@ -20,16 +24,24 @@ let blob w h : Wire.Blob_find.blob =
 let frame probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 
 let test_probes_count _ =
-  assert_equal 3 (List.length (Cs.probes ~picture:native Cs.Grass));
-  assert_equal 3 (List.length (Cs.probes ~picture:native Cs.Rock_trail));
-  assert_equal 3 (List.length (Cs.probes ~picture:native Cs.Cave_stone))
+  assert_that
+    (List.length (Cs.probes ~picture:native Cs.Grass))
+    (equal_to ~printer:string_of_int 3);
+  assert_that
+    (List.length (Cs.probes ~picture:native Cs.Rock_trail))
+    (equal_to ~printer:string_of_int 3);
+  assert_that
+    (List.length (Cs.probes ~picture:native Cs.Cave_stone))
+    (equal_to ~printer:string_of_int 3)
 
 let test_surface_names _ =
   List.iter
     (fun s ->
-      assert_equal (Some s) (Cs.surface_of_string (Cs.surface_to_string s)))
+      assert_that
+        (Cs.surface_of_string (Cs.surface_to_string s))
+        (equal_to (Some s)))
     [ Cs.Grass; Cs.Rock_trail; Cs.Cave_stone ];
-  assert_equal None (Cs.surface_of_string "lava")
+  assert_that (Cs.surface_of_string "lava") (equal_to None)
 
 let test_read_and_ahead _ =
   (* Sector area is 538 * 378 = 203364; 100000 px is ~0.49 *)
@@ -44,12 +56,11 @@ let test_read_and_ahead _ =
       ]
   in
   let r = Cs.read Cs.Grass f in
-  assert_bool "left is 0" (r.left = 0.);
-  assert_bool "centre ~0.49" (r.centre > 0.45 && r.centre < 0.55);
-  assert_bool "right ~0.05" (r.right > 0.04 && r.right < 0.06);
-  assert_bool "ahead present" (Cs.ahead_present r);
-  assert_bool "ahead absent on empty rock"
-    (not (Cs.ahead_present (Cs.read Cs.Rock_trail f)))
+  assert_that r.left (equal_to ~printer:string_of_float 0.);
+  assert_that (r.centre > 0.45 && r.centre < 0.55) (equal_to true);
+  assert_that (r.right > 0.04 && r.right < 0.06) (equal_to true);
+  assert_that (Cs.ahead_present r) (equal_to true);
+  assert_that (Cs.ahead_present (Cs.read Cs.Rock_trail f)) (equal_to false)
 
 let () =
   run_test_tt_main

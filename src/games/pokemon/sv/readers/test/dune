@@ -829,4 +829,9 @@
 (test
  (name test_corridor_surface)
  (modules test_corridor_surface)
- (libraries ounit2 gamepilot.effects gamepilot.wire gamepilot.sv_readers))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers))
