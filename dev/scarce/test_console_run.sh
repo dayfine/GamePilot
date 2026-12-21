@@ -68,7 +68,10 @@ chmod +x "$tmp/bin/gamepilot"
 # The wrapper and the gate in the made-up machine. The config is the repo's, so the ledger is
 # where it says: under XDG_STATE_HOME, here the temp folder. What a case changes: config_dir,
 # conf, and for the made-up gamepilot checkpoint, mode and events_done.
-config_dir=$tmp/config conf=$root/dev/scarce-run.conf checkpoint=cp-04 mode=testing events_done=0
+# Copy the repo config with G6 off so the made-up program exercises G1-G5.
+cp "$root/dev/scarce-run.conf" "$tmp/scarce-run.conf"
+printf '\nSCARCE_BRIEF_DIR=""\n' >> "$tmp/scarce-run.conf"
+config_dir=$tmp/config conf=$tmp/scarce-run.conf checkpoint=cp-04 mode=testing events_done=0
 wrapper() {
     env -u GAMEPILOT_BIN -u SCARCE_RUN_HUMAN -u SCARCE_SESSION HOME="$tmp/home" \
         XDG_STATE_HOME="$tmp/state" GAMEPILOT_CONFIG="$config_dir" GAMEPILOT_RUNS="$tmp/runs" \
@@ -240,7 +243,7 @@ probe="--kind probe --question q --prediction p --change c"
     dry "the limit is the config's" \
         "--target made_up_program/cp-04 --kind probe --resource console-a --question q --prediction p --change c -- gamepilot run $plans --console console-a --from cp-04 --retries 3" \
         $probe -- "$plans" --console console-a --from cp-04 --retries 3
-    conf=$root/dev/scarce-run.conf
+    conf=$tmp/scarce-run.conf
 }
 dry "a baseline is not limited" \
     "--target made_up_program/cp-04 --kind baseline --resource console-a -- gamepilot run $plans --console console-a --from cp-04" \
