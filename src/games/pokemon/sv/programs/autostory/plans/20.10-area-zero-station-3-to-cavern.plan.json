@@ -74,7 +74,7 @@
             [0.0, 1.0, 1.0, 0.0, 35],
             [0.0, 1.0, 0.0, 0.0, 7965],
             [0.0, 1.0, -1.0, 0.0, 25],
-            [0.0, 1.0, 0.0, 0.0, 7475]
+            [0.0, 1.0, 0.0, 0.0, 8800]
           ],
           "wild": "flee_and_go",
           "no_dialog": true,
@@ -85,11 +85,11 @@
       {
         "id": "to_waterfall_railing",
         "kind": "walk",
-        "why": "Leg 4.3 (perpendicular +90 deg right turn at archway-turn into cave-archway-1 -> waterfall-railing): turn +980 ms right in place to face the glowing crystal archway, then walk 12 s (+ dialog_race) straight through the archway to the Crystal Cavern waterfall railing cutscene.",
+        "why": "Leg 4.3 (calibrated from t25 #76 where +980 ms overshot the archway right pillar by ~25 deg): turn +700 ms right in place to aim dead-center through cave-archway-1 past the glowing crystal, then walk 12 s (+ dialog_race) straight to the Crystal Cavern waterfall railing cutscene.",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 0.0, 1.0, 0.0, 980],
+            [0.0, 0.0, 1.0, 0.0, 700],
             [0.0, 1.0, 0.0, 0.0, 12000]
           ],
           "wild": "flee_and_go",
