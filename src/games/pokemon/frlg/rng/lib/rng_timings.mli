@@ -180,8 +180,8 @@ val safari_sweet_scent :
   (t, string) result
 (** The waits for a Safari Zone Sweet Scent target: {!sweet_scent}'s timing,
     checked against [route_ms] (the gate's dialog and the walk,
-    {!Safari_zone_route.route_ms}) plus {!safari_sweet_scent_fixed_duration_ms}
-    and the C++'s 300 ms press gap. *)
+    [Frlg_actions.Safari_zone_presses.duration_ms]) plus
+    {!safari_sweet_scent_fixed_duration_ms} and the C++'s 300 ms press gap. *)
 
 val gift :
   frame_model ->

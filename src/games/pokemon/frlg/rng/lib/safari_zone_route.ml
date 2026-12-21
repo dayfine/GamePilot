@@ -2,8 +2,8 @@
    Overworld_ResetStateOnContinue), so a reset always boots outside a Safari
    session. The fork adds 1500 ms for the Japanese dialog. *)
 
-(* The Safari Zone's grass areas and their walk times, from
-   PokemonFRLG_BlindNavigation.cpp (see the .mli). *)
+(* The Safari Zone's grass areas, from PokemonFRLG_WildRng.cpp (see the
+   .mli). *)
 
 type area = Center | East | North | West
 
@@ -27,16 +27,3 @@ let name = function
   | West -> "west"
 
 let entrance_ms = 20000
-
-type walks = { center : int; east : int; north : int; west : int }
-
-(* SAFARI_CENTER/EAST/NORTH/WEST_WALK_DURATION. *)
-let walks = { center = 2170; east = 17660; north = 18910; west = 32930 }
-
-let walk_ms = function
-  | Center -> walks.center
-  | East -> walks.east
-  | North -> walks.north
-  | West -> walks.west
-
-let route_ms area = entrance_ms + walk_ms area

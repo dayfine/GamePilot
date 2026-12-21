@@ -19,7 +19,7 @@ val blind_presses : Frlg_rng.Rng_timings.t -> Wire.command list
     the party's last member, Sweet Scent its menu's second row. *)
 
 val safari_presses :
-  Frlg_rng.Safari_zone_route.area -> Frlg_rng.Rng_timings.t -> Wire.command list
+  Safari_zone_presses.t -> Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset to a Safari Zone grass area's Sweet Scent: {!title_presses},
     {!Safari_zone_presses.presses}, then {!blind_presses}'s Sweet Scent with one
     Down more (the Safari Start menu's RETIRE) and the route's time out of its

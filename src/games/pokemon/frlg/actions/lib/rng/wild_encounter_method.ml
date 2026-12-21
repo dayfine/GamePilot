@@ -1,14 +1,14 @@
 module J = Json_field
 module Route = Frlg_rng.Safari_zone_route
 
-type t = Grass | Surf | Good_rod | Super_rod | Safari of Route.area
+type t = Grass | Surf | Good_rod | Super_rod | Safari of Safari_zone_presses.t
 
 let names = function
   | Grass -> ("grass", "grass")
   | Surf -> ("surf", "surfing")
   | Good_rod -> ("good_rod", "goodrod")
   | Super_rod -> ("super_rod", "superrod")
-  | Safari area -> ("safari_" ^ Route.name area, "grass")
+  | Safari r -> ("safari_" ^ Route.name r.area, "grass")
 
 let is_fishing = function
   | Good_rod | Super_rod -> true
@@ -18,7 +18,7 @@ let to_string m = fst (names m)
 let table_kind m = snd (names m)
 
 let safari_route_ms = function
-  | Safari area -> Some (Route.route_ms area)
+  | Safari r -> Some (Safari_zone_presses.duration_ms r)
   | Grass | Surf | Good_rod | Super_rod -> None
 
 let decode ~where args =
@@ -36,7 +36,10 @@ let decode ~where args =
 let at_location ~where ~location m =
   match (Route.of_location location, m) with
   | None, m -> Ok m
-  | Some area, Grass -> Ok (Safari area)
+  | Some area, Grass ->
+      Safari_zone_presses.load area
+      |> Result.map (fun r -> Safari r)
+      |> Result.map_error (fun e -> where ^ e)
   | Some _, (Surf | Good_rod | Super_rod | Safari _) ->
       J.error "%sthe Safari Zone's %s target is not ported, only its grass"
         where (to_string m)

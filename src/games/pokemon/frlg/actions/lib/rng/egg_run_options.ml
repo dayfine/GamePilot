@@ -1,10 +1,8 @@
-(* The run's options over an egg_rng plan's species, compatibility, parents
-   and held pin. The species comes through the args' "species_option" (a run
-   option's key), as Target_option's rule. Compatibility: the option, else the
-   picked species' table row, else the plan's. Parents: the plan's rows belong
-   to its own species; for another, the Ditto's row (parent_b) stays and
-   parent_ivs gives parent_a, else no parents (inherited stats free).
-   held_seed (hex) and held_advance ([n, n]) pin 02's commit for 03. *)
+(* The run's options over an egg_rng plan's species (through the args'
+   "species_option", else the parent option's baby), compatibility (the
+   option, the species' row, the plan's), parents (the plan's rows for its own
+   species; for another the Ditto's and parent_ivs', else none) and held pin
+   (held_seed, held_advance: 02's commit for 03). *)
 
 module J = Json_field
 module G = Frlg_rng.Pokemon_generation
@@ -44,12 +42,37 @@ let resolve ~where species =
   |> Result.map Option.some
   |> Result.map_error (( ^ ) where)
 
-(* The species the run picks through the args' "species_option", if any. *)
+(* The parent option's egg ([Egg_targets.of_parent]). *)
+let of_parent ~where parent =
+  match Egg_targets.of_parent parent with
+  | Some t -> Ok (Some t)
+  | None ->
+      Error
+        (Printf.sprintf "%sparent is %s, not one of %s" where parent
+           (String.concat ", " Egg_targets.parent_ids))
+
+(* The species the run picks through the args' "species_option", if any, else
+   the egg of the run's parent option. *)
 let picked ~options ~where args =
   let* key = J.string_opt ~where "species_option" args in
-  match Option.bind key (Run_options.find options) with
-  | None -> Ok None
-  | Some species -> resolve ~where species
+  match
+    ( Option.bind key (Run_options.find options),
+      Run_options.find options "parent" )
+  with
+  | Some species, _ -> resolve ~where species
+  | None, Some parent when key <> None -> of_parent ~where parent
+  | None, _ -> Ok None
+
+(* The Ditto left at the Day Care before the parent is her first row
+   (pret ShiftDaycareSlots), so the parent's row is the second. *)
+let ditto_first options =
+  match Run_options.find options "ditto" with
+  | Some ("daycare" | "back") -> true
+  | _ -> false
+
+let ordered ~options (p : S.parents) =
+  if ditto_first options then { S.parent_a = p.parent_b; parent_b = p.parent_a }
+  else p
 
 let compatibility ~options (picked : Egg_targets.t option) plan =
   match (Run_options.find options "compatibility", picked) with
@@ -65,8 +88,8 @@ let parents ~options ~own (plan : S.parents option) =
     | Some text -> Result.map Option.some (parse_ivs text)
   in
   match (given, plan) with
-  | Some parent_a, Some p -> Ok (Some { p with S.parent_a })
-  | None, Some _ when own -> Ok plan
+  | Some parent_a, Some p -> Ok (Some (ordered ~options { p with S.parent_a }))
+  | None, Some p when own -> Ok (Some (ordered ~options p))
   | _ -> Ok None
 
 let held_seed ~options plan =

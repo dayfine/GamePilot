@@ -35,31 +35,16 @@ let deposited (d : D.deposit) (slot : Frlg_actions.Living_dex_plan.slot) :
 let elsewhere (slot : Frlg_actions.Living_dex_plan.slot) (e : E.entry) =
   not (e.box = slot.box && e.position = slot.pos)
 
-let free entries (c : T.choice) = List.for_all (elsewhere c.slot) entries
-
-(* The slot the deposit took: its one choice, or the first a
-   [living_dex_if_free] deposit found empty. *)
-let taken entries (d : D.deposit) (choices : T.choice list) =
-  let first =
-    if d.target = T.Living_dex_if_free then List.find_opt (free entries) choices
-    else List.nth_opt choices 0
-  in
-  match first with
-  | Some c -> Ok c.slot
-  | None ->
-      Error (d.species ^ ": its slots were filled, so the PC chose the box")
-
-let place names evolutions entries (d : D.deposit) =
-  match T.choices names evolutions d.species d.target with
+let place names entries (d : D.deposit) =
+  match T.choice names d.species d.target with
   | Error cause -> Error (d.species ^ ": " ^ cause.detail)
-  | Ok choices ->
-      let* slot = taken entries d choices in
+  | Ok { slot; _ } ->
       let others = List.filter (elsewhere slot) entries in
       let others = if d.caught then others else leave_party d.species others in
       Ok (others @ [ deposited d slot ])
 
-let apply_deposits names evolutions deposits entries =
-  fold_ok (place names evolutions) entries deposits
+let apply_deposits names deposits entries =
+  fold_ok (place names) entries deposits
 
 let in_party species (e : E.entry) = e.box < 0 && e.species = Some species
 
@@ -195,8 +180,7 @@ let store_changes ?cache_dir save ~id file (changes : D.changes) moves =
   let* entries, after =
     apply_withdrawals changes.withdrawals (entries, borrowed)
   in
-  let* evolutions = Frlg_actions.Living_dex_evolutions.load () in
-  let* entries = apply_deposits names evolutions changes.deposits entries in
+  let* entries = apply_deposits names changes.deposits entries in
   let* entries, after = apply_party_moves moves (entries, after) in
   let* () = if after = borrowed then Ok () else B.store ?dir save after in
   let* () = keep ?cache_dir save ~from:("pass of " ^ id) entries in

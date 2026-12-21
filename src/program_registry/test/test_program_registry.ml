@@ -288,15 +288,18 @@ let () =
         "ok sweeper=charizard";
       case "options: frlg.autostory defaults to squirtle with mail glitch"
         (fun () -> options_for (Some "frlg.autostory") [])
-        "ok starter=squirtle use_mail_glitch=true";
+        "ok starter=squirtle use_mail_glitch=true game=firered fossil=helix \
+         sid_finder=false starter_rng=false target_advances=3001 candidates=5";
       case "options: frlg.autostory accepts charmander"
         (fun () ->
           options_for (Some "frlg.autostory") [ ("starter", "charmander") ])
-        "ok starter=charmander use_mail_glitch=true";
+        "ok starter=charmander use_mail_glitch=true game=firered fossil=helix \
+         sid_finder=false starter_rng=false target_advances=3001 candidates=5";
       case "options: frlg.autostory accepts use_mail_glitch=false"
         (fun () ->
           options_for (Some "frlg.autostory") [ ("use_mail_glitch", "false") ])
-        "ok starter=squirtle use_mail_glitch=false";
+        "ok starter=squirtle use_mail_glitch=false game=firered fossil=helix \
+         sid_finder=false starter_rng=false target_advances=3001 candidates=5";
       case "options: frlg.autostory refuses invalid starter"
         (fun () ->
           options_for (Some "frlg.autostory") [ ("starter", "pikachu") ])
