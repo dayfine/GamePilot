@@ -62,12 +62,22 @@ let tests =
     >:: fun _ ->
       assert_that (offsets_after [ 1; 1; 1 ]) (floats [ -0.5; -0.75; -1.125 ])
     );
-    ( "wrong-seed hits alternating a row late and early settle between"
+    ( "wrong-seed hits straddling the target probe the gap half a row each way"
     >:: fun _ ->
-      let o = offsets_after [ 1; -1; 1; -1; 1; -1; 1; -1 ] in
-      let last = List.nth o 7 and before = List.nth o 6 in
-      assert_bool "within half a row" (Float.abs last <= 0.5);
-      assert_bool "settled" (Float.abs (last -. before) < 0.1) );
+      (* Console B, 12-21: the target row never came up; pond catches read a
+         row early and a row late in turn (rows 69, 71, 69, 71 around 70).
+         Averaging the two cancels to the same aim each reset; the newest
+         read alone steps the aim half a row into the gap. *)
+      let o = offsets_after [ 1; -1; 1; -1; 1; -1 ] in
+      List.iteri
+        (fun i x ->
+          if i > 0 then
+            assert_bool
+              (Printf.sprintf "reset %d moved by half a row" i)
+              (Float.abs (x -. List.nth o (i - 1)) >= 0.5))
+        o;
+      assert_bool "stays within a row of the target"
+        (List.for_all (fun x -> Float.abs x <= 1.) o) );
     ( "wrong-seed hits more than five rows off are ignored" >:: fun _ ->
       assert_that (offsets_after [ 6; -6 ]) (floats [ 0.; 0. ]) );
     ( "the seed bump cycles 0, +1, -1, +2, -2 with the uncertain attempts"
