@@ -10,6 +10,7 @@ type game_steps = {
   confirm_trade : unit -> (unit, string) result;
   wait_trade_and_evolution : allow_evolution:bool -> (bool, string) result;
   exit_trade_table : unit -> (unit, string) result;
+  leave_trade_center : unit -> (unit, string) result;
   renew_lease : unit -> unit;
 }
 
@@ -108,9 +109,10 @@ let rec run_trades ~scope ~slot ~role ~steps ~timeouts ~barriers
       run_trades ~scope ~slot ~role ~steps ~timeouts ~barriers ~allow_evolution
         ~evolutions:next_evos rest
 
-let run_slot_worker ~timeouts ~barriers ~left ~right ~(plan : Trade_plan.t)
+let run_slot_worker ~timeouts ~barriers ~steps_for_slot ~(plan : Trade_plan.t)
     ~scope ~slot =
-  let role, steps = if slot = left_slot then (Left, left) else (Right, right) in
+  let role = if slot = left_slot then Left else Right in
+  let steps = steps_for_slot slot in
   let* () = steps.enter_desk () in
   let* () =
     arrive ~scope ~slot ~steps ~timeout_s:timeouts.desk_s barriers.desk_ready
@@ -127,19 +129,19 @@ let run_slot_worker ~timeouts ~barriers ~left ~right ~(plan : Trade_plan.t)
   let* () =
     arrive ~scope ~slot ~steps ~timeout_s:timeouts.exit_s barriers.done_exit
   in
+  let* () = steps.leave_trade_center () in
   Ok evolutions
 
 let lookup_evolutions outcomes slot =
   match List.assoc_opt slot outcomes with Some n -> n | None -> 0
 
-let run ?parent ?log ?(timeouts = default_timeouts) ?lease_interval_s ~left
-    ~right (plan : Trade_plan.t) =
+let run_with_runner ?log ?(timeouts = default_timeouts) ?lease_interval_s
+    ~run_parallel ~steps_for_slot (plan : Trade_plan.t) =
   if plan.steps = [] then Error "trade plan has no steps"
   else
     let* barriers = make_barriers ?log ?lease_interval_s () in
     let results =
-      M.run_parallel ?parent ?log ~policy:M.Fail_fast ~slots:roles
-        (run_slot_worker ~timeouts ~barriers ~left ~right ~plan)
+      run_parallel (run_slot_worker ~timeouts ~barriers ~steps_for_slot ~plan)
     in
     let* outcomes = M.all_ok results in
     Ok
@@ -148,3 +150,10 @@ let run ?parent ?log ?(timeouts = default_timeouts) ?lease_interval_s ~left
         left_evolutions = lookup_evolutions outcomes left_slot;
         right_evolutions = lookup_evolutions outcomes right_slot;
       }
+
+let run ?parent ?log ?(timeouts = default_timeouts) ?lease_interval_s ~left
+    ~right (plan : Trade_plan.t) =
+  run_with_runner ?log ~timeouts ?lease_interval_s
+    ~run_parallel:(M.run_parallel ?parent ?log ~policy:M.Fail_fast ~slots:roles)
+    ~steps_for_slot:(fun slot -> if slot = left_slot then left else right)
+    plan
