@@ -1,4 +1,6 @@
 ---
+trigger: model_decision
+description: Read before merging a PR, marking one ready, or deciding whether a PR needs the user's review.
 harness: project
 ---
 

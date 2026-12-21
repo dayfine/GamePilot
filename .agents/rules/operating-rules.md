@@ -1,4 +1,6 @@
 ---
+trigger: model_decision
+description: Read before any console or emulator run, a catch, a test on hardware, a merge, or cleaning up worktrees and run folders.
 harness: project
 ---
 
