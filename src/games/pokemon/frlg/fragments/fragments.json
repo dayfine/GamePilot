@@ -2,6 +2,47 @@
   "format": "gamepilot-fragments/1",
   "game": "frlg",
   "fragments": {
+    "withdraw_battler": {
+      "notes": "With --options battler={species} only (Dex Collection's trainer battler): from anywhere outdoors, Fly to {town}, walk to its Pokemon Center PC and withdraw the shiny {species} from its living-dex slot, which the pass records borrowed in the party (Living_dex_lending). Skipped when the party already has one. It joins last: a plan whose Sweet Scent user must be last swaps them after. Needs Fly (--options fly_slot=N) and a free party slot.",
+      "params": {
+        "town": "town",
+        "species": "string"
+      },
+      "events": [
+        {
+          "id": "battler",
+          "kind": "branch",
+          "when": "option:battler={species}",
+          "then": [
+            {
+              "id": "fly",
+              "kind": "game_action",
+              "action": "fly",
+              "args": {"town": "{town.fly}"},
+              "skip_if": ["party_has_species:{species}", "on_map:{town.fly}"],
+              "declared_after": {"place": "{town.outside}"},
+              "why": "Fly to {town}."
+            },
+            {
+              "id": "to_pc",
+              "kind": "route",
+              "action": "run",
+              "args": {"target": {"place": "{town.pc}"}},
+              "skip_if": ["party_has_species:{species}"],
+              "why": "Walk to {town}'s Pokemon Center PC."
+            },
+            {
+              "id": "withdraw",
+              "kind": "game_action",
+              "action": "pc_withdraw",
+              "args": {"species": ["{species}"], "from_living_dex": true},
+              "skip_if": ["party_has_species:{species}"],
+              "why": "The shiny {species} from its living-dex slot into the party, to fight the walks' trainer battles."
+            }
+          ]
+        }
+      ]
+    },
     "heal_at": {
       "params": {"town": "town"},
       "events": [

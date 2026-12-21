@@ -122,6 +122,42 @@ let test_bad_line _ =
     (is_error_and_holds
        (equal_to ~msg:"names the line" "move power line surf ninety-five hit"))
 
+let leech_lead_party =
+  [
+    member 1 [ "spore"; "stun-spore"; "poison-powder"; "leech-life" ];
+    member 2 [ "false-swipe"; "pursuit"; "focus-energy"; "agility" ];
+    member 3 [ "bite"; "strength"; "surf"; "blizzard" ];
+  ]
+
+let led_by slot =
+  Result.bind
+    (Attack_choice.choose table leech_lead_party)
+    (Attack_choice.led_by slot)
+
+(* The battler fights first though the lead has an attack, the others after
+   it in their order; the lead is not a backup. *)
+let test_led_by_battler _ =
+  assert_that (led_by 2)
+    (has_plan ~lead:[]
+       ~backups:
+         [
+           is_attacker ~slot:2 ~move_slots:[ 1 ];
+           is_attacker ~slot:3 ~move_slots:[ 3; 2; 1; 0 ];
+         ])
+
+let test_led_by_lead _ =
+  assert_that (led_by 1)
+    (has_plan ~lead:[ 3 ]
+       ~backups:
+         [
+           is_attacker ~slot:3 ~move_slots:[ 3; 2; 1; 0 ];
+           is_attacker ~slot:2 ~move_slots:[ 1 ];
+         ])
+
+let test_led_by_no_attack _ =
+  assert_that (led_by 5)
+    (is_error_and_holds (equal_to ~msg:"why" "slot 5 knows no damaging move"))
+
 let () =
   run_test_tt_main
     ("attack_choice"
@@ -132,4 +168,7 @@ let () =
            "never_chosen" >:: test_never_chosen;
            "variable_damage_ranks_last" >:: test_variable_damage_ranks_last;
            "bad_line" >:: test_bad_line;
+           "led_by_battler" >:: test_led_by_battler;
+           "led_by_lead" >:: test_led_by_lead;
+           "led_by_no_attack" >:: test_led_by_no_attack;
          ])

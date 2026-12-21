@@ -139,6 +139,7 @@ Give each as `--options KEY=VALUE`:
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
+| `battler` | text | optional | party member (species slug) that fights trainer battles on walks, switched in on each battle's first turn so the lead stays in front for wild catches; withdraw_battler withdraws it (default: the lead fights) |
 <!-- /generated -->
 
 Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
@@ -146,6 +147,15 @@ member that knows Fly) with the commands below. Every Fly checks that the member
 stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its first Fly
 (`fly_slot_unset`). Pass `--options shiny=false` to skip RNG resets and shiny checks on mGBA and
 catch the target species (or claim a Game Corner prize) directly.
+
+Walks that fight trainers (`fight_trainers`, such as Sevault Canyon on the way to Tanoby Ruins) are
+fought by the lead, the catcher. With `--options battler=blastoise` the party's Blastoise fights them
+instead: it is switched in on each battle's first turn and, if it faints, the other members follow,
+strongest first, while the lead stays in front for wild catches.
+
+The battler must be in the party (`battler_not_in_party` otherwise). The `withdraw_battler` fragment
+takes it from its living-dex slot at a Pokémon Center PC when the option names it, and the pass
+records it borrowed in the party.
 
 <!-- generated:commands -->
 ```sh
