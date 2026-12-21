@@ -7,6 +7,14 @@ let fire_red_tile : Switch.Home_screen.tile_color =
   let full = 255 and green_to = 170 and blue_to = 100 in
   { min = (red_from, green_from, 0); max = (full, green_to, blue_to) }
 
+(* LeafGreen's tile: its green background and Venusaur, 0.26 of the art with
+   the "playing" badge over it and 0.32 without (the reader wants 0.2);
+   FireRed's, Scarlet's and Violet's 0.05 at most. *)
+let leaf_green_tile : Switch.Home_screen.tile_color =
+  let red_from = 60 and green_from = 170 in
+  let red_to = 230 and full = 255 and blue_to = 130 in
+  { min = (red_from, green_from, 0); max = (red_to, full, blue_to) }
+
 (* Each icon is 82x82 frame pixels of the 90 px icon at (90, 30) on its
    "Delete Save Data for <user>" page, 4 px in. No FireRed page was captured:
    firered's is the game list's 135 px icon (game-list-za-first.png, at (157,
@@ -26,6 +34,7 @@ let game =
           title = "FireRed";
           home_tile = fire_red_tile;
           lab_panel = "PokemonFRLG:AutoStory";
+          game_tiles = [ ("leafgreen", leaf_green_tile) ];
         };
   }
 
@@ -57,9 +66,6 @@ let sevii_story =
     ~dir:"sevii_story" ~backends:[ Mgba; Switch ]
     ~options:[ sweeper_option; fly_slot_option ]
     ()
-
-(* The fork's FRLG AutoStory (its StoryData plans). *)
-let autostory = Frlg_autostory_options.program program ~fly_slot:fly_slot_option
 
 let mail_glitch_options : Run_options.declared list =
   [
@@ -184,6 +190,11 @@ let trainer_id_options : Run_options.declared list =
       (Int_range (0, W.max_id))
       "your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json)";
   ]
+
+(* The fork's FRLG AutoStory (its StoryData plans). *)
+let autostory =
+  Frlg_autostory_options.program program ~fly_slot:fly_slot_option
+    ~trainer_ids:trainer_id_options
 
 let catch_balls = [ "poke-ball"; "great-ball"; "ultra-ball"; "luxury-ball" ]
 
