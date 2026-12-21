@@ -10,6 +10,15 @@ val pokemon_row : int
 val open_party : unit -> unit
 (** START, POKéMON, the party read. Fails as [no_start_menu] or [no_party]. *)
 
+val has_party : log:(string -> unit) -> bool
+(** From the overworld, back to it: whether the Start menu has a POKéMON row (a
+    Pokémon in the party). Fails as [no_start_menu]. *)
+
+val open_party_if_any : unit -> bool
+(** START, then POKéMON and the party read as {!open_party}, [true]; [false]
+    with the Start menu left open when it has no POKéMON row (no Pokémon yet).
+    Fails as [no_start_menu] or [no_party]. *)
+
 val choose_slot : int -> unit
 (** On the party, the cursor moved to this slot by reading it
     ({!Menu_cursor.move_to}), then A once: the screen after it (an item given or

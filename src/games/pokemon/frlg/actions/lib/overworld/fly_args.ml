@@ -41,7 +41,9 @@ type game_steps = {
     unit -> (Room_policy.member list, Pokemon_engine.Failure.cause) result;
 }
 
-let fly_move = "FLY"
+(* The party read names moves by lowercase id ("fly"), as its log line
+   prints them; any case is taken. *)
+let fly_move = "fly"
 
 let no_member_knows =
   Pokemon_engine.Failure.cause ~repeats:true "fly_slot_unset"
@@ -49,7 +51,8 @@ let no_member_knows =
      plan slot): teach one Fly or pass --options fly_slot=N"
 
 let knows_fly (m : Room_policy.member) =
-  Option.fold ~none:false ~some:(List.mem fly_move) m.moves
+  let is_fly move = String.lowercase_ascii move = fly_move in
+  Option.fold ~none:false ~some:(List.exists is_fly) m.moves
 
 let party_slot steps =
   Result.bind (steps.read_party_moves ()) (fun members ->

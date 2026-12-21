@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.04b.plan.json; the fork's StoryData). choose_starter takes the chosen starter's ball, declines nickname, watches the rival pick his ball, and steps south off row 5 to clear the rival before walking to (7, 7).",
+    "notes": "Ported from the fork's AutoStory plan (PokemonSimulation data/story/frlg-authored/frlg-00.04b.plan.json; the fork's StoryData). choose_starter takes the chosen starter's ball, declines nickname, watches the rival pick his ball, and steps south off row 5 to clear the rival before walking to (7, 7). With --options starter_rng=true, 01.05b took the starter already and this checkpoint only steps south of the rival.",
     "postconditions": {
       "position": {
         "map": "PalletTown_ProfessorOaksLab",
@@ -18,7 +18,7 @@
     }
   },
   "checkpoint": {
-    "id": "01.06-squirtle-and-rival",
+    "id": "01.06-starter-and-rival",
     "title": "starter, then the rival's battle",
     "start": {
       "map": "PalletTown_ProfessorOaksLab",
@@ -37,7 +37,18 @@
         "args": {
           "step": "pick"
         },
-        "why": "take the starter from Oak's table, decline nickname, watch the rival pick his ball, and step south off row 5 past the rival"
+        "why": "take the starter from Oak's table, decline nickname, watch the rival pick his ball, and step south off row 5 past the rival",
+        "skip_if": ["option:starter_rng=true"]
+      },
+      {
+        "id": "clear_rival",
+        "kind": "game_action",
+        "action": "choose_starter",
+        "args": {
+          "step": "clear"
+        },
+        "skip_if": ["option:starter_rng!=true"],
+        "why": "--options starter_rng=true: 01.05b took the starter; only the step south off row 5 past the rival, as the pick ends"
       },
       {
         "id": "above_rival_trigger",

@@ -1,0 +1,57 @@
+(* GamePilot's own: 02's saved held frame, for 03 (Frlg_rng.Egg_held_commit);
+   the fork keeps it in memory across one program's phases. *)
+
+module C = Frlg_rng.Egg_held_commit
+module P = Egg_rng_plan
+
+let commit_of (plan : P.plan) (saved : Egg_held_phase.saved_held) : C.t =
+  {
+    species = plan.species;
+    seed = saved.frame.seed;
+    advance = saved.frame.advance;
+    verified = saved.verified;
+  }
+
+let write ~log (h : Egg_history_persistence.t) c =
+  let path = C.path_beside h.path in
+  match C.record ~path ~console_id:h.console_id c with
+  | Ok () ->
+      log ("Egg RNG: the commit's held frame kept for 03: " ^ C.describe c ^ ".")
+  | Error e -> log ("Egg RNG: could not keep the commit's held frame: " ^ e)
+
+let record ~log history plan (end_, _) =
+  (match (end_, history) with
+  | Egg_held_phase.Committed saved, Some h ->
+      write ~log h (commit_of plan saved)
+  | _ -> ());
+  end_
+
+let held_pinned options =
+  Option.is_some (Run_options.find options "held_seed")
+  || Option.is_some (Run_options.find options "held_advance")
+
+let with_held_commit ~options (p : P.plan) (c : C.t) =
+  if p.phase <> P.Pickup || held_pinned options || c.species <> p.species then
+    None
+  else
+    Some
+      { p with held_seed = Some c.seed; held_advances = (c.advance, c.advance) }
+
+let aim_at ~log ~options plan c =
+  match with_held_commit ~options plan c with
+  | None -> plan
+  | Some pinned ->
+      log ("Egg RNG: aiming at 02's saved held frame: " ^ C.describe c ^ ".");
+      pinned
+
+let aim ~log ~options persistence plan =
+  match persistence with
+  | None -> plan
+  | Some (p : Rng_miss_calibration.persistence) -> (
+      let path = C.path_beside p.path in
+      match C.load ~path ~console_id:p.console_id with
+      | Error e ->
+          log ("Egg RNG: the held commit file did not read: " ^ e);
+          plan
+      | Ok None -> plan
+      | Ok (Some c) -> aim_at ~log ~options plan c)

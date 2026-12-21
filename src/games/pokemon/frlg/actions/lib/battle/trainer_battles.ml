@@ -110,6 +110,25 @@ let damage_script (plan : Frlg_battle.Attack_choice.plan) =
     ~heal:reactive_heal
     (Attack { slots = plan.lead; target = Default; backups })
 
+(* After the battler, each backup is sent in when the one out faints, and
+   attacks with its own slots, the rest its backups. *)
+let send_in_with rest (b : B.Battle_script.backup) : B.Battle_script.send_in =
+  let fallback : B.Battle_script.fallback =
+    Attack { slots = b.move_slots; target = Default; backups = rest }
+  in
+  { slot = b.slot; then_ = Some fallback }
+
+let rec send_ins = function
+  | [] -> []
+  | b :: rest -> send_in_with rest b :: send_ins rest
+
+let battler_script (plan : Frlg_battle.Attack_choice.plan) =
+  let script = damage_script plan in
+  match script.fallback with
+  | Attack { backups = _ :: after; _ } when plan.lead = [] ->
+      { script with send_ins = send_ins after }
+  | Attack _ | Best_of _ | Flee | Stop -> script
+
 let fight_one (g : game_steps) ~script ~battle ~battles =
   Result.map
     (fun () ->

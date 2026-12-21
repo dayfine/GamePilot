@@ -46,7 +46,6 @@ let next_member () =
 (* The party opened, then the first member's summary on its info page; the
    number of members the party shows. *)
 let open_first_summary () =
-  Party_actions.open_party ();
   let shown =
     M.await_screen ~code:"no_party" "the party" Party_menu.party_menu
   in
@@ -58,6 +57,11 @@ let open_first_summary () =
        "the summary"
        (Summary_moves.on_page info_page));
   Party_menu.members shown
+
+(* The number of members; 0, the Start menu left open for the close, on a
+   save with no Pokémon yet (its Start menu has no POKéMON row). *)
+let open_party_summary () =
+  if Party_actions.open_party_if_any () then open_first_summary () else 0
 
 (* [read] on each member from [slot] on, the reads so far in [acc], newest
    first; the pass opened on slot [first]. *)
@@ -72,7 +76,7 @@ and visit_member ~first ~stop read slot n acc =
 
 let until_member ~label ~log ~stop read =
   Effects.with_probes Summary_screen.probes (fun () ->
-      let members = visit ~stop read 1 (open_first_summary ()) [] in
+      let members = visit ~stop read 1 (open_party_summary ()) [] in
       M.close_to_overworld ~label ~log;
       members)
 

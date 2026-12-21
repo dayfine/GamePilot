@@ -50,3 +50,8 @@ val choose : Move_powers.t -> member list -> (plan, string) result
 (** The plan for this party, slot 1 the lead. A move the table does not list
     counts as not damaging. [Error] says why when no member knows a damaging
     move, naming each member's moves. *)
+
+val led_by : int -> plan -> (plan, string) result
+(** The plan with the member in this party slot (from 1) fighting first, the
+    lead attacking with nothing so the battle switches it in on turn one; slot 1
+    keeps the plan. [Error] when that member knows no damaging move. *)

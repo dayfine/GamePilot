@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "05-parents-out",
-    "title": "Outside the Four Island Center after the Squirtle: Blastoise and the Ditto taken back from the Day Care lady, Blastoise to its living-dex slot",
+    "title": "Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot",
     "start": {
       "map": "FourIsland",
       "tiles": [
@@ -13,19 +13,51 @@
     },
     "events": [
       {
-        "id": "to_daycare_door",
+        "id": "below_man",
         "kind": "route",
         "action": "run",
         "args": {
           "target": {
             "map": "FourIsland",
             "tiles": [
-              [12, 14]
+              [16, 15]
             ],
             "facing": "north"
           }
         },
-        "why": "Below the Day Care house's door (12, 13)."
+        "why": "Below the Day Care man's egg spot (16, 14), facing north: with an egg pending he stands there, and the lady keeps the parents until he has been answered (\"My husband was looking for you.\")."
+      },
+      {
+        "id": "decline_egg",
+        "kind": "game_action",
+        "action": "daycare_decline_egg",
+        "args": {},
+        "why": "NO to his two egg questions, so the egg is rejected; with no egg he is at (16, 13), the A starts no talk and nothing is answered."
+      },
+      {
+        "id": "to_daycare_door",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland",
+          "tiles": [
+            [12, 14]
+          ],
+          "facing": "north"
+        },
+        "why": "West on row 15 and north below the door (12, 13): scripted, as a route may cross (16, 14), where the man stays after a declined egg until the map reloads."
       },
       {
         "id": "into_daycare",
@@ -84,19 +116,21 @@
         "kind": "game_action",
         "action": "daycare_take",
         "args": {
+          "egg_role": "parent",
           "species": "blastoise"
         },
-        "why": "Blastoise back: left first, her first row."
+        "why": "The parent back: left first, her first row; her second behind a Ditto left there before (--options ditto=daycare or back)."
       },
       {
         "id": "take_ditto",
         "kind": "game_action",
         "action": "daycare_take",
         "args": {
+          "egg_role": "ditto_back",
           "species": "ditto",
           "last": true
         },
-        "why": "The Ditto back; the Day Care is empty. It stays in the party, recorded borrowed there, for the next egg's 00-parents-in."
+        "why": "The Ditto back; the Day Care is empty. It stays in the party, recorded borrowed there, for the next egg's 00-parents-in. --options ditto=daycare leaves it with her for the next egg and drops this event."
       },
       {
         "id": "out_door",
@@ -197,10 +231,11 @@
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {
+          "egg_role": "parent",
           "species": ["blastoise"],
           "to": "living_dex"
         },
-        "why": "Blastoise back to its living-dex slot, which gives it back in the borrowed file. The Ditto stays in the party for the next egg."
+        "why": "The parent back to its living-dex slot, which gives it back in the borrowed file. The Ditto stays in the party for the next egg."
       },
       {
         "id": "to_door",

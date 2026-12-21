@@ -95,7 +95,7 @@ let held ~log ~reset_mode ~history (plan : P.plan) target ~party =
       let save = Hist.save ~log history Held in
       Egg_held_phase.run ?hist ~save steps t calibrations
         ~max_resets:(max 1 plan.attempts)
-      |> Result.map fst
+      |> Result.map (Egg_held_handoff.record ~log history plan)
 
 let run_pickup_phase ~log ~history steps (plan : P.plan) (t, calibrations) =
   let hist = Hist.load ~log history Pickup ~initial:calibrations in
@@ -161,7 +161,7 @@ let run steps (plan : P.plan) ~party =
       { end_; attempts = 1 }
   | P.Held -> (
       match steps.held ~party with
-      | Ok Egg_held_phase.Committed -> { end_ = Held_made; attempts = 1 }
+      | Ok (Egg_held_phase.Committed _) -> { end_ = Held_made; attempts = 1 }
       | Ok Commit_logged -> { end_ = Held_logged; attempts = 1 }
       | Ok Shiny_hatched -> { end_ = Shiny; attempts = 1 }
       | Ok Ivs_logged -> { end_ = Ivs_logged; attempts = 1 }

@@ -206,6 +206,7 @@ let species_types s =
     ~default:[]
 
 let known_species w = List.mem_assoc w species_types_table
+let species = List.map fst species_types_table
 
 let ability_immune mtype foe =
   match (mtype, String.lowercase_ascii foe) with
