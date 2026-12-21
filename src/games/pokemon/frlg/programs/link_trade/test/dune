@@ -1,5 +1,5 @@
 (tests
- (names test_link_trade test_live_link_trade)
+ (names test_link_trade test_live_link_trade test_desk_walk test_door_walk)
  (libraries
   ounit2
   matchers

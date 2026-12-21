@@ -41,12 +41,15 @@ val straight : ?allow_evolution:bool -> pair list -> (t, string) result
 
 val cyclic_touch_trade :
   ?allow_evolution:bool ->
+  ?close_cycle:bool ->
   slots:int list ->
   receiver_slot:int ->
   unit ->
   (t, string) result
 (** Builds a [k + 1] cyclic touch-trade schedule rotating [slots] through
-    [receiver_slot]. Rejects empty, out-of-range, or duplicate slots. *)
+    [receiver_slot]; with [close_cycle = false] (default [true]) the [k] trades
+    alone, leaving the last slot's Pokémon on the right and the receiver's on
+    the left. Rejects empty, out-of-range, or duplicate slots. *)
 
 val round_trip_pairs : ?allow_evolution:bool -> pair list -> (t, string) result
 (** Builds a touch-trade schedule from explicit pairs: [2k] round-trip for

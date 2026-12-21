@@ -108,6 +108,26 @@ let test_cyclic_chain _ =
   assert_that summary.trades_completed (equal_to ~printer:string_of_int 6);
   assert_that (List.rev left.offered) (equal_to [ 2; 3; 4; 5; 6; 2 ])
 
+(* The chain of 2026-12-20: left slots 1 to 6 through the right's slot 1,
+   open: the right keeps the 6th, the left the right's slot 1. *)
+let test_open_chain _ =
+  let left = Link_sim.make ~role:LT.Left ~evolve:true in
+  let right = Link_sim.make ~role:LT.Right ~evolve:true in
+  let summary =
+    unwrap_ok
+      (run_plan
+         [
+           ("touch_trade", "true");
+           ("slots", "1,2,3,4,5,6");
+           ("receiver_slot", "1");
+           ("close_cycle", "false");
+         ]
+         ~left ~right)
+  in
+  assert_that summary.trades_completed (equal_to ~printer:string_of_int 6);
+  assert_that (List.rev left.offered) (equal_to [ 1; 2; 3; 4; 5; 6 ]);
+  assert_that (List.rev right.offered) (equal_to [ 1; 1; 1; 1; 1; 1 ])
+
 let test_disallow_evolution_presses_b _ =
   let sim = Link_sim.make ~role:LT.Right ~evolve:true in
   sim.phase <- Link_sim.Anim (1, Link_sim.anim_frames true);
@@ -142,6 +162,7 @@ let () =
            "grid_navigation" >:: test_grid_navigation;
            "two_trades_desk_to_upstairs" >:: test_two_trades_desk_to_upstairs;
            "cyclic_chain" >:: test_cyclic_chain;
+           "open_chain" >:: test_open_chain;
            "disallow_evolution_presses_b" >:: test_disallow_evolution_presses_b;
            "rejects_wrong_slot_names" >:: test_rejects_wrong_slot_names;
          ])

@@ -1,0 +1,96 @@
+let ( let* ) = Result.bind
+let tutorial_wait_ms = 2500
+let column_wait_ms = 1000
+let tap_hold_ms = 100
+let tap_settle_ms = 450
+
+let run_plan ~world ~options json =
+  let* plan =
+    Frlg_checkpoints.Plan_file.decode ~source:"frlg.link_trade desk walk" json
+  in
+  Frlg_checkpoints.Checkpoint_run.run options world plan
+  |> Result.map ignore
+  |> Result.map_error Pokemon_engine.Failure.to_string
+
+let holds_within ms pred =
+  match Effects.await ~timeout_ms:ms pred with
+  | Effects.Holds _ -> true
+  | Effects.Timeout -> false
+
+let dialog_up () = holds_within tutorial_wait_ms Frlg_readers.Dialog.dialog_up
+
+let read_column () =
+  match
+    Effects.await ~timeout_ms:column_wait_ms (fun m ->
+        Option.is_some (Frlg_readers.Upstairs_column.player_x m))
+  with
+  | Effects.Holds m -> Frlg_readers.Upstairs_column.player_x m
+  | Effects.Timeout -> None
+
+let dpad : Grid_geometry.Direction.t -> Wire.button = function
+  | North -> Up
+  | South -> Down
+  | East -> Right
+  | West -> Left
+
+let tap direction =
+  ignore
+    (Effects.submit
+       [
+         Wire.press ~hold_ms:tap_hold_ms ~cooldown_ms:tap_settle_ms
+           [ dpad direction ];
+       ])
+
+let make ~world ~(options : Frlg_checkpoints.Checkpoint_run.options) :
+    Desk_walk.game_steps =
+  {
+    run_plan = run_plan ~world ~options;
+    dialog_up;
+    read_column;
+    tap;
+    log = options.log;
+  }
+
+let with_probes f =
+  Effects.with_probes
+    (Frlg_readers.Dialog.probes @ Frlg_readers.Upstairs_column.probes)
+    f
+
+let stairs_wait_ms = 4000
+
+let read_downstairs () =
+  match
+    Effects.await ~timeout_ms:stairs_wait_ms (fun m ->
+        Option.is_some (Frlg_readers.Downstairs_column.player_x m))
+  with
+  | Effects.Holds m -> Frlg_readers.Downstairs_column.player_x m
+  | Effects.Timeout -> None
+
+(* From 1F's row 6 at the door's column: two steps to the mat, one through. *)
+let exit_legs =
+  Frlg_actions.Room_legs.
+    [
+      leg Grid_geometry.Direction.South 2;
+      leg ~warp:Fade Grid_geometry.Direction.South 1;
+    ]
+
+let walk_out ~log () =
+  let facing = ref Grid_geometry.Direction.East in
+  Frlg_actions.Menu_input.run (fun () ->
+      List.iter (Frlg_actions.Room_legs.walk_leg ~log facing) exit_legs)
+  |> Result.map_error Pokemon_engine.Failure.cause_to_string
+
+let door_steps ~log : Door_walk.game_steps =
+  {
+    read_upstairs = read_column;
+    read_downstairs;
+    tap;
+    walk_out = walk_out ~log;
+    log;
+  }
+
+let with_door_probes f =
+  Effects.with_probes
+    (Frlg_readers.Upstairs_column.probes @ Frlg_readers.Downstairs_column.probes
+   @ Frlg_readers.Screen_facts.probes)
+    f

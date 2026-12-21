@@ -41,6 +41,7 @@
   gamepilot.home_dex_format
   gamepilot.repo_io
   gamepilot.frlg_series
+  gamepilot.frlg_link_trade
   gamepilot.plza_autostory_series
   gamepilot.sv_autostory_series
   gamepilot.sv_dex_sync_series

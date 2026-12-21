@@ -10,8 +10,11 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Before you start
 
-- Place both players on Pokémon Center 2F facing the Cable Club Trade Center receptionist, with the
-  Switch GBA app link room or two linked mGBA windows already paired.
+- Save each player outside a Pokémon Center's door (the tile a Fly lands on, facing south), and
+  give each console's town with `--slot-options SLOT:town=TOWN` (`four_island`, `cerulean`, ...).
+  The run walks each one in, up the stairs and to the 2F Direct Corner attendant (the right-hand
+  counter). Players already facing that attendant take `--options start=desk` instead.
+- Have the Switch GBA app link room or two linked mGBA windows already paired.
 - Arrange the Pokémon to trade in the target 1-based party slots (`1..6`).
 - For a cyclic touch-trade (`--options touch_trade=true --options slots=1,2,3,4,5`), put the
   evolving Pokémon in those slots on `left` and one fodder Pokémon in `receiver_slot` (default `1`)
@@ -28,15 +31,31 @@ Give each as `--options KEY=VALUE`:
 | `slots` | text | optional | comma-separated left party slots (1-6) for cyclic touch-trade, e.g. 1,2,3,4,5 |
 | `receiver_slot` | 1 to 6 | default `1` | right party slot (1-6) holding the fodder Pokemon in cyclic touch-trade |
 | `touch_trade` | true \| false | default `false` | true: return every traded Pokemon to its owner (cyclic k+1 with slots, or round-trip with pairs) |
+| `close_cycle` | true \| false | default `true` | with slots: true ends with the first slot's Pokemon back on the left (k+1 trades); false stops after k, the right keeping the last slot's |
 | `allow_evolution` | true \| false | default `true` | true: let trade evolutions finish; false: press B to cancel evolution |
+| `start` | door \| desk | default `door` | door: each console stands outside its town's Center door (town) and walks up to the 2F Direct Corner; desk: each already faces the Direct Corner attendant |
+| `save_at_desk` | true \| false | default `false` | true: save each game once it faces the Direct Corner attendant |
+| `town` | text | optional | per console, with --slot-options SLOT:town=TOWN: the town whose Center door it stands outside (a places-table town, e.g. four_island, cerulean) |
+| `stop_at` | desk \| done | default `done` | desk: end once both consoles face the Direct Corner attendant; done: go on and trade |
 <!-- /generated -->
+
+### Up to the desk only
+
+Holds both consoles, opens a watch page for each and walks both to the Direct Corner, then stops:
+
+```sh
+gamepilot run frlg.link_trade --consoles console-b,console-a --options stop_at=desk \
+  --slot-options left:town=four_island --slot-options right:town=cerulean
+```
+
+The first console in `--consoles` is `left`, the second `right`.
 
 ### Straight swap pairs
 
 Trades each `left:right` pair once in order:
 
 ```sh
-gamepilot run --program frlg.link_trade --consoles console-a,console-b \
+gamepilot run frlg.link_trade --consoles console-a,console-b \
   --options pairs=1:1,2:2
 ```
 
@@ -46,7 +65,7 @@ Rotates `k` Pokémon from `left` through `receiver_slot` on `right` so every Pok
 `right` and returns to `left` in `k + 1` trades (6 trades for 5 Pokémon instead of 10):
 
 ```sh
-gamepilot run --program frlg.link_trade --consoles console-a,console-b \
+gamepilot run frlg.link_trade --consoles console-a,console-b \
   --options touch_trade=true --options slots=1,2,3,4,5 --options receiver_slot=1
 ```
 
