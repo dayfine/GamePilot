@@ -1,5 +1,5 @@
 // The Switch's GBA picture sits where nso_gba_viewport() says on every FRLG
-// capture of the lab's (src/games/pokemon/frlg/readers/test/images/switch),
+// capture of the lab's (src/games/pokemon/frlg/readers/test/images/*/switch),
 // and the check refuses frames it does not fit: a capture of another game and
 // the picture shifted by a few game pixels.
 
@@ -20,28 +20,28 @@ const std::string kDir = GAMEPILOT_SWITCH_CAPTURES_DIR;
 
 // The FRLG captures (pc-deposit-20261102/pc6_n.png is a BDSP frame).
 const std::vector<std::string> kFrlgCaptures = {
-    "pc-deposit-20261102/pc10_b2.png",
-    "pc-deposit-20261102/pc6_box.png",
-    "pc-deposit-20261102/pc7_sub.png",
-    "pc-deposit-20261102/pr6_start.png",
-    "pc-deposit-20261102/sv3_start.png",
-    "pc-deposit-20261102/sv4_q1.png",
-    "summary-20261102/sm3_party.png",
-    "summary-20261102/sm3_s1.png",
-    "summary-20261102/sm3_s2.png",
-    "summary-20261102/sm3_s3.png",
-    "summary-20261102/sm3_s3a.png",
-    "summary-20261102/sm3_sub.png",
-    "tmcase/01-bag-items.png",
-    "tmcase/02-bag-key-items.png",
-    "tmcase/03-key-items-tmcase-selected.png",
-    "tmcase/04-tmcase-after-A.png",
-    "tmcase/05-tmcase-list.png",
-    "tmcase/07-tm-use-party.png",
-    "tmcase/12-forget-move-list.png",
-    "tmcase/16-summary-moves-after-teach.png",
+    "pc_box/deposit/switch/pc-deposit-20261102/pc10_b2.png",
+    "pc_box/deposit/switch/pc-deposit-20261102/pc6_box.png",
+    "pc_box/deposit/switch/pc-deposit-20261102/pc7_sub.png",
+    "pc_box/deposit/switch/pc-deposit-20261102/pr6_start.png",
+    "pc_box/deposit/switch/pc-deposit-20261102/sv3_start.png",
+    "pc_box/deposit/switch/pc-deposit-20261102/sv4_q1.png",
+    "summary/switch/summary-20261102/sm3_party.png",
+    "summary/switch/summary-20261102/sm3_s1.png",
+    "summary/switch/summary-20261102/sm3_s2.png",
+    "summary/switch/summary-20261102/sm3_s3.png",
+    "summary/switch/summary-20261102/sm3_s3a.png",
+    "summary/switch/summary-20261102/sm3_sub.png",
+    "bag/switch/tmcase/01-bag-items.png",
+    "bag/switch/tmcase/02-bag-key-items.png",
+    "bag/switch/tmcase/03-key-items-tmcase-selected.png",
+    "bag/switch/tmcase/04-tmcase-after-A.png",
+    "bag/switch/tmcase/05-tmcase-list.png",
+    "bag/switch/tmcase/07-tm-use-party.png",
+    "bag/switch/tmcase/12-forget-move-list.png",
+    "bag/switch/tmcase/16-summary-moves-after-teach.png",
     // A small room, black all round it (bring-up at mg-06's end).
-    "console-b-20261124/dark-room-dept-store.png",
+    "run_sweeps/switch/console-b-20261124/dark-room-dept-store.png",
 };
 
 // The picture is 1560 x 1040 at (180, 5) of a 1080p frame: 6.5 frame pixels
