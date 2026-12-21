@@ -1,59 +1,83 @@
-(* Foe_moves.tracked: a battle reads the foe's name once per foe and checks
-   only that name each turn, so the next foe out after a faint, with no
-   prompt between, is read and ranked anew. *)
+(* Foe_moves: a battle reads the foe's name only when a foe comes out (its HP
+   box gone from the battle screen and back), so the next foe after a faint,
+   with no prompt between, is read and ranked anew, and a bag or party list
+   over the battle is not taken for a new foe. *)
 open OUnit2
 open Matchers
 open Frlg_actions
 
-(* The foe on screen, turn by turn, and the full reads made. *)
-let screen foes =
-  let on = ref foes in
-  let reads = ref 0 in
-  let current () = match !on with f :: _ -> f | [] -> None in
-  let next_turn () =
-    match !on with _ :: (_ :: _ as rest) -> on := rest | _ -> ()
-  in
-  let read () =
-    incr reads;
-    current ()
-  in
-  let still_out foe = current () = Some foe in
-  (read, still_out, next_turn, reads)
+let battle_screen ~foe =
+  { Frlg_battle.Battle_look.nothing with player_box = true; foe_box = foe }
 
+let party_list = { Frlg_battle.Battle_look.nothing with party_list = true }
 let rank foe = Some ("vs " ^ foe)
 let ranks = [%show: string option list]
 
-let turns n choose next_turn =
-  List.init n (fun _ ->
-      let r = choose () in
-      next_turn ();
-      r)
-
-let test_reads_each_foe_once _ =
-  let read, still_out, next_turn, reads =
-    screen [ Some "rattata"; Some "rattata"; Some "zubat"; Some "zubat" ]
+(* Turns, each the foe on screen and the frames seen before its choice. *)
+let play turns =
+  let w = Foe_moves.watch () in
+  let on = ref None in
+  let reads = ref 0 in
+  let read () =
+    incr reads;
+    !on
   in
-  let choose = Foe_moves.tracked ~read ~still_out ~rank in
-  assert_that (turns 4 choose next_turn)
+  let choose = Foe_moves.tracked ~read ~came_out:(Foe_moves.came_out w) ~rank in
+  let chosen =
+    List.map
+      (fun (foe, frames) ->
+        List.iter (Foe_moves.see w) frames;
+        on := foe;
+        choose ())
+      turns
+  in
+  (chosen, !reads)
+
+let foe_up = battle_screen ~foe:true
+let foe_gone = battle_screen ~foe:false
+
+let test_reads_when_a_foe_comes_out _ =
+  let chosen, reads =
+    play
+      [
+        (Some "rattata", [ foe_up ]);
+        (Some "rattata", [ foe_up ]);
+        (Some "zubat", [ foe_gone; foe_up ]);
+        (Some "zubat", [ foe_up ]);
+      ]
+  in
+  assert_that chosen
     (equal_to ~printer:ranks
        [
          Some "vs rattata"; Some "vs rattata"; Some "vs zubat"; Some "vs zubat";
        ]);
-  assert_that !reads (equal_to ~msg:"full reads" 2)
+  assert_that reads (equal_to ~msg:"reads" 2)
+
+let test_party_list_is_no_new_foe _ =
+  let _, reads =
+    play
+      [ (Some "geodude", [ foe_up ]); (Some "geodude", [ party_list; foe_up ]) ]
+  in
+  assert_that reads (equal_to ~msg:"reads" 1)
 
 let test_unread_name_tried_again _ =
-  let read, still_out, next_turn, reads =
-    screen [ None; Some "sandshrew"; Some "sandshrew" ]
+  let chosen, reads =
+    play
+      [
+        (None, [ foe_up ]);
+        (Some "sandshrew", [ foe_up ]);
+        (Some "sandshrew", []);
+      ]
   in
-  let choose = Foe_moves.tracked ~read ~still_out ~rank in
-  assert_that (turns 3 choose next_turn)
+  assert_that chosen
     (equal_to ~printer:ranks [ None; Some "vs sandshrew"; Some "vs sandshrew" ]);
-  assert_that !reads (equal_to ~msg:"full reads" 2)
+  assert_that reads (equal_to ~msg:"reads" 2)
 
 let () =
   run_test_tt_main
     ("foe_tracking"
     >::: [
-           "reads_each_foe_once" >:: test_reads_each_foe_once;
+           "reads_when_a_foe_comes_out" >:: test_reads_when_a_foe_comes_out;
+           "party_list_is_no_new_foe" >:: test_party_list_is_no_new_foe;
            "unread_name_tried_again" >:: test_unread_name_tried_again;
          ])

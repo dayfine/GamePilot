@@ -146,13 +146,12 @@ let foe_chooser ~log t foes =
   match (foes, t.party_moves) with
   | _ :: _, Some ((lead : Room_policy.member) :: _) when lead.slot = 1 ->
       Foe_moves.slots_for_foe ~log foes lead
-  | _ -> fun () -> None
+  | _ -> Foe_moves.none
 
 let story_battle t event may_lose =
   ensure_party_moves_if_overworld t;
   let script = story_script t event in
   let foes = foes_for_event t event in
-  let choose_slots = foe_chooser ~log:t.config.log t foes in
-  let fight = battle_on t (Foe_moves.with_slots choose_slots) in
+  let fight = Foe_moves.battle_on t (foe_chooser ~log:t.config.log t foes) in
   declared t event
     (Scene_battle.play ?script ~log:t.config.log ~fight ~may_lose ())
