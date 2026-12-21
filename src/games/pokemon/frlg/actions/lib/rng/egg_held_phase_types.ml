@@ -83,10 +83,17 @@ type seed_check =
   | Seed_unknown of string
   | Pond_shiny
 
-type check = Locked_in | Not_locked | Missed_after_log | Shiny_egg | Ivs_read
+type saved_held = { frame : H.state; verified : bool }
+
+type check =
+  | Locked_in of saved_held
+  | Not_locked
+  | Missed_after_log
+  | Shiny_egg
+  | Ivs_read
 
 type end_ =
-  | Committed
+  | Committed of saved_held
   | Commit_logged
   | Out_of_resets
   | Shiny_at_pond

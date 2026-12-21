@@ -1908,7 +1908,7 @@ unown.off_aide_row: [run] route to VermilionCity (15, 8) south
 unown.east_on_row_8: [run] route to VermilionCity (24, 8) east
 unown.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 unown.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
-unown.to_tanoby_shore: [run] route to SevenIsland_TanobyRuins (64, 4) south fighting trainers
+unown.to_tanoby_shore: [run] route to SevenIsland_TanobyRuins (64, 4) south fighting trainers time_limit_s 1500
 unown.surf_tanoby: [surf] game_action {} => SevenIsland_TanobyRuins (64, 5) south
 unown.to_spot: [run] route to SevenIsland_TanobyRuins_MoneanChamber (11, 14) north fighting trainers
 unown.save_before: [save_game] game_action {}
@@ -3552,7 +3552,7 @@ marill.off_aide_row: [run] route to VermilionCity (15, 8) south
 marill.east_on_row_8: [run] route to VermilionCity (24, 8) east
 marill.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 marill.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
-to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers time_limit_s 1500
 save_before: [save_game] game_action {}
 catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"marill","location":"ruin_valley"} time_limit_s 3600
 marill.save_catch: [save_game] game_action {}
@@ -3576,7 +3576,7 @@ remoraid.off_aide_row: [run] route to VermilionCity (15, 8) south
 remoraid.east_on_row_8: [run] route to VermilionCity (24, 8) east
 remoraid.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 remoraid.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
-to_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
+to_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers time_limit_s 1500
 register_rod: [register_item] game_action {"item":"super-rod"}
 save_before: [save_game] game_action {}
 catch: [wild_rng] game_action {"method":"super_rod","version":"leafgreen","species":"remoraid","location":"water_path","advances":[1400,4000]} time_limit_s 3600
@@ -3717,7 +3717,7 @@ none
 no repeat
 == egg_rng/plans/02-egg-held.plan.json
 frlg 02-egg-held from (no start): 1 game_action
-egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low","egg_species":"squirtle","species_option":"species","rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":99} => FourIsland (16, 15) north time_limit_s 7200
+egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low","egg_species":"squirtle","species_option":"species","pickup_seed":"4AA3","pickup_advances":[2000,20000],"rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":99} => FourIsland (16, 15) north time_limit_s 7200
 retries 0
 postconditions:
 none
