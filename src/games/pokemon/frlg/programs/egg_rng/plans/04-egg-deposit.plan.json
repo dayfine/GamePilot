@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "04-egg-deposit",
-    "title": "Outside the Four Island Center after the hatch: the shiny Squirtle candied to Wartortle and put in its living-dex slot, the pond catch to Box 4, back outdoors",
+    "title": "Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to Box 4, back outdoors",
     "events": [
       {
         "id": "enter",
@@ -42,22 +42,24 @@
         "action": "candy_level",
         "time_limit_s": 900,
         "args": {
+          "egg_role": "hatch",
           "species": "squirtle",
           "target_level": 16,
           "evolve": true,
           "expect_species": "wartortle"
         },
-        "why": "The Squirtle slot is filled since 12-14: this egg is for Wartortle's, so Rare Candies to Lv 16 and the evolution (11 candies from Lv 5)."
+        "why": "The Squirtle slot is filled since 12-14: this egg is for Wartortle's, so Rare Candies to Lv 16 and the evolution (11 candies from Lv 5). egg_role hatch: --options deposit_as picks the stage, and an egg stored as itself (the default with parent or species) drops this event."
       },
       {
         "id": "deposit-shiny",
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {
+          "egg_role": "deposit",
           "species": ["wartortle"],
           "to": "living_dex"
         },
-        "why": "The shiny Wartortle to its living-dex slot."
+        "why": "The shiny (Wartortle, or the run's egg or deposit_as) to its living-dex slot."
       },
       {
         "id": "deposit-pond",
@@ -130,6 +132,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "The hatched shiny to its living-dex slot (Squirtle's is filled, so Wartortle's: 11 Rare Candies in the bag) and the pond catch to Box 4; starts and ends outdoors at the Center door. Another egg's route (routes/<species>/) deposits its own species."
+    "notes": "The hatched shiny to its living-dex slot (Squirtle's is filled, so Wartortle's: 11 Rare Candies in the bag) and the pond catch to Box 4; starts and ends outdoors at the Center door. With --options parent or species the egg goes to its own slot uncandied unless deposit_as names a later stage."
   }
 }

@@ -130,7 +130,7 @@ Give each as `--options KEY=VALUE`:
 | `species` | text | optional | comma-separated species slugs for target=specific-list (e.g. ekans,voltorb) |
 | `sell-rare-candy` | 0 to 99 | optional | most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it) |
 | `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
-| `coins` | 1 to 9999 | optional | coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two Dratini; 2800 for one) |
+| `coins` | 1 to 9999 | optional | coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two Dratini; 2800 for one; 9999 for Porygon, the last coins from slot spins) |
 | `census` | run \| reuse | default `run` | run: walk every box at Celadon's PC before the chain to count what the save holds (target=everything and missing-on-dex); reuse: the save's last census, if nothing passed since |
 | `game` | firered \| leafgreen | default `firered` | the save's game: the dex wants that game's version exclusives, not the other's |
 | `evolve` | text | optional | evolve each catch before its deposit, <into>:<level or stone>,... (e.g. metapod:7,butterfree:10); set per copy from the census |
@@ -139,6 +139,7 @@ Give each as `--options KEY=VALUE`:
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
+| `battler` | text | optional | party member (species slug) that fights trainer battles on walks, switched in on each battle's first turn so the lead stays in front for wild catches; withdraw_battler withdraws it (default: the lead fights) |
 <!-- /generated -->
 
 Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
@@ -146,6 +147,15 @@ member that knows Fly) with the commands below. Every Fly checks that the member
 stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its first Fly
 (`fly_slot_unset`). Pass `--options shiny=false` to skip RNG resets and shiny checks on mGBA and
 catch the target species (or claim a Game Corner prize) directly.
+
+Walks that fight trainers (`fight_trainers`, such as Sevault Canyon on the way to Tanoby Ruins) are
+fought by the lead, the catcher. With `--options battler=blastoise` the party's Blastoise fights them
+instead: it is switched in on each battle's first turn and, if it faints, the other members follow,
+strongest first, while the lead stays in front for wild catches.
+
+The battler must be in the party (`battler_not_in_party` otherwise). The `withdraw_battler` fragment
+takes it from its living-dex slot at a Pokémon Center PC when the option names it, and the pass
+records it borrowed in the party.
 
 <!-- generated:commands -->
 ```sh
@@ -172,7 +182,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 07-psyduck | From anywhere outdoors: shiny Psyduck surfing in Viridian City pond, deposited and healed |
 | 08-wake-snorlax | From anywhere outdoors: Route 12 open south, with its sleeping Snorlax woken and knocked out if present, saved |
 | 09-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
-| 10-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
+| 10-0-scyther-to-counter | From anywhere outdoors: to the Celadon prize clerk for Scyther, saved there by the runner, where 10-scyther starts |
+| 10-scyther | Facing the Celadon prize clerk (10-0-scyther-to-counter's save): shiny Scyther prize at Celadon Game Corner, deposited |
 | 100-unown | From anywhere outdoors in Kanto: Unown in Seven Island's Tanoby Ruins Monean Chamber (100% cave, Lv 25) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 101-mantine | From anywhere outdoors in Kanto: Mantine off Seven Island's Trainer Tower (5% Surf, Lv 35-40, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 102-tangela | From anywhere outdoors: Tangela on Route 21 North (100% grass, Lv 17-28, reached on Surf from Pallet Town), timed for the Switch (or regular catch with shiny=false), deposited and healed at Viridian |
@@ -193,9 +204,11 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 18-magneton | From anywhere outdoors: shiny Magneton in the Power Plant, reached on Surf, timed for the Switch, deposited and healed in Lavender Town |
 | 19-tentacool | From anywhere outdoors: shiny Tentacool surfing in Vermilion City's harbor, timed for the Switch, deposited and healed |
 | 20-sell-rare-candies | From anywhere outdoors: Rare Candies sold at the Celadon Dept. Store for Game Corner coins, 20 kept |
-| 21-game-corner-coins | From anywhere outdoors: 5,600 coins in the Coin Case at Celadon Game Corner for two Dratini prizes |
-| 22-dratini | From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
-| 23-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
+| 21-game-corner-coins | From anywhere outdoors: coins in the Coin Case at Celadon Game Corner (5,600 for two Dratini; --options coins=9999 for Porygon), ending outside the prize room |
+| 22-0-dratini-to-counter | From anywhere outdoors: to the Celadon prize clerk for Dratini, saved there by the runner, where 22-dratini starts |
+| 22-dratini | Facing the Celadon prize clerk (22-0-dratini-to-counter's save): shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
+| 23-0-clefairy-to-counter | From anywhere outdoors: to the Celadon prize clerk for Clefairy, saved there by the runner, where 23-clefairy starts |
+| 23-clefairy | Facing the Celadon prize clerk (23-0-clefairy-to-counter's save): shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
 | 24-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 | 25-horsea | From anywhere outdoors: shiny Horsea with Super Rod on Vermilion City shore, timed for the Switch, deposited and healed |
 | 33-pidgey | From anywhere outdoors: Pidgey on Route 1 (50% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
@@ -210,7 +223,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 42-zubat | From anywhere outdoors: Zubat in Mt. Moon 1F (69% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 43-geodude | From anywhere outdoors: Geodude in Mt. Moon 1F (25% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 44-spearow | From anywhere outdoors: Spearow on Route 10 (35% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
-| 45-abra | From anywhere outdoors: Abra prize at Celadon Game Corner (180 coins, avoids Teleport, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited |
+| 45-0-abra-to-counter | From anywhere outdoors: to the Celadon prize clerk for Abra, saved there by the runner, where 45-abra starts |
+| 45-abra | Facing the Celadon prize clerk (45-0-abra-to-counter's save): Abra prize at Celadon Game Corner (180 coins, avoids Teleport, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited |
 | 46-electabuzz | From anywhere outdoors: Electabuzz in the Power Plant (5% floor, FireRed exclusive), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 47-gastly | From anywhere outdoors: Gastly in Pokemon Tower 3F (90% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 48-haunter | From anywhere outdoors: Haunter in Pokemon Tower 7F (15% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
@@ -220,7 +234,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 52-gloom | From anywhere outdoors: Gloom on Route 15 (5% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 53-pidgeotto | From anywhere outdoors: Pidgeotto on Route 15 (5% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 54-ditto | From anywhere outdoors: Ditto on Route 15 (5% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
-| 55-porygon | From anywhere outdoors: Porygon prize at Celadon Game Corner (9999 coins, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited |
+| 55-0-porygon-to-counter | From anywhere outdoors: to the Celadon prize clerk for Porygon, saved there by the runner, where 55-porygon starts |
+| 55-porygon | Facing the Celadon prize clerk (55-0-porygon-to-counter's save): Porygon prize at Celadon Game Corner (9999 coins, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited |
 | 56-fearow | From anywhere outdoors: Fearow on Route 18 (15% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 57-raticate | From anywhere outdoors: Raticate on Route 18 (15% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 58-arbok | From anywhere outdoors: Arbok in Victory Road 2F (5% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
@@ -260,7 +275,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 9bc0b7606bee -->
+<!-- plans: f44d42cd8b73 -->
 <!-- /generated -->
 
 
@@ -278,7 +293,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 07-psyduck | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 08-wake-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 09-shellder | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 10-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 10-0-scyther-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 10-scyther | at the start, CeladonCity_GameCorner_PrizeRoom |
 | 100-unown | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x14 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 | 101-mantine | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 102-tangela | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
@@ -300,8 +316,10 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 19-tentacool | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 20-sell-rare-candies | a member knows fly (fly); the thunder badge (fly); rare-candy at least x1 (mart_sell); at the start, anywhere outdoors where Fly works |
 | 21-game-corner-coins | a member knows fly (fly); the thunder badge (fly); money at least ¥112000 (buy_coins); at the start, anywhere outdoors where Fly works |
-| 22-dratini | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 23-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 22-0-dratini-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 22-dratini | at the start, CeladonCity_GameCorner_PrizeRoom |
+| 23-0-clefairy-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 23-clefairy | at the start, CeladonCity_GameCorner_PrizeRoom |
 | 24-jigglypuff | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 25-horsea | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 33-pidgey | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
@@ -316,7 +334,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 42-zubat | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 43-geodude | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 44-spearow | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 45-abra | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 45-0-abra-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 45-abra | at the start, CeladonCity_GameCorner_PrizeRoom |
 | 46-electabuzz | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 47-gastly | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 48-haunter | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
@@ -326,7 +345,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 52-gloom | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 53-pidgeotto | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 54-ditto | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 55-porygon | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 55-0-porygon-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 55-porygon | at the start, CeladonCity_GameCorner_PrizeRoom |
 | 56-fearow | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 57-raticate | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x26 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 58-arbok | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |

@@ -1,5 +1,5 @@
 (* Party_menu_text on the lab Switch's party menus (console runs' frames,
-   images/switch/party-menu-text-20261209/): the same party on several runs
+   images/party/switch/party-menu-text-20261209/): the same party on several runs
    (same-*/), the same frames in shift_frame.py's nine colour shifts, and pairs
    where the party changed: HP (hp/), a level or the HP numbers with it
    (level/), the order (order/), a member (species/) and a status badge

@@ -11,6 +11,10 @@ type plan = {
   target_advances : int;
       (** Odd, as {!Frlg_rng.Sid_candidates.check_target}. *)
   candidates : int;  (** How many SIDs to list, 1 to 11. *)
+  record_ids : bool;
+      (** Keep the TID and the target's SID as the console's trainer ids
+          ({!Trainer_ids.record}), for the RNG actions that follow on this save.
+      *)
 }
 (** One run's choices. *)
 
@@ -61,11 +65,18 @@ val declared : Run_options.declared list
 val decode : options:Run_options.t -> Json_field.obj -> (plan, string) result
 (** The run options [target_advances] and [candidates] when given, else the
     action's args of those names, else the fork's defaults (3001 and 5); the
-    target checked. *)
+    target checked. [record_ids] is the action's arg alone (default [false]). *)
+
+val target_sid : plan -> Frlg_rng.Sid_candidates.candidate list -> int option
+(** The SID listed at the plan's target advance, the one kept by [record_ids].
+*)
 
 val handlers :
   log:(string -> unit) ->
   options:Run_options.t ->
+  console_id:string option ->
   (string * Pokemon_engine.Game.game_action) list
-(** [sid_finder]: {!decode}, then {!run} on the game. Every failure repeats (the
-    IDs are drawn once, so no reload retries it). *)
+(** [sid_finder]: {!decode}, {!run}, and with [record_ids] the TID and
+    {!target_sid} kept for [console_id] and the [game] option (FireRed without
+    it); [no_console] without a console, before a press; [sid_not_recorded] on a
+    failed write. Every failure repeats: the IDs are drawn once. *)

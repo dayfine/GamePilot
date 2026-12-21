@@ -1705,12 +1705,13 @@ shellder.outside: slow fade-in after every warp: 1 variants, 0 fail
 shellder.outside: warp no-op once: 1 variants, 0 fail
 shellder.outside: warp no-op: 1 variants, 0 fail
 shellder.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/10-scyther.plan.json
+== dex_collection/plans/10-0-scyther-to-counter.plan.json
 scyther.to_counter: late warp fade: 1 variants, 0 fail
 scyther.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 scyther.to_counter: warp no-op once: 1 variants, 0 fail
 scyther.to_counter: warp no-op: 1 variants, 0 fail
 scyther.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/10-scyther.plan.json
 scyther.outside: late warp fade: 1 variants, 0 fail
 scyther.outside: slow fade-in after every warp: 1 variants, 0 fail
 scyther.outside: warp no-op once: 1 variants, 0 fail
@@ -2127,23 +2128,25 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-== dex_collection/plans/22-dratini.plan.json
+== dex_collection/plans/22-0-dratini-to-counter.plan.json
 dratini.to_counter: late warp fade: 1 variants, 0 fail
 dratini.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 dratini.to_counter: warp no-op once: 1 variants, 0 fail
 dratini.to_counter: warp no-op: 1 variants, 0 fail
 dratini.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/22-dratini.plan.json
 dratini.outside: late warp fade: 1 variants, 0 fail
 dratini.outside: slow fade-in after every warp: 1 variants, 0 fail
 dratini.outside: warp no-op once: 1 variants, 0 fail
 dratini.outside: warp no-op: 1 variants, 0 fail
 dratini.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
-== dex_collection/plans/23-clefairy.plan.json
+== dex_collection/plans/23-0-clefairy-to-counter.plan.json
 clefairy.to_counter: late warp fade: 1 variants, 0 fail
 clefairy.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 clefairy.to_counter: warp no-op once: 1 variants, 0 fail
 clefairy.to_counter: warp no-op: 1 variants, 0 fail
 clefairy.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/23-clefairy.plan.json
 clefairy.outside: late warp fade: 1 variants, 0 fail
 clefairy.outside: slow fade-in after every warp: 1 variants, 0 fail
 clefairy.outside: warp no-op once: 1 variants, 0 fail
@@ -2326,12 +2329,13 @@ spearow.outside: slow fade-in after every warp: 1 variants, 0 fail
 spearow.outside: warp no-op once: 1 variants, 0 fail
 spearow.outside: warp no-op: 1 variants, 0 fail
 spearow.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/45-abra.plan.json
+== dex_collection/plans/45-0-abra-to-counter.plan.json
 abra.to_counter: late warp fade: 1 variants, 0 fail
 abra.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 abra.to_counter: warp no-op once: 1 variants, 0 fail
 abra.to_counter: warp no-op: 1 variants, 0 fail
 abra.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/45-abra.plan.json
 abra.outside: late warp fade: 1 variants, 0 fail
 abra.outside: slow fade-in after every warp: 1 variants, 0 fail
 abra.outside: warp no-op once: 1 variants, 0 fail
@@ -2477,12 +2481,13 @@ ditto.outside: slow fade-in after every warp: 1 variants, 0 fail
 ditto.outside: warp no-op once: 1 variants, 0 fail
 ditto.outside: warp no-op: 1 variants, 0 fail
 ditto.outside: dropped turn tap: 1 variants, 0 fail
-== dex_collection/plans/55-porygon.plan.json
+== dex_collection/plans/55-0-porygon-to-counter.plan.json
 porygon.to_counter: late warp fade: 1 variants, 0 fail
 porygon.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 porygon.to_counter: warp no-op once: 1 variants, 0 fail
 porygon.to_counter: warp no-op: 1 variants, 0 fail
 porygon.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/55-porygon.plan.json
 porygon.outside: late warp fade: 1 variants, 0 fail
 porygon.outside: slow fade-in after every warp: 1 variants, 0 fail
 porygon.outside: warp no-op once: 1 variants, 0 fail

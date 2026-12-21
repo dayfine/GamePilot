@@ -6,6 +6,7 @@ type context = {
   facing : unit -> Grid_geometry.Direction.t option;
   stocks : unit -> (Mart_plan.stocks, string) result;
   options : Run_options.t;
+  console_id : string option;
 }
 
 let resolve ctx member =
@@ -196,7 +197,7 @@ let body ctx (request : R.t) () =
       Party_actions.give ~log ~item ~slot:(resolve ctx to_)
   | Party_swap s -> swap ctx s
   | Mart_sell s -> Mart_sell.run ~log (Mart_sell.apply_options ctx.options s)
-  | Buy_coins n -> Game_corner.buy_coins ~log n
+  | Buy_coins n -> Coin_top_up.buy_coins ~log n
   | Redeem_prize_mon n ->
       Game_corner.redeem_prize_mon ~log n;
       ctx.party :=
@@ -250,6 +251,7 @@ let handlers ctx =
   @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options
   @ New_game_intro.handlers ~log:ctx.log ~options:ctx.options
   @ Sid_finder.handlers ~log:ctx.log ~options:ctx.options
+      ~console_id:ctx.console_id
   @ Overworld_return.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log
   @ Story_pc.handlers ~log:ctx.log ~party:ctx.party
