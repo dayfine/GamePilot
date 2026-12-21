@@ -72,12 +72,18 @@ let trainer_script t party =
         (Trainer_attackers.plan_for_foes ~foes:[] party)
 
 (* A trainer battle on the walk: the attackers chosen from the party read
-   before it ([party]), or, with none read, the lead's moves in slot order;
-   then the statuses it left are cured. *)
+   before it ([party]), the lead's moves ranked against each foe as it comes
+   out, or, with none read, the lead's moves in slot order; then the statuses
+   it left are cured. *)
 let fight_trainer t party () =
+  let choose_slots =
+    Foe_moves.walk_chooser ~log:t.config.log ~options:t.config.program_options
+      party
+  in
   let fight script =
     let play () =
-      Trainer_battles.play ?script ~log:t.config.log ~fight:(battle t)
+      Trainer_battles.play ?script ~log:t.config.log
+        ~fight:(battle_on t (Foe_moves.per_foe choose_slots))
         ~battles:1 ()
     in
     Result.bind (fight_chain ~log:t.config.log ~play 1) (fun () ->

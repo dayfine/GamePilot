@@ -31,6 +31,9 @@ val species_types : string -> poke_type list
 val known_species : string -> bool
 (** [true] when [slug] is in the Kanto species table. *)
 
+val species : string list
+(** Every slug in the Kanto species table. *)
+
 val ability_immune : poke_type -> string -> bool
 (** [true] when the foe's Gen 3 ability grants immunity to [mtype] (Water
     Absorb, Levitate, Volt Absorb, Flash Fire). *)
