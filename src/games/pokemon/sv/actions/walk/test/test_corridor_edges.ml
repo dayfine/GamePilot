@@ -66,6 +66,14 @@ let test_relative_left_wall_detected _ =
   assert_that e.centre.what (equal_to ~printer:show_what Es.Open);
   assert_that e.right.what (equal_to ~printer:show_what Es.Open)
 
+let test_both_open_no_relative_wall _ =
+  (* Both sides >= 0.30 (open): 0.40 vs 0.60 must NOT flag a false wall *)
+  let r = { Cs.left = 0.40; centre = 0.55; right = 0.60 } in
+  let e = Ce.edge_sectors r in
+  assert_that e.left.what (equal_to ~printer:show_what Es.Open);
+  assert_that e.centre.what (equal_to ~printer:show_what Es.Open);
+  assert_that e.right.what (equal_to ~printer:show_what Es.Open)
+
 let () =
   run_test_tt_main
     ("Corridor_edges"
@@ -73,6 +81,7 @@ let () =
            "all_open" >:: test_all_open;
            "right_wall_detected" >:: test_right_wall_detected;
            "relative_left_wall_detected" >:: test_relative_left_wall_detected;
+           "both_open_no_relative_wall" >:: test_both_open_no_relative_wall;
            "all_dark_ignored" >:: test_all_dark_ignored;
            "far_band_wall_left_steers_right" >:: test_far_band_wall_left_steers_right;
            "far_band_centered_no_wall" >:: test_far_band_centered_no_wall;

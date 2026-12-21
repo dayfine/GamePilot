@@ -10,7 +10,10 @@ let close_ahead_s = 0.9
 
 let sector_of ~best share : Edge_sectors.sector =
   let any_open = best >= open_share in
-  if any_open && (share < blocked_share || share < best *. relative_wall_ratio)
+  if
+    any_open
+    && (share < blocked_share
+       || (share < open_share && share < best *. relative_wall_ratio))
   then { what = Edge_sectors.Wall; ahead = close_ahead_s }
   else { what = Edge_sectors.Open; ahead = Edge_sectors.reach }
 
