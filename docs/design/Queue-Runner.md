@@ -6,6 +6,8 @@ retries it on an RNG miss, gives every unfinished target a few tries per round, 
 may run follow-up plans (egg pickup, deposit, parents out). A queue file replaces them. #1855
 already moves the player from wherever a plan ended to the next plan's start (`Start_travel`, run
 by every FRLG grid checkpoint), so the queue does not move anyone itself.
+Start_travel flies, so an entry chains after any other only if the plan before it ends outdoors;
+`python3 dev/plans/plan_ends_audit.py --stranded` lists the FRLG plans that do not.
 
 A queue sits beside program sequences (`Program-Sequences.md`): a sequence runs whole programs once
 each in a fixed order; a queue runs single checkpoints, each tried up to a budget, and keeps going
