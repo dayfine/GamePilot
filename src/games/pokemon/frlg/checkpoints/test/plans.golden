@@ -82,8 +82,8 @@ retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (6, 4) north
 no repeat
-== autostory/plans/01.05-to-squirtle.plan.json
-frlg 01.05-to-squirtle from PalletTown_ProfessorOaksLab (6, 4) north: 1 game_action
+== autostory/plans/01.05-to-starter.plan.json
+frlg 01.05-to-starter from PalletTown_ProfessorOaksLab (6, 4) north: 1 game_action
 below_starter: [choose_starter] game_action {"step":"approach"}
 retries 0
 postconditions:
@@ -101,8 +101,8 @@ retries 0
 postconditions:
 position PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north
 no repeat
-== autostory/plans/01.06-squirtle-and-rival.plan.json
-frlg 01.06-squirtle-and-rival from PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north: 2 game_action, 1 route, 1 step, 1 battle
+== autostory/plans/01.06-starter-and-rival.plan.json
+frlg 01.06-starter-and-rival from PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north: 2 game_action, 1 route, 1 step, 1 battle
 choose_starter: [choose_starter] game_action {"step":"pick"} skip_if option:starter_rng=true
 clear_rival: [choose_starter] game_action {"step":"clear"} skip_if option:starter_rng!=true
 above_rival_trigger: [walk] route to PalletTown_ProfessorOaksLab (7, 7) south

@@ -87,9 +87,9 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 01.02b-sid-finder | SID Finder: a new game over the first save, its IDs timed |
 | 01.03-bedroom-to-pallet | bedroom to Pallet Town |
 | 01.04-oak-to-lab | Oak stops the player and walks them to the lab |
-| 01.05-to-squirtle | to the starter's ball, south of the table |
+| 01.05-to-starter | to the starter's ball, south of the table |
 | 01.05b-starter-rng | Starter RNG: the shiny starter from its ball |
-| 01.06-squirtle-and-rival | starter, then the rival's battle |
+| 01.06-starter-and-rival | starter, then the rival's battle |
 | 02.01-oaks-parcel | Route 1 to Viridian Mart: Oak's Parcel |
 | 02.02-parcel-to-pokedex | Oak's Parcel to the Pokedex |
 | 02.03-viridian-shopping-to-forest | Viridian shopping, then into Viridian Forest |
@@ -184,7 +184,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: b23ab770a681 -->
+<!-- plans: 5535cc14c1b5 -->
 <!-- /generated -->
 
 ## When it stops
@@ -197,9 +197,9 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 01.02b-sid-finder | at the start, PalletTown_PlayersHouse_2F |
 | 01.03-bedroom-to-pallet | at the start, PalletTown_PlayersHouse_2F |
 | 01.04-oak-to-lab | at the start, PalletTown |
-| 01.05-to-squirtle | at the start, PalletTown_ProfessorOaksLab |
+| 01.05-to-starter | at the start, PalletTown_ProfessorOaksLab |
 | 01.05b-starter-rng | at the start, PalletTown_ProfessorOaksLab |
-| 01.06-squirtle-and-rival | at the start, PalletTown_ProfessorOaksLab |
+| 01.06-starter-and-rival | at the start, PalletTown_ProfessorOaksLab |
 | 02.01-oaks-parcel | at the start, PalletTown_ProfessorOaksLab |
 | 02.02-parcel-to-pokedex | at the start, ViridianCity_Mart |
 | 02.03-viridian-shopping-to-forest | money at least ¥2000 (mart); at the start, PalletTown_ProfessorOaksLab |
