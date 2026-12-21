@@ -52,6 +52,7 @@ type shape = {
   mash_ms : int;
   fixed_duration_ms : int;
   min_wait_ms : int;
+  lead_ms : int;
 }
 
 let prize_shape =
@@ -62,6 +63,7 @@ let prize_shape =
     mash_ms = 2000;
     fixed_duration_ms = T.gift_fixed_duration_ms;
     min_wait_ms = T.gift_min_wait_ms;
+    lead_ms = recap_lead_ms;
   }
 
 let dojo_shape =
@@ -94,10 +96,13 @@ let eevee_shape =
 
 (* The starter ball's (PokemonFRLG_BlindNavigation.cpp): two A presses, the
    wait on "...really quite energetic!", the timed A released 5800 ms, then B
-   2500 ms past the nickname and 5000 ms past the rival's choice. *)
+   2500 ms past the nickname and 5000 ms past the rival's choice. A new save's
+   recap can end in a white fade that eats a talk 5 s in (LeafGreen on the
+   Switch): the talk waits 7 s. *)
 let starter_shape =
   {
     prize_shape with
+    lead_ms = 7000;
     final_release_ms = 5800;
     mash_ms = 7500;
     fixed_duration_ms = 7200;
@@ -130,7 +135,7 @@ let lead_and_wait ~(shape : shape) (t : T.t) =
   let wait_ms = max 0 (t.ingame_delay_ms - shape.fixed_duration_ms) in
   let lead_ms =
     if shape.waits_on_a then
-      min recap_lead_ms (max 0 (wait_ms - shape.min_wait_ms))
+      min shape.lead_ms (max 0 (wait_ms - shape.min_wait_ms))
     else 0
   in
   (lead_ms, wait_ms - lead_ms)

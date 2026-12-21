@@ -93,6 +93,53 @@ let test_nobody_damages _ =
                  "slot 3: no moves read");
           ]))
 
+let with_blastoise =
+  console_b
+  @ [ member 5 "blastoise" ~moves:[ "surf"; "ice-beam"; "earthquake"; "bite" ] ]
+
+let battler_script battler party =
+  match Trainer_attackers.plan_led_by ~battler party with
+  | Ok plan -> Trainer_battles.battler_script plan
+  | Error (c : Failure.cause) -> assert_failure (c.code ^ ": " ^ c.detail)
+
+(* --options battler=blastoise: the lead attacks with nothing, so Blastoise
+   (battle slot 4) is switched in first; when it faints the others are sent
+   in, strongest first, each with its own moves. *)
+let test_battler_switched_in_first _ =
+  let s = battler_script "blastoise" with_blastoise in
+  attacks s ~slots:[]
+    ~backups:
+      [
+        is_backup ~slot:4 ~move_slots:[ 2; 0; 1; 3 ];
+        is_backup ~slot:2 ~move_slots:[ 3; 2; 1; 0 ];
+        is_backup ~slot:3 ~move_slots:[ 0; 1; 2; 3 ];
+        is_backup ~slot:1 ~move_slots:[ 1 ];
+      ];
+  assert_that
+    (List.map
+       (fun (i : Pokemon_battle.Battle_script.send_in) -> i.slot)
+       s.send_ins)
+    (equal_to ~msg:"sent in after the battler faints" ~printer:ints [ 2; 3; 1 ])
+
+let test_battler_lead_is_plain_plan _ =
+  let s = battler_script "parasect" console_b in
+  attacks s ~slots:[ 3 ]
+    ~backups:
+      [
+        is_backup ~slot:2 ~move_slots:[ 3; 2; 1; 0 ];
+        is_backup ~slot:3 ~move_slots:[ 0; 1; 2; 3 ];
+        is_backup ~slot:1 ~move_slots:[ 1 ];
+      ];
+  assert_that s.send_ins (equal_to ~msg:"no send-ins" [])
+
+let test_battler_not_in_party _ =
+  assert_that
+    (Trainer_attackers.plan_led_by ~battler:"blastoise" console_b)
+    (is_error_and_holds
+       (field
+          (fun (c : Failure.cause) -> c.code)
+          (equal_to ~msg:"code" "battler_not_in_party")))
+
 let () =
   run_test_tt_main
     ("trainer_attackers"
@@ -100,4 +147,7 @@ let () =
            "lead_uses_its_one_attack" >:: test_lead_uses_its_one_attack;
            "status_lead_switches" >:: test_status_lead_switches;
            "nobody_damages" >:: test_nobody_damages;
+           "battler_switched_in_first" >:: test_battler_switched_in_first;
+           "battler_lead_is_plain_plan" >:: test_battler_lead_is_plain_plan;
+           "battler_not_in_party" >:: test_battler_not_in_party;
          ])

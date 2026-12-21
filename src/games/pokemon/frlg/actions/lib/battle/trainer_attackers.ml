@@ -83,3 +83,30 @@ let plan_for_foes ?(spa_stage = 0) ?(acc_stage = 0) ~foes party =
       | Ok table, (lead : Room_policy.member) :: _ when lead.slot = 1 ->
           Ok (rerank_lead ~spa_stage ~acc_stage table ~foes lead base)
       | _ -> Ok base)
+
+let battler_option = "battler"
+let species_of (m : Room_policy.member) = m.species
+let same_species a b = String.lowercase_ascii a = String.lowercase_ascii b
+
+let not_in_party ~battler party =
+  Failure.cause ~repeats:true "battler_not_in_party"
+    (Printf.sprintf
+       "--options %s=%s: no %s in the party (%s); withdraw it first"
+       battler_option battler battler
+       (String.concat ", " (List.map species_of party)))
+
+let battler_slot ~battler party =
+  match List.find_opt (fun m -> same_species (species_of m) battler) party with
+  | Some (m : Room_policy.member) -> Ok m.slot
+  | None -> Error (not_in_party ~battler party)
+
+let led_by slot base =
+  Result.map_error
+    (Failure.cause ~repeats:true "battler_no_damaging_move")
+    (Choice.led_by slot base)
+
+let plan_led_by ~battler party =
+  let ( let* ) = Result.bind in
+  let* slot = battler_slot ~battler party in
+  let* base = plan party in
+  led_by slot base

@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "05-parents-out",
-    "title": "Outside the Four Island Center after the Squirtle: the Day Care man's pending egg declined, Blastoise and the Ditto taken back from the Day Care lady, Blastoise to its living-dex slot",
+    "title": "Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot",
     "start": {
       "map": "FourIsland",
       "tiles": [
@@ -116,19 +116,21 @@
         "kind": "game_action",
         "action": "daycare_take",
         "args": {
+          "egg_role": "parent",
           "species": "blastoise"
         },
-        "why": "Blastoise back: left first, her first row."
+        "why": "The parent back: left first, her first row; her second behind a Ditto left there before (--options ditto=daycare or back)."
       },
       {
         "id": "take_ditto",
         "kind": "game_action",
         "action": "daycare_take",
         "args": {
+          "egg_role": "ditto_back",
           "species": "ditto",
           "last": true
         },
-        "why": "The Ditto back; the Day Care is empty. It stays in the party, recorded borrowed there, for the next egg's 00-parents-in."
+        "why": "The Ditto back; the Day Care is empty. It stays in the party, recorded borrowed there, for the next egg's 00-parents-in. --options ditto=daycare leaves it with her for the next egg and drops this event."
       },
       {
         "id": "out_door",
@@ -229,10 +231,11 @@
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {
+          "egg_role": "parent",
           "species": ["blastoise"],
           "to": "living_dex"
         },
-        "why": "Blastoise back to its living-dex slot, which gives it back in the borrowed file. The Ditto stays in the party for the next egg."
+        "why": "The parent back to its living-dex slot, which gives it back in the borrowed file. The Ditto stays in the party for the next egg."
       },
       {
         "id": "to_door",

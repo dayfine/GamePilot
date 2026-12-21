@@ -669,8 +669,9 @@ shellder.to_shore: ok, on VermilionCity (15, 11) south
 shellder.to_pc: not walked: no start pose: shellder.catch (wild_rng) declares no single-tile end
 shellder.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 shellder.outside: ok, on VermilionCity (15, 7) south
-== dex_collection/plans/10-scyther.plan.json
+== dex_collection/plans/10-0-scyther-to-counter.plan.json
 scyther.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+== dex_collection/plans/10-scyther.plan.json
 scyther.to_pc: not walked: no start pose: scyther.claim (gift_rng) declares no single-tile end
 scyther.outside: ok, on CeladonCity (39, 21) south
 == dex_collection/plans/100-unown.plan.json
@@ -805,12 +806,14 @@ outside.walk: ok, on CeladonCity (11, 15) south
 == dex_collection/plans/21-game-corner-coins.plan.json
 to_coins_clerk: ok, on CeladonCity_GameCorner (6, 4) north
 outside: ok, on CeladonCity (39, 21) south
-== dex_collection/plans/22-dratini.plan.json
+== dex_collection/plans/22-0-dratini-to-counter.plan.json
 dratini.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+== dex_collection/plans/22-dratini.plan.json
 dratini.to_pc: not walked: no start pose: dratini.claim (gift_rng) declares no single-tile end
 dratini.outside: ok, on CeladonCity (39, 21) south
-== dex_collection/plans/23-clefairy.plan.json
+== dex_collection/plans/23-0-clefairy-to-counter.plan.json
 clefairy.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+== dex_collection/plans/23-clefairy.plan.json
 clefairy.to_pc: not walked: no start pose: clefairy.claim (gift_rng) declares no single-tile end
 clefairy.outside: ok, on CeladonCity (39, 21) south
 == dex_collection/plans/24-jigglypuff.plan.json
@@ -883,8 +886,9 @@ spearow.to_spot: ok (no trainer on the sim), on Route10 (12, 8) east
 spearow.to_pc: not walked: no start pose: spearow.catch (wild_rng) declares no single-tile end
 spearow.to_nurse: ok, on Route10_PokemonCenter_1F (7, 4) north
 spearow.outside: ok, on Route10 (13, 21) south
-== dex_collection/plans/45-abra.plan.json
+== dex_collection/plans/45-0-abra-to-counter.plan.json
 abra.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+== dex_collection/plans/45-abra.plan.json
 abra.to_pc: not walked: no start pose: abra.claim (gift_rng) declares no single-tile end
 abra.outside: ok, on CeladonCity (39, 21) south
 == dex_collection/plans/46-electabuzz.plan.json
@@ -934,10 +938,9 @@ ditto.to_spot: ok (no trainer on the sim), on Route15 (25, 10) north
 ditto.to_pc: not walked: no start pose: ditto.catch (wild_rng) declares no single-tile end
 ditto.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
 ditto.outside: ok, on FuchsiaCity (25, 32) south
-== dex_collection/plans/55-porygon.plan.json
-to_coins_clerk: ok, on CeladonCity_GameCorner (6, 4) north
-out_of_game_corner: ok, on CeladonCity (39, 21) south
+== dex_collection/plans/55-0-porygon-to-counter.plan.json
 porygon.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
+== dex_collection/plans/55-porygon.plan.json
 porygon.to_pc: not walked: no start pose: porygon.claim (gift_rng) declares no single-tile end
 porygon.outside: ok, on CeladonCity (39, 21) south
 == dex_collection/plans/56-fearow.plan.json
@@ -1297,6 +1300,10 @@ face_middle_boulder: ok, on SeafoamIslands_B3F (9, 16) south
 drop_to_b4f: ok, on SeafoamIslands_B4F (9, 17) south
 == legendaries/plans/15-seafoam-articuno-front.plan.json
 to_articuno: ok, on SeafoamIslands_B4F (9, 3) north
+== legendaries/plans/17-leave-seafoam.plan.json
+to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+articuno.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+articuno.outside: ok, on FuchsiaCity (25, 32) south
 == legendaries/plans/20-to-mt-ember.plan.json
 to_vermilion_sailor: ok, on VermilionCity (24, 32) south
 to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
@@ -1316,6 +1323,25 @@ to_summit_boulder_1: ok (no trainer on the sim), on MtEmber_Summit (10, 13) nort
 to_summit_boulder_3: ok, on MtEmber_Summit (9, 11) west
 to_summit_boulder_4_west: ok, on MtEmber_Summit (7, 9) east
 to_moltres: ok, on MtEmber_Summit (9, 7) north
+== legendaries/plans/23-leave-mt-ember.plan.json
+moltres.to_harbor: ok, on OneIsland_Harbor (8, 5) south
+moltres.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+moltres.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+moltres.outside: ok, on VermilionCity (15, 7) south
+== legendaries/plans/30-to-cerulean-cave.plan.json
+to_nurse: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
+route24_bank: ok, on Route24 (8, 15) south
+beside_guard_tile: ok, on CeruleanCity (2, 13) west
+into_cave_mouth: ok, on CeruleanCave_1F (33, 21) north
+== legendaries/plans/31-mewtwo-front.plan.json
+onto_1f_bank: ok, on CeruleanCave_1F (36, 13) north
+to_b1f_stairs: ok, on CeruleanCave_B1F (13, 5) south
+to_b1f_bank: ok, on CeruleanCave_B1F (17, 19) south
+below_mewtwo: ok, on CeruleanCave_B1F (7, 13) north
+== legendaries/plans/33-leave-cerulean-cave.plan.json
+to_pc: ok, on SaffronCity_PokemonCenter_1F (11, 2) north
+mewtwo.to_nurse: ok, on SaffronCity_PokemonCenter_1F (7, 4) north
+mewtwo.outside: ok, on SaffronCity (24, 39) south
 == legendaries/plans/40-to-navel-rock.plan.json
 off_aide_row: ok, on VermilionCity (15, 8) south
 east_on_row_8: ok, on VermilionCity (24, 8) east
@@ -1326,6 +1352,9 @@ to_ho_oh_step: ok, on NavelRock_Summit (9, 13) north
 to_lugia_base: ok, on NavelRock_Base (10, 16) north
 == legendaries/plans/45-leave-navel-rock.plan.json
 to_navel_sailor: ok, on NavelRock_Harbor (8, 5) south
+to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+outside: ok, on VermilionCity (15, 7) south
 == legendaries/plans/46-restock.plan.json
 to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
 out_of_center: ok, on IndigoPlateau_Exterior (11, 7) south
@@ -1345,6 +1374,11 @@ to_triangle_6: ok, on BirthIsland_Exterior (15, 13) south
 to_triangle_7: ok, on BirthIsland_Exterior (12, 14) west
 to_triangle_8: ok, on BirthIsland_Exterior (18, 14) east
 to_triangle_9: ok, on BirthIsland_Exterior (15, 14) south
+== legendaries/plans/53-leave-birth-island.plan.json
+to_birth_sailor: ok, on BirthIsland_Harbor (8, 5) south
+to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+deoxys.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+deoxys.outside: ok, on VermilionCity (15, 7) south
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
@@ -1533,4 +1567,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1288 route events: 1135 ok, 29 failed, 124 not walked
+== 1311 route events: 1158 ok, 29 failed, 124 not walked

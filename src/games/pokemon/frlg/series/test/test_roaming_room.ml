@@ -15,7 +15,10 @@ let plan_dir =
        "src/games/pokemon/frlg/programs/roaming_rng/plans")
 
 let room ?to_id from_id =
-  match Preflight_command.chain_plans ~plan_dir ~from_id ~to_id with
+  match
+    Preflight_command.chain_plans ~options:Run_options.none ~plan_dir ~from_id
+      ~to_id
+  with
   | Error e -> assert_failure e
   | Ok plans -> (
       match Pr.chain_need plans with
@@ -49,8 +52,8 @@ let tests =
     ( "from the first checkpoint, the catch's catcher is checked" >:: fun _ ->
       match
         Result.bind
-          (Preflight_command.chain_plans ~plan_dir ~from_id:"00-celio-west"
-             ~to_id:None)
+          (Preflight_command.chain_plans ~options:Run_options.none ~plan_dir
+             ~from_id:"00-celio-west" ~to_id:None)
           Frlg_checkpoints.Preflight.catchers
       with
       | Error e -> assert_failure e
