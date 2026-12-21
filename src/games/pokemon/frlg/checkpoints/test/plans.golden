@@ -4066,8 +4066,8 @@ frlg 45-leave-navel-rock from NavelRock_Base (10, 16) north: 4 route, 3 game_act
 to_navel_sailor: [run] route to NavelRock_Harbor (8, 5) south
 sail_vermilion: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
 to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
-deposit_ho_oh: [pc_deposit] game_action {"species":["ho-oh"],"to":"living_dex_if_free"}
-deposit_lugia: [pc_deposit] game_action {"species":["lugia"],"to":"living_dex_if_free"}
+deposit_ho_oh: [pc_deposit] game_action {"species":["ho-oh"],"to":"living_dex"}
+deposit_lugia: [pc_deposit] game_action {"species":["lugia"],"to":"living_dex"}
 to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
 heal: heal
 outside: [run] route to VermilionCity (15, 7) south
