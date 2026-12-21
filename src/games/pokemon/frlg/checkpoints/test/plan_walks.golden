@@ -45,13 +45,15 @@ route4_nurse: ok (no trainer on the sim), on Route4_PokemonCenter_1F (7, 4) nort
 before_salesman: ok, on Route4_PokemonCenter_1F (2, 3) west
 == autostory/plans/04.04-magikarp-to-box.plan.json
 pc_front: ok, on Route4_PokemonCenter_1F (11, 2) north
-== autostory/plans/04.05-mt-moon-fossil.plan.json
+== autostory/plans/04.05-mt-moon-1f.plan.json
 route4_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
 mt_moon_entrance: ok, on MtMoon_1F (18, 37) north
 mt_moon_1f: ok, on MtMoon_1F (3, 3) east
 below_moon_stone: ok, on MtMoon_1F (3, 3) north
+== autostory/plans/04.05b-mt-moon-b2f.plan.json
 b2f_ladder_foot: ok, on MtMoon_B2F (26, 21) east
 b2f_south: ok, on MtMoon_B2F (11, 21) north
+== autostory/plans/04.05c-mt-moon-fossil.plan.json
 ready_for_miguel: ok, on Route4_PokemonCenter_1F (7, 4) north
 below_miguel_trigger: FAILED: bad legs: no step north from (8, 4)
 below_helix_fossil: ok, on MtMoon_B2F (14, 8) north

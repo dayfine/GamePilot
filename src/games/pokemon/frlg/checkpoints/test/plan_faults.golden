@@ -139,7 +139,7 @@ route4_nurse: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: n
 before_salesman: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route4_PokemonCenter_1F (2, 2) west, reckoned on Route4_PokemonCenter_1F (2, 3) west
 == autostory/plans/04.04-magikarp-to-box.plan.json
 pc_front: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on Route4_PokemonCenter_1F (11, 2) west, not the target
-== autostory/plans/04.05-mt-moon-fossil.plan.json
+== autostory/plans/04.05-mt-moon-1f.plan.json
 route4_nurse: dropped turn tap: 2 variants, 0 fail
 mt_moon_entrance: late warp fade: 1 variants, 0 fail
 mt_moon_entrance: slow fade-in after every warp: 1 variants, 0 fail
@@ -154,6 +154,7 @@ mt_moon_1f: wild battle seen after a hold to a wall: 11 variants, 4 fail; first:
 mt_moon_1f: unwatched trainer sightline: 1 variants, 1 fail; first: step 59 (MtMoon_1F (33, 9)): FAILED: seen by lass at MtMoon_1F (33, 4)
 mt_moon_1f: repel budget: 25 unrepelled wild steps (first: MtMoon_1F (11, 17))
 below_moon_stone: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on MtMoon_1F (3, 3) east, not the target
+== autostory/plans/04.05b-mt-moon-b2f.plan.json
 b2f_ladder_foot: wild battle: 14 variants, 1 fail; first: wild step 1 (MtMoon_1F (4, 3)): FAILED: no_warp_fade: no fade after the hold onto the warp
 b2f_ladder_foot: wild battle, flash missed: 14 variants, 12 fail; first: wild step 1 (MtMoon_1F (4, 3)): FAILED: no_warp_fade: no fade after the hold onto the warp
 b2f_ladder_foot: late warp fade: 1 variants, 0 fail
@@ -163,14 +164,14 @@ b2f_ladder_foot: warp no-op: 2 variants, 0 fail
 b2f_ladder_foot: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 b2f_ladder_foot: wild battle, flash seen late: 8 variants, 0 fail
 b2f_ladder_foot: wild battle seen after a hold to a wall: 2 variants, 2 fail; first: wild step 18 (MtMoon_B1F (3, 17)): FAILED: no_warp_fade: no fade after the hold onto the warp
-b2f_ladder_foot: repel budget: 38 unrepelled wild steps (first: MtMoon_1F (4, 3))
 b2f_south: wild battle: 40 variants, 1 fail; first: wild step 13 (MtMoon_B2F (33, 17)): FAILED: on MtMoon_B1F (22, 18) north, reckoned on MtMoon_B2F (11, 21) north
 b2f_south: wild battle, flash missed: 40 variants, 24 fail; first: wild step 1 (MtMoon_B2F (26, 20)): FAILED: on MtMoon_B1F (5, 12) north, reckoned on MtMoon_B2F (11, 21) north
 b2f_south: dropped turn tap: 6 variants, 2 fail; first: turn tap 1: FAILED: on MtMoon_B1F (5, 12) north, reckoned on MtMoon_B2F (11, 21) north
 b2f_south: wild battle, flash seen late: 21 variants, 0 fail
 b2f_south: wild battle seen after a hold to a wall: 10 variants, 2 fail; first: wild step 96 (MtMoon_B2F (9, 38)): FAILED: on MtMoon_B2F (12, 21) north, reckoned on MtMoon_B2F (11, 21) north
 b2f_south: unwatched trainer sightline: 1 variants, 1 fail; first: step 24 (MtMoon_B2F (37, 22)): FAILED: seen by rocket_m at MtMoon_B2F (37, 21)
-b2f_south: repel budget: 117 unrepelled wild steps (first: MtMoon_B2F (26, 20))
+b2f_south: repel budget: 63 unrepelled wild steps (first: MtMoon_B2F (40, 28))
+== autostory/plans/04.05c-mt-moon-fossil.plan.json
 ready_for_miguel: wild battle: 75 variants, 6 fail; first: wild step 16 (MtMoon_B2F (11, 36)): FAILED: no_warp_fade: no fade after the hold onto the warp
 ready_for_miguel: wild battle, flash missed: 75 variants, 63 fail; first: wild step 4 (MtMoon_B2F (11, 24)): FAILED: no_warp_fade: no fade after the hold onto the warp
 ready_for_miguel: late warp fade: 1 variants, 0 fail
@@ -181,12 +182,10 @@ ready_for_miguel: dropped turn tap: 10 variants, 5 fail; first: turn tap 7: FAIL
 ready_for_miguel: wild battle, flash seen late: 38 variants, 12 fail; first: wild step 7 (MtMoon_B2F (11, 27)): FAILED: walk_blocked: 0 of 2 tiles walked east after 3 holds again: something stands in the way.
 ready_for_miguel: wild battle seen after a hold to a wall: 7 variants, 2 fail; first: wild step 46 (MtMoon_B2F (40, 37)): FAILED: walk_blocked: 0 of 6 tiles walked west after 3 holds again: something stands in the way.
 ready_for_miguel: unwatched trainer sightline: 1 variants, 1 fail; first: step 83 (MtMoon_B2F (37, 19)): FAILED: seen by rocket_m at MtMoon_B2F (37, 21)
-ready_for_miguel: repel budget: 223 unrepelled wild steps (first: MtMoon_B2F (11, 21))
 below_helix_fossil: wild battle: 2 variants, 0 fail
 below_helix_fossil: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (MtMoon_B2F (14, 10)): FAILED: on MtMoon_B2F (14, 10) north, reckoned on MtMoon_B2F (14, 8) north
 below_helix_fossil: wild battle, flash seen late: 2 variants, 0 fail
 below_helix_fossil: wild battle seen after a hold to a wall: 1 variants, 0 fail
-below_helix_fossil: repel budget: 3 unrepelled wild steps (first: MtMoon_B2F (14, 10))
 == autostory/plans/04.06-mega-kick-to-cerulean.plan.json
 mega_kick_tutor: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on Route4 (48, 6) north, reckoned on Route4 (50, 4) north
 above_ledge: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on Route4 (62, 10) south, reckoned on Route4 (93, 8) south
@@ -4487,4 +4486,4 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == map-seam optical-flow drop: 64 variants, 48 fail, on 46 route events
 == walk_into door-turn overshoot: 39 variants, 22 fail, on 22 route events
 == unwatched trainer sightline: 1050 variants, 33 fail, on 33 route events
-== repel budget: 172 variants, 14 fail, on 14 route events
+== repel budget: 170 variants, 11 fail, on 11 route events

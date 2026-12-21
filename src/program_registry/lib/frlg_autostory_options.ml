@@ -31,7 +31,7 @@ let fossil_option : Run_options.declared =
     key = "fossil";
     value = Run_options.One_of [ "helix"; "dome" ];
     presence = Run_options.Default "helix";
-    doc = "the Mt. Moon fossil taken in 04.05: helix (Omanyte) or dome (Kabuto)";
+    doc = "the Mt. Moon fossil taken in 04.05c: helix (Omanyte) or dome (Kabuto)";
   }
 
 let player_name_option : Run_options.declared =
