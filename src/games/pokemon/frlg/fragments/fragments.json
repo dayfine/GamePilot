@@ -892,7 +892,7 @@
       ]
     },
     "vermilion_to_ferry_sailor": {
-      "notes": "From anywhere outdoors in Kanto: Fly to Vermilion and walk to the pier above the Seagallop's sailor (24, 33). Needs Fly (--options fly_slot=N). The walk steps off the Center's row first: Oak's Aide may stand on it east of the Center, and an east walk to him stops short. Called before a ferry; its event ids are kept or take the call's id.",
+      "notes": "From anywhere outdoors in Kanto: Fly to Vermilion and walk to the pier above the Seagallop's sailor (24, 33). Needs Fly (--options fly_slot=N). The walk steps off the Center's row first: Oak's Aide may stand on it east of the Center, and an east walk to him stops short. Then it goes down column 27, east of the woman who wanders row 11. Called before a ferry; its event ids are kept or take the call's id.",
       "params": {},
       "events": [
         {
@@ -915,15 +915,22 @@
           "id": "east_on_row_8",
           "kind": "route",
           "action": "run",
-          "args": {"target": {"map": "VermilionCity", "tiles": [[24, 8]], "facing": "east"}},
-          "why": "East along row 8 to the pier's column: no wall at the leg's end, so a short walk is caught."
+          "args": {"target": {"map": "VermilionCity", "tiles": [[27, 8]], "facing": "east"}},
+          "why": "East along row 8 to column 27, one east of the woman who wanders row 11 from (18, 11) to (26, 11) (pret VermilionCity_EventScript_Woman): a walk south down the pier's column 24 meets her and stops short."
+        },
+        {
+          "id": "south_past_woman",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "VermilionCity", "tiles": [[27, 14]], "facing": "south"}},
+          "why": "South down column 27 past the woman's row to the building's wall at (27, 15): a hold that ends at a wall."
         },
         {
           "id": "to_vermilion_harbor_sailor",
           "kind": "route",
           "action": "run",
           "args": {"target": {"place": "vermilion_harbor_sailor"}},
-          "why": "South down the pier to the tile above the Seagallop's sailor (24, 33) (pret VermilionCity_EventScript_FerrySailor), facing him."
+          "why": "West one, then south down the pier to the tile above the Seagallop's sailor (24, 33) (pret VermilionCity_EventScript_FerrySailor), facing him."
         }
       ]
     },

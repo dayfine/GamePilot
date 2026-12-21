@@ -1,0 +1,20 @@
+(library
+ (name frlg_link_trade)
+ (public_name gamepilot.frlg_link_trade)
+ (libraries
+  gamepilot.wire
+  gamepilot.run_options
+  gamepilot.effects
+  gamepilot.multi_console
+  gamepilot.live_run
+  gamepilot.frlg_actions
+  gamepilot.frlg_readers
+  gamepilot.frlg_places
+  gamepilot.frlg_overworld
+  gamepilot.frlg_checkpoints
+  gamepilot.pokemon_engine
+  gamepilot.console_config
+  gamepilot.console_claim
+  gamepilot.run_record
+  gamepilot.grid_geometry
+  yojson))

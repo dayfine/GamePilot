@@ -113,6 +113,11 @@ let select g t state =
    eggs match nothing, and the pickup never calibrates. *)
 let held_search_radius = 8
 
+(* Not the fork's halving to 4: a pickup near advance 10409 lands 20 to 50
+   advances off its target, so a halved window left the egg's own pickup out,
+   and a wrong pair fit or none did. *)
+let min_pickup_radius = 64
+
 let log_windows g (held : EM.window) (pickup : EM.window) obs =
   g.log
     (Printf.sprintf
@@ -140,18 +145,28 @@ let warn_held g t (pairs : EM.hit list) =
       g.log (held_missed t best)
   | _ -> ()
 
-(* get_egg_search_results as pickup_frame_check calls it: the held frame near
-   the saved target (the fork's exactly, radius 0), the pickup near its
-   target; each search logged. *)
+(* get_egg_search_results as pickup_frame_check calls it: the held frame the
+   save holds (the fork's exactly, radius 0), then near it when none fits; the
+   pickup near its target, at least [min_pickup_radius]; each search logged.
+   The held frame exactly comes first: with free inherited stats a Lv5 egg
+   fits some pair on nearly every nearby held advance, and a nearer pickup on
+   a wrong one would outrank the egg's own pair. *)
 let search g t ~radius : Refine.search =
   let window seed target_advance radius : EM.window =
     { seeds = [ seed ]; target_seed = seed; target_advance; radius }
   in
-  let held = window t.held_seed t.held_advance held_search_radius in
-  let pickup = window t.seed t.advance radius in
-  let pairs obs =
+  let pickup = window t.seed t.advance (max radius min_pickup_radius) in
+  let search_held held_radius obs =
+    let held = window t.held_seed t.held_advance held_radius in
     log_windows g held pickup obs;
-    let pairs = g.egg_search ~held ~pickup obs in
+    g.egg_search ~held ~pickup obs
+  in
+  let pairs obs =
+    let pairs =
+      match search_held 0 obs with
+      | [] -> search_held held_search_radius obs
+      | on_target -> on_target
+    in
     g.log (EM.report pairs);
     warn_held g t pairs;
     pairs

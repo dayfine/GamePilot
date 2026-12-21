@@ -19,7 +19,8 @@ Nothing may hold the serial port afterwards:
 
 ## 2. Find the devices
 
-Find `PORT` (the board's serial device) and `INDEX` (the capture card's index or device path).
+Find `PORT` (the board's serial device) and `INDEX` (the capture card: its index, macOS `avf:` id
+or device path).
 Neither step opens a device.
 
 ### macOS
@@ -31,8 +32,17 @@ With a Computer Control profile:
 
 `switch-devices` reads `PORT` and the card's id from the profile. Without a profile, `PORT` is the
 board's `/dev/cu.usbmodem*` or `/dev/cu.usbserial*` device. The Swift tool is macOS-only
-(AVFoundation) and lists every capture device with its index and id: `INDEX` is the numeric index on
-the matching line.
+(AVFoundation) and lists every capture device with its index and id, in the order OpenCV numbers
+them; a built daemon prints the same list with `daemon/build/gamepilot_daemon --list-captures`.
+Neither opens a card.
+
+On macOS pass the card as `--capture avf:ID` (for example `avf:0x110000534d2109`), not its index:
+two identical cards (two MacroSilicon "USB Video") can swap indices between daemon launches, so
+`--capture 1` may open the other console's card. The id is the card's USB location plus its vendor
+and product ids, so it stays the same while the card stays in the same USB port; `system_profiler
+SPCameraDataType` shows it as "Unique ID". The daemon looks the id up when it opens the card and
+fails, listing the ids present, if the card is not there. The same value goes in `consoles.json`
+(`"capture": "avf:0x110000534d2109"`); `gamepilot setup` suggests it.
 
 ### Linux
 

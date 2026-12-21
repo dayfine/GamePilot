@@ -13,14 +13,24 @@ let moves_page_known () =
   ignore (Effects.submit [ Wire.Wait { wait_ms = flip_ms } ] : Wire.batch_done);
   moves
 
+(* An egg's summary has its info page only (pokefirered
+   pokemon_summary_screen.c: no skills or moves page for an egg): no level, no
+   moves, and no RIGHT that would wait for a page that never shows. *)
+let reads_more_pages wants species =
+  species <> Party_species.egg && wants species
+
 let read_pages ~log ~read_level ~read_moves slot =
   let species =
     Option.value (P.settled Party_species.read_shown) ~default:unread_species
   in
   let level =
-    if read_level species then P.settled Member_level.read_shown else None
+    if reads_more_pages read_level species then
+      P.settled Member_level.read_shown
+    else None
   in
-  let moves = if read_moves species then moves_page_known () else None in
+  let moves =
+    if reads_more_pages read_moves species then moves_page_known () else None
+  in
   let member : Room_policy.member = { slot; species; level; moves } in
   log
     (Printf.sprintf "Party: slot %d is %s." slot

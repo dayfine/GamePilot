@@ -28,6 +28,10 @@ void check_version_and_hub() {
   CHECK(ver.has_value() && ver->version);
   CHECK(!parse({"--version", "--hub"}).has_value());
   CHECK(!parse({"--version", "--backend", "mgba"}).has_value());
+  const auto list = parse({"--list-captures"});
+  CHECK(list.has_value() && list->list_captures);
+  CHECK(!parse({"--list-captures", "--version"}).has_value());
+  CHECK(!parse({"--list-captures", "--backend", "switch"}).has_value());
 
   const auto hub = parse({"--hub", "--registry", "/tmp/watch", "--watch-port",
                           "47905", "--listen", "0.0.0.0"});

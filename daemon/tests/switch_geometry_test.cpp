@@ -18,7 +18,7 @@ namespace {
 
 const std::string kDir = GAMEPILOT_SWITCH_CAPTURES_DIR;
 
-// The FRLG captures (pc-deposit-20261102/pc6_n.png is a BDSP frame).
+// The FRLG captures (pc_box/.../pc6_n.png is a BDSP frame).
 const std::vector<std::string> kFrlgCaptures = {
     "pc_box/deposit/switch/pc-deposit-20261102/pc10_b2.png",
     "pc_box/deposit/switch/pc-deposit-20261102/pc6_box.png",
@@ -69,10 +69,12 @@ void check_frlg_captures() {
 void check_wrong_geometry() {
   const Box picture = nso_gba_viewport().picture;
   // A BDSP frame fills the whole frame.
-  const cv::Mat bdsp = cv::imread(kDir + "/pc-deposit-20261102/pc6_n.png");
+  const cv::Mat bdsp =
+      cv::imread(kDir + "/pc_box/deposit/switch/pc-deposit-20261102/pc6_n.png");
   CHECK(!check_geometry(bdsp, picture).ok);
   // The FRLG picture moved 3 game pixels (20 frame pixels) right.
-  const cv::Mat frame = cv::imread(kDir + "/tmcase/01-bag-items.png");
+  const cv::Mat frame =
+      cv::imread(kDir + "/bag/switch/tmcase/01-bag-items.png");
   cv::Mat shifted = cv::Mat::zeros(frame.size(), frame.type());
   frame(cv::Rect(0, 0, 1900, 1080))
       .copyTo(shifted(cv::Rect(20, 0, 1900, 1080)));
@@ -87,8 +89,8 @@ void check_wrong_geometry() {
                                small.cols, small.rows)));
   CHECK(!check_geometry(shrunk, picture).ok);
   // Nothing on screen.
-  CHECK(!check_geometry(cv::Mat::zeros(frame.size(), frame.type()), picture)
-             .ok);
+  CHECK(
+      !check_geometry(cv::Mat::zeros(frame.size(), frame.type()), picture).ok);
 }
 
 // A saved frame reads back pixel for pixel: the file is the PNG's bytes, with
@@ -96,7 +98,8 @@ void check_wrong_geometry() {
 void check_save_png_round_trip() {
   cv::Mat frame(64, 64, CV_8UC3);
   cv::randu(frame, cv::Scalar::all(0), cv::Scalar::all(255));
-  const std::string path = std::string(GAMEPILOT_TEST_OUTPUT_DIR) + "/save_png_test.png";
+  const std::string path =
+      std::string(GAMEPILOT_TEST_OUTPUT_DIR) + "/save_png_test.png";
   save_png(path, frame);
   const cv::Mat read = cv::imread(path, cv::IMREAD_COLOR);
   CHECK(!read.empty() && read.size() == frame.size() &&

@@ -165,6 +165,23 @@ let center_nurse name () =
   | Ok g -> Pokemon_engine.Pose.to_string (Grid g)
   | Error e -> e
 
+(* The Safari Zone walks' tiles (Frlg_actions.Safari_zone_presses) are the
+   table's places. *)
+let safari_places () =
+  let module S = Frlg_actions.Safari_zone_presses in
+  let same name (spot : S.spot) =
+    match Place_table.find table name with
+    | Ok p -> p.map = spot.map && Grid_geometry.Tile_pos.equal p.stand spot.tile
+    | Error _ -> false
+  in
+  let areas = Frlg_rng.Safari_zone_route.all in
+  let grass a =
+    same ("safari_" ^ Frlg_rng.Safari_zone_route.name a ^ "_grass") (S.grass a)
+  in
+  Printf.sprintf "shore %b, grass %b"
+    (same "safari_pond_shore" S.pond_shore)
+    (List.for_all grass areas)
+
 let case name input expectation = { Table_test.name; input; expectation }
 
 let () =
@@ -172,10 +189,12 @@ let () =
     [
       case "every place's object is in the maps, usable from its stand tile"
         (fun () -> failures resolves)
-        "132 places, all pass";
+        "137 places, all pass";
       case "every place's stand tile is walked to from a warp"
         (fun () -> failures reachable)
-        "132 places, all pass";
+        "137 places, all pass";
+      case "the Safari Zone walks end on the table's places" safari_places
+        "shore true, grass true";
       case "every town's Fly name is one Fly knows" towns_fly
         "12 towns, all pass";
       case "every town's nurse and mart start with the town's key" towns_prefix

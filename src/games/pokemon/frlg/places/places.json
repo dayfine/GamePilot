@@ -644,6 +644,36 @@
       "stand": [12, 4],
       "facing": "south"
     },
+    "safari_center_grass": {
+      "map": "SafariZone_Center",
+      "object": {"not_in_maps": "the Safari Zone entrance area's grass south-west of the gate's warp in (26, 30): the Wild RNG walk's end for the center target"},
+      "stand": [24, 27],
+      "facing": "north"
+    },
+    "safari_east_grass": {
+      "map": "SafariZone_East",
+      "object": {"not_in_maps": "the grass at the south of the Safari Zone's area 1 (east): the Wild RNG walk's end for the east target"},
+      "stand": [30, 29],
+      "facing": "east"
+    },
+    "safari_north_grass": {
+      "map": "SafariZone_North",
+      "object": {"not_in_maps": "the grass at the south of the Safari Zone's area 2 (north), north of the warp from the center pond: the Wild RNG walk's end for the north target"},
+      "stand": [30, 32],
+      "facing": "north"
+    },
+    "safari_pond_shore": {
+      "map": "SafariZone_Center",
+      "object": {"not_in_maps": "the south shore of the Safari Zone center pond, facing north into water to surf toward areas 2 and 3"},
+      "stand": [32, 19],
+      "facing": "north"
+    },
+    "safari_west_grass": {
+      "map": "SafariZone_West",
+      "object": {"not_in_maps": "the grass in the south of the Safari Zone's area 3 (west): the Wild RNG walk's end for the west target"},
+      "stand": [15, 27],
+      "facing": "south"
+    },
     "seven_island_harbor_sailor": {
       "map": "SevenIsland_Harbor",
       "object": {"npc": "SevenIsland_Harbor_EventScript_Sailor"},

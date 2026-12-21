@@ -45,13 +45,15 @@ route4_nurse: ok (no trainer on the sim), on Route4_PokemonCenter_1F (7, 4) nort
 before_salesman: ok, on Route4_PokemonCenter_1F (2, 3) west
 == autostory/plans/04.04-magikarp-to-box.plan.json
 pc_front: ok, on Route4_PokemonCenter_1F (11, 2) north
-== autostory/plans/04.05-mt-moon-fossil.plan.json
+== autostory/plans/04.05-mt-moon-1f.plan.json
 route4_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
 mt_moon_entrance: ok, on MtMoon_1F (18, 37) north
 mt_moon_1f: ok, on MtMoon_1F (3, 3) east
 below_moon_stone: ok, on MtMoon_1F (3, 3) north
+== autostory/plans/04.05b-mt-moon-b2f.plan.json
 b2f_ladder_foot: ok, on MtMoon_B2F (26, 21) east
 b2f_south: ok, on MtMoon_B2F (11, 21) north
+== autostory/plans/04.05c-mt-moon-fossil.plan.json
 ready_for_miguel: ok, on Route4_PokemonCenter_1F (7, 4) north
 below_miguel_trigger: FAILED: bad legs: no step north from (8, 4)
 below_helix_fossil: ok, on MtMoon_B2F (14, 8) north
@@ -85,12 +87,13 @@ beside_misty: ok, on CeruleanCity_Gym (9, 6) west
 gym_way_out: ok, on CeruleanCity_Gym (9, 13) east
 cerulean_nurse_2: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 below_rival: ok, on CeruleanCity (23, 7) north
-== autostory/plans/05.02c-cerulean-rival.plan.json
+== autostory/plans/05.02c-route4-razor-leaf.plan.json
 route4_razor_leaf_patch: ok, on Route4 (86, 16) west
 cerulean_road: not walked: no start pose: learn_razor_leaf (grind) declares no single-tile end
 cerulean_east_wall: ok, on CeruleanCity (26, 21) east
 cerulean_nurse_pre: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 back_below_rival_bulbasaur: ok, on CeruleanCity (23, 7) north
+== autostory/plans/05.02d-cerulean-rival.plan.json
 cerulean_mart_clerk: ok, on CeruleanCity_Mart (4, 3) west
 back_below_rival: ok, on CeruleanCity (23, 7) north
 below_cerulean_ledge: ok, on CeruleanCity (25, 21) south
@@ -677,7 +680,8 @@ scyther.to_pc: not walked: no start pose: scyther.claim (gift_rng) declares no s
 scyther.outside: ok, on CeladonCity (39, 21) south
 == dex_collection/plans/100-unown.plan.json
 unown.off_aide_row: ok, on VermilionCity (15, 8) south
-unown.east_on_row_8: ok, on VermilionCity (24, 8) east
+unown.east_on_row_8: ok, on VermilionCity (27, 8) east
+unown.south_past_woman: ok, on VermilionCity (27, 14) south
 unown.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 unown.to_tanoby_shore: ok (no trainer on the sim), on SevenIsland_TanobyRuins (64, 4) south
 unown.to_spot: ok (no trainer on the sim), on SevenIsland_TanobyRuins_MoneanChamber (11, 14) north
@@ -687,7 +691,8 @@ unown.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 unown.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/101-mantine.plan.json
 mantine.off_aide_row: ok, on VermilionCity (15, 8) south
-mantine.east_on_row_8: ok, on VermilionCity (24, 8) east
+mantine.east_on_row_8: ok, on VermilionCity (27, 8) east
+mantine.south_past_woman: ok, on VermilionCity (27, 14) south
 mantine.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 mantine.to_shore: ok (no trainer on the sim), on SevenIsland_TrainerTower (50, 26) north
 mantine.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
@@ -703,7 +708,8 @@ tangela.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
 tangela.outside: ok, on ViridianCity (26, 27) south
 == dex_collection/plans/103-seel.plan.json
 seel.off_aide_row: ok, on VermilionCity (15, 8) south
-seel.east_on_row_8: ok, on VermilionCity (24, 8) east
+seel.east_on_row_8: ok, on VermilionCity (27, 8) east
+seel.south_past_woman: ok, on VermilionCity (27, 14) south
 seel.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 seel.to_east_shore: ok, on FourIsland (39, 23) north
 seel.to_spot: ok (no trainer on the sim), on FourIsland_IcefallCave_Entrance (17, 28) north
@@ -713,7 +719,8 @@ seel.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 seel.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/104-dewgong.plan.json
 dewgong.off_aide_row: ok, on VermilionCity (15, 8) south
-dewgong.east_on_row_8: ok, on VermilionCity (24, 8) east
+dewgong.east_on_row_8: ok, on VermilionCity (27, 8) east
+dewgong.south_past_woman: ok, on VermilionCity (27, 14) south
 dewgong.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 dewgong.to_east_shore: ok, on FourIsland (39, 23) north
 dewgong.to_spot: ok (no trainer on the sim), on FourIsland_IcefallCave_Entrance (17, 28) north
@@ -723,7 +730,8 @@ dewgong.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 dewgong.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/105-ponyta.plan.json
 ponyta.off_aide_row: ok, on VermilionCity (15, 8) south
-ponyta.east_on_row_8: ok, on VermilionCity (24, 8) east
+ponyta.east_on_row_8: ok, on VermilionCity (27, 8) east
+ponyta.south_past_woman: ok, on VermilionCity (27, 14) south
 ponyta.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 ponyta.to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
 ponyta.to_spot: ok (no trainer on the sim), on OneIsland_KindleRoad (10, 113) north
@@ -755,12 +763,69 @@ dugtrio.outside: ok, on VermilionCity (15, 7) south
 to_spot: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch (wild_rng) declares no single-tile end
 outside: ok, on Route4 (12, 6) south
+== dex_collection/plans/110-chansey.plan.json
+chansey.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+chansey.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+chansey.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+chansey.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/110-lost-cave-incense.plan.json
+incense.to_west_shore: ok, on FiveIsland (8, 10) west
+to_room1_east: ok, on FiveIsland_LostCave_Room1 (7, 5) east
+incense.to_harbor: ok, on FiveIsland_Harbor (8, 5) south
+incense.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/111-chansey.plan.json
+chansey.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+chansey.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+chansey.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+chansey.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/112-kangaskhan.plan.json
+kangaskhan.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+kangaskhan.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+kangaskhan.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+kangaskhan.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/113-tauros.plan.json
+tauros.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+tauros.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+tauros.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+tauros.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/114-rhyhorn.plan.json
+rhyhorn.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+rhyhorn.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+rhyhorn.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+rhyhorn.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/115-rhyhorn.plan.json
+rhyhorn.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+rhyhorn.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+rhyhorn.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+rhyhorn.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/116-exeggcute.plan.json
+exeggcute.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+exeggcute.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+exeggcute.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+exeggcute.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/117-exeggcute.plan.json
+exeggcute.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
+exeggcute.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
+exeggcute.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+exeggcute.outside: ok, on FuchsiaCity (25, 32) south
 == dex_collection/plans/12-super-rod.plan.json
 to_brother: ok (no trainer on the sim), on Route12_FishingHouse (4, 5) north
 out_of_house: ok, on Route12 (12, 87) south
+== dex_collection/plans/120-dragon-scale.plan.json
+ferry.off_aide_row: ok, on VermilionCity (15, 8) south
+ferry.east_on_row_8: ok, on VermilionCity (27, 8) east
+ferry.south_past_woman: ok, on VermilionCity (27, 14) south
+ferry.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+to_surf_shore: ok (no trainer on the sim), on SixIsland_WaterPath (12, 55) east
+above_dragon_scale: ok (no trainer on the sim), on SixIsland_WaterPath (17, 86) south
+to_harbor: ok, on SixIsland_Harbor (8, 5) south
+below_aide_row: ok, on VermilionCity (15, 8) north
+to_center_outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/120-togepi.plan.json
 togepi.off_aide_row: ok, on VermilionCity (15, 8) south
-togepi.east_on_row_8: ok, on VermilionCity (24, 8) east
+togepi.east_on_row_8: ok, on VermilionCity (27, 8) east
+togepi.south_past_woman: ok, on VermilionCity (27, 14) south
 togepi.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 togepi.to_west_shore: ok, on FiveIsland (8, 10) west
 to_gentleman: ok, on FiveIsland_WaterLabyrinth (14, 12) north
@@ -768,6 +833,18 @@ to_daycare_man: ok, on FourIsland (16, 14) north
 to_center: not walked: no start pose: hatch (daycare_hatch_egg) declares no single-tile end
 to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
 to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
+== dex_collection/plans/122-up-grade.plan.json
+ferry.off_aide_row: ok, on VermilionCity (15, 8) south
+ferry.east_on_row_8: ok, on VermilionCity (27, 8) east
+ferry.south_past_woman: ok, on VermilionCity (27, 14) south
+ferry.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+below_warehouse_door: ok (no trainer on the sim), on FiveIsland_Meadow (12, 22) north
+into_warehouse: ok, on FiveIsland_RocketWarehouse (24, 24) north
+to_west_room: FAILED: bad legs: no step west from (20, 22)
+below_up_grade: not walked: no start pose: to_west_room (legs) was not walked
+to_harbor: ok, on FiveIsland_Harbor (8, 5) south
+below_aide_row: ok, on VermilionCity (15, 8) north
+to_center_outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/13-meowth.plan.json
 meowth.to_spot: ok (no trainer on the sim), on Route7 (11, 6) north
 meowth.to_pc: not walked: no start pose: meowth.catch (wild_rng) declares no single-tile end
@@ -1033,7 +1110,8 @@ krabby.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
 krabby.outside: ok, on ViridianCity (26, 27) south
 == dex_collection/plans/78-natu.plan.json
 natu.off_aide_row: ok, on VermilionCity (15, 8) south
-natu.east_on_row_8: ok, on VermilionCity (24, 8) east
+natu.east_on_row_8: ok, on VermilionCity (27, 8) east
+natu.south_past_woman: ok, on VermilionCity (27, 14) south
 natu.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 natu.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
 natu.to_harbor: ok, on SixIsland_Harbor (8, 5) south
@@ -1042,7 +1120,8 @@ natu.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 natu.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/79-yanma.plan.json
 yanma.off_aide_row: ok, on VermilionCity (15, 8) south
-yanma.east_on_row_8: ok, on VermilionCity (24, 8) east
+yanma.east_on_row_8: ok, on VermilionCity (27, 8) east
+yanma.south_past_woman: ok, on VermilionCity (27, 14) south
 yanma.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 yanma.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
 yanma.to_harbor: ok, on SixIsland_Harbor (8, 5) south
@@ -1051,7 +1130,8 @@ yanma.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 yanma.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/80-wooper.plan.json
 wooper.off_aide_row: ok, on VermilionCity (15, 8) south
-wooper.east_on_row_8: ok, on VermilionCity (24, 8) east
+wooper.east_on_row_8: ok, on VermilionCity (27, 8) east
+wooper.south_past_woman: ok, on VermilionCity (27, 14) south
 wooper.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 wooper.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
 wooper.to_harbor: ok, on SixIsland_Harbor (8, 5) south
@@ -1060,7 +1140,8 @@ wooper.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 wooper.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/81-wobbuffet.plan.json
 wobbuffet.off_aide_row: ok, on VermilionCity (15, 8) south
-wobbuffet.east_on_row_8: ok, on VermilionCity (24, 8) east
+wobbuffet.east_on_row_8: ok, on VermilionCity (27, 8) east
+wobbuffet.south_past_woman: ok, on VermilionCity (27, 14) south
 wobbuffet.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 wobbuffet.to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
 wobbuffet.to_harbor: ok, on SixIsland_Harbor (8, 5) south
@@ -1069,7 +1150,8 @@ wobbuffet.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 wobbuffet.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/82-spinarak.plan.json
 spinarak.off_aide_row: ok, on VermilionCity (15, 8) south
-spinarak.east_on_row_8: ok, on VermilionCity (24, 8) east
+spinarak.east_on_row_8: ok, on VermilionCity (27, 8) east
+spinarak.south_past_woman: ok, on VermilionCity (27, 14) south
 spinarak.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 spinarak.to_surf_shore: ok (no trainer on the sim), on SixIsland_WaterPath (12, 55) east
 spinarak.land_north: ok (no trainer on the sim), on SixIsland_WaterPath (7, 25) north
@@ -1080,7 +1162,8 @@ spinarak.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 spinarak.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/83-ledyba.plan.json
 ledyba.off_aide_row: ok, on VermilionCity (15, 8) south
-ledyba.east_on_row_8: ok, on VermilionCity (24, 8) east
+ledyba.east_on_row_8: ok, on VermilionCity (27, 8) east
+ledyba.south_past_woman: ok, on VermilionCity (27, 14) south
 ledyba.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 ledyba.to_surf_shore: ok (no trainer on the sim), on SixIsland_WaterPath (12, 55) east
 ledyba.land_north: ok (no trainer on the sim), on SixIsland_WaterPath (7, 25) north
@@ -1091,7 +1174,8 @@ ledyba.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 ledyba.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/84-heracross.plan.json
 heracross.off_aide_row: ok, on VermilionCity (15, 8) south
-heracross.east_on_row_8: ok, on VermilionCity (24, 8) east
+heracross.east_on_row_8: ok, on VermilionCity (27, 8) east
+heracross.south_past_woman: ok, on VermilionCity (27, 14) south
 heracross.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 heracross.to_surf_shore: ok (no trainer on the sim), on SixIsland_WaterPath (12, 55) east
 heracross.land_north: ok (no trainer on the sim), on SixIsland_WaterPath (7, 25) north
@@ -1102,7 +1186,8 @@ heracross.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 heracross.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/85-qwilfish.plan.json
 qwilfish.off_aide_row: ok, on VermilionCity (15, 8) south
-qwilfish.east_on_row_8: ok, on VermilionCity (24, 8) east
+qwilfish.east_on_row_8: ok, on VermilionCity (27, 8) east
+qwilfish.south_past_woman: ok, on VermilionCity (27, 14) south
 qwilfish.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 qwilfish.to_shore: ok (no trainer on the sim), on SixIsland_WaterPath (12, 55) east
 qwilfish.to_harbor: ok, on SixIsland_Harbor (8, 5) south
@@ -1111,7 +1196,8 @@ qwilfish.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 qwilfish.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/86-sentret.plan.json
 sentret.off_aide_row: ok, on VermilionCity (15, 8) south
-sentret.east_on_row_8: ok, on VermilionCity (24, 8) east
+sentret.east_on_row_8: ok, on VermilionCity (27, 8) east
+sentret.south_past_woman: ok, on VermilionCity (27, 14) south
 sentret.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 sentret.to_spot: ok (no trainer on the sim), on SevenIsland_SevaultCanyon_Entrance (7, 9) south
 sentret.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
@@ -1120,7 +1206,8 @@ sentret.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 sentret.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/87-phanpy.plan.json
 phanpy.off_aide_row: ok, on VermilionCity (15, 8) south
-phanpy.east_on_row_8: ok, on VermilionCity (24, 8) east
+phanpy.east_on_row_8: ok, on VermilionCity (27, 8) east
+phanpy.south_past_woman: ok, on VermilionCity (27, 14) south
 phanpy.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 phanpy.to_spot: ok (no trainer on the sim), on SevenIsland_SevaultCanyon (8, 9) east
 phanpy.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
@@ -1129,7 +1216,8 @@ phanpy.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 phanpy.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/88-skarmory.plan.json
 skarmory.off_aide_row: ok, on VermilionCity (15, 8) south
-skarmory.east_on_row_8: ok, on VermilionCity (24, 8) east
+skarmory.east_on_row_8: ok, on VermilionCity (27, 8) east
+skarmory.south_past_woman: ok, on VermilionCity (27, 14) south
 skarmory.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 skarmory.to_spot: ok (no trainer on the sim), on SevenIsland_SevaultCanyon (8, 9) east
 skarmory.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
@@ -1138,7 +1226,8 @@ skarmory.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 skarmory.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/89-larvitar.plan.json
 larvitar.off_aide_row: ok, on VermilionCity (15, 8) south
-larvitar.east_on_row_8: ok, on VermilionCity (24, 8) east
+larvitar.east_on_row_8: ok, on VermilionCity (27, 8) east
+larvitar.south_past_woman: ok, on VermilionCity (27, 14) south
 larvitar.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 larvitar.to_spot: ok (no trainer on the sim), on SevenIsland_SevaultCanyon (8, 9) east
 larvitar.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
@@ -1147,7 +1236,8 @@ larvitar.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 larvitar.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/90-hoppip.plan.json
 hoppip.off_aide_row: ok, on VermilionCity (15, 8) south
-hoppip.east_on_row_8: ok, on VermilionCity (24, 8) east
+hoppip.east_on_row_8: ok, on VermilionCity (27, 8) east
+hoppip.south_past_woman: ok, on VermilionCity (27, 14) south
 hoppip.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 hoppip.to_spot: ok (no trainer on the sim), on FiveIsland_Meadow (5, 7) north
 hoppip.to_harbor: ok, on FiveIsland_Harbor (8, 5) south
@@ -1156,7 +1246,8 @@ hoppip.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 hoppip.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/91-swinub.plan.json
 swinub.off_aide_row: ok, on VermilionCity (15, 8) south
-swinub.east_on_row_8: ok, on VermilionCity (24, 8) east
+swinub.east_on_row_8: ok, on VermilionCity (27, 8) east
+swinub.south_past_woman: ok, on VermilionCity (27, 14) south
 swinub.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 swinub.to_east_shore: ok, on FourIsland (39, 23) north
 swinub.into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north
@@ -1167,7 +1258,8 @@ swinub.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 swinub.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/92-delibird.plan.json
 delibird.off_aide_row: ok, on VermilionCity (15, 8) south
-delibird.east_on_row_8: ok, on VermilionCity (24, 8) east
+delibird.east_on_row_8: ok, on VermilionCity (27, 8) east
+delibird.south_past_woman: ok, on VermilionCity (27, 14) south
 delibird.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 delibird.to_east_shore: ok, on FourIsland (39, 23) north
 delibird.into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north
@@ -1178,7 +1270,8 @@ delibird.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 delibird.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/93-slugma.plan.json
 slugma.off_aide_row: ok, on VermilionCity (15, 8) south
-slugma.east_on_row_8: ok, on VermilionCity (24, 8) east
+slugma.east_on_row_8: ok, on VermilionCity (27, 8) east
+slugma.south_past_woman: ok, on VermilionCity (27, 14) south
 slugma.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 slugma.to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
 slugma.to_kindle_mid_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (9, 123) north
@@ -1193,7 +1286,8 @@ slugma.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 slugma.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/94-sneasel.plan.json
 sneasel.off_aide_row: ok, on VermilionCity (15, 8) south
-sneasel.east_on_row_8: ok, on VermilionCity (24, 8) east
+sneasel.east_on_row_8: ok, on VermilionCity (27, 8) east
+sneasel.south_past_woman: ok, on VermilionCity (27, 14) south
 sneasel.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 sneasel.to_east_shore: ok, on FourIsland (39, 23) north
 sneasel.into_icefall_cave: ok, on FourIsland_IcefallCave_Entrance (17, 28) north
@@ -1204,7 +1298,8 @@ sneasel.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 sneasel.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/95-marill.plan.json
 marill.off_aide_row: ok, on VermilionCity (15, 8) south
-marill.east_on_row_8: ok, on VermilionCity (24, 8) east
+marill.east_on_row_8: ok, on VermilionCity (27, 8) east
+marill.south_past_woman: ok, on VermilionCity (27, 14) south
 marill.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_spot: ok (no trainer on the sim), on SixIsland_RuinValley (42, 11) west
 marill.to_harbor: ok, on SixIsland_Harbor (8, 5) south
@@ -1213,7 +1308,8 @@ marill.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 marill.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/96-remoraid.plan.json
 remoraid.off_aide_row: ok, on VermilionCity (15, 8) south
-remoraid.east_on_row_8: ok, on VermilionCity (24, 8) east
+remoraid.east_on_row_8: ok, on VermilionCity (27, 8) east
+remoraid.south_past_woman: ok, on VermilionCity (27, 14) south
 remoraid.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_shore: ok (no trainer on the sim), on SixIsland_WaterPath (12, 55) east
 remoraid.to_harbor: ok, on SixIsland_Harbor (8, 5) south
@@ -1222,7 +1318,8 @@ remoraid.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 remoraid.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/97-dunsparce.plan.json
 dunsparce.off_aide_row: ok, on VermilionCity (15, 8) south
-dunsparce.east_on_row_8: ok, on VermilionCity (24, 8) east
+dunsparce.east_on_row_8: ok, on VermilionCity (27, 8) east
+dunsparce.south_past_woman: ok, on VermilionCity (27, 14) south
 dunsparce.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 dunsparce.to_spot: ok (no trainer on the sim), on ThreeIsland_Port (34, 7) east
 dunsparce.to_harbor: ok, on ThreeIsland_Harbor (8, 5) south
@@ -1231,7 +1328,8 @@ dunsparce.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 dunsparce.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/98-murkrow.plan.json
 murkrow.off_aide_row: ok, on VermilionCity (15, 8) south
-murkrow.east_on_row_8: ok, on VermilionCity (24, 8) east
+murkrow.east_on_row_8: ok, on VermilionCity (27, 8) east
+murkrow.south_past_woman: ok, on VermilionCity (27, 14) south
 murkrow.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 murkrow.to_west_shore: ok, on FiveIsland (8, 10) west
 murkrow.to_spot: ok (no trainer on the sim), on FiveIsland_LostCave_Room1 (7, 6) east
@@ -1241,7 +1339,8 @@ murkrow.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 murkrow.outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/99-misdreavus.plan.json
 misdreavus.off_aide_row: ok, on VermilionCity (15, 8) south
-misdreavus.east_on_row_8: ok, on VermilionCity (24, 8) east
+misdreavus.east_on_row_8: ok, on VermilionCity (27, 8) east
+misdreavus.south_past_woman: ok, on VermilionCity (27, 14) south
 misdreavus.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 misdreavus.to_west_shore: ok, on FiveIsland (8, 10) west
 misdreavus.to_spot: ok (no trainer on the sim), on FiveIsland_LostCave_Room1 (7, 6) east
@@ -1355,7 +1454,8 @@ mewtwo.to_nurse: ok, on SaffronCity_PokemonCenter_1F (7, 4) north
 mewtwo.outside: ok, on SaffronCity (24, 39) south
 == legendaries/plans/40-to-navel-rock.plan.json
 off_aide_row: ok, on VermilionCity (15, 8) south
-east_on_row_8: ok, on VermilionCity (24, 8) east
+east_on_row_8: ok, on VermilionCity (27, 8) east
+south_past_woman: ok, on VermilionCity (27, 14) south
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == legendaries/plans/41-ho-oh-front.plan.json
 to_ho_oh_step: ok, on NavelRock_Summit (9, 13) north
@@ -1371,7 +1471,8 @@ to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
 out_of_center: ok, on IndigoPlateau_Exterior (11, 7) south
 == legendaries/plans/50-to-birth-island.plan.json
 off_aide_row: ok, on VermilionCity (15, 8) south
-east_on_row_8: ok, on VermilionCity (24, 8) east
+east_on_row_8: ok, on VermilionCity (27, 8) east
+south_past_woman: ok, on VermilionCity (27, 14) south
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
 == legendaries/plans/51-triangle-puzzle.plan.json
@@ -1496,7 +1597,8 @@ to_ruby: ok, on MtEmber_RubyPath_B5F (8, 7) west
 below_celio: ok, on OneIsland_PokemonCenter_1F (15, 7) north
 == sevii_story/plans/11-to-four-island.plan.json
 off_aide_row: ok, on VermilionCity (15, 8) south
-east_on_row_8: ok, on VermilionCity (24, 8) east
+east_on_row_8: ok, on VermilionCity (27, 8) east
+south_past_woman: ok, on VermilionCity (27, 14) south
 to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == sevii_story/plans/12-icefall-hm07.plan.json
 onto_four_island: ok, on FourIsland (10, 28) north
@@ -1569,7 +1671,8 @@ to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
 out_of_center: ok, on IndigoPlateau_Exterior (11, 7) south
 == supplies/plans/03-sail-to-six-island.plan.json
 six_island.off_aide_row: ok, on VermilionCity (15, 8) south
-six_island.east_on_row_8: ok, on VermilionCity (24, 8) east
+six_island.east_on_row_8: ok, on VermilionCity (27, 8) east
+six_island.south_past_woman: ok, on VermilionCity (27, 14) south
 six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 == team_training/plans/01-rare-candy-farm.plan.json
 face_route6_rare_candy: ok, on Route6 (19, 6) north
@@ -1578,4 +1681,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1321 route events: 1166 ok, 29 failed, 126 not walked
+== 1410 route events: 1253 ok, 30 failed, 127 not walked

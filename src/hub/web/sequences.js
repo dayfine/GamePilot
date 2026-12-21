@@ -178,7 +178,7 @@ async function launchSequence() {
   };
   const r = await fetch('/api/sequences', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: runHeaders(),
     body: JSON.stringify(body),
   });
   const j = await r.json();
@@ -198,7 +198,7 @@ async function resumeSequence(seqId) {
   }
   const r = await fetch('/api/sequences/' + encodeURIComponent(seqId) + '/resume', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: runHeaders(),
     body: JSON.stringify({ console: selectedConsole }),
   });
   const j = await r.json();

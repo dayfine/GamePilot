@@ -13,7 +13,10 @@ type backend =
       serial : string option;
           (** Controller serial port (e.g. ["/dev/cu.usbserial-..."] or
               ["COM3"]); [None] for capture-only / dry-run setups. *)
-      capture : string;  (** Capture card device name or index. *)
+      capture : string;
+          (** The daemon's [--capture]: an index (["0"]), a card's AVFoundation
+              id on macOS (["avf:0x110000534d2109"], stable across launches,
+              unlike an index) or a device path. *)
     }
       (** A Nintendo Switch driven through a controller board and capture card.
       *)
@@ -135,6 +138,7 @@ module Device_discovery : sig
     captures:capture_device list ->
     (string * string * string option * string) list
   (** Pairs discovered serial ports and capture devices into
-      [(id, name, serial, capture)] tuples ([console-a] / ["Console A"], ...).
-  *)
+      [(id, name, serial, capture)] tuples ([console-a] / ["Console A"], ...);
+      [capture] is ["avf:" ^ device_id] for a macOS id, the device path on
+      Linux, else the index. *)
 end

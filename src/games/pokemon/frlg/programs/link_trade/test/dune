@@ -1,0 +1,19 @@
+(tests
+ (names test_link_trade test_live_link_trade)
+ (libraries
+  ounit2
+  matchers
+  threads.posix
+  gamepilot.wire
+  gamepilot.run_options
+  gamepilot.effects
+  gamepilot.multi_console
+  gamepilot.live_run
+  gamepilot.frlg_readers
+  gamepilot.frlg_link_trade
+  gamepilot.frlg_checkpoints
+  gamepilot.grid_geometry
+  image_probe_fixtures
+  yojson)
+ (deps
+  (glob_files ../../../readers/test/fixtures/link_trade.*.jsonl)))

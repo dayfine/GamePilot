@@ -54,7 +54,7 @@ let obs : MS.observation =
    seed ID gives (the last repeats); [held_at]: the held advance each egg
    search finds (the last repeats); [calibs] collects each reset's
    calibrations. *)
-let fake ?(black = true) ?(hatched = P.Hatched obs) ?(held_at = [])
+let fake ?(black = true) ?(hatched = P.Hatched obs) ?(held_at = []) ?fits
     ?(calibs = ref []) ?(shown = ref []) ~eggs ~seeds calls =
   let resets = ref 0 and seed_ids = ref 0 and searches = ref 0 in
   let nth l i = List.nth l (min i (List.length l - 1)) in
@@ -101,9 +101,10 @@ let fake ?(black = true) ?(hatched = P.Hatched obs) ?(held_at = [])
      egg_search =
        (fun ~held ~pickup:_ _ ->
          incr searches;
-         match held_at with
-         | [] -> []
-         | l -> [ pair ~seed:held.target_seed (nth l (!searches - 1)) ]);
+         match (fits, held_at) with
+         | Some all, _ -> List.map (pair ~seed:held.target_seed) all
+         | None, [] -> []
+         | None, l -> [ pair ~seed:held.target_seed (nth l (!searches - 1)) ]);
      indistinguishable = (fun _ -> true);
      return_to_save =
        (fun () ->
@@ -214,11 +215,19 @@ let seed_id_tests =
 
 let hit_before = { (P.start c0) with previously_hit_held_frame = true }
 
+let at_target =
+  {
+    Frlg_rng.Rng_calibration_history.seed = target_seed;
+    advance = target_advance;
+  }
+
+let off_target = { at_target with advance = target_advance + 9 }
+
 (* [g]'s held check on the target seed from [state], with the calls made. *)
-let held_check ?(commit = P.Save) ?hatched ?(held_at = [ target_advance ]) state
-    =
+let held_check ?(commit = P.Save) ?hatched ?(held_at = [ target_advance ]) ?fits
+    state =
   let calls = ref [] in
-  let g = fake ?hatched ~eggs:[] ~seeds:[ stub ] ~held_at calls in
+  let g = fake ?hatched ?fits ~eggs:[] ~seeds:[ stub ] ~held_at calls in
   let r = P.held_frame_check g (target ~commit ()) state ~seed:target_seed in
   (r, List.rev !calls)
 
@@ -253,39 +262,60 @@ let held_check_tests =
         [ "back"; "egg"; "hatch"; "read" ]
         (snd (held_check (P.start c0))) );
     ( "a hit before: locked in after the save" >:: fun _ ->
-      check "locked in" (check_end (held_check hit_before) = Some P.Locked_in)
-    );
+      check "locked in"
+        (check_end (held_check hit_before)
+        = Some (P.Locked_in { frame = at_target; verified = true })) );
     ( "a hit before: saved before the egg" >:: fun _ ->
       assert_equal
         [ "back"; "save"; "egg"; "hatch"; "read" ]
         (snd (held_check hit_before)) );
-    ( "missed after a save is an error" >:: fun _ ->
+    ( "after a save, an egg that fits no held frame is an error" >:: fun _ ->
+      check "error" (Result.is_error (fst (held_check ~held_at:[] hit_before)))
+    );
+    ( "after a save, an egg that fits another frame only names it" >:: fun _ ->
+      check "the other frame"
+        (check_end (held_check ~held_at:[ target_advance + 9 ] hit_before)
+        = Some (P.Locked_in { frame = off_target; verified = true })) );
+    ( "after a save, an egg that fits the target and others: unverified"
+    >:: fun _ ->
+      check "unverified"
+        (check_end
+           (held_check ~fits:[ target_advance; target_advance + 9 ] hit_before)
+        = Some (P.Locked_in { frame = at_target; verified = false })) );
+    ( "after a save, several frames without the target is an error" >:: fun _ ->
       check "error"
         (Result.is_error
-           (fst (held_check ~held_at:[ target_advance + 9 ] hit_before))) );
+           (fst
+              (held_check
+                 ~fits:[ target_advance + 8; target_advance + 9 ]
+                 hit_before))) );
+    ( "after a save, an old target hit in the history does not confirm"
+    >:: fun _ ->
+      (* 12-20: the saved histories held an earlier run's target hit; this
+         egg's search found nothing, and the fork's newest-entry check said
+         "Hit the target held frame!". *)
+      let old =
+        {
+          hit_before with
+          hist =
+            { hit_before.hist with held = { entries = [ (c0, at_target) ] } };
+        }
+      in
+      check "error" (Result.is_error (fst (held_check ~held_at:[] old))) );
     ( "missed after a logged commit: a reset" >:: fun _ ->
       check "reset"
-        (check_end
-           (held_check ~commit:Log_only
-              ~held_at:[ target_advance + 9 ]
-              hit_before)
+        (check_end (held_check ~commit:Log_only ~held_at:[] hit_before)
         = Some P.Missed_after_log) );
     ( "missed after a logged commit clears the held hit" >:: fun _ ->
       check "cleared"
         (not
-           (check_state
-              (held_check ~commit:Log_only
-                 ~held_at:[ target_advance + 9 ]
-                 hit_before))
+           (check_state (held_check ~commit:Log_only ~held_at:[] hit_before))
              .previously_hit_held_frame) );
     ( "a logged commit does not save" >:: fun _ ->
       check "no save"
         (not
            (List.mem "save"
-              (snd
-                 (held_check ~commit:Log_only
-                    ~held_at:[ target_advance + 9 ]
-                    hit_before)))) );
+              (snd (held_check ~commit:Log_only ~held_at:[] hit_before)))) );
     ( "a shiny egg ends the check" >:: fun _ ->
       check "shiny"
         (check_end (held_check ~hatched:P.Hatched_shiny (P.start c0))
@@ -317,8 +347,15 @@ let run_tests =
   [
     ( "committed on the second reset" >:: fun _ ->
       match fst (Lazy.force saved) with
-      | Ok (P.Committed, state) -> int 2 state.resets
+      | Ok (P.Committed _, state) -> int 2 state.resets
       | _ -> assert_failure "committed" );
+    ( "committed on the target, verified" >:: fun _ ->
+      check "the target"
+        (match fst (Lazy.force saved) with
+        | Ok (P.Committed { frame; verified }, _) ->
+            verified && frame.seed = target_seed
+            && frame.advance = target_advance
+        | _ -> false) );
     ( "one save" >:: fun _ ->
       assert_equal [ "save" ]
         (List.filter (( = ) "save") (snd (Lazy.force saved))) );
@@ -386,7 +423,7 @@ let resume_tests =
     ( "a resumed run commits" >:: fun _ ->
       check "committed"
         (match fst (Lazy.force resumed) with
-        | Ok (P.Committed, _) -> true
+        | Ok (P.Committed _, _) -> true
         | _ -> false) );
     ( "saved after the first reset and at the end" >:: fun _ ->
       int 2 (List.length (snd (Lazy.force resumed))) );
@@ -403,7 +440,7 @@ let resume_tests =
         | [] -> false) );
     ( "a saved hit commits on the first egg" >:: fun _ ->
       match fst (Lazy.force resumed_hit) with
-      | Ok (P.Committed, state) -> int 1 state.resets
+      | Ok (P.Committed _, state) -> int 1 state.resets
       | _ -> assert_failure "committed" );
     ( "a saved hit: saved once" >:: fun _ ->
       assert_equal [ "save" ]

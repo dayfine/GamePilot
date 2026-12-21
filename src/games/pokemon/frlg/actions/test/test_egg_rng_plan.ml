@@ -210,9 +210,42 @@ let side_tests =
       assert_that (List.length (fst (window ())) <= 11) (bool true) );
   ]
 
+(* 02-egg-held and 03-egg-pickup aim at one egg: each species' held frame
+   is the same from both plans' args (12-20: 02 aimed at A91A 600 for Pichu
+   while 03 aimed at 2EC0 602). The console B trainer's IDs. *)
+let console_ids : Wild_rng_plan.trainer_ids =
+  { tid = Some 15287; sid = Some 51290 }
+
+let plan_args file =
+  let json = Yojson.Safe.from_file file in
+  let open Yojson.Safe.Util in
+  json |> member "checkpoint" |> member "events" |> index 0 |> member "args"
+  |> Json_field.as_object "" |> Result.get_ok
+
+let held_of file species =
+  let options = Run_options.set Run_options.none "species" species in
+  match
+    Egg_rng_plan.decode ~options ~fallback:console_ids
+      ~default_frame_model:"switch" (plan_args file)
+  with
+  | Error _ -> "does not decode"
+  | Ok p -> (
+      match Egg_rng_plan.target p with
+      | Ok t -> Frlg_rng.Egg_target.describe t.egg
+      | Error e -> "no target: " ^ e)
+
+let one_target_tests =
+  List.map
+    (fun species ->
+      "02 and 03 aim at one egg: " ^ species >:: fun _ ->
+      assert_that
+        (held_of "02-egg-held.plan.json" species)
+        (string (held_of "03-egg-pickup.plan.json" species)))
+    Egg_targets.ids
+
 let suite =
   "egg_rng_plan"
   >::: decode_tests @ seed_pin_tests @ pinned_target_tests @ target_tests
-       @ side_tests
+       @ side_tests @ one_target_tests
 
 let () = run_test_tt_main suite

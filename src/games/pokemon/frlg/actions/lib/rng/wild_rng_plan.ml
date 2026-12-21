@@ -2,7 +2,12 @@ module J = Json_field
 module R = Frlg_rng
 module CS = Pokemon_catch.Catch_state
 
-type encounter_method = Grass | Surf | Good_rod | Super_rod
+type encounter_method = Wild_encounter_method.t =
+  | Grass
+  | Surf
+  | Good_rod
+  | Super_rod
+  | Safari of Safari_zone_presses.t
 
 type catch_mode =
   | Throw_only
@@ -74,15 +79,8 @@ let seeds_or_default ~options m seeds =
 let frame_model_for_backend b =
   if b = "switch" then "switch" else default_frame_model
 
-let method_names = function
-  | Grass -> ("grass", "grass")
-  | Surf -> ("surf", "surfing")
-  | Good_rod -> ("good_rod", "goodrod")
-  | Super_rod -> ("super_rod", "superrod")
-
-let is_fishing = function Good_rod | Super_rod -> true | Grass | Surf -> false
-let encounter_method_to_string m = fst (method_names m)
-let encounter_table_kind m = snd (method_names m)
+let is_fishing = Wild_encounter_method.is_fishing
+let encounter_method_to_string = Wild_encounter_method.to_string
 
 let throw_only_policy (c : Capture_plan.t) : CS.policy =
   let base =
@@ -123,16 +121,7 @@ let frame_model ?(default = default_frame_model) ~where args =
   | ("mgba" | "switch") as n -> Ok n
   | n -> J.error "%sframe_model is %s, not mgba or switch" where n
 
-let encounter_method ~where args =
-  let* name = J.string_opt ~where "method" args in
-  match name with
-  | None | Some "grass" -> Ok Grass
-  | Some "surf" -> Ok Surf
-  | Some "good_rod" -> Ok Good_rod
-  | Some "super_rod" -> Ok Super_rod
-  | Some other ->
-      J.error "%smethod is %s, not grass, surf, good_rod, or super_rod" where
-        other
+let encounter_method = Wild_encounter_method.decode
 
 let version ~where ~options args =
   let* planned = J.string_opt ~where "version" args in
@@ -217,7 +206,18 @@ let read ~options ~fallback ~default_frame_model ~where args =
   let* location = J.string ~where "location" args in
   let* species = J.string ~where "species" args in
   let* version = version ~where ~options args in
-  let+ encounter_method = encounter_method ~where args in
+  let* planned_method = encounter_method ~where args in
+  let* encounter_method =
+    Wild_encounter_method.at_location ~where ~location planned_method
+  in
+  let+ safari =
+    Wild_encounter_method.safari_catch ~where ~species capture encounter_method
+  in
+  let catch_mode =
+    Option.fold ~none:catch_mode
+      ~some:(fun (policy, config) -> Catch_policy { policy; config })
+      safari
+  in
   {
     encounter_method;
     version;
@@ -269,7 +269,7 @@ let seed_column_of ~seeds ~seed_shift =
   | None -> Error (seeds ^ " has no column " ^ column)
 
 let slots t =
-  let kind = encounter_table_kind t.encounter_method in
+  let kind = Wild_encounter_method.table_kind t.encounter_method in
   let path = encounter_slots_for t.version in
   let* db = read_json_with path R.Encounters_database.of_json in
   R.Encounters_database.slots db ~kind ~location:t.location
@@ -294,6 +294,7 @@ let target ?(exclude_targets = []) ?advance_parity ?csf_offset t =
     ?advance_parity
     ~super_rod:(t.encounter_method = Super_rod)
     ~fishing:(is_fishing t.encounter_method)
+    ?safari_route_ms:(Wild_encounter_method.safari_route_ms t.encounter_method)
     m ~delays ~seeds slots ~species:t.species ~tid_xor_sid:(t.tid lxor t.sid)
     ~min_advance:t.min_advance ~max_advance:t.max_advance
   |> Option.to_result ~none:(no_target t)

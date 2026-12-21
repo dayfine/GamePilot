@@ -11,12 +11,18 @@ module CR = Pokemon_catch.Catch_runner
 
 (* The verdicts the step gives, from Catch_runner.event (whose other cases
    carry battle state no verdict here has). *)
-type verdict = Caught | Foe_fainted | Unexpected of string | Other_event
+type verdict =
+  | Caught
+  | Foe_fainted
+  | Foe_ended
+  | Unexpected of string
+  | Other_event
 [@@deriving show]
 
 let verdict_of : CR.event -> verdict = function
   | Caught -> Caught
   | Foe_fainted -> Foe_fainted
+  | Foe_ended -> Foe_ended
   | Unexpected why -> Unexpected why
   | _ -> Other_event
 
@@ -27,7 +33,8 @@ type run = { verdict : verdict; presses : int; looks : float list }
 
 (* [sight t] is what shows at [t] ms after the end began; the overworld
    shows from [overworld] ms on; an overworld check takes [check_ms]. *)
-let run ?(balls_thrown = 1) ?(overworld = infinity) ?(check_ms = 0.) sight =
+let run ?(balls_thrown = 1) ?(overworld = infinity) ?(check_ms = 0.) ?fled sight
+    =
   let now = ref 0. and presses = ref 0 and looks = ref [] in
   let steps : E.game_steps =
     {
@@ -47,7 +54,7 @@ let run ?(balls_thrown = 1) ?(overworld = infinity) ?(check_ms = 0.) sight =
           !now >= overworld);
     }
   in
-  let event = E.finish ~log:ignore E.default_timing steps ~balls_thrown in
+  let event = E.finish ~log:ignore ?fled E.default_timing steps ~balls_thrown in
   { verdict = verdict_of event; presses = !presses; looks = List.rev !looks }
 
 (* Console B, 2026-11-30 (articuno-testing-3): the question came up during
@@ -103,6 +110,8 @@ let verdict_tests =
         (run ~balls_thrown:0 (question_at 0.)) );
     ( "the overworld with no question: the foe fainted" >:: fun _ ->
       is_verdict Foe_fainted (run ~overworld:2000. (fun _ -> Other)) );
+    ( "the Safari Zone's overworld with no question: the foe fled" >:: fun _ ->
+      is_verdict Foe_ended (run ~fled:true ~overworld:2000. (fun _ -> Other)) );
     ( "a question under 300 ms is no catch" >:: fun _ ->
       is_verdict Foe_fainted (run ~overworld:4000. flicker) );
     ( "a black screen that never clears pauses" >:: fun _ ->

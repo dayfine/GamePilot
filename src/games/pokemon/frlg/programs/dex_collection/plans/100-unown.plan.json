@@ -12,6 +12,7 @@
       {"id": "unown", "fragment": "seagallop_to_sevii", "args": {"island": "SevenIsland", "harbor": "seven_island_harbor_sailor"}},
       {
         "id": "unown.to_tanoby_shore",
+        "time_limit_s": 1500,
         "kind": "route",
         "action": "run",
         "args": {"target": {"map": "SevenIsland_TanobyRuins", "tiles": [[64, 4]], "facing": "south"}, "fight_trainers": true},
