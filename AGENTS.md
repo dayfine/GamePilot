@@ -126,7 +126,8 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   submodule is bumped here. Prefer a change in GamePilot over a patch.
 - The daemon uses `CoreLib` only, through upstream's `SourceFiles.cmake` and `CoreLib.cmake`.
   Vision is OpenCV. Paths go through `Common/Cpp/Filesystem` (UTF-8 on Windows).
-- Nothing here is published upstream. PRs: `--repo dayfine/GamePilot --draft --label <scope>`, one
+- Nothing here is published upstream. PRs: `--repo dayfine/GamePilot --base main --draft --label
+  <scope>` (every PR targets main; `PR base` moves any other base back), one
   scope label (`game:<game>` or `core`), after `python3 -I dev/review/pr_labels.py --check-new <scope>`
   (at most five open PRs per game; `.agents/rules/operating-rules.md`). The body is one sentence on
   its own line, then `## Why`, `## How` and `## Tested`, a sentence or two each (R36); check it

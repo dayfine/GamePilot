@@ -57,6 +57,20 @@ let cure_statuses t =
   in
   Menu_input.run cure
 
+(* With --options battler=SPECIES, that member fights, switched in on the
+   first turn; else the lead, its moves ranked with its own type's bonus (the
+   foes are not known before the battle), and the backups. *)
+let trainer_script t party =
+  match
+    Run_options.find t.config.program_options Trainer_attackers.battler_option
+  with
+  | Some battler ->
+      Result.map Trainer_battles.battler_script
+        (Trainer_attackers.plan_led_by ~battler party)
+  | None ->
+      Result.map Trainer_battles.damage_script
+        (Trainer_attackers.plan_for_foes ~foes:[] party)
+
 (* A trainer battle on the walk: the attackers chosen from the party read
    before it ([party]), or, with none read, the lead's moves in slot order;
    then the statuses it left are cured. *)
@@ -72,8 +86,7 @@ let fight_trainer t party () =
   match party with
   | None -> fight None
   | Some party ->
-      Result.bind (Trainer_attackers.plan party) (fun plan ->
-          fight (Some (Trainer_battles.damage_script plan)))
+      Result.bind (trainer_script t party) (fun script -> fight (Some script))
 
 let walker ?party ?(watch_trainers = false) ?(fight_wild = false)
     ?(world_of = Fun.id) ?gait t : Route_walk.t =

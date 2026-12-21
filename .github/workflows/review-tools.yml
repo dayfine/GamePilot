@@ -35,6 +35,7 @@ on:
       - "dev/scarce-run.conf"
       - "dev/lib/scarce-run.sh"
       - "dev/lib/scarce-run-hook.sh"
+      - "dev/lib/brief-check.sh"
       - ".claude/settings.json"
       - ".github/workflows/review-tools.yml"
 jobs:

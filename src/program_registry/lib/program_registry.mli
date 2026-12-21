@@ -57,6 +57,8 @@ type switch = {
   title : string;  (** As the ctl usage names it: ["FireRed"]. *)
   home_tile : Switch.Home_screen.tile_color;
   lab_panel : string;  (** ["PokemonFRLG:AutoStory"]. *)
+  game_tiles : (string * Switch.Home_screen.tile_color) list;
+      (** Another title's tile, by [--options game=...]: [leafgreen]'s. *)
 }
 (** A game on the lab's Switch: the title the HOME steps (park, resume,
     close-game, start-game, delete-save) go back to and look for by its tile's

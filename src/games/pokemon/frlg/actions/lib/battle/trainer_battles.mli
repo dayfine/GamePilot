@@ -41,6 +41,13 @@ val damage_script :
     ({!Pokemon_battle.Battle_script.backup}). Slot 1 leads; a fainted slot 1 is
     not handled. *)
 
+val battler_script :
+  Frlg_battle.Attack_choice.plan ->
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t
+(** As {!damage_script}, for a plan led by a battler
+    ({!Frlg_battle.Attack_choice.led_by}): the battler is switched in on the
+    first turn, and when it faints the backups after it are sent in, in turn. *)
+
 val run :
   ?script:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
   game_steps ->
