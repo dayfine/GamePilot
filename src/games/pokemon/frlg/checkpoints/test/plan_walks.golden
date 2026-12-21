@@ -1254,7 +1254,7 @@ to_daycare_man: ok, on FourIsland (16, 15) north
 to-pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
 to-door: not walked: no start pose: evolve-shiny (candy_level) declares no single-tile end
 == egg_rng/plans/05-parents-out.plan.json
-to_daycare_door: ok, on FourIsland (12, 14) north
+below_man: ok, on FourIsland (16, 15) north
 to_center: ok, on FourIsland (18, 21) south
 to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
 to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south

@@ -710,6 +710,11 @@
   (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
+ (name test_daycare_decline_egg)
+ (modules test_daycare_decline_egg)
+ (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
  (name test_coin_top_up)
  (modules test_coin_top_up)
  (libraries ounit2 matchers gamepilot.pokemon_engine gamepilot.frlg_actions))
