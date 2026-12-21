@@ -4,9 +4,14 @@ open Battle_press
 
 let dialog_cooldown_ms = 250
 let move_open_timeout_ms = 2_500
+
+(* A double's next action menu is the partner's when it shows within the same
+   wait ({!Double_turn}). *)
 let refuse_check_ms = Double_turn.menu_follow_ms
 
-(* Wait thresholds for post-battle B->A switch and idle stall limit. *)
+(* How long a battle's wait for its next event presses B before it presses A
+   (the talk after the battle), and how long it waits with nothing to press
+   before it calls the battle stalled. *)
 type waits = { post_battle_a_after_ms : int; idle_limit_ms : int }
 
 let waits = { post_battle_a_after_ms = 65_000; idle_limit_ms = 30_000 }
@@ -262,17 +267,19 @@ let use_move ~log ~double ~turn ~tera ~slot ~target:_ ~expect:_ =
 let active_hp_low () =
   Option.fold ~none:false ~some:Battle_hp.is_low (read_frame ())
 
+(* "Use next Pokemon?": Yes (Up first when No is highlighted), or No with B. *)
 let answer_use_next yes =
-  if not yes then press ~cooldown_ms:dialog_cooldown_ms Wire.B
-  else (
-    if Option.map Yes_no.read (read_frame ()) = Some Yes_no.On_no then
-      press ~cooldown_ms:dialog_cooldown_ms Wire.Up;
+  if yes then (
+    (match Option.map Yes_no.read (read_frame ()) with
+    | Some Yes_no.On_no -> press ~cooldown_ms:dialog_cooldown_ms Wire.Up
+    | Some (Yes_no.On_yes | Yes_no.Not_shown) | None -> ());
     press ~cooldown_ms:dialog_cooldown_ms Wire.A)
+  else press ~cooldown_ms:dialog_cooldown_ms Wire.B
 
 let tera_trigger ~log ~terastallize ~terastallize_every_turn =
   let used = ref false in
   fun () ->
-    if terastallize && (terastallize_every_turn || not !used) then (
+    if terastallize_every_turn || (terastallize && not !used) then (
       log "SV battle: Terastallizing active Pokemon";
       press ~cooldown_ms:settle_ms Wire.R;
       if not terastallize_every_turn then used := true)

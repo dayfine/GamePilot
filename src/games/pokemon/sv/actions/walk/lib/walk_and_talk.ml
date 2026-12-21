@@ -24,7 +24,8 @@ let play_sticks steps ~name moves =
       Ok (Input.stick_move steps.submit move ~release_ms:indoor_release_ms))
     moves
 
-(* One batch, as recorded; only a walk with [wild_move] or [wild] races it. *)
+(* One batch, as recorded (the fork's timed sequence under one run_until);
+   only a walk with a [wild_move] or [wild] races it against a battle's menu. *)
 let play_timed_sticks ?no_dialog steps ~name ~by ~until ~wild moves =
   match (wild : Walk.wild) with
   | Fight None ->
