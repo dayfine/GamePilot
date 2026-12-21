@@ -58,7 +58,8 @@ let cure_statuses t =
   Menu_input.run cure
 
 (* With --options battler=SPECIES, that member fights, switched in on the
-   first turn; else the lead and the backups as Trainer_attackers.plan. *)
+   first turn; else the lead, its moves ranked with its own type's bonus (the
+   foes are not known before the battle), and the backups. *)
 let trainer_script t party =
   match
     Run_options.find t.config.program_options Trainer_attackers.battler_option
@@ -67,7 +68,8 @@ let trainer_script t party =
       Result.map Trainer_battles.battler_script
         (Trainer_attackers.plan_led_by ~battler party)
   | None ->
-      Result.map Trainer_battles.damage_script (Trainer_attackers.plan party)
+      Result.map Trainer_battles.damage_script
+        (Trainer_attackers.plan_for_foes ~foes:[] party)
 
 (* A trainer battle on the walk: the attackers chosen from the party read
    before it ([party]), or, with none read, the lead's moves in slot order;
