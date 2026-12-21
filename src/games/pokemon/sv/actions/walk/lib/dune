@@ -10,5 +10,6 @@
   gamepilot.pokemon_battle
   gamepilot.repo_io
   gamepilot.sv_rules
+  gamepilot.sv_nav
   gamepilot.sv_readers
   gamepilot.sv_actions))
