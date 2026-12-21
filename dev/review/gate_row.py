@@ -16,7 +16,9 @@ Tier 0), "merge (structural: <reason>)" (Tier 2), or "user review (<reason>)" (T
 twice, design doc, gate/policy, or review:user label; AGENTS.md, "PR gate loop", and
 .agents/rules/autosubmission-policy.md). A PR reworked twice with the console:tested label (its body
 links a console run of the change) is Tier 2 instead: "merge (structural: reworked twice, console
-tested)", unless another Tier 3 reason holds. DRAFT is what the PR's draft flag should be: ready when NEXT
+tested)", unless another Tier 3 reason holds. Before a merge or the user's review, any
+unresolved review thread (unresolvedThreads, from dev/review/add_unresolved_threads.py) makes NEXT
+"answer comments (<n>)". DRAFT is what the PR's draft flag should be: ready when NEXT
 is a merge or the user's review (the gate is through, or only the user is left), else draft.
 Structure, read off the file list: a library module or dune file added, deleted or renamed under
 src/; a changed .mli of a library shared across games (src/base, src/core, src/engine, src/pokemon);
@@ -333,6 +335,16 @@ def reviews_at_merge(pr):
     return [r for r in reviews if (r.get("submittedAt") or "") <= merged]
 
 
+def comments_step(step, threads):
+    """A merge or the user's review waits while a review thread is open (unresolvedThreads, set
+    by dev/review/add_unresolved_threads.py; -1 when it could not be read)."""
+    if not threads or not (step.startswith("merge") or step.startswith("user review")):
+        return step
+    if step == "merge main":
+        return step
+    return "answer comments (" + ("unread" if threads < 0 else str(threads)) + ")"
+
+
 def main():
     pr = json.load(sys.stdin)
     pr["reviews"] = reviews_at_merge(pr)
@@ -345,7 +357,8 @@ def main():
     owner = owner_reason(pr)
     if owner and owner.startswith(USER_REASONS) and user_approved(pr):
         owner = "user approved"
-    step = next_action(ci, struct, owner, conflicting, tier0=tier0)
+    step = comments_step(next_action(ci, struct, owner, conflicting, tier0=tier0),
+                         pr.get("unresolvedThreads", 0))
     row = [str(pr["number"]), ci, struct, step, draft_flag(step), pr.get("title", "")]
     print("\t".join(row))
 
