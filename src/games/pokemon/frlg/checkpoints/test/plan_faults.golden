@@ -1981,6 +1981,32 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/110-lost-cave-incense.plan.json
+to_room1_east: wild battle: 38 variants, 2 fail; first: wild step 94 (FiveIsland_ResortGorgeous (55, 8)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_room1_east: wild battle, flash missed: 38 variants, 6 fail; first: wild step 52 (FiveIsland_ResortGorgeous (21, 12)): FAILED: no_warp_fade: no fade after the hold onto the warp
+to_room1_east: late warp fade: 1 variants, 0 fail
+to_room1_east: slow fade-in after every warp: 1 variants, 0 fail
+to_room1_east: warp no-op once: 2 variants, 0 fail
+to_room1_east: warp no-op: 2 variants, 0 fail
+to_room1_east: dropped turn tap: 6 variants, 4 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_room1_east: wild battle, flash seen late: 20 variants, 0 fail
+to_room1_east: wild battle seen after a hold to a wall: 6 variants, 0 fail
+to_room1_east: unwatched trainer sightline: 1 variants, 1 fail; first: step 95 (FiveIsland_ResortGorgeous (56, 8)): FAILED: seen by swimmer_m_water at FiveIsland_ResortGorgeous (56, 7)
+incense.to_harbor: late warp fade: 1 variants, 0 fail
+incense.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+incense.to_harbor: warp no-op once: 1 variants, 0 fail
+incense.to_harbor: warp no-op: 1 variants, 0 fail
+incense.to_harbor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+incense.to_pc: late warp fade: 1 variants, 0 fail
+incense.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+incense.to_pc: warp no-op once: 1 variants, 0 fail
+incense.to_pc: warp no-op: 1 variants, 0 fail
+incense.to_pc: dropped turn tap: 4 variants, 0 fail
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 1 variants, 0 fail
+outside: warp no-op: 1 variants, 0 fail
+outside: dropped turn tap: 2 variants, 0 fail
 == dex_collection/plans/12-super-rod.plan.json
 to_brother: late warp fade: 1 variants, 0 fail
 to_brother: slow fade-in after every warp: 1 variants, 0 fail
@@ -4449,16 +4475,16 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 1980 variants, 155 fail, on 87 route events
-== wild battle, flash missed: 1980 variants, 680 fail, on 167 route events
-== late warp fade: 501 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 501 variants, 0 fail, on 0 route events
-== warp no-op once: 670 variants, 41 fail, on 32 route events
-== warp no-op: 670 variants, 0 fail, on 0 route events
-== dropped turn tap: 2519 variants, 1146 fail, on 727 route events
-== wild battle, flash seen late: 1199 variants, 154 fail, on 60 route events
-== wild battle seen after a hold to a wall: 381 variants, 3 fail, on 3 route events
+== wild battle: 2018 variants, 157 fail, on 88 route events
+== wild battle, flash missed: 2018 variants, 686 fail, on 168 route events
+== late warp fade: 505 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 505 variants, 0 fail, on 0 route events
+== warp no-op once: 675 variants, 41 fail, on 32 route events
+== warp no-op: 675 variants, 0 fail, on 0 route events
+== dropped turn tap: 2533 variants, 1151 fail, on 729 route events
+== wild battle, flash seen late: 1219 variants, 154 fail, on 60 route events
+== wild battle seen after a hold to a wall: 387 variants, 3 fail, on 3 route events
 == map-seam optical-flow drop: 64 variants, 48 fail, on 46 route events
 == walk_into door-turn overshoot: 39 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 1045 variants, 32 fail, on 32 route events
+== unwatched trainer sightline: 1050 variants, 33 fail, on 33 route events
 == repel budget: 170 variants, 11 fail, on 11 route events
