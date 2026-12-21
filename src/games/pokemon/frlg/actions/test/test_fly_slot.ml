@@ -51,14 +51,14 @@ let party ?(reads = ref 0) members : Fly_args.game_steps =
         Ok members);
   }
 
-let no_fly = party [ member 1 (Some [ "TACKLE" ]) ]
+let no_fly = party [ member 1 (Some [ "tackle" ]) ]
 
 let fly_in_3 =
   party
     [
-      member 1 (Some [ "TACKLE" ]);
+      member 1 (Some [ "tackle" ]);
       member 2 None;
-      member 3 (Some [ "GUST"; "FLY" ]);
+      member 3 (Some [ "gust"; "fly" ]);
     ]
 
 let fails_as code =
@@ -80,9 +80,24 @@ let slot_tests =
       assert_that
         (Fly_args.slot fly_in_3 (options []) (request ()))
         (is_ok_and_holds (int 3)) );
+    ( "console B's party (lowercase ids as read): pidgeotto in slot 3"
+    >:: fun _ ->
+      let console_b =
+        party
+          [
+            member 1 (Some [ "spore"; "false-swipe"; "pursuit"; "stun-spore" ]);
+            member 2
+              (Some [ "surf"; "body-slam"; "confuse-ray"; "perish-song" ]);
+            member 3 (Some [ "wing-attack"; "gust"; "quick-attack"; "fly" ]);
+            member 4 (Some [ "absorb"; "sweet-scent"; "cut"; "poison-powder" ]);
+          ]
+      in
+      assert_that
+        (Fly_args.slot console_b (options []) (request ()))
+        (is_ok_and_holds (int 3)) );
     ( "a given slot reads no party" >:: fun _ ->
       let reads = ref 0 in
-      let steps = party ~reads [ member 3 (Some [ "FLY" ]) ] in
+      let steps = party ~reads [ member 3 (Some [ "fly" ]) ] in
       ignore (Fly_args.slot steps (options [ ("fly_slot", "4") ]) (request ()));
       ignore (Fly_args.slot steps (options []) (request ~slot:2 ()));
       assert_that !reads (int 0) );
