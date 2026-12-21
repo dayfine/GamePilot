@@ -13,8 +13,8 @@ val decode_wild :
     Pokemon_engine.Failure.cause )
   result
 (** Decodes a ["wild_rng"] action for non-shiny capture ([species], optional
-    [ball], [balls], [encounters], [pace], [method] and [location], whose
-    Safari Zone areas are {!Wild_encounter_method.at_location}'s), without requiring
+    [ball], [balls], [encounters], [pace], [method] and [location], whose Safari
+    Zone areas are {!Wild_encounter_method.at_location}'s), without requiring
     [tid], [sid] or RNG parameters. *)
 
 val run_wild :
