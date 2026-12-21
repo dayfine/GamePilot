@@ -27,7 +27,13 @@ val read_rocks :
     asymmetry from {!Sv_readers.Far_band}. *)
 
 val check_stall :
-  state -> t_ms:float -> Effects.measurements -> (int * float) option
+  state ->
+  Sv_rules.Walk_args.corridor_surface ->
+  t_ms:float ->
+  Effects.measurements ->
+  (int * float) option
 (** Updates the 1 Hz {!Sv_readers.Far_band} MAD stall watch; returns
-    [Some (held_ms, open_dir)] (where [open_dir] is [+1.] right or [-1.] left)
-    after 2 consecutive still 1-second samples (MAD < 1.5). *)
+    [Some (held_ms, open_dir)] (where [open_dir] is [+1.] right or [-1.] left,
+    preferring the side with more {!Sv_readers.Corridor_surface} floor before
+    falling back to {!Corridor_edges.far_band_open_side}) after 2 consecutive
+    still 1-second samples (MAD < 1.5). *)

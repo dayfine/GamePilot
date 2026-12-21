@@ -164,11 +164,11 @@ let keyframe_watch gate = Result.to_option (Keyframe_watch.watch gate)
 
 let corridor_stall_state = Live_corridor.create ()
 
-let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ?corridor
+let race_meadow_live ~picture ~log ?(started = ignore) ?follow ?keyframe ?corridor
     ?stalled ?far_band ~ground cs ~stop =
   let watch = Option.bind follow (landmark_watch ~picture) in
   let keyframes = Option.bind keyframe keyframe_watch in
-  let corridor_st = Option.map (fun _ -> corridor_stall_state) corridor in
+  let corridor_st = Option.map (fun s -> (corridor_stall_state, s)) corridor in
   let stall_escape = ref None in
   let seen m =
     match watch with
@@ -183,8 +183,8 @@ let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ?corridor
            Option.iter (fun fb -> cell := Some fb) (Sv_readers.Far_band.read m)
        | None -> ());
        match corridor_st with
-       | Some cs_st -> (
-           match Live_corridor.check_stall cs_st ~t_ms:m.t_ms m with
+       | Some (cs_st, surface) -> (
+           match Live_corridor.check_stall cs_st surface ~t_ms:m.t_ms m with
            | Some (held_ms, open_dir) ->
                stall_escape := Some (held_ms, open_dir)
            | None -> ())
@@ -234,7 +234,12 @@ let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ?corridor
       started (Effects.now ());
       let res = stopped (Effects.race cs ~stop) in
       (match !stall_escape with
-      | Some (_held_ms, open_dir) ->
+      | Some (held_ms, open_dir) ->
+          log
+            (Printf.sprintf
+               "SV corridor: stalled %d ms, escaping %s"
+               held_ms
+               (if open_dir >= 0. then "right" else "left"));
           let lstep x y hold_ms =
             match Wire.stick x y with
             | Ok s -> Some (Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:0 [])
@@ -317,7 +322,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
       race_battle = race_battle_live ~picture;
-      race_meadow = race_meadow_live ~picture;
+      race_meadow = race_meadow_live ~picture ~log;
       race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;

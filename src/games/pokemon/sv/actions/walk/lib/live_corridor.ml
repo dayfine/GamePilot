@@ -44,7 +44,13 @@ let sample_interval_ms = 950.
 let max_still_mad = 1.5
 let stall_samples = 2
 
-let check_stall s ~t_ms m =
+let open_dir_of surface fb m =
+  let floor = Sv_readers.Corridor_surface.read (surface_of surface) m in
+  if Float.max floor.left floor.right >= 0.05 && Float.abs (floor.right -. floor.left) >= 0.02
+  then if floor.right >= floor.left then 1. else -1.
+  else Corridor_edges.far_band_open_side fb
+
+let check_stall s surface ~t_ms m =
   match Sv_readers.Far_band.read m with
   | None -> None
   | Some fb -> (
@@ -70,7 +76,7 @@ let check_stall s ~t_ms m =
             if s.still_streak >= stall_samples then (
               let held = s.still_streak * int_of_float sample_interval_ms in
               s.still_streak <- 0;
-              Some (held, Corridor_edges.far_band_open_side fb))
+              Some (held, open_dir_of surface fb m))
             else None)
           else (
             s.still_streak <- 0;

@@ -65,12 +65,16 @@
       {
         "id": "through_blue_tunnel",
         "kind": "walk",
-        "why": "Leg 4.2 (12 s): follow the blue stone tunnel curving -250 ms left through the rock pinch, ending in the open center of the blue chamber (verified -0.3 s off line in t22).",
+        "why": "Leg 4.2 (24.5 s, calibrated from area-zero-station-3-to-cavern.plane.json 16..40.5 s): follow the blue stone tunnel past the left black rock (-80 ms left, 8.9 s), through the rock pinch (+35 ms right, 8.0 s), and into the inner chamber archway-turn (-25 ms left, 7.5 s).",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 1.0, -1.0, 0.0, 250],
-            [0.0, 1.0, 0.0, 0.0, 11750]
+            [0.0, 1.0, -1.0, 0.0, 80],
+            [0.0, 1.0, 0.0, 0.0, 8920],
+            [0.0, 1.0, 1.0, 0.0, 35],
+            [0.0, 1.0, 0.0, 0.0, 7965],
+            [0.0, 1.0, -1.0, 0.0, 25],
+            [0.0, 1.0, 0.0, 0.0, 7475]
           ],
           "wild": "flee_and_go",
           "no_dialog": true,
@@ -79,33 +83,14 @@
         }
       },
       {
-        "id": "aim_cavern_archway",
-        "kind": "align_camera",
-        "why": "Visually center the bright Crystal Cavern archway (cropped from Probe 11, offline-verified NCC 0.50-1.00 across Probe 9 and 11) before walking through it.",
-        "args": {
-          "template": "area-zero-cavern-archway.png",
-          "area": {
-            "x": 0,
-            "y": 0,
-            "w": 1920,
-            "h": 650
-          },
-          "target_x": 960,
-          "tolerance_px": 80,
-          "match": "ncc",
-          "min_score": 0.45
-        }
-      },
-      {
         "id": "to_waterfall_railing",
         "kind": "walk",
-        "why": "Leg 4.3 (24 s + dialog_race): walk 8 s straight through the visually centered archway, then curve -250 ms left past the right-hand inner boulder toward Nemona, Arven & Penny and straight into the Crystal Cavern waterfall railing cutscene.",
+        "why": "Leg 4.3 (perpendicular +90 deg right turn at archway-turn into cave-archway-1 -> waterfall-railing): turn +980 ms right in place to face the glowing crystal archway, then walk 12 s (+ dialog_race) straight through the archway to the Crystal Cavern waterfall railing cutscene.",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 1.0, 0.0, 0.0, 8000],
-            [0.0, 1.0, -1.0, 0.0, 250],
-            [0.0, 1.0, 0.0, 0.0, 15750]
+            [0.0, 0.0, 1.0, 0.0, 980],
+            [0.0, 1.0, 0.0, 0.0, 12000]
           ],
           "wild": "flee_and_go",
           "dodge_pokemon": true,
