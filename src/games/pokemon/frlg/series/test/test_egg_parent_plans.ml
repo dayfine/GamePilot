@@ -127,14 +127,14 @@ let deposit_tests =
            {|{"species":"squirtle","target_level":16,"evolve":true,"expect_species":"wartortle"}|});
       assert_that
         (args "04-egg-deposit" "deposit-shiny")
-        (string {|{"species":["wartortle"],"to":"living_dex_if_free"}|}) );
+        (string {|{"species":["wartortle"],"to":"living_dex"}|}) );
     ( "parent=pikachu: the Pichu to its own slot, no candies" >:: fun _ ->
       assert_that
         (args ~pairs:pikachu "04-egg-deposit" "evolve-shiny")
         (string "<dropped>");
       assert_that
         (args ~pairs:pikachu "04-egg-deposit" "deposit-shiny")
-        (string {|{"species":["pichu"],"to":"living_dex_if_free"}|}) );
+        (string {|{"species":["pichu"],"to":"living_dex"}|}) );
     ( "deposit_as=hitmonlee: the Tyrogue candied to 20" >:: fun _ ->
       let pairs = ("deposit_as", "hitmonlee") :: lee_daycare in
       assert_that

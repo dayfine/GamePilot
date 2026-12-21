@@ -57,7 +57,7 @@
         "args": {
           "egg_role": "deposit",
           "species": ["wartortle"],
-          "to": "living_dex_if_free"
+          "to": "living_dex"
         },
         "why": "The shiny (Wartortle, or the run's egg or deposit_as) to its living-dex slot."
       },

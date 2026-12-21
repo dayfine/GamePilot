@@ -9,13 +9,11 @@
 
 val apply_deposits :
   Frlg_text.Species_names.t ->
-  Frlg_actions.Living_dex_evolutions.t ->
   Frlg_checkpoints.Box_deposits.deposit list ->
   Frlg_actions.Box_census_steps.entry list ->
   (Frlg_actions.Box_census_steps.entry list, string) result
-(** The entries with each deposit in its slot, replacing what the slot held; a
-    [living_dex_if_free] one in the first of its choices shown empty, as the
-    console tries them; [Error] when all were held: the PC chose the box. *)
+(** The entries with each deposit in its slot, replacing what the slot held;
+    [Error] when a deposit has no slot. *)
 
 val apply_withdrawals :
   Frlg_checkpoints.Box_deposits.withdrawal list ->

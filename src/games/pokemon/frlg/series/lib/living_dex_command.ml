@@ -151,7 +151,9 @@ let run ?cache_dir ~options ~run_census ~run_batch save =
   let* save = save in
   let* species_order = load_species_order () in
   let* entries = initial_census ?cache_dir ~options ~run_census save in
-  match P.plan ~species_order entries with
+  let* ledger = Dex_needs.load_ledger () in
+  let trades = Living_dex_file.trade_steps ledger in
+  match P.plan ~species_order ~trades entries with
   | Error (code, msg) -> Error (code ^ ": " ^ msg)
   | Ok [] ->
       say "Boxes 8-12 and 1-2 are already organized (0 moves needed).";
