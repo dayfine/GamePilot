@@ -3,9 +3,9 @@
    Prints the controller board's serial port and the capture card the lab app
    uses for one console, read from its lab profile (DIR, default
    $GAMEPILOT_LAB_PROFILE), and the flags gamepilot would pass the daemon.
-   Reads the settings file only. OpenCV opens a card by index, not by id or
-   name (two cards may share a name), so the index is looked up on the
-   console with daemon/tools/list_capture_devices.swift. *)
+   Reads the settings file only. The lab's camera id is the card's
+   AVFoundation unique id, which the daemon takes as [--capture avf:ID]
+   (daemon/src/capture_device.h); not the name, which two cards may share. *)
 
 let usage = "  gamepilot switch-devices [--profile DIR]\n"
 let settings_file = [ "UserSettings"; "SerialPrograms-Settings.json" ]
@@ -69,10 +69,7 @@ let print_devices json ~serial ~camera =
   let shared = cards_named cards name in
   if shared > 1 then Printf.printf " (%d cards have that name)" shared;
   print_newline ();
-  Printf.printf
-    "daemon flags: --backend switch --serial %s --capture INDEX\n\
-     INDEX: the line of `swift daemon/tools/list_capture_devices.swift` with \
-     id %s\n"
+  Printf.printf "daemon flags: --backend switch --serial %s --capture avf:%s\n"
     (serial_path serial) camera
 
 (* The lab console's game's panel (Program_registry.lab_game_of_env): its

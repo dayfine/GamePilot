@@ -41,7 +41,8 @@ class FrameSource {
 };
 
 struct CaptureCardConfig {
-  // A device index ("0") or a name or path OpenCV opens as is.
+  // A device index ("0"), an AVFoundation id ("avf:0x110000534d2109") or a
+  // name or path OpenCV opens as is (capture_device.h).
   std::string device;
   int width = 1920;
   int height = 1080;
@@ -73,7 +74,8 @@ bool read_warmup_frame(FrameSource& source, const Clock& clock, cv::Mat& frame,
                        double timeout_ms = kWarmupTimeoutMs,
                        int* black_frames = nullptr);
 
-// Opens the capture card. Throws BackendError if it does not open.
+// Opens the capture card. Throws BackendError if it does not open or its id
+// is not present.
 std::unique_ptr<FrameSource> open_capture_card(const CaptureCardConfig& config);
 
 // Opens a recorded video and plays it at its own frame rate: each frame is

@@ -18,6 +18,7 @@
 #include <string>
 
 #include "board_session.h"
+#include "capture_device.h"
 #include "cli_flags.h"
 #include "fake_switch.h"
 #include "holder_watch.h"
@@ -85,6 +86,8 @@ int usage() {
       "[--source LABEL] [--tail-log FILE]\n"
       "       gamepilot_daemon --hub --registry DIR [--watch-port 47901] "
       "[--listen 127.0.0.1]\n"
+      "       gamepilot_daemon --list-captures   (INDEX, --capture id, name; "
+      "macOS)\n"
       "       gamepilot_daemon --version\n",
       stderr);
   return 2;
@@ -294,6 +297,21 @@ int run_hub(const Flags& flags) {
   return 0;
 }
 
+// --list-captures: one line per capture device (capture_device.h). Opens
+// none, so it is safe while another program captures.
+int list_captures() {
+  try {
+    std::fputs(gamepilot::format_capture_devices(
+                   gamepilot::list_capture_devices())
+                   .c_str(),
+               stdout);
+    return 0;
+  } catch (const std::exception& error) {
+    std::fprintf(stderr, "daemon: %s\n", error.what());
+    return 1;
+  }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -306,6 +324,9 @@ int main(int argc, char** argv) {
   if (flags.version) {
     std::printf("gamepilot_daemon %s\n", GAMEPILOT_VERSION);
     return 0;
+  }
+  if (flags.list_captures) {
+    return list_captures();
   }
 
   std::signal(SIGINT, on_signal);
