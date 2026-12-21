@@ -327,9 +327,21 @@ retries 0
 postconditions:
 none
 no repeat
-== autostory/plans/05.02c-cerulean-rival.plan.json
-frlg 05.02c-cerulean-rival from CeruleanCity (23, 7) north: 2 branch, 1 step, 1 battle, 1 scene, 3 route, 1 heal
-bulbasaur_razor_leaf_prep_branch: branch when option:starter=bulbasaur { then: [route4_razor_leaf_patch: [run] route to Route4 (86, 16) west; learn_razor_leaf: [grind] game_action {"slot":1,"level":22,"encounters":10,"pace":"west","heal_every":99,"round":true} time_limit_s 1200; cerulean_road: [run] route to Route4 (94, 11) east; cerulean_east_wall: [run] route to CeruleanCity (26, 21) east; cerulean_nurse_pre: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north; heal_cerulean_pre: heal; back_below_rival_bulbasaur: [run] route to CeruleanCity (23, 7) north]; else: [] }
+== autostory/plans/05.02c-route4-razor-leaf.plan.json
+frlg 05.02c-route4-razor-leaf from CeruleanCity (23, 7) north: 5 route, 1 game_action, 1 heal
+route4_razor_leaf_patch: [run] route to Route4 (86, 16) west
+learn_razor_leaf: [grind] game_action {"slot":1,"level":22,"encounters":10,"pace":"west","heal_every":99,"round":true} time_limit_s 1200
+cerulean_road: [run] route to Route4 (94, 11) east
+cerulean_east_wall: [run] route to CeruleanCity (26, 21) east
+cerulean_nurse_pre: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean_pre: heal
+back_below_rival_bulbasaur: [run] route to CeruleanCity (23, 7) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/05.02d-cerulean-rival.plan.json
+frlg 05.02d-cerulean-rival from CeruleanCity (23, 7) north: 1 branch, 1 step, 1 battle, 1 scene, 3 route, 1 heal
 cerulean_super_potions_branch: branch when option:use_mail_glitch=true { then: [cerulean_mart_clerk: [run] route to CeruleanCity_Mart (4, 3) west; buy_super_potions: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"super-potion","quantity":3}]}; back_below_rival: [run] route to CeruleanCity (23, 7) north]; else: [] }
 rival_trigger: step north
 rival_cerulean: battle => CeruleanCity (23, 6) south
