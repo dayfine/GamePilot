@@ -3719,7 +3719,7 @@ frlg 04-egg-deposit from FourIsland (18, 21) south: 5 game_action, 2 legs
 enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
 to-pc: [taps] legs east 4, north 2
 evolve-shiny: [candy_level] game_action {"egg_role":"hatch","species":"squirtle","target_level":16,"evolve":true,"expect_species":"wartortle"} time_limit_s 900
-deposit-shiny: [pc_deposit] game_action {"egg_role":"deposit","species":["wartortle"],"to":"living_dex_if_free"}
+deposit-shiny: [pc_deposit] game_action {"egg_role":"deposit","species":["wartortle"],"to":"living_dex"}
 deposit-pond: [pc_deposit] game_action {"members":[{"target_slot":5}],"to":{"box":4}}
 to-door: [taps] legs south 2, west 4, south 4
 out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
@@ -4066,8 +4066,8 @@ frlg 45-leave-navel-rock from NavelRock_Base (10, 16) north: 4 route, 3 game_act
 to_navel_sailor: [run] route to NavelRock_Harbor (8, 5) south
 sail_vermilion: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
 to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
-deposit_ho_oh: [pc_deposit] game_action {"species":["ho-oh"],"to":"living_dex_if_free"}
-deposit_lugia: [pc_deposit] game_action {"species":["lugia"],"to":"living_dex_if_free"}
+deposit_ho_oh: [pc_deposit] game_action {"species":["ho-oh"],"to":"living_dex"}
+deposit_lugia: [pc_deposit] game_action {"species":["lugia"],"to":"living_dex"}
 to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
 heal: heal
 outside: [run] route to VermilionCity (15, 7) south

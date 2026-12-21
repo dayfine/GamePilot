@@ -4,13 +4,7 @@ module T = Frlg_actions.Deposit_target
 
 let ( let* ) = Result.bind
 
-type placed =
-  | Into of Frlg_actions.Living_dex_plan.slot
-  | Outside
-  | Unknown of string
-
-let row_at (t : F.t) (slot : Frlg_actions.Living_dex_plan.slot) =
-  List.find_opt (fun (r : F.row) -> r.box = slot.box && r.pos = slot.pos) t.rows
+type placed = Into of Frlg_actions.Living_dex_plan.slot | Unknown of string
 
 let fill ?(trades = []) (slot : Frlg_actions.Living_dex_plan.slot) ~species
     ~shiny (t : F.t) =
@@ -24,33 +18,17 @@ let fill ?(trades = []) (slot : Frlg_actions.Living_dex_plan.slot) ~species
   in
   { t with rows }
 
-let empty_in t (c : T.choice) =
-  match row_at t c.slot with Some r -> r.there = None | None -> false
-
-let first_free t (d : D.deposit) choices =
-  if t.F.stale_since <> None then
-    Unknown (d.species ^ ": which of its slots was free (the file is stale)")
-  else
-    match List.find_opt (empty_in t) choices with
-    | Some c -> Into c.slot
-    | None -> Outside
-
-let place names evolutions t (d : D.deposit) =
-  match T.choices names evolutions d.species d.target with
+let place names (d : D.deposit) =
+  match T.choice names d.species d.target with
   | Error cause -> Unknown (d.species ^ ": " ^ cause.detail)
-  | Ok [] -> Unknown (d.species ^ ": no slot")
-  | Ok (c :: _ as choices) -> (
-      match d.target with
-      | T.Living_dex_if_free -> first_free t d choices
-      | T.Living_dex | T.Stage _ | T.Slot _ | T.Box _ -> Into c.slot)
+  | Ok c -> Into c.slot
 
-let apply ?trades names evolutions deposits t =
+let apply ?trades names deposits t =
   List.fold_left
     (fun (t, unknown) (d : D.deposit) ->
-      match place names evolutions t d with
+      match place names d with
       | Into slot ->
           (fill ?trades slot ~species:d.species ~shiny:d.shiny t, unknown)
-      | Outside -> (t, unknown)
       | Unknown why -> (t, unknown @ [ why ]))
     (t, []) deposits
 
@@ -76,13 +54,11 @@ let summary deposits unknown =
 
 let write ?dir save ~id (changes : D.changes) ~moves (t : F.t) =
   let* ledger = Dex_needs.load_ledger () in
-  let* evolutions = Frlg_actions.Living_dex_evolutions.load () in
   let names = Frlg_actions.Text_data.species_names () in
   let* borrowed = Living_dex_borrowed.load ?dir save in
   let lent = Living_dex_lending.apply changes.withdrawals moves t borrowed in
   let after, unknown =
-    apply ~trades:(F.trade_steps ledger) names evolutions changes.deposits
-      lent.file
+    apply ~trades:(F.trade_steps ledger) names changes.deposits lent.file
   in
   let unknown = lent.unknown @ unknown in
   let stale_since =
