@@ -2,9 +2,9 @@
    on a console goes on only inside an open gate launch (sh
    dev/lib/scarce-run.sh verify, exit 3 = refused). No policy lives here. It
    fails open: a gate that cannot be found, run or understood lets the run go
-   on with one line, so a bug here never stops every console run. A person's
-   run is not asked, and marks itself (SCARCE_RUN_HUMAN=1) so that its
-   --detach child is a person's too. *)
+   on with one line, so a bug here never stops every run on a console. A
+   person's run is not asked, and marks itself (SCARCE_RUN_HUMAN=1) so that
+   its --detach child is a person's too. *)
 
 let script = "dev/lib/scarce-run.sh"
 
