@@ -4,12 +4,14 @@
     ({!Paced_battle}), and the reckoned party's members and their moves. *)
 
 val battle_on :
+  ?on_frame:(Effects.measurements -> unit) ->
   Checkpoint_state.t ->
   (Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
   Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps) ->
   Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
   Pokemon_battle.Scripted_battle.outcome
-(** A script played on the live battle steps, wrapped. *)
+(** A script played on the live battle steps, wrapped; [on_frame] sees each
+    battle frame. *)
 
 val battle :
   Checkpoint_state.t ->

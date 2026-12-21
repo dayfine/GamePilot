@@ -209,11 +209,11 @@ let use_battle_heal ~log mem
     let items = cure_items_for mem in
     open_battle_bag () && pick_and_use_heal ~log mem status items ()
 
-let battle_game_steps ~log () =
+let battle_game_steps ~log ?on_frame () =
   let history = ref Heal_policy.Hit_history.start in
   let mem = fresh_cure_memory () in
   let base =
-    Frlg_battle.Battle_steps.make ~log ~read_forget_list
+    Frlg_battle.Battle_steps.make ~log ?on_frame ~read_forget_list
       ~is_switch_offer:Switch_offer.read
       ~active_hp_low:(active_hp_low ~log history mem)
       ()
@@ -244,11 +244,11 @@ let battle_game_steps ~log () =
   in
   { base with use_item; use_move; send_in; switch_to }
 
-let battle_on t wrap script =
+let battle_on ?on_frame t wrap script =
   let probes = Frlg_battle.Battle_look.probes @ Battle_hud.probes in
   Effects.with_probes probes (fun () ->
       Pokemon_battle.Scripted_battle.run ~log:t.config.log
-        (wrap (battle_game_steps ~log:t.config.log ()))
+        (wrap (battle_game_steps ~log:t.config.log ?on_frame ()))
         script)
 
 let battle t script = battle_on t Fun.id script
