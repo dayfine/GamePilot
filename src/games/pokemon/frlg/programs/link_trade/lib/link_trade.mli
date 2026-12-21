@@ -2,8 +2,8 @@
 
     Drives [left] and [right] consoles in lockstep through Cable Club entry,
     Trade Table seating, per-pair offer/confirm/trade-with-asymmetric-evolution
-    rounds, and exit using {!Multi_console.run_parallel} ([Fail_fast]) and named
-    {!Multi_console.Barrier} rendezvous points. *)
+    rounds, exit and the walk out to the 2F using {!Multi_console.run_parallel}
+    ([Fail_fast]) and named {!Multi_console.Barrier} rendezvous points. *)
 
 (** Logical role of one console in a 2-console link trade. *)
 type role =
@@ -24,6 +24,8 @@ type game_steps = {
           the Trade Table; returns [true] if an evolution occurred. *)
   exit_trade_table : unit -> (unit, string) result;
       (** Select CANCEL and YES to leave the Trade Table. *)
+  leave_trade_center : unit -> (unit, string) result;
+      (** Out of the Trade Center to the 2F, once both left the table. *)
   renew_lease : unit -> unit;
       (** Keep the console session lease alive while waiting at a barrier. *)
 }
@@ -69,3 +71,17 @@ val run :
 (** Runs the full 3-phase link-trade state machine across [left] and [right]
     according to [plan]. Any failure on either console cancels the sibling via
     [Fail_fast] and barrier poisoning. *)
+
+val run_with_runner :
+  ?log:Multi_console.Coord_log.recorder ->
+  ?timeouts:timeouts ->
+  ?lease_interval_s:float ->
+  run_parallel:
+    ((scope:Multi_console.Scope.t -> slot:string -> (int, string) result) ->
+    int Multi_console.slot_result list) ->
+  steps_for_slot:(string -> game_steps) ->
+  Trade_plan.t ->
+  (summary, string) result
+(** Runs the link-trade state machine using a caller-provided parallel runner
+    (such as {!Multi_console_run.run_phase}) so each slot executes inside its
+    own session effect handler. *)

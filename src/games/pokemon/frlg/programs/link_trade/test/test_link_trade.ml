@@ -180,6 +180,7 @@ let make_asymmetric_fake_steps ~mutex ~right_finished_round ~left_raced_ahead
       confirm_trade = (fun () -> Ok ());
       wait_trade_and_evolution = (fun ~allow_evolution:_ -> Ok false);
       exit_trade_table = (fun () -> Ok ());
+      leave_trade_center = (fun () -> Ok ());
       renew_lease = (fun () -> ignore (Atomic.fetch_and_add left_leases 1));
     }
   in
@@ -202,6 +203,7 @@ let make_asymmetric_fake_steps ~mutex ~right_finished_round ~left_raced_ahead
           Mutex.protect mutex (fun () -> right_finished_round := r);
           Ok evolves);
       exit_trade_table = (fun () -> Ok ());
+      leave_trade_center = (fun () -> Ok ());
       renew_lease = (fun () -> ());
     }
   in
@@ -285,6 +287,7 @@ let make_failing_fake_steps ~left_trades_started =
       confirm_trade = (fun () -> Ok ());
       wait_trade_and_evolution = (fun ~allow_evolution:_ -> Ok false);
       exit_trade_table = (fun () -> Ok ());
+      leave_trade_center = (fun () -> Ok ());
       renew_lease = (fun () -> ());
     }
   in
@@ -302,6 +305,7 @@ let make_failing_fake_steps ~left_trades_started =
       confirm_trade = (fun () -> Ok ());
       wait_trade_and_evolution = (fun ~allow_evolution:_ -> Ok false);
       exit_trade_table = (fun () -> Ok ());
+      leave_trade_center = (fun () -> Ok ());
       renew_lease = (fun () -> ());
     }
   in
