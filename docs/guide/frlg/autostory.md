@@ -188,7 +188,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: a5d32203795b -->
+<!-- plans: 8cebb59c9628 -->
 <!-- /generated -->
 
 ## When it stops

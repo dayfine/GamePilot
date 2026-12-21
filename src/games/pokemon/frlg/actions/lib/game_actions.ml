@@ -253,6 +253,7 @@ let handlers ctx =
   @ Sid_finder.handlers ~log:ctx.log ~options:ctx.options
       ~console_id:ctx.console_id
   @ Overworld_return.handlers ~log:ctx.log
+  @ Safari_retire.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log
   @ Story_pc.handlers ~log:ctx.log ~party:ctx.party
   @ Daycare_leave.handlers ~log:ctx.log ~party:ctx.party

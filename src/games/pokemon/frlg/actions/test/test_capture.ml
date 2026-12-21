@@ -42,7 +42,7 @@ let decoding =
     case "a ball not supported for capture"
       (decode {|{"species": "ekans", "ball": "premier-ball"}|})
       "bad_args: capture: ball is premier-ball, not poke-ball, great-ball, \
-       ultra-ball, luxury-ball, master-ball";
+       ultra-ball, luxury-ball, master-ball, safari-ball";
     case "no species"
       (decode {|{"catches": 2}|})
       "bad_args: capture: species is missing.";

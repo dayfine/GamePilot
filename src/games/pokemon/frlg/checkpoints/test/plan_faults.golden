@@ -1981,6 +1981,23 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/110-chansey.plan.json
+chansey.to_gate: late warp fade: 1 variants, 0 fail
+chansey.to_gate: slow fade-in after every warp: 1 variants, 0 fail
+chansey.to_gate: warp no-op once: 1 variants, 0 fail
+chansey.to_gate: warp no-op: 1 variants, 0 fail
+chansey.to_gate: dropped turn tap: 4 variants, 0 fail
+chansey.to_pc: late warp fade: 1 variants, 0 fail
+chansey.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+chansey.to_pc: warp no-op once: 2 variants, 0 fail
+chansey.to_pc: warp no-op: 2 variants, 0 fail
+chansey.to_pc: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+chansey.to_nurse: dropped turn tap: 2 variants, 0 fail
+chansey.outside: late warp fade: 1 variants, 0 fail
+chansey.outside: slow fade-in after every warp: 1 variants, 0 fail
+chansey.outside: warp no-op once: 1 variants, 0 fail
+chansey.outside: warp no-op: 1 variants, 0 fail
+chansey.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/110-lost-cave-incense.plan.json
 to_room1_east: wild battle: 38 variants, 2 fail; first: wild step 94 (FiveIsland_ResortGorgeous (55, 8)): FAILED: no_warp_fade: no fade after the hold onto the warp
 to_room1_east: wild battle, flash missed: 38 variants, 6 fail; first: wild step 52 (FiveIsland_ResortGorgeous (21, 12)): FAILED: no_warp_fade: no fade after the hold onto the warp
@@ -2007,6 +2024,125 @@ outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
 outside: warp no-op: 1 variants, 0 fail
 outside: dropped turn tap: 2 variants, 0 fail
+== dex_collection/plans/111-chansey.plan.json
+chansey.to_gate: late warp fade: 1 variants, 0 fail
+chansey.to_gate: slow fade-in after every warp: 1 variants, 0 fail
+chansey.to_gate: warp no-op once: 1 variants, 0 fail
+chansey.to_gate: warp no-op: 1 variants, 0 fail
+chansey.to_gate: dropped turn tap: 4 variants, 0 fail
+chansey.to_pc: late warp fade: 1 variants, 0 fail
+chansey.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+chansey.to_pc: warp no-op once: 2 variants, 0 fail
+chansey.to_pc: warp no-op: 2 variants, 0 fail
+chansey.to_pc: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+chansey.to_nurse: dropped turn tap: 2 variants, 0 fail
+chansey.outside: late warp fade: 1 variants, 0 fail
+chansey.outside: slow fade-in after every warp: 1 variants, 0 fail
+chansey.outside: warp no-op once: 1 variants, 0 fail
+chansey.outside: warp no-op: 1 variants, 0 fail
+chansey.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/112-kangaskhan.plan.json
+kangaskhan.to_gate: late warp fade: 1 variants, 0 fail
+kangaskhan.to_gate: slow fade-in after every warp: 1 variants, 0 fail
+kangaskhan.to_gate: warp no-op once: 1 variants, 0 fail
+kangaskhan.to_gate: warp no-op: 1 variants, 0 fail
+kangaskhan.to_gate: dropped turn tap: 4 variants, 0 fail
+kangaskhan.to_pc: late warp fade: 1 variants, 0 fail
+kangaskhan.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+kangaskhan.to_pc: warp no-op once: 2 variants, 0 fail
+kangaskhan.to_pc: warp no-op: 2 variants, 0 fail
+kangaskhan.to_pc: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+kangaskhan.to_nurse: dropped turn tap: 2 variants, 0 fail
+kangaskhan.outside: late warp fade: 1 variants, 0 fail
+kangaskhan.outside: slow fade-in after every warp: 1 variants, 0 fail
+kangaskhan.outside: warp no-op once: 1 variants, 0 fail
+kangaskhan.outside: warp no-op: 1 variants, 0 fail
+kangaskhan.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/113-tauros.plan.json
+tauros.to_gate: late warp fade: 1 variants, 0 fail
+tauros.to_gate: slow fade-in after every warp: 1 variants, 0 fail
+tauros.to_gate: warp no-op once: 1 variants, 0 fail
+tauros.to_gate: warp no-op: 1 variants, 0 fail
+tauros.to_gate: dropped turn tap: 4 variants, 0 fail
+tauros.to_pc: late warp fade: 1 variants, 0 fail
+tauros.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+tauros.to_pc: warp no-op once: 2 variants, 0 fail
+tauros.to_pc: warp no-op: 2 variants, 0 fail
+tauros.to_pc: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+tauros.to_nurse: dropped turn tap: 2 variants, 0 fail
+tauros.outside: late warp fade: 1 variants, 0 fail
+tauros.outside: slow fade-in after every warp: 1 variants, 0 fail
+tauros.outside: warp no-op once: 1 variants, 0 fail
+tauros.outside: warp no-op: 1 variants, 0 fail
+tauros.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/114-rhyhorn.plan.json
+rhyhorn.to_gate: late warp fade: 1 variants, 0 fail
+rhyhorn.to_gate: slow fade-in after every warp: 1 variants, 0 fail
+rhyhorn.to_gate: warp no-op once: 1 variants, 0 fail
+rhyhorn.to_gate: warp no-op: 1 variants, 0 fail
+rhyhorn.to_gate: dropped turn tap: 4 variants, 0 fail
+rhyhorn.to_pc: late warp fade: 1 variants, 0 fail
+rhyhorn.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+rhyhorn.to_pc: warp no-op once: 2 variants, 0 fail
+rhyhorn.to_pc: warp no-op: 2 variants, 0 fail
+rhyhorn.to_pc: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+rhyhorn.to_nurse: dropped turn tap: 2 variants, 0 fail
+rhyhorn.outside: late warp fade: 1 variants, 0 fail
+rhyhorn.outside: slow fade-in after every warp: 1 variants, 0 fail
+rhyhorn.outside: warp no-op once: 1 variants, 0 fail
+rhyhorn.outside: warp no-op: 1 variants, 0 fail
+rhyhorn.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/115-rhyhorn.plan.json
+rhyhorn.to_gate: late warp fade: 1 variants, 0 fail
+rhyhorn.to_gate: slow fade-in after every warp: 1 variants, 0 fail
+rhyhorn.to_gate: warp no-op once: 1 variants, 0 fail
+rhyhorn.to_gate: warp no-op: 1 variants, 0 fail
+rhyhorn.to_gate: dropped turn tap: 4 variants, 0 fail
+rhyhorn.to_pc: late warp fade: 1 variants, 0 fail
+rhyhorn.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+rhyhorn.to_pc: warp no-op once: 2 variants, 0 fail
+rhyhorn.to_pc: warp no-op: 2 variants, 0 fail
+rhyhorn.to_pc: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+rhyhorn.to_nurse: dropped turn tap: 2 variants, 0 fail
+rhyhorn.outside: late warp fade: 1 variants, 0 fail
+rhyhorn.outside: slow fade-in after every warp: 1 variants, 0 fail
+rhyhorn.outside: warp no-op once: 1 variants, 0 fail
+rhyhorn.outside: warp no-op: 1 variants, 0 fail
+rhyhorn.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/116-exeggcute.plan.json
+exeggcute.to_gate: late warp fade: 1 variants, 0 fail
+exeggcute.to_gate: slow fade-in after every warp: 1 variants, 0 fail
+exeggcute.to_gate: warp no-op once: 1 variants, 0 fail
+exeggcute.to_gate: warp no-op: 1 variants, 0 fail
+exeggcute.to_gate: dropped turn tap: 4 variants, 0 fail
+exeggcute.to_pc: late warp fade: 1 variants, 0 fail
+exeggcute.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+exeggcute.to_pc: warp no-op once: 2 variants, 0 fail
+exeggcute.to_pc: warp no-op: 2 variants, 0 fail
+exeggcute.to_pc: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+exeggcute.to_nurse: dropped turn tap: 2 variants, 0 fail
+exeggcute.outside: late warp fade: 1 variants, 0 fail
+exeggcute.outside: slow fade-in after every warp: 1 variants, 0 fail
+exeggcute.outside: warp no-op once: 1 variants, 0 fail
+exeggcute.outside: warp no-op: 1 variants, 0 fail
+exeggcute.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/117-exeggcute.plan.json
+exeggcute.to_gate: late warp fade: 1 variants, 0 fail
+exeggcute.to_gate: slow fade-in after every warp: 1 variants, 0 fail
+exeggcute.to_gate: warp no-op once: 1 variants, 0 fail
+exeggcute.to_gate: warp no-op: 1 variants, 0 fail
+exeggcute.to_gate: dropped turn tap: 4 variants, 0 fail
+exeggcute.to_pc: late warp fade: 1 variants, 0 fail
+exeggcute.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+exeggcute.to_pc: warp no-op once: 2 variants, 0 fail
+exeggcute.to_pc: warp no-op: 2 variants, 0 fail
+exeggcute.to_pc: dropped turn tap: 6 variants, 2 fail; first: turn tap 7: FAILED: no_warp_fade: no fade after the hold onto the warp
+exeggcute.to_nurse: dropped turn tap: 2 variants, 0 fail
+exeggcute.outside: late warp fade: 1 variants, 0 fail
+exeggcute.outside: slow fade-in after every warp: 1 variants, 0 fail
+exeggcute.outside: warp no-op once: 1 variants, 0 fail
+exeggcute.outside: warp no-op: 1 variants, 0 fail
+exeggcute.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/12-super-rod.plan.json
 to_brother: late warp fade: 1 variants, 0 fail
 to_brother: slow fade-in after every warp: 1 variants, 0 fail
@@ -4521,14 +4657,14 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 2042 variants, 157 fail, on 88 route events
 == wild battle, flash missed: 2042 variants, 689 fail, on 170 route events
-== late warp fade: 510 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 510 variants, 0 fail, on 0 route events
-== warp no-op once: 680 variants, 41 fail, on 32 route events
-== warp no-op: 680 variants, 0 fail, on 0 route events
-== dropped turn tap: 2563 variants, 1165 fail, on 740 route events
+== late warp fade: 534 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 534 variants, 0 fail, on 0 route events
+== warp no-op once: 712 variants, 41 fail, on 32 route events
+== warp no-op: 712 variants, 0 fail, on 0 route events
+== dropped turn tap: 2667 variants, 1181 fail, on 748 route events
 == wild battle, flash seen late: 1232 variants, 154 fail, on 60 route events
 == wild battle seen after a hold to a wall: 393 variants, 3 fail, on 3 route events
 == map-seam optical-flow drop: 65 variants, 49 fail, on 47 route events
 == walk_into door-turn overshoot: 40 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1063 variants, 33 fail, on 33 route events
+== unwatched trainer sightline: 1095 variants, 33 fail, on 33 route events
 == repel budget: 180 variants, 11 fail, on 11 route events

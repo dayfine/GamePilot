@@ -92,6 +92,14 @@ val check_summary :
     named for [species]), and optionally reads Page 1 & Page 2 stats on a miss.
 *)
 
+val miss_config :
+  foe_species:(unit -> string option) ->
+  Wild_rng_plan.catch_mode ->
+  Battle_catch_steps.config
+(** A visual miss's catch config: in the Safari Zone, the turn table of the
+    species [foe_species] reads (else the plan's), as the fork's
+    [auto_catch_safari] takes the encounter's name (PokemonFRLG_WildRng.cpp). *)
+
 type rng_target = {
   seed : int;  (** Target 16-bit initial seed. *)
   table_delay_ms : int;  (** Seed table delay in ms for [seed]. *)

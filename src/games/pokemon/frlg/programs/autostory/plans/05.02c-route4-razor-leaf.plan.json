@@ -10,7 +10,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "checkpoint: Bulbasaur route only: Route 4's grass west of Cerulean until Ivysaur reaches Lv22 and learns Razor Leaf (in place of Growl), then the Cerulean Center's heal and back to (23, 7), below the rival's trigger, for 05.02d. Split from 05.02c-cerulean-rival's bulbasaur branch."
+    "notes": "checkpoint: Bulbasaur route only: Route 4's grass west of Cerulean until Ivysaur reaches Lv24 (Razor Leaf at Lv22, in place of Growl), healing at the Cerulean Center every 10 battles, then the Center's heal and back to (23, 7), below the rival's trigger, for 05.02d."
   },
   "checkpoint": {
     "id": "05.02c-route4-razor-leaf",
@@ -42,16 +42,23 @@
         "id": "learn_razor_leaf",
         "kind": "game_action",
         "action": "grind",
-        "time_limit_s": 1200,
+        "time_limit_s": 2700,
         "args": {
           "slot": 1,
-          "level": 22,
-          "encounters": 10,
+          "level": 24,
+          "encounters": 40,
           "pace": "west",
-          "heal_every": 99,
-          "round": true
+          "heal_every": 10,
+          "round": true,
+          "nurse": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
         },
-        "why": "finish Lv21->Lv22 so Ivysaur learns Razor Leaf (replaces Growl) before Cerulean Rival"
+        "why": "train Ivysaur to Lv24 (Razor Leaf at Lv22, replacing Growl), healing at the Cerulean Center every 10 battles: at Lv22 the rival's Pidgeotto and Charmander beat it twice on console A"
       },
       {
         "id": "cerulean_road",
