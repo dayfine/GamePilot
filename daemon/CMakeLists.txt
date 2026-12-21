@@ -116,6 +116,7 @@ add_library(gamepilot_core STATIC
   src/base64.cpp
   src/blob_find.cpp
   src/board_session.cpp
+  src/capture_device.cpp
   src/cli_flags.cpp
   src/fake_switch.cpp
   src/frame_stream.cpp
@@ -158,18 +159,22 @@ add_library(gamepilot_core STATIC
   watch/server/watch_server.cpp
 )
 # The window frame source: ScreenCaptureKit on macOS (Objective-C++), none
-# elsewhere (window_capture.h).
+# elsewhere (window_capture.h). Likewise listing the capture cards by their
+# AVFoundation ids (capture_device.h).
 if(APPLE)
   enable_language(OBJCXX)
-  target_sources(gamepilot_core PRIVATE src/window_capture_mac.mm)
-  set_source_files_properties(src/window_capture_mac.mm PROPERTIES
-    COMPILE_OPTIONS "-fobjc-arc")
+  target_sources(gamepilot_core PRIVATE src/window_capture_mac.mm
+    src/capture_device_list_mac.mm)
+  set_source_files_properties(src/window_capture_mac.mm
+    src/capture_device_list_mac.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
   target_link_libraries(gamepilot_core PUBLIC
     "-framework ScreenCaptureKit" "-framework CoreMedia"
     "-framework CoreVideo" "-framework CoreGraphics" "-framework AppKit"
+    "-framework AVFoundation"
     "-framework Foundation")
 else()
-  target_sources(gamepilot_core PRIVATE src/window_capture_none.cpp)
+  target_sources(gamepilot_core PRIVATE src/window_capture_none.cpp
+    src/capture_device_list_none.cpp)
 endif()
 target_include_directories(gamepilot_core PUBLIC src watch/server)
 target_include_directories(gamepilot_core SYSTEM PUBLIC ${OpenCV_INCLUDE_DIRS})
@@ -213,7 +218,8 @@ target_link_libraries(press_latency PRIVATE gamepilot_core)
 gamepilot_warnings(press_latency)
 
 enable_testing()
-foreach(test blob_find_test board_session_test cli_flags_test contracts_test
+foreach(test blob_find_test board_session_test capture_device_test
+             cli_flags_test contracts_test
              holder_watch_test
              input_lease_test input_record_test keep_awake_test
              keyframe_match_test
@@ -227,11 +233,11 @@ foreach(test blob_find_test board_session_test cli_flags_test contracts_test
   target_compile_definitions(${test} PRIVATE
     GAMEPILOT_CONTRACTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../protocol/v1"
     GAMEPILOT_RUN_FOLDERS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../protocol/run_folders"
-    GAMEPILOT_SWITCH_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/frlg/readers/test/images/switch/tmcase"
+    GAMEPILOT_SWITCH_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/frlg/readers/test/images/bag/switch/tmcase"
     GAMEPILOT_SV_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/sv/readers/test/images"
     GAMEPILOT_SV_LANDMARKS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/sv/assets/landmarks"
     GAMEPILOT_PLZA_IMAGES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/plza/readers/test/images/switch"
-    GAMEPILOT_SWITCH_CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/frlg/readers/test/images/switch"
+    GAMEPILOT_SWITCH_CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../src/games/pokemon/frlg/readers/test/images"
     GAMEPILOT_TEST_OUTPUT_DIR="${CMAKE_CURRENT_BINARY_DIR}")
   gamepilot_warnings(${test})
   add_test(NAME ${test} COMMAND ${test})

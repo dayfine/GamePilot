@@ -47,10 +47,14 @@ let find_seed_index ~delays ~seeds ~seed ~table_delay_ms =
   in
   match exact 0 with Some _ as hit -> hit | None -> by_seed 0
 
+(* No gender icon on Summary page 1 (Genderless) matches any actual gender,
+   as in PokemonFRLG_RngNavigation.cpp: Nidoran-M and Nidoran-F omit the
+   separate icon because the symbol is part of their species name, and
+   genderless species have only one gender anyway. *)
 let gender_matches ~(obs : gender) (actual : Base_stats.gender) =
   match (obs, actual) with
-  | Unknown, _ -> true
-  | Male, Male | Female, Female | Genderless, Genderless -> true
+  | (Unknown | Genderless), _ -> true
+  | Male, Male | Female, Female -> true
   | _ -> false
 
 let stats_equal (a : stats) (b : stats) =

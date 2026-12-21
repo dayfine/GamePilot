@@ -291,7 +291,7 @@ flowchart TD
 
 ### 4.1 Current `Engine_expand` Audit & Needed Extensions
 
-Today `src/games/pokemon/frlg/programs/dex_collection/plans/02-shiny-voltorb.plan.json` is 106
+Today `src/games/pokemon/frlg/programs/dex_collection/plans/02-voltorb.plan.json` is 106
 lines of boilerplate (fly → walk to PC → walk to grass → save → `wild_rng` → save → walk to PC →
 deposit → `heal_at` → walk outside).
 
@@ -426,7 +426,7 @@ lines to ~14 lines:
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "05-shiny-growlithe",
+    "id": "05-growlithe",
     "title": "From anywhere outdoors: shiny Growlithe in Route 8 grass, deposited and healed",
     "start": {"anywhere": "outdoors"},
     "events": [

@@ -88,7 +88,7 @@
         "args": {
           "item": "good-rod"
         },
-        "why": "Register the GOOD ROD on SELECT for 71-switch-krabby.",
+        "why": "Register the GOOD ROD on SELECT for 71-krabby.",
         "skip_if": ["bag_has_item:good-rod:1"]
       },
       {
@@ -125,7 +125,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts anywhere outdoors in Kanto. Enters FuchsiaCity_House2 via scripted_walk (the room is a single open room not yet in PokemonSimulation), receives and registers the Good Rod on SELECT for 71-switch-krabby, and walks back outside. A save that already has the Good Rod skips the indoor events.",
+    "notes": "Starts anywhere outdoors in Kanto. Enters FuchsiaCity_House2 via scripted_walk (the room is a single open room not yet in PokemonSimulation), receives and registers the Good Rod on SELECT for 71-krabby, and walks back outside. A save that already has the Good Rod skips the indoor events.",
     "postconditions": {
       "items": [
         {

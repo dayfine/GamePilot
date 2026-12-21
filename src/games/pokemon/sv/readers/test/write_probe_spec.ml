@@ -1,7 +1,6 @@
 (* Prints the [subscribe] params of SV's readers' probes on the native
    viewport, for the daemon's offline [probe_images] tool (regen_fixture.sh):
-   given a language tag, the new-game readers: Scarlet's and Violet's HOME titles
-   ({!Sv_readers.Home_tile}), the language list with that tag's label
+   given a language tag, the new-game readers: the language list with that tag's label
    ({!Sv_readers.Language_list}), the look picker and the ready screen
    ({!Sv_readers.New_game_screens}) and the name keyboard
    ({!Switch.Keyboard_typing}); given [options], the Options theme's readers
@@ -66,8 +65,10 @@
    Pokémon that has noticed the player ({!Sv_readers.Alert_mark}); given
    [curious-mark], the "?" over a curious wild Pokémon
    ({!Sv_readers.Curious_mark}); given [item-beam], the pink-red pillar over an
-   item on the ground ({!Sv_readers.Item_beam}). Each template is named by its
-   file, which the script copies beside the spec. *)
+   item on the ground ({!Sv_readers.Item_beam}); given [home-tile], HOME's tiles
+   ({!Switch.Home_screen}) and both games' tile art on them
+   ({!Sv_readers.Home_tile}). Each template is named by its file, which the
+   script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let base name = Filename.basename name
@@ -217,14 +218,18 @@ let overworld_probes () =
     @ starter_probes ()
     @ Overworld.probes ~picture:native)
 
+let home_tile_probes () =
+  let open Sv_readers in
+  Switch.Home_screen.probes ~picture:native (Home_tile.tile_color Scarlet)
+  @ List.concat_map
+      (fun g ->
+        Home_tile.probes g ~art:(Filename.basename (Home_tile.art_template g)))
+      [ Home_tile.Scarlet; Violet ]
+
 let new_game_probes tag =
   let open Sv_readers in
-  List.concat_map
-    (fun g ->
-      Home_tile.probes g ~title:(Filename.basename (Home_tile.title_template g)))
-    [ Home_tile.Scarlet; Violet ]
-  @ Language_list.probes ~picture:native
-      ~label:(Filename.basename (Language_list.label_template tag))
+  Language_list.probes ~picture:native
+    ~label:(Filename.basename (Language_list.label_template tag))
   @ New_game_screens.probes ~picture:native
   @ Switch.Keyboard_typing.probes
 
@@ -368,6 +373,7 @@ let () =
   | [| _; "item-beam" |] -> print (Sv_readers.Item_beam.probes ~picture:native)
   | [| _; "far-item-beam" |] ->
       print (Sv_readers.Far_item_beam.probes ~picture:native)
+  | [| _; "home-tile" |] -> print (home_tile_probes ())
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->
@@ -388,4 +394,8 @@ let () =
          overworld | main-menu | main_menu | wild-ball | battle-bag-icons | \
          mart | talk-menu | next-pokemon-prompt | dialog-box | blackout | \
          gym-icon | esp-training | box-screen | corridor | academy-place-list \
+<<<<<<< HEAD
          | alert-mark | curious-mark | item-beam | far-item-beam"
+=======
+         | curious-mark | item-beam | home-tile"
+>>>>>>> origin/main

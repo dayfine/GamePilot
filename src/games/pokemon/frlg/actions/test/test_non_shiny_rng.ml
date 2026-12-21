@@ -99,6 +99,56 @@ let run_non_shiny_capture () =
     (Capture.end_name result.end_)
     result.encounters !fled !throws (Party_roster.size party)
 
+(* The Safari Zone with no RNG: the zone is entered (gate dialog and walk)
+   before any battle is looked for; another species is fled, the plan's caught
+   with the Safari turns. *)
+let run_safari ~catches () =
+  let calls = ref [] in
+  let note s = calls := s :: !calls in
+  let foes = ref [ Some "rhyhorn"; Some "kangaskhan" ] in
+  let catches = ref catches in
+  let fake_game_steps : Safari_wild_catch.game_steps =
+    {
+      enter_zone = (fun () -> note "enter");
+      find_encounter =
+        (fun () ->
+          note "find";
+          !foes <> []);
+      read_species =
+        (fun () ->
+          match !foes with
+          | f :: rest ->
+              foes := rest;
+              f
+          | [] -> None);
+      flee =
+        (fun () ->
+          note "flee";
+          true);
+      catch =
+        (fun () ->
+          note "turns";
+          match !catches with
+          | c :: rest ->
+              catches := rest;
+              c
+          | [] -> Safari_wild_catch.Got_away);
+      finish_catch =
+        (fun () ->
+          note "finish";
+          true);
+      log = ignore;
+    }
+  in
+  let r =
+    Safari_wild_catch.run fake_game_steps ~species:"kangaskhan"
+      ~max_encounters:100
+  in
+  Printf.sprintf "%s enc=%d: %s"
+    (Safari_wild_catch.end_name r.end_)
+    r.encounters
+    (String.concat " " (List.rev !calls))
+
 let () =
   Table_test.run "non_shiny_rng"
     [
@@ -128,16 +178,27 @@ let () =
       case "wild_rng shiny=false accepts super_rod and good_rod"
         (decode_wild {|{"species": "shellder", "method": "super_rod"}|})
         "super_rod: 1 shellder, 100 encounters, 20 ultra-ball";
-      case "wild_rng shiny=false maps good_rod to super_rod"
-        (decode_wild {|{"species": "horsea", "method": "good_rod"}|})
-        "super_rod: 1 horsea, 100 encounters, 20 ultra-ball";
+      case "wild_rng shiny=false keeps good_rod distinct from super_rod"
+        (decode_wild {|{"species": "krabby", "method": "good_rod"}|})
+        "good_rod: 1 krabby, 100 encounters, 20 ultra-ball";
       case "wild_rng shiny=false accepts surf"
         (decode_wild {|{"species": "psyduck", "method": "surf"}|})
         "surf: 1 psyduck, 100 encounters, 20 ultra-ball";
+      case "wild_rng shiny=false at a Safari Zone location is its area"
+        (decode_wild
+           {|{"species": "kangaskhan", "location": "safari_zone_area_1_east",
+              "ball": "safari-ball", "balls": 30}|})
+        "safari_east: 1 kangaskhan, 100 encounters, 30 safari-ball";
+      case "Safari, no RNG: enter the zone, flee a Rhyhorn, catch Kangaskhan"
+        (run_safari ~catches:[ Safari_wild_catch.Caught ])
+        "all_caught enc=2: enter find flee find turns finish";
+      case "Safari, no RNG: the target got away, then no battle starts"
+        (run_safari ~catches:[ Safari_wild_catch.Got_away ])
+        "no_encounter enc=2: enter find flee find turns find";
       case "wild_rng shiny=false refuses unknown method"
         (decode_wild {|{"species": "psyduck", "method": "headbutt"}|})
-        "bad_args: wild_rng: method is headbutt, not grass, surf, super_rod, \
-         or good_rod";
+        "bad_args: wild_rng: method is headbutt, not grass, surf, good_rod, or \
+         super_rod";
       case "wild_rng shiny=false refuses empty species"
         (decode_wild {|{"species": ""}|})
         "bad_args: wild_rng: species is empty";

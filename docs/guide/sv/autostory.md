@@ -8,9 +8,9 @@ Runs on: the Switch.
 
 ## Before you start
 
-00.00-new-game starts on the Switch HOME with no save for the game, its tile among HOME's first eight. The game is Scarlet unless `--options game=violet` picks Violet. It has no save until after the opening, so closing the game is enough to start over. It closes the running game, finds the game's tile by its HOME title, and starts it. On the language list it picks the language, picks the look, types the name on the Switch keyboard and confirms Ready!. It ends as the opening movie starts, which is where 00.01-opening-movie begins.
+00.00-new-game starts on the Switch HOME with no save for the game, its tile among HOME's first eight. The game is Scarlet unless `--options game=violet` picks Violet. It has no save until after the opening, so closing the game is enough to start over. It closes the running game, finds the game's tile by its art on HOME, and starts it. On the language list it picks the language, picks the look, types the name on the Switch keyboard and confirms Ready!. It ends as the opening movie starts, which is where 00.01-opening-movie begins.
 
-The tile is found by HOME's title in Traditional Chinese (朱 for Scarlet, 紫 for Violet), as console A shows it. A console with HOME in another language needs its own title templates. The name is typed on the keyboard's Latin page, which it opens on in English and Traditional Chinese (both played on console A). Korean is refused before any press, untried.
+The tile is found by its art above the logo (Koraidon for Scarlet, Miraidon for Violet), which is the same whatever HOME's language: tested on HOME in English and in Traditional Chinese. The name is typed on the keyboard's Latin page, which it opens on in English and Traditional Chinese (both played on console A). Korean is refused before any press, untried.
 
 01.01-options starts in the bedroom with free control, where 00.01-opening-movie ends, with the game in English or Traditional Chinese (`--options language=en` or `zh-Hant`; the checkpoints after 00.00-new-game read the game's text, and a run past the new game in another language is refused before it starts). It saves first, as the fork does at each tutorial checkpoint. Then it opens Options and sets text speed Fast, skip move learning On, send to boxes Automatic, give nicknames Off, camera support Off, autosave Off, show nicknames Don't show, skip cutscenes On and helping functions Off. The rest keep their defaults and the volumes are left alone. Autosave Off means later checkpoints restart from that save.
 
@@ -75,7 +75,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 99.99-area-zero-station-2-probe-k --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 99.97-artazon-to-levincia --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -260,107 +260,14 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 19.11-arven | Arven at the lighthouse |
 | 20.01-zero-gate | Ride to the Zero Gate |
 | 20.02-zero-gate-descent | Down from the Zero Gate into Area Zero |
-| 20.03-area-zero-warp-reset | Area Zero: past the river, off the cliff, reset by warp |
-| 20.04-area-zero-station-1 | Area Zero: river rocks to Research Station 1 |
-| 20.05-area-zero-station-1-lock | Area Zero: Research Station 1, its lock |
-| 20.06-area-zero-leave-station-1 | Area Zero: out of Research Station 1 |
-| 99.30-area-zero-station-2-sc-a1 | Area Zero probe (Scarlet): door to corner A at the low pitch, Pokémon dodging on, falls fail |
-| 99.30-area-zero-station-2-sc-rock-a | Area Zero probe (Scarlet): Station 1's door to the rock with the item beam under the big tree, low pitch, Pokémon dodging on every moving leg |
-| 99.31-area-zero-station-2-sc-rock-b | Area Zero probe (Scarlet): Station 1's door to the rock with the item beam, low pitch, legs alone (no Pokémon dodging), to compare each leg's end with the hand drive |
-| 99.32-area-zero-station-2-sc-rock-c | Area Zero probe (Scarlet): Station 1's door to the gap right of the big tree, legs taken from the plane file's waypoints, low pitch, no Pokémon dodging |
-| 99.33-area-zero-station-2-data-off | Area Zero data run (Scarlet): plan 99.32's route with Pokémon dodging off, to record notices and charges at 10 frames a second |
-| 99.40-area-zero-simple-two-legs | Area Zero probe (Scarlet): the user's simple route, door to the rock spot in two legs, Pokémon dodging on, then a look-around |
-| 99.41-area-zero-gap-then-rock | Area Zero probe (Scarlet): 99.32's legs to the gap right of the big tree, then 60 degrees left to the rock with the item beam, then a look-around |
-| 99.42-area-zero-gap-then-station-2 | Area Zero probe (Scarlet): 99.33's legs to the big-tree gap, then the user's leg 3 straight to Station 2; no dodging, a battle aborts |
-| 99.43-area-zero-rock-spot-then-station-2 | Area Zero probe (Scarlet): 99.33 legs to the big-tree gap, on 9 s to the rock spot (item beam on the right), then 25 degrees left and on to Station 2; no dodging, a battle aborts |
-| 99.44-area-zero-rock-spot-then-station-2-b | Area Zero probe (Scarlet): as 99.43 with the bend at the rock spot 14 degrees left, not 25 |
-| 99.45-area-zero-rock-spot-then-station-2-c | Area Zero probe (Scarlet): as 99.44, with a 15 degree bend right after the path tree so the boulder beyond it stays on the left |
-| 99.46-area-zero-rock-spot-aligned | Area Zero probe (Scarlet): 99.33 legs to the gap, 9 s to the rock spot, camera squared on the far arch and waterfall there, then the last leg with one bend right after the path tree |
-| 99.47-area-zero-rock-spot-aligned-b | Area Zero probe (Scarlet): as 99.46, with the gap leg and the rock-spot leg one walk, so the player does not stop at the gap |
-| 99.48-area-zero-rock-spot-dodge | Area Zero probe (Scarlet): as 99.46, with the gap leg and the rock-spot leg one walk, so the player does not stop at the gap |
-| 99.49-area-zero-rock-spot-dodge-follow | Area Zero probe (Scarlet): as 99.48, with each walk split at its camera turns and a followed far landmark on each piece where one holds, so a fled battle turns the camera back to the piece's heading |
-| 99.50-area-zero-rock-spot-beam-gate | Area Zero probe (Scarlet): as 99.49, the rock spot checked by the item beam on the right before the arch squares the heading |
-| 99.50-area-zero-station-2-pan-door | Area Zero map: panorama at Station 1 door pose |
-| 99.51-area-zero-rock-spot-beam-arrive | Area Zero probe (Scarlet): as 99.49, the rock spot checked by the item beam on the right before the arch squares the heading |
-| 99.51-area-zero-station-2-pan-slab-end | Area Zero map: panorama at the slab low end |
-| 99.52-area-zero-rock-spot-seek-rock | Area Zero probe (Scarlet): as 99.50, then the rock under the tree sought by turning the camera, walked up to and passed on its left, before the beam and arch gates |
-| 99.52-area-zero-station-2-pan-rim | Area Zero map: panorama near the rim boulder |
-| 99.53-area-zero-rock-spot-seek-trunk | Area Zero probe (Scarlet): as 99.52, but sought on the big tree's trunk with the rock beside it (cut above the player's head), then a short followed walk to the rock's left |
-| 99.53-area-zero-station-2-pan-gap | Area Zero map: panorama at the gap right of the big tree |
-| 99.54-area-zero-rock-spot-one-walk-seek | Area Zero probe (Scarlet): 99.47's single walk to the rock spot with avoidance on, then the trunk-and-rock search and approach of 99.53 |
-| 99.55-area-zero-rock-spot-keyframe | Area Zero probe (Scarlet): 99.54's single walk to the rock spot, stopped by the spot's key frames, then the pose checked against them |
-| 99.56-area-zero-rock-spot-keyframe-steer | Area Zero probe (Scarlet): 99.55's walk to the rock spot, its heading kept on the hand drive's waypoint key frames |
-| 99.57-area-zero-rock-spot-goal-walk | Area Zero probe (Scarlet): the walk to the rock spot steered to its point on the plane, its place fixed from landmarks after a battle |
-| 99.58-area-zero-rock-spot-scaled-goal-walk | Area Zero probe (Scarlet): 99.57's goal walk to the rock spot on the scaled plane (bearings x1.15), its place fixed from landmarks after a battle |
-| 99.60-area-zero-station-2-replay-a | Area Zero probe: the Station 2 hand drive replayed in legs from Station 1's door to Station 2's scene |
-| 99.61-area-zero-station-2-route-a | Area Zero route probe A: probe K to the ramp below Station 1, then right of the big tree on the lower lawn, a wide sweep on the run, and on |
-| 99.62-area-zero-station-2-pins-a | Area Zero probe: at the lone tree, stepped right turn to find the second tree's bearing |
-| 99.63-area-zero-station-2-pins-b | Area Zero probe: pitch samples to the lone tree, then small right steps past it |
-| 99.63-area-zero-station-2-pins-i | Area Zero probe: level views left of the door pin, then 6 s at 33 degrees left |
-| 99.63-area-zero-station-2-pins-p | Area Zero probe: the corrected first leg, bending left to the rim boulder, and on toward the big tree |
-| 99.64-area-zero-station-2-pins-c | Area Zero probe: level pitch to the lone tree, then 20 degree right steps to 100 degrees |
-| 99.64-area-zero-station-2-pins-j | Area Zero probe: left of the lone tree along the pin line, then a slow right curve |
-| 99.64-area-zero-station-2-pins-q | Area Zero probe: the corrected first leg, bending left to the rim boulder, and on toward the big tree |
-| 99.65-area-zero-station-2-pins-d | Area Zero probe: level pitch, 80 degrees right past the lone tree and on |
-| 99.65-area-zero-station-2-pins-k | Area Zero probe: to the fence end left of the pin line, then a slow right curve |
-| 99.65-area-zero-station-2-pins-r | Area Zero probe: the hand drive's route by its inputs, door to the dirt path, timed legs only |
-| 99.66-area-zero-station-2-pins-e | Area Zero probe: level pitch, 120 degrees right round the lone tree and on |
-| 99.66-area-zero-station-2-pins-l | Area Zero probe: past the lone tree on its right, the second tree followed, then a slow right curve |
-| 99.66-area-zero-station-2-pins-s | Area Zero probe: round the upper end of the rock slab, then the hand drive's left bends toward the big tree |
-| 99.67-area-zero-station-2-pins-f | Area Zero probe: pin on the second tree, past it, then right |
-| 99.67-area-zero-station-2-pins-m | Area Zero probe: the second tree followed, then 20 degrees right for 4 s at a level pitch |
-| 99.67-area-zero-station-2-pins-t | Area Zero probe: round the upper end of the rock slab, then the hand drive's left bends toward the big tree |
-| 99.68-area-zero-station-2-pins-g | Area Zero probe: the second tree followed on the run, past it, then right |
-| 99.68-area-zero-station-2-pins-n | Area Zero probe: left of the second tree, into the gap beside the pale boulders |
-| 99.68-area-zero-station-2-pins-u | Area Zero probe: round the low end of the rock slab, then 45 degrees left of the pin line along the rim meadow |
-| 99.69-area-zero-station-2-pins-h | Area Zero probe: the second tree followed on the run, past it, then right |
-| 99.69-area-zero-station-2-pins-o | Area Zero probe: past the second tree, right to the notch between the dark cliff and the grey slope |
-| 99.70-area-zero-station-2-ext-a | Area Zero probe: past the big tree on its right, then left to the second tree and the dirt path by timed legs |
-| 99.71-area-zero-station-2-seg-1 | Area Zero probe, segments 1-1: Station 1's door to the rim boulder of the hand drive (120.4 s) |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
-| 99.72-area-zero-station-2-ext-b | Area Zero probe: right of the big tree through the gap by the slab, then right again along the cliff wall |
-| 99.72-area-zero-station-2-seg-2 | Area Zero probe, segments 1-2: to the gap right of the big tree (drive 151 s) |
-| 99.73-area-zero-station-2-ext-c | Area Zero probe: right of the big tree after the slab rock ends, then right again along the cliff wall |
-| 99.73-area-zero-station-2-seg-3 | Area Zero probe, segments 1-3: to the wide lawn past the boulder pile (drive 158 s) |
-| 99.74-area-zero-station-2-ext-d | Area Zero probe: right of the big tree, then right of the boulder pile with the waterfall off the left edge |
-| 99.74-area-zero-station-2-seg-1p | Area Zero probe, segments 1-1 at the lower pitch (pitch row 440 ms) |
-| 99.75-area-zero-station-2-ext-e | Area Zero probe: the first leg's yaw held on the far arch and waterfall, then right of the big tree and of the boulder pile |
-| 99.75-area-zero-station-2-seg-1q | Area Zero probe, segments 1-1 at the lower pitch (pitch row 580 ms) |
-| 99.76-area-zero-station-2-ext-f | Area Zero probe: right of the big tree, then straight over the grass crest left of the boulder pile, ground steering on |
-| 99.76-area-zero-station-2-seg-a1 | Area Zero probe, segment 1 only at the lower pitch: door to corner A, the turn row calibrated on the drive's far scene |
-| 99.77-area-zero-station-2-ext-g | Area Zero probe, segment 1 only: Station 1's door to the rim boulder of the hand drive |
-| 99.78-area-zero-station-2-ext-h | Area Zero probe, segment 1 only: Station 1's door to corner A (13 s of running) |
-| 99.78-area-zero-station-2-four-legs | Area Zero probe: the hand drive as four straight legs to Station 2, wild Pokemon avoided |
-| 99.79-area-zero-station-2-probe-l | Area Zero probe: probe K's way down the ramp below Station 1, then right to the big tree on the lower lawn and on to its left |
-| 99.80-save-here | Probe: save here |
-| 99.81-area-zero-station-1-scene-resume | Area Zero: Station 1 scene, resumed after a lost capture feed |
-| 99.82-area-zero-station-2-probe | Area Zero: probe toward Station 2 (the lone tree) |
-| 99.83-dorm-door-probe | Probe: to the dorm door, its place list open |
-| 99.84-area-zero-station-2-probe-a | Area Zero probe: to the lone tree, then a look around to the left |
-| 99.85-area-zero-wander-avoiding | Area Zero wander test, avoidance on: a square of 4 s sides by the lone tree, twice round |
-| 99.86-area-zero-wander-plain | Area Zero wander test, avoidance off: the same square by the lone tree, twice round |
-| 99.87-area-zero-station-2-probe-b | Area Zero probe: past the lone tree to the left, then a look around |
-| 99.88-area-zero-station-2-probe-c | Area Zero probe: to the boulder at the rim left of the lone tree, then a look around and down |
-| 99.89-area-zero-station-2-probe-d | Area Zero probe: to the boulder at the rim left of the lone tree, then a look around and down |
-| 99.89-area-zero-station-2-probe-h | Area Zero probe: along the rim past the boulder on its right, two 20 degree curves to the left, then a running circle |
-| 99.89-area-zero-station-2-probe-h-avoiding | Area Zero probe: along the rim past the boulder on its right, two 20 degree curves to the left, then a running circle (Pokémon dodging on after the tree) |
-| 99.90-area-zero-station-2-probe-e | Area Zero probe: past the rim rocks without a standing step, then two running circles to look around |
-| 99.91-area-zero-station-2-probe-f | Area Zero probe: past the rim boulder on its right, 30 degrees left behind it, then a running circle |
-| 99.92-area-zero-station1-probe | Probe: Area Zero to Station 1 |
-| 99.93-area-zero-stretch1-probe | Probe: Area Zero stretch 1 |
 | 99.93-fly-ruchbah-to-glaseado-center | Detour: fly from Ruchbah base to the Glaseado Gym Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
-| 99.94-area-zero-station-2-probe-g | Area Zero probe: to the rim two seconds right of the Girafarig herd, then left along the rim, and a running circle |
-| 99.95-area-zero-station-1-pad-probe | Area Zero probe: Research Station 1's floor pad, A on it at three spots |
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
-| 99.96-area-zero-station-1-pad-probe-b | Area Zero probe: Research Station 1's floor pad, A at its centre and lower half facing up |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
-| 99.97-area-zero-station-2-probe-i | Area Zero probe: past the rim rock and down the slope beyond it, steering round Pokémon, two look-arounds on the run |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
-| 99.98-area-zero-station-2-probe-j | Area Zero probe: the fork's line, past the boulder pair on its right, then 20 degrees left, two look-arounds on the run |
-| 99.99-area-zero-station-2-probe-k | Area Zero probe: probe J's line past the boulders, then the long left turn onto the slope below Station 1's terrace, glances on the run |
 
-<!-- plans: 0c1bd01fe9cb -->
+<!-- plans: f9971101d6c5 -->
 <!-- /generated -->
 
 ## When it stops

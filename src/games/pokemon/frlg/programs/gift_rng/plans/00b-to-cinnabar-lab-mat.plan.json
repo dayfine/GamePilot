@@ -1,0 +1,47 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00b-to-cinnabar-lab-mat",
+    "title": "From anywhere outdoors: to the Cinnabar Lab experiment room's mat, where 01-gift-rng starts a fossil",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "fly_cinnabar",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "CinnabarIsland"},
+        "skip_if": ["on_map:CinnabarIsland"],
+        "declared_after": {"place": "cinnabar_center_outside"},
+        "why": "Fly to Cinnabar Island's Pokemon Center door (14, 11)."
+      },
+      {
+        "id": "below_lab_door",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "CinnabarIsland", "tiles": [[8, 10]], "facing": "north"}},
+        "why": "West to the tile below the Pokemon Lab's door (8, 9)."
+      },
+      {
+        "id": "to_experiment_room_mat",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {"direction": "north", "tiles": 1, "warp": true},
+            {"direction": "north", "tiles": 1},
+            {"direction": "east", "tiles": 21},
+            {"direction": "north", "tiles": 2},
+            {"direction": "north", "tiles": 1, "warp": true}
+          ]
+        },
+        "why": "The lab's rooms are not in PokemonSimulation; pret's layouts: in through the door onto the entrance hall's mat (4, 9), north to row 8 (row 9 has pillars from x = 11), east along it to x = 25, north to (25, 6) and through the testing room's door (25, 5) onto its mat (7, 9), facing north. The hall's scientist wanders round (2, 4) a tile each way, off row 8."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Brings an OLD AMBER (00a), Helix or Dome Fossil to where 01-gift-rng's fossil path starts; the runner saves on the mat. Needs Fly (--options fly_slot=N)."
+  }
+}

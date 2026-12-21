@@ -114,6 +114,9 @@ FlagMatch parse_backend_flag(FlagArgs& args, Flags& flags) {
   if (arg == "--capture") {
     return take_string(args, flags.capture);
   }
+  if (arg == "--capture-fourcc") {
+    return take_string(args, flags.capture_fourcc);
+  }
   if (arg == "--serial") {
     return take_string(args, flags.serial);
   }
@@ -175,6 +178,10 @@ FlagMatch parse_server_flag(FlagArgs& args, Flags& flags) {
   }
   if (arg == "--version") {
     flags.version = true;
+    return FlagMatch::kMatched;
+  }
+  if (arg == "--list-captures") {
+    flags.list_captures = true;
     return FlagMatch::kMatched;
   }
   if (arg == "--fast") {
@@ -405,6 +412,11 @@ bool validate_view(Flags& flags) {
 }
 
 bool validate_switch(const Flags& flags) {
+  constexpr std::size_t kFourccLength = 4;
+  if (!flags.capture_fourcc.empty() &&
+      (flags.capture_fourcc.size() != kFourccLength || flags.capture.empty())) {
+    return false;
+  }
   if (flags.board_check) {
     return flags.capture.empty() && flags.replay.empty();
   }
@@ -416,7 +428,7 @@ bool validate_switch(const Flags& flags) {
 }
 
 bool validate_flags(int argc, Flags& flags) {
-  if (flags.version) {
+  if (flags.version || flags.list_captures) {
     return argc == 2;
   }
   if (flags.hub) {

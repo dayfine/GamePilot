@@ -1,0 +1,4 @@
+(library
+ (name scarce_verify)
+ (public_name gamepilot.scarce_verify)
+ (libraries gamepilot.repo_io unix))

@@ -33,23 +33,40 @@ let title_presses (t : T.t) =
     hold ~hold_ms:tap_ms ~cooldown_ms:recap_release_ms Wire.B;
   ]
 
-(* use_sweet_scent: the last party slot's menu, Sweet Scent after the wait. *)
-let sweet_scent_presses (t : T.t) =
+(* use_sweet_scent: the last party slot's menu, Sweet Scent after the wait.
+   In the Safari Zone (safari_route_ms, the presses before it) the Start menu
+   has RETIRE on top, one Down more, and the gate's dialog and the walk come
+   out of the wait. *)
+let sweet_scent_presses ?safari_route_ms (t : T.t) =
   let menu = hold ~hold_ms:menu_hold_ms ~cooldown_ms:menu_release_ms in
-  [
-    menu Wire.Start;
-    menu Wire.Down;
-    hold ~hold_ms:menu_hold_ms ~cooldown_ms:party_open_ms Wire.A;
-    menu Wire.Up;
-    menu Wire.Up;
-    menu Wire.A;
-    hold ~hold_ms:menu_hold_ms
-      ~cooldown_ms:(t.ingame_delay_ms - T.sweet_scent_fixed_duration_ms)
-      Wire.Down;
-    hold ~hold_ms:menu_hold_ms ~cooldown_ms:sweet_scent_release_ms Wire.A;
-  ]
+  let retire_row, wait_ms =
+    match safari_route_ms with
+    | None -> ([], t.ingame_delay_ms - T.sweet_scent_fixed_duration_ms)
+    | Some route_ms ->
+        ( [ menu Wire.Down ],
+          t.ingame_delay_ms - route_ms - T.safari_sweet_scent_fixed_duration_ms
+        )
+  in
+  [ menu Wire.Start; menu Wire.Down ]
+  @ retire_row
+  @ [
+      hold ~hold_ms:menu_hold_ms ~cooldown_ms:party_open_ms Wire.A;
+      menu Wire.Up;
+      menu Wire.Up;
+      menu Wire.A;
+      hold ~hold_ms:menu_hold_ms ~cooldown_ms:wait_ms Wire.Down;
+      hold ~hold_ms:menu_hold_ms ~cooldown_ms:sweet_scent_release_ms Wire.A;
+    ]
 
 let blind_presses t = title_presses t @ sweet_scent_presses t
+
+(* The fork's Safari Zone targets: the gate's dialog and the walk, then
+   Sweet Scent from the Safari Start menu. *)
+let safari_presses route t =
+  let safari_route_ms = Safari_zone_presses.duration_ms route in
+  title_presses t
+  @ Safari_zone_presses.presses route
+  @ sweet_scent_presses ~safari_route_ms t
 
 (* The fork's registered rod use: the wait, the rod cast (Minus on the
    fork's controller, Select here), and A on "on the hook!" at the end of the
@@ -73,7 +90,8 @@ let fishing_rng_wait_ms ~reset =
 let blind_presses_for (m : Wild_rng_plan.encounter_method) t =
   match m with
   | Grass | Surf -> blind_presses t
-  | Super_rod -> super_rod_presses t
+  | Safari route -> safari_presses route t
+  | Good_rod | Super_rod -> super_rod_presses t
 
 let battle_shows () =
   match
@@ -86,31 +104,33 @@ let battle_shows () =
 (* The fork's fishing loop: no battle (no nibble) resets with the next wait.
    Unlike the fork, whose resets count against its attempt limit, the resets
    stay inside one attempt, one per wait; none gives a calibration sample. *)
-let rec fish ~log reset_mode t ~resets n =
+let rec fish ~log ~method_name reset_mode t ~resets n =
   let rng_wait_ms = fishing_rng_wait_ms ~reset:!resets in
   incr resets;
   log
-    (Printf.sprintf "Wild RNG (super_rod): cast %d ms after the load."
+    (Printf.sprintf "Wild RNG (%s): cast %d ms after the load." method_name
        rng_wait_ms);
   Rng_reset.reset_and_submit ~log reset_mode (super_rod_presses ~rng_wait_ms t);
   if battle_shows () then true
   else if n < fishing_max_resets then (
-    log "Wild RNG (super_rod): No battle triggered. Resetting...";
-    fish ~log reset_mode t ~resets (n + 1))
+    log
+      (Printf.sprintf "Wild RNG (%s): No battle triggered. Resetting..."
+         method_name);
+    fish ~log ~method_name reset_mode t ~resets (n + 1))
   else (
     log
-      (Printf.sprintf "Wild RNG (super_rod): no battle in %d resets."
+      (Printf.sprintf "Wild RNG (%s): no battle in %d resets." method_name
          fishing_max_resets);
     false)
 
 let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
     ?(encounter_method = P.Grass) ?(fishing_resets = ref 0) t () =
-  log
-    (Printf.sprintf "Wild RNG (%s): resetting for blind presses."
-       (P.encounter_method_to_string encounter_method));
+  let method_name = P.encounter_method_to_string encounter_method in
+  log (Printf.sprintf "Wild RNG (%s): resetting for blind presses." method_name);
   match encounter_method with
-  | P.Super_rod -> fish ~log reset_mode t ~resets:fishing_resets 1
-  | Grass | Surf ->
+  | P.Good_rod | P.Super_rod ->
+      fish ~log ~method_name reset_mode t ~resets:fishing_resets 1
+  | Grass | Surf | Safari _ ->
       Rng_reset.reset_and_submit ~log reset_mode
         (blind_presses_for encounter_method t);
       battle_shows ()
@@ -191,6 +211,12 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence
            ~used_ingame_offset ~used_csf_offset)
         miss.observation
 
+(* A miss in the Safari Zone: no Spore there, the plan's own turns. *)
+let calibration_catch ~log (plan : P.t) =
+  match (plan.encounter_method, plan.catch_mode) with
+  | Safari _, Catch_policy { policy; _ } -> fun ~species:_ -> Some policy
+  | _ -> Wild_calibration_catch.policy ~log ~ball:plan.capture.ball
+
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     ?max_rare_candies (plan : P.t) (tgt : WT.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
@@ -223,8 +249,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       visual_shiny_check = plan.visual_shiny_check;
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
-      calibration_catch =
-        Wild_calibration_catch.policy ~log ~ball:plan.capture.ball;
+      calibration_catch = calibration_catch ~log plan;
       initial_target = rng_target_of_wild tgt;
       find_target;
       find_encounter =

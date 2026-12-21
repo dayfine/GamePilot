@@ -116,10 +116,13 @@ let keep_run_frame stem =
       let path = Filename.concat folder.dir name in
       if saved path then Some path else None
 
-(* The probe ids the [with_probes] calls running on this domain subscribed:
-   an inner call subscribes and unsubscribes only the ones no outer call
-   holds. *)
-let held_ids = Domain.DLS.new_key (fun () -> [])
+(* The probe ids held by enclosing [with_probes] calls on this fiber: scoped
+   by an effect handler so concurrent threads in one domain do not share probe
+   subscriptions. *)
+type _ Effect.t += Held_probes : string list Effect.t
+
+let current_held () =
+  try Effect.perform Held_probes with Effect.Unhandled _ -> []
 
 let first_of_each_id probes =
   List.fold_left
@@ -128,30 +131,28 @@ let first_of_each_id probes =
       else kept @ [ p ])
     [] probes
 
-(* The probes of [probes] no running [with_probes] holds, each id once. *)
-let not_held probes =
-  let held = Domain.DLS.get held_ids in
-  List.filter
-    (fun (p : Wire.probe_spec) -> not (List.mem p.id held))
-    (first_of_each_id probes)
+let handle_held (held : string list) (type a) (eff : a Effect.t) :
+    ((a, _) Effect.Deep.continuation -> _) option =
+  match eff with
+  | Held_probes -> Some (fun k -> Effect.Deep.continue k held)
+  | _ -> None
+
+let with_held_probes held f =
+  let effc (type a) (eff : a Effect.t) = handle_held held eff in
+  Effect.Deep.try_with f () { effc }
 
 let with_probes probes f =
-  let fresh = not_held probes in
+  let outer = current_held () in
+  let is_fresh (p : Wire.probe_spec) = not (List.mem p.id outer) in
+  let fresh = List.filter is_fresh (first_of_each_id probes) in
   let ids = List.map (fun (p : Wire.probe_spec) -> p.id) fresh in
-  let outer = Domain.DLS.get held_ids in
   if ids <> [] then ignore (subscribe fresh : string list);
-  Domain.DLS.set held_ids (ids @ outer);
-  let release () =
-    Domain.DLS.set held_ids outer;
-    if ids <> [] then ignore (unsubscribe ids : string list)
-  in
-  match f () with
+  let release () = if ids <> [] then ignore (unsubscribe ids : string list) in
+  match with_held_probes (ids @ outer) f with
   | result ->
       release ();
       result
-  | exception (Disconnected _ as e) ->
-      Domain.DLS.set held_ids outer;
-      raise e
+  | exception (Disconnected _ as e) -> raise e
   | exception e ->
       release ();
       raise e

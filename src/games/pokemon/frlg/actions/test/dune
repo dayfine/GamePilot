@@ -21,6 +21,7 @@
   test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
+  test_start_connection
   test_member_menu_moves
   test_actions
   test_checkpoint_game
@@ -48,6 +49,8 @@
   test_ace_actions
   test_pc_box
   test_wild_rng
+  test_safari_zone_rng
+  test_safari_catch
   test_non_shiny_rng
   test_gift_rng
   test_egg_rng
@@ -57,6 +60,7 @@
   test_egg_iv_read
   test_egg_hatch_ride
   test_egg_rng_plan
+  test_egg_run_options
   test_egg_miss_report
   test_egg_held_phase
   test_egg_pickup_phase
@@ -88,6 +92,7 @@
   test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
+  test_start_connection
   test_member_menu_moves
   test_actions
   test_checkpoint_game
@@ -115,6 +120,8 @@
   test_ace_actions
   test_pc_box
   test_wild_rng
+  test_safari_zone_rng
+  test_safari_catch
   test_non_shiny_rng
   test_gift_rng
   test_egg_rng
@@ -124,6 +131,7 @@
   test_egg_iv_read
   test_egg_hatch_ride
   test_egg_rng_plan
+  test_egg_run_options
   test_egg_miss_report
   test_egg_held_phase
   test_egg_pickup_phase
@@ -154,6 +162,8 @@
   menus.mgba.probes.jsonl
   switch.probes.jsonl
   menus.switch.probes.jsonl
+  02-egg-held.plan.json
+  03-egg-pickup.plan.json
   fixtures/capture_throw.looks.jsonl)
  (libraries
   yojson
@@ -648,8 +658,14 @@
   matchers
   yojson
   gamepilot.json_field
+  gamepilot.frlg_text
   gamepilot.frlg_rng
   gamepilot.frlg_actions))
+
+(test
+ (name test_trainer_ids)
+ (modules test_trainer_ids)
+ (libraries ounit2 matchers unix gamepilot.frlg_actions))
 
 (test
  (name test_sid_finder)
@@ -696,5 +712,43 @@
   gamepilot.pokemon_engine
   gamepilot.frlg_actions
   frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(rule
+ (copy
+  ../../programs/egg_rng/plans/02-egg-held.plan.json
+  02-egg-held.plan.json))
+
+(rule
+ (copy
+  ../../programs/egg_rng/plans/03-egg-pickup.plan.json
+  03-egg-pickup.plan.json))
+
+(test
+ (name test_daycare_decline_egg)
+ (modules test_daycare_decline_egg)
+ (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
+ (name test_coin_top_up)
+ (modules test_coin_top_up)
+ (libraries ounit2 matchers gamepilot.pokemon_engine gamepilot.frlg_actions))
+
+(test
+ (name test_slot_seat)
+ (modules test_slot_seat)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.grid_planning
+  gamepilot.frlg_overworld
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures))
+
+(test
+ (name test_foe_tracking)
+ (modules test_foe_tracking)
+ (libraries ounit2 matchers gamepilot.frlg_actions)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))

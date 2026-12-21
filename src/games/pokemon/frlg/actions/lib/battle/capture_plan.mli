@@ -43,7 +43,8 @@ val decode : Json_field.obj -> (t, Pokemon_engine.Failure.cause) result
 
 val apply_options : Run_options.t -> t -> t
 (** Overrides [ball] and [max_balls] when the run's [--options] give ["ball"]
-    (one of {!balls}) or ["balls"] (1..999). *)
+    (one of {!balls}) or ["balls"] (1..999); a ["safari-ball"] plan keeps its
+    ball, the only one the Safari Zone throws. *)
 
 val target_name : target -> string
 (** ["spearow"], or ["uncaught species"]. *)

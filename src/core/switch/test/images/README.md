@@ -15,6 +15,14 @@ FireRed's "Playing" badge); home-close-software-popup adds the same pattern
 and `--pattern 558,556,84,86` (the icon on the dialog's FireRed art);
 user-select adds `--pattern 852,634,214,284`, the profile's
 icon and name made a checkerboard (the user slot keeps its detail).
+Console B's 2026-12-18 captures (FireRed's launch checking its license online,
+the dialog in home-online-license-check and -spinner-on, the server error after
+it in home-system-error-2137-8028, and home-firered-playing) keep
+`check_online\.` and `system_error\.` too; the three dialog frames add
+`--fill-mean`, home-firered-playing `--pattern 184,582,84,84`. The older
+captures were redacted before those probes: Check_online's boxes there read
+mostly the mid-grey fill, which its theme test rejects (sum 384), and
+System_error_dialog's background reads it too (384 against 125).
 In delete-save/, user-select-native (with the same pattern),
 za-page-delete-save-data-for-user (the profile's name and icon) and
 game-list-za-first (the library) are redacted to the delete-save spec's boxes

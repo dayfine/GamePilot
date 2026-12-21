@@ -1,12 +1,10 @@
 (** A ["fly"] action's args, and the party slot whose member flies: the plan's
-    own ["slot"], else the run's [--options fly_slot=N].
+    own ["slot"], else the run's [--options fly_slot=N], else the first member
+    whose moves, read once, include FLY.
 
-    Where we deliberately differ from the fork: the fork's AutoStory finds the
-    member that knows Fly and remembers it across runs
-    (Programs/AutoStory/PokemonFRLG_AutoStoryFieldMoveUsers.cpp); here the slot
-    is given for the run and checked at each Fly ({!Fly.fly_row}), and a Fly
-    fails at once when it is not given or its member's menu lists no FLY: no
-    memory to invalidate. *)
+    Unlike the fork (PokemonFRLG_AutoStoryFieldMoveUsers.cpp), which remembers
+    the Fly user across runs, the slot is found per run and checked at each Fly
+    ({!Fly.fly_row}): no memory to invalidate. *)
 
 type request = {
   town : Fly_towns.town;
@@ -22,11 +20,25 @@ val option_key : string
 (** ["fly_slot"]: the run option that names the slot whose member flies, on
     every program whose plans fly. *)
 
+type game_steps = {
+  read_party_moves :
+    unit -> (Room_policy.member list, Pokemon_engine.Failure.cause) result;
+      (** The party with its moves, read only when no slot is given. *)
+}
+(** What finding the Fly member reads in the game. *)
+
+val run_slot :
+  game_steps -> Run_options.t -> (int, Pokemon_engine.Failure.cause) result
+(** The run's {!option_key}, else the slot of the first member whose read moves
+    include FLY; none fails as [fly_slot_unset] (it repeats), saying no party
+    member knows Fly. *)
+
 val slot :
-  Run_options.t -> request -> (int, Pokemon_engine.Failure.cause) result
-(** The slot whose member flies: the plan's, else the run's {!option_key};
-    neither fails as [fly_slot_unset] (it repeats), saying to pass
-    [--options fly_slot=N]. *)
+  game_steps ->
+  Run_options.t ->
+  request ->
+  (int, Pokemon_engine.Failure.cause) result
+(** The slot whose member flies: the plan's, else {!run_slot}. *)
 
 val plan : request -> slot:int -> Fly.plan
 (** The Fly to the request's town by the member in [slot]. *)

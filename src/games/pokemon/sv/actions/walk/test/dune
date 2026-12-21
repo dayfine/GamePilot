@@ -36,6 +36,18 @@
   (pps ppx_deriving.show)))
 
 (test
+ (name test_until_dialog)
+ (modules test_until_dialog)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_walk
+  gamepilot.engine_run)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_camera_turn)
  (modules test_camera_turn)
  (libraries

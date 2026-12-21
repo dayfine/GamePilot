@@ -92,22 +92,6 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
         references);
     return mapped;
   }
-  if (probe.kind == kKeyframeMatchKind) {
-    std::vector<cv::Mat> references;
-    for (const std::string& hash : probe.keyframe.references) {
-      const cv::Mat* image = templates.find(hash);
-      if (image == nullptr) {
-        throw RpcError(kInvalidParams, "unknown template: " + hash);
-      }
-      references.push_back(*image);
-    }
-    mapped.picture = box_to_pixels(viewport.picture, width, height);
-    mapped.keyframe = make_keyframe_state(
-        probe.keyframe, probe.box,
-        static_cast<double>(mapped.picture.width) / mapped.picture.height,
-        references);
-    return mapped;
-  }
   if (probe.kind == kMotionFlowKind) {
     constexpr int kMinCellPx = 16;
     const MotionFlowSpec& mf = probe.motion_flow;

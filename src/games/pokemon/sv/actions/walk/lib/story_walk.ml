@@ -18,23 +18,24 @@ let a_tap_ms = 80
 let ms_per_s = 1000
 let seconds ms = ms / ms_per_s
 
-(* The stick held up through taps of A, 80 ms pressed and 80 ms released, for
-   three taps (480 ms). *)
-let spam_a_step (s : Wire.stick) =
+(* The stick held at [s] through taps of A, 80 ms pressed and 80 ms released,
+   for [ms] (at least one tap). *)
+let spam_a_hold (s : Wire.stick) ~ms =
   let tap buttons =
     Wire.press ~left_stick:s ~hold_ms:a_tap_ms ~cooldown_ms:0 buttons
   in
-  List.concat
-    (List.init
-       (walk_step_ms / (2 * a_tap_ms))
-       (fun _ -> [ tap [ Wire.A ]; tap [] ]))
+  let pairs = max 1 (ms / (2 * a_tap_ms)) in
+  List.concat (List.init pairs (fun _ -> [ tap [ Wire.A ]; tap [] ]))
 
-(* One step forward: the stick up for 500 ms, then 160 ms released; or the
-   stick held through taps of A. *)
-let step steps = function
-  | Directional -> Input.stick steps.submit (0., 1.) walk_step_ms
+(* One step at [stick]: the stick held 500 ms, then 160 ms released; or held
+   through three taps of A (480 ms). *)
+let step ~stick steps = function
+  | Directional -> Input.stick steps.submit stick walk_step_ms
   | Directional_spam_a ->
-      Result.iter (fun s -> steps.submit (spam_a_step s)) (Wire.stick 0. 1.)
+      let x, y = stick in
+      Result.iter
+        (fun s -> steps.submit (spam_a_hold s ~ms:walk_step_ms))
+        (Wire.stick x y)
 
 (* [act] until [done_] reads, or [kind] with [message] once [limit_ms] passes. *)
 let repeat_until steps ~limit_ms ~done_ ~act ~kind ~message =
@@ -52,34 +53,6 @@ let no_dialog_message limit_ms =
   Printf.sprintf "no dialog box within %d s of walking forward."
     (seconds limit_ms)
 
-(* A battle met on the way pushes the deadline back by its own time: only
-   walking counts against [limit_ms]. *)
-let rec dialog_over_battles steps mode ~meet_battle ~limit_ms ~deadline =
-  if (steps.read_screen ()).dialog then Ok ()
-  else
-    let started = steps.now () in
-    match meet_battle () with
-    | Error _ as e -> e
-    | Ok true ->
-        let deadline = deadline +. (steps.now () -. started) in
-        dialog_over_battles steps mode ~meet_battle ~limit_ms ~deadline
-    | Ok false when steps.now () >= deadline ->
-        Error (steps.failed "walk_failed" (no_dialog_message limit_ms))
-    | Ok false ->
-        step steps mode;
-        dialog_over_battles steps mode ~meet_battle ~limit_ms ~deadline
-
-let until_dialog ?(meet_battle = fun () -> Ok false) steps mode ~limit_ms =
-  dialog_over_battles steps mode ~meet_battle ~limit_ms
-    ~deadline:(steps.now () +. float_of_int limit_ms)
-
-let continuous_spam_a (s : Wire.stick) ~limit_ms =
-  let tap buttons =
-    Wire.press ~left_stick:s ~hold_ms:a_tap_ms ~cooldown_ms:0 buttons
-  in
-  let pairs = max 1 (limit_ms / (2 * a_tap_ms)) in
-  List.concat (List.init pairs (fun _ -> [ tap [ Wire.A ]; tap [] ]))
-
 let continuous_walk ~stick mode ~limit_ms =
   let x, y = stick in
   match Wire.stick x y with
@@ -88,7 +61,59 @@ let continuous_walk ~stick mode ~limit_ms =
       match mode with
       | Directional ->
           [ Wire.press ~left_stick:s ~hold_ms:limit_ms ~cooldown_ms:0 [] ]
-      | Directional_spam_a -> continuous_spam_a s ~limit_ms)
+      | Directional_spam_a -> spam_a_hold s ~ms:limit_ms)
+
+type dialog_walk = {
+  race : Wire.command list -> stop:(screen -> bool) -> bool;
+  stick : float * float;
+  mode : mode;
+  meet_battle : unit -> (bool, Engine_run.Failure.cause) result;
+  failure_text : string;
+}
+
+(* One hold to [deadline] with no release, raced against a dialog box or the
+   overworld changing, which releases the stick at once: on the overworld its
+   going (a battle's intro, a talk's fade in); before the walk has seen it (a
+   house before the Rotom Phone), its showing. Off the overworld once seen, a
+   step as before, so a battle's intro is not walked through. *)
+let walk_on w steps ~overworld ~seen ~deadline =
+  if overworld || not seen then
+    let limit_ms = max 1 (int_of_float (deadline -. steps.now ())) in
+    ignore
+      (w.race (continuous_walk ~stick:w.stick w.mode ~limit_ms) ~stop:(fun s ->
+           s.dialog || s.overworld <> overworld)
+        : bool)
+  else step ~stick:w.stick steps w.mode
+
+(* A battle met on the way pushes the deadline back by its own time: only
+   walking counts against the limit. [seen]: whether the walk has read the
+   overworld. *)
+let rec dialog_over_battles w steps ~seen ~deadline =
+  let s = steps.read_screen () in
+  let seen = seen || s.overworld in
+  if s.dialog then Ok ()
+  else
+    let started = steps.now () in
+    match w.meet_battle () with
+    | Error _ as e -> e
+    | Ok true ->
+        let deadline = deadline +. (steps.now () -. started) in
+        dialog_over_battles w steps ~seen ~deadline
+    | Ok false when steps.now () >= deadline ->
+        Error (steps.failed "walk_failed" w.failure_text)
+    | Ok false ->
+        walk_on w steps ~overworld:s.overworld ~seen ~deadline;
+        dialog_over_battles w steps ~seen ~deadline
+
+let until_dialog ?(stick = (0., 1.)) ?(meet_battle = fun () -> Ok false)
+    ?failure_text ~race steps mode ~limit_ms =
+  let failure_text =
+    Option.value failure_text ~default:(no_dialog_message limit_ms)
+  in
+  dialog_over_battles
+    { race; stick; mode; meet_battle; failure_text }
+    steps ~seen:false
+    ~deadline:(steps.now () +. float_of_int limit_ms)
 
 let run_dialog_race ~stick ~race steps mode ~limit_ms =
   let batch = continuous_walk ~stick mode ~limit_ms in

@@ -1,8 +1,9 @@
 (** Walks of SV's AutoStory, as the fork's PokemonSV_WorldNavigation.cpp plays
     them: forward until a dialog box, and a button mashed until the overworld;
-    and a talk (not the fork's), A until a dialog box, then that mash. The fork
-    watches the screen while the inputs run; this reads it between chunks of
-    them (500 ms of walking, 480 ms with A tapped, 2 s of mashing). *)
+    and a talk (not the fork's), A until a dialog box, then that mash. The walk
+    holds the stick as the fork's does, but a battle's intro stops the hold and
+    is stepped through (500 ms, then read); the mashes read the screen between
+    chunks of 2 seconds where the fork watches it while they run. *)
 
 type screen = {
   dialog : bool;  (** {!Sv_readers.Dialog_box.read} other than [No_dialog]. *)
@@ -26,14 +27,18 @@ type mode = Sv_rules.Walk_args.mode =
   | Directional_spam_a  (** The stick held while A is mashed. *)
 
 val until_dialog :
+  ?stick:float * float ->
   ?meet_battle:(unit -> (bool, Engine_run.Failure.cause) result) ->
+  ?failure_text:string ->
+  race:(Wire.command list -> stop:(screen -> bool) -> bool) ->
   game_steps ->
   mode ->
   limit_ms:int ->
   (unit, Engine_run.Failure.cause) result
-(** Forward until a dialog box shows; [walk_failed] after [limit_ms] of walking.
-    Between steps [meet_battle] (default: none) meets a wild battle on screen,
-    [Ok true] when it did; its time does not count against [limit_ms]. *)
+(** At [stick] (default forward) until a dialog box, held via [race] with no
+    release; [walk_failed] with [failure_text] (default "no dialog box within N
+    s of walking forward.") after [limit_ms] walking. [meet_battle] (default
+    none) meets a wild battle, [Ok true] if so; its time is not counted. *)
 
 val race_until_dialog :
   ?stick:float * float ->

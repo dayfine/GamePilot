@@ -1,7 +1,6 @@
 #include "video_capture.h"
 
 #include <algorithm>
-#include <charconv>
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
@@ -9,15 +8,16 @@
 #include <utility>
 
 #include "backend.h"
+#include "capture_device.h"
 
 namespace gamepilot {
 
 namespace {
 
-bool open_device(cv::VideoCapture& capture, const std::string& device,
-                 bool is_index, int index, int api_preference) {
-  return is_index ? capture.open(index, api_preference)
-                  : capture.open(device, api_preference);
+bool open_device(cv::VideoCapture& capture, const CaptureOpenTarget& target,
+                 int api_preference) {
+  return target.index ? capture.open(*target.index, api_preference)
+                      : capture.open(target.path, api_preference);
 }
 
 bool is_black_frame(const cv::Mat& frame) {
@@ -39,23 +39,21 @@ bool is_black_frame(const cv::Mat& frame) {
 class CaptureCard : public FrameSource {
  public:
   explicit CaptureCard(const CaptureCardConfig& config) {
-    int index = 0;
-    const char* end = config.device.data() + config.device.size();
-    const auto [ptr, error] = std::from_chars(config.device.data(), end, index);
-    const bool is_index = error == std::errc() && ptr == end;
+    const CaptureOpenTarget target =
+        resolve_capture_device(config.device, list_capture_devices);
 #if defined(__linux__)
     // Prefer V4L2 on Linux so CAP_PROP_FOURCC is honored; fall back to CAP_ANY
     // if V4L2 fails to open. OpenCV V4L2 defaults to uncompressed YUYV
     // 1080p@10fps on USB 2.0 HDMI capture cards (like MacroSilicon MS2109),
     // which produces black frames / 10 fps instead of MJPG 1080p@60fps; V4L2
     // ignores MJPG cleanly on devices that only support YUYV.
-    const bool opened =
-        open_device(capture_, config.device, is_index, index, cv::CAP_V4L2) ||
-        open_device(capture_, config.device, is_index, index, cv::CAP_ANY);
+    const bool opened = open_device(capture_, target, cv::CAP_V4L2) ||
+                        open_device(capture_, target, cv::CAP_ANY);
     constexpr bool kPreferMjpg = true;
 #else
-    const bool opened =
-        open_device(capture_, config.device, is_index, index, cv::CAP_ANY);
+    const bool opened = open_device(
+        capture_, target,
+        target.avfoundation ? cv::CAP_AVFOUNDATION : cv::CAP_ANY);
     constexpr bool kPreferMjpg = false;
 #endif
     if (!opened) {
@@ -149,9 +147,10 @@ std::string effective_capture_fourcc(const std::string& configured_fourcc,
 }
 
 bool read_warmup_frame(FrameSource& source, const Clock& clock, cv::Mat& frame,
-                       int max_frames, double timeout_ms) {
+                       int max_frames, double timeout_ms, int* black_frames) {
   const double start_ms = clock.now_ms();
   bool got_frame = false;
+  int blacks = 0;
   for (int i = 0; i < max_frames; i++) {
     cv::Mat candidate;
     if (!source.read(candidate) || candidate.empty()) {
@@ -160,11 +159,15 @@ bool read_warmup_frame(FrameSource& source, const Clock& clock, cv::Mat& frame,
     frame = std::move(candidate);
     got_frame = true;
     if (!is_black_frame(frame)) {
-      return true;
+      break;
     }
+    blacks++;
     if (clock.now_ms() - start_ms >= timeout_ms) {
       break;
     }
+  }
+  if (black_frames != nullptr) {
+    *black_frames = blacks;
   }
   return got_frame;
 }

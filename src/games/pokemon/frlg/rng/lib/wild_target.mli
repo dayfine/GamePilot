@@ -25,6 +25,8 @@ val total_ms : t -> int
 val find :
   ?calibrations:Rng_timings.calibrations ->
   ?super_rod:bool ->
+  ?fishing:bool ->
+  ?safari_route_ms:int ->
   ?exclude_targets:(int * int) list ->
   ?advance_parity:Landing_parity.parity ->
   ?min_delay_ms:int ->
@@ -37,9 +39,9 @@ val find :
   min_advance:int ->
   max_advance:int ->
   t option
-(** Over the rows of one seed column ([seeds.(i)] at [delays.(i)]) and the
-    advances [min_advance] to [max_advance] inclusive, timed with
-    [calibrations]; [super_rod] for a 5-slot Super Rod table. Skips
+(** Over [seeds.(i)] at [delays.(i)] and [min_advance..max_advance], timed with
+    [calibrations] for fishing ([fishing], default [super_rod]: 5-slot
+    thresholds), a Safari Zone route ([safari_route_ms]) or Sweet Scent. Skips
     [exclude_targets], advances off [advance_parity], rows under [min_delay_ms].
 *)
 

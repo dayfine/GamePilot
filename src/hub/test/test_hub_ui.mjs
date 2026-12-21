@@ -198,6 +198,13 @@ function createHubSandbox(mockRoutes, opts = {}) {
       if (sel === '[data-opt]') return optInputs;
       return [];
     },
+    // The hub's page carries its person token in a meta tag ([opts.person]).
+    querySelector(sel) {
+      if (sel === 'meta[name="gamepilot-person"]' && opts.person) {
+        return { getAttribute: (name) => (name === 'content' ? opts.person : null) };
+      }
+      return null;
+    },
   };
 
   let activeSelection = { isCollapsed: true, rangeCount: 0, anchorNode: null, focusNode: null };
@@ -205,7 +212,7 @@ function createHubSandbox(mockRoutes, opts = {}) {
   async function fetch(url, init = {}) {
     const method = (init.method || 'GET').toUpperCase();
     const body = init.body ? JSON.parse(init.body) : null;
-    fetchLog.push({ method, url, body });
+    fetchLog.push({ method, url, body, headers: init.headers || {} });
     const handler = mockRoutes[`${method} ${url}`];
     assert.ok(handler, `unmocked fetch: ${method} ${url}`);
     const res = typeof handler === 'function' ? handler(body) : handler;
@@ -509,6 +516,25 @@ test('Sequence selector groups sequences by game in sorted optgroups', async () 
   );
 });
 
+test('Sequence launch and resume send the page\'s person token', async () => {
+  const routes = {
+    ...sampleFixtures(),
+    'GET /api/sequences': { json: { catalog: [], sequences: [] } },
+    'POST /api/sequences': { status: 201, json: {} },
+    'POST /api/sequences/s1/resume': { status: 201, json: {} },
+  };
+  const { sandbox, els, fetchLog } = createHubSandbox(routes, { person: 'f00d' });
+  for (const id of ['seqSelect', 'seqCount', 'seqDesc', 'seqOptsGrid', 'seqSummary', 'seqLaunchErr', 'seqRunsList']) {
+    els[id] = makeFakeElement(id);
+  }
+  vm.runInContext(fs.readFileSync(path.join(webDir, 'sequences.js'), 'utf8'), sandbox);
+  vm.runInContext("selectedConsole = 'console-b'", sandbox);
+  await sandbox.resumeSequence('s1');
+  const resume = fetchLog.find((x) => x.method === 'POST' && x.url === '/api/sequences/s1/resume');
+  assert.ok(resume, 'expected POST /api/sequences/s1/resume');
+  assert.equal(resume.headers['X-Gamepilot-Person'], 'f00d');
+});
+
 test('View opens a watch page tab for hub-started view, includes ?ui= on non-default port, and stops on tab close', async () => {
   const fetchLog = [];
   let readyAttempts = 0;
@@ -704,6 +730,23 @@ test('Launch posts default mode and surfaces 409 conflict error banner', async (
   assert.ok(post, 'expected POST /api/runs');
   assert.equal(post.body.mode, 'default');
   assert.match(els.launchErr.textContent, /busy with external run/);
+});
+
+test('Launch sends the page\'s person token, and no token when the page has none', async () => {
+  const posted = async (opts) => {
+    const routes = { ...sampleFixtures(), 'POST /api/runs': { status: 201, json: {} } };
+    const { sandbox, els, fetchLog } = createHubSandbox(routes, opts);
+    await sandbox.loadPrograms();
+    await sandbox.refreshAll();
+    els.progSelect.value = 'frlg.supplies';
+    await sandbox.launch(false);
+    return fetchLog.find((x) => x.method === 'POST' && x.url === '/api/runs');
+  };
+  const withToken = await posted({ person: 'f00d' });
+  assert.equal(withToken.headers['X-Gamepilot-Person'], 'f00d');
+  assert.equal(withToken.headers['Content-Type'], 'application/json');
+  const without = await posted({});
+  assert.equal(without.headers['X-Gamepilot-Person'], undefined);
 });
 
 test('Series Run History entry links to /series/<id>/ with series tag', async () => {

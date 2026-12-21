@@ -199,18 +199,30 @@ let first_or_current r = Ok (Option.value r.current ~default:0)
 
 (* A scene starts when none is going; it is decided once, by its member's
    policy, and is then only waited out. *)
-let evolving r who =
+let rec evolving r who =
   if r.in_scene then
     Ok (r.in_scene <- r.game_steps.evolution ~cancel:false = Continues)
   else
-    let* i = named r who ~or_else:(fun () -> next_levelled r) in
-    let evolve = (policy r i).evolve in
-    r.current <- Some i;
-    r.last_scene <- Some i;
-    update r i (fun o ->
-        { o with evolution = (if evolve then Evolved else Cancelled) });
-    log r i "evolving, %s" (if evolve then "let it run" else "cancelled with B");
-    Ok (r.in_scene <- r.game_steps.evolution ~cancel:(not evolve) = Continues)
+    match (who, next_levelled r) with
+    | None, Error _ when r.last_scene <> None -> text_waited_out r
+    | _ -> start_scene r who
+
+(* A text box with no HP box after every member that levelled had its scene:
+   the battle's text, not an evolution (seen on the console after a move
+   learnt at a level no evolution comes at). Waited out as a scene would be. *)
+and text_waited_out r =
+  r.game_steps.log "Level up: no member left that levelled; text waited out.";
+  Ok (r.in_scene <- r.game_steps.evolution ~cancel:false = Continues)
+
+and start_scene r who =
+  let* i = named r who ~or_else:(fun () -> next_levelled r) in
+  let evolve = (policy r i).evolve in
+  r.current <- Some i;
+  r.last_scene <- Some i;
+  update r i (fun o ->
+      { o with evolution = (if evolve then Evolved else Cancelled) });
+  log r i "evolving, %s" (if evolve then "let it run" else "cancelled with B");
+  Ok (r.in_scene <- r.game_steps.evolution ~cancel:(not evolve) = Continues)
 
 (* With no name read, whose screen this is follows the game's order
    (pokefirered): at each foe's faint, EXP goes through the party in slot order

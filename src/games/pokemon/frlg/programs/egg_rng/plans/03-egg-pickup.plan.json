@@ -3,11 +3,11 @@
   "game": "frlg",
   "checkpoint": {
     "id": "03-egg-pickup",
-    "title": "Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check",
+    "title": "Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check, then outside the Center",
     "start": {
       "map": "FourIsland",
       "tiles": [
-        [16, 14]
+        [16, 15]
       ],
       "facing": "north"
     },
@@ -21,8 +21,7 @@
           "phase": "pickup",
           "compatibility": "low",
           "egg_species": "squirtle",
-          "held_seed": "A91A",
-          "held_advances": [594, 594],
+          "species_option": "species",
           "pickup_seed": "4AA3",
           "pickup_advances": [2000, 20000],
           "pickup_ingame_offset": -25,
@@ -31,7 +30,27 @@
           "parent_b_ivs": [25, 5, 4, 13, 3, 25],
           "attempts": 10
         },
-        "why": "The egg on the held frame the save holds (A91A 594, pinned: 02 aimed at 600 and saved 594), its shiny pickup on seed 4AA3 at 4260 (the row before the calibrated 9177; 9177's own is 16916, a 4.5 min wait), 25 advances earlier for the late landing measured at 2000: reset, Start menu held for the in-game wait, the man's five lines and the timed YES, then the bike back and forth until it hatches (45 min at most) and the star on Summary; a plain egg resets."
+        "why": "The egg on the held frame the save holds (the one 02 kept in egg_held_commit.json for this species and console, else the plans' shared target; --options held_seed and held_advance override both), its shiny pickup on seed 4AA3 (the row before the calibrated 9177; 9177's own pickups wait minutes), 25 advances earlier for the late landing measured at 2000: reset, Start menu held for the in-game wait, the man's five lines and the timed YES, then the bike back and forth until it hatches (45 min at most) and the star on Summary; a plain egg resets."
+      },
+      {
+        "id": "save_shiny",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Keeps the shiny before the flight to the Center: a later failure returns to this save, not to the egg still held (12-19: a failed walk soft-reset a hatched shiny away)."
+      },
+      {
+        "id": "to_center",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FourIsland",
+          "slot": 3
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Fly lands at Four Island's Center door (18, 21), where 04-egg-deposit starts: the shiny hatches anywhere on the lap, so a walk from there has no known start (12-19: legs from (9, 14) found no step west)."
       }
     ]
   },
@@ -40,6 +59,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Boots 02-egg-held's save: facing the Day Care man, the egg held. Bicycle on Select, one free party slot, sound Mono, button mode Help. Each attempt hatches the egg, minutes each; no shiny after many attempts means 02 missed its held advance: redo 01 from the drop-off."
+    "notes": "Boots 02-pond-catch-to-box's save: facing the Day Care man, the egg held. Bicycle on Select, two free party slots (the egg and the pond catch), sound Mono, button mode Help. Each attempt hatches the egg, minutes each; no shiny after many attempts means 02 missed its held advance: redo 01 from the drop-off."
   }
 }

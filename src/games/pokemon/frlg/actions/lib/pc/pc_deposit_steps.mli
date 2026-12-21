@@ -4,8 +4,8 @@
     DEPOSIT, with its bounds (PokemonFRLG_AutoStoryPcRun.h). Pure. Unlike the
     fork: a member is found by PKMN DATA's species or by its slot ({!in_slot});
     several go in one visit; A goes only on a row whose label was read, so
-    RELEASE is never reached; the box is the first with room; and B on a message
-    waits for a second look. *)
+    RELEASE is never reached; the box is the first with room, or the one named
+    ({!start_targets}); and B on a message waits for a second look. *)
 
 type look = {
   view : Frlg_readers.Pc_screen.view;
@@ -58,10 +58,11 @@ val in_slot : slot:int -> string -> target
 
 type t
 
-val start_targets : target list -> t
+val start_targets : ?box:int -> target list -> t
 (** The members to deposit, in order. A slot is the party's as read before the
     first store; each store moves the later slots up, and the targets named by a
-    later slot follow. *)
+    later slot follow. With [box] (1..14), each goes to its first empty slot,
+    the chooser turned RIGHT to it by count from Box 1; a full box fails. *)
 
 val start : string list -> t
 (** {!start_targets} by species. *)

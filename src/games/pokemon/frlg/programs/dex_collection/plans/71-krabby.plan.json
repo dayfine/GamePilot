@@ -1,0 +1,74 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "71-krabby",
+    "title": "From anywhere outdoors: Krabby in Pallet Town (20% Good Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "krabby.fly",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "ViridianCity"},
+        "skip_if": ["on_map:ViridianCity"],
+        "declared_after": {"place": "viridian_center_outside"},
+        "why": "Fly to Viridian City."
+      },
+      {
+        "id": "krabby.to_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "pallet_town_shore"}},
+        "why": "Walk to Pallet Town's south shore to fish for Krabby."
+      },
+      {
+        "id": "krabby.register_rod",
+        "kind": "game_action",
+        "action": "register_item",
+        "args": {"item": "good-rod"},
+        "why": "Register the GOOD ROD on SELECT before saving: the catch casts with SELECT after every reset."
+      },
+      {
+        "id": "krabby.save_before",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Save at Pallet Town's shore so the RNG reset boots here."
+      },
+      {
+        "id": "krabby.catch",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "wild_rng",
+        "args": {
+          "method": "good_rod",
+          "species": "krabby",
+          "location": "pallet_town",
+          "advances": [1400, 4000]
+        },
+        "why": "Timed Wild RNG Good Rod encounter and shiny catch for Krabby."
+      },
+      {
+        "id": "krabby.save_catch",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Keep the shiny Krabby."
+      },
+      {
+        "id": "krabby.to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "viridian_center_pc"}},
+        "why": "Return to Viridian City's Pokemon Center PC."
+      },
+      {"id": "krabby", "fragment": "store_catch_at_center", "args": {"town": "viridian", "species": "krabby"}}
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

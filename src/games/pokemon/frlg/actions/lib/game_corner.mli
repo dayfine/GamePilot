@@ -59,6 +59,21 @@ val fire_red_prizes : string list
 (** The prizes by row on FireRed: Abra, Clefairy, Dratini, Scyther, Porygon
     (LeafGreen's differ). *)
 
+val prize_coins : int -> (string * int) option
+(** The prize on that row (from 0) and the coins it costs on FireRed: Abra 180,
+    Clefairy 500, Dratini 2,800, Scyther 5,500, Porygon 9,999 (pret
+    CeladonCity_GameCorner_PrizeRoom/scripts.inc). *)
+
+val prize_shortfall : held:int -> int -> string option
+(** Why [held] coins don't pay for the prize on that row, or [None] when they do
+    (or the row is no prize). For Porygon's 9,999 it says the last coins come
+    from the slots: the coins clerk sells none from 9,950. *)
+
+val check_prize_coins : log:(string -> unit) -> int -> unit
+(** From the overworld facing the prize clerk: the Coin Case read and the claim
+    stopped as [prize_too_few_coins] when it can't pay for the prize on that
+    row; an unread count is let through. New here: the fork reads no coins. *)
+
 val prize_slot_of_args : where:string -> Json_field.obj -> (int, string) result
 (** ["slot"]: the prize's row from 0. *)
 
@@ -67,6 +82,16 @@ val choice_wait_ms : int
 
 val bought : before:int -> coins:int -> after:int -> bool
 (** Whether the Coin Case's count rose by at least the coins bought. *)
+
+val read_coins : log:(string -> unit) -> string -> int
+(** The Coin Case's count; fails as [coins_unread], the string saying when
+    (["before"], ["after"]) the read was. *)
+
+val buy_counted : log:(string -> unit) -> before:int -> int -> unit
+(** Facing the coins clerk with [before] coins held: that many coins (a multiple
+    of 50) bought in batches, the money read before and the Coin Case after.
+    Fails as [coins_no_clerk], [money_unread], [coins_no_money] or
+    [coins_not_bought]. *)
 
 val buy_coins : log:(string -> unit) -> purchase -> unit
 (** Facing the coins clerk: the coins {!to_buy} bought in batches, the Coin Case

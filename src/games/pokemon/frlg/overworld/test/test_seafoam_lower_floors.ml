@@ -1,5 +1,5 @@
 (* Seafoam Islands B1F and B2F (pret pokefirered): the walks of
-   dex_collection's 28-seafoam-b1f-boulders and 29-seafoam-b2f-boulders, each
+   frlg.legendaries' 12-seafoam-b1f-boulders and 13-seafoam-b2f-boulders, each
    planned on the world a checkpoint starts with (no boulder pushed yet), one
    walk a case. *)
 

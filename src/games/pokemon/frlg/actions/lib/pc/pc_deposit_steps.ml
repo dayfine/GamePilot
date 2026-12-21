@@ -42,8 +42,9 @@ type t = {
   boot_looks : int;
   others : int;
   storing : bool;  (** A on the chooser, the store not yet seen. *)
-  next_box : bool;  (** The box was full: RIGHT once the question is back. *)
+  rights : int;  (** RIGHTs to press once the chooser's question is back. *)
   boxes : int;
+  box : int option;  (** Every member to this box, else the first with room. *)
   message_seen : bool;  (** The last settled look read a message: B now. *)
   panel : panel_phase;
   saw_mail : bool;  (** A slot for the current target held Mail. *)
@@ -59,15 +60,16 @@ let boot_reads = 4
 let box_count = 14
 let last_slot = 5
 
-let start_targets targets =
+let start_targets ?box targets =
   {
+    box;
     targets;
     stored = [];
     booted = false;
     boot_looks = 0;
     others = 0;
     storing = false;
-    next_box = false;
+    rights = Option.fold ~none:0 ~some:pred box;
     boxes = 0;
     message_seen = false;
     panel = Rewind;
@@ -233,15 +235,19 @@ let mon_menu t (look : look) =
   else if look.view.cursor = Some 0 && label_is store_row look then (t, A)
   else (t, Fail "the Pokemon's menu is not on STORE")
 
-(* The first box with room from the one the chooser opens on: RIGHT after "The
-   BOX is full." ([Task_DepositMenu] waits for a key); the fork names a box. *)
+(* The chooser opens on Box 1 in a new PC session (pokefirered
+   InitStartingPosData), then on the box last stored in: a named box is
+   [box - 1] RIGHTs away, and full fails. Else the first box with room: RIGHT
+   after "The BOX is full." ([Task_DepositMenu] waits for a key); the fork
+   names a box. *)
 let box_chooser t (look : look) =
-  if look.box_full then ({ t with storing = false; next_box = true }, B)
-  else if t.storing then (t, Wait)
-  else if t.next_box then
-    if t.boxes + 1 >= box_count then (t, Fail "every box is full")
-    else ({ t with next_box = false; boxes = t.boxes + 1 }, Right)
-  else ({ t with storing = true }, A)
+  match (look.box_full, t.box) with
+  | true, Some box -> (t, Fail (Printf.sprintf "Box %d is full" box))
+  | true, None -> ({ t with storing = false; rights = 1 }, B)
+  | false, _ when t.storing -> (t, Wait)
+  | false, _ when t.rights = 0 -> ({ t with storing = true }, A)
+  | false, _ when t.boxes + 1 >= box_count -> (t, Fail "every box is full")
+  | false, _ -> ({ t with rights = t.rights - 1; boxes = t.boxes + 1 }, Right)
 
 (* B on a message only at the second look in a row: one still printing can
    have a menu right behind it ("Which PC should be accessed?", pokefirered

@@ -1,0 +1,96 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "102-tangela",
+    "title": "From anywhere outdoors: Tangela on Route 21 North (100% grass, Lv 17-28, reached on Surf from Pallet Town), timed for the Switch (or regular catch with shiny=false), deposited and healed at Viridian",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "tangela.fly",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "PalletTown"},
+        "declared_after": {"map": "PalletTown", "tiles": [[6, 8]], "facing": "south"},
+        "why": "Fly to Pallet Town."
+      },
+      {
+        "id": "tangela.to_shore",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "pallet_town_shore"}},
+        "why": "Walk to Pallet Town's south shore."
+      },
+      {
+        "id": "tangela.surf",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "declared_after": {"map": "PalletTown", "tiles": [[8, 17]], "facing": "south"},
+        "why": "Surf south onto Pallet Town's water toward Route 21."
+      },
+      {
+        "id": "tangela.land_route21",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "Route21_North", "tiles": [[11, 3]], "facing": "south"}, "fight_trainers": true},
+        "why": "Surf south and step off onto plain ground north of Route 21's grass so surf_blob sees ground, not tall grass."
+      },
+      {
+        "id": "tangela.to_spot",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "route21_grass"}, "fight_trainers": true},
+        "why": "Walk south on foot into Route 21 North's grass (100% Tangela)."
+      },
+      {
+        "id": "tangela.save_before",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Save at route21_grass so the RNG reset boots here."
+      },
+      {
+        "id": "tangela.catch",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "wild_rng",
+        "args": {"method": "grass", "species": "tangela", "location": "route_21"},
+        "why": "Timed Wild RNG encounter and shiny catch for tangela."
+      },
+      {
+        "id": "tangela.save_catch",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Keep the shiny tangela."
+      },
+      {
+        "id": "tangela.fly_out",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "ViridianCity"},
+        "skip_if": ["on_map:ViridianCity"],
+        "declared_after": {"place": "viridian_center_outside"},
+        "why": "Fly to Viridian City's Pokemon Center."
+      },
+      {
+        "id": "tangela.to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "viridian_center_pc"}},
+        "why": "Walk to Viridian's Pokemon Center PC."
+      },
+      {"id": "tangela", "fragment": "store_catch_at_center", "args": {"town": "viridian", "species": "tangela"}}
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs Fly (--options fly_slot=N) and Surf. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Viridian's PC. Steps off Surf onto plain ground (11, 3) north of the grass before walking into Route 21 North's grass (11, 8), so surf_blob sees ground rather than tall grass."
+  }
+}

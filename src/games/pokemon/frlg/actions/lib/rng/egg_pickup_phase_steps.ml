@@ -25,9 +25,11 @@ let target_of (plan : Egg_rng_plan.plan) (target : Egg_rng_plan.target) =
       },
       calibrations )
 
-(* The fork's pickup Sweet Scent: the third member from the end, past the
-   egg and the pond catch. *)
-let scent_from_last = 2
+(* The pickup Sweet Scent user: the second member from the end, past the egg.
+   The fork's third from the end also skipped the held phase's pond catch,
+   which 02-pond-catch-to-box now stores in Box 4; the fork's count picked the
+   Fly user and flew instead. *)
+let scent_from_last = 1
 
 let reset_and_pickup ~log ~reset_mode ~started plan target calibrations =
   let* t = Egg_rng_plan.timings plan target EH.Pickup calibrations in

@@ -240,11 +240,13 @@ let is_user_select g =
    0.00 elsewhere; FireRed's tile 0.36 at least, the others 0.13 at most. *)
 let first_tile pred = List.find_opt pred (List.init tiles Fun.id)
 
+let cursor m =
+  first_tile (fun k -> fraction m (cursor_id k) >= tile_lim.min_cursor)
+
 let home m =
   Home
     {
-      cursor =
-        first_tile (fun k -> fraction m (cursor_id k) >= tile_lim.min_cursor);
+      cursor = cursor m;
       game_tile =
         first_tile (fun k -> fraction m (art_id k) >= tile_lim.min_art);
     }

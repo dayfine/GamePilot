@@ -1,0 +1,4 @@
+(library
+ (name scarce_gate)
+ (public_name gamepilot.scarce_gate)
+ (libraries gamepilot.console_config))

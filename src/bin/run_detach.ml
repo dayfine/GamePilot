@@ -62,9 +62,7 @@ let print_started id log (v : Claim.view) =
     v.holder.daemon;
   Printf.printf "[Run] stop: gamepilot stop %s\n[Run] log: %s\n" id log
 
-let main raw =
-  let args = List.filter (( <> ) flag) raw in
-  let* parsed = Run_args.parse args in
+let start args parsed =
   let id = Live_run.Console_hold.run_id (label parsed) in
   let* log = log_file id in
   Unix.putenv Live_run.Detach.run_id_env id;
@@ -80,3 +78,11 @@ let main raw =
       Error
         (Printf.sprintf "run %s did not take a console within %.0f s; %s:\n%s"
            id wait_s log (tail log))
+
+(* The run is asked of the scarce-run gate here and again in the child, which
+   inherits this process's environment: a person's mark or an agent's launch
+   id. *)
+let main raw =
+  let args = List.filter (( <> ) flag) raw in
+  let* parsed = Run_args.parse args in
+  Scarce_gate_verify.guard_run parsed (fun () -> start args parsed)

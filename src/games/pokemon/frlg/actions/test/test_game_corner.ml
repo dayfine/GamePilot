@@ -72,6 +72,46 @@ let test_affordable _ =
 let test_not_affordable _ =
   assert_that (G.affordable ~money:692 5450) (equal_to false)
 
+(* 55-porygon: a Coin Case short of Porygon's 9,999 gets no prize, and
+   the gift RNG failed later as no_member_menu. *)
+let test_porygon_short _ =
+  assert_that
+    (G.prize_shortfall ~held:5620 4)
+    (equal_to
+       (Some
+          "prize row 4 (porygon) costs 9999 coins; the Coin Case holds 5620 \
+           (the coins clerk stops at 9950; the last coins come from the \
+           slots)."))
+
+let test_porygon_full_case _ =
+  assert_that (G.prize_shortfall ~held:9999 4) (equal_to None)
+
+let test_dratini_short _ =
+  assert_that
+    (G.prize_shortfall ~held:2790 2)
+    (equal_to
+       (Some "prize row 2 (dratini) costs 2800 coins; the Coin Case holds 2790."))
+
+let test_dratini_paid _ =
+  assert_that (G.prize_shortfall ~held:2800 2) (equal_to None)
+
+let test_no_such_row _ =
+  assert_that
+    (G.prize_shortfall ~held:0 5, G.prize_coins (-1))
+    (equal_to (None, None))
+
+let test_prize_prices _ =
+  assert_that
+    (List.init G.prize_slots G.prize_coins)
+    (equal_to
+       [
+         Some ("abra", 180);
+         Some ("clefairy", 500);
+         Some ("dratini", 2800);
+         Some ("scyther", 5500);
+         Some ("porygon", 9999);
+       ])
+
 let () =
   run_test_tt_main
     ("game_corner"
@@ -98,4 +138,10 @@ let () =
            >:: test_most_yen_caps_at_9950;
            "affordable" >:: test_affordable;
            "not affordable" >:: test_not_affordable;
+           "prize prices by row (FireRed)" >:: test_prize_prices;
+           "porygon: 5620 coins fall short" >:: test_porygon_short;
+           "porygon: a full Coin Case pays" >:: test_porygon_full_case;
+           "dratini: 2790 coins fall short" >:: test_dratini_short;
+           "dratini: 2800 coins pay" >:: test_dratini_paid;
+           "no prize row: no shortfall" >:: test_no_such_row;
          ])

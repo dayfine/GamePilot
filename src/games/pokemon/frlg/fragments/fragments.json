@@ -2,6 +2,47 @@
   "format": "gamepilot-fragments/1",
   "game": "frlg",
   "fragments": {
+    "withdraw_battler": {
+      "notes": "With --options battler={species} only (Dex Collection's trainer battler): from anywhere outdoors, Fly to {town}, walk to its Pokemon Center PC and withdraw the shiny {species} from its living-dex slot, which the pass records borrowed in the party (Living_dex_lending). Skipped when the party already has one. It joins last: a plan whose Sweet Scent user must be last swaps them after. Needs Fly (--options fly_slot=N) and a free party slot.",
+      "params": {
+        "town": "town",
+        "species": "string"
+      },
+      "events": [
+        {
+          "id": "battler",
+          "kind": "branch",
+          "when": "option:battler={species}",
+          "then": [
+            {
+              "id": "fly",
+              "kind": "game_action",
+              "action": "fly",
+              "args": {"town": "{town.fly}"},
+              "skip_if": ["party_has_species:{species}", "on_map:{town.fly}"],
+              "declared_after": {"place": "{town.outside}"},
+              "why": "Fly to {town}."
+            },
+            {
+              "id": "to_pc",
+              "kind": "route",
+              "action": "run",
+              "args": {"target": {"place": "{town.pc}"}},
+              "skip_if": ["party_has_species:{species}"],
+              "why": "Walk to {town}'s Pokemon Center PC."
+            },
+            {
+              "id": "withdraw",
+              "kind": "game_action",
+              "action": "pc_withdraw",
+              "args": {"species": ["{species}"], "from_living_dex": true},
+              "skip_if": ["party_has_species:{species}"],
+              "why": "The shiny {species} from its living-dex slot into the party, to fight the walks' trainer battles."
+            }
+          ]
+        }
+      ]
+    },
     "heal_at": {
       "params": {"town": "town"},
       "events": [
@@ -36,7 +77,7 @@
       ]
     },
     "store_catch_at_center": {
-      "notes": "At a Pokemon Center's PC after a catch (same call id): evolve the catch with --options evolve, deposit it in its living-dex slot if free, heal at the nurse and step outdoors where the next checkpoint starts.",
+      "notes": "At a Pokemon Center's PC after a catch (same call id): evolve the catch with --options evolve, move it to the living-dex slot of the stage it is for, heal at the nurse and step outdoors where the next checkpoint starts.",
       "params": {
         "town": "town",
         "species": "string"
@@ -54,8 +95,8 @@
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
-          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_stage"},
+          "why": "Move {species}, or the stage it evolved into, to the exact living-dex slot of the stage this copy is for (--options stage; else its own), so party slot 6 is free again. A held slot fails: no other box."
         },
         {
           "id": "to_nurse",
@@ -316,6 +357,81 @@
         }
       ]
     },
+    "wild_rng_pokemon_mansion_1f_catch": {
+      "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id). Flies to Cinnabar Island, enters Pokemon Mansion 1F, catches via wild RNG, saves, Escape Ropes back outside to Cinnabar, then Flies to {town} (Viridian avoids Cinnabar's wandering woman) and walks to its PC. Needs Fly (--options fly_slot=N) and an Escape Rope. catch's 1 h time limit as wild_rng_grass_catch's.",
+      "params": {
+        "town": "town",
+        "species": "string"
+      },
+      "events": [
+        {
+          "id": "fly",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "CinnabarIsland"},
+          "skip_if": ["on_map:CinnabarIsland"],
+          "declared_after": {"place": "cinnabar_center_outside"},
+          "why": "Fly to Cinnabar Island."
+        },
+        {
+          "id": "to_spot",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "pokemon_mansion_1f_floor"}},
+          "why": "Enter Pokemon Mansion 1F for {species}."
+        },
+        {
+          "id": "save_before",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Save on Pokemon Mansion 1F's floor so the RNG reset boots here."
+        },
+        {
+          "id": "catch",
+          "time_limit_s": 3600,
+          "kind": "game_action",
+          "action": "wild_rng",
+          "args": {
+            "method": "grass",
+            "species": "{species}",
+            "location": "pokemon_mansion_upper_floors"
+          },
+          "why": "Timed Wild RNG encounter and shiny catch for {species}."
+        },
+        {
+          "id": "save_catch",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Keep the shiny {species} before the Escape Rope's menus."
+        },
+        {
+          "id": "escape_rope",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "escape-rope"},
+          "declared_after": {"place": "pokemon_mansion_outside"},
+          "why": "Escape Rope out of Pokemon Mansion to Cinnabar Island, where Fly works."
+        },
+        {
+          "id": "fly_out",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "{town.fly}"},
+          "skip_if": ["on_map:{town.fly}"],
+          "declared_after": {"place": "{town.outside}"},
+          "why": "Fly to {town}."
+        },
+        {
+          "id": "to_pc",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{town.pc}"}},
+          "why": "Walk to {town}'s Pokemon Center PC."
+        }
+      ]
+    },
     "wild_rng_fish_catch": {
       "notes": "Ends at the town's Pokemon Center PC, before store_catch_at_center (same call id). catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded fishing catch took 1006 s (2026-11-30-25-switch-horsea-testing-4), and one that failed 1604 s.",
       "params": {
@@ -384,15 +500,9 @@
         }
       ]
     },
-    "gift_rng_prize": {
-      "notes": "claim's time_limit_s, 30 min: a gift RNG wait that follows the target advance; the longest recorded claim took 1236 s (2026-11-30-23-switch-clefairy-testing-1).",
-      "params": {
-        "town": "town",
-        "counter": "place",
-        "species": "string",
-        "prize_row": "string",
-        "end": "place"
-      },
+    "gift_rng_prize_to_counter": {
+      "notes": "The first half of a prize claim: Fly and the walk to the counter. The series runner saves after the pass, so the save the claim's RNG resets boot is at the counter, where gift_rng_prize starts: a failed claim reloads to its own start.",
+      "params": {"town": "town", "counter": "place", "species": "string"},
       "events": [
         {
           "id": "fly",
@@ -409,14 +519,19 @@
           "action": "run",
           "args": {"target": {"place": "{counter}"}},
           "why": "Walk to {counter} to claim {species}."
-        },
-        {
-          "id": "save_before",
-          "kind": "game_action",
-          "action": "save_game",
-          "args": {},
-          "why": "Save at {counter} so the RNG reset boots here."
-        },
+        }
+      ]
+    },
+    "gift_rng_prize": {
+      "notes": "The second half of a prize claim: starts facing the prize clerk on gift_rng_prize_to_counter's save. claim's time_limit_s, 30 min: a gift RNG wait that follows the target advance; the longest recorded claim took 1236 s (2026-11-30-23-switch-clefairy-testing-1).",
+      "params": {
+        "town": "town",
+        "counter": "place",
+        "species": "string",
+        "prize_row": "string",
+        "end": "place"
+      },
+      "events": [
         {
           "id": "claim",
           "time_limit_s": 1800,
@@ -454,8 +569,8 @@
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
-          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_stage"},
+          "why": "Move {species}, or the stage it evolved into, to the exact living-dex slot of the stage this copy is for (--options stage; else its own), so party slot 6 is free again. A held slot fails: no other box."
         },
         {
           "id": "outside",
@@ -529,6 +644,27 @@
           "args": {},
           "declared_after": {"map": "FiveIsland", "tiles": [[7, 10]], "facing": "west"},
           "why": "Surf west onto Five Island's sea; the walk on surfs through the Water Labyrinth to Resort Gorgeous and Lost Cave."
+        }
+      ]
+    },
+    "four_island_to_icefall_cave_entrance": {
+      "notes": "From Four Island's harbor to the water east of town, on the way to Icefall Cave Entrance's south bank: the walk crosses no water by itself, so Surf north from the east shore.",
+      "params": {},
+      "events": [
+        {
+          "id": "to_east_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "FourIsland", "tiles": [[39, 23]], "facing": "north"}},
+          "why": "North out of the harbor, east through town and round to the shore below the water east of it."
+        },
+        {
+          "id": "surf_four_island",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "declared_after": {"map": "FourIsland", "tiles": [[39, 22]], "facing": "north"},
+          "why": "Surf north onto the water; the walk on lands below the mouth (38, 12) and enters the cave."
         }
       ]
     },
@@ -756,7 +892,7 @@
       ]
     },
     "vermilion_to_ferry_sailor": {
-      "notes": "From anywhere outdoors in Kanto: Fly to Vermilion and walk to the pier above the Seagallop's sailor (24, 33). Needs Fly (--options fly_slot=N). The walk steps off the Center's row first: Oak's Aide may stand on it east of the Center, and an east walk to him stops short. Called before a ferry; its event ids are kept or take the call's id.",
+      "notes": "From anywhere outdoors in Kanto: Fly to Vermilion and walk to the pier above the Seagallop's sailor (24, 33). Needs Fly (--options fly_slot=N). The walk steps off the Center's row first: Oak's Aide may stand on it east of the Center, and an east walk to him stops short. Then it goes down column 27, east of the woman who wanders row 11. Called before a ferry; its event ids are kept or take the call's id.",
       "params": {},
       "events": [
         {
@@ -779,15 +915,22 @@
           "id": "east_on_row_8",
           "kind": "route",
           "action": "run",
-          "args": {"target": {"map": "VermilionCity", "tiles": [[24, 8]], "facing": "east"}},
-          "why": "East along row 8 to the pier's column: no wall at the leg's end, so a short walk is caught."
+          "args": {"target": {"map": "VermilionCity", "tiles": [[27, 8]], "facing": "east"}},
+          "why": "East along row 8 to column 27, one east of the woman who wanders row 11 from (18, 11) to (26, 11) (pret VermilionCity_EventScript_Woman): a walk south down the pier's column 24 meets her and stops short."
+        },
+        {
+          "id": "south_past_woman",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"map": "VermilionCity", "tiles": [[27, 14]], "facing": "south"}},
+          "why": "South down column 27 past the woman's row to the building's wall at (27, 15): a hold that ends at a wall."
         },
         {
           "id": "to_vermilion_harbor_sailor",
           "kind": "route",
           "action": "run",
           "args": {"target": {"place": "vermilion_harbor_sailor"}},
-          "why": "South down the pier to the tile above the Seagallop's sailor (24, 33) (pret VermilionCity_EventScript_FerrySailor), facing him."
+          "why": "West one, then south down the pier to the tile above the Seagallop's sailor (24, 33) (pret VermilionCity_EventScript_FerrySailor), facing him."
         }
       ]
     },

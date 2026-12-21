@@ -15,7 +15,8 @@
   test_egg_search
   test_egg_target
   test_stat_iv_ranges
-  test_egg_miss_search)
+  test_egg_miss_search
+  test_egg_held_commit)
  (modules
   fixture_lines
   search_fixture
@@ -34,7 +35,8 @@
   test_egg_search
   test_egg_target
   test_stat_iv_ranges
-  test_egg_miss_search)
+  test_egg_miss_search
+  test_egg_held_commit)
  (deps
   (glob_files fixtures/*.txt)
   ../../assets/rng_seeds_mgba_sevii_save.json

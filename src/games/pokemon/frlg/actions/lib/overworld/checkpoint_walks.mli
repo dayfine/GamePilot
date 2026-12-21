@@ -23,6 +23,10 @@ val walk_outdoors :
     works; fails as [position_unknown] with none, [no_route] (repeats) when no
     walk reaches outdoors. *)
 
+val checkpoint_fly_game_steps : Checkpoint_state.t -> Fly_args.game_steps
+(** A Fly's party read when no slot is given: the party's moves, read once and
+    kept as a trainer walk keeps them. *)
+
 val ensure_party_moves : Checkpoint_state.t -> unit
 (** Reads and caches the party's moves if not yet read (skipped on early Pallet
     Town maps where the party may be empty). *)

@@ -1,6 +1,6 @@
 (* Prints the [subscribe] params for the daemon's offline [probe_images] tool
-   (regen_fixture.sh). With no argument: the HOME, close-game popup, launch
-   black and no-signal readers' probes, with FireRed's tile colour, on the GBA
+   (regen_fixture.sh). With no argument: the HOME, close-game popup, online
+   check, system error, launch black and no-signal readers' probes, with FireRed's tile colour, on the GBA
    picture. With [no-signal]: the no-signal reader's probes on the whole frame.
    With
    [delete-save]: the delete-save screens' probes on the whole frame, an icon
@@ -12,6 +12,8 @@ let home_probes () =
   let picture = Fire_red_spec.nso_gba_picture in
   Switch.Home_screen.probes ~picture Fire_red_spec.tile
   @ Switch.Close_game_popup.probes ~picture
+  @ Switch.Check_online.probes ~picture
+  @ Switch.System_error_dialog.probes ~picture
   @ Switch.Black_screen.probes ~picture
   @ Switch.No_signal.probes ~picture
 

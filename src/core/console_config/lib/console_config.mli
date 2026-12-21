@@ -13,7 +13,10 @@ type backend =
       serial : string option;
           (** Controller serial port (e.g. ["/dev/cu.usbserial-..."] or
               ["COM3"]); [None] for capture-only / dry-run setups. *)
-      capture : string;  (** Capture card device name or index. *)
+      capture : string;
+          (** The daemon's [--capture]: an index (["0"]), a card's AVFoundation
+              id on macOS (["avf:0x110000534d2109"], stable across launches,
+              unlike an index) or a device path. *)
     }
       (** A Nintendo Switch driven through a controller board and capture card.
       *)
@@ -81,13 +84,17 @@ val match_by_flags : t -> string list -> console option
 (** Finds a configured console matching [--serial] and [--capture] (or
     [--mgba-port]) in a [gamepilot run] flag list. *)
 
+val lookup : t -> string -> (console, string) result
+(** The console a person named: ["console-b"], ["B"], ["b"] or ["console b"]
+    (Console_name's forms); an error lists the ids to choose from. *)
+
 val resolve :
   ?path:string ->
   ?env_console_id:string option ->
   string option ->
   (console, string) result
-(** Resolves a console from an explicit id, falling back to
-    [GAMEPILOT_CONSOLE_ID] (overridable via [env_console_id] for tests). *)
+(** {!lookup} of an explicit name, else [GAMEPILOT_CONSOLE_ID] ([env_console_id]
+    in tests), else the only configured console; else an error listing them. *)
 
 val effective_watch_port : explicit:int option -> console -> int
 (** Watch port to bind: [explicit] when given, else [console.watch_port], else
@@ -98,10 +105,9 @@ val expand_console_flag :
   ?env_console_id:string option ->
   string list ->
   (string list, string) result
-(** Expands [--console ID] in a [gamepilot run] flag list by prepending
-    {!to_run_args} for [ID] (so any explicit flags after it still override).
-    With [--watch] or [--listen] but no [--watch-port], also adds the resolved
-    console's [--watch-port]. *)
+(** Prepends {!to_run_args} of the console [--console] names ({!lookup}), or of
+    the only configured one when no flag or [GAMEPILOT_CONSOLE_ID] picks a
+    backend; adds its [--watch-port] to a watched run that has none. *)
 
 val describe : console -> string
 (** One-line human-readable summary of [console]. *)
@@ -132,6 +138,7 @@ module Device_discovery : sig
     captures:capture_device list ->
     (string * string * string option * string) list
   (** Pairs discovered serial ports and capture devices into
-      [(id, name, serial, capture)] tuples ([console-a] / ["Console A"], ...).
-  *)
+      [(id, name, serial, capture)] tuples ([console-a] / ["Console A"], ...);
+      [capture] is ["avf:" ^ device_id] for a macOS id, the device path on
+      Linux, else the index. *)
 end

@@ -1,0 +1,185 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Mt. Moon 1F (pokefirered data/maps/MtMoon_1F), from the Route 4 Center to the Moon Stone. Every floor tile of the cave has wild encounters, which are run from, so its legs end on walls, ladders or someone standing still, which the walker holds again after a battle; the few open ones are short. 1F's trainers are walked around: Youngster Josh (13, 17) sees east along row 17 to x 17, so the way west into the west room is down column 18 and up column 11; Lass Miriam walks round (32..33, 4..5), sight 2, so the way east keeps to row 9 and columns 38 and 40; Hiker Marcos wanders (5..9, 8..12) and sees one tile, so the way north is column 11 and row 3. The Moon Stone ball (3, 2) (FLAG_HIDE_MT_MOON_1F_MOON_STONE) is a few tiles off the way to the ladder (5, 6). found_moon_stone: No reader for the text yet: the scene's end is the overworld. Split from 04.05-mt-moon-fossil, which was ported from the fork's AutoStory plan (StoryData/frlg-04.05.plan.json)."
+  },
+  "checkpoint": {
+    "id": "04.05-mt-moon-1f",
+    "title": "Mt. Moon 1F: through to the Moon Stone",
+    "start": {
+      "map": "Route4_PokemonCenter_1F",
+      "tiles": [
+        [11, 2]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "route4_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route4_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "the nurse, below the counter"
+      },
+      {
+        "id": "heal_route4",
+        "kind": "heal",
+        "why": "full HP"
+      },
+      {
+        "id": "mt_moon_entrance",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtMoon_1F",
+            "tiles": [
+              [18, 37]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "out of the Center, west into Mt. Moon"
+      },
+      {
+        "id": "repel_before_mt_moon_1f_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "repel_before_mt_moon_1f",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "repel",
+              "if_held": true
+            },
+            "why": "repel wild encounters in Mt. Moon before mt_moon_1f"
+          }
+        ]
+      },
+      {
+        "id": "mt_moon_1f",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 12
+            },
+            {
+              "direction": "east",
+              "tiles": 8
+            },
+            {
+              "direction": "north",
+              "tiles": 12
+            },
+            {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 9
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 4
+            },
+            {
+              "direction": "west",
+              "tiles": 24
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            },
+            {
+              "direction": "south",
+              "tiles": 12
+            },
+            {
+              "direction": "west",
+              "tiles": 7
+            },
+            {
+              "direction": "north",
+              "tiles": 18
+            },
+            {
+              "direction": "west",
+              "tiles": 9
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Mt. Moon wall-guided trainer-dodging legs; up the middle, east of Miriam, west along row 9, down column 18 past Josh, up column 11 past Marcos, to (3, 3)"
+      },
+      {
+        "id": "below_moon_stone",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtMoon_1F",
+            "tiles": [
+              [3, 3]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "facing the Moon Stone (3, 2)"
+      },
+      {
+        "id": "moon_stone_ball",
+        "kind": "talk",
+        "why": "A on the item ball"
+      },
+      {
+        "id": "found_moon_stone",
+        "kind": "scene",
+        "declared_after": {
+          "map": "MtMoon_1F",
+          "tiles": [
+            [3, 3]
+          ],
+          "facing": "north"
+        },
+        "why": "\"<player> found a MOON STONE!\", then the pocket line; the ball is gone"
+      }
+    ]
+  }
+}

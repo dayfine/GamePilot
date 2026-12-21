@@ -1,0 +1,121 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "before_pokedex"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Gift RNG on the starter's ball, from 01.05's save facing it (the party empty), with --options starter_rng=true; without it no event runs. Each attempt hard-resets the console and boots that save, so a miss costs nothing; the checkpoint's end save keeps the shiny before 01.06's rival battle. Switch only: the timing needs the console's TID/SID (01.02b's SID Finder, --options tid/sid or trainer_ids.json) and its calibration (--console).",
+    "postconditions": {
+      "position": {
+        "map": "PalletTown_ProfessorOaksLab",
+        "tiles": [
+          [8, 5],
+          [9, 5],
+          [10, 5]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "01.05b-starter-rng",
+    "title": "Starter RNG: the shiny starter from its ball",
+    "start": {
+      "map": "PalletTown_ProfessorOaksLab",
+      "tiles": [
+        [8, 5],
+        [9, 5],
+        [10, 5]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "starter_rng",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "gift_rng",
+        "args": {
+          "species": "squirtle",
+          "species_option": "starter",
+          "attempts": 40,
+          "min_seed_ms": 31500
+        },
+        "skip_if": ["option:starter_rng!=true"],
+        "why": "PokemonFRLG_StarterRng.cpp's job by the gift_rng action: hard reset, the title and the ball's last A timed for the soonest shiny Method 1 starter (--options starter) on the console's TID/SID, the nickname declined and the rival's pick passed, the star checked on Summary; a miss resets to 01.05's save."
+      },
+      {
+        "id": "leave_starter_summary",
+        "kind": "game_action",
+        "action": "leave_gift_summary",
+        "args": {},
+        "skip_if": ["option:starter_rng!=true"],
+        "declared_after": {
+          "map": "PalletTown_ProfessorOaksLab",
+          "tiles": [
+            [8, 5],
+            [9, 5],
+            [10, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "Gift RNG leaves the starter's summary open, or HOME"
+      },
+      {
+        "id": "save_shiny",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "skip_if": ["option:starter_rng!=true"],
+        "why": "The shiny is saved at once, before the end check, which could otherwise reset to 01.05's save."
+      },
+      {
+        "id": "at_bulbasaur_ball",
+        "kind": "game_action",
+        "action": "leave_gift_summary",
+        "args": {},
+        "skip_if": ["option:starter_rng!=true", "option:starter!=bulbasaur"],
+        "declared_after": {
+          "map": "PalletTown_ProfessorOaksLab",
+          "tiles": [
+            [8, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "Back on the overworld under Bulbasaur's ball: one tile, so the run adopts the pose for the end check."
+      },
+      {
+        "id": "at_squirtle_ball",
+        "kind": "game_action",
+        "action": "leave_gift_summary",
+        "args": {},
+        "skip_if": ["option:starter_rng!=true", "option:starter!=squirtle"],
+        "declared_after": {
+          "map": "PalletTown_ProfessorOaksLab",
+          "tiles": [
+            [9, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "Back on the overworld under Squirtle's ball: one tile, so the run adopts the pose for the end check."
+      },
+      {
+        "id": "at_charmander_ball",
+        "kind": "game_action",
+        "action": "leave_gift_summary",
+        "args": {},
+        "skip_if": ["option:starter_rng!=true", "option:starter!=charmander"],
+        "declared_after": {
+          "map": "PalletTown_ProfessorOaksLab",
+          "tiles": [
+            [10, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "Back on the overworld under Charmander's ball: one tile, so the run adopts the pose for the end check."
+      }
+    ]
+  }
+}

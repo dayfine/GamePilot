@@ -27,18 +27,20 @@ let handle_post_console st body =
 let release_view views console =
   Option.iter (fun v -> Console_view.release v console) views
 
-let handle_post_run ?views st body =
+(* Each route that starts or resumes a run asks [admit] (Run_gate.admit for
+   the request's starter) before it spawns it. *)
+let handle_post_run ?views st ~admit body =
   let run =
     let* json = map_err http_bad_request (Repo_io.Json_file.of_string body) in
     let* req = map_err http_bad_request (Ui_api.decode_launch json) in
     if not req.preflight then release_view views req.console_id;
-    Run_manager.spawn st req
+    Run_manager.spawn st ~admit req
   in
   match run with
   | Ok j -> json_resp http_created j
   | Error (code, msg) -> err_resp code msg
 
-let handle_post_sequence ?views st body =
+let handle_post_sequence ?views st ~admit body =
   let run =
     let* json = map_err http_bad_request (Repo_io.Json_file.of_string body) in
     let* req = map_err http_bad_request (Sequence_api.decode_launch json) in
@@ -48,6 +50,7 @@ let handle_post_sequence ?views st body =
         Sequence_api.build_launch_argv ~gamepilot
           ?listen:(Run_manager.listen st) ~runs_dir:(Run_manager.runs_dir st)
           ~console req)
+      ~admit
   in
   match run with
   | Ok j -> json_resp http_created j
@@ -61,13 +64,14 @@ let resume_builder st seq_id req ~gamepilot ~console =
   in
   Result.map (fun args -> ("sequence:" ^ seq_id, args)) argv
 
-let handle_resume_sequence ?views st seq_id body =
+let handle_resume_sequence ?views st ~admit seq_id body =
   let run =
     let* json = map_err http_bad_request (Repo_io.Json_file.of_string body) in
     let* req = map_err http_bad_request (Sequence_api.decode_resume json) in
     release_view views req.console_id;
     Run_manager.spawn_argv st ~console_id:req.console_id
       ~build:(resume_builder st seq_id req)
+      ~admit
   in
   match run with
   | Ok j -> json_resp http_created j
@@ -147,7 +151,7 @@ let handle_view views console action =
   | Some v -> of_result (Console_view.handle v console action)
   | None -> err_resp http_not_found "viewing is off"
 
-let handle_post st ?manual ?views caller path body =
+let handle_post st ?manual ?views ~admit caller path body =
   match
     ( Manual_control.action_of_path path,
       Console_view.action_of_path path,
@@ -160,7 +164,7 @@ let handle_post st ?manual ?views caller path body =
   | None, Some (console, action), _, _ -> handle_view views console action
   | None, None, Some toggle, _ -> handle_keepawake st toggle
   | None, None, None, Some seq_id ->
-      handle_resume_sequence ?views st seq_id body
+      handle_resume_sequence ?views st ~admit seq_id body
   | None, None, None, None -> handle_stop st path
 
 let handle_get st path =
@@ -168,13 +172,19 @@ let handle_get st path =
   | Some port -> handle_keepawake_lookup st port
   | None -> err_resp http_not_found ("not found: GET " ^ path)
 
-let route ?manual ?views ?(caller = Manual_access.nobody) st meth path body =
+(* The hub's page, with the person token its run requests send back. *)
+let index_page gate () =
+  Result.map (Run_gate.embed_token gate) (Ui_page.index_html ())
+
+let route ?manual ?views ?(caller = Manual_access.nobody)
+    ?(gate = Run_gate.refusing) ?(header = fun _ -> None) st meth path body =
+  let admit = Run_gate.admit gate (Run_gate.starter gate ~header) in
   Run_manager.reap_all st;
   Option.iter Manual_control.sweep manual;
   Option.iter Console_view.sweep views;
   match (meth, path) with
   | "GET", ("/" | "/index.html") ->
-      serve_asset "text/html; charset=utf-8" Ui_page.index_html
+      serve_asset "text/html; charset=utf-8" (index_page gate)
   | "GET", "/style.css" ->
       serve_asset "text/css; charset=utf-8" Ui_page.style_css
   | "GET", "/app.js" ->
@@ -189,15 +199,15 @@ let route ?manual ?views ?(caller = Manual_access.nobody) st meth path body =
   | "GET", "/api/sequences" ->
       json_resp http_ok
         (Sequence_api.list_json ~runs_dir:(Run_manager.runs_dir st))
-  | "POST", "/api/sequences" -> handle_post_sequence ?views st body
+  | "POST", "/api/sequences" -> handle_post_sequence ?views st ~admit body
   | "GET", "/api/devices" -> json_resp http_ok (Ui_api.devices_json ())
   | "GET", "/api/consoles" -> handle_get_consoles st
   | "POST", "/api/consoles" -> handle_post_console st body
   | "GET", "/api/runs" -> json_resp http_ok (Run_manager.all_runs_json st)
   | "GET", "/api/history" -> handle_get_history st
-  | "POST", "/api/runs" -> handle_post_run ?views st body
+  | "POST", "/api/runs" -> handle_post_run ?views st ~admit body
   | "GET", "/api/manual" ->
       json_resp http_ok (Manual_control.status_json manual caller)
-  | "POST", p -> handle_post st ?manual ?views caller p body
+  | "POST", p -> handle_post st ?manual ?views ~admit caller p body
   | "GET", p -> handle_get st p
   | _ -> err_resp http_not_found ("not found: " ^ meth ^ " " ^ path)
