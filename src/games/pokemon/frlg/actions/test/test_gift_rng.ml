@@ -33,7 +33,7 @@ let test_decode () =
       check_eq ~show:string_of_int "tid from fallback" 12345 p.tid;
       check_eq ~show:string_of_int "sid from fallback" 54321 p.sid;
       check_eq ~show:Fun.id "default frame_model" "mgba" p.frame_model;
-      check_eq ~show:string_of_int "default attempts" 1 p.attempts
+      check_eq ~show:string_of_int "default attempts" 25 p.attempts
   | Error c ->
       failwith
         ("unexpected decode error: " ^ Pokemon_engine.Failure.cause_to_string c));

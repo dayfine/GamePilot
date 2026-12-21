@@ -137,9 +137,6 @@ val max_id : int
 val seed_mask : int
 (** Bitmask for wrapping 16-bit seeds and seed shifts ([0xffff]). *)
 
-val default_attempts : int
-(** Default number of RNG reset attempts when ["attempts"] is omitted ([1]). *)
-
 val max_cal_ball_row : int
 (** The last Poké Balls pocket row a calibration catch may throw from ([20]). *)
 
@@ -171,12 +168,13 @@ val resolved_id :
     [fallback]; an error if missing or outside [0..max_id]. *)
 
 val resolved_attempts :
+  kind:Rng_attempt_defaults.kind ->
   where:string ->
   options:Run_options.t ->
   Json_field.obj ->
   (int, string) result
 (** Resolves the reset attempt count from [--options attempts=N], then
-    ["attempts"] in [args], defaulting to {!default_attempts}
+    ["attempts"] in [args], defaulting to {!Rng_attempt_defaults.of_kind} [kind]
     ([1..max_attempts]). *)
 
 val resolved_cal_ball_row :

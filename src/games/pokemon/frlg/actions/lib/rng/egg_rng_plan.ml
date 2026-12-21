@@ -134,6 +134,11 @@ let counts ~where args =
   let+ iv = iv_candies ~where args in
   (hatch, rare, iv)
 
+let attempts_kind = function
+  | Held -> Rng_attempt_defaults.Egg_held
+  | Pickup -> Rng_attempt_defaults.Egg_pickup
+  | Prep | Hatch -> Rng_attempt_defaults.One_shot
+
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* phase = phase ~where args in
   let* held_advances, pickup_advances = advances ~where args in
@@ -142,7 +147,9 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     Egg_run_options.decode ~options ~where args ~held_advances ~held_seed
   in
   let* model = W.frame_model ~default:default_frame_model ~where args in
-  let* attempts = W.resolved_attempts ~where ~options args in
+  let* attempts =
+    W.resolved_attempts ~kind:(attempts_kind phase) ~where ~options args
+  in
   let* held_offsets = side_offsets ~where ~side:"held" args in
   let* pickup_offsets = side_offsets ~where ~side:"pickup" args in
   let* seed_shift =

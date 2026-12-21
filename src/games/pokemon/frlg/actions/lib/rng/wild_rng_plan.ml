@@ -35,7 +35,6 @@ let max_id = 0xffff
 let seed_mask = max_id
 let default_min_advance = 900
 let default_max_advance = 4000
-let default_attempts = 1
 let max_attempts = 99
 let max_ingame_offset = max_attempts
 let max_cal_ball_row = 20
@@ -170,9 +169,9 @@ let opt_or ~where ~options ~default ~low ~high name args =
   | Some n when n >= low && n <= high -> Ok n
   | _ -> opt_int ~where ~default ~low ~high name args
 
-let resolved_attempts ~where ~options =
-  opt_or ~where ~options ~default:default_attempts ~low:1 ~high:max_attempts
-    "attempts"
+let resolved_attempts ~kind ~where ~options =
+  let default = Rng_attempt_defaults.of_kind kind in
+  opt_or ~where ~options ~default ~low:1 ~high:max_attempts "attempts"
 
 let resolved_cal_ball_row ~where ~options =
   opt_or ~where ~options ~default:0 ~low:0 ~high:max_cal_ball_row "cal_ball_row"
@@ -191,7 +190,9 @@ let read_first ~options ~fallback ~default_frame_model ~where args =
   let id_of = resolved_id ~where ~options in
   let* tid = id_of ~fallback:fallback.tid "tid" args in
   let* sid = id_of ~fallback:fallback.sid "sid" args in
-  let* max_encounters = resolved_attempts ~where ~options args in
+  let* max_encounters =
+    resolved_attempts ~kind:Rng_attempt_defaults.Wild ~where ~options args
+  in
   let* c = Capture_plan.read ~where args in
   let c =
     Capture_plan.apply_options options { c with max_encounters; catches = 1 }

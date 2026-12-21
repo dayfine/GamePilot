@@ -46,7 +46,9 @@ let ( let+ ) = J.( let+ )
 (* What [read] reads before the record's own fields, in this order. *)
 let read_first ~options ~default_frame_model ~where args =
   let* advances = W.advances ~where args in
-  let* attempts = W.resolved_attempts ~where ~options args in
+  let* attempts =
+    W.resolved_attempts ~kind:Rng_attempt_defaults.Static ~where ~options args
+  in
   let* c = Capture_plan.read ~where args in
   let capture = { c with max_encounters = 1; catches = 1 } in
   let capture = Capture_plan.apply_options options capture in

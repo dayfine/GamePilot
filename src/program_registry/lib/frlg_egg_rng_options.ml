@@ -7,7 +7,7 @@ let attempts : Run_options.declared =
     presence = Optional;
     doc =
       "pickup attempts, each a reset, the timed egg and its hatch (default: \
-       the plan's)";
+       the plan's, else 20)";
   }
 
 let held_save : Run_options.declared =

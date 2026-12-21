@@ -13,13 +13,15 @@ let plan_args =
   {|{"species": "ekans", "location": "route_10", "tid": 12345, "sid": 54321,
      "seeds": "rng_seeds_mgba_sevii_save.json", "seed_shift": 8,
      "frame_model": "mgba",
-     "advances": [900, 4000], "ball": "poke-ball", "balls": 8}|}
+     "advances": [900, 4000], "ball": "poke-ball", "balls": 8,
+     "attempts": 1}|}
 
 let plan_args_no_ids =
   {|{"species": "ekans", "location": "route_10",
      "seeds": "rng_seeds_mgba_sevii_save.json", "seed_shift": 8,
      "frame_model": "mgba",
-     "advances": [900, 4000], "ball": "poke-ball", "balls": 8}|}
+     "advances": [900, 4000], "ball": "poke-ball", "balls": 8,
+     "attempts": 1}|}
 
 let options_of pairs =
   let decl : Run_options.declared list =
@@ -133,13 +135,13 @@ let decoding =
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "frame_model": "mgba"}|})
       "ekans at route_10, ids 1/2, x.json + 0 (mgba), advances 900..4000, \
-       in-game 0: 1 ekans, 1 encounters, 5 poke-ball";
+       in-game 0: 1 ekans, 12 encounters, 5 poke-ball";
     case "an ingame_offset"
       (decode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "ingame_offset": -1, "frame_model": "mgba"}|})
       "ekans at route_10, ids 1/2, x.json + 0 (mgba), advances 900..4000, \
-       in-game -1: 1 ekans, 1 encounters, 5 poke-ball";
+       in-game -1: 1 ekans, 12 encounters, 5 poke-ball";
     case "an ingame_offset out of range"
       (decode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
@@ -1558,9 +1560,21 @@ let caught_instead_cases =
     case "no star: nothing caught instead" (caught_instead None) "none";
   ]
 
+let default_attempts_cases =
+  let module D = Rng_attempt_defaults in
+  let defaults () =
+    [ D.Wild; Static; Gift; Egg_held; Egg_pickup; One_shot ]
+    |> List.map (fun k -> string_of_int (D.of_kind k))
+    |> String.concat ","
+  in
+  [
+    case "default attempts: wild, static, gift, egg held, egg pickup, one shot"
+      defaults "12,25,25,99,20,1";
+  ]
+
 let () =
   Table_test.run "wild_rng"
     (decoding @ policy_decoding @ medicine_decoding @ method_decoding
    @ version_slots_cases @ presses @ decisions @ policy_decisions
    @ watch_counters_cases @ calibration_catch_cases @ shiny_frame_cases
-   @ caught_instead_cases)
+   @ caught_instead_cases @ default_attempts_cases)
