@@ -1,18 +1,10 @@
-(* The runner's question to the scarce-run gate (Scarce_gate,
-   .agents/rules/scarce-runs.md "Any agent CLI: the check is at the
-   resource"): before an agent's run on a console touches it, gamepilot
-   asks sh dev/lib/scarce-run.sh verify --resource CONSOLE, which allows a run
-   inside an open gate launch on that console, and stops when the gate refuses
-   (exit 3; the script printed why and the fix). It holds no policy: limits,
-   streaks and briefs stay in the gate.
-
-   It fails open: when the script cannot be found (a build installed outside
-   the repo; it is looked for from the working folder up) or run (no sh, on
-   Windows), or answers anything else, the run goes on with one line saying
-   so. A bug here must never stop every run on a console.
-
-   A person's run is not asked, and marks itself (SCARCE_RUN_HUMAN=1) so the
-   runs it starts in the background (--detach) are a person's too. *)
+(* The runner's question to the scarce-run gate (Scarce_gate): an agent's run
+   on a console goes on only inside an open gate launch (sh
+   dev/lib/scarce-run.sh verify, exit 3 = refused). No policy lives here. It
+   fails open: a gate that cannot be found, run or understood lets the run go
+   on with one line, so a bug here never stops every console run. A person's
+   run is not asked, and marks itself (SCARCE_RUN_HUMAN=1) so that its
+   --detach child is a person's too. *)
 
 let script = "dev/lib/scarce-run.sh"
 
