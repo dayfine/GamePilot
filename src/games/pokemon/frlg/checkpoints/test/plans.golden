@@ -330,7 +330,7 @@ no repeat
 == autostory/plans/05.02c-route4-razor-leaf.plan.json
 frlg 05.02c-route4-razor-leaf from CeruleanCity (23, 7) north: 5 route, 1 game_action, 1 heal
 route4_razor_leaf_patch: [run] route to Route4 (86, 16) west
-learn_razor_leaf: [grind] game_action {"slot":1,"level":22,"encounters":10,"pace":"west","heal_every":99,"round":true} time_limit_s 1200
+learn_razor_leaf: [grind] game_action {"slot":1,"level":24,"encounters":40,"pace":"west","heal_every":10,"round":true,"nurse":{"map":"CeruleanCity_PokemonCenter_1F","tiles":[[7,4]],"facing":"north"}} time_limit_s 2700
 cerulean_road: [run] route to Route4 (94, 11) east
 cerulean_east_wall: [run] route to CeruleanCity (26, 21) east
 cerulean_nurse_pre: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
