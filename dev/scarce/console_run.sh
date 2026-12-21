@@ -56,7 +56,7 @@
 # (an agent's shell has none); the hub (`gamepilot ui`) marks the runs it starts so. When the
 # script cannot be asked (a build outside the repo, no sh) the run goes on and says so. The rule
 # and the resource names are in src/core/scarce_gate (Scarce_gate), the question in
-# src/bin/scarce_gate_verify.ml.
+# src/core/scarce_verify (Scarce_verify).
 #
 # Environment: GAMEPILOT_BIN, the gamepilot command (gamepilot on PATH when not set);
 # GAMEPILOT_CONFIG, the folder of consoles.json. --runs-dir DIR in the run's arguments is exported

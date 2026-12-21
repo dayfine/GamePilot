@@ -29,7 +29,14 @@ let read_wild ~options ~where args =
   let* species = Json_field.string ~where "species" args in
   if species = "" then Json_field.error "%sspecies is empty" where
   else
-    let* method_ = Wild_rng_plan.encounter_method ~where args in
+    let* planned = Wild_rng_plan.encounter_method ~where args in
+    let* location = Json_field.string_opt ~where "location" args in
+    let* method_ =
+      match location with
+      | None -> Ok planned
+      | Some location ->
+          Wild_encounter_method.at_location ~where ~location planned
+    in
     let* ball = ball_of ~where args in
     let* max_balls =
       Wild_rng_plan.opt_int ~where ~default:default_balls ~low:1
@@ -88,7 +95,47 @@ let after_wild t ~encounter_method (plan : Capture_plan.t) (spot : Pacing.spot)
     in
     t.at <- Option.map stands t.at
 
-let run_wild t ~encounter_method (plan : Capture_plan.t) () =
+let safari_end t (plan : Capture_plan.t) (r : Safari_wild_catch.result) =
+  let species = Capture_plan.target_name plan.target in
+  let message =
+    Printf.sprintf "Safari (shiny=false): %s after %d encounters."
+      (Safari_wild_catch.end_name r.end_)
+      r.encounters
+  in
+  t.config.log message;
+  match r.end_ with
+  | All_caught -> t.party := Party_roster.add !(t.party) species
+  | end_ ->
+      Menu_input.fail ("capture_" ^ Safari_wild_catch.end_name end_) message
+
+let safari_destination t : Capture.destination =
+  if Party_roster.size !(t.party) >= Capture.party_size then Pc else Party
+
+let run_safari_catch t route (plan : Capture_plan.t) (policy, config) =
+  let log = t.config.log in
+  let species = Capture_plan.target_name plan.target in
+  let steps =
+    Safari_wild_catch.area_game_steps ~log ~destination:(safari_destination t)
+      route plan ~policy ~config
+  in
+  let r =
+    Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
+        Safari_wild_catch.run steps ~species ~max_encounters:plan.max_encounters)
+  in
+  t.at <- None;
+  safari_end t plan r
+
+let run_safari t route (plan : Capture_plan.t) =
+  let species = Capture_plan.target_name plan.target in
+  match
+    Wild_encounter_method.safari_catch ~where:"wild_rng: " ~species plan
+      (Safari route)
+  with
+  | Ok (Some catch) -> run_safari_catch t route plan catch
+  | Ok None -> Menu_input.fail "bad_args" "not a Safari Zone target"
+  | Error e -> Menu_input.fail "bad_args" e
+
+let run_wild_capture t ~encounter_method (plan : Capture_plan.t) =
   let log = t.config.log in
   log ("Wild RNG (shiny=false): " ^ Capture_plan.describe plan ^ ".");
   let spot = ref (Pacing.on_patch (Option.bind t.at (fun at -> at.faces))) in
@@ -108,6 +155,15 @@ let run_wild t ~encounter_method (plan : Capture_plan.t) () =
   match result.end_ with
   | All_caught -> ()
   | end_ -> Menu_input.fail ("capture_" ^ Capture.end_name end_) message
+
+let run_wild t ~encounter_method (plan : Capture_plan.t) () =
+  match (encounter_method : Wild_rng_plan.encounter_method) with
+  | Safari route ->
+      t.config.log
+        ("Wild RNG (shiny=false): " ^ Capture_plan.describe plan ^ ".");
+      run_safari t route plan
+  | Grass | Surf | Good_rod | Super_rod ->
+      run_wild_capture t ~encounter_method plan
 
 let run_gift t ~species ~dialog ~prize_row () =
   if dialog <> Gift_dialog.Prize_counter then
