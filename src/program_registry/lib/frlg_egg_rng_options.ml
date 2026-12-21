@@ -76,7 +76,10 @@ let program
        numbers."
     ~dir:"egg_rng" ~backends:[ Mgba; Switch ]
     ~options:
-      (Frlg_actions.Egg_targets.species_declared :: compatibility :: parent_ivs
-     :: held_seed :: held_advance :: attempts :: held_save :: fly_slot
-     :: trainer_ids)
+      (Frlg_actions.Egg_targets.parent_declared
+     :: Frlg_actions.Egg_targets.species_declared
+     :: Frlg_actions.Egg_targets.ditto_declared
+     :: Frlg_actions.Egg_targets.deposit_as_declared :: compatibility
+     :: parent_ivs :: held_seed :: held_advance :: attempts :: held_save
+     :: fly_slot :: trainer_ids)
     ()

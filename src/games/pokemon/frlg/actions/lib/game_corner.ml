@@ -32,7 +32,8 @@ let coins_declared : Run_options.declared =
     presence = Optional;
     doc =
       "coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two \
-       Dratini; 2800 for one)";
+       Dratini; 2800 for one; 9999 for Porygon, the last coins from slot \
+       spins)";
   }
 
 let apply_options options = function

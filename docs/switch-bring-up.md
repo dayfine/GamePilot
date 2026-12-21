@@ -105,7 +105,7 @@ FireRed on screen in the GBA app:
 Expect `1920x1080 at 60.00 fps` and `geometry ok: picture 1560x1040 at (180, 5)`, then look at
 `frame.png`. A wrong picture box means fixing `nso_gba_viewport()` before anything else. The box was
 checked against console frames now kept as reader fixtures
-(`src/games/pokemon/frlg/readers/test/images/switch/`): the picture fills it, with black bars left and
+(`src/games/pokemon/frlg/readers/test/images/<theme>/switch/`): the picture fills it, with black bars left and
 right.
 
 A full-screen game (Legends Z-A) has no bars. Its registry descriptor says `viewport = Native`

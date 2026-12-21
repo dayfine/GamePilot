@@ -8,12 +8,12 @@ module Run = Checkpoint_live_run
 let ( let* ) = Result.bind
 let load_plan = Plan_dir.load_plan
 
-let next_plan ?route ~plan_dir = function
+let next_plan ?route ?options ~plan_dir = function
   | None -> Ok None
   | Some n ->
       Result.map
         (fun (p : Plan.t) -> Some p.checkpoint)
-        (load_plan ?route ~plan_dir n)
+        (load_plan ?route ?options ~plan_dir n)
 
 (* On the Switch the console holds the start: the save the user loaded. *)
 let start_state (setup : Run.setup) id =
@@ -37,7 +37,7 @@ let start_and_partial (setup : Run.setup) id (plan : Plan.t) =
 (* The checkpoint [id], its end declared by [next]'s plan. *)
 let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
   let route = Plan_dir.route_of_options ~plan_dir setup.program_options in
-  let* plan = load_plan ?route ~plan_dir id in
+  let* plan = load_plan ?route ~options ~plan_dir id in
   let apply =
     Option.map
       (Frlg_checkpoints.Plan_file.apply_postcondition_options
@@ -47,9 +47,9 @@ let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
     Pokemon_engine.Plan.update ~postconditions:(apply plan.postconditions) plan
   in
   let next_id = Option.map fst next in
-  let* next = next_plan ?route ~plan_dir next_id in
+  let* next = next_plan ?route ~options ~plan_dir next_id in
   let* start_state, partial = start_and_partial setup id plan in
-  let* before = Plan_dir.promised_before ?route ~plan_dir id in
+  let* before = Plan_dir.promised_before ?route ~options ~plan_dir id in
   let before = apply before in
   let before =
     if id = first then
