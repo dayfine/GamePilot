@@ -237,6 +237,7 @@ let dex_collection_options : Run_options.declared list =
         Census_ledger.census_declared;
         Census_ledger.game_declared;
         Evolve_catch.declared;
+        Evolve_catch.stage_declared;
         Calibration_candies.declared;
       ]
   @ trainer_id_options @ [ fly_slot_option ]

@@ -36,7 +36,7 @@
       ]
     },
     "store_catch_at_center": {
-      "notes": "At a Pokemon Center's PC after a catch (same call id): evolve the catch with --options evolve, deposit it in its living-dex slot if free, heal at the nurse and step outdoors where the next checkpoint starts.",
+      "notes": "At a Pokemon Center's PC after a catch (same call id): evolve the catch with --options evolve, move it to the living-dex slot of the stage it is for, heal at the nurse and step outdoors where the next checkpoint starts.",
       "params": {
         "town": "town",
         "species": "string"
@@ -54,8 +54,8 @@
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
-          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_stage"},
+          "why": "Move {species}, or the stage it evolved into, to the exact living-dex slot of the stage this copy is for (--options stage; else its own), so party slot 6 is free again. A held slot fails: no other box."
         },
         {
           "id": "to_nurse",
@@ -529,8 +529,8 @@
           "id": "deposit",
           "kind": "game_action",
           "action": "pc_deposit",
-          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_if_free"},
-          "why": "Deposit {species}, or the stage it evolved into, in its living-dex slot when that is empty (else the first box with room), so party slot 6 is free again."
+          "args": {"species": ["{species}"], "evolved": true, "to": "living_dex_stage"},
+          "why": "Move {species}, or the stage it evolved into, to the exact living-dex slot of the stage this copy is for (--options stage; else its own), so party slot 6 is free again. A held slot fails: no other box."
         },
         {
           "id": "outside",

@@ -4,7 +4,8 @@
    name confirmed (START jumps to OK), which the game names by its default; the
    rival's name list gets its first preset name (GREEN in FireRed), read by
    {!Frlg_readers.Rival_name_list}, and a keyboard opened instead gets the empty
-   name too. The bedroom is the overworld once no box shows for 3 s. *)
+   name too. The bedroom is the overworld once no box shows for 3 s. The fork's
+   typed name ([player_name] here) and its stop for SID Helper are ported. *)
 
 open Frlg_readers
 module M = Menu_input
@@ -27,6 +28,9 @@ let first_preset_row = 1
 
 type t = {
   log : string -> unit;
+  stop_at_name : bool;
+  name : string option;
+  mutable at_name : bool;
   mutable last_dialog : float;
   mutable last_press : float;
   mutable dialog_seen : bool;
@@ -52,16 +56,27 @@ let name_step screen ~keyboards_seen ~presets_picked =
 
 let probes =
   Dialog.yes_no_probes @ Naming_screen.probes @ Rival_name_list.probes
-  @ Screen_facts.probes @ Start_menu.probes
+  @ Load_menu.probes @ Screen_facts.probes @ Start_menu.probes
 
 let press ?(cooldown_ms = 0) button = M.press ~cooldown_ms button
 let wait ms = Switch.Switch_presses.wait ms
 
-(* The title, then the controls pages, which A turns, up to a message box. *)
-let press_a_until_dialog () =
+(* A save's load menu is up. *)
+let load_menu () =
+  Option.fold ~none:false ~some:Load_menu.load_menu_open (Effects.read ())
+
+(* The title, then the controls pages, which A turns, up to a message box. A
+   save's load menu instead: NEW GAME (its options kept), then on to the first
+   message. *)
+let rec press_a_until_dialog ~log () =
   M.press_until ~max_presses:title_presses ~code:"new_game_no_message"
     "a message after the title screen" Wire.A ~cooldown_ms:title_release_ms
-    Dialog.dialog_up
+    (fun m -> Dialog.dialog_up m || Load_menu.load_menu_open m);
+  if load_menu () then (
+    log "New game: a save's load menu; NEW GAME.";
+    wait Soft_reset.menu_settle_ms;
+    Soft_reset.pick_new_game ();
+    press_a_until_dialog ~log ())
 
 (* B deletes whatever a stray A typed; the cursor stays on its key. *)
 let clear_stray_keys () =
@@ -105,6 +120,30 @@ let screen_of t m =
     | None -> Other
   else Other
 
+(* The player's keyboard: the name typed (or left empty), then OK, unless
+   stopping there for an OK timed by the SID Finder. *)
+let player_name t =
+  let steps =
+    Naming_entry.screen_game_steps ~max_chars:Naming_entry.player_name_chars
+  in
+  let typed name =
+    clear_stray_keys ();
+    Naming_entry.type_chars steps ~max_chars:Naming_entry.player_name_chars name;
+    t.log (Printf.sprintf "New game: typed the name \"%s\"." name)
+  in
+  match (t.stop_at_name, t.name) with
+  | true, None ->
+      clear_stray_keys ();
+      t.at_name <- true
+  | true, Some name ->
+      typed name;
+      t.at_name <- true
+  | false, None -> confirm_empty_name t
+  | false, Some name ->
+      typed name;
+      press ~cooldown_ms:start_ms Wire.Start;
+      press ~cooldown_ms:confirm_ms Wire.A
+
 (* True if a keyboard or the rival's name list showed and was handled. *)
 let names t m =
   match
@@ -113,7 +152,7 @@ let names t m =
   with
   | Player_keyboard ->
       t.keyboards_seen <- t.keyboards_seen + 1;
-      confirm_empty_name t;
+      player_name t;
       true
   | Rival_keyboard ->
       t.keyboards_seen <- t.keyboards_seen + 1;
@@ -149,7 +188,7 @@ let on_dialog t now =
     t.last_press <- now)
   else wait poll_ms
 
-(* True once the bedroom shows. *)
+(* True once the bedroom shows, or the player's keyboard when stopping there. *)
 let step t =
   let now = Effects.now () in
   match Effects.read () with
@@ -159,7 +198,7 @@ let step t =
   | Some m when names t m ->
       t.last_dialog <- Effects.now ();
       t.last_press <- t.last_dialog;
-      false
+      t.at_name
   | Some m when Option.is_some (Dialog.yes_no_cursor m) || Dialog.dialog_up m ->
       on_dialog t now;
       false
@@ -168,16 +207,22 @@ let step t =
 let rec loop t ~deadline =
   if Effects.now () > deadline then
     M.fail "new_game_timeout" "still in the intro after 10 minutes"
-  else if step t then t.log "New game: the bedroom."
+  else if step t then
+    t.log
+      (if t.at_name then "New game: the player's keyboard, OK not pressed."
+       else "New game: the bedroom.")
   else loop t ~deadline
 
-let body ~log () =
+let body ~stop_at_name ~name ~log () =
   log "New game: from the title screen, as the boy.";
-  press_a_until_dialog ();
+  press_a_until_dialog ~log ();
   let now = Effects.now () in
   let t =
     {
       log;
+      stop_at_name;
+      name;
+      at_name = false;
       last_dialog = now;
       last_press = now;
       dialog_seen = false;
@@ -187,4 +232,30 @@ let body ~log () =
   in
   loop t ~deadline:(now +. intro_timeout_ms)
 
-let play ~log () = M.run (fun () -> Effects.with_probes probes (body ~log))
+let run ~stop_at_name ~name ~log =
+  M.run (fun () -> Effects.with_probes probes (body ~stop_at_name ~name ~log))
+
+let play ?name ~log () = run ~stop_at_name:false ~name ~log
+let play_to_name_screen ?name ~log () = run ~stop_at_name:true ~name ~log
+
+let over_save ?name ~log () =
+  Result.bind
+    (M.run (fun () ->
+         Effects.with_probes Soft_reset.probes (Soft_reset.to_new_game ~log)))
+    (play_to_name_screen ?name ~log)
+
+let name_option = "player_name"
+
+let name_of_options options =
+  match Run_options.find options name_option with
+  | None | Some "" -> None
+  | Some name -> Some name
+
+let new_game ~log options = play ?name:(name_of_options options) ~log ()
+
+let handlers ~log ~options =
+  let name = name_of_options options in
+  [
+    ("new_game_over_save", fun _ _ -> over_save ?name ~log ());
+    ("new_game_to_name_screen", fun _ _ -> play_to_name_screen ?name ~log ());
+  ]

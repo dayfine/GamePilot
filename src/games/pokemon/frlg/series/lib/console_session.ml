@@ -51,20 +51,35 @@ let keep_all ~log ~frame_path ~start_path frame =
   List.iter (keep_missing ~log frame)
     (Option.to_list frame_path @ Option.to_list start_path)
 
+(* Whether the kept frame proved the place. *)
+let place_proven results =
+  List.exists
+    (fun (r : Postcondition_check.result) ->
+      r.what = "place" && r.verdict = Passed)
+    results
+
 (* After the reload: the frame first kept as the start's (by id and by start)
-   when none was. *)
-let start_check ~log ~frame_path ~start_path party =
+   when none was, only when the player is known to stand at the start
+   ([keep_frames]): a frame read elsewhere would prove the wrong place. *)
+let start_check ~log ~keep_frames ~frame_path ~start_path party =
   let expected = { C.party; frame = kept_frame ~log ~frame_path ~start_path } in
   let observed = C.observe ~log expected in
   let results = C.check expected observed in
   log_results log results;
   match C.mismatches results with
   | [] ->
-      Option.iter (keep_all ~log ~frame_path ~start_path) observed.frame_read;
-      Ok ()
+      if keep_frames then
+        Option.iter (keep_all ~log ~frame_path ~start_path) observed.frame_read;
+      Ok (place_proven results)
   | l -> Error ("not at the checkpoint's start: " ^ String.concat "; " l)
 
 let ( let* ) = Result.bind
+
+let is_new_game (e : Plan.event) =
+  match e.kind with Plan.Game Pokemon_action.New_game -> true | _ -> false
+
+let starts_new_game (plan : Plan.t) =
+  List.exists is_new_game (Plan.flatten_events plan.checkpoint.events)
 
 let reset_to_save ~log =
   log "[Console] back to the last save";
@@ -77,8 +92,15 @@ let before_step ~log = function
   | Save_in_game | Keep_start_frame -> Ok ()
 
 (* No [Return_to_save] step: chained from a pass, already at the start. *)
-let before ~log ~picture ~home_tile ~frame_path ~start_path ~steps party =
+let before ?(new_game = false) ~log ~picture ~home_tile ~keep_frames ~frame_path
+    ~start_path ~steps party =
   let already_at_start = not (List.mem Console_runs.Return_to_save steps) in
+  let steps =
+    if new_game then List.filter (( <> ) Console_runs.Return_to_save) steps
+    else steps
+  in
+  if new_game && not already_at_start then
+    log "[Console] a new game: no save to return to";
   let* () =
     Switch.Initial_screen.check_unless_chained ~already_at_start ~log ~picture
       (In_game_or_resume home_tile)
@@ -90,7 +112,7 @@ let before ~log ~picture ~home_tile ~frame_path ~start_path ~steps party =
         before_step ~log s)
       (Ok ()) steps
   in
-  start_check ~log ~frame_path ~start_path party
+  start_check ~log ~keep_frames ~frame_path ~start_path party
 
 let return_to_save ~log =
   match Frlg_actions.Soft_reset.return_to_save ~log () with

@@ -11,12 +11,13 @@ trap 'rm -rf "$fake"' EXIT
 export FAKE_GH="$fake"
 cat >"$fake/gh" <<'GH'
 #!/bin/sh
-# view-N.json and files: what the reads print; log: the writes; refuse: the merge PUT fails.
+# view-N.json, files and threads (open review threads, default 0): what the reads print; log: the writes; refuse: the merge PUT fails.
 case "$1 $2" in
 "pr view") cat "$FAKE_GH/view-$3.json" ;;
 "pr list") cat "$FAKE_GH/list" ;;
 "pr ready") echo "ready $3" >>"$FAKE_GH/log" ;;
 "api --paginate") cat "$FAKE_GH/files" ;;
+"api graphql") cat "$FAKE_GH/threads" 2>/dev/null || echo 0 ;;
 "api -H")
     url=$4
     path=${url#repos/*/contents/}
@@ -116,6 +117,10 @@ pr 7 "$green" "$(review "$tip" APPROVED)" "$open \"mergeable\": \"CONFLICTING\",
 refused "a conflict with main" "\"merge main\""
 pr 7 "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK), $(review "$tip" APPROVED)" "$open"
 refused "a PR reworked twice" "\"user review (reworked twice)\""
+pr 7 "$green" "$(review "$tip" APPROVED)" "$open"
+echo 1 >"$fake/threads"
+refused "an open review thread" "\"answer comments (1)\""
+rm -f "$fake/threads"
 pr 7 "$green" "$(review "$tip" APPROVED)" '"state": "MERGED", "isDraft": false,'
 refused "a merged PR" "it is MERGED"
 files docs/design/a.md

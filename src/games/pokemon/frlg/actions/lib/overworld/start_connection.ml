@@ -71,10 +71,34 @@ let fly_toward (towns : Fly_towns.t) ~walks ~region (goal : Pose.grid) =
         (Printf.sprintf "no Fly town of %s walks to %s" region
            (Pose.grid_to_string goal))
 
+(* A map's town: its name before the first '_' (CeladonCity_GameCorner,
+   SixIsland_Harbor). *)
+let town_of map =
+  match String.index_opt map '_' with
+  | Some i -> String.sub map 0 i
+  | None -> map
+
+let local (at : Pose.observed) (goal : Pose.grid) =
+  town_of at.at_map = town_of goal.map
+
+(* The Fly town the goal stands in, when the player is not there yet. *)
+let goal_town (towns : Fly_towns.t) ~region (goal : Pose.grid) =
+  List.find_opt
+    (fun (t : Fly_towns.town) -> t.region = region && t.name = town_of goal.map)
+    towns.towns
+
+(* Walks stay within a town; between towns the walk grid may connect
+   (Celadon to Vermilion by Routes 7 and 6), but Fly is the sure way. A goal
+   off any Fly town (a route) is walked to when a walk reaches it. *)
 let toward towns ~walks where ~region goal =
-  if walks where.at goal then Ok (Walk_to goal)
-  else if not where.outdoors then Ok Walk_outdoors
-  else fly_toward towns ~walks ~region goal
+  let fly t = if where.outdoors then Ok (Fly t) else Ok Walk_outdoors in
+  if local where.at goal && walks where.at goal then Ok (Walk_to goal)
+  else
+    match goal_town towns ~region goal with
+    | Some t when not (local where.at goal) -> fly t
+    | _ when walks where.at goal -> Ok (Walk_to goal)
+    | _ when not where.outdoors -> Ok Walk_outdoors
+    | _ -> fly_toward towns ~walks ~region goal
 
 (* With the Rainbow Pass every harbor sails to every other (Seagallop). *)
 let cross towns ~walks where ~here ~there =
@@ -92,7 +116,7 @@ let region_or_error towns map =
   | None -> Error (Printf.sprintf "%s is in no region a connection reaches" map)
 
 let next_move towns ~walks where (target : Pose.grid) =
-  if walks where.at target then Ok (Walk_to target)
+  if local where.at target && walks where.at target then Ok (Walk_to target)
   else
     let* here = region_or_error towns where.at.at_map in
     let* there = region_or_error towns target.map in

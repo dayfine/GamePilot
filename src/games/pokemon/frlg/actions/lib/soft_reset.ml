@@ -87,6 +87,26 @@ let attempt ~log () =
   M.mash Wire.B recap_mash_ms;
   M.settle_closed ~label:"soft reset" ~log
 
+(* NEW GAME is the load menu's row under CONTINUE. A new game started over a
+   save keeps its options (pokefirered NewGameInitData leaves them), FAST text
+   among them, which the SID Finder's blind presses need. *)
+let new_game_release_ms = 1000
+
+let pick_new_game () =
+  M.press ~cooldown_ms:continue_release_ms Wire.Down;
+  M.press ~cooldown_ms:new_game_release_ms Wire.A
+
+let to_new_game ~log () =
+  log "Soft reset: A + B + SELECT + START, for NEW GAME.";
+  ignore (Effects.submit [ combo ]);
+  M.mash Wire.Select select_mash_ms;
+  to_load_menu ();
+  ignore (Effects.submit [ wait menu_settle_ms ]);
+  if not (holds Load_menu.load_menu_open) then
+    M.fail "soft_reset_no_menu" "the load menu went away before NEW GAME";
+  log "Soft reset: the load menu; NEW GAME.";
+  pick_new_game ()
+
 let rec attempts_from n ~log =
   match Effects.with_probes probes (attempt ~log) with
   | () -> log "Soft reset completed."

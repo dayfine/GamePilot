@@ -2478,6 +2478,16 @@ ditto.outside: warp no-op once: 1 variants, 0 fail
 ditto.outside: warp no-op: 1 variants, 0 fail
 ditto.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/55-porygon.plan.json
+to_coins_clerk: late warp fade: 1 variants, 0 fail
+to_coins_clerk: slow fade-in after every warp: 1 variants, 0 fail
+to_coins_clerk: warp no-op once: 1 variants, 0 fail
+to_coins_clerk: warp no-op: 1 variants, 0 fail
+to_coins_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+out_of_game_corner: late warp fade: 1 variants, 0 fail
+out_of_game_corner: slow fade-in after every warp: 1 variants, 0 fail
+out_of_game_corner: warp no-op once: 1 variants, 0 fail
+out_of_game_corner: warp no-op: 1 variants, 0 fail
+out_of_game_corner: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 porygon.to_counter: late warp fade: 1 variants, 0 fail
 porygon.to_counter: slow fade-in after every warp: 1 variants, 0 fail
 porygon.to_counter: warp no-op once: 1 variants, 0 fail
@@ -4447,14 +4457,14 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 1980 variants, 155 fail, on 87 route events
 == wild battle, flash missed: 1980 variants, 1375 fail, on 212 route events
-== late warp fade: 501 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 501 variants, 0 fail, on 0 route events
-== warp no-op once: 670 variants, 41 fail, on 32 route events
-== warp no-op: 670 variants, 0 fail, on 0 route events
-== dropped turn tap: 2519 variants, 1147 fail, on 727 route events
+== late warp fade: 503 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 503 variants, 0 fail, on 0 route events
+== warp no-op once: 672 variants, 41 fail, on 32 route events
+== warp no-op: 672 variants, 0 fail, on 0 route events
+== dropped turn tap: 2525 variants, 1152 fail, on 729 route events
 == wild battle, flash seen late: 1199 variants, 154 fail, on 60 route events
 == wild battle seen after a hold to a wall: 381 variants, 81 fail, on 52 route events
 == map-seam optical-flow drop: 64 variants, 48 fail, on 46 route events
 == walk_into door-turn overshoot: 40 variants, 22 fail, on 22 route events
-== unwatched trainer sightline: 1045 variants, 32 fail, on 32 route events
+== unwatched trainer sightline: 1047 variants, 32 fail, on 32 route events
 == repel budget: 172 variants, 14 fail, on 14 route events
