@@ -710,3 +710,31 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_daycare_decline_egg)
+ (modules test_daycare_decline_egg)
+ (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
+ (name test_coin_top_up)
+ (modules test_coin_top_up)
+ (libraries ounit2 matchers gamepilot.pokemon_engine gamepilot.frlg_actions))
+
+(test
+ (name test_slot_seat)
+ (modules test_slot_seat)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.grid_planning
+  gamepilot.frlg_overworld
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures))
+
+(test
+ (name test_once_per_foe)
+ (modules test_once_per_foe)
+ (libraries ounit2 matchers gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

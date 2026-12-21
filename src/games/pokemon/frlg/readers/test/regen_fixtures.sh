@@ -38,8 +38,9 @@
 # (daemon/src/viewport.h, the fork's FRLG GAME_BOX); mGBA frames are the picture.
 #
 # To add a lab capture: copy the file byte-for-byte (no re-encode, no resize)
-# into images/<switch|mgba>/<folder named for what it shows or where it came
-# from>/, add a "repo src/games/pokemon/frlg/readers/test/images/..." line to the map,
+# into images/<theme>/<switch|mgba>/<folder named for where it came from>/,
+# where <theme> is the screen it shows (pc_box/boxes, battle, ...), add a
+# "repo src/games/pokemon/frlg/readers/test/images/..." line to the map,
 # and run this script.
 set -eu
 

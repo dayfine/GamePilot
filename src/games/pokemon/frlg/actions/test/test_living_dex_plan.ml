@@ -119,7 +119,7 @@ let cases =
         ]
       in
       assert_that
-        (P.plan ~species_order boxed)
+        (P.plan ~species_order ~trades:[] boxed)
         (equal_to ~printer:show_moves_res
            (Ok
               [
@@ -159,7 +159,7 @@ let cases =
         (equal_to ~printer:show_int_opt None) );
     ( "console B sample: shinies filed to 8-12, extras to 1-2, 13-14 empty"
     >:: fun _ ->
-      match P.plan ~species_order console_b_sample with
+      match P.plan ~species_order ~trades:[] console_b_sample with
       | Error (c, m) -> assert_failure (c ^ ": " ^ m)
       | Ok moves ->
           let after = verify_moves console_b_sample moves in
@@ -192,27 +192,27 @@ let cases =
             (equal_to ~printer:string_of_bool true);
           (* Replanning yields zero moves. *)
           assert_that
-            (P.plan ~species_order after)
+            (P.plan ~species_order ~trades:[] after)
             (equal_to ~printer:show_moves_res (Ok [])) );
     ( "2-cycle in dex boxes broken through Box 4" >:: fun _ ->
       (* Bulbasaur (#1 -> 8,0) sits at (8,1); Ivysaur (#2 -> 8,1) sits at (8,0). *)
       let swapped =
         [ entry 8 1 (Some "bulbasaur"); entry 8 0 (Some "ivysaur") ]
       in
-      match P.plan ~species_order swapped with
+      match P.plan ~species_order ~trades:[] swapped with
       | Error (c, m) -> assert_failure (c ^ ": " ^ m)
       | Ok moves ->
           assert_that (List.length moves) (equal_to ~printer:string_of_int 3);
           let after = verify_moves swapped moves in
           assert_that
-            (P.plan ~species_order after)
+            (P.plan ~species_order ~trades:[] after)
             (equal_to ~printer:show_moves_res (Ok [])) );
     ( "more than 60 holding Pokémon fails as no_room" >:: fun _ ->
       let extras =
         List.init 61 (fun i ->
             entry ~shiny:(Some false) (4 + (i / 30)) (i mod 30) (Some "rattata"))
       in
-      match P.plan ~species_order extras with
+      match P.plan ~species_order ~trades:[] extras with
       | Error ("no_room", _) -> ()
       | _ -> assert_failure "expected no_room" );
     ( "move JSON round-trip" >:: fun _ ->
@@ -228,4 +228,26 @@ let cases =
         (equal_to ~printer:show_move_res (Ok mv)) );
   ]
 
-let () = run_test_tt_main ("living dex plan" >::: cases)
+(* Kadabra in Alakazam's slot (Box 10 pos 4) waits for its trade: no move
+   takes it to Kadabra's slot (Box 10 pos 3), empty or held. *)
+let trades = [ ("kadabra", "alakazam") ]
+let waiting = entry 10 4 (Some "kadabra")
+
+let stays ~trades name entries =
+  name >:: fun _ ->
+  assert_that
+    (P.plan ~species_order ~trades entries)
+    (equal_to ~printer:show_moves_res (Ok []))
+
+let waiting_cases =
+  [
+    stays ~trades "a waiting Kadabra stays, Kadabra's slot empty" [ waiting ];
+    stays ~trades "a waiting Kadabra stays, Kadabra's slot held"
+      [ waiting; entry 10 3 (Some "kadabra") ];
+    ( "with no trade listed, the Kadabra moves to its own slot" >:: fun _ ->
+      match P.plan ~species_order ~trades:[] [ waiting ] with
+      | Ok [ mv ] -> assert_that mv.to_ (equal_to { P.box = 10; pos = 3 })
+      | _ -> assert_failure "expected one move" );
+  ]
+
+let () = run_test_tt_main ("living dex plan" >::: cases @ waiting_cases)

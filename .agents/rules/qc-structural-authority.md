@@ -42,7 +42,8 @@ on a real PR; the PR is named so the reviewer can read the case.
 Read the title and body, then the file list. Every file must serve the concern the title names.
 Files that serve a second concern (a new reader under a new action, a shared module under its
 first user, a lint under a feature) → **FAIL**, naming those files and the split. A PR that needs
-its own parts reviewed first is a stack: each part its own PR, "Depends on #N" at the top.
+its own parts reviewed first is a stack: each part its own PR against main, "Depends on #N" at
+the top.
 
 Case: #26 carried party-menu readers, a shared level-up module and the Rare Candy actions; the
 user had it split into #29 (readers), #30 (the shared `Level_up`) and #26 (candy, on top).

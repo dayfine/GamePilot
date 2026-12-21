@@ -10,7 +10,7 @@ open Frlg_readers
 module M = Menu_input
 module S = Frlg_rng.Sid_candidates
 
-type plan = { target_advances : int; candidates : int }
+type plan = { target_advances : int; candidates : int; record_ids : bool }
 
 type game_steps = {
   submit : Wire.command list -> unit;
@@ -114,6 +114,17 @@ let failure_code = function
 
 let ( let* ) = Result.bind
 let where = "sid_finder: "
+let record_ids_arg = "record_ids"
+
+let no_console =
+  "sid_finder: record_ids keeps the ids per console, and the run's console is \
+   not known: pass --console ID"
+
+let target_sid plan candidates =
+  List.find_map
+    (fun (c : S.candidate) ->
+      if c.advance = plan.target_advances then Some c.sid else None)
+    candidates
 
 let declared : Run_options.declared list =
   [
@@ -148,10 +159,13 @@ let decode ~options args =
     option_or_arg ~options ~default:S.default_candidates ~low:S.min_candidates
       ~high:S.max_candidates "candidates" args
   in
+  let* record_ids =
+    Json_field.bool_or ~where ~default:false record_ids_arg args
+  in
   let* () =
     Result.map_error (fun e -> where ^ e) (S.check_target target_advances)
   in
-  Ok { target_advances; candidates }
+  Ok { target_advances; candidates; record_ids }
 
 (* The game's steps. *)
 
@@ -231,18 +245,55 @@ let live_game_steps ~log =
     log;
   }
 
-let run_live ~log plan () =
+(* The TID and the target's SID kept as the console's ids, for the RNG
+   programs that follow on this save. *)
+let write_ids ~log ~console_id ~game plan tid candidates =
+  let* sid =
+    Option.to_result ~none:"no SID at the target" (target_sid plan candidates)
+  in
+  let* () = Trainer_ids.record ~console_id ~game ~tid ~sid in
+  Ok
+    (log
+       (Printf.sprintf "SID Finder: TID %d and SID %d kept for %s's %s." tid sid
+          console_id game))
+
+let record ~log ~console_id ~game plan = function
+  | Listed (tid, candidates) ->
+      Result.iter_error
+        (fun e -> M.fail ~repeats:true "sid_not_recorded" e)
+        (write_ids ~log ~console_id ~game plan tid candidates)
+  | No_black_screen | No_trainer_card | Tid_unread -> ()
+
+let run_live ~log ~console_id ~game plan () =
   let end_ = run (live_game_steps ~log) plan in
   Option.iter
     (fun code -> M.fail ~repeats:true code "SID Finder")
-    (failure_code end_)
+    (failure_code end_);
+  Option.iter (fun id -> record ~log ~console_id:id ~game plan end_) console_id
 
 let always_repeats (cause : Pokemon_engine.Failure.cause) =
   { cause with repeats = true }
 
-let sid_finder ~log ~options (_ : Pokemon_engine.Plan.event) args =
-  match decode ~options args with
-  | Error e -> Error (Pokemon_engine.Failure.cause ~repeats:true "bad_args" e)
-  | Ok plan -> Result.map_error always_repeats (M.run (run_live ~log plan))
+let cause code e = Pokemon_engine.Failure.cause ~repeats:true code e
 
-let handlers ~log ~options = [ ("sid_finder", sid_finder ~log ~options) ]
+(* Keeping the ids needs the console they belong to, known before a press. *)
+let recording_console ~console_id plan =
+  match (plan.record_ids, console_id) with
+  | false, _ -> Ok None
+  | true, Some id -> Ok (Some id)
+  | true, None -> Error no_console
+
+let checked ~options ~console_id args =
+  let* plan = decode ~options args |> Result.map_error (cause "bad_args") in
+  let* console_id =
+    recording_console ~console_id plan |> Result.map_error (cause "no_console")
+  in
+  Ok (plan, console_id)
+
+let sid_finder ~log ~options ~console_id (_ : Pokemon_engine.Plan.event) args =
+  let* plan, console_id = checked ~options ~console_id args in
+  let game = Wild_rng_plan.version_of_options options in
+  Result.map_error always_repeats (M.run (run_live ~log ~console_id ~game plan))
+
+let handlers ~log ~options ~console_id =
+  [ ("sid_finder", sid_finder ~log ~options ~console_id) ]
