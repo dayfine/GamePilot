@@ -8,12 +8,14 @@ open Scarce_verify
 
 let with_script body text =
   let path = Filename.temp_file "scarce_verify_" ".sh" in
-  Out_channel.with_open_text path (fun oc -> output_string oc text);
+  Out_channel.with_open_bin path (fun oc -> output_string oc text);
   let result = body path in
   Sys.remove path;
   result
 
-let ask ?(env = [||]) text =
+(* The test's own environment (so [sh] is found, on Windows too) and [extra]. *)
+let ask ?(extra = [||]) text =
+  let env = Array.append (Unix.environment ()) extra in
   with_script
     (fun path -> ask_script ~env path ~command:"gamepilot run" "console-a")
     text
@@ -38,7 +40,7 @@ let test_arguments_and_environment _ =
      exit 0\n"
   in
   assert_that
-    (ask ~env:[| "SCARCE_RUN_ID=launch-7" |] script)
+    (ask ~extra:[| "SCARCE_RUN_ID=launch-7" |] script)
     (equal_to Allowed)
 
 let test_missing_script_is_unasked _ =
