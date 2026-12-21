@@ -2,18 +2,9 @@
     console (.agents/rules/scarce-runs.md, "Any agent CLI: the check is at the
     resource"). A program run on a Switch console is the scarce run: an agent
     starts it through the gate (dev/scarce/console_run.sh), which gives the run
-    [SCARCE_RUN_ID]; the runner then asks
-    [sh dev/lib/scarce-run.sh verify --resource R] before it touches the
-    console. A person's run is not asked. Pure: the caller reads consoles.json,
-    the terminal and the environment, and asks the script.
-
-    Which flags make a run on a console, and the resource's name, are those of
-    dev/scarce/console_run.sh and of the hook's patterns in dev/scarce-run.conf:
-    [--console ID] that is not the emulator, [--consoles], [--serial],
-    [--capture], or [--backend switch] without [--replay]. It also sees the one
-    run the hook cannot: no backend flag on a machine whose consoles.json lists
-    one console, a Switch (Console_config.expand_console_flag gives the run that
-    console). *)
+    [SCARCE_RUN_ID], and the runner asks the gate's [verify] before it touches
+    the console. A person's run is not asked. Pure: the caller reads
+    consoles.json, the terminal and the environment, and asks the script. *)
 
 (** Whether a run asks the gate. *)
 type decision =
@@ -42,9 +33,6 @@ val human_env : string
 val decide :
   ?implicit_console:bool -> context -> string list -> (decision, string) result
 (** The decision for a run's flags as given, before Console_config's expansion.
-    [implicit_console] (default true) says the runner gives a run with no
-    backend flag the only configured console; a single plan (--plan) attaches to
-    a running daemon and does not. [Error] for an agent's run on a console whose
-    console cannot be told (devices no console has, or [--backend switch] with
-    several Switch consoles listed, or [--consoles] naming several), saying to
-    name it with [--console ID], as console_run.sh refuses it. *)
+    [implicit_console] (default true): a run with no backend flag gets the only
+    configured console ([--plan] does not). [Error], saying to name it with
+    [--console ID], for an agent's run whose console cannot be told. *)
