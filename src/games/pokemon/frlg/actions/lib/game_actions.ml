@@ -102,9 +102,9 @@ let read_for_deposit ctx identities =
       (List.map (fun (m : Room_policy.member) -> m.species) members);
   members
 
-let identified ctx identities =
+let identified ?(read = false) ctx identities =
   let members =
-    if Deposit_members.needs_read identities then
+    if read || Deposit_members.needs_read identities then
       Some (read_for_deposit ctx identities)
     else None
   in
@@ -175,6 +175,15 @@ let deposit_one ctx to_ (t : Pc_deposit_steps.target) =
   | Ok t -> ctx.party := after_deposit !(ctx.party) [ t ]
   | Error cause -> raise (Menu_input.Action_failed cause)
 
+(* MOVE POKéMON finds a member named by species by PKMN DATA, which may read
+   no egg ({!Party_to_box}): an egg goes by its slot, the last egg on the party
+   as read, as the PC's DEPOSIT picks it. *)
+let slot_targets ctx : R.deposit -> Pc_deposit_steps.target list = function
+  | Members [ s ] when s = Party_species.egg ->
+      identified ~read:true ctx
+        [ { species = Some s; slot = None; knows = [] } ]
+  | deposit -> deposited ctx deposit
+
 let deposit_to ctx targets to_ =
   match targets with
   | [ t ] -> deposit_one ctx to_ t
@@ -210,7 +219,8 @@ let body ctx (request : R.t) () =
   | Pc_deposit (deposit, None) -> pc_deposit ctx deposit
   | Pc_deposit (deposit, Some (Deposit_target.Box box)) ->
       pc_deposit ~box ctx deposit
-  | Pc_deposit (deposit, Some to_) -> deposit_to ctx (deposited ctx deposit) to_
+  | Pc_deposit (deposit, Some to_) ->
+      deposit_to ctx (slot_targets ctx deposit) to_
   | Pc_withdraw w -> (
       match Box_to_party.withdraw ~log w with
       | Ok species ->

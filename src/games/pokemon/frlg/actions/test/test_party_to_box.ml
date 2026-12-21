@@ -2,7 +2,8 @@
    panel, laid out as pret's HandleInput_* moves the hand: the target slot
    checked empty, the member found from the party's last slot, grabbed, the
    party hidden, and placed; an occupied slot refused before anything is held,
-   and one PKMN DATA missed refused by SHIFT with the member put back. *)
+   and one PKMN DATA missed refused by SHIFT with the member put back; an egg
+   by its slot stored though PKMN DATA reads it blank. *)
 
 open OUnit2
 open Matchers
@@ -26,9 +27,10 @@ type fake = {
   party : string option array;
   board : (int * int, string) Hashtbl.t;
   hidden : (int * int) list;  (** Occupied, but PKMN DATA does not read. *)
+  blank : string list;  (** Species PKMN DATA never reads. *)
 }
 
-let make ?(hidden = []) ~start_box ~party boxed =
+let make ?(hidden = []) ?(blank = []) ~start_box ~party boxed =
   let board = Hashtbl.create 32 in
   List.iter (fun (b, p, sp) -> Hashtbl.replace board (b, p) sp) boxed;
   let party = Array.init 6 (fun i -> List.nth_opt party i) in
@@ -41,6 +43,7 @@ let make ?(hidden = []) ~start_box ~party boxed =
     party;
     board;
     hidden;
+    blank;
   }
 
 let occupant st =
@@ -126,10 +129,13 @@ let press st = function
 
 (* While a member is held, PKMN DATA shows it (pret TrySetDisplayMonData). *)
 let read_species st () =
-  match (st.holding, st.area) with
-  | Some _, _ -> st.holding
-  | None, In_box p when List.mem (st.cur_box, p) st.hidden -> None
-  | None, _ -> occupant st
+  let shown =
+    match (st.holding, st.area) with
+    | Some _, _ -> st.holding
+    | None, In_box p when List.mem (st.cur_box, p) st.hidden -> None
+    | None, _ -> occupant st
+  in
+  Option.bind shown (fun s -> if List.mem s st.blank then None else Some s)
 
 let read_menu_row0 st () =
   let occupied =
@@ -226,6 +232,33 @@ let cases =
       let st = make ~start_box:1 ~party [] in
       fails "no_member" (run st (S.by_species "voltorb") target);
       assert_that st.closed (equal_to ~printer:flag true) );
+    ( "egg by slot, PKMN DATA blank (console B 12-21): stored" >:: fun _ ->
+      let party = [ "squirtle"; "ekans"; "egg"; "pidgey" ] in
+      let st = make ~blank:[ "egg" ] ~start_box:4 ~party [] in
+      (match run st (S.in_slot ~slot:3 "egg") target with
+      | Ok s -> assert_that s (equal_to ~printer:string_of_int 3)
+      | Error c -> assert_failure (Pokemon_engine.Failure.cause_to_string c));
+      assert_that
+        (Hashtbl.find_opt st.board (9, 13))
+        (equal_to ~printer:opt (Some "egg"));
+      assert_that (party_text st)
+        (equal_to ~printer:Fun.id "squirtle, ekans, pidgey");
+      assert_that st.closed (equal_to ~printer:flag true) );
+    ( "egg by slot, PKMN DATA reads EGG: stored" >:: fun _ ->
+      let party = [ "squirtle"; "egg" ] in
+      let st = make ~start_box:4 ~party [] in
+      ignore (run st (S.in_slot ~slot:2 "egg") target : (int, _) result);
+      assert_that
+        (Hashtbl.find_opt st.board (9, 13))
+        (equal_to ~printer:opt (Some "egg")) );
+    ( "egg by slot, the slot shows another species: refused" >:: fun _ ->
+      let st = make ~start_box:1 ~party [] in
+      fails "move_species_mismatch" (run st (S.in_slot ~slot:3 "egg") target);
+      assert_that st.holding (equal_to ~printer:opt None) );
+    ( "blank PKMN DATA on a slot named ekans: still refused" >:: fun _ ->
+      let st = make ~blank:[ "ekans" ] ~start_box:1 ~party [] in
+      fails "move_species_mismatch" (run st (S.in_slot ~slot:2 "ekans") target);
+      assert_that st.holding (equal_to ~printer:opt None) );
     ( "slot shows another species: refused before grabbing" >:: fun _ ->
       let st = make ~start_box:1 ~party [] in
       fails "move_species_mismatch" (run st (S.in_slot ~slot:3 "ekans") target);
