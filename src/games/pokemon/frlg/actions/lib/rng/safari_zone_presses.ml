@@ -33,10 +33,12 @@ let surf_water =
 
 let grass : Route.area -> spot = function
   | Center -> { map = center_map; tile = { x = 24; y = 27 }; facing = None }
-  | East -> { map = "SafariZone_East"; tile = { x = 30; y = 29 }; facing = None }
+  | East ->
+      { map = "SafariZone_East"; tile = { x = 30; y = 29 }; facing = None }
   | North ->
       { map = "SafariZone_North"; tile = { x = 30; y = 32 }; facing = None }
-  | West -> { map = "SafariZone_West"; tile = { x = 15; y = 27 }; facing = None }
+  | West ->
+      { map = "SafariZone_West"; tile = { x = 15; y = 27 }; facing = None }
 
 type step = { label : string; commands : Wire.command list; ms : int }
 type t = { area : Route.area; walk : step list }
@@ -56,16 +58,16 @@ let step_of_press label p =
 let entrance_presses =
   { button = Wire.Up; hold_ms = 600; release_ms = 400 }
   :: [
-      { button = Wire.A; hold_ms = 200; release_ms = 1300 };
-      { button = Wire.A; hold_ms = 200; release_ms = 1300 };
-      { button = Wire.A; hold_ms = 200; release_ms = 1300 };
-      { button = Wire.A; hold_ms = 200; release_ms = 1300 };
-      { button = Wire.A; hold_ms = 200; release_ms = 1300 };
-      { button = Wire.A; hold_ms = 200; release_ms = 3300 };
-      { button = Wire.A; hold_ms = 200; release_ms = 1300 };
-      { button = Wire.A; hold_ms = 200; release_ms = 1300 };
-      { button = Wire.A; hold_ms = 200; release_ms = 4800 };
-    ]
+       { button = Wire.A; hold_ms = 200; release_ms = 1300 };
+       { button = Wire.A; hold_ms = 200; release_ms = 1300 };
+       { button = Wire.A; hold_ms = 200; release_ms = 1300 };
+       { button = Wire.A; hold_ms = 200; release_ms = 1300 };
+       { button = Wire.A; hold_ms = 200; release_ms = 1300 };
+       { button = Wire.A; hold_ms = 200; release_ms = 3300 };
+       { button = Wire.A; hold_ms = 200; release_ms = 1300 };
+       { button = Wire.A; hold_ms = 200; release_ms = 1300 };
+       { button = Wire.A; hold_ms = 200; release_ms = 4800 };
+     ]
 
 let entrance =
   List.mapi
@@ -76,10 +78,10 @@ let entrance =
 let surf =
   List.map (step_of_press "surf A")
     [
-        { button = Wire.A; hold_ms = 200; release_ms = 1300 };
-        { button = Wire.A; hold_ms = 200; release_ms = 1300 };
-        { button = Wire.A; hold_ms = 200; release_ms = 3300 };
-      ]
+      { button = Wire.A; hold_ms = 200; release_ms = 1300 };
+      { button = Wire.A; hold_ms = 200; release_ms = 1300 };
+      { button = Wire.A; hold_ms = 200; release_ms = 3300 };
+    ]
 
 (* After a hold, the fork's gap: the last step finishes (half a tile walking)
    and the player stands still before the next press. *)
@@ -122,7 +124,11 @@ let hold_step w (leg : _ Grid_planning.Leg.t) (spec : Grid_walker.Leg_spec.t)
   }
 
 let turn_step d =
-  { label = "face " ^ Direction.name d; commands = Legs.turn_tap d; ms = Legs.turn_ms }
+  {
+    label = "face " ^ Direction.name d;
+    commands = Legs.turn_tap d;
+    ms = Legs.turn_ms;
+  }
 
 let step_of w ~facing (leg : _ Grid_planning.Leg.t) =
   match Legs.move_of w Legs.Walking ~facing leg with
