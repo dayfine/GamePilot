@@ -30,6 +30,10 @@ type plan = {
   attempts : int;  (** Maximum reset attempts (1..99, default 1). *)
   max_rare_candies : int;
       (** Rare Candies a Switch miss may use ({!Calibration_candies}). *)
+  min_seed_ms : int;
+      (** Seeds timed before this (table ms, default 0) are not targeted: on
+          LeafGreen on the Switch a title A before about 31.5 s brings the load
+          menu up late, and the CONTINUE A after the title's hold is lost. *)
 }
 (** Decoded arguments for one ["gift_rng"] action. *)
 
@@ -89,8 +93,8 @@ val target :
   ?csf_offset:float -> plan -> (Frlg_rng.Gift_target.t, string) result
 (** Reads the seed table and searches for the soonest shiny Method 1 gift target
     in [plan.min_advance .. plan.max_advance], timed with {!Gift_dialog.timing}
-    of [plan.dialog], with [csf_offset] as {!Wild_rng_plan.calibrated_model}
-    takes it (default: the parity one). *)
+    of [plan.dialog], with [csf_offset] as {!Frame_model_calibration} takes it
+    (default: the parity one). *)
 
 val dialog_presses :
   dialog:Gift_dialog.t ->

@@ -1,0 +1,111 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "45-leave-navel-rock",
+    "title": "From in front of Lugia's spot back to Navel Rock's harbor, the Seagallop to Vermilion, Ho-Oh and Lugia stored, healed, outside the Center",
+    "start": {
+      "map": "NavelRock_Base",
+      "tiles": [
+        [10, 16]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_navel_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "NavelRock_Harbor",
+            "tiles": [
+              [8, 5]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "Back up the Base Path, through the Fork and out to the harbor, facing the sailor at (8, 6)."
+      },
+      {
+        "id": "sail_vermilion",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ]
+        },
+        "why": "The Navel Rock sailor lists VERMILION, EXIT (NavelRock_Harbor_EventScript_Sailor, MULTICHOICE_SEAGALLOP_VERMILION): row 0. The ferry lands on Vermilion's pier at (23, 32) (sSeagallopSpawnLocations), outdoors in Kanto where Fly works."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_center_pc"
+          }
+        },
+        "why": "Up the pier into Vermilion's Pokemon Center, below its PC."
+      },
+      {
+        "id": "deposit_ho_oh",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": ["ho-oh"],
+          "to": "living_dex"
+        },
+        "why": "Navel Rock has no PC, so both catches rode home in the party: Ho-Oh to its living-dex slot when that is empty (else the first box with room)."
+      },
+      {
+        "id": "deposit_lugia",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": ["lugia"],
+          "to": "living_dex"
+        },
+        "why": "Navel Rock has no PC, so both catches rode home in the party: Lugia to its living-dex slot when that is empty (else the first box with room)."
+      },
+      {
+        "id": "to_nurse",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_nurse"
+          }
+        },
+        "why": "Walk to Vermilion's Pokemon Center nurse."
+      },
+      {
+        "id": "heal",
+        "kind": "heal"
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_center_outside"
+          }
+        },
+        "why": "Step outdoors where the next checkpoint starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where 44-lugia leaves the player. Ends outside Vermilion's Pokemon Center with Ho-Oh and Lugia in the PC and the party healed, saved."
+  }
+}

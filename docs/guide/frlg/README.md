@@ -6,7 +6,7 @@ Programs for Pokémon FireRed and LeafGreen on mGBA and the Switch (NSO GBA app)
 <!-- generated:programs frlg -->
 | Program | Id | Runs on | What it does |
 |---|---|---|---|
-| [AutoStory](autostory.md) | `frlg.autostory` | mGBA | Plays the story from a new game to Lavender Town. |
+| [AutoStory](autostory.md) | `frlg.autostory` | mGBA, the Switch | Plays the story from a new game to Lavender Town. |
 | [Sevii Story](sevii_story.md) | `frlg.sevii_story` | mGBA, the Switch | Plays the Sevii Islands story after the Cinnabar Gym. |
 | [Mail Glitch](mail_glitch.md) | `frlg.mail_glitch` | mGBA, the Switch | Turns on the Mail Glitch against Lea & Jed on Route 16 and copies one item with it. |
 | [ACE Setup](ace_setup.md) | `frlg.ace_setup` | mGBA | Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box 3 slot 1. |
@@ -15,6 +15,7 @@ Programs for Pokémon FireRed and LeafGreen on mGBA and the Switch (NSO GBA app)
 | [Team Training](team_training.md) | `frlg.team_training` | mGBA, the Switch | Copies Rare Candies with the Mail Glitch to level the team. |
 | [Catcher Prep](catcher_prep.md) | `frlg.catcher_prep` | mGBA, the Switch | Catches Paras and levels it into a Spore Parasect for wild hunts. |
 | [Dex Collection](dex_collection.md) | `frlg.dex_collection` | mGBA, the Switch | Catches Pokemon the Pokedex lacks, toward the National Pokedex. |
+| [Legendaries](legendaries.md) | `frlg.legendaries` | mGBA, the Switch | Walks to each legendary (Articuno, Moltres, Mewtwo, Ho-Oh, Lugia, Deoxys) and catches it shiny. |
 | [Dex Evolutions](dex_evolutions.md) | `frlg.dex_evolutions` | mGBA, the Switch | Evolves a party Pokemon with Rare Candies or an evolution stone. |
 | [Living Dex](living_dex.md) | `frlg.living_dex` | mGBA, the Switch | Organizes boxed shinies into Boxes 8-12 and extras into Boxes 1-2. |
 | [Wild RNG](wild_rng.md) | `frlg.wild_rng` | mGBA | Catches a chosen shiny wild Pokemon by timing the game's random numbers. |

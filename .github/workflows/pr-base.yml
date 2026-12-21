@@ -1,0 +1,26 @@
+# harness: project
+# Every PR targets main (.agents/rules/operating-rules.md, "Every PR targets main"). A PR opened
+# on another base, or moved to one, is moved back to main with a comment: a PR merged into
+# another PR's branch never reaches main once that branch is force-pushed (#1882).
+name: PR base
+on:
+  pull_request:
+    types: [opened, reopened, edited, ready_for_review]
+permissions:
+  pull-requests: write
+jobs:
+  base-main:
+    if: github.event.pull_request.base.ref != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Move the PR to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          gh api -X PATCH "repos/$REPO/pulls/$PR" -f base=main >/dev/null
+          gh pr comment "$PR" --repo "$REPO" --body "Moved from \`$BASE\` to \`main\`: every PR targets main (operating-rules, \"Every PR targets main\"). Work that needs an open PR says \"Depends on #N\" and waits for it to merge."
+          echo "::warning::PR #$PR moved from $BASE to main"
+          { echo "### PR base"; echo; echo "Moved from \`$BASE\` to \`main\`."; } >>"$GITHUB_STEP_SUMMARY"

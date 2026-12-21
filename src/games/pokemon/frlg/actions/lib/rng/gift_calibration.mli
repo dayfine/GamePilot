@@ -17,8 +17,8 @@ val start :
   t
 (** The window the console kept ({!Rng_miss_calibration.carried_calibrator};
     empty without [persistence]) at the plan's offsets; the CSF offset the saved
-    one, else [ingame_offset]'s parity ({!Wild_rng_plan.parity_csf_offset}; 0
-    for an unknown [frame_model]). *)
+    one, else [ingame_offset]'s parity ({!Frame_model_calibration}; 0 for an
+    unknown [frame_model]). *)
 
 val boot_offset_ms : t -> int
 (** The calibrated boot offset in ms. *)

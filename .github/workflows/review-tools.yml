@@ -31,6 +31,12 @@ on:
       - "dev/home_dex/**"
       - "dev/worktree/**"
       - "dev/sv_team_move/**"
+      - "dev/scarce/**"
+      - "dev/scarce-run.conf"
+      - "dev/lib/scarce-run.sh"
+      - "dev/lib/scarce-run-hook.sh"
+      - "dev/lib/brief-check.sh"
+      - ".claude/settings.json"
       - ".github/workflows/review-tools.yml"
 jobs:
   review-tools:
@@ -63,6 +69,11 @@ jobs:
         run: sh dev/worktree/test_link_submodules.sh
       - name: Test the SV team move chain (dev/sv_team_move/)
         run: sh dev/sv_team_move/test_move_team_between_games.sh
+      - name: Test the scarce-run gate for console runs (dev/scarce/, dev/scarce-run.conf)
+        run: |
+          sh dev/scarce/test_raw_run_patterns.sh
+          sh dev/scarce/test_console_run.sh
+          python3 -m unittest dev/scarce/test_console_run_trials.py
       - name: Test the SV map tools (dev/maps/)
         run: |
           python3 -m pip install --quiet numpy opencv-python-headless

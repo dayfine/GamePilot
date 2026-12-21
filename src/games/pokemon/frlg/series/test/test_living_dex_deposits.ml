@@ -216,24 +216,6 @@ let suite =
            holds (Some "ditto") None F.Filled (row t box pos);
            assert_that (List.length borrowed)
              (equal_to ~printer:string_of_int 0) );
-         ( "living_dex_if_free whose slot is held: its next stage's slot"
-         >:: fun _ ->
-           let t, _ =
-             after_pass [ catch; deposit "larvitar" {|"living_dex_if_free"|} ]
-           in
-           let box, pos = slot_of "pupitar" in
-           let r = row t box pos in
-           assert_that r.there (equal_to ~printer:show_opt (Some "larvitar"));
-           assert_that r.status (equal_to ~printer:show_status Other);
-           stale_is false t );
-         ( "living_dex_if_free in a stale file is not known" >:: fun _ ->
-           let t, _ =
-             after_pass ~stale:true
-               [ catch; deposit "ekans" {|"living_dex_if_free"|} ]
-           in
-           let box, pos = slot_of "ekans" in
-           holds None None F.Empty (row t box pos);
-           stale_is true t );
          ( "a stale file still records a deposit to a known slot" >:: fun _ ->
            let t, _ =
              after_pass ~stale:true

@@ -38,15 +38,32 @@ let route_of_options ~plan_dir options =
 let route_of_pairs ~plan_dir pairs =
   route_of_lookup ~plan_dir (fun k -> List.assoc_opt k pairs)
 
-let load_plan ?route ~plan_dir id =
+(* Species names for a withdrawal's living-dex slot, loaded only when an
+   egg_rng plan looks one up. *)
+let species_names =
+  lazy
+    (Result.map Frlg_text.Species_names.load
+       (Repo_io.Repo_files.require Frlg_text.Data_files.species_names_eng))
+
+let living_dex_slot species =
+  let* names = Lazy.force species_names in
+  Frlg_checkpoints.Egg_parent_plan.living_dex_slot names species
+
+let load_plan ?route ?(options = Run_options.none) ~plan_dir id =
+  let path = plan_file_for ~route ~plan_dir id in
+  let* json = Repo_io.Json_file.read path in
+  let* json =
+    Frlg_checkpoints.Egg_parent_plan.rewrite ~options ~slot_of:living_dex_slot
+      json
+  in
   let* plan =
-    Frlg_checkpoints.Plan_file.load (plan_file_for ~route ~plan_dir id)
+    Frlg_checkpoints.Plan_file.decode ~source:(Filename.basename path) json
   in
   let* () = Frlg_checkpoints.Checkpoint_run.check_plan plan in
   Ok plan
 
 (* What the checkpoint before [id] promised: its postconditions. *)
-let promised_before ?route ~plan_dir id =
+let promised_before ?route ?options ~plan_dir id =
   let* ids = checkpoint_ids_for ~route plan_dir in
   match previous ids id with
   | None -> Ok None
@@ -54,7 +71,7 @@ let promised_before ?route ~plan_dir id =
       Result.map
         (fun (plan : Plan.t) ->
           Some (Postconditions.stated plan.postconditions))
-        (load_plan ?route ~plan_dir p)
+        (load_plan ?route ?options ~plan_dir p)
 
 let first_start_promise ~party before =
   if party = "" then before

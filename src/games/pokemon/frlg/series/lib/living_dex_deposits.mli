@@ -9,9 +9,6 @@
 (** Where a deposit went, as the living dex file tells. *)
 type placed =
   | Into of Frlg_actions.Living_dex_plan.slot  (** This slot. *)
-  | Outside
-      (** No living-dex slot: every [living_dex_if_free] choice was held, so the
-          PC chose the box. *)
   | Unknown of string  (** Why the file cannot tell. *)
 
 val fill :
@@ -26,19 +23,13 @@ val fill :
     living dex changes nothing. *)
 
 val place :
-  Frlg_text.Species_names.t ->
-  Frlg_actions.Living_dex_evolutions.t ->
-  Living_dex_file.t ->
-  Frlg_checkpoints.Box_deposits.deposit ->
-  placed
-(** Where the deposit went: its named slot or its species' living-dex slot; for
-    [living_dex_if_free], the first of its choices the file shows empty, known
-    only while the file is not stale. *)
+  Frlg_text.Species_names.t -> Frlg_checkpoints.Box_deposits.deposit -> placed
+(** Where the deposit went: its named slot, its species' living-dex slot or its
+    stage's ({!Frlg_actions.Deposit_target.choice}). *)
 
 val apply :
   ?trades:(string * string) list ->
   Frlg_text.Species_names.t ->
-  Frlg_actions.Living_dex_evolutions.t ->
   Frlg_checkpoints.Box_deposits.deposit list ->
   Living_dex_file.t ->
   Living_dex_file.t * string list

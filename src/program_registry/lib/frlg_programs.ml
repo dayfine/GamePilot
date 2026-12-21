@@ -7,6 +7,14 @@ let fire_red_tile : Switch.Home_screen.tile_color =
   let full = 255 and green_to = 170 and blue_to = 100 in
   { min = (red_from, green_from, 0); max = (full, green_to, blue_to) }
 
+(* LeafGreen's tile: its green background and Venusaur, 0.26 of the art with
+   the "playing" badge over it and 0.32 without (the reader wants 0.2);
+   FireRed's, Scarlet's and Violet's 0.05 at most. *)
+let leaf_green_tile : Switch.Home_screen.tile_color =
+  let red_from = 60 and green_from = 170 in
+  let red_to = 230 and full = 255 and blue_to = 130 in
+  { min = (red_from, green_from, 0); max = (red_to, full, blue_to) }
+
 (* Each icon is 82x82 frame pixels of the 90 px icon at (90, 30) on its
    "Delete Save Data for <user>" page, 4 px in. No FireRed page was captured:
    firered's is the game list's 135 px icon (game-list-za-first.png, at (157,
@@ -26,6 +34,7 @@ let game =
           title = "FireRed";
           home_tile = fire_red_tile;
           lab_panel = "PokemonFRLG:AutoStory";
+          game_tiles = [ ("leafgreen", leaf_green_tile) ];
         };
   }
 
@@ -57,9 +66,6 @@ let sevii_story =
     ~dir:"sevii_story" ~backends:[ Mgba; Switch ]
     ~options:[ sweeper_option; fly_slot_option ]
     ()
-
-(* The fork's FRLG AutoStory (its StoryData plans). *)
-let autostory = Frlg_autostory_options.program program ~fly_slot:fly_slot_option
 
 let mail_glitch_options : Run_options.declared list =
   [
@@ -185,6 +191,11 @@ let trainer_id_options : Run_options.declared list =
       "your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json)";
   ]
 
+(* The fork's FRLG AutoStory (its StoryData plans). *)
+let autostory =
+  Frlg_autostory_options.program program ~fly_slot:fly_slot_option
+    ~trainer_ids:trainer_id_options
+
 let catch_balls = [ "poke-ball"; "great-ball"; "ultra-ball"; "luxury-ball" ]
 
 let dex_collection_options : Run_options.declared list =
@@ -240,7 +251,15 @@ let dex_collection_options : Run_options.declared list =
         Evolve_catch.stage_declared;
         Calibration_candies.declared;
       ]
-  @ trainer_id_options @ [ fly_slot_option ]
+  @ trainer_id_options
+  @ [
+      fly_slot_option;
+      opt "battler" Text
+        "party member (species slug) that fights trainer battles on walks, \
+         switched in on each battle's first turn so the lead stays in front \
+         for wild catches; withdraw_battler withdraws it (default: the lead \
+         fights)";
+    ]
 
 let dex_collection =
   program ~id:"frlg.dex_collection" ~name:"Dex Collection"
@@ -248,6 +267,17 @@ let dex_collection =
     ~description:
       "Catches Pokemon the Pokedex lacks, toward the National Pokedex."
     ~dir:"dex_collection" ~backends:[ Mgba; Switch ]
+    ~options:dex_collection_options ()
+
+(* The legendary and event-island chains, moved out of dex_collection's catch
+   list (docs/design/frlg/FRLG-Dex-Plans-Audit.md): the same catch options,
+   as their catch plans are dex_collection's. *)
+let legendaries =
+  program ~id:"frlg.legendaries" ~name:"Legendaries" ~category:Dex_collection
+    ~description:
+      "Walks to each legendary (Articuno, Moltres, Mewtwo, Ho-Oh, Lugia, \
+       Deoxys) and catches it shiny."
+    ~dir:"legendaries" ~backends:[ Mgba; Switch ]
     ~options:dex_collection_options ()
 
 let wild_rng =
@@ -309,6 +339,7 @@ let all =
     team_training;
     catcher_prep;
     dex_collection;
+    legendaries;
     dex_evolutions;
     Frlg_living_dex_options.program program;
     wild_rng;
