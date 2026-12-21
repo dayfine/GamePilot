@@ -17,7 +17,8 @@ let press_text = function
         hold_ms cooldown_ms
   | Wire.Wait { wait_ms } -> Printf.sprintf "wait %d" wait_ms
 
-let plan : Sid_finder.plan = { target_advances = 3001; candidates = 5 }
+let plan : Sid_finder.plan =
+  { target_advances = 3001; candidates = 5; record_ids = false }
 
 (* Fake steps: the card shows on try [card_on] (never when 0); [tid] read. *)
 let fake ~black ~card_on ~tid =
@@ -162,5 +163,44 @@ let decode_tests =
         (is_target 5001) );
   ]
 
+let record_ids args =
+  Result.map (fun (p : Sid_finder.plan) -> p.record_ids) (decoded [] args)
+
+let is_flag b =
+  equal_to
+    ~printer:(function Ok b -> string_of_bool b | Error e -> "Error " ^ e)
+    (Ok b)
+
+let sid_at n =
+  Option.fold ~none:"-" ~some:string_of_int
+    (Sid_finder.target_sid
+       { plan with target_advances = n }
+       (Frlg_rng.Sid_candidates.candidates ~tid:15287 ~target_advances:n
+          ~count:5))
+
+let expected_sid n =
+  let centre =
+    List.find
+      (fun (c : Frlg_rng.Sid_candidates.candidate) -> c.advance = n)
+      (Frlg_rng.Sid_candidates.candidates ~tid:15287 ~target_advances:n ~count:1)
+  in
+  string_of_int centre.sid
+
+let record_tests =
+  [
+    ( "record_ids: off unless the plan asks" >:: fun _ ->
+      assert_that (record_ids []) (is_flag false) );
+    ( "record_ids: the plan's arg" >:: fun _ ->
+      assert_that (record_ids [ ("record_ids", `Bool true) ]) (is_flag true) );
+    ( "the kept SID is the target advance's, of the five listed" >:: fun _ ->
+      assert_that (sid_at 3001) (equal_to ~printer:Fun.id (expected_sid 3001))
+    );
+    ( "no SID kept when the target is not listed" >:: fun _ ->
+      assert_that
+        (Option.is_none (Sid_finder.target_sid plan []))
+        (equal_to ~printer:string_of_bool true) );
+  ]
+
 let () =
-  run_test_tt_main ("sid_finder" >::: press_tests @ run_tests @ decode_tests)
+  run_test_tt_main
+    ("sid_finder" >::: press_tests @ run_tests @ decode_tests @ record_tests)

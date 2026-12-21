@@ -623,22 +623,6 @@ below_agathas_door: ok, on PokemonLeague_AgathasRoom (6, 3) north
 == autostory/plans/20.05-league-lance.plan.json
 before_lance: ok, on PokemonLeague_LancesRoom (6, 9) north
 below_champions_door: ok, on PokemonLeague_LancesRoom (6, 6) north
-== birth_island/plans/00-to-birth-island.plan.json
-off_aide_row: ok, on VermilionCity (15, 8) south
-east_on_row_8: ok, on VermilionCity (24, 8) east
-to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
-to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
-== birth_island/plans/01-triangle-puzzle.plan.json
-to_triangle_0: ok, on BirthIsland_Exterior (15, 13) north
-to_triangle_1: ok, on BirthIsland_Exterior (11, 13) south
-to_triangle_2: ok, on BirthIsland_Exterior (15, 9) north
-to_triangle_3: ok, on BirthIsland_Exterior (19, 13) south
-to_triangle_4: ok, on BirthIsland_Exterior (13, 11) west
-to_triangle_5: ok, on BirthIsland_Exterior (17, 11) east
-to_triangle_6: ok, on BirthIsland_Exterior (15, 13) south
-to_triangle_7: ok, on BirthIsland_Exterior (12, 14) west
-to_triangle_8: ok, on BirthIsland_Exterior (18, 14) east
-to_triangle_9: ok, on BirthIsland_Exterior (15, 14) south
 == catcher_prep/plans/01-catch-paras.plan.json
 to_mt_moon_b1f_paras: ok, on MtMoon_B1F (42, 22) east
 heal_route4.walk: not walked: no start pose: catch_paras (capture) declares no single-tile end
@@ -839,42 +823,6 @@ horsea.to_shore: ok, on VermilionCity (15, 11) south
 horsea.to_pc: not walked: no start pose: horsea.catch (wild_rng) declares no single-tile end
 horsea.to_nurse: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
 horsea.outside: ok, on VermilionCity (15, 7) south
-== dex_collection/plans/26-seafoam-west-entrance.plan.json
-heal_fuchsia.walk: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
-to_beach: ok (no trainer on the sim), on Route19 (16, 8) south
-to_plateau: ok (no trainer on the sim), on Route20 (77, 6) west
-into_cave: ok, on SeafoamIslands_1F (6, 21) north
-== dex_collection/plans/27-seafoam-1f-boulders.plan.json
-to_first_boulder: ok, on SeafoamIslands_1F (23, 12) west
-below_first: ok, on SeafoamIslands_1F (21, 13) north
-to_west_cave_top: ok, on SeafoamIslands_1F (9, 3) north
-to_second_boulder: ok, on SeafoamIslands_1F (33, 9) west
-below_second: ok, on SeafoamIslands_1F (30, 10) north
-drop_to_b1f: ok, on SeafoamIslands_B1F (29, 8) south
-== dex_collection/plans/28-seafoam-b1f-boulders.plan.json
-to_east_boulder: ok, on SeafoamIslands_B1F (31, 8) west
-up_to_1f: ok, on SeafoamIslands_1F (21, 9) north
-to_west_boulder: ok, on SeafoamIslands_B1F (21, 8) east
-drop_to_b2f: ok, on SeafoamIslands_B2F (22, 7) south
-== dex_collection/plans/29-seafoam-b2f-boulders.plan.json
-to_west_boulder: ok, on SeafoamIslands_B2F (21, 8) east
-up_to_b1f_ledge: ok, on SeafoamIslands_B1F (3, 4) west
-down_b1f_west_side: ok, on SeafoamIslands_B1F (3, 12) south
-to_b1f_stairs: ok, on SeafoamIslands_B1F (8, 12) east
-up_to_1f: ok, on SeafoamIslands_1F (30, 9) north
-to_east_boulder: ok, on SeafoamIslands_B2F (31, 8) west
-drop_to_b3f: ok, on SeafoamIslands_B3F (24, 9) south
-== dex_collection/plans/30-seafoam-b3f-boulders.plan.json
-up_the_middle: ok, on SeafoamIslands_B3F (17, 7) west
-above_west_boulder: ok, on SeafoamIslands_B3F (6, 16) south
-below_east_boulder: ok, on SeafoamIslands_B3F (13, 17) north
-above_middle_boulder: ok, on SeafoamIslands_B3F (12, 15) south
-east_of_middle_boulder: ok, on SeafoamIslands_B3F (13, 17) west
-east_of_other_boulder: ok, on SeafoamIslands_B3F (10, 16) west
-face_middle_boulder: ok, on SeafoamIslands_B3F (9, 16) south
-drop_to_b4f: ok, on SeafoamIslands_B4F (9, 17) south
-== dex_collection/plans/31-seafoam-articuno-front.plan.json
-to_articuno: ok, on SeafoamIslands_B4F (9, 3) north
 == dex_collection/plans/33-pidgey.plan.json
 pidgey.to_spot: ok (no trainer on the sim), on Route1 (16, 6) south
 pidgey.to_pc: not walked: no start pose: pidgey.catch (wild_rng) declares no single-tile end
@@ -987,6 +935,8 @@ ditto.to_pc: not walked: no start pose: ditto.catch (wild_rng) declares no singl
 ditto.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
 ditto.outside: ok, on FuchsiaCity (25, 32) south
 == dex_collection/plans/55-porygon.plan.json
+to_coins_clerk: ok, on CeladonCity_GameCorner (6, 4) north
+out_of_game_corner: ok, on CeladonCity (39, 21) south
 porygon.to_counter: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
 porygon.to_pc: not walked: no start pose: porygon.claim (gift_rng) declares no single-tile end
 porygon.outside: ok, on CeladonCity (39, 21) south
@@ -1067,25 +1017,6 @@ krabby.to_shore: ok, on PalletTown (8, 16) south
 krabby.to_pc: not walked: no start pose: krabby.catch (wild_rng) declares no single-tile end
 krabby.to_nurse: ok, on ViridianCity_PokemonCenter_1F (7, 4) north
 krabby.outside: ok, on ViridianCity (26, 27) south
-== dex_collection/plans/72-to-mt-ember.plan.json
-to_vermilion_sailor: ok, on VermilionCity (24, 32) south
-to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
-to_kindle_mid_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (9, 123) north
-to_kindle_joggers_gap: ok (no trainer on the sim), on OneIsland_KindleRoad (13, 66) north
-through_joggers_gap: ok (no trainer on the sim), on OneIsland_KindleRoad (13, 61) north
-to_kindle_north_shore: ok (no trainer on the sim), on OneIsland_KindleRoad (11, 52) north
-to_kindle_north_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (11, 19) north
-into_mt_ember: ok, on MtEmber_Exterior (28, 48) north
-== dex_collection/plans/73-mt-ember-moltres-front.plan.json
-to_exterior_boulder_1: ok, on MtEmber_Exterior (23, 45) west
-to_exterior_boulder_2: ok, on MtEmber_Exterior (18, 46) west
-to_jocelyn_stairs: ok (no trainer on the sim), on MtEmber_Exterior (25, 40) north
-to_summit_path: ok (no trainer on the sim), on MtEmber_SummitPath_1F (2, 14) north
-to_summit_path_2f: ok, on MtEmber_SummitPath_2F (8, 38) north
-to_summit_boulder_1: ok (no trainer on the sim), on MtEmber_Summit (10, 13) north
-to_summit_boulder_3: ok, on MtEmber_Summit (9, 11) west
-to_summit_boulder_4_west: ok, on MtEmber_Summit (7, 9) east
-to_moltres: ok, on MtEmber_Summit (9, 7) north
 == dex_collection/plans/78-natu.plan.json
 natu.off_aide_row: ok, on VermilionCity (15, 8) south
 natu.east_on_row_8: ok, on VermilionCity (24, 8) east
@@ -1330,6 +1261,90 @@ below_amber_scientist: ok, on PewterCity_Museum_1F (21, 4) north
 out_back_door: ok, on PewterCity (25, 5) south
 == gift_rng/plans/00b-to-cinnabar-lab-mat.plan.json
 below_lab_door: ok, on CinnabarIsland (8, 10) north
+== legendaries/plans/10-seafoam-west-entrance.plan.json
+heal_fuchsia.walk: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
+to_beach: ok (no trainer on the sim), on Route19 (16, 8) south
+to_plateau: ok (no trainer on the sim), on Route20 (77, 6) west
+into_cave: ok, on SeafoamIslands_1F (6, 21) north
+== legendaries/plans/11-seafoam-1f-boulders.plan.json
+to_first_boulder: ok, on SeafoamIslands_1F (23, 12) west
+below_first: ok, on SeafoamIslands_1F (21, 13) north
+to_west_cave_top: ok, on SeafoamIslands_1F (9, 3) north
+to_second_boulder: ok, on SeafoamIslands_1F (33, 9) west
+below_second: ok, on SeafoamIslands_1F (30, 10) north
+drop_to_b1f: ok, on SeafoamIslands_B1F (29, 8) south
+== legendaries/plans/12-seafoam-b1f-boulders.plan.json
+to_east_boulder: ok, on SeafoamIslands_B1F (31, 8) west
+up_to_1f: ok, on SeafoamIslands_1F (21, 9) north
+to_west_boulder: ok, on SeafoamIslands_B1F (21, 8) east
+drop_to_b2f: ok, on SeafoamIslands_B2F (22, 7) south
+== legendaries/plans/13-seafoam-b2f-boulders.plan.json
+to_west_boulder: ok, on SeafoamIslands_B2F (21, 8) east
+up_to_b1f_ledge: ok, on SeafoamIslands_B1F (3, 4) west
+down_b1f_west_side: ok, on SeafoamIslands_B1F (3, 12) south
+to_b1f_stairs: ok, on SeafoamIslands_B1F (8, 12) east
+up_to_1f: ok, on SeafoamIslands_1F (30, 9) north
+to_east_boulder: ok, on SeafoamIslands_B2F (31, 8) west
+drop_to_b3f: ok, on SeafoamIslands_B3F (24, 9) south
+== legendaries/plans/14-seafoam-b3f-boulders.plan.json
+up_the_middle: ok, on SeafoamIslands_B3F (17, 7) west
+above_west_boulder: ok, on SeafoamIslands_B3F (6, 16) south
+below_east_boulder: ok, on SeafoamIslands_B3F (13, 17) north
+above_middle_boulder: ok, on SeafoamIslands_B3F (12, 15) south
+east_of_middle_boulder: ok, on SeafoamIslands_B3F (13, 17) west
+east_of_other_boulder: ok, on SeafoamIslands_B3F (10, 16) west
+face_middle_boulder: ok, on SeafoamIslands_B3F (9, 16) south
+drop_to_b4f: ok, on SeafoamIslands_B4F (9, 17) south
+== legendaries/plans/15-seafoam-articuno-front.plan.json
+to_articuno: ok, on SeafoamIslands_B4F (9, 3) north
+== legendaries/plans/20-to-mt-ember.plan.json
+to_vermilion_sailor: ok, on VermilionCity (24, 32) south
+to_kindle_south_shore: ok, on OneIsland_KindleRoad (3, 132) east
+to_kindle_mid_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (9, 123) north
+to_kindle_joggers_gap: ok (no trainer on the sim), on OneIsland_KindleRoad (13, 66) north
+through_joggers_gap: ok (no trainer on the sim), on OneIsland_KindleRoad (13, 61) north
+to_kindle_north_shore: ok (no trainer on the sim), on OneIsland_KindleRoad (11, 52) north
+to_kindle_north_landing: ok (no trainer on the sim), on OneIsland_KindleRoad (11, 19) north
+into_mt_ember: ok, on MtEmber_Exterior (28, 48) north
+== legendaries/plans/21-mt-ember-moltres-front.plan.json
+to_exterior_boulder_1: ok, on MtEmber_Exterior (23, 45) west
+to_exterior_boulder_2: ok, on MtEmber_Exterior (18, 46) west
+to_jocelyn_stairs: ok (no trainer on the sim), on MtEmber_Exterior (25, 40) north
+to_summit_path: ok (no trainer on the sim), on MtEmber_SummitPath_1F (2, 14) north
+to_summit_path_2f: ok, on MtEmber_SummitPath_2F (8, 38) north
+to_summit_boulder_1: ok (no trainer on the sim), on MtEmber_Summit (10, 13) north
+to_summit_boulder_3: ok, on MtEmber_Summit (9, 11) west
+to_summit_boulder_4_west: ok, on MtEmber_Summit (7, 9) east
+to_moltres: ok, on MtEmber_Summit (9, 7) north
+== legendaries/plans/40-to-navel-rock.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
+to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+== legendaries/plans/41-ho-oh-front.plan.json
+to_ho_oh_step: ok, on NavelRock_Summit (9, 13) north
+== legendaries/plans/43-lugia-front.plan.json
+to_lugia_base: ok, on NavelRock_Base (10, 16) north
+== legendaries/plans/45-leave-navel-rock.plan.json
+to_navel_sailor: ok, on NavelRock_Harbor (8, 5) south
+== legendaries/plans/46-restock.plan.json
+to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
+out_of_center: ok, on IndigoPlateau_Exterior (11, 7) south
+== legendaries/plans/50-to-birth-island.plan.json
+off_aide_row: ok, on VermilionCity (15, 8) south
+east_on_row_8: ok, on VermilionCity (24, 8) east
+to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+to_birth_island_exterior: ok, on BirthIsland_Exterior (15, 24) north
+== legendaries/plans/51-triangle-puzzle.plan.json
+to_triangle_0: ok, on BirthIsland_Exterior (15, 13) north
+to_triangle_1: ok, on BirthIsland_Exterior (11, 13) south
+to_triangle_2: ok, on BirthIsland_Exterior (15, 9) north
+to_triangle_3: ok, on BirthIsland_Exterior (19, 13) south
+to_triangle_4: ok, on BirthIsland_Exterior (13, 11) west
+to_triangle_5: ok, on BirthIsland_Exterior (17, 11) east
+to_triangle_6: ok, on BirthIsland_Exterior (15, 13) south
+to_triangle_7: ok, on BirthIsland_Exterior (12, 14) west
+to_triangle_8: ok, on BirthIsland_Exterior (18, 14) east
+to_triangle_9: ok, on BirthIsland_Exterior (15, 14) south
 == mail_glitch/plans/01-celadon-setup.plan.json
 to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
@@ -1375,19 +1390,6 @@ to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
 to_4f_clerk.walk: ok, on CeladonCity_DepartmentStore_4F (3, 11) south
 to_1f_save_spot: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
 out_of_dept_store: not walked: no start pose: duplicate_item (duplicate_item) declares no single-tile end
-== navel_rock/plans/00-to-navel-rock.plan.json
-off_aide_row: ok, on VermilionCity (15, 8) south
-east_on_row_8: ok, on VermilionCity (24, 8) east
-to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
-== navel_rock/plans/01-ho-oh-front.plan.json
-to_ho_oh_step: ok, on NavelRock_Summit (9, 13) north
-== navel_rock/plans/03-lugia-front.plan.json
-to_lugia_base: ok, on NavelRock_Base (10, 16) north
-== navel_rock/plans/05-leave-navel-rock.plan.json
-to_navel_sailor: ok, on NavelRock_Harbor (8, 5) south
-== navel_rock/plans/06-restock.plan.json
-to_clerk: ok, on IndigoPlateau_PokemonCenter_1F (2, 7) west
-out_of_center: ok, on IndigoPlateau_Exterior (11, 7) south
 == roamer_catcher/plans/00-gastly-to-haunter.plan.json
 to_pc: ok, on LavenderTown_PokemonCenter_1F (11, 2) north
 outside: not walked: no start pose: haunter_lv100 (candy_level) declares no single-tile end
@@ -1531,4 +1533,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1286 route events: 1133 ok, 29 failed, 124 not walked
+== 1288 route events: 1135 ok, 29 failed, 124 not walked

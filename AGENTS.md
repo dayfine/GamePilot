@@ -148,7 +148,9 @@ Tier 0) → squash merge**. A Tier 3 PR — a design doc (`docs/design/`), a PR 
 `gate/policy` change (`AGENTS.md`, `dev/review/`, `.agents/checks/`, `.github/workflows/`, or gate
 rule files), or a PR labeled `review:user` — waits for the user's review instead; once the user
 approves it (in chat or on GitHub), the main session adds the `user:approved` label and the gate
-merges it like any other at an APPROVED verdict. A Tier 2 PR that changes structure merges on its
+merges it like any other at an APPROVED verdict. A PR reworked twice whose body shows a console run of the
+change (frames and a low-res clip) and that carries the `console:tested` label is not held: it
+merges at an APPROVED verdict like a Tier 2 PR (user, 2026-12-20). A Tier 2 PR that changes structure merges on its
 APPROVED verdict like any other (user, 2026-11-24); the main session holds one now and then for
 the user to spot check.
 
@@ -158,6 +160,10 @@ the user to spot check.
   `*_decode.ml`); or exceeds Tier 1 size (`> 15` files or `> 400` changed lines). Rename-only PRs
   count. The gate marks these `merge (structural: <reason>)`, so they are easy to pick for a spot
   check.
+
+- A review thread (a line comment) left unresolved holds the merge: the gate's next step is
+  `answer comments (<n>)` until each is answered, fixed and resolved
+  (`.agents/rules/operating-rules.md`).
 
 - qc-structural (`.agents/agents/qc-structural.md`, rows in
   `.agents/rules/qc-structural-authority.md`) runs only on green CI. It posts its verdict as a
@@ -220,4 +226,7 @@ that declares options with no `options` block on its page.
 Harness from `dayfine/agent-harness` (`.agents/agents/`, `.agents/rules/`, `dev/lib/`, `.agents/checks/`).
 
 Standing rules for console runs, catching, testing, merging and housekeeping: `.agents/rules/operating-rules.md`.
+An agent starts a program run on a console only with `sh dev/scarce/console_run.sh --kind ... -- <gamepilot run arguments>`, which
+asks the scarce-run gate first (`.agents/rules/scarce-runs.md`, set up in `dev/scarce-run.conf`); a hook refuses the raw command.
+A run the human starts by hand is not gated (`SCARCE_RUN_HUMAN=1` in front of a command is the human's override), and neither is the emulator.
 Checkpoint dev-loop guardrails and workflow: `.agents/rules/self-correcting-dev-loop.md` and `.agents/skills/checkpoint-dev-loop/SKILL.md`.
