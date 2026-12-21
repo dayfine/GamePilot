@@ -188,7 +188,11 @@ let serve (f : flags) =
   in
   loop ()
 
+(* A run the hub starts from its page is a person's: the hub's children
+   inherit SCARCE_RUN_HUMAN=1 and are not asked of the scarce-run gate
+   (Scarce_gate_verify). *)
 let main args =
+  Unix.putenv Scarce_gate.human_env "1";
   let defaults =
     {
       cli = Console_cli.empty;

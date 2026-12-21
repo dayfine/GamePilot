@@ -159,24 +159,32 @@ let dry_run (q : Q.t) =
   List.iteri print_group q.groups;
   Ok 0
 
+let start_file file flags q =
+  let* base_flags = Console_config.expand_console_flag flags in
+  let run_id = Console_hold.run_id q.Q.id in
+  let* json = Repo_io.Json_file.read file in
+  Sequence_command.write_json (spec_path run_id) json;
+  let st = S.init ~run_id q in
+  save_state st;
+  Printf.printf "[Queue] %s: progress in %s\n%!" run_id (state_path run_id);
+  execute ~base_flags q st
+
+(* An agent's queue on a console asks the scarce-run gate first, as
+   gamepilot run does (Scarce_gate_verify). *)
+let guarded flags body =
+  Scarce_gate_verify.guard ~command:"gamepilot queue" flags body
+
 let run_file file flags =
   let* q = Q.load file in
   if List.mem "--dry-run" flags then dry_run q
-  else
-    let* base_flags = Console_config.expand_console_flag flags in
-    let run_id = Console_hold.run_id q.id in
-    let* json = Repo_io.Json_file.read file in
-    Sequence_command.write_json (spec_path run_id) json;
-    let st = S.init ~run_id q in
-    save_state st;
-    Printf.printf "[Queue] %s: progress in %s\n%!" run_id (state_path run_id);
-    execute ~base_flags q st
+  else guarded flags (fun () -> start_file file flags q)
 
 let resume run_id flags =
-  let* st = load_state run_id in
-  let* q = Q.load (spec_path run_id) in
-  let* base_flags = Console_config.expand_console_flag flags in
-  execute ~base_flags q st
+  guarded flags (fun () ->
+      let* st = load_state run_id in
+      let* q = Q.load (spec_path run_id) in
+      let* base_flags = Console_config.expand_console_flag flags in
+      execute ~base_flags q st)
 
 let status run_id =
   let* st = load_state run_id in

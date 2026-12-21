@@ -45,17 +45,19 @@ let run_registered id flags =
 
 (* gamepilot run: what [args] name, expanding [--console ID] if given into the
    console's backend flags. One plan (--plan) attaches to a running daemon, so
-   its --console only names the console (its Switch RNG calibration's key). *)
+   its --console only names the console (its Switch RNG calibration's key). An
+   agent's run on a console first asks the scarce-run gate (Scarce_gate_verify). *)
 let run (args : Run_args.t) =
   let expanded f =
     Result.bind (Console_config.expand_console_flag args.flags) f
   in
-  match args.target with
-  | Program id -> expanded (run_registered id)
-  | Plan_folder dir -> expanded (Checkpoint_families.main dir)
-  | Plan plan -> Checkpoint_families.checkpoint plan args.flags
-  | Sequence file -> expanded (Sequence_command.run_file file)
-  | Resume_sequence id -> expanded (Sequence_command.resume id)
+  Scarce_gate_verify.guard_run args (fun () ->
+      match args.target with
+      | Program id -> expanded (run_registered id)
+      | Plan_folder dir -> expanded (Checkpoint_families.main dir)
+      | Plan plan -> Checkpoint_families.checkpoint plan args.flags
+      | Sequence file -> expanded (Sequence_command.run_file file)
+      | Resume_sequence id -> expanded (Sequence_command.resume id))
 
 (* gamepilot checkpoints and gamepilot checkpoint: their gamepilot run form on
    stderr, then that run. *)
