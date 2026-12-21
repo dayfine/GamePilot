@@ -65,7 +65,7 @@
       {
         "id": "through_blue_tunnel",
         "kind": "walk",
-        "why": "Leg 4.2 (12 s): follow the blue stone tunnel curving -250 ms left through the rock pinch, ending in the open center of the blue chamber before the left wall.",
+        "why": "Leg 4.2 (12 s): follow the blue stone tunnel curving -250 ms left through the rock pinch, ending in the open center of the blue chamber (verified -0.3 s off line in t22).",
         "args": {
           "by": "on_foot",
           "timed_sticks": [

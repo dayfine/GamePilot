@@ -235,14 +235,22 @@ let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ?corridor
       let res = stopped (Effects.race cs ~stop) in
       (match !stall_escape with
       | Some (_held_ms, open_dir) ->
-          let step x y hold_ms =
+          let lstep x y hold_ms =
             match Wire.stick x y with
             | Ok s -> Some (Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:0 [])
+            | Error _ -> None
+          and rstep x hold_ms =
+            match Wire.stick x 0. with
+            | Ok s -> Some (Wire.press ~right_stick:s ~hold_ms ~cooldown_ms:0 [])
             | Error _ -> None
           in
           let escape =
             List.filter_map Fun.id
-              [ step 0. (-1.) 500; step (open_dir *. 0.85) 0.5 1200 ]
+              [
+                lstep 0. (-1.) 500;
+                rstep open_dir 250;
+                lstep (open_dir *. 0.7) 0.7 1000;
+              ]
           in
           ignore (Effects.submit escape : Wire.batch_done);
           ignore stalled
