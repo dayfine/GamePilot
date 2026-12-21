@@ -2,26 +2,32 @@
     ({!Trainer_attackers.plan_for_foes}), its name read from the battle screen
     ({!Checkpoint_battles.read_active_foe}) once per foe. *)
 
+val tracked :
+  read:(unit -> string option) ->
+  still_out:(string -> bool) ->
+  rank:(string -> 'a option) ->
+  unit ->
+  'a option
+(** A chooser called each turn: [read] names the foe out and [rank] ranks
+    against it; while [still_out] holds for that foe the ranking is kept, so the
+    name is read once per foe. A battle's next foe comes out after a faint with
+    no prompt when the player has one Pokémon able to fight. *)
+
 val slots_for_foe :
   log:(string -> unit) ->
   string list ->
   Room_policy.member ->
   unit ->
   int list option
-(** The lead's move slots ranked against the foe out, read among [candidates]
-    (species slugs); [None] when the name does not read. *)
+(** {!tracked}: the foe read among [candidates] (species slugs), checked each
+    turn against its own name only; the lead's move slots ranked against it;
+    [None] while no name reads. *)
 
-val once_per_foe : (unit -> 'a option) -> (unit -> 'a option) * (unit -> unit)
-(** [(read, forget)]: [read] calls [choose] until it gives [Some], then keeps
-    that answer until [forget]. *)
-
-val per_foe :
+val with_slots :
   (unit -> int list option) ->
   'pocket Pokemon_battle.Battle.game_steps ->
   'pocket Pokemon_battle.Battle.game_steps
-(** [steps] whose [choose_slots] calls [choose] once per foe, forgotten when the
-    game offers a switch or asks for the next member: the turns a new foe comes
-    out in the SHIFT battle style, a new game's default. *)
+(** [steps] that rank the lead's moves with [choose]. *)
 
 val walk_chooser :
   log:(string -> unit) ->

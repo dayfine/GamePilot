@@ -153,6 +153,6 @@ let story_battle t event may_lose =
   let script = story_script t event in
   let foes = foes_for_event t event in
   let choose_slots = foe_chooser ~log:t.config.log t foes in
-  let fight = battle_on t (Foe_moves.per_foe choose_slots) in
+  let fight = battle_on t (Foe_moves.with_slots choose_slots) in
   declared t event
     (Scene_battle.play ?script ~log:t.config.log ~fight ~may_lose ())

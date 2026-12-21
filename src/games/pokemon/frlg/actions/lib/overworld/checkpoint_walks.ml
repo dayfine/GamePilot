@@ -83,7 +83,7 @@ let fight_trainer t party () =
   let fight script =
     let play () =
       Trainer_battles.play ?script ~log:t.config.log
-        ~fight:(battle_on t (Foe_moves.per_foe choose_slots))
+        ~fight:(battle_on t (Foe_moves.with_slots choose_slots))
         ~battles:1 ()
     in
     Result.bind (fight_chain ~log:t.config.log ~play 1) (fun () ->

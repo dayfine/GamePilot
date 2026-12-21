@@ -1,32 +1,34 @@
 (* GamePilot's own: the lead's moves ranked against the foe out, its name read
-   from the battle screen once per foe. *)
+   from the battle screen once per foe; each turn only that one name is
+   checked. *)
 
-let slots_for_foe ~log candidates (lead : Room_policy.member) () =
-  match Checkpoint_battles.read_active_foe ~log candidates with
-  | None -> None
-  | Some foe -> (
-      match Trainer_attackers.plan_for_foes ~foes:[ foe ] [ lead ] with
-      | Ok p -> Some p.lead
-      | Error _ -> None)
-
-let once_per_foe choose =
+let tracked ~read ~still_out ~rank =
   let kept = ref None in
-  let read () =
+  let fresh () =
+    kept :=
+      Option.bind (read ()) (fun foe ->
+          Option.map (fun ranked -> (foe, ranked)) (rank foe));
+    Option.map snd !kept
+  in
+  fun () ->
     match !kept with
-    | Some _ as slots -> slots
-    | None ->
-        kept := choose ();
-        !kept
-  in
-  (read, fun () -> kept := None)
+    | Some (foe, ranked) when still_out foe -> Some ranked
+    | Some _ | None -> fresh ()
 
-let per_foe choose (steps : _ Pokemon_battle.Battle.game_steps) =
-  let choose_slots, forget = once_per_foe choose in
-  let answer_use_next yes =
-    forget ();
-    steps.answer_use_next yes
-  in
-  { steps with choose_slots; answer_use_next }
+let ranked_against (lead : Room_policy.member) foe =
+  match Trainer_attackers.plan_for_foes ~foes:[ foe ] [ lead ] with
+  | Ok p -> Some p.lead
+  | Error _ -> None
+
+let slots_for_foe ~log candidates lead =
+  tracked
+    ~read:(fun () -> Checkpoint_battles.read_active_foe ~log candidates)
+    ~still_out:(fun foe ->
+      Checkpoint_battles.read_active_foe ~log:ignore [ foe ] = Some foe)
+    ~rank:(ranked_against lead)
+
+let with_slots choose (steps : _ Pokemon_battle.Battle.game_steps) =
+  { steps with choose_slots = choose }
 
 let lone_lead options party =
   let battler = Run_options.find options Trainer_attackers.battler_option in
