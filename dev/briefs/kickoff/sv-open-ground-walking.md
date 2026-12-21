@@ -12,7 +12,7 @@ only. The brief is `dev/briefs/sv-open-ground-walking.md`; this page is the orde
 4. `dev/notes/handoff-sv-autostory-area-zero-overnight-2026-12-17.md` on branch
    `sv/autostory-area-zero-overnight` (#1834): what was tried and where each game's save is.
 5. `.agents/rules/operating-rules.md`, the console sections: one program on a console at a
-   time, frames read at 640x360 only, what to do with a console when you stop.
+   time, and how to park a console when you stop. Frames are read at 640x360 only (brief, part 3).
 
 ## Set up
 
