@@ -1,10 +1,10 @@
-(** The blind presses from the save in the Safari Zone's gate to an area's
-    grass before Sweet Scent: the attendant's dialog (the fork's
-    [enter_safarizone], [PokemonFRLG_BlindNavigation.cpp]), then a walk planned
-    on PokemonSimulation's Safari maps and held for its tiles, where the fork
-    holds hand-measured times ([walk_to_safarizone*]). The save stays in the
-    gate: the Safari Start menu has no SAVE. Each walk's time is fixed, and the
-    RNG wait counts it ({!duration_ms}). *)
+(** The blind presses from the save in the Safari Zone's gate to an area's grass
+    before Sweet Scent: the attendant's dialog (the fork's [enter_safarizone],
+    [PokemonFRLG_BlindNavigation.cpp]), then a walk planned on
+    PokemonSimulation's Safari maps and held for its tiles, where the fork holds
+    hand-measured times ([walk_to_safarizone*]). The save stays in the gate: the
+    Safari Start menu has no SAVE. Each walk's time is fixed, and the RNG wait
+    counts it ({!duration_ms}). *)
 
 open Grid_geometry
 
