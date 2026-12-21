@@ -47,9 +47,10 @@ def frames_from_run(run_dir: Path, repo_root: Path) -> list[tuple[Path, str]]:
     selected: list[tuple[Path, str]] = []
     for role in ("event_start", "last_moving", "stall_onset", "failure"):
         info = keyframes.get(role)
-        if not info or not info.get("file"):
+        rel = (info or {}).get("path") or (info or {}).get("file")
+        if not rel:
             continue
-        p = run_dir / info["file"]
+        p = run_dir / rel
         t_s = (info.get("t_ms") or 0) / 1000.0
         selected.append((p, f"{role} | t={t_s:.1f}s | {p.name}"))
     # If fewer than 4 keyframes, sample evenly across the frames/ directory
