@@ -13,6 +13,9 @@
   gamepilot.run_options
   gamepilot.repo_io
   gamepilot.run_record
+  gamepilot.scarce_gate
+  gamepilot.scarce_verify
+  gamepilot.strings
   unix
   threads.posix
   yojson))

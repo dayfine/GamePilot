@@ -53,10 +53,15 @@
 # `sh dev/lib/scarce-run.sh verify --resource CONSOLE` before they touch it, and stop when the
 # gate refuses: the run must be inside an open launch on that console (the SCARCE_RUN_ID this
 # script's gate gives it). A person's run is not asked: SCARCE_RUN_HUMAN=1, or a terminal on stdin
-# (an agent's shell has none); the hub (`gamepilot ui`) marks the runs it starts so. When the
-# script cannot be asked (a build outside the repo, no sh) the run goes on and says so. The rule
-# and the resource names are in src/core/scarce_gate (Scarce_gate), the question in
-# src/core/scarce_verify (Scarce_verify).
+# (an agent's shell has none). When the script cannot be asked (a build outside the repo, no sh)
+# the run goes on and says so. The rule and the resource names are in src/core/scarce_gate
+# (Scarce_gate), the question in src/core/scarce_verify (Scarce_verify).
+#
+# The hub (`gamepilot ui`) marks a run as a person's only when the request comes from its own page,
+# which sends back the token the hub wrote into it (header X-Gamepilot-Person). Any other request
+# that starts a run (POST /api/runs, /api/sequences, /api/sequences/ID/resume) is an agent's: the
+# hub asks the gate first and answers 403 with the reason when it refuses. An agent inside a gate
+# launch passes its id: run ... -- sh -c 'curl -H "X-Scarce-Run-Id: $SCARCE_RUN_ID" ...'.
 #
 # Environment: GAMEPILOT_BIN, the gamepilot command (gamepilot on PATH when not set);
 # GAMEPILOT_CONFIG, the folder of consoles.json. --runs-dir DIR in the run's arguments is exported
