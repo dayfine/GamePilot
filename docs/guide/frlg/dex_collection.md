@@ -139,6 +139,7 @@ Give each as `--options KEY=VALUE`:
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
+| `battler` | text | optional | party member (species slug) that fights trainer battles on walks, switched in on each battle's first turn so the lead stays in front for wild catches; withdraw_battler withdraws it (default: the lead fights) |
 <!-- /generated -->
 
 Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
@@ -146,6 +147,15 @@ member that knows Fly) with the commands below. Every Fly checks that the member
 stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its first Fly
 (`fly_slot_unset`). Pass `--options shiny=false` to skip RNG resets and shiny checks on mGBA and
 catch the target species (or claim a Game Corner prize) directly.
+
+Walks that fight trainers (`fight_trainers`, such as Sevault Canyon on the way to Tanoby Ruins) are
+fought by the lead, the catcher. With `--options battler=blastoise` the party's Blastoise fights them
+instead: it is switched in on each battle's first turn and, if it faints, the other members follow,
+strongest first, while the lead stays in front for wild catches.
+
+The battler must be in the party (`battler_not_in_party` otherwise). The `withdraw_battler` fragment
+takes it from its living-dex slot at a Pokémon Center PC when the option names it, and the pass
+records it borrowed in the party.
 
 <!-- generated:commands -->
 ```sh
@@ -220,7 +230,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 52-gloom | From anywhere outdoors: Gloom on Route 15 (5% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 53-pidgeotto | From anywhere outdoors: Pidgeotto on Route 15 (5% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 54-ditto | From anywhere outdoors: Ditto on Route 15 (5% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
-| 55-porygon | From anywhere outdoors: Porygon prize at Celadon Game Corner (9999 coins, FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited |
+| 55-porygon | From anywhere outdoors: Porygon prize at Celadon Game Corner (9999 coins bought, the last 50 after slot spins; FireRed mainland), timed for the Switch (or regular claim with shiny=false), deposited |
 | 56-fearow | From anywhere outdoors: Fearow on Route 18 (15% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 57-raticate | From anywhere outdoors: Raticate on Route 18 (15% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 58-arbok | From anywhere outdoors: Arbok in Victory Road 2F (5% cave, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
@@ -260,7 +270,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 9bc0b7606bee -->
+<!-- plans: b594adf459d7 -->
 <!-- /generated -->
 
 
@@ -326,7 +336,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 52-gloom | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 53-pidgeotto | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 54-ditto | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 55-porygon | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 55-porygon | a member knows fly (fly); the thunder badge (fly); money at least ¥199000 (buy_coins); at the start, anywhere outdoors where Fly works |
 | 56-fearow | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 57-raticate | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x26 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 58-arbok | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |

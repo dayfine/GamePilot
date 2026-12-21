@@ -138,3 +138,8 @@
   gamepilot.frlg_actions
   gamepilot.frlg_checkpoints
   gamepilot.repo_io))
+
+(test
+ (name test_console_start)
+ (modules test_console_start)
+ (libraries ounit2 gamepilot.frlg_series gamepilot.pokemon_engine))

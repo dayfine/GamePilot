@@ -70,6 +70,53 @@ let bump_advances ~log t (c : H.calibrations) ~egg_history ~times_not_held =
     ingame_offset = c.ingame_offset +. bump -. (csf -. c.csf_offset);
   }
 
+(* GamePilot's own, not in select_calibrations_for_frame
+   (PokemonFRLG_RngLoopRoutines.cpp): there, once the egg history is as long as
+   the wild one, only target-seed hits move the seed offset, so a constant
+   one-row lean never corrects. A seed-table row is one frame of seed offset;
+   half a step per hit, averaged over the wild hits, settles between rows. *)
+let wrong_seed_max_rows = 5
+let wrong_seed_damping = 0.5
+
+let damped_seed_offset ~seed_values ~seed_position ((c : H.calibrations), s) =
+  match List.find_index (( = ) s.H.seed) seed_values with
+  | Some row when abs (row - seed_position) <= wrong_seed_max_rows ->
+      Some
+        (c.seed_offset
+        +. (wrong_seed_damping *. float_of_int (seed_position - row)))
+  | _ -> None
+
+let newest_wild_off_target t ~seed_values ~seed_position =
+  match (List.rev t.wild.H.entries, List.nth_opt seed_values seed_position) with
+  | (_, newest) :: _, Some target -> newest.H.seed <> target
+  | _ -> false
+
+let wrong_seed_seed_offset t ~seed_values ~seed_position =
+  if not (newest_wild_off_target t ~seed_values ~seed_position) then None
+  else
+    match
+      List.filter_map
+        (damped_seed_offset ~seed_values ~seed_position)
+        t.wild.entries
+    with
+    | [] -> None
+    | xs -> Some (List.fold_left ( +. ) 0. xs /. float_of_int (List.length xs))
+
+let log_correction ~log seed_offset =
+  log
+    (Printf.sprintf
+       "Wrong seed hit: seed calibration moved toward the target row (frames): \
+        %f"
+       seed_offset)
+
+let wrong_seed_correction ~log t (c : H.calibrations) ~seed_values
+    ~seed_position =
+  match wrong_seed_seed_offset t ~seed_values ~seed_position with
+  | None -> c
+  | Some seed_offset ->
+      log_correction ~log seed_offset;
+      { c with seed_offset }
+
 let select ~log t ~seed_values ~seed_position ~advances f
     ~previously_hit_held_frame ~times_not_held =
   let egg_history = frame t f in
@@ -86,7 +133,7 @@ let select ~log t ~seed_values ~seed_position ~advances f
       in
       log (Printf.sprintf "Updated Seed Calibration (frames): %f" seed_offset);
       { c with seed_offset })
-    else c
+    else wrong_seed_correction ~log t c ~seed_values ~seed_position
   in
   let c = if f = Pickup then H.apply_seed_bump c t.egg_uncertain else c in
   let c =
