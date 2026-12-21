@@ -54,7 +54,7 @@ Give each as `--options KEY=VALUE`:
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 | `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
 | `player_name` | text | optional | the player's name, typed at the new game's keyboard (up to 7 characters); the game's default without it |
-| `fossil` | helix \| dome | default `helix` | the Mt. Moon fossil taken in 04.05: helix (Omanyte) or dome (Kabuto) |
+| `fossil` | helix \| dome | default `helix` | the Mt. Moon fossil taken in 04.05c: helix (Omanyte) or dome (Kabuto) |
 | `sid_finder` | true \| false | default `false` | true: 01.02b starts a new game over the first save and the SID Finder times the IDs, keeping the TID and the target's SID for the console. Switch only: mGBA has no console timing to aim with |
 | `starter_rng` | true \| false | default `false` | true: 01.05b takes a shiny starter by Gift RNG on the console's TID/SID. Switch only |
 | `target_advances` | 2275 to 99999 | default `3001` | the advance the trainer IDs are drawn at; odd. Arbitrary unless you aim for a given TID/SID pair |
@@ -101,12 +101,15 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 04.02-to-magikarp-salesman | Route 3 and 4 to the Magikarp salesman |
 | 04.03-after-magikarp-save | after Gift RNG: save with the Magikarp |
 | 04.04-magikarp-to-box | Route 4 Center: the Magikarp into BOX 1 |
-| 04.05-mt-moon-fossil | Mt. Moon: a Moon Stone, a Rocket, Miguel and a fossil |
+| 04.05-mt-moon-1f | Mt. Moon 1F: through to the Moon Stone |
+| 04.05b-mt-moon-b2f | Mt. Moon: down to B2F, past the Grunt at (37, 21) |
+| 04.05c-mt-moon-fossil | Mt. Moon B2F: a Rocket, Miguel and a fossil |
 | 04.06-mega-kick-to-cerulean | Route 4: Mega Kick from its tutor, then east to Cerulean's Pokemon Center |
 | 05.01-cerulean-catch-rattata | Cerulean: Buy balls/potions, catch Rattata (Cut user), return to Center |
 | 05.02-cerulean-grind-bite | Cerulean: Grind to Lv19 (Bite), return to Center |
 | 05.02b-cerulean-gym-misty | Cerulean Gym: Beat Misty, return to Center, teach Water Pulse |
-| 05.02c-cerulean-rival | Cerulean: Beat Rival, return to Center |
+| 05.02c-route4-razor-leaf | Route 4: Ivysaur to Lv22 for Razor Leaf, healed, back below the rival |
+| 05.02d-cerulean-rival | Cerulean: Beat Rival, return to Center |
 | 05.03-nugget-bridge-trainers | Nugget Bridge: Beat 5 trainers, return to Center |
 | 05.04-nugget-bridge-farm | Nugget Bridge 10x farm: deposit lead, farm 10 Nuggets, withdraw lead |
 | 05.05-nugget-bridge-rocket | Nugget Bridge: beat the Rocket |
@@ -185,7 +188,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: f0eb243c9157 -->
+<!-- plans: a5d32203795b -->
 <!-- /generated -->
 
 ## When it stops
@@ -211,12 +214,15 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 04.02-to-magikarp-salesman | at the start, Route3 |
 | 04.03-after-magikarp-save | at the start, Route4_PokemonCenter_1F |
 | 04.04-magikarp-to-box | at the start, Route4_PokemonCenter_1F |
-| 04.05-mt-moon-fossil | at the start, Route4_PokemonCenter_1F |
+| 04.05-mt-moon-1f | at the start, Route4_PokemonCenter_1F |
+| 04.05b-mt-moon-b2f | at the start, MtMoon_1F |
+| 04.05c-mt-moon-fossil | at the start, MtMoon_B2F |
 | 04.06-mega-kick-to-cerulean | antidote at least x1 (heal_party); potion at least x1 (heal_party); at the start, Route4 |
 | 05.01-cerulean-catch-rattata | money at least ¥2500 (mart); at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02-cerulean-grind-bite | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02b-cerulean-gym-misty | at the start, CeruleanCity_PokemonCenter_1F |
-| 05.02c-cerulean-rival | at the start, CeruleanCity |
+| 05.02c-route4-razor-leaf | at the start, CeruleanCity |
+| 05.02d-cerulean-rival | at the start, CeruleanCity |
 | 05.03-nugget-bridge-trainers | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.04-nugget-bridge-farm | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.05-nugget-bridge-rocket | at the start, CeruleanCity_PokemonCenter_1F |

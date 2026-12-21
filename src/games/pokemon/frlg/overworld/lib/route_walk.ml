@@ -82,6 +82,19 @@ let wait_out_warp t ~hold_again fade
     (Warp_wait.wait_out_or_hold_again ~log:t.log ~hold_again fade ~preview
        ~steps_out)
 
+(* A battle seen only after the hold may have cut the leg short, by more
+   tiles than the screen can count (Walked_tiles.most_tiles): a warp leg, or
+   one to a wall, which stops the player on its last tile however far they
+   got, is held again. *)
+let hold_after_late t (leg : Connected_maps.place Grid_planning.Leg.t)
+    (spec : Grid_walker.Leg_spec.t) ~again =
+  if leg.warps then (
+    t.log "Route: wild battle instead of warp; holding warp leg again.";
+    again ())
+  else if spec.to_wall then (
+    t.log "Route: a battle after the leg; walking to the wall again.";
+    again ())
+
 (* Holds a leg; raises [Leg_blocked] when something on the way, like a sign,
    interrupted hold after hold. *)
 let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
@@ -110,9 +123,8 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
       let watch_ms =
         if wild then after_wild_leg_watch_ms else after_leg_watch_ms
       in
-      if Leg_end_still.clear_late still walker ~watch_ms > 0 && leg.warps then (
-        t.log "Route: wild battle instead of warp; holding warp leg again.";
-        do_hold spec)
+      if Leg_end_still.clear_late still walker ~watch_ms > 0 then
+        hold_after_late t leg spec ~again:(fun () -> do_hold spec)
   in
   do_hold spec;
   Result.iter_error

@@ -63,7 +63,17 @@ let start watch info ~mode ids =
 let id t = Option.map (fun w -> Series_record.id w.record) t
 let run_started t run ~n = update t (fun r -> Series_record.begin_run r run ~n)
 
+(* The endings of runs inside the innermost {!with_endings}, newest first. *)
+let ending_sink : Run_record.ending list ref option ref = ref None
+
+let with_endings f =
+  let prev = !ending_sink and sink = ref [] in
+  ending_sink := Some sink;
+  let result = Fun.protect ~finally:(fun () -> ending_sink := prev) f in
+  (result, List.rev !sink)
+
 let run_ended t run ending =
+  Option.iter (fun sink -> sink := ending :: !sink) !ending_sink;
   update t (fun r ->
       Series_record.end_run r run ending ~now_ms:(Run_record.now_ms ()))
 

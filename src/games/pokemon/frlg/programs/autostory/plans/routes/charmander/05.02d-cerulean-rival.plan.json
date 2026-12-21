@@ -13,7 +13,7 @@
     "notes": "Charmander route: Cerulean Rival before Misty. Starts at Cerulean Center (where 05.01 ends), walks north to (23, 7), beats Rival (Pidgeotto, Abra, Rattata, Squirtle), and heals at Cerulean Center."
   },
   "checkpoint": {
-    "id": "05.02c-cerulean-rival",
+    "id": "05.02d-cerulean-rival",
     "title": "Cerulean: Walk from Center to Rival, beat Rival, return to Center",
     "start": {
       "map": "CeruleanCity_PokemonCenter_1F",

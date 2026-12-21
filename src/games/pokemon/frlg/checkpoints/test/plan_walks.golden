@@ -45,13 +45,15 @@ route4_nurse: ok (no trainer on the sim), on Route4_PokemonCenter_1F (7, 4) nort
 before_salesman: ok, on Route4_PokemonCenter_1F (2, 3) west
 == autostory/plans/04.04-magikarp-to-box.plan.json
 pc_front: ok, on Route4_PokemonCenter_1F (11, 2) north
-== autostory/plans/04.05-mt-moon-fossil.plan.json
+== autostory/plans/04.05-mt-moon-1f.plan.json
 route4_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
 mt_moon_entrance: ok, on MtMoon_1F (18, 37) north
 mt_moon_1f: ok, on MtMoon_1F (3, 3) east
 below_moon_stone: ok, on MtMoon_1F (3, 3) north
+== autostory/plans/04.05b-mt-moon-b2f.plan.json
 b2f_ladder_foot: ok, on MtMoon_B2F (26, 21) east
 b2f_south: ok, on MtMoon_B2F (11, 21) north
+== autostory/plans/04.05c-mt-moon-fossil.plan.json
 ready_for_miguel: ok, on Route4_PokemonCenter_1F (7, 4) north
 below_miguel_trigger: FAILED: bad legs: no step north from (8, 4)
 below_helix_fossil: ok, on MtMoon_B2F (14, 8) north
@@ -85,12 +87,13 @@ beside_misty: ok, on CeruleanCity_Gym (9, 6) west
 gym_way_out: ok, on CeruleanCity_Gym (9, 13) east
 cerulean_nurse_2: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 below_rival: ok, on CeruleanCity (23, 7) north
-== autostory/plans/05.02c-cerulean-rival.plan.json
+== autostory/plans/05.02c-route4-razor-leaf.plan.json
 route4_razor_leaf_patch: ok, on Route4 (86, 16) west
 cerulean_road: not walked: no start pose: learn_razor_leaf (grind) declares no single-tile end
 cerulean_east_wall: ok, on CeruleanCity (26, 21) east
 cerulean_nurse_pre: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 back_below_rival_bulbasaur: ok, on CeruleanCity (23, 7) north
+== autostory/plans/05.02d-cerulean-rival.plan.json
 cerulean_mart_clerk: ok, on CeruleanCity_Mart (4, 3) west
 back_below_rival: ok, on CeruleanCity (23, 7) north
 below_cerulean_ledge: ok, on CeruleanCity (25, 21) south
@@ -760,6 +763,12 @@ chansey.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
 chansey.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
 chansey.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
 chansey.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/110-lost-cave-incense.plan.json
+incense.to_west_shore: ok, on FiveIsland (8, 10) west
+to_room1_east: ok, on FiveIsland_LostCave_Room1 (7, 5) east
+incense.to_harbor: ok, on FiveIsland_Harbor (8, 5) south
+incense.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/111-chansey.plan.json
 chansey.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
 chansey.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -798,6 +807,26 @@ exeggcute.outside: ok, on FuchsiaCity (25, 32) south
 == dex_collection/plans/12-super-rod.plan.json
 to_brother: ok (no trainer on the sim), on Route12_FishingHouse (4, 5) north
 out_of_house: ok, on Route12 (12, 87) south
+== dex_collection/plans/120-dragon-scale.plan.json
+ferry.off_aide_row: ok, on VermilionCity (15, 8) south
+ferry.east_on_row_8: ok, on VermilionCity (24, 8) east
+ferry.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+to_surf_shore: ok (no trainer on the sim), on SixIsland_WaterPath (12, 55) east
+above_dragon_scale: ok (no trainer on the sim), on SixIsland_WaterPath (17, 86) south
+to_harbor: ok, on SixIsland_Harbor (8, 5) south
+below_aide_row: ok, on VermilionCity (15, 8) north
+to_center_outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/122-up-grade.plan.json
+ferry.off_aide_row: ok, on VermilionCity (15, 8) south
+ferry.east_on_row_8: ok, on VermilionCity (24, 8) east
+ferry.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+below_warehouse_door: ok (no trainer on the sim), on FiveIsland_Meadow (12, 22) north
+into_warehouse: ok, on FiveIsland_RocketWarehouse (24, 24) north
+to_west_room: FAILED: bad legs: no step west from (20, 22)
+below_up_grade: not walked: no start pose: to_west_room (legs) was not walked
+to_harbor: ok, on FiveIsland_Harbor (8, 5) south
+below_aide_row: ok, on VermilionCity (15, 8) north
+to_center_outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/13-meowth.plan.json
 meowth.to_spot: ok (no trainer on the sim), on Route7 (11, 6) north
 meowth.to_pc: not walked: no start pose: meowth.catch (wild_rng) declares no single-tile end
@@ -1608,4 +1637,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1344 route events: 1190 ok, 29 failed, 125 not walked
+== 1367 route events: 1211 ok, 30 failed, 126 not walked

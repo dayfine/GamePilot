@@ -1,6 +1,6 @@
 (* Party_summary.read on a scripted party (Scripted_party, the summaries the
    party menu opens on a six-member party): a level and moves read only for
-   the species asked for, in the one pass. *)
+   the species asked for, in the one pass; none for an egg. *)
 
 open Frlg_actions
 open Matchers
@@ -83,6 +83,16 @@ let test_menu_opened_once _ =
     (Party.count screen Wire.Start)
     (equal_to ~printer:string_of_int 1)
 
+let all _ = true
+
+let test_egg_no_more_pages _ =
+  assert_that
+    (Party_summary.reads_more_pages all Party_species.egg)
+    (equal_to false)
+
+let test_member_as_asked _ =
+  assert_that (Party_summary.reads_more_pages all "lapras") (equal_to true)
+
 let () =
   OUnit2.run_test_tt_main
     OUnit2.(
@@ -92,4 +102,6 @@ let () =
              "the others: species only" >:: test_others_species_only;
              "the moves page turned to once" >:: test_moves_page_once;
              "the start menu opened once" >:: test_menu_opened_once;
+             "an egg: no page past its info page" >:: test_egg_no_more_pages;
+             "a member: its pages as asked" >:: test_member_as_asked;
            ])

@@ -8,7 +8,8 @@ val pokemon_row : int
 (** POKéMON on the full Start menu: 1. *)
 
 val open_party : unit -> unit
-(** START, POKéMON, the party read. Fails as [no_start_menu] or [no_party]. *)
+(** START, POKéMON, the party read; once more, the Start menu closed first, when
+    the party does not show. Fails as [no_start_menu] or [no_party]. *)
 
 val has_party : log:(string -> unit) -> bool
 (** From the overworld, back to it: whether the Start menu has a POKéMON row (a

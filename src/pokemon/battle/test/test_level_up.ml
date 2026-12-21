@@ -63,6 +63,9 @@ let level_ups =
          (policy ~rules:mean_look ~evolve:true ()))
       "2 levels; learned mean-look; declined night-shade; evolution evolved \
        [yes, leave, yes, forget 0, wait]";
+    case "battle text after the one evolution scene: waited out"
+      (settle [ stats; evolving; evolving; Back ] (policy ~evolve:true ()))
+      "1 level; learned none; declined none; evolution evolved [wait, wait]";
     case "the rule's move to replace not known: declined"
       (settle
          ~lists:[ offer "spore" ]
