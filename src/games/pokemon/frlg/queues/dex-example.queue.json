@@ -1,0 +1,54 @@
+{
+  "format": "gamepilot-queue/1",
+  "id": "frlg-dex-example",
+  "title": "Dex catches: an egg pickup with its follow-ups, then two catches round-robin",
+  "options": {
+    "game": "firered",
+    "fly_slot": "3",
+    "shiny": "true",
+    "ball": "luxury-ball"
+  },
+  "miss_reasons": ["wild_rng_no_encounter", "wild_rng_not_shiny"],
+  "items": [
+    {
+      "id": "egg-squirtle",
+      "program": "frlg.egg_rng",
+      "checkpoint": "03-egg-pickup",
+      "attempts": 4,
+      "on_pass": [
+        {
+          "program": "frlg.egg_rng",
+          "checkpoint": "04-egg-deposit"
+        },
+        {
+          "program": "frlg.egg_rng",
+          "checkpoint": "05-parents-out"
+        }
+      ]
+    },
+    {
+      "rounds": 3,
+      "entries": [
+        {
+          "id": "voltorb",
+          "program": "frlg.dex_collection",
+          "checkpoint": "02-voltorb",
+          "options": {
+            "species": "voltorb",
+            "ball": "ultra-ball"
+          },
+          "attempts": 2
+        },
+        {
+          "id": "drowzee",
+          "program": "frlg.dex_collection",
+          "checkpoint": "03-drowzee",
+          "options": {
+            "species": "drowzee"
+          },
+          "attempts": 2
+        }
+      ]
+    }
+  ]
+}

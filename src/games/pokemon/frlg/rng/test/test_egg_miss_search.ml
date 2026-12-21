@@ -190,7 +190,58 @@ let test_console_pickup_egg () =
            (h.held.advance, h.pickup.advance))
     |> List.sort_uniq compare)
 
+(* Console B Pichu eggs, 2026-12-20 (TID 15287, SID 51290; Pikachu and
+   Ditto, parents' IVs not given), all from a save on held 2EC0@599 with
+   pickups aimed at 4AA3@10409. Each Summary shows (frames checked by eye):
+   Bold 17/8/7/9/8/11, Serious 17/9/7/9/9/11, Naughty 18/9/6/9/7/11, all
+   female. On the held frame alone, each egg's nearest pickup within 64 is
+   +15, -23 and +49. The Serious egg searched over held +-8 and pickup +-16
+   paired with held 593, pickup +15 instead, which read as a flaky nature;
+   the Naughty egg over pickup +-8 matched nothing. *)
+let pichu =
+  let db =
+    Result.get_ok (Base_stats.load ~path:"../../assets/base_stats.json" ())
+  in
+  Option.get (Base_stats.find db "pichu")
+
+let pichu_nearest ~held_radius ~pickup_radius nature
+    (hp, atk, def, spa, spd, spe) =
+  let w seed target_advance radius : Egg_miss_search.window =
+    { seeds = [ seed ]; target_seed = seed; target_advance; radius }
+  in
+  let obs : Rng_miss_search.observation =
+    {
+      nature = Base_stats.nature_of_name nature;
+      gender = Female;
+      level = 5;
+      stats = Some { hp; atk; def; spa; spd; spe };
+    }
+  in
+  match
+    Egg_miss_search.search ~base_stats:pichu ~compatibility:Low ~tid:15287
+      ~sid:51290 ~held:(w 0x2EC0 599 held_radius)
+      ~pickup:(w 0x4AA3 10409 pickup_radius)
+      obs
+  with
+  | [] -> "none"
+  | h :: _ -> Printf.sprintf "%d/%+d" h.held.advance h.pickup_delta
+
+let test_console_pichu_eggs () =
+  let near = pichu_nearest ~held_radius:0 ~pickup_radius:64 in
+  check_eq ~show:Fun.id "Bold on held 599" "599/+15"
+    (near "Bold" (17, 8, 7, 9, 8, 11));
+  check_eq ~show:Fun.id "Serious on held 599" "599/-23"
+    (near "Serious" (17, 9, 7, 9, 9, 11));
+  check_eq ~show:Fun.id "Naughty on held 599" "599/+49"
+    (near "Naughty" (18, 9, 6, 9, 7, 11));
+  check_eq ~show:Fun.id "Serious, held +-8 and pickup +-16: held 593" "593/+15"
+    (pichu_nearest ~held_radius:8 ~pickup_radius:16 "Serious"
+       (17, 9, 7, 9, 9, 11));
+  check_eq ~show:Fun.id "Naughty, pickup +-8: none" "none"
+    (pichu_nearest ~held_radius:8 ~pickup_radius:8 "Naughty" (18, 9, 6, 9, 7, 11))
+
 let () =
+  test_console_pichu_eggs ();
   test_console_pickup_egg ();
   test_parents_narrow ();
   test_on_target ();

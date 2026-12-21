@@ -45,17 +45,20 @@ route4_nurse: ok (no trainer on the sim), on Route4_PokemonCenter_1F (7, 4) nort
 before_salesman: ok, on Route4_PokemonCenter_1F (2, 3) west
 == autostory/plans/04.04-magikarp-to-box.plan.json
 pc_front: ok, on Route4_PokemonCenter_1F (11, 2) north
-== autostory/plans/04.05-mt-moon-fossil.plan.json
+== autostory/plans/04.05-mt-moon-1f.plan.json
 route4_nurse: ok, on Route4_PokemonCenter_1F (7, 4) north
 mt_moon_entrance: ok, on MtMoon_1F (18, 37) north
 mt_moon_1f: ok, on MtMoon_1F (3, 3) east
 below_moon_stone: ok, on MtMoon_1F (3, 3) north
+== autostory/plans/04.05b-mt-moon-b2f.plan.json
 b2f_ladder_foot: ok, on MtMoon_B2F (26, 21) east
 b2f_south: ok, on MtMoon_B2F (11, 21) north
+== autostory/plans/04.05c-mt-moon-fossil.plan.json
 ready_for_miguel: ok, on Route4_PokemonCenter_1F (7, 4) north
 below_miguel_trigger: FAILED: bad legs: no step north from (8, 4)
 below_helix_fossil: ok, on MtMoon_B2F (14, 8) north
-route4_east: not walked: no start pose: helix_gap (scene) declares no single-tile end
+below_dome_fossil: not walked: no start pose: helix_gap (scene) declares no single-tile end
+route4_east: not walked: no start pose: dome_gap (scene) declares no single-tile end
 == autostory/plans/04.06-mega-kick-to-cerulean.plan.json
 mega_kick_tutor: ok, on Route4 (50, 4) north
 above_ledge: ok, on Route4 (93, 8) south
@@ -84,12 +87,13 @@ beside_misty: ok, on CeruleanCity_Gym (9, 6) west
 gym_way_out: ok, on CeruleanCity_Gym (9, 13) east
 cerulean_nurse_2: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 below_rival: ok, on CeruleanCity (23, 7) north
-== autostory/plans/05.02c-cerulean-rival.plan.json
+== autostory/plans/05.02c-route4-razor-leaf.plan.json
 route4_razor_leaf_patch: ok, on Route4 (86, 16) west
 cerulean_road: not walked: no start pose: learn_razor_leaf (grind) declares no single-tile end
 cerulean_east_wall: ok, on CeruleanCity (26, 21) east
 cerulean_nurse_pre: ok, on CeruleanCity_PokemonCenter_1F (7, 4) north
 back_below_rival_bulbasaur: ok, on CeruleanCity (23, 7) north
+== autostory/plans/05.02d-cerulean-rival.plan.json
 cerulean_mart_clerk: ok, on CeruleanCity_Mart (4, 3) west
 back_below_rival: ok, on CeruleanCity (23, 7) north
 below_cerulean_ledge: ok, on CeruleanCity (25, 21) south
@@ -1602,4 +1606,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1343 route events: 1183 ok, 33 failed, 127 not walked
+== 1344 route events: 1183 ok, 33 failed, 128 not walked

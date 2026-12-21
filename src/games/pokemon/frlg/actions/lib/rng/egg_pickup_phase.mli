@@ -80,10 +80,13 @@ val initial_advances_radius : int
 (** 128: the pickup advances searched with no decided hit. *)
 
 val held_search_radius : int
-(** 8: the held advances searched each side of the saved target (GamePilot's;
-    the fork's 0). The held check cannot tell nearby held advances apart, so the
-    save may hold one a few advances off; a search finding none on the target
-    held frame logs that the target pickup cannot hatch the shiny. *)
+(** 8: the held advances searched each side of the saved target when none on the
+    target itself fits (GamePilot's; the fork's 0): the save may hold a held
+    frame a few advances off. *)
+
+val min_pickup_radius : int
+(** 64: the fewest pickup advances searched each side (GamePilot's; the fork
+    halves to 4): late pickups land tens of advances off their target. *)
 
 (** What one attempt found. *)
 type attempt =

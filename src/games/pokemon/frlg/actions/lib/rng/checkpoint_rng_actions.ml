@@ -290,4 +290,5 @@ let egg_rng t (_ : Pokemon_engine.Plan.event) args =
     apply_switch_calibration t ~frame_model:plan.frame_model
       ~apply:Egg_rng_plan.apply_calibration ~press_sequence:Static_talk plan
   in
+  let plan = Egg_held_handoff.aim ~log:t.config.log ~options persistence plan in
   Menu_input.run (run_egg_rng t ?persistence plan)

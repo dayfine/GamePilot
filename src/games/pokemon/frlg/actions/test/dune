@@ -158,6 +158,8 @@
   menus.mgba.probes.jsonl
   switch.probes.jsonl
   menus.switch.probes.jsonl
+  02-egg-held.plan.json
+  03-egg-pickup.plan.json
   fixtures/capture_throw.looks.jsonl)
  (libraries
   yojson
@@ -709,6 +711,16 @@
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
 
+(rule
+ (copy
+  ../../programs/egg_rng/plans/02-egg-held.plan.json
+  02-egg-held.plan.json))
+
+(rule
+ (copy
+  ../../programs/egg_rng/plans/03-egg-pickup.plan.json
+  03-egg-pickup.plan.json))
+
 (test
  (name test_daycare_decline_egg)
  (modules test_daycare_decline_egg)
@@ -729,3 +741,10 @@
   gamepilot.frlg_overworld
   gamepilot.frlg_actions
   frlg_overworld_fixtures))
+
+(test
+ (name test_once_per_foe)
+ (modules test_once_per_foe)
+ (libraries ounit2 matchers gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

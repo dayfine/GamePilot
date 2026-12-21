@@ -223,8 +223,8 @@ retries 0
 postconditions:
 none
 no repeat
-== autostory/plans/04.05-mt-moon-fossil.plan.json
-frlg 04.05-mt-moon-fossil from Route4_PokemonCenter_1F (11, 2) north: 5 route, 1 heal, 3 branch, 4 legs, 1 talk, 1 scene, 3 step, 2 battle, 1 ready, 1 game_action
+== autostory/plans/04.05-mt-moon-1f.plan.json
+frlg 04.05-mt-moon-1f from Route4_PokemonCenter_1F (11, 2) north: 3 route, 1 heal, 1 branch, 1 legs, 1 talk, 1 scene
 route4_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
 heal_route4: heal
 mt_moon_entrance: [run] route to MtMoon_1F (18, 37) north
@@ -233,10 +233,22 @@ mt_moon_1f: [run] legs north 12, east 8, north 12, east 3, south 1, east 9, nort
 below_moon_stone: [run] route to MtMoon_1F (3, 3) north
 moon_stone_ball: talk
 found_moon_stone: scene => MtMoon_1F (3, 3) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/04.05b-mt-moon-b2f.plan.json
+frlg 04.05b-mt-moon-b2f from MtMoon_1F (3, 3) north: 2 branch, 1 route, 1 legs
 repel_before_b2f_ladder_foot_branch: branch when option:use_mail_glitch=true { then: [repel_before_b2f_ladder_foot: [use_item] game_action {"item":"repel","if_held":true}]; else: [] }
 b2f_ladder_foot: [run] route to MtMoon_B2F (26, 21) east
 repel_before_b2f_south_branch: branch when option:use_mail_glitch=true { then: [repel_before_b2f_south: [use_item] game_action {"item":"repel","if_held":true}]; else: [] }
-b2f_south: [run] legs north 4, east 8, west 2, south 5, east 8, north 3, west 1, north 5, east 7, south 14, west 9, south 10, west 29, east 3, north 17
+b2f_south: [run] legs north 4, east 8, west 2, south 5, east 8, north 3, west 1, north 5, east 7, south 14, west 9, south 10, west 29, east 3, north 17 time_limit_s 900
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/04.05c-mt-moon-fossil.plan.json
+frlg 04.05c-mt-moon-fossil from MtMoon_B2F (11, 21) north: 4 step, 2 battle, 1 ready, 2 legs, 2 game_action, 2 route
 grunt_line: step east
 rocket_grunt: battle => MtMoon_B2F (12, 21) east
 ready_for_miguel: ready at Route4_PokemonCenter_1F (7, 4) north
@@ -244,8 +256,11 @@ below_miguel_trigger: [run] legs east 1, north 9, east 1
 miguel_trigger: step north
 super_nerd_miguel: battle => MtMoon_B2F (14, 11) north
 below_helix_fossil: [run] legs north 3
-helix_fossil: [fossil] game_action {"fossil":"helix"}
-helix_gap: step north
+helix_fossil: [fossil] game_action {"fossil":"helix"} skip_if option:fossil=dome
+helix_gap: step north skip_if option:fossil=dome
+below_dome_fossil: [run] route to MtMoon_B2F (13, 8) north skip_if option:fossil!=dome
+dome_fossil: [fossil] game_action {"fossil":"dome"} skip_if option:fossil!=dome
+dome_gap: step north skip_if option:fossil!=dome
 route4_east: [run] route to Route4 (32, 6) south
 retries 0
 postconditions:
@@ -312,9 +327,21 @@ retries 0
 postconditions:
 none
 no repeat
-== autostory/plans/05.02c-cerulean-rival.plan.json
-frlg 05.02c-cerulean-rival from CeruleanCity (23, 7) north: 2 branch, 1 step, 1 battle, 1 scene, 3 route, 1 heal
-bulbasaur_razor_leaf_prep_branch: branch when option:starter=bulbasaur { then: [route4_razor_leaf_patch: [run] route to Route4 (86, 16) west; learn_razor_leaf: [grind] game_action {"slot":1,"level":22,"encounters":10,"pace":"west","heal_every":99,"round":true} time_limit_s 1200; cerulean_road: [run] route to Route4 (94, 11) east; cerulean_east_wall: [run] route to CeruleanCity (26, 21) east; cerulean_nurse_pre: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north; heal_cerulean_pre: heal; back_below_rival_bulbasaur: [run] route to CeruleanCity (23, 7) north]; else: [] }
+== autostory/plans/05.02c-route4-razor-leaf.plan.json
+frlg 05.02c-route4-razor-leaf from CeruleanCity (23, 7) north: 5 route, 1 game_action, 1 heal
+route4_razor_leaf_patch: [run] route to Route4 (86, 16) west
+learn_razor_leaf: [grind] game_action {"slot":1,"level":22,"encounters":10,"pace":"west","heal_every":99,"round":true} time_limit_s 1200
+cerulean_road: [run] route to Route4 (94, 11) east
+cerulean_east_wall: [run] route to CeruleanCity (26, 21) east
+cerulean_nurse_pre: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
+heal_cerulean_pre: heal
+back_below_rival_bulbasaur: [run] route to CeruleanCity (23, 7) north
+retries 0
+postconditions:
+none
+no repeat
+== autostory/plans/05.02d-cerulean-rival.plan.json
+frlg 05.02d-cerulean-rival from CeruleanCity (23, 7) north: 1 branch, 1 step, 1 battle, 1 scene, 3 route, 1 heal
 cerulean_super_potions_branch: branch when option:use_mail_glitch=true { then: [cerulean_mart_clerk: [run] route to CeruleanCity_Mart (4, 3) west; buy_super_potions: [mart] game_action {"map":"CeruleanCity_Mart","items":[{"item":"super-potion","quantity":3}]}; back_below_rival: [run] route to CeruleanCity (23, 7) north]; else: [] }
 rival_trigger: step north
 rival_cerulean: battle => CeruleanCity (23, 6) south
@@ -1905,7 +1932,7 @@ unown.off_aide_row: [run] route to VermilionCity (15, 8) south
 unown.east_on_row_8: [run] route to VermilionCity (24, 8) east
 unown.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 unown.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
-unown.to_tanoby_shore: [run] route to SevenIsland_TanobyRuins (64, 4) south fighting trainers
+unown.to_tanoby_shore: [run] route to SevenIsland_TanobyRuins (64, 4) south fighting trainers time_limit_s 1500
 unown.surf_tanoby: [surf] game_action {} => SevenIsland_TanobyRuins (64, 5) south
 unown.to_spot: [run] route to SevenIsland_TanobyRuins_MoneanChamber (11, 14) north fighting trainers
 unown.save_before: [save_game] game_action {}
@@ -3607,7 +3634,7 @@ marill.off_aide_row: [run] route to VermilionCity (15, 8) south
 marill.east_on_row_8: [run] route to VermilionCity (24, 8) east
 marill.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 marill.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
-to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
+to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers time_limit_s 1500
 save_before: [save_game] game_action {}
 catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"marill","location":"ruin_valley"} time_limit_s 3600
 marill.save_catch: [save_game] game_action {}
@@ -3631,7 +3658,7 @@ remoraid.off_aide_row: [run] route to VermilionCity (15, 8) south
 remoraid.east_on_row_8: [run] route to VermilionCity (24, 8) east
 remoraid.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 remoraid.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
-to_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
+to_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers time_limit_s 1500
 register_rod: [register_item] game_action {"item":"super-rod"}
 save_before: [save_game] game_action {}
 catch: [wild_rng] game_action {"method":"super_rod","version":"leafgreen","species":"remoraid","location":"water_path","advances":[1400,4000]} time_limit_s 3600
@@ -3772,7 +3799,7 @@ none
 no repeat
 == egg_rng/plans/02-egg-held.plan.json
 frlg 02-egg-held from (no start): 1 game_action
-egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low","egg_species":"squirtle","species_option":"species","rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":99} => FourIsland (16, 15) north time_limit_s 7200
+egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low","egg_species":"squirtle","species_option":"species","pickup_seed":"4AA3","pickup_advances":[2000,20000],"rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":99} => FourIsland (16, 15) north time_limit_s 7200
 retries 0
 postconditions:
 none

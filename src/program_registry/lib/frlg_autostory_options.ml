@@ -26,6 +26,14 @@ let game_option : Run_options.declared =
     doc = "the game played: its tile on the Switch HOME and its RNG seed table";
   }
 
+let fossil_option : Run_options.declared =
+  {
+    key = "fossil";
+    value = Run_options.One_of [ "helix"; "dome" ];
+    presence = Run_options.Default "helix";
+    doc = "the Mt. Moon fossil taken in 04.05c: helix (Omanyte) or dome (Kabuto)";
+  }
+
 let player_name_option : Run_options.declared =
   {
     key = Frlg_actions.New_game_intro.name_option;
@@ -79,6 +87,7 @@ let program
          fly_slot;
          game_option;
          player_name_option;
+         fossil_option;
          sid_finder_option;
          starter_rng_option;
        ]
