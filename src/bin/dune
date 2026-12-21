@@ -54,6 +54,7 @@
   gamepilot.run_flags
   gamepilot.run_args
   gamepilot.scarce_gate
+  gamepilot.scarce_verify
   gamepilot.pokemon_flags
   gamepilot.strings
   unix

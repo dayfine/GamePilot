@@ -1,6 +1,11 @@
 (* Whether a run asks the scarce-run gate, and for which console
    (Scarce_gate.mli). The flags are read as dev/scarce/console_run.sh reads
-   them; each rule below is one of its cases or one of the hook's patterns. *)
+   them; each rule below is one of its cases or one of the hook's patterns in
+   dev/scarce-run.conf: --console ID that is not the emulator, --consoles,
+   --serial, --capture, or --backend switch without --replay. One more is a run
+   the hook cannot see: no backend flag where consoles.json lists one console,
+   a Switch (Console_config.expand_console_flag gives the run that console). An
+   agent's run whose console cannot be told is refused, as console_run.sh does. *)
 
 type decision = Not_a_console_run | Human | Ask of string
 
