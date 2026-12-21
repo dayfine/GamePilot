@@ -130,7 +130,7 @@ Give each as `--options KEY=VALUE`:
 | `species` | text | optional | comma-separated species slugs for target=specific-list (e.g. ekans,voltorb) |
 | `sell-rare-candy` | 0 to 99 | optional | most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it) |
 | `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
-| `coins` | 1 to 9999 | optional | coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two Dratini; 2800 for one) |
+| `coins` | 1 to 9999 | optional | coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two Dratini; 2800 for one; 9999 for Porygon, the last coins from slot spins) |
 | `census` | run \| reuse | default `run` | run: walk every box at Celadon's PC before the chain to count what the save holds (target=everything and missing-on-dex); reuse: the save's last census, if nothing passed since |
 | `game` | firered \| leafgreen | default `firered` | the save's game: the dex wants that game's version exclusives, not the other's |
 | `evolve` | text | optional | evolve each catch before its deposit, <into>:<level or stone>,... (e.g. metapod:7,butterfree:10); set per copy from the census |
@@ -194,7 +194,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 18-magneton | From anywhere outdoors: shiny Magneton in the Power Plant, reached on Surf, timed for the Switch, deposited and healed in Lavender Town |
 | 19-tentacool | From anywhere outdoors: shiny Tentacool surfing in Vermilion City's harbor, timed for the Switch, deposited and healed |
 | 20-sell-rare-candies | From anywhere outdoors: Rare Candies sold at the Celadon Dept. Store for Game Corner coins, 20 kept |
-| 21-game-corner-coins | From anywhere outdoors: 5,600 coins in the Coin Case at Celadon Game Corner for two Dratini prizes |
+| 21-game-corner-coins | From anywhere outdoors: coins in the Coin Case at Celadon Game Corner (5,600 for two Dratini; --options coins=9999 for Porygon), ending outside the prize room |
 | 22-0-dratini-to-counter | From anywhere outdoors: to the Celadon prize clerk for Dratini, saved there by the runner, where 22-dratini starts |
 | 22-dratini | Facing the Celadon prize clerk (22-0-dratini-to-counter's save): shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
 | 23-0-clefairy-to-counter | From anywhere outdoors: to the Celadon prize clerk for Clefairy, saved there by the runner, where 23-clefairy starts |
@@ -265,7 +265,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: da6861343a8b -->
+<!-- plans: f44d42cd8b73 -->
 <!-- /generated -->
 
 

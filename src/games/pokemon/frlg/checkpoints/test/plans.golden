@@ -2289,7 +2289,7 @@ no repeat
 frlg 21-game-corner-coins from anywhere outdoors: 2 game_action, 2 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 to_coins_clerk: [run] route to CeladonCity_GameCorner (6, 4) north
-buy_coins: [buy_coins] game_action {"up_to":5600} skip_if coins_at_least:5600
+buy_coins: [buy_coins] game_action {"up_to":5600} time_limit_s 1800
 outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
@@ -2752,17 +2752,8 @@ retries 0
 postconditions:
 none
 no repeat
-<<<<<<< HEAD
 == dex_collection/plans/55-0-porygon-to-counter.plan.json
 frlg 55-0-porygon-to-counter from anywhere outdoors: 1 game_action, 1 route
-=======
-== dex_collection/plans/55-porygon.plan.json
-frlg 55-porygon from anywhere outdoors: 8 game_action, 5 route
-fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
-to_coins_clerk: [run] route to CeladonCity_GameCorner (6, 4) north
-buy_coins: [buy_coins] game_action {"up_to":9999} skip_if coins_at_least:9999 time_limit_s 1800
-out_of_game_corner: [run] route to CeladonCity (39, 21) south
->>>>>>> origin/main
 porygon.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 porygon.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 retries 0
