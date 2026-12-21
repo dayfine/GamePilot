@@ -6,12 +6,16 @@
     The game's sound is on Mono and its button mode on Help (the seed column
     ["Mono / Help / A"]). *)
 
-(** How {!Wild_rng} triggers a wild encounter after the RNG reset. *)
-type encounter_method =
+(** How {!Wild_rng} triggers a wild encounter after the RNG reset
+    ({!Wild_encounter_method}). *)
+type encounter_method = Wild_encounter_method.t =
   | Grass  (** Sweet Scent in tall grass or indoor encounter floors. *)
   | Surf  (** Sweet Scent while surfing on water. *)
   | Good_rod  (** Registered Good Rod ([Select]) facing water + bite A. *)
   | Super_rod  (** Registered Super Rod ([Select]) facing water + bite A. *)
+  | Safari of Safari_zone_presses.t
+      (** Sweet Scent in a Safari Zone grass area: ["grass"] at a Safari
+          location. *)
 
 (** How {!Wild_rng} catches a wild encounter once it begins. *)
 type catch_mode =
@@ -71,8 +75,8 @@ type t = {
       (** The species, the ball, the balls; its encounters are the attempts. *)
   catch_mode : catch_mode;
       (** Catch strategy: [Throw_only] by default, or [Catch_policy] for
-          {!Battle_catch_steps} Phase 1, Phase 2, or Spore-then-throw catching.
-      *)
+          {!Battle_catch_steps} Phase 1, Phase 2, Spore-then-throw, or the
+          Safari Zone's turns ({!Wild_encounter_method.safari_catch}). *)
   visual_shiny_check : bool;
       (** When [true], run {!Frlg_readers.Shiny_encounter_detector} during the
           wild battle intro to skip catch turns and balls on visual misses.
@@ -101,12 +105,12 @@ val is_fishing : encounter_method -> bool
 (** [true] for [Good_rod] and [Super_rod] (registered rod cast + bite A). *)
 
 val encounter_method_to_string : encounter_method -> string
-(** ["grass"], ["surf"], ["good_rod"], or ["super_rod"]. *)
+(** {!Wild_encounter_method.to_string}. *)
 
 val encounter_method :
   where:string -> Json_field.obj -> (encounter_method, string) result
-(** Reads optional ["method"] (["grass"] | ["surf"] | ["good_rod"] |
-    ["super_rod"], default [Grass]). *)
+(** {!Wild_encounter_method.decode}: the location's Safari area is {!decode}'s.
+*)
 
 val default_seeds : string
 (** Default mGBA seed table filename when ["seeds"] is omitted from a plan. *)
@@ -255,8 +259,8 @@ val decode :
   (t, Pokemon_engine.Failure.cause) result
 (** Decodes a ["wild_rng"] action. ["tid"] and ["sid"] come from [--options],
     else the plan, else [fallback]; ["frame_model"] defaults to
-    [default_frame_model], itself ["mgba"]; ["visual_shiny_check"] defaults to
-    [true] on ["switch"]. *)
+    [default_frame_model] (["mgba"]); the method is
+    {!Wild_encounter_method.at_location}'s. *)
 
 val encounter_slots : string
 (** FireRed's encounter-slots file:

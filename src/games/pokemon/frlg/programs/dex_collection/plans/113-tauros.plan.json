@@ -1,0 +1,109 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "113-tauros",
+    "title": "From anywhere outdoors: Tauros in the Safari Zone's Area 3 West, across the pond on Surf (4% grass), timed for the Switch, Safari Balls by the turn table, retired, deposited and healed at Fuchsia",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "tauros.fly",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FuchsiaCity"
+        },
+        "skip_if": ["on_map:FuchsiaCity"],
+        "declared_after": {
+          "place": "fuchsia_center_outside"
+        },
+        "why": "Fly to Fuchsia City."
+      },
+      {
+        "id": "tauros.to_gate",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FuchsiaCity_SafariZone_Entrance",
+            "tiles": [
+              [4, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Walk into the Safari Zone gate, one tile south of the attendant's middle trigger, facing it."
+      },
+      {
+        "id": "tauros.save_before",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Save in the gate: the Safari Zone cannot be saved in, so each RNG reset boots here, pays and walks in blind."
+      },
+      {
+        "id": "tauros.catch",
+        "time_limit_s": 3600,
+        "kind": "game_action",
+        "action": "wild_rng",
+        "args": {
+          "method": "grass",
+          "species": "tauros",
+          "location": "safari_zone_area_3_west",
+          "ball": "safari-ball",
+          "balls": 30
+        },
+        "why": "Timed Wild RNG encounter in Area 3 West (across the pond on Surf), thrown at by the Safari turn table for tauros; a flee is a failed attempt."
+      },
+      {
+        "id": "tauros.retire",
+        "kind": "game_action",
+        "action": "safari_retire",
+        "args": {},
+        "why": "RETIRE back to the gate (FireRed cannot save inside the Safari Zone); the warp in lands on the gate's north tile (4, 1) and the scene steps the player down one, to be confirmed on mGBA.",
+        "declared_after": {
+          "map": "FuchsiaCity_SafariZone_Entrance",
+          "tiles": [
+            [4, 2]
+          ],
+          "facing": "south"
+        }
+      },
+      {
+        "id": "tauros.save_catch",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Keep the shiny tauros."
+      },
+      {
+        "id": "tauros.to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "fuchsia_center_pc"
+          }
+        },
+        "why": "Walk out of the gate to Fuchsia's Pokemon Center PC."
+      },
+      {
+        "id": "tauros",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "fuchsia",
+          "species": "tauros"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs Fly (--options fly_slot=N), 500 money and Surf and a Sweet Scent user last in a party of five. Saves in the gate; the catch retires out of the zone before saving."
+  }
+}

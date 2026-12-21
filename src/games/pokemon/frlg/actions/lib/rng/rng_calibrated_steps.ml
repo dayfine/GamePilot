@@ -216,12 +216,27 @@ let calibrated_shiny_at ~log st slot =
         | None -> st.calibrator := next_cal );
       None
 
+(* The Safari Zone's misses are caught with its turns too (the fork's
+   auto_catch_safari for every encounter), by the table of the species on the
+   battle's opening (the fork's read_encounter): a miss is often another slot
+   (testing-3: Exeggcute thrown at by Chansey's table). Unread: the plan's. *)
+let miss_config ~foe_species = function
+  | P.Catch_policy { config; _ } ->
+      let read plan_species =
+        Option.value (foe_species ()) ~default:plan_species
+      in
+      {
+        P.default_catch_config with
+        safari_species = Option.map read config.safari_species;
+      }
+  | P.Throw_only -> P.default_catch_config
+
 (* A visual miss caught with row cal_ball_row's balls, its Summary read. *)
-let calibration_catch ~log st ~shiny_at ~party policy =
+let calibration_catch ~log st ~foe_species ~shiny_at ~party policy =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let config, policy =
     ball_row_catch ~ball_row:st.spec.cal_ball_row
-      (P.default_catch_config, policy)
+      (miss_config ~foe_species st.spec.catch_mode, policy)
   in
   let steps = Battle_catch_steps.make ~log config in
   match Pokemon_catch.Catch_runner.run ~log steps policy with
@@ -233,11 +248,14 @@ let calibration_catch ~log st ~shiny_at ~party policy =
 
 (* Uncaught: no sample, so time another target (the fork keeps its own). *)
 let fast_calibration_on_miss ~log st ~shiny_at ~party =
-  match st.spec.calibration_catch ~species:Capture_steps.read_foe_species with
+  let read = lazy (Capture_steps.read_foe_species ()) in
+  let foe_species () = Lazy.force read in
+  match st.spec.calibration_catch ~species:foe_species with
   | None ->
       log (st.label () ^ ": visual miss left uncaught: no sample.");
       keep_aim_moving ~log st !(st.target) None
-  | Some policy -> calibration_catch ~log st ~shiny_at ~party policy
+  | Some policy ->
+      calibration_catch ~log st ~foe_species ~shiny_at ~party policy
 
 let calibrated_catch ~log ~show_counters ~find_encounter ~prepare capture ~party
     =

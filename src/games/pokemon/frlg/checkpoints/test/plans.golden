@@ -2168,6 +2168,24 @@ retries 0
 postconditions:
 party includes paras
 no repeat
+== dex_collection/plans/110-chansey.plan.json
+frlg 110-chansey from anywhere outdoors: 7 game_action, 4 route, 1 heal
+chansey.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
+chansey.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
+chansey.save_before: [save_game] game_action {}
+chansey.catch: [wild_rng] game_action {"method":"grass","species":"chansey","location":"safari_zone_area_2_north","ball":"safari-ball","balls":30} time_limit_s 3600
+chansey.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
+chansey.save_catch: [save_game] game_action {}
+chansey.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
+chansey.evolve: [evolve_catch] game_action {"species":"chansey"} time_limit_s 1200
+chansey.deposit: [pc_deposit] game_action {"species":["chansey"],"evolved":true,"to":"living_dex_stage"}
+chansey.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+chansey.heal: heal
+chansey.outside: [run] route to FuchsiaCity (25, 32) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_collection/plans/110-lost-cave-incense.plan.json
 frlg 110-lost-cave-incense from FiveIsland (8, 10) west: 5 route, 16 game_action
 incense.to_west_shore: [run] route to FiveIsland (8, 10) west
@@ -2191,6 +2209,132 @@ incense.to_harbor: [run] route to FiveIsland_Harbor (8, 5) south
 incense.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
 incense.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/111-chansey.plan.json
+frlg 111-chansey from anywhere outdoors: 7 game_action, 4 route, 1 heal
+chansey.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
+chansey.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
+chansey.save_before: [save_game] game_action {}
+chansey.catch: [wild_rng] game_action {"method":"grass","species":"chansey","location":"safari_zone_area_2_north","ball":"safari-ball","balls":30} time_limit_s 3600
+chansey.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
+chansey.save_catch: [save_game] game_action {}
+chansey.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
+chansey.evolve: [evolve_catch] game_action {"species":"chansey"} time_limit_s 1200
+chansey.deposit: [pc_deposit] game_action {"species":["chansey"],"evolved":true,"to":"living_dex_stage"}
+chansey.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+chansey.heal: heal
+chansey.outside: [run] route to FuchsiaCity (25, 32) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/112-kangaskhan.plan.json
+frlg 112-kangaskhan from anywhere outdoors: 7 game_action, 4 route, 1 heal
+kangaskhan.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
+kangaskhan.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
+kangaskhan.save_before: [save_game] game_action {}
+kangaskhan.catch: [wild_rng] game_action {"method":"grass","species":"kangaskhan","location":"safari_zone_area_1_east","ball":"safari-ball","balls":30} time_limit_s 3600
+kangaskhan.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
+kangaskhan.save_catch: [save_game] game_action {}
+kangaskhan.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
+kangaskhan.evolve: [evolve_catch] game_action {"species":"kangaskhan"} time_limit_s 1200
+kangaskhan.deposit: [pc_deposit] game_action {"species":["kangaskhan"],"evolved":true,"to":"living_dex_stage"}
+kangaskhan.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+kangaskhan.heal: heal
+kangaskhan.outside: [run] route to FuchsiaCity (25, 32) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/113-tauros.plan.json
+frlg 113-tauros from anywhere outdoors: 7 game_action, 4 route, 1 heal
+tauros.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
+tauros.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
+tauros.save_before: [save_game] game_action {}
+tauros.catch: [wild_rng] game_action {"method":"grass","species":"tauros","location":"safari_zone_area_3_west","ball":"safari-ball","balls":30} time_limit_s 3600
+tauros.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
+tauros.save_catch: [save_game] game_action {}
+tauros.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
+tauros.evolve: [evolve_catch] game_action {"species":"tauros"} time_limit_s 1200
+tauros.deposit: [pc_deposit] game_action {"species":["tauros"],"evolved":true,"to":"living_dex_stage"}
+tauros.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+tauros.heal: heal
+tauros.outside: [run] route to FuchsiaCity (25, 32) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/114-rhyhorn.plan.json
+frlg 114-rhyhorn from anywhere outdoors: 7 game_action, 4 route, 1 heal
+rhyhorn.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
+rhyhorn.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
+rhyhorn.save_before: [save_game] game_action {}
+rhyhorn.catch: [wild_rng] game_action {"method":"grass","species":"rhyhorn","location":"safari_zone_entrance","ball":"safari-ball","balls":30} time_limit_s 3600
+rhyhorn.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
+rhyhorn.save_catch: [save_game] game_action {}
+rhyhorn.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
+rhyhorn.evolve: [evolve_catch] game_action {"species":"rhyhorn"} time_limit_s 1200
+rhyhorn.deposit: [pc_deposit] game_action {"species":["rhyhorn"],"evolved":true,"to":"living_dex_stage"}
+rhyhorn.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+rhyhorn.heal: heal
+rhyhorn.outside: [run] route to FuchsiaCity (25, 32) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/115-rhyhorn.plan.json
+frlg 115-rhyhorn from anywhere outdoors: 7 game_action, 4 route, 1 heal
+rhyhorn.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
+rhyhorn.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
+rhyhorn.save_before: [save_game] game_action {}
+rhyhorn.catch: [wild_rng] game_action {"method":"grass","species":"rhyhorn","location":"safari_zone_entrance","ball":"safari-ball","balls":30} time_limit_s 3600
+rhyhorn.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
+rhyhorn.save_catch: [save_game] game_action {}
+rhyhorn.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
+rhyhorn.evolve: [evolve_catch] game_action {"species":"rhyhorn"} time_limit_s 1200
+rhyhorn.deposit: [pc_deposit] game_action {"species":["rhyhorn"],"evolved":true,"to":"living_dex_stage"}
+rhyhorn.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+rhyhorn.heal: heal
+rhyhorn.outside: [run] route to FuchsiaCity (25, 32) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/116-exeggcute.plan.json
+frlg 116-exeggcute from anywhere outdoors: 7 game_action, 4 route, 1 heal
+exeggcute.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
+exeggcute.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
+exeggcute.save_before: [save_game] game_action {}
+exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"safari_zone_entrance","ball":"safari-ball","balls":30} time_limit_s 3600
+exeggcute.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
+exeggcute.save_catch: [save_game] game_action {}
+exeggcute.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
+exeggcute.evolve: [evolve_catch] game_action {"species":"exeggcute"} time_limit_s 1200
+exeggcute.deposit: [pc_deposit] game_action {"species":["exeggcute"],"evolved":true,"to":"living_dex_stage"}
+exeggcute.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+exeggcute.heal: heal
+exeggcute.outside: [run] route to FuchsiaCity (25, 32) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/117-exeggcute.plan.json
+frlg 117-exeggcute from anywhere outdoors: 7 game_action, 4 route, 1 heal
+exeggcute.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
+exeggcute.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
+exeggcute.save_before: [save_game] game_action {}
+exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"safari_zone_entrance","ball":"safari-ball","balls":30} time_limit_s 3600
+exeggcute.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
+exeggcute.save_catch: [save_game] game_action {}
+exeggcute.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
+exeggcute.evolve: [evolve_catch] game_action {"species":"exeggcute"} time_limit_s 1200
+exeggcute.deposit: [pc_deposit] game_action {"species":["exeggcute"],"evolved":true,"to":"living_dex_stage"}
+exeggcute.to_nurse: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+exeggcute.heal: heal
+exeggcute.outside: [run] route to FuchsiaCity (25, 32) south
 retries 0
 postconditions:
 none

@@ -162,6 +162,7 @@ let test_cfg : Battle_catch_steps.config =
     bag = { ball_row = 2 };
     medicines = [];
     event_timeout_ms = 5000;
+    safari_species = None;
   }
 
 (* The screens after a ball, read as a catch (Battle_catch_end has its own
