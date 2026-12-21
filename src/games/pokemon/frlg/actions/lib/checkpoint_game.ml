@@ -126,6 +126,7 @@ let action_context t : Game_actions.context =
     facing = (fun () -> Option.bind t.at (fun at -> at.faces));
     stocks = Mart_plan.load;
     options = t.config.program_options;
+    console_id = t.config.console_id;
   }
 
 (* A game action that passed leaves the player where its [declared_after]

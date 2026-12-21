@@ -720,3 +720,19 @@
  (copy
   ../../programs/egg_rng/plans/03-egg-pickup.plan.json
   03-egg-pickup.plan.json))
+
+(test
+ (name test_coin_top_up)
+ (modules test_coin_top_up)
+ (libraries ounit2 matchers gamepilot.pokemon_engine gamepilot.frlg_actions))
+
+(test
+ (name test_slot_seat)
+ (modules test_slot_seat)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.grid_planning
+  gamepilot.frlg_overworld
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures))

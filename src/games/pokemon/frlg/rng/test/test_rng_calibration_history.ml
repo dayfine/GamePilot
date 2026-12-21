@@ -28,8 +28,48 @@ let update ?(force = false) u h hits =
   H.update ~log:quiet u h ~max_length:3 (cal ()) ~max_advance_possibilities:1
     ~advance_radius:2 ~force_finish:force hits
 
+(* A seed window of rows 100..112, the target the middle row (106). *)
+let window = List.init 13 (fun i -> 100 + i)
+let target_row = 6
+
+(* Two target hits in the held history, so the fork's wild branch is off. *)
+let held_hits =
+  let h = EH.make (cal ()) in
+  { h with held = { H.entries = [ (cal (), st 106 5); (cal (), st 106 5) ] } }
+
+let select_held h =
+  EH.select ~log:quiet h ~seed_values:window ~seed_position:target_row
+    ~advances:5 EH.Held ~previously_hit_held_frame:true ~times_not_held:0
+
+(* One pond catch landing [rows] off the target row, timed with what
+   [select] chose; the next reset's seed offset. *)
+let catch h rows =
+  let h = select_held h in
+  let h = EH.update_wild ~log:quiet h [ st (106 + rows) 9 ] in
+  (h, (select_held h).calibrations.seed_offset)
+
+let offsets_after rows_list =
+  List.fold_left
+    (fun (h, acc) rows ->
+      let h, o = catch h rows in
+      (h, o :: acc))
+    (held_hits, []) rows_list
+  |> snd |> List.rev
+
 let tests =
   [
+    ( "wrong-seed hits a row late move the seed offset earlier each time"
+    >:: fun _ ->
+      assert_that (offsets_after [ 1; 1; 1 ]) (floats [ -0.5; -0.75; -1.125 ])
+    );
+    ( "wrong-seed hits alternating a row late and early settle between"
+    >:: fun _ ->
+      let o = offsets_after [ 1; -1; 1; -1; 1; -1; 1; -1 ] in
+      let last = List.nth o 7 and before = List.nth o 6 in
+      assert_bool "within half a row" (Float.abs last <= 0.5);
+      assert_bool "settled" (Float.abs (last -. before) < 0.1) );
+    ( "wrong-seed hits more than five rows off are ignored" >:: fun _ ->
+      assert_that (offsets_after [ 6; -6 ]) (floats [ 0.; 0. ]) );
     ( "the seed bump cycles 0, +1, -1, +2, -2 with the uncertain attempts"
     >:: fun _ ->
       assert_that
