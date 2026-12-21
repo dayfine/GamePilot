@@ -56,6 +56,45 @@ def problems(plane):
             out.append(f'route "{route["id"]}": no waypoint {missing}')
         if len(route["waypoints"]) < 2:
             out.append(f'route "{route["id"]}": needs two waypoints or more')
+    return out + _walked_through(plane)
+
+
+def _inside(point, ring):
+    """Whether a point lies inside a closed ring of points (ray casting)."""
+    odd = False
+    for a, b in zip(ring, ring[1:]):
+        if (a[1] > point[1]) != (b[1] > point[1]) and point[0] < (b[0] - a[0]) * (
+            point[1] - a[1]
+        ) / (b[1] - a[1]) + a[0]:
+            odd = not odd
+    return odd
+
+
+def _cross(a, b, c, d):
+    """Whether segments a-b and c-d cross."""
+
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    return side(c, d, a) * side(c, d, b) < 0 and side(a, b, c) * side(a, b, d) < 0
+
+
+def _walked_through(plane):
+    """Hazards the driven path or a waypoint lies in: the drive is ground truth, so the hazard is misplaced."""
+    out = []
+    driven = [tuple(p) for p in plane["driven"]]
+    for hazard in plane["hazards"]:
+        points = [tuple(p) for p in hazard["points"]]
+        edges = list(zip(points, points[1:]))
+        if hazard["kind"] == "rock":
+            hit = any(_inside(p, points) for p in driven)
+            for waypoint in plane["waypoints"]:
+                if _inside((waypoint["x"], waypoint["y"]), points):
+                    out.append(f'waypoint "{waypoint["id"]}" lies inside hazard "{hazard["id"]}"')
+        else:
+            hit = any(_cross(a, b, c, d) for a, b in zip(driven, driven[1:]) for c, d in edges)
+        if hit:
+            out.append(f'the driven path goes through hazard "{hazard["id"]}"')
     return out
 
 

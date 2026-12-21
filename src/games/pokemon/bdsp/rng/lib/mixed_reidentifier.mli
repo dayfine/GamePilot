@@ -2,8 +2,8 @@
     known {!Xorshift128.state} and observed player blinks, finds the first and
     last blink advances and bounds the Pokemon model's next blink time.
 
-    Implements [docs/design/bdsp/BDSP-Static-Legendary-RNG.md] (§1.3,
-    dayfine/Arduino-Source#782), extending {!State_reidentifier} (upstream
+    Implements [docs/design/bdsp/BDSP-Static-Legendary-RNG.md] (section 3.3),
+    extending {!State_reidentifier} (upstream
     [PokemonBDSP_StateReidentifier.{h,cpp}]). *)
 
 type player_blink = {

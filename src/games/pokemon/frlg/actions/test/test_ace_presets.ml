@@ -120,7 +120,8 @@ let () =
     [
       case "the table's items"
         (fun () -> String.concat ", " (Ace_presets.slugs table))
-        "master-ball, luxury-ball, rare-candy, metal-coat, kings-rock";
+        "master-ball, luxury-ball, rare-candy, metal-coat, kings-rock, \
+         sun-stone, moon-stone";
       case "Master Ball: 999, then item 1"
         (fun () -> show_code (item "master-ball"))
         "+0xC6 <- 999, +0xC4 <- 1; exits";
@@ -136,12 +137,24 @@ let () =
       case "King's Rock: 999, then item 187"
         (fun () -> show_code (item "kings-rock"))
         "+0xC6 <- 999, +0xC4 <- 187; exits";
+      case "Sun Stone: 999, then item 93"
+        (fun () -> show_code (item "sun-stone"))
+        "+0xC6 <- 999, +0xC4 <- 93; exits";
+      case "Moon Stone: 999, then item 94"
+        (fun () -> show_code (item "moon-stone"))
+        "+0xC6 <- 999, +0xC4 <- 94; exits";
       case "Metal Coat's Boxes 5 to 8 (id 199 + 0x3340 = 0x3407)"
         (fun () -> names "metal-coat")
         "M……o EEEFD!n EEJB!n EI/!n";
       case "King's Rock's Boxes 5 to 8 (id 187 + 0x3340 = 0x33FB)"
         (fun () -> names "kings-rock")
         "Q……o EEEUD!n EEIB!n EI/!n";
+      case "Sun Stone's Boxes 5 to 8 (id 93 + 0x3340 = 0x339D)"
+        (fun () -> names "sun-stone")
+        "S……o EEEOD!n EEIB!n EI/!n";
+      case "Moon Stone's Boxes 5 to 8 (id 94 + 0x3340 = 0x339E)"
+        (fun () -> names "moon-stone")
+        "T……o EEEOD!n EEIB!n EI/!n";
       case "Boxes 5 to 8 are the digits of every item's id"
         (fun () ->
           List.filter
@@ -158,7 +171,7 @@ let () =
                  Printf.sprintf "%s %d" i.slug i.id)
                table.items))
         "master-ball 1, luxury-ball 11, rare-candy 68, metal-coat 199, \
-         kings-rock 187";
+         kings-rock 187, sun-stone 93, moon-stone 94";
       case "every item stores its own id"
         (fun () ->
           List.filter
@@ -170,7 +183,7 @@ let () =
         "";
       case "names Box 5 to 8 by item"
         (fun () -> String.concat " | " (Ace_presets.known_names table 5))
-        "BOX5 | G……o | J……o | M……o | Q……o";
+        "BOX5 | G……o | J……o | M……o | Q……o | S……o | T……o";
       case "boxes 12 to 14 named A"
         (fun () -> Ace_presets.box_name (item "luxury-ball") 13)
         "A";

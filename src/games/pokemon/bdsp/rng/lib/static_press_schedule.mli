@@ -41,10 +41,7 @@ val schedule :
   timings:timings ->
   Xorshift128.state ->
   (t, string) result
-(** Computes the {!t} schedule for [trigger_kind] starting from [state]:
-    - [Direct_no_pokemon_model]: constant span
-      [context.advance_delay + context.advances_after_accept] at
-      [confirm_seconds = 0.0].
-    - [Timeline_single_confirm]: simulates {!Static_timeline.simulate_timeline}
-      and picks the earliest gap with at least [timings.guard_seconds] clearance
-      on both sides and [confirm_seconds >= timings.ready_seconds]. *)
+(** Schedules [trigger_kind] from [state]: [Direct_no_pokemon_model] uses a
+    constant span ([opening_advances + advance_delay + advances_after_accept] at
+    [0.0 s]); [Timeline_single_confirm] picks the earliest blink-free gap
+    satisfying [timings]. *)

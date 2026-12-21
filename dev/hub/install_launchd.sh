@@ -1,6 +1,8 @@
 #!/bin/sh
 # Install or uninstall macOS launchd LaunchAgents for the GamePilot Control Hub
 # (`gamepilot ui`) and its optional periodic auto-updater (`dev/hub/update_hub.sh`).
+# The Hub runs the installed build ($GAMEPILOT_INSTALL_DIR/current, written by
+# dev/hub/install_build.sh), not a worktree's _build.
 #
 # All paths and ports are parameterized via environment variables (zero hardcoded
 # user/home paths). Run with --help for usage and variable defaults.
@@ -18,6 +20,8 @@ UPDATE_INTERVAL=${GAMEPILOT_HUB_UPDATE_INTERVAL:-600}
 LABEL=${GAMEPILOT_HUB_LABEL:-com.dayfine.gamepilot.hub}
 BRANCH=${GAMEPILOT_HUB_BRANCH:-main}
 LAUNCH_PATH=${GAMEPILOT_HUB_PATH:-/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin}
+MANUAL_CONTROL=${GAMEPILOT_HUB_MANUAL_CONTROL:-local}
+INSTALL_DIR=${GAMEPILOT_INSTALL_DIR:-$HOME/.local/share/gamepilot/install}
 
 UPDATER_LABEL="${LABEL}.updater"
 AGENTS_DIR="$HOME/Library/LaunchAgents"
@@ -40,7 +44,9 @@ Options:
   -h, --help    Show this help message and exit.
 
 Environment variables:
-  GAMEPILOT_HUB_DIR              Repo/worktree root (default: $DEFAULT_HUB_DIR)
+  GAMEPILOT_HUB_DIR              The updater's build checkout (default: $DEFAULT_HUB_DIR)
+  GAMEPILOT_INSTALL_DIR          Installed builds (default: \$HOME/.local/share/gamepilot/install)
+  GAMEPILOT_HUB_MANUAL_CONTROL   gamepilot ui --manual-control: local, lan or none (default: local)
   GAMEPILOT_RUNS                 Runs directory (default: \$HOME/.local/share/gamepilot/runs)
   GAMEPILOT_DAEMON               Optional path to gamepilot_daemon binary (exported if set)
   GAMEPILOT_HUB_LISTEN           Bind address for gamepilot ui (default: 0.0.0.0)
@@ -82,7 +88,7 @@ write_hub_plist() {
     esc_listen=$(xml_escape "$LISTEN_ADDR")
     esc_port=$(xml_escape "$PORT")
     esc_runs=$(xml_escape "$RUNS_DIR")
-    esc_dir=$(xml_escape "$HUB_DIR")
+    esc_dir=$(xml_escape "$INSTALL_DIR/current/data")
     esc_home=$(xml_escape "$HOME")
     esc_path=$(xml_escape "$LAUNCH_PATH")
     esc_stdout=$(xml_escape "$LOG_DIR/hub.stdout.log")
@@ -93,6 +99,14 @@ write_hub_plist() {
         esc_daemon=$(xml_escape "$DAEMON_BIN")
         daemon_env="        <key>GAMEPILOT_DAEMON</key>
         <string>${esc_daemon}</string>
+"
+    fi
+
+    manual_args=""
+    if [ "$MANUAL_CONTROL" != none ]; then
+        esc_manual=$(xml_escape "$MANUAL_CONTROL")
+        manual_args="        <string>--manual-control</string>
+        <string>${esc_manual}</string>
 "
     fi
 
@@ -113,7 +127,7 @@ write_hub_plist() {
         <string>${esc_port}</string>
         <string>--runs-dir</string>
         <string>${esc_runs}</string>
-    </array>
+${manual_args}    </array>
     <key>WorkingDirectory</key>
     <string>${esc_dir}</string>
     <key>EnvironmentVariables</key>
@@ -178,6 +192,8 @@ write_updater_plist() {
         <string>${esc_hub_label}</string>
         <key>GAMEPILOT_HUB_BRANCH</key>
         <string>${esc_branch}</string>
+        <key>GAMEPILOT_INSTALL_DIR</key>
+        <string>$(xml_escape "$INSTALL_DIR")</string>
     </dict>
     <key>StartInterval</key>
     <integer>${UPDATE_INTERVAL}</integer>
@@ -234,10 +250,10 @@ fi
 require_pos_int "GAMEPILOT_HUB_PORT" "$PORT"
 require_pos_int "GAMEPILOT_HUB_UPDATE_INTERVAL" "$UPDATE_INTERVAL"
 
-HUB_BIN="$HUB_DIR/src/_build/default/bin/gamepilot.exe"
+HUB_BIN="$INSTALL_DIR/current/gamepilot"
 if [ ! -x "$HUB_BIN" ]; then
-    printf 'install_launchd: gamepilot binary not found at %s\n' "$HUB_BIN" >&2
-    printf 'Build it first: (cd "%s/src" && opam exec -- dune build bin/gamepilot.exe)\n' "$HUB_DIR" >&2
+    printf 'install_launchd: no installed gamepilot at %s\n' "$HUB_BIN" >&2
+    printf 'Build and install first: sh "%s/dev/hub/update_hub.sh" (or install_build.sh after a build)\n' "$HUB_DIR" >&2
     exit 1
 fi
 

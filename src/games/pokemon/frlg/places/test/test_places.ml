@@ -72,9 +72,11 @@ let border_water name =
           first_in (List.init h (fun y -> is_water (w - 1) y));
         ]
 
-(* Where walks to the place may start: its map's warps, then those of the maps
-   it joins, then border water tiles for surf-only islands. *)
-let entrances name =
+(* Where walks to the place may start: its map's warps (nearest first, so a map
+   split by water tries its own bank's warp before an unreachable cave mouth),
+   then border water tiles for surf-only islands, then warps of joined maps. *)
+let entrances (p : Place_table.place) =
+  let name = p.map in
   let joined =
     match map name with
     | Ok m ->
@@ -83,7 +85,12 @@ let entrances name =
           m.connections
     | Error _ -> []
   in
-  let own = warp_tiles name and water = border_water name in
+  let dist (_, (t : Grid_geometry.Tile_pos.t)) =
+    abs (t.x - p.stand.x) + abs (t.y - p.stand.y)
+  in
+  let own =
+    List.sort (fun a b -> Int.compare (dist a) (dist b)) (warp_tiles name)
+  and water = border_water name in
   let others = List.concat_map warp_tiles joined in
   match own with
   | [] -> water @ others
@@ -100,7 +107,7 @@ let walk_from world (p : Place_table.place) (at_map, at_tile) =
 
 let reachable (p : Place_table.place) =
   let world = Lazy.force world in
-  if List.exists (fun e -> Result.is_ok (walk_from world p e)) (entrances p.map)
+  if List.exists (fun e -> Result.is_ok (walk_from world p e)) (entrances p)
   then None
   else Some (p.name ^ ": no walk from a warp of its map or the maps it joins")
 
@@ -165,10 +172,10 @@ let () =
     [
       case "every place's object is in the maps, usable from its stand tile"
         (fun () -> failures resolves)
-        "125 places, all pass";
+        "130 places, all pass";
       case "every place's stand tile is walked to from a warp"
         (fun () -> failures reachable)
-        "125 places, all pass";
+        "130 places, all pass";
       case "every town's Fly name is one Fly knows" towns_fly
         "12 towns, all pass";
       case "every town's nurse and mart start with the town's key" towns_prefix

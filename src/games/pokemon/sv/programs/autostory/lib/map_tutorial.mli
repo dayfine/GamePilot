@@ -4,9 +4,9 @@
     receive the Rotom Phone, clear the map tutorial and fix the map view, then
     return to the overworld.
 
-    Where it differs: walks poll between stick tilts rather than watching under
-    one long hold, and map tutorial pages are distinguished from the rotating
-    map ({!Sv_readers.Map_screen}). *)
+    Where it differs: a walk's hold ({!Sv_walk.Story_walk.until_dialog}) also
+    stops when the minimap shows, and map tutorial pages are distinguished from
+    the rotating map ({!Sv_readers.Map_screen}). *)
 
 type screen = {
   main_menu : int option;  (** {!Sv_readers.Main_menu.cursor}. *)
@@ -24,6 +24,8 @@ val nothing : screen
 type game_steps = {
   read_screen : unit -> screen;
   submit : Sv_actions.Story_input.submit;
+  race : Wire.command list -> stop:(screen -> bool) -> bool;
+      (** The inputs run until [stop] reads on a frame: [true] when it did. *)
   now : unit -> float;  (** The daemon's clock, ms. *)
   log : string -> unit;
 }

@@ -31,19 +31,33 @@ let parse_nonneg ~flag v =
 
 let claim_root () = Console_claim.Claim.default_root ()
 let resolve_owner t = Console_claim.Owner.current ?flag:t.owner ()
+let ( let* ) = Result.bind
+
+(* The configured id of the console named ("b" for console-b), or the name as
+   typed when no console is configured. *)
+let configured_id typed =
+  let* consoles = Console_config.load () in
+  if consoles = [] then Ok typed
+  else
+    Result.map
+      (fun (c : Console_config.console) -> c.id)
+      (Console_config.lookup consoles typed)
+
+let console_key typed =
+  let* id = configured_id typed in
+  Console_claim.Claim.key_of_console id
 
 let require_console_owner ~cmd t =
-  let ( let* ) = Result.bind in
-  let* id =
+  let* typed =
     Option.to_result ~none:(cmd ^ ": --console ID is required") t.console
   in
-  let* key = Console_claim.Claim.key_of_console id in
+  let* key = console_key typed in
   Ok (key, resolve_owner t)
 
 let resolve_console_key_opt t =
   match t.console with
   | None -> Ok None
-  | Some id -> Result.map Option.some (Console_claim.Claim.key_of_console id)
+  | Some typed -> Result.map Option.some (console_key typed)
 
 let daemon_or_default t =
   Option.value t.daemon ~default:(Repo_io.Repo_files.default_daemon ())

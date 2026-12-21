@@ -2,7 +2,7 @@ module J = Json_field
 module R = Frlg_rng
 module CS = Pokemon_catch.Catch_state
 
-type encounter_method = Grass | Surf | Super_rod
+type encounter_method = Grass | Surf | Good_rod | Super_rod
 
 type catch_mode =
   | Throw_only
@@ -56,21 +56,33 @@ let encounter_slots_for = function
   | "leafgreen" -> assets ^ "encounter_slots_leafgreen.json"
   | _ -> encounter_slots
 
-let default_seeds_for_model m =
-  if m = "switch" then "rng_seeds_switch_fr_eng.json" else default_seeds
+let default_seeds_for_model ?(version = "firered") m =
+  match (m, version) with
+  | "switch", "leafgreen" -> "rng_seeds_switch_lg_eng.json"
+  | "switch", _ -> "rng_seeds_switch_fr_eng.json"
+  | _ -> default_seeds
+
+let version_of_options options =
+  match Run_options.find options Census_ledger.game_option with
+  | Some "leafgreen" -> "leafgreen"
+  | _ -> "firered"
+
+let seeds_or_default ~options m seeds =
+  Option.value seeds
+    ~default:(default_seeds_for_model ~version:(version_of_options options) m)
 
 let frame_model_for_backend b =
   if b = "switch" then "switch" else default_frame_model
 
-let encounter_method_to_string = function
-  | Grass -> "grass"
-  | Surf -> "surf"
-  | Super_rod -> "super_rod"
+let method_names = function
+  | Grass -> ("grass", "grass")
+  | Surf -> ("surf", "surfing")
+  | Good_rod -> ("good_rod", "goodrod")
+  | Super_rod -> ("super_rod", "superrod")
 
-let encounter_table_kind = function
-  | Grass -> "grass"
-  | Surf -> "surfing"
-  | Super_rod -> "superrod"
+let is_fishing = function Good_rod | Super_rod -> true | Grass | Surf -> false
+let encounter_method_to_string m = fst (method_names m)
+let encounter_table_kind m = snd (method_names m)
 
 let throw_only_policy (c : Capture_plan.t) : CS.policy =
   let base =
@@ -107,18 +119,20 @@ let advances ~where args =
 
 let frame_model ?(default = default_frame_model) ~where args =
   let* name = J.string_opt ~where "frame_model" args in
-  let name = Option.value ~default name in
-  if Option.is_some (find_frame_model name) then Ok name
-  else J.error "%sframe_model is %s, not mgba or switch" where name
+  match Option.value ~default name with
+  | ("mgba" | "switch") as n -> Ok n
+  | n -> J.error "%sframe_model is %s, not mgba or switch" where n
 
 let encounter_method ~where args =
   let* name = J.string_opt ~where "method" args in
   match name with
   | None | Some "grass" -> Ok Grass
   | Some "surf" -> Ok Surf
+  | Some "good_rod" -> Ok Good_rod
   | Some "super_rod" -> Ok Super_rod
   | Some other ->
-      J.error "%smethod is %s, not grass, surf, or super_rod" where other
+      J.error "%smethod is %s, not grass, surf, good_rod, or super_rod" where
+        other
 
 let version ~where ~options args =
   let* planned = J.string_opt ~where "version" args in
@@ -151,18 +165,17 @@ let catch_mode ~where ~options (c : Capture_plan.t) args =
         "%scatch_mode is %s, not throw_only, phase1, phase2, or spore_ball"
         where other
 
-let resolved_opt_int ~where ~options ~default ~low ~high name args =
+let opt_or ~where ~options ~default ~low ~high name args =
   match Run_options.int options name with
   | Some n when n >= low && n <= high -> Ok n
   | _ -> opt_int ~where ~default ~low ~high name args
 
 let resolved_attempts ~where ~options =
-  resolved_opt_int ~where ~options ~default:default_attempts ~low:1
-    ~high:max_attempts "attempts"
+  opt_or ~where ~options ~default:default_attempts ~low:1 ~high:max_attempts
+    "attempts"
 
 let resolved_cal_ball_row ~where ~options =
-  resolved_opt_int ~where ~options ~default:0 ~low:0 ~high:max_cal_ball_row
-    "cal_ball_row"
+  opt_or ~where ~options ~default:0 ~low:0 ~high:max_cal_ball_row "cal_ball_row"
 
 let resolved_id ~where ~options ~fallback name args =
   match (Run_options.int options name, J.find name args, fallback) with
@@ -179,14 +192,13 @@ let read_first ~options ~fallback ~default_frame_model ~where args =
   let* tid = id_of ~fallback:fallback.tid "tid" args in
   let* sid = id_of ~fallback:fallback.sid "sid" args in
   let* max_encounters = resolved_attempts ~where ~options args in
-  let* capture = Capture_plan.read ~where args in
-  let first_capture =
-    Capture_plan.apply_options options
-      { capture with max_encounters; catches = 1 }
+  let* c = Capture_plan.read ~where args in
+  let c =
+    Capture_plan.apply_options options { c with max_encounters; catches = 1 }
   in
   let* model = frame_model ~default:default_frame_model ~where args in
-  let+ mode = catch_mode ~where ~options first_capture args in
-  (advance_range, (tid, sid), first_capture, model, mode)
+  let+ mode = catch_mode ~where ~options c args in
+  (advance_range, (tid, sid), c, model, mode)
 
 (* Fields are read last first: of two bad fields, the later one is reported. *)
 let read ~options ~fallback ~default_frame_model ~where args =
@@ -213,7 +225,8 @@ let read ~options ~fallback ~default_frame_model ~where args =
     location;
     tid = fst ids;
     sid = snd ids;
-    seeds = Option.value ~default:(default_seeds_for_model frame_model) seeds;
+    seeds =
+      Option.value seeds ~default:(default_seeds_for_model ~version frame_model);
     boot_offset_ms = 0;
     seed_shift;
     ingame_offset;
@@ -233,10 +246,10 @@ let apply_timing_delta ~boot_delta_ms ~ingame_delta t =
   { t with boot_offset_ms; ingame_offset }
 
 let apply_calibration (e : R.Switch_rng_calibration.entry) t =
-  let super_rod = t.encounter_method = Super_rod in
+  let seq = R.Press_sequence.wild ~fishing:(is_fishing t.encounter_method) in
   let ingame = R.Switch_rng_calibration.ingame_offset ~location:t.location in
   apply_timing_delta ~boot_delta_ms:e.boot_offset_ms
-    ~ingame_delta:(ingame e (R.Press_sequence.wild ~super_rod))
+    ~ingame_delta:(ingame e seq)
     { t with seed_shift = (t.seed_shift + e.seed_shift) land seed_mask }
 
 let decode ?(options = Run_options.none) ?(fallback = no_trainer_ids)
@@ -244,9 +257,11 @@ let decode ?(options = Run_options.none) ?(fallback = no_trainer_ids)
   Action_args.decode ~action:"wild_rng"
     (read ~options ~fallback ~default_frame_model)
 
+let read_json_with path decode =
+  Result.bind (Repo_io.Repo_files.read_json path) decode
+
 let seed_column_of ~seeds ~seed_shift =
-  let* j = Repo_io.Repo_files.read_json (assets ^ seeds) in
-  let* db = R.Seeds_database.of_json j in
+  let* db = read_json_with (assets ^ seeds) R.Seeds_database.of_json in
   let shift s = (s + seed_shift) land seed_mask in
   let is_col (c : R.Seeds_database.column) = c.name = column in
   match List.find_opt is_col db.columns with
@@ -255,26 +270,14 @@ let seed_column_of ~seeds ~seed_shift =
 
 let slots t =
   let kind = encounter_table_kind t.encounter_method in
-  let* j = Repo_io.Repo_files.read_json (encounter_slots_for t.version) in
-  let* db = R.Encounters_database.of_json j in
+  let path = encounter_slots_for t.version in
+  let* db = read_json_with path R.Encounters_database.of_json in
   R.Encounters_database.slots db ~kind ~location:t.location
   |> Option.to_result ~none:("no " ^ kind ^ " slots for " ^ t.location)
 
-let parity_csf_offset ~ingame_offset (m : R.Rng_timings.frame_model) =
-  if m.ingame_advances_per_frame > 1.0 then float_of_int (ingame_offset land 1)
-  else 0.0
-
-let calibrated_model ~boot_offset_ms ~ingame_offset ?csf_offset
-    (m : R.Rng_timings.frame_model) =
-  let csf =
-    Option.value csf_offset ~default:(parity_csf_offset ~ingame_offset m)
-  in
-  ( { m with fixed_seed_offset_ms = m.fixed_seed_offset_ms + boot_offset_ms },
-    {
-      R.Rng_timings.no_calibrations with
-      csf_offset = csf;
-      ingame_offset = float_of_int ingame_offset -. csf;
-    } )
+let no_target t =
+  Printf.sprintf "no shiny %s in %s at advances %d..%d" t.species t.seeds
+    t.min_advance t.max_advance
 
 let target ?(exclude_targets = []) ?advance_parity ?csf_offset t =
   let* delays, seeds = seed_column_of ~seeds:t.seeds ~seed_shift:t.seed_shift in
@@ -284,16 +287,13 @@ let target ?(exclude_targets = []) ?advance_parity ?csf_offset t =
     |> Option.to_result ~none:("unknown frame_model " ^ t.frame_model)
   in
   let m, calibrations =
-    calibrated_model ~boot_offset_ms:t.boot_offset_ms
+    Frame_model_calibration.calibrated_model ~boot_offset_ms:t.boot_offset_ms
       ~ingame_offset:t.ingame_offset ?csf_offset raw
-  in
-  let none =
-    Printf.sprintf "no shiny %s in %s at advances %d..%d" t.species t.seeds
-      t.min_advance t.max_advance
   in
   R.Wild_target.find ~calibrations ~exclude_targets ~min_delay_ms:t.min_seed_ms
     ?advance_parity
     ~super_rod:(t.encounter_method = Super_rod)
+    ~fishing:(is_fishing t.encounter_method)
     m ~delays ~seeds slots ~species:t.species ~tid_xor_sid:(t.tid lxor t.sid)
     ~min_advance:t.min_advance ~max_advance:t.max_advance
-  |> Option.to_result ~none
+  |> Option.to_result ~none:(no_target t)

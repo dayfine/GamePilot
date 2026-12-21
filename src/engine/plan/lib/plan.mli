@@ -93,7 +93,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) : sig
       at the same place, its save point: 05-grind-mr-mime's grind round, from
       the Indigo Plateau nurse back to her. *)
 
-  type t = {
+  type t = private {
     game : string;  (** The plan's [game], e.g. ["frlg"]. *)
     checkpoint : checkpoint;
     execution : Raw.t;
@@ -111,4 +111,29 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) : sig
     repeat : repeat option;  (** The metadata's [repeat], if any. *)
   }
   (** A plan file, read. *)
+
+  val make :
+    ?metadata:Raw.t ->
+    ?postconditions:T.Postconditions.t ->
+    ?retries:int ->
+    ?repeat:repeat ->
+    game:string ->
+    checkpoint:checkpoint ->
+    execution:Raw.t ->
+    unit ->
+    t
+  (** Builds a plan {!t}, defaulting [retries] to [0] and optional fields to
+      [None]. *)
+
+  val update :
+    ?game:string ->
+    ?checkpoint:checkpoint ->
+    ?execution:Raw.t ->
+    ?metadata:Raw.t option ->
+    ?postconditions:T.Postconditions.t option ->
+    ?retries:int ->
+    ?repeat:repeat option ->
+    t ->
+    t
+  (** Returns a plan {!t} with any supplied fields replaced. *)
 end

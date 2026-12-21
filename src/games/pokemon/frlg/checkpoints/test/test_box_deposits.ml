@@ -36,8 +36,9 @@ type slot = Frlg_actions.Living_dex_plan.slot = { box : int; pos : int }
 
 type target = Frlg_actions.Deposit_target.t =
   | Slot of slot
+  | Box of int
   | Living_dex
-  | Living_dex_if_free
+  | Stage of string
 [@@deriving show]
 
 type deposit = Box_deposits.deposit = {
@@ -57,7 +58,16 @@ let deposits events =
   Result.map (fun (c : Box_deposits.changes) -> c.deposits) (changes events)
 
 let withdrawals events =
-  Result.map (fun (c : Box_deposits.changes) -> c.withdrawals) (changes events)
+  Result.map
+    (fun (c : Box_deposits.changes) ->
+      List.map
+        (fun (w : Box_deposits.withdrawal) ->
+          ( w.species,
+            Option.map
+              (fun (s : Frlg_actions.Living_dex_plan.slot) -> (s.box, s.pos))
+              w.from ))
+        c.withdrawals)
+    (changes events)
 
 let withdraw args = action "w" "pc_withdraw" args
 
@@ -136,9 +146,22 @@ let suite =
              [ withdraw {|{"species": "ekans"}|}; deposit "ekans" ]
            in
            assert_that (withdrawals events)
-             (is_ok_and_holds (equal_to [ "ekans" ]));
+             (is_ok_and_holds (equal_to [ ("ekans", None) ]));
            assert_that (deposits events)
              (holds [ stored ~caught:false "ekans" Living_dex ]) );
+         ( "a withdraw from named slots lists each slot" >:: fun _ ->
+           let events =
+             [
+               withdraw
+                 {|{"species": ["pidgey", "nidoran-m"],
+                    "from": [{"box": 8, "pos": 17}, {"box": 9, "pos": 2}]}|};
+               deposit "pidgeot";
+             ]
+           in
+           assert_that (withdrawals events)
+             (is_ok_and_holds
+                (equal_to
+                   [ ("pidgey", Some (8, 17)); ("nidoran-m", Some (9, 2)) ])) );
          ( "a withdraw of any species leaves the boxes unknown" >:: fun _ ->
            assert_that (changes [ withdraw {|{}|} ]) unknown );
          ( "a withdraw after a deposit leaves the boxes unknown" >:: fun _ ->

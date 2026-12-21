@@ -269,6 +269,36 @@ Add closed-loop corrections only where that drifts.
   and merge when the gate allows (`sh dev/review/merge_pr.sh`), without waiting for the owning
   agent.
 
+### Show the console run on the PR; a console-tested PR is not held for being reworked
+
+- Why: on #1858, held as reworked twice after its console pass: "you tested that on console right?
+  then with QC / CI passes if can just go in. The PR testing evidence is the console run
+  (screenshot / low res recording) would have been helpful" (user, 2026-12-20).
+- Apply: a PR tested on a console links that run in its `## Tested` section: a frame sheet (one
+  frame every few seconds, 240 px wide tiles) and a low-res clip (480 px, 4 fps) made from the run's
+  `frames/` with ffmpeg, uploaded to the `console-evidence` pre-release
+  (`gh release upload console-evidence --repo dayfine/GamePilot --clobber <files>`, files named
+  `pr<N>-<checkpoint>-...`) and linked by its download URL. Look at the sheet before linking it:
+  it must show the step the PR changed. Then add the `console:tested` label. The run must be of the
+  PR's code; a later commit that changes what ran needs a new run and new links. With the label, a
+  PR reworked twice merges on CI and an APPROVED verdict at the tip (`merge (structural: reworked
+  twice, console tested)` in `dev/review/gate_row.py`). A design doc, a `gate/policy` change and
+  the `review:user` label still wait for the user.
+
+### Answer every review comment before a merge
+
+- Why: a line comment on #1859 ("nit: these do not run in the mgba app") sat unanswered while the
+  gate showed the PR as mergeable: "do you also check PRs for comment as part of the process?"
+  (user, 2026-12-20). The gate read only qc verdicts.
+- Apply: `dev/review/gate_row.py` holds a PR with an unresolved review thread at `answer comments
+  (<n>)` (`dev/review/add_unresolved_threads.py` counts them for `pr_gate_status.sh` and
+  `merge_pr.sh`). Answer each thread with a reply saying what changed (or why nothing does), push
+  the fix, then resolve it: `gh api graphql -f query='mutation { resolveReviewThread(input:
+  {threadId: "<id>"}) { thread { isResolved } } }'` (ids from the PR's `reviewThreads`). A
+  question for the user stays open until the user answers. Read the PR's plain comments too
+  (`gh api repos/dayfine/GamePilot/issues/<n>/comments`) at every gate check; the gate does not
+  count them.
+
 ### Keep at most five open PRs per game, and label every PR
 
 - Why: "try to keep the working set under 5, also we should label the PRs" (user, 2026-12-06).
@@ -284,13 +314,24 @@ Add closed-loop corrections only where that drifts.
   - `review:user` while it waits on the user (a design doc, a PR reworked twice, a `gate/policy`
     change, or a design question; enforced as Tier 3 by `dev/review/gate_row.py`); remove it once
     the user has answered.
-  - `stacked` while its base is another open PR; remove it when it is retargeted to main.
+  - `stacked` while it says "Depends on #N" on another open PR; remove it once that one merges.
   - `design` for a design doc or a PR whose main question is a design call.
   Briefs for agents that open PRs say which labels to set. The `PR labels` workflow
   (`dev/review/pr_labels.py`) fails a PR with no scope label or two, and the sixth and later open
   PR of a game by creation time; `sh dev/review/pr_gate_status.sh` shows them as `add label` or
   `over cap`. An over-cap PR passes once an older one closes and its check reruns (a push, or the
   label removed and added again).
+
+### Every PR targets main
+
+- Why: "by default PRs should always target main. We are not even using development branches"
+  (user, 2026-12-20), after #1882 was opened on #1859's branch, merged there, and lost when that
+  branch was force-pushed, so #1859 reached main without it.
+- Apply: open every PR with `--base main` (`gh pr create --repo dayfine/GamePilot --base main
+  --draft`), and never move a base off main. Work that needs an open PR says "Depends on #N" above
+  its first sentence and keeps base main; its diff shows the other PR's commits until that one
+  merges, then rebase it on main. The `PR base` workflow (`.github/workflows/pr-base.yml`) moves a
+  PR opened on, or moved to, another base back to main and comments why.
 
 ### One WIP draft per lane; small chunks cut from it onto main
 
@@ -334,7 +375,8 @@ Add closed-loop corrections only where that drifts.
   - `## Tested`: say plainly which of these ran: unit tests (suites by name), mGBA, a console
     run (with its result), and for a reader its test images (how many real frames, positive and
     negative, R37). "Not run on mGBA or a console" when only unit tests ran.
-  No other headers, tables or file lists; a stack adds "Depends on #N" above the first sentence.
+  No other headers, tables or file lists; work on top of an open PR adds "Depends on #N" above
+  the first sentence (base still main).
   After a rework, reread the body against the diff and correct it. Comments and plan
   `notes`/`why` change in the PR only when the contract did. Say both in briefs for agents that
   write code or PR text. qc-structural checks them as S10.

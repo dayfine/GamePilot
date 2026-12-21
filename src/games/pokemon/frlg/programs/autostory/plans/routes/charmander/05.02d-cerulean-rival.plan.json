@@ -1,0 +1,124 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "retries": 2,
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Charmander route: Cerulean Rival before Misty. Starts at Cerulean Center (where 05.01 ends), walks north to (23, 7), beats Rival (Pidgeotto, Abra, Rattata, Squirtle), and heals at Cerulean Center."
+  },
+  "checkpoint": {
+    "id": "05.02d-cerulean-rival",
+    "title": "Cerulean: Walk from Center to Rival, beat Rival, return to Center",
+    "start": {
+      "map": "CeruleanCity_PokemonCenter_1F",
+      "tiles": [
+        [7, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "below_rival",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [23, 7]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "out of Cerulean Center and north to below the Cerulean rival trigger"
+      },
+      {
+        "id": "rival_trigger",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (23, 6), the middle trigger"
+      },
+      {
+        "id": "rival_cerulean",
+        "kind": "battle",
+        "declared_after": {
+          "map": "CeruleanCity",
+          "tiles": [
+            [23, 6]
+          ],
+          "facing": "south"
+        },
+        "why": "beat Cerulean rival (pidgeotto, abra, rattata, squirtle)"
+      },
+      {
+        "id": "fame_checker",
+        "kind": "scene",
+        "declared_after": {
+          "map": "CeruleanCity",
+          "tiles": [
+            [23, 6]
+          ],
+          "facing": "south"
+        },
+        "why": "Rival hands over the Fame Checker and walks off"
+      },
+      {
+        "id": "below_cerulean_ledge",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [25, 21]
+            ]
+          }
+        },
+        "why": "hop the ledge east of the Center onto row 21"
+      },
+      {
+        "id": "cerulean_sign_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [26, 21]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "anchor east against the Gym sign at (27, 21)"
+      },
+      {
+        "id": "cerulean_nurse",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "heal after Rival before Nugget Bridge"
+      },
+      {
+        "id": "heal_cerulean",
+        "kind": "heal",
+        "why": "full HP"
+      }
+    ]
+  }
+}

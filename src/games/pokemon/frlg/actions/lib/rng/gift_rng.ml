@@ -18,6 +18,7 @@ type plan = {
   max_advance : int;
   attempts : int;
   max_rare_candies : int;
+  min_seed_ms : int;
 }
 
 type game_steps = {
@@ -102,6 +103,9 @@ let read ~options ~(fallback : Wild_rng_plan.trainer_ids) ~default_frame_model
   in
   let* seeds = J.string_opt ~where "seeds" args in
   let* max_rare_candies = Calibration_candies.read ~where ~options args in
+  let* min_seed_ms =
+    W.opt_int ~where ~default:0 ~low:0 ~high:max_int "min_seed_ms" args
+  in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let* tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
   let+ species, dialog, prize_row = species_and_dialog ~options ~where args in
@@ -111,7 +115,7 @@ let read ~options ~(fallback : Wild_rng_plan.trainer_ids) ~default_frame_model
     prize_row;
     tid;
     sid;
-    seeds = Option.value ~default:(W.default_seeds_for_model model) seeds;
+    seeds = W.seeds_or_default ~options model seeds;
     boot_offset_ms = 0;
     seed_shift;
     ingame_offset;
@@ -120,6 +124,7 @@ let read ~options ~(fallback : Wild_rng_plan.trainer_ids) ~default_frame_model
     max_advance;
     attempts;
     max_rare_candies;
+    min_seed_ms;
   }
 
 let decode ?(options = Run_options.none)
@@ -153,7 +158,7 @@ let target ?csf_offset p =
       (Wild_rng_plan.find_frame_model p.frame_model)
   in
   let model, calibrations =
-    Wild_rng_plan.calibrated_model ~boot_offset_ms:p.boot_offset_ms
+    Frame_model_calibration.calibrated_model ~boot_offset_ms:p.boot_offset_ms
       ~ingame_offset:p.ingame_offset ?csf_offset model
   in
   let none =
@@ -163,8 +168,9 @@ let target ?csf_offset p =
   Option.to_result ~none
     (R.Gift_target.find ~calibrations
        ~timing:(Gift_dialog.timing p.dialog)
-       model ~delays ~seeds ~tid_xor_sid:(p.tid lxor p.sid)
-       ~min_advance:p.min_advance ~max_advance:p.max_advance)
+       ~min_delay_ms:p.min_seed_ms model ~delays ~seeds
+       ~tid_xor_sid:(p.tid lxor p.sid) ~min_advance:p.min_advance
+       ~max_advance:p.max_advance)
 
 let dialog_presses ~dialog ~prize_row t =
   Wild_rng_steps.title_presses t @ Gift_dialog.presses dialog ~prize_row t
@@ -209,8 +215,9 @@ let calibrate_miss ~log ~label ~is_switch ?persistence (plan : plan) cal ~slot
   Gift_calibration.record ~log ~label ~species:plan.species ~target ?persistence
     ~max_rare_candies:plan.max_rare_candies ~slot cal obs
 
-let calibrated_shiny_at ~log ~label ~is_switch ?persistence plan cal
-    current_target slot =
+(* The Summary's star; a miss's reading goes to the calibration. *)
+let summary_shiny ~log ~label ~is_switch ?persistence plan cal current_target
+    slot =
   match
     Wild_rng_steps.check_summary ~log ~species:plan.species ~slot
       ~read_miss:is_switch
@@ -222,6 +229,17 @@ let calibrated_shiny_at ~log ~label ~is_switch ?persistence plan cal
         calibrate_miss ~log ~label:(label ()) ~is_switch ?persistence plan !cal
           ~slot ~tgt:!current_target miss.observation;
       false
+
+(* A claim whose dialog fell out of step gives nothing (the YES/NO taken as
+   NO): with no party, slot 1 is a miss to reset from, not a Summary to read. *)
+let calibrated_shiny_at ~log ~label ~is_switch ?persistence plan cal
+    current_target slot =
+  if slot = 1 && not (Party_actions.has_party ~log) then (
+    log (label () ^ ": no Pokemon received (a press dropped); a miss.");
+    false)
+  else
+    summary_shiny ~log ~label ~is_switch ?persistence plan cal current_target
+      slot
 
 let start_calibration ?persistence (plan : plan) =
   Gift_calibration.start ?persistence ~frame_model:plan.frame_model

@@ -6,6 +6,7 @@ type t =
   | Gift_fossil
   | Gift_eevee
   | Gift_lapras
+  | Gift_starter
   | Static_talk
   | Static_poke_flute
   | Static_walk_up
@@ -21,6 +22,7 @@ let names =
     (Gift_fossil, "gift_fossil");
     (Gift_eevee, "gift_eevee");
     (Gift_lapras, "gift_lapras");
+    (Gift_starter, "gift_starter");
     (Static_talk, "static_talk");
     (Static_poke_flute, "static_poke_flute");
     (Static_walk_up, "static_walk_up");
@@ -29,14 +31,15 @@ let names =
   ]
 
 let all = List.map fst names
-let wild ~super_rod = if super_rod then Super_rod else Wild
+let wild ~fishing = if fishing then Super_rod else Wild
 let name s = List.assoc s names
 
 let of_name n =
   List.find_map (fun (s, key) -> if key = n then Some s else None) names
 
 let starts_from = function
-  | Gift_dojo | Gift_fossil | Gift_eevee | Gift_lapras -> Some Gift
+  | Gift_dojo | Gift_fossil | Gift_eevee | Gift_lapras | Gift_starter ->
+      Some Gift
   | Wild | Super_rod | Gift | Static_talk | Static_poke_flute | Static_walk_up
   | Static_talk_then_a | Roamer ->
       None

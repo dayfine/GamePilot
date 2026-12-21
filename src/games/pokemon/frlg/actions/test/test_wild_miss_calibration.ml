@@ -118,5 +118,108 @@ let uncaught_cases =
       assert_that (snd (uncaught_miss ())) (pairs [ (0x1E44, 1705) ]) );
   ]
 
+let show_miss_gender : Frlg_rng.Rng_miss_search.gender -> string = function
+  | Male -> "Male"
+  | Female -> "Female"
+  | Genderless -> "Genderless"
+  | Unknown -> "Unknown"
+
+let miss_gender = equal_to ~printer:show_miss_gender
+
+let gender_cases =
+  let of_summary ~species g =
+    Rng_miss_calibration.gender_of_summary ~species g
+  in
+  [
+    ( "nidoran-m without gender icon resolves to Male" >:: fun _ ->
+      assert_that
+        (of_summary ~species:(Some "nidoran-m") (Some Genderless))
+        (miss_gender Male) );
+    ( "nidoran-f without gender icon resolves to Female" >:: fun _ ->
+      assert_that
+        (of_summary ~species:(Some "nidoran-f") (Some Genderless))
+        (miss_gender Female) );
+    ( "nidoran-m with explicit Male icon stays Male" >:: fun _ ->
+      assert_that
+        (of_summary ~species:(Some "nidoran-m") (Some Male))
+        (miss_gender Male) );
+    ( "nidoran-f with explicit Female icon stays Female" >:: fun _ ->
+      assert_that
+        (of_summary ~species:(Some "nidoran-f") (Some Female))
+        (miss_gender Female) );
+    ( "genderless species without icon stays Genderless" >:: fun _ ->
+      assert_that
+        (of_summary ~species:(Some "zapdos") (Some Genderless))
+        (miss_gender Genderless) );
+    ( "unread species without icon stays Genderless" >:: fun _ ->
+      assert_that
+        (of_summary ~species:None (Some Genderless))
+        (miss_gender Genderless) );
+    ( "pidgey keeps Male and Female icons" >:: fun _ ->
+      assert_that
+        (of_summary ~species:(Some "pidgey") (Some Male))
+        (miss_gender Male);
+      assert_that
+        (of_summary ~species:(Some "pidgey") (Some Female))
+        (miss_gender Female) );
+    ( "timed-out gender read becomes Unknown even for nidoran-m" >:: fun _ ->
+      assert_that
+        (of_summary ~species:(Some "nidoran-m") None)
+        (miss_gender Unknown) );
+  ]
+
+let route3_nidoran_search_cases =
+  let route3_slots () =
+    let plan =
+      Result.get_ok
+        (Wild_rng_plan.decode
+           ~fallback:{ tid = Some 12345; sid = Some 54321 }
+           (obj
+              {|{"species": "nidoran-m", "location": "route_3", "frame_model": "switch", "ball": "ultra-ball", "balls": 10}|}))
+    in
+    (plan, Result.get_ok (Wild_rng_plan.slots plan))
+  in
+  [
+    ( "search_miss matches iconless nidoran-m on Route 3 near seed 7E92"
+    >:: fun _ ->
+      let plan, slots = route3_slots () in
+      let target : Rng_miss_calibration.target =
+        {
+          seeds = plan.seeds;
+          seed_shift = plan.seed_shift;
+          seed = 0x7E92;
+          delay_ms = 31470;
+          advance = 1607;
+        }
+      in
+      let obs : Frlg_rng.Rng_miss_search.observation =
+        {
+          nature = Frlg_rng.Base_stats.nature_of_name "Serious";
+          gender = Genderless;
+          level = 6;
+          stats =
+            Some { hp = 22; atk = 12; def = 11; spa = 9; spd = 11; spe = 11 };
+        }
+      in
+      let _, _, hits =
+        Option.get
+          (Rng_miss_calibration.search_miss ~log:ignore ~label:"Wild RNG"
+             ~species:"nidoran-m"
+             ~encounter:(Wild { slots; super_rod = false })
+             ~target
+             ~advances_radius:Frlg_rng.Rolling_calibrator.advances_radius obs)
+      in
+      assert_that (hits <> []) (bool true);
+      let nearest = List.hd hits in
+      assert_that
+        (nearest.seed, nearest.advance)
+        (equal_to
+           ~printer:(fun (s, a) -> Printf.sprintf "%04X/%d" s a)
+           (0x7E92, 1608)) );
+  ]
+
 let () =
-  run_test_tt_main ("wild miss calibration" >::: catch_cases @ uncaught_cases)
+  run_test_tt_main
+    ("wild miss calibration"
+    >::: catch_cases @ uncaught_cases @ gender_cases
+         @ route3_nidoran_search_cases)

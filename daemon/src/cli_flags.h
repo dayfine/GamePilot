@@ -19,6 +19,7 @@ struct Flags {
   std::uint16_t mgba_port = 0;
   std::string replay;
   std::string capture;
+  std::string capture_fourcc;  // empty: the card's default (MJPG on Linux)
   std::string serial;
   bool set_controller_mode = false;
   bool board_check = false;

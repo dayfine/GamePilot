@@ -103,6 +103,11 @@ type game_steps = {
       (** When a walk of this checkpoint run last ran from a wild battle, on
           [now]'s clock ({!Wild_battle_policy}); [None] before the first. *)
   record_flee : float -> unit;  (** Keeps that time for [last_flee]. *)
+  minimap_unlocked : unit -> bool;
+      (** Whether a camera turn of this checkpoint run has proved the minimap
+          unlocked ({!Camera_turn.game_steps}); [false] before. *)
+  record_minimap_unlocked : unit -> unit;
+      (** Keeps that proof for [minimap_unlocked]. *)
   submit : Wire.command list -> unit;
   queue : Wire.command list -> unit;
       (** {!Effects.queue}: returns once the daemon took the commands. *)

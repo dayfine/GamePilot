@@ -102,7 +102,7 @@ let refine_after_lock logs locked watch =
           ~target:aim.hit.advances ~open_ms:aim.open_t_ms
       in
       { locked; aim; outcome; ended_ms = Effects.now () })
-    (SRT.plan tcfg locked)
+    (SRT.plan tcfg (SRT.Chamber_1pk locked))
 
 type run = {
   watched : watched;

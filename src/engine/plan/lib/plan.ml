@@ -74,4 +74,20 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) = struct
     retries : int;
     repeat : repeat option;
   }
+
+  let make ?metadata ?postconditions ?(retries = 0) ?repeat ~game ~checkpoint
+      ~execution () =
+    { game; checkpoint; execution; metadata; postconditions; retries; repeat }
+
+  let update ?game ?checkpoint ?execution ?metadata ?postconditions ?retries
+      ?repeat t =
+    {
+      game = Option.value game ~default:t.game;
+      checkpoint = Option.value checkpoint ~default:t.checkpoint;
+      execution = Option.value execution ~default:t.execution;
+      metadata = Option.value metadata ~default:t.metadata;
+      postconditions = Option.value postconditions ~default:t.postconditions;
+      retries = Option.value retries ~default:t.retries;
+      repeat = Option.value repeat ~default:t.repeat;
+    }
 end

@@ -14,6 +14,7 @@ type dialog = Gift_dialog.t =
   | Fossil_scientist
   | Eevee_ball
   | Lapras_gift
+  | Starter_ball
 [@@deriving show]
 
 type trigger = Static_encounter_presses.trigger =
@@ -40,6 +41,7 @@ type plan = Gift_rng.plan = {
   max_advance : int;
   attempts : int;
   max_rare_candies : int;
+  min_seed_ms : int;
 }
 [@@deriving test_matcher]
 
@@ -66,7 +68,7 @@ let is_gift ?(prize_row = 0) ~species ~dialog () =
        ~prize_row:(equal_to ~printer:string_of_int prize_row)
        ~tid:__ ~sid:__ ~seeds:__ ~boot_offset_ms:__ ~seed_shift:__
        ~ingame_offset:__ ~frame_model:__ ~min_advance:__ ~max_advance:__
-       ~attempts:__ ~max_rare_candies:__)
+       ~attempts:__ ~max_rare_candies:__ ~min_seed_ms:__)
 
 let cause_text r = Result.map_error Pokemon_engine.Failure.cause_to_string r
 

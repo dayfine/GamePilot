@@ -123,13 +123,8 @@ let to_facts s =
     s.fade = Screen_state.Fade.No_fade
     && not (s.mining_wall || s.dialog || s.menu || s.battle)
   in
-  {
-    Screen_state.Facts.none with
-    fade = s.fade;
-    dialog = s.dialog;
-    battle = s.battle;
-    free_control;
-  }
+  Screen_state.Facts.make ~fade:s.fade ~dialog:s.dialog ~battle:s.battle
+    ~free_control ()
 
 let active_tags s =
   (if s.mining_wall then [ "mining_wall" ] else [])

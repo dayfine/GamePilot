@@ -23,7 +23,7 @@ let rec parse f = function
 (* The console's key: the one given, or the one whose claim names the run. *)
 let key ~root f =
   match (f.run, f.cli.console) with
-  | None, Some id -> Claim.key_of_console id
+  | None, Some id -> Console_cli.console_key id
   | Some id, None ->
       Option.fold
         ~none:(Error ("no running run " ^ id ^ " (gamepilot console status)"))

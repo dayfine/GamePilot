@@ -135,9 +135,7 @@ let show_filter = function
   | Error e -> e
 
 let test_copies () =
-  let ids =
-    [ "02-shiny-voltorb"; "14-switch-voltorb"; "20-sell-rare-candies" ]
-  in
+  let ids = [ "02-voltorb"; "14-voltorb"; "20-sell-rare-candies" ] in
   let filter mode counts =
     Result.map
       (fun (kept, skipped) -> (kept, List.map fst skipped))
@@ -147,8 +145,7 @@ let test_copies () =
   in
   check ~show:show_filter "the copies still needed, at the first catch"
     (Ok
-       ( [ "02-shiny-voltorb"; "02-shiny-voltorb"; "20-sell-rare-candies" ],
-         [ "14-switch-voltorb" ] ))
+       ([ "02-voltorb"; "02-voltorb"; "20-sell-rare-candies" ], [ "14-voltorb" ]))
     (filter Everything [ ("voltorb", 1) ]);
   check ~show:show_filter "a mode without the census: each once"
     (Ok (ids, []))

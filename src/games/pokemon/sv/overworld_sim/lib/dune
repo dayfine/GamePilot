@@ -1,0 +1,4 @@
+(library
+ (name sv_overworld_sim)
+ (public_name gamepilot.sv_overworld_sim)
+ (libraries gamepilot.wire gamepilot.sv_rules gamepilot.sv_walk))

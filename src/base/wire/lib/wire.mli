@@ -115,9 +115,12 @@ type probe_spec = Probe.probe_spec = {
   test : Line_shares.test;  (** [core.line_shares@1] only; else [[]] *)
   find : Blob_find.params option;  (** [core.find@1] only *)
   motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
-  template_scale : float option;
-      (** [core.template_ncc@1] only: the template's size, as a multiple of its
-          size in frame pixels ([scale] on the wire); [None] is 1.0. *)
+  keyframe : Keyframe_match.params option;  (** [core.keyframe_match@1] only *)
+  scale : float option;
+      (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
+          template's size, as a multiple of its size in frame pixels.
+          [core.gray_pixels@1]: the pixels' size as a share of the box's game
+          pixels, above 0 and at most 1. *)
 }
 (** [kind] is an open set, e.g. ["core.color_stats@1"]. Programs build specs
     with the constructors below. *)
@@ -171,6 +174,9 @@ module Blob_find = Blob_find
 module Motion_flow = Motion_flow
 (** [core.motion_flow@1]'s params and optical-flow readings. *)
 
+module Keyframe_match = Keyframe_match
+(** [core.keyframe_match@1]'s params and per-reference fits. *)
+
 module Base64 = Base64
 (** The base64 that [core.gray_pixels@1]'s pixels and uploaded templates travel
     in, for files that keep such pixels. *)
@@ -202,6 +208,17 @@ val gray_pixels_probe : id:string -> box:box -> delivery:delivery -> probe_spec
     size. Every frame carries [box.w * box.h] game pixels: keep the box small
     and subscribe it only while it is needed. *)
 
+val scaled_gray_pixels_probe :
+  scale:float ->
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  (probe_spec, string) result
+(** {!gray_pixels_probe} with the pixels shrunk to [scale] of the box's game
+    pixels (OpenCV [INTER_AREA]), each side rounded and at least 1: a wide box
+    at a few kilobytes a frame. [Error] unless [scale] is above 0 and at most 1.
+*)
+
 val motion_flow_probe :
   ?scale:float ->
   ?grid:Motion_flow.grid ->
@@ -215,6 +232,16 @@ val motion_flow_probe :
 (** [core.motion_flow@1]: grid phase-correlation optical flow over [box] between
     consecutive evaluated frames; [Error] if any setting is outside its allowed
     range. *)
+
+val keyframe_match_probe :
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  Keyframe_match.params ->
+  probe_spec
+(** [core.keyframe_match@1]: the picture inside [box] less the params' excludes
+    matched by SIFT features against each reference (uploaded template hashes),
+    one fit per reference. *)
 
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 (** A colour measured over many pixels, each channel on 0..255. *)
@@ -246,6 +273,8 @@ type probe_result = Probe_result.probe_result =
   | Motion_flow of Motion_flow.t
       (** [core.motion_flow@1]: grid phase-correlation optical flow between
           consecutive evaluated frames. *)
+  | Keyframe_match of Keyframe_match.t
+      (** [core.keyframe_match@1]: one fit per reference, in order. *)
   | Other of json  (** a kind this side does not know yet, kept verbatim *)
 
 type frame = Probe_result.frame = {

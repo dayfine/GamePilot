@@ -111,3 +111,35 @@
   gamepilot.frlg_series
   gamepilot.frlg_actions
   gamepilot.frlg_checkpoints))
+
+(test
+ (name test_living_dex_deposits)
+ (modules test_living_dex_deposits)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.frlg_series
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints))
+
+(test
+ (name test_egg_parent_plans)
+ (modules test_egg_parent_plans)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.run_options
+  gamepilot.frlg_series
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints
+  gamepilot.repo_io))
+
+(test
+ (name test_console_start)
+ (modules test_console_start)
+ (libraries ounit2 gamepilot.frlg_series gamepilot.pokemon_engine))

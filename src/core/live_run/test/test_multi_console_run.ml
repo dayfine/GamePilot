@@ -11,15 +11,9 @@ let temp_dir () =
   path
 
 let slot_cfg slot role : Multi_console_run.slot_config =
-  {
-    slot;
-    role;
-    target = Daemon_process.dry_run (Daemon_process.Replay "");
-    viewport = None;
-    daemon_flags = [];
-    watch = None;
-    options = [];
-  }
+  Multi_console_run.make_slot_config ~slot ~role
+    ~target:(Daemon_process.dry_run (Daemon_process.Replay ""))
+    ()
 
 let fake_daemon ~pid ~port out_file : Daemon_process.t =
   { pid; out_file; port; watch_port = None; claim = None }

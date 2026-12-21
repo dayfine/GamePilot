@@ -47,10 +47,7 @@ let check_console (c : Console_config.console) =
 
 let selected_consoles consoles = function
   | None -> Ok consoles
-  | Some id -> (
-      match Console_config.find consoles id with
-      | Some c -> Ok [ c ]
-      | None -> Error ("unknown console " ^ id))
+  | Some id -> Result.map (fun c -> [ c ]) (Console_config.lookup consoles id)
 
 let main args =
   let* f = parse_doctor { cli = Console_cli.empty; config = None } args in

@@ -44,6 +44,10 @@ let tests =
         (is_purchase (Coins 200)) );
     ( "with 3,000 held, up to 2,800 buys none" >:: fun _ ->
       assert_that (Game_corner.to_buy ~held:3000 (Up_to 2800)) (equal_to 0) );
+    ( "coins=9999: up to 9,999" >:: fun _ ->
+      assert_that
+        (purchase ~options:[ ("coins", "9999") ] {|{"up_to": 5600}|})
+        (is_purchase (Up_to 9999)) );
   ]
 
 let () = run_test_tt_main ("buy_coins coins option" >::: tests)

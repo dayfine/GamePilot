@@ -22,6 +22,8 @@ val nothing : screen
 type game_steps = {
   read_screen : unit -> screen;
   submit : Wire.command list -> unit;
+  race : Wire.command list -> stop:(screen -> bool) -> bool;
+      (** The inputs run until [stop] reads on a frame: [true] when it did. *)
   now : unit -> float;
   log : string -> unit;
 }

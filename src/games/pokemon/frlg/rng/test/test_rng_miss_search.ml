@@ -313,9 +313,110 @@ let test_centred_window () =
     false
     (List.exists (fun (h : Rng_miss_search.hit) -> h.seed_index > 2) hits)
 
+let test_gender_matches () =
+  let check name obs actual expected =
+    check_eq ~show:string_of_bool name expected
+      (Rng_miss_search.gender_matches ~obs actual)
+  in
+  check "Male matches Male" Male Male true;
+  check "Male rejects Female" Male Female false;
+  check "Male rejects Genderless" Male Genderless false;
+  check "Female matches Female" Female Female true;
+  check "Female rejects Male" Female Male false;
+  check "Female rejects Genderless" Female Genderless false;
+  check "Genderless matches Genderless" Genderless Genderless true;
+  check "Genderless matches Male (iconless Nidoran-M)" Genderless Male true;
+  check "Genderless matches Female (iconless Nidoran-F)" Genderless Female true;
+  check "Unknown matches Male" Unknown Male true;
+  check "Unknown matches Female" Unknown Female true;
+  check "Unknown matches Genderless" Unknown Genderless true
+
+(* Un-nicknamed Nidoran-M and Nidoran-F hide Summary page 1's separate gender
+   icon, so a miss observation with Genderless still matches their Route 3
+   encounters, while the opposite explicit icon is rejected. *)
+let test_nidoran_iconless_wild () =
+  let db =
+    Result.get_ok (Base_stats.load ~path:"../../assets/base_stats.json" ())
+  in
+  let enc_db =
+    Result.get_ok
+      (Encounters_database.of_json
+         (Yojson.Safe.from_file "../../assets/encounter_slots_firered.json"))
+  in
+  let route3 =
+    Option.get
+      (Encounters_database.slots enc_db ~kind:"grass" ~location:"route_3")
+  in
+  let delays = [| 31470 |] in
+  let seeds = [| 0x7E92 |] in
+  let nidoran_m = Option.get (Base_stats.find db "nidoran-m") in
+  let m_obs gender : Rng_miss_search.observation =
+    {
+      nature = Base_stats.nature_of_name "Serious";
+      gender;
+      level = 6;
+      stats = Some { hp = 22; atk = 12; def = 11; spa = 9; spd = 11; spe = 11 };
+    }
+  in
+  let search_m gender =
+    Rng_miss_search.search_wild ~slots:route3 ~super_rod:false
+      ~species:"nidoran-m" ~base_stats:nidoran_m ~delays ~seeds
+      ~target_seed_index:0 ~target_advance:1607 (m_obs gender)
+  in
+  let m_iconless = search_m Genderless in
+  check_eq ~show:string_of_bool "nidoran-m iconless finds hits" true
+    (m_iconless <> []);
+  let h = List.hd m_iconless in
+  check_eq ~show:string_of_int "nidoran-m hit seed" 0x7E92 h.seed;
+  check_eq ~show:string_of_int "nidoran-m hit advance" 1608 h.advance;
+  check_eq ~show:string_of_int "nidoran-m advance_delta" 1 h.advance_delta;
+  check_eq ~show:Int32.to_string "nidoran-m hit pid" 0x8A41D2B3l h.pid;
+  let m_male = search_m Male in
+  check_eq ~show:string_of_int "nidoran-m Male matches same advance" 1608
+    (List.hd m_male).advance;
+  check_eq ~show:string_of_int "nidoran-m rejects Female icon" 0
+    (List.length (search_m Female));
+
+  (* Nidoran-F (slot 10 on Route 3, 100% female, threshold 255). *)
+  let nidoran_f = Option.get (Base_stats.find db "nidoran-f") in
+  let rec find_nidoran_f adv =
+    let state = Rng_state.of_seed ~seed:0x7E92 ~advance:adv Method1 in
+    let enc = Wild_encounter.pokemon_of_state state route3 ~super_rod:false in
+    if enc.species = "nidoran-f" then (adv, enc) else find_nidoran_f (adv + 1)
+  in
+  let f_adv, f_enc = find_nidoran_f 1607 in
+  let f_stats =
+    Base_stats.compute_stats ~base:nidoran_f.base ~nature:f_enc.pokemon.nature
+      ~ivs:f_enc.pokemon.ivs ~level:f_enc.level
+  in
+  let search_f gender =
+    Rng_miss_search.search_wild ~slots:route3 ~super_rod:false
+      ~species:"nidoran-f" ~base_stats:nidoran_f ~delays ~seeds
+      ~target_seed_index:0 ~target_advance:1607
+      {
+        nature = Some f_enc.pokemon.nature;
+        gender;
+        level = f_enc.level;
+        stats = Some f_stats;
+      }
+  in
+  let has_f_adv hits =
+    List.exists
+      (fun (x : Rng_miss_search.hit) -> x.seed = 0x7E92 && x.advance = f_adv)
+      hits
+  in
+  check_eq ~show:string_of_bool "nidoran-f iconless finds hit" true
+    (has_f_adv (search_f Genderless));
+  check_eq ~show:string_of_bool "nidoran-f Female finds hit" true
+    (has_f_adv (search_f Female));
+  check_eq ~show:string_of_int "nidoran-f rejects Male icon" 0
+    (List.length (search_f Male))
+
 let () =
+  test_gender_matches ();
   test_miss_search ();
   test_centred_window ();
   test_search_wild ();
+  test_nidoran_iconless_wild ();
   test_search_roaming ();
   print_endline "rng_miss_search: all passed"

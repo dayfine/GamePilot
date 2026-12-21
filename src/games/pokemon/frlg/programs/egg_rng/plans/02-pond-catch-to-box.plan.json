@@ -1,0 +1,138 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "02-pond-catch-to-box",
+    "title": "Below the Four Island Day Care man with the egg held: the held phase's pond catch to Box 4 at the Center's PC, back below the man",
+    "start": {
+      "map": "FourIsland",
+      "tiles": [
+        [16, 15]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "four_island_center_outside"
+          }
+        },
+        "why": "Over to the Center's door."
+      },
+      {
+        "id": "enter",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [
+            [7, 4]
+          ],
+          "facing": "north"
+        },
+        "why": "Into the Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "To the PC."
+      },
+      {
+        "id": "deposit_pond_catch",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "members": [
+            {
+              "target_slot": 5
+            }
+          ],
+          "to": {
+            "box": 4
+          }
+        },
+        "why": "02's pond catch (a Wooper or a Psyduck) went in after the four party members, and the commit saved it: to Box 4's first empty slot, so 03 has the two free slots its egg and pond catch need."
+      },
+      {
+        "id": "to_door",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            }
+          ]
+        },
+        "why": "From the PC to the door mat."
+      },
+      {
+        "id": "out",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Outdoors."
+      },
+      {
+        "id": "to_daycare_man",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland",
+            "tiles": [
+              [16, 15]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Back below the Day Care man, facing him, where 03 starts: the egg stays with him, made on 02's held step."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Boots 02-egg-held's save: the party's four, the pond catch fifth. Walks and the PC leave the held egg as it is, and 03's resets load this pass's save. Not after a held_save=no run of 02."
+  }
+}

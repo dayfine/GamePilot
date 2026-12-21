@@ -23,7 +23,7 @@ val run_wild :
   unit ->
   unit
 (** Runs a non-shiny wild encounter and catch via {!Capture.run}, casting the
-    registered rod for [Super_rod] or pacing otherwise. *)
+    registered rod for [Good_rod] / [Super_rod] or pacing otherwise. *)
 
 val run_gift :
   Checkpoint_state.t ->
@@ -33,4 +33,5 @@ val run_gift :
   unit ->
   unit
 (** Claims a Game Corner prize directly via {!Game_corner.redeem_prize_mon}
-    without RNG soft-reset or shiny check. *)
+    without RNG soft-reset or shiny check, once {!Game_corner.check_prize_coins}
+    has found the coins to pay for it. *)

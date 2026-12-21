@@ -11,7 +11,7 @@ box names left holding that item's code. The game is saved twice: once with the 
 "code save"), and again once the items are in the bag.
 
 <!-- generated:backends -->
-Runs on: mGBA.
+Runs on: mGBA, the Switch (in its GBA app).
 <!-- /generated -->
 
 ## Before you start
@@ -47,7 +47,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `item` | master-ball \| luxury-ball \| rare-candy \| metal-coat \| kings-rock | required | the item the code makes, 999 of it in the PC's item storage |
+| `item` | master-ball \| luxury-ball \| rare-candy \| metal-coat \| kings-rock \| sun-stone \| moon-stone | required | the item the code makes, 999 of it in the PC's item storage |
 | `withdraw` | 1 to 999 | required | how many of them go from the PC to the bag |
 <!-- /generated -->
 
@@ -55,6 +55,10 @@ Give each as `--options KEY=VALUE`:
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
 sh run/run_checkpoints_on_mgba.sh frlg.ace --from 01-enter-code --to 02-trigger --mode verification
+
+# the Switch: check the save first, then run (each checkpoint once, saved when it passes)
+sh run/run_checkpoints_on_switch.sh frlg.ace --from 01-enter-code --to 02-trigger --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.ace --from 01-enter-code --to 02-trigger
 ```
 <!-- /generated -->
 
@@ -98,24 +102,51 @@ Any failure in 02-trigger goes back to the code save without saving (on mGBA the
 state is loaded), and the run stops: nothing retries the code on its own. Typing in 01 changes
 nothing the game runs until 02, so 01 retries.
 
+### A Bad EGG in Box 13
+
+Handling 0x0351 (the trigger's swaps, or hovering the hand over it) can leave a Bad EGG in Box 13,
+usually slot 8, sometimes one that shows as an empty-looking slot. 01-enter-code then stops at its
+box check with `ace_box_not_empty: Box 13 slot 8 holds a Pokémon` (console B, 2026-12-16, after
+the first Rare Candy trigger; on mGBA the same on 2026-12-11).
+
+It does no harm, but the code's sled runs through Box 13 from slot 7, so it must go before the next
+run. RELEASE refuses an egg; the yellow hand removes it (shown in
+[this video at 30:45](https://www.youtube.com/watch?v=2gzzreka6UA&t=1845s), and in pokefirered
+SELECT toggles the box cursor's multi-move mode, `ToggleCursorMultiMoveMode` in
+`src/pokemon_storage_system_data.c`):
+
+1. At the PC, MOVE POKéMON, and scroll the box title to Box 13.
+2. Press SELECT: the hand turns yellow.
+3. Put the hand on the Bad EGG, hold A, move the hand so the selection also covers an empty slot,
+   and let go of A: the group is picked up.
+4. Move to empty slots and press A to put the group down. The Bad EGG is gone.
+5. If it is still there, close the box (B, then NO to "Continue BOX operations?"), open MOVE
+   POKéMON again and repeat 2-4.
+
+Then save at the PC. A Bad EGG that is a corrupted real Pokémon (Mail Glitch words written over a
+box slot) does not go this way; that one needs the fast clone species's delete, which this
+program does not do.
+
 ## Known limits
 
 - Only the `item` values listed in the `Options` table under [Running it](#running-it) are
   supported. Another item joins `ace_presets.json` and the program's `item` choices with Boxes
   5-8 worked out from its id (see "How it works"); the unit test checks the sum.
 - Items a shop sells or a quick pick-up gives are left out: we need one or two of each. Fire,
-  Thunder, Water and Leaf Stones are sold on Celadon Dept. Store 4F; Moon Stones are in Mt. Moon
-  B2F and Pokémon Mansion 1F, and Two Island's Joyful Game Corner gives one; the Sun Stone is in
-  Six Island's Ruin Valley, the Dragon Scale on its Water Path, the Up-Grade in Five Island's
-  Rocket Warehouse.
+  Thunder, Water and Leaf Stones are sold on Celadon Dept. Store 4F; the Dragon Scale is on Six
+  Island's Water Path, the Up-Grade in Five Island's Rocket Warehouse.
 - Metal Coat and King's Rock are in the table: we need two of each (Scizor and Steelix, Politoed
-  and Slowking), and each lies in one place only (Memorial Pillar, Sevault Canyon).
+  and Slowking), and each lies in one place only (Memorial Pillar, Sevault Canyon). So is the Sun
+  Stone (Bellossom and Sunflora), which lies only in Six Island's Ruin Valley, and the Moon Stone
+  (Nidoqueen, Nidoking, Clefable and Wigglytuff): too few lie in Mt. Moon B2F and Pokémon Mansion
+  1F, and Two Island's Joyful Game Corner gives one.
 - The bag's pocket is not checked for a free slot. The Poké Balls pocket holds every kind of ball;
-  a full Items pocket (Rare Candy, Metal Coat, King's Rock) refuses the withdrawal, and the run
-  stops on the bag's count.
-- Registered for mGBA only. On the Switch, codes with the same exit and trigger have already run on
-  console B: it holds Luxury Balls, which no mart or map in FireRed gives, and Rare Candies made
-  there. Metal Coat's and King's Rock's Boxes 5-8 are not typed or run on either yet.
+  a full Items pocket (Rare Candy, Metal Coat, King's Rock, Sun Stone, Moon Stone) refuses the
+  withdrawal, and the run stops on the bag's count.
+- On the Switch, 01-enter-code passed on console B on 2026-12-02 (`item=rare-candy`), and codes
+  with the same exit and trigger have run there: it holds Luxury Balls, which no mart or map in
+  FireRed gives, and Rare Candies made there. Metal Coat's, King's Rock's, Sun Stone's and Moon
+  Stone's Boxes 5-8 are not typed or run on either yet.
 - A second run for an item already in the item storage adds a second stack of it.
 
 ## How it works

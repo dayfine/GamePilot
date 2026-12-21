@@ -101,7 +101,7 @@ let rec wait_console ~root ~deadline id folder =
 
 let console ~deadline id =
   let root = Claim.default_root () in
-  let* key = Claim.key_of_console id in
+  let* key = Console_cli.console_key id in
   match Claim.read ~root key with
   | Claim.Held { holder = { kind = Run; id = run; _ }; _ } ->
       wait_console ~root ~deadline run None

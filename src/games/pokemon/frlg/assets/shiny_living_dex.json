@@ -7,13 +7,13 @@
       "species": "magnemite",
       "wanted": 1,
       "why": "Magneton is wild in the Power Plant",
-      "checkpoint": "16-switch-magnemite"
+      "checkpoint": "16-magnemite"
     },
     {
       "species": "magneton",
       "wanted": 1,
       "why": "wild in the Power Plant, same trip as Magnemite",
-      "checkpoint": "18-switch-magneton",
+      "checkpoint": "18-magneton",
       "later": [
         {
           "keep": "magneton",
@@ -26,7 +26,7 @@
       "species": "jigglypuff",
       "wanted": 2,
       "why": "Wigglytuff (Moon Stone) is not wild",
-      "checkpoint": "24-switch-jigglypuff",
+      "checkpoint": "24-jigglypuff",
       "also": ["wigglytuff"],
       "evolve": [
         {
@@ -40,7 +40,7 @@
       "species": "dratini",
       "wanted": 3,
       "why": "Dragonair and Dragonite both come from this line: Dragonite (Lv 55) is not wild, and a wild Dragonair only comes from the Safari Zone's Super Rod with Safari Balls, so each comes from a Dratini prize (user, 2026-11-30)",
-      "checkpoint": "22-switch-dratini",
+      "checkpoint": "22-dratini",
       "also": ["dragonair", "dragonite"],
       "evolve": [
         {
@@ -65,7 +65,7 @@
       "species": "horsea",
       "wanted": 3,
       "why": "Seadra is wild only by Super Rod off Cinnabar and the Sevii Islands, with no checkpoint there; a second Horsea from 25 (Vermilion) evolves at Lv 32 with Rare Candies (user, 2026-11-30); Kingdra evolves only by a link trade holding a Dragon Scale (Six Island Water Path): a third Horsea, at Lv 32 a Seadra, traded there and back, the partner with the National Dex",
-      "checkpoint": "25-switch-horsea",
+      "checkpoint": "25-horsea",
       "also": ["seadra", "kingdra"],
       "evolve": [
         {
@@ -84,7 +84,7 @@
       "species": "shellder",
       "wanted": 2,
       "why": "Cloyster (Water Stone) is not wild",
-      "checkpoint": "09-shiny-shellder",
+      "checkpoint": "09-shellder",
       "also": ["cloyster"],
       "evolve": [
         {
@@ -99,7 +99,7 @@
       "species": "pikachu",
       "wanted": 2,
       "why": "Raichu (Thunder Stone) is not wild; parked for later",
-      "checkpoint": "17-switch-pikachu",
+      "checkpoint": "17-pikachu",
       "also": ["raichu"],
       "evolve": [
         {
@@ -113,13 +113,13 @@
       "species": "tentacool",
       "wanted": 1,
       "why": "Tentacruel is wild; parked for later",
-      "checkpoint": "19-switch-tentacool"
+      "checkpoint": "19-tentacool"
     },
     {
       "species": "clefairy",
       "wanted": 2,
       "why": "Clefable (Moon Stone) is not wild; not in the user's order",
-      "checkpoint": "23-switch-clefairy",
+      "checkpoint": "23-clefairy",
       "also": ["clefable"],
       "evolve": [
         {
@@ -133,14 +133,14 @@
       "species": "ekans",
       "wanted": 1,
       "why": "Arbok is wild",
-      "checkpoint": "04-shiny-ekans",
+      "checkpoint": "04-ekans",
       "only_in": "firered"
     },
     {
       "species": "growlithe",
       "wanted": 2,
       "why": "Arcanine (Fire Stone) is not wild",
-      "checkpoint": "05-shiny-growlithe",
+      "checkpoint": "05-growlithe",
       "also": ["arcanine"],
       "evolve": [
         {
@@ -155,7 +155,7 @@
       "species": "oddish",
       "wanted": 2,
       "why": "Gloom is wild, Vileplume (Leaf Stone) is not",
-      "checkpoint": "06-shiny-oddish",
+      "checkpoint": "06-oddish",
       "also": ["vileplume"],
       "evolve": [
         {
@@ -175,20 +175,20 @@
       "species": "psyduck",
       "wanted": 1,
       "why": "Golduck is wild",
-      "checkpoint": "07-shiny-psyduck",
+      "checkpoint": "07-psyduck",
       "only_in": "firered"
     },
     {
       "species": "paras",
       "wanted": 1,
       "why": "Parasect is wild",
-      "checkpoint": "11-shiny-paras"
+      "checkpoint": "11-paras"
     },
     {
       "species": "meowth",
       "wanted": 2,
       "why": "Persian is wild only on the Sevii Islands (encounter_slots_firered.json), so it comes from a Meowth (user, 2026-11-30)",
-      "checkpoint": "13-shiny-meowth",
+      "checkpoint": "13-meowth",
       "also": ["persian"],
       "evolve": [
         {
@@ -202,19 +202,19 @@
       "species": "voltorb",
       "wanted": 1,
       "why": "Electrode is wild",
-      "checkpoint": "14-switch-voltorb"
+      "checkpoint": "14-voltorb"
     },
     {
       "species": "drowzee",
       "wanted": 1,
       "why": "Hypno is wild",
-      "checkpoint": "15-switch-drowzee"
+      "checkpoint": "15-drowzee"
     },
     {
       "species": "scyther",
       "wanted": 2,
       "why": "Scizor evolves only by a link trade holding a Metal Coat (a second one, from the Mail Glitch, after Steelix's): a second Scyther traded there and back, the partner with the National Dex",
-      "checkpoint": "10-shiny-scyther",
+      "checkpoint": "10-scyther",
       "also": ["scizor"],
       "evolve": [
         {
@@ -345,7 +345,7 @@
       "species": "caterpie",
       "wanted": 2,
       "why": "Butterfree not caught in Kanto: evolved from a copy",
-      "checkpoint": "35-switch-caterpie",
+      "checkpoint": "35-caterpie",
       "also": ["butterfree"],
       "evolve": [
         {
@@ -364,13 +364,13 @@
       "species": "metapod",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "36-switch-metapod"
+      "checkpoint": "36-metapod"
     },
     {
       "species": "weedle",
       "wanted": 2,
       "why": "Beedrill not caught in Kanto: evolved from a copy",
-      "checkpoint": "37-switch-weedle",
+      "checkpoint": "37-weedle",
       "also": ["beedrill"],
       "evolve": [
         {
@@ -389,13 +389,13 @@
       "species": "kakuna",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "38-switch-kakuna"
+      "checkpoint": "38-kakuna"
     },
     {
       "species": "pidgey",
       "wanted": 2,
       "why": "Pidgeot not caught in Kanto: evolved from a copy",
-      "checkpoint": "33-switch-pidgey",
+      "checkpoint": "33-pidgey",
       "also": ["pidgeot"],
       "evolve": [
         {
@@ -414,37 +414,37 @@
       "species": "pidgeotto",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "53-switch-pidgeotto"
+      "checkpoint": "53-pidgeotto"
     },
     {
       "species": "rattata",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "34-switch-rattata"
+      "checkpoint": "34-rattata"
     },
     {
       "species": "raticate",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "57-switch-raticate"
+      "checkpoint": "57-raticate"
     },
     {
       "species": "spearow",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "44-switch-spearow"
+      "checkpoint": "44-spearow"
     },
     {
       "species": "fearow",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "56-switch-fearow"
+      "checkpoint": "56-fearow"
     },
     {
       "species": "arbok",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "58-switch-arbok",
+      "checkpoint": "58-arbok",
       "only_in": "firered"
     },
     {
@@ -466,7 +466,7 @@
       "species": "nidoran-f",
       "wanted": 2,
       "why": "Nidoqueen not caught in Kanto: evolved from a copy",
-      "checkpoint": "40-switch-nidoran-f",
+      "checkpoint": "40-nidoran-f",
       "also": ["nidoqueen"],
       "evolve": [
         {
@@ -491,7 +491,7 @@
       "species": "nidoran-m",
       "wanted": 2,
       "why": "Nidoking not caught in Kanto: evolved from a copy",
-      "checkpoint": "39-switch-nidoran-m",
+      "checkpoint": "39-nidoran-m",
       "also": ["nidoking"],
       "evolve": [
         {
@@ -531,32 +531,32 @@
       "species": "zubat",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "42-switch-zubat"
+      "checkpoint": "42-zubat"
     },
     {
       "species": "golbat",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "59-switch-golbat"
+      "checkpoint": "59-golbat"
     },
     {
       "species": "gloom",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "52-switch-gloom",
+      "checkpoint": "52-gloom",
       "only_in": "firered"
     },
     {
       "species": "parasect",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "31-seafoam-articuno-front"
+      "checkpoint": "frlg.legendaries 15-seafoam-articuno-front"
     },
     {
       "species": "venonat",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "51-switch-venonat"
+      "checkpoint": "51-venonat"
     },
     {
       "species": "venomoth",
@@ -568,13 +568,13 @@
       "species": "diglett",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "108-diglett"
     },
     {
       "species": "dugtrio",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "109-dugtrio"
     },
     {
       "species": "golduck",
@@ -587,13 +587,13 @@
       "species": "mankey",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "41-switch-mankey"
+      "checkpoint": "41-mankey"
     },
     {
       "species": "primeape",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "64-switch-primeape",
+      "checkpoint": "64-primeape",
       "later": [
         {
           "keep": "primeape",
@@ -606,7 +606,7 @@
       "species": "poliwag",
       "wanted": 2,
       "why": "Poliwrath not caught in Kanto: evolved from a copy",
-      "checkpoint": "66-switch-poliwag",
+      "checkpoint": "66-poliwag",
       "also": ["poliwrath"],
       "evolve": [
         {
@@ -625,7 +625,7 @@
       "species": "poliwhirl",
       "wanted": 2,
       "why": "Politoed evolves only by a link trade holding a King's Rock (Seven Island Sevault Canyon): a second Poliwhirl traded there and back, the partner with the National Dex",
-      "checkpoint": "67-switch-poliwhirl",
+      "checkpoint": "67-poliwhirl",
       "also": ["politoed"],
       "evolve": [
         {
@@ -639,7 +639,7 @@
       "species": "abra",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "45-switch-abra"
+      "checkpoint": "45-abra"
     },
     {
       "species": "kadabra",
@@ -659,13 +659,13 @@
       "species": "machop",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "60-switch-machop"
+      "checkpoint": "60-machop"
     },
     {
       "species": "machoke",
       "wanted": 2,
       "why": "Machamp evolves only by a link trade: a second Machoke traded there and back",
-      "checkpoint": "61-switch-machoke",
+      "checkpoint": "61-machoke",
       "also": ["machamp"],
       "evolve": [
         {
@@ -705,7 +705,7 @@
       "species": "geodude",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "43-switch-geodude"
+      "checkpoint": "43-geodude"
     },
     {
       "species": "graveler",
@@ -725,7 +725,7 @@
       "species": "ponyta",
       "wanted": 2,
       "why": "Rapidash not caught in Kanto: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "105-ponyta",
       "also": ["rapidash"],
       "evolve": [
         {
@@ -766,7 +766,7 @@
       "species": "doduo",
       "wanted": 2,
       "why": "Dodrio not caught in Kanto: evolved from a copy",
-      "checkpoint": "50-switch-doduo",
+      "checkpoint": "50-doduo",
       "also": ["dodrio"],
       "evolve": [
         {
@@ -780,19 +780,19 @@
       "species": "seel",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "103-seel"
     },
     {
       "species": "dewgong",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "104-dewgong"
     },
     {
       "species": "grimer",
       "wanted": 2,
       "why": "Muk not caught in Kanto: evolved from a copy",
-      "checkpoint": null,
+      "checkpoint": "107-grimer",
       "also": ["muk"],
       "evolve": [
         {
@@ -806,13 +806,13 @@
       "species": "gastly",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "47-switch-gastly"
+      "checkpoint": "47-gastly"
     },
     {
       "species": "haunter",
       "wanted": 2,
       "why": "Gengar evolves only by a link trade: a second Haunter traded there and back",
-      "checkpoint": "48-switch-haunter",
+      "checkpoint": "48-haunter",
       "also": ["gengar"],
       "evolve": [
         {
@@ -826,7 +826,7 @@
       "species": "onix",
       "wanted": 2,
       "why": "Steelix evolves only by a link trade holding a Metal Coat (Five Island Memorial Pillar): a second Onix traded there and back, the partner with the National Dex",
-      "checkpoint": "62-switch-onix",
+      "checkpoint": "62-onix",
       "also": ["steelix"],
       "evolve": [
         {
@@ -846,7 +846,7 @@
       "species": "krabby",
       "wanted": 2,
       "why": "Kingler not caught in Kanto: evolved from a copy",
-      "checkpoint": "71-switch-krabby",
+      "checkpoint": "71-krabby",
       "also": ["kingler"],
       "evolve": [
         {
@@ -880,13 +880,13 @@
       "species": "cubone",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "49-switch-cubone"
+      "checkpoint": "49-cubone"
     },
     {
       "species": "marowak",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "63-switch-marowak"
+      "checkpoint": "63-marowak"
     },
     {
       "species": "lickitung",
@@ -906,7 +906,7 @@
       "species": "koffing",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null
+      "checkpoint": "106-koffing"
     },
     {
       "species": "weezing",
@@ -945,7 +945,7 @@
       "species": "tangela",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": null,
+      "checkpoint": "102-tangela",
       "later": [
         {
           "keep": "tangela",
@@ -1032,13 +1032,13 @@
       "species": "magikarp",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "65-switch-magikarp"
+      "checkpoint": "65-magikarp"
     },
     {
       "species": "gyarados",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "68-switch-gyarados"
+      "checkpoint": "68-gyarados"
     },
     {
       "species": "lapras",
@@ -1050,7 +1050,7 @@
       "species": "ditto",
       "wanted": 1,
       "why": "wild in FireRed",
-      "checkpoint": "54-switch-ditto"
+      "checkpoint": "54-ditto"
     },
     {
       "species": "eevee",
@@ -1081,7 +1081,7 @@
       "species": "porygon",
       "wanted": 2,
       "why": "Porygon2 evolves only by a link trade holding an Up-Grade (Five Island Rocket Warehouse): a second Porygon traded there and back, the partner with the National Dex",
-      "checkpoint": "55-switch-porygon",
+      "checkpoint": "55-porygon",
       "also": ["porygon2"],
       "evolve": [
         {
@@ -1147,7 +1147,7 @@
       "species": "sentret",
       "wanted": 2,
       "why": "Five Island Meadow, Six Island Water Path and Seven Island Sevault Canyon Entrance grass 30% Lv10-15; Furret not wild: evolved from a copy",
-      "checkpoint": "86-switch-sentret",
+      "checkpoint": "86-sentret",
       "also": ["furret"],
       "evolve": [
         {
@@ -1161,7 +1161,7 @@
       "species": "ledyba",
       "wanted": 2,
       "why": "Six Island Pattern Bush grass 5% Lv9-14; Ledian not wild: evolved from a copy",
-      "checkpoint": "83-switch-ledyba",
+      "checkpoint": "83-ledyba",
       "also": ["ledian"],
       "evolve": [
         {
@@ -1175,7 +1175,7 @@
       "species": "spinarak",
       "wanted": 2,
       "why": "Six Island Pattern Bush grass 30% Lv9-14; Ariados not wild: evolved from a copy",
-      "checkpoint": "82-switch-spinarak",
+      "checkpoint": "82-spinarak",
       "also": ["ariados"],
       "evolve": [
         {
@@ -1236,7 +1236,7 @@
       "species": "natu",
       "wanted": 2,
       "why": "Six Island Ruin Valley grass 25% Lv15-20; Xatu not wild: evolved from a copy",
-      "checkpoint": "78-switch-natu",
+      "checkpoint": "78-natu",
       "also": ["xatu"],
       "evolve": [
         {
@@ -1249,7 +1249,7 @@
     {
       "species": "bellossom",
       "wanted": 1,
-      "why": "evolve a Gloom (Routes 12-15 grass, Kanto's 52-switch-gloom) with the Sun Stone in Six Island Ruin Valley (43, 32), behind three Strength boulders",
+      "why": "evolve a Gloom (Routes 12-15 grass, Kanto's 52-gloom) with the Sun Stone in Six Island Ruin Valley (43, 32), behind three Strength boulders",
       "checkpoint": null,
       "only_in": "firered"
     },
@@ -1257,7 +1257,7 @@
       "species": "marill",
       "wanted": 2,
       "why": "Six Island Ruin Valley surf 100% Lv5-25; Four Island surf 70% Lv5-25; Six Island Ruin Valley grass 10% Lv15; +1 more; Azumarill not wild: evolved from a copy",
-      "checkpoint": "95-switch-marill",
+      "checkpoint": "95-marill",
       "also": ["azumarill"],
       "evolve": [
         {
@@ -1272,7 +1272,7 @@
       "species": "hoppip",
       "wanted": 3,
       "why": "Five Island Memorial Pillar grass 100% Lv6-16; Five Island Meadow grass 15% Lv10-15; surf 30% Lv5-15 off Five Island, the Meadow, Memorial Pillar, Resort Gorgeous and the Water Labyrinth; Skiploom, Jumpluff not wild: evolved from a copy",
-      "checkpoint": "90-switch-hoppip",
+      "checkpoint": "90-hoppip",
       "also": ["skiploom", "jumpluff"],
       "evolve": [
         {
@@ -1291,7 +1291,7 @@
       "species": "yanma",
       "wanted": 1,
       "why": "Six Island Ruin Valley grass 10% Lv18",
-      "checkpoint": "79-switch-yanma",
+      "checkpoint": "79-yanma",
       "later": [
         {
           "keep": "yanma",
@@ -1304,7 +1304,7 @@
       "species": "wooper",
       "wanted": 2,
       "why": "Six Island Ruin Valley surf 100% Lv5-25 and grass 10% Lv15; Four Island surf 70% Lv5-25; Icefall Cave Entrance surf 5% Lv5-15; Quagsire not wild: evolved from a copy",
-      "checkpoint": "80-switch-wooper",
+      "checkpoint": "80-wooper",
       "also": ["quagsire"],
       "evolve": [
         {
@@ -1319,7 +1319,7 @@
       "species": "murkrow",
       "wanted": 1,
       "why": "Five Island Lost Cave grass: rooms 11-14 20% Lv15-22, rooms 1-10 5% Lv22 (encounter_slots_firered.json's lost_cave is the rooms 1-10 table)",
-      "checkpoint": "98-switch-murkrow",
+      "checkpoint": "98-murkrow",
       "later": [
         {
           "keep": "murkrow",
@@ -1333,7 +1333,7 @@
       "species": "misdreavus",
       "wanted": 1,
       "why": "Five Island Lost Cave grass 20% Lv15-22 (14 maps)",
-      "checkpoint": "99-switch-misdreavus",
+      "checkpoint": "99-misdreavus",
       "later": [
         {
           "keep": "misdreavus",
@@ -1347,19 +1347,19 @@
       "species": "unown",
       "wanted": 1,
       "why": "Seven Island Tanoby Ruins' seven chambers grass 100% Lv25, once the Tanoby Key puzzle (Sevault Canyon) is solved; not in encounter_slots_firered.json, and an Unown's PID must match its chamber's letters",
-      "checkpoint": "100-switch-unown"
+      "checkpoint": "100-unown"
     },
     {
       "species": "wobbuffet",
       "wanted": 1,
       "why": "Six Island Ruin Valley grass 5% Lv25; Cerulean Cave grass 1-5% Lv55-61",
-      "checkpoint": "81-switch-wobbuffet"
+      "checkpoint": "81-wobbuffet"
     },
     {
       "species": "dunsparce",
       "wanted": 1,
       "why": "Three Island Port grass 100% Lv5-35",
-      "checkpoint": "97-switch-dunsparce",
+      "checkpoint": "97-dunsparce",
       "later": [
         {
           "keep": "dunsparce",
@@ -1372,20 +1372,20 @@
       "species": "qwilfish",
       "wanted": 1,
       "why": "Super Rod 40% Lv15-25 at Five Island Meadow, Memorial Pillar, Resort Gorgeous and the Water Labyrinth, Six Island Water Path, Green Path and Outcast Island, Seven Island Tanoby Ruins and Trainer Tower",
-      "checkpoint": "85-switch-qwilfish",
+      "checkpoint": "85-qwilfish",
       "only_in": "firered"
     },
     {
       "species": "heracross",
       "wanted": 1,
       "why": "Six Island Pattern Bush grass 20% Lv15-30",
-      "checkpoint": "84-switch-heracross"
+      "checkpoint": "84-heracross"
     },
     {
       "species": "sneasel",
       "wanted": 1,
       "why": "Four Island Icefall Cave grass 5% Lv30",
-      "checkpoint": "94-switch-sneasel",
+      "checkpoint": "94-sneasel",
       "later": [
         {
           "keep": "sneasel",
@@ -1399,7 +1399,7 @@
       "species": "slugma",
       "wanted": 2,
       "why": "Mt. Ember Ruby Path grass B1F 30%, B2F 60%, B3F 100% Lv18-36 (B1F and B2F stairs rooms too); Magcargo is wild only by Rock Smash on B3F (10% Lv25-45), which wild_rng does not do: evolved from a copy (Lv 38). The Ruby Path's mouth opens once Celio asks for the Ruby (National Dex) and both Rocket grunts are beaten (sevii_story 07-08)",
-      "checkpoint": "93-switch-slugma",
+      "checkpoint": "93-slugma",
       "also": ["magcargo"],
       "evolve": [
         {
@@ -1413,7 +1413,7 @@
       "species": "swinub",
       "wanted": 2,
       "why": "Four Island Icefall Cave grass 50% Lv23-31; Piloswine not wild: evolved from a copy",
-      "checkpoint": "91-switch-swinub",
+      "checkpoint": "91-swinub",
       "also": ["piloswine"],
       "evolve": [
         {
@@ -1434,7 +1434,7 @@
       "species": "remoraid",
       "wanted": 2,
       "why": "Five Island Meadow Super Rod 40% Lv15-25; Five Island Memorial Pillar Super Rod 40% Lv15-25; Five Island Resort Gorgeous Super Rod 40% Lv15-25; +6 more; Octillery not wild: evolved from a copy",
-      "checkpoint": "96-switch-remoraid",
+      "checkpoint": "96-remoraid",
       "also": ["octillery"],
       "evolve": [
         {
@@ -1449,28 +1449,28 @@
       "species": "delibird",
       "wanted": 1,
       "why": "Four Island Icefall Cave grass 5% Lv30",
-      "checkpoint": "92-switch-delibird",
+      "checkpoint": "92-delibird",
       "only_in": "firered"
     },
     {
       "species": "mantine",
       "wanted": 1,
       "why": "Seven Island Tanoby Ruins surf 5% Lv35-40; Seven Island Trainer Tower surf 5% Lv35-40",
-      "checkpoint": "101-switch-mantine",
+      "checkpoint": "101-mantine",
       "only_in": "leafgreen"
     },
     {
       "species": "skarmory",
       "wanted": 1,
       "why": "Seven Island Sevault Canyon grass 5% Lv30",
-      "checkpoint": "88-switch-skarmory",
+      "checkpoint": "88-skarmory",
       "only_in": "firered"
     },
     {
       "species": "phanpy",
       "wanted": 2,
       "why": "Seven Island Sevault Canyon grass 20% Lv15, Sevault Canyon Entrance grass 15% Lv10-15; Donphan not wild: evolved from a copy",
-      "checkpoint": "87-switch-phanpy",
+      "checkpoint": "87-phanpy",
       "also": ["donphan"],
       "evolve": [
         {
@@ -1540,7 +1540,7 @@
       "species": "larvitar",
       "wanted": 3,
       "why": "Seven Island Sevault Canyon grass 5% Lv15-20; Pupitar, Tyranitar not wild: evolved from a copy",
-      "checkpoint": "89-switch-larvitar",
+      "checkpoint": "89-larvitar",
       "also": ["pupitar", "tyranitar"],
       "evolve": [
         {
@@ -1559,14 +1559,14 @@
       "species": "lugia",
       "wanted": 1,
       "why": "Navel Rock Base, Lv70 (Mystic Ticket; event item, here via ACE)",
-      "checkpoint": "frlg.navel_rock 04-lugia",
+      "checkpoint": "frlg.legendaries 44-lugia",
       "requires": "event ticket"
     },
     {
       "species": "ho-oh",
       "wanted": 1,
       "why": "Navel Rock Summit, Lv70 (Mystic Ticket; event item, here via ACE)",
-      "checkpoint": "frlg.navel_rock 02-ho-oh",
+      "checkpoint": "frlg.legendaries 42-ho-oh",
       "requires": "event ticket"
     },
     {
@@ -1588,7 +1588,7 @@
       "species": "deoxys",
       "wanted": 1,
       "why": "Birth Island, Lv30, triangle puzzle (Aurora Ticket; event item, here via ACE)",
-      "checkpoint": "frlg.birth_island 02-deoxys",
+      "checkpoint": "frlg.legendaries 52-deoxys",
       "requires": "event ticket"
     }
   ]

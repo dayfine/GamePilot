@@ -11,16 +11,6 @@ let max_fishing_casts = 20
 let fishing_bite_timeout_ms = 6000
 let fishing_battle_wait_ms = 4000
 
-let encounter_method ~where args =
-  let* name = Json_field.string_opt ~where "method" args in
-  match name with
-  | None | Some "grass" -> Ok Wild_rng_plan.Grass
-  | Some "surf" -> Ok Wild_rng_plan.Surf
-  | Some ("super_rod" | "good_rod") -> Ok Wild_rng_plan.Super_rod
-  | Some other ->
-      Json_field.error "%smethod is %s, not grass, surf, super_rod, or good_rod"
-        where other
-
 let ball_of ~where args =
   let* ball = Json_field.string_opt ~where "ball" args in
   match ball with
@@ -39,7 +29,7 @@ let read_wild ~options ~where args =
   let* species = Json_field.string ~where "species" args in
   if species = "" then Json_field.error "%sspecies is empty" where
   else
-    let* method_ = encounter_method ~where args in
+    let* method_ = Wild_rng_plan.encounter_method ~where args in
     let* ball = ball_of ~where args in
     let* max_balls =
       Wild_rng_plan.opt_int ~where ~default:default_balls ~low:1
@@ -91,7 +81,7 @@ let find_fishing_encounter ~log () =
 let after_wild t ~encounter_method (plan : Capture_plan.t) (spot : Pacing.spot)
     result =
   t.party := Capture.party_after !(t.party) result;
-  if encounter_method <> Wild_rng_plan.Super_rod then
+  if not (Wild_rng_plan.is_fishing encounter_method) then
     let stands (at : Pokemon_engine.Pose.observed) =
       let at_tile = Pacing.stands_on ~pace:plan.pace spot at.at_tile in
       { at with at_tile; faces = spot.facing }
@@ -104,7 +94,7 @@ let run_wild t ~encounter_method (plan : Capture_plan.t) () =
   let spot = ref (Pacing.on_patch (Option.bind t.at (fun at -> at.faces))) in
   let base_steps = Capture_steps.make ~log ~spot plan in
   let game_steps =
-    if encounter_method = Wild_rng_plan.Super_rod then
+    if Wild_rng_plan.is_fishing encounter_method then
       { base_steps with find_encounter = find_fishing_encounter ~log }
     else base_steps
   in
@@ -128,6 +118,7 @@ let run_gift t ~species ~dialog ~prize_row () =
     Menu_input.fail "gift_rng_party_full"
       "Gift RNG (shiny=false): the party is full."
   else (
+    Game_corner.check_prize_coins ~log:t.config.log prize_row;
     Game_corner.redeem_prize_mon ~log:t.config.log prize_row;
     t.party := Party_roster.add !(t.party) species;
     t.config.log ("Gift RNG (shiny=false): claimed " ^ species ^ "."))

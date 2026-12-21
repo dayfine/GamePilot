@@ -1,0 +1,111 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-ditto-out",
+    "title": "Outside the Four Island Center before the first egg: the shiny Ditto from its living-dex slot to the party, back outdoors",
+    "start": {
+      "map": "FourIsland",
+      "tiles": [
+        [18, 21]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "enter",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [
+            [7, 4]
+          ],
+          "facing": "north"
+        },
+        "why": "Into the Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "To the PC."
+      },
+      {
+        "id": "withdraw_ditto",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": ["ditto"],
+          "from": [
+            {
+              "box": 12,
+              "pos": 11
+            }
+          ]
+        },
+        "why": "The shiny Ditto from its living-dex slot for the run of eggs: the pass records it borrowed in the party, where each egg's 05-parents-out leaves it."
+      },
+      {
+        "id": "to_door",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            }
+          ]
+        },
+        "why": "From the PC to the door mat."
+      },
+      {
+        "id": "out",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Outdoors, where the pass saves."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Once before a run of eggs: the Ditto then stays in the party between eggs (05-parents-out keeps it). Starts and ends outside the Four Island Center, one free party slot."
+  }
+}

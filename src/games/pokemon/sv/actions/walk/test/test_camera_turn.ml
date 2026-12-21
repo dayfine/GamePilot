@@ -41,6 +41,8 @@ let fake_game_steps ?(by_map = []) readings =
               map_queue := rest;
               r);
       unlock_minimap = (fun () -> Ok ());
+      minimap_unlocked = (fun () -> false);
+      record_minimap_unlocked = ignore;
       log = (fun _ -> ());
     }
   in
@@ -119,14 +121,23 @@ let test_hidden_north_at_start_nudges _ =
    stick is held, x < 0 turning the N anticlockwise (its angle up); [rates]
    scales the turn of push k by its k-th entry (then 1). The N reads
    exactly. *)
-type camera = { angles : float list ref; pushes : int ref }
+type camera = {
+  angles : float list ref;
+  pushes : int ref;
+  sticks : (float * int) list ref;  (** each push's tilt and hold, last first *)
+}
 
 let deg_to_rad deg = deg /. 360. *. 2. *. Float.pi
 
-let fake_camera ?(rates = []) ~deg_per_ms_at heading_deg =
+(* What one checkpoint run's turns share: whether one proved the minimap
+   unlocked. *)
+let run_memory () = ref false
+
+let fake_camera ?(rates = []) ?(memory = run_memory ()) ~deg_per_ms_at
+    heading_deg =
   let angle = ref (north_angle_of_deg heading_deg) in
   let rates = ref rates in
-  let cam = { angles = ref [ !angle ]; pushes = ref 0 } in
+  let cam = { angles = ref [ !angle ]; pushes = ref 0; sticks = ref [] } in
   let turn hold_ms (x, _) =
     let rate =
       match !rates with
@@ -138,6 +149,7 @@ let fake_camera ?(rates = []) ~deg_per_ms_at heading_deg =
     let deg = rate *. deg_per_ms_at (Float.abs x) *. float_of_int hold_ms in
     angle := !angle +. if x < 0. then deg_to_rad deg else -.deg_to_rad deg;
     incr cam.pushes;
+    cam.sticks := (x, hold_ms) :: !(cam.sticks);
     cam.angles := !angle :: !(cam.angles)
   in
   let submit =
@@ -152,6 +164,8 @@ let fake_camera ?(rates = []) ~deg_per_ms_at heading_deg =
       read_north_by_map = (fun () -> None);
       submit;
       unlock_minimap = (fun () -> Ok ());
+      minimap_unlocked = (fun () -> !memory);
+      record_minimap_unlocked = (fun () -> memory := true);
       log = (fun _ -> ());
     }
   in
@@ -219,6 +233,62 @@ let test_changing_rate_converges_without_oscillating _ =
   assert_that (List.nth gaps !(cam.pushes)) within_close_enough;
   assert_that !(cam.pushes) (le (module Int_order) 5)
 
+(* The lock probe: the right stick full left for 800 ms. *)
+let lock_probe = (-1., 800)
+let probes sticks = List.length (List.filter (( = ) lock_probe) sticks)
+
+(* The run's first turn reads the N off north, which proves the minimap
+   unlocked; its second starts pointing north and probes no lock. *)
+let test_turn_after_off_north_read_does_not_probe _ =
+  let steps, cam = fake_camera ~deg_per_ms_at:console_rate 90. in
+  let first = CT.face steps ~heading_deg:0. in
+  assert_that first (is_ok_and_holds (equal_to ()));
+  let before = !(cam.sticks) in
+  let second = CT.face steps ~heading_deg:90. in
+  assert_that second (is_ok_and_holds (equal_to ()));
+  let added = List.length !(cam.sticks) - List.length before in
+  let second_sticks = List.filteri (fun i _ -> i < added) !(cam.sticks) in
+  assert_bool "second turn pushed" (added > 0);
+  assert_that (probes second_sticks) (equal_to 0)
+
+(* The run's first turn starts pointing north: nothing proves the minimap
+   unlocked yet, so it probes as the fork does. *)
+let test_first_turn_pointing_north_probes _ =
+  let steps, cam = fake_camera ~deg_per_ms_at:console_rate 0. in
+  let res = CT.face steps ~heading_deg:90. in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.hd (List.rev !(cam.sticks))) (equal_to lock_probe);
+  assert_that (probes !(cam.sticks)) (equal_to 1)
+
+(* A locked minimap whose N reads north throughout: the first turn probes and
+   unlocks it; the second probes and unlocks no more. *)
+let test_turn_after_unlock_does_not_probe _ =
+  let memory = run_memory () in
+  let sticks = ref [] and unlocks = ref 0 in
+  let steps : CT.game_steps =
+    {
+      read_north = (fun () -> Some (north_angle_of_deg 0.));
+      read_north_by_map = (fun () -> None);
+      submit =
+        List.iter (function
+          | Wire.Press { right_stick = Some s; hold_ms; _ } ->
+              let x, _ = (s :> float * float) in
+              sticks := (x, hold_ms) :: !sticks
+          | _ -> ());
+      unlock_minimap =
+        (fun () ->
+          incr unlocks;
+          Ok ());
+      minimap_unlocked = (fun () -> !memory);
+      record_minimap_unlocked = (fun () -> memory := true);
+      log = (fun _ -> ());
+    }
+  in
+  assert_that (CT.face steps ~heading_deg:0.) (is_ok_and_holds (equal_to ()));
+  assert_that (!unlocks, probes !sticks) (equal_to (1, 1));
+  assert_that (CT.face steps ~heading_deg:0.) (is_ok_and_holds (equal_to ()));
+  assert_that (!unlocks, probes !sticks) (equal_to (1, 1))
+
 let test_heading_gap_deg_wraps _ =
   assert_that (CT.heading_gap_deg 355. 5.) (equal_to 10.);
   assert_that (CT.heading_gap_deg 5. 355.) (equal_to 10.);
@@ -238,6 +308,8 @@ let test_persistently_unread_undoes_nudge _ =
               sticks := (x, hold_ms) :: !sticks
           | _ -> ());
       unlock_minimap = (fun () -> Ok ());
+      minimap_unlocked = (fun () -> false);
+      record_minimap_unlocked = ignore;
       log = (fun _ -> ());
     }
   in
@@ -274,4 +346,10 @@ let () =
            >:: test_large_gap_settles_in_few_pushes;
            "a changing turn rate still converges without oscillating"
            >:: test_changing_rate_converges_without_oscillating;
+           "a turn after an N read off north probes no lock"
+           >:: test_turn_after_off_north_read_does_not_probe;
+           "a run's first turn pointing north probes the lock"
+           >:: test_first_turn_pointing_north_probes;
+           "a turn after an unlock probes no lock"
+           >:: test_turn_after_unlock_does_not_probe;
          ])

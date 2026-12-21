@@ -36,6 +36,18 @@
   (pps ppx_deriving.show)))
 
 (test
+ (name test_until_dialog)
+ (modules test_until_dialog)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_walk
+  gamepilot.engine_run)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_camera_turn)
  (modules test_camera_turn)
  (libraries
@@ -232,4 +244,9 @@
 (test
  (name test_alert_escape)
  (modules test_alert_escape)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
+
+(test
+ (name test_pokemon_dodge)
+ (modules test_pokemon_dodge)
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))

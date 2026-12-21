@@ -9,7 +9,7 @@ Lv 100 Lapras after the Safari Zone (pass `use_mail_glitch=false` with Squirtle 
 Blastoise route).
 
 <!-- generated:backends -->
-Runs on: mGBA.
+Runs on: mGBA, the Switch (in its GBA app).
 <!-- /generated -->
 
 ## Before you start
@@ -17,6 +17,26 @@ Runs on: mGBA.
 01.01-new-game starts a new game from the title screen of a game with no save: as the boy, with the
 game's default name, and GREEN for the rival. 01.02-bedroom-save only closes what is open and sets
 the options again (the fork's return from SID Helper).
+
+### A shiny starter on the Switch
+
+On the Switch, two options make the start a shiny one, as the fork's SID Helper and Starter RNG
+did by hand between its AutoStory runs. They work only on the Switch, whose timing they are
+calibrated for; on mGBA leave them off:
+
+- `--options sid_finder=true`: once the first new game has saved in the bedroom with FAST text,
+  the run starts a NEW GAME over that save (a new game keeps the save's options, and the SID
+  Finder's blind presses need FAST text, which a cartridge with no save cannot have).
+- It then runs the SID Finder ([SID Finder](sid_finder.md)) from the player's keyboard: it presses
+  OK on its own timing, reads the TID off the Trainer Card and keeps it, with the SID of the
+  target advance, as this console's ids in `trainer_ids.json` (under `consoles`).
+- `--options starter_rng=true`: from the save in front of the starter's ball, the run uses Gift RNG
+  ([Gift RNG](gift_rng.md)) on the console's ids (`--options tid=… sid=…` win over the file), and
+  saves the shiny before the rival's battle, which then only needs a step south past the rival.
+
+With `--options game=leafgreen` the run opens LeafGreen's tile and Gift RNG uses its seed table.
+Both need `--console ID` (the ids and the RNG calibration are per console). Without them the story is
+the same as before.
 
 <!-- generated:needs -->
 - no existing save (starts a new game from the title screen)
@@ -31,7 +51,17 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `starter` | bulbasaur \| charmander \| squirtle | default `squirtle` | starter picked from Oak's table (squirtle is the default) |
 | `use_mail_glitch` | true \| false | default `true` | use Mail Glitch + Lv 100 Lapras carry after Safari Zone (default true; false allowed for squirtle) |
-| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
+| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
+| `player_name` | text | optional | the player's name, typed at the new game's keyboard (up to 7 characters); the game's default without it |
+| `fossil` | helix \| dome | default `helix` | the Mt. Moon fossil taken in 04.05c: helix (Omanyte) or dome (Kabuto) |
+| `sid_finder` | true \| false | default `false` | true: 01.02b starts a new game over the first save and the SID Finder times the IDs, keeping the TID and the target's SID for the console. Switch only: mGBA has no console timing to aim with |
+| `starter_rng` | true \| false | default `false` | true: 01.05b takes a shiny starter by Gift RNG on the console's TID/SID. Switch only |
+| `target_advances` | 2275 to 99999 | default `3001` | the advance the trainer IDs are drawn at; odd. Arbitrary unless you aim for a given TID/SID pair |
+| `candidates` | 1 to 11 | default `5` | how many SIDs to list around the target |
+| `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
+| `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
+| `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 <!-- /generated -->
 
 From 10.01 on, the plans fly: give `--options fly_slot=N`, the party slot of the member that knows
@@ -41,6 +71,10 @@ Fly, with the commands below.
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
 sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.06-league-champion-hof --mode verification
+
+# the Switch: check the save first, then run (each checkpoint once, saved when it passes)
+sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20.06-league-champion-hof --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20.06-league-champion-hof
 ```
 <!-- /generated -->
 
@@ -51,10 +85,12 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 |---|---|
 | 01.01-new-game | new game to the bedroom |
 | 01.02-bedroom-save | after SID Helper: close the Trainer Card, save in the bedroom |
+| 01.02b-sid-finder | SID Finder: a new game over the first save, its IDs timed |
 | 01.03-bedroom-to-pallet | bedroom to Pallet Town |
 | 01.04-oak-to-lab | Oak stops the player and walks them to the lab |
-| 01.05-to-squirtle | to the starter's ball, south of the table |
-| 01.06-squirtle-and-rival | starter, then the rival's battle |
+| 01.05-to-starter | to the starter's ball, south of the table |
+| 01.05b-starter-rng | Starter RNG: the shiny starter from its ball |
+| 01.06-starter-and-rival | starter, then the rival's battle |
 | 02.01-oaks-parcel | Route 1 to Viridian Mart: Oak's Parcel |
 | 02.02-parcel-to-pokedex | Oak's Parcel to the Pokedex |
 | 02.03-viridian-shopping-to-forest | Viridian shopping, then into Viridian Forest |
@@ -65,12 +101,15 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 04.02-to-magikarp-salesman | Route 3 and 4 to the Magikarp salesman |
 | 04.03-after-magikarp-save | after Gift RNG: save with the Magikarp |
 | 04.04-magikarp-to-box | Route 4 Center: the Magikarp into BOX 1 |
-| 04.05-mt-moon-fossil | Mt. Moon: a Moon Stone, a Rocket, Miguel and the Helix Fossil |
+| 04.05-mt-moon-1f | Mt. Moon 1F: through to the Moon Stone |
+| 04.05b-mt-moon-b2f | Mt. Moon: down to B2F, past the Grunt at (37, 21) |
+| 04.05c-mt-moon-fossil | Mt. Moon B2F: a Rocket, Miguel and a fossil |
 | 04.06-mega-kick-to-cerulean | Route 4: Mega Kick from its tutor, then east to Cerulean's Pokemon Center |
 | 05.01-cerulean-catch-rattata | Cerulean: Buy balls/potions, catch Rattata (Cut user), return to Center |
 | 05.02-cerulean-grind-bite | Cerulean: Grind to Lv19 (Bite), return to Center |
 | 05.02b-cerulean-gym-misty | Cerulean Gym: Beat Misty, return to Center, teach Water Pulse |
-| 05.02c-cerulean-rival | Cerulean: Beat Rival, return to Center |
+| 05.02c-route4-razor-leaf | Route 4: Ivysaur to Lv22 for Razor Leaf, healed, back below the rival |
+| 05.02d-cerulean-rival | Cerulean: Beat Rival, return to Center |
 | 05.03-nugget-bridge-trainers | Nugget Bridge: Beat 5 trainers, return to Center |
 | 05.04-nugget-bridge-farm | Nugget Bridge 10x farm: deposit lead, farm 10 Nuggets, withdraw lead |
 | 05.05-nugget-bridge-rocket | Nugget Bridge: beat the Rocket |
@@ -149,7 +188,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 4f914a9d2658 -->
+<!-- plans: a5d32203795b -->
 <!-- /generated -->
 
 ## When it stops
@@ -159,10 +198,12 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 |---|---|
 | 01.01-new-game |  |
 | 01.02-bedroom-save | at the start, PalletTown_PlayersHouse_2F |
+| 01.02b-sid-finder | at the start, PalletTown_PlayersHouse_2F |
 | 01.03-bedroom-to-pallet | at the start, PalletTown_PlayersHouse_2F |
 | 01.04-oak-to-lab | at the start, PalletTown |
-| 01.05-to-squirtle | at the start, PalletTown_ProfessorOaksLab |
-| 01.06-squirtle-and-rival | at the start, PalletTown_ProfessorOaksLab |
+| 01.05-to-starter | at the start, PalletTown_ProfessorOaksLab |
+| 01.05b-starter-rng | at the start, PalletTown_ProfessorOaksLab |
+| 01.06-starter-and-rival | at the start, PalletTown_ProfessorOaksLab |
 | 02.01-oaks-parcel | at the start, PalletTown_ProfessorOaksLab |
 | 02.02-parcel-to-pokedex | at the start, ViridianCity_Mart |
 | 02.03-viridian-shopping-to-forest | money at least ¥2000 (mart); at the start, PalletTown_ProfessorOaksLab |
@@ -173,12 +214,15 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 | 04.02-to-magikarp-salesman | at the start, Route3 |
 | 04.03-after-magikarp-save | at the start, Route4_PokemonCenter_1F |
 | 04.04-magikarp-to-box | at the start, Route4_PokemonCenter_1F |
-| 04.05-mt-moon-fossil | at the start, Route4_PokemonCenter_1F |
+| 04.05-mt-moon-1f | at the start, Route4_PokemonCenter_1F |
+| 04.05b-mt-moon-b2f | at the start, MtMoon_1F |
+| 04.05c-mt-moon-fossil | at the start, MtMoon_B2F |
 | 04.06-mega-kick-to-cerulean | antidote at least x1 (heal_party); potion at least x1 (heal_party); at the start, Route4 |
 | 05.01-cerulean-catch-rattata | money at least ¥2500 (mart); at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02-cerulean-grind-bite | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.02b-cerulean-gym-misty | at the start, CeruleanCity_PokemonCenter_1F |
-| 05.02c-cerulean-rival | at the start, CeruleanCity |
+| 05.02c-route4-razor-leaf | at the start, CeruleanCity |
+| 05.02d-cerulean-rival | at the start, CeruleanCity |
 | 05.03-nugget-bridge-trainers | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.04-nugget-bridge-farm | at the start, CeruleanCity_PokemonCenter_1F |
 | 05.05-nugget-bridge-rocket | at the start, CeruleanCity_PokemonCenter_1F |
@@ -259,6 +303,9 @@ sh run/run_checkpoints_on_mgba.sh frlg.autostory --from 01.01-new-game --to 20.0
 <!-- /generated -->
 
 ## Known limits
+
+- The SID kept is the target advance's: if the intro's timing slipped, the real SID is one of the
+  neighbours the log lists, and Starter RNG claims a starter that is not shiny until it gives up.
 
 - A step into a trainer's line takes one tile and does not watch for the trainer: the fork steps
   up to three tiles until the trainer sees the player (`trainer_line`), or waits for a trainer who

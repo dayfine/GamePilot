@@ -48,6 +48,8 @@ let commands ~from heading =
       read_north_by_map = (fun () -> None);
       submit;
       unlock_minimap = (fun () -> Ok ());
+      minimap_unlocked = (fun () -> false);
+      record_minimap_unlocked = ignore;
       log = ignore;
     }
   in

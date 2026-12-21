@@ -116,6 +116,12 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "digletts_cave_b1f_floor": {
+      "map": "DiglettsCave_B1F",
+      "object": {"not_in_maps": "Diglett's Cave B1F's encounter floor one tile west of the south ladder (82, 71), up to Route 11's entrance; no trainer in the cave"},
+      "stand": [81, 71],
+      "facing": "west"
+    },
     "five_island_center_outside": {
       "map": "FiveIsland",
       "object": {"warp": "warp_1", "to_map": "FiveIsland_PokemonCenter_1F"},
@@ -176,6 +182,12 @@
       "stand": [3, 15],
       "facing": "north"
     },
+    "icefall_cave_entrance_floor": {
+      "map": "FourIsland_IcefallCave_Entrance",
+      "object": {"not_in_maps": "Icefall Cave Entrance's south bank encounter floor (17, 28), two tiles north of the exit warp (17, 30), facing the water; no trainer in the Entrance"},
+      "stand": [17, 28],
+      "facing": "north"
+    },
     "icefall_cave_mouth_outside": {
       "map": "FourIsland",
       "object": {"warp": "warp_3", "to_map": "FourIsland_IcefallCave_Entrance"},
@@ -204,6 +216,12 @@
       "map": "IndigoPlateau_PokemonCenter_1F",
       "object": {"npc": "IndigoPlateau_PokemonCenter_1F_EventScript_Nurse"},
       "stand": [13, 12],
+      "facing": "north"
+    },
+    "kindle_road_south_grass": {
+      "map": "OneIsland_KindleRoad",
+      "object": {"not_in_maps": "Kindle Road's south grass patch (x 8 to 11, y 111 to 114) at (10, 113), reached by surfing east across the south channel from (3, 132); surrounded by grass on all four sides, clear of Picnicker Claire (9, 108)"},
+      "stand": [10, 113],
       "facing": "north"
     },
     "lavender_center_outside": {
@@ -302,11 +320,23 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "pokemon_mansion_1f_floor": {
+      "map": "PokemonMansion_1F",
+      "object": {"not_in_maps": "Pokemon Mansion 1F's entrance encounter floor (8, 31), two tiles north of the entrance warp (8, 33), clear of every trainer"},
+      "stand": [8, 31],
+      "facing": "north"
+    },
     "pokemon_mansion_b1f_floor": {
       "map": "PokemonMansion_B1F",
       "object": {"not_in_maps": "the first encounter floor tile west of Pokemon Mansion B1F's stairs from 1F (34, 29)"},
       "stand": [33, 29],
       "facing": "west"
+    },
+    "pokemon_mansion_outside": {
+      "map": "CinnabarIsland",
+      "object": {"warp": "warp_0", "to_map": "PokemonMansion_1F"},
+      "stand": [8, 4],
+      "facing": "south"
     },
     "pokemon_tower_3f_floor": {
       "map": "PokemonTower_3F",
@@ -436,9 +466,9 @@
     },
     "route21_grass": {
       "map": "Route21_North",
-      "object": {"not_in_maps": "the north-west tile of Route 21 North's grass island (x 11 to 16, y 5 to 10), reached by surfing south from Pallet Town"},
-      "stand": [11, 5],
-      "facing": "east"
+      "object": {"not_in_maps": "Route 21 North's grass island (x 11 to 16, y 5 to 10) at (11, 8), walked onto from plain ground (11, 3) after surfing south from Pallet Town"},
+      "stand": [11, 8],
+      "facing": "south"
     },
     "route22_grass": {
       "map": "Route22",

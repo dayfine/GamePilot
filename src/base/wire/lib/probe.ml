@@ -39,7 +39,8 @@ type probe_spec = {
   test : Line_shares.test;
   find : Blob_find.params option;
   motion_flow : Motion_flow.params option;
-  template_scale : float option;
+  keyframe : Keyframe_match.params option;
+  scale : float option;
 }
 
 let color_stats_kind = "core.color_stats@1"
@@ -50,6 +51,7 @@ let line_shares_kind = "core.line_shares@1"
 let find_kind = "core.find@1"
 let gray_pixels_kind = "core.gray_pixels@1"
 let motion_flow_kind = "core.motion_flow@1"
+let keyframe_match_kind = "core.keyframe_match@1"
 
 let bare ~id ~kind ~box ~delivery =
   {
@@ -64,7 +66,8 @@ let bare ~id ~kind ~box ~delivery =
     test = [];
     find = None;
     motion_flow = None;
-    template_scale = None;
+    keyframe = None;
+    scale = None;
   }
 
 let color_stats_probe ~id ~box ~delivery =
@@ -86,7 +89,7 @@ let template_ncc_probe ?(scale = 1.) ~id ~box ~delivery ~template () =
   {
     (bare ~id ~kind:template_ncc_kind ~box ~delivery) with
     template = Some template;
-    template_scale = (if scale = 1. then None else Some scale);
+    scale = (if scale = 1. then None else Some scale);
   }
 
 let color_count_probe ~id ~box ~delivery ~min ~max =
@@ -108,6 +111,16 @@ let find_probe ?template ~id ~box ~delivery params =
 
 let gray_pixels_probe ~id ~box ~delivery =
   bare ~id ~kind:gray_pixels_kind ~box ~delivery
+
+let scaled_gray_pixels_probe ~scale ~id ~box ~delivery =
+  if Float.is_finite scale && scale > 0. && scale <= 1. then
+    Ok
+      {
+        (bare ~id ~kind:gray_pixels_kind ~box ~delivery) with
+        scale = (if scale = 1. then None else Some scale);
+      }
+  else
+    Error (Printf.sprintf "core.gray_pixels@1: scale must be in (0, 1]: %s" id)
 
 let motion_flow_probe ?scale ?grid ?min_dt_ms ?include_cells ~id ~box ~delivery
     () =
@@ -178,12 +191,26 @@ let motion_flow_of_json kind j =
     Some params
   else Ok None
 
-let template_scale_of_json what kind j =
-  if kind = template_ncc_kind then
+let keyframe_match_probe ~id ~box ~delivery params =
+  {
+    (bare ~id ~kind:keyframe_match_kind ~box ~delivery) with
+    keyframe = Some params;
+  }
+
+let keyframe_of_json kind j =
+  if kind = keyframe_match_kind then
+    let+ params = Keyframe_match.params_of_json "probe" j in
+    Some params
+  else Ok None
+
+let scale_of_json what kind j =
+  if kind = template_ncc_kind || kind = gray_pixels_kind then
     let* scale = optional_field to_float what "scale" j in
     match scale with
     | Some s when not (Float.is_finite s && s > 0.) ->
         error "%s.scale: must be a positive number" what
+    | Some s when kind = gray_pixels_kind && s > 1. ->
+        error "%s.scale: must be at most 1" what
     | _ -> Ok scale
   else Ok None
 
@@ -201,7 +228,8 @@ let kind_settings what kind j =
 let probe_spec_of_json j =
   let what = "probe" in
   let* kind = string_field what "kind" j in
-  let* template_scale = template_scale_of_json what kind j in
+  let* scale = scale_of_json what kind j in
+  let* keyframe = keyframe_of_json kind j in
   let* motion_flow, find, test, color_range, skip_seams, ink =
     kind_settings what kind j
   in
@@ -223,7 +251,8 @@ let probe_spec_of_json j =
     test;
     find;
     motion_flow;
-    template_scale;
+    keyframe;
+    scale;
   }
 
 let json_of_probe_spec p =
@@ -241,10 +270,11 @@ let json_of_probe_spec p =
        ("delivery", `String (string_of_delivery p.delivery));
      ]
     @ opt "template" (fun t -> `String t) p.template
-    @ opt "scale" (fun s -> `Float s) p.template_scale
+    @ opt "scale" (fun s -> `Float s) p.scale
     @ json_of_ink p
     @ json_of_color_range p.color_range
-    @ test @ find @ mf)
+    @ test @ find @ mf
+    @ Option.fold ~none:[] ~some:Keyframe_match.params_fields p.keyframe)
 
 let upload_template_result_of_json j =
   string_field "probe.upload_template.result" "template" j

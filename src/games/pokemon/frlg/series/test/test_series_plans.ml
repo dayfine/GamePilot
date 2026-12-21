@@ -1,5 +1,5 @@
 (* The FRLG series modules that read a program's plan folder (Plan_dir,
-   Run_line, Guide_tables, Chain_needs), on the repo's own FRLG program plans
+   Run_line, Guide_tables, Chain_needs, Console_session), on the repo's own FRLG program plans
    (found with Repo_io.Repo_files.require, as gamepilot run finds them). No
    fakes: nothing here touches a daemon. *)
 
@@ -33,6 +33,28 @@ let plan_folders () =
            (fun dir -> (program, dir))
            (Repo_io.Repo_files.locate
               (Filename.concat programs (program ^ "/plans"))))
+
+let write_plan dir id json =
+  let path = Filename.concat dir (id ^ ".plan.json") in
+  Out_channel.with_open_text path (fun oc -> output_string oc json)
+
+let synthetic_daycare_dir ctx =
+  let dir = bracket_tmpdir ctx in
+  write_plan dir "01-use-parasect"
+    {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+       "checkpoint": {"id": "01-use-parasect", "title": "Use Parasect",
+         "events": [
+           {"id": "swap", "kind": "game_action", "action": "party_swap",
+            "args": {"species": "parasect", "target_slot": 1}}]},
+       "execution": {"menu": "full"}}|};
+  write_plan dir "02-take-parasect"
+    {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+       "checkpoint": {"id": "02-take-parasect", "title": "Take Parasect back",
+         "events": [
+           {"id": "take", "kind": "game_action", "action": "daycare_take",
+            "args": {"species": "parasect", "row": 2}}]},
+       "execution": {"menu": "full"}}|};
+  dir
 
 let goal name met note =
   name >:: fun _ -> assert_that (Run_line.goal_note met) (text note)
@@ -97,6 +119,37 @@ let () =
                (Guide_tables.needs ~plan_dir:dir
                   [ "06.02-vermilion-gym-puzzle" ])
                (is_ok_and_holds (contains_substring "a member knows cut")) );
+           ( "Guide_tables.needs: species used before a later daycare_take \
+              stays needed"
+           >:: fun ctx ->
+             let dir = synthetic_daycare_dir ctx in
+             assert_that
+               (Guide_tables.needs ~plan_dir:dir
+                  [ "01-use-parasect"; "02-take-parasect" ])
+               (is_ok_and_holds
+                  (contains_substring "- parasect in the party (party_swap)"))
+           );
+           ( "Guide_tables.needs: species taken by daycare_take before use is \
+              not a start need"
+           >:: fun ctx ->
+             let dir = synthetic_daycare_dir ctx in
+             assert_that
+               (Guide_tables.needs ~plan_dir:dir
+                  [ "02-take-parasect"; "01-use-parasect" ])
+               (is_ok_and_holds
+                  (text
+                     "- 1 free party slot (joining: parasect in \
+                      02-take-parasect)")) );
+           ( "Console_session.starts_new_game: 01.01 does, 01.02 does not"
+           >:: fun _ ->
+             let dir = plan_dir "autostory" in
+             let starts id =
+               Result.map Console_session.starts_new_game
+                 (Plan_dir.load_plan ~plan_dir:dir id)
+             in
+             assert_that
+               (starts "01.01-new-game", starts "01.02-bedroom-save")
+               (equal_to (Ok true, Ok false)) );
            ( "Chain_needs.needs: every FRLG program's chain reads" >:: fun _ ->
              let unreadable (program, dir) =
                Result.fold

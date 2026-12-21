@@ -82,7 +82,7 @@ let builtin t (event : Pokemon_engine.Plan.event) =
   | Answer yes -> Talk.answer ~log ~yes ()
   | Scene -> Talk.scene ~log ()
   | Game Heal -> Menu_input.run (Heal_and_save.heal_at_nurse ~log)
-  | Game New_game -> New_game_intro.play ~log ()
+  | Game New_game -> New_game_intro.new_game ~log t.config.program_options
   | Game Game_settings -> Game_options.set ~log ()
   | Save -> Menu_input.run (Heal_and_save.save ~log)
   | _ ->
@@ -126,6 +126,7 @@ let action_context t : Game_actions.context =
     facing = (fun () -> Option.bind t.at (fun at -> at.faces));
     stocks = Mart_plan.load;
     options = t.config.program_options;
+    console_id = t.config.console_id;
   }
 
 (* A game action that passed leaves the player where its [declared_after]
@@ -267,7 +268,7 @@ let pose_matches (t : t) = Route_target.pose_matches t.world
 
 (* Move to a checkpoint's declared start when reckoned elsewhere. *)
 let move_to_start t : Pokemon_engine.Pose.t -> _ = function
-  | Grid target -> regrowing t (fun () -> walk_to t target)
+  | Grid target -> regrowing t (fun () -> Start_travel.connect t target)
   | Anywhere Outdoors -> regrowing t (fun () -> walk_outdoors t)
   | Zone _ ->
       Error

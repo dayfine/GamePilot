@@ -60,7 +60,7 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `sweeper` | text | default `blastoise` | party member that leads and sweeps battles (species slug) |
-| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 <!-- /generated -->
 
 Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
@@ -111,7 +111,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 18a-to-cerulean-cave | The Seagallop to Vermilion, Fly to Cerulean, healed; Surf down the river into Cerulean Cave |
 | 18b-mewtwo-front | Cerulean Cave: 1F, 2F and back down to B1F, below Mewtwo |
 
-<!-- plans: cc1fa4fb5f46 -->
+<!-- plans: 00e1be748a27 -->
 <!-- /generated -->
 
 ## When it stops
@@ -152,7 +152,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 - Once Celio has given you the Tri-Pass, Bill's PC storage stays off until you reach Three Island's
   port. That is the game's own rule, so a program that uses the PC can't run in between.
 - It stops on Cerulean Cave's B1F below Mewtwo, before the battle: a shiny Mewtwo is a static
-  RNG from a save there (Dex Collection). Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
+  RNG from a save there ([Legendaries](legendaries.md)' `32-mewtwo`). Fly does not cross between Kanto and the Sevii Islands (nor between the Sevii maps for
   1 to 3, 4 and 5, and 6 and 7). With the Rainbow Pass `ferry` reads both destination pages from
   Vermilion and every Sevii harbor, so a plan can sail anywhere.
 - 11 starts from a Kanto save, outdoors, not from 10's end in One Island's Center: Fly does not
@@ -339,7 +339,7 @@ the pier's Seagallop: with the Tri-Pass its sailor shows ONE, TWO and THREE ISLA
 machine; with the National Pokedex on, he asks for the Ruby
 (`OneIsland_PokemonCenter_1F_EventScript_CelioRequestRuby`) and sets his VAR to 4.
 
-**08, the Rockets.** Kindle Road is walked as dex_collection's Moltres trip walks it (two Surf
+**08, the Rockets.** Kindle Road is walked as [Legendaries](legendaries.md)' Moltres trip walks it (two Surf
 crossings, the joggers' gap in column 13). The only way to the Ruby Path's mouth crosses row 43 at
 x 37 to 39, whose coord events run the Rockets' password scene
 (`MtEmber_Exterior_EventScript_RocketPasswordScene`), so a `step` lands on it.

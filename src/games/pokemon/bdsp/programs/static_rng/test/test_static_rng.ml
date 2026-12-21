@@ -107,6 +107,15 @@ let non_shiny_reading : R.reading =
     phase = R.Post_entry;
   }
 
+let dummy_quiet_anchor ~npcs : Bdsp_blink_rng.Static_rng_trigger.quiet_anchor =
+  {
+    base_state = dummy_state;
+    anchor_time_ms = 45_000.0;
+    anchor_advance = 220;
+    fitted_tick_seconds = 1.018;
+    npcs;
+  }
+
 let make_fake_steps ~readings ~resets ~captured_delay_ms () : WF.game_steps =
   let queue = ref readings in
   {
@@ -116,6 +125,9 @@ let make_fake_steps ~readings ~resets ~captured_delay_ms () : WF.game_steps =
     ready_eye = (fun _ -> Ok ());
     recover_pedestal_seed = (fun ~timeout_s:_ -> Ok dummy_seed);
     enter_chamber = (fun () -> Ok ());
+    walk_in = (fun () -> Ok ());
+    reidentify_quiet_0pk =
+      (fun ~base_state:_ ~npcs -> Ok (dummy_quiet_anchor ~npcs));
     reidentify_in_chamber = (fun ~base_state:_ -> Ok dummy_anchor);
     trigger_encounter =
       (fun ~on_phase:_ cfg _anchor ->
@@ -259,39 +271,105 @@ let test_shiny_hit_attempt_one () =
   check_eq "logs confirm batch elapsed on trigger" ~expected:true
     ~actual:(string_contains ~sub:"confirm_batch_elapsed=50ms" all_logs)
 
-let test_standing_at_encounter_skips_chamber () =
-  let resets = ref 0 in
-  let entered = ref 0 in
-  let reidentified = ref 0 in
-  let delay = ref None in
-  let dialga = Option.get (Bdsp_rng.Static_targets.find "dialga") in
-  let opts = { (default_opts ()) with target = dialga } in
-  let base =
-    make_fake_steps ~readings:[ shiny_reading ] ~resets ~captured_delay_ms:delay
-      ()
+let test_standing_at_encounter_routes () =
+  let run_target id =
+    let resets = ref 0 in
+    let entered = ref 0 in
+    let walked = ref 0 in
+    let reid_1pk = ref 0 in
+    let reid_0pk_npcs = ref None in
+    let seen_cfg = ref None in
+    let seen_anchor = ref None in
+    let target = Option.get (Bdsp_rng.Static_targets.find id) in
+    let opts = { (default_opts ()) with target } in
+    let base =
+      make_fake_steps ~readings:[ shiny_reading ] ~resets
+        ~captured_delay_ms:(ref None) ()
+    in
+    let steps =
+      {
+        base with
+        enter_chamber =
+          (fun () ->
+            incr entered;
+            Ok ());
+        walk_in =
+          (fun () ->
+            incr walked;
+            Ok ());
+        reidentify_quiet_0pk =
+          (fun ~base_state:_ ~npcs ->
+            reid_0pk_npcs := Some npcs;
+            Ok (dummy_quiet_anchor ~npcs));
+        reidentify_in_chamber =
+          (fun ~base_state:_ ->
+            incr reid_1pk;
+            Ok dummy_anchor);
+        trigger_encounter =
+          (fun ~on_phase cfg anchor ->
+            seen_cfg := Some cfg;
+            seen_anchor := Some anchor;
+            base.trigger_encounter ~on_phase cfg anchor);
+      }
+    in
+    let outcome = WF.run ~steps opts in
+    ( outcome,
+      !entered,
+      !walked,
+      !reid_1pk,
+      !reid_0pk_npcs,
+      !seen_cfg,
+      !seen_anchor )
   in
-  let steps =
-    {
-      base with
-      enter_chamber =
-        (fun () ->
-          incr entered;
-          Ok ());
-      reidentify_in_chamber =
-        (fun ~base_state:_ ->
-          incr reidentified;
-          Ok dummy_anchor);
-    }
-  in
-  let outcome = WF.run ~steps opts in
   let expected =
     WF.Shiny_found
       { attempt = 1; hit = dummy_hit ~shiny:E.Star; reading = shiny_reading }
   in
-  check_eq "standing target found shiny on attempt 1" ~expected ~actual:outcome;
-  check_eq "standing target skips enter_chamber" ~expected:0 ~actual:!entered;
-  check_eq "standing target skips reidentify_in_chamber" ~expected:0
-    ~actual:!reidentified
+  (* Dialga: quiet 0PK seed -> Quiet_0pk anchor (no fake model phase), per-target
+     white_delay=2.0 and opening_advances=2. *)
+  let out, ent, wlk, r1, r0, cfg, anc = run_target "dialga" in
+  check_eq "dialga shiny on attempt 1" ~expected ~actual:out;
+  check_eq "dialga skips enter_chamber" ~expected:0 ~actual:ent;
+  check_eq "dialga defers walk_in to trigger" ~expected:0 ~actual:wlk;
+  check_eq "dialga skips 1PK reidentify" ~expected:0 ~actual:r1;
+  check_eq "dialga skips 0PK doorway reidentify" ~expected:None ~actual:r0;
+  (match (cfg, anc) with
+  | Some c, Some (Bdsp_blink_rng.Static_rng_trigger.Quiet_0pk q) ->
+      check_eq "dialga white_delay_seconds=2.0" ~expected:2.0
+        ~actual:c.white_delay_seconds;
+      check_eq "dialga opening_advances=2" ~expected:2
+        ~actual:c.opening_advances;
+      check_eq "dialga quiet npcs=1" ~expected:1 ~actual:q.npcs
+  | _ -> fail "dialga expected Quiet_0pk anchor");
+  (* Heatran: quiet 0PK seed -> walk_in -> doorway 0PK reidentify (npcs=17). *)
+  let _, ent, wlk, r1, r0, _, anc = run_target "heatran" in
+  check_eq "heatran skips enter_chamber" ~expected:0 ~actual:ent;
+  check_eq "heatran walks to doorway" ~expected:1 ~actual:wlk;
+  check_eq "heatran skips 1PK reidentify" ~expected:0 ~actual:r1;
+  check_eq "heatran doorway reidentify npcs=17" ~expected:(Some 17) ~actual:r0;
+  (match anc with
+  | Some (Bdsp_blink_rng.Static_rng_trigger.Quiet_0pk q) ->
+      check_eq "heatran anchor npcs=17" ~expected:17 ~actual:q.npcs
+  | _ -> fail "heatran expected Quiet_0pk doorway anchor");
+  (* Darkrai: quiet 0PK seed -> walk_in -> 1PK reidentify -> Chamber_1pk. *)
+  let _, ent, wlk, r1, r0, _, anc = run_target "darkrai" in
+  check_eq "darkrai skips enter_chamber" ~expected:0 ~actual:ent;
+  check_eq "darkrai walks in" ~expected:1 ~actual:wlk;
+  check_eq "darkrai runs 1PK reidentify" ~expected:1 ~actual:r1;
+  check_eq "darkrai skips 0PK doorway reidentify" ~expected:None ~actual:r0;
+  (match anc with
+  | Some (Bdsp_blink_rng.Static_rng_trigger.Chamber_1pk _) -> ()
+  | _ -> fail "darkrai expected Chamber_1pk anchor");
+  (* Rotom: direct 0PK with delay 89. *)
+  let _, ent, wlk, r1, _, cfg, anc = run_target "rotom" in
+  check_eq "rotom skips enter_chamber" ~expected:0 ~actual:ent;
+  check_eq "rotom skips walk_in" ~expected:0 ~actual:wlk;
+  check_eq "rotom skips 1PK reidentify" ~expected:0 ~actual:r1;
+  match (cfg, anc) with
+  | Some c, Some (Bdsp_blink_rng.Static_rng_trigger.Quiet_0pk _) ->
+      check_eq "rotom advances_after_accept=89" ~expected:89
+        ~actual:c.target.advances_after_accept
+  | _ -> fail "rotom expected Quiet_0pk anchor"
 
 let test_retry_then_shiny_attempt_two () =
   let resets = ref 0 in
@@ -527,7 +605,7 @@ let () =
   test_eye_cut_failure_stops WF.Pedestal;
   test_eye_cut_failure_stops WF.Chamber;
   test_shiny_hit_attempt_one ();
-  test_standing_at_encounter_skips_chamber ();
+  test_standing_at_encounter_routes ();
   test_retry_then_shiny_attempt_two ();
   test_non_shiny_parks_for_calibration ();
   test_exhausted_max_attempts ();

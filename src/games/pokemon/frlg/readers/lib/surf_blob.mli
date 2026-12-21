@@ -24,6 +24,11 @@ val min_blue_over_red : float
     floor. On shifted frames, surfing reads blue 9 over red at least, land 49
     under at least. *)
 
+val min_blue_over_green : float
+(** 0: blue is at least green: the mount's blue-purple, not dark tall grass. On
+    shifted frames, surfing reads blue 11 over green at least; tall grass reads
+    green well over blue. *)
+
 val max_legs_sum : float
 (** 290: the legs band's channel sum is at most this: the mount's darkest rows
     (264 at most), not Seafoam's floor (321 at least). *)

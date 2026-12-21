@@ -54,8 +54,9 @@ let unrefined ~log tcfg anchor ~continuous ~reset =
   | Error _, (Error _ as e) -> e
 
 let refined ~log settings tcfg ~first_plan anchor watch =
-  let continuous = SRT.plan tcfg anchor in
-  let reset = SRT.plan (reset_config tcfg) anchor in
+  let wrapped = SRT.Chamber_1pk anchor in
+  let continuous = SRT.plan tcfg wrapped in
+  let reset = SRT.plan (reset_config tcfg) wrapped in
   let target = aim ~first_plan ~continuous ~reset in
   let outcome =
     Refine.run ~log settings tcfg watch ~base:anchor ~target:target.hit.advances
@@ -81,7 +82,8 @@ let choose ~log ?(settings = Refine.default_settings) (tcfg : SRT.config)
     ~first_plan anchor watch =
   if refines tcfg then refined ~log settings tcfg ~first_plan anchor watch
   else
+    let wrapped = SRT.Chamber_1pk anchor in
     Result.map
       (log_press ~log ~source:"final")
-      (unrefined ~log tcfg anchor ~continuous:(SRT.plan tcfg anchor)
-         ~reset:(SRT.plan (reset_config tcfg) anchor))
+      (unrefined ~log tcfg anchor ~continuous:(SRT.plan tcfg wrapped)
+         ~reset:(SRT.plan (reset_config tcfg) wrapped))

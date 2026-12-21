@@ -24,3 +24,12 @@ val check_aim :
   (unit, string) result
 (** A walk's ["aim": true] waypoints only on a ride ([by] ["ride"]): an aim hold
     is timed at the ride's speed. *)
+
+val check_ride :
+  where:string ->
+  Json_field.obj ->
+  by:Sv_rules.Walk_args.travel ->
+  Sv_rules.Walk_args.path ->
+  (unit, string) result
+(** A walk's [dash_from_px] and [ride_speed] only on a ride along a route, and
+    not both. *)

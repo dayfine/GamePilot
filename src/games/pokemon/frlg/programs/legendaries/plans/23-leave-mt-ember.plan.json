@@ -1,0 +1,57 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "23-leave-mt-ember",
+    "title": "From Moltres's spot on Mt. Ember Summit: Escape Rope out, Fly to One Island, the Seagallop to Vermilion, Moltres stored, healed, outside the Center",
+    "start": {
+      "map": "MtEmber_Summit",
+      "tiles": [
+        [9, 7]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "escape_rope_summit",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "declared_after": {
+          "map": "MtEmber_Exterior",
+          "tiles": [
+            [29, 7]
+          ]
+        },
+        "why": "MtEmber_Summit allows escaping (pret MtEmber_Summit/map.json: allow_escaping true): the rope lands on MtEmber_Exterior (29, 7), outdoors, where Fly works for the next program."
+      },
+      {
+        "id": "moltres",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "OneIsland",
+          "landing": "one_island_center_outside",
+          "harbor": "one_island_harbor_sailor",
+          "species": "moltres"
+        }
+      },
+      {
+        "id": "moltres",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "vermilion",
+          "species": "moltres"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where 22-moltres saves, at MtEmber_Summit (9, 7) after the catch, with an Escape Rope in the bag. The rope lands on MtEmber_Exterior; it flies to One Island and sails home as every Sevii catch does. Ends outside Vermilion's Pokemon Center with Moltres in the PC and the party healed, saved."
+  }
+}

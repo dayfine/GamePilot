@@ -73,7 +73,7 @@ let fishing_rng_wait_ms ~reset =
 let blind_presses_for (m : Wild_rng_plan.encounter_method) t =
   match m with
   | Grass | Surf -> blind_presses t
-  | Super_rod -> super_rod_presses t
+  | Good_rod | Super_rod -> super_rod_presses t
 
 let battle_shows () =
   match
@@ -86,30 +86,32 @@ let battle_shows () =
 (* The fork's fishing loop: no battle (no nibble) resets with the next wait.
    Unlike the fork, whose resets count against its attempt limit, the resets
    stay inside one attempt, one per wait; none gives a calibration sample. *)
-let rec fish ~log reset_mode t ~resets n =
+let rec fish ~log ~method_name reset_mode t ~resets n =
   let rng_wait_ms = fishing_rng_wait_ms ~reset:!resets in
   incr resets;
   log
-    (Printf.sprintf "Wild RNG (super_rod): cast %d ms after the load."
+    (Printf.sprintf "Wild RNG (%s): cast %d ms after the load." method_name
        rng_wait_ms);
   Rng_reset.reset_and_submit ~log reset_mode (super_rod_presses ~rng_wait_ms t);
   if battle_shows () then true
   else if n < fishing_max_resets then (
-    log "Wild RNG (super_rod): No battle triggered. Resetting...";
-    fish ~log reset_mode t ~resets (n + 1))
+    log
+      (Printf.sprintf "Wild RNG (%s): No battle triggered. Resetting..."
+         method_name);
+    fish ~log ~method_name reset_mode t ~resets (n + 1))
   else (
     log
-      (Printf.sprintf "Wild RNG (super_rod): no battle in %d resets."
+      (Printf.sprintf "Wild RNG (%s): no battle in %d resets." method_name
          fishing_max_resets);
     false)
 
 let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
     ?(encounter_method = P.Grass) ?(fishing_resets = ref 0) t () =
-  log
-    (Printf.sprintf "Wild RNG (%s): resetting for blind presses."
-       (P.encounter_method_to_string encounter_method));
+  let method_name = P.encounter_method_to_string encounter_method in
+  log (Printf.sprintf "Wild RNG (%s): resetting for blind presses." method_name);
   match encounter_method with
-  | P.Super_rod -> fish ~log reset_mode t ~resets:fishing_resets 1
+  | P.Good_rod | P.Super_rod ->
+      fish ~log ~method_name reset_mode t ~resets:fishing_resets 1
   | Grass | Surf ->
       Rng_reset.reset_and_submit ~log reset_mode
         (blind_presses_for encounter_method t);

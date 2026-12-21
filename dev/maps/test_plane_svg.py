@@ -18,7 +18,7 @@ def plane():
         "origin": "a door, facing out",
         "source": "made up for the test",
         "landmarks": [{"id": "tree", "x": 4.0, "y": 12.0, "error": 1.0, "note": "a tree"}],
-        "hazards": [{"id": "rim", "kind": "drop", "points": [[-6.0, 0.0], [-6.0, 12.0]], "note": "a drop"}],
+        "hazards": [{"id": "rim", "kind": "drop", "points": [[-6.0, 0.0], [-6.0, 8.0]], "note": "a drop"}],
         "waypoints": [
             {"id": "door", "x": 0.0, "y": 0.0, "marks": "the door", "drive_s": 0.0},
             {"id": "corner", "x": 0.0, "y": 10.0, "marks": "the tree on the right", "drive_s": 10.0},
@@ -42,6 +42,19 @@ class PlaneSvgTest(unittest.TestCase):
         self.assertIn("nowhere", text)
         self.assertIn("kind must be one of", text)
         self.assertIn('"door" is used twice', text)
+
+    def test_a_hazard_on_the_driven_path_is_a_problem(self):
+        bad = plane()
+        x, y = bad["driven"][1]
+        bad["hazards"].append(
+            {
+                "id": "rock-on-the-path",
+                "kind": "rock",
+                "points": [[x - 1, y - 1], [x + 1, y - 1], [x + 1, y + 1], [x - 1, y + 1], [x - 1, y - 1]],
+                "note": "",
+            }
+        )
+        self.assertIn('the driven path goes through hazard "rock-on-the-path"', plane_svg.problems(bad))
 
     def test_keys_are_fixed_and_ordered(self):
         bad = plane()

@@ -11,7 +11,7 @@ type still_source =
       (** only the box around the player still, so people walking about neither
           hold the quiet up nor end it early *)
 
-type rule = {
+type rule = private {
   warp : bool;
       (** A map change must come first: a fade, the banner or the arrival read.
           Only the quiet after it counts: a scene can go quiet for 5 s before
@@ -36,6 +36,26 @@ val calm_ms : int
 
 val default_rule : rule
 (** No warp, ends on quiet, {!calm_ms}, {!quiet_ms}, the whole screen. *)
+
+val make_rule :
+  ?warp:bool ->
+  ?end_on_quiet:bool ->
+  ?calm_ms:int ->
+  ?quiet_ms:int ->
+  ?still:still_source ->
+  unit ->
+  rule
+(** Builds a {!rule}, defaulting omitted fields to {!default_rule}. *)
+
+val update_rule :
+  ?warp:bool ->
+  ?end_on_quiet:bool ->
+  ?calm_ms:int ->
+  ?quiet_ms:int ->
+  ?still:still_source ->
+  rule ->
+  rule
+(** Returns a {!rule} with any supplied fields replaced. *)
 
 (** The answer to a look that does not end the judging. *)
 type press =

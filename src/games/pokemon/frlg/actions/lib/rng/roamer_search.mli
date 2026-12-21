@@ -58,12 +58,13 @@ val with_stashed_reading :
     is over once {!encounter} returns), keeping a shiny's frame. *)
 
 val config :
+  fly:Fly_args.game_steps ->
   options:Run_options.t ->
   Json_field.obj ->
   (config, Pokemon_engine.Failure.cause) result
-(** The run's [--options fly_slot=N] (none fails as [fly_slot_unset], which
-    repeats) and the Repels for the action's optional ["repel"]
-    ({!Roamer_repel.of_args}). *)
+(** The Fly slot ({!Fly_args.run_slot}: the run's [--options fly_slot=N], else
+    the member [fly] reads knowing FLY) and the Repels for the action's optional
+    ["repel"] ({!Roamer_repel.of_args}). *)
 
 val live_calibrated_game_steps :
   log:(string -> unit) ->

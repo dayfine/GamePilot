@@ -1,0 +1,147 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Mt. Moon, 1F's ladder (5, 6) down B1F's west side to B2F, round B2F's south edge to (11, 21) (pokefirered data/maps/MtMoon_B1F, _B2F). Every floor tile of the cave has wild encounters, which are run from, so its legs end on walls, ladders or someone standing still, which the walker holds again after a battle; the few open ones are short. The Grunt at (37, 21) on B2F (Rattata, Sandshrew, Lv13) looks around (sight 3) over the only way east round B2F. His room is crossed on legs to walls, at one tile of his sight each, (37, 22) and (40, 21); if he looks the player's way, he walks up beside the leg, story_interrupts() fights him, and the leg is held on to its wall, so b2f_south may hold a battle and has 900 s. Split from 04.05-mt-moon-fossil."
+  },
+  "checkpoint": {
+    "id": "04.05b-mt-moon-b2f",
+    "title": "Mt. Moon: down to B2F, past the Grunt at (37, 21)",
+    "start": {
+      "map": "MtMoon_1F",
+      "tiles": [
+        [3, 3]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "repel_before_b2f_ladder_foot_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "repel_before_b2f_ladder_foot",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "repel",
+              "if_held": true
+            },
+            "why": "repel wild encounters in Mt. Moon before b2f_ladder_foot"
+          }
+        ]
+      },
+      {
+        "id": "b2f_ladder_foot",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtMoon_B2F",
+            "tiles": [
+              [26, 21]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "1F's ladder (5, 6), down B1F's west side to its ladder (22, 18), onto B2F"
+      },
+      {
+        "id": "repel_before_b2f_south_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "repel_before_b2f_south",
+            "kind": "game_action",
+            "action": "use_item",
+            "args": {
+              "item": "repel",
+              "if_held": true
+            },
+            "why": "repel wild encounters in Mt. Moon before b2f_south"
+          }
+        ]
+      },
+      {
+        "id": "b2f_south",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 4
+            },
+            {
+              "direction": "east",
+              "tiles": 8
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "south",
+              "tiles": 5
+            },
+            {
+              "direction": "east",
+              "tiles": 8
+            },
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 5
+            },
+            {
+              "direction": "east",
+              "tiles": 7
+            },
+            {
+              "direction": "south",
+              "tiles": 14
+            },
+            {
+              "direction": "west",
+              "tiles": 9
+            },
+            {
+              "direction": "south",
+              "tiles": 10
+            },
+            {
+              "direction": "west",
+              "tiles": 29
+            },
+            {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
+              "direction": "north",
+              "tiles": 17
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Mt. Moon wall-guided trainer-dodging legs; through the Grunt's room at (37, 21), round the south edge, up column 11 to (11, 21)",
+        "time_limit_s": 900
+      }
+    ]
+  }
+}

@@ -20,20 +20,9 @@
         }
       },
       {
-        "id": "to_bridge_south",
-        "kind": "walk",
-        "why": "follow the dirt road northwest from the Lighthouse toward the wooden bridge",
-        "args": {
-          "map": "los_platos_mesagoza",
-          "route": [
-            {"name": "bridge_south", "to": [314, 1265], "radius": 8}
-          ]
-        }
-      },
-      {
         "id": "cross_bridge",
         "kind": "walk",
-        "why": "cross the wooden bridge north over the river",
+        "why": "walk to the bridge and cross it in one straight leg",
         "args": {
           "map": "los_platos_mesagoza",
           "route": [

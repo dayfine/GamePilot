@@ -81,13 +81,17 @@ val match_by_flags : t -> string list -> console option
 (** Finds a configured console matching [--serial] and [--capture] (or
     [--mgba-port]) in a [gamepilot run] flag list. *)
 
+val lookup : t -> string -> (console, string) result
+(** The console a person named: ["console-b"], ["B"], ["b"] or ["console b"]
+    (Console_name's forms); an error lists the ids to choose from. *)
+
 val resolve :
   ?path:string ->
   ?env_console_id:string option ->
   string option ->
   (console, string) result
-(** Resolves a console from an explicit id, falling back to
-    [GAMEPILOT_CONSOLE_ID] (overridable via [env_console_id] for tests). *)
+(** {!lookup} of an explicit name, else [GAMEPILOT_CONSOLE_ID] ([env_console_id]
+    in tests), else the only configured console; else an error listing them. *)
 
 val effective_watch_port : explicit:int option -> console -> int
 (** Watch port to bind: [explicit] when given, else [console.watch_port], else
@@ -98,10 +102,9 @@ val expand_console_flag :
   ?env_console_id:string option ->
   string list ->
   (string list, string) result
-(** Expands [--console ID] in a [gamepilot run] flag list by prepending
-    {!to_run_args} for [ID] (so any explicit flags after it still override).
-    With [--watch] or [--listen] but no [--watch-port], also adds the resolved
-    console's [--watch-port]. *)
+(** Prepends {!to_run_args} of the console [--console] names ({!lookup}), or of
+    the only configured one when no flag or [GAMEPILOT_CONSOLE_ID] picks a
+    backend; adds its [--watch-port] to a watched run that has none. *)
 
 val describe : console -> string
 (** One-line human-readable summary of [console]. *)

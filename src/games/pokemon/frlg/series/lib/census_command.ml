@@ -222,9 +222,8 @@ let say_copies kept =
   in
   List.iter say_one (List.sort_uniq compare kept)
 
-(* {1 What each copy becomes} A line's copies fill the stages the census
-   lacks, its species first; one meant for a later stage runs with --options
-   evolve, the line's steps up to that stage. *)
+(* {1 What each copy becomes} A copy fills a stage the census lacks (the
+   species first) with --options stage, evolved there by --options evolve. *)
 
 let owns entries s =
   List.exists
@@ -234,6 +233,7 @@ let owns entries s =
 
 let stage_options ~options id paths stage =
   let module E = Frlg_actions.Evolve_catch in
+  let options = Run_options.set options E.stage_declared.key stage in
   match List.assoc_opt stage paths with
   | None -> options
   | Some steps ->

@@ -1,0 +1,25 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-sid-finder",
+    "title": "On a new game's name screen with the player's name typed: the OK and the intro's last A timed for a target advance, the TID read off the Trainer Card, the candidate SIDs listed",
+    "events": [
+      {
+        "id": "sid_finder",
+        "kind": "game_action",
+        "action": "sid_finder",
+        "args": {
+          "target_advances": 3001,
+          "candidates": 5
+        },
+        "why": "PokemonFRLG_SidHelper.cpp: START to OK, its A starts the wait, Oak's lines and the rival's default name, the A timed so the IDs are drawn at target_advances (--options target_advances, odd), then the bedroom's Start menu, the Trainer Card's IDNo. read and the SIDs of the advances around the target logged (--options candidates). The IDs are drawn once: a failure is not retried."
+      }
+    ]
+  },
+  "execution": {"menu": "before_pokemon"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Start on a new game's player naming screen with the name typed (any keyboard row); English FireRed on the Switch's GBA app, which the timing is for. The program reads the TID; the SID is one of the listed candidates, the one at the target if the timing held. Check it with a shiny or a known PID before trusting it."
+  }
+}

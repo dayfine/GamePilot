@@ -68,7 +68,7 @@ Give each as `--options KEY=VALUE`:
 | `sweeper` | text | default `blastoise` | party member that leads and sweeps battles (species slug) |
 | `depleted-move` | text | default `blizzard` | sweeper move whose PP is drained on Route 8 so the Leppa Berry fires |
 | `route` | pre_e4 | optional | plan route manifest under plans/routes/ (omit for the post-E4 Victory Road route) |
-| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 <!-- /generated -->
 
 Build first (`cd src && opam exec -- dune build`; on the Switch, also the daemon), and set the

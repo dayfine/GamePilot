@@ -1,14 +1,21 @@
 (** The commands of [gamepilot ctl], one per line of a script or one from the
     command line: [press A 100 800] (button, hold ms, wait ms after the
-    release), [dpad DOWN 160 800], [shot NAME], [wait MS]; [#] starts a comment.
-    Buttons are the daemon's (protocol/v1), any case: the GBA buttons, and the
-    Switch's own HOME, X, Y, ZL, ZR, PLUS, MINUS and LSTICK, which only the
-    Switch backend takes (on the Switch, START and SELECT press Plus and Minus
-    too, as the Switch's GBA app maps them). *)
+    release), [press A+RIGHT 600 200] (buttons held together),
+    [dpad DOWN 160 800], [shot NAME], [wait MS]; [#] starts a comment. Buttons
+    are the daemon's (protocol/v1), any case: the GBA buttons, and the Switch's
+    own HOME, X, Y, ZL, ZR, PLUS, MINUS and LSTICK, which only the Switch
+    backend takes (on the Switch, START and SELECT press Plus and Minus too, as
+    the Switch's GBA app maps them). *)
 
 type step =
-  | Press of { button : Wire.button; hold_ms : int; wait_ms : int; times : int }
-      (** [times] presses, each held [hold_ms], then [wait_ms] released *)
+  | Press of {
+      buttons : Wire.button list;
+      hold_ms : int;
+      wait_ms : int;
+      times : int;
+    }
+      (** [times] presses of [buttons] together, each held [hold_ms], then
+          [wait_ms] released *)
   | Stick of {
       side : [ `Left | `Right ];
       stick : Wire.stick;
@@ -29,10 +36,10 @@ val default_wait_ms : int
 (** 500 *)
 
 val parse_words : string list -> (step, string) result
-(** One command as words: [press BUTTON [HOLD [WAIT]]], [dpad DIRECTION [N]]
-    ([N] taps) or [dpad DIRECTION HOLD WAIT], [stick X Y [HOLD [WAIT]]] (each in
-    -1..1, +x right, +y up), each also with [--hold MS] and [--wait MS];
-    [wait MS], [shot FILE], [read READER], [status]. *)
+(** One command as words: [press BUTTON[+BUTTON...] [HOLD [WAIT]]],
+    [dpad DIRECTION [N]] ([N] taps) or [dpad DIRECTION HOLD WAIT],
+    [stick X Y [HOLD [WAIT]]] (-1..1, +x right, +y up), each with [--hold MS]
+    and [--wait MS]; [wait MS], [shot FILE], [read READER], [status]. *)
 
 val parse_line : string -> (step option, string) result
 (** One script line: [None] for a blank or comment line. *)

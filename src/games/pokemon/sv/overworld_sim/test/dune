@@ -1,0 +1,4 @@
+(test
+ (name test_overworld_world)
+ (modules test_overworld_world)
+ (libraries ounit2 gamepilot.wire gamepilot.sv_overworld_sim))

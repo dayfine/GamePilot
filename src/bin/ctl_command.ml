@@ -30,6 +30,7 @@ let client = "gamepilot-ctl/0.1"
 let usage =
   "  gamepilot ctl [--console ID] [--port N] [--owner LABEL] press A [--hold \
    100] [--wait 500] | dpad UP [N]\n\
+  \      (press A+RIGHT: buttons joined by + held together)\n\
   \      | stick|rstick X Y [--hold MS] [--wait MS]  (the Switch: left/right\n\
   \        stick, -1..1)\n\
   \      | wait MS | shot FILE.png | read READER | status\n\
@@ -186,11 +187,19 @@ let dispatch f = function
       | Ok step -> Ok (run_steps f [ (1, String.concat " " words, step) ])
       | Error e -> Error ("ctl: " ^ e))
 
-let run_with_console f id cmd =
+let run_with_own_daemon f id cmd =
   let port = if f.explicit_port then f.port else 0 in
   let session = { f.session with port } in
   Console_session.with_console session ~console_id:(Some id)
     ~checkpoint:("ctl-" ^ id) (fun d -> dispatch { f with port = d.port } cmd)
+
+(* A console whose watch session is up: its daemon, as [console watch] printed
+   it; else a daemon of ctl's own on the console while the command runs. *)
+let run_with_console f id cmd =
+  match Console_session.session_port f.session ~console_id:(Some id) with
+  | Error e -> Error e
+  | Ok (Some port) when not f.explicit_port -> dispatch { f with port } cmd
+  | Ok _ -> run_with_own_daemon f id cmd
 
 let main args =
   let defaults =

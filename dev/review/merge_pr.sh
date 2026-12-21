@@ -58,6 +58,7 @@ sha=$(field headRefOid)
 [ "$state" = OPEN ] || refuse "it is $state"
 base_sha=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1])).get("baseRefOid") or "")' "$view")
 python3 -I "$here/annotate_comment_only.py" "$repo" "$base_sha" "$sha" "$files"
+python3 -I "$here/add_unresolved_threads.py" "$repo" "$pr" "$view"
 row=$(python3 -I "$here/gate_row.py" "$files" <"$view")
 ci=$(printf '%s\n' "$row" | cut -f 2)
 struct=$(printf '%s\n' "$row" | cut -f 3)

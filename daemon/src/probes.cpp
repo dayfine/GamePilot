@@ -21,10 +21,11 @@ cv::Scalar bgr_of(const std::array<std::uint8_t, 3>& rgb) {
 
 const std::vector<std::string>& probe_kinds() {
   static const std::vector<std::string> kinds = {
-      std::string(kColorStatsKind),  std::string(kTemplateMatchKind),
-      std::string(kTemplateNccKind), std::string(kColorCountKind),
-      std::string(kLineSharesKind),  std::string(kFindKind),
-      std::string(kGrayPixelsKind),  std::string(kMotionFlowKind)};
+      std::string(kColorStatsKind),   std::string(kTemplateMatchKind),
+      std::string(kTemplateNccKind),  std::string(kColorCountKind),
+      std::string(kLineSharesKind),   std::string(kFindKind),
+      std::string(kGrayPixelsKind),   std::string(kMotionFlowKind),
+      std::string(kKeyframeMatchKind)};
   return kinds;
 }
 

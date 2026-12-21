@@ -65,6 +65,7 @@ type t = {
   wild : wild;
   stay_centred : stay_centred option;
   steer : bool;
+  no_dialog : bool;
 }
 
 let default =
@@ -76,6 +77,7 @@ let default =
     wild = Fight None;
     stay_centred = None;
     steer = false;
+    no_dialog = false;
   }
 
 let travel_name = function
@@ -190,10 +192,12 @@ let stay_centred_words = function
   | Some { max_ratio } -> [ Printf.sprintf "stay_centred %g" max_ratio ]
   | None -> []
 
-let to_string { by; recenter; path; until; wild; stay_centred; steer } =
+let to_string
+    { by; recenter; path; until; wild; stay_centred; steer; no_dialog } =
   String.concat " "
     (("walk" :: travel_words by)
     @ recenter_words recenter @ path_words path @ until_words until
     @ wild_words wild
     @ stay_centred_words stay_centred
-    @ if steer then [ "steer" ] else [])
+    @ (if steer then [ "steer" ] else [])
+    @ if no_dialog then [ "no_dialog" ] else [])

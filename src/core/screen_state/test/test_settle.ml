@@ -34,23 +34,17 @@ let () =
     ]
 
 let quiet =
-  {
-    Facts.none with
-    free_control = true;
-    screen_still = true;
-    player_still = true;
-  }
+  Facts.make ~free_control:true ~screen_still:true ~player_still:true ()
 
-let box = { Facts.none with dialog = true; screen_still = true }
+let box = Facts.make ~dialog:true ~screen_still:true ()
 
 (* The overworld with someone walking past: the screen moves, the player
    does not. *)
-let people_walking =
-  { Facts.none with free_control = true; player_still = true }
+let people_walking = Facts.make ~free_control:true ~player_still:true ()
 
 (* A black frame as BDSP's eyes see it: no box, so "overworld", and still. *)
-let faded = { quiet with fade = Fade.Black }
-let battle = { Facts.none with battle = true }
+let faded = Facts.update ~fade:Fade.Black quiet
+let battle = Facts.make ~battle:true ()
 let repeat look n = List.init n (fun _ -> look)
 
 let ending_text = function
@@ -108,10 +102,14 @@ let talk = Settle.rule Talk
 
 (* A short settle: 1 s of quiet ends it, looking often. *)
 let short_quiet =
-  { talk with judge = { talk.judge with quiet_ms = 1000 }; look_every_ms = 200 }
+  {
+    talk with
+    judge = Talk_over.update_rule ~quiet_ms:1000 talk.judge;
+    look_every_ms = 200;
+  }
 
 let before_battle =
-  { talk with judge = { talk.judge with end_on_quiet = false } }
+  { talk with judge = Talk_over.update_rule ~end_on_quiet:false talk.judge }
 
 let short = { talk with look_every_ms = 1000; cap_ms = 3000 }
 
@@ -136,7 +134,7 @@ let () =
         (repeat box 2 @ [ battle ])
         "battle; presses NNF";
       run_case "no fade or banner by the cap is a map mismatch"
-        { short with judge = { short.judge with warp = true } }
+        { short with judge = Talk_over.update_rule ~warp:true short.judge }
         [ quiet ]
         "timed out: Step: no fade or banner within 3 s, so we are not where \
          the step goes (map mismatch).; presses BBB";
@@ -144,7 +142,10 @@ let () =
         "timed out: Step: not back on a quiet overworld within 3 s.; presses \
          NNN";
       run_case "no battle by the cap after a trainer's talk"
-        { short with judge = { short.judge with end_on_quiet = false } }
+        {
+          short with
+          judge = Talk_over.update_rule ~end_on_quiet:false short.judge;
+        }
         [ quiet ]
         "timed out: Step: no battle within 3 s of the talk.; presses BBB";
     ]

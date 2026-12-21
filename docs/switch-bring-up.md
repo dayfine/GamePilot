@@ -105,7 +105,7 @@ FireRed on screen in the GBA app:
 Expect `1920x1080 at 60.00 fps` and `geometry ok: picture 1560x1040 at (180, 5)`, then look at
 `frame.png`. A wrong picture box means fixing `nso_gba_viewport()` before anything else. The box was
 checked against console frames now kept as reader fixtures
-(`src/games/pokemon/frlg/readers/test/images/switch/`): the picture fills it, with black bars left and
+(`src/games/pokemon/frlg/readers/test/images/<theme>/switch/`): the picture fills it, with black bars left and
 right.
 
 A full-screen game (Legends Z-A) has no bars. Its registry descriptor says `viewport = Native`
@@ -113,10 +113,16 @@ A full-screen game (Legends Z-A) has no bars. Its registry descriptor says `view
 passes to every daemon as `--viewport native`. By hand, use `gamepilot bring-up --program ID` or
 the daemon's own `--viewport native`. The check then only asks that the frame is not mostly dark.
 
-`--capture-check` discards initial all-black frames while HDMI locks in. If `frame.png` is still all
-black (`lit nothing`), confirm the Switch is docked, awake and outputting HDMI on a non-black
-screen; on Linux you can also check the card's supported formats with
-`v4l2-ctl -d /dev/videoN --list-formats-ext`.
+`--capture-check` discards all-black frames for up to 5 s after the stream opens (HDMI lock-in, and
+some USB cards send seconds of black after opening in MJPG) and prints how many it skipped, e.g.
+`1920x1080 at 60.00 fps after 42 black frames`. If `frame.png` is still all black (`lit nothing`):
+
+- confirm the Switch is docked, awake and outputting HDMI on a non-black screen;
+- on Linux, list the card's formats with `v4l2-ctl -d /dev/videoN --list-formats-ext`, then ask
+  for another one with `--capture-fourcc`: the daemon asks for `MJPG` by default, while players
+  such as VLC often use `YUYV`. Try `--capture-fourcc YUYV` (expect a lower frame rate at 1080p on
+  USB 2.0) and, if it works, say so in an issue with the card's name and its format list;
+- close any other program that has the card open (VLC, OBS): a second reader may get black frames.
 
 A capture card with no HDMI signal shows its own colour bars (console A's: eight equal bands,
 white, yellow, cyan, green, magenta, red, blue, black), which are not dark. `gamepilot bring-up`
@@ -253,6 +259,12 @@ It starts the real daemon with the same arguments under launchd, forwards its ou
 the job when the run stops it or the daemon exits. Measured on console A: the daemon opens the card
 as a launchd job, and fails as a child of Claude Code, of a shell script under launchd, or of
 `gamepilot run` under launchd. The daemon already had its own grant on that machine; a first grant for it was not tried.
+
+The daemon's grant is keyed to its code signature. The linker signs it ad hoc, a signature that
+changes with every build, so each rebuild asks for the camera again. Sign it with one local identity
+instead and the grant is given once and kept across rebuilds: make the identity once with
+`sh dev/macos/make_signing_identity.sh`, set `GAMEPILOT_CODESIGN_IDENTITY="GamePilot Local Signing"`
+before configuring `daemon/`, and the build signs `gamepilot_daemon` after linking it.
 
 The other way is to give the starting app the permission (System Settings → Privacy & Security →
 Camera), which holds until that app's identity changes again.

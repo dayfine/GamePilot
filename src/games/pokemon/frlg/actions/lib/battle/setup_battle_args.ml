@@ -64,15 +64,15 @@ let fallback_threat : Turn_policy.foe_threat =
   }
 
 let decode_policy ~foes args : Turn_policy.policy =
-  let goals : Turn_policy.setup_goals =
-    {
-      spa = int_or ~default:0 "setup_spa" args;
-      accuracy = int_or ~default:0 "setup_accuracy" args;
-      outspeed = bool_or ~default:false "setup_outspeed" args;
-      guard_accuracy = bool_or ~default:false "setup_guard_accuracy" args;
-      torrent_power = bool_or ~default:false "setup_torrent_power" args;
-      target_torrent = bool_or ~default:false "setup_target_torrent" args;
-    }
+  let goals =
+    Turn_policy.make_setup_goals
+      ~spa:(int_or ~default:0 "setup_spa" args)
+      ~accuracy:(int_or ~default:0 "setup_accuracy" args)
+      ~outspeed:(bool_or ~default:false "setup_outspeed" args)
+      ~guard_accuracy:(bool_or ~default:false "setup_guard_accuracy" args)
+      ~torrent_power:(bool_or ~default:false "setup_torrent_power" args)
+      ~target_torrent:(bool_or ~default:false "setup_target_torrent" args)
+      ()
   in
   let threats =
     match decode_foe_threats args with
@@ -82,16 +82,9 @@ let decode_policy ~foes args : Turn_policy.policy =
   { goals; foes = threats; badge_speed_mult = thunder_badge_mult }
 
 let make_budget ~full_restore ~elixir ~x_speed ~guard_spec =
-  {
-    Fight_budget.full_restore;
-    x_special = default_budget_cap;
-    x_speed;
-    x_accuracy = default_budget_cap;
-    guard_spec;
-    elixir;
-    hyper_potion = default_budget_cap;
-    full_heal = default_budget_cap;
-  }
+  Fight_budget.make ~full_restore ~x_special:default_budget_cap ~x_speed
+    ~x_accuracy:default_budget_cap ~guard_spec ~elixir
+    ~hyper_potion:default_budget_cap ~full_heal:default_budget_cap ()
 
 let decode_budget args =
   let elixir = int_or ~default:default_budget_cap "max_elixirs" args in

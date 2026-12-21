@@ -12,7 +12,9 @@
 type gender =
   | Male  (** Blue male icon observed. *)
   | Female  (** Red/orange female icon observed. *)
-  | Genderless  (** No gender icon observed. *)
+  | Genderless
+      (** No gender icon observed (genderless species, Nidoran♂/♀, or an unread
+          icon); matches any gender, as in [PokemonFRLG_RngNavigation.cpp]. *)
   | Unknown  (** Gender was not read; matches any gender. *)
 
 type stats = Base_stats.stats = {
@@ -110,7 +112,8 @@ val matches_observation :
     read, stats at the observed level. *)
 
 val gender_matches : obs:gender -> Base_stats.gender -> bool
-(** The observed gender shows the actual one ({!Unknown} shows any). *)
+(** The observed gender shows the actual one ({!Genderless} and {!Unknown} match
+    any gender). *)
 
 val format_observation : observation -> string
 (** Formats an {!observation} as a single log line (e.g.

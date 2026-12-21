@@ -1,6 +1,8 @@
 (tests
- (names test_program_sequence)
- (deps ../../games/pokemon/plza/sequences/language-sweep.sequence.json)
+ (names test_program_sequence test_program_queue)
+ (deps
+  ../../games/pokemon/plza/sequences/language-sweep.sequence.json
+  ../../games/pokemon/frlg/queues/dex-example.queue.json)
  (libraries
   yojson
   gamepilot.table_test

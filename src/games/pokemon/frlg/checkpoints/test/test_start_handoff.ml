@@ -28,16 +28,10 @@ let pallet_door_grid : Pokemon_engine.Pose.grid =
 let pallet_door_observed : Pokemon_engine.Pose.observed =
   { at_map = "PalletTown"; at_tile = { x = 6; y = 8 }; faces = Some South }
 
-let plan ~id ~start events : Pokemon_engine.Plan.t =
-  {
-    game = "frlg";
-    checkpoint = { checkpoint_id = id; title = id; start; events };
-    postconditions = None;
-    execution = [];
-    metadata = None;
-    repeat = None;
-    retries = 0;
-  }
+let plan ~id ~start events =
+  Pokemon_engine.Plan.make ~game:"frlg"
+    ~checkpoint:{ checkpoint_id = id; title = id; start; events }
+    ~execution:[] ()
 
 let talk_event id : Pokemon_engine.Plan.event =
   {

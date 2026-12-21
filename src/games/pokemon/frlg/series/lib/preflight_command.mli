@@ -39,12 +39,14 @@ val reload :
     [picture] followed by the soft reset. In the effect context. *)
 
 val chain_plans :
+  options:Run_options.t ->
   plan_dir:string ->
   from_id:string ->
   to_id:string option ->
   (Pokemon_engine.Plan.t list, string) result
-(** The plans of the checkpoints a run covers, whose party room is judged:
-    [from_id] through [to_id], or to the folder's end with no [to_id]. *)
+(** The plans of the checkpoints a run covers, loaded with the run's [options]
+    (Plan_dir.load_plan), whose party room is judged: [from_id] through [to_id],
+    or to the folder's end with no [to_id]. *)
 
 val run :
   plan_dir:string ->

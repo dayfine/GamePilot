@@ -1,0 +1,186 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Mt. Moon B2F from (11, 21): a Grunt, Miguel and a fossil, then up to B1F's east end and out onto Route 4 (pokefirered data/maps/MtMoon_B2F, _B1F). The Grunt at (12, 20) faces south (sight 2) over (12, 21..22), across rows 21..22, the only way north to Miguel: stepped into from the west, he is next to the player and doesn't walk. Super Nerd Miguel (13, 11) battles on the step onto (14, 11) (MtMoon_B2F_EventScript_MiguelTrigger, VAR_MAP_SCENE_MT_MOON_B2F 0), then \"We'll each take one!\" The fossils: DOME (13, 7), HELIX (14, 7). The HELIX is taken from (14, 8), or with --options fossil=dome (Kabuto) the DOME from (13, 8); Miguel then walks up to the other fossil's tile below it and takes it, and the taken one's tile is the gap north (MtMoon_B2F_Movement_MiguelToDomeFossil, _ToHelixFossil). below_miguel_trigger: Up column 13 to Miguel, who stops the leg on (13, 12), then east to the wall: the tile below his trigger. helix_gap: The maps keep the fossils, which the game removes after the choice: the step onto the HELIX's tile is taken on its own. Split from 04.05-mt-moon-fossil."
+  },
+  "checkpoint": {
+    "id": "04.05c-mt-moon-fossil",
+    "title": "Mt. Moon B2F: a Rocket, Miguel and a fossil",
+    "start": {
+      "map": "MtMoon_B2F",
+      "tiles": [
+        [11, 21]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "grunt_line",
+        "kind": "step",
+        "args": {
+          "direction": "east"
+        },
+        "why": "onto (12, 21), below the Grunt at (12, 20)"
+      },
+      {
+        "id": "rocket_grunt",
+        "kind": "battle",
+        "declared_after": {
+          "map": "MtMoon_B2F",
+          "tiles": [
+            [12, 21]
+          ],
+          "facing": "east"
+        },
+        "why": "Rattata and Zubat, Lv13"
+      },
+      {
+        "id": "ready_for_miguel",
+        "kind": "ready",
+        "args": {
+          "target": {
+            "map": "Route4_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "items for a status or low HP; the nurse, back through the cave, only if they can't"
+      },
+      {
+        "id": "below_miguel_trigger",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 9
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Mt. Moon wall-guided trainer-dodging legs; to (14, 12), below Miguel's trigger (14, 11)"
+      },
+      {
+        "id": "miguel_trigger",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (14, 11), beside Miguel"
+      },
+      {
+        "id": "super_nerd_miguel",
+        "kind": "battle",
+        "declared_after": {
+          "map": "MtMoon_B2F",
+          "tiles": [
+            [14, 11]
+          ],
+          "facing": "north"
+        },
+        "why": "Grimer, Voltorb and Koffing, Lv12; \"We'll each take one!\""
+      },
+      {
+        "id": "below_helix_fossil",
+        "kind": "legs",
+        "action": "run",
+        "args": {
+          "legs": [
+            {
+              "direction": "north",
+              "tiles": 3
+            }
+          ]
+        },
+        "why": "not_using_planner_route: pre-2026-11-15 Mt. Moon wall-guided trainer-dodging legs; up column 14 to the HELIX FOSSIL (14, 7)"
+      },
+      {
+        "id": "helix_fossil",
+        "kind": "game_action",
+        "skip_if": ["option:fossil=dome"],
+        "action": "fossil",
+        "args": {
+          "fossil": "helix"
+        },
+        "why": "the HELIX FOSSIL; Miguel takes the DOME FOSSIL"
+      },
+      {
+        "id": "helix_gap",
+        "kind": "step",
+        "skip_if": ["option:fossil=dome"],
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (14, 7), where the HELIX FOSSIL lay"
+      },
+      {
+        "id": "below_dome_fossil",
+        "kind": "route",
+        "skip_if": ["option:fossil!=dome"],
+        "action": "run",
+        "why": "west to (13, 8), below the DOME FOSSIL (13, 7), facing it",
+        "args": {
+          "target": {
+            "map": "MtMoon_B2F",
+            "tiles": [
+              [13, 8]
+            ],
+            "facing": "north"
+          }
+        }
+      },
+      {
+        "id": "dome_fossil",
+        "kind": "game_action",
+        "skip_if": ["option:fossil!=dome"],
+        "action": "fossil",
+        "args": {
+          "fossil": "dome"
+        },
+        "why": "the DOME FOSSIL (Kabuto); Miguel walks right and up to (14, 8) and takes the HELIX FOSSIL"
+      },
+      {
+        "id": "dome_gap",
+        "kind": "step",
+        "skip_if": ["option:fossil!=dome"],
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (13, 7), where the DOME FOSSIL lay"
+      },
+      {
+        "id": "route4_east",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "Route4",
+            "tiles": [
+              [32, 6]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "west to B2F's ladder (5, 10), up to B1F, east to its exit onto Route 4"
+      }
+    ]
+  }
+}

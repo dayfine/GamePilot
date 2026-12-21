@@ -21,6 +21,11 @@ type setup_goals = {
   target_torrent : bool;
 }
 
+let make_setup_goals ?(spa = 0) ?(accuracy = 0) ?(outspeed = false)
+    ?(guard_accuracy = false) ?(torrent_power = false) ?(target_torrent = false)
+    () =
+  { spa; accuracy; outspeed; guard_accuracy; torrent_power; target_torrent }
+
 type policy = {
   goals : setup_goals;
   foes : foe_threat list;
