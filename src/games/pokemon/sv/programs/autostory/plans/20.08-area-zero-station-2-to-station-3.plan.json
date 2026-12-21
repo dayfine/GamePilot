@@ -103,11 +103,11 @@
       {
         "id": "station_3_scene",
         "kind": "walk",
-        "why": "Leg 2 of Station 3 approach (22 s + dialog_race): curve +420 ms right clear of the left entrance rock boulder into Research Station 3's courtyard until the arrival cutscene triggers.",
+        "why": "Leg 2 of Station 3 approach (22 s + dialog_race): curve +450 ms right clear of the left cliff wall into Research Station 3's courtyard until the arrival cutscene triggers.",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 1.0, 1.0, 0.0, 280],
+            [0.0, 1.0, 1.0, 0.0, 450],
             [0.0, 1.0, 0.0, 0.0, 22000]
           ],
           "wild": "flee_and_go",
