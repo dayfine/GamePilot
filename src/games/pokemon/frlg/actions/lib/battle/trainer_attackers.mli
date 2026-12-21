@@ -53,3 +53,17 @@ val plan_for_foes :
 (** As {!plan}, ranking the lead's moves by STAB, Gen 3 type effectiveness, and
     optional Sp. Atk / Accuracy stage boosts against [foes]
     ({!Frlg_battle.Move_matchup.rank_moves}). *)
+
+val battler_option : string
+(** ["battler"]: the run option (a species slug) naming the member that fights
+    trainer battles on walks, while the lead stays in front for wild encounters.
+    Unset, the lead fights ({!plan}). *)
+
+val plan_led_by :
+  battler:string ->
+  Room_policy.member list ->
+  (Frlg_battle.Attack_choice.plan, Pokemon_engine.Failure.cause) result
+(** {!plan}, led by the first member of species [battler]
+    ({!Frlg_battle.Attack_choice.led_by}); played by
+    {!Trainer_battles.battler_script}. Fails as [battler_not_in_party] naming
+    the party, or [battler_no_damaging_move] (both repeat). *)

@@ -10,6 +10,9 @@ type context = {
   stocks : unit -> (Mart_plan.stocks, string) result;
   options : Run_options.t;
       (** The program's run options, for the actions that read them. *)
+  console_id : string option;
+      (** The run's console, for the actions that keep something per console
+          (the SID Finder's trainer ids). *)
 }
 
 val perform :

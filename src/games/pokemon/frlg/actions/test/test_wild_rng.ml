@@ -809,7 +809,8 @@ let policy_decisions =
         | _, None -> "none"
         | _cal, Some est ->
             let _, cals =
-              Wild_rng_plan.calibrated_model ~boot_offset_ms:est.boot_offset_ms
+              Frame_model_calibration.calibrated_model
+                ~boot_offset_ms:est.boot_offset_ms
                 ~ingame_offset:est.ingame_offset Frlg_rng.Rng_timings.switch
             in
             let has_history_log =
