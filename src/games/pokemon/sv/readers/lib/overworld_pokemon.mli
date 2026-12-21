@@ -39,3 +39,11 @@ val is_pokemon : Wire.Blob_find.blob -> bool
 
 val sighting_of : Wire.Blob_find.blob -> sighting
 (** A blob's box as a sighting. *)
+
+val cave_probes : picture:Wire.box -> Wire.probe_spec list
+(** Ground-contrast probe ([sv.cave_pokemon]) for wild Pokémon on Area Zero's
+    blue cave stone (warm tan/yellow, pink Scream Tail, violet Glimmet/Glimmora,
+    excluding the centred player box). *)
+
+val cave_sightings : Effects.measurements -> sighting list
+(** Wild Pokémon ringed by blue cave stone, nearest first. *)
