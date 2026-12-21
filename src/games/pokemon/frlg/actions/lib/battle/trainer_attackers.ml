@@ -75,7 +75,11 @@ let rerank_lead ~spa_stage ~acc_stage table ~foes (lead : Room_policy.member)
       ~lead_species:(Some lead.species) ~foes moves
   with
   | [] -> base
-  | lead -> { base with lead }
+  | ranked ->
+      (* The base plan's other moves (a lone lead's status moves) after the
+         ranked attacks, in its order. *)
+      let rest = List.filter (fun s -> not (List.mem s ranked)) base.lead in
+      { base with lead = ranked @ rest }
 
 let plan_for_foes ?(spa_stage = 0) ?(acc_stage = 0) ~foes party =
   Result.bind (plan party) (fun base ->

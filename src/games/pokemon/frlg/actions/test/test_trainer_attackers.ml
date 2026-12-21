@@ -62,6 +62,22 @@ let test_lead_uses_its_one_attack _ =
         is_backup ~slot:1 ~move_slots:[ 1 ];
       ]
 
+(* A lone Ivysaur against Sandshrew: Vine Whip, then Tackle, then its status
+   moves for when both are refused. *)
+let test_lone_lead_keeps_status_moves_after_ranking _ =
+  match
+    Trainer_attackers.plan_for_foes ~foes:[ "sandshrew" ]
+      [
+        member 1 "ivysaur"
+          ~moves:[ "tackle"; "growl"; "leech-seed"; "vine-whip" ];
+      ]
+  with
+  | Ok plan ->
+      attacks
+        (Trainer_battles.damage_script plan)
+        ~slots:[ 3; 0; 1; 2 ] ~backups:[]
+  | Error (c : Failure.cause) -> assert_failure (c.code ^ ": " ^ c.detail)
+
 let test_status_lead_switches _ =
   attacks
     (script
@@ -145,6 +161,8 @@ let () =
     ("trainer_attackers"
     >::: [
            "lead_uses_its_one_attack" >:: test_lead_uses_its_one_attack;
+           "lone_lead_keeps_status_moves_after_ranking"
+           >:: test_lone_lead_keeps_status_moves_after_ranking;
            "status_lead_switches" >:: test_status_lead_switches;
            "nobody_damages" >:: test_nobody_damages;
            "battler_switched_in_first" >:: test_battler_switched_in_first;
