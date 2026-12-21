@@ -263,10 +263,10 @@ let probes ~heal ~confirm_intro ~end_on_dialog ~double ~picture =
    Hide-and-Seek hides the minimap); tries [moves] in order, the next once the
    game refuses one; [wild_template] fails a wild battle ({!watch_for_wild}). *)
 let run ?(heal = []) ?(partner_heal = []) ?bag_icons ?(terastallize = false)
-    ?(confirm_intro = false) ?(end_on_dialog = false)
-    ?(event_timeout_ms = default_event_timeout_ms) ?(double = false)
-    ?(moves = Sv_rules.Action.default_move_slots) ?partner_moves ?wild_template
-    ~picture ~log () =
+    ?(terastallize_every_turn = false) ?(confirm_intro = false)
+    ?(end_on_dialog = false) ?(event_timeout_ms = default_event_timeout_ms)
+    ?(double = false) ?(moves = Sv_rules.Action.default_move_slots)
+    ?partner_moves ?wild_template ~picture ~log () =
   let script =
     script_for ~heal:(heal @ partner_heal) ~event_timeout_ms ~moves
   in
@@ -274,8 +274,8 @@ let run ?(heal = []) ?(partner_heal = []) ?bag_icons ?(terastallize = false)
   let turn = Double_turn.create () in
   let steps () =
     let battle =
-      Battle_steps.make ~terastallize ~confirm_intro ~end_on_dialog ~double
-        ~turn ~picture ~log ()
+      Battle_steps.make ~terastallize ~terastallize_every_turn ~confirm_intro
+        ~end_on_dialog ~double ~turn ~picture ~log ()
     in
     let battle =
       match partner_moves with

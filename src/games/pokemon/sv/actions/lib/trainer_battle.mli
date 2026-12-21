@@ -14,6 +14,7 @@ val run :
   ?partner_heal:Heal_policy.Heal_rule.t list ->
   ?bag_icons:Sv_readers.Battle_bag_icons.t ->
   ?terastallize:bool ->
+  ?terastallize_every_turn:bool ->
   ?confirm_intro:bool ->
   ?end_on_dialog:bool ->
   ?event_timeout_ms:int ->
@@ -26,6 +27,6 @@ val run :
   unit ->
   (unit, string) result
 (** Plays the battle with {!script} over [moves] (partner: {!Partner_moves}),
-    heals by [heal] (left battler) and [partner_heal] ({!Partner_heal}),
-    Terastallizes, confirms the intro, ends at the talk. Fails on a wild battle
-    ([wild_template]) or no battle event within [event_timeout_ms] (240 s). *)
+    heals by [heal]/[partner_heal], Terastallizes once ([terastallize]) or every
+    turn ([terastallize_every_turn]), confirms intro, ends at talk. Fails on a
+    wild battle or no event within [event_timeout_ms] (240 s). *)
