@@ -57,8 +57,16 @@ let bump_base ~log t =
       log "No calibration history yet. Using initial calibrations from UI...";
       t.initial
 
+(* Differs: the fork's base replaces the whole calibrations; with wild hits
+   it keeps the seed offset [select] just set from them, or a held frame not
+   yet hit would aim every reset at the base seed offset whatever the pond
+   catches read (console B, 12-21). *)
 let bump_advances ~log t (c : H.calibrations) ~egg_history ~times_not_held =
-  let c = if egg_history.H.entries = [] then bump_base ~log t else c in
+  let c =
+    if egg_history.H.entries <> [] then c
+    else if t.wild.H.entries = [] then bump_base ~log t
+    else { (bump_base ~log t) with seed_offset = c.seed_offset }
+  in
   let bump =
     advances_bump ~times_not_held
       ~uncertain_attempts:(List.length t.egg_uncertain.attempts)

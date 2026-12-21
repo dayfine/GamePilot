@@ -56,8 +56,22 @@ let offsets_after rows_list =
     (held_hits, []) rows_list
   |> snd |> List.rev
 
+(* Before any held-frame hit: no held history, the held frame not yet hit,
+   so each reset also takes the held advance bump. *)
+let select_unheld h =
+  EH.select ~log:quiet h ~seed_values:window ~seed_position:target_row
+    ~advances:5 EH.Held ~previously_hit_held_frame:false ~times_not_held:0
+
 let tests =
   [
+    ( "before a held hit, a wild hit a row early still moves the seed offset"
+    >:: fun _ ->
+      (* Console B, 12-21: the log printed a new seed calibration after each
+         pond read, but the held advance bump rebuilt the calibrations from
+         the base ones, so every reset aimed at the starting offset again. *)
+      let h = select_unheld (EH.make (cal ())) in
+      let h = EH.update_wild ~log:quiet h [ st 105 9 ] in
+      assert_that (select_unheld h).calibrations.seed_offset (equal_to 1.) );
     ( "wrong-seed hits a row late move the seed offset earlier each time"
     >:: fun _ ->
       assert_that (offsets_after [ 1; 1; 1 ]) (floats [ -0.5; -0.75; -1.125 ])
