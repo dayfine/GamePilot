@@ -46,3 +46,13 @@ val arrive_x_px :
   follow:Camera_aim.landmark option ->
   (int option, string) result
 (** [None] when the walk gives no ["arrive_x_px"]; only with ["follow"]. *)
+
+val corridor :
+  where:string ->
+  Json_field.obj ->
+  wild:Sv_rules.Walk_args.wild ->
+  Sv_rules.Walk_args.path ->
+  (Sv_rules.Walk_args.corridor_surface option, string) result
+(** [None] when the walk gives no ["corridor"]; accepts ["grass"],
+    ["rock_trail"], or ["cave_stone"] on timed sticks with
+    ["wild": "flee_and_go"]. *)

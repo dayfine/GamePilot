@@ -151,9 +151,9 @@ let run_dialog ~(backend : Wire.backend) ~walk_and_talk ~name :
       walk_and_talk (Walk_and_talk.press_button ~button ~count ~wait_ms)
   | Mash_button { button; duration_ms; wait_ms } ->
       walk_and_talk (Walk_and_talk.mash_button ~button ~duration_ms ~wait_ms)
-  | Mash_until_overworld { button; b_after_a; stop_on_overworld } ->
+  | Mash_until_overworld { button; b_after_a; stop_on_overworld; limit_ms } ->
       walk_and_talk
-        (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a
+        (Walk_and_talk.mash_until_overworld ~limit_ms ~name ~button ~b_after_a
            ~stop_on_overworld)
   | Mash_until_white_triangle { button; limit_ms } ->
       mash_until_white_triangle ~backend ~button ~limit_ms
@@ -170,6 +170,7 @@ let run_battle ~log ~(backend : Wire.backend) : Sv_rules.Action.battle -> _ =
   | Trainer_battle b ->
       Trainer_battle_event.run ~backend ~log ~heal:b.heal
         ~partner_heal:b.partner_heal ~terastallize:b.terastallize
+        ~terastallize_every_turn:b.terastallize_every_turn
         ~confirm_intro:b.confirm_intro ~end_on_dialog:b.end_on_dialog
         ~event_timeout_s:b.event_timeout_s ~double:b.double ~moves:b.moves
         ~partner_moves:b.partner_moves

@@ -209,7 +209,8 @@ let fake_console ~start_deg ~battle_after_ms =
       wait_until = ignore;
       race = (fun cs ~stop -> play ~stop cs);
       race_meadow =
-        (fun ?started:_ ?follow:_ ?keyframe:_ ~ground:_ _ ~stop:_ ->
+        (fun ?started:_ ?follow:_ ?keyframe:_ ?corridor:_ ?stalled:_
+             ?far_band:_ ~ground:_ _ ~stop:_ ->
           assert_failure "unexpected race_meadow");
       race_battle =
         (fun cs ~stop ->

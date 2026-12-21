@@ -1,0 +1,124 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "legs.md Section 4 (35:38-36:26, 48 s route from Station 3 into the Crystal Cavern entrance cutscene) + 2026-12-21 Scarlet recording diagnosis",
+    "notes": "Starts inside Research Station 3 before Lock 3's console where 20.09-area-zero-station-3-lock ends. Backs out of Station 3 facing the arched cave mouth dead-center ahead, runs 3 short corridor legs (to_cave_mouth, through_blue_tunnel, to_waterfall_railing) with wild-Pokémon dodging and cave-mouth keyframe steering, and clears the Crystal Cavern reveal cutscene."
+  },
+  "checkpoint": {
+    "id": "20.10-area-zero-station-3-to-cavern",
+    "title": "Area Zero: Research Station 3 to Crystal Cavern entrance",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 3, before Lock 3's console.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Walk backward from the console through Research Station 3's exit door (3.2 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, -1.0, 0.0, 0.0, 3200]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "Wait out the door's loading screen (L once, then 9 s wait before ensure_overworld).",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside Research Station 3 directly facing the arched cave mouth.",
+        "args": {}
+      },
+      {
+        "id": "to_cave_mouth",
+        "kind": "walk",
+        "why": "Leg 4.1 (14 s): step right-forward (+20 deg stick for 5 s) past the end of the left wooden fence, then turn slightly left (-120 ms) and run straight into the arched cave mouth.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.35, 0.94, 0.0, 0.0, 5000],
+            [0.0, 1.0, -1.0, 0.0, 120],
+            [0.0, 1.0, 0.0, 0.0, 8880]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true
+        }
+      },
+      {
+        "id": "through_blue_tunnel",
+        "kind": "walk",
+        "why": "Leg 4.2 (12 s): follow the blue stone tunnel curving -250 ms left through the rock pinch, ending in the open center of the blue chamber before the left wall.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 250],
+            [0.0, 1.0, 0.0, 0.0, 11750]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "corridor": "cave_stone"
+        }
+      },
+      {
+        "id": "aim_cavern_archway",
+        "kind": "align_camera",
+        "why": "Visually center the bright Crystal Cavern archway (cropped from Probe 11, offline-verified NCC 0.50-1.00 across Probe 9 and 11) before walking through it.",
+        "args": {
+          "template": "area-zero-cavern-archway.png",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 650
+          },
+          "target_x": 960,
+          "tolerance_px": 80,
+          "match": "ncc",
+          "min_score": 0.45
+        }
+      },
+      {
+        "id": "to_waterfall_railing",
+        "kind": "walk",
+        "why": "Leg 4.3 (24 s + dialog_race): walk 10 s straight through the visually centered archway, then curve +350 ms right around the inner boulder toward Penny & Arven and straight into the Crystal Cavern waterfall railing cutscene.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 0.0, 0.0, 10000],
+            [0.0, 1.0, 1.0, 0.0, 350],
+            [0.0, 1.0, 0.0, 0.0, 13650]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true,
+          "corridor": "cave_stone",
+          "end": "dialog_race"
+        }
+      },
+      {
+        "id": "cavern_cutscene",
+        "kind": "mash_until_overworld",
+        "why": "Mash A/B through the Crystal Cavern panoramic reveal cutscene until the overworld returns at the cavern start.",
+        "args": {}
+      }
+    ]
+  }
+}

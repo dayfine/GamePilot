@@ -1,0 +1,208 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "legs.md Section 6 (42:16-44:14, 118 s spiral descent to Zero Lab + 46:12-56:20 gate & bridge) + area-zero-station-4-to-zero-lab.plane.json + fork AutoStory segment 39 checkpoints 102-103",
+    "notes": "Starts inside Research Station 4 after disabling Lock 4. Backs out of Station 4, follows the lower cavern spiral descent to the Zero Lab arrival cutscene, activates the gate terminal, clears the 3 consecutive Paradox ally double battles, walks up the neon-green bridge into Zero Lab, and clears the AI Professor's welcome."
+  },
+  "checkpoint": {
+    "id": "20.12-area-zero-station-4-to-zero-lab",
+    "title": "Area Zero: Research Station 4 to Zero Lab, Paradox battles",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 4 before Lock 4's console.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Walk backward from the console through Research Station 4's exit door (3.2 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, -1.0, 0.0, 0.0, 3200]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "Wait out Station 4's exit loading screen.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside_station_4",
+        "kind": "ensure_overworld",
+        "why": "Free control outside Research Station 4 facing the lower cavern rim.",
+        "args": {}
+      },
+      {
+        "id": "down_to_zero_lab",
+        "kind": "walk",
+        "why": "Follow the calibrated Section 6 spiral descent (113.7 s) down to Zero Lab's arrival cutscene with unified cave pokemon avoidance.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 213],
+            [0.0, 1.0, 0.0, 0.0, 7655],
+            [0.0, 1.0, 1.0, 0.0, 36],
+            [0.0, 1.0, 0.0, 0.0, 7908],
+            [0.0, 1.0, 0.0, 0.0, 7909],
+            [0.0, 1.0, -1.0, 0.0, 456],
+            [0.0, 1.0, 0.0, 0.0, 7347],
+            [0.0, 1.0, 1.0, 0.0, 106],
+            [0.0, 1.0, 0.0, 0.0, 7764],
+            [0.0, 1.0, 1.0, 0.0, 214],
+            [0.0, 1.0, 0.0, 0.0, 7693],
+            [0.0, 1.0, 1.0, 0.0, 360],
+            [0.0, 1.0, 0.0, 0.0, 6375],
+            [0.0, 1.0, 0.0, 0.0, 6886],
+            [0.0, 1.0, -1.0, 0.0, 430],
+            [0.0, 1.0, 0.0, 0.0, 7522],
+            [0.0, 1.0, 1.0, 0.0, 75],
+            [0.0, 1.0, 0.0, 0.0, 7835],
+            [0.0, 1.0, 1.0, 0.0, 267],
+            [0.0, 1.0, 0.0, 0.0, 7493],
+            [0.0, 1.0, 1.0, 0.0, 467],
+            [0.0, 1.0, 0.0, 0.0, 7115],
+            [0.0, 1.0, 1.0, 0.0, 977],
+            [0.0, 1.0, 0.0, 0.0, 6673],
+            [0.0, 1.0, 1.0, 0.0, 108],
+            [0.0, 1.0, 0.0, 0.0, 7801],
+            [0.0, 1.0, 1.0, 0.0, 67],
+            [0.0, 1.0, 0.0, 0.0, 5911]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true,
+          "corridor": "cave_stone",
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0.0, 1.0]
+        }
+      },
+      {
+        "id": "arrival_talk",
+        "kind": "mash_until_overworld",
+        "why": "Clear the Zero Lab arrival dialogue to free control before the gate terminal.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_gate_panel",
+        "kind": "walk",
+        "why": "Walk slightly left (-10 deg) up to the glowing green gate pedestal and press A to open the Zero Lab gate.",
+        "args": {
+          "sticks": [
+            [-0.2, 1.0, 1800]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [-0.2, 1.0]
+        }
+      },
+      {
+        "id": "paradox_battle_1",
+        "kind": "trainer_battle",
+        "time_limit_s": 600,
+        "why": "First Zero Lab gate Paradox double battle (with Nemona).",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [0, 1, 2, 3]
+        }
+      },
+      {
+        "id": "paradox_battle_2",
+        "kind": "trainer_battle",
+        "time_limit_s": 600,
+        "why": "Second Zero Lab gate Paradox double battle (with Penny).",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [0, 1, 2, 3]
+        }
+      },
+      {
+        "id": "paradox_battle_3",
+        "kind": "trainer_battle",
+        "time_limit_s": 600,
+        "why": "Third Zero Lab gate Paradox double battle (with Arven).",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [0, 1, 2, 3]
+        }
+      },
+      {
+        "id": "post_paradox_talk",
+        "kind": "mash_until_overworld",
+        "why": "Clear the post-battle cutscene back to free control outside the open Zero Lab bridge.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "up_lab_bridge",
+        "kind": "walk",
+        "why": "Step right onto the bridge centerline and walk straight up into Zero Lab's open portal (fork checkpoint_103 lines 284-290).",
+        "args": {
+          "sticks": [
+            [1.0, 0.0, 560],
+            [-0.141, 1.0, 80],
+            [0.0, 1.0, 4800]
+          ]
+        }
+      },
+      {
+        "id": "lab_load",
+        "kind": "mash_until_overworld",
+        "why": "Wait for the overworld inside Zero Lab's entryway.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_ai_professor_intro",
+        "kind": "walk",
+        "why": "Walk forward and right inside Zero Lab to trigger the AI Professor's greeting (fork checkpoint_103 lines 295-298).",
+        "args": {
+          "sticks": [
+            [0.0, 1.0, 2400],
+            [1.0, 0.0, 1600]
+          ],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0.0, 1.0]
+        }
+      },
+      {
+        "id": "ai_professor_intro",
+        "kind": "mash_until_overworld",
+        "why": "Clear the AI Professor's introduction back to free control inside Zero Lab.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "end",
+        "kind": "ensure_overworld",
+        "why": "Inside Zero Lab after speaking to the AI Professor.",
+        "args": {}
+      }
+    ]
+  }
+}

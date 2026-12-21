@@ -846,3 +846,8 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers))
+
+(test
+ (name test_corridor_surface)
+ (modules test_corridor_surface)
+ (libraries ounit2 gamepilot.wire gamepilot.effects gamepilot.sv_readers))

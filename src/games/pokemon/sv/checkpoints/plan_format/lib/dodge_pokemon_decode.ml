@@ -75,3 +75,19 @@ let arrive_x_px ~where args ~follow =
   | Some x, Some _ when x > 0 && x < frame_width -> Ok (Some x)
   | Some _, Some _ -> F.error "%s\"arrive_x_px\" is between 1 and 1919." where
   | Some _, None -> F.error "%s\"arrive_x_px\" needs \"follow\"." where
+
+let corridor ~where args ~wild path =
+  let* name = F.string_opt ~where "corridor" args in
+  match (name, path, (wild : wild)) with
+  | None, _, _ -> Ok None
+  | Some "grass", Timed_sticks _, Flee_and_go -> Ok (Some Grass)
+  | Some "rock_trail", Timed_sticks _, Flee_and_go -> Ok (Some Rock_trail)
+  | Some "cave_stone", Timed_sticks _, Flee_and_go -> Ok (Some Cave_stone)
+  | Some s, Timed_sticks _, Flee_and_go ->
+      F.error
+        "%s\"corridor\" %S is not \"grass\", \"rock_trail\" or \"cave_stone\"."
+        where s
+  | Some _, _, _ ->
+      F.error
+        "%s\"corridor\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\"."
+        where

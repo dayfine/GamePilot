@@ -222,7 +222,7 @@ let walk_fields =
     "legs route sticks timed_sticks by recenter map start start_unread \
      dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
      stay_centred steer dodge_pokemon follow arrive_x_px lanes rim no_dialog \
-     keyframe keyframe_steer goal"
+     keyframe keyframe_steer goal corridor"
 
 (* What a walk's travel and end allow together. *)
 let check_by_until ~where ~by ~until path =
@@ -273,6 +273,7 @@ let walk ~where args =
   let* no_dialog = Dodge_pokemon_decode.no_dialog ~where args ~wild path in
   let* keyframe, keyframe_steer = Keyframe_decode.walk ~where args ~wild path in
   let* goal = Goal_decode.walk_goal ~where args ~wild in
+  let* corridor = Dodge_pokemon_decode.corridor ~where args ~wild path in
   let* () = check_by_until ~where ~by ~until path in
   let* () = Route_path_decode.check_ride ~where args ~by path in
   let* () = Route_path_decode.check_steady ~where ~by path in
@@ -297,4 +298,5 @@ let walk ~where args =
     keyframe;
     keyframe_steer;
     goal;
+    corridor;
   }

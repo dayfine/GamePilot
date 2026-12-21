@@ -1,0 +1,157 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "2026-12-21 Violet corridor recording (000093.jpg -> 000246.jpg) + area-zero-station-1-to-2-scaled bearings + Station_huts homing",
+    "notes": "Starts inside Research Station 1 before its lock's panel. Backs out, aligns lone tree at normal walking pitch (horizon visible), runs 4 corridor legs with live grass/rock_trail Edge_sectors and 2s Visual_stall fail-fast, homing on Station_huts into Station 2's arrival cutscene."
+  },
+  "checkpoint": {
+    "id": "20.06-area-zero-station-1-to-station-2",
+    "title": "Area Zero: Research Station 1 to Research Station 2 cutscene",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind (5.0 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, -1.0, 0.0, 0.0, 5000]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s: L once then a 9 s wait before ensure_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside Research Station 1 once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "Align the lone tree's trunk right of screen middle at normal walking pitch (horizon kept visible).",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 40,
+          "match": "ncc",
+          "min_score": 0.3
+        }
+      },
+      {
+        "id": "leg1_past_slab",
+        "kind": "walk",
+        "why": "Leg 1 (12 s): step slightly right (1.2 s) past Nemona off Station 1's paving, run 7.3 s straight past the slanted rock slab on the left, then curve -450 ms left (~-40 deg) clear of the back cliff wall onto the upper grass shelf.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.35, 0.94, 0.0, 0.0, 1200],
+            [0.0, 1.0, 0.0, 0.0, 7300],
+            [0.0, 1.0, -1.0, 0.0, 450],
+            [0.0, 1.0, 0.0, 0.0, 3050]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "corridor": "grass"
+        }
+      },
+      {
+        "id": "leg2_across_plateau",
+        "kind": "walk",
+        "why": "Leg 2 (16 s): bear -240 ms left (~-28 deg, to ~-70 deg total) to clear the rock slab on the right without hitting the canyon rim on the left, running across the green plateau toward the big-tree gap.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 240],
+            [0.0, 1.0, 0.0, 0.0, 15760]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "corridor": "grass"
+        }
+      },
+      {
+        "id": "leg3_down_rocky_ramp",
+        "kind": "walk",
+        "why": "Leg 3 (20 s): bear -100 ms left (bisecting 0 ms right rock face and -200 ms left cliff drop) for 20 s through the big-tree gap and down the rocky ramp onto Station 2's apron (no second left turn that drifts toward the far-left cliff).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, -1.0, 0.0, 100],
+            [0.0, 1.0, 0.0, 0.0, 19900]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "corridor": "grass"
+        }
+      },
+      {
+        "id": "station_2_scene",
+        "kind": "walk",
+        "why": "Leg 4 (28 s + dialog_race): across the flat green lawn visually homing onto Research Station 2's three white huts until Station 2's arrival cutscene dialog triggers.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [0.0, 1.0, 0.0, 0.0, 28000]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true,
+          "corridor": "grass",
+          "follow": {
+            "template": "area-zero-station-huts.png",
+            "area": {
+              "x": 0,
+              "y": 0,
+              "w": 1920,
+              "h": 565
+            },
+            "target_x": 960,
+            "tolerance_px": 60,
+            "match": "ncc",
+            "min_score": 0.72
+          },
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0.0, 1.0]
+        }
+      },
+      {
+        "id": "scene_over",
+        "kind": "mash_until_overworld",
+        "why": "Clear Research Station 2's arrival cutscene back to the overworld facing Station 2's door.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

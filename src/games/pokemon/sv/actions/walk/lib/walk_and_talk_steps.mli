@@ -125,6 +125,9 @@ type game_steps = {
     ?started:(float -> unit) ->
     ?follow:Camera_aim.landmark ->
     ?keyframe:Sv_rules.Keyframe_gate.t ->
+    ?corridor:Sv_rules.Walk_args.corridor_surface ->
+    ?stalled:int option ref ->
+    ?far_band:Sv_readers.Gray_pgm.t option ref ->
     ground:bool ->
     Wire.command list ->
     stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
@@ -250,6 +253,8 @@ val dodge_sticks_steps :
   game_steps ->
   ?follow:Camera_aim.landmark ->
   ?keyframe:Sv_rules.Keyframe_gate.t ->
+  ?corridor:Sv_rules.Walk_args.corridor_surface ->
+  ?stalled:int option ref ->
   ?ground:bool ->
   name:string ->
   by:Sv_rules.Walk_args.travel ->

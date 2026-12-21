@@ -139,7 +139,8 @@ let fake_console ?fade_at_ms ?flicker_at_ms ~load_ms () =
       race = (fun cs ~stop -> play ~stop cs);
       race_battle = (fun cs ~stop:_ -> play ~stop:(fun _ -> false) cs);
       race_meadow =
-        (fun ?started:_ ?follow:_ ?keyframe:_ ~ground:_ _ ~stop:_ ->
+        (fun ?started:_ ?follow:_ ?keyframe:_ ?corridor:_ ?stalled:_
+             ?far_band:_ ~ground:_ _ ~stop:_ ->
           assert_failure "unexpected race_meadow");
       on_land = (fun ~map:_ _ -> None);
       race_corridor =

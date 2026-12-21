@@ -18,6 +18,7 @@ val probes :
 
 val make :
   ?terastallize:bool ->
+  ?terastallize_every_turn:bool ->
   ?confirm_intro:bool ->
   ?double:bool ->
   ?turn:Double_turn.t ->

@@ -16,6 +16,7 @@ val play :
   ?arrive_x_px:int ->
   ?keyframe:Sv_rules.Keyframe_gate.t ->
   ?steer:Sv_rules.Keyframe_steer.t ->
+  ?corridor:Sv_rules.Walk_args.corridor_surface ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
 (** The moves back to back as recorded (the fork's timed sequence under one

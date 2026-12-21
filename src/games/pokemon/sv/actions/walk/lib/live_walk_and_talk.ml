@@ -162,34 +162,52 @@ let landmark_watch ~picture (landmark : Camera_aim.landmark) =
    runs out its sticks and fails [keyframe_not_reached]. *)
 let keyframe_watch gate = Result.to_option (Keyframe_watch.watch gate)
 
-let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ~ground cs
-    ~stop =
+let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ?corridor
+    ?stalled ?far_band ~ground cs ~stop =
   let watch = Option.bind follow (landmark_watch ~picture) in
   let keyframes = Option.bind keyframe keyframe_watch in
+  let corridor_st = Option.map (fun _ -> Live_corridor.create ()) corridor in
   let seen m =
     match watch with
     | Some (w : Switch.Landmark_aim.watch) -> w.read m
     | None -> []
   in
-  let stop m =
-    stop (raced_frame m)
+  let stop (m : Effects.measurements) =
+    let rf = raced_frame m in
+    (if rf.screen.overworld then
+       match far_band with
+       | Some cell ->
+           Option.iter (fun fb -> cell := Some fb) (Sv_readers.Far_band.read m)
+       | None -> ());
+    ignore (corridor_st, stalled);
+    stop rf
       {
         (* The herd reader alone. Meadow_pale_pokemon is left out until it
            passes a friends-only leg: replayed on run 99.30's first leg it saw
            flowers, the station's paving and the friends' clothes in 76 of
            135 frames, and the walk would have turned on 53. *)
-        Dodge_sticks.pokemon = Overworld_pokemon.sightings m;
+        Dodge_sticks.pokemon =
+          (match corridor with
+          | Some Sv_rules.Walk_args.Cave_stone ->
+              Overworld_pokemon.sightings m @ Overworld_pokemon.cave_sightings m
+          | _ -> Overworld_pokemon.sightings m);
         landmark = seen m;
         ground =
           (if ground then Some (Sv_readers.Ground_ahead.read m) else None);
         marks = Sv_readers.Alert_mark.marks m;
         curious = Sv_readers.Curious_mark.marks m;
-        rocks = [];
+        rocks =
+          Option.fold ~none:[]
+            ~some:(fun s -> Live_corridor.read_rocks s m)
+            corridor;
         keyframe =
           Option.bind keyframes (fun (k : Keyframe_watch.watch) -> k.read m);
       }
   in
   let lanes = if ground then Sv_readers.Ground_ahead.probes ~picture else [] in
+  let corridor_ps =
+    Option.fold ~none:[] ~some:(Live_corridor.probes ~picture) corridor
+  in
   let followed = match watch with Some w -> w.probes | None -> [] in
   let followed =
     match keyframes with Some k -> followed @ k.probes | None -> followed
@@ -199,7 +217,7 @@ let race_meadow_live ~picture ?(started = ignore) ?follow ?keyframe ~ground cs
     @ Overworld_pokemon.probes ~picture
     @ Sv_readers.Alert_mark.probes ~picture
     @ Sv_readers.Curious_mark.probes ~picture
-    @ followed @ lanes)
+    @ followed @ lanes @ corridor_ps)
     (fun () ->
       started (Effects.now ());
       stopped (Effects.race cs ~stop))

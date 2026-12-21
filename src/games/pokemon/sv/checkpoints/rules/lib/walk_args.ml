@@ -57,6 +57,8 @@ type until =
 type wild = Fight of int option | Flee | Flee_and_go | Abort
 type stay_centred = { max_ratio : float }
 
+type corridor_surface = Grass | Rock_trail | Cave_stone
+
 type t = {
   by : travel;
   recenter : bool;
@@ -74,6 +76,7 @@ type t = {
   keyframe : Keyframe_gate.t option;
   keyframe_steer : Keyframe_steer.t option;
   goal : Goal_route.t option;
+  corridor : corridor_surface option;
 }
 
 let default =
@@ -94,6 +97,7 @@ let default =
     keyframe = None;
     keyframe_steer = None;
     goal = None;
+    corridor = None;
   }
 
 let travel_name = function
@@ -232,6 +236,7 @@ let to_string
       keyframe;
       keyframe_steer;
       goal;
+      corridor = _;
     } =
   String.concat " "
     (("walk" :: travel_words by)

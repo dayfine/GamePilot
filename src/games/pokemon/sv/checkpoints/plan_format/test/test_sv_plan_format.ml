@@ -192,6 +192,12 @@ type goal = Sv_rules.Goal_route.t = {
 }
 [@@deriving show]
 
+type corridor_surface = Sv_rules.Walk_args.corridor_surface =
+  | Grass
+  | Rock_trail
+  | Cave_stone
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
@@ -209,6 +215,7 @@ type walk = Sv_rules.Walk_args.t = {
   keyframe : keyframe_gate option;
   keyframe_steer : keyframe_steer option;
   goal : goal option;
+  corridor : corridor_surface option;
 }
 [@@deriving test_matcher, show]
 
@@ -368,6 +375,7 @@ type dialog = Sv_rules.Action.dialog =
       button : button;
       b_after_a : bool;
       stop_on_overworld : bool;
+      limit_ms : int;
     }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { answers : int list; settle_ms : int; limit_ms : int }
@@ -383,6 +391,7 @@ type battle = Sv_rules.Action.battle =
       heal : heal_rule list;
       partner_heal : heal_rule list;
       terastallize : bool;
+      terastallize_every_turn : bool;
       confirm_intro : bool;
       end_on_dialog : bool;
       event_timeout_s : int;
@@ -535,7 +544,8 @@ let nemona_walk _ =
              ~lanes:(equal_to ~printer:string_of_bool false)
              ~rim:(equal_to ~printer:string_of_float 0.)
              ~no_dialog:(equal_to ~printer:string_of_bool false)
-             ~keyframe:is_none ~keyframe_steer:is_none ~goal:is_none)))
+             ~keyframe:is_none ~keyframe_steer:is_none ~goal:is_none
+             ~corridor:is_none)))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -1653,22 +1663,42 @@ let decode_cases =
     >:: decodes_to "mash_until_overworld" {|{}|}
           (Dialog
              (Mash_until_overworld
-                { button = A; b_after_a = false; stop_on_overworld = false }));
+                {
+                  button = A;
+                  b_after_a = false;
+                  stop_on_overworld = false;
+                  limit_ms = 360_000;
+                }));
     "the mash: B only"
     >:: decodes_to "mash_until_overworld" {|{"button": "B"}|}
           (Dialog
              (Mash_until_overworld
-                { button = B; b_after_a = false; stop_on_overworld = false }));
+                {
+                  button = B;
+                  b_after_a = false;
+                  stop_on_overworld = false;
+                  limit_ms = 360_000;
+                }));
     "the mash: B after A"
     >:: decodes_to "mash_until_overworld" {|{"b_after_a": true}|}
           (Dialog
              (Mash_until_overworld
-                { button = A; b_after_a = true; stop_on_overworld = false }));
+                {
+                  button = A;
+                  b_after_a = true;
+                  stop_on_overworld = false;
+                  limit_ms = 360_000;
+                }));
     "the mash: stop_on_overworld"
     >:: decodes_to "mash_until_overworld" {|{"stop_on_overworld": true}|}
           (Dialog
              (Mash_until_overworld
-                { button = A; b_after_a = false; stop_on_overworld = true }));
+                {
+                  button = A;
+                  b_after_a = false;
+                  stop_on_overworld = true;
+                  limit_ms = 360_000;
+                }));
     "the mash: invalid stop_on_overworld refused"
     >:: refused "mash_until_overworld" {|{"stop_on_overworld": "yes"}|}
           "stop_on_overworld is not true or false.";
@@ -1689,6 +1719,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1713,6 +1744,7 @@ let decode_cases =
                     ];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1728,6 +1760,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = true;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1753,6 +1786,7 @@ let decode_cases =
                     ];
                   partner_heal = [];
                   terastallize = true;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1768,6 +1802,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = true;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1783,6 +1818,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 600;
@@ -1799,6 +1835,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = true;
                   end_on_dialog = true;
                   event_timeout_s = 240;
@@ -1814,6 +1851,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = true;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1829,6 +1867,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1845,6 +1884,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1870,6 +1910,7 @@ let decode_cases =
                       };
                     ];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1922,12 +1963,39 @@ let decode_cases =
                     ];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
                   double = false;
                   moves = [ 0; 2; 3; 1 ];
                   partner_moves = None;
+                }));
+    "trainer_battle terastallize_every_turn enables terastallize"
+    >:: decodes_to "trainer_battle" {|{"terastallize_every_turn": true}|}
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal = [];
+                  terastallize = true;
+                  terastallize_every_turn = true;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
+    "the mash: limit_s"
+    >:: decodes_to "mash_until_overworld" {|{"limit_s": 960}|}
+          (Dialog
+             (Mash_until_overworld
+                {
+                  button = A;
+                  b_after_a = false;
+                  stop_on_overworld = false;
+                  limit_ms = 960_000;
                 }));
     "trainer_battle heal rules with HP limits"
     >:: decodes_to "trainer_battle"
@@ -1955,6 +2023,7 @@ let decode_cases =
                     ];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -2128,7 +2197,12 @@ let catch_tutorial_plan _ =
             Own
               (Dialog
                  (Mash_until_overworld
-                    { button = A; b_after_a = true; stop_on_overworld = false }));
+                    {
+                      button = A;
+                      b_after_a = true;
+                      stop_on_overworld = false;
+                      limit_ms = 360_000;
+                    }));
             Own (Menu Ensure_overworld);
           ]))
 

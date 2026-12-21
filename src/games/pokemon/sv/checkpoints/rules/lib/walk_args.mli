@@ -196,6 +196,9 @@ type stay_centred = { max_ratio : float }
     half widths from a corridor's centre line ({!Sv_readers.Minimap_corridor}).
 *)
 
+(** Walkable Area Zero floor palette for corridor edge steering. *)
+type corridor_surface = Grass | Rock_trail | Cave_stone
+
 type t = {
   by : travel;  (** How the whole walk travels. *)
   recenter : bool;
@@ -253,6 +256,11 @@ type t = {
           heads for a point on the area's plane on its own integrated place,
           dodging, its place fixed from landmarks after a fled battle
           ({!Goal_route}). GamePilot's own. *)
+  corridor : corridor_surface option;
+      (** A plan's ["corridor"] (["grass"], ["rock_trail"], ["cave_stone"]) on
+          timed sticks with ["wild": "flee_and_go"]: subscribes live surface
+          edge sectors to steer away from walls/drops and visual stall
+          detection. GamePilot's own. Default [None]. *)
 }
 (** A walk event's args. *)
 

@@ -39,6 +39,7 @@ val dismount :
     main menu. *)
 
 val mash_until_overworld :
+  ?limit_ms:int ->
   game_steps ->
   name:string ->
   button:Sv_rules.Action.button ->

@@ -321,3 +321,13 @@
   gamepilot.engine_run
   gamepilot.sv_rules
   gamepilot.sv_walk))
+
+(test
+ (name test_visual_stall)
+ (modules test_visual_stall)
+ (libraries ounit2 gamepilot.wire gamepilot.effects gamepilot.sv_walk))
+
+(test
+ (name test_corridor_edges)
+ (modules test_corridor_edges)
+ (libraries ounit2 gamepilot.sv_readers gamepilot.sv_walk))

@@ -229,11 +229,12 @@ let rec read_double_choice ?(again = true) ~log ~turn slot =
       Double_turn.acted turn ~menu_followed:false;
       B.Chosen
 
-let confirm_move ~log ~double ~turn ~terastallize ~terastallized slot =
-  if terastallize && not !terastallized then (
+let confirm_move ~log ~double ~turn ~terastallize ~terastallize_every_turn
+    ~terastallized slot =
+  if terastallize && (terastallize_every_turn || not !terastallized) then (
     log "SV battle: Terastallizing active Pokemon";
     press ~cooldown_ms:settle_ms Wire.R;
-    terastallized := true);
+    if not terastallize_every_turn then terastallized := true);
   (* The double battle's move menu slides in over the court and drops an A
      pressed while it moves. *)
   if double then wait_ms settle_ms;
@@ -244,9 +245,11 @@ let confirm_move ~log ~double ~turn ~terastallize ~terastallized slot =
   else if confirm_target () then read_double_choice ~log ~turn slot
   else refused ~log ~why:"its move menu stayed up" slot
 
-let pick_move_slot ~log ~double ~turn ~terastallize ~terastallized slot =
+let pick_move_slot ~log ~double ~turn ~terastallize ~terastallize_every_turn
+    ~terastallized slot =
   if step_cursor ~read:move_menu ~max_steps:4 slot then
-    confirm_move ~log ~double ~turn ~terastallize ~terastallized slot
+    confirm_move ~log ~double ~turn ~terastallize ~terastallize_every_turn
+      ~terastallized slot
   else (
     log (Printf.sprintf "SV battle: move slot %d unavailable" slot);
     back_to_battle_menu ();
@@ -263,10 +266,11 @@ let open_move_menu () =
       press ~cooldown_ms:settle_ms Wire.A;
       Option.is_some (wait_until ~timeout_ms:move_open_timeout_ms move_menu)
 
-let use_move ~log ~double ~turn ~terastallize ~terastallized ~slot ~target:_
-    ~expect:_ =
+let use_move ~log ~double ~turn ~terastallize ~terastallize_every_turn
+    ~terastallized ~slot ~target:_ ~expect:_ =
   if open_move_menu () then
-    pick_move_slot ~log ~double ~turn ~terastallize ~terastallized slot
+    pick_move_slot ~log ~double ~turn ~terastallize ~terastallize_every_turn
+      ~terastallized slot
   else B.Not_done "SV move menu did not open"
 
 let active_hp_low () =
@@ -281,14 +285,17 @@ let answer_use_next yes =
     press ~cooldown_ms:dialog_cooldown_ms Wire.A)
   else press ~cooldown_ms:dialog_cooldown_ms Wire.B
 
-let make ?(terastallize = false) ?(confirm_intro = false) ?(double = false)
-    ?(turn = Double_turn.create ()) ?(end_on_dialog = false) ?(wild = false)
-    ~picture ~log () : unit B.game_steps =
+let make ?(terastallize = false) ?(terastallize_every_turn = false)
+    ?(confirm_intro = false) ?(double = false) ?(turn = Double_turn.create ())
+    ?(end_on_dialog = false) ?(wild = false) ~picture ~log () :
+    unit B.game_steps =
   let seen_battle = ref false in
   let terastallized = ref false in
   {
     next_event = next_event ~seen_battle ~confirm_intro ~end_on_dialog ~wild;
-    use_move = use_move ~log ~double ~turn ~terastallize ~terastallized;
+    use_move =
+      use_move ~log ~double ~turn ~terastallize ~terastallize_every_turn
+        ~terastallized;
     switch_to = (fun ~slot:_ -> false);
     send_in = Battle_send_in.send_in ~log ~double;
     run = (fun () -> ());
