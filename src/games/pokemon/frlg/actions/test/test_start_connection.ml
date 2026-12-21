@@ -53,7 +53,7 @@ let text = function
   | Fly t -> "fly " ^ t.name
   | Sail d -> "sail " ^ d
 
-let rec connect here target made acc =
+let rec connect_from ~walks here target made acc =
   if made > C.max_moves then String.concat ", " (List.rev ("too many" :: acc))
   else
     let where : C.where = { at = here; outdoors = not (indoors here.at_map) } in
@@ -61,9 +61,11 @@ let rec connect here target made acc =
     | Error e -> String.concat ", " (List.rev (e :: acc))
     | Ok (Walk_to g as m) when g = target ->
         String.concat ", " (List.rev (text m :: acc))
-    | Ok m -> connect (after here m) target (made + 1) (text m :: acc)
+    | Ok m ->
+        connect_from ~walks (after here m) target (made + 1) (text m :: acc)
 
-let route here target = connect here target 0 []
+let connect_with ~walks here target = connect_from ~walks here target 0 []
+let route here target = connect_with ~walks here target
 let region map = Option.value ~default:"none" (C.region_of table map)
 let case name input expectation = { Table_test.name; input; expectation }
 
@@ -96,6 +98,17 @@ let () =
          Island's"
         (fun () -> route (at "SevenIsland" 5 5) (start "FiveIsland" 18 7))
         "fly SixIsland, walk SixIsland_Harbor, sail FourIsland, out, fly \
+         FiveIsland, walk FiveIsland";
+      case "a Celadon save to a Five Island start: the Seagallop, then Fly"
+        (fun () -> route (at "CeladonCity" 39 21) (start "FiveIsland" 8 10))
+        "fly VermilionCity, walk VermilionCity, sail FourIsland, out, fly \
+         FiveIsland, walk FiveIsland";
+      case "a walk grid joining Celadon to Vermilion still Flies between towns"
+        (fun () ->
+          connect_with
+            ~walks:(fun _ _ -> true)
+            (at "CeladonCity" 39 21) (start "FiveIsland" 8 10))
+        "fly VermilionCity, walk VermilionCity, sail FourIsland, out, fly \
          FiveIsland, walk FiveIsland";
       case "a save on Navel Rock is not connected"
         (fun () ->

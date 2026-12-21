@@ -50,12 +50,14 @@ let first_hit ~roaming timing model calibrations ~exclude_targets
 
 let find ?(calibrations = Rng_timings.no_calibrations)
     ?(timing = Rng_timings.gift) ?(exclude_targets = []) ?advance_parity
-    ?(roaming = false) model ~delays ~seeds ~tid_xor_sid ~min_advance
-    ~max_advance =
+    ?(roaming = false) ?(min_delay_ms = 0) model ~delays ~seeds ~tid_xor_sid
+    ~min_advance ~max_advance =
   let row i =
-    first_hit ~roaming timing model calibrations ~exclude_targets
-      ~advance_parity ~tid_xor_sid ~max_advance ~table_delay_ms:delays.(i)
-      ~seed:seeds.(i) ~min_advance
+    if delays.(i) < min_delay_ms then None
+    else
+      first_hit ~roaming timing model calibrations ~exclude_targets
+        ~advance_parity ~tid_xor_sid ~max_advance ~table_delay_ms:delays.(i)
+        ~seed:seeds.(i) ~min_advance
   in
   let rows = min (Array.length delays) (Array.length seeds) in
   List.fold_left

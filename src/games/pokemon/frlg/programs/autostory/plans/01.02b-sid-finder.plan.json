@@ -1,0 +1,60 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "before_pokemon"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "With --options sid_finder=true (Switch): the game 01.01 and 01.02 saved, started again as a NEW GAME over that save so FAST text carries over (the SID Finder's blind presses need it), up to the player's keyboard and the name typed (--options player_name), then the SID Finder. Its end save overwrites the first file. Without the option no event runs.",
+    "postconditions": {
+      "position": {
+        "map": "PalletTown_PlayersHouse_2F",
+        "tiles": [
+          [6, 6]
+        ],
+        "facing": "north"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "01.02b-sid-finder",
+    "title": "SID Finder: a new game over the first save, its IDs timed",
+    "start": {
+      "map": "PalletTown_PlayersHouse_2F",
+      "tiles": [
+        [6, 6]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "new_game_over_save",
+        "kind": "game_action",
+        "action": "new_game_over_save",
+        "args": {},
+        "skip_if": ["option:sid_finder!=true"],
+        "why": "soft reset to the load menu, NEW GAME (its options kept: pokefirered NewGameInitData leaves them), the intro up to the player's keyboard, --options player_name typed (empty without it) and OK not pressed (the fork's stop for SID Helper)"
+      },
+      {
+        "id": "sid_finder",
+        "kind": "game_action",
+        "action": "sid_finder",
+        "args": {
+          "target_advances": 3001,
+          "candidates": 5,
+          "record_ids": true
+        },
+        "skip_if": ["option:sid_finder!=true"],
+        "declared_after": {
+          "map": "PalletTown_PlayersHouse_2F",
+          "tiles": [
+            [6, 6]
+          ],
+          "facing": "north"
+        },
+        "why": "PokemonFRLG_SidHelper.cpp: OK and the intro's last A timed so the IDs are drawn at target_advances, the TID read off the Trainer Card and kept with the target's SID as this console's ids in trainer_ids.json, for 01.05b's Starter RNG"
+      }
+    ]
+  }
+}

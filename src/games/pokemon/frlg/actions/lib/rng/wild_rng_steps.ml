@@ -62,10 +62,10 @@ let blind_presses t = title_presses t @ sweet_scent_presses t
 
 (* The fork's Safari Zone targets: the gate's dialog and the walk, then
    Sweet Scent from the Safari Start menu. *)
-let safari_presses area t =
-  let safari_route_ms = Frlg_rng.Safari_zone_route.route_ms area in
+let safari_presses route t =
+  let safari_route_ms = Safari_zone_presses.duration_ms route in
   title_presses t
-  @ Safari_zone_presses.presses area
+  @ Safari_zone_presses.presses route
   @ sweet_scent_presses ~safari_route_ms t
 
 (* The fork's registered rod use: the wait, the rod cast (Minus on the
@@ -90,7 +90,7 @@ let fishing_rng_wait_ms ~reset =
 let blind_presses_for (m : Wild_rng_plan.encounter_method) t =
   match m with
   | Grass | Surf -> blind_presses t
-  | Safari area -> safari_presses area t
+  | Safari route -> safari_presses route t
   | Good_rod | Super_rod -> super_rod_presses t
 
 let battle_shows () =

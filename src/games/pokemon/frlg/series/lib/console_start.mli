@@ -1,0 +1,25 @@
+(** Where a run on the console (no save state) starts. In order: the end carried
+    from the checkpoint before it in this series ([carried]), the declared start
+    when its kept frame proved the place ([proven]), the end of the console's
+    last saved pass ({!Last_end}). With none the position is unknown, and the
+    start check fails rather than taking the start as holding
+    (Frlg_checkpoints.Checkpoint_run.run's [assume_start]). *)
+
+open Pokemon_engine
+
+val keep_frames :
+  carried:Pose.observed option ->
+  last_end:Pose.observed option ->
+  Pose.t option ->
+  bool
+(** Whether the known position (carried, else the last end) stands on the
+    declared start: only then is a frame read at the start kept as the start's.
+*)
+
+val position :
+  carried:Pose.observed option ->
+  proven:bool ->
+  last_end:Pose.observed option ->
+  Pose.observed option
+(** The position to start from; [None] with [proven] means the declared start,
+    and without it, unknown. *)

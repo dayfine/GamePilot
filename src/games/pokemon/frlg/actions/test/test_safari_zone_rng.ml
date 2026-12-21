@@ -1,29 +1,34 @@
-(* The Safari Zone's Wild RNG targets: the fork's gate and walk presses
-   (PokemonFRLG_BlindNavigation.cpp) add up to its walk durations (but West's,
-   whose constant counts 200 ms more than its presses: both kept), a "grass"
-   plan at a Safari Zone location decodes to its area, and its target is timed
-   past the route with Sweet Scent's last Down waiting for the rest. A miss is
-   caught by the table of the species it shows. *)
+(* The Safari Zone's Wild RNG targets: the gate's dialog adds up to the fork's
+   20000 ms, each area's walk is planned on PokemonSimulation's Safari maps
+   (legs, holds, and grass crossed only at the end), a "grass" plan at a Safari
+   Zone location decodes to its area with that walk, and its target is timed
+   past the route with Sweet Scent's last Down waiting for the rest. A
+   miss is caught by the table of the species it shows. *)
 
 open Frlg_actions
 module Route = Frlg_rng.Safari_zone_route
 module T = Frlg_rng.Rng_timings
+module P = Safari_zone_presses
 
 let case name input expectation = { Table_test.name; input; expectation }
 
 let obj json =
   Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
 
-let durations () =
-  let walk a =
-    Printf.sprintf "%s %d=%d" (Route.name a)
-      (Safari_zone_presses.duration_ms (Safari_zone_presses.walk a))
-      (Route.walk_ms a)
-  in
-  Printf.sprintf "entrance %d=%d; %s"
-    (Safari_zone_presses.duration_ms Safari_zone_presses.entrance)
-    Route.entrance_ms
-    (String.concat "; " (List.map walk Route.all))
+let sum steps = List.fold_left (fun ms (s : P.step) -> ms + s.ms) 0 steps
+let entrance () = Printf.sprintf "%d=%d" (sum P.entrance) Route.entrance_ms
+
+(* The legs of an area's walk and their time. *)
+let walk area () =
+  match P.load area with
+  | Error e -> "error: " ^ e
+  | Ok r ->
+      Printf.sprintf "%s; %d ms"
+        (String.concat ", "
+           (List.map
+              (fun (s : P.step) -> Printf.sprintf "%s %d" s.label s.ms)
+              r.walk))
+        (P.walk_ms r)
 
 let plan ?(method_ = "grass") location =
   let ball =
@@ -58,6 +63,8 @@ let timed ~route_ms ingame_delay_ms =
   | Ok t -> Printf.sprintf "ok, in-game %d" t.ingame_delay_ms
   | Error e -> "error: " ^ e
 
+let route_ms area = P.duration_ms (Result.get_ok (P.load area))
+
 let last_wait = function
   | Wire.Press { buttons = [ Wire.Down ]; cooldown_ms; _ } -> Some cooldown_ms
   | _ -> None
@@ -77,7 +84,7 @@ let north_target () =
       let wait = List.filter_map last_wait presses |> List.rev |> List.hd in
       Printf.sprintf "%s; wait %b; %d presses" tgt.encounter.species
         (wait
-        = tgt.timings.ingame_delay_ms - Route.route_ms North
+        = tgt.timings.ingame_delay_ms - route_ms North
           - T.safari_sweet_scent_fixed_duration_ms)
         (List.length presses)
 
@@ -101,16 +108,31 @@ let cases =
     case "a miss off the Safari Zone has no table"
       (miss_table ~location:"route_10" (Some "exeggcute"))
       "none";
-    case "the fork's presses add up to its durations, West's 200 ms short"
-      durations
-      "entrance 20000=20000; center 2170=2170; east 17660=17660; north \
-       18910=18910; west 32730=32930";
+    case "the gate's dialog adds up to the fork's entrance time" entrance
+      "20000=20000";
+    case "Center: west to the wall, north into the grass" (walk Center)
+      "west 2 (to wall) 1708, north 3 1307; 3015 ms";
+    case "East: along the south and east walls to area 1's grass" (walk East)
+      "north 1 433, east 16 (to wall) 5446, north 14 (to wall) 4912, east 2 \
+       2240, south 1 (to wall) 1441, east 9 (to wall) 3577, south 2 (to wall) \
+       1708, east 13 3977; 23734 ms";
+    case "North: to the pond's shore, Surf, across it to area 2's grass"
+      (walk North)
+      "north 9 (to wall) 3237, east 6 2108, north 2 (to wall) 1708, surf A \
+       1500, surf A 1500, surf A 3500, north 5 898, west 7 1504, north 1 1406, \
+       north 8 3502, north 2 700; 21563 ms";
+    case "West: to the pond's shore, Surf, west to area 3's grass" (walk West)
+      "north 9 (to wall) 3237, east 6 2108, north 2 (to wall) 1708, surf A \
+       1500, surf A 1500, surf A 3500, west 14 2435, south 1 (to wall) 1739, \
+       west 9 (to wall) 3577, north 1 773, west 2 2240, west 11 (to wall) \
+       3771, north 7 (to wall) 3043, west 5 (to wall) 2509, south 5 (to wall) \
+       2509, west 9 2909, south 2 1040; 40098 ms";
     case "grass at the Safari Zone's entrance is the center target"
       (decode (plan "safari_zone_entrance"))
-      "safari_center, route 22170 ms";
+      "safari_center, route 23015 ms";
     case "grass in area 1 is the east target"
       (decode (plan "safari_zone_area_1_east"))
-      "safari_east, route 37660 ms";
+      "safari_east, route 43734 ms";
     case "grass on Route 10 stays grass"
       (decode (plan "route_10"))
       "grass, route none ms";
@@ -119,14 +141,14 @@ let cases =
       "bad_args: wild_rng: the Safari Zone's surf target is not ported, only \
        its grass";
     case "an in-game wait shorter than the route fails"
-      (fun () -> timed ~route_ms:(Route.route_ms West) 30000)
+      (fun () -> timed ~route_ms:(route_ms West) 30000)
       "error: The in-game delay is too short for the Safari Zone Sweet Scent \
        presses.";
     case "an in-game wait past the route and the presses is kept (rounded)"
-      (fun () -> timed ~route_ms:(Route.route_ms Center) 40000)
+      (fun () -> timed ~route_ms:(route_ms Center) 40000)
       "ok, in-game 39991";
     case "the North target's last wait is what the route leaves" north_target
-      "chansey; wait true; 33 presses";
+      "chansey; wait true; 39 presses";
   ]
 
 let () = Table_test.run "safari_zone_rng" cases

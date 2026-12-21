@@ -1,5 +1,6 @@
 (* Oak's Lab starter selection: walks to the chosen ball or picks it and steps
-   south off row 5 past the rival. Source: pokefirered
+   south off row 5 past the rival; after Gift RNG took the ball, only the step
+   south. Source: pokefirered
    data/maps/PalletTown_ProfessorOaksLab/map.json (Bulbasaur 8,4; Squirtle 9,4;
    Charmander 10,4). *)
 
@@ -42,7 +43,7 @@ let bad_args msg = Error (Failure.cause ~repeats:true "bad_args" msg)
 let decode_step args =
   let where = "choose_starter: " in
   match Json_field.string ~where "step" args with
-  | Ok (("approach" | "pick") as s) -> Ok s
+  | Ok (("approach" | "pick" | "clear") as s) -> Ok s
   | Ok other -> bad_args (Printf.sprintf "%sunknown step %S" where other)
   | Error msg -> bad_args msg
 
@@ -69,4 +70,7 @@ let run (t : Checkpoint_state.t) _event args =
       match step with
       | "approach" -> Checkpoint_walks.walk_to t (ball_grid starter)
       | "pick" -> pick t starter
+      | "clear" ->
+          t.at <- Some (ball_observed starter);
+          step_south_clear t
       | _ -> bad_args "choose_starter: unsupported step")
