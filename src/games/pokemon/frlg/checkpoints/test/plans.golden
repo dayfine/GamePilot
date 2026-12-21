@@ -2183,6 +2183,54 @@ retries 0
 postconditions:
 item super-rod at least 1
 no repeat
+== dex_collection/plans/120-dragon-scale.plan.json
+frlg 120-dragon-scale from anywhere outdoors: 9 game_action, 8 route
+ferry.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+ferry.off_aide_row: [run] route to VermilionCity (15, 8) south
+ferry.east_on_row_8: [run] route to VermilionCity (24, 8) east
+ferry.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+ferry.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+to_surf_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
+surf_channel: [surf] game_action {"direction":"east"} => SixIsland_WaterPath (13, 55) east
+above_dragon_scale: [run] route to SixIsland_WaterPath (17, 86) south fighting trainers
+dragon_scale: [pick_up_item] game_action {"item":"dragon-scale"}
+fly_sixisland: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
+to_harbor: [run] route to SixIsland_Harbor (8, 5) south
+sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+below_aide_row: [run] route to VermilionCity (15, 8) north
+to_center_outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+item dragon-scale gained 1
+no repeat
+== dex_collection/plans/122-up-grade.plan.json
+frlg 122-up-grade from anywhere outdoors: 9 game_action, 9 route, 1 legs
+ferry.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+ferry.off_aide_row: [run] route to VermilionCity (15, 8) south
+ferry.east_on_row_8: [run] route to VermilionCity (24, 8) east
+ferry.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+ferry.sail_out: [ferry] game_action {"to":"FiveIsland"} => FiveIsland_Harbor (8, 5) south
+lead_blastoise: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+max_repel: [use_item] game_action {"item":"max-repel","if_held":true} skip_if bag_has_item:super-repel:1
+super_repel: [use_item] game_action {"item":"super-repel","if_held":true}
+below_warehouse_door: [run] route to FiveIsland_Meadow (12, 22) north fighting trainers
+into_warehouse: [run] route to FiveIsland_RocketWarehouse (24, 24) north
+to_west_room: [taps] legs north 2, west 6, east 3 => FiveIsland_RocketWarehouse (5, 6) east
+below_up_grade: [run] route to FiveIsland_RocketWarehouse (4, 6) north
+up_grade: [pick_up_item] game_action {"item":"up-grade"}
+escape_rope: [use_item] game_action {"item":"escape-rope"} => FiveIsland_Meadow (12, 22)
+fly_fiveisland: [fly] game_action {"town":"FiveIsland"} => FiveIsland (18, 7) south
+to_harbor: [run] route to FiveIsland_Harbor (8, 5) south
+sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+below_aide_row: [run] route to VermilionCity (15, 8) north
+to_center_outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+item up-grade gained 1
+no repeat
 == dex_collection/plans/13-meowth.plan.json
 frlg 13-meowth from anywhere outdoors: 6 game_action, 4 route, 1 heal
 meowth.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
