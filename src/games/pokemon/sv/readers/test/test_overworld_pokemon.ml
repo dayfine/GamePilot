@@ -127,7 +127,58 @@ let nearest_first _ =
 let no_probe _ =
   assert_that
     (List.length (Overworld_pokemon.sightings (measurements [])))
+    (equal_to ~printer:string_of_int 0);
+  assert_that
+    (List.length (Overworld_pokemon.cave_sightings (measurements [])))
     (equal_to ~printer:string_of_int 0)
+
+let cave_probes_and_sightings _ =
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let probes = Overworld_pokemon.cave_probes ~picture in
+  assert_that (List.length probes) (equal_to ~printer:string_of_int 1);
+  let cave_id = (List.hd probes).id in
+  let blob : Wire.Blob_find.blob =
+    {
+      x = 400.;
+      y = 500.;
+      w = 80.;
+      h = 90.;
+      fill = 0.7;
+      filter = 0;
+      stray = Some 0.;
+      score = None;
+      overlap = None;
+      ground = Some 0.5;
+    }
+  in
+  let got =
+    Overworld_pokemon.cave_sightings
+      (measurements [ (cave_id, Wire.Find { blobs = [ blob ] }) ])
+  in
+  assert_that (List.length got) (equal_to ~printer:string_of_int 1)
+
+let cave_frames = fixture "cave-pokemon"
+let cave_shifted = fixture "cave-pokemon.shifted"
+
+let cave_expected =
+  [
+    ("chansey-cave", true);
+    ("none-cave-tunnel", false);
+    ("none-cave-path", false);
+    ("none-grass-overworld", false);
+  ]
+
+let cave_frame_case (path, probes) =
+  path >:: fun _ ->
+  let want = List.assoc (frame_name path) cave_expected in
+  let got = Overworld_pokemon.cave_sightings (measurements probes) <> [] in
+  assert_that got (equal_to ~printer:string_of_bool want)
+
+let every_cave_frame_expected _ =
+  let every = List.length cave_expected in
+  assert_that (List.length cave_frames) (equal_to ~printer:string_of_int every);
+  assert_that (List.length cave_shifted)
+    (equal_to ~printer:string_of_int (shifts * every))
 
 let () =
   run_test_tt_main
@@ -136,6 +187,10 @@ let () =
            "every frame has an expectation" >:: every_frame_expected;
            "frames" >::: List.map frame_case frames;
            "shifted frames" >::: List.map frame_case shifted;
+           "every cave frame has an expectation" >:: every_cave_frame_expected;
+           "cave frames" >::: List.map cave_frame_case cave_frames;
+           "cave shifted frames" >::: List.map cave_frame_case cave_shifted;
            "the herd is listed nearest first" >:: nearest_first;
            "no probe, no sighting" >:: no_probe;
+           "cave probes and sightings" >:: cave_probes_and_sightings;
          ])

@@ -97,3 +97,43 @@ let sightings m =
   Switch.Find_probe.read m probe_id
   |> List.filter is_pokemon |> List.map sighting_of
   |> List.sort (fun a b -> compare (b.y +. b.h) (a.y +. a.h))
+
+let cave_probe_id = "sv.cave_pokemon"
+let warm = Switch.Find_probe.filter { min = 0xff0b325f; max = 0xff20ffff }
+let pink_hi = Switch.Find_probe.filter { min = 0xffa41c8c; max = 0xffb355dc }
+let pink_lo = Switch.Find_probe.filter { min = 0xff001c8c; max = 0xff0655dc }
+let venomoth = Switch.Find_probe.filter { min = 0xff722a73; max = 0xff94beff }
+let cave_stone = Switch.Find_probe.filter { min = 0xff5e5037; max = 0xff6effb4 }
+let cave_min_side = 14.
+let cave_min_area = 300.
+let player_left = 820.
+let player_right = 1100.
+let player_top = 450.
+let player_bottom = 960.
+
+let on_player (b : Wire.Blob_find.blob) =
+  let cx = b.x +. (b.w *. half) and cy = b.y +. (b.h *. half) in
+  cx >= player_left && cx <= player_right && cy >= player_top
+  && cy <= player_bottom
+
+let is_cave_pokemon (b : Wire.Blob_find.blob) =
+  b.h > 0.
+  && b.w /. b.h < max_aspect
+  && b.fill *. b.w *. b.h >= cave_min_area
+  && (not (on_player b))
+  && Option.fold ~none:false ~some:(fun g -> g >= min_grass) b.ground
+  && on_ground b
+
+let cave_probes ~picture =
+  Switch.Find_probe.probe ~picture ~id:cave_probe_id whole_frame
+    (Wire.Blob_find.params ~hsv:true
+       ~min_size:(cave_min_side, cave_min_side)
+       ~ground:([ cave_stone ], ring_px)
+       ~filters:[ warm; pink_hi; pink_lo; venomoth ]
+       ~min_area ())
+
+let cave_sightings m =
+  Switch.Find_probe.read m cave_probe_id
+  |> List.filter is_cave_pokemon
+  |> List.map sighting_of
+  |> List.sort (fun a b -> compare (b.y +. b.h) (a.y +. a.h))
