@@ -44,7 +44,6 @@ let all =
       gift Starter_ball "bulbasaur" oaks_lab;
       gift Starter_ball "squirtle" oaks_lab;
       gift Starter_ball "charmander" oaks_lab;
-      gift Egg_gentleman "togepi" "Five Island's Water Labyrinth";
     ]
 
 let ids = List.map (fun t -> t.species) all
@@ -74,8 +73,6 @@ let how_text = function
   | Dialog Eevee_ball -> "take the Poke Ball"
   | Dialog Lapras_gift -> "from the Silph employee"
   | Dialog Starter_ball -> "its ball on Oak's table, from south of it"
-  | Dialog Egg_gentleman ->
-      "an egg from the gentleman, the lead at friendship 255"
 
 let describe t = Printf.sprintf "%s (%s, %s)" t.species t.place (how_text t.how)
 let of_species = Target_option.resolve ~ids ~find

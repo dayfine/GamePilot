@@ -30,9 +30,8 @@ type t = {
 val all : t list
 (** The Game Corner prizes in {!Game_corner.fire_red_prizes}' order and rows
     (Abra, Clefairy, Dratini, Scyther, Porygon), with their prices, then
-    Hitmonchan, Hitmonlee, Omanyte, Kabuto, Aerodactyl, Lapras, Eevee, the
-    starters Bulbasaur, Squirtle and Charmander, and the Water Labyrinth's
-    Togepi egg. *)
+    Hitmonchan, Hitmonlee, Omanyte, Kabuto, Aerodactyl, Lapras, Eevee and the
+    starters Bulbasaur, Squirtle and Charmander. *)
 
 val ids : string list
 (** Every gift's species, in {!all}'s order: the option's values. *)

@@ -34,28 +34,10 @@ type t =
           ([PalletTown_ProfessorOaksLab_EventScript_*Ball]): talk, YES, and the
           A that closes "This POKéMON is really quite energetic!"; [givemon]
           follows it. *)
-  | Egg_gentleman
-      (** The Water Labyrinth's gentleman
-          ([FiveIsland_WaterLabyrinth_EventScript_EggGentleman]), when the
-          party's lead (its first Pokémon not an egg) is at the highest
-          friendship, 255: talk, the A presses through his two messages' six
-          pages ("You travel all over the place" to "Let me take a look", then
-          "Oh, impressive" and "I think you can be entrusted"), and the A that
-          closes "Please, I'd like you to have this."; [giveegg] follows it. The
-          egg's personality is made then ([ScriptGiveEgg], [CreateEgg]: Method
-          1, the player's ID), so it hatches with the shininess it was given.
-          Below 255 he only says "Ah, hmm... I see, I see..." and gives nothing.
-          GamePilot's own: the fork has no Togepi; the shape is the Lapras
-          employee's, with three more pages. *)
-
-val is_egg : t -> bool
-(** [true] for {!Egg_gentleman}: the gift is an egg, whose Summary shows no star
-    until it hatches. *)
 
 val to_string : t -> string
 (** ["prize_counter"], ["dojo_ball"], ["fossil_scientist"], ["eevee_ball"],
-    ["lapras_gift"], ["starter_ball"], ["egg_gentleman"]: the plan's [dialog]
-    values. *)
+    ["lapras_gift"], ["starter_ball"]: the plan's [dialog] values. *)
 
 val of_string : string -> t option
 (** The dialog a plan's [dialog] names; [None] for any other word. *)

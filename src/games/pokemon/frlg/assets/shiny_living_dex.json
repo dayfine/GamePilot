@@ -1215,13 +1215,13 @@
     {
       "species": "togepi",
       "wanted": 1,
-      "why": "Five Island Water Labyrinth: an egg from the gentleman when the lead's friendship is 255 (FiveIsland_WaterLabyrinth giveegg), timed by gift_rng and hatched on the island",
-      "checkpoint": "120-togepi"
+      "why": "Five Island Water Labyrinth: an egg from the gentleman when the lead's friendship is at its highest (FiveIsland_WaterLabyrinth giveegg); not a gift_rng target yet",
+      "checkpoint": null
     },
     {
       "species": "togetic",
       "wanted": 1,
-      "why": "evolve Togepi (friendship 220 at a level up); the gift is one Togepi (120-togepi), so keeping both needs a second, bred (Togepi with Ditto)",
+      "why": "evolve Togepi (friendship); the gift is one Togepi, so keeping both needs a second, bred (Togepi with Ditto)",
       "checkpoint": null,
       "later": [
         {

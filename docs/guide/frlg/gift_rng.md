@@ -61,13 +61,6 @@ button mode, standing where the gift needs you. A gift needs no Poké Balls.
   from 9,5, Charmander from 10,5), saved there with no Pokémon yet. The attempt talks to the
   ball, answers YES, times the A that closes "This POKéMON is really quite energetic!", then
   mashes B past the nickname and your rival's pick.
-- **Togepi** (Five Island's Water Labyrinth): below the gentleman (14, 12), facing him, with a
-  free party slot, the Bicycle on SELECT, and your lead (the first Pokémon that is not an egg) at
-  friendship 255; below that he gives nothing. Dex Collection's `120-togepi` gets you there.
-
-  The egg's personality is made when he gives it, so each attempt times the A that closes
-  "Please, I'd like you to have this.", rides the island's row 13 on the bike until the egg
-  hatches (up to 3500 steps), then reads the star.
 
 Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options sid=N`, or set
 `GAMEPILOT_FRLG_TID` and `GAMEPILOT_FRLG_SID`, or store `{"tid": N, "sid": N}` in
@@ -109,7 +102,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `target` | abra \| clefairy \| dratini \| scyther \| porygon \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee \| bulbasaur \| squirtle \| charmander \| togepi | optional | the gift or Game Corner prize to claim shiny (default hitmonchan, the plan's) |
+| `target` | abra \| clefairy \| dratini \| scyther \| porygon \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee \| bulbasaur \| squirtle \| charmander | optional | the gift or Game Corner prize to claim shiny (default hitmonchan, the plan's) |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
@@ -224,7 +217,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
   is refused before any button.
 - The boot offset is the console's; the in-game offset is kept per dialog: `gift` (the prize
   clerk's, the key every gift shared before), `gift_dojo`, `gift_fossil`, `gift_eevee`,
-  `gift_lapras`, `gift_starter` and `gift_egg` (the Togepi gentleman's). A dialog that has learned none starts from the prize
+  `gift_lapras` and `gift_starter`. A dialog that has learned none starts from the prize
   clerk's and corrects it on its first miss.
 - The Dojo, fossil, Lapras and Eevee dialogs' presses and fixed durations are the fork's
   (`PokemonFRLG_BlindNavigation.cpp`), with GamePilot's 5 s recap lead and a 2 s floor before the
@@ -233,8 +226,6 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
   fork's and have not run on a console here. Its in-game offset is learned as `gift_starter`.
   Before the Pokédex the Start menu starts at POKéMON; the Summary check finds its row from the
   menu's top row.
-- The Togepi gentleman's presses are GamePilot's own (the Lapras employee's with three more
-  pages: an 11700 ms fixed duration) and have not run on a console or mGBA here.
 - Lapras's count of dialog pages is the one for every language but French.
 - Plan-level parameters (`attempts`, `ingame_offset`, `advances`) are configured in the plan;
   `--options` sets `target`, `tid`, `sid` and `fly_slot`.

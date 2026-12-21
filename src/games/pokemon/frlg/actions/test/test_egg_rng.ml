@@ -247,7 +247,7 @@ let test_run () =
 (* The hatch ride: south and east from the man to row 16's east wall, then
    whole laps along row 16, ending back at the lap's start. *)
 let test_hatch_legs () =
-  let legs = Egg_hatch_ride.legs ~max_steps:7000 () in
+  let legs = Egg_hatch_ride.legs ~max_steps:7000 in
   let steps =
     List.fold_left (fun n (l : Daycare_step_route.leg) -> n + l.tiles) 0 legs
   in

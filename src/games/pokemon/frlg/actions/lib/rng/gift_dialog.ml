@@ -8,7 +8,6 @@ type t =
   | Eevee_ball
   | Lapras_gift
   | Starter_ball
-  | Egg_gentleman
 
 let names =
   [
@@ -18,7 +17,6 @@ let names =
     (Eevee_ball, "eevee_ball");
     (Lapras_gift, "lapras_gift");
     (Starter_ball, "starter_ball");
-    (Egg_gentleman, "egg_gentleman");
   ]
 
 let to_string d = List.assoc d names
@@ -110,24 +108,6 @@ let starter_shape =
     fixed_duration_ms = 7200;
   }
 
-(* GamePilot's own, from the Lapras employee's: talk, five pages
-   (FiveIsland_WaterLabyrinth's two msgboxes, three pages each, the first
-   closed by an A), the wait on "Please, I'd like you to have this.", and the
-   timed A that closes it; then the egg's fanfare and "received an EGG" (no
-   nickname for an egg) and his "I'm glad I met someone like you" mashed with
-   B. 4000 + 5 x 1500 + 200 = 11700 ms fixed. *)
-let egg_gentleman_dialog_presses = 5
-
-let egg_shape =
-  {
-    lapras_shape with
-    dialog_presses = egg_gentleman_dialog_presses;
-    fixed_duration_ms =
-      lapras_shape.fixed_duration_ms
-      + (egg_gentleman_dialog_presses - lapras_shape.dialog_presses)
-        * (tap_hold_ms + dialog_cooldown_ms);
-  }
-
 let shape_of = function
   | Prize_counter -> prize_shape
   | Dojo_ball -> dojo_shape
@@ -135,13 +115,6 @@ let shape_of = function
   | Eevee_ball -> eevee_shape
   | Lapras_gift -> lapras_shape
   | Starter_ball -> starter_shape
-  | Egg_gentleman -> egg_shape
-
-let is_egg = function
-  | Egg_gentleman -> true
-  | Prize_counter | Dojo_ball | Fossil_scientist | Eevee_ball | Lapras_gift
-  | Starter_ball ->
-      false
 
 let fixed_duration_ms d = (shape_of d).fixed_duration_ms
 let min_wait_ms d = (shape_of d).min_wait_ms
@@ -210,4 +183,3 @@ let press_sequence : t -> Frlg_rng.Switch_rng_calibration.press_sequence =
   | Eevee_ball -> Gift_eevee
   | Lapras_gift -> Gift_lapras
   | Starter_ball -> Gift_starter
-  | Egg_gentleman -> Gift_egg

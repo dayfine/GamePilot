@@ -3,53 +3,180 @@
   "game": "frlg",
   "checkpoint": {
     "id": "120-togepi",
-    "title": "From anywhere outdoors in Kanto: the Water Labyrinth gentleman's Togepi egg over the Seagallop, timed for the Switch and hatched shiny on the island, saved outside Five Island's Pokemon Center",
-    "start": {"anywhere": "outdoors"},
+    "title": "From anywhere outdoors in Kanto: the Water Labyrinth gentleman's Togepi egg over the Seagallop, hatched on Four Island's Day Care lap and stored in Box 4, saved outside Four Island's Pokemon Center",
+    "start": {
+      "anywhere": "outdoors"
+    },
     "events": [
-      {"id": "togepi", "fragment": "vermilion_to_ferry_sailor"},
-      {"id": "togepi", "fragment": "seagallop_to_sevii", "args": {"island": "FiveIsland", "harbor": "five_island_harbor_sailor"}},
-      {"id": "togepi", "fragment": "five_island_to_lost_cave"},
+      {
+        "id": "togepi",
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "togepi",
+        "fragment": "seagallop_to_sevii",
+        "args": {
+          "island": "FiveIsland",
+          "harbor": "five_island_harbor_sailor"
+        }
+      },
+      {
+        "id": "togepi",
+        "fragment": "five_island_to_lost_cave"
+      },
       {
         "id": "to_gentleman",
         "kind": "route",
         "action": "run",
-        "args": {"target": {"place": "five_island_water_labyrinth_gentleman"}},
+        "args": {
+          "target": {
+            "place": "five_island_water_labyrinth_gentleman"
+          }
+        },
         "why": "Surf north into the Water Labyrinth and land below the gentleman (14, 12), facing him."
       },
       {
-        "id": "save_before",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "why": "Each RNG attempt resets the console and boots this save, facing the gentleman with the egg not yet given."
-      },
-      {
         "id": "claim",
-        "time_limit_s": 5400,
         "kind": "game_action",
-        "action": "gift_rng",
-        "args": {"species": "togepi", "dialog": "egg_gentleman", "attempts": 6},
-        "why": "Hard-reset and time the A that closes \"Please, I'd like you to have this.\" for the soonest shiny Method 1 egg (giveegg makes its personality then, with the player's ID), ride row 13 on the bike until it hatches, and read the star on Summary; a miss resets to the save."
+        "action": "talk_check",
+        "args": {
+          "expect": ["You travel all over the place,"]
+        },
+        "why": "His first page (FiveIsland_WaterLabyrinth_Text_LetMeTakeLookAtMons) opens every first talk; the settle presses through his look at the lead and, at friendship 255, giveegg's fanfare. No timing and no reset: a plain egg (user 2026-12-20). A lead short of 255 gets no egg, and the hatch below fails as daycare_no_egg."
       },
       {
-        "id": "save_togepi",
+        "id": "fly_four_island",
         "kind": "game_action",
-        "action": "save_game",
+        "action": "fly",
+        "args": {
+          "town": "FourIsland"
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Fly to Four Island, where the Day Care's lap hatches eggs."
+      },
+      {
+        "id": "to_daycare_man",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "four_island_daycare_man"
+          }
+        },
+        "why": "Below the Day Care man (16, 13), facing him: where the hatch lap starts."
+      },
+      {
+        "id": "hatch",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "daycare_hatch_egg",
         "args": {},
-        "why": "Keep the shiny Togepi."
+        "why": "Ride the Day Care lap on the bike until the egg hatches (Togepi: 10 egg cycles, about 2560 steps), then back below the man; the party read after has one egg fewer."
       },
       {
         "id": "to_center",
         "kind": "route",
         "action": "run",
-        "args": {"target": {"place": "five_island_center_outside"}},
-        "why": "Surf south out of the Water Labyrinth to Five Island's Pokemon Center door; the runner saves there after the pass, Togepi in the party to grow its friendship into Togetic."
+        "args": {
+          "target": {
+            "place": "four_island_center_outside"
+          }
+        },
+        "why": "To the Center's door."
+      },
+      {
+        "id": "enter",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [
+            [7, 4]
+          ],
+          "facing": "north"
+        },
+        "why": "Into the Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "To the PC."
+      },
+      {
+        "id": "deposit",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": ["togepi"],
+          "to": {
+            "box": 4
+          }
+        },
+        "why": "Not shiny, so not its living-dex slot: Box 4's first empty slot, kept as a parent for a bred shiny."
+      },
+      {
+        "id": "to_door",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            }
+          ]
+        },
+        "why": "From the PC to the door mat."
+      },
+      {
+        "id": "out",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Outdoors, where the pass saves."
       }
     ]
   },
-  "execution": {"menu": "full"},
+  "execution": {
+    "menu": "full"
+  },
   "metadata": {
     "phase": "testing",
-    "notes": "Needs the Rainbow Pass, Fly (--options fly_slot=N), Surf, the Bicycle on SELECT, a free party slot, and the lead (first Pokemon not an egg) at friendship 255, the gentleman's only test (pret GetLeadMonFriendship == 6): lead a long-walked member. Each attempt rides up to 3500 steps to hatch."
+    "notes": "A plain, non-shiny Togepi, the parent for a later Day Care egg RNG. Needs the Rainbow Pass, Fly (--options fly_slot=N), Surf, the Bicycle on SELECT, a free party slot and the lead at friendship 255; no egg waiting at the Day Care (the man would stand on the lap's start)."
   }
 }

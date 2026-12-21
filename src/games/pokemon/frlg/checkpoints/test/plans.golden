@@ -2160,7 +2160,7 @@ postconditions:
 item super-rod at least 1
 no repeat
 == dex_collection/plans/120-togepi.plan.json
-frlg 120-togepi from anywhere outdoors: 6 game_action, 6 route
+frlg 120-togepi from anywhere outdoors: 9 game_action, 7 route, 2 legs
 togepi.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 togepi.off_aide_row: [run] route to VermilionCity (15, 8) south
 togepi.east_on_row_8: [run] route to VermilionCity (24, 8) east
@@ -2169,10 +2169,16 @@ togepi.sail_out: [ferry] game_action {"to":"FiveIsland"} => FiveIsland_Harbor (8
 togepi.to_west_shore: [run] route to FiveIsland (8, 10) west
 togepi.surf_west: [surf] game_action {} => FiveIsland (7, 10) west
 to_gentleman: [run] route to FiveIsland_WaterLabyrinth (14, 12) north
-save_before: [save_game] game_action {}
-claim: [gift_rng] game_action {"species":"togepi","dialog":"egg_gentleman","attempts":6} time_limit_s 5400
-save_togepi: [save_game] game_action {}
-to_center: [run] route to FiveIsland (18, 7) south
+claim: [talk_check] game_action {"expect":["You travel all over the place,"]}
+fly_four_island: [fly] game_action {"town":"FourIsland"} => FourIsland (18, 21) south
+to_daycare_man: [run] route to FourIsland (16, 14) north
+hatch: [daycare_hatch_egg] game_action {} time_limit_s 1800
+to_center: [run] route to FourIsland (18, 21) south
+enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
+to_pc: [taps] legs east 4, north 2
+deposit: [pc_deposit] game_action {"species":["togepi"],"to":{"box":4}}
+to_door: [taps] legs south 2, west 4, south 4
+out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
 retries 0
 postconditions:
 none
