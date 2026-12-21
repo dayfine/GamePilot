@@ -285,6 +285,20 @@ Add closed-loop corrections only where that drifts.
   twice, console tested)` in `dev/review/gate_row.py`). A design doc, a `gate/policy` change and
   the `review:user` label still wait for the user.
 
+### Answer every review comment before a merge
+
+- Why: a line comment on #1859 ("nit: these do not run in the mgba app") sat unanswered while the
+  gate showed the PR as mergeable: "do you also check PRs for comment as part of the process?"
+  (user, 2026-12-20). The gate read only qc verdicts.
+- Apply: `dev/review/gate_row.py` holds a PR with an unresolved review thread at `answer comments
+  (<n>)` (`dev/review/add_unresolved_threads.py` counts them for `pr_gate_status.sh` and
+  `merge_pr.sh`). Answer each thread with a reply saying what changed (or why nothing does), push
+  the fix, then resolve it: `gh api graphql -f query='mutation { resolveReviewThread(input:
+  {threadId: "<id>"}) { thread { isResolved } } }'` (ids from the PR's `reviewThreads`). A
+  question for the user stays open until the user answers. Read the PR's plain comments too
+  (`gh api repos/dayfine/GamePilot/issues/<n>/comments`) at every gate check; the gate does not
+  count them.
+
 ### Keep at most five open PRs per game, and label every PR
 
 - Why: "try to keep the working set under 5, also we should label the PRs" (user, 2026-12-06).
