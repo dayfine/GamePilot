@@ -196,9 +196,24 @@ let build_board movable goals =
       | _ -> acc)
     Slot_map.empty movable
 
-let plan ~species_order entries =
+(* A shiny in the living-dex slot of the species its trade evolution makes
+   (a Kadabra in Alakazam's): a copy stored there to wait for the trade. *)
+let waits ~species_order ~trades (e : E.entry) =
+  match e.species with
+  | Some sp when e.shiny = Some true ->
+      List.exists
+        (fun (from, into) ->
+          from = sp && living_dex_slot species_order into = Some (entry_slot e))
+        trades
+  | _ -> false
+
+let plan ~species_order ~trades entries =
   let boxed = List.filter (fun (e : E.entry) -> e.box >= 1) entries in
-  let frozen, movable = List.partition is_frozen boxed in
+  let frozen, movable =
+    List.partition
+      (fun e -> is_frozen e || waits ~species_order ~trades e)
+      boxed
+  in
   let frozen_slots =
     List.fold_left
       (fun acc e -> Slot_map.add (entry_slot e) () acc)

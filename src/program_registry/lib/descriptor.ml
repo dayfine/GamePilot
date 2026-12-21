@@ -32,6 +32,7 @@ type switch = {
   title : string;
   home_tile : Switch.Home_screen.tile_color;
   lab_panel : string;
+  game_tiles : (string * Switch.Home_screen.tile_color) list;
 }
 
 type game = {

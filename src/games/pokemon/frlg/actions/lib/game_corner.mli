@@ -83,6 +83,16 @@ val choice_wait_ms : int
 val bought : before:int -> coins:int -> after:int -> bool
 (** Whether the Coin Case's count rose by at least the coins bought. *)
 
+val read_coins : log:(string -> unit) -> string -> int
+(** The Coin Case's count; fails as [coins_unread], the string saying when
+    (["before"], ["after"]) the read was. *)
+
+val buy_counted : log:(string -> unit) -> before:int -> int -> unit
+(** Facing the coins clerk with [before] coins held: that many coins (a multiple
+    of 50) bought in batches, the money read before and the Coin Case after.
+    Fails as [coins_no_clerk], [money_unread], [coins_no_money] or
+    [coins_not_bought]. *)
+
 val buy_coins : log:(string -> unit) -> purchase -> unit
 (** Facing the coins clerk: the coins {!to_buy} bought in batches, the Coin Case
     and the money read before and the Coin Case after. The fork reads neither

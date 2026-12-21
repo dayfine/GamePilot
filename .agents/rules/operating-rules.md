@@ -314,13 +314,24 @@ Add closed-loop corrections only where that drifts.
   - `review:user` while it waits on the user (a design doc, a PR reworked twice, a `gate/policy`
     change, or a design question; enforced as Tier 3 by `dev/review/gate_row.py`); remove it once
     the user has answered.
-  - `stacked` while its base is another open PR; remove it when it is retargeted to main.
+  - `stacked` while it says "Depends on #N" on another open PR; remove it once that one merges.
   - `design` for a design doc or a PR whose main question is a design call.
   Briefs for agents that open PRs say which labels to set. The `PR labels` workflow
   (`dev/review/pr_labels.py`) fails a PR with no scope label or two, and the sixth and later open
   PR of a game by creation time; `sh dev/review/pr_gate_status.sh` shows them as `add label` or
   `over cap`. An over-cap PR passes once an older one closes and its check reruns (a push, or the
   label removed and added again).
+
+### Every PR targets main
+
+- Why: "by default PRs should always target main. We are not even using development branches"
+  (user, 2026-12-20), after #1882 was opened on #1859's branch, merged there, and lost when that
+  branch was force-pushed, so #1859 reached main without it.
+- Apply: open every PR with `--base main` (`gh pr create --repo dayfine/GamePilot --base main
+  --draft`), and never move a base off main. Work that needs an open PR says "Depends on #N" above
+  its first sentence and keeps base main; its diff shows the other PR's commits until that one
+  merges, then rebase it on main. The `PR base` workflow (`.github/workflows/pr-base.yml`) moves a
+  PR opened on, or moved to, another base back to main and comments why.
 
 ### One WIP draft per lane; small chunks cut from it onto main
 
@@ -364,7 +375,8 @@ Add closed-loop corrections only where that drifts.
   - `## Tested`: say plainly which of these ran: unit tests (suites by name), mGBA, a console
     run (with its result), and for a reader its test images (how many real frames, positive and
     negative, R37). "Not run on mGBA or a console" when only unit tests ran.
-  No other headers, tables or file lists; a stack adds "Depends on #N" above the first sentence.
+  No other headers, tables or file lists; work on top of an open PR adds "Depends on #N" above
+  the first sentence (base still main).
   After a rework, reread the body against the diff and correct it. Comments and plan
   `notes`/`why` change in the PR only when the contract did. Say both in briefs for agents that
   write code or PR text. qc-structural checks them as S10.

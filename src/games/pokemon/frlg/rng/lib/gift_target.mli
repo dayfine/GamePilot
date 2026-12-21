@@ -33,6 +33,7 @@ val find :
   ?exclude_targets:(int * int) list ->
   ?advance_parity:Landing_parity.parity ->
   ?roaming:bool ->
+  ?min_delay_ms:int ->
   Rng_timings.frame_model ->
   delays:int array ->
   seeds:int array ->
@@ -42,8 +43,8 @@ val find :
   t option
 (** Over [seeds.(i)] at [delays.(i)] and [min_advance..max_advance], timed by
     [timing] (default {!Rng_timings.gift}) and [calibrations], skipping
-    [exclude_targets] and advances off [advance_parity]; [roaming] gives a
-    roamer's IVs. *)
+    [exclude_targets], advances off [advance_parity] and seeds before
+    [min_delay_ms] (default 0); [roaming] gives a roamer's IVs. *)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: nature 6, PID 26D0850C"]. *)
