@@ -1,4 +1,6 @@
 ---
+trigger: model_decision
+description: Read before writing or reviewing OCaml, C++, plans or docs for a PR: the user's review rules, one entry each.
 harness: project
 ---
 
