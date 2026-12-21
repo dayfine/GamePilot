@@ -1718,8 +1718,9 @@ scyther.outside: warp no-op once: 1 variants, 0 fail
 scyther.outside: warp no-op: 1 variants, 0 fail
 scyther.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
 == dex_collection/plans/100-unown.plan.json
-unown.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-unown.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+unown.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+unown.south_past_woman: dropped turn tap: 1 variants, 0 fail
+unown.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 unown.to_tanoby_shore: wild battle: 24 variants, 0 fail
 unown.to_tanoby_shore: wild battle, flash missed: 24 variants, 3 fail; first: wild step 13 (SevenIsland_SevaultCanyon_Entrance (14, 24)): FAILED: on SevenIsland_SevaultCanyon_Entrance (8, 31) south, reckoned on SevenIsland_TanobyRuins (64, 4) south
 unown.to_tanoby_shore: late warp fade: 1 variants, 0 fail
@@ -1756,8 +1757,9 @@ unown.outside: warp no-op once: 1 variants, 0 fail
 unown.outside: warp no-op: 1 variants, 0 fail
 unown.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/101-mantine.plan.json
-mantine.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-mantine.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+mantine.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+mantine.south_past_woman: dropped turn tap: 1 variants, 0 fail
+mantine.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 mantine.to_shore: late warp fade: 1 variants, 0 fail
 mantine.to_shore: slow fade-in after every warp: 1 variants, 0 fail
 mantine.to_shore: warp no-op once: 1 variants, 0 fail
@@ -1801,8 +1803,9 @@ tangela.outside: warp no-op once: 1 variants, 0 fail
 tangela.outside: warp no-op: 1 variants, 0 fail
 tangela.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/103-seel.plan.json
-seel.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-seel.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+seel.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+seel.south_past_woman: dropped turn tap: 1 variants, 0 fail
+seel.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 seel.to_east_shore: late warp fade: 1 variants, 0 fail
 seel.to_east_shore: slow fade-in after every warp: 1 variants, 0 fail
 seel.to_east_shore: warp no-op once: 1 variants, 0 fail
@@ -1834,8 +1837,9 @@ seel.outside: warp no-op once: 1 variants, 0 fail
 seel.outside: warp no-op: 1 variants, 0 fail
 seel.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/104-dewgong.plan.json
-dewgong.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-dewgong.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+dewgong.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+dewgong.south_past_woman: dropped turn tap: 1 variants, 0 fail
+dewgong.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 dewgong.to_east_shore: late warp fade: 1 variants, 0 fail
 dewgong.to_east_shore: slow fade-in after every warp: 1 variants, 0 fail
 dewgong.to_east_shore: warp no-op once: 1 variants, 0 fail
@@ -1867,8 +1871,9 @@ dewgong.outside: warp no-op once: 1 variants, 0 fail
 dewgong.outside: warp no-op: 1 variants, 0 fail
 dewgong.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/105-ponyta.plan.json
-ponyta.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-ponyta.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+ponyta.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+ponyta.south_past_woman: dropped turn tap: 1 variants, 0 fail
+ponyta.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 ponyta.to_kindle_south_shore: late warp fade: 1 variants, 0 fail
 ponyta.to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
 ponyta.to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
@@ -2019,8 +2024,9 @@ out_of_house: warp no-op once: 1 variants, 0 fail
 out_of_house: warp no-op: 1 variants, 0 fail
 out_of_house: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == dex_collection/plans/120-dragon-scale.plan.json
-ferry.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-ferry.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+ferry.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+ferry.south_past_woman: dropped turn tap: 1 variants, 0 fail
+ferry.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 to_surf_shore: late warp fade: 1 variants, 0 fail
 to_surf_shore: slow fade-in after every warp: 1 variants, 0 fail
 to_surf_shore: warp no-op once: 1 variants, 0 fail
@@ -2038,8 +2044,9 @@ to_harbor: warp no-op: 1 variants, 0 fail
 below_aide_row: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on VermilionCity (15, 8) west, not the target
 to_center_outside: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (15, 7) north, not the target
 == dex_collection/plans/122-up-grade.plan.json
-ferry.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-ferry.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+ferry.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+ferry.south_past_woman: dropped turn tap: 1 variants, 0 fail
+ferry.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 below_warehouse_door: wild battle: 11 variants, 0 fail
 below_warehouse_door: wild battle, flash missed: 11 variants, 1 fail; first: wild step 16 (FiveIsland_Meadow (18, 11)): FAILED: on FiveIsland_Meadow (15, 11) north, reckoned on FiveIsland_Meadow (12, 22) north
 below_warehouse_door: late warp fade: 1 variants, 0 fail
@@ -2775,8 +2782,9 @@ krabby.outside: warp no-op once: 1 variants, 0 fail
 krabby.outside: warp no-op: 1 variants, 0 fail
 krabby.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/78-natu.plan.json
-natu.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-natu.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+natu.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+natu.south_past_woman: dropped turn tap: 1 variants, 0 fail
+natu.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 natu.to_spot: wild battle: 7 variants, 1 fail; first: wild step 16 (SixIsland_RuinValley (43, 11)): FAILED: on SixIsland_RuinValley (43, 11) west, reckoned on SixIsland_RuinValley (42, 11) west
 natu.to_spot: wild battle, flash missed: 7 variants, 4 fail; first: wild step 7 (SixIsland_WaterPath (10, 67)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_RuinValley (42, 11) west
 natu.to_spot: late warp fade: 1 variants, 0 fail
@@ -2802,8 +2810,9 @@ natu.outside: warp no-op once: 1 variants, 0 fail
 natu.outside: warp no-op: 1 variants, 0 fail
 natu.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/79-yanma.plan.json
-yanma.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-yanma.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+yanma.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+yanma.south_past_woman: dropped turn tap: 1 variants, 0 fail
+yanma.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 yanma.to_spot: wild battle: 7 variants, 1 fail; first: wild step 16 (SixIsland_RuinValley (43, 11)): FAILED: on SixIsland_RuinValley (43, 11) west, reckoned on SixIsland_RuinValley (42, 11) west
 yanma.to_spot: wild battle, flash missed: 7 variants, 4 fail; first: wild step 7 (SixIsland_WaterPath (10, 67)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_RuinValley (42, 11) west
 yanma.to_spot: late warp fade: 1 variants, 0 fail
@@ -2829,8 +2838,9 @@ yanma.outside: warp no-op once: 1 variants, 0 fail
 yanma.outside: warp no-op: 1 variants, 0 fail
 yanma.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/80-wooper.plan.json
-wooper.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-wooper.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+wooper.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+wooper.south_past_woman: dropped turn tap: 1 variants, 0 fail
+wooper.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 wooper.to_spot: wild battle: 7 variants, 1 fail; first: wild step 16 (SixIsland_RuinValley (43, 11)): FAILED: on SixIsland_RuinValley (43, 11) west, reckoned on SixIsland_RuinValley (42, 11) west
 wooper.to_spot: wild battle, flash missed: 7 variants, 4 fail; first: wild step 7 (SixIsland_WaterPath (10, 67)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_RuinValley (42, 11) west
 wooper.to_spot: late warp fade: 1 variants, 0 fail
@@ -2856,8 +2866,9 @@ wooper.outside: warp no-op once: 1 variants, 0 fail
 wooper.outside: warp no-op: 1 variants, 0 fail
 wooper.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/81-wobbuffet.plan.json
-wobbuffet.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-wobbuffet.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+wobbuffet.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+wobbuffet.south_past_woman: dropped turn tap: 1 variants, 0 fail
+wobbuffet.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 wobbuffet.to_spot: wild battle: 7 variants, 1 fail; first: wild step 16 (SixIsland_RuinValley (43, 11)): FAILED: on SixIsland_RuinValley (43, 11) west, reckoned on SixIsland_RuinValley (42, 11) west
 wobbuffet.to_spot: wild battle, flash missed: 7 variants, 4 fail; first: wild step 7 (SixIsland_WaterPath (10, 67)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_RuinValley (42, 11) west
 wobbuffet.to_spot: late warp fade: 1 variants, 0 fail
@@ -2883,8 +2894,9 @@ wobbuffet.outside: warp no-op once: 1 variants, 0 fail
 wobbuffet.outside: warp no-op: 1 variants, 0 fail
 wobbuffet.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/82-spinarak.plan.json
-spinarak.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-spinarak.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+spinarak.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+spinarak.south_past_woman: dropped turn tap: 1 variants, 0 fail
+spinarak.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 spinarak.to_surf_shore: late warp fade: 1 variants, 0 fail
 spinarak.to_surf_shore: slow fade-in after every warp: 1 variants, 0 fail
 spinarak.to_surf_shore: warp no-op once: 1 variants, 0 fail
@@ -2919,8 +2931,9 @@ spinarak.outside: warp no-op once: 1 variants, 0 fail
 spinarak.outside: warp no-op: 1 variants, 0 fail
 spinarak.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/83-ledyba.plan.json
-ledyba.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-ledyba.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+ledyba.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+ledyba.south_past_woman: dropped turn tap: 1 variants, 0 fail
+ledyba.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 ledyba.to_surf_shore: late warp fade: 1 variants, 0 fail
 ledyba.to_surf_shore: slow fade-in after every warp: 1 variants, 0 fail
 ledyba.to_surf_shore: warp no-op once: 1 variants, 0 fail
@@ -2955,8 +2968,9 @@ ledyba.outside: warp no-op once: 1 variants, 0 fail
 ledyba.outside: warp no-op: 1 variants, 0 fail
 ledyba.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/84-heracross.plan.json
-heracross.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-heracross.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+heracross.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+heracross.south_past_woman: dropped turn tap: 1 variants, 0 fail
+heracross.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 heracross.to_surf_shore: late warp fade: 1 variants, 0 fail
 heracross.to_surf_shore: slow fade-in after every warp: 1 variants, 0 fail
 heracross.to_surf_shore: warp no-op once: 1 variants, 0 fail
@@ -2991,8 +3005,9 @@ heracross.outside: warp no-op once: 1 variants, 0 fail
 heracross.outside: warp no-op: 1 variants, 0 fail
 heracross.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/85-qwilfish.plan.json
-qwilfish.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-qwilfish.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+qwilfish.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+qwilfish.south_past_woman: dropped turn tap: 1 variants, 0 fail
+qwilfish.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 qwilfish.to_shore: late warp fade: 1 variants, 0 fail
 qwilfish.to_shore: slow fade-in after every warp: 1 variants, 0 fail
 qwilfish.to_shore: warp no-op once: 1 variants, 0 fail
@@ -3014,8 +3029,9 @@ qwilfish.outside: warp no-op once: 1 variants, 0 fail
 qwilfish.outside: warp no-op: 1 variants, 0 fail
 qwilfish.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/86-sentret.plan.json
-sentret.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-sentret.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+sentret.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+sentret.south_past_woman: dropped turn tap: 1 variants, 0 fail
+sentret.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 sentret.to_spot: wild battle: 2 variants, 0 fail
 sentret.to_spot: wild battle, flash missed: 2 variants, 0 fail
 sentret.to_spot: late warp fade: 1 variants, 0 fail
@@ -3042,8 +3058,9 @@ sentret.outside: warp no-op once: 1 variants, 0 fail
 sentret.outside: warp no-op: 1 variants, 0 fail
 sentret.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/87-phanpy.plan.json
-phanpy.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-phanpy.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+phanpy.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+phanpy.south_past_woman: dropped turn tap: 1 variants, 0 fail
+phanpy.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 phanpy.to_spot: wild battle: 10 variants, 0 fail
 phanpy.to_spot: wild battle, flash missed: 10 variants, 1 fail; first: wild step 13 (SevenIsland_SevaultCanyon_Entrance (14, 24)): FAILED: on SevenIsland_SevaultCanyon_Entrance (16, 21) east, reckoned on SevenIsland_SevaultCanyon (8, 9) east
 phanpy.to_spot: late warp fade: 1 variants, 0 fail
@@ -3071,8 +3088,9 @@ phanpy.outside: warp no-op once: 1 variants, 0 fail
 phanpy.outside: warp no-op: 1 variants, 0 fail
 phanpy.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/88-skarmory.plan.json
-skarmory.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-skarmory.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+skarmory.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+skarmory.south_past_woman: dropped turn tap: 1 variants, 0 fail
+skarmory.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 skarmory.to_spot: wild battle: 10 variants, 0 fail
 skarmory.to_spot: wild battle, flash missed: 10 variants, 1 fail; first: wild step 13 (SevenIsland_SevaultCanyon_Entrance (14, 24)): FAILED: on SevenIsland_SevaultCanyon_Entrance (16, 21) east, reckoned on SevenIsland_SevaultCanyon (8, 9) east
 skarmory.to_spot: late warp fade: 1 variants, 0 fail
@@ -3100,8 +3118,9 @@ skarmory.outside: warp no-op once: 1 variants, 0 fail
 skarmory.outside: warp no-op: 1 variants, 0 fail
 skarmory.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/89-larvitar.plan.json
-larvitar.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-larvitar.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+larvitar.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+larvitar.south_past_woman: dropped turn tap: 1 variants, 0 fail
+larvitar.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 larvitar.to_spot: wild battle: 10 variants, 0 fail
 larvitar.to_spot: wild battle, flash missed: 10 variants, 1 fail; first: wild step 13 (SevenIsland_SevaultCanyon_Entrance (14, 24)): FAILED: on SevenIsland_SevaultCanyon_Entrance (16, 21) east, reckoned on SevenIsland_SevaultCanyon (8, 9) east
 larvitar.to_spot: late warp fade: 1 variants, 0 fail
@@ -3129,8 +3148,9 @@ larvitar.outside: warp no-op once: 1 variants, 0 fail
 larvitar.outside: warp no-op: 1 variants, 0 fail
 larvitar.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/90-hoppip.plan.json
-hoppip.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-hoppip.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+hoppip.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+hoppip.south_past_woman: dropped turn tap: 1 variants, 0 fail
+hoppip.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 hoppip.to_spot: wild battle: 2 variants, 0 fail
 hoppip.to_spot: wild battle, flash missed: 2 variants, 0 fail
 hoppip.to_spot: late warp fade: 1 variants, 0 fail
@@ -3157,8 +3177,9 @@ hoppip.outside: warp no-op once: 1 variants, 0 fail
 hoppip.outside: warp no-op: 1 variants, 0 fail
 hoppip.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/91-swinub.plan.json
-swinub.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-swinub.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+swinub.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+swinub.south_past_woman: dropped turn tap: 1 variants, 0 fail
+swinub.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 swinub.to_east_shore: late warp fade: 1 variants, 0 fail
 swinub.to_east_shore: slow fade-in after every warp: 1 variants, 0 fail
 swinub.to_east_shore: warp no-op once: 1 variants, 0 fail
@@ -3198,8 +3219,9 @@ swinub.outside: warp no-op once: 1 variants, 0 fail
 swinub.outside: warp no-op: 1 variants, 0 fail
 swinub.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/92-delibird.plan.json
-delibird.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-delibird.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+delibird.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+delibird.south_past_woman: dropped turn tap: 1 variants, 0 fail
+delibird.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 delibird.to_east_shore: late warp fade: 1 variants, 0 fail
 delibird.to_east_shore: slow fade-in after every warp: 1 variants, 0 fail
 delibird.to_east_shore: warp no-op once: 1 variants, 0 fail
@@ -3239,8 +3261,9 @@ delibird.outside: warp no-op once: 1 variants, 0 fail
 delibird.outside: warp no-op: 1 variants, 0 fail
 delibird.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/93-slugma.plan.json
-slugma.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-slugma.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+slugma.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+slugma.south_past_woman: dropped turn tap: 1 variants, 0 fail
+slugma.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 slugma.to_kindle_south_shore: late warp fade: 1 variants, 0 fail
 slugma.to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
 slugma.to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
@@ -3287,8 +3310,9 @@ slugma.outside: warp no-op once: 1 variants, 0 fail
 slugma.outside: warp no-op: 1 variants, 0 fail
 slugma.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/94-sneasel.plan.json
-sneasel.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-sneasel.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+sneasel.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+sneasel.south_past_woman: dropped turn tap: 1 variants, 0 fail
+sneasel.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 sneasel.to_east_shore: late warp fade: 1 variants, 0 fail
 sneasel.to_east_shore: slow fade-in after every warp: 1 variants, 0 fail
 sneasel.to_east_shore: warp no-op once: 1 variants, 0 fail
@@ -3328,8 +3352,9 @@ sneasel.outside: warp no-op once: 1 variants, 0 fail
 sneasel.outside: warp no-op: 1 variants, 0 fail
 sneasel.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/95-marill.plan.json
-marill.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-marill.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+marill.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+marill.south_past_woman: dropped turn tap: 1 variants, 0 fail
+marill.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 to_spot: wild battle: 7 variants, 1 fail; first: wild step 16 (SixIsland_RuinValley (43, 11)): FAILED: on SixIsland_RuinValley (43, 11) west, reckoned on SixIsland_RuinValley (42, 11) west
 to_spot: wild battle, flash missed: 7 variants, 4 fail; first: wild step 7 (SixIsland_WaterPath (10, 67)): FAILED: on SixIsland_WaterPath (8, 62) west, reckoned on SixIsland_RuinValley (42, 11) west
 to_spot: late warp fade: 1 variants, 0 fail
@@ -3355,8 +3380,9 @@ marill.outside: warp no-op once: 1 variants, 0 fail
 marill.outside: warp no-op: 1 variants, 0 fail
 marill.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/96-remoraid.plan.json
-remoraid.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-remoraid.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+remoraid.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+remoraid.south_past_woman: dropped turn tap: 1 variants, 0 fail
+remoraid.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 to_shore: late warp fade: 1 variants, 0 fail
 to_shore: slow fade-in after every warp: 1 variants, 0 fail
 to_shore: warp no-op once: 1 variants, 0 fail
@@ -3378,8 +3404,9 @@ remoraid.outside: warp no-op once: 1 variants, 0 fail
 remoraid.outside: warp no-op: 1 variants, 0 fail
 remoraid.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/97-dunsparce.plan.json
-dunsparce.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-dunsparce.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+dunsparce.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+dunsparce.south_past_woman: dropped turn tap: 1 variants, 0 fail
+dunsparce.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 dunsparce.to_spot: wild battle: 2 variants, 0 fail
 dunsparce.to_spot: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (ThreeIsland_Port (36, 7)): FAILED: on ThreeIsland_Port (36, 7) east, reckoned on ThreeIsland_Port (34, 7) east
 dunsparce.to_spot: late warp fade: 1 variants, 0 fail
@@ -3405,8 +3432,9 @@ dunsparce.outside: warp no-op once: 1 variants, 0 fail
 dunsparce.outside: warp no-op: 1 variants, 0 fail
 dunsparce.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/98-murkrow.plan.json
-murkrow.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-murkrow.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+murkrow.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+murkrow.south_past_woman: dropped turn tap: 1 variants, 0 fail
+murkrow.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 murkrow.to_west_shore: late warp fade: 1 variants, 0 fail
 murkrow.to_west_shore: slow fade-in after every warp: 1 variants, 0 fail
 murkrow.to_west_shore: warp no-op once: 1 variants, 0 fail
@@ -3438,8 +3466,9 @@ murkrow.outside: warp no-op once: 1 variants, 0 fail
 murkrow.outside: warp no-op: 1 variants, 0 fail
 murkrow.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/99-misdreavus.plan.json
-misdreavus.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-misdreavus.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+misdreavus.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+misdreavus.south_past_woman: dropped turn tap: 1 variants, 0 fail
+misdreavus.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 misdreavus.to_west_shore: late warp fade: 1 variants, 0 fail
 misdreavus.to_west_shore: slow fade-in after every warp: 1 variants, 0 fail
 misdreavus.to_west_shore: warp no-op once: 1 variants, 0 fail
@@ -3814,8 +3843,9 @@ mewtwo.outside: warp no-op once: 1 variants, 0 fail
 mewtwo.outside: warp no-op: 1 variants, 0 fail
 mewtwo.outside: dropped turn tap: 1 variants, 0 fail
 == legendaries/plans/40-to-navel-rock.plan.json
-east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+south_past_woman: dropped turn tap: 1 variants, 0 fail
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 == legendaries/plans/41-ho-oh-front.plan.json
 to_ho_oh_step: late warp fade: 1 variants, 0 fail
 to_ho_oh_step: slow fade-in after every warp: 1 variants, 0 fail
@@ -3857,8 +3887,9 @@ out_of_center: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: 
 out_of_center: warp no-op: 1 variants, 0 fail
 out_of_center: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 == legendaries/plans/50-to-birth-island.plan.json
-east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+south_past_woman: dropped turn tap: 1 variants, 0 fail
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 to_birth_island_exterior: late warp fade: 1 variants, 0 fail
 to_birth_island_exterior: slow fade-in after every warp: 1 variants, 0 fail
 to_birth_island_exterior: warp no-op once: 1 variants, 0 fail
@@ -4224,8 +4255,9 @@ below_celio: warp no-op once: 1 variants, 0 fail
 below_celio: warp no-op: 1 variants, 0 fail
 below_celio: dropped turn tap: 2 variants, 0 fail
 == sevii_story/plans/11-to-four-island.plan.json
-east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+south_past_woman: dropped turn tap: 1 variants, 0 fail
+to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 == sevii_story/plans/12-icefall-hm07.plan.json
 onto_four_island: late warp fade: 1 variants, 0 fail
 onto_four_island: slow fade-in after every warp: 1 variants, 0 fail
@@ -4496,8 +4528,9 @@ out_of_center: warp no-op once: 1 variants, 1 fail; first: warp step 1: FAILED: 
 out_of_center: warp no-op: 1 variants, 0 fail
 out_of_center: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 == supplies/plans/03-sail-to-six-island.plan.json
-six_island.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (22, 8) east, reckoned on VermilionCity (24, 8) east
-six_island.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (22, 22) south, reckoned on VermilionCity (24, 32) south
+six_island.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+six_island.south_past_woman: dropped turn tap: 1 variants, 0 fail
+six_island.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 == team_training/plans/01-rare-candy-farm.plan.json
 face_route6_rare_candy: wild battle: 4 variants, 0 fail
 face_route6_rare_candy: wild battle, flash missed: 4 variants, 4 fail; first: wild step 1 (Route6 (15, 26)): FAILED: on Route6 (21, 20) north, reckoned on Route6 (19, 6) north
@@ -4525,10 +4558,10 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 510 variants, 0 fail, on 0 route events
 == warp no-op once: 680 variants, 41 fail, on 32 route events
 == warp no-op: 680 variants, 0 fail, on 0 route events
-== dropped turn tap: 2563 variants, 1165 fail, on 740 route events
+== dropped turn tap: 2596 variants, 1165 fail, on 740 route events
 == wild battle, flash seen late: 1232 variants, 154 fail, on 60 route events
 == wild battle seen after a hold to a wall: 393 variants, 3 fail, on 3 route events
 == map-seam optical-flow drop: 65 variants, 49 fail, on 47 route events
 == walk_into door-turn overshoot: 40 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1063 variants, 33 fail, on 33 route events
+== unwatched trainer sightline: 1096 variants, 33 fail, on 33 route events
 == repel budget: 180 variants, 11 fail, on 11 route events
