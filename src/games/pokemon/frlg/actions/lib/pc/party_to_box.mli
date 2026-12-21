@@ -20,6 +20,6 @@ val run :
   Living_dex_plan.slot ->
   (int, Pokemon_engine.Failure.cause) result
 (** From the overworld facing the PC back to it, with the member in the slot:
-    its party slot (from 1). Fails as [deposit_slot_occupied] (nothing held),
-    [move_slot_occupied] (SHIFT: the member back as the party's last, PC
-    closed), [no_member], [party_return_failed], or {!Move_pokemon.run}'s. *)
+    its party slot (from 1); an egg passes on blank PKMN DATA. Fails as
+    [deposit_slot_occupied], [move_slot_occupied] (the member back in the party,
+    PC closed), [no_member], [party_return_failed], or {!Move_pokemon.run}'s. *)
