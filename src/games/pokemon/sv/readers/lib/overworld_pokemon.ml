@@ -103,7 +103,7 @@ let warm = Switch.Find_probe.filter { min = 0xff0b325f; max = 0xff20ffff }
 let pink_hi = Switch.Find_probe.filter { min = 0xffa41c8c; max = 0xffb355dc }
 let pink_lo = Switch.Find_probe.filter { min = 0xff001c8c; max = 0xff0655dc }
 let venomoth = Switch.Find_probe.filter { min = 0xff722a73; max = 0xff94beff }
-let cave_stone = Switch.Find_probe.filter { min = 0xff5e5037; max = 0xff6ef0b4 }
+let cave_stone = Switch.Find_probe.filter { min = 0xff5e5037; max = 0xff6effb4 }
 let cave_min_side = 14.
 let cave_min_area = 300.
 let player_left = 820.

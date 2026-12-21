@@ -829,9 +829,12 @@
 (test
  (name test_corridor_surface)
  (modules test_corridor_surface)
+ (deps
+  (glob_files fixtures/*.jsonl))
  (libraries
   ounit2
   matchers
   gamepilot.effects
   gamepilot.wire
-  gamepilot.sv_readers))
+  gamepilot.sv_readers
+  image_probe_fixtures))
