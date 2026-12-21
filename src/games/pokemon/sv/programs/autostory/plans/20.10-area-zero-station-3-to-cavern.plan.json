@@ -49,13 +49,13 @@
       {
         "id": "to_cave_mouth",
         "kind": "walk",
-        "why": "Leg 4.1 (14 s): step right-forward (+20 deg stick for 5 s) past the end of the left wooden fence, then turn slightly left (-120 ms) and run straight into the arched cave mouth.",
+        "why": "Leg 4.1 (18 s): step right-forward (+20 deg stick for 5 s) past the end of the left wooden fence, then turn slightly left (-120 ms) and run 12.9 s straight through the arched cave mouth past the green grass transition onto the blue stone floor (so corridor: cave_stone does not start on green grass).",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
             [0.35, 0.94, 0.0, 0.0, 5000],
             [0.0, 1.0, -1.0, 0.0, 120],
-            [0.0, 1.0, 0.0, 0.0, 8880]
+            [0.0, 1.0, 0.0, 0.0, 12880]
           ],
           "wild": "flee_and_go",
           "no_dialog": true,
@@ -65,12 +65,12 @@
       {
         "id": "through_blue_tunnel",
         "kind": "walk",
-        "why": "Leg 4.2 (24.5 s, calibrated from area-zero-station-3-to-cavern.plane.json 16..40.5 s): follow the blue stone tunnel past the left black rock (-80 ms left, 8.9 s), through the rock pinch (+35 ms right, 8.0 s), and into the inner chamber archway-turn (-25 ms left, 7.5 s).",
+        "why": "Leg 4.2 (21.8 s, calibrated from area-zero-station-3-to-cavern.plane.json 18..41.8 s): starting on pure blue cave floor, follow the blue stone tunnel past the left black rock (-80 ms left, 4.9 s), through the rock pinch (+35 ms right, 8.0 s), and into the inner chamber archway-turn (-25 ms left, 8.8 s).",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
             [0.0, 1.0, -1.0, 0.0, 80],
-            [0.0, 1.0, 0.0, 0.0, 8920],
+            [0.0, 1.0, 0.0, 0.0, 4920],
             [0.0, 1.0, 1.0, 0.0, 35],
             [0.0, 1.0, 0.0, 0.0, 7965],
             [0.0, 1.0, -1.0, 0.0, 25],
