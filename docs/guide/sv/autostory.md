@@ -260,6 +260,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 19.11-arven | Arven at the lighthouse |
 | 20.01-zero-gate | Ride to the Zero Gate |
 | 20.02-zero-gate-descent | Down from the Zero Gate into Area Zero |
+| 20.03-area-zero-warp-reset | Area Zero: past the river, off the cliff, reset by warp |
+| 20.04-area-zero-station-1 | Area Zero: river rocks to Research Station 1 |
+| 20.05-area-zero-station-1-lock | Area Zero: Research Station 1, its lock |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
 | 99.93-fly-ruchbah-to-glaseado-center | Detour: fly from Ruchbah base to the Glaseado Gym Pokecenter |
 | 99.94-area-three-mart | Buy Super Potions and Antidotes at the Area Three Pokecenter |
@@ -267,7 +270,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: f9971101d6c5 -->
+<!-- plans: 81d6f00d837c -->
 <!-- /generated -->
 
 ## When it stops
