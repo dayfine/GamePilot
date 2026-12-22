@@ -7,9 +7,11 @@ let whole_frame =
     { left = 0.; top = 0.; width = 1.; height = 1. }
 
 (* OpenCV 8-bit HSV, 0xffHHSSVV (hue in half degrees). Herd: hue 16-28, a
-   Girafarig's yellow is 19-25. Scarlet's uniform orange (player, friends) is
-   4-10 and a subtitle's gold name bar 30-31, both outside, so nothing on
-   screen needs hiding. Grass: hue 34-92, sunlit or in shade. *)
+   Girafarig's yellow is 19-25. Scarlet's uniform orange is 4-10 and a
+   subtitle's gold name bar is 30-31, both outside; [on_player_head] masks the
+   player's head (such as Violet's brown hair or hat) in the centre of the
+   walking view without hiding Pokémon ahead of or beside the player. Grass:
+   hue 34-92, sunlit or in shade. *)
 let herd = Switch.Find_probe.filter { min = 0xff10745b; max = 0xff1cffff }
 let grass = Switch.Find_probe.filter { min = 0xff22371e; max = 0xff5cffff }
 let min_area = 100.
@@ -75,9 +77,25 @@ let on_ground (b : Wire.Blob_find.blob) =
   && (not (is_name_bar_dot b))
   && not (is_dialog_mark b)
 
+let half = 0.5
+
+type box_bounds = { left : float; right : float; top : float; bottom : float }
+
+let player_head = { left = 820.; right = 1100.; top = 540.; bottom = 625. }
+let player_body = { left = 820.; right = 1100.; top = 450.; bottom = 960. }
+
+let centre_in bounds (b : Wire.Blob_find.blob) =
+  let cx = b.x +. (b.w *. half) and cy = b.y +. (b.h *. half) in
+  cx >= bounds.left && cx <= bounds.right && cy >= bounds.top
+  && cy <= bounds.bottom
+
+let on_player_head b = centre_in player_head b
+let on_player b = centre_in player_body b
+
 let is_pokemon (b : Wire.Blob_find.blob) =
   b.h > 0.
   && b.w /. b.h < max_aspect
+  && (not (on_player_head b))
   && Option.fold ~none:false ~some:(fun g -> g >= min_grass) b.ground
   && on_ground b
 
@@ -90,7 +108,6 @@ let sighting_of (b : Wire.Blob_find.blob) =
     grass = Option.value ~default:0. b.ground;
   }
 
-let half = 0.5
 let feet s = (s.x +. (s.w *. half), s.y +. s.h)
 
 let sightings m =
@@ -106,15 +123,6 @@ let venomoth = Switch.Find_probe.filter { min = 0xff722a73; max = 0xff94beff }
 let cave_stone = Switch.Find_probe.filter { min = 0xff5e5037; max = 0xff6effb4 }
 let cave_min_side = 14.
 let cave_min_area = 300.
-let player_left = 820.
-let player_right = 1100.
-let player_top = 450.
-let player_bottom = 960.
-
-let on_player (b : Wire.Blob_find.blob) =
-  let cx = b.x +. (b.w *. half) and cy = b.y +. (b.h *. half) in
-  cx >= player_left && cx <= player_right && cy >= player_top
-  && cy <= player_bottom
 
 let is_cave_pokemon (b : Wire.Blob_find.blob) =
   b.h > 0.
