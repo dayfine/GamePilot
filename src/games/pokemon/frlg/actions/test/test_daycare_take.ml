@@ -52,9 +52,11 @@ type two_mon_stage = Start | Return_question | List_menu | Fee_question | Done
 (* Scripted Day Care lady with two Pokémon raised: A starts her dialog, YES to
    return shows ShowDaycareLevelMenu (which reads as Dialog; cursor starts on
    row 1 and Down moves to row 2), A picks that row and asks the fee, YES pays
-   and returns to the overworld. *)
-let run_two_mon ~row =
+   and returns to the overworld. The first [dropped] As on the overworld start
+   no talk, as the one right after a menu closes on console. *)
+let run_two_mon ?(dropped = 0) ~row () =
   let stage = ref Start
+  and to_drop = ref dropped
   and cursor = ref 1
   and list_ready_at = ref max_int
   and picked = ref None
@@ -63,6 +65,7 @@ let run_two_mon ~row =
   let react screen (p : S.press) =
     let show d s = S.show screen ~at_ms:(p.at_ms + d) s in
     match (!stage, p.buttons, S.screen_at screen p.at_ms) with
+    | Start, [ Wire.A ], S.Overworld when !to_drop > 0 -> decr to_drop
     | Start, [ Wire.A ], S.Overworld ->
         stage := Return_question;
         show 200 S.Dialog_arrow
@@ -234,19 +237,32 @@ let take_tests =
 let live_tests =
   [
     ( "take_back row 1 picks first row without pressing Down" >:: fun _ ->
-      let result, picked, paid, logs = run_two_mon ~row:1 in
+      let result, picked, paid, logs = run_two_mon ~row:1 () in
       assert_that result is_ok;
       assert_that picked (is_some_and (equal_to ~printer:string_of_int 1));
       assert_that paid (equal_to ~printer:string_of_bool true);
       assert_that (List.hd logs) (text "Day Care: take back row 1 on her list.")
     );
     ( "take_back row 2 presses Down to pick second row" >:: fun _ ->
-      let result, picked, paid, logs = run_two_mon ~row:2 in
+      let result, picked, paid, logs = run_two_mon ~row:2 () in
       assert_that result is_ok;
       assert_that picked (is_some_and (equal_to ~printer:string_of_int 2));
       assert_that paid (equal_to ~printer:string_of_bool true);
       assert_that (List.hd logs) (text "Day Care: take back row 2 on her list.")
     );
+    ( "take_back presses A again when the first starts no talk" >:: fun _ ->
+      let result, picked, paid, _ = run_two_mon ~dropped:1 ~row:1 () in
+      assert_that result is_ok;
+      assert_that picked (is_some_and (equal_to ~printer:string_of_int 1));
+      assert_that paid (equal_to ~printer:string_of_bool true) );
+    ( "take_back fails when no A starts her talk" >:: fun _ ->
+      let result, picked, _, _ = run_two_mon ~dropped:max_int ~row:1 () in
+      assert_that result
+        (is_error_and_holds
+           (match_cause
+              ~code:(text "daycare_no_talk")
+              ~detail:__ ~repeats:__));
+      assert_that picked is_none );
     ( "take_back last answers NO to raise-another, YES to return and fee"
     >:: fun _ ->
       let result, raise_answer, return_answer, paid =

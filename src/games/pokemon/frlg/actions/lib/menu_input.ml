@@ -199,6 +199,15 @@ let press_until ?(max_presses = default_max_presses) ~code what button
     | Stopped _ -> ()
     | Finished _ -> fail code (what ^ " did not show")
 
+(* pret drops an A in the frames after a menu closes; a box shows within the
+   wait, 335 ms of capture lag included, so a second A turns no page unseen. *)
+let talk_presses = 3
+let talk_press_ms = 1200
+
+let start_talk ~code what =
+  press_until ~max_presses:talk_presses ~code what Wire.A
+    ~cooldown_ms:talk_press_ms Dialog.dialog_up
+
 let dpad : Grid_geometry.Direction.t -> Wire.button = function
   | North -> Up
   | South -> Down

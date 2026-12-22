@@ -125,6 +125,14 @@ val press_until :
     before each press and while it runs); at most [max_presses] (default 45),
     then fails as [code]. *)
 
+val talk_presses : int
+(** A presses {!start_talk} gives a talk before it fails: 3. *)
+
+val start_talk : code:string -> string -> unit
+(** Facing someone: A until their text box shows, as the game can drop an A
+    right after a menu closes; fails as [code] with ["<what> did not show"]
+    after {!talk_presses}. *)
+
 val dpad : Grid_geometry.Direction.t -> Wire.button
 (** The D-pad button of a direction. *)
 
