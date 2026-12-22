@@ -60,7 +60,7 @@ let bump_base ~log t =
 (* Differs: the fork's base replaces the whole calibrations; with wild hits
    it keeps the seed offset [select] just set from them, or a held frame not
    yet hit would aim every reset at the base seed offset whatever the pond
-   catches read (console B, 12-21). *)
+   catches read. *)
 let bump_advances ~log t (c : H.calibrations) ~egg_history ~times_not_held =
   let c =
     if egg_history.H.entries <> [] then c
