@@ -10,7 +10,6 @@ type seen = Dodge_frame.seen = {
   curious : Sv_readers.Curious_mark.mark list;
   rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
-  corridor : Sv_readers.Corridor_surface.reading option;
 }
 
 type game_steps = {
@@ -37,6 +36,8 @@ open Dodge_frame
 module Taps = Walk_camera_taps
 
 let ( let* ) = Result.bind
+
+(* At most 3 battles; detours get up to 4 s of tail, skipping tails < 150 ms. *)
 let max_battles = 3
 let max_tail_ms = 4000
 let min_tail_ms = 150
@@ -45,22 +46,21 @@ let log_turn (setup : setup) steps (state : state) (w : watch) ~left ~at_ms =
   if w.want <> state.deg then steps.log (turn_text w ~left ~at_ms);
   match (w.tap, w.steer, setup.steer) with
   | Some t, Some (c, _), Some s ->
-      let off = Sv_rules.Keyframe_steer.off_text s c in
-      let msg =
-        Printf.sprintf "keyframe steer: %s; %s, %d ms left." off (Taps.text t)
-          left
-      in
-      steps.log msg
+      steps.log
+        (Printf.sprintf "keyframe steer: %s; %s, %d ms left."
+           (Sv_rules.Keyframe_steer.off_text s c)
+           (Taps.text t) left)
   | Some t, _, _ ->
       steps.log (Printf.sprintf "follow: %s, %d ms left." (Taps.text t) left)
   | None, _, _ -> ()
 
 let last_moving moves =
-  let keep b (m : Walk.stick_move) =
-    if Float.hypot m.x m.y >= still then Some m else b
-  in
-  List.fold_left keep None moves
+  List.fold_left
+    (fun best (m : Walk.stick_move) ->
+      if Float.hypot m.x m.y >= still then Some m else best)
+    None moves
 
+(* A batch's state as it starts: camera swing/tap windows and played ms. *)
 let started setup (state : state) ~start ~hold_ms recorded =
   let swing = Taps.swing_end ~at:start recorded
   and tapped = Taps.tap_end ~at:start state.tap in
@@ -79,6 +79,7 @@ let started setup (state : state) ~start ~hold_ms recorded =
     played_ms;
   }
 
+(* Recording uses progress along the line; tail uses wall clock. *)
 let left_at (state : state) ~start ~hold_ms at_ms =
   let ms = at_ms -. start in
   let gone =
@@ -87,9 +88,6 @@ let left_at (state : state) ~start ~hold_ms at_ms =
   hold_ms - max 0 (min hold_ms (int_of_float gone))
 
 let resumed (state : state) w ~deg ~tap =
-  let steered_on =
-    Option.fold ~none:state.steered_on ~some:(fun (_, h) -> Some h) w.steer
-  in
   {
     state with
     gap = w.gap;
@@ -97,8 +95,10 @@ let resumed (state : state) w ~deg ~tap =
     deg;
     tap;
     steered = Option.is_some tap && Option.is_some w.steer;
-    steered_on;
-    center = w.center;
+    steered_on =
+      (match w.steer with
+      | Some (_, hits) -> Some hits
+      | None -> state.steered_on);
   }
 
 let tail_ms setup (state : state) w =
@@ -109,11 +109,17 @@ let tail_ms setup (state : state) w =
 
 let too_many_battles steps =
   steps.failed "leg_interrupted"
-    (Printf.sprintf "%d wild battles cut the wide-gap sticks." max_battles)
+    (Printf.sprintf
+       "%d wild battles cut the wide-gap sticks; the Pokémon there are not \
+        being passed."
+       max_battles)
 
 let tail_state state w ~ms =
-  let base = resumed state w ~deg:(Pokemon_dodge.to_end w.gap) ~tap:None in
-  { base with tail_left = state.tail_left - ms; tail = true }
+  {
+    (resumed state w ~deg:(Pokemon_dodge.to_end w.gap) ~tap:None) with
+    tail_left = state.tail_left - ms;
+    tail = true;
+  }
 
 let tail_msg w ~ms =
   Printf.sprintf
@@ -133,15 +139,17 @@ let after_battle_state setup steps moves (state : state) ~left =
     steered = false;
     battles = state.battles + 1;
     fled_at = Some (steps.now ());
-    center = Corridor_edges.empty_center;
   }
 
 let arrived setup steps ~left =
   let why =
-    if Option.is_some setup.keyframe then "key frames matched"
-    else "followed landmark beside us"
+    if Option.is_some setup.keyframe then
+      "the key frames match on readings in a row"
+    else "the followed landmark is beside us"
   in
-  steps.log (Printf.sprintf "Pokémon dodging: %s; %d ms left." why left);
+  steps.log
+    (Printf.sprintf "Pokémon dodging: %s; arrived, %d ms of sticks left." why
+       left);
   Ok ()
 
 let make_batch setup (state : state) ~hold_ms recorded rest start =
@@ -155,13 +163,13 @@ let make_batch setup (state : state) ~hold_ms recorded rest start =
       ground = None;
       arrived = false;
       steer = None;
-      center = state.center;
     }
   in
   let state = started setup state ~start ~hold_ms recorded in
   let pose_moves = if state.steered then recorded else rest in
   (start, w, state, on_frame setup w ~start ~state ~pose_moves rest)
 
+(* Made once at daemon stick start so probe uploads do not consume sticks. *)
 let batch_clock setup (state : state) ~hold_ms recorded rest =
   let began = ref None in
   fun start ->
@@ -191,6 +199,7 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
         ~left:(left_at state ~start ~hold_ms)
         state w stop
 
+(* Recording ran out on a detour: hold last stick until back on the line. *)
 and finish setup steps moves (state : state) w =
   match (last_moving moves, tail_ms setup state w) with
   | Some m, Some ms ->
@@ -212,6 +221,7 @@ and after_stop setup steps moves ~left state w = function
       let* intr = steps.check_interrupt () in
       after_battle setup steps moves ~left:(left cut.at_ms) state intr
 
+(* After a battle, turn the camera back and restart the line from here. *)
 and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
   let* () =
     match (intr, setup.follow, setup.steer) with
@@ -227,15 +237,9 @@ and go_on setup steps moves ~left state (intr : Map_walk.interrupt) =
   match intr with
   | Talk_started | Battle_started -> Ok ()
   | (Continue | Battle_over) when left <= 0 -> Ok ()
-  | Continue ->
-      steps.log
-        (Printf.sprintf
-           "Pokémon dodging: resuming after unheld dialog, %d ms left." left);
-      play_from setup steps moves ~hold_ms:left
-        { state with alert = Alert_escape.calm; deg = 0. }
-  | Battle_over when state.battles >= max_battles ->
+  | (Continue | Battle_over) when state.battles >= max_battles ->
       Error (too_many_battles steps)
-  | Battle_over ->
+  | Continue | Battle_over ->
       steps.log
         (Printf.sprintf
            "Pokémon dodging: going on after a wild battle, %d ms left." left);
@@ -246,12 +250,11 @@ let keyframe_reached setup steps played =
   match (played, setup.keyframe) with
   | Ok (), Some gate
     when not (Sv_rules.Keyframe_gate.reached gate !(setup.streak)) ->
-      let msg =
-        "the timed sticks ran out before the key frames matched ("
-        ^ Sv_rules.Keyframe_gate.to_string gate
-        ^ ")."
-      in
-      Error (steps.failed "keyframe_not_reached" msg)
+      Error
+        (steps.failed "keyframe_not_reached"
+           ("the timed sticks ran out before the key frames matched ("
+           ^ Sv_rules.Keyframe_gate.to_string gate
+           ^ ")."))
   | _ -> played
 
 let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
@@ -261,15 +264,15 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
       avoid = gap;
       lanes;
       rim;
-      arrive_x_px;
-      keyframe;
-      yaw = camera_yaw;
-      steer;
       follow =
         Option.map
           (fun landmark -> Taps.{ landmark; rate = Sv_rules.camera_tap_rate })
           follow;
+      arrive_x_px;
+      keyframe;
       streak = ref Sv_rules.Keyframe_gate.no_streak;
+      yaw = camera_yaw;
+      steer;
       total_ms = Timed_sticks.total_ms moves;
       recording = moves;
       steer_reached = ref (-1);
@@ -290,7 +293,6 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
       played_ms = 0;
       steered = false;
       steered_on = None;
-      center = Corridor_edges.empty_center;
     }
   in
   keyframe_reached setup steps

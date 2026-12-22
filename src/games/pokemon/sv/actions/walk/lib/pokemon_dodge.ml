@@ -244,10 +244,8 @@ let hold_line t =
   let along = along_line t in
   if Float.abs (along -. t.held) <= hold_slack then t.held else along
 
-let avoiding t = List.exists Tracks.confirmed t.tracks
-
 let turn t _pokemon =
-  if avoiding t || ground_ahead t then
+  if List.exists Tracks.confirmed t.tracks || ground_ahead t then
     let deg = steer t in
     if Float.abs deg < turns.step_deg /. 2. then 0. else deg
   else if Float.abs (off_line t) <= reach.on_line_within then hold_line t

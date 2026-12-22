@@ -25,9 +25,6 @@ type seen = Dodge_frame.seen = {
       (** Ground not to run on in the walking view, placed from the player. *)
   keyframe : Sv_rules.Keyframe_gate.hit list option;
       (** The key-frame probe's fits, when the walk has a ["keyframe"] end. *)
-  corridor : Sv_readers.Corridor_surface.reading option;
-      (** Live three-sector floor shares when the walk has a ["corridor"]
-          surface; [None] otherwise. *)
 }
 (** What a frame of the race shows. *)
 
