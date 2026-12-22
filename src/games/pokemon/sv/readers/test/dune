@@ -838,3 +838,10 @@
   gamepilot.wire
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_far_band)
+ (modules test_far_band)
+ (deps
+  (glob_files fixtures/far_band/*.pgm))
+ (libraries ounit2 matchers gamepilot.sv_readers))
