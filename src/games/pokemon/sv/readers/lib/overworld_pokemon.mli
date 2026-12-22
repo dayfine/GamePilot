@@ -2,8 +2,8 @@
     grass ({!probes}/{!sightings}, Girafarig's yellow) and on blue cave stone
     ({!cave_probes}/{!cave_sightings}, warm tan/yellow, pink Scream Tail, and
     violet Venomoth/Glimmet). GamePilot's own; the fork uses a trained object
-    detector there. On grass, Scarlet's uniform orange is outside the range; on
-    cave stone, the centred player box is excluded. *)
+    detector there. Both exclude the centred player sprite (head on grass, full
+    body on cave stone). *)
 
 type sighting = {
   x : float;
@@ -21,8 +21,8 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 
 val sightings : Effects.measurements -> sighting list
 (** The Pokémon in view, nearest (lowest on screen) first: the probe's blobs
-    ringed by grass, outside the minimap, a subtitle's name bar and the bottom
-    rows' prompts. None when the probe is missing. *)
+    ringed by grass, outside the player sprite, the minimap, a subtitle's name
+    bar and the bottom rows' prompts. None when the probe is missing. *)
 
 val feet : sighting -> float * float
 (** Where the Pokémon stands: its box's bottom centre. *)
@@ -33,7 +33,7 @@ val on_ground : Wire.Blob_find.blob -> bool
 
 val is_pokemon : Wire.Blob_find.blob -> bool
 (** Whether a blob of the herd probe reads as a wild Pokémon: ringed by grass,
-    not a bar, and {!on_ground}. *)
+    not a bar, outside the player sprite, and {!on_ground}. *)
 
 val sighting_of : Wire.Blob_find.blob -> sighting
 (** A blob's box as a sighting. *)

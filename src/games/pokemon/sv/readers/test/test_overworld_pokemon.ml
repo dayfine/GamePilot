@@ -157,6 +157,40 @@ let cave_probes_and_sightings _ =
   in
   assert_that (List.length got) (equal_to ~printer:string_of_int 1)
 
+let blob ~x ~y ~w ~h ~ground : Wire.Blob_find.blob =
+  {
+    x;
+    y;
+    w;
+    h;
+    fill = 0.7;
+    filter = 0;
+    stray = Some 0.;
+    score = None;
+    overlap = None;
+    ground = Some ground;
+  }
+
+let player_sprite_excluded_on_grass _ =
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let probe_id = (List.hd (Overworld_pokemon.probes ~picture)).id in
+  let hair_a = blob ~x:934. ~y:584. ~w:58. ~h:45. ~ground:0.34 in
+  let hair_b = blob ~x:926. ~y:582. ~w:59. ~h:41. ~ground:0.38 in
+  let off_player = blob ~x:400. ~y:500. ~w:80. ~h:90. ~ground:0.5 in
+  let only_player =
+    Overworld_pokemon.sightings
+      (measurements [ (probe_id, Wire.Find { blobs = [ hair_a; hair_b ] }) ])
+  in
+  assert_that only_player is_empty;
+  let mixed =
+    Overworld_pokemon.sightings
+      (measurements
+         [ (probe_id, Wire.Find { blobs = [ hair_a; off_player; hair_b ] }) ])
+  in
+  assert_that
+    (List.map Overworld_pokemon.feet mixed)
+    (elements_are [ equal_to (440., 590.) ])
+
 let cave_frames = fixture "cave-pokemon"
 let cave_shifted = fixture "cave-pokemon.shifted"
 
@@ -193,4 +227,6 @@ let () =
            "the herd is listed nearest first" >:: nearest_first;
            "no probe, no sighting" >:: no_probe;
            "cave probes and sightings" >:: cave_probes_and_sightings;
+           "player sprite is excluded from grass sightings"
+           >:: player_sprite_excluded_on_grass;
          ])
