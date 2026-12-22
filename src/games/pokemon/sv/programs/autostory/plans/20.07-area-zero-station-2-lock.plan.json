@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "fork AutoStory segment 36 checkpoint 96 lines 279-303; start pose verified from 20.06 end frame",
-    "notes": "Starts in the overworld facing Research Station 2's door dead-center where 20.06-area-zero-station-1-to-station-2 ends. Walks straight into the door, clears the entry cutscene, walks forward pressing A to Lock 2's panel, and mashes through the lock prompt and Scarlet/Violet Book cutscene back to free control inside Research Station 2."
+    "notes": "Starts in the overworld facing Research Station 2's door dead-center where 20.06-area-zero-station-2 ends. Walks straight into the door, clears the entry cutscene, walks forward pressing A to Lock 2's panel, and mashes through the lock prompt and Scarlet/Violet Book cutscene back to free control inside Research Station 2."
   },
   "checkpoint": {
     "id": "20.07-area-zero-station-2-lock",

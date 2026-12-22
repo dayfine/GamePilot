@@ -5,12 +5,11 @@
   "metadata": {
     "phase": "testing",
     "retries": 0,
-    "source": "2026-12-22 4-arrow PoC route grounded on area-zero-station-1-to-2-scaled.plane.json + 99.56 SIFT pins + Console A ramp/lawn pins",
-    "notes": "4-arrow route from Station 1 panel to Station 2 cutscene. Every outdoor walk uses pure sticks + universal 1.0 s ground optical-flow stall hard-fail + SIFT keyframe_steer (zero follow/Flee_reaim crashes).",
-    "compiled_upto_arrow": 4
+    "source": "2026-12-22 straight-L-stick Station 1 to Station 2 drive + Console A SIFT landmark pins",
+    "notes": "Route from Research Station 1 panel to Research Station 2 cutscene. Every outdoor walk uses timed sticks, wild-Pokemon dodging, and SIFT keyframe_steer."
   },
   "checkpoint": {
-    "id": "20.06-area-zero-station-1-to-station-2",
+    "id": "20.06-area-zero-station-2",
     "title": "Area Zero: Research Station 1 to Research Station 2 cutscene",
     "events": [
       {
