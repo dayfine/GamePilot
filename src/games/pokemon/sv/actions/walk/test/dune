@@ -304,3 +304,23 @@
   gamepilot.sv_rules
   gamepilot.sv_readers
   gamepilot.sv_walk))
+
+(test
+ (name test_flee_reaim)
+ (modules test_flee_reaim)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.camera_aim
+  gamepilot.engine_run
+  gamepilot.sv_walk))
+
+(test
+ (name test_visual_stall)
+ (modules test_visual_stall)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_walk))
