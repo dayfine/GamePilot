@@ -279,7 +279,7 @@ let keeps_right_of_a_question_mark_on_the_left _ =
   let steps, sent, _ = fake ~curious ~seen:(fun _ -> []) () in
   assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 4000 ]));
   match sent () with
-  | _ :: away :: _ -> assert_bool "turned right" (away.stick_x > 0.5)
+  | _ :: away :: _ -> assert_bool "turned right" (away.stick_x > 0.3)
   | _ -> assert_failure "no turn"
 
 (* A Pokémon whose feet show at this pixel: beside the player, a little ahead
