@@ -7,6 +7,7 @@ module TC = Frlg_readers.Trade_center
 module LT = Frlg_link_trade.Link_trade
 module TP = Frlg_link_trade.Trade_plan
 module Live = Frlg_link_trade.Live_link_trade
+module Console = Frlg_link_trade.Link_trade_console
 module Multi_console_run = Live_run.Multi_console_run
 module Daemon_process = Live_run.Daemon_process
 
@@ -128,6 +129,23 @@ let test_open_chain _ =
   assert_that (List.rev left.offered) (equal_to [ 1; 2; 3; 4; 5; 6 ]);
   assert_that (List.rev right.offered) (equal_to [ 1; 1; 1; 1; 1; 1 ])
 
+(* A refused schedule ends the run before consoles.json is read: slots
+   without touch_trade walked both consoles to the desk first (2026-12-22). *)
+let test_bad_schedule_before_consoles _ =
+  let setup : Console.setup =
+    {
+      daemon = "no-daemon";
+      runs_dir = "no-runs";
+      console_ids = [];
+      options = [ ("slots", "4,5,6,3"); ("close_cycle", "false") ];
+      slot_options = [];
+      log = ignore;
+    }
+  in
+  assert_that (Console.run setup)
+    (equal_to
+       (Error "slots requires touch_trade=true (use pairs for straight swaps)"))
+
 let test_disallow_evolution_presses_b _ =
   let sim = Link_sim.make ~role:LT.Right ~evolve:true in
   sim.phase <- Link_sim.Anim (1, Link_sim.anim_frames true);
@@ -163,6 +181,7 @@ let () =
            "two_trades_desk_to_upstairs" >:: test_two_trades_desk_to_upstairs;
            "cyclic_chain" >:: test_cyclic_chain;
            "open_chain" >:: test_open_chain;
+           "bad_schedule_before_consoles" >:: test_bad_schedule_before_consoles;
            "disallow_evolution_presses_b" >:: test_disallow_evolution_presses_b;
            "rejects_wrong_slot_names" >:: test_rejects_wrong_slot_names;
          ])

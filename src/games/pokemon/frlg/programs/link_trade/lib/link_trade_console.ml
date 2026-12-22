@@ -225,10 +225,18 @@ let held_run setup roles_consoles held =
   Multi_console_run.with_run ~steps ~dir:(run_dir setup) ~slots
     (body setup ~console_of)
 
+(* The trades asked for, checked before a console is taken: a schedule the
+   planner refuses must not cost the walk to the desk. *)
+let check_trades setup =
+  match option setup "stop_at" with
+  | Some "desk" -> Ok ()
+  | _ -> Result.map ignore (Trade_plan.of_raw_options setup.options)
+
 let run setup =
   let* _checked =
     Run_options.check Frlg_actions.Link_trade_options.decls setup.options
   in
+  let* () = check_trades setup in
   let* table = Console_config.load () in
   let* consoles = lookup_all table setup.console_ids in
   let* roles_consoles = zip_roles Link_trade.roles consoles in
