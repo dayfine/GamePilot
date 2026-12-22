@@ -231,23 +231,37 @@ let miss_config ~foe_species = function
       }
   | P.Throw_only -> P.default_catch_config
 
-(* A visual miss caught with row cal_ball_row's balls, its Summary read. *)
-let calibration_catch ~log st ~foe_species ~shiny_at ~party policy =
+type run_catch =
+  log:(string -> unit) ->
+  Battle_catch_steps.config ->
+  policy ->
+  Pokemon_catch.Catch_runner.outcome
+
+let catch_in_battle ~log config policy =
+  Pokemon_catch.Catch_runner.run ~log
+    (Battle_catch_steps.make ~log config)
+    policy
+
+(* A visual miss caught with row cal_ball_row's balls, its Summary read. A foe
+   that got away (a Safari foe fled) leaves no sample, as an uncaught miss. *)
+let calibration_catch ~log st ~(run_catch : run_catch) ~foe_species ~shiny_at
+    ~party policy =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let config, policy =
     ball_row_catch ~ball_row:st.spec.cal_ball_row
       (miss_config ~foe_species st.spec.catch_mode, policy)
   in
-  let steps = Battle_catch_steps.make ~log config in
-  match Pokemon_catch.Catch_runner.run ~log steps policy with
+  match run_catch ~log config policy with
   | Pokemon_catch.Catch_runner.Caught _ ->
       if Capture_steps.finish_catch ~log Party then
         ignore (shiny_at (party + 1) : string option)
       else log (st.label () ^ ": calibration catch did not return to overworld.")
-  | _ -> log (st.label () ^ ": calibration catch ended without catching.")
+  | _ ->
+      log (st.label () ^ ": calibration catch ended without catching.");
+      keep_aim_moving ~log st !(st.target) None
 
 (* Uncaught: no sample, so time another target (the fork keeps its own). *)
-let fast_calibration_on_miss ~log st ~shiny_at ~party =
+let fast_calibration_on_miss ~log st ~run_catch ~shiny_at ~party =
   let read = lazy (Capture_steps.read_foe_species ()) in
   let foe_species () = Lazy.force read in
   match st.spec.calibration_catch ~species:foe_species with
@@ -255,7 +269,7 @@ let fast_calibration_on_miss ~log st ~shiny_at ~party =
       log (st.label () ^ ": visual miss left uncaught: no sample.");
       keep_aim_moving ~log st !(st.target) None
   | Some policy ->
-      calibration_catch ~log st ~foe_species ~shiny_at ~party policy
+      calibration_catch ~log st ~run_catch ~foe_species ~shiny_at ~party policy
 
 let calibrated_catch ~log ~show_counters ~find_encounter ~prepare capture ~party
     =
@@ -277,7 +291,8 @@ let initial_csf_offset ?saved spec =
 
 let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
     ?(calibrator = RC.empty) ?shiny_ball_row ?(excluded = [])
-    ?(on_exclude = ignore) (spec : spec) : Wild_rng.game_steps =
+    ?(on_exclude = ignore) ?(run_catch = catch_in_battle) (spec : spec) :
+    Wild_rng.game_steps =
   let attempt = ref 0 and total = max 1 spec.total_attempts in
   let st =
     {
@@ -298,7 +313,7 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
   let prepare = prepare_target ~log st in
   let shiny_at = calibrated_shiny_at ~log st in
   let on_miss =
-    if spec.is_switch then fast_calibration_on_miss ~log st ~shiny_at
+    if spec.is_switch then fast_calibration_on_miss ~log st ~run_catch ~shiny_at
     else fun ~party:_ -> ()
   in
   let find_encounter () =

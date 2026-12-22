@@ -162,6 +162,13 @@ type spec = {
 }
 (** Encounter-specific hooks supplied to {!make}. *)
 
+type run_catch =
+  log:(string -> unit) ->
+  Battle_catch_steps.config ->
+  policy ->
+  Pokemon_catch.Catch_runner.outcome
+(** How a calibration catch is played: the live battle's, or a test's. *)
+
 val make :
   log:(string -> unit) ->
   ?show_counters:(Wire.Watch.counter list -> unit) ->
@@ -170,9 +177,10 @@ val make :
   ?shiny_ball_row:int ->
   ?excluded:(int * int) list ->
   ?on_exclude:(int * int -> unit) ->
+  ?run_catch:run_catch ->
   spec ->
   Wild_rng.game_steps
-(** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration from
-    [calibrator] (default empty; {!Rng_miss_calibration.carried_calibrator} on a
-    Switch run), avoiding [excluded] and telling [on_exclude] each target a miss
-    adds; [shiny_ball_row] as {!policy_catch_for}'s. *)
+(** Live {!Wild_rng.game_steps} calibrated across misses from [calibrator]
+    (default empty), avoiding [excluded]. [on_exclude] is told each target set
+    aside: a miss that moved no offset, was left uncaught, or whose foe got away
+    from [run_catch]. [shiny_ball_row] as {!policy_catch_for}'s. *)
