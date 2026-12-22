@@ -125,15 +125,6 @@ let scroll_down () =
     ~hold_ms:(2 * press.scroll_delay_ms)
     ~cooldown_ms:press.scroll_delay_ms Wire.Down
 
-(* X on the running game's tile. The popup can show after the mash ends, and
-   HOME, still on screen, would then read as "no popup": so it gets
-   [popup_wait_ms] to show. Not in the fork. *)
-let ask_to_close () =
-  P.mash Wire.X close_cfg.mash_ms;
-  ignore
-    (wait_for ~timeout_ms:close_cfg.popup_wait_ms
-       (held holds.watcher_ms (screen_is Close_game)))
-
 let reselect_and_close ~log =
   log
     "Failed to close game once. Either game is already closed, or the game is \
@@ -144,7 +135,7 @@ let reselect_and_close ~log =
     Wire.Home;
   let* () = go_home ~log in
   log "Try again to close the game.";
-  ask_to_close ();
+  P.mash Wire.X close_cfg.mash_ms;
   Ok ()
 
 type close_state = { seen : bool; homes : int }
@@ -159,7 +150,7 @@ let close_step ~log st = function
       Again { st with seen = true }
   | Some Home when st.seen -> Done (Ok ())
   | Some Home when st.homes = 0 ->
-      ask_to_close ();
+      P.mash Wire.X close_cfg.mash_ms;
       Again { st with homes = 1 }
   | Some Home when st.homes = 1 -> (
       match reselect_and_close ~log with
@@ -180,16 +171,28 @@ let close_step ~log st = function
          10 seconds.";
       Again st
 
+(* The popup can show after X's mash ends, and HOME, still on screen, would
+   then read as "no popup" and be pressed, cancelling it: so after an X the
+   popup alone gets [popup_wait_ms] first. Not in the fork. *)
+let next_screen st =
+  let popup =
+    if st.homes = 0 || st.seen then None
+    else
+      wait_for ~timeout_ms:close_cfg.popup_wait_ms
+        (held holds.watcher_ms (screen_is Close_game))
+  in
+  match popup with
+  | Some () -> Some Close_game
+  | None ->
+      wait_for ~timeout_ms:close_cfg.wait_ms (held holds.watcher_ms screen_of)
+
 (* Bounded where the fork loops on (20 rounds), ending in an error. *)
 let rec close_loop ~log st round =
   if round >= close_cfg.rounds then
     Error
       (Printf.sprintf "the game did not close in %d rounds" close_cfg.rounds)
   else
-    let screen =
-      wait_for ~timeout_ms:close_cfg.wait_ms (held holds.watcher_ms screen_of)
-    in
-    match close_step ~log st screen with
+    match close_step ~log st (next_screen st) with
     | Done r -> r
     | Again st -> close_loop ~log st (round + 1)
 
