@@ -99,7 +99,7 @@ let start_frame_path setup cp =
 
 (* On the Switch: initial screen check and back to the last save (unless already
    at start), then the start check and the run. *)
-(* The end of the console's last saved pass; an unreadable file is logged
+(* Where the console's last save stands; an unreadable file is logged
    and taken as none. *)
 let last_end setup log =
   match Last_end.load ~states:setup.states ~console_id:setup.console_id with

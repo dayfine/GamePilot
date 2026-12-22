@@ -1,7 +1,7 @@
 (** Where a run on the console (no save state) starts. In order: the end carried
     from the checkpoint before it in this series ([carried]), the declared start
-    when its kept frame proved the place ([proven]), the end of the console's
-    last saved pass ({!Last_end}). With none the position is unknown, and the
+    when its kept frame proved the place ([proven]), the place the console's
+    last save stands ({!Last_end}). With none the position is unknown, and the
     start check fails rather than taking the start as holding
     (Frlg_checkpoints.Checkpoint_run.run's [assume_start]). *)
 

@@ -1,6 +1,6 @@
 (* Where a run on the console starts: the end carried from the checkpoint
    before it in this series, else the start proven by its kept frame, else the
-   end kept from the console's last saved pass (Last_end). With none, the
+   place the console's last save stands (Last_end). With none, the
    position is unknown and the start check fails rather than holds. *)
 
 open Pokemon_engine

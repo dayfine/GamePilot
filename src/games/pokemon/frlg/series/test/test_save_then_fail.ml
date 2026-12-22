@@ -87,7 +87,9 @@ let options : Checkpoint_run.options =
 let last_end_after ?(after = S.Overworld) ?(start = Some at_house) backend
     events =
   let states = Filename.temp_dir "save_then_fail_" "" in
-  assert_equal (Ok ()) (Last_end.write ~states ~console_id (Some vermilion));
+  assert_that
+    (Last_end.write ~states ~console_id (Some vermilion))
+    (is_ok_and_holds (equal_to ()));
   let plan =
     Plan.make ~game:"frlg"
       ~checkpoint:{ checkpoint_id = "cp"; title = "cp"; start; events }
@@ -101,7 +103,7 @@ let last_end_after ?(after = S.Overworld) ?(start = Some at_house) backend
           ?on_saved:(Last_end.on_saved ~states ~console_id ~log:ignore backend)
           options Frlg_world.pallet plan)
   in
-  assert_bool "the run fails" (Result.is_error result);
+  assert_that result is_error;
   Last_end.load ~states ~console_id
 
 let is_at expected =
