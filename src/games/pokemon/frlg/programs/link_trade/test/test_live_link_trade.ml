@@ -170,6 +170,23 @@ let test_never_on_the_chair _ =
     (sits (List.init 40 Fun.id))
     (equal_to (Error "seat_at_table: not on the chair"))
 
+let cancels ~partner_party slot =
+  let sim = Link_sim.make ~partner_party ~role:LT.Right ~evolve:false () in
+  sim.phase <- Link_sim.Table (Some (Frlg_readers.Trade_center.Slot slot));
+  let steps = Live.live_game_steps ~config:fast_config ~role:LT.Right () in
+  Link_sim.run sim (fun () -> steps.exit_trade_table ())
+
+(* The partner list's left column loops over its three rows without CANCEL, so
+   the way there must hold from any slot for every size of partner party. *)
+let test_cancel_for_every_partner_party _ =
+  List.iter
+    (fun partner_party ->
+      List.iter
+        (fun slot ->
+          assert_that (cancels ~partner_party slot) (equal_to (Ok ())))
+        [ 1; 2; 3; 4; 5; 6 ])
+    [ 1; 2; 3; 4; 5; 6 ]
+
 module Report = Frlg_link_trade.Trade_report
 
 let states (sim : Link_sim.t) =
@@ -203,10 +220,7 @@ let test_report_shows_trades _ =
   assert_that
     (List.mem "[left] [Trade] 1: party slot 3" left.logged)
     (equal_to true);
-  assert_that
-    (List.mem "[right] [Trade] 1: done, the Pokemon received evolved"
-       right.logged)
-    (equal_to true);
+  assert_that (List.mem "[right] [Trade] 1: done" right.logged) (equal_to true);
   assert_that (Report.failure report) (equal_to None)
 
 let test_report_shows_the_failure _ =
@@ -319,6 +333,8 @@ let () =
            "sits_with_dropped_presses" >:: test_sits_with_dropped_presses;
            "never_on_the_chair" >:: test_never_on_the_chair;
            "report_shows_trades" >:: test_report_shows_trades;
+           "cancel_for_every_partner_party"
+           >:: test_cancel_for_every_partner_party;
            "record_keeps_the_failure" >:: test_record_keeps_the_failure;
            "report_shows_the_failure" >:: test_report_shows_the_failure;
            "disallow_evolution_presses_b" >:: test_disallow_evolution_presses_b;

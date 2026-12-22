@@ -91,11 +91,9 @@ let picked t ~slot n party_slot select =
   on_error t ~slot (trade_id n) (select party_slot)
 
 let traded t ~slot n result =
-  let line evolved =
-    Printf.sprintf "[Trade] %d: done%s" n
-      (if evolved then ", the Pokemon received evolved" else "")
-  in
-  Result.iter (fun evolved -> log t ~slot (line evolved)) result;
+  Result.iter
+    (fun _ -> log t ~slot (Printf.sprintf "[Trade] %d: done" n))
+    result;
   ended t ~slot (trade_id n) result
 
 let game_steps t ~slot (steps : Link_trade.game_steps) : Link_trade.game_steps =

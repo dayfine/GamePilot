@@ -193,9 +193,7 @@ let trade run ctx plan =
   let* summary =
     Live_link_trade.run_on_consoles ~report:run.report ~steps ctx plan
   in
-  setup.log
-    (Printf.sprintf "[Trade] %d trades, %d evolutions left, %d right"
-       summary.trades_completed summary.left_evolutions summary.right_evolutions);
+  setup.log (Printf.sprintf "[Trade] %d trades done" summary.trades_completed);
   Ok ()
 
 let body run plan ~console_of (ctx : Multi_console_run.context) =
