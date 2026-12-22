@@ -10,6 +10,7 @@ type seen = Dodge_frame.seen = {
   curious : Sv_readers.Curious_mark.mark list;
   rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
+  corridor : Sv_readers.Corridor_surface.reading option;
 }
 
 type game_steps = {
@@ -48,8 +49,7 @@ let log_turn (setup : setup) steps (state : state) (w : watch) ~left ~at_ms =
   | Some t, Some (c, _), Some s ->
       steps.log
         (Printf.sprintf "keyframe steer: %s; %s, %d ms left."
-           (Sv_rules.Keyframe_steer.off_text s c)
-           (Taps.text t) left)
+           (Sv_rules.Keyframe_steer.off_text s c) (Taps.text t) left)
   | Some t, _, _ ->
       steps.log (Printf.sprintf "follow: %s, %d ms left." (Taps.text t) left)
   | None, _, _ -> ()
@@ -99,6 +99,7 @@ let resumed (state : state) w ~deg ~tap =
       (match w.steer with
       | Some (_, hits) -> Some hits
       | None -> state.steered_on);
+    center = w.center;
   }
 
 let tail_ms setup (state : state) w =
@@ -139,6 +140,7 @@ let after_battle_state setup steps moves (state : state) ~left =
     steered = false;
     battles = state.battles + 1;
     fled_at = Some (steps.now ());
+    center = Corridor_edges.empty_center;
   }
 
 let arrived setup steps ~left =
@@ -163,6 +165,7 @@ let make_batch setup (state : state) ~hold_ms recorded rest start =
       ground = None;
       arrived = false;
       steer = None;
+      center = state.center;
     }
   in
   let state = started setup state ~start ~hold_ms recorded in
@@ -237,9 +240,15 @@ and go_on setup steps moves ~left state (intr : Map_walk.interrupt) =
   match intr with
   | Talk_started | Battle_started -> Ok ()
   | (Continue | Battle_over) when left <= 0 -> Ok ()
-  | (Continue | Battle_over) when state.battles >= max_battles ->
+  | Continue ->
+      steps.log
+        (Printf.sprintf
+           "Pokémon dodging: resuming after unheld dialog, %d ms left." left);
+      play_from setup steps moves ~hold_ms:left
+        { state with alert = Alert_escape.calm; deg = 0. }
+  | Battle_over when state.battles >= max_battles ->
       Error (too_many_battles steps)
-  | Continue | Battle_over ->
+  | Battle_over ->
       steps.log
         (Printf.sprintf
            "Pokémon dodging: going on after a wild battle, %d ms left." left);
@@ -261,18 +270,12 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
     ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw) moves =
   let setup =
     {
-      avoid = gap;
-      lanes;
-      rim;
+      avoid = gap; lanes; rim; arrive_x_px; keyframe; yaw = camera_yaw; steer;
       follow =
         Option.map
           (fun landmark -> Taps.{ landmark; rate = Sv_rules.camera_tap_rate })
           follow;
-      arrive_x_px;
-      keyframe;
       streak = ref Sv_rules.Keyframe_gate.no_streak;
-      yaw = camera_yaw;
-      steer;
       total_ms = Timed_sticks.total_ms moves;
       recording = moves;
       steer_reached = ref (-1);
@@ -280,19 +283,10 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
   in
   let init : state =
     {
-      gap = on_recording setup moves;
-      alert = Alert_escape.calm;
-      deg = 0.;
-      battles = 0;
-      tail_left = max_tail_ms;
-      tail = false;
-      tap = None;
-      tap_ready_at = 0.;
-      blind_until = 0.;
-      fled_at = None;
-      played_ms = 0;
-      steered = false;
-      steered_on = None;
+      gap = on_recording setup moves; alert = Alert_escape.calm; deg = 0.;
+      battles = 0; tail_left = max_tail_ms; tail = false; tap = None;
+      tap_ready_at = 0.; blind_until = 0.; fled_at = None; played_ms = 0;
+      steered = false; steered_on = None; center = Corridor_edges.empty_center;
     }
   in
   keyframe_reached setup steps
