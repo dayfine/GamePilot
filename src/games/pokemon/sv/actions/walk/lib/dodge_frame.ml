@@ -13,11 +13,6 @@ type seen = {
   corridor : Sv_readers.Corridor_surface.reading option;
 }
 
-(* Turn held >= 300 ms so flickering sightings do not flutter the stick. *)
-let min_turn_ms = 300.
-let still = 0.2
-let flee_change_deg = 5.
-
 type tap = Taps.tap
 type follow = Taps.follow
 
@@ -52,6 +47,10 @@ type setup = {
   recording : Walk.stick_move list;
   steer_reached : int ref;
 }
+
+let min_turn_ms = 300.
+let still = 0.2
+let flee_change_deg = 5.
 
 let turned_move deg (m : Walk.stick_move) =
   let x, y = Pokemon_dodge.turned deg (m.x, m.y) in

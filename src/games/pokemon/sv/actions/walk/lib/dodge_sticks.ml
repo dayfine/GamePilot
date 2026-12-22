@@ -37,8 +37,6 @@ open Dodge_frame
 module Taps = Walk_camera_taps
 
 let ( let* ) = Result.bind
-
-(* At most 3 battles; detours get up to 4 s of tail, skipping tails < 150 ms. *)
 let max_battles = 3
 let max_tail_ms = 4000
 let min_tail_ms = 150
@@ -47,21 +45,22 @@ let log_turn (setup : setup) steps (state : state) (w : watch) ~left ~at_ms =
   if w.want <> state.deg then steps.log (turn_text w ~left ~at_ms);
   match (w.tap, w.steer, setup.steer) with
   | Some t, Some (c, _), Some s ->
-      steps.log
-        (Printf.sprintf "keyframe steer: %s; %s, %d ms left."
-           (Sv_rules.Keyframe_steer.off_text s c)
-           (Taps.text t) left)
+      let off = Sv_rules.Keyframe_steer.off_text s c in
+      let msg =
+        Printf.sprintf "keyframe steer: %s; %s, %d ms left." off (Taps.text t)
+          left
+      in
+      steps.log msg
   | Some t, _, _ ->
       steps.log (Printf.sprintf "follow: %s, %d ms left." (Taps.text t) left)
   | None, _, _ -> ()
 
 let last_moving moves =
-  List.fold_left
-    (fun best (m : Walk.stick_move) ->
-      if Float.hypot m.x m.y >= still then Some m else best)
-    None moves
+  let keep b (m : Walk.stick_move) =
+    if Float.hypot m.x m.y >= still then Some m else b
+  in
+  List.fold_left keep None moves
 
-(* A batch's state as it starts: camera swing/tap windows and played ms. *)
 let started setup (state : state) ~start ~hold_ms recorded =
   let swing = Taps.swing_end ~at:start recorded
   and tapped = Taps.tap_end ~at:start state.tap in
@@ -80,7 +79,6 @@ let started setup (state : state) ~start ~hold_ms recorded =
     played_ms;
   }
 
-(* Recording uses progress along the line; tail uses wall clock. *)
 let left_at (state : state) ~start ~hold_ms at_ms =
   let ms = at_ms -. start in
   let gone =
@@ -89,6 +87,9 @@ let left_at (state : state) ~start ~hold_ms at_ms =
   hold_ms - max 0 (min hold_ms (int_of_float gone))
 
 let resumed (state : state) w ~deg ~tap =
+  let steered_on =
+    Option.fold ~none:state.steered_on ~some:(fun (_, h) -> Some h) w.steer
+  in
   {
     state with
     gap = w.gap;
@@ -96,10 +97,7 @@ let resumed (state : state) w ~deg ~tap =
     deg;
     tap;
     steered = Option.is_some tap && Option.is_some w.steer;
-    steered_on =
-      (match w.steer with
-      | Some (_, hits) -> Some hits
-      | None -> state.steered_on);
+    steered_on;
     center = w.center;
   }
 
@@ -111,17 +109,11 @@ let tail_ms setup (state : state) w =
 
 let too_many_battles steps =
   steps.failed "leg_interrupted"
-    (Printf.sprintf
-       "%d wild battles cut the wide-gap sticks; the Pokémon there are not \
-        being passed."
-       max_battles)
+    (Printf.sprintf "%d wild battles cut the wide-gap sticks." max_battles)
 
 let tail_state state w ~ms =
-  {
-    (resumed state w ~deg:(Pokemon_dodge.to_end w.gap) ~tap:None) with
-    tail_left = state.tail_left - ms;
-    tail = true;
-  }
+  let base = resumed state w ~deg:(Pokemon_dodge.to_end w.gap) ~tap:None in
+  { base with tail_left = state.tail_left - ms; tail = true }
 
 let tail_msg w ~ms =
   Printf.sprintf
@@ -146,13 +138,10 @@ let after_battle_state setup steps moves (state : state) ~left =
 
 let arrived setup steps ~left =
   let why =
-    if Option.is_some setup.keyframe then
-      "the key frames match on readings in a row"
-    else "the followed landmark is beside us"
+    if Option.is_some setup.keyframe then "key frames matched"
+    else "followed landmark beside us"
   in
-  steps.log
-    (Printf.sprintf "Pokémon dodging: %s; arrived, %d ms of sticks left." why
-       left);
+  steps.log (Printf.sprintf "Pokémon dodging: %s; %d ms left." why left);
   Ok ()
 
 let make_batch setup (state : state) ~hold_ms recorded rest start =
@@ -173,7 +162,6 @@ let make_batch setup (state : state) ~hold_ms recorded rest start =
   let pose_moves = if state.steered then recorded else rest in
   (start, w, state, on_frame setup w ~start ~state ~pose_moves rest)
 
-(* Made once at daemon stick start so probe uploads do not consume sticks. *)
 let batch_clock setup (state : state) ~hold_ms recorded rest =
   let began = ref None in
   fun start ->
@@ -203,7 +191,6 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
         ~left:(left_at state ~start ~hold_ms)
         state w stop
 
-(* Recording ran out on a detour: hold last stick until back on the line. *)
 and finish setup steps moves (state : state) w =
   match (last_moving moves, tail_ms setup state w) with
   | Some m, Some ms ->
@@ -225,7 +212,6 @@ and after_stop setup steps moves ~left state w = function
       let* intr = steps.check_interrupt () in
       after_battle setup steps moves ~left:(left cut.at_ms) state intr
 
-(* After a battle, turn the camera back and restart the line from here. *)
 and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
   let* () =
     match (intr, setup.follow, setup.steer) with
@@ -260,11 +246,12 @@ let keyframe_reached setup steps played =
   match (played, setup.keyframe) with
   | Ok (), Some gate
     when not (Sv_rules.Keyframe_gate.reached gate !(setup.streak)) ->
-      Error
-        (steps.failed "keyframe_not_reached"
-           ("the timed sticks ran out before the key frames matched ("
-           ^ Sv_rules.Keyframe_gate.to_string gate
-           ^ ")."))
+      let msg =
+        "the timed sticks ran out before the key frames matched ("
+        ^ Sv_rules.Keyframe_gate.to_string gate
+        ^ ")."
+      in
+      Error (steps.failed "keyframe_not_reached" msg)
   | _ -> played
 
 let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
