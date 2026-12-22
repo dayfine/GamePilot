@@ -188,10 +188,6 @@ let capped_postconditions ~grind_cap (plan : PE.Plan.t) =
       ( { p with knows = []; levels = [] },
         List.map skipped_knows p.knows @ List.map skipped_level p.levels )
 
-(* The game with the caller's own actions first (a shadow plan's). *)
-let with_actions actions (game : PE.Game.t) =
-  { game with game_actions = actions @ game.game_actions }
-
 type from_event = { range : Engine_run.Event_range.t; kept : PE.Saved.t }
 type keep_event_state = index:int -> PE.Plan.event -> PE.Saved.t -> unit
 
@@ -242,8 +238,8 @@ let keeping_states ?on_event ~keep ~first
 (* The overworld's probes stay subscribed through the run; a walk, a menu
    action and a battle add their own. [end_at] is where the walks reckon the
    player: FireRed reads no position. *)
-let run_with_center ?at ~assume_start ?end_at ?on_event ~actions ?from_event
-    ?keep_event_state ?kept_party options ~center world plan =
+let run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
+    ?from_event ?keep_event_state ?kept_party options ~center world plan =
   Option.iter (fun s -> ignore (Effects.load_state s)) options.state;
   let game =
     A.Checkpoint_game.create ?kept_party
@@ -271,7 +267,9 @@ let run_with_center ?at ~assume_start ?end_at ?on_event ~actions ?from_event
           ~some:(fun r -> r.Engine_run.Event_range.first)
           events
       in
-      let game = with_actions actions (A.Checkpoint_game.game game) in
+      let game =
+        Caller_hooks.add ?on_saved ~actions (A.Checkpoint_game.game game)
+      in
       let on_event =
         keeping_states ?on_event ~keep:keep_event_state ~first checkpoint
           (fun () -> { Pokemon_engine.Saved.start; at = game.position () })
@@ -284,13 +282,13 @@ let run_with_center ?at ~assume_start ?end_at ?on_event ~actions ?from_event
         ~require_start:(not assume_start) game checkpoint
       |> Result.map (fun () -> game.position ()))
 
-let run ?at ?(assume_start = true) ?end_at ?on_event ?(actions = []) ?from_event
-    ?keep_event_state ?kept_party options world plan =
+let run ?at ?(assume_start = true) ?end_at ?on_event ?on_saved ?(actions = [])
+    ?from_event ?keep_event_state ?kept_party options world plan =
   match resolve_center options.center with
   | Error msg -> Error (bad_center plan msg)
   | Ok center ->
-      run_with_center ?at ~assume_start ?end_at ?on_event ~actions ?from_event
-        ?keep_event_state ?kept_party options ~center world plan
+      run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
+        ?from_event ?keep_event_state ?kept_party options ~center world plan
 
 let goal_holds ~log ~id (goal : Pokemon_engine.Postconditions.t) =
   let module C = Pokemon_engine.Postcondition_check in

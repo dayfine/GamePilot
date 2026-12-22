@@ -253,17 +253,25 @@ let turn t _pokemon =
   else if Float.abs (off_line t) <= reach.on_line_within then hold_line t
   else back_to_line t
 
+let clear_of_max = 45.
+
+let clear_of_rank t d =
+  let m = margin ~wide:true t d in
+  if m >= 0. then (false, Float.abs d) else (true, -.m)
+
 let clear_of p =
-  let believed =
-    Tracks.standing ~along:p.ahead ~across:p.side ~hits:Tracks.confirm_hits
+  let open Tracks in
+  let t =
+    {
+      on_line with
+      tracks = [ standing ~along:p.ahead ~across:p.side ~hits:confirm_hits ];
+    }
   in
-  let t = { on_line with tracks = [ believed ] } in
   if p.ahead <= 0. || margin ~wide:true t 0. >= 0. then 0.
   else
+    let ok d = Float.abs d <= clear_of_max in
     Option.value ~default:0.
-      (best
-         ~by:(fun d -> (-.margin ~wide:true t d, cost t ~goal:0. d))
-         (List.filter (allowed t (place t)) candidates))
+      (best ~by:(clear_of_rank t) (List.filter ok candidates))
 
 (* The turn nearest [want] whose way keeps clear of the ground, for a turn
    chosen for another reason (running from a "!"); [want] itself when no rock

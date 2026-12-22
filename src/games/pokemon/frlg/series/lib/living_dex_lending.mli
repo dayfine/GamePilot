@@ -18,7 +18,7 @@ val apply :
   Living_dex_file.t ->
   Living_dex_borrowed.t ->
   t
-(** The withdrawals, then the moves; every borrowed row shown borrowed where it
-    is. A withdrawal not from its species' filled slot, or a Day Care move of a
-    species neither borrowed nor in its filled slot, is not known. Pure: a
-    deposit back in the slot gives the shiny back ({!Living_dex_deposits}). *)
+(** The withdrawals, then the moves; every borrowed row shown borrowed. A
+    withdrawal from another species' living-dex slot, or a Day Care move of a
+    species whose slot holds something else, is not known; one from outside the
+    living dex changes nothing. Pure. *)
