@@ -214,6 +214,8 @@ let race_meadow_live ~picture ~log ?(started = ignore) ?follow ?keyframe ?corrid
               corridor;
           keyframe =
             Option.bind keyframes (fun (k : Keyframe_watch.watch) -> k.read m);
+          corridor =
+            Option.map (fun s -> Live_corridor.read_surface s m) corridor;
         }
   in
   let lanes = if ground then Sv_readers.Ground_ahead.probes ~picture else [] in

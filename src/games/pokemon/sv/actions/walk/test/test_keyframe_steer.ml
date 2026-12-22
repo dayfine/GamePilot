@@ -184,6 +184,7 @@ let fake ~read =
             curious = [];
             rocks = [];
             keyframe = read !clock;
+            corridor = None;
           }
         in
         if turn ~t_ms:!clock seen then Some (Dodge_sticks.Turn !clock)

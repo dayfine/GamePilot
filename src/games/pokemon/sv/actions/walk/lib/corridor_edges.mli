@@ -29,3 +29,26 @@ val far_band_mad : Sv_readers.Gray_pgm.t -> Sv_readers.Gray_pgm.t -> float
 (** Mean absolute pixel difference (0..255) between two equal-sized
     {!Sv_readers.Far_band} frames. Below 1.5 over 1 s indicates a visual stall
     against a wall or boulder, with zero false triggers on flat sunlit grass. *)
+
+type center_state = { ema : float; init : bool }
+(** Exponentially smoothed lateral floor balance ([-1.] open left to [+1.] open
+    right) for proportional corridor centering. *)
+
+val empty_center : center_state
+(** Initial unseeded centering state. *)
+
+val center_step :
+  center_state -> Sv_readers.Corridor_surface.reading -> center_state * float
+(** Updates the smoothed balance from a {!Sv_readers.Corridor_surface.reading}
+    and returns the quantized proportional centering turn in degrees (at most
+    [±22°] when centre is open, [±30°] when centre is blocked, [0°] within the
+    deadband). *)
+
+val center_camera_tap : center_state -> Walk_camera_taps.tap option
+(** Gentle 80 ms right-stick camera tap toward the open side when the smoothed
+    balance stays strongly asymmetric ([|ema| >= 0.35]), so the camera aligns
+    down curving corridors without large left-stick turns. *)
+
+val clamp_away_from_wall : Sv_readers.Corridor_surface.reading -> float -> float
+(** Prevents a wild-Pokémon dodge turn from steering into a clearly blocked
+    side sector ([< 0.15]) when the opposite side is open ([>= 0.30]). *)

@@ -74,6 +74,39 @@ let test_both_open_no_relative_wall _ =
   assert_that e.centre.what (equal_to ~printer:show_what Es.Open);
   assert_that e.right.what (equal_to ~printer:show_what Es.Open)
 
+let test_center_deadband_and_proportional _ =
+  let st, deg0 =
+    Ce.center_step Ce.empty_center { Cs.left = 0.41; centre = 0.64; right = 0.43 }
+  in
+  assert_that deg0 (equal_to ~printer:string_of_float 0.);
+  assert_that (Option.is_none (Ce.center_camera_tap st))
+    (equal_to ~printer:string_of_bool true);
+  (* Frame #62 of 20.10-t20: gentle +5 deg right instead of +50 deg rock jump *)
+  let _, deg62 =
+    Ce.center_step Ce.empty_center { Cs.left = 0.26; centre = 0.34; right = 0.43 }
+  in
+  assert_that deg62 (equal_to ~printer:string_of_float 5.)
+
+let test_center_ema_and_camera_tap _ =
+  let st, deg1 =
+    Ce.center_step Ce.empty_center { Cs.left = 0.05; centre = 0.50; right = 0.55 }
+  in
+  assert_that (deg1 > 0. && deg1 <= 25.) (equal_to ~printer:string_of_bool true);
+  let tap = Ce.center_camera_tap st in
+  assert_that (Option.is_some tap) (equal_to ~printer:string_of_bool true);
+  (* Single opposite-side spike must not flip sign violently *)
+  let _, deg2 =
+    Ce.center_step st { Cs.left = 0.55; centre = 0.50; right = 0.05 }
+  in
+  assert_that (Float.abs deg2 <= 10.) (equal_to ~printer:string_of_bool true)
+
+let test_clamp_away_from_wall _ =
+  let left_wall = { Cs.left = 0.05; centre = 0.40; right = 0.55 } in
+  assert_that (Ce.clamp_away_from_wall left_wall (-45.))
+    (equal_to ~printer:string_of_float 0.);
+  assert_that (Ce.clamp_away_from_wall left_wall 30.)
+    (equal_to ~printer:string_of_float 30.)
+
 let () =
   run_test_tt_main
     ("Corridor_edges"
@@ -86,4 +119,7 @@ let () =
            "far_band_wall_left_steers_right" >:: test_far_band_wall_left_steers_right;
            "far_band_centered_no_wall" >:: test_far_band_centered_no_wall;
            "far_band_mad" >:: test_far_band_mad;
+           "center_deadband_and_proportional" >:: test_center_deadband_and_proportional;
+           "center_ema_and_camera_tap" >:: test_center_ema_and_camera_tap;
+           "clamp_away_from_wall" >:: test_clamp_away_from_wall;
          ])

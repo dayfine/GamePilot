@@ -42,10 +42,20 @@ let mean_rect (p : Sv_readers.Gray_pgm.t) ~x0 ~x1 ~y0 ~y1 =
 
 (* Lower half of 160x40 Far_band (y = 20%..44% of 1080p): horizon, cliff walls,
    rock outcrops and cave walls without the player or minimap. *)
+let fb_grid_w = 160
+let fb_grid_h = 40
+let fb_y0 = 18
+let fb_left_x0 = 10
+let fb_left_x1 = 55
+let fb_centre_x1 = 105
+let fb_right_x1 = 150
+
 let far_band_luma (p : Sv_readers.Gray_pgm.t) =
-  let y0 = p.height * 18 / 40 and y1 = p.height in
-  let x_l0 = p.width * 10 / 160 and x_l1 = p.width * 55 / 160 in
-  let x_c1 = p.width * 105 / 160 and x_r1 = p.width * 150 / 160 in
+  let y0 = p.height * fb_y0 / fb_grid_h and y1 = p.height in
+  let x_l0 = p.width * fb_left_x0 / fb_grid_w
+  and x_l1 = p.width * fb_left_x1 / fb_grid_w in
+  let x_c1 = p.width * fb_centre_x1 / fb_grid_w
+  and x_r1 = p.width * fb_right_x1 / fb_grid_w in
   let l = mean_rect p ~x0:x_l0 ~x1:x_l1 ~y0 ~y1 in
   let c = mean_rect p ~x0:x_l1 ~x1:x_c1 ~y0 ~y1 in
   let r = mean_rect p ~x0:x_c1 ~x1:x_r1 ~y0 ~y1 in
@@ -86,3 +96,72 @@ let far_band_mad (a : Sv_readers.Gray_pgm.t) (b : Sv_readers.Gray_pgm.t) =
       sum := !sum + abs (da - db)
     done;
     float_of_int !sum /. float_of_int len
+
+type center_state = { ema : float; init : bool }
+
+type center_cfg = {
+  alpha : float;
+  min_floor : float;
+  max_deg : float;
+  panic_deg : float;
+  deadband_deg : float;
+  step_deg : float;
+  tap_ema : float;
+  tap_ms : int;
+}
+
+let center_cfg =
+  {
+    alpha = 0.45;
+    min_floor = 0.05;
+    max_deg = 22.;
+    panic_deg = 30.;
+    deadband_deg = 3.;
+    step_deg = 5.;
+    tap_ema = 0.35;
+    tap_ms = 80;
+  }
+
+let empty_center = { ema = 0.; init = false }
+let clamp_deg ~limit v = Float.max (-.limit) (Float.min limit v)
+
+let center_step st (r : Cs.reading) =
+  let best = Float.max r.left (Float.max r.centre r.right) in
+  if best < center_cfg.min_floor then (st, 0.)
+  else
+    let lr = r.left +. r.right in
+    let raw =
+      if lr < center_cfg.min_floor then 0. else (r.right -. r.left) /. lr
+    in
+    let ema =
+      if not st.init then raw
+      else (center_cfg.alpha *. raw) +. ((1. -. center_cfg.alpha) *. st.ema)
+    in
+    let next = { ema; init = true } in
+    let gain =
+      if r.centre < blocked_share then center_cfg.panic_deg
+      else center_cfg.max_deg
+    in
+    let raw_deg = ema *. gain in
+    let deg =
+      if Float.abs raw_deg < center_cfg.deadband_deg then 0.
+      else
+        clamp_deg ~limit:center_cfg.panic_deg
+          (center_cfg.step_deg *. Float.round (raw_deg /. center_cfg.step_deg))
+    in
+    (next, deg)
+
+let center_camera_tap st : Walk_camera_taps.tap option =
+  if st.init && Float.abs st.ema >= center_cfg.tap_ema then
+    Some
+      {
+        side = (if st.ema > 0. then 1. else -1.);
+        up = 0.;
+        ms = center_cfg.tap_ms;
+      }
+  else None
+
+let clamp_away_from_wall (r : Cs.reading) deg =
+  if deg < 0. && r.left < blocked_share && r.right >= open_share then 0.
+  else if deg > 0. && r.right < blocked_share && r.left >= open_share then 0.
+  else deg

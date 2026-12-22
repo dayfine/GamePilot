@@ -10,17 +10,12 @@ type seen = {
   curious : Sv_readers.Curious_mark.mark list;
   rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
+  corridor : Sv_readers.Corridor_surface.reading option;
 }
 
-(* A turn is held at least this long: a sighting that flickers must not make
-   the stick flutter. *)
+(* Turn held >= 300 ms so flickering sightings do not flutter the stick. *)
 let min_turn_ms = 300.
-
-(* A stick this small is a pause in the recording: nothing is run at. *)
 let still = 0.2
-
-(* A run from a "!" is turned to at once when it asks this much more: its mark's
-   bearing moves a little every frame while the camera turns. *)
 let flee_change_deg = 5.
 
 type tap = Taps.tap
@@ -40,6 +35,7 @@ type state = {
   played_ms : int;
   steered : bool;
   steered_on : Sv_rules.Keyframe_gate.hit list option;
+  center : Corridor_edges.center_state;
 }
 
 type setup = {
@@ -95,11 +91,10 @@ type watch = {
   mutable steer :
     (Sv_rules.Keyframe_steer.correction * Sv_rules.Keyframe_gate.hit list)
     option;
+  mutable center : Corridor_edges.center_state;
 }
 
-(* After a flee the Pokémon fled from stands by the player still, and comes
-   again: the turn that clears the nearest one in the first frames, within
-   this many seconds of running, is held as from one that shows a "!". *)
+(* After a flee, clear the nearest Pokémon still beside the player. *)
 let fled_look_ms = 500.
 let beside_s = 2.5
 
@@ -110,10 +105,7 @@ let fled_from (state : state) ~t_ms pokemon =
       Pokemon_dodge.clear_of p
   | _ -> 0.
 
-(* A Pokémon showing a "?" comes at the player about a second after the mark
-   shows (a Venomoth flies in). Its own place is not read, a flyer's box hanging
-   above the ground: it is taken to be along the mark's bearing, [curious_s] of
-   running away. The bearing is the walking camera's, as Overworld_camera's fit. *)
+(* A "?" Pokémon approaches ~1 s later along the mark's bearing. *)
 let curious_s = 1.
 let focal_px = Sv_rules.Camera_focal.full_hd_px
 let centre_x = 960.
@@ -123,8 +115,6 @@ let curious_place mark : Pokemon_dodge.pokemon =
   let a = atan ((x -. centre_x) /. focal_px) in
   { ahead = curious_s *. cos a; side = curious_s *. sin a }
 
-(* The turn that keeps widest of the nearest (tallest) "?" Pokémon, held as from
-   one that shows a "!" for as long as the "?" shows and a while after. *)
 let curious_turn ~stick (seen : seen) =
   match seen.curious with
   | m :: _ when Float.hypot (fst stick) (snd stick) >= still ->
@@ -144,24 +134,32 @@ let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
     Alert_escape.turned alert ~t_ms ~deg:curious
   else alert
 
-(* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
-   for another turn. *)
-(* The turn the frame's ground or Pokémon ask for. While the camera swings a
-   sighting's place is not the line's. *)
+let corridor_want w reading pokemon =
+  let next_c, center_deg = Corridor_edges.center_step w.center reading in
+  w.center <- next_c;
+  if Pokemon_dodge.avoiding w.gap then
+    Corridor_edges.clamp_away_from_wall reading (Pokemon_dodge.turn w.gap pokemon)
+  else center_deg
+
+let read_avoid w ~stick (seen : seen) =
+  let pokemon = pokemon_along stick seen.pokemon in
+  w.gap <-
+    Pokemon_dodge.seen_rocks
+      (Pokemon_dodge.seen w.gap pokemon)
+      (rocks_along stick seen.rocks);
+  w.want <-
+    (match seen.corridor with
+    | Some reading -> corridor_want w reading pokemon
+    | None -> Pokemon_dodge.turn w.gap pokemon)
+
+(* The turn the frame's ground or Pokémon ask for. *)
 let read_frame setup w ~(state : state) ~t_ms ~stick (seen : seen) =
   let blind = t_ms < state.blind_until in
   match seen.ground with
-  | Some g when setup.lanes ->
-      if not blind then (
-        w.ground <- Some g;
-        w.want <- Ground_lanes.turn w.gap ~rim:setup.rim ~held:state.deg g)
-  | _ when setup.avoid && not blind ->
-      let pokemon = pokemon_along stick seen.pokemon in
-      w.gap <-
-        Pokemon_dodge.seen_rocks
-          (Pokemon_dodge.seen w.gap pokemon)
-          (rocks_along stick seen.rocks);
-      w.want <- Pokemon_dodge.turn w.gap pokemon
+  | Some g when setup.lanes && not blind ->
+      w.ground <- Some g;
+      w.want <- Ground_lanes.turn w.gap ~rim:setup.rim ~held:state.deg g
+  | _ when setup.avoid && not blind -> read_avoid w ~stick seen
   | _ -> ()
 
 (* The followed landmark at or right of [arrive_x_px]: a near item beam
@@ -188,6 +186,8 @@ let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
   match setup.follow with
   | Some f when t_ms >= state.tap_ready_at ->
       w.tap <- Taps.tap_for f seen.landmark
+  | None when Option.is_some seen.corridor && t_ms >= state.tap_ready_at ->
+      w.tap <- Corridor_edges.center_camera_tap w.center
   | _ -> ()
 
 (* The recording's ms a frame of a batch sent at [start] is at: the way made
@@ -247,10 +247,7 @@ let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
       steer_from setup w steer ~at_ms:(recording_ms state ~start ~t_ms) hits
   | _ -> ()
 
-(* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
-   for another turn. A steering tap is no turn off the line: it puts the
-   heading back where the walk's pose already has it, so the pose leaves it
-   out ([pose_moves], the moves without it). *)
+(* A frame of a batch sent at [start]: whether to stop for another turn/tap. *)
 let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
     (seen : seen) =
   let deg = state.deg in
@@ -267,6 +264,10 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
   w.alert <- noticed w ~state ~t_ms ~stick seen;
   w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
   if setup.avoid then w.want <- Pokemon_dodge.clear_of_ground w.gap w.want;
+  Option.iter
+    (fun reading ->
+      w.want <- Corridor_edges.clamp_away_from_wall reading w.want)
+    seen.corridor;
   follow_tap setup w ~state ~t_ms seen;
   if Option.is_none w.tap then steer_tap setup w ~start ~state ~t_ms seen;
   w.arrived <- arrived setup seen || at_keyframe setup seen;

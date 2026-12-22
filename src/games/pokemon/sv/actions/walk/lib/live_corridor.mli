@@ -19,12 +19,19 @@ val probes :
 (** Surface sector probes, upper-mid {!Sv_readers.Far_band} probe, and
     cavern wild-Pokémon probe when on [Cave_stone]. *)
 
+val read_surface :
+  Sv_rules.Walk_args.corridor_surface ->
+  Effects.measurements ->
+  Sv_readers.Corridor_surface.reading
+(** Live three-sector walkable floor shares for proportional corridor
+    centering. *)
+
 val read_rocks :
   Sv_rules.Walk_args.corridor_surface ->
   Effects.measurements ->
   Overworld_camera.pokemon list
-(** Obstacle points combining near-ground surface edges and upper-mid dark wall
-    asymmetry from {!Sv_readers.Far_band}. *)
+(** Obstacle points from upper-mid dark wall asymmetry (outdoor surfaces only;
+    near-ground centering uses {!read_surface} directly without rock memory). *)
 
 val check_stall :
   state ->
@@ -33,7 +40,5 @@ val check_stall :
   Effects.measurements ->
   (int * float) option
 (** Updates the 1 Hz {!Sv_readers.Far_band} MAD stall watch; returns
-    [Some (held_ms, open_dir)] (where [open_dir] is [+1.] right or [-1.] left,
-    preferring the side with more {!Sv_readers.Corridor_surface} floor before
-    falling back to {!Corridor_edges.far_band_open_side}) after 2 consecutive
-    still 1-second samples (MAD < 1.5). *)
+    [Some (held_ms, open_dir)] ([+1.] right / [-1.] left) after 2 still 1 s
+    samples (MAD < 1.5). *)
