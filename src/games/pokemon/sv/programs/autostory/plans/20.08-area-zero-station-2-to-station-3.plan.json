@@ -68,7 +68,7 @@
       {
         "id": "to_station_3_fence",
         "kind": "walk",
-        "why": "Continuous non-stop descent from Research Station 1: -280 ms left past the slanted boulder (5.5 s), -620 ms left off the upper cliff onto the middle shelf (22.5 s, turning well before the shade tree), smooth -740 ms left curve clearing the slope rocks on the left and off the canyon rim onto Station 3's valley floor (40 s).",
+        "why": "Continuous non-stop descent from Research Station 1 (Dec 17 passing geometry): -280 ms left past the slanted boulder (5.5 s), -620 ms left off the upper cliff onto the middle shelf (22.5 s), smooth -740 ms left curve clearing the slope rocks and dropping off the second cliff past tree-3-1 onto Station 3's valley floor (40 s, no dodge_pokemon).",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
@@ -77,38 +77,23 @@
             [0.0, 0.0, -1.0, 0.0, 620],
             [0.0, 1.0, 0.0, 0.0, 22500],
             [0.0, 1.0, -1.0, 0.0, 740],
-            [0.0, 1.0, 0.0, 0.0, 12000]
+            [0.0, 1.0, 0.0, 0.0, 40000]
           ],
           "wild": "flee_and_go",
-          "no_dialog": true,
-          "dodge_pokemon": true
-        }
-      },
-      {
-        "id": "to_rainbow_crystal",
-        "kind": "walk",
-        "why": "Leg 1 of Station 3 approach (12 s): from the safe green hill facing the waterfall, turn -575 ms left and run 12 s past the rainbow crystal onto the open valley bowl.",
-        "args": {
-          "by": "on_foot",
-          "timed_sticks": [
-            [0.0, 0.0, -1.0, 0.0, 575],
-            [0.0, 1.0, 0.0, 0.0, 9500]
-          ],
-          "wild": "flee_and_go",
-          "no_dialog": true,
-          "dodge_pokemon": true,
-          "corridor": "grass"
+          "no_dialog": true
         }
       },
       {
         "id": "station_3_scene",
         "kind": "walk",
-        "why": "Leg 2 of Station 3 approach (22 s + dialog_race): curve +450 ms right clear of the left cliff wall into Research Station 3's courtyard until the arrival cutscene triggers.",
+        "why": "Dec 17 passing Station 3 courtyard approach from the valley floor: turn -920 ms left (6 s onto Station 3's flat lawn), then curve -240 ms left (16 s + dialog_race) with smooth proportional grass centering into Research Station 3's courtyard until the arrival cutscene triggers.",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 1.0, 1.0, 0.0, 450],
-            [0.0, 1.0, 0.0, 0.0, 22000]
+            [0.0, 0.0, -1.0, 0.0, 920],
+            [0.0, 1.0, 0.0, 0.0, 6000],
+            [0.0, 1.0, -1.0, 0.0, 240],
+            [0.0, 1.0, 0.0, 0.0, 16000]
           ],
           "wild": "flee_and_go",
           "dodge_pokemon": true,

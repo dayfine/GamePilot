@@ -182,12 +182,21 @@ let at_keyframe setup (seen : seen) =
       Sv_rules.Keyframe_gate.reached gate !(setup.streak)
   | _ -> false
 
+let corridor_tap w ~t_ms =
+  if Pokemon_dodge.avoiding w.gap || Alert_escape.fleeing w.alert ~t_ms then ()
+  else
+    match Corridor_edges.center_camera_tap w.center with
+    | Some (next_c, tap) ->
+        w.center <- next_c;
+        w.tap <- Some tap
+    | None -> ()
+
 let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
   match setup.follow with
   | Some f when t_ms >= state.tap_ready_at ->
       w.tap <- Taps.tap_for f seen.landmark
   | None when Option.is_some seen.corridor && t_ms >= state.tap_ready_at ->
-      w.tap <- Corridor_edges.center_camera_tap w.center
+      corridor_tap w ~t_ms
   | _ -> ()
 
 (* The recording's ms a frame of a batch sent at [start] is at: the way made
@@ -228,22 +237,21 @@ let steering_tap (setup : setup) deg : tap =
   }
 
 let steer_from (setup : setup) (w : watch) steer ~at_ms hits =
-  match steer_reading setup steer ~at_ms hits with
-  | Some c ->
+  Option.iter
+    (fun (c : S.correction) ->
       Option.iter
         (fun deg ->
           w.tap <- Some (steering_tap setup deg);
           w.steer <- Some (c, hits))
-        (S.steer_deg steer c)
-  | None -> ()
+        (S.steer_deg steer c))
+    (steer_reading setup steer ~at_ms hits)
 
 let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
     (seen : seen) =
   match (setup.steer, seen.keyframe, setup.follow) with
   | Some steer, Some hits, None
     when t_ms >= state.tap_ready_at +. S.reading_lag_ms
-         && t_ms >= state.blind_until
-         && state.steered_on <> Some hits ->
+         && t_ms >= state.blind_until && state.steered_on <> Some hits ->
       steer_from setup w steer ~at_ms:(recording_ms state ~start ~t_ms) hits
   | _ -> ()
 

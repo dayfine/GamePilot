@@ -92,8 +92,13 @@ let test_center_ema_and_camera_tap _ =
     Ce.center_step Ce.empty_center { Cs.left = 0.05; centre = 0.50; right = 0.55 }
   in
   assert_that (deg1 > 0. && deg1 <= 25.) (equal_to ~printer:string_of_bool true);
-  let tap = Ce.center_camera_tap st in
-  assert_that (Option.is_some tap) (equal_to ~printer:string_of_bool true);
+  (* Cumulative tap budget caps at 4 x 50 ms = 200 ms, preventing 180 deg spin *)
+  let rec drain s n =
+    match Ce.center_camera_tap s with
+    | Some (next_s, _) -> drain next_s (n + 1)
+    | None -> n
+  in
+  assert_that (drain st 0) (equal_to ~printer:string_of_int 4);
   (* Single opposite-side spike must not flip sign violently *)
   let _, deg2 =
     Ce.center_step st { Cs.left = 0.55; centre = 0.50; right = 0.05 }
@@ -101,9 +106,11 @@ let test_center_ema_and_camera_tap _ =
   assert_that (Float.abs deg2 <= 10.) (equal_to ~printer:string_of_bool true)
 
 let test_clamp_away_from_wall _ =
-  let left_wall = { Cs.left = 0.05; centre = 0.40; right = 0.55 } in
-  assert_that (Ce.clamp_away_from_wall left_wall (-45.))
+  let left_wall = { Cs.left = 0.20; centre = 0.40; right = 0.55 } in
+  assert_that (Ce.clamp_away_from_wall left_wall (-70.))
     (equal_to ~printer:string_of_float 0.);
+  assert_that (Ce.clamp_away_from_wall left_wall 75.)
+    (equal_to ~printer:string_of_float 45.);
   assert_that (Ce.clamp_away_from_wall left_wall 30.)
     (equal_to ~printer:string_of_float 30.)
 

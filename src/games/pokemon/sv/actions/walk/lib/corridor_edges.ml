@@ -97,7 +97,7 @@ let far_band_mad (a : Sv_readers.Gray_pgm.t) (b : Sv_readers.Gray_pgm.t) =
     done;
     float_of_int !sum /. float_of_int len
 
-type center_state = { ema : float; init : bool }
+type center_state = { ema : float; init : bool; tapped_ms : int }
 
 type center_cfg = {
   alpha : float;
@@ -108,6 +108,8 @@ type center_cfg = {
   step_deg : float;
   tap_ema : float;
   tap_ms : int;
+  max_tapped_ms : int;
+  max_dodge_deg : float;
 }
 
 let center_cfg =
@@ -120,9 +122,11 @@ let center_cfg =
     step_deg = 5.;
     tap_ema = 0.45;
     tap_ms = 50;
+    max_tapped_ms = 200;
+    max_dodge_deg = 45.;
   }
 
-let empty_center = { ema = 0.; init = false }
+let empty_center = { ema = 0.; init = false; tapped_ms = 0 }
 let clamp_deg ~limit v = Float.max (-.limit) (Float.min limit v)
 
 let center_step st (r : Cs.reading) =
@@ -137,7 +141,7 @@ let center_step st (r : Cs.reading) =
       if not st.init then raw
       else (center_cfg.alpha *. raw) +. ((1. -. center_cfg.alpha) *. st.ema)
     in
-    let next = { ema; init = true } in
+    let next = { st with ema; init = true } in
     let gain =
       if r.centre < blocked_share then center_cfg.panic_deg
       else center_cfg.max_deg
@@ -151,17 +155,24 @@ let center_step st (r : Cs.reading) =
     in
     (next, deg)
 
-let center_camera_tap st : Walk_camera_taps.tap option =
-  if st.init && Float.abs st.ema >= center_cfg.tap_ema then
+let apply_camera_tap st dir =
+  let next_ms = st.tapped_ms + (dir * center_cfg.tap_ms) in
+  if abs next_ms > center_cfg.max_tapped_ms then None
+  else
     Some
-      {
-        side = (if st.ema > 0. then 1. else -1.);
-        up = 0.;
-        ms = center_cfg.tap_ms;
-      }
-  else None
+      ( { st with tapped_ms = next_ms },
+        Walk_camera_taps.{
+          side = float_of_int dir;
+          up = 0.;
+          ms = center_cfg.tap_ms;
+        } )
+
+let center_camera_tap st : (center_state * Walk_camera_taps.tap) option =
+  if not (st.init && Float.abs st.ema >= center_cfg.tap_ema) then None
+  else apply_camera_tap st (if st.ema > 0. then 1 else -1)
 
 let clamp_away_from_wall (r : Cs.reading) deg =
-  if deg < 0. && r.left < blocked_share && r.right >= open_share then 0.
-  else if deg > 0. && r.right < blocked_share && r.left >= open_share then 0.
-  else deg
+  let capped = clamp_deg ~limit:center_cfg.max_dodge_deg deg in
+  if capped < 0. && r.left < open_share && r.right >= open_share then 0.
+  else if capped > 0. && r.right < open_share && r.left >= open_share then 0.
+  else capped
