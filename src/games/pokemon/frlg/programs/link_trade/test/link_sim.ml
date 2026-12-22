@@ -43,7 +43,7 @@ type phase =
   | Join_list
   | Awaiting of int
   | Fade_in of int
-  | Room of Wire.button list  (** Taps so far, latest first. *)
+  | Room of (int * int)  (** The tile stood on: column, row. *)
   | Seated of int
   | Table of TC.cursor option  (** [None]: the partner's grid. *)
   | Action of bool  (** On TRADE. *)
@@ -65,9 +65,13 @@ type t = {
   mutable evo_b_pressed : bool;
   mutable picked : int;  (** The slot A was last pressed on. *)
   evolve : bool;
+  drops : int list;  (** The room's presses that do nothing, counted from 0. *)
+  mutable presses : int;  (** In the room so far. *)
+  mutable plans : Wire.Watch.plan list;  (** Shown, latest first. *)
+  mutable logged : string list;  (** On the page, latest first. *)
 }
 
-let make ~role ~evolve =
+let make ?(drops = []) ~role ~evolve () =
   {
     role;
     phase = At_desk;
@@ -77,6 +81,10 @@ let make ~role ~evolve =
     evo_b_pressed = false;
     picked = 1;
     evolve;
+    drops;
+    presses = 0;
+    plans = [];
+    logged = [];
   }
 
 let yes_no_frames =
@@ -132,9 +140,29 @@ let passive f =
   f = "trade-center/fade__fade-a-black.png"
   || f = "trade-center/other__other-a-gba-link.png"
 
-let seat_taps = function
-  | LT.Left -> Wire.[ Up; Left; Up; Up; Up ]
-  | LT.Right -> Wire.[ Up; Right; Up; Up; Up ]
+(* The Trade Center (pret CableClub_TradeCenter): in at the door in row 8, the
+   table over columns 5 and 6 of row 5, a chair on each side of it. One press
+   is one step. *)
+let door_tile = function LT.Left -> (5, 8) | LT.Right -> (6, 8)
+let chair = function LT.Left -> (4, 5) | LT.Right -> (7, 5)
+let table_tile (x, y) = y = 5 && (x = 5 || x = 6)
+
+let step_from (x, y) (btn : Wire.button) =
+  let next =
+    match btn with
+    | Up -> (x, y - 1)
+    | Down -> (x, min 8 (y + 1))
+    | Left -> (x - 1, y)
+    | Right -> (x + 1, y)
+    | _ -> (x, y)
+  in
+  if table_tile next then (x, y) else next
+
+let press_room sim tile btn =
+  let nth = sim.presses in
+  sim.presses <- nth + 1;
+  let tile = if List.mem nth sim.drops then tile else step_from tile btn in
+  if tile = chair sim.role then Seated 0 else Room tile
 
 let door_taps = function
   | LT.Left -> Wire.[ Down; Down; Right; Down; Down ]
@@ -166,7 +194,7 @@ let press_desk sim (btn : Wire.button) =
   | Group false, A -> Some Join_list
   | Accept, A -> Some (Fade_in 0)
   | Join_list, A -> Some (Awaiting 0)
-  | Room taps, (Up | Down | Left | Right) -> Some (Room (btn :: taps))
+  | Room tile, (Up | Down | Left | Right) -> Some (press_room sim tile btn)
   | _ -> None
 
 let press_table sim (btn : Wire.button) =
@@ -206,9 +234,8 @@ let tick sim =
     | Leader_wait n -> Leader_wait (n + 1)
     | Awaiting n when n >= 3 -> Fade_in 0
     | Awaiting n -> Awaiting (n + 1)
-    | Fade_in n when n >= 2 -> Room []
+    | Fade_in n when n >= 2 -> Room (door_tile sim.role)
     | Fade_in n -> Fade_in (n + 1)
-    | Room taps when List.rev taps = seat_taps sim.role -> Seated 0
     | Seated n when n >= 3 -> Table (Some (TC.Slot 1))
     | Seated n -> Seated (n + 1)
     | Anim (slot, f :: rest) when passive f -> after_anim slot rest
@@ -264,6 +291,9 @@ let run sim f =
           | Effects.Now -> answer sim.t_ms
           | Effects.Read -> answer (Some (current sim))
           | Effects.Renew_lease _ -> answer ()
+          | Effects.Show_plan plan -> answer (sim.plans <- plan :: sim.plans)
+          | Effects.Show_log line -> answer (sim.logged <- line :: sim.logged)
+          | Effects.Show_run _ -> answer ()
           | Effects.Submit cmds ->
               List.iter (press sim) (buttons cmds);
               advance sim;

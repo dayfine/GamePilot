@@ -19,7 +19,11 @@ let rec parse acc = function
   | "--runs-dir" :: v :: rest -> parse { acc with runs_dir = Some v } rest
   | flag :: _ -> Error (flag ^ ": not supported on a multi-console run yet")
 
-let link_trade (multi : Run_args.Multi_console_flags.t) flags console_ids =
+let run_fields id =
+  Option.fold ~none:[] ~some:Program_registry.run_fields
+    (Program_registry.find id)
+
+let link_trade id (multi : Run_args.Multi_console_flags.t) flags console_ids =
   let* f = parse { options = []; daemon = None; runs_dir = None } flags in
   Frlg_link_trade.Link_trade_console.run
     {
@@ -30,6 +34,7 @@ let link_trade (multi : Run_args.Multi_console_flags.t) flags console_ids =
       console_ids;
       options = f.options;
       slot_options = multi.slot_options;
+      program = run_fields id;
       log = print_endline;
     }
 
@@ -39,6 +44,6 @@ let is_multi (multi : Run_args.Multi_console_flags.t) =
 let run id (multi : Run_args.Multi_console_flags.t) flags =
   match (id, multi.selection) with
   | "frlg.link_trade", Consoles ids ->
-      Result.map (fun () -> 0) (link_trade multi flags ids)
+      Result.map (fun () -> 0) (link_trade id multi flags ids)
   | _, Mgba_ports _ -> Error (id ^ ": --mgba-ports has no runner yet")
   | _ -> Error (id ^ ": no multi-console runner")

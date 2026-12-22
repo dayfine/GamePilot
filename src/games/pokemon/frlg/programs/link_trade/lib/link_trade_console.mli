@@ -1,11 +1,10 @@
 (** [gamepilot run frlg.link_trade --consoles LEFT,RIGHT]: both consoles held
-    together ({!Live_run.Multi_hold}), one daemon and watch page each in one run
-    folder ({!Live_run.Multi_console_run}), then the phases in turn, all
-    consoles at once: [up] (each console's first frame), [desk] (with
-    [start=door], each walks from outside its town's Center door to the 2F
-    Direct Corner, {!Desk_walk}) and, unless [stop_at=desk], the trades
-    ({!Live_link_trade.run_on_consoles}). A failure on one console stops the
-    other ([Fail_fast]). *)
+    together ({!Live_run.Multi_hold}), then the phases in turn, both at once:
+    [up] (a first frame), [desk] (to the 2F Direct Corner, {!Desk_walk}) and,
+    unless [stop_at=desk], the trades ({!Live_link_trade.run_on_consoles}) and
+    the way out. A failure on one console stops the other. Each console's watch
+    page shows the run ({!Trade_report}); its folder keeps it ({!Trade_record}).
+*)
 
 type setup = {
   daemon : string;  (** The daemon binary. *)
@@ -14,6 +13,8 @@ type setup = {
   options : (string * string) list;  (** [--options], every console's. *)
   slot_options : (string * (string * string) list) list;
       (** [--slot-options], by slot name or index. *)
+  program : (string * string) list;
+      (** The registry's run fields, for run.json ({!Run_record.info}). *)
   log : string -> unit;
 }
 (** One run's command line: the daemon, where its folder goes, the consoles and

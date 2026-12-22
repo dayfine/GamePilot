@@ -9,6 +9,7 @@
   gamepilot.effects
   gamepilot.multi_console
   gamepilot.live_run
+  gamepilot.run_record
   gamepilot.frlg_readers
   gamepilot.frlg_link_trade
   gamepilot.frlg_checkpoints
