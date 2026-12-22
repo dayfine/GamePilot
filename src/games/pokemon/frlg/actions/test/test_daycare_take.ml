@@ -259,9 +259,7 @@ let live_tests =
       let result, picked, _, _ = run_two_mon ~dropped:max_int ~row:1 () in
       assert_that result
         (is_error_and_holds
-           (match_cause
-              ~code:(text "daycare_no_talk")
-              ~detail:__ ~repeats:__));
+           (match_cause ~code:(text "daycare_no_talk") ~detail:__ ~repeats:__));
       assert_that picked is_none );
     ( "take_back last answers NO to raise-another, YES to return and fee"
     >:: fun _ ->
