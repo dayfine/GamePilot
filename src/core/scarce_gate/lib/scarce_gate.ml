@@ -69,20 +69,16 @@ let by_console ctx flags =
   Option.map Result.ok
     (Option.bind (last_value "--console" flags) (named ctx.consoles))
 
-(* --consoles A,B: a program on several consoles. *)
+(* --consoles A,B: a program on several consoles, whose launch is on all of
+   them. *)
 let by_consoles ctx flags =
-  let several ids =
-    Printf.sprintf
-      "this run is on several consoles (%s), and a gate launch is on one. %s"
-      (String.concat ", " ids) fix
-  in
   Option.bind (last_value "--consoles" flags) (fun names ->
       match
         List.filter_map (named ctx.consoles) (String.split_on_char ',' names)
+        |> List.sort_uniq String.compare
       with
       | [] -> None
-      | [ id ] -> Some (Ok id)
-      | ids -> Some (Error (several ids)))
+      | ids -> Some (Ok (String.concat "," ids)))
 
 let has_devices ~serial ~capture (c : Console_config.console) =
   match c.backend with

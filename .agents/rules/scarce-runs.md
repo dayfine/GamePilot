@@ -22,7 +22,7 @@ script, `dev/lib/scarce-run.sh`, and a hook refuses the raw command outside it.
 | trial | one run of it: `pass`, `fail` at a step, or `aborted` |
 | launch | one command an agent starts; it may produce several trials |
 | target | the thing being verified, for example one checkpoint |
-| resource | the device a launch occupies |
+| resource | the device a launch occupies; several are joined by commas (`console-a,console-b`), and the launch occupies each |
 | ledger | the append-only record of every launch, trial, re-plan and parking |
 | gate | the check that allows or refuses a launch, from the ledger alone |
 
@@ -57,7 +57,7 @@ A refusal exits 3 and prints the rule and the fix. Do what it says.
 | G2 | **streak stop**: the target's last `SCARCE_STREAK_LIMIT` (3) trials failed at the same step, over all kinds, aborted trials skipped | a re-plan |
 | G3 | **parked**: the target is stopped again and has used its re-plans (`SCARCE_REPLAN_LIMIT`, 1) | the human |
 | G4 | the target's latest probe or baseline launch has a trial with no graded number | `amend` |
-| G5 | a launch on the same target or the same resource is not closed | waiting, or `close` when it is dead |
+| G5 | a launch on the same target or the same resource (any one of several) is not closed | waiting, or `close` when it is dead |
 | G6 | only with `SCARCE_BRIEF_DIR` set: a probe or verification on a target that no checked ramp-up brief covers; baseline and recording runs are allowed | a checked brief (`ramp-up-brief.md`) |
 | G7 | **untrusted tier**: a cheaper tier's result on the target stands at `pass` and the scarce verifier then failed the target `SCARCE_TIER_FAILS` (2) times in a row; a probe or verification is refused, baseline and recording runs are allowed | the tier reproducing the failure (`tier --result fail`), or the human |
 
@@ -147,7 +147,7 @@ The hook stops only the agents of the CLI that runs it. A session started from
 another agent CLI reads these rules but nothing stops it from skipping the
 gate. So the resource checks too: `run` gives the command it starts
 `SCARCE_RUN_ID`, and `scarce-run.sh verify --resource R` exits 0 only when that
-id names an open launch on `R` (or with `SCARCE_RUN_HUMAN=1`). Otherwise it
+id names an open launch on `R`, all of it when `R` is several (or with `SCARCE_RUN_HUMAN=1`). Otherwise it
 prints the refusal and the fix, and exits 3. Bind the resource to it in the
 strongest way that fits, and keep the hook on top for an early refusal:
 

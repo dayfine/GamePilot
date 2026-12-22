@@ -32,7 +32,8 @@
 #             the one --console names (console-a, a, "Console A"), or the one whose serial port
 #             and capture device are the run's --serial and --capture, or for --backend switch
 #             with no devices the only Switch console listed. With no consoles.json a name
-#             becomes console-<name>. Devices that match no console, and --backend switch where
+#             becomes console-<name>. For --consoles A,B the launch is on every one of them
+#             (console-a,console-b), so it waits for each and holds each. Devices that match no console, and --backend switch where
 #             several Switch consoles are listed, need --resource.
 #   kind      verification for --mode verification, when --kind is not given.
 #
@@ -44,8 +45,8 @@
 #     is out of attempts ends the run). Without --retries the plan's own retries apply, so a probe
 #     must give it: --retries 0 is one attempt.
 #   - a run that is not on a console (the emulator, a --replay dry run): start it directly.
-#   - --detach (the gate must wait on the run), and what it cannot name targets or one resource
-#     for: --plan, --resume, a sequence file, --consoles. Those go to the gate itself, with their
+#   - --detach (the gate must wait on the run), and what it cannot name targets for:
+#     --plan, --resume, a sequence file. Those go to the gate itself, with their
 #     targets and resource stated: sh dev/lib/scarce-run.sh run --target ... --resource ... -- CMD.
 #
 # gamepilot checks too, for an agent of any CLI: `gamepilot run` (and --detach, the old
@@ -115,7 +116,7 @@ esac
 
 # The run's arguments, read as gamepilot reads them: the target is --program or --plan-dir
 # anywhere, else the first argument; a flag given twice keeps its last value.
-target="" plan_dir_flag="" from="" to="" mode="" runs="" retries="" console="" serial="" capture=""
+target="" plan_dir_flag="" from="" to="" mode="" runs="" retries="" console="" consoles="" serial="" capture=""
 backend=mgba replay="" runs_dir="" preflight="" unsupported="" want="" first=1
 for a in "$@"; do
     if [ -n "$want" ]; then
@@ -128,6 +129,7 @@ for a in "$@"; do
         --runs) runs=$a ;;
         --retries) retries=$a ;;
         --console) console=$a ;;
+        --consoles) consoles=$a ;;
         --serial) serial=$a ;;
         --capture) capture=$a ;;
         --backend) backend=$a ;;
@@ -138,10 +140,11 @@ for a in "$@"; do
         continue
     fi
     case $a in
-    --program | --plan-dir | --from | --to | --mode | --runs | --retries | --console | --serial | \
+    --program | --plan-dir | --from | --to | --mode | --runs | --retries | --console | --consoles | --serial | \
         --capture | --backend | --replay | --runs-dir) want=$a ;;
     --backend=*) backend=${a#--backend=} ;;
-    --plan | --resume | --consoles | --detach) unsupported=$a ;;
+    --consoles=*) consoles=${a#--consoles=} ;;
+    --plan | --resume | --detach) unsupported=$a ;;
     --preflight) preflight=1 ;;
     -*) ;;
     *) [ -z "$first" ] || target=$a ;;
@@ -197,20 +200,32 @@ for form in forms:
 not_console="is not a run on a console, so it is not gated: start it without this script"
 config_dir=${GAMEPILOT_CONFIG:-}
 [ -n "$config_dir" ] || config_dir=${HOME:-.}/.local/share/gamepilot/config
-if [ -n "$console" ]; then
-    found=$(configured_console "$config_dir/consoles.json" "$console" "" "")
+
+# Prints the id of the console a name picks; nothing for the emulator.
+named_console() {
+    found=$(configured_console "$config_dir/consoles.json" "$1" "" "")
     if [ -n "$found" ]; then
-        console_id=${found%% *}
-        [ "${found#* }" != mgba ] || die "console $console_id is the emulator: this $not_console"
-    else
-        # No consoles.json, or none of that name: the name as typed, as console-<name>.
-        console_id=$(printf '%s' "$console" | tr '[:upper:] ' '[:lower:]-')
-        case $console_id in
-        mgba*) die "console $console is the emulator: this $not_console" ;;
-        console-*) ;;
-        *) console_id=console-$console_id ;;
-        esac
+        [ "${found#* }" = mgba ] || echo "${found%% *}"
+        return
     fi
+    # No consoles.json, or none of that name: the name as typed, as console-<name>.
+    spelled=$(printf '%s' "$1" | tr '[:upper:] ' '[:lower:]-')
+    case $spelled in
+    mgba*) ;;
+    console-*) echo "$spelled" ;;
+    *) echo "console-$spelled" ;;
+    esac
+}
+
+if [ -n "$console" ]; then
+    console_id=$(named_console "$console")
+    [ -n "$console_id" ] || die "console $console is the emulator: this $not_console"
+elif [ -n "$consoles" ]; then
+    # Sorted, each once: the resource Scarce_gate asks for.
+    console_id=$(printf '%s\n' "$consoles" | tr ',' '\n' | while read -r name; do
+        named_console "$name"
+    done | LC_ALL=C sort -u | paste -s -d , -)
+    [ -n "$console_id" ] || die "--consoles $consoles names only the emulator: this $not_console"
 elif [ "$backend" = switch ] && [ -z "$replay" ]; then
     # By its devices; with none on the command line, the only Switch console there is.
     found=$(configured_console "$config_dir/consoles.json" "" "$serial" "$capture")
