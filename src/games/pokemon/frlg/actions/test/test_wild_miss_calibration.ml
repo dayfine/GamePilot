@@ -1,6 +1,7 @@
 (* A wild RNG miss on the Switch: which foes the calibration catch takes
-   (Wild_calibration_catch: catch rate 50 and up), and an uncaught miss
-   setting its target aside so the next attempt times another
+   (Wild_calibration_catch: catch rate 50 and up), and an uncaught miss, or
+   one whose foe fled, setting its target aside so the next attempt times
+   another
    (Rng_calibrated_steps). *)
 
 open OUnit2
@@ -92,18 +93,36 @@ let uncaught_spec ~seen_exclusions : Rng_calibrated_steps.spec =
 
 (* Attempt 1 at [first_target], its miss left uncaught, then attempt 2: the
    targets attempt 2 is timed without, and the targets [on_exclude] was told. *)
-let uncaught_miss () =
+let miss_then_next ?run_catch ?calibration_catch () =
   let seen_exclusions = ref [] and told = ref [] in
+  let spec = uncaught_spec ~seen_exclusions in
+  let calibration_catch =
+    Option.value calibration_catch ~default:spec.calibration_catch
+  in
   let steps =
     Rng_calibrated_steps.make ~log:ignore
       ~on_exclude:(fun t -> told := t :: !told)
-      (uncaught_spec ~seen_exclusions)
+      ?run_catch
+      { spec with calibration_catch }
   in
   let catch = Option.get steps.policy_catch in
   ignore (catch.find_encounter () : bool);
   catch.on_miss ~party:1;
   ignore (catch.find_encounter () : bool);
   (!seen_exclusions, !told)
+
+let uncaught_miss () = miss_then_next ()
+
+(* The miss is caught for calibration, and its foe flees (console B's Safari
+   Rhyhorn, 2026-12-21: one aim timed four times running). *)
+let fled_miss () =
+  miss_then_next
+    ~run_catch:(fun ~log:_ _ _ ->
+      Foe_ended { turns = 1; balls_thrown = 1; switches = 0; heals = 0 })
+    ~calibration_catch:(fun ~species:_ ->
+      Wild_calibration_catch.policy ~log:ignore ~ball:"safari-ball"
+        ~species:(fun () -> Some "rhyhorn"))
+    ()
 
 let pairs =
   equal_to ~printer:(fun l ->
@@ -116,6 +135,10 @@ let uncaught_cases =
       assert_that (fst (uncaught_miss ())) (pairs [ (0x1E44, 1705) ]) );
     ( "an uncaught miss tells on_exclude its target" >:: fun _ ->
       assert_that (snd (uncaught_miss ())) (pairs [ (0x1E44, 1705) ]) );
+    ( "a fled miss's target is excluded from the next attempt" >:: fun _ ->
+      assert_that (fst (fled_miss ())) (pairs [ (0x1E44, 1705) ]) );
+    ( "a fled miss tells on_exclude its target" >:: fun _ ->
+      assert_that (snd (fled_miss ())) (pairs [ (0x1E44, 1705) ]) );
   ]
 
 let show_miss_gender : Frlg_rng.Rng_miss_search.gender -> string = function
