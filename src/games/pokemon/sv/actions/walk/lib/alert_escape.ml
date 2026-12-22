@@ -10,13 +10,15 @@ let bearing mark =
   let x, _ = Mark.centre mark in
   degrees (atan ((x -. centre_x) /. focal_px))
 
-(* A mark is kept at least this far off the way ahead: the hand drive turned
-   from marks 3, 11, 16 and 29 degrees off it, to 45-70 degrees. *)
-let clear_deg = 60.
-let max_turn_deg = 90.
+(* A mark is kept at least this far off the way ahead: a gentle 35-45 deg
+   sidestep clears a charging Pokémon without throwing the walk metres off
+   its corridor line or auto-swinging the camera. *)
+let clear_deg = 40.
+let max_turn_deg = 45.
 
-(* A mark shows for about 0.7 s and the charge goes on after it. *)
-let hold_ms = 2000.
+(* A mark shows for about 0.7 s; holding 1.2 s clears the charge while keeping
+   lateral drift small. *)
+let hold_ms = 1200.
 
 (* Two frames show one mark when they are this close in time and place. *)
 let same_frame_gap_ms = 120.
