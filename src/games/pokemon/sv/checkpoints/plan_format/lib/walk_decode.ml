@@ -28,9 +28,7 @@ let decode_stick ~where = function
 let stick_opt ~where args =
   match List.assoc_opt "stick" args with
   | None -> Ok None
-  | Some v ->
-      let+ pair = decode_stick ~where v in
-      Some pair
+  | Some v -> Result.map Option.some (decode_stick ~where v)
 
 (* The ends by an objective's marker (and a Titan's battle): no mode or
    stick. *)
@@ -130,6 +128,7 @@ let with_aim ~where aim until =
    only with an [end]. *)
 let until ~where args =
   let* word = F.string_opt ~where "end" args in
+  let word = if word = Some "keyframe" then None else word in
   let* mode = mode ~where args in
   let* stick = stick_opt ~where args in
   let* aim = aim_offset_opt ~where args in
@@ -210,17 +209,6 @@ let ends_confirmed = function
       match List.rev waypoints with w :: _ -> w.confirm | [] -> false)
   | Legs _ | Sticks _ | Timed_sticks _ -> false
 
-(* A dialog that cuts an open-ground leg is a fall's warp back, never a talk:
-   only timed sticks that flee and go on are told to fail on one. *)
-let no_dialog ~where args ~wild path =
-  let* on = F.bool_or ~where ~default:false "no_dialog" args in
-  match (on, path, (wild : wild)) with
-  | false, _, _ | true, Timed_sticks _, Flee_and_go -> Ok on
-  | true, _, _ ->
-      F.error
-        "%s\"no_dialog\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\"."
-        where
-
 (* Only legs have headings to steer to; an area change ends a held leg. *)
 let check_steer ~where ~steer ~until path =
   if not steer then Ok ()
@@ -234,18 +222,11 @@ let walk_fields =
   String.split_on_char ' '
     "legs route sticks timed_sticks by recenter map start start_unread \
      dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
-     stay_centred steer no_dialog"
+     stay_centred steer dodge_pokemon follow arrive_x_px lanes rim no_dialog \
+     keyframe keyframe_steer corridor"
 
-let walk ~where args =
-  let* () = known_fields_only ~where walk_fields args in
-  let* by = travel ~where args in
-  let* recenter = F.bool_or ~where ~default:false "recenter" args in
-  let* path = path ~where args in
-  let* steer = F.bool_or ~where ~default:false "steer" args in
-  let* until = until ~where args in
-  let* () = check_steer ~where ~steer ~until path in
-  let* wild = Move_slots_decode.wild ~where args in
-  let* no_dialog = no_dialog ~where args ~wild path in
+(* What a walk's travel and end allow together. *)
+let check_by_until ~where ~by ~until path =
   match (by, until) with
   (* A ride into a scene that starts by itself on arrival would want an end
      kind for a trigger scene, not a ride that ends in a dialog. *)
@@ -272,11 +253,48 @@ let walk ~where args =
   (* Stick moves play camera-relative holds; a dash wants a heading. *)
   | Ride_dash, _ when is_sticks path ->
       F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
-  | _ ->
-      let* () = Route_path_decode.check_ride ~where args ~by path in
-      let* () = Route_path_decode.check_steady ~where ~by path in
-      let* () = Route_path_decode.check_aim ~where ~by path in
-      let+ stay_centred =
-        Stay_centred_decode.stay_centred ~where args ~path ~until
-      in
-      { by; recenter; path; until; wild; stay_centred; steer; no_dialog }
+  | _ -> Ok ()
+
+let walk ~where args =
+  let* () = known_fields_only ~where walk_fields args in
+  let* by = travel ~where args in
+  let* recenter = F.bool_or ~where ~default:false "recenter" args in
+  let* path = path ~where args in
+  let* steer = F.bool_or ~where ~default:false "steer" args in
+  let* until = until ~where args in
+  let* () = check_steer ~where ~steer ~until path in
+  let* wild = Move_slots_decode.wild ~where args in
+  let module D = Dodge_pokemon_decode in
+  let* dodge_pokemon = D.dodge_pokemon ~where args ~wild path in
+  let* follow = D.follow ~where args ~wild path in
+  let* arrive_x_px = D.arrive_x_px ~where args ~follow in
+  let* lanes = D.lanes ~where args ~wild path in
+  let* rim = D.rim ~where args ~lanes in
+  let* no_dialog = D.no_dialog ~where args ~wild path in
+  let* keyframe, keyframe_steer = Keyframe_decode.walk ~where args ~wild path in
+  let* corridor = D.corridor ~where args ~wild path in
+  let* () = check_by_until ~where ~by ~until path in
+  let module R = Route_path_decode in
+  let* () = R.check_ride ~where args ~by path in
+  let* () = R.check_steady ~where ~by path in
+  let* () = R.check_aim ~where ~by path in
+  let module S = Stay_centred_decode in
+  let+ stay_centred = S.stay_centred ~where args ~path ~until in
+  {
+    by;
+    recenter;
+    path;
+    until;
+    wild;
+    stay_centred;
+    steer;
+    dodge_pokemon;
+    follow;
+    arrive_x_px;
+    lanes;
+    rim;
+    no_dialog;
+    keyframe;
+    keyframe_steer;
+    corridor;
+  }
