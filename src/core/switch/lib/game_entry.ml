@@ -35,6 +35,7 @@ type close_timings = {
   wait_ms : int;
   delay_ms : int;
   mash_ms : int;
+  popup_wait_ms : int;
   user_select_mash_ms : int;
 }
 
@@ -46,6 +47,7 @@ let close_cfg =
     wait_ms = 10_000;
     delay_ms = 2000;
     mash_ms = 800;
+    popup_wait_ms = 2000;
     user_select_mash_ms = 500;
   }
 
@@ -169,16 +171,28 @@ let close_step ~log st = function
          10 seconds.";
       Again st
 
+(* The popup can show after X's mash ends, and HOME, still on screen, would
+   then read as "no popup" and be pressed, cancelling it: so after an X the
+   popup alone gets [popup_wait_ms] first. Not in the fork. *)
+let next_screen st =
+  let popup =
+    if st.homes = 0 || st.seen then None
+    else
+      wait_for ~timeout_ms:close_cfg.popup_wait_ms
+        (held holds.watcher_ms (screen_is Close_game))
+  in
+  match popup with
+  | Some () -> Some Close_game
+  | None ->
+      wait_for ~timeout_ms:close_cfg.wait_ms (held holds.watcher_ms screen_of)
+
 (* Bounded where the fork loops on (20 rounds), ending in an error. *)
 let rec close_loop ~log st round =
   if round >= close_cfg.rounds then
     Error
       (Printf.sprintf "the game did not close in %d rounds" close_cfg.rounds)
   else
-    let screen =
-      wait_for ~timeout_ms:close_cfg.wait_ms (held holds.watcher_ms screen_of)
-    in
-    match close_step ~log st screen with
+    match close_step ~log st (next_screen st) with
     | Done r -> r
     | Again st -> close_loop ~log st (round + 1)
 
