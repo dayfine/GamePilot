@@ -178,9 +178,9 @@ let is_miss = function
   | Capture_ended (Failed "foe ended battle") -> true
   | _ -> false
 
-(* A blind walk that dropped a press leaves Sweet Scent off the grass; the next
-   attempt resets and walks again. Two in a row is a wrong spot, not a dropped
-   press, and ends the run. *)
+(* A blind walk now and then ends a tile off the grass, where Sweet Scent finds
+   nothing; the next attempt resets and walks again. Two in a row is a wrong
+   spot or party order, and ends the run. *)
 let is_first_empty ~last = function
   | Capture_ended Capture.No_encounter as e -> last <> Some e
   | _ -> false
