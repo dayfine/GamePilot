@@ -178,6 +178,13 @@ let is_miss = function
   | Capture_ended (Failed "foe ended battle") -> true
   | _ -> false
 
+(* A blind walk that dropped a press leaves Sweet Scent off the grass; the next
+   attempt resets and walks again. Two in a row is a wrong spot, not a dropped
+   press, and ends the run. *)
+let is_first_empty ~last = function
+  | Capture_ended Capture.No_encounter as e -> last <> Some e
+  | _ -> false
+
 let run ?(label = "Wild RNG") ?attempt ?total game_steps (plan : Capture_plan.t)
     ~party =
   if party >= Capture.party_size then { end_ = Party_full; capture = None }
@@ -185,13 +192,14 @@ let run ?(label = "Wild RNG") ?attempt ?total game_steps (plan : Capture_plan.t)
     let max_attempts = max 1 plan.max_encounters in
     let base = Option.value ~default:1 attempt in
     let shown_total = Option.value ~default:max_attempts total in
-    let rec loop n =
+    let rec loop ?last n =
       let shown = base + n - 1 in
       let r =
         run_attempt ~label game_steps plan ~attempt:shown ~total:shown_total
           ~party
       in
-      if is_miss r.end_ && n < max_attempts then loop (n + 1) else r
+      let again = is_miss r.end_ || is_first_empty ~last r.end_ in
+      if again && n < max_attempts then loop ~last:r.end_ (n + 1) else r
     in
     loop 1
 
