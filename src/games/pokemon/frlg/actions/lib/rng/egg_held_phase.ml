@@ -5,7 +5,9 @@
    ID's hits once; no parents' IVs leaves inherited stats free (the fork: 31);
    Log_only only logs the commit; after a commit Egg_held_lock_in names the
    frame saved from that egg's own hits; a lock-in ends back on the last save,
-   so the runner's save keeps the commit, not the test egg's hatch. The watch
+   so the runner's save keeps the commit, not the test egg's hatch; a hit
+   resumed from saved histories is checked on the first egg, a wrong seed's
+   included, before wrong seeds reset (Egg_resumed_hit). The watch
    counters (Egg_rng_counters) are GamePilot's own. *)
 
 module Id = Egg_seed_id
@@ -50,13 +52,16 @@ let wild_update g state hits =
   { state with hist = EH.update_wild ~log:g.log state.hist hits }
 
 (* A wrong seed resets only once the held frame was hit: before that, the
-   fork goes on to learn from it. *)
+   fork goes on to learn from it. Differs: so does an unconfirmed resumed
+   hit. *)
 let seed_found g state ~target_seed ~seed =
   g.log
     (if seed = target_seed then "Hit target seed."
      else Printf.sprintf "Wrong seed hit (%04X)." seed);
-  if seed <> target_seed && state.previously_hit_held_frame then
-    Ok (Wrong_seed seed, state)
+  if
+    seed <> target_seed && state.previously_hit_held_frame
+    && not (Egg_resumed_hit.unconfirmed state)
+  then Ok (Wrong_seed seed, state)
   else Ok (Seed seed, state)
 
 let identify g state ~target_seed =
@@ -127,8 +132,10 @@ let commit g t state ~seed =
     save_or_log g t.commit)
   else Ok false
 
+(* An unconfirmed resumed hit may be further off than a hit's radius. *)
 let advances_radius state =
-  if state.previously_hit_held_frame then hit_advances_radius
+  if Egg_resumed_hit.unconfirmed state then initial_advances_radius
+  else if state.previously_hit_held_frame then hit_advances_radius
   else H.advances_radius state.hist.held ~initial:initial_advances_radius
 
 (* get_egg_search_results on the current seed: the held advance near the
@@ -165,6 +172,7 @@ let decide g t state ~possibly =
         state with
         hist = { h with held };
         previously_hit_held_frame = definitely;
+        resumed_hit = false;
       } )
 
 (* The Rare Candies one reading may use, on the hatched egg. *)
@@ -222,10 +230,14 @@ let after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms =
       Option.iter (read_ivs g t ~seed ~radius ~elapsed_ms obs) t.iv_read;
       Ok (Ivs_read, state)
   | Hatched obs ->
+      let before = state in
       let state, possibly, hits =
         refine_held g t state ~seed ~radius ~elapsed_ms obs
       in
       if locked_in then Egg_held_lock_in.decide ~log:g.log t state hits
+      else if Egg_resumed_hit.unconfirmed state then
+        let state = { state with hist = before.hist } in
+        Ok (Not_locked, Egg_resumed_hit.check ~log:g.log state hits)
       else if state.hist.held.entries = [] then Ok (Not_locked, state)
       else decide g t state ~possibly
 
@@ -254,18 +266,6 @@ let after_seed g t state ~seed ~loop =
       report g t state Held_egg_search;
       loop state
 
-(* GamePilot's own, with the saved histories: when the held history holds the
-   target's seed and advance, the run starts as if this run had hit it, so the
-   next egg on the target seed commits at once. *)
-let resume_hit g t state =
-  let hit (_, (s : H.state)) = s.seed = t.seed && s.advance = t.advance in
-  if List.exists hit state.hist.held.entries then (
-    g.log
-      "Egg RNG: an earlier run hit the target held frame; the next egg on the \
-       target seed commits.";
-    { state with previously_hit_held_frame = true })
-  else state
-
 (* Saving the histories is GamePilot's own: the fork keeps them in memory
    for one run. *)
 let run ?hist ?(save = ignore) g t calibrations ~max_resets =
@@ -280,7 +280,8 @@ let run ?hist ?(save = ignore) g t calibrations ~max_resets =
       | Ok (Pond_shiny, state) -> Ok (Shiny_at_pond, state)
       | Ok (Seed seed, state) -> after_seed g t state ~seed ~loop
   in
-  loop (resume_hit g t (start ~max_resets ?hist calibrations))
+  loop
+    (Egg_resumed_hit.resume ~log:g.log t (start ~max_resets ?hist calibrations))
   |> Result.map (fun ((_, s) as r) ->
          save s.hist;
          r)

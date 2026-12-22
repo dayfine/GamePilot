@@ -52,6 +52,7 @@ type state = {
   times_not_held : int;
   failed_searches : int;
   previously_hit_held_frame : bool;
+  resumed_hit : bool;
   hist : EH.t;
   last_seed : int option;
   last_advance : int option;
@@ -67,6 +68,7 @@ let start ?(max_resets = 0) ?hist c =
     times_not_held = 0;
     failed_searches = 0;
     previously_hit_held_frame = false;
+    resumed_hit = false;
     hist = Option.value hist ~default:(EH.make c);
   }
 

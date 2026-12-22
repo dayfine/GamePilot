@@ -91,6 +91,9 @@ type state = {
           ({!Frlg_rng.Egg_calibration_histories.select}). *)
   failed_searches : int;  (** Searches in a row that matched nothing. *)
   previously_hit_held_frame : bool;
+  resumed_hit : bool;
+      (** The hit is an earlier run's, and this run has read no egg
+          ({!Egg_resumed_hit}). *)
   hist : EH.t;  (** The calibration histories and the next calibrations. *)
   last_seed : int option;
       (** The seed the last seed ID found: the watch page's (GamePilot's). *)
@@ -116,7 +119,8 @@ val held_max_history : int
 (** 10: the held history's length. *)
 
 val initial_advances_radius : int
-(** 128: the held advances searched with no decided hit. *)
+(** 128: the held advances searched with no decided hit, or on a resumed hit not
+    yet checked. *)
 
 val hit_advances_radius : int
 (** 4: the held advances searched after a held hit. *)
@@ -124,7 +128,8 @@ val hit_advances_radius : int
 (** What one reset found. *)
 type seed_check =
   | Not_held  (** No egg at the man: "Egg not ready", reset. *)
-  | Wrong_seed of int  (** Another seed, after a held hit: reset. *)
+  | Wrong_seed of int
+      (** Another seed, after a held hit this run trusts: reset. *)
   | Seed of int  (** Go on to {!Egg_held_phase.held_frame_check}. *)
   | Seed_unknown of string
       (** The catch failed or nothing matched: the fork resets. *)
