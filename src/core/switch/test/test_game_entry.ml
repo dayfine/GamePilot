@@ -25,6 +25,23 @@ let console ?(running = true) () =
         show 4000 S.Intro
     | _ -> ()
 
+(* The popup shows 1.4 s after the first X, past the mash, and HOME cancels it
+   (console B, 2026-12-21): a HOME press before it shows loses it. *)
+let late_popup () =
+  let asked = ref false and running = ref true in
+  fun t b screen ->
+    match (b, screen) with
+    | Wire.X, S.Home_fire_red_last when not !asked ->
+        asked := true;
+        S.show t ~after:1400 S.Close_popup
+    | Wire.Home, (S.Home_fire_red_last | S.Close_popup) when !running ->
+        asked := false;
+        S.show t ~after:1400 S.Home_fire_red_last
+    | Wire.A, S.Close_popup ->
+        running := false;
+        S.show t ~after:1000 S.Home_bdsp_last
+    | _ -> ()
+
 (* A popup A never closes: it shows again. *)
 let popup_stays t b screen =
   match (b, screen) with
@@ -123,6 +140,9 @@ let () =
          between)"
         (run S.Home_bdsp_last (console ~running:false ()) close)
         "ok; X x13, Down x3, Home x2, X x13; ends on HOME (BDSP last)";
+      case "close: a popup slower than the X mash is waited for"
+        (run S.Home_fire_red_last (late_popup ()) close)
+        "ok; X x13, A; ends on HOME (BDSP last)";
       case "close: never HOME, an error after its rounds"
         (run S.Game (fun _ _ _ -> ()) close)
         "error: Unable to find Switch Home; Home x10; ends on game";
