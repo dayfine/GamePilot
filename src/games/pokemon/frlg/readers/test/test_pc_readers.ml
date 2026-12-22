@@ -63,7 +63,7 @@ let rgb r g b : Wire.rgb = { r; g; b }
 
 (* Switch capture of "Deposit in which BOX?" with an 8-character box name
    ("xFUnDRRn", 2026-11-27): the relocated pc.chooser patch sits in the yellow
-   margin above the name's glyphs (y 69..75) and reads flat yellow instead of
+   margin above the name's glyphs and reads flat yellow instead of
    overlapping the text and falling through to Box_grid. *)
 let switch_long_name_chooser_probes =
   [
@@ -95,14 +95,14 @@ let chooser_above_box_name () =
   with
   | Some { box; _ } ->
       let bottom_gba_y = (box.y +. box.h) *. Game_pixels.height in
-      if bottom_gba_y <= 76. then "above-name"
+      if bottom_gba_y < 74. then "above-name"
       else Printf.sprintf "overlaps-name (bottom=%.1f)" bottom_gba_y
   | None -> "missing"
 
 let extra_cases : Table_test.case list =
   [
     {
-      name = "pc.chooser sits strictly above box name glyphs (y <= 76)";
+      name = "pc.chooser sits above a box name's quote mark (y < 74)";
       input = chooser_above_box_name;
       expectation = "above-name";
     };

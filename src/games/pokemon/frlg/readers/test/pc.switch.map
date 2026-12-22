@@ -22,3 +22,4 @@ repo src/games/pokemon/frlg/readers/test/images/pc_box/deposit/switch/pc-deposit
 repo src/games/pokemon/frlg/readers/test/images/pc_box/deposit/switch/pc-deposit-lugia-20261210/lugia-slot5-232.jpg|pc/LugiaInSlot5Hand5__partypanel-cursor5.jpg
 repo src/games/pokemon/frlg/readers/test/images/pc_box/deposit/switch/pc-deposit-lugia-20261210/lugia-slot5-230.jpg|pc/LugiaInSlot5Cancel__partypanel-cursor5-lit5+6.jpg
 repo src/games/pokemon/frlg/readers/test/images/pc_box/deposit/switch/pc-deposit-lugia-20261210/fresh-party5-hand0-000145.jpg|pc/LugiaFreshSessionHand0__partypanel-cursor5-lit0+5.jpg
+repo src/games/pokemon/frlg/readers/test/images/pc_box/deposit/switch/pc-chooser-quote-20261221/ee-dots-1-quote.png|pc/ChooserQuoteMarkName__boxchooser.png
