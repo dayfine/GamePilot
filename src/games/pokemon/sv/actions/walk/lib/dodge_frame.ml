@@ -13,9 +13,10 @@ type seen = {
   corridor : Sv_readers.Corridor_surface.reading option;
 }
 
-(* A turn is held at least this long: a sighting that flickers must not make
-   the stick flutter. *)
-let min_turn_ms = 300.
+(* Hold a turn >= 500 ms and require >= 15 deg change (or return to 0) so
+   flickering sightings do not cancel/resend stick batches and cause pauses. *)
+let min_turn_ms = 500.
+let min_turn_change_deg = 15.
 
 (* A stick this small is a pause in the recording: nothing is run at. *)
 let still = 0.2
@@ -288,6 +289,19 @@ let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
       steer_from setup w steer ~at_ms:(recording_ms state ~start ~t_ms) hits
   | _ -> ()
 
+let should_stop_batch w ~start ~deg ~t_ms =
+  let at_once =
+    Alert_escape.fleeing w.alert ~t_ms
+    && Float.abs (w.want -. deg) >= flee_change_deg
+  in
+  let turn_changed =
+    (w.want = 0. && deg <> 0.)
+    || Float.abs (w.want -. deg) >= min_turn_change_deg
+  in
+  w.arrived
+  || (turn_changed && (at_once || t_ms -. start >= min_turn_ms))
+  || Option.is_some w.tap
+
 (* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
    for another turn. A steering tap is no turn off the line: it puts the
    heading back where the walk's pose already has it, so the pose leaves it
@@ -314,13 +328,7 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
   follow_tap setup w ~state ~t_ms seen;
   if Option.is_none w.tap then steer_tap setup w ~start ~state ~t_ms seen;
   w.arrived <- arrived setup seen || at_keyframe setup seen;
-  let at_once =
-    Alert_escape.fleeing w.alert ~t_ms
-    && Float.abs (w.want -. deg) >= flee_change_deg
-  in
-  w.arrived
-  || (w.want <> deg && (at_once || t_ms -. start >= min_turn_ms))
-  || Option.is_some w.tap
+  should_stop_batch w ~start ~deg ~t_ms
 
 let shares row =
   String.concat " " (List.map (Printf.sprintf "%.2f") (Array.to_list row))

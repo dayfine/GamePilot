@@ -196,6 +196,12 @@ type stay_centred = { max_ratio : float }
     half widths from a corridor's centre line ({!Sv_readers.Minimap_corridor}).
 *)
 
+(** Walkable Area Zero floor palette for corridor edge steering. *)
+type corridor_surface =
+  | Grass  (** Green Area Zero meadow grass. *)
+  | Rock_trail  (** Brown/tan dirt and rock ramp surface. *)
+  | Cave_stone  (** Blue-grey Crystal Cavern stone floor. *)
+
 type t = {
   by : travel;  (** How the whole walk travels. *)
   recenter : bool;
@@ -211,11 +217,48 @@ type t = {
       (** A plan's ["steer": true] on legs: the camera's heading read once and
           each leg's heading played with the stick from it, back to back, with
           no camera turn. Default [false]: the camera turns to each leg. *)
+  dodge_pokemon : bool;
+      (** A plan's ["dodge_pokemon": true] on timed sticks with
+          ["wild": "flee_and_go"]: the sticks turned around the wild Pokémon in
+          view and back onto their line. GamePilot's own. Default [false]. *)
+  follow : Camera_aim.landmark option;
+      (** A plan's ["follow": {landmark}] on timed sticks with
+          ["wild": "flee_and_go"]: the camera tapped toward the landmark's
+          target while the sticks play, with no stop. GamePilot's own. *)
+  arrive_x_px : int option;
+      (** A plan's ["arrive_x_px"] with [follow]: the walk ends at once when the
+          followed landmark shows at or right of this x (1920-wide pixels), as a
+          near item beam slides past the player's right. GamePilot's own.
+          Default [None]: the sticks' time alone. *)
+  lanes : bool;
+      (** A plan's ["lanes": true] on timed sticks with ["wild": "flee_and_go"],
+          the camera at its top pitch: the sticks turned to where the ground
+          ahead is grass ({!Sv_readers.Ground_ahead}) and back onto their line.
+          GamePilot's own. Default [false]. *)
+  rim : float;
+      (** A plan's ["rim": "right"] ([1.]) or ["left"] ([-1.]) with [lanes]: a
+          ledge's rim runs along that side, and the ground past it is a drop, so
+          the sticks never turn to that side around what is not grass. Default
+          [0.]: no rim. *)
   no_dialog : bool;
       (** A plan's ["no_dialog": true] on timed sticks with
           ["wild": "flee_and_go"]: a dialog that cuts the leg (on open ground, a
           fall's warp back) fails it instead of ending it. Default [false].
           GamePilot's own. *)
+  keyframe : Keyframe_gate.t option;
+      (** A plan's ["end": "keyframe"] with its gate, on timed sticks with
+          ["wild": "flee_and_go"]: the walk stops once the gate holds, and fails
+          [keyframe_not_reached] if the sticks run out first. *)
+  keyframe_steer : Keyframe_steer.t option;
+      (** A plan's ["keyframe_steer"] on timed sticks with
+          ["wild": "flee_and_go"]: the camera tapped back onto the heading its
+          waypoint key frames want while the sticks play, and after a fled
+          battle turned to the nearest one. GamePilot's own. *)
+  corridor : corridor_surface option;
+      (** A plan's ["corridor"] (["grass"], ["rock_trail"], ["cave_stone"]) on
+          timed sticks with ["wild": "flee_and_go"]: subscribes live surface
+          edge sectors to steer away from walls/drops and visual stall
+          detection. GamePilot's own. Default [None]. *)
 }
 (** A walk event's args. *)
 
