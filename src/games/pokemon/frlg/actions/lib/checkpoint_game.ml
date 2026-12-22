@@ -20,6 +20,7 @@ type config = Checkpoint_state.config = {
   default_frame_model : string;
   rng_reset_mode : Rng_reset.mode;
   console_id : string option;
+  open_stage : string -> (string option, string) result;
   log : string -> unit;
 }
 
@@ -127,6 +128,7 @@ let action_context t : Game_actions.context =
     stocks = Mart_plan.load;
     options = t.config.program_options;
     console_id = t.config.console_id;
+    open_stage = t.config.open_stage;
   }
 
 (* A game action that passed leaves the player where its [declared_after]

@@ -31,6 +31,11 @@ val decode :
 (** ["to"], when given ([stage]: the run's [--options stage]); all but [{"box"}]
     need a deposit of exactly one member. *)
 
+val for_stand_in : open_stage:string option -> t -> t
+(** Where a catch that stood in for the plan's species goes
+    ({!Party_roster.stand_in}): the living-dex slot its own line has open, else
+    its species'; a named slot or box as it is. *)
+
 type choice = {
   slot : Living_dex_plan.slot;
   stage : string option;

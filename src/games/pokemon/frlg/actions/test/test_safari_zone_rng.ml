@@ -98,8 +98,34 @@ let miss_table ?(location = "safari_zone_area_2_north") foe () =
   in
   Option.value config.safari_species ~default:"none"
 
+(* What a Chansey hunt at [location] does with a shiny of [species] on a save
+   that has [open_stage] left for it. *)
+let shiny_met ?(location = "safari_zone_area_2_north") ~open_stage species () =
+  let t = Result.get_ok (Wild_rng_plan.decode (obj (plan location))) in
+  let open_stage _ = open_stage in
+  if Wild_rng_steps.keeps_shiny ~log:ignore ~open_stage t species then "kept"
+  else "left"
+
 let cases =
   [
+    case "a Safari hunt keeps its own species"
+      (shiny_met ~open_stage:(Ok None) "chansey")
+      "kept";
+    case "a Safari hunt keeps another Safari target still needed"
+      (shiny_met ~open_stage:(Ok (Some "rhydon")) "rhyhorn")
+      "kept";
+    case "a Safari hunt leaves another target the save has enough of"
+      (shiny_met ~open_stage:(Ok None) "rhyhorn")
+      "left";
+    case "a Safari hunt leaves another target when the need is not known"
+      (shiny_met ~open_stage:(Error "no file") "rhyhorn")
+      "left";
+    case "a Safari hunt leaves a shiny that is no Safari target"
+      (shiny_met ~open_stage:(Ok (Some "nidorino")) "nidorino")
+      "left";
+    case "off the Safari Zone every shiny is kept"
+      (shiny_met ~location:"route_10" ~open_stage:(Ok None) "nidorino")
+      "kept";
     case "a Safari miss is caught by the read foe's table"
       (miss_table (Some "exeggcute"))
       "exeggcute";

@@ -259,6 +259,7 @@ let run_policy_case ~verdicts ~catch_outcome ~shiny_on ~attempts ~party =
             let idx = min (!find_n - 1) (Array.length verdicts - 1) in
             reading_of verdicts.(idx));
       on_miss = (fun ~party:_ -> incr miss_n);
+      leave_shiny = Fun.const None;
       catch_battle =
         (fun () ->
           incr catch_n;
@@ -562,6 +563,7 @@ let test_watch_counters_and_attempt_logging () =
           (fun () ->
             if !find_n = 1 then reading_of Not_shiny else reading_of Shiny);
       on_miss = (fun ~party:_ -> ());
+      leave_shiny = Fun.const None;
       catch_battle = (fun () -> Caught caught_summary);
       finish_catch = (fun _ -> true);
       hand_over = (fun _ -> failwith "no takeover expected");
@@ -607,6 +609,7 @@ let test_park_shiny () =
       detect_shiny =
         Some (fun () -> reading_of (if !finds = 1 then Unknown else Shiny));
       on_miss = (fun ~party:_ -> incr misses);
+      leave_shiny = Fun.const None;
       catch_battle = (fun () -> failwith "parking used a battle input");
       finish_catch = (fun _ -> failwith "parking finished a catch");
       hand_over = (fun _ -> failwith "no takeover expected");

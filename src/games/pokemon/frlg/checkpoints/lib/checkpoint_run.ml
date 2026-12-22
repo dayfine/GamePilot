@@ -16,6 +16,7 @@ type options = {
   default_frame_model : string;
   rng_reset_mode : A.Rng_reset.mode;
   console_id : string option;
+  open_stage : string -> (string option, string) result;
   log : string -> unit;
 }
 
@@ -163,6 +164,7 @@ let config options ~center world : A.Checkpoint_game.config =
     default_frame_model = options.default_frame_model;
     rng_reset_mode = options.rng_reset_mode;
     console_id = options.console_id;
+    open_stage = options.open_stage;
     log = options.log;
   }
 
@@ -276,9 +278,7 @@ let run_with_center ?at ~assume_start ?end_at ?on_event ~actions ?from_event
       in
       let end_at = Option.map (fun g -> Pokemon_engine.Pose.Grid g) end_at in
       let end_state =
-        Option.map
-          (fun p -> (p, observe))
-          (Pokemon_engine.Postconditions.at_end checked)
+        Option.map (fun p -> (p, observe)) (PE.Postconditions.at_end checked)
       in
       Pokemon_engine.Runner.run ?end_at ?end_state ~on_event ?events
         ~require_start:(not assume_start) game checkpoint

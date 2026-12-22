@@ -286,6 +286,7 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
           found);
       detect_shiny;
       on_miss = (fun ~party -> add (Printf.sprintf "on_miss(party=%d)" party));
+      leave_shiny = Fun.const None;
       catch_battle =
         (fun () ->
           add "catch_battle";
@@ -580,6 +581,7 @@ let policy_decisions =
                 true);
             detect_shiny = None;
             on_miss = (fun ~party:_ -> ());
+            leave_shiny = Fun.const None;
             catch_battle =
               (fun () ->
                 add (Printf.sprintf "catch#%d" !attempt);
@@ -636,6 +638,7 @@ let policy_decisions =
             on_miss =
               (fun ~party ->
                 add (Printf.sprintf "fast_cal#%d(party=%d)" !attempt party));
+            leave_shiny = Fun.const None;
             catch_battle =
               (fun () ->
                 add (Printf.sprintf "policy_catch#%d" !attempt);
@@ -838,6 +841,7 @@ let policy_decisions =
         let logs = ref [] in
         let steps =
           Wild_rng_steps.live_calibrated_game_steps
+            ~open_stage:(Fun.const (Ok None))
             ~log:(fun s -> logs := s :: !logs)
             plan tgt
         in
@@ -1128,8 +1132,8 @@ let format_counters_log history =
          |> String.concat " ")
   |> String.concat " -> "
 
-let wild_counters_policy ?(found = Fun.const true) ?intro_verdict ~catch_outcome
-    ~shiny ~attempts ~party () =
+let wild_counters_policy ?(found = Fun.const true) ?intro_verdict ?foe_left
+    ~catch_outcome ~shiny ~attempts ~party () =
   let emitted = ref [] in
   let walks = ref 0 in
   let pc : Wild_rng.policy_catch_steps =
@@ -1140,6 +1144,7 @@ let wild_counters_policy ?(found = Fun.const true) ?intro_verdict ~catch_outcome
           found !walks);
       detect_shiny = Option.map (fun v () -> reading_of v) intro_verdict;
       on_miss = (fun ~party:_ -> ());
+      leave_shiny = Fun.const foe_left;
       catch_battle = (fun () -> catch_outcome);
       finish_catch = (fun _ -> true);
       hand_over = (fun _ -> failwith "no takeover expected");
@@ -1196,6 +1201,11 @@ let watch_counters_cases =
        phase=shiny";
     case "policy visual non-shiny miss retries with incremented attempt counter"
       (wild_counters_policy ~intro_verdict:Not_shiny
+         ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:2 ~party:5)
+      "attempt=1/2 phase=reset -> attempt=1/2 phase=encounter -> attempt=2/2 \
+       phase=reset -> attempt=2/2 phase=encounter";
+    case "policy shiny the hunt does not keep is a miss: no catch, next attempt"
+      (wild_counters_policy ~intro_verdict:Shiny ~foe_left:"nidorino"
          ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:2 ~party:5)
       "attempt=1/2 phase=reset -> attempt=1/2 phase=encounter -> attempt=2/2 \
        phase=reset -> attempt=2/2 phase=encounter";
@@ -1520,6 +1530,7 @@ let caught_with summary =
       find_encounter = (fun () -> true);
       detect_shiny = None;
       on_miss = (fun ~party:_ -> ());
+      leave_shiny = Fun.const None;
       catch_battle = (fun () -> Caught caught_summary);
       finish_catch = (fun _ -> true);
       hand_over = ignore;

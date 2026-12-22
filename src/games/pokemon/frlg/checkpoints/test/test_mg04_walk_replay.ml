@@ -69,6 +69,7 @@ let replayed_walk () =
       default_frame_model = Frlg_actions.Wild_rng_plan.default_frame_model;
       rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
       console_id = None;
+      open_stage = Fun.const (Error "no living dex");
       log = (fun line -> lines := line :: !lines);
     }
   in
