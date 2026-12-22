@@ -94,6 +94,57 @@ let test_goal_route_check _ =
   assert_bool "valid route" (Result.is_ok (R.check route));
   cmp 10. (R.length route)
 
+(* Normal detours within 3 s of the path keep exact (x, y) and across. *)
+let test_pose_detour_within_cap _ =
+  let open Matchers in
+  let near x = float_equal ~epsilon:1e-6 x in
+  let path = P.straight ~length:20. in
+  let right = Pose.moved (Pose.on_path path) ~dt_ms:2600. ~deg:90. in
+  let pl_right = Pose.place right in
+  assert_that (Pose.at right) (pair (near 0.) (near 2.6));
+  assert_that pl_right.along (near 0.);
+  assert_that pl_right.across (near 2.6);
+  let diag = Pose.moved (Pose.on_path path) ~dt_ms:2000. ~deg:(-45.) in
+  let pl_diag = Pose.place diag in
+  let d = Float.sqrt 2. in
+  assert_that (Pose.at diag) (pair (near d) (near (-.d)));
+  assert_that pl_diag.along (near d);
+  assert_that pl_diag.across (near (-.d))
+
+(* Prolonged sideways running clamps across to +-3 s on both sides while
+   preserving progress along the path, including on rotated paths. *)
+let test_pose_clamps_offline_drift _ =
+  let open Matchers in
+  let near x = float_equal ~epsilon:1e-6 x in
+  let run_steps pose ~n ~dt_ms ~deg =
+    let rec loop i p =
+      if i = 0 then p else loop (i - 1) (Pose.moved p ~dt_ms ~deg)
+    in
+    loop n pose
+  in
+  let path = P.straight ~length:20. in
+  let right = run_steps (Pose.on_path path) ~n:10 ~dt_ms:1000. ~deg:45. in
+  let pl_right = Pose.place right in
+  let along_45 = 5. *. Float.sqrt 2. in
+  assert_that pl_right.along (near along_45);
+  assert_that pl_right.across (near 3.);
+  assert_that (Pose.at right) (pair (near along_45) (near 3.));
+  let left = run_steps (Pose.on_path path) ~n:10 ~dt_ms:1000. ~deg:(-45.) in
+  let pl_left = Pose.place left in
+  assert_that pl_left.along (near along_45);
+  assert_that pl_left.across (near (-3.));
+  assert_that (Pose.at left) (pair (near along_45) (near (-3.)));
+  let sideways = Pose.moved (Pose.on_path path) ~dt_ms:10000. ~deg:90. in
+  let pl_side = Pose.place sideways in
+  assert_that pl_side.along (near 0.);
+  assert_that pl_side.across (near 3.);
+  let rotated = P.of_points [ (0., 0.); (0., 20.) ] in
+  let rot_left = run_steps (Pose.on_path rotated) ~n:10 ~dt_ms:1000. ~deg:45. in
+  let pl_rot = Pose.place rot_left in
+  assert_that pl_rot.along (near along_45);
+  assert_that pl_rot.across (near (-3.));
+  assert_that (Pose.at rot_left) (pair (near 3.) (near along_45))
+
 let () =
   run_test_tt_main
     ("plane hazards"
@@ -102,5 +153,7 @@ let () =
            "room a heading keeps" >:: test_margin;
            "a rock's outline closed" >:: test_rock_closed;
            "walk pose pursuit" >:: test_pose_pursuit;
+           "walk pose detour within cap" >:: test_pose_detour_within_cap;
+           "walk pose clamps offline drift" >:: test_pose_clamps_offline_drift;
            "goal route check" >:: test_goal_route_check;
          ])

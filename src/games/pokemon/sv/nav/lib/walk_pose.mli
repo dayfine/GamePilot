@@ -30,7 +30,8 @@ val moved :
   deg:float ->
   t
 (** After [dt_ms] with the left [stick] (default straight up) turned by [deg],
-    the camera turning [camera_turn] degrees: run at the stick's tilt. *)
+    the camera turning [camera_turn] degrees: run at the stick's tilt, clamping
+    lateral distance from the path to 3 s. *)
 
 val to_end : t -> float
 (** The turn that heads for the path's end point, behind the walk if it ran past
