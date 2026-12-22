@@ -256,7 +256,9 @@ let turn t _pokemon =
 let clear_of_max_deg = 45.
 
 let clear_of p =
-  let b = Tracks.standing ~along:p.ahead ~across:p.side ~hits:Tracks.confirm_hits in
+  let b =
+    Tracks.standing ~along:p.ahead ~across:p.side ~hits:Tracks.confirm_hits
+  in
   let t = { on_line with tracks = [ b ] } in
   if p.ahead <= 0. || margin ~wide:true t 0. >= 0. then 0.
   else
