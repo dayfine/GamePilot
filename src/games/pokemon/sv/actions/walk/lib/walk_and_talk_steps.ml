@@ -303,7 +303,12 @@ let race_dodge steps ?follow ?keyframe ?corridor ?stalled ?far_band ~ground cs
   if
     steps.race_meadow ~started ?follow ?keyframe ?corridor ?stalled ?far_band
       ~ground cs ~stop
-  then !stopped
+  then
+    match !stopped with
+    | Some _ as s -> s
+    | None ->
+        Option.iter (fun r -> r := None) stalled;
+        Some (Dodge_sticks.Turn (steps.now ()))
   else None
 
 (* The camera's settle after a hold, as {!Switch.Landmark_aim}'s taps wait. *)

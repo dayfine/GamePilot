@@ -258,7 +258,7 @@ let race_meadow_live ~picture ~log ?(started = ignore) ?follow ?keyframe ?corrid
               ]
           in
           ignore (Effects.submit escape : Wire.batch_done);
-          ignore stalled
+          Option.iter (fun r -> r := None) stalled
       | None -> ());
       res)
 

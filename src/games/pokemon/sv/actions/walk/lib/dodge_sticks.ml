@@ -237,9 +237,15 @@ and go_on setup steps moves ~left state (intr : Map_walk.interrupt) =
   match intr with
   | Talk_started | Battle_started -> Ok ()
   | (Continue | Battle_over) when left <= 0 -> Ok ()
-  | (Continue | Battle_over) when state.battles >= max_battles ->
+  | Continue ->
+      steps.log
+        (Printf.sprintf
+           "Pokémon dodging: resuming after unheld dialog, %d ms left." left);
+      play_from setup steps moves ~hold_ms:left
+        { state with alert = Alert_escape.calm; deg = 0. }
+  | Battle_over when state.battles >= max_battles ->
       Error (too_many_battles steps)
-  | Continue | Battle_over ->
+  | Battle_over ->
       steps.log
         (Printf.sprintf
            "Pokémon dodging: going on after a wild battle, %d ms left." left);
