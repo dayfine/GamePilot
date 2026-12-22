@@ -18,6 +18,14 @@ let at_declared (start : Pose.t option) = function
 let keep_frames ~carried ~last_end start =
   at_declared start (known ~carried ~last_end)
 
+let next_starts_at_end ~(end_at : Pose.grid option) (next : Pose.t option) =
+  match (next, end_at) with
+  | Some (Grid start), Some end_ ->
+      end_.map = start.map
+      && List.for_all (fun t -> List.mem t start.tiles) end_.tiles
+  | Some (Anywhere _), _ -> false
+  | (Some (Grid _ | Zone _) | None), _ -> true
+
 let position ~carried ~proven ~last_end =
   match carried with
   | Some _ -> carried

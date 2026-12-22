@@ -52,6 +52,27 @@ let tests =
           keep None (Some (at "FiveIsland" 8 10));
           keep (Some (at "FiveIsland" 8 10)) (Some celadon);
         ] );
+    ( "an end's frame is the next start's only when the next starts there"
+    >:: fun _ ->
+      let vermilion : Pose.grid =
+        { map = "VermilionCity"; tiles = [ tile 15 7 ]; facing = Some South }
+      in
+      let gate : Pose.grid =
+        {
+          map = "FuchsiaCity_SafariZone_Entrance";
+          tiles = [ tile 4 4 ];
+          facing = Some North;
+        }
+      in
+      let kept end_at next = Console_start.next_starts_at_end ~end_at next in
+      assert_equal [ false; true; true ]
+        [
+          (* Console B, 2026-12-21: 139c's end at Vermilion was kept as the
+             start of 139d, in the Safari gate. *)
+          kept (Some vermilion) (Some (Grid gate));
+          kept (Some gate) (Some (Grid gate));
+          kept (Some vermilion) None;
+        ] );
     ( "the last end round-trips, the states folder made" >:: fun _ ->
       let states =
         Filename.concat (Filename.temp_dir "last_end_" "") "missing/states"

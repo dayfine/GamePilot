@@ -56,6 +56,12 @@ let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
       Plan_dir.first_start_promise ~party:setup.common.party before
     else before
   in
+  let end_at =
+    match Option.bind plan.postconditions (fun p -> p.position) with
+    | Some position -> Some position
+    | None -> Checkpoint_end.declared ~next plan.checkpoint
+  in
+  let next_start = Option.bind next (fun (n : Plan.checkpoint) -> n.start) in
   Ok
     {
       Run.id;
@@ -64,12 +70,11 @@ let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
       at;
       start_state;
       before;
-      next_id;
+      next_from_end =
+        (if Console_start.next_starts_at_end ~end_at next_start then next_id
+         else None);
       partial;
-      end_at =
-        (match Option.bind plan.postconditions (fun p -> p.position) with
-        | Some position -> Some position
-        | None -> Checkpoint_end.declared ~next plan.checkpoint);
+      end_at;
     }
 
 let attempt_of : Run.outcome -> Checkpoint_trials.attempt = function
