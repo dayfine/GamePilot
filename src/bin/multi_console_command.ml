@@ -30,17 +30,13 @@ let run_fields id =
 let link_trade id (multi : Run_args.Multi_console_flags.t) flags console_ids =
   let* f = parse { options = []; daemon = None; runs_dir = None } flags in
   Frlg_link_trade.Link_trade_console.run
-    {
-      daemon =
-        Option.value f.daemon ~default:(Repo_io.Repo_files.default_daemon ());
-      runs_dir =
-        Option.value f.runs_dir ~default:(Run_record.default_runs_dir ());
-      console_ids;
-      options = f.options;
-      slot_options = multi.slot_options;
-      program = run_fields id;
-      log = print_endline;
-    }
+    (Frlg_link_trade.Link_trade_setup.make
+       ~daemon:
+         (Option.value f.daemon ~default:(Repo_io.Repo_files.default_daemon ()))
+       ~runs_dir:
+         (Option.value f.runs_dir ~default:(Run_record.default_runs_dir ()))
+       ~console_ids ~options:f.options ~slot_options:multi.slot_options
+       ~program:(run_fields id) ~log:print_endline ())
 
 let is_multi (multi : Run_args.Multi_console_flags.t) =
   multi.selection <> Run_args.Multi_console_flags.None_given

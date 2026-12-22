@@ -9,5 +9,5 @@ val max_slot : int
 
 val decls : Run_options.declared list
 (** Declared [--options] keys accepted by [frlg.link_trade]: [pairs], [slots],
-    [receiver_slot], [touch_trade], [allow_evolution], [start], [town] and
-    [stop_at]. *)
+    [receiver_slot], [touch_trade], [close_cycle], [allow_evolution], [start],
+    [save_at_desk], [town] and [stop_at]. *)

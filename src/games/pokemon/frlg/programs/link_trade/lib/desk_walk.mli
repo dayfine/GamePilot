@@ -2,9 +2,9 @@
     floor's Direct Corner attendant, where [frlg.link_trade] trades
     ({!Live_link_trade} talks to the attendant). GamePilot's own. In, up the
     stairs, the first visit's tutorial when it shows, east to the wall, back
-    west and north into the counter, as proven on consoles A and B. Taps on the
-    Switch end a tile off now and then, so the walk ends on a closed loop over
-    the column read from the room's edge ({!Frlg_readers.Upstairs_column}). *)
+    west and north into the counter. Taps on the Switch end a tile off now and
+    then, so the walk ends on a closed loop over the column read from the room's
+    edge ({!Frlg_readers.Upstairs_column}). *)
 
 type start = {
   town_map : string;  (** The town's map, ["FourIsland"]. *)

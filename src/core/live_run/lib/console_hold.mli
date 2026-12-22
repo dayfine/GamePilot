@@ -3,6 +3,9 @@
     the {!Daemon_process.target} its daemons start on. A dry run (a Switch with
     no controller board) drives no console and takes no claim. *)
 
+val backend_of_console : Console_config.console -> Daemon_process.backend
+(** The backend a configured console's daemon starts on. *)
+
 val key : Console_config.t -> Daemon_process.backend -> string option
 (** The console's claim key: the ID of the configured console with the same
     controller serial port (or mGBA port), else ["serial-<digest>"] for an

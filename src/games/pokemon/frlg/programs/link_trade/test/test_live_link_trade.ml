@@ -8,6 +8,7 @@ module LT = Frlg_link_trade.Link_trade
 module TP = Frlg_link_trade.Trade_plan
 module Live = Frlg_link_trade.Live_link_trade
 module Console = Frlg_link_trade.Link_trade_console
+module Setup = Frlg_link_trade.Link_trade_setup
 module Multi_console_run = Live_run.Multi_console_run
 module Daemon_process = Live_run.Daemon_process
 
@@ -130,23 +131,34 @@ let test_open_chain _ =
   assert_that (List.rev left.offered) (equal_to [ 1; 2; 3; 4; 5; 6 ]);
   assert_that (List.rev right.offered) (equal_to [ 1; 1; 1; 1; 1; 1 ])
 
-(* A refused schedule ends the run before consoles.json is read: slots
-   without touch_trade walked both consoles to the desk first (2026-12-22). *)
-let test_bad_schedule_before_consoles _ =
-  let setup : Console.setup =
-    {
-      daemon = "no-daemon";
-      runs_dir = "no-runs";
-      console_ids = [];
-      options = [ ("slots", "4,5,6,3"); ("close_cycle", "false") ];
-      slot_options = [];
-      program = [];
-      log = ignore;
-    }
+let refused ?slot_options options =
+  Console.run
+    (Setup.make ?slot_options ~daemon:"no-daemon" ~runs_dir:"no-runs"
+       ~console_ids:[] ~options ())
+
+(* A bad command line ends the run before consoles.json is read: slots without
+   touch_trade once walked both consoles to the desk first. *)
+let test_refused_before_consoles _ =
+  let refuses ?slot_options options why =
+    assert_that (refused ?slot_options options) (equal_to (Error why))
   in
-  assert_that (Console.run setup)
-    (equal_to
-       (Error "slots requires touch_trade=true (use pairs for straight swaps)"))
+  let desk = [ ("stop_at", "desk") ] in
+  refuses
+    [ ("slots", "4,5,6,3"); ("close_cycle", "false") ]
+    "slots requires touch_trade=true (use pairs for straight swaps)";
+  refuses desk
+    "start=door needs a town for left (--slot-options left:town=TOWN)";
+  refuses desk
+    ~slot_options:[ ("0", [ ("town", "four_island") ]) ]
+    "start=door needs a town for right (--slot-options right:town=TOWN)";
+  refuses desk
+    ~slot_options:[ ("middle", [ ("town", "cerulean") ]) ]
+    "--slot-options middle: no such slot (left, right, 0, 1)";
+  refuses desk
+    ~slot_options:[ ("left", [ ("start", "desk") ]) ]
+    "--slot-options left:start: only town is per console";
+  assert_bool "unknown town"
+    (Result.is_error (refused (("town", "nowhere") :: desk)))
 
 let sits ?(role = LT.Left) drops =
   let sim = Link_sim.make ~drops ~role ~evolve:false () in
@@ -329,7 +341,7 @@ let () =
            "two_trades_desk_to_upstairs" >:: test_two_trades_desk_to_upstairs;
            "cyclic_chain" >:: test_cyclic_chain;
            "open_chain" >:: test_open_chain;
-           "bad_schedule_before_consoles" >:: test_bad_schedule_before_consoles;
+           "refused_before_consoles" >:: test_refused_before_consoles;
            "sits_with_dropped_presses" >:: test_sits_with_dropped_presses;
            "never_on_the_chair" >:: test_never_on_the_chair;
            "report_shows_trades" >:: test_report_shows_trades;

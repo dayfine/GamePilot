@@ -56,7 +56,8 @@ Trades each `left:right` pair once in order:
 
 ```sh
 gamepilot run frlg.link_trade --consoles console-a,console-b \
-  --options pairs=1:1,2:2
+  --options pairs=1:1,2:2 \
+  --slot-options left:town=four_island --slot-options right:town=cerulean
 ```
 
 ### Cyclic touch-trade (`k + 1` trades instead of `2k`)
@@ -66,7 +67,8 @@ Rotates `k` Pokémon from `left` through `receiver_slot` on `right` so every Pok
 
 ```sh
 gamepilot run frlg.link_trade --consoles console-a,console-b \
-  --options touch_trade=true --options slots=1,2,3,4,5 --options receiver_slot=1
+  --options touch_trade=true --options slots=1,2,3,4,5 --options receiver_slot=1 \
+  --slot-options left:town=four_island --slot-options right:town=cerulean
 ```
 
 You can also pass `--options touch_trade=true --options pairs=1:1,2:2` to swap disjoint pairs out
@@ -74,15 +76,18 @@ and back in `2k` trades so both consoles keep their original slots.
 
 ## What happens
 
-1. **Cable Club entry (`desk_ready` → `seated`):** Both consoles talk to the receptionist, save up
+1. **Walk to the desk:** Each console walks from its town's Center door upstairs to the Direct
+   Corner attendant. `start=desk` skips the walk, and `save_at_desk=true` saves each game there.
+2. **Cable Club entry (`desk_ready` → `seated`):** Both consoles talk to the receptionist, save up
    to link standby, meet at `desk_ready`, walk into the Trade Center, sit at the Trade Table, and
    meet at `seated`.
-2. **Trade rounds (`offer_selected` → `trade_confirmed` → `trade_done`):** For each planned pair,
+3. **Trade rounds (`offer_selected` → `trade_confirmed` → `trade_done`):** For each planned pair,
    both consoles pick their party slot, confirm `TRADE`, and wait through the trade animation. If
    one console triggers a trade evolution, the other waits at `trade_done` while renewing its
    session lease so neither console races ahead or times out.
-3. **Exit (`done`):** After the final round, both consoles select `CANCEL` → `YES` to leave the
+4. **Exit (`done`):** After the final round, both consoles select `CANCEL` → `YES` to leave the
    Trade Table and meet at `done`.
+5. **Walk out:** Each console walks back down and out of the Center, and saves outside its door.
 
 ## Known limits
 

@@ -1,37 +1,14 @@
 open Live_run
+module Setup = Link_trade_setup
 
 let ( let* ) = Result.bind
 
-type setup = {
-  daemon : string;
-  runs_dir : string;
-  console_ids : string list;
-  options : (string * string) list;
-  slot_options : (string * (string * string) list) list;
-  program : (string * string) list;
-  log : string -> unit;
-}
-
 (* A run once its folder is made: the command line, its log also in the
    folder's story.log, and the watch pages. *)
-type started = { setup : setup; report : Trade_report.t }
+type started = { setup : Setup.t; report : Trade_report.t }
 
 let checkpoint_label = "frlg.link_trade"
 let first_frame_ms = 10_000
-
-let slot_options_of setup i slot =
-  let own key =
-    Option.value ~default:[] (List.assoc_opt key setup.slot_options)
-  in
-  let merged = setup.options @ own (string_of_int i) @ own slot in
-  List.fold_left (fun acc (k, v) -> (k, v) :: List.remove_assoc k acc) [] merged
-  |> List.rev
-
-let backend_of_console (c : Console_config.console) =
-  match c.backend with
-  | Switch { serial; capture } ->
-      Daemon_process.Switch { serial; frames = Daemon_process.Capture capture }
-  | Mgba { port } -> Daemon_process.Mgba { port }
 
 let rec zip_roles roles consoles =
   match (roles, consoles) with
@@ -53,7 +30,7 @@ let lookup_all table ids =
       Ok (c :: rest))
     ids (Ok [])
 
-let watch setup : Daemon_process.watch =
+let watch (setup : Setup.t) : Daemon_process.watch =
   {
     listen = Watch_urls.default_listen ();
     port = 0;
@@ -61,10 +38,9 @@ let watch setup : Daemon_process.watch =
     registry = Filename.concat setup.runs_dir ".watch";
   }
 
-let slot_config setup i (role, (held : Multi_hold.held_slot)) =
+let slot_config (setup : Setup.t) (role, (held : Multi_hold.held_slot)) =
   Multi_console_run.make_slot_config ~viewport:"nso-gba" ~watch:(watch setup)
-    ~options:(slot_options_of setup i role)
-    ~slot:role ~role ~target:held.target ()
+    ~options:setup.options ~slot:role ~role ~target:held.target ()
 
 let watch_text (sd : Multi_console_run.slot_daemon) =
   match sd.daemon.watch_port with
@@ -107,31 +83,18 @@ let checkpoint_options run slot console_id :
     log = Trade_report.log run.report ~slot;
   }
 
-let desk_start places opts =
-  match List.assoc_opt "town" opts with
-  | None ->
-      Error
-        "start=door needs a town per console (--slot-options left:town=TOWN)"
-  | Some town ->
-      let* place =
-        Frlg_places.Place_table.find places (Desk_walk.place_name town)
-      in
-      Ok (Desk_walk.start_of_place place)
-
 (* Phase desk: each console from its Center's door to the Direct Corner, or
    with start=desk only the column check at the counter. *)
-let slot_desk run ~world ~places ~console_of
+let slot_desk run ~world ~starts ~console_of
     ~slot:(sd : Multi_console_run.slot_daemon) =
   let slot = sd.config.slot in
   let options = checkpoint_options run slot (console_of slot) in
   let steps = Desk_walk_steps.make ~world ~options in
   Trade_report.step run.report ~slot "desk" (fun () ->
-      match List.assoc_opt "start" run.setup.options with
-      | Some "desk" ->
-          Desk_walk_steps.with_probes (fun () -> Desk_walk.settle steps)
-      | _ ->
-          let* start = desk_start places sd.config.options in
-          Desk_walk_steps.with_probes (fun () -> Desk_walk.walk steps start))
+      Desk_walk_steps.with_probes (fun () ->
+          match List.assoc_opt slot starts with
+          | None -> Desk_walk.settle steps
+          | Some start -> Desk_walk.walk steps start))
 
 let phase { setup; _ } ctx name body =
   setup.log ("[Phase] " ^ name);
@@ -143,12 +106,9 @@ let phase { setup; _ } ctx name body =
     (fun ~scope:_ ~slot -> body ~slot)
   |> Multi_console.all_ok |> Result.map ignore
 
-let option setup key = List.assoc_opt key setup.options
-
-let walk_to_desk run ctx ~console_of =
+let walk_to_desk run ctx ~starts ~console_of =
   let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
-  let* places = Frlg_places.Place_table.load () in
-  phase run ctx "desk" (slot_desk run ~world ~places ~console_of)
+  phase run ctx "desk" (slot_desk run ~world ~starts ~console_of)
 
 (* Step [id]: each game saved where it stands (the Direct Corner, or the
    Center's door after the trades), so a later run starts there. *)
@@ -164,11 +124,8 @@ let slot_save run id ~slot:(sd : Multi_console_run.slot_daemon) =
   in
   Trade_report.step run.report ~slot id save
 
-let saves_at_desk setup = option setup "save_at_desk" = Some "true"
-let stops_at_desk setup = option setup "stop_at" = Some "desk"
-
 let save_at_desk run ctx =
-  if saves_at_desk run.setup then
+  if Setup.saves_at_desk run.setup then
     phase run ctx "save" (slot_save run "save_at_desk")
   else Ok ()
 
@@ -196,11 +153,12 @@ let trade run ctx plan =
   setup.log (Printf.sprintf "[Trade] %d trades done" summary.trades_completed);
   Ok ()
 
-let body run plan ~console_of (ctx : Multi_console_run.context) =
+let body run (asked : Setup.asked) ~console_of (ctx : Multi_console_run.context)
+    =
   let* () = phase run ctx "up" (slot_up run) in
-  let* () = walk_to_desk run ctx ~console_of in
+  let* () = walk_to_desk run ctx ~starts:asked.starts ~console_of in
   let* () = save_at_desk run ctx in
-  match plan with
+  match asked.plan with
   | None ->
       run.setup.log "[Run] stop_at=desk: both consoles at the Direct Corner";
       Ok ()
@@ -208,7 +166,7 @@ let body run plan ~console_of (ctx : Multi_console_run.context) =
       let* () = trade run ctx plan in
       back_to_door run ctx
 
-let run_info setup slots : Run_record.info =
+let run_info (setup : Setup.t) slots : Run_record.info =
   let backend (s : Multi_console_run.slot_config) =
     match Daemon_process.target_backend s.target with
     | Daemon_process.Switch _ -> "switch"
@@ -223,19 +181,19 @@ let run_info setup slots : Run_record.info =
     options = setup.options;
   }
 
-let steps_of setup plan =
+let steps_of setup (plan : Trade_plan.t option) =
   let trades =
     Option.fold ~none:0
       ~some:(fun (p : Trade_plan.t) -> List.length p.steps)
       plan
   in
   Trade_report.step_ids ~stop_at_desk:(plan = None)
-    ~save_at_desk:(saves_at_desk setup) ~trades
+    ~save_at_desk:(Setup.saves_at_desk setup)
+    ~trades
 
-let held_run setup plan roles_consoles held =
+let held_run (setup : Setup.t) (asked : Setup.asked) roles_consoles held =
   let slots =
-    List.mapi
-      (fun i pair -> slot_config setup i pair)
+    List.map (slot_config setup)
       (List.combine (List.map fst roles_consoles) held)
   in
   let console_of slot =
@@ -249,7 +207,8 @@ let held_run setup plan roles_consoles held =
   in
   let* record =
     Trade_record.start ~runs_dir:setup.runs_dir ~log:setup.log
-      (run_info setup slots) (steps_of setup plan)
+      (run_info setup slots)
+      (steps_of setup asked.plan)
   in
   let run =
     {
@@ -258,27 +217,18 @@ let held_run setup plan roles_consoles held =
     }
   in
   Multi_console_run.with_run ~steps ~dir:(Trade_record.dir record) ~slots
-    (body run plan ~console_of)
+    (body run asked ~console_of)
   |> Trade_record.finish record
 
-(* The trades asked for ([None] with stop_at=desk), checked before a console
-   is taken: a schedule the planner refuses must not cost the walk. *)
-let checked_plan setup =
-  if stops_at_desk setup then Ok None
-  else Result.map Option.some (Trade_plan.of_raw_options setup.options)
-
-let run setup =
-  let* _checked =
-    Run_options.check Frlg_actions.Link_trade_options.decls setup.options
-  in
-  let* plan = checked_plan setup in
+let run (setup : Setup.t) =
+  let* asked = Setup.check setup in
   let* table = Console_config.load () in
   let* consoles = lookup_all table setup.console_ids in
   let* roles_consoles = zip_roles Link_trade.roles consoles in
   let requests =
     List.map
       (fun (role, c) ->
-        ({ slot = role; backend = backend_of_console c }
+        ({ slot = role; backend = Console_hold.backend_of_console c }
           : Multi_hold.slot_request))
       roles_consoles
   in
@@ -286,4 +236,4 @@ let run setup =
     (Multi_hold.with_targets ~consoles:table requests ~kind:Run
        ~id:(Console_hold.run_id checkpoint_label)
        ~busy:(fun e -> Error ("console busy: " ^ e))
-       (held_run setup plan roles_consoles))
+       (held_run setup asked roles_consoles))
