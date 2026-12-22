@@ -5,8 +5,8 @@
   "metadata": {
     "phase": "testing",
     "retries": 0,
-    "source": "fork AutoStory segment 37 checkpoint 98 (Station 2 warp pad to Station 1, cliff drops past rock-3-0 / tree-3-1 / beyond-cliff-3, back up 6.4 s, straight into Station 3 courtyard and Great Tusk / Iron Treads double battle)",
-    "notes": "Starts inside Research Station 2 before Lock 2's console where 20.07-area-zero-station-2-lock ends. Steps onto Station 2's green warp pad to teleport to Research Station 1, exits Station 1, drops off the canyon shelves past the slanted boulder and shade tree into the Station 3 valley, backs up 6.4 s and recenters the camera, walks straight through the archway into Research Station 3's courtyard, defeats Great Tusk (Scarlet) / Iron Treads (Violet) beside Arven, and ends in the overworld facing Station 3's door."
+    "source": "legs.md Section 3 (smTTrRm2fbg 28:14-29:52, 98 s direct descent from Research Station 2 across the shallow river and shaded grass corridor to Research Station 3, anchored by 4 outdoor SIFT keyframe pinpoints s3_wp01..s3_wp04)",
+    "notes": "Starts inside Research Station 2 before Lock 2's console where 20.07-area-zero-station-2-lock ends. Backs directly out of Research Station 2 (no warp back to Station 1, no waterfall cliff drop), follows the Section 3 sunlit slope -> river bend crossing -> shaded grass corridor -> Station 3 sightline with SIFT keyframe_steer (reaim: true) and proportional grass corridor centering, defeats Great Tusk (Scarlet) / Iron Treads (Violet) beside Arven, and ends in the overworld facing Station 3's door."
   },
   "checkpoint": {
     "id": "20.08-area-zero-station-2-to-station-3",
@@ -19,85 +19,94 @@
         "args": {}
       },
       {
-        "id": "to_warp_pad",
+        "id": "back_out",
         "kind": "walk",
-        "why": "Step back from Lock 2's console (1.6 s) and walk right (2.6 s) onto Station 2's green warp pad to open the destination prompt.",
-        "args": {
-          "sticks": [
-            [0, -1, 1600],
-            [1, 0, 2600]
-          ]
-        }
-      },
-      {
-        "id": "open_warp_menu",
-        "kind": "press_button",
-        "why": "Advance the warp pad intro line to open the destination choice list.",
-        "args": {
-          "button": "A",
-          "count": 1,
-          "wait_ms": 800
-        }
-      },
-      {
-        "id": "select_station_1",
-        "kind": "press_button",
-        "why": "Move down once from Zero Gate to Research Station No. 1.",
-        "args": {
-          "button": "Down",
-          "count": 1,
-          "wait_ms": 400
-        }
-      },
-      {
-        "id": "confirm_warp",
-        "kind": "press_button",
-        "why": "Confirm the warp to Research Station No. 1 and wait out the teleport.",
-        "args": {
-          "button": "A",
-          "count": 1,
-          "wait_ms": 8000
-        }
-      },
-      {
-        "id": "outside_station_1",
-        "kind": "ensure_overworld",
-        "why": "Arrive in the overworld directly outside Research Station 1 facing the canyon rim and lone tree.",
-        "args": {}
-      },
-      {
-        "id": "to_station_3_fence",
-        "kind": "walk",
-        "why": "Continuous non-stop descent from Research Station 1 (Dec 17 passing geometry): -280 ms left past the slanted boulder (5.5 s), -620 ms left off the upper cliff onto the middle shelf (22.5 s), smooth -740 ms left curve clearing the slope rocks and dropping off the second cliff past tree-3-1 onto Station 3's valley floor (40 s, no dodge_pokemon).",
+        "why": "Walk backward from Lock 2's console through Research Station 2's exit door (3.2 s).",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 0.0, -1.0, 0.0, 280],
-            [0.0, 1.0, 0.0, 0.0, 5500],
-            [0.0, 0.0, -1.0, 0.0, 620],
-            [0.0, 1.0, 0.0, 0.0, 22500],
-            [0.0, 1.0, -1.0, 0.0, 740],
-            [0.0, 1.0, 0.0, 0.0, 40000]
+            [0.0, -1.0, 0.0, 0.0, 3200]
           ],
-          "wild": "flee_and_go",
-          "no_dialog": true
+          "wild": "flee_and_go"
         }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "Wait out Research Station 2's exit loading screen (L once, then 9 s wait before ensure_overworld).",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside_station_2",
+        "kind": "ensure_overworld",
+        "why": "Arrive in the overworld directly outside Research Station 2 facing the shaded green downhill slope.",
+        "args": {}
       },
       {
         "id": "station_3_scene",
         "kind": "walk",
-        "why": "Dec 17 passing Station 3 courtyard approach from the valley floor: turn -920 ms left (6 s onto Station 3's flat lawn), then curve -240 ms left (16 s + dialog_race) with smooth proportional grass centering into Research Station 3's courtyard until the arrival cutscene triggers.",
+        "why": "Section 3 direct route (smTTrRm2fbg 28:14-29:52, 98 s + dialog_race): 36 s downhill curving +180 ms right past the creek, 14 s veering +350 ms right down bank and +200 ms across the shallow river, 32 s turning -450 ms left down the shaded grass corridor, and 16 s straight across the flat lawn into Station 3's courtyard, anchored by 4 outdoor SIFT keyframe pinpoints (537-773 keypoints each) and proportional grass centering.",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
-            [0.0, 0.0, -1.0, 0.0, 920],
-            [0.0, 1.0, 0.0, 0.0, 6000],
-            [0.0, 1.0, -1.0, 0.0, 240],
-            [0.0, 1.0, 0.0, 0.0, 16000]
+            [0.0, 1.0, 0.0, 0.0, 18000],
+            [0.0, 1.0, 1.0, 0.0, 180],
+            [0.0, 1.0, 0.0, 0.0, 17820],
+            [0.0, 1.0, 1.0, 0.0, 350],
+            [0.0, 1.0, 0.0, 0.0, 5650],
+            [0.0, 1.0, 1.0, 0.0, 200],
+            [0.0, 1.0, 0.0, 0.0, 7800],
+            [0.0, 1.0, -1.0, 0.0, 450],
+            [0.0, 1.0, 0.0, 0.0, 47550]
           ],
           "wild": "flee_and_go",
           "dodge_pokemon": true,
           "corridor": "grass",
+          "keyframe_steer": {
+            "waypoints": [
+              {
+                "image": "area-zero-st2-exit-slope.png",
+                "min_inliers": 18,
+                "scale": [0.7, 1.35],
+                "from_ms": 2000,
+                "until_ms": 20000,
+                "heading_deg": [0, 0],
+                "tolerance_deg": 5
+              },
+              {
+                "image": "area-zero-st2-river-bend.png",
+                "min_inliers": 18,
+                "scale": [0.7, 1.35],
+                "from_ms": 34000,
+                "until_ms": 52000,
+                "heading_deg": [0, 0],
+                "tolerance_deg": 5
+              },
+              {
+                "image": "area-zero-st2-shaded-corridor.png",
+                "min_inliers": 18,
+                "scale": [0.7, 1.35],
+                "from_ms": 50000,
+                "until_ms": 82000,
+                "heading_deg": [0, 0],
+                "tolerance_deg": 5
+              },
+              {
+                "image": "area-zero-st3-sightline.png",
+                "min_inliers": 18,
+                "scale": [0.7, 1.35],
+                "from_ms": 78000,
+                "until_ms": 98000,
+                "heading_deg": [0, 0],
+                "tolerance_deg": 5
+              }
+            ],
+            "reaim": true
+          },
           "end": "dialog_race",
           "mode": "directional",
           "stick": [0.0, 1.0]

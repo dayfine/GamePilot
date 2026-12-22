@@ -49,7 +49,7 @@
       {
         "id": "to_cave_mouth",
         "kind": "walk",
-        "why": "Leg 4.1 (18 s): step right-forward (+20 deg stick for 5 s) past the end of the left wooden fence, then turn slightly left (-120 ms) and run 12.9 s straight through the arched cave mouth past the green grass transition onto the blue stone floor (so corridor: cave_stone does not start on green grass).",
+        "why": "Leg 4.1 (18 s): step right-forward (+20 deg stick for 5 s) past the end of the left wooden fence, then turn slightly left (-120 ms) and run 12.9 s straight through the arched cave mouth past the green grass transition onto the blue stone floor, anchored by SIFT keyframe_steer on area-zero-st3-cave-mouth.png (offline-verified 22-42 inliers across 4/4 Console A runs).",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
@@ -59,13 +59,27 @@
           ],
           "wild": "flee_and_go",
           "no_dialog": true,
-          "dodge_pokemon": true
+          "dodge_pokemon": true,
+          "keyframe_steer": {
+            "waypoints": [
+              {
+                "image": "area-zero-st3-cave-mouth.png",
+                "min_inliers": 18,
+                "scale": [0.7, 1.35],
+                "from_ms": 2500,
+                "until_ms": 14500,
+                "heading_deg": [0, 0],
+                "tolerance_deg": 5
+              }
+            ],
+            "reaim": true
+          }
         }
       },
       {
         "id": "through_blue_tunnel",
         "kind": "walk",
-        "why": "Leg 4.2 (21.8 s, calibrated from area-zero-station-3-to-cavern.plane.json 18..41.8 s): starting on pure blue cave floor, follow the blue stone tunnel past the left black rock (-80 ms left, 4.9 s), through the rock pinch (+35 ms right, 8.0 s), and into the inner chamber archway-turn (-25 ms left, 8.8 s).",
+        "why": "Leg 4.2 (21.8 s, calibrated from area-zero-station-3-to-cavern.plane.json 18..41.8 s): starting on pure blue cave floor, follow the blue stone tunnel past the left black rock (-80 ms left, 4.9 s), through the rock pinch (+35 ms right, 8.0 s, anchored by Console A-cropped area-zero-st3-rock-pinch.png, offline-verified 30-47 inliers across 3/3 runs), and into archway-turn (-25 ms left, 8.8 s).",
         "args": {
           "by": "on_foot",
           "timed_sticks": [
@@ -79,7 +93,21 @@
           "wild": "flee_and_go",
           "no_dialog": true,
           "dodge_pokemon": true,
-          "corridor": "cave_stone"
+          "corridor": "cave_stone",
+          "keyframe_steer": {
+            "waypoints": [
+              {
+                "image": "area-zero-st3-rock-pinch.png",
+                "min_inliers": 16,
+                "scale": [0.7, 1.35],
+                "from_ms": 2000,
+                "until_ms": 16000,
+                "heading_deg": [0, 0],
+                "tolerance_deg": 5
+              }
+            ],
+            "reaim": true
+          }
         }
       },
       {
