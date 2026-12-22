@@ -32,7 +32,8 @@
 #
 # A launch is one command an agent starts; it may produce several trials (runs
 # of the verifier). A target is the thing verified. A resource is the device a
-# launch occupies (default name: default).
+# launch occupies (default name: default); a launch on several devices names
+# them all, joined by commas (console-a,console-b), and occupies each one.
 #
 #   run     checks the gate, runs CMD with its output going to a log file only,
 #           records each trial and prints a verdict of about 12 lines: the
@@ -53,7 +54,8 @@
 #           the human's decision to trust an untrusted tier again.
 #   verify  is the check at the resource, for any agent CLI: exit 0 only when
 #           SCARCE_RUN_ID (which run gives the command it starts) names a
-#           launch in the ledger that is open and on resource R, or with
+#           launch in the ledger that is open and on resource R (on each name
+#           of R, when R is several joined by commas), or with
 #           SCARCE_RUN_HUMAN=1. Otherwise it prints the refusal and the fix
 #           and exits 3. It prints nothing when it allows. A project's runner
 #           calls it before it touches the resource; --command names the
@@ -80,7 +82,8 @@
 #       acceptance or unpark. Cleared by unpark only.
 #   G4  the target's latest closed probe or baseline launch has a trial with no
 #       graded number. Cleared by amend.
-#   G5  a launch on the same target or the same resource is not closed.
+#   G5  a launch on the same target or the same resource (any one of them, for
+#       a launch on several) is not closed.
 #       Cleared by close.
 #   G6  only with SCARCE_BRIEF_DIR set: a probe or verification launch on a
 #       target that no checked ramp-up brief covers (brief-check.sh covers)
@@ -176,6 +179,19 @@ _word() { # value, option: one word without blanks
   esac
 }
 
+_resource() { # value: one name, or several joined by commas
+  _word "$1" --resource
+  case ",$1," in *,,*) _die "--resource has an empty name in it: '$1'" ;; esac
+}
+
+# Whether resource $1 (a launch's) has every name of resource $2.
+_covers() {
+  case "$2" in
+    *,*) _covers "$1" "${2%%,*}" && _covers "$1" "${2#*,}" ;;
+    *) case ",$1," in *",$2,"*) return 0 ;; *) return 1 ;; esac ;;
+  esac
+}
+
 _number() {
   printf '%s\n' "$1" | grep -E -q '^-?[0-9]+(\.[0-9]+)?$' || _die "--measure must be a number: '$1'"
 }
@@ -226,7 +242,7 @@ _launch_opts() { # checks the options of run / check / open
     probe | baseline | verification | recording) ;;
     *) _die "--kind must be probe, baseline, verification or recording" ;;
   esac
-  _word "$O_resource" --resource
+  _resource "$O_resource"
   [ -z "$O_measure" ] || _number "$O_measure"
   O_question=$(_clean "$O_question")
   O_prediction=$(_clean "$O_prediction")
@@ -338,7 +354,16 @@ _append() {
 #   targets  one line per target in S_TARGETS: state and the command to run next
 #   settle   "target<TAB>note" for each target that is owed a park event
 #   status   the table
-STATE_AWK='
+# Whether two resources (names joined by commas) have a name in common.
+SHARES_AWK='
+function shares(a, b,   n, i, p) {
+  n = split(a, p, ",")
+  for (i = 1; i <= n; i++) if (index("," b ",", "," p[i] ",")) return 1
+  return 0
+}
+'
+
+STATE_AWK=$SHARES_AWK'
 function see(t) { if (!(t in seen)) { seen[t] = 1; tname[++nt] = t } }
 function epoch(t,   y, m, era, yoe, doy) {
   y = substr(t, 1, 4) + 0; m = substr(t, 6, 2) + 0
@@ -496,7 +521,7 @@ END {
     for (i = 1; i <= nl; i++) {
       id = launch[i]
       if (id in closed) continue
-      hit = (lres[id] == RES)
+      hit = shares(lres[id], RES)
       m = split(ltargets[id], lt, " ")
       for (j = 1; j <= m; j++) for (k = 1; k <= n; k++) if (lt[j] == want[k]) hit = 1
       if (hit) refuse("G5", "launch " id " is not closed (resource " lres[id] ", targets " ltargets[id] ", age " age(opened[id]) "). Fix: wait for it, or if it is dead: " SELF " close " id)
@@ -709,7 +734,7 @@ _open() { # appends one open line per target; sets ID KIND TARGETS
 # or one of the same targets: its id, or nothing. The ledger is append-only,
 # so of two launches that both passed the gate, the one whose open line comes
 # second always sees the other one here.
-FIRST_AWK='
+FIRST_AWK=$SHARES_AWK'
 BEGIN { FS = "\t"; ID = ENVIRON["L_ID"] }
 $2 == "open" {
   if (!($3 in at)) { at[$3] = NR; res[$3] = $4; order[++n] = $3 }
@@ -722,7 +747,7 @@ END {
   for (i = 1; i <= n; i++) {
     id = order[i]
     if (id == ID || (id in closed) || at[id] > at[ID]) continue
-    hit = (res[id] == res[ID])
+    hit = shares(res[id], res[ID])
     for (j = 1; j <= m; j++) if (index(tg[id], " " mine[j] " ")) hit = 1
     if (hit) { print id; exit }
   }
@@ -771,7 +796,7 @@ _reap_group() {
   ! _group_alive "$GROUP" || kill -s KILL -- "-$GROUP" 2>/dev/null || true
 }
 
-# SCARCE_KEYS: fetch the keys of resource $1 into _SCARCE_KEY_<n>, which is
+# SCARCE_KEYS: fetch the keys of resource $1 (each name of it) into _SCARCE_KEY_<n>, which is
 # not exported, and their names into _SCARCE_VAR_<n>. Sets KEYS_N. On a
 # failure sets NOTE and returns 1. No value is printed or logged.
 _fetch_keys() {
@@ -779,12 +804,12 @@ _fetch_keys() {
   [ -n "$SCARCE_KEYS" ] || return 0
   while read -r k_res k_var k_cmd; do
     case "$k_res" in '' | '#'*) continue ;; esac
-    [ "$k_res" = "$1" ] || continue
+    _covers "$1" "$k_res" || continue
     k_rc=0
     k_val=$(sh -c "$k_cmd" 2> /dev/null < /dev/null) || k_rc=$?
     if [ "$k_rc" -ne 0 ] || [ -z "$k_val" ]; then
       k_val=
-      NOTE="the key $k_var for resource $1 could not be had (its command exited $k_rc or printed nothing); the command was not started"
+      NOTE="the key $k_var for resource $k_res could not be had (its command exited $k_rc or printed nothing); the command was not started"
       return 1
     fi
     KEYS_N=$((KEYS_N + 1))
@@ -1098,7 +1123,7 @@ _cmd_status() {
 # The check at the resource. Prints nothing when it allows.
 _cmd_verify() {
   _opts "resource command" "$@"
-  _word "$O_resource" --resource
+  _resource "$O_resource"
   [ "${SCARCE_RUN_HUMAN:-}" != 1 ] || exit 0
   _load_conf
   id=${SCARCE_RUN_ID:-}
@@ -1110,7 +1135,7 @@ _cmd_verify() {
     why="SCARCE_RUN_ID=$id names no launch in the ledger $SCARCE_LEDGER"
   elif [ "$L_CLOSED" != 0 ]; then
     why="launch $id is closed"
-  elif [ "$L_RESOURCE" != "$O_resource" ]; then
+  elif ! _covers "$L_RESOURCE" "$O_resource"; then
     why="launch $id is on resource $L_RESOURCE, not $O_resource"
   else
     exit 0

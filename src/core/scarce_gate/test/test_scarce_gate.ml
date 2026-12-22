@@ -105,9 +105,12 @@ let test_consoles_flag _ =
   assert_that
     (decides (agent all) (program [ "--consoles"; "mgba,b" ]))
     (is_ok_and_holds (equal_to (Ask "console-b")));
-  assert_that
-    (decides (agent all) (program [ "--consoles"; "a,b" ]))
-    (is_error_and_holds (contains_substring "several consoles"))
+  List.iter
+    (fun names ->
+      assert_that
+        (decides (agent all) (program [ "--consoles"; names ]))
+        (is_ok_and_holds (equal_to (Ask "console-a,console-b"))))
+    [ "a,b"; "console-b,console-a"; "b,a,b"; "a,mgba,b" ]
 
 let test_only_console_is_a_console_run _ =
   assert_that

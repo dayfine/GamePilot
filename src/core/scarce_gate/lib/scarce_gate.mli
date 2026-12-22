@@ -15,7 +15,9 @@ type decision =
           agent's shell has none). *)
   | Ask of string
       (** An agent's run on a console: ask the gate's [verify] for this
-          resource, the console's id in consoles.json (["console-a"]). *)
+          resource, the console's id in consoles.json (["console-a"]), or for a
+          run on several their ids joined by commas (["console-a,console-b"]).
+      *)
 
 type context = {
   consoles : Console_config.t;
