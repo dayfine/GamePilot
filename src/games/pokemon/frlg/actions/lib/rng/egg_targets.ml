@@ -94,8 +94,9 @@ let parent_declared : Run_options.declared =
     value = One_of parent_ids;
     presence = Optional;
     doc =
-      "the Pokémon left with the Ditto, withdrawn from its living-dex slot; \
-       the egg is its baby (default blastoise, a squirtle egg)";
+      "the Pokémon left with the Ditto, withdrawn from its living-dex slot or \
+       the parent_slot named; the egg is its baby (default blastoise, a \
+       squirtle egg)";
   }
 
 let ditto_declared : Run_options.declared =

@@ -13,8 +13,8 @@ val rewrite :
   (Yojson.Safe.t, string) result
 (** The plan JSON with its egg_role events rewritten ([slot_of]: a species'
     living-dex slot); a plan with none comes back as it was. [Error] for options
-    that name no egg_rng egg or a [deposit_as] that is no stage of the egg, read
-    only when the plan has an egg_role event. *)
+    that name no egg_rng egg, a [deposit_as] that is no stage of the egg or a
+    [parent_slot] that is no box slot, read only with an egg_role event. *)
 
 val living_dex_slot :
   Frlg_text.Species_names.t ->
