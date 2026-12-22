@@ -26,6 +26,7 @@ type step =
   | Joins of { rng : bool }
   | Deposits of string * Frlg_actions.Deposit_target.t
   | Withdraws of withdrawal list
+  | Evolves_catch of { evolves : bool }
   | Changes_box of string
   | Keeps_boxes
 
@@ -118,17 +119,25 @@ let of_pokemon_action (e : P.event) : Pokemon_engine.Pokemon_action.t -> step =
   | Heal | Shop _ ->
       Keeps_boxes
 
+let keeps_boxes_actions = box_neutral_actions @ daycare_actions
+let evolve_catch = "evolve_catch"
+
+(* The catch evolved where it stands in the party, or kept as caught without
+   --options evolve. Its deposit names the stage it became. *)
+let of_evolve_catch ~options (e : P.event) =
+  match Frlg_actions.Evolve_catch.of_options options with
+  | Ok steps -> Evolves_catch { evolves = steps <> [] }
+  | Error why -> Changes_box (e.id ^ ": " ^ why)
+
 let of_named ~options (e : P.event) args = function
+  | Some action when action = evolve_catch -> of_evolve_catch ~options e
   | Some action when List.mem action joins ->
       Joins { rng = List.mem action rng_catches }
   | Some action when List.mem action R.names -> (
       match R.decode ~options Frlg_actions.Mart_plan.empty action args with
       | Ok request -> of_request e request
       | Error cause -> Changes_box (e.id ^ ": " ^ cause.code))
-  | Some action
-    when List.mem action box_neutral_actions || List.mem action daycare_actions
-    ->
-      Keeps_boxes
+  | Some action when List.mem action keeps_boxes_actions -> Keeps_boxes
   | Some action -> Changes_box (e.id ^ ": " ^ action ^ " may fill a box slot")
   | None -> Changes_box (e.id ^ ": a game action with no name")
 
@@ -196,9 +205,15 @@ let next (w : walk) (e : P.event) step =
   let skipped = e.skip_if <> [] in
   match step with
   | Keeps_boxes -> Ok w
-  | (Joins _ | Deposits _ | Withdraws _ | Changes_box _) when skipped ->
+  | (Joins _ | Deposits _ | Withdraws _ | Evolves_catch _ | Changes_box _)
+    when skipped ->
       Error (e.id ^ ": may be skipped (skip_if)")
   | Changes_box why -> Error why
+  (* A member the party held before is a row of the census, which would still
+     show it unevolved. *)
+  | Evolves_catch { evolves = true } when w.pending = [] ->
+      Error (e.id ^ ": evolves a member the plan did not catch")
+  | Evolves_catch _ -> Ok w
   | Joins { rng } -> Ok { w with pending = rng :: w.pending }
   | Withdraws taken -> withdrawn w e taken
   | Deposits (species, target) -> Ok (deposited w species target)

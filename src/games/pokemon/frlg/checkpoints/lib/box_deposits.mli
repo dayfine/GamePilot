@@ -3,8 +3,9 @@
     {!Frlg_actions.Deposit_target}), so a box census read before it can stand
     for the boxes after it. A Pokémon comes into the save only through an action
     that obtains one (a catch, a gift, a revived fossil, a prize), which the
-    plan then deposits; a party move keeps the boxes ({!party_moves}). An
-    allow-list: any other event may leave the boxes unknown. GamePilot's own. *)
+    plan then deposits, evolved or not ([evolve_catch]); a party move keeps the
+    boxes ({!party_moves}). An allow-list: any other event may leave the boxes
+    unknown. GamePilot's own. *)
 
 type deposit = {
   species : string;
