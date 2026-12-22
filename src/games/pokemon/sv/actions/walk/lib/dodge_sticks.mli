@@ -9,6 +9,9 @@
 type stop =
   | Battle of Timed_sticks.cut  (** The battle's action menu showed. *)
   | Turn of float  (** [turn] asked for another turn, at this daemon time. *)
+  | Stalled of int
+      (** Confirmed visual stall after the one escape sidestep, held this many
+          ms. *)
 
 type seen = Dodge_frame.seen = {
   pokemon : Sv_readers.Overworld_pokemon.sighting list;

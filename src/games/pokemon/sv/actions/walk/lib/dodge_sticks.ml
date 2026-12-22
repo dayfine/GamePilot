@@ -1,6 +1,6 @@
 module Walk = Sv_rules.Walk_args
 
-type stop = Battle of Timed_sticks.cut | Turn of float
+type stop = Battle of Timed_sticks.cut | Turn of float | Stalled of int
 
 type seen = Dodge_frame.seen = {
   pokemon : Sv_readers.Overworld_pokemon.sighting list;
@@ -185,6 +185,11 @@ let batch_clock setup (state : state) ~hold_ms recorded rest =
         began := Some b;
         b
 
+let stall_error steps held_ms =
+  Error
+    (steps.failed "leg_stalled"
+       (Printf.sprintf "walk stalled (%d ms) after 1 escape sidestep." held_ms))
+
 let rec play_from setup steps moves ~hold_ms (state : state) =
   let recorded = Timed_sticks.last ~hold_ms moves in
   let rest =
@@ -221,6 +226,7 @@ and after_stop setup steps moves ~left state w = function
       log_turn setup steps state w ~left:(left at_ms) ~at_ms;
       play_from setup steps moves ~hold_ms:(left at_ms)
         (resumed state w ~deg:w.want ~tap:w.tap)
+  | Some (Stalled held_ms) -> stall_error steps held_ms
   | Some (Battle cut) ->
       setup.streak := Sv_rules.Keyframe_gate.no_streak;
       let* intr = steps.check_interrupt () in
