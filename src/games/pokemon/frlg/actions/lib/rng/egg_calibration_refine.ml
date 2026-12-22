@@ -13,10 +13,17 @@ module EM = Frlg_rng.Egg_miss_search
 module MS = Frlg_rng.Rng_miss_search
 module ES = Frlg_rng.Egg_search
 
-type options = { take_first : bool; advance_radius : int }
+type options = {
+  take_first : bool;
+  advance_radius : int;
+  history_settles_ties : bool;
+}
 
-let held_options = { take_first = true; advance_radius = 1 }
-let pickup_options = { take_first = false; advance_radius = 2 }
+let held_options =
+  { take_first = true; advance_radius = 1; history_settles_ties = true }
+
+let pickup_options =
+  { take_first = false; advance_radius = 2; history_settles_ties = false }
 
 type search = {
   pairs : MS.observation -> EM.hit list;
@@ -76,7 +83,8 @@ let refine ~log (cs : Rng_candy_refinement.candies) s opts u h ~max_length c obs
     =
   let candies = cs.max_rare_candies in
   let update ~force_finish (u : H.uncertain) (h : H.t) pairs =
-    H.update ~log u h ~max_length c ~max_advance_possibilities:1
+    H.update ~history_settles_ties:opts.history_settles_ties ~log u h
+      ~max_length c ~max_advance_possibilities:1
       ~advance_radius:opts.advance_radius ~force_finish (states opts pairs)
   in
   let rec loop i pairs (r : H.update) =
