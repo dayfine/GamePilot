@@ -35,6 +35,10 @@ row's parent): `00-parents-in` withdraws that parent from its living-dex slot, `
 puts it back, `02-egg-held` and `03-egg-pickup` aim at its egg with that pair's compatibility
 (`--options compatibility=` overrides it).
 
+A parent kept elsewhere is named by its box and position (0 to 29, row by row):
+`--options parent=mr-mime --options parent_slot=1/3` takes the traded Mr. Mime from Box 1 and puts
+it back there, and the hatched shiny goes to the living-dex slot.
+
 Hitmonlee is a parent too, for a Tyrogue. The Ditto pairs with every parent here,
 whatever its gender.
 
@@ -129,6 +133,7 @@ Give each as `--options KEY=VALUE`:
 | `deposit_as` | wartortle \| ivysaur \| charmeleon \| electabuzz \| hitmonlee \| hitmonchan \| omastar \| kabutops \| magmar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
 | `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |
 | `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (another species than the plan's without them: inherited stats free) |
+| `parent_slot` | text | optional | where the parent is kept, as BOX/POS (position 0-29), when that is not its living-dex slot: taken from there and put back there (an in-game trade's Mr. Mime in Box 1) |
 | `held_seed` | text | optional | the held frame's seed (hex) 02-egg-held saved on, for 03-egg-pickup |
 | `held_advance` | 0 to 100000 | optional | the held frame's advance 02-egg-held saved on, for 03-egg-pickup |
 | `attempts` | 1 to 99 | optional | pickup attempts, each a reset, the timed egg and its hatch (default: the plan's) |

@@ -193,6 +193,17 @@ let lending_tests =
           ]
       in
       stale_is true t );
+    ( "a plain parent from Box 1 to the Day Care changes nothing" >:: fun _ ->
+      let t, borrowed =
+        after_pass
+          [
+            action "pc_withdraw"
+              {|{"species": ["farfetchd"], "from": [{"box": 1, "pos": 9}]}|};
+            leave [ "farfetchd" ];
+          ]
+      in
+      stale_is false t;
+      borrowed_as "farfetchd" None borrowed );
   ]
 
 let suite =
