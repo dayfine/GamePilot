@@ -120,7 +120,7 @@ let nearest_pass ?(horizon = reach.horizon) t deg (track : Tracks.track) =
    is enough: just past the 1 s a Girafarig notices a player in any way. *)
 type roomy = { standing_room : float; roomy_horizon : float }
 
-let roomy = { standing_room = 0.5; roomy_horizon = 3.5 }
+let roomy = { standing_room = 0.25; roomy_horizon = 3.0 }
 
 (* A track slower than this stands. *)
 let walking_speed = 0.2
@@ -210,9 +210,9 @@ let best ~by = function
   | first :: rest ->
       Some (List.fold_left (fun b d -> if by d < by b then d else b) first rest)
 
-(* Prefer gentle turns within +/-45 degrees when they clear a Pokémon, falling
+(* Prefer gentle turns within +/-35 degrees when they clear a Pokémon, falling
    back to wider angles only when a wall of Pokémon blocks every gentle path. *)
-let gentle_max_deg = 45.
+let gentle_max_deg = 35.
 
 let steer t =
   let goal = to_line t in

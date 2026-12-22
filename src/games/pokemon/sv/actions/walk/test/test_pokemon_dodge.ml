@@ -101,7 +101,7 @@ let side_case (name, pokemon, side) =
 
 let turns_from_dead_ahead _ =
   let deg = turn [ at 3. 0. ] in
-  assert_bool (Printf.sprintf "turned %.0f" deg) (Float.abs deg >= 20.)
+  assert_bool (Printf.sprintf "turned %.0f" deg) (Float.abs deg >= 15.)
 
 let wall_takes_a_wide_turn _ =
   let deg = turn [ at 1.5 (-1.); at 1.5 0.; at 1.5 1. ] in
