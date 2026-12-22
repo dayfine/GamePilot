@@ -129,7 +129,7 @@ let read_party ~log () =
 
 (* Her offer taken: A and YES, then A to the party. *)
 let open_party () =
-  M.press Wire.A;
+  M.start_talk ~code:"daycare_no_talk" "the Day Care lady's talk";
   M.answer_yes ~code:"daycare_no_question" ~taken:Party_menu.party_menu
     "the Day Care lady's offer";
   M.press_until ~max_presses:max_offer_presses ~code:"daycare_no_party"
