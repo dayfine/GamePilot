@@ -57,6 +57,9 @@ let run_checkpoint setup ?picture ?assume_start cp watch log () =
     Frlg_checkpoints.Checkpoint_run.run ?at:cp.at ?assume_start
       ?end_at:cp.end_at
       ~on_event:(Frlg_checkpoints.Plan_watch.on_event watch)
+      ?on_saved:
+        (Last_end.on_saved ~states:setup.states ~console_id:setup.console_id
+           ~log setup.backend)
       ?from_event:cp.partial
       ?keep_event_state:(keep_event_state setup cp log)
       ~kept_party:(Party_upkeep.at_start setup cp)
@@ -96,7 +99,7 @@ let start_frame_path setup cp =
 
 (* On the Switch: initial screen check and back to the last save (unless already
    at start), then the start check and the run. *)
-(* The end of the console's last saved pass; an unreadable file is logged
+(* Where the console's last save stands; an unreadable file is logged
    and taken as none. *)
 let last_end setup log =
   match Last_end.load ~states:setup.states ~console_id:setup.console_id with
@@ -117,7 +120,7 @@ let write_last_end setup log at =
 
 let keep_last_end setup log at =
   match (setup.backend, at) with
-  | Daemon_process.Switch _, Some at when setup.save_after_pass ->
+  | Daemon_process.Switch _, Some _ when setup.save_after_pass ->
       write_last_end setup log at
   | _ -> ()
 

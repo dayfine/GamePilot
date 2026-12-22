@@ -79,7 +79,7 @@ let tests =
       in
       let console_id = Some "console-b" in
       assert_equal (Ok None) (Last_end.load ~states ~console_id);
-      assert_equal (Ok ()) (Last_end.write ~states ~console_id celadon);
+      assert_equal (Ok ()) (Last_end.write ~states ~console_id (Some celadon));
       assert_equal (Ok (Some celadon)) (Last_end.load ~states ~console_id) );
   ]
 
