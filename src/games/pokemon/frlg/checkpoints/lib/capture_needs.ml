@@ -13,6 +13,9 @@ let mode ?(shiny = true) action args =
         A.Catch_ball_budget.catch_mode_of_string (catch_mode_arg args)
     | _ -> A.Catch_ball_budget.Throw_only
 
+(* What the bag must hold when neither the plan nor the catch formula says. *)
+let fewest_balls = 5
+
 let balls ~explicit_balls ~mode (plan : A.Capture_plan.t) =
   if explicit_balls then plan.max_balls
   else
@@ -20,8 +23,8 @@ let balls ~explicit_balls ~mode (plan : A.Capture_plan.t) =
     | Species s ->
         Option.value
           (A.Catch_ball_budget.required ~species:s ~ball:plan.ball ~mode)
-          ~default:plan.max_balls
-    | Uncaught _ -> plan.max_balls
+          ~default:fewest_balls
+    | Uncaught _ -> fewest_balls
 
 let lead_spore action =
   Need.Lead_move
