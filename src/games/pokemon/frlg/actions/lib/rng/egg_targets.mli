@@ -10,15 +10,13 @@ type t = {
       (** The Pokémon left with the Ditto (the plan's first parent, [A]). *)
   compatibility : Frlg_rng.Egg_search.compatibility;
       (** [Low]: a parent the save caught or was given, as its Ditto; [Medium]:
-          an in-game trade's, whose trainer ID is another. *)
+          one from an in-game or link trade, whose trainer ID is another. *)
   note : string;  (** What else the egg needs, for the player; [""]: none. *)
 }
 (** One egg. *)
 
 val all : t list
-(** Squirtle first (the plans' own, from Blastoise), then Pichu, Cleffa,
-    Igglybuff, Elekid, Wynaut, Eevee, Omanyte, Tyrogue, Mr. Mime, Farfetch'd,
-    Togepi, Lickitung and Smoochum. *)
+(** Squirtle first (the plans' own, from Blastoise). *)
 
 val ids : string list
 (** Every egg's species, in {!all}'s order: the option's values. *)
