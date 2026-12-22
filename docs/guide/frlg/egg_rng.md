@@ -46,6 +46,7 @@ inherited stats left free, which still finds the hit but less surely.
 | Egg | Parent with the Ditto | Compatibility | Also needs |
 |---|---|---|---|
 | Squirtle | Blastoise | low | |
+| Bulbasaur | Ivysaur | medium | the Ivysaur came by link trade; for one of your own trainer ID, pass `compatibility=low` |
 | Pichu | Pikachu | low | |
 | Cleffa | Clefairy | low | |
 | Igglybuff | Jigglypuff | low | |
@@ -114,8 +115,8 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `parent` | blastoise \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| jigglypuff \| jynx \| lickitung \| mr-mime \| omastar \| pikachu \| togetic \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot; the egg is its baby (default blastoise, a squirtle egg) |
-| `species` | squirtle \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
+| `parent` | blastoise \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| ivysaur \| jigglypuff \| jynx \| lickitung \| mr-mime \| omastar \| pikachu \| togetic \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot; the egg is its baby (default blastoise, a squirtle egg) |
+| `species` | squirtle \| bulbasaur \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
 | `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg: party (the default: left after the parent, taken back with it), daycare (left there before: only the parent goes in and out) or back (at the Day Care, taken back to the party with the parent) |
 | `deposit_as` | wartortle \| electabuzz \| hitmonlee \| hitmonchan \| omastar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
 | `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |

@@ -18,9 +18,14 @@ let own species parent note = { species; parent; compatibility = Low; note }
 let traded species parent =
   { species; parent; compatibility = Medium; note = "the in-game trade's" }
 
+(* As [traded], for a parent that came over the link cable. *)
+let link_traded species parent =
+  { species; parent; compatibility = Medium; note = "a link trade's" }
+
 let all =
   [
     own "squirtle" "blastoise" "";
+    link_traded "bulbasaur" "ivysaur";
     own "pichu" "pikachu" "";
     own "cleffa" "clefairy" "";
     own "igglybuff" "jigglypuff" "";
