@@ -483,6 +483,23 @@ let corridor_clamp_blocks_dodge_into_wall _ =
   let xs = List.map (fun s -> s.stick_x) during_leg in
   assert_that xs (each (ge (module Float_ord) 0.))
 
+let stalled_fails_leg_stalled _ =
+  let steps, _, _ = fake ~seen:(fun _ -> []) () in
+  let stalled_steps =
+    {
+      steps with
+      race =
+        (fun _ ~started ~turn:_ ->
+          started 0.;
+          Some (Dodge_sticks.Stalled 1900));
+    }
+  in
+  let res =
+    Dodge_sticks.play stalled_steps [ forward 3000 ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "leg_stalled"))
+
 let () =
   run_test_tt_main
     ("dodge_sticks"
@@ -520,4 +537,6 @@ let () =
            >:: corridor_centres_and_taps_within_budget;
            "corridor wall clamp blocks wild-Pokémon dodge into narrow wall"
            >:: corridor_clamp_blocks_dodge_into_wall;
+           "confirmed visual stall fails leg_stalled"
+           >:: stalled_fails_leg_stalled;
          ])

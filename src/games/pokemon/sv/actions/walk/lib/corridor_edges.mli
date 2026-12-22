@@ -12,6 +12,18 @@ val edge_sectors : Sv_readers.Corridor_surface.reading -> Edge_sectors.t
 val rocks : Sv_readers.Corridor_surface.reading -> Overworld_camera.pokemon list
 (** {!edge_sectors} converted to obstacle points via {!Edge_sectors.rocks}. *)
 
+val far_band_luma : Sv_readers.Gray_pgm.t -> float * float * float
+(** Mean brightness [(left, centre, right)] of the lower half of a
+    {!Sv_readers.Far_band} frame. *)
+
+val far_band_open_side : Sv_readers.Gray_pgm.t -> float
+(** [+1.] when the right side of the upper-mid band is at least as bright as the
+    left, [-1.] when the left side is brighter. *)
+
+val far_band_mad : Sv_readers.Gray_pgm.t -> Sv_readers.Gray_pgm.t -> float
+(** Mean absolute pixel difference (0..255) between two equal-sized
+    {!Sv_readers.Far_band} frames. *)
+
 type centre_state
 (** Smoothed lateral floor balance and cumulative per-leg camera yaw budget for
     proportional corridor centring. *)

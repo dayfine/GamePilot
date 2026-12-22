@@ -12,6 +12,16 @@ let show_what = function
   | Es.Drop -> "Drop"
   | Es.Wall -> "Wall"
 
+let make_fb f : Sv_readers.Gray_pgm.t =
+  let width = 160 and height = 40 in
+  let buf = Bytes.create (width * height) in
+  for y = 0 to height - 1 do
+    for x = 0 to width - 1 do
+      Bytes.set buf ((y * width) + x) (Char.chr (f x y))
+    done
+  done;
+  { width; height; pixels = Bytes.unsafe_to_string buf }
+
 let test_all_open _ =
   let r = { Cs.left = 0.6; centre = 0.7; right = 0.5 } in
   let e = Ce.edge_sectors r in
@@ -75,6 +85,55 @@ let test_clamp_away_from_wall _ =
     (Ce.clamp_away_from_wall left_wall 30.)
     (equal_to ~printer:string_of_float 30.)
 
+let test_far_band_open_side_and_mad _ =
+  let fb = make_fb (fun x _ -> if x < 55 then 40 else 170) in
+  assert_that (Ce.far_band_open_side fb) (equal_to ~printer:string_of_float 1.);
+  let a = make_fb (fun _ _ -> 100) in
+  let b = make_fb (fun _ _ -> 101) in
+  let c = make_fb (fun _ _ -> 120) in
+  assert_that (Ce.far_band_mad a b) (lt (module Float_ord) 1.5);
+  assert_that (Ce.far_band_mad a c) (gt (module Float_ord) 15.)
+
+let check_stall_sequence ?surface () =
+  let fb = make_fb (fun x _ -> if x < 55 then 40 else 160) in
+  let meas t_ms : Effects.measurements =
+    {
+      seq = 1;
+      t_ms;
+      probes =
+        [
+          ( "sv.far_band",
+            Wire.Gray_pixels
+              { width = fb.width; height = fb.height; pixels = fb.pixels } );
+        ];
+    }
+  in
+  let st = Sv_walk.Live_corridor.create () in
+  let step t = Sv_walk.Live_corridor.check_stall st ?surface ~t_ms:t (meas t) in
+  assert_that (step 0.) is_none;
+  assert_that (step 1000.) is_none;
+  assert_that (step 2000.)
+    (is_some_and
+       (matching ~msg:"escape"
+          (function
+            | Sv_walk.Live_corridor.Escape (held, dir) -> Some (held, dir)
+            | _ -> None)
+          (matching ~msg:"held and dir"
+             (fun (held, dir) -> if dir = 1. then Some held else None)
+             (ge (module Int_ord) 1900))));
+  assert_that (step 4000.) is_none;
+  assert_that (step 5000.) is_none;
+  assert_that (step 6000.)
+    (is_some_and
+       (matching ~msg:"abort"
+          (function Sv_walk.Live_corridor.Abort held -> Some held | _ -> None)
+          (ge (module Int_ord) 1900)))
+
+let test_stall_escape_then_abort_with_surface _ =
+  check_stall_sequence ~surface:Cs.Cave_stone ()
+
+let test_stall_escape_then_abort_no_surface _ = check_stall_sequence ()
+
 let () =
   run_test_tt_main
     ("Corridor_edges"
@@ -87,4 +146,9 @@ let () =
            "centre_ema_and_camera_tap_budget"
            >:: test_centre_ema_and_camera_tap_budget;
            "clamp_away_from_wall" >:: test_clamp_away_from_wall;
+           "far_band_open_side_and_mad" >:: test_far_band_open_side_and_mad;
+           "stall_escape_then_abort_with_surface"
+           >:: test_stall_escape_then_abort_with_surface;
+           "stall_escape_then_abort_no_surface"
+           >:: test_stall_escape_then_abort_no_surface;
          ])

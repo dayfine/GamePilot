@@ -208,6 +208,16 @@ let fake_console ~start_deg ~battle_after_ms =
       queue = submit;
       wait_until = ignore;
       race = (fun cs ~stop -> play ~stop cs);
+      race_meadow =
+        (fun ?started:_
+          ?corridor:_
+          ?corridor_state:_
+          ?stalled:_
+          ?far_band:_
+          ~ground:_
+          _
+          ~stop:_
+        -> assert_failure "unexpected race_meadow");
       race_battle =
         (fun cs ~stop ->
           incr battle_races;
