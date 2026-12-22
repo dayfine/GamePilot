@@ -1,3 +1,9 @@
+(* Visual_stall: dual lower-ground motion-flow stall detection (moving resets
+   the window, sustained near-zero flow triggers Stalled after stall_ms,
+   low-response frames reset the window). Fakes: [mf] and [frame] stand in for
+   the daemon's [core.motion_flow@1] left/right ground probe readings on each
+   frame. *)
+
 open OUnit2
 module Vs = Sv_walk.Visual_stall
 
