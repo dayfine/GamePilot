@@ -1,13 +1,7 @@
-(** The camera turned back to a walk's line after a wild battle it fled, by the
-    landmark the walk follows. GamePilot's own: the fork has no such step.
-
-    A battle turns the player to face the Pokémon, so the camera a flee leaves
-    points at a heading of its own. Off Area Zero the walk faces back by the
-    minimap's N ({!Camera_turn.face}); in Area Zero the N does not read, and the
-    recorded sticks left would run from that heading. Here the player stands
-    still, the camera turns in 45-degree steps until the followed landmark shows
-    (once round at most), and {!Camera_aim.align} puts it at its target, where
-    the leg's camera was recorded. *)
+(** Re-aims the camera onto a walk's followed landmark after a fled wild battle,
+    when the minimap north arrow is unreadable (such as in Area Zero). Scans in
+    45-degree steps until the landmark shows and aligns it with
+    {!Camera_aim.align}. GamePilot's own: the fork has no such step. *)
 
 type game_steps = {
   stand_still : unit -> unit;
