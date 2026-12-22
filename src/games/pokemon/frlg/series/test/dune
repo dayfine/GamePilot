@@ -148,3 +148,39 @@
  (name test_console_start)
  (modules test_console_start)
  (libraries ounit2 gamepilot.frlg_series gamepilot.pokemon_engine))
+
+(rule
+ (copy ../../readers/test/fixtures/mgba.probes.jsonl mgba.probes.jsonl))
+
+(rule
+ (copy
+  ../../readers/test/fixtures/menus.mgba.probes.jsonl
+  menus.mgba.probes.jsonl))
+
+(rule
+ (copy ../../readers/test/fixtures/switch.probes.jsonl switch.probes.jsonl))
+
+(rule
+ (copy
+  ../../readers/test/fixtures/menus.switch.probes.jsonl
+  menus.switch.probes.jsonl))
+
+(test
+ (name test_save_then_fail)
+ (modules test_save_then_fail)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.live_run
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints
+  gamepilot.frlg_series
+  frlg_overworld_fixtures))
