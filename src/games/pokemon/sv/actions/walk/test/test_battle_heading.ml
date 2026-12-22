@@ -118,78 +118,6 @@ let test_unread _ =
        (equal_to ~printer:Battle_heading.error_text
           (Battle_heading.View_unread 0)))
 
-let empty_walk_steps ~submit ~race_meadow : Walk_and_talk_steps.game_steps =
-  let level_up =
-    Sv_actions.Battle_level_up_steps.make
-      ~read_screen:(fun () ->
-        {
-          scene = Not_shown;
-          dialog = No_dialog;
-          yes_no = false;
-          choice = Not_shown;
-          forget_cursor = None;
-        })
-      ~submit
-      ~now:(fun () -> 0.)
-      ~log:ignore
-  in
-  {
-    read_screen =
-      (fun () -> { Walk_and_talk_steps.nothing with overworld = true });
-    read_position = (fun ~map:_ ~last:_ -> Ok None);
-    read_map_position = (fun ~map:_ ~around:_ -> None);
-    read_north_by_map = (fun () -> None);
-    read_battle_slot = (fun () -> None);
-    read_move_slot = (fun () -> None);
-    read_next_pokemon_prompt = (fun () -> None);
-    level_up;
-    read_pokecenter_icons = (fun () -> []);
-    read_fast_travel_icons = (fun () -> []);
-    read_map_window = (fun () -> None);
-    read_ride = (fun () -> None);
-    read_orthworm = (fun () -> false);
-    read_gym_icon = (fun () -> None);
-    read_objective_marker = (fun () -> None);
-    read_wild_ball = (fun () -> false);
-    read_talk_menu = (fun () -> false);
-    move_to_lead_card = (fun () -> Ok ());
-    read_lead_fainted = (fun () -> Some false);
-    last_flee = (fun () -> None);
-    record_flee = ignore;
-    minimap_unlocked = (fun () -> false);
-    record_minimap_unlocked = ignore;
-    submit;
-    queue = submit;
-    wait_until = ignore;
-    race = (fun _ ~stop:_ -> false);
-    race_battle = (fun _ ~stop:_ -> false);
-    race_meadow;
-    race_corridor = (fun _ ~stop:_ -> false);
-    on_land = (fun ~map:_ _ -> None);
-    now = (fun () -> 1000.);
-    log = ignore;
-  }
-
-let test_dodge_sticks_steps_stalled _ =
-  let race_meadow ?started ?corridor:_ ?corridor_state:_ ?stalled ?far_band
-      ~ground:_ _ ~stop:_ =
-    Option.iter (fun f -> f 0.) started;
-    Option.iter (fun r -> r := Some (view 0.)) far_band;
-    Option.iter (fun r -> r := Some 1900) stalled;
-    true
-  in
-  let ws = empty_walk_steps ~submit:ignore ~race_meadow in
-  let ds =
-    Walk_and_talk_steps.dodge_sticks_steps ws ~name:"az" ~by:On_foot ~until:None
-      ~wild:Flee_and_go ()
-  in
-  let stop = ds.race [] ~started:ignore ~turn:(fun ~t_ms:_ _ -> false) in
-  assert_that stop
-    (is_some_and
-       (matching ~msg:"stalled"
-          (function Dodge_sticks.Stalled ms -> Some ms | _ -> None)
-          (equal_to ~printer:string_of_int 1900)))
-
 let () =
   run_test_tt_main
     ("battle_heading"
@@ -200,5 +128,4 @@ let () =
            "no kept view" >:: test_no_kept_view;
            "camera still" >:: test_camera_still;
            "unread" >:: test_unread;
-           "dodge_sticks_steps stalled" >:: test_dodge_sticks_steps_stalled;
          ])

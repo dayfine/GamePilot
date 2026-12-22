@@ -111,88 +111,14 @@ let read_talk_menu_live ~picture () =
 
 (* The battle menu's probes only while timed sticks with a [wild_move] or a
    [wild] race it: walks' recorded wire logs hold none. *)
-let raced_frame (m : Effects.measurements) : Walk_and_talk_steps.raced_frame =
-  { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
-
-let stopped = function Effects.Stopped _ -> true | Effects.Finished _ -> false
-
 let race_battle_live ~picture cs ~stop =
+  let frame (m : Effects.measurements) : Walk_and_talk_steps.raced_frame =
+    { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
+  in
   Effects.with_probes (Battle_menu.probes ~picture) (fun () ->
-      stopped (Effects.race cs ~stop:(fun m -> stop (raced_frame m))))
-
-let meadow_seen ~corridor ~ground m : Dodge_sticks.seen =
-  let pokemon =
-    match corridor with
-    | Some Corridor_surface.Cave_stone ->
-        Overworld_pokemon.sightings m @ Overworld_pokemon.cave_sightings m
-    | _ -> Overworld_pokemon.sightings m
-  in
-  {
-    pokemon;
-    landmark = [];
-    ground = (if ground then Some (Ground_ahead.read m) else None);
-    marks = Alert_mark.marks m;
-    curious = Curious_mark.marks m;
-    rocks = [];
-    keyframe = None;
-    corridor = Option.map (fun s -> Live_corridor.read_surface s m) corridor;
-  }
-
-let meadow_probes ~picture ~corridor ~ground =
-  let lanes = if ground then Ground_ahead.probes ~picture else [] in
-  Battle_menu.probes ~picture
-  @ Overworld_pokemon.probes ~picture
-  @ Alert_mark.probes ~picture
-  @ Curious_mark.probes ~picture
-  @ lanes
-  @ Live_corridor.probes ~picture ?surface:corridor ()
-
-let record_stall ~corridor ~corridor_state ~far_band ~stall_action
-    (m : Effects.measurements) =
-  Option.iter
-    (fun cell -> Option.iter (fun fb -> cell := Some fb) (Far_band.read m))
-    far_band;
-  Option.iter
-    (fun st ->
-      match Live_corridor.check_stall st ?surface:corridor ~t_ms:m.t_ms m with
-      | Some action -> stall_action := Some action
-      | None -> ())
-    corridor_state
-
-let set_stalled stalled v = Option.iter (fun r -> r := v) stalled
-
-let escape_stall ~log ~stalled held_ms open_dir =
-  let side = if open_dir >= 0. then "right" else "left" in
-  log (Printf.sprintf "SV corridor: stalled %d ms, escaping %s" held_ms side);
-  ignore
-    (Effects.submit (Live_corridor.escape_commands open_dir) : Wire.batch_done);
-  set_stalled stalled None
-
-let finish_stall ~log ~stalled = function
-  | Some (Live_corridor.Escape (held_ms, open_dir)) ->
-      escape_stall ~log ~stalled held_ms open_dir
-  | Some (Live_corridor.Abort held_ms) ->
-      log
-        (Printf.sprintf "SV corridor: stalled %d ms after 1 escape, aborting"
-           held_ms);
-      set_stalled stalled (Some held_ms)
-  | None -> ()
-
-let race_meadow_live ~picture ~log ?(started = ignore) ?corridor ?corridor_state
-    ?stalled ?far_band ~ground cs ~stop =
-  let stall_action = ref None in
-  let stop (m : Effects.measurements) =
-    let rf = raced_frame m in
-    if rf.screen.overworld then
-      record_stall ~corridor ~corridor_state ~far_band ~stall_action m;
-    Option.is_some !stall_action || stop rf (meadow_seen ~corridor ~ground m)
-  in
-  let ps = meadow_probes ~picture ~corridor ~ground in
-  Effects.with_probes ps (fun () ->
-      started (Effects.now ());
-      let res = stopped (Effects.race cs ~stop) in
-      finish_stall ~log ~stalled !stall_action;
-      res)
+      match Effects.race cs ~stop:(fun m -> stop (frame m)) with
+      | Effects.Stopped _ -> true
+      | Effects.Finished _ -> false)
 
 (* The corridor's probes only while a ["stay_centred"] walk's leg holds:
    other walks' recorded wire logs hold none. *)
@@ -254,7 +180,6 @@ let run ?(memory = memory ()) ~picture ~log t play =
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
       race_battle = race_battle_live ~picture;
-      race_meadow = race_meadow_live ~picture ~log;
       race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;
