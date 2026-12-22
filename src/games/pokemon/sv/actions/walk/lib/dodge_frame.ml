@@ -113,24 +113,33 @@ let fled_from (state : state) ~t_ms pokemon =
       Pokemon_dodge.clear_of p
   | _ -> 0.
 
-(* A Pokémon showing a "?" comes at the player about a second after the mark
-   shows (a Venomoth flies in). Its own place is not read, a flyer's box hanging
-   above the ground: it is taken to be along the mark's bearing, [curious_s] of
-   running away. The bearing is the walking camera's, as Overworld_camera's fit. *)
-let curious_s = 1.
+(* A Pokémon showing a "?" comes at the player along the mark's bearing; its
+   pixel height scales inversely with range (40 px ~ 1.0 s), so tiny distant
+   marks (< 20 px) do not trigger premature dodges. *)
+let curious_ref_h_px = 40.
+let curious_min_h_px = 20.
+let curious_min_s = 0.6
+let curious_max_s = 2.0
 let focal_px = Sv_rules.Camera_focal.full_hd_px
 let centre_x = 960.
 
-let curious_place mark : Pokemon_dodge.pokemon =
+let curious_place (mark : Sv_readers.Curious_mark.mark) : Pokemon_dodge.pokemon
+    =
   let x, _ = Sv_readers.Curious_mark.centre mark in
   let a = atan ((x -. centre_x) /. focal_px) in
-  { ahead = curious_s *. cos a; side = curious_s *. sin a }
+  let dist =
+    Float.max curious_min_s
+      (Float.min curious_max_s (curious_ref_h_px /. Float.max mark.h 1.))
+  in
+  { ahead = dist *. cos a; side = dist *. sin a }
 
-(* The turn that keeps widest of the nearest (tallest) "?" Pokémon, held as from
+(* The turn that keeps clear of the nearest (tallest) "?" Pokémon, held as from
    one that shows a "!" for as long as the "?" shows and a while after. *)
 let curious_turn ~stick (seen : seen) =
   match seen.curious with
-  | m :: _ when Float.hypot (fst stick) (snd stick) >= still ->
+  | m :: _
+    when m.h >= curious_min_h_px && Float.hypot (fst stick) (snd stick) >= still
+    ->
       Pokemon_dodge.clear_of (Pokemon_dodge.along ~stick (curious_place m))
   | _ -> 0.
 
@@ -264,11 +273,16 @@ let steer_from (setup : setup) (w : watch) steer ~at_ms hits =
         (S.steer_deg steer c)
   | None -> ()
 
+(* Only fire camera steering taps when walking close to straight ahead so a
+   mid-dodge return does not stack with a camera tap and overshoot. *)
+let max_steer_dodge_deg = 15.
+
 let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
     (seen : seen) =
   match (setup.steer, seen.keyframe, setup.follow) with
   | Some steer, Some hits, None
-    when t_ms >= state.tap_ready_at +. S.reading_lag_ms
+    when Float.abs state.deg <= max_steer_dodge_deg
+         && t_ms >= state.tap_ready_at +. S.reading_lag_ms
          && t_ms >= state.blind_until
          && state.steered_on <> Some hits ->
       steer_from setup w steer ~at_ms:(recording_ms state ~start ~t_ms) hits

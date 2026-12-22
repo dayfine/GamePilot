@@ -210,15 +210,24 @@ let best ~by = function
   | first :: rest ->
       Some (List.fold_left (fun b d -> if by d < by b then d else b) first rest)
 
-(* The turn nearest the way back to the line that passes standing Pokémon
-   roomily; else one that keeps the plain margin; else the one that passes
-   widest. *)
+(* Prefer gentle turns within +/-45 degrees when they clear a Pokémon, falling
+   back to wider angles only when a wall of Pokémon blocks every gentle path. *)
+let gentle_max_deg = 45.
+
 let steer t =
   let goal = to_line t in
   let options = List.filter (allowed t (place t)) candidates in
-  let clear wide = List.filter (fun d -> margin ~wide t d >= 0.) options in
-  let first_of = List.find_map (best ~by:(cost t ~goal)) in
-  match first_of [ clear true; clear false ] with
+  let gentle = List.filter (fun d -> Float.abs d <= gentle_max_deg) options in
+  let clear wide opts = List.filter (fun d -> margin ~wide t d >= 0.) opts in
+  let tiers =
+    [
+      clear true gentle;
+      clear false gentle;
+      clear true options;
+      clear false options;
+    ]
+  in
+  match List.find_map (best ~by:(cost t ~goal)) tiers with
   | Some deg -> deg
   | None ->
       Option.value ~default:0.
