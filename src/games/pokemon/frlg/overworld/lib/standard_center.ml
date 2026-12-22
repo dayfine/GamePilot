@@ -121,14 +121,71 @@ let mat_warp (outside : Map_features.warp_destination) x =
     (if x = mat.x then "walk_south" else "walk_into")
     outside.to_map outside.to_point
 
+(* The stairs (1, 6) are pret's warp after the mat's, in every Center. *)
+let stairs_point center =
+  Printf.sprintf "\"warp_%d\": [1, 6], " (List.length (mat_order center))
+
 let room ~center ~outside =
   if not (is_standard center) then
     Error (center ^ " does not use LAYOUT_POKEMON_CENTER_1F")
   else
     Map_file.of_string ~source_name:("coded " ^ center)
-      (Printf.sprintf room_text center (mat_points center)
+      (Printf.sprintf room_text center
+         (mat_points center ^ stairs_point center)
          (String.concat "" (List.map (mat_warp outside) (mat_order center)))
          (town_of center) center (people center))
+
+let upstairs center = town_of center ^ "_PokemonCenter_2F"
+let direct_corner_front : Tile_pos.t = { x = 10; y = 4 }
+
+(* LAYOUT_POKEMON_CENTER_2F from pokefirered map.bin at ce6406d8, people from
+   each <Center>_2F/map.json (the same in all): three attendants behind the
+   counter and the hidden Mystery Gift man. %s: the name, the 1F, its stairs'
+   warp. The doors behind the counter are left out (the attendants lead the
+   player through). Column x = 14 of rows 4 to 8 is blocked, unlike map.bin:
+   on the consoles east taps along rows 4 and 6 stop at x = 13. *)
+let upstairs_text : (_, unit, string) format =
+  {|{
+  "format": "pokesim-runtime-map/2",
+  "name": "%s",
+  "source": {
+    "decomp_file": "data/layouts/PokemonCenter_2F/map.bin",
+    "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+    "date": "2026-12-20"
+  },
+  "allow_running": false,
+  "tiles": ["###############", "###############", "...#....#...##.",
+            "##############.", "..............#", "..............#",
+            "#.............#", "..............#", "...#.........##",
+            "###############"],
+  "elevation": ["000000000000000", "000000000000000", "333033330333003",
+                "000000000000003", "333333333333333", "330333333333333",
+                "044033333333333", "330333333333333", "333033333333303",
+                "000000000000000"],
+  "points": {"warp_0": [1, 6], "direct_corner_front": [10, 4]},
+  "warps": [
+    {"coord": [1, 6], "enter": "step_on", "to_map": "%s",
+     "to_point": "warp_%d"}],
+  "npcs": [
+    {"name": "wireless_club_attendant", "coord": [2, 2], "facing": "south",
+     "source_script": "CableClub_EventScript_WirelessClubAttendant"},
+    {"name": "union_room_attendant", "coord": [6, 2], "facing": "south",
+     "source_script": "CableClub_EventScript_UnionRoomAttendant"},
+    {"name": "direct_corner_attendant", "coord": [10, 2], "facing": "south",
+     "source_script": "CableClub_EventScript_DirectCornerAttendant"},
+    {"name": "mystery_gift_man", "coord": [1, 2], "facing": "south",
+     "hide_flag": "FLAG_HIDE_MG_DELIVERYMEN",
+     "source_script": "CableClub_EventScript_MysteryGiftMan"}]
+}|}
+
+let upstairs_room ~center =
+  if not (is_standard center) then
+    Error (center ^ " does not use LAYOUT_POKEMON_CENTER_1F")
+  else
+    Map_file.of_string
+      ~source_name:("coded " ^ upstairs center)
+      (Printf.sprintf upstairs_text (upstairs center) center
+         (List.length (mat_order center)))
 
 type door_point = Standard_center_door
 
@@ -157,9 +214,13 @@ let add_room maps (towns, rooms) (town : Map_data.t) =
   | None -> (town :: towns, rooms)
   | Some (door, center) -> (
       let town, point = with_door_point town door in
-      match room ~center ~outside:{ to_map = town.name; to_point = point } with
-      | Ok r -> (town :: towns, r :: rooms)
-      | Error _ -> (town :: towns, rooms))
+      match
+        ( room ~center ~outside:{ to_map = town.name; to_point = point },
+          upstairs_room ~center )
+      with
+      | Ok r, Ok up -> (town :: towns, up :: r :: rooms)
+      | Ok r, Error _ -> (town :: towns, r :: rooms)
+      | Error _, _ -> (town :: towns, rooms))
 
 let with_rooms maps =
   let towns, rooms = List.fold_left (add_room maps) ([], []) maps in
