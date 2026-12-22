@@ -1,9 +1,10 @@
 (** [frlg.egg_rng]'s plans, written for Blastoise's Squirtle with a Ditto in the
     party, rewritten for the run's options before decoding: [parent] (left with
     the Ditto), [species] (the egg), [deposit_as] (the stage stored; default the
-    egg, or Wartortle with neither) and [ditto] ([party], [daycare] or [back]).
-    Each event's ["egg_role"] says how it changes (see the .ml). GamePilot's
-    own. *)
+    egg, or Wartortle with neither), [ditto] ([party], [daycare] or [back]) and
+    [parent_slot] (BOX/POS the parent is taken from and put back in; default its
+    living-dex slot). Each event's ["egg_role"] says how it changes (see the
+    .ml). GamePilot's own. *)
 
 val rewrite :
   options:Run_options.t ->

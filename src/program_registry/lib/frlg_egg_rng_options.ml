@@ -40,6 +40,17 @@ let parent_ivs : Run_options.declared =
        (another species than the plan's without them: inherited stats free)";
   }
 
+let parent_slot : Run_options.declared =
+  {
+    key = "parent_slot";
+    value = Text;
+    presence = Optional;
+    doc =
+      "where the parent is kept, as BOX/POS (position 0-29), when that is not \
+       its living-dex slot: taken from there and put back there (an in-game \
+       trade's Mr. Mime in Box 1)";
+  }
+
 let held_seed : Run_options.declared =
   {
     key = "held_seed";
@@ -80,6 +91,6 @@ let program
      :: Frlg_actions.Egg_targets.species_declared
      :: Frlg_actions.Egg_targets.ditto_declared
      :: Frlg_actions.Egg_targets.deposit_as_declared :: compatibility
-     :: parent_ivs :: held_seed :: held_advance :: attempts :: held_save
-     :: fly_slot :: trainer_ids)
+     :: parent_ivs :: parent_slot :: held_seed :: held_advance :: attempts
+     :: held_save :: fly_slot :: trainer_ids)
     ()
