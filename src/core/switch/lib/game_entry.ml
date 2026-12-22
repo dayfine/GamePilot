@@ -35,6 +35,7 @@ type close_timings = {
   wait_ms : int;
   delay_ms : int;
   mash_ms : int;
+  popup_wait_ms : int;
   user_select_mash_ms : int;
 }
 
@@ -46,6 +47,7 @@ let close_cfg =
     wait_ms = 10_000;
     delay_ms = 2000;
     mash_ms = 800;
+    popup_wait_ms = 2000;
     user_select_mash_ms = 500;
   }
 
@@ -123,6 +125,15 @@ let scroll_down () =
     ~hold_ms:(2 * press.scroll_delay_ms)
     ~cooldown_ms:press.scroll_delay_ms Wire.Down
 
+(* X on the running game's tile. The popup can show after the mash ends, and
+   HOME, still on screen, would then read as "no popup": so it gets
+   [popup_wait_ms] to show. Not in the fork. *)
+let ask_to_close () =
+  P.mash Wire.X close_cfg.mash_ms;
+  ignore
+    (wait_for ~timeout_ms:close_cfg.popup_wait_ms
+       (held holds.watcher_ms (screen_is Close_game)))
+
 let reselect_and_close ~log =
   log
     "Failed to close game once. Either game is already closed, or the game is \
@@ -133,7 +144,7 @@ let reselect_and_close ~log =
     Wire.Home;
   let* () = go_home ~log in
   log "Try again to close the game.";
-  P.mash Wire.X close_cfg.mash_ms;
+  ask_to_close ();
   Ok ()
 
 type close_state = { seen : bool; homes : int }
@@ -148,7 +159,7 @@ let close_step ~log st = function
       Again { st with seen = true }
   | Some Home when st.seen -> Done (Ok ())
   | Some Home when st.homes = 0 ->
-      P.mash Wire.X close_cfg.mash_ms;
+      ask_to_close ();
       Again { st with homes = 1 }
   | Some Home when st.homes = 1 -> (
       match reselect_and_close ~log with

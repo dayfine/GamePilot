@@ -3,10 +3,10 @@
     start_game_from_home_with_inference and move_to_user, the Pro Controller
     paths with video), its steps, waits, order and log lines.
 
-    Differs, deliberately: a dimmed HOME counts as HOME; open-ended loops are
-    bounded; the update menu and failed-to-connect are not read; a system error
-    ({!System_error_dialog}) is closed and the launch retried 4 times; the
-    console type is not read. *)
+    Differs, deliberately: a dimmed HOME counts as HOME; the close popup gets 2
+    s to show after X; open-ended loops are bounded; the update menu and
+    failed-to-connect are not read; a system error ({!System_error_dialog}) is
+    closed and the launch retried 4 times; the console type is not read. *)
 
 val close_game :
   log:(string -> unit) ->
