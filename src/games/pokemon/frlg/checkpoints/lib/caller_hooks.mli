@@ -8,8 +8,7 @@ val add :
   actions:(string * Game.game_action) list ->
   Game.t ->
   Game.t
-(** The game with [actions] before its own (a shadow plan's). [on_saved] is
-    called each time a [save_game] action or a [save] event has saved, a
-    branch's too, with where the game then reckons the player ([None]: unknown).
-    A save that failed is not told, nor one an RNG action makes inside itself
-    ([egg_rng]'s at the Day Care). *)
+(** The game with [actions] before its own (a shadow plan's). [on_saved] hears
+    each [save_game] action or [save] event that saved, with where the game then
+    reckons the player ([None]: unknown); not a save made inside an RNG action.
+*)

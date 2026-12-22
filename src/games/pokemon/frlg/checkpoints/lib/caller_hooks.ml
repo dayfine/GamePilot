@@ -2,7 +2,8 @@ open Pokemon_engine
 
 (* Told here and not at the runner's Passed: a branch's events are reported
    under the branch's own index, and a save that worked counts even when its
-   declared place then does not hold. *)
+   declared place then does not hold. egg_rng's own save at the Day Care is
+   made inside its action, so it is not told. *)
 let telling_saves on_saved (game : Game.t) =
   let told outcome =
     if Result.is_ok outcome then on_saved (game.position ());
