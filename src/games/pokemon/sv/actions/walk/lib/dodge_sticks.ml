@@ -129,12 +129,13 @@ let tail_msg w ~ms =
 let on_recording setup moves =
   Pokemon_dodge.on_path (Sv_nav.Recorded_path.of_moves ~yaw:setup.yaw moves)
 
-let after_battle_state setup steps moves (state : state) ~left =
+let calm_state setup moves (state : state) ~left =
+  let gap = on_recording setup (Timed_sticks.last ~hold_ms:left moves) in
+  { state with gap; alert = Alert_escape.calm; deg = 0. }
+
+let after_battle_state setup steps moves state ~left =
   {
-    state with
-    gap = on_recording setup (Timed_sticks.last ~hold_ms:left moves);
-    alert = Alert_escape.calm;
-    deg = 0.;
+    (calm_state setup moves state ~left) with
     tap = (if setup.lanes then Some Taps.after_battle_pitch else None);
     steered = false;
     battles = state.battles + 1;
@@ -231,19 +232,19 @@ and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
         steps.reaim_keyframe steer ~turned:(turned setup) ~at_ms
     | _ -> Ok ()
   in
-  go_on setup steps moves ~left state intr
-
-and go_on setup steps moves ~left state (intr : Map_walk.interrupt) =
+  let resume why s =
+    steps.log (Printf.sprintf "Pokémon dodging: %s, %d ms left." why left);
+    play_from setup steps moves ~hold_ms:left s
+  in
   match intr with
   | Talk_started | Battle_started -> Ok ()
   | (Continue | Battle_over) when left <= 0 -> Ok ()
-  | (Continue | Battle_over) when state.battles >= max_battles ->
+  | Continue ->
+      resume "resuming after unheld dialog" (calm_state setup moves state ~left)
+  | Battle_over when state.battles >= max_battles ->
       Error (too_many_battles steps)
-  | Continue | Battle_over ->
-      steps.log
-        (Printf.sprintf
-           "Pokémon dodging: going on after a wild battle, %d ms left." left);
-      play_from setup steps moves ~hold_ms:left
+  | Battle_over ->
+      resume "going on after a wild battle"
         (after_battle_state setup steps moves state ~left)
 
 let keyframe_reached setup steps played =

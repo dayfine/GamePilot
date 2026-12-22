@@ -54,12 +54,20 @@ let mark_at x : Sv_readers.Alert_mark.mark =
 
 (* [seen t], [marks t] and [curious t] are the Pokémon, the "!" and the "?"
    that show at daemon time [t]; [battle_at] the time the battle menu comes up,
-   once. *)
-let fake ?battle_at ?(marks = fun _ -> []) ?(curious = fun _ -> [])
-    ?(reaim = fun _ -> Ok ()) ?(setup_ms = 0.) ~seen () =
+   once; [interrupts] a scripted sequence of (time, interrupt) stops. *)
+let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
+    ?(curious = fun _ -> []) ?(reaim = fun _ -> Ok ())
+    ?(reaim_keyframe = fun _ ~turned:_ ~at_ms:_ -> Ok ()) ?(setup_ms = 0.) ~seen
+    () =
   let clock = ref 0. in
   let sent = ref [] in
-  let battle = ref battle_at in
+  let pending =
+    ref
+      (match battle_at with
+      | Some at -> (at, Sv_walk.Map_walk.Battle_over) :: interrupts
+      | None -> interrupts)
+  in
+  let next_intr = ref Sv_walk.Map_walk.Battle_over in
   let lines = ref [] in
   let race cs ~started ~turn =
     let total = float_of_int (batch_ms cs) in
@@ -75,9 +83,10 @@ let fake ?battle_at ?(marks = fun _ -> []) ?(curious = fun _ -> [])
       if !clock -. start >= total then None
       else (
         clock := !clock +. frame_ms;
-        match !battle with
-        | Some at when !clock >= at ->
-            battle := None;
+        match !pending with
+        | (at, intr) :: rest when !clock >= at ->
+            pending := rest;
+            next_intr := intr;
             Some (Dodge_sticks.Battle { at_ms = !clock; heading_deg = None })
         | _ ->
             let seen : Dodge_sticks.seen =
@@ -99,9 +108,9 @@ let fake ?battle_at ?(marks = fun _ -> []) ?(curious = fun _ -> [])
   let steps : Dodge_sticks.game_steps =
     {
       race;
-      check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Battle_over);
+      check_interrupt = (fun () -> Ok !next_intr);
       reaim_after_flee = reaim;
-      reaim_keyframe = (fun _ ~turned:_ ~at_ms:_ -> Ok ());
+      reaim_keyframe;
       now = (fun () -> !clock);
       failed =
         (fun code detail ->
@@ -364,6 +373,83 @@ let lost_landmark_fails_the_walk _ =
       assert_that c.code (equal_to ~printer:Fun.id "landmark_lost_after_flee"));
   assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 1)
 
+(* Unheld dialog stops (Continue) resume without counting toward the wild-battle
+   limit or triggering a post-flee re-aim. *)
+let unheld_dialog_does_not_count_as_battle _ =
+  let reaim, asked = counting_reaim () in
+  let interrupts =
+    Sv_walk.Map_walk.
+      [
+        (1000., Battle_over);
+        (2000., Continue);
+        (3000., Battle_over);
+        (4000., Continue);
+      ]
+  in
+  let steps, sent, lines = fake ~reaim ~interrupts ~seen:(fun _ -> []) () in
+  assert_that (Dodge_sticks.play steps ~follow:followed [ forward 6000 ]) is_ok;
+  assert_that (asked ())
+    (equal_to ~printer:(String.concat ",")
+       [ followed.template; followed.template ]);
+  assert_that
+    (List.map (fun s -> s.ms) (sent ()) |> List.filter (fun ms -> ms >= 500))
+    (equal_to
+       ~printer:(fun l -> String.concat "," (List.map string_of_int l))
+       [ 6000; 5000; 4000; 3000; 2000 ]);
+  assert_that (lines ())
+    (equal_to ~printer:(String.concat " | ")
+       [
+         "Pokémon dodging: going on after a wild battle, 5000 ms left.";
+         "Pokémon dodging: resuming after unheld dialog, 4000 ms left.";
+         "Pokémon dodging: going on after a wild battle, 3000 ms left.";
+         "Pokémon dodging: resuming after unheld dialog, 2000 ms left.";
+       ])
+
+(* With keyframe steering, Continue does not call reaim_keyframe while
+   Battle_over still does. *)
+let unheld_dialog_skips_keyframe_reaim _ =
+  let reaimed_at = ref [] in
+  let reaim_keyframe _ ~turned:_ ~at_ms =
+    reaimed_at := at_ms :: !reaimed_at;
+    Ok ()
+  in
+  let steer : Sv_rules.Keyframe_steer.t = { waypoints = []; reaim = true } in
+  let interrupts =
+    Sv_walk.Map_walk.
+      [
+        (1000., Battle_over);
+        (2000., Continue);
+        (3000., Battle_over);
+        (4000., Continue);
+      ]
+  in
+  let steps, _, _ = fake ~reaim_keyframe ~interrupts ~seen:(fun _ -> []) () in
+  assert_that (Dodge_sticks.play steps ~steer [ forward 6000 ]) is_ok;
+  assert_that (List.rev !reaimed_at)
+    (equal_to
+       ~printer:(fun l -> String.concat "," (List.map string_of_float l))
+       [ 1000.; 3000. ])
+
+(* Exceeding max_battles (3) with real wild battles still fails leg_interrupted. *)
+let too_many_wild_battles_fail _ =
+  let interrupts =
+    Sv_walk.Map_walk.
+      [
+        (1000., Battle_over);
+        (2000., Battle_over);
+        (3000., Battle_over);
+        (4000., Battle_over);
+      ]
+  in
+  let steps, sent, _ = fake ~interrupts ~seen:(fun _ -> []) () in
+  let res =
+    Dodge_sticks.play steps [ forward 6000 ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res
+    (is_error_and_holds (equal_to ~printer:Fun.id "leg_interrupted"));
+  assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 4)
+
 let () =
   run_test_tt_main
     ("dodge_sticks"
@@ -391,4 +477,10 @@ let () =
            "follow, no battle: no re-aim" >:: follow_no_battle_no_reaim;
            "follow: a lost landmark fails the walk"
            >:: lost_landmark_fails_the_walk;
+           "unheld dialog Continue does not count as a battle or re-aim"
+           >:: unheld_dialog_does_not_count_as_battle;
+           "unheld dialog Continue skips keyframe re-aim"
+           >:: unheld_dialog_skips_keyframe_reaim;
+           "more than 3 real wild battles fail leg_interrupted"
+           >:: too_many_wild_battles_fail;
          ])
