@@ -27,6 +27,7 @@ let ahead : Sv_readers.Overworld_pokemon.sighting =
 type sent = {
   stick_x : float;
   stick_y : float;
+  camera_x : float;
   camera_y : float;
   ms : int;
   at : float;
@@ -56,7 +57,8 @@ let mark_at x : Sv_readers.Alert_mark.mark =
    that show at daemon time [t]; [battle_at] the time the battle menu comes up,
    once; [interrupts] a scripted sequence of (time, interrupt) stops. *)
 let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
-    ?(curious = fun _ -> []) ?(reaim = fun _ -> Ok ())
+    ?(curious = fun _ -> []) ?(corridor = fun _ -> None)
+    ?(reaim = fun _ -> Ok ())
     ?(reaim_keyframe = fun _ ~turned:_ ~at_ms:_ -> Ok ()) ?(setup_ms = 0.) ~seen
     () =
   let clock = ref 0. in
@@ -76,9 +78,10 @@ let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
     clock := !clock +. setup_ms;
     let start = !clock in
     started start;
-    let (stick_x, stick_y), (_, camera_y) = first_sticks cs in
+    let (stick_x, stick_y), (camera_x, camera_y) = first_sticks cs in
     sent :=
-      { stick_x; stick_y; camera_y; ms = batch_ms cs; at = start } :: !sent;
+      { stick_x; stick_y; camera_x; camera_y; ms = batch_ms cs; at = start }
+      :: !sent;
     let rec frames () =
       if !clock -. start >= total then None
       else (
@@ -98,6 +101,7 @@ let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
                 curious = curious !clock;
                 rocks = [];
                 keyframe = None;
+                corridor = corridor !clock;
               }
             in
             if turn ~t_ms:!clock seen then Some (Dodge_sticks.Turn !clock)
@@ -450,6 +454,35 @@ let too_many_wild_battles_fail _ =
     (is_error_and_holds (equal_to ~printer:Fun.id "leg_interrupted"));
   assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 4)
 
+let corridor_centres_and_taps_within_budget _ =
+  let left_wall =
+    Some
+      { Sv_readers.Corridor_surface.left = 0.05; centre = 0.50; right = 0.55 }
+  in
+  let steps, sent, _ =
+    fake ~corridor:(fun _ -> left_wall) ~seen:(fun _ -> []) ()
+  in
+  assert_that (Dodge_sticks.play steps [ forward 4000 ]) is_ok;
+  let batches = List.filter (fun s -> s.at < 4000.) (sent ()) in
+  let xs = List.map (fun s -> s.stick_x) batches in
+  assert_that (List.fold_left Float.max 0. xs) (gt (module Float_ord) 0.1);
+  assert_that xs (each (ge (module Float_ord) 0.));
+  let right_taps = List.filter (fun s -> s.camera_x > 0.5) batches in
+  assert_that (List.length right_taps) (ge (module Int_ord) 1);
+  assert_that (List.length right_taps) (le (module Int_ord) 4)
+
+let corridor_clamp_blocks_dodge_into_wall _ =
+  let left_wall =
+    Some
+      { Sv_readers.Corridor_surface.left = 0.20; centre = 0.40; right = 0.55 }
+  in
+  let seen t = if t <= 1000. then [ ahead ] else [] in
+  let steps, sent, _ = fake ~corridor:(fun _ -> left_wall) ~seen () in
+  assert_that (Dodge_sticks.play steps [ forward 3000 ]) is_ok;
+  let during_leg = List.filter (fun s -> s.at < 3000.) (sent ()) in
+  let xs = List.map (fun s -> s.stick_x) during_leg in
+  assert_that xs (each (ge (module Float_ord) 0.))
+
 let () =
   run_test_tt_main
     ("dodge_sticks"
@@ -483,4 +516,8 @@ let () =
            >:: unheld_dialog_skips_keyframe_reaim;
            "more than 3 real wild battles fail leg_interrupted"
            >:: too_many_wild_battles_fail;
+           "corridor centring steers toward open floor and taps within budget"
+           >:: corridor_centres_and_taps_within_budget;
+           "corridor wall clamp blocks wild-Pokémon dodge into narrow wall"
+           >:: corridor_clamp_blocks_dodge_into_wall;
          ])

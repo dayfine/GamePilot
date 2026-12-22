@@ -10,6 +10,7 @@ type seen = {
   curious : Sv_readers.Curious_mark.mark list;
   rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
+  corridor : Sv_readers.Corridor_surface.reading option;
 }
 
 (* A turn is held at least this long: a sighting that flickers must not make
@@ -40,6 +41,7 @@ type state = {
   played_ms : int;
   steered : bool;
   steered_on : Sv_rules.Keyframe_gate.hit list option;
+  centre : Corridor_edges.centre_state;
 }
 
 type setup = {
@@ -95,6 +97,7 @@ type watch = {
   mutable steer :
     (Sv_rules.Keyframe_steer.correction * Sv_rules.Keyframe_gate.hit list)
     option;
+  mutable centre : Corridor_edges.centre_state;
 }
 
 (* After a flee the Pokémon fled from stands by the player still, and comes
@@ -144,6 +147,25 @@ let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
     Alert_escape.turned alert ~t_ms ~deg:curious
   else alert
 
+let corridor_want w reading pokemon =
+  let next_c, centre_deg = Corridor_edges.centre_step w.centre reading in
+  w.centre <- next_c;
+  if Pokemon_dodge.avoiding w.gap then
+    Corridor_edges.clamp_away_from_wall reading
+      (Pokemon_dodge.turn w.gap pokemon)
+  else centre_deg
+
+let read_avoid w ~stick (seen : seen) =
+  let pokemon = pokemon_along stick seen.pokemon in
+  w.gap <-
+    Pokemon_dodge.seen_rocks
+      (Pokemon_dodge.seen w.gap pokemon)
+      (rocks_along stick seen.rocks);
+  w.want <-
+    (match seen.corridor with
+    | Some reading -> corridor_want w reading pokemon
+    | None -> Pokemon_dodge.turn w.gap pokemon)
+
 (* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
    for another turn. *)
 (* The turn the frame's ground or Pokémon ask for. While the camera swings a
@@ -155,13 +177,7 @@ let read_frame setup w ~(state : state) ~t_ms ~stick (seen : seen) =
       if not blind then (
         w.ground <- Some g;
         w.want <- Ground_lanes.turn w.gap ~rim:setup.rim ~held:state.deg g)
-  | _ when setup.avoid && not blind ->
-      let pokemon = pokemon_along stick seen.pokemon in
-      w.gap <-
-        Pokemon_dodge.seen_rocks
-          (Pokemon_dodge.seen w.gap pokemon)
-          (rocks_along stick seen.rocks);
-      w.want <- Pokemon_dodge.turn w.gap pokemon
+  | _ when setup.avoid && not blind -> read_avoid w ~stick seen
   | _ -> ()
 
 (* The followed landmark at or right of [arrive_x_px]: a near item beam
@@ -184,10 +200,21 @@ let at_keyframe setup (seen : seen) =
       Sv_rules.Keyframe_gate.reached gate !(setup.streak)
   | _ -> false
 
+let corridor_tap w ~t_ms =
+  if Pokemon_dodge.avoiding w.gap || Alert_escape.fleeing w.alert ~t_ms then ()
+  else
+    match Corridor_edges.centre_camera_tap w.centre with
+    | Some (next_c, tap) ->
+        w.centre <- next_c;
+        w.tap <- Some tap
+    | None -> ()
+
 let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
   match setup.follow with
   | Some f when t_ms >= state.tap_ready_at ->
       w.tap <- Taps.tap_for f seen.landmark
+  | None when Option.is_some seen.corridor && t_ms >= state.tap_ready_at ->
+      corridor_tap w ~t_ms
   | _ -> ()
 
 (* The recording's ms a frame of a batch sent at [start] is at: the way made
@@ -267,6 +294,9 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
   w.alert <- noticed w ~state ~t_ms ~stick seen;
   w.want <- Alert_escape.turn w.alert ~t_ms ~held:deg ~want:w.want;
   if setup.avoid then w.want <- Pokemon_dodge.clear_of_ground w.gap w.want;
+  Option.iter
+    (fun r -> w.want <- Corridor_edges.clamp_away_from_wall r w.want)
+    seen.corridor;
   follow_tap setup w ~state ~t_ms seen;
   if Option.is_none w.tap then steer_tap setup w ~start ~state ~t_ms seen;
   w.arrived <- arrived setup seen || at_keyframe setup seen;

@@ -10,6 +10,7 @@ type seen = Dodge_frame.seen = {
   curious : Sv_readers.Curious_mark.mark list;
   rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
+  corridor : Sv_readers.Corridor_surface.reading option;
 }
 
 type game_steps = {
@@ -99,6 +100,7 @@ let resumed (state : state) w ~deg ~tap =
       (match w.steer with
       | Some (_, hits) -> Some hits
       | None -> state.steered_on);
+    centre = w.centre;
   }
 
 let tail_ms setup (state : state) w =
@@ -140,6 +142,7 @@ let after_battle_state setup steps moves state ~left =
     steered = false;
     battles = state.battles + 1;
     fled_at = Some (steps.now ());
+    centre = Corridor_edges.empty_centre;
   }
 
 let arrived setup steps ~left =
@@ -164,6 +167,7 @@ let make_batch setup (state : state) ~hold_ms recorded rest start =
       ground = None;
       arrived = false;
       steer = None;
+      centre = state.centre;
     }
   in
   let state = started setup state ~start ~hold_ms recorded in
@@ -294,6 +298,7 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
       played_ms = 0;
       steered = false;
       steered_on = None;
+      centre = Corridor_edges.empty_centre;
     }
   in
   keyframe_reached setup steps
