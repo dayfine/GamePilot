@@ -57,9 +57,13 @@ let states opts hits =
        (fun (h : EM.hit) -> (H.state_of h.held, H.state_of h.pickup))
        hits)
 
+(* The pickup's method too: another method on the same frames is another egg, so
+   an egg that fits by one method at one level and by another at the next fits
+   neither. *)
 let same_pair (a : EM.hit) (b : EM.hit) =
   H.state_of a.held = H.state_of b.held
   && H.state_of a.pickup = H.state_of b.pickup
+  && a.pickup.rng_method = b.pickup.rng_method
 
 (* The pairs that also show the new reading. *)
 let narrow s obs pairs =
