@@ -58,13 +58,9 @@ val with_side : t -> target -> EH.frame -> side -> t
 (** [t] with that side of [target] set, [target] moved first. *)
 
 val to_json : t -> Yojson.Safe.t
-(** [[{"held": {"seed": 4660, "advance": 1000}, "pickup": {...},
-     "compatibility": "low", "held_side": {"calibrations": {"seed_offset": 1.0,
-     "csf_offset": 1.0, "ingame_offset": 0.0}, "wild": [...], "wild_uncertain":
-     [...], "egg_uncertain": [...], "history": [...]}}]]: a history entry is
-    [{"calibrations", "seed", "advance"}], an uncertain attempt
-    [{"calibrations", "hits": [{"seed", "advance"}]}]. A side not saved is left
-    out. *)
+(** An array of targets: each its ["held"] and ["pickup"] frames, its
+    ["compatibility"] by name, and ["held_side"] and ["pickup_side"], a side not
+    saved left out. *)
 
 val of_json : where:string -> Yojson.Safe.t -> (t, string) result
 (** Decodes {!to_json}'s array; [where] names the array in errors. A record with
