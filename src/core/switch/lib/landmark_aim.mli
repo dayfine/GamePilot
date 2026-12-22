@@ -15,6 +15,20 @@ val error_code : error -> string
 val error_detail : Camera_aim.landmark -> error -> string
 (** What went wrong. *)
 
+type watch = {
+  probes : Wire.probe_spec list;  (** The landmark's probes, one per scale. *)
+  read : Effects.measurements -> Camera_aim.sighting list;
+      (** The template's best placement at each scale on a frame. *)
+}
+(** A landmark watched on the frames of a race the caller runs. *)
+
+val watch :
+  picture:Wire.box ->
+  template_png:string ->
+  Camera_aim.landmark ->
+  (watch, error) result
+(** Upload [template_png] and give the probes to hold and how to read them. *)
+
 val align :
   picture:Wire.box ->
   log:(string -> unit) ->

@@ -67,7 +67,12 @@ let probe (landmark : Camera_aim.landmark) ~box ~template scale =
   | Grey_ncc _ ->
       Wire.template_ncc_probe ~scale ~id ~box ~delivery:Latest ~template ()
 
-let align ~picture ~log ~template_png rate (landmark : Camera_aim.landmark) =
+type watch = {
+  probes : Wire.probe_spec list;
+  read : Effects.measurements -> Camera_aim.sighting list;
+}
+
+let watch ~picture ~template_png (landmark : Camera_aim.landmark) =
   match
     ( Native_box.probe_box ~picture (area landmark),
       Png_encoding.width template_png )
@@ -76,14 +81,22 @@ let align ~picture ~log ~template_png rate (landmark : Camera_aim.landmark) =
   | _, None -> Error Not_png
   | Some box, Some template_w ->
       let template = Effects.upload_template template_png in
-      let read_sightings () =
-        Option.fold ~none:[]
-          ~some:(sightings landmark ~template_w)
-          (Fresh_frame.read ())
+      let probes =
+        List.map
+          (probe landmark ~box ~template)
+          (Camera_aim.scales landmark.matcher)
       in
-      Effects.with_probes
-        (List.map
-           (probe landmark ~box ~template)
-           (Camera_aim.scales landmark.matcher))
-        (fun () -> Camera_aim.align { read_sightings; turn; log } rate landmark)
-      |> Result.map_error (fun e -> Aim e)
+      Ok { probes; read = sightings landmark ~template_w }
+
+let align_watch ~log rate landmark w =
+  let read_sightings () =
+    Option.fold ~none:[] ~some:w.read (Fresh_frame.read ())
+  in
+  Effects.with_probes w.probes (fun () ->
+      Camera_aim.align { read_sightings; turn; log } rate landmark)
+  |> Result.map_error (fun e -> Aim e)
+
+let align ~picture ~log ~template_png rate (landmark : Camera_aim.landmark) =
+  Result.bind
+    (watch ~picture ~template_png landmark)
+    (align_watch ~log rate landmark)

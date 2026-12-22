@@ -121,6 +121,20 @@ type game_steps = {
       (** [race] with {!Sv_readers.Battle_menu}'s probes held for the batch, so
           [stop] sees each frame's battle menu and time: only timed sticks with
           a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
+  race_meadow :
+    ?started:(float -> unit) ->
+    ?follow:Camera_aim.landmark ->
+    ?keyframe:Sv_rules.Keyframe_gate.t ->
+    ?corridor:Sv_rules.Walk_args.corridor_surface ->
+    ?corridor_state:Live_corridor.state ->
+    ?stalled:int option ref ->
+    ?far_band:Sv_readers.Gray_pgm.t option ref ->
+    ground:bool ->
+    Wire.command list ->
+    stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
+    bool;
+      (** [race_battle] with meadow, landmark, key-frame, and corridor probes
+          held for {!Dodge_sticks}. *)
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
@@ -213,6 +227,21 @@ val hold_steps :
   face_heading:(unit -> (unit, Engine_run.Failure.cause) result) ->
   Timed_hold.game_steps
 (** The steps of a mounted timed hold ({!Timed_hold.hold}). *)
+
+val dodge_sticks_steps :
+  game_steps ->
+  ?follow:Camera_aim.landmark ->
+  ?keyframe:Sv_rules.Keyframe_gate.t ->
+  ?corridor:Sv_rules.Walk_args.corridor_surface ->
+  ?ground:bool ->
+  name:string ->
+  by:Sv_rules.Walk_args.travel ->
+  until:Sv_rules.Walk_args.until option ->
+  wild:Sv_rules.Walk_args.wild ->
+  unit ->
+  Dodge_sticks.game_steps
+(** A wide-gap piece's steps: the battle menu and the meadow's Pokémon raced
+    together, a battle met as the walk's [wild] says. *)
 
 val timed_sticks_steps :
   game_steps ->

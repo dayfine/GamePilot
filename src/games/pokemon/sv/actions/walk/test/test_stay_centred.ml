@@ -106,6 +106,18 @@ let fake_console ?(overworld = fun _ -> true) corridor =
       wait_until = ignore;
       race = (fun cs ~stop -> play ~stop:(fun s _ -> stop s) cs);
       race_battle = (fun _ ~stop:_ -> assert_failure "unexpected race_battle");
+      race_meadow =
+        (fun ?started:_
+          ?follow:_
+          ?keyframe:_
+          ?corridor:_
+          ?corridor_state:_
+          ?stalled:_
+          ?far_band:_
+          ~ground:_
+          _
+          ~stop:_
+        -> assert_failure "unexpected race_meadow");
       race_corridor = (fun cs ~stop -> play ~stop cs);
       on_land = (fun ~map:_ _ -> None);
       now = (fun () -> !clock);

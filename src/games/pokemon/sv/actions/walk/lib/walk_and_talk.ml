@@ -24,19 +24,6 @@ let play_sticks steps ~name moves =
       Ok (Input.stick_move steps.submit move ~release_ms:indoor_release_ms))
     moves
 
-(* One batch, as recorded (the fork's timed sequence under one run_until);
-   only a walk with a [wild_move] or [wild] races it against a battle's menu. *)
-let play_timed_sticks ?no_dialog steps ~name ~by ~until ~wild moves =
-  match (wild : Walk.wild) with
-  | Fight None ->
-      (match List.filter_map (Input.stick_move_press ~release_ms:0) moves with
-      | [] -> ()
-      | presses -> steps.submit presses);
-      Ok ()
-  | Fight (Some _) | Flee | Flee_and_go | Abort ->
-      let s = timed_sticks_steps steps ~name ~by ~until ~wild in
-      Timed_sticks.play ?no_dialog s moves
-
 let camera_heading steps ~name =
   Steered_legs.camera_heading (turn_steps steps ~name)
 
@@ -187,11 +174,28 @@ let play_steered steps ~name ~by ~until ~wild legs =
       let* camera_deg =
         camera_heading steps ~name ~fallback_deg:first.angle_deg
       in
-      play_timed_sticks steps ~name ~by ~until ~wild
+      Timed_sticks_walk.play steps ~name ~by ~until ~wild ~dodge_pokemon:false
         (Steered_legs.moves legs ~camera_deg)
 
-let play_path steps ~name ~by ~until ~wild ~stay_centred ~steer ~no_dialog =
-  function
+let play_path steps ~name
+    ({
+       by;
+       until;
+       wild;
+       stay_centred;
+       steer;
+       dodge_pokemon;
+       follow;
+       arrive_x_px;
+       lanes;
+       rim;
+       no_dialog;
+       keyframe;
+       keyframe_steer;
+       corridor;
+       _;
+     } :
+      Walk.t) = function
   | Walk.Legs legs when steer -> play_steered steps ~name ~by ~until ~wild legs
   | Walk.Legs legs -> play_legs steps ~name ~by ~until ~wild ~stay_centred legs
   | Walk.Route { map; start; waypoints; dash_from_px; start_unread; ride_speed }
@@ -205,17 +209,16 @@ let play_path steps ~name ~by ~until ~wild ~stay_centred ~steer ~no_dialog =
         ~name ~by waypoints
   | Walk.Sticks moves -> play_sticks steps ~name moves
   | Walk.Timed_sticks moves ->
-      play_timed_sticks ~no_dialog steps ~name ~by ~until ~wild moves
+      Timed_sticks_walk.play steps ~name ~by ~until ~wild ~dodge_pokemon ~lanes
+        ~rim ~no_dialog ?follow ?arrive_x_px ?keyframe ?steer:keyframe_steer
+        ?corridor moves
 
 let then_log steps ~name line r = Result.map (fun () -> log steps ~name line) r
 
 let walk_on steps ~name ~travel ~ends_on_foot
-    ({ by; recenter; path; until; wild; stay_centred; steer; no_dialog; _ } :
-      Walk.t) =
+    ({ by; recenter; path; until; wild; _ } as w : Walk.t) =
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
-  let* () =
-    play_path steps ~name ~by ~until ~wild ~stay_centred ~steer ~no_dialog path
-  in
+  let* () = play_path steps ~name w path in
   let* () = Walk_end.finish (end_steps steps ~name ~wild) until in
   (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)
   let after : Walk.travel =

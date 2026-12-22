@@ -62,6 +62,18 @@ type game_steps = {
   wait_until : float -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
+  race_meadow :
+    ?started:(float -> unit) ->
+    ?follow:Camera_aim.landmark ->
+    ?keyframe:Sv_rules.Keyframe_gate.t ->
+    ?corridor:Sv_rules.Walk_args.corridor_surface ->
+    ?corridor_state:Live_corridor.state ->
+    ?stalled:int option ref ->
+    ?far_band:Sv_readers.Gray_pgm.t option ref ->
+    ground:bool ->
+    Wire.command list ->
+    stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
+    bool;
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
@@ -268,6 +280,154 @@ let race_until_battle steps heading cs : Timed_sticks.cut option =
       (fun at_ms -> { Timed_sticks.at_ms; heading_deg = !heading })
       !gone_at
   else None
+
+(* A wide-gap race: the battle menu stops it as [race_until_battle]'s, and
+   so does [turn] on an overworld frame. *)
+let race_dodge steps ?follow ?keyframe ?corridor ?corridor_state ?far_band
+    ~ground cs ~started ~turn : Dodge_sticks.stop option =
+  let gone_at = ref None and stopped = ref None and stalled = ref None in
+  let stop ({ screen; t_ms; battle_slot } : raced_frame) seen =
+    if Option.is_some battle_slot || screen.dialog <> No_dialog then (
+      let at_ms = Option.value ~default:t_ms !gone_at in
+      stopped := Some (Dodge_sticks.Battle { at_ms; heading_deg = None });
+      true)
+    else if not screen.overworld then (
+      if Option.is_none !gone_at then gone_at := Some t_ms;
+      false)
+    else (
+      gone_at := None;
+      let turns = turn ~t_ms seen in
+      if turns then stopped := Some (Dodge_sticks.Turn t_ms);
+      turns)
+  in
+  let hit =
+    steps.race_meadow ~started ?follow ?keyframe ?corridor ?corridor_state
+      ~stalled ?far_band ~ground cs ~stop
+  in
+  if not hit then None
+  else
+    match (!stopped, !stalled) with
+    | (Some _ as s), _ -> s
+    | None, Some held_ms -> Some (Dodge_sticks.Stalled held_ms)
+    | None, None -> Some (Dodge_sticks.Turn (steps.now ()))
+
+(* The camera's settle after a hold, as {!Switch.Landmark_aim}'s taps wait. *)
+let camera_settle_ms = 300
+
+(* Long enough for one frame of a standing race. *)
+let landmark_frame_ms = 150
+
+let read_landmark steps landmark () =
+  let got = ref [] in
+  let (_ : bool) =
+    steps.race_meadow ~follow:landmark ~ground:false
+      [ Wire.Wait { wait_ms = landmark_frame_ms } ]
+      ~stop:(fun _ (seen : Dodge_sticks.seen) ->
+        got := seen.landmark;
+        true)
+  in
+  !got
+
+let turn_camera steps ~x ~hold_ms =
+  match Wire.stick x 0. with
+  | Error _ -> ()
+  | Ok right_stick ->
+      steps.submit
+        [ Wire.press ~right_stick ~hold_ms ~cooldown_ms:camera_settle_ms [] ]
+
+let reaim_steps steps ~name landmark : Flee_reaim.game_steps =
+  {
+    stand_still = (fun () -> Input.wait steps.submit camera_settle_ms);
+    read_sightings = read_landmark steps landmark;
+    turn = turn_camera steps;
+    failed = failed ~name;
+    log = log steps ~name;
+  }
+
+let reaim_after_flee steps ~name landmark =
+  Flee_reaim.run
+    (reaim_steps steps ~name landmark)
+    Sv_rules.camera_tap_rate landmark
+
+(* Long enough for the key-frame probe's first reading, one per 200 ms. *)
+let keyframe_reading_ms = 600
+
+let read_keyframe_hits steps gate () =
+  let got = ref None in
+  let (_ : bool) =
+    steps.race_meadow ~keyframe:gate ~ground:false
+      [ Wire.Wait { wait_ms = keyframe_reading_ms } ]
+      ~stop:(fun _ (seen : Dodge_sticks.seen) ->
+        got := seen.keyframe;
+        Option.is_some seen.keyframe)
+  in
+  !got
+
+let read_waypoint_hits steps steer () =
+  match Sv_rules.Keyframe_steer.probe_gate None (Some steer) with
+  | Some gate -> read_keyframe_hits steps gate ()
+  | None -> None
+
+let stand_for_reading steps () =
+  Input.wait steps.submit (int_of_float Sv_rules.Keyframe_steer.reading_lag_ms)
+
+let reaim_keyframe steps ~name ~scan steer ~turned ~at_ms =
+  Keyframe_reaim.run
+    {
+      stand_still = stand_for_reading steps;
+      read_hits = read_waypoint_hits steps steer;
+      turn = turn_camera steps;
+      log = log steps ~name;
+    }
+    ~scan ~rate_deg_per_ms:Sv_rules.camera_yaw.standing steer ~turned ~at_ms
+
+let reaim_far_band steps ~name ?corridor kept_far_band =
+  let read_view () =
+    let fresh = ref None in
+    let (_ : bool) =
+      steps.race_meadow ?corridor ~far_band:fresh ~ground:false
+        [ Wire.Wait { wait_ms = keyframe_reading_ms } ]
+        ~stop:(fun _ _ -> Option.is_some !fresh)
+    in
+    !fresh
+  in
+  Result.is_ok
+    (Battle_heading.face_kept_view
+       {
+         kept_view = (fun () -> !kept_far_band);
+         read_view;
+         turn = turn_camera steps;
+         log = log steps ~name;
+       }
+       Sv_rules.camera_tap_rate Battle_heading.After_flee)
+
+let dodge_sticks_steps steps ?follow ?keyframe ?corridor ?(ground = false) ~name
+    ~by ~until ~wild () : Dodge_sticks.game_steps =
+  let kept_far_band = ref None in
+  let corridor_state = Live_corridor.create () in
+  let far_band_reaimed = ref false in
+  let check_interrupt () =
+    let r = path_interrupt steps ~name ~by ~until ~wild ~expect_talk:true () in
+    if r = Ok Map_walk.Battle_over then
+      far_band_reaimed :=
+        Option.is_none follow
+        && reaim_far_band steps ~name ?corridor kept_far_band;
+    r
+  in
+  {
+    race =
+      race_dodge steps ?follow ?keyframe ?corridor ~corridor_state
+        ~far_band:kept_far_band ~ground;
+    check_interrupt;
+    reaim_after_flee = reaim_after_flee steps ~name;
+    reaim_keyframe =
+      (fun steer ~turned ~at_ms ->
+        reaim_keyframe steps ~name ~scan:(not !far_band_reaimed) steer ~turned
+          ~at_ms);
+    now = steps.now;
+    failed = failed ~name;
+    log = log steps ~name;
+  }
 
 let face_back steps ~name ~wild heading_deg =
   retry_on_wild_battle steps ~name ~wild (fun () ->

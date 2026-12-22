@@ -216,6 +216,18 @@ let fake_console ~start_deg ~battle_after_ms =
       on_land = (fun ~map:_ _ -> None);
       race_corridor =
         (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
+      race_meadow =
+        (fun ?started:_
+          ?follow:_
+          ?keyframe:_
+          ?corridor:_
+          ?corridor_state:_
+          ?stalled:_
+          ?far_band:_
+          ~ground:_
+          _
+          ~stop:_
+        -> assert_failure "unexpected race_meadow");
       now = (fun () -> !clock);
       log;
     }
