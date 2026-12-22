@@ -1,6 +1,7 @@
 (* gamepilot run PROGRAM --consoles A,B: the multi-console programs' runners,
    by program id (docs/design/Multi-Console-Programs.md). Takes --options,
-   --daemon and --runs-dir; the per-slot choices come from --slot-options. *)
+   --daemon, --runs-dir and --retries 0 (a run is one attempt); the per-slot
+   choices come from --slot-options. *)
 
 let ( let* ) = Result.bind
 
@@ -17,6 +18,9 @@ let rec parse acc = function
       parse { acc with options = pair :: acc.options } rest
   | "--daemon" :: v :: rest -> parse { acc with daemon = Some v } rest
   | "--runs-dir" :: v :: rest -> parse { acc with runs_dir = Some v } rest
+  | "--retries" :: "0" :: rest -> parse acc rest
+  | "--retries" :: _ ->
+      Error "--retries: a multi-console run is one attempt (0)"
   | flag :: _ -> Error (flag ^ ": not supported on a multi-console run yet")
 
 let run_fields id =
