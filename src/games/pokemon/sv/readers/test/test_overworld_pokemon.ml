@@ -14,8 +14,9 @@ let frames = fixture "overworld-pokemon"
 let shifted = fixture "overworld-pokemon.shifted"
 let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 
-(* A shift moves a blob's edge by a few pixels. *)
-let one_pokemon = (12., 12.)
+(* A shift moves a blob's edge by a few pixels; with V >= 150 the shaded lower
+   legs drop out on darker shifts so vertical bottom can move ~20 px. *)
+let one_pokemon = (18., 22.)
 
 (* Far off, which of the herd's small Pokémon reads as nearest changes with the
    shift: anywhere in the herd will do. *)
@@ -27,9 +28,9 @@ let herd_spread = (300., 45.)
 let expected =
   [
     ("herd-far", Some ((1400., 460.), herd_spread));
-    ("herd-mid", Some ((1522., 538.), one_pokemon));
-    ("girafarig-alert", Some ((1406., 544.), one_pokemon));
-    ("girafarig-by-stream", Some ((1828., 602.), one_pokemon));
+    ("herd-mid", Some ((1535., 520.), one_pokemon));
+    ("girafarig-alert", Some ((1395., 526.), one_pokemon));
+    ("girafarig-by-stream", Some ((1817., 588.), one_pokemon));
     ("small-orange-near", Some ((1537., 744.), one_pokemon));
     ("girafarig-close-pair", Some ((461., 852.), one_pokemon));
     ("girafarig-at-edge", Some ((51., 638.), one_pokemon));
