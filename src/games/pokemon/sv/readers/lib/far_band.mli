@@ -1,16 +1,7 @@
-(** Reader: the camera's yaw against a view kept from before, by the far band
-    (the picture's top 480 rows, above the horizon where the scene is far)
-    shrunk to 160x40 gray ([core.gray_pixels@1] at a twelfth) and matched
-    shifted (zero-mean normalised correlation over every shift of up to half the
-    band's width and half its height). New for the Area Zero wild battles: a
-    battle's camera opens within a few degrees of the overworld camera's yaw,
-    and a fled battle's camera keeps the battle's; a walk turns the camera back
-    onto the view it kept. No C++ counterpart: the fork's Area Zero walks follow
-    a trained object detector's landmarks.
-
-    The battle's camera sits lower than the walking one, so the match moves up
-    and down as well; its UI (the foe's name plate) and the Pokémon in the band
-    only lower the score. *)
+(** Reader: camera yaw against a kept upper-frame band (top 480 rows shrunk to
+    160x40 gray via [core.gray_pixels@1]). Built for Area Zero wild-battle
+    recovery (a fled battle keeps the battle camera's yaw, so a walk turns back
+    to the kept view) and visual stall checks. No C++ counterpart. *)
 
 val id : string
 (** Probe id (["sv.far_band"]). *)
