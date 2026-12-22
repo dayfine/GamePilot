@@ -47,6 +47,7 @@ inherited stats left free, which still finds the hit but less surely.
 |---|---|---|---|
 | Squirtle | Blastoise | low | |
 | Bulbasaur | Ivysaur | medium | the Ivysaur came by link trade; for one of your own trainer ID, pass `compatibility=low` |
+| Charmander | Charizard | medium | as Bulbasaur, by link trade |
 | Pichu | Pikachu | low | |
 | Cleffa | Clefairy | low | |
 | Igglybuff | Jigglypuff | low | |
@@ -60,6 +61,13 @@ inherited stats left free, which still finds the hit but less surely.
 | Togepi | Togetic | low | a Togetic, from the Water Labyrinth's egg |
 | Lickitung | Lickitung | medium | the in-game trade's |
 | Smoochum | Jynx | medium | the in-game trade's |
+| Magby | Magmar | medium | LeafGreen only: the Magmar comes by link trade |
+| Azurill | Marill | medium | LeafGreen only, by link trade; the Marill holds the Sea Incense, or the egg is a Marill |
+| Kabuto | Kabutops | medium | from a save that took the Dome Fossil, by link trade |
+
+A line's other stages work as `parent` too: a Charmeleon gives a Charmander, an Azumarill an
+Azurill. The other LeafGreen-only Pokémon need no egg: catch them shiny on LeafGreen and trade
+them over.
 
 "Low" is a Ditto and a Pokémon of your own trainer ID, "medium" one of another trainer's (the
 man says "fairly well").
@@ -115,10 +123,10 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `parent` | blastoise \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| ivysaur \| jigglypuff \| jynx \| lickitung \| mr-mime \| omastar \| pikachu \| togetic \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot; the egg is its baby (default blastoise, a squirtle egg) |
-| `species` | squirtle \| bulbasaur \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
+| `parent` | azumarill \| blastoise \| bulbasaur \| charizard \| charmander \| charmeleon \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| ivysaur \| jigglypuff \| jynx \| kabuto \| kabutops \| lickitung \| magmar \| marill \| mr-mime \| omastar \| pikachu \| togetic \| venusaur \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot; the egg is its baby (default blastoise, a squirtle egg) |
+| `species` | squirtle \| bulbasaur \| charmander \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum \| magby \| azurill \| kabuto | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
 | `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg: party (the default: left after the parent, taken back with it), daycare (left there before: only the parent goes in and out) or back (at the Day Care, taken back to the party with the parent) |
-| `deposit_as` | wartortle \| electabuzz \| hitmonlee \| hitmonchan \| omastar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
+| `deposit_as` | wartortle \| ivysaur \| charmeleon \| electabuzz \| hitmonlee \| hitmonchan \| omastar \| kabutops \| magmar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
 | `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |
 | `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (another species than the plan's without them: inherited stats free) |
 | `held_seed` | text | optional | the held frame's seed (hex) 02-egg-held saved on, for 03-egg-pickup |
