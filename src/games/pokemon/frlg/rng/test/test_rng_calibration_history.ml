@@ -56,18 +56,42 @@ let offsets_after rows_list =
     (held_hits, []) rows_list
   |> snd |> List.rev
 
+(* Before any held-frame hit: no held history, the held frame not yet hit,
+   so each reset also takes the held advance bump. *)
+let select_unheld h =
+  EH.select ~log:quiet h ~seed_values:window ~seed_position:target_row
+    ~advances:5 EH.Held ~previously_hit_held_frame:false ~times_not_held:0
+
 let tests =
   [
+    ( "before a held hit, a wild hit a row early still moves the seed offset"
+    >:: fun _ ->
+      (* Console B, 12-21: the log printed a new seed calibration after each
+         pond read, but the held advance bump rebuilt the calibrations from
+         the base ones, so every reset aimed at the starting offset again. *)
+      let h = select_unheld (EH.make (cal ())) in
+      let h = EH.update_wild ~log:quiet h [ st 105 9 ] in
+      assert_that (select_unheld h).calibrations.seed_offset (equal_to 1.) );
     ( "wrong-seed hits a row late move the seed offset earlier each time"
     >:: fun _ ->
       assert_that (offsets_after [ 1; 1; 1 ]) (floats [ -0.5; -0.75; -1.125 ])
     );
-    ( "wrong-seed hits alternating a row late and early settle between"
+    ( "wrong-seed hits straddling the target probe the gap half a row each way"
     >:: fun _ ->
-      let o = offsets_after [ 1; -1; 1; -1; 1; -1; 1; -1 ] in
-      let last = List.nth o 7 and before = List.nth o 6 in
-      assert_bool "within half a row" (Float.abs last <= 0.5);
-      assert_bool "settled" (Float.abs (last -. before) < 0.1) );
+      (* Console B, 12-21: the target row never came up; pond catches read a
+         row early and a row late in turn (rows 69, 71, 69, 71 around 70).
+         Averaging the two cancels to the same aim each reset; the newest
+         read alone steps the aim half a row into the gap. *)
+      let o = offsets_after [ 1; -1; 1; -1; 1; -1 ] in
+      List.iteri
+        (fun i x ->
+          if i > 0 then
+            assert_bool
+              (Printf.sprintf "reset %d moved by half a row" i)
+              (Float.abs (x -. List.nth o (i - 1)) >= 0.5))
+        o;
+      assert_bool "stays within a row of the target"
+        (List.for_all (fun x -> Float.abs x <= 1.) o) );
     ( "wrong-seed hits more than five rows off are ignored" >:: fun _ ->
       assert_that (offsets_after [ 6; -6 ]) (floats [ 0.; 0. ]) );
     ( "the seed bump cycles 0, +1, -1, +2, -2 with the uncertain attempts"
