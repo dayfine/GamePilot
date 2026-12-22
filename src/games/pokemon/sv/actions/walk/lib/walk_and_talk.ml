@@ -210,7 +210,7 @@ let play_path steps ~name ~by ~until ~wild ~stay_centred ~steer ~no_dialog =
 let then_log steps ~name line r = Result.map (fun () -> log steps ~name line) r
 
 let walk_on steps ~name ~travel ~ends_on_foot
-    ({ by; recenter; path; until; wild; stay_centred; steer; no_dialog } :
+    ({ by; recenter; path; until; wild; stay_centred; steer; no_dialog; _ } :
       Walk.t) =
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () =
