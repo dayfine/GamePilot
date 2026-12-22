@@ -152,7 +152,7 @@ let console_after setup cp log (outcome, kind) =
   let steps =
     Console_runs.after_run ~save_after_pass:setup.save_after_pass kind
   in
-  let next_frame = Option.map (frame_path setup) cp.next_id in
+  let next_frame = Option.map (frame_path setup) cp.next_from_end in
   match Console_session.after ~log ~next_frame steps with
   | Ok () -> outcome
   | Error reason -> Failed { at = "save"; reason; repeats = true }

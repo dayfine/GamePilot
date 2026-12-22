@@ -16,6 +16,11 @@ val keep_frames :
     declared start: only then is a frame read at the start kept as the start's.
 *)
 
+val next_starts_at_end : end_at:Pose.grid option -> Pose.t option -> bool
+(** Whether the frame at this checkpoint's end can be kept as the start of the
+    next one (its [start]): not when its plan declares another end, nor for a
+    start anywhere, which looks different from each save. *)
+
 val position :
   carried:Pose.observed option ->
   proven:bool ->
