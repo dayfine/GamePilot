@@ -12,8 +12,12 @@ module MS = Frlg_rng.Rng_miss_search
 
 let st seed advance = Frlg_rng.Rng_state.of_seed ~seed ~advance Any
 
-let pair held pickup : Frlg_rng.Egg_miss_search.hit =
-  let held = st 0x10 held and pickup = st 0x10 pickup in
+let pair ?(rng_method = Frlg_rng.Rng_state.Any) held pickup :
+    Frlg_rng.Egg_miss_search.hit =
+  let held = st 0x10 held in
+  let pickup =
+    Frlg_rng.Rng_state.of_seed ~seed:0x10 ~advance:pickup rng_method
+  in
   {
     held;
     pickup;
@@ -77,6 +81,19 @@ let bool = equal_to ~printer:string_of_bool
 let one_pair = lazy (refine R.held_options (search a a))
 let two_pairs = lazy (refine R.held_options (search a b))
 let no_candies = lazy (refine ~max_rare_candies:0 R.held_options (search a b))
+
+(* Level 5 fits by Method 1 and level 6 by Method 4, on the same frames. *)
+let two_methods =
+  let m1 = pair ~rng_method:Method1 100 3000 in
+  let m4 = pair ~rng_method:Method4 100 3000 in
+  let search =
+    {
+      R.pairs = (fun o -> if o.level <= 5 then [ m1; b ] else [ m4 ]);
+      indistinguishable = (fun _ -> false);
+    }
+  in
+  lazy (refine R.held_options search)
+
 let failed = lazy (refine ~ok:false R.held_options (search a b))
 
 let tests =
@@ -93,6 +110,8 @@ let tests =
       assert_that (advances (Lazy.force two_pairs).result) (ints [ 100 ]) );
     ( "two pairs: nothing left uncertain" >:: fun _ ->
       assert_that (Lazy.force two_pairs).result.uncertain.attempts is_empty );
+    ( "the same frames by another method are another egg: no hit" >:: fun _ ->
+      assert_that (advances (Lazy.force two_methods).result) (ints []) );
     ( "the pickup options keep the pickup side" >:: fun _ ->
       let r = refine R.pickup_options (search a b) in
       assert_that (advances r.result) (ints [ 3000 ]) );
