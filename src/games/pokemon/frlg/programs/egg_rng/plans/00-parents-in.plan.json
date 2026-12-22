@@ -57,7 +57,7 @@
             }
           ]
         },
-        "why": "The shiny parent from its living-dex slot (egg_role parent: --options parent renames it and looks its slot up): the pass records it borrowed in the party (Living_dex_lending), then at the Day Care once left."
+        "why": "The parent from its living-dex slot, or the one --options parent_slot names (egg_role parent: --options parent renames it and looks its slot up). The pass records one from its living-dex slot borrowed in the party (Living_dex_lending), then at the Day Care once left."
       },
       {
         "id": "to_door",

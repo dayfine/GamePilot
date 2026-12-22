@@ -13,7 +13,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 ## Before you start
 
 Stand outside the Four Island Center with the Day Care empty and the parent in its living-dex
-slot. `00-ditto-out` takes the shiny Ditto from its slot once, before the first egg; it then stays
+slot, or in the box slot `--options parent_slot=BOX/POS` names. `00-ditto-out` takes the shiny Ditto from its slot once, before the first egg; it then stays
 in the party. `00-parents-in` takes the parent from the PC and leaves both with the Day Care lady; a Ditto and one of your Pokémon make an egg of the other's
 species. Have the Bicycle registered on Select, two free party slots, and your options on **Mono** sound
 and **Help** button mode. On the Switch, pass `--console ID` so the console's calibration applies.
@@ -127,7 +127,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `parent` | azumarill \| blastoise \| bulbasaur \| charizard \| charmander \| charmeleon \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| ivysaur \| jigglypuff \| jynx \| kabuto \| kabutops \| lickitung \| magmar \| marill \| mr-mime \| omastar \| pikachu \| togetic \| venusaur \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot; the egg is its baby (default blastoise, a squirtle egg) |
+| `parent` | azumarill \| blastoise \| bulbasaur \| charizard \| charmander \| charmeleon \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| ivysaur \| jigglypuff \| jynx \| kabuto \| kabutops \| lickitung \| magmar \| marill \| mr-mime \| omastar \| pikachu \| togetic \| venusaur \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot or the parent_slot named; the egg is its baby (default blastoise, a squirtle egg) |
 | `species` | squirtle \| bulbasaur \| charmander \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum \| magby \| azurill \| kabuto | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
 | `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg: party (the default: left after the parent, taken back with it), daycare (left there before: only the parent goes in and out) or back (at the Day Care, taken back to the party with the parent) |
 | `deposit_as` | wartortle \| ivysaur \| charmeleon \| electabuzz \| hitmonlee \| hitmonchan \| omastar \| kabutops \| magmar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
@@ -168,7 +168,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to Box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 5199416db1e2 -->
+<!-- plans: ca60cfa3dac0 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
