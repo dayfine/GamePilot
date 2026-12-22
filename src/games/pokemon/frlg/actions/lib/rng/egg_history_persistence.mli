@@ -34,7 +34,8 @@ val load :
   initial:Frlg_rng.Rng_timings.calibrations ->
   Frlg_rng.Egg_calibration_histories.t option
 (** That side's saved histories, [initial] the plan's calibrations, logged when
-    found; [None] with no place or nothing saved. *)
+    found; the plan's offsets stay when no saved hit stands behind the saved
+    ones. [None] with no place or nothing saved. *)
 
 val save :
   log:(string -> unit) ->
