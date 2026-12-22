@@ -118,8 +118,8 @@ let center_cfg =
     panic_deg = 30.;
     deadband_deg = 3.;
     step_deg = 5.;
-    tap_ema = 0.35;
-    tap_ms = 80;
+    tap_ema = 0.45;
+    tap_ms = 50;
   }
 
 let empty_center = { ema = 0.; init = false }
