@@ -12,7 +12,8 @@ type t = {
   target : Store.target;
 }
 
-let make (p : Rng_miss_calibration.persistence) (egg : Frlg_rng.Egg_target.t) =
+let make (p : Rng_miss_calibration.persistence) ~compatibility
+    (egg : Frlg_rng.Egg_target.t) =
   let { Frlg_rng.Egg_target.held; pickup; _ } = egg in
   {
     path = p.path;
@@ -22,6 +23,7 @@ let make (p : Rng_miss_calibration.persistence) (egg : Frlg_rng.Egg_target.t) =
       {
         held = { seed = held.seed; advance = held.advance };
         pickup = { seed = pickup.seed; advance = pickup.advance };
+        compatibility;
       };
   }
 

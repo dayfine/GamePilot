@@ -48,13 +48,6 @@ val candied_stage : string -> (string * int) option
 val deposit_as_declared : Run_options.declared
 (** The [deposit_as] option: optional, a stage {!candied_stage} knows. *)
 
-val compatibility_of_name :
-  string -> (Frlg_rng.Egg_search.compatibility, string) result
-(** ["low"], ["medium"] or ["high"]; [Error] for another word. *)
-
-val compatibility_name : Frlg_rng.Egg_search.compatibility -> string
-(** The inverse of {!compatibility_of_name}. *)
-
 val describe : t -> string
 (** ["pichu (pikachu + ditto, low)"], with the note after a semicolon when there
     is one. *)

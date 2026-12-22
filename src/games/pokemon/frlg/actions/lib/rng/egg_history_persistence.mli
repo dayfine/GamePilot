@@ -19,8 +19,13 @@ type t = {
 }
 (** One run's place in the file. *)
 
-val make : Rng_miss_calibration.persistence -> Frlg_rng.Egg_target.t -> t
-(** The run's console's place for the egg aimed at. *)
+val make :
+  Rng_miss_calibration.persistence ->
+  compatibility:Frlg_rng.Egg_search.compatibility ->
+  Frlg_rng.Egg_target.t ->
+  t
+(** The run's console's place for the egg aimed at, from parents of that
+    compatibility. *)
 
 val load :
   log:(string -> unit) ->

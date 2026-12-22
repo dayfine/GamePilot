@@ -76,7 +76,7 @@ let ordered ~options (p : S.parents) =
 
 let compatibility ~options (picked : Egg_targets.t option) plan =
   match (Run_options.find options "compatibility", picked) with
-  | Some name, _ -> Egg_targets.compatibility_of_name name
+  | Some name, _ -> S.compatibility_of_name name
   | None, Some t -> Ok t.compatibility
   | None, None -> Ok plan
 
@@ -130,7 +130,7 @@ let apply ~options ~where args (plan : choice) =
 let plan_compatibility ~where args =
   let* name = J.string_opt ~where "compatibility" args in
   Result.map_error (( ^ ) where)
-    (Egg_targets.compatibility_of_name (Option.value ~default:"low" name))
+    (S.compatibility_of_name (Option.value ~default:"low" name))
 
 let decode ~options ~where args ~held_advances ~held_seed =
   let* species = J.string_opt ~where "egg_species" args in

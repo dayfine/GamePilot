@@ -145,23 +145,10 @@ let deposit_as_declared : Run_options.declared =
        parent nor species, wartortle as the plans)";
   }
 
-let compatibility_of_name = function
-  | "low" -> Ok S.Low
-  | "medium" -> Ok S.Medium
-  | "high" -> Ok S.High
-  | other ->
-      Error
-        (Printf.sprintf "compatibility is %s, not low, medium or high" other)
-
-let compatibility_name : S.compatibility -> string = function
-  | Low -> "low"
-  | Medium -> "medium"
-  | High -> "high"
-
 let describe t =
   let names = Printf.sprintf "%s + ditto, %s" t.parent in
   let base =
     Printf.sprintf "%s (%s)" t.species
-      (names (compatibility_name t.compatibility))
+      (names (S.compatibility_name t.compatibility))
   in
   if t.note = "" then base else base ^ "; " ^ t.note
