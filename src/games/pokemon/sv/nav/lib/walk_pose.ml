@@ -17,6 +17,10 @@ let look_ahead = 3.
 
 (* A stick this small does not move the player. *)
 let still = 0.2
+
+(* Cap lateral distance from the path so running against a blocked slope does
+   not wind up unbounded off-line drift. *)
+let max_off_line = 3.
 let on_path path = { x = 0.; y = 0.; camera = 0.; heading = 0.; path }
 let at t = (t.x, t.y)
 let heading t = t.heading
@@ -26,6 +30,14 @@ let on_plane t ~ahead ~side =
   let c = cos (radians t.heading) and s = sin (radians t.heading) in
   (t.x +. (ahead *. c) -. (side *. s), t.y +. (ahead *. s) +. (side *. c))
 
+let clamp_to_path path (x, y) =
+  let pl = Path.place path (x, y) in
+  if Float.abs pl.across <= max_off_line then (x, y)
+  else
+    let excess = pl.across -. Float.copy_sign max_off_line pl.across in
+    let h = radians pl.heading in
+    (x +. (excess *. sin h), y -. (excess *. cos h))
+
 let moved ?(camera_turn = 0.) ?(stick = (0., 1.)) t ~dt_ms ~deg =
   let camera = t.camera +. camera_turn and sx, sy = stick in
   let tilt = Float.min 1. (Float.hypot sx sy) in
@@ -34,13 +46,10 @@ let moved ?(camera_turn = 0.) ?(stick = (0., 1.)) t ~dt_ms ~deg =
   else
     let a = radians (t.camera +. (camera_turn /. 2.) +. stick_deg +. deg)
     and s = tilt *. dt_ms /. ms_per_s in
-    {
-      t with
-      x = t.x +. (cos a *. s);
-      y = t.y +. (sin a *. s);
-      camera;
-      heading = camera +. stick_deg;
-    }
+    let x, y =
+      clamp_to_path t.path (t.x +. (cos a *. s), t.y +. (sin a *. s))
+    in
+    { t with x; y; camera; heading = camera +. stick_deg }
 
 let toward t p = Path.wrap (Path.bearing (t.x, t.y) p -. t.heading)
 
