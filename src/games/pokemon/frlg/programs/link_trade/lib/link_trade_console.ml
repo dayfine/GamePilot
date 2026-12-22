@@ -93,6 +93,7 @@ let checkpoint_options setup slot console_id :
     grind_cap = None;
     gait = Walking;
     end_check_only = false;
+    open_stage = (fun _ -> Ok None);
     program_options = Run_options.none;
     default_frame_model = "switch";
     rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
