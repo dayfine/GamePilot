@@ -1,0 +1,510 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "2026-12-22 4-arrow PoC route grounded on area-zero-station-1-to-2-scaled.plane.json + 99.56 SIFT pins + Console A ramp/lawn pins",
+    "notes": "4-arrow route from Station 1 panel to Station 2 cutscene. Every outdoor walk uses pure sticks + universal 1.0 s ground optical-flow stall hard-fail + SIFT keyframe_steer (zero follow/Flee_reaim crashes).",
+    "compiled_upto_arrow": 4
+  },
+  "checkpoint": {
+    "id": "20.06-area-zero-station-1-to-station-2",
+    "title": "Area Zero: Research Station 1 to Research Station 2 cutscene",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld inside Research Station 1, before the lock's panel.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward from the panel through the door behind (3.2 s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              -1.0,
+              0.0,
+              0.0,
+              3200
+            ]
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "The door's loading screen takes about 6 s: L once then a 9 s wait before ensure_overworld.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "ensure_overworld",
+        "why": "The overworld outside Research Station 1 once the door's fade is over.",
+        "args": {}
+      },
+      {
+        "id": "tree_right_of_middle",
+        "kind": "align_camera",
+        "why": "Align the lone tree's trunk right of screen middle (tolerance_px=80 avoids 40 ms tap ping-pong).",
+        "args": {
+          "template": "area-zero-station-1-lone-tree.png",
+          "area": {
+            "x": 700,
+            "y": 0,
+            "w": 1220,
+            "h": 560
+          },
+          "target_x": 1245,
+          "tolerance_px": 80,
+          "match": "ncc",
+          "min_score": 0.3
+        }
+      },
+      {
+        "id": "pitch_low",
+        "kind": "walk",
+        "why": "Standing: camera to its top, then down 580 ms, so the horizon sits in the top fifth and the ground ahead fills the view.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0,
+              1500
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              -1.0,
+              580
+            ]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true
+        }
+      },
+      {
+        "id": "arrow1_to_terrace",
+        "kind": "walk",
+        "why": "Arrow 1 (3.8 s): straight from Station 1 door onto terrace-lawn, SIFT-steered by area-zero-steer-door-lawn.png (heading_deg=[-5,-5] from 2026-12-22 straight-L-stick drive).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              3800
+            ]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "keyframe_steer": {
+            "waypoints": [
+              {
+                "image": "area-zero-steer-door-lawn.png",
+                "min_inliers": 25,
+                "scale": [
+                  0.75,
+                  1.3
+                ],
+                "from_ms": 400,
+                "until_ms": 3500,
+                "heading_deg": [
+                  -5,
+                  -5
+                ],
+                "tolerance_deg": 4
+              }
+            ],
+            "reaim": true
+          }
+        }
+      },
+      {
+        "id": "arrow2_past_slab",
+        "kind": "walk",
+        "why": "Arrow 2 (19.8 s): smooth counterclockwise arc across terrace-lawn and past the slanted rock slab (2026-12-22 straight-L-stick drive: L 380ms + 6.65s + L 360ms + 12.4s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              380
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              6650
+            ],
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              360
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              12410
+            ]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "keyframe_steer": {
+            "waypoints": [
+              {
+                "image": "area-zero-steer-terrace-lawn.png",
+                "min_inliers": 30,
+                "scale": [
+                  0.75,
+                  1.25
+                ],
+                "from_ms": 600,
+                "until_ms": 6800,
+                "heading_deg": [
+                  1,
+                  1
+                ],
+                "tolerance_deg": 4
+              },
+              {
+                "image": "area-zero-steer-slab.png",
+                "min_inliers": 25,
+                "scale": [
+                  0.6,
+                  1.2
+                ],
+                "from_ms": 7800,
+                "until_ms": 19400,
+                "heading_deg": [
+                  14,
+                  14
+                ],
+                "tolerance_deg": 4
+              }
+            ],
+            "reaim": true
+          }
+        }
+      },
+      {
+        "id": "arrow3_to_rock_spot",
+        "kind": "walk",
+        "why": "Arrow 3 (13.2 s): gentle left arc past big tree onto the inland green lawn (2026-12-22 straight-L-stick drive: L 115ms + 5.9s + L 220ms + 7.0s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              115
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              5885
+            ],
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              220
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              6980
+            ]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "keyframe_steer": {
+            "waypoints": [
+              {
+                "image": "area-zero-straight-mid-meadow.png",
+                "min_inliers": 20,
+                "scale": [
+                  0.7,
+                  1.3
+                ],
+                "from_ms": 400,
+                "until_ms": 5800,
+                "heading_deg": [
+                  0,
+                  0
+                ],
+                "tolerance_deg": 4
+              },
+              {
+                "image": "area-zero-w3-ramp-top.png",
+                "min_inliers": 20,
+                "scale": [
+                  0.6,
+                  1.4
+                ],
+                "from_ms": 6600,
+                "until_ms": 13000,
+                "heading_deg": [
+                  -4,
+                  -4
+                ],
+                "tolerance_deg": 4
+              }
+            ],
+            "reaim": true
+          }
+        }
+      },
+      {
+        "id": "arrow4a_past_path_tree",
+        "kind": "walk",
+        "why": "Arrow 4a (14.5 s): across the wide inland green lawn to the top of the pale dirt ramp (2026-12-22 straight-L-stick drive: L 85ms + 14.4s).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              85
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              14415
+            ]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "keyframe_steer": {
+            "waypoints": [
+              {
+                "image": "area-zero-w3-ramp-top.png",
+                "min_inliers": 18,
+                "scale": [
+                  0.45,
+                  1.3
+                ],
+                "from_ms": 400,
+                "until_ms": 5500,
+                "heading_deg": [
+                  -3,
+                  -3
+                ],
+                "tolerance_deg": 4
+              },
+              {
+                "image": "area-zero-steer-arrow4-bend.png",
+                "min_inliers": 20,
+                "scale": [
+                  0.8,
+                  1.65
+                ],
+                "from_ms": 7500,
+                "until_ms": 14000,
+                "heading_deg": [
+                  -6,
+                  -6
+                ],
+                "tolerance_deg": 4
+              }
+            ],
+            "reaim": true
+          }
+        }
+      },
+      {
+        "id": "arrow4b_down_dirt_ramp",
+        "kind": "walk",
+        "why": "Arrow 4b (13.3 s): straight down the wide middle of the pale dirt ramp, SIFT-steered by area-zero-straight-dirt-ramp.png (heading_deg=[0,0] from 2026-12-22 straight-L-stick drive).",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              90
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              13210
+            ]
+          ],
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "dodge_pokemon": true,
+          "keyframe_steer": {
+            "waypoints": [
+              {
+                "image": "area-zero-straight-dirt-ramp.png",
+                "min_inliers": 20,
+                "scale": [
+                  0.65,
+                  1.45
+                ],
+                "from_ms": 1500,
+                "until_ms": 12000,
+                "heading_deg": [
+                  0,
+                  0
+                ],
+                "tolerance_deg": 4
+              }
+            ],
+            "reaim": true
+          }
+        }
+      },
+      {
+        "id": "station_2_scene",
+        "kind": "walk",
+        "why": "Arrow 4c (24.0 s + dialog_race): bear 170 ms left off the dirt ramp onto Research Station 2's three white huts, SIFT-steered by area-zero-steer-arrow4-huts.png until the arrival cutscene dialog triggers.",
+        "args": {
+          "by": "on_foot",
+          "timed_sticks": [
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              170
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              9430
+            ],
+            [
+              0.0,
+              1.0,
+              -1.0,
+              0.0,
+              140
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0,
+              14260
+            ]
+          ],
+          "wild": "flee_and_go",
+          "dodge_pokemon": true,
+          "keyframe_steer": {
+            "waypoints": [
+              {
+                "image": "area-zero-steer-arrow4-huts.png",
+                "min_inliers": 18,
+                "scale": [
+                  0.6,
+                  1.5
+                ],
+                "from_ms": 500,
+                "until_ms": 9200,
+                "heading_deg": [
+                  4,
+                  4
+                ],
+                "tolerance_deg": 4
+              },
+              {
+                "image": "area-zero-steer-arrow4-huts.png",
+                "min_inliers": 18,
+                "scale": [
+                  0.55,
+                  1.3
+                ],
+                "from_ms": 10000,
+                "until_ms": 20000,
+                "heading_deg": [
+                  -6,
+                  -6
+                ],
+                "tolerance_deg": 4,
+                "hold_until_next": true
+              }
+            ],
+            "reaim": true
+          },
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [
+            0.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "id": "station_2_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 600,
+        "why": "Paradox double battle outside Research Station 2 (Scream Tail in Scarlet, Iron Bundle in Violet) fought beside Nemona.",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "id": "scene_over",
+        "kind": "mash_until_overworld",
+        "why": "Clear Research Station 2's post-battle cutscene back to the overworld facing Station 2's door.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
