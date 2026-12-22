@@ -133,13 +133,13 @@ let decoding =
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "frame_model": "mgba"}|})
       "ekans at route_10, ids 1/2, x.json + 0 (mgba), advances 900..4000, \
-       in-game 0: 1 ekans, 1 encounters, 5 poke-ball";
+       in-game 0: 1 ekans, 1 encounters, 99 poke-ball";
     case "an ingame_offset"
       (decode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "ingame_offset": -1, "frame_model": "mgba"}|})
       "ekans at route_10, ids 1/2, x.json + 0 (mgba), advances 900..4000, \
-       in-game -1: 1 ekans, 1 encounters, 5 poke-ball";
+       in-game -1: 1 ekans, 1 encounters, 99 poke-ball";
     case "an ingame_offset out of range"
       (decode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
