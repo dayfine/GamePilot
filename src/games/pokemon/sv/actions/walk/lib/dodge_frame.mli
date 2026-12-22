@@ -20,6 +20,9 @@ type seen = {
   keyframe : Sv_rules.Keyframe_gate.hit list option;
       (** The key-frame probe's fits, one per reference, when the walk has a
           ["keyframe"] end. *)
+  corridor : Sv_readers.Corridor_surface.reading option;
+      (** Corridor floor coverage across left, centre and right sectors, when
+          the walk reads it. *)
 }
 (** What a frame of the race shows. *)
 
@@ -38,6 +41,8 @@ type state = {
   steered : bool;  (** whether [tap] is a key-frame steering tap *)
   steered_on : Sv_rules.Keyframe_gate.hit list option;
       (** the key-frame reading the last steering tap answered *)
+  centre : Corridor_edges.centre_state;
+      (** smoothed corridor floor balance and camera yaw budget *)
 }
 (** A wide-gap walk between batches. *)
 
@@ -76,6 +81,8 @@ type watch = {
     (Sv_rules.Keyframe_steer.correction * Sv_rules.Keyframe_gate.hit list)
     option;
       (** the steering tap's reading, when [tap] is one *)
+  mutable centre : Corridor_edges.centre_state;
+      (** updated corridor centring state across the batch's frames *)
 }
 (** What a batch's frames add up to: the walk's place off its line, the turn and
     tap the last frame asked for (toward the followed landmark, or back onto the

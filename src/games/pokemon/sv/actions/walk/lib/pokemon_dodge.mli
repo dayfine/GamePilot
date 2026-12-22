@@ -49,6 +49,9 @@ val seen : t -> pokemon list -> t
 (** The walk after a frame's Pokémon: a turn away from one on the path is
     remembered, to be held for a second after the last frame that asked it. *)
 
+val avoiding : t -> bool
+(** Whether at least one confirmed wild Pokémon track is active. *)
+
 val turn : t -> pokemon list -> float
 (** The turn to hold now: the one nearest the way back to the line whose path
     keeps outside every Pokémon's contact and margin ({!safety}) for the next 2
