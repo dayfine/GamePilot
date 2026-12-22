@@ -19,13 +19,18 @@ let traded species parent =
   { species; parent; compatibility = Medium; note = "the in-game trade's" }
 
 (* As [traded], for a parent that came over the link cable. *)
-let link_traded species parent =
-  { species; parent; compatibility = Medium; note = "a link trade's" }
+let link_traded ?also species parent =
+  let trade = "a link trade's" in
+  let note =
+    match also with None -> trade | Some more -> trade ^ "; " ^ more
+  in
+  { species; parent; compatibility = Medium; note }
 
 let all =
   [
     own "squirtle" "blastoise" "";
     link_traded "bulbasaur" "ivysaur";
+    link_traded "charmander" "charizard";
     own "pichu" "pikachu" "";
     own "cleffa" "clefairy" "";
     own "igglybuff" "jigglypuff" "";
@@ -39,6 +44,10 @@ let all =
     own "togepi" "togetic" "a Togetic, from the Water Labyrinth's egg";
     traded "lickitung" "lickitung";
     traded "smoochum" "jynx";
+    link_traded "magby" "magmar";
+    link_traded "azurill" "marill"
+      ~also:"Marill holds the Sea Incense, or the egg is a Marill";
+    link_traded "kabuto" "kabutops";
   ]
 
 let ids = List.map (fun t -> t.species) all
@@ -55,9 +64,18 @@ let species_declared : Run_options.declared =
 
 let find species = List.find_opt (fun t -> t.species = species) all
 
-(* A second parent the egg's row does not name: Tyrogue from Hitmonlee as
-   from Hitmonchan. *)
-let other_parents = [ ("hitmonlee", "tyrogue") ]
+(* The parents an egg's row does not name: Tyrogue from Hitmonlee as from
+   Hitmonchan, and the other stages of a line that comes by link trade. *)
+let other_parents =
+  [
+    ("hitmonlee", "tyrogue");
+    ("bulbasaur", "bulbasaur");
+    ("venusaur", "bulbasaur");
+    ("charmander", "charmander");
+    ("charmeleon", "charmander");
+    ("azumarill", "azurill");
+    ("kabuto", "kabuto");
+  ]
 
 let of_parent parent =
   match List.find_opt (fun t -> t.parent = parent) all with
@@ -95,18 +113,23 @@ let ditto_declared : Run_options.declared =
 (* Level evolutions an egg is candied into when its own slot is filled (pret
    pokefirered src/data/pokemon/evolution.h): the stage, the egg it comes
    from and the level. *)
-let squirtle_level = 16
+let starter_level = 16
 let elekid_level = 30
 let tyrogue_level = 20
-let omanyte_level = 40
+let fossil_level = 40
+let magby_level = 30
 
 let candied_stages =
   [
-    ("wartortle", ("squirtle", squirtle_level));
+    ("wartortle", ("squirtle", starter_level));
+    ("ivysaur", ("bulbasaur", starter_level));
+    ("charmeleon", ("charmander", starter_level));
     ("electabuzz", ("elekid", elekid_level));
     ("hitmonlee", ("tyrogue", tyrogue_level));
     ("hitmonchan", ("tyrogue", tyrogue_level));
-    ("omastar", ("omanyte", omanyte_level));
+    ("omastar", ("omanyte", fossil_level));
+    ("kabutops", ("kabuto", fossil_level));
+    ("magmar", ("magby", magby_level));
   ]
 
 let candied_stage stage = List.assoc_opt stage candied_stages
