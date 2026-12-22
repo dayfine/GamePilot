@@ -31,7 +31,7 @@ let persistence ?path ?saved_entry () =
   Rng_miss_calibration.persistence ?path ?saved_entry ~console_id:"console-b"
     ~press_sequence:Wild ~now_s:0.0 ()
 
-let place = P.make (persistence ()) egg
+let place = P.make (persistence ()) ~compatibility:Low egg
 
 let saved_place =
   let target = place.target in
@@ -39,7 +39,9 @@ let saved_place =
     Frlg_rng.Egg_calibration_store.with_side [] target Held
       (Frlg_rng.Egg_calibration_store.side_of held_hist Held)
   in
-  P.make (persistence ~saved_entry:{ C.empty_entry with egg_histories } ()) egg
+  P.make
+    (persistence ~saved_entry:{ C.empty_entry with egg_histories } ())
+    ~compatibility:Low egg
 
 let load ?(log = ignore) t f = P.load ~log t f ~initial:c0
 
@@ -48,14 +50,16 @@ let saved_and_loaded ctxt =
   let path, oc = bracket_tmpfile ~prefix:"gp_egg_hist_" ~suffix:".json" ctxt in
   close_out oc;
   Sys.remove path;
-  let t = P.make (persistence ~path ()) egg in
+  let t = P.make (persistence ~path ()) ~compatibility:Low egg in
   P.save ~log:(fun e -> assert_failure e) (Some t) Held held_hist;
   let saved_entry =
     match C.load ~path () with
     | Ok store -> C.find store ~console_id:"console-b"
     | Error e -> assert_failure e
   in
-  load (Some (P.make (persistence ~path ?saved_entry ()) egg)) Held
+  load
+    (Some (P.make (persistence ~path ?saved_entry ()) ~compatibility:Low egg))
+    Held
 
 let tests =
   [
@@ -71,6 +75,10 @@ let tests =
       assert_bool "none" (load (Some place) Held = None) );
     ( "a saved side loads as it was saved" >:: fun _ ->
       assert_bool "restored" (load (Some saved_place) Held = Some held_hist) );
+    ( "a side saved at another compatibility loads nothing" >:: fun _ ->
+      let target = { saved_place.target with compatibility = Medium } in
+      assert_bool "none" (load (Some { saved_place with target }) Held = None)
+    );
     ( "the other side, not saved, loads nothing" >:: fun _ ->
       assert_bool "none" (load (Some saved_place) Pickup = None) );
     ( "a loaded side is logged" >:: fun _ ->

@@ -20,7 +20,9 @@ let c1 : H.calibrations =
   { seed_offset = 2.; csf_offset = 0.5; ingame_offset = -3. }
 
 let st seed advance : H.state = { seed; advance }
-let target : S.target = { held = st 0x1234 1000; pickup = st 0xbeef 2500 }
+
+let target : S.target =
+  { held = st 0x1234 1000; pickup = st 0xbeef 2500; compatibility = Low }
 
 (* A held side after some attempts: a hit, a wild seed, an uncertain one. *)
 let held_hist : EH.t =
@@ -64,6 +66,10 @@ let target_tests =
       assert_bool "found" (S.find one_target target Held = Some held_side) );
     ( "a saved side is not found on the other frame" >:: fun _ ->
       assert_bool "not found" (S.find one_target target Pickup = None) );
+    ( "a side saved at one compatibility is not found at another" >:: fun _ ->
+      assert_bool "not found"
+        (S.find one_target { target with compatibility = Medium } Held = None)
+    );
     ( "both sides of one target share one record" >:: fun _ ->
       assert_equal ~printer:string_of_int 1 (List.length both_sides) );
     ( "at most max_targets targets are kept" >:: fun _ ->
@@ -91,8 +97,18 @@ let console_b store =
   | Some e -> e
   | None -> assert_failure "console-b missing"
 
+(* [one_target] as an older build wrote it, with no compatibility. *)
+let without_compatibility =
+  match S.to_json one_target with
+  | `List [ `Assoc fields ] ->
+      `List [ `Assoc (List.remove_assoc "compatibility" fields) ]
+  | _ -> assert_failure "one_target is not one record"
+
 let json_tests =
   [
+    ( "a record with no compatibility is left out" >:: fun _ ->
+      assert_bool "left out" (S.of_json ~where:"e" without_compatibility = Ok [])
+    );
     ( "the store round-trips through JSON" >:: fun _ ->
       assert_bool "round trip"
         (S.of_json ~where:"e" (S.to_json one_target) = Ok one_target) );

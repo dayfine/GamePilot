@@ -14,7 +14,11 @@ type side = {
   history : H.t;
 }
 
-type target = { held : H.state; pickup : H.state }
+type target = {
+  held : H.state;
+  pickup : H.state;
+  compatibility : Egg_search.compatibility;
+}
 
 type saved = {
   target : target;
@@ -114,7 +118,10 @@ let saved_json s =
   in
   `Assoc
     ([
-       ("held", state_json s.target.held); ("pickup", state_json s.target.pickup);
+       ("held", state_json s.target.held);
+       ("pickup", state_json s.target.pickup);
+       ( "compatibility",
+         `String (Egg_search.compatibility_name s.target.compatibility) );
      ]
     @ side "held_side" s.held_side
     @ side "pickup_side" s.pickup_side)
@@ -176,12 +183,25 @@ let frame_of ~where name fields =
   let* o = J.as_object (where ^ name) o in
   state_of ~where:(where ^ name ^ ".") o
 
-let saved_of ~where fields =
+let saved_at ~where fields compatibility =
   let* held = frame_of ~where "held" fields in
   let* pickup = frame_of ~where "pickup" fields in
   let* held_side = side_opt ~where "held_side" fields in
   let* pickup_side = side_opt ~where "pickup_side" fields in
-  Ok { target = { held; pickup }; held_side; pickup_side }
+  Ok { target = { held; pickup; compatibility }; held_side; pickup_side }
+
+(* None for a record from before the compatibility was kept: its hits may have
+   been read at another one. *)
+let saved_of ~where fields =
+  let* name = J.string_opt ~where "compatibility" fields in
+  J.map_option
+    (fun name ->
+      let* compatibility =
+        Egg_search.compatibility_of_name name
+        |> Result.map_error (fun e -> where ^ "compatibility: " ^ e)
+      in
+      saved_at ~where fields compatibility)
+    name
 
 let item_of ~where i item =
   let item_where = Printf.sprintf "%s[%d]" where i in
@@ -189,5 +209,6 @@ let item_of ~where i item =
   saved_of ~where:(item_where ^ ".") o
 
 let of_json ~where = function
-  | `List items -> J.mapi_list (item_of ~where) items
+  | `List items ->
+      J.mapi_list (item_of ~where) items |> Result.map (List.filter_map Fun.id)
   | _ -> J.error "%s must be a JSON array." where

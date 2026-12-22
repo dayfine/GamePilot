@@ -263,7 +263,11 @@ let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
     | Error e -> Menu_input.fail "egg_rng_no_target" e
   in
   let history =
-    Option.map (fun p -> Egg_history_persistence.make p target.egg) persistence
+    Option.map
+      (fun p ->
+        Egg_history_persistence.make p ~compatibility:plan.compatibility
+          target.egg)
+      persistence
   in
   let steps =
     Egg_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode ?history
