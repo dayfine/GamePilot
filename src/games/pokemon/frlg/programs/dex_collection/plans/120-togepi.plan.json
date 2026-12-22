@@ -1,0 +1,182 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "120-togepi",
+    "title": "From anywhere outdoors in Kanto: the Water Labyrinth gentleman's Togepi egg over the Seagallop, hatched on Four Island's Day Care lap and stored in Box 4, saved outside Four Island's Pokemon Center",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "togepi",
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "togepi",
+        "fragment": "seagallop_to_sevii",
+        "args": {
+          "island": "FiveIsland",
+          "harbor": "five_island_harbor_sailor"
+        }
+      },
+      {
+        "id": "togepi",
+        "fragment": "five_island_to_lost_cave"
+      },
+      {
+        "id": "to_gentleman",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "five_island_water_labyrinth_gentleman"
+          }
+        },
+        "why": "Surf north into the Water Labyrinth and land below the gentleman (14, 12), facing him."
+      },
+      {
+        "id": "claim",
+        "kind": "game_action",
+        "action": "talk_check",
+        "args": {
+          "expect": ["You travel all over the place,"]
+        },
+        "why": "His first page (FiveIsland_WaterLabyrinth_Text_LetMeTakeLookAtMons) opens every first talk; the settle presses through his look at the lead and, at friendship 255, giveegg's fanfare. No timing and no reset: a plain egg (user 2026-12-20). A lead short of 255 gets no egg, and the hatch below fails as daycare_no_egg."
+      },
+      {
+        "id": "fly_four_island",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FourIsland"
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Fly to Four Island, where the Day Care's lap hatches eggs."
+      },
+      {
+        "id": "to_daycare_man",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "four_island_daycare_man"
+          }
+        },
+        "why": "Below the Day Care man (16, 13), facing him: where the hatch lap starts."
+      },
+      {
+        "id": "hatch",
+        "time_limit_s": 1800,
+        "kind": "game_action",
+        "action": "daycare_hatch_egg",
+        "args": {},
+        "why": "Ride the Day Care lap on the bike until the egg hatches (Togepi: 10 egg cycles, about 2560 steps), then back below the man; the party read after has one egg fewer."
+      },
+      {
+        "id": "to_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "four_island_center_outside"
+          }
+        },
+        "why": "To the Center's door."
+      },
+      {
+        "id": "enter",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [
+            [7, 4]
+          ],
+          "facing": "north"
+        },
+        "why": "Into the Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "To the PC."
+      },
+      {
+        "id": "deposit",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": ["togepi"],
+          "to": {
+            "box": 4
+          }
+        },
+        "why": "Not shiny, so not its living-dex slot: Box 4's first empty slot, kept as a parent for a bred shiny."
+      },
+      {
+        "id": "to_door",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            }
+          ]
+        },
+        "why": "From the PC to the door mat."
+      },
+      {
+        "id": "out",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Outdoors, where the pass saves."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "A plain, non-shiny Togepi, the parent for a later Day Care egg RNG. Needs the Rainbow Pass, Fly (--options fly_slot=N), Surf, the Bicycle on SELECT, a free party slot and the lead at friendship 255; no egg waiting at the Day Care (the man would stand on the lap's start)."
+  }
+}

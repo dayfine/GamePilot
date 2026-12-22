@@ -17,6 +17,11 @@ type policy_catch_steps = {
       (** Hook invoked on a visual [Not_shiny] miss with the current [party]
           count (for example, fast throw-only catch + Summary miss calibration
           without saving). *)
+  leave_shiny : unit -> string option;
+      (** Asked when the intro may be shiny: [Some species] when the foe reads
+          as a species this hunt does not keep, so it is not caught and the next
+          attempt resets; [None] catches it, as does a name that did not read.
+      *)
   catch_battle : unit -> Pokemon_catch.Catch_runner.outcome;
       (** Catch the wild Pokémon via {!Pokemon_catch.Catch_runner.run}. *)
   finish_catch : Capture.destination -> bool;
@@ -54,6 +59,9 @@ type end_ =
   | Not_shiny_intro
       (** Visual battle-intro detector classified the encounter as non-shiny;
           catch turns and Luxury/Ultra Balls were skipped. *)
+  | Shiny_not_kept of string
+      (** The intro did not read as a miss, but the foe is this species, which
+          the hunt does not keep ([leave_shiny]): not caught, a miss. *)
   | Catch_paused of string
       (** {!Pokemon_catch.Catch_runner} paused safely for user takeover. *)
   | Capture_ended of Capture.end_  (** Anything other than [All_caught]. *)
@@ -97,10 +105,8 @@ val caught_instead : Capture_plan.t -> result -> string option
     its summary read another; [None] otherwise. *)
 
 val failure_code : end_ -> string option
-(** [None] for [Shiny]; else ["wild_rng_not_shiny"],
-    ["wild_rng_not_shiny_intro"], ["wild_rng_catch_paused"],
-    ["wild_rng_<capture end>"], ["wild_rng_party_full"],
-    ["wild_rng_shiny_lost"], or {!Pokemon_engine.needs_takeover_code}. *)
+(** [None] for [Shiny]; else ["wild_rng_<end>"], a capture's by its
+    {!Capture.end_name}, or {!Pokemon_engine.needs_takeover_code}. *)
 
 val is_miss : end_ -> bool
 (** An end the next attempt resets for: not shiny, a lost shiny, or a foe that

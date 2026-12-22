@@ -42,6 +42,10 @@ type config = Checkpoint_state.config = {
           ({!Frlg_rng.Switch_rng_calibration}) the RNG actions load and update;
           [None] on mGBA, where an RNG action on the ["switch"] frame model
           fails as [no_console]. *)
+  open_stage : string -> (string option, string) result;
+      (** The living-dex stage a shiny of this species still fills on the run's
+          save, [None] when its line has enough; [Error] when that is not known.
+      *)
   log : string -> unit;
 }
 

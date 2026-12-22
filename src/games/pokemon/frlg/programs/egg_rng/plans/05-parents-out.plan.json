@@ -235,7 +235,7 @@
           "species": ["blastoise"],
           "to": "living_dex"
         },
-        "why": "The parent back to its living-dex slot, which gives it back in the borrowed file. The Ditto stays in the party for the next egg."
+        "why": "The parent back to its living-dex slot, which gives it back in the borrowed file, or to the slot --options parent_slot names. The Ditto stays in the party for the next egg."
       },
       {
         "id": "to_door",

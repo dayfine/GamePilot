@@ -1,6 +1,7 @@
 (* A wild RNG miss on the Switch: which foes the calibration catch takes
-   (Wild_calibration_catch: catch rate 50 and up), and an uncaught miss
-   setting its target aside so the next attempt times another
+   (Wild_calibration_catch: catch rate 50 and up), and an uncaught miss, or
+   one whose foe fled, setting its target aside so the next attempt times
+   another
    (Rng_calibrated_steps). *)
 
 open OUnit2
@@ -68,6 +69,7 @@ let uncaught_spec ~seen_exclusions : Rng_calibrated_steps.spec =
     capture;
     catch_mode = Throw_only;
     visual_shiny_check = true;
+    keeps_shiny = Fun.const true;
     initial_boot_offset_ms = 0;
     initial_ingame_offset = 0;
     calibration_catch = (fun ~species:_ -> None);
@@ -92,18 +94,36 @@ let uncaught_spec ~seen_exclusions : Rng_calibrated_steps.spec =
 
 (* Attempt 1 at [first_target], its miss left uncaught, then attempt 2: the
    targets attempt 2 is timed without, and the targets [on_exclude] was told. *)
-let uncaught_miss () =
+let miss_then_next ?run_catch ?calibration_catch () =
   let seen_exclusions = ref [] and told = ref [] in
+  let spec = uncaught_spec ~seen_exclusions in
+  let calibration_catch =
+    Option.value calibration_catch ~default:spec.calibration_catch
+  in
   let steps =
     Rng_calibrated_steps.make ~log:ignore
       ~on_exclude:(fun t -> told := t :: !told)
-      (uncaught_spec ~seen_exclusions)
+      ?run_catch
+      { spec with calibration_catch }
   in
   let catch = Option.get steps.policy_catch in
   ignore (catch.find_encounter () : bool);
   catch.on_miss ~party:1;
   ignore (catch.find_encounter () : bool);
   (!seen_exclusions, !told)
+
+let uncaught_miss () = miss_then_next ()
+
+(* The miss is caught for calibration, and its foe flees (console B's Safari
+   Rhyhorn, 2026-12-21: one aim timed four times running). *)
+let fled_miss () =
+  miss_then_next
+    ~run_catch:(fun ~log:_ _ _ ->
+      Foe_ended { turns = 1; balls_thrown = 1; switches = 0; heals = 0 })
+    ~calibration_catch:(fun ~species:_ ->
+      Wild_calibration_catch.policy ~log:ignore ~ball:"safari-ball"
+        ~species:(fun () -> Some "rhyhorn"))
+    ()
 
 let pairs =
   equal_to ~printer:(fun l ->
@@ -116,6 +136,46 @@ let uncaught_cases =
       assert_that (fst (uncaught_miss ())) (pairs [ (0x1E44, 1705) ]) );
     ( "an uncaught miss tells on_exclude its target" >:: fun _ ->
       assert_that (snd (uncaught_miss ())) (pairs [ (0x1E44, 1705) ]) );
+    ( "a fled miss's target is excluded from the next attempt" >:: fun _ ->
+      assert_that (fst (fled_miss ())) (pairs [ (0x1E44, 1705) ]) );
+    ( "a fled miss tells on_exclude its target" >:: fun _ ->
+      assert_that (snd (fled_miss ())) (pairs [ (0x1E44, 1705) ]) );
+  ]
+
+(* A shiny Nidorino met by a hunt that keeps only Exeggcute and Rhyhorn, or a
+   foe read as [foe]: what [leave_shiny] answers, and attempt 2's exclusions. *)
+let shiny_met foe =
+  let seen_exclusions = ref [] in
+  let spec = uncaught_spec ~seen_exclusions in
+  let keeps_shiny s = List.mem s [ "exeggcute"; "rhyhorn" ] in
+  let steps =
+    Rng_calibrated_steps.make ~log:ignore
+      ~read_foe:(fun () -> foe)
+      { spec with keeps_shiny }
+  in
+  let catch = Option.get steps.policy_catch in
+  ignore (catch.find_encounter () : bool);
+  let left = catch.leave_shiny () in
+  ignore (catch.find_encounter () : bool);
+  (left, !seen_exclusions)
+
+let left_as = equal_to ~printer:(Option.value ~default:"caught")
+
+let not_kept_cases =
+  [
+    ( "a shiny the hunt does not keep is left" >:: fun _ ->
+      assert_that
+        (fst (shiny_met (Some "nidorino")))
+        (left_as (Some "nidorino")) );
+    ( "a left shiny's target is excluded from the next attempt" >:: fun _ ->
+      assert_that (snd (shiny_met (Some "nidorino"))) (pairs [ (0x1E44, 1705) ])
+    );
+    ( "a shiny the hunt keeps is caught" >:: fun _ ->
+      assert_that (fst (shiny_met (Some "rhyhorn"))) (left_as None) );
+    ( "a kept shiny's target stays" >:: fun _ ->
+      assert_that (snd (shiny_met (Some "rhyhorn"))) (pairs []) );
+    ( "a shiny whose name does not read is caught" >:: fun _ ->
+      assert_that (fst (shiny_met None)) (left_as None) );
   ]
 
 let show_miss_gender : Frlg_rng.Rng_miss_search.gender -> string = function
@@ -221,5 +281,5 @@ let route3_nidoran_search_cases =
 let () =
   run_test_tt_main
     ("wild miss calibration"
-    >::: catch_cases @ uncaught_cases @ gender_cases
+    >::: catch_cases @ uncaught_cases @ not_kept_cases @ gender_cases
          @ route3_nidoran_search_cases)

@@ -87,6 +87,12 @@ let surf =
    and the player stands still before the next press. *)
 let settle_ms = 300
 
+(* After a hold into a wall, the bump it may have just started: pokefirered's
+   PlayerNotOnBikeCollide walks in place for 32 frames (536 ms) whatever is
+   held. A turn tap landing on the bump's end takes a step instead of turning,
+   and the walk ends one tile past the grass. *)
+let wall_settle_ms = 700
+
 (* After a hold onto a warp, the fade out, the next map's load and its fade
    in. Ours: the fork holds through the warp. *)
 let warp_settle_ms = 1500
@@ -98,16 +104,17 @@ let world maps =
 
 (* After a hold that steps off the water, the hop onto land, as the walker
    waits it (Surf_tiles.step_off_ms). *)
-let release_ms w (leg : _ Grid_planning.Leg.t) =
+let release_ms w (leg : _ Grid_planning.Leg.t) ~to_wall =
   if leg.warps then warp_settle_ms
   else if Steps.on_water w leg.start && not (Steps.on_water w leg.finish) then
     Frlg_overworld.Surf_tiles.step_off_ms
+  else if to_wall then wall_settle_ms
   else settle_ms
 
 let hold_step w (leg : _ Grid_planning.Leg.t) (spec : Grid_walker.Leg_spec.t)
     ~turn_first =
   let hold_ms = Grid_walker.Leg_timing.hold_ms spec spec.tiles in
-  let release_ms = release_ms w leg in
+  let release_ms = release_ms w leg ~to_wall:spec.to_wall in
   let held =
     Legs.mover ~running:false leg.direction hold_ms
     |> List.map (function

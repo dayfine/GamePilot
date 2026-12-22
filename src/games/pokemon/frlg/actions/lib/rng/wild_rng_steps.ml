@@ -156,7 +156,7 @@ let policy_catch_steps ~log ~species ?reset_mode ?encounter_method ~timings
     ~find_encounter:(find_encounter ~log ?reset_mode ?encounter_method timings)
     ~visual_shiny_check ~on_miss ~config
     ~adapt:(fun () -> Fun.id)
-    ~policy
+    ~policy ()
 
 let check_summary = Cal.check_summary
 
@@ -217,8 +217,29 @@ let calibration_catch ~log (plan : P.t) =
   | Safari _, Catch_policy { policy; _ } -> fun ~species:_ -> Some policy
   | _ -> Wild_calibration_catch.policy ~log ~ball:plan.capture.ball
 
+let safari_targets =
+  [ "chansey"; "exeggcute"; "kangaskhan"; "rhyhorn"; "tauros" ]
+
+let still_needed ~log ~open_stage species =
+  match open_stage species with
+  | Ok stage -> stage <> None
+  | Error why ->
+      log
+        (Printf.sprintf "Wild RNG: whether %s is still needed is not known: %s."
+           species why);
+      false
+
+let keeps_shiny ~log ~open_stage (plan : P.t) species =
+  match plan.encounter_method with
+  | Safari _ ->
+      species = Capture_plan.target_name plan.capture.target
+      || List.mem species safari_targets
+         && still_needed ~log ~open_stage species
+  | Grass | Surf | Good_rod | Super_rod -> true
+
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
-    ?max_rare_candies (plan : P.t) (tgt : WT.t) : Wild_rng.game_steps =
+    ?max_rare_candies ~open_stage (plan : P.t) (tgt : WT.t) :
+    Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
   let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
@@ -247,6 +268,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       capture = plan.capture;
       catch_mode = plan.catch_mode;
       visual_shiny_check = plan.visual_shiny_check;
+      keeps_shiny = keeps_shiny ~log ~open_stage plan;
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
       calibration_catch = calibration_catch ~log plan;

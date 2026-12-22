@@ -16,6 +16,14 @@ type options = {
   advance_radius : int;
       (** The history update's advance radius: how far a kept state may lie from
           the history's to count as the same. *)
+  history_settles_ties : bool;
+      (** Differs: the resolved hits choose between tied advances. On for the
+          held side: near the target only a few frames give an egg, so eggs of
+          the target seed keep showing the same tied ones. *)
+  confirm_lone : bool;
+      (** Differs: a match nothing else ties with is recorded only once a
+          candied reading shows it too (with candies to use). On for the pickup
+          side, whose wide search finds a chance match in many eggs. *)
 }
 (** How one side of the egg is refined. *)
 

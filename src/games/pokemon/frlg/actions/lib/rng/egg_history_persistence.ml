@@ -12,7 +12,8 @@ type t = {
   target : Store.target;
 }
 
-let make (p : Rng_miss_calibration.persistence) (egg : Frlg_rng.Egg_target.t) =
+let make (p : Rng_miss_calibration.persistence) ~compatibility
+    (egg : Frlg_rng.Egg_target.t) =
   let { Frlg_rng.Egg_target.held; pickup; _ } = egg in
   {
     path = p.path;
@@ -22,6 +23,7 @@ let make (p : Rng_miss_calibration.persistence) (egg : Frlg_rng.Egg_target.t) =
       {
         held = { seed = held.seed; advance = held.advance };
         pickup = { seed = pickup.seed; advance = pickup.advance };
+        compatibility;
       };
   }
 
@@ -48,14 +50,28 @@ let saved t f =
       Store.find e.egg_histories target f
   | _ -> None
 
+let no_hits f (h : EH.t) = (EH.frame h f).entries = [] && h.wild.entries = []
+
+(* Offsets no hit stands behind are an older plan's: this plan's replace them. *)
+let with_plan_offsets ~log f ~initial (h : EH.t) =
+  if no_hits f h && h.calibrations <> initial then (
+    log
+      (Printf.sprintf
+         "Egg RNG: the saved %s offsets have no hits behind them; the plan's \
+          are used."
+         (side_name f));
+    { h with calibrations = initial })
+  else h
+
 let load ~log t f ~initial =
-  let saved = saved t f in
   Option.map
     (fun side ->
-      let h = Store.restore side f ~initial in
+      let h =
+        Store.restore side f ~initial |> with_plan_offsets ~log f ~initial
+      in
       log (describe f h);
       h)
-    saved
+    (saved t f)
 
 let save ~log t f h =
   Option.iter

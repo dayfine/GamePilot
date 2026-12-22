@@ -540,6 +540,32 @@ cp "$here"/images/overworld-pokemon/*.jpg "$mp"
 (cd "$mp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/overworld-pokemon.shifted.probes.jsonl"
 
+cp_dir="$work/cave-pokemon"
+mkdir -p "$cp_dir/shifted"
+for dir in "$cp_dir" "$cp_dir/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" cave-pokemon > "$dir/spec.json"
+done
+cp "$here"/images/cave-pokemon/*.jpg "$cp_dir"
+(cd "$cp_dir" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/cave-pokemon.probes.jsonl"
+(cd "$here/images/cave-pokemon" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$cp_dir/shifted" $(ls *.jpg))
+(cd "$cp_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/cave-pokemon.shifted.probes.jsonl"
+
+cs_dir="$work/corridor-surface"
+mkdir -p "$cs_dir/shifted"
+for dir in "$cs_dir" "$cs_dir/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" corridor-surface > "$dir/spec.json"
+done
+cp "$here"/images/corridor-surface/*.jpg "$cs_dir"
+(cd "$cs_dir" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/corridor-surface.probes.jsonl"
+(cd "$here/images/corridor-surface" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$cs_dir/shifted" $(ls *.jpg))
+(cd "$cs_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/corridor-surface.shifted.probes.jsonl"
+
 ev="$work/evolution"
 mkdir -p "$ev/shifted"
 for dir in "$ev" "$ev/shifted"; do

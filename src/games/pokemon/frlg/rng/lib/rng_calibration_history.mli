@@ -70,6 +70,7 @@ type update = { finished : bool; uncertain : uncertain; history : t }
 (** What {!update} returns: the C++'s return value and its two histories. *)
 
 val update :
+  ?history_settles_ties:bool ->
   log:(string -> unit) ->
   uncertain ->
   t ->
@@ -81,5 +82,6 @@ val update :
   state list ->
   update
 (** [update_history]: unless too many distinct hits wait for a candy, the
-    advance the uncertain attempts agree on most (a tie decides nothing) picks
-    each attempt's nearest hit into the history (newest [max_length] kept). *)
+    advance the uncertain attempts agree on most picks each attempt's nearest
+    hit into the history (newest [max_length] kept). A tie decides nothing, or
+    with [history_settles_ties] the resolved hits choose. *)

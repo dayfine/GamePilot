@@ -822,6 +822,17 @@ above_dragon_scale: ok (no trainer on the sim), on SixIsland_WaterPath (17, 86) 
 to_harbor: ok, on SixIsland_Harbor (8, 5) south
 below_aide_row: ok, on VermilionCity (15, 8) north
 to_center_outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/120-togepi.plan.json
+togepi.off_aide_row: ok, on VermilionCity (15, 8) south
+togepi.east_on_row_8: ok, on VermilionCity (27, 8) east
+togepi.south_past_woman: ok, on VermilionCity (27, 14) south
+togepi.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+togepi.to_west_shore: ok, on FiveIsland (8, 10) west
+to_gentleman: ok, on FiveIsland_WaterLabyrinth (14, 12) north
+to_daycare_man: ok, on FourIsland (16, 14) north
+to_center: not walked: no start pose: hatch (daycare_hatch_egg) declares no single-tile end
+to_pc: ok, on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: ok, on FourIsland_PokemonCenter_1F (7, 8) south
 == dex_collection/plans/122-up-grade.plan.json
 ferry.off_aide_row: ok, on VermilionCity (15, 8) south
 ferry.east_on_row_8: ok, on VermilionCity (27, 8) east
@@ -1670,4 +1681,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1400 route events: 1244 ok, 30 failed, 126 not walked
+== 1410 route events: 1253 ok, 30 failed, 127 not walked

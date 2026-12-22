@@ -22,8 +22,14 @@ type side = {
 (** One side's {!Egg_calibration_histories.t}, less the plan's initial
     calibrations and the other side's history. *)
 
-type target = { held : H.state; pickup : H.state }
-(** The egg aimed at: its held and pickup frames. *)
+type target = {
+  held : H.state;
+  pickup : H.state;
+  compatibility : Egg_search.compatibility;
+}
+(** The egg aimed at, and the parents' compatibility: a hatched egg's held frame
+    is read among the frames that make an egg at that compatibility, so a hit
+    read at another one names the wrong frame. *)
 
 type saved = {
   target : target;
@@ -52,13 +58,11 @@ val with_side : t -> target -> EH.frame -> side -> t
 (** [t] with that side of [target] set, [target] moved first. *)
 
 val to_json : t -> Yojson.Safe.t
-(** [[{"held": {"seed": 4660, "advance": 1000}, "pickup": {...}, "held_side":
-     {"calibrations": {"seed_offset": 1.0, "csf_offset": 1.0, "ingame_offset":
-     0.0}, "wild": [...], "wild_uncertain": [...], "egg_uncertain": [...],
-     "history": [...]}}]]: a history entry is
-    [{"calibrations", "seed", "advance"}], an uncertain attempt
-    [{"calibrations", "hits": [{"seed", "advance"}]}]. A side not saved is left
-    out. *)
+(** An array of targets: each its ["held"] and ["pickup"] frames, its
+    ["compatibility"] by name, and ["held_side"] and ["pickup_side"], a side not
+    saved left out. *)
 
 val of_json : where:string -> Yojson.Safe.t -> (t, string) result
-(** Decodes {!to_json}'s array; [where] names the array in errors. *)
+(** Decodes {!to_json}'s array; [where] names the array in errors. A record with
+    no ["compatibility"], from before it was kept, is left out: nothing says
+    which one its hits were read at. *)

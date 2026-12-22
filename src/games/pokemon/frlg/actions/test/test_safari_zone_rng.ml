@@ -98,8 +98,34 @@ let miss_table ?(location = "safari_zone_area_2_north") foe () =
   in
   Option.value config.safari_species ~default:"none"
 
+(* What a Chansey hunt at [location] does with a shiny of [species] on a save
+   that has [open_stage] left for it. *)
+let shiny_met ?(location = "safari_zone_area_2_north") ~open_stage species () =
+  let t = Result.get_ok (Wild_rng_plan.decode (obj (plan location))) in
+  let open_stage _ = open_stage in
+  if Wild_rng_steps.keeps_shiny ~log:ignore ~open_stage t species then "kept"
+  else "left"
+
 let cases =
   [
+    case "a Safari hunt keeps its own species"
+      (shiny_met ~open_stage:(Ok None) "chansey")
+      "kept";
+    case "a Safari hunt keeps another Safari target still needed"
+      (shiny_met ~open_stage:(Ok (Some "rhydon")) "rhyhorn")
+      "kept";
+    case "a Safari hunt leaves another target the save has enough of"
+      (shiny_met ~open_stage:(Ok None) "rhyhorn")
+      "left";
+    case "a Safari hunt leaves another target when the need is not known"
+      (shiny_met ~open_stage:(Error "no file") "rhyhorn")
+      "left";
+    case "a Safari hunt leaves a shiny that is no Safari target"
+      (shiny_met ~open_stage:(Ok (Some "nidorino")) "nidorino")
+      "left";
+    case "off the Safari Zone every shiny is kept"
+      (shiny_met ~location:"route_10" ~open_stage:(Ok None) "nidorino")
+      "kept";
     case "a Safari miss is caught by the read foe's table"
       (miss_table (Some "exeggcute"))
       "exeggcute";
@@ -111,28 +137,28 @@ let cases =
     case "the gate's dialog adds up to the fork's entrance time" entrance
       "20000=20000";
     case "Center: west to the wall, north into the grass" (walk Center)
-      "west 2 (to wall) 1708, north 3 1307; 3015 ms";
+      "west 2 (to wall) 2108, north 3 1307; 3415 ms";
     case "East: along the south and east walls to area 1's grass" (walk East)
-      "north 1 433, east 16 (to wall) 5446, north 14 (to wall) 4912, east 2 \
-       2240, south 1 (to wall) 1441, east 9 (to wall) 3577, south 2 (to wall) \
-       1708, east 13 3977; 23734 ms";
+      "north 1 433, east 16 (to wall) 5846, north 14 (to wall) 5312, east 2 \
+       2240, south 1 (to wall) 1841, east 9 (to wall) 3977, south 2 (to wall) \
+       2108, east 13 3977; 25734 ms";
     case "North: to the pond's shore, Surf, across it to area 2's grass"
       (walk North)
-      "north 9 (to wall) 3237, east 6 2108, north 2 (to wall) 1708, surf A \
+      "north 9 (to wall) 3637, east 6 2108, north 2 (to wall) 2108, surf A \
        1500, surf A 1500, surf A 3500, north 5 898, west 7 1504, north 1 1406, \
-       north 8 3502, north 2 700; 21563 ms";
+       north 8 3502, north 2 700; 22363 ms";
     case "West: to the pond's shore, Surf, west to area 3's grass" (walk West)
-      "north 9 (to wall) 3237, east 6 2108, north 2 (to wall) 1708, surf A \
+      "north 9 (to wall) 3637, east 6 2108, north 2 (to wall) 2108, surf A \
        1500, surf A 1500, surf A 3500, west 14 2435, south 1 (to wall) 1739, \
-       west 9 (to wall) 3577, north 1 773, west 2 2240, west 11 (to wall) \
-       3771, north 7 (to wall) 3043, west 5 (to wall) 2509, south 5 (to wall) \
-       2509, west 9 2909, south 2 1040; 40098 ms";
+       west 9 (to wall) 3977, north 1 773, west 2 2240, west 11 (to wall) \
+       4171, north 7 (to wall) 3443, west 5 (to wall) 2909, south 5 (to wall) \
+       2909, west 9 2909, south 2 1040; 42898 ms";
     case "grass at the Safari Zone's entrance is the center target"
       (decode (plan "safari_zone_entrance"))
-      "safari_center, route 23015 ms";
+      "safari_center, route 23415 ms";
     case "grass in area 1 is the east target"
       (decode (plan "safari_zone_area_1_east"))
-      "safari_east, route 43734 ms";
+      "safari_east, route 45734 ms";
     case "grass on Route 10 stays grass"
       (decode (plan "route_10"))
       "grass, route none ms";

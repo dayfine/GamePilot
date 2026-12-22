@@ -2179,6 +2179,24 @@ to_harbor: warp no-op once: 1 variants, 0 fail
 to_harbor: warp no-op: 1 variants, 0 fail
 below_aide_row: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on VermilionCity (15, 8) west, not the target
 to_center_outside: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (15, 7) north, not the target
+== dex_collection/plans/120-togepi.plan.json
+togepi.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+togepi.south_past_woman: dropped turn tap: 1 variants, 0 fail
+togepi.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
+togepi.to_west_shore: late warp fade: 1 variants, 0 fail
+togepi.to_west_shore: slow fade-in after every warp: 1 variants, 0 fail
+togepi.to_west_shore: warp no-op once: 1 variants, 0 fail
+togepi.to_west_shore: warp no-op: 1 variants, 0 fail
+togepi.to_west_shore: dropped turn tap: 2 variants, 0 fail
+to_gentleman: wild battle: 30 variants, 1 fail; first: wild step 87 (FiveIsland_WaterLabyrinth (18, 12)): FAILED: on FiveIsland_WaterLabyrinth (15, 12) north, reckoned on FiveIsland_WaterLabyrinth (14, 12) north
+to_gentleman: wild battle, flash missed: 30 variants, 13 fail; first: wild step 1 (FiveIsland (7, 9)): FAILED: on FiveIsland_WaterLabyrinth (26, 2) north, reckoned on FiveIsland_WaterLabyrinth (14, 12) north
+to_gentleman: dropped turn tap: 5 variants, 2 fail; first: turn tap 1: FAILED: on FiveIsland_WaterLabyrinth (44, 9) north, reckoned on FiveIsland_WaterLabyrinth (14, 12) north
+to_gentleman: wild battle, flash seen late: 16 variants, 0 fail
+to_gentleman: wild battle seen after a hold to a wall: 8 variants, 0 fail
+to_gentleman: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (FiveIsland -> FiveIsland_WaterLabyrinth): FAILED: walk_blocked: 0 of 1 tiles walked west after 3 holds again: something stands in the way.
+to_daycare_man: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on FourIsland (16, 14) east, not the target
+to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (10, 4) north, reckoned on FourIsland_PokemonCenter_1F (11, 2) north
+to_door: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on FourIsland_PokemonCenter_1F (11, 5) south, reckoned on FourIsland_PokemonCenter_1F (7, 8) south
 == dex_collection/plans/122-up-grade.plan.json
 ferry.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 ferry.south_past_woman: dropped turn tap: 1 variants, 0 fail
@@ -4688,16 +4706,16 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 2042 variants, 157 fail, on 88 route events
-== wild battle, flash missed: 2042 variants, 689 fail, on 170 route events
-== late warp fade: 534 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 534 variants, 0 fail, on 0 route events
-== warp no-op once: 712 variants, 41 fail, on 32 route events
-== warp no-op: 712 variants, 0 fail, on 0 route events
-== dropped turn tap: 2700 variants, 1181 fail, on 748 route events
-== wild battle, flash seen late: 1232 variants, 154 fail, on 60 route events
-== wild battle seen after a hold to a wall: 393 variants, 3 fail, on 3 route events
-== map-seam optical-flow drop: 65 variants, 49 fail, on 47 route events
+== wild battle: 2072 variants, 158 fail, on 89 route events
+== wild battle, flash missed: 2072 variants, 702 fail, on 171 route events
+== late warp fade: 535 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 535 variants, 0 fail, on 0 route events
+== warp no-op once: 713 variants, 41 fail, on 32 route events
+== warp no-op: 713 variants, 0 fail, on 0 route events
+== dropped turn tap: 2718 variants, 1190 fail, on 754 route events
+== wild battle, flash seen late: 1248 variants, 154 fail, on 60 route events
+== wild battle seen after a hold to a wall: 401 variants, 3 fail, on 3 route events
+== map-seam optical-flow drop: 66 variants, 50 fail, on 48 route events
 == walk_into door-turn overshoot: 40 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1128 variants, 33 fail, on 33 route events
+== unwatched trainer sightline: 1137 variants, 33 fail, on 33 route events
 == repel budget: 180 variants, 11 fail, on 11 route events

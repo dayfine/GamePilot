@@ -27,7 +27,7 @@ let decoding =
       "1 spearow, 50 encounters, 10 poke-ball, pace east";
     case "the fork's defaults"
       (decode {|{"species": "rattata"}|})
-      "1 rattata, 20 encounters, 5 poke-ball, pace east";
+      "1 rattata, 20 encounters, 99 poke-ball, pace east";
     case "uncaught species with Ultra Balls"
       (decode
          {|{"uncaught": ["voltorb", "spearow", "ekans"], "catches": 2,

@@ -121,7 +121,11 @@ let clear_of_case (name, pokemon, want) =
 
 let clear_of_one_beside _ =
   let deg = Pokemon_dodge.clear_of (at 0.6 (-0.6)) in
-  assert_bool (Printf.sprintf "turned %.0f" deg) (deg >= 40.)
+  assert_bool (Printf.sprintf "turned %.0f" deg) (deg >= 40. && deg <= 45.)
+
+let clear_of_picks_smallest_clear_angle _ =
+  let deg = Pokemon_dodge.clear_of (at 2.0 (-0.4)) in
+  assert_bool (Printf.sprintf "turned %.0f" deg) (deg > 0. && deg <= 30.)
 
 let radians deg = deg *. Float.pi /. 180.
 
@@ -292,6 +296,8 @@ let () =
            "a wall of them takes a wide turn" >:: wall_takes_a_wide_turn;
            "clear of one" >::: List.map clear_of_case clear_of_cases;
            "clear of one beside" >:: clear_of_one_beside;
+           "clear of picks smallest clear angle"
+           >:: clear_of_picks_smallest_clear_angle;
            "a Pokémon is passed and the line regained" >:: passes_and_returns;
            "one crossing the line is let pass" >:: lets_a_crosser_pass;
            "a flickering sighting holds one turn" >:: holds_through_flicker;

@@ -61,7 +61,7 @@ let no_screen _ = false
 
 let take_back_from_list ~log ~row () =
   log (Printf.sprintf "Day Care: take back row %d on her list." row);
-  M.press Wire.A;
+  M.start_talk ~code:"daycare_no_talk" "the Day Care lady's talk";
   M.answer_yes ~code:"daycare_no_question" ~taken:no_screen
     "the Day Care lady's return question";
   ignore
@@ -75,7 +75,7 @@ let take_back_from_list ~log ~row () =
    YES, and with one raised no list: her fee comes next. *)
 let take_back_last ~log () =
   log "Day Care: take back the last one.";
-  M.press Wire.A;
+  M.start_talk ~code:"daycare_no_talk" "the Day Care lady's talk";
   M.answer_no ~code:"daycare_no_question"
     "the Day Care lady's raise-another question";
   M.answer_yes ~code:"daycare_no_question" ~taken:no_screen

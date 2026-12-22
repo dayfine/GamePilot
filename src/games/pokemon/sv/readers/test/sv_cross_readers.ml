@@ -189,6 +189,7 @@ let not_run =
     ("Map_shift", "compares two frames");
     ("Minimap_position", "a position on a reference map, not a yes or no");
     ("Minimap_heading", "an angle on a reference map, not a yes or no");
+    ("Corridor_surface", "walkable-floor HSV share per sector, not a yes or no");
   ]
 
 (* The boxes Box_screen.shown reads, of the screen's 250 probes. *)

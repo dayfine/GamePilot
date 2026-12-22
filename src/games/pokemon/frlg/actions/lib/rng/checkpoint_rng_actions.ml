@@ -30,8 +30,8 @@ let run_wild_rng t ?persistence ~max_rare_candies (plan : Wild_rng_plan.t) () =
   in
   let game_steps =
     Wild_rng_steps.live_calibrated_game_steps ~log
-      ~reset_mode:t.config.rng_reset_mode ?persistence ~max_rare_candies plan
-      target
+      ~reset_mode:t.config.rng_reset_mode ?persistence ~max_rare_candies
+      ~open_stage:t.config.open_stage plan target
   in
   let r =
     Wild_rng.run game_steps plan.capture ~party:(Party_roster.size !(t.party))
@@ -263,7 +263,11 @@ let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
     | Error e -> Menu_input.fail "egg_rng_no_target" e
   in
   let history =
-    Option.map (fun p -> Egg_history_persistence.make p target.egg) persistence
+    Option.map
+      (fun p ->
+        Egg_history_persistence.make p ~compatibility:plan.compatibility
+          target.egg)
+      persistence
   in
   let steps =
     Egg_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode ?history

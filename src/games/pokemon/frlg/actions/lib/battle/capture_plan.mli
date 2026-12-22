@@ -38,7 +38,7 @@ val read : where:string -> Json_field.obj -> (t, string) result
 
 val decode : Json_field.obj -> (t, Pokemon_engine.Failure.cause) result
 (** ["species"] or ["uncaught"] (a list of slugs, maybe empty), not both;
-    ["catches"] (1, 1..999), ["encounters"] (20, 1..9999), ["balls"] (5,
+    ["catches"] (1, 1..999), ["encounters"] (20, 1..9999), ["balls"] (99,
     1..999), ["ball"] (["poke-ball"]), ["pace"] (east). *)
 
 val apply_options : Run_options.t -> t -> t

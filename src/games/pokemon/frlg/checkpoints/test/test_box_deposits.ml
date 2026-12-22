@@ -49,13 +49,15 @@ type deposit = Box_deposits.deposit = {
 }
 [@@deriving test_matcher, show]
 
-let changes events =
+let changes ?(options = Run_options.none) events =
   match plan events with
   | Error e -> Error e
-  | Ok p -> Box_deposits.of_plan ~options:Run_options.none p
+  | Ok p -> Box_deposits.of_plan ~options p
 
-let deposits events =
-  Result.map (fun (c : Box_deposits.changes) -> c.deposits) (changes events)
+let deposits ?options events =
+  Result.map
+    (fun (c : Box_deposits.changes) -> c.deposits)
+    (changes ?options events)
 
 let withdrawals events =
   Result.map
@@ -70,6 +72,24 @@ let withdrawals events =
     (changes events)
 
 let withdraw args = action "w" "pc_withdraw" args
+
+(* store_catch_at_center's evolve and deposit. *)
+let evolve ?skip species =
+  action ?skip "evolve" "evolve_catch"
+    (Printf.sprintf {|{"species": "%s"}|} species)
+
+let store species =
+  action "deposit" "pc_deposit"
+    (Printf.sprintf
+       {|{"species": ["%s"], "evolved": true, "to": "living_dex_stage"}|}
+       species)
+
+let to_exeggutor =
+  Frlg_actions.Evolve_catch.(
+    Run_options.check
+      [ declared; stage_declared ]
+      [ ("evolve", "exeggutor:leaf-stone"); ("stage", "exeggutor") ])
+  |> Result.get_ok
 
 let stored ?(shiny = None) ~caught species target =
   match_deposit
@@ -227,6 +247,32 @@ let suite =
                   action "x" "center_exit" {|{}|};
                 ])
              (holds []) );
+         ( "a catch kept as caught (no --options evolve) is known" >:: fun _ ->
+           assert_that
+             (deposits [ catch; evolve "exeggcute"; store "exeggcute" ])
+             (holds
+                [
+                  stored ~shiny:(Some true) ~caught:true "exeggcute" Living_dex;
+                ]) );
+         ( "an evolved catch is stored as its stage" >:: fun _ ->
+           assert_that
+             (deposits ~options:to_exeggutor
+                [ catch; evolve "exeggcute"; store "exeggcute" ])
+             (holds
+                [
+                  stored ~shiny:(Some true) ~caught:true "exeggutor"
+                    (Stage "exeggutor");
+                ]) );
+         ( "evolving a member the plan did not catch is not known" >:: fun _ ->
+           assert_that
+             (deposits ~options:to_exeggutor
+                [ evolve "exeggcute"; store "exeggcute" ])
+             unknown );
+         ( "an evolution that may be skipped is not known" >:: fun _ ->
+           assert_that
+             (deposits
+                [ catch; evolve ~skip:"x" "exeggcute"; store "exeggcute" ])
+             unknown );
          ( "an in-game trade leaves the boxes unknown" >:: fun _ ->
            assert_that
              (deposits

@@ -19,8 +19,13 @@ type t = {
 }
 (** One run's place in the file. *)
 
-val make : Rng_miss_calibration.persistence -> Frlg_rng.Egg_target.t -> t
-(** The run's console's place for the egg aimed at. *)
+val make :
+  Rng_miss_calibration.persistence ->
+  compatibility:Frlg_rng.Egg_search.compatibility ->
+  Frlg_rng.Egg_target.t ->
+  t
+(** The run's console's place for the egg aimed at, from parents of that
+    compatibility. *)
 
 val load :
   log:(string -> unit) ->
@@ -29,7 +34,8 @@ val load :
   initial:Frlg_rng.Rng_timings.calibrations ->
   Frlg_rng.Egg_calibration_histories.t option
 (** That side's saved histories, [initial] the plan's calibrations, logged when
-    found; [None] with no place or nothing saved. *)
+    found; the plan's offsets stay when no saved hit stands behind the saved
+    ones. [None] with no place or nothing saved. *)
 
 val save :
   log:(string -> unit) ->

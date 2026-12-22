@@ -11,6 +11,7 @@ type choice = {
   egg : string;
   stored : string;
   ditto : [ `Party | `Daycare | `Back ];
+  parent_slot : L.slot option;
 }
 
 let ( let* ) = Result.bind
@@ -21,6 +22,7 @@ let plan_choice =
     egg = "squirtle";
     stored = "wartortle";
     ditto = `Party;
+    parent_slot = None;
   }
 
 let second_row = 2
@@ -31,6 +33,26 @@ let ditto_of = function
   | Some "back" -> Ok `Back
   | Some other ->
       Error (Printf.sprintf "ditto is %s, not party, daycare or back" other)
+
+(* Boxes 13-14 are kept for ACE ([L.reserved_boxes]). *)
+let last_box = 12
+let last_pos = 29
+
+let slot_of_text text =
+  let bad =
+    Error
+      (Printf.sprintf "parent_slot is %s, not BOX/POS (Box 1-%d, position 0-%d)"
+         text last_box last_pos)
+  in
+  match List.map int_of_string_opt (String.split_on_char '/' text) with
+  | [ Some box; Some pos ]
+    when 1 <= box && box <= last_box && 0 <= pos && pos <= last_pos ->
+      Ok { L.box; pos }
+  | _ -> bad
+
+let parent_slot_of = function
+  | None -> Ok None
+  | Some text -> Result.map Option.some (slot_of_text text)
 
 let target ~what name found =
   Option.to_result found
@@ -59,10 +81,11 @@ let stored ~egg ~plan = function
 let choose options =
   let find = Run_options.find options in
   let* ditto = ditto_of (find "ditto") in
+  let* parent_slot = parent_slot_of (find "parent_slot") in
   let* parent, egg = parent_and_egg find in
   let plan = find "species" = None && find "parent" = None in
   let* stored = stored ~egg ~plan (find "deposit_as") in
-  Ok { parent; egg; stored; ditto }
+  Ok { parent; egg; stored; ditto; parent_slot }
 
 let slugs = function
   | `String s -> Some [ s ]
@@ -97,9 +120,22 @@ let set key value args =
     List.map (fun (k, v) -> if k = key then (k, value) else (k, v)) args
   else args @ [ (key, value) ]
 
+(* The parent put back where [parent_slot] says it was taken from. *)
+let back_to_slot c args =
+  match c.parent_slot with
+  | Some slot when List.mem_assoc "to" args -> set "to" (slot_json slot) args
+  | _ -> args
+
+(* The parent's slot: [parent_slot], else its living-dex one. *)
+let source c ~slot_of species =
+  match c.parent_slot with
+  | Some slot when species = c.parent -> Ok slot
+  | _ -> slot_of species
+
 (* A parent event: the plan's parent renamed, the Ditto dropped when it stays
-   at the Day Care, a withdrawal's slots looked up again, and the parent taken
-   from her second row behind a Ditto there first. [None]: nothing left. *)
+   at the Day Care, a withdrawal's slots looked up again, a deposit's
+   [parent_slot] named, and the parent taken from her second row behind a Ditto
+   there first. [None]: nothing left. *)
 let parent_args c ~slot_of ~action args =
   let species =
     parent_species c
@@ -118,9 +154,12 @@ let parent_args c ~slot_of ~action args =
   let args = set "species" value args in
   let* args =
     if List.mem_assoc "from" args then
-      Result.map (fun f -> set "from" f args) (from_slots ~slot_of species)
+      Result.map
+        (fun f -> set "from" f args)
+        (from_slots ~slot_of:(source c ~slot_of) species)
     else Ok args
   in
+  let args = back_to_slot c args in
   let args =
     if action = "daycare_take" && c.ditto <> `Party then
       set "row" (`Int second_row) args
@@ -138,7 +177,7 @@ let hatch_args c args =
   | _ -> None
 
 (* By ["egg_role"]: "parent" renames ["blastoise"] in ["species"] to the parent
-   (the Ditto dropped unless [ditto=party]; a ["from"] gets living-dex slots; a
+   (the Ditto dropped unless [ditto=party]; a ["from"] gets [parent_slot] or living-dex slots; a
    [daycare_take] takes row 2 when the Ditto went in first, pret
    ShiftDaycareSlots); "ditto_back" goes with [ditto=daycare]; "hatch" candies
    the egg to the stored stage; "deposit" stores that stage. *)

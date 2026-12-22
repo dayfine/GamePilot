@@ -66,6 +66,36 @@ let bool = equal_to ~printer:string_of_bool
 let pikachu = [ ("parent", "pikachu") ]
 let lee_daycare = [ ("parent", "hitmonlee"); ("ditto", "daycare") ]
 
+(* The traded Mr. Mime, kept in Box 1: its living-dex slot is its egg's. *)
+let boxed_mime = [ ("parent", "mr-mime"); ("parent_slot", "1/3") ]
+
+let parent_slot_tests =
+  let refused slot =
+    let pairs = [ ("parent", "mr-mime"); ("parent_slot", slot) ] in
+    Result.is_error
+      (E.rewrite ~options:(options pairs) ~slot_of (read "00-parents-in"))
+  in
+  [
+    ( "parent_slot: taken from that slot, no living-dex slot looked up"
+    >:: fun _ ->
+      assert_that
+        (args ~pairs:boxed_mime "00-parents-in" "withdraw_parent")
+        (string {|{"species":["mr-mime"],"from":[{"box":1,"pos":3}]}|}) );
+    ( "parent_slot: put back in that slot" >:: fun _ ->
+      assert_that
+        (args ~pairs:boxed_mime "05-parents-out" "deposit_parent")
+        (string {|{"species":["mr-mime"],"to":{"box":1,"pos":3}}|}) );
+    ( "parent_slot: the hatched shiny still goes to its living-dex slot"
+    >:: fun _ ->
+      assert_that
+        (args ~pairs:boxed_mime "04-egg-deposit" "deposit-shiny")
+        (string {|{"species":["mr-mime"],"to":"living_dex"}|}) );
+    ( "parent_slot that names no slot of Boxes 1-12 is refused" >:: fun _ ->
+      List.iter
+        (fun slot -> assert_that (refused slot) (bool true))
+        [ "1"; "0/3"; "13/3"; "1/30"; "1/-1"; "1/3/4"; "one/3" ] );
+  ]
+
 let parents_in_tests =
   [
     ( "the plan's own: Blastoise from 8/8, then the Ditto" >:: fun _ ->
@@ -183,6 +213,7 @@ let load_tests =
       ("no options", []);
       ("parent=pikachu", pikachu);
       ("parent=hitmonlee ditto=daycare", lee_daycare);
+      ("parent=mr-mime parent_slot=1/3", boxed_mime);
       ( "species=elekid deposit_as=electabuzz",
         [ ("species", "elekid"); ("deposit_as", "electabuzz") ] );
     ]
@@ -190,4 +221,5 @@ let load_tests =
 let () =
   run_test_tt_main
     ("egg_parent_plans"
-    >::: parents_in_tests @ parents_out_tests @ deposit_tests @ load_tests)
+    >::: parent_slot_tests @ parents_in_tests @ parents_out_tests
+         @ deposit_tests @ load_tests)

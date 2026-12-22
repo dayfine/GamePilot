@@ -35,6 +35,15 @@ let test_barrier_rendezvous_and_reuse _ =
   assert_bool "all rounds passed" (Result.is_ok (M.all_ok res));
   assert_equal 9 (Atomic.get round_counts)
 
+(* Returns once [ready ()] holds, or after [timeout_s]. *)
+let wait_until ~timeout_s ready =
+  let deadline = Unix.gettimeofday () +. timeout_s in
+  while (not (ready ())) && Unix.gettimeofday () < deadline do
+    Thread.delay 0.005
+  done
+
+(* The late slot arrives only after two renewals, so a slow machine makes the
+   test longer, not wrong. *)
 let test_barrier_renews_lease_while_waiting _ =
   let slots = [ "early"; "late" ] in
   let barrier =
@@ -43,13 +52,14 @@ let test_barrier_renews_lease_while_waiting _ =
   let renewals = Atomic.make 0 in
   let res =
     M.run_parallel ~policy:M.Fail_fast ~slots (fun ~scope ~slot ->
-        if slot = "late" then Thread.delay 0.08;
+        if slot = "late" then
+          wait_until ~timeout_s:10.0 (fun () -> Atomic.get renewals >= 2);
         let renew_lease =
           if slot = "early" then
             Some (fun () -> ignore (Atomic.fetch_and_add renewals 1))
           else None
         in
-        Barrier.arrive ~scope ?renew_lease ~slot ~timeout_s:2.0 barrier
+        Barrier.arrive ~scope ?renew_lease ~slot ~timeout_s:20.0 barrier
         |> Result.map_error Barrier.describe_error)
   in
   assert_bool "barrier succeeded" (Result.is_ok (M.all_ok res));

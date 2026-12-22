@@ -37,6 +37,7 @@ let config : Checkpoint_state.config =
     default_frame_model = Wild_rng_plan.default_frame_model;
     rng_reset_mode = Rng_reset.Mgba;
     console_id = None;
+    open_stage = Fun.const (Error "no living dex");
     log = ignore;
   }
 

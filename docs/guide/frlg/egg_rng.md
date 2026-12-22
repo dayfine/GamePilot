@@ -13,7 +13,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 ## Before you start
 
 Stand outside the Four Island Center with the Day Care empty and the parent in its living-dex
-slot. `00-ditto-out` takes the shiny Ditto from its slot once, before the first egg; it then stays
+slot, or in the box slot `--options parent_slot=BOX/POS` names. `00-ditto-out` takes the shiny Ditto from its slot once, before the first egg; it then stays
 in the party. `00-parents-in` takes the parent from the PC and leaves both with the Day Care lady; a Ditto and one of your Pokémon make an egg of the other's
 species. Have the Bicycle registered on Select, two free party slots, and your options on **Mono** sound
 and **Help** button mode. On the Switch, pass `--console ID` so the console's calibration applies.
@@ -35,6 +35,10 @@ row's parent): `00-parents-in` withdraws that parent from its living-dex slot, `
 puts it back, `02-egg-held` and `03-egg-pickup` aim at its egg with that pair's compatibility
 (`--options compatibility=` overrides it).
 
+A parent kept elsewhere is named by its box and position (0 to 29, row by row):
+`--options parent=mr-mime --options parent_slot=1/3` takes the traded Mr. Mime from Box 1 and puts
+it back there, and the hatched shiny goes to the living-dex slot.
+
 Hitmonlee is a parent too, for a Tyrogue. The Ditto pairs with every parent here,
 whatever its gender.
 
@@ -46,6 +50,8 @@ inherited stats left free, which still finds the hit but less surely.
 | Egg | Parent with the Ditto | Compatibility | Also needs |
 |---|---|---|---|
 | Squirtle | Blastoise | low | |
+| Bulbasaur | Ivysaur | medium | the Ivysaur came by link trade; for one of your own trainer ID, pass `compatibility=low` |
+| Charmander | Charizard | medium | as Bulbasaur, by link trade |
 | Pichu | Pikachu | low | |
 | Cleffa | Clefairy | low | |
 | Igglybuff | Jigglypuff | low | |
@@ -59,6 +65,13 @@ inherited stats left free, which still finds the hit but less surely.
 | Togepi | Togetic | low | a Togetic, from the Water Labyrinth's egg |
 | Lickitung | Lickitung | medium | the in-game trade's |
 | Smoochum | Jynx | medium | the in-game trade's |
+| Magby | Magmar | medium | LeafGreen only: the Magmar comes by link trade |
+| Azurill | Marill | medium | LeafGreen only, by link trade; the Marill holds the Sea Incense, or the egg is a Marill |
+| Kabuto | Kabutops | medium | from a save that took the Dome Fossil, by link trade |
+
+A line's other stages work as `parent` too: a Charmeleon gives a Charmander, an Azumarill an
+Azurill. The other LeafGreen-only Pokémon need no egg: catch them shiny on LeafGreen and trade
+them over.
 
 "Low" is a Ditto and a Pokémon of your own trainer ID, "medium" one of another trainer's (the
 man says "fairly well").
@@ -114,12 +127,13 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `parent` | blastoise \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| jigglypuff \| jynx \| lickitung \| mr-mime \| omastar \| pikachu \| togetic \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot; the egg is its baby (default blastoise, a squirtle egg) |
-| `species` | squirtle \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
+| `parent` | azumarill \| blastoise \| bulbasaur \| charizard \| charmander \| charmeleon \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| ivysaur \| jigglypuff \| jynx \| kabuto \| kabutops \| lickitung \| magmar \| marill \| mr-mime \| omastar \| pikachu \| togetic \| venusaur \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot or the parent_slot named; the egg is its baby (default blastoise, a squirtle egg) |
+| `species` | squirtle \| bulbasaur \| charmander \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum \| magby \| azurill \| kabuto | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
 | `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg: party (the default: left after the parent, taken back with it), daycare (left there before: only the parent goes in and out) or back (at the Day Care, taken back to the party with the parent) |
-| `deposit_as` | wartortle \| electabuzz \| hitmonlee \| hitmonchan \| omastar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
+| `deposit_as` | wartortle \| ivysaur \| charmeleon \| electabuzz \| hitmonlee \| hitmonchan \| omastar \| kabutops \| magmar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
 | `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |
 | `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (another species than the plan's without them: inherited stats free) |
+| `parent_slot` | text | optional | where the parent is kept, as BOX/POS (position 0-29), when that is not its living-dex slot: taken from there and put back there (an in-game trade's Mr. Mime in Box 1) |
 | `held_seed` | text | optional | the held frame's seed (hex) 02-egg-held saved on, for 03-egg-pickup |
 | `held_advance` | 0 to 100000 | optional | the held frame's advance 02-egg-held saved on, for 03-egg-pickup |
 | `attempts` | 1 to 99 | optional | pickup attempts, each a reset, the timed egg and its hatch (default: the plan's) |
@@ -154,7 +168,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to Box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 5199416db1e2 -->
+<!-- plans: ca60cfa3dac0 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,

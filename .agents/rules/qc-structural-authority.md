@@ -1,4 +1,6 @@
 ---
+trigger: model_decision
+description: Read before reviewing a PR for structure or acting as the qc-structural reviewer.
 harness: project
 ---
 

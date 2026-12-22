@@ -133,13 +133,13 @@ let decoding =
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "frame_model": "mgba"}|})
       "ekans at route_10, ids 1/2, x.json + 0 (mgba), advances 900..4000, \
-       in-game 0: 1 ekans, 1 encounters, 5 poke-ball";
+       in-game 0: 1 ekans, 1 encounters, 99 poke-ball";
     case "an ingame_offset"
       (decode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "ingame_offset": -1, "frame_model": "mgba"}|})
       "ekans at route_10, ids 1/2, x.json + 0 (mgba), advances 900..4000, \
-       in-game -1: 1 ekans, 1 encounters, 5 poke-ball";
+       in-game -1: 1 ekans, 1 encounters, 99 poke-ball";
     case "an ingame_offset out of range"
       (decode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
@@ -286,6 +286,7 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
           found);
       detect_shiny;
       on_miss = (fun ~party -> add (Printf.sprintf "on_miss(party=%d)" party));
+      leave_shiny = Fun.const None;
       catch_battle =
         (fun () ->
           add "catch_battle";
@@ -580,6 +581,7 @@ let policy_decisions =
                 true);
             detect_shiny = None;
             on_miss = (fun ~party:_ -> ());
+            leave_shiny = Fun.const None;
             catch_battle =
               (fun () ->
                 add (Printf.sprintf "catch#%d" !attempt);
@@ -636,6 +638,7 @@ let policy_decisions =
             on_miss =
               (fun ~party ->
                 add (Printf.sprintf "fast_cal#%d(party=%d)" !attempt party));
+            leave_shiny = Fun.const None;
             catch_battle =
               (fun () ->
                 add (Printf.sprintf "policy_catch#%d" !attempt);
@@ -838,6 +841,7 @@ let policy_decisions =
         let logs = ref [] in
         let steps =
           Wild_rng_steps.live_calibrated_game_steps
+            ~open_stage:(Fun.const (Ok None))
             ~log:(fun s -> logs := s :: !logs)
             plan tgt
         in
@@ -1128,14 +1132,19 @@ let format_counters_log history =
          |> String.concat " ")
   |> String.concat " -> "
 
-let wild_counters_policy ?(found = true) ?intro_verdict ~catch_outcome ~shiny
-    ~attempts ~party () =
+let wild_counters_policy ?(found = Fun.const true) ?intro_verdict ?foe_left
+    ~catch_outcome ~shiny ~attempts ~party () =
   let emitted = ref [] in
+  let walks = ref 0 in
   let pc : Wild_rng.policy_catch_steps =
     {
-      find_encounter = (fun () -> found);
+      find_encounter =
+        (fun () ->
+          incr walks;
+          found !walks);
       detect_shiny = Option.map (fun v () -> reading_of v) intro_verdict;
       on_miss = (fun ~party:_ -> ());
+      leave_shiny = Fun.const foe_left;
       catch_battle = (fun () -> catch_outcome);
       finish_catch = (fun _ -> true);
       hand_over = (fun _ -> failwith "no takeover expected");
@@ -1195,6 +1204,11 @@ let watch_counters_cases =
          ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:2 ~party:5)
       "attempt=1/2 phase=reset -> attempt=1/2 phase=encounter -> attempt=2/2 \
        phase=reset -> attempt=2/2 phase=encounter";
+    case "policy shiny the hunt does not keep is a miss: no catch, next attempt"
+      (wild_counters_policy ~intro_verdict:Shiny ~foe_left:"nidorino"
+         ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:2 ~party:5)
+      "attempt=1/2 phase=reset -> attempt=1/2 phase=encounter -> attempt=2/2 \
+       phase=reset -> attempt=2/2 phase=encounter";
     case "policy without visual check emits reset -> catch -> summary -> shiny"
       (wild_counters_policy ~catch_outcome:(Caught caught_summary) ~shiny:true
          ~attempts:5 ~party:4)
@@ -1206,10 +1220,16 @@ let watch_counters_cases =
          ~party:5)
       "attempt=1/1 phase=reset -> attempt=1/1 phase=encounter -> attempt=1/1 \
        phase=catch -> attempt=1/1 phase=summary";
-    case "policy no encounter emits only reset phase"
-      (wild_counters_policy ~found:false ~intro_verdict:Shiny
+    case "policy no encounter twice in a row ends the run"
+      (wild_counters_policy ~found:(Fun.const false) ~intro_verdict:Shiny
          ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:5 ~party:5)
-      "attempt=1/5 phase=reset";
+      "attempt=1/5 phase=reset -> attempt=2/5 phase=reset";
+    case "policy no encounter once is a missed attempt: the next walks again"
+      (wild_counters_policy
+         ~found:(fun walk -> walk > 1)
+         ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:5 ~party:5)
+      "attempt=1/5 phase=reset -> attempt=2/5 phase=reset -> attempt=2/5 \
+       phase=catch -> attempt=2/5 phase=summary -> attempt=2/5 phase=shiny";
     case "legacy shiny catch reports attempt count through summary and shiny"
       (wild_counters_legacy ~encounters:3 ~capture_end:All_caught ~shiny:true
          ~attempts:25 ~party:5)
@@ -1510,6 +1530,7 @@ let caught_with summary =
       find_encounter = (fun () -> true);
       detect_shiny = None;
       on_miss = (fun ~party:_ -> ());
+      leave_shiny = Fun.const None;
       catch_battle = (fun () -> Caught caught_summary);
       finish_catch = (fun _ -> true);
       hand_over = ignore;

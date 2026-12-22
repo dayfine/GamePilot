@@ -48,29 +48,27 @@ let warp_tiles name =
         (fun (w : Grid_maps.Map_features.warp) -> (name, w.warp_pos))
         m.warps
 
-(* One water tile per map border that has water: where a surf from a joined map
-   enters an island with no warp on its shore (Route 21 North, Cerulean's cave
-   bank). *)
+(* Water tiles on the map's borders: where a surf from a joined map enters an
+   island with no warp on its shore (Route 21 North, Cerulean's cave bank, the
+   Water Labyrinth's island, whose border pools are split by rocks). Taken
+   nearest the stand first by {!entrances}. *)
 let border_water name =
   match map name with
   | Error _ -> []
   | Ok (m : Grid_maps.Map_data.t) ->
-      let is_water x y =
+      let w = Grid_maps.Grid.width m.tiles
+      and h = Grid_maps.Grid.height m.tiles in
+      let water (x, y) =
         match Grid_maps.Grid.find m.tiles { x; y } with
         | Some Grid_maps.Tile_kind.Water ->
             Some (name, { Grid_geometry.Tile_pos.x; y })
         | _ -> None
       in
-      let first_in xs = List.find_map Fun.id xs in
-      let w = Grid_maps.Grid.width m.tiles
-      and h = Grid_maps.Grid.height m.tiles in
-      List.filter_map Fun.id
-        [
-          first_in (List.init w (fun x -> is_water x 0));
-          first_in (List.init w (fun x -> is_water x (h - 1)));
-          first_in (List.init h (fun y -> is_water 0 y));
-          first_in (List.init h (fun y -> is_water (w - 1) y));
-        ]
+      List.filter_map water
+        (List.init w (fun x -> (x, 0))
+        @ List.init w (fun x -> (x, h - 1))
+        @ List.init h (fun y -> (0, y))
+        @ List.init h (fun y -> (w - 1, y)))
 
 (* Where walks to the place may start: its map's warps (nearest first, so a map
    split by water tries its own bank's warp before an unreachable cave mouth),
@@ -90,7 +88,9 @@ let entrances (p : Place_table.place) =
   in
   let own =
     List.sort (fun a b -> Int.compare (dist a) (dist b)) (warp_tiles name)
-  and water = border_water name in
+  and water =
+    List.sort (fun a b -> Int.compare (dist a) (dist b)) (border_water name)
+  in
   let others = List.concat_map warp_tiles joined in
   match own with
   | [] -> water @ others
@@ -189,10 +189,10 @@ let () =
     [
       case "every place's object is in the maps, usable from its stand tile"
         (fun () -> failures resolves)
-        "135 places, all pass";
+        "137 places, all pass";
       case "every place's stand tile is walked to from a warp"
         (fun () -> failures reachable)
-        "135 places, all pass";
+        "137 places, all pass";
       case "the Safari Zone walks end on the table's places" safari_places
         "shore true, grass true";
       case "every town's Fly name is one Fly knows" towns_fly

@@ -162,6 +162,19 @@ let stages =
     lands "abra" (D.Stage "mew")
       "no_living_dex_slot: mew has no living-dex slot (dex #1-#150, or an FRLG \
        species past #151)";
+    lands "rhyhorn"
+      (D.for_stand_in ~open_stage:(Some "rhydon") (D.Stage "exeggutor"))
+      "rhydon Box 11 pos 21";
+    lands "chansey"
+      (D.for_stand_in ~open_stage:(Some "chansey") D.Living_dex)
+      "chansey Box 11 pos 22";
+    lands "rhyhorn"
+      (D.for_stand_in ~open_stage:None (D.Stage "exeggutor"))
+      "rhyhorn Box 11 pos 20";
+    lands "rhyhorn"
+      (D.for_stand_in ~open_stage:(Some "rhydon")
+         (D.Slot { box = 9; pos = 13 }))
+      "Box 9 pos 13";
   ]
 
 let () =

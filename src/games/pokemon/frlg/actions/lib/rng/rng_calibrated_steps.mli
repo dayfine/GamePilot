@@ -49,9 +49,11 @@ val make_policy_catch :
   find_encounter:(unit -> bool) ->
   visual_shiny_check:bool ->
   on_miss:(party:int -> unit) ->
+  ?leave_shiny:(unit -> string option) ->
   config:Battle_catch_steps.config ->
   adapt:(unit -> policy -> policy) ->
   policy:policy ->
+  unit ->
   Wild_rng.policy_catch_steps
 (** {!Wild_rng.policy_catch_steps} from a battle starter, an optional shiny
     detector ({!keep_if_shiny}) and the policy as [adapt ()] makes it at each
@@ -70,6 +72,7 @@ val policy_catch_for :
   ?reset_mode:Rng_reset.mode ->
   find_encounter:(unit -> bool) ->
   ?on_miss:(party:int -> unit) ->
+  ?leave_shiny:(unit -> string option) ->
   ?adapt:(unit -> policy -> policy) ->
   ?shiny_ball_row:int ->
   catch_mode:Wild_rng_plan.catch_mode ->
@@ -123,6 +126,9 @@ type spec = {
   capture : Capture_plan.t;  (** Capture target, ball, and ball budget. *)
   catch_mode : Wild_rng_plan.catch_mode;  (** Catch strategy. *)
   visual_shiny_check : bool;  (** Whether battle-intro shiny detection runs. *)
+  keeps_shiny : string -> bool;
+      (** Whether a shiny of this species is caught; one that is not is left and
+          its target set aside ({!Wild_rng.policy_catch_steps.leave_shiny}). *)
   initial_boot_offset_ms : int;  (** Starting boot timing offset in ms. *)
   initial_ingame_offset : int;
       (** Starting in-game advance offset; on the Switch its odd parity is the
@@ -162,6 +168,13 @@ type spec = {
 }
 (** Encounter-specific hooks supplied to {!make}. *)
 
+type run_catch =
+  log:(string -> unit) ->
+  Battle_catch_steps.config ->
+  policy ->
+  Pokemon_catch.Catch_runner.outcome
+(** How a calibration catch is played: the live battle's, or a test's. *)
+
 val make :
   log:(string -> unit) ->
   ?show_counters:(Wire.Watch.counter list -> unit) ->
@@ -170,9 +183,11 @@ val make :
   ?shiny_ball_row:int ->
   ?excluded:(int * int) list ->
   ?on_exclude:(int * int -> unit) ->
+  ?run_catch:run_catch ->
+  ?read_foe:(unit -> string option) ->
   spec ->
   Wild_rng.game_steps
-(** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration from
-    [calibrator] (default empty; {!Rng_miss_calibration.carried_calibrator} on a
-    Switch run), avoiding [excluded] and telling [on_exclude] each target a miss
-    adds; [shiny_ball_row] as {!policy_catch_for}'s. *)
+(** Live {!Wild_rng.game_steps} calibrated across misses from [calibrator]
+    (default empty), avoiding [excluded]; [on_exclude] is told each target set
+    aside. [shiny_ball_row] as {!policy_catch_for}'s; [read_foe] reads the foe's
+    name for [keeps_shiny]. *)

@@ -190,6 +190,7 @@ let hunt_steps verdicts =
               phase = Intro_complete;
             });
       on_miss = (fun ~party:_ -> failwith "an unread intro was calibrated");
+      leave_shiny = Fun.const None;
       catch_battle = (fun () -> failwith "the hunt threw a ball");
       finish_catch = (fun _ -> failwith "the hunt finished a catch");
       hand_over = (fun _ -> failwith "the hunt handed over");

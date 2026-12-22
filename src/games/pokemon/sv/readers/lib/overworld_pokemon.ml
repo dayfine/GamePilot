@@ -6,11 +6,13 @@ let whole_frame =
   Switch.Native_box.of_fractions
     { left = 0.; top = 0.; width = 1.; height = 1. }
 
-(* OpenCV 8-bit HSV, 0xffHHSSVV (hue in half degrees). Herd: hue 16-28, a
-   Girafarig's yellow is 19-25. Scarlet's uniform orange (player, friends) is
-   4-10 and a subtitle's gold name bar 30-31, both outside, so nothing on
-   screen needs hiding. Grass: hue 34-92, sunlit or in shade. *)
-let herd = Switch.Find_probe.filter { min = 0xff10745b; max = 0xff1cffff }
+(* OpenCV 8-bit HSV, 0xffHHSSVV (hue in half degrees). Herd: hue 16-28, V >= 150
+   (0x96); a Girafarig's yellow is hue 19-25 with V 187-245, while Violet's
+   brown hair is darker (V 91-143) and would otherwise trigger self-dodges when
+   turning sideways outside [player_head]. Scarlet's uniform orange is 4-10 and
+   a subtitle's gold name bar is 30-31, both outside. Grass: hue 34-92, sunlit
+   or in shade. *)
+let herd = Switch.Find_probe.filter { min = 0xff107496; max = 0xff1cffff }
 let grass = Switch.Find_probe.filter { min = 0xff22371e; max = 0xff5cffff }
 let min_area = 100.
 let ring_px = 12.
@@ -75,9 +77,26 @@ let on_ground (b : Wire.Blob_find.blob) =
   && (not (is_name_bar_dot b))
   && not (is_dialog_mark b)
 
+let half = 0.5
+
+type box_bounds = { left : float; right : float; top : float; bottom : float }
+
+let player_head = { left = 820.; right = 1100.; top = 540.; bottom = 625. }
+let player_body = { left = 880.; right = 1010.; top = 530.; bottom = 960. }
+
+let centre_in bounds (b : Wire.Blob_find.blob) =
+  let cx = b.x +. (b.w *. half) and cy = b.y +. (b.h *. half) in
+  cx >= bounds.left && cx <= bounds.right && cy >= bounds.top
+  && cy <= bounds.bottom
+
+let on_player_head b = centre_in player_head b
+let on_player b = centre_in player_body b
+
 let is_pokemon (b : Wire.Blob_find.blob) =
   b.h > 0.
   && b.w /. b.h < max_aspect
+  && (not (on_player b))
+  && (not (on_player_head b))
   && Option.fold ~none:false ~some:(fun g -> g >= min_grass) b.ground
   && on_ground b
 
@@ -90,10 +109,40 @@ let sighting_of (b : Wire.Blob_find.blob) =
     grass = Option.value ~default:0. b.ground;
   }
 
-let half = 0.5
 let feet s = (s.x +. (s.w *. half), s.y +. s.h)
 
 let sightings m =
   Switch.Find_probe.read m probe_id
   |> List.filter is_pokemon |> List.map sighting_of
+  |> List.sort (fun a b -> compare (b.y +. b.h) (a.y +. a.h))
+
+let cave_probe_id = "sv.cave_pokemon"
+let warm = Switch.Find_probe.filter { min = 0xff0b325f; max = 0xff20ffff }
+let pink_hi = Switch.Find_probe.filter { min = 0xffa41c8c; max = 0xffb355dc }
+let pink_lo = Switch.Find_probe.filter { min = 0xff001c8c; max = 0xff0655dc }
+let venomoth = Switch.Find_probe.filter { min = 0xff722a73; max = 0xff94beff }
+let cave_stone = Switch.Find_probe.filter { min = 0xff5e5037; max = 0xff6effb4 }
+let cave_min_side = 14.
+let cave_min_area = 300.
+
+let is_cave_pokemon (b : Wire.Blob_find.blob) =
+  b.h > 0.
+  && b.w /. b.h < max_aspect
+  && b.fill *. b.w *. b.h >= cave_min_area
+  && (not (on_player b))
+  && Option.fold ~none:false ~some:(fun g -> g >= min_grass) b.ground
+  && on_ground b
+
+let cave_probes ~picture =
+  Switch.Find_probe.probe ~picture ~id:cave_probe_id whole_frame
+    (Wire.Blob_find.params ~hsv:true
+       ~min_size:(cave_min_side, cave_min_side)
+       ~ground:([ cave_stone ], ring_px)
+       ~filters:[ warm; pink_hi; pink_lo; venomoth ]
+       ~min_area ())
+
+let cave_sightings m =
+  Switch.Find_probe.read m cave_probe_id
+  |> List.filter is_cave_pokemon
+  |> List.map sighting_of
   |> List.sort (fun a b -> compare (b.y +. b.h) (a.y +. a.h))

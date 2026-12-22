@@ -161,6 +161,30 @@ let table_tests =
       assert_that (List.hd Egg_targets.ids) (string "squirtle") );
     ( "each egg is listed once" >:: fun _ ->
       assert_that (unique Egg_targets.ids) (bool true) );
+    ( "every other parent names an egg in the table" >:: fun _ ->
+      assert_that
+        (List.for_all
+           (fun p -> Egg_targets.of_parent p <> None)
+           Egg_targets.parent_ids)
+        (bool true) );
+    ( "every stage of a link-traded line gives its egg, at medium" >:: fun _ ->
+      List.iter
+        (fun (parent, egg) ->
+          assert_that
+            (match Egg_targets.of_parent parent with
+            | Some t -> t.species = egg && t.compatibility = S.Medium
+            | None -> false)
+            (bool true))
+        [
+          ("ivysaur", "bulbasaur");
+          ("venusaur", "bulbasaur");
+          ("charmander", "charmander");
+          ("charmeleon", "charmander");
+          ("charizard", "charmander");
+          ("magmar", "magby");
+          ("azumarill", "azurill");
+          ("kabutops", "kabuto");
+        ] );
     ( "a parent_ivs text reads in stat order" >:: fun _ ->
       assert_that
         (Egg_run_options.parse_ivs "1/2/3/4/5/6" = Ok pikachu)

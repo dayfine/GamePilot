@@ -13,6 +13,13 @@ type compatibility =
   | Medium  (** 50. *)
   | High  (** 70: the same species from two trainers. *)
 
+val compatibility_of_name : string -> (compatibility, string) result
+(** ["low"], ["medium"] or ["high"], as options, plans and saved files name it;
+    an error for any other name. *)
+
+val compatibility_name : compatibility -> string
+(** The inverse of {!compatibility_of_name}. *)
+
 (** Which parent an inherited IV is from. *)
 type parent = Parent_a  (** The first. *) | Parent_b  (** The second. *)
 

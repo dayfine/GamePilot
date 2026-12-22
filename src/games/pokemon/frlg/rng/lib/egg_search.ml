@@ -1,6 +1,20 @@
 module G = Pokemon_generation
 
 type compatibility = Low | Medium | High
+
+let compatibility_of_name = function
+  | "low" -> Ok Low
+  | "medium" -> Ok Medium
+  | "high" -> Ok High
+  | other ->
+      Error
+        (Printf.sprintf "compatibility is %s, not low, medium or high" other)
+
+let compatibility_name : compatibility -> string = function
+  | Low -> "low"
+  | Medium -> "medium"
+  | High -> "high"
+
 type parent = Parent_a | Parent_b
 
 type inheritance = {
