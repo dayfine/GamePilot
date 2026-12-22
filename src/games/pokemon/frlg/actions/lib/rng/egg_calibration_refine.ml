@@ -17,13 +17,24 @@ type options = {
   take_first : bool;
   advance_radius : int;
   history_settles_ties : bool;
+  confirm_lone : bool;
 }
 
 let held_options =
-  { take_first = true; advance_radius = 1; history_settles_ties = true }
+  {
+    take_first = true;
+    advance_radius = 1;
+    history_settles_ties = true;
+    confirm_lone = false;
+  }
 
 let pickup_options =
-  { take_first = false; advance_radius = 2; history_settles_ties = false }
+  {
+    take_first = false;
+    advance_radius = 2;
+    history_settles_ties = false;
+    confirm_lone = true;
+  }
 
 type search = {
   pairs : MS.observation -> EM.hit list;
@@ -83,6 +94,24 @@ let candy ~log (c : Rng_candy_refinement.candies) s pairs =
         (true, pairs)
     | Some miss -> (false, narrow s miss.observation pairs)
 
+(* Candies until [update] finishes; [to_confirm]: a lone match, not recorded
+   when its candy fails. *)
+let rec candied ~log (cs : Rng_candy_refinement.candies) s ~to_confirm ~update i
+    pairs (r : H.update) =
+  let candies = cs.max_rare_candies in
+  if r.finished || i >= candies then (pairs, r)
+  else
+    match candy ~log cs s pairs with
+    | true, pairs when to_confirm ->
+        log "The match was not confirmed: not recorded.";
+        (pairs, { r with finished = true })
+    | failed, pairs ->
+        let force_finish =
+          failed || i = candies - 1 || s.indistinguishable pairs
+        in
+        update ~force_finish r.uncertain r.history pairs
+        |> candied ~log cs s ~to_confirm ~update (i + 1) pairs
+
 let refine ~log (cs : Rng_candy_refinement.candies) s opts u h ~max_length c obs
     =
   let candies = cs.max_rare_candies in
@@ -91,18 +120,12 @@ let refine ~log (cs : Rng_candy_refinement.candies) s opts u h ~max_length c obs
       ~max_length c ~max_advance_possibilities:1
       ~advance_radius:opts.advance_radius ~force_finish (states opts pairs)
   in
-  let rec loop i pairs (r : H.update) =
-    if r.finished || i >= candies then (pairs, r)
-    else
-      let failed, pairs = candy ~log cs s pairs in
-      let force_finish =
-        failed || i = candies - 1 || s.indistinguishable pairs
-      in
-      loop (i + 1) pairs (update ~force_finish r.uncertain r.history pairs)
-  in
   let pairs = s.pairs obs in
-  let force_finish =
-    candies = 0 || H.all_equal (states opts pairs) || s.indistinguishable pairs
+  let alike = H.all_equal (states opts pairs) || s.indistinguishable pairs in
+  let to_confirm = opts.confirm_lone && candies > 0 && pairs <> [] && alike in
+  let first : H.update =
+    if to_confirm then { finished = false; uncertain = u; history = h }
+    else update ~force_finish:(candies = 0 || alike) u h pairs
   in
-  let pairs, r = loop 0 pairs (update ~force_finish u h pairs) in
+  let pairs, r = candied ~log cs s ~to_confirm ~update 0 pairs first in
   { hits = states opts pairs; uncertain = r.uncertain; history = r.history }

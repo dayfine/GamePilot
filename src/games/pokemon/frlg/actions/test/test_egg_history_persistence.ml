@@ -3,6 +3,7 @@
    side saved to a temporary file and loaded back. *)
 
 open OUnit2
+open Matchers
 open Frlg_actions
 module C = Frlg_rng.Switch_rng_calibration
 module EH = Frlg_rng.Egg_calibration_histories
@@ -33,17 +34,29 @@ let persistence ?path ?saved_entry () =
 
 let place = P.make (persistence ()) ~compatibility:Low egg
 
-let saved_place =
+let place_with hist =
   let target = place.target in
   let egg_histories =
     Frlg_rng.Egg_calibration_store.with_side [] target Held
-      (Frlg_rng.Egg_calibration_store.side_of held_hist Held)
+      (Frlg_rng.Egg_calibration_store.side_of hist Held)
   in
   P.make
     (persistence ~saved_entry:{ C.empty_entry with egg_histories } ())
     ~compatibility:Low egg
 
+let saved_place = place_with held_hist
+
+(* Offsets saved after attempts that hit nothing. *)
+let no_hits : EH.t = { (EH.make c0) with calibrations = c1 }
 let load ?(log = ignore) t f = P.load ~log t f ~initial:c0
+
+let offsets =
+  equal_to ~printer:(fun (c : H.calibrations) ->
+      Printf.sprintf "%.1f %.1f %.1f" c.seed_offset c.csf_offset c.ingame_offset)
+
+let loaded_offsets hist =
+  load (Some (place_with hist)) Held
+  |> Option.map (fun (h : EH.t) -> h.calibrations)
 
 (* The held side saved to a temporary file, then read back as a new run. *)
 let saved_and_loaded ctxt =
@@ -75,6 +88,13 @@ let tests =
       assert_bool "none" (load (Some place) Held = None) );
     ( "a saved side loads as it was saved" >:: fun _ ->
       assert_bool "restored" (load (Some saved_place) Held = Some held_hist) );
+    ( "saved offsets with no hit: the plan's are used" >:: fun _ ->
+      assert_that (loaded_offsets no_hits) (is_some_and (offsets c0)) );
+    ( "saved offsets with only a wild hit are kept" >:: fun _ ->
+      let wild = held_hist.held in
+      assert_that
+        (loaded_offsets { no_hits with wild })
+        (is_some_and (offsets c1)) );
     ( "a side saved at another compatibility loads nothing" >:: fun _ ->
       let target = { saved_place.target with compatibility = Medium } in
       assert_bool "none" (load (Some { saved_place with target }) Held = None)

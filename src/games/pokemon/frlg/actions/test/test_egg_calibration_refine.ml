@@ -94,6 +94,15 @@ let two_methods =
   in
   lazy (refine R.held_options search)
 
+let lone_pickup = lazy (refine R.pickup_options (search a a))
+
+(* A match at level 5 that level 6 does not show. *)
+let chance =
+  {
+    R.pairs = (fun o -> if o.level <= 5 then [ a ] else []);
+    indistinguishable = (fun _ -> false);
+  }
+
 let failed = lazy (refine ~ok:false R.held_options (search a b))
 
 let tests =
@@ -114,6 +123,19 @@ let tests =
       assert_that (advances (Lazy.force two_methods).result) (ints []) );
     ( "the pickup options keep the pickup side" >:: fun _ ->
       let r = refine R.pickup_options (search a b) in
+      assert_that (advances r.result) (ints [ 3000 ]) );
+    ( "a lone pickup match: one candy confirms it" >:: fun _ ->
+      assert_that (Lazy.force lone_pickup).used (int 1) );
+    ( "a lone pickup match confirmed: decided" >:: fun _ ->
+      assert_that (advances (Lazy.force lone_pickup).result) (ints [ 3000 ]) );
+    ( "a lone pickup match the candy refutes: no hit" >:: fun _ ->
+      assert_that (advances (refine R.pickup_options chance).result) (ints [])
+    );
+    ( "a lone pickup match whose candy failed: no hit" >:: fun _ ->
+      let r = refine ~ok:false R.pickup_options (search a a) in
+      assert_that (advances r.result) (ints []) );
+    ( "a lone pickup match with no candies to use: decided" >:: fun _ ->
+      let r = refine ~max_rare_candies:0 R.pickup_options (search a a) in
       assert_that (advances r.result) (ints [ 3000 ]) );
     ( "no candies: none used" >:: fun _ ->
       assert_that (Lazy.force no_candies).used (int 0) );
