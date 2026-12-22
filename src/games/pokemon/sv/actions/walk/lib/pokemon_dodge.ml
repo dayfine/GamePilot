@@ -253,37 +253,48 @@ let turn t _pokemon =
   else if Float.abs (off_line t) <= reach.on_line_within then hold_line t
   else back_to_line t
 
-let clear_of_max_deg = 45.
+let clear_of_max = 45.
+
+let clear_of_rank t d =
+  let m = margin ~wide:true t d in
+  if m >= 0. then (false, Float.abs d) else (true, -.m)
 
 let clear_of p =
-  let b =
-    Tracks.standing ~along:p.ahead ~across:p.side ~hits:Tracks.confirm_hits
+  let open Tracks in
+  let t =
+    {
+      on_line with
+      tracks = [ standing ~along:p.ahead ~across:p.side ~hits:confirm_hits ];
+    }
   in
-  let t = { on_line with tracks = [ b ] } in
   if p.ahead <= 0. || margin ~wide:true t 0. >= 0. then 0.
   else
-    let ok d = Float.abs d <= clear_of_max_deg && allowed t (place t) d in
-    let opts = List.filter ok candidates in
-    let clear = List.filter (fun d -> margin ~wide:true t d >= 0.) opts in
-    let widest d = (-.margin ~wide:true t d, cost t ~goal:0. d) in
-    match best ~by:(cost t ~goal:0.) clear with
-    | Some d -> d
-    | None -> Option.value ~default:0. (best ~by:widest opts)
+    let ok d = Float.abs d <= clear_of_max in
+    Option.value ~default:0.
+      (best ~by:(clear_of_rank t) (List.filter ok candidates))
 
-(* Turn nearest [want] clear of ground (e.g. when running from a "!"). *)
+(* The turn nearest [want] whose way keeps clear of the ground, for a turn
+   chosen for another reason (running from a "!"); [want] itself when no rock
+   is near or none is clear. *)
 let clear_of_ground t want =
   if rock_margin t want >= 0. then want
   else
     let clear = List.filter (fun d -> rock_margin t d >= 0.) candidates in
     Option.value ~default:want (best ~by:(fun d -> Float.abs (d -. want)) clear)
 
+(* A detour still uses up some of the recording, so that a walk turned across
+   or back along its line for long ends by its clock. *)
 let least_progress = 0.4
 let progress ~deg ~ms = ms *. Float.max least_progress (cos (radians deg))
 
 let moved ?camera_turn ?stick t ~dt_ms ~deg =
   let pose = Sv_nav.Walk_pose.moved ?camera_turn ?stick t.pose ~dt_ms ~deg in
-  let tracks = Tracks.moved ~walk:(Sv_nav.Walk_pose.at pose) ~dt_ms t.tracks in
-  { t with pose; held = deg; tracks }
+  {
+    t with
+    pose;
+    held = deg;
+    tracks = Tracks.moved ~walk:(Sv_nav.Walk_pose.at pose) ~dt_ms t.tracks;
+  }
 
 let along ~stick:(x, y) p =
   let a = Float.atan2 x y in

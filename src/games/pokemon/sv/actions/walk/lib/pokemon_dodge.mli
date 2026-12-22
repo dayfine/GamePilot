@@ -86,9 +86,10 @@ val nearest : pokemon list -> pokemon option
 (** The Pokémon nearest the player. *)
 
 val clear_of : pokemon -> float
-(** The turn that passes one standing Pokémon ahead outside its {!safety},
-    however near it is: 0 when the path already does, or when it stands behind.
-*)
+(** The smallest turn within +/-45 degrees that passes one standing Pokémon
+    ahead outside its roomy {!safety} (falling back to the widest margin within
+    +/-45 degrees when none does): 0 when straight ahead already clears it, or
+    when it stands behind. *)
 
 type safety = {
   contact : float;  (** centres this near: a battle starts *)
