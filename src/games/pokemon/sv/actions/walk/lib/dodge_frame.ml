@@ -138,7 +138,8 @@ let corridor_want w reading pokemon =
   let next_c, center_deg = Corridor_edges.center_step w.center reading in
   w.center <- next_c;
   if Pokemon_dodge.avoiding w.gap then
-    Corridor_edges.clamp_away_from_wall reading (Pokemon_dodge.turn w.gap pokemon)
+    Corridor_edges.clamp_away_from_wall reading
+      (Pokemon_dodge.turn w.gap pokemon)
   else center_deg
 
 let read_avoid w ~stick (seen : seen) =
@@ -164,7 +165,10 @@ let read_frame setup w ~(state : state) ~t_ms ~stick (seen : seen) =
 
 let arrived setup (seen : seen) =
   match setup.arrive_x_px with
-  | Some x -> List.exists (fun (s : Camera_aim.sighting) -> s.left_px >= x) seen.landmark
+  | Some x ->
+      List.exists
+        (fun (s : Camera_aim.sighting) -> s.left_px >= x)
+        seen.landmark
   | None -> false
 
 let at_keyframe setup (seen : seen) =
@@ -194,10 +198,13 @@ let follow_tap setup w ~(state : state) ~t_ms (seen : seen) =
 
 let recording_ms (state : state) ~start ~t_ms =
   float_of_int state.played_ms
-  +. if state.tail then 0. else Pokemon_dodge.progress ~deg:state.deg ~ms:(t_ms -. start)
+  +.
+  if state.tail then 0.
+  else Pokemon_dodge.progress ~deg:state.deg ~ms:(t_ms -. start)
 
 let turned setup ~from_ms ~to_ms =
-  Sv_nav.Recorded_path.camera_turn ~yaw:setup.yaw setup.recording ~from_ms ~to_ms
+  Sv_nav.Recorded_path.camera_turn ~yaw:setup.yaw setup.recording ~from_ms
+    ~to_ms
 
 (* The camera tapped back onto the heading the waypoint key frames want
    (Sv_rules.Keyframe_steer), once the last tap has settled, on a reading not
@@ -237,7 +244,8 @@ let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
   match (setup.steer, seen.keyframe, setup.follow) with
   | Some steer, Some hits, None
     when t_ms >= state.tap_ready_at +. S.reading_lag_ms
-         && t_ms >= state.blind_until && state.steered_on <> Some hits ->
+         && t_ms >= state.blind_until
+         && state.steered_on <> Some hits ->
       steer_from setup w steer ~at_ms:(recording_ms state ~start ~t_ms) hits
   | _ -> ()
 

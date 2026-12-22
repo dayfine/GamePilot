@@ -1,5 +1,5 @@
-(** Converts live corridor perception ({!Sv_readers.Corridor_surface.reading} and
-    {!Sv_readers.Far_band} upper-mid brightness) into walking-view
+(** Converts live corridor perception ({!Sv_readers.Corridor_surface.reading}
+    and {!Sv_readers.Far_band} upper-mid brightness) into walking-view
     {!Edge_sectors.t} obstacles for {!Pokemon_dodge}, so a corridor walk stays
     centred away from walls, boulders and cliff edges. GamePilot's own. *)
 
@@ -17,8 +17,8 @@ val far_band_luma : Sv_readers.Gray_pgm.t -> float * float * float
     of a 160x40 {!Sv_readers.Far_band} frame. *)
 
 val far_band_open_side : Sv_readers.Gray_pgm.t -> float
-(** [+1.] when the right side of the upper-mid band is at least as bright as
-    the left, [-1.] when the left side is brighter. *)
+(** [+1.] when the right side of the upper-mid band is at least as bright as the
+    left, [-1.] when the left side is brighter. *)
 
 val far_band_rocks : Sv_readers.Gray_pgm.t -> Overworld_camera.pokemon list
 (** Wall obstacles from a dark cliff, rock outcrop or cave wall on one side of

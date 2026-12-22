@@ -49,7 +49,8 @@ let log_turn (setup : setup) steps (state : state) (w : watch) ~left ~at_ms =
   | Some t, Some (c, _), Some s ->
       steps.log
         (Printf.sprintf "keyframe steer: %s; %s, %d ms left."
-           (Sv_rules.Keyframe_steer.off_text s c) (Taps.text t) left)
+           (Sv_rules.Keyframe_steer.off_text s c)
+           (Taps.text t) left)
   | Some t, _, _ ->
       steps.log (Printf.sprintf "follow: %s, %d ms left." (Taps.text t) left)
   | None, _, _ -> ()
@@ -270,7 +271,13 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
     ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw) moves =
   let setup =
     {
-      avoid = gap; lanes; rim; arrive_x_px; keyframe; yaw = camera_yaw; steer;
+      avoid = gap;
+      lanes;
+      rim;
+      arrive_x_px;
+      keyframe;
+      yaw = camera_yaw;
+      steer;
       follow =
         Option.map
           (fun landmark -> Taps.{ landmark; rate = Sv_rules.camera_tap_rate })
@@ -283,10 +290,20 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
   in
   let init : state =
     {
-      gap = on_recording setup moves; alert = Alert_escape.calm; deg = 0.;
-      battles = 0; tail_left = max_tail_ms; tail = false; tap = None;
-      tap_ready_at = 0.; blind_until = 0.; fled_at = None; played_ms = 0;
-      steered = false; steered_on = None; center = Corridor_edges.empty_center;
+      gap = on_recording setup moves;
+      alert = Alert_escape.calm;
+      deg = 0.;
+      battles = 0;
+      tail_left = max_tail_ms;
+      tail = false;
+      tap = None;
+      tap_ready_at = 0.;
+      blind_until = 0.;
+      fled_at = None;
+      played_ms = 0;
+      steered = false;
+      steered_on = None;
+      center = Corridor_edges.empty_center;
     }
   in
   keyframe_reached setup steps
