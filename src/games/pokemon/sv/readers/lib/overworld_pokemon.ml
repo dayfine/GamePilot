@@ -6,13 +6,13 @@ let whole_frame =
   Switch.Native_box.of_fractions
     { left = 0.; top = 0.; width = 1.; height = 1. }
 
-(* OpenCV 8-bit HSV, 0xffHHSSVV (hue in half degrees). Herd: hue 16-28, a
-   Girafarig's yellow is 19-25. Scarlet's uniform orange is 4-10 and a
-   subtitle's gold name bar is 30-31, both outside; [on_player_head] masks the
-   player's head (such as Violet's brown hair or hat) in the centre of the
-   walking view without hiding Pokémon ahead of or beside the player. Grass:
-   hue 34-92, sunlit or in shade. *)
-let herd = Switch.Find_probe.filter { min = 0xff10745b; max = 0xff1cffff }
+(* OpenCV 8-bit HSV, 0xffHHSSVV (hue in half degrees). Herd: hue 16-28, V >= 150
+   (0x96); a Girafarig's yellow is hue 19-25 with V 187-245, while Violet's
+   brown hair is darker (V 91-143) and would otherwise trigger self-dodges when
+   turning sideways outside [player_head]. Scarlet's uniform orange is 4-10 and
+   a subtitle's gold name bar is 30-31, both outside. Grass: hue 34-92, sunlit
+   or in shade. *)
+let herd = Switch.Find_probe.filter { min = 0xff107496; max = 0xff1cffff }
 let grass = Switch.Find_probe.filter { min = 0xff22371e; max = 0xff5cffff }
 let min_area = 100.
 let ring_px = 12.
@@ -82,7 +82,7 @@ let half = 0.5
 type box_bounds = { left : float; right : float; top : float; bottom : float }
 
 let player_head = { left = 820.; right = 1100.; top = 540.; bottom = 625. }
-let player_body = { left = 820.; right = 1100.; top = 450.; bottom = 960. }
+let player_body = { left = 880.; right = 1010.; top = 530.; bottom = 960. }
 
 let centre_in bounds (b : Wire.Blob_find.blob) =
   let cx = b.x +. (b.w *. half) and cy = b.y +. (b.h *. half) in
@@ -95,6 +95,7 @@ let on_player b = centre_in player_body b
 let is_pokemon (b : Wire.Blob_find.blob) =
   b.h > 0.
   && b.w /. b.h < max_aspect
+  && (not (on_player b))
   && (not (on_player_head b))
   && Option.fold ~none:false ~some:(fun g -> g >= min_grass) b.ground
   && on_ground b
