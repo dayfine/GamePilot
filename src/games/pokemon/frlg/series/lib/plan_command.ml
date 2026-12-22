@@ -73,6 +73,7 @@ let options flags : Frlg_checkpoints.Checkpoint_run.options =
     default_frame_model = Frlg_actions.Wild_rng_plan.default_frame_model;
     rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
     console_id = None;
+    open_stage = Living_dex_need.of_console None;
     log = logger flags.log_file;
   }
 

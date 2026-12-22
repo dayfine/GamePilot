@@ -16,6 +16,7 @@ type config = {
   default_frame_model : string;
   rng_reset_mode : Rng_reset.mode;
   console_id : string option;
+  open_stage : string -> (string option, string) result;
   log : string -> unit;
 }
 (** {!Checkpoint_game.config}, whose fields are documented there. *)

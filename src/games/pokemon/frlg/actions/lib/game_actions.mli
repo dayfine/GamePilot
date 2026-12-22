@@ -13,6 +13,8 @@ type context = {
   console_id : string option;
       (** The run's console, for the actions that keep something per console
           (the SID Finder's trainer ids). *)
+  open_stage : string -> (string option, string) result;
+      (** {!Checkpoint_game.config}. *)
 }
 
 val perform :

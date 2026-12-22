@@ -41,8 +41,8 @@ let keep_if_shiny ~log ~species
   reading
 
 let make_policy_catch ~log ~reset_mode ~species ~find_encounter
-    ~visual_shiny_check ~on_miss ~config ~adapt ~policy :
-    Wild_rng.policy_catch_steps =
+    ~visual_shiny_check ~on_miss ?(leave_shiny = fun () -> None) ~config ~adapt
+    ~policy () : Wild_rng.policy_catch_steps =
   let detect () =
     keep_if_shiny ~log ~species
       (Frlg_readers.Shiny_encounter_detector.detect ())
@@ -52,6 +52,7 @@ let make_policy_catch ~log ~reset_mode ~species ~find_encounter
     find_encounter;
     detect_shiny;
     on_miss;
+    leave_shiny;
     catch_battle =
       (fun () ->
         Pokemon_catch.Catch_runner.run ~log
@@ -67,8 +68,8 @@ let ball_row_catch ~ball_row ((config : Battle_catch_steps.config), policy) =
     { policy with Pokemon_catch.Catch_state.ball_name } )
 
 let policy_catch_for ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter
-    ?(on_miss = fun ~party:_ -> ()) ?(adapt = fun () -> Fun.id) ?shiny_ball_row
-    ~catch_mode ~visual_shiny_check capture =
+    ?(on_miss = fun ~party:_ -> ()) ?leave_shiny ?(adapt = fun () -> Fun.id)
+    ?shiny_ball_row ~catch_mode ~visual_shiny_check capture =
   let species = Capture_plan.target_name capture.Capture_plan.target in
   let mk ~visual_shiny_check (config, policy) =
     let config, policy =
@@ -76,8 +77,8 @@ let policy_catch_for ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter
       | Some ball_row -> ball_row_catch ~ball_row (config, policy)
       | None -> (config, policy)
     in
-    make_policy_catch ~log ~reset_mode ~species ~find_encounter ~on_miss ~adapt
-      ~visual_shiny_check ~config ~policy
+    make_policy_catch ~log ~reset_mode ~species ~find_encounter ~on_miss
+      ?leave_shiny ~adapt ~visual_shiny_check ~config ~policy ()
   in
   match (catch_mode, visual_shiny_check) with
   | P.Throw_only, false -> None
@@ -109,6 +110,7 @@ type spec = {
   capture : Capture_plan.t;
   catch_mode : P.catch_mode;
   visual_shiny_check : bool;
+  keeps_shiny : string -> bool;
   initial_boot_offset_ms : int;
   initial_ingame_offset : int;
   calibration_catch :
@@ -271,6 +273,15 @@ let fast_calibration_on_miss ~log st ~run_catch ~shiny_at ~party =
   | Some policy ->
       calibration_catch ~log st ~run_catch ~foe_species ~shiny_at ~party policy
 
+(* A shiny of a species the hunt does not keep is left uncaught, and its target
+   set aside: the same aim would meet the same shiny again. *)
+let leave_shiny ~log st ~read_foe () =
+  match read_foe () with
+  | Some species when not (st.spec.keeps_shiny species) ->
+      keep_aim_moving ~log st !(st.target) None;
+      Some species
+  | Some _ | None -> None
+
 let calibrated_catch ~log ~show_counters ~find_encounter ~prepare capture ~party
     =
   match prepare () with
@@ -291,7 +302,8 @@ let initial_csf_offset ?saved spec =
 
 let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
     ?(calibrator = RC.empty) ?shiny_ball_row ?(excluded = [])
-    ?(on_exclude = ignore) ?(run_catch = catch_in_battle) (spec : spec) :
+    ?(on_exclude = ignore) ?(run_catch = catch_in_battle)
+    ?(read_foe = Capture_steps.read_foe_species) (spec : spec) :
     Wild_rng.game_steps =
   let attempt = ref 0 and total = max 1 spec.total_attempts in
   let st =
@@ -327,6 +339,7 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
         ~prepare;
     policy_catch =
       policy_catch_for ~log ~reset_mode:spec.reset_mode ~find_encounter ~on_miss
+        ~leave_shiny:(leave_shiny ~log st ~read_foe)
         ~adapt:(fun () -> !(st.target).adapt_policy)
         ?shiny_ball_row ~catch_mode:spec.catch_mode
         ~visual_shiny_check:spec.visual_shiny_check spec.capture;

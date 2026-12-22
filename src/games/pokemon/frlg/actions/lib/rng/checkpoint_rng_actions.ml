@@ -30,8 +30,8 @@ let run_wild_rng t ?persistence ~max_rare_candies (plan : Wild_rng_plan.t) () =
   in
   let game_steps =
     Wild_rng_steps.live_calibrated_game_steps ~log
-      ~reset_mode:t.config.rng_reset_mode ?persistence ~max_rare_candies plan
-      target
+      ~reset_mode:t.config.rng_reset_mode ?persistence ~max_rare_candies
+      ~open_stage:t.config.open_stage plan target
   in
   let r =
     Wild_rng.run game_steps plan.capture ~party:(Party_roster.size !(t.party))

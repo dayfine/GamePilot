@@ -48,6 +48,11 @@ let no_slot species =
     (species
    ^ " has no living-dex slot (dex #1-#150, or an FRLG species past #151)")
 
+let for_stand_in ~open_stage = function
+  | Living_dex | Stage _ ->
+      Option.fold ~none:Living_dex ~some:(fun s -> Stage s) open_stage
+  | (Slot _ | Box _) as to_ -> to_
+
 type choice = { slot : P.slot; stage : string option }
 
 let living_dex_choice names species =

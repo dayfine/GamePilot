@@ -82,6 +82,11 @@
   gamepilot.room_policy))
 
 (test
+ (name test_living_dex_need)
+ (modules test_living_dex_need)
+ (libraries ounit2 matchers gamepilot.frlg_series gamepilot.frlg_actions))
+
+(test
  (name test_dex_have)
  (modules test_dex_have)
  (libraries ounit2 matchers gamepilot.frlg_series gamepilot.frlg_actions))

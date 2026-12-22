@@ -32,6 +32,8 @@ type options = {
   console_id : string option;
       (** The console the run drives, whose Switch RNG calibration the RNG
           actions use ({!Frlg_actions.Checkpoint_game.config}). *)
+  open_stage : string -> (string option, string) result;
+      (** {!Frlg_actions.Checkpoint_game.config}. *)
   log : string -> unit;
 }
 

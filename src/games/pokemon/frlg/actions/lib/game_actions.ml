@@ -7,6 +7,7 @@ type context = {
   stocks : unit -> (Mart_plan.stocks, string) result;
   options : Run_options.t;
   console_id : string option;
+  open_stage : string -> (string option, string) result;
 }
 
 let resolve ctx member =
@@ -184,8 +185,22 @@ let slot_targets ctx : R.deposit -> Pc_deposit_steps.target list = function
         [ { species = Some s; slot = None; knows = [] } ]
   | deposit -> deposited ctx deposit
 
-let deposit_to ctx targets to_ =
-  match targets with
+(* A catch that stood in goes by its own line, not the plan's. *)
+let stand_in_target ctx (deposit : R.deposit) to_ =
+  let stand_in =
+    match deposit with
+    | Members [ s ] -> Party_roster.standing_in !(ctx.party) s
+    | Members _ | Holding_no_mail | Identified _ -> None
+  in
+  let own caught =
+    let open_stage = Result.value (ctx.open_stage caught) ~default:None in
+    Deposit_target.for_stand_in ~open_stage to_
+  in
+  Option.fold ~none:to_ ~some:own stand_in
+
+let deposit_to ctx deposit to_ =
+  let to_ = stand_in_target ctx deposit to_ in
+  match slot_targets ctx deposit with
   | [ t ] -> deposit_one ctx to_ t
   | _ ->
       raise
@@ -219,8 +234,7 @@ let body ctx (request : R.t) () =
   | Pc_deposit (deposit, None) -> pc_deposit ctx deposit
   | Pc_deposit (deposit, Some (Deposit_target.Box box)) ->
       pc_deposit ~box ctx deposit
-  | Pc_deposit (deposit, Some to_) ->
-      deposit_to ctx (slot_targets ctx deposit) to_
+  | Pc_deposit (deposit, Some to_) -> deposit_to ctx deposit to_
   | Pc_withdraw w -> (
       match Box_to_party.withdraw ~log w with
       | Ok species ->

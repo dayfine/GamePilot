@@ -151,11 +151,23 @@ val calibrate_wild_miss :
     [MAX_RARE_CANDIES]) on the catch in [slot] while its reading matches several
     states. Persisted to [persistence] only when [is_switch]. *)
 
+val keeps_shiny :
+  log:(string -> unit) ->
+  open_stage:(string -> (string option, string) result) ->
+  Wild_rng_plan.t ->
+  string ->
+  bool
+(** Whether the hunt catches a shiny of this species: in the Safari Zone the
+    plan's own, and another Safari target while the save needs one
+    ([open_stage], {!Checkpoint_game.config}; not known: left and logged); every
+    shiny elsewhere. *)
+
 val live_calibrated_game_steps :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
   ?persistence:Rng_miss_calibration.persistence ->
   ?max_rare_candies:int ->
+  open_stage:(string -> (string option, string) result) ->
   Wild_rng_plan.t ->
   Frlg_rng.Wild_target.t ->
   Wild_rng.game_steps
