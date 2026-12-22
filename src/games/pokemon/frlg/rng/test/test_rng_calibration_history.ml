@@ -62,8 +62,61 @@ let select_unheld h =
   EH.select ~log:quiet h ~seed_values:window ~seed_position:target_row
     ~advances:5 EH.Held ~previously_hit_held_frame:false ~times_not_held:0
 
+let held_cal seed_offset csf_offset ingame_offset : H.calibrations =
+  { seed_offset; csf_offset; ingame_offset }
+
+(* Two console eggs of seed 2EC0 with target 602: a compatibility of 20% gives
+   an egg only on frames 599, 602 and 605 there, so both read all three. *)
+let tied_eggs ~history_settles_ties resolved =
+  let egg c (r : H.update) =
+    H.update ~history_settles_ties ~log:quiet r.uncertain r.history
+      ~max_length:10 c ~max_advance_possibilities:1 ~advance_radius:1
+      ~force_finish:true
+      (List.map (st 0x2EC0) [ 599; 602; 605 ])
+  in
+  {
+    H.finished = true;
+    uncertain = uncertain 0;
+    history = { entries = resolved };
+  }
+  |> egg (held_cal 0.8333 0.1004 (-2.2799))
+  |> egg (held_cal 0.9625 0.1004 (-2.2799))
+
+let resolved_eggs =
+  [
+    (held_cal 0.5833 (-0.3406) (-2.25), st 0xE665 600);
+    (held_cal 0.0833 (-0.3996) (-2.25), st 0x7899 601);
+    (held_cal (-0.1667) (-0.3996) (-2.25), st 0x9C28 601);
+  ]
+
+let confirmed (r : H.update) =
+  fst
+    (EH.confirm_held_frame_hit r.history r.uncertain ~locked_in:false
+       ~target_seed:0x2EC0 ~target_advance:602)
+
 let tests =
   [
+    ( "eggs that always tie on the same frames never confirm by themselves"
+    >:: fun _ ->
+      assert_that
+        (confirmed (tied_eggs ~history_settles_ties:false resolved_eggs))
+        (equal_to false) );
+    ( "the resolved hits settle a tie the target seed's eggs repeat" >:: fun _ ->
+      let r = tied_eggs ~history_settles_ties:true resolved_eggs in
+      assert_that (List.length r.uncertain.attempts) (equal_to 0);
+      assert_that (confirmed r) (equal_to true) );
+    ( "resolved hits near another tied frame choose that one" >:: fun _ ->
+      let early =
+        List.map
+          (fun (c, (s : H.state)) -> (c, st s.seed (s.advance - 3)))
+          resolved_eggs
+      in
+      assert_that
+        (confirmed (tied_eggs ~history_settles_ties:true early))
+        (equal_to false) );
+    ( "with no resolved hit the tie stays" >:: fun _ ->
+      let r = tied_eggs ~history_settles_ties:true [] in
+      assert_that (List.length r.uncertain.attempts) (equal_to 2) );
     ( "before a held hit, a wild hit a row early still moves the seed offset"
     >:: fun _ ->
       (* Console B, 12-21: the log printed a new seed calibration after each
