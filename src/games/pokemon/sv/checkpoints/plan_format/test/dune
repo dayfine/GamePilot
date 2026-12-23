@@ -92,4 +92,11 @@
 (test
  (name test_segment_decode)
  (modules test_segment_decode)
- (libraries ounit2 yojson gamepilot.sv_rules gamepilot.sv_plan_format))
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_plan_format))
