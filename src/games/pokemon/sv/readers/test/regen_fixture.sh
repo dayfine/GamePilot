@@ -374,6 +374,13 @@
 # Home_tile's probes (write_probe_spec.exe home-tile), the art templates copied
 # from assets/new-game beside the spec, shifted as the radar's.
 #
+# And fixtures/walkable-ground.probes.jsonl and its .shifted.probes.jsonl:
+# images/walkable-ground (console A's Area Zero overworld frames, Scarlet and
+# Violet, 640x360: open grass, shaded slope, sunlit meadow, rock trail, and
+# rock walls, boulders, and cliffs ahead/to the sides) probed with
+# Walkable_ground's probes (write_probe_spec.exe walkable-ground), shifted as
+# the radar's.
+#
 # PROBE_IMAGES: the daemon's tool (default ../daemon/build/probe_images).
 set -eu
 here=games/pokemon/sv/readers/test
@@ -565,6 +572,19 @@ cp "$here"/images/corridor-surface/*.jpg "$cs_dir"
   "$cs_dir/shifted" $(ls *.jpg))
 (cd "$cs_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/corridor-surface.shifted.probes.jsonl"
+
+wg_dir="$work/walkable-ground"
+mkdir -p "$wg_dir/shifted"
+for dir in "$wg_dir" "$wg_dir/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" walkable-ground > "$dir/spec.json"
+done
+cp "$here"/images/walkable-ground/*.jpg "$wg_dir"
+(cd "$wg_dir" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/walkable-ground.probes.jsonl"
+(cd "$here/images/walkable-ground" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$wg_dir/shifted" $(ls *.jpg))
+(cd "$wg_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/walkable-ground.shifted.probes.jsonl"
 
 ev="$work/evolution"
 mkdir -p "$ev/shifted"
