@@ -2,8 +2,16 @@
 
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 
 namespace gamepilot {
+
+namespace {
+
+// Between failed reads: a device that is gone fails them at once.
+constexpr auto kFailedReadPause = std::chrono::milliseconds(50);
+
+}  // namespace
 
 SwitchBackend::SwitchBackend(std::unique_ptr<FrameSource> source,
                              BoardSession& controller, const Clock& clock,
@@ -11,7 +19,8 @@ SwitchBackend::SwitchBackend(std::unique_ptr<FrameSource> source,
     : source_(std::move(source)),
       controller_(controller),
       clock_(clock),
-      ring_(options.ring_capacity) {
+      ring_(options.ring_capacity),
+      reopen_after_ms_(options.reopen_after_ms) {
   cv::Mat first;
   if (!source_->read(first) || first.empty()) {
     throw BackendError("the frame source gave no frame");
@@ -40,13 +49,50 @@ SwitchBackend::~SwitchBackend() {
 void SwitchBackend::capture_loop() {
   std::int64_t seq = captured_seq_.load();
   cv::Mat image;
-  while (!stop_.load() && source_->read(image)) {
+  while (!stop_.load()) {
+    if (!source_->read(image) && !read_after_failure(image)) {
+      return;
+    }
     const double t_ms = clock_.now_ms();
     seq++;
     ring_.push(CapturedFrame{seq, t_ms, image.clone()});
     captured_seq_.store(seq);
     captured_t_ms_.store(t_ms);
   }
+}
+
+bool SwitchBackend::read_after_failure(cv::Mat& image) {
+  if (stop_.load() || !source_->can_recover()) {
+    return false;
+  }
+  const double last_ms = captured_t_ms_.load();
+  std::fprintf(stderr,
+               "daemon: capture: a read failed, no picture for %.1f s; "
+               "reading on\n",
+               (clock_.now_ms() - last_ms) / 1000);
+  double reopen_at_ms = last_ms + reopen_after_ms_;
+  int failed_reads = 1;
+  int reopened = 0;
+  bool back = false;
+  while (!back && !stop_.load()) {
+    if (clock_.now_ms() >= reopen_at_ms) {
+      reopened += source_->reopen() ? 1 : 0;
+      reopen_at_ms = clock_.now_ms() + reopen_after_ms_;
+    } else {
+      std::this_thread::sleep_for(kFailedReadPause);
+    }
+    if (stop_.load()) {
+      break;  // a read can wait a second more
+    }
+    back = source_->read(image);
+    failed_reads += back ? 0 : 1;
+  }
+  std::fprintf(stderr,
+               "daemon: capture: %s after %.1f s without a picture (%d failed "
+               "reads, reopened %d times)\n",
+               back ? "pictures are back" : "stopping",
+               (clock_.now_ms() - last_ms) / 1000, failed_reads, reopened);
+  return back;
 }
 
 std::optional<FrameStamp> SwitchBackend::next_frame(double timeout_ms) {
