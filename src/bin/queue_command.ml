@@ -8,6 +8,7 @@ module Q = Program_sequence.Queue_format
 module S = Program_sequence.Queue_state
 module Runner = Program_sequence.Queue_runner
 module Claim = Console_claim.Claim
+module Queue_progress = Program_sequence.Queue_progress
 
 let ( let* ) = Result.bind
 
@@ -24,8 +25,12 @@ let run_dir run_id =
 let state_path run_id = Filename.concat (run_dir run_id) "queue.json"
 let spec_path run_id = Filename.concat (run_dir run_id) "spec.json"
 
+(* Written aside, then renamed: a reader never gets half of it. *)
 let save_state (st : S.t) =
-  Sequence_command.write_json (state_path st.run_id) (S.to_json st)
+  let path = state_path st.run_id in
+  let aside = path ^ ".new" in
+  Sequence_command.write_json aside (S.to_json st);
+  Sys.rename aside path
 
 let load_state run_id =
   let* json = Repo_io.Json_file.read (state_path run_id) in
@@ -65,22 +70,32 @@ let failure_texts endings =
       if e.result = "pass" then None else Some (ending_text e))
     endings
 
-let watch_step (q : Q.t) ~run_id ~n action (step : Q.step) :
-    Live_run.Series_record.sequence_step =
-  {
-    seq_id = run_id;
-    sequence_id = q.id;
-    title = q.title ^ ": " ^ action_label action;
-    step = n;
-    total_steps = List.length (Q.entries q);
-    iteration = 1;
-    total_iterations = 1;
-    program = Q.target_name step.target;
-    options = step.options;
-  }
+(* The running entry shows the step that runs, which may be a follow-up. *)
+let listed_step (step : Q.step) (e : Queue_progress.entry) :
+    Live_run.Series_record.listed_step =
+  let state, checkpoint =
+    match e.state with
+    | Running_now | Stopped_here ->
+        (Live_run.Series_record.Running, step.checkpoint)
+    | Done -> (Done, e.step.checkpoint)
+    | Waiting -> (Waiting, e.step.checkpoint)
+    | Out_of_tries -> (Out_of_tries, e.step.checkpoint)
+  in
+  { title = e.title; checkpoint; state; tries = e.tries; budget = e.budget }
+
+let watch_step (q : Q.t) (st : S.t) ~n action (step : Q.step) =
+  Live_run.Series_record.sequence_step ~seq_id:st.run_id ~sequence_id:q.id
+    ~title:(q.title ^ ": " ^ action_label action)
+    ~step:n
+    ~total_steps:(List.length (Q.entries q))
+    ~iteration:1 ~total_iterations:1
+    ~program:(Q.target_name step.target)
+    ~options:step.options
+    ~listed:(List.map (listed_step step) (Queue_progress.live_entries q st))
+    ()
 
 (* One checkpoint run, its outcome read from its exit and its runs' endings. *)
-let run_checkpoint ~base_flags ~held (q : Q.t) ~run_id ~n action step =
+let run_checkpoint ~base_flags ~held (q : Q.t) st ~n action step =
   Printf.printf "[Queue] run %d: %s (%s %s)\n%!" n (action_label action)
     (Q.target_name step.Q.target)
     step.checkpoint;
@@ -91,7 +106,7 @@ let run_checkpoint ~base_flags ~held (q : Q.t) ~run_id ~n action step =
   let result, endings =
     Live_run.Series_watch.with_endings (fun () ->
         Live_run.Series_watch.with_sequence
-          (watch_step q ~run_id ~n action step)
+          (watch_step q st ~n action step)
           body)
   in
   Sequence_command.clear_daemon_opt held;
@@ -102,14 +117,17 @@ let run_checkpoint ~base_flags ~held (q : Q.t) ~run_id ~n action step =
       S.classify ~miss_reasons:q.miss_reasons ~exit
         ~endings:(failure_texts endings)
 
-let game_steps ~base_flags ~held q ~run_id : Runner.game_steps =
-  let n = ref 0 in
+let game_steps ~base_flags ~held q st : Runner.game_steps =
+  let n = ref 0 and saved = ref st in
   {
     run_step =
       (fun action step ->
         incr n;
-        run_checkpoint ~base_flags ~held q ~run_id ~n:!n action step);
-    save_progress = save_state;
+        run_checkpoint ~base_flags ~held q !saved ~n:!n action step);
+    save_progress =
+      (fun st ->
+        saved := st;
+        save_state st);
     stop_requested = (fun () -> Sequence_command.stop_requested_opt held);
   }
 
@@ -127,13 +145,12 @@ let report (st : S.t) ending =
   Runner.exit_code ending
 
 let execute ~base_flags q st =
+  let st = S.run_by ~pid:(Unix.getpid ()) st in
   let* backend = Sequence_command.backend_from_flags base_flags in
   let run_with target =
     let held = Daemon_process.target_claim target in
     let body () =
-      let st, ending =
-        Runner.run (game_steps ~base_flags ~held q ~run_id:st.S.run_id) q st
-      in
+      let st, ending = Runner.run (game_steps ~base_flags ~held q st) q st in
       report st ending
     in
     match held with
@@ -165,7 +182,7 @@ let start_file file flags q =
   let* json = Repo_io.Json_file.read file in
   Sequence_command.write_json (spec_path run_id) json;
   let st = S.init ~run_id q in
-  save_state st;
+  save_state (S.run_by ~pid:(Unix.getpid ()) st);
   Printf.printf "[Queue] %s: progress in %s\n%!" run_id (state_path run_id);
   execute ~base_flags q st
 

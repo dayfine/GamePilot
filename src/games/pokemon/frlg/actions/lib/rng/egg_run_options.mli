@@ -26,7 +26,8 @@ val apply :
   (choice, string) result
 (** The plan's [choice] under the run's [species] (or [parent]'s baby),
     [compatibility], [parent_ivs], [ditto], [held_seed] and [held_advance];
-    another species keeps the Ditto's row only with [parent_ivs]. *)
+    another species keeps the Ditto's row only with [parent_ivs], or with the
+    IVs its {!Egg_targets} row gives when the compatibility is the row's. *)
 
 val decode :
   options:Run_options.t ->

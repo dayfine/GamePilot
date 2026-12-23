@@ -61,9 +61,9 @@
   test_egg_hatch_ride
   test_egg_rng_plan
   test_egg_run_options
+  test_egg_trade_parent_ivs
   test_egg_miss_report
   test_egg_held_phase
-  test_egg_pickup_phase
   test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
@@ -132,9 +132,9 @@
   test_egg_hatch_ride
   test_egg_rng_plan
   test_egg_run_options
+  test_egg_trade_parent_ivs
   test_egg_miss_report
   test_egg_held_phase
-  test_egg_pickup_phase
   test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
@@ -754,8 +754,42 @@
   (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
+ (name test_egg_pickup_phase)
+ (modules test_egg_pickup_phase)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_egg_resumed_hit)
  (modules test_egg_resumed_hit)
+ (libraries ounit2 matchers gamepilot.frlg_rng gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_egg_aim)
+ (modules test_egg_aim)
+ (deps 02-egg-held.plan.json 03-egg-pickup.plan.json)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.run_options
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher)))
+
+(test
+ (name test_egg_held_evidence)
+ (modules test_egg_held_evidence)
  (libraries ounit2 matchers gamepilot.frlg_rng gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))

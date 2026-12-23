@@ -44,8 +44,14 @@ whatever its gender.
 
 Pass the parent's IVs as `--options parent_ivs=HP/Atk/Def/SpA/SpD/Spe` when
 you know them: the test eggs' searches then predict the egg's IVs from both parents, as the plans
-do for Blastoise and the Ditto. Without them a species other than Squirtle searches with the
-inherited stats left free, which still finds the hit but less surely.
+do for Blastoise and the Ditto.
+
+The in-game trades' Mr. Mime, Farfetch'd, Lickitung and Jynx always have the same IVs, so a run at
+medium compatibility fills them in. If yours came from another player by link trade instead, pass
+its own `parent_ivs`: the filled-in ones would rule out the true frame.
+
+Any other parent without `parent_ivs` is searched with the inherited stats left free, which still
+finds the hit but less surely.
 
 | Egg | Parent with the Ditto | Compatibility | Also needs |
 |---|---|---|---|
@@ -108,8 +114,33 @@ it: `--options held_seed=A91A --options held_advance=594`.
 
 Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to learn the seed
 (another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
-are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
-stops on a shiny, or as a failure when the hit is the target yet not shiny.
+are searched for the pickup advance it hit, and the next reset is timed from those hits.
+
+The run stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain. It
+also stops, with `egg_rng_held_missed`, when the save turns out to hold another held frame (Known
+limits, below).
+
+### Aiming between two shiny advances
+
+The Switch's presses land about 3 advances either side of the aim, so one shiny pickup advance is hit
+on about 14% of the tries that reach the right seed. `--options aim=pair` picks instead the egg with
+the best chance: two shiny pickup advances close together, with the aim on or between them.
+
+With the trainer ID 15287 and secret ID 51290:
+
+- low: about 24%, held 2EC0 at 2474, pickup 4D22 aimed at 4473 (shiny at 4472 and 4475);
+- medium: about 27%, held 2EC0 at 1896, pickup 4D22 aimed at 4012 (shiny at 4012 and 4013).
+
+Each reset waits 11 to 21 seconds longer. The plans' `pair` ranges keep the search to seeds next to
+the calibrated ones.
+
+Pass the same `aim` to `02` and `03`. `02` keeps it with the held frame it saved, and `03` follows
+that, so an egg already held for a single target keeps its pickup whatever `aim` says. A plain egg
+from the aim itself is a miss when the aim is not shiny, and the run tries again.
+
+A target with no hit of its own starts from the timing offsets the last target at the same
+compatibility learned, on each side. Only its hits are its own, so `02` still hatches a test egg to
+confirm the new held frame. `aim=pair` has not run on a console yet; the default is `single`.
 
 After a shiny, `03` saves at once wherever it hatched (so a later failure keeps it), then flies to
 Four Island's Center door, where the pass saves and `04-egg-deposit` starts.
@@ -132,12 +163,14 @@ Give each as `--options KEY=VALUE`:
 | `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg: party (the default: left after the parent, taken back with it), daycare (left there before: only the parent goes in and out) or back (at the Day Care, taken back to the party with the parent) |
 | `deposit_as` | wartortle \| ivysaur \| charmeleon \| electabuzz \| hitmonlee \| hitmonchan \| omastar \| kabutops \| magmar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
 | `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |
-| `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (another species than the plan's without them: inherited stats free) |
+| `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (without them: the plan's own for its species, the game's for an in-game trade at medium compatibility, else inherited stats free) |
 | `parent_slot` | text | optional | where the parent is kept, as BOX/POS (position 0-29), when that is not its living-dex slot: taken from there and put back there (an in-game trade's Mr. Mime in Box 1) |
 | `held_seed` | text | optional | the held frame's seed (hex) 02-egg-held saved on, for 03-egg-pickup |
 | `held_advance` | 0 to 100000 | optional | the held frame's advance 02-egg-held saved on, for 03-egg-pickup |
+| `aim` | single \| pair | optional | single (the default): the soonest shiny egg; pair: an aim between two shiny pickup advances close together, likelier per try. Give 02 and 03 the same; 03 follows the one 02 saved for |
 | `attempts` | 1 to 99 | optional | pickup attempts, each a reset, the timed egg and its hatch (default: the plan's) |
 | `held_save` | yes \| no | optional | the held phase saves on the commit rule (yes, the default) or only logs it (no: a first console test that keeps the save) |
+| `held_check` | yes \| no | optional | after the held phase's save, hatch a test egg to confirm the held frame (yes, about 24 min more) or leave that to the pickup's first eggs (no, the default); held_save=no always hatches it |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
@@ -168,7 +201,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to Box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: ca60cfa3dac0 -->
+<!-- plans: 2ae655fedacf -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -178,6 +211,11 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
   2 step out of the house, 3 egg check (does the man have one), 4 pond seed check (and
   back to the man), 5 save (only on the commit rule: an earlier hit and the target seed), 6
   test egg pickup (untimed), 7 hatch ride, 8 egg search (Summary, Rare Candies, search).
+
+  After a hit, a wrong seed goes back to 1 from 4, and the save ends the phase: steps 6 to 8
+  only run while the held frame was never hit, or with `held_check=yes` or `held_save=no`. They
+  also run after a hit carried over from an earlier run and not yet checked, when the pond catch
+  fits the target seed as well as the wrong one.
 - Phase 3, pickup (`03-egg-pickup`): 1 reset (the timed boot from the save), 2 timed pickup
   (the YES; shown once the timed presses end), 3 pond seed check (and back to the man), 4
   hatch ride, 5 star check, 6 save (a shiny: the save after the pass), 7 egg search (not
@@ -200,11 +238,18 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 
 ## Known limits
 
-- `02-egg-held` hatches a test egg after its commit save, then soft resets to that save, so the
-  save after the pass keeps the commit. With `held_save=no` it ends on `01`'s save instead: run
-  it with `--no-save-after-pass`.
+- After the save that keeps the egg by the Day Care man, nothing has checked which held frame it
+  holds; the eggs hatched from it do, each with a chance at the shiny. `held_check=yes` hatches a
+  test egg first (about 24 min). `held_save=no` saves nothing: run it with
+  `--no-save-after-pass`.
+- The run stops with `egg_rng_held_missed` when the hatched eggs show the save holds another held
+  frame: three more eggs fit that one frame than the target (one egg proves nothing: it fits
+  several nearby frames by chance). Start again from the same save, by the man with the egg: it
+  now aims at the frame found. If no shiny pickup exists there (`egg_rng_no_target`), the egg has
+  to be started over with a new held save.
 - No parent's IVs are read from the game: a high-level parent's stats carry EVs. Pass
-  `parent_ivs` when known; otherwise inherited stats are left free.
+  `parent_ivs` when known; otherwise only the in-game trades' parents have theirs, and the rest
+  leave inherited stats free.
 - An Eevee egg whose slot is filled has no `deposit_as` (its evolutions take stones).
 - The target search asks only for a shiny PID: a Tyrogue meant for Hitmonlee or Hitmontop (its
   Attack against its Defense at Lv 20) needs a stat condition the search does not have yet.

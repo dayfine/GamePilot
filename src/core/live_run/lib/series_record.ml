@@ -2,6 +2,16 @@
    checkpoint's state, runs and times, the run going now, and the series' end
    (docs/design/Watch-Page.md, One page per series). Pure. *)
 
+type listed_state = Done | Running | Waiting | Out_of_tries
+
+type listed_step = {
+  title : string;
+  checkpoint : string;
+  state : listed_state;
+  tries : int;
+  budget : int;
+}
+
 type state = Pending | Current | Passed | Failed | Skipped
 
 type run = {
@@ -30,7 +40,23 @@ type sequence_step = {
   total_iterations : int;
   program : string;
   options : (string * string) list;
+  listed : listed_step list;
 }
+
+let sequence_step ?(listed = []) ~seq_id ~sequence_id ~title ~step ~total_steps
+    ~iteration ~total_iterations ~program ~options () =
+  {
+    seq_id;
+    sequence_id;
+    title;
+    step;
+    total_steps;
+    iteration;
+    total_iterations;
+    program;
+    options;
+    listed;
+  }
 
 type t = {
   id : string;
@@ -189,20 +215,41 @@ let checkpoint_json c =
     @ int_field "ended_ms" c.cp_ended_ms
     @ [ ("runs", `List (List.map run_json c.runs)) ])
 
-let sequence_json (s : sequence_step) =
-  let opts = List.map (fun (k, v) -> (k, `String v)) s.options in
+let listed_state_name = function
+  | Done -> "done"
+  | Running -> "running"
+  | Waiting -> "waiting"
+  | Out_of_tries -> "out_of_tries"
+
+let listed_json (s : listed_step) =
   `Assoc
     [
-      ("seq_id", `String s.seq_id);
-      ("sequence_id", `String s.sequence_id);
       ("title", `String s.title);
-      ("step", `Int s.step);
-      ("total_steps", `Int s.total_steps);
-      ("iteration", `Int s.iteration);
-      ("total_iterations", `Int s.total_iterations);
-      ("program", `String s.program);
-      ("options", `Assoc opts);
+      ("checkpoint", `String s.checkpoint);
+      ("state", `String (listed_state_name s.state));
+      ("tries", `Int s.tries);
+      ("budget", `Int s.budget);
     ]
+
+let sequence_json (s : sequence_step) =
+  let opts = List.map (fun (k, v) -> (k, `String v)) s.options in
+  let listed =
+    if s.listed = [] then []
+    else [ ("listed", `List (List.map listed_json s.listed)) ]
+  in
+  `Assoc
+    ([
+       ("seq_id", `String s.seq_id);
+       ("sequence_id", `String s.sequence_id);
+       ("title", `String s.title);
+       ("step", `Int s.step);
+       ("total_steps", `Int s.total_steps);
+       ("iteration", `Int s.iteration);
+       ("total_iterations", `Int s.total_iterations);
+       ("program", `String s.program);
+       ("options", `Assoc opts);
+     ]
+    @ listed)
 
 let to_json t =
   `Assoc

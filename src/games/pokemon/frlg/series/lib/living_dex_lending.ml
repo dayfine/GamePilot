@@ -7,6 +7,26 @@ module B = Living_dex_borrowed
 
 type t = { file : F.t; borrowed : B.t; unknown : string list }
 
+(* A borrowed shiny's row: out of its slot, borrowed where it is. *)
+let show borrowed (r : F.row) =
+  match List.assoc_opt r.species borrowed with
+  | Some where ->
+      { r with there = None; shiny = None; status = F.Borrowed where }
+  | None -> r
+
+let show_rows shown (file : F.t) =
+  { file with rows = List.map (show shown) file.rows }
+
+let start file borrowed =
+  { file = show_rows borrowed file; borrowed; unknown = [] }
+
+let borrow t species where =
+  {
+    t with
+    file = show_rows [ (species, where) ] t.file;
+    borrowed = B.borrow species where t.borrowed;
+  }
+
 let row_of (file : F.t) species =
   List.find_opt (fun (r : F.row) -> r.species = species) file.rows
 
@@ -32,8 +52,7 @@ let outside_living_dex (file : F.t) (w : D.withdrawal) =
            file.rows)
 
 let withdraw t (w : D.withdrawal) =
-  if from_own_slot t.file w then
-    { t with borrowed = B.borrow w.species B.Party t.borrowed }
+  if from_own_slot t.file w then borrow t w.species B.Party
   else if outside_living_dex t.file w then t
   else
     {
@@ -44,32 +63,18 @@ let withdraw t (w : D.withdrawal) =
 (* A Day Care move of [species] to [where]: a borrowed shiny moves; one
    still in its slot is not the member that moved, nor is one the living dex
    does not have (an egg parent from Box 1). *)
-let move where t species =
-  if List.mem_assoc species t.borrowed then
-    { t with borrowed = B.borrow species where t.borrowed }
+let daycare_move where t species =
+  if List.mem_assoc species t.borrowed then borrow t species where
   else if
     has_status F.Filled t.file species || has_status F.Empty t.file species
   then t
   else { t with unknown = t.unknown @ [ species ^ ": a Day Care move" ] }
 
-let apply_move t = function
-  | D.Leaves species -> List.fold_left (move B.Daycare) t species
-  | D.Takes species -> move B.Party t species
-  | D.Swaps _ | D.Swaps_to _ -> t
+let move t : Frlg_checkpoints.Party_moves.t -> t = function
+  | Leaves species -> List.fold_left (daycare_move B.Daycare) t species
+  | Takes species -> daycare_move B.Party t species
+  | Swaps _ | Swaps_to _ -> t
 
-(* Each borrowed shiny's row: out of its slot, borrowed where it is. *)
-let show borrowed (r : F.row) =
-  match List.assoc_opt r.species borrowed with
-  | Some where ->
-      { r with there = None; shiny = None; status = F.Borrowed where }
-  | None -> r
-
-let apply withdrawals moves file borrowed =
-  let t =
-    List.fold_left withdraw { file; borrowed; unknown = [] } withdrawals
-  in
-  let t = List.fold_left apply_move t moves in
-  {
-    t with
-    file = { t.file with rows = List.map (show t.borrowed) t.file.rows };
-  }
+let give_back t =
+  let back (species, _) = has_status F.Filled t.file species in
+  { t with borrowed = List.filter (fun b -> not (back b)) t.borrowed }

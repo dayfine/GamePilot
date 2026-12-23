@@ -1,0 +1,64 @@
+{
+  "format": "pokesim-runtime-map/2",
+  "name": "PokemonCenter_2F",
+  "source": {
+    "decomp_file": "data/layouts/PokemonCenter_2F/map.bin",
+    "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
+    "date": "2026-12-20"
+  },
+  "allow_running": false,
+  "tiles": [
+    "###############",
+    "###############",
+    "...#....#...##.",
+    "##############.",
+    "..............#",
+    "..............#",
+    "#.............#",
+    "..............#",
+    "...#.........##",
+    "###############"
+  ],
+  "elevation": [
+    "000000000000000",
+    "000000000000000",
+    "333033330333003",
+    "000000000000003",
+    "333333333333333",
+    "330333333333333",
+    "044033333333333",
+    "330333333333333",
+    "333033333333303",
+    "000000000000000"
+  ],
+  "points": {
+    "direct_corner_front": [10, 4]
+  },
+  "npcs": [
+    {
+      "name": "wireless_club_attendant",
+      "coord": [2, 2],
+      "facing": "south",
+      "source_script": "Common_EventScript_WirelessClubAttendant"
+    },
+    {
+      "name": "union_room_attendant",
+      "coord": [6, 2],
+      "facing": "south",
+      "source_script": "Common_EventScript_UnionRoomAttendant"
+    },
+    {
+      "name": "direct_corner_attendant",
+      "coord": [10, 2],
+      "facing": "south",
+      "source_script": "Common_EventScript_DirectCornerAttendant"
+    },
+    {
+      "name": "mystery_gift_man",
+      "coord": [1, 2],
+      "facing": "south",
+      "hide_flag": "FLAG_HIDE_MG_DELIVERYMEN",
+      "source_script": "CableClub_EventScript_MysteryGiftMan"
+    }
+  ]
+}

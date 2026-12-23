@@ -11,7 +11,14 @@ type step = {
   options : (string * string) list;
 }
 
-type entry = { id : string; step : step; attempts : int; on_pass : step list }
+type entry = {
+  id : string;
+  title : string option;
+  step : step;
+  attempts : int;
+  on_pass : step list;
+}
+
 type group = { rounds : int; entries : entry list }
 
 type t = {
@@ -67,9 +74,11 @@ let entry ~base ~where obj =
   let* on_pass = F.records ~where "on_pass" obj (step ~base) in
   let* first = step ~base ~where obj in
   let* attempts = positive ~where ~default:1 "attempts" obj in
+  let* title = F.string_opt ~where "title" obj in
   let+ id = F.string_opt ~where "id" obj in
   {
     id = Option.value id ~default:first.checkpoint;
+    title;
     step = first;
     attempts;
     on_pass;

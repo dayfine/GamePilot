@@ -31,6 +31,9 @@ type seen = Dodge_frame.seen = {
   corridor : Sv_readers.Corridor_surface.reading option;
       (** Corridor floor coverage across left, centre and right sectors, when
           the walk reads it. *)
+  walkable_ground : Sv_readers.Walkable_ground.reading option;
+      (** Symmetric walkable-ground shares and wall/cliff flags for live
+          centring ({!Ground_centering}). *)
 }
 (** What a frame of the race shows. *)
 

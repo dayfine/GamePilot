@@ -23,5 +23,6 @@ val wait_trade :
     too). *)
 
 val exit : Link_input.config -> unit -> (unit, string) result
-(** The cursor to CANCEL (right off the player's grid, then down the partner's),
-    A, YES, then waits for the room around the chairs. *)
+(** The cursor to CANCEL (right off the player's grid, then up and right through
+    the partner's, whose left column loops without CANCEL), A, YES, then waits
+    for the room around the chairs. *)

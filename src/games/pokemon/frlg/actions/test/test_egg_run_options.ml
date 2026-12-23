@@ -140,6 +140,44 @@ let parent_tests =
           | None -> assert_failure "no parents") );
   ]
 
+(* The in-game trade's Farfetch'd: pret's 20, 25, 21, 24, 15, 20, its Speed
+   fourth. *)
+let farfetchd : Frlg_rng.Pokemon_generation.ivs =
+  { hp = 20; attack = 25; defense = 21; spatk = 15; spdef = 20; speed = 24 }
+
+let trade_iv_tests =
+  [
+    ( "an in-game trade's parent has its IVs without parent_ivs" >:: fun _ ->
+      decoded
+        [ ("parent", "farfetchd") ]
+        (fun p ->
+          assert_that
+            (parents p = Some { parent_a = farfetchd; parent_b = ditto })
+            (bool true)) );
+    ( "every trade's IVs read" >:: fun _ ->
+      List.iter
+        (fun parent ->
+          decoded
+            [ ("parent", parent) ]
+            (fun p -> assert_that (Option.is_some (parents p)) (bool true)))
+        [ "mr-mime"; "farfetchd"; "lickitung"; "jynx" ] );
+    ( "parent_ivs wins over the trade's" >:: fun _ ->
+      decoded
+        [ ("parent", "farfetchd"); ("parent_ivs", "1/2/3/4/5/6") ]
+        (fun p ->
+          assert_that
+            (parents p = Some { parent_a = pikachu; parent_b = ditto })
+            (bool true)) );
+    ( "a parent at low compatibility is not the trade's" >:: fun _ ->
+      decoded
+        [ ("parent", "lickitung"); ("compatibility", "low") ]
+        (fun p -> assert_that (Option.is_none (parents p)) (bool true)) );
+    ( "a link trade's parent keeps free stats" >:: fun _ ->
+      decoded
+        [ ("parent", "ivysaur") ]
+        (fun p -> assert_that (Option.is_none (parents p)) (bool true)) );
+  ]
+
 let held_pin_tests =
   [
     ( "held_seed and held_advance pin the held frame" >:: fun _ ->
@@ -167,6 +205,16 @@ let table_tests =
            (fun p -> Egg_targets.of_parent p <> None)
            Egg_targets.parent_ids)
         (bool true) );
+    ( "every egg and parent has base stats, which the egg search needs"
+    >:: fun _ ->
+      let db = Result.get_ok (Frlg_rng.Base_stats.load ()) in
+      let missing =
+        List.concat_map
+          (fun (t : Egg_targets.t) -> [ t.species; t.parent ])
+          Egg_targets.all
+        |> List.filter (fun s -> Frlg_rng.Base_stats.find db s = None)
+      in
+      assert_that (String.concat ", " missing) (string "") );
     ( "every stage of a link-traded line gives its egg, at medium" >:: fun _ ->
       List.iter
         (fun (parent, egg) ->
@@ -200,7 +248,13 @@ let table_tests =
 (* 03 aims at the held frame 02 saved for its species (Egg_held_commit),
    unless the run pins one. *)
 let saved : Frlg_rng.Egg_held_commit.t =
-  { species = "pichu"; seed = 0x2EC0; advance = 599; verified = true }
+  {
+    species = "pichu";
+    seed = 0x2EC0;
+    advance = 599;
+    verified = true;
+    aim = Single;
+  }
 
 let pickup_args =
   {|{"phase": "pickup", "compatibility": "low", "egg_species": "squirtle",
@@ -230,9 +284,42 @@ let commit_tests =
       assert_that
         (with_commit [ ("species", "pichu"); ("held_advance", "600") ] = None)
         (bool true) );
+    ( "a verified frame is not judged by the pickup's eggs" >:: fun _ ->
+      match with_commit [ ("species", "pichu") ] with
+      | Some p -> assert_that p.held_unverified (bool false)
+      | None -> assert_failure "not aimed" );
+    ( "an unverified frame is" >:: fun _ ->
+      let c = { saved with verified = false } in
+      match with_commit ~c [ ("species", "pichu") ] with
+      | Some p -> assert_that p.held_unverified (bool true)
+      | None -> assert_failure "not aimed" );
     ( "the held phase does not take it" >:: fun _ ->
       assert_that
         (with_commit ~args:held_args [ ("species", "pichu") ] = None)
+        (bool true) );
+  ]
+
+(* held_save and held_check: what the held phase does on the commit rule. *)
+let commit_option_tests =
+  let gives name want pairs =
+    name >:: fun _ ->
+    match decode ~args:held_args pairs with
+    | Ok p -> assert_that (p.held_commit = want) (bool true)
+    | Error _ -> assert_failure "does not decode"
+  in
+  [
+    gives "by default the save ends the held phase" Egg_held_phase.Save [];
+    gives "held_check yes hatches a test egg" Egg_held_phase.Save_and_check
+      [ ("held_check", "yes") ];
+    gives "held_check no is the default" Egg_held_phase.Save
+      [ ("held_check", "no") ];
+    gives "held_save no only logs" Egg_held_phase.Log_only
+      [ ("held_save", "no") ];
+    gives "held_save no wins over held_check" Egg_held_phase.Log_only
+      [ ("held_save", "no"); ("held_check", "yes") ];
+    ( "held_check takes only yes or no" >:: fun _ ->
+      assert_that
+        (Result.is_error (decode ~args:held_args [ ("held_check", "maybe") ]))
         (bool true) );
   ]
 
@@ -241,9 +328,11 @@ let suite =
   >::: [
          "species" >::: species_tests;
          "parent" >::: parent_tests;
+         "trade IVs" >::: trade_iv_tests;
          "held pin" >::: held_pin_tests;
          "table" >::: table_tests;
          "held commit" >::: commit_tests;
+         "commit option" >::: commit_option_tests;
        ]
 
 let () = run_test_tt_main suite

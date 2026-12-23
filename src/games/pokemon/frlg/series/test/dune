@@ -118,6 +118,21 @@
   gamepilot.frlg_checkpoints))
 
 (test
+ (name test_census_after_pass)
+ (modules test_census_after_pass)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.repo_io
+  gamepilot.frlg_series
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints))
+
+(test
  (name test_living_dex_deposits)
  (modules test_living_dex_deposits)
  (preprocess
@@ -183,4 +198,30 @@
   gamepilot.frlg_actions
   gamepilot.frlg_checkpoints
   gamepilot.frlg_series
+  frlg_overworld_fixtures))
+
+(rule
+ (copy
+  ../../../../../core/switch/test/fixtures/licence_in_use.probes.jsonl
+  licence_in_use.probes.jsonl))
+
+(test
+ (name test_licence_stop)
+ (modules test_licence_stop)
+ (deps
+  licence_in_use.probes.jsonl
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.live_run
+  gamepilot.frlg_actions
+  gamepilot.checkpoints_series
+  gamepilot.frlg_series
+  image_probe_fixtures
   frlg_overworld_fixtures))

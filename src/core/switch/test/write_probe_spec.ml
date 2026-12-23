@@ -6,7 +6,8 @@
    [delete-save]: the delete-save screens' probes on the whole frame, an icon
    probe per game whose template is the PNG file [<key>-icon.png] beside the
    spec. With [keyboard]: the code keyboard's and the number keyboard's probes on
-   the whole frame. *)
+   the whole frame. With [licence-in-use]: the licence reader's probes on the
+   GBA picture. *)
 
 let home_probes () =
   let picture = Fire_red_spec.nso_gba_picture in
@@ -33,6 +34,8 @@ let () =
     | [| _; "keyboard" |] ->
         Switch.Code_keyboard.probes
         @ Switch.Number_keyboard.probes ~picture:native
+    | [| _; "licence-in-use" |] ->
+        Switch.Licence_in_use.probes ~picture:Fire_red_spec.nso_gba_picture
     | [| _; "no-signal" |] -> Switch.No_signal.probes ~picture:native
     | _ -> home_probes ()
   in

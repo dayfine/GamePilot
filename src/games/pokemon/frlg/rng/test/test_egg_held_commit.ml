@@ -13,10 +13,22 @@ let fail msg =
 let check label ok = if not ok then fail label
 
 let pichu : E.t =
-  { species = "pichu"; seed = 0x2EC0; advance = 599; verified = true }
+  {
+    species = "pichu";
+    seed = 0x2EC0;
+    advance = 599;
+    verified = true;
+    aim = Single;
+  }
 
 let squirtle : E.t =
-  { species = "squirtle"; seed = 0xA91A; advance = 594; verified = false }
+  {
+    species = "squirtle";
+    seed = 0xA91A;
+    advance = 594;
+    verified = false;
+    aim = Pair;
+  }
 
 let path =
   let dir = Filename.temp_file "egg_held_commit" "" in
@@ -40,5 +52,20 @@ let () =
   check "beside the calibration file"
     (E.path_beside (Some "/x/frlg/switch_rng_calibration.json")
     = Filename.concat "/x/frlg" "egg_held_commit.json");
+  check "a file from before the aim was kept is a single's"
+    (E.of_json
+       (Yojson.Safe.from_string
+          {|{"species": "pichu", "held_seed": "2EC0", "held_advance": 599,
+             "verified": true}|})
+    = Ok pichu);
+  check "an unknown aim does not read"
+    (Result.is_error
+       (E.of_json
+          (Yojson.Safe.from_string
+             {|{"species": "pichu", "held_seed": "2EC0", "held_advance": 599,
+                "aim": "triple"}|})));
+  check "describe a pair's"
+    (E.describe squirtle
+   = "squirtle held A91A advance 594 (unverified, for a pair)");
   check "describe" (E.describe pichu = "pichu held 2EC0 advance 599 (verified)");
   print_endline "egg_held_commit: ok"

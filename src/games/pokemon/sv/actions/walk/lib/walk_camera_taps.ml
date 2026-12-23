@@ -6,9 +6,10 @@ type follow = { landmark : Camera_aim.landmark; rate : Camera_aim.tap_rate }
 let top_pitch_ms = 1500
 let to_top_pitch = { side = 0.; up = -1.; ms = top_pitch_ms }
 
-(* The walk runs on while the camera goes back up: standing by the Pokémon
-   just fled from is a second battle. *)
-let after_battle_pitch = { to_top_pitch with ms = 900 }
+(* The walk runs on while the camera tilts back down to the ~20%-horizon
+   angled-down view (not full 90-deg top-down): standing by the Pokémon just
+   fled from is a second battle, and 90-deg top-down blinds forward sight. *)
+let after_battle_pitch = { to_top_pitch with ms = 260 }
 
 (* The camera keeps swinging after a tap, and the frames lag. *)
 let tap_settle_ms = 350.

@@ -167,6 +167,21 @@ let lending_tests =
       in
       borrowed_as "larvitar" None borrowed;
       holds (Some "larvitar") None F.Filled (row t 6 27) );
+    ( "a parent taken back, stored, withdrawn and left again is borrowed there"
+    >:: fun _ ->
+      let t, borrowed =
+        after_pass
+          ~borrowed:[ ("larvitar", B.Daycare) ]
+          [
+            take "larvitar";
+            deposit "larvitar" {|"living_dex"|};
+            withdraw_larvitar;
+            leave [ "larvitar" ];
+          ]
+      in
+      borrowed_as "larvitar" (Some B.Daycare) borrowed;
+      holds None None (F.Borrowed B.Daycare) (row t 6 27);
+      stale_is false t );
     ( "the Ditto taken back stays borrowed in the party" >:: fun _ ->
       let t, borrowed =
         after_pass

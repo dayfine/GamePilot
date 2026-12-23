@@ -23,6 +23,9 @@ type seen = {
   corridor : Sv_readers.Corridor_surface.reading option;
       (** Corridor floor coverage across left, centre and right sectors, when
           the walk reads it. *)
+  walkable_ground : Sv_readers.Walkable_ground.reading option;
+      (** Symmetric walkable-ground shares and wall/cliff flags for live
+          centring ({!Ground_centering}). *)
 }
 (** What a frame of the race shows. *)
 
@@ -43,6 +46,8 @@ type state = {
       (** the key-frame reading the last steering tap answered *)
   centre : Corridor_edges.centre_state;
       (** smoothed corridor floor balance and camera yaw budget *)
+  ground_center : Ground_centering.state;
+      (** smoothed walkable-ground centring state ({!Ground_centering}) *)
 }
 (** A wide-gap walk between batches. *)
 
@@ -83,6 +88,8 @@ type watch = {
       (** the steering tap's reading, when [tap] is one *)
   mutable centre : Corridor_edges.centre_state;
       (** updated corridor centring state across the batch's frames *)
+  mutable ground_center : Ground_centering.state;
+      (** updated walkable-ground centring state across the batch's frames *)
 }
 (** What a batch's frames add up to: the walk's place off its line, the turn and
     tap the last frame asked for (toward the followed landmark, or back onto the

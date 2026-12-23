@@ -17,6 +17,7 @@ type options = {
   take_first : bool;
   advance_radius : int;
   history_settles_ties : bool;
+  attempts_settle_ties : bool;
   confirm_lone : bool;
 }
 
@@ -25,6 +26,7 @@ let held_options =
     take_first = true;
     advance_radius = 1;
     history_settles_ties = true;
+    attempts_settle_ties = true;
     confirm_lone = false;
   }
 
@@ -33,6 +35,7 @@ let pickup_options =
     take_first = false;
     advance_radius = 2;
     history_settles_ties = false;
+    attempts_settle_ties = false;
     confirm_lone = true;
   }
 
@@ -116,9 +119,10 @@ let refine ~log (cs : Rng_candy_refinement.candies) s opts u h ~max_length c obs
     =
   let candies = cs.max_rare_candies in
   let update ~force_finish (u : H.uncertain) (h : H.t) pairs =
-    H.update ~history_settles_ties:opts.history_settles_ties ~log u h
-      ~max_length c ~max_advance_possibilities:1
-      ~advance_radius:opts.advance_radius ~force_finish (states opts pairs)
+    H.update ~history_settles_ties:opts.history_settles_ties
+      ~attempts_settle_ties:opts.attempts_settle_ties ~log u h ~max_length c
+      ~max_advance_possibilities:1 ~advance_radius:opts.advance_radius
+      ~force_finish (states opts pairs)
   in
   let pairs = s.pairs obs in
   let alike = H.all_equal (states opts pairs) || s.indistinguishable pairs in

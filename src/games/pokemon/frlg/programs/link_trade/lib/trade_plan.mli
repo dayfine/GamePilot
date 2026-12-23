@@ -2,7 +2,7 @@
 
     Compiles [--options] into an ordered list of 1-based party slot pairs
     [(left_slot, right_slot)] for straight swaps, cyclic touch-trades ([k + 1]
-    trades instead of [2k]), or round-trip pair swaps. *)
+    trades, or [k] left open, instead of [2k]), or round-trip pair swaps. *)
 
 type pair = {
   left_slot : int;  (** 1-based party slot on the left console (1..6). *)
@@ -14,8 +14,8 @@ type pair = {
 type mode =
   | Straight  (** Execute each pair once as a one-way swap. *)
   | Cyclic_touch_trade
-      (** Rotate [k] left slots through one right fodder slot in [k + 1] trades.
-      *)
+      (** Rotate [k] left slots through one right slot: [k + 1] trades, or [k]
+          with the cycle left open. *)
   | Round_trip_pairs
       (** Trade disjoint pairs out and back in [2k] trades so each returns. *)
 
@@ -41,12 +41,15 @@ val straight : ?allow_evolution:bool -> pair list -> (t, string) result
 
 val cyclic_touch_trade :
   ?allow_evolution:bool ->
+  ?close_cycle:bool ->
   slots:int list ->
   receiver_slot:int ->
   unit ->
   (t, string) result
 (** Builds a [k + 1] cyclic touch-trade schedule rotating [slots] through
-    [receiver_slot]. Rejects empty, out-of-range, or duplicate slots. *)
+    [receiver_slot]; with [close_cycle = false] (default [true]) the [k] trades
+    alone, leaving the last slot's Pokémon on the right and the receiver's on
+    the left. Rejects empty, out-of-range, or duplicate slots. *)
 
 val round_trip_pairs : ?allow_evolution:bool -> pair list -> (t, string) result
 (** Builds a touch-trade schedule from explicit pairs: [2k] round-trip for

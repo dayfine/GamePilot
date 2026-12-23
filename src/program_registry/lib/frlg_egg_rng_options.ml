@@ -20,6 +20,17 @@ let held_save : Run_options.declared =
        it (no: a first console test that keeps the save)";
   }
 
+let held_check : Run_options.declared =
+  {
+    key = "held_check";
+    value = One_of [ "yes"; "no" ];
+    presence = Optional;
+    doc =
+      "after the held phase's save, hatch a test egg to confirm the held frame \
+       (yes, about 24 min more) or leave that to the pickup's first eggs (no, \
+       the default); held_save=no always hatches it";
+  }
+
 let compatibility : Run_options.declared =
   {
     key = "compatibility";
@@ -37,7 +48,8 @@ let parent_ivs : Run_options.declared =
     presence = Optional;
     doc =
       "the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe \
-       (another species than the plan's without them: inherited stats free)";
+       (without them: the plan's own for its species, the game's for an \
+       in-game trade at medium compatibility, else inherited stats free)";
   }
 
 let parent_slot : Run_options.declared =
@@ -70,6 +82,17 @@ let held_advance : Run_options.declared =
     doc = "the held frame's advance 02-egg-held saved on, for 03-egg-pickup";
   }
 
+let aim : Run_options.declared =
+  {
+    key = "aim";
+    value = One_of [ "single"; "pair" ];
+    presence = Optional;
+    doc =
+      "single (the default): the soonest shiny egg; pair: an aim between two \
+       shiny pickup advances close together, likelier per try. Give 02 and 03 \
+       the same; 03 follows the one 02 saved for";
+  }
+
 let program
     (program :
       id:string ->
@@ -91,6 +114,6 @@ let program
      :: Frlg_actions.Egg_targets.species_declared
      :: Frlg_actions.Egg_targets.ditto_declared
      :: Frlg_actions.Egg_targets.deposit_as_declared :: compatibility
-     :: parent_ivs :: parent_slot :: held_seed :: held_advance :: attempts
-     :: held_save :: fly_slot :: trainer_ids)
+     :: parent_ivs :: parent_slot :: held_seed :: held_advance :: aim
+     :: attempts :: held_save :: held_check :: fly_slot :: trainer_ids)
     ()

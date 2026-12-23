@@ -190,14 +190,26 @@ let emulator_run setup cp log record =
   | Passed _ -> ());
   outcome
 
-let switch_run setup ~picture cp ~already_at_start log record =
-  let ((outcome, _) as ended) =
-    console_run setup ~picture cp ~already_at_start log
+let stop_if_licence_in_use ~picture ~log ~save_failure body =
+  let on_stop reason =
+    log ("[Run] " ^ reason);
+    save_failure ();
+    Failed { at = "console steps"; reason; repeats = true }
   in
-  (match outcome with
-  | Failed _ -> Daemon_run.save_failure ~log record ~save_states:false
-  | Passed _ -> ());
-  console_after setup cp log ended
+  Daemon_run.guard_session ~on_stop
+    ~on_raised:(fun e -> fst (on_raised e))
+    (fun () -> Switch.Licence_in_use.stop_when_shown ~picture body)
+
+let switch_run setup ~picture cp ~already_at_start log record =
+  let save_failure () =
+    Daemon_run.save_failure ~log record ~save_states:false
+  in
+  stop_if_licence_in_use ~picture ~log ~save_failure (fun () ->
+      let ((outcome, _) as ended) =
+        console_run setup ~picture cp ~already_at_start log
+      in
+      (match outcome with Failed _ -> save_failure () | Passed _ -> ());
+      console_after setup cp log ended)
 
 let in_session setup cp ~already_at_start ~progress ~log record
     (backend : Wire.backend) =

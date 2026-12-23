@@ -12,7 +12,8 @@ val to_top_pitch : tap
 (** The camera held up to its top pitch. *)
 
 val after_battle_pitch : tap
-(** The top pitch from the level camera a battle leaves: a shorter hold. *)
+(** Angled-down (~20%-horizon) pitch from the level camera a battle leaves: a
+    short downward tap instead of full top-down. *)
 
 val tap_for : follow -> Camera_aim.sighting list -> tap option
 (** The tap that brings the landmark to its target, when it is seen and off. *)

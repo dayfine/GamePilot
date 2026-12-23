@@ -166,6 +166,7 @@ let plan phase attempts =
   }
 
 let pickup_ends () =
+  let off = { Frlg_rng.Rng_calibration_history.seed = 0x2EC0; advance = 599 } in
   let ends =
     Egg_pickup_phase.
       [
@@ -175,6 +176,7 @@ let pickup_ends () =
         (Shiny_at_pond, Egg_rng.Pond_shiny);
         (Egg_missing, Egg_rng.No_egg);
         (Not_hatched, Egg_rng.No_hatch);
+        (Held_missed off, Egg_rng.Held_missed off);
       ]
   in
   List.iter
@@ -274,7 +276,13 @@ let test_miss_windows () =
   let seeds = [| 0x10; 0x20; 0x30; 0x40; 0x50; 0x60; 0x70 |] in
   let st seed advance = Frlg_rng.Rng_state.of_seed ~seed ~advance Any in
   let target : Frlg_rng.Egg_target.t =
-    { held = st 0x20 300; pickup = st 0x99 1000; pid = 0; shiny = Star }
+    {
+      held = st 0x20 300;
+      pickup = st 0x99 1000;
+      pid = 0;
+      shiny = Star;
+      shiny_advances = [ 1000 ];
+    }
   in
   let held, pickup = Egg_miss_report.windows ~seeds target in
   check "held seeds"

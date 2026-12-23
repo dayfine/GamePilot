@@ -24,6 +24,14 @@
   no_signal.shifted.probes.jsonl))
 
 (rule
+ (copy fixtures/licence_in_use.probes.jsonl licence_in_use.probes.jsonl))
+
+(rule
+ (copy
+  fixtures/licence_in_use.shifted.probes.jsonl
+  licence_in_use.shifted.probes.jsonl))
+
+(rule
  (copy fixtures/keyboard.probes.jsonl keyboard.probes.jsonl))
 
 (rule
@@ -95,6 +103,19 @@
   switch.shifted.probes.jsonl
   no_signal.probes.jsonl
   no_signal.shifted.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.switch
+  image_probe_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_licence_in_use)
+ (modules test_licence_in_use)
+ (deps licence_in_use.probes.jsonl licence_in_use.shifted.probes.jsonl)
  (libraries
   ounit2
   matchers

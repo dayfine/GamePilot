@@ -28,6 +28,10 @@ struct SwitchOptions {
   // the Switch's GBA app (viewport.h).
   Viewport viewport = nso_gba_viewport();
   std::size_t ring_capacity = 8;
+  // A source that can_recover() is reopened when no picture has come for this
+  // long, and again each time this long passes without one. Under a third of
+  // the 10 s after which a program gives the capture up as stalled.
+  double reopen_after_ms = 3000;
 };
 
 class SwitchBackend : public Backend {
@@ -62,12 +66,18 @@ class SwitchBackend : public Backend {
 
  private:
   void capture_loop();
+  // After a failed read: reads on, reopening the source every
+  // reopen_after_ms, until a picture is in `image`. False when the source has
+  // ended or the backend is stopping. Logs one line when it starts and one
+  // when it ends.
+  bool read_after_failure(cv::Mat& image);
 
   std::unique_ptr<FrameSource> source_;
   BoardSession& controller_;
   const Clock& clock_;
   BackendInfo info_;
   FrameRing ring_;
+  double reopen_after_ms_;
   CapturedFrame current_;
   std::int64_t gaps_ = 0;
   std::int64_t gap_frames_ = 0;

@@ -33,10 +33,10 @@ exception Disconnected of string
     stalled: [Session.capture_stall_ms]). *)
 
 exception Stop_requested of string
-(** Stop pressed on the watch page, with its reason ([Printexc.to_string] gives
-    it alone). Raised at the program's next wait on the game ({!submit},
-    {!race}, {!await}), after the daemon released every button; the failure path
-    may still save (saves are not waits). *)
+(** The run is to stop, for this reason: Stop on the watch page, every button
+    released by then, or {!stop_when}, with no such promise. Raised at the next
+    wait on the game ({!submit}, {!race}, {!await}); saves are not waits, so the
+    failure path may still save. [Printexc.to_string] gives the reason alone. *)
 
 (** {1 Effects} *)
 
@@ -210,6 +210,12 @@ val within_time : limit_ms:int -> (unit -> 'a) -> 'a option
     on the game more than [limit_ms] after its first such wait ({!now}'s clock):
     that wait is not sent and [f] unwinds as from a raise. The engine's
     per-event time limit. *)
+
+val stop_when : (measurements -> string option) -> (unit -> 'a) -> 'a
+(** [f]'s result, but once a frame gives a reason, [f]'s next wait on the game
+    or {!queue} raises {!Stop_requested} with it and sends nothing. {!await} and
+    {!race} end at that frame; another batch already sent runs to its end, and a
+    {!race_then} stopped by its own test still sends its follow-up batch. *)
 
 (** {1 Watch page}
 

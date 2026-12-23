@@ -249,6 +249,14 @@ dry "a baseline is not limited" \
     "--target made_up_program/cp-04 --kind baseline --resource console-a -- gamepilot run $plans --console console-a --from cp-04" \
     --kind baseline -- "$plans" --console console-a --from cp-04
 
+for names in console-a,console-b b,a "Console B,mgba,a"; do
+    quoted=$names
+    case $names in *" "*) quoted="'$names'" ;; esac
+    dry "a run on several consoles ($names)" \
+        "--target made_up_program --kind baseline --resource console-a,console-b -- gamepilot run $plans --consoles $quoted" \
+        --kind baseline -- "$plans" --consoles "$names"
+done
+
 # --- not a console run, or not supported ---
 refuses "the emulator by name" 4 "is the emulator" --kind baseline -- "$plans" --console mgba --from cp-04
 refuses "the default backend" 4 "names no console" --kind baseline -- "$plans" --from cp-04
@@ -256,7 +264,7 @@ refuses "the emulator by flag" 4 "names no console" --kind baseline -- "$plans" 
 refuses "a replay dry run" 4 "names no console" \
     --kind baseline -- "$plans" --backend switch --replay made-up.mkv --from cp-04
 refuses "--detach" 4 "background task" --kind baseline -- "$plans" --console console-a --from cp-04 --detach
-refuses "--consoles" 4 "sh dev/lib/scarce-run.sh run --target" --kind baseline -- "$plans" --consoles console-a,console-b
+refuses "only emulators by --consoles" 4 "only the emulator" --kind baseline -- "$plans" --consoles mgba,mgba-2
 refuses "--plan" 4 "not supported here" --kind baseline -- --plan "$plans/cp-04.plan.json" --console console-a
 refuses "a sequence file" 4 "not supported here" --kind baseline -- made-up.sequence.json --console console-a
 refuses "the command after --" 4 "not the command" --kind baseline -- gamepilot run "$plans" --console console-a
@@ -351,6 +359,38 @@ esac
 
 # Nothing was written outside the temp folder's state and runs.
 if [ -z "$(find "$tmp/home" -type f)" ]; then ok; else bad "files under the made-up home: $(find "$tmp/home" -type f)"; fi
+
+# A launch on two consoles waits for either, holds both, and verifies for each and for the two.
+says() { # name, expected exit, gate arguments...
+    name=$1 want_code=$2
+    shift 2
+    code=0
+    gate_alone "$@" > "$tmp/out" 2> "$tmp/err" || code=$?
+    if [ "$code" -eq "$want_code" ]; then ok; else bad "$name: exit $code, want $want_code: $(cat "$tmp/out" "$tmp/err")"; fi
+}
+both="--target other_program/two --kind recording --resource console-a,console-b"
+for console in console-a console-b; do
+    held=$(gate_alone open --target other_program/x --kind recording --resource "$console")
+    # shellcheck disable=SC2086
+    says "two consoles while $console is busy" 3 check $both
+    SCARCE_RUN_ID=$held says "a launch on $console alone is not on both" 3 verify --resource console-a,console-b
+    gate_alone close "$held" --exit 0 > /dev/null 2>&1
+done
+# shellcheck disable=SC2086
+held=$(gate_alone open $both)
+for console in console-a console-b; do
+    says "$console while a launch holds both" 3 check --target other_program/x --kind recording --resource "$console"
+    if grep -q "G5" "$tmp/err"; then ok; else bad "$console was not refused with G5: $(cat "$tmp/err")"; fi
+done
+says "another resource beside them" 0 check --target other_program/x --kind recording --resource console-ab
+for asked in console-a console-b console-a,console-b console-b,console-a; do
+    SCARCE_RUN_ID=$held says "verify $asked in the launch on both" 0 verify --resource "$asked"
+done
+for asked in console console-c console-a,console-c; do
+    SCARCE_RUN_ID=$held says "verify $asked in the launch on both" 3 verify --resource "$asked"
+done
+says "an empty name in the resource" 4 verify --resource console-a,,console-b
+gate_alone close "$held" --exit 0 > /dev/null 2>&1
 
 echo "test_console_run: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

@@ -56,17 +56,19 @@ let check_unique_slots slots =
         (Printf.sprintf "duplicate slot %d in cyclic touch-trade schedule" dup)
   | None -> Ok slots
 
-let build_cyclic_steps ~receiver = function
+let build_cyclic_steps ~close_cycle ~receiver = function
   | [] -> Error "cyclic touch-trade requires at least one slot"
   | first_slot :: _ as slots ->
       let to_pair left_slot = { left_slot; right_slot = receiver } in
-      Ok (List.map to_pair slots @ [ to_pair first_slot ])
+      let closing = if close_cycle then [ to_pair first_slot ] else [] in
+      Ok (List.map to_pair slots @ closing)
 
-let cyclic_touch_trade ?(allow_evolution = true) ~slots ~receiver_slot () =
+let cyclic_touch_trade ?(allow_evolution = true) ?(close_cycle = true) ~slots
+    ~receiver_slot () =
   let* validated = validate_list (validate_slot ~label:"slot") slots in
   let* receiver = validate_slot ~label:"receiver_slot" receiver_slot in
   let* unique = check_unique_slots validated in
-  let* steps = build_cyclic_steps ~receiver unique in
+  let* steps = build_cyclic_steps ~close_cycle ~receiver unique in
   Ok { mode = Cyclic_touch_trade; allow_evolution; steps }
 
 let build_round_trip ~allow_evolution validated =
@@ -145,6 +147,7 @@ let bool_opt opts key ~default =
 let of_run_options opts =
   let* touch_trade = bool_opt opts "touch_trade" ~default:false in
   let* allow_evolution = bool_opt opts "allow_evolution" ~default:true in
+  let* close_cycle = bool_opt opts "close_cycle" ~default:true in
   let receiver_slot =
     Option.value ~default:min_slot (Run_options.int opts "receiver_slot")
   in
@@ -152,6 +155,8 @@ let of_run_options opts =
   | Some _, Some _ -> Error "specify either pairs or slots, not both"
   | None, None ->
       Error "specify pairs (e.g. pairs=1:1,2:2) or slots (e.g. slots=1,2,3)"
+  | Some _, None when not close_cycle ->
+      Error "close_cycle=false requires slots"
   | Some raw_pairs, None ->
       let* pairs = parse_pairs raw_pairs in
       if touch_trade then round_trip_pairs ~allow_evolution pairs
@@ -161,7 +166,8 @@ let of_run_options opts =
         Error "slots requires touch_trade=true (use pairs for straight swaps)"
       else
         let* slots = parse_slots raw_slots in
-        cyclic_touch_trade ~allow_evolution ~slots ~receiver_slot ()
+        cyclic_touch_trade ~allow_evolution ~close_cycle ~slots ~receiver_slot
+          ()
 
 let of_raw_options raw =
   let* opts = Run_options.check option_decls raw in

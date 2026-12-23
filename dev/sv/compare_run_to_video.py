@@ -34,12 +34,14 @@ import video_odometry as vo
 
 
 def make_cross_match_mask() -> np.ndarray:
-    """Binary 640x360 mask for SIFT cross-matching (excludes player & minimap)."""
+    """Binary 640x360 mask for SIFT cross-matching (excludes player, minimap & subtitles)."""
     mask = np.zeros((vo.WORK_H, vo.WORK_W), dtype=np.uint8)
-    mask[8:335, 10:630] = 255
+    # Stop at y=260 to exclude bottom Area Zero story subtitles (y=265..345),
+    # bottom-left video watermarks, and bottom-right minimap.
+    mask[8:260, 10:630] = 255
     # Exclude player avatar in center column
     mask[145:360, 250:390] = 0
-    # Exclude bottom-right minimap
+    # Exclude bottom-right minimap (starts at y=225)
     mask[225:360, 495:640] = 0
     return mask
 
@@ -467,30 +469,42 @@ def detect_divergence_and_attribute(
     if not focus:
         focus = list(samples)
 
-    onset: Optional[Dict] = None
-    reason = "on_track"
-    lost_run = 0
-    dev_run = 0
+    def _find_onset(seq: List[Dict]) -> Tuple[Optional[Dict], str]:
+        # Find the onset of the *unrecovered* divergence (skip transient mid-turn
+        # yaw spikes that immediately return to matched on-track frames).
+        last_good = -1
+        for i, s in enumerate(seq):
+            if (
+                s["status"] == "matched"
+                and abs(s["cte_s"]) < cte_thresh_s
+                and abs(s["dyaw_deg"]) < yaw_thresh_deg
+            ):
+                last_good = i
+        tail_seq = seq[last_good + 1 :] if last_good >= 0 else seq
+        lost_run = 0
+        dev_run = 0
+        for i, s in enumerate(tail_seq):
+            if s["status"] == "battle_or_fade":
+                continue
+            if s["status"] == "vo_interp":
+                lost_run += 1
+            else:
+                lost_run = 0
 
-    for i, s in enumerate(focus):
-        if s["status"] == "battle_or_fade":
-            continue
-        if s["status"] == "vo_interp":
-            lost_run += 1
-        else:
-            lost_run = 0
+            off_line = abs(s["cte_s"]) >= cte_thresh_s or abs(s["dyaw_deg"]) >= yaw_thresh_deg
+            dev_run = (dev_run + 1) if off_line else 0
 
-        off_line = abs(s["cte_s"]) >= cte_thresh_s or abs(s["dyaw_deg"]) >= yaw_thresh_deg
-        dev_run = (dev_run + 1) if off_line else 0
+            if lost_run >= lost_thresh_s:
+                return tail_seq[max(0, i - lost_thresh_s + 1)], "visual_cross_match_loss"
+            if dev_run >= 2:
+                return tail_seq[max(0, i - 1)], "cte_or_yaw_divergence"
+        return None, "on_track"
 
-        if dev_run >= 2:
-            onset = focus[max(0, i - 1)]
-            reason = "cte_or_yaw_divergence"
-            break
-        if lost_run >= lost_thresh_s:
-            onset = focus[max(0, i - lost_thresh_s + 1)]
-            reason = "visual_cross_match_loss"
-            break
+    # Search full run first so an early cliff fall (e.g. in arrow2) isn't
+    # misattributed to the later event where the checkpoint finally timed out.
+    onset, reason = _find_onset(samples)
+    if onset is None:
+        onset, reason = _find_onset(focus)
 
     matched_focus = [s for s in focus if s["status"] == "matched"]
     all_matched = [s for s in samples if s["status"] == "matched"]

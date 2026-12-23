@@ -326,6 +326,8 @@ let () =
             Sv_readers.Corridor_surface.Rock_trail
         @ Sv_readers.Corridor_surface.probes ~picture:native
             Sv_readers.Corridor_surface.Cave_stone)
+  | [| _; "walkable-ground" |] ->
+      print (Sv_readers.Walkable_ground.probes ~picture:native)
   | [| _; "evolution" |] ->
       print
         (Sv_readers.Evolution_scene.probes ~picture:native

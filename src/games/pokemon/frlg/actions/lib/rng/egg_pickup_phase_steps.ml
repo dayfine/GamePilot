@@ -19,6 +19,7 @@ let target_of (plan : Egg_rng_plan.plan) (target : Egg_rng_plan.target) =
         held_advance = held.advance;
         seed = pickup.seed;
         advance = pickup.advance;
+        shiny_advances = target.egg.shiny_advances;
         seed_values;
         seed_position;
         rare_candies = plan.rare_candies;

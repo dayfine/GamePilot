@@ -9,6 +9,8 @@ type config = {
   text_gap_ms : int;  (** The gap after a press on a text box. *)
   desk_timeout_ms : int;  (** From the attendant's talk to the Trade Center. *)
   seat_timeout_ms : int;  (** From the chair to the trade screen. *)
+  sit_timeout_ms : int;  (** From the last tap to the chair's "Please wait". *)
+  sit_tries : int;  (** How often a missed chair is tried again. *)
   screen_timeout_ms : int;  (** For one menu or prompt to show. *)
   trade_timeout_ms : int;  (** For a trade and its evolutions. *)
   leave_timeout_ms : int;  (** From the chair back to the 2F. *)

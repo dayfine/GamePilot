@@ -73,10 +73,11 @@ let nearest pokemon =
 
 type turns = {
   step_deg : float;
-  max_steps : int;  (** up to a quarter turn, for the way to a leg's end *)
+  max_steps : int;
+      (** capped at 45 deg so a dodge never walks sideways off a ledge *)
 }
 
-let turns = { step_deg = 5.; max_steps = 18 }
+let turns = { step_deg = 5.; max_steps = 9 }
 
 type reach = {
   horizon : float;  (** how far ahead a turn is judged *)

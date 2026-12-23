@@ -33,7 +33,14 @@ runs on one thread (the client is served between frames) except the watch page's
 Live, not lockstep (a capture card cannot be paused): a capture thread reads frames at the source's
 rate, stamps each with a `seq` and the daemon clock, and pushes it into a bounded ring; the server
 thread probes each frame from the ring and hands timed key segments to the controller when they are
-due. A full ring drops its oldest frame, which the server counts as a gap. `--replay` plays a recorded
+due. A full ring drops its oldest frame, which the server counts as a gap. A capture card whose reads
+fail (OpenCV gives a read up after 1 s with no new picture on macOS) is read on, and opened again after
+3 s without a picture (about 10 s on Linux, where OpenCV gives a silent read up only then), but only by
+a name tied to its USB port: its AVFoundation id on macOS (also when `--capture` gave an index), a
+`/dev/v4l/by-path/...` path on Linux. An index on Linux or Windows, `/dev/videoN` and
+`/dev/v4l/by-id/...` can become another console's card, so those are only read on. stderr gets a line
+when reads fail and one when pictures are back.
+`--replay` plays a recorded
 video at its own frame rate; `--capture` opens a capture card through OpenCV (by index, or a path such as
 `/dev/video0`; 1920x1080 at 60 fps requested, in `MJPG` on Linux unless `--capture-fourcc` names
 another format, e.g. `YUYV`). `--capture-check` skips black frames for up to 5 s before it saves one. `--viewport` says where the game picture sits (`src/viewport.h`). `nso-gba`, the
@@ -49,7 +56,8 @@ then the board's queries), checks the board already runs NS1 Wired Pro Controlle
 and never changing the mode unless `--set-controller-mode` is passed), sends each state as a Pro Controller report
 through the board's command queue and asks its status once a second. Without `--serial` they go to `FakeSwitch`, a fake board that answers the same handshake.
 `--board-check` only starts the session (checking the mode) and prints what the board said; `--capture-check` saves one
-frame and checks the picture's geometry. First session on the console: `docs/switch-bring-up.md`.
+frame and checks the picture's geometry, reading up to 30 more frames while it does not fit (a card
+now and then delivers a torn one). First session on the console: `docs/switch-bring-up.md`.
 
 `status` (contracts v1.5) reports each thread's heartbeat, the ring, gaps, the client and the
 fidelity, also to a second connection while a program is connected; `gamepilot status` prints it and

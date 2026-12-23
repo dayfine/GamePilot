@@ -121,6 +121,28 @@ let scenario name outcome ~ending ~trace ~statuses =
        (fun (id, status) -> case (name ^ ": " ^ id) (entry id) status)
        statuses
 
+let pid_text json () =
+  match S.of_json json with
+  | Ok { pid = Some pid; _ } -> string_of_int pid
+  | Ok { pid = None; _ } -> "no pid"
+  | Error e -> "error: " ^ e
+
+let fresh_state = S.init ~run_id:"r" queue
+
+let titles_text () =
+  match
+    Q.of_json
+      (json_of
+         {|{"format": "gamepilot-queue/1", "id": "q", "title": "t",
+            "items": [{"program": "p", "checkpoint": "x", "title": "Catch X"},
+                      {"program": "p", "checkpoint": "y"}]}|})
+  with
+  | Error e -> "error: " ^ e
+  | Ok q ->
+      Q.entries q
+      |> List.map (fun (e : Q.entry) -> Option.value e.title ~default:"none")
+      |> String.concat ", "
+
 let classify_text exit endings () =
   match S.classify ~miss_reasons:[ "wild_rng_not_shiny" ] ~exit ~endings with
   | S.Pass -> "pass"
@@ -150,6 +172,13 @@ let () =
            {|{"format": "gamepilot-queue/1", "id": "q", "title": "t",
               "items": [{"program": "p", "checkpoint": "x", "attempts": 0}]}|})
         "queue.json: items[0].attempts must be at least 1";
+      case "an entry's title is optional" titles_text "Catch X, none";
+      case "the producer's pid is saved"
+        (pid_text (S.to_json (S.run_by ~pid:42 fresh_state)))
+        "42";
+      case "progress without a pid still reads"
+        (pid_text (S.to_json fresh_state))
+        "no pid";
       case "classify pass" (classify_text 0 []) "pass";
       case "classify miss on the last ending"
         (classify_text 1 [ "walk: x"; "catch: wild_rng_not_shiny (seed 3)" ])

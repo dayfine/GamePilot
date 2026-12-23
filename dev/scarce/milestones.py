@@ -19,7 +19,8 @@ time only, and what it counts for comes from its run folder's run.json (program,
 options, started_ms, ended_ms, kept_frames). A row whose run.json is missing or unreadable is
 left out of every lane line; the * lines still count it.
 
-  lane:frlg-dex           program frlg.dex_collection on backend switch.
+  lane:frlg-dex           programs frlg.dex_collection, frlg.egg_rng and frlg.link_trade on
+                          backend switch. The first four labels are the dex program's.
     shinies caught        rows (testing, verification, from-event) whose run kept a
                           kept-shiny-<species>-summary frame: the program keeps it only when
                           the caught Pokemon's summary shows the shiny star
@@ -41,15 +42,38 @@ left out of every lane line; the * lines still count it.
                           the dex series runs plans written for the run (47-switch-gastly),
                           not only the checked-in ones. A catch run that failed before its try
                           (a missed fly, a short walk) is neither an attempt nor setup.
-    console minutes       every row of the program, preflight too: ended_ms - started_ms,
-                          rounded to whole minutes run by run so that a window is the sum of
-                          its halves. No DETAIL.
+    console minutes       every row of the three programs, preflight too: ended_ms -
+                          started_ms, rounded to whole minutes run by run so that a window is
+                          the sum of its halves. No DETAIL.
+    shiny eggs picked up  frlg.egg_rng rows whose run kept a kept-shiny-<species>-summary
+                          frame (the pickup checks the hatchling's summary as a catch does).
+    egg seed checks       frlg.egg_rng rows whose last watch counters show a counter named
+                          "... off by": the run read the seed it hit against its target
+                          (held or pickup). A run that checked several times counts once.
+                          The program's other rows count under setup runs.
+    trades done           frlg.link_trade rows: one for each "trade_done" barrier both
+                          consoles reached, from the run's coord.jsonl (the coordinator
+                          releases it only when both sides finished the trade). DETAIL names
+                          them <run>#1, <run>#2, ... A run that failed later keeps its
+                          trades.
   lane:frlg-leafgreen     program frlg.autostory on backend switch with the option
     checkpoint runs passed  game=leafgreen: passed rows of mode testing, verification or
                           from-event. A run with no game option is not counted (nothing it
                           wrote says which game it played).
   lane:sv-autostory       program sv.autostory.
+    checkpoint runs passed  passed rows of mode testing, verification or from-event.
     verification passes   passed rows of mode verification.
+    checkpoints verified  a checkpoint's third verification pass in a row for one game (the
+                          option game), counted at that row's time; a failed verification
+                          run starts the count again, testing runs do not. DETAIL names them
+                          <checkpoint>@<game>. Earlier rows are read for the count so far.
+    new furthest steps    a run that got further into its checkpoint, for its game, than any
+                          row before it that ran the same events: a pass, or a failure at a
+                          later event of the run's own watch_plan.json than every earlier
+                          row's failing step. A plan whose events changed starts again, and
+                          a first run counts unless it failed at the first event. DETAIL names them
+                          <checkpoint>@<game>:<step> (step "pass" for a pass). This is the
+                          graded progress of a checkpoint that does not pass yet.
     baseline runs         from the scarce-run gate's ledger (SCARCE_LEDGER in
     recording runs        dev/scarce-run.conf): launches of kind baseline or recording on a
                           target sv.autostory or sv.autostory/..., counted by the time of
@@ -88,10 +112,17 @@ SHINIES_CAUGHT = "shinies caught"
 SHINY_ATTEMPTS = "shiny attempts"
 SETUP_RUNS = "setup runs"
 CONSOLE_MINUTES = "console minutes"
+SHINY_EGGS = "shiny eggs picked up"
+EGG_SEED_CHECKS = "egg seed checks"
+TRADES_DONE = "trades done"
+CHECKPOINTS_VERIFIED = "checkpoints verified"
+FURTHEST_STEPS = "new furthest steps"
 BASELINE_RUNS = "baseline runs"
 RECORDING_RUNS = "recording runs"
 
 DEX_PROGRAM = "frlg.dex_collection"
+EGG_PROGRAM = "frlg.egg_rng"
+TRADE_PROGRAM = "frlg.link_trade"
 FRLG_STORY_PROGRAM = "frlg.autostory"
 SV_PROGRAM = "sv.autostory"
 LEAFGREEN = "leafgreen"
@@ -126,6 +157,11 @@ LEDGER_KINDS = {"baseline": BASELINE_RUNS, "recording": RECORDING_RUNS}
 REFUSED_NOTE = "refused:"
 LEDGER_COLUMNS = 15  # time event id resource target kind result at measure cwd session question prediction change note
 MS_PER_MINUTE = 60000
+SEED_CHECK_COUNTER = " off by"  # Egg_rng's "held off by" and "pickup off by" counters
+TRADE_DONE_PHASE = "trade_done"
+BARRIER_RELEASE = "barrier_release"
+VERIFIED_AFTER = 3  # console passes in a row that accept a checkpoint (AGENTS.md)
+PASS_STEP = "pass"
 
 
 def in_window(when, since, until):
@@ -258,10 +294,94 @@ def dex_row(row, record, run_dir, catch, counts):
         counts[SETUP_RUNS].append(row["run"])
 
 
+def watch_counter_labels(run_dir):
+    shown = read_json(os.path.join(run_dir, "watch_counters.json"))
+    items = shown.get("items") if isinstance(shown, dict) else None
+    return [str(item.get("label")) for item in items or [] if isinstance(item, dict)]
+
+
+def egg_row(row, record, run_dir, counts):
+    """Adds one egg row on the console to the lane's counts."""
+    counts[CONSOLE_MINUTES] += run_minutes(record)
+    if row["mode"] not in console_run_trials.CHECKPOINT_MODES:
+        return
+    if SUMMARY in shiny_frames(record):
+        counts[SHINY_EGGS].append(row["run"])
+    if any(label.endswith(SEED_CHECK_COUNTER) for label in watch_counter_labels(run_dir)):
+        counts[EGG_SEED_CHECKS].append(row["run"])
+    else:
+        counts[SETUP_RUNS].append(row["run"])
+
+
+def trades_done(run_dir):
+    """How many trades both consoles finished, from the coordinator's coord.jsonl."""
+    try:
+        with open(os.path.join(run_dir, "coord.jsonl"), encoding="utf-8", errors="replace") as log:
+            entries = log.read().splitlines()
+    except OSError:
+        return 0
+    done = 0
+    for entry in entries:
+        try:
+            event = json.loads(entry)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("kind") == BARRIER_RELEASE and event.get("phase") == TRADE_DONE_PHASE:
+            done += 1
+    return done
+
+
+def trade_row(row, record, run_dir, counts):
+    counts[CONSOLE_MINUTES] += run_minutes(record)
+    if row["mode"] in console_run_trials.CHECKPOINT_MODES:
+        counts[TRADES_DONE] += ["%s#%d" % (row["run"], n + 1) for n in range(trades_done(run_dir))]
+
+
+def step_rank(row, run_dir):
+    """(the run's event ids, how far it got): the number of its events for a pass, the place
+    of its failing step among them for a failure; None when the run's events do not say."""
+    plan = read_json(os.path.join(run_dir, "watch_plan.json"))
+    events = plan.get("events") if isinstance(plan, dict) else None
+    if not isinstance(events, list):
+        return None
+    ids = [str(event.get("id", "")) for event in events if isinstance(event, dict)]
+    if row["result"] == PASS:
+        return tuple(ids), len(ids)
+    return (tuple(ids), ids.index(row["at"])) if row["at"] in ids else None
+
+
+def sv_progress(all_rows, runs_dir, since, until):
+    """{label: [name, ...]} of the SV checkpoints verified and the new furthest steps in the
+    window. Reads every earlier row of the window's checkpoints for the count so far."""
+    wanted = {row["checkpoint"] for row in all_rows
+              if in_window(console_run_trials.row_epoch(row), since, until)}
+    streak, best, verified, further = {}, {}, [], []
+    for row in all_rows:
+        if row["checkpoint"] not in wanted or row["mode"] not in console_run_trials.CHECKPOINT_MODES:
+            continue
+        record = read_run(runs_dir, row["run"])
+        if record is None or record.get("program") != SV_PROGRAM:
+            continue
+        key = (row["checkpoint"], str(options_of(record).get("game", "")))
+        name = "%s@%s" % key
+        now = in_window(console_run_trials.row_epoch(row), since, until)
+        if row["mode"] == VERIFICATION_MODE:
+            streak[key] = streak.get(key, 0) + 1 if row["result"] == PASS else 0
+            if streak[key] == VERIFIED_AFTER and now:
+                verified.append(name)
+        ranked = step_rank(row, os.path.join(runs_dir, row["run"]))
+        if ranked is not None and ranked[1] > best.get(key + (ranked[0],), 0):
+            best[key + (ranked[0],)] = ranked[1]
+            if now:
+                further.append("%s:%s" % (name, PASS_STEP if row["result"] == PASS else row["at"]))
+    return {CHECKPOINTS_VERIFIED: verified, FURTHEST_STEPS: further}
+
+
 def lane_counts(rows, runs_dir, catch):
     """{lane key: {label: [run, ...] or minutes}} for the window's rows."""
-    dex = {SHINIES_CAUGHT: [], SHINY_ATTEMPTS: [], SETUP_RUNS: [], CONSOLE_MINUTES: 0}
-    leafgreen, sv = {RUNS_PASSED: []}, {VERIFICATION_PASSES: []}
+    dex = {SHINIES_CAUGHT: [], SHINY_ATTEMPTS: [], SETUP_RUNS: [], CONSOLE_MINUTES: 0,
+           SHINY_EGGS: [], EGG_SEED_CHECKS: [], TRADES_DONE: []}
+    leafgreen, sv = {RUNS_PASSED: []}, {RUNS_PASSED: [], VERIFICATION_PASSES: []}
     for row in rows:
         if row["mode"] not in console_run_trials.CHECKPOINT_MODES + (PREFLIGHT_MODE,):
             continue
@@ -272,11 +392,17 @@ def lane_counts(rows, runs_dir, catch):
         checkpoint_pass = passed and row["mode"] in console_run_trials.CHECKPOINT_MODES
         if program == DEX_PROGRAM and record.get("backend") == SWITCH:
             dex_row(row, record, os.path.join(runs_dir, row["run"]), catch, dex)
+        elif program == EGG_PROGRAM and record.get("backend") == SWITCH:
+            egg_row(row, record, os.path.join(runs_dir, row["run"]), dex)
+        elif program == TRADE_PROGRAM and record.get("backend") == SWITCH:
+            trade_row(row, record, os.path.join(runs_dir, row["run"]), dex)
         elif program == FRLG_STORY_PROGRAM and record.get("backend") == SWITCH:
             if checkpoint_pass and options_of(record).get("game") == LEAFGREEN:
                 leafgreen[RUNS_PASSED].append(row["run"])
-        elif program == SV_PROGRAM and passed and row["mode"] == VERIFICATION_MODE:
-            sv[VERIFICATION_PASSES].append(row["run"])
+        elif program == SV_PROGRAM and checkpoint_pass:
+            sv[RUNS_PASSED].append(row["run"])
+            if row["mode"] == VERIFICATION_MODE:
+                sv[VERIFICATION_PASSES].append(row["run"])
     return {DEX_LANE: dex, LEAFGREEN_LANE: leafgreen, SV_LANE: sv}
 
 
@@ -351,9 +477,10 @@ def main(env):
         print("milestones.py: REPORT_SINCE_EPOCH and REPORT_UNTIL_EPOCH must be whole numbers", file=sys.stderr)
         return 4
     runs_dir = console_run_trials.runs_folder(env)
-    rows = [row for row in console_run_trials.read_rows(os.path.join(runs_dir, "RESULTS.tsv"))
-            if in_window(console_run_trials.row_epoch(row), since, until)]
+    all_rows = console_run_trials.read_rows(os.path.join(runs_dir, "RESULTS.tsv"))
+    rows = [row for row in all_rows if in_window(console_run_trials.row_epoch(row), since, until)]
     lanes = lane_counts(rows, runs_dir, CatchEvents(DEX_PLANS, FRLG_FRAGMENTS))
+    lanes[SV_LANE].update(sv_progress(all_rows, runs_dir, since, until))
     sv_launches = ledger_counts(ledger_path(env), since, until) if since < until else {}
     for label in (BASELINE_RUNS, RECORDING_RUNS):
         lanes[SV_LANE][label] = sv_launches.get(label, [])

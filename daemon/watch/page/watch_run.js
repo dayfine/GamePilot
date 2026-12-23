@@ -158,6 +158,49 @@ function seriesChip(c) {
   return chip;
 }
 
+// Which step this series is: its place in the queue's list when the record has
+// one (a queue counts its runs in `step`, retries included).
+function sequenceStep(seq) {
+  const at = (seq.listed || []).findIndex((s) => s.state === "running");
+  return at >= 0 ? at + 1 : seq.step;
+}
+
+const LISTED = {   // a listed step's state -> [its row's class, its words]
+  done: ["done", "done"],
+  running: ["current", "running"],
+  waiting: ["pending", "waiting"],
+  out_of_tries: ["failed", "out of tries"],
+  passed: ["done", "passed"],
+  failed: ["failed", "failed"],
+};
+let listedShown = "";      // the list drawn, so a poll keeps its scroll
+
+// The queue's whole list, as it stood when this series started; its running
+// step shows how the series ended once it has.
+function renderSequenceList(series) {
+  const seq = series.sequence;
+  const steps = ((seq && seq.listed) || []).map((s) =>
+    s.state !== "running" || series.result === "running" ? s :
+      {...s, state: series.result === "pass" ? "passed" : "failed"});
+  const list = $("seq-list");
+  const key = JSON.stringify(steps);
+  list.hidden = !steps.length;
+  if (key === listedShown) return;
+  listedShown = key;
+  let here = null;
+  list.replaceChildren(...steps.map((s, i) => {
+    const [cls, words] = LISTED[s.state] || LISTED.waiting;
+    const li = el("li", cls);
+    const what = el("span");
+    what.append(el("span", "title", s.title), el("span", "cp", s.checkpoint));
+    li.append(el("span", "mark", MARKS[cls] || String(i + 1)), what,
+      el("span", "state", words + " · " + s.tries + " of " + s.budget + (s.budget === 1 ? " try" : " tries")));
+    if (i + 1 === sequenceStep(seq)) here = li;
+    return li;
+  }));
+  if (here) list.scrollTop = here.offsetTop - (list.clientHeight - here.offsetHeight) / 2;
+}
+
 function renderSequenceBanner(seq) {
   const banner = $("seq-banner");
   if (!banner) return;
@@ -170,16 +213,17 @@ function renderSequenceBanner(seq) {
   const optText = optPairs.length ? " (" + optPairs.join(", ") + ")" : "";
   banner.hidden = false;
   banner.replaceChildren(
-    el("span", "seq-step", "Step " + seq.step + " of " + seq.total_steps + ": " + seq.program + optText),
+    el("span", "seq-step", "Step " + sequenceStep(seq) + " of " + seq.total_steps + ": " + seq.program + optText),
     el("span", "seq-meta",
-       "iteration " + seq.iteration + " of " + seq.total_iterations +
-       (seq.title ? " · " + seq.title : "")));
+       [seq.listed ? "" : "iteration " + seq.iteration + " of " + seq.total_iterations,
+        seq.title].filter((x) => x).join(" · ")));
 }
 
 function renderSeries() {
   const series = lastSeries;
   if (!series) return;
   renderSequenceBanner(series.sequence || null);
+  renderSequenceList(series);
   seriesMeta(series);
   const chain = $("chain");
   chain.replaceChildren(...series.checkpoints.map((c) => {
@@ -194,7 +238,7 @@ function renderSeries() {
     if (last && last.attempt > 1) updateAttemptFromStructured(last.attempt, null);
   }
   const seqPrefix = series.sequence ?
-    "[" + series.sequence.step + "/" + series.sequence.total_steps + "] " : "";
+    "[" + sequenceStep(series.sequence) + "/" + series.sequence.total_steps + "] " : "";
   document.title = seqPrefix + (series.program_name || series.program || "series") + " " + series.from +
     " → " + series.to + " · GamePilot Watch";
 }

@@ -14,6 +14,9 @@ type destination = Party | Pc
 type throw_end =
   | Caught  (** the catch's first message *)
   | Broke_free  (** the action menu is back *)
+  | Fled
+      (** the overworld came back without a catch prompt (e.g. Whirlwind, Roar,
+          Teleport) *)
   | No_balls  (** the bag has none of the ball; the action menu is back *)
   | Player_fainted
       (** the foe beat the player's Pokemon after the throw: "Use next

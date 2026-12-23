@@ -30,65 +30,10 @@ let centers =
 
 let is_standard name = List.mem name centers
 
-(* The fork's Center room (Overworld/PokemonFRLG_CodedRooms.cpp) in the
-   runtime map format: LAYOUT_POKEMON_CENTER_1F's collision and elevation from
-   pokefirered data/layouts/PokemonCenter_1F/map.bin at ce6406d8, the nurse
-   and the PC's stand; %s are the name, the points, the warps and the other
-   people (Center_people). *)
-let room_text : (_, unit, string) format =
-  {|{
-  "format": "pokesim-runtime-map/2",
-  "name": "%s",
-  "source": {
-    "decomp_file": "data/layouts/PokemonCenter_1F/map.bin",
-    "revision": "ce6406d8c2eaf46d543c8a2606de0c3cb1951982",
-    "date": "2026-11-09"
-  },
-  "allow_running": false,
-  "tiles": ["#.#############", "###############", "....###..##....",
-            "....#######....", "...............", "...............",
-            "#..........##..", "...........##..", "...............",
-            "###############"],
-  "elevation": ["030000000000000", "000000000000000", "333300033003333",
-                "333300000003333", "333333333333333", "330333333333333",
-                "044033333330033", "330333333330033", "333333333333333",
-                "000000000000000"],
-  "points": {%s"mat": [7, 8], "nurse_front": [7, 4], "pc_front": [11, 2]},
-  "warps": [%s
-    {"coord": [1, 6], "enter": "step_on", "to_map": "%s_PokemonCenter_2F",
-     "to_point": "warp_0"}],
-  "npcs": [
-    {"name": "nurse", "coord": [7, 2], "facing": "south",
-     "source_script": "%s_EventScript_Nurse"}%s]
-}|}
-
 let town_of center =
   match String.index_opt center '_' with
   | Some i -> String.sub center 0 i
   | None -> center
-
-let tile (t : Tile_pos.t) = Printf.sprintf "[%d, %d]" t.x t.y
-let field key = Option.fold ~none:"" ~some:(Printf.sprintf {|, "%s": "%s"|} key)
-
-let motion_json : Center_people.motion -> string = function
-  | Faces d -> Printf.sprintf {|, "facing": "%s"|} (Direction.name d)
-  | Turns -> ""
-  | Wanders { min; max } ->
-      Printf.sprintf {|, "wander": {"min": %s, "max": %s}|} (tile min)
-        (tile max)
-
-(* A person of Center_people in the runtime map format. *)
-let person_json (p : Center_people.person) =
-  Printf.sprintf
-    {|,
-    {"name": "%s", "coord": %s%s%s%s}|}
-    p.name (tile p.at) (motion_json p.motion)
-    (field "hide_flag" p.hide_flag)
-    (field "source_script" p.script)
-
-let people center =
-  String.concat ""
-    (List.map person_json (Center_people.of_town (town_of center)))
 
 let sevii =
   [
@@ -109,26 +54,97 @@ let mat_order center =
   else if List.mem (town_of center) sevii then [ 7 ]
   else [ 6; 7; 8 ]
 
-let mat_points center =
-  List.mapi (Printf.sprintf "\"warp_%d\": [%d, 8], ") (mat_order center)
-  |> String.concat ""
+let warp warp_pos enter destination : Map_features.warp =
+  { warp_pos; enter; destination = Some destination; one_way = false }
 
-let mat_warp (outside : Map_features.warp_destination) x =
-  Printf.sprintf
-    {|
-    {"coord": [%d, 8], "enter": "%s", "to_map": "%s", "to_point": "%s"},|}
-    x
-    (if x = mat.x then "walk_south" else "walk_into")
-    outside.to_map outside.to_point
+let stairs : Tile_pos.t = { x = 1; y = 6 }
+
+(* The stairs are pret's warp after the mat's, in every Center. *)
+let stairs_point center =
+  Printf.sprintf "warp_%d" (List.length (mat_order center))
+
+let mat_warp outside x : Map_features.warp =
+  let enter : Map_features.warp_entry =
+    if x = mat.x then Walk South else Walk_into
+  in
+  warp { mat with x } enter outside
+
+let upstairs center = town_of center ^ "_PokemonCenter_2F"
+
+let object_of_person (p : Center_people.person) : Map_features.map_object =
+  let facing, wander =
+    match p.motion with
+    | Faces d -> (Some d, None)
+    | Turns -> (None, None)
+    | Wanders { min; max } ->
+        (None, Some Map_features.{ top_left = min; bottom_right = max })
+  in
+  {
+    object_name = p.name;
+    kind = Npc;
+    object_pos = p.at;
+    facing;
+    wander;
+    wander_loop = false;
+    trainer = None;
+    hide_flag = p.hide_flag;
+    script = p.script;
+  }
+
+(* The template's nurse, whose script is named for her Center. *)
+let nurse_of center (o : Map_features.map_object) =
+  { o with script = Option.map (fun s -> center ^ "_" ^ s) o.script }
+
+(* The template's points and a "warp_<n>" for each warp. *)
+let warp_points (template : Map_data.t) (warps : Map_features.warp list) =
+  List.fold_left
+    (fun (n, points) (w : Map_features.warp) ->
+      ( n + 1,
+        Map_data.String_map.add (Printf.sprintf "warp_%d" n) w.warp_pos points
+      ))
+    (0, template.points) warps
+  |> snd
+
+let not_standard center =
+  Error (center ^ " does not use LAYOUT_POKEMON_CENTER_1F")
+
+let fill (template : Map_data.t) ~name ~warps ~objects : Map_data.t =
+  {
+    template with
+    name;
+    warps;
+    points = warp_points template warps;
+    objects = objects template.objects;
+  }
+
+let floor_of_template ~center ~name ~json ~warps ~objects =
+  if is_standard center then
+    Map_file.of_string ~source_name:("coded " ^ name) json
+    |> Result.map (fill ~name ~warps ~objects)
+  else not_standard center
 
 let room ~center ~outside =
-  if not (is_standard center) then
-    Error (center ^ " does not use LAYOUT_POKEMON_CENTER_1F")
-  else
-    Map_file.of_string ~source_name:("coded " ^ center)
-      (Printf.sprintf room_text center (mat_points center)
-         (String.concat "" (List.map (mat_warp outside) (mat_order center)))
-         (town_of center) center (people center))
+  let up : Map_features.warp_destination =
+    { to_map = upstairs center; to_point = "warp_0" }
+  in
+  floor_of_template ~center ~name:center ~json:Center_templates.first_floor
+    ~warps:
+      (List.map (mat_warp outside) (mat_order center)
+      @ [ warp stairs Step_on up ])
+    ~objects:(fun nurse ->
+      List.map (nurse_of center) nurse
+      @ List.map object_of_person (Center_people.of_town (town_of center)))
+
+let direct_corner_front : Tile_pos.t = { x = 10; y = 4 }
+
+let upstairs_room ~center =
+  floor_of_template ~center ~name:(upstairs center)
+    ~json:Center_templates.second_floor
+    ~warps:
+      [
+        warp stairs Step_on { to_map = center; to_point = stairs_point center };
+      ]
+    ~objects:Fun.id
 
 type door_point = Standard_center_door
 
@@ -157,9 +173,13 @@ let add_room maps (towns, rooms) (town : Map_data.t) =
   | None -> (town :: towns, rooms)
   | Some (door, center) -> (
       let town, point = with_door_point town door in
-      match room ~center ~outside:{ to_map = town.name; to_point = point } with
-      | Ok r -> (town :: towns, r :: rooms)
-      | Error _ -> (town :: towns, rooms))
+      match
+        ( room ~center ~outside:{ to_map = town.name; to_point = point },
+          upstairs_room ~center )
+      with
+      | Ok r, Ok up -> (town :: towns, up :: r :: rooms)
+      | Ok r, Error _ -> (town :: towns, r :: rooms)
+      | Error _, _ -> (town :: towns, rooms))
 
 let with_rooms maps =
   let towns, rooms = List.fold_left (add_room maps) ([], []) maps in

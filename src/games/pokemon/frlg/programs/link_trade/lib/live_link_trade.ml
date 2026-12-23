@@ -42,14 +42,17 @@ let run_slot_with_probes worker ~scope ~(slot : Multi_console_run.slot_daemon) =
       worker ~scope ~slot:slot.config.slot)
 
 let run_on_consoles ?(config = default_config) ?timeouts ?lease_interval_s
-    ~steps (ctx : Multi_console_run.context) (plan : Trade_plan.t) =
+    ?report ~steps (ctx : Multi_console_run.context) (plan : Trade_plan.t) =
   let* () = validate_context_slots ctx in
   let run_parallel worker =
     Multi_console_run.run_phase ~steps ctx ~policy:Multi_console.Fail_fast
       (run_slot_with_probes worker)
   in
   let steps_for_slot slot =
-    live_game_steps ~config ~role:(role_of_slot slot) ()
+    let live = live_game_steps ~config ~role:(role_of_slot slot) () in
+    match report with
+    | Some report -> Trade_report.game_steps report ~slot live
+    | None -> live
   in
   Link_trade.run_with_runner ~log:ctx.coord_log ?timeouts ?lease_interval_s
     ~run_parallel ~steps_for_slot plan
