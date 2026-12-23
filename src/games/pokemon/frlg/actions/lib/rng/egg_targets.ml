@@ -7,16 +7,21 @@ type t = {
   species : string;
   parent : string;
   compatibility : S.compatibility;
+  parent_ivs : string option;
   note : string;
 }
 
-let own species parent note = { species; parent; compatibility = Low; note }
+let own species parent note =
+  { species; parent; compatibility = Low; parent_ivs = None; note }
 
 (* An in-game trade's Pokémon carries its own trainer ID: with our Ditto the
    Day Care man says "fairly well" (pret src/daycare.c,
-   GetDaycareCompatibilityScore: 50 for different species of two trainers). *)
-let traded species parent =
-  { species; parent; compatibility = Medium; note = "the in-game trade's" }
+   GetDaycareCompatibilityScore: 50 for different species of two trainers).
+   [ivs]: its row in pret src/data/ingame_trades.h, Speed moved from fourth to
+   last. *)
+let traded species parent ivs =
+  let note = "the in-game trade's" in
+  { species; parent; compatibility = Medium; parent_ivs = Some ivs; note }
 
 (* As [traded], for a parent that came over the link cable. *)
 let link_traded ?also species parent =
@@ -24,7 +29,7 @@ let link_traded ?also species parent =
   let note =
     match also with None -> trade | Some more -> trade ^ "; " ^ more
   in
-  { species; parent; compatibility = Medium; note }
+  { species; parent; compatibility = Medium; parent_ivs = None; note }
 
 let all =
   [
@@ -39,11 +44,11 @@ let all =
     own "eevee" "eevee" "";
     own "omanyte" "omastar" "";
     own "tyrogue" "hitmonchan" "";
-    traded "mr-mime" "mr-mime";
-    traded "farfetchd" "farfetchd";
+    traded "mr-mime" "mr-mime" "20/15/17/23/22/24";
+    traded "farfetchd" "farfetchd" "20/25/21/15/20/24";
     own "togepi" "togetic" "a Togetic, from the Water Labyrinth's egg";
-    traded "lickitung" "lickitung";
-    traded "smoochum" "jynx";
+    traded "lickitung" "lickitung" "24/19/21/23/21/15";
+    traded "smoochum" "jynx" "18/17/18/25/21/22";
     link_traded "magby" "magmar";
     link_traded "azurill" "marill"
       ~also:"Marill holds the Sea Incense, or the egg is a Marill";

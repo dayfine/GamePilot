@@ -140,6 +140,44 @@ let parent_tests =
           | None -> assert_failure "no parents") );
   ]
 
+(* The in-game trade's Farfetch'd: pret's 20, 25, 21, 24, 15, 20, its Speed
+   fourth. *)
+let farfetchd : Frlg_rng.Pokemon_generation.ivs =
+  { hp = 20; attack = 25; defense = 21; spatk = 15; spdef = 20; speed = 24 }
+
+let trade_iv_tests =
+  [
+    ( "an in-game trade's parent has its IVs without parent_ivs" >:: fun _ ->
+      decoded
+        [ ("parent", "farfetchd") ]
+        (fun p ->
+          assert_that
+            (parents p = Some { parent_a = farfetchd; parent_b = ditto })
+            (bool true)) );
+    ( "every trade's IVs read" >:: fun _ ->
+      List.iter
+        (fun parent ->
+          decoded
+            [ ("parent", parent) ]
+            (fun p -> assert_that (Option.is_some (parents p)) (bool true)))
+        [ "mr-mime"; "farfetchd"; "lickitung"; "jynx" ] );
+    ( "parent_ivs wins over the trade's" >:: fun _ ->
+      decoded
+        [ ("parent", "farfetchd"); ("parent_ivs", "1/2/3/4/5/6") ]
+        (fun p ->
+          assert_that
+            (parents p = Some { parent_a = pikachu; parent_b = ditto })
+            (bool true)) );
+    ( "a parent at low compatibility is not the trade's" >:: fun _ ->
+      decoded
+        [ ("parent", "lickitung"); ("compatibility", "low") ]
+        (fun p -> assert_that (Option.is_none (parents p)) (bool true)) );
+    ( "a link trade's parent keeps free stats" >:: fun _ ->
+      decoded
+        [ ("parent", "ivysaur") ]
+        (fun p -> assert_that (Option.is_none (parents p)) (bool true)) );
+  ]
+
 let held_pin_tests =
   [
     ( "held_seed and held_advance pin the held frame" >:: fun _ ->
@@ -290,6 +328,7 @@ let suite =
   >::: [
          "species" >::: species_tests;
          "parent" >::: parent_tests;
+         "trade IVs" >::: trade_iv_tests;
          "held pin" >::: held_pin_tests;
          "table" >::: table_tests;
          "held commit" >::: commit_tests;

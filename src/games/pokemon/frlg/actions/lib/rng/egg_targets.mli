@@ -11,6 +11,10 @@ type t = {
   compatibility : Frlg_rng.Egg_search.compatibility;
       (** [Low]: a parent the save caught or was given, as its Ditto; [Medium]:
           one from an in-game or link trade, whose trainer ID is another. *)
+  parent_ivs : string option;
+      (** The [parent_ivs] option's default: an in-game trade's Pokémon always
+          has the same IVs (pret [src/data/ingame_trades.h]). [None] for every
+          other parent. *)
   note : string;  (** What else the egg needs, for the player; [""]: none. *)
 }
 (** One egg. *)
