@@ -30,6 +30,7 @@ BATCH_WALK_S = 4.0
 BATCH_MIN_WALK_S = 3.0
 BATCH_MAX_S = 12.0
 START_TILT_DEG = 20.0
+WRONG_SIDE_DEG = 40.0
 
 
 class Track:
@@ -192,6 +193,22 @@ def gap_table(gaps: Sequence[Tuple[float, float, float, float]]) -> Dict:
             "distance_s": spread(np.hypot(g[:, 0], g[:, 1])), "yaw_deg": spread(g[:, 2]), "tilt_deg": spread(g[:, 3])}
 
 
+def score_side_runs(inputs: ii.Inputs, true: Track, clock0: float) -> Dict:
+    """Steps between frames read as moving while the player moved, and those more than
+    WRONG_SIDE_DEG off the true direction; counted for confident steps and for all."""
+    k = np.round(((inputs.start + inputs.end) / 2 - clock0) / STEP_S).astype(int)
+    seen = inputs.gameplay & (k >= 0) & (k < len(true.angle))
+    k = np.clip(k, 0, len(true.angle) - 1)
+    moving = seen & (np.hypot(inputs.left_x, inputs.left_y) > MOVING) & true.moving[k]
+    angle = np.degrees(np.arctan2(inputs.left_x, inputs.left_y))
+    wrong = moving & (np.abs(vo.wrap_deg(angle - true.angle[k])) > WRONG_SIDE_DEG)
+    sure = moving & (inputs.left_confidence >= ii.LOW_CONFIDENCE)
+    flagged = seen & ((inputs.left_confidence < ii.LOW_CONFIDENCE) | (inputs.right_confidence < ii.LOW_CONFIDENCE))
+    return {"confident_moving": int(sure.sum()), "confident_wrong": int((sure & wrong).sum()),
+            "moving": int(moving.sum()), "wrong": int(wrong.sum()),
+            "gameplay": int(seen.sum()), "flagged": int(flagged.sum())}
+
+
 def score(inputs: ii.Inputs, tsv_path: str, t: np.ndarray, play_frames: np.ndarray) -> Dict:
     clock = np.arange(float(t[0]), float(t[-1]), STEP_S)
     true, read = recorded_track(tsv_path, clock), inferred_track(inputs, clock)
@@ -220,6 +237,7 @@ def score(inputs: ii.Inputs, tsv_path: str, t: np.ndarray, play_frames: np.ndarr
         "tilt": score_turns(cr.tilt_rate(true.ry, tilt) * STEP_S, cr.tilt_rate(read.ry, tilt) * STEP_S, play, 5.0),
         "left_angle_deg": spread(err),
         "left_angle_off_ahead_deg": spread(err[off > 20]),
+        "side_runs": score_side_runs(inputs, true, float(t[0])),
         "off_ahead_s": round(float((off > 20).sum()) * STEP_S, 1),
         "batches": gap_table(gaps),
         "sure_batches": gap_table([g for g, s in zip(gaps, sure) if s]),
