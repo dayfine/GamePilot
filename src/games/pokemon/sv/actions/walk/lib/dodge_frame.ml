@@ -114,34 +114,35 @@ let fled_from (state : state) ~t_ms pokemon =
       Pokemon_dodge.clear_of p
   | _ -> 0.
 
-(* A Pokémon showing a "?" comes at the player along the mark's bearing; its
-   pixel height scales inversely with range (40 px ~ 1.0 s), so tiny distant
-   marks (< 20 px) do not trigger premature dodges. *)
-let curious_ref_h_px = 40.
+(* A ground Pokémon showing a "?" near the way ahead gets a gentle sidestep;
+   high airborne marks (y < 200 px, e.g. flying Venomoth/Masquerain) and side
+   marks outside the forward cone (|off| >= 14 deg) are passed straight. *)
 let curious_min_h_px = 20.
-let curious_min_s = 0.6
-let curious_max_s = 2.0
+let curious_min_y_px = 200.
+let curious_cone_deg = 14.
+let curious_clear_deg = 22.
+let curious_max_deg = 22.
 let focal_px = Sv_rules.Camera_focal.full_hd_px
 let centre_x = 960.
+let half_turn_deg = 180.
+let rad_to_deg = half_turn_deg /. Float.pi
 
-let curious_place (mark : Sv_readers.Curious_mark.mark) : Pokemon_dodge.pokemon
-    =
+let curious_bearing_deg (mark : Sv_readers.Curious_mark.mark) =
   let x, _ = Sv_readers.Curious_mark.centre mark in
-  let a = atan ((x -. centre_x) /. focal_px) in
-  let dist =
-    Float.max curious_min_s
-      (Float.min curious_max_s (curious_ref_h_px /. Float.max mark.h 1.))
-  in
-  { ahead = dist *. cos a; side = dist *. sin a }
+  atan ((x -. centre_x) /. focal_px) *. rad_to_deg
 
-(* The turn that keeps clear of the nearest (tallest) "?" Pokémon, held as from
-   one that shows a "!" for as long as the "?" shows and a while after. *)
-let curious_turn ~stick (seen : seen) =
+let curious_turn ~stick:(sx, sy) (seen : seen) =
   match seen.curious with
   | m :: _
-    when m.h >= curious_min_h_px && Float.hypot (fst stick) (snd stick) >= still
-    ->
-      Pokemon_dodge.clear_of (Pokemon_dodge.along ~stick (curious_place m))
+    when m.h >= curious_min_h_px && m.y >= curious_min_y_px
+         && Float.hypot sx sy >= still ->
+      let stick_deg = Float.atan2 sx sy *. rad_to_deg in
+      let off = curious_bearing_deg m -. stick_deg in
+      if Float.abs off >= curious_cone_deg then 0.
+      else
+        let side = if off >= 0. then 1. else -1. in
+        let want = off -. (side *. curious_clear_deg) in
+        Float.max (-.curious_max_deg) (Float.min curious_max_deg want)
   | _ -> 0.
 
 let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
@@ -290,8 +291,10 @@ let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
   | _ -> ()
 
 let should_stop_batch w ~start ~deg ~t_ms =
+  let reversed = deg *. w.want < 0. in
   let at_once =
     Alert_escape.fleeing w.alert ~t_ms
+    && (not reversed)
     && Float.abs (w.want -. deg) >= flee_change_deg
   in
   let turn_changed =
