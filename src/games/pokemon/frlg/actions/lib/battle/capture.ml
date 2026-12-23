@@ -3,6 +3,7 @@ type destination = Party | Pc
 type throw_end =
   | Caught
   | Broke_free
+  | Fled
   | No_balls
   | Player_fainted
   | Throw_failed
@@ -79,6 +80,13 @@ let caught r species =
          (destination_name destination));
     Ok ())
 
+let fled r species =
+  r.balls <- r.balls + 1;
+  r.game_steps.log
+    (Printf.sprintf "Capture: %s ended the battle without being caught."
+       (species_name species));
+  Ok ()
+
 (* The target's battle, from the action menu: balls until caught. *)
 let rec target_battle r species turn =
   if turn >= max_turns then
@@ -92,6 +100,7 @@ let rec target_battle r species turn =
     | Broke_free ->
         r.balls <- r.balls + 1;
         target_battle r species (turn + 1)
+    | Fled -> fled r species
     | No_balls ->
         run_and_stop r (Out_of_balls (Some ("the bag has no " ^ r.plan.ball)))
     | Player_fainted -> Error Player_fainted
