@@ -5,9 +5,9 @@
    history takes the seed ID's last hits once, not after each candy; without
    the parents' IVs inherited stats are free (the fork's rows default to 31);
    the attempt count is the plan's, not MAX_RESETS; no egg in the party stops
-   the run; the aim may lie between shiny advances, whose plain egg ends it
-   (shiny_advances). GamePilot's own: the watch page's counters
-   (Egg_rng_counters) and the held window's radius (held_search_radius). *)
+   the run; a plain egg from any of shiny_advances ends it. GamePilot's own:
+   the watch page's counters, the held window's radius (held_search_radius)
+   and the stop on a save the eggs contradict (Egg_held_evidence). *)
 
 module Id = Egg_seed_id
 module H = Frlg_rng.Rng_calibration_history
@@ -47,15 +47,17 @@ type state = {
   attempts : int;
   failed_searches : int;
   hist : EH.t;
+  evidence : Egg_held_evidence.t option;
   last_seed : int option;
   last_advance : int option;
   max_attempts : int;
 }
 
-let start ?(max_attempts = 0) ?hist c =
+let start ?(max_attempts = 0) ?hist ?evidence c =
   {
     attempts = 0;
     failed_searches = 0;
+    evidence;
     hist = Option.value hist ~default:(EH.make c);
     last_seed = None;
     last_advance = None;
@@ -74,8 +76,10 @@ type end_ =
   | Shiny_at_pond
   | Egg_missing
   | Not_hatched
+  | Held_missed of H.state
 
 let ( let* ) = Result.bind
+let held_frame t : H.state = { seed = t.held_seed; advance = t.held_advance }
 
 let report ?hatch_steps g t s step =
   let target : H.state = { seed = t.seed; advance = t.advance } in
@@ -93,8 +97,7 @@ let report ?hatch_steps g t s step =
       hatch_steps;
     }
   in
-  let held : H.state = { seed = t.held_seed; advance = t.held_advance } in
-  g.show_counters (Egg_rng_counters.pickup p ~held s.hist)
+  g.show_counters (Egg_rng_counters.pickup p ~held:(held_frame t) s.hist)
 
 let no_matches =
   "Failed to find any matches 5 times in a row. Check your seed and advances \
@@ -107,71 +110,19 @@ let select g t state =
     ~seed_position:t.seed_position ~advances:t.advance EH.Pickup
     ~previously_hit_held_frame:true ~times_not_held:0
 
-(* Not the fork's 0: the held check's Lv5 egg, searched over its wide pickup
-   window, fits nearly every held advance that makes an egg, so the save may
-   hold a held frame a few advances off. On the exact frame such a save's
-   eggs match nothing, and the pickup never calibrates. *)
-let held_search_radius = 8
+let held_search_radius = Egg_pickup_search.held_search_radius
+let min_pickup_radius = Egg_pickup_search.min_pickup_radius
 
-(* Not the fork's halving to 4: a pickup near advance 10409 lands 20 to 50
-   advances off its target, so a halved window left the egg's own pickup out,
-   and a wrong pair fit or none did. *)
-let min_pickup_radius = 64
-
-let log_windows g (held : EM.window) (pickup : EM.window) obs =
-  g.log
-    (Printf.sprintf
-       "Egg RNG pickup search: Lv%d %s; held %04X@%d+-%d, pickup %04X@%d+-%d"
-       obs.MS.level
-       (MS.format_observation obs)
-       held.target_seed held.target_advance held.radius pickup.target_seed
-       pickup.target_advance pickup.radius)
-
-(* No pair on the target held frame: the save holds another, and the target
-   pickup cannot make the target PID. *)
-let held_missed t (best : EM.hit) =
-  Printf.sprintf
-    "Egg RNG pickup: the egg's PID low half fits held %04X@%d, not the target \
-     %04X@%d: the save missed the held frame, so the target pickup cannot \
-     hatch the shiny (redo 02, or retarget the pickup for that held frame)."
-    best.held.seed best.held.advance t.held_seed t.held_advance
-
-let on_target_held t (h : EM.hit) =
-  h.held.seed = t.held_seed && h.held.advance = t.held_advance
-
-let warn_held g t (pairs : EM.hit list) =
-  match pairs with
-  | best :: _ when not (List.exists (on_target_held t) pairs) ->
-      g.log (held_missed t best)
-  | _ -> ()
-
-(* get_egg_search_results as pickup_frame_check calls it: the held frame the
-   save holds (the fork's exactly, radius 0), then near it when none fits; the
-   pickup near its target, at least [min_pickup_radius]; each search logged.
-   The held frame exactly comes first: with free inherited stats a Lv5 egg
-   fits some pair on nearly every nearby held advance, and a nearer pickup on
-   a wrong one would outrank the egg's own pair. *)
-let search g t ~radius : Refine.search =
-  let window seed target_advance radius : EM.window =
-    { seeds = [ seed ]; target_seed = seed; target_advance; radius }
-  in
-  let pickup = window t.seed t.advance (max radius min_pickup_radius) in
-  let search_held held_radius obs =
-    let held = window t.held_seed t.held_advance held_radius in
-    log_windows g held pickup obs;
-    g.egg_search ~held ~pickup obs
-  in
-  let pairs obs =
-    let pairs =
-      match search_held 0 obs with
-      | [] -> search_held held_search_radius obs
-      | on_target -> on_target
-    in
-    g.log (EM.report pairs);
-    warn_held g t pairs;
-    pairs
-  in
-  { pairs; indistinguishable = g.indistinguishable }
+(* The egg's search near the saved held frame and the target pickup. *)
+let egg_near g t ~radius : Egg_pickup_search.t =
+  {
+    held = held_frame t;
+    pickup = { seed = t.seed; advance = t.advance };
+    radius;
+    egg_search = g.egg_search;
+    indistinguishable = g.indistinguishable;
+    log = g.log;
+  }
 
 (* Differs: an aim that is not shiny is an ordinary miss when hit. *)
 let newest_hit_target t (h : H.t) =
@@ -180,24 +131,42 @@ let newest_hit_target t (h : H.t) =
   | (_, s) :: _ -> List.exists (hit s) t.shiny_advances
   | [] -> false
 
+(* An unverified save's held frame weighed on the egg's readings. *)
+let weigh near readings state =
+  let search = Egg_pickup_search.near_held near in
+  let add = Egg_held_evidence.add ~log:near.log search readings in
+  { state with evidence = Option.map add state.evidence }
+
+(* On a save not verified, an egg that does not fit its held frame says
+   nothing about the target's pickup. *)
+let off_save state =
+  Option.fold ~none:false
+    ~some:(fun e -> not (Egg_held_evidence.fits_held e))
+    state.evidence
+
 (* The egg's Lv5 reading refined into the pickup history. *)
 let refine g t state ~slot obs =
   let radius =
     H.advances_radius state.hist.pickup ~initial:initial_advances_radius
   in
   let h = state.hist in
+  let near = egg_near g t ~radius in
+  let search, readings = Egg_pickup_search.recorded near in
   let r =
     Refine.refine ~log:g.log
       { max_rare_candies = t.rare_candies; steps = g.candies; slot }
-      (search g t ~radius) Refine.pickup_options h.egg_uncertain h.pickup
+      search Refine.pickup_options h.egg_uncertain h.pickup
       ~max_length:max_history h.calibrations { obs with MS.level = 5 }
   in
   g.log "RNG Search finished";
   let failed_searches = if r.hits = [] then state.failed_searches + 1 else 0 in
   let last_advance = Egg_rng_counters.found_advance r.hits in
   let hist = { h with egg_uncertain = r.uncertain; pickup = r.history } in
-  let state = { state with failed_searches; last_advance; hist } in
-  if newest_hit_target t hist.pickup then (
+  let state =
+    { state with failed_searches; last_advance; hist }
+    |> weigh near (readings ())
+  in
+  if newest_hit_target t hist.pickup && not (off_save state) then (
     g.log "Target Hit!";
     report g t state Pickup_egg_search;
     (Target_hit, state))
@@ -268,25 +237,36 @@ let attempt g t state =
       in
       seed_found g t state ~seed
 
+let end_of state = function
+  | Next ->
+      Option.bind state.evidence Egg_held_evidence.saved_elsewhere
+      |> Option.map (fun frame -> Held_missed frame)
+  | Target_hit -> Some Hit_not_shiny
+  | Shiny -> Some Hatched_shiny
+  | Pond_shiny -> Some Shiny_at_pond
+  | No_egg -> Some Egg_missing
+  | No_hatch -> Some Not_hatched
+
 (* Saving the histories is GamePilot's own: the fork keeps them in memory
    for one run. *)
-let run ?hist ?(save = ignore) g t calibrations ~max_attempts =
+let run ?hist ?(save = ignore) ?(held_unverified = false) g t calibrations
+    ~max_attempts =
+  let evidence =
+    if held_unverified then Some (Egg_held_evidence.start ~held:(held_frame t))
+    else None
+  in
   let rec loop state =
     if state.attempts > 0 then save state.hist;
     if state.failed_searches >= Egg_held_phase.max_failed_searches then
       Error no_matches
     else if state.attempts >= max_attempts then Ok (Out_of_attempts, state)
     else
-      match attempt g t state with
-      | Error _ as e -> e
-      | Ok (Next, state) -> loop state
-      | Ok (Target_hit, state) -> Ok (Hit_not_shiny, state)
-      | Ok (Shiny, state) -> Ok (Hatched_shiny, state)
-      | Ok (Pond_shiny, state) -> Ok (Shiny_at_pond, state)
-      | Ok (No_egg, state) -> Ok (Egg_missing, state)
-      | Ok (No_hatch, state) -> Ok (Not_hatched, state)
+      let* check, state = attempt g t state in
+      match end_of state check with
+      | Some end_ -> Ok (end_, state)
+      | None -> loop state
   in
-  loop (start ~max_attempts ?hist calibrations)
+  loop (start ~max_attempts ?hist ?evidence calibrations)
   |> Result.map (fun ((_, s) as r) ->
          save s.hist;
          r)

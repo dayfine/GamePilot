@@ -55,6 +55,10 @@ type plan = {
       (** The held phase saves on the commit rule (["held_save"], option or arg,
           default yes); with no, the commit is only logged: a first console test
           that keeps the save. *)
+  held_unverified : bool;
+      (** The pickup's held frame is 02's saved one and no test egg named it
+          ({!Egg_held_handoff.with_held_commit}): the pickup's eggs check it.
+          Decoded as [false]. *)
   hatch_steps : int;
       (** The hatch phase's step limit ({!Egg_hatch_ride.default_max_steps}
           unless the plan says). *)

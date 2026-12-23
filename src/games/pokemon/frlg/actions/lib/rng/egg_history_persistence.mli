@@ -47,3 +47,7 @@ val save :
 (** That side of the histories into the file
     ({!Frlg_rng.Switch_rng_calibration.record_egg_side}); a failure is logged,
     the run goes on. Nothing with no place. *)
+
+val same_held : t -> t list
+(** The places of the saved targets with this one's held frame and
+    compatibility, whatever their pickup: 02 and 03 may pick different ones. *)

@@ -58,6 +58,10 @@ type end_ =
   | Pickup_failed
       (** The pickup phase stopped: the waits, a seed ID, or the egg's Summary
           failed, or five searches in a row matched nothing. *)
+  | Held_missed of Frlg_rng.Rng_calibration_history.state
+      (** The pickup's eggs show 02's unverified save holds this held frame, not
+          the target's; the commit and 02's histories are corrected
+          ({!Egg_held_handoff.correct}). *)
 
 type outcome = { end_ : end_; attempts : int }
 (** How the run ended, after how many attempts. *)

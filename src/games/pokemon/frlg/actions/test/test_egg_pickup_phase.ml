@@ -106,7 +106,8 @@ let fake ?(egg = Some 3) ?(hatches = true)
    }
     : P.game_steps)
 
-let run ?(max_attempts = 5) ?(t = target) g = P.run g t c0 ~max_attempts
+let run ?(max_attempts = 5) ?held_unverified ?(t = target) g =
+  P.run ?held_unverified g t c0 ~max_attempts
 
 let ok_state name = function
   | Ok (_, state) -> state
@@ -440,6 +441,78 @@ let end_tests =
     );
   ]
 
+(* Eggs from a save [held_delta] off the frame 02 aimed at, their pickups
+   [deltas] off. *)
+let off_save ?t ?(held_delta = -6) ?(deltas = [ 9 ]) ?(max_attempts = 8)
+    ~held_unverified () =
+  match
+    run ?t ~max_attempts ~held_unverified
+      (fake ~held_delta ~deltas ~seeds:target_seeds (ref []))
+  with
+  | Ok (end_, state) -> (end_, state.attempts)
+  | Error e -> assert_failure e
+
+let held_end = function
+  | P.Held_missed { seed; advance } ->
+      Printf.sprintf "held missed: %04X@%d" seed advance
+  | Hatched_shiny -> "shiny"
+  | Hit_not_shiny -> "hit, not shiny"
+  | Out_of_attempts -> "out of attempts"
+  | Shiny_at_pond -> "pond"
+  | Egg_missing -> "no egg"
+  | Not_hatched -> "no hatch"
+
+let ends name want got =
+  name >:: fun _ ->
+  let end_, attempts = got () in
+  assert_equal ~printer:Fun.id want
+    (Printf.sprintf "%s, %d" (held_end end_) attempts)
+
+(* A pair's two shiny advances, the aim between them not shiny. *)
+let unverified_pair_tests =
+  let t = { target with shiny_advances = between } in
+  [
+    ends "not verified, a pair's later advance off the held frame is no hit"
+      "held missed: 5A0E@994, 3"
+      (off_save ~t ~deltas:[ 2 ] ~held_unverified:true);
+    ends "not verified, a pair's earlier advance off the held frame is no hit"
+      "held missed: 5A0E@994, 3"
+      (off_save ~t ~deltas:[ -1 ] ~held_unverified:true);
+    ends "not verified, a pair's later advance on the held frame is a hit"
+      "hit, not shiny, 1"
+      (off_save ~t ~held_delta:0 ~deltas:[ 2 ] ~held_unverified:true);
+    ends "not verified, a pair's earlier advance on the held frame is a hit"
+      "hit, not shiny, 1"
+      (off_save ~t ~held_delta:0 ~deltas:[ -1 ] ~held_unverified:true);
+  ]
+
+let unverified_save_tests =
+  [
+    ends "not verified, every egg 6 early: ends at the third"
+      "held missed: 5A0E@994, 3"
+      (off_save ~held_unverified:true);
+    ends "verified, every egg 6 early: goes on" "out of attempts, 8"
+      (off_save ~held_unverified:false);
+    ends "not verified, every egg on the frame: goes on" "out of attempts, 8"
+      (off_save ~held_delta:0 ~held_unverified:true);
+    ends "not verified, no egg fits near: goes on" "out of attempts, 8"
+      (off_save ~held_delta:9 ~held_unverified:true);
+    ends "not verified, two eggs 6 early: not enough" "out of attempts, 2"
+      (off_save ~max_attempts:2 ~held_unverified:true);
+    ends "not verified, the evidence on the last attempt still ends it"
+      "held missed: 5A0E@994, 3"
+      (off_save ~max_attempts:3 ~held_unverified:true);
+    ends "not verified, the target pickup off another held frame is no hit"
+      "held missed: 5A0E@994, 3"
+      (off_save ~deltas:[ 0 ] ~held_unverified:true);
+    ends "not verified, the target pickup on the frame is a hit"
+      "hit, not shiny, 1"
+      (off_save ~held_delta:0 ~deltas:[ 0 ] ~held_unverified:true);
+    ends "verified, the target pickup off another held frame: as before"
+      "hit, not shiny, 1"
+      (off_save ~deltas:[ 0 ] ~held_unverified:false);
+  ]
+
 let value label items =
   List.find_map
     (fun (c : Wire.Watch.counter) ->
@@ -505,4 +578,5 @@ let () =
   run_test_tt_main
     ("egg_pickup_phase"
     >::: hit_tests @ pair_tests @ miss_then_hit_tests @ resume_tests @ log_tests
-         @ held_window_tests @ radius_floor_tests @ end_tests @ counter_tests)
+         @ held_window_tests @ radius_floor_tests @ end_tests
+         @ unverified_save_tests @ unverified_pair_tests @ counter_tests)

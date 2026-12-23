@@ -13,6 +13,18 @@ val record :
     written for the console beside the calibration file and logged. A failure to
     write is logged, the run goes on. Nothing without a console. *)
 
+val correct :
+  log:(string -> unit) ->
+  Egg_history_persistence.t option ->
+  missed:Frlg_rng.Rng_calibration_history.state ->
+  found:Frlg_rng.Rng_calibration_history.state ->
+  unit
+(** After the pickup's eggs showed the save holds [found], not [missed]: the
+    console's commit names [found], unverified, its [aim] kept, so the next
+    pickup aims at it; and the held histories that hit [missed] keep [found]
+    alone, so the next held phase hatches to calibrate before it commits again.
+*)
+
 val with_held_commit :
   options:Run_options.t ->
   Egg_rng_plan.plan ->
@@ -20,7 +32,8 @@ val with_held_commit :
   Egg_rng_plan.plan option
 (** A pickup plan aimed at the held frame 02 saved for the same species, by the
     commit's [aim], not the run's; [None] for another phase or species, or when
-    the run pins the held frame itself (["held_seed"] or ["held_advance"]). *)
+    the run pins the held frame itself (["held_seed"] or ["held_advance"]). A
+    commit not verified marks the plan {!Egg_rng_plan.plan.held_unverified}. *)
 
 val aim :
   log:(string -> unit) ->

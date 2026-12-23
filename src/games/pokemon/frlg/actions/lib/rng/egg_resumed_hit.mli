@@ -26,3 +26,11 @@ val check :
     within {!Egg_held_phase_types.hit_advances_radius} of where the held hits
     put this reset confirms them; none drops them, the egg's reading in their
     place. No frames: still unconfirmed. *)
+
+val restart :
+  log:(string -> unit) ->
+  Frlg_rng.Egg_calibration_histories.t ->
+  H.state list ->
+  Frlg_rng.Egg_calibration_histories.t
+(** The histories with this reading, made on their calibrations, as the only
+    held one: every older held hit dropped. *)

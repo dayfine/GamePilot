@@ -188,4 +188,90 @@ let right_tests =
       assert_that !(c.hatches) (int 2) );
   ]
 
-let () = run_test_tt_main ("egg_resumed_hit" >::: stale_tests @ right_tests)
+(* 03's eggs find the save 02 left on 599: what the next 02 starts from, the
+   histories kept in a file. *)
+module Hist = Egg_history_persistence
+module Commit = Frlg_rng.Egg_held_commit
+module Calibration = Frlg_rng.Switch_rng_calibration
+
+let missed = { H.seed = target_seed; advance = target_advance }
+let found = { missed with advance = 599 }
+let console_id = "console-b"
+
+let place ?(pickup = 2500) path =
+  let saved_entry =
+    match Calibration.load ~path () with
+    | Ok store -> Calibration.find store ~console_id
+    | Error _ -> None
+  in
+  let st advance = Frlg_rng.Rng_state.of_seed ~seed:target_seed ~advance Any in
+  let egg : Frlg_rng.Egg_target.t =
+    {
+      held = st target_advance;
+      pickup = st pickup;
+      pid = 0;
+      shiny = Star;
+      shiny_advances = [ pickup ];
+    }
+  in
+  Some
+    (Hist.make
+       (Rng_miss_calibration.persistence ~path ?saved_entry ~console_id
+          ~press_sequence:Wild ~now_s:0. ())
+       ~compatibility:Low egg)
+
+(* The file after 02 hit the target frame and committed. *)
+let after_first_held ctxt =
+  let path =
+    Filename.concat (bracket_tmpdir ctxt) "switch_rng_calibration.json"
+  in
+  Hist.save ~log:assert_failure (place path) Held resumed_hist;
+  let commit : Commit.t =
+    {
+      species = "pichu";
+      seed = target_seed;
+      advance = target_advance;
+      verified = false;
+      aim = Pair;
+    }
+  in
+  assert_bool "commit written"
+    (Commit.record ~path:(Commit.path_beside (Some path)) ~console_id commit
+    = Ok ());
+  path
+
+let corrected ?pickup ctxt =
+  let path = after_first_held ctxt in
+  Egg_held_handoff.correct ~log:ignore (place ?pickup path) ~missed ~found;
+  path
+
+(* A stale hit would commit on the first reset; none left, it only calibrates. *)
+let calibrates_first path =
+  let hist = Hist.load ~log:ignore (place path) Held ~initial:aim in
+  let _, end_, _ = run ?hist ~lands:598 ~max_resets:1 [ target_seed ] in
+  assert_bool "no commit" (end_ = P.Out_of_resets)
+
+let wrong_save_tests =
+  [
+    ( "after the pickup's eggs named the frame, 02 does not commit at once"
+    >:: fun ctxt -> calibrates_first (corrected ctxt) );
+    ( "corrected from a pickup on another target of that held frame"
+    >:: fun ctxt -> calibrates_first (corrected ~pickup:2600 ctxt) );
+    ( "the held history keeps the frame found alone" >:: fun ctxt ->
+      let hist = Hist.load ~log:ignore (place (corrected ctxt)) Held in
+      assert_bool "599 alone"
+        (hist ~initial:aim
+        |> Option.map (fun (h : EH.t) -> List.map snd h.held.entries)
+        = Some [ found ]) );
+    ( "the commit names the frame found, not verified, for the same aim"
+    >:: fun ctxt ->
+      let path = Commit.path_beside (Some (corrected ctxt)) in
+      assert_bool "599, not verified"
+        (match Commit.load ~path ~console_id with
+        | Ok (Some c) -> c.advance = 599 && (not c.verified) && c.aim = Pair
+        | _ -> false) );
+  ]
+
+let () =
+  run_test_tt_main
+    ("egg_resumed_hit" >::: stale_tests @ right_tests @ wrong_save_tests)
