@@ -1,8 +1,8 @@
 (** A Pokemon Center's two floors in the shared layouts
-    (LAYOUT_POKEMON_CENTER_1F and 2F, 17 of FireRed's 19 Centers), coded rather
-    than mapped, so every standard Center walks the same way, as in the C++;
-    routes and places reach into it as into any mapped room. Ported from the
-    fork's [Overworld/PokemonFRLG_CodedRooms.{h,cpp}],
+    (LAYOUT_POKEMON_CENTER_1F and 2F, 17 of FireRed's 19 Centers), built from
+    one template per floor ({!Center_templates}), so every standard Center walks
+    the same way, as in the C++. Ported from the fork's
+    [Overworld/PokemonFRLG_CodedRooms.{h,cpp}],
     [PokemonFRLG_PokemonCenterRoom.h] and [PokemonFRLG_OverworldMaps.cpp]. Where
     we differ: pret's warp order and people ({!Center_people}), a ["pc_front"]
     point, and the room replaces a standard Center's map. *)
