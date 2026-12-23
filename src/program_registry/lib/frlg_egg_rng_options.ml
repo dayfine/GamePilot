@@ -20,6 +20,17 @@ let held_save : Run_options.declared =
        it (no: a first console test that keeps the save)";
   }
 
+let held_check : Run_options.declared =
+  {
+    key = "held_check";
+    value = One_of [ "yes"; "no" ];
+    presence = Optional;
+    doc =
+      "after the held phase's save, hatch a test egg to confirm the held frame \
+       (yes, about 24 min more) or leave that to the pickup's first eggs (no, \
+       the default); held_save=no always hatches it";
+  }
+
 let compatibility : Run_options.declared =
   {
     key = "compatibility";
@@ -103,5 +114,5 @@ let program
      :: Frlg_actions.Egg_targets.ditto_declared
      :: Frlg_actions.Egg_targets.deposit_as_declared :: compatibility
      :: parent_ivs :: parent_slot :: held_seed :: held_advance :: aim
-     :: attempts :: held_save :: fly_slot :: trainer_ids)
+     :: attempts :: held_save :: held_check :: fly_slot :: trainer_ids)
     ()

@@ -251,6 +251,30 @@ let commit_tests =
         (bool true) );
   ]
 
+(* held_save and held_check: what the held phase does on the commit rule. *)
+let commit_option_tests =
+  let gives name want pairs =
+    name >:: fun _ ->
+    match decode ~args:held_args pairs with
+    | Ok p -> assert_that (p.held_commit = want) (bool true)
+    | Error _ -> assert_failure "does not decode"
+  in
+  [
+    gives "by default the save ends the held phase" Egg_held_phase.Save [];
+    gives "held_check yes hatches a test egg" Egg_held_phase.Save_and_check
+      [ ("held_check", "yes") ];
+    gives "held_check no is the default" Egg_held_phase.Save
+      [ ("held_check", "no") ];
+    gives "held_save no only logs" Egg_held_phase.Log_only
+      [ ("held_save", "no") ];
+    gives "held_save no wins over held_check" Egg_held_phase.Log_only
+      [ ("held_save", "no"); ("held_check", "yes") ];
+    ( "held_check takes only yes or no" >:: fun _ ->
+      assert_that
+        (Result.is_error (decode ~args:held_args [ ("held_check", "maybe") ]))
+        (bool true) );
+  ]
+
 let suite =
   "egg_run_options"
   >::: [
@@ -259,6 +283,7 @@ let suite =
          "held pin" >::: held_pin_tests;
          "table" >::: table_tests;
          "held commit" >::: commit_tests;
+         "commit option" >::: commit_option_tests;
        ]
 
 let () = run_test_tt_main suite

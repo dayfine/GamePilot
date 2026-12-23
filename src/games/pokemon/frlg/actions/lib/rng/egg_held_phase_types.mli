@@ -55,7 +55,11 @@ type game_steps = {
 
 (** What a commit does. *)
 type commit =
-  | Save  (** The fork's: save the game. *)
+  | Save
+      (** Save the game and end there, the held frame not verified: the pickup's
+          own eggs check it ({!Egg_held_evidence}). *)
+  | Save_and_check
+      (** The fork's: save, then hatch a test egg that names the frame. *)
   | Log_only
       (** Log that the rule holds and go on as if saved (the check after it
           still runs); a miss after it does not stop the phase. *)
@@ -128,8 +132,7 @@ val hit_advances_radius : int
 (** What one reset found. *)
 type seed_check =
   | Not_held  (** No egg at the man: "Egg not ready", reset. *)
-  | Wrong_seed of int
-      (** Another seed, after a held hit this run trusts: reset. *)
+  | Wrong_seed of int  (** Another seed, after a held hit: reset. *)
   | Seed of int  (** Go on to {!Egg_held_phase.held_frame_check}. *)
   | Seed_unknown of string
       (** The catch failed or nothing matched: the fork resets. *)

@@ -81,9 +81,7 @@ let check_hatched ~log (plan : P.plan) slot =
 (* The held phase on the plan's target and held calibrations, from the held
    side's saved histories when there are any. *)
 let held ~log ~reset_mode ~history (plan : P.plan) target ~party =
-  let commit =
-    if plan.held_save then Egg_held_phase.Save else Egg_held_phase.Log_only
-  in
+  let commit = plan.held_commit in
   (* The catch takes the slot after the party's last, the egg the next. *)
   let egg_slot = party + 2 in
   match Egg_held_phase_steps.target_of plan target ~commit ~egg_slot with
@@ -204,7 +202,7 @@ let message r =
   | Prepared -> "Egg RNG: the step route walked since the drop-off; save next."
   | Prep_failed ->
       "Egg RNG: the step route went wrong (see the log); the count is off."
-  | Held_made -> "Egg RNG: held frame hit on the target seed; saved."
+  | Held_made -> "Egg RNG: committed on the target seed; saved."
   | Held_logged ->
       "Egg RNG: held frame hit on the target seed; the commit was only logged \
        (held_save no), nothing saved."

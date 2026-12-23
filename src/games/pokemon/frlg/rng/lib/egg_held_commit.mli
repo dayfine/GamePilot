@@ -13,8 +13,9 @@ type t = {
   seed : int;  (** The held frame's initial seed. *)
   advance : int;  (** Its advance. *)
   verified : bool;
-      (** The test egg fit this frame alone; [false]: the target was assumed
-          among several. *)
+      (** A test egg fit this frame alone; [false]: none was hatched, or it fit
+          several and the target was assumed, or the pickup's eggs named the
+          frame. *)
   aim : Egg_target.aim;
       (** How 02 picked its target, so that 03 picks its pickup the same way. *)
 }

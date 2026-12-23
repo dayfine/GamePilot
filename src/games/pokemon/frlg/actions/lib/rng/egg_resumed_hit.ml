@@ -10,11 +10,16 @@ let resume ~log t state =
   if List.exists hit state.hist.held.entries then (
     log
       "Egg RNG: an earlier run hit the target held frame; the next egg on the \
-       target seed commits, and one on another seed is hatched to check it.";
+       target seed commits, and one on another seed resets.";
     { state with previously_hit_held_frame = true; resumed_hit = true })
   else state
 
 let unconfirmed state = state.previously_hit_held_frame && state.resumed_hit
+
+let reads_wrong_seed t state hits =
+  unconfirmed state
+  && (t.iv_read <> None
+     || List.exists (fun (h : H.state) -> h.seed = t.seed) hits)
 
 (* Where the held hits say this reset's calibrations land. *)
 let expected_advance (h : EH.t) =
