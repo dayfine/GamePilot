@@ -155,7 +155,7 @@ let forward ms : Walk.stick_move =
     dash = false;
   }
 
-let fake ~read =
+let fake_with_marks ~marks ~read =
   let clock = ref 0. and taps = ref [] in
   let race (cs : Wire.command list) ~started ~turn =
     let start = !clock in
@@ -180,7 +180,7 @@ let fake ~read =
             pokemon = [];
             landmark = [];
             ground = None;
-            marks = [];
+            marks = marks !clock;
             curious = [];
             rocks = [];
             keyframe = read !clock;
@@ -207,6 +207,8 @@ let fake ~read =
     }
   in
   (steps, taps)
+
+let fake ~read = fake_with_marks ~marks:(fun _ -> []) ~read
 
 let test_walk_taps_back _ =
   let steps, taps =
@@ -343,6 +345,24 @@ let test_late_readings_settle _ =
         (late <= 5.))
     settle_cases
 
+(* A large camera heading error (+29 deg, 119 inliers) still triggers a
+   keyframe_steer camera tap even while the left stick is mid-dodge
+   (> 15 deg). *)
+let test_large_error_steers_during_dodge _ =
+  let mark : Sv_readers.Alert_mark.mark =
+    { x = 952.; y = 300.; w = 16.; h = 60.; solid = 0.8; ring = 0.8 }
+  in
+  let marks t = if t >= 200. && t <= 1800. then [ mark ] else [] in
+  (* Waypoint 0 wants -20 deg; reading +9 deg is +29 deg right of wanted. *)
+  let read t =
+    if t >= 1100. && t <= 1600. then Some [ hit 119 9.; none; none; none ]
+    else None
+  in
+  let steps, taps = fake_with_marks ~marks ~read in
+  assert_that (Dodge_sticks.play steps ~gap:true ~steer [ forward 2200 ]) is_ok;
+  let tapped_left = List.exists (fun (_, x, _) -> x < 0.) !taps in
+  assert_that tapped_left (equal_to ~printer:string_of_bool true)
+
 let () =
   run_test_tt_main
     ("keyframe_steer"
@@ -355,4 +375,6 @@ let () =
            "replay: 99.47-2 holds" >:: test_replay_good_run_holds;
            "replay: 99.55-6 corrected" >:: test_replay_failed_run_corrected;
            "late readings settle" >:: test_late_readings_settle;
+           "large heading error steers during dodge"
+           >:: test_large_error_steers_during_dodge;
          ])
