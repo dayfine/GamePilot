@@ -33,20 +33,27 @@ let max_escapes = 1
 let min_floor_dir = 0.05
 let min_floor_diff = 0.02
 let escape_back_ms = 500
-let escape_turn_ms = 250
 let escape_forward_ms = 1000
 let escape_diag = 0.7
 
+let side_dir ~left ~right fb =
+  if
+    Float.max left right >= min_floor_dir
+    && Float.abs (right -. left) >= min_floor_diff
+  then if right >= left then 1. else -1.
+  else Corridor_edges.far_band_open_side fb
+
 let open_dir_of ~surface fb m =
-  match surface with
-  | Some s ->
-      let floor = Sv_readers.Corridor_surface.read s m in
-      if
-        Float.max floor.left floor.right >= min_floor_dir
-        && Float.abs (floor.right -. floor.left) >= min_floor_diff
-      then if floor.right >= floor.left then 1. else -1.
-      else Corridor_edges.far_band_open_side fb
-  | None -> Corridor_edges.far_band_open_side fb
+  let left, right =
+    match surface with
+    | Some s ->
+        let floor = Sv_readers.Corridor_surface.read s m in
+        (floor.left, floor.right)
+    | None ->
+        let wg = Sv_readers.Walkable_ground.read m in
+        (wg.left, wg.right)
+  in
+  side_dir ~left ~right fb
 
 let reset_sample s ~t_ms fb =
   s.prev_fb <- Some fb;
@@ -94,15 +101,9 @@ let lstep x y hold_ms =
   | Ok s -> Some (Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:0 [])
   | Error _ -> None
 
-let rstep x hold_ms =
-  match Wire.stick x 0. with
-  | Ok s -> Some (Wire.press ~right_stick:s ~hold_ms ~cooldown_ms:0 [])
-  | Error _ -> None
-
 let escape_commands open_dir =
   List.filter_map Fun.id
     [
       lstep 0. (-1.) escape_back_ms;
-      rstep open_dir escape_turn_ms;
       lstep (open_dir *. escape_diag) escape_diag escape_forward_ms;
     ]
