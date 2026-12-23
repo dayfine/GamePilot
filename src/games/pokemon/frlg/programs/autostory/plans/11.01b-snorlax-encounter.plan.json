@@ -43,6 +43,7 @@
             "action": "static_rng",
             "args": {
               "species": "snorlax",
+              "trigger": "poke_flute",
               "advances": [900, 4000],
               "ball": "great-ball",
               "balls": 99,
@@ -67,6 +68,7 @@
             "action": "static_rng",
             "args": {
               "species": "snorlax",
+              "trigger": "poke_flute",
               "advances": [900, 4000],
               "ball": "great-ball",
               "balls": 99,

@@ -210,9 +210,8 @@ let calibrate_miss ~log ~persistence (plan : plan) ~label ~slot
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     ?find_battle (plan : plan) (tgt : R.Gift_target.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
-  let of_gift =
-    Static_targets.rng_target ~log ~species:plan.species ~chipper:plan.chipper
-  in
+  let { species; chipper; _ } : plan = plan in
+  let of_gift = Static_targets.rng_target ~log ~species ~chipper in
   let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
     let advance_parity = Rng_miss_calibration.locked_parity persistence in
@@ -243,7 +242,8 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
       calibration_catch =
-        (fun ~species:_ -> Some (W.throw_only_policy plan.capture));
+        Static_targets.miss_catch ~log ~species ~chipper
+          (W.throw_only_policy plan.capture);
       initial_target = of_gift tgt;
       find_target;
       find_encounter =

@@ -336,7 +336,8 @@ let test_haunter_chipper_args _ =
           (equal_to ~printer:[%show: int * string] (5, "haunter"))))
 
 (* AutoStory 11.01b: throw_only with a chipper. The Lv 42 Venusaur leading the
-   party chips a healthy Lv 30 Snorlax with no status user, then throws. *)
+   party chips a healthy Lv 30 Snorlax with no status user, then throws: the
+   shiny, whose stats the target gives, and a calibration miss alike. *)
 let test_throw_only_chips_first _ =
   let snorlax = { mewtwo with species = "snorlax"; level = 30 } in
   let venusaur : CCP.chipper =
@@ -354,21 +355,30 @@ let test_throw_only_chips_first _ =
     | Ok c -> c
     | Error e -> failwith e
   in
-  let p =
-    CCP.apply ~log:ignore ~ball:"great-ball" venusaur snorlax
-      (Frlg_actions.Wild_rng_plan.throw_only_policy capture)
+  let throw_only = Frlg_actions.Wild_rng_plan.throw_only_policy capture in
+  let shiny =
+    CCP.apply ~log:ignore ~ball:"great-ball" venusaur snorlax throw_only
   in
-  let at segments =
+  let miss chipper =
+    Frlg_actions.Static_targets.miss_catch ~log:ignore ~species:"snorlax"
+      ~chipper throw_only ~species:(fun () -> None)
+    |> Option.get
+  in
+  let at p segments =
     CP.decide p
       (CS.observed ~turn:1 ~active_slot:1 ~active_hp_ratio:(Some 1.0)
          ~foe_hp_ratio:(Some (float_of_int segments /. 12.0))
          ~foe_status:(Some Healthy) ~balls_thrown:0)
   in
-  assert_that (at 12)
-    (matching
-       (function Use_move m -> List.mem m [ 1; 2; 4 ] | _ -> false)
-       (equal_to ~printer:string_of_bool true));
-  assert_that (at 1) (is_command (Throw_ball "great-ball"))
+  List.iter
+    (fun p ->
+      assert_that (at p 12)
+        (matching
+           (function Use_move m -> Some (List.mem m [ 1; 2; 4 ]) | _ -> None)
+           (equal_to ~printer:string_of_bool true));
+      assert_that (at p 1) (is_command (Throw_ball "great-ball")))
+    [ shiny; miss (Some venusaur) ];
+  assert_that (at (miss None) 12) (is_command (Throw_ball "great-ball"))
 
 let () =
   run_test_tt_main
