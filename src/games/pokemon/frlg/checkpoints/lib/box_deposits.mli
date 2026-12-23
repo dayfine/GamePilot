@@ -36,5 +36,5 @@ val of_plan :
   options:Run_options.t -> Pokemon_engine.Plan.t -> (change list, string) result
 (** The plan's changes in plan order ([[]] when it moves no one), or why they
     are not known: a change in a branch or one that may be skipped, a box change
-    with no single slot, a catch not deposited, or a party swap while a catch is
-    in the party. *)
+    with no single slot, a catch not deposited, a catch and a member brought in
+    of one species, or a party swap while a catch is in the party. *)

@@ -163,10 +163,12 @@ and step_of ~options (e : P.event) =
 
 (* The plan so far: the catches in the party not stored yet (each whether by
    the RNG), the members brought into it (withdrawn or taken back) not stored
-   yet, and the changes, last first. *)
+   yet, those of them stored while a catch waited, and the changes, last
+   first. *)
 type walk = {
   pending : bool list;
   brought : string list;
+  beside_catch : string list;
   changes : change list;
 }
 
@@ -178,18 +180,32 @@ let rec without species = function
 (* A member the plan brought into the party is not its catch; any other stored
    while a catch waits is. *)
 let deposited (w : walk) species target =
+  let is_brought = List.mem species w.brought in
   let shiny, caught, pending =
     match w.pending with
-    | pending when List.mem species w.brought -> (None, false, pending)
+    | pending when is_brought -> (None, false, pending)
     | true :: rest -> (Some true, true, rest)
     | false :: rest -> (None, true, rest)
     | [] -> (None, false, [])
   in
+  let beside =
+    if is_brought then species :: w.beside_catch else w.beside_catch
+  in
   {
     pending;
     brought = without species w.brought;
+    beside_catch = (if pending = [] then [] else beside);
     changes = Deposited { species; target; shiny; caught } :: w.changes;
   }
+
+(* The PC stores the last member of a species: with a catch and a member the
+   plan brought both of it, which was stored first depends on the party's
+   order, which the plan does not say. *)
+let deposit_once (w : walk) (e : P.event) species target =
+  let is_brought = List.mem species w.brought in
+  if (not is_brought) && List.mem species w.beside_catch then
+    Error (e.id ^ ": a catch and a member brought in are both " ^ species)
+  else Ok (deposited w species target)
 
 let withdrawn (w : walk) (taken : withdrawal list) =
   {
@@ -213,7 +229,7 @@ let next (w : walk) (e : P.event) step =
   | Evolves_catch _ -> Ok w
   | Joins { rng } -> Ok { w with pending = rng :: w.pending }
   | Withdraws taken -> Ok (withdrawn w taken)
-  | Deposits (species, target) -> Ok (deposited w species target)
+  | Deposits (species, target) -> deposit_once w e species target
 
 let brought_after brought : Party_moves.t -> string list = function
   | Leaves species -> List.fold_left (Fun.flip without) brought species
@@ -242,7 +258,7 @@ let of_plan ~options (plan : P.t) =
   let* w =
     List.fold_left
       (fun w e -> Result.bind w (fun w -> after_event ~options w e))
-      (Ok { pending = []; brought = []; changes = [] })
+      (Ok { pending = []; brought = []; beside_catch = []; changes = [] })
       plan.checkpoint.events
   in
   if w.pending <> [] then

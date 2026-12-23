@@ -43,6 +43,7 @@ let is_at ?(shiny = __) box position species =
     ~shiny
 
 let shiny = equal_to ~printer:[%show: bool option] (Some true)
+let plain = equal_to ~printer:[%show: bool option] (Some false)
 
 let borrowed_are expected =
   is_ok_and_holds (equal_to ~printer:[%show: (string * where) list] expected)
@@ -142,6 +143,34 @@ let day_care_tests =
              is_at ~shiny (-1) 1 "ditto";
              is_at ~shiny 8 8 "blastoise";
            ] );
+    ( "frlg.egg_rng 05-parents-out beside a plain one of the species: the \
+       parent is stored, the plain one stays"
+    >:: fun _ ->
+      after_pass
+        ~borrowed:[ ("blastoise", B.Daycare); ("ditto", B.Daycare) ]
+        [ party 0 "blastoise"; party 1 "pidgeot" ]
+        (egg_plan "05-parents-out")
+      |> leaves
+           ~borrowed:[ ("ditto", Party) ]
+           [
+             is_at ~shiny:plain (-1) 0 "blastoise";
+             is_at (-1) 1 "pidgeot";
+             is_at ~shiny (-1) 2 "ditto";
+             is_at ~shiny 8 8 "blastoise";
+           ] );
+    ( "a catch and a member taken back of one species are not known" >:: fun _ ->
+      assert_that
+        (after_pass
+           ~borrowed:[ ("ekans", B.Daycare) ]
+           [ party 0 "pidgeot" ]
+           (plan
+              [
+                catch;
+                take "ekans";
+                deposit "ekans";
+                deposit ~to_:{|{"box": 1, "pos": 3}|} "ekans";
+              ]))
+        is_error );
     ( "frlg.egg_rng 00-parents-in: both at the Day Care" >:: fun _ ->
       after_pass
         ~borrowed:[ ("ditto", B.Party) ]
@@ -193,6 +222,19 @@ let pc_tests =
       |> leaves
            ~borrowed:[ ("blastoise", Party) ]
            [ is_at (-1) 0 "pidgeot"; is_at ~shiny (-1) 1 "blastoise" ] );
+    ( "a shiny withdrawn beside a plain one, then stored again" >:: fun _ ->
+      after_pass
+        [ party 0 "blastoise"; mon ~shiny:true 8 8 "blastoise" ]
+        (plan [ withdraw "blastoise" 8 8; deposit "blastoise" ])
+      |> leaves
+           [
+             is_at ~shiny:plain (-1) 0 "blastoise"; is_at ~shiny 8 8 "blastoise";
+           ] );
+    ( "a deposit of a member the census's party does not show is not known"
+    >:: fun _ ->
+      assert_that
+        (after_pass [ party 0 "pidgeot" ] (plan [ deposit "raikou" ]))
+        is_error );
     ( "one withdrawn after a deposit, then left at the Day Care" >:: fun _ ->
       after_pass
         [ party 0 "pidgeot"; party 1 "gloom"; mon ~shiny:true 8 8 "blastoise" ]

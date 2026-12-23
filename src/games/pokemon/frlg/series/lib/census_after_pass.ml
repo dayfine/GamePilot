@@ -12,7 +12,7 @@ let in_box (e : E.entry) = e.box >= 0
 let fold_ok f acc items =
   List.fold_left (fun acc x -> Result.bind acc (fun a -> f a x)) (Ok acc) items
 
-(* The first party row of this species leaves: the deposit took it. *)
+(* The first party row of this species leaves: the Day Care took it. *)
 let leave_party species entries =
   let rec go = function
     | [] -> []
@@ -50,23 +50,32 @@ let deposited (d : D.deposit) ~shiny (slot : Frlg_actions.Living_dex_plan.slot)
     shiny;
   }
 
+(* The last party row of this species, which the PC's DEPOSIT takes
+   ({!Frlg_actions.Party_to_box}), and the entries without it. *)
+let take_last species entries =
+  let rec go after = function
+    | [] -> Error (species ^ ": not in the kept census's party")
+    | e :: before when in_party species e -> Ok (e, List.rev_append before after)
+    | e :: before -> go (e :: after) before
+  in
+  go [] (List.rev entries)
+
 let elsewhere (slot : Frlg_actions.Living_dex_plan.slot) (e : E.entry) =
   not (e.box = slot.box && e.position = slot.pos)
 
 (* The entries once the member stored left the party, and its shininess: a
    catch has no party row, any other is shiny as its row says. *)
 let stored (d : D.deposit) entries =
-  if d.caught then (entries, d.shiny)
+  if d.caught then Ok (entries, d.shiny)
   else
-    let row = List.find_opt (in_party d.species) entries in
-    ( renumber (leave_party d.species entries),
-      Option.bind row (fun (e : E.entry) -> e.shiny) )
+    let* row, others = take_last d.species entries in
+    Ok (renumber others, row.shiny)
 
 let deposit names (entries, borrowed) (d : D.deposit) =
   match T.choice names d.species d.target with
   | Error cause -> Error (d.species ^ ": " ^ cause.detail)
   | Ok { slot; _ } ->
-      let others, shiny = stored d (List.filter (elsewhere slot) entries) in
+      let* others, shiny = stored d (List.filter (elsewhere slot) entries) in
       Ok (others @ [ deposited d ~shiny slot ], borrowed)
 
 (* The first party member of the species goes to the Day Care: a shiny one is
