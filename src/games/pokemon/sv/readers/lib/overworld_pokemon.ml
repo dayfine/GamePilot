@@ -130,6 +130,7 @@ let is_cave_pokemon (b : Wire.Blob_find.blob) =
   && b.w /. b.h < max_aspect
   && b.fill *. b.w *. b.h >= cave_min_area
   && (not (on_player b))
+  && (not (on_player_head b))
   && Option.fold ~none:false ~some:(fun g -> g >= min_grass) b.ground
   && on_ground b
 
