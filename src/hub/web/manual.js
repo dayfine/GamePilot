@@ -61,6 +61,7 @@ const manual = {
   console: null, // the console driven now, or null
   state: null, // 'starting' | 'driving' | 'watching' | 'leaving' | 'failed'
   watchPort: null,
+  takes: 0, // how many times this page took a console
   sending: false,
   log: [],
   stickKeys: new Set(), // codes of the stick keys held down
@@ -219,8 +220,10 @@ function applyManualConsole(c) {
 }
 
 // The poll of GET /api/manual: a hub that does not answer (restarting, gone)
-// leaves the panel as it was until the next poll.
+// leaves the panel as it was until the next poll. A list asked for before a
+// Take Control may not have its console yet, so it is not applied after it.
 async function loadManual() {
+  const takes = manual.takes;
   let j;
   try {
     const r = await fetch('/api/manual');
@@ -232,11 +235,7 @@ async function loadManual() {
   const was = manual.allowed;
   manual.allowed = !!j.allowed;
   if (was !== manual.allowed) await manualRefreshCards();
-  if (!manual.allowed) {
-    renderManualState();
-    return;
-  }
-  if (manual.console) {
+  if (manual.allowed && manual.console && manual.takes === takes) {
     applyManualConsole((j.consoles || []).find((c) => c.console === manual.console));
   } else {
     renderManualState();
@@ -304,6 +303,7 @@ async function manualStart(id) {
     renderManualState();
     return;
   }
+  manual.takes += 1;
   manual.console = id;
   applyManualConsole(r.json);
   await manualRefreshCards();
