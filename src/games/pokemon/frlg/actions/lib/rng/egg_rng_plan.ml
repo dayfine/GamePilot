@@ -29,6 +29,7 @@ type plan = {
   rare_candies : int;
   iv_candies : int;
   parents : R.Egg_search.parents option;
+  aim : Egg_aim.t;
 }
 
 type target = { egg : R.Egg_target.t; held_timings : T.t; pickup_timings : T.t }
@@ -141,6 +142,8 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* c =
     Egg_run_options.decode ~options ~where args ~held_advances ~held_seed
   in
+  let timed = phase = Held || phase = Pickup in
+  let* aim = Egg_aim.decode ~options ~where ~timed args in
   let* model = W.frame_model ~default:default_frame_model ~where args in
   let* attempts = W.resolved_attempts ~where ~options args in
   let* held_offsets = side_offsets ~where ~side:"held" args in
@@ -179,6 +182,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     rare_candies;
     iv_candies;
     parents = c.parents;
+    aim;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
@@ -211,16 +215,10 @@ let timed ~delays ~seeds timing model calibrations (st : R.Rng_state.t) =
         calibrations
 
 let find_egg p ~seeds =
-  let none =
-    Printf.sprintf "no shiny egg in %s at held %d..%d, pickup %d..%d" p.seeds
-      (fst p.held_advances) (snd p.held_advances) (fst p.pickup_advances)
-      (snd p.pickup_advances)
-  in
-  let* held = Egg_seed_pin.range ~seeds p.held_seed p.held_advances in
-  let* pickup = Egg_seed_pin.range ~seeds p.pickup_seed p.pickup_advances in
-  Option.to_result ~none
-    (R.Egg_target.find p.compatibility ~tid_xor_sid:(p.tid lxor p.sid) ~held
-       ~pickup)
+  Egg_aim.find p.aim p.compatibility ~tid_xor_sid:(p.tid lxor p.sid) ~seeds
+    ~held:(p.held_seed, p.held_advances)
+    ~pickup:(p.pickup_seed, p.pickup_advances)
+  |> Result.map_error (Printf.sprintf "%s: %s" p.seeds)
 
 let seed_delay p =
   let+ delays, seeds =

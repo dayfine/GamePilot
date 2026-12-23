@@ -1,11 +1,10 @@
 (** The egg RNG's pickup phase: [EggRng::reset_and_check_seed] (pickup branch)
     and [EggRng::pickup_frame_check]
     ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]) with the
-    fork's calibration histories ({!Frlg_rng.Egg_calibration_histories}): each
-    reset timed from them, the egg taken at the man, the seed found at the pond,
-    the egg hatched, read and searched into the pickup history, until its newest
-    hit is the target pickup frame. Differs: no Rock Smash, the hatch on
-    {!Egg_hatch_ride}'s lap (details in the .ml). *)
+    fork's calibration histories ({!Frlg_rng.Egg_calibration_histories}), until
+    an egg is shiny or its hit should have been. Differs: no Rock Smash, the
+    hatch on {!Egg_hatch_ride}'s lap, an aim that may lie between shiny advances
+    (details in the .ml). *)
 
 module H := Frlg_rng.Rng_calibration_history
 module EH := Frlg_rng.Egg_calibration_histories
@@ -47,7 +46,10 @@ type target = {
   held_seed : int;  (** [TARGET_HELD_SEED]: the held frame the save holds. *)
   held_advance : int;  (** [HELD_ADVANCES]. *)
   seed : int;  (** [TARGET_PICKUP_SEED]. *)
-  advance : int;  (** [PICKUP_ADVANCES]. *)
+  advance : int;  (** [PICKUP_ADVANCES]: the advance timed for. *)
+  shiny_advances : int list;
+      (** Where the egg is shiny: the aim alone, or advances near it
+          ({!Frlg_rng.Egg_target.t}). *)
   seed_values : int list;
       (** The table's seeds around [seed] ({!Egg_rng_plan.seed_window}). *)
   seed_position : int;  (** [seed]'s index in [seed_values]. *)
@@ -92,7 +94,7 @@ val min_pickup_radius : int
 type attempt =
   | Next  (** Reset and try again. *)
   | Target_hit
-      (** The newest pickup hit is the target, and the egg is not shiny. *)
+      (** The newest pickup hit is a shiny advance, and the egg is plain. *)
   | Shiny  (** The hatched egg shows the shiny star. *)
   | Pond_shiny  (** A shiny at the pond: the fork's [shiny_found]. *)
   | No_egg  (** No egg in the party after the pond. *)
@@ -107,7 +109,7 @@ val attempt : game_steps -> target -> state -> (attempt * state, string) result
 (** How {!run} ended. *)
 type end_ =
   | Hatched_shiny  (** The egg hatched shiny. *)
-  | Hit_not_shiny  (** The target pickup frame was hit and its egg not shiny. *)
+  | Hit_not_shiny  (** A shiny pickup advance was hit and its egg plain. *)
   | Out_of_attempts  (** The fork's [MAX_RESETS]. *)
   | Shiny_at_pond  (** A pond Pokémon was shiny: left to a person. *)
   | Egg_missing  (** No egg in the party: the save's held step made none. *)

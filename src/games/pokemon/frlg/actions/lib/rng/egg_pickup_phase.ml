@@ -1,14 +1,13 @@
 (* Port of EggRng::reset_and_check_seed (its pickup branch) and
    EggRng::pickup_frame_check, PokemonFRLG_EggRng.cpp. *)
 
-(* Differs: no Rock Smash; the egg hatches on Egg_hatch_ride's lap, not
-   ridden in place; the wild history takes the seed ID's last hits once, not
-   after each candy; a plan without the parents' IVs (Egg_parent_ivs)
-   leaves inherited stats free, where the fork's rows default to 31; the
-   attempt count is the plan's, not MAX_RESETS; a pickup that finds no egg
-   in the party stops (the save's held step made none). The
-   watch page's counters (Egg_rng_counters) are GamePilot's own, and so is
-   the held window's radius (held_search_radius). *)
+(* Differs: no Rock Smash; the egg hatches on Egg_hatch_ride's lap; the wild
+   history takes the seed ID's last hits once, not after each candy; without
+   the parents' IVs inherited stats are free (the fork's rows default to 31);
+   the attempt count is the plan's, not MAX_RESETS; no egg in the party stops
+   the run; the aim may lie between shiny advances, whose plain egg ends it
+   (shiny_advances). GamePilot's own: the watch page's counters
+   (Egg_rng_counters) and the held window's radius (held_search_radius). *)
 
 module Id = Egg_seed_id
 module H = Frlg_rng.Rng_calibration_history
@@ -38,6 +37,7 @@ type target = {
   held_advance : int;
   seed : int;
   advance : int;
+  shiny_advances : int list;
   seed_values : int list;
   seed_position : int;
   rare_candies : int;
@@ -173,9 +173,11 @@ let search g t ~radius : Refine.search =
   in
   { pairs; indistinguishable = g.indistinguishable }
 
+(* Differs: an aim that is not shiny is an ordinary miss when hit. *)
 let newest_hit_target t (h : H.t) =
+  let hit s advance = H.have_hit_target ~seed:t.seed ~advance s in
   match List.rev h.entries with
-  | (_, s) :: _ -> H.have_hit_target ~seed:t.seed ~advance:t.advance s
+  | (_, s) :: _ -> List.exists (hit s) t.shiny_advances
   | [] -> false
 
 (* The egg's Lv5 reading refined into the pickup history. *)

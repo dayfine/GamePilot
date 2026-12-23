@@ -2,7 +2,13 @@
 
 module J = Json_field
 
-type t = { species : string; seed : int; advance : int; verified : bool }
+type t = {
+  species : string;
+  seed : int;
+  advance : int;
+  verified : bool;
+  aim : Egg_target.aim;
+}
 
 let ( let* ) = Result.bind
 let file = "egg_held_commit.json"
@@ -21,12 +27,20 @@ let to_json t =
       ("held_seed", `String (Printf.sprintf "%04X" t.seed));
       ("held_advance", `Int t.advance);
       ("verified", `Bool t.verified);
+      ("aim", `String (Egg_target.aim_name t.aim));
     ]
 
 let seed_of text =
   match int_of_string_opt ("0x" ^ String.trim text) with
   | Some s when s >= 0 && s <= seed_mask -> Ok s
   | _ -> Error (Printf.sprintf "held_seed is %s, not a 16-bit hex seed" text)
+
+(* A file from before the pair aim has none: its frame was a single's. *)
+let aim_of ~where o =
+  let* name = J.string_opt ~where "aim" o in
+  match name with
+  | None -> Ok Egg_target.Single
+  | Some name -> Result.map_error (( ^ ) where) (Egg_target.aim_of_name name)
 
 let of_json json =
   let where = file ^ ": " in
@@ -36,7 +50,8 @@ let of_json json =
   let* seed = seed_of seed_text in
   let* advance = J.int ~where "held_advance" o in
   let* verified = J.bool_or ~where ~default:false "verified" o in
-  Ok { species; seed; advance; verified }
+  let* aim = aim_of ~where o in
+  Ok { species; seed; advance; verified; aim }
 
 let consoles path =
   if not (Sys.file_exists path) then Ok []
@@ -63,5 +78,6 @@ let record ~path ~console_id t =
     (`Assoc [ ("consoles", `Assoc (others @ [ (console_id, to_json t) ])) ])
 
 let describe t =
-  Printf.sprintf "%s held %04X advance %d (%s)" t.species t.seed t.advance
+  Printf.sprintf "%s held %04X advance %d (%s%s)" t.species t.seed t.advance
     (if t.verified then "verified" else "unverified")
+    (match t.aim with Single -> "" | Pair -> ", for a pair")

@@ -23,6 +23,7 @@ let target : P.target =
     held_advance = 1000;
     seed = pickup_seed;
     advance = pickup_advance;
+    shiny_advances = [ pickup_advance ];
     seed_values = [ 0x1111; pickup_seed; 0x2222 ];
     seed_position = 1;
     rare_candies = 0;
@@ -105,7 +106,7 @@ let fake ?(egg = Some 3) ?(hatches = true)
    }
     : P.game_steps)
 
-let run ?(max_attempts = 5) g = P.run g target c0 ~max_attempts
+let run ?(max_attempts = 5) ?(t = target) g = P.run g t c0 ~max_attempts
 
 let ok_state name = function
   | Ok (_, state) -> state
@@ -210,6 +211,28 @@ let miss_then_hit_tests =
     ("no decided hit: radius 128" >:: fun _ -> int 128 (fst (two_radii ())));
     ( "one decided hit halves the radius" >:: fun _ ->
       int 64 (snd (two_radii ())) );
+  ]
+
+(* An aim between shiny advances one before it and two after: a plain egg
+   lands [deltas] past the aim, try by try. *)
+let between = [ pickup_advance - 1; pickup_advance + 2 ]
+
+let pair_run ~max_attempts deltas =
+  let t = { target with shiny_advances = between } in
+  let g = fake ~deltas ~seeds:[ found pickup_seed ] (ref []) in
+  match run ~max_attempts ~t g with
+  | Ok (end_, state) -> (end_, state.attempts)
+  | Error e -> assert_failure e
+
+let pair_tests =
+  [
+    ( "a plain egg on an aim that is not shiny is a miss" >:: fun _ ->
+      check "tries on" (pair_run ~max_attempts:3 [ 0 ] = (P.Out_of_attempts, 3))
+    );
+    ( "a plain egg on the shiny advance past the aim ends the run" >:: fun _ ->
+      check "ends" (pair_run ~max_attempts:3 [ 0; 2 ] = (P.Hit_not_shiny, 2)) );
+    ( "a plain egg on the shiny advance before it ends the run" >:: fun _ ->
+      check "ends" (pair_run ~max_attempts:3 [ -1 ] = (P.Hit_not_shiny, 1)) );
   ]
 
 (* A saved pickup side: its decided hit times the first reset and halves the
@@ -481,5 +504,5 @@ let counter_tests =
 let () =
   run_test_tt_main
     ("egg_pickup_phase"
-    >::: hit_tests @ miss_then_hit_tests @ resume_tests @ log_tests
+    >::: hit_tests @ pair_tests @ miss_then_hit_tests @ resume_tests @ log_tests
          @ held_window_tests @ radius_floor_tests @ end_tests @ counter_tests)

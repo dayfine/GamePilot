@@ -12,7 +12,13 @@ let st seed advance = R.Rng_state.of_seed ~seed ~advance Any
 let seeds = [| 0x10; 0x20; 0x30; 0x40; 0x50; 0x60; 0x70 |]
 
 let target : R.Egg_target.t =
-  { held = st 0x20 300; pickup = st 0x99 1000; pid = 0; shiny = Star }
+  {
+    held = st 0x20 300;
+    pickup = st 0x99 1000;
+    pid = 0;
+    shiny = Star;
+    shiny_advances = [ 1000 ];
+  }
 
 let held, pickup = Egg_miss_report.windows ~seeds target
 
