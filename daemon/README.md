@@ -56,7 +56,8 @@ then the board's queries), checks the board already runs NS1 Wired Pro Controlle
 and never changing the mode unless `--set-controller-mode` is passed), sends each state as a Pro Controller report
 through the board's command queue and asks its status once a second. Without `--serial` they go to `FakeSwitch`, a fake board that answers the same handshake.
 `--board-check` only starts the session (checking the mode) and prints what the board said; `--capture-check` saves one
-frame and checks the picture's geometry. First session on the console: `docs/switch-bring-up.md`.
+frame and checks the picture's geometry, reading up to 30 more frames while it does not fit (a card
+now and then delivers a torn one). First session on the console: `docs/switch-bring-up.md`.
 
 `status` (contracts v1.5) reports each thread's heartbeat, the ring, gaps, the client and the
 fidelity, also to a second connection while a program is connected; `gamepilot status` prints it and

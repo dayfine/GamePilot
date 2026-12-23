@@ -93,6 +93,62 @@ void check_wrong_geometry() {
       !check_geometry(cv::Mat::zeros(frame.size(), frame.type()), picture).ok);
 }
 
+// Plays `frames` once, then ends.
+class ListSource : public FrameSource {
+ public:
+  explicit ListSource(std::vector<cv::Mat> frames)
+      : frames_(std::move(frames)) {}
+
+  bool read(cv::Mat& frame) override {
+    if (next_ >= frames_.size()) {
+      return false;
+    }
+    frame = frames_[next_++].clone();
+    return true;
+  }
+
+  double frame_rate() const override { return 60.0; }
+
+ private:
+  std::vector<cv::Mat> frames_;
+  std::size_t next_ = 0;
+};
+
+// Console B's card, 2026-12-23: the picture drawn right, and other tiles in
+// the bar under it, for one frame.
+void check_torn_frame_is_read_past() {
+  const Box picture = nso_gba_viewport().picture;
+  const cv::Mat good = cv::imread(kDir + "/bag/switch/tmcase/01-bag-items.png");
+  cv::Mat torn = good.clone();
+  torn(cv::Rect(180, 1045, 1560, 35)).setTo(cv::Scalar(120, 160, 140));
+  CHECK(!check_geometry(torn, picture).ok);
+
+  int rereads = -1;
+  ListSource recovers({torn, good, good});
+  cv::Mat frame = torn.clone();
+  CHECK(check_live_geometry(recovers, frame, picture, 5, &rereads).ok);
+  CHECK(rereads == 2);
+  CHECK(cv::norm(frame, good, cv::NORM_INF) == 0);
+
+  // A frame that fits is not read past.
+  ListSource unread({torn});
+  frame = good.clone();
+  CHECK(check_live_geometry(unread, frame, picture, 5, &rereads).ok);
+  CHECK(rereads == 0);
+
+  // Wrong in every frame: refused after the limit.
+  ListSource wrong(std::vector<cv::Mat>(10, torn));
+  frame = torn.clone();
+  CHECK(!check_live_geometry(wrong, frame, picture, 5, &rereads).ok);
+  CHECK(rereads == 5);
+
+  // The source ends first: refused on the last frame there was.
+  ListSource ends({torn});
+  frame = torn.clone();
+  CHECK(!check_live_geometry(ends, frame, picture, 5, &rereads).ok);
+  CHECK(rereads == 1);
+}
+
 // A saved frame reads back pixel for pixel: the file is the PNG's bytes, with
 // no text-file BOM or line-ending changes (#72's --capture-check wrote both).
 void check_save_png_round_trip() {
@@ -113,5 +169,6 @@ int main() {
   check_viewport_pixels();
   check_frlg_captures();
   check_wrong_geometry();
+  check_torn_frame_is_read_past();
   return TEST_RESULT();
 }

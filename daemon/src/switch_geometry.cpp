@@ -85,6 +85,26 @@ GeometryCheck check_geometry(const cv::Mat& frame, const Box& picture) {
   return check;
 }
 
+GeometryCheck check_live_geometry(FrameSource& source, cv::Mat& frame,
+                                  const Box& picture, int max_rereads,
+                                  int* rereads) {
+  GeometryCheck check = check_geometry(frame, picture);
+  int read = 0;
+  while (!check.ok && read < max_rereads) {
+    cv::Mat next;
+    if (!source.read(next) || next.empty()) {
+      break;
+    }
+    read++;
+    frame = std::move(next);
+    check = check_geometry(frame, picture);
+  }
+  if (rereads != nullptr) {
+    *rereads = read;
+  }
+  return check;
+}
+
 std::string describe(const GeometryCheck& check) {
   return std::string(check.ok ? "geometry ok" : "geometry WRONG") +
          ": picture " + rect_text(check.picture) + ", lit " +
