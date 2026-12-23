@@ -247,6 +247,38 @@ class ScoreTest(unittest.TestCase):
             self.assertTrue(play[a:b].all())
 
 
+    def test_corner_of_a_square_stick_runs_no_faster(self):
+        sticks = np.zeros((100, 4))
+        sticks[:, :2] = 1.0
+        x, y, _, _ = si.Track(sticks).walk(0, 100, 0.0)
+        self.assertAlmostEqual(math.hypot(x, y), 1.0)
+
+    def test_drift_windows_never_cross_a_gap_in_gameplay(self):
+        n = 12000
+        sticks = np.zeros((n, 4))
+        sticks[:, 1] = 1.0
+        sticks[1000:1500, 1] = 0.0
+        play = np.ones(n, bool)
+        play[8000:8010] = False
+        true = si.Track(sticks)
+        spans = si.walk_windows(true, play, 30.0)
+        self.assertTrue(spans)
+        for a, b in spans:
+            self.assertTrue(play[a:b].all())
+            self.assertEqual(int(true.moving[a:b].sum()), 3000)
+        self.assertEqual(len(si.walk_windows(true, play, 80.0)), 0)
+
+    def test_drift_grows_with_a_steady_error_and_keeps_its_sign(self):
+        true = np.zeros((7000, 4))
+        true[:, 1] = 1.0
+        read = true.copy()
+        read[::10, 1] = 0.0  # a tenth of the walking is missed
+        play = np.ones(7000, bool)
+        got = si.score_drift(si.Track(true), si.Track(read), play, np.zeros(7000))
+        self.assertAlmostEqual(got["30s"]["signed"]["ahead_s"][1], -3.0, places=1)
+        self.assertAlmostEqual(got["60s"]["signed"]["ahead_s"][1], -6.0, places=1)
+        self.assertEqual(got["30s"]["without_overlap"], 2)
+
     def test_side_runs_count_only_steps_where_the_player_moved(self):
         n = 10
         start = np.arange(n, dtype=float)

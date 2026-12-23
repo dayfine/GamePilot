@@ -31,13 +31,18 @@ BATCH_MIN_WALK_S = 3.0
 BATCH_MAX_S = 12.0
 START_TILT_DEG = 20.0
 WRONG_SIDE_DEG = 40.0
+DRIFT_WALKS_S = (30.0, 60.0)
+WINDOW_STEP_S = 5.0
 
 
 class Track:
     """Sticks sampled every STEP_S on one clock, with the movement they make."""
 
     def __init__(self, sticks: np.ndarray, known: Optional[np.ndarray] = None):
-        self.lx, self.ly, self.rx, self.ry = sticks.T
+        self.lx, self.ly, self.rx, self.ry = sticks.T.copy()
+        # A square stick reaches 1.41 in its corners; the player is taken to run no faster there.
+        full = np.maximum(1.0, np.hypot(self.lx, self.ly))
+        self.lx, self.ly = self.lx / full, self.ly / full
         self.sure = np.ones(len(sticks), bool) if known is None else known
         self.moving = np.hypot(self.lx, self.ly) > MOVING
         self.angle = np.degrees(np.arctan2(self.lx, self.ly))
@@ -187,10 +192,43 @@ def batch_gap(true: Track, read: Track, a: int, b: int, tilt0: float) -> Tuple[f
     return dx * math.sin(h) + dy * math.cos(h), dx * math.cos(h) - dy * math.sin(h), yaw2 - yaw, tilt2 - tilt
 
 
+def walk_windows(true: Track, play: np.ndarray, walk_s: float) -> List[Tuple[int, int]]:
+    """Stretches holding exactly `walk_s` of true walking, a new one every WINDOW_STEP_S of it.
+
+    None crosses a moment without gameplay. They overlap; score_drift says how many do not.
+    """
+    out = []
+    size, step = round(walk_s / STEP_S), round(WINDOW_STEP_S / STEP_S)
+    for a, b in runs(play):
+        walked = np.flatnonzero(true.moving[a:b]) + a
+        out += [(int(walked[k]), int(walked[k + size - 1]) + 1) for k in range(0, len(walked) - size + 1, step)]
+    return out
+
+
+def score_drift(true: Track, read: Track, play: np.ndarray, tilt: np.ndarray) -> Dict:
+    """Where replaying the read inputs with no correction ends, after long walks."""
+    out = {}
+    for walk_s in DRIFT_WALKS_S:
+        spans = walk_windows(true, play, walk_s)
+        apart, end = 0, -1
+        for a, b in spans:
+            if a >= end:
+                apart, end = apart + 1, b
+        gaps = [batch_gap(true, read, a, b, float(tilt[a])) for a, b in spans]
+        out[f"{walk_s:.0f}s"] = {**gap_table(gaps), "without_overlap": apart}
+    return out
+
+
+def signed(v: np.ndarray) -> List[Optional[float]]:
+    """[mean, median], keeping the sign."""
+    return [round(float(np.mean(v)), 2), round(float(np.median(v)), 2)] if len(v) else [None, None]
+
+
 def gap_table(gaps: Sequence[Tuple[float, float, float, float]]) -> Dict:
     g = np.array(gaps, float).reshape(-1, 4)
     return {"count": len(g), "ahead_s": spread(g[:, 0]), "sideways_s": spread(g[:, 1]),
-            "distance_s": spread(np.hypot(g[:, 0], g[:, 1])), "yaw_deg": spread(g[:, 2]), "tilt_deg": spread(g[:, 3])}
+            "distance_s": spread(np.hypot(g[:, 0], g[:, 1])), "yaw_deg": spread(g[:, 2]), "tilt_deg": spread(g[:, 3]),
+            "signed": {name: signed(g[:, k]) for k, name in enumerate(("ahead_s", "sideways_s", "yaw_deg", "tilt_deg"))}}
 
 
 def score_side_runs(inputs: ii.Inputs, true: Track, clock0: float) -> Dict:
@@ -241,6 +279,7 @@ def score(inputs: ii.Inputs, tsv_path: str, t: np.ndarray, play_frames: np.ndarr
         "off_ahead_s": round(float((off > 20).sum()) * STEP_S, 1),
         "batches": gap_table(gaps),
         "sure_batches": gap_table([g for g, s in zip(gaps, sure) if s]),
+        "drift": score_drift(true, read, play, tilt),
         "each_batch": [
             [round(float(clock[a]), 1), round(float(clock[b - 1]), 1), *(round(v, 2) for v in g), bool(s)]
             for (a, b), g, s in zip(spans, gaps, sure)
