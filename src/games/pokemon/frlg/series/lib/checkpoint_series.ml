@@ -38,19 +38,19 @@ let start_and_partial (setup : Run.setup) id (plan : Plan.t) =
 let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
   let route = Plan_dir.route_of_options ~plan_dir setup.program_options in
   let* plan = load_plan ?route ~options ~plan_dir id in
-  let apply =
-    Option.map
-      (Frlg_checkpoints.Plan_file.apply_postcondition_options
-         setup.program_options)
-  in
   let plan =
-    Pokemon_engine.Plan.update ~postconditions:(apply plan.postconditions) plan
+    Frlg_checkpoints.Plan_file.apply_options setup.program_options plan
   in
   let next_id = Option.map fst next in
   let* next = next_plan ?route ~options ~plan_dir next_id in
   let* start_state, partial = start_and_partial setup id plan in
   let* before = Plan_dir.promised_before ?route ~options ~plan_dir id in
-  let before = apply before in
+  let before =
+    Option.map
+      (Frlg_checkpoints.Plan_file.apply_postcondition_options
+         setup.program_options)
+      before
+  in
   let before =
     if id = first then
       Plan_dir.first_start_promise ~party:setup.common.party before

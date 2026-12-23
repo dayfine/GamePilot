@@ -4479,7 +4479,7 @@ exit_prize_room: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 party includes blastoise, abra
-coins at least 20
+coins gained 20
 money spent 4100
 no repeat
 == mail_glitch/plans/02-trade-farfetchd.plan.json

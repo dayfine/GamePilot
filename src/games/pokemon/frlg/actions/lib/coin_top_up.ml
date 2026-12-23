@@ -40,21 +40,27 @@ let play_short steps ~held ~spins total =
 
 (* A buy, then the slots when the clerk's 50s fall short: each batch re-reads,
    a win may land anywhere. *)
-let rec fill_from steps purchase ~spun =
+let rec fill_to steps total ~spun =
   let held = steps.read_coins () in
-  match (G.to_buy ~held purchase, purchase) with
-  | n, _ when n > 0 ->
+  match G.to_buy ~held (Up_to total) with
+  | n when n > 0 ->
       steps.buy ~before:held n;
-      fill_from steps purchase ~spun
-  | _, G.Up_to total when held < total ->
+      fill_to steps total ~spun
+  | _ when held < total ->
       let spins = min (batch_spins ~held total) (max_spins - spun) in
       if spins <= 0 then Error (short ~held ~spun total)
       else (
         play_short steps ~held ~spins total;
-        fill_from steps purchase ~spun:(spun + spins))
+        fill_to steps total ~spun:(spun + spins))
   | _ -> Ok held
 
-let fill steps purchase = fill_from steps purchase ~spun:0
+(* A fixed purchase is bought once: the count after it says nothing of whether
+   it was made, so it must not go round [fill_to]'s loop. *)
+let fill steps = function
+  | G.Up_to total -> fill_to steps total ~spun:0
+  | Coins n ->
+      steps.buy ~before:(steps.read_coins ()) n;
+      Ok (steps.read_coins ())
 
 let buy_coins ~log purchase =
   let steps =

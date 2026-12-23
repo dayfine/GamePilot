@@ -124,7 +124,7 @@ steps and its log, and stop it.
 | 07-glitch-prep | Prepare Leppa and Retro Mail for Lea & Jed on Route 16 |
 | 08-activate-and-verify | Turn the Mail Glitch on against Lea & Jed on Route 16, read the glitched mail, duplicate one Antidote |
 
-<!-- plans: 6d364aba06cb -->
+<!-- plans: 7967fea6d397 -->
 <!-- /generated -->
 
 In plain words, beyond the table:

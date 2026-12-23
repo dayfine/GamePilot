@@ -59,17 +59,19 @@ val fire_red_prizes : string list
 (** The prizes by row on FireRed: Abra, Clefairy, Dratini, Scyther, Porygon
     (LeafGreen's differ). *)
 
-val prize_coins : int -> (string * int) option
-(** The prize on that row (from 0) and the coins it costs on FireRed: Abra 180,
-    Clefairy 500, Dratini 2,800, Scyther 5,500, Porygon 9,999 (pret
+val prize_coins : ?options:Run_options.t -> int -> (string * int) option
+(** The prize on that row (from 0) and the coins it costs, by [options]' game
+    (LeafGreen has its own; FireRed without). FireRed: Abra 180, Clefairy 500,
+    Dratini 2,800, Scyther 5,500, Porygon 9,999 (pret
     CeladonCity_GameCorner_PrizeRoom/scripts.inc). *)
 
-val prize_shortfall : held:int -> int -> string option
+val prize_shortfall : ?options:Run_options.t -> held:int -> int -> string option
 (** Why [held] coins don't pay for the prize on that row, or [None] when they do
     (or the row is no prize). For Porygon's 9,999 it says the last coins come
     from the slots: the coins clerk sells none from 9,950. *)
 
-val check_prize_coins : log:(string -> unit) -> int -> unit
+val check_prize_coins :
+  ?options:Run_options.t -> log:(string -> unit) -> int -> unit
 (** From the overworld facing the prize clerk: the Coin Case read and the claim
     stopped as [prize_too_few_coins] when it can't pay for the prize on that
     row; an unread count is let through. New here: the fork reads no coins. *)

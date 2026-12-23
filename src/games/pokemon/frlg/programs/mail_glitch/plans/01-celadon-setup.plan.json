@@ -116,7 +116,7 @@
     "phase": "testing",
     "postconditions": {
       "party_includes": ["blastoise", "abra"],
-      "coins": {"at_least": 20},
+      "coins": {"gained": 20},
       "money": {"spent": 4100}
     }
   }

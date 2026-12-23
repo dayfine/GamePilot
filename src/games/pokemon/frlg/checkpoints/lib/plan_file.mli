@@ -21,3 +21,9 @@ val apply_postcondition_options :
   Pokemon_engine.Postconditions.t
 (** Replaces the default sweeper (["blastoise"]) in party postconditions when
     [--options sweeper=SPECIES] overrides it. *)
+
+val apply_options :
+  Run_options.t -> Pokemon_engine.Plan.t -> Pokemon_engine.Plan.t
+(** The plan's promises for these options: {!apply_postcondition_options}, and
+    coins [gained] past a [redeem_prize_mon] raised by what the prize costs less
+    in the [game] option's game than on FireRed, whose prices plans promise. *)

@@ -119,13 +119,13 @@ let records : Table_test.case list =
     {
       name =
         "01-celadon-setup promises the members the plans use (Abra among \
-         them), at least 20 coins and $4,100 spent";
+         them), 20 coins and $4,100 spent";
       input =
         (fun () ->
           Pokemon_engine.Plan_text.postconditions
             (plan "01-celadon-setup.plan.json"));
       expectation =
-        "party includes blastoise, abra\ncoins at least 20\nmoney spent 4100";
+        "party includes blastoise, abra\ncoins gained 20\nmoney spent 4100";
     };
     {
       name =
@@ -227,6 +227,18 @@ let cases : Table_test.case list =
     case "05-grind-mr-mime retries each round twice"
       (fun () -> string_of_int (plan "05-grind-mr-mime.plan.json").retries)
       "2";
+    case "01-celadon-setup on LeafGreen: Abra's 120 coins leave 80 of the 200"
+      (fun () ->
+        let options =
+          Result.get_ok
+            (Run_options.check
+               [ Frlg_actions.Census_ledger.game_declared ]
+               [ ("game", "leafgreen") ])
+        in
+        Pokemon_engine.Plan_text.postconditions
+          (Frlg_checkpoints.Plan_file.apply_options options
+             (plan "01-celadon-setup.plan.json")))
+      "party includes blastoise, abra\ncoins gained 80\nmoney spent 4100";
     case "apply_postcondition_options replaces blastoise with sweeper option"
       (fun () ->
         let decl : Run_options.declared list =
