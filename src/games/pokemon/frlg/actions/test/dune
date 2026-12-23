@@ -731,6 +731,11 @@
  (libraries ounit2 matchers gamepilot.frlg_actions))
 
 (test
+ (name test_bag_list_search)
+ (modules test_bag_list_search)
+ (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
  (name test_coin_top_up)
  (modules test_coin_top_up)
  (libraries ounit2 matchers gamepilot.pokemon_engine gamepilot.frlg_actions))
