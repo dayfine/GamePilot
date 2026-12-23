@@ -143,10 +143,14 @@ let current_step t =
   List.find_opt (fun (e : entry) -> e.state = Running_now) t.entries
   |> Option.map (fun (e : entry) -> (e.step.target, e.step.checkpoint))
 
+let on_another_console a b =
+  match (a.console, b.console) with Some a, Some b -> a <> b | _ -> false
+
 let with_inner_run all t =
   let runs_the_same other =
     other.run_id <> t.run_id && other.series_id <> None
     && current_step other = current_step t
+    && not (on_another_console other t)
   in
   if t.state <> Running || t.series_id <> None then t
   else

@@ -128,8 +128,8 @@ let inner_run ?(run_id = "item") st =
     console = Some "console-b";
   }
 
-let linked all =
-  let list = made ~run_id:"list" ~alive:true egg_done in
+let linked ?console all =
+  let list = { (made ~run_id:"list" ~alive:true egg_done) with console } in
   let t = P.with_inner_run (list :: all) list in
   (t.series_id, t.run_folder, t.inner_run_id, t.console)
 
@@ -145,6 +145,11 @@ let test_inner_run _ =
 
 let test_inner_run_other_checkpoint _ =
   assert_that (linked [ inner_run fresh ]) (is_link (None, None, None, None))
+
+let test_inner_run_other_console _ =
+  assert_that
+    (linked ~console:"console-a" [ inner_run egg_done ])
+    (is_link (None, None, None, Some "console-a"))
 
 let test_inner_run_ambiguous _ =
   assert_that
@@ -186,6 +191,8 @@ let () =
            "a list links to the queue running its entry" >:: test_inner_run;
            "no link to a queue at another checkpoint"
            >:: test_inner_run_other_checkpoint;
+           "no link to a queue on another console"
+           >:: test_inner_run_other_console;
            "no link when two queues match" >:: test_inner_run_ambiguous;
            "running first, then the last saved" >:: test_order;
          ])
