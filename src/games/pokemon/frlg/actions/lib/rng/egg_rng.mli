@@ -53,8 +53,8 @@ type end_ =
           pickup's YES (the held step made none). *)
   | Pond_shiny  (** A pond Pokémon was shiny: left to a person. *)
   | Target_not_shiny
-      (** The pickup's newest hit is the target frame, yet the egg is not shiny:
-          the fork's non-shiny target hit, here a wrong target. *)
+      (** This egg recorded a hit on a shiny advance, yet it is not shiny: the
+          fork's non-shiny target hit, here a wrong target. *)
   | Pickup_failed
       (** The pickup phase stopped: the waits, a seed ID, or the egg's Summary
           failed, or five searches in a row matched nothing. *)

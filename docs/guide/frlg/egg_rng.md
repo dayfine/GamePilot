@@ -111,10 +111,10 @@ Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to 
 are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
 stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain.
 
-When `02` could not settle which held frame it saved, the run also stops, with `egg_rng_held_missed`,
-once three more eggs fit one other frame than the target. Start `03-egg-pickup` again from the same
-save: it aims at the frame found. If no pickup of that frame is shiny (`egg_rng_no_target`), start
-the egg over.
+When the held check could not settle which held frame it saved, the run also stops, with
+`egg_rng_held_missed`, once three more eggs fit one other frame than the target. Start the pickup
+again from the same save: it aims at the frame found. If no pickup of that frame is shiny
+(`egg_rng_no_target`), start the egg over.
 
 ### Aiming between two shiny advances
 

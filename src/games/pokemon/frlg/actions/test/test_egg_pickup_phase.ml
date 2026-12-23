@@ -1,7 +1,7 @@
 (* The egg RNG's pickup phase over fake game steps: the seed bump and the
    wrong seed's reset, the pond seed ID's retry, shiny and empty searches,
    the wild history, and the hatched egg's search into the pickup history
-   until its newest hit is the target. *)
+   until an egg records a hit on the target. *)
 
 open OUnit2
 open Matchers
