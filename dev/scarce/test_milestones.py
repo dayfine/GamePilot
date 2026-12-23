@@ -241,5 +241,94 @@ class LaneMilestones(CounterCase):
         self.assertEqual(found[("lane:frlg-dex", "setup runs")], (1, ["dex-not-shiny"]))
         self.assertEqual(found[("*", "checkpoint runs passed")][0], 10)
 
+EGG = {"program": "frlg.egg_rng", "backend": "switch", "started_ms": 0, "ended_ms": 60_000}
+TRADE = {"program": "frlg.link_trade", "backend": "switch", "started_ms": 0, "ended_ms": 120_000}
+SV = {"program": "sv.autostory", "backend": "switch", "options": {"game": "violet"}}
+WALK = ["start", "leg_1", "leg_2", "talk"]
+SHINY_EGG = ["kept-shiny-madeup-summary-1.png"]
+
+
+def release(phase):
+    return json.dumps({"kind": "barrier_release", "phase": phase, "slots": ["left", "right"]})
+
+
+# (row, run.json, event ids or None, counter labels or None, coord.jsonl lines or None)
+MORE_RUNS = [
+    (lane_row(10, "egg-in", "e0", "testing", "pass"), EGG, None, None, None),
+    (lane_row(20, "egg-held", "e2", "testing", "fail", "held"), EGG, None, ["phase", "held off by"], None),
+    (lane_row(30, "egg-shiny", "e3", "testing", "pass"), dict(EGG, kept_frames=SHINY_EGG), None,
+     ["pickup off by"], None),
+    (lane_row(40, "trade-two", "t", "testing", "fail", "stand_up"), TRADE, None, None,
+     [release("seated"), release("trade_done"), "not json", release("trade_done"),
+      json.dumps({"kind": "barrier_arrive", "phase": "trade_done"})]),
+    (lane_row(50, "trade-none", "t", "testing", "pass"), TRADE, None, None, None),
+    (lane_row(100, "sv-leg-1", "20.01-made-up", "testing", "fail", "leg_1"), SV, WALK, None, None),
+    (lane_row(110, "sv-start", "20.01-made-up", "testing", "fail", "start"), SV, WALK, None, None),
+    (lane_row(120, "sv-leg-2", "20.01-made-up", "testing", "fail", "leg_2"), SV, WALK, None, None),
+    (lane_row(130, "sv-leg-1-again", "20.01-made-up", "testing", "fail", "leg_1"), SV, WALK, None, None),
+    (lane_row(140, "sv-other-game", "20.01-made-up", "testing", "fail", "leg_1"),
+     dict(SV, options={"game": "scarlet"}), WALK, None, None),
+    (lane_row(150, "sv-new-plan", "20.01-made-up", "testing", "fail", "leg_1"), SV, WALK + ["end"], None, None),
+    (lane_row(160, "sv-pass", "20.01-made-up", "testing", "pass"), SV, WALK, None, None),
+    (lane_row(200, "sv-v1", "20.01-made-up", "verification", "pass"), SV, WALK, None, None),
+    (lane_row(210, "sv-v2", "20.01-made-up", "verification", "fail", "leg_2"), SV, WALK, None, None),
+    (lane_row(220, "sv-v3", "20.01-made-up", "verification", "pass"), SV, WALK, None, None),
+    (lane_row(230, "sv-t", "20.01-made-up", "testing", "fail", "leg_1"), SV, WALK, None, None),
+    (lane_row(240, "sv-v4", "20.01-made-up", "verification", "pass"), SV, WALK, None, None),
+    (lane_row(250, "sv-v5", "20.01-made-up", "verification", "pass"), SV, WALK, None, None),
+    (lane_row(260, "sv-v6", "20.01-made-up", "verification", "pass"), SV, WALK, None, None),
+]
+
+
+class EggTradeSvMilestones(CounterCase):
+    def setUp(self):
+        super().setUp()
+        with open(os.path.join(self.folder.name, "RESULTS.tsv"), "w", encoding="utf-8") as table:
+            table.write(HEADER + "".join(entry[0] for entry in MORE_RUNS))
+        for row_text, record, plan, labels, coord in MORE_RUNS:
+            run_dir = os.path.join(self.folder.name, row_text.split("\t")[1])
+            os.makedirs(run_dir)
+            LaneMilestones.write_json(run_dir, "run.json", record)
+            if plan is not None:
+                LaneMilestones.write_json(run_dir, "watch_plan.json", {"events": [{"id": event} for event in plan]})
+            if labels is not None:
+                LaneMilestones.write_json(run_dir, "watch_counters.json",
+                                          {"items": [{"label": label, "value": "made up"} for label in labels]})
+            if coord is not None:
+                with open(os.path.join(run_dir, "coord.jsonl"), "w", encoding="utf-8") as log:
+                    log.write("\n".join(coord) + "\n")
+
+    def test_counts_eggs_and_trades_from_what_the_runs_wrote(self):
+        found = parsed(self.run_counter(START, START + 90)[1])
+        self.assertEqual(found[("lane:frlg-dex", "shiny eggs picked up")], (1, ["egg-shiny"]))
+        self.assertEqual(found[("lane:frlg-dex", "egg seed checks")], (2, ["egg-held", "egg-shiny"]))
+        self.assertEqual(found[("lane:frlg-dex", "setup runs")], (1, ["egg-in"]))
+        self.assertEqual(found[("lane:frlg-dex", "trades done")], (2, ["trade-two#1", "trade-two#2"]))
+        self.assertEqual(found[("lane:frlg-dex", "console minutes")], (7, []))
+
+    def test_counts_sv_progress_against_the_rows_before(self):
+        found = parsed(self.run_counter(START, START + 1000)[1])
+        name = "20.01-made-up@violet"
+        self.assertEqual(found[("lane:sv-autostory", "new furthest steps")][1],
+                         [name + ":leg_1", name + ":leg_2", "20.01-made-up@scarlet:leg_1",
+                          name + ":leg_1", name + ":pass"])
+        # v1 pass, v2 fail, v3 pass, a failed testing run, v4, v5: the third in a row is v5.
+        self.assertEqual(found[("lane:sv-autostory", "checkpoints verified")], (1, [name]))
+        self.assertEqual(found[("lane:sv-autostory", "checkpoint runs passed")][0], 6)
+        late = parsed(self.run_counter(START + 245, START + 1000)[1])
+        self.assertEqual(late[("lane:sv-autostory", "checkpoints verified")], (1, [name]))
+        self.assertNotIn(("lane:sv-autostory", "new furthest steps"), late)
+
+    def test_the_new_lines_sum_over_a_window_s_halves(self):
+        whole = parsed(self.run_counter(START, START + 1000)[1])
+        for cut in (25, 45, 115, 155, 215, 255):
+            first = parsed(self.run_counter(START, START + cut)[1])
+            second = parsed(self.run_counter(START + cut, START + 1000)[1])
+            for key, (number, detail) in whole.items():
+                halves = first.get(key, (0, [])), second.get(key, (0, []))
+                self.assertEqual(number, halves[0][0] + halves[1][0], (cut, key))
+                self.assertEqual(detail, halves[0][1] + halves[1][1], (cut, key))
+
+
 if __name__ == "__main__":
     unittest.main()
