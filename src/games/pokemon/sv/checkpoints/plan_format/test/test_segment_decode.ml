@@ -3,30 +3,7 @@
    unknown keys, mixed keys and non-positive durations are errors. *)
 
 open OUnit2
-open Matchers
 module Walk = Sv_rules.Walk_args
-
-type stick_move = Walk.stick_move = {
-  x : float;
-  y : float;
-  right_stick : float * float;
-  hold_ms : int;
-  jump : bool;
-  dash : bool;
-}
-[@@deriving show]
-
-type stick_moves = stick_move list [@@deriving show]
-
-let show_corridor_opt = function
-  | None -> "None"
-  | Some Walk.Grass -> "Some Grass"
-  | Some Walk.Cave_stone -> "Some Cave_stone"
-  | Some Walk.Rock_trail -> "Some Rock_trail"
-
-let show_result show_ok = function
-  | Ok v -> "Ok " ^ show_ok v
-  | Error e -> "Error " ^ e
 
 let where = "f: checkpoint.events[0].args."
 
@@ -51,14 +28,22 @@ let decode_moves text =
 let mk ?(right_stick = (0., 0.)) (x, y) hold_ms : Walk.stick_move =
   { x; y; right_stick; hold_ms; jump = false; dash = false }
 
+let show_move (m : Walk.stick_move) =
+  let rx, ry = m.right_stick in
+  Printf.sprintf "(%.2f, %.2f, (%.2f, %.2f), %d, jump=%b, dash=%b)" m.x m.y rx
+    ry m.hold_ms m.jump m.dash
+
+let show_moves ms = "[" ^ String.concat "; " (List.map show_move ms) ^ "]"
+
 let assert_moves text expected _ =
-  assert_that (decode_moves text)
-    (equal_to ~printer:(show_result show_stick_moves) (Ok expected))
+  match decode_moves text with
+  | Ok got -> assert_equal ~printer:show_moves expected got
+  | Error e -> assert_failure ("expected Ok, got Error: " ^ e)
 
 let assert_error text _ =
-  assert_that
-    (Result.is_error (decode_walk text))
-    (equal_to ~printer:string_of_bool true)
+  match decode_walk text with
+  | Ok _ -> assert_failure ("expected Error for: " ^ text)
+  | Error _ -> ()
 
 let test_walk_ms =
   assert_moves {|{"segments": [{"walk_ms": 2000}]}|} [ mk (0., 1.) 2000 ]
@@ -81,15 +66,15 @@ let test_turn_rounding =
 let test_pitch_low =
   assert_moves {|{"segments": [{"pitch": "low"}]}|}
     [
-      mk ~right_stick:(0., 1.) (0., 0.) 1500;
-      mk ~right_stick:(0., -1.) (0., 0.) 580;
+      mk ~right_stick:(0., -1.) (0., 0.) 1500;
+      mk ~right_stick:(0., 1.) (0., 0.) 180;
     ]
 
 let test_pitch_level =
   assert_moves {|{"segments": [{"pitch": "level"}]}|}
     [
-      mk ~right_stick:(0., 1.) (0., 0.) 1500;
-      mk ~right_stick:(0., -1.) (0., 0.) 350;
+      mk ~right_stick:(0., -1.) (0., 0.) 1500;
+      mk ~right_stick:(0., 1.) (0., 0.) 420;
     ]
 
 let test_sequence_flattens =
@@ -101,28 +86,27 @@ let test_sequence_flattens =
         {"back_ms": 300}
       ]}|}
     [
-      mk ~right_stick:(0., 1.) (0., 0.) 1500;
-      mk ~right_stick:(0., -1.) (0., 0.) 580;
+      mk ~right_stick:(0., -1.) (0., 0.) 1500;
+      mk ~right_stick:(0., 1.) (0., 0.) 180;
       mk ~right_stick:(1., 0.) (0., 1.) 500;
       mk (0., 1.) 1500;
       mk (0., -1.) 300;
     ]
 
 let test_with_timed_sticks_options _ =
-  let text =
-    {|{"segments": [{"walk_ms": 1000}], "wild": "flee_and_go",
-       "dodge_pokemon": true, "no_dialog": true, "corridor": "grass"}|}
-  in
-  assert_that (decode_moves text)
-    (equal_to ~printer:(show_result show_stick_moves) (Ok [ mk (0., 1.) 1000 ]));
-  assert_that
-    (Result.map
-       (fun (w : Walk.t) -> (w.dodge_pokemon, w.no_dialog))
-       (decode_walk text))
-    (equal_to (Ok (true, true)));
-  assert_that
-    (Result.map (fun (w : Walk.t) -> w.corridor) (decode_walk text))
-    (equal_to ~printer:(show_result show_corridor_opt) (Ok (Some Walk.Grass)))
+  match
+    decode_walk
+      {|{"segments": [{"walk_ms": 1000}], "wild": "flee_and_go",
+         "dodge_pokemon": true, "no_dialog": true, "corridor": "grass"}|}
+  with
+  | Ok w ->
+      assert_equal ~printer:show_moves
+        [ mk (0., 1.) 1000 ]
+        (match w.path with Timed_sticks m -> m | _ -> []);
+      assert_bool "dodge_pokemon" w.dodge_pokemon;
+      assert_bool "no_dialog" w.no_dialog;
+      assert_bool "corridor grass" (w.corridor = Some Walk.Grass)
+  | Error e -> assert_failure ("expected Ok, got Error: " ^ e)
 
 let suite =
   "segment_decode"

@@ -4,9 +4,9 @@ module F = Json_field
 let ( let* ) = F.( let* )
 let ( let+ ) = F.( let+ )
 let full_stick = 1.
-let pitch_up_ms = 1500
-let pitch_low_down_ms = 580
-let pitch_level_down_ms = 350
+let pitch_top_ms = 1500
+let pitch_low_up_ms = 180
+let pitch_level_up_ms = 420
 
 let move ?(right_stick = (0., 0.)) (x, y) hold_ms =
   { x; y; right_stick; hold_ms; jump = false; dash = false }
@@ -42,15 +42,18 @@ let decode_turn ~where idx fields =
       F.error "%ssegments[%d].turn_deg must be a non-zero finite number." where
         idx
 
-let pitch_moves down_ms =
+(* Right-stick Y = -1 hits the top-down stop; +1 tilts back up so "low"
+   matches the hand-drive angled-down view (~20% horizon, 15-20 m sightline)
+   instead of staring straight down at the player's feet. *)
+let pitch_moves up_ms =
   [
-    move ~right_stick:(0., full_stick) (0., 0.) pitch_up_ms;
-    move ~right_stick:(0., -.full_stick) (0., 0.) down_ms;
+    move ~right_stick:(0., -.full_stick) (0., 0.) pitch_top_ms;
+    move ~right_stick:(0., full_stick) (0., 0.) up_ms;
   ]
 
 let decode_pitch ~where idx = function
-  | `String "low" -> Ok (pitch_moves pitch_low_down_ms)
-  | `String "level" -> Ok (pitch_moves pitch_level_down_ms)
+  | `String "low" -> Ok (pitch_moves pitch_low_up_ms)
+  | `String "level" -> Ok (pitch_moves pitch_level_up_ms)
   | _ -> F.error "%ssegments[%d].pitch must be \"low\" or \"level\"." where idx
 
 let is_turn_obj fields =
