@@ -31,5 +31,6 @@ val run :
   at_ms:float ->
   (unit, Engine_run.Failure.cause) result
 (** Stand and turn until the nearest waypoint reads within tolerance; always
-    [Ok]. When [scan] is [false] (default [true]), skips blind scan turns if the
-    waypoint is not already in view, keeping the pre-battle heading. *)
+    [Ok]. When [scan] is [false] (default [true]), sweeps only +-45 degrees
+    around the starting heading and returns to it if the waypoint is not seen.
+*)
