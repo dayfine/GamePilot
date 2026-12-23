@@ -1,5 +1,5 @@
 (tests
- (names test_link_trade test_live_link_trade)
+ (names test_link_trade test_live_link_trade test_desk_walk test_door_walk)
  (libraries
   ounit2
   matchers
@@ -9,6 +9,7 @@
   gamepilot.effects
   gamepilot.multi_console
   gamepilot.live_run
+  gamepilot.run_record
   gamepilot.frlg_readers
   gamepilot.frlg_link_trade
   gamepilot.frlg_checkpoints

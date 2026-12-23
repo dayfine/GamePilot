@@ -8,5 +8,4 @@ val max_slot : int
 (** Highest valid 1-based party slot ([6]). *)
 
 val decls : Run_options.declared list
-(** Declared [--options] keys accepted by [frlg.link_trade]: [pairs], [slots],
-    [receiver_slot], [touch_trade], [close_cycle], and [allow_evolution]. *)
+(** Declared [--options] keys accepted by [frlg.link_trade]. *)

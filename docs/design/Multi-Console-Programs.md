@@ -182,9 +182,9 @@ section 8).
 ### Scope: party trading only
 
 FRLG's Cable Club trades directly from the 6-slot Party (not PC Boxes). For v1, the program trades
-the current party only — no outer PC box-swap loop. Both consoles start at Pokémon Center 2F facing
-the Trade Center receptionist (or already seated inside the Trade Center, configurable by start
-state), with the Switch GBA app room (or mGBA cable link) already paired.
+the current party only — no outer PC box-swap loop. Both consoles start outside a Pokémon
+Center's door and walk up to the 2F Direct Corner attendant (or already face that attendant, with
+`start=desk`), with the Switch GBA app room (or mGBA cable link) already paired.
 
 ### Trade schedules: straight party swap vs cyclic touch-trade
 

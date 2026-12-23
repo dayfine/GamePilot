@@ -7,6 +7,8 @@ module TC = Frlg_readers.Trade_center
 module LT = Frlg_link_trade.Link_trade
 module TP = Frlg_link_trade.Trade_plan
 module Live = Frlg_link_trade.Live_link_trade
+module Console = Frlg_link_trade.Link_trade_console
+module Setup = Frlg_link_trade.Link_trade_setup
 module Multi_console_run = Live_run.Multi_console_run
 module Daemon_process = Live_run.Daemon_process
 
@@ -71,14 +73,14 @@ let runner_steps ~left ~right : int Multi_console_run.runner_steps =
 let timeouts =
   { LT.desk_s = 30.0; offer_s = 30.0; trade_s = 30.0; exit_s = 30.0 }
 
-let run_plan options ~left ~right =
+let run_plan ?report options ~left ~right =
   let plan = unwrap_ok (TP.of_raw_options options) in
   let steps = runner_steps ~left ~right in
   Multi_console_run.with_run ~steps ~dir:(temp_dir ())
     ~slots:[ slot_cfg LT.left_slot; slot_cfg LT.right_slot ]
     (fun ctx ->
       Live.run_on_consoles ~config:fast_config ~timeouts ~lease_interval_s:0.01
-        ~steps ctx plan)
+        ?report ~steps ctx plan)
 
 (* Desk to 2F on both: the left leads and walks out, the right joins. *)
 let test_two_trades_desk_to_upstairs _ =
@@ -109,8 +111,7 @@ let test_cyclic_chain _ =
   assert_that summary.trades_completed (equal_to ~printer:string_of_int 6);
   assert_that (List.rev left.offered) (equal_to [ 2; 3; 4; 5; 6; 2 ])
 
-(* The chain of 2026-12-20: left slots 1 to 6 through the right's slot 1,
-   open: the right keeps the 6th, the left the right's slot 1. *)
+(* Left slots 1 to 6 through the right's slot 1, the cycle left open: the right keeps the 6th, the left the right's slot 1. *)
 let test_open_chain _ =
   let left = Link_sim.make ~role:LT.Left ~evolve:true () in
   let right = Link_sim.make ~role:LT.Right ~evolve:true () in
@@ -129,15 +130,46 @@ let test_open_chain _ =
   assert_that (List.rev left.offered) (equal_to [ 1; 2; 3; 4; 5; 6 ]);
   assert_that (List.rev right.offered) (equal_to [ 1; 1; 1; 1; 1; 1 ])
 
+let refused ?slot_options options =
+  Console.run
+    (Setup.make ?slot_options ~daemon:"no-daemon" ~runs_dir:"no-runs"
+       ~console_ids:[] ~options ())
+
+(* A bad command line ends the run before consoles.json is read. *)
+let test_refused_before_consoles _ =
+  let refuses ?slot_options options why =
+    assert_that (refused ?slot_options options) (equal_to (Error why))
+  in
+  let desk = [ ("stop_at", "desk") ] in
+  refuses
+    [ ("slots", "4,5,6,3"); ("close_cycle", "false") ]
+    "slots requires touch_trade=true (use pairs for straight swaps)";
+  refuses
+    [ ("pairs", "1:1"); ("touch_trade", "true"); ("close_cycle", "false") ]
+    "close_cycle=false requires slots";
+  refuses desk
+    "start=door needs a town for left (--slot-options left:town=TOWN)";
+  refuses desk
+    ~slot_options:[ ("0", [ ("town", "four_island") ]) ]
+    "start=door needs a town for right (--slot-options right:town=TOWN)";
+  refuses desk
+    ~slot_options:[ ("middle", [ ("town", "cerulean") ]) ]
+    "--slot-options middle: no such slot (left, right, 0, 1)";
+  refuses desk
+    ~slot_options:[ ("left", [ ("start", "desk") ]) ]
+    "--slot-options left:start: only town is per console";
+  assert_that
+    (refused (("town", "nowhere") :: desk))
+    (is_error_and_holds (contains_substring "nowhere"))
+
 let sits ?(role = LT.Left) drops =
   let sim = Link_sim.make ~drops ~role ~evolve:false () in
   sim.phase <- Link_sim.Room (Link_sim.door_tile role);
   Link_sim.run sim (fun () ->
       (Live.live_game_steps ~config:fast_config ~role ()).seat_at_table ())
 
-(* The room dropped the first presses as it faded in, and both players stood
-   below the table: whichever one or two presses are lost, both
-   sit. *)
+(* The room drops presses while it fades in: whichever one or two are lost,
+   both players sit. *)
 let test_sits_with_dropped_presses _ =
   List.iter
     (fun role ->
@@ -167,6 +199,113 @@ let test_cancel_for_every_partner_party _ =
           assert_that (cancels ~partner_party slot) (equal_to (Ok ())))
         [ 1; 2; 3; 4; 5; 6 ])
     [ 1; 2; 3; 4; 5; 6 ]
+
+module Report = Frlg_link_trade.Trade_report
+
+let states (sim : Link_sim.t) =
+  match sim.plans with
+  | [] -> []
+  | (plan : Wire.Watch.plan) :: _ ->
+      List.map
+        (fun (e : Wire.Watch.plan_event) -> (e.id, e.state, e.detail))
+        plan.events
+
+let report_of ~trades log =
+  Report.make ~log ~slots:LT.roles
+    (Report.step_ids ~stop_at_desk:false ~save_at_desk:false ~trades)
+
+(* Each console's page: every step of the trades done, and the trades' lines
+   both on the page and in the run's log. *)
+let test_report_shows_trades _ =
+  let left = Link_sim.make ~role:LT.Left ~evolve:false () in
+  let right = Link_sim.make ~role:LT.Right ~evolve:true () in
+  let report = report_of ~trades:1 ignore in
+  let _ = unwrap_ok (run_plan ~report [ ("pairs", "3:1") ] ~left ~right) in
+  let done_ id = (id, Wire.Watch.Done, "") in
+  let pending id = (id, Wire.Watch.Pending, "") in
+  let expected =
+    List.map pending [ "up"; "desk" ]
+    @ List.map done_ [ "link"; "seat"; "trade_1"; "stand_up"; "leave" ]
+    @ List.map pending [ "door"; "save" ]
+  in
+  assert_that (states left) (equal_to expected);
+  assert_that (states right) (equal_to expected);
+  assert_that
+    (List.mem "[left] [Trade] 1: party slot 3" left.logged)
+    (equal_to true);
+  assert_that (List.mem "[right] [Trade] 1: done" right.logged) (equal_to true);
+  assert_that (Report.failure report) (equal_to None)
+
+let test_report_shows_the_failure _ =
+  let sim = Link_sim.make ~role:LT.Right ~evolve:false () in
+  let lines = ref [] in
+  let report = report_of ~trades:1 (fun l -> lines := l :: !lines) in
+  let result =
+    Link_sim.run sim (fun () ->
+        Report.step report ~slot:"right" "seat" (fun () -> Error "timed out"))
+  in
+  assert_that result (equal_to (Error "timed out"));
+  assert_that (Report.failure report) (equal_to (Some ("right", "seat")));
+  assert_that
+    (List.mem ("seat", Wire.Watch.Failed, "timed out") (states sim))
+    (equal_to true);
+  assert_that (List.hd !lines)
+    (equal_to "[right] [Step] seat failed: timed out")
+
+module Record = Frlg_link_trade.Trade_record
+
+let info : Run_record.info =
+  {
+    kind = Program;
+    program = [];
+    from_id = "";
+    to_id = "";
+    backend = "switch";
+    options = [];
+  }
+
+let read path = In_channel.with_open_bin path In_channel.input_all
+
+(* A failed run's row, folder name and "[Run] <folder>: ..." line are what the
+   console gate reads the result from. *)
+let test_record_keeps_the_failure ctxt =
+  let runs_dir = bracket_tmpdir ctxt in
+  let lines = ref [] in
+  let record =
+    unwrap_ok
+      (Record.start ~runs_dir
+         ~log:(fun l -> lines := l :: !lines)
+         info [ "up"; "seat" ])
+  in
+  let sim = Link_sim.make ~role:LT.Right ~evolve:false () in
+  let result =
+    Link_sim.run sim (fun () ->
+        Report.step (Record.report record) ~slot:"right" "seat" (fun () ->
+            Error "timed out"))
+  in
+  let dir = Record.dir record in
+  assert_that (Record.finish record result) (equal_to (Error "timed out"));
+  let line = Printf.sprintf "[Run] %s: FAIL at seat: timed out" dir in
+  assert_that (List.mem line !lines) (equal_to true);
+  assert_that
+    (List.mem line
+       (String.split_on_char '\n' (read (Filename.concat dir "story.log"))))
+    (equal_to true);
+  let row =
+    read (Filename.concat runs_dir "RESULTS.tsv")
+    |> String.split_on_char '\n' |> Fun.flip List.nth 1
+    |> String.split_on_char '\t' |> List.tl
+  in
+  assert_that row
+    (equal_to
+       [
+         Filename.basename dir;
+         "link-trade";
+         "testing";
+         "fail";
+         "seat";
+         "timed out";
+       ])
 
 let test_disallow_evolution_presses_b _ =
   let sim = Link_sim.make ~role:LT.Right ~evolve:true () in
@@ -203,10 +342,14 @@ let () =
            "two_trades_desk_to_upstairs" >:: test_two_trades_desk_to_upstairs;
            "cyclic_chain" >:: test_cyclic_chain;
            "open_chain" >:: test_open_chain;
+           "refused_before_consoles" >:: test_refused_before_consoles;
            "sits_with_dropped_presses" >:: test_sits_with_dropped_presses;
            "never_on_the_chair" >:: test_never_on_the_chair;
+           "report_shows_trades" >:: test_report_shows_trades;
            "cancel_for_every_partner_party"
            >:: test_cancel_for_every_partner_party;
+           "record_keeps_the_failure" >:: test_record_keeps_the_failure;
+           "report_shows_the_failure" >:: test_report_shows_the_failure;
            "disallow_evolution_presses_b" >:: test_disallow_evolution_presses_b;
            "rejects_wrong_slot_names" >:: test_rejects_wrong_slot_names;
          ])

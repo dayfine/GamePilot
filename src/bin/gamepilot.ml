@@ -40,8 +40,11 @@ let run_registered id flags =
   let ( let* ) = Result.bind in
   let* multi_flags, remaining = Run_args.Multi_console_flags.parse flags in
   let* () = check_multi_console id multi_flags in
-  let* dir = Programs_command.plan_dir id in
-  Checkpoint_families.main dir remaining
+  if Multi_console_command.is_multi multi_flags then
+    Multi_console_command.run id multi_flags remaining
+  else
+    let* dir = Programs_command.plan_dir id in
+    Checkpoint_families.main dir remaining
 
 (* gamepilot run: what [args] name, expanding [--console ID] if given into the
    console's backend flags. One plan (--plan) attaches to a running daemon, so

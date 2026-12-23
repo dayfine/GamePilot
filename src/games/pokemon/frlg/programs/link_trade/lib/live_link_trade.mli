@@ -27,9 +27,11 @@ val run_on_consoles :
   ?config:config ->
   ?timeouts:Link_trade.timeouts ->
   ?lease_interval_s:float ->
+  ?report:Trade_report.t ->
   steps:int Live_run.Multi_console_run.runner_steps ->
   Live_run.Multi_console_run.context ->
   Trade_plan.t ->
   (Link_trade.summary, string) result
 (** Checks the context holds slots [left] and [right], then runs {!Link_trade}
-    on them, each with {!Link_input.probes} subscribed. *)
+    on them, each with {!Link_input.probes} subscribed and its steps shown on
+    [report]. *)
