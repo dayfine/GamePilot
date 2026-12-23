@@ -16,7 +16,7 @@ let start_of_place (p : Frlg_places.Place_table.place) =
   { town_map = p.map; stand = p.stand; facing = p.facing }
 
 let place_name town = town ^ "_center_outside"
-let desk_x = 10
+let desk_x = Frlg_overworld.Standard_center.direct_corner_front.x
 let max_column_taps = 6
 
 (* Tiles of the walk on the coded rooms
