@@ -225,6 +225,9 @@ The series is now one entry with one page:
   stream is opened again when the run going changes, or when the hub closed it between runs, and
   the frame's stream with it (the daemon's `info`). The hub and the sidebar list the series as one
   row; a run's own page, when its run ends, goes on to its series' page.
+- **The page moves on to the next series.** A queue's or a sequence's next step is a new series.
+  A series' page that saw its series run moves to the next one on the same port, so it follows a
+  console whose port is fixed (`--watch-port`). A series opened after its end stays.
 - **A finished series' page reads its records.** Once the series has ended no daemon is left to
   send `log` and `plan` events, so a page opened then (or sent there when its last run's page
   ended) read nothing and showed an empty log. It now reads each run's record through the hub

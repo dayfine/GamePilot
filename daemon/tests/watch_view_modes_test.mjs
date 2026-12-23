@@ -229,7 +229,7 @@ function createWatchEnv(opts = {}) {
   const ctx = vm.createContext({
     window: win,
     document: doc,
-    location: { search: "", pathname: "/", origin: "http://127.0.0.1:47901", protocol: "http:", hostname: "127.0.0.1", port: "47901" },
+    location: { search: "", hash: "", pathname: "/", origin: "http://127.0.0.1:47901", protocol: "http:", hostname: "127.0.0.1", port: "47901" },
     URLSearchParams,
     localStorage,
     performance: { now: () => 1000 },
@@ -583,7 +583,7 @@ function createSeriesPage() {
       querySelector: () => ({ content: "" }),
       createElement: (tag) => keepChildren(makeElement(tag)),
     },
-    location: { search: "", pathname: "/series/q-9/" },
+    location: { search: "", hash: "", pathname: "/series/q-9/" },
     URLSearchParams,
     setInterval: () => 0,
     setTimeout: () => 0,
@@ -661,4 +661,67 @@ test("a record without a list shows only its banner", () => {
   assert.equal(page.list.hidden, true);
   assert.deepEqual(page.rows(), []);
   assert.equal(page.banner(), "Step 2 of 4: p|iteration 1 of 1 · Dex: egg");
+});
+
+// A page of the hub with only the sidebar's code, to see where it moves.
+function createSidebarPage(pathname, { search = "", hash = "" } = {}) {
+  const moves = [];
+  const elements = new Map();
+  const byId = (id) => {
+    if (!elements.has(id)) elements.set(id, makeElement(id));
+    return elements.get(id);
+  };
+  const seriesMatch = pathname.match(/^(.*)\/series\/([^/]+)\/$/);
+  const ctx = vm.createContext({
+    $: byId,
+    URLSearchParams,
+    viaSeries: seriesMatch,
+    SERIES_ID: seriesMatch ? decodeURIComponent(seriesMatch[2]) : null,
+    document: { hidden: true, title: "", body: makeElement("body") },
+    window: { matchMedia: () => ({ matches: false, addEventListener() {} }) },
+    localStorage: { getItem: () => null, setItem() {} },
+    location: {
+      pathname, search, hash, origin: "http://hub", protocol: "http:", hostname: "hub", port: "47901",
+      replace: (url) => moves.push(url),
+    },
+    setTimeout() {},
+    layoutFrame() {},
+  });
+  const name = "watch_sidebar.js";
+  vm.runInContext(fs.readFileSync(path.join(pageDir, name), "utf8"), ctx, { filename: name });
+  return {
+    moves,
+    poll(live, series) {
+      Object.assign(ctx, { live, series });
+      vm.runInContext("SERIES_ID ? followConsole(live, series) : checkEnded(live, []);", ctx);
+    },
+  };
+}
+
+const liveRun = (series, port) => ({ run: series + "-run", series, port, backend: "switch" });
+
+test("a series' page moves to the next series on its console", () => {
+  const page = createSidebarPage("/series/egg/", { search: "?token=old&ui=5" });
+  page.poll([liveRun("egg", 47921), liveRun("story", 47911)], [{ series: "egg" }, { series: "story" }]);
+  page.poll([liveRun("story", 47911)], [{ series: "egg" }, { series: "story" }]);   // between runs
+  page.poll([liveRun("story", 47911), liveRun(undefined, 47921)], [{ series: "story" }]);   // bring-up
+  assert.deepEqual(page.moves, []);
+  page.poll([liveRun("story", 47911), liveRun("safari", 47921)], [{ series: "story" }, { series: "safari" }]);
+  assert.deepEqual(page.moves, ["http://hub/series/safari/?ui=5#port=47921"]);
+});
+
+test("a series opened after its end stays", () => {
+  const page = createSidebarPage("/series/egg/");
+  page.poll([liveRun("safari", 47921)], [{ series: "safari" }]);
+  assert.deepEqual(page.moves, []);
+});
+
+test("a run's page hands its port to its series' page, which moves on", () => {
+  const run = createSidebarPage("/runs/egg-run/");
+  run.poll([liveRun("egg", 47921)], []);
+  run.poll([], []);
+  assert.deepEqual(run.moves, ["http://hub/series/egg/#port=47921"]);
+  const series = createSidebarPage("/series/egg/", { hash: "#port=47921" });
+  series.poll([liveRun("safari", 47921)], [{ series: "safari" }]);
+  assert.deepEqual(series.moves, ["http://hub/series/safari/#port=47921"]);
 });

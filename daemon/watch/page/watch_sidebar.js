@@ -23,6 +23,9 @@ let endedShown = false;
 const runPath = (name) => HUB + "runs/" + encodeURIComponent(name) + "/";
 const seriesPath = (id) => HUB + "series/" + encodeURIComponent(id) + "/";
 let mySeries = null;       // the series this run's page belongs to
+// The port of this series' daemons, seen while it ran or given by the run's page
+// that led here (#port=N); null on a series opened after its end.
+let seriesPort = Number(new URLSearchParams(location.hash.slice(1)).get("port")) || null;
 
 function sideDrawer() {
   return PHONE_LAYOUT.matches || document.body.classList.contains("view-wide");
@@ -180,7 +183,10 @@ function checkEnded(live, recent) {
   }
   if (!wasLive && !viaHub) return;
   // A series' run ended: the series' page follows the rest of it.
-  if (viaHub && mySeries) { location.replace(seriesPath(mySeries) + location.search); return; }
+  if (viaHub && mySeries) {
+    location.replace(seriesPath(mySeries) + location.search + "#port=" + runPort);
+    return;
+  }
   if (viaHub) {
     const next = runPort && live.find((r) => r.port === runPort);
     if (next) { location.replace(runPath(next.run) + location.search); return; }
@@ -201,6 +207,22 @@ function checkEnded(live, recent) {
   }
 }
 
+// A series' page after its end: a queue or a program sequence runs its next step
+// as a new series, on the same port when the console's port is fixed. The page
+// moves there, without Stop's token from the URL (each series has its own). A
+// series opened after its end stays.
+function followConsole(live, series) {
+  const mine = live.find((r) => r.series === SERIES_ID);
+  if (mine) seriesPort = mine.port;
+  if (mine || !seriesPort || series.some((s) => s.series === SERIES_ID)) return;
+  const next = live.find((r) => r.series && r.port === seriesPort);
+  if (!next) return;
+  const query = new URLSearchParams(location.search);
+  query.delete("token");
+  const search = query.toString();
+  location.replace(seriesPath(next.series) + (search ? "?" + search : "") + "#port=" + seriesPort);
+}
+
 async function getJson(url) {
   const reply = await fetch(url, {cache: "no-store"});
   if (!reply.ok) throw new Error(url + ": " + reply.status);
@@ -214,13 +236,14 @@ async function pollSide() {
     try {
       [live, recent, series] = await Promise.all([getJson(HUB + "runs.json"),
                                           getJson(HUB + "recent.json").catch(() => []),
-                                          getJson(HUB + "series.json").catch(() => [])]);
+                                          getJson(HUB + "series.json").catch(() => null)]);
       await Promise.all(live.map((r) => getJson(runPath(r.run) + "summary.json")
         .then((s) => summaries.set(r.run, s)).catch(() => {})));
     } catch (e) {
       live = null;
     }
     if (live && !SERIES_ID) checkEnded(live, recent);
+    if (live && series && SERIES_ID) followConsole(live, series);
     renderSide(live, summaries, recent, series);
   }
   setTimeout(pollSide, SIDE_POLL_MS);
