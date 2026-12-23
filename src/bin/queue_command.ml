@@ -24,8 +24,12 @@ let run_dir run_id =
 let state_path run_id = Filename.concat (run_dir run_id) "queue.json"
 let spec_path run_id = Filename.concat (run_dir run_id) "spec.json"
 
+(* Written aside, then renamed: a reader never gets half of it. *)
 let save_state (st : S.t) =
-  Sequence_command.write_json (state_path st.run_id) (S.to_json st)
+  let path = state_path st.run_id in
+  let aside = path ^ ".new" in
+  Sequence_command.write_json aside (S.to_json st);
+  Sys.rename aside path
 
 let load_state run_id =
   let* json = Repo_io.Json_file.read (state_path run_id) in
@@ -127,6 +131,7 @@ let report (st : S.t) ending =
   Runner.exit_code ending
 
 let execute ~base_flags q st =
+  let st = S.run_by ~pid:(Unix.getpid ()) st in
   let* backend = Sequence_command.backend_from_flags base_flags in
   let run_with target =
     let held = Daemon_process.target_claim target in
@@ -165,7 +170,7 @@ let start_file file flags q =
   let* json = Repo_io.Json_file.read file in
   Sequence_command.write_json (spec_path run_id) json;
   let st = S.init ~run_id q in
-  save_state st;
+  save_state (S.run_by ~pid:(Unix.getpid ()) st);
   Printf.printf "[Queue] %s: progress in %s\n%!" run_id (state_path run_id);
   execute ~base_flags q st
 

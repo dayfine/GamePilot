@@ -42,7 +42,8 @@ past a target that runs out of tries.
 - **An entry** is one checkpoint: a registered `program` or a `plan_dir`, the `checkpoint` id (run
   as `--from C --to C`), its `options` (over the queue's own `options`), and `attempts`, the runs
   it gets per round (default 1). `id` names it in the progress file (default: the checkpoint) and
-  is unique in the queue.
+  is unique in the queue. An optional `title` is what a person reads for it ("Shiny
+  Seel"); without one, the `id`.
 - **An item** is an entry, or a round-robin group: `rounds` and its `entries`. Each round gives
   every entry of the group that has not passed its `attempts`, in order; a pass takes it out of
   later rounds. A lone entry is a group of one round.
@@ -73,6 +74,22 @@ rounds done, tries this round and tries in all, and the stop reason. An entry is
 when it passes (with its follow-ups) or spends its budget, so `gamepilot queue resume RUN_ID`
 starts at the same entry, round and try count. `gamepilot queue status RUN_ID` prints it.
 
+`queue.json` also keeps `pid`, the process running the queue. It is written aside and renamed, so a
+reader never gets half a file.
+
+### Whether a queue runs
+
+A killed process leaves `stopped: null` behind, so a reader (`queue_progress`) decides in this
+order:
+
+1. Every entry passed or spent: finished.
+2. `stopped` is set: stopped, with that reason.
+3. Its run id holds a console's claim, or `pid` is a live process that started before
+   `queue.json` was last written (a later one only got a dead producer's number): running. The
+   entry running now is the one whose status is `following N`, else the first `pending` one in the
+   runner's order (the first unfinished item; in a round-robin group, the fewest `rounds_done`).
+4. Otherwise: not running.
+
 ## The watch page
 
 Each run goes under `Series_watch.with_sequence`, as a sequence step: the hub shows the queue id and
@@ -81,7 +98,8 @@ title, the run's number in the queue and its program, as for a sequence.
 ## Layers
 
 - `src/program_sequence/lib` (pure): `queue_format` (the file), `queue_state` (progress, the next
-  action, an outcome applied, JSON), `queue_runner` (the loop over a `game_steps` record: run a
+  action, an outcome applied, JSON), `queue_progress` (each entry and the queue as a
+  person follows them), `queue_runner` (the loop over a `game_steps` record: run a
   step, save progress, stop asked). Tests drive it with a fake runner.
 - `src/core/live_run`: `Series_watch.with_endings` collects the endings of the runs inside a call,
   so the runner reads why a run failed without parsing logs.
