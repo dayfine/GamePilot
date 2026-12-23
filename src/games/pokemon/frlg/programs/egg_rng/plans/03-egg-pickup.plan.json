@@ -50,8 +50,7 @@
         "kind": "game_action",
         "action": "fly",
         "args": {
-          "town": "FourIsland",
-          "slot": 3
+          "town": "FourIsland"
         },
         "declared_after": {
           "place": "four_island_center_outside"
