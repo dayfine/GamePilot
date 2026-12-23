@@ -21,31 +21,6 @@ let leave_party species entries =
   in
   go entries
 
-let deposited (d : D.deposit) (slot : Frlg_actions.Living_dex_plan.slot) :
-    E.entry =
-  {
-    box = slot.box;
-    walked = slot.box - 1;
-    slot = slot.pos;
-    position = slot.pos;
-    species = Some d.species;
-    shiny = d.shiny;
-  }
-
-let elsewhere (slot : Frlg_actions.Living_dex_plan.slot) (e : E.entry) =
-  not (e.box = slot.box && e.position = slot.pos)
-
-let place names entries (d : D.deposit) =
-  match T.choice names d.species d.target with
-  | Error cause -> Error (d.species ^ ": " ^ cause.detail)
-  | Ok { slot; _ } ->
-      let others = List.filter (elsewhere slot) entries in
-      let others = if d.caught then others else leave_party d.species others in
-      Ok (others @ [ deposited d slot ])
-
-let apply_deposits names deposits entries =
-  fold_ok (place names) entries deposits
-
 let in_party species (e : E.entry) = e.box < 0 && e.species = Some species
 
 (* The party rows numbered again from 0, in order. *)
@@ -63,6 +38,36 @@ let party_row species shiny : E.entry =
     species = Some species;
     shiny;
   }
+
+let deposited (d : D.deposit) ~shiny (slot : Frlg_actions.Living_dex_plan.slot)
+    : E.entry =
+  {
+    box = slot.box;
+    walked = slot.box - 1;
+    slot = slot.pos;
+    position = slot.pos;
+    species = Some d.species;
+    shiny;
+  }
+
+let elsewhere (slot : Frlg_actions.Living_dex_plan.slot) (e : E.entry) =
+  not (e.box = slot.box && e.position = slot.pos)
+
+(* The entries once the member stored left the party, and its shininess: a
+   catch has no party row, any other is shiny as its row says. *)
+let stored (d : D.deposit) entries =
+  if d.caught then (entries, d.shiny)
+  else
+    let row = List.find_opt (in_party d.species) entries in
+    ( renumber (leave_party d.species entries),
+      Option.bind row (fun (e : E.entry) -> e.shiny) )
+
+let deposit names (entries, borrowed) (d : D.deposit) =
+  match T.choice names d.species d.target with
+  | Error cause -> Error (d.species ^ ": " ^ cause.detail)
+  | Ok { slot; _ } ->
+      let others, shiny = stored d (List.filter (elsewhere slot) entries) in
+      Ok (others @ [ deposited d ~shiny slot ], borrowed)
 
 (* The first party member of the species goes to the Day Care: a shiny one is
    borrowed there. *)
@@ -122,7 +127,6 @@ let withdraw (entries, borrowed) (w : D.withdrawal) =
   let others = List.filter (fun o -> o != e) entries in
   Ok (renumber (others @ [ party_row w.species e.shiny ]), borrowed)
 
-let apply_withdrawals withdrawals acc = fold_ok withdraw acc withdrawals
 let leave_all acc species = fold_ok leave acc species
 
 (* The party rows' indexes [a] and [b] (from 0) traded. *)
@@ -155,13 +159,19 @@ let swap (entries, borrowed) = function
       let* es = swap_rows entries i (slot - 1) in
       Ok (es, borrowed)
 
-let apply_move acc = function
-  | D.Leaves species -> leave_all acc species
-  | D.Takes species -> Ok (take acc species)
-  | D.Swaps (a, b) -> swap acc (`Slots (a, b))
-  | D.Swaps_to (species, slot) -> swap acc (`Species (species, slot))
+let apply_move acc (move : Frlg_checkpoints.Party_moves.t) =
+  match move with
+  | Leaves species -> leave_all acc species
+  | Takes species -> Ok (take acc species)
+  | Swaps (a, b) -> swap acc (`Slots (a, b))
+  | Swaps_to (species, slot) -> swap acc (`Species (species, slot))
 
-let apply_party_moves moves acc = fold_ok apply_move acc moves
+let apply_change names acc = function
+  | D.Withdrawn w -> withdraw acc w
+  | D.Deposited d -> deposit names acc d
+  | D.Moved m -> apply_move acc m
+
+let apply names changes acc = fold_ok (apply_change names) acc changes
 
 let keep ?cache_dir save ~from entries =
   let* () = Census_cache.store ?dir:cache_dir save (L.to_census_json entries) in
@@ -169,48 +179,43 @@ let keep ?cache_dir save ~from entries =
     ?dir:(Dex_folder.of_census_dir cache_dir)
     save ~from entries
 
-let names_of deposits =
-  String.concat ", " (List.map (fun (d : D.deposit) -> d.species) deposits)
+let kept_line changes =
+  let count p = List.length (List.filter p changes) in
+  let stored = D.(function Deposited d -> Some d.species | _ -> None) in
+  let stored = List.filter_map stored changes in
+  Printf.sprintf
+    "kept census updated with %d withdrawal(s), %d deposit(s) and %d party \
+     move(s)%s"
+    (count (function D.Withdrawn _ -> true | _ -> false))
+    (List.length stored)
+    (count (function D.Moved _ -> true | _ -> false))
+    (if stored = [] then "" else ": " ^ String.concat ", " stored)
 
-let store_changes ?cache_dir save ~id file (changes : D.changes) moves =
+let store_changes ?cache_dir save ~id file changes =
   let* entries = Census_cache.load file in
   let names = Frlg_actions.Text_data.species_names () in
   let dir = Dex_folder.of_census_dir cache_dir in
   let* borrowed = B.load ?dir save in
-  let* entries, after =
-    apply_withdrawals changes.withdrawals (entries, borrowed)
-  in
-  let* entries = apply_deposits names changes.deposits entries in
-  let* entries, after = apply_party_moves moves (entries, after) in
+  let* entries, after = apply names changes (entries, borrowed) in
   let* () = if after = borrowed then Ok () else B.store ?dir save after in
   let* () = keep ?cache_dir save ~from:("pass of " ^ id) entries in
-  Ok
-    (Printf.sprintf
-       "kept census updated with %d withdrawal(s), %d deposit(s) and %d party \
-        move(s)%s"
-       (List.length changes.withdrawals)
-       (List.length changes.deposits)
-       (List.length moves)
-       (if changes.deposits = [] then "" else ": " ^ names_of changes.deposits))
+  Ok (kept_line changes)
 
 let whole ~partial =
   if partial then Error "the run covered part of its events" else Ok ()
 
 let known_changes ~partial ~options plan =
   let* () = whole ~partial in
-  let* changes = D.of_plan ~options plan in
-  let* moves = D.party_moves ~options plan in
-  Ok (changes, moves)
+  D.of_plan ~options plan
 
 let update ?cache_dir save ~id ~partial ~options plan =
-  let* changes, moves = known_changes ~partial ~options plan in
+  let* changes = known_changes ~partial ~options plan in
   let* file =
     Option.to_result ~none:"no kept census since the save's last pass"
       (Census_cache.fresh ?dir:cache_dir save)
   in
-  if changes = D.none && moves = [] then
-    Ok "no box changed: the kept census stays"
-  else store_changes ?cache_dir save ~id file changes moves
+  if changes = [] then Ok "no box changed: the kept census stays"
+  else store_changes ?cache_dir save ~id file changes
 
 let report what = Result.iter_error (fun e -> say (what ^ ": " ^ e))
 
@@ -236,15 +241,15 @@ let console_save (setup : Live_checkpoint.setup) =
   | Daemon_process.Switch _, Some id -> Some (Census_cache.Console id)
   | _ -> None
 
-(* A repeating checkpoint's rounds: each pass of the plan keeps every box only
-   when its plan is known to change none. *)
+(* A repeating checkpoint's rounds: each pass of the plan keeps every box and
+   the party only when its plan is known to move no one. *)
 let rounds_keep_boxes ~partial ~options plan =
-  let* () = whole ~partial in
-  let* changes = D.of_plan ~options plan in
-  if changes = D.none then Ok ()
+  let* changes = known_changes ~partial ~options plan in
+  if changes = [] then Ok ()
   else
     Error
-      "each round changes the boxes, a number of times the plan does not count"
+      "each round changes the boxes or the party, a number of times the plan \
+       does not count"
 
 let after_rounds ?cache_dir save ~partial ~options plan =
   match rounds_keep_boxes ~partial ~options plan with

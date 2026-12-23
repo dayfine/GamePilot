@@ -86,7 +86,7 @@ let suite =
          >:: fun _ ->
            check
              [
-               action "l" "lift_floor" {|{"floor": "4F"}|};
+               action "l" "lift_floor" {|{"from": "1F", "to": "4F"}|};
                action "r" "safari_retire" "{}";
                action "e" "daycare_decline_egg" "{}";
              ]

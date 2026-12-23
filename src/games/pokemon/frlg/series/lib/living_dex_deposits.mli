@@ -30,18 +30,18 @@ val place :
 val apply :
   ?trades:(string * string) list ->
   Frlg_text.Species_names.t ->
-  Frlg_checkpoints.Box_deposits.deposit list ->
+  Frlg_checkpoints.Box_deposits.change list ->
   Living_dex_file.t ->
-  Living_dex_file.t * string list
-(** The file with each deposit, in order, filled in its slot ({!fill}), and the
-    reasons of those whose slot is not known. *)
+  Living_dex_borrowed.t ->
+  Living_dex_lending.t
+(** The file and the borrowed shinies after each change, in order, a deposit
+    filled in its slot ({!fill}), and the reasons of what is not known. *)
 
 val record :
   ?dir:string ->
   Census_cache.save ->
   id:string ->
-  Frlg_checkpoints.Box_deposits.changes ->
-  moves:Frlg_checkpoints.Box_deposits.party_move list ->
+  Frlg_checkpoints.Box_deposits.change list ->
   (string, string) result
 (** Records a pass of checkpoint [id] in the save's living dex file, in [dir]
     (default [<config>/dex]), and gives back its borrowed shinies put back: [Ok]
@@ -51,10 +51,7 @@ val after_pass :
   ?dir:string ->
   Census_cache.save ->
   id:string ->
-  ( Frlg_checkpoints.Box_deposits.changes
-    * Frlg_checkpoints.Box_deposits.party_move list,
-    string )
-  result ->
+  (Frlg_checkpoints.Box_deposits.change list, string) result ->
   unit
-(** {!record} of a pass's box changes when the plan says them; else, or when
+(** {!record} of a pass's changes when the plan says them; else, or when
     recording fails, the file is marked stale. Logs which. *)
