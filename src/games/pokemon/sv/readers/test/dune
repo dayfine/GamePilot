@@ -849,4 +849,13 @@
 (test
  (name test_walkable_ground)
  (modules test_walkable_ground)
- (libraries sv_readers switch wire effects ounit2 matchers))
+ (deps
+  (glob_files fixtures/walkable-ground.probes.jsonl))
+ (libraries
+  sv_readers
+  switch
+  wire
+  effects
+  image_probe_fixtures
+  ounit2
+  matchers))

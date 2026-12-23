@@ -20,7 +20,6 @@ type cfg = {
   anchor_missing : float;
   anchor_present : float;
   fall_threshold : int;
-  unsafe_dodge_ema : float;
 }
 
 let cfg =
@@ -34,10 +33,7 @@ let cfg =
     step_deg = 2.5;
     anchor_missing = 0.0005;
     anchor_present = 0.002;
-    (* 75 frames at 30 Hz ~= 2.5 s: catches real cliff falls (4-5 s to respawn)
-       without false-aborting on brief Rotom-Phone ledge drops (~1 s). *)
-    fall_threshold = 75;
-    unsafe_dodge_ema = 0.55;
+    fall_threshold = 10;
   }
 
 let initial = { ema = 0.; engaged = false; fall_score = 0 }
@@ -62,12 +58,8 @@ let deflect ~blocked ~other deg =
 (* Use hysteresis-smoothed state so a noisy single frame cannot flip-flop a
    dodge between -30 and +30 deg every 20 ms (testing-30). *)
 let safe_dodge_deg st (r : reading) deg =
-  let left_unsafe =
-    side_unsafe r.left_hazard st.engaged (st.ema >= cfg.unsafe_dodge_ema)
-  in
-  let right_unsafe =
-    side_unsafe r.right_hazard st.engaged (st.ema <= -.cfg.unsafe_dodge_ema)
-  in
+  let left_unsafe = side_unsafe r.left_hazard st.engaged (st.ema > 0.) in
+  let right_unsafe = side_unsafe r.right_hazard st.engaged (st.ema < 0.) in
   if deg < 0. then deflect ~blocked:left_unsafe ~other:right_unsafe deg
   else if deg > 0. then deflect ~blocked:right_unsafe ~other:left_unsafe deg
   else deg

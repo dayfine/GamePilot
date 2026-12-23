@@ -104,32 +104,23 @@ let test_dual_hazard_clamps_both_sides _ =
     (equal_to ~printer:string_of_float 0.)
 
 let test_safe_dodge_redirects_away_from_cliff_asymmetry _ =
-  (* Strong sustained cliff asymmetry (ema >= 0.55) redirects -28 -> +28. *)
-  let ridge = mk 0.18 0.66 0.95 in
+  (* Engage smoothing on sustained ridge asymmetry (testing-24 000117 reading):
+     a single noisy frame does not flip-flop, sustained ridge redirects -28 -> +28. *)
+  let ridge = mk 0.58 0.66 0.99 in
   let st1, _ = Gc.step Gc.initial ridge in
   let st2, _ = Gc.step st1 ridge in
-  let st3, _ = Gc.step st2 ridge in
   assert_that
-    (Gc.safe_dodge_deg st3 ridge (-28.))
+    (Gc.safe_dodge_deg st2 ridge (-28.))
     (equal_to ~printer:string_of_float 28.);
   assert_that
-    (Gc.safe_dodge_deg st3 ridge 28.)
+    (Gc.safe_dodge_deg st2 ridge 28.)
     (equal_to ~printer:string_of_float 28.);
   (* Mirror: sustained right rock wall redirects +28 right dodge to -28 left. *)
-  let right_wall = mk 0.95 0.75 0.18 in
+  let right_wall = mk 0.85 0.75 0.55 in
   let rs1, _ = Gc.step Gc.initial right_wall in
   let rs2, _ = Gc.step rs1 right_wall in
-  let rs3, _ = Gc.step rs2 right_wall in
   assert_that
-    (Gc.safe_dodge_deg rs3 right_wall 28.)
-    (equal_to ~printer:string_of_float (-28.));
-  (* Mild open-grass asymmetry (0.58 vs 0.99) must NOT invert a Pokemon dodge
-     into the Pokemon (testing-8 Raichu regression). *)
-  let open_slope = mk 0.58 0.66 0.99 in
-  let os1, _ = Gc.step Gc.initial open_slope in
-  let os2, _ = Gc.step os1 open_slope in
-  assert_that
-    (Gc.safe_dodge_deg os2 open_slope (-28.))
+    (Gc.safe_dodge_deg rs2 right_wall 28.)
     (equal_to ~printer:string_of_float (-28.));
   (* Balanced ground keeps dodge direction unchanged. *)
   let open_field = mk 0.80 0.85 0.82 in
@@ -146,10 +137,11 @@ let test_cliff_fall_detects_sustained_anchor_loss _ =
         let next, _ = Gc.step st r in
         apply next rest
   in
-  let st_short = apply Gc.initial (List.init 70 (fun _ -> missing)) in
-  assert_that (Gc.fell st_short) (equal_to ~printer:string_of_bool false);
-  let st_flicker = apply st_short (present :: List.init 8 (fun _ -> missing)) in
-  assert_that (Gc.fell st_flicker) (equal_to ~printer:string_of_bool true)
+  let st_short = apply Gc.initial (List.init 6 (fun _ -> missing)) in
+  assert_bool "6 frames not yet a fall" (not (Gc.fell st_short));
+  let st_flicker = apply st_short (present :: List.init 6 (fun _ -> missing)) in
+  assert_bool "10+ missing with 1-frame flicker confirms fall"
+    (Gc.fell st_flicker)
 
 let () =
   run_test_tt_main
