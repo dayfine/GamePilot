@@ -180,6 +180,7 @@
   matchers
   gamepilot.wire
   gamepilot.sv_rules
+  gamepilot.sv_readers
   gamepilot.sv_actions
   gamepilot.sv_walk
   gamepilot.engine_run)
@@ -334,3 +335,14 @@
  (name test_keyframe_reaim)
  (modules test_keyframe_reaim)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
+
+(test
+ (name test_live_meadow_race)
+ (modules test_live_meadow_race)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_walk))

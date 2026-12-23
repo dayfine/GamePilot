@@ -44,6 +44,14 @@ val last :
 (** The last [hold_ms] of the moves: those before dropped, the one the cut falls
     in shortened to its rest. *)
 
+val no_talk :
+  failed:(string -> string -> Engine_run.Failure.cause) ->
+  (unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result) ->
+  unit ->
+  (Map_walk.interrupt, Engine_run.Failure.cause) result
+(** A [check_interrupt] for moves that meet no talk: one it finds fails them,
+    [unexpected_dialog]. *)
+
 val play :
   ?no_dialog:bool ->
   game_steps ->
