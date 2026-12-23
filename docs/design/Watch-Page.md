@@ -219,11 +219,15 @@ The series is now one entry with one page:
 - **The page stays while the daemons change.** On `/series/ID/` the Run card is the record,
   polled every 2 s: program, range, mode, the current checkpoint (3 of 25), total time, and a chip
   per checkpoint with its state, its time, and its runs and retries when there was more than one
-  (each run's result on hover). A finished checkpoint shows its events from the page's memory, or
+  (each run's result on hover). A queue's run also lists the whole queue there (`Queue-Runner.md`,
+  "The watch page"). A finished checkpoint shows its events from the page's memory, or
   opens its last run's record. The Plan card is the current checkpoint's, as before. The event
   stream is opened again when the run going changes, or when the hub closed it between runs, and
   the frame's stream with it (the daemon's `info`). The hub and the sidebar list the series as one
   row; a run's own page, when its run ends, goes on to its series' page.
+- **The page moves on to the next series.** A queue's or a sequence's next step is a new series.
+  A series' page that saw its series run moves to the next one on the same port, so it follows a
+  console whose port is fixed (`--watch-port`). A series opened after its end stays.
 - **A finished series' page reads its records.** Once the series has ended no daemon is left to
   send `log` and `plan` events, so a page opened then (or sent there when its last run's page
   ended) read nothing and showed an empty log. It now reads each run's record through the hub
