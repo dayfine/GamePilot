@@ -24,6 +24,9 @@ type t = {
   queue_id : string;  (** The file's id. *)
   entries : entry_state list;  (** In file order. *)
   stopped : string option;  (** Why the last run stopped, if it did. *)
+  pid : int option;
+      (** The process running the queue, or the last one that did: how a reader
+          tells a killed queue from a running one. *)
 }
 (** The progress file. *)
 
@@ -43,6 +46,9 @@ type outcome =
 
 val init : run_id:string -> Queue_format.t -> t
 (** Every entry pending, no tries. *)
+
+val run_by : pid:int -> t -> t
+(** The progress as process [pid] saves it. *)
 
 val next : Queue_format.t -> t -> action
 (** The next run: a follow-up still owed, else in the first group not done the

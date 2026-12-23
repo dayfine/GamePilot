@@ -1,5 +1,6 @@
 (tests
  (names test_program_sequence test_program_queue)
+ (modules test_program_sequence test_program_queue)
  (deps
   ../../games/pokemon/plza/sequences/language-sweep.sequence.json
   ../../games/pokemon/frlg/queues/dex-example.queue.json)
@@ -9,3 +10,10 @@
   gamepilot.run_options
   gamepilot.program_registry
   gamepilot.program_sequence))
+
+(test
+ (name test_queue_progress)
+ (modules test_queue_progress)
+ (libraries ounit2 matchers gamepilot.program_sequence yojson)
+ (preprocess
+  (pps ppx_deriving.show)))

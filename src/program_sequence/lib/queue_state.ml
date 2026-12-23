@@ -19,6 +19,7 @@ type t = {
   queue_id : string;
   entries : entry_state list;
   stopped : string option;
+  pid : int option;
 }
 
 type action = Try of Q.entry | Follow_up of Q.entry * int | Finished
@@ -39,6 +40,7 @@ let init ~run_id (q : Q.t) =
     queue_id = q.id;
     entries = List.map fresh (Q.entries q);
     stopped = None;
+    pid = None;
   }
 
 let state_of t (e : Q.entry) =
@@ -145,6 +147,7 @@ let classify ~miss_reasons ~exit ~endings =
     | last :: _ -> Hard (Printf.sprintf "exit %d: %s" exit last)
     | [] -> Hard (Printf.sprintf "exit %d" exit)
 
+let run_by ~pid t = { t with pid = Some pid }
 let resumed t = { t with stopped = None }
 
 let status_text = function
@@ -185,14 +188,17 @@ let entry_json s =
       ("tries", `Int s.tries);
     ]
 
+let pid_json t = Option.fold ~none:[] ~some:(fun p -> [ ("pid", `Int p) ]) t.pid
+
 let to_json t =
   `Assoc
-    [
-      ("run_id", `String t.run_id);
-      ("queue_id", `String t.queue_id);
-      ("entries", `List (List.map entry_json t.entries));
-      ("stopped", Option.fold ~none:`Null ~some:(fun r -> `String r) t.stopped);
-    ]
+    ([
+       ("run_id", `String t.run_id);
+       ("queue_id", `String t.queue_id);
+       ("entries", `List (List.map entry_json t.entries));
+       ("stopped", Option.fold ~none:`Null ~some:(fun r -> `String r) t.stopped);
+     ]
+    @ pid_json t)
 
 let entry_of ~where obj =
   let* id = F.string ~where "id" obj in
@@ -208,11 +214,17 @@ let stopped_of ~where obj =
   | None | Some `Null -> Ok None
   | Some _ -> F.string_opt ~where "stopped" obj
 
+let pid_of ~where obj =
+  match F.find "pid" obj with
+  | None | Some `Null -> Ok None
+  | Some _ -> Result.map Option.some (F.int ~where "pid" obj)
+
 let of_json json =
   let where = "queue.json: " in
   let* obj = F.as_object where json in
   let* run_id = F.string ~where "run_id" obj in
   let* queue_id = F.string ~where "queue_id" obj in
   let* entries = F.records ~where "entries" obj entry_of in
+  let* pid = pid_of ~where obj in
   let+ stopped = stopped_of ~where obj in
-  { run_id; queue_id; entries; stopped }
+  { run_id; queue_id; entries; stopped; pid }

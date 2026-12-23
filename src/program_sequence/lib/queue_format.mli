@@ -17,6 +17,7 @@ type step = {
 
 type entry = {
   id : string;  (** Unique in the queue (default: the checkpoint). *)
+  title : string option;  (** What a person reads for it (default: the id). *)
   step : step;  (** What each attempt runs. *)
   attempts : int;  (** Runs per round (at least 1). *)
   on_pass : step list;  (** Run once, in order, after a pass. *)
