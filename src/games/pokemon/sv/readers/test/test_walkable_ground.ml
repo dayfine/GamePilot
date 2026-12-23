@@ -26,7 +26,7 @@ let frame probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 
 let test_probes_count_and_symmetry _ =
   let ps = Wg.probes ~picture:native in
-  assert_that (List.length ps) (equal_to ~printer:string_of_int 7);
+  assert_that (List.length ps) (equal_to ~printer:string_of_int 10);
   let area_of id =
     match List.find_opt (fun (p : Wire.probe_spec) -> p.id = id) ps with
     | Some p -> p.box.w *. p.box.h
@@ -139,6 +139,30 @@ let test_smooth_floor_keeps_full_walkability _ =
   assert_that r.left_hazard (equal_to ~printer:string_of_bool false);
   assert_that r.right_hazard (equal_to ~printer:string_of_bool false)
 
+let test_disconnected_distant_island_excluded _ =
+  (* Left side has a smooth island cut off from the player's feet by a rough
+     cliff seam at x=12..16; BFS from feet must exclude the left island and
+     flag left_hazard = true. *)
+  let gray =
+    make_gray 40 20 (fun x y ->
+        if x >= 11 && x <= 15 then if (x + y) mod 2 = 0 then 210 else 90
+        else 140)
+  in
+  let m =
+    frame
+      [
+        ("sv.walkable_ground.left_hi", Wire.Find { blobs = [ blob 500. 129. ] });
+        ("sv.walkable_ground.centre", Wire.Find { blobs = [ blob 400. 350. ] });
+        ("sv.walkable_ground.right_hi", Wire.Find { blobs = [ blob 500. 129. ] });
+        gray;
+      ]
+  in
+  let r = Wg.read m in
+  assert_that (r.left < 0.05) (equal_to ~printer:string_of_bool true);
+  assert_that (r.right > 0.7) (equal_to ~printer:string_of_bool true);
+  assert_that r.left_hazard (equal_to ~printer:string_of_bool true);
+  assert_that r.right_hazard (equal_to ~printer:string_of_bool false)
+
 let () =
   run_test_tt_main
     ("sv walkable_ground"
@@ -157,4 +181,6 @@ let () =
            >:: test_rough_right_rock_discounts_walkable_and_flags_hazard;
            "smooth floor keeps full walkability"
            >:: test_smooth_floor_keeps_full_walkability;
+           "disconnected distant island excluded"
+           >:: test_disconnected_distant_island_excluded;
          ])
