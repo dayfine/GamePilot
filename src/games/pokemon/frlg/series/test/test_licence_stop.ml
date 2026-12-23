@@ -60,15 +60,14 @@ let ride_ended = lazy (run ~error_at_ms ride)
 let reset_ended = lazy (run ~error_at_ms:0 return_to_save)
 let int = equal_to ~printer:string_of_int
 
-let outcome_text = function
-  | Run.Passed _ -> "passed"
-  | Run.Failed { reason; repeats; _ } ->
-      Printf.sprintf "%s (repeats: %b)" reason repeats
-
 let is_licence_stop =
-  field outcome_text
-    (equal_to ~printer:Fun.id
-       (Switch.Licence_in_use.message ^ " (repeats: true)"))
+  matching ~msg:"a failed run"
+    (function
+      | Run.Failed { reason; repeats; _ } -> Some (reason, repeats)
+      | Run.Passed _ -> None)
+    (pair
+       (equal_to ~printer:Fun.id Switch.Licence_in_use.message)
+       (equal_to ~printer:string_of_bool true))
 
 let test_ride_error _ =
   assert_that (Lazy.force ride_ended).outcome is_licence_stop

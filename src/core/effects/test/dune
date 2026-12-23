@@ -11,4 +11,6 @@
 (test
  (name test_stop_when)
  (modules test_stop_when)
- (libraries ounit2 matchers gamepilot.wire gamepilot.effects))
+ (libraries ounit2 matchers gamepilot.wire gamepilot.effects)
+ (preprocess
+  (pps ppx_test_matcher)))
