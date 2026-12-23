@@ -76,7 +76,9 @@ let judged_from_the_turned_stick _ =
 let at_the_frame's_edge_is_run_past _ =
   let frames = [ (0., [ mark_at 1912. ]); (16., [ mark_at 1912. ]) ] in
   let t = after frames in
-  assert_bool "not fleeing" (not (Escape.fleeing t ~t_ms:16.));
+  assert_that
+    (Escape.fleeing t ~t_ms:16.)
+    (equal_to ~printer:string_of_bool false);
   assert_that (rounded (turn t ~t_ms:16.)) (deg 0.)
 
 (* A mark >= 18 deg off that is diverging outward between frames is already
@@ -85,7 +87,9 @@ let diverging_side_mark_is_run_past _ =
   let x1 = 960. -. (1400. *. tan (19. *. Float.pi /. 180.)) in
   let x2 = 960. -. (1400. *. tan (22. *. Float.pi /. 180.)) in
   let t = after [ (0., [ mark_at x1 ]); (16., [ mark_at x2 ]) ] in
-  assert_bool "not fleeing" (not (Escape.fleeing t ~t_ms:16.));
+  assert_that
+    (Escape.fleeing t ~t_ms:16.)
+    (equal_to ~printer:string_of_bool false);
   assert_that (rounded (turn t ~t_ms:16.)) (deg 0.)
 
 (* A walk already turned 40 left of a mark 30 right of the view: the mark is 70
@@ -94,7 +98,9 @@ let well_to_the_side_is_run_past _ =
   let x = 960. +. (1400. *. tan (30. *. Float.pi /. 180.)) in
   let frames = [ (0., [ mark_at x ]); (16., [ mark_at x ]) ] in
   let t = after ~held:(-40.) frames in
-  assert_bool "not fleeing" (not (Escape.fleeing t ~t_ms:16.));
+  assert_that
+    (Escape.fleeing t ~t_ms:16.)
+    (equal_to ~printer:string_of_bool false);
   assert_that (turn t ~t_ms:16. ~held:(-40.) ~want:(-50.)) (deg (-50.));
   assert_that (turn t ~t_ms:16. ~held:(-40.) ~want:0.) (deg (-40.))
 

@@ -262,8 +262,9 @@ let keeps_away_from_a_question_mark _ =
   (match batches with
   | first :: away :: _ ->
       assert_that first.ms (equal_to ~printer:string_of_int 8000);
-      assert_bool "gentle left sidestep"
-        (away.stick_x < -0.2 && away.stick_x > -0.45);
+      assert_that
+        (away.stick_x < -0.2 && away.stick_x > -0.45)
+        (equal_to ~printer:string_of_bool true);
       assert_bool "at the first frame of the mark" (away.at <= 1000.);
       assert_bool "the rest sent turned" (away.ms >= 6000)
   | _ -> assert_failure "no turn");
@@ -275,16 +276,18 @@ let keeps_away_from_a_question_mark _ =
 let ignores_side_and_airborne_question_marks _ =
   let side t = if t >= 1000. && t <= 1300. then [ question_at 40. ] else [] in
   let steps_s, sent_s, _ = fake ~curious:side ~seen:(fun _ -> []) () in
-  assert_bool "side played"
-    (Result.is_ok (Dodge_sticks.play steps_s [ forward 4000 ]));
+  assert_that
+    (Result.is_ok (Dodge_sticks.play steps_s [ forward 4000 ]))
+    (equal_to ~printer:string_of_bool true);
   assert_that (List.length (sent_s ())) (equal_to ~printer:string_of_int 1);
   let flying t =
     if t >= 1000. && t <= 1300. then [ { (question_at 1050.) with y = 90. } ]
     else []
   in
   let steps_f, sent_f, _ = fake ~curious:flying ~seen:(fun _ -> []) () in
-  assert_bool "flying played"
-    (Result.is_ok (Dodge_sticks.play steps_f [ forward 4000 ]));
+  assert_that
+    (Result.is_ok (Dodge_sticks.play steps_f [ forward 4000 ]))
+    (equal_to ~printer:string_of_bool true);
   assert_that (List.length (sent_f ())) (equal_to ~printer:string_of_int 1)
 
 (* A Pokémon whose feet show at this pixel: beside the player, a little ahead
