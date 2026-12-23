@@ -572,40 +572,66 @@ function updateRunCard(entry, run) {
   syncRunLogs(entry, run.logs);
 }
 
-async function loadRuns() {
+// Puts exactly these elements in [el], in order, leaving those already in place.
+function placeInOrder(el, nodes) {
+  for (const child of Array.from(el.children)) {
+    if (!nodes.includes(child)) child.remove();
+  }
+  nodes.forEach((node, i) => {
+    if (el.children[i] !== node) el.insertBefore(node, el.children[i] || null);
+  });
+}
+
+function updateRunCards(runs) {
+  const ids = new Set(runs.map((run) => run.id));
+  for (const [id, entry] of runCards) {
+    if (ids.has(id)) continue;
+    entry.card.remove();
+    runCards.delete(id);
+  }
+  for (const run of runs) {
+    const entry = runCards.get(run.id);
+    if (entry) updateRunCard(entry, run);
+    else runCards.set(run.id, createRunCard(run));
+  }
+}
+
+async function fetchRuns() {
   const r = await fetch('/api/runs');
   const j = await r.json();
-  const runs = j.runs || [];
-  document.getElementById('runCount').textContent = runs.length + ' run(s)';
+  return j.runs || [];
+}
+
+const folderName = (path) => String(path || '').split(/[\\/]/).pop();
+
+// Whether #runsList holds cards, not a note.
+let runsListed = false;
+
+// Running queues, each with the card of the run it runs now, then the other
+// runs, then the queues that ended.
+async function loadRuns() {
+  const [runs, found] = await Promise.all([fetchRuns(), fetchQueues()]);
+  updateRunCards(runs);
+  const queues = updateQueueCards(found);
+  const ofQueue = new Set();
+  for (const q of queues.running) {
+    const run = q.runFolder && runs.find((x) => folderName(x.run_folder) === q.runFolder);
+    if (run) ofQueue.add(run.id);
+    placeInOrder(q.runSlot, run ? [runCards.get(run.id).card] : []);
+  }
+  const others = runs.filter((run) => !ofQueue.has(run.id));
+  document.getElementById('runCount').textContent =
+    (queues.running.length ? queues.running.length + ' queue(s) running · ' : '') + runs.length + ' run(s)';
+  const cards = [
+    ...queues.running.map((q) => q.card),
+    ...others.map((run) => runCards.get(run.id).card),
+    ...queues.ended,
+  ];
   const el = document.getElementById('runsList');
-  if (!runs.length) {
-    runCards.clear();
-    el.innerHTML = '<div class="muted">No runs launched yet.</div>';
-    return;
-  }
-  if (!runCards.size) {
-    el.innerHTML = '';
-  }
-  const activeIds = new Set(runs.map((run) => run.id));
-  for (const [id, entry] of runCards) {
-    if (!activeIds.has(id)) {
-      entry.card.remove();
-      runCards.delete(id);
-    }
-  }
-  runs.forEach((run, idx) => {
-    let entry = runCards.get(run.id);
-    if (!entry) {
-      entry = createRunCard(run);
-      runCards.set(run.id, entry);
-    } else {
-      updateRunCard(entry, run);
-    }
-    const currentAtIdx = el.children[idx];
-    if (currentAtIdx !== entry.card) {
-      el.insertBefore(entry.card, currentAtIdx || null);
-    }
-  });
+  if (!cards.length) el.innerHTML = '<div class="muted">No runs launched yet.</div>';
+  else if (!runsListed) el.innerHTML = '';
+  runsListed = cards.length > 0;
+  if (runsListed) placeInOrder(el, cards);
 }
 
 // --- Run History ---------------------------------------------------------------

@@ -78,9 +78,10 @@ val live_entries : Queue_format.t -> Queue_state.t -> entry list
 (** The entries as {!make} gives them while the queue runs. *)
 
 val with_inner_run : t list -> t -> t
-(** A running queue with no series of its own takes the series and console of
-    the one other running queue whose current entry runs the same checkpoint: a
-    list whose producer runs each item as a queue of its own. *)
+(** A running queue with no series of its own, such as a list whose producer
+    runs each item as a queue, takes the series and console of the other running
+    queue at the same checkpoint. No link when several match, going or between
+    runs, or when both consoles are known and differ. *)
 
 val in_order : t list -> t list
 (** Running queues first, one that runs another before it, then the last saved
