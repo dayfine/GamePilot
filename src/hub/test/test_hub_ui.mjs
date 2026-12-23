@@ -1083,7 +1083,8 @@ async function startManualHub(flags, watchPort) {
 // The page's scripts in a vm: fetch goes to the hub, any element id exists,
 // and the document's key handlers are kept so the test can press keys.
 // [opts.pad]: the gamepad navigator.getGamepads() gives (a test changes its
-// buttons and axes); [opts.focus]: { focused } that document.hasFocus() reads.
+// buttons and axes); [opts.focus]: { focused } that document.hasFocus() reads;
+// [opts.fetch]: fetches in place of the real fetch.
 function loadPageAgainst(base, opts = {}) {
   const { script } = loadWebAssets();
   const manualScript = fs.readFileSync(path.join(webDir, 'manual.js'), 'utf8');
@@ -1109,7 +1110,7 @@ function loadPageAgainst(base, opts = {}) {
       addEventListener() {},
       ...(opts.open ? { open: opts.open } : {}),
     },
-    fetch: (url, init) => fetch(/^https?:\/\//.test(url) ? url : base + url, init),
+    fetch: (url, init) => (opts.fetch || fetch)(/^https?:\/\//.test(url) ? url : base + url, init),
     URLSearchParams,
     setInterval: () => 0,
     clearInterval: () => {},
@@ -1159,6 +1160,47 @@ test('Manual control: a keydown lights its cap, reaches the daemon as a tap, and
     assert.deepEqual(submits[0].params.commands, [{ press: ['A'], hold_ms: 100, cooldown_ms: 50 }]);
     const lease = hub.daemon.received.find((m) => m.method === 'lease.acquire');
     assert.match(lease.params.owner, /^hub-manual:/);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Manual control: a poll the hub answered before Take Control does not undo it',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    // The hub's answer to the next poll reaches the page only once let go.
+    let holdNext = false;
+    let answered;
+    let letGo;
+    const hubAnswered = new Promise((r) => (answered = r));
+    const held = new Promise((r) => (letGo = r));
+    const page = loadPageAgainst(hub.base, {
+      fetch: async (url, init) => {
+        const hold = holdNext && url.endsWith('/api/manual');
+        if (hold) holdNext = false;
+        const reply = await fetch(url, init);
+        if (hold) {
+          answered();
+          await held;
+        }
+        return reply;
+      },
+    });
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    holdNext = true;
+    const poll = page.sandbox.loadManual();
+    await hubAnswered;
+    await page.sandbox.manualStart('b');
+    letGo();
+    await poll;
+    assert.equal(page.els('manualState').textContent, 'b: driving');
+    assert.equal(page.els('manualSection').classList.contains('hidden'), false);
+    // The next poll's answer is applied again.
+    await fetch(hub.base + '/api/consoles/b/manual/stop',
+      { method: 'POST', headers: { 'X-GamePilot-Control': '1' } });
+    await page.sandbox.loadManual();
+    assert.equal(page.els('manualSection').classList.contains('hidden'), true);
   } finally {
     await hub.stop();
   }
