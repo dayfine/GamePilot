@@ -32,7 +32,6 @@
     "000000000000000"
   ],
   "points": {
-    "warp_0": [1, 6],
     "direct_corner_front": [10, 4]
   },
   "npcs": [
@@ -40,19 +39,19 @@
       "name": "wireless_club_attendant",
       "coord": [2, 2],
       "facing": "south",
-      "source_script": "CableClub_EventScript_WirelessClubAttendant"
+      "source_script": "Common_EventScript_WirelessClubAttendant"
     },
     {
       "name": "union_room_attendant",
       "coord": [6, 2],
       "facing": "south",
-      "source_script": "CableClub_EventScript_UnionRoomAttendant"
+      "source_script": "Common_EventScript_UnionRoomAttendant"
     },
     {
       "name": "direct_corner_attendant",
       "coord": [10, 2],
       "facing": "south",
-      "source_script": "CableClub_EventScript_DirectCornerAttendant"
+      "source_script": "Common_EventScript_DirectCornerAttendant"
     },
     {
       "name": "mystery_gift_man",

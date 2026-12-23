@@ -1,7 +1,8 @@
 (** The floors every standard Pokemon Center shares, one map file each
     ([pokemon_center_1f.json], [pokemon_center_2f.json]) in PokemonSimulation's
     runtime format: what is the same in all of them. {!Standard_center} gives a
-    floor its name, warps and people. *)
+    floor its name, warps and people. They live here, not in PokemonSimulation:
+    its maps are one per Center, and these are shared by all. *)
 
 val first_floor : string
 (** [pokemon_center_1f.json]: LAYOUT_POKEMON_CENTER_1F, the nurse and the PC's
