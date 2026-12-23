@@ -20,6 +20,9 @@ type options = {
       (** Differs: the resolved hits choose between tied advances. On for the
           held side: near the target only a few frames give an egg, so eggs of
           the target seed keep showing the same tied ones. *)
+  attempts_settle_ties : bool;
+      (** Differs: after that, an advance near a hit of 3 or more attempts, the
+          newest among them, settles the tie. On for the held side. *)
   confirm_lone : bool;
       (** Differs: a match nothing else ties with is recorded only once a
           candied reading shows it too (with candies to use). On for the pickup

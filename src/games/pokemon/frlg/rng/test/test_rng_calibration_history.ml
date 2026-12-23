@@ -89,6 +89,102 @@ let resolved_eggs =
     (held_cal (-0.1667) (-0.3996) (-2.25), st 0x9C28 601);
   ]
 
+(* Console B, 12-23: four Farfetch'd test eggs, each with its seed, its
+   calibrations and the held advances it fits. All four have one within a frame
+   of the same place, but the fourth's own advance is not the middle of it. *)
+let farfetchd_eggs =
+  [
+    ( 0x7899,
+      held_cal 0.3073 (-1.3996) (-14.2799),
+      [
+        1775;
+        1778;
+        1783;
+        1787;
+        1805;
+        1834;
+        1841;
+        1847;
+        1848;
+        1857;
+        1872;
+        1874;
+        1884;
+        1887;
+        1893;
+        1902;
+        1908;
+        1913;
+        1918;
+        1921;
+        1957;
+        1969;
+        1971;
+        1984;
+        1988;
+        1996;
+        2008;
+      ] );
+    ( 0xE665,
+      held_cal (-0.1927) (-1.3996) (-14.2799),
+      [ 1775; 1814; 1893; 1913; 1933; 1967; 2003; 2015 ] );
+    ( 0x2EC0,
+      held_cal 0.0573 (-0.3996) (-16.2799),
+      [
+        1779;
+        1780;
+        1787;
+        1796;
+        1799;
+        1811;
+        1813;
+        1819;
+        1830;
+        1831;
+        1835;
+        1837;
+        1845;
+        1850;
+        1858;
+        1889;
+        1892;
+        1893;
+        1897;
+        1914;
+        1919;
+        1920;
+        1923;
+        1956;
+        1960;
+        1963;
+        1979;
+        2005;
+        2013;
+        2024;
+      ] );
+    ( 0x7899,
+      held_cal 0.4323 0.6004 (-16.2799),
+      [ 1792; 1859; 1895; 1924; 1935; 1954; 1981; 1982; 1989 ] );
+  ]
+
+let hatch ?(attempts_settle_ties = true) eggs =
+  List.fold_left
+    (fun (r : H.update) (seed, c, advances) ->
+      H.update ~history_settles_ties:true ~attempts_settle_ties ~log:quiet
+        r.uncertain r.history ~max_length:10 c ~max_advance_possibilities:1
+        ~advance_radius:1 ~force_finish:true
+        (List.map (st seed) advances))
+    { H.finished = true; uncertain = H.empty_uncertain; history = H.empty }
+    eggs
+
+let settled (r : H.update) =
+  List.map (fun (_, (s : H.state)) -> s.advance) r.history.entries
+
+let first n = List.filteri (fun i _ -> i < n)
+
+(* Three eggs that all fit two advances 20 apart. *)
+let two_places = List.init 3 (fun _ -> (0x2EC0, cal (), [ 1893; 1913 ]))
+
 let confirmed (r : H.update) =
   fst
     (EH.confirm_held_frame_hit r.history r.uncertain ~locked_in:false
@@ -117,6 +213,18 @@ let tests =
     ( "with no resolved hit the tie stays" >:: fun _ ->
       let r = tied_eggs ~history_settles_ties:true [] in
       assert_that (List.length r.uncertain.attempts) (equal_to 2) );
+    ( "four eggs near one advance settle on it" >:: fun _ ->
+      assert_that
+        (settled (hatch farfetchd_eggs))
+        (ints [ 1893; 1893; 1893; 1895 ]) );
+    ( "without the rule the same four stay tied" >:: fun _ ->
+      assert_that
+        (settled (hatch ~attempts_settle_ties:false farfetchd_eggs))
+        (ints []) );
+    ( "two eggs that agree are too few to settle" >:: fun _ ->
+      assert_that (settled (hatch (first 2 farfetchd_eggs))) (ints []) );
+    ( "eggs that all fit two places far apart stay tied" >:: fun _ ->
+      assert_that (settled (hatch two_places)) (ints []) );
     ( "before a held hit, a wild hit a row early still moves the seed offset"
     >:: fun _ ->
       (* Console B, 12-21: the log printed a new seed calibration after each
