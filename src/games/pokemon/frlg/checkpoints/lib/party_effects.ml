@@ -27,6 +27,8 @@ let keeping_actions =
     "mart";
     "save_game";
     "ferry";
+    "lift_floor";
+    "safari_retire";
     "scripted_walk";
     "check_party_marks";
     "check_box_slot";
@@ -45,6 +47,7 @@ let keeping_actions =
     "revive_fossil";
     A.Daycare_take.name;
     A.Daycare_collect_egg.name;
+    A.Daycare_decline_egg.name;
   ]
 
 (* Named actions that use the member in --options slot. *)

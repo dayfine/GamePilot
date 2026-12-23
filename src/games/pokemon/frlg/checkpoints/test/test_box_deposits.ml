@@ -25,7 +25,7 @@ let capture = action "capture" "capture" {|{}|}
 let save = action "save" "save_game" {|{}|}
 
 let deposit ?skip ?(to_ = {|"living_dex"|}) species =
-  action ?skip "deposit" "pc_deposit"
+  action ?skip ("deposit-" ^ species) "pc_deposit"
     (Printf.sprintf {|{"species": ["%s"], "to": %s}|} species to_)
 
 let deposit_any species =
@@ -54,22 +54,36 @@ let changes ?(options = Run_options.none) events =
   | Error e -> Error e
   | Ok p -> Box_deposits.of_plan ~options p
 
+let only pick = Result.map (List.filter_map pick)
+
 let deposits ?options events =
-  Result.map
-    (fun (c : Box_deposits.changes) -> c.deposits)
+  only
+    (function Box_deposits.Deposited d -> Some d | _ -> None)
     (changes ?options events)
 
 let withdrawals events =
-  Result.map
-    (fun (c : Box_deposits.changes) ->
-      List.map
-        (fun (w : Box_deposits.withdrawal) ->
-          ( w.species,
-            Option.map
-              (fun (s : Frlg_actions.Living_dex_plan.slot) -> (s.box, s.pos))
-              w.from ))
-        c.withdrawals)
+  only
+    (function
+      | Box_deposits.Withdrawn w ->
+          Some
+            ( w.species,
+              Option.map
+                (fun (s : Frlg_actions.Living_dex_plan.slot) -> (s.box, s.pos))
+                w.from )
+      | _ -> None)
     (changes events)
+
+(* The kind of each change, in order. *)
+let order events =
+  Result.map
+    (List.map (function
+      | Box_deposits.Withdrawn w -> "withdrawn " ^ w.species
+      | Deposited d -> "deposited " ^ d.species
+      | Moved _ -> "moved"))
+    (changes events)
+
+let in_order expected =
+  is_ok_and_holds (equal_to ~printer:[%show: string list] expected)
 
 let withdraw args = action "w" "pc_withdraw" args
 
@@ -100,7 +114,7 @@ let stored ?(shiny = None) ~caught species target =
 
 let holds expected = is_ok_and_holds (elements_are expected)
 
-type party_move = Box_deposits.party_move =
+type party_move = Party_moves.t =
   | Leaves of string list
   | Takes of string
   | Swaps of int * int
@@ -122,9 +136,7 @@ let swap_slots a b =
   action "t" "party_swap" (Printf.sprintf {|{"slot_a": %d, "slot_b": %d}|} a b)
 
 let moves events =
-  match plan events with
-  | Error e -> Error e
-  | Ok p -> Box_deposits.party_moves ~options:Run_options.none p
+  only (function Box_deposits.Moved m -> Some m | _ -> None) (changes events)
 
 let moved expected =
   is_ok_and_holds (equal_to ~printer:[%show: party_move list] expected)
@@ -137,6 +149,14 @@ let suite =
   >::: [
          ( "a plan that touches no box changes none" >:: fun _ ->
            assert_that (deposits [ save; fly ]) (holds []) );
+         ( "a lift ride, a Safari exit and an egg declined change none"
+         >:: fun _ ->
+           let lift =
+             action "lift" "lift_floor" {|{"from": "1F", "to": "4F"}|}
+           in
+           let decline = action "decline" "daycare_decline_egg" "{}" in
+           let retire = action "retire" "safari_retire" "{}" in
+           assert_that (deposits [ lift; retire; decline ]) (holds []) );
          ( "an RNG catch stored in its slot is a shiny there" >:: fun _ ->
            assert_that
              (deposits [ fly; save; catch; deposit "ekans" ])
@@ -160,8 +180,7 @@ let suite =
          ( "a deposit that may be skipped leaves the boxes unknown" >:: fun _ ->
            assert_that (deposits [ catch; deposit ~skip:"x" "ekans" ]) unknown
          );
-         ( "a withdraw of one named species is listed before the deposits"
-         >:: fun _ ->
+         ( "a withdraw of one named species is listed" >:: fun _ ->
            let events =
              [ withdraw {|{"species": "ekans"}|}; deposit "ekans" ]
            in
@@ -184,10 +203,25 @@ let suite =
                    [ ("pidgey", Some (8, 17)); ("nidoran-m", Some (9, 2)) ])) );
          ( "a withdraw of any species leaves the boxes unknown" >:: fun _ ->
            assert_that (changes [ withdraw {|{}|} ]) unknown );
-         ( "a withdraw after a deposit leaves the boxes unknown" >:: fun _ ->
+         ( "withdraws, deposits and party moves are listed in plan order"
+         >:: fun _ ->
            assert_that
-             (changes [ deposit "raikou"; withdraw {|{"species": "ekans"}|} ])
-             unknown );
+             (order
+                [
+                  take "ditto";
+                  deposit "raikou";
+                  withdraw {|{"species": "ekans"}|};
+                  swap_to "parasect" 1;
+                  deposit "ekans";
+                ])
+             (in_order
+                [
+                  "moved";
+                  "deposited raikou";
+                  "withdrawn ekans";
+                  "moved";
+                  "deposited ekans";
+                ]) );
          ( "a branch with a capture in an arm leaves the boxes unknown"
          >:: fun _ ->
            let branch arm =
@@ -229,10 +263,24 @@ let suite =
                     {|{"knows": "spore", "target_slot": 1}|};
                 ])
              unknown );
-         ( "a PC move after a swap is not followed" >:: fun _ ->
+         ( "a swap while a catch is in the party is not followed" >:: fun _ ->
            assert_that
-             (moves [ swap_to "parasect" 1; deposit "raikou" ])
+             (changes [ catch; swap_to "parasect" 1; deposit "ekans" ])
              unknown );
+         ( "a member withdrawn is not the catch stored after it" >:: fun _ ->
+           assert_that
+             (deposits
+                [
+                  catch;
+                  withdraw {|{"species": "raikou"}|};
+                  deposit "raikou";
+                  deposit "ekans";
+                ])
+             (holds
+                [
+                  stored ~caught:false "raikou" Living_dex;
+                  stored ~shiny:(Some true) ~caught:true "ekans" Living_dex;
+                ]) );
          ( "a plan with no Day Care event moves no one" >:: fun _ ->
            assert_that (moves [ save; fly ]) (moved []) );
          ( "a Day Care move that may be skipped is not known" >:: fun _ ->
