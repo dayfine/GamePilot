@@ -19,6 +19,7 @@ let fast_config =
     Live.default_config with
     hold_ms = 10;
     walk_gap_ms = 10;
+    sit_timeout_ms = 200;
     menu_gap_ms = 10;
     text_gap_ms = 10;
     poll_ms = 64;
@@ -81,8 +82,8 @@ let run_plan options ~left ~right =
 
 (* Desk to 2F on both: the left leads and walks out, the right joins. *)
 let test_two_trades_desk_to_upstairs _ =
-  let left = Link_sim.make ~role:LT.Left ~evolve:false in
-  let right = Link_sim.make ~role:LT.Right ~evolve:true in
+  let left = Link_sim.make ~role:LT.Left ~evolve:false () in
+  let right = Link_sim.make ~role:LT.Right ~evolve:true () in
   let summary = unwrap_ok (run_plan [ ("pairs", "1:1,6:2") ] ~left ~right) in
   assert_that summary.trades_completed (equal_to ~printer:string_of_int 2);
   assert_that (List.rev left.offered) (equal_to [ 1; 6 ]);
@@ -93,8 +94,8 @@ let test_two_trades_desk_to_upstairs _ =
 
 (* Left slots 2 to 6 through the right's slot 1, closing the cycle. *)
 let test_cyclic_chain _ =
-  let left = Link_sim.make ~role:LT.Left ~evolve:false in
-  let right = Link_sim.make ~role:LT.Right ~evolve:true in
+  let left = Link_sim.make ~role:LT.Left ~evolve:false () in
+  let right = Link_sim.make ~role:LT.Right ~evolve:true () in
   let summary =
     unwrap_ok
       (run_plan
@@ -108,8 +109,67 @@ let test_cyclic_chain _ =
   assert_that summary.trades_completed (equal_to ~printer:string_of_int 6);
   assert_that (List.rev left.offered) (equal_to [ 2; 3; 4; 5; 6; 2 ])
 
+(* The chain of 2026-12-20: left slots 1 to 6 through the right's slot 1,
+   open: the right keeps the 6th, the left the right's slot 1. *)
+let test_open_chain _ =
+  let left = Link_sim.make ~role:LT.Left ~evolve:true () in
+  let right = Link_sim.make ~role:LT.Right ~evolve:true () in
+  let summary =
+    unwrap_ok
+      (run_plan
+         [
+           ("touch_trade", "true");
+           ("slots", "1,2,3,4,5,6");
+           ("receiver_slot", "1");
+           ("close_cycle", "false");
+         ]
+         ~left ~right)
+  in
+  assert_that summary.trades_completed (equal_to ~printer:string_of_int 6);
+  assert_that (List.rev left.offered) (equal_to [ 1; 2; 3; 4; 5; 6 ]);
+  assert_that (List.rev right.offered) (equal_to [ 1; 1; 1; 1; 1; 1 ])
+
+let sits ?(role = LT.Left) drops =
+  let sim = Link_sim.make ~drops ~role ~evolve:false () in
+  sim.phase <- Link_sim.Room (Link_sim.door_tile role);
+  Link_sim.run sim (fun () ->
+      (Live.live_game_steps ~config:fast_config ~role ()).seat_at_table ())
+
+(* The room dropped the first presses as it faded in, and both players stood
+   below the table: whichever one or two presses are lost, both
+   sit. *)
+let test_sits_with_dropped_presses _ =
+  List.iter
+    (fun role ->
+      List.iter
+        (fun drops -> assert_that (sits ~role drops) (equal_to (Ok ())))
+        [ []; [ 0 ]; [ 0; 1 ]; [ 0; 1; 2 ]; [ 5 ]; [ 6 ]; [ 5; 6 ]; [ 0; 5 ] ])
+    [ LT.Left; LT.Right ]
+
+let test_never_on_the_chair _ =
+  assert_that
+    (sits (List.init 40 Fun.id))
+    (equal_to (Error "seat_at_table: not on the chair"))
+
+let cancels ~partner_party slot =
+  let sim = Link_sim.make ~partner_party ~role:LT.Right ~evolve:false () in
+  sim.phase <- Link_sim.Table (Some (Frlg_readers.Trade_center.Slot slot));
+  let steps = Live.live_game_steps ~config:fast_config ~role:LT.Right () in
+  Link_sim.run sim (fun () -> steps.exit_trade_table ())
+
+(* The partner list's left column loops over its three rows without CANCEL, so
+   the way there must hold from any slot for every size of partner party. *)
+let test_cancel_for_every_partner_party _ =
+  List.iter
+    (fun partner_party ->
+      List.iter
+        (fun slot ->
+          assert_that (cancels ~partner_party slot) (equal_to (Ok ())))
+        [ 1; 2; 3; 4; 5; 6 ])
+    [ 1; 2; 3; 4; 5; 6 ]
+
 let test_disallow_evolution_presses_b _ =
-  let sim = Link_sim.make ~role:LT.Right ~evolve:true in
+  let sim = Link_sim.make ~role:LT.Right ~evolve:true () in
   sim.phase <- Link_sim.Anim (1, Link_sim.anim_frames true);
   let _ =
     unwrap_ok
@@ -125,8 +185,8 @@ let test_rejects_wrong_slot_names _ =
   let plan = unwrap_ok (TP.of_raw_options [ ("pairs", "1:1") ]) in
   let steps =
     runner_steps
-      ~left:(Link_sim.make ~role:LT.Left ~evolve:false)
-      ~right:(Link_sim.make ~role:LT.Right ~evolve:false)
+      ~left:(Link_sim.make ~role:LT.Left ~evolve:false ())
+      ~right:(Link_sim.make ~role:LT.Right ~evolve:false ())
   in
   let res =
     Multi_console_run.with_run ~steps ~dir:(temp_dir ())
@@ -142,6 +202,11 @@ let () =
            "grid_navigation" >:: test_grid_navigation;
            "two_trades_desk_to_upstairs" >:: test_two_trades_desk_to_upstairs;
            "cyclic_chain" >:: test_cyclic_chain;
+           "open_chain" >:: test_open_chain;
+           "sits_with_dropped_presses" >:: test_sits_with_dropped_presses;
+           "never_on_the_chair" >:: test_never_on_the_chair;
+           "cancel_for_every_partner_party"
+           >:: test_cancel_for_every_partner_party;
            "disallow_evolution_presses_b" >:: test_disallow_evolution_presses_b;
            "rejects_wrong_slot_names" >:: test_rejects_wrong_slot_names;
          ])

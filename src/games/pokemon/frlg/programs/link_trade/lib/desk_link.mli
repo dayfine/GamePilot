@@ -11,9 +11,11 @@ val enter :
     overwriting it, the leader's accept). *)
 
 val seat_taps : Link_trade.role -> Wire.button list
-(** The taps from the Trade Center's door to the role's chair. *)
+(** The taps from the Trade Center's door to the role's chair: UP to the table
+    (more than enough, the first ones may be dropped), one to the side, UP. *)
 
 val seat :
   Link_input.config -> role:Link_trade.role -> unit -> (unit, string) result
-(** {!seat_taps}, then waits (never pressing B, which would cancel) for the
-    trade screen, which opens once both players sit. *)
+(** {!seat_taps}, again for a tap that was dropped, then waits (never pressing
+    B, which would cancel) for the trade screen, which opens once both players
+    sit. *)

@@ -106,18 +106,30 @@ let wait_trade c ~allow_evolution =
   poll c ~timeout_ms:c.trade_timeout_ms ~label:"wait_trade" (wait_step c w)
 
 (* CANCEL is under the partner's grid only (pret trade.c,
-   sCursorMoveDestinations): RIGHT until the cursor leaves the player's grid,
-   then DOWN. *)
-let to_cancel c ~steps_left m =
+   sCursorMoveDestinations): RIGHT off the player's grid, then these. UP wraps
+   to CANCEL from the top of either column, but the left one's only when the
+   partner has one or two Pokemon; else the right column is climbed. *)
+let partner_to_cancel = Wire.[ Up; Right; Up; Up; Up ]
+
+let partner_press presses =
+  let n = List.length partner_to_cancel in
+  List.nth partner_to_cancel (presses mod n)
+
+let to_cancel c ~steps_left ~on_partner m =
   match TC.classify m with
   | TC.Trade_table (Some TC.Cancel) ->
       menu c Wire.A;
       Done ()
   | TC.Trade_table _ when !steps_left <= 0 -> Fail "cursor limit"
-  | TC.Trade_table cursor ->
+  | TC.Trade_table (Some (TC.Slot _)) ->
       decr steps_left;
-      menu c
-        (match cursor with Some (TC.Slot _) -> Wire.Right | _ -> Wire.Down);
+      on_partner := 0;
+      menu c Wire.Right;
+      Continue
+  | TC.Trade_table None ->
+      decr steps_left;
+      menu c (partner_press !on_partner);
+      incr on_partner;
       Continue
   | _ -> Continue
 
@@ -127,7 +139,7 @@ let exit c () =
   let steps_left = ref c.max_cursor_steps in
   let* () =
     poll c ~timeout_ms:c.screen_timeout_ms ~label:"exit_trade_table"
-      (to_cancel c ~steps_left)
+      (to_cancel c ~steps_left ~on_partner:(ref 0))
   in
   let* () = confirm c () in
   poll c ~timeout_ms:c.leave_timeout_ms ~label:"exit_trade_table.chair"
