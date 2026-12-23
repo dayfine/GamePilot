@@ -17,7 +17,6 @@
           "learn_move": "recycle",
           "learn_slot": 1,
           "sweeper": "blastoise",
-          "sweeper_moves": [3, 2],
           "strategy": "pokemon_tower_5f_round",
           "max_battles": 250,
           "round": true

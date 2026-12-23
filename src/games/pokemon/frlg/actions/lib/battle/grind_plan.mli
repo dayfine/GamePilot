@@ -27,6 +27,9 @@ type strategy = {
   heal_every : int;
       (** battles between heals: FireRed has no HP or PP reader, so the sim's
           heal rate stands in for "the sweeper is low" *)
+  foes : string list;
+      (** the wild Pokémon there, slugs: the sweeper's moves are chosen by them
+      *)
 }
 
 type goal = {
@@ -42,8 +45,6 @@ type t = {
   goal : goal;
   strategy : strategy;
   sweeper : string;  (** the member that fights, a slug *)
-  sweeper_moves : int list;
-      (** its move slots (0-3), the next one taken when one runs dry *)
   max_battles : int;  (** more battles than this fail the action *)
   round : bool;
       (** one round only ({!Grind.run}): from the heal place to the spot, at
@@ -61,16 +62,18 @@ val load_strategies : unit -> (strategy list, string) result
 val decode :
   strategy list -> Json_field.obj -> (t, Pokemon_engine.Failure.cause) result
 (** The action's args: ["species"], ["target_level"], ["learn_move"],
-    ["learn_slot"] (from 1), ["sweeper"], ["sweeper_moves"] (from 1),
-    ["max_battles"], ["strategy"] (default {!default_strategy}) and ["round"]
-    (default [false]). [bad_args] naming the field. *)
-
-val sweeper_moves_option : string
-(** The run option naming the sweeper's move slots, from 1. *)
+    ["learn_slot"] (from 1), ["sweeper"], ["max_battles"], ["strategy"] (default
+    {!default_strategy}) and ["round"] (default [false]). [bad_args] naming the
+    field. *)
 
 val apply_options : Run_options.t -> t -> t
-(** The plan with [--options sweeper=SPECIES] and [sweeper_moves=2,4] over its
-    own sweeper and move slots, each when given. *)
+(** The plan with [--options sweeper=SPECIES] over its own, when given. *)
+
+val sweeper_moves :
+  Frlg_battle.Move_powers.t -> t -> known:string list -> int list
+(** The slots (0-3) of the moves the sweeper attacks with, best first for the
+    strategy's foes ({!Frlg_battle.Move_matchup.rank_moves}): never one that a
+    foe there is immune to, nor a two-turn one. [known]: its moves by slot. *)
 
 val met : goal -> known:string list -> bool
 (** The grinder knows the move. *)
@@ -79,7 +82,9 @@ val heal_due : strategy -> since_heal:int -> bool
 (** [heal_every] battles since the last heal. *)
 
 val battle_script :
-  t -> Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t
+  sweeper_moves:int list ->
+  t ->
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t
 (** The lead's opening (switch to party slot 1, the sweeper's place), the
     sweeper's moves after it (and sent in, should the grinder faint first), YES
     to the goal's move only (into its slot), NO to any other. *)

@@ -15,7 +15,7 @@ let obj json =
 
 let mimien_args =
   {|{"species": "mr-mime", "target_level": 33, "learn_move": "recycle",
-     "learn_slot": 1, "sweeper": "blastoise", "sweeper_moves": [1, 2],
+     "learn_slot": 1, "sweeper": "blastoise",
      "max_battles": 120}|}
 
 let with_field key value json =
@@ -28,6 +28,17 @@ let decode json () =
   match Grind_plan.decode strategies (obj json) with
   | Ok t -> Grind_plan.describe t
   | Error c -> Pokemon_engine.Failure.cause_to_string c
+
+let powers = Result.get_ok (Lazy.force Trainer_attackers.move_powers)
+
+let tower sweeper =
+  with_field "strategy" (`String "pokemon_tower_5f")
+    (with_field "sweeper" (`String sweeper) mimien_args)
+
+let moves json known () =
+  Grind_plan.sweeper_moves powers (plan json) ~known
+  |> List.map (List.nth known)
+  |> String.concat ", "
 
 let heal_name : Grind_plan.heal -> string = function
   | Nurse g -> "nurse at " ^ Pokemon_engine.Pose.grid_to_string g
@@ -67,25 +78,29 @@ let decoding =
           (Grind_plan.apply_options options (plan mimien_args)))
       "mr-mime to Lv 33 for recycle (into move 1) at victory_road_2f, \
        charizard fighting";
-    case "apply_options overrides the sweeper's moves, in the order given"
-      (fun () ->
-        let decl : Run_options.declared list =
-          [
-            {
-              key = Grind_plan.sweeper_moves_option;
-              value = Some_of [ "1"; "2"; "3"; "4" ];
-              presence = Optional;
-              doc = "";
-            };
-          ]
-        in
-        let moves given =
-          let options = Result.get_ok (Run_options.check decl given) in
-          (Grind_plan.apply_options options (plan mimien_args)).sweeper_moves
-          |> List.map string_of_int |> String.concat ","
-        in
-        moves [ ("sweeper_moves", "4,2") ] ^ " else " ^ moves [])
-      "3,1 else 0,1";
+    case "Blastoise in Victory Road: its strongest attack first"
+      (moves mimien_args [ "surf"; "bite"; "blizzard"; "strength" ])
+      "surf, blizzard, strength, bite";
+    case "Venusaur in the Tower: Razor Leaf and Vine Whip, never Tackle"
+      (moves (tower "venusaur")
+         [ "tackle"; "razor-leaf"; "leech-seed"; "vine-whip" ])
+      "razor-leaf, vine-whip";
+    case "the order the moves are known in does not matter"
+      (moves (tower "venusaur")
+         [ "vine-whip"; "leech-seed"; "tackle"; "razor-leaf" ])
+      "razor-leaf, vine-whip";
+    case "no two-turn move"
+      (moves (tower "venusaur") [ "solar-beam"; "vine-whip" ])
+      "vine-whip";
+    case "Bubble Beam, a Water move, hits the Tower's Ghosts"
+      (moves (tower "blastoise") [ "bubble-beam"; "tackle" ])
+      "bubble-beam";
+    case "Bonemerang, a Ground move, misses Victory Road's Zubat"
+      (moves mimien_args [ "bonemerang"; "strength" ])
+      "strength";
+    case "Normal moves alone do nothing in the Tower"
+      (moves (tower "snorlax") [ "tackle"; "headbutt" ])
+      "";
     case "the Tower fallback named"
       (decode (with_field "strategy" (`String "pokemon_tower_5f") mimien_args))
       "mr-mime to Lv 33 for recycle (into move 1) at pokemon_tower_5f, \
@@ -128,7 +143,10 @@ let heal_due since_heal () =
 
 let learn () =
   match
-    (Grind_plan.battle_script (plan mimien_args)).level_up.default.rules
+    (Grind_plan.battle_script ~sweeper_moves:[ 0; 1 ] (plan mimien_args))
+      .level_up
+      .default
+      .rules
   with
   | [ r ] -> B.Level_up_policy.describe_rule r
   | _ -> "none"
@@ -219,8 +237,8 @@ let shown ~battle_lines line =
 
 (* [cap]: the runner's --grind-battles. [levels]: what the summary reads, one
    per read, in order ([None]: not read); the last one again once used up. *)
-let flow ?cap ?(battle_lines = false) ?(levels = [ Some 9 ]) ~party ~known
-    battles plan () =
+let flow ?cap ?(battle_lines = false) ?(levels = [ Some 9 ])
+    ?(sweeper_knows = [ "surf"; "bite" ]) ~party ~known battles plan () =
   let calls = ref [] in
   let call s = calls := s :: !calls in
   let party = ref (Party_roster.of_list party) in
@@ -241,7 +259,9 @@ let flow ?cap ?(battle_lines = false) ?(levels = [ Some 9 ]) ~party ~known
       known_moves =
         (fun ~slot ->
           call (Printf.sprintf "summary %d" slot);
-          known);
+          if Party_roster.slot_of !party plan.Grind_plan.sweeper = Some slot
+          then sweeper_knows
+          else known);
       level = read_level;
       swap =
         (fun a b ->
@@ -262,7 +282,7 @@ let flow ?cap ?(battle_lines = false) ?(levels = [ Some 9 ]) ~party ~known
     }
   in
   let result =
-    match Grind.run ?cap fake_game_steps plan with
+    match Grind.run ?cap ~powers fake_game_steps plan with
     | () -> "ok"
     | exception Menu_input.Action_failed c ->
         "failed " ^ Pokemon_engine.Failure.cause_to_string c
@@ -294,7 +314,7 @@ let sweeper_down =
 let chding =
   plan
     {|{"species": "farfetchd", "target_level": 21, "learn_move": "knock-off",
-       "learn_slot": 1, "sweeper": "blastoise", "sweeper_moves": [1, 2],
+       "learn_slot": 1, "sweeper": "blastoise",
        "max_battles": 60, "strategy": "pokemon_tower_5f"}|}
 
 let tight = plan (with_field "max_battles" (`Int 2) mimien_args)
@@ -315,76 +335,84 @@ let flows =
            won ~offered:[ Some "recycle" ] ();
          ]
          (plan mimien_args))
-      "summary 2; Lv 31 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Level up: slot 1: declined light-screen.; Lv 32 in 1; \
-       spin; switch 1; move 0; Level up: slot 1: learned recycle over move 0.; \
-       Lv 33 in 1; Grind: mr-mime reached Lv 33 (target 33) in battle 2; \
-       learned recycle.; heal nurse at IndigoPlateau_PokemonCenter_1F (13, 12) \
-       north; go VictoryRoad_2F (45, 10) west => ok";
+      "summary 2; Lv 31 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Level up: slot 1: declined light-screen.; \
+       Lv 32 in 1; spin; switch 1; move 0; Level up: slot 1: learned recycle \
+       over move 0.; Lv 33 in 1; Grind: mr-mime reached Lv 33 (target 33) in \
+       battle 2; learned recycle.; heal nurse at \
+       IndigoPlateau_PokemonCenter_1F (13, 12) north; go VictoryRoad_2F (45, \
+       10) west => ok";
     case "Victory Road: the nurse after 7 battles, then back to the spot"
       (flow
          ~levels:(List.init 9 (fun _ -> lv 9) @ [ lv 33 ])
          ~party ~known:[]
          (List.init 8 (fun _ -> won ()) @ [ won ~offered:[ Some "recycle" ] () ])
          (plan mimien_args))
-      "summary 2; Lv 9 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; spin; \
-       switch 1; move 0; Lv 9 in 1; heal nurse at \
+      "summary 2; Lv 9 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; spin; switch 1; move 0; Lv 9 in 1; heal nurse at \
        IndigoPlateau_PokemonCenter_1F (13, 12) north; go VictoryRoad_2F (45, \
        10) west; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; \
        Level up: slot 1: learned recycle over move 0.; Lv 33 in 1; Grind: \
        mr-mime reached Lv 33 (target 33) in battle 9; learned recycle.; heal \
        nurse at IndigoPlateau_PokemonCenter_1F (13, 12) north; go \
        VictoryRoad_2F (45, 10) west => ok";
+    case "a sweeper with no attack for the Tower stops before the walk"
+      (flow ~party ~sweeper_knows:[ "tackle"; "tail-whip" ] ~known:[ "leer" ] []
+         chding)
+      "summary 3; Lv 9 in 3; swap 3 1; swap 3 2; summary 2 => failed \
+       grind_no_sweeper_move: blastoise knows no attack that hits gastly, \
+       haunter, cubone (it knows tackle, tail-whip)";
     case "out of battles"
       (flow ~party ~known:[] [ won (); won () ] tight)
-      "summary 2; Lv 9 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1 => \
-       failed grind_out_of_battles: mr-mime did not reach Lv 33 in 2 battles \
-       (Lv 9)";
+      "summary 2; Lv 9 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1 => failed grind_out_of_battles: mr-mime did not reach Lv 33 in 2 \
+       battles (Lv 9)";
     case "capped at 2: passes after battle 2, for testing"
       (flow ~cap:2 ~party ~known:[]
          [ won (); won (); won () ]
          (plan mimien_args))
-      "summary 2; Lv 9 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; Grind: \
-       capped at 2 battles for testing: mr-mime is Lv 9, not 33 => ok";
+      "summary 2; Lv 9 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; Grind: capped at 2 battles for testing: mr-mime is Lv 9, not 33 \
+       => ok";
     case "capped at 8 at Victory Road: the heal after 7 comes before battle 8"
       (flow ~cap:8 ~party ~known:[]
          (List.init 9 (fun _ -> won ()))
          (plan mimien_args))
-      "summary 2; Lv 9 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; spin; \
-       switch 1; move 0; Lv 9 in 1; heal nurse at \
+      "summary 2; Lv 9 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; spin; switch 1; move 0; Lv 9 in 1; heal nurse at \
        IndigoPlateau_PokemonCenter_1F (13, 12) north; go VictoryRoad_2F (45, \
        10) west; spin; switch 1; move 0; Lv 9 in 1; Grind: capped at 8 battles \
        for testing: mr-mime is Lv 9, not 33 => ok";
     case "a cap above max_battles: running out still fails"
       (flow ~cap:5 ~party ~known:[] [ won (); won () ] tight)
-      "summary 2; Lv 9 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1 => \
-       failed grind_out_of_battles: mr-mime did not reach Lv 33 in 2 battles \
-       (Lv 9)";
+      "summary 2; Lv 9 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1 => failed grind_out_of_battles: mr-mime did not reach Lv 33 in 2 \
+       battles (Lv 9)";
     case "a failed battle fails the action"
       (flow ~party ~known:[]
          [
            { events = [ B.Battle.Action_menu ]; offered = []; switch_ok = true };
          ]
          (plan mimien_args))
-      "summary 2; Lv 9 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1 => failed grind_battle_failed: battle 1: no battle event \
-       within 60000 ms";
+      "summary 2; Lv 9 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1 => failed grind_battle_failed: battle 1: no battle \
+       event within 60000 ms";
     case "the sweeper refused (fainted): run, heal, back to the spot, on"
       (flow ~cap:3 ~party ~known:[]
          [ won (); sweeper_down; won () ]
          (plan mimien_args))
-      "summary 2; Lv 9 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; run; Lv 9 in 1; Grind: \
-       battle 2: blastoise could not come in, ran.; heal nurse at \
+      "summary 2; Lv 9 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; run; Lv 9 in \
+       1; Grind: battle 2: blastoise could not come in, ran.; heal nurse at \
        IndigoPlateau_PokemonCenter_1F (13, 12) north; go VictoryRoad_2F (45, \
        10) west; spin; switch 1; move 0; Lv 9 in 1; Grind: capped at 3 battles \
        for testing: mr-mime is Lv 9, not 33 => ok";
@@ -408,21 +436,21 @@ let stops =
          ~party ~known:[]
          [ won ~offered:[ Some "light-screen" ] (); won () ]
          mimien)
-      "summary 2; Lv 32 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Level up: slot 1: declined light-screen.; Lv 33 in 1; \
-       Grind: mr-mime reached Lv 33 (target 33) in battle 1; did not learn \
-       recycle.; heal nurse at IndigoPlateau_PokemonCenter_1F (13, 12) north; \
-       go VictoryRoad_2F (45, 10) west => ok";
+      "summary 2; Lv 32 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Level up: slot 1: declined light-screen.; \
+       Lv 33 in 1; Grind: mr-mime reached Lv 33 (target 33) in battle 1; did \
+       not learn recycle.; heal nurse at IndigoPlateau_PokemonCenter_1F (13, \
+       12) north; go VictoryRoad_2F (45, 10) west => ok";
     case "the move learned below the target level: fights on to it"
       (flow
          ~levels:[ lv 31; lv 32; lv 33 ]
          ~party ~known:[]
          [ won ~offered:[ Some "recycle" ] (); won (); won () ]
          mimien)
-      "summary 2; Lv 31 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Level up: slot 1: learned recycle over move 0.; Lv 32 \
-       in 1; spin; switch 1; move 0; Lv 33 in 1; Grind: mr-mime reached Lv 33 \
-       (target 33) in battle 2; learned recycle.; heal nurse at \
+      "summary 2; Lv 31 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Level up: slot 1: learned recycle over \
+       move 0.; Lv 32 in 1; spin; switch 1; move 0; Lv 33 in 1; Grind: mr-mime \
+       reached Lv 33 (target 33) in battle 2; learned recycle.; heal nurse at \
        IndigoPlateau_PokemonCenter_1F (13, 12) north; go VictoryRoad_2F (45, \
        10) west => ok";
     case "the cap first: Lv 33 would come in battle 3"
@@ -431,30 +459,31 @@ let stops =
          ~party ~known:[]
          [ won (); won (); won () ]
          mimien)
-      "summary 2; Lv 31 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 31 in 1; spin; switch 1; move 0; Lv 32 in 1; \
-       Grind: capped at 2 battles for testing: mr-mime is Lv 32, not 33 => ok";
+      "summary 2; Lv 31 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 31 in 1; spin; switch 1; move 0; Lv 32 \
+       in 1; Grind: capped at 2 battles for testing: mr-mime is Lv 32, not 33 \
+       => ok";
     case "unread before the grind: ends, no walk out"
       (flow ~levels:[ None ] ~party ~known:[] [] mimien)
       "summary 2; Lv ? in 2 => failed grind_level_unread: couldn't read \
        mr-mime's level before the grind";
     case "unread after a battle: ends there"
       (flow ~levels:[ lv 31; None ] ~party ~known:[] [ won (); won () ] mimien)
-      "summary 2; Lv 31 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv ? in 1 => failed grind_level_unread: couldn't read \
-       mr-mime's level after battle 1";
+      "summary 2; Lv 31 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv ? in 1 => failed grind_level_unread: \
+       couldn't read mr-mime's level after battle 1";
     case "the battle's line: battle N of LIMIT, Lv L"
       (flow ~battle_lines:true
          ~levels:[ lv 32; lv 33 ]
          ~party ~known:[]
          [ won () ]
          mimien)
-      "summary 2; Lv 32 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 33 in 1; Grind: battle 1 of 120, Lv 33 over (2 \
-       menus, 0 send-ins, 0 refused, 0 prompts).; Grind: mr-mime reached Lv 33 \
-       (target 33) in battle 1; did not learn recycle.; heal nurse at \
-       IndigoPlateau_PokemonCenter_1F (13, 12) north; go VictoryRoad_2F (45, \
-       10) west => ok";
+      "summary 2; Lv 32 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 33 in 1; Grind: battle 1 of 120, Lv 33 \
+       over (2 menus, 0 send-ins, 0 refused, 0 prompts).; Grind: mr-mime \
+       reached Lv 33 (target 33) in battle 1; did not learn recycle.; heal \
+       nurse at IndigoPlateau_PokemonCenter_1F (13, 12) north; go \
+       VictoryRoad_2F (45, 10) west => ok";
   ]
 
 (* One round (mg-04b's): from the nurse to the spot, heal_every battles or
@@ -468,13 +497,13 @@ let rounds =
          ~party ~known:[]
          (List.init 8 (fun _ -> won ()))
          round)
-      "summary 2; Lv 9 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; spin; \
-       switch 1; move 0; Lv 9 in 1; Grind: round over after 7 battles: mr-mime \
-       is Lv 9, not 33; heal nurse at IndigoPlateau_PokemonCenter_1F (13, 12) \
-       north => ok";
+      "summary 2; Lv 9 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; spin; switch 1; move 0; Lv 9 in 1; Grind: round over after 7 \
+       battles: mr-mime is Lv 9, not 33; heal nurse at \
+       IndigoPlateau_PokemonCenter_1F (13, 12) north => ok";
     case
       "a round stops at the goal: Light Screen declined, Recycle learned in \
        battle 2 at Lv 33"
@@ -487,12 +516,12 @@ let rounds =
            won ();
          ]
          round)
-      "summary 2; Lv 31 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Level up: slot 1: declined light-screen.; Lv 32 in 1; \
-       spin; switch 1; move 0; Level up: slot 1: learned recycle over move 0.; \
-       Lv 33 in 1; Grind: mr-mime reached Lv 33 (target 33) in battle 2; \
-       learned recycle.; heal nurse at IndigoPlateau_PokemonCenter_1F (13, 12) \
-       north => ok";
+      "summary 2; Lv 31 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Level up: slot 1: declined light-screen.; \
+       Lv 32 in 1; spin; switch 1; move 0; Level up: slot 1: learned recycle \
+       over move 0.; Lv 33 in 1; Grind: mr-mime reached Lv 33 (target 33) in \
+       battle 2; learned recycle.; heal nurse at \
+       IndigoPlateau_PokemonCenter_1F (13, 12) north => ok";
     case "the goal met already (a resumed run): no walk, still at the nurse"
       (flow ~levels:[ lv 33 ] ~party ~known:[ "recycle" ] [] round)
       "summary 2 => ok";
@@ -508,9 +537,9 @@ let rounds =
          ~party ~known:[]
          [ won (); sweeper_down; won () ]
          round)
-      "summary 2; Lv 12 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 12 in 1; spin; switch 1; run; Lv 12 in 1; Grind: \
-       battle 2: blastoise could not come in, ran.; heal nurse at \
+      "summary 2; Lv 12 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 12 in 1; spin; switch 1; run; Lv 12 in \
+       1; Grind: battle 2: blastoise could not come in, ran.; heal nurse at \
        IndigoPlateau_PokemonCenter_1F (13, 12) north => ok";
     case "capped at 2 for testing: 2 battles, then the nurse"
       (flow ~cap:2
@@ -518,10 +547,10 @@ let rounds =
          ~party ~known:[]
          [ won (); won (); won () ]
          round)
-      "summary 2; Lv 9 in 2; swap 2 1; go VictoryRoad_2F (45, 10) west; spin; \
-       switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 in 1; Grind: \
-       round over after 2 battles: mr-mime is Lv 9, not 33; heal nurse at \
-       IndigoPlateau_PokemonCenter_1F (13, 12) north => ok";
+      "summary 2; Lv 9 in 2; swap 2 1; summary 2; go VictoryRoad_2F (45, 10) \
+       west; spin; switch 1; move 0; Lv 9 in 1; spin; switch 1; move 0; Lv 9 \
+       in 1; Grind: round over after 2 battles: mr-mime is Lv 9, not 33; heal \
+       nurse at IndigoPlateau_PokemonCenter_1F (13, 12) north => ok";
   ]
 
 (* The default strategy's walks on all of FireRed's maps, as a run loads them:

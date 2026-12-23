@@ -319,10 +319,9 @@ let () =
             [
               ("game", "leafgreen");
               ("sweeper", "venusaur");
-              ("sweeper_moves", "2,4");
               ("ball", "great-ball");
             ])
-        "ok game=leafgreen sweeper=venusaur sweeper_moves=2,4 ball=great-ball \
+        "ok game=leafgreen sweeper=venusaur ball=great-ball \
          depleted-move=blizzard";
       case "options: frlg.dex_collection accepts luxury-ball"
         (fun () ->

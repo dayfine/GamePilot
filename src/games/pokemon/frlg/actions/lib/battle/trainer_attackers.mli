@@ -12,6 +12,10 @@ val move_powers_file : string
     [BattleMoves.json] by
     [src/games/pokemon/frlg/assets/extract/extract_frlg_move_powers.py]. *)
 
+val move_powers :
+  (Frlg_battle.Move_powers.t, Pokemon_engine.Failure.cause) result Lazy.t
+(** {!move_powers_file}, read once; [no_move_data] when it does not read. *)
+
 val members : Room_policy.member list -> Frlg_battle.Attack_choice.member list
 (** The party as read, by slot and moves; a member whose moves did not read
     knows none. *)
