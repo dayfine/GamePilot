@@ -126,11 +126,13 @@ let waypoint ~where obj : (S.waypoint, string) result =
 let steer ~where obj =
   let* () =
     Engine_plan_format.Plan_fields.known_fields_only ~where
-      [ "waypoints"; "reaim" ] obj
+      [ "waypoints"; "reaim"; "reaim_at_start" ]
+      obj
   in
   let* waypoints = F.records ~where "waypoints" obj waypoint in
   let* reaim = F.bool_or ~where ~default:true "reaim" obj in
-  match S.check { waypoints; reaim } with
+  let* reaim_at_start = F.bool_or ~where ~default:false "reaim_at_start" obj in
+  match S.check { waypoints; reaim; reaim_at_start } with
   | Ok t -> Ok t
   | Error detail -> F.error "%s%s." where detail
 

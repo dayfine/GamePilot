@@ -134,6 +134,22 @@ let test_stall_escape_then_abort_with_surface _ =
 
 let test_stall_escape_then_abort_no_surface _ = check_stall_sequence ()
 
+(* Regression for testing-19/22: stall escape sidesteps with left stick only so
+   the route's camera heading is never rotated permanently off-axis. *)
+let test_escape_commands_preserve_camera_heading _ =
+  List.iter
+    (fun dir ->
+      let cmds = Sv_walk.Live_corridor.escape_commands dir in
+      assert_bool "non-empty escape commands" (cmds <> []);
+      let turns_camera =
+        List.exists
+          (function
+            | Wire.Press { right_stick = Some _; _ } -> true | _ -> false)
+          cmds
+      in
+      assert_bool "escape must not rotate camera" (not turns_camera))
+    [ -1.; 1. ]
+
 let () =
   run_test_tt_main
     ("Corridor_edges"
@@ -151,4 +167,6 @@ let () =
            >:: test_stall_escape_then_abort_with_surface;
            "stall_escape_then_abort_no_surface"
            >:: test_stall_escape_then_abort_no_surface;
+           "escape_commands_preserve_camera_heading"
+           >:: test_escape_commands_preserve_camera_heading;
          ])

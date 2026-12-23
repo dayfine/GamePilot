@@ -11,19 +11,30 @@ type seen = {
   rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
   corridor : Sv_readers.Corridor_surface.reading option;
+  walkable_ground : Sv_readers.Walkable_ground.reading option;
 }
 
-(* Hold a turn >= 500 ms and require >= 15 deg change (or return to 0) so
-   flickering sightings do not cancel/resend stick batches and cause pauses. *)
-let min_turn_ms = 500.
-let min_turn_change_deg = 15.
+type turn_cfg = {
+  min_turn_ms : float;
+  min_turn_change_deg : float;
+  corridor_turn_change_deg : float;
+  still : float;
+  flee_change_deg : float;
+}
 
-(* A stick this small is a pause in the recording: nothing is run at. *)
-let still = 0.2
+(* Hold a turn >= 500 ms and require >= 15 deg change (or >= 5 deg while
+   corridor-centering, or return to 0) so flickering sightings do not
+   cancel/resend stick batches and cause pauses. *)
+let tcfg =
+  {
+    min_turn_ms = 500.;
+    min_turn_change_deg = 15.;
+    corridor_turn_change_deg = 5.;
+    still = 0.2;
+    flee_change_deg = 5.;
+  }
 
-(* A run from a "!" is turned to at once when it asks this much more: its mark's
-   bearing moves a little every frame while the camera turns. *)
-let flee_change_deg = 5.
+let still = tcfg.still
 
 type tap = Taps.tap
 type follow = Taps.follow
@@ -43,6 +54,7 @@ type state = {
   steered : bool;
   steered_on : Sv_rules.Keyframe_gate.hit list option;
   centre : Corridor_edges.centre_state;
+  ground_center : Ground_centering.state;
 }
 
 type setup = {
@@ -99,6 +111,7 @@ type watch = {
     (Sv_rules.Keyframe_steer.correction * Sv_rules.Keyframe_gate.hit list)
     option;
   mutable centre : Corridor_edges.centre_state;
+  mutable ground_center : Ground_centering.state;
 }
 
 (* After a flee the Pokémon fled from stands by the player still, and comes
@@ -114,34 +127,35 @@ let fled_from (state : state) ~t_ms pokemon =
       Pokemon_dodge.clear_of p
   | _ -> 0.
 
-(* A Pokémon showing a "?" comes at the player along the mark's bearing; its
-   pixel height scales inversely with range (40 px ~ 1.0 s), so tiny distant
-   marks (< 20 px) do not trigger premature dodges. *)
-let curious_ref_h_px = 40.
+(* A ground Pokémon showing a "?" near the way ahead gets a gentle sidestep;
+   high airborne marks (y < 200 px, e.g. flying Venomoth/Masquerain) and side
+   marks outside the forward cone (|off| >= 14 deg) are passed straight. *)
 let curious_min_h_px = 20.
-let curious_min_s = 0.6
-let curious_max_s = 2.0
+let curious_min_y_px = 200.
+let curious_cone_deg = 14.
+let curious_clear_deg = 22.
+let curious_max_deg = 22.
 let focal_px = Sv_rules.Camera_focal.full_hd_px
 let centre_x = 960.
+let half_turn_deg = 180.
+let rad_to_deg = half_turn_deg /. Float.pi
 
-let curious_place (mark : Sv_readers.Curious_mark.mark) : Pokemon_dodge.pokemon
-    =
+let curious_bearing_deg (mark : Sv_readers.Curious_mark.mark) =
   let x, _ = Sv_readers.Curious_mark.centre mark in
-  let a = atan ((x -. centre_x) /. focal_px) in
-  let dist =
-    Float.max curious_min_s
-      (Float.min curious_max_s (curious_ref_h_px /. Float.max mark.h 1.))
-  in
-  { ahead = dist *. cos a; side = dist *. sin a }
+  atan ((x -. centre_x) /. focal_px) *. rad_to_deg
 
-(* The turn that keeps clear of the nearest (tallest) "?" Pokémon, held as from
-   one that shows a "!" for as long as the "?" shows and a while after. *)
-let curious_turn ~stick (seen : seen) =
+let curious_turn ~stick:(sx, sy) (seen : seen) =
   match seen.curious with
   | m :: _
-    when m.h >= curious_min_h_px && Float.hypot (fst stick) (snd stick) >= still
-    ->
-      Pokemon_dodge.clear_of (Pokemon_dodge.along ~stick (curious_place m))
+    when m.h >= curious_min_h_px && m.y >= curious_min_y_px
+         && Float.hypot sx sy >= still ->
+      let stick_deg = Float.atan2 sx sy *. rad_to_deg in
+      let off = curious_bearing_deg m -. stick_deg in
+      if Float.abs off >= curious_cone_deg then 0.
+      else
+        let side = if off >= 0. then 1. else -1. in
+        let want = off -. (side *. curious_clear_deg) in
+        Float.max (-.curious_max_deg) (Float.min curious_max_deg want)
   | _ -> 0.
 
 let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
@@ -264,48 +278,100 @@ let steering_tap (setup : setup) deg : tap =
     ms = S.tap_ms ~rate_deg_per_ms:setup.yaw.running deg;
   }
 
-let steer_from (setup : setup) (w : watch) steer ~at_ms hits =
+(* Only fire small camera steering taps when walking close to straight ahead so
+   a mid-dodge return does not stack with a camera tap; large heading errors
+   (>= 15 deg) still correct immediately rather than letting the walk drift
+   into a wall. *)
+let max_steer_dodge_deg = 15.
+let urgent_steer_deg = 15.
+
+let steer_from (setup : setup) (w : watch) ~(state : state) steer ~at_ms hits =
   match steer_reading setup steer ~at_ms hits with
-  | Some c ->
+  | Some c
+    when Float.abs state.deg <= max_steer_dodge_deg
+         || Float.abs c.off_deg >= urgent_steer_deg ->
       Option.iter
         (fun deg ->
           w.tap <- Some (steering_tap setup deg);
           w.steer <- Some (c, hits))
         (S.steer_deg steer c)
-  | None -> ()
-
-(* Only fire camera steering taps when walking close to straight ahead so a
-   mid-dodge return does not stack with a camera tap and overshoot. *)
-let max_steer_dodge_deg = 15.
+  | _ -> ()
 
 let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
     (seen : seen) =
   match (setup.steer, seen.keyframe, setup.follow) with
   | Some steer, Some hits, None
-    when Float.abs state.deg <= max_steer_dodge_deg
-         && t_ms >= state.tap_ready_at +. S.reading_lag_ms
+    when t_ms >= state.tap_ready_at +. S.reading_lag_ms
          && t_ms >= state.blind_until
          && state.steered_on <> Some hits ->
-      steer_from setup w steer ~at_ms:(recording_ms state ~start ~t_ms) hits
+      steer_from setup w ~state steer
+        ~at_ms:(recording_ms state ~start ~t_ms)
+        hits
   | _ -> ()
 
-let should_stop_batch w ~start ~deg ~t_ms =
+let turn_changed w ~deg =
+  let min_change =
+    if Ground_centering.engaged w.ground_center then
+      tcfg.corridor_turn_change_deg
+    else tcfg.min_turn_change_deg
+  in
+  (w.want = 0. && deg <> 0.) || Float.abs (w.want -. deg) >= min_change
+
+let should_stop_batch w ~start ~deg ~was_fleeing ~t_ms =
+  let reversed = was_fleeing && deg *. w.want < 0. in
   let at_once =
     Alert_escape.fleeing w.alert ~t_ms
-    && Float.abs (w.want -. deg) >= flee_change_deg
-  in
-  let turn_changed =
-    (w.want = 0. && deg <> 0.)
-    || Float.abs (w.want -. deg) >= min_turn_change_deg
+    && (not reversed)
+    && Float.abs (w.want -. deg) >= tcfg.flee_change_deg
   in
   w.arrived
-  || (turn_changed && (at_once || t_ms -. start >= min_turn_ms))
+  || Ground_centering.fell w.ground_center
+  || (turn_changed w ~deg && (at_once || t_ms -. start >= tcfg.min_turn_ms))
   || Option.is_some w.tap
 
 (* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
    for another turn. A steering tap is no turn off the line: it puts the
    heading back where the walk's pose already has it, so the pose leaves it
    out ([pose_moves], the moves without it). *)
+let ground_reading (wg : Sv_readers.Walkable_ground.reading) :
+    Ground_centering.reading =
+  {
+    left_walkable = wg.left;
+    center_walkable = wg.centre;
+    right_walkable = wg.right;
+    left_hazard = wg.left_hazard;
+    right_hazard = wg.right_hazard;
+    player_anchor = wg.player_anchor;
+  }
+
+let actively_dodging w ~t_ms =
+  Alert_escape.fleeing w.alert ~t_ms
+  || Pokemon_dodge.avoiding w.gap
+     && Float.abs w.want >= tcfg.min_turn_change_deg
+
+let center_clear_min = 0.45
+
+let ground_override_ready (r : Ground_centering.reading) =
+  r.center_walkable < center_clear_min
+  && Float.max r.left_walkable r.right_walkable >= center_clear_min
+
+let apply_ground_centering w ~(state : state) ~t_ms (seen : seen) =
+  match seen.walkable_ground with
+  | None -> ()
+  | Some wg ->
+      let r = ground_reading wg in
+      let next_gc, gc_deg = Ground_centering.step w.ground_center r in
+      w.ground_center <- next_gc;
+      let dodging = actively_dodging w ~t_ms in
+      if
+        (not dodging) && ground_override_ready r && t_ms >= state.blind_until
+        && gc_deg <> 0.
+      then w.want <- gc_deg;
+      w.want <-
+        (if dodging then
+           Ground_centering.safe_dodge_deg w.ground_center r w.want
+         else Ground_centering.clamp_away_from_hazard r w.want)
+
 let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
     (seen : seen) =
   let deg = state.deg in
@@ -325,10 +391,12 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
   Option.iter
     (fun r -> w.want <- Corridor_edges.clamp_away_from_wall r w.want)
     seen.corridor;
+  apply_ground_centering w ~state ~t_ms seen;
   follow_tap setup w ~state ~t_ms seen;
   if Option.is_none w.tap then steer_tap setup w ~start ~state ~t_ms seen;
   w.arrived <- arrived setup seen || at_keyframe setup seen;
-  should_stop_batch w ~start ~deg ~t_ms
+  let was_fleeing = Alert_escape.fleeing state.alert ~t_ms in
+  should_stop_batch w ~start ~deg ~was_fleeing ~t_ms
 
 let shares row =
   String.concat " " (List.map (Printf.sprintf "%.2f") (Array.to_list row))
@@ -340,11 +408,16 @@ let ground_text = function
   | None -> ""
 
 let turn_text w ~left ~at_ms =
-  Printf.sprintf
-    "Pokémon dodging: %s %.0f deg (%.1f s off the line), %d ms left.%s"
-    (if Alert_escape.fleeing w.alert ~t_ms:at_ms then
-       "a Pokémon noticed us, running from it at"
-     else "turning")
-    w.want
+  let verb =
+    if Alert_escape.fleeing w.alert ~t_ms:at_ms then
+      "a Pokémon noticed us, running from it at"
+    else if
+      (not (Pokemon_dodge.avoiding w.gap))
+      && Ground_centering.engaged w.ground_center
+    then "corridor centering"
+    else "turning"
+  in
+  Printf.sprintf "Pokémon dodging: %s %.0f deg (%.1f s off the line), %d ms left.%s"
+    verb w.want
     (Pokemon_dodge.off_line w.gap)
     left (ground_text w.ground)

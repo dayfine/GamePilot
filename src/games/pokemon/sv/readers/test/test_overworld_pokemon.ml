@@ -152,9 +152,12 @@ let cave_probes_and_sightings _ =
       ground = Some 0.5;
     }
   in
+  let player_hair : Wire.Blob_find.blob =
+    { blob with x = 990.; y = 580.; w = 45.; h = 42. }
+  in
   let got =
     Overworld_pokemon.cave_sightings
-      (measurements [ (cave_id, Wire.Find { blobs = [ blob ] }) ])
+      (measurements [ (cave_id, Wire.Find { blobs = [ blob; player_hair ] }) ])
   in
   assert_that (List.length got) (equal_to ~printer:string_of_int 1)
 

@@ -24,9 +24,11 @@ type waypoint = {
 }
 (** One waypoint picture and where on the recording it steers. *)
 
-type t = { waypoints : waypoint list; reaim : bool }
+type t = { waypoints : waypoint list; reaim : bool; reaim_at_start : bool }
 (** The waypoints in recording order; [reaim]: after a fled battle the camera is
-    turned to the nearest one before the walk goes on. *)
+    turned to the nearest one before the walk goes on; [reaim_at_start]: after
+    any leading standing turn, re-aims onto the start waypoint before walking.
+*)
 
 type correction = { waypoint : int; heading_deg : float; off_deg : float }
 (** A reading's verdict: waypoint [waypoint] (its index) holds, the frame's

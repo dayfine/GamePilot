@@ -54,6 +54,7 @@ let steer : S.t =
         };
       ];
     reaim = true;
+    reaim_at_start = false;
   }
 
 let no_turn ~from_ms:_ ~to_ms:_ = 0.
@@ -139,7 +140,8 @@ let test_tap_and_probe _ =
   assert_that (List.length (S.steer_hits (Some gate) hits)) (equal_to 2);
   assert_that (S.nearest steer ~at_ms:20000.) (equal_to 2);
   assert_bool "no waypoint refused"
-    (Result.is_error (S.check { waypoints = []; reaim = true }))
+    (Result.is_error
+       (S.check { waypoints = []; reaim = true; reaim_at_start = false }))
 
 (* A batch played frame by frame (100 ms) against readings [read t]; each
    batch's right-stick holds kept. *)
@@ -155,7 +157,7 @@ let forward ms : Walk.stick_move =
     dash = false;
   }
 
-let fake ~read =
+let fake_with_marks ~marks ~read =
   let clock = ref 0. and taps = ref [] in
   let race (cs : Wire.command list) ~started ~turn =
     let start = !clock in
@@ -180,11 +182,12 @@ let fake ~read =
             pokemon = [];
             landmark = [];
             ground = None;
-            marks = [];
+            marks = marks !clock;
             curious = [];
             rocks = [];
             keyframe = read !clock;
             corridor = None;
+            walkable_ground = None;
           }
         in
         if turn ~t_ms:!clock seen then Some (Dodge_sticks.Turn !clock)
@@ -206,6 +209,8 @@ let fake ~read =
     }
   in
   (steps, taps)
+
+let fake ~read = fake_with_marks ~marks:(fun _ -> []) ~read
 
 let test_walk_taps_back _ =
   let steps, taps =
@@ -342,6 +347,24 @@ let test_late_readings_settle _ =
         (late <= 5.))
     settle_cases
 
+(* Regression for testing-21: a large camera heading error (+29 deg, 119
+   inliers) must still trigger a keyframe_steer camera tap even while the
+   left stick is mid-dodge (> 15 deg). *)
+let test_large_error_steers_during_dodge _ =
+  let mark : Sv_readers.Alert_mark.mark =
+    { x = 952.; y = 300.; w = 16.; h = 60.; solid = 0.8; ring = 0.8 }
+  in
+  let marks t = if t >= 200. && t <= 1800. then [ mark ] else [] in
+  (* Waypoint 0 wants -20 deg; reading +9 deg is +29 deg right of wanted. *)
+  let read t =
+    if t >= 1100. && t <= 1600. then Some [ hit 119 9.; none; none; none ]
+    else None
+  in
+  let steps, taps = fake_with_marks ~marks ~read in
+  assert_that (Dodge_sticks.play steps ~gap:true ~steer [ forward 2200 ]) is_ok;
+  let tapped_left = List.exists (fun (_, x, _) -> x < 0.) !taps in
+  assert_bool "camera tapped left for +29 deg error during dodge" tapped_left
+
 let () =
   run_test_tt_main
     ("keyframe_steer"
@@ -354,4 +377,6 @@ let () =
            "replay: 99.47-2 holds" >:: test_replay_good_run_holds;
            "replay: 99.55-6 corrected" >:: test_replay_failed_run_corrected;
            "late readings settle" >:: test_late_readings_settle;
+           "large heading error steers during dodge"
+           >:: test_large_error_steers_during_dodge;
          ])

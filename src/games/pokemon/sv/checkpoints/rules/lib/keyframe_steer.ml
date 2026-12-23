@@ -11,7 +11,7 @@ type waypoint = {
   hold_until_next : bool;
 }
 
-type t = { waypoints : waypoint list; reaim : bool }
+type t = { waypoints : waypoint list; reaim : bool; reaim_at_start : bool }
 type correction = { waypoint : int; heading_deg : float; off_deg : float }
 
 let max_waypoints = 6

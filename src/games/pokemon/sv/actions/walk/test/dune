@@ -324,3 +324,13 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_walk))
+
+(test
+ (name test_keyframe_reaim)
+ (modules test_keyframe_reaim)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
+
+(test
+ (name test_ground_centering)
+ (modules test_ground_centering)
+ (libraries ounit2 matchers gamepilot.sv_walk))

@@ -37,6 +37,7 @@ let meadow_seen ~watch ~keyframes ~surface ~ground m : Dodge_sticks.seen =
     keyframe =
       Option.bind keyframes (fun (k : Keyframe_watch.watch) -> k.read m);
     corridor = Option.map (fun s -> Live_corridor.read_surface s m) surface;
+    walkable_ground = Some (Sv_readers.Walkable_ground.read m);
   }
 
 let meadow_probes ~picture ~watch ~keyframes ~surface ~ground =
@@ -56,6 +57,7 @@ let meadow_probes ~picture ~watch ~keyframes ~surface ~ground =
   @ Sv_readers.Overworld_pokemon.probes ~picture
   @ Sv_readers.Alert_mark.probes ~picture
   @ Sv_readers.Curious_mark.probes ~picture
+  @ Sv_readers.Walkable_ground.probes ~picture
   @ Visual_stall.probes ~picture
   @ followed @ kf_ps @ lanes @ corridor_ps
 

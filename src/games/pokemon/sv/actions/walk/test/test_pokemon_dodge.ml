@@ -105,7 +105,9 @@ let turns_from_dead_ahead _ =
 
 let wall_takes_a_wide_turn _ =
   let deg = turn [ at 1.5 (-1.); at 1.5 0.; at 1.5 1. ] in
-  assert_bool (Printf.sprintf "turned %.0f" deg) (Float.abs deg >= 50.)
+  assert_bool
+    (Printf.sprintf "expected turn capped at 45 deg, got %.0f" deg)
+    (Float.abs deg >= 15. && Float.abs deg <= 45.)
 
 let clear_of_cases =
   [

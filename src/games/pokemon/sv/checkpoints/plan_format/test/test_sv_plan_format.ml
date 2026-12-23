@@ -131,6 +131,7 @@ type keyframe_waypoint = Sv_rules.Keyframe_steer.waypoint = {
 type keyframe_steer = Sv_rules.Keyframe_steer.t = {
   waypoints : keyframe_waypoint list;
   reaim : bool;
+  reaim_at_start : bool;
 }
 [@@deriving show]
 
@@ -667,8 +668,8 @@ let decode_cases =
     >:: refused "walk"
           {|{"legs": [[0, 500]], "map": "poco_path",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "give only one of \"legs\", \"route\", \"sticks\", or \
-           \"timed_sticks\".";
+          "give only one of \"legs\", \"route\", \"sticks\", \"timed_sticks\", \
+           or \"segments\".";
     "a confirm waypoint decodes"
     >:: decodes_to "walk"
           {|{"map": "glaseado", "by": "ride",
@@ -1209,7 +1210,8 @@ let decode_cases =
           "legs[0] is not [angle degrees, walk ms].";
     "no legs or route"
     >:: refused "walk" {|{"end": "dialog"}|}
-          "needs \"legs\", \"route\", \"sticks\", or \"timed_sticks\".";
+          "needs \"legs\", \"route\", \"sticks\", \"timed_sticks\", or \
+           \"segments\".";
     "timed sticks: a recorded sequence, waits as (0, 0) holds"
     >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
           (Move
@@ -1272,8 +1274,8 @@ let decode_cases =
     "timed sticks beside sticks refused"
     >:: refused "walk"
           {|{"sticks": [[0, 1, 100]], "timed_sticks": [[0, 1, 100]]}|}
-          "give only one of \"legs\", \"route\", \"sticks\", or \
-           \"timed_sticks\".";
+          "give only one of \"legs\", \"route\", \"sticks\", \"timed_sticks\", \
+           or \"segments\".";
     "indoor sticks walk"
     >:: decodes_to "walk" {|{"sticks": [[-1, 0, 3200], [0, -1, 2400]]}|}
           (Move
@@ -2651,6 +2653,7 @@ let dodge_keyframe_cases =
                             };
                           ];
                         reaim = true;
+                        reaim_at_start = false;
                       };
                 }));
     "end keyframe with gate"

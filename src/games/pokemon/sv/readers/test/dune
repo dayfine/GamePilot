@@ -845,3 +845,13 @@
  (deps
   (glob_files fixtures/far_band/*.pgm))
  (libraries ounit2 matchers gamepilot.sv_readers))
+
+(test
+ (name test_walkable_ground)
+ (modules test_walkable_ground)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers))

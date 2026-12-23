@@ -58,7 +58,7 @@ let mark_at x : Sv_readers.Alert_mark.mark =
    once; [interrupts] a scripted sequence of (time, interrupt) stops. *)
 let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
     ?(curious = fun _ -> []) ?(corridor = fun _ -> None)
-    ?(reaim = fun _ -> Ok ())
+    ?(walkable_ground = fun _ -> None) ?(reaim = fun _ -> Ok ())
     ?(reaim_keyframe = fun _ ~turned:_ ~at_ms:_ -> Ok ()) ?(setup_ms = 0.) ~seen
     () =
   let clock = ref 0. in
@@ -102,6 +102,7 @@ let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
                 rocks = [];
                 keyframe = None;
                 corridor = corridor !clock;
+                walkable_ground = walkable_ground !clock;
               }
             in
             if turn ~t_ms:!clock seen then Some (Dodge_sticks.Turn !clock)
@@ -229,11 +230,11 @@ let runs_from_a_mark _ =
   (match batches with
   | first :: fled :: _ ->
       assert_that first.ms (equal_to ~printer:string_of_int 8000);
-      assert_bool "left, the mark 45 degrees off" (fled.stick_x < -0.5);
-      assert_bool "held about 2 s after the mark" (fled.ms >= 6000)
+      assert_bool "left, clearing the mark" (fled.stick_x < -0.25);
+      assert_bool "held after the mark" (fled.ms >= 6000)
   | _ -> assert_failure "no turn");
-  assert_bool "back to the line afterwards"
-    (List.exists (fun s -> s.stick_x > 0.2) batches);
+  assert_bool "back toward the line afterwards"
+    (List.exists (fun s -> s.stick_x > 0.) batches);
   assert_bool "said so"
     (List.exists
        (fun l -> List.mem "noticed" (String.split_on_char ' ' l))
@@ -250,9 +251,8 @@ let one_frame_of_a_mark_is_run_through _ =
 let question_at x : Sv_readers.Curious_mark.mark =
   { x = x -. 12.; y = 300.; w = 24.; h = 40.; solid = 0.4; ring = 0.6 }
 
-(* A "?" a little right of the way ahead from 1.0 s to 1.3 s, its Pokémon
-   unseen (a Venomoth): the walk turns left at once, holds it until about 2 s
-   after the mark is gone, then comes back to the line. *)
+(* A ground "?" a little right of the way ahead from 1.0 s to 1.3 s: the walk
+   gives a gentle left sidestep (<= 22 deg), then comes back to the line. *)
 let keeps_away_from_a_question_mark _ =
   let curious t =
     if t >= 1000. && t <= 1300. then [ question_at 1100. ] else []
@@ -263,24 +263,30 @@ let keeps_away_from_a_question_mark _ =
   (match batches with
   | first :: away :: _ ->
       assert_that first.ms (equal_to ~printer:string_of_int 8000);
-      assert_bool "turned left" (away.stick_x < -0.5);
+      assert_bool "gentle left sidestep"
+        (away.stick_x < -0.2 && away.stick_x > -0.45);
       assert_bool "at the first frame of the mark" (away.at <= 1000.);
       assert_bool "the rest sent turned" (away.ms >= 6000)
   | _ -> assert_failure "no turn");
-  assert_bool "back to the line afterwards"
-    (List.exists (fun s -> s.stick_x > 0.2) batches)
+  assert_bool "back toward the line afterwards"
+    (List.exists (fun s -> s.stick_x > 0.) batches)
 
-(* A "?" at the view's left edge is kept away from too, to the right: it comes
-   at the player wherever it is. *)
-let keeps_right_of_a_question_mark_on_the_left _ =
-  let curious t =
-    if t >= 1000. && t <= 1300. then [ question_at 40. ] else []
+(* A "?" far to the left edge or high overhead (flying Pokémon, y < 200) is
+   passed straight without swerving off the path. *)
+let ignores_side_and_airborne_question_marks _ =
+  let side t = if t >= 1000. && t <= 1300. then [ question_at 40. ] else [] in
+  let steps_s, sent_s, _ = fake ~curious:side ~seen:(fun _ -> []) () in
+  assert_bool "side played"
+    (Result.is_ok (Dodge_sticks.play steps_s [ forward 4000 ]));
+  assert_that (List.length (sent_s ())) (equal_to ~printer:string_of_int 1);
+  let flying t =
+    if t >= 1000. && t <= 1300. then [ { (question_at 1050.) with y = 90. } ]
+    else []
   in
-  let steps, sent, _ = fake ~curious ~seen:(fun _ -> []) () in
-  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 4000 ]));
-  match sent () with
-  | _ :: away :: _ -> assert_bool "turned right" (away.stick_x > 0.3)
-  | _ -> assert_failure "no turn"
+  let steps_f, sent_f, _ = fake ~curious:flying ~seen:(fun _ -> []) () in
+  assert_bool "flying played"
+    (Result.is_ok (Dodge_sticks.play steps_f [ forward 4000 ]));
+  assert_that (List.length (sent_f ())) (equal_to ~printer:string_of_int 1)
 
 (* A Pokémon whose feet show at this pixel: beside the player, a little ahead
    and to the left, about 1 s of running off. *)
@@ -417,7 +423,9 @@ let unheld_dialog_skips_keyframe_reaim _ =
     reaimed_at := at_ms :: !reaimed_at;
     Ok ()
   in
-  let steer : Sv_rules.Keyframe_steer.t = { waypoints = []; reaim = true } in
+  let steer : Sv_rules.Keyframe_steer.t =
+    { waypoints = []; reaim = true; reaim_at_start = false }
+  in
   let interrupts =
     Sv_walk.Map_walk.
       [
@@ -500,6 +508,258 @@ let stalled_fails_leg_stalled _ =
   in
   assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "leg_stalled"))
 
+(* Regression for testing-16: a detour tail that completes without a frame
+   callback must not re-schedule the same tail over and over. *)
+let tail_without_frames_does_not_repeat _ =
+  let empty_seen : Dodge_sticks.seen =
+    {
+      pokemon = [];
+      landmark = [];
+      ground = None;
+      marks = [];
+      curious = [];
+      rocks = [];
+      keyframe = None;
+      corridor = None;
+      walkable_ground = None;
+    }
+  in
+  let clock = ref 0. in
+  let lines = ref [] in
+  let batch_n = ref 0 in
+  let race cmds ~started ~turn =
+    incr batch_n;
+    let start = !clock in
+    started start;
+    let hold_ms = batch_ms cmds in
+    if !batch_n = 1 then (
+      let t = start +. 200. in
+      clock := t;
+      if turn ~t_ms:t { empty_seen with marks = [ mark_at 960. ] } then
+        Some (Dodge_sticks.Turn t)
+      else (
+        clock := start +. float_of_int hold_ms;
+        None))
+    else if !batch_n = 2 then (
+      (* Walk 800 ms off-line during the detour, then finish the main batch. *)
+      let t = start +. 800. in
+      clock := t;
+      ignore (turn ~t_ms:t empty_seen);
+      clock := start +. float_of_int hold_ms;
+      None)
+    else (
+      (* Tail batch completes with no frame callbacks. *)
+      clock := start +. float_of_int hold_ms;
+      None)
+  in
+  let steps : Dodge_sticks.game_steps =
+    {
+      race;
+      check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Continue);
+      reaim_after_flee = (fun _ -> Ok ());
+      reaim_keyframe = (fun _ ~turned:_ ~at_ms:_ -> Ok ());
+      now = (fun () -> !clock);
+      failed =
+        (fun code detail ->
+          { Engine_run.Failure.code; detail; repeats = false });
+      log = (fun s -> lines := s :: !lines);
+    }
+  in
+  assert_that (Dodge_sticks.play steps [ forward 1200 ]) is_ok;
+  let tail_logs =
+    List.filter
+      (fun s ->
+        String.length s >= 10
+        && Option.is_some (String.index_opt s 'm')
+        &&
+        let sub = "more to finish the detour" in
+        let n = String.length s and m = String.length sub in
+        let rec has i =
+          if i + m > n then false
+          else if String.sub s i m = sub then true
+          else has (i + 1)
+        in
+        has 0)
+      !lines
+  in
+  assert_that (List.length tail_logs) (equal_to ~printer:string_of_int 1)
+
+(* Walkable-ground centring steers gently right away from a left wall/cliff even
+   with no wild Pokémon in view. *)
+let ground_centering_steers_away_from_left_wall _ =
+  let left_wall : Sv_readers.Walkable_ground.reading =
+    {
+      left = 0.15;
+      centre = 0.35;
+      right = 0.85;
+      left_hazard = true;
+      right_hazard = false;
+      player_anchor = 0.01;
+    }
+  in
+  let steps, sent, _ =
+    fake ~walkable_ground:(fun _ -> Some left_wall) ~seen:(fun _ -> []) ()
+  in
+  assert_that (Dodge_sticks.play steps [ forward 2000 ]) is_ok;
+  let steered_right = List.exists (fun s -> s.stick_x > 0.05) (sent ()) in
+  assert_bool "steered right away from left wall" steered_right
+
+(* Walkable-ground hazard clamp blocks a wild-Pokémon dodge from turning left
+   into a flagged left cliff/wall. *)
+let ground_centering_clamps_dodge_away_from_cliff _ =
+  let left_cliff : Sv_readers.Walkable_ground.reading =
+    {
+      left = 0.1;
+      centre = 0.6;
+      right = 0.85;
+      left_hazard = true;
+      right_hazard = false;
+      player_anchor = 0.01;
+    }
+  in
+  (* A "!" on the right normally asks to run left (stick_x < 0). *)
+  let steps, sent, _ =
+    fake
+      ~marks:(fun t -> if t >= 200. && t <= 600. then [ mark_at 1250. ] else [])
+      ~walkable_ground:(fun _ -> Some left_cliff)
+      ~seen:(fun _ -> [])
+      ()
+  in
+  assert_that (Dodge_sticks.play steps [ forward 2000 ]) is_ok;
+  let turned_into_cliff = List.exists (fun s -> s.stick_x < -0.05) (sent ()) in
+  assert_bool "never turned left into cliff" (not turned_into_cliff)
+
+(* Regression for testing-19: walkable-ground centring away from a left wall
+   must not ping-pong (+20 deg -> -5 deg -> +20 deg) with Pokemon_dodge's
+   back_to_line pull when no Pokémon is in view. *)
+let ground_centering_does_not_oscillate_with_back_to_line _ =
+  let left_wall : Sv_readers.Walkable_ground.reading =
+    {
+      left = 0.15;
+      centre = 0.35;
+      right = 0.85;
+      left_hazard = false;
+      right_hazard = false;
+      player_anchor = 0.01;
+    }
+  in
+  let steps, sent, _ =
+    fake ~walkable_ground:(fun _ -> Some left_wall) ~seen:(fun _ -> []) ()
+  in
+  assert_that (Dodge_sticks.play steps [ forward 2500 ]) is_ok;
+  let steered_right = List.exists (fun s -> s.stick_x > 0.05) (sent ()) in
+  let reversed_left = List.exists (fun s -> s.stick_x < -0.02) (sent ()) in
+  assert_bool "steered right away from left wall" steered_right;
+  assert_bool "never reversed left toward wall (no +20/-5 ping-pong)"
+    (not reversed_left)
+
+(* Open hillside asymmetry (tree/shadow on left, wide grass on right, but
+   centre >= 0.45 is wide open ahead) must not pull the walk off its planned
+   route (regression for testing-15 arrow3). *)
+let ground_centering_stays_quiet_when_center_open _ =
+  let hillside : Sv_readers.Walkable_ground.reading =
+    {
+      left = 0.35;
+      centre = 0.75;
+      right = 0.95;
+      left_hazard = false;
+      right_hazard = false;
+      player_anchor = 0.01;
+    }
+  in
+  let steps, sent, _ =
+    fake ~walkable_ground:(fun _ -> Some hillside) ~seen:(fun _ -> []) ()
+  in
+  assert_that (Dodge_sticks.play steps [ forward 2000 ]) is_ok;
+  let drifted = List.exists (fun s -> Float.abs s.stick_x > 0.05) (sent ()) in
+  assert_that drifted (equal_to ~printer:string_of_bool false)
+
+let reaim_at_start_runs_after_leading_standing_turn _ =
+  let events = ref [] in
+  let standing_turn : Sv_rules.Walk_args.stick_move =
+    {
+      x = 0.;
+      y = 0.;
+      right_stick = (1., 0.);
+      hold_ms = 600;
+      jump = false;
+      dash = false;
+    }
+  in
+  let steer : Sv_rules.Keyframe_steer.t =
+    { waypoints = []; reaim = true; reaim_at_start = true }
+  in
+  let empty_seen : Dodge_sticks.seen =
+    {
+      pokemon = [];
+      landmark = [];
+      ground = None;
+      marks = [];
+      curious = [];
+      rocks = [];
+      keyframe = None;
+      corridor = None;
+      walkable_ground = None;
+    }
+  in
+  let clock = ref 0. in
+  let steps : Dodge_sticks.game_steps =
+    {
+      race =
+        (fun cmds ~started ~turn ->
+          let s = !clock in
+          started s;
+          let ms = batch_ms cmds in
+          let rec tick t =
+            if t <= s +. float_of_int ms then (
+              ignore (turn ~t_ms:t empty_seen);
+              tick (t +. 100.))
+          in
+          tick s;
+          ignore (turn ~t_ms:(s +. float_of_int ms) empty_seen);
+          clock := s +. float_of_int ms;
+          events := Printf.sprintf "batch:%d" ms :: !events;
+          None);
+      check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Continue);
+      reaim_after_flee = (fun _ -> Ok ());
+      reaim_keyframe =
+        (fun _ ~turned:_ ~at_ms ->
+          events := Printf.sprintf "reaim:%.0f" at_ms :: !events;
+          Ok ());
+      now = (fun () -> !clock);
+      failed =
+        (fun code detail ->
+          { Engine_run.Failure.code; detail; repeats = false });
+      log = ignore;
+    }
+  in
+  assert_that
+    (Dodge_sticks.play steps ~steer [ standing_turn; forward 2000 ])
+    (is_ok_and_holds (equal_to ()));
+  assert_that (List.rev !events)
+    (equal_to ~printer:(String.concat ", ")
+       [ "batch:600"; "reaim:600"; "batch:2000" ])
+
+let cliff_fall_aborts_walk_immediately _ =
+  let falling : Sv_readers.Walkable_ground.reading =
+    {
+      left = 0.5;
+      centre = 0.5;
+      right = 0.5;
+      left_hazard = false;
+      right_hazard = false;
+      player_anchor = 0.;
+    }
+  in
+  let steps, _, _ =
+    fake ~walkable_ground:(fun _ -> Some falling) ~seen:(fun _ -> []) ()
+  in
+  let res =
+    Dodge_sticks.play steps [ forward 10000 ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "leg_fell"))
+
 let () =
   run_test_tt_main
     ("dodge_sticks"
@@ -516,8 +776,8 @@ let () =
            >:: one_frame_of_a_mark_is_run_through;
            "a \"?\" near the way ahead is kept away from"
            >:: keeps_away_from_a_question_mark;
-           "a \"?\" on the left is kept away from to the right"
-           >:: keeps_right_of_a_question_mark_on_the_left;
+           "side and airborne \"?\" marks are ignored"
+           >:: ignores_side_and_airborne_question_marks;
            "after a flee: away from the Pokémon fled from"
            >:: runs_from_the_pokemon_fled_from;
            "after a battle in lanes: no standing step"
@@ -539,4 +799,18 @@ let () =
            >:: corridor_clamp_blocks_dodge_into_wall;
            "confirmed visual stall fails leg_stalled"
            >:: stalled_fails_leg_stalled;
+           "detour tail without frames does not repeat"
+           >:: tail_without_frames_does_not_repeat;
+           "walkable-ground centring steers away from left wall"
+           >:: ground_centering_steers_away_from_left_wall;
+           "walkable-ground hazard clamp blocks dodge into cliff"
+           >:: ground_centering_clamps_dodge_away_from_cliff;
+           "walkable-ground centring does not oscillate with back_to_line"
+           >:: ground_centering_does_not_oscillate_with_back_to_line;
+           "walkable-ground centring stays quiet when center ahead is open"
+           >:: ground_centering_stays_quiet_when_center_open;
+           "reaim_at_start aligns after leading standing turn before walking"
+           >:: reaim_at_start_runs_after_leading_standing_turn;
+           "cliff fall aborts walk immediately with leg_fell"
+           >:: cliff_fall_aborts_walk_immediately;
          ])

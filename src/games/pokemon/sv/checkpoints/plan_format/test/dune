@@ -88,3 +88,8 @@
   gamepilot.sv_rules
   gamepilot.sv_plan_format
   gamepilot.sv_engine))
+
+(test
+ (name test_segment_decode)
+ (modules test_segment_decode)
+ (libraries ounit2 yojson gamepilot.sv_rules gamepilot.sv_plan_format))

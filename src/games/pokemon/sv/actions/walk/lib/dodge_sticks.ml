@@ -11,6 +11,7 @@ type seen = Dodge_frame.seen = {
   rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
   corridor : Sv_readers.Corridor_surface.reading option;
+  walkable_ground : Sv_readers.Walkable_ground.reading option;
 }
 
 type game_steps = {
@@ -101,6 +102,7 @@ let resumed (state : state) w ~deg ~tap =
       | Some (_, hits) -> Some hits
       | None -> state.steered_on);
     centre = w.centre;
+    ground_center = w.ground_center;
   }
 
 let tail_ms setup (state : state) w =
@@ -138,11 +140,15 @@ let calm_state setup moves (state : state) ~left =
 let after_battle_state setup steps moves state ~left =
   {
     (calm_state setup moves state ~left) with
-    tap = (if setup.lanes then Some Taps.after_battle_pitch else None);
+    tap =
+      (if (setup.lanes || setup.avoid) && Option.is_none setup.steer then
+         Some Taps.after_battle_pitch
+       else None);
     steered = false;
     battles = state.battles + 1;
     fled_at = Some (steps.now ());
     centre = Corridor_edges.empty_centre;
+    ground_center = Ground_centering.initial;
   }
 
 let arrived setup steps ~left =
@@ -168,6 +174,7 @@ let make_batch setup (state : state) ~hold_ms recorded rest start =
       arrived = false;
       steer = None;
       centre = state.centre;
+      ground_center = state.ground_center;
     }
   in
   let state = started setup state ~start ~hold_ms recorded in
@@ -190,6 +197,11 @@ let stall_error steps held_ms =
     (steps.failed "leg_stalled"
        (Printf.sprintf "walk stalled (%d ms) after 1 escape sidestep." held_ms))
 
+let fall_error steps =
+  Error
+    (steps.failed "leg_fell"
+       "cliff fall detected (player absent from torso anchor for ~2 s).")
+
 let rec play_from setup steps moves ~hold_ms (state : state) =
   let recorded = Timed_sticks.last ~hold_ms moves in
   let rest =
@@ -209,18 +221,22 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
         ~left:(left_at state ~start ~hold_ms)
         state w stop
 
-(* Recording ran out on a detour: hold last stick until back on the line. *)
+(* Recording ran out on a detour: hold last stick until back on the line.
+   A tail batch that ran to completion without interruption is already done. *)
 and finish setup steps moves (state : state) w =
-  match (last_moving moves, tail_ms setup state w) with
-  | Some m, Some ms ->
-      steps.log (tail_msg w ~ms);
-      play_from setup steps
-        [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
-        ~hold_ms:ms (tail_state state w ~ms)
-  | _ -> Ok ()
+  if state.tail || Ground_centering.engaged w.ground_center then Ok ()
+  else
+    match (last_moving moves, tail_ms setup state w) with
+    | Some m, Some ms ->
+        steps.log (tail_msg w ~ms);
+        play_from setup steps
+          [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
+          ~hold_ms:ms (tail_state state w ~ms)
+    | _ -> Ok ()
 
 and after_stop setup steps moves ~left state w = function
   | None -> finish setup steps moves state w
+  | Some (Turn _) when Ground_centering.fell w.ground_center -> fall_error steps
   | Some (Turn at_ms) when w.arrived -> arrived setup steps ~left:(left at_ms)
   | Some (Turn at_ms) ->
       log_turn setup steps state w ~left:(left at_ms) ~at_ms;
@@ -268,6 +284,34 @@ let keyframe_reached setup steps played =
            ^ ")."))
   | _ -> played
 
+let rec split_standing acc = function
+  | (m : Walk.stick_move) :: rest when Float.hypot m.x m.y < still ->
+      split_standing (m :: acc) rest
+  | rest -> (List.rev acc, rest)
+
+let play_reaimed_start (setup : setup) steps steer moves init =
+  let leading, rest = split_standing [] moves in
+  let lead_ms = Timed_sticks.total_ms leading in
+  let* () =
+    if lead_ms > 0 then play_from setup steps leading ~hold_ms:lead_ms init
+    else Ok ()
+  in
+  let* () =
+    steps.reaim_keyframe steer ~turned:(turned setup)
+      ~at_ms:(float_of_int lead_ms)
+  in
+  let rest_ms = Timed_sticks.total_ms rest in
+  if rest_ms <= 0 then Ok ()
+  else
+    let rest_init = { init with gap = on_recording setup rest } in
+    play_from setup steps rest ~hold_ms:rest_ms rest_init
+
+let play_with_start_reaim (setup : setup) steps moves init =
+  match setup.steer with
+  | Some steer when steer.reaim_at_start ->
+      play_reaimed_start setup steps steer moves init
+  | _ -> play_from setup steps moves ~hold_ms:setup.total_ms init
+
 let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
     ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw) moves =
   let setup =
@@ -305,7 +349,7 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
       steered = false;
       steered_on = None;
       centre = Corridor_edges.empty_centre;
+      ground_center = Ground_centering.initial;
     }
   in
-  keyframe_reached setup steps
-    (play_from setup steps moves ~hold_ms:setup.total_ms init)
+  keyframe_reached setup steps (play_with_start_reaim setup steps moves init)
