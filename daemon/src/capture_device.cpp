@@ -62,6 +62,25 @@ CaptureOpenTarget resolve_capture_device(
                      "; present: " + describe_present(devices));
 }
 
+std::optional<std::string> stable_capture_name(
+    const std::string& device,
+    const std::function<std::vector<CaptureDeviceInfo>()>& list_devices) {
+  const std::optional<int> index = parse_index(device);
+  if (!index) {
+    return device;
+  }
+  try {
+    for (const CaptureDeviceInfo& present : list_devices()) {
+      if (present.index == *index) {
+        return std::string(kAvfoundationIdPrefix) + present.id;
+      }
+    }
+  } catch (const BackendError&) {
+    // This platform cannot list them.
+  }
+  return std::nullopt;
+}
+
 std::string format_capture_devices(
     const std::vector<CaptureDeviceInfo>& devices) {
   std::string text;

@@ -58,6 +58,14 @@ CaptureOpenTarget resolve_capture_device(
     const std::string& device,
     const std::function<std::vector<CaptureDeviceInfo>()>& list_devices);
 
+// A `--capture` value that still names the same card after a re-plug, for
+// opening it again: an index becomes the "avf:" id of the card it is now, and
+// an id, path or name stays as it is. Nothing for an index where the cards
+// cannot be listed: it could by then be another console's card.
+std::optional<std::string> stable_capture_name(
+    const std::string& device,
+    const std::function<std::vector<CaptureDeviceInfo>()>& list_devices);
+
 // One line per device, "INDEX\tavf:ID\tNAME\n": the second column is the
 // `--capture` value that names that card.
 std::string format_capture_devices(

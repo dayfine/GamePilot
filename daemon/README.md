@@ -33,7 +33,11 @@ runs on one thread (the client is served between frames) except the watch page's
 Live, not lockstep (a capture card cannot be paused): a capture thread reads frames at the source's
 rate, stamps each with a `seq` and the daemon clock, and pushes it into a bounded ring; the server
 thread probes each frame from the ring and hands timed key segments to the controller when they are
-due. A full ring drops its oldest frame, which the server counts as a gap. `--replay` plays a recorded
+due. A full ring drops its oldest frame, which the server counts as a gap. A capture card whose reads
+fail (OpenCV gives a read up after 1 s with no new picture on macOS) is read on, and opened again after
+3 s without a picture: by its AVFoundation id if `--capture` gave an index, and never by a bare index where
+cards cannot be listed (Linux). stderr gets a line when reads fail and one when pictures are back.
+`--replay` plays a recorded
 video at its own frame rate; `--capture` opens a capture card through OpenCV (by index, or a path such as
 `/dev/video0`; 1920x1080 at 60 fps requested, in `MJPG` on Linux unless `--capture-fourcc` names
 another format, e.g. `YUYV`). `--capture-check` skips black frames for up to 5 s before it saves one. `--viewport` says where the game picture sits (`src/viewport.h`). `nso-gba`, the

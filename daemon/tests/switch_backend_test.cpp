@@ -248,6 +248,101 @@ void check_gaps_and_stalled_capture() {
   source.finish();
 }
 
+// Delivers its first frame, then what the test scripts: `failures` failed
+// reads, or failed reads until the `reopens_needed`th reopen, then frames
+// again. The counts are read from the test's thread.
+struct FailingSourceScript {
+  int failures = 0;
+  int reopens_needed = 0;
+  bool can_recover = true;
+};
+
+struct FailingSourceCounts {
+  std::atomic<int> reads{0};
+  std::atomic<int> reopens{0};
+};
+
+class FailingSource : public FrameSource {
+ public:
+  FailingSource(FailingSourceScript script, FailingSourceCounts& counts)
+      : script_(script), counts_(counts) {}
+
+  bool read(cv::Mat& frame) override {
+    const int read = ++counts_.reads;
+    if (read > 1 && (read <= 1 + script_.failures ||
+                     counts_.reopens < script_.reopens_needed)) {
+      return false;
+    }
+    sleep_ms(1);
+    frame = cv::Mat(4, 4, CV_8UC3, cv::Scalar::all(1));
+    return true;
+  }
+  double frame_rate() const override { return 60; }
+  bool can_recover() const override { return script_.can_recover; }
+  bool reopen() override { return ++counts_.reopens >= script_.reopens_needed; }
+
+ private:
+  FailingSourceScript script_;
+  FailingSourceCounts& counts_;
+};
+
+// Whether the capture gets to frame `seq` within 3 s.
+bool captures_up_to(const Backend& backend, std::int64_t seq) {
+  for (int i = 0; i < 3000 && capture_beat(backend).seq < seq; i++) {
+    sleep_ms(1);
+  }
+  return capture_beat(backend).seq >= seq;
+}
+
+// A capture card whose reads fail for a while: the capture reads on, and
+// reopens the card when that does not help. A source that ended is left alone.
+void check_failed_reads() {
+  const Clock clock;
+  test::FakeConsole console(clock);
+  const auto start = [&](FailingSourceScript script,
+                         FailingSourceCounts& counts, double reopen_after_ms) {
+    SwitchOptions options;
+    options.reopen_after_ms = reopen_after_ms;
+    return std::make_unique<SwitchBackend>(
+        std::make_unique<FailingSource>(script, counts), console.session, clock,
+        options);
+  };
+  constexpr double kNoReopenMs = 60000;
+  {
+    FailingSourceCounts counts;
+    const auto backend = start({.failures = 3}, counts, kNoReopenMs);
+    CHECK(captures_up_to(*backend, 5));
+    CHECK(counts.reopens == 0);
+  }
+  {
+    // The first reopen does not help, the second does.
+    FailingSourceCounts counts;
+    const auto backend = start({.reopens_needed = 2}, counts, 100);
+    CHECK(captures_up_to(*backend, 5));
+    CHECK(counts.reopens == 2);
+  }
+  {
+    // Ended: one failed read ends the capture, though more would follow.
+    FailingSourceCounts counts;
+    const auto backend =
+        start({.failures = 1, .can_recover = false}, counts, 0);
+    sleep_ms(200);
+    CHECK(counts.reads == 2);
+    CHECK(counts.reopens == 0);
+    CHECK(capture_beat(*backend).seq == 1);
+  }
+  {
+    // Shutdown while no picture comes, and the retries do not spin.
+    FailingSourceCounts counts;
+    auto backend = start({.reopens_needed = 1}, counts, kNoReopenMs);
+    sleep_ms(200);
+    CHECK(counts.reads > 2 && counts.reads < 20);
+    const double stop_ms = clock.now_ms();
+    backend.reset();
+    CHECK(clock.now_ms() - stop_ms < 1000);
+  }
+}
+
 // A short clip made from Switch screenshots plays at its own frame rate.
 void check_video_replay() {
   const std::string dir = GAMEPILOT_SWITCH_IMAGES_DIR;
@@ -1160,6 +1255,7 @@ int main() {
   check_stick_encoding();
   check_live_schedule();
   check_gaps_and_stalled_capture();
+  check_failed_reads();
   check_video_replay();
   check_latency_harness();
   check_latency_harness_on_fake_switch();

@@ -25,8 +25,18 @@ class FrameSource {
   virtual ~FrameSource() = default;
 
   // Blocks until the next frame (BGR) and writes it to `frame`. Returns false
-  // when the source has ended or failed.
+  // when no frame came: for good, unless the source can_recover().
   virtual bool read(cv::Mat& frame) = 0;
+
+  // Whether frames may still come after read() returned false. A capture card
+  // says yes: OpenCV gives up on a read after a while with no new picture (1 s
+  // on macOS) but the card keeps running. A video that ended says no.
+  virtual bool can_recover() const { return false; }
+
+  // Opens the device again, for a source that can_recover(); false when it did
+  // not open. Call it on the thread that calls read(). It can block for a few
+  // seconds.
+  virtual bool reopen() { return false; }
 
   // Frames per second the source delivers.
   virtual double frame_rate() const = 0;

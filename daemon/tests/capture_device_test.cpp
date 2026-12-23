@@ -81,6 +81,19 @@ void check_empty_id_is_an_error() {
         std::string::npos);
 }
 
+// The name a card is opened again by: never a bare index, which can be the
+// other card once one of them is unplugged.
+void check_stable_name() {
+  const auto list = [] { return two_identical_cards(); };
+  CHECK(stable_capture_name("1", list) == "avf:0x1140000534d2109");
+  CHECK(!stable_capture_name("2", list));
+  CHECK(!stable_capture_name("0", []() -> std::vector<CaptureDeviceInfo> {
+    throw BackendError("cannot list");
+  }));
+  CHECK(stable_capture_name("avf:0x1", must_not_list) == "avf:0x1");
+  CHECK(stable_capture_name("/dev/video0", must_not_list) == "/dev/video0");
+}
+
 void check_format() {
   CHECK(format_capture_devices(two_identical_cards()) ==
         "0\tavf:0x110000534d2109\tUSB Video\n"
@@ -96,6 +109,7 @@ int main() {
   check_avfoundation_id_resolves();
   check_unknown_id_lists_present();
   check_empty_id_is_an_error();
+  check_stable_name();
   check_format();
   return TEST_RESULT();
 }

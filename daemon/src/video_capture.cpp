@@ -38,9 +38,35 @@ bool is_black_frame(const cv::Mat& frame) {
 
 class CaptureCard : public FrameSource {
  public:
-  explicit CaptureCard(const CaptureCardConfig& config) {
-    const CaptureOpenTarget target =
-        resolve_capture_device(config.device, list_capture_devices);
+  explicit CaptureCard(const CaptureCardConfig& config)
+      : config_(config),
+        reopen_name_(
+            stable_capture_name(config.device, list_capture_devices)) {
+    if (!open(resolve_capture_device(config.device, list_capture_devices))) {
+      throw BackendError("cannot open capture device " + config.device);
+    }
+    const double rate = capture_.get(cv::CAP_PROP_FPS);
+    frame_rate_ = rate > 0 ? rate : config.frame_rate;
+  }
+
+  bool read(cv::Mat& frame) override { return capture_.read(frame); }
+  double frame_rate() const override { return frame_rate_; }
+  bool can_recover() const override { return true; }
+
+  bool reopen() override {
+    if (!reopen_name_) {
+      return false;
+    }
+    try {
+      return open(resolve_capture_device(*reopen_name_, list_capture_devices));
+    } catch (const BackendError&) {
+      return false;  // not plugged in now
+    }
+  }
+
+ private:
+  // Opens the card and requests the configured format.
+  bool open(const CaptureOpenTarget& target) {
 #if defined(__linux__)
     // Prefer V4L2 on Linux so CAP_PROP_FOURCC is honored; fall back to CAP_ANY
     // if V4L2 fails to open. OpenCV V4L2 defaults to uncompressed YUYV
@@ -57,26 +83,23 @@ class CaptureCard : public FrameSource {
     constexpr bool kPreferMjpg = false;
 #endif
     if (!opened) {
-      throw BackendError("cannot open capture device " + config.device);
+      return false;
     }
     const std::string fourcc =
-        effective_capture_fourcc(config.fourcc, kPreferMjpg);
+        effective_capture_fourcc(config_.fourcc, kPreferMjpg);
     if (fourcc.size() == 4) {
       capture_.set(cv::CAP_PROP_FOURCC,
                    cv::VideoWriter::fourcc(fourcc[0], fourcc[1], fourcc[2],
                                            fourcc[3]));
     }
-    capture_.set(cv::CAP_PROP_FRAME_WIDTH, config.width);
-    capture_.set(cv::CAP_PROP_FRAME_HEIGHT, config.height);
-    capture_.set(cv::CAP_PROP_FPS, config.frame_rate);
-    const double rate = capture_.get(cv::CAP_PROP_FPS);
-    frame_rate_ = rate > 0 ? rate : config.frame_rate;
+    capture_.set(cv::CAP_PROP_FRAME_WIDTH, config_.width);
+    capture_.set(cv::CAP_PROP_FRAME_HEIGHT, config_.height);
+    capture_.set(cv::CAP_PROP_FPS, config_.frame_rate);
+    return true;
   }
 
-  bool read(cv::Mat& frame) override { return capture_.read(frame); }
-  double frame_rate() const override { return frame_rate_; }
-
- private:
+  CaptureCardConfig config_;
+  std::optional<std::string> reopen_name_;  // nothing: never reopened
   cv::VideoCapture capture_;
   double frame_rate_ = 0;
 };
