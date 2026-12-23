@@ -215,9 +215,16 @@ int run_capture_check(const Flags& flags) {
     std::fprintf(stderr, "daemon: no frame from %s\n", from.c_str());
     return 1;
   }
+  int rereads = 0;
+  const gamepilot::GeometryCheck check = gamepilot::check_live_geometry(
+      *source, frame, flags.switch_options.viewport.picture,
+      gamepilot::kGeometryRereads, &rereads);
   gamepilot::save_png(flags.capture_check, frame);
-  const gamepilot::GeometryCheck check = gamepilot::check_geometry(
-      frame, flags.switch_options.viewport.picture);
+  if (rereads > 0) {
+    std::fprintf(stderr,
+                 "daemon: the picture did not fit at first; read %d more\n",
+                 rereads);
+  }
   std::fprintf(stderr,
                "daemon: %dx%d at %.2f fps after %d black frames, saved %s; "
                "%s\n",
