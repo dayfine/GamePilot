@@ -211,6 +211,12 @@ val within_time : limit_ms:int -> (unit -> 'a) -> 'a option
     that wait is not sent and [f] unwinds as from a raise. The engine's
     per-event time limit. *)
 
+val stop_when : (measurements -> string option) -> (unit -> 'a) -> 'a
+(** [f]'s result, but once a frame gives a reason, [f]'s waits on the game and
+    presses raise {!Stop_requested} with it and send nothing. An {!await} or
+    {!race} ends at that frame; any other batch already sent is unchanged and
+    runs to its end first. *)
+
 (** {1 Watch page}
 
     What the program shows on the watch page beside the video. Neither waits for

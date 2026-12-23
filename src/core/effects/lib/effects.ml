@@ -195,3 +195,52 @@ let within_time ~limit_ms f =
       exnc = (function Past_time_limit -> None | e -> raise e);
       effc;
     }
+
+(* [stop_when]'s first reason, kept once a frame gave it. *)
+type stop_watch = {
+  reason : measurements -> string option;
+  mutable stopped : string option;
+}
+
+let seen watch m =
+  if Option.is_none watch.stopped then watch.stopped <- watch.reason m;
+  Option.is_some watch.stopped
+
+(* The reason so far, the latest frame looked at too. *)
+let stop_reason watch =
+  if Option.is_none watch.stopped then
+    watch.stopped <- Option.bind (read ()) watch.reason;
+  watch.stopped
+
+(* [wait]'s answer to the program, or the stop once a frame gave a reason. *)
+let answer_or_stop watch wait k =
+  let answer = match wait () with v -> Ok v | exception e -> Error e in
+  match (watch.stopped, answer) with
+  | Some why, _ -> Effect.Deep.discontinue k (Stop_requested why)
+  | None, Ok v -> Effect.Deep.continue k v
+  | None, Error e -> Effect.Deep.discontinue k e
+
+let sends_or_waits : type a. a Effect.t -> bool = function
+  | Queue _ -> true
+  | eff -> waits_on_game eff
+
+(* Only the waits that watch frames already are asked again, with the reason
+   beside their own test: a batch goes out as the program sent it. *)
+let watched_wait : type a. stop_watch -> a Effect.t -> (unit -> a) option =
+ fun watch -> function
+  | Await (pred, timeout_ms) ->
+      Some (fun () -> await ~timeout_ms (fun m -> seen watch m || pred m))
+  | Race (commands, stop) ->
+      Some (fun () -> race commands ~stop:(fun m -> seen watch m || stop m))
+  | _ -> None
+
+let stop_when reason f =
+  let watch = { reason; stopped = None } in
+  let effc : type b. b Effect.t -> ((b, _) Effect.Deep.continuation -> _) option
+      =
+   fun eff ->
+    match if sends_or_waits eff then stop_reason watch else None with
+    | Some why -> Some (fun k -> Effect.Deep.discontinue k (Stop_requested why))
+    | None -> Option.map (answer_or_stop watch) (watched_wait watch eff)
+  in
+  Effect.Deep.try_with f () { effc }

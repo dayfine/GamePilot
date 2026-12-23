@@ -36,3 +36,9 @@ the profile, and the code keyboard's probes on home-cursor-on-last-played and
 user-select (fixtures/code_keyboard.probes.jsonl: their wide box now reads
 mostly fill) read differently from the unredacted captures; every reader reads
 them as before (no keyboard on either).
+
+`licence-in-use/` is one FireRed egg ride on console B, 2026-12-23 (640x360 run
+frames, whole): `before-riding`, the frame before the Switch suspended the game;
+`suspended-<frame>`, error 2819-0042 through its OK button's pulse; and the HOME
+screens the old soft reset then pressed into, `home-software-options` and
+`home-latest-version-dialog`. None shows a profile.
