@@ -255,6 +255,7 @@ struct FailingSourceScript {
   int failures = 0;
   int reopens_needed = 0;
   bool can_recover = true;
+  int reopen_ms = 0;  // how long a reopen blocks
 };
 
 struct FailingSourceCounts {
@@ -279,7 +280,11 @@ class FailingSource : public FrameSource {
   }
   double frame_rate() const override { return 60; }
   bool can_recover() const override { return script_.can_recover; }
-  bool reopen() override { return ++counts_.reopens >= script_.reopens_needed; }
+  bool reopen() override {
+    const int reopens = ++counts_.reopens;
+    sleep_ms(script_.reopen_ms);
+    return reopens >= script_.reopens_needed;
+  }
 
  private:
   FailingSourceScript script_;
@@ -340,6 +345,26 @@ void check_failed_reads() {
     const double stop_ms = clock.now_ms();
     backend.reset();
     CHECK(clock.now_ms() - stop_ms < 1000);
+  }
+  {
+    // Reopens that keep failing leave the heartbeat on the last picture.
+    FailingSourceCounts counts;
+    const auto backend = start({.reopens_needed = 1000}, counts, 20);
+    sleep_ms(300);
+    CHECK(counts.reopens >= 2);
+    CHECK(capture_beat(*backend).seq == 1);
+  }
+  {
+    // Shutdown during a reopen: no read follows it.
+    FailingSourceCounts counts;
+    auto backend = start({.reopens_needed = 1, .reopen_ms = 500}, counts, 20);
+    for (int i = 0; i < 3000 && counts.reopens == 0; i++) {
+      sleep_ms(1);
+    }
+    CHECK(counts.reopens == 1);
+    const int reads = counts.reads;
+    backend.reset();
+    CHECK(counts.reads == reads);
   }
 }
 

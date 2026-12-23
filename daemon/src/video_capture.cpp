@@ -54,14 +54,11 @@ class CaptureCard : public FrameSource {
   bool can_recover() const override { return true; }
 
   bool reopen() override {
-    if (!reopen_name_) {
-      return false;
-    }
-    try {
-      return open(resolve_capture_device(*reopen_name_, list_capture_devices));
-    } catch (const BackendError&) {
-      return false;  // not plugged in now
-    }
+    return reopen_name_ &&
+           reopen_capture_device(
+               *reopen_name_, list_capture_devices,
+               [this](const CaptureOpenTarget& target) { return open(target); },
+               [this] { capture_.release(); });
   }
 
  private:

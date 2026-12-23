@@ -72,6 +72,18 @@ std::optional<std::string> stable_capture_name(
     const std::string& device,
     const std::function<std::vector<CaptureDeviceInfo>()>& list_devices);
 
+// Opens a card again by its stable name, and only that card: `release` closes
+// the old session first, then the name is resolved and passed to `open`, and
+// resolved once more. A card that appeared or left in between moves the
+// indices, so when the name no longer gives the index that was opened, what
+// opened may be another console's card: it is released. False when the card is
+// not present, did not open, or was released.
+bool reopen_capture_device(
+    const std::string& stable_name,
+    const std::function<std::vector<CaptureDeviceInfo>()>& list_devices,
+    const std::function<bool(const CaptureOpenTarget&)>& open,
+    const std::function<void()>& release);
+
 // One line per device, "INDEX\tavf:ID\tNAME\n": the second column is the
 // `--capture` value that names that card.
 std::string format_capture_devices(

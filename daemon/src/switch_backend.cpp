@@ -72,12 +72,10 @@ bool SwitchBackend::read_after_failure(cv::Mat& image) {
                (clock_.now_ms() - last_ms) / 1000);
   double reopen_at_ms = last_ms + reopen_after_ms_;
   int failed_reads = 1;
-  int reopen_tries = 0;
   int reopened = 0;
   bool back = false;
   while (!back && !stop_.load()) {
     if (clock_.now_ms() >= reopen_at_ms) {
-      reopen_tries++;
       reopened += source_->reopen() ? 1 : 0;
       reopen_at_ms = clock_.now_ms() + reopen_after_ms_;
     } else {
@@ -91,10 +89,9 @@ bool SwitchBackend::read_after_failure(cv::Mat& image) {
   }
   std::fprintf(stderr,
                "daemon: capture: %s after %.1f s without a picture (%d failed "
-               "reads, %d of %d reopens worked)\n",
+               "reads, reopened %d times)\n",
                back ? "pictures are back" : "stopping",
-               (clock_.now_ms() - last_ms) / 1000, failed_reads, reopened,
-               reopen_tries);
+               (clock_.now_ms() - last_ms) / 1000, failed_reads, reopened);
   return back;
 }
 

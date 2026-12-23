@@ -85,6 +85,29 @@ std::optional<std::string> stable_capture_name(
   return std::nullopt;
 }
 
+bool reopen_capture_device(
+    const std::string& stable_name,
+    const std::function<std::vector<CaptureDeviceInfo>()>& list_devices,
+    const std::function<bool(const CaptureOpenTarget&)>& open,
+    const std::function<void()>& release) {
+  release();
+  try {
+    const CaptureOpenTarget target =
+        resolve_capture_device(stable_name, list_devices);
+    if (!open(target)) {
+      return false;
+    }
+    if (resolve_capture_device(stable_name, list_devices).index ==
+        target.index) {
+      return true;
+    }
+  } catch (const BackendError&) {
+    // Not plugged in, before or after the open.
+  }
+  release();
+  return false;
+}
+
 std::string format_capture_devices(
     const std::vector<CaptureDeviceInfo>& devices) {
   std::string text;
