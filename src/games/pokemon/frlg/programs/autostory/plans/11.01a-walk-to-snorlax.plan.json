@@ -1,0 +1,182 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: From Mr. Fuji's house (10.06), PokeGuy's way (1:11:24 on): Fly to Celadon and bike out onto Route 16, saved facing the Snorlax (31, 13). That save is where 11.01b's RNG attempts boot. With --options snorlax_rng=true it sells 3 Nuggets and buys 30 Great Balls in Lavender first. First half of the fork's StoryData/frlg-11.01.plan.json.",
+    "postconditions": {
+      "position": {
+        "map": "Route16",
+        "tiles": [
+          [32, 13]
+        ],
+        "facing": "west"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "11.01a-walk-to-snorlax",
+    "title": "Fly to Celadon City and bike to Route 16's Snorlax",
+    "start": {
+      "map": "LavenderTown_VolunteerPokemonHouse",
+      "tiles": [
+        [3, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "out_of_fuji_house",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "LavenderTown",
+            "tiles": [
+              [10, 12]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "from below Mr. Fuji (10.06) down and out of his house's door (4, 7) onto Lavender Town below its door (10, 11), where Fly works"
+      },
+      {
+        "id": "balls_for_snorlax",
+        "kind": "branch",
+        "when": "option:snorlax_rng=true",
+        "then": [
+          {
+            "id": "into_mart_for_balls",
+            "kind": "route",
+            "action": "walk",
+            "args": {
+              "target": {
+                "map": "LavenderTown_Mart",
+                "tiles": [
+                  [4, 2]
+                ],
+                "facing": "north"
+              }
+            },
+            "why": "in at the Mart's door (20, 15) and up column 4 to the wall (4, 1), as 08.03"
+          },
+          {
+            "id": "clerk_for_balls",
+            "kind": "route",
+            "action": "walk",
+            "args": {
+              "target": {
+                "map": "LavenderTown_Mart",
+                "tiles": [
+                  [4, 3]
+                ],
+                "facing": "west"
+              }
+            },
+            "why": "a tile back down, facing the clerk (2, 3) over the counter (3, 3)"
+          },
+          {
+            "id": "sell_nuggets_for_balls",
+            "kind": "game_action",
+            "action": "mart_sell",
+            "args": {
+              "item": "nugget",
+              "quantity": 3
+            },
+            "why": "+$15000 of 05.04's Nuggets: 7 are left after 10.01, and 20.01 sells up to 2 more"
+          },
+          {
+            "id": "buy_great_balls",
+            "kind": "game_action",
+            "action": "mart",
+            "args": {
+              "map": "LavenderTown_Mart",
+              "items": [
+                {
+                  "item": "great-ball",
+                  "quantity": 30
+                }
+              ]
+            },
+            "why": "$18000, with the Nuggets' $15000 and the about $8400 10.01's shopping leaves (console A, 2026-12-23). A miss resets to the save, so every attempt has all 30"
+          },
+          {
+            "id": "out_of_lavender_mart",
+            "kind": "route",
+            "action": "walk",
+            "args": {
+              "target": {
+                "map": "LavenderTown",
+                "tiles": [
+                  [10, 12]
+                ],
+                "facing": "south"
+              }
+            },
+            "why": "out of the Mart's door (20, 15) and back below Mr. Fuji's, where the walk without the option stands too"
+          }
+        ],
+        "why": "only a catch needs balls; without the option the walk goes straight on to Fly"
+      },
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeladonCity",
+          "slot": 4
+        },
+        "declared_after": {
+          "map": "CeladonCity",
+          "tiles": [
+            [48, 12]
+          ],
+          "facing": "south"
+        },
+        "why": "the Pidgey (Fly, 10.01), found in the party by its summary's species, flies to Celadon City, landing below the Pokemon Center's door (48, 11); pokeguy flies there from Mr. Fuji's at 1:11:30"
+      },
+      {
+        "id": "ride_bike",
+        "kind": "game_action",
+        "action": "ride_bike",
+        "why": "on the BICYCLE with SELECT (registered in 08.03)"
+      },
+      {
+        "id": "east_of_snorlax_wall",
+        "kind": "route",
+        "action": "bike",
+        "args": {
+          "target": {
+            "map": "Route16",
+            "tiles": [
+              [33, 14]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "west across Celadon and out onto Route 16's east end (Celadon's row 24 is the route's row 14), to the wall (32, 14) below the Snorlax's row: an approach to an A press ends on its tile, and held along row 13 the bike can end a row off, against the walls at (30..32, 12) or (30..32, 14)"
+      },
+      {
+        "id": "east_of_snorlax",
+        "kind": "route",
+        "action": "bike",
+        "args": {
+          "target": {
+            "map": "Route16",
+            "tiles": [
+              [32, 13]
+            ],
+            "facing": "west"
+          }
+        },
+        "why": "a tile north and a tile west from the wall, to face the Snorlax (31, 13), which with those walls closes the way west"
+      }
+    ]
+  }
+}

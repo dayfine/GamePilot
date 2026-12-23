@@ -324,10 +324,14 @@ tower_7f_below_grunt1_line: ok, on PokemonTower_7F (11, 11) north
 below_fuji: ok, on PokemonTower_7F (11, 5) north
 below_fuji_house: ok, on LavenderTown_VolunteerPokemonHouse (3, 4) west
 facing_fuji: ok, on LavenderTown_VolunteerPokemonHouse (3, 4) north
-== autostory/plans/11.01-route16-snorlax.plan.json
+== autostory/plans/11.01a-walk-to-snorlax.plan.json
 out_of_fuji_house: ok, on LavenderTown (10, 12) south
+into_mart_for_balls: ok, on LavenderTown_Mart (4, 2) north
+clerk_for_balls: ok, on LavenderTown_Mart (4, 3) west
+out_of_lavender_mart: ok, on LavenderTown (10, 12) south
 east_of_snorlax_wall: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end
 east_of_snorlax: ok, on Route16 (32, 13) west
+== autostory/plans/11.01b-snorlax-encounter.plan.json
 east_of_cycling_road_gate: FAILED: bad legs: no step west from (32, 13)
 == autostory/plans/11.02-cycling-road-to-fuchsia.plan.json
 through_cycling_gate: not walked: no start pose: count_items_before (count_items) declares no single-tile end
@@ -1681,4 +1685,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1410 route events: 1253 ok, 30 failed, 127 not walked
+== 1413 route events: 1256 ok, 30 failed, 127 not walked
