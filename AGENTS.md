@@ -117,7 +117,8 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
 - **Submodules are read-only.** `third_party/Arduino-Source` tracks the fork branch
   `gamepilot/base`, `third_party/Packages` tracks upstream, and `third_party/PokemonSimulation`
   tracks its `main`: never edit them here. Maps are read from PokemonSimulation
-  (`data/games/<game>/maps`), never copied; a map change lands there first. A program's own
+  (`data/games/<game>/maps`), never copied, except the floors the standard FRLG Centers share
+  (`frlg/overworld/lib/pokemon_center_*.json`); a map change lands there first. A program's own
   checkpoint plans live with it (`games/<game>/programs/<program>/plans/`) and are refined here.
 - **`gamepilot/base` is the whole overlay**: fork `main` plus the fewest, smallest patches
   GamePilot needs (today one: `CoreLib` exports its usage requirements). A daily sync
