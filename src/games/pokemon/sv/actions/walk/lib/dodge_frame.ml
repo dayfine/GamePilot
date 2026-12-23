@@ -278,29 +278,35 @@ let steering_tap (setup : setup) deg : tap =
     ms = S.tap_ms ~rate_deg_per_ms:setup.yaw.running deg;
   }
 
-let steer_from (setup : setup) (w : watch) steer ~at_ms hits =
+(* Only fire small camera steering taps when walking close to straight ahead so
+   a mid-dodge return does not stack with a camera tap; large heading errors
+   (>= 15 deg) still correct immediately rather than letting the walk drift
+   into a wall. *)
+let max_steer_dodge_deg = 15.
+let urgent_steer_deg = 15.
+
+let steer_from (setup : setup) (w : watch) ~(state : state) steer ~at_ms hits =
   match steer_reading setup steer ~at_ms hits with
-  | Some c ->
+  | Some c
+    when Float.abs state.deg <= max_steer_dodge_deg
+         || Float.abs c.off_deg >= urgent_steer_deg ->
       Option.iter
         (fun deg ->
           w.tap <- Some (steering_tap setup deg);
           w.steer <- Some (c, hits))
         (S.steer_deg steer c)
-  | None -> ()
-
-(* Only fire camera steering taps when walking close to straight ahead so a
-   mid-dodge return does not stack with a camera tap and overshoot. *)
-let max_steer_dodge_deg = 15.
+  | _ -> ()
 
 let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
     (seen : seen) =
   match (setup.steer, seen.keyframe, setup.follow) with
   | Some steer, Some hits, None
-    when Float.abs state.deg <= max_steer_dodge_deg
-         && t_ms >= state.tap_ready_at +. S.reading_lag_ms
+    when t_ms >= state.tap_ready_at +. S.reading_lag_ms
          && t_ms >= state.blind_until
          && state.steered_on <> Some hits ->
-      steer_from setup w steer ~at_ms:(recording_ms state ~start ~t_ms) hits
+      steer_from setup w ~state steer
+        ~at_ms:(recording_ms state ~start ~t_ms)
+        hits
   | _ -> ()
 
 let turn_changed w ~deg =
