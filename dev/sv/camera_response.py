@@ -19,6 +19,7 @@ YAW_RATE = np.array([0.0, 13.8, 29.4, 42.9, 53.4, 65.0, 77.3])  # degrees per se
 TILT_RATE = np.array([0.0, 14.5, 27.0, 41.0, 50.5, 63.0, 81.0])  # at TILT_KNOTS[2]
 TILT_KNOTS = np.array([-20.0, 0.0, 12.0, 24.0, 36.0, 45.0])
 TILT_FACTOR = np.array([1.5, 1.5, 1.5, 1.0, 0.6, 0.1])
+MAX_TILT_DEG = 47.0
 
 
 def yaw_rate(right_x):
@@ -51,6 +52,7 @@ def camera_path(
     now = tilt0
     for k in range(len(dt)):
         if right_y[k]:
-            now += float(tilt_rate(right_y[k], now)) * dt[k]
+            moved = now + float(tilt_rate(right_y[k], now)) * dt[k]
+            now = min(moved, max(now, MAX_TILT_DEG))
         tilt[k] = now
     return yaw, tilt

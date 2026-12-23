@@ -27,7 +27,9 @@ import frame_matches as fm
 import video_odometry as vo
 
 LOW_CONFIDENCE = 0.5
-MIN_SUPPORT = 12
+MIN_SUPPORT = 20
+# Below this a turn is not reported at all.
+UNREAD_CONFIDENCE = 0.2
 MIN_SUPPORT_SHARE = 0.35
 GOOD_SUPPORT = 80
 # A camera slower than this is standing still, degrees per second.
@@ -41,6 +43,8 @@ RUN_SPEED = 1.28
 # Movement of the picture beyond this, in pixels, means the player walks.
 WALK_PARALLAX = (0.35, 1.3)  # base, per second between the two frames
 VOTE_WINDOW_S = 0.3
+# The player gathers and loses speed this much later than the camera answers its stick.
+WALK_LAG_S = 0.1
 
 
 class PairTable(NamedTuple):
@@ -275,6 +279,9 @@ def infer(data: Dict[str, np.ndarray]) -> Inputs:
     left_x, left_y, left_conf = left_stick(data, walk_votes(data, table, yaw, tilt))
     t, play = data["t"], data["play"]
     dt = np.diff(t)
+    later = np.clip(np.searchsorted(t, (t[1:] + t[:-1]) / 2 + WALK_LAG_S), 1, len(t) - 1)
+    later = np.concatenate([[0], np.where(play[later], later, np.arange(1, len(t)))])
+    left_x, left_y, left_conf = left_x[later], left_y[later], left_conf[later]
     yaw_rate, tilt_rate = np.diff(yaw) / dt, np.diff(tilt) / dt
     yaw_rate[np.abs(yaw_rate) < STILL_RATE] = 0.0
     tilt_rate[np.abs(tilt_rate) < STILL_RATE] = 0.0
@@ -283,7 +290,7 @@ def infer(data: Dict[str, np.ndarray]) -> Inputs:
     on = play[1:] & play[:-1]
     turn_conf = np.where(on, turn_conf[1:], 0.0)
     left_conf = np.where(on, left_conf[1:], 0.0)
-    unread = turn_conf == 0.0
+    unread = turn_conf < UNREAD_CONFIDENCE
     right_x[unread], right_y[unread] = np.nan, np.nan
     left_x, left_y = np.where(on, left_x[1:], np.nan), np.where(on, left_y[1:], np.nan)
     lag = cr.PICTURE_LAG_S

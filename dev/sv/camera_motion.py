@@ -90,6 +90,15 @@ def _unit(v: np.ndarray) -> np.ndarray:
     return v / max(float(np.linalg.norm(v)), 1e-12)
 
 
+def _rows_unit(v: np.ndarray) -> np.ndarray:
+    return v / np.linalg.norm(v, axis=1, keepdims=True)
+
+
+def _off_axis(cos: np.ndarray) -> np.ndarray:
+    """Sine of an angle from its cosine, kept off zero."""
+    return np.sqrt(np.maximum(1.0 - cos**2, 0.05**2))
+
+
 def _cost(r: np.ndarray, sigma: float) -> float:
     return float(np.log1p((r / sigma) ** 2).sum())
 
@@ -229,9 +238,11 @@ def check_candidate(a: np.ndarray, b: np.ndarray, fit) -> Candidate:
     """Orient the movement and count the matches that really support a fit.
 
     A match close to its epipolar line supports the fit only when it moved along the line
-    the way a point in front of the camera must: against the camera's movement.
+    the way a point in front of the camera must: against the camera's movement. Players
+    mostly run where they look, so it takes a clear majority to call a movement backwards.
     """
     yaw, t1, t2, t, _, r, cov = fit
+    t = t if t[2] >= 0 else -t
     m1 = tilt_matrix(t1)
     close = np.abs(r) < 3 * MATCH_SIGMA
     if not close.any():
@@ -244,7 +255,8 @@ def check_candidate(a: np.ndarray, b: np.ndarray, fit) -> Candidate:
     toward = ahead[:, :2] * t[2] - t[:2]  # image shift per unit of movement and nearness
     along = (shift * toward).sum(1) / np.maximum(np.linalg.norm(toward, axis=1), 1e-6)
     slack = 2.0 / vo.F_PX
-    if (close & (along > slack)).sum() < (close & (along < -slack)).sum():
+    with_t, against_t = (close & (along > slack)).sum(), (close & (along < -slack)).sum()
+    if against_t > with_t + 0.1 * close.sum():
         t, along = -t, -along
     good = close & (along > -slack)
     parallax = float(np.median(np.linalg.norm(shift[good], axis=1))) * vo.F_PX if good.any() else 0.0
@@ -268,26 +280,33 @@ def travel_grid() -> np.ndarray:
 def solve_travel(
     a: np.ndarray, b: np.ndarray, yaw: float, tilt1: float, tilt2: float
 ) -> Tuple[Candidate, float]:
-    """The movement direction for a turn that is already known, and its error in degrees."""
+    """The movement direction for a turn that is already known, and its error in degrees.
+
+    A match far from the movement's own direction shows it best, and noise moves such a
+    match off its line the most. Each residual is divided by that, or noise alone would
+    pull the answer towards where the camera looks.
+    """
     m1, rot21 = tilt_matrix(tilt1), yaw_matrix(yaw) @ tilt_matrix(tilt2)
-    la, lb = a @ m1.T, b @ rot21.T
+    la, lb = _rows_unit(a @ m1.T), _rows_unit(b @ rot21.T)
     normals = np.cross(lb, la)  # the movement lies across every one of these
+    # A pixel is a smaller angle away from the middle of the picture.
+    sigma = MATCH_SIGMA / np.linalg.norm(a, axis=1)
     grid = travel_grid()
-    r = normals @ grid.T
-    scale = np.linalg.norm(lb, axis=1) * np.linalg.norm(la, axis=1)
-    r = r / scale[:, None]
-    t = grid[np.argmin(np.log1p((r / (3 * MATCH_SIGMA)) ** 2).sum(0))]
+    r = normals @ grid.T / _off_axis(la @ grid.T) / sigma[:, None]
+    t = grid[np.argmin(np.log1p((r / 3.0) ** 2).sum(0))]
     info = np.eye(3)
-    unit = normals / scale[:, None]
-    for _ in range(12):
+    cost = math.inf
+    for _ in range(20):
+        unit = normals / (_off_axis(la @ t) * sigma)[:, None]
         res = unit @ t
-        w = 1.0 / (MATCH_SIGMA**2 + res**2)
-        info = (unit * w[:, None]).T @ unit
-        t_new = np.linalg.eigh(info)[1][:, 0]
-        done = abs(t_new @ t) > 1 - 1e-10
-        t = t_new
-        if done:
+        new_cost = float(np.log1p(res**2).sum())
+        if cost - new_cost < 1e-3:
             break
+        cost, best = new_cost, t
+        w = 1.0 / (1.0 + res**2)
+        info = (unit * w[:, None]).T @ unit
+        t = np.linalg.eigh(info)[1][:, 0]
+    t = best
     weak = float(np.linalg.eigvalsh(info)[1])
     fit = (yaw, tilt1, tilt2, t, 0.0, sampson(a, b, rot21, t, m1), np.eye(5) * 1e-6)
     cand = check_candidate(a, b, fit)
