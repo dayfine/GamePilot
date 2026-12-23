@@ -145,14 +145,46 @@ let settle_tie u h ~advance_radius uadvs =
   | [ only ] -> Some only
   | tied -> agreed resolved ~advance_radius tied
 
-(* The advance the uncertain attempts agree on most; [None] on a tie the
-   history, when asked, does not settle. *)
-let mode u h ~advance_radius ~history_settles_ties = function
+(* Fewer attempts than this agree by chance too often. *)
+let min_agreeing_attempts = 3
+
+(* Differs: the C++ counts only around the newest attempt's own advances, so an
+   advance between them and the others' is never tried. Here every attempt's
+   advances are: the one most attempts are near, neighbours counted as one,
+   when the newest attempt is near it too. *)
+let agreed_by_all u ~advance_radius =
+  let count = count_near u ~advance_radius in
+  let uadvs =
+    List.concat_map
+      (fun (c, states) -> List.map (uncalibrated c) states)
+      u.attempts
+    |> List.sort_uniq compare
+  in
+  let top = List.fold_left (fun best a -> max best (count a)) 0 uadvs in
+  let tied = List.filter (fun a -> count a = top) uadvs in
+  match (tied, List.rev tied, List.rev u.attempts) with
+  | first :: _, last :: _, newest :: _
+    when top >= min_agreeing_attempts && last - first <= 2 * advance_radius ->
+      let middle = List.nth tied (List.length tied / 2) in
+      if near ~advance_radius middle newest then Some middle else None
+  | _ -> None
+
+(* The advance the uncertain attempts agree on most; [None] on a tie that
+   neither the history nor all the attempts' advances, when asked, settle. *)
+let mode u h ~advance_radius ~history_settles_ties ~attempts_settle_ties uadvs =
+  let settled_by_history () =
+    if history_settles_ties then settle_tie u h ~advance_radius uadvs else None
+  in
+  let settled_by_attempts () =
+    if attempts_settle_ties then agreed_by_all u ~advance_radius else None
+  in
+  let or_else next = function None -> next () | some -> some in
+  match uadvs with
   | [ only ] -> Some only
-  | uadvs -> (
-      match agreed u ~advance_radius uadvs with
-      | None when history_settles_ties -> settle_tie u h ~advance_radius uadvs
-      | mode -> mode)
+  | _ ->
+      agreed u ~advance_radius uadvs
+      |> or_else settled_by_history
+      |> or_else settled_by_attempts
 
 let most_likely_hit mode (c, states) =
   let dist s = abs (uncalibrated_truncated c s - mode) in
@@ -180,8 +212,9 @@ let decide ~log u h ~max_length mode =
   let entries = keep_newest ~max_length (h.entries @ picked) in
   { finished = true; uncertain = empty_uncertain; history = { entries } }
 
-let update ?(history_settles_ties = false) ~log u h ~max_length c
-    ~max_advance_possibilities ~advance_radius ~force_finish hits =
+let update ?(history_settles_ties = false) ?(attempts_settle_ties = false) ~log
+    u h ~max_length c ~max_advance_possibilities ~advance_radius ~force_finish
+    hits =
   if hits = [] then (
     log "No matches found.";
     { finished = true; uncertain = u; history = h })
@@ -193,7 +226,9 @@ let update ?(history_settles_ties = false) ~log u h ~max_length c
   else
     let uadvs = List.sort_uniq compare (List.map (uncalibrated c) hits) in
     let u = { attempts = u.attempts @ [ (c, hits) ] } in
-    match mode u h ~advance_radius ~history_settles_ties uadvs with
+    match
+      mode u h ~advance_radius ~history_settles_ties ~attempts_settle_ties uadvs
+    with
     | None ->
         log "More than 1 possible advances value hit.";
         { finished = true; uncertain = u; history = h }
