@@ -127,6 +127,17 @@ class CameraResponseTest(unittest.TestCase):
             self.assertAlmostEqual(float(cr.right_x_for(cr.yaw_rate(x))), x, places=6)
             self.assertAlmostEqual(float(cr.right_y_for(cr.tilt_rate(x, 30.0), 30.0)), x, places=6)
 
+    def test_diagonal_push_shares_one_full_push(self):
+        n = 100
+        dt, one, none = np.full(n, 0.01), np.ones(n), np.zeros(n)
+        aside, _ = cr.camera_path(dt, one, none, 0.0)
+        left, _ = cr.camera_path(dt, -one, none, 0.0)
+        corner, _ = cr.camera_path(dt, one, one, 0.0)
+        # Full circles timed on the console, with no focal length involved: 88 degrees per second.
+        self.assertAlmostEqual(aside[-1], 88.0, delta=2.0)
+        self.assertAlmostEqual(left[-1], -aside[-1])
+        self.assertAlmostEqual(corner[-1], aside[-1] / math.sqrt(2.0))
+
     def test_tilt_stops_near_its_limit(self):
         n = 400
         _, tilt = cr.camera_path(np.full(n, 0.01), np.zeros(n), np.full(n, -1.0), 20.0)
@@ -252,6 +263,13 @@ class ScoreTest(unittest.TestCase):
         sticks[:, :2] = 1.0
         x, y, _, _ = si.Track(sticks).walk(0, 100, 0.0)
         self.assertAlmostEqual(math.hypot(x, y), 1.0)
+
+    def test_square_and_round_corner_turn_the_camera_alike(self):
+        square, circle = np.zeros((100, 4)), np.zeros((100, 4))
+        square[:, 2:], circle[:, 2:] = 1.0, math.sqrt(0.5)
+        for a, b in zip(si.Track(square).walk(0, 100, 0.0), si.Track(circle).walk(0, 100, 0.0)):
+            self.assertAlmostEqual(a, b)
+        self.assertAlmostEqual(si.Track(square).rx[0], math.sqrt(0.5))
 
     def test_drift_windows_never_cross_a_gap_in_gameplay(self):
         n = 12000

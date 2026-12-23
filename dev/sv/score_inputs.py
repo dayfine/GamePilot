@@ -40,9 +40,9 @@ class Track:
 
     def __init__(self, sticks: np.ndarray, known: Optional[np.ndarray] = None):
         self.lx, self.ly, self.rx, self.ry = sticks.T.copy()
-        # A square stick reaches 1.41 in its corners; the player is taken to run no faster there.
-        full = np.maximum(1.0, np.hypot(self.lx, self.ly))
-        self.lx, self.ly = self.lx / full, self.ly / full
+        # The player is taken to run no faster in a square stick's corners than ahead.
+        self.lx, self.ly = cr.counted_push(self.lx, self.ly)
+        self.rx, self.ry = cr.counted_push(self.rx, self.ry)
         self.sure = np.ones(len(sticks), bool) if known is None else known
         self.moving = np.hypot(self.lx, self.ly) > MOVING
         self.angle = np.degrees(np.arctan2(self.lx, self.ly))

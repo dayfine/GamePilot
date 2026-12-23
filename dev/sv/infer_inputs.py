@@ -34,6 +34,8 @@ MIN_SUPPORT_SHARE = 0.35
 GOOD_SUPPORT = 80
 # A camera slower than this is standing still, degrees per second.
 STILL_RATE = 3.0
+# A turn this many times faster than the stick can make was not made by the stick.
+TOO_FAST = 1.2
 # Camera position relative to the player's pivot, by tilt, in units of its distance at 20
 # degrees down, and the run speed in the same units per second.
 ARM_TILT = np.array([-10.0, 2.0, 12.0, 20.0, 30.0, 43.0])
@@ -160,7 +162,7 @@ def camera_angles(
         confidence[i + 1 : j + 1] = np.maximum(confidence[i + 1 : j + 1], discount * trust[k])
     # Faster than the stick can turn it: the camera was moved by the game, or misread.
     dt = np.diff(t, prepend=t[0] - 1.0)
-    confidence[np.abs(np.diff(yaw, prepend=yaw[0])) / dt > 1.35 * cr.YAW_RATE[-1]] *= 0.3
+    confidence[np.abs(np.diff(yaw, prepend=yaw[0])) / dt > TOO_FAST * cr.FULL_YAW_RATE] *= 0.3
     return yaw, tilt, confidence
 
 
