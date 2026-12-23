@@ -27,7 +27,7 @@ import video_odometry as vo
 MINIMAP_CENTER = (580, 299)
 MINIMAP_RADIUS = 38
 LONG_GAP_S = 0.45
-CACHE_FORMAT = 4
+CACHE_FORMAT = 5
 # Below this many agreeing matches, or this share of them, a pair is matched again.
 WEAK_INLIERS = 60
 WEAK_SHARE = 0.6
