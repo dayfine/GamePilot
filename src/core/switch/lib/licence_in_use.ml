@@ -80,7 +80,8 @@ type limits = {
 
 (* Headroom on the error captures, shifted too (test_licence_in_use): the edge
    reads 0.33 at least, the long line's end 0.14 to 0.20, the line above 0, the
-   screen beside it 1. No other frame there passes more than two limits. *)
+   screen beside it 1. No other frame there has more than two of the
+   four shares in range. *)
 let limits =
   {
     ok_edge_min = 0.15;
@@ -103,3 +104,7 @@ let shown m =
 let message =
   "licence_in_use: the Switch suspended the game (error 2819-0042) because it \
    was opened on another system; it is left open, nothing pressed"
+
+let stop_when_shown ~picture f =
+  Effects.with_probes (probes ~picture) (fun () ->
+      Effects.stop_when (fun m -> if shown m then Some message else None) f)

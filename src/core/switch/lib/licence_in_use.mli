@@ -41,3 +41,8 @@ val shown : Effects.measurements -> bool
 val message : string
 (** What a run stopped by this screen gives as its reason, starting with
     [licence_in_use]. *)
+
+val stop_when_shown : picture:Wire.box -> (unit -> 'a) -> 'a
+(** The function's result, its waits on the game stopped with {!message} once
+    the screen is {!shown} ({!Effects.stop_when}), {!probes} subscribed
+    meanwhile. *)
