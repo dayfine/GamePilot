@@ -28,14 +28,11 @@ import video_odometry as vo
 MATCH_SIGMA = 0.5 / vo.F_PX
 TILT_PRIOR_DEG = 3.0
 MIN_MATCHES = 12
-# Two motions whose robust costs (_cost) are closer than this fit equally well. In the recorded
-# drives, the best turn beats no turn by less than this in 95 of 100 pairs without a turn, and
-# by 60 or more in pairs with one.
+# Two motions whose robust costs (_cost) are closer than this fit equally well: noise alone
+# lets a turn that never happened, of up to half a degree, fit this much better than none.
+# A real half degree gains about three times as much.
 TIE_COST = 8.0
-TIE_COST_PER_MATCH = 0.01  # noise alone moves the cost by about this much per match
-# A motion this much worse than the best may still be the true one: wrong matches are wrong
-# together, so their cost is not even noise.
-RIVAL_COST = 20.0
+TIE_COST_PER_MATCH = 0.06
 SLIDE_OFFSETS = (-0.8, 0.0, 0.8)  # degrees
 REPEAT_GAP_S = 0.4
 FAR_ROW = 200
@@ -351,7 +348,7 @@ def solve_pair(matches: np.ndarray, tilt: float, dt: float) -> Optional[PairMoti
     side without a turn: nearly the same matches agree with both, so counting them cannot
     tell the two apart. How closely they fit can, and it decides here. The camera stands
     still far more often than it turns: a turn that fits only a little better than none is
-    read as none. When another motion fits as well as the chosen one, how far apart their turns
+    read as none. When another motion fits nearly as well as the chosen one, how far apart their turns
     are goes into the error given for the turn.
     """
     matches = steady_matches(matches, dt)
@@ -364,26 +361,30 @@ def solve_pair(matches: np.ndarray, tilt: float, dt: float) -> Optional[PairMoti
     # straight ahead with about the turn that alone would move the picture as much as it moved.
     slide = math.degrees(float(np.median(a[:, 0] - b[:, 0])))
     starts = coarse_search(a, b, tilt, dt) + [(0.0, 0.0, still.travel)]
-    starts += [(slide + off, 0.0, np.array([0.0, 0.0, 1.0])) for off in SLIDE_OFFSETS]
+    ahead = np.array([0.0, 0.0, 1.0])
+    starts += [(slide + off, 0.0, ahead) for off in SLIDE_OFFSETS]
     fits = [refine(a, b, yaw, tilt, tilt + dtilt, t, tilt) for yaw, dtilt, t in starts]
     found = [check_candidate(a, b, fit) for fit in fits]
     costs = [_cost(fit[5], MATCH_SIGMA) for fit in fits]
     first = int(np.argmin(costs))
     best = found[first]
     # The same tilt error in both frames is no turn: it may not count for one.
-    still_fits = [refine(a, b, 0.0, tilt, tilt, t, tilt, (MATCH_SIGMA,), no_turn=True) for t in (still.travel, best.travel)]
+    still_fits = [
+        refine(a, b, 0.0, tilt, tilt, t, tilt, (MATCH_SIGMA,), no_turn=True)
+        for t in (still.travel, best.travel, ahead)
+    ]
+    tie = TIE_COST + TIE_COST_PER_MATCH * len(m)
     still_cost = min(_cost(fit[5], MATCH_SIGMA) for fit in still_fits)
     cov = best.cov
     yaw_sd = math.sqrt(max(cov[0, 0], 1e-8))
     tilt_sd = math.sqrt(max(cov[1, 1] + cov[2, 2] - 2 * cov[1, 2], 1e-8))
     others = [c.support for c in found if abs(c.yaw - best.yaw) > 3 or abs((c.tilt2 - c.tilt1) - (best.tilt2 - best.tilt1)) > 3]
-    if still_cost - costs[first] < TIE_COST + TIE_COST_PER_MATCH * len(m):
+    if still_cost - costs[first] < tie:
         return PairMotion(0.0, tilt, tilt, still.travel, math.hypot(yaw_sd, best.yaw),
                           math.hypot(tilt_sd, best.tilt2 - best.tilt1), 99.0,
                           still.support, len(m), still.parallax, best.support)
-    for c, cost in zip(found, costs):
-        if cost - costs[first] < RIVAL_COST and abs(c.yaw - best.yaw) > yaw_sd:
-            yaw_sd = abs(c.yaw - best.yaw)
+    rivals = [(0.0, still_cost)] + [(c.yaw, cost) for c, cost in zip(found, costs)]
+    yaw_sd = max([yaw_sd] + [abs(yaw - best.yaw) for yaw, cost in rivals if cost - costs[first] < 2 * tie])
     return PairMotion(
         float(best.yaw),
         float(best.tilt1),
