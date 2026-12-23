@@ -82,7 +82,7 @@ slowpoke 190 water psychic
 slowbro 75 water psychic
 magnemite 190 electric steel
 magneton 60 electric steel
-farfetch-d 45 normal flying
+farfetchd 45 normal flying
 doduo 190 normal flying
 dodrio 45 normal flying
 seel 190 water water

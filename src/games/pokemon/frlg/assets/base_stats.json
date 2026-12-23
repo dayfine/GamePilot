@@ -409,7 +409,7 @@
         "genderThreshold": -2,
         "abilities": ["Magnet Pull", "Sturdy"]
     },
-    "farfetch-d": {
+    "farfetchd": {
         "baseStats": [52,65,55,58,62,60],
         "genderThreshold": 126,
         "abilities": ["Keen Eye", "Inner Focus"]

@@ -167,6 +167,16 @@ let table_tests =
            (fun p -> Egg_targets.of_parent p <> None)
            Egg_targets.parent_ids)
         (bool true) );
+    ( "every egg and parent has base stats, which the egg search needs"
+    >:: fun _ ->
+      let db = Result.get_ok (Frlg_rng.Base_stats.load ()) in
+      let missing =
+        List.concat_map
+          (fun (t : Egg_targets.t) -> [ t.species; t.parent ])
+          Egg_targets.all
+        |> List.filter (fun s -> Frlg_rng.Base_stats.find db s = None)
+      in
+      assert_that (String.concat ", " missing) (string "") );
     ( "every stage of a link-traded line gives its egg, at medium" >:: fun _ ->
       List.iter
         (fun (parent, egg) ->
