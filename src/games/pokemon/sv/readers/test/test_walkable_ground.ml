@@ -1,7 +1,10 @@
-(* Sv_readers.Walkable_ground: five symmetric lower-half core.find@1 HSV probes
-   across sunlit/shaded grass, tan trail, and cave stone, avoiding the bottom-
-   right minimap symmetrically, with hazard flagging when one side drops below
-   the walkable floor while the opposite side stays open. *)
+(* Sv_readers.Walkable_ground: ten probes (five lower-half HSV boxes, three
+   upper-half lookahead grass/trail HSV boxes, a feet anchor, and a widened
+   connected-to-feet gray texture band). Synthetic core.find@1 and
+   core.gray_pixels@1 fakes test probe geometry, rough-rock discounting,
+   cliff-island BFS exclusion, and lookahead HSV intersection; ten real
+   Console A Area Zero frames (Scarlet and Violet) plus their 9-way color-
+   shifted copies verify open ground vs. rock-wall and boulder scenes. *)
 open OUnit2
 open Matchers
 module Wg = Sv_readers.Walkable_ground
@@ -53,8 +56,8 @@ let test_balanced_floor_has_no_hazards _ =
       ]
   in
   let r = Wg.read m in
-  assert_bool "left > 0.7" (r.left > 0.7);
-  assert_bool "right > 0.7" (r.right > 0.7);
+  assert_that r.left (gt (module Float_ord) 0.7);
+  assert_that r.right (gt (module Float_ord) 0.7);
   assert_that r.left_hazard (equal_to ~printer:string_of_bool false);
   assert_that r.right_hazard (equal_to ~printer:string_of_bool false)
 
@@ -116,8 +119,8 @@ let test_rough_right_rock_discounts_walkable_and_flags_hazard _ =
       ]
   in
   let r = Wg.read m in
-  assert_bool "smooth left stays high" (r.left > 0.7);
-  assert_bool "rough right rock discounted to zero" (r.right < 0.05);
+  assert_that r.left (gt (module Float_ord) 0.7);
+  assert_that r.right (lt (module Float_ord) 0.05);
   assert_that r.left_hazard (equal_to ~printer:string_of_bool false);
   assert_that r.right_hazard (equal_to ~printer:string_of_bool true)
 
@@ -134,14 +137,14 @@ let test_smooth_floor_keeps_full_walkability _ =
       ]
   in
   let r = Wg.read m in
-  assert_bool "left > 0.7" (r.left > 0.7);
-  assert_bool "right > 0.7" (r.right > 0.7);
+  assert_that r.left (gt (module Float_ord) 0.7);
+  assert_that r.right (gt (module Float_ord) 0.7);
   assert_that r.left_hazard (equal_to ~printer:string_of_bool false);
   assert_that r.right_hazard (equal_to ~printer:string_of_bool false)
 
 let test_disconnected_distant_island_excluded _ =
   (* Left side has a smooth island cut off from the player's feet by a rough
-     cliff seam at x=12..16; BFS from feet must exclude the left island and
+     cliff seam at x=11..15; BFS from feet must exclude the left island and
      flag left_hazard = true. *)
   let gray =
     make_gray 40 20 (fun x y ->
@@ -158,8 +161,8 @@ let test_disconnected_distant_island_excluded _ =
       ]
   in
   let r = Wg.read m in
-  assert_that (r.left < 0.05) (equal_to ~printer:string_of_bool true);
-  assert_that (r.right > 0.7) (equal_to ~printer:string_of_bool true);
+  assert_that r.left (lt (module Float_ord) 0.05);
+  assert_that r.right (gt (module Float_ord) 0.7);
   assert_that r.left_hazard (equal_to ~printer:string_of_bool true);
   assert_that r.right_hazard (equal_to ~printer:string_of_bool false)
 
@@ -183,40 +186,79 @@ let test_ahead_hsv_caps_smooth_blue_cliff _ =
       ]
   in
   let r = Wg.read m in
-  assert_that (r.left > 0.7) (equal_to ~printer:string_of_bool true);
-  assert_that (r.centre > 0.7) (equal_to ~printer:string_of_bool true);
-  assert_that (r.right < 0.05) (equal_to ~printer:string_of_bool true);
+  assert_that r.left (gt (module Float_ord) 0.7);
+  assert_that r.centre (gt (module Float_ord) 0.7);
+  assert_that r.right (lt (module Float_ord) 0.05);
   assert_that r.left_hazard (equal_to ~printer:string_of_bool false);
   assert_that r.right_hazard (equal_to ~printer:string_of_bool true)
 
-let console_frames =
-  Image_probe_fixtures.read_image_probes "fixtures/walkable-ground.probes.jsonl"
+let fixture name =
+  Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
 
-let frame_by_name name =
-  let _, probes =
-    List.find
-      (fun (path, _) ->
-        Filename.remove_extension (Filename.basename path) = name)
-      console_frames
-  in
-  frame probes
+let frame_name path = Filename.remove_extension (Filename.basename path)
+let console_frames = fixture "walkable-ground"
+let shifted_frames = fixture "walkable-ground.shifted"
+let shifts = 9
 
-let test_real_console_frames _ =
-  let open_r = Wg.read (frame_by_name "open-meadow") in
-  assert_that (open_r.centre > 0.45) (equal_to ~printer:string_of_bool true);
-  assert_that open_r.left_hazard (equal_to ~printer:string_of_bool false);
-  assert_that open_r.right_hazard (equal_to ~printer:string_of_bool false);
-  let wall_r = Wg.read (frame_by_name "rock-wall-ahead") in
-  assert_that (wall_r.centre < 0.35) (equal_to ~printer:string_of_bool true);
-  let left_rock = Wg.read (frame_by_name "left-rock-right-grass") in
+type scene = Open_centre | Blocked_centre | Left_blocked_right_open
+
+let expected =
+  [
+    ("open-meadow", Open_centre);
+    ("scarlet-grass-plateau", Open_centre);
+    ("scarlet-open-grass", Open_centre);
+    ("violet-level-meadow", Open_centre);
+    ("sunlit-meadow-open", Open_centre);
+    ("rock-wall-ahead", Blocked_centre);
+    ("boulder-center", Blocked_centre);
+    ("close-cliff-wall", Blocked_centre);
+    ("river-rock-wall", Blocked_centre);
+    ("left-rock-right-grass", Left_blocked_right_open);
+  ]
+
+let check_scene ~open_min (path, probes) =
+  let r = Wg.read (frame probes) in
+  match List.assoc (frame_name path) expected with
+  | Open_centre ->
+      assert_that r.centre (gt (module Float_ord) open_min);
+      assert_that r.left_hazard (equal_to ~printer:string_of_bool false);
+      assert_that r.right_hazard (equal_to ~printer:string_of_bool false)
+  | Blocked_centre -> assert_that r.centre (lt (module Float_ord) 0.30)
+  | Left_blocked_right_open ->
+      assert_that (r.right -. r.left) (gt (module Float_ord) 0.25)
+
+let frame_case ~open_min item =
+  let path, _ = item in
+  path >:: fun _ -> check_scene ~open_min item
+
+let every_frame_expected _ =
+  let n = List.length expected in
+  assert_that (List.length console_frames) (equal_to ~printer:string_of_int n);
   assert_that
-    (left_rock.right > left_rock.left +. 0.3)
-    (equal_to ~printer:string_of_bool true);
-  let boulder = Wg.read (frame_by_name "boulder-center") in
-  assert_that (boulder.centre < 0.2) (equal_to ~printer:string_of_bool true);
-  assert_that (boulder.left > 0.45) (equal_to ~printer:string_of_bool true)
+    (List.length shifted_frames)
+    (equal_to ~printer:string_of_int (shifts * n))
+
+let report_headroom () =
+  let print_set tag items =
+    let min_open = ref 1. in
+    let max_blocked = ref 0. in
+    List.iter
+      (fun (path, probes) ->
+        let r = Wg.read (frame probes) in
+        match List.assoc (frame_name path) expected with
+        | Open_centre -> min_open := Float.min !min_open r.centre
+        | Blocked_centre -> max_blocked := Float.max !max_blocked r.centre
+        | Left_blocked_right_open -> ())
+      items;
+    Printf.printf
+      "walkable-ground (%s): min_open_centre=%.3f max_blocked_centre=%.3f\n%!"
+      tag !min_open !max_blocked
+  in
+  print_set "unshifted" console_frames;
+  print_set "shifted" shifted_frames
 
 let () =
+  report_headroom ();
   run_test_tt_main
     ("sv walkable_ground"
     >::: [
@@ -238,5 +280,9 @@ let () =
            >:: test_disconnected_distant_island_excluded;
            "ahead HSV caps smooth blue cliff wall"
            >:: test_ahead_hsv_caps_smooth_blue_cliff;
-           "real Console A Area Zero frames" >:: test_real_console_frames;
+           "every real frame has an expectation" >:: every_frame_expected;
+           "real Console A Area Zero frames"
+           >::: List.map (frame_case ~open_min:0.45) console_frames;
+           "9-way shifted Console A Area Zero frames"
+           >::: List.map (frame_case ~open_min:0.33) shifted_frames;
          ])

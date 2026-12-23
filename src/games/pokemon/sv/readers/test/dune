@@ -850,7 +850,7 @@
  (name test_walkable_ground)
  (modules test_walkable_ground)
  (deps
-  (glob_files fixtures/walkable-ground.probes.jsonl))
+  (glob_files fixtures/walkable-ground*.probes.jsonl))
  (libraries
   sv_readers
   switch
