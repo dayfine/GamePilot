@@ -47,8 +47,11 @@ you know them: the test eggs' searches then predict the egg's IVs from both pare
 do for Blastoise and the Ditto.
 
 The in-game trades' Mr. Mime, Farfetch'd, Lickitung and Jynx always have the same IVs, so a run at
-medium compatibility fills them in. Any other parent without `parent_ivs` is searched with the
-inherited stats left free, which still finds the hit but less surely.
+medium compatibility fills them in. If yours came from another player by link trade instead, pass
+its own `parent_ivs`: the filled-in ones would rule out the true frame.
+
+Any other parent without `parent_ivs` is searched with the inherited stats left free, which still
+finds the hit but less surely.
 
 | Egg | Parent with the Ditto | Compatibility | Also needs |
 |---|---|---|---|
@@ -160,7 +163,7 @@ Give each as `--options KEY=VALUE`:
 | `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg: party (the default: left after the parent, taken back with it), daycare (left there before: only the parent goes in and out) or back (at the Day Care, taken back to the party with the parent) |
 | `deposit_as` | wartortle \| ivysaur \| charmeleon \| electabuzz \| hitmonlee \| hitmonchan \| omastar \| kabutops \| magmar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
 | `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |
-| `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (another species than the plan's without them: inherited stats free) |
+| `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (without them: the plan's own for its species, the game's for an in-game trade at medium compatibility, else inherited stats free) |
 | `parent_slot` | text | optional | where the parent is kept, as BOX/POS (position 0-29), when that is not its living-dex slot: taken from there and put back there (an in-game trade's Mr. Mime in Box 1) |
 | `held_seed` | text | optional | the held frame's seed (hex) 02-egg-held saved on, for 03-egg-pickup |
 | `held_advance` | 0 to 100000 | optional | the held frame's advance 02-egg-held saved on, for 03-egg-pickup |

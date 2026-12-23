@@ -1,7 +1,8 @@
 (* The run's options over an egg_rng plan's species (through the args'
    "species_option", else the parent option's baby), compatibility (the
    option, the species' row, the plan's), parents (the plan's rows for its own
-   species; for another the Ditto's and parent_ivs', else none) and held pin
+   species; for another the Ditto's with parent_ivs' or the species' row's, else
+   none) and held pin
    (held_seed, held_advance: 02's commit for 03). *)
 
 module J = Json_field
