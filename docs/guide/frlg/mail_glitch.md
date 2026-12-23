@@ -1,4 +1,4 @@
-# Mail Glitch: activation (FireRed)
+# Mail Glitch: activation
 
 Turns on the Mail Glitch on a post-game FireRed save, then copies one item with it.
 
@@ -26,16 +26,18 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 You need:
 
-- **FireRed, English.** LeafGreen's Game Corner prizes differ, and the Japanese game stores mail
-  differently.
-- **A post-game save**: the plans walk through Celadon, Vermilion, Route 2, Lavender, the Pokémon
+- **FireRed or LeafGreen, English.** For LeafGreen pass `--options game=leafgreen`: Abra costs fewer
+  coins there, and the 200 the plan buys cover it. The Japanese games store mail differently.
+- **A post-game save**, or an earlier one with `--options route=pre_e4`: the plans walk through Celadon, Vermilion, Route 2, Lavender, the Pokémon
   Tower and Victory Road, and fly between towns.
 - **A sweeper** (default **Blastoise** with **Blizzard**; pass `--options sweeper=SPECIES` and
   `--options depleted-move=MOVE` for another starter/move) in the party to fight the grind's battles
-  and Lea & Jed, plus members that know **Fly** and **Cut**. Pass the Fly user's party slot as
+  and Lea & Jed, plus members that know **Fly** and **Cut**. For another sweeper also pass
+  `--options sweeper_moves=2,4`, its attacking moves' slots. Pass the Fly user's party slot as
   `--options fly_slot=N`: each Fly checks that member's menu lists FLY and stops at once if not.
 - **Two free party slots**: Abra (a Game Corner prize) joins in 01-celadon-setup and Spearow (caught on Route
   16) in 02-trade-farfetchd. On the Switch, `--make-room MAP` can deposit members for you (see below).
+- **Ten Poké Balls** for Spearow, or ten of another kind named with `--options ball=great-ball`.
 - **Enough money** for every purchase on the way.
 - **Where to stand**: outdoors, somewhere you can Fly from. The first thing 01-celadon-setup does is Fly to
   Celadon City.
@@ -65,7 +67,10 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
+| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
 | `sweeper` | text | default `blastoise` | party member that leads and sweeps battles (species slug) |
+| `sweeper_moves` | some of 1 \| 2 \| 3 \| 4 | optional | the sweeper's move slots in the grinds, best first (overrides each plan's, which are Blastoise's) |
+| `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball | optional | the ball 02's Spearow catch needs in the bag (overrides the plan's poke-ball) |
 | `depleted-move` | text | default `blizzard` | sweeper move whose PP is drained on Route 8 so the Leppa Berry fires |
 | `route` | pre_e4 | optional | plan route manifest under plans/routes/ (omit for the post-E4 Victory Road route) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
@@ -119,7 +124,7 @@ steps and its log, and stop it.
 | 07-glitch-prep | Prepare Leppa and Retro Mail for Lea & Jed on Route 16 |
 | 08-activate-and-verify | Turn the Mail Glitch on against Lea & Jed on Route 16, read the glitched mail, duplicate one Antidote |
 
-<!-- plans: 7967fea6d397 -->
+<!-- plans: 6d364aba06cb -->
 <!-- /generated -->
 
 In plain words, beyond the table:

@@ -145,10 +145,18 @@ let decode strategies obj =
     (Pokemon_engine.Failure.cause ~repeats:true "bad_args")
     (read_args strategies obj)
 
+let sweeper_moves_option = "sweeper_moves"
+
 let apply_options options t =
-  match Run_options.find options "sweeper" with
-  | Some sweeper -> { t with sweeper }
-  | None -> t
+  let sweeper =
+    Option.value (Run_options.find options "sweeper") ~default:t.sweeper
+  in
+  let slots = Run_options.list options sweeper_moves_option in
+  let from_zero slot = Option.map pred (int_of_string_opt slot) in
+  let sweeper_moves =
+    Option.fold ~none:t.sweeper_moves ~some:(List.filter_map from_zero) slots
+  in
+  { t with sweeper; sweeper_moves }
 
 let met goal ~known = List.mem goal.learn_move known
 let heal_due s ~since_heal = since_heal >= s.heal_every

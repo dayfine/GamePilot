@@ -65,8 +65,12 @@ val decode :
     ["max_battles"], ["strategy"] (default {!default_strategy}) and ["round"]
     (default [false]). [bad_args] naming the field. *)
 
+val sweeper_moves_option : string
+(** The run option naming the sweeper's move slots, from 1. *)
+
 val apply_options : Run_options.t -> t -> t
-(** Applies [--options sweeper=SPECIES] over the plan's sweeper when given. *)
+(** The plan with [--options sweeper=SPECIES] and [sweeper_moves=2,4] over its
+    own sweeper and move slots, each when given. *)
 
 val met : goal -> known:string list -> bool
 (** The grinder knows the move. *)
