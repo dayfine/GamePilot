@@ -109,7 +109,8 @@ it: `--options held_seed=A91A --options held_advance=594`.
 Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to learn the seed
 (another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
 are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
-stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain.
+stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain. It also
+stops when the save turns out to hold another held frame (Known limits, below).
 
 ### Aiming between two shiny advances
 
@@ -192,7 +193,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to Box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 25168aea2114 -->
+<!-- plans: 9ef9a8bcc811 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,

@@ -5,10 +5,7 @@ module H = Frlg_rng.Rng_calibration_history
 module EM = Frlg_rng.Egg_miss_search
 module Refine = Egg_calibration_refine
 
-(* In some 700 simulated correct saves of 10 eggs (both compatibilities, the
-   parents' IVs known or not, 1 egg in 20 misread) a lead of 3 stopped one; a
-   lead of 2 stopped 1 in 9 where a third of the eggs fell outside the pickup
-   window. *)
+(* One egg fits several nearby frames by chance; three rarely agree on one. *)
 let wrong_save_lead = 3
 
 type t = {

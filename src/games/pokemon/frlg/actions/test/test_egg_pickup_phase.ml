@@ -4,6 +4,7 @@
    until its newest hit is the target. *)
 
 open OUnit2
+open Matchers
 open Frlg_actions
 module P = Egg_pickup_phase
 module H = Frlg_rng.Rng_calibration_history
@@ -452,64 +453,84 @@ let off_save ?t ?(held_delta = -6) ?(deltas = [ 9 ]) ?(max_attempts = 8)
   | Ok (end_, state) -> (end_, state.attempts)
   | Error e -> assert_failure e
 
-let held_end = function
-  | P.Held_missed { seed; advance } ->
-      Printf.sprintf "held missed: %04X@%d" seed advance
-  | Hatched_shiny -> "shiny"
-  | Hit_not_shiny -> "hit, not shiny"
-  | Out_of_attempts -> "out of attempts"
-  | Shiny_at_pond -> "pond"
-  | Egg_missing -> "no egg"
-  | Not_hatched -> "no hatch"
+type frame = H.state = { seed : int; advance : int } [@@deriving show]
 
+type end_ = P.end_ =
+  | Hatched_shiny
+  | Hit_not_shiny
+  | Out_of_attempts
+  | Shiny_at_pond
+  | Egg_missing
+  | Not_hatched
+  | Held_missed of frame
+[@@deriving show]
+
+(* How the run ended, after how many attempts. *)
 let ends name want got =
   name >:: fun _ ->
-  let end_, attempts = got () in
-  assert_equal ~printer:Fun.id want
-    (Printf.sprintf "%s, %d" (held_end end_) attempts)
+  assert_that (got ()) (equal_to ~printer:[%show: end_ * int] want)
+
+let missed = Held_missed { seed = held_seed; advance = 994 }
 
 (* A pair's two shiny advances, the aim between them not shiny. *)
 let unverified_pair_tests =
   let t = { target with shiny_advances = between } in
   [
     ends "not verified, a pair's later advance off the held frame is no hit"
-      "held missed: 5A0E@994, 3"
+      (missed, 3)
       (off_save ~t ~deltas:[ 2 ] ~held_unverified:true);
     ends "not verified, a pair's earlier advance off the held frame is no hit"
-      "held missed: 5A0E@994, 3"
+      (missed, 3)
       (off_save ~t ~deltas:[ -1 ] ~held_unverified:true);
     ends "not verified, a pair's later advance on the held frame is a hit"
-      "hit, not shiny, 1"
+      (Hit_not_shiny, 1)
       (off_save ~t ~held_delta:0 ~deltas:[ 2 ] ~held_unverified:true);
     ends "not verified, a pair's earlier advance on the held frame is a hit"
-      "hit, not shiny, 1"
+      (Hit_not_shiny, 1)
       (off_save ~t ~held_delta:0 ~deltas:[ -1 ] ~held_unverified:true);
   ]
 
+(* The first egg records the target pickup off the held frame; the second fits
+   the held frame on two pickups it cannot tell apart, so records none. *)
+let off_save_then_unsettled () =
+  let calls = ref [] in
+  let g = fake ~seeds:target_seeds calls in
+  let resets () = List.length (List.filter (( = ) "collect") !calls) in
+  let egg_search ~held ~(pickup : Frlg_rng.Egg_miss_search.window) _ =
+    if resets () > 1 then [ pair held pickup 10; pair held pickup 40 ]
+    else if held.Frlg_rng.Egg_miss_search.radius < 6 then []
+    else [ pair ~held_delta:(-6) held pickup 0 ]
+  in
+  let g = { g with egg_search; indistinguishable = (fun _ -> false) } in
+  match run ~max_attempts:2 ~held_unverified:true g with
+  | Ok (end_, state) -> (end_, state.attempts)
+  | Error e -> assert_failure e
+
 let unverified_save_tests =
   [
-    ends "not verified, every egg 6 early: ends at the third"
-      "held missed: 5A0E@994, 3"
+    ends "not verified, an egg that records none is not the last one's hit"
+      (Out_of_attempts, 2) off_save_then_unsettled;
+    ends "not verified, every egg 6 early: ends at the third" (missed, 3)
       (off_save ~held_unverified:true);
-    ends "verified, every egg 6 early: goes on" "out of attempts, 8"
+    ends "verified, every egg 6 early: goes on" (Out_of_attempts, 8)
       (off_save ~held_unverified:false);
-    ends "not verified, every egg on the frame: goes on" "out of attempts, 8"
+    ends "not verified, every egg on the frame: goes on" (Out_of_attempts, 8)
       (off_save ~held_delta:0 ~held_unverified:true);
-    ends "not verified, no egg fits near: goes on" "out of attempts, 8"
+    ends "not verified, no egg fits near: goes on" (Out_of_attempts, 8)
       (off_save ~held_delta:9 ~held_unverified:true);
-    ends "not verified, two eggs 6 early: not enough" "out of attempts, 2"
+    ends "not verified, two eggs 6 early: not enough" (Out_of_attempts, 2)
       (off_save ~max_attempts:2 ~held_unverified:true);
     ends "not verified, the evidence on the last attempt still ends it"
-      "held missed: 5A0E@994, 3"
+      (missed, 3)
       (off_save ~max_attempts:3 ~held_unverified:true);
     ends "not verified, the target pickup off another held frame is no hit"
-      "held missed: 5A0E@994, 3"
+      (missed, 3)
       (off_save ~deltas:[ 0 ] ~held_unverified:true);
     ends "not verified, the target pickup on the frame is a hit"
-      "hit, not shiny, 1"
+      (Hit_not_shiny, 1)
       (off_save ~held_delta:0 ~deltas:[ 0 ] ~held_unverified:true);
     ends "verified, the target pickup off another held frame: as before"
-      "hit, not shiny, 1"
+      (Hit_not_shiny, 1)
       (off_save ~deltas:[ 0 ] ~held_unverified:false);
   ]
 

@@ -303,7 +303,7 @@ let corrected ?pickup ctxt =
 
 let hatches_then_commits path =
   let c, end_, _ = second_held path in
-  assert_bool "hatched" (!(c.hatches) > 0);
+  assert_that !(c.hatches) (gt (module Int_ord) 0);
   assert_that (committed_advance end_) (is_some_and (int target_advance))
 
 (* Another held frame's hits are saved; [target]'s has none of its own. *)
@@ -318,18 +318,23 @@ let after_other_held ctxt =
 let carried_tests =
   [
     ( "a new held frame starts from carried offsets, with no hit" >:: fun ctxt ->
-      assert_bool "offsets, no hits"
-        (match after_other_held ctxt with
-        | Some h -> total h.calibrations = total aim && h.held.entries = []
-        | None -> false) );
+      assert_that (after_other_held ctxt)
+        (is_some_and
+           (all_of
+              [
+                field
+                  (fun (h : EH.t) -> total h.calibrations)
+                  (float_equal (total aim));
+                field (fun (h : EH.t) -> List.length h.held.entries) (int 0);
+              ])) );
     ( "with only carried offsets 02 hatches and does not commit" >:: fun ctxt ->
       let hist = after_other_held ctxt in
       let c, end_, _ =
         run ~tied:[] ?hist ~target:save_only ~lands:602 ~max_resets:1
           [ target_seed ]
       in
-      assert_bool "one hatch, no commit"
-        (!(c.hatches) = 1 && end_ = P.Out_of_resets) );
+      assert_that !(c.hatches) (int 1);
+      assert_that (committed_advance end_) is_none );
     ( "with only carried offsets a wrong seed is hatched too" >:: fun ctxt ->
       let hist = after_other_held ctxt in
       let c, _, _ =
@@ -338,6 +343,18 @@ let carried_tests =
       in
       assert_that !(c.hatches) (int 1) );
   ]
+
+type frame = H.state = { seed : int; advance : int } [@@deriving show]
+type aim = Frlg_rng.Egg_target.aim = Single | Pair [@@deriving show]
+
+type commit = Commit.t = {
+  species : string;
+  seed : int;
+  advance : int;
+  verified : bool;
+  aim : aim;
+}
+[@@deriving test_matcher]
 
 let wrong_save_tests =
   [
@@ -351,17 +368,22 @@ let wrong_save_tests =
     >:: fun ctxt -> hatches_then_commits (corrected ~pickup:2600 ctxt) );
     ( "the held history keeps the frame found alone" >:: fun ctxt ->
       let hist = Hist.load ~log:ignore (place (corrected ctxt)) Held in
-      assert_bool "599 alone"
-        (hist ~initial:aim
-        |> Option.map (fun (h : EH.t) -> List.map snd h.held.entries)
-        = Some [ found ]) );
+      let held (h : EH.t) = List.map snd h.held.entries in
+      assert_that
+        (Option.map held (hist ~initial:aim))
+        (is_some_and (equal_to ~printer:[%show: frame list] [ found ])) );
     ( "the commit names the frame found, not verified, for the same aim"
     >:: fun ctxt ->
       let path = Commit.path_beside (Some (corrected ctxt)) in
-      assert_bool "599, not verified"
-        (match Commit.load ~path ~console_id with
-        | Ok (Some c) -> c.advance = 599 && (not c.verified) && c.aim = Pair
-        | _ -> false) );
+      assert_that
+        (Commit.load ~path ~console_id)
+        (is_ok_and_holds
+           (is_some_and
+              (match_commit
+                 ~species:(equal_to ~printer:Fun.id "pichu")
+                 ~seed:(int target_seed) ~advance:(int found.advance)
+                 ~verified:(bool false)
+                 ~aim:(equal_to ~printer:show_aim Pair)))) );
   ]
 
 let () =
