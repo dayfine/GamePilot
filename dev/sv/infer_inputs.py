@@ -43,6 +43,10 @@ RUN_SPEED = 1.28
 # Movement of the picture beyond this, in pixels, means the player walks.
 WALK_PARALLAX = (0.35, 1.3)  # base, per second between the two frames
 VOTE_WINDOW_S = 0.3
+# Error of a turn read from all pairs together, and the least error of any turn, degrees.
+JOINED_SD = 0.3
+LEAST_TURN_SD = 0.05
+SIDE_DOUBT = 1.0
 # The player gathers and loses speed this much later than the camera answers its stick.
 WALK_LAG_S = 0.1
 
@@ -208,11 +212,23 @@ def walk_vote(cand: cm.Candidate, travel_sd: float, yaw: float, tilt1: float, ti
     )
 
 
+def side_doubt(a: np.ndarray, b: np.ndarray, turn: float, turn_sd: float, tilt1: float, tilt2: float) -> float:
+    """Degrees by which the walk direction swings when the turn is off by its own error.
+
+    Far things hardly move for a walk, so a wrong turn of a few tenths of a degree there
+    changes a run ahead into a run to the side.
+    """
+    sides = [cm.solve_travel(a, b, turn + s * turn_sd, tilt1, tilt2)[0].travel for s in (-1.0, 1.0)]
+    left, right = (math.atan2(t[0], t[2]) for t in sides)
+    return abs(vo.wrap_deg(math.degrees(right - left))) / 2.0
+
+
 def walk_votes(
     data: Dict[str, np.ndarray], table: PairTable, yaw: np.ndarray, tilt: np.ndarray
 ) -> List[WalkVote]:
-    """A vote per pair. A pair that agrees with the joined angles keeps its own, finer turn:
-    a walk moves the picture so little that a fifth of a degree can reverse it."""
+    """A vote per pair. A pair that agrees with the joined angles refines them with its own
+    turn, each weighed by its error: a walk moves the picture so little that a fifth of a
+    degree can reverse it."""
     votes = []
     for k, (i, j) in enumerate(data["pairs"]):
         m = data["pts"][data["start"][k] : data["start"][k + 1]].astype(np.float64)
@@ -221,11 +237,16 @@ def walk_votes(
             votes.append(WalkVote(0.0, 0.0, 0.0))
             continue
         a, b = cm.level_rays(m[:, :2]), cm.level_rays(m[:, 2:])
-        turn, tilt1, tilt2 = float(yaw[j] - yaw[i]), float(tilt[i]), float(tilt[j])
+        turn, turn_sd, tilt1, tilt2 = float(yaw[j] - yaw[i]), JOINED_SD, float(tilt[i]), float(tilt[j])
         own = float(table.tilt2[k] - table.tilt1[k])
         if table.support[k] >= MIN_SUPPORT and math.hypot(table.yaw[k] - turn, own - (tilt2 - tilt1)) < 1.0:
-            turn, tilt2 = float(table.yaw[k]), tilt1 + own
+            say = JOINED_SD**2 / (JOINED_SD**2 + float(table.yaw_sd[k]) ** 2)
+            turn += say * (float(table.yaw[k]) - turn)
+            turn_sd = JOINED_SD * math.sqrt(1.0 - say)
+            say = JOINED_SD**2 / (JOINED_SD**2 + float(table.tilt_sd[k]) ** 2)
+            tilt2 += say * (tilt1 + own - tilt2)
         cand, sd = cm.solve_travel(a, b, turn, tilt1, tilt2)
+        sd = math.hypot(sd, SIDE_DOUBT * side_doubt(a, b, turn, max(turn_sd, LEAST_TURN_SD), tilt1, tilt2))
         votes.append(walk_vote(cand, sd, turn, tilt1, tilt2, float(data["t"][j] - data["t"][i])))
     return votes
 

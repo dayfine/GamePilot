@@ -28,8 +28,15 @@ import video_odometry as vo
 MATCH_SIGMA = 0.5 / vo.F_PX
 TILT_PRIOR_DEG = 3.0
 MIN_MATCHES = 12
-NO_TURN_SHARE = 0.95
-NO_TURN_SD = 0.3
+# Two motions whose robust costs (_cost) are closer than this fit equally well. In the recorded
+# drives, the best turn beats no turn by less than this in 95 of 100 pairs without a turn, and
+# by 60 or more in pairs with one.
+TIE_COST = 8.0
+TIE_COST_PER_MATCH = 0.01  # noise alone moves the cost by about this much per match
+# A motion this much worse than the best may still be the true one: wrong matches are wrong
+# together, so their cost is not even noise.
+RIVAL_COST = 20.0
+SLIDE_OFFSETS = (-0.8, 0.0, 0.8)  # degrees
 REPEAT_GAP_S = 0.4
 FAR_ROW = 200
 MIN_FAR_MATCHES = 40
@@ -113,8 +120,12 @@ def refine(
     tilt_prior: float,
     sigmas: Sequence[float] = (4 * MATCH_SIGMA, MATCH_SIGMA),
     tilt_prior_sd: float = TILT_PRIOR_DEG,
+    no_turn: bool = False,
 ) -> Tuple[float, float, float, np.ndarray, float, np.ndarray, np.ndarray]:
-    """Robust least squares over yaw, both tilts and the movement direction."""
+    """Robust least squares over yaw, both tilts and the movement direction.
+
+    `no_turn` keeps yaw as given and both tilts equal: the camera moves without turning.
+    """
     x = np.array([yaw, tilt1, tilt2], float)
     t = _unit(np.asarray(t, float))
 
@@ -135,6 +146,9 @@ def refine(
                 jac[:, k] = (residual(x + dx, t) - r) / 1e-3
             for k in range(2):
                 jac[:, 3 + k] = (residual(x, _unit(t + 1e-5 * basis[k])) - r) / 1e-5
+            if no_turn:
+                jac[:, 1] += jac[:, 2]
+                jac[:, [0, 2]] = 0.0
             w = 1.0 / (sigma**2 + r**2)
             h = (jac * w[:, None]).T @ jac
             g = (jac * w[:, None]).T @ r
@@ -142,9 +156,13 @@ def refine(
             g[1] += (x[1] - tilt_prior) / tilt_prior_sd**2
             h[3, 3] += 1e-4
             h[4, 4] += 1e-4
+            if no_turn:
+                h[0, 0] = h[2, 2] = 1.0
             better = False
             for _ in range(5):
                 step = -np.linalg.solve(h + lam * np.diag(np.diag(h)), g)
+                if no_turn:
+                    step[2] = step[1]
                 x2 = x + step[:3]
                 t2 = _unit(t + step[3] * basis[0] + step[4] * basis[1])
                 r2 = residual(x2, t2)
@@ -329,35 +347,50 @@ def steady_matches(matches: np.ndarray, dt: float) -> np.ndarray:
 def solve_pair(matches: np.ndarray, tilt: float, dt: float) -> Optional[PairMotion]:
     """Motion between two frames, or None when the matches cannot carry one.
 
-    Walking straight ahead looks much like turning a little while sliding sideways, so a
-    few wrong matches can tip the fit to a turn that never happened. The camera stands
-    still far more often than it turns: when no turn at all explains nearly as many
-    matches as the best turn, there was none.
+    Running straight ahead during a slow turn moves far things almost like a run to the
+    side without a turn: nearly the same matches agree with both, so counting them cannot
+    tell the two apart. How closely they fit can, and it decides here. The camera stands
+    still far more often than it turns: a turn that fits only a little better than none is
+    read as none. When another motion fits as well as the chosen one, how far apart their turns
+    are goes into the error given for the turn.
     """
     matches = steady_matches(matches, dt)
     if len(matches) < MIN_MATCHES:
         return None
     m = matches.astype(np.float64)
     a, b = level_rays(m[:, :2]), level_rays(m[:, 2:])
-    found = [
-        check_candidate(a, b, refine(a, b, yaw, tilt, tilt + dtilt, t, tilt))
-        for yaw, dtilt, t in coarse_search(a, b, tilt, dt)
-    ]
-    best = max(found, key=lambda c: c.support)
     still, _ = solve_travel(a, b, 0.0, tilt, tilt)
-    if still.support >= NO_TURN_SHARE * best.support:
-        return PairMotion(0.0, tilt, tilt, still.travel, NO_TURN_SD, NO_TURN_SD, 99.0,
-                          still.support, len(m), still.parallax, best.support)
-    others = [c.support for c in found if abs(c.yaw - best.yaw) > 3 or abs((c.tilt2 - c.tilt1) - (best.tilt2 - best.tilt1)) > 3]
+    # The coarse search steps over slow turns. Its starts are joined by no turn, and by a run
+    # straight ahead with about the turn that alone would move the picture as much as it moved.
+    slide = math.degrees(float(np.median(a[:, 0] - b[:, 0])))
+    starts = coarse_search(a, b, tilt, dt) + [(0.0, 0.0, still.travel)]
+    starts += [(slide + off, 0.0, np.array([0.0, 0.0, 1.0])) for off in SLIDE_OFFSETS]
+    fits = [refine(a, b, yaw, tilt, tilt + dtilt, t, tilt) for yaw, dtilt, t in starts]
+    found = [check_candidate(a, b, fit) for fit in fits]
+    costs = [_cost(fit[5], MATCH_SIGMA) for fit in fits]
+    first = int(np.argmin(costs))
+    best = found[first]
+    # The same tilt error in both frames is no turn: it may not count for one.
+    still_fits = [refine(a, b, 0.0, tilt, tilt, t, tilt, (MATCH_SIGMA,), no_turn=True) for t in (still.travel, best.travel)]
+    still_cost = min(_cost(fit[5], MATCH_SIGMA) for fit in still_fits)
     cov = best.cov
-    tilt_var = cov[1, 1] + cov[2, 2] - 2 * cov[1, 2]
+    yaw_sd = math.sqrt(max(cov[0, 0], 1e-8))
+    tilt_sd = math.sqrt(max(cov[1, 1] + cov[2, 2] - 2 * cov[1, 2], 1e-8))
+    others = [c.support for c in found if abs(c.yaw - best.yaw) > 3 or abs((c.tilt2 - c.tilt1) - (best.tilt2 - best.tilt1)) > 3]
+    if still_cost - costs[first] < TIE_COST + TIE_COST_PER_MATCH * len(m):
+        return PairMotion(0.0, tilt, tilt, still.travel, math.hypot(yaw_sd, best.yaw),
+                          math.hypot(tilt_sd, best.tilt2 - best.tilt1), 99.0,
+                          still.support, len(m), still.parallax, best.support)
+    for c, cost in zip(found, costs):
+        if cost - costs[first] < RIVAL_COST and abs(c.yaw - best.yaw) > yaw_sd:
+            yaw_sd = abs(c.yaw - best.yaw)
     return PairMotion(
         float(best.yaw),
         float(best.tilt1),
         float(best.tilt2),
         best.travel,
-        math.sqrt(max(cov[0, 0], 1e-8)),
-        math.sqrt(max(tilt_var, 1e-8)),
+        yaw_sd,
+        tilt_sd,
         1.0 / math.sqrt(max(1.0 / cov[1, 1] - 1.0 / TILT_PRIOR_DEG**2, 1e-6)),
         best.support,
         len(m),

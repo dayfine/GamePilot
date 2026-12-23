@@ -13,6 +13,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import camera_motion as cm
 import camera_response as cr
+import console_run_inputs as cri
 import frame_matches as fm
 import infer_inputs as ii
 import score_inputs as si
@@ -25,6 +26,12 @@ def scene(rng, n=1500):
     a, far = rng.uniform(-math.pi, math.pi, n), rng.uniform(15, 60, n)
     rocks = np.column_stack([far * np.sin(a), rng.uniform(-12, 0.3, n), far * np.cos(a)])
     return np.vstack([ground, rocks])
+
+
+def far_rocks(rng, n=6000):
+    """Only the far part of a scene, as where dark grass gives no matches near the player."""
+    a, far = rng.uniform(-math.pi, math.pi, n), rng.uniform(8, 60, n)
+    return np.column_stack([far * np.sin(a), rng.uniform(-12, 0.3, n), far * np.cos(a)])
 
 
 def look(points, yaw, tilt, player):
@@ -77,8 +84,22 @@ class PairMotionTest(unittest.TestCase):
     def test_running_ahead_is_no_turn(self):
         m = matches(self.rng, self.points, (0, 20, (0, 0, 0)), (0, 20, (0, 0, 0.3)))
         got = cm.solve_pair(m, 20.0, 0.25)
-        self.assertEqual(got.yaw, 0.0)
+        self.assertAlmostEqual(got.yaw, 0.0, delta=0.05)
         self.assertGreater(got.travel[2], 0.95)
+
+    def test_slow_turn_while_running_ahead_is_not_a_side_run(self):
+        for yaw in (2.0, -2.0):
+            m = matches(self.rng, far_rocks(self.rng), (0, 10, (0, 0, 0)), (yaw, 10, (0, 0, 0.25)))
+            got = cm.solve_pair(m, 10.0, 0.2)
+            self.assertAlmostEqual(got.yaw, yaw, delta=0.3)
+            self.assertLess(abs(math.degrees(math.atan2(got.travel[0], got.travel[2]))), 25.0)
+
+    def test_side_run_without_a_turn_is_not_a_slow_turn(self):
+        for side in (0.25, -0.25):
+            m = matches(self.rng, far_rocks(self.rng), (0, 10, (0, 0, 0)), (0, 10, (side, 0, 0)))
+            got = cm.solve_pair(m, 10.0, 0.2)
+            self.assertAlmostEqual(got.yaw, 0.0, delta=0.5)
+            self.assertGreater(got.travel[0] * math.copysign(1.0, side), 0.8)
 
     def test_small_walk_to_the_side_is_not_pulled_ahead(self):
         for step in (0.1, 0.25):
@@ -127,28 +148,44 @@ def drive(rng, points, poses, dt):
 
 
 class InferTest(unittest.TestCase):
-    def make(self):
+    def make(self, off_ahead=-30.0, turn=(12, 15, 10.0), points=None):
         rng = np.random.default_rng(5)
         dt, yaw, player, poses = 0.2, 0.0, np.zeros(3), []
         for k in range(25):
             poses.append((yaw, 20.0, player.copy()))
-            if 12 <= k < 15:
-                yaw += 10.0
-            if k >= 5:  # runs 30 degrees left of where the camera looks
-                h = math.radians(yaw - 30.0)
+            if turn[0] <= k < turn[1]:
+                yaw += turn[2]
+            if k >= 5:
+                h = math.radians(yaw + off_ahead)
                 player += ii.RUN_SPEED * dt * np.array([math.sin(h), 0.0, math.cos(h)])
-        return drive(rng, scene(rng, 6000), poses, dt)
+        return drive(rng, scene(rng, 6000) if points is None else points, poses, dt)
 
     def test_sticks_of_a_run_with_a_turn(self):
-        got = ii.infer(self.make())
-        moving = np.hypot(got.left_x, got.left_y) > 0.3
-        self.assertFalse(moving[:4].any())
-        self.assertTrue(moving[6:].all())
-        angle = np.degrees(np.arctan2(got.left_x, got.left_y))
-        self.assertLess(float(np.median(np.abs(angle[6:11] + 30.0))), 4.0)
-        self.assertAlmostEqual(float(got.yaw[-1] - got.yaw[0]), 30.0, delta=2.0)
-        turning = got.right_x > 0.2
-        self.assertEqual(list(np.flatnonzero(turning)), [12, 13, 14])
+        for off_ahead in (-30.0, 30.0):  # away from the turn, and to the turn's own side
+            got = ii.infer(self.make(off_ahead))
+            moving = np.hypot(got.left_x, got.left_y) > 0.3
+            self.assertFalse(moving[:4].any())
+            self.assertTrue(moving[6:].all())
+            angle = np.degrees(np.arctan2(got.left_x, got.left_y))
+            self.assertLess(float(np.median(np.abs(angle[6:11] - off_ahead))), 4.0)
+            self.assertLess(float(np.median(np.abs(angle[12:] - off_ahead))), 8.0)
+            self.assertAlmostEqual(float(got.yaw[-1] - got.yaw[0]), 30.0, delta=2.0)
+            turning = got.right_x > 0.2
+            self.assertEqual(list(np.flatnonzero(turning)), [12, 13, 14])
+
+    def test_no_confident_side_run_in_a_slow_turn(self):
+        got = ii.infer(self.make(0.0, (8, 20, 2.0), far_rocks(np.random.default_rng(2))))
+        angle = np.abs(np.degrees(np.arctan2(got.left_x, got.left_y)))
+        sure = got.left_confidence >= ii.LOW_CONFIDENCE
+        self.assertGreater(int(sure[8:20].sum()), 6)
+        self.assertLess(float(angle[8:20][sure[8:20]].max()), 40.0)
+
+    def test_side_run_over_far_ground_still_reads_as_one(self):
+        got = ii.infer(self.make(90.0, (0, 0, 0.0), far_rocks(np.random.default_rng(2))))
+        angle = np.degrees(np.arctan2(got.left_x, got.left_y))[7:]
+        sure = got.left_confidence[7:] >= ii.LOW_CONFIDENCE
+        self.assertGreater(float(sure.mean()), 0.5)  # far ground alone leaves some doubt
+        self.assertLess(float(np.abs(angle[sure] - 90.0).max()), 25.0)
 
     def test_unreadable_steps_are_unknown_not_filled(self):
         data = self.make()
@@ -208,6 +245,42 @@ class ScoreTest(unittest.TestCase):
         play[500:550] = False
         for a, b in si.batches(si.Track(self.sticks()), play):
             self.assertTrue(play[a:b].all())
+
+
+    def test_side_runs_count_only_steps_where_the_player_moved(self):
+        n = 10
+        start = np.arange(n, dtype=float)
+        left_x, left_y = np.zeros(n), np.ones(n)
+        left_x[5:7], left_y[5:7] = 1.0, 0.0  # two false side runs, one of them not confident
+        sure = np.ones(n)
+        sure[6] = 0.1
+        zero = np.zeros(n)
+        inputs = ii.Inputs(start, start + 1, left_x, left_y, zero, zero, sure, np.ones(n), np.ones(n, bool), zero, zero)
+        got = si.score_side_runs(inputs, si.Track(self.sticks()), 0.0)
+        self.assertEqual((got["confident_moving"], got["confident_wrong"]), (8, 1))
+        self.assertEqual((got["moving"], got["wrong"], got["flagged"]), (9, 2, 1))
+
+
+class ConsoleRunTest(unittest.TestCase):
+    ahead = {"left_stick": [0.0, 1.0], "hold_ms": 500, "cooldown_ms": 100}
+
+    def spans(self, *messages):
+        return [(h.start, h.end, h.sticks[1]) for h in cri.holds(messages)]
+
+    def test_batches_queue_and_let_go(self):
+        got = self.spans((1000, "submit", {"commands": [self.ahead, {"wait_ms": 200}, self.ahead]}),
+                         (1100, "submit", {"commands": [self.ahead]}))
+        self.assertEqual(got, [(1000, 1500, 1.0), (1800, 2300, 1.0), (2400, 2900, 1.0)])
+
+    def test_cancel_cuts_and_starts_the_next(self):
+        back = {"left_stick": [0.0, -1.0], "hold_ms": 300}
+        got = self.spans((1000, "submit", {"commands": [self.ahead, self.ahead]}),
+                         (1200, "cancel", {"then": {"commands": [back]}}))
+        self.assertEqual(got, [(1000, 1200, 1.0), (1200, 1500, -1.0)])
+
+    def test_rows_rest_between_holds(self):
+        table = cri.rows(cri.holds([(0, "submit", {"commands": [self.ahead, self.ahead]})]))
+        self.assertEqual([(t, s[1]) for t, s, _ in table], [(0, 1.0), (500, 0.0), (600, 1.0), (1100, 0.0)])
 
 
 class RecordingFramesTest(unittest.TestCase):
