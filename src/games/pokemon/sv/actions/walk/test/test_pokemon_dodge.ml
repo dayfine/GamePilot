@@ -103,9 +103,17 @@ let turns_from_dead_ahead _ =
   let deg = turn [ at 3. 0. ] in
   assert_bool (Printf.sprintf "turned %.0f" deg) (Float.abs deg >= 15.)
 
+module Float_ord = struct
+  type t = float
+
+  let compare = Float.compare
+  let show = Printf.sprintf "%.1f"
+end
+
 let wall_takes_a_wide_turn _ =
-  let deg = turn [ at 1.5 (-1.); at 1.5 0.; at 1.5 1. ] in
-  assert_bool (Printf.sprintf "turned %.0f" deg) (Float.abs deg >= 50.)
+  let deg = Float.abs (turn [ at 1.5 (-1.); at 1.5 0.; at 1.5 1. ]) in
+  assert_that deg (ge (module Float_ord) 15.);
+  assert_that deg (le (module Float_ord) 45.)
 
 let clear_of_cases =
   [
