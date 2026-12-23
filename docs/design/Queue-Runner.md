@@ -112,7 +112,10 @@ Whether a queue runs is decided as above ("Whether a queue runs"). The hub finds
 **The link to the live run** is the newest `.watch/series/<run id>-<n>.json` still going. A
 running queue with none of its own takes the one of the only other running queue whose current entry
 has the same `program` (or `plan_dir`) and `checkpoint`; that other queue is then listed inside this
-entry and has no card of its own.
+entry and has no card of its own. A queue between runs counts as a match too, so two matches give no
+link, and queues known to be on different consoles never match. A script's list does not say its
+console: while its own queue is not running yet, or has just ended, it can still show a queue on
+another console at the same checkpoint.
 
 ### What another producer writes
 

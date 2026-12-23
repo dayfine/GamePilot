@@ -148,14 +148,14 @@ let on_another_console a b =
 
 let with_inner_run all t =
   let runs_the_same other =
-    other.run_id <> t.run_id && other.series_id <> None
+    other.run_id <> t.run_id && other.state = Running
     && current_step other = current_step t
     && not (on_another_console other t)
   in
   if t.state <> Running || t.series_id <> None then t
   else
     match List.filter runs_the_same all with
-    | [ inner ] ->
+    | [ inner ] when inner.series_id <> None ->
         {
           t with
           series_id = inner.series_id;

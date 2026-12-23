@@ -3,9 +3,9 @@
     ([PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]) with the
     fork's calibration histories ({!Frlg_rng.Egg_calibration_histories}): each
     reset timed from them, the seed found at the pond, a commit on the fork's
-    rule, then the egg taken, hatched and searched to learn whether the held
-    frame was hit. Differs: no Rock Smash, the hatch on a bike lap round the Day
-    Care, and {!Log_only} (details in the .ml). *)
+    rule, else the egg taken, hatched and searched to learn whether the held
+    frame was hit. Differs: no Rock Smash, a bike-lap hatch, no test egg after a
+    {!Save}, and {!Log_only} (details in the .ml). *)
 
 module H := Frlg_rng.Rng_calibration_history
 module EH := Frlg_rng.Egg_calibration_histories
@@ -27,10 +27,10 @@ val commits : state -> target_seed:int -> seed:int -> bool
 
 val held_frame_check :
   game_steps -> target -> state -> seed:int -> (check * state, string) result
-(** Back to the man, the commit rule, the egg taken, hatched, read and searched
-    on [seed], the held history refined, and whether the held frame was hit. An
-    error when the egg did not hatch or read, or the frame was missed after a
-    save (the fork: redo the prep). *)
+(** Back to the man; a {!Save} on the commit rule locks in there, unverified.
+    Else the egg is hatched and searched on [seed], and the check says whether
+    the held frame was hit. An error when the egg did not hatch or read, or
+    missed after a save (the fork: redo the prep). *)
 
 val run :
   ?hist:EH.t ->
