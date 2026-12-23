@@ -341,3 +341,32 @@ a:hover { text-decoration: underline; }
 .seq-runs-wrap { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 .seq-subhead { margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .seq-card { margin-top: 8px; }
+
+/* Queue cards (queues.js) */
+.pill.waiting { background: rgba(139, 155, 180, .14); color: var(--muted); }
+.queue-card { margin-top: 8px; color: var(--text); }
+.queue-card summary { cursor: pointer; list-style: none; }
+.queue-card summary::-webkit-details-marker { display: none; }
+.queue-card summary .card-top { margin-bottom: 0; flex-wrap: nowrap; }
+.queue-card summary strong::before { content: '▸ '; color: var(--muted); }
+.queue-card[open] summary strong::before { content: '▾ '; }
+.queue-unreadable { margin-top: 8px; }
+.queue-reason { color: var(--err); font-size: 13px; }
+.queue-entries { list-style: none; margin: 10px 0 0; padding: 0; }
+.queue-entry {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 7px 8px;
+  border-top: 1px solid var(--border);
+}
+.queue-entry .pill { justify-self: start; }
+.queue-card .pill { white-space: nowrap; }
+.queue-entry.running { background: rgba(77, 163, 255, .08); }
+.queue-entry.stopped { background: rgba(255, 92, 119, .08); }
+.queue-entry.done strong { font-weight: 400; }
+.queue-tries { white-space: nowrap; }
+.queue-step-state { opacity: .8; }
+.queue-entry > .queue-entries { grid-column: 2 / -1; margin: 0; }
+.queue-card .run-item { margin: 10px 0 0; }

@@ -195,10 +195,16 @@ let route ?manual ?views ?(caller = Manual_access.nobody)
       serve_asset "application/javascript; charset=utf-8" Ui_page.view_js
   | "GET", "/sequences.js" ->
       serve_asset "application/javascript; charset=utf-8" Ui_page.sequences_js
+  | "GET", "/queues.js" ->
+      serve_asset "application/javascript; charset=utf-8" Ui_page.queues_js
   | "GET", "/api/programs" -> json_resp http_ok (Ui_api.programs_json ())
   | "GET", "/api/sequences" ->
       json_resp http_ok
         (Sequence_api.list_json ~runs_dir:(Run_manager.runs_dir st))
+  | "GET", "/api/queues" ->
+      json_resp http_ok
+        (Queue_api.list_json ~runs_dir:(Run_manager.runs_dir st)
+           ~claims_root:(Run_manager.claims_root st))
   | "POST", "/api/sequences" -> handle_post_sequence ?views st ~admit body
   | "GET", "/api/devices" -> json_resp http_ok (Ui_api.devices_json ())
   | "GET", "/api/consoles" -> handle_get_consoles st

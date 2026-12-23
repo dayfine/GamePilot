@@ -413,8 +413,12 @@ let test_sequence_api _ =
     (List.exists
        (fun e -> e |> member "id" |> to_string = "plza-language-sweep")
        catalog);
-  let js_code, _, _ = Http_router.route st "GET" "/sequences.js" "" in
-  assert_equal ~printer:string_of_int 200 js_code
+  let served path =
+    let code, _, _ = Http_router.route st "GET" path "" in
+    code
+  in
+  assert_equal ~printer:string_of_int 200 (served "/sequences.js");
+  assert_equal ~printer:string_of_int 200 (served "/queues.js")
 
 let () =
   run_test_tt_main
