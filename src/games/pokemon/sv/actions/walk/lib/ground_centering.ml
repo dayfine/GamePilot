@@ -50,13 +50,18 @@ let clamp_away_from_hazard (r : reading) deg =
   else if deg > 0. && r.right_hazard then 0.
   else deg
 
+let side_unsafe hazard engaged ema_unsafe = hazard || (engaged && ema_unsafe)
+
+let deflect ~blocked ~other deg =
+  if not blocked then deg else if other then 0. else -.deg
+
 (* Use hysteresis-smoothed state so a noisy single frame cannot flip-flop a
    dodge between -30 and +30 deg every 20 ms (testing-30). *)
 let safe_dodge_deg st (r : reading) deg =
-  let left_unsafe = r.left_hazard || (st.engaged && st.ema > 0.) in
-  let right_unsafe = r.right_hazard || (st.engaged && st.ema < 0.) in
-  if deg < 0. && left_unsafe then if right_unsafe then 0. else -.deg
-  else if deg > 0. && right_unsafe then if left_unsafe then 0. else -.deg
+  let left_unsafe = side_unsafe r.left_hazard st.engaged (st.ema > 0.) in
+  let right_unsafe = side_unsafe r.right_hazard st.engaged (st.ema < 0.) in
+  if deg < 0. then deflect ~blocked:left_unsafe ~other:right_unsafe deg
+  else if deg > 0. then deflect ~blocked:right_unsafe ~other:left_unsafe deg
   else deg
 
 let next_fall_score st (r : reading) =
