@@ -15,5 +15,4 @@ val play :
 (** The moves back to back as recorded (the fork's timed sequence under one
     run_until). [Fight None] sends them blind; any other [wild] watches for a
     battle and meets it as [wild] says. [dodge_pokemon] turns them only with
-    [Flee_and_go]. With [no_dialog] a dialog that cuts them fails them,
-    [unexpected_dialog]. *)
+    [Flee_and_go]. With [no_dialog] a dialog fails them, [unexpected_dialog]. *)
