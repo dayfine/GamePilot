@@ -137,6 +137,12 @@ let suite =
   >::: [
          ( "a plan that touches no box changes none" >:: fun _ ->
            assert_that (deposits [ save; fly ]) (holds []) );
+         ( "a lift ride, a Safari exit and an egg declined change none"
+         >:: fun _ ->
+           let lift = action "lift" "lift_floor" {|{"floor": "4F"}|} in
+           let decline = action "decline" "daycare_decline_egg" "{}" in
+           let retire = action "retire" "safari_retire" "{}" in
+           assert_that (deposits [ lift; retire; decline ]) (holds []) );
          ( "an RNG catch stored in its slot is a shiny there" >:: fun _ ->
            assert_that
              (deposits [ fly; save; catch; deposit "ekans" ])

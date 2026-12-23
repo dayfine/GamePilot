@@ -38,6 +38,7 @@ let box_neutral_actions =
     "fly";
     "ferry";
     "lift_floor";
+    "safari_retire";
     "surf_legs";
     "scripted_walk";
     "push_boulder";
@@ -58,6 +59,7 @@ let box_neutral_actions =
     "center_enter";
     "center_exit";
     Frlg_actions.Daycare_collect_egg.name;
+    Frlg_actions.Daycare_decline_egg.name;
     Frlg_actions.Daycare_hatch_egg.name;
   ]
 
