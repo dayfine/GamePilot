@@ -83,6 +83,9 @@ bool SwitchBackend::read_after_failure(cv::Mat& image) {
     } else {
       std::this_thread::sleep_for(kFailedReadPause);
     }
+    if (stop_.load()) {
+      break;  // a read can wait a second more
+    }
     back = source_->read(image);
     failed_reads += back ? 0 : 1;
   }

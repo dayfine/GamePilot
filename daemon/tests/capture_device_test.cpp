@@ -91,7 +91,12 @@ void check_stable_name() {
     throw BackendError("cannot list");
   }));
   CHECK(stable_capture_name("avf:0x1", must_not_list) == "avf:0x1");
-  CHECK(stable_capture_name("/dev/video0", must_not_list) == "/dev/video0");
+  const std::string port_path =
+      "/dev/v4l/by-path/pci-0000:00:14.0-usb-0:2:1.0-video-index0";
+  CHECK(stable_capture_name(port_path, must_not_list) == port_path);
+  CHECK(!stable_capture_name("/dev/video0", must_not_list));
+  CHECK(!stable_capture_name(
+      "/dev/v4l/by-id/usb-MACROSILICON_USB_Video-video-index0", must_not_list));
 }
 
 void check_format() {

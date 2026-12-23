@@ -38,6 +38,9 @@ struct CaptureDeviceInfo {
 // uniqueID.
 inline constexpr std::string_view kAvfoundationIdPrefix = "avf:";
 
+// The folder where Linux names a card by the USB port it is plugged into.
+inline constexpr std::string_view kLinuxPortPathPrefix = "/dev/v4l/by-path/";
+
 // What to pass cv::VideoCapture::open: an index, or else a path or name.
 struct CaptureOpenTarget {
   std::optional<int> index;
@@ -60,8 +63,11 @@ CaptureOpenTarget resolve_capture_device(
 
 // A `--capture` value that still names the same card after a re-plug, for
 // opening it again: an index becomes the "avf:" id of the card it is now, and
-// an id, path or name stays as it is. Nothing for an index where the cards
-// cannot be listed: it could by then be another console's card.
+// an "avf:" id or a /dev/v4l/by-path path, both tied to the USB port, stays as
+// it is. Nothing for the rest, which could by then be another console's card:
+// an index where the cards cannot be listed, /dev/videoN (numbered in the
+// order cards appear) and /dev/v4l/by-id (two cards with no serial number
+// share one name).
 std::optional<std::string> stable_capture_name(
     const std::string& device,
     const std::function<std::vector<CaptureDeviceInfo>()>& list_devices);

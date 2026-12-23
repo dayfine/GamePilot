@@ -65,9 +65,13 @@ CaptureOpenTarget resolve_capture_device(
 std::optional<std::string> stable_capture_name(
     const std::string& device,
     const std::function<std::vector<CaptureDeviceInfo>()>& list_devices) {
+  if (device.starts_with(kAvfoundationIdPrefix) ||
+      device.starts_with(kLinuxPortPathPrefix)) {
+    return device;
+  }
   const std::optional<int> index = parse_index(device);
   if (!index) {
-    return device;
+    return std::nullopt;
   }
   try {
     for (const CaptureDeviceInfo& present : list_devices()) {
