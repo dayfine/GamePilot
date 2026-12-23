@@ -11,6 +11,7 @@ type seen = Dodge_frame.seen = {
   rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
   corridor : Sv_readers.Corridor_surface.reading option;
+  walkable_ground : Sv_readers.Walkable_ground.reading option;
 }
 
 type game_steps = {
@@ -101,6 +102,7 @@ let resumed (state : state) w ~deg ~tap =
       | Some (_, hits) -> Some hits
       | None -> state.steered_on);
     centre = w.centre;
+    ground_center = w.ground_center;
   }
 
 let tail_ms setup (state : state) w =
@@ -143,6 +145,7 @@ let after_battle_state setup steps moves state ~left =
     battles = state.battles + 1;
     fled_at = Some (steps.now ());
     centre = Corridor_edges.empty_centre;
+    ground_center = Ground_centering.initial;
   }
 
 let arrived setup steps ~left =
@@ -168,6 +171,7 @@ let make_batch setup (state : state) ~hold_ms recorded rest start =
       arrived = false;
       steer = None;
       centre = state.centre;
+      ground_center = state.ground_center;
     }
   in
   let state = started setup state ~start ~hold_ms recorded in
@@ -190,6 +194,11 @@ let stall_error steps held_ms =
     (steps.failed "leg_stalled"
        (Printf.sprintf "walk stalled (%d ms) after 1 escape sidestep." held_ms))
 
+let fall_error steps =
+  Error
+    (steps.failed "leg_fell"
+       "cliff fall detected (player absent from torso anchor for ~2 s).")
+
 let rec play_from setup steps moves ~hold_ms (state : state) =
   let recorded = Timed_sticks.last ~hold_ms moves in
   let rest =
@@ -209,18 +218,22 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
         ~left:(left_at state ~start ~hold_ms)
         state w stop
 
-(* Recording ran out on a detour: hold last stick until back on the line. *)
+(* Recording ran out on a detour: hold last stick until back on the line.
+   A tail batch that ran to completion without interruption is already done. *)
 and finish setup steps moves (state : state) w =
-  match (last_moving moves, tail_ms setup state w) with
-  | Some m, Some ms ->
-      steps.log (tail_msg w ~ms);
-      play_from setup steps
-        [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
-        ~hold_ms:ms (tail_state state w ~ms)
-  | _ -> Ok ()
+  if state.tail || Ground_centering.engaged w.ground_center then Ok ()
+  else
+    match (last_moving moves, tail_ms setup state w) with
+    | Some m, Some ms ->
+        steps.log (tail_msg w ~ms);
+        play_from setup steps
+          [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
+          ~hold_ms:ms (tail_state state w ~ms)
+    | _ -> Ok ()
 
 and after_stop setup steps moves ~left state w = function
   | None -> finish setup steps moves state w
+  | Some (Turn _) when Ground_centering.fell w.ground_center -> fall_error steps
   | Some (Turn at_ms) when w.arrived -> arrived setup steps ~left:(left at_ms)
   | Some (Turn at_ms) ->
       log_turn setup steps state w ~left:(left at_ms) ~at_ms;
@@ -305,6 +318,7 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
       steered = false;
       steered_on = None;
       centre = Corridor_edges.empty_centre;
+      ground_center = Ground_centering.initial;
     }
   in
   keyframe_reached setup steps

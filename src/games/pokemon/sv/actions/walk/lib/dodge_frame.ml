@@ -11,19 +11,30 @@ type seen = {
   rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
   corridor : Sv_readers.Corridor_surface.reading option;
+  walkable_ground : Sv_readers.Walkable_ground.reading option;
 }
 
-(* Hold a turn >= 500 ms and require >= 15 deg change (or return to 0) so
-   flickering sightings do not cancel/resend stick batches and cause pauses. *)
-let min_turn_ms = 500.
-let min_turn_change_deg = 15.
+type turn_cfg = {
+  min_turn_ms : float;
+  min_turn_change_deg : float;
+  corridor_turn_change_deg : float;
+  still : float;
+  flee_change_deg : float;
+}
 
-(* A stick this small is a pause in the recording: nothing is run at. *)
-let still = 0.2
+(* Hold a turn >= 500 ms and require >= 15 deg change (or >= 5 deg while
+   corridor-centering, or return to 0) so flickering sightings do not
+   cancel/resend stick batches and cause pauses. *)
+let tcfg =
+  {
+    min_turn_ms = 500.;
+    min_turn_change_deg = 15.;
+    corridor_turn_change_deg = 5.;
+    still = 0.2;
+    flee_change_deg = 5.;
+  }
 
-(* A run from a "!" is turned to at once when it asks this much more: its mark's
-   bearing moves a little every frame while the camera turns. *)
-let flee_change_deg = 5.
+let still = tcfg.still
 
 type tap = Taps.tap
 type follow = Taps.follow
@@ -43,6 +54,7 @@ type state = {
   steered : bool;
   steered_on : Sv_rules.Keyframe_gate.hit list option;
   centre : Corridor_edges.centre_state;
+  ground_center : Ground_centering.state;
 }
 
 type setup = {
@@ -99,6 +111,7 @@ type watch = {
     (Sv_rules.Keyframe_steer.correction * Sv_rules.Keyframe_gate.hit list)
     option;
   mutable centre : Corridor_edges.centre_state;
+  mutable ground_center : Ground_centering.state;
 }
 
 (* After a flee the Pokémon fled from stands by the player still, and comes
@@ -290,25 +303,69 @@ let steer_tap (setup : setup) (w : watch) ~start ~(state : state) ~t_ms
       steer_from setup w steer ~at_ms:(recording_ms state ~start ~t_ms) hits
   | _ -> ()
 
-let should_stop_batch w ~start ~deg ~t_ms =
-  let reversed = deg *. w.want < 0. in
+let turn_changed w ~deg =
+  let min_change =
+    if Ground_centering.engaged w.ground_center then
+      tcfg.corridor_turn_change_deg
+    else tcfg.min_turn_change_deg
+  in
+  (w.want = 0. && deg <> 0.) || Float.abs (w.want -. deg) >= min_change
+
+let should_stop_batch w ~start ~deg ~was_fleeing ~t_ms =
+  let reversed = was_fleeing && deg *. w.want < 0. in
   let at_once =
     Alert_escape.fleeing w.alert ~t_ms
     && (not reversed)
-    && Float.abs (w.want -. deg) >= flee_change_deg
-  in
-  let turn_changed =
-    (w.want = 0. && deg <> 0.)
-    || Float.abs (w.want -. deg) >= min_turn_change_deg
+    && Float.abs (w.want -. deg) >= tcfg.flee_change_deg
   in
   w.arrived
-  || (turn_changed && (at_once || t_ms -. start >= min_turn_ms))
+  || Ground_centering.fell w.ground_center
+  || (turn_changed w ~deg && (at_once || t_ms -. start >= tcfg.min_turn_ms))
   || Option.is_some w.tap
 
 (* A frame of a batch sent at [start] and turned by [deg]: whether to stop it
    for another turn. A steering tap is no turn off the line: it puts the
    heading back where the walk's pose already has it, so the pose leaves it
    out ([pose_moves], the moves without it). *)
+let ground_reading (wg : Sv_readers.Walkable_ground.reading) :
+    Ground_centering.reading =
+  {
+    left_walkable = wg.left;
+    center_walkable = wg.centre;
+    right_walkable = wg.right;
+    left_hazard = wg.left_hazard;
+    right_hazard = wg.right_hazard;
+    player_anchor = wg.player_anchor;
+  }
+
+let actively_dodging w ~t_ms =
+  Alert_escape.fleeing w.alert ~t_ms
+  || Pokemon_dodge.avoiding w.gap
+     && Float.abs w.want >= tcfg.min_turn_change_deg
+
+let center_clear_min = 0.45
+
+let ground_override_ready (r : Ground_centering.reading) =
+  r.center_walkable < center_clear_min
+  && Float.max r.left_walkable r.right_walkable >= center_clear_min
+
+let apply_ground_centering w ~(state : state) ~t_ms (seen : seen) =
+  match seen.walkable_ground with
+  | None -> ()
+  | Some wg ->
+      let r = ground_reading wg in
+      let next_gc, gc_deg = Ground_centering.step w.ground_center r in
+      w.ground_center <- next_gc;
+      let dodging = actively_dodging w ~t_ms in
+      if
+        (not dodging) && ground_override_ready r && t_ms >= state.blind_until
+        && gc_deg <> 0.
+      then w.want <- gc_deg;
+      w.want <-
+        (if dodging then
+           Ground_centering.safe_dodge_deg w.ground_center r w.want
+         else Ground_centering.clamp_away_from_hazard r w.want)
+
 let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
     (seen : seen) =
   let deg = state.deg in
@@ -328,10 +385,12 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
   Option.iter
     (fun r -> w.want <- Corridor_edges.clamp_away_from_wall r w.want)
     seen.corridor;
+  apply_ground_centering w ~state ~t_ms seen;
   follow_tap setup w ~state ~t_ms seen;
   if Option.is_none w.tap then steer_tap setup w ~start ~state ~t_ms seen;
   w.arrived <- arrived setup seen || at_keyframe setup seen;
-  should_stop_batch w ~start ~deg ~t_ms
+  let was_fleeing = Alert_escape.fleeing state.alert ~t_ms in
+  should_stop_batch w ~start ~deg ~was_fleeing ~t_ms
 
 let shares row =
   String.concat " " (List.map (Printf.sprintf "%.2f") (Array.to_list row))
@@ -343,11 +402,17 @@ let ground_text = function
   | None -> ""
 
 let turn_text w ~left ~at_ms =
+  let verb =
+    if Alert_escape.fleeing w.alert ~t_ms:at_ms then
+      "a Pokémon noticed us, running from it at"
+    else if
+      (not (Pokemon_dodge.avoiding w.gap))
+      && Ground_centering.engaged w.ground_center
+    then "corridor centering"
+    else "turning"
+  in
   Printf.sprintf
-    "Pokémon dodging: %s %.0f deg (%.1f s off the line), %d ms left.%s"
-    (if Alert_escape.fleeing w.alert ~t_ms:at_ms then
-       "a Pokémon noticed us, running from it at"
-     else "turning")
+    "Pokémon dodging: %s %.0f deg (%.1f s off the line), %d ms left.%s" verb
     w.want
     (Pokemon_dodge.off_line w.gap)
     left (ground_text w.ground)
