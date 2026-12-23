@@ -27,8 +27,9 @@ val engaged : state -> bool
 (** Whether lateral centring is currently engaged away from a wall or cliff. *)
 
 val fell : state -> bool
-(** Whether the player has been absent from the torso anchor long enough (~2 s)
-    to confirm a cliff fall. *)
+(** Whether the player has been absent from the torso anchor long enough (~2.5 s
+    at 30 Hz) to confirm a cliff fall without false-aborting on brief
+    Rotom-Phone ledge drops. *)
 
 val step : state -> reading -> state * float
 (** Updates [state] from [reading] and returns [(next, deg)] where [deg] is the
@@ -42,5 +43,5 @@ val clamp_away_from_hazard : reading -> float -> float
 
 val safe_dodge_deg : state -> reading -> float -> float
 (** Redirects a Pokémon dodge angle away from an unsafe side (flagged hazard or
-    hysteresis-engaged walkable-ground asymmetry) onto the open opposite side,
-    or [0.] when both sides are unsafe. *)
+    severe walkable-ground asymmetry, [|ema| >= 0.55]) onto the open opposite
+    side, or [0.] when both sides are unsafe. *)
