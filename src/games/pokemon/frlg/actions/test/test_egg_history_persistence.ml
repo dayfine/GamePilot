@@ -13,7 +13,13 @@ module P = Egg_history_persistence
 let st seed advance = Frlg_rng.Rng_state.of_seed ~seed ~advance Any
 
 let egg : Frlg_rng.Egg_target.t =
-  { held = st 0x1234 1000; pickup = st 0xbeef 2500; pid = 0; shiny = Star }
+  {
+    held = st 0x1234 1000;
+    pickup = st 0xbeef 2500;
+    pid = 0;
+    shiny = Star;
+    shiny_advances = [ 2500 ];
+  }
 
 let c0 = Frlg_rng.Rng_timings.no_calibrations
 

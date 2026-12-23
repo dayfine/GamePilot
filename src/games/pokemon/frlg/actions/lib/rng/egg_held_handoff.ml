@@ -10,6 +10,7 @@ let commit_of (plan : P.plan) (saved : Egg_held_phase.saved_held) : C.t =
     seed = saved.frame.seed;
     advance = saved.frame.advance;
     verified = saved.verified;
+    aim = Single;
   }
 
 let write ~log (h : Egg_history_persistence.t) c =

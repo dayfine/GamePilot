@@ -7,14 +7,18 @@ module J = Json_field
 let ( let* ) = Result.bind
 let seed_mask = 0xffff
 
+let of_hex text =
+  match int_of_string_opt ("0x" ^ String.trim text) with
+  | Some seed when seed >= 0 && seed <= seed_mask -> Ok seed
+  | _ -> Error (Printf.sprintf "is %s, not a 16-bit hex seed" text)
+
 let decode ~where key args =
   let* text = J.string_opt ~where key args in
   match text with
   | None -> Ok None
-  | Some t -> (
-      match int_of_string_opt ("0x" ^ String.trim t) with
-      | Some seed when seed >= 0 && seed <= seed_mask -> Ok (Some seed)
-      | _ -> J.error "%s%s is %s, not a 16-bit hex seed" where key t)
+  | Some t ->
+      of_hex t |> Result.map Option.some
+      |> Result.map_error (Printf.sprintf "%s%s %s" where key)
 
 let decode_both ~where args =
   let* held = decode ~where "held_seed" args in

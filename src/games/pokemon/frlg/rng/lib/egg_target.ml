@@ -8,7 +8,17 @@ type t = {
   pickup : Rng_state.t;
   pid : int;
   shiny : G.shiny_type;
+  shiny_advances : int list;
 }
+
+type aim = Single | Pair
+
+let aim_name = function Single -> "single" | Pair -> "pair"
+
+let aim_of_name = function
+  | "single" -> Ok Single
+  | "pair" -> Ok Pair
+  | other -> Error (Printf.sprintf "aim is %s, not single or pair" other)
 
 let half_bits = 16
 let high_half state = state lsr half_bits
@@ -54,14 +64,17 @@ let rank ~held_index (held : Rng_state.t) (pickup_index, (pickup : Rng_state.t))
     =
   (held.advance + pickup.advance, held.advance, held_index, pickup_index)
 
-let candidate ~tid_xor_sid ~held_index held pickup_entry =
-  let pickup = snd pickup_entry in
+let make ~tid_xor_sid ~shiny_advances held (pickup : Rng_state.t) =
   let pid =
-    (high_half pickup.Rng_state.s0 lsl half_bits)
-    lor Egg_search.held_pid_low held
+    (high_half pickup.s0 lsl half_bits) lor Egg_search.held_pid_low held
   in
+  let shiny = G.shiny_type_of_pid pid ~tid_xor_sid in
+  { held; pickup; pid; shiny; shiny_advances }
+
+let candidate ~tid_xor_sid ~held_index held pickup_entry =
+  let pickup : Rng_state.t = snd pickup_entry in
   ( rank ~held_index held pickup_entry,
-    { held; pickup; pid; shiny = G.shiny_type_of_pid pid ~tid_xor_sid } )
+    make ~tid_xor_sid ~shiny_advances:[ pickup.advance ] held pickup )
 
 let sooner best next =
   match best with
@@ -90,7 +103,14 @@ let shiny_name = function
   | Star -> "star"
   | Normal -> "not shiny"
 
+(* Only a target with other shiny advances than its aim names them. *)
+let shiny_advances_text t =
+  if t.shiny_advances = [ t.pickup.advance ] then ""
+  else
+    "; shiny at pickup advance "
+    ^ String.concat ", " (List.map string_of_int t.shiny_advances)
+
 let describe t =
-  Printf.sprintf "held %04X advance %d, pickup %04X advance %d: PID %08X, %s"
+  Printf.sprintf "held %04X advance %d, pickup %04X advance %d: PID %08X, %s%s"
     t.held.seed t.held.advance t.pickup.seed t.pickup.advance t.pid
-    (shiny_name t.shiny)
+    (shiny_name t.shiny) (shiny_advances_text t)
