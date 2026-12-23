@@ -329,3 +329,8 @@
  (name test_ground_centering)
  (modules test_ground_centering)
  (libraries sv_walk ounit2 matchers))
+
+(test
+ (name test_keyframe_reaim)
+ (modules test_keyframe_reaim)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
