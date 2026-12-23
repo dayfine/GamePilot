@@ -1,5 +1,5 @@
-(** After a commit in {!Egg_held_phase}: which held frame the save holds, from
-    the egg taken after it ([EggRng::held_frame_check],
+(** After a commit in {!Egg_held_phase}: which held frame the save holds, from a
+    test egg when one is hatched, else the target ([EggRng::held_frame_check],
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp]). Differs: the
     fork confirms on the held history's newest entry, which an earlier run's
     saved hit fills when this egg's search finds nothing; here only this egg's

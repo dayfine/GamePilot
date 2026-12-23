@@ -108,14 +108,11 @@ it: `--options held_seed=A91A --options held_advance=594`.
 
 Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to learn the seed
 (another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
-are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
-stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain. It also
-stops when the save turns out to hold another held frame (Known limits, below).
+are searched for the pickup advance it hit, and the next reset is timed from those hits.
 
-When the held check could not settle which held frame it saved, the run also stops, with
-`egg_rng_held_missed`, once three more eggs fit one other frame than the target. Start the pickup
-again from the same save: it aims at the frame found. If no pickup of that frame is shiny
-(`egg_rng_no_target`), start the egg over.
+The run stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain. It
+also stops, with `egg_rng_held_missed`, when the save turns out to hold another held frame (Known
+limits, below).
 
 ### Aiming between two shiny advances
 
@@ -210,7 +207,9 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
   test egg pickup (untimed), 7 hatch ride, 8 egg search (Summary, Rare Candies, search).
 
   After a hit, a wrong seed goes back to 1 from 4, and the save ends the phase: steps 6 to 8
-  only run while the held frame was never hit, or with `held_check=yes` or `held_save=no`.
+  only run while the held frame was never hit, or with `held_check=yes` or `held_save=no`. They
+  also run after a hit carried over from an earlier run and not yet checked, when the pond catch
+  fits the target seed as well as the wrong one.
 - Phase 3, pickup (`03-egg-pickup`): 1 reset (the timed boot from the save), 2 timed pickup
   (the YES; shown once the timed presses end), 3 pond seed check (and back to the man), 4
   hatch ride, 5 star check, 6 save (a shiny: the save after the pass), 7 egg search (not
