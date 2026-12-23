@@ -119,13 +119,13 @@ let records : Table_test.case list =
     {
       name =
         "01-celadon-setup promises the members the plans use (Abra among \
-         them), 20 coins gained and $4,100 spent";
+         them), at least 20 coins and $4,100 spent";
       input =
         (fun () ->
           Pokemon_engine.Plan_text.postconditions
             (plan "01-celadon-setup.plan.json"));
       expectation =
-        "party includes blastoise, abra\ncoins gained 20\nmoney spent 4100";
+        "party includes blastoise, abra\ncoins at least 20\nmoney spent 4100";
     };
     {
       name =

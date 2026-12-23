@@ -67,6 +67,25 @@ let decoding =
           (Grind_plan.apply_options options (plan mimien_args)))
       "mr-mime to Lv 33 for recycle (into move 1) at victory_road_2f, \
        charizard fighting";
+    case "apply_options overrides the sweeper's moves, in the order given"
+      (fun () ->
+        let decl : Run_options.declared list =
+          [
+            {
+              key = Grind_plan.sweeper_moves_option;
+              value = Some_of [ "1"; "2"; "3"; "4" ];
+              presence = Optional;
+              doc = "";
+            };
+          ]
+        in
+        let moves given =
+          let options = Result.get_ok (Run_options.check decl given) in
+          (Grind_plan.apply_options options (plan mimien_args)).sweeper_moves
+          |> List.map string_of_int |> String.concat ","
+        in
+        moves [ ("sweeper_moves", "4,2") ] ^ " else " ^ moves [])
+      "3,1 else 0,1";
     case "the Tower fallback named"
       (decode (with_field "strategy" (`String "pokemon_tower_5f") mimien_args))
       "mr-mime to Lv 33 for recycle (into move 1) at pokemon_tower_5f, \
