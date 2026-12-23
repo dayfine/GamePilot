@@ -134,7 +134,7 @@ def camera_angles(
     info = np.full(n, 1.0 / 40.0**2)
     total = np.full(n, fm.USUAL_TILT_DEG / 40.0**2)
     sure = usable & (table.support > 40) & (table.tilt1_sd < 6)
-    w = np.where(sure, 1.0 / np.hypot(table.tilt1_sd, 3.0) ** 2, 0.0)
+    w = np.where(sure, 1.0 / np.hypot(table.tilt1_sd, 10.0) ** 2, 0.0)
     np.add.at(info, pairs[:, 0], w)
     np.add.at(total, pairs[:, 0], w * table.tilt1)
     dtilt = table.tilt2 - table.tilt1
@@ -181,9 +181,9 @@ def walk_vote(cand: cm.Candidate, travel_sd: float, yaw: float, tilt1: float, ti
     base, per_s = WALK_PARALLAX
     limit = base + per_s * dt
     if turn < 1.0:
-        walking = float(np.clip((cand.parallax - limit) / (0.5 * limit), -1.0, 1.0))
         angle = math.atan2(cand.travel[0], cand.travel[2])
-        flat = math.hypot(cand.travel[0], cand.travel[2])
+        flat = math.hypot(cand.travel[0], cand.travel[2])  # near 0 in a fall
+        walking = float(np.clip((cand.parallax * flat - limit) / (0.5 * limit), -1.0, 1.0))
         return WalkVote(walking * strength, angle - mid, strength * flat / (1.0 + (travel_sd / 5.0) ** 2))
     arm = arm_move(yaw, tilt1, tilt2)
     step = RUN_SPEED * dt
@@ -204,17 +204,25 @@ def walk_vote(cand: cm.Candidate, travel_sd: float, yaw: float, tilt1: float, ti
     )
 
 
-def walk_votes(data: Dict[str, np.ndarray], yaw: np.ndarray, tilt: np.ndarray) -> List[WalkVote]:
+def walk_votes(
+    data: Dict[str, np.ndarray], table: PairTable, yaw: np.ndarray, tilt: np.ndarray
+) -> List[WalkVote]:
+    """A vote per pair. A pair that agrees with the joined angles keeps its own, finer turn:
+    a walk moves the picture so little that a fifth of a degree can reverse it."""
     votes = []
     for k, (i, j) in enumerate(data["pairs"]):
         m = data["pts"][data["start"][k] : data["start"][k + 1]].astype(np.float64)
+        m = cm.steady_matches(m, float(data["t"][j] - data["t"][i]))
         if len(m) < cm.MIN_MATCHES:
             votes.append(WalkVote(0.0, 0.0, 0.0))
             continue
         a, b = cm.level_rays(m[:, :2]), cm.level_rays(m[:, 2:])
-        turn = float(yaw[j] - yaw[i])
-        cand, sd = cm.solve_travel(a, b, turn, float(tilt[i]), float(tilt[j]))
-        votes.append(walk_vote(cand, sd, turn, float(tilt[i]), float(tilt[j]), float(data["t"][j] - data["t"][i])))
+        turn, tilt1, tilt2 = float(yaw[j] - yaw[i]), float(tilt[i]), float(tilt[j])
+        own = float(table.tilt2[k] - table.tilt1[k])
+        if table.support[k] >= MIN_SUPPORT and math.hypot(table.yaw[k] - turn, own - (tilt2 - tilt1)) < 1.0:
+            turn, tilt2 = float(table.yaw[k]), tilt1 + own
+        cand, sd = cm.solve_travel(a, b, turn, tilt1, tilt2)
+        votes.append(walk_vote(cand, sd, turn, tilt1, tilt2, float(data["t"][j] - data["t"][i])))
     return votes
 
 
@@ -264,7 +272,7 @@ def heaviest_angle(angle: np.ndarray, w: np.ndarray) -> float:
 def infer(data: Dict[str, np.ndarray]) -> Inputs:
     table = solve_pairs(data)
     yaw, tilt, turn_conf = camera_angles(data, table)
-    left_x, left_y, left_conf = left_stick(data, walk_votes(data, yaw, tilt))
+    left_x, left_y, left_conf = left_stick(data, walk_votes(data, table, yaw, tilt))
     t, play = data["t"], data["play"]
     dt = np.diff(t)
     yaw_rate, tilt_rate = np.diff(yaw) / dt, np.diff(tilt) / dt

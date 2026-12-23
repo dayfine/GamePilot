@@ -30,6 +30,9 @@ TILT_PRIOR_DEG = 3.0
 MIN_MATCHES = 12
 NO_TURN_SHARE = 0.95
 NO_TURN_SD = 0.3
+REPEAT_GAP_S = 0.4
+FAR_ROW = 200
+MIN_FAR_MATCHES = 40
 
 
 class PairMotion(NamedTuple):
@@ -291,6 +294,19 @@ def solve_travel(
     return cand, math.degrees(1.0 / math.sqrt(max(weak, 1e-9)))
 
 
+def steady_matches(matches: np.ndarray, dt: float) -> np.ndarray:
+    """The matches to use for frames `dt` seconds apart.
+
+    Grass is one small tile repeated. After a longer walk the near ground has moved by
+    about a whole tile and matches the next one, all in agreement, as if the player had
+    walked backwards or turned. The far part of the picture moves too little for that.
+    """
+    if dt < REPEAT_GAP_S:
+        return matches
+    far = matches[:, 1] < FAR_ROW
+    return matches[far] if far.sum() >= MIN_FAR_MATCHES else matches
+
+
 def solve_pair(matches: np.ndarray, tilt: float, dt: float) -> Optional[PairMotion]:
     """Motion between two frames, or None when the matches cannot carry one.
 
@@ -299,6 +315,7 @@ def solve_pair(matches: np.ndarray, tilt: float, dt: float) -> Optional[PairMoti
     still far more often than it turns: when no turn at all explains nearly as many
     matches as the best turn, there was none.
     """
+    matches = steady_matches(matches, dt)
     if len(matches) < MIN_MATCHES:
         return None
     m = matches.astype(np.float64)
@@ -309,7 +326,7 @@ def solve_pair(matches: np.ndarray, tilt: float, dt: float) -> Optional[PairMoti
     ]
     best = max(found, key=lambda c: c.support)
     still, _ = solve_travel(a, b, 0.0, tilt, tilt)
-    if still.support >= NO_TURN_SHARE * best.support and math.hypot(best.yaw, best.tilt2 - best.tilt1) > 0.5:
+    if still.support >= NO_TURN_SHARE * best.support:
         return PairMotion(0.0, tilt, tilt, still.travel, NO_TURN_SD, NO_TURN_SD, 99.0,
                           still.support, len(m), still.parallax, best.support)
     others = [c.support for c in found if abs(c.yaw - best.yaw) > 3 or abs((c.tilt2 - c.tilt1) - (best.tilt2 - best.tilt1)) > 3]
