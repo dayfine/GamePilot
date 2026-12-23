@@ -38,10 +38,15 @@ let ahead_centre_area = box_area ahead_boxes "ahead_centre"
    and bright stone (excluding shaded blue-gray boulders/cliffs/water). *)
 let grass_trail_filters =
   List.map Switch.Find_probe.filter
-    [ { min = 0xff2a2355; max = 0xff48aaff }; { min = 0xff493726; max = 0xff5fe691 }; { min = 0xff0c0c78; max = 0xff263ade } ]
+    [
+      { min = 0xff2a2355; max = 0xff48aaff };
+      { min = 0xff493726; max = 0xff5fe691 };
+      { min = 0xff0c0c78; max = 0xff263ade };
+    ]
 
 let walkable_filters =
-  grass_trail_filters @ [ Switch.Find_probe.filter { min = 0xff600f78; max = 0xff724be1 } ]
+  grass_trail_filters
+  @ [ Switch.Find_probe.filter { min = 0xff600f78; max = 0xff724be1 } ]
 
 let min_area = 16.
 let hazard_walk = 0.35
@@ -99,7 +104,10 @@ let gcfg =
 
 let anchor_filters =
   List.map Switch.Find_probe.filter
-    [ { min = 0xff005f3c; max = 0xff0affff }; { min = 0xffaa5f3c; max = 0xffb4ffff } ]
+    [
+      { min = 0xff005f3c; max = 0xff0affff };
+      { min = 0xffaa5f3c; max = 0xffb4ffff };
+    ]
 
 let gray_probe ~picture =
   match Switch.Native_box.probe_box ~picture gray_box with
@@ -118,13 +126,13 @@ let box_probes ~picture params tbl =
       Switch.Find_probe.probe ~picture ~id:(probe_id name) box params)
     tbl
 
+let hsv_params filters = Wire.Blob_find.params ~hsv:true ~filters ~min_area ()
+
 let probes ~picture =
-  let params = Wire.Blob_find.params ~hsv:true ~filters:walkable_filters ~min_area () in
-  let ahead = Wire.Blob_find.params ~hsv:true ~filters:grass_trail_filters ~min_area () in
-  let anchor = Wire.Blob_find.params ~hsv:true ~filters:anchor_filters ~min_area () in
-  box_probes ~picture params boxes
-  @ box_probes ~picture ahead ahead_boxes
-  @ Switch.Find_probe.probe ~picture ~id:(probe_id "player_anchor") anchor_box anchor
+  box_probes ~picture (hsv_params walkable_filters) boxes
+  @ box_probes ~picture (hsv_params grass_trail_filters) ahead_boxes
+  @ Switch.Find_probe.probe ~picture ~id:(probe_id "player_anchor") anchor_box
+      (hsv_params anchor_filters)
   @ gray_probe ~picture
 
 let pixels m name =
@@ -262,19 +270,14 @@ let hsv_shares m =
   in
   (left, centre, right)
 
-let ahead_hsv_shares (m : Effects.measurements) =
+let intersect_ahead (m : Effects.measurements) (gl, gc, gr) =
   let has name = List.mem_assoc (probe_id name) m.probes in
   if has "ahead_left" || has "ahead_centre" || has "ahead_right" then
     let al = Float.min 1. (pixels m "ahead_left" /. ahead_side_area) in
     let ac = Float.min 1. (pixels m "ahead_centre" /. ahead_centre_area) in
     let ar = Float.min 1. (pixels m "ahead_right" /. ahead_side_area) in
-    Some (al, ac, ar)
-  else None
-
-let intersect_ahead m (gl, gc, gr) =
-  match ahead_hsv_shares m with
-  | Some (al, ac, ar) -> (Float.min gl al, Float.min gc ac, Float.min gr ar)
-  | None -> (gl, gc, gr)
+    (Float.min gl al, Float.min gc ac, Float.min gr ar)
+  else (gl, gc, gr)
 
 let corridor_shares (m : Effects.measurements) (hl, hc, hr) =
   match List.assoc_opt (probe_id "gray") m.probes with
