@@ -81,15 +81,15 @@ let test_turn_rounding =
 let test_pitch_low =
   assert_moves {|{"segments": [{"pitch": "low"}]}|}
     [
-      mk ~right_stick:(0., 1.) (0., 0.) 1500;
-      mk ~right_stick:(0., -1.) (0., 0.) 580;
+      mk ~right_stick:(0., -1.) (0., 0.) 1500;
+      mk ~right_stick:(0., 1.) (0., 0.) 180;
     ]
 
 let test_pitch_level =
   assert_moves {|{"segments": [{"pitch": "level"}]}|}
     [
-      mk ~right_stick:(0., 1.) (0., 0.) 1500;
-      mk ~right_stick:(0., -1.) (0., 0.) 350;
+      mk ~right_stick:(0., -1.) (0., 0.) 1500;
+      mk ~right_stick:(0., 1.) (0., 0.) 420;
     ]
 
 let test_sequence_flattens =
@@ -101,8 +101,8 @@ let test_sequence_flattens =
         {"back_ms": 300}
       ]}|}
     [
-      mk ~right_stick:(0., 1.) (0., 0.) 1500;
-      mk ~right_stick:(0., -1.) (0., 0.) 580;
+      mk ~right_stick:(0., -1.) (0., 0.) 1500;
+      mk ~right_stick:(0., 1.) (0., 0.) 180;
       mk ~right_stick:(1., 0.) (0., 1.) 500;
       mk (0., 1.) 1500;
       mk (0., -1.) 300;

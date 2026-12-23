@@ -48,7 +48,8 @@ let parent_ivs : Run_options.declared =
     presence = Optional;
     doc =
       "the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe \
-       (another species than the plan's without them: inherited stats free)";
+       (without them: the plan's own for its species, the game's for an \
+       in-game trade at medium compatibility, else inherited stats free)";
   }
 
 let parent_slot : Run_options.declared =
