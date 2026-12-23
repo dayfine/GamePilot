@@ -35,7 +35,9 @@ type end_ =
   | Prep_failed
       (** The step route went wrong (no door fade, or SELECT did not mount the
           bike). *)
-  | Held_made  (** The held phase committed and saved. *)
+  | Held_made
+      (** The held phase committed and saved; the held frame checked first only
+          with ["held_check"] yes. *)
   | Held_logged
       (** As {!Held_made} with ["held_save"] no: the commit only logged. *)
   | Held_failed

@@ -108,13 +108,11 @@ it: `--options held_seed=A91A --options held_advance=594`.
 
 Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to learn the seed
 (another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
-are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
-stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain.
+are searched for the pickup advance it hit, and the next reset is timed from those hits.
 
-When the held check could not settle which held frame it saved, the run also stops, with
-`egg_rng_held_missed`, once three more eggs fit one other frame than the target. Start the pickup
-again from the same save: it aims at the frame found. If no pickup of that frame is shiny
-(`egg_rng_no_target`), start the egg over.
+The run stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain. It
+also stops, with `egg_rng_held_missed`, when the save turns out to hold another held frame (Known
+limits, below).
 
 ### Aiming between two shiny advances
 
@@ -166,6 +164,7 @@ Give each as `--options KEY=VALUE`:
 | `aim` | single \| pair | optional | single (the default): the soonest shiny egg; pair: an aim between two shiny pickup advances close together, likelier per try. Give 02 and 03 the same; 03 follows the one 02 saved for |
 | `attempts` | 1 to 99 | optional | pickup attempts, each a reset, the timed egg and its hatch (default: the plan's) |
 | `held_save` | yes \| no | optional | the held phase saves on the commit rule (yes, the default) or only logs it (no: a first console test that keeps the save) |
+| `held_check` | yes \| no | optional | after the held phase's save, hatch a test egg to confirm the held frame (yes, about 24 min more) or leave that to the pickup's first eggs (no, the default); held_save=no always hatches it |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
@@ -196,7 +195,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to Box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 1eff4ce74350 -->
+<!-- plans: 9ef9a8bcc811 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -206,6 +205,11 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
   2 step out of the house, 3 egg check (does the man have one), 4 pond seed check (and
   back to the man), 5 save (only on the commit rule: an earlier hit and the target seed), 6
   test egg pickup (untimed), 7 hatch ride, 8 egg search (Summary, Rare Candies, search).
+
+  After a hit, a wrong seed goes back to 1 from 4, and the save ends the phase: steps 6 to 8
+  only run while the held frame was never hit, or with `held_check=yes` or `held_save=no`. They
+  also run after a hit carried over from an earlier run and not yet checked, when the pond catch
+  fits the target seed as well as the wrong one.
 - Phase 3, pickup (`03-egg-pickup`): 1 reset (the timed boot from the save), 2 timed pickup
   (the YES; shown once the timed presses end), 3 pond seed check (and back to the man), 4
   hatch ride, 5 star check, 6 save (a shiny: the save after the pass), 7 egg search (not
@@ -228,9 +232,15 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 
 ## Known limits
 
-- `02-egg-held` hatches a test egg after its commit save, then soft resets to that save, so the
-  save after the pass keeps the commit. With `held_save=no` it ends on `01`'s save instead: run
-  it with `--no-save-after-pass`.
+- After the save that keeps the egg by the Day Care man, nothing has checked which held frame it
+  holds; the eggs hatched from it do, each with a chance at the shiny. `held_check=yes` hatches a
+  test egg first (about 24 min). `held_save=no` saves nothing: run it with
+  `--no-save-after-pass`.
+- The run stops with `egg_rng_held_missed` when the hatched eggs show the save holds another held
+  frame: three more eggs fit that one frame than the target (one egg proves nothing: it fits
+  several nearby frames by chance). Start again from the same save, by the man with the egg: it
+  now aims at the frame found. If no shiny pickup exists there (`egg_rng_no_target`), the egg has
+  to be started over with a new held save.
 - No parent's IVs are read from the game: a high-level parent's stats carry EVs. Pass
   `parent_ivs` when known; otherwise inherited stats are left free.
 - An Eevee egg whose slot is filled has no `deposit_as` (its evolutions take stones).
