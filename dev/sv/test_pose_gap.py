@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +24,7 @@ EYE_ABOVE_GROUND = 0.72  # at 14 degrees down
 class World:
     """Ground and rocks whose points each have a look of their own."""
 
-    def __init__(self, seed=5, n=2500):
+    def __init__(self, seed=5, n=1200):
         self.rng = rng = np.random.default_rng(seed)
         ground = np.column_stack([rng.uniform(-7, 7, n), np.full(n, EYE_ABOVE_GROUND), rng.uniform(-1, 16, n)])
         rocks = np.column_stack([rng.uniform(-14, 14, n), rng.uniform(-5, 0.7, n), rng.uniform(5, 30, n)])
@@ -38,7 +39,7 @@ class World:
         points = self.points if points is None else points
         uv, z = sp.project(cam, points)
         k = np.flatnonzero((z > 0.4) & (np.abs(uv[:, 0] - vo.CX) < 315) & (np.abs(uv[:, 1] - vo.CY) < 175))
-        k = self.rng.permutation(k)[:900]
+        k = self.rng.permutation(k)[:450]
         des = self.des[k] + self.rng.normal(0, 8, (len(k), 128)).astype(np.float32)
         bad = self.rng.random(len(k)) < wrong
         des[bad] = self.looks(int(bad.sum()))

@@ -29,13 +29,11 @@ import video_odometry as vo
 FEATURES = 2500
 # A point's position error in the picture, pixels.
 PIXEL_SIGMA = 0.7
-PLAIN_TILT_DEG = 14.0
 START_TILTS_DEG = (4.0, 16.0, 30.0)
 # Matches of a pair used for its first guess.
 PAIR_POINTS = 250
 # Below this median shift, radians, the player hardly moved between two frames.
 STILL_PARALLAX = 0.004
-TILT_PRIOR_DEG = 5.0
 # Frames matched with each other, in steps through the window.
 MATCH_STEPS = (1, 2, 4, 7)
 MIN_TRACK = 3
@@ -55,6 +53,15 @@ SPEED_STEP_S = 0.5
 class Features(NamedTuple):
     xy: np.ndarray  # (N, 2) pixels at 640x360
     des: np.ndarray  # (N, 128)
+
+
+class Tilt(NamedTuple):
+    deg: float
+    sd: float
+
+
+# The camera's tilt when nobody has moved it.
+PLAIN_TILT = Tilt(14.0, 5.0)
 
 
 class Scene(NamedTuple):
@@ -271,35 +278,44 @@ def level_pair(pairs: np.ndarray, p1: np.ndarray, p2: np.ndarray, tilt_deg: floa
     r1, r2 = _rays(p1) @ first.T, _rays(p2)
     sigma, prior = 1.0 / vo.F_PX, np.array([0.0, 1 / math.radians(3), 0.0, 1 / math.radians(15)])
 
-    def parts(x):
-        q2 = r2 @ rotations(np.array([[x[0], tilt + x[1], 0, 0, 0]]))[0][0].T
-        d = np.array([math.sin(x[2]) * math.cos(x[3]), -math.sin(x[3]), math.cos(x[2]) * math.cos(x[3])])
-        return q2, d
+    def parts(xs):
+        """Rays of the second frame and the direction of travel, for each row of `xs`."""
+        cams = np.zeros((len(xs), 5))
+        cams[:, 0], cams[:, 1] = xs[:, 0], tilt + xs[:, 1]
+        level = np.cos(xs[:, 3])
+        way = np.column_stack([np.sin(xs[:, 2]) * level, -np.sin(xs[:, 3]), np.cos(xs[:, 2]) * level])
+        return r2 @ rotations(cams)[0].transpose(0, 2, 1), way
+
+    def cross(d, q):
+        x, y, z = d[:, 0, None], d[:, 1, None], d[:, 2, None]
+        return np.stack([y * q[..., 2] - z * q[..., 1], z * q[..., 0] - x * q[..., 2], x * q[..., 1] - y * q[..., 0]], -1)
 
     def off(x):
-        q2, d = parts(x)
-        n = np.cross(d, q2)
-        return (r1 * n).sum(1) / np.sqrt((n**2).sum(1) + (np.cross(d, r1) ** 2).sum(1)) / sigma
+        """Each match's distance from the epipolar plane, in pixels, and its derivatives."""
+        q2, d = parts(x + shifts)
+        n = cross(d, q2)
+        e = (r1 * n).sum(2) / np.sqrt((n**2).sum(2) + (cross(d, r1) ** 2).sum(2)) / sigma
+        return e[0], (e[1:] - e[0]).T / 1e-5
 
     def cost(x, e):
         return np.log1p(e**2).sum() + ((prior * x) ** 2).sum()
 
+    shifts = np.vstack([np.zeros(4), 1e-5 * np.eye(4)])
     best = None
     for heading in (0.0, math.pi / 2):
         for yaw in (-0.15, 0.0, 0.15):
             x = np.array([yaw, 0.0, heading, 0.0])
-            e, lam = off(x), 1e-2
+            (e, j), lam = off(x), 1e-2
             now = cost(x, e)
             for _ in range(30):
-                j = np.stack([(off(x + h) - e) / 1e-5 for h in 1e-5 * np.eye(4)], 1)
                 w = 1.0 / (1.0 + e**2)
                 hess = (j * w[:, None]).T @ j + np.diag(prior**2)
                 step = -np.linalg.solve(hess + lam * np.diag(np.diag(hess)) + 1e-9 * np.eye(4), j.T @ (w * e) + prior**2 * x)
-                e2 = off(x + step)
+                e2, j2 = off(x + step)
                 then = cost(x + step, e2)
                 if then < now:
                     settled = now - then < 1e-3
-                    x, e, now, lam = x + step, e2, then, lam / 10
+                    x, e, j, now, lam = x + step, e2, j2, then, lam / 10
                     if settled:
                         break
                 else:
@@ -308,7 +324,7 @@ def level_pair(pairs: np.ndarray, p1: np.ndarray, p2: np.ndarray, tilt_deg: floa
                         break
             if best is None or now < best[0]:
                 best = (now, x)
-    q2, d = parts(best[1])
+    q2, d = (v[0] for v in parts(best[1][None]))
     # Points must lie in front of the cameras: that settles forwards or backwards.
     ahead = (np.cross(r1, q2) * np.cross(d, q2)).sum(1) > 0
     shift = np.linalg.norm(q2 / np.linalg.norm(q2, axis=1, keepdims=True) - r1 / np.linalg.norm(r1, axis=1, keepdims=True), axis=1)
@@ -407,7 +423,7 @@ def _start_turns(links: Dict[Tuple[int, int], Link], n: int, ref: int, tilt_deg:
 
 
 def _chain(
-    feats: Sequence[Features], pairs: Dict[Tuple[int, int], np.ndarray], times: np.ndarray, ref: int
+    feats: Sequence[Features], pairs: Dict[Tuple[int, int], np.ndarray], times: np.ndarray, ref: int, tilts: Sequence[float]
 ) -> Optional[np.ndarray]:
     """First guess of every camera: turns from all pairs, travel from neighbours at a run."""
     n = len(times)
@@ -415,7 +431,7 @@ def _chain(
         return None
     links: Dict[Tuple[int, int], Link] = {}
     least, tilt_deg = math.inf, 0.0
-    for tilt in START_TILTS_DEG:
+    for tilt in tilts:
         tried = {
             (i, j): level_pair(idx, feats[i].xy[idx[:, 0]], feats[j].xy[idx[:, 1]], tilt)
             for (i, j), idx in pairs.items()
@@ -476,17 +492,18 @@ def run_speed_scale(cams: np.ndarray, times: np.ndarray) -> Optional[Tuple[float
 
 
 def solve_scene(
-    times: np.ndarray, feats: Sequence[Features], rows: np.ndarray, cams: np.ndarray, ref: int
+    times: np.ndarray, feats: Sequence[Features], rows: np.ndarray, cams: np.ndarray, ref: int, tilt: Tilt
 ) -> Optional[Scene]:
     """Bundle-adjust tracked points from a first guess and put the result to scale."""
     cam, point = rows[:, 0], rows[:, 2]
     xy = np.array([feats[c].xy[k] for c, k in rows[:, :2]])
     info = np.zeros((len(cams), 5))
-    info[:, 1] = 1.0 / math.radians(TILT_PRIOR_DEG * math.sqrt(len(cams))) ** 2
+    info[:, 1] = 1.0 / math.radians(tilt.sd * math.sqrt(len(cams))) ** 2
     info[ref] = [1e12, info[ref, 1], 1e12, 1e12, 1e12]
     pts = triangulate(cams, cam, point, xy, point.max() + 1)
     prior = cams.copy()
-    prior[:, 1] = math.radians(PLAIN_TILT_DEG)
+    # The prior is on the tilt all cameras share; changes of tilt are left to the points.
+    prior[:, 1] += math.radians(tilt.deg) - cams[ref, 1]
     # Places first, or wrong places would bend the turns.
     cams, pts, _ = bundle(Problem(cam, point, xy, prior, info, turns_fixed=True), cams, pts, (12.0, 4.0))
     for sigmas in ((4.0,), (2.0, PIXEL_SIGMA)):
@@ -510,8 +527,11 @@ def solve_scene(
     return Scene(times, cams, pts, cam, point, xy, des, ref, spread, sd, tilt_sd)
 
 
-def build_scene(times: Sequence[float], feats: Sequence[Features], ref: int) -> Optional[Scene]:
-    """The scene around frame `ref`, or None when the frames do not carry one."""
+def build_scene(
+    times: Sequence[float], feats: Sequence[Features], ref: int, tilt: Optional[Tilt] = None
+) -> Optional[Scene]:
+    """The scene around frame `ref`, or None when the frames do not carry one. `tilt` is the
+    reference camera's, where something else tells it."""
     times = np.asarray(times, float)
     matcher = cv2.BFMatcher(cv2.NORM_L2)
     pairs = {
@@ -519,10 +539,10 @@ def build_scene(times: Sequence[float], feats: Sequence[Features], ref: int) -> 
         for k in MATCH_STEPS
         for i in range(len(feats) - k)
     }
-    cams = _chain(feats, pairs, times, ref)
+    cams = _chain(feats, pairs, times, ref, START_TILTS_DEG if tilt is None else (tilt.deg,))
     if cams is None:
         return None
     rows = tracks(feats, pairs)
     if len(rows) == 0 or rows[:, 2].max() + 1 < MIN_SCENE_POINTS:
         return None
-    return solve_scene(times, feats, rows, cams, ref)
+    return solve_scene(times, feats, rows, cams, ref, tilt or PLAIN_TILT)

@@ -21,8 +21,10 @@ import video_odometry as vo
 
 # Bump when features, or scenes, are computed differently.
 FEATURES_FORMAT = 1
-SCENES_FORMAT = 3
+SCENES_FORMAT = 4
 MAX_FRAME_GAP_S = 0.6
+SURE_TILT_SD = 1.0  # degrees
+TILT_HOPS = 6  # of two seconds
 
 
 def _write_whole(path: str, arrays: Dict[str, np.ndarray]) -> None:
@@ -88,8 +90,25 @@ class Recording:
         return self.times[i + 1] - self.times[i] < MAX_FRAME_GAP_S and self.is_play(i) and self.is_play(i + 1)
 
     def scene(self, i: int, before_s: float = 2.0, after_s: float = 2.0) -> Optional[sp.Scene]:
-        """The scene around frame i from the frames up to that much earlier and later."""
+        """The scene around frame i from the frames up to that much earlier and later.
+
+        A straight run does not show how far the camera is tilted. The tilt then comes from
+        the nearest scene of the recording that does, carried over frame by frame.
+        """
         path = os.path.join(self.scenes_dir, f"{i}_{before_s:g}_{after_s:g}.npz")
+        if os.path.exists(path):
+            return sp.load_scene(path)
+        scene = self._scene_alone(i, before_s, after_s)
+        if scene is not None and scene.tilt_sd > SURE_TILT_SD:
+            known = self._tilt_nearby(i)
+            if known is not None:
+                a, b = self.window(i, before_s, after_s)
+                scene = sp.build_scene(self.times[a:b], [self.features(k) for k in range(a, b)], i - a, known)
+        _write_whole(path, sp.scene_arrays(scene))
+        return scene
+
+    def _scene_alone(self, i: int, before_s: float, after_s: float) -> Optional[sp.Scene]:
+        path = os.path.join(self.scenes_dir, f"{i}_{before_s:g}_{after_s:g}_alone.npz")
         if os.path.exists(path):
             return sp.load_scene(path)
         a, b = self.window(i, before_s, after_s)
@@ -98,6 +117,33 @@ class Recording:
             scene = sp.build_scene(self.times[a:b], [self.features(k) for k in range(a, b)], i - a)
         _write_whole(path, sp.scene_arrays(scene))
         return scene
+
+    def _tilt_nearby(self, i: int) -> Optional[sp.Tilt]:
+        """Frame i's tilt from the nearest scene that shows it, by way of the scenes between."""
+        found = [t for t in (self._tilt_from(i, -1), self._tilt_from(i, 1)) if t is not None]
+        return min(found, key=lambda t: t.sd) if found else None
+
+    def _tilt_from(self, i: int, way: int) -> Optional[sp.Tilt]:
+        at, change = i, 0.0
+        for hop in range(1, TILT_HOPS + 1):
+            a, b = self.window(at, 2.0, 2.0)
+            # Scenes stand on whole two-second marks, so that neighbours share them.
+            t = 2.0 * round(self.times[at] / 2.0 + 0.5 * way)
+            mark = min(max(self.nearest(t), a), b - 1)
+            if mark == at:
+                return None
+            scene = self._scene_alone(mark, 2.0, 2.0)
+            if scene is None:
+                return None
+            start = self.window(mark, 2.0, 2.0)[0]
+            if not 0 <= at - start < len(scene.cams):
+                return None
+            tilts = np.degrees(scene.cams[:, 1])
+            if scene.tilt_sd <= SURE_TILT_SD:
+                return sp.Tilt(float(tilts[at - start]) + change, max(1.0, scene.tilt_sd) + 0.2 * hop)
+            change += float(tilts[at - start] - tilts[mark - start])
+            at = mark
+        return None
 
 
 def video(frames_dir: str, fps: float, cache_dir: str, name: str = "video") -> Recording:
