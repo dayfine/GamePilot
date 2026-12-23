@@ -55,7 +55,11 @@ type game_steps = {
 
 (** What a commit does. *)
 type commit =
-  | Save  (** The fork's: save the game. *)
+  | Save
+      (** Save the game and end there, the held frame not verified: the pickup's
+          own eggs check it ({!Egg_held_evidence}). *)
+  | Save_and_check
+      (** The fork's: save, then hatch a test egg that names the frame. *)
   | Log_only
       (** Log that the rule holds and go on as if saved (the check after it
           still runs); a miss after it does not stop the phase. *)
@@ -128,25 +132,25 @@ val hit_advances_radius : int
 (** What one reset found. *)
 type seed_check =
   | Not_held  (** No egg at the man: "Egg not ready", reset. *)
-  | Wrong_seed of int
-      (** Another seed, after a held hit this run trusts: reset. *)
+  | Wrong_seed of int  (** Another seed, after a held hit: reset. *)
   | Seed of int  (** Go on to {!Egg_held_phase.held_frame_check}. *)
   | Seed_unknown of string
       (** The catch failed or nothing matched: the fork resets. *)
   | Pond_shiny  (** A shiny at the pond: the fork's [shiny_found]. *)
 
 type saved_held = {
-  frame : H.state;  (** The target's, or the one held frame the egg fits. *)
+  frame : H.state;
+      (** The target's, or the one held frame a test egg fits instead. *)
   verified : bool;
-      (** The egg fits [frame] alone; [false]: it fits the target and others
-          too, and the target is assumed. *)
+      (** A test egg fits [frame] alone; [false]: none was hatched, or it fits
+          the target and others too, and the target is assumed. *)
 }
-(** The held frame a commit's save holds, from the egg taken after it. *)
+(** The held frame a commit's save holds. *)
 
 (** How {!Egg_held_phase.held_frame_check} ended. *)
 type check =
   | Locked_in of saved_held
-      (** Committed, and the egg fits the held frame the save holds. *)
+      (** Committed; the save holds this held frame, as far as known. *)
   | Not_locked  (** No commit, or no decision yet: reset. *)
   | Missed_after_log
       (** {!Log_only} committed and the egg missed: reset, as nothing was saved.
@@ -157,9 +161,9 @@ type check =
 (** How {!Egg_held_phase.run} ended. *)
 type end_ =
   | Committed of saved_held
-      (** Saved on the commit rule, the egg fits the held frame given (the
-          target's, or another the save holds instead), and the game back on
-          that save: at the man, the egg waiting. *)
+      (** Saved on the commit rule, and the game back on that save: at the man,
+          the egg waiting. The held frame is the target's, assumed, unless a
+          test egg was hatched and names it. *)
   | Commit_logged
       (** As {!Committed}, under {!Log_only}: nothing saved, the game back on
           the save it booted. *)

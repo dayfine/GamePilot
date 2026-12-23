@@ -32,7 +32,7 @@ type game_steps = {
   log : string -> unit;
 }
 
-type commit = Save | Log_only
+type commit = Save | Save_and_check | Log_only
 type iv_read = { base : Frlg_rng.Base_stats.stats; max_candies : int }
 
 type target = {

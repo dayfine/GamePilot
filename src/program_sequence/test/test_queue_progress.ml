@@ -151,6 +151,14 @@ let test_inner_run_other_console _ =
     (linked ~console:"console-a" [ inner_run egg_done ])
     (is_link (None, None, None, Some "console-a"))
 
+let test_inner_run_between_runs _ =
+  let between_runs =
+    { (inner_run ~run_id:"own" egg_done) with series_id = None }
+  in
+  assert_that
+    (linked [ between_runs; inner_run egg_done ])
+    (is_link (None, None, None, None))
+
 let test_inner_run_ambiguous _ =
   assert_that
     (linked [ inner_run egg_done; inner_run ~run_id:"other" egg_done ])
@@ -194,5 +202,7 @@ let () =
            "no link to a queue on another console"
            >:: test_inner_run_other_console;
            "no link when two queues match" >:: test_inner_run_ambiguous;
+           "no link when one of two matches is between runs"
+           >:: test_inner_run_between_runs;
            "running first, then the last saved" >:: test_order;
          ])

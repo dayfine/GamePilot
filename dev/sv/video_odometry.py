@@ -290,12 +290,13 @@ def make_top_band_mask() -> np.ndarray:
 def make_full_vo_mask() -> np.ndarray:
     """Binary mask covering both upper far-field and lower-ground bands.
 
-    Excludes the player center column (x in [255, 385], y >= 145) and the
-    bottom-right minimap (x >= 500, y >= 230).
+    Excludes the player center column (x in [255, 385], y >= 145), the
+    bottom-right minimap (x >= 500, y >= 230), and the Area Zero subtitle
+    band (y >= 260).
     """
     mask = np.zeros((WORK_H, WORK_W), dtype=np.uint8)
     mask[8:192, 10:630] = 255
-    mask[205:345, 20:500] = 255
+    mask[205:260, 20:500] = 255
     mask[145:360, 255:385] = 0
     mask[230:360, 500:640] = 0
     return mask

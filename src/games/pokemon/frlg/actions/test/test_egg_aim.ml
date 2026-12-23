@@ -133,5 +133,26 @@ let refusal_tests =
             (equal_to ~printer:string_of_bool true) );
   ]
 
+(* The frames 03's eggs may name after a miss, pinned by the commit: both make
+   an egg, and neither has a shiny one in the plan's pair ranges. *)
+let corrected_tests =
+  let found advance = { (commit advance) with verified = false } in
+  [
+    ( "a pair's frame found with no pair is aimed at its single target"
+    >:: fun _ ->
+      assert_that
+        (target ~commit:(found 1912) pickup [ farfetchd ])
+        (string
+           "held 2EC0 advance 1912, pickup 4AA3 advance 7577: PID 2C5EDFB2, \
+            star") );
+    ( "a pair's frame found with no shiny pickup at all has no target"
+    >:: fun _ ->
+      assert_that
+        (Egg_rng_plan.target (plan ~commit:(found 1829) pickup [ farfetchd ]))
+        is_error );
+  ]
+
 let () =
-  run_test_tt_main ("egg_aim" >::: target_tests @ commit_tests @ refusal_tests)
+  run_test_tt_main
+    ("egg_aim"
+    >::: target_tests @ commit_tests @ corrected_tests @ refusal_tests)

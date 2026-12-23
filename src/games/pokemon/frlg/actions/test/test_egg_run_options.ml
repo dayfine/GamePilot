@@ -167,6 +167,16 @@ let table_tests =
            (fun p -> Egg_targets.of_parent p <> None)
            Egg_targets.parent_ids)
         (bool true) );
+    ( "every egg and parent has base stats, which the egg search needs"
+    >:: fun _ ->
+      let db = Result.get_ok (Frlg_rng.Base_stats.load ()) in
+      let missing =
+        List.concat_map
+          (fun (t : Egg_targets.t) -> [ t.species; t.parent ])
+          Egg_targets.all
+        |> List.filter (fun s -> Frlg_rng.Base_stats.find db s = None)
+      in
+      assert_that (String.concat ", " missing) (string "") );
     ( "every stage of a link-traded line gives its egg, at medium" >:: fun _ ->
       List.iter
         (fun (parent, egg) ->
@@ -236,9 +246,42 @@ let commit_tests =
       assert_that
         (with_commit [ ("species", "pichu"); ("held_advance", "600") ] = None)
         (bool true) );
+    ( "a verified frame is not judged by the pickup's eggs" >:: fun _ ->
+      match with_commit [ ("species", "pichu") ] with
+      | Some p -> assert_that p.held_unverified (bool false)
+      | None -> assert_failure "not aimed" );
+    ( "an unverified frame is" >:: fun _ ->
+      let c = { saved with verified = false } in
+      match with_commit ~c [ ("species", "pichu") ] with
+      | Some p -> assert_that p.held_unverified (bool true)
+      | None -> assert_failure "not aimed" );
     ( "the held phase does not take it" >:: fun _ ->
       assert_that
         (with_commit ~args:held_args [ ("species", "pichu") ] = None)
+        (bool true) );
+  ]
+
+(* held_save and held_check: what the held phase does on the commit rule. *)
+let commit_option_tests =
+  let gives name want pairs =
+    name >:: fun _ ->
+    match decode ~args:held_args pairs with
+    | Ok p -> assert_that (p.held_commit = want) (bool true)
+    | Error _ -> assert_failure "does not decode"
+  in
+  [
+    gives "by default the save ends the held phase" Egg_held_phase.Save [];
+    gives "held_check yes hatches a test egg" Egg_held_phase.Save_and_check
+      [ ("held_check", "yes") ];
+    gives "held_check no is the default" Egg_held_phase.Save
+      [ ("held_check", "no") ];
+    gives "held_save no only logs" Egg_held_phase.Log_only
+      [ ("held_save", "no") ];
+    gives "held_save no wins over held_check" Egg_held_phase.Log_only
+      [ ("held_save", "no"); ("held_check", "yes") ];
+    ( "held_check takes only yes or no" >:: fun _ ->
+      assert_that
+        (Result.is_error (decode ~args:held_args [ ("held_check", "maybe") ]))
         (bool true) );
   ]
 
@@ -250,6 +293,7 @@ let suite =
          "held pin" >::: held_pin_tests;
          "table" >::: table_tests;
          "held commit" >::: commit_tests;
+         "commit option" >::: commit_option_tests;
        ]
 
 let () = run_test_tt_main suite

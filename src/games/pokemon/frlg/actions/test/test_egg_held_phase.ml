@@ -13,7 +13,7 @@ module T = Frlg_rng.Rng_timings
 let target_seed = 0x5A0E
 let target_advance = 1000
 
-let target ?(commit = P.Save) () : P.target =
+let target ?(commit = P.Save_and_check) () : P.target =
   {
     seed = target_seed;
     advance = target_advance;
@@ -224,8 +224,8 @@ let at_target =
 let off_target = { at_target with advance = target_advance + 9 }
 
 (* [g]'s held check on the target seed from [state], with the calls made. *)
-let held_check ?(commit = P.Save) ?hatched ?(held_at = [ target_advance ]) ?fits
-    state =
+let held_check ?(commit = P.Save_and_check) ?hatched
+    ?(held_at = [ target_advance ]) ?fits state =
   let calls = ref [] in
   let g = fake ?hatched ?fits ~eggs:[] ~seeds:[ stub ] ~held_at calls in
   let r = P.held_frame_check g (target ~commit ()) state ~seed:target_seed in
@@ -330,7 +330,7 @@ let held_check_tests =
 
 (* The fork's loop: the first seed's egg confirms the held frame, the second
    reset commits. *)
-let committed ?(commit = P.Save) () =
+let committed ?(commit = P.Save_and_check) () =
   let calls = ref [] in
   let g =
     fake ~eggs:[ true; true ]
@@ -342,6 +342,47 @@ let committed ?(commit = P.Save) () =
 
 let saved = lazy (committed ())
 let logged = lazy (committed ~commit:Log_only ())
+let unchecked = lazy (committed ~commit:P.Save ())
+
+(* A plain save: the test egg is left to the pickup. *)
+let save_only_tests =
+  [
+    ( "a save: locked in on the target, not verified" >:: fun _ ->
+      check "unverified"
+        (check_end (held_check ~commit:Save hit_before)
+        = Some (P.Locked_in { frame = at_target; verified = false })) );
+    ( "a save: no egg taken after it" >:: fun _ ->
+      assert_equal [ "back"; "save" ] (snd (held_check ~commit:Save hit_before))
+    );
+    ( "a save on an IV read: the egg is hatched for its IVs" >:: fun _ ->
+      let calls = ref [] in
+      let g = fake ~eggs:[] ~seeds:[ stub ] calls in
+      let zero : Frlg_rng.Base_stats.stats =
+        { hp = 1; atk = 1; def = 1; spa = 1; spd = 1; spe = 1 }
+      in
+      let iv_read = Some { P.base = zero; max_candies = 0 } in
+      let t = { (target ~commit:Save ()) with iv_read } in
+      let r = P.held_frame_check g t hit_before ~seed:target_seed in
+      check "ivs read" (check_end (r, []) = Some P.Ivs_read) );
+    ( "no hit before: a save run hatches to calibrate" >:: fun _ ->
+      assert_equal
+        [ "back"; "egg"; "hatch"; "read" ]
+        (snd (held_check ~commit:Save (P.start c0))) );
+    ( "a save run: committed, not verified" >:: fun _ ->
+      check "the target"
+        (match fst (Lazy.force unchecked) with
+        | Ok (P.Committed s, _) -> s = { frame = at_target; verified = false }
+        | _ -> false) );
+    ( "a save run: one hatch, the calibration's" >:: fun _ ->
+      int 1
+        (List.length (List.filter (( = ) "hatch") (snd (Lazy.force unchecked))))
+    );
+    ( "a save run ends back on the save" >:: fun _ ->
+      check "reload"
+        (match snd (Lazy.force unchecked) with
+        | "reload" :: "save" :: _ -> true
+        | _ -> false) );
+  ]
 
 let run_tests =
   [
@@ -595,4 +636,5 @@ let () =
   run_test_tt_main
     ("egg_held_phase"
     >::: off_by_tests @ no_egg_tests @ counter_tests @ step_tests
-         @ seed_id_tests @ held_check_tests @ run_tests @ resume_tests)
+         @ seed_id_tests @ held_check_tests @ run_tests @ save_only_tests
+         @ resume_tests)

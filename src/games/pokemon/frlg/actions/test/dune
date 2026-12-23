@@ -63,7 +63,6 @@
   test_egg_run_options
   test_egg_miss_report
   test_egg_held_phase
-  test_egg_pickup_phase
   test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
@@ -134,7 +133,6 @@
   test_egg_run_options
   test_egg_miss_report
   test_egg_held_phase
-  test_egg_pickup_phase
   test_egg_calibration_refine
   test_static_rng
   test_rng_miss_scores
@@ -754,11 +752,23 @@
   (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
+ (name test_egg_pickup_phase)
+ (modules test_egg_pickup_phase)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_egg_resumed_hit)
  (modules test_egg_resumed_hit)
  (libraries ounit2 matchers gamepilot.frlg_rng gamepilot.frlg_actions)
  (preprocess
-  (pps ppx_deriving.show)))
+  (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
  (name test_egg_aim)
@@ -774,3 +784,10 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_test_matcher)))
+
+(test
+ (name test_egg_held_evidence)
+ (modules test_egg_held_evidence)
+ (libraries ounit2 matchers gamepilot.frlg_rng gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))

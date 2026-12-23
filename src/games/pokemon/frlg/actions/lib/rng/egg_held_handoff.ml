@@ -2,6 +2,7 @@
    the fork keeps it in memory across one program's phases. *)
 
 module C = Frlg_rng.Egg_held_commit
+module H = Frlg_rng.Rng_calibration_history
 module P = Egg_rng_plan
 
 let commit_of (plan : P.plan) (saved : Egg_held_phase.saved_held) : C.t =
@@ -27,6 +28,35 @@ let record ~log history plan (end_, _) =
   | _ -> ());
   end_
 
+let correct_commit ~log (h : Egg_history_persistence.t) ~(missed : H.state)
+    ~(found : H.state) =
+  match C.load ~path:(C.path_beside h.path) ~console_id:h.console_id with
+  | Error e -> log ("Egg RNG: the held commit file did not read: " ^ e)
+  | Ok (Some c) when c.seed = missed.seed && c.advance = missed.advance ->
+      write ~log h
+        { c with seed = found.seed; advance = found.advance; verified = false }
+  | Ok _ -> ()
+
+(* 02's hits on the missed frame would make its next run commit on them
+   again: the frame found takes their place. *)
+let correct_hits ~log ~missed ~found place =
+  let place = Some place in
+  let initial = Frlg_rng.Rng_timings.no_calibrations in
+  match Egg_history_persistence.load ~log:ignore place Held ~initial with
+  | Some h when List.exists (fun (_, s) -> s = missed) h.held.entries ->
+      Egg_resumed_hit.restart ~log h [ found ]
+      |> Egg_history_persistence.save ~log place Held
+  | _ -> ()
+
+let correct ~log history ~missed ~found =
+  Option.iter
+    (fun h ->
+      correct_commit ~log h ~missed ~found;
+      List.iter
+        (correct_hits ~log ~missed ~found)
+        (Egg_history_persistence.same_held h))
+    history
+
 let held_pinned options =
   Option.is_some (Run_options.find options "held_seed")
   || Option.is_some (Run_options.find options "held_advance")
@@ -40,6 +70,7 @@ let with_held_commit ~options (p : P.plan) (c : C.t) =
         p with
         held_seed = Some c.seed;
         held_advances = (c.advance, c.advance);
+        held_unverified = not c.verified;
         aim = { p.aim with choice = c.aim };
       }
 

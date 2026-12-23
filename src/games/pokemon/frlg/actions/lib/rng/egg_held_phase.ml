@@ -3,12 +3,12 @@
 
 (* Differs: no Rock Smash; a bike-lap hatch; the wild history takes the seed
    ID's hits once; no parents' IVs leaves inherited stats free (the fork: 31);
-   Log_only only logs the commit; after a commit Egg_held_lock_in names the
-   frame saved from that egg's own hits; a lock-in ends back on the last save,
-   so the runner's save keeps the commit, not the test egg's hatch; a hit
-   resumed from saved histories is checked on the first egg, a wrong seed's
-   included, before wrong seeds reset (Egg_resumed_hit). The watch
-   counters (Egg_rng_counters) are GamePilot's own. *)
+   Log_only only logs the commit; a commit's save ends the phase with no test
+   egg (Save_and_check: the fork's egg, whose own hits name the frame saved,
+   Egg_held_lock_in); a lock-in ends back on the last save, so the runner's
+   save keeps the commit; a hit resumed from saved histories counts as one
+   (Egg_resumed_hit). The watch counters (Egg_rng_counters) are GamePilot's
+   own. *)
 
 module Id = Egg_seed_id
 module H = Frlg_rng.Rng_calibration_history
@@ -51,20 +51,27 @@ let no_matches =
 let wild_update g state hits =
   { state with hist = EH.update_wild ~log:g.log state.hist hits }
 
+let show_seeds hits =
+  List.map (fun (h : H.state) -> h.seed) hits
+  |> List.sort_uniq compare
+  |> List.map (Printf.sprintf "%04X")
+  |> String.concat " or "
+
 (* A wrong seed resets only once the held frame was hit: before that, the
-   fork goes on to learn from it. Differs: so does an unconfirmed resumed
-   hit. *)
-let seed_found g state ~target_seed ~seed =
+   fork goes on to learn from it. Differs:
+   Egg_resumed_hit.reads_wrong_seed. *)
+let seed_found g t state ~seed hits =
+  let wrong = seed <> t.seed in
   g.log
-    (if seed = target_seed then "Hit target seed."
-     else Printf.sprintf "Wrong seed hit (%04X)." seed);
+    (if wrong then Printf.sprintf "Wrong seed hit (%s)." (show_seeds hits)
+     else "Hit target seed.");
   if
-    seed <> target_seed && state.previously_hit_held_frame
-    && not (Egg_resumed_hit.unconfirmed state)
+    wrong && state.previously_hit_held_frame
+    && not (Egg_resumed_hit.reads_wrong_seed t state hits)
   then Ok (Wrong_seed seed, state)
   else Ok (Seed seed, state)
 
-let identify g state ~target_seed =
+let identify g t state =
   match g.identify_seed () with
   | Error _ as e -> e
   | Ok Id.Shiny -> Ok (Pond_shiny, state)
@@ -84,7 +91,7 @@ let identify g state ~target_seed =
         }
       in
       let state = wild_update g state hits in
-      seed_found g state ~target_seed ~seed
+      seed_found g t state ~seed hits
 
 let select g t state =
   EH.select ~log:g.log state.hist ~seed_values:t.seed_values
@@ -100,7 +107,7 @@ let egg_check g t state =
   else (
     g.log "Egg ready. Checking seed...";
     report g t state Held_seed_check;
-    identify g { state with times_not_held = 0 } ~target_seed:t.seed)
+    identify g t { state with times_not_held = 0 })
 
 let reset_and_check_seed g t state =
   let state =
@@ -116,7 +123,7 @@ let commits state ~target_seed ~seed =
   state.previously_hit_held_frame && seed = target_seed
 
 let save_or_log g = function
-  | Save ->
+  | Save | Save_and_check ->
       g.log "Committing to this Held Frame and saving the game...";
       Result.map (fun () -> true) (g.save ())
   | Log_only ->
@@ -241,10 +248,7 @@ let after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms =
       else if state.hist.held.entries = [] then Ok (Not_locked, state)
       else decide g t state ~possibly
 
-let held_frame_check g t state ~seed =
-  let radius = advances_radius state in
-  g.return_to_man ();
-  let* locked_in = commit g t state ~seed in
+let test_egg g t state ~seed ~radius ~locked_in =
   report g t state Held_test_pickup;
   let elapsed_ms = g.take_egg () in
   report g t state Held_hatch;
@@ -252,16 +256,25 @@ let held_frame_check g t state ~seed =
   if not (g.hatch ~on_steps) then Error "the held check's egg did not hatch"
   else after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms
 
+let held_frame_check g t state ~seed =
+  let radius = advances_radius state in
+  g.return_to_man ();
+  let* locked_in = commit g t state ~seed in
+  if locked_in && not (Egg_held_lock_in.hatches_after t) then
+    Ok (Locked_in (Egg_held_lock_in.unchecked ~log:g.log t), state)
+  else test_egg g t state ~seed ~radius ~locked_in
+
 let after_seed g t state ~seed ~loop =
   match held_frame_check g t state ~seed with
   | Error _ as e -> e
   | Ok (Shiny_egg, state) -> Ok (Shiny_hatched, state)
   | Ok (Ivs_read, state) -> Ok (Ivs_logged, state)
   | Ok (Locked_in saved, state) ->
-      g.log "Hit held frame after saving. Back to the save for the pickup...";
-      report g t state Held_egg_search;
+      g.log "Locked in. Back to the last save for the pickup...";
+      if Egg_held_lock_in.hatches_after t then report g t state Held_egg_search;
       let* () = g.return_to_save () in
-      Ok ((if t.commit = Save then Committed saved else Commit_logged), state)
+      Ok
+        ((if t.commit = Log_only then Commit_logged else Committed saved), state)
   | Ok ((Not_locked | Missed_after_log), state) ->
       report g t state Held_egg_search;
       loop state

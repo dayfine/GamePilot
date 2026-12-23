@@ -43,13 +43,24 @@ let missed_after_save_with hits =
     | [] -> "none"
     | _ -> String.concat ", " (List.map show_state hits))
 
+(* Differs: the fork always hatches. An IV read wants an egg, and a logged
+   commit saved nothing for 03 to check. *)
+let hatches_after t = t.commit <> Save || t.iv_read <> None
+
+let unchecked ~log t =
+  log
+    "Saved on the target seed: the save is taken as the target's, not \
+     verified; the pickup's eggs check it (held_check yes hatches a test egg \
+     here).";
+  { frame = { H.seed = t.seed; advance = t.advance }; verified = false }
+
 (* After a commit: this egg's hits name the frame saved. *)
 let decide ~log t state hits =
   match (saved_frame t hits, t.commit) with
   | Some f, _ ->
       log (saved_line t f);
       Ok (Locked_in f, state)
-  | None, Save -> Error (missed_after_save_with hits)
+  | None, (Save | Save_and_check) -> Error (missed_after_save_with hits)
   | None, Log_only ->
       log "Missed after the logged commit: nothing saved, so reset.";
       Ok (Missed_after_log, { state with previously_hit_held_frame = false })
