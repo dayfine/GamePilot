@@ -25,6 +25,7 @@ type plan = {
   prep_steps : int;
   after_prep : bool;
   held_save : bool;
+  held_unverified : bool;
   hatch_steps : int;
   rare_candies : int;
   iv_candies : int;
@@ -178,6 +179,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     prep_steps;
     after_prep;
     held_save;
+    held_unverified = false;
     hatch_steps;
     rare_candies;
     iv_candies;

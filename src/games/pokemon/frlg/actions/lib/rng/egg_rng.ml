@@ -27,6 +27,7 @@ type end_ =
   | Pond_shiny
   | Target_not_shiny
   | Pickup_failed
+  | Held_missed of Frlg_rng.Rng_calibration_history.state
 
 type outcome = { end_ : end_; attempts : int }
 
@@ -97,12 +98,21 @@ let held ~log ~reset_mode ~history (plan : P.plan) target ~party =
         ~max_resets:(max 1 plan.attempts)
       |> Result.map (Egg_held_handoff.record ~log history plan)
 
+(* Eggs that named the save's held frame correct what 02 kept of it. *)
+let correct_held ~log ~history t = function
+  | Egg_pickup_phase.Held_missed found ->
+      let missed = Egg_pickup_phase.held_frame t in
+      Egg_held_handoff.correct ~log history ~missed ~found
+  | _ -> ()
+
 let run_pickup_phase ~log ~history steps (plan : P.plan) (t, calibrations) =
   let hist = Hist.load ~log history Pickup ~initial:calibrations in
   let save = Hist.save ~log history Pickup in
-  Egg_pickup_phase.run ?hist ~save steps t calibrations
-    ~max_attempts:(max 1 plan.attempts)
-  |> Result.map (fun (end_, (s : Egg_pickup_phase.state)) -> (end_, s.attempts))
+  Egg_pickup_phase.run ?hist ~save ~held_unverified:plan.held_unverified steps t
+    calibrations ~max_attempts:(max 1 plan.attempts)
+  |> Result.map (fun (end_, (s : Egg_pickup_phase.state)) ->
+         correct_held ~log ~history t end_;
+         (end_, s.attempts))
 
 (* The pickup phase on the plan's target and pickup calibrations, from the
    pickup side's saved histories when there are any; its end and its
@@ -139,6 +149,7 @@ let pickup_end : Egg_pickup_phase.end_ -> end_ = function
   | Shiny_at_pond -> Pond_shiny
   | Egg_missing -> No_egg
   | Not_hatched -> No_hatch
+  | Held_missed frame -> Held_missed frame
 
 let run_pickups steps ~party =
   match steps.pickup ~party with
@@ -186,6 +197,7 @@ let failure_code = function
   | Pond_shiny -> Some "egg_rng_pond_shiny"
   | Target_not_shiny -> Some "egg_rng_target_not_shiny"
   | Pickup_failed -> Some "egg_rng_pickup_failed"
+  | Held_missed _ -> Some "egg_rng_held_missed"
 
 let message r =
   match r.end_ with
@@ -219,3 +231,10 @@ let message r =
       "Egg RNG: the pickup hit a shiny frame but the egg is not shiny: check \
        the TID/SID and the target."
   | Pickup_failed -> "Egg RNG: the pickup phase stopped (see the log)."
+  | Held_missed { seed; advance } ->
+      Printf.sprintf
+        "Egg RNG: after %d attempt(s) the eggs show 02's save holds held \
+         %04X@%d, not the target: run 03 again to aim at that frame. If that \
+         run finds no target, no pickup of that frame is shiny: start the egg \
+         over."
+        r.attempts seed advance

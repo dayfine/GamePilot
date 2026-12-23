@@ -111,6 +111,11 @@ Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to 
 are searched for the pickup advance it hit, and the next reset is timed from those hits; the run
 stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain.
 
+When the held check could not settle which held frame it saved, the run also stops, with
+`egg_rng_held_missed`, once three more eggs fit one other frame than the target. Start the pickup
+again from the same save: it aims at the frame found. If no pickup of that frame is shiny
+(`egg_rng_no_target`), start the egg over.
+
 ### Aiming between two shiny advances
 
 The Switch's presses land about 3 advances either side of the aim, so one shiny pickup advance is hit
@@ -191,7 +196,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to Box 4, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 84943de0179d -->
+<!-- plans: 1eff4ce74350 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,

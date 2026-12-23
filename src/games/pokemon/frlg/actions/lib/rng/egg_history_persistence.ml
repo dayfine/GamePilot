@@ -51,6 +51,16 @@ let saved t f =
       Store.find e.egg_histories target f
   | _ -> None
 
+let same_held t =
+  let same (s : Store.saved) =
+    s.target.held = t.target.held
+    && s.target.compatibility = t.target.compatibility
+  in
+  Option.fold ~none:[]
+    ~some:(fun (e : C.entry) -> List.filter same e.egg_histories)
+    t.saved_entry
+  |> List.map (fun (s : Store.saved) -> { t with target = s.target })
+
 let no_hits f (h : EH.t) = (EH.frame h f).entries = [] && h.wild.entries = []
 
 (* Offsets no hit stands behind are an older plan's: this plan's replace them. *)

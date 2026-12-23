@@ -41,6 +41,9 @@ type search = {
 }
 (** The egg search, apart from the game. *)
 
+val narrow : search -> MS.observation -> EM.hit list -> EM.hit list
+(** The pairs that also show this reading of the same egg. *)
+
 type result = { hits : H.state list; uncertain : H.uncertain; history : H.t }
 (** The kept side of the last search, and the updated histories. *)
 

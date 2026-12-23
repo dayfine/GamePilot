@@ -236,6 +236,15 @@ let commit_tests =
       assert_that
         (with_commit [ ("species", "pichu"); ("held_advance", "600") ] = None)
         (bool true) );
+    ( "a verified frame is not judged by the pickup's eggs" >:: fun _ ->
+      match with_commit [ ("species", "pichu") ] with
+      | Some p -> assert_that p.held_unverified (bool false)
+      | None -> assert_failure "not aimed" );
+    ( "an unverified frame is" >:: fun _ ->
+      let c = { saved with verified = false } in
+      match with_commit ~c [ ("species", "pichu") ] with
+      | Some p -> assert_that p.held_unverified (bool true)
+      | None -> assert_failure "not aimed" );
     ( "the held phase does not take it" >:: fun _ ->
       assert_that
         (with_commit ~args:held_args [ ("species", "pichu") ] = None)

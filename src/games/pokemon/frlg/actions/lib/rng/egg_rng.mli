@@ -53,11 +53,15 @@ type end_ =
           pickup's YES (the held step made none). *)
   | Pond_shiny  (** A pond Pokémon was shiny: left to a person. *)
   | Target_not_shiny
-      (** The pickup's newest hit is the target frame, yet the egg is not shiny:
-          the fork's non-shiny target hit, here a wrong target. *)
+      (** This egg recorded a hit on a shiny advance, yet it is not shiny: the
+          fork's non-shiny target hit, here a wrong target. *)
   | Pickup_failed
       (** The pickup phase stopped: the waits, a seed ID, or the egg's Summary
           failed, or five searches in a row matched nothing. *)
+  | Held_missed of Frlg_rng.Rng_calibration_history.state
+      (** The pickup's eggs show 02's unverified save holds this held frame, not
+          the target's; the commit and 02's histories are corrected
+          ({!Egg_held_handoff.correct}). *)
 
 type outcome = { end_ : end_; attempts : int }
 (** How the run ended, after how many attempts. *)

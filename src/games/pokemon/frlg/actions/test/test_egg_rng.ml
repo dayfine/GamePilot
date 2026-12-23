@@ -166,6 +166,7 @@ let plan phase attempts =
   }
 
 let pickup_ends () =
+  let off = { Frlg_rng.Rng_calibration_history.seed = 0x2EC0; advance = 599 } in
   let ends =
     Egg_pickup_phase.
       [
@@ -175,6 +176,7 @@ let pickup_ends () =
         (Shiny_at_pond, Egg_rng.Pond_shiny);
         (Egg_missing, Egg_rng.No_egg);
         (Not_hatched, Egg_rng.No_hatch);
+        (Held_missed off, Egg_rng.Held_missed off);
       ]
   in
   List.iter
