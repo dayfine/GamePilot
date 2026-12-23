@@ -67,13 +67,40 @@ let enter c ~role () =
   poll c ~timeout_ms:c.screen_timeout_ms ~label:"enter_desk.room" (fun m ->
       if not_black m then Done () else Continue)
 
-(* From the Trade Center's door the left console's player goes to the west
-   chair, the right's to the east one; the last step north sits down. *)
-let seat_taps : Link_trade.role -> Wire.button list = function
-  | Left -> [ Up; Left; Up; Up; Up ]
-  | Right -> [ Up; Right; Up; Up; Up ]
+let up_to_table = 5
+
+let side : Link_trade.role -> Wire.button = function
+  | Left -> Wire.Left
+  | Right -> Wire.Right
+
+(* The room drops the first presses while it fades in, so UP goes
+   on until the table stops the player, whatever was dropped; then the chair is
+   one step to the side and one north. *)
+let seat_taps role =
+  List.init up_to_table (fun _ -> Wire.Up) @ [ side role; Wire.Up ]
+
+(* Seated, the room's plain view goes: "Please wait", then the trade screen. *)
+let sat_down c =
+  Result.is_ok
+    (poll c ~timeout_ms:c.sit_timeout_ms ~label:"sit" (fun m ->
+         if TC.classify m <> TC.Other then Done () else Continue))
+
+(* Still standing, a press was dropped: UP sits when it was the last one and
+   does nothing below the table, where the side step is still to do. *)
+let sit_again c ~role =
+  walk c Wire.Up;
+  sat_down c
+  ||
+  (List.iter (walk c) [ side role; Wire.Up ];
+   sat_down c)
+
+let rec sit c ~role ~tries =
+  if tries = 0 then Error "seat_at_table: not on the chair"
+  else if sit_again c ~role then Ok ()
+  else sit c ~role ~tries:(tries - 1)
 
 let seat c ~role () =
   List.iter (walk c) (seat_taps role);
+  let* () = if sat_down c then Ok () else sit c ~role ~tries:c.sit_tries in
   poll c ~timeout_ms:c.seat_timeout_ms ~label:"seat_at_table" (fun m ->
       if TC.trade_table_shows m then Done () else Continue)

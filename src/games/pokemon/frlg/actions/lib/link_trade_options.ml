@@ -19,6 +19,10 @@ let decls : Run_options.declared list =
       (One_of [ "true"; "false" ])
       "true: return every traded Pokemon to its owner (cyclic k+1 with slots, \
        or round-trip with pairs)";
+    opt ~presence:(Default "true") "close_cycle"
+      (One_of [ "true"; "false" ])
+      "with slots: true ends with the first slot's Pokemon back on the left \
+       (k+1 trades); false stops after k, the right keeping the last slot's";
     opt ~presence:(Default "true") "allow_evolution"
       (One_of [ "true"; "false" ])
       "true: let trade evolutions finish; false: press B to cancel evolution";

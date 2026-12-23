@@ -28,6 +28,7 @@ Give each as `--options KEY=VALUE`:
 | `slots` | text | optional | comma-separated left party slots (1-6) for cyclic touch-trade, e.g. 1,2,3,4,5 |
 | `receiver_slot` | 1 to 6 | default `1` | right party slot (1-6) holding the fodder Pokemon in cyclic touch-trade |
 | `touch_trade` | true \| false | default `false` | true: return every traded Pokemon to its owner (cyclic k+1 with slots, or round-trip with pairs) |
+| `close_cycle` | true \| false | default `true` | with slots: true ends with the first slot's Pokemon back on the left (k+1 trades); false stops after k, the right keeping the last slot's |
 | `allow_evolution` | true \| false | default `true` | true: let trade evolutions finish; false: press B to cancel evolution |
 <!-- /generated -->
 

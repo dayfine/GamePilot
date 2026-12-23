@@ -7,6 +7,8 @@ type config = {
   text_gap_ms : int;
   desk_timeout_ms : int;
   seat_timeout_ms : int;
+  sit_timeout_ms : int;
+  sit_tries : int;
   screen_timeout_ms : int;
   trade_timeout_ms : int;
   leave_timeout_ms : int;
@@ -24,6 +26,8 @@ let default_config =
     text_gap_ms = 900;
     desk_timeout_ms = 120_000;
     seat_timeout_ms = 90_000;
+    sit_timeout_ms = 5_000;
+    sit_tries = 2;
     screen_timeout_ms = 30_000;
     trade_timeout_ms = 150_000;
     leave_timeout_ms = 90_000;
