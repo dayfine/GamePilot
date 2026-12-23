@@ -55,7 +55,11 @@ type game_steps = {
 
 (** What a commit does. *)
 type commit =
-  | Save  (** The fork's: save the game. *)
+  | Save
+      (** Save the game and end there, the held frame not verified: the pickup's
+          own eggs check it ({!Egg_held_evidence}). *)
+  | Save_and_check
+      (** The fork's: save, then hatch a test egg that names the frame. *)
   | Log_only
       (** Log that the rule holds and go on as if saved (the check after it
           still runs); a miss after it does not stop the phase. *)
@@ -91,6 +95,9 @@ type state = {
           ({!Frlg_rng.Egg_calibration_histories.select}). *)
   failed_searches : int;  (** Searches in a row that matched nothing. *)
   previously_hit_held_frame : bool;
+  resumed_hit : bool;
+      (** The hit is an earlier run's, and this run has read no egg
+          ({!Egg_resumed_hit}). *)
   hist : EH.t;  (** The calibration histories and the next calibrations. *)
   last_seed : int option;
       (** The seed the last seed ID found: the watch page's (GamePilot's). *)
@@ -116,7 +123,8 @@ val held_max_history : int
 (** 10: the held history's length. *)
 
 val initial_advances_radius : int
-(** 128: the held advances searched with no decided hit. *)
+(** 128: the held advances searched with no decided hit, or on a resumed hit not
+    yet checked. *)
 
 val hit_advances_radius : int
 (** 4: the held advances searched after a held hit. *)
@@ -130,9 +138,19 @@ type seed_check =
       (** The catch failed or nothing matched: the fork resets. *)
   | Pond_shiny  (** A shiny at the pond: the fork's [shiny_found]. *)
 
+type saved_held = {
+  frame : H.state;
+      (** The target's, or the one held frame a test egg fits instead. *)
+  verified : bool;
+      (** A test egg fits [frame] alone; [false]: none was hatched, or it fits
+          the target and others too, and the target is assumed. *)
+}
+(** The held frame a commit's save holds. *)
+
 (** How {!Egg_held_phase.held_frame_check} ended. *)
 type check =
-  | Locked_in  (** Committed, and the egg says the held frame was hit. *)
+  | Locked_in of saved_held
+      (** Committed; the save holds this held frame, as far as known. *)
   | Not_locked  (** No commit, or no decision yet: reset. *)
   | Missed_after_log
       (** {!Log_only} committed and the egg missed: reset, as nothing was saved.
@@ -142,9 +160,10 @@ type check =
 
 (** How {!Egg_held_phase.run} ended. *)
 type end_ =
-  | Committed
-      (** Saved on the commit rule, the egg confirmed the hit, and the game back
-          on that save: at the man, the egg waiting. *)
+  | Committed of saved_held
+      (** Saved on the commit rule, and the game back on that save: at the man,
+          the egg waiting. The held frame is the target's, assumed, unless a
+          test egg was hatched and names it. *)
   | Commit_logged
       (** As {!Committed}, under {!Log_only}: nothing saved, the game back on
           the save it booted. *)

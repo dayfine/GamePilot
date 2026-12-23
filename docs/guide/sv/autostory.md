@@ -8,9 +8,9 @@ Runs on: the Switch.
 
 ## Before you start
 
-00.00-new-game starts on the Switch HOME with no save for the game, its tile among HOME's first eight. The game is Scarlet unless `--options game=violet` picks Violet. It has no save until after the opening, so closing the game is enough to start over. It closes the running game, finds the game's tile by its HOME title, and starts it. On the language list it picks the language, picks the look, types the name on the Switch keyboard and confirms Ready!. It ends as the opening movie starts, which is where 00.01-opening-movie begins.
+00.00-new-game starts on the Switch HOME with no save for the game, its tile among HOME's first eight. The game is Scarlet unless `--options game=violet` picks Violet. It has no save until after the opening, so closing the game is enough to start over. It closes the running game, finds the game's tile by its art on HOME, and starts it. On the language list it picks the language, picks the look, types the name on the Switch keyboard and confirms Ready!. It ends as the opening movie starts, which is where 00.01-opening-movie begins.
 
-The tile is found by HOME's title in Traditional Chinese (朱 for Scarlet, 紫 for Violet), as console A shows it. A console with HOME in another language needs its own title templates. The name is typed on the keyboard's Latin page, which it opens on in English and Traditional Chinese (both played on console A). Korean is refused before any press, untried.
+The tile is found by its art above the logo (Koraidon for Scarlet, Miraidon for Violet), which is the same whatever HOME's language: tested on HOME in English and in Traditional Chinese. The name is typed on the keyboard's Latin page, which it opens on in English and Traditional Chinese (both played on console A). Korean is refused before any press, untried.
 
 01.01-options starts in the bedroom with free control, where 00.01-opening-movie ends, with the game in English or Traditional Chinese (`--options language=en` or `zh-Hant`; the checkpoints after 00.00-new-game read the game's text, and a run past the new game in another language is refused before it starts). It saves first, as the fork does at each tutorial checkpoint. Then it opens Options and sets text speed Fast, skip move learning On, send to boxes Automatic, give nicknames Off, camera support Off, autosave Off, show nicknames Don't show, skip cutscenes On and helping functions Off. The rest keep their defaults and the volumes are left alone. Autosave Off means later checkpoints restart from that save.
 
@@ -267,7 +267,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: b9ef4ed12c95 -->
+<!-- plans: f9971101d6c5 -->
 <!-- /generated -->
 
 ## When it stops

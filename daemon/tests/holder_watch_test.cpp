@@ -6,6 +6,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <thread>
 
 #include "check.h"
@@ -23,6 +24,14 @@ void sleep_ms(int ms) {
   std::this_thread::sleep_for(std::chrono::milliseconds(ms));
 }
 
+// Whether `done` holds within 10 s: a busy machine may run the watch's thread
+// late.
+bool soon(const std::function<bool()>& done) {
+  const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+  while (!done() && std::chrono::steady_clock::now() < end) sleep_ms(5);
+  return done();
+}
+
 // The holder dies: the stop flag is set.
 void check_dead_holder_stops() {
   std::atomic<bool> stop{false};
@@ -32,8 +41,7 @@ void check_dead_holder_stops() {
   sleep_ms(100);
   CHECK(!stop.load());
   holder_up.store(false);
-  sleep_ms(200);
-  CHECK(stop.load());
+  CHECK(soon([&] { return stop.load(); }));
 }
 
 // The pid asked about is the holder's.
@@ -45,9 +53,8 @@ void check_asks_about_holder() {
       asked.store(pid);
       return true;
     });
-    sleep_ms(100);
+    CHECK(soon([&] { return asked.load() == kHolder; }));
   }
-  CHECK(asked.load() == kHolder);
 }
 
 // A daemon that ends first stops the watch at once, the stop flag untouched.

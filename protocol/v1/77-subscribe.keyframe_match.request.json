@@ -1,0 +1,40 @@
+{
+  "jsonrpc": "2.0",
+  "id": 78,
+  "method": "subscribe",
+  "params": {
+    "probes": [
+      {
+        "id": "rock_spot",
+        "kind": "core.keyframe_match@1",
+        "box": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 0.69444
+        },
+        "delivery": "latest",
+        "references": ["8f1c7e0a9d2b4c6e8f1c7e0a9d2b4c6e8f1c7e0a9d2b4c6e8f1c7e0a9d2b4c6e", "2a4c6e8f1c7e0a9d2b4c6e8f1c7e0a9d2b4c6e8f1c7e0a9d2b4c6e8f1c7e0a9d"],
+        "exclude": [
+          {
+            "x": 0.42188,
+            "y": 0.33333,
+            "w": 0.15625,
+            "h": 0.66667
+          },
+          {
+            "x": 0.78125,
+            "y": 0.63889,
+            "w": 0.21875,
+            "h": 0.36111
+          }
+        ],
+        "work_width": 640,
+        "features": 1500,
+        "ratio": 0.75,
+        "ransac_px": 6.0,
+        "min_dt_ms": 200.0
+      }
+    ]
+  }
+}

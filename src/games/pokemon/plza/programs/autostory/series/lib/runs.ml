@@ -48,7 +48,7 @@ let ends (plan : P.Plan.t) =
 let with_end_place ~next plan =
   Result.map_error Engine_run.Failure.cause_to_string
     (Result.map
-       (fun ends -> { plan with P.Plan.postconditions = Some ends })
+       (fun ends -> P.Plan.update ~postconditions:(Some ends) plan)
        (Story.Start_signature.promised_end ~next plan))
 
 let end_state steps ~checkpoint_id (plan : P.Plan.t) =

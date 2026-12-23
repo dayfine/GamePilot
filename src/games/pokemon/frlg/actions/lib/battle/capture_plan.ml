@@ -12,12 +12,23 @@ type t = {
 }
 
 let balls =
-  [ "poke-ball"; "great-ball"; "ultra-ball"; "luxury-ball"; "master-ball" ]
+  [
+    "poke-ball";
+    "great-ball";
+    "ultra-ball";
+    "luxury-ball";
+    "master-ball";
+    "safari-ball";
+  ]
 
 let default_ball = "poke-ball"
+
+(* The Safari Zone throws only its own balls: a run's --options ball (Dex
+   Collection's Luxury Ball) leaves a Safari plan's ball alone. *)
+let safari_ball = "safari-ball"
 let default_catches = 1
 let default_encounters = 20
-let default_balls = 5
+let default_balls = 99
 let max_catches = 999
 let max_encounter_bound = 9999
 let max_ball_bound = 999
@@ -89,7 +100,7 @@ let decode args = Action_args.decode ~action:"capture" read args
 let apply_options options t =
   let ball =
     match Run_options.find options "ball" with
-    | Some b when List.mem b balls -> b
+    | Some b when List.mem b balls && t.ball <> safari_ball -> b
     | _ -> t.ball
   in
   let max_balls =

@@ -5,6 +5,7 @@ type policy_catch_steps = {
   find_encounter : unit -> bool;
   detect_shiny : (unit -> Shiny.reading) option;
   on_miss : party:int -> unit;
+  leave_shiny : unit -> string option;
   catch_battle : unit -> CR.outcome;
   finish_catch : Capture.destination -> bool;
   hand_over : string -> unit;
@@ -22,6 +23,7 @@ type end_ =
   | Shiny
   | Not_shiny
   | Not_shiny_intro
+  | Shiny_not_kept of string
   | Catch_paused of string
   | Capture_ended of Capture.end_
   | Party_full
@@ -74,7 +76,21 @@ let confirm_summary game_steps ~attempt ~total ~party cap =
 
 (* What the intro check said: no check, a miss, or maybe a shiny (Shiny or
    Unknown: either may be the target, so it is never reset away). *)
-type intro = Unchecked | Missed | Maybe_shiny
+type intro = Unchecked | Missed | Not_kept of string | Maybe_shiny
+
+let miss ~party (pc : policy_catch_steps) =
+  pc.on_miss ~party;
+  Missed
+
+let maybe_shiny ~label game_steps (pc : policy_catch_steps) =
+  match pc.leave_shiny () with
+  | None -> Maybe_shiny
+  | Some species ->
+      game_steps.log
+        (Printf.sprintf
+           "%s: the foe is %s, which this hunt does not keep: not caught." label
+           species);
+      Not_kept species
 
 let check_intro ~label game_steps ~attempt ~total ~party
     (pc : policy_catch_steps) =
@@ -84,10 +100,8 @@ let check_intro ~label game_steps ~attempt ~total ~party
       report game_steps ~attempt ~total "encounter";
       let reading = detect () in
       game_steps.log (label ^ ": " ^ Shiny.format_reading reading);
-      if reading.verdict = Shiny.Not_shiny then (
-        pc.on_miss ~party;
-        Missed)
-      else Maybe_shiny
+      if reading.verdict = Shiny.Not_shiny then miss ~party pc
+      else maybe_shiny ~label game_steps pc
 
 (* Why a possible shiny's catch did not get it. *)
 let lost_reason = function
@@ -151,6 +165,7 @@ let run_policy_catch ~label game_steps (pc : policy_catch_steps)
   else
     match check_intro ~label game_steps ~attempt ~total ~party pc with
     | Missed -> { end_ = Not_shiny_intro; capture = None }
+    | Not_kept species -> { end_ = Shiny_not_kept species; capture = None }
     | (Unchecked | Maybe_shiny) as intro ->
         report game_steps ~attempt ~total "catch";
         after_catch game_steps pc plan ~attempt ~total ~party intro
@@ -172,10 +187,17 @@ let run_attempt ~label game_steps (plan : Capture_plan.t) ~attempt ~total ~party
   | None -> run_legacy game_steps plan ~attempt ~total ~party
 
 let is_miss = function
-  | Not_shiny | Not_shiny_intro | Shiny_lost _ -> true
+  | Not_shiny | Not_shiny_intro | Shiny_not_kept _ | Shiny_lost _ -> true
   (* Foe ended the battle (e.g. Roar/Whirlwind on Route 7): reset and retry the
      next attempt, matching PA/CC's WildRng loop. *)
   | Capture_ended (Failed "foe ended battle") -> true
+  | _ -> false
+
+(* A blind walk now and then ends a tile off the grass, where Sweet Scent finds
+   nothing; the next attempt resets and walks again. Two in a row is a wrong
+   spot or party order, and ends the run. *)
+let is_first_empty ~last = function
+  | Capture_ended Capture.No_encounter as e -> last <> Some e
   | _ -> false
 
 let run ?(label = "Wild RNG") ?attempt ?total game_steps (plan : Capture_plan.t)
@@ -185,13 +207,14 @@ let run ?(label = "Wild RNG") ?attempt ?total game_steps (plan : Capture_plan.t)
     let max_attempts = max 1 plan.max_encounters in
     let base = Option.value ~default:1 attempt in
     let shown_total = Option.value ~default:max_attempts total in
-    let rec loop n =
+    let rec loop ?last n =
       let shown = base + n - 1 in
       let r =
         run_attempt ~label game_steps plan ~attempt:shown ~total:shown_total
           ~party
       in
-      if is_miss r.end_ && n < max_attempts then loop (n + 1) else r
+      let again = is_miss r.end_ || is_first_empty ~last r.end_ in
+      if again && n < max_attempts then loop ~last:r.end_ (n + 1) else r
     in
     loop 1
 
@@ -208,6 +231,7 @@ let failure_code = function
   | Shiny -> None
   | Not_shiny -> Some "wild_rng_not_shiny"
   | Not_shiny_intro -> Some "wild_rng_not_shiny_intro"
+  | Shiny_not_kept _ -> Some "wild_rng_shiny_not_kept"
   | Catch_paused _ -> Some "wild_rng_catch_paused"
   | Capture_ended e -> Some ("wild_rng_" ^ Capture.end_name e)
   | Party_full -> Some "wild_rng_party_full"
@@ -216,8 +240,8 @@ let failure_code = function
 
 let needs_takeover = function
   | Shiny_needs_takeover _ -> true
-  | Shiny | Not_shiny | Not_shiny_intro | Catch_paused _ | Capture_ended _
-  | Party_full | Shiny_lost _ ->
+  | Shiny | Not_shiny | Not_shiny_intro | Shiny_not_kept _ | Catch_paused _
+  | Capture_ended _ | Party_full | Shiny_lost _ ->
       false
 
 let message r =
@@ -225,6 +249,9 @@ let message r =
   | Shiny -> "Wild RNG: the catch is shiny."
   | Not_shiny -> "Wild RNG: the catch is not shiny: the RNG missed its target."
   | Not_shiny_intro -> "Wild RNG: battle intro was not shiny; skipped catch."
+  | Shiny_not_kept species ->
+      "Wild RNG: a possible shiny " ^ species
+      ^ " was left: this hunt does not keep it."
   | Catch_paused reason -> "Wild RNG: catch paused for user: " ^ reason ^ "."
   | Capture_ended e -> "Wild RNG: the capture ended " ^ Capture.end_name e ^ "."
   | Party_full ->

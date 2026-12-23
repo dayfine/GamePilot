@@ -90,6 +90,67 @@ type wild = Sv_rules.Walk_args.wild =
 type stay_centred = Sv_rules.Walk_args.stay_centred = { max_ratio : float }
 [@@deriving show]
 
+type corridor_surface = Sv_rules.Walk_args.corridor_surface =
+  | Grass
+  | Rock_trail
+  | Cave_stone
+[@@deriving show]
+
+type keyframe_window = Sv_rules.Keyframe_gate.window = {
+  low : float;
+  high : float;
+}
+[@@deriving show]
+
+type keyframe_reference = Sv_rules.Keyframe_gate.reference = {
+  image : string;
+  min_inliers : int;
+  scale : keyframe_window option;
+  yaw_deg : keyframe_window option;
+}
+[@@deriving show]
+
+type keyframe_gate = Sv_rules.Keyframe_gate.t = {
+  references : keyframe_reference list;
+  frames : int;
+}
+[@@deriving show]
+
+type keyframe_waypoint = Sv_rules.Keyframe_steer.waypoint = {
+  image : string;
+  min_inliers : int;
+  scale : keyframe_window option;
+  from_ms : int;
+  until_ms : int;
+  heading_deg : float * float;
+  tolerance_deg : float;
+  hold_until_next : bool;
+}
+[@@deriving show]
+
+type keyframe_steer = Sv_rules.Keyframe_steer.t = {
+  waypoints : keyframe_waypoint list;
+  reaim : bool;
+}
+[@@deriving show]
+
+type landmark_box = Camera_aim.box = { x : int; y : int; w : int; h : int }
+[@@deriving show]
+
+type landmark_matcher = Camera_aim.matcher =
+  | Colour_mse of { max_score : float }
+  | Grey_ncc of { min_score : float; scales : float list }
+[@@deriving show]
+
+type landmark = Camera_aim.landmark = {
+  template : string;
+  area : landmark_box;
+  target_x : int;
+  tolerance_px : int;
+  matcher : landmark_matcher;
+}
+[@@deriving show]
+
 type walk = Sv_rules.Walk_args.t = {
   by : travel;
   recenter : bool;
@@ -98,6 +159,15 @@ type walk = Sv_rules.Walk_args.t = {
   wild : wild;
   stay_centred : stay_centred option;
   steer : bool;
+  dodge_pokemon : bool;
+  follow : landmark option;
+  arrive_x_px : int option;
+  lanes : bool;
+  rim : float;
+  no_dialog : bool;
+  keyframe : keyframe_gate option;
+  keyframe_steer : keyframe_steer option;
+  corridor : corridor_surface option;
 }
 [@@deriving test_matcher, show]
 
@@ -225,23 +295,6 @@ type mart_order = Sv_rules.Mart_order.t = {
 }
 [@@deriving show]
 
-type landmark_box = Camera_aim.box = { x : int; y : int; w : int; h : int }
-[@@deriving show]
-
-type landmark_matcher = Camera_aim.matcher =
-  | Colour_mse of { max_score : float }
-  | Grey_ncc of { min_score : float; scales : float list }
-[@@deriving show]
-
-type landmark = Camera_aim.landmark = {
-  template : string;
-  area : landmark_box;
-  target_x : int;
-  tolerance_px : int;
-  matcher : landmark_matcher;
-}
-[@@deriving show]
-
 type party_slot = Sv_rules.Action.party_slot = {
   slot : int;
   moves : move_type list;
@@ -272,6 +325,7 @@ type dialog = Sv_rules.Action.dialog =
       button : button;
       b_after_a : bool;
       stop_on_overworld : bool;
+      limit_ms : int;
     }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { answers : int list; settle_ms : int; limit_ms : int }
@@ -287,6 +341,7 @@ type battle = Sv_rules.Action.battle =
       heal : heal_rule list;
       partner_heal : heal_rule list;
       terastallize : bool;
+      terastallize_every_turn : bool;
       confirm_intro : bool;
       end_on_dialog : bool;
       event_timeout_s : int;
@@ -433,7 +488,13 @@ let nemona_walk _ =
                   (equal_to ~printer:show_until (Dialog Directional_spam_a)))
              ~wild:(equal_to ~printer:show_wild (Fight None))
              ~stay_centred:is_none
-             ~steer:(equal_to ~printer:string_of_bool false))))
+             ~steer:(equal_to ~printer:string_of_bool false)
+             ~dodge_pokemon:(equal_to ~printer:string_of_bool false)
+             ~follow:is_none ~arrive_x_px:is_none
+             ~lanes:(equal_to ~printer:string_of_bool false)
+             ~rim:(equal_to ~printer:string_of_float 0.)
+             ~no_dialog:(equal_to ~printer:string_of_bool false)
+             ~keyframe:is_none ~keyframe_steer:is_none ~corridor:is_none)))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -494,6 +555,40 @@ let stay_centred_cases =
     >:: refused "walk"
           {|{"legs": [[90, 500]], "stay_centred": {"max_ratio": 0}}|}
           "stay_centred.max_ratio must be a number above 0.";
+  ]
+
+let no_dialog_cases =
+  [
+    "timed sticks that flee and go may meet no dialog"
+    >:: decodes_to "walk"
+          {|{"timed_sticks": [[0, 1, 500]], "wild": "flee_and_go",
+             "no_dialog": true}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path =
+                    Timed_sticks
+                      [
+                        {
+                          x = 0.;
+                          y = 1.;
+                          right_stick = (0., 0.);
+                          hold_ms = 500;
+                          jump = false;
+                          dash = false;
+                        };
+                      ];
+                  wild = Flee_and_go;
+                  no_dialog = true;
+                }));
+    "no_dialog needs flee_and_go"
+    >:: refused "walk" {|{"timed_sticks": [[0, 1, 500]], "no_dialog": true}|}
+          "\"no_dialog\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
+    "no_dialog needs timed sticks"
+    >:: refused "walk"
+          {|{"legs": [[90, 500]], "wild": "flee_and_go", "no_dialog": true}|}
+          "\"no_dialog\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
   ]
 
 let decode_cases =
@@ -572,8 +667,8 @@ let decode_cases =
     >:: refused "walk"
           {|{"legs": [[0, 500]], "map": "poco_path",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "give only one of \"legs\", \"route\", \"sticks\", or \
-           \"timed_sticks\".";
+          "give only one of \"legs\", \"route\", \"sticks\", \"timed_sticks\", \
+           or \"segments\".";
     "a confirm waypoint decodes"
     >:: decodes_to "walk"
           {|{"map": "glaseado", "by": "ride",
@@ -1114,7 +1209,8 @@ let decode_cases =
           "legs[0] is not [angle degrees, walk ms].";
     "no legs or route"
     >:: refused "walk" {|{"end": "dialog"}|}
-          "needs \"legs\", \"route\", \"sticks\", or \"timed_sticks\".";
+          "needs \"legs\", \"route\", \"sticks\", \"timed_sticks\", or \
+           \"segments\".";
     "timed sticks: a recorded sequence, waits as (0, 0) holds"
     >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
           (Move
@@ -1177,8 +1273,8 @@ let decode_cases =
     "timed sticks beside sticks refused"
     >:: refused "walk"
           {|{"sticks": [[0, 1, 100]], "timed_sticks": [[0, 1, 100]]}|}
-          "give only one of \"legs\", \"route\", \"sticks\", or \
-           \"timed_sticks\".";
+          "give only one of \"legs\", \"route\", \"sticks\", \"timed_sticks\", \
+           or \"segments\".";
     "indoor sticks walk"
     >:: decodes_to "walk" {|{"sticks": [[-1, 0, 3200], [0, -1, 2400]]}|}
           (Move
@@ -1344,22 +1440,71 @@ let decode_cases =
     >:: decodes_to "mash_until_overworld" {|{}|}
           (Dialog
              (Mash_until_overworld
-                { button = A; b_after_a = false; stop_on_overworld = false }));
+                {
+                  button = A;
+                  b_after_a = false;
+                  stop_on_overworld = false;
+                  limit_ms = 360_000;
+                }));
     "the mash: B only"
     >:: decodes_to "mash_until_overworld" {|{"button": "B"}|}
           (Dialog
              (Mash_until_overworld
-                { button = B; b_after_a = false; stop_on_overworld = false }));
+                {
+                  button = B;
+                  b_after_a = false;
+                  stop_on_overworld = false;
+                  limit_ms = 360_000;
+                }));
     "the mash: B after A"
     >:: decodes_to "mash_until_overworld" {|{"b_after_a": true}|}
           (Dialog
              (Mash_until_overworld
-                { button = A; b_after_a = true; stop_on_overworld = false }));
+                {
+                  button = A;
+                  b_after_a = true;
+                  stop_on_overworld = false;
+                  limit_ms = 360_000;
+                }));
     "the mash: stop_on_overworld"
     >:: decodes_to "mash_until_overworld" {|{"stop_on_overworld": true}|}
           (Dialog
              (Mash_until_overworld
-                { button = A; b_after_a = false; stop_on_overworld = true }));
+                {
+                  button = A;
+                  b_after_a = false;
+                  stop_on_overworld = true;
+                  limit_ms = 360_000;
+                }));
+    "the mash: limit_s"
+    >:: decodes_to "mash_until_overworld" {|{"limit_s": 960}|}
+          (Dialog
+             (Mash_until_overworld
+                {
+                  button = A;
+                  b_after_a = false;
+                  stop_on_overworld = false;
+                  limit_ms = 960_000;
+                }));
+    "the mash: non-positive limit_s refused"
+    >:: refused "mash_until_overworld" {|{"limit_s": 0}|}
+          "limit_s must be positive.";
+    "trainer_battle terastallize_every_turn enables terastallize"
+    >:: decodes_to "trainer_battle" {|{"terastallize_every_turn": true}|}
+          (Battle
+             (Trainer_battle
+                {
+                  heal = [];
+                  partner_heal = [];
+                  terastallize = true;
+                  terastallize_every_turn = true;
+                  confirm_intro = false;
+                  end_on_dialog = false;
+                  event_timeout_s = 240;
+                  double = false;
+                  moves = [ 0; 2; 3; 1 ];
+                  partner_moves = None;
+                }));
     "the mash: invalid stop_on_overworld refused"
     >:: refused "mash_until_overworld" {|{"stop_on_overworld": "yes"}|}
           "stop_on_overworld is not true or false.";
@@ -1380,6 +1525,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1404,6 +1550,7 @@ let decode_cases =
                     ];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1419,6 +1566,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = true;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1444,6 +1592,7 @@ let decode_cases =
                     ];
                   partner_heal = [];
                   terastallize = true;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1459,6 +1608,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = true;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1474,6 +1624,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 600;
@@ -1490,6 +1641,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = true;
                   end_on_dialog = true;
                   event_timeout_s = 240;
@@ -1505,6 +1657,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = true;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1520,6 +1673,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1536,6 +1690,7 @@ let decode_cases =
                   heal = [];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1561,6 +1716,7 @@ let decode_cases =
                       };
                     ];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1613,6 +1769,7 @@ let decode_cases =
                     ];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1646,6 +1803,7 @@ let decode_cases =
                     ];
                   partner_heal = [];
                   terastallize = false;
+                  terastallize_every_turn = false;
                   confirm_intro = false;
                   end_on_dialog = false;
                   event_timeout_s = 240;
@@ -1795,7 +1953,12 @@ let catch_tutorial_plan _ =
             Own
               (Dialog
                  (Mash_until_overworld
-                    { button = A; b_after_a = true; stop_on_overworld = false }));
+                    {
+                      button = A;
+                      b_after_a = true;
+                      stop_on_overworld = false;
+                      limit_ms = 360_000;
+                    }));
             Own (Menu Ensure_overworld);
           ]))
 
@@ -2417,12 +2580,118 @@ let dialog_if_any_cases =
           "mode and stick do not belong with \"end\": \"dialog_if_any\".";
   ]
 
+let stick_up hold_ms : stick_move =
+  {
+    x = 0.;
+    y = 1.;
+    right_stick = (0., 0.);
+    hold_ms;
+    jump = false;
+    dash = false;
+  }
+
+let dodge_keyframe_cases =
+  [
+    "dodge_pokemon, lanes, rim, corridor on timed_sticks with flee_and_go"
+    >:: decodes_to "walk"
+          {|{"timed_sticks": [[0, 1, 0, 0, 1000]], "wild": "flee_and_go",
+             "dodge_pokemon": true, "lanes": true, "rim": "right",
+             "corridor": "grass"}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Timed_sticks [ stick_up 1000 ];
+                  wild = Flee_and_go;
+                  dodge_pokemon = true;
+                  lanes = true;
+                  rim = 1.;
+                  corridor = Some Grass;
+                }));
+    "rim without lanes refused"
+    >:: refused "walk"
+          {|{"timed_sticks": [[0, 1, 0, 0, 1000]], "wild": "flee_and_go",
+             "rim": "left"}|}
+          "\"rim\" needs \"lanes\": true.";
+    "dodge_pokemon without flee_and_go refused"
+    >:: refused "walk"
+          {|{"timed_sticks": [[0, 1, 0, 0, 1000]], "dodge_pokemon": true}|}
+          "\"dodge_pokemon\" needs \"timed_sticks\" and \"wild\": \
+           \"flee_and_go\".";
+    "keyframe_steer on timed_sticks with flee_and_go"
+    >:: decodes_to "walk"
+          {|{"timed_sticks": [[0, 1, 0, 0, 5000]], "wild": "flee_and_go",
+             "keyframe_steer": {
+               "waypoints": [{
+                 "image": "pin.png", "min_inliers": 20, "scale": [0.7, 1.3],
+                 "from_ms": 500, "until_ms": 4000, "heading_deg": [0, 0],
+                 "tolerance_deg": 5
+               }],
+               "reaim": true
+             }}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Timed_sticks [ stick_up 5000 ];
+                  wild = Flee_and_go;
+                  keyframe_steer =
+                    Some
+                      {
+                        waypoints =
+                          [
+                            {
+                              image = "pin.png";
+                              min_inliers = 20;
+                              scale = Some { low = 0.7; high = 1.3 };
+                              from_ms = 500;
+                              until_ms = 4000;
+                              heading_deg = (0., 0.);
+                              tolerance_deg = 5.;
+                              hold_until_next = false;
+                            };
+                          ];
+                        reaim = true;
+                      };
+                }));
+    "end keyframe with gate"
+    >:: decodes_to "walk"
+          {|{"timed_sticks": [[0, 1, 0, 0, 5000]], "wild": "flee_and_go",
+             "end": "keyframe",
+             "keyframe": {
+               "references": [{"image": "gate.png", "min_inliers": 30}]
+             }}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Timed_sticks [ stick_up 5000 ];
+                  wild = Flee_and_go;
+                  keyframe =
+                    Some
+                      {
+                        references =
+                          [
+                            {
+                              image = "gate.png";
+                              min_inliers = 30;
+                              scale = None;
+                              yaw_deg = None;
+                            };
+                          ];
+                        frames = 2;
+                      };
+                }));
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ stay_centred_cases @ dialog_if_any_cases @ battle_cases
-         @ titan_cases @ barrage_cases @ remember_cases @ white_triangle_cases
-         @ prompt_cases @ refusing_choice_cases @ pick_place_in_academy_cases
+    >::: decode_cases @ stay_centred_cases @ no_dialog_cases
+         @ dialog_if_any_cases @ battle_cases @ titan_cases @ barrage_cases
+         @ remember_cases @ white_triangle_cases @ prompt_cases
+         @ refusing_choice_cases @ pick_place_in_academy_cases
+         @ dodge_keyframe_cases
          @ [
              enter_door_case;
              gym_icon_door_text_case;

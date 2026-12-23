@@ -17,6 +17,10 @@
 # and every full-screen frame kept here and in the PLZA and BDSP reader tests
 # (named by their path from src/), and no_signal.shifted.probes.jsonl from the
 # bars alone, shifted.
+# Likewise fixtures/licence_in_use.probes.jsonl on the GBA picture from
+# images/licence-in-use/, the captures in images/ and FRLG screens of its reader
+# tests (named by their path from src/), and licence_in_use.shifted.probes.jsonl
+# from images/licence-in-use/ alone, shifted.
 # shift_frame.py needs Pillow ($SHIFT_PYTHON, default python3; e.g.
 # "uv run --with pillow python3").
 #
@@ -71,3 +75,14 @@ mkdir "$work/shifted_ns"
 (cd "$HERE/images" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/shifted_ns" ./no-signal-bars.png)
 (cd "$work/shifted_ns" && "$PROBE_IMAGES" --spec "$ns_spec" --viewport native ./*/*.png) \
     >"$HERE/fixtures/no_signal.shifted.probes.jsonl"
+lic_spec=$work/licence_in_use.json
+mkdir "$work/shifted_lic"
+(cd "$SRC" && dune exec core/switch/test/write_probe_spec.exe licence-in-use) >"$lic_spec"
+(cd "$SRC" && "$PROBE_IMAGES" --spec "$lic_spec" --viewport nso-gba \
+    ./core/switch/test/images/licence-in-use/*.jpg ./core/switch/test/images/*.png \
+    ./games/pokemon/frlg/readers/test/images/battle/switch/*/*.jpg \
+    ./games/pokemon/frlg/readers/test/images/link_trade/switch/*.png) \
+    >"$HERE/fixtures/licence_in_use.probes.jsonl"
+(cd "$HERE/images/licence-in-use" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/shifted_lic" ./*.jpg)
+(cd "$work/shifted_lic" && "$PROBE_IMAGES" --spec "$lic_spec" --viewport nso-gba ./*/*.jpg) \
+    >"$HERE/fixtures/licence_in_use.shifted.probes.jsonl"

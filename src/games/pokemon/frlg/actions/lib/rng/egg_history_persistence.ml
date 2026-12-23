@@ -3,6 +3,7 @@
 
 module EH = Frlg_rng.Egg_calibration_histories
 module Store = Frlg_rng.Egg_calibration_store
+module Carry = Frlg_rng.Egg_calibration_carry
 module C = Frlg_rng.Switch_rng_calibration
 
 type t = {
@@ -12,7 +13,8 @@ type t = {
   target : Store.target;
 }
 
-let make (p : Rng_miss_calibration.persistence) (egg : Frlg_rng.Egg_target.t) =
+let make (p : Rng_miss_calibration.persistence) ~compatibility
+    (egg : Frlg_rng.Egg_target.t) =
   let { Frlg_rng.Egg_target.held; pickup; _ } = egg in
   {
     path = p.path;
@@ -22,6 +24,7 @@ let make (p : Rng_miss_calibration.persistence) (egg : Frlg_rng.Egg_target.t) =
       {
         held = { seed = held.seed; advance = held.advance };
         pickup = { seed = pickup.seed; advance = pickup.advance };
+        compatibility;
       };
   }
 
@@ -48,14 +51,63 @@ let saved t f =
       Store.find e.egg_histories target f
   | _ -> None
 
+let same_held t =
+  let same (s : Store.saved) =
+    s.target.held = t.target.held
+    && s.target.compatibility = t.target.compatibility
+  in
+  Option.fold ~none:[]
+    ~some:(fun (e : C.entry) -> List.filter same e.egg_histories)
+    t.saved_entry
+  |> List.map (fun (s : Store.saved) -> { t with target = s.target })
+
+let no_hits f (h : EH.t) = (EH.frame h f).entries = [] && h.wild.entries = []
+
+(* Offsets no hit stands behind are an older plan's: this plan's replace them. *)
+let with_plan_offsets ~log f ~initial (h : EH.t) =
+  if no_hits f h && h.calibrations <> initial then (
+    log
+      (Printf.sprintf
+         "Egg RNG: the saved %s offsets have no hits behind them; the plan's \
+          are used."
+         (side_name f));
+    { h with calibrations = initial })
+  else h
+
+(* The offsets another target's hits taught, for a side with no hit of its
+   own; the saved hits stay with their target. *)
+let carried t f =
+  match t with
+  | Some { saved_entry = Some (e : C.entry); target; _ } ->
+      Carry.offsets e.egg_histories target f
+  | _ -> None
+
+let log_carried ~log f =
+  log
+    (Printf.sprintf
+       "Egg RNG: no %s hit on this target yet; starting from the timing \
+        offsets of the last target hit."
+       (side_name f))
+
+let load_own ~log f ~initial side =
+  Store.restore side f ~initial |> with_plan_offsets ~log f ~initial
+
+let has_hits (side : Store.side) = side.history.entries <> []
+
 let load ~log t f ~initial =
-  let saved = saved t f in
-  Option.map
-    (fun side ->
-      let h = Store.restore side f ~initial in
-      log (describe f h);
-      h)
-    saved
+  let own = saved t f in
+  let taught =
+    if Option.fold ~none:false ~some:has_hits own then None else carried t f
+  in
+  if taught <> None then log_carried ~log f;
+  let initial = Option.value taught ~default:initial in
+  let h =
+    match own with
+    | Some side -> Some (load_own ~log f ~initial side)
+    | None -> Option.map EH.make taught
+  in
+  Option.iter (fun h -> log (describe f h)) h;
+  h
 
 let save ~log t f h =
   Option.iter

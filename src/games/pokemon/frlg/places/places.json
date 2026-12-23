@@ -116,6 +116,12 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "digletts_cave_b1f_floor": {
+      "map": "DiglettsCave_B1F",
+      "object": {"not_in_maps": "Diglett's Cave B1F's encounter floor one tile west of the south ladder (82, 71), up to Route 11's entrance; no trainer in the cave"},
+      "stand": [81, 71],
+      "facing": "west"
+    },
     "five_island_center_outside": {
       "map": "FiveIsland",
       "object": {"warp": "warp_1", "to_map": "FiveIsland_PokemonCenter_1F"},
@@ -128,6 +134,12 @@
       "stand": [8, 5],
       "facing": "south"
     },
+    "five_island_water_labyrinth_gentleman": {
+      "map": "FiveIsland_WaterLabyrinth",
+      "object": {"npc": "FiveIsland_WaterLabyrinth_EventScript_EggGentleman"},
+      "stand": [14, 12],
+      "facing": "north"
+    },
     "five_isle_meadow_grass": {
       "map": "FiveIsland_Meadow",
       "object": {"not_in_maps": "Five Isle Meadow's west grass on column 5, its second grass tile north from the path (x 2 to 5, y 8 to 12) in from Five Island, with grass on all four sides; out of grunt (17, 5)'s west line on row 5"},
@@ -139,6 +151,12 @@
       "object": {"warp": "warp_0", "to_map": "FourIsland_PokemonCenter_1F"},
       "stand": [18, 21],
       "facing": "south"
+    },
+    "four_island_daycare_man": {
+      "map": "FourIsland",
+      "object": {"npc": "FourIsland_EventScript_DaycareMan"},
+      "stand": [16, 14],
+      "facing": "north"
     },
     "four_island_harbor_sailor": {
       "map": "FourIsland_Harbor",
@@ -176,6 +194,12 @@
       "stand": [3, 15],
       "facing": "north"
     },
+    "icefall_cave_entrance_floor": {
+      "map": "FourIsland_IcefallCave_Entrance",
+      "object": {"not_in_maps": "Icefall Cave Entrance's south bank encounter floor (17, 28), two tiles north of the exit warp (17, 30), facing the water; no trainer in the Entrance"},
+      "stand": [17, 28],
+      "facing": "north"
+    },
     "icefall_cave_mouth_outside": {
       "map": "FourIsland",
       "object": {"warp": "warp_3", "to_map": "FourIsland_IcefallCave_Entrance"},
@@ -204,6 +228,12 @@
       "map": "IndigoPlateau_PokemonCenter_1F",
       "object": {"npc": "IndigoPlateau_PokemonCenter_1F_EventScript_Nurse"},
       "stand": [13, 12],
+      "facing": "north"
+    },
+    "kindle_road_south_grass": {
+      "map": "OneIsland_KindleRoad",
+      "object": {"not_in_maps": "Kindle Road's south grass patch (x 8 to 11, y 111 to 114) at (10, 113), reached by surfing east across the south channel from (3, 132); surrounded by grass on all four sides, clear of Picnicker Claire (9, 108)"},
+      "stand": [10, 113],
       "facing": "north"
     },
     "lavender_center_outside": {
@@ -302,11 +332,23 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "pokemon_mansion_1f_floor": {
+      "map": "PokemonMansion_1F",
+      "object": {"not_in_maps": "Pokemon Mansion 1F's entrance encounter floor (8, 31), two tiles north of the entrance warp (8, 33), clear of every trainer"},
+      "stand": [8, 31],
+      "facing": "north"
+    },
     "pokemon_mansion_b1f_floor": {
       "map": "PokemonMansion_B1F",
       "object": {"not_in_maps": "the first encounter floor tile west of Pokemon Mansion B1F's stairs from 1F (34, 29)"},
       "stand": [33, 29],
       "facing": "west"
+    },
+    "pokemon_mansion_outside": {
+      "map": "CinnabarIsland",
+      "object": {"warp": "warp_0", "to_map": "PokemonMansion_1F"},
+      "stand": [8, 4],
+      "facing": "south"
     },
     "pokemon_tower_3f_floor": {
       "map": "PokemonTower_3F",
@@ -436,9 +478,9 @@
     },
     "route21_grass": {
       "map": "Route21_North",
-      "object": {"not_in_maps": "the north-west tile of Route 21 North's grass island (x 11 to 16, y 5 to 10), reached by surfing south from Pallet Town"},
-      "stand": [11, 5],
-      "facing": "east"
+      "object": {"not_in_maps": "Route 21 North's grass island (x 11 to 16, y 5 to 10) at (11, 8), walked onto from plain ground (11, 3) after surfing south from Pallet Town"},
+      "stand": [11, 8],
+      "facing": "south"
     },
     "route22_grass": {
       "map": "Route22",
@@ -600,6 +642,36 @@
       "map": "SevenIsland",
       "object": {"warp": "warp_2", "to_map": "SevenIsland_PokemonCenter_1F"},
       "stand": [12, 4],
+      "facing": "south"
+    },
+    "safari_center_grass": {
+      "map": "SafariZone_Center",
+      "object": {"not_in_maps": "the Safari Zone entrance area's grass south-west of the gate's warp in (26, 30): the Wild RNG walk's end for the center target"},
+      "stand": [24, 27],
+      "facing": "north"
+    },
+    "safari_east_grass": {
+      "map": "SafariZone_East",
+      "object": {"not_in_maps": "the grass at the south of the Safari Zone's area 1 (east): the Wild RNG walk's end for the east target"},
+      "stand": [30, 29],
+      "facing": "east"
+    },
+    "safari_north_grass": {
+      "map": "SafariZone_North",
+      "object": {"not_in_maps": "the grass at the south of the Safari Zone's area 2 (north), north of the warp from the center pond: the Wild RNG walk's end for the north target"},
+      "stand": [30, 32],
+      "facing": "north"
+    },
+    "safari_pond_shore": {
+      "map": "SafariZone_Center",
+      "object": {"not_in_maps": "the south shore of the Safari Zone center pond, facing north into water to surf toward areas 2 and 3"},
+      "stand": [32, 19],
+      "facing": "north"
+    },
+    "safari_west_grass": {
+      "map": "SafariZone_West",
+      "object": {"not_in_maps": "the grass in the south of the Safari Zone's area 3 (west): the Wild RNG walk's end for the west target"},
+      "stand": [15, 27],
       "facing": "south"
     },
     "seven_island_harbor_sailor": {

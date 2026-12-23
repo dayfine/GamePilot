@@ -9,7 +9,7 @@ type game_steps = {
   press : Wire.button -> unit;
   read_title : string list -> string option;
   read_wallpaper : unit -> wallpaper_read;
-  slot_empty : unit -> bool option;
+  read_grid : unit -> bool list option;
   ace_at_hand : unit -> bool;
   name_title : others:string list -> string -> unit;
   close : unit -> unit;
@@ -165,35 +165,29 @@ let hand steps b ~from ~to_ =
   | Error e -> M.fail "box_hand_no_path" (Printf.sprintf "Box %d: %s" b e)
 
 let slot s = Box_hand.Slot (s - 1)
-let hand_to steps b ~from to_ = hand steps b ~from:(slot from) ~to_:(slot to_)
 let from_title steps b s = hand steps b ~from:Box_hand.Title ~to_:(slot s)
 let to_title steps b s = hand steps b ~from:(slot s) ~to_:Box_hand.Title
 
-let check_empty_slot steps b s =
-  let where = Printf.sprintf "Box %d slot %d" b s in
-  match steps.slot_empty () with
-  | Some true -> ()
-  | Some false -> M.fail "ace_box_not_empty" (where ^ " holds a Pokémon")
-  | None -> M.fail "ace_box_not_empty" (where ^ " does not read")
+(* The first of [slots] (from 1) that [grid] shows holding a Pokémon. *)
+let first_held grid slots = List.find_opt (fun s -> List.nth grid (s - 1)) slots
+let last slots = List.nth slots (List.length slots - 1)
 
-(* With the hand on box [b]'s title: each slot visited and read, back up to
-   the title. *)
+(* With the hand on box [b]'s title: its grid read from one frame, every one
+   of [slots] empty. *)
 let check_empty steps ~log b slots =
-  let last =
-    List.fold_left
-      (fun at s ->
-        (match at with
-        | None -> from_title steps b s
-        | Some from -> hand_to steps b ~from s);
-        check_empty_slot steps b s;
-        Some s)
-      None slots
-  in
-  Option.iter (to_title steps b) last;
-  log
-    (Printf.sprintf "PC: Box %d slots %d-%d empty." b (List.hd slots)
-       (List.nth slots (List.length slots - 1)))
+  match Option.map (fun grid -> first_held grid slots) (steps.read_grid ()) with
+  | None ->
+      M.fail "ace_box_not_empty" (Printf.sprintf "Box %d's slots do not read" b)
+  | Some (Some s) ->
+      M.fail "ace_box_not_empty"
+        (Printf.sprintf "Box %d slot %d holds a Pokémon" b s)
+  | Some None ->
+      log
+        (Printf.sprintf "PC: Box %d slots %d-%d empty." b (List.hd slots)
+           (last slots))
 
+(* 0x0351 read on PKMN DATA with the hand on it, not on the grid, which reads
+   an invalid species' grey question mark as empty. *)
 let check_ace steps ~log t =
   scroll steps t ~from:1 ace_box;
   from_title steps ace_box 1;
@@ -256,7 +250,7 @@ let screen_game_steps ~log =
     press = box.press;
     read_title = box.read_title;
     read_wallpaper = screen_wallpaper;
-    slot_empty = box.slot_empty;
+    read_grid = box.read_grid;
     ace_at_hand = box.ace_at_hand;
     name_title = Box_rename.name_on_title rename ~log;
     close = box.close;

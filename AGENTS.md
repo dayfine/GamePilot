@@ -54,7 +54,7 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   returns and guarantees, and why a non-obvious choice was made, in few words. How it does it and
   how we got there (runs, dates, consoles, PR numbers, "now", "no longer") stay out. A change to
   the implementation alone leaves them untouched. A PR body describes the change the same way, in
-  2–5 sentences (`.agents/rules/review-rules.md`, R36).
+  a few sentences under fixed headers (`.agents/rules/review-rules.md`, R36; shape below).
 - **OCaml passes `sh dev/lint/lint_ocaml.sh`** (`dev/lint/`, configured by `dev/lint/ocaml_lint.conf`): function
   length, nesting, magic numbers, file length, `.mli` for every `lib/` module, layer boundaries,
   no exceptions; complexity is advisory. Waive only in `dev/lint/ocaml_lint_exceptions.conf`,
@@ -117,7 +117,8 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
 - **Submodules are read-only.** `third_party/Arduino-Source` tracks the fork branch
   `gamepilot/base`, `third_party/Packages` tracks upstream, and `third_party/PokemonSimulation`
   tracks its `main`: never edit them here. Maps are read from PokemonSimulation
-  (`data/games/<game>/maps`), never copied; a map change lands there first. A program's own
+  (`data/games/<game>/maps`), never copied, except the floors the standard FRLG Centers share
+  (`frlg/overworld/lib/pokemon_center_*.json`); a map change lands there first. A program's own
   checkpoint plans live with it (`games/<game>/programs/<program>/plans/`) and are refined here.
 - **`gamepilot/base` is the whole overlay**: fork `main` plus the fewest, smallest patches
   GamePilot needs (today one: `CoreLib` exports its usage requirements). A daily sync
@@ -126,9 +127,13 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   submodule is bumped here. Prefer a change in GamePilot over a patch.
 - The daemon uses `CoreLib` only, through upstream's `SourceFiles.cmake` and `CoreLib.cmake`.
   Vision is OpenCV. Paths go through `Common/Cpp/Filesystem` (UTF-8 on Windows).
-- Nothing here is published upstream. PRs: `--repo dayfine/GamePilot --draft --label <scope>`, one
+- Nothing here is published upstream. PRs: `--repo dayfine/GamePilot --base main --draft --label
+  <scope>` (every PR targets main; `PR base` moves any other base back), one
   scope label (`game:<game>` or `core`), after `python3 -I dev/review/pr_labels.py --check-new <scope>`
-  (at most five open PRs per game; `.agents/rules/operating-rules.md`). A draft is work in
+  (at most five open PRs per game; `.agents/rules/operating-rules.md`). The body is one sentence on
+  its own line, then `## Why`, `## How` and `## Tested`, a sentence or two each (R36); check it
+  with `sh dev/review/pr_shape.sh origin/main HEAD <body file>` before `gh pr create`. CI runs both
+  checks (`pr-labels`, `review-tools`). A brief for an agent that opens PRs says both. A draft is work in
   progress; a PR is marked ready once only a merge or the user's review is left (the gate below),
   and goes back to draft when a new commit makes its verdict stale.
 - The FireRed ROM, its path and its hash never enter this repo or any log.
@@ -145,7 +150,9 @@ Tier 0) → squash merge**. A Tier 3 PR — a design doc (`docs/design/`), a PR 
 `gate/policy` change (`AGENTS.md`, `dev/review/`, `.agents/checks/`, `.github/workflows/`, or gate
 rule files), or a PR labeled `review:user` — waits for the user's review instead; once the user
 approves it (in chat or on GitHub), the main session adds the `user:approved` label and the gate
-merges it like any other at an APPROVED verdict. A Tier 2 PR that changes structure merges on its
+merges it like any other at an APPROVED verdict. A PR reworked twice whose body shows a console run of the
+change (frames and a low-res clip) and that carries the `console:tested` label is not held: it
+merges at an APPROVED verdict like a Tier 2 PR (user, 2026-12-20). A Tier 2 PR that changes structure merges on its
 APPROVED verdict like any other (user, 2026-11-24); the main session holds one now and then for
 the user to spot check.
 
@@ -155,6 +162,10 @@ the user to spot check.
   `*_decode.ml`); or exceeds Tier 1 size (`> 15` files or `> 400` changed lines). Rename-only PRs
   count. The gate marks these `merge (structural: <reason>)`, so they are easy to pick for a spot
   check.
+
+- A review thread (a line comment) left unresolved holds the merge: the gate's next step is
+  `answer comments (<n>)` until each is answered, fixed and resolved
+  (`.agents/rules/operating-rules.md`).
 
 - qc-structural (`.agents/agents/qc-structural.md`, rows in
   `.agents/rules/qc-structural-authority.md`) runs only on green CI. It posts its verdict as a
@@ -217,4 +228,7 @@ that declares options with no `options` block on its page.
 Harness from `dayfine/agent-harness` (`.agents/agents/`, `.agents/rules/`, `dev/lib/`, `.agents/checks/`).
 
 Standing rules for console runs, catching, testing, merging and housekeeping: `.agents/rules/operating-rules.md`.
+An agent starts a program run on a console only with `sh dev/scarce/console_run.sh --kind ... -- <gamepilot run arguments>`, which
+asks the scarce-run gate first (`.agents/rules/scarce-runs.md`, set up in `dev/scarce-run.conf`); a hook refuses the raw command.
+A run the human starts by hand is not gated (`SCARCE_RUN_HUMAN=1` in front of a command is the human's override), and neither is the emulator.
 Checkpoint dev-loop guardrails and workflow: `.agents/rules/self-correcting-dev-loop.md` and `.agents/skills/checkpoint-dev-loop/SKILL.md`.

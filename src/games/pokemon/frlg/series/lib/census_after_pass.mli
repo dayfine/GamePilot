@@ -1,42 +1,22 @@
 (** The console's kept box census ({!Census_cache}) after a checkpoint passed:
-    when every box change the plan made is a deposit to a named slot
-    ({!Frlg_checkpoints.Box_deposits}), those deposits are applied to the kept
-    census, what the save has ({!Dex_have}) and its living dex
-    ({!Living_dex_file}), after its withdrawals ({!apply_withdrawals}) and
-    before its party moves ({!apply_party_moves}), and the census stays fresh;
-    otherwise the census is marked out of date and the living dex file stale.
-    GamePilot's own. *)
+    when every box and party change the plan made is known
+    ({!Frlg_checkpoints.Box_deposits}), they are applied in plan order to the
+    kept census ({!apply}), what the save has ({!Dex_have}) and its living dex
+    ({!Living_dex_file}), and the census stays fresh; otherwise the census is
+    marked out of date and the plan's changes recorded in the living dex
+    ({!Living_dex_deposits}). GamePilot's own. *)
 
-val apply_deposits :
+val apply :
   Frlg_text.Species_names.t ->
-  Frlg_actions.Living_dex_evolutions.t ->
-  Frlg_checkpoints.Box_deposits.deposit list ->
-  Frlg_actions.Box_census_steps.entry list ->
-  (Frlg_actions.Box_census_steps.entry list, string) result
-(** The entries with each deposit in its slot, replacing what the slot held; a
-    [living_dex_if_free] one in the first of its choices shown empty, as the
-    console tries them; [Error] when all were held: the PC chose the box. *)
-
-val apply_withdrawals :
-  string list ->
+  Frlg_checkpoints.Box_deposits.change list ->
   Frlg_actions.Box_census_steps.entry list * Living_dex_borrowed.t ->
   ( Frlg_actions.Box_census_steps.entry list * Living_dex_borrowed.t,
     string )
   result
-(** The census and borrowed shinies after each species was withdrawn: its one
-    box slot moved to the end of the party, a shiny borrowed there. An [Error]
-    when not exactly one box slot is known to hold it. *)
-
-val apply_party_moves :
-  Frlg_checkpoints.Box_deposits.party_move list ->
-  Frlg_actions.Box_census_steps.entry list * Living_dex_borrowed.t ->
-  ( Frlg_actions.Box_census_steps.entry list * Living_dex_borrowed.t,
-    string )
-  result
-(** The census's party rows and the borrowed shinies ({!Living_dex_borrowed})
-    after the party moves: swaps trade rows, a shiny left at the Day Care is
-    borrowed there, one taken back in the party. An [Error] when a member moved
-    is not in the census's party, or a slot is past its end. *)
+(** The census and the borrowed shinies ({!Living_dex_borrowed}) after each
+    change, in order: a shiny out of its box slot is borrowed where it is (party
+    or Day Care). [Error] when the census does not show the member moved, or a
+    deposit has no slot. *)
 
 val mark_stale : ?cache_dir:string -> Census_cache.save -> unit
 (** Marks the kept census out of date and the living dex stale; logs a failure.
@@ -62,8 +42,9 @@ val after_pass :
   options:Run_options.t ->
   Pokemon_engine.Plan.t ->
   unit
-(** {!update}, else marks the census out of date and the living dex stale; logs
-    which. *)
+(** {!update}, else marks the census out of date and records the changes in the
+    living dex ({!Living_dex_deposits.record}), or marks it stale when the
+    plan's changes are not known; logs which. *)
 
 val of_pass : Live_checkpoint.setup -> Live_checkpoint.checkpoint -> unit
 (** {!after_pass} for a checkpoint that passed on the console (on mGBA the start
@@ -78,7 +59,7 @@ val after_rounds :
   unit
 (** After the passed rounds of a repeating checkpoint, whose number the plan
     does not count: the kept census and living dex stay when the plan is known
-    to change no box ({!Frlg_checkpoints.Box_deposits.none}); else both are
+    to move no one ({!Frlg_checkpoints.Box_deposits.of_plan}); else both are
     marked stale ({!mark_stale}). Logs which. *)
 
 val of_rounds : Live_checkpoint.setup -> Live_checkpoint.checkpoint -> unit

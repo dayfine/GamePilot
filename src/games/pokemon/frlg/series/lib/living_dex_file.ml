@@ -49,7 +49,7 @@ let trade_steps ledger =
 
 (* A slot holding its species' stage before a trade evolution, not known to be
    plain, waits for the trade. *)
-let waits_of trades species there shiny =
+let waits trades species there shiny =
   match there with
   | Some held when shiny <> Some false && List.mem (species, held) trades ->
       Some link_trade
@@ -65,11 +65,19 @@ let status_of ~borrowed species there shiny waits =
   | None, None -> Empty
   | Some _, None -> Other
 
+let stored ~trades (r : row) held shiny =
+  let there = Some held in
+  let waits = waits trades r.species there shiny in
+  (* A plan stores the slot's shiny: with no star read it counts as one. *)
+  let as_read = if shiny = None then Some true else shiny in
+  let status = status_of ~borrowed:[] r.species there as_read waits in
+  { r with there; shiny; waits; status }
+
 let row ~trades ~borrowed entries species (s : P.slot) =
   let held = List.find_opt (at s) entries in
   let there = Option.bind held (fun (e : E.entry) -> e.species) in
   let shiny = Option.bind held (fun (e : E.entry) -> e.shiny) in
-  let waits = waits_of trades species there shiny in
+  let waits = waits trades species there shiny in
   let status = status_of ~borrowed species there shiny waits in
   { box = s.box; pos = s.pos; species; there; shiny; waits; status }
 
@@ -191,6 +199,79 @@ let keep ?dir save ~from entries =
     Dex_have.store ?dir save (Dex_have.of_entries ~save ~read_at ~from entries)
   in
   store ?dir save ~from entries
+
+module J = Json_field
+
+(* A field that is [null] when unknown. *)
+let nullable key fields read =
+  match J.find key fields with
+  | None | Some `Null -> Ok None
+  | Some v -> Result.map Option.some (read v)
+
+let null_string ~where key fields =
+  nullable key fields (function
+    | `String s -> Ok s
+    | _ -> J.error "%s%s is not a string or null" where key)
+
+let null_bool ~where key fields =
+  nullable key fields (function
+    | `Bool b -> Ok b
+    | _ -> J.error "%s%s is not true, false or null" where key)
+
+let status_of_json ~where fields =
+  let* status = J.string ~where "status" fields in
+  match status with
+  | "filled" -> Ok Filled
+  | "waiting" -> Ok Waiting
+  | "empty" -> Ok Empty
+  | "other" -> Ok Other
+  | "borrowed" ->
+      let* w = J.string ~where "where" fields in
+      Result.map
+        (fun w -> Borrowed w)
+        (Result.map_error (fun e -> where ^ e) (B.where_of_string w))
+  | s -> J.error "%sstatus %S is not known" where s
+
+let row_of_json ~where i json =
+  let where = J.item_where where "slots" i in
+  let* fields = J.as_object where json in
+  let* box = J.int ~where "box" fields in
+  let* pos = J.int ~where "pos" fields in
+  let* species = J.string ~where "species" fields in
+  let* there = null_string ~where "there" fields in
+  let* shiny = null_bool ~where "shiny" fields in
+  let* waits = null_string ~where "waits" fields in
+  let* status = status_of_json ~where fields in
+  Ok { box; pos; species; there; shiny; waits; status }
+
+let of_json ~where json =
+  let* fields = J.as_object where json in
+  let* f = J.string ~where "format" fields in
+  if f <> format then J.error "%sformat is %S, not %S" where f format
+  else
+    let* save = J.string ~where "save" fields in
+    let* updated_at = J.string ~where "updated_at" fields in
+    let* from = J.string ~where "from" fields in
+    let* stale_since = null_string ~where "stale_since" fields in
+    let* slots = J.field ~where "slots" fields in
+    let* rows =
+      match slots with
+      | `List items -> J.mapi_list (row_of_json ~where) items
+      | _ -> J.error "%sslots is not a list" where
+    in
+    Ok { save; updated_at; from; stale_since; rows }
+
+let load ?dir save =
+  let file = path ?dir save in
+  if not (Sys.file_exists file) then Ok None
+  else
+    let* json = Repo_io.Json_file.read file in
+    Result.map Option.some (of_json ~where:(file ^ ": ") json)
+
+let write ?dir save t =
+  let file = path ?dir save in
+  let* () = Census_cache.ensure_dir (Filename.dirname file) in
+  Repo_io.Json_file.write file (to_json t)
 
 let mark_stale ?dir save =
   let file = path ?dir save in

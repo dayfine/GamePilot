@@ -120,8 +120,8 @@ let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
         ~slide_heading_deg ~cause battles_left sidesteps_left
   | Screen_walk.Interrupted { cause; _ } -> Error cause
 
-(* A cleared battle leaves the player somewhere new, so the sidesteps spent
-   before it no longer say anything about the obstacles ahead. *)
+(* A cleared battle leaves the player somewhere new, so earlier sidesteps do not
+   reflect the obstacles ahead; reset the sidestep budget. *)
 and resume_after_clear steps ~clear_battles remaining battles_left =
   match remaining.legs with
   | [] -> out_of_legs remaining

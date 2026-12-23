@@ -50,8 +50,8 @@ type change =
 
 val looked : t -> wool_in_view:bool -> to_south_end:bool -> t * change option
 (** Count a look: [Stale] when the held count has not gained in a long while and
-    Wooloo are left; [Found] when a search, no longer walking to the south end
-    ([to_south_end]), sees wool to chase. *)
+    Wooloo are left; [Found] when a search sees wool to chase once the walk to
+    the south end ([to_south_end]) is done. *)
 
 val swept : t -> saw_wool:bool -> t * change option
 (** A sweep ended: [Search] when it saw no wool and the board says Wooloo are

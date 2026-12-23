@@ -1,9 +1,9 @@
 (** The ["egg_rng"] game action's plan: the options of
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp] as plan args,
     except that the held and pickup seeds and advances are searched for in two
-    advance ranges ({!Frlg_rng.Egg_target}; a shiny egg needs only its PID). The
-    parents' IVs ({!Egg_parent_ivs}) serve the held and pickup checks' egg
-    search, as the fork's. Sound Mono, button mode Help. *)
+    advance ranges ({!Egg_aim}; a shiny egg needs only its PID). The parents'
+    IVs ({!Egg_parent_ivs}) serve the held and pickup checks' egg search, as the
+    fork's. Sound Mono, button mode Help. *)
 
 (** Where the run starts: the fork's [STARTING_POINT]. *)
 type phase =
@@ -51,10 +51,12 @@ type plan = {
   after_prep : bool;
       (** The prep starts at its own end (an earlier prep's save): it rides on,
           {!Daycare_step_route.route_on}. *)
-  held_save : bool;
-      (** The held phase saves on the commit rule (["held_save"], option or arg,
-          default yes); with no, the commit is only logged: a first console test
-          that keeps the save. *)
+  held_commit : Egg_held_phase_types.commit;
+      (** What the held phase does on the commit rule ({!Egg_commit_option}). *)
+  held_unverified : bool;
+      (** The pickup's held frame is 02's saved one and no test egg named it
+          ({!Egg_held_handoff.with_held_commit}): the pickup's eggs check it.
+          Decoded as [false]. *)
   hatch_steps : int;
       (** The hatch phase's step limit ({!Egg_hatch_ride.default_max_steps}
           unless the plan says). *)
@@ -68,6 +70,9 @@ type plan = {
   parents : Frlg_rng.Egg_search.parents option;
       (** The Day Care parents' IVs (["parent_a_ivs"], ["parent_b_ivs"]): the
           fork's [PARENT_A] and [PARENT_B]. [None]: inherited stats free. *)
+  aim : Egg_aim.t;
+      (** The soonest shiny egg, or an aim between two (option ["aim"], ranges
+          ["pair"]; {!Egg_aim}). *)
 }
 (** Decoded arguments for one ["egg_rng"] action. *)
 
@@ -93,10 +98,10 @@ val decode :
   ?default_frame_model:string ->
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
-(** Decodes ["phase"], ["compatibility"] (default low), ["held_save"], the
-    prep's ["steps"] and ["after_prep"], the hatch's ["max_steps"], the parents'
-    IVs, the two ["*_advances"] ([[min, max]]) and ["*_seed"] pins, the two
-    sides' offsets, ["egg_species"], and the rest as ["gift_rng"]. *)
+(** Decodes ["phase"], ["compatibility"], {!Egg_commit_option}'s, the prep's
+    ["steps"] and ["after_prep"], the hatch's ["max_steps"], the parents' IVs,
+    the two ["*_advances"] ([[min, max]]) and ["*_seed"] pins, the two sides'
+    offsets, ["egg_species"], and the rest as ["gift_rng"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** The console's boot offset and seed shift. No learned in-game offset: the
@@ -134,5 +139,6 @@ val timings :
     {!Frlg_rng.Egg_calibration_histories.select} chose. *)
 
 val target : plan -> (target, string) result
-(** The soonest shiny egg over the seed table's seeds in the two ranges, and its
-    held and pickup waits. Deterministic: both phases aim at the same egg. *)
+(** The egg [aim] picks over the seed table's seeds ({!Egg_aim.find}: the
+    soonest shiny one in the two ranges, or a pair's aim), and its held and
+    pickup waits. Deterministic: both phases aim at the same egg. *)

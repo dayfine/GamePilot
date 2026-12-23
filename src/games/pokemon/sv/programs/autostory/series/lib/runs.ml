@@ -90,7 +90,7 @@ let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
     else
       Some
         (Running_game_check.check ~game:inputs.Sv_inputs.game
-           ~home_titles:inputs.home_titles)
+           ~home_arts:inputs.home_arts)
   in
   let one attempt =
     let reload_save =
@@ -218,7 +218,7 @@ let replay_check_game ~check_game ~reload inputs checkpoint ~log ~picture =
     && not (New_game_event.starts_from_home checkpoint)
   then
     Running_game_check.check ~game:inputs.Sv_inputs.game
-      ~home_titles:inputs.home_titles ~log ~picture
+      ~home_arts:inputs.home_arts ~log ~picture
   else Ok ()
 
 let checked_replay_body ~reload ~save_end ~check_game inputs checkpoint ~log

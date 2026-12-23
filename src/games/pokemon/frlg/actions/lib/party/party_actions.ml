@@ -8,9 +8,36 @@ let mail_editor_wait_ms = 2500
 (* An Easy Chat press, as the fork waits after each. *)
 let easy_chat_press_ms = 800
 
-let open_party () =
-  C.open_start_menu_row pokemon_row;
+let await_party () =
   ignore (M.await_screen ~code:"no_party" "the party" Party_menu.party_menu)
+
+let open_party_once () =
+  C.open_start_menu_row pokemon_row;
+  await_party ()
+
+(* Once more when the party does not show: with the capture a second behind, a
+   second Start can close the menu the first opened, and the A meant for
+   POKéMON lands on the overworld. *)
+let open_party () =
+  match M.run open_party_once with
+  | Ok () -> ()
+  | Error _ ->
+      M.close "the Start menu" Start_menu.start_menu_open;
+      open_party_once ()
+
+let has_party ~log =
+  C.open_start_menu ();
+  let has = C.start_menu_has_party () in
+  M.close_to_overworld ~label:"party check" ~log;
+  has
+
+let open_party_if_any () =
+  C.open_start_menu ();
+  C.start_menu_has_party ()
+  &&
+  (C.choose_start_menu_row pokemon_row;
+   await_party ();
+   true)
 
 let choose_slot slot =
   C.move_to ~code:"no_party" C.party slot;

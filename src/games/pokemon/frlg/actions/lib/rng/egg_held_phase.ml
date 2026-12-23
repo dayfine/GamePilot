@@ -1,14 +1,14 @@
 (* Port of EggRng::reset_and_check_seed (its held branch) and
    EggRng::held_frame_check, PokemonFRLG_EggRng.cpp. *)
 
-(* Differs: no Rock Smash; the egg hatches on a bike lap round the Day Care, not
-   ridden in place; the wild history takes the seed ID's last hits once, not
-   after each candy; a plan without the parents' IVs (Egg_parent_ivs)
-   leaves inherited stats free, where the fork's rows default to 31; Log_only makes the commit a log line, for a first console test; a
-   lock-in ends back on the last save (the fork's pickup phase starts with
-   that reset), so the checkpoint runner's save after the pass keeps the
-   commit's state, not the test egg's hatch. The watch page's counters
-   (Egg_rng_counters) are GamePilot's own. *)
+(* Differs: no Rock Smash; a bike-lap hatch; the wild history takes the seed
+   ID's hits once; no parents' IVs leaves inherited stats free (the fork: 31);
+   Log_only only logs the commit; a commit's save ends the phase with no test
+   egg (Save_and_check: the fork's egg, whose own hits name the frame saved,
+   Egg_held_lock_in); a lock-in ends back on the last save, so the runner's
+   save keeps the commit; a hit resumed from saved histories counts as one
+   (Egg_resumed_hit). The watch counters (Egg_rng_counters) are GamePilot's
+   own. *)
 
 module Id = Egg_seed_id
 module H = Frlg_rng.Rng_calibration_history
@@ -48,24 +48,30 @@ let no_matches =
   "Failed to find any matches 5 times in a row. Check your seed and advances \
    settings."
 
-let missed_after_save =
-  "EggRng(): Missed held frame after saving. Restart the program after \
-   repeating the manual in-game setup."
-
 let wild_update g state hits =
   { state with hist = EH.update_wild ~log:g.log state.hist hits }
 
+let show_seeds hits =
+  List.map (fun (h : H.state) -> h.seed) hits
+  |> List.sort_uniq compare
+  |> List.map (Printf.sprintf "%04X")
+  |> String.concat " or "
+
 (* A wrong seed resets only once the held frame was hit: before that, the
-   fork goes on to learn from it. *)
-let seed_found g state ~target_seed ~seed =
+   fork goes on to learn from it. Differs:
+   Egg_resumed_hit.reads_wrong_seed. *)
+let seed_found g t state ~seed hits =
+  let wrong = seed <> t.seed in
   g.log
-    (if seed = target_seed then "Hit target seed."
-     else Printf.sprintf "Wrong seed hit (%04X)." seed);
-  if seed <> target_seed && state.previously_hit_held_frame then
-    Ok (Wrong_seed seed, state)
+    (if wrong then Printf.sprintf "Wrong seed hit (%s)." (show_seeds hits)
+     else "Hit target seed.");
+  if
+    wrong && state.previously_hit_held_frame
+    && not (Egg_resumed_hit.reads_wrong_seed t state hits)
+  then Ok (Wrong_seed seed, state)
   else Ok (Seed seed, state)
 
-let identify g state ~target_seed =
+let identify g t state =
   match g.identify_seed () with
   | Error _ as e -> e
   | Ok Id.Shiny -> Ok (Pond_shiny, state)
@@ -85,7 +91,7 @@ let identify g state ~target_seed =
         }
       in
       let state = wild_update g state hits in
-      seed_found g state ~target_seed ~seed
+      seed_found g t state ~seed hits
 
 let select g t state =
   EH.select ~log:g.log state.hist ~seed_values:t.seed_values
@@ -101,7 +107,7 @@ let egg_check g t state =
   else (
     g.log "Egg ready. Checking seed...";
     report g t state Held_seed_check;
-    identify g { state with times_not_held = 0 } ~target_seed:t.seed)
+    identify g t { state with times_not_held = 0 })
 
 let reset_and_check_seed g t state =
   let state =
@@ -117,7 +123,7 @@ let commits state ~target_seed ~seed =
   state.previously_hit_held_frame && seed = target_seed
 
 let save_or_log g = function
-  | Save ->
+  | Save | Save_and_check ->
       g.log "Committing to this Held Frame and saving the game...";
       Result.map (fun () -> true) (g.save ())
   | Log_only ->
@@ -133,8 +139,10 @@ let commit g t state ~seed =
     save_or_log g t.commit)
   else Ok false
 
+(* An unconfirmed resumed hit may be further off than a hit's radius. *)
 let advances_radius state =
-  if state.previously_hit_held_frame then hit_advances_radius
+  if Egg_resumed_hit.unconfirmed state then initial_advances_radius
+  else if state.previously_hit_held_frame then hit_advances_radius
   else H.advances_radius state.hist.held ~initial:initial_advances_radius
 
 (* get_egg_search_results on the current seed: the held advance near the
@@ -150,36 +158,29 @@ let search g t ~seed ~radius ~estimate : Refine.search =
     indistinguishable = g.indistinguishable;
   }
 
-let verdict g ~locked_in ~definitely ~possibly =
+let verdict g ~definitely ~possibly =
   g.log
-    (match (locked_in, definitely, possibly) with
-    | true, true, _ -> "Hit the target held frame!"
-    | false, true, _ -> "Confirmed hit on the target held frame!"
-    | _, false, true -> "Possibly hit target held frame."
-    | _, false, false -> "Missed the target held frame.")
+    (match (definitely, possibly) with
+    | true, _ -> "Confirmed hit on the target held frame!"
+    | false, true -> "Possibly hit target held frame."
+    | false, false -> "Missed the target held frame.")
 
 (* The end of held_frame_check, once the history has a hit. *)
-let decide g t state ~locked_in ~possibly =
+let decide g t state ~possibly =
   let h = state.hist in
   let definitely, held =
-    EH.confirm_held_frame_hit h.held h.egg_uncertain ~locked_in
+    EH.confirm_held_frame_hit h.held h.egg_uncertain ~locked_in:false
       ~target_seed:t.seed ~target_advance:t.advance
   in
-  verdict g ~locked_in ~definitely ~possibly;
-  let state =
-    {
-      state with
-      hist = { h with held };
-      previously_hit_held_frame = definitely;
-    }
-  in
-  match (locked_in, definitely || possibly, t.commit) with
-  | true, true, _ -> Ok (Locked_in, state)
-  | true, false, Save -> Error missed_after_save
-  | true, false, Log_only ->
-      g.log "Missed after the logged commit: nothing saved, so reset.";
-      Ok (Missed_after_log, state)
-  | false, _, _ -> Ok (Not_locked, state)
+  verdict g ~definitely ~possibly;
+  Ok
+    ( Not_locked,
+      {
+        state with
+        hist = { h with held };
+        previously_hit_held_frame = definitely;
+        resumed_hit = false;
+      } )
 
 (* The Rare Candies one reading may use, on the hatched egg. *)
 let candies g t ~max : Rng_candy_refinement.candies =
@@ -209,7 +210,8 @@ let refine_held g t state ~seed ~radius ~elapsed_ms obs =
       last_advance;
       hist = { h with egg_uncertain = r.uncertain; held = r.history };
     },
-    possibly )
+    possibly,
+    r.hits )
 
 (* GamePilot's own: the egg search on the hatched reading, logged as a check
    of the plan's parents' IVs, then the IVs read with Rare Candies. *)
@@ -235,16 +237,18 @@ let after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms =
       Option.iter (read_ivs g t ~seed ~radius ~elapsed_ms obs) t.iv_read;
       Ok (Ivs_read, state)
   | Hatched obs ->
-      let state, possibly =
+      let before = state in
+      let state, possibly, hits =
         refine_held g t state ~seed ~radius ~elapsed_ms obs
       in
-      if state.hist.held.entries = [] then Ok (Not_locked, state)
-      else decide g t state ~locked_in ~possibly
+      if locked_in then Egg_held_lock_in.decide ~log:g.log t state hits
+      else if Egg_resumed_hit.unconfirmed state then
+        let state = { state with hist = before.hist } in
+        Ok (Not_locked, Egg_resumed_hit.check ~log:g.log state hits)
+      else if state.hist.held.entries = [] then Ok (Not_locked, state)
+      else decide g t state ~possibly
 
-let held_frame_check g t state ~seed =
-  let radius = advances_radius state in
-  g.return_to_man ();
-  let* locked_in = commit g t state ~seed in
+let test_egg g t state ~seed ~radius ~locked_in =
   report g t state Held_test_pickup;
   let elapsed_ms = g.take_egg () in
   report g t state Held_hatch;
@@ -252,31 +256,28 @@ let held_frame_check g t state ~seed =
   if not (g.hatch ~on_steps) then Error "the held check's egg did not hatch"
   else after_hatch g t state ~seed ~radius ~locked_in ~elapsed_ms
 
+let held_frame_check g t state ~seed =
+  let radius = advances_radius state in
+  g.return_to_man ();
+  let* locked_in = commit g t state ~seed in
+  if locked_in && not (Egg_held_lock_in.hatches_after t) then
+    Ok (Locked_in (Egg_held_lock_in.unchecked ~log:g.log t), state)
+  else test_egg g t state ~seed ~radius ~locked_in
+
 let after_seed g t state ~seed ~loop =
   match held_frame_check g t state ~seed with
   | Error _ as e -> e
   | Ok (Shiny_egg, state) -> Ok (Shiny_hatched, state)
   | Ok (Ivs_read, state) -> Ok (Ivs_logged, state)
-  | Ok (Locked_in, state) ->
-      g.log "Hit held frame after saving. Back to the save for the pickup...";
-      report g t state Held_egg_search;
+  | Ok (Locked_in saved, state) ->
+      g.log "Locked in. Back to the last save for the pickup...";
+      if Egg_held_lock_in.hatches_after t then report g t state Held_egg_search;
       let* () = g.return_to_save () in
-      Ok ((if t.commit = Save then Committed else Commit_logged), state)
+      Ok
+        ((if t.commit = Log_only then Commit_logged else Committed saved), state)
   | Ok ((Not_locked | Missed_after_log), state) ->
       report g t state Held_egg_search;
       loop state
-
-(* GamePilot's own, with the saved histories: when the held history holds the
-   target's seed and advance, the run starts as if this run had hit it, so the
-   next egg on the target seed commits at once. *)
-let resume_hit g t state =
-  let hit (_, (s : H.state)) = s.seed = t.seed && s.advance = t.advance in
-  if List.exists hit state.hist.held.entries then (
-    g.log
-      "Egg RNG: an earlier run hit the target held frame; the next egg on the \
-       target seed commits.";
-    { state with previously_hit_held_frame = true })
-  else state
 
 (* Saving the histories is GamePilot's own: the fork keeps them in memory
    for one run. *)
@@ -292,7 +293,8 @@ let run ?hist ?(save = ignore) g t calibrations ~max_resets =
       | Ok (Pond_shiny, state) -> Ok (Shiny_at_pond, state)
       | Ok (Seed seed, state) -> after_seed g t state ~seed ~loop
   in
-  loop (resume_hit g t (start ~max_resets ?hist calibrations))
+  loop
+    (Egg_resumed_hit.resume ~log:g.log t (start ~max_resets ?hist calibrations))
   |> Result.map (fun ((_, s) as r) ->
          save s.hist;
          r)

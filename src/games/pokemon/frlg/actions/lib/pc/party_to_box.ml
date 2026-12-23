@@ -50,12 +50,24 @@ let find_last (steps : M.game_steps) species =
   in
   go party_slots
 
+(* PKMN DATA reads this species ({!M.expect_species}). An egg may read as
+   nothing in MOVE POKéMON: its slot comes from the party as read, and the
+   menu's MOVE or PLACE shows a Pokémon is there, so only another species
+   fails. *)
+let expect_member (steps : M.game_steps) ~cause ~where species =
+  if species <> Party_species.egg then
+    M.expect_species steps ~cause ~where species
+  else
+    match read_species steps species_reads with
+    | None -> Ok ()
+    | Some got when got = species -> Ok ()
+    | Some got ->
+        fail cause (Printf.sprintf "%s: expected %s, read %s" where species got)
+
 let to_slot (steps : M.game_steps) species slot =
   repeat_press steps (slot - 1) Wire.Down;
   let where = Printf.sprintf "party slot %d" slot in
-  let* () =
-    M.expect_species steps ~cause:"move_species_mismatch" ~where species
-  in
+  let* () = expect_member steps ~cause:"move_species_mismatch" ~where species in
   Ok slot
 
 (* Nothing held, the hand on slot 1: B hides the party, the hand on position
@@ -108,7 +120,7 @@ let return_to_party ~log (steps : M.game_steps) species (to_ : P.slot)
   steps.press Wire.A;
   let where = Printf.sprintf "party slot %d" slot in
   let* () =
-    M.expect_species steps ~cause:"move_place_unconfirmed" ~where species
+    expect_member steps ~cause:"move_place_unconfirmed" ~where species
   in
   steps.press Wire.B;
   steps.press Wire.Up;
@@ -129,7 +141,7 @@ let place ~log (steps : M.game_steps) species (to_ : P.slot) =
   in
   steps.press Wire.A;
   let* () =
-    M.expect_species steps ~cause:"move_place_unconfirmed" ~where species
+    expect_member steps ~cause:"move_place_unconfirmed" ~where species
   in
   let* () = leave_from steps to_ in
   log (Printf.sprintf "PC move: %s party -> %s." species where);

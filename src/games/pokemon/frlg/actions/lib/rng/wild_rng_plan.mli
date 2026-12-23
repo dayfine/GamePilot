@@ -6,11 +6,16 @@
     The game's sound is on Mono and its button mode on Help (the seed column
     ["Mono / Help / A"]). *)
 
-(** How {!Wild_rng} triggers a wild encounter after the RNG reset. *)
-type encounter_method =
+(** How {!Wild_rng} triggers a wild encounter after the RNG reset
+    ({!Wild_encounter_method}). *)
+type encounter_method = Wild_encounter_method.t =
   | Grass  (** Sweet Scent in tall grass or indoor encounter floors. *)
   | Surf  (** Sweet Scent while surfing on water. *)
+  | Good_rod  (** Registered Good Rod ([Select]) facing water + bite A. *)
   | Super_rod  (** Registered Super Rod ([Select]) facing water + bite A. *)
+  | Safari of Safari_zone_presses.t
+      (** Sweet Scent in a Safari Zone grass area: ["grass"] at a Safari
+          location. *)
 
 (** How {!Wild_rng} catches a wild encounter once it begins. *)
 type catch_mode =
@@ -70,8 +75,8 @@ type t = {
       (** The species, the ball, the balls; its encounters are the attempts. *)
   catch_mode : catch_mode;
       (** Catch strategy: [Throw_only] by default, or [Catch_policy] for
-          {!Battle_catch_steps} Phase 1, Phase 2, or Spore-then-throw catching.
-      *)
+          {!Battle_catch_steps} Phase 1, Phase 2, Spore-then-throw, or the
+          Safari Zone's turns ({!Wild_encounter_method.safari_catch}). *)
   visual_shiny_check : bool;
       (** When [true], run {!Frlg_readers.Shiny_encounter_detector} during the
           wild battle intro to skip catch turns and balls on visual misses.
@@ -96,16 +101,32 @@ type trainer_ids = {
 val no_trainer_ids : trainer_ids
 (** No fallback trainer IDs. *)
 
+val is_fishing : encounter_method -> bool
+(** [true] for [Good_rod] and [Super_rod] (registered rod cast + bite A). *)
+
 val encounter_method_to_string : encounter_method -> string
-(** ["grass"], ["surf"], or ["super_rod"]. *)
+(** {!Wild_encounter_method.to_string}. *)
+
+val encounter_method :
+  where:string -> Json_field.obj -> (encounter_method, string) result
+(** {!Wild_encounter_method.decode}: the location's Safari area is {!decode}'s.
+*)
 
 val default_seeds : string
 (** Default mGBA seed table filename when ["seeds"] is omitted from a plan. *)
 
-val default_seeds_for_model : string -> string
-(** Default seed table filename for a frame model:
-    ["rng_seeds_switch_fr_eng.json"] for ["switch"], {!default_seeds} otherwise.
-*)
+val default_seeds_for_model : ?version:string -> string -> string
+(** Default seed table filename for a frame model: on ["switch"] the game's
+    (["rng_seeds_switch_lg_eng.json"] for ["leafgreen"], else
+    ["rng_seeds_switch_fr_eng.json"]), {!default_seeds} otherwise. *)
+
+val version_of_options : Run_options.t -> string
+(** ["leafgreen"] when [--options game=leafgreen], else ["firered"]. *)
+
+val seeds_or_default :
+  options:Run_options.t -> string -> string option -> string
+(** The plan's [seeds], or the frame model's table for the run's game
+    ({!default_seeds_for_model}, {!version_of_options}). *)
 
 val default_frame_model : string
 (** Default frame model (["mgba"]) when ["frame_model"] is omitted. *)
@@ -188,22 +209,6 @@ val seed_column_of :
     [src/games/pokemon/frlg/assets/], shifting every seed by [seed_shift]
     (wrapping 16-bit). *)
 
-val calibrated_model :
-  boot_offset_ms:int ->
-  ingame_offset:int ->
-  ?csf_offset:float ->
-  Frlg_rng.Rng_timings.frame_model ->
-  Frlg_rng.Rng_timings.frame_model * Frlg_rng.Rng_timings.calibrations
-(** Applies [boot_offset_ms] directly to [model.fixed_seed_offset_ms] for
-    millisecond-accurate seed stepping and builds
-    {!Frlg_rng.Rng_timings.calibrations}: [csf_offset] (default
-    {!parity_csf_offset}) and the in-game wait's [ingame_offset] less it. *)
-
-val parity_csf_offset :
-  ingame_offset:int -> Frlg_rng.Rng_timings.frame_model -> float
-(** The CSF offset before any half-frame bump: [ingame_offset]'s odd parity as
-    one frame on 2-advance/frame consoles (the Switch), else 0. *)
-
 val default_catch_config : Battle_catch_steps.config
 (** Default {!Battle_catch_steps.config} (active slot 1, bag rows 0, 30 s
     timeout). *)
@@ -230,11 +235,11 @@ val visual_shiny_check :
     summary read to calibrate, as the fork's WildRng and StaticRng do), [false]
     otherwise. *)
 
-val load_trainer_ids : unit -> (trainer_ids, string) result
-(** Reads fallback trainer IDs from [GAMEPILOT_FRLG_TID] / [GAMEPILOT_FRLG_SID],
-    falling back to [trainer_ids.json] inside the FRLG config directory
-    ([Repo_io.Repo_files.data_dir "GAMEPILOT_FRLG_CONFIG" "frlg"]). Missing
-    files or unset variables yield [None]; malformed values return [Error]. *)
+val load_trainer_ids :
+  ?console_id:string -> ?game:string -> unit -> (trainer_ids, string) result
+(** {!Trainer_ids.load}: the environment's ids, else [trainer_ids.json]'s (the
+    console's entry for [game] first); [None] where unset, [Error] when
+    malformed. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> t -> t
 (** Applies a persisted per-console Switch calibration entry to [t], combining
@@ -254,8 +259,8 @@ val decode :
   (t, Pokemon_engine.Failure.cause) result
 (** Decodes a ["wild_rng"] action. ["tid"] and ["sid"] come from [--options],
     else the plan, else [fallback]; ["frame_model"] defaults to
-    [default_frame_model], itself ["mgba"]; ["visual_shiny_check"] defaults to
-    [true] on ["switch"]. *)
+    [default_frame_model] (["mgba"]); the method is
+    {!Wild_encounter_method.at_location}'s. *)
 
 val encounter_slots : string
 (** FireRed's encounter-slots file:
@@ -277,6 +282,6 @@ val target :
   (Frlg_rng.Wild_target.t, string) result
 (** Reads the seed table and the slots, and searches them: the soonest shiny
     [species] in the advance range, timed for the frame model with
-    {!calibrated_model} ([csf_offset] passed on), off [exclude_targets]'s
+    {!Frame_model_calibration} ([csf_offset] passed on), off [exclude_targets]'s
     [(seed, advance)] pairs and on [advance_parity] ({!Frlg_rng.Wild_target}).
 *)

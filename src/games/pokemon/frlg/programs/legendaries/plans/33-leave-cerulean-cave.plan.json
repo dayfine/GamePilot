@@ -1,0 +1,70 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "33-leave-cerulean-cave",
+    "title": "From Mewtwo's spot in Cerulean Cave B1F: Escape Rope out to Cerulean City, Fly to Saffron, Mewtwo stored, healed, outside the Center",
+    "start": {
+      "map": "CeruleanCave_B1F",
+      "tiles": [
+        [7, 13]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "escape_rope_cave",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "declared_after": {
+          "map": "CeruleanCity",
+          "tiles": [
+            [1, 13]
+          ]
+        },
+        "why": "Cerulean Cave B1F allows escaping (pret CeruleanCave_B1F/map.json: allow_escaping true): the rope lands below the cave's mouth (1, 12) in Cerulean City, outdoors, where Fly works for the next program."
+      },
+      {
+        "id": "fly_saffron",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "SaffronCity"
+        },
+        "declared_after": {
+          "place": "saffron_center_outside"
+        },
+        "why": "Fly to Saffron City, below its Pokemon Center's door. Not Cerulean: a Fly to the town the player stands in lands where it took off, which the fly action takes for no landing, and the ledge below the cave is reached only over water."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "saffron_center_pc"
+          }
+        },
+        "why": "Into Saffron's Pokemon Center, below its PC."
+      },
+      {
+        "id": "mewtwo",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "saffron",
+          "species": "mewtwo"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where 32-mewtwo saves, at CeruleanCave_B1F (7, 13) after the catch, with an Escape Rope in the bag and a Fly user. The rope lands below the cave's mouth, on a ledge the river surrounds, so it flies on to Saffron. Ends outside Saffron's Pokemon Center with Mewtwo in the PC and the party healed, saved."
+  }
+}

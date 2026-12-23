@@ -1,4 +1,6 @@
 ---
+trigger: model_decision
+description: Read before merging a PR, marking one ready, or deciding whether a PR needs the user's review.
 harness: project
 ---
 
@@ -15,7 +17,7 @@ enforces the tier automatically from the PR's file list, diff size, reviews, and
 | **Tier 0** (zero-runtime-impact) | Docs-only (every file `.md` or under `docs/`, excluding `docs/design/` and gate/policy files); `.ml` comment-only (`status == modified`, `.ml` only, `<= 20` files, `<= 400` changed lines, verified by `dev/lint/lib/comment_only.ml` via `dev/review/annotate_comment_only.py`); waiver-shrink-only (`dev/lint/ocaml_lint_exceptions.conf`, `additions == 0`, `deletions > 0`). | CI green → squash merge (`qc-structural` skipped). Prose-only `.md` outside `docs/guide/` and `.agents/` needs only `review-tools`. | `merge` (docs-only) or `merge (tier 0: <reason>)` |
 | **Tier 1** (low-risk mechanical / local) | Standard implementation, test, and mechanical code-health PRs within `<= 15` files and `<= 400` changed lines, touching no structural boundary. | CI green → `qc-structural` `APPROVED` at tip → squash merge. | `merge` |
 | **Tier 2** (medium-risk structural / large) | Adds, deletes, or renames a library module or `dune` file under `src/`; edits a shared `.mli` (`src/base/`, `src/core/`, `src/engine/`, `src/pokemon/`); edits a format (`protocol/`, `*_decode.ml`); or exceeds Tier 1 bounds (`> 15` files or `> 400` changed lines). | CI green → `qc-structural` `APPROVED` at tip → squash merge (with user spot-check cadence). | `merge (structural: <reason>)` |
-| **Tier 3** (high-risk mandatory user review) | `reworked twice` (`>= 2` `NEEDS_REWORK` verdicts), `design doc` (`docs/design/`), `gate/policy` (files below), or `review:user` label. | CI green → `qc-structural` `APPROVED` (unless skipped) → wait for user approval + `user:approved` label → squash merge. | `user review (<reason>)` → `merge (structural: user approved)` |
+| **Tier 3** (high-risk mandatory user review) | `reworked twice` (`>= 2` `NEEDS_REWORK` verdicts, unless labeled `console:tested`: then Tier 2), `design doc` (`docs/design/`), `gate/policy` (files below), or `review:user` label. | CI green → `qc-structural` `APPROVED` (unless skipped) → wait for user approval + `user:approved` label → squash merge. | `user review (<reason>)` → `merge (structural: user approved)` |
 
 ### Gate and policy files (Tier 3 `gate/policy`)
 
@@ -71,6 +73,8 @@ for the user:
   edit as comment-only, disable comment-only Tier 0 immediately and add a failing regression case to
   `dev/lint/test/test_ocaml_lint.ml` before re-enabling.
 - **Automatic escalation**: Two `NEEDS_REWORK` verdicts escalate any PR to Tier 3 (`reworked
-  twice`). Adding the `review:user` label escalates any PR (including Tier 0) to Tier 3.
+  twice`), unless it carries `console:tested` (its body links a console run of the change, as
+  `.agents/rules/operating-rules.md` says): then it is Tier 2, `merge (structural: reworked twice,
+  console tested)`. Adding the `review:user` label escalates any PR (including Tier 0) to Tier 3.
 - **Single merge path**: Agents merge only via `sh dev/review/merge_pr.sh`, which checks the gate
   at the exact head SHA passed to GitHub's squash merge API.

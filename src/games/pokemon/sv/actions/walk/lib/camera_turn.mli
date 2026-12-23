@@ -1,12 +1,10 @@
 (** Camera turn by the minimap's N, ported from
     Inference/Overworld/PokemonSV_DirectionDetector.cpp: turns the camera with
     the right stick until {!Sv_readers.Radar_north} matches the target heading,
-    unlocking a north-locked minimap if needed.
-
-    Where it differs: headings are compass degrees clockwise from north (the
-    fork uses radians running the opposite way), and a hidden N is nudged or
-    retried instead of failing immediately; a push after a measured one is sized
-    by that push's turn rate, not by the fork's fixed scale. *)
+    unlocking a north-locked minimap if needed. Differs: compass degrees, not
+    radians; a hidden N is nudged or retried, not fatal; a push is sized by the
+    last push's turn rate, not a fixed scale; and once a run proves the minimap
+    unlocked, its turns stop probing for a lock. *)
 
 type game_steps = {
   read_north : unit -> float option;
@@ -19,6 +17,13 @@ type game_steps = {
   unlock_minimap : unit -> (unit, Engine_run.Failure.cause) result;
       (** The fork's unlock: the map opened, the right stick's click twice, B,
           then B until the overworld. *)
+  minimap_unlocked : unit -> bool;
+      (** Whether this checkpoint run has proved the minimap unlocked: a locked
+          one always shows its N straight up, and only [unlock_minimap] clicks
+          the stick that locks it. [false] before the proof. *)
+  record_minimap_unlocked : unit -> unit;
+      (** Keeps the proof for [minimap_unlocked]: an N read off north, or an
+          unlock made. *)
   log : string -> unit;
 }
 (** What turning reads and does in the game. *)

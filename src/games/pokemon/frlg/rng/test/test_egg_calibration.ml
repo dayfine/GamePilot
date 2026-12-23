@@ -15,7 +15,13 @@ let st seed advance = Rng_state.of_seed ~seed ~advance Any
 let delay_of = function 0x10 -> Some 30000 | 0x20 -> Some 30017 | _ -> None
 
 let target : Egg_target.t =
-  { held = st 0x10 1000; pickup = st 0x20 3000; pid = 0; shiny = Star }
+  {
+    held = st 0x10 1000;
+    pickup = st 0x20 3000;
+    pid = 0;
+    shiny = Star;
+    shiny_advances = [ 3000 ];
+  }
 
 let hit ~held ~pickup : Egg_miss_search.hit =
   let egg = Egg_search.generate ~held ~pickup in

@@ -45,10 +45,11 @@ val last :
     in shortened to its rest. *)
 
 val play :
+  ?no_dialog:bool ->
   game_steps ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
-(** The moves, resumed after each wild battle for the time left. [Ok] also when
-    a talk or the battle the walk ends in starts: the walk's next leg sees it.
-    [direction_unread] when no camera heading was read before the battle;
-    [leg_interrupted] after 3 resumes. *)
+(** The moves, resumed after each wild battle for the time left. [Ok] when a
+    talk or the walk's own battle starts (the next leg sees it), unless
+    [no_dialog]: then a talk fails them, [unexpected_dialog] (a fall's warp
+    back). [direction_unread], [leg_interrupted] after 3 resumes. *)

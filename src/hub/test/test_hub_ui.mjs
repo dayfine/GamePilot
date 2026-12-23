@@ -20,7 +20,9 @@ const webDir = path.resolve(
 
 function loadWebAssets() {
   const html = fs.readFileSync(path.join(webDir, 'index.html'), 'utf8');
-  const script = fs.readFileSync(path.join(webDir, 'app.js'), 'utf8');
+  const script = ['queues.js', 'app.js']
+    .map((name) => fs.readFileSync(path.join(webDir, name), 'utf8'))
+    .join('\n');
   const css = fs.readFileSync(path.join(webDir, 'style.css'), 'utf8');
   return { html, script, css };
 }
@@ -198,6 +200,13 @@ function createHubSandbox(mockRoutes, opts = {}) {
       if (sel === '[data-opt]') return optInputs;
       return [];
     },
+    // The hub's page carries its person token in a meta tag ([opts.person]).
+    querySelector(sel) {
+      if (sel === 'meta[name="gamepilot-person"]' && opts.person) {
+        return { getAttribute: (name) => (name === 'content' ? opts.person : null) };
+      }
+      return null;
+    },
   };
 
   let activeSelection = { isCollapsed: true, rangeCount: 0, anchorNode: null, focusNode: null };
@@ -205,7 +214,7 @@ function createHubSandbox(mockRoutes, opts = {}) {
   async function fetch(url, init = {}) {
     const method = (init.method || 'GET').toUpperCase();
     const body = init.body ? JSON.parse(init.body) : null;
-    fetchLog.push({ method, url, body });
+    fetchLog.push({ method, url, body, headers: init.headers || {} });
     const handler = mockRoutes[`${method} ${url}`];
     assert.ok(handler, `unmocked fetch: ${method} ${url}`);
     const res = typeof handler === 'function' ? handler(body) : handler;
@@ -331,6 +340,7 @@ const sampleFixtures = () => ({
       ],
     },
   },
+  'GET /api/queues': { json: { queues: [], unreadable: [] } },
   'GET /api/devices': {
     json: {
       serial_ports: ['/dev/cu.usbmodemA', '/dev/cu.usbmodemB'],
@@ -507,6 +517,226 @@ test('Sequence selector groups sequences by game in sorted optgroups', async () 
       '<option value="src/games/pokemon/plza/sequences/language-sweep.sequence.json">Language Sweep (plza.language_sweep)</option>' +
       '</optgroup>'
   );
+});
+
+test('Sequence launch and resume send the page\'s person token', async () => {
+  const routes = {
+    ...sampleFixtures(),
+    'GET /api/sequences': { json: { catalog: [], sequences: [] } },
+    'POST /api/sequences': { status: 201, json: {} },
+    'POST /api/sequences/s1/resume': { status: 201, json: {} },
+  };
+  const { sandbox, els, fetchLog } = createHubSandbox(routes, { person: 'f00d' });
+  for (const id of ['seqSelect', 'seqCount', 'seqDesc', 'seqOptsGrid', 'seqSummary', 'seqLaunchErr', 'seqRunsList']) {
+    els[id] = makeFakeElement(id);
+  }
+  vm.runInContext(fs.readFileSync(path.join(webDir, 'sequences.js'), 'utf8'), sandbox);
+  vm.runInContext("selectedConsole = 'console-b'", sandbox);
+  await sandbox.resumeSequence('s1');
+  const resume = fetchLog.find((x) => x.method === 'POST' && x.url === '/api/sequences/s1/resume');
+  assert.ok(resume, 'expected POST /api/sequences/s1/resume');
+  assert.equal(resume.headers['X-Gamepilot-Person'], 'f00d');
+});
+
+const queueEntryFixture = (id, state, more = {}) => ({
+  id,
+  title: `Catch ${id}`,
+  program: 'frlg.dex_collection',
+  checkpoint: `05-${id}`,
+  state,
+  tries: 0,
+  budget: 8,
+  follow_ups: [],
+  ...more,
+});
+
+const queueFixture = (run_id, state, more = {}) => ({
+  run_id,
+  queue_id: 'dex',
+  title: `Queue ${run_id}`,
+  state,
+  reason: null,
+  console: null,
+  series_id: null,
+  run_folder: null,
+  inner_run_id: null,
+  saved_ms: 1798001446412,
+  entries: [queueEntryFixture('seel', 'done')],
+  ...more,
+});
+
+const externalRun = (id, run_folder) => ({
+  id,
+  run_folder,
+  console: 'console-b',
+  program: 'daemon',
+  command: 'gamepilot_daemon ...',
+  status: 'running',
+  external: true,
+  watch_url: null,
+  logs: [],
+});
+
+// The page with these queues and runs, both of which a test may change.
+async function queuePage(queues, { unreadable = [], runs = [] } = {}) {
+  const state = { queues, runs, unreadable };
+  const { sandbox, els } = createHubSandbox({
+    ...sampleFixtures(),
+    'GET /api/runs': () => ({ json: { runs: state.runs } }),
+    'GET /api/queues': () => ({ json: { queues: state.queues, unreadable: state.unreadable } }),
+  });
+  await sandbox.loadConsoles();
+  await sandbox.loadRuns();
+  return { state, sandbox, els, cards: () => els.runsList.children };
+}
+
+const cardHtml = (card) => card.children.map((part) => part.innerHTML).join('');
+const runIdsIn = (el) => findDescendants(el, (n) => n.dataset && n.dataset.runId).map((n) => n.dataset.runId);
+// A top-level card: its run's id, or its queue's title.
+const cardName = (card) => card.dataset.runId || cardHtml(card).match(/<strong>(.*?)<\/strong>/)[1];
+
+test('A running queue card lists its entries in order and links the current one to its live run', async () => {
+  const page = await queuePage([
+    queueFixture('r1', 'running', {
+      console: 'console-b',
+      series_id: 'r1-3',
+      entries: [
+        queueEntryFixture('seel', 'done', { tries: 2 }),
+        queueEntryFixture('egg', 'running', {
+          tries: 3,
+          follow_ups: [{ program: 'p', checkpoint: '06-deposit', state: 'waiting' }],
+        }),
+        queueEntryFixture('ponyta', 'waiting'),
+      ],
+    }),
+  ]);
+  const html = cardHtml(page.cards()[0]);
+  const rows = html.split('<li').slice(1);
+  assert.deepEqual(
+    rows.map((r) => r.match(/<strong>(.*?)<\/strong>/)[1]),
+    ['Catch seel', 'Catch egg', 'Catch ponyta']
+  );
+  assert.match(html, /on Console B · 1 of 3 done/);
+  assert.match(rows[1], /running now/);
+  assert.match(rows[1], /3 of 8 tries/);
+  assert.match(rows[1], /06-deposit .*\(waiting\)/);
+  assert.match(rows[1], /href="http:\/\/Mac-mini.local:47901\/series\/r1-3\/"/);
+  assert.doesNotMatch(rows[0] + rows[2], /href=/);
+});
+
+test('Running queues come first, then the other runs, then the ended queues folded', async () => {
+  const page = await queuePage(
+    [queueFixture('live', 'running', { run_folder: 'live-run' }), queueFixture('old', 'finished')],
+    { runs: [externalRun('ext-1', '/runs/other'), externalRun('ext-2', '/runs/live-run')] }
+  );
+  assert.deepEqual(page.cards().map(cardName), ['Queue live', 'ext-1', 'Queue old']);
+  assert.deepEqual(runIdsIn(page.cards()[0]), ['ext-2']);
+  assert.deepEqual([page.cards()[0].open, page.cards()[2].open], [true, false]);
+  assert.equal(page.els.runCount.textContent, '1 queue(s) running · 2 run(s)');
+});
+
+test("A queue's run keeps its card while it runs, and the next run takes its place", async () => {
+  const page = await queuePage([queueFixture('live', 'running', { run_folder: 'a' })], {
+    runs: [externalRun('ext-1', '/runs/a')],
+  });
+  const queueCard = page.cards()[0];
+  const runCard = findDescendants(queueCard, (n) => n.dataset && n.dataset.runId)[0];
+  await page.sandbox.loadRuns();
+  assert.equal(findDescendants(queueCard, (n) => n.dataset && n.dataset.runId)[0], runCard);
+  page.state.queues = [queueFixture('live', 'running', { run_folder: 'b' })];
+  page.state.runs = [externalRun('ext-2', '/runs/b')];
+  await page.sandbox.loadRuns();
+  assert.deepEqual(page.cards(), [queueCard]);
+  assert.deepEqual(runIdsIn(queueCard), ['ext-2']);
+});
+
+test('A queue another queue runs is listed inside it, with the live link and the run', async () => {
+  const page = await queuePage(
+    [
+      queueFixture('list', 'running', {
+        inner_run_id: 'item',
+        series_id: 'item-1',
+        run_folder: 'a',
+        entries: [queueEntryFixture('scyther', 'running'), queueEntryFixture('next', 'waiting')],
+      }),
+      queueFixture('item', 'running', {
+        series_id: 'item-1',
+        run_folder: 'a',
+        entries: [queueEntryFixture('coins', 'done'), queueEntryFixture('claim', 'running')],
+      }),
+    ],
+    { runs: [externalRun('ext-1', '/runs/a')] }
+  );
+  assert.deepEqual(page.cards().map(cardName), ['Queue list']);
+  const html = cardHtml(page.cards()[0]);
+  assert.deepEqual(
+    [...html.matchAll(/<li[\s\S]*?<strong>(.*?)<\/strong>/g)].map((m) => m[1]),
+    ['Catch scyther', 'Catch coins', 'Catch claim', 'Catch next']
+  );
+  assert.equal(html.match(/Open live run/g).length, 1);
+  assert.match(html, /Catch claim<\/strong> <a href="[^"]*\/series\/item-1\/"/);
+  assert.deepEqual(runIdsIn(page.cards()[0]), ['ext-1']);
+});
+
+test('A stopped queue shows its reason, escaped, and a killed one says not running', async () => {
+  const page = await queuePage([
+    queueFixture('r1', 'stopped', { reason: 'seel: exit 1: <walk>' }),
+    queueFixture('r2', 'not_running'),
+  ]);
+  const [stopped, killed] = page.cards();
+  assert.match(stopped.children[0].innerHTML, /Stopped: seel: exit 1: &lt;walk&gt;/);
+  assert.match(killed.children[0].innerHTML, /not running/);
+  assert.deepEqual([stopped.open, killed.open], [false, false]);
+});
+
+test('A card a person closed stays closed at the next poll, and a queue that ends folds', async () => {
+  const page = await queuePage([queueFixture('r1', 'running'), queueFixture('r2', 'running')]);
+  const [first, second] = page.cards();
+  first.open = false;
+  await page.sandbox.loadRuns();
+  assert.deepEqual([first.open, second.open], [false, true]);
+  page.state.queues = [queueFixture('r1', 'running'), queueFixture('r2', 'finished')];
+  await page.sandbox.loadRuns();
+  assert.deepEqual([first.open, second.open], [false, false]);
+});
+
+test("An ended queue drops its run's card once the run is gone", async () => {
+  const live = queueFixture('r1', 'running', { run_folder: 'a' });
+  const page = await queuePage([live], { runs: [externalRun('ext-1', '/runs/a')] });
+  const [card] = page.cards();
+  assert.deepEqual(runIdsIn(card), ['ext-1']);
+  page.state.queues = [queueFixture('r1', 'stopped')];
+  page.state.runs = [];
+  await page.sandbox.loadRuns();
+  assert.deepEqual(page.cards(), [card]);
+  assert.deepEqual(runIdsIn(card), []);
+});
+
+test("An ended queue's run that still goes moves out among the other runs", async () => {
+  const live = queueFixture('r1', 'running', { run_folder: 'a' });
+  const page = await queuePage([live], { runs: [externalRun('ext-1', '/runs/a')] });
+  page.state.queues = [queueFixture('r1', 'finished')];
+  await page.sandbox.loadRuns();
+  assert.deepEqual(page.cards().map(cardName), ['ext-1', 'Queue r1']);
+  assert.deepEqual(runIdsIn(page.cards()[1]), []);
+});
+
+test('Ended queues are capped, and unreadable folders are one note', async () => {
+  const many = Array.from({ length: 12 }, (_, i) => queueFixture(`r${i}`, 'finished'));
+  const page = await queuePage(many, { unreadable: [{ run_id: 'bad', error: 'spec.json: <no>' }] });
+  assert.equal(page.cards().length, 9);
+  assert.match(page.cards()[8].innerHTML, /Unreadable queue: bad \(spec\.json: &lt;no&gt;\)/);
+  await page.sandbox.loadRuns();
+  assert.equal(page.cards().length, 9);
+});
+
+test('With no run and no queue the section says so, and a run then replaces the note', async () => {
+  const page = await queuePage([]);
+  assert.match(page.els.runsList.innerHTML, /No runs launched yet/);
+  page.state.runs = [externalRun('ext-1', '/runs/a')];
+  await page.sandbox.loadRuns();
+  assert.equal(page.els.runsList.innerHTML, '');
+  assert.deepEqual(page.cards().map(cardName), ['ext-1']);
 });
 
 test('View opens a watch page tab for hub-started view, includes ?ui= on non-default port, and stops on tab close', async () => {
@@ -704,6 +934,23 @@ test('Launch posts default mode and surfaces 409 conflict error banner', async (
   assert.ok(post, 'expected POST /api/runs');
   assert.equal(post.body.mode, 'default');
   assert.match(els.launchErr.textContent, /busy with external run/);
+});
+
+test('Launch sends the page\'s person token, and no token when the page has none', async () => {
+  const posted = async (opts) => {
+    const routes = { ...sampleFixtures(), 'POST /api/runs': { status: 201, json: {} } };
+    const { sandbox, els, fetchLog } = createHubSandbox(routes, opts);
+    await sandbox.loadPrograms();
+    await sandbox.refreshAll();
+    els.progSelect.value = 'frlg.supplies';
+    await sandbox.launch(false);
+    return fetchLog.find((x) => x.method === 'POST' && x.url === '/api/runs');
+  };
+  const withToken = await posted({ person: 'f00d' });
+  assert.equal(withToken.headers['X-Gamepilot-Person'], 'f00d');
+  assert.equal(withToken.headers['Content-Type'], 'application/json');
+  const without = await posted({});
+  assert.equal(without.headers['X-Gamepilot-Person'], undefined);
 });
 
 test('Series Run History entry links to /series/<id>/ with series tag', async () => {
@@ -1040,7 +1287,8 @@ async function startManualHub(flags, watchPort) {
 // The page's scripts in a vm: fetch goes to the hub, any element id exists,
 // and the document's key handlers are kept so the test can press keys.
 // [opts.pad]: the gamepad navigator.getGamepads() gives (a test changes its
-// buttons and axes); [opts.focus]: { focused } that document.hasFocus() reads.
+// buttons and axes); [opts.focus]: { focused } that document.hasFocus() reads;
+// [opts.fetch]: fetches in place of the real fetch.
 function loadPageAgainst(base, opts = {}) {
   const { script } = loadWebAssets();
   const manualScript = fs.readFileSync(path.join(webDir, 'manual.js'), 'utf8');
@@ -1066,7 +1314,7 @@ function loadPageAgainst(base, opts = {}) {
       addEventListener() {},
       ...(opts.open ? { open: opts.open } : {}),
     },
-    fetch: (url, init) => fetch(/^https?:\/\//.test(url) ? url : base + url, init),
+    fetch: (url, init) => (opts.fetch || fetch)(/^https?:\/\//.test(url) ? url : base + url, init),
     URLSearchParams,
     setInterval: () => 0,
     clearInterval: () => {},
@@ -1116,6 +1364,47 @@ test('Manual control: a keydown lights its cap, reaches the daemon as a tap, and
     assert.deepEqual(submits[0].params.commands, [{ press: ['A'], hold_ms: 100, cooldown_ms: 50 }]);
     const lease = hub.daemon.received.find((m) => m.method === 'lease.acquire');
     assert.match(lease.params.owner, /^hub-manual:/);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Manual control: a poll the hub answered before Take Control does not undo it',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    // The hub's answer to the next poll reaches the page only once let go.
+    let holdNext = false;
+    let answered;
+    let letGo;
+    const hubAnswered = new Promise((r) => (answered = r));
+    const held = new Promise((r) => (letGo = r));
+    const page = loadPageAgainst(hub.base, {
+      fetch: async (url, init) => {
+        const hold = holdNext && url.endsWith('/api/manual');
+        if (hold) holdNext = false;
+        const reply = await fetch(url, init);
+        if (hold) {
+          answered();
+          await held;
+        }
+        return reply;
+      },
+    });
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    holdNext = true;
+    const poll = page.sandbox.loadManual();
+    await hubAnswered;
+    await page.sandbox.manualStart('b');
+    letGo();
+    await poll;
+    assert.equal(page.els('manualState').textContent, 'b: driving');
+    assert.equal(page.els('manualSection').classList.contains('hidden'), false);
+    // The next poll's answer is applied again.
+    await fetch(hub.base + '/api/consoles/b/manual/stop',
+      { method: 'POST', headers: { 'X-GamePilot-Control': '1' } });
+    await page.sandbox.loadManual();
+    assert.equal(page.els('manualSection').classList.contains('hidden'), true);
   } finally {
     await hub.stop();
   }

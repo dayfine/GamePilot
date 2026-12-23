@@ -32,12 +32,6 @@ let defaults ?(port = 0) () =
     listen = None;
   }
 
-let backend_of_console (c : Console_config.console) =
-  match c.backend with
-  | Switch { serial; capture } ->
-      Daemon_process.Switch { serial; frames = Daemon_process.Capture capture }
-  | Mgba { port } -> Daemon_process.Mgba { port }
-
 let watch_for_console (o : options) (c : Console_config.console) =
   let watch : Daemon_process.watch =
     {
@@ -74,8 +68,9 @@ let start_for_console (o : options) ?(flags = []) ~checkpoint ~dir
 let on_console ?args (o : options) ~console_id ~kind ~id body =
   let* c = Console_config.resolve ?path:o.config console_id in
   Result.join
-    (Console_hold.with_target ~consoles:[ c ] ?args (backend_of_console c) ~kind
-       ~id:(Console_hold.run_id id)
+    (Console_hold.with_target ~consoles:[ c ] ?args
+       (Console_hold.backend_of_console c)
+       ~kind ~id:(Console_hold.run_id id)
        ~busy:(fun e -> Ok (Console_hold.busy_exit e))
        (body c))
 
@@ -174,6 +169,14 @@ let start_session (o : options) ~root ~key c flags =
       Error
         (Printf.sprintf "session %s did not start a daemon within %.0f s: %s" id
            session_start_s log)
+
+let session_port (o : options) ~console_id =
+  let* c = Console_config.resolve ?path:o.config console_id in
+  let* key = Claim.key_of_console c.id in
+  match Claim.read ~root:(Claim.default_root ()) key with
+  | Claim.Held { holder = { kind = R.Session; daemon = Some d; _ }; _ } ->
+      Ok (Some d.port)
+  | Claim.Free | Claim.Held _ | Claim.Held_unread _ -> Ok None
 
 (* [console watch]: the console's session, started detached when none is up
    (docs/design/Console-Watch-Session.md, phase 1); [flags] are the command's

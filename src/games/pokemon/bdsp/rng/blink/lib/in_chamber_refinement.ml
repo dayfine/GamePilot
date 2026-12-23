@@ -63,7 +63,7 @@ let target_only (tcfg : SRT.config) (anchor : ICR.anchor) ~target =
   }
 
 let continuous_plan settings tcfg ~target ~now_ms anchor =
-  match SRT.plan (target_only tcfg anchor ~target) anchor with
+  match SRT.plan (target_only tcfg anchor ~target) (SRT.Chamber_1pk anchor) with
   | Ok (p : SRT.plan)
     when p.hit.advances = target
          && p.open_t_ms >= now_ms +. settings.open_margin_ms ->

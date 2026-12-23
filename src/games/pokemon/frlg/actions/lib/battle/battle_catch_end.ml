@@ -83,6 +83,12 @@ let foe_fainted ~log : CR.event =
   log "FRLG catch: the overworld with no nickname question: the foe fainted";
   CR.Foe_fainted
 
+(* The Safari Zone deals no damage: back in the overworld, the foe fled. *)
+let foe_fled ~log : CR.event =
+  log "FRLG Safari: the overworld with no nickname question: the foe fled";
+  CR.Foe_ended
+
+let no_catch ~log ~fled = if fled then foe_fled ~log else foe_fainted ~log
 let stuck_black = CR.Unexpected "the battle's black screen did not clear"
 
 let other_question =
@@ -95,9 +101,9 @@ type state = Watching
 
 (* After the overworld check (START, about 1.4 s on the Switch), a fresh look
    before B: the question may have come up meanwhile, and B would answer it. *)
-let advance_other ~log t steps ~poll =
+let advance_other ~log ~fled t steps ~poll =
   if poll mod t.presses_per_check <> 0 then WG.Continue
-  else if steps.overworld_shows () then WG.Stop (foe_fainted ~log)
+  else if steps.overworld_shows () then WG.Stop (no_catch ~log ~fled)
   else
     match steps.look () with
     | Other ->
@@ -106,7 +112,7 @@ let advance_other ~log t steps ~poll =
     | Other_yes_no -> WG.Stop other_question
     | Nickname_question | Black -> WG.Immediate_recheck
 
-let watching_node ~log t steps ~balls_thrown =
+let watching_node ~log ~fled t steps ~balls_thrown =
   let caught_log, caught_event = caught_outcome ~balls_thrown in
   let caught_hold =
     WG.Hold_ms { duration_ms = caught_hold_ms; poll_ms = hold_poll_ms }
@@ -124,12 +130,13 @@ let watching_node ~log t steps ~balls_thrown =
   in
   {
     WG.edges;
-    advance = WG.Step (advance_other ~log t steps);
+    advance = WG.Step (advance_other ~log ~fled t steps);
     poll_ms = t.poll_ms;
   }
 
-let watch_graph ~log t steps ~balls_thrown : (state, sight, CR.event) WG.t =
-  let node_val = watching_node ~log t steps ~balls_thrown in
+let watch_graph ~log ~fled t steps ~balls_thrown : (state, sight, CR.event) WG.t
+    =
+  let node_val = watching_node ~log ~fled t steps ~balls_thrown in
   {
     name = "frlg_catch_end";
     probes;
@@ -151,9 +158,9 @@ let watch_steps ~log steps : sight SW.game_steps =
     log;
   }
 
-let finish ~log t steps ~balls_thrown =
-  SW.run (watch_graph ~log t steps ~balls_thrown) (watch_steps ~log steps)
+let finish ~log ?(fled = false) t steps ~balls_thrown =
+  SW.run (watch_graph ~log ~fled t steps ~balls_thrown) (watch_steps ~log steps)
 
-let on_console ~log ~balls_thrown =
+let on_console ~log ?fled ~balls_thrown () =
   Effects.with_probes probes (fun () ->
-      finish ~log default_timing (live_game_steps ()) ~balls_thrown)
+      finish ~log ?fled default_timing (live_game_steps ()) ~balls_thrown)

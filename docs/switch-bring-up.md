@@ -19,7 +19,8 @@ Nothing may hold the serial port afterwards:
 
 ## 2. Find the devices
 
-Find `PORT` (the board's serial device) and `INDEX` (the capture card's index or device path).
+Find `PORT` (the board's serial device) and `INDEX` (the capture card: its index, macOS `avf:` id
+or device path).
 Neither step opens a device.
 
 ### macOS
@@ -31,8 +32,17 @@ With a Computer Control profile:
 
 `switch-devices` reads `PORT` and the card's id from the profile. Without a profile, `PORT` is the
 board's `/dev/cu.usbmodem*` or `/dev/cu.usbserial*` device. The Swift tool is macOS-only
-(AVFoundation) and lists every capture device with its index and id: `INDEX` is the numeric index on
-the matching line.
+(AVFoundation) and lists every capture device with its index and id, in the order OpenCV numbers
+them; a built daemon prints the same list with `daemon/build/gamepilot_daemon --list-captures`.
+Neither opens a card.
+
+On macOS pass the card as `--capture avf:ID` (for example `avf:0x110000534d2109`), not its index:
+two identical cards (two MacroSilicon "USB Video") can swap indices between daemon launches, so
+`--capture 1` may open the other console's card. The id is the card's USB location plus its vendor
+and product ids, so it stays the same while the card stays in the same USB port; `system_profiler
+SPCameraDataType` shows it as "Unique ID". The daemon looks the id up when it opens the card and
+fails, listing the ids present, if the card is not there. The same value goes in `consoles.json`
+(`"capture": "avf:0x110000534d2109"`); `gamepilot setup` suggests it.
 
 ### Linux
 
@@ -105,7 +115,7 @@ FireRed on screen in the GBA app:
 Expect `1920x1080 at 60.00 fps` and `geometry ok: picture 1560x1040 at (180, 5)`, then look at
 `frame.png`. A wrong picture box means fixing `nso_gba_viewport()` before anything else. The box was
 checked against console frames now kept as reader fixtures
-(`src/games/pokemon/frlg/readers/test/images/switch/`): the picture fills it, with black bars left and
+(`src/games/pokemon/frlg/readers/test/images/<theme>/switch/`): the picture fills it, with black bars left and
 right.
 
 A full-screen game (Legends Z-A) has no bars. Its registry descriptor says `viewport = Native`
@@ -113,10 +123,16 @@ A full-screen game (Legends Z-A) has no bars. Its registry descriptor says `view
 passes to every daemon as `--viewport native`. By hand, use `gamepilot bring-up --program ID` or
 the daemon's own `--viewport native`. The check then only asks that the frame is not mostly dark.
 
-`--capture-check` discards initial all-black frames while HDMI locks in. If `frame.png` is still all
-black (`lit nothing`), confirm the Switch is docked, awake and outputting HDMI on a non-black
-screen; on Linux you can also check the card's supported formats with
-`v4l2-ctl -d /dev/videoN --list-formats-ext`.
+`--capture-check` discards all-black frames for up to 5 s after the stream opens (HDMI lock-in, and
+some USB cards send seconds of black after opening in MJPG) and prints how many it skipped, e.g.
+`1920x1080 at 60.00 fps after 42 black frames`. If `frame.png` is still all black (`lit nothing`):
+
+- confirm the Switch is docked, awake and outputting HDMI on a non-black screen;
+- on Linux, list the card's formats with `v4l2-ctl -d /dev/videoN --list-formats-ext`, then ask
+  for another one with `--capture-fourcc`: the daemon asks for `MJPG` by default, while players
+  such as VLC often use `YUYV`. Try `--capture-fourcc YUYV` (expect a lower frame rate at 1080p on
+  USB 2.0) and, if it works, say so in an issue with the card's name and its format list;
+- close any other program that has the card open (VLC, OBS): a second reader may get black frames.
 
 A capture card with no HDMI signal shows its own colour bars (console A's: eight equal bands,
 white, yellow, cyan, green, magenta, red, blue, black), which are not dark. `gamepilot bring-up`

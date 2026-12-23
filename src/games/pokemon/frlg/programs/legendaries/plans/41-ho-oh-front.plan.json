@@ -1,0 +1,39 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "41-ho-oh-front",
+    "title": "From Navel Rock's harbor up the Summit Path to one tile south of Ho-Oh's step, saved",
+    "start": {
+      "map": "NavelRock_Harbor",
+      "tiles": [
+        [8, 5]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "to_ho_oh_step",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "NavelRock_Summit",
+            "tiles": [
+              [9, 13]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "North out of the harbor (warp (8, 2)) across NavelRock_Exterior into NavelRock_1F, down to B1F and the Fork, up the west stairs (3, 1) through NavelRock_SummitPath_2F to 5F onto NavelRock_Summit, to (9, 13) facing north: one tile south of Ho-Oh's coord event (9, 12), which starts the encounter when stepped on (NavelRock_Summit_EventScript_HoOh)."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "No wild Pokemon or trainers on the way. The runner saves after it passes, at NavelRock_Summit (9, 13) facing north, 42-ho-oh's start; the walk must not step onto (9, 12)."
+  }
+}

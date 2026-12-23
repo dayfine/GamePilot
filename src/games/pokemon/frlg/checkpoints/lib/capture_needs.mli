@@ -18,7 +18,7 @@ val balls :
   int
 (** The capture's ball budget: [balls] as given (in the plan or [--options]),
     else the 99% catch-probability budget ({!Frlg_actions.Catch_ball_budget}),
-    else the plan's [max_balls] (an unknown species or an [Uncaught] target). *)
+    else 5 (an unknown species or an [Uncaught] target). *)
 
 val spore_lead : ?shiny:bool -> string -> Json_field.obj -> Need.t option
 (** The lead's Spore, move 1, for a shiny [wild_rng] that may run on the Switch

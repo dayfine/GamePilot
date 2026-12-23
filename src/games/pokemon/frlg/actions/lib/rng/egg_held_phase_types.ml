@@ -32,7 +32,7 @@ type game_steps = {
   log : string -> unit;
 }
 
-type commit = Save | Log_only
+type commit = Save | Save_and_check | Log_only
 type iv_read = { base : Frlg_rng.Base_stats.stats; max_candies : int }
 
 type target = {
@@ -52,6 +52,7 @@ type state = {
   times_not_held : int;
   failed_searches : int;
   previously_hit_held_frame : bool;
+  resumed_hit : bool;
   hist : EH.t;
   last_seed : int option;
   last_advance : int option;
@@ -67,6 +68,7 @@ let start ?(max_resets = 0) ?hist c =
     times_not_held = 0;
     failed_searches = 0;
     previously_hit_held_frame = false;
+    resumed_hit = false;
     hist = Option.value hist ~default:(EH.make c);
   }
 
@@ -83,10 +85,17 @@ type seed_check =
   | Seed_unknown of string
   | Pond_shiny
 
-type check = Locked_in | Not_locked | Missed_after_log | Shiny_egg | Ivs_read
+type saved_held = { frame : H.state; verified : bool }
+
+type check =
+  | Locked_in of saved_held
+  | Not_locked
+  | Missed_after_log
+  | Shiny_egg
+  | Ivs_read
 
 type end_ =
-  | Committed
+  | Committed of saved_held
   | Commit_logged
   | Out_of_resets
   | Shiny_at_pond

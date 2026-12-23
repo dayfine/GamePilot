@@ -1,4 +1,6 @@
 ---
+trigger: model_decision
+description: Read before writing or reviewing OCaml, C++, plans or docs for a PR: the user's review rules, one entry each.
 harness: project
 ---
 
@@ -1016,7 +1018,7 @@ reads each hit.
 - **A1 Programs use only our effect set**: `grep -rnE --include='*.ml' '\b(Unix|Thread|Domain|Eio|Lwt|In_channel|Out_channel)\.' src/games/*/programs src/games/*/actions`.
 - **A2 Port the C++ transparently** (each ported module names its source file): `grep -rLE --exclude-dir=_build '\.(cpp|h|c|\{h,cpp\})\b|Pokemon[A-Z]+_[A-Za-z0-9_]+|Programs/|Not in the fork|GamePilot.s own' $(grep -rlE --exclude-dir=_build 'fork|upstream|C\+\+' --include='*.mli' src)`; see also R9.
 - **A3 Every checkpoint goes through the checkpoint runner**: judgment; `grep -rnE --include='*.ml' 'Effects\.submit' src/bin src/games/*/programs` for programs driving the game outside the runner.
-- **A4 Submodules are read-only; maps are read, never copied**: `git -C third_party/<sub> status --short` is empty for each submodule, and `git ls-files src | grep -iE 'maps?/.*\.(json|txt)$'` lists no copied map.
+- **A4 Submodules are read-only; maps are read, never copied**: `git -C third_party/<sub> status --short` is empty for each submodule, and `git ls-files src | grep -iE 'maps?/.*\.(json|txt)$'` lists no copied map (the shared FRLG Center floors, `frlg/overworld/lib/pokemon_center_*.json`, are the exception).
 - **A5 Machine-specific paths come from environment variables**: `git grep -nE '/Users/|(^|[^$a-z_])/home/[a-z]|[A-Z]:\\\\' -- src docs dev run protocol daemon | grep -v /home/example/` (the protocol goldens' `/home/example` is an example).
 - **A6 The FireRed ROM, its path and its hash never enter this repo**: `git grep -niE '\.gba\b|sha1.*[0-9a-f]{40}' -- . ':!third_party'`.
 - **A7 Swappable parts sit behind one boundary each**: judgment; read new I/O backends, probes,

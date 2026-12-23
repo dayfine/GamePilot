@@ -35,22 +35,22 @@ let walk_plan () =
       (Frlg_checkpoints.Plan_file.load "04-grind-farfetchd.plan.json")
   in
   let first = List.hd p.checkpoint.events in
-  {
-    p with
-    checkpoint = { p.checkpoint with events = [ first ] };
-    postconditions =
-      Option.map
-        (fun (promised : Pokemon_engine.Postconditions.t) ->
-          {
-            promised with
-            party = None;
-            money = None;
-            items = [];
-            knows = [];
-            levels = [];
-          })
-        p.postconditions;
-  }
+  let postconditions =
+    Option.map
+      (fun (promised : Pokemon_engine.Postconditions.t) ->
+        {
+          promised with
+          party = None;
+          money = None;
+          items = [];
+          knows = [];
+          levels = [];
+        })
+      p.postconditions
+  in
+  Pokemon_engine.Plan.update
+    ~checkpoint:{ p.checkpoint with events = [ first ] }
+    ~postconditions p
 
 let fled line = String.starts_with ~prefix:"Wild battle: fled" line
 
@@ -69,6 +69,7 @@ let replayed_walk () =
       default_frame_model = Frlg_actions.Wild_rng_plan.default_frame_model;
       rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
       console_id = None;
+      open_stage = Fun.const (Error "no living dex");
       log = (fun line -> lines := line :: !lines);
     }
   in

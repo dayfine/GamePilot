@@ -30,8 +30,8 @@ let run_wild_rng t ?persistence ~max_rare_candies (plan : Wild_rng_plan.t) () =
   in
   let game_steps =
     Wild_rng_steps.live_calibrated_game_steps ~log
-      ~reset_mode:t.config.rng_reset_mode ?persistence ~max_rare_candies plan
-      target
+      ~reset_mode:t.config.rng_reset_mode ?persistence ~max_rare_candies
+      ~open_stage:t.config.open_stage plan target
   in
   let r =
     Wild_rng.run game_steps plan.capture ~party:(Party_roster.size !(t.party))
@@ -86,18 +86,22 @@ let apply_switch_calibration t ~frame_model ~apply ~press_sequence ?location
       console_calibration ~apply ~press_sequence ?location plan console_id
   | _ -> Ok (plan, None)
 
-let load_wild_rng_fallback options =
+let load_wild_rng_fallback ?console_id options =
   match (Run_options.int options "tid", Run_options.int options "sid") with
   | Some _, Some _ -> Ok Wild_rng_plan.no_trainer_ids
   | _ ->
-      Wild_rng_plan.load_trainer_ids ()
+      Wild_rng_plan.load_trainer_ids ?console_id
+        ~game:(Wild_rng_plan.version_of_options options)
+        ()
       |> Result.map_error (Failure.cause ~repeats:true "bad_args")
 
 let ( let* ) = Result.bind
 
 let shiny_wild_rng t options args =
   let default_frame_model = t.config.default_frame_model in
-  let* fallback = load_wild_rng_fallback options in
+  let* fallback =
+    load_wild_rng_fallback ?console_id:t.config.console_id options
+  in
   let* plan =
     Wild_rng_plan.decode ~options ~fallback ~default_frame_model args
   in
@@ -110,7 +114,7 @@ let shiny_wild_rng t options args =
       ~apply:Wild_rng_plan.apply_calibration
       ~press_sequence:
         (Frlg_rng.Press_sequence.wild
-           ~super_rod:(plan.encounter_method = Super_rod))
+           ~fishing:(Wild_rng_plan.is_fishing plan.encounter_method))
       ~location:plan.location plan
   in
   Menu_input.run (run_wild_rng t ?persistence ~max_rare_candies plan)
@@ -124,6 +128,8 @@ let wild_rng t (_ : Pokemon_engine.Plan.event) args =
 
 let run_gift_rng t ?persistence (plan : Gift_rng.plan) () =
   let log = t.config.log in
+  if plan.dialog = Gift_dialog.Prize_counter then
+    Game_corner.check_prize_coins ~log plan.prize_row;
   let target =
     match Gift_rng.target plan with
     | Ok target -> target
@@ -151,7 +157,9 @@ let gift_rng t (_ : Pokemon_engine.Plan.event) args =
     Menu_input.run (Non_shiny_rng.run_gift t ~species ~dialog ~prize_row)
   else
     let default_frame_model = t.config.default_frame_model in
-    let* fallback = load_wild_rng_fallback options in
+    let* fallback =
+      load_wild_rng_fallback ?console_id:t.config.console_id options
+    in
     let* plan = Gift_rng.decode ~options ~fallback ~default_frame_model args in
     let* plan, persistence =
       apply_switch_calibration t ~frame_model:plan.frame_model
@@ -211,11 +219,16 @@ let static_rng t (_ : Pokemon_engine.Plan.event) args =
   let ( let* ) = Result.bind in
   let options = t.config.program_options in
   let default_frame_model = t.config.default_frame_model in
-  let* fallback = load_wild_rng_fallback options in
+  let* fallback =
+    load_wild_rng_fallback ?console_id:t.config.console_id options
+  in
   let* plan = Static_rng.decode ~options ~fallback ~default_frame_model args in
   let* roamer =
     if Static_encounter_presses.roaming plan.trigger then
-      Result.map Option.some (Roamer_search.config ~options args)
+      Result.map Option.some
+        (Roamer_search.config
+           ~fly:(Checkpoint_walks.checkpoint_fly_game_steps t)
+           ~options args)
     else Ok None
   in
   let* plan, persistence =
@@ -226,16 +239,11 @@ let static_rng t (_ : Pokemon_engine.Plan.event) args =
   in
   Menu_input.run (run_static_rng t ?persistence ?roamer plan)
 
-let no_fly_slot =
-  Failure.cause ~repeats:true "fly_slot_unset"
-    "the roamer's search flies to Pallet Town: pass --options fly_slot=N"
-
 let roamer_catch t (_ : Pokemon_engine.Plan.event) args =
   let options = t.config.program_options in
   let* plan = Roamer_catch_plan.decode ~options args in
   let* fly_slot =
-    Option.to_result ~none:no_fly_slot
-      (Run_options.int options Fly_args.option_key)
+    Fly_args.run_slot (Checkpoint_walks.checkpoint_fly_game_steps t) options
   in
   let species = Capture_plan.target_name plan.capture.target in
   let steps =
@@ -255,7 +263,11 @@ let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
     | Error e -> Menu_input.fail "egg_rng_no_target" e
   in
   let history =
-    Option.map (fun p -> Egg_history_persistence.make p target.egg) persistence
+    Option.map
+      (fun p ->
+        Egg_history_persistence.make p ~compatibility:plan.compatibility
+          target.egg)
+      persistence
   in
   let steps =
     Egg_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode ?history
@@ -272,7 +284,9 @@ let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
 let egg_rng t (_ : Pokemon_engine.Plan.event) args =
   let options = t.config.program_options in
   let default_frame_model = t.config.default_frame_model in
-  let* fallback = load_wild_rng_fallback options in
+  let* fallback =
+    load_wild_rng_fallback ?console_id:t.config.console_id options
+  in
   let* plan =
     Egg_rng_plan.decode ~options ~fallback ~default_frame_model args
   in
@@ -280,4 +294,5 @@ let egg_rng t (_ : Pokemon_engine.Plan.event) args =
     apply_switch_calibration t ~frame_model:plan.frame_model
       ~apply:Egg_rng_plan.apply_calibration ~press_sequence:Static_talk plan
   in
+  let plan = Egg_held_handoff.aim ~log:t.config.log ~options persistence plan in
   Menu_input.run (run_egg_rng t ?persistence plan)

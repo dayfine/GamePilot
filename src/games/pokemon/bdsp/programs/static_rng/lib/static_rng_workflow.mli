@@ -1,21 +1,11 @@
 (** Location-aware state machine for BDSP static legendary RNG manipulation.
 
-    Driven by {!Bdsp_rng.Static_targets.entry_mode} on the selected target:
-    - {!Bdsp_rng.Static_targets.Ramanas_slate_chamber} (Kyogre, Groudon,
-      Rayquaza, Ho-Oh, Lugia, Mewtwo, Regis, Birds, Beasts, Latis): recovers the
-      128-bit [Xorshift128] seed from [0PK] player blinks at the empty pedestal,
-      pre-checks for a nearby shiny advance, inserts the slate to warp into the
-      Mystery Space, re-identifies under [1PK], and fires the timed confirm.
-    - {!Bdsp_rng.Static_targets.Standing_at_encounter} (Dialga, Palkia, Uxie,
-      Azelf, Giratina, Heatran, Regigigas, Darkrai, Arceus, Rotom): recovers the
-      128-bit seed in place and feeds the anchored clock straight into
-      {!game_steps.trigger_encounter}, skipping slate insertion and chamber
-      re-identification.
-
-    Adding a new static location only requires adding its descriptor to
-    {!Bdsp_rng.Static_targets.all} (and, if it has a new entry sequence, adding
-    an {!Bdsp_rng.Static_targets.entry_mode} variant). Every game interaction is
-    injected through {!game_steps} for deterministic scripted testing. *)
+    Driven by {!Bdsp_rng.Static_targets.entry_mode}: [Ramanas_slate_chamber]
+    seeds [0PK] at the empty pedestal, inserts the slate, re-identifies [1PK] in
+    the chamber, and triggers; [Standing_at_encounter] seeds [0PK] at the
+    target's quiet spot, runs any doorway [0PK] or walk-in [1PK]
+    re-identification, and triggers with the target's timeline settings. All
+    game I/O is injected through {!game_steps}. *)
 
 (** Final result of a Workflow A static RNG hunt. *)
 type outcome =
@@ -90,6 +80,14 @@ type game_steps = {
       (** Dismisses the Bike dialog, inserts the slate at the pedestal, enters
           the Mystery Space, walks up to the legendary, turns South, and opens
           the Bike dialog. *)
+  walk_in : unit -> (unit, string) result;
+      (** Walks from the quiet spot into the encounter room or doorway. *)
+  reidentify_quiet_0pk :
+    base_state:Bdsp_rng.Xorshift128.state ->
+    npcs:int ->
+    (Bdsp_blink_rng.Static_rng_trigger.quiet_anchor, string) result;
+      (** Re-identifies a [0PK] anchor with [npcs] periodic people (including
+          the player), e.g. [npcs = 17] at Heatran's doorway. *)
   reidentify_in_chamber :
     base_state:Bdsp_rng.Xorshift128.state ->
     (Bdsp_blink_rng.In_chamber_reidentifier.anchor, string) result;
@@ -102,12 +100,11 @@ type game_steps = {
       unit ->
       unit) ->
     Bdsp_blink_rng.Static_rng_trigger.config ->
-    Bdsp_blink_rng.In_chamber_reidentifier.anchor ->
+    Bdsp_blink_rng.Static_rng_trigger.anchor ->
     (Bdsp_blink_rng.Static_rng_trigger.outcome, string) result;
-      (** Plans the next matching shiny advance, optionally re-anchors when far
-          away, dismisses the freeze dialog, faces North, and fires the timed
-          confirm press, reporting wait/re-anchor/trigger phases via [on_phase].
-      *)
+      (** Plans the next matching shiny advance, waits (running a final [1PK]
+          re-anchor or quiet-spot walk-in as needed), and fires the timed
+          confirm press, reporting phase updates via [on_phase]. *)
   detect_shiny : unit -> Bdsp_readers.Shiny_encounter_reader.reading;
       (** Watches the battle opening and classifies wild shininess. *)
   soft_reset_to_pedestal : unit -> (unit, string) result;

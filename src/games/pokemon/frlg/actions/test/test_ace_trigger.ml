@@ -1,5 +1,6 @@
 (* Ace_trigger on a fake box screen: 14 boxes of 30 slots, the hand on the
-   title or a slot, SELECT's quick hand, a held Pokémon, shifts as pokefirered
+   title or a slot, a box's grid read (noted [grid]) only with the hand on its
+   title, SELECT's quick hand, a held Pokémon, shifts as pokefirered
    does them (A on a slot while holding swaps; on an empty one places), and
    the second shift with 0x0351 running the code. *)
 
@@ -60,6 +61,13 @@ let steps f : T.game_steps =
         let t = f.titles.(f.box) in
         if f.alive && List.mem t cs then Some t else None);
     slot_empty = (fun () -> Some (here f = None));
+    read_grid =
+      (fun () ->
+        match f.at with
+        | Title ->
+            note f "grid";
+            Some (Array.to_list (Array.map Option.is_some f.boxes.(f.box)))
+        | Slot _ | Button _ -> None);
     ace_at_hand = (fun () -> here f = Some ace);
     hand_quick =
       (fun () ->
@@ -120,9 +128,9 @@ let cases =
        shifts 2, box3 0x0351 magikarp, quick false";
     case "the partner fetched from Box 1 slot 1, the screen opened on Box 1"
       (fun () -> make ~box:0 ())
-      "ok: open Up Right Right Down Left Up Left Left Down Left Left Select A \
-       Up Right Right Down Left A Up Down Left Left A Right A A Left A Select \
-       Up close; shifts 2, box3 0x0351 magikarp, quick false";
+      "ok: open Up Right Right Down Left Up Left Left grid Down Left Left \
+       Select A Up Right Right Down Left A Up Down Left Left A Right A A Left \
+       A Select Up close; shifts 2, box3 0x0351 magikarp, quick false";
     case
       ~trigger:{ trigger with partner_box = 5; partner_slot = Some 9 }
       "the partner fetched from Box 5 slot 9: two scrolls right, down a row"
@@ -132,32 +140,26 @@ let cases =
        Left A Select Up close; shifts 2, box3 0x0351 magikarp, quick false";
     case "Box 1 slot 1 empty: the partner is the first Pokémon, in slot 2"
       (fun () -> make ~box:0 ~partner_at:(Some (1, 2)) ())
-      "ok: open Up Right Right Down Left Up Left Left Down Left Left Right \
-       Left Select Right A Up Right Right Down Left A Up Down Left Left A \
-       Right A A Left A Select Up close; shifts 2, box3 0x0351 magikarp, quick \
-       false";
-    case "Box 1 empty but slot 30: read slot by slot to the last"
-      (fun () -> make ~partner_at:(Some (1, 30)) ())
-      "ok: open Up Down Left Up Left Left Down Left Left Right Right Right \
-       Right Right Down Right Right Right Right Right Right Down Right Right \
-       Right Right Right Right Down Right Right Right Right Right Right Down \
-       Right Right Right Right Right Right Start Down Left Left Select Up Up \
-       Up Left A Start Right Right Down Left A Up Down Left Left A Right A A \
+      "ok: open Up Right Right Down Left Up Left Left grid Down Left Left \
+       Select Right A Up Right Right Down Left A Up Down Left Left A Right A A \
        Left A Select Up close; shifts 2, box3 0x0351 magikarp, quick false";
+    case "Box 1 empty but slot 30: one grid read, the hand straight there"
+      (fun () -> make ~partner_at:(Some (1, 30)) ())
+      "ok: open Up Down Left Up Left Left grid Up Up Left Start Down Left Left \
+       Select Up Up Up Left A Start Right Right Down Left A Up Down Left Left \
+       A Right A A Left A Select Up close; shifts 2, box3 0x0351 magikarp, \
+       quick false";
     case
       ~trigger:{ trigger with partner_box = 3 }
       "the partner searched in Box 3: from slot 3, past 0x0351"
       (fun () -> make ~partner_at:(Some (3, 4)) ())
-      "ok: open Up Down Left Up Down Right Left Left Left Select Up Down Right \
-       A Up Down Left A Up Down Left Left A Right A A Left A Select Up close; \
-       shifts 2, box3 0x0351 magikarp, quick false";
+      "ok: open Up Down Left Up grid Down Right Left Left Left Select Up Down \
+       Right A Up Down Left A Up Down Left Left A Right A A Left A Select Up \
+       close; shifts 2, box3 0x0351 magikarp, quick false";
     case "no Pokémon in the partner's box: refused before a SELECT"
       (fun () -> make ~partner_at:(Some (2, 1)) ())
-      "ace_partner_missing: open Up Down Left Up Left Left Down Left Left \
-       Right Right Right Right Right Down Right Right Right Right Right Right \
-       Down Right Right Right Right Right Right Down Right Right Right Right \
-       Right Right Down Right Right Right Right Right Right; shifts 0, box3 \
-       0x0351 -, quick false";
+      "ace_partner_missing: open Up Down Left Up Left Left grid; shifts 0, \
+       box3 0x0351 -, quick false";
     case
       ~trigger:{ trigger with partner_slot = Some 1 }
       "no Pokémon in the partner's given slot: not searched past it"

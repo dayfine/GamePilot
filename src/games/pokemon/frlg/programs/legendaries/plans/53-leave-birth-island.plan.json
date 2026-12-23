@@ -1,0 +1,73 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "53-leave-birth-island",
+    "title": "From Deoxys's spot on Birth Island: back to the harbor, the Seagallop to Vermilion, Deoxys stored, healed, outside the Center",
+    "start": {
+      "map": "BirthIsland_Exterior",
+      "tiles": [
+        [15, 11]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "to_birth_sailor",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "BirthIsland_Harbor",
+            "tiles": [
+              [8, 5]
+            ],
+            "facing": "south"
+          }
+        },
+        "why": "South down the island to its warp (15, 24), into the harbor, facing the sailor at (8, 6)."
+      },
+      {
+        "id": "sail_vermilion",
+        "kind": "game_action",
+        "action": "ferry",
+        "args": {
+          "to": "VermilionCity"
+        },
+        "declared_after": {
+          "map": "VermilionCity",
+          "tiles": [
+            [23, 32]
+          ]
+        },
+        "why": "The Birth Island sailor lists VERMILION, EXIT, as Navel Rock's does: row 0. The ferry lands on Vermilion's pier at (23, 32) (sSeagallopSpawnLocations)."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_center_pc"
+          }
+        },
+        "why": "Into Vermilion's Pokemon Center, below its PC."
+      },
+      {
+        "id": "deoxys",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "vermilion",
+          "species": "deoxys"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where 52-deoxys saves, at BirthIsland_Exterior (15, 11) after the catch. Ends outside Vermilion's Pokemon Center with Deoxys in the PC and the party healed, saved."
+  }
+}

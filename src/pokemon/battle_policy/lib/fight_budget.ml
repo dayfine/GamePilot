@@ -9,17 +9,20 @@ type t = {
   full_heal : int;
 }
 
-let empty =
+let make ?(full_restore = 0) ?(x_special = 0) ?(x_speed = 0) ?(x_accuracy = 0)
+    ?(guard_spec = 0) ?(elixir = 0) ?(hyper_potion = 0) ?(full_heal = 0) () =
   {
-    full_restore = 0;
-    x_special = 0;
-    x_speed = 0;
-    x_accuracy = 0;
-    guard_spec = 0;
-    elixir = 0;
-    hyper_potion = 0;
-    full_heal = 0;
+    full_restore;
+    x_special;
+    x_speed;
+    x_accuracy;
+    guard_spec;
+    elixir;
+    hyper_potion;
+    full_heal;
   }
+
+let empty = make ()
 
 let left b = function
   | "full-restore" -> Some b.full_restore

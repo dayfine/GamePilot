@@ -20,3 +20,6 @@ val view_js : unit -> (string, string) result
 val sequences_js : unit -> (string, string) result
 (** Contents of [src/hub/web/sequences.js]: the Sequences launcher and status
     panel. *)
+
+val queues_js : unit -> (string, string) result
+(** Contents of [src/hub/web/queues.js]: the queue cards among the runs. *)

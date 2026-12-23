@@ -116,10 +116,13 @@ let keep_run_frame stem =
       let path = Filename.concat folder.dir name in
       if saved path then Some path else None
 
-(* The probe ids the [with_probes] calls running on this domain subscribed:
-   an inner call subscribes and unsubscribes only the ones no outer call
-   holds. *)
-let held_ids = Domain.DLS.new_key (fun () -> [])
+(* The probe ids held by enclosing [with_probes] calls on this fiber: scoped
+   by an effect handler so concurrent threads in one domain do not share probe
+   subscriptions. *)
+type _ Effect.t += Held_probes : string list Effect.t
+
+let current_held () =
+  try Effect.perform Held_probes with Effect.Unhandled _ -> []
 
 let first_of_each_id probes =
   List.fold_left
@@ -128,30 +131,28 @@ let first_of_each_id probes =
       else kept @ [ p ])
     [] probes
 
-(* The probes of [probes] no running [with_probes] holds, each id once. *)
-let not_held probes =
-  let held = Domain.DLS.get held_ids in
-  List.filter
-    (fun (p : Wire.probe_spec) -> not (List.mem p.id held))
-    (first_of_each_id probes)
+let handle_held (held : string list) (type a) (eff : a Effect.t) :
+    ((a, _) Effect.Deep.continuation -> _) option =
+  match eff with
+  | Held_probes -> Some (fun k -> Effect.Deep.continue k held)
+  | _ -> None
+
+let with_held_probes held f =
+  let effc (type a) (eff : a Effect.t) = handle_held held eff in
+  Effect.Deep.try_with f () { effc }
 
 let with_probes probes f =
-  let fresh = not_held probes in
+  let outer = current_held () in
+  let is_fresh (p : Wire.probe_spec) = not (List.mem p.id outer) in
+  let fresh = List.filter is_fresh (first_of_each_id probes) in
   let ids = List.map (fun (p : Wire.probe_spec) -> p.id) fresh in
-  let outer = Domain.DLS.get held_ids in
   if ids <> [] then ignore (subscribe fresh : string list);
-  Domain.DLS.set held_ids (ids @ outer);
-  let release () =
-    Domain.DLS.set held_ids outer;
-    if ids <> [] then ignore (unsubscribe ids : string list)
-  in
-  match f () with
+  let release () = if ids <> [] then ignore (unsubscribe ids : string list) in
+  match with_held_probes (ids @ outer) f with
   | result ->
       release ();
       result
-  | exception (Disconnected _ as e) ->
-      Domain.DLS.set held_ids outer;
-      raise e
+  | exception (Disconnected _ as e) -> raise e
   | exception e ->
       release ();
       raise e
@@ -194,3 +195,52 @@ let within_time ~limit_ms f =
       exnc = (function Past_time_limit -> None | e -> raise e);
       effc;
     }
+
+(* [stop_when]'s first reason, kept once a frame gave it. *)
+type stop_watch = {
+  reason : measurements -> string option;
+  mutable stopped : string option;
+}
+
+let seen watch m =
+  if Option.is_none watch.stopped then watch.stopped <- watch.reason m;
+  Option.is_some watch.stopped
+
+(* The reason so far, the latest frame looked at too. *)
+let stop_reason watch =
+  if Option.is_none watch.stopped then
+    watch.stopped <- Option.bind (read ()) watch.reason;
+  watch.stopped
+
+(* [wait]'s answer to the program, or the stop once a frame gave a reason. *)
+let answer_or_stop watch wait k =
+  let answer = match wait () with v -> Ok v | exception e -> Error e in
+  match (watch.stopped, answer) with
+  | Some why, _ -> Effect.Deep.discontinue k (Stop_requested why)
+  | None, Ok v -> Effect.Deep.continue k v
+  | None, Error e -> Effect.Deep.discontinue k e
+
+let sends_or_waits : type a. a Effect.t -> bool = function
+  | Queue _ -> true
+  | eff -> waits_on_game eff
+
+(* Only the waits that watch frames already are asked again, with the reason
+   beside their own test: a batch goes out as the program sent it. *)
+let watched_wait : type a. stop_watch -> a Effect.t -> (unit -> a) option =
+ fun watch -> function
+  | Await (pred, timeout_ms) ->
+      Some (fun () -> await ~timeout_ms (fun m -> seen watch m || pred m))
+  | Race (commands, stop) ->
+      Some (fun () -> race commands ~stop:(fun m -> seen watch m || stop m))
+  | _ -> None
+
+let stop_when reason f =
+  let watch = { reason; stopped = None } in
+  let effc : type b. b Effect.t -> ((b, _) Effect.Deep.continuation -> _) option
+      =
+   fun eff ->
+    match if sends_or_waits eff then stop_reason watch else None with
+    | Some why -> Some (fun k -> Effect.Deep.discontinue k (Stop_requested why))
+    | None -> Option.map (answer_or_stop watch) (watched_wait watch eff)
+  in
+  Effect.Deep.try_with f () { effc }

@@ -190,26 +190,45 @@ let player_fainted () =
   | Holds _ -> false
   | Timeout -> true
 
-(* After the throw: the nickname question ("Give a nickname ...?", its Yes/No
-   arrow) or the overworld is a catch, the action menu is a break-free, and the
-   foe's HP box over the battle's text without the player's is the player's
-   Pokemon fainted; every fourth look with none of them checks the overworld,
-   then presses B through the messages, as the fork's wait for the throw
-   does. *)
+(* The nickname prompt ("Give a nickname to the captured ...?"): either the
+   dialog yes/no arrow or the battle yes/no box with the foe's HP box gone (not
+   "Use next POKéMON?", where the foe's box still shows). *)
+let nickname_prompt m =
+  Option.is_some (Dialog.yes_no_arrow m)
+  || (Battle_yes_no.yes_no_box m && not (Battle_screen.foe_box m))
+
+let poll_throw m : Capture.throw_end option =
+  if nickname_prompt m then Some Caught
+  else if Battle_screen.battle_menu m then Some Broke_free
+  else if player_down m && player_fainted () then Some Player_fainted
+  else None
+
+(* After the throw: the nickname question is a catch, the action menu is a
+   break-free, and the foe's HP box over the battle's text without the player's
+   is the player's Pokemon fainted; every fourth look with none of them checks
+   the overworld (Whirlwind/Roar/Teleport ends the battle without a nickname
+   prompt -> Fled), re-checks the screen so B never skips a nickname prompt
+   that appeared during the Start-menu check, and then presses B through the
+   messages. *)
+let read_throw () = Option.bind (Effects.read ()) poll_throw
+
 let rec wait_for_throw ~deadline polls : Capture.throw_end =
   if Effects.now () >= deadline then Throw_failed
   else
-    match Effects.read () with
-    | Some m when Option.is_some (Dialog.yes_no_arrow m) -> Caught
-    | Some m when Battle_screen.battle_menu m -> Broke_free
-    | Some m when player_down m && player_fainted () -> Player_fainted
-    | _ when polls mod presses_per_check <> 0 ->
+    match read_throw () with
+    | Some res -> res
+    | None when polls mod presses_per_check <> 0 ->
         Switch.Switch_presses.wait throw_poll_ms;
         wait_for_throw ~deadline (polls + 1)
-    | _ when Pacing_steps.overworld_shows () -> Caught
-    | _ ->
-        press_b ();
-        wait_for_throw ~deadline (polls + 1)
+    | None when Pacing_steps.overworld_shows () -> Fled
+    | None -> advance_throw ~deadline polls
+
+and advance_throw ~deadline polls =
+  match read_throw () with
+  | Some res -> res
+  | None ->
+      press_b ();
+      wait_for_throw ~deadline (polls + 1)
 
 let throw_ball ~log ball () : Capture.throw_end =
   if not (ball_chosen ~log ball ()) then No_balls

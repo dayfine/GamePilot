@@ -1,9 +1,10 @@
 (* The egg RNG's pickup phase over fake game steps: the seed bump and the
    wrong seed's reset, the pond seed ID's retry, shiny and empty searches,
    the wild history, and the hatched egg's search into the pickup history
-   until its newest hit is the target. *)
+   until an egg records a hit on the target. *)
 
 open OUnit2
+open Matchers
 open Frlg_actions
 module P = Egg_pickup_phase
 module H = Frlg_rng.Rng_calibration_history
@@ -23,6 +24,7 @@ let target : P.target =
     held_advance = 1000;
     seed = pickup_seed;
     advance = pickup_advance;
+    shiny_advances = [ pickup_advance ];
     seed_values = [ 0x1111; pickup_seed; 0x2222 ];
     seed_position = 1;
     rare_candies = 0;
@@ -54,7 +56,8 @@ let obs : MS.observation =
 
 (* [seeds]: what each seed ID gives (the last repeats); [deltas]: the pickup
    advance each egg search finds past the target (the last repeats; none:
-   no match); [calibs] and [windows] collect each reset's calibrations and
+   no match), on the held advance [held_delta] off the target (no match in a
+   held window that leaves it out); [calibs] and [windows] collect each reset's calibrations and
    each search's windows. *)
 let fake ?(egg = Some 3) ?(hatches = true)
     ?(hatched = Egg_held_phase.Hatched obs) ?(deltas = []) ?(held_delta = 0)
@@ -96,6 +99,7 @@ let fake ?(egg = Some 3) ?(hatches = true)
          windows := (held, pickup, o.level) :: !windows;
          match deltas with
          | [] -> []
+         | _ when abs held_delta > held.radius -> []
          | l -> [ pair ~held_delta held pickup (nth l (!searches - 1)) ]);
      indistinguishable = (fun _ -> true);
      show_counters = (fun items -> shown := items :: !shown);
@@ -103,7 +107,8 @@ let fake ?(egg = Some 3) ?(hatches = true)
    }
     : P.game_steps)
 
-let run ?(max_attempts = 5) g = P.run g target c0 ~max_attempts
+let run ?(max_attempts = 5) ?held_unverified ?(t = target) g =
+  P.run ?held_unverified g t c0 ~max_attempts
 
 let ok_state name = function
   | Ok (_, state) -> state
@@ -151,9 +156,9 @@ let hit_tests =
     ( "held window: the saved frame's advance" >:: fun _ ->
       let held, _, _ = hit_window () in
       int 1000 held.target_advance );
-    ( "held window: held_search_radius" >:: fun _ ->
+    ( "held window: the saved frame exactly first" >:: fun _ ->
       let held, _, _ = hit_window () in
-      int P.held_search_radius held.radius );
+      int 0 held.radius );
     ( "pickup window: the target seed" >:: fun _ ->
       let _, pickup, _ = hit_window () in
       assert_equal [ pickup_seed ] pickup.seeds );
@@ -208,6 +213,28 @@ let miss_then_hit_tests =
     ("no decided hit: radius 128" >:: fun _ -> int 128 (fst (two_radii ())));
     ( "one decided hit halves the radius" >:: fun _ ->
       int 64 (snd (two_radii ())) );
+  ]
+
+(* An aim between shiny advances one before it and two after: a plain egg
+   lands [deltas] past the aim, try by try. *)
+let between = [ pickup_advance - 1; pickup_advance + 2 ]
+
+let pair_run ~max_attempts deltas =
+  let t = { target with shiny_advances = between } in
+  let g = fake ~deltas ~seeds:[ found pickup_seed ] (ref []) in
+  match run ~max_attempts ~t g with
+  | Ok (end_, state) -> (end_, state.attempts)
+  | Error e -> assert_failure e
+
+let pair_tests =
+  [
+    ( "a plain egg on an aim that is not shiny is a miss" >:: fun _ ->
+      check "tries on" (pair_run ~max_attempts:3 [ 0 ] = (P.Out_of_attempts, 3))
+    );
+    ( "a plain egg on the shiny advance past the aim ends the run" >:: fun _ ->
+      check "ends" (pair_run ~max_attempts:3 [ 0; 2 ] = (P.Hit_not_shiny, 2)) );
+    ( "a plain egg on the shiny advance before it ends the run" >:: fun _ ->
+      check "ends" (pair_run ~max_attempts:3 [ -1 ] = (P.Hit_not_shiny, 1)) );
   ]
 
 (* A saved pickup side: its decided hit times the first reset and halves the
@@ -289,6 +316,54 @@ let one_attempt_log ~held_delta =
   (r, !lines)
 
 let held_missed = lazy (one_attempt_log ~held_delta:(-6))
+
+(* The held windows one egg's search used, its pair [held_delta] off. *)
+let held_radii ~held_delta =
+  let windows = ref [] in
+  let g =
+    fake ~windows ~held_delta ~deltas:[ 25 ]
+      ~seeds:[ found pickup_seed ]
+      (ref [])
+  in
+  ignore (run ~max_attempts:1 g);
+  List.rev_map
+    (fun ((h : Frlg_rng.Egg_miss_search.window), _, _) -> h.radius)
+    !windows
+
+let held_window_tests =
+  let show l = String.concat " " (List.map string_of_int l) in
+  [
+    ( "a pair on the saved frame: no wider held search" >:: fun _ ->
+      assert_equal ~printer:show [ 0 ] (held_radii ~held_delta:0) );
+    ( "none on it: held_search_radius next" >:: fun _ ->
+      assert_equal ~printer:show
+        [ 0; P.held_search_radius ]
+        (held_radii ~held_delta:(-6)) );
+  ]
+
+(* A pickup history of five decided hits: the radius stops at
+   min_pickup_radius, not the fork's 4. *)
+let floored_radius () =
+  let windows = ref [] in
+  let entry = (c0, H.{ seed = pickup_seed; advance = pickup_advance }) in
+  let hist : Frlg_rng.Egg_calibration_histories.t =
+    {
+      (Frlg_rng.Egg_calibration_histories.make c0) with
+      pickup = { entries = List.init P.max_history (fun _ -> entry) };
+    }
+  in
+  let g = fake ~windows ~deltas:[ 0 ] ~seeds:[ found pickup_seed ] (ref []) in
+  ignore (P.run ~hist g target c0 ~max_attempts:1);
+  match !windows with
+  | (_, pickup, _) :: _ -> pickup.radius
+  | [] -> assert_failure "one search"
+
+let radius_floor_tests =
+  [
+    ( "five hits: the pickup radius floored" >:: fun _ ->
+      int P.min_pickup_radius (floored_radius ()) );
+  ]
+
 let logged sub lines = List.exists (contains sub) lines
 
 let log_tests =
@@ -367,6 +442,98 @@ let end_tests =
     );
   ]
 
+(* Eggs from a save [held_delta] off the frame 02 aimed at, their pickups
+   [deltas] off. *)
+let off_save ?t ?(held_delta = -6) ?(deltas = [ 9 ]) ?(max_attempts = 8)
+    ~held_unverified () =
+  match
+    run ?t ~max_attempts ~held_unverified
+      (fake ~held_delta ~deltas ~seeds:target_seeds (ref []))
+  with
+  | Ok (end_, state) -> (end_, state.attempts)
+  | Error e -> assert_failure e
+
+type frame = H.state = { seed : int; advance : int } [@@deriving show]
+
+type end_ = P.end_ =
+  | Hatched_shiny
+  | Hit_not_shiny
+  | Out_of_attempts
+  | Shiny_at_pond
+  | Egg_missing
+  | Not_hatched
+  | Held_missed of frame
+[@@deriving show]
+
+(* How the run ended, after how many attempts. *)
+let ends name want got =
+  name >:: fun _ ->
+  assert_that (got ()) (equal_to ~printer:[%show: end_ * int] want)
+
+let missed = Held_missed { seed = held_seed; advance = 994 }
+
+(* A pair's two shiny advances, the aim between them not shiny. *)
+let unverified_pair_tests =
+  let t = { target with shiny_advances = between } in
+  [
+    ends "not verified, a pair's later advance off the held frame is no hit"
+      (missed, 3)
+      (off_save ~t ~deltas:[ 2 ] ~held_unverified:true);
+    ends "not verified, a pair's earlier advance off the held frame is no hit"
+      (missed, 3)
+      (off_save ~t ~deltas:[ -1 ] ~held_unverified:true);
+    ends "not verified, a pair's later advance on the held frame is a hit"
+      (Hit_not_shiny, 1)
+      (off_save ~t ~held_delta:0 ~deltas:[ 2 ] ~held_unverified:true);
+    ends "not verified, a pair's earlier advance on the held frame is a hit"
+      (Hit_not_shiny, 1)
+      (off_save ~t ~held_delta:0 ~deltas:[ -1 ] ~held_unverified:true);
+  ]
+
+(* The first egg records the target pickup off the held frame; the second fits
+   the held frame on two pickups it cannot tell apart, so records none. *)
+let off_save_then_unsettled () =
+  let calls = ref [] in
+  let g = fake ~seeds:target_seeds calls in
+  let resets () = List.length (List.filter (( = ) "collect") !calls) in
+  let egg_search ~held ~(pickup : Frlg_rng.Egg_miss_search.window) _ =
+    if resets () > 1 then [ pair held pickup 10; pair held pickup 40 ]
+    else if held.Frlg_rng.Egg_miss_search.radius < 6 then []
+    else [ pair ~held_delta:(-6) held pickup 0 ]
+  in
+  let g = { g with egg_search; indistinguishable = (fun _ -> false) } in
+  match run ~max_attempts:2 ~held_unverified:true g with
+  | Ok (end_, state) -> (end_, state.attempts)
+  | Error e -> assert_failure e
+
+let unverified_save_tests =
+  [
+    ends "not verified, an egg that records none is not the last one's hit"
+      (Out_of_attempts, 2) off_save_then_unsettled;
+    ends "not verified, every egg 6 early: ends at the third" (missed, 3)
+      (off_save ~held_unverified:true);
+    ends "verified, every egg 6 early: goes on" (Out_of_attempts, 8)
+      (off_save ~held_unverified:false);
+    ends "not verified, every egg on the frame: goes on" (Out_of_attempts, 8)
+      (off_save ~held_delta:0 ~held_unverified:true);
+    ends "not verified, no egg fits near: goes on" (Out_of_attempts, 8)
+      (off_save ~held_delta:9 ~held_unverified:true);
+    ends "not verified, two eggs 6 early: not enough" (Out_of_attempts, 2)
+      (off_save ~max_attempts:2 ~held_unverified:true);
+    ends "not verified, the evidence on the last attempt still ends it"
+      (missed, 3)
+      (off_save ~max_attempts:3 ~held_unverified:true);
+    ends "not verified, the target pickup off another held frame is no hit"
+      (missed, 3)
+      (off_save ~deltas:[ 0 ] ~held_unverified:true);
+    ends "not verified, the target pickup on the frame is a hit"
+      (Hit_not_shiny, 1)
+      (off_save ~held_delta:0 ~deltas:[ 0 ] ~held_unverified:true);
+    ends "verified, the target pickup off another held frame: as before"
+      (Hit_not_shiny, 1)
+      (off_save ~deltas:[ 0 ] ~held_unverified:false);
+  ]
+
 let value label items =
   List.find_map
     (fun (c : Wire.Watch.counter) ->
@@ -431,5 +598,6 @@ let counter_tests =
 let () =
   run_test_tt_main
     ("egg_pickup_phase"
-    >::: hit_tests @ miss_then_hit_tests @ resume_tests @ log_tests @ end_tests
-         @ counter_tests)
+    >::: hit_tests @ pair_tests @ miss_then_hit_tests @ resume_tests @ log_tests
+         @ held_window_tests @ radius_floor_tests @ end_tests
+         @ unverified_save_tests @ unverified_pair_tests @ counter_tests)

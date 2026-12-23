@@ -22,6 +22,11 @@ let run ~picture ~log () =
     {
       read_screen;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
+      race =
+        (fun cs ~stop ->
+          match Effects.race cs ~stop:(fun m -> stop (screen_of m)) with
+          | Effects.Stopped _ -> true
+          | Effects.Finished _ -> false);
       now = Effects.now;
       log;
     }

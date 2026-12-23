@@ -24,11 +24,13 @@ type plan = {
   attempts : int;
   prep_steps : int;
   after_prep : bool;
-  held_save : bool;
+  held_commit : Egg_held_phase_types.commit;
+  held_unverified : bool;
   hatch_steps : int;
   rare_candies : int;
   iv_candies : int;
   parents : R.Egg_search.parents option;
+  aim : Egg_aim.t;
 }
 
 type target = { egg : R.Egg_target.t; held_timings : T.t; pickup_timings : T.t }
@@ -71,15 +73,6 @@ let phase ~where args =
   | "hatch" -> Ok Hatch
   | other ->
       J.error "%sphase is %s, not prep, held, pickup or hatch" where other
-
-let compatibility ~where args =
-  let* name = J.string_opt ~where "compatibility" args in
-  match Option.value ~default:"low" name with
-  | "low" -> Ok R.Egg_search.Low
-  | "medium" -> Ok R.Egg_search.Medium
-  | "high" -> Ok R.Egg_search.High
-  | other ->
-      J.error "%scompatibility is %s, not low, medium or high" where other
 
 let prep_route ~after_prep ~steps =
   if after_prep then Daycare_step_route.route_on ~steps
@@ -124,14 +117,6 @@ let hatch_steps ~where args =
   W.opt_int ~where ~default:Egg_hatch_ride.default_max_steps ~low:1
     ~high:max_prep_steps "max_steps" args
 
-(* ["held_save"]: the run's option (yes or no) before the plan's arg. *)
-let held_save ~where ~options args =
-  match Run_options.find options "held_save" with
-  | Some "yes" -> Ok true
-  | Some "no" -> Ok false
-  | Some other -> J.error "%sheld_save is %s, not yes or no" where other
-  | None -> J.bool_or ~where ~default:true "held_save" args
-
 (* ["iv_candies"]: GamePilot's own; 0 (unset): the held phase's egg search
    and its candies as the fork's. *)
 let iv_candies ~where args =
@@ -145,9 +130,13 @@ let counts ~where args =
 
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* phase = phase ~where args in
-  let* compatibility = compatibility ~where args in
   let* held_advances, pickup_advances = advances ~where args in
   let* held_seed, pickup_seed = Egg_seed_pin.decode_both ~where args in
+  let* c =
+    Egg_run_options.decode ~options ~where args ~held_advances ~held_seed
+  in
+  let timed = phase = Held || phase = Pickup in
+  let* aim = Egg_aim.decode ~options ~where ~timed args in
   let* model = W.frame_model ~default:default_frame_model ~where args in
   let* attempts = W.resolved_attempts ~where ~options args in
   let* held_offsets = side_offsets ~where ~side:"held" args in
@@ -156,38 +145,38 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     W.opt_int ~where ~default:0 ~low:0 ~high:W.max_id "seed_shift" args
   in
   let* seeds = J.string_opt ~where "seeds" args in
-  let* species = J.string_opt ~where "egg_species" args in
   let* after_prep = J.bool_or ~where ~default:false "after_prep" args in
   let* prep_steps = prep_steps ~where ~after_prep args in
-  let* held_save = held_save ~where ~options args in
+  let* held_commit = Egg_commit_option.decode ~where ~options args in
   let* hatch_steps, rare_candies, iv_candies = counts ~where args in
-  let* parents = Egg_parent_ivs.decode ~where args in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let+ tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
   {
     phase;
-    species = Option.value ~default:"egg" species;
-    compatibility;
+    species = c.species;
+    compatibility = c.compatibility;
     tid;
     sid;
-    seeds = Option.value ~default:(W.default_seeds_for_model model) seeds;
+    seeds = W.seeds_or_default ~options model seeds;
     boot_offset_ms = 0;
     seed_shift;
     held_offsets;
     pickup_offsets;
     frame_model = model;
-    held_advances;
+    held_advances = c.held_advances;
     pickup_advances;
-    held_seed;
+    held_seed = c.held_seed;
     pickup_seed;
     attempts;
     prep_steps;
     after_prep;
-    held_save;
+    held_commit;
+    held_unverified = false;
     hatch_steps;
     rare_candies;
     iv_candies;
-    parents;
+    parents = c.parents;
+    aim;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
@@ -220,16 +209,10 @@ let timed ~delays ~seeds timing model calibrations (st : R.Rng_state.t) =
         calibrations
 
 let find_egg p ~seeds =
-  let none =
-    Printf.sprintf "no shiny egg in %s at held %d..%d, pickup %d..%d" p.seeds
-      (fst p.held_advances) (snd p.held_advances) (fst p.pickup_advances)
-      (snd p.pickup_advances)
-  in
-  let* held = Egg_seed_pin.range ~seeds p.held_seed p.held_advances in
-  let* pickup = Egg_seed_pin.range ~seeds p.pickup_seed p.pickup_advances in
-  Option.to_result ~none
-    (R.Egg_target.find p.compatibility ~tid_xor_sid:(p.tid lxor p.sid) ~held
-       ~pickup)
+  Egg_aim.find p.aim p.compatibility ~tid_xor_sid:(p.tid lxor p.sid) ~seeds
+    ~held:(p.held_seed, p.held_advances)
+    ~pickup:(p.pickup_seed, p.pickup_advances)
+  |> Result.map_error (Printf.sprintf "%s: %s" p.seeds)
 
 let seed_delay p =
   let+ delays, seeds =
@@ -238,7 +221,7 @@ let seed_delay p =
   delay_of ~delays ~seeds
 
 let side_calibrated p model (side : R.Egg_calibration.side) =
-  W.calibrated_model
+  Frame_model_calibration.calibrated_model
     ~boot_offset_ms:(p.boot_offset_ms + side.boot_offset_ms)
     ~ingame_offset:side.ingame_offset model
 

@@ -16,7 +16,7 @@ place.
 
 Measured so far:
 
-- A plain replay of a hand drive through the meadow met a battle in about 7 of 8 console runs.
+- A plain replay of a hand drive through the overworld met a battle in about 7 of 8 console runs.
 - `"wild": "flee_and_go"` gets out of a battle in about 8.6 s and resumes the sticks in the same
   second, but the heading is lost: on plan 20.04's ledge legs 3 of 12 runs ended with a drop from
   the wrong spot after a battle.
@@ -38,7 +38,7 @@ Known from frames and probes on console A:
   for about 0.7 s (plain, or inside a white burst), then runs at the player. It is a HUD glyph: the
   same colour in sun, shade and against rock (OpenCV HSV hue 168-178, S about 136, V about 221,
   white outline), 14x65 to 26x110 pixels at 1080p. Drive 4 holds 4 of them, all Girafarig.
-- **Who attacks.** Girafarig herds are the main cause on the meadow and are aggressive once they
+- **Who attacks.** Girafarig herds are the main cause on the overworld and are aggressive once they
   see the player; sight seems to depend on their facing (not measured). Corviknight and Braviary
   dive from the air. Standing still draws battles: both attacks on the ledge during a standing
   camera step came within seconds.
@@ -93,15 +93,15 @@ frame -> probes (daemon) -> readers (sightings) -> tracks -> world model
 | Stage | What it is | Where it lives | State |
 |---|---|---|---|
 | Probes | `core.find@1` with HSV ranges and each blob's ring share of a second colour | `daemon/` | merged (#1706) |
-| Herd reader | orange-yellow blobs ringed by grass, feet on grass | `Sv_readers.Meadow_pokemon` | draft (#1707) |
+| Herd reader | orange-yellow blobs ringed by grass, feet on grass | `Sv_readers.Overworld_pokemon` | draft (#1707) |
 | Ground grid | top pitch, cells of grass or not grass ahead | `Sv_readers.Ground_ahead` | on `az-console` |
 | Alert mark | pink-red bar and dot with a white ring | `Sv_readers.Alert_mark` | offline prototype |
 | Other colour classes | dark, pale, pink, lilac; shade | the herd reader, extended | offline only |
 | Flyers | dark shape against cliff or sky, or its shadow | new | not started |
 | Tracks | sightings joined across frames, with velocity | new, pure OCaml | offline only |
 | World model | player-centred, units of running seconds; companions masked | new, pure OCaml | camera fit offline |
-| Planner | lane, dodge, alert reaction, back to the line | `Wide_berth`, `Ground_lanes` today | partly built |
-| Sticks | turns in steps, leg clock by progress, no stop | `Berth_sticks` | WIP (#1708) |
+| Planner | lane, dodge, alert reaction, back to the line | `Pokemon_dodge`, `Ground_lanes` today | partly built |
+| Sticks | turns in steps, leg clock by progress, no stop | `Dodge_sticks` | WIP (#1708) |
 
 ### Sensing
 
@@ -116,7 +116,7 @@ frame -> probes (daemon) -> readers (sightings) -> tracks -> world model
   the herd and hides the ground. Proposed: run at a middle pitch (about 200 ms down from the top)
   that keeps both in frame, and take the top pitch only where a leg hugs a rim. To be measured,
   not assumed.
-- **Motion.** The daemon's `core.motion_flow@1` is a coarse grid and meadow grass has little
+- **Motion.** The daemon's `core.motion_flow@1` is a coarse grid and overworld grass has little
   texture; an offline try was too weak. Motion enters through tracks (a blob's own movement), not
   through pixel flow.
 
@@ -186,7 +186,7 @@ same numbers. A bar moves only up, with today's value and the commit that reache
 
 | Layer | Metric | Bar | Today (2026-12-15) | Validator |
 |---|---|---|---|---|
-| Perception | herd-coloured Pokémon seen, under 1 s | 90% | 95% (19/20) | CI: `test_meadow_pokemon_perception` (160 labelled frames of drive 4) |
+| Perception | herd-coloured Pokémon seen, under 1 s | 90% | 95% (19/20) | CI: `test_overworld_pokemon_perception` (160 labelled frames of drive 4) |
 | Perception | same, 1-3 s | 80% | 83% (58/70) | CI: same |
 | Perception | same, over 3 s | 55% | 60% (116/194) | CI: same |
 | Perception | false sightings in the 160 frames | at most 3 | 1 | CI: same |

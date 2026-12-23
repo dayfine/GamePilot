@@ -286,6 +286,22 @@ let party_card_ids =
 
 let party_cards = Replay.Allowed party_card_ids
 
+(* The dialogs a start from HOME reads since the log was recorded
+   (Switch.Start_screens: the online check and a system error). *)
+let start_dialog_ids =
+  [
+    "check_online.box_top";
+    "check_online.box_mid";
+    "check_online.top";
+    "check_online.left";
+    "check_online.bottom_solid";
+    "check_online.bottom_buttons";
+    "system_error.close_edge";
+    "system_error.details_edge";
+    "system_error.top";
+    "system_error.bottom";
+  ]
+
 let replay_matching ?(reload = false) ?(save_end = false) ?(check_game = false)
     ?new_probes ?new_templates ?(plan = plan) ?(options = [])
     ?(recorded_menu = false) ?before_event log ~expect =
@@ -319,6 +335,22 @@ let replay_to_sized_turn ?save_end ?new_probes ?new_templates ?plan ?options
          (all_of
             (contains_substring (Printf.sprintf "wire log line %d:" line)
             :: List.map contains_substring recorded_fine_push)))
+
+(* A recording from before a walk to a dialog box held the stick in one go
+   ({!Sv_walk.Story_walk.until_dialog}): it replays up to that walk, at wire
+   log line [line], where the log has the first of its 500 ms steps at
+   [stick]. *)
+let replay_to_held_walk ?plan log ~line ~stick _ =
+  replay_matching ?plan log
+    ~expect:
+      (is_error_and_holds
+         (all_of
+            [
+              contains_substring (Printf.sprintf "wire log line %d:" line);
+              contains_substring "log has submit";
+              contains_substring
+                (Printf.sprintf "[press  left %s hold 500 cooldown 160]" stick);
+            ]))
 
 (* A recording from before the save left the menu one read B at a time
    ({!Sv_actions.Tutorial_save.run_to_overworld}): it replays up to the save's
@@ -483,18 +515,33 @@ let diverges_at_fly ?(options = [ "language=zh-Hant" ]) ?(check_game = false)
               (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
           ]))
 
+(* Recorded while Home_tile read HOME's title (a Traditional Chinese glyph):
+   it reads the tile's art now, so the replay stops at the first template
+   upload, the art's where the log has the title's. A new console recording
+   brings each back to a full replay. *)
+let diverges_at_home_art ?(options = []) ?(check_game = false) ~plan log _ =
+  assert_that
+    (Runs.replay ~check_game log plan options)
+    (is_error_and_holds
+       (all_of
+          [
+            contains_substring "replay diverged";
+            contains_substring "template differs";
+          ]))
+
 let () =
   run_test_tt_main
     ("SV opening series"
     >::: [
-           "recorded new game"
-           >:: replay ~plan:new_game_plan
+           "recorded new game: diverges at HOME's tile art"
+           >:: diverges_at_home_art ~plan:new_game_plan
                  ~options:[ "game=scarlet"; "language=zh-Hant"; "look=7" ]
-                 "new_game.wire.jsonl" 0;
+                 "new_game.wire.jsonl";
            "recorded settings"
            >:: replay ~plan:settings_plan "settings.wire.jsonl" 0;
-           "recorded map tutorial"
-           >:: replay ~plan:map_tutorial_plan "map_tutorial.wire.jsonl" 0;
+           "recorded map tutorial (up to its first walk to a dialog box)"
+           >:: replay_to_held_walk ~plan:map_tutorial_plan
+                 "map_tutorial.wire.jsonl" ~line:1096 ~stick:"-1,0";
            "recorded pick starter (up to its first sized camera turn)"
            >:: replay_to_sized_turn ~new_probes:party_cards
                  ~plan:pick_starter_plan "pick_starter.wire.jsonl" ~line:612;
@@ -593,9 +640,11 @@ let () =
                  "olive_roll_trainer_2.wire.jsonl" ~line:2464;
            "recorded Cortondo Gym entry (Pokecenter heal, up to its first \
             camera-relative hold)"
-           >:: camera_stick_at_menu ~new_probes:party_cards ~reload:true
-                 ~plan:cortondo_gym_entry_plan "cortondo_gym_entry.wire.jsonl"
-                 ~line:2590;
+           >:: camera_stick_at_menu
+                 ~new_probes:
+                   (Replay.Allowed (party_card_ids @ start_dialog_ids))
+                 ~reload:true ~plan:cortondo_gym_entry_plan
+                 "cortondo_gym_entry.wire.jsonl" ~line:2590;
            "recorded Cortondo Gym battle (up to its heal's Bag read)"
            >:: replay_to_heal_read ~new_probes:party_cards
                  ~plan:cortondo_gym_battle_plan "cortondo_gym_battle.wire.jsonl"
@@ -621,11 +670,10 @@ let () =
            "a walk by ride after a fly: diverges at the menu's probes"
            >:: diverges_at_fly ~new_probes:party_cards
                  ~plan:ride_into_academy_plan "ride_into_academy.wire.jsonl";
-           "fly back to Cortondo West: diverges at the menu's probes"
-           >:: diverges_at_fly ~new_probes:party_cards
-                 ~plan:back_to_cortondo_plan ~check_game:true
+           "fly back to Cortondo West: diverges at HOME's tile art"
+           >:: diverges_at_home_art ~plan:back_to_cortondo_plan ~check_game:true
                  ~options:[ "language=en"; "game=violet" ]
-                 ~subscribe_id:18 "back_to_cortondo.wire.jsonl";
+                 "back_to_cortondo.wire.jsonl";
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

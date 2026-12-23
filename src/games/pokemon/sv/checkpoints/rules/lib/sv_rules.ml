@@ -1,5 +1,10 @@
 module Pose = Engine_rules.Zone_pose
 module Walk_args = Walk_args
+module Camera_focal = Camera_focal
+module Camera_turn = Camera_turn
+module Keyframe_gate = Keyframe_gate
+module Keyframe_steer = Keyframe_steer
+module Goal_route = Goal_route
 module Fly_route = Fly_route
 module Barrage_step = Barrage_step
 module Move_type = Move_type
@@ -26,6 +31,17 @@ let camera_tap_rate : Camera_aim.tap_rate =
     max_tap_ms = 250;
     min_tap_px = 70;
     right_moves_scene_left = true;
+  }
+
+type camera_yaw = { standing : float; running : float; dead_ms : float }
+
+(* Full circles (Camera_turn): 0.088 deg/ms. The far-band reads of 0.079
+   running and 0.085 standing took the focal length as 1400 px. *)
+let camera_yaw =
+  {
+    standing = Camera_turn.deg_per_ms;
+    running = Camera_turn.deg_per_ms;
+    dead_ms = 0.;
   }
 
 let ends_at _ = None

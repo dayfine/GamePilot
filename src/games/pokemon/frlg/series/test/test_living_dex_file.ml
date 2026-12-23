@@ -8,6 +8,7 @@ open Frlg_series
 module E = Frlg_actions.Box_census_steps
 module L = Frlg_actions.Census_ledger
 module D = Frlg_checkpoints.Box_deposits
+module M = Frlg_checkpoints.Party_moves
 
 let mon ?shiny box position species : E.entry =
   {
@@ -21,7 +22,6 @@ let mon ?shiny box position species : E.entry =
 
 let order = Frlg_actions.Text_data.species_names ()
 let save = Census_cache.Console "B"
-let evolutions = Result.get_ok (Frlg_actions.Living_dex_evolutions.load ())
 
 let trades =
   match Dex_needs.load_ledger () with
@@ -156,21 +156,19 @@ let field name = function
   | `Assoc fields -> List.assoc_opt name fields
   | _ -> None
 
-(* Census_after_pass.apply_deposits of one RNG catch stored with
-   living_dex_if_free: where it lands, or why the census cannot know. *)
-let if_free ?(census = census) species =
+(* Census_after_pass.apply of one RNG catch stored in an exact
+   living-dex slot: where it lands. *)
+let lands ?(census = census) ~target species =
   let d : Frlg_checkpoints.Box_deposits.deposit =
-    {
-      species;
-      target = Frlg_actions.Deposit_target.Living_dex_if_free;
-      shiny = Some true;
-      caught = true;
-    }
+    { species; target; shiny = Some true; caught = true }
   in
   Result.map
-    (List.filter_map (fun (e : E.entry) ->
-         if e.species = Some species then Some (e.box, e.position) else None))
-    (Census_after_pass.apply_deposits order evolutions [ d ] census)
+    (fun (entries, _) ->
+      List.filter_map
+        (fun (e : E.entry) ->
+          if e.species = Some species then Some (e.box, e.position) else None)
+        entries)
+    (Census_after_pass.apply order [ D.Deposited d ] (census, []))
 
 (* A census kept and its living dex written, then rounds of plan [p] passed:
    whether the census is still fresh and the living dex not stale. *)
@@ -193,7 +191,7 @@ let save_and_grind =
       {|{"id": "g", "kind": "game_action", "action": "grind", "args": {}}|};
     ]
 
-(* Census_after_pass.apply_party_moves on [census] with a shiny Ditto and a plain
+(* Census_after_pass.apply of party moves on [census] with a shiny Ditto and a plain
    Pidgeot in the party. *)
 let with_party =
   census @ [ mon ~shiny:false (-1) 0 "pidgeot"; mon ~shiny:true (-1) 1 "ditto" ]
@@ -207,33 +205,37 @@ let party species =
   Matchers.field party_species (equal_to ~printer:[%show: string list] species)
 
 let after_daycare moves borrowed =
-  Census_after_pass.apply_party_moves moves (with_party, borrowed)
+  Census_after_pass.apply order
+    (List.map (fun m -> D.Moved m) moves)
+    (with_party, borrowed)
 
-let withdrawn species =
-  Census_after_pass.apply_withdrawals [ species ] (census, [])
+let withdrawal ?from species : D.withdrawal =
+  {
+    species;
+    from =
+      Option.map
+        (fun (box, pos) -> { Frlg_actions.Living_dex_plan.box; pos })
+        from;
+  }
 
+let withdrawing w census =
+  Census_after_pass.apply order [ D.Withdrawn w ] (census, [])
+
+let withdrawn species = withdrawing (withdrawal species) census
 let pidgeys = [ mon ~shiny:false 8 15 "pidgey"; mon ~shiny:false 9 3 "pidgey" ]
 
 let suite =
   "living_dex_file"
   >::: [
-         ( "living_dex_if_free into an empty slot: the census places it"
-         >:: fun _ ->
-           assert_that (if_free "ekans")
-             (is_ok_and_holds (equal_to [ (8, 22) ])) );
-         ( "living_dex_if_free whose slot was held: its next stage's slot"
-         >:: fun _ ->
+         ( "living_dex into an empty slot: the census places it" >:: fun _ ->
            assert_that
-             (if_free
-                ~census:(mon ~shiny:true 6 27 "larvitar" :: census)
-                "larvitar")
-             (is_ok_and_holds (equal_to [ (6, 27); (6, 28) ])) );
-         ( "living_dex_if_free whose slots were all held: the census cannot know"
-         >:: fun _ ->
-           assert_that (if_free "raikou")
-             (is_error_and_holds
-                (equal_to ~printer:Fun.id
-                   "raikou: its slots were filled, so the PC chose the box")) );
+             (lands ~target:Frlg_actions.Deposit_target.Living_dex "ekans")
+             (is_ok_and_holds (equal_to [ (8, 22) ])) );
+         ( "living_dex_stage: a Kadabra in Alakazam's slot" >:: fun _ ->
+           assert_that
+             (lands ~target:(Frlg_actions.Deposit_target.Stage "alakazam")
+                "kadabra")
+             (is_ok_and_holds (equal_to [ (10, 4) ])) );
          ( "one row per living-dex slot, Boxes 5-12" >:: fun _ ->
            assert_that
              (Living_dex_file.summary (file census))
@@ -251,17 +253,17 @@ let suite =
          ( "a shiny left at the Day Care is borrowed there, out of the party"
          >:: fun _ ->
            assert_that
-             (after_daycare [ D.Leaves [ "ditto" ] ] [])
+             (after_daycare [ M.Leaves [ "ditto" ] ] [])
              (is_ok_and_holds
                 (pair (party [ "pidgeot" ]) (entries [ ("ditto", Daycare) ])))
          );
          ( "a plain one left is not borrowed" >:: fun _ ->
            assert_that
-             (Result.map snd (after_daycare [ D.Leaves [ "pidgeot" ] ] []))
+             (Result.map snd (after_daycare [ M.Leaves [ "pidgeot" ] ] []))
              (is_ok_and_holds (entries [])) );
          ( "a shiny taken back is borrowed in the party, at its end" >:: fun _ ->
            assert_that
-             (after_daycare [ D.Leaves [ "ditto" ]; D.Takes "ditto" ] [])
+             (after_daycare [ M.Leaves [ "ditto" ]; M.Takes "ditto" ] [])
              (is_ok_and_holds
                 (pair
                    (party [ "pidgeot"; "ditto" ])
@@ -269,17 +271,17 @@ let suite =
          ( "a species swapped to slot 1 trades rows with its first member"
          >:: fun _ ->
            assert_that
-             (after_daycare [ D.Swaps_to ("ditto", 1) ] [])
+             (after_daycare [ M.Swaps_to ("ditto", 1) ] [])
              (is_ok_and_holds
                 (pair (party [ "ditto"; "pidgeot" ]) (entries []))) );
          ( "two slots swapped trade rows" >:: fun _ ->
            assert_that
-             (Result.map fst (after_daycare [ D.Swaps (2, 1) ] []))
+             (Result.map fst (after_daycare [ M.Swaps (2, 1) ] []))
              (is_ok_and_holds (party [ "ditto"; "pidgeot" ])) );
          ( "a swap past the party's end is not known" >:: fun _ ->
-           assert_that (after_daycare [ D.Swaps (1, 4) ] []) is_error );
+           assert_that (after_daycare [ M.Swaps (1, 4) ] []) is_error );
          ( "a swap of a species the party lacks is not known" >:: fun _ ->
-           assert_that (after_daycare [ D.Swaps_to ("raikou", 1) ] []) is_error
+           assert_that (after_daycare [ M.Swaps_to ("raikou", 1) ] []) is_error
          );
          ( "a pass swapping a species to the lead keeps both files" >:: fun _ ->
            with_dir (fun dir ->
@@ -306,7 +308,7 @@ let suite =
                  (is_ok_and_holds (equal_to (Some `Null)))) );
          ( "a member left that the census's party lacks is not known"
          >:: fun _ ->
-           assert_that (after_daycare [ D.Leaves [ "blastoise" ] ] []) is_error
+           assert_that (after_daycare [ M.Leaves [ "blastoise" ] ] []) is_error
          );
          ( "a pass leaving a shiny at the Day Care keeps its slot owned"
          >:: fun _ ->
@@ -350,16 +352,40 @@ let suite =
            assert_that (withdrawn "ekans") is_error );
          ( "a species two box slots hold is not known" >:: fun _ ->
            assert_that
-             (Census_after_pass.apply_withdrawals [ "pidgey" ]
-                (census @ pidgeys, []))
+             (withdrawing (withdrawal "pidgey") (census @ pidgeys))
+             is_error );
+         ( "two copies: the named slot's taken, it then takes the evolution"
+         >:: fun _ ->
+           let two = census @ [ mon ~shiny:true 8 17 "pidgey" ] in
+           let after = withdrawing (withdrawal ~from:(8, 17) "pidgey") two in
+           let census = Result.fold ~ok:fst ~error:(fun _ -> []) after in
+           assert_that
+             (List.filter_map
+                (fun (e : E.entry) ->
+                  if e.species = Some "pidgey" then Some (e.box, e.position)
+                  else None)
+                census)
+             (equal_to [ (8, 15); (-1, 0) ]);
+           assert_that (Result.map snd after)
+             (is_ok_and_holds (entries [ ("pidgey", Party) ]));
+           assert_that
+             (lands ~census ~target:Frlg_actions.Deposit_target.Living_dex
+                "pidgeot")
+             (is_ok_and_holds (equal_to [ (8, 17) ])) );
+         ( "a named slot holding another species is not known" >:: fun _ ->
+           assert_that
+             (withdrawing (withdrawal ~from:(8, 0) "pidgey") census)
+             is_error );
+         ( "a named slot empty in the census is not known" >:: fun _ ->
+           assert_that
+             (withdrawing (withdrawal ~from:(8, 17) "pidgey") census)
              is_error );
          ( "a box slot not read may hold it" >:: fun _ ->
            let unread : E.entry =
              { (mon 9 3 "x") with species = None; shiny = None }
            in
            assert_that
-             (Census_after_pass.apply_withdrawals [ "raikou" ]
-                (unread :: census, []))
+             (withdrawing (withdrawal "raikou") (unread :: census))
              is_error );
          ( "borrow and give back" >:: fun _ ->
            let t =

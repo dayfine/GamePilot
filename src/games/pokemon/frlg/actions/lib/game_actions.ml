@@ -6,6 +6,8 @@ type context = {
   facing : unit -> Grid_geometry.Direction.t option;
   stocks : unit -> (Mart_plan.stocks, string) result;
   options : Run_options.t;
+  console_id : string option;
+  open_stage : string -> (string option, string) result;
 }
 
 let resolve ctx member =
@@ -101,9 +103,9 @@ let read_for_deposit ctx identities =
       (List.map (fun (m : Room_policy.member) -> m.species) members);
   members
 
-let identified ctx identities =
+let identified ?(read = false) ctx identities =
   let members =
-    if Deposit_members.needs_read identities then
+    if read || Deposit_members.needs_read identities then
       Some (read_for_deposit ctx identities)
     else None
   in
@@ -145,61 +147,60 @@ let after_deposit party (targets : Pc_deposit_steps.target list) =
     (Party_roster.of_list kept)
     targets
 
-(* The PC's own deposit, when no [living_dex_if_free] slot took the member
-   ({!Deposit_target.fallback}); else the failure. *)
-let plain_deposit ctx fallback (cause : Pokemon_engine.Failure.cause) =
-  match fallback cause with
-  | Some plain ->
-      ctx.log
-        ("no living-dex slot free (" ^ cause.detail ^ "): the PC's deposit.");
-      Pc_deposit.deposit_targets ~log:ctx.log plain;
-      ctx.party := after_deposit !(ctx.party) plain
-  | None -> raise (Menu_input.Action_failed cause)
+(* The PC's own deposit: the first boxes with room, or [box]'s first empty
+   slots. *)
+let pc_deposit ?box ctx deposit =
+  let targets = deposited ctx deposit in
+  Pc_deposit.deposit_targets ?box ~log:ctx.log targets;
+  ctx.party := after_deposit !(ctx.party) targets
 
-(* The later stages [living_dex_if_free] may use; none when the living dex
-   requirement does not read. *)
-let evolutions ctx =
-  match Living_dex_evolutions.load () with
-  | Ok evolutions -> evolutions
-  | Error e ->
-      ctx.log ("living-dex evolutions not read (" ^ e ^ "): its own slot only.");
-      []
-
-(* The member in slot [c], else in the first of [rest] that takes it, by MOVE
-   POKéMON ({!Party_to_box}): a [living_dex_if_free] slot that did not moves on
-   to the next. [Error] with the member as it is now, when none took it. *)
-let rec store_in ctx to_ (t : Pc_deposit_steps.target)
-    (c : Deposit_target.choice) rest =
+(* The member in slot [c] by MOVE POKéMON ({!Party_to_box}), or the failure:
+   no other box is tried. *)
+let move_to_choice ctx (t : Pc_deposit_steps.target) c =
   let steps = Move_pokemon.screen_game_steps ~log:ctx.log in
   let where = Deposit_target.choice_text c in
-  match (Party_to_box.run ~log:ctx.log steps t c.slot, rest) with
-  | Ok k, _ ->
+  match Party_to_box.run ~log:ctx.log steps t c.Deposit_target.slot with
+  | Ok k ->
       ctx.log (Printf.sprintf "%s stored in %s." t.species where);
       Ok (Pc_deposit_steps.in_slot ~slot:k t.species)
-  | Error cause, next_choice :: rest -> (
-      match Deposit_target.fallback to_ [ t ] cause with
-      | Some [ next ] ->
-          ctx.log (where ^ " not free (" ^ cause.detail ^ "): the next.");
-          store_in ctx to_ next next_choice rest
-      | _ -> Error (cause, t))
-  | Error cause, [] -> Error (cause, t)
+  | Error cause -> Error (Deposit_target.exact_slot_failed t where cause)
 
-(* One member, placed in a slot by MOVE POKéMON. *)
 let deposit_one ctx to_ (t : Pc_deposit_steps.target) =
   let names = Text_data.species_names () in
   let stored =
-    match Deposit_target.choices names (evolutions ctx) t.species to_ with
-    | Ok (c :: rest) -> store_in ctx to_ t c rest
-    | Ok [] -> Error (Deposit_target.no_slot t.species, t)
-    | Error cause -> Error (cause, t)
+    Result.bind
+      (Deposit_target.choice names t.species to_)
+      (move_to_choice ctx t)
   in
   match stored with
   | Ok t -> ctx.party := after_deposit !(ctx.party) [ t ]
-  | Error (cause, t) ->
-      plain_deposit ctx (Deposit_target.fallback to_ [ t ]) cause
+  | Error cause -> raise (Menu_input.Action_failed cause)
 
-let deposit_to ctx targets to_ =
-  match targets with
+(* MOVE POKéMON finds a member named by species by PKMN DATA, which may read
+   no egg ({!Party_to_box}): an egg goes by its slot, the last egg on the party
+   as read, as the PC's DEPOSIT picks it. *)
+let slot_targets ctx : R.deposit -> Pc_deposit_steps.target list = function
+  | Members [ s ] when s = Party_species.egg ->
+      identified ~read:true ctx
+        [ { species = Some s; slot = None; knows = [] } ]
+  | deposit -> deposited ctx deposit
+
+(* A catch that stood in goes by its own line, not the plan's. *)
+let stand_in_target ctx (deposit : R.deposit) to_ =
+  let stand_in =
+    match deposit with
+    | Members [ s ] -> Party_roster.standing_in !(ctx.party) s
+    | Members _ | Holding_no_mail | Identified _ -> None
+  in
+  let own caught =
+    let open_stage = Result.value (ctx.open_stage caught) ~default:None in
+    Deposit_target.for_stand_in ~open_stage to_
+  in
+  Option.fold ~none:to_ ~some:own stand_in
+
+let deposit_to ctx deposit to_ =
+  let to_ = stand_in_target ctx deposit to_ in
+  match slot_targets ctx deposit with
   | [ t ] -> deposit_one ctx to_ t
   | _ ->
       raise
@@ -220,7 +221,7 @@ let body ctx (request : R.t) () =
       Party_actions.give ~log ~item ~slot:(resolve ctx to_)
   | Party_swap s -> swap ctx s
   | Mart_sell s -> Mart_sell.run ~log (Mart_sell.apply_options ctx.options s)
-  | Buy_coins n -> Game_corner.buy_coins ~log n
+  | Buy_coins n -> Coin_top_up.buy_coins ~log n
   | Redeem_prize_mon n ->
       Game_corner.redeem_prize_mon ~log n;
       ctx.party :=
@@ -230,11 +231,10 @@ let body ctx (request : R.t) () =
       Spin_for_encounter.spin ~log ~facing:(facing ctx) ~max_batches
   | Cut_tree d -> Cut_tree.cut ~log d
   | Surf -> Surf.surf ~log
-  | Pc_deposit (deposit, None) ->
-      let targets = deposited ctx deposit in
-      Pc_deposit.deposit_targets ~log targets;
-      ctx.party := after_deposit !(ctx.party) targets
-  | Pc_deposit (deposit, Some to_) -> deposit_to ctx (deposited ctx deposit) to_
+  | Pc_deposit (deposit, None) -> pc_deposit ctx deposit
+  | Pc_deposit (deposit, Some (Deposit_target.Box box)) ->
+      pc_deposit ~box ctx deposit
+  | Pc_deposit (deposit, Some to_) -> deposit_to ctx deposit to_
   | Pc_withdraw w -> (
       match Box_to_party.withdraw ~log w with
       | Ok species ->
@@ -273,10 +273,17 @@ let handlers ctx =
   @ Ace_code.handlers ~log:ctx.log ~options:ctx.options
   @ Ace_item.handlers ~log:ctx.log ~options:ctx.options
   @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options
+  @ New_game_intro.handlers ~log:ctx.log ~options:ctx.options
+  @ Sid_finder.handlers ~log:ctx.log ~options:ctx.options
+      ~console_id:ctx.console_id
   @ Overworld_return.handlers ~log:ctx.log
+  @ Safari_retire.handlers ~log:ctx.log
   @ Talk_check.handlers ~log:ctx.log
   @ Story_pc.handlers ~log:ctx.log ~party:ctx.party
   @ Daycare_leave.handlers ~log:ctx.log ~party:ctx.party
   @ Daycare_take.handlers ~log:ctx.log ~party:ctx.party
+  @ Daycare_decline_egg.handlers ~log:ctx.log
+  @ Daycare_collect_egg.handlers ~log:ctx.log ~party:ctx.party
+  @ Daycare_hatch_egg.handlers ~log:ctx.log ~party:ctx.party
   @ Teach_move.handlers ~log:ctx.log
   @ [ ("fossil", fun _ _ -> Talk.answer ~log:ctx.log ~yes:true ()) ]

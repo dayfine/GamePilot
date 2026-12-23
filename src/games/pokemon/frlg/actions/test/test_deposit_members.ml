@@ -46,6 +46,16 @@ let test_slot_alone_takes_its_species _ =
     (resolved (Some party) [ identity ~slot:2 () ])
     (targets (Ok [ { species = "blastoise"; slot = Some 2 } ]))
 
+(* As console B read it on 12-19: a read for a slot alone skips the moves page,
+   so no member's moves are known. *)
+let test_slot_alone_moves_unread _ =
+  let unread : Room_policy.member =
+    { slot = 5; species = "wooper"; level = None; moves = None }
+  in
+  assert_that
+    (resolved (Some [ unread ]) [ identity ~slot:5 () ])
+    (targets (Ok [ { species = "wooper"; slot = Some 5 } ]))
+
 let test_no_member_knowing _ =
   assert_that
     (resolved (Some party)
@@ -106,6 +116,7 @@ let () =
            >:: test_slot_and_species_unread;
            "a slot alone: its species as read"
            >:: test_slot_alone_takes_its_species;
+           "slot alone, moves unread" >:: test_slot_alone_moves_unread;
            "no member knows the move: no_member" >:: test_no_member_knowing;
            "another species in the slot: no_member"
            >:: test_wrong_species_in_slot;

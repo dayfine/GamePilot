@@ -8,12 +8,12 @@ module Run = Checkpoint_live_run
 let ( let* ) = Result.bind
 let load_plan = Plan_dir.load_plan
 
-let next_plan ?route ~plan_dir = function
+let next_plan ?route ?options ~plan_dir = function
   | None -> Ok None
   | Some n ->
       Result.map
         (fun (p : Plan.t) -> Some p.checkpoint)
-        (load_plan ?route ~plan_dir n)
+        (load_plan ?route ?options ~plan_dir n)
 
 (* On the Switch the console holds the start: the save the user loaded. *)
 let start_state (setup : Run.setup) id =
@@ -37,23 +37,31 @@ let start_and_partial (setup : Run.setup) id (plan : Plan.t) =
 (* The checkpoint [id], its end declared by [next]'s plan. *)
 let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
   let route = Plan_dir.route_of_options ~plan_dir setup.program_options in
-  let* plan = load_plan ?route ~plan_dir id in
+  let* plan = load_plan ?route ~options ~plan_dir id in
   let apply =
     Option.map
       (Frlg_checkpoints.Plan_file.apply_postcondition_options
          setup.program_options)
   in
-  let plan = { plan with postconditions = apply plan.postconditions } in
+  let plan =
+    Pokemon_engine.Plan.update ~postconditions:(apply plan.postconditions) plan
+  in
   let next_id = Option.map fst next in
-  let* next = next_plan ?route ~plan_dir next_id in
+  let* next = next_plan ?route ~options ~plan_dir next_id in
   let* start_state, partial = start_and_partial setup id plan in
-  let* before = Plan_dir.promised_before ?route ~plan_dir id in
+  let* before = Plan_dir.promised_before ?route ~options ~plan_dir id in
   let before = apply before in
   let before =
     if id = first then
       Plan_dir.first_start_promise ~party:setup.common.party before
     else before
   in
+  let end_at =
+    match Option.bind plan.postconditions (fun p -> p.position) with
+    | Some position -> Some position
+    | None -> Checkpoint_end.declared ~next plan.checkpoint
+  in
+  let next_start = Option.bind next (fun (n : Plan.checkpoint) -> n.start) in
   Ok
     {
       Run.id;
@@ -62,12 +70,11 @@ let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
       at;
       start_state;
       before;
-      next_id;
+      next_from_end =
+        (if Console_start.next_starts_at_end ~end_at next_start then next_id
+         else None);
       partial;
-      end_at =
-        (match Option.bind plan.postconditions (fun p -> p.position) with
-        | Some position -> Some position
-        | None -> Checkpoint_end.declared ~next plan.checkpoint);
+      end_at;
     }
 
 let attempt_of : Run.outcome -> Checkpoint_trials.attempt = function
@@ -161,6 +168,7 @@ let on_pass ?passed ~last_at (setup : Run.setup) (cp : Run.checkpoint) ~next
     runs =
   Option.iter (fun f -> Option.iter f (last_pass runs)) passed;
   last_at := Run.carried_position setup cp runs;
+  Run.keep_last_end setup print_endline !last_at;
   let held = Party_upkeep.held setup in
   if cp.id <> Census_command.id then Census_after_pass.of_pass setup cp;
   Party_upkeep.after_pass setup cp (passes runs) held;
@@ -202,6 +210,7 @@ let rounds_ended ~last_at (setup : Run.setup) (cp : Run.checkpoint) chain ~next
   Party_upkeep.forget setup;
   if passed then (
     last_at := Run.carried_position setup cp runs;
+    Run.keep_last_end setup print_endline !last_at;
     Census_after_pass.of_rounds setup cp);
   if passed && setup.policy.keeps_end then
     keep_uncapped_end setup cp.id ~next runs;

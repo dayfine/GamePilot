@@ -31,13 +31,18 @@ let text ?ink line candidates =
   | Ok (Read { text; _ }) -> Some text
   | Ok (No_match _) | Error _ -> None
 
+(* PKMN DATA names an egg "EGG", with no "/" before it: read as the
+   species "egg", as the party read names one. *)
+let egg_label = "EGG"
+
 let species_shown () =
   let names = Text_data.species_names () in
   Option.bind
     (text ~ink:Text.Line_reading.light_ink Text.Text_lines.pc_data_species
-       (List.map (fun (_, n) -> "/" ^ n) names))
+       (egg_label :: List.map (fun (_, n) -> "/" ^ n) names))
     (fun shown ->
-      Option.map fst (List.find_opt (fun (_, n) -> "/" ^ n = shown) names))
+      if shown = egg_label then Some "egg"
+      else Option.map fst (List.find_opt (fun (_, n) -> "/" ^ n = shown) names))
 
 let label (v : Pc_screen.view) =
   match (v.screen, v.cursor) with
@@ -137,9 +142,11 @@ let rec run ~log steps left =
         press p;
         run ~log steps (left - 1)
 
-let deposit_targets ~log (targets : Steps.target list) =
+let deposit_targets ?box ~log (targets : Steps.target list) =
   Effects.with_probes Pc_screen.probes (fun () ->
-      run ~log (Steps.start_targets targets) (max_presses (List.length targets)));
+      run ~log
+        (Steps.start_targets ?box targets)
+        (max_presses (List.length targets)));
   log
     ("PC: deposited "
     ^ String.concat ", "

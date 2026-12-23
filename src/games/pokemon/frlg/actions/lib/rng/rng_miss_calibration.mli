@@ -16,6 +16,14 @@ type summary_miss = {
 }
 (** Summary Page 1 + Page 2 data read on a non-shiny miss. *)
 
+val gender_of_summary :
+  species:string option ->
+  Frlg_text.Summary_stats.gender option ->
+  Frlg_rng.Rng_miss_search.gender
+(** Converts Summary Page 1's gender-icon reading to a miss observation's
+    gender, resolving iconless [nidoran-m] / [nidoran-f] to [Male] / [Female].
+*)
+
 val read_summary_miss : unit -> summary_miss option
 (** From an open Summary Page 1: reads level, species, nature, and gender, then
     turns to Page 2 to read the 6 stats ({!Frlg_text.Summary_stats}). Returns

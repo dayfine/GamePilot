@@ -51,7 +51,8 @@ type checkpoint = {
   before : Postconditions.t option;
       (** What the checkpoint before it promised, if any: the start check's
           party. *)
-  next_id : string option;  (** The checkpoint after it, if any. *)
+  next_from_end : string option;
+      (** The checkpoint after it, when it starts where this one ends. *)
   partial : Frlg_checkpoints.Checkpoint_run.from_event option;
       (** A partial run's events; [start_state] is then its first event's kept
           state. *)

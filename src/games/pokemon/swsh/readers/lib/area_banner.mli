@@ -2,10 +2,8 @@
     white that slides in at the bottom right when the player enters a town or a
     Wild Area zone ("Bridge Field", "Wedgehurst"), over a dark grey band. There
     is no OCR here (the fork reads such text with it): the name is told apart by
-    its ink, the width of the white text and how its ink spreads along it, from
-    two [core.line_shares@1] probes over the name's strip, against signatures
-    measured on run frames of the English game: other languages' names need
-    their own. *)
+    its white-ink width and horizontal profile against English-game signatures
+    (other languages need their own). *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** Colour stats of the bar's right end and of the band under it, and the white

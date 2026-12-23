@@ -110,12 +110,11 @@ let test_validate_multi_spec _ =
 
 let test_registry_console_specs _ =
   let multi_ids =
-    List.filter_map
-      (fun (p : Program_registry.t) ->
-        match p.consoles with Single -> None | Multi _ -> Some p.id)
-      Program_registry.all
+    Program_registry.all
+    |> List.filter (fun (p : Program_registry.t) -> p.consoles <> Single)
+    |> List.map (fun (p : Program_registry.t) -> p.id)
   in
-  assert_that multi_ids (equal_to [ "sv.tera_multi_farmer" ]);
+  assert_that multi_ids (equal_to [ "frlg.link_trade"; "sv.tera_multi_farmer" ]);
   assert_that
     (Option.map
        (fun (p : Program_registry.t) -> p.consoles)
@@ -140,6 +139,6 @@ let () =
            >:: test_parse_rejects_errors;
            "validates against Single console_spec" >:: test_validate_single_spec;
            "validates against Multi console_spec" >:: test_validate_multi_spec;
-           "registered programs declare expected console specs"
+           "registry console_spec matches registered multi-console programs"
            >:: test_registry_console_specs;
          ])

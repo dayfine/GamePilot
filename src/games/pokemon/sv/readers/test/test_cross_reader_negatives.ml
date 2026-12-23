@@ -16,7 +16,7 @@ let overlap reader shows folder images : overlap =
   { reader; folder; images; shows }
 
 (* Overworld frames with no minimap: indoor/early-game frames, a black frame, a
-   fall and meadow close-ups. *)
+   fall and overworld close-ups. *)
 let overworld_without_minimap =
   [
     "bedroom";
@@ -54,16 +54,6 @@ let orthworm_frames =
 let stairs = [ "stairs-below"; "stairs-climbing"; "stairs-top" ]
 let path = [ "overworld-mailbox"; "overworld-path" ]
 
-let main_menu_frames =
-  [
-    "main-menu-dark-background";
-    "main-menu-on-options";
-    "main-menu-on-save";
-    "save-prompt-on-yes";
-    "saved-message";
-    "saving";
-  ]
-
 let minimap_overlaps =
   let ball = overlap "Overworld" "the minimap's yellow ball" in
   let north = overlap "Radar_north" "the minimap's N" in
@@ -96,25 +86,13 @@ let minimap_overlaps =
   ]
 
 let menu_overlaps =
-  let open_menu reader = overlap reader "the main menu, open" in
   let fly_prompt = Only [ "kitakami-fly-prompt-mossui" ] in
   [
-    open_menu "Main_menu" "remember-moves" (Only [ "main-menu"; "save-yes-no" ]);
-    open_menu "Main_menu" "starter" (Only [ "menu-party-card" ]);
-    open_menu "Menu_highlight" "settings" (Only main_menu_frames);
-    open_menu "Menu_rows" "settings" (Only main_menu_frames);
-    open_menu "Menu_rows" "remember-moves" (Only [ "main-menu"; "save-yes-no" ]);
-    open_menu "Menu_rows" "starter"
-      (Only
-         [
-           "auto-heal-card-page-2";
-           "auto-heal-card-page-3";
-           "menu-bag-over-sky";
-           "menu-party-card";
-         ]);
-    open_menu "Ride_indicator" "remember-moves"
-      (Only [ "main-menu"; "save-yes-no" ]);
-    open_menu "Ride_indicator" "settings" (Only [ "main-menu-dark-background" ]);
+    overlap "Tutorial_card" "the auto-heal tutorial's card over the open menu"
+      "main_menu"
+      (Only [ "auto-heal-card-page-2"; "auto-heal-card-page-3" ]);
+    overlap "Yes_no" "the save prompt's Yes and No" "main_menu"
+      (Only [ "save-prompt-on-yes"; "save-yes-no" ]);
     overlap "Tutorial_card" "a page of the map's tutorial, a cream card"
       "map_app"
       (Only
@@ -131,25 +109,28 @@ let known_defects =
     defect "Map_region"
       "reads a region off the map app: the Options list, grass, snow"
       [
+        ("main_menu", 2);
         ("map-tutorial", 1);
         ("new-game", 3);
         ("options", 32);
         ("overworld", 9);
         ("remember-moves", 4);
-        ("starter", 3);
+        ("starter", 1);
         ("summary", 1);
       ];
     defect "Orthworm_in_sight"
       "steel-grey that is no Orthworm: a wall, a look's portrait, the alert's \
        burst"
-      [ ("new-game", 4); ("remember-moves", 2); ("starter", 2) ];
+      [
+        ("main_menu", 2); ("new-game", 4); ("remember-moves", 1); ("starter", 1);
+      ];
     defect "Lock_plate" "a pale pill-sized patch reads as the level pill"
       [
         ("map_app", 2); ("overworld", 4); ("remember-moves", 1); ("summary", 3);
       ];
     defect "Battle_party_menu"
       "the main menu's party column and a move list's rows read as the list"
-      [ ("remember-moves", 2); ("summary", 2) ];
+      [ ("main_menu", 2); ("summary", 2) ];
     defect "Battle_intro_arrow"
       "any white in its box reads as the arrow: the map app, move lists, a \
        keyboard"
@@ -166,7 +147,7 @@ let known_defects =
       [ ("options", 33); ("overworld", 1); ("summary", 14) ];
     defect "Move_learn_choice"
       "any Yes/No prompt's two rows read as the choice's"
-      [ ("map_app", 1); ("options", 2); ("settings", 1) ];
+      [ ("main_menu", 2); ("map_app", 1); ("options", 2) ];
     defect "Ride_indicator"
       "a dark strip with no main menu reads as on foot: the map app, a new \
        game's screens"
@@ -178,15 +159,13 @@ let known_defects =
       "the summary's and move lists' header and footer read as the Options \
        list's"
       [ ("summary", 13) ];
-    defect "Home_tile" "a zoomed-out map scores as HOME's title"
-      [ ("map_app", 1) ];
     defect "Esp_training_screen"
       "a black frame reads as the bubble's white edges"
       [ ("overworld", 1) ];
     defect "Box_screen"
       "dark flat bars read as the box screen: the map app, a new game's \
        screens, black"
-      [ ("map_app", 19); ("new-game", 7); ("overworld", 2); ("settings", 1) ];
+      [ ("main_menu", 1); ("map_app", 19); ("new-game", 7); ("overworld", 2) ];
     defect "Bag_menu"
       "the Options list's and the summary's headers read as the Bag's"
       [ ("options", 33); ("summary", 14) ];

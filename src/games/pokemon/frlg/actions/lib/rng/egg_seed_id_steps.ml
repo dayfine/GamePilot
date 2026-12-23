@@ -54,7 +54,7 @@ let catch_steps ~log ~reset_mode =
     ~on_miss:(fun ~party:_ -> ())
     ~config:(Battle_catch_steps.config_for policy)
     ~adapt:(fun () -> Fun.id)
-    ~policy
+    ~policy ()
 
 let shiny_intro (pc : Wild_rng.policy_catch_steps) =
   match pc.detect_shiny with

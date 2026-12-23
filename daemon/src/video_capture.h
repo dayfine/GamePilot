@@ -25,8 +25,18 @@ class FrameSource {
   virtual ~FrameSource() = default;
 
   // Blocks until the next frame (BGR) and writes it to `frame`. Returns false
-  // when the source has ended or failed.
+  // when no frame came: for good, unless the source can_recover().
   virtual bool read(cv::Mat& frame) = 0;
+
+  // Whether frames may still come after read() returned false. A capture card
+  // says yes: OpenCV gives up on a read after a while with no new picture (1 s
+  // on macOS) but the card keeps running. A video that ended says no.
+  virtual bool can_recover() const { return false; }
+
+  // Opens the device again, for a source that can_recover(); false when it did
+  // not open. Call it on the thread that calls read(). It can block for a few
+  // seconds.
+  virtual bool reopen() { return false; }
 
   // Frames per second the source delivers.
   virtual double frame_rate() const = 0;
@@ -41,7 +51,8 @@ class FrameSource {
 };
 
 struct CaptureCardConfig {
-  // A device index ("0") or a name or path OpenCV opens as is.
+  // A device index ("0"), an AVFoundation id ("avf:0x110000534d2109") or a
+  // name or path OpenCV opens as is (capture_device.h).
   std::string device;
   int width = 1920;
   int height = 1080;
@@ -58,15 +69,23 @@ struct CaptureCardConfig {
 std::string effective_capture_fourcc(const std::string& configured_fourcc,
                                      bool prefer_mjpg);
 
+inline constexpr int kWarmupMaxFrames = 600;
+inline constexpr double kWarmupTimeoutMs = 5000.0;
+
 // Reads a frame from `source`, discarding initial all-black frames (such as
 // HDMI lock-in frames on USB capture cards) up to `max_frames` or `timeout_ms`,
 // whichever comes first. Keeps the last non-empty frame if every frame in the
 // window is black or the source ends early. Returns false only if no non-empty
-// frame could be read at all.
+// frame could be read at all. `black_frames`, if given, gets how many black
+// frames were read. Some USB cards send black for seconds after the stream
+// opens in MJPG (issue #1134), so the window is 5 s, not one HDMI lock-in.
 bool read_warmup_frame(FrameSource& source, const Clock& clock, cv::Mat& frame,
-                       int max_frames = 15, double timeout_ms = 1000.0);
+                       int max_frames = kWarmupMaxFrames,
+                       double timeout_ms = kWarmupTimeoutMs,
+                       int* black_frames = nullptr);
 
-// Opens the capture card. Throws BackendError if it does not open.
+// Opens the capture card. Throws BackendError if it does not open or its id
+// is not present.
 std::unique_ptr<FrameSource> open_capture_card(const CaptureCardConfig& config);
 
 // Opens a recorded video and plays it at its own frame rate: each frame is

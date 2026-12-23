@@ -138,16 +138,59 @@ let test_table_invariants () =
          t.template.level = 70 && t.template.ability_kind = 2)
        regis);
   let rotom = Option.get (Static_targets.find "rotom") in
-  check "rotom uses Direct_no_pokemon_model and Standing_at_encounter"
+  check "rotom uses Direct_no_pokemon_model, Standing_at_encounter, delay 89"
     (rotom.default_trigger = Static_targets.Direct_no_pokemon_model
     && rotom.entry_mode = Static_targets.Standing_at_encounter
-    && rotom.template.guaranteed_ivs = 0);
+    && rotom.template.guaranteed_ivs = 0
+    && rotom.advances_after_accept = 89
+    && rotom.timeline.pokemon_models = 0
+    && rotom.timeline.timeline_buffer = None);
   let kyogre = Option.get (Static_targets.find "kyogre") in
   let dialga = Option.get (Static_targets.find "dialga") in
+  let uxie = Option.get (Static_targets.find "uxie") in
+  let azelf = Option.get (Static_targets.find "azelf") in
+  let heatran = Option.get (Static_targets.find "heatran") in
+  let regigigas = Option.get (Static_targets.find "regigigas") in
+  let darkrai = Option.get (Static_targets.find "darkrai") in
+  let arceus = Option.get (Static_targets.find "arceus") in
   check "ramanas vs sinnoh entry modes"
     (kyogre.entry_mode = Static_targets.Ramanas_slate_chamber
     && dialga.entry_mode = Static_targets.Standing_at_encounter
-    && giratina.entry_mode = Static_targets.Standing_at_encounter)
+    && giratina.entry_mode = Static_targets.Standing_at_encounter);
+  check "all targets have non-empty save_spot"
+    (List.for_all
+       (fun (t : Static_targets.t) -> String.length t.save_spot > 0)
+       Static_targets.all);
+  check "dialga white_delay_seconds=2.0"
+    (dialga.timeline.white_delay_seconds = 2.0);
+  check "dialga advance_delay=0" (dialga.timeline.advance_delay = 0);
+  check "dialga opening_advances=2" (dialga.timeline.opening_advances = 2);
+  check "dialga timeline_buffer=Some 110"
+    (dialga.timeline.timeline_buffer = Some 110);
+  check "dialga advances_after_accept=84" (dialga.advances_after_accept = 84);
+  check "uxie advances_after_accept=85" (uxie.advances_after_accept = 85);
+  check "azelf advances_after_accept=85" (azelf.advances_after_accept = 85);
+  check "giratina white_delay_seconds=2.0"
+    (giratina.timeline.white_delay_seconds = 2.0);
+  check "giratina advance_delay=2" (giratina.timeline.advance_delay = 2);
+  check "giratina opening_advances=2" (giratina.timeline.opening_advances = 2);
+  check "regigigas advances_after_accept=85"
+    (regigigas.advances_after_accept = 85);
+  check "regigigas timeline_buffer=Some 200"
+    (regigigas.timeline.timeline_buffer = Some 200);
+  check "regigigas fallback=Reidentify_1pk"
+    (regigigas.fallback = Static_targets.Reidentify_1pk);
+  check "heatran timeline_buffer=Some 300"
+    (heatran.timeline.timeline_buffer = Some 300);
+  check "heatran fallback=Doorway_0pk_reidentify 17"
+    (heatran.fallback = Static_targets.Doorway_0pk_reidentify { npcs = 17 });
+  check "darkrai timeline_buffer=None" (darkrai.timeline.timeline_buffer = None);
+  check "darkrai fallback=Reidentify_1pk"
+    (darkrai.fallback = Static_targets.Reidentify_1pk);
+  check "arceus white_delay_seconds=30.0"
+    (arceus.timeline.white_delay_seconds = 30.0);
+  check "arceus timeline_buffer=Some 220"
+    (arceus.timeline.timeline_buffer = Some 220)
 
 let test_synchronize_calibration () =
   let seed =

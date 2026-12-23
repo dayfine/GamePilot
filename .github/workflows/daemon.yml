@@ -45,9 +45,22 @@ jobs:
       - name: Install OpenCV (macOS)
         if: runner.os == 'macOS'
         # opencv@4 as Arduino-Source's macOS CI; keg-only, so point CMake at it.
+        # The runner image's Homebrew does not auto-update, so its formula data can
+        # name an opencv@4 bottle built against an older ffmpeg than the one it
+        # pours (dyld: Symbol not found at test time); brew update first, then
+        # check the ffmpeg is the one opencv@4's bottle names in its receipt.
         run: |
+          brew update --quiet
           brew install opencv@4 ninja
-          echo "CMAKE_PREFIX_PATH=$(brew --prefix opencv@4)" >> "$GITHUB_ENV"
+          prefix=$(brew --prefix opencv@4)
+          built=$(jq -r '.runtime_dependencies[] | select(.full_name == "ffmpeg") | .pkg_version' "$prefix/INSTALL_RECEIPT.json")
+          have=$(brew list --versions ffmpeg | awk '{print $2}')
+          if [ "$built" != "$have" ]; then
+            echo "::error::opencv@4 was built against ffmpeg $built but Homebrew installed $have"
+            exit 1
+          fi
+          echo "opencv@4 $(brew list --versions opencv@4 | awk '{print $2}') with ffmpeg $have"
+          echo "CMAKE_PREFIX_PATH=$prefix" >> "$GITHUB_ENV"
       - name: Install OpenCV (Windows)
         if: runner.os == 'Windows'
         shell: bash

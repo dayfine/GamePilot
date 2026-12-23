@@ -205,6 +205,7 @@
  (libraries
   ounit2
   matchers
+  gamepilot.wire
   gamepilot.effects
   gamepilot.frlg_readers
   image_probe_fixtures))
@@ -242,6 +243,31 @@
  (libraries
   ounit2
   matchers
+  gamepilot.effects
+  gamepilot.frlg_readers
+  image_probe_fixtures))
+
+(test
+ (name test_upstairs_column)
+ (modules test_upstairs_column)
+ (deps
+  (glob_files fixtures/upstairs_column.*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.frlg_readers
+  image_probe_fixtures))
+
+(test
+ (name test_link_trade_frames)
+ (modules test_link_trade_frames)
+ (deps
+  (glob_files fixtures/link_trade.*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
   gamepilot.effects
   gamepilot.frlg_readers
   image_probe_fixtures))

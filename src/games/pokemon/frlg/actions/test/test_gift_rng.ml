@@ -159,7 +159,15 @@ let test_target_and_presses () =
   check_eq ~show:Fun.id "switch default seeds" "rng_seeds_switch_fr_eng.json"
     (Wild_rng_plan.default_seeds_for_model "switch");
   check_eq ~show:Fun.id "mgba default seeds" "rng_seeds_mgba_sevii_save.json"
-    (Wild_rng_plan.default_seeds_for_model "mgba")
+    (Wild_rng_plan.default_seeds_for_model "mgba");
+  check_eq ~show:Fun.id "leafgreen switch seeds" "rng_seeds_switch_lg_eng.json"
+    (Wild_rng_plan.default_seeds_for_model ~version:"leafgreen" "switch");
+  check_eq ~show:Fun.id "game=leafgreen" "leafgreen"
+    (Wild_rng_plan.version_of_options
+       (Result.get_ok
+          (Run_options.check
+             [ Frlg_actions.Census_ledger.game_declared ]
+             [ ("game", "leafgreen") ])))
 
 let format_counters_log history =
   history |> List.rev

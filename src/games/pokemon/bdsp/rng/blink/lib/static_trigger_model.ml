@@ -104,7 +104,8 @@ let reset_advance_at ~(context : STL.context) ~start_state ~start_advance
     ~at_seconds =
   Result.map
     (fun events ->
-      start_advance + context.advance_delay + count_before events at_seconds)
+      start_advance + context.opening_advances + context.advance_delay
+      + count_before events at_seconds)
     (STL.simulate_timeline start_state ~context
        ~duration_seconds:(Float.max 0.0 at_seconds +. horizon_extra_s))
 
@@ -123,3 +124,26 @@ let confirm_counts ~context (anchor : ICR.anchor) ~start_advance ~open_t_ms
       ~at_seconds:((confirm_t_ms -. anchor.anchor_time_ms) /. ms_per_s)
   in
   Ok { reset; chamber_low; chamber_high }
+
+let midpoint_of_event (anchor : ICR.anchor) ~rel_index events =
+  match List.nth_opt events rel_index with
+  | None -> Error "Static_rng_trigger: timeline horizon too short for open"
+  | Some (ev : STL.event) ->
+      let prev_s =
+        if rel_index = 0 then 0.0
+        else (List.nth events (rel_index - 1)).time_seconds
+      in
+      let mid_s = (prev_s +. ev.time_seconds) /. 2.0 in
+      Ok (anchor.anchor_time_ms +. (mid_s *. ms_per_s))
+
+let open_time_1pk (anchor : ICR.anchor) ~target_advance =
+  let rel_index = target_advance - first_chamber_advance anchor in
+  let first_pokemon_blink_seconds =
+    (anchor.next_pokemon_blink_min_seconds
+   +. anchor.next_pokemon_blink_max_seconds)
+    /. 2.0
+  in
+  Result.bind
+    (chamber_events anchor ~first_pokemon_blink_seconds
+       ~duration_seconds:(horizon_seconds anchor ~events:(max 1 rel_index)))
+    (midpoint_of_event anchor ~rel_index)

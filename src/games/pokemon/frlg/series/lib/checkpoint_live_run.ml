@@ -30,6 +30,7 @@ let options setup ?picture cp log : Frlg_checkpoints.Checkpoint_run.options =
       (match setup.backend with Switch _ -> "switch" | Mgba _ -> "mgba");
     rng_reset_mode;
     console_id = setup.console_id;
+    open_stage = Living_dex_need.of_console setup.console_id;
     state =
       (match setup.backend with
       | Mgba _ -> Some cp.start_state
@@ -51,10 +52,14 @@ let keep_event_state setup cp log =
       Some (Event_state_files.keep ~states:setup.states ~checkpoint:cp.id ~log)
   | Switch _ -> None
 
-let run_checkpoint setup ?picture cp watch log () =
+let run_checkpoint setup ?picture ?assume_start cp watch log () =
   match
-    Frlg_checkpoints.Checkpoint_run.run ?at:cp.at ?end_at:cp.end_at
+    Frlg_checkpoints.Checkpoint_run.run ?at:cp.at ?assume_start
+      ?end_at:cp.end_at
       ~on_event:(Frlg_checkpoints.Plan_watch.on_event watch)
+      ?on_saved:
+        (Last_end.on_saved ~states:setup.states ~console_id:setup.console_id
+           ~log setup.backend)
       ?from_event:cp.partial
       ?keep_event_state:(keep_event_state setup cp log)
       ~kept_party:(Party_upkeep.at_start setup cp)
@@ -77,10 +82,10 @@ let on_raised e =
 
 (* The checkpoint, shown on the watch page as it runs; a Stop there ends it
    at the event it was in. With how it ended, for the console's steps. *)
-let checkpoint_outcome setup ?picture cp log =
+let checkpoint_outcome setup ?picture ?assume_start cp log =
   let watch = Frlg_checkpoints.Plan_watch.create cp.plan.checkpoint in
   Daemon_run.guard_session ~on_stop:(on_stop watch log) ~on_raised
-    (run_checkpoint setup ?picture cp watch log)
+    (run_checkpoint setup ?picture ?assume_start cp watch log)
 
 let frame_path setup id =
   Frlg_checkpoints.Start_check.frame_file ~states:setup.states id
@@ -94,14 +99,44 @@ let start_frame_path setup cp =
 
 (* On the Switch: initial screen check and back to the last save (unless already
    at start), then the start check and the run. *)
+(* Where the console's last save stands; an unreadable file is logged
+   and taken as none. *)
+let last_end setup log =
+  match Last_end.load ~states:setup.states ~console_id:setup.console_id with
+  | Ok at -> at
+  | Error e ->
+      log ("[Start] the last end did not read: " ^ e);
+      None
+
+let log_position log = function
+  | Some at -> log ("[Start] reckoned at " ^ Pose.observed_to_string at)
+  | None -> ()
+
+(* After a pass saved on the console: its end, for the next run's start. *)
+let write_last_end setup log at =
+  match Last_end.write ~states:setup.states ~console_id:setup.console_id at with
+  | Ok () -> ()
+  | Error e -> log ("[Run] could not keep the last end: " ^ e)
+
+let keep_last_end setup log at =
+  match (setup.backend, at) with
+  | Daemon_process.Switch _, Some _ when setup.save_after_pass ->
+      write_last_end setup log at
+  | _ -> ()
+
 let console_run setup ~picture cp ~already_at_start log =
   let roster =
     Frlg_actions.Party_roster.(to_list (of_string setup.common.party))
   in
   let party = Console_session.start_party ~roster cp.before in
   let steps = Console_runs.before_run ~already_at_start in
+  let last_end = if Option.is_some cp.at then None else last_end setup log in
+  let start = cp.plan.checkpoint.start in
   match
-    Console_session.before ~log ~picture ~home_tile:setup.home_tile
+    Console_session.before
+      ~new_game:(Console_session.starts_new_game cp.plan)
+      ~log ~picture ~home_tile:setup.home_tile
+      ~keep_frames:(Console_start.keep_frames ~carried:cp.at ~last_end start)
       ~frame_path:(start_frame_path setup cp)
       ~start_path:
         (Frlg_checkpoints.Start_check.start_file ~states:setup.states
@@ -111,14 +146,17 @@ let console_run setup ~picture cp ~already_at_start log =
   | Error reason ->
       log ("[Console] " ^ reason);
       (Failed { at = "start"; reason; repeats = true }, Console_runs.Stopped)
-  | Ok () -> checkpoint_outcome setup ~picture cp log
+  | Ok proven ->
+      let at = Console_start.position ~carried:cp.at ~proven ~last_end in
+      log_position log at;
+      checkpoint_outcome setup ~picture ~assume_start:proven { cp with at } log
 
 (* On the Switch, once the failure frame is saved: the steps after the run. *)
 let console_after setup cp log (outcome, kind) =
   let steps =
     Console_runs.after_run ~save_after_pass:setup.save_after_pass kind
   in
-  let next_frame = Option.map (frame_path setup) cp.next_id in
+  let next_frame = Option.map (frame_path setup) cp.next_from_end in
   match Console_session.after ~log ~next_frame steps with
   | Ok () -> outcome
   | Error reason -> Failed { at = "save"; reason; repeats = true }
@@ -152,14 +190,26 @@ let emulator_run setup cp log record =
   | Passed _ -> ());
   outcome
 
-let switch_run setup ~picture cp ~already_at_start log record =
-  let ((outcome, _) as ended) =
-    console_run setup ~picture cp ~already_at_start log
+let stop_if_licence_in_use ~picture ~log ~save_failure body =
+  let on_stop reason =
+    log ("[Run] " ^ reason);
+    save_failure ();
+    Failed { at = "console steps"; reason; repeats = true }
   in
-  (match outcome with
-  | Failed _ -> Daemon_run.save_failure ~log record ~save_states:false
-  | Passed _ -> ());
-  console_after setup cp log ended
+  Daemon_run.guard_session ~on_stop
+    ~on_raised:(fun e -> fst (on_raised e))
+    (fun () -> Switch.Licence_in_use.stop_when_shown ~picture body)
+
+let switch_run setup ~picture cp ~already_at_start log record =
+  let save_failure () =
+    Daemon_run.save_failure ~log record ~save_states:false
+  in
+  stop_if_licence_in_use ~picture ~log ~save_failure (fun () ->
+      let ((outcome, _) as ended) =
+        console_run setup ~picture cp ~already_at_start log
+      in
+      (match outcome with Failed _ -> save_failure () | Passed _ -> ());
+      console_after setup cp log ended)
 
 let in_session setup cp ~already_at_start ~progress ~log record
     (backend : Wire.backend) =

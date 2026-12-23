@@ -250,8 +250,8 @@ Emerald, Colosseum, XD, events) are not listed.
   Magcargo, Piloswine, Donphan, Pupitar, Tyranitar by level (`candy_level`), Bellossom by the Sun
   Stone (`use_evolution_stone`). The ledger's `evolve` steps and `candy_level` know levels and
   stones only, so friendship evolutions are in (d).
-- **(c) static, gift or roamer: 5.** Lugia and Ho-Oh (`frlg.navel_rock`), Deoxys
-  (`frlg.birth_island`), Raikou (`frlg.roaming_rng`; this save's roamer, from Squirtle), and
+- **(c) static, gift or roamer: 5.** Lugia and Ho-Oh (`frlg.legendaries`), Deoxys
+  (`frlg.legendaries`), Raikou (`frlg.roaming_rng`; this save's roamer, from Squirtle), and
   Togepi: an egg from the Water Labyrinth's gentleman, which needs a `gift_rng` target first
   (#600 tracks gifts).
 - **(d) needs a new program or a second save: 19.** Eggs: Pichu, Cleffa, Igglybuff, Togetic (a
@@ -316,10 +316,10 @@ Each row was read again against pret's tables and the maps (rates are a map's su
 | 246 | Larvitar | a | Sevault Canyon grass 5% Lv15-20 | Sevii 6-7 (Rainbow Pass, sevii_story 10) |
 | 247 | Pupitar | b | Larvitar copy, Lv 30 | Sevii 6-7 (Rainbow Pass, sevii_story 10) |
 | 248 | Tyranitar | b | Larvitar copy, Lv 30 then 55 | Sevii 6-7 (Rainbow Pass, sevii_story 10) |
-| 249 | Lugia | c | Navel Rock; frlg.navel_rock | Mystic Ticket (ACE) |
-| 250 | Ho-Oh | c | Navel Rock; frlg.navel_rock | Mystic Ticket (ACE) |
+| 249 | Lugia | c | Navel Rock; frlg.legendaries | Mystic Ticket (ACE) |
+| 250 | Ho-Oh | c | Navel Rock; frlg.legendaries | Mystic Ticket (ACE) |
 | 335 | Wynaut | d | breed Wobbuffet + Ditto, Lax Incense (Lost Cave) | Four Island Day Care |
-| 385 | Deoxys | c | Birth Island; frlg.birth_island | Aurora Ticket (ACE) |
+| 385 | Deoxys | c | Birth Island; frlg.legendaries | Aurora Ticket (ACE) |
 
 **Corrections to the first draft.** Sentret's Seven Island grass is the Sevault Canyon *Entrance*,
 not the Canyon. Phanpy is 20% Lv15 in the Canyon and 15% Lv10-15 in the Entrance. Murkrow is 20%
@@ -345,7 +345,7 @@ back, and ends healed at Vermilion's Center with the catch deposited.
 
 Each plan is one species: a round trip, Vermilion → Seagallop → island → catch → back. Plans that
 share an island run one after another; the numbers are their `dex_collection` checkpoints
-(`78-switch-natu` and on):
+(`78-natu` and on):
 
 1. **Sun Stone** from Ruin Valley (behind three Strength boulders), for Bellossom at the end.
 2. **Six Island:**
@@ -480,14 +480,16 @@ censuses only through moves the series runner knows:
   `living_dex`: the species' own slot) puts each deposit in its slot in the kept census, in
   `.have.json` and in this file, and the census stays fresh (`Census_after_pass`,
   `Box_deposits`). A deposit of a catch made by an RNG catch action is recorded as shiny.
+  The plan's withdraws of a named species or slot, its Day Care moves and its party swaps are
+  followed too, all in plan order.
 - `Box_deposits` is an allow-list: every other event must be of a kind known to put no Pokémon
   in a box (walks, travel, field moves, battles that catch nothing, shops, heals, saves, menus,
   talks and scenes). A Pokémon comes into the save only through an action that obtains it (a
   catch, `gift_rng`, `revive_fossil`, a prize), and the plan files it with its deposit.
   Anything else (an in-game trade; a
-  deposit with no `"to"`; a withdraw; an action not on the list; a catch the plan does not
-  deposit; an event that may change a party member's species; a partial run) marks the census
-  out of date and sets the file's `stale_since`. The next census rewrites it.
+  deposit with no `"to"`; a withdraw of no named species; an action not on the list; a catch
+  the plan does not deposit; a party swap while a catch is in the party; an event that may
+  change a party member's species; a partial run) marks the census out of date and sets the file's `stale_since`. The next census rewrites it.
 
 So a catch plan keeps the file current by depositing its shiny with `"to": "living_dex"`. The
 RNG catch fragments (wild and `gift_rng`) deposit with `"to": "living_dex_if_free"`: the
@@ -532,16 +534,16 @@ is this save's own and obeys.
 
 | Evolves into | Send one more | Held item: where in FRLG | only_in | Partner save needs the National Dex | Copy caught by |
 |---|---|---|---|---|---|
-| Alakazam | Kadabra | none | both | no | Abra, `45-switch-abra`, Rare Candies to Lv 16 |
-| Machamp | Machoke | none | both | no | `61-switch-machoke` |
-| Golem | Graveler | none | both | no | Geodude, `43-switch-geodude`, Rare Candies to Lv 25 |
-| Gengar | Haunter | none | both | no | `48-switch-haunter` |
-| Politoed | Poliwhirl | King's Rock: one ball, Sevault Canyon (18, 45) | both | yes | `67-switch-poliwhirl` |
+| Alakazam | Kadabra | none | both | no | Abra, `45-abra`, Rare Candies to Lv 16 |
+| Machamp | Machoke | none | both | no | `61-machoke` |
+| Golem | Graveler | none | both | no | Geodude, `43-geodude`, Rare Candies to Lv 25 |
+| Gengar | Haunter | none | both | no | `48-haunter` |
+| Politoed | Poliwhirl | King's Rock: one ball, Sevault Canyon (18, 45) | both | yes | `67-poliwhirl` |
 | Slowking | Slowpoke | King's Rock: the same ball, so a LeafGreen save needs a second | leafgreen | yes | none yet (LeafGreen) |
-| Steelix | Onix | Metal Coat: one ball, Memorial Pillar (4, 47) | both | yes | `62-switch-onix` |
-| Scizor | Scyther | Metal Coat: a second one, copied with the Mail Glitch | firered | yes | `10-shiny-scyther` |
-| Kingdra | Seadra | Dragon Scale: one ball, Water Path (17, 87) | both | yes | `69-switch-seadra` |
-| Porygon2 | Porygon | Up-Grade: one ball, Rocket Warehouse (4, 5) | both | yes | `55-switch-porygon` (Game Corner prize) |
+| Steelix | Onix | Metal Coat: one ball, Memorial Pillar (4, 47) | both | yes | `62-onix` |
+| Scizor | Scyther | Metal Coat: a second one, copied with the Mail Glitch | firered | yes | `10-scyther` |
+| Kingdra | Seadra | Dragon Scale: one ball, Water Path (17, 87) | both | yes | `69-seadra` |
+| Porygon2 | Porygon | Up-Grade: one ball, Rocket Warehouse (4, 5) | both | yes | `55-porygon` (Game Corner prize) |
 
 **Counts.** A FireRed save needs 9 more copies (every row but Slowking); a LeafGreen save 9 too (every
 row but Scizor), each traded there and back. Trades can
@@ -591,26 +593,26 @@ later game and need no copy here, since a shiny parent does not make a shiny egg
 
 | Later species | Gen | Keep one more | How it evolves there (PokeAPI) | only_in | Copy caught by |
 |---|---|---|---|---|---|
-| Magnezone | 4 | Magneton | Thunder Stone (SwSh, BDSP); level up at a magnetic field | both | `18-switch-magneton` |
+| Magnezone | 4 | Magneton | Thunder Stone (SwSh, BDSP); level up at a magnetic field | both | `18-magneton` |
 | Lickilicky | 4 | Lickitung | level up knowing Rollout | both | eggs |
 | Rhyperior | 4 | Rhydon | trade holding a Protector; Protector in Legends: Arceus | both | Rhyhorn, none yet; Rare Candies to Lv 42 |
 | Tangrowth | 4 | Tangela | level up knowing Ancient Power | both | none yet |
-| Electivire | 4 | Electabuzz | trade holding an Electirizer; the item in Legends: Arceus | firered | `46-switch-electabuzz` |
+| Electivire | 4 | Electabuzz | trade holding an Electirizer; the item in Legends: Arceus | firered | `46-electabuzz` |
 | Magmortar | 4 | Magmar | trade holding a Magmarizer; the item in Legends: Arceus | leafgreen | none yet (LeafGreen) |
-| Porygon-Z | 4 | Porygon2 | trade holding a Dubious Disc; the item in Legends: Arceus | both | `55-switch-porygon`, traded with a second Up-Grade (Mail Glitch) |
+| Porygon-Z | 4 | Porygon2 | trade holding a Dubious Disc; the item in Legends: Arceus | both | `55-porygon`, traded with a second Up-Grade (Mail Glitch) |
 | Togekiss | 4 | Togetic | Shiny Stone | both | eggs (Togepi) |
-| Yanmega | 4 | Yanma | level up knowing Ancient Power | both | `79-switch-yanma` |
+| Yanmega | 4 | Yanma | level up knowing Ancient Power | both | `79-yanma` |
 | Mismagius | 4 | Misdreavus | Dusk Stone | leafgreen | none yet (LeafGreen) |
 | Honchkrow | 4 | Murkrow | Dusk Stone | firered | none yet (Lost Cave) |
 | Weavile | 4 | Sneasel | level up at night holding a Razor Claw | leafgreen | none yet (LeafGreen) |
-| Mamoswine | 4 | Piloswine | level up knowing Ancient Power | both | Swinub, `91-switch-swinub`, Rare Candies to Lv 33 |
+| Mamoswine | 4 | Piloswine | level up knowing Ancient Power | both | Swinub, `91-swinub`, Rare Candies to Lv 33 |
 | Leafeon | 4 | Eevee | Leaf Stone (SwSh, BDSP, SV); level up by a Moss Rock | both | eggs |
 | Glaceon | 4 | Eevee | Ice Stone (SwSh, BDSP, SV); level up by an Ice Rock | both | eggs |
 | Sylveon | 6 | Eevee | level up knowing a Fairy move with high friendship | both | eggs |
 | Espeon | 2 | Eevee | level up with high friendship by day | both | eggs |
 | Umbreon | 2 | Eevee | level up with high friendship at night | both | eggs |
-| Kleavor | 8 | Scyther | Black Augurite (Legends: Arceus only) | firered | `10-shiny-scyther` |
-| Annihilape | 9 | Primeape | use Rage Fist 20 times (SV) | both | `64-switch-primeape` |
+| Kleavor | 8 | Scyther | Black Augurite (Legends: Arceus only) | firered | `10-scyther` |
+| Annihilape | 9 | Primeape | use Rage Fist 20 times (SV) | both | `64-primeape` |
 | Dudunsparce | 9 | Dunsparce | level up knowing Hyper Drill (SV) | both | none yet (Three Isle Port) |
 | Munchlax | 4 | none | pre-evolution: Snorlax bred holding a Full Incense | both | - |
 | Mime Jr. | 4 | none | pre-evolution: Mr. Mime bred holding an Odd Incense | both | - |
@@ -648,7 +650,7 @@ the line's `wanted` grows by one. The step takes `"trade"` with the held item, o
   "species": "haunter",
   "wanted": 2,
   "why": "Gengar evolves only by a link trade: a second Haunter traded there and back",
-  "checkpoint": "48-switch-haunter",
+  "checkpoint": "48-haunter",
   "also": ["gengar"],
   "evolve": [{ "from": "haunter", "into": "gengar", "trade": null }]
 }

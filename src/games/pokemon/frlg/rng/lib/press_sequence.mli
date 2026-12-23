@@ -8,9 +8,9 @@ type t =
       (** The ["wild_rng"] action's Sweet Scent, in grass or on water
           (["wild"]). *)
   | Super_rod
-      (** The ["wild_rng"] action's registered Super Rod, its cast and timed
-          hook A (["super_rod"]): the fork's fishing target, its own advances
-          offset, so its correction is kept apart from Sweet Scent's. *)
+      (** The ["wild_rng"] action's registered fishing rod (Good Rod or Super
+          Rod), its cast and timed hook A (["super_rod"]): the fork's fishing
+          target, kept apart from Sweet Scent's offset. *)
   | Gift
       (** The ["gift_rng"] action's Celadon Game Corner prize claim (["gift"]:
           the key every gift shared before each dialog learned its own). *)
@@ -23,6 +23,9 @@ type t =
   | Gift_lapras
       (** The ["gift_rng"] action's Silph Co. Lapras employee (["gift_lapras"]).
       *)
+  | Gift_starter
+      (** The ["gift_rng"] action's starter ball in Oak's lab
+          (["gift_starter"]). *)
   | Static_talk
       (** The ["static_rng"] action's ["talk"] trigger: talking to the Pokémon
           from a Start menu hold (["static_talk"]). *)
@@ -42,15 +45,15 @@ type t =
 val all : t list
 (** Every sequence, in the order the calibration file lists them. *)
 
-val wild : super_rod:bool -> t
-(** The ["wild_rng"] action's presses: [Super_rod] for the Super Rod, else
-    [Wild] (Sweet Scent). *)
+val wild : fishing:bool -> t
+(** The ["wild_rng"] action's presses: [Super_rod] for a fishing rod (Good Rod
+    or Super Rod), else [Wild] (Sweet Scent). *)
 
 val name : t -> string
 (** The sequence's key in the calibration file: ["wild"], ["super_rod"],
     ["gift"], ["gift_dojo"], ["gift_fossil"], ["gift_eevee"], ["gift_lapras"],
-    ["static_talk"], ["static_poke_flute"], ["static_walk_up"],
-    ["static_talk_then_a"] or ["roamer"]. *)
+    ["gift_starter"], ["static_talk"], ["static_poke_flute"],
+    ["static_walk_up"], ["static_talk_then_a"] or ["roamer"]. *)
 
 val of_name : string -> t option
 (** The sequence of this key; [None] for any other word. *)

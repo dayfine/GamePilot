@@ -1,6 +1,5 @@
 open Frlg_overworld
 open Checkpoint_state
-open Checkpoint_battles
 module Failure = Pokemon_engine.Failure
 
 let ( let* ) = Result.bind
@@ -57,13 +56,33 @@ let cure_statuses t =
   in
   Menu_input.run cure
 
+(* With --options battler=SPECIES, that member fights, switched in on the
+   first turn; else the lead, its moves ranked with its own type's bonus (the
+   foes are not known before the battle), and the backups. *)
+let trainer_script t party =
+  match
+    Run_options.find t.config.program_options Trainer_attackers.battler_option
+  with
+  | Some battler ->
+      Result.map Trainer_battles.battler_script
+        (Trainer_attackers.plan_led_by ~battler party)
+  | None ->
+      Result.map Trainer_battles.damage_script
+        (Trainer_attackers.plan_for_foes ~foes:[] party)
+
 (* A trainer battle on the walk: the attackers chosen from the party read
-   before it ([party]), or, with none read, the lead's moves in slot order;
-   then the statuses it left are cured. *)
+   before it ([party]), the lead's moves ranked against each foe as it comes
+   out, or, with none read, the lead's moves in slot order; then the statuses
+   it left are cured. *)
 let fight_trainer t party () =
+  let chooser =
+    Foe_moves.walk_chooser ~log:t.config.log ~options:t.config.program_options
+      party
+  in
   let fight script =
     let play () =
-      Trainer_battles.play ?script ~log:t.config.log ~fight:(battle t)
+      Trainer_battles.play ?script ~log:t.config.log
+        ~fight:(Foe_moves.battle_on t chooser)
         ~battles:1 ()
     in
     Result.bind (fight_chain ~log:t.config.log ~play 1) (fun () ->
@@ -72,8 +91,7 @@ let fight_trainer t party () =
   match party with
   | None -> fight None
   | Some party ->
-      Result.bind (Trainer_attackers.plan party) (fun plan ->
-          fight (Some (Trainer_battles.damage_script plan)))
+      Result.bind (trainer_script t party) (fun script -> fight (Some script))
 
 let walker ?party ?(watch_trainers = false) ?(fight_wild = false)
     ?(world_of = Fun.id) ?gait t : Route_walk.t =
@@ -106,6 +124,15 @@ let party_for ~needs_moves t =
           t.party_moves <- Some party;
           Some party)
         (Trainer_attackers.read_with_kept ~log:t.config.log ~kept:t.kept_party)
+
+(* A Fly with no slot given finds its member in the party's moves, read as a
+   trainer walk reads them and kept the same way. *)
+let checkpoint_fly_game_steps t : Fly_args.game_steps =
+  {
+    read_party_moves =
+      (fun () ->
+        Result.map (Option.value ~default:[]) (party_for ~needs_moves:true t));
+  }
 
 let arrived t (ended : Route_walk.at) =
   t.at <- Some (Route_target.observed_of t.world ended.place ended.facing)

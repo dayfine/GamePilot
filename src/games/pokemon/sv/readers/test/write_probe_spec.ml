@@ -1,13 +1,11 @@
 (* Prints the [subscribe] params of SV's readers' probes on the native
    viewport, for the daemon's offline [probe_images] tool (regen_fixture.sh):
-   given a language tag, the new-game readers: Scarlet's and Violet's HOME titles
-   ({!Sv_readers.Home_tile}), the language list with that tag's label
+   given a language tag, the new-game readers: the language list with that tag's label
    ({!Sv_readers.Language_list}), the look picker and the ready screen
    ({!Sv_readers.New_game_screens}) and the name keyboard
-   ({!Switch.Keyboard_typing}); given [settings], 01.01-options' non-Options
-   readers (Main_menu, Options_menu screen, Yes_no, Dialog_box); given
-   [options], the Options theme's readers (Main_menu, Options_menu screen and
-   English/zh-Hant row and value searches, Yes_no, Dialog_box); given
+   ({!Switch.Keyboard_typing}); given [options], the Options theme's readers
+   (Main_menu, Options_menu screen and English/zh-Hant row and value searches,
+   Yes_no, Dialog_box); given
    [map-tutorial], 01.02-map-tutorial's (Main_menu, Yes_no,
    Dialog_box, Overworld, White_a_button, Map_screen); given [starter],
    01.03-pick-starter's (Tutorial_card, Menu_highlight, Dialog_box); given
@@ -50,7 +48,9 @@
    {!Sv_readers.Tutorial_card}, {!Sv_readers.Menu_highlight},
    {!Sv_readers.Dialog_box}, {!Sv_readers.Overworld}); given [main-menu], the main menu's
    cursor on either side ({!Sv_readers.Main_menu}, {!Sv_readers.Menu_highlight},
-   {!Sv_readers.Menu_rows}); given [wild-ball], the X under a wild
+   {!Sv_readers.Menu_rows}); given [main_menu], the main menu theme's readers
+   (those plus {!Sv_readers.Ride_indicator}, {!Sv_readers.Dialog_box},
+   {!Sv_readers.Yes_no} and {!Sv_readers.Tutorial_card}); given [wild-ball], the X under a wild
    battle's ball button ({!Sv_readers.Wild_ball_button}); given [mart],
    a Poké Mart's clerk menu and buying list ({!Sv_readers.Mart_screens});
    given [talk-menu], a talk's menu at the right ({!Sv_readers.Talk_menu});
@@ -61,9 +61,12 @@
    given [box-screen], the in-game box screen's boxes
    ({!Sv_readers.Box_screen}); given [academy-place-list], a dorm door's
    list of the Academy's places with 操場's and 校長室's descriptions searched
-   ({!Sv_readers.Academy_place_list}). Each
-   template is named by
-   its file, which the script copies beside the spec. *)
+   ({!Sv_readers.Academy_place_list}); given [curious-mark], the "?" over a
+   curious wild Pokémon ({!Sv_readers.Curious_mark}); given [item-beam], the
+   pink-red pillar over an item on the ground ({!Sv_readers.Item_beam}); given
+   [home-tile], HOME's tiles ({!Switch.Home_screen}) and both games' tile art
+   on them ({!Sv_readers.Home_tile}). Each
+   template is named by its file, which the script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let base name = Filename.basename name
@@ -213,14 +216,18 @@ let overworld_probes () =
     @ starter_probes ()
     @ Overworld.probes ~picture:native)
 
+let home_tile_probes () =
+  let open Sv_readers in
+  Switch.Home_screen.probes ~picture:native (Home_tile.tile_color Scarlet)
+  @ List.concat_map
+      (fun g ->
+        Home_tile.probes g ~art:(Filename.basename (Home_tile.art_template g)))
+      [ Home_tile.Scarlet; Violet ]
+
 let new_game_probes tag =
   let open Sv_readers in
-  List.concat_map
-    (fun g ->
-      Home_tile.probes g ~title:(Filename.basename (Home_tile.title_template g)))
-    [ Home_tile.Scarlet; Violet ]
-  @ Language_list.probes ~picture:native
-      ~label:(Filename.basename (Language_list.label_template tag))
+  Language_list.probes ~picture:native
+    ~label:(Filename.basename (Language_list.label_template tag))
   @ New_game_screens.probes ~picture:native
   @ Switch.Keyboard_typing.probes
 
@@ -250,13 +257,21 @@ let main_menu_probes () =
   @ others (Menu_highlight.probes ~picture:native)
   @ others (Menu_rows.probes ~picture:native)
 
+let main_menu_scene_probes () =
+  let open Sv_readers in
+  each_id_once
+    (main_menu_probes ()
+    @ Ride_indicator.probes ~picture:native
+    @ Dialog_box.probes ~picture:native
+    @ Yes_no.probes ~picture:native
+    @ Tutorial_card.probes ~picture:native)
+
 let () =
   match Sys.argv with
   | [| _; "radar" |] ->
       print
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template))
-  | [| _; "settings" |] -> print (settings_probes ())
   | [| _; "options" |] -> print (options_probes ())
   | [| _; "map-tutorial" |] -> print (map_tutorial_probes ~language:"en")
   | [| _; "map-tutorial"; language |] -> print (map_tutorial_probes ~language)
@@ -299,8 +314,20 @@ let () =
       print
         (Sv_readers.Battle_menu.probes ~picture:native
         @ Sv_readers.Battle_move_menu.probes ~picture:native)
-  | [| _; "meadow-pokemon" |] ->
-      print (Sv_readers.Meadow_pokemon.probes ~picture:native)
+  | [| _; "overworld-pokemon" |] ->
+      print (Sv_readers.Overworld_pokemon.probes ~picture:native)
+  | [| _; "cave-pokemon" |] ->
+      print (Sv_readers.Overworld_pokemon.cave_probes ~picture:native)
+  | [| _; "corridor-surface" |] ->
+      print
+        (Sv_readers.Corridor_surface.probes ~picture:native
+           Sv_readers.Corridor_surface.Grass
+        @ Sv_readers.Corridor_surface.probes ~picture:native
+            Sv_readers.Corridor_surface.Rock_trail
+        @ Sv_readers.Corridor_surface.probes ~picture:native
+            Sv_readers.Corridor_surface.Cave_stone)
+  | [| _; "walkable-ground" |] ->
+      print (Sv_readers.Walkable_ground.probes ~picture:native)
   | [| _; "evolution" |] ->
       print
         (Sv_readers.Evolution_scene.probes ~picture:native
@@ -333,6 +360,7 @@ let () =
         @ Sv_readers.Battle_bag_icons.probes ~picture:native)
   | [| _; "overworld" |] -> print (overworld_probes ())
   | [| _; "main-menu" |] -> print (main_menu_probes ())
+  | [| _; "main_menu" |] -> print (main_menu_scene_probes ())
   | [| _; "wild-ball" |] ->
       print
         (Sv_readers.Wild_ball_button.probes ~picture:native
@@ -348,6 +376,10 @@ let () =
   | [| _; "academy-place-list" |] -> print academy_place_list_probes
   | [| _; "academy-place-list-violet" |] ->
       print academy_place_list_violet_probes
+  | [| _; "curious-mark" |] ->
+      print (Sv_readers.Curious_mark.probes ~picture:native)
+  | [| _; "item-beam" |] -> print (Sv_readers.Item_beam.probes ~picture:native)
+  | [| _; "home-tile" |] -> print (home_tile_probes ())
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
   | [| _; "blackout" |] ->
@@ -360,12 +392,12 @@ let () =
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
-        "usage: write_probe_spec TAG | settings | options | map-tutorial \
-         [LANGUAGE] | starter | radar | player-arrow | map-app | \
-         destination-marker | ride | battle-menu | meadow-pokemon | \
-         dex-rewards | dex-counts | summary | remember-moves | evolution | \
-         white-triangle | battle-status | battle-hp | battle-hp-double | \
-         battle-bag | battle-bag-party | overworld | main-menu | wild-ball | \
-         battle-bag-icons | mart | talk-menu | next-pokemon-prompt | \
-         dialog-box | blackout | gym-icon | esp-training | box-screen | \
-         corridor | academy-place-list"
+        "usage: write_probe_spec TAG | options | map-tutorial [LANGUAGE] | \
+         starter | radar | player-arrow | map-app | destination-marker | ride \
+         | battle-menu | overworld-pokemon | dex-rewards | dex-counts | \
+         summary | remember-moves | evolution | white-triangle | battle-status \
+         | battle-hp | battle-hp-double | battle-bag | battle-bag-party | \
+         overworld | main-menu | main_menu | wild-ball | battle-bag-icons | \
+         mart | talk-menu | next-pokemon-prompt | dialog-box | blackout | \
+         gym-icon | esp-training | box-screen | corridor | academy-place-list \
+         | curious-mark | item-beam | home-tile"

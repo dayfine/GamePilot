@@ -1,0 +1,70 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "17-leave-seafoam",
+    "title": "From Articuno's spot on Seafoam Islands B4F: Escape Rope out to Route 20, Fly to Fuchsia, Articuno stored, healed, outside the Center",
+    "start": {
+      "map": "SeafoamIslands_B4F",
+      "tiles": [
+        [9, 3]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "escape_rope_seafoam",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "escape-rope"
+        },
+        "declared_after": {
+          "map": "Route20",
+          "tiles": [
+            [60, 9]
+          ]
+        },
+        "why": "Seafoam Islands allow escaping, as Cerulean Cave and Mt. Ember do: the rope lands below the cave mouth the trip walked in by, the west entrance (60, 8) on Route 20 (10-seafoam-west-entrance), as Cerulean Cave's lands below its mouth. Outdoors, where Fly works."
+      },
+      {
+        "id": "fly_fuchsia",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FuchsiaCity"
+        },
+        "declared_after": {
+          "place": "fuchsia_center_outside"
+        },
+        "why": "Fly to Fuchsia City, below its Pokemon Center's door: the nearest Center to Seafoam."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "fuchsia_center_pc"
+          }
+        },
+        "why": "Into Fuchsia's Pokemon Center, below its PC."
+      },
+      {
+        "id": "articuno",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "fuchsia",
+          "species": "articuno"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where 16-articuno saves, at SeafoamIslands_B4F (9, 3) after the catch, with an Escape Rope in the bag and a Fly user. Ends outside Fuchsia's Pokemon Center with Articuno in the PC and the party healed, saved, so the next chain starts anywhere outdoors."
+  }
+}

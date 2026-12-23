@@ -105,6 +105,10 @@ val answer_yes :
     it once an A went in. Moves as {!Screen_state.Choice_talk}, a still box with
     no arrow a page too; fails as [code] when no page or question comes. *)
 
+val answer_no : code:string -> string -> unit
+(** After a talk: B through its pages, then NO (B) to the Yes/No box; fails as
+    [code] when no question comes within {!max_pages} pages. *)
+
 val answer_yes_if_asked : timeout_ms:int -> bool
 (** YES to a Yes/No box that shows within [timeout_ms], answered as
     {!answer_yes} answers it; whether one showed. *)
@@ -120,6 +124,11 @@ val press_until :
 (** Presses the button, [cooldown_ms] apart, until the reader holds (checked
     before each press and while it runs); at most [max_presses] (default 45),
     then fails as [code]. *)
+
+val start_talk : code:string -> string -> unit
+(** Facing someone: A until their text box shows, as the game can drop an A
+    right after a menu closes; fails as [code] with ["<what> did not show"]
+    after 3 presses. *)
 
 val dpad : Grid_geometry.Direction.t -> Wire.button
 (** The D-pad button of a direction. *)

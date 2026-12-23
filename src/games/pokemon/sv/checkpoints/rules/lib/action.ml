@@ -105,6 +105,7 @@ type dialog =
       button : button;
       b_after_a : bool;
       stop_on_overworld : bool;
+      limit_ms : int;
     }
   | Mash_until_white_triangle of { button : button; limit_ms : int }
   | Mash_until_prompt of { answers : int list; settle_ms : int; limit_ms : int }
@@ -119,6 +120,7 @@ type battle =
       heal : Heal_policy.Heal_rule.t list;
       partner_heal : Heal_policy.Heal_rule.t list;
       terastallize : bool;
+      terastallize_every_turn : bool;
       confirm_intro : bool;
       end_on_dialog : bool;
       event_timeout_s : int;
@@ -226,7 +228,8 @@ let dialog_to_string = function
   | Mash_button { button; duration_ms; wait_ms } ->
       Printf.sprintf "mash_button %s %dms (wait %dms)" (button_name button)
         duration_ms wait_ms
-  | Mash_until_overworld { button; b_after_a; stop_on_overworld } ->
+  | Mash_until_overworld { button; b_after_a; stop_on_overworld; limit_ms = _ }
+    ->
       mash_until_overworld_text ~button ~b_after_a ~stop_on_overworld
   | Mash_until_white_triangle { button; limit_ms } ->
       Printf.sprintf "mash_until_white_triangle %s (limit %dms)"

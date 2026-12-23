@@ -62,14 +62,17 @@ let as_one_plan (loaded : Pokemon_engine.Plan.t list) =
       (fun (p : Pokemon_engine.Plan.t) -> p.checkpoint.events)
       loaded
   in
-  { first with checkpoint = { first.checkpoint with events } }
+  Pokemon_engine.Plan.update ~checkpoint:{ first.checkpoint with events } first
 
-(* A member that joins on the way (a Game Corner prize, a capture) is not the
-   save's; the money is said once for all the purchases. *)
+(* A member that joins before anything uses it (a Game Corner prize, a capture)
+   is not the save's; the money is said once for all the purchases. *)
 let chain_need (room : Frlg_checkpoints.Party_room.need) =
   let module Need = Frlg_checkpoints.Need in
   function
-  | Need.Member { species; _ } when List.mem_assoc species room.joins -> None
+  | Need.Member { species; _ }
+    when List.mem_assoc species room.joins && not (List.mem species room.used)
+    ->
+      None
   | Need.Money_at_least { amount; _ } ->
       Some (Need.Money_at_least { amount; for_ = "all the purchases" })
   | n -> Some n
@@ -89,7 +92,7 @@ let until_sale (plan : Pokemon_engine.Plan.t) =
       plan.checkpoint.events
   in
   let events = take resolved in
-  { plan with checkpoint = { plan.checkpoint with events } }
+  Pokemon_engine.Plan.update ~checkpoint:{ plan.checkpoint with events } plan
 
 let is_money = function
   | Frlg_checkpoints.Need.Money_at_least _ -> true
@@ -121,16 +124,9 @@ let chain_lines stocks ~before (loaded : Pokemon_engine.Plan.t list) =
 (* A chain whose first checkpoint starts a new game needs no existing save:
    every later checkpoint's items, badges and party members come from the run
    itself. *)
-let is_new_game (e : Pokemon_engine.Plan.event) =
-  match e.kind with
-  | Pokemon_engine.Plan.Game Pokemon_engine.Pokemon_action.New_game -> true
-  | _ -> false
-
 let starts_new_game = function
   | [] -> false
-  | (first : Pokemon_engine.Plan.t) :: _ ->
-      List.exists is_new_game
-        (Pokemon_engine.Plan.flatten_events first.checkpoint.events)
+  | first :: _ -> Console_session.starts_new_game first
 
 let needs ~plan_dir chain =
   let* loaded = load ~plan_dir chain in

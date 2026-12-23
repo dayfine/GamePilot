@@ -37,16 +37,21 @@ let has_button btn = function
 let fake_game_steps ~on_cmd ~read_screen =
   let clock = ref 0. in
   let cmds = ref [] in
+  let send c =
+    clock := !clock +. float_of_int (step_ms_of_cmd c);
+    cmds := c :: !cmds;
+    on_cmd c
+  in
   let steps : RL.game_steps =
     {
       read_screen = (fun () -> read_screen !clock !cmds);
-      submit =
-        (fun batch ->
-          List.iter
+      submit = List.iter send;
+      race =
+        (fun batch ~stop ->
+          List.exists
             (fun c ->
-              clock := !clock +. float_of_int (step_ms_of_cmd c);
-              cmds := c :: !cmds;
-              on_cmd c)
+              send c;
+              stop (read_screen !clock !cmds))
             batch);
       now = (fun () -> !clock);
       log = (fun _ -> ());

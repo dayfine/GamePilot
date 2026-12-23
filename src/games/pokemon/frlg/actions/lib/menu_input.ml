@@ -158,6 +158,23 @@ let answer_yes ~code ~taken what =
   Effects.with_probes Dialog.yes_no_probes (fun () ->
       answer_yes_from 1 ~code ~taken what)
 
+(* B turns a page as A does, and B on the Yes/No box is NO: a B that lands on
+   the box as it draws answers NO too, so no stray YES is taken. *)
+let rec answer_no_from page ~code what =
+  let ready m = question m || Dialog.advance_arrow m in
+  match Effects.await ~timeout_ms:arrowless_page_ms ready with
+  | Holds m when question m ->
+      ignore (Effects.submit [ Wire.Wait { wait_ms = question_input_ms } ]);
+      press ~cooldown_ms:answer_cooldown_ms Wire.B
+  | (Holds _ | Timeout) when page <= max_pages ->
+      press ~cooldown_ms:page_press_ms Wire.B;
+      answer_no_from (page + 1) ~code what
+  | Holds _ | Timeout -> fail code (what ^ " did not show")
+
+let answer_no ~code what =
+  Effects.with_probes Dialog.yes_no_probes (fun () ->
+      answer_no_from 1 ~code what)
+
 let answer_if_asked ~timeout_ms () =
   match Effects.await ~timeout_ms question with
   | Holds m ->
@@ -181,6 +198,16 @@ let press_until ?(max_presses = default_max_presses) ~code what button
     match Effects.race presses ~stop:reader with
     | Stopped _ -> ()
     | Finished _ -> fail code (what ^ " did not show")
+
+(* pret drops an A in the frames after a menu closes; a box shows within the
+   wait, 335 ms of capture lag included, so a second A turns no page unseen. *)
+type talk_start = { presses : int; press_ms : int }
+
+let talk_start = { presses = 3; press_ms = 1200 }
+
+let start_talk ~code what =
+  press_until ~max_presses:talk_start.presses ~code what Wire.A
+    ~cooldown_ms:talk_start.press_ms Dialog.dialog_up
 
 let dpad : Grid_geometry.Direction.t -> Wire.button = function
   | North -> Up

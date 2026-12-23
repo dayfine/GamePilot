@@ -1,0 +1,34 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "23-clefairy",
+    "title": "Facing the Celadon prize clerk (23-0-clefairy-to-counter's save): shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited",
+    "start": {
+      "map": "CeladonCity_GameCorner_PrizeRoom",
+      "tiles": [
+        [
+          4,
+          4
+        ]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "clefairy",
+        "fragment": "gift_rng_prize",
+        "args": {
+          "town": "celadon",
+          "counter": "celadon_prize_room_mon_clerk",
+          "end": "celadon_prize_room_outside",
+          "species": "clefairy",
+          "prize_row": "1"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

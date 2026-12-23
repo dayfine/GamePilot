@@ -45,7 +45,7 @@ Give each as `--options KEY=VALUE`:
 | `max-potion` | 0 to 999 | default `20` | how many Max Potions to buy at Indigo Plateau's Mart (0 to skip) |
 | `revive` | 0 to 999 | default `20` | how many Revives to buy at Indigo Plateau's Mart (0 to skip) |
 | `full-heal` | 0 to 999 | default `20` | how many Full Heals to buy at Indigo Plateau's Mart (0 to skip) |
-| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 <!-- /generated -->
 
 Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the

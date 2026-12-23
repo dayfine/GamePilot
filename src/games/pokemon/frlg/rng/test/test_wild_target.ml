@@ -67,6 +67,47 @@ let soonest () =
         ~species:"ekans" ~tid_xor_sid ~min_advance:900 ~max_advance:4000
       |> found
 
+let pallet_good_rod =
+  [|
+    { Wild_encounter.species = "horsea"; min_level = 5; max_level = 15 };
+    { Wild_encounter.species = "magikarp"; min_level = 5; max_level = 15 };
+    { Wild_encounter.species = "krabby"; min_level = 5; max_level = 15 };
+  |]
+
+let good_rod_switch_timing () =
+  match Seeds_database.of_json (Yojson.Safe.from_file sevii_table) with
+  | Error e -> "error: " ^ e
+  | Ok db -> (
+      let c = List.hd db.columns in
+      match
+        Wild_target.find ~super_rod:false ~fishing:true Rng_timings.switch
+          ~delays:db.delays ~seeds:c.seeds pallet_good_rod ~species:"krabby"
+          ~tid_xor_sid ~min_advance:1400 ~max_advance:4000
+      with
+      | None -> "none"
+      | Some t ->
+          let expected_fishing =
+            Rng_timings.super_rod Rng_timings.switch
+              ~seed_delay_ms:t.table_delay_ms ~advances:t.advance
+              ~use_teachy_tv:false Rng_timings.no_calibrations
+          in
+          let sweet_scent =
+            Rng_timings.sweet_scent Rng_timings.switch
+              ~seed_delay_ms:t.table_delay_ms ~advances:t.advance
+              ~use_teachy_tv:false Rng_timings.no_calibrations
+          in
+          Printf.sprintf "%s slot=%d fishing=%b differs_from_sweet_scent=%b"
+            t.encounter.species t.encounter.slot
+            (expected_fishing = Ok t.timings)
+            (sweet_scent <> Ok t.timings))
+
+let good_rod_slot_bounds () =
+  [ 0; 59; 60; 79; 80; 99 ]
+  |> List.map (fun roll ->
+         string_of_int
+           (Wild_encounter.slot_number_of_roll ~roll ~size:3 ~super_rod:false))
+  |> String.concat " "
+
 let parse_error text () =
   match Seeds_database.of_json (Yojson.Safe.from_string text) with
   | Ok _ -> "ok"
@@ -94,6 +135,16 @@ let () =
         expectation =
           "seed 08F5 at 33050 ms, advance 988: ekans Lv 11, nature 6, PID \
            4DE0EE39; csf 3348 ingame 10129";
+      };
+      {
+        name = "good rod 3-slot thresholds are 60/20/20 (0..59, 60..79, 80..99)";
+        input = good_rod_slot_bounds;
+        expectation = "0 0 1 1 2 2";
+      };
+      {
+        name = "good rod target uses fishing timings, not sweet scent";
+        input = good_rod_switch_timing;
+        expectation = "krabby slot=2 fishing=true differs_from_sweet_scent=true";
       };
       {
         name = "a seed file without Delay";

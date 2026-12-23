@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1027 473" font-family="Helvetica, Arial, sans-serif">
+<title>area-zero-station-1-to-2</title>
+<rect width="1027" height="473" fill="#f7f7f5"/>
+<polyline id="driven" points="817.9,403.0 813.4,394.9 816.1,391.3 816.1,382.3 812.5,374.2 808.9,366.1 805.3,358.9 806.2,349.9 804.4,342.7 805.3,333.7 804.4,324.7 799.9,316.6 795.4,309.4 789.1,303.1 783.7,295.9 777.4,289.6 769.3,285.1 762.1,279.7 754.0,275.2 745.9,271.6 737.8,268.0 728.8,270.7 720.7,273.4 716.2,273.4 716.2,266.2 709.0,263.5 705.4,265.3 699.1,262.6 699.1,255.4 696.4,247.3 691.0,240.1 685.6,233.8 679.3,226.6 672.1,221.2 665.8,221.2 664.0,213.1 660.4,204.1 654.1,198.7 646.0,195.1 637.0,192.4 628.9,188.8 621.7,183.4 613.6,178.9 605.5,176.2 596.5,176.2 587.5,175.3 578.5,174.4 569.5,173.5 560.5,171.7 555.1,165.4 547.0,167.2 538.9,164.5 529.9,164.5 520.9,165.4 511.9,166.3 502.9,168.1 494.8,168.1 485.8,166.3 476.8,167.2 467.8,168.1 458.8,169.0 449.8,169.0 440.8,169.9 438.1,169.9 435.4,169.9 433.6,170.8 431.8,171.7 423.7,173.5 414.7,174.4 405.7,173.5 397.6,170.8 388.6,169.0 379.6,167.2 370.6,166.3 362.5,164.5 354.4,160.9 346.3,156.4 338.2,153.7 329.2,150.1 321.1,149.2 312.1,150.1 303.1,150.1 294.1,149.2 285.1,147.4 276.1,146.5 267.1,145.6 258.1,144.7 249.1,143.8 240.1,142.9 231.1,142.0 222.1,142.0 213.1,141.1 204.1,141.1 196.0,140.2 187.0,140.2 178.0,140.2" fill="none" stroke="#b5b5b5" stroke-width="5"/>
+<polyline id="slab" points="810.7,321.1 774.7,276.1 745.9,254.5 772.9,236.5 826.9,281.5 810.7,321.1" fill="none" stroke="#8a6d4b" stroke-width="3"/>
+<text x="818.7" y="335.1" font-size="11" fill="#6b5a45">slab (rock)</text>
+<polyline id="chasm-rim" points="718.9,299.5 687.4,274.3 646.9,250.0 591.1,234.7 568.6,221.2 511.9,223.0 421.9,250.0" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="7 4"/>
+<text x="726.9" y="313.5" font-size="11" fill="#6b5a45">chasm-rim (drop)</text>
+<polyline id="big-tree-ledge" points="582.1,230.2 600.1,234.7 613.6,221.2 595.6,207.7 582.1,230.2" fill="none" stroke="#8a6d4b" stroke-width="3"/>
+<text x="590.1" y="244.2" font-size="11" fill="#6b5a45">big-tree-ledge (rock)</text>
+<polyline id="boulder-pile-rocks" points="594.7,165.4 630.7,165.4 630.7,129.4 594.7,129.4 594.7,165.4" fill="none" stroke="#8a6d4b" stroke-width="3"/>
+<text x="602.7" y="179.4" font-size="11" fill="#6b5a45">boulder-pile-rocks (rock)</text>
+<polyline id="cliff-foot" points="790.9,218.5 736.9,187.0 673.9,146.5 619.9,115.0 547.9,128.5 475.9,133.0 403.9,133.0" fill="none" stroke="#3b3b3b" stroke-width="4"/>
+<text x="798.9" y="232.5" font-size="11" fill="#6b5a45">cliff-foot (wall)</text>
+<polyline id="station-2-cliff" points="74.5,223.0 70.0,151.0 74.5,70.0" fill="none" stroke="#3b3b3b" stroke-width="4"/>
+<text x="82.5" y="237.0" font-size="11" fill="#6b5a45">station-2-cliff (wall)</text>
+<circle cx="604.6" cy="216.7" r="7.2" fill="#2e7d32" fill-opacity="0.12"/>
+<circle id="big-tree" cx="604.6" cy="216.7" r="5" fill="#2e7d32"/>
+<text x="612.6" y="208.7" font-size="12" fill="#1b5e20">big-tree</text>
+<circle cx="688.3" cy="258.1" r="13.5" fill="#2e7d32" fill-opacity="0.12"/>
+<circle id="rim-boulder" cx="688.3" cy="258.1" r="5" fill="#2e7d32"/>
+<text x="696.3" y="250.10000000000002" font-size="12" fill="#1b5e20">rim-boulder</text>
+<circle cx="101.5" cy="147.4" r="18.9" fill="#2e7d32" fill-opacity="0.12"/>
+<circle id="station-2-huts" cx="101.5" cy="147.4" r="5" fill="#2e7d32"/>
+<text x="109.5" y="139.4" font-size="12" fill="#1b5e20">station-2-huts</text>
+<circle cx="396.7" cy="230.2" r="64.8" fill="#2e7d32" fill-opacity="0.12"/>
+<circle id="ledge-tree" cx="396.7" cy="230.2" r="5" fill="#2e7d32"/>
+<text x="404.7" y="222.2" font-size="12" fill="#1b5e20">ledge-tree</text>
+<circle cx="612.7" cy="147.4" r="84.6" fill="#2e7d32" fill-opacity="0.12"/>
+<circle id="boulder-pile" cx="612.7" cy="147.4" r="5" fill="#2e7d32"/>
+<text x="620.7" y="139.4" font-size="12" fill="#1b5e20">boulder-pile</text>
+<circle cx="606.4" cy="169.0" r="27.0" fill="#2e7d32" fill-opacity="0.12"/>
+<circle id="path-tree" cx="606.4" cy="169.0" r="5" fill="#2e7d32"/>
+<text x="614.4" y="161.0" font-size="12" fill="#1b5e20">path-tree</text>
+<polyline id="station-1-to-2" points="817.9,403.0 804.4,324.7 783.7,296.8 699.1,262.6 657.7,200.5 610.9,178.0 553.3,163.6 408.4,174.4 322.9,148.3 177.1,139.3" fill="none" stroke="#1f5fbf" stroke-width="3"/>
+<text x="819.1" y="379.8" font-size="11" fill="#17468c">9 s</text>
+<text x="802.0" y="326.8" font-size="11" fill="#17468c">4 s, turn -27</text>
+<text x="749.4" y="295.7" font-size="11" fill="#17468c">10 s, turn -31</text>
+<text x="686.4" y="247.5" font-size="11" fill="#17468c">8 s, turn +34</text>
+<text x="642.3" y="205.2" font-size="11" fill="#17468c">6 s, turn -31</text>
+<text x="590.1" y="186.8" font-size="11" fill="#17468c">7 s, turn -12</text>
+<text x="488.8" y="185.0" font-size="11" fill="#17468c">16 s, turn -18</text>
+<text x="373.6" y="177.3" font-size="11" fill="#17468c">10 s, turn +21</text>
+<text x="258.0" y="159.8" font-size="11" fill="#17468c">16 s, turn -13</text>
+<polyline id="station-1-to-2-simple" points="817.9,403.0 740.5,269.8 627.1,215.8 177.1,139.3" fill="none" stroke="#1f5fbf" stroke-width="3"/>
+<text x="787.2" y="352.4" font-size="11" fill="#17468c">17 s</text>
+<text x="691.8" y="258.8" font-size="11" fill="#17468c">14 s, turn -34</text>
+<text x="410.1" y="193.6" font-size="11" fill="#17468c">51 s, turn -16</text>
+<circle id="door" cx="817.9" cy="403.0" r="6" fill="#c62828"/>
+<text x="825.9" y="395.0" font-size="13" fill="#8e1b1b">0 door</text>
+<circle id="terrace-lawn" cx="804.4" cy="324.7" r="6" fill="#c62828"/>
+<text x="812.4" y="316.7" font-size="13" fill="#8e1b1b">1 terrace-lawn</text>
+<circle id="slab-low-end" cx="783.7" cy="296.8" r="6" fill="#c62828"/>
+<text x="791.7" y="288.8" font-size="13" fill="#8e1b1b">2 slab-low-end</text>
+<circle id="past-slab" cx="740.5" cy="269.8" r="6" fill="#c62828"/>
+<text x="748.5" y="261.8" font-size="13" fill="#8e1b1b">3 past-slab</text>
+<circle id="at-rim-boulder" cx="699.1" cy="262.6" r="6" fill="#c62828"/>
+<text x="707.1" y="254.60000000000002" font-size="13" fill="#8e1b1b">4 at-rim-boulder</text>
+<circle id="big-tree-gap" cx="657.7" cy="200.5" r="6" fill="#c62828"/>
+<text x="665.7" y="192.5" font-size="13" fill="#8e1b1b">5 big-tree-gap</text>
+<circle id="rock-item-spot" cx="627.1" cy="215.8" r="6" fill="#c62828"/>
+<text x="635.1" y="207.8" font-size="13" fill="#8e1b1b">6 rock-item-spot</text>
+<circle id="past-big-tree" cx="610.9" cy="178.0" r="6" fill="#c62828"/>
+<text x="618.9" y="170.0" font-size="13" fill="#8e1b1b">7 past-big-tree</text>
+<circle id="lawn-before-dirt" cx="553.3" cy="163.6" r="6" fill="#c62828"/>
+<text x="561.3" y="155.6" font-size="13" fill="#8e1b1b">8 lawn-before-dirt</text>
+<circle id="ramp-top" cx="408.4" cy="174.4" r="6" fill="#c62828"/>
+<text x="416.4" y="166.4" font-size="13" fill="#8e1b1b">9 ramp-top</text>
+<circle id="ramp-foot" cx="322.9" cy="148.3" r="6" fill="#c62828"/>
+<text x="330.9" y="140.3" font-size="13" fill="#8e1b1b">10 ramp-foot</text>
+<circle id="station-2-scene" cx="177.1" cy="139.3" r="6" fill="#c62828"/>
+<text x="185.1" y="131.3" font-size="13" fill="#8e1b1b">11 station-2-scene</text>
+<line x1="20" y1="451" x2="110.0" y2="451" stroke="#333" stroke-width="2"/>
+<text x="118.0" y="455" font-size="11" fill="#333">10 seconds of running on foot; up = the origin's heading; turn: minus = left</text>
+</svg>

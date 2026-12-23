@@ -52,6 +52,7 @@ let recap_base_delay_ms = 1450
    PokemonFRLG_BlindNavigation.cpp fixes them. *)
 type fixed_durations = {
   sweet_scent : int;
+  safari_sweet_scent : int;
   gift : int;
   static_encounter : int;
   snorlax : int;
@@ -66,6 +67,7 @@ type fixed_durations = {
 let fixed_durations =
   {
     sweet_scent = 7400;
+    safari_sweet_scent = 7900;
     gift = 8200;
     static_encounter = 5000;
     snorlax = 15700;
@@ -78,6 +80,10 @@ let fixed_durations =
   }
 
 let sweet_scent_fixed_duration_ms = fixed_durations.sweet_scent
+
+(* SAFARI_SWEET_SCENT_FIXED_DURATION: the Safari Start menu's RETIRE row adds
+   one press. *)
+let safari_sweet_scent_fixed_duration_ms = fixed_durations.safari_sweet_scent
 let gift_fixed_duration_ms = fixed_durations.gift
 let static_fixed_duration_ms = fixed_durations.static_encounter
 let snorlax_fixed_duration_ms = fixed_durations.snorlax
@@ -199,6 +205,14 @@ let sweet_scent m ~seed_delay_ms ~advances ~use_teachy_tv c =
     ~fixed_duration_ms:sweet_scent_fixed_duration_ms
     ~min_wait_ms:min_press_gap_ms ~label:"Sweet Scent" m ~seed_delay_ms
     ~advances ~use_teachy_tv c
+
+(* The fork's Safari Zone targets: the gate's dialog and the walk come out of
+   the in-game wait before Sweet Scent's own presses. *)
+let safari_sweet_scent ~route_ms m ~seed_delay_ms ~advances ~use_teachy_tv c =
+  compute ~advances_offset:m.sweet_scent_advances_offset
+    ~fixed_duration_ms:(route_ms + safari_sweet_scent_fixed_duration_ms)
+    ~min_wait_ms:min_press_gap_ms ~label:"Safari Zone Sweet Scent" m
+    ~seed_delay_ms ~advances ~use_teachy_tv c
 
 let gift_sequence ~fixed_duration_ms ~min_wait_ms ~label m ~seed_delay_ms
     ~advances ~use_teachy_tv c =

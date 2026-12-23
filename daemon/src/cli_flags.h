@@ -1,5 +1,6 @@
 // Command-line flags for gamepilot_daemon: backend selection, server and watch
-// page options, recording, keep-awake, and standalone hub / version modes.
+// page options, recording, keep-awake, and standalone hub / version /
+// capture-listing modes.
 
 #pragma once
 
@@ -19,6 +20,7 @@ struct Flags {
   std::uint16_t mgba_port = 0;
   std::string replay;
   std::string capture;
+  std::string capture_fourcc;  // empty: the card's default (MJPG on Linux)
   std::string serial;
   bool set_controller_mode = false;
   bool board_check = false;
@@ -27,6 +29,7 @@ struct Flags {
   ServerOptions server;
   bool hub = false;
   bool version = false;
+  bool list_captures = false;  // print the capture devices and exit
   std::int64_t holder_pid = 0;  // 0: none to watch
   std::optional<RecordMode> record;  // default: by backend
   std::optional<std::int64_t> record_max_mb;  // default: 500 for on-input

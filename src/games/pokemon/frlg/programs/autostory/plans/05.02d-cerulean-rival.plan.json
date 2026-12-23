@@ -1,0 +1,162 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "retries": 2,
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: Cerulean 05.02d: beat the Cerulean Rival and return to Cerulean Center. Ported from the fork's AutoStory plan (StoryData/frlg-05.02c.plan.json)."
+  },
+  "checkpoint": {
+    "id": "05.02d-cerulean-rival",
+    "title": "Cerulean: Beat Rival, return to Center",
+    "start": {
+      "map": "CeruleanCity",
+      "tiles": [
+        [23, 7]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "cerulean_super_potions_branch",
+        "kind": "branch",
+        "when": "option:use_mail_glitch=true",
+        "then": [
+          {
+            "id": "cerulean_mart_clerk",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "CeruleanCity_Mart",
+                "tiles": [
+                  [4, 3]
+                ],
+                "facing": "west"
+              }
+            },
+            "why": "south to Cerulean Mart to buy Super Potions for Cerulean Rival and Nugget Bridge"
+          },
+          {
+            "id": "buy_super_potions",
+            "kind": "game_action",
+            "action": "mart",
+            "args": {
+              "map": "CeruleanCity_Mart",
+              "items": [
+                {
+                  "item": "super-potion",
+                  "quantity": 3
+                }
+              ]
+            },
+            "why": "buy 3 Super Potions ($2100, funded by Misty's prize money) for Cerulean Rival and Nugget Bridge"
+          },
+          {
+            "id": "back_below_rival",
+            "kind": "route",
+            "action": "run",
+            "args": {
+              "target": {
+                "map": "CeruleanCity",
+                "tiles": [
+                  [23, 7]
+                ],
+                "facing": "north"
+              }
+            },
+            "why": "north to (23, 7) below Cerulean Rival trigger"
+          }
+        ],
+        "why": "default mode buys 3 Super Potions at Cerulean Mart after Misty before Cerulean Rival"
+      },
+      {
+        "id": "rival_trigger",
+        "kind": "step",
+        "args": {
+          "direction": "north"
+        },
+        "why": "onto (23, 6), the middle trigger"
+      },
+      {
+        "id": "rival_cerulean",
+        "kind": "battle",
+        "declared_after": {
+          "map": "CeruleanCity",
+          "tiles": [
+            [23, 6]
+          ],
+          "facing": "south"
+        },
+        "why": "beat Cerulean rival (pidgeotto, abra, rattata, bulbasaur)"
+      },
+      {
+        "id": "fame_checker",
+        "kind": "scene",
+        "declared_after": {
+          "map": "CeruleanCity",
+          "tiles": [
+            [23, 6]
+          ],
+          "facing": "south"
+        },
+        "why": "Rival hands over the Fame Checker and walks off"
+      },
+      {
+        "id": "below_cerulean_ledge",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [25, 21]
+            ]
+          }
+        },
+        "why": "hop the ledge east of the Center onto row 21"
+      },
+      {
+        "id": "cerulean_sign_anchor",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity",
+            "tiles": [
+              [26, 21]
+            ],
+            "facing": "east"
+          }
+        },
+        "why": "anchor east against the Gym sign at (27, 21)"
+      },
+      {
+        "id": "cerulean_nurse",
+        "kind": "route",
+        "action": "walk",
+        "args": {
+          "target": {
+            "map": "CeruleanCity_PokemonCenter_1F",
+            "tiles": [
+              [7, 4]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "heal after Rival before Nugget Bridge"
+      },
+      {
+        "id": "heal_cerulean",
+        "kind": "heal",
+        "why": "full HP"
+      }
+    ]
+  }
+}

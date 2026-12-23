@@ -27,7 +27,7 @@ let decoding =
       "1 spearow, 50 encounters, 10 poke-ball, pace east";
     case "the fork's defaults"
       (decode {|{"species": "rattata"}|})
-      "1 rattata, 20 encounters, 5 poke-ball, pace east";
+      "1 rattata, 20 encounters, 99 poke-ball, pace east";
     case "uncaught species with Ultra Balls"
       (decode
          {|{"uncaught": ["voltorb", "spearow", "ekans"], "catches": 2,
@@ -42,7 +42,7 @@ let decoding =
     case "a ball not supported for capture"
       (decode {|{"species": "ekans", "ball": "premier-ball"}|})
       "bad_args: capture: ball is premier-ball, not poke-ball, great-ball, \
-       ultra-ball, luxury-ball, master-ball";
+       ultra-ball, luxury-ball, master-ball, safari-ball";
     case "no species"
       (decode {|{"catches": 2}|})
       "bad_args: capture: species is missing.";
@@ -106,6 +106,7 @@ let fake_game_steps g : Capture.game_steps =
           (match t with
           | Caught -> "ball: caught"
           | Broke_free -> "ball: free"
+          | Fled -> "ball: fled"
           | No_balls -> "ball: none"
           | Player_fainted -> "ball: player fainted"
           | Throw_failed -> "ball: ?");
@@ -222,6 +223,11 @@ let decisions =
       (decide [ Some "rattata*" ] [ Caught ])
       "Capture: caught 1 rattata (party): 1 encounters, 1 balls thrown, 1 of 1 \
        caught.: find, see rattata*, ball: caught, to party";
+    case "a foe ending the battle (Whirlwind/Roar) keeps looking for another"
+      (decide [ Some "rattata"; Some "rattata" ] [ Broke_free; Fled; Caught ])
+      "Capture: caught 1 rattata (party): 2 encounters, 3 balls thrown, 1 of 1 \
+       caught.: find, see rattata, ball: free, ball: fled, find, see rattata, \
+       ball: caught, to party";
   ]
 
 let names =

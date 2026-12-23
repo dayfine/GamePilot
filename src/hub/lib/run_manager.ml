@@ -37,13 +37,12 @@ let listen st = st.listen
 
 module Claim = Console_claim.Claim
 
-(* The claims beside the hub's runs: every process the hub starts (a run,
-   gamepilot stop) gets GAMEPILOT_RUNS set to the hub's runs dir, so it takes
-   and reads its claims where the hub looks. *)
+(* Every process the hub starts gets GAMEPILOT_RUNS, the hub's runs dir, so it
+   takes and reads its claims where the hub looks. *)
 let claims_root st = Filename.concat st.runs_dir ".consoles"
 
 let child_env st =
-  Array.append [| "GAMEPILOT_RUNS=" ^ st.runs_dir |] (Unix.environment ())
+  Array.append [| "GAMEPILOT_RUNS=" ^ st.runs_dir |] (Run_gate.inherited_env ())
 
 let claim st (c : Console_config.console) =
   match Claim.key_of_console c.id with
@@ -172,10 +171,10 @@ let run_log_path n =
   Filename.concat (Filename.get_temp_dir_name ()) name
 
 (* Log to a file rather than a pipe so hub restarts never SIGPIPE a child. *)
-let launch_process st ~console ~program gp argv =
+let launch_process st ~console ~program ~env gp argv =
   st.next_id <- st.next_id + 1;
   let log_path = run_log_path st.next_id in
-  let pid = spawn_to st ~gp argv ~env:[] ~out:log_path in
+  let pid = spawn_to st ~gp argv ~env ~out:log_path in
   let r_fd = Unix.openfile log_path [ Unix.O_RDONLY ] 0 in
   Unix.set_close_on_exec r_fd;
   let entry =
@@ -231,7 +230,7 @@ let check_console_free st console =
     let* () = check_external_free console in
     map_err http_conflict (Console_occupant.check_free console)
 
-let spawn_argv st ~console_id ~build =
+let spawn_argv st ~console_id ~build ~admit =
   reap_all st;
   let* cs =
     map_err http_server_error (Console_config.load ~path:st.config_path ())
@@ -246,15 +245,16 @@ let spawn_argv st ~console_id ~build =
   let* program, argv =
     map_err http_bad_request (build ~gamepilot:gp ~console)
   in
-  launch_process st ~console:console_id ~program gp argv
+  let* env = admit cs argv in
+  launch_process st ~console:console_id ~program ~env gp argv
 
 let build_run st (req : Ui_api.launch_request) ~gamepilot ~console =
   Ui_api.build_run_argv ~gamepilot ?listen:st.listen ~runs_dir:st.runs_dir
     ~console req
   |> Result.map (fun args -> (req.program_id, args))
 
-let spawn st (req : Ui_api.launch_request) =
-  spawn_argv st ~console_id:req.console_id ~build:(build_run st req)
+let spawn st ~admit (req : Ui_api.launch_request) =
+  spawn_argv st ~console_id:req.console_id ~build:(build_run st req) ~admit
 
 let kill_external_for console =
   Option.iter

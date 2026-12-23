@@ -219,12 +219,10 @@ let test_use_potion () =
     }
   in
   let potion_plan =
-    {
-      plan with
-      checkpoint =
-        { plan.checkpoint with start = None; events = [ potion_event ] };
-      postconditions = None;
-    }
+    Swsh_engine.Plan.update
+      ~checkpoint:
+        { plan.checkpoint with start = None; events = [ potion_event ] }
+      ~postconditions:None plan
   in
   let unsupported action =
     Error (Engine_run.Failure.cause ~repeats:true "unsupported" action)
@@ -285,13 +283,10 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       time_limit_s = None;
     }
   in
-  let walk_plan : Swsh_engine.Plan.t =
-    {
-      plan with
-      checkpoint =
-        { plan.checkpoint with start = None; events = [ walk_event ] };
-      postconditions = None;
-    }
+  let walk_plan =
+    Swsh_engine.Plan.update
+      ~checkpoint:{ plan.checkpoint with start = None; events = [ walk_event ] }
+      ~postconditions:None plan
   in
   let mashed = ref 0 in
   (* The note prompt stays up through the walk's first read and its five
@@ -364,13 +359,10 @@ let test_walk_clearing_battles_early_fade () =
       time_limit_s = None;
     }
   in
-  let walk_plan : Swsh_engine.Plan.t =
-    {
-      plan with
-      checkpoint =
-        { plan.checkpoint with start = None; events = [ walk_event ] };
-      postconditions = None;
-    }
+  let walk_plan =
+    Swsh_engine.Plan.update
+      ~checkpoint:{ plan.checkpoint with start = None; events = [ walk_event ] }
+      ~postconditions:None plan
   in
   let mashed = ref 0 in
   let read_screen () =
@@ -433,13 +425,10 @@ let test_walk_clearing_battles_endpoint_during_stall () =
       time_limit_s = None;
     }
   in
-  let walk_plan : Swsh_engine.Plan.t =
-    {
-      plan with
-      checkpoint =
-        { plan.checkpoint with start = None; events = [ walk_event ] };
-      postconditions = None;
-    }
+  let walk_plan =
+    Swsh_engine.Plan.update
+      ~checkpoint:{ plan.checkpoint with start = None; events = [ walk_event ] }
+      ~postconditions:None plan
   in
   let run_case ~post_confirm_obs ~after_mash_obs =
     let mashed = ref 0 in
@@ -544,11 +533,9 @@ let wall_walk_plan ?(after = []) ~clear_battles walk =
       time_limit_s = None;
     }
   in
-  {
-    plan with
-    checkpoint = { plan.checkpoint with start = None; events = event :: after };
-    postconditions = None;
-  }
+  Swsh_engine.Plan.update
+    ~checkpoint:{ plan.checkpoint with start = None; events = event :: after }
+    ~postconditions:None plan
 
 let run_wall_walk ?confirm ?after ?(screens = []) ~clear_battles
     ~confirm_results ~race_batches walk =

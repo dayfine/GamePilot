@@ -10,9 +10,13 @@ type summary_miss = { species : string option; observation : MS.observation }
 
 let skills_page = 2
 
-let miss_gender_of = function
+(* Un-nicknamed Nidoran♂/♀ embed their gender symbol in the species name and
+   leave Summary Page 1's separate gender icon blank. *)
+let gender_of_summary ~species = function
   | Some Frlg_text.Summary_stats.Male -> MS.Male
   | Some Female -> Female
+  | Some Genderless when species = Some "nidoran-m" -> Male
+  | Some Genderless when species = Some "nidoran-f" -> Female
   | Some Genderless -> Genderless
   | None -> Unknown
 
@@ -33,7 +37,9 @@ let read_summary_miss () =
     (fun level ->
       let species = Summary_paging.settled Party_species.read_shown in
       let nature = Frlg_text.Summary_stats.read_nature glyphs in
-      let gender = miss_gender_of (Frlg_text.Summary_stats.read_gender ()) in
+      let gender =
+        gender_of_summary ~species (Frlg_text.Summary_stats.read_gender ())
+      in
       let stats = read_page2_stats glyphs in
       { species; observation = { MS.nature; gender; level; stats } })
     level

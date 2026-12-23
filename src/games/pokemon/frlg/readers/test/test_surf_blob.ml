@@ -7,7 +7,7 @@
    (regen_fixtures.sh surf); the shifted fixtures hold every frame at
    brightness x0.9 and x1.1, each channel +-12 and in grey 10 levels
    (dev/reader_fixtures/shift_frame.py), and each must read the same. The test
-   prints the headroom of the reader's two thresholds. *)
+   prints the headroom of the reader's thresholds. *)
 
 open OUnit2
 open Matchers
@@ -26,32 +26,38 @@ let frame_case label (image, probes) =
 
 let stats probes = Solid_color.read (measurements probes) Surf_blob.probe_id
 
-(* The worst channel sum and blue over red, surfing and on land. *)
+(* The worst channel sum, blue over red and blue over green, surfing and on
+   land. *)
 let headroom images =
   let read =
     List.filter_map
       (fun (image, probes) ->
         Option.map
           (fun (s : Solid_color.stats) ->
-            (surfing_image image, Solid_color.sum s.mean, s.mean.b -. s.mean.r))
+            ( surfing_image image,
+              Solid_color.sum s.mean,
+              s.mean.b -. s.mean.r,
+              s.mean.b -. s.mean.g ))
           (stats probes))
       images
   in
   let worst on f pick init =
     List.fold_left
-      (fun a (o, sum, br) -> if o = on then pick a (f sum br) else a)
+      (fun a (o, sum, br, bg) -> if o = on then pick a (f sum br bg) else a)
       init read
   in
   Printf.printf
     "headroom surf blob: surfing sum at most %.0f (limit %.0f), blue over red \
-     at least %.0f (limit %.0f); on land sum at least %.0f, blue over red at \
-     most %.0f\n"
-    (worst true (fun s _ -> s) max 0.)
+     at least %.0f (limit %.0f), blue over green at least %.0f (limit %.0f); \
+     on land sum at least %.0f, blue over red at most %.0f\n"
+    (worst true (fun s _ _ -> s) max 0.)
     Surf_blob.max_sum
-    (worst true (fun _ b -> b) min 255.)
+    (worst true (fun _ br _ -> br) min 255.)
     Surf_blob.min_blue_over_red
-    (worst false (fun s _ -> s) min 765.)
-    (worst false (fun _ b -> b) max (-255.))
+    (worst true (fun _ _ bg -> bg) min 255.)
+    Surf_blob.min_blue_over_green
+    (worst false (fun s _ _ -> s) min 765.)
+    (worst false (fun _ br _ -> br) max (-255.))
 
 (* The legs band's worst channel sum, surfing and on land. *)
 let legs_headroom images =
@@ -87,12 +93,46 @@ let set_has_both (name, images) =
     (List.sort_uniq compare (List.map (fun (i, _) -> surfing_image i) images))
     (elements_are [ equal_to false; equal_to true ])
 
+let color_stats (r, g, b) =
+  Wire.Color_stats { mean = { r; g; b }; stddev = { r = 0.; g = 0.; b = 0. } }
+
+let reading_case label ~blob ~legs expected =
+  label >:: fun _ ->
+  let m =
+    measurements
+      [
+        (Surf_blob.probe_id, color_stats blob);
+        (Surf_blob.legs_probe_id, color_stats legs);
+      ]
+  in
+  assert_that (Surf_blob.surfing m) (equal_to ~printer:string_of_bool expected)
+
+(* Readings from 2026-12-17-z1-auto-tangela-testing-1 (Route 21 surfing and
+   stepping directly onto dark tall grass) and Route 24 tall grass on mGBA. *)
+let route21_cases =
+  [
+    reading_case "route 21 tall grass standing (wire.jsonl)"
+      ~blob:(73.36, 167.97, 89.46) ~legs:(59.55, 148.65, 60.34) false;
+    reading_case "route 21 tall grass mid-step" ~blob:(73.61, 150.01, 85.81)
+      ~legs:(53.41, 108.17, 43.29) false;
+    reading_case "route 21 tall grass shifted greener-down blue-up"
+      ~blob:(73.61, 138.01, 97.81) ~legs:(53.41, 96.17, 55.29) false;
+    reading_case "route 24 tall grass on mGBA" ~blob:(78.10, 155.74, 89.94)
+      ~legs:(61.26, 134.96, 64.68) false;
+    reading_case "route 21 surfing south (dark wave)"
+      ~blob:(72.24, 78.95, 129.97) ~legs:(50.24, 54.17, 108.22) true;
+    reading_case "route 21 surfing south (light wave)"
+      ~blob:(88.25, 87.30, 132.58) ~legs:(54.07, 55.80, 98.49) true;
+    reading_case "route 21 surfing east before shore"
+      ~blob:(81.76, 85.65, 129.18) ~legs:(71.65, 65.43, 105.09) true;
+  ]
+
 let () =
   headroom (List.concat_map snd sets);
   legs_headroom (List.concat_map snd sets);
   run_test_tt_main
     ("surf blob"
-    >::: List.map set_has_both sets
+    >::: List.map set_has_both sets @ route21_cases
          @ List.concat_map
              (fun (name, images) -> List.map (frame_case name) images)
              sets)

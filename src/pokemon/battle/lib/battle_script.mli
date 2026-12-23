@@ -43,6 +43,16 @@ type fallback =
     }
       (** attack with the first unrefused move slot, falling back to [backups]
           when every slot is refused *)
+  | Best_of of {
+      slots : int list;
+          (** candidate move slots in plan order, ranked by {!Move_choice} *)
+      target : Battle.target;  (** target for the chosen move *)
+      backups : backup list;
+          (** backups tried in order once every slot in [slots] is refused *)
+    }
+      (** attack with the highest-ranked unrefused slot by effectiveness,
+          falling back to plan order when unread and to [backups] when exhausted
+      *)
   | Flee  (** RUN, again after a failed escape *)
   | Stop  (** nothing: an action menu after the opening fails the battle *)
 

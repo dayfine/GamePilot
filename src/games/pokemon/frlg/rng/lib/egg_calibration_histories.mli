@@ -51,9 +51,16 @@ val select :
   previously_hit_held_frame:bool ->
   times_not_held:int ->
   t
-(** [select_calibrations_for_frame]: the next reset's calibrations from the
-    frame's history and the wild one's seed offset, with the pickup's seed bump
-    or, until the held frame was hit, the held one's {!advances_bump}. *)
+(** [select_calibrations_for_frame]: the next reset's calibrations. Differs: a
+    wild hit on another seed near the target moves the seed offset toward the
+    target row; when the two newest land on opposite sides of it, the newest
+    alone sets the offset. *)
+
+val wrong_seed_max_rows : int
+(** 5: wild hits further from the target row are ignored. *)
+
+val wrong_seed_damping : float
+(** 0.5: the share of a wrong-seed hit's row distance the offset moves. *)
 
 val update_wild : log:(string -> unit) -> t -> H.state list -> t
 (** A seed ID's hits into the wild history, once, forced to finish (2 long,

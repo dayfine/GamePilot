@@ -192,7 +192,7 @@ let () =
              [
                ("species", `List [ `String "ekans" ]);
                ("evolved", `Bool true);
-               ("to", `String "living_dex_if_free");
+               ("to", `String "living_dex_stage");
              ],
            Some "pc_deposit" );
          ( "ekans.to_nurse",
@@ -257,6 +257,15 @@ let () =
          ("shellder.to_pc", Some "run");
        ])
     fish_ids;
+  let at_counter =
+    {|{"map": "CeladonCity_GameCorner_PrizeRoom", "tiles": [[4, 4]],
+       "facing": "north"}|}
+  in
+  let to_counter_call =
+    {|{"id": "scyther", "fragment": "gift_rng_prize_to_counter",
+       "args": {"town": "vermilion", "counter": "celadon_prize_room_mon_clerk",
+                "species": "scyther"}}|}
+  in
   let gift_call =
     {|{"id": "scyther", "fragment": "gift_rng_prize",
        "args": {"town": "vermilion", "counter": "celadon_prize_room_mon_clerk",
@@ -266,14 +275,20 @@ let () =
   let gift_ids =
     Result.map
       (List.map (fun (e : PE.event) -> (e.id, e.way)))
-      (decode_events ~start:outdoors [ gift_call ])
+      (decode_events ~start:at_counter [ gift_call ])
   in
-  check_eq ~show:(show_res show_id_way) "gift_rng_prize expands to 9 events"
+  let to_counter_ids =
+    Result.map
+      (List.map (fun (e : PE.event) -> (e.id, e.way)))
+      (decode_events ~start:outdoors [ to_counter_call ])
+  in
+  check_eq ~show:(show_res show_id_way)
+    "gift_rng_prize_to_counter expands to 2 events"
+    (Ok [ ("scyther.fly", Some "fly"); ("scyther.to_counter", Some "run") ])
+    to_counter_ids;
+  check_eq ~show:(show_res show_id_way) "gift_rng_prize expands to 6 events"
     (Ok
        [
-         ("scyther.fly", Some "fly");
-         ("scyther.to_counter", Some "run");
-         ("scyther.save_before", Some "save_game");
          ("scyther.claim", Some "gift_rng");
          ("scyther.save_claim", Some "save_game");
          ("scyther.to_pc", Some "run");
@@ -362,22 +377,34 @@ let () =
       [] (verify_plan_routes plan)
   in
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/05-shiny-growlithe.plan.json"
-    ~expected_id:"05-shiny-growlithe" ~expected_events:11
-    ~expected_town:"CeladonCity" ~catch_index:3 ~expected_species:"growlithe";
+    "src/games/pokemon/frlg/programs/dex_collection/plans/05-growlithe.plan.json"
+    ~expected_id:"05-growlithe" ~expected_events:11 ~expected_town:"CeladonCity"
+    ~catch_index:3 ~expected_species:"growlithe";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/06-shiny-oddish.plan.json"
-    ~expected_id:"06-shiny-oddish" ~expected_events:11
-    ~expected_town:"SaffronCity" ~catch_index:3 ~expected_species:"oddish";
+    "src/games/pokemon/frlg/programs/dex_collection/plans/06-oddish.plan.json"
+    ~expected_id:"06-oddish" ~expected_events:11 ~expected_town:"SaffronCity"
+    ~catch_index:3 ~expected_species:"oddish";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/07-shiny-psyduck.plan.json"
-    ~expected_id:"07-shiny-psyduck" ~expected_events:13
-    ~expected_town:"ViridianCity" ~catch_index:4 ~expected_species:"psyduck";
+    "src/games/pokemon/frlg/programs/dex_collection/plans/07-psyduck.plan.json"
+    ~expected_id:"07-psyduck" ~expected_events:13 ~expected_town:"ViridianCity"
+    ~catch_index:4 ~expected_species:"psyduck";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/09-shiny-shellder.plan.json"
-    ~expected_id:"09-shiny-shellder" ~expected_events:12
+    "src/games/pokemon/frlg/programs/dex_collection/plans/09-shellder.plan.json"
+    ~expected_id:"09-shellder" ~expected_events:12
     ~expected_town:"VermilionCity" ~catch_index:4 ~expected_species:"shellder";
-  check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/10-shiny-scyther.plan.json"
-    ~expected_id:"10-shiny-scyther" ~expected_events:9
-    ~expected_town:"CeladonCity" ~catch_index:3 ~expected_species:"scyther"
+  let dex_plan rel =
+    Result.get_ok
+      (Frlg_checkpoints.Plan_file.load
+         (Option.get (Repo_io.Repo_files.locate rel)))
+  in
+  let dir = "src/games/pokemon/frlg/programs/dex_collection/plans/" in
+  let to_counter = dex_plan (dir ^ "10-0-scyther-to-counter.plan.json") in
+  let claim = dex_plan (dir ^ "10-scyther.plan.json") in
+  check_eq ~show:string_of_int "10-0-scyther-to-counter expands to 2 events" 2
+    (List.length to_counter.checkpoint.events);
+  check_eq ~show:string_of_int "10-scyther expands to 6 events" 6
+    (List.length claim.checkpoint.events);
+  check_eq
+    ~show:(fun xs -> "[" ^ String.concat "; " xs ^ "]")
+    "10-0-scyther-to-counter routes validly on PokemonSimulation maps" []
+    (verify_plan_routes to_counter)

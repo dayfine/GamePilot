@@ -11,11 +11,11 @@ val max_presses : int -> int
 *)
 
 val deposit_targets :
-  log:(string -> unit) -> Pc_deposit_steps.target list -> unit
+  ?box:int -> log:(string -> unit) -> Pc_deposit_steps.target list -> unit
 (** Stores these members, each by its species or by its slot
-    ({!Pc_deposit_steps.target}), in the first boxes with room in one PC
-    session, and is back on the overworld. Fails as [pc_deposit] naming the
-    screen and why. *)
+    ({!Pc_deposit_steps.target}), in one PC session: in the first boxes with
+    room, or in [box]'s first empty slots. Back on the overworld; fails as
+    [pc_deposit] naming the screen and why. *)
 
 val label : Frlg_readers.Pc_screen.view -> string option
 (** The text of the cursor's row on the PC list, the storage menu or a Pokémon's

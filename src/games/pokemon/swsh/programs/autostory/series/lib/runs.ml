@@ -114,7 +114,8 @@ let run_trial ~mode ~options ~policy ~save_after_pass ~retries_override
     ~runs_dir daemons (plan : Swsh_engine.Plan.t) (trial : Series_chain.trial)
     ~progress =
   let checkpoint = plan.checkpoint in
-  (* 00.00-new-game precedes the first save, so it cannot reload on retry. *)
+  (* A checkpoint starting from HOME precedes the first save, so it cannot
+     reload on retry. *)
   let retries =
     if starts_from_home checkpoint then 0
     else Option.value retries_override ~default:plan.retries

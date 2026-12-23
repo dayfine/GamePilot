@@ -26,12 +26,23 @@ type t =
 val tiles : int
 (** 4: the whole tiles in view, read from the left. *)
 
+val tile_x : int -> float
+(** Tile [k]'s left edge in view (0 the leftmost whole tile), a fraction of the
+    frame's width: 0.098 and then every 0.2125. The row scrolls a whole tile at
+    a time, so a tile in view always sits on one of these edges. *)
+
 val probes : picture:Wire.box -> tile_color -> Wire.probe_spec list
 (** The probes [read] needs, the game's tile colour among them, for a game
     picture at [picture] in the frame (the [hello]'s viewport). *)
 
 val read : Effects.measurements -> t
 (** [Elsewhere] also when a probe is missing. *)
+
+val cursor : Effects.measurements -> int option
+(** The tile in view the cursor's cyan frame is on (0-based from the left), by
+    {!probes}' strips above the tiles alone, as {!Home}'s [cursor] but without
+    telling HOME from other screens: a caller that already knows HOME is shown
+    (it pressed HOME) reads a game's tile under it. *)
 
 val lit : Effects.measurements -> bool
 (** [read] is {!Home}: the HOME menu, lit (a dimmed one, the user select and

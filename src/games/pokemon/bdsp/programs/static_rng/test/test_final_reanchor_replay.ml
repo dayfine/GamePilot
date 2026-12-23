@@ -311,7 +311,7 @@ let check_console_final a (p0 : SRT.plan) (final : ICR.anchor) =
   match a.console_final with
   | Pressed_continuous at_confirm ->
       assert_that
-        (SRT.plan (tcfg_for a.model) final)
+        (SRT.plan (tcfg_for a.model) (SRT.Chamber_1pk final))
         (is_ok_and_holds
            (matching
               (fun (p : SRT.plan) -> p.confirm_counts)
@@ -322,7 +322,7 @@ let check_console_final a (p0 : SRT.plan) (final : ICR.anchor) =
   | No_continuous_confirm ->
       (* Pre-#477 the final plan was SRT.plan on the continuous model alone. *)
       assert_that
-        (SRT.plan (tcfg_for a.model) final)
+        (SRT.plan (tcfg_for a.model) (SRT.Chamber_1pk final))
         (is_error_and_holds (equal_to no_confirm))
   | Locked_past_timeline_start next ->
       assert_that a.reanchor_done_ms (gt (module Float_ord) p0.open_t_ms);
@@ -331,7 +331,7 @@ let check_console_final a (p0 : SRT.plan) (final : ICR.anchor) =
       assert_that
         (Result.map
            (fun (p : SRT.plan) -> p.hit.advances)
-           (SRT.plan reset final))
+           (SRT.plan reset (SRT.Chamber_1pk final)))
         (equal_to next)
 
 type trigger_run = {
@@ -483,7 +483,8 @@ let run_trigger_wait a first =
           ~wall_now_ms:(fun () -> 0)
           ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:reidentify (tcfg_for a.model) first)
+          ~reidentify_with_bounds:reidentify (tcfg_for a.model)
+          (SRT.Chamber_1pk first))
   in
   {
     result;
@@ -604,7 +605,9 @@ let check_continuous_from_final a ~refinement run =
 let replay_attempt a _ =
   let first, final = replayed_anchors a in
   let p0 =
-    match SRT.plan reset first with Ok p -> p | Error e -> assert_failure e
+    match SRT.plan reset (SRT.Chamber_1pk first) with
+    | Ok p -> p
+    | Error e -> assert_failure e
   in
   assert_that p0.hit.advances (equal_to ~printer:string_of_int a.target_adv);
   check_console_final a p0 final;

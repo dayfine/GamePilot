@@ -86,6 +86,10 @@ void WatchServer::serve(const std::vector<bool>& readable) {
     if (i + 1 < readable.size() && readable[i + 1]) {
       read(connections_[i]);
     }
+    if (connections_[i].streaming && connections_[i].socket.valid() &&
+        connections_[i].sent < connections_[i].pending.size()) {
+      flush(connections_[i]);
+    }
   }
   std::erase_if(connections_, [](const Connection& connection) {
     return !connection.socket.valid();
@@ -113,18 +117,27 @@ void WatchServer::accept_viewer() {
   if (socket.valid()) {
     set_send_timeout(socket, kWatchSendTimeoutMs);
     const bool local = peer_is_loopback(socket);
-    connections_.push_back(Connection{std::move(socket), {}, false, local});
+    connections_.push_back(
+        Connection{std::move(socket), {}, {}, 0, false, local});
   }
 }
 
 void WatchServer::read(Connection& connection) {
-  const auto data = connection.socket.receive_some();
-  if (!data) {
-    connection.socket.close();
+  if (!connection.socket.valid()) {
     return;
   }
   if (connection.streaming) {
+    char discard[1024];
+    const auto n = connection.socket.receive_some(discard, sizeof(discard));
+    if (!n) {
+      drop(connection);
+    }
     return;  // nothing more is expected from a viewer
+  }
+  const auto data = connection.socket.receive_some();
+  if (!data) {
+    drop(connection);
+    return;
   }
   connection.request += *data;
   try {
@@ -133,7 +146,7 @@ void WatchServer::read(Connection& connection) {
     }
   } catch (const std::invalid_argument&) {
     send(connection, http_response(400, "text/plain", "bad request\n"));
-    connection.socket.close();
+    drop(connection);
   }
 }
 
@@ -195,6 +208,7 @@ void WatchServer::stop(Connection& connection, const HttpRequest& request) {
 }
 
 void WatchServer::start_stream(Connection& connection) {
+  set_nonblocking(connection.socket);
   connection.streaming = true;
   joined_ = true;
   std::string snapshot = event_stream_head();
@@ -219,7 +233,7 @@ void WatchServer::start_stream(Connection& connection) {
   if (!probes_.empty()) {
     snapshot += event_message("probes", probes_);
   }
-  send(connection, snapshot);
+  queue_event(connection, snapshot);
 }
 
 // The stream's head here, then the socket goes to the stream's worker, which
@@ -241,15 +255,92 @@ void WatchServer::start_frame_stream(Connection& connection,
 
 void WatchServer::send(Connection& connection, const std::string& data) {
   if (connection.socket.valid() && !connection.socket.send_all(data)) {
-    connection.socket.close();
+    drop(connection);
   }
+}
+
+void WatchServer::drop(Connection& connection) {
+  connection.socket.close();
+  connection.pending.clear();
+  connection.sent = 0;
+}
+
+void WatchServer::flush(Connection& connection) {
+  while (connection.socket.valid() &&
+         connection.sent < connection.pending.size()) {
+    const auto n = connection.socket.send_some(
+        connection.pending.data() + connection.sent,
+        connection.pending.size() - connection.sent);
+    if (!n) {
+      drop(connection);
+      return;
+    }
+    if (*n == 0) {
+      break;
+    }
+    connection.sent += *n;
+  }
+  if (connection.sent == connection.pending.size()) {
+    connection.pending.clear();
+    connection.sent = 0;
+  } else if (connection.sent > 0 &&
+             connection.sent * 2 >= connection.pending.size()) {
+    connection.pending.erase(0, connection.sent);
+    connection.sent = 0;
+  }
+}
+
+void WatchServer::queue_event(Connection& connection, std::string_view data) {
+  if (!connection.socket.valid()) {
+    return;
+  }
+  if (connection.sent < connection.pending.size()) {
+    flush(connection);
+    if (!connection.socket.valid()) {
+      return;
+    }
+  }
+  if (connection.pending.empty()) {
+    std::size_t written = 0;
+    while (written < data.size()) {
+      const auto n = connection.socket.send_some(data.data() + written,
+                                                 data.size() - written);
+      if (!n) {
+        drop(connection);
+        return;
+      }
+      if (*n == 0) {
+        break;
+      }
+      written += *n;
+    }
+    const std::size_t remaining = data.size() - written;
+    if (remaining == 0) {
+      return;
+    }
+    if (remaining > kWatchMaxPendingBytes) {
+      drop(connection);
+      return;
+    }
+    connection.pending.assign(data.data() + written, remaining);
+    connection.sent = 0;
+    return;
+  }
+  const std::size_t queued = connection.pending.size() - connection.sent;
+  if (data.size() > kWatchMaxPendingBytes ||
+      queued > kWatchMaxPendingBytes - data.size()) {
+    drop(connection);
+    return;
+  }
+  connection.pending.append(data.data(), data.size());
+  flush(connection);
 }
 
 void WatchServer::broadcast(std::string_view event, std::string_view json) {
   const std::string message = event_message(event, json);
   for (Connection& connection : connections_) {
     if (connection.streaming) {
-      send(connection, message);
+      queue_event(connection, message);
     }
   }
 }

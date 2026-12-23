@@ -1,11 +1,11 @@
 (* The Trainer Card reader (Trainer_card_front) on frames of its front and on
    every other mGBA frame the menu and screen tests read. Most card frames are
    renders of pret's graphics (render_trainer_card.py,
-   images/mgba/pret-trainer-card/): five card colors, badges in several
-   patterns, and two fading in. images/mgba/trainer-card-2026-11-24/ holds real
+   images/trainer_card/mgba/pret-trainer-card/): five card colors, badges in several
+   patterns, and two fading in. images/trainer_card/mgba/trainer-card-2026-11-24/ holds real
    mGBA frames of a post-League save (8 badges, 1 star), named for the time
    after the A that opened the card: the menu fading out, black, the card
-   fading in and the card settled; images/switch/trainer-card-2026-11-24/
+   fading in and the card settled; images/trainer_card/switch/trainer-card-2026-11-24/
    holds the same on console B's Switch (the start menu, black, fading in,
    settled) and the overworld. The fixtures are the daemon's [probe_images]
    output: run [regen_fixtures.sh card], which reads card.switch.map and

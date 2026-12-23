@@ -6,6 +6,20 @@
   (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
+ (name test_queue_api)
+ (modules test_queue_api)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.ui_hub
+  gamepilot.program_sequence
+  gamepilot.console_claim
+  unix
+  yojson)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_console_status)
  (modules test_console_status)
  (libraries
@@ -43,3 +57,15 @@
  (libraries ounit2 matchers gamepilot.ui_hub gamepilot.console_config yojson)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_run_gate)
+ (modules test_run_gate)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.ui_hub
+  gamepilot.console_config
+  gamepilot.scarce_verify
+  gamepilot.strings
+  unix))

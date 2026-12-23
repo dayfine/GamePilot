@@ -10,13 +10,16 @@ let bearing mark =
   let x, _ = Mark.centre mark in
   degrees (atan ((x -. centre_x) /. focal_px))
 
-(* A mark is kept at least this far off the way ahead: the hand drive turned
-   from marks 3, 11, 16 and 29 degrees off it, to 45-70 degrees. *)
-let clear_deg = 60.
-let max_turn_deg = 90.
+(* A mark is kept at least this far off the way ahead: a gentle 24 deg
+   clearance clears a charging Pokémon without throwing the walk metres off
+   its corridor line or reacting to side Pokémon already being passed. *)
+let clear_deg = 24.
+let diverge_min_off_deg = 18.
+let max_turn_deg = 45.
 
-(* A mark shows for about 0.7 s and the charge goes on after it. *)
-let hold_ms = 2000.
+(* A mark shows for about 0.7 s; holding 750 ms clears the charge while keeping
+   lateral drift small. *)
+let hold_ms = 750.
 
 (* Two frames show one mark when they are this close in time and place. *)
 let same_frame_gap_ms = 120.
@@ -63,14 +66,21 @@ let current t ~t_ms =
   | Some (running, seen_ms) when t_ms -. seen_ms <= hold_ms -> Some running
   | _ -> None
 
-let run_from t ~t_ms ~stick:(x, y) ~held ~off_line at =
+let run_from t ~t_ms ~stick:(x, y) ~held ~off_line ~diverging at =
   let stick_deg = degrees (Float.atan2 x y) in
   let off = at -. (stick_deg +. held) in
   match current t ~t_ms with
   | Some (Away deg) when Float.abs off >= clear_deg -> Some (Away deg, t_ms)
-  | _ when Float.abs off < clear_deg ->
+  | _
+    when Float.abs off < clear_deg
+         && not (diverging && Float.abs off >= diverge_min_off_deg) ->
       Some (Away (away ~stick_deg ~held ~off_line at), t_ms)
   | _ -> Some (Past (if off > 0. then 1. else -1.), t_ms)
+
+let diverging_outward t at =
+  match t.last with
+  | Some (_, prev_at) -> Float.abs at > Float.abs prev_at
+  | None -> false
 
 let noticed t ~t_ms ~stick ~held ~off_line marks =
   match marks with
@@ -80,7 +90,8 @@ let noticed t ~t_ms ~stick ~held ~off_line marks =
       let moving = Float.hypot (fst stick) (snd stick) >= still in
       let running =
         if moving && confirmed t ~t_ms at then
-          run_from t ~t_ms ~stick ~held ~off_line at
+          let diverging = diverging_outward t at in
+          run_from t ~t_ms ~stick ~held ~off_line ~diverging at
         else t.running
       in
       { last = Some (t_ms, at); running }

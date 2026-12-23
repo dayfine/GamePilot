@@ -15,6 +15,11 @@ val with_sequence : Series_record.sequence_step -> (unit -> 'a) -> 'a
     series ["<seq_id>-<step>"] so repeated steps do not overwrite one another.
 *)
 
+val with_endings : (unit -> 'a) -> 'a * Run_record.ending list
+(** Runs [f] and gives the endings of the runs that ended inside it, in order,
+    with or without a watch page: how a queue (Queue_command) learns why a run
+    failed. *)
+
 val start :
   Daemon_process.watch option ->
   Run_record.info ->

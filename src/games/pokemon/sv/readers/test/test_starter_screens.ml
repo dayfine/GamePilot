@@ -2,10 +2,8 @@
    on every Overworld scene frame (scenes/overworld, probed into
    fixtures/scenes.probes.jsonl) and its 9 colour shifts
    (fixtures/overworld.shifted.probes.jsonl), plus 01.03-pick-starter's
-   remaining non-overworld frames (images/starter,
-   fixtures/starter*.probes.jsonl: the auto-heal tutorial's card over the open
-   menu, the menu lit on Bag over a bright sky and on the lead party card, and
-   Clavell's grey box). *)
+   remaining non-overworld, non-main-menu frame (images/starter,
+   fixtures/starter*.probes.jsonl: Clavell's grey box). *)
 
 open OUnit2
 open Matchers
@@ -53,7 +51,7 @@ let overworld_expected =
     ("none-black", blank);
     ("none-falling", blank);
     ("none-herd-calm", blank);
-    ("none-meadow", blank);
+    ("none-overworld", blank);
     ("none-pack-arm-out", blank);
     ("none-pack-on-grass", blank);
     ("none-pack-on-rock", blank);
@@ -147,15 +145,7 @@ let overworld_shifted_case (path, probes) =
           (equal_to ~printer:show_reading want)
       else assert_that got (equal_to ~printer:show_reading want)
 
-let expected =
-  [
-    ("auto-heal-card-page-2", { blank with tutorial = true; menu_lit = true });
-    ("auto-heal-card-page-3", { blank with tutorial = true; menu_lit = true });
-    ("clavell-dialog", { blank with dialog = Printing });
-    ("menu-bag-over-sky", { blank with menu_lit = true });
-    ("menu-party-card", { blank with menu_lit = true });
-  ]
-
+let expected = [ ("clavell-dialog", { blank with dialog = Printing }) ]
 let frames = fixture "starter"
 
 let every_frame_expected _ =

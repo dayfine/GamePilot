@@ -165,41 +165,8 @@ let to_run_args c =
       [ "--backend"; "switch"; "--capture"; capture ] @ s
   | Mgba { port } -> [ "--backend"; "mgba"; "--mgba-port"; string_of_int port ]
 
-let extract_console_flag args =
-  let rec loop found acc = function
-    | [] -> Ok (found, List.rev acc)
-    | [ "--console" ] -> Error "--console needs a console id"
-    | "--console" :: id :: rest -> (
-        match found with
-        | Some _ -> Error "--console given twice"
-        | None -> loop (Some id) acc rest)
-    | a :: rest -> loop found (a :: acc) rest
-  in
-  loop None [] args
-
-let unknown_console consoles id =
-  match consoles with
-  | [] ->
-      Printf.sprintf
-        "unknown console %S (none configured; run: gamepilot setup)" id
-  | _ ->
-      let names = String.concat ", " (List.map (fun c -> c.id) consoles) in
-      Printf.sprintf "unknown console %S (configured: %s)" id names
-
-let rec flag_value key = function
-  | [] | [ _ ] -> None
-  | a :: (b :: _ as tail) -> if a = key then Some b else flag_value key tail
-
-let has_flag key args = List.exists (fun a -> a = key) args
-
-(* On for a live Switch run unless --no-watch (docs/design/Console-Control.md). *)
-let watch_active args =
-  let watchless = [ "--no-watch"; "--preflight"; "--replay" ] in
-  has_flag "--watch" args || has_flag "--listen" args
-  || flag_value "--backend" args = Some "switch"
-     && not (List.exists (Fun.flip has_flag args) watchless)
-
-let has_watch_port args = has_flag "--watch-port" args
+let lookup = Console_name.lookup ~id:(fun c -> c.id) ~name:(fun c -> c.name)
+let configured_ids = Console_name.ids ~id:(fun c -> c.id)
 
 let matches_switch ~serial ~capture c =
   match c.backend with
@@ -207,8 +174,8 @@ let matches_switch ~serial ~capture c =
   | Mgba _ -> false
 
 let match_by_switch_flags consoles args =
-  let serial = flag_value "--serial" args in
-  match flag_value "--capture" args with
+  let serial = Flag_list.value "--serial" args in
+  match Flag_list.value "--capture" args with
   | Some capture -> List.find_opt (matches_switch ~serial ~capture) consoles
   | None -> None
 
@@ -216,10 +183,10 @@ let has_mgba_port p c =
   match c.backend with Mgba m -> m.port = p | Switch _ -> false
 
 let match_by_mgba_flags consoles args =
-  if flag_value "--backend" args = Some "switch" then None
+  if Flag_list.value "--backend" args = Some "switch" then None
   else
     Option.bind
-      (Option.bind (flag_value "--mgba-port" args) int_of_string_opt)
+      (Option.bind (Flag_list.value "--mgba-port" args) int_of_string_opt)
       (fun p -> List.find_opt (has_mgba_port p) consoles)
 
 let match_by_flags consoles args =
@@ -239,7 +206,9 @@ let effective_watch_port ~explicit c =
 
 let with_watch_port ?(backend = []) c rest =
   match c.watch_port with
-  | Some p when watch_active (backend @ rest) && not (has_watch_port rest) ->
+  | Some p
+    when Flag_list.watch_active (backend @ rest)
+         && not (Flag_list.has_watch_port rest) ->
       [ "--watch-port"; string_of_int p ] @ rest
   | _ -> rest
 
@@ -249,11 +218,15 @@ let resolve ?path ?env_console_id explicit =
     | Some id -> Some id
     | None -> env_console_id_value env_console_id
   in
-  match chosen with
-  | None -> Error ("specify --console ID or set " ^ console_id_env)
-  | Some id ->
-      let* consoles = load ?path () in
-      Option.to_result ~none:(unknown_console consoles id) (find consoles id)
+  let* consoles = load ?path () in
+  match (chosen, consoles) with
+  | Some id, _ -> lookup consoles id
+  | None, [ only ] -> Ok only
+  | None, [] -> Error "no console configured (run: gamepilot setup)"
+  | None, _ ->
+      Error
+        (Printf.sprintf "specify --console ID (configured: %s) or set %s"
+           (configured_ids consoles) console_id_env)
 
 (* No --console: --serial+--capture, then GAMEPILOT_CONSOLE_ID, --mgba-port. *)
 let resolve_implicit consoles ~env_id rest =
@@ -265,7 +238,8 @@ let resolve_implicit consoles ~env_id rest =
       | None -> match_by_mgba_flags consoles rest)
 
 let expand_implicit ?path ?env_console_id rest =
-  if (not (watch_active rest)) || has_watch_port rest then Ok rest
+  if (not (Flag_list.watch_active rest)) || Flag_list.has_watch_port rest then
+    Ok rest
   else
     match load ?path () with
     | Error _ -> Ok rest
@@ -274,14 +248,30 @@ let expand_implicit ?path ?env_console_id rest =
         let hit = resolve_implicit consoles ~env_id rest in
         Ok (Option.fold ~none:rest ~some:(fun c -> with_watch_port c rest) hit)
 
+let as_console c rest =
+  let backend = to_run_args c in
+  backend @ with_watch_port ~backend c rest
+
+(* No --console, no backend flags and no GAMEPILOT_CONSOLE_ID: the only
+   configured console, when there is one; else the flags as given. *)
+let only_console ?path ?env_console_id rest =
+  let env_id = env_console_id_value env_console_id in
+  if Flag_list.names_backend rest || Option.is_some env_id then None
+  else
+    match load ?path () with
+    | Ok [ only ] -> Some (as_console only rest)
+    | Ok _ | Error _ -> None
+
 let expand_console_flag ?path ?env_console_id args =
-  let* chosen, rest = extract_console_flag args in
+  let* chosen, rest = Flag_list.extract "--console" args in
   match chosen with
-  | None -> expand_implicit ?path ?env_console_id rest
+  | None -> (
+      match only_console ?path ?env_console_id rest with
+      | Some expanded -> Ok expanded
+      | None -> expand_implicit ?path ?env_console_id rest)
   | Some _ ->
       let* c = resolve ?path chosen in
-      let backend = to_run_args c in
-      Ok (backend @ with_watch_port ~backend c rest)
+      Ok (as_console c rest)
 
 let describe c =
   let base =

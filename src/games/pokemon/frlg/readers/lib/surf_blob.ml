@@ -17,11 +17,13 @@ let probes =
 
 let max_sum = 340.
 let min_blue_over_red = -20.
+let min_blue_over_green = 0.
 let max_legs_sum = 290.
 
 let surfing m =
   Solid_color.holds m probe_id (fun s ->
       Solid_color.sum s.mean <= max_sum
-      && s.mean.b -. s.mean.r >= min_blue_over_red)
+      && s.mean.b -. s.mean.r >= min_blue_over_red
+      && s.mean.b -. s.mean.g >= min_blue_over_green)
   && Solid_color.holds m legs_probe_id (fun s ->
          Solid_color.sum s.mean <= max_legs_sum)

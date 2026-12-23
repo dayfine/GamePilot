@@ -191,3 +191,90 @@ let run config =
   Effects.with_probes probes (fun () ->
       let watch = make_watch config (now_seconds ()) in
       collect config watch)
+
+type reid_0pk_defaults = {
+  min_blinks : int;
+  timeout_s : float;
+  lease_s : float;
+}
+
+let reid_0pk_cfg = { min_blinks = 8; timeout_s = 120.0; lease_s = 30.0 }
+
+let blink_intervals ~tick_s (events : BE.blink_event list) =
+  let rec go acc = function
+    | a :: (b :: _ as rest) ->
+        let dt = b.BE.seconds -. a.seconds in
+        let ticks = max 1 (int_of_float (Float.round (dt /. tick_s))) in
+        go (ticks :: acc) rest
+    | [ _ ] | [] -> List.rev acc
+  in
+  go [] events
+
+let fit_or_default events =
+  match BE.fit_tick_period events with
+  | Some fit -> fit.period_seconds
+  | None -> Bdsp_rng.Blink_model.npc_tick_seconds
+
+let anchor_from_reid ~base_state ~npcs ~tick_s
+    (b : Bdsp_blink_rng.In_chamber_watch.blinks)
+    (res : Bdsp_rng.State_reidentifier.result) =
+  let last_s = (List.nth b.events (List.length b.events - 1)).seconds in
+  {
+    Bdsp_blink_rng.Static_rng_trigger.base_state;
+    anchor_time_ms = (b.origin +. last_s) *. defaults.ms_per_s;
+    anchor_advance = res.advances_to_last_blink;
+    fitted_tick_seconds = tick_s;
+    npcs;
+  }
+
+let run_reid_0pk ~base_state ~npcs ~search_min ~search_max
+    (b : Bdsp_blink_rng.In_chamber_watch.blinks) =
+  let tick_s = fit_or_default b.events in
+  let req : Bdsp_rng.State_reidentifier.request =
+    {
+      base_state;
+      search_min;
+      search_max;
+      npcs;
+      observation = Intervals (blink_intervals ~tick_s b.events);
+    }
+  in
+  let res = Bdsp_rng.State_reidentifier.reidentify_advances req in
+  if res.success then Some (anchor_from_reid ~base_state ~npcs ~tick_s b res)
+  else None
+
+let try_reid_0pk ~base_state ~npcs ~search_min ~search_max
+    (b : Bdsp_blink_rng.In_chamber_watch.blinks) =
+  if List.length b.events < reid_0pk_cfg.min_blinks then None
+  else run_reid_0pk ~base_state ~npcs ~search_min ~search_max b
+
+let check_watch ~base_state ~npcs ~search_min ~search_max watch now_s =
+  if not (Bdsp_blink_rng.In_chamber_watch.due_for_check watch now_s) then None
+  else
+    Option.bind
+      (Bdsp_blink_rng.In_chamber_watch.blinks watch)
+      (try_reid_0pk ~base_state ~npcs ~search_min ~search_max)
+
+let rec loop_reid_0pk ~base_state ~npcs ~search_min ~search_max watch =
+  let now_s = Bdsp_blink_rng.In_chamber_watch.now_seconds () in
+  Bdsp_blink_rng.In_chamber_watch.renew_lease_if_due watch now_s;
+  let elapsed = now_s -. Bdsp_blink_rng.In_chamber_watch.start_seconds watch in
+  if elapsed >= reid_0pk_cfg.timeout_s then
+    Error "0PK doorway re-identification timed out"
+  else (
+    Bdsp_blink_rng.In_chamber_watch.await_next_frame watch;
+    match check_watch ~base_state ~npcs ~search_min ~search_max watch now_s with
+    | Some anchor -> Ok anchor
+    | None -> loop_reid_0pk ~base_state ~npcs ~search_min ~search_max watch)
+
+let reidentify_0pk ~picture ~target ~base_state ~npcs ~search_min ~search_max
+    ~threshold =
+  let probes = EBR.probes ~picture [ target ] in
+  let run_watch () =
+    let watch =
+      Bdsp_blink_rng.In_chamber_watch.make ~target_id:target.id ~threshold
+        ~lease_renew_seconds:reid_0pk_cfg.lease_s
+    in
+    loop_reid_0pk ~base_state ~npcs ~search_min ~search_max watch
+  in
+  Effects.with_probes probes run_watch

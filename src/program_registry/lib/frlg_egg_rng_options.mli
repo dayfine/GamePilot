@@ -11,7 +11,8 @@ val program :
   ?options:Run_options.declared list ->
   unit ->
   Descriptor.t) ->
+  fly_slot:Run_options.declared ->
   trainer_ids:Run_options.declared list ->
   Descriptor.t
-(** Constructs it with the FRLG registry helper and the [trainer_ids] options.
-*)
+(** Constructs it with the FRLG registry helper, the [fly_slot] option (04 flies
+    to the Four Island Center) and the [trainer_ids] options. *)

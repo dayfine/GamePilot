@@ -42,6 +42,7 @@ let trainer_battle ~where args =
         "heal_max_uses";
         "partner_heal";
         "terastallize";
+        "terastallize_every_turn";
         "confirm_intro";
         "end_on_dialog";
         "event_timeout_s";
@@ -54,6 +55,9 @@ let trainer_battle ~where args =
   let* heal = Heal_decode.heal_rules ~where args in
   let* partner_heal = partner_heal ~where args in
   let* terastallize = F.bool_or ~where ~default:false "terastallize" args in
+  let* terastallize_every_turn =
+    F.bool_or ~where ~default:false "terastallize_every_turn" args
+  in
   let* confirm_intro = F.bool_or ~where ~default:false "confirm_intro" args in
   let* end_on_dialog = F.bool_or ~where ~default:false "end_on_dialog" args in
   let* event_timeout_s =
@@ -67,7 +71,8 @@ let trainer_battle ~where args =
       {
         heal;
         partner_heal;
-        terastallize;
+        terastallize = terastallize || terastallize_every_turn;
+        terastallize_every_turn;
         confirm_intro;
         end_on_dialog;
         event_timeout_s;

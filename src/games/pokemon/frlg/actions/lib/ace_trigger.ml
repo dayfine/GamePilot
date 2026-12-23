@@ -13,6 +13,7 @@ type game_steps = {
   press : Wire.button -> unit;
   read_title : string list -> string option;
   slot_empty : unit -> bool option;
+  read_grid : unit -> bool list option;
   ace_at_hand : unit -> bool;
   hand_quick : unit -> bool option;
   await_alive : string -> bool;
@@ -78,35 +79,35 @@ let slot_to_slot steps box a b = hand steps box ~from:(spot a) ~to_:(spot b)
 (* Box 3's first slots are 0x0351 and the empty slot 2. *)
 let first_searched box = if box = ace_box then 3 else 1
 
-(* With the hand on slot [slot] of [box]: the first slot from it in reading
-   order that holds a Pokémon, the hand left there. *)
-let rec first_occupied steps box slot =
-  match steps.slot_empty () with
-  | Some false -> slot
+(* With the hand on [box]'s title: the first slot from [first] in reading
+   order that the box's grid, read from one frame, shows holding a Pokémon. *)
+let first_occupied steps box first =
+  let searched = List.init (slots - first + 1) (fun i -> first + i) in
+  let held grid =
+    List.find_opt (fun slot -> List.nth grid (slot - 1)) searched
+  in
+  match Option.map held (steps.read_grid ()) with
   | None ->
       M.fail "ace_partner_missing"
-        (Printf.sprintf "Box %d slot %d does not read" box slot)
-  | Some true when slot = slots ->
+        (Printf.sprintf "Box %d's slots do not read" box)
+  | Some (Some slot) -> slot
+  | Some None ->
       M.fail "ace_partner_missing"
         (Printf.sprintf "Box %d holds no Pokémon" box)
-  | Some true ->
-      slot_to_slot steps box slot (slot + 1);
-      first_occupied steps box (slot + 1)
 
 (* With the hand on [box]'s title: to the partner's slot, the one given or
-   else the box's first that holds a Pokémon. *)
+   else the box's first that holds a Pokémon, which PKMN DATA must show. *)
 let find_partner steps t =
-  match t.partner_slot with
-  | Some slot ->
-      title_to_slot steps t.partner_box slot;
-      if steps.slot_empty () <> Some false then
-        M.fail "ace_partner_missing"
-          (Printf.sprintf "Box %d slot %d holds no Pokémon" t.partner_box slot);
-      slot
-  | None ->
-      let first = first_searched t.partner_box in
-      title_to_slot steps t.partner_box first;
-      first_occupied steps t.partner_box first
+  let slot =
+    match t.partner_slot with
+    | Some slot -> slot
+    | None -> first_occupied steps t.partner_box (first_searched t.partner_box)
+  in
+  title_to_slot steps t.partner_box slot;
+  if steps.slot_empty () <> Some false then
+    M.fail "ace_partner_missing"
+      (Printf.sprintf "Box %d slot %d holds no Pokémon" t.partner_box slot);
+  slot
 
 (* The partner, any Pokémon in [partner_box] ({!find_partner}), to Box 3
    slot 2, carried in the quick hand (left on); the hand starts on Box 3
@@ -187,11 +188,14 @@ let press b =
   | Wire.A -> press_wait shift_ms b
   | _ -> press_wait hand_ms b
 
-let box_reading f =
-  Effects.with_probes Pc_box_screen.probes (fun () ->
+let reading probes f =
+  Effects.with_probes probes (fun () ->
       match Effects.await ~timeout_ms:look_timeout_ms (fun _ -> true) with
       | Holds m -> f m
       | Timeout -> None)
+
+let box_reading f = reading Pc_box_screen.probes f
+let read_grid () = reading Pc_box_occupancy.probes Pc_box_occupancy.occupied
 
 let read_title candidates =
   match Text.Box_title.read (Text_data.glyphs ()) candidates with
@@ -238,6 +242,7 @@ let screen_game_steps ~log =
     press;
     read_title;
     slot_empty;
+    read_grid;
     ace_at_hand;
     hand_quick = (fun () -> box_reading Pc_box_screen.hand_quick);
     await_alive = await_alive_after alive_reads;

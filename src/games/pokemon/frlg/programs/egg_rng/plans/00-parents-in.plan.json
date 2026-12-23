@@ -1,0 +1,189 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "00-parents-in",
+    "title": "Outside the Four Island Center: the parent (Blastoise, or --options parent) from its living-dex slot and the party's Ditto to the Day Care lady, left with her for its egg",
+    "start": {
+      "map": "FourIsland",
+      "tiles": [
+        [18, 21]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "enter",
+        "kind": "game_action",
+        "action": "center_enter",
+        "declared_after": {
+          "map": "FourIsland_PokemonCenter_1F",
+          "tiles": [
+            [7, 4]
+          ],
+          "facing": "north"
+        },
+        "why": "Into the Center."
+      },
+      {
+        "id": "to_pc",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "To the PC."
+      },
+      {
+        "id": "withdraw_parent",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "egg_role": "parent",
+          "species": ["blastoise"],
+          "from": [
+            {
+              "box": 8,
+              "pos": 8
+            }
+          ]
+        },
+        "why": "The parent from its living-dex slot, or the one --options parent_slot names (egg_role parent: --options parent renames it and looks its slot up). The pass records one from its living-dex slot borrowed in the party (Living_dex_lending), then at the Day Care once left."
+      },
+      {
+        "id": "to_door",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            }
+          ]
+        },
+        "why": "From the PC to the door mat."
+      },
+      {
+        "id": "out",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "place": "four_island_center_outside"
+        },
+        "why": "Outdoors, where the pass saves."
+      },
+      {
+        "id": "to_daycare_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FourIsland",
+            "tiles": [
+              [12, 14]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Below the Day Care house's door (12, 13)."
+      },
+      {
+        "id": "into_daycare",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [4, 7]
+          ],
+          "facing": "north"
+        },
+        "why": "Through the door, onto the mat (4, 7) inside. A scripted walk waits out the door warp (taps right after it lost a step on console B, 2026-12-18)."
+      },
+      {
+        "id": "to_lady",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ]
+        },
+        "why": "Across the counter from the lady (2, 2); the last north tap only turns.",
+        "declared_after": {
+          "map": "FourIsland_PokemonDayCare",
+          "tiles": [
+            [2, 4]
+          ],
+          "facing": "north"
+        }
+      },
+      {
+        "id": "leave_parents",
+        "kind": "game_action",
+        "action": "daycare_leave",
+        "args": {
+          "egg_role": "parent",
+          "species": ["blastoise", "ditto"]
+        },
+        "why": "The parent first (her first row), then the Ditto, as the plans' IV rows; both are recorded borrowed at the Day Care. With --options ditto=daycare or back the Ditto is there already and only the parent is left, in her second row. 01-egg-prep starts here, no step since."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts outside the Four Island Center with the Ditto in the party (00-ditto-out before the first egg, else the last egg's 05-parents-out; or at the Day Care with --options ditto=daycare or back) and one free party slot. Ends across the lady's counter right after the drop-off: 01-egg-prep's start."
+  }
+}

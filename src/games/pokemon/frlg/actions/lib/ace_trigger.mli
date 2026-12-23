@@ -14,7 +14,8 @@ type trigger = {
           default 1) ... *)
   partner_slot : int option;
       (** ... and slot there (1-30); [None]: the box's first slot that holds a
-          Pokémon (from slot 3 in Box 3). *)
+          Pokémon (from slot 3 in Box 3), found on the box's grid read from one
+          frame with the hand on the title. *)
 }
 (** ["ace_trigger"]'s args. *)
 
@@ -27,6 +28,10 @@ type game_steps = {
       (** Which of these the box title reads, if any. *)
   slot_empty : unit -> bool option;
       (** PKMN DATA shows no text: the slot under the hand holds no Pokémon. *)
+  read_grid : unit -> bool list option;
+      (** With the hand on the title, which of the shown box's 30 slots hold a
+          Pokémon, row-major, from one frame
+          ({!Frlg_readers.Pc_box_occupancy.occupied}). *)
   ace_at_hand : unit -> bool;
       (** The slot under the hand passes {!Ace_mail.slot_verdict} for Box 3 slot
           1 occupied, Lv 100, the male mark: species 0x0351 as frlg.ace_setup
@@ -62,8 +67,9 @@ val box_reading : (Effects.measurements -> 'a option) -> 'a option
 
 val screen_game_steps : log:(string -> unit) -> game_steps
 (** The box screen's steps on mGBA's timings: {!Pc_box}'s walk to MOVE POKéMON
-    and out, the title read with {!Frlg_text.Box_title.read}, the slots from one
-    frame of {!Frlg_readers.Pc_box_screen}'s probes. *)
+    and out, the title read with {!Frlg_text.Box_title.read}, the slot under the
+    hand from one frame of {!Frlg_readers.Pc_box_screen}'s probes, the box's
+    grid from one frame of {!Frlg_readers.Pc_box_occupancy}'s. *)
 
 val handlers :
   log:(string -> unit) ->

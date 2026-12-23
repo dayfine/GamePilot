@@ -91,7 +91,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     species;
     tid;
     sid;
-    seeds = Option.value ~default:(W.default_seeds_for_model frame_model) seeds;
+    seeds = W.seeds_or_default ~options frame_model seeds;
     boot_offset_ms;
     seed_shift;
     ingame_offset;
@@ -139,7 +139,7 @@ let target ?(exclude_targets = []) ?advance_parity ?csf_offset p =
       (W.find_frame_model p.frame_model)
   in
   let model, calibrations =
-    W.calibrated_model ~boot_offset_ms:p.boot_offset_ms
+    Frame_model_calibration.calibrated_model ~boot_offset_ms:p.boot_offset_ms
       ~ingame_offset:p.ingame_offset ?csf_offset raw
   in
   let none =
@@ -239,6 +239,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       capture = plan.capture;
       catch_mode = plan.catch_mode;
       visual_shiny_check = plan.visual_shiny_check;
+      keeps_shiny = Fun.const true;
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
       calibration_catch =
@@ -270,6 +271,7 @@ let failure_code = function
   | Wild_rng.Shiny -> None
   | Not_shiny -> Some "static_rng_not_shiny"
   | Not_shiny_intro -> Some "static_rng_not_shiny_intro"
+  | Shiny_not_kept _ -> Some "static_rng_shiny_not_kept"
   | Catch_paused _ -> Some "static_rng_catch_paused"
   | Capture_ended e -> Some ("static_rng_" ^ Capture.end_name e)
   | Party_full -> Some "static_rng_party_full"
@@ -283,6 +285,7 @@ let message r =
   | Not_shiny ->
       Printf.sprintf "Static RNG: the catch is not shiny after %d attempt(s)."
         r.attempts
+  | Shiny_not_kept foe -> "Static RNG: a possible shiny " ^ foe ^ " was left."
   | Not_shiny_intro ->
       Printf.sprintf
         "Static RNG: battle intro was not shiny after %d attempt(s); skipped \

@@ -133,13 +133,13 @@ let decoding =
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "frame_model": "mgba"}|})
       "ekans at route_10, ids 1/2, x.json + 0 (mgba), advances 900..4000, \
-       in-game 0: 1 ekans, 1 encounters, 5 poke-ball";
+       in-game 0: 1 ekans, 1 encounters, 99 poke-ball";
     case "an ingame_offset"
       (decode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "ingame_offset": -1, "frame_model": "mgba"}|})
       "ekans at route_10, ids 1/2, x.json + 0 (mgba), advances 900..4000, \
-       in-game -1: 1 ekans, 1 encounters, 5 poke-ball";
+       in-game -1: 1 ekans, 1 encounters, 99 poke-ball";
     case "an ingame_offset out of range"
       (decode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
@@ -286,6 +286,7 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
           found);
       detect_shiny;
       on_miss = (fun ~party -> add (Printf.sprintf "on_miss(party=%d)" party));
+      leave_shiny = Fun.const None;
       catch_battle =
         (fun () ->
           add "catch_battle";
@@ -580,6 +581,7 @@ let policy_decisions =
                 true);
             detect_shiny = None;
             on_miss = (fun ~party:_ -> ());
+            leave_shiny = Fun.const None;
             catch_battle =
               (fun () ->
                 add (Printf.sprintf "catch#%d" !attempt);
@@ -636,6 +638,7 @@ let policy_decisions =
             on_miss =
               (fun ~party ->
                 add (Printf.sprintf "fast_cal#%d(party=%d)" !attempt party));
+            leave_shiny = Fun.const None;
             catch_battle =
               (fun () ->
                 add (Printf.sprintf "policy_catch#%d" !attempt);
@@ -809,7 +812,8 @@ let policy_decisions =
         | _, None -> "none"
         | _cal, Some est ->
             let _, cals =
-              Wild_rng_plan.calibrated_model ~boot_offset_ms:est.boot_offset_ms
+              Frame_model_calibration.calibrated_model
+                ~boot_offset_ms:est.boot_offset_ms
                 ~ingame_offset:est.ingame_offset Frlg_rng.Rng_timings.switch
             in
             let has_history_log =
@@ -837,6 +841,7 @@ let policy_decisions =
         let logs = ref [] in
         let steps =
           Wild_rng_steps.live_calibrated_game_steps
+            ~open_stage:(Fun.const (Ok None))
             ~log:(fun s -> logs := s :: !logs)
             plan tgt
         in
@@ -936,6 +941,98 @@ let method_decoding =
     | Ok t -> t.encounter.species
     | Error c -> Pokemon_engine.Failure.cause_to_string c
   in
+  let good_rod_blind () =
+    Wild_rng_steps.blind_presses_for Wild_rng_plan.Good_rod rod_timings
+    |> List.map command_text |> String.concat ", "
+  in
+  let check_good_rod_target frame_model () =
+    let args =
+      obj
+        (Printf.sprintf
+           {|{"method": "good_rod", "species": "krabby",
+              "location": "pallet_town", "frame_model": %S,
+              "advances": [1400, 4000], "tid": 12345, "sid": 54321}|}
+           frame_model)
+    in
+    match
+      Result.bind (Wild_rng_plan.decode args) (fun p ->
+          Result.map_error
+            (Pokemon_engine.Failure.cause "target")
+            (Wild_rng_plan.target p))
+    with
+    | Ok t ->
+        let m = Option.get (Wild_rng_plan.find_frame_model frame_model) in
+        let fishing =
+          Result.get_ok
+            (Frlg_rng.Rng_timings.super_rod m ~seed_delay_ms:t.table_delay_ms
+               ~advances:t.advance ~use_teachy_tv:false
+               Frlg_rng.Rng_timings.no_calibrations)
+        in
+        Printf.sprintf "%s slot=%d fishing=%b" t.encounter.species
+          t.encounter.slot (t.timings = fishing)
+    | Error c -> Pokemon_engine.Failure.cause_to_string c
+  in
+  let check_good_rod_calibration () =
+    let module C = Frlg_rng.Switch_rng_calibration in
+    let entry =
+      { C.empty_entry with boot_offset_ms = 10; seed_shift = 2 } |> fun e ->
+      C.with_ingame_offset e Wild (-12) |> fun e ->
+      C.with_ingame_offset e Super_rod 16
+    in
+    let plan =
+      Result.get_ok
+        (Wild_rng_plan.decode
+           (obj
+              {|{"method": "good_rod", "species": "krabby",
+                 "location": "pallet_town", "tid": 1, "sid": 2}|}))
+    in
+    let cal = Wild_rng_plan.apply_calibration entry plan in
+    Printf.sprintf "boot=%d seed=%d ingame=%d" cal.boot_offset_ms cal.seed_shift
+      cal.ingame_offset
+  in
+  let check_good_rod_miss_search () =
+    let plan =
+      Result.get_ok
+        (Wild_rng_plan.decode
+           (obj
+              {|{"method": "good_rod", "species": "krabby",
+                 "location": "pallet_town", "tid": 12345, "sid": 54321}|}))
+    in
+    let slots = Result.get_ok (Wild_rng_plan.slots plan) in
+    let tgt = Result.get_ok (Wild_rng_plan.target plan) in
+    let miss_state =
+      Frlg_rng.Rng_state.of_seed ~seed:tgt.seed ~advance:(tgt.advance + 4)
+        Method1
+    in
+    let enc =
+      Frlg_rng.Wild_encounter.pokemon_of_state miss_state slots ~super_rod:false
+    in
+    let db = Result.get_ok (Frlg_rng.Base_stats.load ()) in
+    let bs = Option.get (Frlg_rng.Base_stats.find db enc.species) in
+    let stats =
+      Frlg_rng.Base_stats.compute_stats ~base:bs.base ~nature:enc.pokemon.nature
+        ~ivs:enc.pokemon.ivs ~level:enc.level
+    in
+    let obs : Frlg_rng.Rng_miss_search.observation =
+      {
+        nature = Some enc.pokemon.nature;
+        gender = Unknown;
+        level = enc.level;
+        stats = Some stats;
+      }
+    in
+    let hits =
+      Frlg_rng.Rng_miss_search.search_wild ~slots ~super_rod:false
+        ~species:enc.species ~base_stats:bs ~delays:[| tgt.table_delay_ms |]
+        ~seeds:[| tgt.seed |] ~target_seed_index:0 ~target_advance:tgt.advance
+        ~advances_radius:20 obs
+    in
+    Printf.sprintf "slots=%d matched=%b" (Array.length slots)
+      (List.exists
+         (fun (h : Frlg_rng.Rng_miss_search.hit) ->
+           h.seed = tgt.seed && h.advance = tgt.advance + 4)
+         hits)
+  in
   let check_super_rod_target () =
     let args =
       obj
@@ -957,6 +1054,11 @@ let method_decoding =
          {|{"method": "surf", "species": "psyduck",
             "location": "viridian_city", "tid": 1, "sid": 2}|})
       "psyduck at viridian_city (surf, rng_seeds_mgba_sevii_save.json, mgba)";
+    case "good_rod method with default seeds and frame_model"
+      (decode_method
+         {|{"method": "good_rod", "species": "krabby",
+            "location": "pallet_town", "tid": 1, "sid": 2}|})
+      "krabby at pallet_town (good_rod, rng_seeds_mgba_sevii_save.json, mgba)";
     case "super_rod method with default seeds and frame_model"
       (decode_method
          {|{"method": "super_rod", "species": "shellder",
@@ -967,7 +1069,11 @@ let method_decoding =
       (decode_method
          {|{"method": "old_rod", "species": "magikarp",
             "location": "vermilion_city", "tid": 1, "sid": 2}|})
-      "bad_args: wild_rng: method is old_rod, not grass, surf, or super_rod";
+      "bad_args: wild_rng: method is old_rod, not grass, surf, good_rod, or \
+       super_rod";
+    case "good_rod blind presses match registered fishing rod" good_rod_blind
+      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, Select 200/5929, \
+       A 200/800";
     case "super_rod blind presses: cast with Select, A at the in-game wait"
       super_rod_blind
       "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, Select 200/5929, \
@@ -980,6 +1086,18 @@ let method_decoding =
       "0 50 1000 0 50";
     case "surf target search finds shiny psyduck in viridian_city"
       check_surf_target "psyduck";
+    case
+      "good_rod target search finds shiny krabby on mgba with fishing timings"
+      (check_good_rod_target "mgba")
+      "krabby slot=2 fishing=true";
+    case
+      "good_rod target search finds shiny krabby on switch with fishing timings"
+      (check_good_rod_target "switch")
+      "krabby slot=2 fishing=true";
+    case "good_rod calibration uses the fishing (super_rod) in-game offset"
+      check_good_rod_calibration "boot=10 seed=2 ingame=16";
+    case "good_rod miss search matches a 3-slot pallet_town encounter"
+      check_good_rod_miss_search "slots=3 matched=true";
     case "super_rod target search finds shiny shellder in vermilion_city"
       check_super_rod_target "shellder";
     case "exclude_targets skips parity-locked electabuzz 4ADF/1732"
@@ -1014,14 +1132,19 @@ let format_counters_log history =
          |> String.concat " ")
   |> String.concat " -> "
 
-let wild_counters_policy ?(found = true) ?intro_verdict ~catch_outcome ~shiny
-    ~attempts ~party () =
+let wild_counters_policy ?(found = Fun.const true) ?intro_verdict ?foe_left
+    ~catch_outcome ~shiny ~attempts ~party () =
   let emitted = ref [] in
+  let walks = ref 0 in
   let pc : Wild_rng.policy_catch_steps =
     {
-      find_encounter = (fun () -> found);
+      find_encounter =
+        (fun () ->
+          incr walks;
+          found !walks);
       detect_shiny = Option.map (fun v () -> reading_of v) intro_verdict;
       on_miss = (fun ~party:_ -> ());
+      leave_shiny = Fun.const foe_left;
       catch_battle = (fun () -> catch_outcome);
       finish_catch = (fun _ -> true);
       hand_over = (fun _ -> failwith "no takeover expected");
@@ -1081,6 +1204,11 @@ let watch_counters_cases =
          ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:2 ~party:5)
       "attempt=1/2 phase=reset -> attempt=1/2 phase=encounter -> attempt=2/2 \
        phase=reset -> attempt=2/2 phase=encounter";
+    case "policy shiny the hunt does not keep is a miss: no catch, next attempt"
+      (wild_counters_policy ~intro_verdict:Shiny ~foe_left:"nidorino"
+         ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:2 ~party:5)
+      "attempt=1/2 phase=reset -> attempt=1/2 phase=encounter -> attempt=2/2 \
+       phase=reset -> attempt=2/2 phase=encounter";
     case "policy without visual check emits reset -> catch -> summary -> shiny"
       (wild_counters_policy ~catch_outcome:(Caught caught_summary) ~shiny:true
          ~attempts:5 ~party:4)
@@ -1092,10 +1220,16 @@ let watch_counters_cases =
          ~party:5)
       "attempt=1/1 phase=reset -> attempt=1/1 phase=encounter -> attempt=1/1 \
        phase=catch -> attempt=1/1 phase=summary";
-    case "policy no encounter emits only reset phase"
-      (wild_counters_policy ~found:false ~intro_verdict:Shiny
+    case "policy no encounter twice in a row ends the run"
+      (wild_counters_policy ~found:(Fun.const false) ~intro_verdict:Shiny
          ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:5 ~party:5)
-      "attempt=1/5 phase=reset";
+      "attempt=1/5 phase=reset -> attempt=2/5 phase=reset";
+    case "policy no encounter once is a missed attempt: the next walks again"
+      (wild_counters_policy
+         ~found:(fun walk -> walk > 1)
+         ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:5 ~party:5)
+      "attempt=1/5 phase=reset -> attempt=2/5 phase=reset -> attempt=2/5 \
+       phase=catch -> attempt=2/5 phase=summary -> attempt=2/5 phase=shiny";
     case "legacy shiny catch reports attempt count through summary and shiny"
       (wild_counters_legacy ~encounters:3 ~capture_end:All_caught ~shiny:true
          ~attempts:25 ~party:5)
@@ -1362,6 +1496,13 @@ let version_slots_cases =
       (has_species ~meth:"grass" ~location:"ruin_valley" ~species:"marill"
          {|, "version": "leafgreen"|})
       "leafgreen:true";
+    case "FireRed good_rod loads krabby in pallet_town (3 slots)"
+      (has_species ~meth:"good_rod" ~location:"pallet_town" ~species:"krabby" "")
+      "firered:true";
+    case "FireRed super_rod has no krabby in pallet_town"
+      (has_species ~meth:"super_rod" ~location:"pallet_town" ~species:"krabby"
+         "")
+      "firered:false";
     case "LeafGreen plan loads remoraid on water_path super_rod"
       (has_species ~meth:"super_rod" ~location:"water_path" ~species:"remoraid"
          {|, "version": "leafgreen"|})
@@ -1389,6 +1530,7 @@ let caught_with summary =
       find_encounter = (fun () -> true);
       detect_shiny = None;
       on_miss = (fun ~party:_ -> ());
+      leave_shiny = Fun.const None;
       catch_battle = (fun () -> Caught caught_summary);
       finish_catch = (fun _ -> true);
       hand_over = ignore;

@@ -18,6 +18,7 @@ val probes :
 
 val make :
   ?terastallize:bool ->
+  ?terastallize_every_turn:bool ->
   ?confirm_intro:bool ->
   ?double:bool ->
   ?turn:Double_turn.t ->
@@ -28,6 +29,7 @@ val make :
   unit ->
   unit Pokemon_battle.Battle.game_steps
 (** Live {!Pokemon_battle.Battle.game_steps} for SV battles (subscribe {!probes}
-    with matching flags first): Terastallizing, intro confirmation, a double's
-    targets (each move moving [turn] to the next battler), dialog-ended battles
-    and wild-battle "Use next Pokemon?" prompts. *)
+    with matching flags first): Terastallizing once ([terastallize]) or every
+    turn ([terastallize_every_turn], implying [terastallize]), intro confirm,
+    double targets, dialog-ended battles, and wild "Use next Pokemon?" prompts.
+*)
