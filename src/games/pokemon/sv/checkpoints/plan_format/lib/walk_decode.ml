@@ -119,13 +119,7 @@ let with_aim ~where aim until =
       F.error "%saim_offset_px belongs with \"end\": \"gym_icon_door\"." where
   | None, until -> Ok until
 
-(* [end]: ["dialog"], ["dialog_race"], ["dialog_if_any"], ["enter_door"],
-   ["area_change"] after [legs] alone, ["talk_probe"],
-   ["orthworm_in_sight"], ["gym_icon_door"] (with an optional
-   [aim_offset_px]), ["battle"] after a
-   [route] alone, or left out for the path alone (a ride or a dash ends in no
-   dialog); [mode]: ["directional"], the default, or ["directional_spam_a"],
-   only with an [end]. *)
+(* [end]: see [build_until]; [mode] and [stick] only go with an [end]. *)
 let until ~where args =
   let* word = F.string_opt ~where "end" args in
   let word = if word = Some "keyframe" then None else word in
@@ -157,45 +151,49 @@ let travel ~where args =
 
 let has_field key args = List.mem_assoc key args
 
-(* [key]'s stick moves: ["sticks"] (rests between, a dialog stops them) or
-   ["timed_sticks"] (back to back, as recorded), the same items. *)
-let sticks_path ~where ~key make args =
-  if has_field "map" args then
-    F.error "%s\"map\" only belongs with \"route\"." where
-  else
-    match List.assoc_opt key args with
-    | Some (`List items) ->
-        let+ moves = F.mapi_list (Stick_move_decode.decode ~where) items in
-        make moves
-    | _ -> F.error "%s%s must be a list of stick moves." where key
+let list_path ~where ~key ~what decode make args =
+  match List.assoc_opt key args with
+  | Some (`List items) ->
+      let+ moves = decode ~where items in
+      make moves
+  | _ -> F.error "%s%s must be a list of %s." where key what
 
-(* One path: [legs] ([[heading degrees, walk ms]] each, a compass bearing), a
-   [route] on a [map] (an optional [start], [[x, y]], where the walk begins on
-   it), [sticks], or [timed_sticks]. *)
+let path_keys = [ "legs"; "route"; "sticks"; "timed_sticks"; "segments" ]
+let decode_sticks ~where = F.mapi_list (Stick_move_decode.decode ~where)
+
+let decode_path ~where args = function
+  | "route" -> Route_path_decode.route_path ~where args
+  | _ when has_field "map" args ->
+      F.error "%s\"map\" only belongs with \"route\"." where
+  | "legs" ->
+      let+ legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
+      Legs legs
+  | "sticks" ->
+      list_path ~where ~key:"sticks" ~what:"stick moves" decode_sticks
+        (fun m -> Sticks m)
+        args
+  | "timed_sticks" ->
+      list_path ~where ~key:"timed_sticks" ~what:"stick moves" decode_sticks
+        (fun m -> Timed_sticks m)
+        args
+  | _ ->
+      list_path ~where ~key:"segments" ~what:"segment objects"
+        Segment_decode.decode_list
+        (fun m -> Timed_sticks m)
+        args
+
 let path ~where args =
-  let given =
-    List.filter
-      (fun key -> has_field key args)
-      [ "legs"; "route"; "sticks"; "timed_sticks" ]
-  in
-  match given with
-  | [ "legs" ] ->
-      if has_field "map" args then
-        F.error "%s\"map\" only belongs with \"route\"." where
-      else
-        let+ legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
-        Legs legs
-  | [ "route" ] -> Route_path_decode.route_path ~where args
-  | [ "sticks" ] -> sticks_path ~where ~key:"sticks" (fun m -> Sticks m) args
-  | [ "timed_sticks" ] ->
-      sticks_path ~where ~key:"timed_sticks" (fun m -> Timed_sticks m) args
+  match List.filter (fun key -> has_field key args) path_keys with
+  | [ key ] -> decode_path ~where args key
   | [] ->
-      F.error "%sneeds \"legs\", \"route\", \"sticks\", or \"timed_sticks\"."
+      F.error
+        "%sneeds \"legs\", \"route\", \"sticks\", \"timed_sticks\", or \
+         \"segments\"."
         where
   | _ ->
       F.error
-        "%sgive only one of \"legs\", \"route\", \"sticks\", or \
-         \"timed_sticks\"."
+        "%sgive only one of \"legs\", \"route\", \"sticks\", \"timed_sticks\", \
+         or \"segments\"."
         where
 
 let is_route = function Route _ -> true | _ -> false
@@ -220,10 +218,10 @@ let check_steer ~where ~steer ~until path =
 (* Every field a walk may give. *)
 let walk_fields =
   String.split_on_char ' '
-    "legs route sticks timed_sticks by recenter map start start_unread \
-     dash_from_px ride_speed end mode stick aim_offset_px wild_move wild \
-     stay_centred steer dodge_pokemon follow arrive_x_px lanes rim no_dialog \
-     keyframe keyframe_steer corridor"
+    "legs route sticks timed_sticks segments by recenter map start \
+     start_unread dash_from_px ride_speed end mode stick aim_offset_px \
+     wild_move wild stay_centred steer dodge_pokemon follow arrive_x_px lanes \
+     rim no_dialog keyframe keyframe_steer corridor"
 
 (* What a walk's travel and end allow together. *)
 let check_by_until ~where ~by ~until path =
