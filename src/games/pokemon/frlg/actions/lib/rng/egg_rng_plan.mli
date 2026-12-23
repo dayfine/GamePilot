@@ -1,9 +1,9 @@
 (** The ["egg_rng"] game action's plan: the options of
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_EggRng.cpp] as plan args,
     except that the held and pickup seeds and advances are searched for in two
-    advance ranges ({!Frlg_rng.Egg_target}; a shiny egg needs only its PID). The
-    parents' IVs ({!Egg_parent_ivs}) serve the held and pickup checks' egg
-    search, as the fork's. Sound Mono, button mode Help. *)
+    advance ranges ({!Egg_aim}; a shiny egg needs only its PID). The parents'
+    IVs ({!Egg_parent_ivs}) serve the held and pickup checks' egg search, as the
+    fork's. Sound Mono, button mode Help. *)
 
 (** Where the run starts: the fork's [STARTING_POINT]. *)
 type phase =
@@ -68,6 +68,9 @@ type plan = {
   parents : Frlg_rng.Egg_search.parents option;
       (** The Day Care parents' IVs (["parent_a_ivs"], ["parent_b_ivs"]): the
           fork's [PARENT_A] and [PARENT_B]. [None]: inherited stats free. *)
+  aim : Egg_aim.t;
+      (** The soonest shiny egg, or an aim between two (option ["aim"], ranges
+          ["pair"]; {!Egg_aim}). *)
 }
 (** Decoded arguments for one ["egg_rng"] action. *)
 
@@ -134,5 +137,6 @@ val timings :
     {!Frlg_rng.Egg_calibration_histories.select} chose. *)
 
 val target : plan -> (target, string) result
-(** The soonest shiny egg over the seed table's seeds in the two ranges, and its
-    held and pickup waits. Deterministic: both phases aim at the same egg. *)
+(** The egg [aim] picks over the seed table's seeds ({!Egg_aim.find}: the
+    soonest shiny one in the two ranges, or a pair's aim), and its held and
+    pickup waits. Deterministic: both phases aim at the same egg. *)

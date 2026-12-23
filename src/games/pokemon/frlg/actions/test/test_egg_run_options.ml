@@ -200,7 +200,13 @@ let table_tests =
 (* 03 aims at the held frame 02 saved for its species (Egg_held_commit),
    unless the run pins one. *)
 let saved : Frlg_rng.Egg_held_commit.t =
-  { species = "pichu"; seed = 0x2EC0; advance = 599; verified = true }
+  {
+    species = "pichu";
+    seed = 0x2EC0;
+    advance = 599;
+    verified = true;
+    aim = Single;
+  }
 
 let pickup_args =
   {|{"phase": "pickup", "compatibility": "low", "egg_species": "squirtle",

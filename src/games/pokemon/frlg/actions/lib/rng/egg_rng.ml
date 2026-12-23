@@ -216,6 +216,6 @@ let message r =
   | Pond_shiny ->
       "Egg RNG: a shiny at the Day Care pond, left to a person; nothing saved."
   | Target_not_shiny ->
-      "Egg RNG: the pickup hit the target frame but the egg is not shiny: \
-       check the TID/SID and the target."
+      "Egg RNG: the pickup hit a shiny frame but the egg is not shiny: check \
+       the TID/SID and the target."
   | Pickup_failed -> "Egg RNG: the pickup phase stopped (see the log)."

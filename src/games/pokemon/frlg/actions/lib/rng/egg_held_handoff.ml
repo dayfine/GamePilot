@@ -10,6 +10,7 @@ let commit_of (plan : P.plan) (saved : Egg_held_phase.saved_held) : C.t =
     seed = saved.frame.seed;
     advance = saved.frame.advance;
     verified = saved.verified;
+    aim = plan.aim.choice;
   }
 
 let write ~log (h : Egg_history_persistence.t) c =
@@ -35,13 +36,27 @@ let with_held_commit ~options (p : P.plan) (c : C.t) =
     None
   else
     Some
-      { p with held_seed = Some c.seed; held_advances = (c.advance, c.advance) }
+      {
+        p with
+        held_seed = Some c.seed;
+        held_advances = (c.advance, c.advance);
+        aim = { p.aim with choice = c.aim };
+      }
+
+let log_aim ~log (plan : P.plan) (c : C.t) =
+  let name = Frlg_rng.Egg_target.aim_name in
+  log ("Egg RNG: aiming at 02's saved held frame: " ^ C.describe c ^ ".");
+  if c.aim <> plan.aim.choice then
+    log
+      (Printf.sprintf
+         "Egg RNG: 02 saved it for aim=%s, so that is used, not aim=%s."
+         (name c.aim) (name plan.aim.choice))
 
 let aim_at ~log ~options plan c =
   match with_held_commit ~options plan c with
   | None -> plan
   | Some pinned ->
-      log ("Egg RNG: aiming at 02's saved held frame: " ^ C.describe c ^ ".");
+      log_aim ~log plan c;
       pinned
 
 let aim ~log ~options persistence plan =

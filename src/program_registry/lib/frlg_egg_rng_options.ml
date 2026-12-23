@@ -70,6 +70,17 @@ let held_advance : Run_options.declared =
     doc = "the held frame's advance 02-egg-held saved on, for 03-egg-pickup";
   }
 
+let aim : Run_options.declared =
+  {
+    key = "aim";
+    value = One_of [ "single"; "pair" ];
+    presence = Optional;
+    doc =
+      "single (the default): the soonest shiny egg; pair: an aim between two \
+       shiny pickup advances close together, likelier per try. Give 02 and 03 \
+       the same; 03 follows the one 02 saved for";
+  }
+
 let program
     (program :
       id:string ->
@@ -91,6 +102,6 @@ let program
      :: Frlg_actions.Egg_targets.species_declared
      :: Frlg_actions.Egg_targets.ditto_declared
      :: Frlg_actions.Egg_targets.deposit_as_declared :: compatibility
-     :: parent_ivs :: parent_slot :: held_seed :: held_advance :: attempts
-     :: held_save :: fly_slot :: trainer_ids)
+     :: parent_ivs :: parent_slot :: held_seed :: held_advance :: aim
+     :: attempts :: held_save :: fly_slot :: trainer_ids)
     ()

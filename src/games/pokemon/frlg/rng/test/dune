@@ -113,3 +113,10 @@
  (name test_sid_candidates)
  (modules test_sid_candidates)
  (libraries ounit2 matchers gamepilot.frlg_rng))
+
+(test
+ (name test_egg_shiny_pair)
+ (modules test_egg_shiny_pair)
+ (libraries ounit2 matchers gamepilot.frlg_rng)
+ (preprocess
+  (pps ppx_test_matcher)))

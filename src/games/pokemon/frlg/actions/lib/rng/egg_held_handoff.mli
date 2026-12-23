@@ -18,9 +18,9 @@ val with_held_commit :
   Egg_rng_plan.plan ->
   Frlg_rng.Egg_held_commit.t ->
   Egg_rng_plan.plan option
-(** A pickup plan aimed at the held frame 02 saved for the same species; [None]
-    for another phase or species, or when the run pins the held frame itself
-    (["held_seed"] or ["held_advance"]). *)
+(** A pickup plan aimed at the held frame 02 saved for the same species, by the
+    commit's [aim], not the run's; [None] for another phase or species, or when
+    the run pins the held frame itself (["held_seed"] or ["held_advance"]). *)
 
 val aim :
   log:(string -> unit) ->
