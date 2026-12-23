@@ -74,6 +74,70 @@ let saved_and_loaded ctxt =
     (Some (P.make (persistence ~path ?saved_entry ()) ~compatibility:Low egg))
     Held
 
+(* Another target's pickup, aimed at 2001: hits at 2003 and 2005 on resets
+   timed with csf 0.5 and in-game -30, so the in-game offset that would have
+   landed on it is 3 less. *)
+let other_target =
+  {
+    place.target with
+    held = { H.seed = 0x2EC0; advance = 602 };
+    pickup = { H.seed = 0x4AA3; advance = 2001 };
+  }
+
+let pickup_hist : EH.t =
+  let used : H.calibrations =
+    { seed_offset = 4.; csf_offset = 0.5; ingame_offset = -30. }
+  in
+  let hit advance = (used, { H.seed = 0x4AA3; advance }) in
+  { (EH.make c0) with pickup = { entries = [ hit 2003; hit 2005 ] } }
+
+let taught : H.calibrations =
+  { seed_offset = 4.; csf_offset = 0.5; ingame_offset = -33. }
+
+(* [place]'s target new, [other_target]'s pickup side saved; then [own] saved
+   for [place]'s too. *)
+let after_other_target ?own () =
+  let module S = Frlg_rng.Egg_calibration_store in
+  let store =
+    S.with_side [] other_target Pickup (S.side_of pickup_hist Pickup)
+  in
+  let egg_histories =
+    match own with
+    | None -> store
+    | Some h -> S.with_side store place.target Pickup (S.side_of h Pickup)
+  in
+  Some
+    (P.make
+       (persistence ~saved_entry:{ C.empty_entry with egg_histories } ())
+       ~compatibility:Low egg)
+
+let pickup_offsets ?own () =
+  load (after_other_target ?own ()) Pickup
+  |> Option.map (fun (h : EH.t) -> h.calibrations)
+
+let own_hit : EH.t = { held_hist with pickup = held_hist.held; held = H.empty }
+
+let carry_tests =
+  [
+    ( "a new target starts from the offsets of the last one hit" >:: fun _ ->
+      assert_that (pickup_offsets ()) (is_some_and (offsets taught)) );
+    ( "a new target takes none of the other's hits" >:: fun _ ->
+      assert_bool "no hits"
+        (Option.map
+           (fun (h : EH.t) -> h.pickup)
+           (load (after_other_target ()) Pickup)
+        = Some H.empty) );
+    ( "a target saved before its first hit starts from them too" >:: fun _ ->
+      assert_that
+        (pickup_offsets ~own:no_hits ())
+        (is_some_and (offsets taught)) );
+    ( "a target with hits of its own loads as it was saved" >:: fun _ ->
+      assert_bool "own"
+        (load (after_other_target ~own:own_hit ()) Pickup = Some own_hit) );
+    ( "the held side learns nothing from a pickup side" >:: fun _ ->
+      assert_bool "none" (load (after_other_target ()) Held = None) );
+  ]
+
 let tests =
   [
     ( "the place keeps the egg's held frame" >:: fun _ ->
@@ -109,4 +173,4 @@ let tests =
       assert_bool "loaded back" (saved_and_loaded ctxt = Some held_hist) );
   ]
 
-let () = run_test_tt_main ("egg_history_persistence" >::: tests)
+let () = run_test_tt_main ("egg_history_persistence" >::: tests @ carry_tests)

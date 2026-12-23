@@ -3,6 +3,7 @@
 
 module EH = Frlg_rng.Egg_calibration_histories
 module Store = Frlg_rng.Egg_calibration_store
+module Carry = Frlg_rng.Egg_calibration_carry
 module C = Frlg_rng.Switch_rng_calibration
 
 type t = {
@@ -63,15 +64,40 @@ let with_plan_offsets ~log f ~initial (h : EH.t) =
     { h with calibrations = initial })
   else h
 
+(* The offsets another target's hits taught, for a side with no hit of its
+   own; the saved hits stay with their target. *)
+let carried t f =
+  match t with
+  | Some { saved_entry = Some (e : C.entry); target; _ } ->
+      Carry.offsets e.egg_histories target f
+  | _ -> None
+
+let log_carried ~log f =
+  log
+    (Printf.sprintf
+       "Egg RNG: no %s hit on this target yet; starting from the timing \
+        offsets of the last target hit."
+       (side_name f))
+
+let load_own ~log f ~initial side =
+  Store.restore side f ~initial |> with_plan_offsets ~log f ~initial
+
+let has_hits (side : Store.side) = side.history.entries <> []
+
 let load ~log t f ~initial =
-  Option.map
-    (fun side ->
-      let h =
-        Store.restore side f ~initial |> with_plan_offsets ~log f ~initial
-      in
-      log (describe f h);
-      h)
-    (saved t f)
+  let own = saved t f in
+  let taught =
+    if Option.fold ~none:false ~some:has_hits own then None else carried t f
+  in
+  if taught <> None then log_carried ~log f;
+  let initial = Option.value taught ~default:initial in
+  let h =
+    match own with
+    | Some side -> Some (load_own ~log f ~initial side)
+    | None -> Option.map EH.make taught
+  in
+  Option.iter (fun h -> log (describe f h)) h;
+  h
 
 let save ~log t f h =
   Option.iter

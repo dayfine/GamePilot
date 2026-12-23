@@ -33,9 +33,10 @@ val load :
   Frlg_rng.Egg_calibration_histories.frame ->
   initial:Frlg_rng.Rng_timings.calibrations ->
   Frlg_rng.Egg_calibration_histories.t option
-(** That side's saved histories, [initial] the plan's calibrations, logged when
-    found; the plan's offsets stay when no saved hit stands behind the saved
-    ones. [None] with no place or nothing saved. *)
+(** That side's saved histories, logged; [initial], the plan's calibrations,
+    replace saved ones with no hit behind them. A side with no frame hit starts
+    from {!Frlg_rng.Egg_calibration_carry.offsets}, if any, not [initial].
+    [None] with nothing saved and nothing carried. *)
 
 val save :
   log:(string -> unit) ->
