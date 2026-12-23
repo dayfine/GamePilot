@@ -27,18 +27,12 @@ let read_column () =
   | Effects.Holds m -> Frlg_readers.Upstairs_column.player_x m
   | Effects.Timeout -> None
 
-let dpad : Grid_geometry.Direction.t -> Wire.button = function
-  | North -> Up
-  | South -> Down
-  | East -> Right
-  | West -> Left
-
 let tap direction =
   ignore
     (Effects.submit
        [
          Wire.press ~hold_ms:tap_hold_ms ~cooldown_ms:tap_settle_ms
-           [ dpad direction ];
+           [ Frlg_actions.Menu_input.dpad direction ];
        ])
 
 let make ~world ~(options : Frlg_checkpoints.Checkpoint_run.options) :

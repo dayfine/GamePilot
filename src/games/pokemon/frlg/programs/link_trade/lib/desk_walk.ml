@@ -78,7 +78,7 @@ let plan ~id ~title ~start events =
       ("checkpoint", checkpoint ~id ~title ~start events);
     ]
 
-let nurse_front : Tile_pos.t = { x = 7; y = 4 }
+let nurse_front = Frlg_overworld.Standard_center.nurse_front
 let stairs_top : Tile_pos.t = { x = 1; y = stairs_top_row }
 
 let enter s =
@@ -120,7 +120,7 @@ let approach_events s ~row =
   [
     taps "to_east_wall"
       [ (East, into_wall_taps) ]
-      ~why:"East until the wall stops the player (x = 13 on console)."
+      ~why:"East until the wall stops the player."
       ~after:(on east_wall_x row East);
     taps "back_west"
       [ (West, back_west_taps) ]

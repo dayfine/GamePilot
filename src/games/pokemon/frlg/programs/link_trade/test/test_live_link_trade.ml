@@ -158,8 +158,9 @@ let test_refused_before_consoles _ =
   refuses desk
     ~slot_options:[ ("left", [ ("start", "desk") ]) ]
     "--slot-options left:start: only town is per console";
-  assert_bool "unknown town"
-    (Result.is_error (refused (("town", "nowhere") :: desk)))
+  assert_that
+    (refused (("town", "nowhere") :: desk))
+    (is_error_and_holds (contains_substring "nowhere"))
 
 let sits ?(role = LT.Left) drops =
   let sim = Link_sim.make ~drops ~role ~evolve:false () in
