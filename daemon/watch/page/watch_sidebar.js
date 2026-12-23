@@ -109,8 +109,8 @@ function seriesItem(s, summaries) {
   const cur = cps.findIndex((c) => c.state === "current");
   const [state, cls] = s.run ? runState(summaries.get(s.run)) : ["between runs", ""];
   const seq = s.sequence;
-  const seqTag = seq ? "[" + seq.step + "/" + seq.total_steps + "] " : "";
-  const seqTitle = seq ? "Step " + seq.step + " of " + seq.total_steps + " (" + seq.title + ")\n" : "";
+  const seqTag = seq ? "[" + sequenceStep(seq) + "/" + seq.total_steps + "] " : "";
+  const seqTitle = seq ? "Step " + sequenceStep(seq) + " of " + seq.total_steps + " (" + seq.title + ")\n" : "";
   return sideItem(seriesPath(s.series), s.series === SERIES_ID,
     seqTag + (cur >= 0 ? cps[cur].id + " (" + (cur + 1) + "/" + cps.length + ")" : s.from + " → " + s.to) +
       " · " + s.backend,

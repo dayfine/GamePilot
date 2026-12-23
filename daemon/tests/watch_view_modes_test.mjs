@@ -2,8 +2,9 @@
 // Unit tests for the Fit width (Theater) and Fullscreen view modes
 // (daemon/watch/page/watch_view.js) on the live watch page
 // ({watch.html,watch.css,watch_frame.js,watch_sidebar.js}) and the hub's
-// finished-run page ({run.html,run.css,run_frames.js}), using Node's built-in
-// node:test and vm (zero npm packages).
+// finished-run page ({run.html,run.css,run_frames.js}), and for the queue's list
+// on a series' page (watch_run.js), using Node's built-in node:test and vm (zero
+// npm packages).
 //
 // Run: node --test daemon/tests/watch_view_modes_test.mjs
 
@@ -560,4 +561,104 @@ test("run page: fullscreen buttons hide when Fullscreen API is unavailable", () 
   assert.equal(env.fsToolbarBtn.hidden, true);
   assert.equal(env.fsStageBtn.hidden, true);
   assert.equal(env.wideToolbarBtn.hidden, false);
+});
+
+// A series' page (watch_run.js) that keeps what it draws: `draw(series)` draws a
+// record, `rows()` gives the queue list's rows as [class, their texts].
+function createSeriesPage() {
+  const elements = new Map();
+  const keepChildren = (el) => {
+    el.children = [];
+    el.append = (...nodes) => el.children.push(...nodes);
+    el.replaceChildren = (...nodes) => { el.children = nodes; };
+    return el;
+  };
+  const byId = (id) => {
+    if (!elements.has(id)) elements.set(id, keepChildren(makeElement(id)));
+    return elements.get(id);
+  };
+  const ctx = vm.createContext({
+    document: {
+      getElementById: byId,
+      querySelector: () => ({ content: "" }),
+      createElement: (tag) => keepChildren(makeElement(tag)),
+    },
+    location: { search: "", pathname: "/series/q-9/" },
+    URLSearchParams,
+    setInterval: () => 0,
+    setTimeout: () => 0,
+    duration: () => "0s",
+    resetAttemptForCheckpoint() {},
+    updateAttemptFromStructured() {},
+  });
+  for (const name of ["watch_state.js", "watch_plan.js", "watch_run.js"]) {
+    vm.runInContext(fs.readFileSync(path.join(pageDir, name), "utf8"), ctx, { filename: name });
+  }
+  const text = (node) =>
+    typeof node === "string" ? node : node.textContent + (node.children || []).map(text).join("|");
+  return {
+    list: byId("seq-list"),
+    banner: () => text(byId("seq-banner")),
+    title: () => ctx.document.title,
+    rows: () => byId("seq-list").children.map((li) => [li.className, text(li)]),
+    draw(series) {
+      ctx.drawn = series;
+      vm.runInContext("lastSeries = drawn; renderSeries();", ctx);
+    },
+  };
+}
+
+const listedStep = (title, state, tries) => ({ title, checkpoint: "05-" + title, state, tries, budget: 8 });
+
+const queueSeries = (more = {}, sequence = {}) => ({
+  series: "q-9", from: "05-egg", to: "05-egg", mode: "testing", program: "p", started_ms: 0,
+  result: "running", checkpoints: [{ id: "05-egg", state: "current", started_ms: 0, runs: [] }],
+  sequence: {
+    title: "Dex: egg", step: 9, total_steps: 4, iteration: 1, total_iterations: 1, program: "p", options: {},
+    listed: [listedStep("seel", "done", 2), listedStep("abra", "out_of_tries", 8),
+             listedStep("egg", "running", 1), listedStep("ponyta", "waiting", 0)],
+    ...sequence,
+  },
+  ...more,
+});
+
+test("a queue's run shows the queue's whole list, and its place in it", () => {
+  const page = createSeriesPage();
+  page.draw(queueSeries());
+  assert.equal(page.list.hidden, false);
+  assert.deepEqual(page.rows(), [
+    ["done", "✓|seel|05-seel|done · 2 of 8 tries"],
+    ["failed", "✗|abra|05-abra|out of tries · 8 of 8 tries"],
+    ["current", "▶|egg|05-egg|running · 1 of 8 tries"],
+    ["pending", "4|ponyta|05-ponyta|waiting · 0 of 8 tries"],
+  ]);
+  assert.equal(page.banner(), "Step 3 of 4: p|Dex: egg");
+  assert.match(page.title(), /^\[3\/4\] /);
+});
+
+test("the running step of an ended series shows how the series ended", () => {
+  for (const [result, cls, words] of [["pass", "done", "passed"], ["fail", "failed", "failed"]]) {
+    const page = createSeriesPage();
+    page.draw(queueSeries());
+    page.draw(queueSeries({ result, ended_ms: 1000 }));
+    const [rowClass, row] = page.rows()[2];
+    assert.equal(rowClass, cls);
+    assert.match(row, new RegExp("\\|" + words + " · 1 of 8 tries$"));
+  }
+});
+
+test("a poll with the same list keeps its scroll", () => {
+  const page = createSeriesPage();
+  page.draw(queueSeries());
+  page.list.scrollTop = 77;
+  page.draw(queueSeries());
+  assert.equal(page.list.scrollTop, 77);
+});
+
+test("a record without a list shows only its banner", () => {
+  const page = createSeriesPage();
+  page.draw(queueSeries({}, { listed: undefined, step: 2 }));
+  assert.equal(page.list.hidden, true);
+  assert.deepEqual(page.rows(), []);
+  assert.equal(page.banner(), "Step 2 of 4: p|iteration 1 of 1 · Dex: egg");
 });

@@ -72,21 +72,14 @@ let () =
   let unwatched = Series_watch.start None info ~mode:"testing" [ "mg-01" ] in
   Series_watch.run_started unwatched (run "r2") ~n:1;
   expect "no watch page: no record" (field registry unwatched "result") "no id";
-  let step : Series_record.sequence_step =
-    {
-      seq_id = "sweep-20261210-120000";
-      sequence_id = "plza.language-sweep";
-      title = "PLZA Sweep";
-      step = 7;
-      total_steps = 32;
-      iteration = 2;
-      total_iterations = 8;
-      program = "pokemon_home.bank-plza";
-      options = [ ("language", "es-419") ];
-    }
+  let sequence_step =
+    Series_record.sequence_step ~seq_id:"sweep-20261210-120000"
+      ~sequence_id:"plza.language-sweep" ~title:"PLZA Sweep" ~total_steps:32
+      ~iteration:2 ~total_iterations:8 ~program:"pokemon_home.bank-plza"
+      ~options:[ ("language", "es-419") ]
   in
   let seq_series =
-    Series_watch.with_sequence step (fun () ->
+    Series_watch.with_sequence (sequence_step ~step:7 ()) (fun () ->
         Series_watch.start
           (Some (watch registry))
           info ~mode:"testing" [ "mg-01" ])
@@ -97,4 +90,35 @@ let () =
   expect "sequence field written to series record"
     (field registry seq_series "sequence")
     {|{"seq_id":"sweep-20261210-120000","sequence_id":"plza.language-sweep","title":"PLZA Sweep","step":7,"total_steps":32,"iteration":2,"total_iterations":8,"program":"pokemon_home.bank-plza","options":{"language":"es-419"}}|};
+  let listed : Series_record.listed_step list =
+    [
+      {
+        title = "Shiny Seel";
+        checkpoint = "05-seel";
+        state = Out_of_tries;
+        tries = 8;
+        budget = 8;
+      };
+      {
+        title = "Egg";
+        checkpoint = "06-egg";
+        state = Running;
+        tries = 1;
+        budget = 4;
+      };
+    ]
+  in
+  let queue_series =
+    Series_watch.with_sequence (sequence_step ~listed ~step:8 ()) (fun () ->
+        Series_watch.start
+          (Some (watch registry))
+          info ~mode:"testing" [ "mg-01" ])
+  in
+  let listed_written =
+    match Yojson.Safe.from_string (field registry queue_series "sequence") with
+    | `Assoc fields -> Yojson.Safe.to_string (List.assoc "listed" fields)
+    | _ -> "not an object"
+  in
+  expect "a queue's list is written in order" listed_written
+    {|[{"title":"Shiny Seel","checkpoint":"05-seel","state":"out_of_tries","tries":8,"budget":8},{"title":"Egg","checkpoint":"06-egg","state":"running","tries":1,"budget":4}]|};
   Table_test.finish ()

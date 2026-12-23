@@ -149,18 +149,13 @@ let run_step_now ~held ~base_flags st (c : C.checked_step) =
     total_steps c.program.id c.step.iteration c.step.total_iterations;
   let st = S.mark_step st ~index:c.step.index Running in
   save_state st;
-  let seq_step : Live_run.Series_record.sequence_step =
-    {
-      seq_id = st.S.seq_id;
-      sequence_id = st.S.sequence_id;
-      title = st.S.title;
-      step = c.step.index;
-      total_steps;
-      iteration = c.step.iteration;
-      total_iterations = c.step.total_iterations;
-      program = c.program.id;
-      options = Run_options.pairs c.checked_options;
-    }
+  let seq_step =
+    Live_run.Series_record.sequence_step ~seq_id:st.S.seq_id
+      ~sequence_id:st.S.sequence_id ~title:st.S.title ~step:c.step.index
+      ~total_steps ~iteration:c.step.iteration
+      ~total_iterations:c.step.total_iterations ~program:c.program.id
+      ~options:(Run_options.pairs c.checked_options)
+      ()
   in
   let outcome =
     Live_run.Series_watch.with_sequence seq_step (fun () ->

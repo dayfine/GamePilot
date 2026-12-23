@@ -92,8 +92,15 @@ order:
 
 ## The watch page
 
-Each run goes under `Series_watch.with_sequence`, as a sequence step: the hub shows the queue id and
-title, the run's number in the queue and its program, as for a sequence.
+Each run goes under `Series_watch.with_sequence`, as a sequence step. Its series record also carries
+the queue's whole list (`sequence.listed`): each entry's title, checkpoint, state (`done`,
+`running`, `waiting`, `out_of_tries`), tries and budget, as they stood when the run started. The run's page
+draws it in the Run card under "Step 3 of 7", which then counts entries, not runs. The running row
+is kept in view, and shows passed or failed once the run ends; the next run's page has the new
+list. A record without `listed` (an older runner, a program sequence) shows only the step line.
+
+The list is the queue this runner runs. When a script runs its list as several queues, the page
+shows the inner queue; the script's own list is on `gamepilot ui`.
 
 ## The hub's queue card
 
