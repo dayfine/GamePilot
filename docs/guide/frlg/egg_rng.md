@@ -44,7 +44,10 @@ whatever its gender.
 
 Pass the parent's IVs as `--options parent_ivs=HP/Atk/Def/SpA/SpD/Spe` when
 you know them: the test eggs' searches then predict the egg's IVs from both parents, as the plans
-do for Blastoise and the Ditto. Without them a species other than Squirtle searches with the
+do for Blastoise and the Ditto.
+
+The in-game trades' Mr. Mime, Farfetch'd, Lickitung and Jynx always have the same IVs, so a run at
+medium compatibility fills them in. Any other parent without `parent_ivs` is searched with the
 inherited stats left free, which still finds the hit but less surely.
 
 | Egg | Parent with the Ditto | Compatibility | Also needs |
@@ -242,7 +245,8 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
   now aims at the frame found. If no shiny pickup exists there (`egg_rng_no_target`), the egg has
   to be started over with a new held save.
 - No parent's IVs are read from the game: a high-level parent's stats carry EVs. Pass
-  `parent_ivs` when known; otherwise inherited stats are left free.
+  `parent_ivs` when known; otherwise only the in-game trades' parents have theirs, and the rest
+  leave inherited stats free.
 - An Eevee egg whose slot is filled has no `deposit_as` (its evolutions take stones).
 - The target search asks only for a shiny PID: a Tyrogue meant for Hitmonlee or Hitmontop (its
   Attack against its Defense at Lv 20) needs a stat condition the search does not have yet.

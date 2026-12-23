@@ -61,6 +61,7 @@
   test_egg_hatch_ride
   test_egg_rng_plan
   test_egg_run_options
+  test_egg_trade_parent_ivs
   test_egg_miss_report
   test_egg_held_phase
   test_egg_calibration_refine
@@ -131,6 +132,7 @@
   test_egg_hatch_ride
   test_egg_rng_plan
   test_egg_run_options
+  test_egg_trade_parent_ivs
   test_egg_miss_report
   test_egg_held_phase
   test_egg_calibration_refine

@@ -80,10 +80,21 @@ let compatibility ~options (picked : Egg_targets.t option) plan =
   | None, Some t -> Ok t.compatibility
   | None, None -> Ok plan
 
-(* The first parent's row from parent_ivs; the Ditto's is the plan's. *)
-let parents ~options ~own (plan : S.parents option) =
+(* The IVs the egg's row gives its parent, for a run at the row's
+   compatibility: at another the parent is not the in-game trade's. *)
+let row_ivs compatibility = function
+  | Some (t : Egg_targets.t) when t.compatibility = compatibility ->
+      t.parent_ivs
+  | _ -> None
+
+(* The first parent's row from parent_ivs, else [row_ivs]; the Ditto's is the
+   plan's. *)
+let parents ~options ~own ~row_ivs (plan : S.parents option) =
   let* given =
-    match Run_options.find options "parent_ivs" with
+    match
+      Option.fold ~none:row_ivs ~some:Option.some
+        (Run_options.find options "parent_ivs")
+    with
     | None -> Ok None
     | Some text -> Result.map Option.some (parse_ivs text)
   in
@@ -116,7 +127,8 @@ let apply ~options ~where args (plan : choice) =
   let ( let* ) r f = match r with Ok v -> f v | Error e -> fail e in
   let* compatibility = compatibility ~options picked plan.compatibility in
   let own = species = plan.species in
-  let* parents = parents ~options ~own plan.parents in
+  let row_ivs = row_ivs compatibility picked in
+  let* parents = parents ~options ~own ~row_ivs plan.parents in
   let* held_seed = held_seed ~options plan.held_seed in
   Ok
     {
