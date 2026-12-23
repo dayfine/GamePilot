@@ -155,6 +155,8 @@ let of_run_options opts =
   | Some _, Some _ -> Error "specify either pairs or slots, not both"
   | None, None ->
       Error "specify pairs (e.g. pairs=1:1,2:2) or slots (e.g. slots=1,2,3)"
+  | Some _, None when not close_cycle ->
+      Error "close_cycle=false requires slots"
   | Some raw_pairs, None ->
       let* pairs = parse_pairs raw_pairs in
       if touch_trade then round_trip_pairs ~allow_evolution pairs

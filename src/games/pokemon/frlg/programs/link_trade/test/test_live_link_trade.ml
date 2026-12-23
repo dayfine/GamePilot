@@ -111,8 +111,7 @@ let test_cyclic_chain _ =
   assert_that summary.trades_completed (equal_to ~printer:string_of_int 6);
   assert_that (List.rev left.offered) (equal_to [ 2; 3; 4; 5; 6; 2 ])
 
-(* The chain of 2026-12-20: left slots 1 to 6 through the right's slot 1,
-   open: the right keeps the 6th, the left the right's slot 1. *)
+(* Left slots 1 to 6 through the right's slot 1, the cycle left open: the right keeps the 6th, the left the right's slot 1. *)
 let test_open_chain _ =
   let left = Link_sim.make ~role:LT.Left ~evolve:true () in
   let right = Link_sim.make ~role:LT.Right ~evolve:true () in
@@ -136,8 +135,7 @@ let refused ?slot_options options =
     (Setup.make ?slot_options ~daemon:"no-daemon" ~runs_dir:"no-runs"
        ~console_ids:[] ~options ())
 
-(* A bad command line ends the run before consoles.json is read: slots without
-   touch_trade once walked both consoles to the desk first. *)
+(* A bad command line ends the run before consoles.json is read. *)
 let test_refused_before_consoles _ =
   let refuses ?slot_options options why =
     assert_that (refused ?slot_options options) (equal_to (Error why))
@@ -146,6 +144,9 @@ let test_refused_before_consoles _ =
   refuses
     [ ("slots", "4,5,6,3"); ("close_cycle", "false") ]
     "slots requires touch_trade=true (use pairs for straight swaps)";
+  refuses
+    [ ("pairs", "1:1"); ("touch_trade", "true"); ("close_cycle", "false") ]
+    "close_cycle=false requires slots";
   refuses desk
     "start=door needs a town for left (--slot-options left:town=TOWN)";
   refuses desk
@@ -166,9 +167,8 @@ let sits ?(role = LT.Left) drops =
   Link_sim.run sim (fun () ->
       (Live.live_game_steps ~config:fast_config ~role ()).seat_at_table ())
 
-(* The room dropped the first presses as it faded in, and both players stood
-   below the table (2026-12-22): whichever one or two presses are lost, both
-   sit. *)
+(* The room drops presses while it fades in: whichever one or two are lost,
+   both players sit. *)
 let test_sits_with_dropped_presses _ =
   List.iter
     (fun role ->

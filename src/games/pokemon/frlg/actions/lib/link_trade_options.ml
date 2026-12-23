@@ -17,8 +17,8 @@ let decls : Run_options.declared list =
       "right party slot (1-6) holding the fodder Pokemon in cyclic touch-trade";
     opt ~presence:(Default "false") "touch_trade"
       (One_of [ "true"; "false" ])
-      "true: return every traded Pokemon to its owner (cyclic k+1 with slots, \
-       or round-trip with pairs)";
+      "true: return every traded Pokemon to its owner (round-trip with pairs; \
+       with slots, a cycle that close_cycle ends)";
     opt ~presence:(Default "true") "close_cycle"
       (One_of [ "true"; "false" ])
       "with slots: true ends with the first slot's Pokemon back on the left \
