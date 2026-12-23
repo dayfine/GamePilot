@@ -33,9 +33,10 @@ val turned : t -> t_ms:float -> deg:float -> t
     Pokémon known to come at the player, as the one a battle was fled from. *)
 
 val turn : t -> t_ms:float -> held:float -> want:float -> float
-(** The turn to hold: away from a mark less than 40 degrees off the way ahead
-    (capped at 45 degrees), else [want], but never nearer a mark at the side
-    than [held] is. [want] again once the mark has been gone for {!hold_ms}. *)
+(** The turn to hold: away from a mark less than 24 degrees off the way ahead
+    (capped at 45 degrees, and ignored when already ≥18 degrees off and
+    diverging outward), else [want], but never nearer a mark at the side than
+    [held] is. [want] again once the mark has been gone for {!hold_ms}. *)
 
 val fleeing : t -> t_ms:float -> bool
 (** Whether a mark is being turned from. *)

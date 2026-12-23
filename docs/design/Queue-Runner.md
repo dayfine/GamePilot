@@ -156,6 +156,60 @@ Write `queue.json` aside and rename it over the old one, so the hub never reads 
 the list stops early, set `stopped` to the reason; set it back to `null` to go on. The folder is
 only read: `gamepilot queue resume` would run a copy's items itself.
 
+## The hub's queue card
+
+`gamepilot ui` shows each recent queue run as a card under "Active & Recent Runs" (`GET
+/api/queues`; `src/hub/lib/queue_api`; `src/hub/web/queues.js`): the console
+while it is held, and every entry in file order with its checkpoint, state, tries of its budget and
+follow-up steps. Running queues come first and open, each holding the card of its run going now,
+matched by run folder; then the runs of no queue; then the last eight ended queues, folded, with
+the reason a stopped one stopped. A queue's run is one the hub did not start, so its card has the
+watch page's link and the command, with no log and no Stop: Stop is on the console's own card, and
+stops the queue.
+
+Whether a queue runs is decided as above ("Whether a queue runs"). The hub finds the process with
+`ps`; Windows has none, so there only the claim counts.
+
+**The link to the live run** is the newest `.watch/series/<run id>-<n>.json` still going. A
+running queue with none of its own takes the one of the only other running queue whose current entry
+has the same `program` (or `plan_dir`) and `checkpoint`; that other queue is then listed inside this
+entry and has no card of its own. A queue between runs counts as a match too, so two matches give no
+link, and queues known to be on different consoles never match. A script's list does not say its
+console: while its own queue is not running yet, or has just ended, it can still show a queue on
+another console at the same checkpoint.
+
+### What another producer writes
+
+A script that runs its list as several queues can show the whole list as one card. It makes one
+folder `<runs>/queues/<run id>/`, with a run id no other queue run has, and writes two files:
+
+- `spec.json`, once: a queue file as above (`format`, `id`, `title`, `items`), with every item of
+  the list. Copy each item's `program` and `checkpoint` from the queue that will run it, or the
+  card has no live link.
+- `queue.json`, at the start and after every change:
+
+  ```json
+  {
+    "run_id": "console-b-20261222-210000",
+    "queue_id": "console-b",
+    "pid": 4242,
+    "stopped": null,
+    "entries": [
+      {"id": "seel", "status": "passed", "rounds_done": 0, "tries_in_round": 0, "tries": 2},
+      {"id": "ponyta", "status": "pending", "rounds_done": 0, "tries_in_round": 0, "tries": 0}
+    ]
+  }
+  ```
+
+  Every field but `pid` and `stopped` is required. `status` is `pending`, `following N` (passed;
+  its `on_pass` step N, from 1, runs now), `passed` or `spent` (given up). `tries` counts runs that
+  passed or missed. An entry left out counts as pending with no tries.
+
+`pid` is the process that stays alive for the whole list (`$$` in a shell script, not a child's).
+Write `queue.json` aside and rename it over the old one, so the hub never reads half a file. When
+the list stops early, set `stopped` to the reason; set it back to `null` to go on. The folder is
+only read: `gamepilot queue resume` would run a copy's items itself.
+
 ## Layers
 
 - `src/program_sequence/lib` (pure): `queue_format` (the file), `queue_state` (progress, the next

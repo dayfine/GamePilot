@@ -324,3 +324,8 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_walk))
+
+(test
+ (name test_ground_centering)
+ (modules test_ground_centering)
+ (libraries sv_walk ounit2 matchers))
