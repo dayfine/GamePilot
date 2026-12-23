@@ -106,6 +106,7 @@ let fake_game_steps g : Capture.game_steps =
           (match t with
           | Caught -> "ball: caught"
           | Broke_free -> "ball: free"
+          | Fled -> "ball: fled"
           | No_balls -> "ball: none"
           | Player_fainted -> "ball: player fainted"
           | Throw_failed -> "ball: ?");
@@ -222,6 +223,11 @@ let decisions =
       (decide [ Some "rattata*" ] [ Caught ])
       "Capture: caught 1 rattata (party): 1 encounters, 1 balls thrown, 1 of 1 \
        caught.: find, see rattata*, ball: caught, to party";
+    case "a foe ending the battle (Whirlwind/Roar) keeps looking for another"
+      (decide [ Some "rattata"; Some "rattata" ] [ Broke_free; Fled; Caught ])
+      "Capture: caught 1 rattata (party): 2 encounters, 3 balls thrown, 1 of 1 \
+       caught.: find, see rattata, ball: free, ball: fled, find, see rattata, \
+       ball: caught, to party";
   ]
 
 let names =
