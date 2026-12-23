@@ -50,7 +50,11 @@ MAX_POSITION_SD = 0.25
 MAX_ANGLE_SD = 1.5
 # Error of the camera's place behind the player, run-seconds per degree of tilt apart.
 RIG_SD_PER_DEG = 0.004
-NEAR_POSE = 0.4  # run-seconds; answers closer than this are the same answer
+NEAR_POSE = 0.7  # run-seconds; answers closer than this are the same answer
+# Fits with this share of the best one's points are as good as the best.
+EQUAL_SHARE = 0.9
+# How far the ground may leave the slope the recording ran on: at once, and per run-second.
+GROUND_SD = (0.05, 0.2)
 NEAR_ANGLE_DEG = 4.0
 
 
@@ -99,6 +103,17 @@ class PointIndex:
         info = np.zeros((len(scene.points), 3, 3))
         np.add.at(info, self.point, jp.transpose(0, 2, 1) @ jp / sp.PIXEL_SIGMA**2)
         self.cov = np.linalg.inv(info + 1e-4 * np.eye(3))  # of each point, cameras given
+        path = np.array([sp.player_at(c) for c in scene.cams])
+        self.feet = path[scene.ref]
+        path = path - self.feet
+        side = path[:, [0, 2]]
+        # Weak pull to level ground where the run says nothing about the slope.
+        self.slope = np.linalg.solve(side.T @ side + 0.5 * np.eye(2), side.T @ path[:, 1])
+
+    def off_ground(self, cam: np.ndarray) -> float:
+        """How far the player would be below the ground, in standard errors of the ground."""
+        at = sp.player_at(cam) - self.feet
+        return float((at[1] - self.slope @ at[[0, 2]]) / (GROUND_SD[0] + GROUND_SD[1] * math.hypot(at[0], at[2])))
 
 
 def _sightings(index: PointIndex, feats: sp.Features) -> Tuple[np.ndarray, np.ndarray]:
@@ -119,12 +134,9 @@ def _sightings(index: PointIndex, feats: sp.Features) -> Tuple[np.ndarray, np.nd
     return rows[:, 0], rows[:, 1]
 
 
-def _search_places(scene: sp.Scene) -> np.ndarray:
+def _search_places(index: PointIndex) -> np.ndarray:
     """Camera places to try: a grid around the reference, on the slope the recording ran."""
-    cams = scene.cams[:, 2:5]
-    side = np.column_stack([cams[:, 0], cams[:, 2]])
-    # Weak pull to level ground where the run says nothing about the slope.
-    slope = np.linalg.solve(side.T @ side + 0.5 * np.eye(2), side.T @ cams[:, 1])
+    slope = index.slope
     g = np.arange(-SEARCH_REACH, SEARCH_REACH + 0.01, SEARCH_STEP)
     x, z, up = (v.ravel() for v in np.meshgrid(g, g, SEARCH_UP, indexing="ij"))
     return np.column_stack([x, slope[0] * x + slope[1] * z - up, z])
@@ -167,7 +179,8 @@ def _vote(places: np.ndarray, points: np.ndarray, xy: np.ndarray, keep: int) -> 
 
 
 def _fit(index: PointIndex, cam: np.ndarray, point: np.ndarray, xy: np.ndarray, soft: float):
-    """Robust fit of one camera; each point counts by how well its own place is known."""
+    """Robust fit of one camera; each point counts by how well its own place is known, and
+    the player should stand on the ground."""
     pts, cov_p = index.scene.points[point], index.cov[point]
     zeros = np.zeros(len(point), int)
     none = np.zeros((1, 5))
@@ -179,15 +192,24 @@ def _fit(index: PointIndex, cam: np.ndarray, point: np.ndarray, xy: np.ndarray, 
         d = np.einsum("ni,nij,nj->n", res, w, res)
         return res, jc, w, d
 
+    def ground(c):
+        off = index.off_ground(c)
+        return off, np.array([(index.off_ground(c + e) - off) / 1e-5 for e in 1e-5 * np.eye(5)])
+
+    def total(c, d):
+        return np.log1p(d / 4.0).sum() + 0.25 * index.off_ground(c) ** 2
+
     res, jc, w, d = look(cam)
-    cost, lam = np.log1p(d / 4.0).sum(), 1e-3
+    cost, lam = total(cam, d), 1e-3
     for _ in range(25):
         robust = 1.0 / (1.0 + d / 4.0)
         h = np.einsum("n,nki,nkl,nlj->ij", robust, jc, w, jc)
         g = np.einsum("n,nki,nkl,nl->i", robust, jc, w, res)
+        off, slope = ground(cam)
+        h, g = h + np.outer(slope, slope), g + slope * off
         step = -np.linalg.solve(h + lam * np.diag(np.diag(h)) + 1e-9 * np.eye(5), g)
         new = look(cam + step)
-        cost2 = np.log1p(new[3] / 4.0).sum()
+        cost2 = total(cam + step, new[3])
         if cost2 < cost:
             done = cost - cost2 < 1e-4
             cam, cost, lam = cam + step, cost2, max(lam / 10, 1e-9)
@@ -199,7 +221,8 @@ def _fit(index: PointIndex, cam: np.ndarray, point: np.ndarray, xy: np.ndarray, 
             if lam > 1e6:
                 break
     robust = 1.0 / (1.0 + d / 4.0)
-    h = np.einsum("n,nki,nkl,nlj->ij", robust, jc, w, jc)
+    slope = ground(cam)[1]
+    h = np.einsum("n,nki,nkl,nlj->ij", robust, jc, w, jc) + np.outer(slope, slope)
     return cam, np.linalg.inv(h + 1e-9 * np.eye(5)), d
 
 
@@ -207,23 +230,24 @@ def _guided(index: PointIndex, feats: sp.Features, cam: np.ndarray, radius: floa
     """The feature that looks like each point near where the camera should see it."""
     uv, z = sp.project(cam, index.scene.points)
     inside = np.flatnonzero((z > sp.MIN_DEPTH) & (np.abs(uv[:, 0] - vo.CX) < 325) & (np.abs(uv[:, 1] - vo.CY) < 185))
-    found: List[Tuple[int, int, float]] = []
-    last = np.append(index.first[1:], len(index.point))
-    for p in inside:
-        near = np.flatnonzero(((feats.xy - uv[p]) ** 2).sum(1) < radius**2)
-        if len(near) == 0:
-            continue
-        a = index.des[index.first[p] : last[p]]
-        b = feats.des[near]
-        dist = np.sqrt(np.maximum((a**2).sum(1)[:, None] + (b**2).sum(1)[None] - 2 * a @ b.T, 0)).min(0)
-        k = int(dist.argmin())
-        if dist[k] < GUIDE_DISTANCE:
-            found.append((int(near[k]), int(p), float(dist[k])))
-    best = {}
-    for f, p, d in found:
-        if f not in best or d < best[f][1]:
-            best[f] = (p, d)
-    return np.array(list(best.keys()), int), np.array([v[0] for v in best.values()], int)
+    apart = ((uv[inside, None] - feats.xy[None]) ** 2).sum(2)
+    p, f = np.nonzero(apart < radius**2)
+    if len(p) == 0:
+        return np.zeros(0, int), np.zeros(0, int)
+    # One row per feature near a point and per sighting of that point.
+    first = index.first[inside[p]]
+    count = np.append(index.first[1:], len(index.point))[inside[p]] - first
+    pair = np.repeat(np.arange(len(p)), count)
+    seen = first[pair] + np.arange(len(pair)) - np.repeat(np.cumsum(count) - count, count)
+    like = np.linalg.norm(index.des[seen] - feats.des[f[pair]], axis=1)
+    dist = np.minimum.reduceat(like, np.cumsum(count) - count)
+    # The most alike feature for each point, then the most alike point for each feature.
+    order = np.lexsort((f, dist, p))
+    order = order[np.unique(p[order], return_index=True)[1]]
+    order = order[dist[order] < GUIDE_DISTANCE]
+    order = order[np.lexsort((p[order], dist[order], f[order]))]
+    order = order[np.unique(f[order], return_index=True)[1]]
+    return f[order], inside[p[order]]
 
 
 def _different(a: np.ndarray, b: np.ndarray) -> bool:
@@ -240,7 +264,7 @@ def find_camera(index: PointIndex, feats: sp.Features) -> Optional[CameraFix]:
         return None
     pts, xy = index.scene.points[point], feats.xy[feature]
     tried = []
-    for start in _vote(_search_places(index.scene), pts, xy, SEARCH_KEEP):
+    for start in _vote(_search_places(index), pts, xy, SEARCH_KEEP):
         cam = start
         for soft in (12.0, 4.0):
             uv, z = sp.project(cam, pts)
@@ -267,7 +291,11 @@ def find_camera(index: PointIndex, feats: sp.Features) -> Optional[CameraFix]:
     fits.sort(key=lambda r: -r.inliers)
     best = fits[0]
     rivals = [r.inliers for r in fits[1:] if _different(best.cam, r.cam)]
-    return best._replace(rival=max(rivals, default=0))
+    # Far scenery alone leaves a flat valley of places: take its middle, and its width as error.
+    equal = np.array([r.cam for r in fits if r.inliers >= EQUAL_SHARE * best.inliers and not _different(best.cam, r.cam)])
+    cam = equal.mean(0)
+    cov = best.cov + (equal - cam).T @ (equal - cam) / len(equal)
+    return best._replace(cam=cam, cov=cov, rival=max(rivals, default=0))
 
 
 def gap_from_fix(scene: sp.Scene, fix: Optional[CameraFix]) -> Gap:

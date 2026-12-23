@@ -40,13 +40,15 @@ MIN_TRACK = 3
 MIN_SCENE_POINTS = 60
 MIN_DEPTH = 0.15
 # Camera position from the player by tilt, in run-seconds: how far behind, and how far above
-# where it is at 14 degrees down. Measured by eval_pose_gap.py calibrate.
+# where it is at 14 degrees down. Measured on hand drives, from the
+# camera's path while it turned about a player running straight on; good to about 0.04.
 RIG_TILT = np.array([-10.0, 2.0, 12.0, 20.0, 30.0, 43.0])
 RIG_BACK = np.array([0.52, 0.59, 0.63, 0.68, 0.75, 0.92])
 RIG_UP = np.array([-0.28, -0.17, -0.03, 0.10, 0.32, 0.70])
 # Steps within this share of each other are one speed; running is the fastest there is.
 SAME_SPEED = 0.10
 MIN_RUNNING_SHARE = 0.3
+CLEAR_RUNNING_SHARE = 0.6  # enough even if some steps look faster, as when the picture jumps
 SPEED_STEP_S = 0.5
 
 
@@ -463,7 +465,7 @@ def run_speed_scale(cams: np.ndarray, times: np.ndarray) -> Optional[Tuple[float
     factor's error; None when too few steps share the top speed.
 
     Running is one speed and the fastest there is, so the largest group of equal steps with
-    almost nothing faster is taken as running. Stops and slow walking do not change it. A
+    almost nothing faster is taken as running, or a clear majority of all steps. Stops and slow walking do not change it. A
     window walked slowly from end to end would be read as running.
     """
     span = float(np.linalg.norm(np.ptp(cams[:, 2:5], axis=0)))
@@ -480,7 +482,8 @@ def run_speed_scale(cams: np.ndarray, times: np.ndarray) -> Optional[Tuple[float
             scale /= float(np.median(speed[near]))
         speed = steps_moved(cams, times, scale)
         near = np.abs(speed - 1.0) < SAME_SPEED
-        if (speed > 1.0 + 2 * SAME_SPEED).mean() > 0.1 or near.mean() < MIN_RUNNING_SHARE:
+        faster = (speed > 1.0 + 2 * SAME_SPEED).mean() > 0.1
+        if near.mean() < (CLEAR_RUNNING_SHARE if faster else MIN_RUNNING_SHARE):
             continue
         if best is None or near.sum() > best[0]:
             best = (int(near.sum()), scale, float(speed[near].std()))
