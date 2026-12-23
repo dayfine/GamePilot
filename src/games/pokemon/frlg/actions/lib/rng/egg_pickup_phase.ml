@@ -124,12 +124,15 @@ let egg_near g t ~radius : Egg_pickup_search.t =
     log = g.log;
   }
 
-(* Differs: an aim that is not shiny is an ordinary miss when hit. *)
-let newest_hit_target t (h : H.t) =
+(* The hit this egg added to the history [before] it, on a shiny advance: an
+   egg that recorded none leaves an earlier egg's as the newest. Differs: an
+   aim that is not shiny is an ordinary miss when hit. *)
+let egg_hit_target t ~(before : H.t) (h : H.t) =
   let hit s advance = H.have_hit_target ~seed:t.seed ~advance s in
   match List.rev h.entries with
-  | (_, s) :: _ -> List.exists (hit s) t.shiny_advances
-  | [] -> false
+  | (_, s) :: _ when h.entries <> before.entries ->
+      List.exists (hit s) t.shiny_advances
+  | _ -> false
 
 (* An unverified save's held frame weighed on the egg's readings. *)
 let weigh near readings state =
@@ -166,7 +169,7 @@ let refine g t state ~slot obs =
     { state with failed_searches; last_advance; hist }
     |> weigh near (readings ())
   in
-  if newest_hit_target t hist.pickup && not (off_save state) then (
+  if egg_hit_target t ~before:h.pickup hist.pickup && not (off_save state) then (
     g.log "Target Hit!";
     report g t state Pickup_egg_search;
     (Target_hit, state))

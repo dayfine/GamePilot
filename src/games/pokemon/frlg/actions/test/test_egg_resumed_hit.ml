@@ -249,7 +249,19 @@ let corrected ?pickup ctxt =
 let calibrates_first path =
   let hist = Hist.load ~log:ignore (place path) Held ~initial:aim in
   let _, end_, _ = run ?hist ~lands:598 ~max_resets:1 [ target_seed ] in
-  assert_bool "no commit" (end_ = P.Out_of_resets)
+  assert_that (committed_advance end_) is_none
+
+type frame = H.state = { seed : int; advance : int } [@@deriving show]
+type aim = Frlg_rng.Egg_target.aim = Single | Pair [@@deriving show]
+
+type commit = Commit.t = {
+  species : string;
+  seed : int;
+  advance : int;
+  verified : bool;
+  aim : aim;
+}
+[@@deriving test_matcher]
 
 let wrong_save_tests =
   [
@@ -259,17 +271,22 @@ let wrong_save_tests =
     >:: fun ctxt -> calibrates_first (corrected ~pickup:2600 ctxt) );
     ( "the held history keeps the frame found alone" >:: fun ctxt ->
       let hist = Hist.load ~log:ignore (place (corrected ctxt)) Held in
-      assert_bool "599 alone"
-        (hist ~initial:aim
-        |> Option.map (fun (h : EH.t) -> List.map snd h.held.entries)
-        = Some [ found ]) );
+      let held (h : EH.t) = List.map snd h.held.entries in
+      assert_that
+        (Option.map held (hist ~initial:aim))
+        (is_some_and (equal_to ~printer:[%show: frame list] [ found ])) );
     ( "the commit names the frame found, not verified, for the same aim"
     >:: fun ctxt ->
       let path = Commit.path_beside (Some (corrected ctxt)) in
-      assert_bool "599, not verified"
-        (match Commit.load ~path ~console_id with
-        | Ok (Some c) -> c.advance = 599 && (not c.verified) && c.aim = Pair
-        | _ -> false) );
+      assert_that
+        (Commit.load ~path ~console_id)
+        (is_ok_and_holds
+           (is_some_and
+              (match_commit
+                 ~species:(equal_to ~printer:Fun.id "pichu")
+                 ~seed:(int target_seed) ~advance:(int found.advance)
+                 ~verified:(bool false)
+                 ~aim:(equal_to ~printer:show_aim Pair)))) );
   ]
 
 let () =
