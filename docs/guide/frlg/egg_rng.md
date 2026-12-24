@@ -246,7 +246,7 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 - The hatched eggs show that the save holds another held frame in one of two ways: three more eggs
   fit that one frame than the target, or one plain egg can only be the target's shiny pickup and
   also fits another frame that the other eggs do not contradict. The run then aims at the frame
-  found. It stops with `egg_rng_held_missed` in two cases, and the message says which:
+  found. It stops with `egg_rng_held_missed` in two cases, and the log says which:
   - No attempts are left. Keep the save and run the pickup step again: it aims at the frame found.
   - No shiny pickup exists on that frame. Start the egg over with a new held save.
 - A held frame given with `held_seed` and `held_advance` is never corrected this way.
