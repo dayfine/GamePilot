@@ -25,5 +25,11 @@ val marks : Effects.measurements -> mark list
     solid upright bar ringed by white, wholly inside the frame. None when the
     probe is missing. *)
 
+val likeness : Effects.measurements -> float
+(** How near the frame comes to showing a mark: its likeliest upright shape's
+    solidness and white ring as shares of the reader's limits, the lesser of the
+    two. [marks] is not empty exactly when this is 1 or more; 0 with no such
+    shape. The tests print their headroom with it. *)
+
 val centre : mark -> float * float
 (** The middle of the mark's bar: the Pokémon stands below it. *)

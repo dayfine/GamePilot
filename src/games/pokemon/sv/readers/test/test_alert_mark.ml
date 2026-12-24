@@ -5,8 +5,9 @@
    over a Pokémon, a battle's red flash, a companion in red, Orthworm chases,
    starter/map-tutorial/settings overworld frames). Then over
    images/alert-mark-shade and its shifts: five Area Zero frames with the mark
-   in the shade, over dark rock or far off, and four cave frames with the red
-   pack or red hair and no mark. And over hand-made blobs, for the rule itself. *)
+   in the shade, over dark rock or far off, two with it in a cave, and four cave
+   frames with the red pack or red hair and no mark. And over hand-made blobs,
+   for the rule itself. *)
 open OUnit2
 open Matchers
 module Alert_mark = Sv_readers.Alert_mark
@@ -138,6 +139,8 @@ let shade_expected =
     ("mark-shaded-near-beam", Some (1649., 386.));
     ("mark-beside-boulder", Some (845., 369.));
     ("mark-shaded-herd", Some (1385., 272.));
+    ("mark-cave-over-doduo", Some (954., 526.));
+    ("mark-cave-over-dudunsparce", Some (196., 592.));
     ("none-cave-red-hair-near", None);
     ("none-cave-pack-running", None);
     ("none-cave-red-hair-edge", None);
@@ -147,25 +150,30 @@ let shade_expected =
 let shade_frames = fixture "alert-mark-shade"
 let shade_shifted = fixture "alert-mark-shade.shifted"
 
+let mark_middle = function
+  | None -> is_none
+  | Some (x, y) ->
+      is_some_and
+        (pair
+           (float_equal ~epsilon:(fst near) x)
+           (float_equal ~epsilon:(snd near) y))
+
 let shade_case (path, probes) =
   path >:: fun _ ->
-  let want = List.assoc (frame_name path) shade_expected in
-  let got = nearest probes in
-  assert_bool
-    (Printf.sprintf "%s: mark at %s, expected %s" path (point_text got)
-       (point_text want))
-    (close_to want got)
+  assert_that (nearest probes)
+    (mark_middle (List.assoc (frame_name path) shade_expected))
 
 (* Saved 640 wide, a far mark's bar is three pixels across, and a shift can take
-   one of them away: those are counted together. The nearest mark and the frames
-   with none hold under every shift. *)
+   one of them away: those are counted together. The nearest marks and the
+   frames with none hold under every shift. *)
 let holds_shifted (path, _) =
-  let name = frame_name path in
-  name = "mark-shaded-near-beam" || List.assoc name shade_expected = None
+  match frame_name path with
+  | "mark-shaded-near-beam" | "mark-cave-over-dudunsparce" -> true
+  | name -> List.assoc name shade_expected = None
 
-(* 13 of the 36 as measured; 6 with the range as it was before the shade's
+(* 19 of the 45 as measured; 10 with the range as it was before the shade's
    marks. *)
-let min_far_shifted = 13
+let min_far_shifted = 19
 
 let far_marks_shifted _ =
   let far = List.filter (fun f -> not (holds_shifted f)) shade_shifted in
@@ -178,43 +186,42 @@ let far_marks_shifted _ =
   let n = List.length found in
   Printf.printf "alert marks 640 wide, shaded, shifted: %d of %d read\n%!" n
     (List.length far);
-  assert_bool "too few far marks read" (n >= min_far_shifted)
+  assert_that n (ge (module Int_ord) min_far_shifted)
 
-(* How near a frame comes to a mark: its best upright shape's solidness and ring
-   as shares of the reader's limits, the lesser of the two; 1 and more is a
-   mark. *)
-let min_solid = 0.63
-let min_ring = 0.5
-
-let nearness probes =
-  Switch.Find_probe.read (measurements probes) "sv.alert_mark"
-  |> List.filter (fun (b : Wire.Blob_find.blob) ->
-         b.w >= 7. && b.h >= 27. && b.h >= 2.2 *. b.w)
-  |> List.fold_left
-       (fun best (b : Wire.Blob_find.blob) ->
-         let ring = Option.value ~default:0. b.ground in
-         Float.max best (Float.min (b.fill /. min_solid) (ring /. min_ring)))
-       0.
-
+(* How near the frames without a mark and their shifts come to one, and the
+   weakest mark as saved, for each set, in the reader's own measure: 1 is its
+   limit. *)
 let report_headroom () =
+  let wanted = expected @ shade_expected in
   let of_kind marked frames =
-    List.filter_map
-      (fun (path, probes) ->
-        let is_marked = List.assoc (frame_name path) shade_expected <> None in
-        if is_marked = marked then Some (nearness probes) else None)
+    List.filter
+      (fun (path, _) -> List.assoc (frame_name path) wanted <> None = marked)
       frames
+    |> List.map (fun (path, probes) ->
+           (Alert_mark.likeness (measurements probes), path))
   in
-  let weakest_yes =
-    List.fold_left Float.min infinity (of_kind true shade_frames)
+  let overworld =
+    match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
+    | Error _ -> []
+    | Ok frames ->
+        List.filter_map
+          (fun (f : Scenes.scene_frame) ->
+            if f.theme = "overworld" then Some (f.name, f.probes) else None)
+          frames
   in
-  let strongest_no =
-    List.fold_left Float.max 0. (of_kind false (shade_frames @ shade_shifted))
+  let print set plain shifted =
+    let weakest, mark = List.fold_left min (infinity, "") (of_kind true plain)
+    and strongest, other =
+      List.fold_left max (0., "") (of_kind false (plain @ shifted))
+    in
+    Printf.printf
+      "alert marks, %s: weakest mark %.2f (%s), strongest none %.2f (%s, \
+       shifts too), limit 1\n\
+       %!"
+      set weakest mark strongest other
   in
-  Printf.printf
-    "alert marks in the shade: weakest mark %.2f, strongest none %.2f (shifts \
-     too), limit 1\n\
-     %!"
-    weakest_yes strongest_no
+  print "overworld" overworld shifted;
+  print "shade and cave" shade_frames shade_shifted
 
 let every_shade_frame _ =
   let n = List.length shade_expected in

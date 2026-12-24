@@ -136,7 +136,7 @@ let icons n = Printf.sprintf "%d found" n
 
 let fields : C.reader list =
   [
-    reader "Alert_mark" [ "overworld" ] (fun m ->
+    reader "Alert_mark" [ "overworld"; "alert-mark-shade" ] (fun m ->
         count icons (Alert_mark.marks m));
     reader "Lock_plate" [] (fun m -> shown (Lock_plate.pill m <> None));
     reader "Olive_detector" [] (fun m -> shown (Olive_detector.read m <> None));

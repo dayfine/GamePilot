@@ -1,3 +1,14 @@
+alert-mark-shade/mark-beside-boulder.jpg
+alert-mark-shade/mark-cave-over-doduo.jpg
+alert-mark-shade/mark-cave-over-dudunsparce.jpg
+alert-mark-shade/mark-flier-over-rock.jpg
+alert-mark-shade/mark-shaded-herd.jpg
+alert-mark-shade/mark-shaded-near-beam.jpg
+alert-mark-shade/mark-shaded-slope.jpg
+alert-mark-shade/none-cave-pack-running.jpg
+alert-mark-shade/none-cave-pack-side.jpg
+alert-mark-shade/none-cave-red-hair-edge.jpg
+alert-mark-shade/none-cave-red-hair-near.jpg
 map-tutorial/clavell-outside-printing.jpg
 map-tutorial/mom-finished.jpg
 map-tutorial/outside-finished.jpg
