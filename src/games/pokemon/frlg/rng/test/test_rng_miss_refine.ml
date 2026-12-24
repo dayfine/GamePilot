@@ -62,4 +62,17 @@ let () =
     (Rng_miss_refine.indistinguishable generator ~base_stats:zapdos
        (reading ~level:50 ~with_stats:false)
        [ one; one ]);
+  let origins =
+    Rng_miss_refine.origins generator ~base_stats:zapdos
+      (reading ~level:51 ~with_stats:true)
+      hits
+  in
+  check_eq ~show:string_of_int "one origin for each Method 1 state left"
+    (List.length refined) (List.length origins);
+  check_eq ~show:string_of_bool "the true state's origin has its IVs" true
+    (List.exists
+       (fun (o : Rng_miss_refine.origin) ->
+         o.hit.advance = 1337 && o.rng_method = Method1
+         && o.pokemon.ivs = truth.ivs)
+       origins);
   print_endline "test_rng_miss_refine: ok"

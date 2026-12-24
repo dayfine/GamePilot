@@ -804,6 +804,11 @@
   (pps ppx_test_matcher)))
 
 (test
+ (name test_catch_origins)
+ (modules test_catch_origins)
+ (libraries ounit2 matchers gamepilot.frlg_rng gamepilot.frlg_actions))
+
+(test
  (name test_egg_held_evidence)
  (modules test_egg_held_evidence)
  (libraries ounit2 matchers gamepilot.frlg_rng gamepilot.frlg_actions)
