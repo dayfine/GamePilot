@@ -20,30 +20,15 @@
 #include "net.h"
 #include "rpc.h"
 #include "server.h"
+#include "still_source.h"
 #include "view_backend.h"
 #include "view_source.h"
 
 using namespace gamepilot;
+using test::StillSource;
 namespace pa = PokemonAutomation;
 
 namespace {
-
-// The same picture at `fps`, as a window that does not change.
-class StillSource : public FrameSource {
- public:
-  StillSource(cv::Mat picture, double fps) : picture_(picture), fps_(fps) {}
-  bool read(cv::Mat& frame) override {
-    std::this_thread::sleep_for(
-        std::chrono::duration<double, std::milli>(1000 / fps_));
-    frame = picture_.clone();
-    return true;
-  }
-  double frame_rate() const override { return fps_; }
-
- private:
-  cv::Mat picture_;
-  double fps_;
-};
 
 // A window-like picture: flat grey UI with a noisy 16:9 video at `video`.
 cv::Mat window_with_video(cv::Size size, cv::Rect video) {

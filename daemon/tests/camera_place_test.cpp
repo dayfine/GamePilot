@@ -26,14 +26,18 @@
 
 #include "camera_place_worker.h"
 #include "check.h"
+#include "comes_true.h"
 #include "fake_console.h"
 #include "net.h"
 #include "probe_evaluation.h"
 #include "rpc.h"
 #include "server.h"
+#include "still_source.h"
 #include "switch_backend.h"
 
 using namespace gamepilot;
+using test::comes_true;
+using test::kPatience;
 
 namespace {
 
@@ -378,21 +382,6 @@ void check_worker(const PointMapStore& maps, ProbeSpec spec,
   CHECK(beside && beside->seq == 299);
 }
 
-// How long to wait for what must come: only a failing test waits it out.
-constexpr std::chrono::seconds kPatience{20};
-
-template <typename Holds>
-bool comes_true(Holds holds) {
-  const auto end = std::chrono::steady_clock::now() + kPatience;
-  while (!holds()) {
-    if (std::chrono::steady_clock::now() > end) {
-      return false;
-    }
-    std::this_thread::sleep_for(std::chrono::milliseconds(1));
-  }
-  return true;
-}
-
 // A worker that goes ends the read under way and leaves no one waiting for the
 // picture queued behind it.
 void check_worker_goes_mid_read(const cv::Mat& picture) {
@@ -401,28 +390,16 @@ void check_worker_goes_mid_read(const cv::Mat& picture) {
   auto worker = std::make_unique<CameraPlaceWorker>();
   const auto under_way = worker->read(reader, picture, 1, 10);
   const auto queued = worker->read(reader, picture, 2, 20);
-  CHECK(comes_true([&] { return reader.use_count() > 1; }));  // it reads
-  worker.reset();
   const std::chrono::seconds at_once(0);
+  // It reads, or has read already when this thread was held up.
+  CHECK(comes_true([&] {
+    return reader.use_count() > 1 ||
+           under_way.wait_for(at_once) == std::future_status::ready;
+  }));
+  worker.reset();
   CHECK(under_way.wait_for(at_once) == std::future_status::ready);
   CHECK(queued.wait_for(at_once) == std::future_status::ready);
 }
-
-// Shows one picture 60 times a second.
-class StillScreen : public FrameSource {
- public:
-  explicit StillScreen(cv::Mat picture) : picture_(std::move(picture)) {}
-
-  bool read(cv::Mat& frame) override {
-    std::this_thread::sleep_for(std::chrono::milliseconds(16));
-    frame = picture_.clone();
-    return true;
-  }
-  double frame_rate() const override { return 60; }
-
- private:
-  cv::Mat picture_;
-};
 
 // Whether a line with `text` comes from the server; the line is then `found`.
 bool line_comes(Socket& socket, LineBuffer& lines, const char* text,
@@ -464,8 +441,8 @@ void check_stop_mid_read(const cv::Mat& wall) {
   cv::resize(wall, screen, cv::Size(1920, 1080));
   const Clock clock;
   test::FakeConsole console(clock);
-  SwitchBackend backend(std::make_unique<StillScreen>(screen), console.session,
-                        clock, SwitchOptions{});
+  SwitchBackend backend(std::make_unique<test::StillSource>(screen, 60),
+                        console.session, clock, SwitchOptions{});
   ServerOptions options;
   options.port = 0;
   auto server = std::make_unique<Server>(backend, options, clock);

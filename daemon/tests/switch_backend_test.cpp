@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "check.h"
+#include "comes_true.h"
 #include "fake_console.h"
 #include "live_schedule.h"
 #include "net.h"
@@ -30,6 +31,8 @@
 #include "server.h"
 
 using namespace gamepilot;
+using test::comes_true;
+using test::kPatience;
 
 namespace {
 
@@ -43,25 +46,9 @@ void sleep_ms(int ms) {
   std::this_thread::sleep_for(std::chrono::milliseconds(ms));
 }
 
-// How long a test waits for something that must happen. Only a fault takes
-// this long, so a slow machine does not fail the test.
-constexpr std::chrono::seconds kPatience{20};
 // A hold or cooldown that outlasts kPatience: what comes before its end came
 // because something cut it short.
 constexpr double kLongHoldMs = 60000;
-
-// Waits until `holds()`; false when it does not within kPatience.
-template <typename Holds>
-bool comes_true(Holds holds) {
-  const auto deadline = std::chrono::steady_clock::now() + kPatience;
-  while (!holds()) {
-    if (std::chrono::steady_clock::now() >= deadline) {
-      return false;
-    }
-    sleep_ms(1);
-  }
-  return true;
-}
 
 void check_key_mapping() {
   // Report 0x30's byte 5: Down, Up, Right, Left in bits 0-3.
