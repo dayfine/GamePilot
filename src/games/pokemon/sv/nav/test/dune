@@ -19,3 +19,10 @@
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
  (libraries ounit2 matchers gamepilot.wire gamepilot.sv_nav))
+
+(test
+ (name test_place_check)
+ (modules test_place_check)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.wire gamepilot.sv_nav))
