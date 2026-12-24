@@ -1,0 +1,13 @@
+{"image":"mark-beside-boulder.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.642857,"filter":0,"ground":0.5,"h":42.0,"w":15.0,"x":837.0,"y":348.0},{"fill":0.833333,"filter":0,"ground":0.083333,"h":6.0,"w":9.0,"x":1767.0,"y":762.0}],"kind":"core.find@1"}}}
+{"image":"mark-flier-over-rock.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.861111,"filter":0,"ground":0.513158,"h":36.0,"w":9.0,"x":1605.0,"y":195.0},{"fill":0.5,"filter":0,"ground":0.325,"h":24.0,"w":24.0,"x":987.0,"y":615.0},{"fill":0.75,"filter":0,"ground":0.0,"h":12.0,"w":6.0,"x":186.0,"y":891.0}],"kind":"core.find@1"}}}
+{"image":"mark-over-player.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.955556,"filter":0,"ground":0.545455,"h":45.0,"w":9.0,"x":891.0,"y":378.0}],"kind":"core.find@1"}}}
+{"image":"mark-shaded-herd.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.757576,"filter":0,"ground":0.5,"h":33.0,"w":9.0,"x":1380.0,"y":255.0}],"kind":"core.find@1"}}}
+{"image":"mark-shaded-near-beam.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.706667,"filter":0,"ground":0.635417,"h":45.0,"w":15.0,"x":1641.0,"y":363.0}],"kind":"core.find@1"}}}
+{"image":"mark-shaded-slope.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.733333,"filter":0,"ground":0.558824,"h":30.0,"w":9.0,"x":1533.0,"y":408.0}],"kind":"core.find@1"}}}
+{"image":"mark-sunlit-herd.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.7,"filter":0,"ground":0.676471,"h":30.0,"w":9.0,"x":297.0,"y":483.0},{"fill":0.5625,"filter":0,"ground":0.25,"h":24.0,"w":18.0,"x":999.0,"y":618.0},{"fill":0.40625,"filter":0,"ground":0.0,"h":24.0,"w":12.0,"x":180.0,"y":885.0}],"kind":"core.find@1"}}}
+{"image":"none-cave-pack-friend.jpg","probes":{"sv.alert_mark":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"none-cave-pack-running.jpg","probes":{"sv.alert_mark":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"none-cave-pack-side.jpg","probes":{"sv.alert_mark":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"none-cave-red-hair-edge.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.75,"filter":0,"ground":0.0,"h":6.0,"w":12.0,"x":1002.0,"y":825.0}],"kind":"core.find@1"}}}
+{"image":"none-cave-red-hair-low.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.666667,"filter":0,"ground":0.0,"h":9.0,"w":6.0,"x":465.0,"y":747.0},{"fill":1.0,"filter":0,"ground":0.03125,"h":6.0,"w":6.0,"x":984.0,"y":825.0}],"kind":"core.find@1"}}}
+{"image":"none-cave-red-hair-near.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.625,"filter":0,"ground":0.0,"h":12.0,"w":6.0,"x":1572.0,"y":945.0}],"kind":"core.find@1"}}}

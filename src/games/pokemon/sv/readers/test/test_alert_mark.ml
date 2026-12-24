@@ -3,8 +3,10 @@
    (fixtures/overworld.shifted.probes.jsonl): ten Area Zero overworld frames with a
    "!" over a wild Pokémon and 39 frames with none (the player's red pack, a "?"
    over a Pokémon, a battle's red flash, a companion in red, Orthworm chases,
-   starter/map-tutorial/settings overworld frames). And over hand-made blobs,
-   for the rule itself. *)
+   starter/map-tutorial/settings overworld frames). Then over
+   images/alert-mark-shade and its shifts: seven Area Zero frames with the mark
+   in the shade, over dark rock or far off, and six cave frames with the red
+   pack or red hair and no mark. And over hand-made blobs, for the rule itself. *)
 open OUnit2
 open Matchers
 module Alert_mark = Sv_readers.Alert_mark
@@ -128,6 +130,67 @@ let every_frame_shifted _ =
   assert_that (List.length shifted)
     (equal_to ~printer:string_of_int (shifts * List.length expected))
 
+(* Frames of images/alert-mark-shade, all 640 wide. *)
+let shade_expected =
+  [
+    ("mark-sunlit-herd", Some (302., 498.));
+    ("mark-flier-over-rock", Some (1610., 213.));
+    ("mark-shaded-slope", Some (1538., 423.));
+    ("mark-shaded-near-beam", Some (1649., 386.));
+    ("mark-beside-boulder", Some (845., 369.));
+    ("mark-shaded-herd", Some (1385., 272.));
+    ("mark-over-player", Some (896., 401.));
+    ("none-cave-red-hair-near", None);
+    ("none-cave-pack-running", None);
+    ("none-cave-pack-friend", None);
+    ("none-cave-red-hair-edge", None);
+    ("none-cave-red-hair-low", None);
+    ("none-cave-pack-side", None);
+  ]
+
+let shade_frames = fixture "alert-mark-shade"
+let shade_shifted = fixture "alert-mark-shade.shifted"
+
+let shade_case (path, probes) =
+  path >:: fun _ ->
+  let want = List.assoc (frame_name path) shade_expected in
+  let got = nearest probes in
+  assert_bool
+    (Printf.sprintf "%s: mark at %s, expected %s" path (point_text got)
+       (point_text want))
+    (close_to want got)
+
+(* Saved 640 wide, a far mark's bar is three pixels across, and a shift can take
+   one of them away: those are counted together. The nearest mark and the frames
+   with none hold under every shift. *)
+let holds_shifted (path, _) =
+  let name = frame_name path in
+  name = "mark-shaded-near-beam" || List.assoc name shade_expected = None
+
+(* 20 of the 54 as measured; 7 with the range as it was before the shade's
+   marks. *)
+let min_far_shifted = 20
+
+let far_marks_shifted _ =
+  let far = List.filter (fun f -> not (holds_shifted f)) shade_shifted in
+  let found =
+    List.filter
+      (fun (path, probes) ->
+        close_to (List.assoc (frame_name path) shade_expected) (nearest probes))
+      far
+  in
+  let n = List.length found in
+  Printf.printf "alert marks 640 wide, shaded, shifted: %d of %d read\n%!" n
+    (List.length far);
+  assert_bool "too few far marks read" (n >= min_far_shifted)
+
+let every_shade_frame _ =
+  let n = List.length shade_expected in
+  assert_that (List.length shade_frames) (equal_to ~printer:string_of_int n);
+  assert_that
+    (List.length shade_shifted)
+    (equal_to ~printer:string_of_int (shifts * n))
+
 let blob ?(ground = 0.85) ?(fill = 0.82) (x, y) (w, h) : Wire.Blob_find.blob =
   {
     filter = 0;
@@ -206,6 +269,11 @@ let () =
            "overworld theme expectations" >:: overworld_theme;
            "every overworld frame shifted 9 ways" >:: every_frame_shifted;
            "shifted frames" >::: List.map shifted_case shifted;
+           "every shaded frame has an expectation" >:: every_shade_frame;
+           "marks in the shade" >::: List.map shade_case shade_frames;
+           "cave frames and a near mark in the shade, shifted"
+           >::: List.map shade_case (List.filter holds_shifted shade_shifted);
+           "far marks in the shade, shifted" >:: far_marks_shifted;
            "a solid bar ringed by white is a mark" >:: a_bar_is_a_mark;
            "the dot under it is not a second mark" >:: the_dot_is_not;
            "the player's pack is not a mark" >:: the_pack_is_not;
