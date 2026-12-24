@@ -56,9 +56,7 @@ let offsets_after rows_list =
     (held_hits, []) rows_list
   |> snd |> List.rev
 
-(* Before any held-frame hit: no held history, the held frame not yet hit,
-   so each reset also takes the held advance bump. *)
-(* Console B, 12-24: a pickup with one uncertain attempt kept from an earlier
+(* A pickup with one uncertain attempt kept from an earlier
    run, on a console whose row is the seed offset. The rows of [tries] resets. *)
 let pickup_rows ~start ~tries =
   let select h =
@@ -80,6 +78,8 @@ let pickup_rows ~start ~tries =
   in
   go kept tries
 
+(* Before any held-frame hit: no held history, the held frame not yet hit,
+   so each reset also takes the held advance bump. *)
 let select_unheld h =
   EH.select ~log:quiet h ~seed_values:window ~seed_position:target_row
     ~advances:5 EH.Held ~previously_hit_held_frame:false ~times_not_held:0
