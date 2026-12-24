@@ -487,7 +487,9 @@ let test_misses_left_uncaught () =
       ~log:(fun l -> lines := l :: !lines)
       plan first
   in
-  (Option.get steps.policy_catch).on_miss ~party:1;
+  ignore
+    ((Option.get steps.policy_catch).on_miss ~party:1
+      : Wild_rng.miss_catch option);
   let logged text =
     List.exists (fun l -> Strings.Contains.substring l text) !lines
   in
