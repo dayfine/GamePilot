@@ -33,9 +33,9 @@ jobs:
       actions: write
     # A hung test (as test_console_stop once was on Windows) ends the job
     # instead of holding a runner for hours. A warm Windows job takes about
-    # 10 min (4 to build, the tests the rest); a cold one, with no cache to
-    # restore, about 20 min, so 45 leaves room for a slow runner.
-    timeout-minutes: 45
+    # 10 min (4 to build, the tests the rest); a cold one, with no opam cache to
+    # restore, 45 min or more, so 70 lets it finish on a slow runner.
+    timeout-minutes: 70
     # dune 3.25 writes nothing to its cache folder without DUNE_CACHE. The
     # folder sits in the runner's temp folder, on the checkout's drive: dune
     # stores by hard link, and on Windows setup-ocaml's C:\dune is on another
