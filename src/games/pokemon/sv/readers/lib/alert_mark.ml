@@ -15,11 +15,12 @@ let whole_frame =
 
 (* The probe reads its ranges as OpenCV's 8-bit HSV, so each range is written
    0xffHHSSVV: hue 0..179 (degrees over 2), saturation and value 0..255. The
-   mark is hue 166 to 179 (its pixels measure 172 to 174), saturation 90 to 185
-   (136) and value 185 or more (221); its outline is white, saturation 60 or
+   mark is hue 166 to 179 (its pixels measure 172 to 174), saturation 90 to 195
+   (136) and value 160 or more (221, down to about 165 for a mark in the shade
+   or a far one blended with dark rock); its outline is white, saturation 60 or
    less and value 195 or more at any hue. *)
 let mark_colour =
-  Switch.Find_probe.filter { min = 0xffa65ab9; max = 0xffb3b9ff }
+  Switch.Find_probe.filter { min = 0xffa65aa0; max = 0xffb3c3ff }
 
 let white = Switch.Find_probe.filter { min = 0xff0000c3; max = 0xffb33cff }
 

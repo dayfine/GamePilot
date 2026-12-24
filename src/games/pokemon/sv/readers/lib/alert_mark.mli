@@ -2,10 +2,10 @@
     player; it then runs at the player, so a walk that sees the mark heads away
     from it. GamePilot's own: the fork reads no mark.
 
-    The mark is a HUD glyph, a pink-red bar over a dot with a white outline; its
-    colour does not change with the light. It shows for about 0.7 s. Read from
-    the 1080p feed: on frames saved 640 wide a far mark can be missed, and a
-    mark the frame's side cuts is not read. *)
+    The mark is a HUD glyph, a pink-red bar over a dot with a white outline; a
+    little darker in the shade. It shows for about 0.7 s. Read from the 1080p
+    feed: on frames saved 640 wide a far mark can be missed, and a mark the
+    frame's side cuts is not read. *)
 
 type mark = {
   x : float;
