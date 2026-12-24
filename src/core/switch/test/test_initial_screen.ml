@@ -32,6 +32,22 @@ let check_screen expectation start () =
       | Ok () -> "ok"
       | Error e -> "error: " ^ e)
 
+(* After [black_ms] of black, [fade] shows for 200 ms if given, then [lit]. *)
+let check_after_black ?fade ?(lit = S.Game) ~black_ms expectation () =
+  let t = S.create ~start:S.Black (console ()) in
+  Option.iter (S.show t ~after:black_ms) fade;
+  S.show t ~after:(black_ms + if fade = None then 0 else 200) lit;
+  let outcome =
+    S.run t (fun () ->
+        match
+          Initial_screen.check ~log ~picture:Fire_red.nso_gba_picture
+            expectation
+        with
+        | Ok () -> "ok"
+        | Error e -> "error: " ^ e)
+  in
+  outcome ^ "; " ^ S.presses_text t
+
 (* A fake effect handler that never delivers a frame: Await always times out. *)
 let check_no_frame expectation () =
   let open Effect.Deep in
@@ -91,10 +107,25 @@ let () =
       case "read-only: in game passes with no presses"
         (check_screen read_only S.Game)
         "ok; no press; ends on game";
-      case "read-only: black / asleep fails fast with no presses"
+      case "read-only: black / asleep fails with no presses"
         (check_screen read_only S.Black)
         "error: console appears asleep or capture shows a black screen; no \
          press; ends on black";
+      case "read-only: a black cut of the game's intro is waited out"
+        (check_after_black ~black_ms:1000 read_only)
+        "ok; no press";
+      case "resume: after a black cut the game is still checked via HOME"
+        (check_after_black ~black_ms:1000 resume_fr)
+        "ok; Home, A";
+      case "read-only: a fade that reads as a game is not the game"
+        (check_after_black ~fade:S.Game ~lit:S.Home_fire_red_last ~black_ms:1000
+           read_only)
+        "error: console is on the Switch HOME menu (expected the game; open \
+         the game or run 'gamepilot console resume' first); no press";
+      case "read-only: black for longer than a cut still fails"
+        (check_after_black ~black_ms:20_000 read_only)
+        "error: console appears asleep or capture shows a black screen; no \
+         press";
       case "read-only: HOME fails fast with no presses"
         (check_screen read_only S.Home_fire_red_last)
         "error: console is on the Switch HOME menu (expected the game; open \
@@ -128,7 +159,7 @@ let () =
       case "resume: wrong app/game presses HOME and launches FireRed"
         (check_screen resume_fr S.Intro)
         "ok; Home, Right, A, A; ends on intro";
-      case "resume: black / asleep fails fast with no presses"
+      case "resume: black / asleep fails with no presses"
         (check_screen resume_fr S.Black)
         "error: console appears asleep or capture shows a black screen; no \
          press; ends on black";
@@ -158,7 +189,7 @@ let () =
       case "allow-home: dimmed HOME passes with no presses"
         (check_screen allow_home S.Home_dimmed)
         "ok; no press; ends on HOME (dimmed)";
-      case "allow-home: black / asleep still fails fast"
+      case "allow-home: black / asleep still fails"
         (check_screen allow_home S.Black)
         "error: console appears asleep or capture shows a black screen; no \
          press; ends on black";

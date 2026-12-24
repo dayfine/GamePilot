@@ -16,6 +16,15 @@ type expectation =
 
 let read_timeout_ms = 2000
 
+(* How long a black picture may last before it counts as the console's: longer
+   than the black between two scenes of a game's intro (about 1 s in
+   LeafGreen). *)
+let black_timeout_ms = 5000
+
+(* How long the picture after a black start must read the same: longer than a
+   fade back in, whose half-lit HOME reads as a game. *)
+let steady_ms = 500.
+
 (* A valid [min <= max] RGB range used when the caller does not need to match a
    specific game tile on HOME; the daemon rejects probes with [min > max]. *)
 let no_tile : H.tile_color = { min = (0, 0, 0); max = (0, 0, 0) }
@@ -35,9 +44,22 @@ let probes ~picture tile =
   @ Black_screen.probes ~picture
   @ No_signal.probes ~picture
 
+(* The first screen other than black to hold for [steady_ms], else the last one
+   read. *)
+let wait_out_black () =
+  let last = ref (Black, 0.) in
+  let steady (m : Effects.measurements) =
+    let screen = classify m in
+    if screen <> fst !last then last := (screen, m.t_ms);
+    screen <> Black && m.t_ms -. snd !last >= steady_ms
+  in
+  let (Holds _ | Timeout) = Effects.await ~timeout_ms:black_timeout_ms steady in
+  fst !last
+
 let read ~picture ?tile () =
   Effects.with_probes (probes ~picture tile) (fun () ->
       match Effects.await ~timeout_ms:read_timeout_ms (fun _ -> true) with
+      | Holds m when classify m = Black -> wait_out_black ()
       | Holds m -> classify m
       | Timeout -> No_frame)
 
