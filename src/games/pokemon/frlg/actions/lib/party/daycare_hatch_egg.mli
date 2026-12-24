@@ -3,7 +3,7 @@
     egg hatch's laps ({!Egg_hatch_ride.ride}) until an egg hatches, rides back
     below the man ({!Daycare_collect_egg.back_to_man}) and reads the party
     again: one egg fewer, the hatched species in its slot. Args:
-    [{"max_steps": 7000}], optional. Plain eggs, no RNG target: the egg RNG's
+    [{"max_steps": 10600}], optional. Plain eggs, no RNG target: the egg RNG's
     hatch phase is [egg_rng]'s own. New: the fork hatches only within its RNG
     programs. *)
 
