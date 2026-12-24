@@ -288,7 +288,7 @@ Each row was read again against pret's tables and the maps (rates are a map's su
 | 194 | Wooper | a | Ruin Valley grass 10% Lv15 (surf 100%) | Sevii 6-7 (Rainbow Pass, sevii_story 10) |
 | 195 | Quagsire | b | Wooper copy, Lv 20 | Sevii 6-7 (Rainbow Pass, sevii_story 10) |
 | 198 | Murkrow | a | Lost Cave grass 5-20% Lv15-22 (no map yet) | Sevii 5, Lost Cave |
-| 201 | Unown | d | Tanoby chambers 100% Lv25 (letter-bound PID; no slot table) | Tanoby Key puzzle |
+| 201 | Unown | d | Tanoby chambers 100% Lv25 (letter-bound PID; [FRLG-Unown.md](FRLG-Unown.md)) | Tanoby Key puzzle |
 | 202 | Wobbuffet | a | Ruin Valley grass 5% Lv25 | Sevii 6-7 (Rainbow Pass, sevii_story 10) |
 | 206 | Dunsparce | a | Three Isle Port grass 100% Lv5-35, past the Dunsparce Tunnel (no map yet) | Sevii 3 |
 | 208 | Steelix | d | Onix traded holding Metal Coat (Memorial Pillar) | link partner |
@@ -327,7 +327,7 @@ only in Lost Cave rooms 11-14 (5% Lv22 in rooms 1-10, the table `wild_rng` has a
 Magcargo's one wild source is B3F's Rock Smash, which `wild_rng` can't trigger: it is now a
 second Slugma evolved at Lv 38 (Slugma `wanted` 2, `also` Magcargo). Wobbuffet's Cerulean Cave rate
 is 1-5% by floor. Bellossom's Sun Stone in Ruin Valley (43, 32) sits behind three Strength
-boulders. Unown has no table in `encounter_slots_firered.json`.
+boulders. Unown's seven chamber tables are in `encounter_slots_firered.json`.
 
 **Mt. Ember's Ruby Path (Slugma, Magcargo).** Not "after Blaine": the mouth (42, 39) is rock on
 the map until Celio asks for the Ruby, which he does only with the National Dex
@@ -392,8 +392,8 @@ program's plan folder trip by trip, each after its trip passes on the console.
 - **Friendship.** A `candy_level` mode, or a walking loop, that levels until friendship reaches
   220 (a Luxury Ball adds 1 per gain); Golbat from Victory Road, Chansey from the Safari Zone's
   `wild_rng` (Safari Balls, not Luxury).
-- **Unown.** An Unown-aware wild target (FRLG makes the PID until its letter matches the
-  chamber's), Tanoby's chamber tables, and the Tanoby Key puzzle walked.
+- **Unown.** The letter-bound PID and the chamber tables are in `Frlg_rng`. Still needed: the Tanoby
+  Key puzzle, the way there, and the target and letter changes in [FRLG-Unown.md](FRLG-Unown.md).
 - **Entei, Suicune.** A FireRed save that chose Bulbasaur or Charmander, as for the Kanto
   starters (`requires: second save`).
 
@@ -431,7 +431,8 @@ and the boxes ACE keeps (13 from slot 7, 14). Only 65 species past #151 can come
 LeafGreen save at all (46 in both, 9 FireRed only, 10 LeafGreen only; section 7), so they are
 packed in national order into Boxes 5-7 (90 slots), each at a fixed position. Species the save
 can't have yet (LeafGreen only, link trades, eggs, second save) keep their slot empty, so later
-arrivals never shift the rest. The 25 spare slots stay at the end of Box 7.
+arrivals never shift the rest. The 25 spare slots stay at the end of Box 7; section 11 gives 18 of
+them to extras.
 
 | Box | Holds |
 |---|---|
@@ -626,7 +627,8 @@ Eeveelutions come from shiny Eevee already caught in later games, so their rows 
 **Counts.** 13 more copies on a FireRed save (the 21 rows with a copy, less the 5 Eevee rows and
 Magmortar, Mismagius and Weavile) and 13 on a LeafGreen save (less Electivire, Honchkrow and
 Kleavor instead). On FireRed, 2 of the 13 are eggs (Lickitung, Togetic) and 11 are catches, 6 of
-them with a checkpoint today. They live in Box 2 (user: "box 2 ideally, as 3 has the ACE mon"),
+them with a checkpoint today. (Section 11 replaces the rest of this paragraph and drops Porygon-Z's
+copy.) They live in Box 2 (user: "box 2 ideally, as 3 has the ACE mon"),
 beside the trade copies waiting for a partner; Box 2 is a holding box (section 2), so the 60-slot
 holding limit counts them.
 
@@ -678,3 +680,96 @@ Both changes stay in format `gamepilot-living-dex/1`: they add optional fields, 
 them reads as today. The code change is in `dex_needs.ml`, `Evolve_catch` and `dex_evolutions`, with
 `test_dex_needs.ml` cases for a trade step, an unknown item and a `later` item whose `keep` is not
 in the line. It is its own PR, after the egg program.
+
+## 11. What is left and where everything goes (2026-12-24)
+
+The user (2026-12-24): "let's designate slots in our boxes for these extras, including the ones that
+will [come] from leaf green", and, on Unown's 28 forms, "yes all 28, plan for it". This section is
+the plan for console B's FireRed save, which holds 174 of the 215 living-dex shinies. Positions count
+from 0 (section 2). What a save holds today is in its local files (section 8), not here.
+
+### The boxes
+
+| Box | Holds |
+|---|---|
+| 1 | holding: shiny duplicates, non-shinies |
+| 2 | Unown: B to Z at positions 1-25, `!` 26, `?` 27 ([FRLG-Unown.md](FRLG-Unown.md)); position 0 stays empty, as A is the living dex's own Unown |
+| 3 | position 0 is ACE's glitch Pokémon, never moved or released; ACE swaps through position 1; the rest is spare for plain catches, never shinies |
+| 4 | intake, now full of plain catches |
+| 5-7 | #152-#386 (section 8): Box 7 uses positions 0-4 |
+| 7, positions 6-23 | extras kept for evolutions of later games (below); 5 and 24-29 stay free |
+| 8-12 | #1-#150 |
+| 13 (slot 7 on), 14 | kept for ACE |
+
+Box 2 is a holding box until its Pokémon are moved to Box 1. `frlg.living_dex` still gathers
+duplicates into Boxes 1 and 2, so it must not run on this save until it knows these slots.
+
+### Living-dex slots left: from this save
+
+| Species | Slot (box/position) | How |
+|---|---|---|
+| Togepi | 5/10 | egg, Togetic and Ditto |
+| Togetic | 5/11 | a second Togepi egg, friendship by Rare Candies |
+| Unown (A) | 5/27 | Monean Chamber |
+| Hitmontop | 6/19 | a shiny Tyrogue from an egg, vitamins until Attack equals Defense, then Lv 20 |
+| Blissey | 6/23 | a second Chansey: three Safari rounds of 16 tries first, an egg if all miss; friendship |
+| Porygon | 12/16 | Game Corner prize, paid for by selling Rare Candies; one only |
+| Charmander, Charmeleon | 8/3, 8/4 | two eggs, once Charizard has been traded in and can be the parent |
+
+### Living-dex slots left: from other saves, by trade
+
+- **LeafGreen only (23):** Sandshrew, Sandslash, Vulpix, Ninetales, Bellsprout, Weepinbell, Victreebel,
+  Slowpoke, Slowbro, Slowking, Staryu, Starmie, Pinsir, Magmar, Magby, Marill, Azumarill, Azurill,
+  Misdreavus, Sneasel, Remoraid, Octillery, Mantine.
+- **Another save's choice or spare (10):** Hitmonlee, Charizard, Vaporeon, Jolteon, Flareon, Kabuto,
+  Kabutops, Snorlax, Entei, Suicune.
+
+### Extras for later games: Box 7
+
+In National order; either stage named is accepted, unevolved until it leaves for the later game.
+
+| Position | Keep | For | From |
+|---|---|---|---|
+| 6 | Mankey or Primeape | Annihilape | wild |
+| 7 | Magnemite or Magneton | Magnezone | wild |
+| 8 | Lickitung | Lickilicky | egg |
+| 9 | Rhyhorn or Rhydon | Rhyperior | Safari Zone |
+| 10 | Tangela | Tangrowth | wild |
+| 11 | Scyther | Kleavor | Safari Zone |
+| 12 | Elekid or Electabuzz | Electivire | wild or egg |
+| 13 | Magby or Magmar | Magmortar | LeafGreen |
+| 14, 15, 16 | Eevee | Leafeon, Glaceon, Sylveon | another save, if one has them to spare |
+| 17 | Togepi or Togetic | Togekiss | a third Togepi egg |
+| 18 | Yanma | Yanmega | wild |
+| 19 | Murkrow | Honchkrow | wild |
+| 20 | Misdreavus | Mismagius | LeafGreen |
+| 21 | Dunsparce | Dudunsparce | wild |
+| 22 | Sneasel | Weavile | LeafGreen |
+| 23 | Swinub or Piloswine | Mamoswine | wild |
+
+- Porygon-Z gets no copy (user, 2026-12-24: one more Porygon is enough).
+- The three Eevee places are only reserved. Section 9's answer stands: the later Eeveelutions can come
+  from shiny Eevee already caught in later games.
+
+### Rules
+
+- Never evolve a shiny out of its living-dex slot; evolve only a spare, and count every save's supply
+  first.
+- Nothing is released.
+
+### Order
+
+1. The three Togepi eggs (living dex, Togetic, the spare).
+2. Between the next eggs: Safari rounds for Blissey, then Porygon.
+3. Tyrogue for Hitmontop.
+4. Unown A, which also measures the time a chamber trip takes.
+5. The Box 7 extras this save can catch, and the other 27 Unown.
+6. Trades with the other saves as those get there; Charmander and Charmeleon follow Charizard.
+
+### Code still to write
+
+- The reserved slots as data the deposits and `frlg.living_dex` read. Today they are only in a local
+  file on the lab machine, and each plan names its slot by hand.
+- `frlg.living_dex` must treat Box 2 as Unown's, with Box 1 the only holding box.
+- The Tyrogue to Hitmontop program.
+- Unown's changes, listed in [FRLG-Unown.md](FRLG-Unown.md).
