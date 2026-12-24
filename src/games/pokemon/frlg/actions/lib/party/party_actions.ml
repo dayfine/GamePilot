@@ -45,9 +45,26 @@ let choose_slot slot =
 
 let member_menu m = Option.is_some (Member_menu.cursor_row m)
 
+let choose_member slot () =
+  C.choose ~code:"no_member_menu" C.party slot ~taken:member_menu
+
+let member_menu_open () =
+  Option.fold ~none:false ~some:member_menu (Effects.read ())
+
+(* Once more when another member's menu is open: an A pressed again before the
+   party showed can open the menu of the slot the cursor starts on, and the
+   party's cursor does not move behind it. *)
+let open_member_menu slot =
+  match M.run (choose_member slot) with
+  | Ok () -> ()
+  | Error _ when member_menu_open () ->
+      M.close "another member's menu" member_menu;
+      choose_member slot ()
+  | Error _ as failed -> M.raise_error failed
+
 let on_member_menu slot body =
   Effects.with_probes Member_menu.probes (fun () ->
-      C.choose ~code:"no_member_menu" C.party slot ~taken:member_menu;
+      open_member_menu slot;
       body ())
 
 let choose_member_row row ~taken =
