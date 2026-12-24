@@ -72,11 +72,50 @@ let slots ~where args (picks : Pc_withdraw_steps.pick list) =
       | Some s -> J.error "%sfrom names Box %d pos %d twice." where s.box s.pos
       | None -> Ok slots)
 
-let of_args ~where args =
+let box_option = "box"
+let position_option = "position"
+
+(* A slot the run's options name, its position 0..29 as a census counts it; a
+   species' own living-dex slot is refused. *)
+let spare_slot ~where species box position =
+  let slot : Living_dex_plan.slot = { box; pos = position } in
+  if
+    Living_dex_plan.living_dex_slot (Text_data.species_names ()) species
+    = Some slot
+  then
+    J.error "%sBox %d position %d is %s's living-dex slot: name a spare's."
+      where box position species
+  else Ok [ slot ]
+
+(* ["spare_from_options"]: the slot the options name for the one species, or
+   none, and the boxes are walked. *)
+let option_slots ~options ~where args (picks : Pc_withdraw_steps.pick list) =
+  let named = Pc_withdraw_steps.named picks in
+  let number = Run_options.int options in
+  match (named, number box_option, number position_option) with
+  | _
+    when List.exists
+           (fun k -> J.has k args)
+           [ "from"; "box"; "from_living_dex" ] ->
+      J.error "%sspare_from_options takes no from, box or from_living_dex."
+        where
+  | [ _ ], None, None -> Ok []
+  | [ species ], Some box, Some position ->
+      spare_slot ~where species box position
+  | [ _ ], _, _ ->
+      J.error "%sgive --options %s and %s together." where box_option
+        position_option
+  | _ -> J.error "%sspare_from_options takes one species." where
+
+let of_args ?(options = Run_options.none) ~where args =
   let* picks = picks ~where args in
   let* box = box ~where args in
   let* from_living_dex =
     J.bool_or ~where ~default:false "from_living_dex" args
   in
-  let* slots = slots ~where args picks in
+  let* by_options = J.bool_or ~where ~default:false "spare_from_options" args in
+  let* slots =
+    if by_options then option_slots ~options ~where args picks
+    else slots ~where args picks
+  in
   Ok { picks; box; from_living_dex; slots }

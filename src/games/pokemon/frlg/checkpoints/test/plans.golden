@@ -5197,6 +5197,32 @@ retries 0
 postconditions:
 none
 no repeat
+== tyrogue_evolution/plans/01-buy-vitamins.plan.json
+frlg 01-buy-vitamins from anywhere outdoors: 4 game_action, 4 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
+to_clerk.lift: [lift_floor] game_action {"from":"1F","to":"5F"} => CeladonCity_DepartmentStore_5F (6, 2) south
+to_clerk.walk: [run] route to CeladonCity_DepartmentStore_5F (3, 6) west
+buy_vitamins: [mart] game_action {"map":"CeladonCity_DepartmentStore_5F","clerk":"vitamins","items":[{"item":"protein","quantity":10},{"item":"iron","quantity":10}]}
+outside: [run] route to CeladonCity_DepartmentStore_5F (6, 2) north
+outside.lift: [lift_floor] game_action {"from":"5F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
+outside.walk: [run] route to CeladonCity (11, 15) south
+retries 0
+postconditions:
+none
+no repeat
+== tyrogue_evolution/plans/02-evolve-tyrogue.plan.json
+frlg 02-evolve-tyrogue from anywhere outdoors: 4 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
+withdraw_spare: [pc_withdraw] game_action {"species":["tyrogue"],"spare_from_options":true} skip_if option:from=party
+evolve: [evolve_tyrogue] game_action {"species":"tyrogue"} time_limit_s 1500
+deposit_hitmontop: [pc_deposit] game_action {"species":["hitmontop"],"to":"living_dex"}
+outside: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
 == wild_rng/plans/01-route10-grass.plan.json
 frlg 01-route10-grass from anywhere outdoors: 2 game_action, 2 route
 fly_route10: [fly] game_action {"town":"Route10"}

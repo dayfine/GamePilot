@@ -17,5 +17,9 @@ type t = {
 (** A [pc_withdraw]: what to take, and either the named slots to take them from
     or the box to walk first and whether living-dex slots may give. *)
 
-val of_args : where:string -> Json_field.obj -> (t, string) result
-(** The args read, or why not. *)
+val of_args :
+  ?options:Run_options.t -> where:string -> Json_field.obj -> (t, string) result
+(** The args read, or why not. With ["spare_from_options": true] the one
+    species' slot is the run's options [box] and [position] (0..29), refused
+    when it is the species' living-dex slot; neither given, the boxes are
+    walked, which passes that slot. *)

@@ -65,6 +65,14 @@
       {"item": "guard-spec", "price": 700},
       {"item": "dire-hit", "price": 650}
     ]},
+    {"map": "CeladonCity_DepartmentStore_5F", "clerk": "vitamins", "stock": [
+      {"item": "hp-up", "price": 9800},
+      {"item": "protein", "price": 9800},
+      {"item": "iron", "price": 9800},
+      {"item": "calcium", "price": 9800},
+      {"item": "zinc", "price": 9800},
+      {"item": "carbos", "price": 9800}
+    ]},
     {"map": "FuchsiaCity_Mart", "stock": [
       {"item": "ultra-ball", "price": 1200},
       {"item": "great-ball", "price": 600},

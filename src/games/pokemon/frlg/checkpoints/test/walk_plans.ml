@@ -55,6 +55,7 @@ let menu_actions =
     "heal_party";
     "save_game";
     "evolve_catch";
+    "evolve_tyrogue";
     "level";
     "league_top_up";
     "teach";

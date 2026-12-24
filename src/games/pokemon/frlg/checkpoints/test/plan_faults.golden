@@ -4712,6 +4712,32 @@ to_save_spot: slow fade-in after every warp: 1 variants, 0 fail
 to_save_spot: warp no-op once: 1 variants, 0 fail
 to_save_spot: warp no-op: 1 variants, 0 fail
 to_save_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== tyrogue_evolution/plans/01-buy-vitamins.plan.json
+to_clerk: late warp fade: 1 variants, 0 fail
+to_clerk: slow fade-in after every warp: 1 variants, 0 fail
+to_clerk: warp no-op once: 1 variants, 0 fail
+to_clerk: warp no-op: 1 variants, 0 fail
+to_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+to_clerk: walk_into door-turn overshoot: 1 variants, 0 fail
+to_clerk.walk: dropped turn tap: 1 variants, 0 fail
+outside: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_5F (6, 2) east, not the target
+outside: walk_into door-turn overshoot: 1 variants, 0 fail
+outside.walk: late warp fade: 1 variants, 0 fail
+outside.walk: slow fade-in after every warp: 1 variants, 0 fail
+outside.walk: warp no-op once: 1 variants, 0 fail
+outside.walk: warp no-op: 1 variants, 0 fail
+outside.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== tyrogue_evolution/plans/02-evolve-tyrogue.plan.json
+to_pc: late warp fade: 1 variants, 0 fail
+to_pc: slow fade-in after every warp: 1 variants, 0 fail
+to_pc: warp no-op once: 1 variants, 0 fail
+to_pc: warp no-op: 1 variants, 0 fail
+to_pc: dropped turn tap: 2 variants, 0 fail
+outside: late warp fade: 1 variants, 0 fail
+outside: slow fade-in after every warp: 1 variants, 0 fail
+outside: warp no-op once: 1 variants, 0 fail
+outside: warp no-op: 1 variants, 0 fail
+outside: dropped turn tap: 2 variants, 0 fail
 == wild_rng/plans/01-route10-grass.plan.json
 to_grass: wild battle: 2 variants, 0 fail
 to_grass: wild battle, flash missed: 2 variants, 1 fail; first: wild step 1 (Route10 (12, 10)): FAILED: on Route10 (12, 10) east, reckoned on Route10 (12, 8) east
@@ -4723,14 +4749,14 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 2072 variants, 158 fail, on 89 route events
 == wild battle, flash missed: 2072 variants, 702 fail, on 171 route events
-== late warp fade: 538 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 538 variants, 0 fail, on 0 route events
-== warp no-op once: 715 variants, 41 fail, on 32 route events
-== warp no-op: 715 variants, 0 fail, on 0 route events
-== dropped turn tap: 2725 variants, 1192 fail, on 757 route events
+== late warp fade: 542 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 542 variants, 0 fail, on 0 route events
+== warp no-op once: 719 variants, 41 fail, on 32 route events
+== warp no-op: 719 variants, 0 fail, on 0 route events
+== dropped turn tap: 2737 variants, 1196 fail, on 760 route events
 == wild battle, flash seen late: 1248 variants, 154 fail, on 60 route events
 == wild battle seen after a hold to a wall: 401 variants, 3 fail, on 3 route events
 == map-seam optical-flow drop: 66 variants, 50 fail, on 48 route events
-== walk_into door-turn overshoot: 40 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1139 variants, 32 fail, on 32 route events
+== walk_into door-turn overshoot: 42 variants, 23 fail, on 23 route events
+== unwatched trainer sightline: 1145 variants, 32 fail, on 32 route events
 == repel budget: 180 variants, 11 fail, on 11 route events
