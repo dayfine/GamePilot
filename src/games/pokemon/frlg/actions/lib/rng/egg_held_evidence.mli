@@ -53,5 +53,5 @@ val wrong_save_lead : int
 val saved_elsewhere : t -> H.state option
 (** The frame the save holds instead: the one other advance {!wrong_save_lead}
     eggs ahead of the aim, or, with the aim ruled out, the one of that egg's
-    that fits the most eggs. An egg that fits both or neither says nothing;
-    level at the front, [None]. *)
+    that fits the most eggs, among those not behind the aim. An egg that fits
+    both or neither says nothing; level at the front, [None]. *)

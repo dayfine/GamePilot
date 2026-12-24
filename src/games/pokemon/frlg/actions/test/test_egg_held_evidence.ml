@@ -45,7 +45,9 @@ let named eggs =
     (E.saved_elsewhere t)
 
 let says name eggs want =
-  name >:: fun _ -> assert_that (named eggs) (equal_to want)
+  name >:: fun _ ->
+  assert_that (named eggs)
+    (equal_to ~printer:(Option.fold ~none:"none" ~some:string_of_int) want)
 
 let lead_tests =
   [
@@ -81,7 +83,10 @@ let named_after_plain_hit eggs =
   |> Option.map (fun (s : Frlg_rng.Rng_calibration_history.state) -> s.advance)
 
 let plain_hit name eggs want =
-  name >:: fun _ -> assert_that (named_after_plain_hit eggs) (equal_to want)
+  name >:: fun _ ->
+  assert_that
+    (named_after_plain_hit eggs)
+    (equal_to ~printer:(Option.fold ~none:"none" ~some:string_of_int) want)
 
 let ruled_out_tests =
   [
@@ -96,6 +101,12 @@ let ruled_out_tests =
       (Some 599);
     plain_hit "earlier eggs cannot name a frame the plain hit does not fit"
       [ [ 599; 602 ]; [ 599; 602 ]; [ 595; 602 ] ]
+      None;
+    plain_hit "eggs that fit the aim alone outweigh one plain hit"
+      [ [ 602 ]; [ 602 ]; [ 602 ]; [ 602 ]; [ 602 ]; [ 595; 602 ] ]
+      None;
+    plain_hit "as many eggs for the frame as for the aim still name it"
+      [ [ 595 ]; [ 602 ]; [ 595; 602 ] ]
       (Some 595);
   ]
 

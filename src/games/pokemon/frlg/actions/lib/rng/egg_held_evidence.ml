@@ -84,15 +84,17 @@ let lead_on_aim t advance =
   in
   only advance t.held.advance - only t.held.advance advance
 
-(* With the aim ruled out, only the other frames are weighed, on every egg. *)
+(* With the aim ruled out, the other frames are ranked by every egg they fit. *)
 let lead t advance =
   if t.ruled_out_by = None then lead_on_aim t advance
   else List.length (List.filter (List.mem advance) t.eggs)
 
+(* Eggs that fit the aim and not [advance] still speak against [advance] once
+   the aim is ruled out: the reading that ruled it out may be the wrong one. *)
 let saved_elsewhere t =
   let needed, frames =
     match t.ruled_out_by with
-    | Some egg -> (1, egg)
+    | Some egg -> (1, List.filter (fun a -> lead_on_aim t a >= 0) egg)
     | None -> (wrong_save_lead, List.concat t.eggs)
   in
   let leads =
