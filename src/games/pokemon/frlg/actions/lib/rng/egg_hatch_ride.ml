@@ -19,7 +19,7 @@ let lap_width = 19
 let lap = [ wall West lap_width; wall East lap_width ]
 let leg_steps = List.fold_left (fun n (l : R.leg) -> n + l.tiles) 0
 let lap_steps = leg_steps lap
-let default_max_steps = 7000
+let default_max_steps = 10_600
 
 let legs ~max_steps =
   let laps = (max_steps - leg_steps man_to_lap + lap_steps - 1) / lap_steps in

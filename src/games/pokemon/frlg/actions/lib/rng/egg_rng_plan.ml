@@ -51,6 +51,9 @@ let max_boot_offset_ms = 60_000
 (* Some 40 rolls of the egg: an untimed check rides ten. *)
 let max_prep_steps = 10_000
 
+(* Room over the default for a ride that loses steps at its walls. *)
+let max_hatch_steps = 20_000
+
 let range ~where ~default key args =
   let* v = J.list_opt ~where key args in
   match v with
@@ -115,7 +118,7 @@ let rare_candies ~where args =
 
 let hatch_steps ~where args =
   W.opt_int ~where ~default:Egg_hatch_ride.default_max_steps ~low:1
-    ~high:max_prep_steps "max_steps" args
+    ~high:max_hatch_steps "max_steps" args
 
 (* ["iv_candies"]: GamePilot's own; 0 (unset): the held phase's egg search
    and its candies as the fork's. *)

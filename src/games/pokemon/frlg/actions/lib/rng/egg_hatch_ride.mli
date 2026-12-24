@@ -14,8 +14,8 @@ val lap : Daycare_step_route.leg list
 (** West 19 to (9, 16), east 19 back to (28, 16), each to a wall: 38 steps. *)
 
 val default_max_steps : int
-(** 7000: past a Squirtle's 20 egg cycles of 256 steps (5120) and the cycle
-    under way when the egg was taken. *)
+(** 10600: past the slowest Day Care egg's 40 egg cycles of 256 steps (10240, a
+    Dratini's) and the cycle under way when the egg was taken. *)
 
 val legs : max_steps:int -> Daycare_step_route.leg list
 (** {!man_to_lap}, then whole {!lap}s until [max_steps] or more. *)
