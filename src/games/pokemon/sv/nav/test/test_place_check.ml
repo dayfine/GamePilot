@@ -8,15 +8,22 @@ module Check = Sv_nav.Place_check
 type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving test_matcher, show]
 
-type unread = Check.unread = Few_clear_maps | Maps_disagree [@@deriving show]
+let believed =
+  matching ~msg:"not believed" (function
+    | Check.Believed place -> Some place
+    | Unexpected _ | Unconfirmed _ | Unread _ -> None)
 
-type verdict = Check.verdict =
-  | Believed of pose
-  | Unexpected of pose
-  | Unconfirmed of pose
-  | Unread of unread
-[@@deriving test_matcher, show]
+let unexpected =
+  matching ~msg:"not unexpected" (function
+    | Check.Unexpected place -> Some place
+    | Believed _ | Unconfirmed _ | Unread _ -> None)
 
+let unconfirmed =
+  matching ~msg:"not unconfirmed" (function
+    | Check.Unconfirmed place -> Some place
+    | Believed _ | Unexpected _ | Unread _ -> None)
+
+let unread why = equal_to (Check.Unread why)
 let near = float_equal ~epsilon:1e-6
 let at x y heading = match_pose ~x:(near x) ~y:(near y) ~heading:(near heading)
 let pose x y heading = { x; y; heading }
@@ -43,90 +50,86 @@ let walking = Check.Walking (pose 4. 7. 30.)
 let test_two_maps_where_expected _ =
   assert_that
     (Check.judge walking [ read 4. 7. 29.; read 4.2 7. 31. ])
-    (match_believed (at 4.1 7. 30.))
+    (believed (at 4.1 7. 30.))
 
 let test_one_map_is_not_enough _ =
-  assert_that
-    (Check.judge walking [ read 4. 7. 30. ])
-    (match_unread (equal_to Few_clear_maps));
-  assert_that (Check.judge walking []) (match_unread (equal_to Few_clear_maps))
+  assert_that (Check.judge walking [ read 4. 7. 30. ]) (unread Few_clear_maps);
+  assert_that (Check.judge walking []) (unread Few_clear_maps)
 
 let test_maps_too_far_apart _ =
   assert_that
     (Check.judge walking [ read 4. 7. 30.; read 4.51 7. 30. ])
-    (match_unread (equal_to Maps_disagree))
+    (unread Maps_disagree)
 
 let test_maps_that_look_different_ways _ =
   assert_that
     (Check.judge walking [ read 4. 7. 27.; read 4. 7. 34. ])
-    (match_unread (equal_to Maps_disagree))
+    (unread Maps_disagree)
 
 let test_the_maps_that_agree_outvote_another _ =
   assert_that
     (Check.judge
        (Walking (pose 0. 1. 3.))
        [ read 5. 5. 0.; read 0. 1. 2.; read 0.2 1. 4. ])
-    (match_believed (at 0.1 1. 3.))
+    (believed (at 0.1 1. 3.))
 
 let test_few_points _ =
   assert_that
     (Check.judge walking (two_maps { sure with inliers = 25 }))
-    (match_believed (at 4. 7. 30.));
+    (believed (at 4. 7. 30.));
   assert_that
     (Check.judge walking (two_maps { sure with inliers = 24 }))
-    (match_unread (equal_to Few_clear_maps))
+    (unread Few_clear_maps)
 
 (* 31 of 50 first matches is too many, whatever the 100 points found later. *)
 let test_a_strong_rival _ =
   assert_that
     (Check.judge walking (two_maps { sure with rival = 30 }))
-    (match_believed (at 4. 7. 30.));
+    (believed (at 4. 7. 30.));
   assert_that
     (Check.judge walking (two_maps { sure with rival = 31 }))
-    (match_unread (equal_to Few_clear_maps))
+    (unread Few_clear_maps)
 
 let test_a_wide_spread _ =
   assert_that
     (Check.judge walking (two_maps { sure with sd = spread 0.26 0.1 }))
-    (match_unread (equal_to Few_clear_maps));
+    (unread Few_clear_maps);
   assert_that
     (Check.judge walking (two_maps { sure with sd = spread 0.01 1.6 }))
-    (match_unread (equal_to Few_clear_maps))
+    (unread Few_clear_maps)
 
 let test_a_tiny_spread_does_not_vouch _ =
   let hit = { sure with sd = spread 1e-6 1e-6 } in
   assert_that
     (Check.judge walking [ read ~hit 4. 7. 30.; read ~hit 6. 7. 30. ])
-    (match_unread (equal_to Maps_disagree));
+    (unread Maps_disagree);
   assert_that
     (Check.judge walking [ read ~hit 6. 7. 30.; read ~hit 6. 7. 30. ])
-    (match_unexpected (at 6. 7. 30.))
+    (unexpected (at 6. 7. 30.))
 
 let test_not_where_the_walk_expects _ =
   let from due = Check.judge (Walking due) [ read 4. 7. 30.; read 4. 7. 30. ] in
-  assert_that (from (pose 4.69 7. 30.)) (match_believed (at 4. 7. 30.));
-  assert_that (from (pose 4.71 7. 30.)) (match_unexpected (at 4. 7. 30.));
-  assert_that (from (pose 4. 7. 35.9)) (match_believed (at 4. 7. 30.));
-  assert_that (from (pose 4. 7. 36.1)) (match_unexpected (at 4. 7. 30.))
+  assert_that (from (pose 4.69 7. 30.)) (believed (at 4. 7. 30.));
+  assert_that (from (pose 4.71 7. 30.)) (unexpected (at 4. 7. 30.));
+  assert_that (from (pose 4. 7. 35.9)) (believed (at 4. 7. 30.));
+  assert_that (from (pose 4. 7. 36.1)) (unexpected (at 4. 7. 30.))
 
 let test_lost_takes_two_readings _ =
   let readings = [ read 4. 7. 30.; read 4. 7. 30. ] in
-  assert_that
-    (Check.judge (Lost None) readings)
-    (match_unconfirmed (at 4. 7. 30.));
+  assert_that (Check.judge (Lost None) readings) (unconfirmed (at 4. 7. 30.));
   assert_that
     (Check.judge (Lost (Some (pose 4.3 7. 32.))) readings)
-    (match_believed (at 4. 7. 30.));
+    (believed (at 4. 7. 30.));
   assert_that
     (Check.judge (Lost (Some (pose 6. 7. 30.))) readings)
-    (match_unconfirmed (at 4. 7. 30.))
+    (unconfirmed (at 4. 7. 30.))
 
 let test_headings_across_the_half_turn _ =
   assert_that
     (Check.judge
        (Walking (pose 0. 0. (-178.)))
        [ read 0. 0. 179.; read 0. 0. (-177.) ])
-    (match_believed (at 0. 0. (-179.)))
+    (believed (at 0. 0. (-179.)))
 
 let () =
   run_test_tt_main
