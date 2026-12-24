@@ -16,6 +16,7 @@ let chain =
   List.map plan
     [
       "01-celadon-setup";
+      "01b-coins-and-abra";
       "02-trade-farfetchd";
       "03-trade-mr-mime";
       "04-grind-farfetchd";
@@ -137,7 +138,7 @@ let cut_row read =
   let before =
     Some
       (Pokemon_engine.Postconditions.stated
-         (plan "01-celadon-setup").postconditions)
+         (plan "01b-coins-and-abra").postconditions)
   in
   Preflight.compare (needs "02-trade-farfetchd" before) read
   |> List.filter_map (fun (r : Preflight.row) ->
@@ -175,25 +176,25 @@ let preflight_cases =
           })
       "a member knows fly (fly): pidgey knows fly: ok | the thunder badge \
        (fly): 8 badges (boulder, cascade, thunder, rainbow, soul, marsh, \
-       volcano, earth), no star: ok | money at least ¥4100 (mart, buy_coins): \
-       ¥25014: ok | at the start, anywhere outdoors where Fly works: not read: \
-       the first Fly checks it: ok => go";
+       volcano, earth), no star: ok | money at least ¥100 (mart): ¥25014: ok | \
+       at the start, anywhere outdoors where Fly works: not read: the first \
+       Fly checks it: ok => go";
     case
       "preflight 01-celadon-setup: no Fly user, no Thunder Badge and too \
        little money stop"
       (fun () ->
         preflight "01-celadon-setup" None
           {
-            observed = observed ~party:[ "blastoise" ] ~money:4000 ();
+            observed = observed ~party:[ "blastoise" ] ~money:50 ();
             place = same;
             card = badges 2;
             members = members [ "blastoise" ];
           })
       "a member knows fly (fly): no member knows fly: MISMATCH | the thunder \
        badge (fly): 2 badges (boulder, cascade), no star; missing thunder: \
-       MISMATCH | money at least ¥4100 (mart, buy_coins): ¥4000: MISMATCH | at \
-       the start, anywhere outdoors where Fly works: not read: the first Fly \
-       checks it: ok => stop";
+       MISMATCH | money at least ¥100 (mart): ¥50: MISMATCH | at the start, \
+       anywhere outdoors where Fly works: not read: the first Fly checks it: \
+       ok => stop";
     case
       "preflight 02-trade-farfetchd: no kept frame: the place is not read, \
        which stops"
@@ -466,12 +467,12 @@ let room_cases =
           (Party_room.free_needed (chain_need [ catch_plan; catch_plan ])))
       "with deposit=0; two catches=1";
     case
-      "room: the chain brings Abra (01-celadon-setup) and Spearow \
+      "room: the chain brings Abra (01b-coins-and-abra) and Spearow \
        (02-trade-farfetchd)"
       (fun () ->
         String.concat ", " (List.map (fun (s, id) -> s ^ " " ^ id) need.joins)
         ^ Printf.sprintf "; %d free" (Party_room.free_needed need))
-      "abra 01-celadon-setup, spearow 02-trade-farfetchd; 2 free";
+      "abra 01b-coins-and-abra, spearow 02-trade-farfetchd; 2 free";
     case "room: the members the plans use or promise"
       (fun () -> String.concat ", " need.used)
       "blastoise";
@@ -516,15 +517,15 @@ let room_row_cases =
   [
     case "preflight room: console B's full party: stop, moves not read here"
       (fun () -> room_row names)
-      "2 free party slots (abra 01-celadon-setup, spearow 02-trade-farfetchd): \
-       0 free; 2 to deposit, 0 may go; kept: blastoise: the plans use it; \
-       eevee: its moves did not read; pidgey: its moves did not read; oddish: \
-       its moves did not read; lapras: its moves did not read; magikarp: its \
-       moves did not read: MISMATCH";
+      "2 free party slots (abra 01b-coins-and-abra, spearow \
+       02-trade-farfetchd): 0 free; 2 to deposit, 0 may go; kept: blastoise: \
+       the plans use it; eevee: its moves did not read; pidgey: its moves did \
+       not read; oddish: its moves did not read; lapras: its moves did not \
+       read; magikarp: its moves did not read: MISMATCH";
     case "preflight room: four members: ok"
       (fun () -> room_row (List.filteri (fun i _ -> i < 4) names))
-      "2 free party slots (abra 01-celadon-setup, spearow 02-trade-farfetchd): \
-       2 free: ok";
+      "2 free party slots (abra 01b-coins-and-abra, spearow \
+       02-trade-farfetchd): 2 free: ok";
   ]
 
 (* A plan that stores a member at a PC, by these args. *)

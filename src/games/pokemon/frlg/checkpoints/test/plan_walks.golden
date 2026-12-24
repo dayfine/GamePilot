@@ -1498,8 +1498,10 @@ deoxys.outside: ok, on VermilionCity (15, 7) south
 to_coin_case_man: ok, on CeladonCity_Restaurant (2, 2) west
 to_4f_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
 to_4f_clerk.walk: ok, on CeladonCity_DepartmentStore_4F (3, 11) south
-to_coins_clerk: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
-to_coins_clerk.walk: ok, on CeladonCity_GameCorner (6, 4) north
+exit_dept_store: ok, on CeladonCity_DepartmentStore_4F (6, 2) north
+exit_dept_store.walk: ok, on CeladonCity (11, 15) south
+== mail_glitch/plans/01b-coins-and-abra.plan.json
+to_coins_clerk: ok, on CeladonCity_GameCorner (6, 4) north
 to_prize_clerk: ok, on CeladonCity_GameCorner_PrizeRoom (4, 4) north
 exit_prize_room: ok, on CeladonCity (39, 21) south
 == mail_glitch/plans/02-trade-farfetchd.plan.json
@@ -1684,4 +1686,4 @@ out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_it
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1412 route events: 1255 ok, 30 failed, 127 not walked
+== 1413 route events: 1256 ok, 30 failed, 127 not walked

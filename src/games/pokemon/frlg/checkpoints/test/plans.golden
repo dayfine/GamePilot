@@ -4466,7 +4466,7 @@ postconditions:
 none
 no repeat
 == mail_glitch/plans/01-celadon-setup.plan.json
-frlg 01-celadon-setup from anywhere outdoors: 6 game_action, 7 route, 1 talk, 1 scene
+frlg 01-celadon-setup from anywhere outdoors: 4 game_action, 5 route, 1 talk, 1 scene
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
 to_coin_case_man: [run] route to CeladonCity_Restaurant (2, 2) west
 talk_coin_case_man: talk skip_if bag_has_item:coin-case:1
@@ -4475,9 +4475,17 @@ to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
 to_4f_clerk.lift: [lift_floor] game_action {"from":"1F","to":"4F"} => CeladonCity_DepartmentStore_4F (6, 2) south
 to_4f_clerk.walk: [run] route to CeladonCity_DepartmentStore_4F (3, 11) south
 buy_retro_mail: [mart] game_action {"map":"CeladonCity_DepartmentStore_4F","items":[{"item":"retro-mail","quantity":2}]}
-to_coins_clerk: [run] route to CeladonCity_DepartmentStore_4F (6, 2) north
-to_coins_clerk.lift: [lift_floor] game_action {"from":"4F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
-to_coins_clerk.walk: [run] route to CeladonCity_GameCorner (6, 4) north
+exit_dept_store: [run] route to CeladonCity_DepartmentStore_4F (6, 2) north
+exit_dept_store.lift: [lift_floor] game_action {"from":"4F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
+exit_dept_store.walk: [run] route to CeladonCity (11, 15) south
+retries 0
+postconditions:
+party includes blastoise
+money spent 100
+no repeat
+== mail_glitch/plans/01b-coins-and-abra.plan.json
+frlg 01b-coins-and-abra from CeladonCity (11, 15) south: 3 route, 2 game_action
+to_coins_clerk: [run] route to CeladonCity_GameCorner (6, 4) north
 buy_200_coins: [buy_coins] game_action {"coins":200} skip_if coins_at_least:200
 to_prize_clerk: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 redeem_abra: [redeem_prize_mon] game_action {"slot":0} skip_if party_has_species:abra,party_has_species:mr-mime
@@ -4486,7 +4494,7 @@ retries 0
 postconditions:
 party includes blastoise, abra
 coins at least 20
-money spent 4100
+money spent 4000
 no repeat
 == mail_glitch/plans/02-trade-farfetchd.plan.json
 frlg 02-trade-farfetchd from CeladonCity (39, 21) south: 8 route, 6 game_action, 1 scene

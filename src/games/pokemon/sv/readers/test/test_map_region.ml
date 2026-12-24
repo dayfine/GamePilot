@@ -51,8 +51,9 @@ let expected : (string * region option) list =
     ("short-north-menu", None);
     ("short-west-menu", None);
     ("tera-raid-small", None);
-    (* Zoomed-out white menu/map reads as Kitakami's Crystal Pool. *)
-    ("zoomed-out-menu-small", Some Kitakami);
+    (* White at both patches, as Kitakami's Crystal Pool, but a place's menu is
+       open: the exit button is grey, so no map shows. *)
+    ("zoomed-out-menu-small", None);
   ]
 
 let load_scenes () =
@@ -85,15 +86,35 @@ let shifted_case (path, probes) =
   let name = frame_name path in
   path >:: fun _ ->
   let got = read probes in
-  if name = "map-tutorial-page-1" then
-    (* Cream tutorial card can shift into Kitakami's Crystal Pool white. *)
+  let none_or region =
     assert_bool
-      (Printf.sprintf "expected None or Some Kitakami, got %s" (show_read got))
-      (got = None || got = Some Kitakami)
-  else
-    assert_that
-      (List.assoc_opt name expected)
-      (is_some_and (equal_to ~printer:show_read got))
+      (Printf.sprintf "expected None or Some %s, got %s" (show_region region)
+         (show_read got))
+      (got = None || got = Some region)
+  in
+  match name with
+  (* Cream tutorial card can shift into Kitakami's Crystal Pool white. *)
+  | "map-tutorial-page-1" -> none_or Kitakami
+  (* Saved 640 px wide, so its exit button matches only at some shifts. *)
+  | "at-sea-small" -> none_or Blueberry
+  | _ ->
+      assert_that
+        (List.assoc_opt name expected)
+        (is_some_and (equal_to ~printer:show_read got))
+
+(* The same patches with no exit button on the screen are no map. *)
+let no_region_off_the_map _ =
+  let anchors = [ "paldea-anchor"; "kitakami-anchor"; "blueberry-open" ] in
+  let after_r =
+    List.filter (fun (path, _) -> List.mem (frame_name path) anchors) shifted
+  in
+  assert_that (List.length after_r) (equal_to ~printer:string_of_int 27);
+  List.iter
+    (fun (_, probes) ->
+      assert_that
+        (read (List.remove_assoc "sv.map_exit" probes))
+        (equal_to ~printer:show_read None))
+    after_r
 
 let () =
   run_test_tt_main
@@ -101,5 +122,6 @@ let () =
     >::: [
            "map_app theme expectations" >:: map_app_theme;
            "every frame shifted 9 ways" >:: every_frame_shifted;
+           "no region without the map's exit button" >:: no_region_off_the_map;
          ]
          @ List.map shifted_case shifted)

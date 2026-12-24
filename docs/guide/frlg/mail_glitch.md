@@ -37,8 +37,8 @@ You need:
   first; it stops before the first battle if there is none.
 - **Members that know Fly and Cut.** Pass the Fly user's party slot as `--options fly_slot=N`: each
   Fly checks that member's menu lists FLY and stops at once if not.
-- **Two free party slots**: Abra (a Game Corner prize) joins in 01-celadon-setup and Spearow (caught on Route
-  16) in 02-trade-farfetchd. On the Switch, `--make-room MAP` can deposit members for you (see below).
+- **Two free party slots**: one for Abra, a Game Corner prize, and one for Spearow, caught on
+  Route 16. On the Switch, `--make-room MAP` can deposit members for you (see below).
 - **Ten Poké Balls** for Spearow, or ten of another kind named with `--options ball=great-ball`.
 - **Enough money** for every purchase on the way.
 - **Where to stand**: outdoors, somewhere you can Fly from. The first thing 01-celadon-setup does is Fly to
@@ -47,7 +47,7 @@ You need:
 What the plans need, as the pre-flight checks it (generated from the plans):
 
 <!-- generated:needs 01-celadon-setup..08-activate-and-verify -->
-- 2 free party slots (joining: abra in 01-celadon-setup, spearow in 02-trade-farfetchd)
+- 2 free party slots (joining: abra in 01b-coins-and-abra, spearow in 02-trade-farfetchd)
 - blastoise in the party (grind)
 - a member knows fly (fly)
 - a member knows cut (cut_tree)
@@ -107,7 +107,7 @@ only Great Balls, adds these options to each command:
 **On mGBA** the run starts from a save state, not from the game's save: save one in mGBA (File >
 Save State File) with the player standing where Fly works, as `01-celadon-setup.start.ss` in your
 `GAMEPILOT_STATES` folder. Each checkpoint then runs three times from its start state, needs two
-passes, and its last passing end becomes the next checkpoint's start state (`02-trade-farfetchd.start.ss`, ...).
+passes, and its last passing end becomes the next checkpoint's start state, saved beside the first.
 
 **On the Switch** the run starts from the game's last save. Load your save in the game and stand
 where Fly works, then save in the game. Each checkpoint runs once; when it passes, the program saves
@@ -123,7 +123,8 @@ steps and its log, and stop it.
 <!-- generated:checkpoints 01-celadon-setup..08-activate-and-verify -->
 | Checkpoint | What its plan does |
 |---|---|
-| 01-celadon-setup | Celadon setup: Fly to Celadon, Coin Case, Retro Mail on Dept Store 4F, buy 200 coins, redeem Abra |
+| 01-celadon-setup | Celadon setup: Fly to Celadon, Coin Case, Retro Mail on Dept Store 4F |
+| 01b-coins-and-abra | Buy 200 coins at the Game Corner, redeem Abra in the Prize Room |
 | 02-trade-farfetchd | Catch Spearow on Route 16, collect Sitrus Berry on Route 6, trade for CH'DING in Vermilion |
 | 03-trade-mr-mime | Trade Abra for MIMIEN on Route 2, buy Revives in Lavender Mart, heal at Lavender Center |
 | 04-grind-farfetchd | Grinding, part 1: CH'DING Knock Off (skips when known), Escape Rope, Fly to Indigo Plateau and heal at its nurse |
@@ -132,13 +133,14 @@ steps and its log, and stop it.
 | 07-glitch-prep | Prepare Leppa and Retro Mail for Lea & Jed on Route 16 |
 | 08-activate-and-verify | Turn the Mail Glitch on against Lea & Jed on Route 16, read the glitched mail, duplicate one Antidote |
 
-<!-- plans: a9b63bf10770 -->
+<!-- plans: d689d3f11be3 -->
 <!-- /generated -->
 
 In plain words, beyond the table:
 
-1. **01-celadon-setup.** The Coin Case is in the restaurant. It buys two Retro Mail, and 200 coins
-   for an Abra.
+1. **Celadon, in two parts.** The Coin Case is in the restaurant. The program buys two Retro Mail
+   and saves outside the Dept. Store; then it buys 200 coins at the Game Corner and redeems an Abra
+   with them.
 2. **02-trade-farfetchd.** The Spearow comes from Route 16's grass, behind a Cut tree; the Sitrus
    Berry is hidden.
 3. **03-trade-mr-mime.** Lavender's Mart also sells the Escape Rope; the program heals there.
@@ -191,7 +193,8 @@ checkpoint before it promised:
 <!-- generated:preflight 01-celadon-setup..08-activate-and-verify -->
 | Resume from | The pre-flight checks |
 |---|---|
-| 01-celadon-setup | a member knows fly (fly); the thunder badge (fly); money at least ¥4100 (mart, buy_coins); at the start, anywhere outdoors where Fly works |
+| 01-celadon-setup | a member knows fly (fly); the thunder badge (fly); money at least ¥100 (mart); at the start, anywhere outdoors where Fly works |
+| 01b-coins-and-abra | party includes blastoise; money at least ¥4000 (buy_coins); at the start, CeladonCity |
 | 02-trade-farfetchd | party includes blastoise, abra; a member knows cut (cut_tree); a member knows fly (fly); the cascade badge (cut_tree); the thunder badge (fly); poke-ball at least x10 (capture); at the start, CeladonCity |
 | 03-trade-mr-mime | party includes blastoise, abra, farfetchd; abra in the party (ingame_trade); a member knows fly (fly); a member knows cut (cut_tree); the thunder badge (fly); the cascade badge (cut_tree); money at least ¥3550 (mart); at the start, VermilionCity |
 | 04-grind-farfetchd | party includes blastoise, mr-mime, farfetchd; farfetchd in the party (grind); blastoise in the party (grind); a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, LavenderTown_PokemonCenter_1F |

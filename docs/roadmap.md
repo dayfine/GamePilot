@@ -70,7 +70,8 @@ its start (under `GAMEPILOT_STATES`; the source saves are in `mail-glitch-test/`
 
 | Checkpoint | Content |
 |---|---|
-| 01-celadon-setup | Celadon: Coin Case, Retro Mail, 200 coins, Abra |
+| 01-celadon-setup | Celadon: Coin Case, Retro Mail |
+| 01b-coins-and-abra | Celadon: 200 coins, Abra |
 | 02-trade-farfetchd | Spearow on Route 16, Sitrus Berry on Route 6, trade for CH'DING |
 | 03-trade-mr-mime | Abra for MIMIEN on Route 2, Revives at Lavender |
 | 04-grind-farfetchd .. 06-grind-return | Level CH'DING to 21 (Knock Off) and MIMIEN to 33 (Recycle), the fork's mg-04: see below |
