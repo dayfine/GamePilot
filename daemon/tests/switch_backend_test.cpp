@@ -993,7 +993,8 @@ void check_one_clock() {
   const ClockCheck right = check_clocks(clock, clock, clock, 47986);
   CHECK(right.frame_fits && right.batch_end_fits);
 
-  const WrongClock behind(clock, -524, 1);
+  constexpr double kHourMs = 3600000;  // longer than any stall
+  const WrongClock behind(clock, -kHourMs, 1);
   const ClockCheck frames_behind = check_clocks(clock, behind, clock, 47987);
   CHECK(!frames_behind.frame_fits && frames_behind.batch_end_fits);
 
@@ -1002,7 +1003,6 @@ void check_one_clock() {
       check_clocks(clock, seconds, clock, 47988);
   CHECK(!frames_in_seconds.frame_fits && frames_in_seconds.batch_end_fits);
 
-  constexpr double kHourMs = 3600000;
   const WrongClock hour_ahead(clock, kHourMs, 1);
   const ClockCheck ends_ahead = check_clocks(clock, clock, hour_ahead, 47989);
   CHECK(ends_ahead.frame_fits && !ends_ahead.batch_end_fits);
@@ -1169,6 +1169,7 @@ void check_keepawake_set() {
   const double released_ms = clock.now_ms();
   call(program, R"({"jsonrpc":"2.0","id":2,"method":"lease.release"})");
   CHECK(comes_true([&] { return a_presses(console) >= 1; }));
+  sleep_ms(500);  // time for a second press that must not come
 
   const std::string off = call(
       holder,
@@ -1229,7 +1230,8 @@ void check_take_over() {
       hand,
       R"({"jsonrpc":"2.0","id":2,"method":"lease.acquire","params":{"owner":"hub-manual:me","ttl_ms":300000,"take_over":true}})");
   CHECK(taken.find(R"("owner":"hub-manual:me")") != std::string::npos);
-  CHECK(comes_true([&] { return !board_holds_a(console); }));
+  // What the board runs now: a release queued behind the hold does not count.
+  CHECK(comes_true([&] { return !console.board.pressed_at(clock.now_ms()); }));
 
   const std::string refused = call(
       pad,
