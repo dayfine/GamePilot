@@ -689,7 +689,11 @@
   gamepilot.json_field
   gamepilot.frlg_text
   gamepilot.frlg_rng
-  gamepilot.frlg_actions))
+  gamepilot.frlg_readers
+  gamepilot.pokemon_catch
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
  (name test_trainer_ids)

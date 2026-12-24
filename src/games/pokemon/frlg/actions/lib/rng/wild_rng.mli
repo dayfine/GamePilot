@@ -6,6 +6,21 @@
     differs: no audio probe, so a visual check or a catch first replaces the
     shiny sound. The catch goes to the party, so a full party fails at once. *)
 
+(** What a caught Pokémon's summary shows. *)
+type summary_reading =
+  | Star of string
+      (** The shiny star, on this species: another than the target's when the
+          RNG landed on another slot of the table. *)
+  | No_star of string option
+      (** No star, on this species; [None] when its name did not read, or was
+          not looked for. *)
+
+type miss_catch = {
+  reading : summary_reading;  (** Its summary's. *)
+  battle : Pokemon_catch.Catch_runner.summary;  (** Its battle's counts. *)
+}
+(** The calibration catch of a visual miss, now in the party. *)
+
 type policy_catch_steps = {
   find_encounter : unit -> bool;
       (** Hard reset, blind presses, and wait for the wild battle screen. *)
@@ -13,10 +28,11 @@ type policy_catch_steps = {
       (** Optional visual battle-intro shiny detector run before turn 1. When
           [Some f] returns [Not_shiny], [catch_battle] is skipped and [on_miss]
           runs instead. *)
-  on_miss : party:int -> unit;
+  on_miss : party:int -> miss_catch option;
       (** Hook invoked on a visual [Not_shiny] miss with the current [party]
           count (for example, fast throw-only catch + Summary miss calibration
-          without saving). *)
+          without saving): the catch it made, back in the overworld; [None] when
+          it made none. *)
   leave_shiny : unit -> string option;
       (** Asked when the intro may be shiny: [Some species] when the foe reads
           as a species this hunt does not keep, so it is not caught and the next
@@ -42,10 +58,12 @@ type game_steps = {
   policy_catch : policy_catch_steps option;
       (** Optional visual shiny check and {!Pokemon_catch.Catch_runner} path.
           When [Some _], replaces [catch]. *)
-  shiny_at : int -> string option;
-      (** The species of the party member in this slot when its summary shows
-          the star (another species than the target's when the RNG landed on
-          another slot of the table); [None] without the star. *)
+  summary_at : int -> summary_reading;
+      (** The summary of the party member in this slot. *)
+  keep_plain : bool;
+      (** A catch without the star ends the action too ([Plain_kept] or
+          [Star_in_doubt]) when its summary names the target's species, and so
+          does a missed intro's catch of any species with the star. *)
   log : string -> unit;  (** Writes a line to the run log. *)
   show_counters : Wire.Watch.counter list -> unit;
       (** Publishes live [watch.counters] updates to the watch page. *)
@@ -55,6 +73,12 @@ type game_steps = {
 (** How the action ended. *)
 type end_ =
   | Shiny  (** Caught, and its summary shows the star. *)
+  | Plain_kept
+      (** Caught without the star, of the target's species, and kept in the
+          party ([keep_plain]): a success that is not a shiny. *)
+  | Star_in_doubt
+      (** As [Plain_kept], but the battle intro had read as shiny: kept, for a
+          person to look at its summary. *)
   | Not_shiny  (** Caught, but no star: the RNG missed its target. *)
   | Not_shiny_intro
       (** Visual battle-intro detector classified the encounter as non-shiny;
@@ -78,7 +102,7 @@ type result = {
   end_ : end_;  (** Terminal outcome of the action. *)
   capture : Capture.result option;
       (** [None] when the capture never ran or ended before catching. A [Shiny]
-          end names its last catch as the summary read it. *)
+          or kept end names its last catch as the summary read it. *)
 }
 (** The action's end and the capture's own result. *)
 
@@ -105,8 +129,9 @@ val caught_instead : Capture_plan.t -> result -> string option
     its summary read another; [None] otherwise. *)
 
 val failure_code : end_ -> string option
-(** [None] for [Shiny]; else ["wild_rng_<end>"], a capture's by its
-    {!Capture.end_name}, or {!Pokemon_engine.needs_takeover_code}. *)
+(** [None] for [Shiny], [Plain_kept] and [Star_in_doubt]; else
+    ["wild_rng_<end>"], a capture's by its {!Capture.end_name}, or
+    {!Pokemon_engine.needs_takeover_code}. *)
 
 val is_miss : end_ -> bool
 (** An end the next attempt resets for: not shiny, a lost shiny, or a foe that

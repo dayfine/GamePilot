@@ -48,7 +48,7 @@ val make_policy_catch :
   species:string ->
   find_encounter:(unit -> bool) ->
   visual_shiny_check:bool ->
-  on_miss:(party:int -> unit) ->
+  on_miss:(party:int -> Wild_rng.miss_catch option) ->
   ?leave_shiny:(unit -> string option) ->
   config:Battle_catch_steps.config ->
   adapt:(unit -> policy -> policy) ->
@@ -71,7 +71,7 @@ val policy_catch_for :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
   find_encounter:(unit -> bool) ->
-  ?on_miss:(party:int -> unit) ->
+  ?on_miss:(party:int -> Wild_rng.miss_catch option) ->
   ?leave_shiny:(unit -> string option) ->
   ?adapt:(unit -> policy -> policy) ->
   ?shiny_ball_row:int ->
@@ -129,6 +129,9 @@ type spec = {
   keeps_shiny : string -> bool;
       (** Whether a shiny of this species is caught; one that is not is left and
           its target set aside ({!Wild_rng.policy_catch_steps.leave_shiny}). *)
+  keep_plain : bool;
+      (** {!Wild_rng.game_steps.keep_plain}. A miss is then caught and its
+          Summary read and calibrated on on mGBA too. *)
   initial_boot_offset_ms : int;  (** Starting boot timing offset in ms. *)
   initial_ingame_offset : int;
       (** Starting in-game advance offset; on the Switch its odd parity is the
@@ -175,6 +178,15 @@ type run_catch =
   Pokemon_catch.Catch_runner.outcome
 (** How a calibration catch is played: the live battle's, or a test's. *)
 
+type read_summary =
+  log:(string -> unit) ->
+  species:string ->
+  slot:int ->
+  read_miss:bool ->
+  [ `Shiny of string | `Not_shiny of Rng_miss_calibration.summary_miss option ]
+(** How a catch's summary is read: {!Summary_shiny_check.check_caught}, or a
+    test's. *)
+
 val make :
   log:(string -> unit) ->
   ?show_counters:(Wire.Watch.counter list -> unit) ->
@@ -185,9 +197,12 @@ val make :
   ?on_exclude:(int * int -> unit) ->
   ?run_catch:run_catch ->
   ?read_foe:(unit -> string option) ->
+  ?finish_catch:(Capture.destination -> bool) ->
+  ?read_summary:read_summary ->
   spec ->
   Wild_rng.game_steps
 (** Live {!Wild_rng.game_steps} calibrated across misses from [calibrator]
     (default empty), avoiding [excluded]; [on_exclude] is told each target set
     aside. [shiny_ball_row] as {!policy_catch_for}'s; [read_foe] reads the foe's
-    name for [keeps_shiny]. *)
+    name for [keeps_shiny]; [finish_catch] ends a calibration catch's dialogs.
+*)

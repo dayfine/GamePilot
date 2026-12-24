@@ -86,6 +86,11 @@ type t = {
       (** 0-based row in the Poké Balls pocket thrown during fast non-shiny
           calibration catches (default [0]; e.g. [1] for Master Ball on row 1).
       *)
+  keep_plain : bool;
+      (** ["keep_plain"] (default [false]): a catch without the star that reads
+          as [species] ends the action too, kept to breed from
+          ({!Wild_rng.end_}'s [Plain_kept]). No reset follows, so Rare Candies
+          its calibration used stay used. *)
 }
 (** Decoded arguments for one ["wild_rng"] action. *)
 

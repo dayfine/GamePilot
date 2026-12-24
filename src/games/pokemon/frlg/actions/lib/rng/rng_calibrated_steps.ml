@@ -68,7 +68,7 @@ let ball_row_catch ~ball_row ((config : Battle_catch_steps.config), policy) =
     { policy with Pokemon_catch.Catch_state.ball_name } )
 
 let policy_catch_for ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter
-    ?(on_miss = fun ~party:_ -> ()) ?leave_shiny ?(adapt = fun () -> Fun.id)
+    ?(on_miss = fun ~party:_ -> None) ?leave_shiny ?(adapt = fun () -> Fun.id)
     ?shiny_ball_row ~catch_mode ~visual_shiny_check capture =
   let species = Capture_plan.target_name capture.Capture_plan.target in
   let mk ~visual_shiny_check (config, policy) =
@@ -111,6 +111,7 @@ type spec = {
   catch_mode : P.catch_mode;
   visual_shiny_check : bool;
   keeps_shiny : string -> bool;
+  keep_plain : bool;
   initial_boot_offset_ms : int;
   initial_ingame_offset : int;
   calibration_catch :
@@ -199,12 +200,23 @@ let keep_aim_moving ~log st (tgt : rng_target) est =
       (Printf.sprintf "%s: aim unchanged; next, a target other than %04X / %d."
          (st.label ()) tgt.seed tgt.advance))
 
-let calibrated_shiny_at ~log st slot =
+type read_summary =
+  log:(string -> unit) ->
+  species:string ->
+  slot:int ->
+  read_miss:bool ->
+  [ `Shiny of string | `Not_shiny of Rng_miss_calibration.summary_miss option ]
+
+(* A plain catch is kept by its species, so its summary is read on mGBA too. *)
+let reads_misses spec = spec.is_switch || spec.keep_plain
+
+let calibrated_summary_at ~log st ~(read_summary : read_summary) slot :
+    Wild_rng.summary_reading =
   let species = Capture_plan.target_name st.spec.capture.target in
-  let read_miss = st.spec.is_switch in
-  match Summary_shiny_check.check_caught ~log ~species ~slot ~read_miss with
-  | `Shiny caught -> Some caught
-  | `Not_shiny None -> None
+  let read_miss = reads_misses st.spec in
+  match read_summary ~log ~species ~slot ~read_miss with
+  | `Shiny caught -> Star caught
+  | `Not_shiny None -> No_star None
   | `Not_shiny (Some miss) ->
       let tgt = !(st.target) in
       ( st.spec.calibrate_miss ~label:(st.label ()) ~slot ~target:tgt
@@ -216,7 +228,7 @@ let calibrated_shiny_at ~log st slot =
         match est with
         | Some est -> apply_rolling_update ~log st tgt (next_cal, est)
         | None -> st.calibrator := next_cal );
-      None
+      No_star miss.species
 
 (* The Safari Zone's misses are caught with its turns too (the fork's
    auto_catch_safari for every encounter), by the table of the species on the
@@ -246,32 +258,38 @@ let catch_in_battle ~log config policy =
 
 (* A visual miss caught with row cal_ball_row's balls, its Summary read. A foe
    that got away (a Safari foe fled) leaves no sample, as an uncaught miss. *)
-let calibration_catch ~log st ~(run_catch : run_catch) ~foe_species ~shiny_at
-    ~party policy =
+let calibration_catch ~log st ~(run_catch : run_catch) ~finish_catch
+    ~foe_species ~summary_at ~party policy : Wild_rng.miss_catch option =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let config, policy =
     ball_row_catch ~ball_row:st.spec.cal_ball_row
       (miss_config ~foe_species st.spec.catch_mode, policy)
   in
   match run_catch ~log config policy with
-  | Pokemon_catch.Catch_runner.Caught _ ->
-      if Capture_steps.finish_catch ~log Party then
-        ignore (shiny_at (party + 1) : string option)
-      else log (st.label () ^ ": calibration catch did not return to overworld.")
+  | Pokemon_catch.Catch_runner.Caught battle ->
+      if finish_catch Capture.Party then
+        Some { reading = summary_at (party + 1); battle }
+      else (
+        log (st.label () ^ ": calibration catch did not return to overworld.");
+        None)
   | _ ->
       log (st.label () ^ ": calibration catch ended without catching.");
-      keep_aim_moving ~log st !(st.target) None
+      keep_aim_moving ~log st !(st.target) None;
+      None
 
 (* Uncaught: no sample, so time another target (the fork keeps its own). *)
-let fast_calibration_on_miss ~log st ~run_catch ~shiny_at ~party =
+let fast_calibration_on_miss ~log st ~run_catch ~finish_catch ~summary_at ~party
+    =
   let read = lazy (Capture_steps.read_foe_species ()) in
   let foe_species () = Lazy.force read in
   match st.spec.calibration_catch ~species:foe_species with
   | None ->
       log (st.label () ^ ": visual miss left uncaught: no sample.");
-      keep_aim_moving ~log st !(st.target) None
+      keep_aim_moving ~log st !(st.target) None;
+      None
   | Some policy ->
-      calibration_catch ~log st ~run_catch ~foe_species ~shiny_at ~party policy
+      calibration_catch ~log st ~run_catch ~finish_catch ~foe_species
+        ~summary_at ~party policy
 
 (* A shiny of a species the hunt does not keep is left uncaught, and its target
    set aside: the same aim would meet the same shiny again. *)
@@ -303,7 +321,9 @@ let initial_csf_offset ?saved spec =
 let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
     ?(calibrator = RC.empty) ?shiny_ball_row ?(excluded = [])
     ?(on_exclude = ignore) ?(run_catch = catch_in_battle)
-    ?(read_foe = Capture_steps.read_foe_species) (spec : spec) :
+    ?(read_foe = Capture_steps.read_foe_species)
+    ?(finish_catch = Capture_steps.finish_catch ~log)
+    ?(read_summary = Summary_shiny_check.check_caught) (spec : spec) :
     Wild_rng.game_steps =
   let attempt = ref 0 and total = max 1 spec.total_attempts in
   let st =
@@ -323,15 +343,15 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
     }
   in
   let prepare = prepare_target ~log st in
-  let shiny_at = calibrated_shiny_at ~log st in
+  let summary_at = calibrated_summary_at ~log st ~read_summary in
   let on_miss =
-    if spec.is_switch then fast_calibration_on_miss ~log st ~run_catch ~shiny_at
-    else fun ~party:_ -> ()
+    if reads_misses spec then
+      fast_calibration_on_miss ~log st ~run_catch ~finish_catch ~summary_at
+    else fun ~party:_ -> None
   in
   let find_encounter () =
-    match prepare () with
-    | Error _ -> false
-    | Ok tgt -> spec.find_encounter tgt.timings ()
+    Result.fold (prepare ()) ~error:(Fun.const false)
+      ~ok:(fun (t : rng_target) -> spec.find_encounter t.timings ())
   in
   {
     catch =
@@ -343,7 +363,8 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
         ~adapt:(fun () -> !(st.target).adapt_policy)
         ?shiny_ball_row ~catch_mode:spec.catch_mode
         ~visual_shiny_check:spec.visual_shiny_check spec.capture;
-    shiny_at;
+    summary_at;
+    keep_plain = spec.keep_plain;
     log;
     show_counters;
   }

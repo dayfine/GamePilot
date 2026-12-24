@@ -1,5 +1,8 @@
 let calibrate_park_miss ~log ~party (pc : Wild_rng.policy_catch_steps) =
-  match Menu_input.run (fun () -> pc.on_miss ~party) with
+  match
+    Menu_input.run (fun () ->
+        ignore (pc.on_miss ~party : Wild_rng.miss_catch option))
+  with
   | Ok () -> ()
   | Error cause ->
       log

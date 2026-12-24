@@ -51,7 +51,7 @@ let catch_steps ~log ~reset_mode =
   let policy = policy ~log in
   Rng_calibrated_steps.make_policy_catch ~log ~reset_mode ~species:"pond"
     ~find_encounter:Wild_rng_steps.battle_shows ~visual_shiny_check:true
-    ~on_miss:(fun ~party:_ -> ())
+    ~on_miss:(fun ~party:_ -> None)
     ~config:(Battle_catch_steps.config_for policy)
     ~adapt:(fun () -> Fun.id)
     ~policy ()

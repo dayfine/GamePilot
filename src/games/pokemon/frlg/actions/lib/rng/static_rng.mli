@@ -126,7 +126,7 @@ val find_encounter :
 val live_game_steps :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
-  ?on_miss:(party:int -> unit) ->
+  ?on_miss:(party:int -> Wild_rng.miss_catch option) ->
   timings:Frlg_rng.Rng_timings.t ->
   plan ->
   Wild_rng.game_steps
@@ -155,7 +155,8 @@ val run :
     confirmed on Summary. *)
 
 val failure_code : Wild_rng.end_ -> string option
-(** [None] for {!Wild_rng.Shiny}; a short machine code for every failure end. *)
+(** [None] for an end with the catch kept ({!Wild_rng.Shiny}, [Plain_kept],
+    [Star_in_doubt]); a short machine code for every failure end. *)
 
 val message : outcome -> string
 (** One-line human-readable summary of [outcome]. *)

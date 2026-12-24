@@ -113,10 +113,18 @@ let of_evolve_catch ~options (e : P.event) =
   | Ok steps -> Evolves_catch { evolves = steps <> [] }
   | Error why -> Changes_box (e.id ^ ": " ^ why)
 
+(* A wild_rng with "keep_plain" passes on a shiny or a plain catch, and the plan
+   does not say which. *)
+let may_be_plain args = Json_field.find "keep_plain" args = Some (`Bool true)
+
+let of_join (e : P.event) args action =
+  if action = "wild_rng" && may_be_plain args then
+    Changes_box (e.id ^ ": the catch may be plain, not shiny (keep_plain)")
+  else Joins { rng = List.mem action rng_catches }
+
 let of_named ~options (e : P.event) args = function
   | Some action when action = evolve_catch -> of_evolve_catch ~options e
-  | Some action when List.mem action joins ->
-      Joins { rng = List.mem action rng_catches }
+  | Some action when List.mem action joins -> of_join e args action
   | Some action when List.mem action R.names -> (
       match R.decode ~options Frlg_actions.Mart_plan.empty action args with
       | Ok request -> of_request e request
