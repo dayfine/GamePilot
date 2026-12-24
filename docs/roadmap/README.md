@@ -29,6 +29,9 @@ issue tracks the work, the page holds the plan. Slices S2-S4 are the ones in
 The [SV AutoStory port plan](sv-autostory-port.md) covers the base game, both DLC stories and
 Perrin’s Paradox catches. Its SV readers and actions also serve items E and F.
 
+The [Area Zero atlas](sv-area-zero-atlas.md) has that port's maps, events and plan coverage for
+checkpoints 20.01 to 20.13.
+
 Item I serves that port's Area Zero checkpoints first; its design is
 [SV-Wild-Pokemon-Avoidance.md](../design/sv/SV-Wild-Pokemon-Avoidance.md).
 
