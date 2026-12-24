@@ -124,7 +124,8 @@ val accuracy_goal : policy -> state -> int
 (** Effective Accuracy stage target (accounting for [foe_evasion]). *)
 
 val cure_of : status -> string option
-(** Status's dedicated cure item slug, or [None] for {!Healthy}. *)
+(** Status's dedicated cure item slug, or [None] for {!Healthy} and for
+    {!Poisoned_or_burned}, which no single status's cure is sure to heal. *)
 
 val status_name : status -> string
 (** Short display label for logs. *)

@@ -46,8 +46,6 @@ let answer_no_missing_question () =
       Menu_input.run (fun () ->
           Menu_input.answer_no ~code:"no_question" "the offer"))
 
-(* Bill on Cinnabar: he walks up for [walk_ms] with no box up, then says
-   [pages] pages before his question. *)
 (* Every B turns to another page: the failure, and the B presses before it. *)
 let answer_no_endless_pages () =
   let react screen (p : S.press) =
@@ -63,6 +61,8 @@ let answer_no_endless_pages () =
   in
   (result, List.length screen.S.presses)
 
+(* Bill on Cinnabar: he walks up for [walk_ms] with no box up, then says
+   [pages] pages before his question. *)
 let answer_no_after_walk ~walk_ms ~pages =
   let turned = ref 0 and answered = ref false in
   let react screen (p : S.press) =
