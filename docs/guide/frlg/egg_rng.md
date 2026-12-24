@@ -37,7 +37,8 @@ puts it back, `02-egg-held` and `03-egg-pickup` aim at its egg with that pair's 
 
 A parent kept elsewhere is named by its box and position (0 to 29, row by row):
 `--options parent=mr-mime --options parent_slot=1/3` takes the traded Mr. Mime from Box 1 and puts
-it back there, and the hatched shiny goes to the living-dex slot.
+it back there, and the hatched shiny goes to the living-dex slot. A plain Chansey or Kangaskhan is
+kept that way too: the living-dex slot is for the shiny.
 
 Hitmonlee is a parent too, for a Tyrogue. The Ditto pairs with every parent here,
 whatever its gender.
@@ -66,6 +67,8 @@ finds the hit but less surely.
 | Eevee | Eevee | low | |
 | Omanyte | Omastar | low | |
 | Tyrogue | Hitmonchan | low | |
+| Chansey | Chansey | low | a Safari Zone catch, plain or shiny; the slowest egg here, up to 10,496 steps |
+| Kangaskhan | Kangaskhan | low | a Safari Zone catch, plain or shiny |
 | Mr. Mime | Mr. Mime | medium | the in-game trade's: another trainer's ID |
 | Farfetch'd | Farfetch'd | medium | the in-game trade's |
 | Togepi | Togetic | low | a Togetic, from the Water Labyrinth's egg |
@@ -158,8 +161,8 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `parent` | azumarill \| blastoise \| bulbasaur \| charizard \| charmander \| charmeleon \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| ivysaur \| jigglypuff \| jynx \| kabuto \| kabutops \| lickitung \| magmar \| marill \| mr-mime \| omastar \| pikachu \| togetic \| venusaur \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot or the parent_slot named; the egg is its baby (default blastoise, a squirtle egg) |
-| `species` | squirtle \| bulbasaur \| charmander \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum \| magby \| azurill \| kabuto | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
+| `parent` | azumarill \| blastoise \| bulbasaur \| chansey \| charizard \| charmander \| charmeleon \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| ivysaur \| jigglypuff \| jynx \| kabuto \| kabutops \| kangaskhan \| lickitung \| magmar \| marill \| mr-mime \| omastar \| pikachu \| togetic \| venusaur \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot or the parent_slot named; the egg is its baby (default blastoise, a squirtle egg) |
+| `species` | squirtle \| bulbasaur \| charmander \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| chansey \| kangaskhan \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum \| magby \| azurill \| kabuto | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
 | `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg: party (the default: left after the parent, taken back with it), daycare (left there before: only the parent goes in and out) or back (at the Day Care, taken back to the party with the parent) |
 | `deposit_as` | wartortle \| ivysaur \| charmeleon \| electabuzz \| hitmonlee \| hitmonchan \| omastar \| kabutops \| magmar \| jynx | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
 | `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |

@@ -44,6 +44,8 @@ let all =
     own "eevee" "eevee" "";
     own "omanyte" "omastar" "";
     own "tyrogue" "hitmonchan" "";
+    own "chansey" "chansey" "";
+    own "kangaskhan" "kangaskhan" "";
     traded "mr-mime" "mr-mime" "20/15/17/23/22/24";
     traded "farfetchd" "farfetchd" "20/25/21/15/20/24";
     own "togepi" "togetic" "a Togetic, from the Water Labyrinth's egg";
