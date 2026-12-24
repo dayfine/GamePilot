@@ -103,6 +103,40 @@ let capture_action ~options action args acc plan =
   in
   of_capture ~explicit_balls ~mode action acc plan
 
+(* What the action needs of the party members it names: a Rare Candy or a stone
+   to use on one, else only that they are there. *)
+let on_members ~options ~where action args acc =
+  let map f r = Result.map f (Result.map_error (decode_error ~where) r) in
+  match action with
+  | "use_rare_candy" ->
+      map
+        (fun (u : A.Candy_plan.use) -> evolve "rare-candy" action acc u.member)
+        (A.Candy_plan.decode_use args)
+  | "candy_level" ->
+      map
+        (fun (g : A.Candy_plan.goal) ->
+          evolve ?into:g.species "rare-candy" action acc g.use.member)
+        (A.Candy_plan.decode_goal args)
+  | "use_evolution_stone" ->
+      map
+        (fun (u : A.Evolution_stone.use) ->
+          evolve ?into:u.expect_species u.stone action acc u.member)
+        (A.Evolution_stone.decode args)
+  | "evolve_tyrogue" ->
+      let into = A.Tyrogue_evolution.hitmontop in
+      map
+        (evolve ~into "rare-candy" action acc)
+        (A.Action_args.decode ~action (A.Action_args.member ?options:None) args)
+  | "evolve_member" ->
+      let item =
+        Option.value ~default:"rare-candy" (Run_options.find options "item")
+      in
+      Ok (use_item action acc item)
+  | _ ->
+      map
+        (List.fold_left (use_member action) acc)
+        (A.Action_args.decode ~action A.Action_args.named_species args)
+
 let game_action ~options stocks ~where action args acc =
   let map f r = Result.map f (Result.map_error (decode_error ~where) r) in
   match action with
@@ -122,29 +156,7 @@ let game_action ~options stocks ~where action args acc =
   | "duplicate_item" ->
       map (of_duplicate action acc)
         (A.Action_args.decode ~action (decode_duplicate ~options) args)
-  | "use_rare_candy" ->
-      map
-        (fun (u : A.Candy_plan.use) -> evolve "rare-candy" action acc u.member)
-        (A.Candy_plan.decode_use args)
-  | "candy_level" ->
-      map
-        (fun (g : A.Candy_plan.goal) ->
-          evolve ?into:g.species "rare-candy" action acc g.use.member)
-        (A.Candy_plan.decode_goal args)
-  | "use_evolution_stone" ->
-      map
-        (fun (u : A.Evolution_stone.use) ->
-          evolve ?into:u.expect_species u.stone action acc u.member)
-        (A.Evolution_stone.decode args)
-  | "evolve_member" ->
-      let item =
-        Option.value ~default:"rare-candy" (Run_options.find options "item")
-      in
-      Ok (use_item action acc item)
-  | _ ->
-      map
-        (List.fold_left (use_member action) acc)
-        (A.Action_args.decode ~action A.Action_args.named_species args)
+  | _ -> on_members ~options ~where action args acc
 
 (* Each step of --options evolve uses its item on what the step before made. *)
 let evolve_catch ~options ~where args acc =

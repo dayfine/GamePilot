@@ -1,0 +1,75 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-buy-vitamins",
+    "title": "From outdoors in Kanto: Protein and Iron from the Celadon Dept. Store's 5F",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "skip_if": ["on_map:CeladonCity"],
+        "declared_after": {
+          "place": "celadon_center_outside"
+        },
+        "args": {
+          "town": "CeladonCity"
+        },
+        "why": "Fly to Celadon City; not when already there."
+      },
+      {
+        "id": "to_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_dept_store_5f_vitamins_clerk"
+          }
+        },
+        "why": "Up the Dept. Store to the 5F vitamins clerk."
+      },
+      {
+        "id": "buy_vitamins",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "CeladonCity_DepartmentStore_5F",
+          "clerk": "vitamins",
+          "items": [
+            {
+              "item": "protein",
+              "quantity": 10
+            },
+            {
+              "item": "iron",
+              "quantity": 10
+            }
+          ]
+        },
+        "why": "9,800 each; --options protein=N and iron=N set the counts. No Tyrogue takes more than 10 of either."
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_dept_store_west_door_outside"
+          }
+        },
+        "why": "Back outdoors, where the pass saves."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "02-evolve-tyrogue says how many of which vitamin it needs when the bag is short, so run it first and buy only those. Ten of each, the default, is enough for any Tyrogue vitamins can help."
+  }
+}

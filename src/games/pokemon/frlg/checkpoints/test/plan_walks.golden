@@ -1683,7 +1683,15 @@ six_island.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
 face_route6_rare_candy: ok, on Route6 (19, 6) north
 to_save_spot: ok, on CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store: not walked: no start pose: duplicate_rare_candy (duplicate_item) declares no single-tile end
+== tyrogue_evolution/plans/01-buy-vitamins.plan.json
+to_clerk: ok, on CeladonCity_DepartmentStore_1F (6, 2) north
+to_clerk.walk: ok, on CeladonCity_DepartmentStore_5F (3, 6) west
+outside: ok, on CeladonCity_DepartmentStore_5F (6, 2) north
+outside.walk: ok, on CeladonCity (11, 15) south
+== tyrogue_evolution/plans/02-evolve-tyrogue.plan.json
+to_pc: ok, on CeladonCity_PokemonCenter_1F (11, 2) north
+outside: ok, on CeladonCity (48, 12) south
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1413 route events: 1256 ok, 30 failed, 127 not walked
+== 1419 route events: 1262 ok, 30 failed, 127 not walked

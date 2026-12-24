@@ -1,0 +1,86 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "02-evolve-tyrogue",
+    "title": "From outdoors in Kanto: a spare shiny Tyrogue made a Hitmontop at the Celadon Center, put in its living-dex slot",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "skip_if": ["on_map:CeladonCity"],
+        "declared_after": {
+          "place": "celadon_center_outside"
+        },
+        "args": {
+          "town": "CeladonCity"
+        },
+        "why": "Fly to Celadon City; not when already there."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_pc"
+          }
+        },
+        "why": "To the Center's PC."
+      },
+      {
+        "id": "withdraw_spare",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "skip_if": ["option:from=party"],
+        "args": {
+          "species": ["tyrogue"],
+          "spare_from_options": true
+        },
+        "why": "The spare from --options box and position, or the first Tyrogue outside its living-dex slot; --options from=party uses the party's."
+      },
+      {
+        "id": "evolve",
+        "kind": "game_action",
+        "action": "evolve_tyrogue",
+        "time_limit_s": 1500,
+        "args": {
+          "species": "tyrogue"
+        },
+        "why": "Rare Candies to Lv 19, a stat reading at each level, then the Protein or Iron that makes Attack equal Defense, and only then the candy to Lv 20."
+      },
+      {
+        "id": "deposit_hitmontop",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": ["hitmontop"],
+          "to": "living_dex"
+        },
+        "why": "The Hitmontop to its living-dex slot."
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_outside"
+          }
+        },
+        "why": "Back outdoors, where the pass saves."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs a free party slot and up to 15 Rare Candies. It stops before the evolution, with nothing saved, when a stat does not read, vitamins cannot make the stats equal, or the bag is short of them. The game saves only after the Hitmontop is stored."
+  }
+}

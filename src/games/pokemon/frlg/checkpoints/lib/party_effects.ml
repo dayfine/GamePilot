@@ -104,6 +104,8 @@ let of_named ~options action args =
   else if List.mem action option_slot_actions then
     [ From_slot (option_slot options) ]
   else if List.mem action battle_actions then [ Battles ]
+  else if action = "evolve_tyrogue" then
+    [ From_species A.Tyrogue_evolution.tyrogue ]
   else if action = A.Daycare_leave.name then
     match A.Daycare_leave.decode args with
     | Ok species -> List.map (fun s -> From_species s) species

@@ -23,15 +23,17 @@ val load : unit -> (stocks, string) result
 (** The table, found from the working directory and read once. *)
 
 val stock : stocks -> string -> stock_item list option
-(** A Mart's stock by its map's name. *)
+(** A Mart's stock by its map's name, then a space and the ["clerk"] for a map's
+    second clerk (["CeladonCity_DepartmentStore_5F vitamins"]). *)
 
 type line = Shop_order.line = { line_item : string; quantity : int }
 (** {!Shop_order.line}: one of the args' ["items"]. *)
 
 type t = { map : string; lines : line list; budget : int option }
-(** The args: ["map"] (a Mart of the table), ["items"] (each an ["item"] the
-    Mart sells and a ["quantity"], 1 to {!max_quantity}) and an optional
-    ["budget"]: the most money the trip may spend. *)
+(** The args: ["map"] and an optional ["clerk"] (a Mart of the table, {!stock}'s
+    name of it as [map]), ["items"] (each an ["item"] the Mart sells and a
+    ["quantity"], 1 to {!max_quantity}) and an optional ["budget"]: the most
+    money the trip may spend. *)
 
 val max_quantity : int
 (** 99. *)

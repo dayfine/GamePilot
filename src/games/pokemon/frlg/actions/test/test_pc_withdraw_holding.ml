@@ -66,6 +66,46 @@ let decoding =
         is_error );
   ]
 
+let number key value : Run_options.declared =
+  { key; value = Int_range (0, 29); presence = Optional; doc = value }
+
+let slots_of given =
+  let options =
+    Run_options.check
+      [ number "box" "a box"; number "position" "a place" ]
+      given
+  in
+  match
+    Action_requests.decode ~options:(Result.get_ok options) Mart_plan.empty
+      "pc_withdraw"
+      (obj {|{"species": ["tyrogue"], "spare_from_options": true}|})
+  with
+  | Ok (Pc_withdraw { slots; _ }) ->
+      Ok (List.map (fun (s : Living_dex_plan.slot) -> (s.box, s.pos)) slots)
+  | Ok other -> Error (Action_requests.to_string other)
+  | Error c -> Error c.detail
+
+let slots_equal = equal_to ~printer:[%show: (int * int) list]
+
+let spares =
+  [
+    ( "a spare's box and position, from 0" >:: fun _ ->
+      assert_that
+        (slots_of [ ("box", "4"); ("position", "7") ])
+        (is_ok_and_holds (slots_equal [ (4, 7) ])) );
+    ( "neither given: the boxes are walked" >:: fun _ ->
+      assert_that (slots_of []) (is_ok_and_holds (slots_equal [])) );
+    ( "Tyrogue's living-dex slot is refused" >:: fun _ ->
+      assert_that
+        (slots_of [ ("box", "6"); ("position", "18") ])
+        (is_error_and_holds
+           (equal_to ~printer:Fun.id
+              "pc_withdraw: Box 6 position 18 is tyrogue's living-dex slot: \
+               name a spare's.")) );
+    ( "a box alone is refused" >:: fun _ ->
+      assert_that (slots_of [ ("box", "4") ]) is_error );
+  ]
+
 let look ?species ?panel_empty ?holds_item screen : P.look =
   {
     view = { screen; cursor = None };
@@ -130,4 +170,5 @@ let walking =
         (presses_equal [ Wait ]) );
   ]
 
-let () = run_test_tt_main ("pc withdraw holding" >::: decoding @ walking)
+let () =
+  run_test_tt_main ("pc withdraw holding" >::: decoding @ spares @ walking)

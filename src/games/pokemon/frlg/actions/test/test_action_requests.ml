@@ -247,6 +247,13 @@ let supplies_options pairs =
         presence = Default "5";
         doc = "";
       };
+      {
+        key = "protein";
+        value = Int_range (0, 10);
+        presence = Optional;
+        doc = "";
+      };
+      { key = "iron"; value = Int_range (0, 10); presence = Optional; doc = "" };
     ]
   in
   Result.get_ok (Run_options.check decl pairs)
@@ -260,6 +267,13 @@ let mart =
     case "mg-03's Lavender buys, no budget"
       (buys "LavenderTown_Mart" [ ("revive", 2); ("escape-rope", 1) ] None)
       "2 revive (row 2, $3000); 1 escape-rope (row 7, $550)";
+    case "a map's second clerk by name, options setting the vitamins"
+      (buys
+         ~options:(supplies_options [ ("protein", "4"); ("iron", "2") ])
+         "CeladonCity_DepartmentStore_5F vitamins"
+         [ ("protein", 10); ("iron", 10) ]
+         None)
+      "4 protein (row 1, $39200); 2 iron (row 2, $19600)";
     case "a budget cuts the first line and drops the second"
       (buys "LavenderTown_Mart"
          [ ("revive", 2); ("escape-rope", 1) ]

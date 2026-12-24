@@ -45,9 +45,8 @@ let holding_no_mail = "holding_no_mail"
 let ( let* ) = J.( let* )
 let ( let+ ) = J.( let+ )
 
-(* Fields are read in the order the decoder that raised read them (a record's
-   or a tuple's last first), so args with two bad fields report the same
-   one. *)
+(* Fields are read last first, as a raising record or tuple decoder read them,
+   so args with two bad fields report the same one. *)
 
 let identity ~where args =
   let* species = J.string_opt ~where "species" args in
@@ -197,7 +196,8 @@ let readers ~options stocks =
     ( "verify_mail_glitch",
       into (fun m -> Verify_mail_glitch m) (Action_args.member ~options) );
     ("pc_deposit", pc_deposit ~options);
-    ("pc_withdraw", into (fun p -> Pc_withdraw p) Pc_withdraw_args.of_args);
+    ( "pc_withdraw",
+      into (fun p -> Pc_withdraw p) (Pc_withdraw_args.of_args ~options) );
     ("pick_up_item", into (fun i -> Pick_up_item i) item);
     ("read_caught", read_caught);
     ("register_item", into (fun i -> Register_item i) item);

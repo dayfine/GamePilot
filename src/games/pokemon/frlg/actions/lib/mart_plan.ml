@@ -17,9 +17,15 @@ let stock_item ~where obj =
   let+ item = J.string ~where "item" obj in
   { item; price }
 
+(* A Mart's name in the table: its map, and the clerk where a map has two. *)
+let mart_name ~where obj =
+  let* clerk = J.string_opt ~where "clerk" obj in
+  let+ map = J.string ~where "map" obj in
+  Option.fold ~none:map ~some:(fun c -> map ^ " " ^ c) clerk
+
 let mart ~where obj =
   let* stock = J.records ~where "stock" obj stock_item in
-  let+ map = J.string ~where "map" obj in
+  let+ map = mart_name ~where obj in
   (map, stock)
 
 let parse json =
@@ -76,7 +82,7 @@ let budget ~where args =
   | Some _ -> J.error "%sbudget is not an int." where
 
 let of_args stocks ~where args =
-  let* map = J.string ~where "map" args in
+  let* map = mart_name ~where args in
   let* stock =
     match stock stocks map with
     | Some s -> Ok s
