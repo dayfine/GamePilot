@@ -548,6 +548,19 @@
   (pps ppx_deriving.show)))
 
 (test
+ (name test_tap_walk)
+ (modules test_tap_walk)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures))
+
+(test
  (name test_start_walk)
  (modules test_start_walk)
  (libraries
