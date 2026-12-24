@@ -894,13 +894,14 @@ postconditions:
 none
 no repeat
 == autostory/plans/11.01a-walk-to-snorlax.plan.json
-frlg 11.01a-walk-to-snorlax from LavenderTown_VolunteerPokemonHouse (3, 4) north: 3 route, 1 branch, 2 game_action
+frlg 11.01a-walk-to-snorlax from LavenderTown_VolunteerPokemonHouse (3, 4) north: 3 route, 1 branch, 3 game_action
 out_of_fuji_house: [run] route to LavenderTown (10, 12) south
 balls_for_snorlax: branch when option:snorlax_rng=true { then: [clerk_for_balls: [walk] route to LavenderTown_Mart (4, 3) west; sell_nuggets_for_balls: [mart_sell] game_action {"item":"nugget","quantity":3}; buy_great_balls: [mart] game_action {"map":"LavenderTown_Mart","items":[{"item":"great-ball","quantity":30}]}; out_of_lavender_mart: [walk] route to LavenderTown (10, 12) south]; else: [] }
 fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
 ride_bike: [ride_bike] game_action {}
 east_of_snorlax_wall: [bike] route to Route16 (33, 14) west
 east_of_snorlax: [bike] route to Route16 (32, 13) west
+snorlax_faced: [talk_check] game_action {"expect":["Want to use the POKé FLUTE?"]}
 retries 0
 postconditions:
 position Route16 (32, 13) west

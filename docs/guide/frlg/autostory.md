@@ -42,8 +42,17 @@ the same as before.
 
 By default the story wakes Route 16's Snorlax and runs from it. With `--options snorlax_rng=true` it
 sells 3 Nuggets, buys 30 Great Balls in Lavender Town, saves in front of the Snorlax and times the
-Poke Flute for a shiny one ([Static RNG](static_rng.md)). A Venusaur in slot 1 weakens it first;
-the other starters only throw balls. The party needs a free slot. A miss resets to that save.
+Poke Flute for a shiny one ([Static RNG](static_rng.md)). A miss resets to that save. No shiny has
+been caught this way yet: the Snorlax can heal with Rest, use Yawn and beat a weak team.
+
+Before you turn it on:
+
+- Leave a party slot free, and have 3 Nuggets and at least $3,000.
+- With Bulbasaur as the starter, Venusaur must be in slot 1, at Lv 42 or lower, with Tackle, Razor
+  Leaf, Leech Seed and Vine Whip in that order. It weakens the Snorlax first; the other starters
+  only throw balls.
+- With `use_mail_glitch=false`, the sale leaves $10,000 less for the League, which may then skip its
+  Full Restores.
 
 <!-- generated:needs -->
 - no existing save (starts a new game from the title screen)
@@ -197,7 +206,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 228339319190 -->
+<!-- plans: 96f2fe5afb66 -->
 <!-- /generated -->
 
 ## When it stops

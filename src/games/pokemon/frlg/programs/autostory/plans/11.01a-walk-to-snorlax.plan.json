@@ -70,7 +70,7 @@
               "item": "nugget",
               "quantity": 3
             },
-            "why": "+$15000 of 05.04's Nuggets: 7 are left after 10.01, and 20.01 sells up to 2 more"
+            "why": "+$15000, leaving 4 of the 7 Nuggets held after 10.01. On the Mail Glitch route 11.04 sells $15000 less but still covers its $80000 of coins; with use_mail_glitch=false the League's shopping in 20.01 has $10000 less, and a short purse skips its Full Restores"
           },
           {
             "id": "buy_great_balls",
@@ -157,6 +157,15 @@
           }
         },
         "why": "a tile north and a tile west from the wall, to face the Snorlax (31, 13), which with those walls closes the way west"
+      },
+      {
+        "id": "snorlax_faced",
+        "kind": "game_action",
+        "action": "talk_check",
+        "args": {
+          "expect": ["Want to use the POK\u00e9 FLUTE?"]
+        },
+        "why": "the end check: a walk that lost its place finds no Snorlax here and fails as not_said, before the save. The talk settle closes the question with B, which is NO, so the Snorlax sleeps on (Route16_EventScript_DontUsePokeFlute)"
       }
     ]
   }
