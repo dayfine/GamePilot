@@ -1,6 +1,6 @@
 (** Probe specs, the probes a client subscribes, and the
-    [probe.upload_template], [subscribe] and [unsubscribe] results. What the
-    probes measure is {!Probe_result}. *)
+    [probe.upload_template], [probe.upload_point_map], [subscribe] and
+    [unsubscribe] results. What the probes measure is {!Probe_result}. *)
 
 type json = Yojson.Safe.t
 (** A decoded JSON value: a probe spec or a call's result. *)

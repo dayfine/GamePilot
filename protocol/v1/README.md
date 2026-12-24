@@ -131,10 +131,11 @@ size) every v1.1 message means the same in v1.2.
 ## Transport
 
 - TCP on `127.0.0.1`, default port 47900 (`--port`). Up to 16 clients at a time; one more gets an
-  error (-32600) and is closed. Each connection has its own probes, templates and frames, and every
-  method is served to every connection except input, which needs the input lease (below).
-  When a client disconnects, the daemon drops its probes and templates, and its queued commands
-  when it held the lease.
+  error (-32600) and is closed. Each connection has its own probes, templates, point maps and
+  frames, and every method is served to every connection except input, which needs the input lease
+  (below).
+  When a client disconnects, the daemon drops its probes, templates and point maps, and its
+  queued commands when it held the lease.
 - One JSON object per line, LF-terminated, UTF-8, no embedded newlines.
 - Requests have an `id`; the daemon answers each with exactly one `result` or `error`.
   Notifications (`frame`, `gap`, `batch_done`, `stop`; `watch.plan`, `watch.log` and `watch.run` from
@@ -241,8 +242,8 @@ size) every v1.1 message means the same in v1.2.
 ## Input lease
 
 `submit`, `cancel`, `backend.load_state` and `backend.reset` need the input lease; everything else (status,
-subscribe and frames, templates, saves) needs none, so any number of clients watch while one
-drives (`daemon/src/input_lease.h`).
+subscribe and frames, templates, point maps, saves) needs none, so any number of clients
+watch while one drives (`daemon/src/input_lease.h`).
 
 - A connection takes the free lease with `lease.acquire` (`35`, `36`) or implicitly with its first
   input, owned then by its `hello` name with the default ttl. Every input and every

@@ -178,8 +178,8 @@ module Keyframe_match = Keyframe_match
 (** [core.keyframe_match@1]'s params and per-reference fits. *)
 
 module Base64 = Base64
-(** The base64 that [core.gray_pixels@1]'s pixels and uploaded templates travel
-    in, for files that keep such pixels. *)
+(** The base64 that [core.gray_pixels@1]'s pixels and uploaded templates and
+    point maps travel in, for files that keep such pixels. *)
 
 val line_shares_probe :
   id:string ->

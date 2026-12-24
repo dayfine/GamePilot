@@ -1,5 +1,5 @@
-// Base64 (RFC 4648, standard alphabet, padded) for template uploads and
-// core.gray_pixels@1 results.
+// Base64 (RFC 4648, standard alphabet, padded) for template and point
+// map uploads and core.gray_pixels@1 results.
 
 #pragma once
 

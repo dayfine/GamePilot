@@ -8,9 +8,9 @@
 // they are due.
 //
 // Any number of clients (up to kMaxClients). Each has its own probes,
-// templates and frames; reads are served to all of them. Input (submit,
-// cancel, backend.load_state) needs the input lease (input_lease.h): one
-// connection at a time drives, the others watch or are refused.
+// templates, point maps and frames; reads are served to all of them. Input
+// (submit, cancel, backend.load_state) needs the input lease (input_lease.h):
+// one connection at a time drives, the others watch or are refused.
 //
 // With a watch page (ServerOptions::watch, server_watch.cpp) the loop also
 // serves its HTTP connections: the frame, the probes and the health from here,
