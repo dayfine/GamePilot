@@ -26,9 +26,9 @@ type screen =
 (** What screen a Switch program expects when it starts. *)
 type expectation =
   | In_game_read_only
-      (** Must already be in a game; fail fast on black, the card's bars, no
-          frame, HOME, dimmed HOME, or user select without pressing any button.
-      *)
+      (** Must already be in a game; fail on a screen that stays black, the
+          card's bars, no frame, HOME, dimmed HOME, or user select without
+          pressing any button. *)
   | In_game_or_resume of Home_screen.tile_color option
       (** Must be in the target game. With a tile colour, HOME or the user
           select resumes or launches it ({!Console_park.resume}) and any other
@@ -36,8 +36,8 @@ type expectation =
           With [None], as {!In_game_read_only}. *)
   | In_game_or_home
       (** May start either in the game or on HOME / user select (e.g. programs
-          that navigate from HOME themselves); fail fast on black, the card's
-          bars or no frame. *)
+          that navigate from HOME themselves); fail on a screen that stays
+          black, the card's bars or no frame. *)
 
 val classify : Effects.measurements -> screen
 (** Classifies one frame's {!Home_screen}, {!Black_screen} and {!No_signal}
@@ -46,8 +46,9 @@ val classify : Effects.measurements -> screen
 val read : picture:Wire.box -> ?tile:Home_screen.tile_color -> unit -> screen
 (** Subscribes to {!Home_screen}, {!Black_screen} and {!No_signal} probes over
     [picture], waits briefly for a frame, and returns {!classify} of that frame
-    (or {!No_frame} on timeout). A black frame is waited out for a few seconds:
-    a game's intro cuts to black between scenes. Presses nothing. *)
+    (or {!No_frame} on timeout). A black frame is waited out for a few seconds,
+    until another screen holds: a game's intro cuts to black between scenes.
+    Presses nothing. *)
 
 val check :
   log:(string -> unit) ->

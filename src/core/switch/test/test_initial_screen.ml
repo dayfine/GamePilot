@@ -32,10 +32,11 @@ let check_screen expectation start () =
       | Ok () -> "ok"
       | Error e -> "error: " ^ e)
 
-(* The game's picture comes back after [black_ms] of black. *)
-let check_after_black ~black_ms expectation () =
+(* After [black_ms] of black, [fade] shows for 200 ms if given, then [lit]. *)
+let check_after_black ?fade ?(lit = S.Game) ~black_ms expectation () =
   let t = S.create ~start:S.Black (console ()) in
-  S.show t ~after:black_ms S.Game;
+  Option.iter (S.show t ~after:black_ms) fade;
+  S.show t ~after:(black_ms + if fade = None then 0 else 200) lit;
   let outcome =
     S.run t (fun () ->
         match
@@ -116,6 +117,11 @@ let () =
       case "resume: after a black cut the game is still checked via HOME"
         (check_after_black ~black_ms:1000 resume_fr)
         "ok; Home, A";
+      case "read-only: a fade that reads as a game is not the game"
+        (check_after_black ~fade:S.Game ~lit:S.Home_fire_red_last ~black_ms:1000
+           read_only)
+        "error: console is on the Switch HOME menu (expected the game; open \
+         the game or run 'gamepilot console resume' first); no press";
       case "read-only: black for longer than a cut still fails"
         (check_after_black ~black_ms:20_000 read_only)
         "error: console appears asleep or capture shows a black screen; no \
