@@ -280,8 +280,7 @@ val target :
   ?csf_offset:float ->
   t ->
   (Frlg_rng.Wild_target.t, string) result
-(** Reads the seed table and the slots, and searches them: the soonest shiny
-    [species] in the advance range, timed for the frame model with
+(** Reads the seed table and the slots, and searches them for a shiny [species]
+    ({!Frlg_rng.Wild_target}), timed for the frame model with
     {!Frame_model_calibration} ([csf_offset] passed on), off [exclude_targets]'s
-    [(seed, advance)] pairs and on [advance_parity] ({!Frlg_rng.Wild_target}).
-*)
+    [(seed, advance)] pairs and on [advance_parity]. *)

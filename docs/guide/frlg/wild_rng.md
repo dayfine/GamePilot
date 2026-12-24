@@ -121,6 +121,10 @@ A plan's optional `min_seed_ms` skips the table's rows before that delay: on the
 for the first rows (30537 ms) can come before the title takes input, and the blind presses after
 it then open New Game instead of Continue (nothing is saved; the attempt fails).
 
+**Unown's target.** Unown's shinies come in runs, one Pokémon at many nearby advances. The target
+is the middle of a run, and a wide run is worth a longer wait: the search divides an attempt's time
+by its chance of a hit.
+
 **The waits.** They are the C++'s `prepare_timings` with mGBA's frame model
 (`Frlg_rng.Rng_timings.mgba`): one advance per frame where the C++ counts two on the Switch, and
 Sweet Scent's encounter 183 advances before the formula without its offset.

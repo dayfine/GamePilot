@@ -99,6 +99,7 @@ type recorded =
           [estimate] is the scores' best. *)
 
 val record :
+  ?one_pokemon:bool ->
   t ->
   used_boot_offset_ms:int ->
   used_ingame_offset:int ->
@@ -106,7 +107,9 @@ val record :
   hits:(int * int) list ->
   recorded
 (** One miss's hits, each [(seed_delta_frames, advance_delta)] (the first miss
-    sets the origin), decided by the fork's rule above. *)
+    sets the origin), decided by the fork's rule above. With [one_pokemon]
+    ({!Rng_miss_refine.one_pokemon}; default [false]), several advances update
+    the boot offset alone. *)
 
 val next_csf : used_csf_offset:float -> advance_delta:int -> float
 (** The fork's CSF bump: a miss by one advance moves [used_csf_offset] half a

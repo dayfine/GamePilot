@@ -52,6 +52,10 @@ val indistinguishable :
 val all_equal : Rng_miss_search.hit list -> bool
 (** Every hit the same seed and advance (fewer than two hits: [true]). *)
 
+val one_pokemon : Rng_miss_search.hit list -> bool
+(** Every hit gives one PID from one seed row, whatever its advance (no hits:
+    [false]): the miss names the seed, not the advance. *)
+
 val first_separating_level :
   generator ->
   base_stats:Base_stats.entry ->

@@ -241,6 +241,8 @@ let log_tie ~log ~label state =
        (R.Rolling_calibrator.uncertain_count state))
 
 let commit ~log ~label ~persistence (c : correction) hits state est ~attempts =
+  if List.length hits > 1 && R.Rng_miss_refine.one_pokemon hits then
+    log (label ^ ": one Pokémon at several advances: only the seed is timed.");
   if attempts > 1 then
     log
       (Printf.sprintf "%s: hits from the previous %d attempt(s) decided." label
@@ -253,6 +255,7 @@ let commit ~log ~label ~persistence (c : correction) hits state est ~attempts =
 (* The fork's update_history (Rolling_calibrator.record): a miss of several
    in-game offsets moves the aim only when one repeats across attempts; its
    committed states join the offset scores and the next offsets are their best.
+   One Pokémon at several advances corrects the seed's offset alone.
    The landing joins the console's parity record (GamePilot's own, see
    Landing_parity). *)
 let record ~log ~label ~persistence (c : correction) hits =
@@ -260,7 +263,9 @@ let record ~log ~label ~persistence (c : correction) hits =
     R.Rolling_calibrator.record c.calibrator
       ~used_boot_offset_ms:c.used_boot_offset_ms
       ~used_ingame_offset:c.used_ingame_offset
-      ~used_csf_offset:c.used_csf_offset ~hits:(List.map deltas hits)
+      ~used_csf_offset:c.used_csf_offset
+      ~one_pokemon:(R.Rng_miss_refine.one_pokemon hits)
+      ~hits:(List.map deltas hits)
   with
   | Nothing_matched -> (c.calibrator, None)
   | Tied state ->

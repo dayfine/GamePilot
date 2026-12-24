@@ -1,11 +1,10 @@
 (** The wild target an RNG attempt aims at: of the shiny Pokémon of one species
-    a seed table and an advance range offer, the one reached soonest.
+    a seed table and an advance range offer, the one reached soonest; for Unown,
+    whose shinies come in runs of advances, the middle of the run with the least
+    waiting for its chance of a hit.
 
     New: the fork's [PokemonFRLG_WildRng.cpp] takes its seed and advance from
-    the user; here the program searches the whole table (Method 1), timing each
-    hit with {!Rng_timings.sweet_scent} and skipping hits whose timings fail.
-    Unlike the fork, it can keep to one advance parity ([advance_parity]), the
-    one a console's misses keep landing on ({!Landing_parity}). *)
+    the user; here the program searches the whole table (Method 1). *)
 
 type t = {
   seed : int;  (** The initial seed, 16 bits, the title screen press sets. *)
@@ -39,11 +38,10 @@ val find :
   min_advance:int ->
   max_advance:int ->
   t option
-(** Over [seeds.(i)] at [delays.(i)] and [min_advance..max_advance], timed with
-    [calibrations] for fishing ([fishing], default [super_rod]: 5-slot
-    thresholds), a Safari Zone route ([safari_route_ms]) or Sweet Scent. Skips
-    [exclude_targets], advances off [advance_parity], rows under [min_delay_ms].
-*)
+(** Over [seeds.(i)] at [delays.(i)], timed for fishing (default [super_rod]:
+    5-slot thresholds), a Safari Zone route ([safari_route_ms]) or Sweet Scent.
+    Skips [exclude_targets] (with their runs), advances off [advance_parity]
+    ({!Landing_parity}), rows under [min_delay_ms], hits whose timings fail. *)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: ekans Lv 15, nature 6, PID 26D0850C"].

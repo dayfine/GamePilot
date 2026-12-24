@@ -73,29 +73,16 @@ let samples t = t.samples
 let scores t = t.scores
 let uncertain_count t = List.length t.uncertain
 
-let reset t =
-  {
-    t with
-    samples = [];
-    advance_obs = [];
-    origin = None;
-    scores = OS.empty;
-    uncertain = [];
-  }
+let reset { max_history; frame_duration_ms; _ } =
+  create ~max_history ~frame_duration_ms ()
 
-let rec take n = function
-  | [] -> []
-  | _ when n <= 0 -> []
-  | x :: xs -> x :: take (n - 1) xs
+let take n = List.filteri (fun i _ -> i < n)
 
-let opt_max acc v = Some (Option.fold ~none:v ~some:(max v) acc)
-let opt_min acc v = Some (Option.fold ~none:v ~some:(min v) acc)
+(* The offsets used by the misses [delta] advances off. *)
+let used_at delta obs =
+  List.filter (fun o -> o.advance_delta = delta) obs
+  |> List.map (fun o -> o.used_ingame_offset)
 
-let step_bounds (max_neg, min_pos) o =
-  if o.advance_delta = -1 then (opt_max max_neg o.used_ingame_offset, min_pos)
-  else (max_neg, opt_min min_pos o.used_ingame_offset)
-
-let bracket_bounds obs = List.fold_left step_bounds (None, None) obs
 let hit_target_advance o = o.seed_delta_frames = 0 && o.advance_delta = 0
 
 (* Locked: no hit on the target seed and advance (an off-seed hit does not
@@ -107,9 +94,9 @@ let parity_locked t =
   && (not (List.exists hit_target_advance t.advance_obs))
   && List.for_all (fun o -> abs o.advance_delta = 1) recent
   &&
-  match bracket_bounds recent with
-  | Some max_neg, Some min_pos -> max_neg <= min_pos
-  | _ -> false
+  match (used_at (-1) recent, used_at 1 recent) with
+  | [], _ | _, [] -> false
+  | early, late -> List.for_all (fun e -> List.for_all (( <= ) e) late) early
 
 let round_int x = int_of_float (Float.round x)
 
@@ -214,24 +201,18 @@ let observed ~used_ingame (sd, ad) =
     advance_delta = ad;
   }
 
-(* One decided attempt: its state joins the window, and the window's scores. *)
-let commit t o state (s, used_ingame) =
-  let boot_ms, ingame = s.offsets in
-  let sample =
-    {
-      implied_boot_offset_ms = boot_ms;
-      implied_ingame_offset = ingame;
-      candidates = [ s.offsets ];
-    }
-  in
-  let obs = Option.map (observed ~used_ingame) s.hit |> Option.to_list in
+(* A miss's [candidates], [implied] among them, join the window and its
+   scores. *)
+let join t o state (implied_boot_offset_ms, implied_ingame_offset) candidates =
+  let sample = { implied_boot_offset_ms; implied_ingame_offset; candidates } in
   let samples = take t.max_history (sample :: state.samples) in
-  {
-    state with
-    samples;
-    advance_obs = take t.max_history (obs @ state.advance_obs);
-    scores = window_scores t o samples;
-  }
+  { state with samples; scores = window_scores t o samples }
+
+(* One decided attempt joins as its state. *)
+let commit t o state (s, used_ingame) =
+  let obs = Option.map (observed ~used_ingame) s.hit |> Option.to_list in
+  let advance_obs = take t.max_history (obs @ state.advance_obs) in
+  join t o { state with advance_obs } s.offsets [ s.offsets ]
 
 let estimate t o u (best : OS.cell) ~advance_delta state =
   {
@@ -265,7 +246,18 @@ let decide_on t o u uncertain ingame =
       attempts = List.length chosen;
     }
 
-let record t ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset ~hits =
+(* GamePilot's own. One Pokémon at several advances joins the window with all of
+   them, so a later miss that names its advance agrees with one; until then only
+   its seed row moves the aim. *)
+let decide_seed t o u candidates nearest =
+  let state = join t o { t with origin = Some o } nearest candidates in
+  let best = OS.best state.scores in
+  let estimate = estimate t o u best ~advance_delta:0 state in
+  let estimate = { estimate with ingame_offset = u.ingame_used } in
+  Updated { state; estimate; attempts = 1 }
+
+let record ?(one_pokemon = false) t ~used_boot_offset_ms ~used_ingame_offset
+    ~used_csf_offset ~hits =
   let o =
     Option.value t.origin
       ~default:{ boot_ms = used_boot_offset_ms; ingame = used_ingame_offset }
@@ -282,11 +274,14 @@ let record t ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset ~hits =
     { states = List.map held_of_hit hits; used_ingame = used_ingame_offset }
   in
   let uncertain = t.uncertain @ [ newest ] in
-  if hits = [] then Nothing_matched
-  else
-    match mode uncertain newest with
-    | Some ingame -> decide_on t o u uncertain ingame
-    | None -> Tied { t with uncertain; origin = Some o }
+  match List.map (implied_offsets t u) hits with
+  | [] -> Nothing_matched
+  | nearest :: _ as offsets when one_pokemon && several_ingame offsets ->
+      decide_seed t o u offsets nearest
+  | _ -> (
+      match mode uncertain newest with
+      | Some ingame -> decide_on t o u uncertain ingame
+      | None -> Tied { t with uncertain; origin = Some o })
 
 (* GamePilot's own: the same aim at the same target tends to land on the same
    state again, which adds nothing; another target gives other candidates. *)

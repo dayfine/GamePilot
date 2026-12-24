@@ -82,6 +82,15 @@ let all_equal = function
   | [] | [ _ ] -> true
   | first :: rest -> List.for_all (same_state first) rest
 
+(* GamePilot's own. *)
+let one_pokemon = function
+  | [] -> false
+  | (first : MS.hit) :: rest ->
+      let same (h : MS.hit) =
+        h.seed_index = first.seed_index && h.pid = first.pid
+      in
+      List.for_all same rest
+
 (* GamePilot's own: the stats each shown Pokémon would have at [level]. *)
 let stats_at ~(base_stats : Base_stats.entry) level s =
   Base_stats.compute_stats ~base:base_stats.base ~nature:s.pokemon.nature

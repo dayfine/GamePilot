@@ -860,3 +860,18 @@
  (libraries ounit2 matchers gamepilot.frlg_rng gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_unown_miss)
+ (modules test_unown_miss)
+ (deps
+  ../../assets/rng_seeds_switch_fr_eng.json
+  ../../assets/encounter_slots_firered.json
+  ../../assets/base_stats.json)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions))
