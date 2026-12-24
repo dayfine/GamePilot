@@ -194,6 +194,13 @@ val json_of_upload_template_result : string -> json
 (** The [probe.upload_template] result, as {!upload_template_result_of_json}
     reads it. *)
 
+val upload_point_map_result_of_json : json -> (string, string) result
+(** The [probe.upload_point_map] result: the map's hash. *)
+
+val json_of_upload_point_map_result : string -> json
+(** The [probe.upload_point_map] result, as {!upload_point_map_result_of_json}
+    reads it. *)
+
 val subscribe_result_of_json : json -> (string list, string) result
 (** The [subscribe] result: the ids of the probes now subscribed. *)
 

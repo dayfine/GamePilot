@@ -351,6 +351,9 @@ type call = Jsonrpc_call.call =
       (** Writes the current frame to [path] as a PNG (a failure frame). *)
   | Upload_template of { png : string }
       (** [png]: the PNG file's bytes (base64 on the wire). *)
+  | Upload_point_map of { points : string; descriptors : string }
+      (** (v1.33) A map of n 3D points: the bytes of n x 3 little-endian float32
+          and of n x 128 SIFT descriptors. *)
   | Subscribe of probe_spec list
   | Unsubscribe of string list
       (** probe ids; the daemon stops measuring them *)
@@ -480,6 +483,13 @@ val upload_template_result_of_json : json -> (string, string) result
 
 val json_of_upload_template_result : string -> json
 (** The [probe.upload_template] result for this hash. *)
+
+val upload_point_map_result_of_json : json -> (string, string) result
+(** The map's hash: lowercase hex SHA-256 of its points' bytes followed by its
+    descriptors'. *)
+
+val json_of_upload_point_map_result : string -> json
+(** The [probe.upload_point_map] result for this hash. *)
 
 val subscribe_result_of_json : json -> (string list, string) result
 (** The [subscribe] result: the ids of the probes now subscribed. *)

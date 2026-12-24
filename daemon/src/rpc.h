@@ -95,6 +95,11 @@ struct UploadTemplateParams {
   std::string png;  // the PNG bytes, decoded from base64
 };
 
+struct UploadPointMapParams {
+  std::string points;       // the bytes, decoded from base64
+  std::string descriptors;  // the bytes, decoded from base64
+};
+
 struct ProbeSpec {
   std::string id;
   std::string kind;
@@ -185,6 +190,7 @@ HelloParams decode_hello(const pa::JsonObject& params);
 LoadStateParams decode_load_state(const pa::JsonObject& params);
 SaveParams decode_save(const pa::JsonObject& params);
 UploadTemplateParams decode_upload_template(const pa::JsonObject& params);
+UploadPointMapParams decode_upload_point_map(const pa::JsonObject& params);
 SubscribeParams decode_subscribe(const pa::JsonObject& params);
 UnsubscribeParams decode_unsubscribe(const pa::JsonObject& params);
 SubmitParams decode_submit(const pa::JsonObject& params);
@@ -221,6 +227,7 @@ pa::JsonObject hello_result(const BackendInfo& backend);
 pa::JsonObject load_state_result(std::int64_t seq, std::int64_t load);
 pa::JsonObject save_result(std::int64_t seq);
 pa::JsonObject upload_template_result(const std::string& hash);
+pa::JsonObject upload_point_map_result(const std::string& hash);
 pa::JsonObject subscribe_result(const std::vector<std::string>& ids);
 pa::JsonObject unsubscribe_result(const std::vector<std::string>& ids);
 pa::JsonObject submit_result(const std::string& batch_id,

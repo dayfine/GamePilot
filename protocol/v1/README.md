@@ -1,4 +1,4 @@
-# Wire protocol v1.32
+# Wire protocol v1.33
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -51,6 +51,9 @@ v1.32 adds an optional `scale` to `core.gray_pixels@1` (`79-subscribe.gray_pixel
 in (0, 1]: the pixels come back at that share of the box's game pixels (each side rounded, at least
 1), so a wide box (a far band for a camera's yaw) is a few kilobytes a frame. A v1.31 program sends
 none and gets game pixels as before.
+v1.33 adds `probe.upload_point_map` (`80-upload_point_map.request.json`,
+`81-upload_point_map.response.json`): a map of 3D points, each with the SIFT descriptor it is known
+by, kept for the connection as templates are. A v1.32 program uploads none.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one
@@ -166,6 +169,7 @@ size) every v1.1 message means the same in v1.2.
 | `backend.load_state` | `path` (a save state file; the daemon passes it to the backend unread) | `seq` after loading, the new `load` |
 | `backend.reset` | {} | `seq` after the reset, the new `load`: the machine restarts as from its power switch and boots from its cartridge save, held at its first frame until the next `submit` (or `cancel`), so that batch starts on the reset's frame (mGBA: the core's reset) |
 | `probe.upload_template` | `png`: a PNG file, base64 | `template`: the lowercase hex SHA-256 of the PNG bytes |
+| `probe.upload_point_map` (v1.33) | `points`: n x 3 little-endian float32 (x, y, z of each point, in the map's own axes and units), base64; `descriptors`: n x 128 bytes, each point's SIFT descriptor, base64 | `map`: the lowercase hex SHA-256 of the points' bytes followed by the descriptors'. No point, another length or a coordinate that is not finite is -32602 |
 | `subscribe` | `probes`: list of {`id`, `kind`, `box`, `delivery`, and `template` (and optionally `ink`, and with it `skip_seams`) for `core.template_match@1`, `template` for `core.template_ncc@1`, `min` and `max` for `core.color_count@1`, `test` for `core.line_shares@1`, `filters`, `min_area` and the optional `max_area`, `min_size`, `max_size`, `margin`, `template`, `shape`, `masked`, `space`, `ground` for `core.find@1`} | `subscribed`: ids |
 | `unsubscribe` | `ids`: probe ids | `unsubscribed`: the ids that were subscribed, now removed (others are ignored) |
 | `submit` | `batch_id`, optional `start_at_t_ms` (>= 0, absolute time on the daemon clock), `commands`: list of {`press`: buttons, optional `left_stick` and `right_stick`, `hold_ms`, `cooldown_ms`} or {`wait_ms`} | `batch_id`, `start_seq` |

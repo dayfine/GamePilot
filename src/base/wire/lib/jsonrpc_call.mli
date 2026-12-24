@@ -23,6 +23,10 @@ type call =
   | Upload_template of { png : string }
       (** [probe.upload_template]: a template image's PNG bytes (base64 on the
           wire), for template probes to match against *)
+  | Upload_point_map of { points : string; descriptors : string }
+      (** [probe.upload_point_map] (v1.33): a map of n 3D points, as the bytes
+          of n x 3 little-endian float32 and of n x 128 SIFT descriptors (base64
+          on the wire) *)
   | Subscribe of Probe.probe_spec list
       (** [subscribe]: start running these probes on every frame *)
   | Unsubscribe of string list

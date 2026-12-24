@@ -148,6 +148,7 @@ type call = Jsonrpc_call.call =
   | Save_state of { path : string }
   | Save_frame of { path : string }
   | Upload_template of { png : string }
+  | Upload_point_map of { points : string; descriptors : string }
   | Subscribe of probe_spec list
   | Unsubscribe of string list
   | Submit of {
@@ -206,6 +207,8 @@ let save_result_of_json = Backend.save_result_of_json
 let json_of_save_result = Backend.json_of_save_result
 let upload_template_result_of_json = Probe.upload_template_result_of_json
 let json_of_upload_template_result = Probe.json_of_upload_template_result
+let upload_point_map_result_of_json = Probe.upload_point_map_result_of_json
+let json_of_upload_point_map_result = Probe.json_of_upload_point_map_result
 let subscribe_result_of_json = Probe.subscribe_result_of_json
 let json_of_subscribe_result = Probe.json_of_subscribe_result
 let unsubscribe_result_of_json = Probe.unsubscribe_result_of_json

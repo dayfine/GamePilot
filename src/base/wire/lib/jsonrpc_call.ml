@@ -9,6 +9,7 @@ type call =
   | Save_state of { path : string }
   | Save_frame of { path : string }
   | Upload_template of { png : string }
+  | Upload_point_map of { points : string; descriptors : string }
   | Subscribe of Probe.probe_spec list
   | Unsubscribe of string list
   | Submit of {
@@ -32,6 +33,7 @@ let method_name = function
   | Save_state _ -> "backend.save_state"
   | Save_frame _ -> "backend.save_frame"
   | Upload_template _ -> "probe.upload_template"
+  | Upload_point_map _ -> "probe.upload_point_map"
   | Subscribe _ -> "subscribe"
   | Unsubscribe _ -> "unsubscribe"
   | Submit _ -> "submit"
@@ -51,11 +53,20 @@ let hello_of_params what params =
   let+ protocol = int_field what "protocol" params in
   Hello { protocol; client; run }
 
+let bytes_field what key params =
+  let* text = string_field what key params in
+  match Base64.decode text with
+  | Some bytes -> Ok bytes
+  | None -> error "%s.%s: expected padded base64" what key
+
 let upload_template_of_params what params =
-  let* png = string_field what "png" params in
-  match Base64.decode png with
-  | Some png -> Ok (Upload_template { png })
-  | None -> error "%s.png: expected padded base64" what
+  let+ png = bytes_field what "png" params in
+  Upload_template { png }
+
+let upload_point_map_of_params what params =
+  let* points = bytes_field what "points" params in
+  let+ descriptors = bytes_field what "descriptors" params in
+  Upload_point_map { points; descriptors }
 
 let lease_acquire_of_params what params =
   let* ttl_ms = optional_field to_int what "ttl_ms" params in
@@ -94,6 +105,7 @@ let call_of_params what params =
   | "backend.save_state" -> path (fun path -> Save_state { path })
   | "backend.save_frame" -> path (fun path -> Save_frame { path })
   | "probe.upload_template" -> upload_template_of_params what params
+  | "probe.upload_point_map" -> upload_point_map_of_params what params
   | "subscribe" ->
       let* probes = list_field what "probes" params in
       let+ probes = map_list Probe.probe_spec_of_json probes in
@@ -149,6 +161,12 @@ let params_of_call = function
   | Load_state { path } | Save_state { path } | Save_frame { path } ->
       `Assoc [ ("path", `String path) ]
   | Upload_template { png } -> `Assoc [ ("png", `String (Base64.encode png)) ]
+  | Upload_point_map { points; descriptors } ->
+      `Assoc
+        [
+          ("points", `String (Base64.encode points));
+          ("descriptors", `String (Base64.encode descriptors));
+        ]
   | Subscribe probes ->
       `Assoc [ ("probes", `List (List.map Probe.json_of_probe_spec probes)) ]
   | Unsubscribe ids -> `Assoc [ ("ids", json_of_strings ids) ]

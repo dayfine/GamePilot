@@ -42,6 +42,7 @@
 #include "log_tail.h"
 #include "live_schedule.h"
 #include "net.h"
+#include "point_map_store.h"
 #include "probe_evaluation.h"
 #include "rpc.h"
 #include "run_journal.h"
@@ -112,6 +113,7 @@ struct ClientConnection {
   // to emit a `gap` notification when seq skips.
   std::optional<FrameStamp> last_every_frame;
   TemplateStore templates;
+  PointMapStore point_maps;
 };
 
 // A run attached to the daemon by its connection's hello (v1.29, protocol/v1

@@ -740,7 +740,8 @@ pa::JsonObject Server::dispatch(ClientConnection& client,
       throw backend_error(error);
     }
   }
-  if (method == "probe.upload_template" || method == "subscribe" ||
+  if (method == "probe.upload_template" ||
+      method == "probe.upload_point_map" || method == "subscribe" ||
       method == "unsubscribe") {
     return dispatch_probes(client, request);
   }
@@ -761,6 +762,17 @@ pa::JsonObject Server::dispatch_probes(ClientConnection& client,
       throw RpcError(kInvalidParams, "png does not decode");
     }
     return upload_template_result(*hash);
+  }
+  if (request.method == "probe.upload_point_map") {
+    const UploadPointMapParams upload = decode_upload_point_map(request.params);
+    const std::optional<std::string> hash =
+        client.point_maps.add(upload.points, upload.descriptors);
+    if (!hash) {
+      throw RpcError(kInvalidParams,
+                     "a point map needs n x 3 finite float32 points and n x "
+                     "128 descriptor bytes");
+    }
+    return upload_point_map_result(*hash);
   }
   if (request.method == "subscribe") {
     const SubscribeParams subscribe = decode_subscribe(request.params);
