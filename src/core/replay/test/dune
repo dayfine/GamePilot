@@ -1,7 +1,18 @@
 (test
  (name test_replay)
+ (modules test_replay)
  (libraries
   gamepilot.wire
   gamepilot.effects
   gamepilot.replay
   gamepilot.strings))
+
+(test
+ (name test_race_swap_replay)
+ (modules test_race_swap_replay)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.replay))

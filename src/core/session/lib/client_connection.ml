@@ -8,6 +8,8 @@ type transport = {
 
 exception Protocol_error of string
 
+type held = { batch_id : string; stopped_at : int }
+
 type t = {
   transport : transport;
   mutable next_id : int;
@@ -20,7 +22,7 @@ type t = {
   responses : (int, (Wire.json, Wire.error) result) Hashtbl.t;
   dones : (string, Wire.batch_done) Hashtbl.t;
   templates : (Digest.t, Effects.template_hash) Hashtbl.t;
-  mutable held : string option;
+  mutable held : held option;
   queued : (string, unit) Hashtbl.t;
   gaps : Wire.gap Queue.t;
   mutable lease_owner : string;
