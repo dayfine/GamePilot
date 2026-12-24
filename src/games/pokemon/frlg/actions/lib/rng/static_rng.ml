@@ -285,9 +285,7 @@ let message r =
   | Wild_rng.Shiny ->
       Printf.sprintf "Static RNG: the catch is shiny (attempt %d)." r.attempts
   | Plain_kept -> "Static RNG: the catch is PLAIN, not shiny, and kept."
-  | Star_in_doubt ->
-      "Static RNG: the catch is kept, but its intro read as shiny and its \
-       summary shows no star."
+  | Star_in_doubt -> "Static RNG: kept: a shiny intro, no star on its summary."
   | Not_shiny -> "Static RNG: the catch is not shiny " ^ after ^ "."
   | Shiny_not_kept foe -> "Static RNG: a possible shiny " ^ foe ^ " was left."
   | Not_shiny_intro ->
