@@ -187,6 +187,14 @@ let miss_target (plan : P.t) (target : Cal.rng_target) :
     advance = target.advance;
   }
 
+(* A miss of the target's species may be kept to breed from: its origin. *)
+let report_origins ~log ~label (plan : P.t)
+    (miss : Rng_miss_calibration.summary_miss) =
+  let species = Capture_plan.target_name plan.capture.target in
+  if miss.species = Some species then
+    Some (Catch_origins.report ~log ~label ~species)
+  else None
+
 (* The fork's WildRng: refine_calibration_with_rare_candy with MAX_RARE_CANDIES
    on the caught Pokémon. *)
 let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence
@@ -209,6 +217,7 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence
           (Rng_candy_refinement.live ~log ~species ~max_rare_candies ~slot)
         (Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
            ~used_ingame_offset ~used_csf_offset)
+        ?on_hits:(report_origins ~log ~label plan miss)
         miss.observation
 
 (* A miss in the Safari Zone: no Spore there, the plan's own turns. *)

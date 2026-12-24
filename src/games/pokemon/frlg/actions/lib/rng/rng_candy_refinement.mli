@@ -82,9 +82,10 @@ val calibrate :
   target:Rng_miss_calibration.target ->
   ?persistence:Rng_miss_calibration.persistence ->
   ?candies:candies ->
+  ?on_hits:(Rng_miss_searcher.t -> MS.observation -> MS.hit list -> unit) ->
   Rng_miss_calibration.correction ->
   Frlg_rng.Rng_miss_search.observation ->
   Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option
 (** {!Rng_miss_calibration.report_and_calibrate}, except that [candies] first
     {!refine} the miss; the hits left are then decided. Without [candies], none
-    is used. *)
+    is used. [on_hits] is told those hits and the last reading. *)
