@@ -23,6 +23,10 @@ val starter_rng_option : Run_options.declared
 (** [--options starter_rng=true|false] (default [false]): 01.05b takes the
     starter by Gift RNG. *)
 
+val snorlax_rng_option : Run_options.declared
+(** [--options snorlax_rng=true|false] (default [false]): 11.01b catches Route
+    16's Snorlax shiny by Static RNG in place of running from it. *)
+
 val program :
   (id:string ->
   name:string ->
@@ -37,6 +41,6 @@ val program :
   trainer_ids:Run_options.declared list ->
   Descriptor.t
 (** Constructs the [frlg.autostory] descriptor with the FRLG registry helper,
-    the {!starter_option}, [fly_slot], {!sid_finder_option} and
-    {!starter_rng_option} with the SID Finder's options, Gift RNG's rare candy
-    option and [trainer_ids]. *)
+    the {!starter_option}, [fly_slot], {!sid_finder_option},
+    {!starter_rng_option} and {!snorlax_rng_option} with the SID Finder's
+    options, Gift RNG's rare candy option and [trainer_ids]. *)

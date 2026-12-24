@@ -29,3 +29,9 @@ remember-moves/nurse-menu-cancel.jpg
 remember-moves/yes-no-on-no.jpg
 remember-moves/yes-no-on-yes.jpg
 starter/clavell-dialog.jpg
+walkable-ground/cave-wall-ahead.jpg
+walkable-ground/cave-wall-blank.jpg
+walkable-ground/cave-wall-friend.jpg
+walkable-ground/cave-wall-friends-both-sides.jpg
+walkable-ground/cave-wall-near.jpg
+walkable-ground/dark-grass-fade-in.jpg

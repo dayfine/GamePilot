@@ -38,6 +38,22 @@ With `--options game=leafgreen` the run opens LeafGreen's tile and Gift RNG uses
 Both need `--console ID` (the ids and the RNG calibration are per console). Without them the story is
 the same as before.
 
+### A shiny Snorlax on the Switch
+
+By default the story wakes Route 16's Snorlax and runs from it. With `--options snorlax_rng=true` it
+sells 3 Nuggets, buys 30 Great Balls in Lavender Town, saves in front of the Snorlax and times the
+Poke Flute for a shiny one ([Static RNG](static_rng.md)). A miss resets to that save. No shiny has
+been caught this way yet: the Snorlax can heal with Rest, use Yawn and beat a weak team.
+
+Before you turn it on:
+
+- Leave a party slot free, and have 3 Nuggets and at least $3,000.
+- With Bulbasaur as the starter, Venusaur must be in slot 1, at Lv 42 or lower, with Tackle, Razor
+  Leaf, Leech Seed and Vine Whip in that order. It weakens the Snorlax first; the other starters
+  only throw balls.
+- With `use_mail_glitch=false`, the sale leaves $10,000 less for the League, which may then skip its
+  Full Restores.
+
 <!-- generated:needs -->
 - no existing save (starts a new game from the title screen)
 <!-- /generated -->
@@ -57,6 +73,7 @@ Give each as `--options KEY=VALUE`:
 | `fossil` | helix \| dome | default `helix` | the Mt. Moon fossil taken in 04.05c: helix (Omanyte) or dome (Kabuto) |
 | `sid_finder` | true \| false | default `false` | true: 01.02b starts a new game over the first save and the SID Finder times the IDs, keeping the TID and the target's SID for the console. Switch only: mGBA has no console timing to aim with |
 | `starter_rng` | true \| false | default `false` | true: 01.05b takes a shiny starter by Gift RNG on the console's TID/SID. Switch only |
+| `snorlax_rng` | true \| false | default `false` | true: 11.01b catches Route 16's Snorlax shiny by Static RNG on the console's TID/SID, with Great Balls 11.01a buys; false: it runs from it. Switch only |
 | `target_advances` | 2275 to 99999 | default `3001` | the advance the trainer IDs are drawn at; odd. Arbitrary unless you aim for a given TID/SID pair |
 | `candidates` | 1 to 11 | default `5` | how many SIDs to list around the target |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
@@ -136,7 +153,8 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 10.04-pokemon-tower-3f-to-5f | Pokemon Tower 3F to 5F: a Super Repel, Ruth and Tammy |
 | 10.05-pokemon-tower-6f-marowak | Pokemon Tower 6F: Jennifer, Emilia, the Rare Candy and the Marowak ghost |
 | 10.06-pokemon-tower-7f-poke-flute | Pokemon Tower 7F: three Rocket Grunts, Mr. Fuji and the POKE FLUTE |
-| 11.01-route16-snorlax | Fly to Celadon City, wake Route 16's Snorlax with the POKE FLUTE and run from it |
+| 11.01a-walk-to-snorlax | Fly to Celadon City and bike to Route 16's Snorlax |
+| 11.01b-snorlax-encounter | Wake Route 16's Snorlax with the POKE FLUTE and run from it, or catch it shiny with snorlax_rng=true |
 | 11.02-cycling-road-to-fuchsia | Down the Cycling Road (Route 17) with its RARE CANDY and MAX ELIXIR, to the Safari Zone's door in Fuchsia City |
 | 11.03-safari-zone-surf-and-teeth | The Safari Zone: the FULL RESTORE, the GOLD TEETH and HM03 SURF from the Secret House, and Fly back to Fuchsia City |
 | 12.01-fuchsia-gym-to-koga | Fuchsia: heal, HM03 Surf over Water Gun, the gym past Jugglers Kayden and Kirk and round the top edge to west of Koga |
@@ -188,7 +206,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 8cebb59c9628 -->
+<!-- plans: 96f2fe5afb66 -->
 <!-- /generated -->
 
 ## When it stops
@@ -249,7 +267,8 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 10.04-pokemon-tower-3f-to-5f | super-repel at least x1 (use_item); at the start, PokemonTower_2F |
 | 10.05-pokemon-tower-6f-marowak | at the start, PokemonTower_5F |
 | 10.06-pokemon-tower-7f-poke-flute | at the start, PokemonTower_6F |
-| 11.01-route16-snorlax | a member knows fly (fly); the thunder badge (fly); at the start, LavenderTown_VolunteerPokemonHouse |
+| 11.01a-walk-to-snorlax | a member knows fly (fly); the thunder badge (fly); at the start, LavenderTown_VolunteerPokemonHouse |
+| 11.01b-snorlax-encounter | at the start, Route16 |
 | 11.02-cycling-road-to-fuchsia | at the start, Route16 |
 | 11.03-safari-zone-surf-and-teeth | a member knows fly (fly); the thunder badge (fly); super-repel at least x1 (use_item); at the start, FuchsiaCity |
 | 12.01-fuchsia-gym-to-koga | a member knows cut (cut_tree); the cascade badge (cut_tree); money at least ¥5300 (mart, mart); at the start, FuchsiaCity |

@@ -889,12 +889,22 @@ below_fuji: wild battle, flash missed: 1 variants, 0 fail
 below_fuji: wild battle, flash seen late: 1 variants, 0 fail
 below_fuji_house: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on LavenderTown_VolunteerPokemonHouse (4, 4) west, reckoned on LavenderTown_VolunteerPokemonHouse (3, 4) west
 facing_fuji: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on LavenderTown_VolunteerPokemonHouse (3, 4) west, not the target
-== autostory/plans/11.01-route16-snorlax.plan.json
+== autostory/plans/11.01a-walk-to-snorlax.plan.json
 out_of_fuji_house: late warp fade: 1 variants, 0 fail
 out_of_fuji_house: slow fade-in after every warp: 1 variants, 0 fail
 out_of_fuji_house: warp no-op once: 1 variants, 0 fail
 out_of_fuji_house: warp no-op: 1 variants, 0 fail
 out_of_fuji_house: dropped turn tap: 2 variants, 0 fail
+clerk_for_balls: late warp fade: 1 variants, 0 fail
+clerk_for_balls: slow fade-in after every warp: 1 variants, 0 fail
+clerk_for_balls: warp no-op once: 1 variants, 0 fail
+clerk_for_balls: warp no-op: 1 variants, 0 fail
+clerk_for_balls: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on LavenderTown_Mart (4, 3) north, not the target
+out_of_lavender_mart: late warp fade: 1 variants, 0 fail
+out_of_lavender_mart: slow fade-in after every warp: 1 variants, 0 fail
+out_of_lavender_mart: warp no-op once: 1 variants, 0 fail
+out_of_lavender_mart: warp no-op: 1 variants, 0 fail
+out_of_lavender_mart: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on LavenderTown (12, 13) south, reckoned on LavenderTown (10, 12) south
 east_of_snorlax: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on Route16 (33, 14) west, reckoned on Route16 (32, 13) west
 == autostory/plans/11.03-safari-zone-surf-and-teeth.plan.json
 center_to_east: late warp fade: 1 variants, 0 fail
@@ -4708,14 +4718,14 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 2072 variants, 158 fail, on 89 route events
 == wild battle, flash missed: 2072 variants, 702 fail, on 171 route events
-== late warp fade: 535 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 535 variants, 0 fail, on 0 route events
-== warp no-op once: 713 variants, 41 fail, on 32 route events
-== warp no-op: 713 variants, 0 fail, on 0 route events
-== dropped turn tap: 2718 variants, 1190 fail, on 754 route events
+== late warp fade: 537 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 537 variants, 0 fail, on 0 route events
+== warp no-op once: 715 variants, 41 fail, on 32 route events
+== warp no-op: 715 variants, 0 fail, on 0 route events
+== dropped turn tap: 2724 variants, 1193 fail, on 756 route events
 == wild battle, flash seen late: 1248 variants, 154 fail, on 60 route events
 == wild battle seen after a hold to a wall: 401 variants, 3 fail, on 3 route events
 == map-seam optical-flow drop: 66 variants, 50 fail, on 48 route events
 == walk_into door-turn overshoot: 40 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1137 variants, 33 fail, on 33 route events
+== unwatched trainer sightline: 1139 variants, 33 fail, on 33 route events
 == repel budget: 180 variants, 11 fail, on 11 route events

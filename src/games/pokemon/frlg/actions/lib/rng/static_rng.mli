@@ -59,7 +59,8 @@ type plan = {
           in-game timing. *)
   chipper : Catch_chip_plan.chipper option;
       (** The plan's ["chipper"] ({!Catch_slots.chipper}), worked out against
-          each target's foe ({!Static_targets.rng_target}). *)
+          each target's foe ({!Static_targets.rng_target}); with ["throw_only"]
+          it chips the misses too ({!Static_targets.miss_catch}). *)
   max_rare_candies : int;
       (** Rare Candies a Switch miss may use ({!Calibration_candies}). *)
 }

@@ -106,6 +106,20 @@ let chip_policy ~log species chipper
         Catch_chip_plan.apply ~log ~ball:policy.ball_name c foe policy
   | _ -> Fun.id
 
+(* A miss's stats are not known yet, so 0 IVs and a neutral nature stand in. *)
+let no_ivs : Frlg_rng.Pokemon_generation.ivs =
+  { hp = 0; attack = 0; defense = 0; spatk = 0; spdef = 0; speed = 0 }
+
+let miss_catch ~log ~species ~chipper ~catch_mode
+    (policy : Pokemon_catch.Catch_state.policy) =
+  match ((catch_mode : Wild_rng_plan.catch_mode), chipper, find species) with
+  | Throw_only, Some c, Some t ->
+      let foe : Catch_chip_plan.foe =
+        { species; level = t.level; nature = 0; ivs = no_ivs }
+      in
+      Catch_chip_plan.apply ~log ~ball:policy.ball_name c foe policy
+  | _ -> policy
+
 let rng_target ~log ~species ~chipper (tgt : Frlg_rng.Gift_target.t) :
     Rng_calibrated_steps.rng_target =
   {

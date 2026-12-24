@@ -951,7 +951,10 @@ the test as a true overlap, with what it shows. SV's check is
 into `fixtures/cross.probes.jsonl`. A reader PR that adds images adds its whole frames (not those
 `dev/reader_fixtures/redact_frame.py` greyed outside the reader's boxes) to the sample and its
 reader to `sv_cross_readers.ml`. A wrong reading is never hidden by loosening the test: it is fixed
-in that reader's PR, or counted in the test's known defects, a list that only shrinks.
+in that reader's PR, or counted in the test's known defects, a list that only shrinks, with one
+exception: a count may rise for a reader already listed, only by misreads on frames new to the
+sample, and the PR names them. A reader not yet listed, or more misreads on frames already there,
+still fails.
 
 A reader a program reads in one scene only (its probe subscribed for one plan step) may be listed
 in the test's `one_scene_readers`, with the step that reads it and the reason: the test still
@@ -964,6 +967,9 @@ joins that list; a reader read in many scenes (a battle's, the menus', the map's
   in chat, on #1725, the `Alert_mark` reader).
 - Why (one scene): "Olive_detector might be allowlist given we use it in a single scene in the game
   / a single step in the plan" (user, 2026-12-15, in chat, on #1729).
+- Why (a count may rise): asked whether a count may go up when new test frames expose old misreads
+  in a reader already on the list, if the PR names them, the user said "sure" (2026-12-23, in chat,
+  on #2023 and #2024).
 - Bad: a reader PR with twenty new frames that only its own test reads; a reader that takes the
   Options list's header for the Bag's, found on the console.
 - Good: the PR's whole frames in `cross_sample.txt`, the fixture remade, the new reader in the

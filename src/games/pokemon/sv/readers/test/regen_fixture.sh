@@ -379,7 +379,8 @@
 # And fixtures/walkable-ground.probes.jsonl and its .shifted.probes.jsonl:
 # images/walkable-ground (console A's Area Zero overworld frames, Scarlet and
 # Violet, 640x360: open grass, shaded slope, sunlit meadow, rock trail, and
-# rock walls, boulders, and cliffs ahead/to the sides) probed with
+# rock walls, boulders, and cliffs ahead/to the sides; and the cave past
+# Station 3, no grass in view; and dark grass as a scene fades in) probed with
 # Walkable_ground's probes (write_probe_spec.exe walkable-ground), shifted as
 # the radar's.
 #
