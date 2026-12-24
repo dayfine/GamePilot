@@ -11,6 +11,9 @@ type status = Policy_types.status =
   | Paralyzed  (** PAR. *)
   | Poisoned  (** PSN / TOX. *)
   | Burned  (** BRN. *)
+  | Poisoned_or_burned
+      (** A reader that cannot tell which: only a cure for every status is sure
+          to work. *)
   | Frozen  (** FRZ. *)
 
 type foe_threat = Policy_types.foe_threat = {
