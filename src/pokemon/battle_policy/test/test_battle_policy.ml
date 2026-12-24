@@ -252,6 +252,14 @@ let test_status_and_poison () =
   in
   check "poisoned or burned at safe HP uses full-heal"
     (item_of d_either = Some "full-heal");
+  let _, d_no_full_heal =
+    Turn_policy.choose policy
+      ~bag:(List.remove_assoc "full-heal" full_bag)
+      st
+      (mk_view ~hp:120.0 ~status:Poisoned_or_burned ())
+  in
+  check "poisoned or burned at safe HP attacks without a full-heal"
+    (is_attack d_no_full_heal);
   (* Poisoned at HP=45 <= D (30 + 20 poison = 50) -> full-restore (status + KO risk). *)
   let _, d3 =
     Turn_policy.choose policy ~bag:full_bag st
