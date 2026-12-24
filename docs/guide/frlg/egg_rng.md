@@ -250,8 +250,11 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
   fit that one frame than the target, or one plain egg can only be the target's shiny pickup and
   also fits another frame that the other eggs do not contradict. The run then aims at the frame
   found.
-- That stops with `egg_rng_held_missed` in two cases, and the log says which. In both, check the
-  TID and SID first: with a wrong one the shiny expected hatches plain, so a good save looks wrong.
+- If a plain egg showed it, check the TID and SID first: with a wrong one the shiny expected hatches
+  plain, so a good save looks wrong. Then keep the save, correct the ID, and run the pickup step with
+  `held_seed` and `held_advance` set to the frame first aimed at (the log's "aiming at 02's saved held
+  frame" line). Without them it aims at the frame found.
+- With the right IDs, the run stops with `egg_rng_held_missed` in two cases, and the log says which:
   - No attempts are left. Keep the save and run the pickup step again: it aims at the frame found.
   - No shiny pickup exists on that frame. Start the egg over with a new held save.
 - A held frame given with `held_seed` and `held_advance` is never corrected this way.
