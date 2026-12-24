@@ -98,9 +98,10 @@ type 'pocket game_steps = {
   answer_use_next : bool -> unit;
       (** On {!Use_next}: YES or NO; on {!Switch_offer}, NO (B). *)
   active_hp_low : unit -> bool;
-      (** True when the active battler's HP is low enough to heal before
-          attacking. Returns [false] where the game steps do not read battle HP.
-      *)
+      (** Whether the active battler needs an item first: low HP, or a status
+          the game steps cure. May be asked twice at one menu, after an item
+          failed; answers [false] for a cure found missing, and where HP is not
+          read. *)
   choose_slots : unit -> int list option;
       (** Optional per-turn move-slot preference (e.g. ranked against the active
           foe); [None] keeps the script's static [Attack] slot order. *)

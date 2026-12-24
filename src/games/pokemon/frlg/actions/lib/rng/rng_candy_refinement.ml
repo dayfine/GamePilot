@@ -153,7 +153,7 @@ let no_candies =
   }
 
 let calibrate ~log ~label ~species ~encounter ~target ?persistence
-    ?(candies = no_candies) correction obs =
+    ?(candies = no_candies) ?(on_hits = fun _ _ _ -> ()) correction obs =
   let advances_radius = Frlg_rng.Rolling_calibrator.advances_radius in
   match
     RMC.search_miss ~log ~label ~species ~encounter ~target ~advances_radius obs
@@ -161,6 +161,7 @@ let calibrate ~log ~label ~species ~encounter ~target ?persistence
   | None -> (correction.RMC.calibrator, None)
   | Some (search, obs, hits) -> (
       let r = refine ~log ~label candies search obs hits in
+      on_hits search r.observation r.hits;
       match
         RMC.decide ~log ~label ?persistence ~force_finish:true correction r.hits
       with

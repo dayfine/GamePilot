@@ -1,0 +1,41 @@
+{
+  "jsonrpc": "2.0",
+  "id": 82,
+  "method": "subscribe",
+  "params": {
+    "probes": [
+      {
+        "id": "place",
+        "kind": "core.camera_place@1",
+        "box": {
+          "x": 0.0125,
+          "y": 0.0625,
+          "w": 0.975,
+          "h": 0.91667
+        },
+        "delivery": "latest",
+        "maps": ["8f1c7e0a9d2b4c6e8f1c7e0a9d2b4c6e8f1c7e0a9d2b4c6e8f1c7e0a9d2b4c6e", "2a4c6e8f1c7e0a9d2b4c6e8f1c7e0a9d2b4c6e8f1c7e0a9d2b4c6e8f1c7e0a9d"],
+        "exclude": [
+          {
+            "x": 0.40938,
+            "y": 0.375,
+            "w": 0.18125,
+            "h": 0.60278
+          }
+        ],
+        "focal": 0.65625,
+        "work_width": 640,
+        "features": 2500,
+        "contrast": 0.008,
+        "edge": 15.0,
+        "clahe": 3.5,
+        "ratio": 0.85,
+        "ransac_px": 8.0,
+        "guide_px": [14.0, 7.0, 4.0],
+        "guide_distance": 330.0,
+        "inlier_px": 3.0,
+        "min_dt_ms": 250.0
+      }
+    ]
+  }
+}

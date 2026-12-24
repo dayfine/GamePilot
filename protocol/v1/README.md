@@ -1,4 +1,4 @@
-# Wire protocol v1.32
+# Wire protocol v1.34
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -51,6 +51,12 @@ v1.32 adds an optional `scale` to `core.gray_pixels@1` (`79-subscribe.gray_pixel
 in (0, 1]: the pixels come back at that share of the box's game pixels (each side rounded, at least
 1), so a wide box (a far band for a camera's yaw) is a few kilobytes a frame. A v1.31 program sends
 none and gets game pixels as before.
+v1.33 adds `probe.upload_point_map` (`80-upload_point_map.request.json`,
+`81-upload_point_map.response.json`): a map of 3D points, each with the SIFT descriptor it is known
+by, kept for the connection as templates are. A v1.32 program uploads none.
+v1.34 adds `core.camera_place@1` (`82-subscribe.camera_place.request.json`,
+`83-frame.camera_place.notification.json`): where the camera stands in such maps, from one picture.
+`hello` lists it; a v1.33 program never subscribes it.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one
@@ -128,10 +134,11 @@ size) every v1.1 message means the same in v1.2.
 ## Transport
 
 - TCP on `127.0.0.1`, default port 47900 (`--port`). Up to 16 clients at a time; one more gets an
-  error (-32600) and is closed. Each connection has its own probes, templates and frames, and every
-  method is served to every connection except input, which needs the input lease (below).
-  When a client disconnects, the daemon drops its probes and templates, and its queued commands
-  when it held the lease.
+  error (-32600) and is closed. Each connection has its own probes, templates, point maps and
+  frames, and every method is served to every connection except input, which needs the input lease
+  (below).
+  When a client disconnects, the daemon drops its probes, templates and point maps, and its
+  queued commands when it held the lease.
 - One JSON object per line, LF-terminated, UTF-8, no embedded newlines.
 - Requests have an `id`; the daemon answers each with exactly one `result` or `error`.
   Notifications (`frame`, `gap`, `batch_done`, `stop`; `watch.plan`, `watch.log` and `watch.run` from
@@ -166,6 +173,7 @@ size) every v1.1 message means the same in v1.2.
 | `backend.load_state` | `path` (a save state file; the daemon passes it to the backend unread) | `seq` after loading, the new `load` |
 | `backend.reset` | {} | `seq` after the reset, the new `load`: the machine restarts as from its power switch and boots from its cartridge save, held at its first frame until the next `submit` (or `cancel`), so that batch starts on the reset's frame (mGBA: the core's reset) |
 | `probe.upload_template` | `png`: a PNG file, base64 | `template`: the lowercase hex SHA-256 of the PNG bytes |
+| `probe.upload_point_map` (v1.33) | `points`: n x 3 little-endian float32 (x, y, z of each point, in the map's own axes and units), base64; `descriptors`: n x 128 bytes, each point's SIFT descriptor, base64 | `map`: the lowercase hex SHA-256 of the points' bytes followed by the descriptors'. No point, another length or a coordinate that is not finite is -32602 |
 | `subscribe` | `probes`: list of {`id`, `kind`, `box`, `delivery`, and `template` (and optionally `ink`, and with it `skip_seams`) for `core.template_match@1`, `template` for `core.template_ncc@1`, `min` and `max` for `core.color_count@1`, `test` for `core.line_shares@1`, `filters`, `min_area` and the optional `max_area`, `min_size`, `max_size`, `margin`, `template`, `shape`, `masked`, `space`, `ground` for `core.find@1`} | `subscribed`: ids |
 | `unsubscribe` | `ids`: probe ids | `unsubscribed`: the ids that were subscribed, now removed (others are ignored) |
 | `submit` | `batch_id`, optional `start_at_t_ms` (>= 0, absolute time on the daemon clock), `commands`: list of {`press`: buttons, optional `left_stick` and `right_stick`, `hold_ms`, `cooldown_ms`} or {`wait_ms`} | `batch_id`, `start_seq` |
@@ -237,8 +245,8 @@ size) every v1.1 message means the same in v1.2.
 ## Input lease
 
 `submit`, `cancel`, `backend.load_state` and `backend.reset` need the input lease; everything else (status,
-subscribe and frames, templates, saves) needs none, so any number of clients watch while one
-drives (`daemon/src/input_lease.h`).
+subscribe and frames, templates, point maps, saves) needs none, so any number of clients
+watch while one drives (`daemon/src/input_lease.h`).
 
 - A connection takes the free lease with `lease.acquire` (`35`, `36`) or implicitly with its first
   input, owned then by its `hello` name with the default ttl. Every input and every
@@ -434,6 +442,42 @@ share of the picture's width and height, rounded to 1e-5), `scale` (frame to ref
 when the reference was taken nearer, rounded to 1e-4) and `rot` (degrees, rounded to 1e-2); all
 zero when no similarity fits. An unknown reference hash is -32602 at subscribe time. It has no
 threshold: the program decides from the inliers and the pose whether the frame is at the place.
+
+`core.camera_place@1` (v1.34) gives where the camera that took the picture stands in maps of 3D
+points: `maps`, 1..8 `probe.upload_point_map` hashes (an unknown one is -32602 at subscribe time).
+The picture is resized to `work_width` (an integer in 64..1920, default 640; height by its aspect),
+made gray and evened with CLAHE (`clahe`, the clip limit, default 3.5, on 8 x 8 tiles); SIFT
+(`features`, default 2500; `contrast`, default 0.008; `edge`, default 15) finds features inside `box`
+less the `exclude` boxes, once for all maps. `focal` (required) is the focal length as a share of the
+picture's width; the picture's centre is the lens's. For each map, matches that pass Lowe's ratio
+test (`ratio` in (0, 1), default 0.85) give a first camera by RANSAC (`ransac_px`, default 8 work
+pixels), and each radius of `guide_px` (1..8 numbers, default [14, 7, 4]) then fits a camera without
+roll to the features found that near to where the camera before shows each point, with a descriptor
+nearer than `guide_distance` (default 330). The same picture and maps always give the same answer.
+
+The daemon works on it beside the frame loop, on one picture at a time: a result comes with a later
+frame and names its own picture by `seq` and `t_ms`, pictures that come meanwhile are not read, and
+`min_dt_ms` (default 0) is the least time between two that are. Every picture read is sent, also
+when it gives the numbers of the one before. `hits` has one entry per map, in order, `null` where no
+camera fits: also with fewer than 8 matches, and from the map on at which an error ends the read
+(the daemon logs it). Points nearer to the camera than 0.15 of the map's units are ignored, so
+choose a unit in which that is close by.
+
+- `x`, `y`, `z` (rounded to 1e-4), `yaw` and `tilt` (degrees, 1e-3): the camera, not the player, in
+  the map's own axes and units: `x` right, `y` down, `z` ahead. `yaw` is positive to the right (0
+  looks along the map's `z`, 90 along its `x`), `tilt` positive down. The place is never in the axes
+  of the camera that took the picture.
+- `inliers`: points seen within `inlier_px` (default 3 work pixels) of where this camera shows them.
+- `matched`: how many of the first matches the first camera explained, and `rival`: the most that
+  another camera explains among those this one does not (a look-alike place). `roll` (degrees, 1e-3):
+  how far the first camera was rolled, 0 for a camera that never rolls.
+- `sd`: standard deviations of [`x`, `y`, `z`, `yaw`, `tilt`] (1e-5) from the matches' scatter. The
+  map's own error is not in them, and they can be far too small when only far scenery is in view
+  (seen: a place 0.55 off with 0.09 reported). Never trust a place on `sd` alone: look at `inliers`
+  and at whether the maps agree too.
+
+It has no threshold: the program decides from these numbers, and from whether the maps agree,
+whether to believe a place.
 
 `core.color_count@1` takes `min` and `max`, [r, g, b] integers 0..255 with `min` <= `max` per
 channel (else -32602), and counts the box's pixels whose every channel lies in `min`..`max`, both

@@ -23,6 +23,23 @@ val refine :
   Rng_miss_search.hit list
 (** The hits whose Pokémon also shows the new observation, in order. *)
 
+type origin = {
+  hit : Rng_miss_search.hit;  (** Its seed and advance. *)
+  rng_method : Rng_state.rng_method;  (** Which states hold its IVs. *)
+  pokemon : Pokemon_generation.result;  (** What they generate. *)
+}
+(** One way the Pokémon read may have been generated. *)
+
+val origins :
+  generator ->
+  base_stats:Base_stats.entry ->
+  Rng_miss_search.observation ->
+  Rng_miss_search.hit list ->
+  origin list
+(** Every way a hit generates a Pokémon that shows the observation, in the hits'
+    order: a wild hit once per method that does, as the methods share the PID
+    and differ in the IVs. GamePilot's own. *)
+
 val indistinguishable :
   generator ->
   base_stats:Base_stats.entry ->

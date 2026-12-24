@@ -6,7 +6,7 @@
 *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
-(** The four probes {!shown} needs, for a game picture at [picture] in the frame
+(** The five probes {!shown} needs, for a game picture at [picture] in the frame
     (the [hello]'s viewport). *)
 
 type shares = {
@@ -14,10 +14,12 @@ type shares = {
   long_line : float;
   line_above : float;
   beside : float;
+  below : float;
 }
 (** Of each box's pixels, 0 to 1: cyan on the OK button's bottom edge; white at
     the end of the message's longest line, and in the same columns of the
-    shorter line above it; dark to the right of the message. *)
+    shorter line above it; dark to the right of the message, and below the OK
+    button. *)
 
 val shares : Effects.measurements -> shares option
 (** [None] when a probe is missing. *)
@@ -28,6 +30,7 @@ type limits = {
   long_line_max : float;
   line_above_max : float;
   beside_min : float;
+  below_min : float;
 }
 (** The least or most of each share on the error screen. *)
 

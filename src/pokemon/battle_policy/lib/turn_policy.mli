@@ -11,6 +11,9 @@ type status = Policy_types.status =
   | Paralyzed  (** PAR. *)
   | Poisoned  (** PSN / TOX. *)
   | Burned  (** BRN. *)
+  | Poisoned_or_burned
+      (** A reader that cannot tell which: only a cure for every status is sure
+          to work. *)
   | Frozen  (** FRZ. *)
 
 type foe_threat = Policy_types.foe_threat = {
@@ -100,9 +103,16 @@ val foe_threat_of_ints : int list -> foe_threat option
 (** Decodes a 7-, 8-, or 9-column [foe_threats] row from a plan file. *)
 
 val choose :
-  policy -> bag:(string * int) list -> state -> view -> state * decision
+  ?same_menu:bool ->
+  policy ->
+  bag:(string * int) list ->
+  state ->
+  view ->
+  state * decision
 (** Pure budgeted-setup decision table (rows 3–10 of
-    [PolicyState::choose_budgeted]). *)
+    [PolicyState::choose_budgeted]). Each call takes one turn off the Guard Spec
+    count, except with [same_menu] (default [false]): the policy asked again at
+    a menu it has counted, as after an item that was missing. *)
 
 val item_used : state -> view -> string -> state
 (** Updates stage boosts, Mist turns, budget, and medicine streak after [item]

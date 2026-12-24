@@ -75,3 +75,12 @@ val miss_catch :
     plan's catch is [Throw_only]. The miss's stats are unknown: the chips are
     worked out for 0 IVs and a neutral nature, so one whose nature lowers a
     defence takes a little more than reckoned. *)
+
+val read_shiny_ball_row :
+  where:string ->
+  cal_ball_row:int ->
+  park_on_shiny:bool ->
+  Json_field.obj ->
+  (int option, string) result
+(** Reads ["shiny_ball_row": "cal"]: the shiny's catch throws the [cal_ball_row]
+    ball. An error with [park_on_shiny], which catches nothing. *)

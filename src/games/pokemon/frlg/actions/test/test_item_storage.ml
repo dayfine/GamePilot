@@ -68,6 +68,7 @@ let steps f : S.game_steps =
       (fun () -> match f.menu with `Quantity _ -> true | _ -> false);
     read_quantity =
       (fun () -> match f.menu with `Quantity q -> Some q | _ -> None);
+    wait = ignore;
     close = (fun () -> note f "close");
   }
 
@@ -100,12 +101,30 @@ let withdrawn stock count () =
   Printf.sprintf "%s: withdrew %d; %d presses" o f.withdrawn
     (List.length f.trace - 2)
 
+let master = ("MASTER BALL", 999)
+
+(* [withdrawn] with look [n] at the quantity box (from 1) altered by [torn]. *)
+let withdrawn_through torn count () =
+  let f = make [ master ] in
+  let looks = ref 0 in
+  let read_quantity () =
+    incr looks;
+    torn !looks ((steps f).read_quantity ())
+  in
+  let run (st : S.game_steps) =
+    S.withdraw { st with read_quantity } ~log:ignore "MASTER BALL" count
+  in
+  let o = outcome f run in
+  Printf.sprintf "%s: withdrew %d" o f.withdrawn
+
+let unread_at looks look read = if List.mem look looks then None else read
+let misread_at look' value look read = if look = look' then Some value else read
+
 let checked stock count () =
   let f = make stock in
   outcome f (fun st -> S.check st ~log:ignore "MASTER BALL" count)
 
 let filler n = List.init n (fun i -> (Printf.sprintf "ITEM%d" i, 1))
-let master = ("MASTER BALL", 999)
 
 let presses ~now ~target ~stack =
   let rec go now n acc =
@@ -159,6 +178,15 @@ let cases =
     case "999 of 999: DOWN wraps to the stack"
       (withdrawn [ ("POTION", 1); master ] 999)
       "ok: withdrew 999; 6 presses";
+    case "two looks in a row do not read: looked at again"
+      (withdrawn_through (unread_at [ 2; 3 ]) 21)
+      "ok: withdrew 21";
+    case "the box never reads: stopped, nothing withdrawn"
+      (withdrawn_through (fun _ _ -> None) 21)
+      "item_storage_quantity: withdrew 0";
+    case "one look misread as the target: the second look goes on dialling"
+      (withdrawn_through (misread_at 2 21) 21)
+      "ok: withdrew 21";
     case "a stack of one: no quantity box"
       (withdrawn [ ("MASTER BALL", 1) ] 1)
       "ok: withdrew 1; 3 presses";

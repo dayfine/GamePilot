@@ -53,6 +53,14 @@ val refine :
   Frlg_rng.Rng_miss_search.hit list
 (** The hits that also show a later reading. *)
 
+val origins :
+  t ->
+  Frlg_rng.Rng_miss_search.observation ->
+  Frlg_rng.Rng_miss_search.hit list ->
+  Frlg_rng.Rng_miss_refine.origin list
+(** Every seed, advance and method the hits give for the reading
+    ({!Frlg_rng.Rng_miss_refine.origins}). *)
+
 val determined :
   t ->
   Frlg_rng.Rng_miss_search.observation ->

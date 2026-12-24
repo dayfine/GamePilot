@@ -61,12 +61,11 @@ let never_past_question (_ : Effects.measurements) = false
 
 (* In a scene the speaker's text is up already, and the A turns its page. The
    settle runs through whatever the answer starts, a battle included. *)
-let answer_yes ~log () =
-  ignore (Effects.submit [ press_a () ]);
-  Menu_input.answer_yes ~code:"no_question" ~taken:never_past_question
-    "the Yes/No question";
-  Menu_input.raise_error
-    (Scene_readings.settle Talk ~label:"answer" ~battle_ends:true ~log)
-
 let answer ~log ~yes () =
-  if yes then Menu_input.run (answer_yes ~log) else talk ~log ()
+  let code = "no_question" and what = "the Yes/No question" in
+  Menu_input.run (fun () ->
+      ignore (Effects.submit [ press_a () ]);
+      if yes then Menu_input.answer_yes ~code ~taken:never_past_question what
+      else Menu_input.answer_no ~code what;
+      Menu_input.raise_error
+        (Scene_readings.settle Talk ~label:"answer" ~battle_ends:true ~log))

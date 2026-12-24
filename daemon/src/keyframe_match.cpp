@@ -4,31 +4,15 @@
 #include <cmath>
 #include <numbers>
 #include <opencv2/calib3d.hpp>
-#include <opencv2/imgproc.hpp>
+
+#include "work_picture.h"
 
 namespace gamepilot {
 
 namespace {
 
-constexpr int kMaskKept = 255;
-
-cv::Rect work_rect(const Box& box, cv::Size size) {
-  const cv::Rect rect(static_cast<int>(std::lround(box.x * size.width)),
-                      static_cast<int>(std::lround(box.y * size.height)),
-                      static_cast<int>(std::lround(box.w * size.width)),
-                      static_cast<int>(std::lround(box.h * size.height)));
-  return rect & cv::Rect(0, 0, size.width, size.height);
-}
-
 KeyframeFeatures features_of(const cv::Mat& bgr, const KeyframeState& state) {
-  cv::Mat resized;
-  if (bgr.size() == state.work_size) {
-    resized = bgr;
-  } else {
-    cv::resize(bgr, resized, state.work_size, 0, 0, cv::INTER_AREA);
-  }
-  cv::Mat gray;
-  cv::cvtColor(resized, gray, cv::COLOR_BGR2GRAY);
+  const cv::Mat gray = gray_work_picture(bgr, state.work_size);
   KeyframeFeatures found;
   state.sift->detectAndCompute(gray, state.mask, found.points,
                                found.descriptors);
@@ -88,15 +72,8 @@ KeyframeState make_keyframe_state(const KeyframeSpec& spec, const Box& box,
                                   double picture_aspect,
                                   const std::vector<cv::Mat>& references) {
   KeyframeState state;
-  state.work_size = cv::Size(
-      spec.work_width,
-      std::max(
-          1, static_cast<int>(std::lround(spec.work_width / picture_aspect))));
-  state.mask = cv::Mat::zeros(state.work_size, CV_8U);
-  state.mask(work_rect(box, state.work_size)).setTo(kMaskKept);
-  for (const Box& hole : spec.exclude) {
-    state.mask(work_rect(hole, state.work_size)).setTo(0);
-  }
+  state.work_size = work_size_of(spec.work_width, picture_aspect);
+  state.mask = feature_mask(box, spec.exclude, state.work_size);
   state.sift = cv::SIFT::create(spec.features);
   for (const cv::Mat& reference : references) {
     state.references.push_back(features_of(reference, state));

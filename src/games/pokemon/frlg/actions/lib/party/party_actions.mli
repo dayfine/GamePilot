@@ -31,7 +31,8 @@ val member_menu : Effects.measurements -> bool
 val on_member_menu : int -> (unit -> 'a) -> 'a
 (** On the party: with the member's menu read ({!Frlg_readers.Member_menu},
     subscribed only here), the slot chosen until its menu shows, then the body.
-    Fails as [no_member_menu]. *)
+    Another member's menu already open is closed and the slot chosen once more.
+    Fails as [no_member_menu], or [not_closed] for that other menu. *)
 
 val choose_member_row : int -> taken:(Effects.measurements -> bool) -> unit
 (** On a member's menu, in the body of {!on_member_menu}: the row (from 0,

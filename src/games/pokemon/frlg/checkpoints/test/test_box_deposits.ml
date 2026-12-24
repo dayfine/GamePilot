@@ -36,7 +36,7 @@ type slot = Frlg_actions.Living_dex_plan.slot = { box : int; pos : int }
 
 type target = Frlg_actions.Deposit_target.t =
   | Slot of slot
-  | Box of int
+  | Boxes of int list
   | Living_dex
   | Stage of string
 [@@deriving show]

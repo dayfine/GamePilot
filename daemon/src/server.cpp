@@ -18,8 +18,6 @@ RpcError backend_error(const std::exception& error) {
   return RpcError(kBackendError, "backend error", std::move(data));
 }
 
-// A frame this far behind its slot is not caught up; pacing restarts from now.
-constexpr double kMaxLagMs = 250;
 // Longest wait between two network polls while pacing.
 constexpr double kMaxPollMs = 50;
 // Longest wait for a captured frame before the live loop polls the network
@@ -171,6 +169,9 @@ void Server::rebase_pacing() {
 void Server::run(const std::atomic<bool>& stop) {
   if (backend_.info().timing == Timing::kLive) {
     run_live(stop);
+    // Now, not when the backend goes: a camera place under way is waited for
+    // in between.
+    clear_input();
   } else {
     run_lockstep(stop);
   }
@@ -334,11 +335,15 @@ void Server::send_probe_results(std::int64_t seq, double t_ms) {
     }
     std::vector<std::pair<std::string, ProbeResult>> results;
     for (FrameProbe& probe : client->probes) {
-      if (!ensure_probe_mapped(probe, client->templates, viewport, frame)) {
+      if (!ensure_probe_mapped(probe, client->templates, viewport, frame,
+                               client->point_maps)) {
         continue;
       }
       if (std::optional<ProbeResult> result =
-              evaluate_probe(probe, frame, t_ms)) {
+              probe.camera_place
+                  ? exchange_camera_place(probe, frame, seq, t_ms,
+                                          camera_place_worker_)
+                  : evaluate_probe(probe, frame, t_ms)) {
         results.emplace_back(probe.spec.id, std::move(*result));
       }
     }
@@ -491,8 +496,8 @@ void Server::replace_input() {
   }
 }
 
-// The connection's probes and templates go with it; its queued batches too
-// when it held the lease (only the holder submits).
+// The connection's probes, templates and point maps go with it; its queued
+// batches too when it held the lease (only the holder submits).
 void Server::drop_client(ClientConnection& client, const char* reason) {
   if (run_ && run_->conn == client.number) {
     end_run();
@@ -740,7 +745,8 @@ pa::JsonObject Server::dispatch(ClientConnection& client,
       throw backend_error(error);
     }
   }
-  if (method == "probe.upload_template" || method == "subscribe" ||
+  if (method == "probe.upload_template" ||
+      method == "probe.upload_point_map" || method == "subscribe" ||
       method == "unsubscribe") {
     return dispatch_probes(client, request);
   }
@@ -762,13 +768,24 @@ pa::JsonObject Server::dispatch_probes(ClientConnection& client,
     }
     return upload_template_result(*hash);
   }
+  if (request.method == "probe.upload_point_map") {
+    const UploadPointMapParams upload = decode_upload_point_map(request.params);
+    const std::optional<std::string> hash =
+        client.point_maps.add(upload.points, upload.descriptors);
+    if (!hash) {
+      throw RpcError(kInvalidParams,
+                     "a point map needs n x 3 finite float32 points and n x "
+                     "128 descriptor bytes");
+    }
+    return upload_point_map_result(*hash);
+  }
   if (request.method == "subscribe") {
     const SubscribeParams subscribe = decode_subscribe(request.params);
     const BackendInfo& info = backend_.info();
     std::vector<FrameProbe> mapped;
     for (const ProbeSpec& probe : subscribe.probes) {
       mapped.push_back(map_probe(probe, client.templates, info.viewport,
-                                 info.width, info.height));
+                                 info.width, info.height, client.point_maps));
     }
     std::vector<std::string> ids;
     for (FrameProbe& probe : mapped) {

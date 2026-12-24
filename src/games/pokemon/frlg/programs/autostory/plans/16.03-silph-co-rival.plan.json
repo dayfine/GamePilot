@@ -160,6 +160,7 @@
           {
             "id": "rival_mail_glitch",
             "kind": "battle",
+            "time_limit_s": 1800,
             "declared_after": {
               "map": "SilphCo_7F",
               "tiles": [

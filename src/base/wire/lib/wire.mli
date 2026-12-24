@@ -116,6 +116,7 @@ type probe_spec = Probe.probe_spec = {
   find : Blob_find.params option;  (** [core.find@1] only *)
   motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
   keyframe : Keyframe_match.params option;  (** [core.keyframe_match@1] only *)
+  camera_place : Camera_place.params option;  (** [core.camera_place@1] only *)
   scale : float option;
       (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
           template's size, as a multiple of its size in frame pixels.
@@ -177,9 +178,12 @@ module Motion_flow = Motion_flow
 module Keyframe_match = Keyframe_match
 (** [core.keyframe_match@1]'s params and per-reference fits. *)
 
+module Camera_place = Camera_place
+(** [core.camera_place@1]'s params and per-map cameras. *)
+
 module Base64 = Base64
-(** The base64 that [core.gray_pixels@1]'s pixels and uploaded templates travel
-    in, for files that keep such pixels. *)
+(** The base64 that [core.gray_pixels@1]'s pixels and uploaded templates and
+    point maps travel in, for files that keep such pixels. *)
 
 val line_shares_probe :
   id:string ->
@@ -243,6 +247,11 @@ val keyframe_match_probe :
     matched by SIFT features against each reference (uploaded template hashes),
     one fit per reference. *)
 
+val camera_place_probe :
+  id:string -> box:box -> delivery:delivery -> Camera_place.params -> probe_spec
+(** [core.camera_place@1]: where the camera stands in each uploaded point map,
+    from the picture inside [box] less the params' excludes. *)
+
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 (** A colour measured over many pixels, each channel on 0..255. *)
 
@@ -275,6 +284,8 @@ type probe_result = Probe_result.probe_result =
           consecutive evaluated frames. *)
   | Keyframe_match of Keyframe_match.t
       (** [core.keyframe_match@1]: one fit per reference, in order. *)
+  | Camera_place of Camera_place.t
+      (** [core.camera_place@1]: the camera in each map, in order. *)
   | Other of json  (** a kind this side does not know yet, kept verbatim *)
 
 type frame = Probe_result.frame = {
@@ -351,6 +362,9 @@ type call = Jsonrpc_call.call =
       (** Writes the current frame to [path] as a PNG (a failure frame). *)
   | Upload_template of { png : string }
       (** [png]: the PNG file's bytes (base64 on the wire). *)
+  | Upload_point_map of { points : string; descriptors : string }
+      (** (v1.33) A map of n 3D points: the bytes of n x 3 little-endian float32
+          and of n x 128 SIFT descriptors. *)
   | Subscribe of probe_spec list
   | Unsubscribe of string list
       (** probe ids; the daemon stops measuring them *)
@@ -480,6 +494,13 @@ val upload_template_result_of_json : json -> (string, string) result
 
 val json_of_upload_template_result : string -> json
 (** The [probe.upload_template] result for this hash. *)
+
+val upload_point_map_result_of_json : json -> (string, string) result
+(** The map's hash: lowercase hex SHA-256 of its points' bytes followed by its
+    descriptors'. *)
+
+val json_of_upload_point_map_result : string -> json
+(** The [probe.upload_point_map] result for this hash. *)
 
 val subscribe_result_of_json : json -> (string list, string) result
 (** The [subscribe] result: the ids of the probes now subscribed. *)

@@ -255,9 +255,9 @@ let rec first_some = function
   | [] -> None
   | f :: rest -> ( match f () with Some _ as x -> x | None -> first_some rest)
 
-let choose policy ~bag state view =
+let choose ?(same_menu = false) policy ~bag state view =
   let state =
-    if state.mist_turns > 0 then
+    if state.mist_turns > 0 && not same_menu then
       { state with mist_turns = state.mist_turns - 1 }
     else state
   in

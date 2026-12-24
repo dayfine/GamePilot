@@ -58,6 +58,11 @@ let result_round_trips =
         Wire.(
           json_of_upload_template_result
             (decoded (upload_template_result_of_json j))) );
+    ( "probe.upload_point_map",
+      fun j ->
+        Wire.(
+          json_of_upload_point_map_result
+            (decoded (upload_point_map_result_of_json j))) );
     ( "subscribe",
       fun j ->
         Wire.(json_of_subscribe_result (decoded (subscribe_result_of_json j)))
@@ -269,6 +274,25 @@ let test_template_upload dir _ =
            {|{"jsonrpc":"2.0","id":1,"method":"probe.upload_template","params":{"png":%S}}|}
            text))
     [ "TWF"; "TW=u"; "TQ==TWFu"; "T!Fu" ]
+
+(* The golden map's two points and descriptors come back as the bytes sent. *)
+let test_point_map_upload dir _ =
+  let points = Bytes.create 24 in
+  List.iteri
+    (fun i v -> Bytes.set_int32_le points (4 * i) (Int32.bits_of_float v))
+    [ 0.25; 0.5; 3.5; -1.5; -0.75; 12. ];
+  assert_that
+    (golden_message dir "80-upload_point_map.request.json")
+    (matching ~msg:"map upload decoded as something else"
+       (function Wire.Request { call; _ } -> Some call | _ -> None)
+       (equal_to ~printer:call_text ~msg:"map upload differs"
+          (Wire.Upload_point_map
+             {
+               points = Bytes.to_string points;
+               descriptors = String.init 256 Char.chr;
+             })));
+  is_rejected ~msg:"bad base64 in a map decoded"
+    {|{"jsonrpc":"2.0","id":1,"method":"probe.upload_point_map","params":{"points":"TWF","descriptors":""}}|}
 
 let test_probe_constructors _ =
   let box = { Wire.x = 0.; y = 0.; w = 1.; h = 1. } in
@@ -670,6 +694,80 @@ let test_v1_32 dir _ =
   refused ~msg:"exclude off the picture"
     (K.params ~exclude:[ { x = 0.9; y = 0.; w = 0.2; h = 1. } ] [ "a" ])
 
+(* v1.34: core.camera_place@1. *)
+let test_camera_place dir _ =
+  let module C = Wire.Camera_place in
+  let golden = golden_message dir "82-subscribe.camera_place.request.json" in
+  let maps =
+    match subscribed golden with
+    | Some [ (s : Wire.probe_spec) ] ->
+        Option.fold ~none:[] ~some:(fun (p : C.params) -> p.maps) s.camera_place
+    | _ -> []
+  in
+  let focal = 0.65625 in
+  let params =
+    decoded
+      (C.params
+         ~exclude:[ { x = 0.40938; y = 0.375; w = 0.18125; h = 0.60278 } ]
+         ~min_dt_ms:250. ~focal maps)
+  in
+  let box = { Wire.x = 0.0125; y = 0.0625; w = 0.975; h = 0.91667 } in
+  assert_that golden
+    (matching ~msg:"camera_place subscribe decoded wrong" subscribed
+       (elements_are
+          [
+            equal_to ~printer:spec_text ~msg:"camera_place probe differs"
+              (Wire.camera_place_probe ~id:"place" ~box ~delivery:Latest params);
+          ]));
+  assert_that
+    (golden_message dir "83-frame.camera_place.notification.json")
+    (matching ~msg:"camera_place frame decoded wrong" frame_probes
+       (elements_are
+          [
+            probe "place"
+              (matching ~msg:"not camera_place"
+                 (function Wire.Camera_place p -> Some p | _ -> None)
+                 (equal_to
+                    {
+                      C.seq = 1805;
+                      t_ms = 30083.3;
+                      hits =
+                        [
+                          Some
+                            {
+                              camera =
+                                {
+                                  x = -0.0999;
+                                  y = -0.0195;
+                                  z = 1.5338;
+                                  yaw = -31.041;
+                                  tilt = 2.107;
+                                };
+                              inliers = 498;
+                              matched = 468;
+                              rival = 94;
+                              roll = -0.279;
+                              sd =
+                                {
+                                  x = 0.0003;
+                                  y = 0.00041;
+                                  z = 0.00043;
+                                  yaw = 0.00311;
+                                  tilt = 0.00368;
+                                };
+                            };
+                          None;
+                        ];
+                    }));
+          ]));
+  let refused ~msg r = assert_bool msg (Result.is_error r) in
+  refused ~msg:"no maps" (C.params ~focal []);
+  refused ~msg:"nine maps" (C.params ~focal (List.init 9 string_of_int));
+  refused ~msg:"no focal length" (C.params ~focal:0. [ "a" ]);
+  refused ~msg:"ratio 1" (C.params ~focal ~ratio:1. [ "a" ]);
+  refused ~msg:"no rounds" (C.params ~focal ~guide_px:[] [ "a" ]);
+  refused ~msg:"a round of 0 px" (C.params ~focal ~guide_px:[ 4.; 0. ] [ "a" ])
+
 (* Lease.describe_error: a lease refusal names its holder as Lease.describe
    does; any other error gives its code and message. *)
 let holder : Wire.Lease.t =
@@ -743,6 +841,7 @@ let () =
            "other kind with color stats fields stays Other" >:: test_other_kind;
            "probe result without kind rejected" >:: test_no_kind;
            "template upload" >:: test_template_upload dir;
+           "point map upload" >:: test_point_map_upload dir;
            "color count" >:: test_color_count dir;
            "daemon status" >:: test_daemon_status dir;
            "probe constructors and upload round trip"
@@ -752,6 +851,7 @@ let () =
            "v1.24 gray_pixels" >:: test_v1_24 dir;
            "v1.27 motion_flow" >:: test_v1_27 dir;
            "v1.31 keyframe_match" >:: test_v1_32 dir;
+           "v1.34 camera_place" >:: test_camera_place dir;
            "template_ncc scale" >:: test_template_ncc_scale dir;
            "gray_pixels scale" >:: test_gray_pixels_scale dir;
            "watch.counters with and without until_ms" >:: test_watch_counters;

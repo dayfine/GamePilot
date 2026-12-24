@@ -66,6 +66,7 @@ type probe_spec = Probe.probe_spec = {
   find : Blob_find.params option;
   motion_flow : Motion_flow.params option;
   keyframe : Keyframe_match.params option;
+  camera_place : Camera_place.params option;
   scale : float option;
 }
 
@@ -73,6 +74,7 @@ module Line_shares = Line_shares
 module Blob_find = Blob_find
 module Motion_flow = Motion_flow
 module Keyframe_match = Keyframe_match
+module Camera_place = Camera_place
 module Base64 = Base64
 
 let color_stats_probe = Probe.color_stats_probe
@@ -85,6 +87,7 @@ let gray_pixels_probe = Probe.gray_pixels_probe
 let scaled_gray_pixels_probe = Probe.scaled_gray_pixels_probe
 let motion_flow_probe = Probe.motion_flow_probe
 let keyframe_match_probe = Probe.keyframe_match_probe
+let camera_place_probe = Probe.camera_place_probe
 
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 
@@ -98,6 +101,7 @@ type probe_result = Probe_result.probe_result =
   | Gray_pixels of { width : int; height : int; pixels : string }
   | Motion_flow of Motion_flow.t
   | Keyframe_match of Keyframe_match.t
+  | Camera_place of Camera_place.t
   | Other of json
 
 type frame = Probe_result.frame = {
@@ -148,6 +152,7 @@ type call = Jsonrpc_call.call =
   | Save_state of { path : string }
   | Save_frame of { path : string }
   | Upload_template of { png : string }
+  | Upload_point_map of { points : string; descriptors : string }
   | Subscribe of probe_spec list
   | Unsubscribe of string list
   | Submit of {
@@ -206,6 +211,8 @@ let save_result_of_json = Backend.save_result_of_json
 let json_of_save_result = Backend.json_of_save_result
 let upload_template_result_of_json = Probe.upload_template_result_of_json
 let json_of_upload_template_result = Probe.json_of_upload_template_result
+let upload_point_map_result_of_json = Probe.upload_point_map_result_of_json
+let json_of_upload_point_map_result = Probe.json_of_upload_point_map_result
 let subscribe_result_of_json = Probe.subscribe_result_of_json
 let json_of_subscribe_result = Probe.json_of_subscribe_result
 let unsubscribe_result_of_json = Probe.unsubscribe_result_of_json

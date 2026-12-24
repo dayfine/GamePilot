@@ -166,9 +166,60 @@ struct MotionFlowState {
   }
 };
 
+// Settings for core.camera_place@1. "Work pixels" are those of the picture
+// resized to work_width.
+struct CameraPlaceSpec {
+  std::vector<std::string> maps;  // probe.upload_point_map hashes
+  // Picture-relative boxes left out of the probe's box (the player, the
+  // minimap).
+  std::vector<Box> exclude;
+  double focal = 0;      // focal length as a share of the picture's width
+  int work_width = 640;  // height by the picture's aspect
+  int features = 2500;   // SIFT's nfeatures
+  double contrast = 0.008;     // SIFT's contrastThreshold
+  double edge = 15;            // SIFT's edgeThreshold
+  double clahe = 3.5;          // CLAHE's clip limit, on 8 x 8 tiles
+  double ratio = 0.85;         // Lowe's ratio test
+  double ransac_px = 8;        // RANSAC reprojection threshold, work pixels
+  // Each round fits the camera to the features found within this many work
+  // pixels of where the round before shows each point.
+  std::vector<double> guide_px{14, 7, 4};
+  double guide_distance = 330;  // farthest descriptor such a feature may have
+  double inlier_px = 3;         // misfit under which a match counts
+  double min_dt_ms = 0;  // pictures closer than this to the last are skipped
+};
+
+// A camera in a map's own axes and units: x right, y down, z ahead.
+struct CameraPlaceHit {
+  double x = 0;
+  double y = 0;
+  double z = 0;
+  double yaw = 0;   // degrees, right positive
+  double tilt = 0;  // degrees, down positive
+  // Points seen within inlier_px of where this camera shows them.
+  int inliers = 0;
+  // First matches (before the guided rounds) one camera explains, and the most
+  // that another explains among those the hit does not.
+  int matched = 0;
+  int rival = 0;
+  double roll = 0;  // degrees the first camera was rolled
+  // Standard deviations of x, y, z, yaw and tilt from the matches' scatter;
+  // the map's own error is not in them.
+  std::array<double, 5> sd{};
+};
+
+struct CameraPlace {
+  // The picture read, which an earlier frame may have brought.
+  std::int64_t seq = 0;
+  double t_ms = 0;
+  // One per map, in order; nullopt where no camera fits.
+  std::vector<std::optional<CameraPlaceHit>> hits;
+};
+
 using ProbeResult =
     std::variant<ColorStats, TemplateMatch, TemplateNcc, ColorCount, LineShares,
-                 FindResult, GrayPixels, MotionFlowResult, KeyframeMatch>;
+                 FindResult, GrayPixels, MotionFlowResult, KeyframeMatch,
+                 CameraPlace>;
 
 inline constexpr std::string_view kColorStatsKind = "core.color_stats@1";
 inline constexpr std::string_view kTemplateMatchKind = "core.template_match@1";
@@ -179,6 +230,7 @@ inline constexpr std::string_view kFindKind = "core.find@1";
 inline constexpr std::string_view kGrayPixelsKind = "core.gray_pixels@1";
 inline constexpr std::string_view kMotionFlowKind = "core.motion_flow@1";
 inline constexpr std::string_view kKeyframeMatchKind = "core.keyframe_match@1";
+inline constexpr std::string_view kCameraPlaceKind = "core.camera_place@1";
 
 // The probe kinds this daemon evaluates, for hello and subscribe.
 const std::vector<std::string>& probe_kinds();

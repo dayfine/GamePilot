@@ -14,7 +14,7 @@ let default_lead_speed = 95
 let hud_status = function
   | Some Battle_hud.Asleep -> Turn_policy.Asleep
   | Some Paralyzed -> Paralyzed
-  | Some Other_status -> Poisoned
+  | Some Other_status -> Poisoned_or_burned
   | Some Healthy | None -> Healthy
 
 let index_of_foe ~from foes name =
@@ -72,66 +72,107 @@ let current_view ~log foes ~surf_empty ~last_hp_ratio ~last_foe_index :
 let zero_item bag item =
   List.map (fun (k, v) -> if k = item then (k, 0) else (k, v)) bag
 
+type game_steps = {
+  read_view :
+    surf_empty:bool ->
+    last_hp_ratio:float ->
+    last_foe_index:int ->
+    float * int * Turn_policy.view;
+  use_bag_item : needs_party:bool -> string -> bool;
+}
+
+let battle_game_steps ~log foes =
+  {
+    read_view = current_view ~log foes;
+    use_bag_item =
+      (fun ~needs_party item ->
+        Option.is_some
+          (Checkpoint_battles.use_bag_item ~log ~needs_party [ item ]));
+  }
+
 type runtime = {
   mutable st : Turn_policy.state;
   mutable bag : (string * int) list;
   mutable pending : (string * bool * Turn_policy.view) option;
+  mutable item_failed : bool;
+      (** The item step of this menu failed: the next question is asked at the
+          same menu. *)
   mutable surf_empty : bool;
   mutable last_hp_ratio : float;
   mutable last_foe_index : int;
 }
+
+let new_runtime ?budget () =
+  {
+    st = Turn_policy.start ?budget ();
+    bag = Args.default_bag;
+    pending = None;
+    item_failed = false;
+    surf_empty = false;
+    last_hp_ratio = 1.0;
+    last_foe_index = 0;
+  }
 
 let record_used rt view slug =
   rt.st <- Turn_policy.item_used rt.st view slug;
   rt.bag <- Fight_budget.spend_bag rt.bag slug;
   if slug = "elixir" || slug = "max-elixir" then rt.surf_empty <- false
 
-let rec apply_decision ~log policy rt view = function
-  | Turn_policy.Attack _ -> false
-  | Use_item { item; party_member; _ } ->
-      try_use_item ~log policy rt view ~item ~party_member
+let choose ~log ~same_menu policy rt view =
+  let st, decision =
+    Turn_policy.choose ~same_menu policy ~bag:rt.bag rt.st view
+  in
+  rt.st <- st;
+  log ("Setup battle: " ^ Turn_policy.state_line st view decision);
+  decision
 
-and try_use_item ~log policy rt view ~item ~party_member =
-  match
-    Checkpoint_battles.use_bag_item ~log ~needs_party:party_member [ item ]
-  with
-  | Some slug ->
-      record_used rt view slug;
+let rec try_use_item ~log policy game_steps rt view ~item ~party_member =
+  if game_steps.use_bag_item ~needs_party:party_member item then (
+    record_used rt view item;
+    true)
+  else (
+    rt.bag <- zero_item rt.bag item;
+    match choose ~log ~same_menu:true policy rt view with
+    | Turn_policy.Attack _ -> false
+    | Use_item { item; party_member; _ } ->
+        try_use_item ~log policy game_steps rt view ~item ~party_member)
+
+let item_due ~log policy game_steps rt =
+  let hp_ratio, foe_index, view =
+    game_steps.read_view ~surf_empty:rt.surf_empty
+      ~last_hp_ratio:rt.last_hp_ratio ~last_foe_index:rt.last_foe_index
+  in
+  rt.last_hp_ratio <- hp_ratio;
+  rt.last_foe_index <- Int.max rt.last_foe_index foe_index;
+  let same_menu = rt.item_failed in
+  rt.item_failed <- false;
+  match choose ~log ~same_menu policy rt view with
+  | Use_item { item; party_member; _ } ->
+      rt.pending <- Some (item, party_member, view);
       true
-  | None ->
-      rt.bag <- zero_item rt.bag item;
-      let st', next = Turn_policy.choose policy ~bag:rt.bag rt.st view in
-      rt.st <- st';
-      log ("Setup battle: " ^ Turn_policy.state_line st' view next);
-      apply_decision ~log policy rt view next
+  | Attack _ ->
+      rt.pending <- None;
+      false
+
+let use_due_item ~log policy game_steps rt =
+  match rt.pending with
+  | None -> false
+  | Some (item, party_member, view) ->
+      rt.pending <- None;
+      let used =
+        try_use_item ~log policy game_steps rt view ~item ~party_member
+      in
+      rt.item_failed <- not used;
+      used
 
 let wrap_steps ~log policy foes rt
     (base : Bag_screen.pocket Pokemon_battle.Battle.game_steps) =
-  let active_hp_low () =
-    let hp_ratio, foe_index, view =
-      current_view ~log foes ~surf_empty:rt.surf_empty
-        ~last_hp_ratio:rt.last_hp_ratio ~last_foe_index:rt.last_foe_index
-    in
-    rt.last_hp_ratio <- hp_ratio;
-    rt.last_foe_index <- Int.max rt.last_foe_index foe_index;
-    let st', dec = Turn_policy.choose policy ~bag:rt.bag rt.st view in
-    rt.st <- st';
-    log ("Setup battle: " ^ Turn_policy.state_line st' view dec);
-    match dec with
-    | Use_item { item; party_member; _ } ->
-        rt.pending <- Some (item, party_member, view);
-        true
-    | Attack _ ->
-        rt.pending <- None;
-        false
-  in
+  let game_steps = battle_game_steps ~log foes in
+  let active_hp_low () = item_due ~log policy game_steps rt in
   let use_item (item : Bag_screen.pocket Pokemon_battle.Battle.item) =
-    match rt.pending with
-    | Some (slug, party_member, view) when item.row < 0 ->
-        rt.pending <- None;
-        apply_decision ~log policy rt view
-          (Use_item { item = slug; party_member; why = "" })
-    | _ -> base.use_item item
+    if Option.is_some rt.pending && item.row < 0 then
+      use_due_item ~log policy game_steps rt
+    else base.use_item item
   in
   let move_result_name : Pokemon_battle.Battle.move_result -> string = function
     | Chosen -> "chosen"
@@ -202,16 +243,7 @@ let with_setup_budget (script : _ Pokemon_battle.Battle_script.t) =
 
 let run_battle t policy ~budget ~foes ~reserve script =
   let log = t.config.log in
-  let rt =
-    {
-      st = Turn_policy.start ?budget ();
-      bag = Args.default_bag;
-      pending = None;
-      surf_empty = false;
-      last_hp_ratio = 1.0;
-      last_foe_index = 0;
-    }
-  in
+  let rt = new_runtime ?budget () in
   let choose_slots = choose_slots_for ~log ~reserve rt foes t.party_moves in
   let base =
     Frlg_battle.Battle_steps.make ~log ~read_forget_list

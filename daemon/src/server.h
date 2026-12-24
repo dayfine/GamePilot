@@ -5,12 +5,13 @@
 // since the client's previous frame. With a live backend (the Switch) it is the
 // server thread of two: it takes each captured frame from the backend's ring,
 // probes it the same way, and hands timed key segments to the controller when
-// they are due.
+// they are due. core.camera_place@1 alone is read on a thread of its own
+// (camera_place_worker.h).
 //
 // Any number of clients (up to kMaxClients). Each has its own probes,
-// templates and frames; reads are served to all of them. Input (submit,
-// cancel, backend.load_state) needs the input lease (input_lease.h): one
-// connection at a time drives, the others watch or are refused.
+// templates, point maps and frames; reads are served to all of them. Input
+// (submit, cancel, backend.load_state) needs the input lease (input_lease.h):
+// one connection at a time drives, the others watch or are refused.
 //
 // With a watch page (ServerOptions::watch, server_watch.cpp) the loop also
 // serves its HTTP connections: the frame, the probes and the health from here,
@@ -42,6 +43,7 @@
 #include "log_tail.h"
 #include "live_schedule.h"
 #include "net.h"
+#include "point_map_store.h"
 #include "probe_evaluation.h"
 #include "rpc.h"
 #include "run_journal.h"
@@ -52,6 +54,11 @@
 #include "watch_server.h"
 
 namespace gamepilot {
+
+// A lockstep server this far behind its frame clock does not catch up: pacing
+// restarts from now. Up to it, late frames run at once, so a wait that starts
+// late can be over this much early.
+inline constexpr double kMaxLagMs = 250;
 
 // How frames are recorded into `run_folder/frames`:
 //   kOff      no frames written
@@ -112,6 +119,7 @@ struct ClientConnection {
   // to emit a `gap` notification when seq skips.
   std::optional<FrameStamp> last_every_frame;
   TemplateStore templates;
+  PointMapStore point_maps;
 };
 
 // A run attached to the daemon by its connection's hello (v1.29, protocol/v1
@@ -229,6 +237,7 @@ class Server {
   const Clock& clock_;
   Socket listener_;
   std::vector<std::unique_ptr<ClientConnection>> clients_;
+  CameraPlaceWorker camera_place_worker_;
   int connections_ = 0;  // connections accepted so far
   pa::FileIO wire_log_;
 

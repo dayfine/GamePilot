@@ -147,9 +147,9 @@ val calibrate_wild_miss :
   Rng_miss_calibration.summary_miss ->
   Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option
 (** A wild miss's calibration ({!Rng_candy_refinement.calibrate}) against the
-    plan's slot table: up to [max_rare_candies] (default 0, the fork's
-    [MAX_RARE_CANDIES]) on the catch in [slot] while its reading matches several
-    states. Persisted to [persistence] only when [is_switch]. *)
+    plan's slot table, with up to [max_rare_candies] (default 0) on the catch in
+    [slot] while several states match. Persisted only when [is_switch]. A catch
+    of the target's species logs its origin ({!Catch_origins}). *)
 
 val keeps_shiny :
   log:(string -> unit) ->

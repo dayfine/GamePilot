@@ -1,6 +1,6 @@
 (** Probe specs, the probes a client subscribes, and the
-    [probe.upload_template], [subscribe] and [unsubscribe] results. What the
-    probes measure is {!Probe_result}. *)
+    [probe.upload_template], [probe.upload_point_map], [subscribe] and
+    [unsubscribe] results. What the probes measure is {!Probe_result}. *)
 
 type json = Yojson.Safe.t
 (** A decoded JSON value: a probe spec or a call's result. *)
@@ -48,6 +48,7 @@ type probe_spec = {
   find : Blob_find.params option;  (** [core.find@1] only *)
   motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
   keyframe : Keyframe_match.params option;  (** [core.keyframe_match@1] only *)
+  camera_place : Camera_place.params option;  (** [core.camera_place@1] only *)
   scale : float option;
       (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
           template's size, as a multiple of its size in frame pixels.
@@ -84,6 +85,9 @@ val motion_flow_kind : string
 
 val keyframe_match_kind : string
 (** ["core.keyframe_match@1"], the kind {!keyframe_match_probe} subscribes. *)
+
+val camera_place_kind : string
+(** ["core.camera_place@1"], the kind {!camera_place_probe} subscribes. *)
 
 val color_stats_probe : id:string -> box:box -> delivery:delivery -> probe_spec
 (** A [core.color_stats@1] probe: the mean and standard deviation of [box]'s
@@ -178,6 +182,11 @@ val keyframe_match_probe :
 (** A [core.keyframe_match@1] probe: the picture inside [box] (less the params'
     excludes) matched against each reference. *)
 
+val camera_place_probe :
+  id:string -> box:box -> delivery:delivery -> Camera_place.params -> probe_spec
+(** A [core.camera_place@1] probe: the picture inside [box] (less the params'
+    excludes) placed in each map. *)
+
 val probe_spec_of_json : json -> (probe_spec, string) result
 (** One probe of a [subscribe] request; a missing field, an unknown delivery or
     a kind's bad settings is an [Error]. *)
@@ -192,6 +201,13 @@ val upload_template_result_of_json : json -> (string, string) result
 
 val json_of_upload_template_result : string -> json
 (** The [probe.upload_template] result, as {!upload_template_result_of_json}
+    reads it. *)
+
+val upload_point_map_result_of_json : json -> (string, string) result
+(** The [probe.upload_point_map] result: the map's hash. *)
+
+val json_of_upload_point_map_result : string -> json
+(** The [probe.upload_point_map] result, as {!upload_point_map_result_of_json}
     reads it. *)
 
 val subscribe_result_of_json : json -> (string list, string) result
