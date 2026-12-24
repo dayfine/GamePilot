@@ -8,9 +8,9 @@
 // they are due.
 //
 // Any number of clients (up to kMaxClients). Each has its own probes,
-// templates and frames; reads are served to all of them. Input (submit,
-// cancel, backend.load_state) needs the input lease (input_lease.h): one
-// connection at a time drives, the others watch or are refused.
+// templates, point maps and frames; reads are served to all of them. Input
+// (submit, cancel, backend.load_state) needs the input lease (input_lease.h):
+// one connection at a time drives, the others watch or are refused.
 //
 // With a watch page (ServerOptions::watch, server_watch.cpp) the loop also
 // serves its HTTP connections: the frame, the probes and the health from here,
@@ -42,6 +42,7 @@
 #include "log_tail.h"
 #include "live_schedule.h"
 #include "net.h"
+#include "point_map_store.h"
 #include "probe_evaluation.h"
 #include "rpc.h"
 #include "run_journal.h"
@@ -112,6 +113,7 @@ struct ClientConnection {
   // to emit a `gap` notification when seq skips.
   std::optional<FrameStamp> last_every_frame;
   TemplateStore templates;
+  PointMapStore point_maps;
 };
 
 // A run attached to the daemon by its connection's hello (v1.29, protocol/v1

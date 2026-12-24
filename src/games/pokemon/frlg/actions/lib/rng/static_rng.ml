@@ -26,6 +26,7 @@ type plan = {
   catch_mode : W.catch_mode;
   visual_shiny_check : bool;
   cal_ball_row : int;
+  catch_misses : bool;
   park_on_shiny : bool;
   shiny_ball_row : int option;
   trigger : trigger;
@@ -54,16 +55,6 @@ let read_first ~options ~default_frame_model ~where args =
   let+ mode = W.catch_mode ~where ~options capture args in
   (advances, attempts, capture, model, mode)
 
-(* ["shiny_ball_row": "cal"]: the shiny's catch throws the cal_ball_row ball. *)
-let read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args =
-  match J.string_opt ~where "shiny_ball_row" args with
-  | Error e -> Error e
-  | Ok None -> Ok None
-  | Ok (Some "cal") when park_on_shiny ->
-      J.error "%sshiny_ball_row catches the shiny park_on_shiny parks" where
-  | Ok (Some "cal") -> Ok (Some cal_ball_row)
-  | Ok (Some other) -> J.error "%sshiny_ball_row %S is not \"cal\"" where other
-
 (* Fields read last first, as the decoder that raised read them: same error. *)
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* (min_advance, max_advance), attempts, capture, frame_model, catch_mode =
@@ -75,10 +66,15 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* trigger = Static_encounter_presses.read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
   let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
+  let* catch_misses = J.bool_or ~where ~default:true "catch_misses" args in
   let* shiny_ball_row =
-    read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args
+    Static_targets.read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args
   in
   let* visual_shiny_check = W.visual_shiny_check ~where ~frame_model args in
+  let* () =
+    if catch_misses || visual_shiny_check then Ok ()
+    else J.error "%scatch_misses false needs visual_shiny_check" where
+  in
   let most = W.max_ingame_offset and boot = max_boot_offset_ms in
   let* ingame_offset = opt "ingame_offset" ~low:(-most) ~high:most in
   let* seed_shift = opt "seed_shift" ~low:0 ~high:W.max_id in
@@ -103,6 +99,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     catch_mode;
     visual_shiny_check;
     cal_ball_row;
+    catch_misses;
     park_on_shiny;
     shiny_ball_row;
     trigger = Option.value ~default:trigger listed;
@@ -212,9 +209,13 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
   let is_switch = plan.frame_model = "switch" in
   let { species; chipper; _ } : plan = plan in
   let of_gift = Static_targets.rng_target ~log ~species ~chipper in
-  let miss_policy () =
-    Static_targets.miss_catch ~log ~species ~chipper ~catch_mode:plan.catch_mode
-      (W.throw_only_policy plan.capture)
+  let calibration_catch ~species:_ =
+    if plan.catch_misses then
+      Some
+        (Static_targets.miss_catch ~log ~species ~chipper
+           ~catch_mode:plan.catch_mode
+           (W.throw_only_policy plan.capture))
+    else None
   in
   let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
@@ -243,7 +244,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       keep_plain = false;
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
-      calibration_catch = (fun ~species:_ -> Some (miss_policy ()));
+      calibration_catch;
       initial_target = of_gift tgt;
       find_target;
       find_encounter =

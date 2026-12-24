@@ -11,6 +11,7 @@
 #include "Common/Cpp/Filesystem/FileIO.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
 #include "check.h"
+#include "point_map_store.h"
 #include "rpc.h"
 #include "sent_results.h"
 #include "template_store.h"
@@ -434,6 +435,41 @@ void check_upload(const std::map<std::string, pa::JsonValue>& files) {
     CHECK(image->at<cv::Vec3b>(0, 2) == cv::Vec3b(0, 0, 255));
   }
   CHECK(store.add_png(decode_upload_template(upload.params).png) == hash);
+}
+
+// The golden map holds two points and their descriptors; its hash is the golden
+// response's. A cut map, one with no point and one with a NaN are refused.
+void check_point_map_upload(const std::map<std::string, pa::JsonValue>& files) {
+  const Request upload =
+      decode_request(files.at("80-upload_point_map.request.json"));
+  CHECK(upload.method == "probe.upload_point_map");
+  const UploadPointMapParams params = decode_upload_point_map(upload.params);
+  PointMapStore store;
+  const auto hash = store.add(params.points, params.descriptors);
+  CHECK(hash.has_value());
+  if (!hash) {
+    return;
+  }
+  CHECK(result_message(pa::JsonValue(std::int64_t{80}),
+                       upload_point_map_result(*hash)) ==
+        files.at("81-upload_point_map.response.json"));
+  const PointMap* map = store.find(*hash);
+  CHECK(map != nullptr && map->points.rows == 2 && map->descriptors.rows == 2);
+  if (map != nullptr) {
+    CHECK(map->points.at<double>(0, 2) == 3.5 &&
+          map->points.at<double>(1, 0) == -1.5);
+    CHECK(map->descriptors.at<float>(0, 127) == 127 &&
+          map->descriptors.at<float>(1, 127) == 255);
+  }
+  CHECK(store.add(params.points, params.descriptors) == hash);
+  CHECK(store.find("gone") == nullptr);
+
+  CHECK(!store.add("", ""));
+  CHECK(!store.add(params.points, params.descriptors.substr(1)));
+  CHECK(!store.add(params.points.substr(1), params.descriptors));
+  std::string not_a_number = params.points;
+  not_a_number.replace(0, 4, std::string("\x00\x00\xc0\x7f", 4));
+  CHECK(!store.add(not_a_number, params.descriptors));
 }
 
 void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
@@ -881,7 +917,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 79;
+  constexpr std::size_t kGoldenFiles = 81;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);
@@ -889,6 +925,7 @@ int main() {
     check_keepawake_set(files);
     check_run_records(files);
     check_upload(files);
+    check_point_map_upload(files);
     check_encoders(files);
     check_changed_results(files);
   }

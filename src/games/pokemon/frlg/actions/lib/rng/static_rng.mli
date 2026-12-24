@@ -45,6 +45,11 @@ type plan = {
       (** 0-based row in the Poké Balls pocket thrown during fast non-shiny
           calibration catches on Switch (default [0], overridable via
           [--options cal_ball_row=N]). *)
+  catch_misses : bool;
+      (** Catch each Switch miss for a calibration sample ([true] by default).
+          [false]: reset at once and time another target, the offsets unchanged;
+          for a console whose misses already land beside their targets. An error
+          without [visual_shiny_check], which finds the misses. *)
   park_on_shiny : bool;
       (** Leave the battle at turn 1 when the intro confirms a shiny: parked for
           a person, or for a roamer fled ({!Roamer_hunt}) so the save keeps it
@@ -137,10 +142,10 @@ val live_calibrated_game_steps :
   plan ->
   Frlg_rng.Gift_target.t ->
   Wild_rng.game_steps
-(** Live {!Wild_rng.game_steps} built via {!Rng_calibrated_steps.make}: on
-    Switch, each visual miss is caught for a calibration sample, the offsets
-    move and are persisted to [persistence] (none: not persisted), and
-    parity-locked targets are skipped. [find_battle] as {!find_encounter}'s. *)
+(** Live {!Wild_rng.game_steps} built via {!Rng_calibrated_steps.make}. A Switch
+    miss caught (see [catch_misses]) moves the offsets, persisted to
+    [persistence] if given; parity-locked targets are skipped. [find_battle] as
+    {!find_encounter}'s. *)
 
 val run :
   Wild_rng.game_steps -> attempts:int -> Capture_plan.t -> party:int -> outcome

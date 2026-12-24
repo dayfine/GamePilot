@@ -1,6 +1,6 @@
 (** Probe specs, the probes a client subscribes, and the
-    [probe.upload_template], [subscribe] and [unsubscribe] results. What the
-    probes measure is {!Probe_result}. *)
+    [probe.upload_template], [probe.upload_point_map], [subscribe] and
+    [unsubscribe] results. What the probes measure is {!Probe_result}. *)
 
 type json = Yojson.Safe.t
 (** A decoded JSON value: a probe spec or a call's result. *)
@@ -192,6 +192,13 @@ val upload_template_result_of_json : json -> (string, string) result
 
 val json_of_upload_template_result : string -> json
 (** The [probe.upload_template] result, as {!upload_template_result_of_json}
+    reads it. *)
+
+val upload_point_map_result_of_json : json -> (string, string) result
+(** The [probe.upload_point_map] result: the map's hash. *)
+
+val json_of_upload_point_map_result : string -> json
+(** The [probe.upload_point_map] result, as {!upload_point_map_result_of_json}
     reads it. *)
 
 val subscribe_result_of_json : json -> (string list, string) result

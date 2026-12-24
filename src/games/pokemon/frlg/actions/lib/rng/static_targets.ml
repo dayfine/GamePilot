@@ -120,6 +120,17 @@ let miss_catch ~log ~species ~chipper ~catch_mode
       Catch_chip_plan.apply ~log ~ball:policy.ball_name c foe policy
   | _ -> policy
 
+let read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args =
+  match Json_field.string_opt ~where "shiny_ball_row" args with
+  | Error e -> Error e
+  | Ok None -> Ok None
+  | Ok (Some "cal") when park_on_shiny ->
+      Json_field.error "%sshiny_ball_row catches the shiny park_on_shiny parks"
+        where
+  | Ok (Some "cal") -> Ok (Some cal_ball_row)
+  | Ok (Some other) ->
+      Json_field.error "%sshiny_ball_row %S is not \"cal\"" where other
+
 let rng_target ~log ~species ~chipper (tgt : Frlg_rng.Gift_target.t) :
     Rng_calibrated_steps.rng_target =
   {

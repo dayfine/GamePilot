@@ -66,8 +66,8 @@ let subscribe_matches r ~logged ~sent =
 let unsubscribe_matches r ~logged ~sent =
   List.filter (fun id -> not (List.mem id r.added)) sent = logged
 
-(* The field of a probe request (subscribe, unsubscribe, template upload) that
-   does not match the log's. *)
+(* The field of a probe request (subscribe, unsubscribe, template or point
+   map upload) that does not match the log's. *)
 let differing_probe_field r (e : Wire.request) (a : Wire.request) =
   match (e.call, a.call) with
   | Wire.Subscribe ep, Wire.Subscribe ap
@@ -78,6 +78,9 @@ let differing_probe_field r (e : Wire.request) (a : Wire.request) =
       Some "ids"
   | Wire.Upload_template ep, Wire.Upload_template ap when ep.png <> ap.png ->
       Some "template"
+  | Wire.Upload_point_map ep, Wire.Upload_point_map ap
+    when ep.points <> ap.points || ep.descriptors <> ap.descriptors ->
+      Some "point map"
   | _ -> None
 
 (* The field of a submit that does not match the log's. *)

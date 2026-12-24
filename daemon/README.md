@@ -148,7 +148,8 @@ runs frames` uses it to show a run's recorded frames.
 | `src/probe_images.cpp` | the offline `probe_images` tool |
 | `src/contact_sheet.cpp` | the `contact_sheet` tool: images in one labelled grid |
 | `src/template_store.*` | uploaded templates, decoded and keyed by the SHA-256 of their PNG bytes |
-| `src/base64.*` | base64 decoding for template uploads |
+| `src/point_map_store.*` | uploaded point maps (3D points and their descriptors), checked and keyed by the SHA-256 of their bytes |
+| `src/base64.*` | base64 decoding for template and point map uploads, encoding for `core.gray_pixels@1` |
 | `src/schedule.*` | command batches to key masks on exact frames |
 | `src/rpc.*` | v1 messages to and from structs |
 | `src/server.*` | the JSON-RPC server and the frame loop |
