@@ -31,7 +31,6 @@
   test_menu_actions
   test_grind
   test_member_level
-  test_member_menu_choice
   test_party_summary
   test_mail_glitch_actions
   test_mail_glitch_use
@@ -104,7 +103,6 @@
   test_menu_actions
   test_grind
   test_member_level
-  test_member_menu_choice
   test_party_summary
   test_mail_glitch_actions
   test_mail_glitch_use
@@ -730,6 +728,23 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_member_menu_choice)
+ (modules test_member_menu_choice)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_deriving.show)))
 
 (rule
  (copy
