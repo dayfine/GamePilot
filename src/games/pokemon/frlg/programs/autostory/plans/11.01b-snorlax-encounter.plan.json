@@ -1,0 +1,155 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "execution": {
+    "menu": "full",
+    "supplies": {
+      "lead": "after_brock"
+    }
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "checkpoint: From facing the Snorlax (11.01a) to east of the Cycling Road gate, saved there: Route 16's west part has six Bikers no way passes unseen. PokeGuy runs (Lv30, base Speed 30: RUN works first try). --options snorlax_rng=true catches a shiny instead; it needs a free party slot, Mono sound and the console's TID/SID. Second half of the fork's StoryData/frlg-11.01.plan.json.",
+    "postconditions": {
+      "position": {
+        "map": "Route16",
+        "tiles": [
+          [28, 13]
+        ],
+        "facing": "west"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "11.01b-snorlax-encounter",
+    "title": "Wake Route 16's Snorlax with the POKE FLUTE and run from it, or catch it shiny with snorlax_rng=true",
+    "start": {
+      "map": "Route16",
+      "tiles": [
+        [32, 13]
+      ],
+      "facing": "west"
+    },
+    "events": [
+      {
+        "id": "snorlax_encounter",
+        "kind": "branch",
+        "when": "option:snorlax_rng=true",
+        "then": [
+          {
+            "id": "snorlax_rng_venusaur",
+            "time_limit_s": 7200,
+            "kind": "game_action",
+            "action": "static_rng",
+            "args": {
+              "species": "snorlax",
+              "trigger": "poke_flute",
+              "advances": [900, 4000],
+              "ball": "great-ball",
+              "balls": 99,
+              "catch_mode": "throw_only",
+              "wall_slot": 1,
+              "chipper": {
+                "species": "venusaur",
+                "level": 42,
+                "moves": ["tackle", "razor-leaf", "leech-seed", "vine-whip"]
+              },
+              "visual_shiny_check": true,
+              "cal_ball_row": 0,
+              "attempts": 40
+            },
+            "skip_if": ["option:starter!=bulbasaur"],
+            "why": "hard reset, then the flute's last A timed for the soonest shiny Method 1 Snorlax (Lv30) on the console's TID/SID. Venusaur, in slot 1, chips it by worked-out damage, then Great Balls; it must be Lv42 or lower, or the knock-out risk is understated. A miss is caught to calibrate, never saved"
+          },
+          {
+            "id": "snorlax_rng",
+            "time_limit_s": 7200,
+            "kind": "game_action",
+            "action": "static_rng",
+            "args": {
+              "species": "snorlax",
+              "trigger": "poke_flute",
+              "advances": [900, 4000],
+              "ball": "great-ball",
+              "balls": 99,
+              "catch_mode": "throw_only",
+              "visual_shiny_check": true,
+              "cal_ball_row": 0,
+              "attempts": 40
+            },
+            "skip_if": ["option:starter=bulbasaur"],
+            "why": "the same for the other starters, with balls only: their moves here are not set down for a chip plan"
+          },
+          {
+            "id": "leave_snorlax_summary",
+            "kind": "game_action",
+            "action": "leave_gift_summary",
+            "args": {},
+            "declared_after": {
+              "map": "Route16",
+              "tiles": [
+                [32, 13]
+              ],
+              "facing": "west"
+            },
+            "why": "Static RNG leaves the caught Snorlax's summary open; caught, the script ends with no more text and the Snorlax is gone (Route16_EventScript_Snorlax)"
+          },
+          {
+            "id": "save_shiny_snorlax",
+            "kind": "game_action",
+            "action": "save_game",
+            "args": {},
+            "why": "The shiny is saved at once, before a later step's failure could reset to the save in front of the Snorlax."
+          }
+        ],
+        "else": [
+          {
+            "id": "wake_snorlax",
+            "kind": "talk",
+            "why": "Route16_EventScript_Snorlax: with FLAG_GOT_POKE_FLUTE, \"Want to use the POKE FLUTE?\""
+          },
+          {
+            "id": "use_poke_flute",
+            "kind": "answer",
+            "why": "YES: the flute plays, the Snorlax wakes and attacks (setwildbattle SPECIES_SNORLAX, 30; dowildbattle)"
+          },
+          {
+            "id": "run_from_snorlax",
+            "kind": "game_action",
+            "action": "flee_battle",
+            "declared_after": {
+              "map": "Route16",
+              "tiles": [
+                [32, 13]
+              ],
+              "facing": "west"
+            },
+            "why": "Snorlax Lv30, a wild battle; RUN as pokeguy does (1:11:57; user's call: no RNG, no catch). B_OUTCOME_RAN goes on to \"SNORLAX calmed down... returned to the mountains\" (Route16_EventScript_FoughtSnorlax), and FLAG_HIDE_ROUTE_16_SNORLAX keeps it away"
+          }
+        ],
+        "why": "PokeGuy runs from it; --options snorlax_rng=true catches a shiny one instead"
+      },
+      {
+        "id": "east_of_cycling_road_gate",
+        "kind": "legs",
+        "action": "taps",
+        "args": {
+          "legs": [
+            {
+              "direction": "west",
+              "tiles": 4
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "Route16",
+          "tiles": [
+            [28, 13]
+          ],
+          "facing": "west"
+        },
+        "why": "west along row 13 over the Snorlax's tile to a tile east of the Cycling Road gate's door (27, 13); pokeguy leaves the LEFTOVERS hidden there"
+      }
+    ]
+  }
+}

@@ -211,7 +211,7 @@ let hatch_tests =
       fails_with "daycare_not_hatched" result );
     ( "args: max_steps" >:: fun _ ->
       decodes_to Hatch.decode {|{"max_steps": 300}|} 300 );
-    ("args: none, the default" >:: fun _ -> decodes_to Hatch.decode {|{}|} 7000);
+    ("args: none, the default" >:: fun _ -> decodes_to Hatch.decode {|{}|} 10600);
   ]
 
 let () =

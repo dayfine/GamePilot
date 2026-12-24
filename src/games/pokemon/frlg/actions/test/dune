@@ -521,6 +521,17 @@
   gamepilot.frlg_actions))
 
 (test
+ (name test_battle_ahead)
+ (modules test_battle_ahead)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures))
+
+(test
  (name test_kept_party)
  (modules test_kept_party)
  (libraries
@@ -728,6 +739,11 @@
 (test
  (name test_daycare_decline_egg)
  (modules test_daycare_decline_egg)
+ (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
+ (name test_bag_list_search)
+ (modules test_bag_list_search)
  (libraries ounit2 matchers gamepilot.frlg_actions))
 
 (test

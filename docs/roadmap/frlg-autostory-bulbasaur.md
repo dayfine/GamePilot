@@ -110,7 +110,7 @@ Glitch runs right after Hideout + Fly:
      Thunderbolt** (4,000 coins).
 7. **Mid-Kanto → Silph Co. Lv 100 Lapras handoff (`10.02`–`12.02b`, `15.01`–`16.04`):**
    - Candied Venusaur clears Pokémon Tower (`10.02`–`10.06`), Snorlax, Fuchsia, and Safari Zone
-     (`11.01`–`11.03`, picking up **HM03 Surf**), Koga + Warden (`12.01`–`12.02b`, skipping
+     (`11.01a`–`11.03`, picking up **HM03 Surf**), Koga + Warden (`12.01`–`12.02b`, skipping
      `12.01` Surf-on-starter), and Saffron / Silph Co. through Silph Rival (`15.01`–`16.03`).
    - On Silph Co. 7F (`16.04`), receive gift **Lapras** (**Lv 25, own OT** → zero disobedience at
      Lv 100), candy Lapras straight to **Lv 100** on the spot (75 Rare Candies), and teach **Surf

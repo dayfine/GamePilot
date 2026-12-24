@@ -66,6 +66,30 @@ let starter_rng_option : Run_options.declared =
        TID/SID. Switch only";
   }
 
+let snorlax_rng_option : Run_options.declared =
+  {
+    key = "snorlax_rng";
+    value = Run_options.One_of [ "true"; "false" ];
+    presence = Run_options.Default "false";
+    doc =
+      "true: 11.01b catches Route 16's Snorlax shiny by Static RNG on the \
+       console's TID/SID, with Great Balls 11.01a buys; false: it runs from \
+       it. Switch only";
+  }
+
+let story_options ~fly_slot =
+  [
+    starter_option;
+    use_mail_glitch_option;
+    fly_slot;
+    game_option;
+    player_name_option;
+    fossil_option;
+    sid_finder_option;
+    starter_rng_option;
+    snorlax_rng_option;
+  ]
+
 let program
     (make :
       id:string ->
@@ -82,16 +106,6 @@ let program
     ~dir:"autostory"
     ~backends:[ Descriptor.Mgba; Descriptor.Switch ]
     ~options:
-      ([
-         starter_option;
-         use_mail_glitch_option;
-         fly_slot;
-         game_option;
-         player_name_option;
-         fossil_option;
-         sid_finder_option;
-         starter_rng_option;
-       ]
-      @ Frlg_actions.Sid_finder.declared
+      (story_options ~fly_slot @ Frlg_actions.Sid_finder.declared
       @ (Frlg_actions.Calibration_candies.declared :: trainer_ids))
     ()

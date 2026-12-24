@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 898" width="1200" height="898" font-family="system-ui,-apple-system,Helvetica,Arial,sans-serif"><rect width="100%" height="100%" fill="#fff"/><clipPath id="c"><rect x="10" y="84" width="830" height="784"/></clipPath><text x="24" y="34" font-size="21" font-weight="600" fill="#191919">Station 3 to the cavern</text>
+<text x="24" y="56" font-size="13" fill="#666666">Video 35:38 to 36:26; 47 s of running. Up = the camera’s heading at the start, not north. Covered by plan 20.10.</text>
+<line x1="347.8" y1="96" x2="347.8" y2="856.0" stroke="#e7e7e7"/>
+<line x1="491.9" y1="96" x2="491.9" y2="856.0" stroke="#e7e7e7"/>
+<line x1="288.1" y1="812.8" x2="559.9" y2="812.8" stroke="#e7e7e7"/>
+<line x1="288.1" y1="668.6" x2="559.9" y2="668.6" stroke="#e7e7e7"/>
+<line x1="288.1" y1="524.5" x2="559.9" y2="524.5" stroke="#e7e7e7"/>
+<line x1="288.1" y1="380.4" x2="559.9" y2="380.4" stroke="#e7e7e7"/>
+<line x1="288.1" y1="236.3" x2="559.9" y2="236.3" stroke="#e7e7e7"/>
+<polyline points="491.9,812.8 491.9,812.8 491.9,812.8 491.7,809.9 491.3,807.0 491.0,804.2 490.7,801.3 490.2,798.5 489.5,795.7 488.8,792.9 488.7,790.0 488.7,787.1 488.6,784.2 488.3,781.4 488.5,778.5 489.1,775.7 489.8,772.9 490.5,770.1 491.0,767.2 491.6,764.4 492.1,761.6 492.0,758.7 491.9,755.8 491.7,752.9 491.5,750.1 491.2,747.2 491.0,744.3 490.8,741.4 490.6,738.6 490.3,735.7 490.0,732.8 489.7,730.0 489.3,727.1 489.0,724.2 488.7,721.4 488.3,718.5 488.0,715.7 487.6,712.8 487.2,709.9 486.9,707.1 486.5,704.2 486.2,701.4 485.8,698.5 485.5,695.6 485.1,692.8 484.7,689.9 484.1,687.1 483.4,684.3 482.6,681.5 481.7,678.8 480.7,676.1 479.9,673.3 479.2,670.5 478.4,667.8 477.7,665.0 476.9,662.2 476.2,659.4 475.2,656.7 474.1,654.0 472.7,651.5 471.5,648.9 470.4,646.2 469.4,643.5 468.3,640.9 467.3,638.2 466.2,635.5 465.2,632.8 464.2,630.1 463.2,627.4 462.2,624.7 461.2,622.0 460.2,619.3 459.3,616.6 458.3,613.8 457.2,611.1 456.2,608.4 455.2,605.7 454.3,603.0 453.3,600.3 452.3,597.6 451.3,594.9 450.3,592.2 449.3,589.5 448.4,586.8 447.9,583.9 447.4,581.1" fill="none" stroke="#d3ebd2" stroke-width="37.5" stroke-linejoin="round" stroke-linecap="butt"/>
+<polyline points="447.4,581.1 446.8,578.3 446.1,575.5 445.5,572.7 444.8,569.9 444.2,567.0 443.5,564.2 442.8,561.4 442.2,558.6 441.5,555.8 440.8,553.0 440.2,550.2 439.5,547.4 438.8,544.6 438.2,541.8 437.5,539.0 436.8,536.2 436.2,533.4 435.5,530.6 434.9,527.8 434.2,525.0 433.5,522.2 432.9,519.4 432.2,516.6 431.5,513.8 430.9,511.0 430.2,508.2 429.5,505.4 428.8,502.5 428.2,499.7 427.5,496.9 426.8,494.1 426.1,491.3 425.4,488.5 424.6,485.8 423.6,483.1 422.0,480.7 420.2,478.4 420.2,478.4 417.3,478.2 414.4,478.0 412.5,475.9 410.5,473.9 408.5,471.8 406.9,469.3 405.4,466.9" fill="none" stroke="#ece0cc" stroke-width="37.5" stroke-linejoin="round" stroke-linecap="butt"/>
+<polyline points="405.4,466.9 404.1,464.3 402.8,461.7 401.7,459.1 400.5,456.5 399.4,453.8 398.3,451.1 397.4,448.4 396.5,445.7 395.7,442.9 394.9,440.1 394.3,437.3 393.2,434.6 392.2,431.9 391.1,429.2 390.1,426.6 389.0,423.9 387.9,421.2 386.8,418.6 385.7,415.9 384.6,413.2 383.5,410.6 382.4,407.9 381.3,405.2 380.4,402.5 379.4,399.8 378.6,397.0 377.8,394.3 378.4,391.4 378.9,388.6 379.7,385.8 379.8,382.9 380.0,380.1 380.3,377.2 380.3,374.3 380.2,371.4 379.6,368.6 378.8,365.9 377.8,363.2 376.7,360.5 375.5,357.9 374.2,355.3 372.6,352.9 370.7,350.7 368.7,348.6 366.6,346.7 364.4,344.8 362.6,342.5 361.0,340.1 360.9,337.2 361.0,334.4 361.3,331.5 362.3,328.8 363.1,326.0 364.1,323.3 365.0,320.6 366.0,317.9 367.4,315.3 368.6,312.7 369.4,310.0 370.3,307.2 371.1,304.5 371.3,301.6 371.5,298.7 371.5,295.8 371.5,292.9 371.4,290.1 371.0,287.2 370.7,284.3 370.5,281.5 370.5,278.6 370.5,275.7 370.7,272.8 370.8,269.9 371.0,267.1 371.4,264.2 372.0,261.4 373.3,258.8 375.2,256.7 377.3,254.7 379.6,253.0 382.0,251.3 384.4,249.8 386.9,248.3 389.4,246.9 391.7,245.2 393.9,243.3 396.4,241.8 398.8,240.3 401.2,238.6 403.4,236.7 405.4,234.7 407.5,232.7 409.8,230.9 412.1,229.3 414.5,227.7 416.9,226.1 419.3,224.5 421.8,223.1 424.5,221.9 427.1,220.7 429.8,219.7 432.6,219.1 435.4,218.6 438.3,218.0 441.1,217.7 443.9,216.9 443.9,216.9 443.9,216.9 443.9,216.9 443.9,216.9" fill="none" stroke="#dbe3ec" stroke-width="37.5" stroke-linejoin="round" stroke-linecap="butt"/>
+<polyline points="461.9,773.1 463.2,767.7 464.3,762.1 464.7,757.4 464.3,753.1 463.9,748.7 463.5,743.8 463.0,738.3" fill="none" stroke="#7a5230" stroke-width="1.6"/><polyline points="461.9,773.1 463.2,767.7 464.3,762.1 464.7,757.4 464.3,753.1 463.9,748.7 463.5,743.8 463.0,738.3" fill="none" stroke="#7a5230" stroke-width="7" stroke-dasharray="1.6 7"/>
+<polyline points="462.8,735.6 462.1,730.1 461.5,724.6 460.8,719.0 460.1,713.3 459.4,707.9 458.8,702.8 458.3,698.0 457.3,692.9 456.0,688.0 454.2,683.2 452.9,678.4 451.7,673.8 450.3,668.4 448.4,663.5 445.9,658.8 444.0,653.8 441.9,648.4 439.6,642.5 437.6,637.0 435.5,631.5" fill="none" stroke="#a3a3a3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="513.6,700.6 512.9,694.2 512.0,687.6 510.8,681.3 509.2,675.1 507.1,669.0 505.4,662.6 503.6,656.1 502.1,650.4 499.8,644.6 497.0,639.0 494.7,633.3 492.7,627.9 490.8,623.1 488.9,617.8 486.9,612.5" fill="none" stroke="#a3a3a3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="373.9,463.9 371.7,457.8 369.9,452.1 368.4,446.4 366.4,441.2 364.4,436.2 362.5,431.5 360.2,426.0 357.9,420.3 354.9,412.5 352.5,404.6 350.5,396.9 351.5,389.5 352.4,383.5 352.9,378.1 353.1,375.2 352.4,373.3 351.7,371.7 350.8,369.6 347.5,365.2 342.4,359.5" fill="none" stroke="#a3a3a3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="388.3,331.9 389.5,332.3 390.4,330.8 392.1,326.1 395.0,320.1 397.1,313.1 398.4,305.4 398.8,297.3" fill="none" stroke="#a3a3a3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="360.0,233.9 367.5,228.2 373.6,224.5 377.8,221.2 382.6,218.2 386.9,214.9 391.4,210.6 396.6,206.8 402.8,202.6 410.0,198.4 417.1,195.2" fill="none" stroke="#a3a3a3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="399.3,272.0 401.3,271.3 405.2,269.2 410.1,265.5 415.1,262.3 419.9,258.6 423.6,254.9 427.7,251.8 431.1,249.5 433.6,247.8 437.1,246.2" fill="none" stroke="#a3a3a3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="437.1,246.2 441.5,245.0 445.7,244.4 450.0,243.6 449.2,243.7 449.5,243.7" fill="none" stroke="#7a5230" stroke-width="1.6"/><polyline points="437.1,246.2 441.5,245.0 445.7,244.4 450.0,243.6 449.2,243.7 449.5,243.7" fill="none" stroke="#7a5230" stroke-width="7" stroke-dasharray="1.6 7"/>
+<polyline points="491.9,812.8 497.0,740.9 445.8,562.4 418.1,497.2 378.8,389.3 331.3,271.7 442.5,139.2" fill="none" stroke="#f47230" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="497.0" cy="740.9" r="4" fill="#f47230" stroke="#fff" stroke-width="2"/>
+<circle cx="445.8" cy="562.4" r="4" fill="#f47230" stroke="#fff" stroke-width="2"/>
+<circle cx="418.1" cy="497.2" r="4" fill="#f47230" stroke="#fff" stroke-width="2"/>
+<circle cx="378.8" cy="389.3" r="4" fill="#f47230" stroke="#fff" stroke-width="2"/>
+<circle cx="331.3" cy="271.7" r="4" fill="#f47230" stroke="#fff" stroke-width="2"/>
+<circle cx="442.5" cy="139.2" r="4" fill="#f47230" stroke="#fff" stroke-width="2"/>
+<polyline points="491.9,812.8 491.9,812.8 491.9,812.8 491.7,809.9 491.3,807.0 491.0,804.2 490.7,801.3 490.2,798.5 489.5,795.7 488.8,792.9 488.7,790.0 488.7,787.1 488.6,784.2 488.3,781.4 488.5,778.5 489.1,775.7 489.8,772.9 490.5,770.1 491.0,767.2 491.6,764.4 492.1,761.6 492.0,758.7 491.9,755.8 491.7,752.9 491.5,750.1 491.2,747.2 491.0,744.3 490.8,741.4 490.6,738.6 490.3,735.7 490.0,732.8 489.7,730.0 489.3,727.1 489.0,724.2 488.7,721.4 488.3,718.5 488.0,715.7 487.6,712.8 487.2,709.9 486.9,707.1 486.5,704.2 486.2,701.4 485.8,698.5 485.5,695.6 485.1,692.8 484.7,689.9 484.1,687.1 483.4,684.3 482.6,681.5 481.7,678.8 480.7,676.1 479.9,673.3 479.2,670.5 478.4,667.8 477.7,665.0 476.9,662.2 476.2,659.4 475.2,656.7 474.1,654.0 472.7,651.5 471.5,648.9 470.4,646.2 469.4,643.5 468.3,640.9 467.3,638.2 466.2,635.5 465.2,632.8 464.2,630.1 463.2,627.4 462.2,624.7 461.2,622.0 460.2,619.3 459.3,616.6 458.3,613.8 457.2,611.1 456.2,608.4 455.2,605.7 454.3,603.0 453.3,600.3 452.3,597.6 451.3,594.9 450.3,592.2 449.3,589.5 448.4,586.8 447.9,583.9 447.4,581.1 446.8,578.3 446.1,575.5 445.5,572.7 444.8,569.9 444.2,567.0 443.5,564.2 442.8,561.4 442.2,558.6 441.5,555.8 440.8,553.0 440.2,550.2 439.5,547.4 438.8,544.6 438.2,541.8 437.5,539.0 436.8,536.2 436.2,533.4 435.5,530.6 434.9,527.8 434.2,525.0 433.5,522.2 432.9,519.4 432.2,516.6 431.5,513.8 430.9,511.0 430.2,508.2 429.5,505.4 428.8,502.5 428.2,499.7 427.5,496.9 426.8,494.1 426.1,491.3 425.4,488.5" fill="none" stroke="#1b64be" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="414.4,478.0 412.5,475.9 410.5,473.9 408.5,471.8 406.9,469.3 405.4,466.9 404.1,464.3 402.8,461.7 401.7,459.1 400.5,456.5 399.4,453.8 398.3,451.1 397.4,448.4 396.5,445.7 395.7,442.9 394.9,440.1 394.3,437.3 393.2,434.6 392.2,431.9 391.1,429.2 390.1,426.6 389.0,423.9 387.9,421.2 386.8,418.6 385.7,415.9 384.6,413.2 383.5,410.6 382.4,407.9 381.3,405.2 380.4,402.5 379.4,399.8 378.6,397.0 377.8,394.3 378.4,391.4 378.9,388.6 379.7,385.8 379.8,382.9 380.0,380.1 380.3,377.2 380.3,374.3 380.2,371.4 379.6,368.6 378.8,365.9 377.8,363.2 376.7,360.5 375.5,357.9 374.2,355.3 372.6,352.9 370.7,350.7 368.7,348.6 366.6,346.7 364.4,344.8 362.6,342.5 361.0,340.1 360.9,337.2 361.0,334.4 361.3,331.5 362.3,328.8 363.1,326.0 364.1,323.3 365.0,320.6 366.0,317.9 367.4,315.3 368.6,312.7 369.4,310.0 370.3,307.2 371.1,304.5 371.3,301.6 371.5,298.7 371.5,295.8 371.5,292.9 371.4,290.1 371.0,287.2 370.7,284.3 370.5,281.5 370.5,278.6 370.5,275.7 370.7,272.8 370.8,269.9 371.0,267.1 371.4,264.2 372.0,261.4 373.3,258.8 375.2,256.7 377.3,254.7 379.6,253.0 382.0,251.3 384.4,249.8 386.9,248.3 389.4,246.9 391.7,245.2 393.9,243.3 396.4,241.8 398.8,240.3 401.2,238.6 403.4,236.7 405.4,234.7 407.5,232.7 409.8,230.9 412.1,229.3 414.5,227.7 416.9,226.1 419.3,224.5 421.8,223.1 424.5,221.9 427.1,220.7 429.8,219.7 432.6,219.1 435.4,218.6 438.3,218.0 441.1,217.7" fill="none" stroke="#1b64be" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="425.4,488.5 424.6,485.8 423.6,483.1 422.0,480.7 420.2,478.4 420.2,478.4 417.3,478.2 414.4,478.0" fill="none" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<polyline points="441.1,217.7 443.9,216.9 443.9,216.9 443.9,216.9 443.9,216.9 443.9,216.9" fill="none" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="488.7" y1="790.0" x2="487.8" y2="773.0" stroke="#191919" stroke-width="1.6"/><circle cx="488.7" cy="790.0" r="4" fill="#fff" stroke="#1b64be" stroke-width="2"/>
+<line x1="471.5" y1="648.9" x2="466.4" y2="632.7" stroke="#191919" stroke-width="1.6"/><circle cx="471.5" cy="648.9" r="4" fill="#fff" stroke="#1b64be" stroke-width="2"/>
+<line x1="430.9" y1="511.0" x2="426.8" y2="494.4" stroke="#191919" stroke-width="1.6"/><circle cx="430.9" cy="511.0" r="4" fill="#fff" stroke="#1b64be" stroke-width="2"/>
+<line x1="379.7" y1="385.8" x2="379.9" y2="368.8" stroke="#191919" stroke-width="1.6"/><circle cx="379.7" cy="385.8" r="4" fill="#fff" stroke="#1b64be" stroke-width="2"/>
+<line x1="379.6" y1="253.0" x2="395.2" y2="246.2" stroke="#191919" stroke-width="1.6"/><circle cx="379.6" cy="253.0" r="4" fill="#fff" stroke="#1b64be" stroke-width="2"/>
+<circle clip-path="url(#c)" cx="516.7" cy="453.6" r="86.9" fill="#00b894" fill-opacity=".10" stroke="#00b894" stroke-dasharray="3 3"/><path d="M516.7 446.6l6 11h-12z" fill="#00b894" stroke="#fff" stroke-width="1.5"/>
+<circle clip-path="url(#c)" cx="404.4" cy="263.4" r="42.0" fill="#00b894" fill-opacity=".10" stroke="#00b894" stroke-dasharray="3 3"/><path d="M404.4 256.4l6 11h-12z" fill="#00b894" stroke="#fff" stroke-width="1.5"/>
+<g><title>Raichu, 35:39</title><circle cx="454.7" cy="754.3" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="454.7" y="757.8" font-size="10" text-anchor="middle" fill="#fff">1</text></g>
+<g><title>Corviknight, 35:45</title><circle cx="490.6" cy="681.8" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="490.6" y="685.3" font-size="10" text-anchor="middle" fill="#fff">2</text></g>
+<g><title>Farigiraf + 3 Girafarig, 35:48</title><circle cx="486.4" cy="644.3" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="486.4" y="647.8" font-size="10" text-anchor="middle" fill="#fff">3</text></g>
+<g><title>Corviknight flying, 35:55</title><circle cx="414.1" cy="555.0" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="414.1" y="558.5" font-size="10" text-anchor="middle" fill="#fff">4</text></g>
+<g><title>Dunsparce line, 36:03</title><circle cx="411.2" cy="449.6" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="411.2" y="453.1" font-size="10" text-anchor="middle" fill="#fff">5</text></g>
+<g><title>Scream Tail, 36:06</title><circle cx="401.7" cy="415.2" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="401.7" y="418.7" font-size="10" text-anchor="middle" fill="#fff">6</text></g>
+<g><title>Espathra, 36:07</title><circle cx="379.5" cy="395.6" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="379.5" y="399.1" font-size="10" text-anchor="middle" fill="#fff">7</text></g>
+<g><title>Scream Tail (!), 36:16</title><circle cx="363.0" cy="300.7" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="363.0" y="304.2" font-size="10" text-anchor="middle" fill="#fff">8</text></g>
+<g><title>Zweilous (!), 36:17</title><circle cx="382.7" cy="285.4" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="382.7" y="288.9" font-size="10" text-anchor="middle" fill="#fff">9</text></g>
+<g><title>Espathra, 36:18</title><circle cx="378.7" cy="222.8" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="378.7" y="226.3" font-size="10" text-anchor="middle" fill="#fff">10</text></g>
+<g><title>Glimmet, 36:23</title><circle cx="451.1" cy="199.4" r="8" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.5"/><text x="451.1" y="202.9" font-size="10" text-anchor="middle" fill="#fff">11</text></g>
+<text x="525.7" y="456.8" font-size="12" fill="#191919" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke">boulder right of the mouth ±6</text>
+<text x="413.4" y="266.6" font-size="12" fill="#191919" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke">rock corner ±3</text>
+<text x="500.9" y="816.3" font-size="13" fill="#191919" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke">start 35:38</text>
+<text x="452.9" y="220.4" font-size="13" fill="#191919" font-weight="600" stroke="#fff" stroke-width="3" paint-order="stroke">end 36:26</text>
+<text x="497.7" y="792.8" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">35:40</text>
+<text x="423.8" y="651.8" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">35:50</text>
+<text x="439.9" y="513.8" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">36:00</text>
+<text x="388.7" y="388.7" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">36:10</text>
+<text x="331.9" y="255.8" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">36:20</text>
+<text x="506.0" y="743.7" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">20.10 leg 1</text>
+<text x="454.8" y="565.3" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">2</text>
+<text x="403.2" y="500.0" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">3</text>
+<text x="363.9" y="392.2" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">4</text>
+<text x="340.3" y="274.6" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">5</text>
+<text x="451.5" y="142.1" font-size="11" fill="#666666" font-weight="400" stroke="#fff" stroke-width="3" paint-order="stroke">20.10 leg 6</text>
+<line x1="24" y1="878.0" x2="168.1" y2="878.0" stroke="#191919" stroke-width="2"/><text x="174.1" y="882.0" font-size="12" fill="#191919">10 s of running (grid = 10 s)</text>
+<text x="860" y="100" font-size="13" font-weight="600" fill="#191919">Key</text>
+<line x1="860" y1="116" x2="886" y2="116" stroke="#1b64be" stroke-width="2.5" />
+<text x="894" y="120" font-size="12" fill="#191919">track from picture motion</text>
+<line x1="860" y1="134" x2="886" y2="134" stroke="#dc3c3d" stroke-width="4" />
+<text x="894" y="138" font-size="12" fill="#191919">motion fit weak: do not trust the turn</text>
+<line x1="860" y1="152" x2="886" y2="152" stroke="#f47230" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="894" y="156" font-size="12" fill="#191919">draft 20.10 legs, turned -6° to fit</text>
+<circle cx="866" cy="170" r="4" fill="#fff" stroke="#1b64be" stroke-width="2"/><line x1="866" y1="170" x2="884" y2="170" stroke="#191919" stroke-width="1.6"/>
+<text x="894" y="174" font-size="12" fill="#191919">every 10 s; line = camera heading</text>
+<circle cx="870" cy="188" r="6" fill="#00b894"/>
+<text x="894" y="192" font-size="12" fill="#191919">landmark from several views, ± run-seconds</text>
+<line x1="860" y1="206" x2="886" y2="206" stroke="#d3ebd2" stroke-width="12" />
+<text x="894" y="210" font-size="12" fill="#191919">ground under the player: grass</text>
+<line x1="860" y1="224" x2="886" y2="224" stroke="#ece0cc" stroke-width="12" />
+<text x="894" y="228" font-size="12" fill="#191919">ground under the player: dirt or rock</text>
+<line x1="860" y1="242" x2="886" y2="242" stroke="#dbe3ec" stroke-width="12" />
+<text x="894" y="246" font-size="12" fill="#191919">ground under the player: cave floor</text>
+<line x1="860" y1="260" x2="886" y2="260" stroke="#a3a3a3" stroke-width="7" />
+<text x="894" y="264" font-size="12" fill="#191919">boulder or rock (side only)</text>
+<line x1="860" y1="278" x2="886" y2="278" stroke="#7a5230" stroke-width="7" stroke-dasharray="1.6 7"/>
+<text x="894" y="282" font-size="12" fill="#191919">fence (side only)</text>
+<text x="860" y="300" font-size="11" fill="#666666">“Side only”: drawn at a fixed distance;</text><text x="860" y="314" font-size="11" fill="#666666">the side is read by eye, the distance is not.</text>
+<text x="860" y="338" font-size="13" font-weight="600" fill="#191919">Wild Pokémon (hollow = far or uphill)</text>
+<text x="860" y="356" font-size="12" fill="#191919"><tspan fill="#666666">1  35:39</tspan>  Raichu</text>
+<text x="860" y="372.5" font-size="12" fill="#191919"><tspan fill="#666666">2  35:45</tspan>  Corviknight</text>
+<text x="860" y="389.0" font-size="12" fill="#191919"><tspan fill="#666666">3  35:48</tspan>  Farigiraf + 3 Girafarig</text>
+<text x="860" y="405.5" font-size="12" fill="#191919"><tspan fill="#666666">4  35:55</tspan>  Corviknight flying</text>
+<text x="860" y="422.0" font-size="12" fill="#191919"><tspan fill="#666666">5  36:03</tspan>  Dunsparce line</text>
+<text x="860" y="438.5" font-size="12" fill="#191919"><tspan fill="#666666">6  36:06</tspan>  Scream Tail</text>
+<text x="860" y="455.0" font-size="12" fill="#191919"><tspan fill="#666666">7  36:07</tspan>  Espathra</text>
+<text x="860" y="471.5" font-size="12" fill="#191919"><tspan fill="#666666">8  36:16</tspan>  Scream Tail (!)</text>
+<text x="860" y="488.0" font-size="12" fill="#191919"><tspan fill="#666666">9  36:17</tspan>  Zweilous (!)</text>
+<text x="860" y="504.5" font-size="12" fill="#191919"><tspan fill="#666666">10  36:18</tspan>  Espathra</text>
+<text x="860" y="521.0" font-size="12" fill="#191919"><tspan fill="#666666">11  36:23</tspan>  Glimmet</text>
+<text x="860" y="547.5" font-size="13" font-weight="600" fill="#191919">Seen but not placed</text>
+<text x="860" y="564.5" font-size="12" fill="#191919">cave mouth</text>
+<text x="860" y="580.5" font-size="12" fill="#191919">left pillar</text>
+<text x="860" y="596.5" font-size="12" fill="#191919">right pillar</text></svg>

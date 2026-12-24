@@ -1,10 +1,9 @@
 open Frlg_readers
 module M = Menu_input
 module Text = Frlg_text
+module Search = Bag_list_search
 
 let bag_row = 2
-let shown_rows = 6
-let scroll_row = 3
 
 (* The game's é is two UTF-8 bytes; a slug spells it e. *)
 let e_acute = "\xc3\xa9"
@@ -44,12 +43,6 @@ let pocket_of_item slug : Bag_screen.pocket =
   else if is_key_item slug then Key_items
   else Items
 
-(* The list scrolls as pokefirered's list_menu.c does: going down, the cursor
-   stops on the window's fourth row and the list moves under it, so each tap
-   past the first six rows shows one more on the bottom row. *)
-let taps_to_reveal k =
-  if k < shown_rows then 0 else k - (shown_rows - 1) + scroll_row
-
 let order : Bag_screen.pocket list = [ Items; Key_items; Poke_balls ]
 let index pocket = Option.get (List.find_index (fun p -> p = pocket) order)
 
@@ -79,11 +72,10 @@ let rec turn_from tries pocket =
   | _ -> M.fail "no_pocket" (Bag_screen.pocket_name pocket ^ " did not open")
 
 let turn_to pocket = turn_from 0 pocket
-let max_list_rows = 60
 
 let to_top () =
-  M.press_until ~max_presses:max_list_rows ~code:"no_pocket" "the list's top"
-    Wire.Up ~cooldown_ms:M.tap_release_ms (fun m ->
+  M.press_until ~max_presses:Search.max_list_rows ~code:"no_pocket"
+    "the list's top" Wire.Up ~cooldown_ms:M.tap_release_ms (fun m ->
       Bag_screen.cursor_row m = Some 0)
 
 let pocket_top pocket =
@@ -107,8 +99,6 @@ let text_pocket : Bag_screen.pocket -> Text.Item_names.pocket = function
   | Key_items -> Key_items
   | Poke_balls -> Poke_balls
 
-let cancel = "CANCEL"
-
 let read_row candidates row =
   match
     Text.Line_reading.read (Text_data.glyphs ())
@@ -118,20 +108,16 @@ let read_row candidates row =
   | Ok (Read { text; _ }) -> Some text
   | Ok (No_match _) | Error _ -> None
 
-type found = Found of { index : int; row : int } | Absent | Unread
+let list_reread_ms = 100
 
-(* Reads list rows from [k] on (the first six by their screen row, then each
-   one tap further on the bottom row) until the item ([Found] with its list
-   index and screen row) or the list's end ([Absent]); [Unread] for a row that did not read. *)
-let rec find_from candidates name k =
-  let taps = taps_to_reveal k in
-  M.taps Wire.Down (taps - taps_to_reveal (k - 1));
-  let row = if taps > 0 then shown_rows - 1 else k in
-  match read_row candidates row with
-  | Some text when text = name -> Found { index = k; row }
-  | Some text when text = cancel -> Absent
-  | Some _ when k < max_list_rows -> find_from candidates name (k + 1)
-  | _ -> Unread
+let wait_reread () =
+  ignore
+    (Effects.submit [ Wire.Wait { wait_ms = list_reread_ms } ]
+      : Wire.batch_done)
+
+let find candidates name =
+  let read_row = read_row candidates in
+  Search.find { read_row; tap_down = M.taps Wire.Down; wait_reread } name
 
 let max_count_digits = 3
 
@@ -163,7 +149,7 @@ let tap_down_from row =
 let rec down_to candidates name presses =
   match cursor_text candidates with
   | _, Some text when text = name -> ()
-  | row, _ when presses < max_list_rows ->
+  | row, _ when presses < Search.max_list_rows ->
       tap_down_from row;
       down_to candidates name (presses + 1)
   | _ -> M.fail "not_in_bag" (name ^ " did not come under the cursor")
@@ -176,12 +162,12 @@ let pocket_names slug =
   in
   match display_name in_pocket slug with
   | None -> M.fail ~repeats:true "unknown_item" (slug ^ " is no item name")
-  | Some name -> (pocket, cancel :: in_pocket, name)
+  | Some name -> (pocket, Search.cancel :: in_pocket, name)
 
 let select slug =
   let pocket, candidates, name = pocket_names slug in
-  match find_from candidates name 0 with
-  | Found _ -> down_to candidates name 0
+  match find candidates name with
+  | Search.Found _ -> down_to candidates name 0
   | Absent | Unread ->
       M.fail "not_in_bag" (slug ^ " is not in " ^ Bag_screen.pocket_name pocket)
 
@@ -194,8 +180,8 @@ let count ~log slug =
   let pocket, candidates, name = pocket_names slug in
   open_pocket_top pocket;
   let counted =
-    match find_from candidates name 0 with
-    | Found { row; _ } -> found_count pocket (fun () -> count_on_row row)
+    match find candidates name with
+    | Search.Found { row; _ } -> found_count pocket (fun () -> count_on_row row)
     | Absent -> Some 0
     | Unread -> None
   in
@@ -210,16 +196,16 @@ let count ~log slug =
 
 let list_row slug =
   let _, candidates, name = pocket_names slug in
-  match find_from candidates name 0 with
-  | Found { index; _ } -> Some index
+  match find candidates name with
+  | Search.Found { index; _ } -> Some index
   | Absent | Unread -> None
 
 (* A row that reads no name (the list not drawn yet, after the mail editor) is
    no count, not "not there" (mg-06 testing run 5 read 0 so). *)
 let count_in_pocket slug =
   let _, candidates, name = pocket_names slug in
-  match find_from candidates name 0 with
-  | Found { row; _ } -> count_on_row row
+  match find candidates name with
+  | Search.Found { row; _ } -> count_on_row row
   | Absent -> Some 0
   | Unread -> None
 
@@ -255,7 +241,9 @@ let read_cursor_name candidates tries = snd (read_cursor candidates tries)
 
 let cursor_name pocket =
   let names = Text.Item_names.in_pocket (Text_data.item_names ()) in
-  read_cursor_name (cancel :: names (text_pocket pocket)) read_cursor_name_tries
+  read_cursor_name
+    (Search.cancel :: names (text_pocket pocket))
+    read_cursor_name_tries
 
 let row_at_cursor item =
   let _, candidates, name = pocket_names item in

@@ -63,3 +63,15 @@ val rng_target :
 (** The calibration's view of a static target; its catch policy has the plan's
     [chipper] worked out against the foe the target generates at its encounter's
     level ({!Catch_chip_plan.apply}), unchanged with none. *)
+
+val miss_catch :
+  log:(string -> unit) ->
+  species:string ->
+  chipper:Catch_chip_plan.chipper option ->
+  catch_mode:Wild_rng_plan.catch_mode ->
+  Pokemon_catch.Catch_state.policy ->
+  Pokemon_catch.Catch_state.policy
+(** The policy a miss is caught with for its timing sample, chipped too when the
+    plan's catch is [Throw_only]. The miss's stats are unknown: the chips are
+    worked out for 0 IVs and a neutral nature, so one whose nature lowers a
+    defence takes a little more than reckoned. *)
