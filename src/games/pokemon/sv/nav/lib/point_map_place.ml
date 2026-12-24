@@ -1,10 +1,11 @@
 module Route = Sv_rules.Goal_route
 
 type stand = { player : Goal_walk.pose; tilt : float }
-type rig = { tilt : float; behind : float }
+type measured = { tilt : float; behind : float }
 
-(* The follow camera comes nearer the player as it looks up. *)
-let rigs =
+(* The follow camera comes nearer the player as it looks up. The same table as
+   RIG_TILT and RIG_BACK in dev/sv/scene_points.py. *)
+let behind_by_tilt =
   [
     { tilt = -10.; behind = 0.52 };
     { tilt = 2.; behind = 0.59 };
@@ -26,7 +27,7 @@ let camera_behind ~tilt =
     | [ last ] -> last.behind
     | [] -> 0.
   in
-  look rigs
+  look behind_by_tilt
 
 let half_turn = 180.
 let radians deg = deg *. Float.pi /. half_turn
