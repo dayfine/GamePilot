@@ -9,7 +9,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "checkpoint: From east of the Cycling Road gate (11.01), pokeguy's way down Route 17: the hidden RARE CANDY (18, 83) and MAX ELIXIR (14, 157) only; the FULL RESTORE, PP UP and MAX REVIVE are left, and no Biker is fought by choice (pokefirered Route17 map.json). His brief START menu near the Bikers is left out: it changes nothing. The slope's speeds and B's brake are not measured on the console yet (SlopeMechanics in PokemonFRLG_AutoStorySlope.h): measure them on Route 17 before a counted run. The save is in front of the Safari Zone's door, FUCHSIA CITY on the save card. Ported from the fork's AutoStory plan (StoryData/frlg-11.02.plan.json)."
+    "notes": "checkpoint: From east of the Cycling Road gate (11.01b), pokeguy's way down Route 17: the hidden RARE CANDY (18, 83) and MAX ELIXIR (14, 157) only; the FULL RESTORE, PP UP and MAX REVIVE are left, and no Biker is fought by choice (pokefirered Route17 map.json). His brief START menu near the Bikers is left out: it changes nothing. The slope's speeds and B's brake are not measured on the console yet (SlopeMechanics in PokemonFRLG_AutoStorySlope.h): measure them on Route 17 before a counted run. The save is in front of the Safari Zone's door, FUCHSIA CITY on the save card. Ported from the fork's AutoStory plan (StoryData/frlg-11.02.plan.json)."
   },
   "checkpoint": {
     "id": "11.02-cycling-road-to-fuchsia",

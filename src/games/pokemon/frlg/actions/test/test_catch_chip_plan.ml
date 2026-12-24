@@ -335,6 +335,59 @@ let test_haunter_chipper_args _ =
           (Option.map (fun (c : CCP.chipper) -> (c.slot, c.species)))
           (equal_to ~printer:[%show: int * string] (5, "haunter"))))
 
+(* AutoStory 11.01b: throw_only with a chipper. The Lv 42 Venusaur leading the
+   party chips a healthy Lv 30 Snorlax with no status user, then throws: the
+   shiny, whose stats the target gives, and a calibration miss alike. *)
+let test_throw_only_chips_first _ =
+  let snorlax = { mewtwo with species = "snorlax"; level = 30 } in
+  let venusaur : CCP.chipper =
+    {
+      (haunter ~slot:1 [ "tackle"; "razor-leaf"; "leech-seed"; "vine-whip" ]) with
+      species = "venusaur";
+      level = 42;
+    }
+  in
+  let capture =
+    match
+      Frlg_actions.Capture_plan.read ~where:""
+        [ ("species", `String "snorlax"); ("ball", `String "great-ball") ]
+    with
+    | Ok c -> c
+    | Error e -> failwith e
+  in
+  let throw_only = Frlg_actions.Wild_rng_plan.throw_only_policy capture in
+  let shiny =
+    CCP.apply ~log:ignore ~ball:"great-ball" venusaur snorlax throw_only
+  in
+  let weakening =
+    Frlg_actions.Wild_rng_plan.Catch_policy
+      {
+        policy = throw_only;
+        config = Frlg_actions.Battle_catch_steps.config_for throw_only;
+      }
+  in
+  let miss ?(catch_mode = Frlg_actions.Wild_rng_plan.Throw_only) chipper =
+    Frlg_actions.Static_targets.miss_catch ~log:ignore ~species:"snorlax"
+      ~chipper ~catch_mode throw_only
+  in
+  let at p segments =
+    CP.decide p
+      (CS.observed ~turn:1 ~active_slot:1 ~active_hp_ratio:(Some 1.0)
+         ~foe_hp_ratio:(Some (float_of_int segments /. 12.0))
+         ~foe_status:(Some Healthy) ~balls_thrown:0)
+  in
+  List.iter
+    (fun p ->
+      assert_that (at p 12)
+        (matching
+           (function Use_move m -> Some (List.mem m [ 1; 2; 4 ]) | _ -> None)
+           (equal_to ~printer:string_of_bool true));
+      assert_that (at p 1) (is_command (Throw_ball "great-ball")))
+    [ shiny; miss (Some venusaur) ];
+  List.iter
+    (fun p -> assert_that (at p 12) (is_command (Throw_ball "great-ball")))
+    [ miss None; miss ~catch_mode:weakening (Some venusaur) ]
+
 let () =
   run_test_tt_main
     ("catch_chip_plan"
@@ -352,4 +405,5 @@ let () =
            "fixed damage immune" >:: test_fixed_damage_immune;
            "Ghost wall chips" >:: test_ghost_wall_chips;
            "Haunter chipper args" >:: test_haunter_chipper_args;
+           "throw_only chips first" >:: test_throw_only_chips_first;
          ])

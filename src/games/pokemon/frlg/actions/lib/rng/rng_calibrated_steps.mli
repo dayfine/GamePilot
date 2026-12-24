@@ -137,9 +137,9 @@ type spec = {
   calibration_catch :
     species:(unit -> string option) -> Pokemon_catch.Catch_state.policy option;
       (** How a visual miss is caught for its Summary ([species] reads the foe):
-          throw-only, or Spore first with a Spore user. [None] leaves it
-          uncaught and sets its target aside, unlike the fork (which keeps one
-          target): an unchanged aim lands on the same uncaught state again. *)
+          throw-only, chipped first, or Spore first with a Spore user. [None]
+          leaves it uncaught and sets its target aside, unlike the fork: an
+          unchanged aim would land on the same uncaught state again. *)
   initial_target : rng_target;  (** Target for attempt 1. *)
   find_target :
     boot_offset_ms:int ->
