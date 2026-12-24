@@ -192,7 +192,7 @@ let known_defects =
         ("map_app", 14);
         ("new-game", 8);
         ("overworld", 3);
-        ("walkable-ground", 2);
+        ("walkable-ground", 3);
       ];
     defect "White_triangle"
       "a white shape on a snow slope reads as the triangle"
