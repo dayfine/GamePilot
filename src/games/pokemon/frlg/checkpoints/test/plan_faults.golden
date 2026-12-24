@@ -1203,7 +1203,6 @@ to_corridor: slow fade-in after every warp: 1 variants, 0 fail
 to_corridor: warp no-op once: 2 variants, 0 fail
 to_corridor: warp no-op: 2 variants, 0 fail
 to_corridor: dropped turn tap: 3 variants, 0 fail
-to_corridor: unwatched trainer sightline: 1 variants, 1 fail; first: step 4 (SilphCo_5F (12, 8)): FAILED: seen by scientist at SilphCo_5F (11, 6)
 to_card_key_ball: dropped turn tap: 1 variants, 0 fail
 == autostory/plans/16.03-silph-co-rival.plan.json
 north_of_5f_rocket: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on SilphCo_5F (14, 20) west, reckoned on SilphCo_5F (12, 20) west
@@ -4733,5 +4732,5 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle seen after a hold to a wall: 401 variants, 3 fail, on 3 route events
 == map-seam optical-flow drop: 66 variants, 50 fail, on 48 route events
 == walk_into door-turn overshoot: 40 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1140 variants, 33 fail, on 33 route events
+== unwatched trainer sightline: 1139 variants, 32 fail, on 32 route events
 == repel budget: 180 variants, 11 fail, on 11 route events

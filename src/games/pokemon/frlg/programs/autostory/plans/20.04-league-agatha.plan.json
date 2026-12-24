@@ -75,6 +75,7 @@
           {
             "id": "agatha_mail_glitch",
             "kind": "battle",
+            "time_limit_s": 1800,
             "declared_after": {
               "map": "PokemonLeague_AgathasRoom",
               "tiles": [

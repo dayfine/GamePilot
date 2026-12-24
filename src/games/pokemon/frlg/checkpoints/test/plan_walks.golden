@@ -463,7 +463,7 @@ below_center_door: ok, on SaffronCity (24, 39) north
 == autostory/plans/16.01-silph-co-to-5f.plan.json
 silph_3f_by_pad: ok, on SilphCo_3F (5, 6) west
 == autostory/plans/16.02-silph-co-card-key.plan.json
-to_corridor: ok, on SilphCo_5F (12, 20) east
+to_corridor: ok (no trainer on the sim), on SilphCo_5F (12, 20) east
 to_card_key_ball: ok, on SilphCo_5F (21, 21) east
 == autostory/plans/16.03-silph-co-rival.plan.json
 north_of_5f_rocket: ok, on SilphCo_5F (12, 20) west
