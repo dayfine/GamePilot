@@ -52,34 +52,15 @@
         "when": "option:snorlax_rng=true",
         "then": [
           {
-            "id": "into_mart_for_balls",
-            "kind": "route",
-            "action": "walk",
-            "args": {
-              "target": {
-                "map": "LavenderTown_Mart",
-                "tiles": [
-                  [4, 2]
-                ],
-                "facing": "north"
-              }
-            },
-            "why": "in at the Mart's door (20, 15) and up column 4 to the wall (4, 1), as 08.03"
-          },
-          {
             "id": "clerk_for_balls",
             "kind": "route",
             "action": "walk",
             "args": {
               "target": {
-                "map": "LavenderTown_Mart",
-                "tiles": [
-                  [4, 3]
-                ],
-                "facing": "west"
+                "place": "lavender_mart_clerk"
               }
             },
-            "why": "a tile back down, facing the clerk (2, 3) over the counter (3, 3)"
+            "why": "in at the Mart's door (20, 15) to the clerk (2, 3), over the counter (3, 3)"
           },
           {
             "id": "sell_nuggets_for_balls",
@@ -104,7 +85,7 @@
                 }
               ]
             },
-            "why": "$18000, with the Nuggets' $15000 and the about $8400 10.01's shopping leaves (console A, 2026-12-23). A miss resets to the save, so every attempt has all 30"
+            "why": "$18000, with the Nuggets' $15000, so at least $3000 must be left after 10.01's shopping. A miss resets to the save, so every attempt has all 30"
           },
           {
             "id": "out_of_lavender_mart",

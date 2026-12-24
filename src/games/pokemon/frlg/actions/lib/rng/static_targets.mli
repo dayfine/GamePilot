@@ -68,9 +68,10 @@ val miss_catch :
   log:(string -> unit) ->
   species:string ->
   chipper:Catch_chip_plan.chipper option ->
+  catch_mode:Wild_rng_plan.catch_mode ->
   Pokemon_catch.Catch_state.policy ->
-  species:(unit -> string option) ->
-  Pokemon_catch.Catch_state.policy option
-(** The policy a miss is caught with for its timing sample, the [chipper]
-    chipping it too. Its stats are unknown, so the chips are worked out against
-    the frailest foe of its level (0 IVs, a neutral nature). *)
+  Pokemon_catch.Catch_state.policy
+(** The policy a miss is caught with for its timing sample, chipped too when the
+    plan's catch is [Throw_only]. The miss's stats are unknown: the chips are
+    worked out for 0 IVs and a neutral nature, so one whose nature lowers a
+    defence takes a little more than reckoned. *)

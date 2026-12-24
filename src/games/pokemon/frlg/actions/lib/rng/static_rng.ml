@@ -212,16 +212,17 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
   let is_switch = plan.frame_model = "switch" in
   let { species; chipper; _ } : plan = plan in
   let of_gift = Static_targets.rng_target ~log ~species ~chipper in
+  let miss_policy () =
+    Static_targets.miss_catch ~log ~species ~chipper ~catch_mode:plan.catch_mode
+      (W.throw_only_policy plan.capture)
+  in
   let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
     let advance_parity = Rng_miss_calibration.locked_parity persistence in
     target ~exclude_targets ?advance_parity ~csf_offset p |> Result.map of_gift
   in
-  let calibrate_miss =
-    calibrate_miss ~log
-      ~persistence:(if is_switch then persistence else None)
-      plan
-  in
+  let miss_history = if is_switch then persistence else None in
+  let calibrate_miss = calibrate_miss ~log ~persistence:miss_history plan in
   let initial_csf_offset = Rng_miss_calibration.saved_csf persistence in
   let calibrator =
     Rng_miss_calibration.carried_calibrator persistence
@@ -241,9 +242,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       keeps_shiny = Fun.const true;
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
-      calibration_catch =
-        Static_targets.miss_catch ~log ~species ~chipper
-          (W.throw_only_policy plan.capture);
+      calibration_catch = (fun ~species:_ -> Some (miss_policy ()));
       initial_target = of_gift tgt;
       find_target;
       find_encounter =

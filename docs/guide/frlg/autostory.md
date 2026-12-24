@@ -42,7 +42,7 @@ the same as before.
 
 By default the story wakes Route 16's Snorlax and runs from it. With `--options snorlax_rng=true` it
 sells 3 Nuggets, buys 30 Great Balls in Lavender Town, saves in front of the Snorlax and times the
-Poke Flute for a shiny one ([Static RNG](legendaries.md)). A Venusaur in slot 1 weakens it first;
+Poke Flute for a shiny one ([Static RNG](static_rng.md)). A Venusaur in slot 1 weakens it first;
 the other starters only throw balls. The party needs a free slot. A miss resets to that save.
 
 <!-- generated:needs -->
@@ -64,7 +64,6 @@ Give each as `--options KEY=VALUE`:
 | `fossil` | helix \| dome | default `helix` | the Mt. Moon fossil taken in 04.05c: helix (Omanyte) or dome (Kabuto) |
 | `sid_finder` | true \| false | default `false` | true: 01.02b starts a new game over the first save and the SID Finder times the IDs, keeping the TID and the target's SID for the console. Switch only: mGBA has no console timing to aim with |
 | `starter_rng` | true \| false | default `false` | true: 01.05b takes a shiny starter by Gift RNG on the console's TID/SID. Switch only |
-| `snorlax_rng` | true \| false | default `false` | true: 11.01b catches Route 16's Snorlax shiny by Static RNG on the console's TID/SID, with Great Balls 11.01a buys; false: it runs from it. Switch only |
 | `target_advances` | 2275 to 99999 | default `3001` | the advance the trainer IDs are drawn at; odd. Arbitrary unless you aim for a given TID/SID pair |
 | `candidates` | 1 to 11 | default `5` | how many SIDs to list around the target |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
@@ -197,7 +196,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 6d04bea99cbd -->
+<!-- plans: 228339319190 -->
 <!-- /generated -->
 
 ## When it stops

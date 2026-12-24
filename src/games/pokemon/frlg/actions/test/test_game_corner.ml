@@ -95,6 +95,25 @@ let test_dratini_short _ =
 let test_dratini_paid _ =
   assert_that (G.prize_shortfall ~held:2800 2) (equal_to None)
 
+let test_leaf_green_prices _ =
+  let options =
+    Result.get_ok
+      (Run_options.check
+         [ Census_ledger.game_declared ]
+         [ ("game", "leafgreen") ])
+  in
+  assert_that
+    (List.init G.prize_slots (G.prize_coins ~options))
+    (equal_to
+       [
+         Some ("abra", 120);
+         Some ("clefairy", 750);
+         Some ("pinsir", 2500);
+         Some ("dratini", 4600);
+         Some ("porygon", 6500);
+       ]);
+  assert_that (G.prize_shortfall ~options ~held:120 0) (equal_to None)
+
 let test_no_such_row _ =
   assert_that
     (G.prize_shortfall ~held:0 5, G.prize_coins (-1))
@@ -139,6 +158,7 @@ let () =
            "affordable" >:: test_affordable;
            "not affordable" >:: test_not_affordable;
            "prize prices by row (FireRed)" >:: test_prize_prices;
+           "prize prices by row (LeafGreen)" >:: test_leaf_green_prices;
            "porygon: 5620 coins fall short" >:: test_porygon_short;
            "porygon: a full Coin Case pays" >:: test_porygon_full_case;
            "dratini: 2790 coins fall short" >:: test_dratini_short;

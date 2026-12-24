@@ -113,6 +113,14 @@ let rank_moves ?(spa_stage = 0) ?(acc_stage = 0) table ~lead_species ~foes moves
   |> List.stable_sort (fun (a, _) (b, _) -> Float.compare b a)
   |> List.map snd
 
+let hits_all table ~foes slug =
+  let listed =
+    Option.bind (Move_powers.find table slug) (fun (m : Move_powers.move) ->
+        Option.bind m.move_type type_of_name)
+  in
+  let mtype = Option.value listed ~default:(move_type slug) in
+  List.for_all (fun foe -> vs_foe mtype foe > 0.0) foes
+
 let is_word_char c = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c = '-'
 
 let words_of text =

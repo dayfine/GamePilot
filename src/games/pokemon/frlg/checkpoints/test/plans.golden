@@ -896,7 +896,7 @@ no repeat
 == autostory/plans/11.01a-walk-to-snorlax.plan.json
 frlg 11.01a-walk-to-snorlax from LavenderTown_VolunteerPokemonHouse (3, 4) north: 3 route, 1 branch, 2 game_action
 out_of_fuji_house: [run] route to LavenderTown (10, 12) south
-balls_for_snorlax: branch when option:snorlax_rng=true { then: [into_mart_for_balls: [walk] route to LavenderTown_Mart (4, 2) north; clerk_for_balls: [walk] route to LavenderTown_Mart (4, 3) west; sell_nuggets_for_balls: [mart_sell] game_action {"item":"nugget","quantity":3}; buy_great_balls: [mart] game_action {"map":"LavenderTown_Mart","items":[{"item":"great-ball","quantity":30}]}; out_of_lavender_mart: [walk] route to LavenderTown (10, 12) south]; else: [] }
+balls_for_snorlax: branch when option:snorlax_rng=true { then: [clerk_for_balls: [walk] route to LavenderTown_Mart (4, 3) west; sell_nuggets_for_balls: [mart_sell] game_action {"item":"nugget","quantity":3}; buy_great_balls: [mart] game_action {"map":"LavenderTown_Mart","items":[{"item":"great-ball","quantity":30}]}; out_of_lavender_mart: [walk] route to LavenderTown (10, 12) south]; else: [] }
 fly_celadon: [fly] game_action {"town":"CeladonCity","slot":4} => CeladonCity (48, 12) south
 ride_bike: [ride_bike] game_action {}
 east_of_snorlax_wall: [bike] route to Route16 (33, 14) west
@@ -4484,7 +4484,7 @@ exit_prize_room: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 party includes blastoise, abra
-coins gained 20
+coins at least 20
 money spent 4100
 no repeat
 == mail_glitch/plans/02-trade-farfetchd.plan.json
@@ -4532,7 +4532,7 @@ no repeat
 == mail_glitch/plans/04-grind-farfetchd.plan.json
 frlg 04-grind-farfetchd from LavenderTown_PokemonCenter_1F (7, 4) north: 2 route, 3 game_action, 1 heal
 to_tower_5f_patch: [run] route to PokemonTower_5F (8, 9) east
-grind_chding_knock_off: [grind] game_action {"species":"farfetchd","target_level":21,"learn_move":"knock-off","learn_slot":1,"sweeper":"blastoise","sweeper_moves":[1,2],"strategy":"pokemon_tower_5f","max_battles":60} => PokemonTower_5F (8, 9) time_limit_s 1200
+grind_chding_knock_off: [grind] game_action {"species":"farfetchd","target_level":21,"learn_move":"knock-off","learn_slot":1,"sweeper":"blastoise","strategy":"pokemon_tower_5f","max_battles":60} => PokemonTower_5F (8, 9) time_limit_s 1200
 escape_rope_tower: [use_item] game_action {"item":"escape-rope"} => LavenderTown (18, 7) south
 fly_indigo_plateau: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7)
 heal_indigo.walk: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
@@ -4547,7 +4547,7 @@ farfetchd knows knock-off
 no repeat
 == mail_glitch/plans/05-grind-mr-mime.plan.json
 frlg 05-grind-mr-mime from IndigoPlateau_PokemonCenter_1F (13, 12) north: 1 game_action
-grind_mimien_round: [grind] game_action {"species":"mr-mime","target_level":33,"learn_move":"recycle","learn_slot":1,"sweeper":"blastoise","sweeper_moves":[1,2],"strategy":"victory_road_2f","max_battles":150,"round":true} => IndigoPlateau_PokemonCenter_1F (13, 12) north time_limit_s 1200
+grind_mimien_round: [grind] game_action {"species":"mr-mime","target_level":33,"learn_move":"recycle","learn_slot":1,"sweeper":"blastoise","strategy":"victory_road_2f","max_battles":150,"round":true} => IndigoPlateau_PokemonCenter_1F (13, 12) north time_limit_s 1200
 retries 2
 postconditions:
 position IndigoPlateau_PokemonCenter_1F (13, 12) north

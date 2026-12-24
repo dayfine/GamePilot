@@ -21,6 +21,9 @@ type poke_type =
   | Dark  (** Dark type. *)
   | Steel  (** Steel type. *)
 
+val type_of_name : string -> poke_type option
+(** The type of a lowercase name (["water"]); [None] for any other text. *)
+
 val eff : poke_type -> poke_type -> float
 (** Single-type attacking-vs-defending multiplier ([0.0], [0.5], [1.0], [2.0]).
 *)

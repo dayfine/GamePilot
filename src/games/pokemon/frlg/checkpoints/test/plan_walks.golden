@@ -326,7 +326,6 @@ below_fuji_house: ok, on LavenderTown_VolunteerPokemonHouse (3, 4) west
 facing_fuji: ok, on LavenderTown_VolunteerPokemonHouse (3, 4) north
 == autostory/plans/11.01a-walk-to-snorlax.plan.json
 out_of_fuji_house: ok, on LavenderTown (10, 12) south
-into_mart_for_balls: ok, on LavenderTown_Mart (4, 2) north
 clerk_for_balls: ok, on LavenderTown_Mart (4, 3) west
 out_of_lavender_mart: ok, on LavenderTown (10, 12) south
 east_of_snorlax_wall: not walked: no start pose: ride_bike (ride_bike) declares no single-tile end

@@ -895,12 +895,11 @@ out_of_fuji_house: slow fade-in after every warp: 1 variants, 0 fail
 out_of_fuji_house: warp no-op once: 1 variants, 0 fail
 out_of_fuji_house: warp no-op: 1 variants, 0 fail
 out_of_fuji_house: dropped turn tap: 2 variants, 0 fail
-into_mart_for_balls: late warp fade: 1 variants, 0 fail
-into_mart_for_balls: slow fade-in after every warp: 1 variants, 0 fail
-into_mart_for_balls: warp no-op once: 1 variants, 0 fail
-into_mart_for_balls: warp no-op: 1 variants, 0 fail
-into_mart_for_balls: dropped turn tap: 2 variants, 0 fail
-clerk_for_balls: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on LavenderTown_Mart (4, 2) west, reckoned on LavenderTown_Mart (4, 3) west
+clerk_for_balls: late warp fade: 1 variants, 0 fail
+clerk_for_balls: slow fade-in after every warp: 1 variants, 0 fail
+clerk_for_balls: warp no-op once: 1 variants, 0 fail
+clerk_for_balls: warp no-op: 1 variants, 0 fail
+clerk_for_balls: dropped turn tap: 3 variants, 1 fail; first: turn tap 5: FAILED: on LavenderTown_Mart (4, 3) north, not the target
 out_of_lavender_mart: late warp fade: 1 variants, 0 fail
 out_of_lavender_mart: slow fade-in after every warp: 1 variants, 0 fail
 out_of_lavender_mart: warp no-op once: 1 variants, 0 fail

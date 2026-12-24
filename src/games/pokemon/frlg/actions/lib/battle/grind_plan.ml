@@ -14,6 +14,7 @@ type strategy = {
   lead : lead;
   heal : heal;
   heal_every : int;
+  foes : string list;
 }
 
 type goal = {
@@ -27,7 +28,6 @@ type t = {
   goal : goal;
   strategy : strategy;
   sweeper : string;
-  sweeper_moves : int list;
   max_battles : int;
   round : bool;
 }
@@ -78,13 +78,20 @@ let heal ~where obj =
 let strategy i json =
   let where = J.item_where "grind_strategies.json: " "strategies" i in
   let* obj = J.as_object where json in
+  let* foes = J.list_opt ~where "foes" obj in
+  let* foes =
+    J.map_list
+      (function
+        | `String s -> Ok s | _ -> J.error "%sfoes holds a non species." where)
+      (Option.value foes ~default:[])
+  in
   let* heal_every = J.int ~where "heal_every" obj in
   let* heal = heal ~where obj in
   let* lead = lead ~where obj in
   let* pace = Grid_maps.Grid_field.direction ~where "pace" obj in
   let* spot = pose ~where "spot" obj in
   let+ name = J.string ~where "name" obj in
-  { name; spot; pace; lead; heal; heal_every }
+  { name; spot; pace; lead; heal; heal_every; foes }
 
 let strategies_of_json json =
   let where = "grind_strategies.json: " in
@@ -106,17 +113,6 @@ let move_slot key obj =
     J.error "%s%s is %d, not a move slot (1-4)." where key n
   else Ok (n - 1)
 
-let move_slot_list obj =
-  let* slots = J.list_opt ~where "sweeper_moves" obj in
-  match slots with
-  | Some (_ :: _ as l) ->
-      J.map_list
-        (function
-          | `Int n when n >= 1 && n <= move_slots -> Ok (n - 1)
-          | _ -> J.error "%ssweeper_moves holds a non move slot." where)
-        l
-  | _ -> J.error "%ssweeper_moves must list move slots (1-4)." where
-
 let named strategies obj =
   let* name = J.string_opt ~where "strategy" obj in
   let name = Option.value name ~default:default_strategy in
@@ -134,11 +130,10 @@ let goal obj =
 let read_args strategies obj =
   let* round = J.bool_or ~where ~default:false "round" obj in
   let* max_battles = J.int ~where "max_battles" obj in
-  let* sweeper_moves = move_slot_list obj in
   let* sweeper = J.string ~where "sweeper" obj in
   let* strategy = named strategies obj in
   let+ goal = goal obj in
-  { goal; strategy; sweeper; sweeper_moves; max_battles; round }
+  { goal; strategy; sweeper; max_battles; round }
 
 let decode strategies obj =
   Result.map_error
@@ -156,13 +151,23 @@ let heal_due s ~since_heal = since_heal >= s.heal_every
 (* The sweeper's place: party slot 1 counted from 0 (the grinder leads). *)
 let sweeper_slot = 1
 
+let sweeper_moves table t ~known =
+  let usable slot =
+    let slug = List.nth known slot in
+    Frlg_battle.Move_matchup.hits_all table ~foes:t.strategy.foes slug
+    && not (Frlg_battle.Attack_choice.is_two_turn slug)
+  in
+  Frlg_battle.Move_matchup.rank_moves table ~lead_species:(Some t.sweeper)
+    ~foes:t.strategy.foes known
+  |> List.filter usable
+
 let level_up_policy t =
   let rule : B.Level_up_policy.move_rule =
     { learn = t.goal.learn_move; replacing = Slot t.goal.learn_slot }
   in
   B.Level_up_policy.for_everyone { rules = [ rule ]; evolve = false; keep = [] }
 
-let battle_script t =
+let battle_script ~sweeper_moves t =
   let opening =
     match t.strategy.lead with
     | Switch_to_sweeper -> [ B.Battle_script.Switch sweeper_slot ]
@@ -170,7 +175,7 @@ let battle_script t =
   B.Battle_script.make ~opening
     ~send_ins:[ { slot = sweeper_slot; then_ = None } ]
     ~switch_refused:Flee ~level_up:(level_up_policy t)
-    (Attack { slots = t.sweeper_moves; target = Default; backups = [] })
+    (Attack { slots = sweeper_moves; target = Default; backups = [] })
 
 let describe t =
   Printf.sprintf "%s to Lv %d for %s (into move %d) at %s, %s fighting"

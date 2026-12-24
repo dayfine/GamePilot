@@ -1,4 +1,4 @@
-# Mail Glitch: activation (FireRed)
+# Mail Glitch: activation
 
 Turns on the Mail Glitch on a post-game FireRed save, then copies one item with it.
 
@@ -26,16 +26,20 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 You need:
 
-- **FireRed, English.** LeafGreen's Game Corner prizes differ, and the Japanese game stores mail
-  differently.
-- **A post-game save**: the plans walk through Celadon, Vermilion, Route 2, Lavender, the Pokémon
-  Tower and Victory Road, and fly between towns.
+- **FireRed or LeafGreen, English.** For LeafGreen pass `--options game=leafgreen`: Abra costs fewer
+  coins there, and the 200 the plan buys cover it. The Japanese games store mail differently.
+- **A post-game save**, or an earlier one with `--options route=pre_e4`: the plans walk
+  through Celadon, Vermilion, Route 2, Lavender, the Pokémon Tower and Victory Road, and fly
+  between towns.
 - **A sweeper** (default **Blastoise** with **Blizzard**; pass `--options sweeper=SPECIES` and
   `--options depleted-move=MOVE` for another starter/move) in the party to fight the grind's battles
-  and Lea & Jed, plus members that know **Fly** and **Cut**. Pass the Fly user's party slot as
-  `--options fly_slot=N`: each Fly checks that member's menu lists FLY and stops at once if not.
+  and Lea & Jed. The grind reads its moves and uses those that hit the wild Pokémon there, best
+  first; it stops before the first battle if there is none.
+- **Members that know Fly and Cut.** Pass the Fly user's party slot as `--options fly_slot=N`: each
+  Fly checks that member's menu lists FLY and stops at once if not.
 - **Two free party slots**: Abra (a Game Corner prize) joins in 01-celadon-setup and Spearow (caught on Route
   16) in 02-trade-farfetchd. On the Switch, `--make-room MAP` can deposit members for you (see below).
+- **Ten Poké Balls** for Spearow, or ten of another kind named with `--options ball=great-ball`.
 - **Enough money** for every purchase on the way.
 - **Where to stand**: outdoors, somewhere you can Fly from. The first thing 01-celadon-setup does is Fly to
   Celadon City.
@@ -65,7 +69,9 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
+| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
 | `sweeper` | text | default `blastoise` | party member that leads and sweeps battles (species slug) |
+| `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball | optional | the ball 02's Spearow catch needs in the bag (overrides the plan's poke-ball) |
 | `depleted-move` | text | default `blizzard` | sweeper move whose PP is drained on Route 8 so the Leppa Berry fires |
 | `route` | pre_e4 | optional | plan route manifest under plans/routes/ (omit for the post-E4 Victory Road route) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
@@ -91,12 +97,19 @@ sh run/run_checkpoints_on_switch.sh frlg.mail_glitch --from 01-celadon-setup --t
 ```
 <!-- /generated -->
 
+A LeafGreen save from before the Elite Four, with Venusaur as the sweeper, Fly on party slot 4 and
+only Great Balls, adds these options to each command:
+
+```sh
+--options game=leafgreen route=pre_e4 sweeper=venusaur depleted-move=vine-whip fly_slot=4 ball=great-ball
+```
+
 **On mGBA** the run starts from a save state, not from the game's save: save one in mGBA (File >
 Save State File) with the player standing where Fly works, as `01-celadon-setup.start.ss` in your
 `GAMEPILOT_STATES` folder. Each checkpoint then runs three times from its start state, needs two
 passes, and its last passing end becomes the next checkpoint's start state (`02-trade-farfetchd.start.ss`, ...).
 
-**On the Switch** the run starts from the game's last save. Load your save in FireRed and stand
+**On the Switch** the run starts from the game's last save. Load your save in the game and stand
 where Fly works, then save in the game. Each checkpoint runs once; when it passes, the program saves
 in the game, and the next checkpoint starts from that save. If the party is full, add
 `--make-room MAP` (MAP: the map you saved on, e.g. `PalletTown`) to let the program deposit
@@ -119,7 +132,7 @@ steps and its log, and stop it.
 | 07-glitch-prep | Prepare Leppa and Retro Mail for Lea & Jed on Route 16 |
 | 08-activate-and-verify | Turn the Mail Glitch on against Lea & Jed on Route 16, read the glitched mail, duplicate one Antidote |
 
-<!-- plans: 7967fea6d397 -->
+<!-- plans: a9b63bf10770 -->
 <!-- /generated -->
 
 In plain words, beyond the table:

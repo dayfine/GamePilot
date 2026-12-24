@@ -210,6 +210,12 @@ let deposit_to ctx deposit to_ =
 let facing ctx =
   Option.value (ctx.facing ()) ~default:Grid_geometry.Direction.North
 
+let redeem_prize_mon ctx row =
+  Game_corner.redeem_prize_mon ~log:ctx.log row;
+  match Game_corner.prize_coins ~options:ctx.options row with
+  | Some (species, _) -> ctx.party := Party_roster.add !(ctx.party) species
+  | None -> ()
+
 let body ctx (request : R.t) () =
   let log = ctx.log in
   match request with
@@ -222,10 +228,7 @@ let body ctx (request : R.t) () =
   | Party_swap s -> swap ctx s
   | Mart_sell s -> Mart_sell.run ~log (Mart_sell.apply_options ctx.options s)
   | Buy_coins n -> Coin_top_up.buy_coins ~log n
-  | Redeem_prize_mon n ->
-      Game_corner.redeem_prize_mon ~log n;
-      ctx.party :=
-        Party_roster.add !(ctx.party) (List.nth Game_corner.fire_red_prizes n)
+  | Redeem_prize_mon n -> redeem_prize_mon ctx n
   | Ingame_trade { offer; receive } -> trade ctx offer receive
   | Spin_for_encounter { max_batches } ->
       Spin_for_encounter.spin ~log ~facing:(facing ctx) ~max_batches

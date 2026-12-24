@@ -129,7 +129,8 @@ let wild_rng t (_ : Pokemon_engine.Plan.event) args =
 let run_gift_rng t ?persistence (plan : Gift_rng.plan) () =
   let log = t.config.log in
   if plan.dialog = Gift_dialog.Prize_counter then
-    Game_corner.check_prize_coins ~log plan.prize_row;
+    Game_corner.check_prize_coins ~options:t.config.program_options ~log
+      plan.prize_row;
   let target =
     match Gift_rng.target plan with
     | Ok target -> target

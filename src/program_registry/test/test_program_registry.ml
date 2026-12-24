@@ -310,12 +310,22 @@ let () =
          squirtle";
       case "options: frlg.mail_glitch defaults to blastoise and blizzard"
         (fun () -> options_for (Some "frlg.mail_glitch") [])
-        "ok sweeper=blastoise depleted-move=blizzard";
+        "ok game=firered sweeper=blastoise depleted-move=blizzard";
       case "options: frlg.mail_glitch overrides sweeper and depleted-move"
         (fun () ->
           options_for (Some "frlg.mail_glitch")
             [ ("sweeper", "charizard"); ("depleted-move", "fire-blast") ])
-        "ok sweeper=charizard depleted-move=fire-blast";
+        "ok game=firered sweeper=charizard depleted-move=fire-blast";
+      case "options: frlg.mail_glitch on LeafGreen with Venusaur"
+        (fun () ->
+          options_for (Some "frlg.mail_glitch")
+            [
+              ("game", "leafgreen");
+              ("sweeper", "venusaur");
+              ("ball", "great-ball");
+            ])
+        "ok game=leafgreen sweeper=venusaur ball=great-ball \
+         depleted-move=blizzard";
       case "options: frlg.dex_collection accepts luxury-ball"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("ball", "luxury-ball") ])

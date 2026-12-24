@@ -28,6 +28,25 @@ let put game_steps species ~at =
   let s = slot game_steps species in
   if s <> at then game_steps.swap s at
 
+let no_sweeper_move (plan : P.t) ~known =
+  let foes = String.concat ", " plan.strategy.foes in
+  let moves = String.concat ", " known in
+  M.fail ~repeats:true "grind_no_sweeper_move"
+    (Printf.sprintf "%s knows no attack that hits %s (it knows %s)" plan.sweeper
+       foes moves)
+
+(* The sweeper's attacks for this spot, by name off its summary: a party's own
+   move order never matters, and one with no attack for these foes stops before
+   the first battle. *)
+let battle_script ~powers game_steps (plan : P.t) =
+  let known = game_steps.known_moves ~slot:sweeper_slot in
+  let slots = P.sweeper_moves powers plan ~known in
+  if slots = [] then no_sweeper_move plan ~known;
+  let names = String.concat ", " (List.map (List.nth known) slots) in
+  game_steps.log
+    (Printf.sprintf "Grind: %s attacks with %s." plan.sweeper names);
+  P.battle_script ~sweeper_moves:slots plan
+
 let heal_and_return game_steps (plan : P.t) =
   game_steps.log "Grind: heal.";
   game_steps.heal plan.strategy.heal;
@@ -134,28 +153,29 @@ and heal_or_fight ?cap game_steps plan script p =
     after_battle ?cap game_steps plan script p
       (fight ~limit:(limit ?cap plan) game_steps plan script p.n)
 
-let grind ?cap game_steps (plan : P.t) ~level =
+let grind ?cap ~powers game_steps (plan : P.t) ~level =
   put game_steps plan.goal.species ~at:grinder_slot;
   put game_steps plan.sweeper ~at:sweeper_slot;
+  let script = battle_script ~powers game_steps plan in
   game_steps.go_to plan.strategy.spot;
   game_steps.log
     (Printf.sprintf "Grind: at most %d battles%s." (limit ?cap plan)
        (match cap with
        | Some c -> Printf.sprintf " (capped at %d)" c
        | None -> ""));
-  battles ?cap game_steps plan (P.battle_script plan)
+  battles ?cap game_steps plan script
     { n = 1; since_heal = 0; level; learned = false }
 
 (* The C++'s first read: an unread level ends the step, a level reached
    already skips the walk out. *)
-let level_first ?cap game_steps (plan : P.t) ~at =
+let level_first ?cap ~powers game_steps (plan : P.t) ~at =
   game_steps.log ("Grind: " ^ P.describe plan ^ ".");
   let level = read_level game_steps plan ~slot:at ~when_:"before the grind" in
   if reached plan level then
     game_steps.log
       (Printf.sprintf "Grind: %s is Lv %d, at least %d already; skipped."
          plan.goal.species level plan.goal.target_level)
-  else grind ?cap game_steps plan ~level
+  else grind ?cap ~powers game_steps plan ~level
 
 (* {1 One round} GamePilot's: a round ends at the heal place, healed, never
    back on the spot, so the runner can save there after each one (mg-04b). *)
@@ -192,24 +212,25 @@ let move_missed (plan : P.t) level =
     (Printf.sprintf "%s is Lv %d, at least %d, and does not know %s"
        plan.goal.species level plan.goal.target_level plan.goal.learn_move)
 
-let round ?cap game_steps (plan : P.t) ~at =
+let round ?cap ~powers game_steps (plan : P.t) ~at =
   let level = read_level game_steps plan ~slot:at ~when_:"before the round" in
   if reached plan level then move_missed plan level;
   put game_steps plan.goal.species ~at:grinder_slot;
   put game_steps plan.sweeper ~at:sweeper_slot;
+  let script = battle_script ~powers game_steps plan in
   game_steps.go_to plan.strategy.spot;
   let limit = min (limit ?cap plan) plan.strategy.heal_every in
   game_steps.log (Printf.sprintf "Grind: a round of at most %d battles." limit);
-  round_battles ~limit game_steps plan (P.battle_script plan)
+  round_battles ~limit game_steps plan script
     { n = 1; since_heal = 0; level; learned = false }
 
 (* The move known: GamePilot's skip, before the C++'s steps. *)
-let run ?cap game_steps (plan : P.t) =
+let run ?cap ~powers game_steps (plan : P.t) =
   let at = slot game_steps plan.goal.species in
   let known = game_steps.known_moves ~slot:at in
   if P.met plan.goal ~known then
     game_steps.log
       (Printf.sprintf "Grind: %s knows %s already; skipped." plan.goal.species
          plan.goal.learn_move)
-  else if plan.round then round ?cap game_steps plan ~at
-  else level_first ?cap game_steps plan ~at
+  else if plan.round then round ?cap ~powers game_steps plan ~at
+  else level_first ?cap ~powers game_steps plan ~at

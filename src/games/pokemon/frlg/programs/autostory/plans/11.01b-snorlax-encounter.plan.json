@@ -59,7 +59,7 @@
               "attempts": 40
             },
             "skip_if": ["option:starter!=bulbasaur"],
-            "why": "hard reset, then the flute's last A timed for the soonest shiny Method 1 Snorlax (Lv30) on the console's TID/SID. Venusaur, in slot 1, chips it by worked-out damage, then Great Balls; Lv42 is above its real level (39 at the Tower), so the knock-out risk is not understated. A miss is caught to calibrate, never saved"
+            "why": "hard reset, then the flute's last A timed for the soonest shiny Method 1 Snorlax (Lv30) on the console's TID/SID. Venusaur, in slot 1, chips it by worked-out damage, then Great Balls; it must be Lv42 or lower, or the knock-out risk is understated. A miss is caught to calibrate, never saved"
           },
           {
             "id": "snorlax_rng",
