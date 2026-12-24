@@ -117,7 +117,7 @@ def score_same(job: Tuple[Source, List[Tuple[int, int]]]) -> List[Dict]:
     for other, ref in pairs:
         t_o, t_r = rec.times[other], rec.times[ref]
         before, after = (0.0, SCENE_S) if other < ref else (SCENE_S, 0.0)
-        gap = pg.pose_gap(rec.features(other), rec, ref, before, after)
+        gap = pg.one_way(rec.features(other), rec, ref, before, after)
         right, ahead, turn = stick_motion(sticks, min(t_o, t_r), max(t_o, t_r))
         if other < ref:
             right, ahead = pg.rotated(right, ahead, turn)
