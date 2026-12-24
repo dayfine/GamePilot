@@ -127,14 +127,19 @@ class KnownOffsetTest(unittest.TestCase):
 
 
 class ErrorBarTest(unittest.TestCase):
-    def test_far_scenery_alone_is_told_as_uncertain(self):
-        world = World()
-        world.points[:, 2] += 22.0
-        scene = run_past(world, 14.0)
-        got = pg.pose_gap(world.frame(camera(right=0.6, ahead=-0.4)), FakeVideo(scene), 10)
-        if got.ok:
-            off = np.abs([got.ahead - 0.4, got.right + 0.6])
-            self.assertTrue((off < 3 * got.position_sd[:2] + 0.05).all(), (off, got.position_sd))
+    def test_error_bar_grows_with_far_scenery_and_covers_the_error(self):
+        def told(farther):
+            world = World()
+            world.points[:, 2] += farther
+            view = world.frame(camera(right=0.6, ahead=-0.4))
+            got = pg.pose_gap(view, FakeVideo(run_past(world, 14.0)), 10)
+            self.assertTrue(got.ok, got.reason)
+            return got
+
+        near, far = told(0.0), told(22.0)
+        self.assertTrue((far.position_sd[:2] > 3 * near.position_sd[:2]).all(), (near.position_sd, far.position_sd))
+        off = np.abs([far.ahead - 0.4, far.right + 0.6])
+        self.assertTrue((off < 3 * far.position_sd[:2] + 0.05).all(), (off, far.position_sd))
 
     def test_player_is_kept_on_the_ground(self):
         index = pg.PointIndex(run_past(World(), 14.0))

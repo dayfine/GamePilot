@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import frame_matches as fm
+import gameplay_frames as gf
 import scene_points as sp
 import video_odometry as vo
 
@@ -59,7 +59,7 @@ class Recording:
                 self._features[i], self._play[i] = sp.Features(d["xy"], d["des"].astype(np.float32)), bool(d["play"])
             return
         bgr = self.image(i)
-        self._play[i] = fm.is_gameplay(bgr)
+        self._play[i] = gf.is_gameplay(bgr)
         found = sp.frame_features(bgr) if self._play[i] else sp.Features(np.zeros((0, 2)), np.zeros((0, 128)))
         self._features[i] = sp.Features(found.xy, found.des.astype(np.float32))
         _write_whole(path, dict(xy=found.xy, des=found.des.astype(np.uint8), play=np.array(self._play[i])))
@@ -153,7 +153,7 @@ def video(frames_dir: str, fps: float, cache_dir: str, name: str = "video") -> R
 
 def hand_drive(tsv_path: str, cache_dir: str) -> Recording:
     stem = tsv_path[: -len(".tsv")]
-    entries, _ = fm.recording_frames(stem + "-frames", tsv_path)
+    entries, _ = gf.recording_frames(stem + "-frames", tsv_path)
     return Recording(os.path.basename(stem), entries, cache_dir)
 
 

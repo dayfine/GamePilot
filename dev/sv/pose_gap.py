@@ -13,6 +13,9 @@ The gap is what the player still has to do to stand and look as in the video fra
 from the video frame's camera: ahead, right and up in run-seconds (the distance run in one
 second), and the camera's turn (right positive) and tilt (down positive) in degrees. When
 the frames do not settle it, the answer is "cannot tell" with the reason.
+
+The errors given are too small when only far scenery is shared: from about 25 run-seconds
+away in a simulated scene, the place was off by 0.5 run-seconds with 0.07 given.
 """
 
 import argparse
@@ -32,7 +35,6 @@ import video_odometry as vo
 
 # Rough: the avatar is about 0.22 run-seconds tall and taken to be 1.45 m.
 METRES_PER_RUN_SECOND = 6.5
-RATIO = 0.85
 # Cameras tried, run-seconds and degrees around the video frame's camera.
 SEARCH_REACH = 4.0
 SEARCH_STEP = 0.4
@@ -42,8 +44,6 @@ SEARCH_TILT = (-20.0, 55.0)
 VOTE_BIN_DEG = 1.5
 SEARCH_KEEP = 25
 REFINE_KEEP = 6
-GUIDE_PIXELS = (14.0, 7.0, 4.0)
-GUIDE_DISTANCE = 330.0
 MIN_INLIERS = 25
 MAX_RIVAL_SHARE = 0.6
 MAX_POSITION_SD = 0.25
@@ -129,7 +129,7 @@ def _sightings(index: PointIndex, feats: sp.Features) -> Tuple[np.ndarray, np.nd
         if len(rows) < 2:
             continue
         for m in matcher.knnMatch(feats.des, index.des[rows], k=2):
-            if len(m) == 2 and m[0].distance < RATIO * m[1].distance:
+            if len(m) == 2 and m[0].distance < sp.RATIO * m[1].distance:
                 key = (m[0].queryIdx, int(index.point[rows[m[0].trainIdx]]))
                 pairs[key] = min(pairs.get(key, 1e9), m[0].distance)
     if not pairs:
@@ -245,13 +245,8 @@ def _guided(index: PointIndex, feats: sp.Features, cam: np.ndarray, radius: floa
     seen = first[pair] + np.arange(len(pair)) - np.repeat(np.cumsum(count) - count, count)
     like = np.linalg.norm(index.des[seen] - feats.des[f[pair]], axis=1)
     dist = np.minimum.reduceat(like, np.cumsum(count) - count)
-    # The most alike feature for each point, then the most alike point for each feature.
-    order = np.lexsort((f, dist, p))
-    order = order[np.unique(p[order], return_index=True)[1]]
-    order = order[dist[order] < GUIDE_DISTANCE]
-    order = order[np.lexsort((p[order], dist[order], f[order]))]
-    order = order[np.unique(f[order], return_index=True)[1]]
-    return f[order], inside[p[order]]
+    kept = sp.one_to_one(p, f, dist)
+    return f[kept], inside[p[kept]]
 
 
 def _different(a: np.ndarray, b: np.ndarray) -> bool:
@@ -282,7 +277,7 @@ def find_camera(index: PointIndex, feats: sp.Features) -> Optional[CameraFix]:
     tried.sort(key=lambda r: -r[0])
     fits = []
     for _, cam in tried[:REFINE_KEEP]:
-        for radius in GUIDE_PIXELS:
+        for radius in sp.GUIDE_PIXELS:
             f, p = _guided(index, feats, cam, radius)
             if len(f) < 8:
                 break

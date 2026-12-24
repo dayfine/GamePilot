@@ -32,12 +32,8 @@ MAGIC = b"GPMAP001"
 HEADER = struct.Struct("<8sI4f")
 DESCRIPTOR = 128
 
-RATIO = 0.85
 RANSAC_PIXELS = 8.0
 RANSAC_ROUNDS = 2000
-# A point's feature is looked for this near where the camera should show it, round by round.
-GUIDE_PIXELS = (14.0, 7.0, 4.0)
-GUIDE_DISTANCE = 330.0
 # A misfit of this share of the round's radius halves a match's weight.
 SOFT_SHARE = 0.4
 INLIER_PIXELS = 3.0
@@ -106,7 +102,7 @@ def from_bytes(data: bytes) -> PlaceMap:
 def _first_matches(points_des: np.ndarray, des: np.ndarray) -> np.ndarray:
     """(feature, point) rows whose descriptor is clearly nearer than the second nearest."""
     found = cv2.BFMatcher(cv2.NORM_L2).knnMatch(des, points_des, k=2)
-    rows = [(m[0].queryIdx, m[0].trainIdx) for m in found if len(m) == 2 and m[0].distance < RATIO * m[1].distance]
+    rows = [(m[0].queryIdx, m[0].trainIdx) for m in found if len(m) == 2 and m[0].distance < sp.RATIO * m[1].distance]
     return np.array(rows, int).reshape(-1, 2)
 
 
@@ -138,16 +134,15 @@ def _matches_near(points: np.ndarray, points_des: np.ndarray, feats: sp.Features
     inside = np.flatnonzero((z > sp.MIN_DEPTH) & (uv > 0).all(1) & (uv < (vo.WORK_W, vo.WORK_H)).all(1))
     p, f = np.nonzero(((uv[inside, None] - feats.xy[None]) ** 2).sum(2) < radius**2)
     unlike = np.linalg.norm(points_des[inside[p]] - feats.des[f], axis=1)
-    order = np.lexsort((f, unlike, p))
-    order = order[np.unique(p[order], return_index=True)[1]]
-    order = order[unlike[order] < GUIDE_DISTANCE]
-    order = order[np.lexsort((p[order], unlike[order], f[order]))]
-    order = order[np.unique(f[order], return_index=True)[1]]
-    return np.column_stack([f[order], inside[p[order]]])
+    kept = sp.one_to_one(p, f, unlike)
+    return np.column_stack([f[kept], inside[p[kept]]])
 
 
 def _fit(points: np.ndarray, xy: np.ndarray, cam: np.ndarray, soft: float) -> Tuple[np.ndarray, np.ndarray]:
-    """The camera that never rolls nearest `cam` that fits the matches, and its covariance."""
+    """The camera that never rolls nearest `cam` that fits the matches, and its covariance.
+
+    Not pose_gap._fit: that one also weighs the ground and each point's own error, which a map
+    file does not hold."""
     one, each, free = np.zeros(len(points), int), np.arange(len(points)), np.zeros((1, 5))
 
     def look(c):
@@ -191,13 +186,13 @@ def find_camera(place_map: PlaceMap, feats: sp.Features) -> Optional[Found]:
     if start is None:
         return None
     cam, roll, agree = start
-    for radius in GUIDE_PIXELS:
+    for radius in sp.GUIDE_PIXELS:
         pairs = _matches_near(points, points_des, feats, cam, radius)
         if len(pairs) < MIN_MATCHES:
             return None
         cam, cov = _fit(points[pairs[:, 1]], feats.xy[pairs[:, 0]], cam, SOFT_SHARE * radius)
     inliers = int((_misfit(points[pairs[:, 1]], feats.xy[pairs[:, 0]], cam) < INLIER_PIXELS).sum())
-    rest = first[_misfit(points[first[:, 1]], feats.xy[first[:, 0]], cam) > GUIDE_PIXELS[0]]
+    rest = first[_misfit(points[first[:, 1]], feats.xy[first[:, 0]], cam) > sp.GUIDE_PIXELS[0]]
     other = _camera_by_ransac(points[rest[:, 1]], feats.xy[rest[:, 0]])
     return Found(cam, cov, inliers, len(agree), len(other[2]) if other else 0, roll)
 

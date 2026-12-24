@@ -23,7 +23,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import camera_motion as cm
-import frame_matches as fm
+import gameplay_frames as gf
 import video_odometry as vo
 
 FEATURES = 2500
@@ -39,6 +39,11 @@ MATCH_STEPS = (1, 2, 4, 7)
 MIN_TRACK = 3
 MIN_SCENE_POINTS = 60
 MIN_DEPTH = 0.15
+# A picture matched to a scene's points: a match passes below this share of the second best's
+# distance; then each point is looked for near where the camera should show it, round by round.
+RATIO = 0.85
+GUIDE_PIXELS = (14.0, 7.0, 4.0)
+GUIDE_DISTANCE = 330.0
 # Camera position from the player by tilt, in run-seconds: how far behind, and how far above
 # where it is at 14 degrees down. Measured on hand drives, from the
 # camera's path while it turned about a player running straight on; good to about 0.04.
@@ -90,7 +95,7 @@ def frame_features(bgr: np.ndarray) -> Features:
         _SIFT = (
             cv2.SIFT_create(nfeatures=FEATURES, contrastThreshold=0.008, edgeThreshold=15),
             cv2.createCLAHE(clipLimit=3.5, tileGridSize=(8, 8)),
-            fm.world_mask(),
+            gf.world_mask(),
         )
     sift, clahe, mask = _SIFT
     if bgr.shape[:2] != (vo.WORK_H, vo.WORK_W):
@@ -263,10 +268,6 @@ class Link(NamedTuple):
     misfit: float  # how badly the matches fit, for comparing assumed tilts
 
 
-def _rays(xy: np.ndarray) -> np.ndarray:
-    return np.column_stack([(xy[:, 0] - vo.CX) / vo.F_PX, (xy[:, 1] - vo.CY) / vo.F_PX, np.ones(len(xy))])
-
-
 def level_pair(pairs: np.ndarray, p1: np.ndarray, p2: np.ndarray, tilt_deg: float) -> Link:
     """Yaw, tilt change and direction of travel between two frames, the first tilted `tilt_deg`.
 
@@ -277,7 +278,7 @@ def level_pair(pairs: np.ndarray, p1: np.ndarray, p2: np.ndarray, tilt_deg: floa
     some = np.linspace(0, len(p1) - 1, min(len(p1), PAIR_POINTS)).astype(int)
     p1, p2 = p1[some], p2[some]
     first = rotations(np.array([[0.0, tilt, 0, 0, 0]]))[0][0]
-    r1, r2 = _rays(p1) @ first.T, _rays(p2)
+    r1, r2 = cm.level_rays(p1) @ first.T, cm.level_rays(p2)
     sigma, prior = 1.0 / vo.F_PX, np.array([0.0, 1 / math.radians(3), 0.0, 1 / math.radians(15)])
 
     def parts(xs):
@@ -354,6 +355,16 @@ def pair_matches(f1: Features, f2: Features, matcher) -> np.ndarray:
     if ok is None or ok.sum() < 8:
         return np.zeros((0, 2), int)
     return idx[ok.ravel() > 0]
+
+
+def one_to_one(point: np.ndarray, feature: np.ndarray, unlike: np.ndarray) -> np.ndarray:
+    """Rows kept of candidate matches: the most alike feature for each point, if alike enough,
+    then the most alike point for each feature."""
+    order = np.lexsort((feature, unlike, point))
+    order = order[np.unique(point[order], return_index=True)[1]]
+    order = order[unlike[order] < GUIDE_DISTANCE]
+    order = order[np.lexsort((point[order], unlike[order], feature[order]))]
+    return order[np.unique(feature[order], return_index=True)[1]]
 
 
 def tracks(feats: Sequence[Features], pairs: Dict[Tuple[int, int], np.ndarray]) -> np.ndarray:
