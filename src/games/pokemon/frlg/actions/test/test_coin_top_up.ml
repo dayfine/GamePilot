@@ -63,6 +63,16 @@ let test_reachable_by_50s_plays_no_slots _ =
   let calls, _ = run ~held:170 (G.Up_to 5600) in
   assert_that calls (strings [ "buy 5450 at 170" ])
 
+(* Console A, 2026-12-23: 200 coins were bought again and again until the money
+   ran out. *)
+let test_a_fixed_purchase_is_bought_once _ =
+  let buys held =
+    let calls, result = run ~held (G.Coins 200) in
+    (calls, held_ok result)
+  in
+  assert_that (buys 0) (equal_to ([ "buy 200 at 0" ], 200));
+  assert_that (buys 170) (equal_to ([ "buy 200 at 170" ], 370))
+
 (* Every spin paid back: the spins run out. *)
 let test_spins_run_out _ =
   let calls, result = run ~held:9990 ~pays:(fun _ -> 1) (G.Up_to 9999) in
@@ -133,6 +143,8 @@ let suite =
          "the spins run out" >:: test_spins_run_out;
          "wins still converge" >:: test_wins_converge;
          "batch spins" >:: test_batch_spins;
+         "a fixed purchase is bought once"
+         >:: test_a_fixed_purchase_is_bought_once;
          "slot spins to 9949" >:: test_slot_spins;
          "up to 9999 from 9780" >:: test_from_9780;
          "spins are the fewest" >:: test_spins_are_fewest;

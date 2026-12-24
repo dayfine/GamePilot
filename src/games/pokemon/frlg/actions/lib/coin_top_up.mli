@@ -38,8 +38,9 @@ val fill :
   game_steps ->
   Game_corner.purchase ->
   (int, Pokemon_engine.Failure.cause) result
-(** Buys and plays until the purchase is met: [Ok] the coins held after, or
-    [coins_slots_short] when {!max_spins} spins leave an [up_to] unreached. *)
+(** A fixed [Coins] is bought once; an [Up_to] buys and plays until it is met.
+    [Ok] the coins held after, or [coins_slots_short] when {!max_spins} spins
+    leave an [up_to] unreached. *)
 
 val buy_coins : log:(string -> unit) -> Game_corner.purchase -> unit
 (** {!fill} on the game, facing the coins clerk; ends there. *)
