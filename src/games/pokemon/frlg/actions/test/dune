@@ -18,6 +18,7 @@
  (names
   test_pc_deposit_steps
   test_party_roster
+  test_league_top_up
   test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns
@@ -91,6 +92,7 @@
  (modules
   test_pc_deposit_steps
   test_party_roster
+  test_league_top_up
   test_pc_deposit_hands
   test_pc_withdraw_steps
   test_fly_towns

@@ -83,7 +83,7 @@ let full_carry bag =
   }
 
 let status_of_party = function
-  | Some Frlg_readers.Party_health.Statused -> Turn_policy.Poisoned
+  | Some Frlg_readers.Party_health.Statused -> Turn_policy.Poisoned_or_burned
   | Some Healthy | None -> Healthy
 
 let carry_of_member bag (m : Frlg_readers.Party_health.member_health) =

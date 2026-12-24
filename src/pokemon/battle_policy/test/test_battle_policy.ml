@@ -252,6 +252,14 @@ let test_status_and_poison () =
   in
   check "poisoned or burned at safe HP uses full-heal"
     (item_of d_either = Some "full-heal");
+  let _, d_no_full_heal =
+    Turn_policy.choose policy
+      ~bag:(List.remove_assoc "full-heal" full_bag)
+      st
+      (mk_view ~hp:120.0 ~status:Poisoned_or_burned ())
+  in
+  check "poisoned or burned at safe HP attacks without a full-heal"
+    (is_attack d_no_full_heal);
   (* Poisoned at HP=45 <= D (30 + 20 poison = 50) -> full-restore (status + KO risk). *)
   let _, d3 =
     Turn_policy.choose policy ~bag:full_bag st
@@ -382,6 +390,14 @@ let test_between_fights () =
   in
   check "poisoned + missing 30 HP uses antidote + super-potion"
     (p5 = [ "antidote"; "super-potion" ]);
+  let burned bag =
+    Between_fights.plan ~reserve
+      { hp = 130; max_hp = 160; status = Poisoned_or_burned; bag }
+  in
+  check "poisoned or burned uses a full-heal, not an antidote"
+    (burned full_bag = [ "full-heal"; "super-potion" ]);
+  check "without full-heals no other status's cure is spent"
+    (burned (List.remove_assoc "full-heal" full_bag) = [ "super-potion" ]);
   (* Champion with need_elixir -> appends elixir. *)
   let p6 =
     Between_fights.plan ~need_elixir:true ~reserve:[]
