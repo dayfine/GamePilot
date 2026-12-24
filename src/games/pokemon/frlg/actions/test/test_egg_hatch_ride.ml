@@ -43,6 +43,14 @@ let suite =
          ( "7000 steps ride 184 whole laps" >:: fun _ ->
            assert_that (total (Lazy.force hatch_legs)) (int (14 + (38 * 184)))
          );
+         ( "the default ride outlasts the slowest egg, 40 cycles" >:: fun _ ->
+           let egg_cycle_steps = 256 in
+           let slowest = (40 + 1) * egg_cycle_steps in
+           assert_that
+             (total
+                (Egg_hatch_ride.legs ~max_steps:Egg_hatch_ride.default_max_steps)
+             >= slowest)
+             (bool true) );
          ( "the ride ends back at the lap's start" >:: fun _ ->
            assert_that (R.ends_at man (Lazy.force hatch_legs)) (tile lap_start)
          );
