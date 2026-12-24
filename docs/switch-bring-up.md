@@ -195,8 +195,9 @@ With `--make-room MAP` (the save's map, such as `PalletTown`) the runner deposit
 generated checkpoint 00-make-room before the chain:
 
     sh run/run_checkpoints_on_switch.sh src/games/pokemon/frlg/programs/mail_glitch/plans \
-        --from 01-celadon-setup --to 01-celadon-setup --make-room PalletTown
+        --from 01-celadon-setup --to 08-activate-and-verify --make-room PalletTown
 
+It makes room for the Pokémon that join between `--from` and `--to`, so give the whole chain.
 It Flies to the Center nearest MAP (Viridian from Pallet, which has none), deposits with
 `pc_deposit`, and walks out to the Fly landing. Its end check re-reads the party and that a member
 still knows each needed field move; a pass is saved like any checkpoint. The script skips the

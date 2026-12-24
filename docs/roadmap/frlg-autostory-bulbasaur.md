@@ -189,7 +189,7 @@ Psychic) works identically on both versions. The practical differences for GameP
     on Route 24). Because Bulbasaur does not need Oddish for Misty, teaching Cut to **Rattata**
     (already caught in `05.01` and required for `frlg.mail_glitch`) removes this version dependency
     on both games.
-  - `frlg.mail_glitch`'s `01-celadon-setup` buys 200 Game Corner coins and asserts
+  - `frlg.mail_glitch`'s `01b-coins-and-abra` buys 200 Game Corner coins and asserts
     `coins.gained = 20` (FireRed Abra = 180 coins). On LeafGreen, Abra costs **120 coins**, leaving
     +80 coins and failing that postcondition unless parameterized by version (**TM13 Ice Beam**
     and **TM24 Thunderbolt** cost 4,000 coins each in both FireRed and LeafGreen; only Pokémon
@@ -205,7 +205,7 @@ Psychic) works identically on both versions. The practical differences for GameP
   (`--options game=leafgreen` in `dex_needs.ml`: Bellsprout, Vulpix, Slowpoke, Staryu, Magmar,
   Pinsir, Sandshrew, Azurill, etc.). Running the Bulbasaur/Entei playthrough on **FireRed** is
   zero-friction today; running it on **LeafGreen** pays a small one-time porting cost (LeafGreen
-  Switch tile/icon, `01-celadon-setup` coin postcondition, Rattata-for-Cut, and verifying the
+  Switch tile/icon, `01b-coins-and-abra` coin postcondition, Rattata-for-Cut, and verifying the
   `frlg.ace` exit address) in exchange for a single post-game save that covers both **Shiny Entei**
   and **LeafGreen version exclusives**.
 
@@ -260,7 +260,7 @@ and the starter variable after `01.06`.
 - **Mail Glitch seed items & bag room:** Keep at least 1 Rare Candy and 1 Nugget (e.g. Nugget
   Bridge) in the bag as duplication seeds, and keep 75 Rare Candies untouched until `16.04` Lapras.
 - **LeafGreen portability:** Running on LeafGreen instead of FireRed requires verifying the
-  `frlg.ace` `BX LR` exit address on `BPGE` rev 1 and relaxing `01-celadon-setup`'s `coins.gained`
+  `frlg.ace` `BX LR` exit address on `BPGE` rev 1 and relaxing `01b-coins-and-abra`'s `coins.gained`
   postcondition.
 
 ## Shortcut: edit the starter variable
