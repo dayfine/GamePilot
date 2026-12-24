@@ -36,8 +36,8 @@ let consoles_file () =
   Result.get_ok (Console_config.save ~path consoles);
   path
 
-(* The wild RNG program runs one (02-shiny-ekans); mail_glitch's first two
-   checkpoints run none. *)
+(* The wild RNG program runs one (02-shiny-ekans); mail_glitch's
+   first checkpoints, up to 02-trade-farfetchd, run none. *)
 let rng_range = ("wild_rng", "01-route10-grass", "02-shiny-ekans")
 let plain_range = ("mail_glitch", "01-celadon-setup", "02-trade-farfetchd")
 
