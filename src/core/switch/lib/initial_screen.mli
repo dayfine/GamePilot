@@ -44,9 +44,8 @@ val classify : Effects.measurements -> screen
     measurements. *)
 
 val read : picture:Wire.box -> ?tile:Home_screen.tile_color -> unit -> screen
-(** Subscribes to {!Home_screen}, {!Black_screen} and {!No_signal} probes over
-    [picture], waits briefly for a frame, and returns {!classify} of that frame
-    (or {!No_frame} on timeout). A black frame is waited out for a few seconds,
+(** Waits briefly for a frame of [picture] and returns {!classify} of it (or
+    {!No_frame} on timeout). A black frame is waited out for a few seconds,
     until another screen holds: a game's intro cuts to black between scenes.
     Presses nothing. *)
 
