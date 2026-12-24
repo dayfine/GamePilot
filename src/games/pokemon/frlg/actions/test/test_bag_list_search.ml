@@ -69,8 +69,9 @@ let test_a_picture_from_before_the_scroll_passes_no_item _ =
   assert_that (find ~stale:1 "COIN CASE") (found coin_case);
   assert_that (find ~stale:3 "COIN CASE") (found coin_case)
 
+(* The fifth scroll is the one that shows the Coin Case. *)
 let test_one_late_picture_passes_no_item _ =
-  assert_that (find ~stale:1 ~late:3 "COIN CASE") (found coin_case)
+  assert_that (find ~stale:1 ~late:5 "COIN CASE") (found coin_case)
 
 let test_a_row_unread_during_the_scroll_is_read_again _ =
   let stale_text _ = None in
