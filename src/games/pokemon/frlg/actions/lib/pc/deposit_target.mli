@@ -1,17 +1,18 @@
 (** Where [pc_deposit]'s ["to"] stores: one member in a box slot or in the
     species' living-dex slot ({!Living_dex_plan.living_dex_slot}: dex #1-#150 in
     Boxes 8-12, the FRLG species past #151 in Boxes 5-7), placed by
-    {!Party_to_box}; or any number in a box's first empty slots, for throwaway
-    catches (Box 4, the intake box). Boxes 13-14 are kept for ACE
-    ({!Living_dex_plan.reserved_boxes}). Pure. *)
+    {!Party_to_box}; or any number in the first empty slots of the boxes named,
+    for throwaway catches (Box 4, the intake box, then the holding boxes). Boxes
+    13-14 are kept for ACE ({!Living_dex_plan.reserved_boxes}). Pure. *)
 
 (** Where the member goes. *)
 type t =
   | Slot of Living_dex_plan.slot
       (** [{"box": 9, "pos": 13}]: Box 1..12, row-major position 0..29. *)
-  | Box of int
-      (** [{"box": 4}]: the box's first empty slots, by the PC's own deposit
-          ({!Pc_deposit_steps.start_targets}); fails when it is full. *)
+  | Boxes of int list
+      (** [{"box": 4}] or [{"boxes": [4, 1, 2]}]: the first empty slots of the
+          first with room, in the order given, by the PC's own deposit
+          ({!Pc_deposit_steps.start_targets}); fails when all are full. *)
   | Living_dex
       (** ["living_dex"]: the slot of the member's species; a held one fails, no
           other box is tried. *)
@@ -29,7 +30,7 @@ val decode :
   Json_field.obj ->
   (t option, string) result
 (** ["to"], when given ([stage]: the run's [--options stage]); all but [{"box"}]
-    need a deposit of exactly one member. *)
+    and [{"boxes"}] need a deposit of exactly one member. *)
 
 val for_stand_in : open_stage:string option -> t -> t
 (** Where a catch that stood in for the plan's species goes
@@ -50,7 +51,7 @@ val choice :
   (choice, Pokemon_engine.Failure.cause) result
 (** The one slot for a member of this species: the named slot, the species'
     living-dex slot, or for [Stage] that stage's. [no_living_dex_slot] (repeats)
-    when there is none (Mew); [box_deposit] for [Box], whose slot the game
+    when there is none (Mew); [box_deposit] for [Boxes], whose slot the game
     picks. *)
 
 val no_slot : string -> Pokemon_engine.Failure.cause
