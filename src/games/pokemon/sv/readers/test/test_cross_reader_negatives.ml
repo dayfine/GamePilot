@@ -173,9 +173,9 @@ let known_defects =
       "any Yes/No prompt's two rows read as the choice's"
       [ ("main_menu", 2); ("map_app", 1); ("options", 2) ];
     defect "Ride_indicator"
-      "a flat dark strip with no main menu reads as on foot: a map app menu, \
-       shaded grass, a black frame"
-      [ ("alert-mark-shade", 2); ("map_app", 1); ("overworld", 1) ];
+      "a flat dark strip with no main menu reads as on foot: grass in deep \
+       shade, a black frame"
+      [ ("alert-mark-shade", 2); ("overworld", 1) ];
     defect "White_triangle"
       "a white shape on a snow slope reads as the triangle"
       [ ("remember-moves", 1) ];

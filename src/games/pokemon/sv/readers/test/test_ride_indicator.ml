@@ -107,7 +107,7 @@ let stats_of travel =
 
 let fold f init xs = List.fold_left f init xs
 
-(* On foot: the most the strip's channels and their stddevs sum to (limits 165
+(* On foot: the most the strip's channels and their stddevs sum to (limits 148
    and 15), and the least the channels sum to on ground with no menu whose
    stddevs pass; riding: the least red, green and red over blue (limits 200,
    200, 40) and the most the stddevs sum to (limit 30). *)
@@ -125,7 +125,7 @@ let headroom _ =
   and ride_rb = min_by (fun s -> s.mean.r -. s.mean.b) ride
   and ride_spread = max_by (fun s -> sum s.stddev) ride in
   Printf.printf
-    "ride indicator: on foot sum <= %.1f (limit 165), no menu >= %.1f, stddev \
+    "ride indicator: on foot sum <= %.1f (limit 148), no menu >= %.1f, stddev \
      sum <= %.1f (limit 15); riding red/green >= %.1f (limit 200), red over \
      blue >= %.1f (limit 40), stddev sum <= %.1f (limit 30)\n"
     foot_sum no_menu_sum foot_spread ride_rg ride_rb ride_spread;

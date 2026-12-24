@@ -9,10 +9,10 @@ let strip_id = "sv.ride_indicator"
 let probes ~picture = Switch.Box_color.probe ~picture ~id:strip_id strip
 
 (* On foot the strip is a flat (20, 40, 45): its sum is 105 to 112 on console
-   frames, 139 at most with the colours shifted, its stddevs 10 at most. Dusk
-   ground with no menu sums to 199 up. Riding it is (255, 255, 176). A black or
-   very dark flat overworld still reads on foot: read it only with the menu
-   open. *)
+   frames, 139 at most with the colours shifted, its stddevs 10 at most. The
+   sum limit is the middle between that 139 and a map app menu's 157. Riding it
+   is (255, 255, 176). Grass in deep shade (139 and 142) and a black screen
+   still read on foot: read it only with the menu open. *)
 type dark = { max_sum : float; max_dark_spread : float }
 
 type yellow = {
@@ -21,7 +21,7 @@ type yellow = {
   max_yellow_spread : float;
 }
 
-let dark = { max_sum = 165.; max_dark_spread = 15. }
+let dark = { max_sum = 148.; max_dark_spread = 15. }
 
 let yellow =
   { min_red_green = 200.; min_red_over_blue = 40.; max_yellow_spread = 30. }

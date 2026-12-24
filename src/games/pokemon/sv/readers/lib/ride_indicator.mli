@@ -3,9 +3,9 @@
     the bottom of the ride row is dark on foot and the ride's yellow when
     riding. A walk's travel change reads it before Plus (Travel_change). The
     fork's dark test (CommonTools/Images/SolidColorTest.cpp, a sum of 100)
-    misses the on-foot strip's 105; this reads dark up to 165. Headroom over
-    colour shifts: dark sum 139 at most, dusk ground with no menu 199 at least,
-    yellow red/green 230 and red over blue 58 at least. *)
+    misses the on-foot strip's 105; this reads dark up to 148. Headroom over
+    colour shifts: dark sum 139 at most, a map app menu 157, yellow red/green
+    230 and red over blue 58 at least. *)
 
 (** How the player travels, as the main menu's ride row shows it. *)
 type t =
