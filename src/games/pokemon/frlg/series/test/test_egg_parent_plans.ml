@@ -172,6 +172,15 @@ let deposit_tests =
         (string
            {|{"species":"tyrogue","target_level":20,"evolve":true,"expect_species":"hitmonlee"}|})
     );
+    ( "deposit_as=jynx: the Smoochum candied to 30, stored as Jynx" >:: fun _ ->
+      let pairs = [ ("parent", "jynx"); ("deposit_as", "jynx") ] in
+      assert_that
+        (args ~pairs "04-egg-deposit" "evolve-shiny")
+        (string
+           {|{"species":"smoochum","target_level":30,"evolve":true,"expect_species":"jynx"}|});
+      assert_that
+        (args ~pairs "04-egg-deposit" "deposit-shiny")
+        (string {|{"species":["jynx"],"to":"living_dex"}|}) );
     ( "deposit_as no stage of the egg is refused" >:: fun _ ->
       let pairs = [ ("parent", "pikachu"); ("deposit_as", "wartortle") ] in
       assert_that
@@ -216,6 +225,8 @@ let load_tests =
       ("parent=mr-mime parent_slot=1/3", boxed_mime);
       ( "species=elekid deposit_as=electabuzz",
         [ ("species", "elekid"); ("deposit_as", "electabuzz") ] );
+      ( "parent=jynx deposit_as=jynx",
+        [ ("parent", "jynx"); ("deposit_as", "jynx") ] );
     ]
 
 let () =

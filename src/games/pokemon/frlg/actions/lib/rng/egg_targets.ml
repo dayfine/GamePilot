@@ -124,6 +124,7 @@ let elekid_level = 30
 let tyrogue_level = 20
 let fossil_level = 40
 let magby_level = 30
+let smoochum_level = 30
 
 let candied_stages =
   [
@@ -136,6 +137,7 @@ let candied_stages =
     ("omastar", ("omanyte", fossil_level));
     ("kabutops", ("kabuto", fossil_level));
     ("magmar", ("magby", magby_level));
+    ("jynx", ("smoochum", smoochum_level));
   ]
 
 let candied_stage stage = List.assoc_opt stage candied_stages
