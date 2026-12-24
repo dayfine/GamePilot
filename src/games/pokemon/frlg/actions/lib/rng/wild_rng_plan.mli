@@ -89,7 +89,8 @@ type t = {
   keep_plain : bool;
       (** ["keep_plain"] (default [false]): a catch without the star that reads
           as [species] ends the action too, kept to breed from
-          ({!Wild_rng.end_}'s [Plain_kept]). *)
+          ({!Wild_rng.end_}'s [Plain_kept]). No reset follows, so Rare Candies
+          its calibration used stay used. *)
 }
 (** Decoded arguments for one ["wild_rng"] action. *)
 

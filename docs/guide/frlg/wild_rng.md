@@ -44,7 +44,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
+| `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back, except for a catch kept by keep_plain (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
@@ -129,6 +129,12 @@ Sweet Scent's encounter 183 advances before the formula without its offset.
 Pokémon is caught and its summary read (`Frlg_readers.Shiny_star`). A catch without the star fails
 the checkpoint (`wild_rng_not_shiny`) before the save, and the runner retries from the start state.
 
+**Keeping a plain catch.** With the action's optional `"keep_plain": true` (off by default), a
+caught Pokémon of the wanted species ends the action without the star too: it stays in the party, to
+breed from, and the log says it is plain. If the battle intro had read as shiny, the log asks for a
+look at its summary instead. A plain catch of another species, or one whose name does not read, is
+still reset. A shiny of any species is kept.
+
 **On the Switch.** A plan that names no `frame_model` or `seeds` takes the backend's: on the
 Switch, `Frlg_rng.Rng_timings.switch` (two advances a frame, as the C++ counts) and
 `rng_seeds_switch_fr_eng.json`, plus the console's offsets from `switch_rng_calibration.json` in
@@ -144,7 +150,8 @@ board is refused before any button.
 With `visual_shiny_check` (on by default on the Switch with a
 catch policy) a miss is caught with the `cal_ball_row` ball, its Summary stats give the seed and
 advance it really hit, and the console's offsets are refined before the next reset
-(`Frlg_rng.Rolling_calibrator`), as the C++ calibrates.
+(`Frlg_rng.Rolling_calibrator`), as the C++ calibrates. With `keep_plain`, a miss that ends the
+action is calibrated on the same way but not reset, so Rare Candies used on it stay used.
 
 **Next.** Switch plans for this program's own Ekans checkpoint. More species, toward the National
 Pokédex, are [Dex Collection](dex_collection.md)'s.

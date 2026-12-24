@@ -324,6 +324,21 @@ let keep_plain_cases =
         (ends ~end_:"passes" ~resets:1
            ~line:(contains_substring "is shiny")
            [ "onix" ]) );
+    ( "a missed intro whose summary has the star on another species passes, \
+       named as that species"
+    >:: fun _ ->
+      assert_that
+        (hunt ~keep_plain:true [ `Shiny "geodude"; onix ])
+        (ends ~end_:"passes" ~resets:1
+           ~line:(contains_substring "is shiny")
+           [ "geodude" ]) );
+    ( "a plain target after a shiny intro is kept for a person to look at"
+    >:: fun _ ->
+      assert_that
+        (hunt ~intro:Shiny ~keep_plain:true [ onix; onix ])
+        (ends ~end_:"passes" ~resets:1
+           ~line:(contains_substring "intro read as SHINY")
+           [ "onix" ]) );
   ]
 
 let show_miss_gender : Frlg_rng.Rng_miss_search.gender -> string = function

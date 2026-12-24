@@ -268,7 +268,7 @@ let run game_steps ~attempts (plan : Capture_plan.t) ~party =
     loop 1
 
 let failure_code = function
-  | Wild_rng.Shiny | Plain_kept -> None
+  | Wild_rng.Shiny | Plain_kept | Star_in_doubt -> None
   | Not_shiny -> Some "static_rng_not_shiny"
   | Not_shiny_intro -> Some "static_rng_not_shiny_intro"
   | Shiny_not_kept _ -> Some "static_rng_shiny_not_kept"
@@ -284,6 +284,9 @@ let message r =
   | Wild_rng.Shiny ->
       Printf.sprintf "Static RNG: the catch is shiny (attempt %d)." r.attempts
   | Plain_kept -> "Static RNG: the catch is PLAIN, not shiny, and kept."
+  | Star_in_doubt ->
+      "Static RNG: the catch is kept, but its intro read as shiny and its \
+       summary shows no star."
   | Not_shiny -> "Static RNG: the catch is not shiny " ^ after ^ "."
   | Shiny_not_kept foe -> "Static RNG: a possible shiny " ^ foe ^ " was left."
   | Not_shiny_intro ->

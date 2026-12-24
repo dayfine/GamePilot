@@ -83,7 +83,7 @@ Give each as `--options KEY=VALUE`:
 | `target` | articuno \| zapdos \| moltres \| mewtwo \| electrode \| ho-oh \| lugia \| deoxys \| snorlax | optional | the static encounter to time for a shiny (default zapdos, the plan's) |
 | `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball | default `luxury-ball` | the ball to throw when catching the shiny static encounter |
 | `balls` | 1 to 999 | default `99` | max balls to throw per catch attempt |
-| `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
+| `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back, except for a catch kept by keep_plain (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 <!-- /generated -->
