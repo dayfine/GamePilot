@@ -219,8 +219,13 @@ let () =
       case "01-celadon-setup's walks plan on the maps"
         (walks "01-celadon-setup.plan.json")
         "to_coin_case_man 8; to_4f_clerk 11; to_4f_clerk.walk 3; \
-         to_coins_clerk 3; to_coins_clerk.walk 10; to_prize_clerk 5; \
-         exit_prize_room 1";
+         exit_dept_store 3; exit_dept_store.walk 3";
+      case "01b-coins-and-abra"
+        (summary "01b-coins-and-abra.plan.json")
+        "frlg; from CeladonCity (11, 15) south; missing: none";
+      case "01b-coins-and-abra's walks plan on the maps"
+        (walks "01b-coins-and-abra.plan.json")
+        "to_coins_clerk 7; to_prize_clerk 5; exit_prize_room 1";
       case "02-trade-farfetchd"
         (summary "02-trade-farfetchd.plan.json")
         "frlg; from CeladonCity (39, 21) south; missing: none";

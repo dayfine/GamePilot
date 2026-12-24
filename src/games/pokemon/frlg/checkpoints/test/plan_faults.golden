@@ -4089,13 +4089,19 @@ to_4f_clerk: warp no-op: 2 variants, 0 fail
 to_4f_clerk: dropped turn tap: 4 variants, 3 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 to_4f_clerk: walk_into door-turn overshoot: 1 variants, 0 fail
 to_4f_clerk.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: on CeladonCity_DepartmentStore_4F (4, 11) south, reckoned on CeladonCity_DepartmentStore_4F (3, 11) south
-to_coins_clerk: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_4F (6, 2) east, not the target
-to_coins_clerk: walk_into door-turn overshoot: 1 variants, 0 fail
-to_coins_clerk.walk: late warp fade: 1 variants, 0 fail
-to_coins_clerk.walk: slow fade-in after every warp: 1 variants, 0 fail
-to_coins_clerk.walk: warp no-op once: 2 variants, 0 fail
-to_coins_clerk.walk: warp no-op: 2 variants, 0 fail
-to_coins_clerk.walk: dropped turn tap: 4 variants, 4 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+exit_dept_store: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on CeladonCity_DepartmentStore_4F (6, 2) east, not the target
+exit_dept_store: walk_into door-turn overshoot: 1 variants, 0 fail
+exit_dept_store.walk: late warp fade: 1 variants, 0 fail
+exit_dept_store.walk: slow fade-in after every warp: 1 variants, 0 fail
+exit_dept_store.walk: warp no-op once: 1 variants, 0 fail
+exit_dept_store.walk: warp no-op: 1 variants, 0 fail
+exit_dept_store.walk: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== mail_glitch/plans/01b-coins-and-abra.plan.json
+to_coins_clerk: late warp fade: 1 variants, 0 fail
+to_coins_clerk: slow fade-in after every warp: 1 variants, 0 fail
+to_coins_clerk: warp no-op once: 1 variants, 0 fail
+to_coins_clerk: warp no-op: 1 variants, 0 fail
+to_coins_clerk: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 to_prize_clerk: late warp fade: 1 variants, 0 fail
 to_prize_clerk: slow fade-in after every warp: 1 variants, 0 fail
 to_prize_clerk: warp no-op once: 2 variants, 0 fail
@@ -4708,14 +4714,14 @@ to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Ro
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == wild battle: 2072 variants, 158 fail, on 89 route events
 == wild battle, flash missed: 2072 variants, 702 fail, on 171 route events
-== late warp fade: 535 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 535 variants, 0 fail, on 0 route events
+== late warp fade: 536 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 536 variants, 0 fail, on 0 route events
 == warp no-op once: 713 variants, 41 fail, on 32 route events
 == warp no-op: 713 variants, 0 fail, on 0 route events
-== dropped turn tap: 2718 variants, 1190 fail, on 754 route events
+== dropped turn tap: 2719 variants, 1189 fail, on 755 route events
 == wild battle, flash seen late: 1248 variants, 154 fail, on 60 route events
 == wild battle seen after a hold to a wall: 401 variants, 3 fail, on 3 route events
 == map-seam optical-flow drop: 66 variants, 50 fail, on 48 route events
 == walk_into door-turn overshoot: 40 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1137 variants, 33 fail, on 33 route events
+== unwatched trainer sightline: 1138 variants, 33 fail, on 33 route events
 == repel budget: 180 variants, 11 fail, on 11 route events

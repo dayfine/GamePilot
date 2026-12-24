@@ -10,6 +10,7 @@ let plan name =
 let plan_names =
   [
     "01-celadon-setup";
+    "01b-coins-and-abra";
     "02-trade-farfetchd";
     "03-trade-mr-mime";
     "04-grind-farfetchd";
@@ -46,8 +47,15 @@ let records : Table_test.case list =
       name = "01-celadon-setup outline";
       input = (fun () -> outline "01-celadon-setup.plan.json");
       expectation =
-        "frlg 01-celadon-setup from anywhere outdoors: 6 game_action, 7 route, \
+        "frlg 01-celadon-setup from anywhere outdoors: 4 game_action, 5 route, \
          1 talk, 1 scene";
+    };
+    {
+      name = "01b-coins-and-abra outline";
+      input = (fun () -> outline "01b-coins-and-abra.plan.json");
+      expectation =
+        "frlg 01b-coins-and-abra from CeladonCity (11, 15) south: 3 route, 2 \
+         game_action";
     };
     {
       name = "a place route, expanded: the lift ride FireRed adds";
@@ -118,14 +126,14 @@ let records : Table_test.case list =
     };
     {
       name =
-        "01-celadon-setup promises the members the plans use (Abra among \
-         them), at least 20 coins and $4,100 spent";
+        "01b-coins-and-abra promises the members the plans use (Abra among \
+         them), at least 20 coins and $4,000 spent";
       input =
         (fun () ->
           Pokemon_engine.Plan_text.postconditions
-            (plan "01-celadon-setup.plan.json"));
+            (plan "01b-coins-and-abra.plan.json"));
       expectation =
-        "party includes blastoise, abra\ncoins at least 20\nmoney spent 4100";
+        "party includes blastoise, abra\ncoins at least 20\nmoney spent 4000";
     };
     {
       name =
