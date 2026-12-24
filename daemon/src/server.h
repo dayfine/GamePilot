@@ -55,6 +55,11 @@
 
 namespace gamepilot {
 
+// A lockstep server this far behind its frame clock does not catch up: pacing
+// restarts from now. Up to it, late frames run at once, so a wait that starts
+// late can be over this much early.
+inline constexpr double kMaxLagMs = 250;
+
 // How frames are recorded into `run_folder/frames`:
 //   kOff      no frames written
 //   kAlways   1 frame/sec plus marks for the whole daemon lifetime

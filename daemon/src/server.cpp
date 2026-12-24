@@ -18,8 +18,6 @@ RpcError backend_error(const std::exception& error) {
   return RpcError(kBackendError, "backend error", std::move(data));
 }
 
-// A frame this far behind its slot is not caught up; pacing restarts from now.
-constexpr double kMaxLagMs = 250;
 // Longest wait between two network polls while pacing.
 constexpr double kMaxPollMs = 50;
 // Longest wait for a captured frame before the live loop polls the network

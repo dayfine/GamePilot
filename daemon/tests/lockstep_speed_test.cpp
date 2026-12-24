@@ -66,8 +66,10 @@ struct SpeedCase {
 
 const std::vector<SpeedCase> kSpeedCases = {
     {"a 1000 ms wait at 1x", {1, R"([{"wait_ms":1000}])"}, {60}},
-    {"a 1000 ms wait at 2x", {2, R"([{"wait_ms":1000}])"}, {60}},
-    {"a 1000 ms wait at 4x", {4, R"([{"wait_ms":1000}])"}, {60}},
+    // Long enough that kMaxLagMs of catching up does not hide a wrong speed:
+    // 3x fails the first, 8x the second.
+    {"a 2500 ms wait at 2x", {2, R"([{"wait_ms":2500}])"}, {149}},
+    {"a 3000 ms wait at 4x", {4, R"([{"wait_ms":3000}])"}, {179}},
     // Two tiles of walking at every speed, not two tiles per wall second.
     {"a 1068 ms hold at 4x",
      {4, R"([{"press":["Right"],"hold_ms":1068,"cooldown_ms":0}])"},
@@ -190,11 +192,15 @@ void check_speed(const SpeedCase& c) {
     const bool found = start_frame != client.frames().end();
     const double t_ms_span =
         found ? done.get_double_throw("t_ms") - start_frame->second : -1;
-    // Wall time: game time over the speed, with room for a loaded machine.
+    // Wall time: game time over the speed, with room for a loaded machine. The
+    // server may be behind when the batch starts and catch up during it, and
+    // the first frame's slot is already running.
     const double expected_wall_ms = game_ms / c.input.speed;
+    const double frame_wall_ms = 1000 / kGbaFrameRate / c.input.speed;
+    const double least_wall_ms = expected_wall_ms - frame_wall_ms - kMaxLagMs;
     const bool ok = frames == c.expect.frames && found &&
                     std::abs(t_ms_span - game_ms) <= 0.2 &&
-                    wall_ms >= expected_wall_ms * 0.9 &&
+                    wall_ms >= least_wall_ms &&
                     wall_ms <= expected_wall_ms * 1.5 + 50;
     if (!ok) {
       std::fprintf(stderr,
