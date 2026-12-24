@@ -1,8 +1,8 @@
 (** Fast initial-screen check for Switch programs and [--preflight]: before a
-    program's first step or soft reset, {!check} reads one frame without
-    pressing any button and classifies it. A black screen, the card's no-signal
-    bars or no frame fail at once instead of retrying soft resets; HOME and the
-    user select follow the caller's {!expectation}. *)
+    program's first step or soft reset, {!check} reads the screen without
+    pressing any button and classifies it. A screen that stays black, the card's
+    no-signal bars or no frame fail instead of retrying soft resets; HOME and
+    the user select follow the caller's {!expectation}. *)
 
 (** What the Switch screen shows when a program starts. *)
 type screen =
@@ -46,7 +46,8 @@ val classify : Effects.measurements -> screen
 val read : picture:Wire.box -> ?tile:Home_screen.tile_color -> unit -> screen
 (** Subscribes to {!Home_screen}, {!Black_screen} and {!No_signal} probes over
     [picture], waits briefly for a frame, and returns {!classify} of that frame
-    (or {!No_frame} on timeout). Strictly read-only: presses nothing. *)
+    (or {!No_frame} on timeout). A black frame is waited out for a few seconds:
+    a game's intro cuts to black between scenes. Presses nothing. *)
 
 val check :
   log:(string -> unit) ->
