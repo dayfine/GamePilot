@@ -89,13 +89,13 @@ let needs_plus steps ~log ~wild ~tracked_mounted ~mounted =
       Ok Talk
   | Row None when tracked_mounted = mounted ->
       log
-        "the menu's ride row reads neither on foot nor riding: no Plus, as \
-         tracked.";
+        "the ride row reads neither on foot nor riding, or the menu closed \
+         first: no Plus, as tracked.";
       Ok No_plus
   | Row None ->
       log
-        "the menu's ride row reads neither on foot nor riding: Plus, as \
-         tracked.";
+        "the ride row reads neither on foot nor riding, or the menu closed \
+         first: Plus, as tracked.";
       Ok Plus
   | Row (Some r) when r = Ride.Riding = mounted ->
       log ("the menu shows the player " ^ ride_name r ^ " already: no Plus.");

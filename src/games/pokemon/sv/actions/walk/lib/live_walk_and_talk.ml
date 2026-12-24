@@ -1,9 +1,11 @@
 open Sv_readers
 open Live_minimap_position
 
+let menu_shown m = Main_menu.cursor m <> None || Menu_highlight.shown m
+
 let screen_of m : Walk_and_talk.screen =
   {
-    menu_open = Main_menu.cursor m <> None || Menu_highlight.shown m;
+    menu_open = menu_shown m;
     dialog = Dialog_box.read m;
     grey_box = Dialog_box.grey_box m;
     overworld = Overworld.shown m;
@@ -72,10 +74,24 @@ let read_pokecenter_icons_live ~picture (t : Live_overworld.templates) () =
 let read_map_window_live ~picture () =
   fresh_read (Map_shift.probes ~picture) Map_shift.read
 
-(* The ride row's probe only while a travel change reads it: walks' recorded
-   wire logs hold none. *)
+(* A new frame that shows the main menu, waited for as {!Switch.Fresh_frame}
+   waits, else the latest one: a frame that misses the menu is passed over. *)
+let menu_frame () =
+  let t0 = Effects.now () in
+  match
+    Effects.await ~timeout_ms:Switch.Fresh_frame.wait_ms
+      (fun (m : Effects.measurements) -> m.t_ms > t0 && menu_shown m)
+  with
+  | Holds m -> Some m
+  | Timeout -> Effects.read ()
+
+(* The ride row on a frame that shows the menu too: the menu can close by
+   itself once seen, and the strip then holds the ground. The row's probe only
+   while a travel change reads it: walks' recorded wire logs hold none. *)
 let read_ride_live ~picture () =
-  fresh_read (Ride_indicator.probes ~picture) Ride_indicator.read
+  Option.bind
+    (Effects.with_probes (Ride_indicator.probes ~picture) menu_frame)
+    (fun m -> if menu_shown m then Ride_indicator.read m else None)
 
 (* Orthworm's probe only while a walk's end looks for it. *)
 let read_orthworm_live ~picture () =
