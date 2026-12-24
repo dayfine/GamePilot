@@ -27,11 +27,15 @@ jobs:
         # all three) once its base merges and it is based on main.
         os: ${{ fromJSON((github.event_name != 'pull_request' || github.base_ref == 'main') && '["ubuntu-latest", "macos-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
+    # actions: write is for deleting main's old dune caches (below).
+    permissions:
+      contents: read
+      actions: write
     # A hung test (as test_console_stop once was on Windows) ends the job
     # instead of holding a runner for hours. A warm Windows job takes about
-    # 10 min (4 to build, the tests the rest); a cold one, with no cache to
-    # restore, about 20 min, so 45 leaves room for a slow runner.
-    timeout-minutes: 45
+    # 10 min (4 to build, the tests the rest); a cold one, with no opam cache to
+    # restore, 30 to 45 min and sometimes more, so 70 leaves room.
+    timeout-minutes: 70
     # dune 3.25 writes nothing to its cache folder without DUNE_CACHE. The
     # folder sits in the runner's temp folder, on the checkout's drive: dune
     # stores by hard link, and on Windows setup-ocaml's C:\dune is on another
@@ -41,6 +45,10 @@ jobs:
       CACHE_KEY_PREFIX: ${{ matrix.os }}-ocaml5.2
     steps:
       - uses: actions/checkout@v4
+        # The repo is public: later fetches need no token, and packages' build
+        # scripts must not find this one, which can delete caches.
+        with:
+          persist-credentials: false
       - name: Fetch the PokemonSimulation submodule (maps read by tests)
         shell: bash
         run: git submodule update --init --depth 1 third_party/PokemonSimulation
@@ -117,6 +125,18 @@ jobs:
         run: |
           opam exec -- dune cache size
           opam exec -- dune cache trim --size=1500MB
+      # Two pushes' dune caches (2 GB a job) pass the repo's 10 GB, and GitHub
+      # then evicts the opam caches: Windows rebuilt OCaml and hit its time
+      # limit. Deleted before the save, so the total never holds both.
+      - name: Delete main's older dune caches for this system
+        if: github.event_name == 'push'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --ref "$GITHUB_REF" --key "dune-$CACHE_KEY_PREFIX-" --limit 100 --json id --jq '.[].id' |
+            while read -r id; do gh cache delete "$id"; done
       - name: Save dune's build cache
         if: github.event_name == 'push'
         uses: actions/cache/save@v4

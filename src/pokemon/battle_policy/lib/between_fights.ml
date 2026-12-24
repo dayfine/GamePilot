@@ -13,12 +13,13 @@ let spare ~bag ~reserve item =
     (Fight_budget.bag_count bag item - Fight_budget.bag_count reserve item)
 
 let status_cure_for ~bag ~reserve status =
-  match Policy_types.cure_of status with
-  | None -> None
-  | Some own ->
-      List.find_opt
-        (fun item -> spare ~bag ~reserve item > 0)
-        [ own; "full-heal" ]
+  let cures =
+    match (status, Policy_types.cure_of status) with
+    | Turn_policy.Healthy, _ -> []
+    | _, Some own -> [ own; "full-heal" ]
+    | _, None -> [ "full-heal" ]
+  in
+  List.find_opt (fun item -> spare ~bag ~reserve item > 0) cures
 
 let plan_hp_positive ~bag ~reserve missing =
   let sp = spare ~bag ~reserve "super-potion" in
