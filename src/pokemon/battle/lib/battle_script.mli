@@ -86,7 +86,9 @@ type 'pocket t = {
   use_next : bool;  (** "Use next POKéMON?" *)
   heal : 'pocket heal option;
       (** Reactive healing checked at each action menu when
-          {!Battle.game_steps.active_hp_low} is true, up to [max_uses] times. *)
+          {!Battle.game_steps.active_hp_low} is true, up to [max_uses] times. An
+          item that could not be used ends it for the battle only when
+          [active_hp_low], asked again, is still true. *)
   max_menus : int;  (** more action menus than this fail the battle *)
   event_timeout_ms : int;  (** the longest wait for the battle's next event *)
 }

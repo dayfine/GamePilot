@@ -341,6 +341,16 @@ let heal_cases =
          (Attack { slots = [ 0 ]; target = Default; backups = [] }))
       "item 0; move 0 default; move 0 default => over (2 menus, 0 send-ins, 0 \
        refused, 0 prompts)";
+    case "heal: a missing cure no longer asked for keeps the later heals"
+      (fake
+         ~hp_low:[ true; false; true; true ]
+         ~item_ok:false
+         (menus 2 @ [ Battle_over ]))
+      (Battle_script.make
+         ~heal:{ item = potion; max_uses = 2 }
+         (Attack { slots = [ 0 ]; target = Default; backups = [] }))
+      "item 0; move 0 default; item 0; move 0 default => over (2 menus, 0 \
+       send-ins, 0 refused, 0 prompts)";
     case "heal: using an item (e.g. Elixir) clears refused move slots"
       (fake ~hp_low:[ false; true; false ] ~moves:[ Refused; Chosen ]
          (menus 3 @ [ Battle_over ]))

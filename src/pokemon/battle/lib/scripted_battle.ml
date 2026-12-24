@@ -153,7 +153,10 @@ let try_heal ~log ~read_effectiveness (game_steps : 'pocket Battle.game_steps) p
       log
         (Printf.sprintf "menu %d: heal item unavailable; falling through"
            p.summary.menus);
-      next_command ~log ~read_effectiveness game_steps { p with heal = None }))
+      (* Asked again: the game steps stop asking for a status cure they found
+         missing, and that must not end the HP heals after it. *)
+      let heal = if game_steps.active_hp_low () then None else p.heal in
+      next_command ~log ~read_effectiveness game_steps { p with heal }))
   else next_command ~log ~read_effectiveness game_steps p
 
 let maybe_heal ~log ~read_effectiveness game_steps p =
