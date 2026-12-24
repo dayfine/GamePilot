@@ -3,7 +3,8 @@
    probed into fixtures/cross.probes.jsonl): a reader reads nothing on another
    reader's frame, but for the true overlaps listed here. The known defects are
    readers that do read their target where it is not; the test prints them and
-   holds each to its count, so the list only shrinks. *)
+   holds each to its count. The list only shrinks, but for old misreads that
+   frames new to the sample expose (R40, .agents/rules/review-rules.md). *)
 open OUnit2
 module C = Cross_reader_negatives
 open C
@@ -172,15 +173,9 @@ let known_defects =
       "any Yes/No prompt's two rows read as the choice's"
       [ ("main_menu", 2); ("map_app", 1); ("options", 2) ];
     defect "Ride_indicator"
-      "a dark strip with no main menu reads as on foot: the map app, a new \
-       game's screens, dark ground"
-      [
-        ("alert-mark-shade", 9);
-        ("map_app", 14);
-        ("new-game", 8);
-        ("overworld", 3);
-        ("walkable-ground", 3);
-      ];
+      "a flat dark strip with no main menu reads as on foot: grass in deep \
+       shade, a black frame"
+      [ ("alert-mark-shade", 2); ("overworld", 1) ];
     defect "White_triangle"
       "a white shape on a snow slope reads as the triangle"
       [ ("remember-moves", 1) ];
