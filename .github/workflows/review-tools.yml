@@ -27,6 +27,7 @@ on:
       - "dev/lib/probe_frame.py"
       - "dev/lib/test_probe_frame.py"
       - "dev/maps/**"
+      - "dev/sv/**"
       - "dev/eval/**"
       - "dev/home_dex/**"
       - "dev/worktree/**"
@@ -81,6 +82,10 @@ jobs:
           python3 -m pip install --quiet numpy opencv-python-headless
           python3 -m unittest dev/maps/test_sv_route_plan.py dev/maps/test_sv_map_stitch.py dev/maps/test_sv_route_legs.py
           python3 -m unittest dev/maps/test_plane_svg.py
+      - name: Test finding a picture's place in a 3D map (dev/sv/)
+        run: |
+          python3 dev/sv/test_pose_gap.py
+          python3 dev/sv/test_place_map.py
       - name: Check every plane file and its drawing (dev/maps/plane_svg.py)
         run: python3 dev/maps/plane_svg.py --check src
       - name: Report formatting-only changes
