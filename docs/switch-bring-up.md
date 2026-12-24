@@ -180,7 +180,7 @@ until a pass keeps one.
 
 It prints a NEED / READ / VERDICT table: Fly's user, the money the purchases cost, what the
 checkpoint before promised, and the free party slots the whole chain needs (two for the Mail Glitch:
-Abra in 01, Spearow in 02). Any MISMATCH or NOT READ stops it.
+Abra and Spearow). Any MISMATCH or NOT READ stops it.
 
 The party is read on each member's summary (species, level, moves), so a field move the plans need
 passes when any member knows it.

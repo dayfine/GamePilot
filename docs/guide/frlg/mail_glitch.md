@@ -37,8 +37,8 @@ You need:
   first; it stops before the first battle if there is none.
 - **Members that know Fly and Cut.** Pass the Fly user's party slot as `--options fly_slot=N`: each
   Fly checks that member's menu lists FLY and stops at once if not.
-- **Two free party slots**: Abra (a Game Corner prize) joins in 01b-coins-and-abra and Spearow (caught on Route
-  16) in 02-trade-farfetchd. On the Switch, `--make-room MAP` can deposit members for you (see below).
+- **Two free party slots**: one for Abra, a Game Corner prize, and one for Spearow, caught on
+  Route 16. On the Switch, `--make-room MAP` can deposit members for you (see below).
 - **Ten Poké Balls** for Spearow, or ten of another kind named with `--options ball=great-ball`.
 - **Enough money** for every purchase on the way.
 - **Where to stand**: outdoors, somewhere you can Fly from. The first thing 01-celadon-setup does is Fly to
@@ -107,7 +107,7 @@ only Great Balls, adds these options to each command:
 **On mGBA** the run starts from a save state, not from the game's save: save one in mGBA (File >
 Save State File) with the player standing where Fly works, as `01-celadon-setup.start.ss` in your
 `GAMEPILOT_STATES` folder. Each checkpoint then runs three times from its start state, needs two
-passes, and its last passing end becomes the next checkpoint's start state (`02-trade-farfetchd.start.ss`, ...).
+passes, and its last passing end becomes the next checkpoint's start state, saved beside the first.
 
 **On the Switch** the run starts from the game's last save. Load your save in the game and stand
 where Fly works, then save in the game. Each checkpoint runs once; when it passes, the program saves
@@ -138,9 +138,9 @@ steps and its log, and stop it.
 
 In plain words, beyond the table:
 
-1. **01-celadon-setup.** The Coin Case is in the restaurant. It buys two Retro Mail and saves
-   outside the Dept. Store.
-   **01b-coins-and-abra.** It buys 200 coins at the Game Corner and redeems an Abra with them.
+1. **Celadon, in two parts.** The Coin Case is in the restaurant. The program buys two Retro Mail
+   and saves outside the Dept. Store; then it buys 200 coins at the Game Corner and redeems an Abra
+   with them.
 2. **02-trade-farfetchd.** The Spearow comes from Route 16's grass, behind a Cut tree; the Sitrus
    Berry is hidden.
 3. **03-trade-mr-mime.** Lavender's Mart also sells the Escape Rope; the program heals there.
