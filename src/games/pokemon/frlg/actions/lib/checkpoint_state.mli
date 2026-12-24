@@ -79,8 +79,9 @@ val lands :
 
 val battle_ahead : t -> Pokemon_engine.Plan.event -> bool
 (** Whether a later event of the checkpoint is a battle that needs the party's
-    moves read before it starts: a plan's battle or a [setup_battle]. Walks and
-    grinds read the moves themselves. [true] for an event not in [events]. *)
+    moves read before it starts: a plan's battle or a [setup_battle], in either
+    arm of a branch too. Walks and grinds read the moves themselves. [true] for
+    an event not in [events]. *)
 
 val forget_party_moves : t -> unit
 (** After an event that may change the party's order or moves (a swap, a battle,

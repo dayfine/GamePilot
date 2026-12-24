@@ -80,7 +80,9 @@ let battle_ahead t (event : Pokemon_engine.Plan.event) =
   in
   match after t.events with
   | None -> true
-  | Some later -> List.exists uses_earlier_move_read later
+  | Some later ->
+      List.exists uses_earlier_move_read
+        (Pokemon_engine.Plan.flatten_events later)
 
 let forget_party_moves t =
   t.party_moves <- None;

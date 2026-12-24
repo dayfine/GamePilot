@@ -23,6 +23,9 @@ let battle = event "battle" (Game (Battle { may_lose = false }))
 let mart = event ~way:"mart" "mart" (Named_action [])
 let setup_battle = event ~way:"setup_battle" "setup" (Named_action [])
 
+let branch then_ else_ =
+  event "branch" (Branch { when_ = "use_mail_glitch"; then_; else_ })
+
 let config : Checkpoint_state.config =
   {
     world = Frlg_overworld_fixtures.Frlg_world.pallet;
@@ -57,6 +60,12 @@ let () =
            >:: ahead ~events:[ talk; scene; mart; battle ] true;
            "a setup_battle after the talk"
            >:: ahead ~events:[ talk; setup_battle ] true;
+           "a branch with a battle in one arm, setup_battle in the other"
+           >:: ahead ~events:[ talk; branch [ setup_battle ] [ battle ] ] true;
+           "a branch with a battle in its second arm only"
+           >:: ahead ~events:[ talk; branch [ mart ] [ scene; battle ] ] true;
+           "a branch with no battle"
+           >:: ahead ~events:[ talk; branch [ mart ] [] ] false;
            "a battle only before the talk"
            >:: ahead ~events:[ battle; talk; mart ] false;
            "events not given: read as before" >:: ahead true;
