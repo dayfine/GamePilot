@@ -19,6 +19,7 @@ type config = {
 
 type t = {
   config : config;
+  events : Pokemon_engine.Plan.event list;
   mutable at : Pokemon_engine.Pose.observed option;
   mutable world : Frlg_steps.world;
   party : Party_roster.t ref;
@@ -28,10 +29,11 @@ type t = {
   walked : Frlg_overworld.Walked_trail.t;
 }
 
-let create ?(kept_party = []) config ~start =
+let create ?(events = []) ?(kept_party = []) config ~start =
   let reading = Party_reading.create ~log:config.log config.party in
   {
     config;
+    events;
     at = start;
     world = config.world;
     party = Party_reading.roster reading;
@@ -65,6 +67,20 @@ let lands t at outcome =
   outcome
 
 let declared t event = Result.map (fun () -> adopt_declared t event)
+
+let uses_earlier_move_read (event : Pokemon_engine.Plan.event) =
+  match (event.kind, event.way) with
+  | Game (Battle _), _ | _, Some "setup_battle" -> true
+  | _ -> false
+
+let battle_ahead t (event : Pokemon_engine.Plan.event) =
+  let rec after : Pokemon_engine.Plan.event list -> _ = function
+    | [] -> None
+    | e :: later -> if e.id = event.id then Some later else after later
+  in
+  match after t.events with
+  | None -> true
+  | Some later -> List.exists uses_earlier_move_read later
 
 let forget_party_moves t =
   t.party_moves <- None;

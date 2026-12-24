@@ -242,7 +242,7 @@ let run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
     ?from_event ?keep_event_state ?kept_party options ~center world plan =
   Option.iter (fun s -> ignore (Effects.load_state s)) options.state;
   let game =
-    A.Checkpoint_game.create ?kept_party
+    A.Checkpoint_game.create ~events:plan.checkpoint.events ?kept_party
       (config options ~center world)
       ~start:(start_pose ?at ~assume_start plan from_event)
   in

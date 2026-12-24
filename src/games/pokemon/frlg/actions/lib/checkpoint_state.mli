@@ -23,6 +23,8 @@ type config = {
 
 type t = {
   config : config;  (** The run's config, as given to {!create}. *)
+  events : Pokemon_engine.Plan.event list;
+      (** The checkpoint's events, as given to {!create}. *)
   mutable at : Pokemon_engine.Pose.observed option;
       (** Where the player is reckoned to stand. *)
   mutable world : Frlg_overworld.Frlg_steps.world;
@@ -46,11 +48,13 @@ type t = {
 (** One checkpoint run's state. *)
 
 val create :
+  ?events:Pokemon_engine.Plan.event list ->
   ?kept_party:Room_policy.member list ->
   config ->
   start:Pokemon_engine.Pose.observed option ->
   t
-(** [start]: where the player stands at the checkpoint's start, if known.
+(** [events]: the checkpoint's events, for {!battle_ahead}; [[]] by default.
+    [start]: where the player stands at the checkpoint's start, if known.
     [kept_party]: the first members as they stand there, with their moves
     ({!t.kept_party}); [[]] by default. *)
 
@@ -72,6 +76,11 @@ val map_now : t -> string option
 val lands :
   t -> Pokemon_engine.Pose.observed -> (unit, 'e) result -> (unit, 'e) result
 (** The outcome, the player reckoned at the pose when it passed. *)
+
+val battle_ahead : t -> Pokemon_engine.Plan.event -> bool
+(** Whether a later event of the checkpoint is a battle that needs the party's
+    moves read before it starts: a plan's battle or a [setup_battle]. Walks and
+    grinds read the moves themselves. [true] for an event not in [events]. *)
 
 val forget_party_moves : t -> unit
 (** After an event that may change the party's order or moves (a swap, a battle,
