@@ -500,6 +500,7 @@ void check_stop_mid_read(const cv::Mat& wall) {
 }  // namespace
 
 int main() {
+  init_sockets();
   check_turned_cameras();
   check_rival_and_strangers();
 
