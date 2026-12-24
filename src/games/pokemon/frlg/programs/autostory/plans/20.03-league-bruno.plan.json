@@ -75,6 +75,7 @@
           {
             "id": "bruno_mail_glitch",
             "kind": "battle",
+            "time_limit_s": 1800,
             "declared_after": {
               "map": "PokemonLeague_BrunosRoom",
               "tiles": [

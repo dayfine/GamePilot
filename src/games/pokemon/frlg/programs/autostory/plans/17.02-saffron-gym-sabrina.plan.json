@@ -42,6 +42,7 @@
           {
             "id": "sabrina_mail_glitch",
             "kind": "battle",
+            "time_limit_s": 1800,
             "declared_after": {
               "map": "SaffronCity_Gym",
               "tiles": [

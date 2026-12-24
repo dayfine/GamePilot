@@ -22,8 +22,9 @@
       {
         "id": "to_corridor",
         "kind": "route",
-        "action": "run",
+        "action": "walk",
         "args": {
+          "fight_trainers": true,
           "target": {
             "map": "SilphCo_5F",
             "tiles": [
