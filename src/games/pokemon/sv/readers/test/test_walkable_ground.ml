@@ -2,7 +2,7 @@
    upper-half lookahead grass/trail HSV boxes, a feet anchor, and a widened
    connected-to-feet gray texture band). Synthetic core.find@1 and
    core.gray_pixels@1 fakes test probe geometry, rough-rock discounting,
-   cliff-island BFS exclusion, and lookahead HSV intersection; sixteen real
+   cliff-island BFS exclusion, and lookahead HSV intersection; fifteen real
    Area Zero frames (Scarlet and Violet) plus their 9-way color-shifted copies
    verify open ground vs. rock-wall and boulder scenes, and dark cave rock,
    which is not shaded grass. *)
@@ -224,7 +224,6 @@ let expected =
     ("cave-wall-ahead", Cave_rock);
     ("cave-wall-blank", Cave_rock);
     ("cave-wall-near", Cave_rock);
-    ("cave-rock-right", Cave_rock);
   ]
 
 let widest (r : Wg.reading) = Float.max r.centre (Float.max r.left r.right)

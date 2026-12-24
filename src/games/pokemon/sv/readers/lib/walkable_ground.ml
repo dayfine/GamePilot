@@ -35,9 +35,10 @@ let ahead_side_area = box_area ahead_boxes "ahead_left"
 let ahead_centre_area = box_area ahead_boxes "ahead_centre"
 
 (* Disjoint OpenCV 8-bit HSV ranges (0xffHHSSVV): sunlit/shaded grass, tan trail,
-   and bright stone (excluding shaded blue-gray boulders/cliffs/water). Shaded
-   grass stops at hue 90 and value 70: dark cave rock and the air past a ledge
-   lie at hue 90 to 95 and value 40 to 60, and a steer would head for them. *)
+   and bright stone (excluding shaded blue-gray boulders/cliffs/water). Dark cave
+   rock measures hue 91 to 102, value 36 to 116 (cave-wall-ahead); grass to hue
+   95 from value 38 took in its greenest quarter. Hue 90 and value 70 are both
+   needed: a colour shift moves rock past either one alone. *)
 let grass_trail_filters =
   List.map Switch.Find_probe.filter
     [

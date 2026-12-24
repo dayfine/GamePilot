@@ -2,7 +2,8 @@
     the bottom-right minimap symmetrically) with a connected-to-feet texture BFS
     on [core.gray_pixels@1] ([y = 16%..88%]) intersected with three lookahead
     grass+trail HSV boxes ([y = 26%..59%]) so smooth blue-gray rock walls and
-    water cannot masquerade as walkable floor. Used by
+    water cannot masquerade as walkable floor. Only grass, tan trail and bright
+    stone count: a cave floor reads near 0, not walkable. Used by
     [Sv_walk.Ground_centering] to stay centered away from rock walls and cliff
     edges. GamePilot's own. *)
 
