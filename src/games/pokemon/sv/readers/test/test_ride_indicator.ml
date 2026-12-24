@@ -6,7 +6,9 @@
    riding, in Scarlet (Traditional Chinese) and Violet (English); the overworld
    on the Blueberry bridge with no menu, and the same spot right after Plus,
    where the game refuses the ride with a dialog ("no ride here"), which
-   Dialog_box reads. Each frame with its colours shifted as another capture
+   Dialog_box reads; and from later runs (2026-12-02 to 12-14, both games) the
+   menu on foot at night, at dusk, over snow, grass, a village and a city, and
+   the overworld with no menu over dusk ground and a green floor. Each frame with its colours shifted as another capture
    card might show it (fixtures/ride.shifted.probes.jsonl, regen_fixture.sh),
    named <shift>/<frame>, reads as the frame itself. The strip's headroom
    against the reader's limits is printed. *)
@@ -40,6 +42,16 @@ let expected =
     ("violet-foot-menu", menu On_foot);
     ("violet-afterfly-menu", menu On_foot);
     ("violet-ride-menu", menu Riding);
+    ("scarlet-foot-menu-night", menu On_foot);
+    ("scarlet-foot-menu-dusk", menu On_foot);
+    ("scarlet-foot-menu-village", menu On_foot);
+    ("scarlet-foot-menu-city", menu On_foot);
+    ("violet-foot-menu-night", menu On_foot);
+    ("violet-foot-menu-snow", menu On_foot);
+    ("violet-foot-menu-grass", menu On_foot);
+    ("violet-dusk-ground", { travel = None; dialog = No_dialog });
+    ("violet-dusk-ground-2", { travel = None; dialog = No_dialog });
+    ("violet-green-floor", { travel = None; dialog = No_dialog });
     ("scarlet-bridge-overworld", { travel = None; dialog = No_dialog });
     ("scarlet-mount-refused", { travel = None; dialog = Finished });
   ]
@@ -64,39 +76,6 @@ let case (path, probes) =
 let strip probes =
   Switch.Solid_color.stats (measurements probes) "sv.ride_indicator"
 
-let stats_of travel =
-  List.filter_map
-    (fun (path, probes) ->
-      match List.assoc_opt (frame_name path) expected with
-      | Some { travel = Some t; _ } when t = travel -> strip probes
-      | _ -> None)
-    (frames @ shifted)
-
-let fold f init xs = List.fold_left f init xs
-
-(* On foot: the most the strip's channels sum to (limit 250); riding: the
-   least red, green and red over blue (limits 200, 200, 40); both: the most
-   the stddevs sum to (limit 30). *)
-let headroom _ =
-  let open Switch.Solid_color in
-  let foot = stats_of On_foot and ride = stats_of Riding in
-  let max_by f = fold (fun a s -> Float.max a (f s)) 0. in
-  let min_by f = fold (fun a s -> Float.min a (f s)) Float.infinity in
-  let foot_sum = max_by (fun s -> sum s.mean) foot
-  and ride_rg = min_by (fun s -> Float.min s.mean.r s.mean.g) ride
-  and ride_rb = min_by (fun s -> s.mean.r -. s.mean.b) ride
-  and spread = max_by (fun s -> sum s.stddev) (foot @ ride) in
-  Printf.printf
-    "ride indicator: on foot sum <= %.1f (limit 250), riding red/green >= %.1f \
-     (limit 200), red over blue >= %.1f (limit 40), stddev sum <= %.1f (limit \
-     30)\n"
-    foot_sum ride_rg ride_rb spread;
-  assert_that
-    (List.length foot, List.length ride)
-    (equal_to
-       ~printer:(fun (a, b) -> Printf.sprintf "%d on foot, %d riding" a b)
-       (40, 20))
-
 let main_menu_expected =
   let none = { travel = None; dialog = No_dialog } in
   [
@@ -113,6 +92,51 @@ let main_menu_expected =
     ("saved-message", { none with dialog = Finished });
     ("saving", { none with dialog = Printing });
   ]
+
+let main_menu_shifted = fixture "main_menu.shifted"
+
+let stats_of travel =
+  List.filter_map
+    (fun (path, probes) ->
+      match
+        List.assoc_opt (frame_name path) (expected @ main_menu_expected)
+      with
+      | Some r when r.travel = travel -> strip probes
+      | _ -> None)
+    (frames @ shifted @ main_menu_shifted)
+
+let fold f init xs = List.fold_left f init xs
+
+(* On foot: the most the strip's channels and their stddevs sum to (limits 165
+   and 15), and the least the channels sum to on ground with no menu whose
+   stddevs pass; riding: the least red, green and red over blue (limits 200,
+   200, 40) and the most the stddevs sum to (limit 30). *)
+let headroom _ =
+  let open Switch.Solid_color in
+  let foot = stats_of (Some On_foot) and ride = stats_of (Some Riding) in
+  let flat s = sum s.stddev <= 15. in
+  let no_menu = List.filter flat (stats_of None) in
+  let max_by f = fold (fun a s -> Float.max a (f s)) 0. in
+  let min_by f = fold (fun a s -> Float.min a (f s)) Float.infinity in
+  let foot_sum = max_by (fun s -> sum s.mean) foot
+  and foot_spread = max_by (fun s -> sum s.stddev) foot
+  and no_menu_sum = min_by (fun s -> sum s.mean) no_menu
+  and ride_rg = min_by (fun s -> Float.min s.mean.r s.mean.g) ride
+  and ride_rb = min_by (fun s -> s.mean.r -. s.mean.b) ride
+  and ride_spread = max_by (fun s -> sum s.stddev) ride in
+  Printf.printf
+    "ride indicator: on foot sum <= %.1f (limit 165), no menu >= %.1f, stddev \
+     sum <= %.1f (limit 15); riding red/green >= %.1f (limit 200), red over \
+     blue >= %.1f (limit 40), stddev sum <= %.1f (limit 30)\n"
+    foot_sum no_menu_sum foot_spread ride_rg ride_rb ride_spread;
+  assert_that foot_sum (lt (module Float_ord) 145.);
+  assert_that no_menu_sum (gt (module Float_ord) 185.);
+  assert_that foot_spread (lt (module Float_ord) 12.);
+  assert_that
+    (List.length foot, List.length ride)
+    (equal_to
+       ~printer:(fun (a, b) -> Printf.sprintf "%d on foot, %d riding" a b)
+       (128, 29))
 
 let load_scenes () =
   match Scenes.load_scenes "fixtures/scenes.probes.jsonl" with
@@ -137,8 +161,6 @@ let main_menu_theme _ =
   | Error errs ->
       assert_failure
         (String.concat "\n" (List.map Scenes.format_theme_error errs))
-
-let main_menu_shifted = fixture "main_menu.shifted"
 
 let every_main_menu_shifted _ =
   assert_that

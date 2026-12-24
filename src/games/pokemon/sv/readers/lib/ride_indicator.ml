@@ -8,28 +8,37 @@ let strip =
 let strip_id = "sv.ride_indicator"
 let probes ~picture = Switch.Box_color.probe ~picture ~id:strip_id strip
 
-(* On foot the strip reads about (20, 40, 45), riding (255, 255, 176); either
-   with little spread. A dark overworld would read on foot: read it only with
-   the menu open. *)
-type dark = { max_sum : float }
-type yellow = { min_red_green : float; min_red_over_blue : float }
+(* On foot the strip is a flat (20, 40, 45): its sum is 105 to 112 on console
+   frames, 139 at most with the colours shifted, its stddevs 10 at most. Dusk
+   ground with no menu sums to 199 up. Riding it is (255, 255, 176). A black or
+   very dark flat overworld still reads on foot: read it only with the menu
+   open. *)
+type dark = { max_sum : float; max_dark_spread : float }
 
-let dark = { max_sum = 250. }
-let yellow = { min_red_green = 200.; min_red_over_blue = 40. }
-let max_stddev_sum = 30.
+type yellow = {
+  min_red_green : float;
+  min_red_over_blue : float;
+  max_yellow_spread : float;
+}
+
+let dark = { max_sum = 165.; max_dark_spread = 15. }
+
+let yellow =
+  { min_red_green = 200.; min_red_over_blue = 40.; max_yellow_spread = 30. }
+
+let spread (s : Switch.Solid_color.stats) = Switch.Solid_color.sum s.stddev
 
 let is_dark (s : Switch.Solid_color.stats) =
   Switch.Solid_color.sum s.mean <= dark.max_sum
+  && spread s <= dark.max_dark_spread
 
 let is_yellow (s : Switch.Solid_color.stats) =
   s.mean.r >= yellow.min_red_green
   && s.mean.g >= yellow.min_red_green
   && s.mean.r -. s.mean.b >= yellow.min_red_over_blue
+  && spread s <= yellow.max_yellow_spread
 
 let of_stats (s : Switch.Solid_color.stats) =
-  if Switch.Solid_color.sum s.stddev > max_stddev_sum then None
-  else if is_dark s then Some On_foot
-  else if is_yellow s then Some Riding
-  else None
+  if is_dark s then Some On_foot else if is_yellow s then Some Riding else None
 
 let read m = Option.bind (Switch.Solid_color.stats m strip_id) of_stats

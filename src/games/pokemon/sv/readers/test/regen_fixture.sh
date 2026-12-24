@@ -38,8 +38,10 @@
 # (write_probe_spec.exe map-region), shifted the same way. And
 # fixtures/ride.probes.jsonl and its .shifted.probes.jsonl: images/ride
 # (console A's main menu on foot, right after a fly and riding, Scarlet in
-# Traditional Chinese and Violet in English, the Blueberry bridge's overworld
-# and its "no ride here" dialog, 2026-12-05; PNG, each redacted to the probed
+# Traditional Chinese and Violet in English, on foot also at night, at dusk and
+# over snow, grass, a village and a city; the Blueberry bridge's overworld
+# and its "no ride here" dialog, and dusk ground and a green floor with no menu,
+# 2026-12-02 to 12-14; PNG, each redacted to the probed
 # boxes by redact_frame.py with KEEP 'sv\.(ride_indicator|dialog)') probed
 # with Ride_indicator's strip and Dialog_box (write_probe_spec.exe ride),
 # shifted the same way. And fixtures/dex-rewards.probes.jsonl and its
