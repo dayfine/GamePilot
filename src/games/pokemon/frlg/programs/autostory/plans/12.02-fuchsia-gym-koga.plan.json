@@ -34,7 +34,7 @@
         "kind": "game_action",
         "action": "count_items",
         "args": {
-          "items": ["super-potion", "antidote", "full-heal"]
+          "items": ["super-potion", "full-heal"]
         },
         "why": "the Items pocket as the save leaves it, read into the bag's counts for the battle's medicine and cures; no Mart on the way: 12.01 stocked the bag before the gym, and a blackout reloads this save with the bag as it was"
       },
