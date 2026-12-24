@@ -1,0 +1,117 @@
+# FRLG: all 28 shiny Unown (2026-12-24)
+
+The user (2026-12-24): "yes all 28, plan for it". This doc plans the catches on console B's FireRed
+save: where each form is, which shiny frames to aim at, what code is missing, what mGBA can prove
+before the Switch, and the trips. The boxes are in
+[FRLG-Shiny-Living-Dex.md](FRLG-Shiny-Living-Dex.md), section 11. No Unown has been caught by a program
+yet.
+
+Sources: pret pokefirered (`src/wild_encounter.c`, `src/pokemon.c`, the Tanoby map files), our
+`Frlg_rng`, and a scan of the seed table for this save's trainer IDs.
+
+## 1. Where each form is
+
+All are Lv 25 and need the Tanoby Key puzzle solved (`FLAG_SYS_UNLOCKED_TANOBY_RUINS`).
+
+| Chamber | Forms (share of its encounters) |
+|---|---|
+| Monean | A 99%, ? 1% |
+| Liptoo | C 50%, D 30%, H 14%, U 5%, O 1% |
+| Weepth | N 60%, S 30%, I 8%, E 2% |
+| Dilford | P 40%, L 20%, J 20%, R 14%, Q 6% |
+| Scufib | Y 40%, G 25%, T 20%, F 13%, K 2% |
+| Rixy | V 50%, W 30%, X 10%, M 8%, B 2% |
+| Viapois | Z 99%, ! 1% |
+
+## 2. Why the shiny frame can be wide
+
+The game picks a slot, which fixes the letter, then redraws the PID until its letter matches. There is no
+nature roll. Start points two advances apart therefore end on the same PID, and one shiny covers a run
+of consecutive frames. How many depends on the letter.
+
+The widest run up to advance 4,000 for each letter, in start points, on this save:
+
+| Width | Letters |
+|---|---|
+| 142 | Z |
+| 44-52 | T 52, N 51, A 47, C 46, P 44 |
+| 23-34 | V 34, W 32, L 28, D 26, S 25, Y 24, G 23 |
+| 8-19 | J 19, H 18, R 16, M 12, F 10, I 9, X 9, Q 8 |
+| 5 | K |
+| 1-3 | U 3, ! 3, B 2, E 2, O 2, ? 1 |
+
+The console moves two advances a frame, so a width of 47 is about 47 frames, or 0.8 s, of tolerance.
+
+**A miss says less about the timing.** Its nature and stats name the Pokémon and so the seed, but many
+advances give that same Pokémon (a median of 26 in Monean). A miss can correct the seed timing, not the
+in-game offset. That offset should come from ordinary grass hunts.
+
+## 3. What is missing in the code
+
+| Piece | Today | Change |
+|---|---|---|
+| Target choice (`rng/lib/wild_target.ml`) | takes the soonest shiny, which in Monean is a `?` one start point wide | prefer a wide run and aim at its middle |
+| A miss that fits many advances (`Rolling_calibrator`, `Tied`) | moves nothing, and a second miss may settle on one of many equal answers | when every match is the same Pokémon, correct the seed timing only |
+| The letter of a catch (`Summary_shiny_check`) | the summary reads "Unown", so a plan asking for `unown-p` would report another species | read nature and stats after the star, find the PID, derive the letter |
+| Asking for a letter | bare `unown` takes any form | a letter option on the chamber's plan |
+| Slots | one `unown` slot (`living_dex_later.ml`) | one slot a form |
+| Places (`places.json`) | Monean only | the other six chambers |
+| Plans | one, for Monean, which carries out its catch | a trip per section 5, saving after each catch |
+| Tests | fixtures for Dilford only | `!`, `?` and a shiny in each chamber |
+
+## 4. What mGBA can test
+
+The lab has emulator saves past the Rainbow Pass, so everything but the Switch's own timing can be tried
+there first.
+
+| Piece | Unit tests | mGBA | Switch |
+|---|---|---|---|
+| Target choice, tied misses, letter from a PID | yes | - | - |
+| Tanoby Key puzzle (a computed solution of 105 steps, 32 of them pushes) | walk simulator | yes, before the Switch | then once |
+| Way through Sevault Canyon, surfing, chamber doors | walk simulator | yes | yes |
+| Letter of a real catch, summary reads | recorded frames | yes: catch plain Unown and compare the letter with the one in memory | yes |
+| A shiny Unown from seed to slot | - | yes, with mGBA's own seed table and offsets | yes |
+| Seed and in-game timing | - | no: the Switch differs | first real catch |
+
+## 5. The trips
+
+**Before the first:**
+
+1. Look at the save: is the puzzle solved? A solved chamber is lit, and the Key room's boulders sit on
+   their switches.
+2. Beat the trainers on the way once with a strong party (14 in Sevault Canyon with its entrance, 4 in
+   the ruins), then save. The catching party lost to them on 2026-12-20.
+3. Solve the puzzle if needed (Strength in the party).
+4. Empty Box 2 into Box 1.
+
+**Each trip:** a party of three (a Spore lead, a Surf user, a Sweet Scent user) leaves three free slots.
+Catch three, saving in the chamber after each, then store them from Seven Island's Pokémon Center.
+
+| Trip | Chambers | Forms |
+|---|---|---|
+| 1 | Monean, Liptoo | A, C, D |
+| 2 | Liptoo | H, U, O |
+| 3 | Weepth | N, S, I |
+| 4 | Dilford | P, L, J |
+| 5 | Dilford, Scufib | R, Q, T |
+| 6 | Scufib | Y, G, F |
+| 7 | Rixy | V, W, X |
+| 8 | Rixy, Viapois | M, Z, B |
+| 9 | Scufib, Viapois | K, ! |
+| 10 | Weepth, Monean | E, ? |
+
+A comes first because it fills a living-dex slot. The others follow the remaining living-dex work.
+
+## 6. Time
+
+Catching: about 12 hours, at 25 minutes each. That is the average of 37 shiny Sweet Scent catches on the
+Switch, not of Unown: wide letters should be quicker, B, E, O, U, `!` and `?` slower. Ten round trips,
+the trainers and the puzzle are not measured. Budget again after the first trip.
+
+## 7. PRs
+
+1. Target choice and tied misses, with unit tests.
+2. The letter of a catch and the letter option, with unit tests and an mGBA catch.
+3. A slot for each form, with the Box 7 extras.
+4. The Tanoby Key plan, run on mGBA.
+5. The six chambers' places and the trip plans, run on mGBA, then trip 1 on the Switch.
