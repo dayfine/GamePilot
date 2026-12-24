@@ -335,7 +335,8 @@ let heal_cases =
       "item 0; move 0 default; move 0 default => over (3 menus, 0 send-ins, 0 \
        refused, 0 prompts, 1 heals)";
     case "heal: falls through to attack when use_item returns false"
-      (fake ~hp_low:[ true; true ] ~item_ok:false (menus 2 @ [ Battle_over ]))
+      (fake ~hp_low:[ true; true; true ] ~item_ok:false
+         (menus 2 @ [ Battle_over ]))
       (Battle_script.make
          ~heal:{ item = potion; max_uses = 2 }
          (Attack { slots = [ 0 ]; target = Default; backups = [] }))
