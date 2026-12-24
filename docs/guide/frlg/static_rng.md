@@ -24,7 +24,8 @@ Mewtwo (Cerulean Cave B1F) makes its battle only on the A after its cry line, so
 holds no Start menu either: it talks to Mewtwo at once, waits out the in-game delay on the cry
 line and times that A.
 
-It checks the battle intro visually to reset immediately on a non-shiny miss,
+It checks the battle intro visually. On mGBA a non-shiny miss is reset at once; on the Switch it is
+first caught to measure its timing, unless the plan sets `"catch_misses": false`. The program
 catches the shiny using the Phase 1 catch policy, confirms the shiny star on Summary, and saves
 the game. The run folder keeps the shiny's frames for good, at the intro's verdict and on the Summary
 (`kept-shiny-<species>-encounter-1.png`, `-summary-1.png`, listed in run.json's `kept_frames`).
@@ -103,7 +104,8 @@ sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01
 
 On the Switch each miss is caught to measure its timing, which takes most of an attempt. Once the
 misses land within a frame or two of their targets, `"catch_misses": false` in the `static_rng`
-action resets on a miss at once and times another target.
+action resets on a miss at once and times another target. It needs `visual_shiny_check`, which is
+what tells a miss from a shiny; the plan is refused without it.
 
 ## Manual capture
 
@@ -134,10 +136,11 @@ catch it, check the Summary star, and save manually.
    delay, loads the save, opens the Start menu to freeze overworld RNG while waiting out the
    in-game delay, closes the menu, and presses A to trigger the encounter.
 3. **Visual shiny check and catch:** Watches the battle-intro timing with
-   `Shiny_encounter_detector`. On a visual miss, resets immediately without throwing balls (up to
-   25 attempts). On a shiny, runs the Phase 1 catch policy and confirms the shiny star on the
-   caught Pokémon's Summary screen. The runner then saves the game (`--no-save-after-pass`
-   skips it).
+   `Shiny_encounter_detector`, up to 25 attempts. A shiny is caught with the Phase 1 catch policy,
+   its star confirmed on the Summary screen, and the runner saves the game
+   (`--no-save-after-pass` skips it).
+4. **A miss:** Reset without throwing balls on mGBA, and on the Switch with
+   `"catch_misses": false`; by default the Switch catches it first for its timing.
 
 ## When it stops
 
@@ -168,7 +171,7 @@ catch it, check the Summary star, and save manually.
   or Mewtwo's cry line lands the advances far from a talk. A trigger that
   has learned none starts from 0 and corrects it on its first miss.
 - Plan-level parameters (`trigger`, `attempts`, `catch_mode`, `status_move`, `wall_slot`, `medicines`,
-  `boot_offset_ms`, `ingame_offset`, `visual_shiny_check`) are configured in the plans; `--options`
+  `boot_offset_ms`, `ingame_offset`, `visual_shiny_check`, `catch_misses`) are configured in the plans; `--options`
   sets `target`, `ball`, `balls`, `tid`, and `sid`. The plan's `species` is the target when
   `--options target` is not given.
 - `status_move` (1-4, default 1: Spore) is the sleeper's move in `phase1` and `phase2`: Stun Spore

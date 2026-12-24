@@ -48,7 +48,8 @@ type plan = {
   catch_misses : bool;
       (** Catch each Switch miss for a calibration sample ([true] by default).
           [false]: reset at once and time another target, the offsets unchanged;
-          for a console whose misses already land beside their targets. *)
+          for a console whose misses already land beside their targets. An error
+          without [visual_shiny_check], which finds the misses. *)
   park_on_shiny : bool;
       (** Leave the battle at turn 1 when the intro confirms a shiny: parked for
           a person, or for a roamer fled ({!Roamer_hunt}) so the save keeps it

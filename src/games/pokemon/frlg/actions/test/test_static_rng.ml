@@ -475,18 +475,33 @@ let test_misses_left_uncaught () =
   check_eq ~show:string_of_bool "misses are caught by default" true
     (switch_zapdos "").catch_misses;
   let plan = switch_zapdos {|, "catch_misses": false|} in
+  let first = Result.get_ok (Static_rng.target plan) in
   let lines = ref [] in
   let steps =
     Static_rng.live_calibrated_game_steps
       ~log:(fun l -> lines := l :: !lines)
-      plan
-      (Result.get_ok (Static_rng.target plan))
+      plan first
   in
   (Option.get steps.policy_catch).on_miss ~party:1;
+  let logged text =
+    List.exists (fun l -> Strings.Contains.substring l text) !lines
+  in
   check_eq ~show:string_of_bool "the miss is left uncaught" true
-    (List.exists
-       (fun l -> Strings.Contains.substring l "visual miss left uncaught")
-       !lines)
+    (logged "visual miss left uncaught");
+  check_eq ~show:string_of_bool "the next attempt aims at another target" true
+    (logged
+       (Printf.sprintf "next, a target other than %04X / %d." first.seed
+          first.advance));
+  check_eq ~show:Fun.id "refused without the visual check"
+    "bad_args: static_rng: catch_misses false needs visual_shiny_check"
+    (match
+       Static_rng.decode ~fallback
+         (obj
+            {|{"species": "zapdos", "frame_model": "switch",
+               "visual_shiny_check": false, "catch_misses": false}|})
+     with
+    | Ok _ -> "decoded"
+    | Error c -> Pokemon_engine.Failure.cause_to_string c)
 
 let test_method1_rolling_miss_calibration () =
   let plan =
