@@ -232,7 +232,8 @@ let message r =
   | Held_missed { seed; advance } ->
       Printf.sprintf
         "Egg RNG: after %d attempt(s) the eggs show 02's save holds held \
-         %04X@%d, not the target. If the log says there is no aim from that \
-         frame, no pickup of it is shiny: start the egg over. Otherwise run 03 \
-         again: it aims at that frame."
+         %04X@%d, not the target. Check the TID/SID first: with a wrong one \
+         the shiny expected hatches plain. If the log says there is no aim \
+         from that frame, no pickup of it is shiny: start the egg over. \
+         Otherwise run 03 again: it aims at that frame."
         r.attempts seed advance
