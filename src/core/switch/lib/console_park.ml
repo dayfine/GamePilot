@@ -18,6 +18,7 @@ let screen () =
   match Effects.read () with Some m -> H.read m | None -> H.Elsewhere
 
 let is_home m = match H.read m with H.Home _ -> true | _ -> false
+let is_home_dimmed () = screen () = H.Home_dimmed
 
 (* HOME's probes and the card's no-signal bars ({!No_signal}). *)
 let probes ~picture color = H.probes ~picture color @ No_signal.probes ~picture
@@ -94,8 +95,14 @@ let in_game m =
 
 let steady_ms = 1500.
 
+(* A closed game's zoom passes frames that read as a game until its user select
+   shows, 0.8 s after A: hence the long wait. A game known to be open has no
+   user select, and its picture is back 0.5 s after A to stay. There the rest of
+   the wait would only leave the player standing where wild Pokémon walk. *)
+let suspended_steady_ms = 500.
+
 (* [in_game] since [steady_ms] ago, the user select (before a launch) at once. *)
-let game_or_user_select ~launched =
+let game_or_user_select ~steady_ms ~launched =
   let since = ref None in
   fun (m : Effects.measurements) ->
     if in_game m then (
@@ -106,16 +113,17 @@ let game_or_user_select ~launched =
       since := None;
       (not launched) && H.read m = H.User_select)
 
-let rec until_game ~log ~launched =
+let rec until_game ?(steady_ms = steady_ms) ~log ~launched () =
   match
-    Effects.await ~timeout_ms:launch_wait_ms (game_or_user_select ~launched)
+    Effects.await ~timeout_ms:launch_wait_ms
+      (game_or_user_select ~steady_ms ~launched)
   with
   | Timeout -> Error "the game did not show after A on HOME"
   | Holds m when in_game m -> Ok (if launched then Launched else Resumed)
   | Holds _ ->
       log "[Resume] the user select: A on the highlighted user";
       press Wire.A;
-      until_game ~log ~launched:true
+      until_game ~log ~launched:true ()
 
 (* HOME's row holds up to 12 games, then All Software: 12 presses one way
    pass every tile. *)
@@ -161,7 +169,7 @@ let from_home ~log =
   let* () = find_game ~log ~sweeps:[ Wire.Left; Wire.Right ] ~presses:0 in
   log "[Resume] A on the game's tile";
   press Wire.A;
-  until_game ~log ~launched:false
+  until_game ~log ~launched:false ()
 
 (* [on_home] from a lit HOME: the game's tile found by its colour
    ([from_home]), or the cursor's tile taken as it ([on_cursor]). *)
@@ -176,7 +184,7 @@ let rec resume_from ~on_home ~log = function
       resume_from ~on_home ~log screen
   | User_select ->
       press Wire.A;
-      until_game ~log ~launched:true
+      until_game ~log ~launched:true ()
   | Home _ -> on_home ~log
 
 let resume_with ~on_home ~log ~picture color =
@@ -188,12 +196,25 @@ let resume_with ~on_home ~log ~picture color =
 
 let resume = resume_with ~on_home:from_home
 
-let on_cursor ~log =
+let on_cursor ?steady_ms ~log () =
   log "[Resume] A on the cursor's tile";
   press Wire.A;
-  until_game ~log ~launched:false
+  until_game ?steady_ms ~log ~launched:false ()
 
-let resume_on_cursor = resume_with ~on_home:on_cursor
+let resume_on_cursor = resume_with ~on_home:(fun ~log -> on_cursor ~log ())
+
+let resume_suspended =
+  resume_with ~on_home:(fun ~log ->
+      on_cursor ~steady_ms:suspended_steady_ms ~log ())
+
+let light_home ~log ~picture color =
+  Effects.with_probes (probes ~picture color) (fun () ->
+      let* () = check_signal () in
+      let* () = park_from ~log (screen ()) in
+      if is_home_dimmed () then (
+        log "[Park] HOME dimmed: B to light it";
+        press Wire.B);
+      await_home ())
 
 let resumed_to_string = function
   | Already_in_game -> "already in the game"

@@ -51,5 +51,25 @@ val resume_on_cursor :
     the game's (its title read first, {!Running_game}), not looked for by its
     colour. *)
 
+val suspended_steady_ms : float
+(** 500: how long the picture must be the game's for {!resume_suspended}; the
+    other resumes wait 1500, for a closed game's sake. *)
+
+val resume_suspended :
+  log:(string -> unit) ->
+  picture:Wire.box ->
+  Home_screen.tile_color ->
+  (resumed, string) result
+(** {!resume_on_cursor} for a game known to be open: the caller has seen HOME's
+    "Close software?" popup for it ({!Running_game}). *)
+
+val light_home :
+  log:(string -> unit) ->
+  picture:Wire.box ->
+  Home_screen.tile_color ->
+  (unit, string) result
+(** {!park}, then B on a dimmed HOME: HOME ends up lit, so that its titles can
+    be read and the next press counts. *)
+
 val resumed_to_string : resumed -> string
 (** Short log label for a {!resumed} outcome. *)

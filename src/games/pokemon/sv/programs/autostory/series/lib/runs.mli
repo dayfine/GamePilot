@@ -11,13 +11,10 @@ val run_series :
   string ->
   unit Run_flags.flags ->
   (int, string) result
-(** Load the selected plans and prompt asset before claiming the console; every
-    plan of the folder is read, and a walk by a ride ability no checkpoint
-    before it unlocks fails the load ({!Ability_gate}). The pre-save opening can
-    only be attempted once per prepared start. A first attempt that does not
-    follow a pass (00.00-new-game aside, which launches the game itself) first
-    checks on HOME that the run's game ([--options game], Scarlet when not
-    given) runs, and fails at ["start"] otherwise. *)
+(** Loads the selected plans and prompt asset before claiming the console, and
+    checks the whole folder's ride abilities ({!Ability_gate}). A first attempt
+    that does not follow a pass checks on HOME that the run's game
+    ([--options game]) runs, and may start there with the game open. *)
 
 val replay :
   ?reload:bool ->
