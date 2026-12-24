@@ -4722,10 +4722,10 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 537 variants, 0 fail, on 0 route events
 == warp no-op once: 715 variants, 41 fail, on 32 route events
 == warp no-op: 715 variants, 0 fail, on 0 route events
-== dropped turn tap: 2725 variants, 1194 fail, on 756 route events
+== dropped turn tap: 2724 variants, 1193 fail, on 756 route events
 == wild battle, flash seen late: 1248 variants, 154 fail, on 60 route events
 == wild battle seen after a hold to a wall: 401 variants, 3 fail, on 3 route events
 == map-seam optical-flow drop: 66 variants, 50 fail, on 48 route events
 == walk_into door-turn overshoot: 40 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1140 variants, 33 fail, on 33 route events
+== unwatched trainer sightline: 1139 variants, 33 fail, on 33 route events
 == repel budget: 180 variants, 11 fail, on 11 route events
