@@ -7,7 +7,8 @@
    the attempt count is the plan's, not MAX_RESETS; no egg in the party stops
    the run; a plain egg from any of shiny_advances ends it. GamePilot's own:
    the watch page's counters, the held window's radius (held_search_radius)
-   and the stop on a save the eggs contradict (Egg_held_evidence). *)
+   and, on an unverified save (Egg_held_evidence), the end that names another
+   held frame and a plain hit that proves nothing counted as a miss. *)
 
 module Id = Egg_seed_id
 module H = Frlg_rng.Rng_calibration_history
@@ -153,18 +154,20 @@ let not_held_line t =
      hold held %04X@%d."
     t.held_seed t.held_advance
 
-(* The egg is on a shiny pickup of the held frame aimed at, yet it is plain.
-   GamePilot's own: on a save not verified that rules the frame out when the
-   egg fits another ({!Egg_held_evidence.rule_out_aim}); else, as the fork, the
-   run ends. *)
+(* The egg recorded a hit on a shiny pickup, yet it is plain: as the fork, the
+   run ends. GamePilot's own, on a save not verified: what the egg's pairs
+   prove decides ({!Egg_held_evidence.plain_hit}). *)
 let plain_on_target g t state =
-  match Option.bind state.evidence Egg_held_evidence.rule_out_aim with
-  | None ->
+  match Option.map Egg_held_evidence.plain_hit state.evidence with
+  | None | Some Only_aim_fits ->
       g.log "Target Hit!";
       (Target_hit, state)
-  | evidence ->
+  | Some Unproven ->
+      g.log "Missed target: the egg also fits a pickup that is not shiny.";
+      (Next, state)
+  | Some (Aim_ruled_out evidence) ->
       g.log (not_held_line t);
-      (Next, { state with evidence })
+      (Next, { state with evidence = Some evidence })
 
 (* The egg's Lv5 reading refined into the pickup history. *)
 let refine g t state ~slot obs =

@@ -11,10 +11,14 @@ let wrong_save_lead = 3
 type t = {
   held : H.state;
   eggs : int list list;  (** The held advances each egg fits, newest first. *)
-  aim_ruled_out : bool;
+  on_aim : EM.hit list;  (** The newest egg's pairs on the held frame. *)
+  ruled_out_by : int list option;
+      (** The held advances of the egg that ruled the aim out. *)
 }
 
-let start ~held = { held; eggs = []; aim_ruled_out = false }
+type plain_hit = Unproven | Only_aim_fits | Aim_ruled_out of t
+
+let start ~held = { held; eggs = []; on_aim = []; ruled_out_by = None }
 
 let missed_line (held : H.state) (best : EM.hit) =
   Printf.sprintf
@@ -42,29 +46,35 @@ let fitting (search : Refine.search) = function
       List.fold_left
         (fun pairs obs -> Refine.narrow search obs pairs)
         (search.pairs first) later
-      |> advances
 
 let show advances =
   if advances = [] then "none"
   else String.concat ", " (List.map string_of_int advances)
 
 let add ~log search readings t =
-  let fits = fitting search readings in
+  let pairs = fitting search readings in
+  let fits = advances pairs in
+  let on_aim (h : EM.hit) = H.state_of h.held = t.held in
   log
     (Printf.sprintf
        "Egg RNG pickup: the save is not verified (held %04X@%d); this egg fits \
         held advances %s."
        t.held.seed t.held.advance (show fits));
-  { t with eggs = fits :: t.eggs }
+  { t with eggs = fits :: t.eggs; on_aim = List.filter on_aim pairs }
 
 let fits_held t =
   match t.eggs with [] -> false | egg :: _ -> List.mem t.held.advance egg
 
-let rule_out_aim t =
+(* A pair left on the aim that is not shiny is a pickup beside the target: a
+   plain egg there is an ordinary miss. *)
+let plain_hit t =
+  let shiny (h : EM.hit) = h.shiny <> Frlg_rng.Pokemon_generation.Normal in
   match t.eggs with
-  | egg :: _ when List.exists (( <> ) t.held.advance) egg ->
-      Some { t with aim_ruled_out = true }
-  | _ -> None
+  | egg :: _ when t.on_aim <> [] && List.for_all shiny t.on_aim ->
+      if List.exists (( <> ) t.held.advance) egg then
+        Aim_ruled_out { t with ruled_out_by = Some egg }
+      else Only_aim_fits
+  | _ -> Unproven
 
 (* Eggs that fit [advance] and not the held frame, less those the other way. *)
 let lead_on_aim t advance =
@@ -76,13 +86,17 @@ let lead_on_aim t advance =
 
 (* With the aim ruled out, only the other frames are weighed, on every egg. *)
 let lead t advance =
-  if t.aim_ruled_out then List.length (List.filter (List.mem advance) t.eggs)
-  else lead_on_aim t advance
+  if t.ruled_out_by = None then lead_on_aim t advance
+  else List.length (List.filter (List.mem advance) t.eggs)
 
 let saved_elsewhere t =
-  let needed = if t.aim_ruled_out then 1 else wrong_save_lead in
+  let needed, frames =
+    match t.ruled_out_by with
+    | Some egg -> (1, egg)
+    | None -> (wrong_save_lead, List.concat t.eggs)
+  in
   let leads =
-    List.concat t.eggs |> List.sort_uniq compare
+    List.sort_uniq compare frames
     |> List.filter (( <> ) t.held.advance)
     |> List.map (fun a -> (lead t a, a))
     |> List.sort (fun a b -> compare b a)

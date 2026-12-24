@@ -10,6 +10,25 @@ type frame = Frlg_rng.Rng_calibration_history.state = {
 }
 [@@deriving show]
 
+type end_ = Egg_rng.end_ =
+  | Prepared
+  | Prep_failed
+  | Held_made
+  | Held_logged
+  | Held_failed
+  | Shiny
+  | Not_shiny
+  | No_hatch
+  | Party_full
+  | Hatched
+  | Ivs_logged
+  | No_egg
+  | Pond_shiny
+  | Target_not_shiny
+  | Pickup_failed
+  | Held_missed of frame
+[@@deriving show]
+
 let aimed = { seed = 0x2EC0; advance = 1896 }
 let found = { seed = 0x2EC0; advance = 1899 }
 
@@ -70,7 +89,7 @@ let case name (r, aims) ~aimed_at ~end_ ~attempts =
   match r with
   | Error e -> assert_failure e
   | Ok (o : Egg_rng.outcome) ->
-      assert_bool "the end" (o.end_ = end_);
+      assert_that o.end_ (equal_to ~printer:show_end_ end_);
       assert_that o.attempts (equal_to ~printer:string_of_int attempts)
 
 let tests =

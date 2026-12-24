@@ -105,7 +105,8 @@ val min_pickup_radius : int
 type attempt =
   | Next  (** Reset and try again. *)
   | Target_hit
-      (** The egg recorded a pickup hit on a shiny advance and is plain. *)
+      (** The egg recorded a pickup hit on a shiny advance and is plain; on a
+          save 02 did not verify, only when it fits nothing else. *)
   | Shiny  (** The hatched egg shows the shiny star. *)
   | Pond_shiny  (** A shiny at the pond: the fork's [shiny_found]. *)
   | No_egg  (** No egg in the party after the pond. *)
