@@ -313,6 +313,18 @@ let test_special_foes () =
       (mk_view ~hp:160.0 ~foe_index:2 ~foe_name:"pidgeot" ())
   in
   check "next turn under Mist uses x-special" (item_of d4 = Some "x-special");
+  let count ?same_menu st =
+    fst
+      (Turn_policy.choose ?same_menu policy ~bag:full_bag st
+         (mk_view ~foe_index:2 ~foe_name:"pidgeot" ()))
+  in
+  let menu = count st in
+  let again = count ~same_menu:true (count ~same_menu:true menu) in
+  check "a menu takes one turn off Mist" (menu.mist_turns = st.mist_turns - 1);
+  check "asked again at the menu, Mist keeps its turns"
+    (again.mist_turns = menu.mist_turns);
+  check "the next menu counts again"
+    ((count again).mist_turns = menu.mist_turns - 1);
   (* Surf empty -> uses elixir. *)
   let _, d5 =
     Turn_policy.choose policy ~bag:full_bag st

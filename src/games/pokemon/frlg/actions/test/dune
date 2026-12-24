@@ -80,6 +80,7 @@
   test_ace_item
   test_battle_catch_steps
   test_battle_medicine
+  test_setup_battle_guard
   test_catch_ball_budget
   test_new_game_steps
   test_roamer_catch
@@ -151,6 +152,7 @@
   test_ace_item
   test_battle_catch_steps
   test_battle_medicine
+  test_setup_battle_guard
   test_catch_ball_budget
   test_new_game_steps
   test_roamer_catch
@@ -183,6 +185,7 @@
   gamepilot.frlg_overworld
   gamepilot.frlg_actions
   gamepilot.pokemon_battle
+  gamepilot.battle_policy
   gamepilot.frlg_battle
   gamepilot.frlg_rng
   pokemon_level_up_fake
