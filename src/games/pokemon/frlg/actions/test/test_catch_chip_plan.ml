@@ -359,6 +359,13 @@ let test_throw_only_chips_first _ =
   let shiny =
     CCP.apply ~log:ignore ~ball:"great-ball" venusaur snorlax throw_only
   in
+  let weakening =
+    Frlg_actions.Wild_rng_plan.Catch_policy
+      {
+        policy = throw_only;
+        config = Frlg_actions.Battle_catch_steps.config_for throw_only;
+      }
+  in
   let miss ?(catch_mode = Frlg_actions.Wild_rng_plan.Throw_only) chipper =
     Frlg_actions.Static_targets.miss_catch ~log:ignore ~species:"snorlax"
       ~chipper ~catch_mode throw_only
@@ -379,7 +386,7 @@ let test_throw_only_chips_first _ =
     [ shiny; miss (Some venusaur) ];
   List.iter
     (fun p -> assert_that (at p 12) (is_command (Throw_ball "great-ball")))
-    [ miss None; miss ~catch_mode:Phase1 (Some venusaur) ]
+    [ miss None; miss ~catch_mode:weakening (Some venusaur) ]
 
 let () =
   run_test_tt_main
