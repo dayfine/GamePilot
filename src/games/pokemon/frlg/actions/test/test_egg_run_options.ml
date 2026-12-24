@@ -106,7 +106,19 @@ let parent_tests =
           ("mr-mime", "mr-mime");
           ("farfetchd", "farfetchd");
           ("togetic", "togepi");
+          ("chansey", "chansey");
+          ("kangaskhan", "kangaskhan");
         ] );
+    ( "a caught Chansey or Kangaskhan breeds its own species, at low"
+    >:: fun _ ->
+      List.iter
+        (fun parent ->
+          decoded
+            [ ("parent", parent) ]
+            (fun p ->
+              assert_that p.species (string parent);
+              assert_that (compatibility S.Low p) (bool true)))
+        [ "chansey"; "kangaskhan" ] );
     ( "a parent with no egg row has no baby" >:: fun _ ->
       assert_that (baby "ditto" = None) (bool true) );
     ( "the parent option picks its baby" >:: fun _ ->
