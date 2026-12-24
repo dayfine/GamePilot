@@ -131,9 +131,9 @@ let rec next_screen ~code what ready waits =
       next_screen ~code what ready (waits + 1)
   | Timeout -> fail code (what ^ " did not show")
 
-let turn_page page ~code what =
+let turn_page page button ~code what =
   if page > max_pages then fail code (what ^ " did not show")
-  else press ~cooldown_ms:page_press_ms Wire.A
+  else press ~cooldown_ms:page_press_ms button
 
 (* The last page's A can land on the Yes/No box as it draws (red text reads as
    the arrow while it prints; console frames lag 160-335 ms), so the question
@@ -143,7 +143,7 @@ let rec answer_yes_from page ~code ~taken what =
     Screen_state.Choice_talk.move ~pressed:(page > 1) (choice_reading ~taken m)
   in
   let next () =
-    turn_page page ~code what;
+    turn_page page Wire.A ~code what;
     answer_yes_from (page + 1) ~code ~taken what
   in
   match next_screen ~code what (fun m -> move m <> Wait) 0 with
@@ -162,14 +162,13 @@ let answer_yes ~code ~taken what =
    the box as it draws answers NO too, so no stray YES is taken. *)
 let rec answer_no_from page ~code what =
   let ready m = question m || Dialog.advance_arrow m in
-  match Effects.await ~timeout_ms:arrowless_page_ms ready with
-  | Holds m when question m ->
+  match next_screen ~code what ready 0 with
+  | Some m when question m ->
       ignore (Effects.submit [ Wire.Wait { wait_ms = question_input_ms } ]);
       press ~cooldown_ms:answer_cooldown_ms Wire.B
-  | (Holds _ | Timeout) when page <= max_pages ->
-      press ~cooldown_ms:page_press_ms Wire.B;
+  | Some _ | None ->
+      turn_page page Wire.B ~code what;
       answer_no_from (page + 1) ~code what
-  | Holds _ | Timeout -> fail code (what ^ " did not show")
 
 let answer_no ~code what =
   Effects.with_probes Dialog.yes_no_probes (fun () ->

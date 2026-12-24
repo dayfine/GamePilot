@@ -106,8 +106,9 @@ val answer_yes :
     no arrow a page too; fails as [code] when no page or question comes. *)
 
 val answer_no : code:string -> string -> unit
-(** After a talk: B through its pages, then NO (B) to the Yes/No box; fails as
-    [code] when no question comes within {!max_pages} pages. *)
+(** After a talk: B through its pages, then NO (B) to the Yes/No box, waiting as
+    {!answer_yes} does while the speaker walks with no box up; fails as [code]
+    when no page or question comes. *)
 
 val answer_yes_if_asked : timeout_ms:int -> bool
 (** YES to a Yes/No box that shows within [timeout_ms], answered as

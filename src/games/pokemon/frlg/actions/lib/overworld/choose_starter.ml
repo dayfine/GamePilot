@@ -57,7 +57,8 @@ let pick (t : Checkpoint_state.t) starter =
   let log = t.config.log in
   t.at <- Some (ball_observed starter);
   let* () = Talk.answer ~log ~yes:true () in
-  let* () = Talk.answer ~log ~yes:false () in
+  (* The YES's settle has answered NO to the nickname with its B. *)
+  let* () = Talk.talk ~log () in
   let* () = Talk.scene ~log () in
   t.at <- Some (ball_observed starter);
   step_south_clear t

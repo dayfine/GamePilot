@@ -34,6 +34,6 @@ val answer :
   unit ->
   (unit, Pokemon_engine.Failure.cause) result
 (** The plan's [answer] event: A to the person faced, the Yes/No question their
-    text comes to answered ({!Menu_input.answer_yes} for YES; NO is the talk
-    itself, whose B answers NO), then the talk settle, as {!talk}. Fails as
-    [no_question]; the plan has no [talk] before it, unlike the fork's. *)
+    text comes to answered ({!Menu_input.answer_yes}, {!Menu_input.answer_no}),
+    then the talk settle, as {!talk}. Fails as [no_question] when none shows;
+    the plan has no [talk] before it, unlike the fork's. *)
