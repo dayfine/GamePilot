@@ -99,6 +99,12 @@ sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01
 ```
 <!-- /generated -->
 
+## Faster attempts on a calibrated console
+
+On the Switch each miss is caught to measure its timing, which takes most of an attempt. Once the
+misses land within a frame or two of their targets, `"catch_misses": false` in the `static_rng`
+action resets on a miss at once and times another target.
+
 ## Manual capture
 
 The default plan uses automated battle catch. For a rare encounter you want

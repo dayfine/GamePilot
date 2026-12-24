@@ -462,6 +462,32 @@ let test_cal_ball_row_and_exclude_targets () =
   check_eq ~show:string_of_bool "fallback static target is shiny" true
     (shiny <> Normal)
 
+let switch_zapdos extra =
+  Result.get_ok
+    (Static_rng.decode ~fallback
+       (obj
+          (Printf.sprintf {|{"species": "zapdos", "frame_model": "switch"%s}|}
+             extra)))
+
+(* With ["catch_misses": false] a miss ends at once: no catch is started (its
+   reads and presses would need a console here) and the aim is another target. *)
+let test_misses_left_uncaught () =
+  check_eq ~show:string_of_bool "misses are caught by default" true
+    (switch_zapdos "").catch_misses;
+  let plan = switch_zapdos {|, "catch_misses": false|} in
+  let lines = ref [] in
+  let steps =
+    Static_rng.live_calibrated_game_steps
+      ~log:(fun l -> lines := l :: !lines)
+      plan
+      (Result.get_ok (Static_rng.target plan))
+  in
+  (Option.get steps.policy_catch).on_miss ~party:1;
+  check_eq ~show:string_of_bool "the miss is left uncaught" true
+    (List.exists
+       (fun l -> Strings.Contains.substring l "visual miss left uncaught")
+       !lines)
+
 let test_method1_rolling_miss_calibration () =
   let plan =
     Result.get_ok
@@ -680,6 +706,7 @@ let () =
   test_park_shiny ();
   test_legacy_retry_loop ();
   test_cal_ball_row_and_exclude_targets ();
+  test_misses_left_uncaught ();
   test_status_move ();
   test_method1_rolling_miss_calibration ();
   test_watch_counters_and_attempt_logging ();
