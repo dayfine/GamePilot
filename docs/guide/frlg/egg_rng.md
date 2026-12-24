@@ -84,7 +84,7 @@ man says "fairly well").
 
 `04-egg-deposit` stores the hatched shiny in its own living-dex slot. When that slot is filled,
 `--options deposit_as=<stage>` candies it to a later stage first and stores that (Wartortle at 16,
-Electabuzz at 30, Hitmonlee or Hitmonchan at 20, Omastar at 40); with neither `parent` nor
+Electabuzz or Jynx at 30, Hitmonlee or Hitmonchan at 20, Omastar at 40); with neither `parent` nor
 `species` the plans' own Squirtle goes to Wartortle's slot as before.
 
 `--options ditto=` says where the Ditto is: `party` (the default: it goes in after the parent and
@@ -161,7 +161,7 @@ Give each as `--options KEY=VALUE`:
 | `parent` | azumarill \| blastoise \| bulbasaur \| charizard \| charmander \| charmeleon \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| ivysaur \| jigglypuff \| jynx \| kabuto \| kabutops \| lickitung \| magmar \| marill \| mr-mime \| omastar \| pikachu \| togetic \| venusaur \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot or the parent_slot named; the egg is its baby (default blastoise, a squirtle egg) |
 | `species` | squirtle \| bulbasaur \| charmander \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum \| magby \| azurill \| kabuto | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
 | `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg: party (the default: left after the parent, taken back with it), daycare (left there before: only the parent goes in and out) or back (at the Day Care, taken back to the party with the parent) |
-| `deposit_as` | wartortle \| ivysaur \| charmeleon \| electabuzz \| hitmonlee \| hitmonchan \| omastar \| kabutops \| magmar | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
+| `deposit_as` | wartortle \| ivysaur \| charmeleon \| electabuzz \| hitmonlee \| hitmonchan \| omastar \| kabutops \| magmar \| jynx | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
 | `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |
 | `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (without them: the plan's own for its species, the game's for an in-game trade at medium compatibility, else inherited stats free) |
 | `parent_slot` | text | optional | where the parent is kept, as BOX/POS (position 0-29), when that is not its living-dex slot: taken from there and put back there (an in-game trade's Mr. Mime in Box 1) |
