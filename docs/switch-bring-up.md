@@ -180,7 +180,7 @@ until a pass keeps one.
 
 It prints a NEED / READ / VERDICT table: Fly's user, the money the purchases cost, what the
 checkpoint before promised, and the free party slots the whole chain needs (two for the Mail Glitch:
-Abra in 01, Spearow in 02). Any MISMATCH or NOT READ stops it.
+Abra and Spearow). Any MISMATCH or NOT READ stops it.
 
 The party is read on each member's summary (species, level, moves), so a field move the plans need
 passes when any member knows it.
@@ -195,8 +195,9 @@ With `--make-room MAP` (the save's map, such as `PalletTown`) the runner deposit
 generated checkpoint 00-make-room before the chain:
 
     sh run/run_checkpoints_on_switch.sh src/games/pokemon/frlg/programs/mail_glitch/plans \
-        --from 01-celadon-setup --to 01-celadon-setup --make-room PalletTown
+        --from 01-celadon-setup --to 08-activate-and-verify --make-room PalletTown
 
+It makes room for the Pokémon that join between `--from` and `--to`, so give the whole chain.
 It Flies to the Center nearest MAP (Viridian from Pallet, which has none), deposits with
 `pc_deposit`, and walks out to the Fly landing. Its end check re-reads the party and that a member
 still knows each needed field move; a pass is saved like any checkpoint. The script skips the

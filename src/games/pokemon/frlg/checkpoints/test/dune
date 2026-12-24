@@ -5,6 +5,11 @@
 
 (rule
  (copy
+  ../../programs/mail_glitch/plans/01b-coins-and-abra.plan.json
+  01b-coins-and-abra.plan.json))
+
+(rule
+ (copy
   ../../programs/mail_glitch/plans/02-trade-farfetchd.plan.json
   02-trade-farfetchd.plan.json))
 
@@ -91,6 +96,7 @@
  (modules test_checkpoint_run)
  (deps
   01-celadon-setup.plan.json
+  01b-coins-and-abra.plan.json
   02-trade-farfetchd.plan.json
   03-trade-mr-mime.plan.json
   04-grind-farfetchd.plan.json
@@ -165,6 +171,7 @@
   01-rare-candy-farm.plan.json
   02-battle-medicine.plan.json
   01-celadon-setup.plan.json
+  01b-coins-and-abra.plan.json
   02-trade-farfetchd.plan.json
   03-trade-mr-mime.plan.json
   04-grind-farfetchd.plan.json
@@ -187,6 +194,7 @@
  (modules test_party_members)
  (deps
   01-celadon-setup.plan.json
+  01b-coins-and-abra.plan.json
   02-trade-farfetchd.plan.json
   03-trade-mr-mime.plan.json
   04-grind-farfetchd.plan.json
@@ -241,6 +249,7 @@
  (modules test_mail_glitch_plans)
  (deps
   01-celadon-setup.plan.json
+  01b-coins-and-abra.plan.json
   02-trade-farfetchd.plan.json
   03-trade-mr-mime.plan.json
   04-grind-farfetchd.plan.json

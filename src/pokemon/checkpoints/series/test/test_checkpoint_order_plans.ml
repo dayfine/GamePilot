@@ -17,7 +17,7 @@ let () =
   Table_test.run "checkpoint_order plans"
     [
       case "the Mail Glitch chain, in its ids' number order" mail_glitch_chain
-        "01-celadon-setup, 02-trade-farfetchd, 03-trade-mr-mime, \
-         04-grind-farfetchd, 05-grind-mr-mime, 06-grind-return, \
-         07-glitch-prep, 08-activate-and-verify";
+        "01-celadon-setup, 01b-coins-and-abra, 02-trade-farfetchd, \
+         03-trade-mr-mime, 04-grind-farfetchd, 05-grind-mr-mime, \
+         06-grind-return, 07-glitch-prep, 08-activate-and-verify";
     ]
