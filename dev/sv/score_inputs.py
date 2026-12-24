@@ -63,6 +63,7 @@ def recorded_track(tsv_path: str, clock: np.ndarray) -> Track:
     k = np.clip(np.searchsorted(rows[:, 0], clock, side="right") - 1, 0, len(rows) - 1)
     sticks = rows[k, 1:5].copy()
     sticks[clock < rows[0, 0]] = 0.0
+    sticks[:, 0], sticks[:, 1] = cr.counted_walk(sticks[:, 0], sticks[:, 1])
     return Track(sticks)
 
 

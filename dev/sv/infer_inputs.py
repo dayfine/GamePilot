@@ -16,7 +16,7 @@ import json
 import math
 import os
 import sys
-from typing import Dict, List, NamedTuple, Sequence, Tuple
+from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -24,6 +24,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import camera_motion as cm
 import camera_response as cr
 import frame_matches as fm
+import recordings as rc
+import scene_points as sp
+import scene_track as st
 import video_odometry as vo
 
 LOW_CONFIDENCE = 0.5
@@ -36,12 +39,6 @@ GOOD_SUPPORT = 80
 STILL_RATE = 3.0
 # A turn this many times faster than the stick can make was not made by the stick.
 TOO_FAST = 1.2
-# Camera position relative to the player's pivot, by tilt, in units of its distance at 20
-# degrees down, and the run speed in the same units per second.
-ARM_TILT = np.array([-10.0, 2.0, 12.0, 20.0, 30.0, 43.0])
-ARM_BACK = np.array([0.84, 0.94, 0.96, 1.0, 1.11, 1.33])
-ARM_UP = np.array([-0.31, -0.05, 0.08, 0.24, 0.55, 1.10])
-RUN_SPEED = 1.28
 # Movement of the picture beyond this, in pixels, means the player walks.
 WALK_PARALLAX = (0.35, 1.3)  # base, per second between the two frames
 VOTE_WINDOW_S = 0.3
@@ -49,6 +46,20 @@ VOTE_WINDOW_S = 0.3
 JOINED_SD = 0.3
 LEAST_TURN_SD = 0.05
 SIDE_DOUBT = 1.0
+# Error of a step's turn read from the 3D maps, degrees.
+MAP_TURN_SD = 0.1
+# Tilts of the same frame in two maps of the tuning drives differ by 2.4 to 4.3 degrees rms:
+# mostly by nothing, now and then by ten. The twenty frames of a map share that error, so
+# each counts for a twentieth of a reading.
+MAP_TILT_SD = 3.5 * math.sqrt(20)
+# Share of running speed. A stick held full gives 1 or, against a wall or let go, 0; a map
+# showing something between has the wrong scale or a start or stop, and is not used.
+MAP_RUNS = 0.7
+MAP_STANDS = 0.3
+SAME_TIME_S = 0.02
+# Steps this near in time have to add up to at least this share of their length in a walk.
+ROCKING_S = 0.55
+ADDS_UP = 0.5
 # The player gathers and loses speed this much later than the camera answers its stick.
 WALK_LAG_S = 0.1
 
@@ -130,8 +141,16 @@ def join_steps(
     return x, miss
 
 
+def on_frames(track: st.MapTrack, t: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """The track's known steps that end at a frame of `t`: rows of the track, frame numbers."""
+    rows = np.flatnonzero(track.known)
+    k = np.clip(np.searchsorted(t, track.end[rows] - SAME_TIME_S), 1, len(t) - 1)
+    same = (np.abs(t[k] - track.end[rows]) < SAME_TIME_S) & (np.abs(t[k - 1] - track.start[rows]) < SAME_TIME_S)
+    return rows[same], k[same]
+
+
 def camera_angles(
-    data: Dict[str, np.ndarray], table: PairTable
+    data: Dict[str, np.ndarray], table: PairTable, track: Optional[st.MapTrack] = None
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Yaw and tilt at every frame, and the confidence of each step between frames."""
     n, pairs, t = len(data["t"]), data["pairs"], data["t"]
@@ -140,17 +159,31 @@ def camera_angles(
     doubt = np.sqrt(np.maximum(1.0, GOOD_SUPPORT / np.maximum(table.support, 1)))
     floor = np.hypot(0.25, 0.02 * np.abs(table.yaw))
     level, level_sd = np.zeros(n), np.full(n, 1e3)
-    yaw, yaw_miss = join_steps(n, pairs, table.yaw, np.hypot(table.yaw_sd, floor) * doubt, usable, level, level_sd)
+    rows, at = on_frames(track, t) if track is not None else (np.zeros(0, int), np.zeros(0, int))
+    steps = np.vstack([pairs, np.column_stack([at - 1, at])])
+    all_usable = np.concatenate([usable, np.ones(len(at), bool)])
+    map_sd = np.full(len(at), MAP_TURN_SD)
+
+    def joined(own: np.ndarray, own_sd: np.ndarray, mapped: np.ndarray, level: np.ndarray, level_sd: np.ndarray):
+        angle, miss = join_steps(
+            n, steps, np.concatenate([own, mapped]), np.concatenate([own_sd, map_sd]), all_usable, level, level_sd
+        )
+        return angle, miss[: len(pairs)]
+
+    map_yaw = track.yaw[rows] if track is not None else np.zeros(0)
+    map_tilt = track.tilt2[rows] if track is not None else np.zeros(0)
+    map_dtilt = map_tilt - (track.tilt1[rows] if track is not None else 0.0)
+    yaw, yaw_miss = joined(table.yaw, np.hypot(table.yaw_sd, floor) * doubt, map_yaw, level, level_sd)
     info = np.full(n, 1.0 / 40.0**2)
     total = np.full(n, fm.USUAL_TILT_DEG / 40.0**2)
     sure = usable & (table.support > 40) & (table.tilt1_sd < 6)
     w = np.where(sure, 1.0 / np.hypot(table.tilt1_sd, 10.0) ** 2, 0.0)
     np.add.at(info, pairs[:, 0], w)
     np.add.at(total, pairs[:, 0], w * table.tilt1)
+    np.add.at(info, at, 1.0 / MAP_TILT_SD**2)
+    np.add.at(total, at, map_tilt / MAP_TILT_SD**2)
     dtilt = table.tilt2 - table.tilt1
-    tilt, tilt_miss = join_steps(
-        n, pairs, dtilt, np.hypot(table.tilt_sd, 0.3) * doubt, usable, total / info, 1.0 / np.sqrt(info)
-    )
+    tilt, tilt_miss = joined(dtilt, np.hypot(table.tilt_sd, 0.3) * doubt, map_dtilt, total / info, 1.0 / np.sqrt(info))
     # A turn read from many matches that its neighbours agree with is trusted. How far a
     # pair misses is judged against a floor plus a share of the turn.
     size = np.hypot(table.yaw, dtilt)
@@ -160,16 +193,13 @@ def camera_angles(
     for k, (i, j) in enumerate(pairs):
         discount = 1.0 if j - i == 1 else 0.8
         confidence[i + 1 : j + 1] = np.maximum(confidence[i + 1 : j + 1], discount * trust[k])
-    # Faster than the stick can turn it: the camera was moved by the game, or misread.
-    dt = np.diff(t, prepend=t[0] - 1.0)
-    confidence[np.abs(np.diff(yaw, prepend=yaw[0])) / dt > TOO_FAST * cr.FULL_YAW_RATE] *= 0.3
+    confidence[at] = 1.0
     return yaw, tilt, confidence
 
 
 def arm_move(yaw: float, tilt1: float, tilt2: float) -> np.ndarray:
-    """Camera movement when it turns around a player who stands still."""
-    b1, b2 = np.interp((tilt1, tilt2), ARM_TILT, ARM_BACK)
-    u1, u2 = np.interp((tilt1, tilt2), ARM_TILT, ARM_UP)
+    """Camera movement when it turns around a player who stands still, in run-seconds."""
+    (b1, u1), (b2, u2) = sp.rig(tilt1), sp.rig(tilt2)
     a = math.radians(yaw)
     return np.array([-b2 * math.sin(a), -(u2 - u1), b1 - b2 * math.cos(a)])
 
@@ -181,6 +211,7 @@ class WalkVote(NamedTuple):
     walking: float  # -1 standing .. 1 walking
     angle: float  # of the left stick, radians from straight ahead, right positive
     weight: float  # of the angle
+    shift: Tuple[float, float, float] = (0.0, 0.0, 0.0)  # the camera's movement, sized in pixels of the picture
 
 
 def walk_vote(cand: cm.Candidate, travel_sd: float, yaw: float, tilt1: float, tilt2: float, dt: float) -> WalkVote:
@@ -196,8 +227,7 @@ def walk_vote(cand: cm.Candidate, travel_sd: float, yaw: float, tilt1: float, ti
         walking = float(np.clip((cand.parallax * flat - limit) / (0.5 * limit), -1.0, 1.0))
         return WalkVote(walking * strength, angle - mid, strength * flat / (1.0 + (travel_sd / 5.0) ** 2))
     arm = arm_move(yaw, tilt1, tilt2)
-    step = RUN_SPEED * dt
-    walks = arm[None] + step * np.stack([np.sin(HEADINGS), 0 * HEADINGS, np.cos(HEADINGS)], 1)
+    walks = arm[None] + dt * np.stack([np.sin(HEADINGS), 0 * HEADINGS, np.cos(HEADINGS)], 1)
     size = np.linalg.norm(walks, axis=1)
     fit = (walks @ cand.travel) / np.maximum(size, 1e-6)
     k = int(np.argmax(fit))
@@ -206,7 +236,7 @@ def walk_vote(cand: cm.Candidate, travel_sd: float, yaw: float, tilt1: float, ti
     off_walk = math.degrees(math.acos(max(-1.0, min(1.0, float(fit[k])))))
     walking = float(np.clip((off_alone - off_walk - 12.0) / 12.0, -1.0, 1.0))
     # The walk shows only as far as it outweighs the camera's circle.
-    share = step / (step + float(np.linalg.norm(arm)))
+    share = dt / (dt + float(np.linalg.norm(arm)))
     return WalkVote(
         0.6 * walking * strength,
         float(HEADINGS[k]) - mid,
@@ -249,8 +279,29 @@ def walk_votes(
             tilt2 += say * (tilt1 + own - tilt2)
         cand, sd = cm.solve_travel(a, b, turn, tilt1, tilt2)
         sd = math.hypot(sd, SIDE_DOUBT * side_doubt(a, b, turn, max(turn_sd, LEAST_TURN_SD), tilt1, tilt2))
-        votes.append(walk_vote(cand, sd, turn, tilt1, tilt2, float(data["t"][j] - data["t"][i])))
+        vote = walk_vote(cand, sd, turn, tilt1, tilt2, float(data["t"][j] - data["t"][i]))
+        votes.append(vote._replace(shift=tuple(cand.parallax * np.asarray(cand.travel))))
     return votes
+
+
+def goes_nowhere(data: Dict[str, np.ndarray], votes: Sequence[WalkVote]) -> np.ndarray:
+    """Frames around which the camera moves to and fro instead of along.
+
+    A player running against a rock stays put while the running animation rocks the camera,
+    and each half of that looks like a short walk, every other one backwards. The steps of a
+    real walk add up; here most of their length cancels.
+    """
+    t, pairs = data["t"], data["pairs"]
+    single = np.flatnonzero(pairs[:, 1] - pairs[:, 0] == 1)
+    at = (t[pairs[single, 0]] + t[pairs[single, 1]]) / 2
+    shift = np.array([votes[k].shift for k in single]).reshape(-1, 3)
+    length = np.linalg.norm(shift, axis=1)
+    out = np.zeros(len(t), bool)
+    for k in range(1, len(t)):
+        near = np.abs(at - (t[k] + t[k - 1]) / 2) <= ROCKING_S
+        if near.sum() >= 3:
+            out[k] = np.linalg.norm(shift[near].sum(0)) < ADDS_UP * length[near].sum()
+    return out
 
 
 def left_stick(
@@ -288,6 +339,26 @@ def left_stick(
     return x, y, conf
 
 
+def map_left_stick(
+    track: st.MapTrack, t: np.ndarray, x: np.ndarray, y: np.ndarray, conf: np.ndarray
+) -> None:
+    """Put the maps' own reading of the left stick where they agree on the steps around."""
+    rows, at = on_frames(track, t)
+    speed = np.hypot(track.right[rows], track.ahead[rows])
+    angle = np.arctan2(track.right[rows], track.ahead[rows])
+    mid, span = (t[at] + t[at - 1]) / 2, t[at] - t[at - 1]
+    for k, now, fast in zip(at, mid, speed):
+        if fast < MAP_STANDS:
+            x[k], y[k], conf[k] = 0.0, 0.0, 1.0
+        if fast < MAP_RUNS:
+            continue
+        w = span * np.exp(-(((mid - now) / VOTE_WINDOW_S) ** 2)) * (np.abs(mid - now) < 3 * VOTE_WINDOW_S)
+        w = w * (speed >= MAP_RUNS)
+        best = heaviest_angle(angle, w)
+        x[k], y[k] = math.sin(best), math.cos(best)
+        conf[k] = float((w * (np.cos(angle - best) > math.cos(math.radians(15)))).sum() / w.sum())
+
+
 def heaviest_angle(angle: np.ndarray, w: np.ndarray) -> float:
     """Weighted median direction around the best supported one."""
     on = w > 0
@@ -296,10 +367,27 @@ def heaviest_angle(angle: np.ndarray, w: np.ndarray) -> float:
     return float(a[np.argmin((apart * w[None]).sum(1))])
 
 
-def infer(data: Dict[str, np.ndarray]) -> Inputs:
+def pushable(x: np.ndarray, y: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """The nearest direction the game can walk in: straight along an axis, or outside its dead zone."""
+    least, x, y = cr.LEFT_DEAD_ZONE, x.copy(), y.copy()
+    for a, b in ((x, y), (y, x)):
+        small = (np.abs(a) <= least) & (np.hypot(x, y) > 0)
+        a[small] = np.where(np.abs(a[small]) < least / 2, 0.0, np.sign(a[small]) * (least + 0.005))
+        b[small] = np.sign(b[small]) * np.sqrt(1.0 - a[small] ** 2)
+    return x, y
+
+
+def infer(data: Dict[str, np.ndarray], track: Optional[st.MapTrack] = None) -> Inputs:
+    """`track` is what the recording's 3D maps say of the same frames (scene_track.py); where
+    they agree their answer replaces that of the frame pairs."""
     table = solve_pairs(data)
-    yaw, tilt, turn_conf = camera_angles(data, table)
-    left_x, left_y, left_conf = left_stick(data, walk_votes(data, table, yaw, tilt))
+    yaw, tilt, turn_conf = camera_angles(data, table, track)
+    votes = walk_votes(data, table, yaw, tilt)
+    left_x, left_y, left_conf = left_stick(data, votes)
+    if track is not None:
+        map_left_stick(track, data["t"], left_x, left_y, left_conf)
+    left_conf = np.where(goes_nowhere(data, votes) & (np.hypot(left_x, left_y) > 0), 0.3 * left_conf, left_conf)
+    left_x, left_y = pushable(left_x, left_y)
     t, play = data["t"], data["play"]
     dt = np.diff(t)
     later = np.clip(np.searchsorted(t, (t[1:] + t[:-1]) / 2 + WALK_LAG_S), 1, len(t) - 1)
@@ -309,12 +397,18 @@ def infer(data: Dict[str, np.ndarray]) -> Inputs:
     yaw_rate[np.abs(yaw_rate) < STILL_RATE] = 0.0
     tilt_rate[np.abs(tilt_rate) < STILL_RATE] = 0.0
     right_x = cr.right_x_for(yaw_rate)
-    right_y = cr.right_y_for(tilt_rate, (tilt[1:] + tilt[:-1]) / 2)
+    # The game counts one full push for both axes together, and the turn is read better than
+    # the tilt: a tilt asking for more than is left of the push must not slow the turn.
+    room = np.sqrt(1.0 - right_x**2)
+    right_y = np.clip(cr.right_y_for(tilt_rate, (tilt[1:] + tilt[:-1]) / 2), -room, room)
     on = play[1:] & play[:-1]
     turn_conf = np.where(on, turn_conf[1:], 0.0)
     left_conf = np.where(on, left_conf[1:], 0.0)
     unread = turn_conf < UNREAD_CONFIDENCE
     right_x[unread], right_y[unread] = np.nan, np.nan
+    # Faster than the stick can turn it: the push was full if the player made the turn, but
+    # the game may have moved the camera, or the turn was misread.
+    turn_conf = np.where(np.abs(yaw_rate) > TOO_FAST * cr.FULL_YAW_RATE, 0.3 * turn_conf, turn_conf)
     left_x, left_y = np.where(on, left_x[1:], np.nan), np.where(on, left_y[1:], np.nan)
     lag = cr.PICTURE_LAG_S
     return Inputs(
@@ -391,9 +485,13 @@ def main() -> int:
     p.add_argument("--fps", type=float, help="frame rate, for frames numbered 1, 2, 3...")
     p.add_argument("--cache", required=True, help="matches .npz, made when missing")
     p.add_argument("--out", required=True, help="writes OUT.tsv (per frame) and OUT.segments.json")
+    p.add_argument("--maps", help="folder of the 3D maps, made when missing (slow: about 5 s a map); needs --fps")
     args = p.parse_args()
+    if args.maps and not args.fps:
+        p.error("--maps needs --fps")
     entries = vo.parse_frame_entries(args.frames_dir, fps=args.fps) if args.fps else vo.parse_frame_entries(args.frames_dir)
-    inputs = infer(fm.load_or_extract(args.cache, entries))
+    track = st.recording_track(rc.video(args.frames_dir, args.fps, args.maps)) if args.maps else None
+    inputs = infer(fm.load_or_extract(args.cache, entries), track)
     write_signal(args.out + ".tsv", inputs)
     segs = segments(inputs)
     with open(args.out + ".segments.json", "w", encoding="utf-8") as fh:

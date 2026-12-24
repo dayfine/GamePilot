@@ -23,12 +23,22 @@ FULL_TILT_RATE = 93.5  # the same, where TILT_FACTOR is 1
 TILT_KNOTS = np.array([-20.0, 0.0, 12.0, 24.0, 36.0, 45.0])
 TILT_FACTOR = np.array([1.5, 1.5, 1.5, 1.0, 0.6, 0.1])
 MAX_TILT_DEG = 47.0
+# A left stick pushed no further than this along one axis counts as not pushed along it: with
+# the stick full ahead the player runs straight for a side push of 0.10 and at the stick's own
+# angle, not a smaller one, from 0.11 on. So no run is between 0 and 6 degrees off ahead.
+LEFT_DEAD_ZONE = 0.105
 
 
 def counted_push(x, y):
     """The part of a push the game counts: a square stick reaches 1.41 in its corners."""
     full = np.maximum(1.0, np.hypot(x, y))
     return x / full, y / full
+
+
+def counted_walk(x, y):
+    """The left stick as the game counts it."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    return np.where(np.abs(x) > LEFT_DEAD_ZONE, x, 0.0), np.where(np.abs(y) > LEFT_DEAD_ZONE, y, 0.0)
 
 
 def yaw_rate(right_x):

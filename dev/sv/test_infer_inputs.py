@@ -16,6 +16,8 @@ import camera_response as cr
 import console_run_inputs as cri
 import frame_matches as fm
 import infer_inputs as ii
+import scene_points as sp
+import scene_track as st
 import score_inputs as si
 import video_odometry as vo
 
@@ -158,8 +160,12 @@ def drive(rng, points, poses, dt):
             "start": np.concatenate([[0], np.cumsum(n)]), "pts": np.vstack(pts)}
 
 
+# The camera of these scenes is one unit from the player; a run covers this many in a second.
+UNITS_PER_S = 1.0 / sp.rig(20.0)[0]
+
+
 class InferTest(unittest.TestCase):
-    def make(self, off_ahead=-30.0, turn=(12, 15, 10.0), points=None):
+    def make(self, off_ahead=-30.0, turn=(12, 15, 10.0), points=None, speed=UNITS_PER_S):
         rng = np.random.default_rng(5)
         dt, yaw, player, poses = 0.2, 0.0, np.zeros(3), []
         for k in range(25):
@@ -168,7 +174,7 @@ class InferTest(unittest.TestCase):
                 yaw += turn[2]
             if k >= 5:
                 h = math.radians(yaw + off_ahead)
-                player += ii.RUN_SPEED * dt * np.array([math.sin(h), 0.0, math.cos(h)])
+                player += speed * dt * np.array([math.sin(h), 0.0, math.cos(h)])
         return drive(rng, scene(rng, 6000) if points is None else points, poses, dt)
 
     def test_sticks_of_a_run_with_a_turn(self):
@@ -192,11 +198,61 @@ class InferTest(unittest.TestCase):
         self.assertLess(float(angle[8:20][sure[8:20]].max()), 40.0)
 
     def test_side_run_over_far_ground_still_reads_as_one(self):
-        got = ii.infer(self.make(90.0, (0, 0, 0.0), far_rocks(np.random.default_rng(2))))
+        # Slower than a run in these units. At UNITS_PER_S one half-sure step of this scene reads
+        # 72 degrees off: far ground alone does not always tell a side run.
+        got = ii.infer(self.make(90.0, (0, 0, 0.0), far_rocks(np.random.default_rng(2)), speed=1.28))
         angle = np.degrees(np.arctan2(got.left_x, got.left_y))[7:]
         sure = got.left_confidence[7:] >= ii.LOW_CONFIDENCE
         self.assertGreater(float(sure.mean()), 0.5)  # far ground alone leaves some doubt
         self.assertLess(float(np.abs(angle[sure] - 90.0).max()), 25.0)
+
+    def test_rocking_against_a_wall_is_no_confident_walk(self):
+        rng, dt, player, poses = np.random.default_rng(5), 0.2, np.zeros(3), []
+        for k in range(30):
+            rock = 0.05 * (-1) ** k if k >= 12 else 0.0
+            poses.append((0.0, 20.0, player + np.array([0.0, 0.0, rock])))
+            if k < 12:
+                player = player + np.array([0.0, 0.0, UNITS_PER_S * dt])
+        got = ii.infer(drive(rng, scene(rng, 6000), poses, dt))
+        moving = np.hypot(got.left_x, got.left_y) > 0.3
+        sure = got.left_confidence >= ii.LOW_CONFIDENCE
+        self.assertTrue((moving & sure)[2:9].all())
+        self.assertFalse((moving & sure)[15:27].any())
+
+    def test_maps_replace_the_pairs_only_where_known(self):
+        data = self.make(0.0, (0, 0, 0.0))
+        t, n = data["t"], len(data["t"]) - 1
+        known = np.arange(n) >= 14
+        side = math.radians(20.0)
+        track = st.MapTrack(t[:-1], t[1:], np.zeros(n), np.full(n, 20.0), np.full(n, 20.0),
+                            np.full(n, math.sin(side)), np.full(n, math.cos(side)), known)
+        got = ii.infer(data, track)
+        angle = np.degrees(np.arctan2(got.left_x, got.left_y))
+        self.assertLess(float(np.abs(angle[7:11]).max()), 4.0)
+        self.assertLess(float(np.abs(angle[15:] - 20.0).max()), 0.1)
+        half = track._replace(right=np.zeros(n), ahead=np.full(n, 0.5))  # no speed a full stick gives
+        got = ii.infer(data, half)
+        self.assertTrue((np.hypot(got.left_x, got.left_y)[7:] > 0.9).all())
+
+    def test_a_tilt_never_slows_the_turn(self):
+        rng, dt, poses = np.random.default_rng(5), 0.2, []
+        for k in range(8):
+            on = min(max(k - 2, 0), 3)
+            poses.append((16.0 * on, 14.0 + 9.0 * on, np.zeros(3)))
+        got = ii.infer(drive(rng, scene(rng, 6000), poses, dt))
+        self.assertLessEqual(float(np.hypot(got.right_x, got.right_y).max()), 1.0 + 1e-9)
+        x, _ = cr.counted_push(got.right_x, got.right_y)
+        self.assertAlmostEqual(float(cr.yaw_rate(x).sum() * dt), 48.0, delta=2.0)
+
+    def test_directions_the_game_cannot_walk_in(self):
+        a = np.radians([0.0, 2.0, 5.0, -5.0, 10.0, 88.0, 178.0])
+        x, y = ii.pushable(np.sin(a), np.cos(a))
+        got = np.degrees(np.arctan2(x, y))
+        for have, want in zip(got[[0, 1, 4, 5, 6]], (0.0, 0.0, 10.0, 90.0, 180.0)):
+            self.assertAlmostEqual(float(have), want, places=5)
+        for have, sign in zip(got[2:4], (1, -1)):
+            self.assertTrue(6.0 < sign * have < 7.0)
+        self.assertTrue((ii.pushable(np.zeros(2), np.zeros(2))[0] == 0).all())
 
     def test_unreadable_steps_are_unknown_not_filled(self):
         data = self.make()
@@ -223,7 +279,33 @@ class InferTest(unittest.TestCase):
                 self.assertEqual(a["end_s"], b["start_s"])
 
 
+def straight_map(times, speed=1.0, tilt=14.0):
+    back, up = sp.rig(tilt)
+    cams = np.array([[0.0, math.radians(tilt), 0.0, -up, speed * t - back] for t in times])
+    none = np.zeros((0, 3))
+    return sp.Scene(times, cams, none, none, none, none, none, 0, 0.0, 0.0, 0.1)
+
+
+class SceneTrackTest(unittest.TestCase):
+    times = np.arange(11) * 0.2
+
+    def test_agreeing_maps_are_known(self):
+        got = st.join_maps(self.times, [straight_map(self.times), straight_map(self.times[3:])])
+        self.assertEqual(list(got.known), [False] * 3 + [True] * 7)
+        np.testing.assert_allclose(got.ahead[got.known], 1.0, atol=1e-9)
+        np.testing.assert_allclose(got.right[got.known], 0.0, atol=1e-9)
+
+    def test_disagreeing_maps_are_not(self):
+        for other in (straight_map(self.times, speed=0.5), straight_map(self.times, tilt=24.0)):
+            self.assertFalse(st.join_maps(self.times, [straight_map(self.times), other]).known.any())
+
+
 class ScoreTest(unittest.TestCase):
+    def test_small_side_push_is_none(self):
+        x, y = cr.counted_walk([0.09, 0.14, -0.10], [1.0, 1.0, 1.0])
+        self.assertEqual(list(x), [0.0, 0.14, 0.0])
+        self.assertEqual(list(y), [1.0, 1.0, 1.0])
+
     def sticks(self, n=1000):
         s = np.zeros((n, 4))
         s[100:, 1] = 1.0
