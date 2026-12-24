@@ -28,7 +28,7 @@ import scene_track as st
 import score_inputs as si
 
 EVERY_S = 2.0
-LOOK_EVERY = 4  # frames of the other recording
+LOOK_EVERY_S = 1.0  # in the other recording
 LOOK_AROUND_S = 6.0
 # Marks missed in a row after which the whole other recording is searched again: slow.
 SEARCH_AT = (2, 6, 14)
@@ -80,7 +80,7 @@ def places(rec: rc.Recording, other: rc.Recording, path: str) -> List[Place]:
         with open(path, encoding="utf-8") as fh:
             return [Place(*row) for row in json.load(fh)]
     out: List[Place] = []
-    everywhere = range(0, len(other.times), 2 * LOOK_EVERY)
+    marks = [other.nearest(u) for u in np.arange(other.times[0], other.times[-1], LOOK_EVERY_S)]
     missed = SEARCH_AT[0]
     for t in np.arange(rec.times[0], rec.times[-1], EVERY_S):
         f = rec.nearest(t)
@@ -90,9 +90,9 @@ def places(rec: rc.Recording, other: rc.Recording, path: str) -> List[Place]:
         if out:
             reach = LOOK_AROUND_S + (missed if missed < SEARCH_AT[0] else 0) * EVERY_S
             last = other.times[out[-1].other]
-            found = nearest_place(rec, f, other, [i for i in range(0, len(other.times), LOOK_EVERY) if abs(other.times[i] - last) < reach])
+            found = nearest_place(rec, f, other, [i for i in marks if abs(other.times[i] - last) < reach])
         if found is None and missed in SEARCH_AT:
-            found = nearest_place(rec, f, other, everywhere)
+            found = nearest_place(rec, f, other, marks[::2])
         missed = 0 if found is not None else missed + 1
         if found is not None:
             out.append(found)
@@ -125,15 +125,28 @@ def landing(p1: Place, p2: Place, theirs: Tuple[float, float, float], ours: Tupl
     return ahead, right, ours[2] - turn
 
 
+def not_play(rec: rc.Recording) -> np.ndarray:
+    """Times of the frames that show a menu, a battle or a film, where no stick is known to act."""
+    return np.array([t for i, t in enumerate(rec.times) if not rec.is_play(i)])
+
+
 def landings(found: Sequence[Place], rec_times: np.ndarray, other_times: np.ndarray, ours: si.Track, ours0: float,
-             theirs: si.Track, theirs0: float, least_s: float, most_s: float) -> List[Dict]:
-    """Every pair of places `least_s` to `most_s` apart in both recordings."""
+             theirs: si.Track, theirs0: float, least_s: float, most_s: float,
+             breaks: Tuple[np.ndarray, np.ndarray] = (np.zeros(0), np.zeros(0))) -> List[Dict]:
+    """Every pair of places `least_s` to `most_s` apart in both recordings, with none of the
+    `breaks` (not_play of each recording) between them."""
+
+    def broken(times: np.ndarray, a: float, b: float) -> bool:
+        return bool(((times > a) & (times < b)).any())
+
     out = []
     for a, p in enumerate(found):
         for q in found[a + 1 :]:
             t1, t2 = rec_times[p.frame], rec_times[q.frame]
             u1, u2 = other_times[p.other], other_times[q.other]
             if not least_s <= t2 - t1 <= most_s or not least_s / 2 <= u2 - u1 <= 2 * most_s:
+                continue
+            if broken(breaks[0], t1, t2) or broken(breaks[1], u1, u2):
                 continue
             w1, w2 = way(theirs, theirs0, u1, u2), way(ours, ours0, t1, t2)
             if math.isnan(w1[0]) or math.isnan(w2[0]):

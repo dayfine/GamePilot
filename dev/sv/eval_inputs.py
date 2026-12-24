@@ -10,10 +10,16 @@ better by calling more steps unsure.
              recorded sticks. On recordings that have them the check is itself scored: how
              often it speaks up where the sticks are wrong, and where they are right.
 
+    places   where the inferred sticks lead between two places that a recording with known sticks
+             passes too (shared_places.py), over all steps, unsure ones included. The pairs of
+             recordings are listed in input_recordings.json. When the checked recording has
+             sticks as well, its own sticks are led through the same places: their error is that
+             of the check.
+
 Two other checks were tried and dropped, because they hardly ever spoke up where the sticks were
 wrong: one half of the picture's tiles against the other, and the recording read backwards.
 
-    python3 dev/sv/eval_inputs.py --library FOLDER --cache FOLDER --methods pairs maps --against-maps
+    python3 dev/sv/eval_inputs.py --library FOLDER --cache FOLDER --methods pairs maps --against-maps --places
 
 A step is `wrong` when the left stick is off by more than WRONG_WALK, as far as two full
 pushes WRONG_SIDE_DEG apart; running read as standing and the reverse count too.
@@ -40,13 +46,15 @@ import infer_inputs as ii
 import recordings as rc
 import scene_track as st
 import score_inputs as si
+import shared_places as pl
 import video_odometry as vo
 
 KEPT = (1.0, 0.9, 0.75, 0.5)
 WRONG_WALK = 2 * math.sin(math.radians(si.WRONG_SIDE_DEG / 2))
 # Turn, degrees per second, that two readings of the same step may differ by.
 WRONG_TURN = 10.0
-TILE_PX = 40
+# Seconds between two places of a landing.
+APART_S = ((3, 7), (8, 16), (18, 30))
 
 
 class Item(NamedTuple):
@@ -56,6 +64,7 @@ class Item(NamedTuple):
     kind: str  # hand, console or video
     fps: float
     cache: str
+    maps: bool  # whether to make 3D maps of it, which is slow
 
 
 def listed(list_path: str, library: str, cache: str) -> List[Item]:
@@ -64,7 +73,7 @@ def listed(list_path: str, library: str, cache: str) -> List[Item]:
     out = []
     for r in rows:
         kind = next(k for k in ("hand", "console", "video") if k in r)
-        out.append(Item(r["name"], r["group"], os.path.join(library, r[kind]), kind, float(r.get("fps", 0)), cache))
+        out.append(Item(r["name"], r["group"], os.path.join(library, r[kind]), kind, float(r.get("fps", 0)), cache, r.get("maps", True)))
     return out
 
 
@@ -109,10 +118,16 @@ def look(item: Item) -> ii.Seen:
     return ii.Seen(**np.load(path))
 
 
+def methods_for(item: Item, methods: Sequence[str]) -> List[str]:
+    """Those of the methods that this code can run on the recording or that left readings of it."""
+    here = {"pairs", "maps"} if item.maps else {"pairs"}
+    return [m for m in methods if m in here or os.path.exists(place(item, os.path.join("inputs", m), ".npz"))]
+
+
 def read_sticks(item: Item, method: str) -> ii.Inputs:
     path = place(item, os.path.join("inputs", method), ".npz")
     if not os.path.exists(path):
-        track = st.recording_track(recording(item)) if method.endswith("maps") else None
+        track = st.recording_track(recording(item)) if method == "maps" else None
         np.savez(path, **ii.infer(matches(item), track)._asdict())
     return ii.Inputs(**np.load(path))
 
@@ -212,7 +227,7 @@ def sticks_line(name: str, method: str, s: Steps) -> str:
 
 
 def report_sticks(items: Sequence[Item], methods: Sequence[str], pool) -> None:
-    jobs = [(i, m) for i in items if i.kind != "video" for m in methods]
+    jobs = [(i, m) for i in items if i.kind != "video" for m in methods_for(i, methods)]
     found = dict(zip([(i.name, m) for i, m in jobs], pool.imap(sticks_job, jobs, 1)))
     head = " ".join(f"{100 * k:4.0f}%" for k in KEPT)
     print("Against the recorded sticks, over the given share of steps, the most confident first.")
@@ -224,9 +239,14 @@ def report_sticks(items: Sequence[Item], methods: Sequence[str], pool) -> None:
         names = [i.name for i in items if i.group == group and i.kind != "video"]
         for n in names:
             for m in methods:
+                if (n, m) not in found:
+                    continue
                 print(sticks_line(n, m, found[n, m]))
         for m in methods:
-            print(sticks_line(group.upper(), m, joined([found[n, m] for n in names])))
+            if all((n, m) in found for n in names):
+                print(sticks_line(group.upper(), m, joined([found[n, m] for n in names])))
+            else:
+                print(f"{group.upper():>26} {m:>8}  not read for all of them")
 
 
 def report_video(items: Sequence[Item], methods: Sequence[str]) -> None:
@@ -235,7 +255,7 @@ def report_video(items: Sequence[Item], methods: Sequence[str]) -> None:
         print("\nVideo sections, no recorded sticks: what is read, not how well.")
         print(f"{'':>26} {'method':>8} {'steps':>6} {'unsure':>6}  running  off ahead >20 deg  turning")
     for item in videos:
-        for m in methods:
+        for m in methods_for(item, methods):
             q = read_sticks(item, m)
             on = q.gameplay.astype(bool)
             sure = on & (np.minimum(np.nan_to_num(q.left_confidence), q.right_confidence) >= ii.LOW_CONFIDENCE)
@@ -255,6 +275,7 @@ def report_maps(items: Sequence[Item], pool) -> None:
     def share(part: np.ndarray, whole: np.ndarray) -> float:
         return 100 * part.sum() / max(1, whole.sum())
 
+    items = [i for i in items if i.maps]
     for item, f in zip(items, pool.imap(maps_job, items, 1)):
         told = f["told"]
         line = f"{item.name:>26} {f['play'].sum():6d} {share(told, f['play']):6.1f} {share(f['walk'], told):6.1f} {share(f['turn'], told):6.1f}"
@@ -262,6 +283,43 @@ def report_maps(items: Sequence[Item], pool) -> None:
             wrong, right = told & f["walk_wrong"], told & ~f["walk_wrong"]
             line += f"   {share(wrong, told):6.1f} {share(f['walk'] & wrong, wrong):8.0f} {share(f['walk'] & right, right):8.1f}"
         print(line, flush=True)
+
+
+def track_of(item: Item, method: str) -> Tuple[si.Track, float]:
+    """Sticks along a recording and the time of the first; `method` is recorded or an inference."""
+    if method == "recorded":
+        return si.recorded_track(sticks_file(item), np.arange(0, recording(item).times[-1], si.STEP_S)), 0.0
+    inputs = read_sticks(item, method)
+    clock = np.arange(float(inputs.start[0]), float(inputs.end[-1]), si.STEP_S)
+    return si.inferred_track(inputs, clock), float(clock[0])
+
+
+def places_job(job: Tuple[Item, Item, Sequence[str]]) -> List[str]:
+    item, other, methods = job
+    a, b = recording(item), recording(other)
+    found = pl.places(a, b, place(item, "places", f"-{other.name}.json"))
+    breaks = pl.not_play(a), pl.not_play(b)
+    lines = [f"{item.name} by {other.name}: {len(found)} places"]
+    for method in ([] if item.kind == "video" else ["recorded"]) + methods_for(item, methods):
+        for least, most in APART_S:
+            rows = pl.landings(found, a.times, b.times, *track_of(item, method), *track_of(other, "recorded"), least, most, breaks)
+            if not rows:
+                continue
+            off = np.array([(r["ahead"], r["right"], r["turn"], r["length"]) for r in rows])
+            middle, mean = np.median(np.abs(off), axis=0), off.mean(axis=0)
+            lines.append(f"{'':>17} {method:>8} {least:3d}-{most:<2d} s {len(rows):5d} {mean[3]:7.1f}   {middle[0]:6.2f} {middle[1]:6.2f} {middle[2]:6.1f}"
+                         f"   {mean[0]:+6.2f} {mean[1]:+6.2f} {mean[2]:+6.1f}")
+    return lines
+
+
+def report_places(items: Sequence[Item], pairs: Sequence[Sequence[str]], methods: Sequence[str], pool) -> None:
+    by_name = {i.name: i for i in items}
+    jobs = [(by_name[a], by_name[b], methods) for a, b in pairs if a in by_name and b in by_name]
+    print("\nWhere sticks lead between two places another recording passes too, against that one's sticks.")
+    print("Off by, in seconds of running and degrees: middle size, then mean (ahead + is too far).")
+    print(f"{'':>17} {'sticks':>8} {'apart':>8} {'n':>5} {'run':>7}   {'ahead':>6} {'right':>6} {'turn':>6}   {'ahead':>6} {'right':>6} {'turn':>6}")
+    for lines in pool.imap(places_job, jobs, 1):
+        print("\n".join(lines), flush=True)
 
 
 def main() -> int:
@@ -273,6 +331,7 @@ def main() -> int:
     p.add_argument("--methods", nargs="+", default=["pairs"],
                    help="pairs, maps, or the name of a folder of readings in CACHE/inputs")
     p.add_argument("--against-maps", action="store_true", help="also compare pairs with the 3D maps; slow when maps are missing")
+    p.add_argument("--places", action="store_true", help="also check places shared with recordings that have sticks; slow the first time")
     p.add_argument("--workers", type=int, default=2)
     args = p.parse_args()
     items = [i for i in listed(args.list, args.library, args.cache) if not args.only or {i.name, i.group} & set(args.only)]
@@ -281,6 +340,9 @@ def main() -> int:
         report_video(items, args.methods)
         if args.against_maps:
             report_maps(items, pool)
+        if args.places:
+            with open(args.list, encoding="utf-8") as fh:
+                report_places(items, json.load(fh)["places"], args.methods, pool)
     return 0
 
 

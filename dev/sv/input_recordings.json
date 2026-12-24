@@ -1,5 +1,5 @@
 {
-  "note": "Paths are relative to the library folder. Console runs 12, 13, 16 and 17 of the same series are kept unopened and are not listed.",
+  "note": "Paths are relative to the library folder. Console runs 12, 13, 16 and 17 of the same series are kept unopened and are not listed. Where maps is false no 3D maps were made, to save hours of computing.",
   "recordings": [
     {
       "name": "drive4",
@@ -20,22 +20,26 @@
       "name": "station2",
       "group": "reused drives",
       "hand": "padbridge/2026-12-15-area-zero-station-2-drive",
-      "note": "Starts inside the station: for the first 26 s the right stick is moved but the camera does not follow it, which counts as turn error."
+      "note": "Starts inside the station: for the first 26 s the right stick is moved but the camera does not follow it, which counts as turn error.",
+      "maps": false
     },
     {
       "name": "easier",
       "group": "reused drives",
-      "hand": "padbridge/2026-12-14-area-zero-easier-way"
+      "hand": "padbridge/2026-12-14-area-zero-easier-way",
+      "maps": false
     },
     {
       "name": "station1",
       "group": "reused drives",
-      "hand": "padbridge/2026-12-14-area-zero-station1"
+      "hand": "padbridge/2026-12-14-area-zero-station1",
+      "maps": false
     },
     {
       "name": "drive3",
       "group": "reused drives",
-      "hand": "padbridge/2026-12-14-area-zero-drive3"
+      "hand": "padbridge/2026-12-14-area-zero-drive3",
+      "maps": false
     },
     {
       "name": "v5",
@@ -45,7 +49,8 @@
     {
       "name": "v6",
       "group": "used console runs",
-      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-6"
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-6",
+      "maps": false
     },
     {
       "name": "v8",
@@ -55,7 +60,8 @@
     {
       "name": "v9",
       "group": "used console runs",
-      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-9"
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-9",
+      "maps": false
     },
     {
       "name": "v10",
@@ -75,7 +81,8 @@
     {
       "name": "v15",
       "group": "used console runs",
-      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-15"
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-15",
+      "maps": false
     },
     {
       "name": "v4",
@@ -167,5 +174,14 @@
       "video": "video/area-zero-smTTrRm2fbg/frames/s5-cavern-to-station-4",
       "fps": 5
     }
+  ],
+  "places": [
+    ["v8", "v5"],
+    ["drive3", "drive4"],
+    ["s3", "s2s3"],
+    ["s3", "v8"],
+    ["s1", "drive4"],
+    ["s1", "station1"],
+    ["s2", "s1s2"]
   ]
 }

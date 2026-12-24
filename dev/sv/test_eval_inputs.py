@@ -14,6 +14,7 @@ sys.path.insert(0, HERE)
 import eval_inputs as ei
 import infer_inputs as ii
 import scene_track as st
+import score_inputs as si
 import shared_places as pl
 
 
@@ -67,6 +68,21 @@ class LandingTest(unittest.TestCase):
             got = pl.landing(p1, p2, theirs, (right + off[0], ahead + off[1], 90.0 + off[2]))
             self.assertAlmostEqual(math.hypot(got[0], got[1]), want, places=6)
             self.assertAlmostEqual(got[2], 0.0, places=6)
+
+
+class BreakTest(unittest.TestCase):
+    def test_no_landing_across_a_break(self):
+        times = np.arange(0, 8.0, 0.5)
+        track = si.Track(np.tile([0.0, 1.0, 0.0, 0.0], (1000, 1)))
+        found = [pl.Place(i, i, 0.0, 0.0, 0.0, 0.1) for i in (2, 6, 14)]
+
+        def ends(*breaks):
+            return [(r["start"], r["end"]) for r in pl.landings(found, times, times, track, 0.0, track, 0.0, 1, 7, breaks)]
+
+        none = np.zeros(0)
+        self.assertEqual(ends(none, none), [(1.0, 3.0), (1.0, 7.0), (3.0, 7.0)])
+        self.assertEqual(ends(np.array([2.0]), none), [(3.0, 7.0)])
+        self.assertEqual(ends(none, np.array([5.0])), [(1.0, 3.0)])
 
 
 class ListTest(unittest.TestCase):
