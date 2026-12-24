@@ -235,7 +235,8 @@ let message r =
          %04X@%d, not the target. If a plain egg on the shiny pickup showed \
          it, check the TID/SID first: with a wrong one the save may be good, \
          so correct it and run 03 with held_seed and held_advance set to the \
-         target frame in the log. With the right IDs: if the log says there is \
-         no aim from that frame, no pickup of it is shiny, so start the egg \
-         over; otherwise run 03 again, and it aims at that frame."
+         held frame first aimed at (see the first run's log). With the right \
+         IDs: if the log says there is no aim from that frame, no pickup of it \
+         is shiny, so start the egg over; otherwise run 03 again, and it aims \
+         at that frame."
         r.attempts seed advance
