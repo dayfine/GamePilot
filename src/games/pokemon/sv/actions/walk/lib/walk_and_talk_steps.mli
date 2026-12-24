@@ -75,8 +75,8 @@ type game_steps = {
       (** {!Sv_readers.Map_shift.read} on a fresh frame, while a fly moves the
           map's cursor ({!Map_pan}). *)
   read_ride : unit -> Sv_readers.Ride_indicator.t option;
-      (** {!Sv_readers.Ride_indicator.read} on a fresh frame, while a travel
-          change has the main menu open ({!Travel_change}). *)
+      (** {!Sv_readers.Ride_indicator.read} on a fresh frame that shows the main
+          menu too, for a travel change ({!Travel_change}). *)
   read_orthworm : unit -> bool;
       (** {!Sv_readers.Orthworm_in_sight.shown} on a fresh frame, for a walk's
           ["end": "orthworm_in_sight"]. *)

@@ -346,3 +346,16 @@
   gamepilot.wire
   gamepilot.sv_readers
   gamepilot.sv_walk))
+
+(test
+ (name test_ride_row_read)
+ (modules test_ride_row_read)
+ (deps ride_row_frames.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_walk
+  image_probe_fixtures))
