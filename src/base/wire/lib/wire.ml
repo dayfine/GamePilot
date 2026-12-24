@@ -66,6 +66,7 @@ type probe_spec = Probe.probe_spec = {
   find : Blob_find.params option;
   motion_flow : Motion_flow.params option;
   keyframe : Keyframe_match.params option;
+  camera_place : Camera_place.params option;
   scale : float option;
 }
 
@@ -73,6 +74,7 @@ module Line_shares = Line_shares
 module Blob_find = Blob_find
 module Motion_flow = Motion_flow
 module Keyframe_match = Keyframe_match
+module Camera_place = Camera_place
 module Base64 = Base64
 
 let color_stats_probe = Probe.color_stats_probe
@@ -85,6 +87,7 @@ let gray_pixels_probe = Probe.gray_pixels_probe
 let scaled_gray_pixels_probe = Probe.scaled_gray_pixels_probe
 let motion_flow_probe = Probe.motion_flow_probe
 let keyframe_match_probe = Probe.keyframe_match_probe
+let camera_place_probe = Probe.camera_place_probe
 
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 
@@ -98,6 +101,7 @@ type probe_result = Probe_result.probe_result =
   | Gray_pixels of { width : int; height : int; pixels : string }
   | Motion_flow of Motion_flow.t
   | Keyframe_match of Keyframe_match.t
+  | Camera_place of Camera_place.t
   | Other of json
 
 type frame = Probe_result.frame = {

@@ -163,6 +163,23 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
           spec.ransac_px == 6.0 && spec.min_dt_ms == 200.0);
   }
 
+  const SubscribeParams placed = decode_subscribe(
+      decode_request(files.at("82-subscribe.camera_place.request.json"))
+          .params);
+  CHECK(placed.probes.size() == 1);
+  if (placed.probes.size() == 1) {
+    const CameraPlaceSpec& spec = placed.probes[0].camera_place;
+    CHECK(placed.probes[0].kind == kCameraPlaceKind && spec.maps.size() == 2 &&
+          spec.exclude.size() == 1 && spec.exclude[0].y == 0.375 &&
+          spec.focal == 0.65625 && spec.work_width == 640 &&
+          spec.features == 2500 && spec.contrast == 0.008 &&
+          spec.edge == 15.0 && spec.clahe == 3.5 && spec.ratio == 0.85 &&
+          spec.ransac_px == 8.0 &&
+          spec.guide_px == (std::vector<double>{14, 7, 4}) &&
+          spec.guide_distance == 330.0 && spec.inlier_px == 3.0 &&
+          spec.min_dt_ms == 250.0);
+  }
+
   const Request unsubscribe =
       decode_request(files.at("21-unsubscribe.request.json"));
   CHECK(unsubscribe.method == "unsubscribe");
@@ -394,6 +411,31 @@ void check_keepawake_set(const std::map<std::string, pa::JsonValue>& files) {
   }
 }
 
+// core.camera_place@1 (v1.34) refuses no maps, no focal length and settings out
+// of range.
+void check_camera_place_refusals() {
+  const std::string head =
+      R"({"probes":[{"id":"p","kind":"core.camera_place@1",)"
+      R"("box":{"x":0.0,"y":0.0,"w":1.0,"h":1.0},"delivery":"latest",)";
+  const std::string whole = head + R"("focal":0.6,"maps":["a"])";
+  const auto refused = [](const std::string& text) {
+    try {
+      decode_subscribe(parse_message(text).to_object_throw());
+    } catch (const RpcError& error) {
+      return error.code() == kInvalidParams;
+    }
+    return false;
+  };
+  CHECK(!refused(whole + "}]}"));
+  CHECK(refused(head + R"("focal":0.6,"maps":[]}]})"));
+  CHECK(refused(head + R"("maps":["a"]}]})"));
+  for (const char* bad :
+       {R"("guide_px":[])", R"("guide_px":[4.0,-1.0])", R"("guide_px":["4"])",
+        R"("ratio":1.0)", R"("inlier_px":0.0)", R"("min_inliers":25)"}) {
+    CHECK(refused(whole + "," + bad + "}]}"));
+  }
+}
+
 // core.keyframe_match@1 (v1.31) refuses no references, a non-hash
 // reference, a ratio of 1, a fractional work width and an unknown key.
 void check_keyframe_refusals() {
@@ -575,6 +617,20 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
   CHECK(frame_notification(2590, 0, 43300.0,
                            probe_results_json({{"rock_spot", rock_spot}})) ==
         files.at("78-frame.keyframe_match.notification.json"));
+  const CameraPlaceHit seen{.x = -0.0999,
+                            .y = -0.0195,
+                            .z = 1.5338,
+                            .yaw = -31.041,
+                            .tilt = 2.107,
+                            .inliers = 498,
+                            .matched = 468,
+                            .rival = 94,
+                            .roll = -0.279,
+                            .sd = {0.0003, 0.00041, 0.00043, 0.00311, 0.00368}};
+  const ProbeResult place = CameraPlace{1805, 30083.3, {seen, std::nullopt}};
+  CHECK(frame_notification(1812, 0, 30200.0,
+                           probe_results_json({{"place", place}})) ==
+        files.at("83-frame.camera_place.notification.json"));
   CHECK(gap_notification(1002, 1004, 16683.3, 16750.0) ==
         files.at("58-gap.notification.json"));
   CHECK(result_message(pa::JsonValue(std::int64_t{10}),
@@ -917,7 +973,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 81;
+  constexpr std::size_t kGoldenFiles = 83;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);
@@ -931,5 +987,6 @@ int main() {
   }
   check_errors();
   check_keyframe_refusals();
+  check_camera_place_refusals();
   return TEST_RESULT();
 }

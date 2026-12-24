@@ -27,6 +27,7 @@ type probe_result =
   | Gray_pixels of { width : int; height : int; pixels : string }
   | Motion_flow of Motion_flow.t
   | Keyframe_match of Keyframe_match.t
+  | Camera_place of Camera_place.t
   | Other of json
 
 let color_stats_of_json what j =
@@ -93,6 +94,9 @@ let probe_result_of_json j =
   if kind = Probe.keyframe_match_kind then
     let+ hits = Keyframe_match.of_json what j in
     Keyframe_match hits
+  else if kind = Probe.camera_place_kind then
+    let+ place = Camera_place.of_json what j in
+    Camera_place place
   else probe_result_of_kind what j kind
 
 let json_of_color_stats mean stddev =
@@ -131,6 +135,7 @@ let json_of_probe_result = function
         ]
   | Motion_flow mf -> Motion_flow.to_json mf
   | Keyframe_match hits -> Keyframe_match.to_json hits
+  | Camera_place place -> Camera_place.to_json place
   | Other j -> j
 
 let probes_of_json what j =

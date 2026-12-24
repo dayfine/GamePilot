@@ -35,6 +35,8 @@ type probe_result =
           consecutive evaluated frames *)
   | Keyframe_match of Keyframe_match.t
       (** [core.keyframe_match@1]: one fit per reference, in order. *)
+  | Camera_place of Camera_place.t
+      (** [core.camera_place@1]: the camera in each map, in order. *)
   | Other of json  (** a kind this side does not know, kept verbatim *)
 
 val probes_of_json :

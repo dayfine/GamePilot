@@ -4,9 +4,11 @@
 #include <array>
 #include <cmath>
 #include <initializer_list>
+#include <limits>
 #include <optional>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <variant>
 
 #include "base64.h"
@@ -442,51 +444,109 @@ double optional_positive(const pa::JsonObject& probe, const char* key,
   return value;
 }
 
+// 1..8 strings at `key`: the hashes of what the client uploaded.
+std::vector<std::string> require_hashes(const pa::JsonObject& probe,
+                                        const char* key,
+                                        const std::string& probe_id) {
+  constexpr std::size_t kMaxHashes = 8;
+  std::vector<std::string> hashes;
+  for (const pa::JsonValue& item : require_array(probe, key)) {
+    const std::string* hash = item.to_string();
+    if (hash == nullptr) {
+      throw RpcError(kInvalidParams,
+                     std::string(key) + " must be hashes: " + probe_id);
+    }
+    hashes.push_back(*hash);
+  }
+  if (hashes.empty() || hashes.size() > kMaxHashes) {
+    throw RpcError(kInvalidParams,
+                   std::string(key) + " needs 1..8 hashes: " + probe_id);
+  }
+  return hashes;
+}
+
+std::vector<Box> optional_boxes(const pa::JsonObject& probe, const char* key,
+                                const std::string& probe_id) {
+  std::vector<Box> boxes;
+  if (probe.get_value(key) != nullptr) {
+    for (const pa::JsonValue& item : require_array(probe, key)) {
+      boxes.push_back(require_unit_box(item, probe_id));
+    }
+  }
+  return boxes;
+}
+
+// The settings core.keyframe_match@1 and core.camera_place@1 share, each left
+// as it is when absent.
+template <typename Spec>
+void decode_feature_match(const pa::JsonObject& probe,
+                          const std::string& probe_id, Spec& spec) {
+  constexpr double kMinWorkWidth = 64;
+  constexpr double kMaxWorkWidth = 1920;
+  spec.exclude = optional_boxes(probe, "exclude", probe_id);
+  const double width =
+      optional_positive(probe, "work_width", spec.work_width, probe_id);
+  const double features =
+      optional_positive(probe, "features", spec.features, probe_id);
+  if (width < kMinWorkWidth || width > kMaxWorkWidth ||
+      width != std::floor(width) || features != std::floor(features) ||
+      features > std::numeric_limits<int>::max()) {
+    throw RpcError(kInvalidParams,
+                   "work_width must be an integer in 64..1920 and features "
+                   "an integer: " +
+                       probe_id);
+  }
+  spec.work_width = static_cast<int>(width);
+  spec.features = static_cast<int>(features);
+  spec.ratio = optional_positive(probe, "ratio", spec.ratio, probe_id);
+  if (spec.ratio >= 1.0) {
+    throw RpcError(kInvalidParams, "ratio must be in (0, 1): " + probe_id);
+  }
+  spec.ransac_px =
+      optional_positive(probe, "ransac_px", spec.ransac_px, probe_id);
+  spec.min_dt_ms = optional_ms(probe, "min_dt_ms");
+}
+
 void decode_keyframe_match(const pa::JsonObject& probe, ProbeSpec& spec) {
   reject_unknown_keys(probe, spec.id, spec.kind,
                       {"references", "exclude", "work_width", "features",
                        "ratio", "ransac_px", "min_dt_ms"});
-  KeyframeSpec& keyframe = spec.keyframe;
-  for (const pa::JsonValue& item : require_array(probe, "references")) {
-    const std::string* hash = item.to_string();
-    if (hash == nullptr) {
-      throw RpcError(kInvalidParams,
-                     "references must be template hashes: " + spec.id);
-    }
-    keyframe.references.push_back(*hash);
+  spec.keyframe.references = require_hashes(probe, "references", spec.id);
+  decode_feature_match(probe, spec.id, spec.keyframe);
+}
+
+void decode_camera_place(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(
+      probe, spec.id, spec.kind,
+      {"maps", "exclude", "focal", "work_width", "features", "contrast",
+       "edge", "clahe", "ratio", "ransac_px", "guide_px", "guide_distance",
+       "inlier_px", "min_dt_ms"});
+  CameraPlaceSpec& place = spec.camera_place;
+  place.maps = require_hashes(probe, "maps", spec.id);
+  decode_feature_match(probe, spec.id, place);
+  require_number(probe, "focal");
+  for (const auto& [key, setting] :
+       {std::pair{"focal", &place.focal},
+        std::pair{"contrast", &place.contrast}, std::pair{"edge", &place.edge},
+        std::pair{"clahe", &place.clahe},
+        std::pair{"guide_distance", &place.guide_distance},
+        std::pair{"inlier_px", &place.inlier_px}}) {
+    *setting = optional_positive(probe, key, *setting, spec.id);
   }
-  constexpr std::size_t kMaxReferences = 8;
-  if (keyframe.references.empty() ||
-      keyframe.references.size() > kMaxReferences) {
-    throw RpcError(kInvalidParams, "references needs 1..8 hashes: " + spec.id);
+  if (probe.get_value("guide_px") == nullptr) {
+    return;
   }
-  if (probe.get_value("exclude") != nullptr) {
-    for (const pa::JsonValue& item : require_array(probe, "exclude")) {
-      keyframe.exclude.push_back(require_unit_box(item, spec.id));
-    }
+  constexpr std::size_t kMaxRounds = 8;
+  place.guide_px.clear();
+  for (const pa::JsonValue& item : require_array(probe, "guide_px")) {
+    place.guide_px.push_back(item.to_double_default(0));
   }
-  constexpr double kMinWorkWidth = 64;
-  constexpr double kMaxWorkWidth = 1920;
-  const double width =
-      optional_positive(probe, "work_width", keyframe.work_width, spec.id);
-  const double features =
-      optional_positive(probe, "features", keyframe.features, spec.id);
-  if (width < kMinWorkWidth || width > kMaxWorkWidth ||
-      width != std::floor(width) || features != std::floor(features)) {
+  if (place.guide_px.empty() || place.guide_px.size() > kMaxRounds ||
+      !std::all_of(place.guide_px.begin(), place.guide_px.end(),
+                   [](double px) { return std::isfinite(px) && px > 0; })) {
     throw RpcError(kInvalidParams,
-                   "work_width must be an integer in 64..1920 and features "
-                   "an integer: " +
-                       spec.id);
+                   "guide_px needs 1..8 positive numbers: " + spec.id);
   }
-  keyframe.work_width = static_cast<int>(width);
-  keyframe.features = static_cast<int>(features);
-  keyframe.ratio = optional_positive(probe, "ratio", keyframe.ratio, spec.id);
-  if (keyframe.ratio >= 1.0) {
-    throw RpcError(kInvalidParams, "ratio must be in (0, 1): " + spec.id);
-  }
-  keyframe.ransac_px =
-      optional_positive(probe, "ransac_px", keyframe.ransac_px, spec.id);
-  keyframe.min_dt_ms = optional_ms(probe, "min_dt_ms");
 }
 
 ProbeSpec decode_probe(const pa::JsonObject& probe) {
@@ -521,6 +581,8 @@ ProbeSpec decode_probe(const pa::JsonObject& probe) {
     decode_gray_pixels(probe, spec);
   } else if (spec.kind == kKeyframeMatchKind) {
     decode_keyframe_match(probe, spec);
+  } else if (spec.kind == kCameraPlaceKind) {
+    decode_camera_place(probe, spec);
   } else if (spec.kind == kColorStatsKind) {
     reject_unknown_keys(probe, spec.id, spec.kind, {});
   }
@@ -571,6 +633,28 @@ pa::JsonArray triple(const std::array<double, 3>& values) {
 }
 
 }  // namespace
+
+// `null` where no camera fits.
+pa::JsonValue camera_place_json(const std::optional<CameraPlaceHit>& hit) {
+  constexpr double kPlaces = 1e4;
+  constexpr double kDegrees = 1e3;
+  constexpr double kSpreads = 1e5;
+  if (!hit) {
+    return pa::JsonValue();
+  }
+  pa::JsonObject json;
+  json["x"] = round_to(hit->x, kPlaces);
+  json["y"] = round_to(hit->y, kPlaces);
+  json["z"] = round_to(hit->z, kPlaces);
+  json["yaw"] = round_to(hit->yaw, kDegrees);
+  json["tilt"] = round_to(hit->tilt, kDegrees);
+  json["inliers"] = static_cast<std::int64_t>(hit->inliers);
+  json["matched"] = static_cast<std::int64_t>(hit->matched);
+  json["rival"] = static_cast<std::int64_t>(hit->rival);
+  json["roll"] = round_to(hit->roll, kDegrees);
+  json["sd"] = rounded_list({hit->sd.begin(), hit->sd.end()}, kSpreads);
+  return json;
+}
 
 pa::JsonObject probe_result_json(const ProbeResult& result) {
   pa::JsonObject json;
@@ -639,6 +723,15 @@ pa::JsonObject probe_result_json(const ProbeResult& result) {
             entry["scale"] = round_to(hit.scale, kScaleScale);
             entry["rot"] = round_to(hit.rot, kDegreeScale);
             hits.push_back(std::move(entry));
+          }
+          json["hits"] = std::move(hits);
+        } else if constexpr (std::is_same_v<T, CameraPlace>) {
+          json["kind"] = std::string(kCameraPlaceKind);
+          json["seq"] = value.seq;
+          json["t_ms"] = round_to(value.t_ms, 10);  // as the frame's
+          pa::JsonArray hits;
+          for (const std::optional<CameraPlaceHit>& hit : value.hits) {
+            hits.push_back(camera_place_json(hit));
           }
           json["hits"] = std::move(hits);
         } else if constexpr (std::is_same_v<T, TemplateNcc>) {

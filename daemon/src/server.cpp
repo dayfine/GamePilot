@@ -491,8 +491,8 @@ void Server::replace_input() {
   }
 }
 
-// The connection's probes and templates go with it; its queued batches too
-// when it held the lease (only the holder submits).
+// The connection's probes, templates and point maps go with it; its queued
+// batches too when it held the lease (only the holder submits).
 void Server::drop_client(ClientConnection& client, const char* reason) {
   if (run_ && run_->conn == client.number) {
     end_run();
