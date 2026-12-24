@@ -1,6 +1,8 @@
 (** How a walk's ["timed_sticks"] go out, by what the walk says of wild Pokémon:
     blind in one batch, raced against a battle's menu ({!Timed_sticks}), or
-    turned around the Pokémon in view ({!Dodge_sticks}). *)
+    turned around the Pokémon in view and off walls and ledges
+    ({!Dodge_sticks}). The recorded sequence is the fork's
+    (PokemonSV_AutoStory_Segment_30.cpp); the races are GamePilot's own. *)
 
 val play :
   Walk_and_talk_steps.game_steps ->
@@ -12,7 +14,7 @@ val play :
   dodge_pokemon:bool ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
-(** The moves back to back as recorded (the fork's timed sequence under one
-    run_until). [Fight None] sends them blind; any other [wild] watches for a
-    battle and meets it as [wild] says. [dodge_pokemon] turns them only with
-    [Flee_and_go]. With [no_dialog] a dialog fails them, [unexpected_dialog]. *)
+(** The moves back to back: blind with [Fight None], else a battle met as [wild]
+    says. [dodge_pokemon] steers them with [Flee_and_go] alone; a fall is then
+    [leg_fell]. [no_dialog] fails them, [unexpected_dialog], on a dialog: any
+    frame's when steered, else one found after a battle's cut. *)

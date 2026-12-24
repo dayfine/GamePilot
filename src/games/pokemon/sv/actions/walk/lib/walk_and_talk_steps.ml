@@ -62,7 +62,7 @@ type game_steps = {
   wait_until : float -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
-  race_meadow :
+  race_dodging :
     Wire.command list ->
     started:(float -> unit) ->
     stop:(raced_frame -> Dodge_sticks.seen -> bool) ->

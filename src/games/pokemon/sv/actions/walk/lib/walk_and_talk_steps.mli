@@ -32,7 +32,7 @@ type raced_frame = {
   t_ms : float;  (** The frame's daemon time. *)
   battle_slot : int option;  (** {!Sv_readers.Battle_menu.read}. *)
 }
-(** A frame of {!game_steps}' [race_battle] and [race_meadow]. *)
+(** A frame of {!game_steps}' [race_battle] and [race_dodging]. *)
 
 type game_steps = {
   read_screen : unit -> screen;
@@ -120,8 +120,8 @@ type game_steps = {
   race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
       (** [race] with {!Sv_readers.Battle_menu}'s probes held for the batch, so
           [stop] sees each frame's battle menu and time: only timed sticks with
-          a [wild_move] or a [wild] race it ({!Timed_sticks}). *)
-  race_meadow :
+          a [wild_move] or a [wild] that do not dodge ({!Timed_sticks}). *)
+  race_dodging :
     Wire.command list ->
     started:(float -> unit) ->
     stop:(raced_frame -> Dodge_sticks.seen -> bool) ->

@@ -236,7 +236,7 @@ let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
           incr battle_races;
           play cs ~stop:(fun screen ->
               stop { screen; t_ms = !clock; battle_slot = (frame ()).slot }));
-      race_meadow =
+      race_dodging =
         (fun cs ~started ~stop ->
           incr meadow_races;
           started !clock;

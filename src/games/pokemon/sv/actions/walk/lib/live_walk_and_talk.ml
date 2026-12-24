@@ -180,7 +180,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
       race_battle = race_battle_live ~picture;
-      race_meadow = Live_meadow_race.race ~picture ~screen_of;
+      race_dodging = Live_dodge_race.race ~picture ~screen_of;
       race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;

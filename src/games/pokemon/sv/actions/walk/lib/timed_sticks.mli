@@ -1,11 +1,11 @@
 (** A walk's ["timed_sticks"] ({!Sv_rules.Walk_args.Timed_sticks}) whose walk
-    names a [wild_move] or a [wild]: one batch raced against a wild battle's
-    action menu, never the minimap. The battle is met as the walk's [wild] says,
-    the camera turned back to its heading before the cut (the moves are
-    camera-relative), and the moves left sent. A piece with neither goes out
-    blind. The fork (PokemonSV_AutoStory_Segment_30.cpp) stops its sequence when
-    the minimap goes and fails if it never does; resuming after a battle is
-    GamePilot's own. *)
+    names a [wild_move] or a [wild], unless it dodges Pokémon ({!Dodge_sticks}):
+    one batch raced against a wild battle's action menu, never the minimap. The
+    battle is met as the walk's [wild] says, the camera turned back to its
+    heading before the cut (the moves are camera-relative), and the moves left
+    sent. A piece with neither goes out blind. The fork
+    (PokemonSV_AutoStory_Segment_30.cpp) stops its sequence when the minimap
+    goes and fails if it never does; resuming after a battle is ours. *)
 
 type cut = {
   at_ms : float;

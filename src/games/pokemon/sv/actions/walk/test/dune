@@ -337,8 +337,8 @@
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
 
 (test
- (name test_live_meadow_race)
- (modules test_live_meadow_race)
+ (name test_live_dodge_race)
+ (modules test_live_dodge_race)
  (libraries
   ounit2
   matchers

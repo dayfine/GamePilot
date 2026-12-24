@@ -24,7 +24,7 @@ let race_dodge steps cs ~started ~turn : Dodge_sticks.stop option =
       if turn ~t_ms seen then stopped := Some (Dodge_sticks.Turn t_ms));
     Option.is_some !stopped
   in
-  let (_ : bool) = steps.race_meadow cs ~started ~stop in
+  let (_ : bool) = steps.race_dodging cs ~started ~stop in
   !stopped
 
 (* The two re-aims are for a followed landmark and for waypoint key frames; a

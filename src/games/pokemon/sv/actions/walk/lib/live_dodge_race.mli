@@ -1,6 +1,7 @@
-(** {!Walk_and_talk_steps.game_steps}' [race_meadow] on the live effect handler:
-    a batch of sticks raced with the battle menu, the wild Pokémon, their "!"
-    and "?" and the walkable ground read on each frame. GamePilot's own. *)
+(** {!Walk_and_talk_steps.game_steps}' [race_dodging] on the live effect
+    handler: a batch of sticks raced with the battle menu, the wild Pokémon,
+    their "!" and "?" and the walkable ground read on each frame. GamePilot's
+    own. *)
 
 val race :
   picture:Wire.box ->
