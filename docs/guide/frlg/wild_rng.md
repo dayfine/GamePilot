@@ -133,7 +133,9 @@ the checkpoint (`wild_rng_not_shiny`) before the save, and the runner retries fr
 caught Pokémon of the wanted species ends the action without the star too: it stays in the party, to
 breed from, and the log says it is plain. If the battle intro had read as shiny, the log asks for a
 look at its summary instead. A plain catch of another species, or one whose name does not read, is
-still reset. A shiny of any species is kept.
+still reset. A caught shiny of any species is kept. A Safari hunt still does not catch every shiny
+it meets: one that is neither its target nor a Safari species the save still needs is left, as
+without the option.
 
 **On the Switch.** A plan that names no `frame_model` or `seeds` takes the backend's: on the
 Switch, `Frlg_rng.Rng_timings.switch` (two advances a frame, as the C++ counts) and

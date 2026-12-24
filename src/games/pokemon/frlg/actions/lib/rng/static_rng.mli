@@ -150,7 +150,8 @@ val run :
     confirmed on Summary. *)
 
 val failure_code : Wild_rng.end_ -> string option
-(** [None] for {!Wild_rng.Shiny}; a short machine code for every failure end. *)
+(** [None] for an end with the catch kept ({!Wild_rng.Shiny}, [Plain_kept],
+    [Star_in_doubt]); a short machine code for every failure end. *)
 
 val message : outcome -> string
 (** One-line human-readable summary of [outcome]. *)
