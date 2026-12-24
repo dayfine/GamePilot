@@ -21,8 +21,13 @@ type game_steps = {
   log : string -> unit;
 }
 
-val run : ?cap:int -> game_steps -> Grind_plan.t -> unit
-(** Battles until the member reaches the target level, or for one round
-    ({!Grind_plan.t.round}) that ends healed at the heal place. Fails as
-    [not_in_party], [grind_level_unread], [grind_battle_failed],
-    [grind_out_of_battles] or [grind_move_missed]. *)
+val run :
+  ?cap:int ->
+  powers:Frlg_battle.Move_powers.t ->
+  game_steps ->
+  Grind_plan.t ->
+  unit
+(** Battles until the member reaches the target level, or one round
+    ({!Grind_plan.t.round}), with the sweeper's {!Grind_plan.sweeper_moves}.
+    Fails as [not_in_party], [grind_no_sweeper_move], [grind_level_unread],
+    [grind_battle_failed], [grind_out_of_battles] or [grind_move_missed]. *)

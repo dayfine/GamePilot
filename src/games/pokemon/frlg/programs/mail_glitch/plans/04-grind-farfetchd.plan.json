@@ -26,7 +26,6 @@
           "learn_move": "knock-off",
           "learn_slot": 1,
           "sweeper": "blastoise",
-          "sweeper_moves": [1, 2],
           "strategy": "pokemon_tower_5f",
           "max_battles": 60
         },

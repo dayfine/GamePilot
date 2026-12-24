@@ -93,7 +93,7 @@ let mimien =
           (Json_field.as_object ""
              (Yojson.Safe.from_string
                 {|{"species": "mr-mime", "target_level": 33, "learn_move": "recycle",
-                "learn_slot": 1, "sweeper": "blastoise", "sweeper_moves": [1, 2],
+                "learn_slot": 1, "sweeper": "blastoise",
                 "max_battles": 120}|}))))
 
 (* The grinder in slot 1 and the sweeper in 2 already: no swaps. Walks, heals
@@ -107,7 +107,8 @@ let grind levels () =
   let fake_game_steps : Grind.game_steps =
     {
       slot_of = Party_roster.slot_of party;
-      known_moves = (fun ~slot:_ -> [ "barrier" ]);
+      known_moves =
+        (fun ~slot -> if slot = 2 then [ "surf" ] else [ "barrier" ]);
       level = (fun ~slot -> Member_level.read ~log:ignore ~slot);
       swap = (fun a b -> call (Printf.sprintf "swap %d %d" a b));
       go_to = (fun g -> call ("go " ^ g.Pokemon_engine.Pose.map));
@@ -126,7 +127,10 @@ let grind levels () =
   in
   let result =
     S.run screen (fun () ->
-        Menu_input.run (fun () -> Grind.run fake_game_steps mimien))
+        Menu_input.run (fun () ->
+            Grind.run
+              ~powers:(Result.get_ok (Lazy.force Trainer_attackers.move_powers))
+              fake_game_steps mimien))
   in
   Printf.sprintf "%s => %s; ends on %s"
     (String.concat "; " (List.rev !calls))

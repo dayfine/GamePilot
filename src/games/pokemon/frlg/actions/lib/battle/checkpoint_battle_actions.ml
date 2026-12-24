@@ -10,16 +10,22 @@ let grind_game_steps t (plan : Grind_plan.t) =
   Grind_steps.make ~log:t.config.log ~party:t.party ~walk_to:(walk_to t)
     ~find_battle ~battle:(battle t)
 
-let run_grind t ?cap plan () = Grind.run ?cap (grind_game_steps t plan) plan
+let run_grind t ?cap ~powers plan () =
+  Grind.run ?cap ~powers (grind_game_steps t plan) plan
+
+let strategies () =
+  Result.map_error
+    (Failure.cause ~repeats:true "no_grind_strategies")
+    (Grind_plan.load_strategies ())
 
 let run_switch_grind t args =
+  let ( let* ) = Result.bind in
   let cap = t.config.grind_cap in
-  match Grind_plan.load_strategies () with
-  | Error e -> Error (Failure.cause ~repeats:true "no_grind_strategies" e)
-  | Ok strategies ->
-      Result.bind (Grind_plan.decode strategies args) (fun plan ->
-          let plan = Grind_plan.apply_options t.config.program_options plan in
-          Menu_input.run (run_grind t ?cap plan))
+  let* strategies = strategies () in
+  let* plan = Grind_plan.decode strategies args in
+  let* powers = Lazy.force Trainer_attackers.move_powers in
+  let plan = Grind_plan.apply_options t.config.program_options plan in
+  Menu_input.run (run_grind t ?cap ~powers plan)
 
 let grind t event args =
   if Story_grind.handles args then Story_grind.run t event args

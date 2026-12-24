@@ -17,6 +17,26 @@ type poke_type =
   | Dark
   | Steel
 
+let type_of_name = function
+  | "normal" -> Some Normal
+  | "fire" -> Some Fire
+  | "water" -> Some Water
+  | "electric" -> Some Electric
+  | "grass" -> Some Grass
+  | "ice" -> Some Ice
+  | "fighting" -> Some Fighting
+  | "poison" -> Some Poison
+  | "ground" -> Some Ground
+  | "flying" -> Some Flying
+  | "psychic" -> Some Psychic
+  | "bug" -> Some Bug
+  | "rock" -> Some Rock
+  | "ghost" -> Some Ghost
+  | "dragon" -> Some Dragon
+  | "dark" -> Some Dark
+  | "steel" -> Some Steel
+  | _ -> None
+
 let eff atk def =
   match (atk, def) with
   | Normal, (Rock | Steel) -> 0.5

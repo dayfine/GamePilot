@@ -73,10 +73,6 @@ let mail_glitch_options : Run_options.declared list =
   [
     Frlg_autostory_options.game_option;
     sweeper_option;
-    opt Frlg_actions.Grind_plan.sweeper_moves_option
-      (Some_of [ "1"; "2"; "3"; "4" ])
-      "the sweeper's move slots in the grinds, best first (overrides each \
-       plan's, which are Blastoise's)";
     opt "ball" (One_of catch_balls)
       "the ball 02's Spearow catch needs in the bag (overrides the plan's \
        poke-ball)";
