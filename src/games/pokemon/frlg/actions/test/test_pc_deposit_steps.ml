@@ -626,6 +626,13 @@ let box_cases =
          @ chooser 5
          @ [ look Party_panel ~cursor:1 ]))
       "A DOWN DOWN UP A A RIGHT RIGHT RIGHT A B LEFT LEFT LEFT A wait B";
+    case "Box 4's full message seen again, its B lost: B, still on to Box 1"
+      (to_boxes [ 4; 1; 2 ]
+         [ P.by_species "eevee" ]
+         (eevee_to_chooser @ chooser 4
+         @ [ look Box_chooser ~box_full:true; look Box_chooser ~box_full:true ]
+         @ chooser 4))
+      "A DOWN DOWN UP A A RIGHT RIGHT RIGHT A B B LEFT LEFT LEFT A";
     case "Boxes 4, 1 and 2 full: fails, no turn to a box not named"
       (to_boxes [ 4; 1; 2 ]
          [ P.by_species "eevee" ]

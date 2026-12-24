@@ -231,9 +231,10 @@ let mon_menu t (look : look) =
   else (t, Fail "the Pokemon's menu is not on STORE")
 
 (* After "The BOX is full." ([Task_DepositMenu] waits for a key) B brings the
-   question back, on the full box. *)
+   question back, on the full box; seen again, that B was lost. *)
 let box_chooser t (look : look) =
-  if look.box_full then
+  if look.box_full && not t.storing then (t, B)
+  else if look.box_full then
     match Pc_box_choice.full t.box with
     | Ok box -> ({ t with storing = false; box }, B)
     | Error why -> (t, Fail why)
