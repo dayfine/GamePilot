@@ -128,6 +128,8 @@ struct ProbeSpec {
   MotionFlowSpec motion_flow;
   // core.keyframe_match@1 only.
   KeyframeSpec keyframe;
+  // core.camera_place@1 only.
+  CameraPlaceSpec camera_place;
 };
 
 struct SubscribeParams {

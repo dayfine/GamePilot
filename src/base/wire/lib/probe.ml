@@ -40,6 +40,7 @@ type probe_spec = {
   find : Blob_find.params option;
   motion_flow : Motion_flow.params option;
   keyframe : Keyframe_match.params option;
+  camera_place : Camera_place.params option;
   scale : float option;
 }
 
@@ -52,6 +53,7 @@ let find_kind = "core.find@1"
 let gray_pixels_kind = "core.gray_pixels@1"
 let motion_flow_kind = "core.motion_flow@1"
 let keyframe_match_kind = "core.keyframe_match@1"
+let camera_place_kind = "core.camera_place@1"
 
 let bare ~id ~kind ~box ~delivery =
   {
@@ -67,6 +69,7 @@ let bare ~id ~kind ~box ~delivery =
     find = None;
     motion_flow = None;
     keyframe = None;
+    camera_place = None;
     scale = None;
   }
 
@@ -154,13 +157,9 @@ let color_range_of_json what j =
 let color_range_fields { min; max } =
   [ ("min", json_of_channels min); ("max", json_of_channels max) ]
 
-let json_of_color_range = Option.fold ~none:[] ~some:color_range_fields
-
 let ink_range ink =
   let* range = color_range_of_json "probe.ink" ink in
-  match range with
-  | Some range -> Ok range
-  | None -> error "probe.ink: needs min and max"
+  Option.to_result ~none:"probe.ink: needs min and max" range
 
 let ink_of_json j =
   let* ink = field_opt "probe" "ink" j in
@@ -175,21 +174,7 @@ let json_of_ink p =
 
 let test_of_json j =
   let* test = field_opt "probe" "test" j in
-  match test with
-  | Some test -> Line_shares.test_of_json "probe.test" test
-  | None -> Ok []
-
-let find_of_json kind j =
-  if kind = find_kind then
-    let+ params = Blob_find.params_of_json "probe" j in
-    Some params
-  else Ok None
-
-let motion_flow_of_json kind j =
-  if kind = motion_flow_kind then
-    let+ params = Motion_flow.params_of_json "probe" j in
-    Some params
-  else Ok None
+  Option.fold ~none:(Ok []) ~some:(Line_shares.test_of_json "probe.test") test
 
 let keyframe_match_probe ~id ~box ~delivery params =
   {
@@ -197,11 +182,21 @@ let keyframe_match_probe ~id ~box ~delivery params =
     keyframe = Some params;
   }
 
-let keyframe_of_json kind j =
-  if kind = keyframe_match_kind then
-    let+ params = Keyframe_match.params_of_json "probe" j in
-    Some params
+let camera_place_probe ~id ~box ~delivery params =
+  {
+    (bare ~id ~kind:camera_place_kind ~box ~delivery) with
+    camera_place = Some params;
+  }
+
+(* The settings only probes of [settings_kind] have. *)
+let if_kind settings_kind params_of_json kind j =
+  if kind = settings_kind then Result.map Option.some (params_of_json "probe" j)
   else Ok None
+
+let find_of_json = if_kind find_kind Blob_find.params_of_json
+let motion_flow_of_json = if_kind motion_flow_kind Motion_flow.params_of_json
+let keyframe_of_json = if_kind keyframe_match_kind Keyframe_match.params_of_json
+let camera_place_of_json = if_kind camera_place_kind Camera_place.params_of_json
 
 let scale_of_json what kind j =
   if kind = template_ncc_kind || kind = gray_pixels_kind then
@@ -229,6 +224,7 @@ let probe_spec_of_json j =
   let what = "probe" in
   let* kind = string_field what "kind" j in
   let* scale = scale_of_json what kind j in
+  let* camera_place = camera_place_of_json kind j in
   let* keyframe = keyframe_of_json kind j in
   let* motion_flow, find, test, color_range, skip_seams, ink =
     kind_settings what kind j
@@ -252,6 +248,7 @@ let probe_spec_of_json j =
     find;
     motion_flow;
     keyframe;
+    camera_place;
     scale;
   }
 
@@ -272,9 +269,10 @@ let json_of_probe_spec p =
     @ opt "template" (fun t -> `String t) p.template
     @ opt "scale" (fun s -> `Float s) p.scale
     @ json_of_ink p
-    @ json_of_color_range p.color_range
+    @ Option.fold ~none:[] ~some:color_range_fields p.color_range
     @ test @ find @ mf
-    @ Option.fold ~none:[] ~some:Keyframe_match.params_fields p.keyframe)
+    @ Option.fold ~none:[] ~some:Keyframe_match.params_fields p.keyframe
+    @ Option.fold ~none:[] ~some:Camera_place.params_fields p.camera_place)
 
 let upload_template_result_of_json j =
   string_field "probe.upload_template.result" "template" j

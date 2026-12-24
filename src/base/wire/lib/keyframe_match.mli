@@ -48,6 +48,15 @@ val params :
 (** Validated params for these references; [Error] for a value the daemon
     refuses. *)
 
+val unit_box : box -> bool
+(** Whether the box has a size and lies in the picture. *)
+
+val box_of_json : string -> json -> (box, string) result
+(** Decodes a box; [what] names it in an [Error]. *)
+
+val json_of_box : box -> json
+(** Encodes a box as {!box_of_json} reads it. *)
+
 val params_of_json : string -> json -> (params, string) result
 (** Decodes the settings from a probe object; [what] names it in an [Error]. *)
 
