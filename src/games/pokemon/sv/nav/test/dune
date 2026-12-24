@@ -12,3 +12,10 @@
   gamepilot.sv_rules
   gamepilot.sv_nav
   gamepilot.engine_run))
+
+(test
+ (name test_point_map_place)
+ (modules test_point_map_place)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.wire gamepilot.sv_nav))
