@@ -68,8 +68,8 @@ let has_headroom =
 (* Every share but the last as on the error. *)
 let is_scrolling_stairs =
   each
-    (match_shares ~ok_edge:(at_least 0.15) ~long_line:__ ~line_above:__
-       ~beside:(at_least 0.9) ~below:(at_most 0.1))
+    (match_shares ~ok_edge:(at_least 0.15) ~long_line:(at_least 0.08)
+       ~line_above:(at_most 0.02) ~beside:(at_least 0.9) ~below:(at_most 0.1))
 
 let stairs_shares fixtures =
   List.filter_map
