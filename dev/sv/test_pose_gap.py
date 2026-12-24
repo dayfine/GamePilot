@@ -126,6 +126,46 @@ class KnownOffsetTest(unittest.TestCase):
         self.assertAlmostEqual(got.ahead, 1.0, delta=0.12)
 
 
+class ErrorBarTest(unittest.TestCase):
+    def test_far_scenery_alone_is_told_as_uncertain(self):
+        world = World()
+        world.points[:, 2] += 22.0
+        scene = run_past(world, 14.0)
+        got = pg.pose_gap(world.frame(camera(right=0.6, ahead=-0.4)), FakeVideo(scene), 10)
+        if got.ok:
+            off = np.abs([got.ahead - 0.4, got.right + 0.6])
+            self.assertTrue((off < 3 * got.position_sd[:2] + 0.05).all(), (off, got.position_sd))
+
+    def test_player_is_kept_on_the_ground(self):
+        index = pg.PointIndex(run_past(World(), 14.0))
+        self.assertLess(abs(index.off_ground(index.scene.cams[index.scene.ref])), 0.01)
+        above = index.scene.cams[index.scene.ref] + np.array([0, 0, 0, -0.5, 0])
+        self.assertLess(index.off_ground(above), -5.0)
+
+
+class BothWaysTest(unittest.TestCase):
+    """A pair and its reverse, each in its own map."""
+
+    def told(self, ahead, right, turn):
+        return pg.Gap(True, "", ahead, right, 0.0, turn, 0.0, np.full(3, 0.05), 0.2, 0.2, 0.9, 80, None)
+
+    def test_agreeing_maps_are_averaged(self):
+        # Turned 90 deg right, the way back of "1 ahead" is "1 to the left".
+        got = pg.both_ways(self.told(1.0, 0.0, 90.0), self.told(0.0, -1.1, -90.0))
+        self.assertTrue(got.ok, got.reason)
+        self.assertAlmostEqual(got.ahead, 1.05, places=6)
+        self.assertAlmostEqual(got.right, 0.0, places=6)
+        self.assertGreater(got.position_sd[0], 0.05)
+
+    def test_disagreeing_maps_cannot_tell(self):
+        self.assertFalse(pg.both_ways(self.told(1.0, 0.0, 0.0), self.told(-0.2, 0.0, 0.0)).ok)
+
+    def test_one_map_is_less_sure(self):
+        got = pg.both_ways(self.told(1.0, 0.0, 0.0), None)
+        self.assertAlmostEqual(got.position_sd[0], 0.1)
+        self.assertLess(got.confidence, 0.5)
+
+
 class CannotTellTest(unittest.TestCase):
     def test_another_place(self):
         scene = run_past(World(), 14.0)

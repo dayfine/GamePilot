@@ -3,6 +3,8 @@
 
     same   two frames of one recording, against the movement its recorded sticks make
     cross  frames of console runs against the video: do the answers agree with each other?
+           g_: two game frames, against the run's sticks; v_: two video frames, against the
+           video's own movement; b_: the pair the other way round, in the run's own map
     near   the frame of each run nearest to given video frames, and its gap
 
 Recordings are named on the command line: a video's frame folder, hand drives (.tsv) and
@@ -35,6 +37,8 @@ WALK_LAG_S = cr.PICTURE_LAG_S + 0.1
 SPREADS_S = (0.5, 1.0, 1.5, 2.0, 3.0)
 SCENE_S = 3.0  # of frames beyond the far frame of a same-recording pair
 TRACK_STEP = 5  # video frames
+# After this many video frames without an answer, the match is searched for again.
+LOOK_AGAIN = (1, 4, 10)
 AROUND_S = (-1.5, -0.75, 0.0, 0.75, 1.5)
 
 
@@ -71,12 +75,6 @@ def stick_motion(sticks: rc.Sticks, t0: float, t1: float) -> Optional[Tuple[floa
     return float(np.sin(head).sum() * STEP_S), float(np.cos(head).sum() * STEP_S), float(turn[-1])
 
 
-def rotated(right: float, ahead: float, turn_deg: float) -> Tuple[float, float]:
-    """A movement in one camera's axes, in those of a camera turned right by `turn_deg`."""
-    a = math.radians(turn_deg)
-    return right * math.cos(a) - ahead * math.sin(a), right * math.sin(a) + ahead * math.cos(a)
-
-
 def tracked_motion(rec: rc.Recording, start: int, end: int) -> Optional[Tuple[float, ...]]:
     """Movement from frame `start` to frame `end` followed through the frames between them:
     ahead, right, up in the end frame's camera, turn and tilt. Unlike the sticks it also
@@ -90,7 +88,7 @@ def tracked_motion(rec: rc.Recording, start: int, end: int) -> Optional[Tuple[fl
     if min(a, b) < 0 or max(a, b) >= len(scene.cams):
         return None
     move = sp.player_at(scene.cams[b]) - sp.player_at(scene.cams[a])
-    right, ahead = rotated(move[0], move[2], math.degrees(scene.cams[b, 0]))
+    right, ahead = pg.rotated(move[0], move[2], math.degrees(scene.cams[b, 0]))
     turn, tilt = (math.degrees(scene.cams[b, k] - scene.cams[a, k]) for k in (0, 1))
     return ahead, right, -move[1], turn, tilt
 
@@ -122,7 +120,7 @@ def score_same(job: Tuple[Source, List[Tuple[int, int]]]) -> List[Dict]:
         gap = pg.pose_gap(rec.features(other), rec, ref, before, after)
         right, ahead, turn = stick_motion(sticks, min(t_o, t_r), max(t_o, t_r))
         if other < ref:
-            right, ahead = rotated(right, ahead, turn)
+            right, ahead = pg.rotated(right, ahead, turn)
         else:
             right, ahead, turn = -right, -ahead, -turn
         seen = tracked_motion(rec, other, ref) or (math.nan,) * 5
@@ -140,6 +138,21 @@ class Answer(NamedTuple):
     game: int
     aim: float  # game seconds from the frame expected to match the video frame
     gap: pg.Gap
+    back: Optional[pg.Gap]  # from the video frame to the game frame, in the run's own map
+
+
+def search(index: pg.PointIndex, game: rc.Recording, first: float, last: float) -> Optional[float]:
+    """The game time that best matches the scene, looking every half second."""
+    best = None
+    for t in np.arange(max(first, game.times[0]), min(last, game.times[-1]), 0.5):
+        i = game.nearest(t)
+        if game.is_play(i):
+            g = pg.gap_from_fix(index.scene, pg.find_camera(index, game.features(i)))
+            if g.ok and g.inliers > 50:
+                apart = math.hypot(g.ahead, g.right)
+                if best is None or apart < best[0]:
+                    best = apart, float(game.times[i]) + g.ahead
+    return None if best is None else best[1]
 
 
 def follow(job: Tuple[Source, Source, int, int, int]) -> List[Answer]:
@@ -150,37 +163,29 @@ def follow(job: Tuple[Source, Source, int, int, int]) -> List[Answer]:
     game, _ = opened(run)
     ref, _ = opened(video)
     out: List[Answer] = []
-    found = None
-    # Find the start: all game frames half a second apart against the first video frame.
-    start = first
-    while found is None and start < last:
-        scene = ref.scene(start)
-        if scene is not None:
-            index = pg.PointIndex(scene)
-            tried = [(i, pg.gap_from_fix(scene, pg.find_camera(index, game.features(i)))) for i in range(0, len(game.times), 3) if game.is_play(i)]
-            good = [(math.hypot(g.ahead, g.right), i, g) for i, g in tried if g.ok and g.inliers > 50]
-            if good:
-                _, i, g = min(good, key=lambda r: r[0])
-                found = game.times[i] + g.ahead
-        if found is None:
-            start += step
-    clock = found
-    for f in range(start, last, step):
-        if clock is None:
-            break
+    clock, lost = None, 0
+    for f in range(first, last, step):
         scene = ref.scene(f)
-        fresh = []
         index = pg.PointIndex(scene) if scene is not None else None
+        if index is not None and (clock is None or lost in LOOK_AGAIN):
+            window = (0.0, math.inf) if clock is None else (clock - 5.0, clock + 25.0)
+            clock = search(index, game, *window) or clock
+        if clock is None:
+            continue
+        fresh = []
         for aim in AROUND_S:
             i = game.nearest(clock + aim)
             if abs(game.times[i] - clock - aim) > 0.3 or not game.is_play(i):
                 continue
-            gap = pg.cannot_tell("no 3D map from the video around this frame")
+            gap, back = pg.cannot_tell("no 3D map from the video around this frame"), None
             if index is not None:
                 gap = pg.gap_from_fix(scene, pg.find_camera(index, game.features(i)))
-            out.append(Answer(f, i, aim, gap._replace(fix=None)))
+            if gap.ok and aim == 0.0:
+                back = pg.one_way(ref.features(f), game, i)._replace(fix=None)
+            out.append(Answer(f, i, aim, gap._replace(fix=None), back))
             if gap.ok:
                 fresh.append(game.times[i] + gap.ahead)
+        lost = 0 if fresh else lost + 1
         if fresh:
             clock = float(np.median(fresh))
         clock += step / video.fps
@@ -215,7 +220,7 @@ def report_cross(run: str, answers: List[Answer], run_src: Source, video_src: So
     game, sticks = opened(run_src)
     ref, _ = opened(video_src)
     told = [a for a in answers if a.gap.ok]
-    off: Dict[str, List[float]] = {k: [] for k in ("g_ahead", "g_right", "g_turn", "v_ahead", "v_right", "v_up", "v_turn", "v_tilt")}
+    off: Dict[str, List[float]] = {k: [] for k in ("g_ahead", "g_right", "g_turn", "v_ahead", "v_right", "v_up", "v_turn", "v_tilt", "b_ahead", "b_right", "b_up", "b_turn", "b_tilt")}
     by_video: Dict[int, List[Answer]] = {}
     by_game: Dict[int, Dict[int, Answer]] = {}
     for a in told:
@@ -226,7 +231,7 @@ def report_cross(run: str, answers: List[Answer], run_src: Source, video_src: So
             move = stick_motion(sticks, game.times[a.game], game.times[b.game]) if b.game > a.game else None
             if move is None:
                 continue
-            right, ahead = rotated(move[0], move[1], a.gap.turn)
+            right, ahead = pg.rotated(move[0], move[1], a.gap.turn)
             off["g_ahead"].append(a.gap.ahead - b.gap.ahead - ahead)
             off["g_right"].append(a.gap.right - b.gap.right - right)
             off["g_turn"].append(a.gap.turn - b.gap.turn - move[2])
@@ -241,12 +246,21 @@ def report_cross(run: str, answers: List[Answer], run_src: Source, video_src: So
                 b = seen[f2]
                 move = sp.player_at(scene.cams[k]) - sp.player_at(scene.cams[scene.ref])
                 turn = math.degrees(scene.cams[k, 0] - scene.cams[scene.ref, 0])
-                right, ahead = rotated(b.gap.right, b.gap.ahead, -turn)
+                right, ahead = pg.rotated(b.gap.right, b.gap.ahead, -turn)
                 off["v_ahead"].append(ahead - a.gap.ahead - move[2])
                 off["v_right"].append(right - a.gap.right - move[0])
                 off["v_up"].append(b.gap.up - a.gap.up + move[1])
                 off["v_turn"].append(b.gap.turn - a.gap.turn - turn)
                 off["v_tilt"].append(b.gap.tilt - a.gap.tilt - math.degrees(scene.cams[k, 1] - scene.cams[scene.ref, 1]))
+    # The same pair the other way round, in a map with a scale of its own.
+    both = [a for a in told if a.back is not None and a.back.ok]
+    for a in both:
+        right, ahead = pg.rotated(a.back.right, a.back.ahead, a.gap.turn)
+        sums = (ahead + a.gap.ahead, right + a.gap.right, a.back.up + a.gap.up, a.back.turn + a.gap.turn, a.back.tilt + a.gap.tilt)
+        for k, v in zip(("b_ahead", "b_right", "b_up", "b_turn", "b_tilt"), sums):
+            off[k].append(v)
+    checked = [pg.both_ways(a.gap, a.back) for a in answers if a.gap.ok and a.back is not None]
+    print(f"    told by the video's map {len(checked)} times with the game frame at hand: both maps agree {len(both) - sum(not g.ok for g in checked)}, disagree {sum(not g.ok for g in checked)}, one map only {len(checked) - len(both)}")
     frames = {a.video for a in answers}
     print(f"{run[-16:]:>16} video frames {min(frames) + 1}-{max(frames) + 1}: pairs {len(answers)}, told {len(told)} "
           f"({100 * len(told) / len(answers):.0f}%), video frames with an answer {len(by_video)}/{len(frames)}")
@@ -283,7 +297,7 @@ def nearest(job: Tuple[Source, Source, int]) -> Tuple[str, int, int, float, Opti
     for i in range(best - 4, best + 5):
         look(i)
     best = closest()
-    return game.name, f, best, float(game.times[best]), read[best]
+    return game.name, f, best, float(game.times[best]), pg.both_ways(read[best], pg.one_way(ref.features(f), game, best))
 
 
 def main() -> int:
@@ -318,6 +332,8 @@ def main() -> int:
                     total.setdefault(k, []).extend(v)
                 for a in answers:
                     row = {k: v for k, v in a.gap._asdict().items() if k not in ("fix", "position_sd")}
+                    if a.back is not None and a.back.ok:
+                        row.update({f"back_{k}": getattr(a.back, k) for k in ("ahead", "right", "up", "turn", "tilt")})
                     lines.append(dict(run=name, video=a.video + 1, game=a.game, aim=a.aim, sd=float(np.max(a.gap.position_sd)), **row))
             print("all runs")
             for k, v in total.items():

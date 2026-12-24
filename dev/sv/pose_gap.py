@@ -56,6 +56,10 @@ EQUAL_SHARE = 0.9
 # How far the ground may leave the slope the recording ran on: at once, and per run-second.
 GROUND_SD = (0.05, 0.2)
 NEAR_ANGLE_DEG = 4.0
+# With one map the error is about twice what the points say (measured against the second map).
+ONE_MAP_SD = 2.0
+MAX_MAPS_APART = 0.4  # run-seconds
+MAX_MAPS_APART_DEG = 3.0
 
 
 class CameraFix(NamedTuple):
@@ -323,12 +327,47 @@ def gap_from_fix(scene: sp.Scene, fix: Optional[CameraFix]) -> Gap:
     return Gap(True, "", move[2], move[0], -move[1], turn, tilt_apart, sd, turn_sd, tilt_sd, float(confidence), fix.inliers, fix)
 
 
-def pose_gap(game: sp.Features, video: rc.Recording, frame: int, before_s: float = 2.0, after_s: float = 2.0) -> Gap:
-    """Gap from a game frame to frame `frame` (an index) of the video."""
-    scene = video.scene(frame, before_s, after_s)
+def rotated(right: float, ahead: float, turn_deg: float) -> Tuple[float, float]:
+    """A movement in one camera's axes, in those of a camera turned right by `turn_deg`."""
+    a = math.radians(turn_deg)
+    return right * math.cos(a) - ahead * math.sin(a), right * math.sin(a) + ahead * math.cos(a)
+
+
+def both_ways(gap: Gap, back: Optional[Gap]) -> Gap:
+    """The gap, checked against `back`: the same pair the other way round, in a map made from
+    the game's own frames. The two maps share nothing, so their disagreement is a real error."""
+    if not gap.ok:
+        return gap
+    if back is None or not back.ok:
+        return gap._replace(position_sd=ONE_MAP_SD * gap.position_sd, turn_sd=ONE_MAP_SD * gap.turn_sd,
+                            tilt_sd=ONE_MAP_SD * gap.tilt_sd, confidence=0.5 * gap.confidence)
+    right, ahead = rotated(back.right, back.ahead, gap.turn)
+    one = np.array([gap.ahead, gap.right, gap.up, gap.turn, gap.tilt])
+    apart = one + [ahead, right, back.up, back.turn, back.tilt]
+    if np.abs(apart[:3]).max() > MAX_MAPS_APART or np.abs(apart[3:]).max() > MAX_MAPS_APART_DEG:
+        return cannot_tell(f"the two maps disagree by {np.abs(apart[:3]).max():.2f} s, {np.abs(apart[3:]).max():.1f} deg", gap.fix)
+    mean = one - apart / 2
+    return gap._replace(
+        ahead=mean[0], right=mean[1], up=mean[2], turn=mean[3], tilt=mean[4],
+        position_sd=np.hypot(gap.position_sd, apart[:3] / 2),
+        turn_sd=math.hypot(gap.turn_sd, apart[3] / 2), tilt_sd=math.hypot(gap.tilt_sd, apart[4] / 2),
+        confidence=gap.confidence * (1.0 - np.abs(apart[:3]).max() / (2 * MAX_MAPS_APART)),
+    )
+
+
+def one_way(view: sp.Features, mapped: rc.Recording, frame: int, before_s: float = 2.0, after_s: float = 2.0) -> Gap:
+    """Gap from a lone view to frame `frame` (an index) of a recording, in that recording's map."""
+    scene = mapped.scene(frame, before_s, after_s)
     if scene is None:
         return cannot_tell("no 3D map from the video around this frame")
-    return gap_from_fix(scene, find_camera(PointIndex(scene), game))
+    return gap_from_fix(scene, find_camera(PointIndex(scene), view))
+
+
+def pose_gap(game: sp.Features, video: rc.Recording, frame: int, run: Optional[rc.Recording] = None, run_frame: int = 0) -> Gap:
+    """Gap from a game frame to frame `frame` of the video. `run` is the recording the game
+    frame is frame `run_frame` of; with it the answer is checked in a second map."""
+    back = one_way(video.features(frame), run, run_frame) if run is not None else None
+    return both_ways(one_way(game, video, frame), back)
 
 
 def describe(gap: Gap) -> str:
@@ -344,18 +383,26 @@ def describe(gap: Gap) -> str:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--game", required=True, help="game frame (any size, 16:9)")
+    game = p.add_mutually_exclusive_group(required=True)
+    game.add_argument("--game", help="game frame (any size, 16:9)")
+    game.add_argument("--run", help="console run folder: its own frames give a second map to check with")
+    p.add_argument("--run-frame", type=int, default=1, help="frame of --run, counted from 1 in time order")
     p.add_argument("--video-dir", required=True, help="video frames frame_00001.jpg on")
     p.add_argument("--fps", type=float, default=5.0)
     p.add_argument("--video-frame", type=int, required=True, help="frame number in its file name")
     p.add_argument("--cache", required=True, help="folder for features and scenes")
     p.add_argument("--json", action="store_true")
     args = p.parse_args()
-    bgr = cv2.imread(args.game)
-    if bgr is None:
-        p.error(f"cannot read {args.game}")
     video = rc.video(args.video_dir, args.fps, args.cache)
-    gap = pose_gap(sp.frame_features(bgr), video, args.video_frame - 1)
+    if args.run:
+        run = rc.console_run(args.run.rstrip("/"), args.cache)
+        i = args.run_frame - 1
+        gap = pose_gap(run.features(i), video, args.video_frame - 1, run, i)
+    else:
+        bgr = cv2.imread(args.game)
+        if bgr is None:
+            p.error(f"cannot read {args.game}")
+        gap = pose_gap(sp.frame_features(bgr), video, args.video_frame - 1)
     if args.json:
         row = {k: v for k, v in gap._asdict().items() if k != "fix"}
         row["position_sd"] = [float(x) for x in gap.position_sd]
