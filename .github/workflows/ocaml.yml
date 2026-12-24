@@ -34,7 +34,7 @@ jobs:
     # A hung test (as test_console_stop once was on Windows) ends the job
     # instead of holding a runner for hours. A warm Windows job takes about
     # 10 min (4 to build, the tests the rest); a cold one, with no opam cache to
-    # restore, 45 min or more, so 70 lets it finish on a slow runner.
+    # restore, 30 to 45 min and sometimes more, so 70 leaves room.
     timeout-minutes: 70
     # dune 3.25 writes nothing to its cache folder without DUNE_CACHE. The
     # folder sits in the runner's temp folder, on the checkout's drive: dune
@@ -45,6 +45,10 @@ jobs:
       CACHE_KEY_PREFIX: ${{ matrix.os }}-ocaml5.2
     steps:
       - uses: actions/checkout@v4
+        # The repo is public: later fetches need no token, and packages' build
+        # scripts must not find this one, which can delete caches.
+        with:
+          persist-credentials: false
       - name: Fetch the PokemonSimulation submodule (maps read by tests)
         shell: bash
         run: git submodule update --init --depth 1 third_party/PokemonSimulation
