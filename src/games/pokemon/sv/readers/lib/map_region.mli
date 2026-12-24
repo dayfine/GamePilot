@@ -1,18 +1,8 @@
 (** Reader: which region's map the map app shows, right after R switches it
-    (1080p). The switch puts the cursor on the region's anchor at the screen's
-    centre, so two patches beside it, up and to either side (x 660 to 720 and
-    1140 to 1200, y 410 to 450: clear of the cursor's red, yellow and cyan ring
-    and of the place's name under it), show the anchor's ground:
-    - Paldea's Great Crater, grey diagonal hatching: every channel's mean 70 to
-      150, the means within 45 of each other, stddevs summing to 45 at most;
-    - Kitakami's Crystal Pool, pale cyan and white on pale tan: every channel's
-      mean 140 up;
-    - Blueberry's Terarium map, teal: red's mean 120 at most and blue's 50 over
-      it.
-
-    A region reads when both patches show it. With colours shifted as another
-    capture card might show them, each read keeps 13 or more of headroom on
-    every limit; Kitakami's map away from its anchor reads as none.
+    (1080p), by the ground at the region's anchor. A region reads only while the
+    map app shows ({!Map_screen}): the ground's colours alone are also those of
+    menus, grass, rock and snow. Kitakami's map away from its anchor reads as
+    none.
 
     Not in the fork, whose fly (PokemonSV_WorldNavigation.cpp) stays on one map.
 *)
@@ -24,7 +14,8 @@ type t =
   | Blueberry  (** The teal Terarium: Blueberry's map. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
-(** The two patches' colours. *)
+(** The two patches' colours; {!read} also needs {!Map_screen.probes}. *)
 
 val read : Effects.measurements -> t option
-(** The region both patches show; [None] when they disagree or show none. *)
+(** The region both patches show; [None] when they disagree or show none, or no
+    map app shows. *)

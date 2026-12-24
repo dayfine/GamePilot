@@ -137,19 +137,6 @@ let defect reader cause wrong : defect = { reader; cause; wrong }
 (* Not fixed here: each is its reader's own follow-up. *)
 let known_defects =
   [
-    defect "Map_region"
-      "reads a region off the map app: the Options list, grass, rock, snow"
-      [
-        ("alert-mark-shade", 3);
-        ("main_menu", 2);
-        ("map-tutorial", 1);
-        ("new-game", 3);
-        ("options", 32);
-        ("overworld", 9);
-        ("remember-moves", 4);
-        ("starter", 1);
-        ("summary", 1);
-      ];
     defect "Orthworm_in_sight"
       "steel-grey that is no Orthworm: a wall, a look's portrait, the alert's \
        burst"
