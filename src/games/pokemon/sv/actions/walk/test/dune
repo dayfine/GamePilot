@@ -346,3 +346,14 @@
   gamepilot.wire
   gamepilot.sv_readers
   gamepilot.sv_walk))
+
+(executable
+ (name reader_rows)
+ (modules reader_rows)
+ (libraries
+  yojson
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.sv_readers
+  gamepilot.sv_walk
+  image_probe_fixtures))
