@@ -14,7 +14,7 @@ let default_lead_speed = 95
 let hud_status = function
   | Some Battle_hud.Asleep -> Turn_policy.Asleep
   | Some Paralyzed -> Paralyzed
-  | Some Other_status -> Poisoned
+  | Some Other_status -> Poisoned_or_burned
   | Some Healthy | None -> Healthy
 
 let index_of_foe ~from foes name =

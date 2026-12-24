@@ -1,4 +1,11 @@
-type status = Healthy | Asleep | Paralyzed | Poisoned | Burned | Frozen
+type status =
+  | Healthy
+  | Asleep
+  | Paralyzed
+  | Poisoned
+  | Burned
+  | Poisoned_or_burned
+  | Frozen
 
 type foe_threat = {
   speed : int;
@@ -124,8 +131,10 @@ let foe_of policy view = List.nth_opt policy.foes view.foe_index
 
 let danger_of policy view =
   let residual =
-    if view.status = Poisoned then Float.floor (view.max_hp /. poison_divisor)
-    else 0.0
+    match view.status with
+    | Poisoned | Poisoned_or_burned ->
+        Float.floor (view.max_hp /. poison_divisor)
+    | Healthy | Asleep | Paralyzed | Burned | Frozen -> 0.0
   in
   match foe_of policy view with
   | None -> { mean = residual; normal_max = residual }
@@ -175,7 +184,7 @@ let accuracy_goal policy state =
   Int.min max_stage (policy.goals.accuracy + Int.max 0 state.foe_evasion)
 
 let cure_of = function
-  | Healthy -> None
+  | Healthy | Poisoned_or_burned -> None
   | Asleep -> Some "awakening"
   | Paralyzed -> Some "parlyz-heal"
   | Poisoned -> Some "antidote"
@@ -187,6 +196,7 @@ let status_name = function
   | Asleep -> "asleep"
   | Paralyzed -> "paralyzed"
   | Poisoned -> "poisoned"
+  | Poisoned_or_burned -> "poisoned or burned"
   | Burned -> "burned"
   | Frozen -> "frozen"
 
