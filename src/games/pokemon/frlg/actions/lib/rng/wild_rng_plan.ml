@@ -32,6 +32,7 @@ type t = {
   catch_mode : catch_mode;
   visual_shiny_check : bool;
   cal_ball_row : int;
+  keep_plain : bool;
 }
 
 type trainer_ids = Trainer_ids.t = { tid : int option; sid : int option }
@@ -102,11 +103,8 @@ let opt_int ~where ~default ~low ~high name args =
       if n >= low && n <= high then Ok n
       else J.error "%s%s is %d, not %d..%d" where name n low high
 
-let visual_shiny_check ~where ~frame_model args =
-  match J.find "visual_shiny_check" args with
-  | None -> Ok (frame_model = "switch")
-  | Some (`Bool b) -> Ok b
-  | Some _ -> J.error "%svisual_shiny_check is not a boolean" where
+let visual_shiny_check ~where ~frame_model =
+  J.bool_or ~where ~default:(frame_model = "switch") "visual_shiny_check"
 
 let advances ~where args =
   let* advances = J.list_opt ~where "advances" args in
@@ -189,12 +187,17 @@ let read_first ~options ~fallback ~default_frame_model ~where args =
   let+ mode = catch_mode ~where ~options c args in
   (advance_range, (tid, sid), c, model, mode)
 
+let safari_mode ~none =
+  Option.fold ~none ~some:(fun (policy, config) ->
+      Catch_policy { policy; config })
+
 (* Fields are read last first: of two bad fields, the later one is reported. *)
 let read ~options ~fallback ~default_frame_model ~where args =
   let* advance_range, ids, capture, frame_model, catch_mode =
     read_first ~options ~fallback ~default_frame_model ~where args
   in
   let opt = opt_int ~where ~default:0 in
+  let* keep_plain = J.bool_or ~where ~default:false "keep_plain" args in
   let* cal_ball_row = resolved_cal_ball_row ~where ~options args in
   let* visual_shiny_check = visual_shiny_check ~where ~frame_model args in
   let* ingame_offset =
@@ -213,11 +216,7 @@ let read ~options ~fallback ~default_frame_model ~where args =
   let+ safari =
     Wild_encounter_method.safari_catch ~where ~species capture encounter_method
   in
-  let catch_mode =
-    Option.fold ~none:catch_mode
-      ~some:(fun (policy, config) -> Catch_policy { policy; config })
-      safari
-  in
+  let catch_mode = safari_mode ~none:catch_mode safari in
   {
     encounter_method;
     version;
@@ -238,6 +237,7 @@ let read ~options ~fallback ~default_frame_model ~where args =
     catch_mode;
     visual_shiny_check;
     cal_ball_row;
+    keep_plain;
   }
 
 let apply_timing_delta ~boot_delta_ms ~ingame_delta t =

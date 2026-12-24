@@ -76,7 +76,7 @@ Give each as `--options KEY=VALUE`:
 | `snorlax_rng` | true \| false | default `false` | true: 11.01b catches Route 16's Snorlax shiny by Static RNG on the console's TID/SID, with Great Balls 11.01a buys; false: it runs from it. Switch only |
 | `target_advances` | 2275 to 99999 | default `3001` | the advance the trainer IDs are drawn at; odd. Arbitrary unless you aim for a given TID/SID pair |
 | `candidates` | 1 to 11 | default `5` | how many SIDs to list around the target |
-| `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back (default 0: none) |
+| `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back, except for a catch kept by keep_plain (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 <!-- /generated -->
@@ -206,7 +206,7 @@ sh run/run_checkpoints_on_switch.sh frlg.autostory --from 01.01-new-game --to 20
 | 20.05-league-lance | The League: Lance |
 | 20.06-league-champion-hof | The League: the Champion, then the Hall of Fame |
 
-<!-- plans: 5ef1e3b31002 -->
+<!-- plans: c67f4a3a899e -->
 <!-- /generated -->
 
 ## When it stops

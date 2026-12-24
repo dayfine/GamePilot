@@ -8,11 +8,9 @@ open Frlg_overworld
 open Frlg_overworld_fixtures
 module S = Scripted_screen
 
-(* A bump into a wall, 32 frames; a turn pressed in it steps a tile. *)
-let bump_ms = 536
-
-(* Seen on a Switch: turns 496 and 540 ms after the tap into the wall stepped,
-   as presses reach the game some frames late. *)
+(* A turn pressed during a bump into a wall steps a tile. The bump lasts 32
+   frames, 536 ms, and presses reach the game some frames late: seen on a
+   Switch, turns 496 and 540 ms after the tap into the wall stepped. *)
 let clear_ms = 600
 
 let start : Pokemon_engine.Pose.observed =
@@ -74,13 +72,7 @@ let turns_wait_out_the_bump _ =
          ])
   in
   assert_that (List.length gaps) (equal_to ~printer:string_of_int 3);
-  List.iter
-    (fun gap ->
-      assert_bool
-        (Printf.sprintf "a turn %d ms after a tap, in reach of its %d ms bump"
-           gap bump_ms)
-        (gap >= clear_ms))
-    gaps
+  assert_that gaps (each (ge (module Int_ord) clear_ms))
 
 let () =
   run_test_tt_main

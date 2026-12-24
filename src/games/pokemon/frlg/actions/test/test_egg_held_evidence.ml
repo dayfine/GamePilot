@@ -108,6 +108,14 @@ let ruled_out_tests =
     plain_hit "as many eggs for the frame as for the aim still name it"
       [ [ 595 ]; [ 602 ]; [ 595; 602 ] ]
       (Some 595);
+    ( "after a tie the next egg decides" >:: fun _ ->
+      match E.plain_hit (add (E.start ~held) [ [ 595; 599; 602 ] ]) with
+      | Aim_ruled_out t ->
+          assert_that (E.saved_elsewhere t) is_none;
+          assert_that
+            (E.saved_elsewhere (add t [ [ 599; 610 ] ]))
+            (is_some_and (equal_to { held with advance = 599 }))
+      | Unproven | Only_aim_fits -> assert_failure "the aim is not ruled out" );
   ]
 
 (* The verdict on one egg that fits another frame and, on the aim, pickups with

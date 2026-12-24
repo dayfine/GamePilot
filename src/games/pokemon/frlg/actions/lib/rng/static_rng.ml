@@ -158,9 +158,8 @@ let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
     (Static_encounter_presses.blind_presses ~trigger timings);
   find_battle ()
 
-let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba)
-    ?(on_miss = fun ~party:_ -> ()) ~timings (plan : plan) : Wild_rng.game_steps
-    =
+let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?on_miss ~timings
+    (plan : plan) : Wild_rng.game_steps =
   let show_counters = Watch_report.counters in
   let find_encounter =
     find_encounter ~log ~reset_mode ~trigger:plan.trigger timings
@@ -168,10 +167,11 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba)
   {
     catch = Wild_rng_steps.legacy_catch ~log ~show_counters ~find_encounter;
     policy_catch =
-      Wild_rng_steps.policy_catch_for ~log ~reset_mode ~find_encounter ~on_miss
+      Wild_rng_steps.policy_catch_for ~log ~reset_mode ~find_encounter ?on_miss
         ~catch_mode:plan.catch_mode ~visual_shiny_check:plan.visual_shiny_check
         plan.capture;
-    shiny_at = Wild_rng_steps.shiny_at ~log ~species:plan.species;
+    summary_at = Wild_rng_steps.star_at ~log ~species:plan.species;
+    keep_plain = false;
     log;
     show_counters;
   }
@@ -241,6 +241,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       catch_mode = plan.catch_mode;
       visual_shiny_check = plan.visual_shiny_check;
       keeps_shiny = Fun.const true;
+      keep_plain = false;
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
       calibration_catch;
@@ -268,7 +269,7 @@ let run game_steps ~attempts (plan : Capture_plan.t) ~party =
     loop 1
 
 let failure_code = function
-  | Wild_rng.Shiny -> None
+  | Wild_rng.Shiny | Plain_kept | Star_in_doubt -> None
   | Not_shiny -> Some "static_rng_not_shiny"
   | Not_shiny_intro -> Some "static_rng_not_shiny_intro"
   | Shiny_not_kept _ -> Some "static_rng_shiny_not_kept"
@@ -279,18 +280,16 @@ let failure_code = function
   | Shiny_lost _ -> Some "static_rng_shiny_lost"
 
 let message r =
+  let after = Printf.sprintf "after %d attempt(s)" r.attempts in
   match r.end_ with
   | Wild_rng.Shiny ->
       Printf.sprintf "Static RNG: the catch is shiny (attempt %d)." r.attempts
-  | Not_shiny ->
-      Printf.sprintf "Static RNG: the catch is not shiny after %d attempt(s)."
-        r.attempts
+  | Plain_kept -> "Static RNG: the catch is PLAIN, not shiny, and kept."
+  | Star_in_doubt -> "Static RNG: kept: a shiny intro, no star on its summary."
+  | Not_shiny -> "Static RNG: the catch is not shiny " ^ after ^ "."
   | Shiny_not_kept foe -> "Static RNG: a possible shiny " ^ foe ^ " was left."
   | Not_shiny_intro ->
-      Printf.sprintf
-        "Static RNG: battle intro was not shiny after %d attempt(s); skipped \
-         catch."
-        r.attempts
+      "Static RNG: battle intro was not shiny " ^ after ^ "; skipped catch."
   | Catch_paused reason -> "Static RNG: catch paused for user: " ^ reason ^ "."
   | Capture_ended e ->
       "Static RNG: the capture ended " ^ Capture.end_name e ^ "."

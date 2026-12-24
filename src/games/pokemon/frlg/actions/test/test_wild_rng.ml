@@ -246,10 +246,11 @@ let decide ~capture_end ~shiny ~party () =
           steps := Printf.sprintf "catch (party %d)" party :: !steps;
           capture_result capture_end);
       policy_catch = None;
-      shiny_at =
+      keep_plain = false;
+      summary_at =
         (fun slot ->
           steps := Printf.sprintf "summary %d" slot :: !steps;
-          if shiny then Some "ekans" else None);
+          if shiny then Star "ekans" else No_star None);
       log = ignore;
       show_counters = ignore;
     }
@@ -285,7 +286,10 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
           add "find";
           found);
       detect_shiny;
-      on_miss = (fun ~party -> add (Printf.sprintf "on_miss(party=%d)" party));
+      on_miss =
+        (fun ~party ->
+          add (Printf.sprintf "on_miss(party=%d)" party);
+          None);
       leave_shiny = Fun.const None;
       catch_battle =
         (fun () ->
@@ -302,10 +306,11 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
     {
       catch = (fun _ ~party:_ -> failwith "legacy catch should not run");
       policy_catch = Some pc;
-      shiny_at =
+      keep_plain = false;
+      summary_at =
         (fun slot ->
           add (Printf.sprintf "summary %d" slot);
-          if shiny then Some "ekans" else None);
+          if shiny then Star "ekans" else No_star None);
       log = ignore;
       show_counters = ignore;
     }
@@ -328,6 +333,27 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
 
 let caught_summary : Pokemon_catch.Catch_runner.summary =
   { turns = 4; balls_thrown = 2; switches = 1; heals = 0 }
+
+let keep_plain_of json () =
+  match Wild_rng_plan.decode (obj json) with
+  | Ok t -> string_of_bool t.keep_plain
+  | Error c -> Pokemon_engine.Failure.cause_to_string c
+
+let ekans_with arg =
+  Printf.sprintf
+    {|{"species": "ekans", "location": "route_10", "tid": 12345, "sid": 54321%s}|}
+    arg
+
+let keep_plain_decoding =
+  [
+    case "keep_plain is off by default" (keep_plain_of (ekans_with "")) "false";
+    case "keep_plain on"
+      (keep_plain_of (ekans_with {|, "keep_plain": true|}))
+      "true";
+    case "keep_plain takes a boolean only"
+      (keep_plain_of (ekans_with {|, "keep_plain": "yes"|}))
+      "bad_args: wild_rng: keep_plain is not true or false.";
+  ]
 
 let policy_decoding =
   let decode_mode json () =
@@ -580,7 +606,7 @@ let policy_decisions =
                 add (Printf.sprintf "find#%d" !attempt);
                 true);
             detect_shiny = None;
-            on_miss = (fun ~party:_ -> ());
+            on_miss = (fun ~party:_ -> None);
             leave_shiny = Fun.const None;
             catch_battle =
               (fun () ->
@@ -594,11 +620,12 @@ let policy_decisions =
           {
             catch = (fun _ ~party:_ -> failwith "unused");
             policy_catch = Some pc;
-            shiny_at =
+            keep_plain = false;
+            summary_at =
               (fun _ ->
                 let ok = !attempt = 2 in
                 add (Printf.sprintf "summary#%d=%b" !attempt ok);
-                if ok then Some "ekans" else None);
+                if ok then Star "ekans" else No_star None);
             log = ignore;
             show_counters = ignore;
           }
@@ -637,7 +664,8 @@ let policy_decisions =
                   reading_of v);
             on_miss =
               (fun ~party ->
-                add (Printf.sprintf "fast_cal#%d(party=%d)" !attempt party));
+                add (Printf.sprintf "fast_cal#%d(party=%d)" !attempt party);
+                None);
             leave_shiny = Fun.const None;
             catch_battle =
               (fun () ->
@@ -651,10 +679,11 @@ let policy_decisions =
           {
             catch = (fun _ ~party:_ -> failwith "unused");
             policy_catch = Some pc;
-            shiny_at =
+            keep_plain = false;
+            summary_at =
               (fun slot ->
                 add (Printf.sprintf "summary#%d(slot=%d)" !attempt slot);
-                Some "ekans");
+                Star "ekans");
             log = ignore;
             show_counters = ignore;
           }
@@ -1143,7 +1172,7 @@ let wild_counters_policy ?(found = Fun.const true) ?intro_verdict ?foe_left
           incr walks;
           found !walks);
       detect_shiny = Option.map (fun v () -> reading_of v) intro_verdict;
-      on_miss = (fun ~party:_ -> ());
+      on_miss = (fun ~party:_ -> None);
       leave_shiny = Fun.const foe_left;
       catch_battle = (fun () -> catch_outcome);
       finish_catch = (fun _ -> true);
@@ -1154,7 +1183,8 @@ let wild_counters_policy ?(found = Fun.const true) ?intro_verdict ?foe_left
     {
       catch = (fun _ ~party:_ -> failwith "legacy catch should not run");
       policy_catch = Some pc;
-      shiny_at = (fun _ -> if shiny then Some "ekans" else None);
+      keep_plain = false;
+      summary_at = (fun _ -> if shiny then Star "ekans" else No_star None);
       log = ignore;
       show_counters = (fun items -> emitted := items :: !emitted);
     }
@@ -1175,7 +1205,8 @@ let wild_counters_legacy ~encounters ~capture_end ~shiny ~attempts ~party () =
       catch =
         (fun _ ~party:_ -> { (capture_result capture_end) with encounters });
       policy_catch = None;
-      shiny_at = (fun _ -> if shiny then Some "ekans" else None);
+      keep_plain = false;
+      summary_at = (fun _ -> if shiny then Star "ekans" else No_star None);
       log = ignore;
       show_counters = (fun items -> emitted := items :: !emitted);
     }
@@ -1522,14 +1553,14 @@ let version_slots_cases =
       "bad_args: wild_rng: version is emerald, not firered or leafgreen";
   ]
 
-(* A policy catch whose summary shows [summary] ([None]: no star), on the
+(* A policy catch whose summary shows [summary], on the
    ekans plan; the run's result. *)
 let caught_with summary =
   let pc : Wild_rng.policy_catch_steps =
     {
       find_encounter = (fun () -> true);
       detect_shiny = None;
-      on_miss = (fun ~party:_ -> ());
+      on_miss = (fun ~party:_ -> None);
       leave_shiny = Fun.const None;
       catch_battle = (fun () -> Caught caught_summary);
       finish_catch = (fun _ -> true);
@@ -1540,7 +1571,8 @@ let caught_with summary =
     {
       catch = (fun _ ~party:_ -> failwith "legacy catch should not run");
       policy_catch = Some pc;
-      shiny_at = (fun _ -> summary);
+      keep_plain = false;
+      summary_at = (fun _ -> summary);
       log = ignore;
       show_counters = ignore;
     }
@@ -1568,20 +1600,22 @@ let party_after summary () =
 let caught_instead_cases =
   [
     case "a shiny meowth for the ekans plan: caught instead"
-      (caught_instead (Some "meowth"))
+      (caught_instead (Star "meowth"))
       "meowth";
     case "a shiny meowth for the ekans plan: the party has the meowth"
-      (party_after (Some "meowth"))
+      (party_after (Star "meowth"))
       "meowth";
     case "a shiny ekans: nothing caught instead"
-      (caught_instead (Some "ekans"))
+      (caught_instead (Star "ekans"))
       "none";
-    case "no star: nothing caught instead" (caught_instead None) "none";
+    case "no star: nothing caught instead"
+      (caught_instead (No_star None))
+      "none";
   ]
 
 let () =
   Table_test.run "wild_rng"
-    (decoding @ policy_decoding @ medicine_decoding @ method_decoding
-   @ version_slots_cases @ presses @ decisions @ policy_decisions
-   @ watch_counters_cases @ calibration_catch_cases @ shiny_frame_cases
-   @ caught_instead_cases)
+    (decoding @ keep_plain_decoding @ policy_decoding @ medicine_decoding
+   @ method_decoding @ version_slots_cases @ presses @ decisions
+   @ policy_decisions @ watch_counters_cases @ calibration_catch_cases
+   @ shiny_frame_cases @ caught_instead_cases)

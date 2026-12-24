@@ -151,7 +151,7 @@ let off_save state =
 let not_held_line t =
   Printf.sprintf
     "Egg RNG pickup: a plain egg on the shiny pickup, so the save does not \
-     hold held %04X@%d."
+     hold held %04X@%d (if the TID/SID are right)."
     t.held_seed t.held_advance
 
 (* The egg recorded a hit on a shiny pickup, yet it is plain: as the fork, the

@@ -144,7 +144,7 @@ from the aim itself is a miss when the aim is not shiny, and the run tries again
 
 A target with no hit of its own starts from the timing offsets the last target at the same
 compatibility learned, on each side. Only its hits are its own, so `02` still hatches a test egg to
-confirm the new held frame. `aim=pair` has not run on a console yet; the default is `single`.
+confirm the new held frame. The default is `single`.
 
 After a shiny, `03` saves at once wherever it hatched (so a later failure keeps it), then flies to
 Four Island's Center door, where the pass saves and `04-egg-deposit` starts.
@@ -249,7 +249,12 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 - The hatched eggs show that the save holds another held frame in one of two ways: three more eggs
   fit that one frame than the target, or one plain egg can only be the target's shiny pickup and
   also fits another frame that the other eggs do not contradict. The run then aims at the frame
-  found. It stops with `egg_rng_held_missed` in two cases, and the log says which:
+  found.
+- If a plain egg showed it, check the TID and SID first: with a wrong one the shiny expected hatches
+  plain, so a good save looks wrong. Then keep the save, correct the ID, and run the pickup step with
+  `held_seed` and `held_advance` set to the frame first aimed at ("aiming at 02's saved held frame" in
+  the first run's log). Without them it aims at the frame found.
+- With the right IDs, the run stops with `egg_rng_held_missed` in two cases, and the log says which:
   - No attempts are left. Keep the save and run the pickup step again: it aims at the frame found.
   - No shiny pickup exists on that frame. Start the egg over with a new held save.
 - A held frame given with `held_seed` and `held_advance` is never corrected this way.
@@ -260,5 +265,5 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 - The target search asks only for a shiny PID: a Tyrogue meant for Hitmonlee or Hitmontop (its
   Attack against its Defense at Lv 20) needs a stat condition the search does not have yet.
 - Each pickup attempt hatches its egg, which takes minutes on the bike.
-- Not run on a console or mGBA yet; the house walk's timings are measured walking speeds.
+- The house walk's timings are measured walking speeds.
 

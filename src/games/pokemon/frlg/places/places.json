@@ -32,6 +32,12 @@
       "stand": [3, 11],
       "facing": "south"
     },
+    "celadon_dept_store_5f_vitamins_clerk": {
+      "map": "CeladonCity_DepartmentStore_5F",
+      "object": {"npc": "CeladonCity_DepartmentStore_5F_EventScript_ClerkVitamins"},
+      "stand": [3, 6],
+      "facing": "west"
+    },
     "celadon_dept_store_west_door_outside": {
       "map": "CeladonCity",
       "object": {"warp": "warp_1", "to_map": "CeladonCity_DepartmentStore_1F"},

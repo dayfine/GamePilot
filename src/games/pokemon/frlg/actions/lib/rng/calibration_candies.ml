@@ -9,7 +9,8 @@ let declared : Run_options.declared =
     doc =
       "Rare Candies a Switch calibration may use on a missed catch whose \
        reading matches several RNG states, to tell them apart; the soft reset \
-       gives them back (default 0: none)";
+       gives them back, except for a catch kept by keep_plain (default 0: \
+       none)";
   }
 
 let read ~where ~options args =

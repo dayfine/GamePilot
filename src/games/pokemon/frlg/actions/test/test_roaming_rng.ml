@@ -200,7 +200,8 @@ let hunt_steps verdicts =
     {
       catch = (fun _ ~party:_ -> failwith "the hunt started a catch");
       policy_catch = Some pc;
-      shiny_at = (fun _ -> failwith "the hunt opened a summary");
+      keep_plain = false;
+      summary_at = (fun _ -> failwith "the hunt opened a summary");
       log = ignore;
       show_counters = ignore;
     }
