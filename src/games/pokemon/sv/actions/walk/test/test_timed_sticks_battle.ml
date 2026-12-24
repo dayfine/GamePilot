@@ -3,7 +3,8 @@
    battle is fought with that move, the camera is turned back to the heading
    read just before the cut, and only the moves left are sent, the cut move
    split where the overworld went. With no [wild_move] (the Snow Slope Run)
-   the piece goes out in one batch and nothing watches it.
+   the piece goes out in one batch and nothing watches it. With
+   [dodge_pokemon] the wild Pokémon in view turn the sticks.
 
    Fakes: [fake_console] plays every stick press frame by frame (one frame per
    100 ms). In the overworld the minimap's N shows the camera's heading, which
@@ -11,7 +12,8 @@
    0.117). [battle_after_ms] into the first stick press, a wild battle starts:
    the camera swings to 200 deg, 2000 ms of intro show no menu, then each
    batch submitted shows the battle's next screen (the menu, the moves, a
-   line, then the overworld for good).
+   line, then the overworld for good; [battle_frames] scripts another end).
+   [pokemon t] are the wild Pokémon in view at daemon time [t].
    Stick presses sent while the battle shows are lost; [played] holds each left
    stick move the overworld saw and for how long. *)
 
@@ -41,6 +43,12 @@ let fight_frames =
     { blank with overworld = true };
   ]
 
+(* A flee that works: the menu on Run, then the overworld. *)
+let flee_frames = [ menu 3; blank; { blank with overworld = true } ]
+
+(* No battle: a talk's dialog over the overworld, which stays. *)
+let talk_frames = [ { blank with overworld = true; dialog = true } ]
+
 type phase = Walking | Intro of float | Fighting of frame list
 
 let intro_ms = 2000.
@@ -68,6 +76,7 @@ type console = {
   played : unit -> ((float * float) * int) list;
   submitted : unit -> Wire.command list list;
   battle_races : unit -> int;
+  meadow_races : unit -> int;
   resumed_at : unit -> float option;
       (** The camera's heading when a stick move first played after the battle.
       *)
@@ -83,11 +92,25 @@ let level_screen (f : frame) : Sv_actions.Battle_level_up_steps.screen =
     forget_cursor = None;
   }
 
-let fake_console ~start_deg ~battle_after_ms =
+let seen pokemon : Sv_walk.Dodge_sticks.seen =
+  {
+    pokemon;
+    landmark = [];
+    ground = None;
+    marks = [];
+    curious = [];
+    rocks = [];
+    keyframe = None;
+    corridor = None;
+    walkable_ground = None;
+  }
+
+let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
+    ~start_deg ~battle_after_ms () =
   let clock = ref 0. and angle = ref (north_of_heading start_deg) in
   let phase = ref Walking and battle_at = ref None and fought = ref false in
   let played = ref [] and resumed_at = ref None and lines = ref [] in
-  let submitted = ref [] and battle_races = ref 0 in
+  let submitted = ref [] and battle_races = ref 0 and meadow_races = ref 0 in
   let frame () =
     match !phase with
     | Walking -> { blank with overworld = true }
@@ -111,7 +134,7 @@ let fake_console ~start_deg ~battle_after_ms =
         phase := Intro (!clock +. intro_ms)
     | _ -> (
         match !phase with
-        | Intro until when !clock >= until -> phase := Fighting fight_frames
+        | Intro until when !clock >= until -> phase := Fighting battle_frames
         | _ -> ())
   in
   let next_frame () =
@@ -213,6 +236,14 @@ let fake_console ~start_deg ~battle_after_ms =
           incr battle_races;
           play cs ~stop:(fun screen ->
               stop { screen; t_ms = !clock; battle_slot = (frame ()).slot }));
+      race_dodging =
+        (fun cs ~started ~stop ->
+          incr meadow_races;
+          started !clock;
+          play cs ~stop:(fun screen ->
+              stop
+                { screen; t_ms = !clock; battle_slot = (frame ()).slot }
+                (seen (pokemon !clock))));
       on_land = (fun ~map:_ _ -> None);
       race_corridor =
         (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
@@ -225,6 +256,7 @@ let fake_console ~start_deg ~battle_after_ms =
     played = (fun () -> !played);
     submitted = (fun () -> !submitted);
     battle_races = (fun () -> !battle_races);
+    meadow_races = (fun () -> !meadow_races);
     resumed_at = (fun () -> !resumed_at);
     lines = (fun () -> List.rev !lines);
   }
@@ -240,9 +272,16 @@ let piece =
 
 let heading_before_cut = 90. -. (0.25 /. 0.117 /. 64. *. 1000.)
 
-let walk_piece ?(wild = Sv_rules.Walk_args.Fight (Some 0)) console =
+let walk_piece ?(wild = Sv_rules.Walk_args.Fight (Some 0))
+    ?(dodge_pokemon = false) ?(no_dialog = false) ?(moves = piece) console =
   let walk : Sv_rules.Walk_args.t =
-    { Sv_rules.Walk_args.default with wild; path = Timed_sticks piece }
+    {
+      Sv_rules.Walk_args.default with
+      wild;
+      dodge_pokemon;
+      no_dialog;
+      path = Timed_sticks moves;
+    }
   in
   WT.walk console.steps ~name:"w" ~from:(Sv_walk.Travel_change.Known On_foot)
     ~ends_on_foot:false walk
@@ -252,7 +291,7 @@ let walk_piece ?(wild = Sv_rules.Walk_args.Fight (Some 0)) console =
 let played_printer = [%show: ((float * float) * int) list]
 
 let test_moves_after_the_cut_are_sent _ =
-  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 in
+  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 () in
   assert_that (walk_piece console) (is_ok_and_holds (equal_to ()));
   assert_that (console.played ())
     (equal_to ~printer:played_printer
@@ -261,7 +300,7 @@ let test_moves_after_the_cut_are_sent _ =
   assert_that total (equal_to ~printer:string_of_int 4500)
 
 let test_battle_fought_with_the_walks_move _ =
-  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 in
+  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 () in
   ignore (walk_piece console);
   assert_that
     (List.mem "SV w: won wild battle in 1 turn(s); back in the overworld."
@@ -269,7 +308,7 @@ let test_battle_fought_with_the_walks_move _ =
     (equal_to ~printer:string_of_bool true)
 
 let test_camera_turned_back_before_the_rest _ =
-  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 in
+  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 () in
   ignore (walk_piece console);
   match console.resumed_at () with
   | None -> assert_failure "no stick move played after the battle"
@@ -288,7 +327,7 @@ let test_camera_turned_back_before_the_rest _ =
 (* The Snow Slope Run's case: no [wild_move], so a battle menu that shows
    mid-piece stops nothing; the piece goes out as one batch. *)
 let test_no_wild_move_sends_one_batch _ =
-  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 in
+  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 () in
   assert_that
     (walk_piece ~wild:(Fight None) console)
     (is_ok_and_holds (equal_to ()));
@@ -302,6 +341,70 @@ let test_no_wild_move_sends_one_batch _ =
     (equal_to ~printer:string_of_bool true);
   assert_that (console.battle_races ()) (equal_to ~printer:string_of_int 0);
   assert_that (console.lines ()) (equal_to ~printer:[%show: string list] [])
+
+(* A Pokémon whose feet show dead ahead, about 2.3 s off, in view for the first
+   second. *)
+let ahead_at_first t : Sv_readers.Overworld_pokemon.sighting list =
+  if t <= 1000. then [ { x = 940.; y = 440.; w = 40.; h = 60.; grass = 0.8 } ]
+  else []
+
+let no_battle_ms = 1_000_000
+
+let forward_past_a_pokemon ~dodge_pokemon =
+  let console =
+    fake_console ~pokemon:ahead_at_first ~start_deg:90.
+      ~battle_after_ms:no_battle_ms ()
+  in
+  assert_that
+    (walk_piece ~wild:Flee_and_go ~dodge_pokemon
+       ~moves:[ move 0. 1. 4000 ]
+       console)
+    (is_ok_and_holds (equal_to ()));
+  console
+
+let turned_off_the_line console =
+  List.exists (fun ((x, _), _) -> Float.abs x > 0.1) (console.played ())
+
+let test_dodge_pokemon_turns_the_sticks _ =
+  let console = forward_past_a_pokemon ~dodge_pokemon:true in
+  assert_that
+    (turned_off_the_line console)
+    (equal_to ~printer:string_of_bool true);
+  assert_that (console.battle_races ()) (equal_to ~printer:string_of_int 0)
+
+let test_flee_and_go_alone_keeps_the_line _ =
+  let console = forward_past_a_pokemon ~dodge_pokemon:false in
+  assert_that (console.played ())
+    (equal_to ~printer:played_printer [ ((0., 1.), 4000) ]);
+  assert_that (console.meadow_races ()) (equal_to ~printer:string_of_int 0)
+
+let test_dodge_goes_on_after_a_fled_battle _ =
+  let console =
+    fake_console ~battle_frames:flee_frames ~start_deg:90. ~battle_after_ms:1500
+      ()
+  in
+  assert_that
+    (walk_piece ~wild:Flee_and_go ~dodge_pokemon:true
+       ~moves:[ move 0. 1. 4000 ]
+       console)
+    (is_ok_and_holds (equal_to ()));
+  assert_that (console.played ())
+    (equal_to ~printer:played_printer [ ((0., 1.), 1500); ((0., 1.), 2500) ])
+
+let dodge_into_a_talk ~no_dialog =
+  fake_console ~battle_frames:talk_frames ~start_deg:90. ~battle_after_ms:1500
+    ()
+  |> walk_piece ~wild:Flee_and_go ~dodge_pokemon:true ~no_dialog
+
+let test_talk_ends_a_dodge _ =
+  assert_that
+    (dodge_into_a_talk ~no_dialog:false)
+    (is_ok_and_holds (equal_to ()))
+
+let test_no_dialog_fails_a_dodge_on_a_talk _ =
+  assert_that
+    (dodge_into_a_talk ~no_dialog:true)
+    (is_error_and_holds (equal_to ~printer:Fun.id "unexpected_dialog"))
 
 (* Sv_walk.Timed_sticks alone. Fake: [cut_by_talk] cuts the first batch at
    500 ms, and the screen after the cut is a talk ([Talk_started]); a failure
@@ -341,6 +444,15 @@ let () =
            >:: test_battle_fought_with_the_walks_move;
            "the camera is turned back to the heading before the cut"
            >:: test_camera_turned_back_before_the_rest;
+           "with dodge_pokemon a Pokémon ahead turns the sticks"
+           >:: test_dodge_pokemon_turns_the_sticks;
+           "with flee_and_go alone it does not"
+           >:: test_flee_and_go_alone_keeps_the_line;
+           "a dodging walk plays the moves left after a fled battle"
+           >:: test_dodge_goes_on_after_a_fled_battle;
+           "a talk that cuts a dodging walk ends it" >:: test_talk_ends_a_dodge;
+           "with no_dialog it fails the walk"
+           >:: test_no_dialog_fails_a_dodge_on_a_talk;
            "a talk that cuts the moves ends them" >:: test_talk_ends_the_moves;
            "with no_dialog a talk that cuts the moves fails them"
            >:: test_no_dialog_fails_on_a_talk;

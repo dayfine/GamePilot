@@ -1,11 +1,11 @@
 (** A walk's ["timed_sticks"] ({!Sv_rules.Walk_args.Timed_sticks}) whose walk
-    names a [wild_move] or a [wild]: one batch raced against a wild battle's
-    action menu, never the minimap. The battle is met as the walk's [wild] says,
-    the camera turned back to its heading before the cut (the moves are
-    camera-relative), and the moves left sent. A piece with neither goes out
-    blind. The fork (PokemonSV_AutoStory_Segment_30.cpp) stops its sequence when
-    the minimap goes and fails if it never does; resuming after a battle is
-    GamePilot's own. *)
+    names a [wild_move] or a [wild], unless it dodges Pokémon ({!Dodge_sticks}):
+    one batch raced against a wild battle's action menu, never the minimap. The
+    battle is met as the walk's [wild] says, the camera turned back to its
+    heading before the cut (the moves are camera-relative), and the moves left
+    sent. A piece with neither goes out blind. The fork
+    (PokemonSV_AutoStory_Segment_30.cpp) stops its sequence when the minimap
+    goes and fails if it never does; resuming after a battle is ours. *)
 
 type cut = {
   at_ms : float;
@@ -43,6 +43,14 @@ val last :
   Sv_rules.Walk_args.stick_move list
 (** The last [hold_ms] of the moves: those before dropped, the one the cut falls
     in shortened to its rest. *)
+
+val no_talk :
+  failed:(string -> string -> Engine_run.Failure.cause) ->
+  (unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result) ->
+  unit ->
+  (Map_walk.interrupt, Engine_run.Failure.cause) result
+(** A [check_interrupt] for moves that meet no talk: one it finds fails them,
+    [unexpected_dialog]. *)
 
 val play :
   ?no_dialog:bool ->
