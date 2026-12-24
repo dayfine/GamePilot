@@ -163,6 +163,19 @@ let suite =
              (holds
                 [ stored ~shiny:(Some true) ~caught:true "ekans" Living_dex ])
          );
+         ( "a catch that may be plain leaves the boxes unknown" >:: fun _ ->
+           let keeping value =
+             action "catch" "wild_rng"
+               (Printf.sprintf {|{"keep_plain": %b}|} value)
+           in
+           assert_that
+             (deposits [ keeping true; deposit "ekans" ])
+             (is_error_and_holds (contains_substring "may be plain"));
+           assert_that
+             (deposits [ keeping false; deposit "ekans" ])
+             (holds
+                [ stored ~shiny:(Some true) ~caught:true "ekans" Living_dex ])
+         );
          ( "a plain catch stored in a named slot is not known shiny" >:: fun _ ->
            assert_that
              (deposits

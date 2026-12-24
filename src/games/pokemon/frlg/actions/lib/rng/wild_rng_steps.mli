@@ -88,7 +88,7 @@ val policy_catch_for :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
   find_encounter:(unit -> bool) ->
-  ?on_miss:(party:int -> unit) ->
+  ?on_miss:(party:int -> Wild_rng.miss_catch option) ->
   catch_mode:Wild_rng_plan.catch_mode ->
   visual_shiny_check:bool ->
   Capture_plan.t ->
@@ -104,7 +104,7 @@ val policy_catch_steps :
   ?encounter_method:Wild_rng_plan.encounter_method ->
   timings:Frlg_rng.Rng_timings.t ->
   ?visual_shiny_check:bool ->
-  ?on_miss:(party:int -> unit) ->
+  ?on_miss:(party:int -> Wild_rng.miss_catch option) ->
   config:Battle_catch_steps.config ->
   policy:Pokemon_catch.Catch_state.policy ->
   unit ->
@@ -130,6 +130,11 @@ val shiny_at : log:(string -> unit) -> species:string -> int -> string option
     ({!Summary_shiny_check.check_caught}: with the star, the species caught,
     which may not be the target [species], and its frame kept), back to the
     overworld. Fails as [no_party], [no_member_menu] or [no_summary]. *)
+
+val star_at :
+  log:(string -> unit) -> species:string -> int -> Wild_rng.summary_reading
+(** {!shiny_at} as {!Wild_rng.game_steps}' [summary_at], a plain catch's species
+    not read. *)
 
 val calibrate_wild_miss :
   log:(string -> unit) ->

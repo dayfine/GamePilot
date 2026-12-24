@@ -148,7 +148,7 @@ let policy_catch_for ~log ?reset_mode ~find_encounter ?on_miss ~catch_mode
     ~visual_shiny_check capture
 
 let policy_catch_steps ~log ~species ?reset_mode ?encounter_method ~timings
-    ?(visual_shiny_check = false) ?(on_miss = fun ~party:_ -> ()) ~config
+    ?(visual_shiny_check = false) ?(on_miss = fun ~party:_ -> None) ~config
     ~policy () =
   Cal.make_policy_catch ~log
     ~reset_mode:(Option.value reset_mode ~default:Rng_reset.Mgba)
@@ -166,6 +166,11 @@ let shiny_at ~log ~species slot =
   with
   | `Shiny caught -> Some caught
   | `Not_shiny _ -> None
+
+let star_at ~log ~species slot : Wild_rng.summary_reading =
+  match shiny_at ~log ~species slot with
+  | Some caught -> Star caught
+  | None -> No_star None
 
 let rng_target_of_wild (tgt : WT.t) : Cal.rng_target =
   {
@@ -269,6 +274,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       catch_mode = plan.catch_mode;
       visual_shiny_check = plan.visual_shiny_check;
       keeps_shiny = keeps_shiny ~log ~open_stage plan;
+      keep_plain = plan.keep_plain;
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
       calibration_catch = calibration_catch ~log plan;

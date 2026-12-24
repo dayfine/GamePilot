@@ -70,6 +70,7 @@ let uncaught_spec ~seen_exclusions : Rng_calibrated_steps.spec =
     catch_mode = Throw_only;
     visual_shiny_check = true;
     keeps_shiny = Fun.const true;
+    keep_plain = false;
     initial_boot_offset_ms = 0;
     initial_ingame_offset = 0;
     calibration_catch = (fun ~species:_ -> None);
@@ -108,7 +109,7 @@ let miss_then_next ?run_catch ?calibration_catch () =
   in
   let catch = Option.get steps.policy_catch in
   ignore (catch.find_encounter () : bool);
-  catch.on_miss ~party:1;
+  ignore (catch.on_miss ~party:1 : Wild_rng.miss_catch option);
   ignore (catch.find_encounter () : bool);
   (!seen_exclusions, !told)
 
@@ -176,6 +177,153 @@ let not_kept_cases =
       assert_that (snd (shiny_met (Some "rhyhorn"))) (pairs []) );
     ( "a shiny whose name does not read is caught" >:: fun _ ->
       assert_that (fst (shiny_met None)) (left_as None) );
+  ]
+
+type summary =
+  [ `Shiny of string | `Not_shiny of Rng_miss_calibration.summary_miss option ]
+
+let plain species : summary =
+  let observation : Frlg_rng.Rng_miss_search.observation =
+    { nature = None; gender = Unknown; level = 25; stats = None }
+  in
+  `Not_shiny (Some { species; observation })
+
+type hunt = {
+  end_ : string;
+  resets : int;
+  calibrated : int;
+  party : string list;
+  line : string;
+}
+[@@deriving test_matcher]
+
+(* An Onix hunt of 2 attempts whose intros all read [intro]: every foe is
+   caught, and attempt [n]'s summary is the [n]th of [summaries]. *)
+let hunt ?(intro = Frlg_readers.Shiny_encounter_reader.Not_shiny) ~keep_plain
+    summaries =
+  let resets = ref 0 and calibrated = ref 0 in
+  let caught : Pokemon_catch.Catch_runner.outcome =
+    Caught { turns = 1; balls_thrown = 1; switches = 0; heals = 0 }
+  in
+  let spec = uncaught_spec ~seen_exclusions:(ref []) in
+  let steps =
+    Rng_calibrated_steps.make ~log:ignore ~show_counters:ignore
+      ~run_catch:(fun ~log:_ _ _ -> caught)
+      ~read_foe:(fun () -> None)
+      ~finish_catch:(Fun.const true)
+      ~read_summary:(fun ~log:_ ~species:_ ~slot:_ ~read_miss:_ ->
+        List.nth summaries (!resets - 1))
+      {
+        spec with
+        keep_plain;
+        calibration_catch =
+          (fun ~species:_ ->
+            Some (Wild_rng_plan.throw_only_policy spec.capture));
+        find_encounter =
+          (fun _ () ->
+            incr resets;
+            true);
+        calibrate_miss =
+          (fun ~label:_
+            ~slot:_
+            ~target:_
+            ~calibrator
+            ~used_boot_offset_ms:_
+            ~used_ingame_offset:_
+            ~used_csf_offset:_
+            _
+          ->
+            incr calibrated;
+            (calibrator, None));
+      }
+  in
+  let reading : Frlg_readers.Shiny_encounter_reader.reading =
+    { verdict = intro; wild_intro_ms = None; phase = Intro_complete }
+  in
+  let live = Option.get steps.policy_catch in
+  let policy_catch =
+    Some
+      {
+        live with
+        detect_shiny = Some (Fun.const reading);
+        catch_battle = Fun.const caught;
+        finish_catch = Fun.const true;
+      }
+  in
+  let r =
+    Wild_rng.run
+      { steps with policy_catch }
+      { spec.capture with max_encounters = 2 }
+      ~party:0
+  in
+  let joined = Capture.party_after (Party_roster.of_list []) in
+  {
+    end_ = Option.value (Wild_rng.failure_code r.end_) ~default:"passes";
+    resets = !resets;
+    calibrated = !calibrated;
+    party =
+      Option.fold ~none:[]
+        ~some:(fun c -> Party_roster.to_list (joined c))
+        r.capture;
+    line = Wild_rng.message r;
+  }
+
+let int = equal_to ~printer:string_of_int
+let text = equal_to ~printer:Fun.id
+let party = equal_to ~printer:(String.concat ",")
+let onix = plain (Some "onix")
+let geodude = plain (Some "geodude")
+
+let ends ?(calibrated = __) ?(line = __) ~end_ ~resets members =
+  match_hunt ~end_:(text end_) ~resets:(int resets) ~calibrated
+    ~party:(party members) ~line
+
+let missed = "wild_rng_not_shiny_intro"
+
+let keep_plain_cases =
+  [
+    ( "a plain target is kept, calibrated on first, and called plain"
+    >:: fun _ ->
+      assert_that
+        (hunt ~keep_plain:true [ onix; onix ])
+        (ends ~end_:"passes" ~resets:1 ~calibrated:(int 1)
+           ~line:(contains_substring "PLAIN, not shiny")
+           [ "onix" ]) );
+    ( "without keep_plain a plain target is reset" >:: fun _ ->
+      assert_that
+        (hunt ~keep_plain:false [ onix; onix ])
+        (ends ~end_:missed ~resets:2 ~calibrated:(int 2) []) );
+    ( "a plain catch of another species is reset" >:: fun _ ->
+      assert_that
+        (hunt ~keep_plain:true [ geodude; onix ])
+        (ends ~end_:"passes" ~resets:2 [ "onix" ]) );
+    ( "a plain catch whose name does not read is reset" >:: fun _ ->
+      assert_that
+        (hunt ~keep_plain:true [ plain None; `Not_shiny None ])
+        (ends ~end_:missed ~resets:2 []) );
+    ( "a plain target after an unread intro is kept" >:: fun _ ->
+      assert_that
+        (hunt ~intro:Unknown ~keep_plain:true [ onix; onix ])
+        (ends ~end_:"passes" ~resets:1 [ "onix" ]) );
+    ( "without keep_plain a plain target after an unread intro is reset"
+    >:: fun _ ->
+      assert_that
+        (hunt ~intro:Unknown ~keep_plain:false [ onix; `Shiny "onix" ])
+        (ends ~end_:"passes" ~resets:2
+           ~line:(contains_substring "is shiny")
+           [ "onix" ]) );
+    ( "a shiny is still called shiny" >:: fun _ ->
+      assert_that
+        (hunt ~intro:Shiny ~keep_plain:true [ `Shiny "onix" ])
+        (ends ~end_:"passes" ~resets:1 ~calibrated:(int 0)
+           ~line:(contains_substring "is shiny")
+           [ "onix" ]) );
+    ( "a missed intro whose summary has the star is a shiny" >:: fun _ ->
+      assert_that
+        (hunt ~keep_plain:true [ `Shiny "onix" ])
+        (ends ~end_:"passes" ~resets:1
+           ~line:(contains_substring "is shiny")
+           [ "onix" ]) );
   ]
 
 let show_miss_gender : Frlg_rng.Rng_miss_search.gender -> string = function
@@ -281,5 +429,5 @@ let route3_nidoran_search_cases =
 let () =
   run_test_tt_main
     ("wild miss calibration"
-    >::: catch_cases @ uncaught_cases @ not_kept_cases @ gender_cases
-         @ route3_nidoran_search_cases)
+    >::: catch_cases @ uncaught_cases @ not_kept_cases @ keep_plain_cases
+         @ gender_cases @ route3_nidoran_search_cases)

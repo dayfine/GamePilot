@@ -121,7 +121,7 @@ val find_encounter :
 val live_game_steps :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
-  ?on_miss:(party:int -> unit) ->
+  ?on_miss:(party:int -> Wild_rng.miss_catch option) ->
   timings:Frlg_rng.Rng_timings.t ->
   plan ->
   Wild_rng.game_steps

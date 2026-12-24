@@ -1,10 +1,13 @@
 module CR = Pokemon_catch.Catch_runner
 module Shiny = Frlg_readers.Shiny_encounter_reader
 
+type summary_reading = Star of string | No_star of string option
+type miss_catch = { reading : summary_reading; battle : CR.summary }
+
 type policy_catch_steps = {
   find_encounter : unit -> bool;
   detect_shiny : (unit -> Shiny.reading) option;
-  on_miss : party:int -> unit;
+  on_miss : party:int -> miss_catch option;
   leave_shiny : unit -> string option;
   catch_battle : unit -> CR.outcome;
   finish_catch : Capture.destination -> bool;
@@ -14,13 +17,15 @@ type policy_catch_steps = {
 type game_steps = {
   catch : Capture_plan.t -> party:int -> Capture.result;
   policy_catch : policy_catch_steps option;
-  shiny_at : int -> string option;
+  summary_at : int -> summary_reading;
+  keep_plain : bool;
   log : string -> unit;
   show_counters : Wire.Watch.counter list -> unit;
 }
 
 type end_ =
   | Shiny
+  | Plain_kept
   | Not_shiny
   | Not_shiny_intro
   | Shiny_not_kept of string
@@ -66,21 +71,40 @@ let caught_as (cap : Capture.result) species =
         cap.caught;
   }
 
-let confirm_summary game_steps ~attempt ~total ~party cap =
+let is_target (plan : Capture_plan.t) species = plan.target = Species species
+
+(* keep_plain keeps a catch only when its name read as the target's: an unread
+   one may be another slot of the table. *)
+let keeps_plain game_steps plan = function
+  | Some species -> game_steps.keep_plain && is_target plan species
+  | None ->
+      if game_steps.keep_plain then
+        game_steps.log "The plain catch's species did not read: not kept.";
+      false
+
+let judge game_steps (plan : Capture_plan.t) ~attempt ~total cap reading =
+  let kept end_ phase species =
+    report game_steps ~attempt ~total phase;
+    { end_; capture = Some (caught_as cap species) }
+  in
+  match reading with
+  | Star species -> kept Shiny "shiny" species
+  | No_star read when keeps_plain game_steps plan read ->
+      kept Plain_kept "plain kept" (Capture_plan.target_name plan.target)
+  | No_star _ -> { end_ = Not_shiny; capture = Some cap }
+
+let confirm_summary game_steps plan ~attempt ~total ~party cap =
   report game_steps ~attempt ~total "summary";
-  match game_steps.shiny_at (party + 1) with
-  | Some species ->
-      report game_steps ~attempt ~total "shiny";
-      { end_ = Shiny; capture = Some (caught_as cap species) }
-  | None -> { end_ = Not_shiny; capture = Some cap }
+  judge game_steps plan ~attempt ~total cap (game_steps.summary_at (party + 1))
 
-(* What the intro check said: no check, a miss, or maybe a shiny (Shiny or
-   Unknown: either may be the target, so it is never reset away). *)
-type intro = Unchecked | Missed | Not_kept of string | Maybe_shiny
-
-let miss ~party (pc : policy_catch_steps) =
-  pc.on_miss ~party;
-  Missed
+(* What the intro check said: no check, a miss (with its calibration catch), or
+   maybe a shiny (Shiny or Unknown: either may be the target, so it is never
+   reset away). *)
+type intro =
+  | Unchecked
+  | Missed of miss_catch option
+  | Not_kept of string
+  | Maybe_shiny
 
 let maybe_shiny ~label game_steps (pc : policy_catch_steps) =
   match pc.leave_shiny () with
@@ -100,7 +124,7 @@ let check_intro ~label game_steps ~attempt ~total ~party
       report game_steps ~attempt ~total "encounter";
       let reading = detect () in
       game_steps.log (label ^ ": " ^ Shiny.format_reading reading);
-      if reading.verdict = Shiny.Not_shiny then miss ~party pc
+      if reading.verdict = Shiny.Not_shiny then Missed (pc.on_miss ~party)
       else maybe_shiny ~label game_steps pc
 
 (* Why a possible shiny's catch did not get it. *)
@@ -120,7 +144,7 @@ let hand_over (pc : policy_catch_steps) reason =
 let finish_policy_catch game_steps (pc : policy_catch_steps) plan ~attempt
     ~total ~party ~intro summary =
   if pc.finish_catch Party then
-    confirm_summary game_steps ~attempt ~total ~party
+    confirm_summary game_steps plan ~attempt ~total ~party
       (synthetic_capture plan summary)
   else if intro = Maybe_shiny then
     hand_over pc "caught, but the dialogs after it did not end"
@@ -157,6 +181,20 @@ let after_catch game_steps pc plan ~attempt ~total ~party intro outcome =
   | _ ->
       policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro outcome
 
+(* A miss resets, whatever its calibration catch was, unless keep_plain is on
+   and the catch is of the target's species. *)
+let after_miss game_steps plan ~attempt ~total caught =
+  let missed = { end_ = Not_shiny_intro; capture = None } in
+  match caught with
+  | Some { reading; battle } when game_steps.keep_plain -> (
+      let cap = synthetic_capture plan battle in
+      let r = judge game_steps plan ~attempt ~total cap reading in
+      match (r.end_, reading) with
+      | Plain_kept, _ -> r
+      | Shiny, Star species when is_target plan species -> r
+      | _ -> missed)
+  | _ -> missed
+
 let run_policy_catch ~label game_steps (pc : policy_catch_steps)
     (plan : Capture_plan.t) ~attempt ~total ~party =
   report game_steps ~attempt ~total "reset";
@@ -164,7 +202,7 @@ let run_policy_catch ~label game_steps (pc : policy_catch_steps)
     { end_ = Capture_ended No_encounter; capture = None }
   else
     match check_intro ~label game_steps ~attempt ~total ~party pc with
-    | Missed -> { end_ = Not_shiny_intro; capture = None }
+    | Missed caught -> after_miss game_steps plan ~attempt ~total caught
     | Not_kept species -> { end_ = Shiny_not_kept species; capture = None }
     | (Unchecked | Maybe_shiny) as intro ->
         report game_steps ~attempt ~total "catch";
@@ -177,7 +215,7 @@ let run_legacy game_steps (plan : Capture_plan.t) ~attempt ~total ~party =
   match r.end_ with
   | All_caught ->
       let shown = max attempt r.encounters in
-      confirm_summary game_steps ~attempt:shown ~total ~party r
+      confirm_summary game_steps plan ~attempt:shown ~total ~party r
   | e -> { end_ = Capture_ended e; capture = Some r }
 
 let run_attempt ~label game_steps (plan : Capture_plan.t) ~attempt ~total ~party
@@ -228,7 +266,7 @@ let caught_instead (plan : Capture_plan.t) r =
   | _ -> None
 
 let failure_code = function
-  | Shiny -> None
+  | Shiny | Plain_kept -> None
   | Not_shiny -> Some "wild_rng_not_shiny"
   | Not_shiny_intro -> Some "wild_rng_not_shiny_intro"
   | Shiny_not_kept _ -> Some "wild_rng_shiny_not_kept"
@@ -240,13 +278,14 @@ let failure_code = function
 
 let needs_takeover = function
   | Shiny_needs_takeover _ -> true
-  | Shiny | Not_shiny | Not_shiny_intro | Shiny_not_kept _ | Catch_paused _
-  | Capture_ended _ | Party_full | Shiny_lost _ ->
+  | Shiny | Plain_kept | Not_shiny | Not_shiny_intro | Shiny_not_kept _
+  | Catch_paused _ | Capture_ended _ | Party_full | Shiny_lost _ ->
       false
 
 let message r =
   match r.end_ with
   | Shiny -> "Wild RNG: the catch is shiny."
+  | Plain_kept -> "Wild RNG: the catch is PLAIN, not shiny; kept (keep_plain)."
   | Not_shiny -> "Wild RNG: the catch is not shiny: the RNG missed its target."
   | Not_shiny_intro -> "Wild RNG: battle intro was not shiny; skipped catch."
   | Shiny_not_kept species ->

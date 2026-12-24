@@ -258,7 +258,10 @@ let run_policy_case ~verdicts ~catch_outcome ~shiny_on ~attempts ~party =
           (fun () ->
             let idx = min (!find_n - 1) (Array.length verdicts - 1) in
             reading_of verdicts.(idx));
-      on_miss = (fun ~party:_ -> incr miss_n);
+      on_miss =
+        (fun ~party:_ ->
+          incr miss_n;
+          None);
       leave_shiny = Fun.const None;
       catch_battle =
         (fun () ->
@@ -272,10 +275,11 @@ let run_policy_case ~verdicts ~catch_outcome ~shiny_on ~attempts ~party =
     {
       catch = (fun _ ~party:_ -> failwith "legacy catch should not run");
       policy_catch = Some pc;
-      shiny_at =
+      keep_plain = false;
+      summary_at =
         (fun slot ->
           summary_slots := slot :: !summary_slots;
-          if !find_n = shiny_on then Some "snorlax" else None);
+          if !find_n = shiny_on then Star "snorlax" else No_star None);
       log = ignore;
       show_counters = ignore;
     }
@@ -379,7 +383,8 @@ let test_legacy_retry_loop () =
           incr n;
           capture_ok);
       policy_catch = None;
-      shiny_at = (fun _ -> if !n = 2 then Some "snorlax" else None);
+      keep_plain = false;
+      summary_at = (fun _ -> if !n = 2 then Star "snorlax" else No_star None);
       log = ignore;
       show_counters = ignore;
     }
@@ -562,7 +567,7 @@ let test_watch_counters_and_attempt_logging () =
         Some
           (fun () ->
             if !find_n = 1 then reading_of Not_shiny else reading_of Shiny);
-      on_miss = (fun ~party:_ -> ());
+      on_miss = (fun ~party:_ -> None);
       leave_shiny = Fun.const None;
       catch_battle = (fun () -> Caught caught_summary);
       finish_catch = (fun _ -> true);
@@ -573,7 +578,8 @@ let test_watch_counters_and_attempt_logging () =
     {
       catch = (fun _ ~party:_ -> failwith "unused");
       policy_catch = Some pc;
-      shiny_at = (fun _ -> Some "snorlax");
+      keep_plain = false;
+      summary_at = (fun _ -> Star "snorlax");
       log = ignore;
       show_counters = (fun items -> emitted := items :: !emitted);
     }
@@ -608,7 +614,10 @@ let test_park_shiny () =
           true);
       detect_shiny =
         Some (fun () -> reading_of (if !finds = 1 then Unknown else Shiny));
-      on_miss = (fun ~party:_ -> incr misses);
+      on_miss =
+        (fun ~party:_ ->
+          incr misses;
+          None);
       leave_shiny = Fun.const None;
       catch_battle = (fun () -> failwith "parking used a battle input");
       finish_catch = (fun _ -> failwith "parking finished a catch");
@@ -619,7 +628,8 @@ let test_park_shiny () =
     {
       catch = (fun _ ~party:_ -> failwith "parking started a catch");
       policy_catch = Some pc;
-      shiny_at = (fun _ -> failwith "parking opened the summary");
+      keep_plain = false;
+      summary_at = (fun _ -> failwith "parking opened the summary");
       log = ignore;
       show_counters = ignore;
     }
