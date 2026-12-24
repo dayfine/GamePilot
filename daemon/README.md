@@ -20,7 +20,8 @@ the backend's rate (59.7275 fps on the GBA); `--speed S` paces them at S times t
 0.11 with audio sync off runs no script frame callbacks and the bridge never answers). Presses and
 waits are whole frames, and a `frame`'s or `batch_done`'s `t_ms` is game time (contracts v1.10), so a program's
 timing means the same at any speed. Everything
-runs on one thread (the client is served between frames) except the watch page's stream encoder.
+runs on one thread (the client is served between frames) except the watch page's stream encoder
+and the reads of `core.camera_place@1`.
 
 ## The Switch backend
 
@@ -144,6 +145,9 @@ runs frames` uses it to show a run's recorded frames.
 | `src/probes.*` | probe kinds (`core.color_stats@1`, `core.template_match@1` with its optional ink masks, `core.color_count@1`, `core.line_shares@1`) on frame pixels |
 | `src/blob_find.*` | `core.find@1`: colour filter, 4-connected blobs, size filter, stray share, template score, shape overlap |
 | `src/viewport.*` | where the game picture sits in the frame: picture boxes to frame pixels, template scale |
+| `src/work_picture.*` | the gray, resized picture and feature mask that `core.keyframe_match@1` and `core.camera_place@1` share |
+| `src/camera_place.*` | `core.camera_place@1`: SIFT features matched to a point map's points, a camera fitted to them |
+| `src/camera_place_worker.*` | the thread those reads run on, and the exchange with the frame loop |
 | `src/probe_evaluation.*` | maps a subscribed probe onto the frame and runs it (daemon and `probe_images`) |
 | `src/probe_images.cpp` | the offline `probe_images` tool |
 | `src/contact_sheet.cpp` | the `contact_sheet` tool: images in one labelled grid |

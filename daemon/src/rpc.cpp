@@ -632,8 +632,6 @@ pa::JsonArray triple(const std::array<double, 3>& values) {
   return array;
 }
 
-}  // namespace
-
 // `null` where no camera fits.
 pa::JsonValue camera_place_json(const std::optional<CameraPlaceHit>& hit) {
   constexpr double kPlaces = 1e4;
@@ -655,6 +653,8 @@ pa::JsonValue camera_place_json(const std::optional<CameraPlaceHit>& hit) {
   json["sd"] = rounded_list({hit->sd.begin(), hit->sd.end()}, kSpreads);
   return json;
 }
+
+}  // namespace
 
 pa::JsonObject probe_result_json(const ProbeResult& result) {
   pa::JsonObject json;
