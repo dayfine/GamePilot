@@ -1,0 +1,133 @@
+(* The sticks from a place back onto the path (Sv_nav.Walk_aim). The wanted
+   sticks follow this rule: a push of .35 turns the camera 1.027 degrees a frame
+   of 33.3 ms, for the frames that leave it facing the next place once the turn
+   is over; the straight then lasts the distance left, in whole frames. The
+   simulated walk is a fake player whose way differs from its camera's heading
+   by a fixed drift, moved by Sv_nav.Stick_motion and read without error. *)
+open OUnit2
+open Matchers
+module Aim = Sv_nav.Walk_aim
+module Args = Sv_rules.Walk_args
+module Route = Sv_rules.Goal_route
+
+let pose x y heading : Sv_nav.Goal_walk.pose = { x; y; heading }
+let place x y : Route.point = { x; y }
+
+(* A move as (right stick, ms); [None] when it does not run straight ahead. *)
+let row (move : Args.stick_move) =
+  match move with
+  | { x = 0.; y = 1.; right_stick = push, 0.; jump = false; dash = false; _ } ->
+      Some (push, move.hold_ms)
+  | _ -> None
+
+let ahead push hold_ms =
+  matching ~msg:"not straight ahead" row
+    (pair (float_equal push) (equal_to ~printer:string_of_int hold_ms))
+
+let sticks =
+  matching ~msg:"no sticks" (function
+    | Aim.Sticks moves -> Some moves
+    | Too_sharp _ | Nearly_there -> None)
+
+let too_sharp =
+  matching ~msg:"not too sharp" (function
+    | Aim.Too_sharp off -> Some off
+    | Sticks _ | Nearly_there -> None)
+
+let test_a_turn_then_straight _ =
+  assert_that
+    (Aim.aim (pose 0. 0. 0.) [ place 1. 4. ])
+    (sticks (elements_are [ ahead 0.35 500; ahead 0. 3633 ]))
+
+let test_a_turn_to_the_left _ =
+  assert_that
+    (Aim.aim (pose 2. (-1.) 100.) [ place 7. (-1.) ])
+    (sticks (elements_are [ ahead (-0.35) 333; ahead 0. 4667 ]))
+
+(* The corner at the first place is the path's own: over 20 degrees, played. *)
+let test_a_path_with_a_corner _ =
+  assert_that
+    (Aim.aim (pose 0. 0. 80.) [ place 5. 1.; place 8. 4. ])
+    (sticks
+       (elements_are
+          [ ahead (-0.35) 33; ahead 0. 5067; ahead (-0.35) 1300; ahead 0. 3033 ]))
+
+let test_a_turn_over_the_cap _ =
+  assert_that
+    (Aim.aim (pose 0. 0. 0.) [ place 5. 5. ])
+    (too_sharp (float_equal ~epsilon:1e-6 45.))
+
+let test_a_place_already_passed _ =
+  assert_that
+    (Aim.aim (pose 0. 0. 0.) [ place 0.9 0.; place 0. 3. ])
+    (sticks (elements_are [ ahead 0. 3000 ]));
+  assert_that
+    (Aim.aim (pose 0. 0. 0.) [ place 0.9 0. ])
+    (equal_to Aim.Nearly_there)
+
+let rec total (moves : Args.stick_move list) =
+  match moves with [] -> 0 | move :: rest -> move.hold_ms + total rest
+
+(* The first [ms] of the moves, and the rest. *)
+let rec split ms (moves : Args.stick_move list) =
+  match moves with
+  | move :: rest when move.hold_ms <= ms ->
+      let first, left = split (ms - move.hold_ms) rest in
+      (move :: first, left)
+  | move :: rest when ms > 0 ->
+      ( [ { move with hold_ms = ms } ],
+        { move with hold_ms = move.hold_ms - ms } :: rest )
+  | moves -> ([], moves)
+
+let drift = 4.
+let run = Sv_nav.Stick_motion.after ~before:(0., 1.)
+let delay_ms = 800
+let between_looks_ms = 2200
+
+(* Where a walk ends whose player runs [drift] degrees right of its camera. With
+   [look] each round reads the place, plays the delay, then takes up the aim. *)
+let rec walk ~look ~path (player : Sv_nav.Goal_walk.pose) moves =
+  if total moves = 0 then player
+  else
+    let first, left = split delay_ms moves in
+    let read = { player with heading = player.heading -. drift } in
+    let left =
+      match Aim.aim (run read first) path with
+      | Aim.Sticks aimed when look && total left > 0 -> aimed
+      | Sticks _ | Too_sharp _ | Nearly_there -> left
+    in
+    let second, left = split between_looks_ms left in
+    walk ~look ~path (run player (first @ second)) left
+
+let ends_off ~look =
+  let goal = place 0. 14. in
+  let player = pose 0. 0. drift in
+  let planned : Args.stick_move =
+    {
+      x = 0.;
+      y = 1.;
+      right_stick = (0., 0.);
+      hold_ms = 14000;
+      jump = false;
+      dash = false;
+    }
+  in
+  let ended = walk ~look ~path:[ goal ] player [ planned ] in
+  Route.distance (place ended.x ended.y) goal
+
+let test_looks_hold_a_drifting_walk_to_its_path _ =
+  assert_that (ends_off ~look:false) (gt (module Float_ord) 0.9);
+  assert_that (ends_off ~look:true) (lt (module Float_ord) 0.3)
+
+let () =
+  run_test_tt_main
+    ("walk_aim"
+    >::: [
+           "a turn, then straight" >:: test_a_turn_then_straight;
+           "a turn to the left" >:: test_a_turn_to_the_left;
+           "a path with a corner" >:: test_a_path_with_a_corner;
+           "a turn over the cap" >:: test_a_turn_over_the_cap;
+           "a place already passed" >:: test_a_place_already_passed;
+           "looks hold a drifting walk to its path"
+           >:: test_looks_hold_a_drifting_walk_to_its_path;
+         ])
