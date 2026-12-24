@@ -6,6 +6,6 @@ val walk_legs :
   Pokemon_engine.Pokemon_action.leg list ->
   (unit, Pokemon_engine.Failure.cause) result
 (** Steps each leg one tile per tap, waiting out any spin-tile slide it lands on
-    and updating the reckoned pose. After each leg it waits until a bump into a
-    wall is over, so that the next press can turn the player: during the bump it
-    would step a tile. *)
+    and updating the reckoned pose. After each leg it waits (650 ms from the
+    leg's last tap: ours, not the fork's) until a bump into a wall is over, in
+    which a press would step a tile instead of turning the player. *)
