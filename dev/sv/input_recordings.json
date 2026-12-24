@@ -1,0 +1,171 @@
+{
+  "note": "Paths are relative to the library folder. Console runs 12, 13, 16 and 17 of the same series are kept unopened and are not listed.",
+  "recordings": [
+    {
+      "name": "drive4",
+      "group": "tuning drives",
+      "hand": "padbridge/2026-12-14-area-zero-drive4"
+    },
+    {
+      "name": "s2s3",
+      "group": "tuning drives",
+      "hand": "padbridge/2026-12-22-az-s2-s3-hand"
+    },
+    {
+      "name": "s1s2",
+      "group": "tuning drives",
+      "hand": "padbridge/2026-12-22-area-zero-station-1-to-2-straight"
+    },
+    {
+      "name": "station2",
+      "group": "reused drives",
+      "hand": "padbridge/2026-12-15-area-zero-station-2-drive",
+      "note": "Starts inside the station: for the first 26 s the right stick is moved but the camera does not follow it, which counts as turn error."
+    },
+    {
+      "name": "easier",
+      "group": "reused drives",
+      "hand": "padbridge/2026-12-14-area-zero-easier-way"
+    },
+    {
+      "name": "station1",
+      "group": "reused drives",
+      "hand": "padbridge/2026-12-14-area-zero-station1"
+    },
+    {
+      "name": "drive3",
+      "group": "reused drives",
+      "hand": "padbridge/2026-12-14-area-zero-drive3"
+    },
+    {
+      "name": "v5",
+      "group": "used console runs",
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-5"
+    },
+    {
+      "name": "v6",
+      "group": "used console runs",
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-6"
+    },
+    {
+      "name": "v8",
+      "group": "used console runs",
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-8"
+    },
+    {
+      "name": "v9",
+      "group": "used console runs",
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-9"
+    },
+    {
+      "name": "v10",
+      "group": "used console runs",
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-10"
+    },
+    {
+      "name": "v11",
+      "group": "used console runs",
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-11"
+    },
+    {
+      "name": "v14",
+      "group": "used console runs",
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-14"
+    },
+    {
+      "name": "v15",
+      "group": "used console runs",
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-15"
+    },
+    {
+      "name": "v4",
+      "group": "console runs scored once",
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-4"
+    },
+    {
+      "name": "v7",
+      "group": "console runs scored once",
+      "console": "runs/2026-12-23-20.08-area-zero-station-2-to-station-3-verification-7"
+    },
+    {
+      "name": "s3",
+      "group": "tuning video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s3-station-2-to-3",
+      "fps": 5
+    },
+    {
+      "name": "s4",
+      "group": "tuning video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s4-station-3-to-cavern",
+      "fps": 5
+    },
+    {
+      "name": "s6",
+      "group": "tuning video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s6-station-4-to-lab",
+      "fps": 5
+    },
+    {
+      "name": "s6-bridge",
+      "group": "tuning video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s6-bridge",
+      "fps": 5
+    },
+    {
+      "name": "s6-gate-panel",
+      "group": "tuning video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s6-gate-panel",
+      "fps": 5
+    },
+    {
+      "name": "s7-lab-corridor",
+      "group": "tuning video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s7-lab-corridor",
+      "fps": 5,
+      "note": "Indoors: the game's camera does not follow the right stick here, so the camera model does not hold and the reading means nothing."
+    },
+    {
+      "name": "s7-time-machine",
+      "group": "tuning video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s7-time-machine",
+      "fps": 5,
+      "note": "Indoors: the game's camera does not follow the right stick here, so the camera model does not hold and the reading means nothing."
+    },
+    {
+      "name": "s0",
+      "group": "held-out video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s0-gate",
+      "fps": 5
+    },
+    {
+      "name": "s1-door",
+      "group": "held-out video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s1-door",
+      "fps": 5
+    },
+    {
+      "name": "s1",
+      "group": "held-out video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s1-landing-to-station-1",
+      "fps": 5
+    },
+    {
+      "name": "s2-door",
+      "group": "held-out video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s2-door",
+      "fps": 5
+    },
+    {
+      "name": "s2",
+      "group": "held-out video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s2-station-1-to-2",
+      "fps": 5
+    },
+    {
+      "name": "s5",
+      "group": "held-out video",
+      "video": "video/area-zero-smTTrRm2fbg/frames/s5-cavern-to-station-4",
+      "fps": 5
+    }
+  ]
+}

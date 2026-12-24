@@ -377,7 +377,19 @@ def pushable(x: np.ndarray, y: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     return x, y
 
 
-def infer(data: Dict[str, np.ndarray], track: Optional[st.MapTrack] = None) -> Inputs:
+class Seen(NamedTuple):
+    """What the picture shows at every frame, before it is put down to a stick held earlier.
+    The left stick and the confidences are of the step that ends at the frame."""
+
+    yaw: np.ndarray
+    tilt: np.ndarray
+    turn_confidence: np.ndarray
+    left_x: np.ndarray
+    left_y: np.ndarray
+    left_confidence: np.ndarray
+
+
+def see(data: Dict[str, np.ndarray], track: Optional[st.MapTrack] = None) -> Seen:
     """`track` is what the recording's 3D maps say of the same frames (scene_track.py); where
     they agree their answer replaces that of the frame pairs."""
     table = solve_pairs(data)
@@ -388,6 +400,12 @@ def infer(data: Dict[str, np.ndarray], track: Optional[st.MapTrack] = None) -> I
         map_left_stick(track, data["t"], left_x, left_y, left_conf)
     left_conf = np.where(goes_nowhere(data, votes) & (np.hypot(left_x, left_y) > 0), 0.3 * left_conf, left_conf)
     left_x, left_y = pushable(left_x, left_y)
+    return Seen(yaw, tilt, turn_conf, left_x, left_y, left_conf)
+
+
+def infer(data: Dict[str, np.ndarray], track: Optional[st.MapTrack] = None) -> Inputs:
+    """The sticks behind what `see` finds in the same recording."""
+    yaw, tilt, turn_conf, left_x, left_y, left_conf = see(data, track)
     t, play = data["t"], data["play"]
     dt = np.diff(t)
     later = np.clip(np.searchsorted(t, (t[1:] + t[:-1]) / 2 + WALK_LAG_S), 1, len(t) - 1)
@@ -490,7 +508,10 @@ def main() -> int:
     if args.maps and not args.fps:
         p.error("--maps needs --fps")
     entries = vo.parse_frame_entries(args.frames_dir, fps=args.fps) if args.fps else vo.parse_frame_entries(args.frames_dir)
-    track = st.recording_track(rc.video(args.frames_dir, args.fps, args.maps)) if args.maps else None
+    track = None
+    if args.maps:  # named after its folder: maps of two videos can share a place
+        name = os.path.basename(os.path.abspath(args.frames_dir))
+        track = st.recording_track(rc.video(args.frames_dir, args.fps, args.maps, name))
     inputs = infer(fm.load_or_extract(args.cache, entries), track)
     write_signal(args.out + ".tsv", inputs)
     segs = segments(inputs)

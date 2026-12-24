@@ -80,26 +80,32 @@ def rows(held: List[Hold]) -> List[Tuple[int, Tuple[float, float, float, float],
     return out
 
 
+def write_inputs(run: str, path: str) -> Tuple[int, List[Dict]]:
+    """Write the run's inputs TSV; the number of its rows, and the run's frames."""
+    with open(os.path.join(run, "frames", "index.jsonl"), encoding="utf-8") as fh:
+        frames = [json.loads(line) for line in fh]
+    with open(os.path.join(run, "wire.jsonl"), encoding="utf-8") as fh:
+        table = rows(holds(input_messages(fh)))
+    clock_start = round(frames[0]["unix_ms"] - frames[0]["t_ms"])
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(f"# t_ms\tleft_x\tleft_y\tright_x\tright_y\tbuttons (unix start {clock_start})\n")
+        for t, sticks, buttons in table:
+            fh.write("\t".join([str(t), *(f"{v:.4f}" for v in sticks), buttons]) + "\n")
+    return len(table), frames
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--run", required=True, help="run folder with wire.jsonl and frames/index.jsonl")
     p.add_argument("--out", required=True, help="writes OUT.tsv and OUT-frames/")
     args = p.parse_args()
-    with open(os.path.join(args.run, "frames", "index.jsonl"), encoding="utf-8") as fh:
-        frames = [json.loads(line) for line in fh]
-    with open(os.path.join(args.run, "wire.jsonl"), encoding="utf-8") as fh:
-        table = rows(holds(input_messages(fh)))
-    clock_start = round(frames[0]["unix_ms"] - frames[0]["t_ms"])
-    with open(args.out + ".tsv", "w", encoding="utf-8") as fh:
-        fh.write(f"# t_ms\tleft_x\tleft_y\tright_x\tright_y\tbuttons (unix start {clock_start})\n")
-        for t, sticks, buttons in table:
-            fh.write("\t".join([str(t), *(f"{v:.4f}" for v in sticks), buttons]) + "\n")
+    count, frames = write_inputs(args.run, args.out + ".tsv")
     os.makedirs(args.out + "-frames", exist_ok=True)
     for f in frames:
         link = os.path.join(args.out + "-frames", f"{round(f['t_ms'])}.jpg")
         if not os.path.lexists(link):
             os.symlink(os.path.abspath(os.path.join(args.run, "frames", f["file"])), link)
-    print(f"rows={len(table)} frames={len(frames)}")
+    print(f"rows={count} frames={len(frames)}")
     return 0
 
 
