@@ -24,6 +24,7 @@ type game_steps = {
   press : Wire.button -> unit;  (** A press and its wait. *)
   await_quantity : unit -> bool;  (** The quantity box shows. *)
   read_quantity : unit -> int option;  (** The quantity box's number. *)
+  wait : int -> unit;  (** Milliseconds, nothing pressed. *)
   close : unit -> unit;  (** B out to the overworld. *)
 }
 (** What the item storage reads and presses in the game. *)
@@ -50,8 +51,8 @@ val max_quantity_presses : int
 *)
 
 val withdraw : game_steps -> log:(string -> unit) -> string -> int -> unit
-(** {!scan}, then the first stack of the item holding at least [count]
-    withdrawn, the quantity set to [count]. Fails as {!scan}, or
+(** {!scan}, then [count] withdrawn from the first stack holding as many; a
+    quantity that does not read is looked at again. Fails as {!scan}, or
     [item_storage_missing], [item_storage_cursor], [item_storage_no_quantity] or
     [item_storage_quantity]. *)
 

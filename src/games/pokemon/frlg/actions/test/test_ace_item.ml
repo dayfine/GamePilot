@@ -53,6 +53,7 @@ let storage f : Item_storage.game_steps =
       (fun () -> match f.menu with `Quantity _ -> true | _ -> false);
     read_quantity =
       (fun () -> match f.menu with `Quantity q -> Some q | _ -> None);
+    wait = ignore;
     close = (fun () -> ());
   }
 
