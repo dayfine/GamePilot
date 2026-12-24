@@ -12,11 +12,13 @@
 #include <cmath>
 #include <condition_variable>
 #include <cstdint>
+#include <memory>
 #include <mutex>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/videoio.hpp>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "check.h"
@@ -39,6 +41,26 @@ constexpr KeyMask kDown = 1u << 7;
 
 void sleep_ms(int ms) {
   std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+}
+
+// How long a test waits for something that must happen. Only a fault takes
+// this long, so a slow machine does not fail the test.
+constexpr std::chrono::seconds kPatience{20};
+// A hold or cooldown that outlasts kPatience: what comes before its end came
+// because something cut it short.
+constexpr double kLongHoldMs = 60000;
+
+// Waits until `holds()`; false when it does not within kPatience.
+template <typename Holds>
+bool comes_true(Holds holds) {
+  const auto deadline = std::chrono::steady_clock::now() + kPatience;
+  while (!holds()) {
+    if (std::chrono::steady_clock::now() >= deadline) {
+      return false;
+    }
+    sleep_ms(1);
+  }
+  return true;
 }
 
 void check_key_mapping() {
@@ -230,9 +252,7 @@ void check_gaps_and_stalled_capture() {
   const auto first = backend.next_frame(100);
   CHECK(first && first->seq == 1);
   source.open();
-  for (int i = 0; i < 500 && capture_beat(backend).seq < 10; i++) {
-    sleep_ms(1);
-  }
+  CHECK(comes_true([&] { return capture_beat(backend).seq >= 10; }));
   CHECK(capture_beat(backend).seq == 10);
   CHECK(backend.health().ring_depth == 3);
   const auto after = backend.next_frame(100);
@@ -291,12 +311,9 @@ class FailingSource : public FrameSource {
   FailingSourceCounts& counts_;
 };
 
-// Whether the capture gets to frame `seq` within 3 s.
+// Whether the capture gets to frame `seq`.
 bool captures_up_to(const Backend& backend, std::int64_t seq) {
-  for (int i = 0; i < 3000 && capture_beat(backend).seq < seq; i++) {
-    sleep_ms(1);
-  }
-  return capture_beat(backend).seq >= seq;
+  return comes_true([&] { return capture_beat(backend).seq >= seq; });
 }
 
 // A capture card whose reads fail for a while: the capture reads on, and
@@ -331,7 +348,8 @@ void check_failed_reads() {
     FailingSourceCounts counts;
     const auto backend =
         start({.failures = 1, .can_recover = false}, counts, 0);
-    sleep_ms(200);
+    CHECK(comes_true([&] { return counts.reads >= 2; }));
+    sleep_ms(200);  // time for a read that must not come
     CHECK(counts.reads == 2);
     CHECK(counts.reopens == 0);
     CHECK(capture_beat(*backend).seq == 1);
@@ -339,9 +357,12 @@ void check_failed_reads() {
   {
     // Shutdown while no picture comes, and the retries do not spin.
     FailingSourceCounts counts;
+    const double start_ms = clock.now_ms();
     auto backend = start({.reopens_needed = 1}, counts, kNoReopenMs);
     sleep_ms(200);
-    CHECK(counts.reads > 2 && counts.reads < 20);
+    CHECK(comes_true([&] { return counts.reads > 2; }));
+    const int reads = counts.reads;
+    CHECK(reads < (clock.now_ms() - start_ms) / 10);  // the pause is 50 ms
     const double stop_ms = clock.now_ms();
     backend.reset();
     CHECK(clock.now_ms() - stop_ms < 1000);
@@ -350,17 +371,14 @@ void check_failed_reads() {
     // Reopens that keep failing leave the heartbeat on the last picture.
     FailingSourceCounts counts;
     const auto backend = start({.reopens_needed = 1000}, counts, 20);
-    sleep_ms(300);
-    CHECK(counts.reopens >= 2);
+    CHECK(comes_true([&] { return counts.reopens >= 2; }));
     CHECK(capture_beat(*backend).seq == 1);
   }
   {
     // Shutdown during a reopen: no read follows it.
     FailingSourceCounts counts;
     auto backend = start({.reopens_needed = 1, .reopen_ms = 500}, counts, 20);
-    for (int i = 0; i < 3000 && counts.reopens == 0; i++) {
-      sleep_ms(1);
-    }
+    CHECK(comes_true([&] { return counts.reopens > 0; }));
     CHECK(counts.reopens == 1);
     const int reads = counts.reads;
     backend.reset();
@@ -605,7 +623,8 @@ TestClient connect_client(std::uint16_t port) {
 // Writes one request line and reads up to its reply, skipping notifications.
 std::string call(TestClient& client, const std::string& line) {
   CHECK(client.socket.send_all(line + "\n"));
-  for (int i = 0; i < 200; i++) {
+  const auto deadline = std::chrono::steady_clock::now() + kPatience;
+  while (std::chrono::steady_clock::now() < deadline) {
     while (auto reply = client.lines.next_line()) {
       if (reply->find("\"id\"") != std::string::npos) {
         return *reply;
@@ -620,6 +639,24 @@ std::string call(TestClient& client, const std::string& line) {
     }
   }
   return "";
+}
+
+// Whether a `status` comes to say that nobody holds the lease.
+bool lease_comes_free(TestClient& client) {
+  return comes_true([&] {
+    return call(client, R"({"jsonrpc":"2.0","id":1,"method":"status"})")
+               .find("\"lease\":null") != std::string::npos;
+  });
+}
+
+// Whether each thread of a `status` reply has worked on a frame.
+bool threads_have_frames(const pa::JsonValue& status) {
+  const pa::JsonArray& threads =
+      status.to_object()->get_object_throw("result").get_array_throw("threads");
+  return std::all_of(threads.begin(), threads.end(),
+                     [](const pa::JsonValue& thread) {
+                       return thread.to_object()->get_integer_throw("seq") > 0;
+                     });
 }
 
 // Two clients: both get `status`; the first to submit holds the input lease
@@ -645,11 +682,14 @@ void check_two_clients_and_the_lease() {
       client,
       R"({"jsonrpc":"2.0","id":2,"method":"submit","params":{"batch_id":"b1","commands":[{"wait_ms":1}]}})");
   CHECK(submitted.find("\"start_seq\"") != std::string::npos);
-  sleep_ms(50);
 
   TestClient other = connect_client(options.port);
-  const pa::JsonValue status = parse_message(
-      call(other, R"({"jsonrpc":"2.0","id":7,"method":"status"})"));
+  pa::JsonValue status;
+  CHECK(comes_true([&] {
+    status = parse_message(
+        call(other, R"({"jsonrpc":"2.0","id":7,"method":"status"})"));
+    return threads_have_frames(status);
+  }));
   const pa::JsonObject& result = status.to_object()->get_object_throw("result");
   CHECK(result.get_string_throw("backend") == "switch");
   CHECK(result.get_string_throw("client") == "switch-test");
@@ -663,7 +703,6 @@ void check_two_clients_and_the_lease() {
     const double now = result.get_double_throw("t_ms");
     for (const pa::JsonValue& thread : threads) {
       const pa::JsonObject& beat = *thread.to_object();
-      CHECK(beat.get_integer_throw("seq") > 0);
       CHECK(now - beat.get_double_throw("t_ms") < 500);
     }
     CHECK(threads[0].to_object()->get_string_throw("name") == "capture");
@@ -703,11 +742,8 @@ void check_two_clients_and_the_lease() {
 
   // The holder leaves: the lease is free again.
   other.socket.close();
-  sleep_ms(50);
   TestClient third = connect_client(options.port);
-  const std::string after =
-      call(third, R"({"jsonrpc":"2.0","id":1,"method":"status"})");
-  CHECK(after.find("\"lease\":null") != std::string::npos);
+  CHECK(lease_comes_free(third));
 
   stop.store(true);
   serving.join();
@@ -733,12 +769,13 @@ void check_home_press() {
       client,
       R"({"jsonrpc":"2.0","id":2,"method":"submit","params":{"batch_id":"h","commands":[{"press":["Home"],"hold_ms":40,"cooldown_ms":10}]}})");
   CHECK(submitted.find("\"batch_id\":\"h\"") != std::string::npos);
-  sleep_ms(200);
-  bool home = false;
-  for (const BoardCommand& command : console.board.commands()) {
-    home = home || command.message.buttons.button4 == 0x10;
-  }
-  CHECK(home);
+  CHECK(comes_true([&] {
+    const std::vector<BoardCommand> commands = console.board.commands();
+    return std::any_of(commands.begin(), commands.end(),
+                       [](const BoardCommand& c) {
+                         return c.message.buttons.button4 == 0x10;
+                       });
+  }));
   stop = true;
   serving.join();
 }
@@ -765,13 +802,18 @@ void check_stick_run() {
       client,
       R"({"jsonrpc":"2.0","id":2,"method":"submit","params":{"batch_id":"run","commands":[{"press":["B"],"left_stick":[0,1],"hold_ms":60,"cooldown_ms":0},{"press":[],"right_stick":[-1,0],"hold_ms":40,"cooldown_ms":10}]}})");
   CHECK(submitted.find(R"("batch_id":"run")") != std::string::npos);
-  sleep_ms(300);
-  std::vector<ProButtons> held;
-  for (const BoardCommand& command : console.board.commands()) {
-    if (command.message.milliseconds > 0) {
-      held.push_back(command.message.buttons);
+  const auto held_buttons = [&] {
+    std::vector<ProButtons> held;
+    for (const BoardCommand& command : console.board.commands()) {
+      if (command.message.milliseconds > 0) {
+        held.push_back(command.message.buttons);
+      }
     }
-  }
+    return held;
+  };
+  CHECK(comes_true([&] { return held_buttons().size() >= 3; }));
+  sleep_ms(100);  // time for a fourth that must not come
+  const std::vector<ProButtons> held = held_buttons();
   CHECK(held.size() == 3);
   if (held.size() == 3) {
     CHECK(held[0].button3 == 0x04 &&
@@ -786,12 +828,13 @@ void check_stick_run() {
   serving.join();
 }
 
-// The lines the client receives within `ms`, up to and with the first that
-// holds `needle`.
+// The lines the client receives, up to and with the first that holds `needle`;
+// all of them when none does within kPatience.
 std::vector<std::string> read_until(TestClient& client,
-                                    const std::string& needle, int ms) {
+                                    const std::string& needle) {
   std::vector<std::string> lines;
-  for (int waited = 0; waited < ms; waited += 10) {
+  const auto deadline = std::chrono::steady_clock::now() + kPatience;
+  while (std::chrono::steady_clock::now() < deadline) {
     while (auto line = client.lines.next_line()) {
       lines.push_back(*line);
       if (line->find(needle) != std::string::npos) {
@@ -816,16 +859,162 @@ double t_ms_of(const std::string& line) {
       .get_double_throw("t_ms");
 }
 
-// One clock: a frame's t_ms and the batch_done after it compare, however long
-// the board took to start before the server (console B, 2026-11-23: frames ran
-// 524 ms ahead of batch ends). And a cancel drops what the board was already
-// handed: the next press runs at once, not after the cancelled cooldown.
-void check_one_clock_and_cancel() {
+// A clock that is wrong against `right`: another start, or another unit.
+class WrongClock : public Clock {
+ public:
+  WrongClock(const Clock& right, double ahead_ms, double unit_ms)
+      : right_(right), ahead_ms_(ahead_ms), unit_ms_(unit_ms) {}
+  double now_ms() const override {
+    return (right_.now_ms() + ahead_ms_) / unit_ms_;
+  }
+
+ private:
+  const Clock& right_;
+  double ahead_ms_;
+  double unit_ms_;
+};
+
+// When a screen gave each picture, on the test's clock.
+class ReadTimes {
+ public:
+  void add(double ms) {
+    std::lock_guard<std::mutex> guard(lock_);
+    ms_.push_back(ms);
+  }
+  // Picture `seq`, counted from 1 as SwitchBackend does.
+  double of(std::int64_t seq) const {
+    std::lock_guard<std::mutex> guard(lock_);
+    return ms_.at(static_cast<std::size_t>(seq - 1));
+  }
+
+ private:
+  mutable std::mutex lock_;
+  std::vector<double> ms_;
+};
+
+// `screen`, noting when each picture came.
+class TimedScreen : public FrameSource {
+ public:
+  TimedScreen(std::unique_ptr<FrameSource> screen, const Clock& clock,
+              ReadTimes& times)
+      : screen_(std::move(screen)), clock_(clock), times_(times) {}
+  bool read(cv::Mat& frame) override {
+    const bool came = screen_->read(frame);
+    if (came) {
+      times_.add(clock_.now_ms());
+    }
+    return came;
+  }
+  double frame_rate() const override { return screen_->frame_rate(); }
+  void stop() override { screen_->stop(); }
+
+ private:
+  std::unique_ptr<FrameSource> screen_;
+  const Clock& clock_;
+  ReadTimes& times_;
+};
+
+struct ClockCheck {
+  bool frame_fits = false;
+  bool batch_end_fits = false;
+};
+
+// Whether a frame's t_ms and a batch end's lie between moments the test noted
+// itself on `clock`, one that must come before and one that must come after.
+// So a slow machine only widens the bounds. The backend and the server get
+// their own clocks, to try wrong ones.
+ClockCheck check_clocks(const Clock& clock, const Clock& backend_clock,
+                        const Clock& server_clock, std::uint16_t port) {
+  constexpr double kRoundingMs = 0.1;  // t_ms has one decimal on the wire
+  constexpr double kBatchMs = 100;     // the batch's hold and cooldown
+  test::FakeConsole console(clock);
+  ReadTimes read_times;
+  SwitchBackend backend(
+      std::make_unique<TimedScreen>(
+          console.board.screen(60, 0, cv::Size(64, 36)), clock, read_times),
+      console.session, backend_clock, SwitchOptions{});
+  // The frames start well before the server.
+  sleep_ms(300);
+  ServerOptions options;
+  options.port = port;
+  Server server(backend, options, server_clock);
+  std::atomic<bool> stop{false};
+  std::thread serving([&] { server.run(stop); });
+
+  ClockCheck result;
+  TestClient client = connect_client(options.port);
+  call(
+      client,
+      R"({"jsonrpc":"2.0","id":1,"method":"hello","params":{"protocol":1,"client":"clock-test"}})");
+  call(
+      client,
+      R"({"jsonrpc":"2.0","id":2,"method":"subscribe","params":{"probes":[{"id":"p","kind":"core.color_stats@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"every"}]}})");
+  const std::string frame_method = "\"method\":\"frame\"";
+  const std::vector<std::string> frames = read_until(client, frame_method);
+  const double frame_received_ms = clock.now_ms();
+  const bool frame_came =
+      !frames.empty() && frames.back().find(frame_method) != std::string::npos;
+  CHECK(frame_came);
+  if (frame_came) {
+    const double t_ms = t_ms_of(frames.back());
+    const std::int64_t seq = parse_message(frames.back())
+                                 .to_object()
+                                 ->get_object_throw("params")
+                                 .get_integer_throw("seq");
+    result.frame_fits = t_ms >= read_times.of(seq) - kRoundingMs &&
+                        t_ms <= frame_received_ms + kRoundingMs;
+  }
+
+  const double submitted_ms = clock.now_ms();
+  call(
+      client,
+      R"({"jsonrpc":"2.0","id":3,"method":"submit","params":{"batch_id":"b1","commands":[{"press":["A"],"hold_ms":50,"cooldown_ms":50}]}})");
+  const std::string done_method = "\"batch_done\"";
+  const std::vector<std::string> lines = read_until(client, done_method);
+  const double done_received_ms = clock.now_ms();
+  const bool done_came =
+      !lines.empty() && lines.back().find(done_method) != std::string::npos;
+  CHECK(done_came);
+  if (done_came) {
+    const double t_ms = t_ms_of(lines.back());
+    result.batch_end_fits = t_ms >= submitted_ms + kBatchMs - kRoundingMs &&
+                            t_ms <= done_received_ms + kRoundingMs;
+  }
+  stop.store(true);
+  serving.join();
+  return result;
+}
+
+// One clock: a frame's t_ms and a batch_done's compare, however long the board
+// took to start before the server (console B, 2026-11-23: frames ran 524 ms
+// ahead of batch ends). The wrong clocks show that the check sees one.
+void check_one_clock() {
+  const Clock clock;
+  const ClockCheck right = check_clocks(clock, clock, clock, 47986);
+  CHECK(right.frame_fits && right.batch_end_fits);
+
+  constexpr double kHourMs = 3600000;  // longer than any stall
+  const WrongClock behind(clock, -kHourMs, 1);
+  const ClockCheck frames_behind = check_clocks(clock, behind, clock, 47987);
+  CHECK(!frames_behind.frame_fits && frames_behind.batch_end_fits);
+
+  const WrongClock seconds(clock, 0, 1000);
+  const ClockCheck frames_in_seconds =
+      check_clocks(clock, seconds, clock, 47988);
+  CHECK(!frames_in_seconds.frame_fits && frames_in_seconds.batch_end_fits);
+
+  const WrongClock hour_ahead(clock, kHourMs, 1);
+  const ClockCheck ends_ahead = check_clocks(clock, clock, hour_ahead, 47989);
+  CHECK(ends_ahead.frame_fits && !ends_ahead.batch_end_fits);
+}
+
+// A cancel drops what the board was already handed: the next press runs at
+// once, not after the cancelled cooldown.
+void check_cancel() {
   const Clock clock;
   test::FakeConsole console(clock);
   SwitchBackend backend(console.board.screen(60, 0, cv::Size(64, 36)),
                         console.session, clock, SwitchOptions{});
-  sleep_ms(300);
   ServerOptions options;
   options.port = 47978;
   Server server(backend, options, clock);
@@ -835,63 +1024,65 @@ void check_one_clock_and_cancel() {
   TestClient client = connect_client(options.port);
   call(
       client,
-      R"({"jsonrpc":"2.0","id":1,"method":"hello","params":{"protocol":1,"client":"clock-test"}})");
+      R"({"jsonrpc":"2.0","id":1,"method":"hello","params":{"protocol":1,"client":"cancel-test"}})");
   call(
       client,
-      R"({"jsonrpc":"2.0","id":2,"method":"subscribe","params":{"probes":[{"id":"p","kind":"core.color_stats@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"every"}]}})");
-  call(
-      client,
-      R"({"jsonrpc":"2.0","id":3,"method":"submit","params":{"batch_id":"b1","commands":[{"press":["A"],"hold_ms":50,"cooldown_ms":50}]}})");
-  const std::vector<std::string> lines =
-      read_until(client, "\"batch_done\"", 2000);
-  double frame_ms = -1;
-  for (const std::string& line : lines) {
-    if (line.find("\"method\":\"frame\"") != std::string::npos) {
-      frame_ms = t_ms_of(line);
+      R"({"jsonrpc":"2.0","id":4,"method":"submit","params":{"batch_id":"b2","commands":[{"press":["A"],"hold_ms":50,"cooldown_ms":60000}]}})");
+  double cooldown_end_ms = 0;
+  CHECK(comes_true([&] {
+    const std::vector<BoardCommand> commands = console.board.commands();
+    if (commands.empty() ||
+        commands.back().message.milliseconds < kLongHoldMs) {
+      return false;
     }
-  }
-  CHECK(!lines.empty() && frame_ms >= 0);
-  if (!lines.empty() && frame_ms >= 0) {
-    const double done_ms = t_ms_of(lines.back());
-    CHECK(done_ms >= frame_ms - 1 && done_ms - frame_ms < 100);
-  }
-
-  call(
-      client,
-      R"({"jsonrpc":"2.0","id":4,"method":"submit","params":{"batch_id":"b2","commands":[{"press":["A"],"hold_ms":50,"cooldown_ms":1000}]}})");
-  sleep_ms(150);
+    cooldown_end_ms = commands.back().end_ms;
+    return clock.now_ms() > commands.back().start_ms;
+  }));
   call(client, R"({"jsonrpc":"2.0","id":5,"method":"cancel","params":{}})");
-  const double cancelled_ms = clock.now_ms();
   call(
       client,
       R"({"jsonrpc":"2.0","id":6,"method":"submit","params":{"batch_id":"b3","commands":[{"press":["Down"],"hold_ms":50,"cooldown_ms":0}]}})");
-  sleep_ms(100);
-  const std::vector<BoardCommand> commands = console.board.commands();
-  // The only D-pad press of the test.
-  const auto down = std::find_if(
-      commands.rbegin(), commands.rend(),
-      [](const BoardCommand& c) { return c.message.buttons.button5 != 0; });
-  CHECK(down != commands.rend());
-  if (down != commands.rend()) {
-    CHECK(down->start_ms - cancelled_ms < 100);
-  }
+  // The only D-pad press of the test so far. Not cancelled, the cooldown would
+  // have it start at cooldown_end_ms.
+  double down_ms = cooldown_end_ms;
+  CHECK(comes_true([&] {
+    const std::vector<BoardCommand> commands = console.board.commands();
+    const auto down = std::find_if(
+        commands.begin(), commands.end(),
+        [](const BoardCommand& c) { return c.message.buttons.button5 != 0; });
+    if (down == commands.end()) {
+      return false;
+    }
+    down_ms = down->start_ms;
+    return true;
+  }));
+  CHECK(down_ms < cooldown_end_ms);
 
   // A cancel with `then` (v1.15): ZL held, then ZL with X in its place, with
   // no release between (the board's replace-on-next).
   call(
       client,
-      R"({"jsonrpc":"2.0","id":7,"method":"submit","params":{"batch_id":"b4","commands":[{"press":["ZL"],"hold_ms":2000,"cooldown_ms":0}]}})");
-  sleep_ms(200);
+      R"({"jsonrpc":"2.0","id":7,"method":"submit","params":{"batch_id":"b4","commands":[{"press":["ZL"],"hold_ms":60000,"cooldown_ms":0}]}})");
+  CHECK(comes_true([&] {
+    const std::vector<BoardCommand> commands = console.board.commands();
+    return !commands.empty() &&
+           commands.back().message.milliseconds >= kLongHoldMs &&
+           clock.now_ms() > commands.back().start_ms;
+  }));
   call(
       client,
       R"({"jsonrpc":"2.0","id":8,"method":"cancel","params":{"then":{"batch_id":"b5","commands":[{"press":["ZL","X"],"hold_ms":160,"cooldown_ms":0}]}}})");
-  const std::vector<std::string> replaced = read_until(client, "\"b5\"", 2000);
+  const std::vector<std::string> replaced = read_until(client, "\"b5\"");
   CHECK(!replaced.empty());
-  const std::vector<BoardCommand> held = console.board.commands();
-  const auto x =
-      std::find_if(held.begin(), held.end(), [](const BoardCommand& c) {
-        return (c.message.buttons.button3 & 0x02) != 0;
-      });
+  const auto holds_x = [](const BoardCommand& c) {
+    return (c.message.buttons.button3 & 0x02) != 0;
+  };
+  std::vector<BoardCommand> held;
+  CHECK(comes_true([&] {
+    held = console.board.commands();
+    return std::any_of(held.begin(), held.end(), holds_x);
+  }));
+  const auto x = std::find_if(held.begin(), held.end(), holds_x);
   CHECK(x != held.end() && x != held.begin());
   if (x != held.end() && x != held.begin()) {
     const BoardCommand& zl = *(x - 1);
@@ -899,7 +1090,7 @@ void check_one_clock_and_cancel() {
     CHECK((x->message.buttons.button5 & 0x80) != 0);
     // The ZL hold ended where ZL with X started: no state between.
     CHECK(std::abs(zl.end_ms - x->start_ms) < 1);
-    CHECK(x->start_ms - zl.start_ms < 1000);
+    CHECK(x->start_ms - zl.start_ms < kLongHoldMs);
   }
 
   stop.store(true);
@@ -973,10 +1164,12 @@ void check_keepawake_set() {
   sleep_ms(1300);
   CHECK(a_presses(console) == 0);  // the lease is held
 
-  // Idle past the window once the lease is free: one press at once.
+  // Idle past the window once the lease is free: a press, and no second one
+  // before the next window of 1 s.
+  const double released_ms = clock.now_ms();
   call(program, R"({"jsonrpc":"2.0","id":2,"method":"lease.release"})");
-  sleep_ms(500);
-  CHECK(a_presses(console) == 1);
+  CHECK(comes_true([&] { return a_presses(console) >= 1; }));
+  sleep_ms(500);  // time for a second press that must not come
 
   const std::string off = call(
       holder,
@@ -986,8 +1179,10 @@ void check_keepawake_set() {
       holder,
       R"({"jsonrpc":"2.0","id":3,"method":"keepawake.set","params":{"seconds":1,"key":"Q"}})");
   CHECK(bad.find("-32602") != std::string::npos);
+  const int presses = a_presses(console);
+  CHECK(presses <= 1 + (clock.now_ms() - released_ms) / 1000);
   sleep_ms(1300);
-  CHECK(a_presses(console) == 1);
+  CHECK(a_presses(console) == presses);
 
   stop.store(true);
   serving.join();
@@ -1022,9 +1217,8 @@ void check_take_over() {
       R"({"jsonrpc":"2.0","id":1,"method":"lease.acquire","params":{"owner":"padbridge:me","ttl_ms":30000}})");
   call(
       pad,
-      R"({"jsonrpc":"2.0","id":2,"method":"cancel","params":{"then":{"batch_id":"pad1","commands":[{"press":["A"],"hold_ms":10000,"cooldown_ms":0}]}}})");
-  sleep_ms(200);
-  CHECK(board_holds_a(console));
+      R"({"jsonrpc":"2.0","id":2,"method":"cancel","params":{"then":{"batch_id":"pad1","commands":[{"press":["A"],"hold_ms":60000,"cooldown_ms":0}]}}})");
+  CHECK(comes_true([&] { return board_holds_a(console); }));
 
   TestClient hand = connect_client(options.port);
   CHECK(
@@ -1036,8 +1230,8 @@ void check_take_over() {
       hand,
       R"({"jsonrpc":"2.0","id":2,"method":"lease.acquire","params":{"owner":"hub-manual:me","ttl_ms":300000,"take_over":true}})");
   CHECK(taken.find(R"("owner":"hub-manual:me")") != std::string::npos);
-  sleep_ms(100);
-  CHECK(!board_holds_a(console));
+  // What the board runs now: a release queued behind the hold does not count.
+  CHECK(comes_true([&] { return !console.board.pressed_at(clock.now_ms()); }));
 
   const std::string refused = call(
       pad,
@@ -1124,19 +1318,16 @@ void check_missed_cancel_keeps_serving() {
     call(hand, hold);
     sleep_ms(100);
     hand.socket.close();  // leaves holding the lease, mid-hold
-    sleep_ms(200);
   }
 
   TestClient next = connect_client(options.port);
-  CHECK(call(next, R"({"jsonrpc":"2.0","id":1,"method":"status"})")
-            .find(R"("lease":null)") != std::string::npos);
+  CHECK(lease_comes_free(next));
   const std::size_t before = console.board.commands().size();
   CHECK(call(
             next,
             R"({"jsonrpc":"2.0","id":2,"method":"submit","params":{"batch_id":"n1","commands":[{"press":["A"],"hold_ms":50,"cooldown_ms":50}]}})")
             .find(R"("batch_id":"n1")") != std::string::npos);
-  sleep_ms(200);
-  CHECK(console.board.commands().size() > before);
+  CHECK(comes_true([&] { return console.board.commands().size() > before; }));
 
   stop.store(true);
   serving.join();
@@ -1213,10 +1404,10 @@ void check_gap_notification_and_start_at() {
         client,
         R"({"jsonrpc":"2.0","id":2,"method":"subscribe","params":{"probes":[{"id":"p","kind":"core.color_stats@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"every"}]}})");
     backend.push(1, 100.0);
-    const auto first_lines = read_until(client, "\"method\":\"frame\"", 1000);
+    const auto first_lines = read_until(client, "\"method\":\"frame\"");
     CHECK(!first_lines.empty());
     backend.push(5, 166.7);
-    const auto after_lines = read_until(client, "\"method\":\"frame\"", 1000);
+    const auto after_lines = read_until(client, "\"method\":\"frame\"");
     const auto gap_it = std::find_if(
         after_lines.begin(), after_lines.end(), [](const std::string& line) {
           return line.find("\"method\":\"gap\"") != std::string::npos;
@@ -1257,12 +1448,17 @@ void check_gap_notification_and_start_at() {
         std::to_string(target_ms) +
         R"(,"commands":[{"press":["A"],"hold_ms":40,"cooldown_ms":10}]}})";
     call(client, req);
-    const auto done_lines = read_until(client, "\"batch_done\"", 2000);
+    const auto done_lines = read_until(client, "\"batch_done\"");
     CHECK(!done_lines.empty());
-    const std::vector<BoardCommand> commands = console.board.commands();
-    const auto press = std::find_if(
-        commands.begin(), commands.end(),
-        [](const BoardCommand& c) { return c.message.buttons.button3 != 0; });
+    const auto presses = [](const BoardCommand& c) {
+      return c.message.buttons.button3 != 0;
+    };
+    std::vector<BoardCommand> commands;
+    CHECK(comes_true([&] {
+      commands = console.board.commands();
+      return std::any_of(commands.begin(), commands.end(), presses);
+    }));
+    const auto press = std::find_if(commands.begin(), commands.end(), presses);
     CHECK(press != commands.end());
     if (press != commands.end()) {
       CHECK(press->start_ms >= target_ms - 1.0);
@@ -1287,7 +1483,8 @@ int main() {
   check_two_clients_and_the_lease();
   check_home_press();
   check_stick_run();
-  check_one_clock_and_cancel();
+  check_one_clock();
+  check_cancel();
   check_keep_awake_keys();
   check_keepawake_set();
   check_take_over();
