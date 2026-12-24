@@ -376,6 +376,8 @@ let () =
   | [| _; "academy-place-list" |] -> print academy_place_list_probes
   | [| _; "academy-place-list-violet" |] ->
       print academy_place_list_violet_probes
+  | [| _; "alert-mark" |] ->
+      print (Sv_readers.Alert_mark.probes ~picture:native)
   | [| _; "curious-mark" |] ->
       print (Sv_readers.Curious_mark.probes ~picture:native)
   | [| _; "item-beam" |] -> print (Sv_readers.Item_beam.probes ~picture:native)

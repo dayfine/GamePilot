@@ -1,0 +1,11 @@
+{"image":"mark-beside-boulder.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.642857,"filter":0,"ground":0.5,"h":42.0,"w":15.0,"x":837.0,"y":348.0},{"fill":0.833333,"filter":0,"ground":0.083333,"h":6.0,"w":9.0,"x":1767.0,"y":762.0}],"kind":"core.find@1"}}}
+{"image":"mark-cave-over-doduo.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.846154,"filter":0,"ground":0.547619,"h":39.0,"w":12.0,"x":948.0,"y":507.0}],"kind":"core.find@1"}}}
+{"image":"mark-cave-over-dudunsparce.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.813665,"filter":0,"ground":0.823529,"h":69.0,"w":21.0,"x":186.0,"y":558.0},{"fill":0.9,"filter":0,"ground":0.865385,"h":12.0,"w":15.0,"x":189.0,"y":636.0}],"kind":"core.find@1"}}}
+{"image":"mark-flier-over-rock.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.861111,"filter":0,"ground":0.513158,"h":36.0,"w":9.0,"x":1605.0,"y":195.0},{"fill":0.453125,"filter":0,"ground":0.325,"h":24.0,"w":24.0,"x":987.0,"y":615.0},{"fill":0.75,"filter":0,"ground":0.0,"h":12.0,"w":6.0,"x":186.0,"y":891.0}],"kind":"core.find@1"}}}
+{"image":"mark-shaded-herd.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.757576,"filter":0,"ground":0.5,"h":33.0,"w":9.0,"x":1380.0,"y":255.0}],"kind":"core.find@1"}}}
+{"image":"mark-shaded-near-beam.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.706667,"filter":0,"ground":0.635417,"h":45.0,"w":15.0,"x":1641.0,"y":363.0}],"kind":"core.find@1"}}}
+{"image":"mark-shaded-slope.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.733333,"filter":0,"ground":0.558824,"h":30.0,"w":9.0,"x":1533.0,"y":408.0}],"kind":"core.find@1"}}}
+{"image":"none-cave-pack-running.jpg","probes":{"sv.alert_mark":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"none-cave-pack-side.jpg","probes":{"sv.alert_mark":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"none-cave-red-hair-edge.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.75,"filter":0,"ground":0.0,"h":6.0,"w":12.0,"x":1002.0,"y":825.0}],"kind":"core.find@1"}}}
+{"image":"none-cave-red-hair-near.jpg","probes":{"sv.alert_mark":{"blobs":[{"fill":0.625,"filter":0,"ground":0.0,"h":12.0,"w":6.0,"x":1572.0,"y":945.0}],"kind":"core.find@1"}}}
