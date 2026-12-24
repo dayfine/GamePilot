@@ -53,8 +53,8 @@ val select :
   t
 (** [select_calibrations_for_frame]: the next reset's calibrations. Differs: a
     wild hit on another seed near the target moves the seed offset toward the
-    target row; when the two newest land on opposite sides of it, the newest
-    alone sets the offset. *)
+    target row (the newest alone when the two newest straddle it), and the
+    pickup's uncertain-attempt bump waits meanwhile. *)
 
 val wrong_seed_max_rows : int
 (** 5: wild hits further from the target row are ignored. *)

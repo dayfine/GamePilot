@@ -120,6 +120,21 @@ let straddles t ~seed_values ~seed_position =
       | _ -> false)
   | _ -> false
 
+(* The fork's uncertain-attempt bump, but not while the newest wild hit is on
+   another seed near the target: there the correction above sets the aim, and
+   a bump on every try cancels it. Console B, 12-24: one uncertain attempt
+   kept 12 tries about two rows late. *)
+let seed_bump t c ~seed_values ~seed_position =
+  let correcting =
+    match List.rev t.wild.H.entries with
+    | newest :: _ -> (
+        match row_off ~seed_values ~seed_position newest with
+        | Some off -> off <> 0
+        | None -> false)
+    | [] -> false
+  in
+  if correcting then c else H.apply_seed_bump c t.egg_uncertain
+
 let average xs = List.fold_left ( +. ) 0. xs /. float_of_int (List.length xs)
 
 let wrong_seed_seed_offset t ~seed_values ~seed_position =
@@ -167,7 +182,7 @@ let select ~log t ~seed_values ~seed_position ~advances f
       { c with seed_offset })
     else wrong_seed_correction ~log t c ~seed_values ~seed_position
   in
-  let c = if f = Pickup then H.apply_seed_bump c t.egg_uncertain else c in
+  let c = if f = Pickup then seed_bump t c ~seed_values ~seed_position else c in
   let c =
     if f = Held && not previously_hit_held_frame then
       bump_advances ~log t c ~egg_history ~times_not_held
