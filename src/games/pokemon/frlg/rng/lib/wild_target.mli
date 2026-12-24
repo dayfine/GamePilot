@@ -38,10 +38,10 @@ val find :
   min_advance:int ->
   max_advance:int ->
   t option
-(** Over [seeds.(i)] at [delays.(i)], timed for fishing (default [super_rod]:
-    5-slot thresholds), a Safari Zone route ([safari_route_ms]) or Sweet Scent.
-    Skips [exclude_targets] (with their runs), advances off [advance_parity]
-    ({!Landing_parity}), rows under [min_delay_ms], hits whose timings fail. *)
+(** Over [seeds.(i)] at [delays.(i)] and [min_advance..max_advance], timed with
+    [calibrations] for [fishing] (default [super_rod]: 5-slot thresholds),
+    [safari_route_ms] or Sweet Scent. Skips [exclude_targets] and their runs,
+    off-[advance_parity] advances, rows under [min_delay_ms], failed timings. *)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: ekans Lv 15, nature 6, PID 26D0850C"].

@@ -2,8 +2,9 @@
     ({!Rng_offset_scores}), a 10-miss window and the fork's uncertain history.
     Port of the rolling history and [update_history] in
     [PokemonFRLG_RngCalibration.cpp]: a miss of several in-game offsets moves
-    the aim only when one repeats across attempts. Differs: the next offsets are
-    the scores' best, not the history's mean; offsets are compared as implied
+    the aim only when one repeats across attempts. Differs: one Pokémon at
+    several advances moves the boot offset at once; the next offsets are the
+    scores' best, not the history's mean; offsets are compared as implied
     calibrations, not raw advances; saved misses carry over runs. *)
 
 type sample = {
@@ -27,7 +28,7 @@ type estimate = {
       (** The origin's boot offset moved by the grid's best frames. *)
   ingame_offset : int;
       (** The origin's in-game offset (CSF included) moved by the grid's best
-          advances. *)
+          advances; the used one after one Pokémon at several advances. *)
   csf_offset : float;  (** The next CSF offset in frames, from {!next_csf}. *)
   sample_count : int;  (** Misses in the window ([1..max_history]). *)
 }
@@ -95,8 +96,9 @@ type recorded =
           miss joins the uncertain history, the offsets stay. *)
   | Updated of { state : t; estimate : estimate; attempts : int }
       (** One offset won: [attempts] misses (the uncertain ones and this one)
-          each committed their state nearest it to the scores and the window;
-          [estimate] is the scores' best. *)
+          commit their state nearest it, and [estimate] is the scores' best. Or
+          one Pokémon at several advances: this miss joins with all its states,
+          and only [estimate]'s boot offset is the scores' best. *)
 
 val record :
   ?one_pokemon:bool ->

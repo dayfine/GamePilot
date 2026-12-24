@@ -129,8 +129,9 @@ let carried_held s =
     used_ingame = s.implied_ingame_offset;
   }
 
-(* A saved miss of several in-game offsets (kept before the fork's rule) waits
-   in the uncertain history, as this run's would; the rest are the window. *)
+(* A saved miss of several in-game offsets (one Pokémon at several advances, or
+   kept before the fork's rule) waits in the uncertain history; the rest are the
+   window. *)
 let carry t ~origin_boot_offset_ms ~origin_ingame_offset samples =
   let o = { boot_ms = origin_boot_offset_ms; ingame = origin_ingame_offset } in
   let samples = take t.max_history samples in

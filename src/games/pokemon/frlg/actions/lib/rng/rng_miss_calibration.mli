@@ -5,7 +5,8 @@
     ({!Frlg_rng.Rng_miss_search}); the miss is logged and its correction may be
     persisted, decided by the fork's [update_history]
     ({!Frlg_rng.Rolling_calibrator.record}); the next attempt aims at the offset
-    scores' best. *)
+    scores' best (after one Pokémon at several advances, the boot offset's
+    alone). *)
 
 type summary_miss = {
   species : string option;
