@@ -41,4 +41,6 @@ them as before (no keyboard on either).
 frames, whole): `before-riding`, the frame before the Switch suspended the game;
 `suspended-<frame>`, error 2819-0042 through its OK button's pulse; and the HOME
 screens the old soft reset then pressed into, `home-software-options` and
-`home-latest-version-dialog`. None shows a profile.
+`home-latest-version-dialog`. `silph-co-stairs` is a LeafGreen run frame of
+console A, 2026-12-24 (640x360, whole), that the reader took for the error while the
+floor scrolled. None shows a profile.
