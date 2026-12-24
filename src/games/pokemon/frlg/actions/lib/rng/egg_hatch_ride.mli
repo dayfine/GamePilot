@@ -22,6 +22,7 @@ val legs : max_steps:int -> Daycare_step_route.leg list
 
 val ride :
   log:(string -> unit) ->
+  ?label:string ->
   ?on_steps:(int -> unit) ->
   max_steps:int ->
   unit ->
@@ -29,4 +30,4 @@ val ride :
 (** From the man on the bike: {!legs} until the hatch's "Huh?" or nickname
     question shows, then the hatch mashed through, back on the overworld.
     [false] when no hatch came. [on_steps]: the steps ridden, once a lap and at
-    the hatch. *)
+    the hatch. [label] ("Egg hatch") starts each log line. *)

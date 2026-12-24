@@ -293,6 +293,7 @@ let suite =
                   action "r" "register_bike" {|{}|};
                   action "b" "ride_bike" {|{}|};
                   action "x" "center_exit" {|{}|};
+                  action "f" "friendship_ride" {|{"steps": 10500}|};
                 ])
              (holds []) );
          ( "a catch kept as caught (no --options evolve) is known" >:: fun _ ->

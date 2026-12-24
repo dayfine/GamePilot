@@ -48,6 +48,7 @@ let keeping_actions =
     A.Daycare_take.name;
     A.Daycare_collect_egg.name;
     A.Daycare_decline_egg.name;
+    A.Friendship_ride.name;
   ]
 
 (* Named actions that use the member in --options slot. *)

@@ -82,13 +82,14 @@ let suite =
                action "m" "check_party_marks" "{}";
              ]
              all );
-         ( "a lift ride, a Safari exit and an egg declined keep every member"
+         ( "a lift, a Safari exit, an egg declined, a friendship ride: all kept"
          >:: fun _ ->
            check
              [
                action "l" "lift_floor" {|{"from": "1F", "to": "4F"}|};
                action "r" "safari_retire" "{}";
                action "e" "daycare_decline_egg" "{}";
+               action "f" "friendship_ride" {|{"steps": 10500}|};
              ]
              all );
          ( "a catch joins at the end: every member kept" >:: fun _ ->

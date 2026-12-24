@@ -68,6 +68,7 @@ let box_neutral_actions =
     Frlg_actions.Daycare_hatch_egg.name;
     Frlg_actions.Daycare_leave.name;
     Frlg_actions.Daycare_take.name;
+    Frlg_actions.Friendship_ride.name;
   ]
 
 (* A withdraw's named slots, each with the species taken from it

@@ -97,15 +97,13 @@ let lap_legs = List.length lap
 
 let log_lap ~log ~on_steps ~steps k =
   if k mod lap_legs = 1 then (
-    log
-      (Printf.sprintf "Egg hatch: lap %d, %d steps ridden." (k / lap_legs) steps);
+    log (Printf.sprintf "lap %d, %d steps ridden." (k / lap_legs) steps);
     on_steps steps)
 
 let log_hatch ~log steps =
-  log (Printf.sprintf "Egg hatch: \"Huh?\" within %d steps ridden." steps)
+  log (Printf.sprintf "\"Huh?\" within %d steps ridden." steps)
 
-let log_none ~log steps =
-  log (Printf.sprintf "Egg hatch: no hatch in %d steps." steps)
+let log_none ~log steps = log (Printf.sprintf "no hatch in %d steps." steps)
 
 let rec ride_from ~log ~on_steps glyphs k steps = function
   | [] ->
@@ -135,16 +133,17 @@ let hatch_probes glyphs =
   in
   white @ blue
 
-let ride ~log ?(on_steps = ignore) ~max_steps () =
+let ride ~log ?(label = "Egg hatch") ?(on_steps = ignore) ~max_steps () =
+  let log_ride line = log (label ^ ": " ^ line) in
   let glyphs = Text_data.glyphs () in
   match hatch_probes glyphs with
   | Error e ->
-      log ("Egg hatch: " ^ e);
+      log_ride e;
       false
   | Ok text_probes ->
       let hatched =
         Effects.with_probes (Frlg_readers.Dialog.probes @ text_probes)
-          (fun () -> ride_legs ~log ~on_steps glyphs (legs ~max_steps))
+          (fun () -> ride_legs ~log:log_ride ~on_steps glyphs (legs ~max_steps))
       in
       if hatched then (
         M.mash Wire.B mash_ms;

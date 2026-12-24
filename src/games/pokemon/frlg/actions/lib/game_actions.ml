@@ -288,5 +288,6 @@ let handlers ctx =
   @ Daycare_decline_egg.handlers ~log:ctx.log
   @ Daycare_collect_egg.handlers ~log:ctx.log ~party:ctx.party
   @ Daycare_hatch_egg.handlers ~log:ctx.log ~party:ctx.party
+  @ Friendship_ride.handlers ~log:ctx.log
   @ Teach_move.handlers ~log:ctx.log
   @ [ ("fossil", fun _ _ -> Talk.answer ~log:ctx.log ~yes:true ()) ]
