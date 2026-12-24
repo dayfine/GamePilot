@@ -201,12 +201,12 @@ def spread(v: Sequence[float]) -> str:
 def report_same(rows: List[Dict]) -> None:
     def table(title: str, keys: Sequence[str], told_only: bool = True) -> None:
         print(title)
-        print(f"{'':>28} {'apart':>6} {'pairs':>5} {'told':>4}  " + " ".join(f"{k.split('_')[-1]:>13}" for k in keys))
+        print(f"{'':>28} {'apart':>6} {'pairs':>5} {'n':>4}  " + " ".join(f"{k.split('_')[-1]:>13}" for k in keys))
         for name in sorted({r["src"] for r in rows}) + ["all"]:
             mine = [r for r in rows if name in ("all", r["src"])]
             for s in SPREADS_S + ("all",):
                 some = [r for r in mine if s == "all" or abs(r["apart"] - s) < 0.26]
-                told = [r for r in some if r["ok"] or not told_only]
+                told = [r for r in some if (r["ok"] or not told_only) and math.isfinite(r[keys[0]])]
                 if some and (s == "all" or name == "all"):
                     print(f"{name[-28:]:>28} {s:>6} {len(some):5d} {len(told):4d}  " + " ".join(spread([r[k] for r in told]) for k in keys))
 
