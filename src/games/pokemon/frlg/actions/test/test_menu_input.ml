@@ -45,8 +45,38 @@ let answer_no_missing_question () =
       Menu_input.run (fun () ->
           Menu_input.answer_no ~code:"no_question" "the offer"))
 
+(* Bill on Cinnabar: he walks up for [walk_ms] with no box up, then says
+   [pages] pages before his question. *)
+let answer_no_after_walk ~walk_ms ~pages =
+  let turned = ref 0 and answered = ref false in
+  let react screen (p : S.press) =
+    let show d s = S.show screen ~at_ms:(p.at_ms + d) s in
+    match (p.buttons, S.screen_at screen p.at_ms) with
+    | [ Wire.A ], S.Overworld -> show walk_ms S.Dialog_arrow
+    | [ Wire.B ], S.Dialog_arrow ->
+        incr turned;
+        show 100 S.Dialog;
+        show 400 (if !turned = pages then S.Question else S.Dialog_arrow)
+    | [ Wire.B ], S.Question ->
+        answered := true;
+        show 100 S.Overworld
+    | _ -> ()
+  in
+  let screen = S.create ~react () in
+  let result =
+    S.run screen (fun () ->
+        Menu_input.run (fun () ->
+            Menu_input.press Wire.A;
+            Menu_input.answer_no ~code:"no_question" "the offer"))
+  in
+  (result, !answered)
+
 let tests =
   [
+    ( "answer_no: the speaker's walk up counts as no page" >:: fun _ ->
+      let result, answered = answer_no_after_walk ~walk_ms:7000 ~pages:7 in
+      assert_that result is_ok;
+      assert_that answered (equal_to ~printer:string_of_bool true) );
     ( "answer_no: turns page with B and answers NO on the Yes/No box"
     >:: fun _ ->
       let result, answered, presses = answer_no_with_page () in

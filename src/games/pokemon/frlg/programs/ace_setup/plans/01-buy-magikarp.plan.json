@@ -82,11 +82,8 @@
       },
       {
         "id": "no_nickname",
-        "kind": "answer",
-        "args": {
-          "yes": false
-        },
-        "why": "No nickname.",
+        "kind": "talk",
+        "why": "No nickname: the B that ends buy_magikarp's text answers NO. This talk clears what the salesman still says.",
         "skip_if": ["pokedex_seen:magikarp"]
       },
       {

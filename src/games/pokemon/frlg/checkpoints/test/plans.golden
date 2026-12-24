@@ -17,7 +17,7 @@ postconditions:
 none
 no repeat
 == ace_setup/plans/01-buy-magikarp.plan.json
-frlg 01-buy-magikarp from anywhere outdoors: 3 game_action, 3 route, 1 talk, 2 answer, 1 scene
+frlg 01-buy-magikarp from anywhere outdoors: 3 game_action, 3 route, 2 talk, 1 answer, 1 scene
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
 to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north
 make_room: [pc_deposit] game_action {"member":"holding_no_mail"}
@@ -25,7 +25,7 @@ withdraw: [pc_withdraw] game_action {} skip_if pokedex_not_seen:magikarp
 to_salesman: [run] route to Route4_PokemonCenter_1F (2, 3) west skip_if pokedex_seen:magikarp
 talk_salesman: talk skip_if pokedex_seen:magikarp
 buy_magikarp: answer yes skip_if pokedex_seen:magikarp once_per_save
-no_nickname: answer no skip_if pokedex_seen:magikarp
+no_nickname: talk skip_if pokedex_seen:magikarp
 clear_salesman_text: scene => Route4_PokemonCenter_1F (2, 3) west skip_if pokedex_seen:magikarp
 back_to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north
 retries 3

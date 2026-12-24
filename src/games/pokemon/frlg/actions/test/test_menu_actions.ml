@@ -563,6 +563,11 @@ let answer ~yes () =
   Printf.sprintf "%s; %s; answered %s" (outcome result) (S.presses_text screen)
     !answered
 
+let no_question () =
+  let screen = S.create () in
+  let result = S.run screen (Talk.answer ~log ~yes:false) in
+  Printf.sprintf "%s; %s" (outcome result) (S.presses_text screen)
+
 (* A key item's row shows no count; any other's is read. *)
 let found_count pocket read =
   Option.fold ~none:"none" ~some:string_of_int
@@ -688,8 +693,10 @@ let () =
         cut_yes_taken "ok; up, A x3, B x5, up";
       case "answer YES: A to the person, the page, YES, the settle"
         (answer ~yes:true) "ok; A x3, B x6; answered YES";
-      case "answer NO: the talk, whose B answers NO" (answer ~yes:false)
-        "ok; A, B x8; answered NO";
+      case "answer NO: A to the person, the page, NO, the settle"
+        (answer ~yes:false) "ok; A, B x8; answered NO";
+      case "answer NO: no question shows, as after a walk a tile short"
+        no_question "failed no_question: the Yes/No question did not show; A";
       case "a key item found counts one, whatever its row reads"
         (fun () -> found_count Frlg_readers.Bag_screen.Key_items None)
         "1";
