@@ -382,6 +382,14 @@ let test_between_fights () =
   in
   check "poisoned + missing 30 HP uses antidote + super-potion"
     (p5 = [ "antidote"; "super-potion" ]);
+  let burned bag =
+    Between_fights.plan ~reserve
+      { hp = 130; max_hp = 160; status = Poisoned_or_burned; bag }
+  in
+  check "poisoned or burned uses a full-heal, not an antidote"
+    (burned full_bag = [ "full-heal"; "super-potion" ]);
+  check "without full-heals no other status's cure is spent"
+    (burned (List.remove_assoc "full-heal" full_bag) = [ "super-potion" ]);
   (* Champion with need_elixir -> appends elixir. *)
   let p6 =
     Between_fights.plan ~need_elixir:true ~reserve:[]
