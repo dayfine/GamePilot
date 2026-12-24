@@ -141,6 +141,13 @@ let planned run known =
 
 type vitamin = { item : string; count : int; held : int }
 
+(* What the bag lacks; a kind not needed was not counted, so not named. *)
+let shortage vitamins =
+  List.filter (fun v -> v.count > 0) vitamins
+  |> List.map (fun v ->
+         Printf.sprintf "%d %s needed, %d in the bag" v.count v.item v.held)
+  |> String.concat "; "
+
 (* The bag's count of each kind to give. *)
 let vitamins run (feed : V.feed) =
   let held item count =
@@ -152,8 +159,7 @@ let vitamins run (feed : V.feed) =
   let* protein = held "protein" feed.protein in
   let* iron = held "iron" feed.iron in
   if protein.held < protein.count || iron.held < iron.count then
-    fail ~repeats:true "vitamins_short" "%s needed, the bag holds %d and %d"
-      (feed_text feed) protein.held iron.held
+    fail ~repeats:true "vitamins_short" "%s" (shortage [ protein; iron ])
   else Ok (protein, iron)
 
 (* The summary at Lv 19 after the vitamins given so far. *)

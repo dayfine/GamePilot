@@ -11,7 +11,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Before you start
 
-- Have FireRed's National Dex. Without it the game stops the evolution.
+- Have FireRed's National Dex. The pre-flight does not check for it. Without it the game itself stops the evolution, and the program fails with `species_wrong` after the candies and vitamins are used; nothing is saved.
 - Save outdoors in Kanto with a Pokemon that knows Fly in the party. From the Sevii Islands, take the ferry first.
 - Have a spare shiny Tyrogue in the PC with a party slot free, or in the party. It must not have battled or had vitamins, and the lower its level the better: a freshly hatched one is ideal.
 - Keep the Tyrogue you want to stay a Tyrogue in its living-dex slot (Box 6, position 18, counted from 0). The program never takes that one from the PC. In the party it can't tell the two apart, and it stops when it sees two.
@@ -29,9 +29,13 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Running it
 
-You can run the evolution with no vitamins in the bag. If the Tyrogue needs some, it stops, says how
-many of which, and saves nothing. Then run the shopping trip with those counts, for example
-`--options protein=4 --options iron=0`, and run the evolution again.
+Do not start with the shopping step. In this order:
+
+1. Run the evolution step first, with no vitamins in the bag. If the Tyrogue needs some, it stops
+   with `vitamins_short`, names what is short, and saves nothing.
+2. Run the shopping step with exactly those numbers, and give both, a 0 too: for example
+   `--options protein=4 --options iron=0`.
+3. Run the evolution step again.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -45,6 +49,10 @@ Give each as `--options KEY=VALUE`:
 | `iron` | 0 to 10 | default `10` | how many Iron to buy |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 <!-- /generated -->
+
+**The commands below run both steps, shopping first. Without counts that buys 10 Protein and 10 Iron
+for ¥196,000 and saves, before the program knows what the Tyrogue needs.** To run one step alone,
+name its checkpoint in both `--from` and `--to`.
 
 <!-- generated:commands -->
 ```sh
@@ -83,7 +91,8 @@ back the Tyrogue, the candies and the vitamins.
 
 | It says | What to do |
 |---|---|
-| `vitamins_short` | Buy the Protein or Iron it names. |
+| `vitamins_short` | Buy the missing Protein or Iron it names, and no more. |
+| `species_wrong` after the last candy | It did not become a Hitmontop. Check that the game has the National Dex. |
 | `vitamins_cannot` | Vitamins can't make this Tyrogue's stats equal at level 20. It needs EVs from battles, which this program does not do; use another spare. |
 | `ivs_unsure` | It was read at too few levels. Use a spare at a lower level. |
 | `stats_inconsistent` | A stat was misread, or the Tyrogue has battled or had vitamins. |
