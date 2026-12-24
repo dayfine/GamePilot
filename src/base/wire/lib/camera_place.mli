@@ -48,7 +48,8 @@ type hit = {
       *)
   sd : camera;
       (** standard deviations from the matches' scatter, without the map's own
-          error *)
+          error. Can be far too small when only far scenery is in view: never
+          trust it alone. *)
 }
 (** The camera one map gives. *)
 
