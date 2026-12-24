@@ -11,7 +11,7 @@ val max_list_rows : int
 (** More rows than any pocket lists. *)
 
 val cancel : string
-(** The list's last row. *)
+(** The list's last row, ["CANCEL"]: English only. *)
 
 type game_steps = {
   read_row : int -> string option;  (** the name on a screen row, from 0 *)

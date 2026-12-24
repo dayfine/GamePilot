@@ -26,9 +26,10 @@ let key_items =
    fourth row, the list on its last six. *)
 let top_after taps = max 0 (min (taps - 3) (List.length key_items - 6))
 
-(* The first [stale] reads after a tap show [stale_text] of the row before it;
-   the [lost]-th batch of taps is not taken. *)
-let find ?(stale = 0) ?(stale_text = Option.some) ?lost name =
+(* The first [stale] reads after a tap show [stale_text] of the row before it,
+   after the [late]-th batch of taps only when that is given; the [lost]-th
+   batch of taps is not taken. *)
+let find ?(stale = 0) ?(stale_text = Option.some) ?late ?lost name =
   let taps = ref 0 and shown = ref 0 and old_reads = ref 0 and batch = ref 0 in
   S.find
     {
@@ -44,8 +45,9 @@ let find ?(stale = 0) ?(stale_text = Option.some) ?lost name =
         (fun n ->
           incr batch;
           if Some !batch <> lost then taps := !taps + n;
-          old_reads := stale;
-          if stale = 0 then shown := top_after !taps);
+          let lags = Option.fold late ~none:true ~some:(Int.equal !batch) in
+          old_reads := if lags then stale else 0;
+          if !old_reads = 0 then shown := top_after !taps);
       wait_reread = ignore;
     }
     name
@@ -67,6 +69,9 @@ let test_a_picture_from_before_the_scroll_passes_no_item _ =
   assert_that (find ~stale:1 "COIN CASE") (found coin_case);
   assert_that (find ~stale:3 "COIN CASE") (found coin_case)
 
+let test_one_late_picture_passes_no_item _ =
+  assert_that (find ~stale:1 ~late:3 "COIN CASE") (found coin_case)
+
 let test_a_row_unread_during_the_scroll_is_read_again _ =
   let stale_text _ = None in
   assert_that (find ~stale:2 ~stale_text "COIN CASE") (found coin_case);
@@ -84,6 +89,8 @@ let () =
            "found on a shown row, past a scroll, or absent" >:: test_found;
            "a picture from before the scroll passes no item"
            >:: test_a_picture_from_before_the_scroll_passes_no_item;
+           "one late picture among prompt ones passes no item"
+           >:: test_one_late_picture_passes_no_item;
            "a row unread during the scroll is read again"
            >:: test_a_row_unread_during_the_scroll_is_read_again;
            "a lost tap passes no item" >:: test_a_lost_tap_passes_no_item;
