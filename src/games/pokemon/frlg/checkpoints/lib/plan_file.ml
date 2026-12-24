@@ -65,34 +65,3 @@ let apply_postcondition_options options (p : Pokemon_engine.Postconditions.t) =
   | Some sweeper when sweeper <> "blastoise" ->
       { p with party = Option.map (substitute_party ~sweeper) p.party }
   | _ -> p
-
-(* What a prize costs on FireRed more than in the options' game: the plans
-   promise the coins FireRed's prices leave. *)
-let prize_saving options (e : Pokemon_engine.Plan.event) =
-  let module G = Frlg_actions.Game_corner in
-  match (e.kind, e.way) with
-  | Named_action args, Some "redeem_prize_mon" -> (
-      match G.prize_slot_of_args ~where:"" args with
-      | Error _ -> 0
-      | Ok row ->
-          let cost prize = Option.fold ~none:0 ~some:snd prize in
-          cost (G.prize_coins row) - cost (G.prize_coins ~options row))
-  | _ -> 0
-
-let coins_by_game options events (p : Pokemon_engine.Postconditions.t) =
-  let saved =
-    List.fold_left (fun sum e -> sum + prize_saving options e) 0 events
-  in
-  match p.coins with
-  | Some (Engine_postcondition.Count.Gained n) ->
-      { p with coins = Some (Gained (n + saved)) }
-  | Some (Exactly _ | At_least _) | None -> p
-
-let apply_options options (plan : Pokemon_engine.Plan.t) =
-  let apply p =
-    apply_postcondition_options options p
-    |> coins_by_game options plan.checkpoint.events
-  in
-  Pokemon_engine.Plan.update
-    ~postconditions:(Option.map apply plan.postconditions)
-    plan
