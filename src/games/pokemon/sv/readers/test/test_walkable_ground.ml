@@ -2,9 +2,10 @@
    upper-half lookahead grass/trail HSV boxes, a feet anchor, and a widened
    connected-to-feet gray texture band). Synthetic core.find@1 and
    core.gray_pixels@1 fakes test probe geometry, rough-rock discounting,
-   cliff-island BFS exclusion, and lookahead HSV intersection; ten real
-   Console A Area Zero frames (Scarlet and Violet) plus their 9-way color-
-   shifted copies verify open ground vs. rock-wall and boulder scenes. *)
+   cliff-island BFS exclusion, and lookahead HSV intersection; sixteen real
+   Area Zero frames (Scarlet and Violet) plus their 9-way color-shifted copies
+   verify open ground vs. rock-wall and boulder scenes, and dark cave rock,
+   which is not shaded grass, and grass too dark to count. *)
 open OUnit2
 open Matchers
 module Wg = Sv_readers.Walkable_ground
@@ -200,7 +201,15 @@ let console_frames = fixture "walkable-ground"
 let shifted_frames = fixture "walkable-ground.shifted"
 let shifts = 9
 
-type scene = Open_centre | Blocked_centre | Left_blocked_right_open
+type scene =
+  | Open_centre
+  | Blocked_centre
+  | Left_blocked_right_open
+  | Cave_rock  (** nothing in view is grass: no side reads open *)
+  | Dark_grass
+      (** where the reader stops: grass of value about 51 (the range starts at
+          70), as a scene fades in. The same view reads 0.78 on the left one
+          frame later, fully lit. *)
 
 let expected =
   [
@@ -214,9 +223,17 @@ let expected =
     ("close-cliff-wall", Blocked_centre);
     ("river-rock-wall", Blocked_centre);
     ("left-rock-right-grass", Left_blocked_right_open);
+    ("cave-wall-friend", Cave_rock);
+    ("cave-wall-friends-both-sides", Cave_rock);
+    ("cave-wall-ahead", Cave_rock);
+    ("cave-wall-blank", Cave_rock);
+    ("cave-wall-near", Cave_rock);
+    ("dark-grass-fade-in", Dark_grass);
   ]
 
-let check_scene ~open_min (path, probes) =
+let widest (r : Wg.reading) = Float.max r.centre (Float.max r.left r.right)
+
+let check_scene ~open_min ~cave_max (path, probes) =
   let r = Wg.read (frame probes) in
   match List.assoc (frame_name path) expected with
   | Open_centre ->
@@ -226,10 +243,17 @@ let check_scene ~open_min (path, probes) =
   | Blocked_centre -> assert_that r.centre (lt (module Float_ord) 0.30)
   | Left_blocked_right_open ->
       assert_that (r.right -. r.left) (gt (module Float_ord) 0.25)
+  | Cave_rock -> assert_that (widest r) (lt (module Float_ord) cave_max)
+  | Dark_grass -> assert_that (widest r) (lt (module Float_ord) 0.05)
 
-let frame_case ~open_min item =
+(* 12 more green turns the grey cliff across the river, not the dark grass, into
+   grass (0.84 on the right; the range before it was narrowed did the same). *)
+let checked_when_shifted (path, _) =
+  not (String.equal path "gplus12/dark-grass-fade-in.jpg")
+
+let frame_case ~open_min ~cave_max item =
   let path, _ = item in
-  path >:: fun _ -> check_scene ~open_min item
+  path >:: fun _ -> check_scene ~open_min ~cave_max item
 
 let every_frame_expected _ =
   let n = List.length expected in
@@ -242,17 +266,21 @@ let report_headroom () =
   let print_set tag items =
     let min_open = ref 1. in
     let max_blocked = ref 0. in
+    let max_cave = ref 0. in
     List.iter
       (fun (path, probes) ->
         let r = Wg.read (frame probes) in
         match List.assoc (frame_name path) expected with
         | Open_centre -> min_open := Float.min !min_open r.centre
         | Blocked_centre -> max_blocked := Float.max !max_blocked r.centre
-        | Left_blocked_right_open -> ())
+        | Cave_rock -> max_cave := Float.max !max_cave (widest r)
+        | Left_blocked_right_open | Dark_grass -> ())
       items;
     Printf.printf
-      "walkable-ground (%s): min_open_centre=%.3f max_blocked_centre=%.3f\n%!"
-      tag !min_open !max_blocked
+      "walkable-ground (%s): min_open_centre=%.3f max_blocked_centre=%.3f \
+       max_cave=%.3f\n\
+       %!"
+      tag !min_open !max_blocked !max_cave
   in
   print_set "unshifted" console_frames;
   print_set "shifted" shifted_frames
@@ -282,7 +310,11 @@ let () =
            >:: test_ahead_hsv_caps_smooth_blue_cliff;
            "every real frame has an expectation" >:: every_frame_expected;
            "real Console A Area Zero frames"
-           >::: List.map (frame_case ~open_min:0.45) console_frames;
+           >::: List.map
+                  (frame_case ~open_min:0.45 ~cave_max:0.1)
+                  console_frames;
            "9-way shifted Console A Area Zero frames"
-           >::: List.map (frame_case ~open_min:0.33) shifted_frames;
+           >::: List.map
+                  (frame_case ~open_min:0.33 ~cave_max:0.2)
+                  (List.filter checked_when_shifted shifted_frames);
          ])

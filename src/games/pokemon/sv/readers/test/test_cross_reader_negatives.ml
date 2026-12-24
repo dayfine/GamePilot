@@ -60,6 +60,15 @@ let minimap_overlaps =
   let arrow = overlap "Player_arrow" "the minimap's player arrow" in
   let flag = overlap "Minimap_destination_marker" "a destination flag" in
   let objective = overlap "Minimap_objective_marker" "an objective's hexagon" in
+  let cave_walls_with_flag =
+    [
+      "cave-wall-ahead";
+      "cave-wall-blank";
+      "cave-wall-friends-both-sides";
+      "cave-wall-near";
+    ]
+  in
+  let cave_walls = "cave-wall-friend" :: cave_walls_with_flag in
   let orthworm_arrows =
     List.filter (fun n -> n <> "violet-missed-look") orthworm_frames
   in
@@ -80,6 +89,7 @@ let minimap_overlaps =
            "evolution-learn-message";
          ]);
     ball "alert-mark-shade" (All_but [ "mark-shaded-herd" ]);
+    ball "walkable-ground" (Only cave_walls);
     north "overworld" (All_but overworld_without_radar);
     north "alert-mark-shade"
       (Only
@@ -90,6 +100,7 @@ let minimap_overlaps =
            "mark-shaded-near-beam";
            "none-cave-pack-side";
          ]);
+    north "walkable-ground" (Only cave_walls_with_flag);
     arrow "overworld" (Only (orthworm_arrows @ stairs @ path));
     flag "overworld" (All_but non_flag_overworld);
     flag "alert-mark-shade"
@@ -101,6 +112,7 @@ let minimap_overlaps =
            "none-cave-pack-side";
            "none-cave-red-hair-near";
          ]);
+    flag "walkable-ground" (Only cave_walls_with_flag);
     objective "overworld" (Only ("stairs-below" :: orthworm_frames));
   ]
 
@@ -180,6 +192,7 @@ let known_defects =
         ("map_app", 14);
         ("new-game", 8);
         ("overworld", 3);
+        ("walkable-ground", 3);
       ];
     defect "White_triangle"
       "a white shape on a snow slope reads as the triangle"
