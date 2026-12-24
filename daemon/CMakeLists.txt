@@ -131,6 +131,7 @@ add_library(gamepilot_core STATIC
   src/log_tail.cpp
   src/mgba_backend.cpp
   src/net.cpp
+  src/point_map_store.cpp
   src/press_latency.cpp
   src/probe_evaluation.cpp
   src/probes.cpp

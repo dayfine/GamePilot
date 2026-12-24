@@ -58,6 +58,11 @@ let result_round_trips =
         Wire.(
           json_of_upload_template_result
             (decoded (upload_template_result_of_json j))) );
+    ( "probe.upload_point_map",
+      fun j ->
+        Wire.(
+          json_of_upload_point_map_result
+            (decoded (upload_point_map_result_of_json j))) );
     ( "subscribe",
       fun j ->
         Wire.(json_of_subscribe_result (decoded (subscribe_result_of_json j)))
@@ -269,6 +274,25 @@ let test_template_upload dir _ =
            {|{"jsonrpc":"2.0","id":1,"method":"probe.upload_template","params":{"png":%S}}|}
            text))
     [ "TWF"; "TW=u"; "TQ==TWFu"; "T!Fu" ]
+
+(* The golden map's two points and descriptors come back as the bytes sent. *)
+let test_point_map_upload dir _ =
+  let points = Bytes.create 24 in
+  List.iteri
+    (fun i v -> Bytes.set_int32_le points (4 * i) (Int32.bits_of_float v))
+    [ 0.25; 0.5; 3.5; -1.5; -0.75; 12. ];
+  assert_that
+    (golden_message dir "80-upload_point_map.request.json")
+    (matching ~msg:"map upload decoded as something else"
+       (function Wire.Request { call; _ } -> Some call | _ -> None)
+       (equal_to ~printer:call_text ~msg:"map upload differs"
+          (Wire.Upload_point_map
+             {
+               points = Bytes.to_string points;
+               descriptors = String.init 256 Char.chr;
+             })));
+  is_rejected ~msg:"bad base64 in a map decoded"
+    {|{"jsonrpc":"2.0","id":1,"method":"probe.upload_point_map","params":{"points":"TWF","descriptors":""}}|}
 
 let test_probe_constructors _ =
   let box = { Wire.x = 0.; y = 0.; w = 1.; h = 1. } in
@@ -743,6 +767,7 @@ let () =
            "other kind with color stats fields stays Other" >:: test_other_kind;
            "probe result without kind rejected" >:: test_no_kind;
            "template upload" >:: test_template_upload dir;
+           "point map upload" >:: test_point_map_upload dir;
            "color count" >:: test_color_count dir;
            "daemon status" >:: test_daemon_status dir;
            "probe constructors and upload round trip"

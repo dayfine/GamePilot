@@ -33,6 +33,16 @@ std::string require_string(const pa::JsonObject& params, const char* key) {
   return *value;
 }
 
+// The bytes of a base64 param.
+std::string require_base64(const pa::JsonObject& params, const char* key) {
+  std::optional<std::string> bytes = decode_base64(require_string(params, key));
+  if (!bytes) {
+    throw RpcError(kInvalidParams,
+                   std::string(key) + " must be padded base64");
+  }
+  return std::move(*bytes);
+}
+
 double require_number(const pa::JsonObject& params, const char* key) {
   const pa::JsonValue& value = require(params, key);
   if (!value.is_float()) {
@@ -717,11 +727,12 @@ SaveParams decode_save(const pa::JsonObject& params) {
 }
 
 UploadTemplateParams decode_upload_template(const pa::JsonObject& params) {
-  std::optional<std::string> png = decode_base64(require_string(params, "png"));
-  if (!png) {
-    throw RpcError(kInvalidParams, "png must be padded base64");
-  }
-  return UploadTemplateParams{std::move(*png)};
+  return UploadTemplateParams{require_base64(params, "png")};
+}
+
+UploadPointMapParams decode_upload_point_map(const pa::JsonObject& params) {
+  return UploadPointMapParams{require_base64(params, "points"),
+                              require_base64(params, "descriptors")};
 }
 
 SubscribeParams decode_subscribe(const pa::JsonObject& params) {
@@ -976,6 +987,12 @@ pa::JsonObject save_result(std::int64_t seq) {
 pa::JsonObject upload_template_result(const std::string& hash) {
   pa::JsonObject result;
   result["template"] = hash;
+  return result;
+}
+
+pa::JsonObject upload_point_map_result(const std::string& hash) {
+  pa::JsonObject result;
+  result["map"] = hash;
   return result;
 }
 
