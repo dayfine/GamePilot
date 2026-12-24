@@ -20,16 +20,6 @@ val pocket_of_item : string -> Frlg_readers.Bag_screen.pocket
     Key Items for a key item's name (["coin-case"]), else Items. (Berries are
     not looked up yet.) *)
 
-val shown_rows : int
-(** Rows the list shows: 6. *)
-
-val scroll_row : int
-(** The window row the cursor stops on going down: 3. *)
-
-val taps_to_reveal : int -> int
-(** Taps from the list's top before list row [k] (from 0) shows on the screen's
-    bottom row: 0 while [k] is one of the first six, else [k - 2]. *)
-
 val pocket_top : Frlg_readers.Bag_screen.pocket -> unit
 (** In the open bag (the Start menu's or a battle's BAG): to the pocket and its
     list's top row. Fails as [no_bag] or [no_pocket]. *)
