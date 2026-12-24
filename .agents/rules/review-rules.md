@@ -952,9 +952,10 @@ into `fixtures/cross.probes.jsonl`. A reader PR that adds images adds its whole 
 `dev/reader_fixtures/redact_frame.py` greyed outside the reader's boxes) to the sample and its
 reader to `sv_cross_readers.ml`. A wrong reading is never hidden by loosening the test: it is fixed
 in that reader's PR, or counted in the test's known defects, a list that only shrinks, with one
-exception: a count may rise for a reader already listed, only by misreads on frames new to the
-sample, and the PR names them. A reader not yet listed, or more misreads on frames already there,
-still fails.
+exception: a count may rise for a reader already listed, only by old misreads that frames new to
+the sample expose (ones the reader already made before the PR), and the PR names them. A PR that
+loosens a listed reader so that it misreads more, on new frames or old, still fails, and so does a
+reader not yet listed.
 
 A reader a program reads in one scene only (its probe subscribed for one plan step) may be listed
 in the test's `one_scene_readers`, with the step that reads it and the reason: the test still

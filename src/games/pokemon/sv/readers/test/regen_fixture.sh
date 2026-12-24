@@ -42,7 +42,8 @@
 # over snow, grass, a village and a city; the Blueberry bridge's overworld
 # and its "no ride here" dialog, and dusk ground and a green floor with no menu,
 # 2026-12-02 to 12-14; PNG, each redacted to the probed
-# boxes by redact_frame.py with KEEP 'sv\.(ride_indicator|dialog)') probed
+# boxes by redact_frame.py with KEEP 'sv\.(ride_indicator|dialog)') and
+# scenes/map_app's clear-destination-zh-Hant, probed
 # with Ride_indicator's strip and Dialog_box (write_probe_spec.exe ride),
 # shifted the same way. And fixtures/dex-rewards.probes.jsonl and its
 # .shifted.probes.jsonl: images/dex-rewards (console A's Pokédex, main menu
@@ -483,12 +484,12 @@ mkdir -p "$rf/shifted"
 for dir in "$rf" "$rf/shifted"; do
   "_build/default/$here/write_probe_spec.exe" ride > "$dir/spec.json"
 done
-cp "$here"/images/ride/*.png "$rf"
-(cd "$rf" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+cp "$here"/images/ride/*.png "$here/scenes/map_app/clear-destination-zh-Hant.jpg" "$rf"
+(cd "$rf" && "$tool" --spec spec.json --viewport native $(ls *.png *.jpg)) \
   > "$here/fixtures/ride.probes.jsonl"
-(cd "$here/images/ride" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$rf/shifted" $(ls *.png))
-(cd "$rf/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+(cd "$rf" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$rf/shifted" $(ls *.png *.jpg))
+(cd "$rf/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png */*.jpg)) \
   > "$here/fixtures/ride.shifted.probes.jsonl"
 
 dr="$work/dex-rewards"

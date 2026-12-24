@@ -3,7 +3,8 @@
    probed into fixtures/cross.probes.jsonl): a reader reads nothing on another
    reader's frame, but for the true overlaps listed here. The known defects are
    readers that do read their target where it is not; the test prints them and
-   holds each to its count, so the list only shrinks. *)
+   holds each to its count. The list only shrinks, but for old misreads that
+   frames new to the sample expose (R40, .agents/rules/review-rules.md). *)
 open OUnit2
 module C = Cross_reader_negatives
 open C
