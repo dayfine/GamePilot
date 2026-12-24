@@ -12,7 +12,7 @@ let seed = 0x2EC0
 let aim = 602
 let held : Frlg_rng.Rng_calibration_history.state = { seed; advance = aim }
 
-let pair advance : EM.hit =
+let pair ?(shiny = Frlg_rng.Pokemon_generation.Star) advance : EM.hit =
   let st advance = Frlg_rng.Rng_state.of_seed ~seed ~advance Any in
   let held = st advance and pickup = st 2500 in
   {
@@ -21,7 +21,7 @@ let pair advance : EM.hit =
     egg = Frlg_rng.Egg_search.generate ~held ~pickup;
     held_delta = 0;
     pickup_delta = 0;
-    shiny = Normal;
+    shiny;
   }
 
 let reading level : MS.observation =
@@ -45,7 +45,9 @@ let named eggs =
     (E.saved_elsewhere t)
 
 let says name eggs want =
-  name >:: fun _ -> assert_that (named eggs) (equal_to want)
+  name >:: fun _ ->
+  assert_that (named eggs)
+    (equal_to ~printer:(Option.fold ~none:"none" ~some:string_of_int) want)
 
 let lead_tests =
   [
@@ -72,6 +74,68 @@ let lead_tests =
       (Some 599);
   ]
 
+(* As [named], the last egg plain on the aim's shiny pickup. *)
+let named_after_plain_hit eggs =
+  let t = List.fold_left (fun t egg -> add t [ egg ]) (E.start ~held) eggs in
+  (match E.plain_hit t with
+  | Aim_ruled_out t -> E.saved_elsewhere t
+  | Unproven | Only_aim_fits -> None)
+  |> Option.map (fun (s : Frlg_rng.Rng_calibration_history.state) -> s.advance)
+
+let plain_hit name eggs want =
+  name >:: fun _ ->
+  assert_that
+    (named_after_plain_hit eggs)
+    (equal_to ~printer:(Option.fold ~none:"none" ~some:string_of_int) want)
+
+let ruled_out_tests =
+  [
+    plain_hit "a plain hit that fits one other frame names it"
+      [ [ 599; 602 ] ]
+      (Some 599);
+    plain_hit "a plain hit that fits only the aim blames no save" [ [ 602 ] ]
+      None;
+    plain_hit "two other frames level name none" [ [ 595; 599; 602 ] ] None;
+    plain_hit "an earlier egg settles between them"
+      [ [ 599; 602 ]; [ 595; 599; 602 ] ]
+      (Some 599);
+    plain_hit "earlier eggs cannot name a frame the plain hit does not fit"
+      [ [ 599; 602 ]; [ 599; 602 ]; [ 595; 602 ] ]
+      None;
+    plain_hit "eggs that fit the aim alone outweigh one plain hit"
+      [ [ 602 ]; [ 602 ]; [ 602 ]; [ 602 ]; [ 602 ]; [ 595; 602 ] ]
+      None;
+    plain_hit "as many eggs for the frame as for the aim still name it"
+      [ [ 595 ]; [ 602 ]; [ 595; 602 ] ]
+      (Some 595);
+  ]
+
+(* The verdict on one egg that fits another frame and, on the aim, pickups with
+   these shinies. *)
+let verdict on_aim =
+  let pairs = pair 599 :: List.map (fun shiny -> pair ~shiny aim) on_aim in
+  let search : Egg_calibration_refine.search =
+    { pairs = (fun _ -> pairs); indistinguishable = (fun _ -> false) }
+  in
+  match
+    E.plain_hit (E.add ~log:ignore search [ reading 5 ] (E.start ~held))
+  with
+  | Unproven -> "unproven"
+  | Only_aim_fits -> "only the aim fits"
+  | Aim_ruled_out _ -> "aim ruled out"
+
+let judged name on_aim want =
+  name >:: fun _ -> assert_that (verdict on_aim) (equal_to ~printer:Fun.id want)
+
+let verdict_tests =
+  [
+    judged "shiny pickups alone on the aim rule it out" [ Star; Square ]
+      "aim ruled out";
+    judged "a pickup beside the shiny one proves nothing" [ Star; Normal ]
+      "unproven";
+    judged "no pair on the aim proves nothing" [] "unproven";
+  ]
+
 let fits_held levels = E.fits_held (add (E.start ~held) levels)
 
 let reading_tests =
@@ -87,4 +151,7 @@ let reading_tests =
       assert_that (E.fits_held t) (equal_to true) );
   ]
 
-let () = run_test_tt_main ("egg_held_evidence" >::: lead_tests @ reading_tests)
+let () =
+  run_test_tt_main
+    ("egg_held_evidence"
+    >::: lead_tests @ ruled_out_tests @ verdict_tests @ reading_tests)

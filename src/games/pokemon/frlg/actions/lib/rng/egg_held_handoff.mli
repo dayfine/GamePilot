@@ -25,6 +25,13 @@ val correct :
     alone, so the next held phase hatches to calibrate before it commits again.
 *)
 
+val aim_at_frame :
+  Egg_rng_plan.plan ->
+  Frlg_rng.Rng_calibration_history.state ->
+  verified:bool ->
+  Egg_rng_plan.plan
+(** The plan pinned to the one held frame a save holds. *)
+
 val with_held_commit :
   options:Run_options.t ->
   Egg_rng_plan.plan ->

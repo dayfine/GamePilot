@@ -31,11 +31,27 @@ val add :
 val fits_held : t -> bool
 (** Whether the newest egg fits the held frame aimed at. *)
 
+(** What the newest egg, plain though its hit was a shiny pickup, proves. *)
+type plain_hit =
+  | Unproven
+      (** It also fits the aim on a pickup that is not shiny (or not the aim at
+          all): an ordinary miss. *)
+  | Only_aim_fits
+      (** It fits the aim on shiny pickups alone, and no other held advance: the
+          save is not what is wrong. *)
+  | Aim_ruled_out of t
+      (** It fits the aim on shiny pickups alone, and another held advance: the
+          save does not hold the aim. *)
+
+val plain_hit : t -> plain_hit
+(** Judged on the pairs that fit all the newest egg's readings. *)
+
 val wrong_save_lead : int
-(** 3: how many more eggs another held advance must explain. *)
+(** 3: how many more eggs another held advance must explain, unless the aim is
+    ruled out ({!Aim_ruled_out}). *)
 
 val saved_elsewhere : t -> H.state option
-(** The frame the save holds instead: the one other advance ahead of the aim by
-    {!wrong_save_lead} eggs (those fitting it and not the aim, less those
-    fitting the aim and not it). An egg that fits both, or neither, says
-    nothing; two advances level at the front, [None]. *)
+(** The frame the save holds instead: the one other advance {!wrong_save_lead}
+    eggs ahead of the aim, or, with the aim ruled out, the one of that egg's
+    that fits the most eggs, among those not behind the aim. An egg that fits
+    both or neither says nothing; level at the front, [None]. *)

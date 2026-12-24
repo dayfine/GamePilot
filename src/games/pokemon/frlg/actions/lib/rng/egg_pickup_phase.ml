@@ -7,7 +7,8 @@
    the attempt count is the plan's, not MAX_RESETS; no egg in the party stops
    the run; a plain egg from any of shiny_advances ends it. GamePilot's own:
    the watch page's counters, the held window's radius (held_search_radius)
-   and the stop on a save the eggs contradict (Egg_held_evidence). *)
+   and, on an unverified save (Egg_held_evidence), the end that names another
+   held frame and a plain hit that proves nothing counted as a miss. *)
 
 module Id = Egg_seed_id
 module H = Frlg_rng.Rng_calibration_history
@@ -147,6 +148,27 @@ let off_save state =
     ~some:(fun e -> not (Egg_held_evidence.fits_held e))
     state.evidence
 
+let not_held_line t =
+  Printf.sprintf
+    "Egg RNG pickup: a plain egg on the shiny pickup, so the save does not \
+     hold held %04X@%d."
+    t.held_seed t.held_advance
+
+(* The egg recorded a hit on a shiny pickup, yet it is plain: as the fork, the
+   run ends. GamePilot's own, on a save not verified: what the egg's pairs
+   prove decides ({!Egg_held_evidence.plain_hit}). *)
+let plain_on_target g t state =
+  match Option.map Egg_held_evidence.plain_hit state.evidence with
+  | None | Some Only_aim_fits ->
+      g.log "Target Hit!";
+      (Target_hit, state)
+  | Some Unproven ->
+      g.log "Missed target: the egg also fits a pickup that is not shiny.";
+      (Next, state)
+  | Some (Aim_ruled_out evidence) ->
+      g.log (not_held_line t);
+      (Next, { state with evidence = Some evidence })
+
 (* The egg's Lv5 reading refined into the pickup history. *)
 let refine g t state ~slot obs =
   let radius =
@@ -169,13 +191,11 @@ let refine g t state ~slot obs =
     { state with failed_searches; last_advance; hist }
     |> weigh near (readings ())
   in
-  if egg_hit_target t ~before:h.pickup hist.pickup && not (off_save state) then (
-    g.log "Target Hit!";
-    report g t state Pickup_egg_search;
-    (Target_hit, state))
+  report g t state Pickup_egg_search;
+  if egg_hit_target t ~before:h.pickup hist.pickup && not (off_save state) then
+    plain_on_target g t state
   else (
     if hist.pickup.entries <> [] then g.log "Missed target.";
-    report g t state Pickup_egg_search;
     (Next, state))
 
 (* pickup_frame_check: back to the man, the hatch, the read, the refine. *)

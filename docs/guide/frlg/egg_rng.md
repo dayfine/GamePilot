@@ -119,9 +119,10 @@ Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to 
 (another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
 are searched for the pickup advance it hit, and the next reset is timed from those hits.
 
-The run stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain. It
-also stops, with `egg_rng_held_missed`, when the save turns out to hold another held frame (Known
-limits, below).
+The run stops on a shiny. When the eggs show that the save holds another held frame than the one
+aimed at, the run searches for a target from that frame and goes on by itself (Known limits, below).
+A plain egg from a shiny advance that no other held frame explains stops it as a failure: check the
+TID and SID.
 
 ### Aiming between two shiny advances
 
@@ -204,7 +205,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to the first of Boxes 4, 1 and 2 with room, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 03756e47f223 -->
+<!-- plans: 101260320652 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -245,11 +246,13 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
   holds; the eggs hatched from it do, each with a chance at the shiny. `held_check=yes` hatches a
   test egg first (about 24 min). `held_save=no` saves nothing: run it with
   `--no-save-after-pass`.
-- The run stops with `egg_rng_held_missed` when the hatched eggs show the save holds another held
-  frame: three more eggs fit that one frame than the target (one egg proves nothing: it fits
-  several nearby frames by chance). Start again from the same save, by the man with the egg: it
-  now aims at the frame found. If no shiny pickup exists there (`egg_rng_no_target`), the egg has
-  to be started over with a new held save.
+- The hatched eggs show that the save holds another held frame in one of two ways: three more eggs
+  fit that one frame than the target, or one plain egg can only be the target's shiny pickup and
+  also fits another frame that the other eggs do not contradict. The run then aims at the frame
+  found. It stops with `egg_rng_held_missed` in two cases, and the log says which:
+  - No attempts are left. Keep the save and run the pickup step again: it aims at the frame found.
+  - No shiny pickup exists on that frame. Start the egg over with a new held save.
+- A held frame given with `held_seed` and `held_advance` is never corrected this way.
 - No parent's IVs are read from the game: a high-level parent's stats carry EVs. Pass
   `parent_ivs` when known; otherwise only the in-game trades' parents have theirs, and the rest
   leave inherited stats free.
