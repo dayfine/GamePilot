@@ -20,6 +20,13 @@ type transport = {
 exception Protocol_error of string
 (** Raised when the daemon sends a malformed or unexpected protocol message. *)
 
+type held = {
+  batch_id : string;
+  stopped_at : int;  (** the [seq] of the frame its race stopped on *)
+}
+(** A batch whose race stopped with no cancel: it runs on until another takes
+    its place. *)
+
 type t = {
   transport : transport;
   mutable next_id : int;
@@ -36,9 +43,9 @@ type t = {
   dones : (string, Wire.batch_done) Hashtbl.t;
   templates : (Digest.t, Effects.template_hash) Hashtbl.t;
       (** uploaded on this connection, by the MD5 of their PNG bytes *)
-  mutable held : string option;
-      (** the batch a [Race_held] stopped and left running, until a [Replace]
-          takes its place *)
+  mutable held : held option;
+      (** the batch a [Race_held] or [Race_to_swap] left running, until a
+          [Replace] or [Race_swapped] takes its place *)
   queued : (string, unit) Hashtbl.t;
       (** the batches an [Effects.Queue] sent: their [batch_done] is dropped *)
   gaps : Wire.gap Queue.t;

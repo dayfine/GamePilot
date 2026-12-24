@@ -15,104 +15,6 @@ let hello ~client t =
       protocol_version;
   r.backend
 
-let next_batch_id t =
-  let batch_id = Printf.sprintf "b%d" t.next_batch in
-  t.next_batch <- t.next_batch + 1;
-  batch_id
-
-let check_submitted batch_id result =
-  let r = decoded (Wire.submit_result_of_json result) in
-  if r.batch_id <> batch_id then
-    protocol_error "submit %s answered for batch %s" batch_id r.batch_id
-
-let submit ?start_at_t_ms t commands =
-  let batch_id = next_batch_id t in
-  check_stop t;
-  check_submitted batch_id
-    (call t (Wire.Submit { batch_id; start_at_t_ms; commands }));
-  pump_until t (fun () ->
-      check_stop t;
-      take t.dones batch_id ())
-
-(* Returns once the daemon accepted the batch; its end is not waited for. *)
-let queue t commands =
-  let batch_id = next_batch_id t in
-  check_stop t;
-  Hashtbl.replace t.queued batch_id ();
-  check_submitted batch_id
-    (call t (Wire.Submit { batch_id; start_at_t_ms = None; commands }))
-
-(* A cancel drops every batch still queued, and the daemon sends no
-   [batch_done] for a dropped one (server.cpp, clear_input and replace_input);
-   any sent before the cancel's reply came before it. So once the reply is in,
-   no [queue]d batch will end: forget them. *)
-let forget_queued t = Hashtbl.reset t.queued
-
-(* Cancels the batch [race] stopped. Its [batch_done] can still arrive before
-   the cancel's reply (it was on its way); after the reply none can, so the one
-   that came is dropped there. *)
-let cancel_batch t batch_id =
-  ignore (decoded_call t Wire.cancel_result_of_json Wire.Cancel : int);
-  forget_queued t;
-  Hashtbl.remove t.dones batch_id
-
-(* Every frame pumped after the submit was sent is checked against [stop],
-   also while its reply is still on the way. On a stop, [after] ends the
-   batch: a cancel, or a cancel into the next batch. *)
-let race_ending t commands stop after =
-  check_stop t;
-  let batch_id = next_batch_id t in
-  let id =
-    send_request t (Wire.Submit { batch_id; start_at_t_ms = None; commands })
-  in
-  let check_reply () =
-    Option.iter
-      (fun r -> check_submitted batch_id (result_of r))
-      (take t.responses id ())
-  in
-  let rec watch () =
-    check_stop t;
-    check_reply ();
-    match take t.dones batch_id () with
-    | Some d -> Effects.Finished d
-    | None -> (
-        match pump_watched t with
-        | Some f when stop f -> Effects.Stopped f
-        | Some _ | None -> watch ())
-  in
-  let raced = watch () in
-  match raced with
-  | Effects.Finished _ -> raced
-  | Effects.Stopped f ->
-      after batch_id f;
-      (* The submit's reply, if it was still on the way, came before the
-         cancel's. *)
-      check_reply ();
-      raced
-
-let race t commands stop =
-  race_ending t commands stop (fun batch_id _ -> cancel_batch t batch_id)
-
-(* Cancels the held batch into [commands]; that batch's [batch_done] ends the
-   op. With none held, the commands are a plain submit. *)
-let replace t commands =
-  match t.held with
-  | None -> submit t commands
-  | Some held ->
-      t.held <- None;
-      let next = next_batch_id t in
-      let cancel = Wire.Cancel_then { batch_id = next; commands } in
-      ignore (decoded_call t Wire.cancel_result_of_json cancel : int);
-      forget_queued t;
-      Hashtbl.remove t.dones held;
-      pump_until t (fun () ->
-          check_stop t;
-          take t.dones next ())
-
-(* The stopped batch runs on until [replace]. *)
-let race_held t commands stop =
-  race_ending t commands stop (fun batch_id _ -> t.held <- Some batch_id)
-
 (* The daemon keeps uploads for the connection's life: each PNG goes once. *)
 let upload_template t png =
   let key = Digest.string png in
@@ -230,14 +132,19 @@ let unsubscribe t ids =
 let answer : type a. t -> a Effect.t -> (unit -> a) option =
  fun t eff ->
   match eff with
-  | Effects.Submit commands -> Some (fun () -> submit t commands)
+  | Effects.Submit commands -> Some (fun () -> Batch_calls.submit t commands)
   | Effects.Submit_at (start_at_t_ms, commands) ->
-      Some (fun () -> submit ~start_at_t_ms t commands)
-  | Effects.Race (commands, stop) -> Some (fun () -> race t commands stop)
+      Some (fun () -> Batch_calls.submit ~start_at_t_ms t commands)
+  | Effects.Race (commands, stop) ->
+      Some (fun () -> Batch_calls.race t commands stop)
   | Effects.Race_held (commands, stop) ->
-      Some (fun () -> race_held t commands stop)
-  | Effects.Replace commands -> Some (fun () -> replace t commands)
-  | Effects.Queue commands -> Some (fun () -> queue t commands)
+      Some (fun () -> Batch_calls.race_held t commands stop)
+  | Effects.Replace commands -> Some (fun () -> Batch_calls.replace t commands)
+  | Effects.Race_to_swap { commands; stop; swap } ->
+      Some (fun () -> Batch_calls.race_to_swap t commands ~stop ~swap)
+  | Effects.Race_swapped (commands, stop) ->
+      Some (fun () -> Batch_calls.race_swapped t commands stop)
+  | Effects.Queue commands -> Some (fun () -> Batch_calls.queue t commands)
   | Effects.Await (pred, timeout_ms) -> Some (fun () -> await t pred timeout_ms)
   | Effects.Now -> Some (fun () -> Option.value t.now ~default:0.)
   | Effects.Read -> Some (fun () -> t.latest)

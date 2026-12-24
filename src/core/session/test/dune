@@ -5,4 +5,16 @@
   test_race_then
   test_timing_and_lease
   test_capture_stall)
+ (modules :standard \ test_race_swap)
  (libraries gamepilot.wire gamepilot.effects gamepilot.session yojson))
+
+(test
+ (name test_race_swap)
+ (modules test_race_swap)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.session))

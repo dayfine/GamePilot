@@ -2,6 +2,7 @@ type measurements = Wire.frame
 type template_hash = string
 type awaited = Holds of measurements | Timeout
 type raced = Finished of Wire.batch_done | Stopped of measurements
+type raced_to_swap = Ended of raced | Swap_due of measurements
 
 exception Rpc_error of Wire.error
 exception Disconnected of string
@@ -19,6 +20,13 @@ type _ Effect.t +=
   | Race : Wire.command list * (measurements -> bool) -> raced Effect.t
   | Race_held : Wire.command list * (measurements -> bool) -> raced Effect.t
   | Replace : Wire.command list -> Wire.batch_done Effect.t
+  | Race_to_swap : {
+      commands : Wire.command list;
+      stop : measurements -> bool;
+      swap : measurements -> bool;
+    }
+      -> raced_to_swap Effect.t
+  | Race_swapped : Wire.command list * (measurements -> bool) -> raced Effect.t
   | Queue : Wire.command list -> unit Effect.t
   | Now : float Effect.t
   | Read : measurements option Effect.t
@@ -54,6 +62,13 @@ let race_then commands ~stop ~then_ =
          read. *)
       ignore (Effect.perform (Replace (then_ m)) : Wire.batch_done);
       raced
+
+(* As in [race_then], [then_] runs in the program, so it may perform effects: of
+   the frames that come meanwhile, [Race_swapped] shows [stop] the latest. *)
+let race_swap commands ~stop ~swap ~then_ =
+  match Effect.perform (Race_to_swap { commands; stop; swap }) with
+  | Ended raced -> raced
+  | Swap_due m -> Effect.perform (Race_swapped (then_ m, stop))
 
 let queue commands = Effect.perform (Queue commands)
 let now () = Effect.perform Now
@@ -157,11 +172,13 @@ let with_probes probes f =
       release ();
       raise e
 
-(* A wait on the game, where a program over its time is stopped. Replace is
-   not: it ends a race the program already started. A press already queued
-   runs out, and a wait started before the limit runs to its end. *)
+(* A wait on the game, where a program over its time is stopped. Replace and
+   Race_swapped are not: they go on from a race the program already started. A
+   press already queued runs out, and a wait started before the limit runs to
+   its end. *)
 let waits_on_game : type a. a Effect.t -> bool = function
-  | Submit _ | Submit_at _ | Await _ | Race _ | Race_held _ -> true
+  | Submit _ | Submit_at _ | Await _ | Race _ | Race_held _ | Race_to_swap _ ->
+      true
   | _ -> false
 
 let within_time ~limit_ms f =
@@ -232,6 +249,12 @@ let watched_wait : type a. stop_watch -> a Effect.t -> (unit -> a) option =
       Some (fun () -> await ~timeout_ms (fun m -> seen watch m || pred m))
   | Race (commands, stop) ->
       Some (fun () -> race commands ~stop:(fun m -> seen watch m || stop m))
+  | Race_to_swap r ->
+      let stop m = seen watch m || r.stop m in
+      Some (fun () -> Effect.perform (Race_to_swap { r with stop }))
+  | Race_swapped (commands, stop) ->
+      let stop m = seen watch m || stop m in
+      Some (fun () -> Effect.perform (Race_swapped (commands, stop)))
   | _ -> None
 
 let stop_when reason f =

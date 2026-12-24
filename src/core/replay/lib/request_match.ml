@@ -28,6 +28,7 @@ let describe_call_args = function
       " ["
       ^ String.concat ", " (List.map (fun (p : Wire.probe_spec) -> p.id) probes)
       ^ "]"
+  | Wire.Cancel_then { commands; _ } -> " then " ^ describe_commands commands
   | Wire.Unsubscribe ids -> " [" ^ String.concat ", " ids ^ "]"
   | _ -> ""
 
@@ -94,13 +95,32 @@ let differing_submit_field (e : Wire.request) (a : Wire.request) =
       Some "batch id"
   | _ -> None
 
+(* The field of a cancel that does not match the log's: a plain one releases,
+   one with [then] swaps the queued commands. *)
+let differing_cancel_field (e : Wire.request) (a : Wire.request) =
+  match (e.call, a.call) with
+  | Wire.Cancel, Wire.Cancel_then _ | Wire.Cancel_then _, Wire.Cancel ->
+      Some "then"
+  | Wire.Cancel_then ec, Wire.Cancel_then ac when ec.commands <> ac.commands ->
+      Some "commands"
+  | Wire.Cancel_then ec, Wire.Cancel_then ac when ec.batch_id <> ac.batch_id ->
+      Some "batch id"
+  | _ -> None
+
 (* The first field in which two requests of the same method differ. [hello]
    and [backend.load_state] params are not compared: client names and state
    paths vary by machine. *)
 let differing_field r ~expected:(e : Wire.request) ~actual:(a : Wire.request) =
-  match (differing_probe_field r e a, differing_submit_field e a) with
-  | Some field, _ | None, Some field -> Some field
-  | None, None -> if e.id <> a.id then Some "request id" else None
+  let differing =
+    [
+      differing_probe_field r e a;
+      differing_submit_field e a;
+      differing_cancel_field e a;
+    ]
+  in
+  match List.find_map Fun.id differing with
+  | Some _ as field -> field
+  | None -> if e.id <> a.id then Some "request id" else None
 
 let after r = function
   | Wire.Request { call = Subscribe sent; _ } ->
