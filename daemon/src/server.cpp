@@ -334,11 +334,15 @@ void Server::send_probe_results(std::int64_t seq, double t_ms) {
     }
     std::vector<std::pair<std::string, ProbeResult>> results;
     for (FrameProbe& probe : client->probes) {
-      if (!ensure_probe_mapped(probe, client->templates, viewport, frame)) {
+      if (!ensure_probe_mapped(probe, client->templates, viewport, frame,
+                               client->point_maps)) {
         continue;
       }
       if (std::optional<ProbeResult> result =
-              evaluate_probe(probe, frame, t_ms)) {
+              probe.camera_place
+                  ? exchange_camera_place(probe, frame, seq, t_ms,
+                                          camera_place_worker_)
+                  : evaluate_probe(probe, frame, t_ms)) {
         results.emplace_back(probe.spec.id, std::move(*result));
       }
     }
@@ -780,7 +784,7 @@ pa::JsonObject Server::dispatch_probes(ClientConnection& client,
     std::vector<FrameProbe> mapped;
     for (const ProbeSpec& probe : subscribe.probes) {
       mapped.push_back(map_probe(probe, client.templates, info.viewport,
-                                 info.width, info.height));
+                                 info.width, info.height, client.point_maps));
     }
     std::vector<std::string> ids;
     for (FrameProbe& probe : mapped) {

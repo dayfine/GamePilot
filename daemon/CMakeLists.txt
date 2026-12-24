@@ -116,6 +116,8 @@ add_library(gamepilot_core STATIC
   src/base64.cpp
   src/blob_find.cpp
   src/board_session.cpp
+  src/camera_place.cpp
+  src/camera_place_worker.cpp
   src/capture_device.cpp
   src/cli_flags.cpp
   src/fake_switch.cpp
@@ -152,6 +154,7 @@ add_library(gamepilot_core STATIC
   src/view_backend.cpp
   src/view_source.cpp
   src/viewport.cpp
+  src/work_picture.cpp
   watch/server/server_watch.cpp
   watch/server/watch_hub.cpp
   watch/server/watch_registry.cpp
@@ -218,7 +221,8 @@ target_link_libraries(press_latency PRIVATE gamepilot_core)
 gamepilot_warnings(press_latency)
 
 enable_testing()
-foreach(test blob_find_test board_session_test capture_device_test
+foreach(test blob_find_test board_session_test camera_place_test
+             capture_device_test
              cli_flags_test contracts_test
              holder_watch_test
              input_lease_test input_record_test keep_awake_test

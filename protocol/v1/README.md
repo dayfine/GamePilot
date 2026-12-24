@@ -56,7 +56,7 @@ v1.33 adds `probe.upload_point_map` (`80-upload_point_map.request.json`,
 by, kept for the connection as templates are. A v1.32 program uploads none.
 v1.34 adds `core.camera_place@1` (`82-subscribe.camera_place.request.json`,
 `83-frame.camera_place.notification.json`): where the camera stands in such maps, from one picture.
-`hello` lists it once the daemon answers it; a v1.33 program never subscribes it.
+`hello` lists it; a v1.33 program never subscribes it.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one

@@ -43,7 +43,9 @@ type hit = {
   rival : int;
       (** the most first matches another camera explains among those this one
           does not *)
-  roll : float;  (** degrees the first camera was rolled; the game's is 0 *)
+  roll : float;
+      (** degrees the first camera was rolled; 0 for a camera that never rolls
+      *)
   sd : camera;
       (** standard deviations from the matches' scatter, without the map's own
           error *)

@@ -7,6 +7,8 @@
 #include <opencv2/core.hpp>
 #include <optional>
 
+#include "camera_place_worker.h"
+#include "point_map_store.h"
 #include "probes.h"
 #include "rpc.h"
 #include "template_store.h"
@@ -21,7 +23,8 @@ struct FrameProbe {
   int frame_width = 0;   // frame dimensions this probe was mapped against
   int frame_height = 0;
   cv::Rect pixels;  // the box in frame pixels
-  // core.keyframe_match@1 only: the game picture in frame pixels.
+  // core.keyframe_match@1 and core.camera_place@1 only: the game picture in
+  // frame pixels.
   cv::Rect picture;
   // core.template_match@1 (BGR, or with ink its mask) and core.template_ncc@1
   // (8-bit grayscale): the template scaled to frame pixels, and for
@@ -40,6 +43,8 @@ struct FrameProbe {
   std::optional<MotionFlowState> motion_flow;
   // core.keyframe_match@1 only: its work mask and its references' features.
   std::optional<KeyframeState> keyframe;
+  // core.camera_place@1 only.
+  std::optional<CameraPlaceProbe> camera_place;
 };
 
 // Maps the probe's picture-relative box (and template, given in game pixels)
@@ -48,17 +53,19 @@ struct FrameProbe {
 // is not in `templates` or, scaled, does not fit its box (or, with skip_seams,
 // has no whole pixel), for a find probe whose template or shape is not in
 // `templates`, and for a motion_flow probe whose scaled grid cell is smaller
-// than 16x16 pixels, and for a keyframe_match probe whose reference is not
-// in `templates`.
+// than 16x16 pixels, for a keyframe_match probe whose reference is not in
+// `templates` and for a camera_place probe whose map is not in `point_maps`.
 FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
-                     const Viewport& viewport, int width, int height);
+                     const Viewport& viewport, int width, int height,
+                     const PointMapStore& point_maps = {});
 
 // Remaps `probe` when `frame` dimensions differ from what it was mapped for
 // (e.g. ViewBackend --crop auto or window resize). Returns false if remapping
 // fails at the new size (so the caller skips evaluating this frame rather than
 // slicing out of bounds).
 bool ensure_probe_mapped(FrameProbe& probe, const TemplateStore& templates,
-                         const Viewport& viewport, const cv::Mat& frame);
+                         const Viewport& viewport, const cv::Mat& frame,
+                         const PointMapStore& point_maps = {});
 
 // Clears any temporal state on `probe` (called on load_state / reset).
 void reset_probe_state(FrameProbe& probe);
@@ -70,5 +77,13 @@ void reset_probe_state(FrameProbe& probe);
 std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
                                           const cv::Mat& frame,
                                           double t_ms = 0.0);
+
+// A core.camera_place@1 probe's result in the frame loop: that of an earlier
+// frame, once `worker` has read it (CameraPlaceProbe::exchange). `frame` is
+// `seq`.
+std::optional<ProbeResult> exchange_camera_place(FrameProbe& probe,
+                                                 const cv::Mat& frame,
+                                                 std::int64_t seq, double t_ms,
+                                                 CameraPlaceWorker& worker);
 
 }  // namespace gamepilot
