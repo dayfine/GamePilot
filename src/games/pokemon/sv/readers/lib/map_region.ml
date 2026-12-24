@@ -1,5 +1,12 @@
 type t = Paldea | Kitakami | Blueberry
 
+(* The switch puts the cursor on the region's anchor at the screen's centre, so
+   two patches beside it, up and to either side (clear of the cursor's red,
+   yellow and cyan ring and of the place's name under it), show the anchor's
+   ground: Paldea's Great Crater, grey diagonal hatching; Kitakami's Crystal
+   Pool, pale cyan and white on pale tan; Blueberry's Terarium map, teal. With
+   colours shifted as another capture card might show them, each read keeps 13
+   or more of headroom on every limit below. *)
 let left : Switch.Native_box.t = { x = 660; y = 410; w = 60; h = 40 }
 let right : Switch.Native_box.t = { x = 1140; y = 410; w = 60; h = 40 }
 let left_id = "sv.map_region_left"
@@ -45,8 +52,13 @@ let region_of s =
   else if is_teal s then Some Blueberry
   else None
 
-let read m =
+let on_map m =
   let patch id = Option.bind (Switch.Solid_color.stats m id) region_of in
   match (patch left_id, patch right_id) with
   | Some a, Some b when a = b -> Some a
   | _ -> None
+
+let read m =
+  match Map_screen.read m with
+  | Map_screen.Not_shown -> None
+  | Tutorial | Rotating | Fixed -> on_map m
