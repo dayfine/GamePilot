@@ -37,7 +37,7 @@ class CameraPlaceReader {
   std::optional<CameraPlaceHit> find_camera(const PointMap& map,
                                             const PictureFeatures& seen) const;
   // One hit per map, from the picture's features found once; none from the map
-  // on at which OpenCV fails, which is logged.
+  // on at which an error ends the read, which is logged.
   std::vector<std::optional<CameraPlaceHit>> read(const cv::Mat& picture) const;
 
  private:

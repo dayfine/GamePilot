@@ -459,7 +459,9 @@ The daemon works on it beside the frame loop, on one picture at a time: a result
 frame and names its own picture by `seq` and `t_ms`, pictures that come meanwhile are not read, and
 `min_dt_ms` (default 0) is the least time between two that are. Every picture read is sent, also
 when it gives the numbers of the one before. `hits` has one entry per map, in order, `null` where no
-camera fits:
+camera fits: also with fewer than 8 matches, and from the map on at which an error ends the read
+(the daemon logs it). Points nearer to the camera than 0.15 of the map's units are ignored, so
+choose a unit in which that is close by.
 
 - `x`, `y`, `z` (rounded to 1e-4), `yaw` and `tilt` (degrees, 1e-3): the camera, not the player, in
   the map's own axes and units: `x` right, `y` down, `z` ahead. `yaw` is positive to the right (0
@@ -470,7 +472,9 @@ camera fits:
   another camera explains among those this one does not (a look-alike place). `roll` (degrees, 1e-3):
   how far the first camera was rolled, 0 for a camera that never rolls.
 - `sd`: standard deviations of [`x`, `y`, `z`, `yaw`, `tilt`] (1e-5) from the matches' scatter. The
-  map's own error is not in them.
+  map's own error is not in them, and they can be far too small when only far scenery is in view
+  (seen: a place 0.55 off with 0.09 reported). Never trust a place on `sd` alone: look at `inliers`
+  and at whether the maps agree too.
 
 It has no threshold: the program decides from these numbers, and from whether the maps agree,
 whether to believe a place.

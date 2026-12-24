@@ -171,6 +171,9 @@ void Server::rebase_pacing() {
 void Server::run(const std::atomic<bool>& stop) {
   if (backend_.info().timing == Timing::kLive) {
     run_live(stop);
+    // Now, not when the backend goes: a camera place under way is waited for
+    // in between.
+    clear_input();
   } else {
     run_lockstep(stop);
   }

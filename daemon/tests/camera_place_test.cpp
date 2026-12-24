@@ -1,6 +1,7 @@
 // core.camera_place@1 against cameras of known place: scattered points with
 // made-up descriptors seen by turned cameras, and drawn pictures of a wall
-// through the whole probe, read at once and by the worker.
+// through the whole probe, read at once and by the worker; and a server that
+// stops while a picture is being read.
 
 #include "camera_place.h"
 
@@ -9,6 +10,10 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <fstream>
+#include <future>
+#include <iterator>
+#include <memory>
 #include <numbers>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
@@ -21,8 +26,12 @@
 
 #include "camera_place_worker.h"
 #include "check.h"
+#include "fake_console.h"
+#include "net.h"
 #include "probe_evaluation.h"
 #include "rpc.h"
+#include "server.h"
+#include "switch_backend.h"
 
 using namespace gamepilot;
 
@@ -369,9 +378,129 @@ void check_worker(const PointMapStore& maps, ProbeSpec spec,
   CHECK(beside && beside->seq == 299);
 }
 
+// How long to wait for what must come: only a failing test waits it out.
+constexpr std::chrono::seconds kPatience{20};
+
+template <typename Holds>
+bool comes_true(Holds holds) {
+  const auto end = std::chrono::steady_clock::now() + kPatience;
+  while (!holds()) {
+    if (std::chrono::steady_clock::now() > end) {
+      return false;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+  return true;
+}
+
+// A worker that goes ends the read under way and leaves no one waiting for the
+// picture queued behind it.
+void check_worker_goes_mid_read(const cv::Mat& picture) {
+  const auto reader = std::make_shared<const CameraPlaceReader>(
+      make_spec(), Box{0, 0, 1, 1}, 16.0 / 9.0, std::vector<PointMap>());
+  auto worker = std::make_unique<CameraPlaceWorker>();
+  const auto under_way = worker->read(reader, picture, 1, 10);
+  const auto queued = worker->read(reader, picture, 2, 20);
+  CHECK(comes_true([&] { return reader.use_count() > 1; }));  // it reads
+  worker.reset();
+  const std::chrono::seconds at_once(0);
+  CHECK(under_way.wait_for(at_once) == std::future_status::ready);
+  CHECK(queued.wait_for(at_once) == std::future_status::ready);
+}
+
+// Shows one picture 60 times a second.
+class StillScreen : public FrameSource {
+ public:
+  explicit StillScreen(cv::Mat picture) : picture_(std::move(picture)) {}
+
+  bool read(cv::Mat& frame) override {
+    std::this_thread::sleep_for(std::chrono::milliseconds(16));
+    frame = picture_.clone();
+    return true;
+  }
+  double frame_rate() const override { return 60; }
+
+ private:
+  cv::Mat picture_;
+};
+
+// Whether a line with `text` comes from the server; the line is then `found`.
+bool line_comes(Socket& socket, LineBuffer& lines, const char* text,
+                std::string& found) {
+  const auto end = std::chrono::steady_clock::now() + kPatience;
+  while (std::chrono::steady_clock::now() < end) {
+    while (auto line = lines.next_line()) {
+      if (line->find(text) != std::string::npos) {
+        found = *line;
+        return true;
+      }
+    }
+    if (poll_readable({&socket}, 10)[0]) {
+      const auto data = socket.receive_some();
+      if (!data) {
+        return false;
+      }
+      lines.append(*data);
+    }
+  }
+  return false;
+}
+
+// The golden upload of a map, on one line.
+std::string upload_line() {
+  std::ifstream file(std::string(GAMEPILOT_CONTRACTS_DIR) +
+                     "/80-upload_point_map.request.json");
+  std::string text{std::istreambuf_iterator<char>(file), {}};
+  std::erase(text, '\n');
+  std::erase(text, '\r');
+  return text + "\n";
+}
+
+// A server stopped while A is held and a picture is being read lets go of A
+// before it waits for the read: when run() returns, with the server and its
+// worker still there.
+void check_stop_mid_read(const cv::Mat& wall) {
+  cv::Mat screen;
+  cv::resize(wall, screen, cv::Size(1920, 1080));
+  const Clock clock;
+  test::FakeConsole console(clock);
+  SwitchBackend backend(std::make_unique<StillScreen>(screen), console.session,
+                        clock, SwitchOptions{});
+  ServerOptions options;
+  options.port = 0;
+  auto server = std::make_unique<Server>(backend, options, clock);
+  std::atomic<bool> stop{false};
+  std::thread serving([&] { server->run(stop); });
+
+  Socket client = connect_local(server->port());
+  LineBuffer lines;
+  std::string line;
+  CHECK(client.send_all(upload_line()));
+  CHECK(line_comes(client, lines, R"("map")", line));
+  const std::string map = parse_message(line)
+                              .to_object_throw()
+                              .get_object_throw("result")
+                              .get_string_throw("map");
+  CHECK(client.send_all(
+      R"({"jsonrpc":"2.0","id":2,"method":"submit","params":{"batch_id":"hold","commands":[{"press":["A"],"hold_ms":60000,"cooldown_ms":0}]}})"
+      "\n"));
+  CHECK(comes_true([&] { return console.board.pressed_at(clock.now_ms()); }));
+  CHECK(client.send_all(
+      R"({"jsonrpc":"2.0","id":3,"method":"subscribe","params":{"probes":[{"id":"place","kind":"core.camera_place@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","focal":0.65,"work_width":1920,"maps":[")" +
+      map + "\"]}]}}\n"));
+  // The frame that brings a place also hands the worker the next picture.
+  CHECK(line_comes(client, lines, R"("hits")", line));
+
+  stop.store(true);
+  serving.join();
+  CHECK(comes_true([&] { return !console.board.pressed_at(clock.now_ms()); }));
+  server.reset();
+}
+
 }  // namespace
 
 int main() {
+  init_sockets();
   check_turned_cameras();
   check_rival_and_strangers();
 
@@ -384,6 +513,8 @@ int main() {
   check_pictures(maps, spec, picture);
   check_repeats_beside_other_work(maps, spec, picture);
   check_worker(maps, spec, picture);
+  check_worker_goes_mid_read(picture);
+  check_stop_mid_read(wall);
 
   bool refused = false;
   try {

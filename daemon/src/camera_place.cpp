@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <exception>
 #include <iterator>
 #include <limits>
 #include <numbers>
@@ -418,7 +419,7 @@ std::vector<std::optional<CameraPlaceHit>> CameraPlaceReader::read(
     for (const PointMap& map : maps_) {
       hits.push_back(find_camera(map, seen));
     }
-  } catch (const cv::Exception& error) {
+  } catch (const std::exception& error) {
     std::fprintf(stderr, "daemon: a camera place was not read: %s\n",
                  error.what());
   }
