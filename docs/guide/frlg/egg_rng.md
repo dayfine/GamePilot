@@ -104,9 +104,9 @@ needed, and saves one step above the door mat. `02-egg-held` resets, times the s
 egg, and it resets. With an egg it learns the seed from a pond catch, hatches test eggs, and saves
 by the man once one has shown the held frame hit on the target seed.
 
-`02-pond-catch-to-box` takes that pond catch, fifth in the party, to the Center's PC and Box 4's
-first empty slot, and walks back to the man: `03` needs two free slots, for the egg and its own pond
-catch.
+`02-pond-catch-to-box` takes that pond catch, fifth in the party, to the Center's PC and into Box 4,
+or Box 1 or 2 when it is full, and walks back to the man: `03` needs two free slots, for the egg and
+its own pond catch.
 
 `03-egg-pickup` aims at the egg `02` committed to. When `02`'s log shows the save holds
 another held frame than the one aimed at (the 12-14 Squirtle aimed at 600 and saved on 594), pass
@@ -147,7 +147,7 @@ Four Island's Center door, where the pass saves and `04-egg-deposit` starts.
 
 `04-egg-deposit` starts outside the Four Island Center after the hatch: it puts the shiny in its
 living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle first) and `03`'s
-pond catch in Box 4, then walks back out. `05-parents-out` takes both parents back from the
+pond catch in Box 4, 1 or 2, then walks back out. `05-parents-out` takes both parents back from the
 lady, puts the parent back in its slot and keeps the Ditto in the party for the next egg.
 
 Each pass records where the two are in the save's borrowed file (`daycare` or `party`), so the living
@@ -196,12 +196,12 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 00-parents-in | Outside the Four Island Center: the parent (Blastoise, or --options parent) from its living-dex slot and the party's Ditto to the Day Care lady, left with her for its egg |
 | 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
-| 02-pond-catch-to-box | Below the Four Island Day Care man with the egg held: the held phase's pond catch to Box 4 at the Center's PC, back below the man |
+| 02-pond-catch-to-box | Below the Four Island Day Care man with the egg held: the held phase's pond catch to the first of Boxes 4, 1 and 2 with room at the Center's PC, back below the man |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check, then outside the Center |
-| 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to Box 4, back outdoors |
+| 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to the first of Boxes 4, 1 and 2 with room, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 2ae655fedacf -->
+<!-- plans: 03756e47f223 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,

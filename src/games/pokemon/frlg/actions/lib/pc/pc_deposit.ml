@@ -142,10 +142,10 @@ let rec run ~log steps left =
         press p;
         run ~log steps (left - 1)
 
-let deposit_targets ?box ~log (targets : Steps.target list) =
+let deposit_targets ?boxes ~log (targets : Steps.target list) =
   Effects.with_probes Pc_screen.probes (fun () ->
       run ~log
-        (Steps.start_targets ?box targets)
+        (Steps.start_targets ?boxes targets)
         (max_presses (List.length targets)));
   log
     ("PC: deposited "

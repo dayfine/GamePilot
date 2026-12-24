@@ -59,7 +59,7 @@ let decoding =
     reads {|{"species": ["ekans"], "to": {"box": 8, "pos": 30}}|}
       "bad_args: pc_deposit: to's pos is 30, not 0..29.";
     reads {|{"species": ["ekans"], "to": "first_free"}|}
-      "bad_args: pc_deposit: to is {\"box\", \"pos\"}, {\"box\"}, \
+      "bad_args: pc_deposit: to is {\"box\", \"pos\"}, {\"box\"}, {\"boxes\"}, \
        \"living_dex\" or \"living_dex_stage\".";
     reads {|{"species": ["wooper"], "to": {"box": 4}}|}
       "deposit wooper at the PC, to Box 4's first empty slot";
@@ -69,8 +69,19 @@ let decoding =
       "deposit (slot 5) at the PC, to Box 4's first empty slot";
     reads {|{"species": ["wooper"], "to": {"box": 13}}|}
       "bad_args: pc_deposit: to's box is 13, not 1..12.";
+    reads {|{"members": [{"target_slot": 5}], "to": {"boxes": [4, 1, 2]}}|}
+      "deposit (slot 5) at the PC, to Box 4, then Box 1, then Box 2's first \
+       empty slot";
+    reads {|{"species": ["wooper"], "to": {"boxes": [4, 13]}}|}
+      "bad_args: pc_deposit: to's box is 13, not 1..12.";
+    reads {|{"species": ["wooper"], "to": {"boxes": [4, 1, 4]}}|}
+      "bad_args: pc_deposit: to's boxes is empty or names a box twice.";
+    reads {|{"species": ["wooper"], "to": {"boxes": []}}|}
+      "bad_args: pc_deposit: to's boxes is empty or names a box twice.";
+    reads {|{"species": ["wooper"], "to": {"boxes": ["4"]}}|}
+      "bad_args: pc_deposit: to's boxes is not a list of box numbers.";
     reads {|{"species": ["fearow"], "to": "living_dex_if_free"}|}
-      "bad_args: pc_deposit: to is {\"box\", \"pos\"}, {\"box\"}, \
+      "bad_args: pc_deposit: to is {\"box\", \"pos\"}, {\"box\"}, {\"boxes\"}, \
        \"living_dex\" or \"living_dex_stage\".";
   ]
 
@@ -86,7 +97,7 @@ let slots =
       "no_living_dex_slot: chikorita has no living-dex slot (dex #1-#150, or \
        an FRLG species past #151)";
     lands "mew" (D.Slot { box = 4; pos = 7 }) "Box 4 pos 7";
-    lands "wooper" (D.Box 4)
+    lands "wooper" (D.Boxes [ 4 ])
       "box_deposit: Box 4's first empty slot is the game's choice, not a named \
        slot";
     lands "larvitar" D.Living_dex "larvitar Box 6 pos 27";

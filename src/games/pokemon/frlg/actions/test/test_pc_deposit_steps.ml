@@ -577,16 +577,18 @@ let duplicate_cases =
 
 (* A named box: the chooser opens on Box 1 in each PC session (pokefirered
    InitStartingPosData), RIGHT to it, and after a store on the box stored in. *)
-let to_box box targets looks () =
+let to_boxes boxes targets looks () =
   let _, out =
     List.fold_left
       (fun (t, out) l ->
         let t, p = P.next t l in
         (t, P.press_to_string p :: out))
-      (P.start_targets ~box targets, [])
+      (P.start_targets ~boxes targets, [])
       looks
   in
   String.concat " " (List.rev out)
+
+let to_box box = to_boxes [ box ]
 
 let eevee_to_chooser =
   [ look Overworld ]
@@ -616,6 +618,25 @@ let box_cases =
          [ P.by_species "eevee" ]
          (eevee_to_chooser @ chooser 4 @ [ look Box_chooser ~box_full:true ]))
       "A DOWN DOWN UP A A RIGHT RIGHT RIGHT A fail: Box 4 is full";
+    case "Box 4 full, then Box 1: B, LEFT three times, then A"
+      (to_boxes [ 4; 1; 2 ]
+         [ P.by_species "eevee" ]
+         (eevee_to_chooser @ chooser 4
+         @ [ look Box_chooser ~box_full:true ]
+         @ chooser 5
+         @ [ look Party_panel ~cursor:1 ]))
+      "A DOWN DOWN UP A A RIGHT RIGHT RIGHT A B LEFT LEFT LEFT A wait B";
+    case "Boxes 4, 1 and 2 full: fails, no turn to a box not named"
+      (to_boxes [ 4; 1; 2 ]
+         [ P.by_species "eevee" ]
+         (eevee_to_chooser @ chooser 4
+         @ [ look Box_chooser ~box_full:true ]
+         @ chooser 4
+         @ [ look Box_chooser ~box_full:true ]
+         @ chooser 2
+         @ [ look Box_chooser ~box_full:true ]))
+      "A DOWN DOWN UP A A RIGHT RIGHT RIGHT A B LEFT LEFT LEFT A B RIGHT A \
+       fail: Box 2 is full";
     case "Box 4 twice: the second store finds the chooser on Box 4"
       (to_box 4
          [ P.in_slot ~slot:2 "eevee"; P.in_slot ~slot:3 "pidgey" ]

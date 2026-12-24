@@ -79,9 +79,9 @@ let rec from_slots species slots =
   | _ -> []
 
 let of_request (e : P.event) : R.t -> step = function
-  | Pc_deposit (_, Some (Box box)) ->
+  | Pc_deposit (_, Some (Boxes _ as to_)) ->
       Changes_box
-        (Printf.sprintf "%s: a pc_deposit to Box %d's first empty slot" e.id box)
+        (e.id ^ ": a pc_deposit" ^ Frlg_actions.Deposit_target.suffix (Some to_))
   | Pc_deposit (Members [ species ], Some target) -> Deposits (species, target)
   | Pc_deposit _ -> Changes_box (e.id ^ ": a pc_deposit with no single \"to\"")
   | Pc_withdraw { slots = _ :: _ as slots; picks; _ } ->

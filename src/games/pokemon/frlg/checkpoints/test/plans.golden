@@ -4003,7 +4003,7 @@ frlg 02-pond-catch-to-box from FourIsland (16, 15) north: 2 route, 3 game_action
 to_center: [run] route to FourIsland (18, 21) south
 enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
 to_pc: [taps] legs east 4, north 2
-deposit_pond_catch: [pc_deposit] game_action {"members":[{"target_slot":5}],"to":{"box":4}}
+deposit_pond_catch: [pc_deposit] game_action {"members":[{"target_slot":5}],"to":{"boxes":[4,1,2]}}
 to_door: [taps] legs south 2, west 4, south 4
 out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
 to_daycare_man: [run] route to FourIsland (16, 15) north
@@ -4026,7 +4026,7 @@ enter: [center_enter] game_action {} => FourIsland_PokemonCenter_1F (7, 4) north
 to-pc: [taps] legs east 4, north 2
 evolve-shiny: [candy_level] game_action {"egg_role":"hatch","species":"squirtle","target_level":16,"evolve":true,"expect_species":"wartortle"} time_limit_s 900
 deposit-shiny: [pc_deposit] game_action {"egg_role":"deposit","species":["wartortle"],"to":"living_dex"}
-deposit-pond: [pc_deposit] game_action {"members":[{"target_slot":5}],"to":{"box":4}}
+deposit-pond: [pc_deposit] game_action {"members":[{"target_slot":5}],"to":{"boxes":[4,1,2]}}
 to-door: [taps] legs south 2, west 4, south 4
 out: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => FourIsland (18, 21) south
 retries 0

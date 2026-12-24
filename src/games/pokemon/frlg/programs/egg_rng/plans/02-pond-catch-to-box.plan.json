@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "02-pond-catch-to-box",
-    "title": "Below the Four Island Day Care man with the egg held: the held phase's pond catch to Box 4 at the Center's PC, back below the man",
+    "title": "Below the Four Island Day Care man with the egg held: the held phase's pond catch to the first of Boxes 4, 1 and 2 with room at the Center's PC, back below the man",
     "start": {
       "map": "FourIsland",
       "tiles": [
@@ -65,10 +65,10 @@
             }
           ],
           "to": {
-            "box": 4
+            "boxes": [4, 1, 2]
           }
         },
-        "why": "02's pond catch (a Wooper or a Psyduck) went in after the four party members, and the commit saved it: to Box 4's first empty slot, so 03 has the two free slots its egg and pond catch need."
+        "why": "02's pond catch (a Wooper or a Psyduck) went in after the four party members, and the commit saved it: to Box 4, or Box 1 or 2 when it is full, so 03 has the two free slots its egg and pond catch need."
       },
       {
         "id": "to_door",

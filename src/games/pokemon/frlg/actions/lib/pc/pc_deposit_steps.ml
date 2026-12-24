@@ -42,9 +42,7 @@ type t = {
   boot_looks : int;
   others : int;
   storing : bool;  (** A on the chooser, the store not yet seen. *)
-  rights : int;  (** RIGHTs to press once the chooser's question is back. *)
-  boxes : int;
-  box : int option;  (** Every member to this box, else the first with room. *)
+  box : Pc_box_choice.t;
   message_seen : bool;  (** The last settled look read a message: B now. *)
   panel : panel_phase;
   saw_mail : bool;  (** A slot for the current target held Mail. *)
@@ -57,20 +55,17 @@ let deposit_row = "DEPOSIT POKéMON"
 let store_row = "STORE"
 let max_others = 10
 let boot_reads = 4
-let box_count = 14
 let last_slot = 5
 
-let start_targets ?box targets =
+let start_targets ?(boxes = []) targets =
   {
-    box;
+    box = Pc_box_choice.start boxes;
     targets;
     stored = [];
     booted = false;
     boot_looks = 0;
     others = 0;
     storing = false;
-    rights = Option.fold ~none:0 ~some:pred box;
-    boxes = 0;
     message_seen = false;
     panel = Rewind;
     saw_mail = false;
@@ -235,19 +230,19 @@ let mon_menu t (look : look) =
   else if look.view.cursor = Some 0 && label_is store_row look then (t, A)
   else (t, Fail "the Pokemon's menu is not on STORE")
 
-(* The chooser opens on Box 1 in a new PC session (pokefirered
-   InitStartingPosData), then on the box last stored in: a named box is
-   [box - 1] RIGHTs away, and full fails. Else the first box with room: RIGHT
-   after "The BOX is full." ([Task_DepositMenu] waits for a key); the fork
-   names a box. *)
+(* After "The BOX is full." ([Task_DepositMenu] waits for a key) B brings the
+   question back, on the full box. *)
 let box_chooser t (look : look) =
-  match (look.box_full, t.box) with
-  | true, Some box -> (t, Fail (Printf.sprintf "Box %d is full" box))
-  | true, None -> ({ t with storing = false; rights = 1 }, B)
-  | false, _ when t.storing -> (t, Wait)
-  | false, _ when t.rights = 0 -> ({ t with storing = true }, A)
-  | false, _ when t.boxes + 1 >= box_count -> (t, Fail "every box is full")
-  | false, _ -> ({ t with rights = t.rights - 1; boxes = t.boxes + 1 }, Right)
+  if look.box_full then
+    match Pc_box_choice.full t.box with
+    | Ok box -> ({ t with storing = false; box }, B)
+    | Error why -> (t, Fail why)
+  else if t.storing then (t, Wait)
+  else
+    match Pc_box_choice.turn t.box with
+    | Some (box, Turn_right) -> ({ t with box }, Right)
+    | Some (box, Turn_left) -> ({ t with box }, Left)
+    | None -> ({ t with storing = true }, A)
 
 (* B on a message only at the second look in a row: one still printing can
    have a menu right behind it ("Which PC should be accessed?", pokefirered
