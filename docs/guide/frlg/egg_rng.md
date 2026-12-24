@@ -116,9 +116,10 @@ Each attempt resets, takes the egg on the timed YES, catches a pond Pokémon to 
 (another seed resets), rides until the egg hatches and checks the Summary star. A plain one's stats
 are searched for the pickup advance it hit, and the next reset is timed from those hits.
 
-The run stops on a shiny, or as a failure when the egg came from a shiny advance yet is plain. It
-also stops, with `egg_rng_held_missed`, when the save turns out to hold another held frame (Known
-limits, below).
+The run stops on a shiny. When the eggs show that the save holds another held frame than the one
+aimed at, the run searches for a target from that frame and goes on by itself (Known limits, below).
+A plain egg from a shiny advance that no other held frame explains stops it as a failure: check the
+TID and SID.
 
 ### Aiming between two shiny advances
 
@@ -242,11 +243,11 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
   holds; the eggs hatched from it do, each with a chance at the shiny. `held_check=yes` hatches a
   test egg first (about 24 min). `held_save=no` saves nothing: run it with
   `--no-save-after-pass`.
-- The run stops with `egg_rng_held_missed` when the hatched eggs show the save holds another held
-  frame: three more eggs fit that one frame than the target (one egg proves nothing: it fits
-  several nearby frames by chance). Start again from the same save, by the man with the egg: it
-  now aims at the frame found. If no shiny pickup exists there (`egg_rng_no_target`), the egg has
-  to be started over with a new held save.
+- The hatched eggs show that the save holds another held frame in one of two ways: three more eggs
+  fit that one frame than the target, or one plain egg lands on the target's shiny pickup and fits
+  only one other frame. The run then aims at the frame found. It stops with `egg_rng_held_missed`
+  only when no attempts are left or no shiny pickup exists there. With none, the egg has to be
+  started over with a new held save.
 - No parent's IVs are read from the game: a high-level parent's stats carry EVs. Pass
   `parent_ivs` when known; otherwise only the in-game trades' parents have theirs, and the rest
   leave inherited stats free.

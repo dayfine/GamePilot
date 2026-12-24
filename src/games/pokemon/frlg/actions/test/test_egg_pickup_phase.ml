@@ -506,8 +506,30 @@ let off_save_then_unsettled () =
   | Ok (end_, state) -> (end_, state.attempts)
   | Error e -> assert_failure e
 
+(* A plain egg on the target pickup whose reading fits the held frame aimed at
+   and those [others] off it. *)
+let plain_hit ~others ~held_unverified () =
+  let g = fake ~seeds:target_seeds (ref []) in
+  let egg_search ~held ~(pickup : Frlg_rng.Egg_miss_search.window) _ =
+    let fits d = abs d <= held.Frlg_rng.Egg_miss_search.radius in
+    List.filter fits (0 :: others)
+    |> List.map (fun held_delta -> pair ~held_delta held pickup 0)
+  in
+  match run ~max_attempts:2 ~held_unverified { g with egg_search } with
+  | Ok (end_, state) -> (end_, state.attempts)
+  | Error e -> assert_failure e
+
 let unverified_save_tests =
   [
+    ends "not verified, a plain hit that fits one other frame names it"
+      (missed, 1)
+      (plain_hit ~others:[ -6 ] ~held_unverified:true);
+    ends "not verified, a plain hit that fits two others goes on"
+      (Out_of_attempts, 2)
+      (plain_hit ~others:[ -6; 4 ] ~held_unverified:true);
+    ends "verified, a plain hit ends the run whatever else it fits"
+      (Hit_not_shiny, 1)
+      (plain_hit ~others:[ -6 ] ~held_unverified:false);
     ends "not verified, an egg that records none is not the last one's hit"
       (Out_of_attempts, 2) off_save_then_unsettled;
     ends "not verified, every egg 6 early: ends at the third" (missed, 3)

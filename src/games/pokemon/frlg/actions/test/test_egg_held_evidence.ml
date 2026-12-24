@@ -72,6 +72,28 @@ let lead_tests =
       (Some 599);
   ]
 
+(* As [named], the last egg plain on the aim's shiny pickup. *)
+let named_after_plain_hit eggs =
+  let t = List.fold_left (fun t egg -> add t [ egg ]) (E.start ~held) eggs in
+  Option.bind (E.rule_out_aim t) E.saved_elsewhere
+  |> Option.map (fun (s : Frlg_rng.Rng_calibration_history.state) -> s.advance)
+
+let plain_hit name eggs want =
+  name >:: fun _ -> assert_that (named_after_plain_hit eggs) (equal_to want)
+
+let ruled_out_tests =
+  [
+    plain_hit "a plain hit that fits one other frame names it"
+      [ [ 599; 602 ] ]
+      (Some 599);
+    plain_hit "a plain hit that fits only the aim blames no save" [ [ 602 ] ]
+      None;
+    plain_hit "two other frames level name none" [ [ 595; 599; 602 ] ] None;
+    plain_hit "an earlier egg settles between them"
+      [ [ 599; 602 ]; [ 595; 599; 602 ] ]
+      (Some 599);
+  ]
+
 let fits_held levels = E.fits_held (add (E.start ~held) levels)
 
 let reading_tests =
@@ -87,4 +109,6 @@ let reading_tests =
       assert_that (E.fits_held t) (equal_to true) );
   ]
 
-let () = run_test_tt_main ("egg_held_evidence" >::: lead_tests @ reading_tests)
+let () =
+  run_test_tt_main
+    ("egg_held_evidence" >::: lead_tests @ ruled_out_tests @ reading_tests)

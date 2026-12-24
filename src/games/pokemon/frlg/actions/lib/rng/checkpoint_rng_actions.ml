@@ -258,23 +258,16 @@ let roamer_catch t (_ : Pokemon_engine.Plan.event) args =
 
 let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
   let log = t.config.log in
-  let target =
-    match Egg_rng_plan.target plan with
-    | Ok target -> target
-    | Error e -> Menu_input.fail "egg_rng_no_target" e
-  in
-  let history =
-    Option.map
-      (fun p ->
-        Egg_history_persistence.make p ~compatibility:plan.compatibility
-          target.egg)
+  let steps_for =
+    Egg_pickup_reaim.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode
       persistence
   in
-  let steps =
-    Egg_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode ?history
-      plan target
+  let party = Party_roster.size !(t.party) in
+  let r =
+    match Egg_pickup_reaim.run ~log ~steps_for plan ~party with
+    | Ok r -> r
+    | Error e -> Menu_input.fail "egg_rng_no_target" e
   in
-  let r = Egg_rng.run steps plan ~party:(Party_roster.size !(t.party)) in
   if r.end_ = Egg_rng.Shiny then
     t.party := Party_roster.add !(t.party) plan.species;
   log (Egg_rng.message r);

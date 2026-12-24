@@ -11,9 +11,10 @@ let wrong_save_lead = 3
 type t = {
   held : H.state;
   eggs : int list list;  (** The held advances each egg fits, newest first. *)
+  aim_ruled_out : bool;
 }
 
-let start ~held = { held; eggs = [] }
+let start ~held = { held; eggs = []; aim_ruled_out = false }
 
 let missed_line (held : H.state) (best : EM.hit) =
   Printf.sprintf
@@ -59,22 +60,34 @@ let add ~log search readings t =
 let fits_held t =
   match t.eggs with [] -> false | egg :: _ -> List.mem t.held.advance egg
 
+let rule_out_aim t =
+  match t.eggs with
+  | egg :: _ when List.exists (( <> ) t.held.advance) egg ->
+      Some { t with aim_ruled_out = true }
+  | _ -> None
+
 (* Eggs that fit [advance] and not the held frame, less those the other way. *)
-let lead t advance =
+let lead_on_aim t advance =
   let only a b =
     List.length
       (List.filter (fun egg -> List.mem a egg && not (List.mem b egg)) t.eggs)
   in
   only advance t.held.advance - only t.held.advance advance
 
+(* With the aim ruled out, only the other frames are weighed, on every egg. *)
+let lead t advance =
+  if t.aim_ruled_out then List.length (List.filter (List.mem advance) t.eggs)
+  else lead_on_aim t advance
+
 let saved_elsewhere t =
+  let needed = if t.aim_ruled_out then 1 else wrong_save_lead in
   let leads =
     List.concat t.eggs |> List.sort_uniq compare
+    |> List.filter (( <> ) t.held.advance)
     |> List.map (fun a -> (lead t a, a))
     |> List.sort (fun a b -> compare b a)
   in
   match leads with
   | (best, _) :: (next, _) :: _ when best = next -> None
-  | (best, advance) :: _ when best >= wrong_save_lead ->
-      Some { t.held with advance }
+  | (best, advance) :: _ when best >= needed -> Some { t.held with advance }
   | _ -> None

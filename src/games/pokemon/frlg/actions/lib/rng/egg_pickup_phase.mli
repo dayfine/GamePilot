@@ -120,7 +120,9 @@ val attempt : game_steps -> target -> state -> (attempt * state, string) result
 (** How {!run} ended. *)
 type end_ =
   | Hatched_shiny  (** The egg hatched shiny. *)
-  | Hit_not_shiny  (** A shiny pickup advance was hit and its egg plain. *)
+  | Hit_not_shiny
+      (** A shiny pickup advance was hit and its egg plain, with no other held
+          frame to explain it. *)
   | Out_of_attempts  (** The fork's [MAX_RESETS]. *)
   | Shiny_at_pond  (** A pond Pokémon was shiny: left to a person. *)
   | Egg_missing  (** No egg in the party: the save's held step made none. *)

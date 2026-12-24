@@ -147,6 +147,25 @@ let off_save state =
     ~some:(fun e -> not (Egg_held_evidence.fits_held e))
     state.evidence
 
+let not_held_line t =
+  Printf.sprintf
+    "Egg RNG pickup: a plain egg on the shiny pickup, so the save does not \
+     hold held %04X@%d."
+    t.held_seed t.held_advance
+
+(* The egg is on a shiny pickup of the held frame aimed at, yet it is plain.
+   GamePilot's own: on a save not verified that rules the frame out when the
+   egg fits another ({!Egg_held_evidence.rule_out_aim}); else, as the fork, the
+   run ends. *)
+let plain_on_target g t state =
+  match Option.bind state.evidence Egg_held_evidence.rule_out_aim with
+  | None ->
+      g.log "Target Hit!";
+      (Target_hit, state)
+  | evidence ->
+      g.log (not_held_line t);
+      (Next, { state with evidence })
+
 (* The egg's Lv5 reading refined into the pickup history. *)
 let refine g t state ~slot obs =
   let radius =
@@ -169,13 +188,11 @@ let refine g t state ~slot obs =
     { state with failed_searches; last_advance; hist }
     |> weigh near (readings ())
   in
-  if egg_hit_target t ~before:h.pickup hist.pickup && not (off_save state) then (
-    g.log "Target Hit!";
-    report g t state Pickup_egg_search;
-    (Target_hit, state))
+  report g t state Pickup_egg_search;
+  if egg_hit_target t ~before:h.pickup hist.pickup && not (off_save state) then
+    plain_on_target g t state
   else (
     if hist.pickup.entries <> [] then g.log "Missed target.";
-    report g t state Pickup_egg_search;
     (Next, state))
 
 (* pickup_frame_check: back to the man, the hatch, the read, the refine. *)

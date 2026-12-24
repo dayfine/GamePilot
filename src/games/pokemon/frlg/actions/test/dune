@@ -782,6 +782,19 @@
   (pps ppx_deriving.show)))
 
 (test
+ (name test_egg_pickup_reaim)
+ (modules test_egg_pickup_reaim)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.wire
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_egg_resumed_hit)
  (modules test_egg_resumed_hit)
  (libraries ounit2 matchers gamepilot.frlg_rng gamepilot.frlg_actions)

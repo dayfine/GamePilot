@@ -61,18 +61,21 @@ let held_pinned options =
   Option.is_some (Run_options.find options "held_seed")
   || Option.is_some (Run_options.find options "held_advance")
 
+let aim_at_frame (p : P.plan) (frame : H.state) ~verified =
+  {
+    p with
+    held_seed = Some frame.seed;
+    held_advances = (frame.advance, frame.advance);
+    held_unverified = not verified;
+  }
+
 let with_held_commit ~options (p : P.plan) (c : C.t) =
   if p.phase <> P.Pickup || held_pinned options || c.species <> p.species then
     None
   else
-    Some
-      {
-        p with
-        held_seed = Some c.seed;
-        held_advances = (c.advance, c.advance);
-        held_unverified = not c.verified;
-        aim = { p.aim with choice = c.aim };
-      }
+    let frame : H.state = { seed = c.seed; advance = c.advance } in
+    let p = aim_at_frame p frame ~verified:c.verified in
+    Some { p with aim = { p.aim with choice = c.aim } }
 
 let log_aim ~log (plan : P.plan) (c : C.t) =
   let name = Frlg_rng.Egg_target.aim_name in
