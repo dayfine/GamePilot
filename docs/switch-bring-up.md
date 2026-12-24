@@ -168,7 +168,7 @@ The save loaded, the player in the overworld. Set `GAMEPILOT_SWITCH_SERIAL`,
 `GAMEPILOT_SWITCH_CAPTURE` and `GAMEPILOT_LABLOCK` in `~/.config/gamepilot/env`, then:
 
     sh run/run_checkpoints_on_switch.sh frlg.mail_glitch \
-        --from 01-celadon-setup --to 01-celadon-setup --preflight-only
+        --from 01-celadon-setup --to 08-activate-and-verify --preflight-only
 
 By hand: `gamepilot run ... --preflight --backend switch --serial PORT --capture INDEX`.
 

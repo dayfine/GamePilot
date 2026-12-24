@@ -85,5 +85,5 @@ val result_to_string : result -> string
 val log_lines : string -> result list -> string list
 (** {!Engine_postcondition.Postcondition.log_lines} tagged ["Postcondition"]:
     {v
-    [Postcondition] 01-celadon-setup coins: failed: expected 20, read 200
+    [Postcondition] 01b-coins-and-abra coins: failed: expected at least 20, read 0
     v} *)

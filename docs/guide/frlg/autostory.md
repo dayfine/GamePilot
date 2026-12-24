@@ -47,12 +47,12 @@ been caught this way yet: the Snorlax can heal with Rest, use Yawn and beat a we
 
 Before you turn it on:
 
-- Leave a party slot free, and have 3 Nuggets and at least $3,000.
+- Leave a party slot free, and have 3 Nuggets and at least $3,500: the balls cost
+  $3,000 more than the Nuggets bring, and the Safari Zone's entry after them is $500.
 - With Bulbasaur as the starter, Venusaur must be in slot 1, at Lv 42 or lower, with Tackle, Razor
   Leaf, Leech Seed and Vine Whip in that order. It weakens the Snorlax first; the other starters
   only throw balls.
-- With `use_mail_glitch=false`, the sale leaves $10,000 less for the League, which may then skip its
-  Full Restores.
+- The sale leaves less money for the League, which may then skip its Full Restores.
 
 <!-- generated:needs -->
 - no existing save (starts a new game from the title screen)
