@@ -277,10 +277,7 @@ let tests =
         (List.for_all (fun x -> Float.abs x <= 1.) o) );
     ( "late pickup seeds reach the target row with an uncertain attempt kept"
     >:: fun _ ->
-      let rows = pickup_rows ~start:1.8 ~tries:8 in
-      assert_bool
-        (String.concat " " (List.map string_of_int rows))
-        (List.mem 0 rows) );
+      assert_that (pickup_rows ~start:1.8 ~tries:5) (ints [ 3; 1; 1; 1; 0 ]) );
     ( "wrong-seed hits more than five rows off are ignored" >:: fun _ ->
       assert_that (offsets_after [ 6; -6 ]) (floats [ 0.; 0. ]) );
     ( "the seed bump cycles 0, +1, -1, +2, -2 with the uncertain attempts"

@@ -121,7 +121,7 @@ let straddles t ~seed_values ~seed_position =
   | _ -> false
 
 (* The fork's uncertain-attempt bump, but not while the newest wild hit is on
-   another seed near the target: there the correction above sets the aim, and
+   another seed near the target: there the wrong-seed correction sets the aim, and
    a bump on every try cancels it. *)
 let seed_bump t c ~seed_values ~seed_position =
   let correcting =
