@@ -382,6 +382,12 @@
 # Walkable_ground's probes (write_probe_spec.exe walkable-ground), shifted as
 # the radar's.
 #
+# And fixtures/alert-mark-shade.probes.jsonl and its .shifted.probes.jsonl:
+# images/alert-mark-shade (console A's and Violet's Area Zero run frames of
+# 2026-12-15 to 2026-12-23, 640x360: a "!" in the shade or against dark rock,
+# and the player's red pack and Penny's red hair in the cave) probed with
+# Alert_mark's probe (write_probe_spec.exe alert-mark), shifted as the radar's.
+#
 # PROBE_IMAGES: the daemon's tool (default ../daemon/build/probe_images).
 set -eu
 here=games/pokemon/sv/readers/test
@@ -573,6 +579,19 @@ cp "$here"/images/corridor-surface/*.jpg "$cs_dir"
   "$cs_dir/shifted" $(ls *.jpg))
 (cd "$cs_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/corridor-surface.shifted.probes.jsonl"
+
+am_dir="$work/alert-mark-shade"
+mkdir -p "$am_dir/shifted"
+for dir in "$am_dir" "$am_dir/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" alert-mark > "$dir/spec.json"
+done
+cp "$here"/images/alert-mark-shade/*.jpg "$am_dir"
+(cd "$am_dir" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/alert-mark-shade.probes.jsonl"
+(cd "$here/images/alert-mark-shade" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$am_dir/shifted" $(ls *.jpg))
+(cd "$am_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/alert-mark-shade.shifted.probes.jsonl"
 
 wg_dir="$work/walkable-ground"
 mkdir -p "$wg_dir/shifted"

@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 764" width="1200" height="764" font-family="system-ui,-apple-system,Helvetica,Arial,sans-serif"><rect width="100%" height="100%" fill="#fff"/><text x="24" y="34" font-size="21" font-weight="600" fill="#191919">Short walks between scenes</text><text x="24" y="56" font-size="13" fill="#666666">Up = the camera’s heading at the start. One grid step = 1 s of running. Open circle = start, filled = end. Red = motion fit weak.</text><text x="24" y="100" font-size="14" font-weight="600" fill="#191919">Zero Gate hall to the elevator</text><text x="24" y="118" font-size="12" fill="#666666">7:01, plan 20.02, 1.8 s of running</text>
+<line x1="24" x2="290" y1="329" y2="329" stroke="#e7e7e7"/>
+<line x1="24" x2="290" y1="299" y2="299" stroke="#e7e7e7"/>
+<line x1="24" x2="290" y1="269" y2="269" stroke="#e7e7e7"/>
+<line x1="24" x2="290" y1="239" y2="239" stroke="#e7e7e7"/>
+<line x1="24" x2="290" y1="209" y2="209" stroke="#e7e7e7"/>
+<line x1="24" x2="290" y1="179" y2="179" stroke="#e7e7e7"/>
+<line x1="146.9" y1="329.0" x2="151.3" y2="324.9" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="151.3" y1="324.9" x2="154.6" y2="319.9" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="154.6" y1="319.9" x2="156.1" y2="314.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="156.1" y1="314.1" x2="157.0" y2="308.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="157.0" y1="308.1" x2="157.9" y2="302.2" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="157.9" y1="302.2" x2="159.1" y2="296.3" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="159.1" y1="296.3" x2="162.5" y2="291.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="162.5" y1="291.4" x2="166.8" y2="287.2" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="166.8" y1="287.2" x2="171.1" y2="283.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="146.92020367327672" cy="329" r="5" fill="#fff" stroke="#1b64be" stroke-width="2"/><circle cx="171.1" cy="283.0" r="5" fill="#1b64be" stroke="#fff" stroke-width="1.5"/>
+<text x="24" y="352" font-size="12" fill="#191919">To the right, into the elevator. About 5 s </text>
+<text x="24" y="367" font-size="12" fill="#191919">by eye; only 1.8 s could be measured. </text>
+<text x="314" y="100" font-size="14" font-weight="600" fill="#191919">To Station 1’s door</text><text x="314" y="118" font-size="12" fill="#666666">18:00, plan 20.05, 3.2 s of running</text>
+<line x1="314" x2="580" y1="329" y2="329" stroke="#e7e7e7"/>
+<line x1="314" x2="580" y1="299" y2="299" stroke="#e7e7e7"/>
+<line x1="314" x2="580" y1="269" y2="269" stroke="#e7e7e7"/>
+<line x1="314" x2="580" y1="239" y2="239" stroke="#e7e7e7"/>
+<line x1="314" x2="580" y1="209" y2="209" stroke="#e7e7e7"/>
+<line x1="314" x2="580" y1="179" y2="179" stroke="#e7e7e7"/>
+<line x1="453.8" y1="329.0" x2="453.2" y2="323.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="453.2" y1="323.0" x2="452.8" y2="317.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="452.8" y1="317.0" x2="452.7" y2="311.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="452.7" y1="311.0" x2="452.6" y2="305.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="452.6" y1="305.0" x2="452.6" y2="299.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="452.6" y1="299.0" x2="452.6" y2="293.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="452.6" y1="293.0" x2="452.6" y2="287.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="452.6" y1="287.0" x2="452.6" y2="281.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="452.6" y1="281.0" x2="452.6" y2="275.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="452.6" y1="275.0" x2="452.2" y2="269.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="452.2" y1="269.1" x2="451.1" y2="263.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="451.1" y1="263.1" x2="449.2" y2="257.5" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="449.2" y1="257.5" x2="448.7" y2="251.5" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="448.7" y1="251.5" x2="447.7" y2="245.6" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="447.7" y1="245.6" x2="445.7" y2="239.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="445.7" y1="239.9" x2="444.2" y2="234.1" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<circle cx="453.7719580246652" cy="329" r="5" fill="#fff" stroke="#1b64be" stroke-width="2"/><circle cx="444.2" cy="234.1" r="5" fill="#1b64be" stroke="#fff" stroke-width="1.5"/>
+<text x="314" y="352" font-size="12" fill="#191919">Straight to the door in the middle. </text>
+<text x="604" y="100" font-size="14" font-weight="600" fill="#191919">To Station 2’s door</text><text x="604" y="118" font-size="12" fill="#666666">23:44, plan 20.07, 2.0 s of running</text>
+<line x1="604" x2="870" y1="329" y2="329" stroke="#e7e7e7"/>
+<line x1="604" x2="870" y1="299" y2="299" stroke="#e7e7e7"/>
+<line x1="604" x2="870" y1="269" y2="269" stroke="#e7e7e7"/>
+<line x1="604" x2="870" y1="239" y2="239" stroke="#e7e7e7"/>
+<line x1="604" x2="870" y1="209" y2="209" stroke="#e7e7e7"/>
+<line x1="604" x2="870" y1="179" y2="179" stroke="#e7e7e7"/>
+<line x1="736.4" y1="329.0" x2="737.6" y2="323.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="737.6" y1="323.1" x2="738.8" y2="317.2" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="738.8" y1="317.2" x2="739.9" y2="311.3" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="739.9" y1="311.3" x2="740.9" y2="305.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="740.9" y1="305.4" x2="741.5" y2="299.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="741.5" y1="299.4" x2="741.5" y2="293.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="741.5" y1="293.4" x2="741.6" y2="287.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="741.6" y1="287.4" x2="741.6" y2="281.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="741.6" y1="281.4" x2="741.5" y2="275.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="741.5" y1="275.4" x2="741.5" y2="269.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="736.4489203227154" cy="329" r="5" fill="#fff" stroke="#1b64be" stroke-width="2"/><circle cx="741.5" cy="269.4" r="5" fill="#1b64be" stroke="#fff" stroke-width="1.5"/>
+<text x="604" y="352" font-size="12" fill="#191919">Straight to the door. </text>
+<text x="894" y="100" font-size="14" font-weight="600" fill="#191919">To Station 3’s door</text><text x="894" y="118" font-size="12" fill="#666666">32:18, plan 20.09, 1.0 s of running</text>
+<line x1="894" x2="1160" y1="329" y2="329" stroke="#e7e7e7"/>
+<line x1="894" x2="1160" y1="299" y2="299" stroke="#e7e7e7"/>
+<line x1="894" x2="1160" y1="269" y2="269" stroke="#e7e7e7"/>
+<line x1="894" x2="1160" y1="239" y2="239" stroke="#e7e7e7"/>
+<line x1="894" x2="1160" y1="209" y2="209" stroke="#e7e7e7"/>
+<line x1="894" x2="1160" y1="179" y2="179" stroke="#e7e7e7"/>
+<line x1="1029.0" y1="329.0" x2="1029.0" y2="323.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1029.0" y1="323.0" x2="1029.0" y2="317.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1029.0" y1="317.0" x2="1029.0" y2="311.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1029.0" y1="311.0" x2="1029.0" y2="305.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1029.0" y1="305.0" x2="1029.0" y2="299.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="1028.9511337102776" cy="329" r="5" fill="#fff" stroke="#1b64be" stroke-width="2"/><circle cx="1029.0" cy="299.0" r="5" fill="#1b64be" stroke="#fff" stroke-width="1.5"/>
+<text x="894" y="352" font-size="12" fill="#191919">Straight. The clip holds only the first </text>
+<text x="894" y="367" font-size="12" fill="#191919">second. </text>
+<text x="24" y="430" font-size="14" font-weight="600" fill="#191919">To the gate panel</text><text x="24" y="448" font-size="12" fill="#666666">46:13, plan 20.12, 4.8 s of running</text>
+<line x1="24" x2="290" y1="659" y2="659" stroke="#e7e7e7"/>
+<line x1="24" x2="290" y1="629" y2="629" stroke="#e7e7e7"/>
+<line x1="24" x2="290" y1="599" y2="599" stroke="#e7e7e7"/>
+<line x1="24" x2="290" y1="569" y2="569" stroke="#e7e7e7"/>
+<line x1="24" x2="290" y1="539" y2="539" stroke="#e7e7e7"/>
+<line x1="24" x2="290" y1="509" y2="509" stroke="#e7e7e7"/>
+<line x1="168.0" y1="659.0" x2="166.2" y2="653.3" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="166.2" y1="653.3" x2="164.5" y2="647.5" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="164.5" y1="647.5" x2="162.7" y2="641.8" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="162.7" y1="641.8" x2="161.0" y2="636.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="161.0" y1="636.0" x2="159.7" y2="630.2" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="159.7" y1="630.2" x2="158.8" y2="624.2" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="158.8" y1="624.2" x2="157.9" y2="618.3" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="157.9" y1="618.3" x2="157.0" y2="612.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="157.0" y1="612.4" x2="156.1" y2="606.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="156.1" y1="606.4" x2="155.2" y2="600.5" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="155.2" y1="600.5" x2="154.1" y2="594.6" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="154.1" y1="594.6" x2="153.2" y2="588.7" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="153.2" y1="588.7" x2="152.3" y2="582.7" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="152.3" y1="582.7" x2="151.6" y2="576.8" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="151.6" y1="576.8" x2="150.9" y2="570.8" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="150.9" y1="570.8" x2="150.4" y2="564.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="150.4" y1="564.9" x2="150.1" y2="558.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="150.1" y1="558.9" x2="150.0" y2="552.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="150.0" y1="552.9" x2="150.6" y2="546.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="150.6" y1="546.9" x2="151.3" y2="540.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="151.3" y1="540.9" x2="151.9" y2="535.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="151.9" y1="535.0" x2="152.1" y2="529.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="152.1" y1="529.0" x2="152.4" y2="523.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="152.4" y1="523.0" x2="152.5" y2="517.0" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<circle cx="167.96610588589976" cy="659" r="5" fill="#fff" stroke="#1b64be" stroke-width="2"/><circle cx="152.5" cy="517.0" r="5" fill="#1b64be" stroke="#fff" stroke-width="1.5"/>
+<text x="24" y="682" font-size="12" fill="#191919">Slightly left of straight ahead. </text>
+<text x="314" y="430" font-size="14" font-weight="600" fill="#191919">Up the bridge</text><text x="314" y="448" font-size="12" fill="#666666">56:16, plan 20.12, 3.0 s of running</text>
+<line x1="314" x2="580" y1="659" y2="659" stroke="#e7e7e7"/>
+<line x1="314" x2="580" y1="629" y2="629" stroke="#e7e7e7"/>
+<line x1="314" x2="580" y1="599" y2="599" stroke="#e7e7e7"/>
+<line x1="314" x2="580" y1="569" y2="569" stroke="#e7e7e7"/>
+<line x1="314" x2="580" y1="539" y2="539" stroke="#e7e7e7"/>
+<line x1="314" x2="580" y1="509" y2="509" stroke="#e7e7e7"/>
+<line x1="440.3" y1="659.0" x2="444.2" y2="654.5" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="444.2" y1="654.5" x2="448.2" y2="650.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="448.2" y1="650.0" x2="451.7" y2="645.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="451.7" y1="645.1" x2="455.0" y2="640.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="455.0" y1="640.1" x2="457.9" y2="634.8" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="457.9" y1="634.8" x2="460.8" y2="629.6" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="460.8" y1="629.6" x2="457.2" y2="624.8" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="457.2" y1="624.8" x2="453.7" y2="619.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="453.7" y1="619.9" x2="450.6" y2="614.8" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="450.6" y1="614.8" x2="448.2" y2="609.3" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="448.2" y1="609.3" x2="446.5" y2="603.5" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="446.5" y1="603.5" x2="444.5" y2="597.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="444.5" y1="597.9" x2="442.0" y2="592.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="442.0" y1="592.4" x2="439.6" y2="586.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="439.6" y1="586.9" x2="437.2" y2="581.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="440.27700567750276" cy="659" r="5" fill="#fff" stroke="#1b64be" stroke-width="2"/><circle cx="437.2" cy="581.4" r="5" fill="#1b64be" stroke="#fff" stroke-width="1.5"/>
+<text x="314" y="682" font-size="12" fill="#191919">Right of the panel, then up. About 1 s is </text>
+<text x="314" y="697" font-size="12" fill="#191919">lost on the bridge floor. </text>
+<text x="604" y="430" font-size="14" font-weight="600" fill="#191919">Zero Lab to the elevator</text><text x="604" y="448" font-size="12" fill="#666666">59:01, plan 20.13, 7.4 s of running</text>
+<line x1="604" x2="870" y1="659" y2="659" stroke="#e7e7e7"/>
+<line x1="604" x2="870" y1="629" y2="629" stroke="#e7e7e7"/>
+<line x1="604" x2="870" y1="599" y2="599" stroke="#e7e7e7"/>
+<line x1="604" x2="870" y1="569" y2="569" stroke="#e7e7e7"/>
+<line x1="604" x2="870" y1="539" y2="539" stroke="#e7e7e7"/>
+<line x1="604" x2="870" y1="509" y2="509" stroke="#e7e7e7"/>
+<line x1="715.1" y1="659.0" x2="719.9" y2="655.3" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="719.9" y1="655.3" x2="724.6" y2="651.6" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="724.6" y1="651.6" x2="727.9" y2="646.6" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="727.9" y1="646.6" x2="730.9" y2="641.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="730.9" y1="641.4" x2="733.4" y2="635.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="733.4" y1="635.9" x2="735.8" y2="630.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="735.8" y1="630.4" x2="737.8" y2="624.8" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="737.8" y1="624.8" x2="739.8" y2="619.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="739.8" y1="619.1" x2="742.8" y2="613.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="742.8" y1="613.9" x2="746.3" y2="609.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="746.3" y1="609.1" x2="749.0" y2="603.7" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="749.0" y1="603.7" x2="752.4" y2="598.8" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="752.4" y1="598.8" x2="757.6" y2="595.7" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="757.6" y1="595.7" x2="762.9" y2="592.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="762.9" y1="592.9" x2="757.0" y2="591.6" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="757.0" y1="591.6" x2="752.6" y2="587.5" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="752.6" y1="587.5" x2="749.0" y2="582.7" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="749.0" y1="582.7" x2="750.8" y2="577.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="750.8" y1="577.0" x2="752.7" y2="571.3" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="752.7" y1="571.3" x2="754.6" y2="577.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="754.6" y1="577.0" x2="756.4" y2="582.7" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="756.4" y1="582.7" x2="750.6" y2="584.2" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="750.6" y1="584.2" x2="744.6" y2="584.5" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="744.6" y1="584.5" x2="738.6" y2="584.8" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="738.6" y1="584.8" x2="733.9" y2="581.0" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="733.9" y1="581.0" x2="730.5" y2="576.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="730.5" y1="576.1" x2="727.4" y2="570.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="727.4" y1="570.9" x2="724.7" y2="565.6" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="724.7" y1="565.6" x2="724.2" y2="559.6" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="724.2" y1="559.6" x2="724.1" y2="553.6" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="724.1" y1="553.6" x2="724.6" y2="547.6" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="724.6" y1="547.6" x2="725.2" y2="541.6" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="725.2" y1="541.6" x2="723.9" y2="547.5" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="723.9" y1="547.5" x2="722.9" y2="553.4" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="722.9" y1="553.4" x2="721.9" y2="559.3" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="721.9" y1="559.3" x2="724.5" y2="564.7" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="724.5" y1="564.7" x2="730.0" y2="567.2" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="715.1439599617916" cy="659" r="5" fill="#fff" stroke="#1b64be" stroke-width="2"/><circle cx="730.0" cy="567.2" r="5" fill="#1b64be" stroke="#fff" stroke-width="1.5"/>
+<text x="604" y="682" font-size="12" fill="#191919">Round the machine’s right side to AI Sada. </text>
+<text x="604" y="697" font-size="12" fill="#191919">Shape not reliable. </text>
+<text x="894" y="430" font-size="14" font-weight="600" fill="#191919">To the time machine</text><text x="894" y="448" font-size="12" fill="#666666">63:17, plan 20.13, 5.6 s of running</text>
+<line x1="894" x2="1160" y1="659" y2="659" stroke="#e7e7e7"/>
+<line x1="894" x2="1160" y1="629" y2="629" stroke="#e7e7e7"/>
+<line x1="894" x2="1160" y1="599" y2="599" stroke="#e7e7e7"/>
+<line x1="894" x2="1160" y1="569" y2="569" stroke="#e7e7e7"/>
+<line x1="894" x2="1160" y1="539" y2="539" stroke="#e7e7e7"/>
+<line x1="894" x2="1160" y1="509" y2="509" stroke="#e7e7e7"/>
+<line x1="1017.2" y1="659.0" x2="1017.1" y2="653.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.1" y1="653.0" x2="1017.1" y2="647.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.1" y1="647.0" x2="1017.0" y2="641.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.0" y1="641.0" x2="1017.0" y2="635.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.0" y1="635.0" x2="1016.9" y2="629.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1016.9" y1="629.0" x2="1017.0" y2="623.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.0" y1="623.0" x2="1017.0" y2="617.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.0" y1="617.0" x2="1017.0" y2="611.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.0" y1="611.0" x2="1017.0" y2="605.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.0" y1="605.0" x2="1017.0" y2="599.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.0" y1="599.0" x2="1016.9" y2="593.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1016.9" y1="593.0" x2="1016.9" y2="587.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1016.9" y1="587.0" x2="1016.9" y2="581.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1016.9" y1="581.0" x2="1016.9" y2="575.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1016.9" y1="575.0" x2="1017.1" y2="569.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.1" y1="569.0" x2="1017.3" y2="563.0" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1017.3" y1="563.0" x2="1018.2" y2="557.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1018.2" y1="557.1" x2="1018.6" y2="551.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1018.6" y1="551.1" x2="1018.8" y2="545.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1018.8" y1="545.1" x2="1018.9" y2="539.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1018.9" y1="539.1" x2="1019.0" y2="533.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1019.0" y1="533.1" x2="1018.9" y2="527.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1018.9" y1="527.1" x2="1018.6" y2="521.1" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1018.6" y1="521.1" x2="1022.9" y2="525.4" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<line x1="1022.9" y1="525.4" x2="1027.1" y2="529.6" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1027.1" y1="529.6" x2="1031.3" y2="533.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1031.3" y1="533.9" x2="1035.8" y2="537.9" stroke="#1b64be" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="1035.8" y1="537.9" x2="1041.1" y2="535.2" stroke="#dc3c3d" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1017.1583693438248" cy="659" r="5" fill="#fff" stroke="#1b64be" stroke-width="2"/><circle cx="1041.1" cy="535.2" r="5" fill="#1b64be" stroke="#fff" stroke-width="1.5"/>
+<text x="894" y="682" font-size="12" fill="#191919">Straight ahead to AI Sada. </text></svg>

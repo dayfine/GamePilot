@@ -17,17 +17,17 @@ type game_steps = {
 type stock = { items : int; stacks : (int * int) list; cursor : int }
 
 let slots = 30
-let last_shown = Bag_items.shown_rows - 1
+let last_shown = Bag_list_search.shown_rows - 1
 
 (* Row [k] of the list, from the top, once [taps] DOWNs went in: the taps it
    needs pressed, then the shown row it is on. The list is the stored items
    then CANCEL ([ItemPc_CountPcItems]), six rows shown, scrolled as the bag. *)
 let reveal steps ~taps k =
-  let need = Bag_items.taps_to_reveal k in
+  let need = Bag_list_search.taps_to_reveal k in
   for _ = taps + 1 to need do
     steps.press Wire.Down
   done;
-  (max taps need, if k < Bag_items.shown_rows then k else last_shown)
+  (max taps need, if k < Bag_list_search.shown_rows then k else last_shown)
 
 let fail_unread k =
   M.fail "item_storage_unread"

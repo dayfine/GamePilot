@@ -79,9 +79,28 @@ let minimap_overlaps =
            "evolution-forget-or-keep-2";
            "evolution-learn-message";
          ]);
+    ball "alert-mark-shade" (All_but [ "mark-shaded-herd" ]);
     north "overworld" (All_but overworld_without_radar);
+    north "alert-mark-shade"
+      (Only
+         [
+           "mark-beside-boulder";
+           "mark-cave-over-doduo";
+           "mark-flier-over-rock";
+           "mark-shaded-near-beam";
+           "none-cave-pack-side";
+         ]);
     arrow "overworld" (Only (orthworm_arrows @ stairs @ path));
     flag "overworld" (All_but non_flag_overworld);
+    flag "alert-mark-shade"
+      (Only
+         [
+           "mark-cave-over-doduo";
+           "mark-cave-over-dudunsparce";
+           "none-cave-pack-running";
+           "none-cave-pack-side";
+           "none-cave-red-hair-near";
+         ]);
     objective "overworld" (Only ("stairs-below" :: orthworm_frames));
   ]
 
@@ -107,8 +126,9 @@ let defect reader cause wrong : defect = { reader; cause; wrong }
 let known_defects =
   [
     defect "Map_region"
-      "reads a region off the map app: the Options list, grass, snow"
+      "reads a region off the map app: the Options list, grass, rock, snow"
       [
+        ("alert-mark-shade", 3);
         ("main_menu", 2);
         ("map-tutorial", 1);
         ("new-game", 3);
@@ -126,7 +146,11 @@ let known_defects =
       ];
     defect "Lock_plate" "a pale pill-sized patch reads as the level pill"
       [
-        ("map_app", 2); ("overworld", 4); ("remember-moves", 1); ("summary", 3);
+        ("alert-mark-shade", 1);
+        ("map_app", 2);
+        ("overworld", 4);
+        ("remember-moves", 1);
+        ("summary", 3);
       ];
     defect "Battle_party_menu"
       "the main menu's party column and a move list's rows read as the list"
@@ -150,8 +174,13 @@ let known_defects =
       [ ("main_menu", 2); ("map_app", 1); ("options", 2) ];
     defect "Ride_indicator"
       "a dark strip with no main menu reads as on foot: the map app, a new \
-       game's screens"
-      [ ("map_app", 14); ("new-game", 8); ("overworld", 3) ];
+       game's screens, dark ground"
+      [
+        ("alert-mark-shade", 9);
+        ("map_app", 14);
+        ("new-game", 8);
+        ("overworld", 3);
+      ];
     defect "White_triangle"
       "a white shape on a snow slope reads as the triangle"
       [ ("remember-moves", 1) ];

@@ -90,7 +90,7 @@ let builtin t (event : Pokemon_engine.Plan.event) =
       not_implemented
         ("event " ^ event.id ^ " of a kind FireRed does not run yet")
 
-(* Ready/Heal/Save keep moves; Talk/Answer ensure them before a battle. *)
+(* Ready/Heal/Save keep moves; Talk/Answer read them when a battle is ahead. *)
 let run_builtin t (event : Pokemon_engine.Plan.event) =
   let run () =
     regrowing t (fun () ->
@@ -101,7 +101,7 @@ let run_builtin t (event : Pokemon_engine.Plan.event) =
   match event.kind with
   | Game (Ready _) | Game Heal | Save -> run ()
   | Talk | Answer _ ->
-      ensure_party_moves t;
+      if battle_ahead t event then ensure_party_moves t;
       let res = run () in
       t.kept_party <- [];
       res

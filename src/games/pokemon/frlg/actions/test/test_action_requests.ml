@@ -330,7 +330,7 @@ let others =
       (fun () -> ints (Game_corner.coin_batches 1100))
       "500 500 50 50";
     case "bag taps before list rows 0, 5, 6 and 9 show"
-      (fun () -> ints (List.map Bag_items.taps_to_reveal [ 0; 5; 6; 9 ]))
+      (fun () -> ints (List.map Bag_list_search.taps_to_reveal [ 0; 5; 6; 9 ]))
       "0 0 4 7";
     case "a slug names its bag name"
       (fun () -> opt (Bag_items.display_name names "retro-mail"))
