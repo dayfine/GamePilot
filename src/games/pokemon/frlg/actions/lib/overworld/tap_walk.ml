@@ -23,6 +23,12 @@ let timings =
     spin_settle_ms = 500;
   }
 
+(* A tap into a wall walks the player in place for 32 frames, 536 ms
+   (PlayerNotOnBikeCollide, src/field_player_avatar.c). A press another way in
+   that time does not turn the player: it cuts the bump short and steps a tile
+   (TryInterruptObjectEventSpecialAnim). So the press after a leg starts at
+   least this long after the leg's last tap did. *)
+let clear_of_bump_ms = 650
 let max_spin_tiles = 50
 let no_position = Failure.cause "position_unknown" "no position to walk from"
 
@@ -139,11 +145,22 @@ let rec step_n t direction n at =
       step_n t direction n at)
     else step_n t direction (n - 1) next
 
+(* Waited after every leg, not only one known to end at a wall: the reckoned
+   tile is not proof, as a leg may have taps to spare for the wall to stop. The
+   last leg's wait clears the turn of whatever walks next. *)
+let wait_out_bump () =
+  let since_tap_ms =
+    timings.hold_ms + Route_legs.step_release_ms + timings.pause_ms
+  in
+  ignore
+    (Effects.submit [ Wire.Wait { wait_ms = clear_of_bump_ms - since_tap_ms } ])
+
 let rec walk_legs_from t at = function
   | [] -> Ok ()
   | (leg : Pokemon_engine.Pokemon_action.leg) :: rest ->
-      Result.bind (step_n t leg.direction leg.tiles at) (fun next ->
-          walk_legs_from t next rest)
+      let* next = step_n t leg.direction leg.tiles at in
+      wait_out_bump ();
+      walk_legs_from t next rest
 
 let walk_legs t legs =
   let* at = Option.to_result ~none:no_position t.at in
