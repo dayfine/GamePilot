@@ -11,6 +11,7 @@ type game_steps = {
   press : Wire.button -> unit;
   await_quantity : unit -> bool;
   read_quantity : unit -> int option;
+  wait : int -> unit;
   close : unit -> unit;
 }
 
@@ -45,20 +46,34 @@ let rec scan_from steps name k taps stacks =
 
 let scan steps name = scan_from steps name 0 0 []
 let max_quantity_presses = 200
+let reread_ms = 100
+let max_rereads = 20
+
+(* A capture frame can tear over the box: looked at again, nothing pressed. *)
+let rec quantity_now steps rereads =
+  match steps.read_quantity () with
+  | Some n -> n
+  | None when rereads = 0 ->
+      M.fail "item_storage_quantity" "the quantity does not read"
+  | None ->
+      steps.wait reread_ms;
+      quantity_now steps (rereads - 1)
+
+(* A second look at the target, a moment later. *)
+let confirmed steps target =
+  steps.wait reread_ms;
+  quantity_now steps max_rereads = target
 
 let quantity_stuck now target =
   M.fail "item_storage_quantity"
     (Printf.sprintf "the quantity stays at %d, not %d" now target)
 
 let rec set_quantity steps ~target ~stack presses =
-  let now =
-    match steps.read_quantity () with
-    | Some n -> n
-    | None -> M.fail "item_storage_quantity" "the quantity does not read"
-  in
+  let now = quantity_now steps max_rereads in
   match Quantity_box.next_press ~now ~target ~most:stack with
-  | None -> ()
-  | Some _ when presses = 0 -> quantity_stuck now target
+  | None when confirmed steps target -> ()
+  | _ when presses = 0 -> quantity_stuck now target
+  | None -> set_quantity steps ~target ~stack (presses - 1)
   | Some b ->
       steps.press b;
       set_quantity steps ~target ~stack (presses - 1)
@@ -171,11 +186,18 @@ let read_row i name =
       | Some count -> Some (Item { named = named = Some name; count })
       | None -> None)
 
+(* The box always prints three digits: all of them or nothing, as a cell that
+   does not read would turn "193" into 19. *)
 let read_quantity () =
-  Text.Number_reading.read_left_aligned
-    ~max_score:Text.Number_reading.small_max_score
-    (Text_data.small_glyphs ())
-    Text.Item_pc_lines.quantity_digit ~max_cells:max_count_digits
+  let cells =
+    Text.Number_reading.read_cells
+      ~max_score:Text.Number_reading.small_max_score
+      (Text_data.small_glyphs ())
+      Text.Item_pc_lines.quantity_digit ~max_cells:max_count_digits
+  in
+  if List.length cells = max_count_digits then
+    int_of_string_opt (String.concat "" cells)
+  else None
 
 let await_on f =
   Effects.with_probes Item_pc_screen.probes (fun () ->
@@ -201,6 +223,7 @@ let screen_game_steps ~log =
       (fun () ->
         await_on (fun m -> Item_pc_screen.quantity_shown m = Some true));
     read_quantity;
+    wait = Switch.Switch_presses.wait;
     close = close ~log;
   }
 
