@@ -12,9 +12,12 @@ let console () =
   let show after s = S.show t ~after s in
   match (b, screen) with
   | Wire.Home, S.Game -> show 800 S.Home_fire_red_last
+  | Wire.Home, S.Software_options -> show 800 S.Home_fire_red_last
   | Wire.Home, S.Intro -> show 800 S.Home_bdsp_last
   | _, S.Home_dimmed -> show 300 S.Home_fire_red_last
   | Wire.Right, S.Home_bdsp_last -> show 200 S.Home_on_fire_red
+  | Wire.X, S.Home_fire_red_last -> show 300 S.Close_popup
+  | Wire.B, S.Close_popup -> show 300 S.Home_fire_red_last
   | Wire.A, S.Home_fire_red_last -> show 800 S.Game
   | Wire.A, S.Home_on_fire_red -> show 800 S.User_select
   | Wire.A, S.User_select ->
@@ -116,7 +119,7 @@ let () =
         "ok; no press";
       case "resume: after a black cut the game is still checked via HOME"
         (check_after_black ~black_ms:1000 resume_fr)
-        "ok; Home, A";
+        "ok; Home, X, B, A";
       case "read-only: a fade that reads as a game is not the game"
         (check_after_black ~fade:S.Game ~lit:S.Home_fire_red_last ~black_ms:1000
            read_only)
@@ -155,23 +158,27 @@ let () =
         "error: no frame received from the capture card";
       case "resume: in game verifies via HOME and resumes FireRed"
         (check_screen resume_fr S.Game)
-        "ok; Home, A; ends on game";
+        "ok; Home, X, B, A; ends on game";
       case "resume: wrong app/game presses HOME and launches FireRed"
         (check_screen resume_fr S.Intro)
-        "ok; Home, Right, A, A; ends on intro";
+        "ok; Home, Right, X, X, A, A; ends on intro";
+      case
+        "resume: a software's options page is left by HOME before anything else"
+        (check_screen resume_fr S.Software_options)
+        "ok; Home, X, B, A; ends on game";
       case "resume: black / asleep fails with no presses"
         (check_screen resume_fr S.Black)
         "error: console appears asleep or capture shows a black screen; no \
          press; ends on black";
       case "resume: suspended FireRed on HOME resumes it"
         (check_screen resume_fr S.Home_fire_red_last)
-        "ok; A; ends on game";
+        "ok; X, B, A; ends on game";
       case "resume: dimmed HOME wakes and resumes FireRed"
         (check_screen resume_fr S.Home_dimmed)
-        "ok; B, A; ends on game";
+        "ok; B, X, B, A; ends on game";
       case "resume: closed FireRed on HOME moves cursor and launches it"
         (check_screen resume_fr S.Home_bdsp_last)
-        "ok; Right, A, A; ends on intro";
+        "ok; Right, X, X, A, A; ends on intro";
       case "resume: user select presses A and launches"
         (check_screen resume_fr S.User_select)
         "ok; A; ends on intro";

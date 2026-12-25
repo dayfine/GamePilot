@@ -3,10 +3,10 @@
     (NintendoSwitch_GameEntry) close and restart the game, which would lose a
     run's place.
 
-    Resuming selects the game's tile and presses A: a suspended game resumes, a
-    closed one launches through the user select. On the capture card's no-signal
-    bars ({!No_signal}) {!park} and {!resume} press nothing and fail with
-    {!No_signal.message}. *)
+    Resuming selects the game's tile and presses A: it resumes, or launches
+    through the user select. Any other screen that A brings up gets no press and
+    is an error ({!After_launch_press}), as the capture card's no-signal bars
+    are for {!park} and {!resume} ({!No_signal.message}). *)
 
 (** How {!resume} or {!resume_on_cursor} returned to the game. *)
 type resumed =
@@ -39,8 +39,10 @@ val resume :
   picture:Wire.box ->
   Home_screen.tile_color ->
   (resumed, string) result
-(** From HOME (or the user select) back to the game, as above. A dimmed HOME
-    gets B first (nothing on HOME) to bring the light back. *)
+(** From HOME (or the user select) back to the game, as above. X on its tile
+    tells first whether the game is open ({!Open_tile}): one that is not must
+    load through black. A dimmed HOME gets B first, for the light (nothing on
+    HOME); so does the eShop's closing question, which reads as one. *)
 
 val resume_on_cursor :
   log:(string -> unit) ->
@@ -48,8 +50,9 @@ val resume_on_cursor :
   Home_screen.tile_color ->
   (resumed, string) result
 (** {!resume}, but on a lit HOME A goes to the tile under the cursor, taken as
-    the game's (its title read first, {!Running_game}), not looked for by its
-    colour. *)
+    the game's and open, not looked for by its colour nor asked with X. The
+    caller answers for that: {!Running_game} reads the title first,
+    [gamepilot console resume] with GAMEPILOT_LAB_GAME unset does not. *)
 
 val suspended_steady_ms : float
 (** 500: how long the picture must be the game's for {!resume_suspended}; the

@@ -20,8 +20,9 @@ type log
 type new_probes = Request_match.new_probes =
   | Refused  (** The default: a subscribe asks for the log's probes, no more. *)
   | Allowed of string list
-      (** Also probes with these ids, which no logged subscribe names (and their
-          unsubscribe). A run that ends must have subscribed each. *)
+      (** Also probes with these ids, in a subscribe whose logged one does not
+          name them (and their unsubscribe). A run that ends must have
+          subscribed each. *)
 
 type new_template = New_templates.template = { name : string; png : string }
 (** A template upload the recording never had, allowed by [name] with its PNG

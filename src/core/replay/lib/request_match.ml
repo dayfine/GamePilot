@@ -49,23 +49,29 @@ type probes = {
 let allowed r id =
   match r.allowed with Refused -> false | Allowed ids -> List.mem id ids
 
-(* A subscribe's probes the recording never had: ids no logged subscribe
-   names. *)
-let new_probes_of r sent =
-  List.filter (fun (p : Wire.probe_spec) -> not (List.mem p.id r.logged)) sent
+(* The probes a subscribe adds to the log's own ([logged]): ids no logged
+   subscribe names, and allowed ones this one does not name, though the log
+   subscribes them elsewhere. *)
+let new_probes_of r ~logged sent =
+  let named id = List.exists (fun (p : Wire.probe_spec) -> p.id = id) logged in
+  List.filter
+    (fun (p : Wire.probe_spec) ->
+      (not (List.mem p.id r.logged)) || (allowed r p.id && not (named p.id)))
+    sent
 
 (* A subscribe matches the log's when, its new probes left out, it asks for the
-   log's probes in their order, and each new probe is allowed. A probe that
-   reuses a logged id is not new, so it must match the log's. *)
+   log's probes in their order, and each new probe is allowed. A probe with
+   the id of one the logged subscribe names must match that one. *)
 let subscribe_matches r ~logged ~sent =
-  let added = new_probes_of r sent in
+  let added = new_probes_of r ~logged sent in
   List.filter (fun p -> not (List.memq p added)) sent = logged
   && List.for_all (fun (p : Wire.probe_spec) -> allowed r p.id) added
 
-(* An unsubscribe matches the log's when, the ids added since the recording
-   left out, it names the log's ids in their order. *)
+(* An unsubscribe matches the log's when it names the log's ids in their order,
+   exactly or with the ids added since the recording left out. *)
 let unsubscribe_matches r ~logged ~sent =
-  List.filter (fun id -> not (List.mem id r.added)) sent = logged
+  sent = logged
+  || List.filter (fun id -> not (List.mem id r.added)) sent = logged
 
 (* The field of a probe request (subscribe, unsubscribe, template or point
    map upload) that does not match the log's. *)
@@ -122,15 +128,17 @@ let differing_field r ~expected:(e : Wire.request) ~actual:(a : Wire.request) =
   | Some _ as field -> field
   | None -> if e.id <> a.id then Some "request id" else None
 
-let after r = function
-  | Wire.Request { call = Subscribe sent; _ } ->
-      let ids =
-        List.map (fun (p : Wire.probe_spec) -> p.id) (new_probes_of r sent)
-      in
-      {
-        r with
-        added = r.added @ List.filter (fun id -> not (List.mem id r.added)) ids;
-      }
+let with_added r ids =
+  let fresh = List.filter (fun id -> not (List.mem id r.added)) ids in
+  { r with added = r.added @ fresh }
+
+let after r ~expected ~actual =
+  match (expected, actual) with
+  | ( Wire.Request { call = Subscribe logged; _ },
+      Wire.Request { call = Subscribe sent; _ } ) ->
+      new_probes_of r ~logged sent
+      |> List.map (fun (p : Wire.probe_spec) -> p.id)
+      |> with_added r
   | _ -> r
 
 let unused r =

@@ -11,10 +11,12 @@ type t =
   | User_select_shown  (** "Who is using the software?" *)
   | Online_check  (** the online license check ({!Check_online}) *)
   | System_error  (** a system error ({!System_error_dialog}) *)
+  | Close_question
+      (** HOME asks to close another game first ({!Close_game_popup}) *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
-(** The dialogs' probes ({!Check_online}, {!System_error_dialog}); HOME's and
-    the black's are the caller's. *)
+(** The dialogs' probes ({!Check_online}, {!System_error_dialog},
+    {!Close_game_popup}); HOME's and the black's are the caller's. *)
 
 val watch :
   black:(Effects.measurements -> unit option) ->
