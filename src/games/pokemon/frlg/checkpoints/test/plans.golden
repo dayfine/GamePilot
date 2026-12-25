@@ -91,7 +91,7 @@ position PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north
 no repeat
 == autostory/plans/01.05b-starter-rng.plan.json
 frlg 01.05b-starter-rng from PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north: 6 game_action
-starter_rng: [gift_rng] game_action {"species":"squirtle","species_option":"starter","attempts":40,"min_seed_ms":31500} skip_if option:starter_rng!=true time_limit_s 3600
+starter_rng: [gift_rng] game_action {"species":"squirtle","species_option":"starter","attempts":40,"min_seed_ms":31500} skip_if option:starter_rng!=true
 leave_starter_summary: [leave_gift_summary] game_action {} => PalletTown_ProfessorOaksLab (8, 5)|(9, 5)|(10, 5) north skip_if option:starter_rng!=true
 save_shiny: [save_game] game_action {} skip_if option:starter_rng!=true
 at_bulbasaur_ball: [leave_gift_summary] game_action {} => PalletTown_ProfessorOaksLab (8, 5) north skip_if option:starter_rng!=true,option:starter!=bulbasaur
@@ -908,7 +908,7 @@ position Route16 (32, 13) west
 no repeat
 == autostory/plans/11.01b-snorlax-encounter.plan.json
 frlg 11.01b-snorlax-encounter from Route16 (32, 13) west: 1 branch, 1 legs
-snorlax_encounter: branch when option:snorlax_rng=true { then: [snorlax_rng_venusaur: [static_rng] game_action {"species":"snorlax","trigger":"poke_flute","advances":[900,4000],"ball":"great-ball","balls":99,"catch_mode":"throw_only","wall_slot":1,"chipper":{"species":"venusaur","level":42,"moves":["tackle","razor-leaf","leech-seed","vine-whip"]},"visual_shiny_check":true,"cal_ball_row":0,"attempts":40} skip_if option:starter!=bulbasaur time_limit_s 7200; snorlax_rng: [static_rng] game_action {"species":"snorlax","trigger":"poke_flute","advances":[900,4000],"ball":"great-ball","balls":99,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":0,"attempts":40} skip_if option:starter=bulbasaur time_limit_s 7200; leave_snorlax_summary: [leave_gift_summary] game_action {} => Route16 (32, 13) west; save_shiny_snorlax: [save_game] game_action {}]; else: [wake_snorlax: talk; use_poke_flute: answer yes; run_from_snorlax: [flee_battle] game_action {} => Route16 (32, 13) west] }
+snorlax_encounter: branch when option:snorlax_rng=true { then: [snorlax_rng_venusaur: [static_rng] game_action {"species":"snorlax","trigger":"poke_flute","advances":[900,4000],"ball":"great-ball","balls":99,"catch_mode":"throw_only","wall_slot":1,"chipper":{"species":"venusaur","level":42,"moves":["tackle","razor-leaf","leech-seed","vine-whip"]},"visual_shiny_check":true,"cal_ball_row":0,"attempts":40} skip_if option:starter!=bulbasaur; snorlax_rng: [static_rng] game_action {"species":"snorlax","trigger":"poke_flute","advances":[900,4000],"ball":"great-ball","balls":99,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":0,"attempts":40} skip_if option:starter=bulbasaur; leave_snorlax_summary: [leave_gift_summary] game_action {} => Route16 (32, 13) west; save_shiny_snorlax: [save_game] game_action {}]; else: [wake_snorlax: talk; use_poke_flute: answer yes; run_from_snorlax: [flee_battle] game_action {} => Route16 (32, 13) west] }
 east_of_cycling_road_gate: [taps] legs west 4 => Route16 (28, 13) west
 retries 0
 postconditions:
@@ -1781,7 +1781,7 @@ to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 make_room: [pc_deposit] game_action {"member":"holding_no_mail"}
 to_grass: [run] route to Route10 (12, 8) east
 save_in_grass: [save_game] game_action {}
-shiny_voltorb: [wild_rng] game_action {"species":"voltorb","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"ingame_offset":-1,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1} time_limit_s 3600
+shiny_voltorb: [wild_rng] game_action {"species":"voltorb","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"ingame_offset":-1,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1}
 save_catch: [save_game] game_action {}
 back_to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 deposit_catch: [pc_deposit] game_action {"species":["voltorb"]}
@@ -1797,7 +1797,7 @@ frlg 03-drowzee from anywhere outdoors: 6 game_action, 4 route, 1 heal
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 to_grass: [run] route to Route11 (15, 13) east
 save_in_grass: [save_game] game_action {}
-shiny_drowzee: [wild_rng] game_action {"species":"drowzee","location":"route_11","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":-3,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1} time_limit_s 3600
+shiny_drowzee: [wild_rng] game_action {"species":"drowzee","location":"route_11","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":-3,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1}
 save_catch: [save_game] game_action {}
 fly_vermilion_back: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 back_to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
@@ -1814,7 +1814,7 @@ frlg 04-ekans from anywhere outdoors: 5 game_action, 4 route, 1 heal
 fly_route10: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
 to_grass: [run] route to Route10 (12, 8) east
 save_in_grass: [save_game] game_action {}
-shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":1,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1} time_limit_s 3600
+shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":1,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1}
 save_catch: [save_game] game_action {}
 back_to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 deposit_catch: [pc_deposit] game_action {"species":["ekans"]}
@@ -1994,7 +1994,7 @@ tangela.surf: [surf] game_action {} => PalletTown (8, 17) south
 tangela.land_route21: [run] route to Route21_North (11, 3) south fighting trainers
 tangela.to_spot: [run] route to Route21_North (11, 8) south fighting trainers
 tangela.save_before: [save_game] game_action {}
-tangela.catch: [wild_rng] game_action {"method":"grass","species":"tangela","location":"route_21"} time_limit_s 5400
+tangela.catch: [wild_rng] game_action {"method":"grass","species":"tangela","location":"route_21"}
 tangela.save_catch: [save_game] game_action {}
 tangela.fly_out: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 tangela.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
@@ -2169,7 +2169,7 @@ frlg 11-paras from anywhere outdoors: 5 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
 to_spot: [run] route to MtMoon_B1F (42, 22) east
 save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"grass","species":"paras","location":"mt_moon_b1f","ball":"luxury-ball","balls":30,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":1,"min_seed_ms":31000} time_limit_s 5400
+catch: [wild_rng] game_action {"method":"grass","species":"paras","location":"mt_moon_b1f","ball":"luxury-ball","balls":30,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":1,"min_seed_ms":31000}
 save_catch: [save_game] game_action {}
 repel_out: [use_item] game_action {"item":"super-repel","if_held":true}
 heal_route4.walk: [run] route to Route4_PokemonCenter_1F (7, 4) north
@@ -2184,7 +2184,7 @@ frlg 110-chansey from anywhere outdoors: 7 game_action, 4 route, 1 heal
 chansey.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 chansey.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 chansey.save_before: [save_game] game_action {}
-chansey.catch: [wild_rng] game_action {"method":"grass","species":"chansey","location":"safari_zone_area_2_north","ball":"safari-ball","balls":30} time_limit_s 7200
+chansey.catch: [wild_rng] game_action {"method":"grass","species":"chansey","location":"safari_zone_area_2_north","ball":"safari-ball","balls":30}
 chansey.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 chansey.save_catch: [save_game] game_action {}
 chansey.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2229,7 +2229,7 @@ frlg 111-chansey from anywhere outdoors: 7 game_action, 4 route, 1 heal
 chansey.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 chansey.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 chansey.save_before: [save_game] game_action {}
-chansey.catch: [wild_rng] game_action {"method":"grass","species":"chansey","location":"safari_zone_area_2_north","ball":"safari-ball","balls":30} time_limit_s 7200
+chansey.catch: [wild_rng] game_action {"method":"grass","species":"chansey","location":"safari_zone_area_2_north","ball":"safari-ball","balls":30}
 chansey.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 chansey.save_catch: [save_game] game_action {}
 chansey.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2247,7 +2247,7 @@ frlg 112-kangaskhan from anywhere outdoors: 7 game_action, 4 route, 1 heal
 kangaskhan.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 kangaskhan.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 kangaskhan.save_before: [save_game] game_action {}
-kangaskhan.catch: [wild_rng] game_action {"method":"grass","species":"kangaskhan","location":"safari_zone_area_1_east","ball":"safari-ball","balls":30} time_limit_s 7200
+kangaskhan.catch: [wild_rng] game_action {"method":"grass","species":"kangaskhan","location":"safari_zone_area_1_east","ball":"safari-ball","balls":30}
 kangaskhan.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 kangaskhan.save_catch: [save_game] game_action {}
 kangaskhan.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2265,7 +2265,7 @@ frlg 113-tauros from anywhere outdoors: 7 game_action, 4 route, 1 heal
 tauros.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 tauros.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 tauros.save_before: [save_game] game_action {}
-tauros.catch: [wild_rng] game_action {"method":"grass","species":"tauros","location":"safari_zone_area_3_west","ball":"safari-ball","balls":30} time_limit_s 7200
+tauros.catch: [wild_rng] game_action {"method":"grass","species":"tauros","location":"safari_zone_area_3_west","ball":"safari-ball","balls":30}
 tauros.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 tauros.save_catch: [save_game] game_action {}
 tauros.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2283,7 +2283,7 @@ frlg 114-rhyhorn from anywhere outdoors: 7 game_action, 4 route, 1 heal
 rhyhorn.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 rhyhorn.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 rhyhorn.save_before: [save_game] game_action {}
-rhyhorn.catch: [wild_rng] game_action {"method":"grass","species":"rhyhorn","location":"safari_zone_entrance","ball":"safari-ball","balls":30} time_limit_s 7200
+rhyhorn.catch: [wild_rng] game_action {"method":"grass","species":"rhyhorn","location":"safari_zone_entrance","ball":"safari-ball","balls":30}
 rhyhorn.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 rhyhorn.save_catch: [save_game] game_action {}
 rhyhorn.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2301,7 +2301,7 @@ frlg 115-rhyhorn from anywhere outdoors: 7 game_action, 4 route, 1 heal
 rhyhorn.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 rhyhorn.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 rhyhorn.save_before: [save_game] game_action {}
-rhyhorn.catch: [wild_rng] game_action {"method":"grass","species":"rhyhorn","location":"safari_zone_entrance","ball":"safari-ball","balls":30} time_limit_s 7200
+rhyhorn.catch: [wild_rng] game_action {"method":"grass","species":"rhyhorn","location":"safari_zone_entrance","ball":"safari-ball","balls":30}
 rhyhorn.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 rhyhorn.save_catch: [save_game] game_action {}
 rhyhorn.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2319,7 +2319,7 @@ frlg 116-exeggcute from anywhere outdoors: 7 game_action, 4 route, 1 heal
 exeggcute.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 exeggcute.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 exeggcute.save_before: [save_game] game_action {}
-exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"safari_zone_entrance","ball":"safari-ball","balls":30} time_limit_s 7200
+exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"safari_zone_entrance","ball":"safari-ball","balls":30}
 exeggcute.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 exeggcute.save_catch: [save_game] game_action {}
 exeggcute.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2337,7 +2337,7 @@ frlg 117-exeggcute from anywhere outdoors: 7 game_action, 4 route, 1 heal
 exeggcute.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 exeggcute.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 exeggcute.save_before: [save_game] game_action {}
-exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"safari_zone_entrance","ball":"safari-ball","balls":30} time_limit_s 7200
+exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"safari_zone_entrance","ball":"safari-ball","balls":30}
 exeggcute.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 exeggcute.save_catch: [save_game] game_action {}
 exeggcute.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -3412,7 +3412,7 @@ krabby.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) s
 krabby.to_shore: [run] route to PalletTown (8, 16) south
 krabby.register_rod: [register_item] game_action {"item":"good-rod"}
 krabby.save_before: [save_game] game_action {}
-krabby.catch: [wild_rng] game_action {"method":"good_rod","species":"krabby","location":"pallet_town","advances":[1400,4000]} time_limit_s 7200
+krabby.catch: [wild_rng] game_action {"method":"good_rod","species":"krabby","location":"pallet_town","advances":[1400,4000]}
 krabby.save_catch: [save_game] game_action {}
 krabby.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
 krabby.evolve: [evolve_catch] game_action {"species":"krabby"} time_limit_s 1200
@@ -3871,7 +3871,7 @@ sneasel.into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 2
 sneasel.surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
 to_spot: [run] route to FourIsland_IcefallCave_1F (3, 15) north fighting trainers
 save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"sneasel","location":"icefall_cave_1f"} time_limit_s 5400
+catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"sneasel","location":"icefall_cave_1f"}
 sneasel.save_in_cave: [save_game] game_action {}
 sneasel.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
 sneasel.save_catch: [save_game] game_action {}
@@ -3898,7 +3898,7 @@ marill.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 marill.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers time_limit_s 1500
 save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"marill","location":"ruin_valley"} time_limit_s 5400
+catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"marill","location":"ruin_valley"}
 marill.save_catch: [save_game] game_action {}
 marill.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 marill.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -3924,7 +3924,7 @@ remoraid.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8
 to_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers time_limit_s 1500
 register_rod: [register_item] game_action {"item":"super-rod"}
 save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"super_rod","version":"leafgreen","species":"remoraid","location":"water_path","advances":[1400,4000]} time_limit_s 7200
+catch: [wild_rng] game_action {"method":"super_rod","version":"leafgreen","species":"remoraid","location":"water_path","advances":[1400,4000]}
 remoraid.save_catch: [save_game] game_action {}
 remoraid.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 remoraid.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -4249,7 +4249,7 @@ no repeat
 frlg 16-articuno from SeafoamIslands_B4F (9, 3) north: 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1} time_limit_s 7200
+static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1}
 retries 0
 postconditions:
 none
@@ -4318,7 +4318,7 @@ no repeat
 frlg 22-moltres from MtEmber_Summit (9, 7) north: 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"moltres","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","status_move":2,"wall_slot":4,"visual_shiny_check":true,"cal_ball_row":1} time_limit_s 7200
+static_rng: [static_rng] game_action {"species":"moltres","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","status_move":2,"wall_slot":4,"visual_shiny_check":true,"cal_ball_row":1}
 retries 0
 postconditions:
 none
@@ -4511,7 +4511,7 @@ no repeat
 frlg 52-deoxys from BirthIsland_Exterior (15, 11) north: 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"deoxys","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1} time_limit_s 6000
+static_rng: [static_rng] game_action {"species":"deoxys","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1}
 retries 0
 postconditions:
 none
@@ -5203,7 +5203,7 @@ no repeat
 frlg 01-static-rng from (no start): 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true} time_limit_s 7200
+static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true}
 retries 0
 postconditions:
 none
@@ -5314,7 +5314,7 @@ none
 no repeat
 == wild_rng/plans/02-shiny-ekans.plan.json
 frlg 02-shiny-ekans from Route10 (12, 8) east: 1 game_action
-shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"frame_model":"mgba","advances":[900,4000],"ball":"poke-ball","balls":8,"attempts":1} time_limit_s 3600
+shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"frame_model":"mgba","advances":[900,4000],"ball":"poke-ball","balls":8,"attempts":1}
 retries 0
 postconditions:
 party includes ekans

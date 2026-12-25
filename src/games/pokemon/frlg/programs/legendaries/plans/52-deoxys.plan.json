@@ -28,7 +28,6 @@
       },
       {
         "id": "static_rng",
-        "time_limit_s": 6000,
         "kind": "game_action",
         "action": "static_rng",
         "args": {
@@ -40,7 +39,7 @@
           "visual_shiny_check": true,
           "cal_ball_row": 1
         },
-        "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Deoxys (Lv 30, pret BirthIsland_Exterior/scripts.inc: seteventmon SPECIES_DEOXYS, 30) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Timing note: unlike Articuno/Zapdos, pressing A on the final red triangle opens no dialog box and instead plays FLDEFF_DESTROY_DEOXYS_ROCK followed by 7 walk_slower_down steps from (15, 3) to (15, 10), delay 40, and Deoxys's cry before seteventmon (the encounter lands ~994 advances later than a standard talk, an in-game offset of about -990; the ingame_offset arg is capped at +/-99, so the first attempts calibrate it). The intro check skips non-shiny encounters, caught with cal_ball_row (row 1) to calibrate and never saved. A shiny is caught with the Phase 1 policy (Parasect Spore, Scyther False Swipe, up to 99 Luxury Balls; catch rate 3). time_limit_s 6000 covers 25 missed attempts of ~133 s each (reset, intro check, calibration catch) and a shiny battle of up to ~20 min."
+        "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Deoxys (Lv 30, pret BirthIsland_Exterior/scripts.inc: seteventmon SPECIES_DEOXYS, 30) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). Timing note: unlike Articuno/Zapdos, pressing A on the final red triangle opens no dialog box and instead plays FLDEFF_DESTROY_DEOXYS_ROCK followed by 7 walk_slower_down steps from (15, 3) to (15, 10), delay 40, and Deoxys's cry before seteventmon (the encounter lands ~994 advances later than a standard talk, an in-game offset of about -990; the ingame_offset arg is capped at +/-99, so the first attempts calibrate it). The intro check skips non-shiny encounters, caught with cal_ball_row (row 1) to calibrate and never saved. A shiny is caught with the Phase 1 policy (Parasect Spore, Scyther False Swipe, up to 99 Luxury Balls; catch rate 3)."
       }
     ]
   },
