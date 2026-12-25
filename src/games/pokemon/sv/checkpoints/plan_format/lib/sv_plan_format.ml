@@ -1,6 +1,7 @@
 open Engine_plan_format.Plan_fields
 module T = Sv_rules
 module F = Json_field
+module Described_route_decode = Described_route_decode
 
 let pose_of_plan = Engine_plan_format.Zone_pose_decode.pose_of_plan
 let start_of_plan = pose_of_plan

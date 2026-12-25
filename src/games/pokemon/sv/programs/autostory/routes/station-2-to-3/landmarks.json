@@ -1,0 +1,18 @@
+{
+  "section": "station-2-to-3",
+  "landmarks": [
+    {
+      "landmark": "huts",
+      "looks": "the station's white huts, each with a dark stripe along its wall",
+      "read_by": "far_view.huts",
+      "on_legs": ["over the lawn to the huts"]
+    }
+  ],
+  "sights": [
+    {
+      "sight": "dialog",
+      "looks": "the text box of the scene at the station's gate",
+      "read_by": "the walk itself: a dialog box that stays up for 0.3 s ends it"
+    }
+  ]
+}

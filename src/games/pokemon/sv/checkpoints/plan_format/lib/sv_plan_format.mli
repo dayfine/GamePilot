@@ -8,3 +8,6 @@
     decoder), and empty postconditions. *)
 
 include Engine_plan_format.Plan_format.PLAN_FORMAT with module T = Sv_rules
+
+module Described_route_decode = Described_route_decode
+(** {!Described_route_decode}: a section's described route, from its files. *)

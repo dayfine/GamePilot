@@ -1,0 +1,60 @@
+{
+  "route": "Station 2 to Station 3",
+  "section": "station-2-to-3",
+  "legs": [
+    {
+      "leg": "down the slope to the river",
+      "note": "right along the slope, then half left past the last boulder",
+      "go": {
+        "heading_deg": [70, 95, 55]
+      },
+      "shows": {
+        "surface": "grass",
+        "at_least": 0.5
+      },
+      "until": {
+        "surface": "grass",
+        "at_most": 0.2
+      }
+    },
+    {
+      "leg": "over the river to the tree",
+      "go": {
+        "heading_deg": [30]
+      },
+      "shows": {
+        "surface": "grass",
+        "at_most": 0.2
+      },
+      "until": {
+        "surface": "grass",
+        "at_least": 0.5
+      }
+    },
+    {
+      "leg": "round the left bend",
+      "go": {
+        "heading_deg": [20, -35]
+      },
+      "shows": {
+        "surface": "grass",
+        "at_least": 0.5
+      },
+      "until": {
+        "heading_deg": -35
+      }
+    },
+    {
+      "leg": "over the lawn to the huts",
+      "go": {
+        "heading_deg": [-35]
+      },
+      "shows": {
+        "landmark": "huts"
+      },
+      "until": {
+        "sight": "dialog"
+      }
+    }
+  ]
+}

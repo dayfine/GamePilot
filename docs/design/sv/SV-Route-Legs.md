@@ -1,152 +1,111 @@
-# SV: a long walk as a few legs that can be checked (draft, 2026-12-24)
+# SV: a long walk as a few legs that can be checked
 
-Status: **design, for review; nothing in the program yet**. It answers the user's questions: what
-the right data structure is, how it looks for passed and future checkpoints, and how much of it can
-be tested offline. Maps: [Area Zero atlas](../../roadmap/sv-area-zero-atlas.md).
+Status (2026-12-25): **the format is decided and checked in, with Station 2 to 3 as its first
+route. No plan plays these files yet.** The program reads and checks them in a test. On the console
+they were walked by Python tools beside the program, which are not on `main`. Maps:
+[Area Zero atlas](../../roadmap/sv-area-zero-atlas.md).
 
 ## Why
 
 In Area Zero the minimap gives neither place nor heading. A plan there is a list of stick moves,
 and a small drift early on ends at a rock 30 s later. The stick moves do not say where the walk is
-going, so the program cannot tell that it went wrong. A leg adds that.
+going, so nothing can tell that it went wrong. A leg says it.
 
-## What a leg says
+## The files
+
+One folder for each section, `src/games/pokemon/sv/programs/autostory/routes/<section>/`:
+
+- `route.json`: the legs in order, as a person would describe them;
+- `landmarks.json`: what the legs look for, what it looks like, and what reads it.
+
+```json
+{
+  "leg": "round the left bend",
+  "go": {"heading_deg": [20, -35]},
+  "shows": {"surface": "grass", "at_least": 0.5},
+  "until": {"heading_deg": -35}
+}
+```
 
 | Field | Meaning |
 |---|---|
-| `leg` | A name a person would use: "down the slope to the river" |
-| `go` | The general direction over the leg, and its bends |
-| `until` | What is seen when the leg is over. It counts only after the leg's own ground was seen (`shows`) |
-| `expect` | Running time and total turn, so an `until` that comes too early or never is noticed |
-| `pass` | Things to go round, each with the side to pass on and when it comes |
-| `room` | How far left or right of the line is still safe, or "not known" |
-| `fail_fast` | When to stop: wrong direction, too long, too far aside, stuck, no known picture |
-| `inputs` | The stick moves: a starting guess, and what is played when nothing can be read |
-| `if_lost` | The saved pictures to look for, to find the way back in |
+| `leg`, `note` | A name a person would use; `note` is optional and only for the reader |
+| `go.heading_deg` | Rough headings in the order they are run. Right is positive; for 0 see below |
+| `shows` | What is seen on the leg: a share of grass, or a landmark. Required. The end counts only after it was seen |
+| `until` | What ends the leg: a share of grass, a heading, or a sight such as the scene's text box |
 
-**"Keep left" is a direction, not an edge.** If the way from the river to Station 3 is straight,
-then left, a walk that heads right is wrong and can stop after a few seconds. Nothing follows the
-edge of the grass.
+A share is `at_least` (in the box straight ahead) or `at_most` (in every box: left, middle, right).
+Grass is the only surface the walk reads.
 
-**Why `pass` is its own field.** `room` is one width for the whole leg, the same on both sides. The
-first boulder on the slope breaks that. It comes about 18 s of running in, on the left. One walk
-stood against it at 0.6 s left of the line, one brushed it at 0.2 s left, and two went by at 0.2
-to 0.8 s right. All of these are inside the leg's width of 1.0 s. A narrower width would stop good
-walks elsewhere on the slope. So the leg has to say "pass right of it here".
+`Described_route_decode` refuses unknown fields, no legs or headings, a missing `shows` or `until`,
+a heading outside -180 to 180, a share outside 0 to 1, a landmark or sight that `landmarks.json`
+does not describe, and one that has no `read_by`. `read_by` is text for a person: the check is that
+it is there, not that the reader works.
 
-## Three examples
+**The files do not say where heading 0 points.** Each section has its own zero. For Station 2 to 3 it
+comes from the maps in which the way was measured; it is not the camera's heading at the station's
+door. Those maps are not checked in, so today the headings can be compared
+with each other but not used alone. This has to be settled before a plan plays a route.
 
-The numbers come from the stick moves worked out from the walkthrough video. Distances are in
-seconds of running (1 s is about 6.5 m). Headings are in degrees, right is positive, and 0 is a
-straight stretch in the middle of that walk.
+**"Left" is a direction, not an edge.** Nothing follows the edge of the grass.
 
-**Station 2 to 3, the slope.** The full walk has five legs: down the slope to the river, across the
-river, straight past the big tree, the left bend, to the huts.
+## What the files leave out
 
-```json
-{
-  "leg": "down the slope to the river",
-  "go": {"heading_deg": 46, "bends": "right to 86 by 22 s, then back left to 22"},
-  "shows": {"surface": "grass", "at_least": 0.5}, "until": {"surface": "grass", "at_most": 0.1},
-  "expect": {"run_s": 44, "earliest_s": 22, "longest_s": 71},
-  "pass": [{"what": "first boulder", "at_run_s": 18, "go_by": "right"},
-           {"what": "boulder at the wall", "at_run_s": 27, "go_by": "left"}],
-  "room_s": 1.0, "fail_fast": {"off_heading_deg": 30, "for_s": 3, "no_picture_s": 10},
-  "inputs": "timed sticks", "if_lost": "saved pictures of this slope"
-}
-```
+The first draft of this design had more fields. The walks showed what a person has to write and
+what is better worked out:
 
-**Station 1 to 2, a checkpoint that already passes** (20.06, in review). Three legs: the grass shelf
-until the ground is dirt; the ramp and slide until it is grass; to the door until the game takes the
-controls. Right walks went up to 2.3 s aside on the first, so its width is not known:
+1. `go.heading_deg` is a list of rough headings; there is no `bends`.
+2. `pass`, `room`, `expect` and `fail_fast` are worked out by the tool that lays the way, from
+   measured ground. `room` has a left and a right.
+3. `shows` is on every leg and may name a landmark. Not seeing it in time counts as a failed leg.
+4. `until` may also be a heading or a named sight. A stretch without a known picture does not fail
+   a leg: the walk runs on without a place.
+5. Time is counted in seconds of running. A dodge counts neither toward the time nor as a wrong
+   direction.
+6. There is no earliest time: an end counts only after the leg has shown its own ground.
+7. There are no `inputs` and no `if_lost`: the sticks are laid from the places while the walk runs.
 
-```json
-{
-  "leg": "along the grass shelf",
-  "go": {"heading_deg": 35, "bends": "starts at 103, straightens to 0 by 41 s"},
-  "shows": {"surface": "grass", "at_least": 0.5}, "until": {"surface": "rock_trail", "at_least": 0.6},
-  "expect": {"run_s": 59, "earliest_s": 30, "longest_s": 94}, "room_s": "not known"
-}
-```
+The measured ground (walked places, rocks, ledges) is not checked in. The source of some rock
+outlines is not recorded, and they may rest on a walkthrough video. Near the start the tools also
+read the player's place in maps made from that video.
 
-**The cavern to Station 4, which we cannot read yet.** The leg can be written, but its end cannot:
+## On the console
 
-```json
-{
-  "leg": "along the wall to the opening",
-  "go": {"heading_deg": -71, "bends": "from -108 round to -25"}, "until": "NOT READABLE: the lit opening fills the middle",
-  "expect": {"run_s": 28, "earliest_s": 14, "longest_s": 47}, "room_s": "not known"
-}
-```
+Station 2 to 3 in Violet, on 2026-12-25, with these four legs. Each run went from the save inside
+Station 2 into Station 3, nothing was saved, and nobody helped on the way. Run names are
+`2026-12-25-99.92-area-zero-s2-s3-in-one-run-testing-<n>`.
 
-None of its five ends has a reader. Only 43% of the video's cave pictures still match a picture
-taken 1 s later (97% on the way to Station 3), so saved pictures will probably not work there. It
-needs a hand drive with sticks and frames first. A plan with such an end must be refused.
+| Try | Run | Result | Wild battles, all fled | Pictures that gave a place | Longest without a place |
+|---|---|---|---|---|---|
+| 11 | 3 | pass | 2 | 50 of 74 | 7.0 s |
+| 12 | 4 | pass | 0 | 70 of 87 | 5.5 s |
+| 13 | 5 | pass | 1 | 61 of 106 | 4.0 s |
 
-## What the program has today
+What these runs do not show:
 
-"Not connected" means that the code and its tests are on `main`, but the running walk never uses it.
+- **The legs did not steer or stop anything by themselves.** The tool worked out a way from the legs
+  and the measured ground, and laid the sticks along it. The check of each leg only wrote to a log.
+- **The leg check is not proven.** In tries 11 and 12 it saw the first three legs end; the last ends with the walk.
+  In try 13 it wrongly called the first leg failed during a dodge, and was silent from then on.
+  That was changed afterwards and has not been on the console since.
+- One section, one game, one save, one day. Scarlet and the other sections are untested.
 
-| Part | On `main` | Missing |
-|---|---|---|
-| `inputs` | `timed_sticks` | nothing |
-| `until` on grass, dirt, cave floor | `Corridor_surface` reads all three | not connected, and no such end |
-| `until` on a picture | `"end": "keyframe"` is accepted in a plan | not connected: the walk plays on as if it were not there |
-| `until` on the riverbed or the huts | nothing | a reader each; the river can end on "grass gone" instead |
-| `go`, `if_lost` | the picture probe (`core.keyframe_match`) gives matches and turn | the rules; a gate holds 8 pictures, this walk has 32 |
-| stuck | `Visual_stall` sees a true standstill | not connected; misses a slide along a wall |
-| `room`, `pass` | nothing | a daemon probe that places the player from stored 3D points |
+## What the program itself does not do yet
 
-`corridor` also steers; a leg's end must only watch, so it needs its own field.
+- No plan can name a route, and no step plays one.
+- It does not work out a way or lay sticks from places while it walks.
+- `Corridor_surface` reads grass, but nothing connects it to a leg's `shows` or `until`.
+- It has no reader for the huts.
+- It does not tell which leg it is on, or that a leg has failed.
 
-## What was tested offline
+## Questions answered
 
-A Python evaluator (not on `main`) plays a recording through the legs, frame by frame. It was tuned
-on the video. The tests are few: one full hand drive for Station 2 to 3, two for Station 1 to 2, and
-console runs that all ended on the slope.
+1. **Passed checkpoints** stay as they are. Descriptive legs are separate copies.
+2. **When a walk goes wrong** it recovers in the same run; it does not go back to the station.
+3. **The cavern to Station 4** comes later, from inferred inputs. No hand drive is needed.
 
-| Question | Result |
-|---|---|
-| Station 2 to 3, are the ends read? | Hand drive 5 of 5, 0.3 to 0.8 s late. That run used a riverbed reader; "grass gone" is 2.3 s late there |
-| Station 1 to 2, are the ends read? | Grass to dirt 1.0 and 3.0 s late, slide to grass within 0.6 s; **the door was missed in both hand drives** |
-| Are wrong walks to Station 3 stopped? | 7 of 7 before the wall, but the rules were made on these runs |
-| Are right walks left alone? | To Station 3 yes. **On Station 1 to 2 the sideways stop wrongly ended both hand drives** |
-| Does the direction rule work? | **It caught none of the 7 wrong walks to Station 3**: they drifted sideways with the right heading. It did catch the one wrong walk to Station 2 |
+## Next
 
-Then four new console runs, each judged by the evaluator before anyone looked at its frames:
-
-| Run | Evaluator | By eye |
-|---|---|---|
-| 1 | not stopped | right; it was already known to be clean |
-| 2 | stopped, too far aside | **cannot be decided**: on open grass when a wild battle ended it |
-| 3 | stopped, too far aside | right, 3 s before it hit the boulder at the wall |
-| 4 | stopped, stuck | right, but **2 s after** it met the first boulder |
-
-- **No leg end has been tested on a fresh run.** None of the four reached the river.
-- **The slope's width has almost no slack.** The full right walk needs 0.9 s; wrong walks are
-  caught in time only up to 1.0 or 1.1 s. On the other legs no width is proven.
-- **`pass` is untested.** It was added because of runs 1 and 4.
-- So ends and stops can be tested offline on any recording; getting past a boulder, only
-  on the console.
-
-## PR order
-
-Until step 4, one leg is one event in a plan.
-
-1. **Surface end** on `timed_sticks`: `shows`, `until`, earliest and longest time. It connects
-   `Corridor_surface` to the running walk as a watcher. No daemon change. It fails if the end never
-   comes, and must first be checked on full-size frames.
-2. **Connect the picture end**, or refuse it in a plan until it is connected.
-3. **Lost and direction**, from saved pictures: logged only at first, then allowed to stop a walk.
-4. **The leg list** in the plan format, once steps 1 to 3 have shown which fields earn their place.
-5. **Place probe** for `room` and `pass`: logged only until there are more right and wrong walks.
-6. **Finding the way back** (`if_lost`), last.
-
-## Questions for the user
-
-1. **Passed checkpoints:** leave them as they are until they break, or rewrite them as legs?
-   Proposed: leave them, and use their recordings as tests.
-2. **When a leg fails:** stop and retry from the station, or find the way back in the same run?
-   Proposed: stop and retry first; step 6 comes later.
-3. **The cavern:** will you record one hand drive from the cavern to Station 4, with sticks and
-   frames? Without it that walk stays a draft.
+1. Station 1 to 2, then the entrance to Station 1: each route in its own PR, once it has passed on
+   the console. A new folder is enough; the test decodes every one.
+2. The parts above move into the program, and a plan step that plays a route comes last.
