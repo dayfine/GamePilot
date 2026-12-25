@@ -47,9 +47,6 @@ let probes ~picture =
          @ Standout_colours.vivid @ [ wall_paint ])
        ~min_area ())
 
-type range = { low : float; high : float }
-
-let within r v = v >= r.low && v <= r.high
 let any = { low = 0.; high = infinity }
 let aspect s = width s.box /. height s.box
 
@@ -120,14 +117,17 @@ let any_look =
     filled = any;
   }
 
-(* A face or an orange tie is less than a tenth of a companion. Of a station's
-   wall between its ivy 0.71 to 1.0 of the yellow is paint; of a Pokémon's 0.51
-   at most in the recordings (180 read), 0.67 of a Raichu's in full sun. *)
+let least_warm = 0.2
+let most_paint = 0.69
+
+(* A companion's face or orange tie is too small a share of them. A station's
+   yellow wall is mostly of its paint's hue (0.71 or more), a Pokémon less so
+   (0.67 at most); {!part_of_a_wall} takes the pieces of wall with less. *)
 let warm_look =
   {
     any_look with
-    warm_share = { any with low = 0.2 };
-    paint_of_warm = { any with high = 0.69 };
+    warm_share = { any with low = least_warm };
+    paint_of_warm = { any with high = most_paint };
   }
 
 (* The player's red pack comes with vivid blue trousers; a Braviary has none. A
@@ -180,11 +180,10 @@ let violet_look =
 let small_violet_look = { violet_look with pales = { any with low = 0.04 } }
 let large_violet_look = { violet_look with tall = { low = 45.; high = 320. } }
 
-(* On falling ground a Pokémon far off stands as low as a companion's shoes:
-   a Girafarig 57 tall at row 770 was taken for a part of a person until it was
-   met. A yellow body is told from those by its colour: 0.63 to 1.0
-   of the shape in 14 pictures, a person's hair 0.48 at most; of its yellow 0 to
-   0.17 is as green as paint, a sparkle's and a Girafarig's tail's 0.5. *)
+(* On falling ground a Pokémon far off stands as low as a companion's shoes. A
+   yellow body is told from a person by how much of it is yellow (0.63 or more,
+   a person's hair 0.48 at most), and from a sparkle by how little of that is
+   greenish (0.17 at most, a sparkle's 0.5). *)
 let low_warm_look =
   {
     warm_look with
@@ -228,10 +227,10 @@ let fits s look =
       (look.filled, s.solid);
     ]
 
-(* A piece of a yellow wall or door frame between its ivy can have as little of
-   the walls' own hue as a Pokémon's tail (0.40 to 0.62 of its yellow), but the
-   yellow beside it is wall too: 7,300 pixels and more of that hue, 0.87 to 0.96
-   of it. Beside a tail is its body: 0.36 at most where there are over 1,000. *)
+(* A piece of a yellow door frame between its ivy can have as little of the
+   paint's hue as a Pokémon's tail. The yellow beside it tells them apart: by a
+   piece of wall it is more wall (0.87 of it paint or more), by a tail it is the
+   body (0.36 at most). *)
 let least_paint_of_wall = 0.3
 let least_paint_beside = 2000.
 let least_paint_of_beside = 0.6

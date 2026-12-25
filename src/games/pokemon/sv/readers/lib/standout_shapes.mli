@@ -19,6 +19,15 @@ val box_around : Wire.Blob_find.blob -> Wire.Blob_find.blob list -> box
 val pixels : Wire.Blob_find.blob -> float
 (** How many it found. *)
 
+val pixels_of_all : Wire.Blob_find.blob list -> float
+(** How many they found together. *)
+
+type range = { low : float; high : float }
+(** What a shape's measure may be, both ends included. *)
+
+val within : range -> float -> bool
+(** Whether a measure is in the range. *)
+
 val usable : Wire.Blob_find.blob -> bool
 (** Not a whole backdrop's, the minimap's or the subtitles' rows'. *)
 

@@ -76,6 +76,11 @@ type shape = {
 
 let sum f = List.fold_left (fun total b -> total +. f b) 0.
 let pixels (b : Wire.Blob_find.blob) = b.fill *. b.w *. b.h
+let pixels_of_all = sum pixels
+
+type range = { low : float; high : float }
+
+let within r v = v >= r.low && v <= r.high
 let ring (b : Wire.Blob_find.blob) = Option.value ~default:0. b.ground
 
 (* The filter whose pixels the others' already hold. *)

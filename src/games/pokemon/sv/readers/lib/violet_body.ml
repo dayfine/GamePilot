@@ -28,7 +28,7 @@ let whole box px =
   && Standout_place.possible box
 
 let body pieces =
-  let px = List.fold_left (fun n b -> n +. pixels b) 0. pieces in
+  let px = pixels_of_all pieces in
   match pieces with
   | [] -> None
   | first :: rest ->

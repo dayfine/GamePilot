@@ -1,9 +1,5 @@
 open Standout_shapes
 
-type range = { low : float; high : float }
-
-let within r v = v >= r.low && v <= r.high
-
 type rule = {
   filter : int;
   aspect : range;
@@ -72,10 +68,9 @@ let hot_pink =
     possible = Standout_place.possible;
   }
 
-(* A Flamigo in the shade is too dark for {!hot_pink}, which then finds pieces of
-   it: the one that met the first walk in one run was never read. This pink is a
-   person's red too, and grass all round tells them apart: on that walk 0.85 or
-   more round the Flamigo, 0.77 or less round anything else of its shape. *)
+(* A Flamigo in the shade is too dark for {!hot_pink}, which finds only pieces of
+   it. This pink is a person's red too, but the grass goes further round a
+   Flamigo: 0.85 or more, 0.77 at most round anything else. *)
 let shaded_pink =
   {
     hot_pink with
@@ -92,8 +87,6 @@ let pieces filter blobs =
     (fun (b : Wire.Blob_find.blob) -> b.filter = filter && usable b)
     blobs
 
-let sum = List.fold_left (fun n b -> n +. pixels b) 0.
-
 (* Arven's vest is yellow, and his pack beside it olive: in the sun half as large
    as the vest, or more, in pieces up to the vest's width away. *)
 let olive_share = 0.5
@@ -102,7 +95,7 @@ let on_a_pack ~olives ~px box =
   let w = width box in
   let around = { box with left = box.left -. w; right = box.right +. w } in
   let beside = List.filter (fun b -> touch around (box_around b [])) olives in
-  sum beside >= olive_share *. px
+  pixels_of_all beside >= olive_share *. px
 
 let most_ring =
   List.fold_left
@@ -118,7 +111,7 @@ let fits rule box ~px ~ring =
   && ring >= rule.least_ring && rule.possible box
 
 let body ~olives rule pieces =
-  let px = sum pieces and ring = most_ring pieces in
+  let px = pixels_of_all pieces and ring = most_ring pieces in
   match pieces with
   | [] -> None
   | first :: rest ->

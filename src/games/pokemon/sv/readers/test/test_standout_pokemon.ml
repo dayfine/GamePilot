@@ -237,20 +237,15 @@ let yellow_ones (path, probes) =
   in
   List.filter is_read (shapes_in (path, probes))
 
-(* A yellow shape large enough, ringed by ground and off the people: the rule on
-   wall paint is what keeps it from being read as a Pokémon. *)
+(* A yellow shape that stands out and is off the people: the rule on wall paint
+   is what keeps it from being read as a Pokémon. *)
 let could_be_one (s : Shapes.shape) =
-  s.box.right -. s.box.left >= 14.
-  && s.box.bottom -. s.box.top >= 24.
-  && s.colours.warm >= 0.2 && s.best_ring >= 0.5 && s.ringed >= 0.6
-  && Sv_readers.Standout_place.possible_but_low s.box
+  Standout.stands_out s
+  && s.colours.warm >= Standout.least_warm
   && not (Sv_readers.Standout_place.part_of_a_person s.box)
 
 let paint_of_beside (s : Shapes.shape) =
   s.paint_beside /. Float.max 1. s.warm_beside
-
-(* What the reader takes for a wall by its own hue alone. *)
-let bar_of_own = 0.69
 
 (* A yellow Pokémon and a station's yellow wall are told apart by how much of
    the yellow is the walls' own, in the shape or, where that is as little as in
@@ -262,7 +257,7 @@ let headroom _ =
   let own shapes = List.map paint_of_yellow shapes in
   let walls = List.filter could_be_one (List.concat_map shapes_in stations) in
   let plain, mixed =
-    List.partition (fun s -> paint_of_yellow s > bar_of_own) walls
+    List.partition (fun s -> paint_of_yellow s > Standout.most_paint) walls
   in
   let pokemon = List.concat_map yellow_ones others in
   let much_beside (s : Shapes.shape) = s.paint_beside >= 1000. in
@@ -271,14 +266,15 @@ let headroom _ =
   in
   Printf.printf
     "standout pokemon headroom: wall paint in the yellow, most in a Pokémon \
-     %.2f, least in a station's wall %.2f (the bar is 0.69), but for %d pieces \
+     %.2f, least in a station's wall %.2f (the bar is %.2f), but for %d pieces \
      of wall with less; in the yellow beside it, most by a Pokémon %.2f, least \
-     by those %.2f (the bar is 0.60)\n"
+     by those %.2f (the bar is %.2f)\n"
     (most (own pokemon))
     (least (own plain))
-    (List.length mixed)
+    Standout.most_paint (List.length mixed)
     (most (beside pokemon))
-    (least (beside mixed));
+    (least (beside mixed))
+    Standout.least_paint_of_beside;
   assert_bool "apart by their own" (most (own pokemon) < least (own plain));
   assert_bool "apart by what is beside"
     (most (beside pokemon) < least (beside mixed));
