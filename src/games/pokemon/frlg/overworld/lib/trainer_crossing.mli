@@ -37,7 +37,8 @@ type outcome =
   | Stopped_by_trainer of {
       world : Frlg_steps.world;
           (** The world with the trainer on the tiles they may have walked up to
-              ({!Frlg_steps.with_walked_up}). *)
+              ({!Frlg_steps.with_walked_up}), and off their own when only one
+              may have come ({!Trainer_sight.away_from_home}). *)
       at : Connected_maps.place;
           (** Where the trainer stopped the player, facing the leg's way. *)
       fought : Trainer_sight.trainer list;

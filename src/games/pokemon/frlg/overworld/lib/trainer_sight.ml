@@ -129,6 +129,11 @@ let object_of (w : Frlg_steps.world) (trainer : trainer) =
     map.objects
   |> Option.map (fun o -> (map, o))
 
+let away_from_home (w : Frlg_steps.world) trainer =
+  match object_of w trainer with
+  | Some (_, home) -> { w with hidden = (fun o -> o == home || w.hidden o) }
+  | None -> w
+
 let distance (a : Tile_pos.t) (b : Tile_pos.t) =
   abs (a.x - b.x) + abs (a.y - b.y)
 

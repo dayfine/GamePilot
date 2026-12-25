@@ -26,6 +26,7 @@ val place_by_battle :
   log:(string -> unit) ->
   Frlg_steps.world ->
   beaten:Trainer_sight.trainer list ->
+  before_leg:bool ->
   t ->
   Connected_maps.place Grid_planning.Leg.t ->
   (Connected_maps.place * Trainer_sight.trainer list) option
@@ -36,11 +37,13 @@ val place_by_battle :
 val in_sight :
   Frlg_steps.world ->
   beaten:Trainer_sight.trainer list ->
+  before_leg:bool ->
   t ->
   Connected_maps.place Grid_planning.Leg.t ->
   (Connected_maps.place * Trainer_sight.trainer list) list
-(** The tiles, and the leg's, that a trainer not in [beaten] may see, each with
-    those trainers. *)
+(** The tiles, and the leg's unless the battle was set off [before_leg]'s first
+    step ({!Trainer_text_timing}), that a trainer not in [beaten] may see, each
+    with those trainers. *)
 
 val leg_tiles :
   Frlg_steps.world ->
