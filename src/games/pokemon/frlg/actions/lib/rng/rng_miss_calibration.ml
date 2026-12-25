@@ -242,7 +242,10 @@ let log_tie ~log ~label state =
 
 let commit ~log ~label ~persistence (c : correction) hits state est ~attempts =
   if List.length hits > 1 && R.Rng_miss_refine.one_pokemon hits then
-    log (label ^ ": one Pokémon at several advances: only the seed is timed.");
+    log
+      (label
+     ^ ": one Pokémon at several advances: the seed is timed, the advance once \
+        misses agree.");
   if attempts > 1 then
     log
       (Printf.sprintf "%s: hits from the previous %d attempt(s) decided." label
@@ -255,7 +258,8 @@ let commit ~log ~label ~persistence (c : correction) hits state est ~attempts =
 (* The fork's update_history (Rolling_calibrator.record): a miss of several
    in-game offsets moves the aim only when one repeats across attempts; its
    committed states join the offset scores and the next offsets are their best.
-   One Pokémon at several advances corrects the seed's offset alone.
+   One Pokémon at several advances corrects the seed's offset, and the advance's
+   once the misses agree on it.
    The landing joins the console's parity record (GamePilot's own, see
    Landing_parity). *)
 let record ~log ~label ~persistence (c : correction) hits =

@@ -247,15 +247,22 @@ let decide_on t o u uncertain ingame =
       attempts = List.length chosen;
     }
 
+(* The window's misses and the waiting ones, a saved run's among them. *)
+let all_misses t o state =
+  let cells h = List.map (fun s -> cell t o s.offsets) h.states in
+  List.fold_left (fun acc h -> OS.add acc (cells h)) state.scores t.uncertain
+
 (* GamePilot's own. One Pokémon at several advances joins the window with all of
-   them, so a later miss that names its advance agrees with one; until then only
-   its seed row moves the aim. *)
+   them. Its seed row moves the aim at once, its advance when misses agree. *)
 let decide_seed t o u candidates nearest =
   let state = join t o { t with origin = Some o } nearest candidates in
   let best = OS.best state.scores in
   let estimate = estimate t o u best ~advance_delta:0 state in
-  let estimate = { estimate with ingame_offset = u.ingame_used } in
-  Updated { state; estimate; attempts = 1 }
+  let ingame_offset =
+    OS.agreed_advances (all_misses t o state)
+    |> Option.fold ~none:u.ingame_used ~some:(( + ) o.ingame)
+  in
+  Updated { state; estimate = { estimate with ingame_offset }; attempts = 1 }
 
 let record ?(one_pokemon = false) t ~used_boot_offset_ms ~used_ingame_offset
     ~used_csf_offset ~hits =
@@ -263,13 +270,8 @@ let record ?(one_pokemon = false) t ~used_boot_offset_ms ~used_ingame_offset
     Option.value t.origin
       ~default:{ boot_ms = used_boot_offset_ms; ingame = used_ingame_offset }
   in
-  let u =
-    {
-      boot = used_boot_offset_ms;
-      ingame_used = used_ingame_offset;
-      csf = used_csf_offset;
-    }
-  in
+  let boot, ingame_used = (used_boot_offset_ms, used_ingame_offset) in
+  let u = { boot; ingame_used; csf = used_csf_offset } in
   let held_of_hit h = { offsets = implied_offsets t u h; hit = Some h } in
   let newest =
     { states = List.map held_of_hit hits; used_ingame = used_ingame_offset }
