@@ -51,8 +51,8 @@ val resume_on_cursor :
   (resumed, string) result
 (** {!resume}, but on a lit HOME A goes to the tile under the cursor, taken as
     the game's and open, not looked for by its colour nor asked with X. The
-    caller answers for that: {!Running_game} reads the title first,
-    [gamepilot console resume] with GAMEPILOT_LAB_GAME unset does not. *)
+    caller answers for that: [gamepilot console resume] with GAMEPILOT_LAB_GAME
+    unset does not. *)
 
 val suspended_steady_ms : float
 (** 500: how long the picture must be the game's for {!resume_suspended}; the
