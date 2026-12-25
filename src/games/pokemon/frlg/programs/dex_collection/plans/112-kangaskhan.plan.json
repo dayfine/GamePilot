@@ -52,6 +52,7 @@
           "species": "kangaskhan",
           "location": "safari_zone_area_1_east",
           "ball": "safari-ball",
+          "skip_other_shinies": true,
           "balls": 30
         },
         "why": "Timed Wild RNG encounter in Area 1 East, thrown at by the Safari turn table for kangaskhan; a flee is a failed attempt."

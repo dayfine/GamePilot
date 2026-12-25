@@ -268,7 +268,7 @@ let decide ~capture_end ~shiny ~party () =
 let reading_of verdict : Frlg_readers.Shiny_encounter_reader.reading =
   { verdict; wild_intro_ms = Some 2750.; phase = Intro_complete }
 
-let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
+let decide_policy ?(found = true) ?unlisted ?intro_verdict ~catch_outcome
     ?(finish_ok = true) ~shiny ~party () =
   let steps = ref [] in
   let add s = steps := s :: !steps in
@@ -290,9 +290,9 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
         (fun ~party ->
           add (Printf.sprintf "on_miss(party=%d)" party);
           None);
-      leave_shiny = Fun.const None;
+      leave_shiny = Fun.const unlisted;
       catch_battle =
-        (fun () ->
+        (fun ~shiny:_ ->
           add "catch_battle";
           catch_outcome);
       finish_catch =
@@ -356,7 +356,7 @@ let missed_twice ?(keep_plain = false) reading () =
           Some { Wild_rng.reading; battle });
       leave_shiny = Fun.const None;
       catch_battle =
-        (fun () ->
+        (fun ~shiny:_ ->
           unexpected "catch";
           Caught battle);
       finish_catch =
@@ -398,9 +398,20 @@ let ekans_with arg =
     {|{"species": "ekans", "location": "route_10", "tid": 12345, "sid": 54321%s}|}
     arg
 
+let skips_others_of json () =
+  match Wild_rng_plan.decode (obj json) with
+  | Ok t -> string_of_bool t.capture.skip_other_shinies
+  | Error cause -> Pokemon_engine.Failure.cause_to_string cause
+
 let keep_plain_decoding =
   [
     case "keep_plain is off by default" (keep_plain_of (ekans_with "")) "false";
+    case "other shinies are not skipped by default"
+      (skips_others_of (ekans_with ""))
+      "false";
+    case "skip_other_shinies on"
+      (skips_others_of (ekans_with {|, "skip_other_shinies": true|}))
+      "true";
     case "keep_plain on"
       (keep_plain_of (ekans_with {|, "keep_plain": true|}))
       "true";
@@ -624,27 +635,44 @@ let policy_decisions =
     case "policy catch without visual check catches and checks summary"
       (decide_policy ~catch_outcome:(Caught caught_summary) ~shiny:true ~party:4)
       "find, catch_battle, finish_catch, summary 5 => passes (balls=2)";
-    case "a shiny's catch pause: it was lost, the next attempt resets"
+    case "a shiny's catch pause: it stays on the screen"
       (decide_policy ~intro_verdict:Shiny
          ~catch_outcome:
            (Paused { reason = "max turns reached"; summary = caught_summary })
          ~shiny:true ~party:5)
-      "find, intro shiny, catch_battle => wild_rng_shiny_lost (balls=none)";
+      "find, intro shiny, catch_battle, hand_over: the catch paused: max turns \
+       reached => needs_takeover (balls=none)";
     case "a shiny's catch out of balls: it stays on the screen"
       (decide_policy ~intro_verdict:Shiny
          ~catch_outcome:(No_balls caught_summary) ~shiny:true ~party:5)
       "find, intro shiny, catch_battle, hand_over: the bag has no ball for it \
        => needs_takeover (balls=none)";
-    case "an unknown intro's failed catch: it was lost"
+    case "a shiny's battle that was lost: it is gone"
+      (decide_policy ~intro_verdict:Shiny
+         ~catch_outcome:
+           (Failed { reason = "battle lost"; summary = caught_summary })
+         ~shiny:true ~party:5)
+      "find, intro shiny, catch_battle => wild_rng_shiny_lost (balls=none)";
+    case "an unknown intro's failed catch: it stays on the screen"
       (decide_policy ~intro_verdict:Unknown
          ~catch_outcome:
            (Failed { reason = "could not heal"; summary = caught_summary })
          ~shiny:true ~party:5)
-      "find, intro unknown, catch_battle => wild_rng_shiny_lost (balls=none)";
+      "find, intro unknown, catch_battle, hand_over: the catch failed: could \
+       not heal => needs_takeover (balls=none)";
     case "a shiny's battle that ended uncaught: it was lost"
       (decide_policy ~intro_verdict:Shiny
          ~catch_outcome:(Foe_fainted caught_summary) ~shiny:true ~party:5)
       "find, intro shiny, catch_battle => wild_rng_shiny_lost (balls=none)";
+    case "a shiny the hunt does not list stays on the screen"
+      (decide_policy ~intro_verdict:Shiny ~unlisted:(Hand_over "nidorino")
+         ~catch_outcome:(Caught caught_summary) ~shiny:true ~party:5)
+      "find, intro shiny, hand_over: the foe is nidorino, which this hunt does \
+       not list => needs_takeover (balls=none)";
+    case "a shiny the plan skips is reset away"
+      (decide_policy ~intro_verdict:Shiny ~unlisted:(Skip "nidorino")
+         ~catch_outcome:(Caught caught_summary) ~shiny:true ~party:5)
+      "find, intro shiny => wild_rng_shiny_not_kept (balls=none)";
     case "a caught shiny whose dialogs did not end is handed over"
       (decide_policy ~intro_verdict:Shiny ~catch_outcome:(Caught caught_summary)
          ~finish_ok:false ~shiny:true ~party:5)
@@ -676,7 +704,7 @@ let policy_decisions =
             on_miss = (fun ~party:_ -> None);
             leave_shiny = Fun.const None;
             catch_battle =
-              (fun () ->
+              (fun ~shiny:_ ->
                 add (Printf.sprintf "catch#%d" !attempt);
                 Caught caught_summary);
             finish_catch = (fun _ -> true);
@@ -735,7 +763,7 @@ let policy_decisions =
                 None);
             leave_shiny = Fun.const None;
             catch_battle =
-              (fun () ->
+              (fun ~shiny:_ ->
                 add (Printf.sprintf "policy_catch#%d" !attempt);
                 Caught caught_summary);
             finish_catch = (fun _ -> true);
@@ -1241,7 +1269,7 @@ let wild_counters_policy ?(found = Fun.const true) ?intro_verdict ?foe_left
       detect_shiny = Option.map (fun v () -> reading_of v) intro_verdict;
       on_miss = (fun ~party:_ -> None);
       leave_shiny = Fun.const foe_left;
-      catch_battle = (fun () -> catch_outcome);
+      catch_battle = (fun ~shiny:_ -> catch_outcome);
       finish_catch = (fun _ -> true);
       hand_over = (fun _ -> failwith "no takeover expected");
     }
@@ -1303,7 +1331,7 @@ let watch_counters_cases =
       "attempt=1/2 phase=reset -> attempt=1/2 phase=encounter -> attempt=2/2 \
        phase=reset -> attempt=2/2 phase=encounter";
     case "policy shiny the hunt does not keep is a miss: no catch, next attempt"
-      (wild_counters_policy ~intro_verdict:Shiny ~foe_left:"nidorino"
+      (wild_counters_policy ~intro_verdict:Shiny ~foe_left:(Skip "nidorino")
          ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:2 ~party:5)
       "attempt=1/2 phase=reset -> attempt=1/2 phase=encounter -> attempt=2/2 \
        phase=reset -> attempt=2/2 phase=encounter";
@@ -1629,7 +1657,7 @@ let caught_with summary =
       detect_shiny = None;
       on_miss = (fun ~party:_ -> None);
       leave_shiny = Fun.const None;
-      catch_battle = (fun () -> Caught caught_summary);
+      catch_battle = (fun ~shiny:_ -> Caught caught_summary);
       finish_catch = (fun _ -> true);
       hand_over = ignore;
     }

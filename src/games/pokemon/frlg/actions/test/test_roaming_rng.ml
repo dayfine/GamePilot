@@ -191,7 +191,7 @@ let hunt_steps verdicts =
             });
       on_miss = (fun ~party:_ -> failwith "an unread intro was calibrated");
       leave_shiny = Fun.const None;
-      catch_battle = (fun () -> failwith "the hunt threw a ball");
+      catch_battle = (fun ~shiny:_ -> failwith "the hunt threw a ball");
       finish_catch = (fun _ -> failwith "the hunt finished a catch");
       hand_over = (fun _ -> failwith "the hunt handed over");
     }

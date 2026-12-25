@@ -241,6 +241,11 @@ val within_time : limit_ms:int -> (unit -> 'a) -> 'a option
     that wait is not sent and [f] unwinds as from a raise. The engine's
     per-event time limit. *)
 
+val outside_time_limit : (unit -> 'a) -> 'a
+(** [f]'s result, its time not counted by any {!within_time} around the call:
+    none cuts [f], and each goes on after it with the time it had left. For what
+    a cut would lose, a shiny's battle; [f] needs a bound of its own. *)
+
 val stop_when : (measurements -> string option) -> (unit -> 'a) -> 'a
 (** [f]'s result, but once a frame gives a reason, [f]'s next wait on the game
     or {!queue} raises {!Stop_requested} with it and sends nothing. {!await},

@@ -14,6 +14,7 @@ let () =
     | _ -> None)
 
 type _ Effect.t +=
+  | Hold_time_limits : bool -> unit Effect.t
   | Submit : Wire.command list -> Wire.batch_done Effect.t
   | Submit_at : float * Wire.command list -> Wire.batch_done Effect.t
   | Await : (measurements -> bool) * int -> awaited Effect.t
@@ -181,6 +182,23 @@ let waits_on_game : type a. a Effect.t -> bool = function
       true
   | _ -> false
 
+(* No answer: no {!within_time} is around the call. *)
+let hold_time_limits held =
+  try Effect.perform (Hold_time_limits held)
+  with Effect.Unhandled (Hold_time_limits _) -> ()
+
+let outside_time_limit f =
+  hold_time_limits true;
+  Fun.protect f ~finally:(fun () -> hold_time_limits false)
+
+(* The open holds' starts and the deadline, after a hold opens or closes at [t]:
+   the deadline moves on by the whole time held. *)
+let after_hold ~held t = function
+  | starts, deadline when held -> (t :: starts, deadline)
+  | [ since ], deadline -> ([], Option.map (fun d -> d +. (t -. since)) deadline)
+  | _ :: outer, deadline -> (outer, deadline)
+  | [], deadline -> ([], deadline)
+
 let within_time ~limit_ms f =
   (* The cut: raised at [f]'s wait past the limit, and caught by this call
      alone, so a [within_time] nested in [f] cannot take it for its own. *)
@@ -188,23 +206,35 @@ let within_time ~limit_ms f =
   (* The clock starts at [f]'s first wait on the game, so a handler that never
      waits reads no clock. *)
   let deadline = ref None and cut = ref false in
+  (* Since when each {!outside_time_limit} now open holds the clock. *)
+  let held_since = ref [] in
+  let hold held =
+    let starts, d = after_hold ~held (now ()) (!held_since, !deadline) in
+    held_since := starts;
+    deadline := d;
+    hold_time_limits held
+  in
   let past_deadline () =
     let t = now () in
     match !deadline with
+    | _ when !held_since <> [] -> false
     | Some d -> t >= d
     | None ->
         deadline := Some (t +. float_of_int limit_ms);
         false
   in
+  let stop k =
+    cut := true;
+    Effect.Deep.discontinue k Past_time_limit
+  in
   let effc : type b. b Effect.t -> ((b, _) Effect.Deep.continuation -> _) option
       =
    fun eff ->
-    if (not !cut) && waits_on_game eff && past_deadline () then
-      Some
-        (fun k ->
-          cut := true;
-          Effect.Deep.discontinue k Past_time_limit)
-    else None
+    match eff with
+    | Hold_time_limits held ->
+        Some (fun k -> Effect.Deep.continue k (hold held))
+    | _ when (not !cut) && waits_on_game eff && past_deadline () -> Some stop
+    | _ -> None
   in
   Effect.Deep.match_with f ()
     {

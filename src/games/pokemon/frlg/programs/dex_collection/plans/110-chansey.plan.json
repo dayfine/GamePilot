@@ -52,6 +52,7 @@
           "species": "chansey",
           "location": "safari_zone_area_2_north",
           "ball": "safari-ball",
+          "skip_other_shinies": true,
           "balls": 30
         },
         "why": "Timed Wild RNG encounter in Area 2 North (across the pond on Surf), thrown at by the Safari turn table for chansey; a flee is a failed attempt."

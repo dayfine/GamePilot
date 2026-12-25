@@ -55,6 +55,9 @@ type bag = {
     ({!Pokemon_catch.Catch_state.policy}'s [medicines], [status_cures] and
     [revives]). *)
 
+val turns_per_ball : int
+(** The turns a policy's cap leaves for each ball of [max_balls]. *)
+
 val no_bag : bag
 (** No medicine, no status cure, no revive. *)
 

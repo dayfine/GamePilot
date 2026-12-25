@@ -89,7 +89,7 @@ let catch ~log ~reset_mode ~party () =
     pc.hand_over "a shiny at the Day Care pond";
     Id.Shiny_wild)
   else
-    match pc.catch_battle () with
+    match pc.catch_battle ~shiny:false with
     | CR.Caught _ when pc.finish_catch Capture.Party ->
         reading_of ~log ~slot:(party + 1)
     | CR.Caught _ -> Id.Not_caught "the dialogs after the catch did not end"

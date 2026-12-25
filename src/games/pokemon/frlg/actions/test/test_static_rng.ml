@@ -264,7 +264,7 @@ let run_policy_case ~verdicts ~catch_outcome ~shiny_on ~attempts ~party =
           None);
       leave_shiny = Fun.const None;
       catch_battle =
-        (fun () ->
+        (fun ~shiny:_ ->
           incr catch_n;
           catch_outcome);
       finish_catch = (fun _ -> true);
@@ -339,7 +339,7 @@ let test_visual_shiny_and_reset_loop () =
   check_eq ~show:string_of_int "all misses summary checks" 0
     (List.length slots3);
 
-  (* A shiny's catch that pauses resets and tries again, every attempt. *)
+  (* A shiny's catch that pauses is left for a person: no other attempt. *)
   let r4, finds4, _, catches4, _ =
     run_policy_case ~verdicts:[| Shiny |]
       ~catch_outcome:
@@ -348,10 +348,10 @@ let test_visual_shiny_and_reset_loop () =
   in
   check_eq
     ~show:(Option.value ~default:"ok")
-    "a shiny's catch pause is tried again" (Some "static_rng_shiny_lost")
+    "a shiny's catch pause is not reset away" (Some "needs_takeover")
     (Static_rng.failure_code r4.end_);
-  check_eq ~show:string_of_int "pause finds" 3 finds4;
-  check_eq ~show:string_of_int "pause catches" 3 catches4;
+  check_eq ~show:string_of_int "pause finds" 1 finds4;
+  check_eq ~show:string_of_int "pause catches" 1 catches4;
 
   (* Party full fails before the first reset. *)
   let r5, finds5, _, catches5, _ =
@@ -613,7 +613,7 @@ let test_watch_counters_and_attempt_logging () =
             if !find_n = 1 then reading_of Not_shiny else reading_of Shiny);
       on_miss = (fun ~party:_ -> None);
       leave_shiny = Fun.const None;
-      catch_battle = (fun () -> Caught caught_summary);
+      catch_battle = (fun ~shiny:_ -> Caught caught_summary);
       finish_catch = (fun _ -> true);
       hand_over = (fun _ -> failwith "no takeover expected");
     }
@@ -663,7 +663,7 @@ let test_park_shiny () =
           incr misses;
           None);
       leave_shiny = Fun.const None;
-      catch_battle = (fun () -> failwith "parking used a battle input");
+      catch_battle = (fun ~shiny:_ -> failwith "parking used a battle input");
       finish_catch = (fun _ -> failwith "parking finished a catch");
       hand_over = (fun _ -> failwith "no takeover expected");
     }

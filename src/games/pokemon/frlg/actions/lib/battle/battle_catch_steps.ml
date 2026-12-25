@@ -24,8 +24,7 @@ let default_config : config =
     safari_species = None;
   }
 
-(* Each name once, where it is first listed: Full Restore may heal HP and
-   cure a status both. *)
+(* Each name once, where first listed: Full Restore heals HP and status. *)
 let first_of_each names =
   List.rev
     (List.fold_left
@@ -157,9 +156,10 @@ let execute_throw ~log throw_ball cfg tr name =
       tr.turns <- tr.turns + 1;
       tr.last_action_was_throw <- true;
       Ok CR.Done
-  | Ok (Not_thrown _) ->
+  | Ok (No_ball _) ->
       tr.pending_event <- Some CR.No_balls;
       Ok CR.Done
+  | Ok (Not_thrown why) -> Error ("no ball thrown: " ^ why)
   | Error cause -> Error (Pokemon_engine.Failure.cause_to_string cause)
 
 let set_count tr name count =

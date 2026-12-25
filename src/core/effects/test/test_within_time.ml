@@ -79,6 +79,40 @@ let nested ~outer ~inner =
       Effects.within_time ~limit_ms:outer (fun () ->
           Effects.within_time ~limit_ms:inner press_forever))
 
+let rec press n =
+  if n > 0 then (
+    ignore (Effects.submit [] : Wire.batch_done);
+    press (n - 1))
+
+(* 5 presses, 20 more outside the limit, then a loop that never ends: under 1 s,
+   10 presses count. *)
+let held_then_forever () =
+  fake_daemon (fun () ->
+      Effects.within_time ~limit_ms:1_000 (fun () ->
+          press 5;
+          Effects.outside_time_limit (fun () ->
+              Effects.outside_time_limit (fun () -> press 10);
+              press 10);
+          press_forever ()))
+
+(* [f] held raises, and the loop after it is still cut. *)
+let held_raises () =
+  fake_daemon (fun () ->
+      Effects.within_time ~limit_ms:1_000 (fun () ->
+          (try
+             Effects.outside_time_limit (fun () ->
+                 press 20;
+                 raise Exit)
+           with Exit -> ());
+          press_forever ()))
+
+let held_nested () =
+  fake_daemon (fun () ->
+      Effects.within_time ~limit_ms:1_000 (fun () ->
+          Effects.within_time ~limit_ms:500 (fun () ->
+              Effects.outside_time_limit (fun () -> press 20);
+              "done")))
+
 let is_count = equal_to ~printer:string_of_int
 let is_ids = equal_to ~printer:(String.concat ",")
 let test_cut_returns_none _ = assert_that (fst (cut ())) is_none
@@ -103,6 +137,24 @@ let test_outer_cut_at_its_limit _ =
 let test_inner_cut_returns_to_outer _ =
   assert_that (fst (nested ~outer:5_000 ~inner:1_000)) (is_some_and is_none)
 
+let test_held_not_counted _ =
+  let result, seen = held_then_forever () in
+  assert_that result is_none;
+  assert_that seen.sent (is_count 30)
+
+let test_held_released_on_raise _ =
+  let result, seen = held_raises () in
+  assert_that result is_none;
+  assert_that seen.sent (is_count 30)
+
+let test_held_under_both_limits _ =
+  assert_that
+    (fst (held_nested ()))
+    (is_some_and (is_some_and (equal_to ~printer:Fun.id "done")))
+
+let test_held_with_no_limit _ =
+  assert_that (Effects.outside_time_limit (fun () -> 7)) (is_count 7)
+
 let () =
   run_test_tt_main
     ("within_time"
@@ -120,4 +172,9 @@ let () =
            >:: test_outer_cut_at_its_limit;
            "nested, the inner limit first: the inner call is cut, the outer \
             returns" >:: test_inner_cut_returns_to_outer;
+           "held: its time does not count, the rest does"
+           >:: test_held_not_counted;
+           "held: a raise ends the hold" >:: test_held_released_on_raise;
+           "held: no nested limit cuts it" >:: test_held_under_both_limits;
+           "held, no limit around: its result" >:: test_held_with_no_limit;
          ])

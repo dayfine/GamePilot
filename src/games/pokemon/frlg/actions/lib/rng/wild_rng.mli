@@ -21,6 +21,11 @@ type miss_catch = {
 }
 (** The calibration catch of a visual miss, now in the party. *)
 
+(** What becomes of a possible shiny whose species the hunt does not list. *)
+type unlisted_shiny =
+  | Skip of string  (** Not caught; the next attempt resets it away. *)
+  | Hand_over of string  (** Left on the screen for a person. *)
+
 type policy_catch_steps = {
   find_encounter : unit -> bool;
       (** Hard reset, blind presses, and wait for the wild battle screen. *)
@@ -33,13 +38,14 @@ type policy_catch_steps = {
           count (for example, fast throw-only catch + Summary miss calibration
           without saving): the catch it made, back in the overworld; [None] when
           it made none. *)
-  leave_shiny : unit -> string option;
-      (** Asked when the intro may be shiny: [Some species] when the foe reads
-          as a species this hunt does not keep, so it is not caught and the next
-          attempt resets; [None] catches it, as does a name that did not read.
-      *)
-  catch_battle : unit -> Pokemon_catch.Catch_runner.outcome;
-      (** Catch the wild Pokémon via {!Pokemon_catch.Catch_runner.run}. *)
+  leave_shiny : unit -> unlisted_shiny option;
+      (** Asked when the intro may be shiny: [Some] when the foe reads as a
+          species this hunt does not list, so it is not caught; [None] catches
+          it, as does a name that did not read. *)
+  catch_battle : shiny:bool -> Pokemon_catch.Catch_runner.outcome;
+      (** Catch the wild Pokémon via {!Pokemon_catch.Catch_runner.run}. A
+          possible [shiny] is thrown balls while the bag has any, whatever the
+          plan's limits. *)
   finish_catch : Capture.destination -> bool;
       (** Clear post-catch dialogs (nickname NO, Pokédex) back to the overworld.
       *)
@@ -86,18 +92,19 @@ type end_ =
           catch turns and Luxury/Ultra Balls were skipped. *)
   | Shiny_not_kept of string
       (** The intro did not read as a miss, but the foe is this species, which
-          the hunt does not keep ([leave_shiny]): not caught, a miss. *)
+          the plan skips ([Skip]): not caught, a miss. *)
   | Catch_paused of string
       (** {!Pokemon_catch.Catch_runner} paused safely for user takeover. *)
   | Capture_ended of Capture.end_  (** Anything other than [All_caught]. *)
   | Party_full  (** No slot for the catch, found before the first press. *)
   | Shiny_needs_takeover of string
-      (** Caught, but the dialogs after the catch did not end, or the bag has no
-          ball for it: handed to a person ([hand_over]), never reset. *)
+      (** Caught, but the dialogs after the catch did not end, or still in its
+          battle uncaught (no ball left, a pause, a failed step, a species the
+          hunt does not list): handed to a person ([hand_over]), never reset. *)
   | Shiny_lost of string
-      (** The intro did not read as a miss, and the catch did not get it
-          (paused, failed or the battle over): the next attempt resets and times
-          the same target; the end of the last one. *)
+      (** The intro did not read as a miss, and the catch did not get it before
+          its battle was over: the next attempt resets and times the same
+          target; the end of the last one. *)
 
 type result = {
   end_ : end_;  (** Terminal outcome of the action. *)
