@@ -8,9 +8,18 @@
 module W = Pc_box_walk
 module D = Pc_deposit_steps
 module R = Box_census_route
+module Budget = Box_census_budget
+module Menu = Box_census_menu
 
 type summary = { species : string option; shiny : bool }
-type look = { box : W.look; grid : bool list option; summary : summary option }
+type menu = Menu.t = { row : int; label : string option }
+
+type look = {
+  box : W.look;
+  grid : bool list option;
+  menu : menu option;
+  summary : summary option;
+}
 
 type entry = {
   box : int;
@@ -48,45 +57,24 @@ type phase =
 type t = {
   phase : phase;
   others : int;
+  off_box : int;  (** Looks in a row at a PC screen that is no box screen. *)
   check : string -> bool;
   summaries : int;  (** Summaries opened so far. *)
   entries : entry list;  (** Newest first. *)
 }
 
 let total_boxes = W.total_boxes
-let summary_row = "SUMMARY"
-let max_summary_looks = 12
-let max_return_looks = 20
-
-(* Looks at a box's grid until two read alike; past them every slot is
-   visited. *)
-let max_survey_looks = 6
-
-(* The most presses that move the hand in one box: DOWN from the title, five
-   along its row, and the walk's 29 between slots. *)
-let max_box_moves = 35
-
-(* Looks for the Pokémon's menu to show after A, as for the way back. *)
-let max_menu_waits = 20
-let opening_looks = 240
-
-(* A box change: its presses, each waiting out a screen that does not
-   settle. *)
-let box_change_looks = W.box_change_presses * D.max_others
-
-(* A summary: its menu, DOWN and A, the summary's looks and the way back. *)
-let summary_looks =
-  max_menu_waits + W.menu_reads + 2 + max_summary_looks + max_return_looks
-
-let box_looks = max_survey_looks + max_box_moves + (W.box_slots * W.blank_reads)
-
-let max_looks t =
-  opening_looks + (total_boxes * box_looks)
-  + ((total_boxes - 1) * box_change_looks)
-  + ((t.summaries + 1) * summary_looks)
+let max_looks t = Budget.max_looks ~summaries:t.summaries
 
 let start ~check =
-  { phase = Opening W.start; others = 0; check; summaries = 0; entries = [] }
+  {
+    phase = Opening W.start;
+    others = 0;
+    off_box = 0;
+    check;
+    summaries = 0;
+    entries = [];
+  }
 
 let entries t = List.rev t.entries
 
@@ -188,16 +176,18 @@ let surveying_box t ~box ~hand ~last ~looks (l : look) =
   match l.grid with
   | _ when not (W.on_box_screen l.box) -> (t, D.Wait)
   | Some g when last = Some g -> visit (Some g)
-  | _ when looks + 1 >= max_survey_looks -> visit None
+  | _ when looks + 1 >= Budget.max_survey_looks -> visit None
   | grid -> go t (Surveying { box; hand; last = grid; looks = looks + 1 }) Wait
 
 let surveying_from box hand = Surveying { box; hand; last = None; looks = 0 }
 
-(* Once WITHDRAW POKéMON's box screen opens, the hand on the first slot. *)
+(* Through MOVE POKéMON, which opens with a full party too (WITHDRAW POKéMON
+   answers "Can't take any more POKéMON."): its box screen opens with the hand
+   on the first slot. *)
 let opening t w (l : look) =
   match w with
   | W.Opening { booted; boot_looks; message_seen } -> (
-      match W.opening ~booted ~boot_looks ~message_seen l.box with
+      match W.opening ~into:W.move ~booted ~boot_looks ~message_seen l.box with
       | Browsing { box; _ }, p -> go t (surveying_from box (R.Slot 0)) p
       | w, p -> go t (Opening w) p)
   | W.Browsing _ | W.Turning _ -> (t, D.Fail "the census walks no box slot")
@@ -209,23 +199,14 @@ let turning t ~presses ~box (l : look) =
   | [] -> surveying_box t ~box ~hand:R.Title ~last:None ~looks:0 l
   | p :: rest -> go t (Turning { presses = rest; box }) p
 
-(* DOWN to SUMMARY: a box Pokémon's menu in WITHDRAW is WITHDRAW, SUMMARY,
-   MARK, RELEASE, CANCEL (pokemon_storage_system_data.c, [SetMenuTextsForMon]). *)
+(* DOWN to SUMMARY in the Pokémon's menu, and A there. *)
 let choosing t ~at ~menu_looks ~waits (l : look) =
-  let b = l.box in
-  match (b.view.screen, b.view.cursor, b.label) with
-  | Mon_menu, Some 1, Some row when row = summary_row ->
-      go t (Reading { at; looks = 0; last = None }) A
-  | Mon_menu, Some 0, Some row when row = Pc_withdraw_steps.mon_withdraw_row ->
-      (t, D.Down)
-  | Mon_menu, _, Some _ -> (t, D.Fail "the Pokemon's menu is not on SUMMARY")
-  | Mon_menu, _, None when menu_looks + 1 < W.menu_reads ->
-      go t (Choosing { at; menu_looks = menu_looks + 1; waits }) Wait
-  | Mon_menu, _, None -> (t, D.Fail "the Pokemon's menu did not read")
-  | Text, _, _ -> (t, D.Fail "a message instead of the Pokemon's menu")
-  | _ when waits + 1 >= max_menu_waits ->
-      (t, D.Fail "the Pokemon's menu did not show")
-  | _ -> go t (Choosing { at; menu_looks; waits = waits + 1 }) Wait
+  match Menu.answer ~menu_looks ~waits l.menu l.box.view.screen with
+  | Open_summary -> go t (Reading { at; looks = 0; last = None }) A
+  | Press_down -> (t, D.Down)
+  | Unread -> go t (Choosing { at; menu_looks = menu_looks + 1; waits }) Wait
+  | Not_shown -> go t (Choosing { at; menu_looks; waits = waits + 1 }) Wait
+  | Refused why -> (t, D.Fail why)
 
 (* The summary's info page, read twice alike (or the last read once the looks
    run out): the entry, then B back to the box. *)
@@ -240,9 +221,10 @@ let reading t ~(at : at) ~looks ~last (l : look) =
   match l.summary with
   | Some s when s.species <> None && s.species = last ->
       done_ s.species (Some s.shiny)
-  | Some s when looks + 1 >= max_summary_looks -> done_ s.species (Some s.shiny)
+  | Some s when looks + 1 >= Budget.max_summary_looks ->
+      done_ s.species (Some s.shiny)
   | Some s -> go t (Reading { at; looks = looks + 1; last = s.species }) Wait
-  | None when looks + 1 >= max_summary_looks -> done_ None None
+  | None when looks + 1 >= Budget.max_summary_looks -> done_ None None
   | None -> go t (Reading { at; looks = looks + 1; last }) Wait
 
 (* B puts the hand back on the slot last viewed
@@ -251,7 +233,7 @@ let reading t ~(at : at) ~looks ~last (l : look) =
 let returning t ~(at : at) ~looks (l : look) =
   if l.summary = None && W.on_box_screen l.box then
     after_slot t ~box:at.box ~position:at.position at.rest
-  else if looks + 1 >= max_return_looks then
+  else if looks + 1 >= Budget.max_return_looks then
     (t, D.Fail "the box screen did not come back after the summary")
   else go t (Returning { at; looks = looks + 1 }) Wait
 
@@ -277,6 +259,22 @@ let on_screen t (l : look) =
   | Returning { at; looks } -> returning t ~at ~looks l
   | Leaving { overworld_seen } -> leaving t ~overworld_seen l
 
+let on_boxes t =
+  match t.phase with
+  | Surveying _ | Visiting _ | Turning _ -> true
+  | Opening _ | Choosing _ | Reading _ | Returning _ | Leaving _ -> false
+
+(* The storage menu or a message where a box screen should be: the box screen
+   never opened, or closed under the walk, and no press of the walk's fits. *)
+let off_box t screen =
+  if t.off_box + 1 >= Budget.max_off_box_looks then
+    ( t,
+      D.Fail
+        (Printf.sprintf "the box screen did not show in %d looks: %s"
+           Budget.max_off_box_looks
+           (Frlg_readers.Pc_screen.screen_name screen)) )
+  else ({ t with off_box = t.off_box + 1 }, D.Wait)
+
 (* The summary reads as no PC screen: its phases count their own looks. *)
 let next t (l : look) =
   match (t.phase, l.box.view.screen) with
@@ -286,4 +284,6 @@ let next t (l : look) =
         D.Fail (Printf.sprintf "no PC screen settled in %d looks" D.max_others)
       )
   | _, Other -> ({ t with others = t.others + 1 }, D.Wait)
-  | _ -> on_screen { t with others = 0 } l
+  | _, screen when on_boxes t && not (W.on_box_screen l.box) ->
+      off_box { t with others = 0 } screen
+  | _ -> on_screen { t with others = 0; off_box = 0 } l

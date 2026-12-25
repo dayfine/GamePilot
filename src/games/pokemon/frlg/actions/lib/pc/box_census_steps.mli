@@ -1,10 +1,11 @@
 (** What a box census presses on each screen it reads, from the overworld facing
     a Pokémon Center's PC to the overworld again, having read every Pokémon of
-    all 14 boxes, withdrawing nothing. Pure. New: the fork has no census. On
-    each box it reads which slots hold a Pokémon
-    ({!Frlg_readers.Pc_box_occupancy}) and visits only those
-    ({!Box_census_route}), reading PKMN DATA there and the summary of a checked
-    species or an egg; a box with none is left at once. *)
+    all 14 boxes, moving nothing. Pure. New: the fork has no census. It goes in
+    by MOVE POKéMON, which a full party does not close, and fails with the
+    screen it sees when the box screen stays away for 20 looks. On each box it
+    reads which slots hold a Pokémon ({!Frlg_readers.Pc_box_occupancy}) and
+    visits only those ({!Box_census_route}), reading PKMN DATA there and the
+    summary of a checked species or an egg; a box with none is left at once. *)
 
 type summary = {
   species : string option;  (** The info page's species, when read. *)
@@ -12,11 +13,18 @@ type summary = {
 }
 (** A summary page on screen. *)
 
+type menu = Box_census_menu.t = {
+  row : int;  (** From 0, MOVE. *)
+  label : string option;  (** The row's text, when read. *)
+}
+(** A box Pokémon's menu under MOVE POKéMON, by its arrow. *)
+
 type look = {
   box : Pc_box_walk.look;  (** The PC's screens, as the withdraw reads. *)
   grid : bool list option;
       (** On a box screen, the 30 slots that hold a Pokémon, row-major
           ({!Frlg_readers.Pc_box_occupancy.occupied}). *)
+  menu : menu option;  (** {!Frlg_readers.Pc_move_menu}. *)
   summary : summary option;  (** [Some] while a summary page shows. *)
 }
 (** One frame: the PC's screens, or a summary page over them. *)

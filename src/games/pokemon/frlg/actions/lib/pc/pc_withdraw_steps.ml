@@ -172,7 +172,7 @@ let leaving t ~overworld_seen (l : look) : t * D.press =
 let on_screen t (l : look) =
   match t.phase with
   | Walking (Opening { booted; boot_looks; message_seen }) ->
-      walk t (W.opening ~booted ~boot_looks ~message_seen l)
+      walk t (W.opening ~into:W.withdraw ~booted ~boot_looks ~message_seen l)
   | Walking (Browsing { box; slot; blank_looks }) ->
       browsing t ~box ~slot ~blank_looks l
   | Walking (Turning { presses; box }) -> walk t (W.turning ~presses ~box l)

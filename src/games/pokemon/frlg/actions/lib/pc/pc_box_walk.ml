@@ -23,6 +23,11 @@ type slot_read =
 type moved = Moved of walk * D.press | Out_of_boxes
 
 let withdraw_row = "WITHDRAW POKéMON"
+
+type storage_row = { row : int; label : string }
+
+let withdraw = { row = 0; label = withdraw_row }
+let move = { row = 2; label = "MOVE POKéMON" }
 let columns = 6
 let box_slots = 30
 let total_boxes = 14
@@ -55,29 +60,48 @@ let on_message ~message_seen =
   in
   if message_seen then (open_state false, D.B) else (open_state true, D.Wait)
 
-let opening ~booted ~boot_looks ~message_seen (l : look) : walk * D.press =
-  let clear = Opening { booted; boot_looks; message_seen = false } in
-  let label_is s = l.label = Some s in
-  match (l.view.screen, l.view.cursor) with
-  | Overworld, _ when not booted ->
-      (Opening { booted = true; boot_looks; message_seen = false }, A)
-  | Overworld, _ when boot_looks + 1 < D.boot_reads ->
-      ( Opening { booted; boot_looks = boot_looks + 1; message_seen = false },
-        Wait )
-  | Overworld, _ -> (clear, Fail "the overworld came back before the withdraw")
-  | Text, _ -> on_message ~message_seen
-  | Pc_list, Some 0 when List.exists label_is D.pc_list_tops -> (clear, A)
-  | Pc_list, Some _ -> (clear, Up)
-  | Pc_list, None -> (clear, Fail "the PC list's cursor did not read")
-  | Storage_menu, Some 0 when label_is withdraw_row ->
+let unread_row ~into row =
+  D.Fail
+    (Printf.sprintf "the storage menu's row %d did not read as %s" (row + 1)
+       into.label)
+
+(* To [into]'s row of the storage menu, and A on it once its label reads. *)
+let choose_row ~into ~stay (l : look) : walk * D.press =
+  match l.view.cursor with
+  | Some r when r < into.row -> (stay, Down)
+  | Some r when r > into.row -> (stay, Up)
+  | Some _ when l.label = Some into.label ->
       (Browsing { box = 0; slot = 0; blank_looks = 0 }, A)
-  | Storage_menu, Some 0 ->
-      (clear, Fail "the storage menu's row 1 did not read as WITHDRAW")
-  | Storage_menu, Some _ -> (clear, Up)
-  | Storage_menu, None -> (clear, Fail "the storage menu's cursor did not read")
-  | (Box_grid | Party_panel | Mon_menu | Box_chooser | Yes_no), _ ->
-      (clear, Fail "a box screen before WITHDRAW POKéMON")
-  | Other, _ -> (Opening { booted; boot_looks; message_seen }, Wait)
+  | Some r -> (stay, unread_row ~into r)
+  | None -> (stay, Fail "the storage menu's cursor did not read")
+
+(* A on the overworld, once; then the PC boots behind it. *)
+let on_overworld ~into ~booted ~boot_looks ~stay : walk * D.press =
+  if not booted then
+    (Opening { booted = true; boot_looks; message_seen = false }, A)
+  else if boot_looks + 1 < D.boot_reads then
+    (Opening { booted; boot_looks = boot_looks + 1; message_seen = false }, Wait)
+  else (stay, Fail ("the overworld came back before " ^ into.label))
+
+(* Up to the PC list's top row, and A on it once it reads as the storage's. *)
+let on_pc_list ~stay (l : look) : walk * D.press =
+  let on_top = List.exists (fun s -> l.label = Some s) D.pc_list_tops in
+  match l.view.cursor with
+  | Some 0 when on_top -> (stay, A)
+  | Some _ -> (stay, Up)
+  | None -> (stay, Fail "the PC list's cursor did not read")
+
+let opening ~into ~booted ~boot_looks ~message_seen (l : look) : walk * D.press
+    =
+  let stay = Opening { booted; boot_looks; message_seen = false } in
+  match l.view.screen with
+  | Overworld -> on_overworld ~into ~booted ~boot_looks ~stay
+  | Text -> on_message ~message_seen
+  | Pc_list -> on_pc_list ~stay l
+  | Storage_menu -> choose_row ~into ~stay l
+  | Box_grid | Party_panel | Mon_menu | Box_chooser | Yes_no ->
+      (stay, Fail ("a box screen before " ^ into.label))
+  | Other -> (Opening { booted; boot_looks; message_seen }, Wait)
 
 (* The walk's slot [k] in the box: RIGHT along even rows, LEFT along odd ones,
    DOWN at a row's end. *)

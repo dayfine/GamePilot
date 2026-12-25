@@ -207,13 +207,13 @@ let cases =
       "A wait A wait";
     case "the storage menu's row 1 not read as WITHDRAW: no A"
       (presses [ look Overworld; look Storage_menu ~cursor:0 ~label:"SEE YA!" ])
-      "A fail: the storage menu's row 1 did not read as WITHDRAW";
+      "A fail: the storage menu's row 1 did not read as WITHDRAW POKéMON";
     case "the storage menu's cursor lower: UP"
       (presses [ look Overworld; look Storage_menu ~cursor:2 ])
       "A UP";
     case "the overworld after A: the PC did not boot"
       (presses (List.init 5 (fun _ -> look Overworld)))
-      "A wait wait wait fail: the overworld came back before the withdraw";
+      "A wait wait wait fail: the overworld came back before WITHDRAW POKéMON";
     case "one overworld look while leaving: looked at again"
       (presses
          (to_box @ take "magikarp"

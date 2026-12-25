@@ -141,6 +141,15 @@ let cases =
       assert_that pc.Fake_pc.looks (le (module Int_ord) (P.max_looks t)) );
   ]
 
+let opening_presses =
+  List.fold_left
+    (fun (t, out) l ->
+      let t, p = P.next t l in
+      (t, p :: out))
+    (P.start ~check:(fun _ -> false), [])
+    Fake_pc.to_box
+  |> snd |> List.rev
+
 (* Scripted looks, for screens the fake PC does not make. *)
 let scripted check looks =
   List.fold_left
@@ -156,17 +165,42 @@ let dratini_first =
   Fake_pc.look_of Overworld ~species:"dratini" ~panel_empty:false
     ~grid:(List.init 30 (fun p -> p = 0))
 
+(* A full party: console A, 2026-12-24, whose census pressed A on WITHDRAW
+   POKéMON, was told "Can't take any more POKéMON." and waited on the storage
+   menu until it was stopped by hand. *)
+let full_party_cases =
+  [
+    ( "the opening goes past WITHDRAW and DEPOSIT to MOVE POKéMON" >:: fun _ ->
+      assert_that opening_presses
+        (presses_equal [ A; Wait; A; Wait; Down; Down; A ]) );
+    ( "a storage menu instead of the box screen: fails, naming it" >:: fun _ ->
+      let looks =
+        List.init 30 (fun _ ->
+            Fake_pc.look_of Storage_menu ~cursor:0 ~label:W.withdraw_row)
+      in
+      assert_that
+        (scripted (fun _ -> false) looks
+        |> List.filteri (fun i _ -> i < 20)
+        |> List.rev |> List.hd)
+        (equal_to ~printer:show_press
+           (Fail "the box screen did not show in 20 looks: storage menu")) );
+    ( "a message for a few looks: waited out, then the grid read" >:: fun _ ->
+      let looks =
+        List.init 9 (fun _ -> Fake_pc.look_of Text)
+        @ [ dratini_first; dratini_first ]
+      in
+      assert_that
+        (scripted (fun s -> s = "dratini") looks |> List.rev |> List.hd)
+        (equal_to ~printer:show_press A) );
+  ]
+
 let menu_cases =
   [
     ( "a Pokémon's menu on another row: fails" >:: fun _ ->
       assert_that
         (scripted
            (fun s -> s = "dratini")
-           [
-             dratini_first;
-             dratini_first;
-             Fake_pc.look_of Mon_menu ~cursor:3 ~label:"RELEASE";
-           ])
+           [ dratini_first; dratini_first; Fake_pc.menu_look 4 "RELEASE" ])
         (presses_equal [ Wait; A; Fail "the Pokemon's menu is not on SUMMARY" ])
     );
     ( "a Pokémon's menu that never shows: fails, bounded" >:: fun _ ->
@@ -182,4 +216,6 @@ let menu_cases =
            (Some (Fail "the Pokemon's menu did not show"))) );
   ]
 
-let () = run_test_tt_main ("box census steps" >::: cases @ menu_cases)
+let () =
+  run_test_tt_main
+    ("box census steps" >::: cases @ full_party_cases @ menu_cases)

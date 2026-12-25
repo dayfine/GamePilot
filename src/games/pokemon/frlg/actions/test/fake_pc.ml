@@ -38,7 +38,7 @@ let make ?(ghosts = []) ?(flicker = false) cells =
     errors = [];
   }
 
-let look_of ?species ?panel_empty ?cursor ?label ?grid s : P.look =
+let look_of ?species ?panel_empty ?cursor ?label ?grid ?menu s : P.look =
   {
     box =
       {
@@ -49,6 +49,7 @@ let look_of ?species ?panel_empty ?cursor ?label ?grid s : P.look =
         holds_item = Option.map (fun _ -> false) species;
       };
     grid;
+    menu;
     summary = None;
   }
 
@@ -59,12 +60,14 @@ let to_box =
     look_of Pc_list ~cursor:0 ~label:"BILL'S PC";
     look_of Text;
     look_of Storage_menu ~cursor:0 ~label:W.withdraw_row;
+    look_of Storage_menu ~cursor:1 ~label:"DEPOSIT POKéMON";
+    look_of Storage_menu ~cursor:2 ~label:"MOVE POKéMON";
   ]
 
 let out =
   [
     look_of Yes_no ~cursor:0;
-    look_of Storage_menu ~cursor:0 ~label:W.withdraw_row;
+    look_of Storage_menu ~cursor:2 ~label:"MOVE POKéMON";
     look_of Pc_list ~cursor:0 ~label:"BILL'S PC";
     look_of Overworld;
   ]
@@ -108,12 +111,15 @@ let summary_look pc : P.look =
   in
   { (look_of Other) with summary = Some { species; shiny } }
 
+(* Pc_screen names no menu of MOVE's: a box screen, or its Pokémon's data. *)
+let menu_look row label = look_of Box_grid ~menu:{ row; label = Some label }
+
 let look pc =
   pc.looks <- pc.looks + 1;
   match pc.screen with
   | Box -> box_look pc
-  | Menu 0 -> look_of Mon_menu ~cursor:0 ~label:W.mon_withdraw_row
-  | Menu c -> look_of Mon_menu ~cursor:c ~label:"SUMMARY"
+  | Menu 0 -> menu_look 0 "MOVE"
+  | Menu c -> menu_look c "SUMMARY"
   | Summary -> summary_look pc
   | Out k -> List.nth out (min k (List.length out - 1))
 
@@ -142,7 +148,7 @@ let press pc (p : Pc_deposit_steps.press) =
   | Box, B -> pc.screen <- Out 0
   | Box, p -> move pc p
   | Menu 0, Down -> pc.screen <- Menu 1
-  | Menu _, A -> pc.screen <- Summary
+  | Menu 1, A -> pc.screen <- Summary
   | Summary, B -> pc.screen <- Box
   | Out k, _ -> pc.screen <- Out (k + 1)
   | _ -> error pc ("pressed " ^ show_press p ^ " off the box")

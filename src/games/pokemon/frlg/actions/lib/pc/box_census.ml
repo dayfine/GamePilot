@@ -21,16 +21,39 @@ let nothing : Pc_box_walk.look =
 let summary_shown m : Steps.summary =
   { species = Party_species.read_shown (); shiny = Shiny_star.shiny m }
 
-let look () : Steps.look =
+let mon_menu_rows =
+  [ "MOVE"; "SUMMARY"; "WITHDRAW"; "MARK"; "RELEASE"; "CANCEL" ]
+
+(* The text lines are named by WITHDRAW's menu, a row lower. *)
+let menu_label row =
+  match
+    Frlg_text.Line_reading.read (Text_data.glyphs ())
+      (Frlg_text.Text_lines.pc_withdraw_menu_row (row - 1))
+      mon_menu_rows
+  with
+  | Ok (Read { text; _ }) -> Some text
+  | Ok (No_match _) | Error _ -> None
+
+let menu_shown m : Steps.menu option =
+  Option.map
+    (fun row : Steps.menu -> { row; label = menu_label row })
+    (Pc_move_menu.cursor m)
+
+let on_summary m : Steps.look =
+  { box = nothing; grid = None; menu = None; summary = Some (summary_shown m) }
+
+let on_pc m : Steps.look =
+  {
+    box = Pc_box_look.look ();
+    grid = Option.bind m Pc_box_occupancy.occupied;
+    menu = Option.bind m menu_shown;
+    summary = None;
+  }
+
+let look () =
   match Effects.read () with
-  | Some m when Summary_screen.page m <> None ->
-      { box = nothing; grid = None; summary = Some (summary_shown m) }
-  | m ->
-      {
-        box = Pc_box_look.look ();
-        grid = Option.bind m Pc_box_occupancy.occupied;
-        summary = None;
-      }
+  | Some m when Summary_screen.page m <> None -> on_summary m
+  | m -> on_pc m
 
 (* The grid as rows of six, 1 for a slot holding a Pokémon. *)
 let grid_text g =
@@ -40,15 +63,21 @@ let grid_text g =
          String.of_seq
            (List.to_seq (List.filteri (fun p _ -> p / 6 = row) marks))))
 
+let summary_text (s : Steps.summary) =
+  Printf.sprintf "summary (%s%s)"
+    (Option.value ~default:"unread" s.species)
+    (if s.shiny then ", shiny" else "")
+
+let menu_text ({ row; label } : Steps.menu) =
+  Printf.sprintf ", menu row %d (%s)" (row + 1)
+    (Option.value ~default:"unread" label)
+
 let describe ~surveying (l : Steps.look) =
+  let shown () = Pc_box_look.describe l.box in
   match (l.summary, l.grid) with
-  | Some s, _ ->
-      Printf.sprintf "summary (%s%s)"
-        (Option.value ~default:"unread" s.species)
-        (if s.shiny then ", shiny" else "")
-  | None, Some g when surveying ->
-      Pc_box_look.describe l.box ^ ", slots " ^ grid_text g
-  | None, _ -> Pc_box_look.describe l.box
+  | Some s, _ -> summary_text s
+  | None, Some g when surveying -> shown () ^ ", slots " ^ grid_text g
+  | None, _ -> shown () ^ Option.fold ~none:"" ~some:menu_text l.menu
 
 let read_title candidates =
   match Frlg_text.Box_title.read (Text_data.glyphs ()) candidates with
@@ -105,7 +134,8 @@ let rec run ~log ~candidates seen steps used =
 
 let boxes ~log ~check ~candidates =
   Effects.with_probes
-    (Pc_screen.probes @ Pc_box_screen.probes @ Pc_box_occupancy.probes
+    (Pc_screen.probes @ Pc_move_menu.probes @ Pc_box_screen.probes
+   @ Pc_box_occupancy.probes
     @ [ Box_wallpaper.border_probe ]
     @ Summary_screen.probes @ Shiny_star.probes)
     (fun () -> run ~log ~candidates [] (Steps.start ~check) 0)

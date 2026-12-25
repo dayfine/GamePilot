@@ -50,6 +50,15 @@ val withdraw_row : string
 (** ["WITHDRAW POKéMON"], matched in English: another language's game needs its
     own label. *)
 
+type storage_row = { row : int; label : string }
+(** A row of the storage menu (from 0) and its text. *)
+
+val withdraw : storage_row
+(** WITHDRAW POKéMON: the game refuses it while the party is full. *)
+
+val move : storage_row
+(** MOVE POKéMON: opens with any party. *)
+
 val box_slots : int
 (** 30: six columns, five rows (pokefirered [IN_BOX_COUNT]). *)
 
@@ -77,14 +86,15 @@ val start : walk
 (** At the PC, nothing pressed. *)
 
 val opening :
+  into:storage_row ->
   booted:bool ->
   boot_looks:int ->
   message_seen:bool ->
   look ->
   walk * Pc_deposit_steps.press
 (** The press for this look while {!Opening}: A at the PC, a message waited on
-    then B, A on the PC list's top row and on WITHDRAW POKéMON; {!Browsing} the
-    first box's slot 0 once WITHDRAW POKéMON is pressed. *)
+    then B, A on the PC list's top row and on the storage menu's [into];
+    {!Browsing} the first box's slot 0 once that is pressed. *)
 
 val turning :
   presses:Pc_deposit_steps.press list ->
