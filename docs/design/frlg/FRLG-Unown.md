@@ -43,20 +43,22 @@ The widest run up to advance 4,000 for each letter, in start points, on this sav
 The console moves two advances a frame, so a width of 47 is about 47 frames, or 0.8 s, of tolerance.
 
 **A miss says less about the timing.** Its nature and stats name the Pokémon and so the seed, but many
-advances give that same Pokémon (a median of 26 in Monean). A miss can correct the seed timing, not the
-in-game offset. That offset should come from ordinary grass hunts.
+advances give that same Pokémon (a median of 26 in Monean). One miss can correct the seed timing, not
+the in-game offset. That offset is corrected once at least three different misses agree on one. A new
+chamber starts from the general wild offset, which can be off: Liptoo's first hunt landed 12 to 14
+advances late.
 
 ## 3. What is missing in the code
 
 | Piece | Today | Change |
 |---|---|---|
 | Target choice (`rng/lib/wild_target.ml`) | weighs a run's width against its wait and aims at its middle | done |
-| A miss that fits many advances (`Rolling_calibrator`, `Tied`) | when every match is the same Pokémon, corrects the seed timing only | done |
+| A miss that fits many advances (`Rolling_calibrator`, `Tied`) | when every match is the same Pokémon, corrects the seed timing at once and the in-game offset when misses agree | done |
 | The letter of a catch (`Unown_catch`) | nature and stats, read after the star, give the PID and so the letter; the log says when it is in doubt | done |
 | Asking for a letter | `--options letter=c`; a letter the chamber does not have is refused at the start | done |
-| Slots (`Unown_slots`) | one slot a form, for a deposit in the checkpoint that caught it | a way to know the letter of a catch stored by a later checkpoint |
-| Places (`places.json`) | Monean only | the other six chambers |
-| Plans | one, for Monean, which carries out its catch | a trip per section 5, saving after each catch |
+| Slots (`Unown_slots`) | one slot a form, for a deposit in the checkpoint that caught it; a trip's plan home names the slots in the order of the catches | a way to know the letter of a catch stored by a later checkpoint |
+| Places (`places.json`) | Monean and Liptoo | the other five chambers |
+| Plans | Monean's, and Liptoo's: into the chamber, one letter a run with a save after it, and home | the same for the other chambers |
 | Tests | every chamber's letters, and the caught shiny A | a shiny in each of the other chambers |
 
 ## 4. What mGBA can test
