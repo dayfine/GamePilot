@@ -42,6 +42,10 @@ let start_menu_taken m =
    has closed it. *)
 let late_picture_ms = 2500
 let stays_open_ms = 1500
+
+(* Longer than between two STARTs, so a menu the next one opens again is not
+   taken for shut; nor is a frame the reader could not read. *)
+let stays_shut_ms = 1500
 let start_press = Wire.press ~hold_ms:M.button_hold_ms ~cooldown_ms:confirm_ms
 
 let shows_within timeout_ms holds =
@@ -50,6 +54,10 @@ let shows_within timeout_ms holds =
   | Timeout -> false
 
 let start_menu_closed m = not (Start_menu.start_menu_open m)
+
+let rec shuts () =
+  shows_within stays_open_ms start_menu_closed
+  && ((not (shows_within stays_shut_ms Start_menu.start_menu_open)) || shuts ())
 
 (* START until the menu shows: the presses it took, [None] when it never did. *)
 let rec press_start n =
@@ -76,9 +84,7 @@ let open_start_menu () =
     match press_start 1 with
     | None -> did_not_show ()
     | Some 1 -> ()
-    | Some _ ->
-        if shows_within stays_open_ms start_menu_closed then
-          reopen_start_menu ()
+    | Some _ -> if shuts () then reopen_start_menu ()
 
 (* Rows of the full menu (POKéDEX at 0) the menu's top row moves them by:
    the Safari Zone's RETIRE adds one; a menu before the Pokédex starts at

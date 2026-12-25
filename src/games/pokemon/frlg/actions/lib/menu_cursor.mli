@@ -23,7 +23,8 @@ val confirm_ms : int
     while the next screen does not show: 1000 ms. *)
 
 val max_confirms : int
-(** Those presses at most: 3. *)
+(** Those presses at most: 3. {!open_start_menu} may add one, to open a menu
+    that closed again. *)
 
 val move_to : code:string -> column -> int -> unit
 (** Taps until the menu reads the cursor on this row. Fails as [code] when the
@@ -36,9 +37,9 @@ val choose :
 
 val open_start_menu : unit -> unit
 (** START until the Start menu shows, a late picture waited for after the last
-    press. A menu that took more than one START must also stay open: START
-    closes it too, so an earlier press may be what shows. Fails as
-    [no_start_menu]. *)
+    press. A menu that took more than one START is watched, since START closes
+    it too: one that shuts and stays shut is opened again with one more START.
+    Fails as [no_start_menu]. *)
 
 val start_menu_taken : Effects.measurements -> bool
 (** The menu closed, or a text box shows: the row's A was taken. *)

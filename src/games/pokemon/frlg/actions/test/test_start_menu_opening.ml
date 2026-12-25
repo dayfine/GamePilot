@@ -22,18 +22,27 @@ type opening = {
 }
 [@@deriving test_matcher, show]
 
+let frame_ms = 50
 let text = equal_to ~printer:Fun.id
 let is_bool = equal_to ~printer:string_of_bool
 
 (* The game takes no START before [ready_ms] (the SURF animation); each picture
-   shows [late_ms] after what it shows. *)
-let opened ~ready_ms ~late_ms =
+   shows [late_ms] after what it shows. [unread_ms] after an opening, one frame
+   the reader cannot read. *)
+let opened ?unread_ms ~ready_ms ~late_ms () =
   let is_open = ref false in
   let react screen (p : S.press) =
     if p.buttons = [ Wire.Start ] && p.at_ms >= ready_ms then (
       is_open := not !is_open;
       S.show screen ~at_ms:(p.at_ms + late_ms)
-        (if !is_open then S.Start_menu 0 else S.Overworld))
+        (if !is_open then S.Start_menu 0 else S.Overworld);
+      if !is_open then
+        Option.iter
+          (fun ms ->
+            let at_ms = p.at_ms + late_ms + ms in
+            S.show screen ~at_ms S.Overworld;
+            S.show screen ~at_ms:(at_ms + frame_ms) (S.Start_menu 0))
+          unread_ms)
   in
   let screen = S.create ~react () in
   let result =
@@ -41,10 +50,10 @@ let opened ~ready_ms ~late_ms =
   in
   { result; open_in_game = !is_open; starts = List.length screen.S.presses }
 
-let opens name ~ready_ms ~late_ms ~starts =
+let opens ?unread_ms name ~ready_ms ~late_ms ~starts =
   name >:: fun _ ->
   assert_that
-    (opened ~ready_ms ~late_ms)
+    (opened ?unread_ms ~ready_ms ~late_ms ())
     (match_opening ~result:is_ok ~open_in_game:(is_bool true)
        ~starts:(equal_to ~printer:string_of_int starts))
 
@@ -56,9 +65,13 @@ let tests =
       ~starts:3;
     opens "a menu the next START closed is opened again" ~ready_ms:0
       ~late_ms:1300 ~starts:3;
+    opens "a frame that does not read is not a closed menu" ~unread_ms:400
+      ~ready_ms:1000 ~late_ms:300 ~starts:2;
+    opens "a menu all three STARTs toggled ends open" ~ready_ms:0 ~late_ms:2600
+      ~starts:3;
     ( "no menu at all: no_start_menu" >:: fun _ ->
       assert_that
-        (opened ~ready_ms:max_int ~late_ms:0)
+        (opened ~ready_ms:max_int ~late_ms:0 ())
         (match_opening
            ~result:
              (is_error_and_holds
