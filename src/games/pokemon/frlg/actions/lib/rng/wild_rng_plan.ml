@@ -76,9 +76,7 @@ let seeds_or_default ~options m seeds =
   Option.value seeds
     ~default:(default_seeds_for_model ~version:(version_of_options options) m)
 
-let frame_model_for_backend b =
-  if b = "switch" then "switch" else default_frame_model
-
+let frame_model_for_backend b = if b = "switch" then b else default_frame_model
 let is_fishing = Wild_encounter_method.is_fishing
 let encounter_method_to_string = Wild_encounter_method.to_string
 
@@ -157,8 +155,8 @@ let opt_or ~where ~options ~default ~low ~high name args =
   | _ -> opt_int ~where ~default ~low ~high name args
 
 let resolved_attempts ~where ~options ~kind =
-  let default = (Hunt_defaults.of_kind kind).tries in
-  opt_or ~where ~options ~default ~low:1 ~high:max_attempts "attempts"
+  opt_or ~where ~options ~default:(Hunt_defaults.of_kind kind).tries ~low:1
+    ~high:max_attempts "attempts"
 
 let resolved_id ~where ~options ~fallback name args =
   match (Run_options.int options name, J.find name args, fallback) with

@@ -14,6 +14,7 @@ val spore_move_slot : int
     run on the Switch needs a lead that knows {!spore} there
     ([Frlg_checkpoints.Plan_needs]). *)
 
+(** How the catch of a miss opens. *)
 type opening =
   | Spore_first  (** The lead's {!spore}, then balls. *)
   | Balls_only
