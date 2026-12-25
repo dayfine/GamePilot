@@ -1,0 +1,4 @@
+(library
+ (name sv_tera_multi_farmer)
+ (public_name gamepilot.sv_tera_multi_farmer)
+ (libraries gamepilot.run_options gamepilot.multi_console))
