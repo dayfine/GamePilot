@@ -35,7 +35,10 @@ val choose :
     [code]. *)
 
 val open_start_menu : unit -> unit
-(** START until the Start menu shows. Fails as [no_start_menu]. *)
+(** START until the Start menu shows, a late picture waited for after the last
+    press. A menu that took more than one START must also stay open: START
+    closes it too, so an earlier press may be what shows. Fails as
+    [no_start_menu]. *)
 
 val start_menu_taken : Effects.measurements -> bool
 (** The menu closed, or a text box shows: the row's A was taken. *)

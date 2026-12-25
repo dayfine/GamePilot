@@ -37,9 +37,48 @@ let choose ~code column row ~taken =
 let start_menu_taken m =
   (not (Start_menu.start_menu_open m)) || Dialog.dialog_up m
 
+(* START closes the menu as well as opening it, and the picture can run more
+   than a second late: the menu one START opened may show only after the next
+   has closed it. *)
+let late_picture_ms = 2500
+let stays_open_ms = 1500
+let start_press = Wire.press ~hold_ms:M.button_hold_ms ~cooldown_ms:confirm_ms
+
+let shows_within timeout_ms holds =
+  match Effects.await ~timeout_ms holds with
+  | Holds _ -> true
+  | Timeout -> false
+
+let start_menu_closed m = not (Start_menu.start_menu_open m)
+
+(* START until the menu shows: the presses it took, [None] when it never did. *)
+let rec press_start n =
+  match
+    Effects.race [ start_press [ Wire.Start ] ] ~stop:Start_menu.start_menu_open
+  with
+  | Stopped _ -> Some n
+  | Finished _ when n < max_confirms -> press_start (n + 1)
+  | Finished _ ->
+      if shows_within late_picture_ms Start_menu.start_menu_open then Some n
+      else None
+
+let did_not_show () = M.fail "no_start_menu" "the Start menu did not show"
+
+(* The picture is known to run late here: one START, and no second. *)
+let reopen_start_menu () =
+  ignore (Effects.submit [ start_press [ Wire.Start ] ] : Wire.batch_done);
+  if not (shows_within late_picture_ms Start_menu.start_menu_open) then
+    did_not_show ()
+
 let open_start_menu () =
-  M.press_until ~max_presses:max_confirms ~code:"no_start_menu" "the Start menu"
-    Wire.Start ~cooldown_ms:confirm_ms Start_menu.start_menu_open
+  let shown m = Start_menu.start_menu_open m in
+  if not (Option.fold ~none:false ~some:shown (Effects.read ())) then
+    match press_start 1 with
+    | None -> did_not_show ()
+    | Some 1 -> ()
+    | Some _ ->
+        if shows_within stays_open_ms start_menu_closed then
+          reopen_start_menu ()
 
 (* Rows of the full menu (POKéDEX at 0) the menu's top row moves them by:
    the Safari Zone's RETIRE adds one; a menu before the Pokédex starts at
