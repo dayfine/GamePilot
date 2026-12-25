@@ -20,10 +20,10 @@
       },
       {
         "id": "static_rng",
-        "time_limit_s": 1800,
+        "time_limit_s": 3600,
         "kind": "game_action",
         "action": "static_rng",
-        "args": {"species": "articuno", "advances": [900, 4000], "ball": "luxury-ball", "balls": 99, "catch_mode": "phase1", "visual_shiny_check": true, "cal_ball_row": 1, "attempts": 25},
+        "args": {"species": "articuno", "advances": [900, 4000], "ball": "luxury-ball", "balls": 99, "catch_mode": "phase1", "visual_shiny_check": true, "cal_ball_row": 1},
         "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Articuno (Lv 50, pret SeafoamIslands_B4F/scripts.inc: setwildbattle SPECIES_ARTICUNO, 50) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json), as frlg.static_rng's 01-static-rng does for Zapdos. The intro check skips non-shiny encounters, caught with the cal_ball_row ball (row 1, Master Ball on console B) to calibrate and never saved. A shiny is caught with the Phase 1 policy: Scyther's False Swipe, Parasect's Spore, Luxury Balls like every other shiny so far (catch rate 3: a few percent a ball at 1 HP asleep, so up to 99 are thrown)."
       }
     ]

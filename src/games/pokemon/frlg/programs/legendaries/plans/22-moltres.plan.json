@@ -28,7 +28,7 @@
       },
       {
         "id": "static_rng",
-        "time_limit_s": 1800,
+        "time_limit_s": 3600,
         "kind": "game_action",
         "action": "static_rng",
         "args": {
@@ -40,8 +40,7 @@
           "status_move": 2,
           "wall_slot": 4,
           "visual_shiny_check": true,
-          "cal_ball_row": 1,
-          "attempts": 25
+          "cal_ball_row": 1
         },
         "why": "Hard-reset and time the title screen and the Start-menu wait for the soonest shiny Method 1 Moltres (Lv 50, pret MtEmber_Summit/scripts.inc: setwildbattle SPECIES_MOLTRES, 50) matching the save's TID/SID (--options tid/sid, GAMEPILOT_FRLG_TID/SID or trainer_ids.json). The intro check skips non-shiny encounters, caught with the cal_ball_row ball (row 1, Master Ball on console B) to calibrate and never saved. A shiny is caught with the Phase 1 policy and confirmed on Summary. Parasect uses Stun Spore (move 2), not Spore: Moltres knocked it out on its second switch-in to re-sleep, and paralysis does not wear off. Blastoise (slot 4, Lv 100) is the tank Scyther retreats to before balls."
       }

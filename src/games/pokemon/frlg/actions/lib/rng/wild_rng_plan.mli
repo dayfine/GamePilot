@@ -149,7 +149,8 @@ val seed_mask : int
 (** Bitmask for wrapping 16-bit seeds and seed shifts ([0xffff]). *)
 
 val default_attempts : int
-(** Default number of RNG reset attempts when ["attempts"] is omitted ([1]). *)
+(** Default number of RNG reset attempts when neither the option nor the plan
+    sets ["attempts"]. *)
 
 val max_cal_ball_row : int
 (** The last Poké Balls pocket row a calibration catch may throw from ([20]). *)

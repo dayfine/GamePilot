@@ -19,7 +19,7 @@
       },
       {
         "id": "static_rng",
-        "time_limit_s": 1800,
+        "time_limit_s": 3600,
         "kind": "game_action",
         "action": "static_rng",
         "args": {
@@ -29,7 +29,6 @@
           "advances": [900, 4000],
           "ball": "luxury-ball",
           "balls": 99,
-          "attempts": 25,
           "catch_mode": "phase1",
           "visual_shiny_check": true
         },

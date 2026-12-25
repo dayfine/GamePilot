@@ -95,7 +95,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=porygon
 ```
 
-Up to 25 attempts (`"attempts"` in the plan).
+Up to 25 attempts, unless the plan or the run sets `attempts`.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -169,7 +169,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
 | 00b-to-cinnabar-lab-mat | From anywhere outdoors: to the Cinnabar Lab experiment room's mat, where 01-gift-rng starts a fossil |
 | 01-gift-rng | Facing a gift Pokemon (the prize clerk, a Dojo ball), or for a fossil on the Cinnabar Lab experiment room's mat with it in the bag (handed over, out and back in, saved facing the doctor): hard reset timed for a shiny Method 1 gift, summary star check |
 
-<!-- plans: 03cc82316bea -->
+<!-- plans: 1c46b9a4b141 -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (the Switch's on the Switch), applies the console's
@@ -227,7 +227,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
   Before the Pokédex the Start menu starts at POKéMON; the Summary check finds its row from the
   menu's top row.
 - Lapras's count of dialog pages is the one for every language but French.
-- Plan-level parameters (`attempts`, `ingame_offset`, `advances`) are configured in the plan;
+- Plan-level parameters (`ingame_offset`, `advances`) are configured in the plan;
   `--options` sets `target`, `tid`, `sid` and `fly_slot`.
 
 ## How it works

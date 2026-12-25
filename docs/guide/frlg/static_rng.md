@@ -74,7 +74,7 @@ sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01
 sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01-static-rng --options target=articuno
 ```
 
-Up to 25 attempts (`"attempts"` in the plan).
+Up to 25 attempts, unless the plan or the run sets `attempts`.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -126,7 +126,7 @@ catch it, check the Summary star, and save manually.
 |---|---|
 | 01-static-rng | In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check |
 
-<!-- plans: c9559d533ae9 -->
+<!-- plans: b545f0951fd7 -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (`rng_seeds_mgba_sevii_save.json`), applies any

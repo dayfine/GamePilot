@@ -26,13 +26,12 @@
       },
       {
         "id": "gift_rng",
-        "time_limit_s": 1800,
+        "time_limit_s": 3600,
         "kind": "game_action",
         "action": "gift_rng",
         "args": {
           "species": "hitmonchan",
-          "species_option": "target",
-          "attempts": 25
+          "species_option": "target"
         },
         "why": "The species is --options target (default hitmonchan, the plan's species), a gift of the gift targets table, which picks its dialog (the prize clerk's list row, the Dojo ball's YES, the fossil scientist's two pages, a starter ball's talk and YES). Hard-reset and time the title screen and the dialog's last A for the soonest shiny Method 1 gift matching the run's TID/SID (passed via --options, GAMEPILOT_FRLG_TID/SID, or trainer_ids.json), decline the nickname, and confirm the shiny star on Summary; a miss resets without saving; the runner saves after a pass."
       }
