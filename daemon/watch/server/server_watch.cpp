@@ -84,8 +84,8 @@ void Server::start_watch() {
   }
 }
 
-// A `watch.plan`, `watch.run`, `watch.counters` or `watch.log` notification
-// from the program: the page's, so it never reaches dispatch or the wire log.
+// A `watch.plan`, `watch.run`, `watch.counters`, `watch.boxes` or `watch.log`
+// notification from the program: the page's, so it never reaches dispatch or the wire log.
 // Without a page it is dropped.
 bool Server::take_watch_note(const pa::JsonValue& message) {
   const pa::JsonObject* object = message.to_object();
@@ -95,6 +95,7 @@ bool Server::take_watch_note(const pa::JsonValue& message) {
   const std::string* method = object->get_string("method");
   if (method == nullptr || (*method != "watch.plan" && *method != "watch.run" &&
                             *method != "watch.counters" &&
+                            *method != "watch.boxes" &&
                             *method != "watch.log")) {
     return false;
   }
@@ -103,6 +104,13 @@ bool Server::take_watch_note(const pa::JsonValue& message) {
     return true;
   }
   std::string json = to_line(pa::JsonValue(params->clone()));
+  if (*method == "watch.boxes") {
+    // For the pages open now: gone in under a second, so not kept.
+    if (watch_) {
+      watch_->broadcast("boxes", json);
+    }
+    return true;
+  }
   if (RunJournal* journal = notes()) {
     if (*method == "watch.plan") {
       journal->plan(json);

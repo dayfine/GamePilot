@@ -129,6 +129,37 @@ let counters_of_json j =
 let json_of_counters items =
   `Assoc [ ("items", `List (List.map json_of_counter items)) ]
 
+type box = { label : string; at : Probe.box; marked : bool }
+type boxes = { hold_ms : int; items : box list }
+
+let box_of_json j =
+  let what = "watch.boxes.params.items" in
+  let* at = field what "box" j in
+  let* at = Probe.box_of_json at in
+  let* marked = field what "marked" j in
+  let* marked = to_bool (what ^ ".marked") marked in
+  let+ label = string_field what "label" j in
+  { label; at; marked }
+
+let json_of_box { label; at; marked } =
+  `Assoc
+    [
+      ("label", `String label);
+      ("box", Probe.json_of_box at);
+      ("marked", `Bool marked);
+    ]
+
+let boxes_of_json j =
+  let what = "watch.boxes.params" in
+  let* items = list_field what "items" j in
+  let* items = map_list box_of_json items in
+  let+ hold_ms = int_field what "hold_ms" j in
+  { hold_ms; items }
+
+let json_of_boxes { hold_ms; items } =
+  `Assoc
+    [ ("hold_ms", `Int hold_ms); ("items", `List (List.map json_of_box items)) ]
+
 let line_of_json j = string_field "watch.log.params" "line" j
 let json_of_line line = `Assoc [ ("line", `String line) ]
 let reason_of_json j = string_field "stop.params" "reason" j

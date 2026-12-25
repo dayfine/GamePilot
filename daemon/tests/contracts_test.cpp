@@ -569,7 +569,8 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
   for (const char* name :
        {"30-watch_plan.notification.json", "31-watch_log.notification.json",
         "33-watch_run.notification.json",
-        "60-watch_counters.notification.json"}) {
+        "60-watch_counters.notification.json",
+        "84-watch_boxes.notification.json"}) {
     const Request note = decode_request(files.at(name));
     CHECK(!note.has_id && note.method.starts_with("watch."));
   }
@@ -973,7 +974,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 83;
+  constexpr std::size_t kGoldenFiles = 84;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);

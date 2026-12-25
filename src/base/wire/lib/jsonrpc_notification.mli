@@ -28,6 +28,8 @@ type notification =
       (** [watch.run], from the program: its chain of checkpoints *)
   | Watch_counters of Watch.counter list
       (** [watch.counters], from the program: live key-value counters *)
+  | Watch_boxes of Watch.boxes
+      (** [watch.boxes], from the program: what it sees, drawn on the page *)
   | Stop of string
       (** [stop], from the daemon: someone pressed Stop on the watch page, for
           this reason *)

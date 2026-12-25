@@ -66,26 +66,37 @@ type hello_result = {
   daemon : string;
   backend : backend;
   probe_kinds : string list;
+  watch_notes : string list;
 }
 
 let hello_result_of_json j =
   let what = "hello.result" in
+  let* watch_notes = field_opt what "watch_notes" j in
+  let* watch_notes =
+    if watch_notes = None then Ok [] else string_list_field what "watch_notes" j
+  in
   let* probe_kinds = list_field what "probe_kinds" j in
   let* probe_kinds = map_list (to_string "probe_kinds") probe_kinds in
   let* backend = field what "backend" j in
   let* backend = backend_of_json backend in
   let* daemon = string_field what "daemon" j in
   let+ protocol = int_field what "protocol" j in
-  { protocol; daemon; backend; probe_kinds }
+  { protocol; daemon; backend; probe_kinds; watch_notes }
 
-let json_of_hello_result { protocol; daemon; backend; probe_kinds } =
+let json_of_hello_result { protocol; daemon; backend; probe_kinds; watch_notes }
+    =
+  let notes =
+    if watch_notes = [] then []
+    else [ ("watch_notes", json_of_strings watch_notes) ]
+  in
   `Assoc
-    [
-      ("protocol", `Int protocol);
-      ("daemon", `String daemon);
-      ("backend", json_of_backend backend);
-      ("probe_kinds", json_of_strings probe_kinds);
-    ]
+    ([
+       ("protocol", `Int protocol);
+       ("daemon", `String daemon);
+       ("backend", json_of_backend backend);
+       ("probe_kinds", json_of_strings probe_kinds);
+     ]
+    @ notes)
 
 type load_state_result = { seq : int; load : int }
 

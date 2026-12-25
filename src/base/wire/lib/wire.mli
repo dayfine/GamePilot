@@ -327,9 +327,11 @@ type hello_result = Backend.hello_result = {
   daemon : string;
   backend : backend;
   probe_kinds : string list;
+  watch_notes : string list;
 }
 (** The daemon's answer to [hello]: the protocol version, its own name and
-    version, what it drives and the probe kinds it runs. *)
+    version, what it drives, the probe kinds it runs and the newer watch notes
+    it takes. *)
 
 type submit_result = Command.submit_result = {
   batch_id : string;
@@ -433,6 +435,10 @@ type notification = Jsonrpc_notification.notification =
   | Watch_counters of Watch.counter list
       (** From the program: live key-value counters for the watch page (v1.21);
           off the wire log too. *)
+  | Watch_boxes of Watch.boxes
+      (** From the program: what it sees, as labelled boxes on the watch page
+          (v1.35); off the wire log too. Only to a daemon whose {!hello_result}
+          lists ["boxes"]: an older one answers with an error. *)
   | Stop of string
       (** From the daemon: someone pressed Stop on the watch page (the reason).
           The daemon has already cancelled the queued commands and released

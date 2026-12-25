@@ -29,6 +29,9 @@ type hello_result = {
   backend : backend;
   probe_kinds : string list;
       (** every probe kind it runs, e.g. ["core.color_stats@1"] *)
+  watch_notes : string list;
+      (** the watch notes a program may send only to a daemon that lists them,
+          e.g. ["boxes"]; none from a daemon before v1.35 *)
 }
 (** The daemon's answer to [hello]: what it speaks, what it is, what it drives
     and which probes it can run. *)
