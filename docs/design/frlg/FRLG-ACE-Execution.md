@@ -187,21 +187,24 @@ The pair, run for one item at a time
 **01-enter-code.** Starts saved in the overworld facing a Pokémon Center PC.
 
 1. Refuse an item not in the table, or `withdraw` outside 1-999.
-2. Before typing, read the boxes: Box 13 slot 7 onward and all of Box 14 empty (pomeg; Sleipnir
-   asks for Boxes 13 and 14 empty), and 0x0351 in Box 3 slot 1 (level 100, male, the ? icon: the
-   readers of `Ace_mail.check_box_slot`).
+2. Before typing, read the boxes: the partner in Box 3 slot 2, 0x0351 in Box 3 slot 1 (level 100,
+   male, the ? icon: the readers of `Ace_mail.check_box_slot`), and Box 13 slot 7 onward and all of
+   Box 14 empty (pomeg; Sleipnir asks for Boxes 13 and 14 empty).
 3. Rename all 14 boxes to the code's names, skipping a box whose current name already reads right;
    a name the reader cannot read is retyped. Each typed name is read back. On a second item only
    Boxes 5-8 differ, so only they are typed.
-4. Save. This save, "the code save", is what a failed trigger goes back to.
+4. Read the code back without typing: all 14 names, then the checks of step 2 again, 0x0351
+   before Boxes 13 and 14, since the hand on it can leave a Bad EGG in Box 13.
+5. Save, only when all of that read right. This save, "the code save", is what a failed trigger
+   goes back to.
 
 **02-trigger.** Starts at the code save.
 
 1. Before the PC: the item storage holds fewer than 30 items (slot 30 is where the code writes),
    and the bag has room: what it holds plus `withdraw` is at most 999, and the pocket has a free
    slot if the item is not in it yet.
-2. Partner: MIMIEN, moved once from Box 1 slot 1 to Box 3 slot 2 (skipped when Box 3 slot 2
-   already holds it), so the swap needs no box scrolling.
+2. Partner: the Magikarp `frlg.ace_setup` left in Box 3 slot 2, so the swap needs no box scrolling.
+   Only when that slot is empty is Box 1's first Pokémon moved there; 01's checks stop first.
 3. MOVE POKéMON (the box opens on Box 3, hand on slot 1), SELECT (hand orange), A (holds 0x0351),
    RIGHT, A (swap), A (swap back: the code runs here), LEFT, A (0x0351 back in slot 1; this last
    put-down is not yet tried on mGBA).

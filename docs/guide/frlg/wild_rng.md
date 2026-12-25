@@ -83,6 +83,10 @@ sh run/run_checkpoints_on_mgba.sh frlg.wild_rng --from 01-route10-grass --to 02-
 | 02-shiny-ekans | poke-ball at least x8 (wild_rng); at the start, Route10 |
 <!-- /generated -->
 
+- **No ball:** The run does not start without the ball the plan names (`no_ball`). If that ball
+  runs out during a shiny's battle, an Ultra, Great or Poké Ball is thrown instead; with none
+  left, the game is suspended on HOME with the shiny on the screen and nothing is reset.
+
 ## Known limits
 
 - This program's plans are mGBA only: 02 names the mGBA seed table and frame model, measured from
@@ -156,8 +160,8 @@ console in `consoles.json` whose controller board `--serial` is); a Switch run o
 board is refused before any button.
 
 With `visual_shiny_check` (on by default on the Switch with a
-catch policy) a miss is caught with the `cal_ball_row` ball, its Summary stats give the seed and
-advance it really hit, and the console's offsets are refined before the next reset
+catch policy) a miss is caught with the plan's ball (or the `cal_ball_row` one), its Summary stats
+give the seed and advance it really hit, and the console's offsets are refined before the next reset
 (`Frlg_rng.Rolling_calibrator`), as the C++ calibrates. With `keep_plain`, a miss that ends the
 action is calibrated on the same way but not reset, so Rare Candies used on it stay used.
 

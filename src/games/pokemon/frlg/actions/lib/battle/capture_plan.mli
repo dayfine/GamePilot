@@ -46,6 +46,18 @@ val apply_options : Run_options.t -> t -> t
     (one of {!balls}) or ["balls"] (1..999); a ["safari-ball"] plan keeps its
     ball, the only one the Safari Zone throws. *)
 
+val max_cal_ball_row : int
+(** The last Poké Balls pocket row a calibration catch may throw from ([20]). *)
+
+val cal_ball_row :
+  where:string ->
+  options:Run_options.t ->
+  Json_field.obj ->
+  (int option, string) result
+(** The pocket row an RNG miss's calibration catch throws from:
+    [--options cal_ball_row=N], then ["cal_ball_row"] in the args ([0..20]);
+    [None] where neither names one, for the plan's ball by name. *)
+
 val target_name : target -> string
 (** ["spearow"], or ["uncaught species"]. *)
 

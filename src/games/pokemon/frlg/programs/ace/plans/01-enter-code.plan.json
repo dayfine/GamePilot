@@ -25,6 +25,13 @@
         "action": "ace_enter_code",
         "args": {},
         "why": "Every box renamed to the code of the run's item (ace_presets.json), a box whose title reads its name already left as it is; each typed name read back from the title."
+      },
+      {
+        "id": "check_code",
+        "kind": "game_action",
+        "action": "ace_check_code",
+        "args": {},
+        "why": "Nothing typed: all 14 titles read as the code, 0x0351 still in Box 3 slot 1 and the trigger's partner in slot 2. The code save is written only after this."
       }
     ]
   },

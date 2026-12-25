@@ -147,12 +147,22 @@ let place ~log (steps : M.game_steps) species (to_ : P.slot) =
   log (Printf.sprintf "PC move: %s party -> %s." species where);
   Ok ()
 
-let run ~log (steps : M.game_steps) (t : Pc_deposit_steps.target) (to_ : P.slot)
-    =
+let open_at_box (steps : M.game_steps) box =
   steps.open_move_pokemon ();
   steps.press Wire.Up;
-  let* () = M.find_box1 steps (Pc_box_walk.total_boxes - 1) in
-  M.scroll_title steps ~from:1 ~to_:to_.box;
+  match M.find_named_box1 steps with
+  | Ok turns ->
+      let from =
+        ((Pc_box_walk.total_boxes - turns) mod Pc_box_walk.total_boxes) + 1
+      in
+      Ok (M.scroll_title steps ~from ~to_:box)
+  | Error _ as e ->
+      steps.close ();
+      e
+
+let run ~log (steps : M.game_steps) (t : Pc_deposit_steps.target) (to_ : P.slot)
+    =
+  let* () = open_at_box steps to_.box in
   let* () = M.from_title_to_pos steps ~box:to_.box to_.pos in
   let* () = check_empty steps to_ in
   let* () = M.from_pos_to_title steps ~box:to_.box to_.pos in

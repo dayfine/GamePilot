@@ -41,9 +41,8 @@ Repel left under the bag's cursor, with no search.
 
 Keep a Master Ball in the Poké Balls pocket: each attempt whose intro is not shiny throws one to
 catch the roamer for its Summary, which calibrates the next attempt. The roamer flees on its first
-turn, so only a Master Ball is sure; the reset gives it back. It throws the pocket's top row;
-`--options cal_ball_row=N` names another row (from 0) when the Master Ball is not on top. A shiny
-intro gets no ball.
+turn, so only a Master Ball is sure; the reset gives it back. The bag is read for it by name;
+`--options cal_ball_row=N` throws from a row (from 0) instead. A shiny intro gets no ball.
 
 On the Switch, `--options max_rare_candies=N` lets a missed catch whose Summary matches several
 RNG states use up to N Rare Candies on it, reading its stats again after each, to tell the states
@@ -86,7 +85,7 @@ Give each as `--options KEY=VALUE`:
 | `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (default: the plan's, or 20) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 | `lead` | text | optional | party member of level 23 to 50 that 00-celio-west puts first, so a Repel keeps Route 7's wild Pokemon off but not the roamer (species slug; default pidgeotto, the plan's) |
-| `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row of the Master Ball that catches a missed roamer for calibration; a shiny gets no ball (default 0) |
+| `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row of the Master Ball that catches a missed roamer for calibration; a shiny gets no ball (default: found by name) |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back, except for a catch kept by keep_plain (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
@@ -116,7 +115,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 | 02-roamer-catch | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls |
 | 04-back-to-celio | From anywhere outdoors in Kanto: Fly to Vermilion, the Seagallop to One Island, below Celio |
 
-<!-- plans: ebb99a9bce8c -->
+<!-- plans: 1a3c470aa85e -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID

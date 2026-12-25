@@ -236,9 +236,9 @@ let dex_collection_options : Run_options.declared list =
       (One_of [ "throw_only"; "phase1"; "phase2"; "spore_ball" ])
       "wild catch strategy (overrides each plan's catch_mode)";
     opt "cal_ball_row"
-      (Int_range (0, W.max_cal_ball_row))
+      (Int_range (0, Frlg_actions.Capture_plan.max_cal_ball_row))
       "0-based Poké Balls pocket row for non-shiny calibration catches \
-       (default 0; e.g. 1 for Master Ball)";
+       (default: the plan's ball; e.g. 1 for Master Ball)";
     attempts_option Grass_or_surf;
     opt ~presence:(Default "everything") "target"
       (One_of

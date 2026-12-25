@@ -134,7 +134,7 @@ let read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args =
   | Ok (Some "cal") when park_on_shiny ->
       Json_field.error "%sshiny_ball_row catches the shiny park_on_shiny parks"
         where
-  | Ok (Some "cal") -> Ok (Some cal_ball_row)
+  | Ok (Some "cal") -> Ok cal_ball_row
   | Ok (Some other) ->
       Json_field.error "%sshiny_ball_row %S is not \"cal\"" where other
 

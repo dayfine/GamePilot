@@ -8,17 +8,6 @@ let read_lead ~log () =
        ~read_moves:(fun _ -> true)
        ~slot:1)
 
-(* The row as the battle's bag counts it, from the pocket's top; the bag
-   closed back to the overworld as {!Bag_items.count} closes it. *)
-let ball_row ~log ball =
-  Menu_step.result (fun () ->
-      Bag_items.open_pocket_top Frlg_readers.Bag_screen.Poke_balls;
-      let row = Bag_items.list_row ball in
-      M.close "the bag" Frlg_readers.Bag_screen.bag_open;
-      M.await_fade_in ~code:"not_closed" "the overworld after the bag";
-      M.settle_closed ~label:"ball row" ~log;
-      row)
-
 (* The roamer's route off its AREA page; an unread page searches anyway. *)
 let roamer_route ~log ~species () =
   match Roamer_area.route ~log species with
@@ -65,13 +54,8 @@ let catch_steps ~log ~foe_flight ~out policy config =
   Roamer_catch.stopping_at_status_out ~status_slot:(status_slot policy) ~out
     (Battle_catch_steps.make ?foe_flight ~log config)
 
-let catch ~log ~species ~fled ~fled_asleep ~out ~ball_row ~decide policy =
-  let config =
-    {
-      (Battle_catch_steps.config_for policy) with
-      bag = { Battle_catch_steps.ball_row };
-    }
-  in
+let catch ~log ~species ~fled ~fled_asleep ~out ~decide policy =
+  let config = Battle_catch_steps.config_for policy in
   let foe_flight = flight_watch ~log ~species in
   let steps = catch_steps ~log ~foe_flight ~out policy config in
   let outcome =
@@ -86,7 +70,7 @@ let make ~log ~reset_mode ~fly_slot ~species : Roamer_catch.game_steps =
   let fled = ref false and fled_asleep = ref None and out = ref false in
   {
     read_lead = read_lead ~log;
-    ball_row = ball_row ~log;
+    ball_held = Ball_in_bag.held ~log;
     find_roamer = find_roamer ~log ~fly_slot ~species;
     catch = catch ~log ~species ~fled ~fled_asleep ~out;
     foe_fled = (fun () -> !fled);

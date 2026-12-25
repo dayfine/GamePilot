@@ -148,7 +148,7 @@ Give each as `--options KEY=VALUE`:
 | `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball | optional | the ball to throw (overrides each catch plan's default) |
 | `balls` | 1 to 999 | optional | max balls to throw per catch attempt (overrides plan default) |
 | `catch_mode` | throw_only \| phase1 \| phase2 \| spore_ball | optional | wild catch strategy (overrides each plan's catch_mode) |
-| `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row for non-shiny calibration catches (default 0; e.g. 1 for Master Ball) |
+| `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row for non-shiny calibration catches (default: the plan's ball; e.g. 1 for Master Ball) |
 | `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (default: the plan's, or 25) |
 | `target` | everything \| missing-on-dex \| version-exclusive \| version-exclusive-uncaught \| specific-list | default `everything` | which species to catch (everything, missing-on-dex: those short in the box census; version-exclusive: lines only the save's game has) |
 | `species` | text | optional | comma-separated species slugs for target=specific-list (e.g. ekans,voltorb) |
@@ -584,8 +584,8 @@ unconfigured board is refused before any button: pass `--console ID`.
 
 With a catch policy (`--options catch_mode=...`) the Switch checks the battle intro for the
 shiny sparkle (`Frlg_readers.Shiny_encounter_detector`). On a miss it catches the Pokémon with
-the ball on `cal_ball_row` (`--options cal_ball_row=1` for Master Balls), reads its Summary to
-find the seed and advance it really hit, refines the console's offsets
+the plan's ball, or the one on `cal_ball_row` (`--options cal_ball_row=1` for Master Balls), reads
+its Summary to find the seed and advance it really hit, refines the console's offsets
 (`Frlg_rng.Rolling_calibrator`) and resets without saving.
 
 Shiny Growlithe and Oddish were caught this way on console B (2026-11-27, `--options

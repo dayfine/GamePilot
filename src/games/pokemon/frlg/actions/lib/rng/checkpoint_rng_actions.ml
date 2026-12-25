@@ -59,6 +59,8 @@ let no_console =
   "Switch RNG calibration is kept per console and this run's console is not \
    known: pass --console ID (a console of consoles.json: gamepilot setup)"
 
+let bad_args r = Result.map_error (Failure.cause ~repeats:true "bad_args") r
+
 (* The plan with the console's calibration applied, and where a miss's
    correction is saved: the console's entry, under the plan's press sequence. *)
 let console_calibration ~apply ~press_sequence ?location plan console_id =
@@ -72,8 +74,7 @@ let console_calibration ~apply ~press_sequence ?location plan console_id =
       Some (persistence entry) )
   in
   Frlg_rng.Switch_rng_calibration.load_console ~console_id ()
-  |> Result.map_error (Failure.cause ~repeats:true "bad_args")
-  |> Result.map calibrated
+  |> bad_args |> Result.map calibrated
 
 (* On the "switch" frame model, the run's console's calibration; the run must
    know its console. *)
@@ -93,11 +94,14 @@ let load_wild_rng_fallback ?console_id options =
       Wild_rng_plan.load_trainer_ids ?console_id
         ~game:(Wild_rng_plan.version_of_options options)
         ()
-      |> Result.map_error (Failure.cause ~repeats:true "bad_args")
+      |> bad_args
 
 let ( let* ) = Result.bind
 
-let shiny_wild_rng t options args =
+let check_ball ?ball_held t =
+  Ball_in_bag.require ~log:t.config.log ?held:ball_held
+
+let shiny_wild_rng ?ball_held t options args =
   let default_frame_model = t.config.default_frame_model in
   let* fallback =
     load_wild_rng_fallback ?console_id:t.config.console_id options
@@ -105,13 +109,9 @@ let shiny_wild_rng t options args =
   let* plan =
     Wild_rng_plan.decode ~options ~fallback ~default_frame_model args
   in
-  let* plan =
-    Unown_hunt.aimed ~options plan
-    |> Result.map_error (Failure.cause ~repeats:true "bad_args")
-  in
+  let* plan = Unown_hunt.aimed ~options plan |> bad_args in
   let* max_rare_candies =
-    Calibration_candies.read ~where:"wild_rng: " ~options args
-    |> Result.map_error (Failure.cause ~repeats:true "bad_args")
+    Calibration_candies.read ~where:"wild_rng: " ~options args |> bad_args
   in
   let* plan, persistence =
     apply_switch_calibration t ~frame_model:plan.frame_model
@@ -121,11 +121,13 @@ let shiny_wild_rng t options args =
            ~fishing:(Wild_rng_plan.is_fishing plan.encounter_method))
       ~location:plan.location plan
   in
+  let* () = check_ball ?ball_held t (Wild_rng_plan.named_ball plan) in
   Menu_input.run (run_wild_rng t ?persistence ~max_rare_candies plan)
 
-let wild_rng t (_ : Pokemon_engine.Plan.event) args =
+let wild_rng ?ball_held t (_ : Pokemon_engine.Plan.event) args =
   let options = t.config.program_options in
-  if Non_shiny_rng.is_shiny options then shiny_wild_rng t options args
+  if Non_shiny_rng.is_shiny options then
+    shiny_wild_rng ?ball_held t options args
   else
     let* encounter_method, plan = Non_shiny_rng.decode_wild ~options args in
     Menu_input.run (Non_shiny_rng.run_wild t ~encounter_method plan)
@@ -220,8 +222,7 @@ let run_static_rng t ?persistence ?roamer (plan : Static_rng.plan) () =
       (fun code -> Menu_input.fail ~repeats code (Static_rng.message r))
       (Static_rng.failure_code r.end_)
 
-let static_rng t (_ : Pokemon_engine.Plan.event) args =
-  let ( let* ) = Result.bind in
+let static_rng ?ball_held t (_ : Pokemon_engine.Plan.event) args =
   let options = t.config.program_options in
   let default_frame_model = t.config.default_frame_model in
   let* fallback =
@@ -242,6 +243,7 @@ let static_rng t (_ : Pokemon_engine.Plan.event) args =
       ~press_sequence:(Static_rng.press_sequence plan.trigger)
       plan
   in
+  let* () = check_ball ?ball_held t (Static_rng.named_ball plan) in
   Menu_input.run (run_static_rng t ?persistence ?roamer plan)
 
 let roamer_catch t (_ : Pokemon_engine.Plan.event) args =

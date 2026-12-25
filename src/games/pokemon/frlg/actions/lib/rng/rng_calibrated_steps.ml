@@ -40,9 +40,23 @@ let keep_if_shiny ~log ~species
   if reading.verdict = Shiny then keep_shiny_frame ~log ~species "encounter";
   reading
 
+type policy = Pokemon_catch.Catch_state.policy
+
+type run_catch =
+  log:(string -> unit) ->
+  Battle_catch_steps.config ->
+  policy ->
+  Pokemon_catch.Catch_runner.outcome
+
+let catch_in_battle ~log config policy =
+  Pokemon_catch.Catch_runner.run ~log
+    (Battle_catch_steps.make ~log config)
+    policy
+
 let make_policy_catch ~log ~reset_mode ~species ~find_encounter
-    ~visual_shiny_check ~on_miss ?(leave_shiny = fun () -> None) ~config ~adapt
-    ~policy () : Wild_rng.policy_catch_steps =
+    ~visual_shiny_check ~on_miss ?(leave_shiny = fun () -> None)
+    ?(run_catch : run_catch = catch_in_battle) ~config ~adapt ~policy () :
+    Wild_rng.policy_catch_steps =
   let detect () =
     keep_if_shiny ~log ~species
       (Frlg_readers.Shiny_encounter_detector.detect ())
@@ -53,32 +67,35 @@ let make_policy_catch ~log ~reset_mode ~species ~find_encounter
     detect_shiny;
     on_miss;
     leave_shiny;
-    catch_battle =
-      (fun () ->
-        Pokemon_catch.Catch_runner.run ~log
-          (Battle_catch_steps.make ~log config)
-          (adapt () policy));
+    catch_battle = (fun () -> run_catch ~log config (adapt () policy));
     finish_catch = Capture_steps.finish_catch ~log;
     hand_over = Rng_reset.hand_over ~log reset_mode;
   }
 
-let ball_row_catch ~ball_row ((config : Battle_catch_steps.config), policy) =
-  let ball_name = Printf.sprintf "row %d's ball" ball_row in
-  ( { config with bag = { Battle_catch_steps.ball_row } },
-    { policy with Pokemon_catch.Catch_state.ball_name } )
+let ball_row_catch ?(master_ok = false) ~ball_row
+    ( (config : Battle_catch_steps.config),
+      (policy : Pokemon_catch.Catch_state.policy) ) =
+  let master_ok = master_ok || Battle_ball.named_master policy.ball_name in
+  ( { config with ball = On_row { row = ball_row; master_ok } },
+    { policy with ball_name = Printf.sprintf "row %d's ball" ball_row } )
+
+(* What may be a shiny is thrown the plan's ball, else the next best one: it is
+   not lost for want of a ball. *)
+let shiny_ball_catch ?shiny_ball_row
+    ((config : Battle_catch_steps.config), policy) =
+  match shiny_ball_row with
+  | Some ball_row -> ball_row_catch ~ball_row (config, policy)
+  | None -> ({ config with ball = Battle_ball.named_or_next_best }, policy)
 
 let policy_catch_for ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter
-    ?(on_miss = fun ~party:_ -> None) ?leave_shiny ?(adapt = fun () -> Fun.id)
-    ?shiny_ball_row ~catch_mode ~visual_shiny_check capture =
+    ?(on_miss = fun ~party:_ -> None) ?leave_shiny ?run_catch
+    ?(adapt = fun () -> Fun.id) ?shiny_ball_row ~catch_mode ~visual_shiny_check
+    capture =
   let species = Capture_plan.target_name capture.Capture_plan.target in
   let mk ~visual_shiny_check (config, policy) =
-    let config, policy =
-      match shiny_ball_row with
-      | Some ball_row -> ball_row_catch ~ball_row (config, policy)
-      | None -> (config, policy)
-    in
+    let config, policy = shiny_ball_catch ?shiny_ball_row (config, policy) in
     make_policy_catch ~log ~reset_mode ~species ~find_encounter ~on_miss
-      ?leave_shiny ~adapt ~visual_shiny_check ~config ~policy ()
+      ?leave_shiny ?run_catch ~adapt ~visual_shiny_check ~config ~policy ()
   in
   match (catch_mode, visual_shiny_check) with
   | P.Throw_only, false -> None
@@ -90,8 +107,6 @@ let policy_catch_for ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter
       Some (mk ~visual_shiny_check (config, policy))
 
 let check_summary = Summary_shiny_check.check_summary
-
-type policy = Pokemon_catch.Catch_state.policy
 
 type rng_target = {
   seed : int;
@@ -116,7 +131,7 @@ type spec = {
   prefix : string;
   is_switch : bool;
   total_attempts : int;
-  cal_ball_row : int;
+  cal_ball_row : int option;
   capture : Capture_plan.t;
   catch_mode : P.catch_mode;
   visual_shiny_check : bool;
@@ -256,24 +271,21 @@ let miss_config ~foe_species = function
       }
   | P.Throw_only -> P.default_catch_config
 
-type run_catch =
-  log:(string -> unit) ->
-  Battle_catch_steps.config ->
-  policy ->
-  Pokemon_catch.Catch_runner.outcome
+(* The plan's ball by name, or the row cal_ball_row picks. That row's Master
+   Ball is thrown only when the reset gives it back: not with [keep_plain]. *)
+let calibration_ball (spec : spec) catch =
+  match spec.cal_ball_row with
+  | None -> catch
+  | Some ball_row ->
+      ball_row_catch ~master_ok:(not spec.keep_plain) ~ball_row catch
 
-let catch_in_battle ~log config policy =
-  Pokemon_catch.Catch_runner.run ~log
-    (Battle_catch_steps.make ~log config)
-    policy
-
-(* A visual miss caught with row cal_ball_row's balls, its Summary read. A foe
-   that got away (a Safari foe fled) leaves no sample, as an uncaught miss. *)
+(* A visual miss caught for its Summary ({!calibration_ball}). A foe that got
+   away (a Safari foe fled) leaves no sample, as an uncaught miss. *)
 let calibration_catch ~log st ~(run_catch : run_catch) ~finish_catch
     ~foe_species ~summary_at ~party policy : Wild_rng.miss_catch option =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let config, policy =
-    ball_row_catch ~ball_row:st.spec.cal_ball_row
+    calibration_ball st.spec
       (miss_config ~foe_species st.spec.catch_mode, policy)
   in
   match run_catch ~log config policy with
@@ -373,6 +385,7 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
     policy_catch =
       policy_catch_for ~log ~reset_mode:spec.reset_mode ~find_encounter ~on_miss
         ~leave_shiny:(leave_shiny ~log st ~read_foe)
+        ~run_catch
         ~adapt:(fun () -> !(st.target).adapt_policy)
         ?shiny_ball_row ~catch_mode:spec.catch_mode
         ~visual_shiny_check:spec.visual_shiny_check spec.capture;

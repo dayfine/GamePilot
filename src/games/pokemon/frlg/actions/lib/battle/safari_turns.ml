@@ -49,3 +49,14 @@ let battle_steps ~log ~species ?on_frame () =
        (List.length actions));
   let t = start ~actions ~balls_left:A.max_balls in
   Frlg_battle.Battle_steps.make ~use_item:(choose ~log t) ?on_frame ~log ()
+
+(* No bag in the Safari Zone: [use_item] is the turn. *)
+let throw
+    (battle : Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps)
+    _choice ball =
+  let item : Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.item =
+    { pocket = Poke_balls; row = 0; on_slot = None }
+  in
+  Ok
+    (if battle.use_item item then Battle_ball.Thrown ball
+     else Battle_ball.Not_thrown "the Safari turn was not taken")

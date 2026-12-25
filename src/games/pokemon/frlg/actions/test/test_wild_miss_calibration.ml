@@ -65,7 +65,7 @@ let uncaught_spec ~seen_exclusions : Rng_calibrated_steps.spec =
     prefix = "Wild RNG";
     is_switch = true;
     total_attempts = 5;
-    cal_ball_row = 0;
+    cal_ball_row = None;
     capture;
     catch_mode = Throw_only;
     visual_shiny_check = true;

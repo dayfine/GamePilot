@@ -30,6 +30,11 @@ let cal_takes_plan_row _ =
        {|{"species": "raikou", "shiny_ball_row": "cal", "cal_ball_row": 3}|})
     (equal_to ~printer:show_row (Ok (Some 3)))
 
+let cal_without_row _ =
+  assert_that
+    (decode {|{"species": "raikou", "shiny_ball_row": "cal"}|})
+    (equal_to ~printer:show_row (Ok None))
+
 let absent_is_none _ =
   assert_that
     (decode ~options:row_1 {|{"species": "raikou"}|})
@@ -60,8 +65,19 @@ let row_catch () =
 
 let row_catch_bag_row _ =
   let config, _ = row_catch () in
-  assert_that config.Battle_catch_steps.bag.ball_row
-    (equal_to ~printer:string_of_int 1)
+  assert_that
+    (config.Battle_catch_steps.ball = On_row { row = 1; master_ok = false })
+    (equal_to ~printer:string_of_bool true)
+
+let row_catch_master_named _ =
+  let config, policy = row_catch () in
+  let config, _ =
+    Rng_calibrated_steps.ball_row_catch ~ball_row:0
+      (config, { policy with CS.ball_name = "master-ball" })
+  in
+  assert_that
+    (config.Battle_catch_steps.ball = On_row { row = 0; master_ok = true })
+    (equal_to ~printer:string_of_bool true)
 
 let row_catch_ball_name _ =
   let _, policy = row_catch () in
@@ -81,6 +97,9 @@ let () =
            "a word other than cal is refused" >:: other_word_refused;
            "park_on_shiny with it is refused" >:: park_and_catch_refused;
            "row catch: bag row" >:: row_catch_bag_row;
+           "cal with no row: the plan's ball" >:: cal_without_row;
+           "row catch: a Master Ball only when the plan names it"
+           >:: row_catch_master_named;
            "row catch: ball named by row" >:: row_catch_ball_name;
            "row catch: ball budget kept" >:: row_catch_keeps_budget;
          ])

@@ -32,3 +32,11 @@ val battle_steps :
     (always [true]: the game ends the battle when the balls run out), the table
     read for [species] with the gate's 30 balls ({!Safari_actions.load}; an
     unknown species or a table that does not load throws BALL each turn). *)
+
+val throw :
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
+  Battle_ball.choice ->
+  string ->
+  (Battle_ball.outcome, Pokemon_engine.Failure.cause) result
+(** The next Safari turn, on {!battle_steps}, in place of {!Battle_ball.throw}:
+    whatever the choice and the name. *)
