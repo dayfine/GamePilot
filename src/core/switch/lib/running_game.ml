@@ -69,7 +69,7 @@ let check_from_home steps ~name =
   | Some n when n = name ->
       let* is_open = steps.game_open () in
       if is_open then (
-        steps.log ("[Game] " ^ name ^ " is open.");
+        steps.log ("[Game] " ^ name ^ " runs.");
         steps.back_to_open_game ())
       else Error (none_open ~name)
   | other -> Error (mismatch_on_home ~name other)

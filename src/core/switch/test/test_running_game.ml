@@ -103,7 +103,7 @@ let test_from_home _ =
   let o = checked ~on_home:true (Some "Pokémon Violet") in
   assert_that o.result (is_result (Ok ()));
   assert_that o.steps (is_strings [ "light"; "read"; "open?"; "resume" ]);
-  assert_that o.logged (is_strings [ "[Game] Pokémon Violet is open." ])
+  assert_that o.logged (is_strings [ "[Game] Pokémon Violet runs." ])
 
 let refused_on_home ?is_open running ~steps ~error =
   let o = checked ~on_home:true ?is_open running in
