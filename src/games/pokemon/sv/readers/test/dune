@@ -865,6 +865,8 @@
  (modules test_standout_pokemon)
  (deps
   (glob_files fixtures/standout-pokemon.*))
+ (preprocess
+  (pps ppx_deriving.show))
  (libraries
   ounit2
   matchers

@@ -11,6 +11,12 @@ open Matchers
 module Standout = Sv_readers.Standout_pokemon
 module Overworld = Sv_readers.Overworld_pokemon
 
+type kind = Standout.kind = Warm | Dark_blue | Red_and_white | Violet | Vivid
+[@@deriving show { with_path = false }]
+
+type place = kind * (float * float) [@@deriving show]
+(** A Pokémon's kind and its feet, in pixels of the 1920x1080 frame. *)
+
 let fixture name =
   Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
 
@@ -19,8 +25,7 @@ let frames = fixture "standout-pokemon"
 let shifted = fixture "standout-pokemon.shifted"
 let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 
-(* Each wild Pokémon that must be seen: its kind and its feet, in pixels of the
-   1920x1080 frame. *)
+(* Each wild Pokémon that must be seen. *)
 let expected =
   [
     ("girafarig-shade-far", [ (Standout.Warm, (531., 329.)) ]);
@@ -148,26 +153,28 @@ let read_twice = 3
 (* A shift drops a leg or a wing's edge from the box. *)
 let near = 30.
 
-let at_place (kind, (x, y)) (s : Standout.sighting) =
-  let fx, fy = Overworld.feet s.at in
-  s.kind = kind && Float.abs (fx -. x) <= near && Float.abs (fy -. y) <= near
-
-let text (s : Standout.sighting) =
-  let x, y = Overworld.feet s.at in
-  Printf.sprintf "%.0f,%.0f" x y
+let is_near (kind, (x, y)) (seen, (fx, fy)) =
+  seen = kind && Float.abs (fx -. x) <= near && Float.abs (fy -. y) <= near
 
 let seen_in probes = Standout.seen (measurements probes)
 
-let right (path, probes) =
-  let want = List.assoc (frame_name path) expected in
-  let seen = seen_in probes in
+let places_in probes =
+  List.map
+    (fun (s : Standout.sighting) -> (s.kind, Overworld.feet s.at))
+    (seen_in probes)
+
+let same_places want seen =
   List.length seen = List.length want
-  && List.for_all (fun w -> List.exists (at_place w) seen) want
+  && List.for_all (fun w -> List.exists (is_near w) seen) want
+
+let expected_in path = List.assoc (frame_name path) expected
 
 let frame_case (path, probes) =
   path >:: fun _ ->
-  let seen = String.concat " " (List.map text (seen_in probes)) in
-  assert_bool (path ^ ": " ^ seen) (right (path, probes))
+  assert_that (places_in probes)
+    (equal_to ~cmp:same_places ~printer:[%show: place list] (expected_in path))
+
+let right (path, probes) = same_places (expected_in path) (places_in probes)
 
 (* Of 567. *)
 let min_shifted_right = 321
@@ -179,7 +186,7 @@ let shifted_floor _ =
   let n = List.length (List.filter right shifted) in
   Printf.printf "standout pokemon, shifted: %d of %d frames right\n" n
     (List.length shifted);
-  assert_bool (string_of_int n) (n >= min_shifted_right)
+  assert_that n (ge (module Int_ord) min_shifted_right)
 
 let shifted_false_sightings _ =
   let none =
@@ -191,7 +198,7 @@ let shifted_false_sightings _ =
   Printf.printf
     "standout pokemon, shifted: %d of %d frames without one read one\n" n
     (List.length none);
-  assert_bool (string_of_int n) (n <= max_shifted_false)
+  assert_that n (le (module Int_ord) max_shifted_false)
 
 let sum = List.fold_left ( + ) 0
 
@@ -200,17 +207,15 @@ let sum = List.fold_left ( + ) 0
 let count_found_and_missed _ =
   let found =
     sum (List.map (fun (_, p) -> List.length (seen_in p)) frames) - read_twice
-  and missed =
-    sum
-      (List.map
-         (fun (name, _, n) ->
-           assert_bool name (List.mem_assoc name expected);
-           n)
-         missed)
+  and count_missed = sum (List.map (fun (_, _, n) -> n) missed) in
+  let names = List.map (fun (name, _, _) -> name) missed in
+  let no_picture =
+    List.filter (fun name -> not (List.mem_assoc name expected)) names
   in
+  assert_that no_picture (equal_to ~printer:(String.concat ", ") []);
   Printf.printf
     "standout pokemon: %d wild Pokémon found, %d missed, %d of them read twice\n"
-    found missed read_twice
+    found count_missed read_twice
 
 module Shapes = Sv_readers.Standout_shapes
 
@@ -247,6 +252,9 @@ let could_be_one (s : Shapes.shape) =
 let paint_of_beside (s : Shapes.shape) =
   s.paint_beside /. Float.max 1. s.warm_beside
 
+(* Pixels of the walls' hue. *)
+let much_paint = 1000.
+
 (* A yellow Pokémon and a station's yellow wall are told apart by how much of
    the yellow is the walls' own, in the shape or, where that is as little as in
    a tail, beside it. *)
@@ -260,7 +268,7 @@ let headroom _ =
     List.partition (fun s -> paint_of_yellow s > Standout.most_paint) walls
   in
   let pokemon = List.concat_map yellow_ones others in
-  let much_beside (s : Shapes.shape) = s.paint_beside >= 1000. in
+  let much_beside (s : Shapes.shape) = s.paint_beside >= much_paint in
   let beside shapes =
     List.map paint_of_beside (List.filter much_beside shapes)
   in
@@ -275,11 +283,15 @@ let headroom _ =
     (most (beside pokemon))
     (least (beside mixed))
     Standout.least_paint_of_beside;
-  assert_bool "apart by their own" (most (own pokemon) < least (own plain));
-  assert_bool "apart by what is beside"
-    (most (beside pokemon) < least (beside mixed));
-  assert_bool "every such piece has much beside it"
-    (List.for_all much_beside mixed)
+  assert_that (most (own pokemon)) (lt (module Float_ord) (least (own plain)));
+  assert_that
+    (most (beside pokemon))
+    (lt (module Float_ord) (least (beside mixed)));
+  assert_that mixed
+    (each
+       (field
+          (fun (s : Shapes.shape) -> s.paint_beside)
+          (ge (module Float_ord) much_paint)))
 
 let every_frame_probed _ =
   let every = List.length expected in
