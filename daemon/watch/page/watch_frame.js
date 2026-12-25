@@ -50,6 +50,20 @@ function setProbesShown(shown, keep) {
   }
 }
 
+// A core.find@1 probe's blobs are raw colour matches: many, and over the
+// picture. Drawn for every probe only while "Raw matches" is on; the probe
+// under the pointer or pinned shows its own either way. Kept in localStorage
+// ("watch.rawMatches").
+let rawMatches = false;
+try { rawMatches = localStorage.getItem("watch.rawMatches") === "shown"; } catch (e) {}
+
+function setRawMatches(shown) {
+  rawMatches = shown;
+  try { localStorage.setItem("watch.rawMatches", shown ? "shown" : "hidden"); } catch (e) {}
+  $("raw-matches").setAttribute("aria-pressed", String(shown));
+  drawOverlay();
+}
+
 function takeProbes(list) {
   const now = performance.now();
   for (const p of list) {
@@ -167,12 +181,10 @@ function drawOverlay() {
     octx.globalAlpha = p.id === focus || recent(p.id) ? 1 : 0.55;
     octx.strokeRect(r.x + 0.75, r.y + 0.75, Math.max(1, r.w - 1.5), Math.max(1, r.h - 1.5));
   }
-  // A blob probe's blobs, whenever boxes are on: what it found says more than
-  // where it looked, and a find over the whole frame has no box worth drawing.
   octx.globalAlpha = 1;
   octx.lineWidth = 2;
   octx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--blob").trim() || "#ff3df2";
-  for (const p of probes.filter((q) => q.id === focus || (mode !== "off" && matches(q)))) {
+  for (const p of probes.filter((q) => q.id === focus || (rawMatches && matches(q)))) {
     for (const b of blobRects(p.result)) {
       octx.strokeRect(b.x - 2, b.y - 2, Math.max(4, b.w + 4), Math.max(4, b.h + 4));
     }
@@ -224,12 +236,14 @@ overlay.addEventListener("click", (e) => {
 for (const b of document.querySelectorAll(".modes button")) {
   b.addEventListener("click", () => setMode(b.dataset.mode));
 }
+$("raw-matches").addEventListener("click", () => setRawMatches(!rawMatches));
 $("probe-filter").addEventListener("input", () => { renderProbeTable(); drawOverlay(); });
 $("view-probes").addEventListener("click", () => setProbesShown(!probesShown, true));
 setProbesShown(probesShown, false);
 window.addEventListener("resize", layoutFrame);
 initViewModes(layoutFrame);   // watch_view.js
 setMode(mode);
+setRawMatches(rawMatches);
 
 // The frame's source: "stream" (MJPEG on the <img>), "poll" (/frame after
 // the stream failed) or "off" (the tab is hidden: nothing is fetched).
