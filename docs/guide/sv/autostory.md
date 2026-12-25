@@ -82,10 +82,9 @@ cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-
 
 Use the full program ID `sv.autostory`. The opening precedes the first save. To repeat it, start again from 00.00-new-game, which closes the game and makes a new one.
 
-Console A holds both Scarlet and Violet, so before the first attempt of any checkpoint but 00.00-new-game the run checks which game is open, by the art of the tile HOME's cursor is on. A run may start in the game or on HOME with the game open:
+Console A holds both Scarlet and Violet, so before the first attempt of any checkpoint but 00.00-new-game the run checks which game is open, by the art of the tile HOME's cursor is on. A run may start in the game or on HOME with the game open. From the game, or from a question over HOME, it presses HOME first; from the user select, B. On a system error or the online check it presses nothing and stops: close it, then run again.
 
-- **In the game:** it presses HOME, reads the tile and goes back to the game. If the game is not the run's (`--options game=violet` for Violet, Scarlet when not given), the run stops and names the game it found, leaving the console in that game.
-- **On HOME:** if the cursor is on the run's game, it presses X, which asks to close an open game and does nothing on a closed one, then B to leave the question. If the game is open, it enters it with A. If the cursor is on another game, or the game is not open, the run stops and leaves the console on HOME, with nothing started or closed. The user select counts as HOME: the run goes back to HOME with B first.
+If the cursor is on the run's game (`--options game=violet` for Violet, Scarlet when not given), it presses X, which asks to close an open game and does nothing on a closed one, then B to leave the question. If the game is open, it enters it with A. If the cursor is on another game, or the game is not open, the run stops and leaves the console on HOME, with nothing started or closed.
 
 After a refusal, start the run's game from its save, then run again. A reload within the run restarts the game it checked. Attempts chained from a pass are not checked again.
 
