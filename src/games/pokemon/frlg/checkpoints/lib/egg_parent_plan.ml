@@ -10,7 +10,7 @@ type choice = {
   parent : string;
   egg : string;
   stored : string;
-  ditto : [ `Party | `Daycare | `Back ];
+  ditto : T.ditto;
   parent_slot : L.slot option;
 }
 
@@ -21,18 +21,11 @@ let plan_choice =
     parent = "blastoise";
     egg = "squirtle";
     stored = "wartortle";
-    ditto = `Party;
+    ditto = Party;
     parent_slot = None;
   }
 
 let second_row = 2
-
-let ditto_of = function
-  | None | Some "party" -> Ok `Party
-  | Some "daycare" -> Ok `Daycare
-  | Some "back" -> Ok `Back
-  | Some other ->
-      Error (Printf.sprintf "ditto is %s, not party, daycare or back" other)
 
 (* Boxes 13-14 are kept for ACE ([L.reserved_boxes]). *)
 let last_box = 12
@@ -80,7 +73,7 @@ let stored ~egg ~plan = function
 
 let choose options =
   let find = Run_options.find options in
-  let* ditto = ditto_of (find "ditto") in
+  let* ditto = T.ditto_of_options options in
   let* parent_slot = parent_slot_of (find "parent_slot") in
   let* parent, egg = parent_and_egg find in
   let plan = find "species" = None && find "parent" = None in
@@ -97,7 +90,7 @@ let parent_species c names =
   List.filter_map
     (fun s ->
       if s = plan_choice.parent then Some c.parent
-      else if s = "ditto" && c.ditto <> `Party then None
+      else if s = "ditto" && c.ditto <> T.Party then None
       else Some s)
     names
 
@@ -161,7 +154,7 @@ let parent_args c ~slot_of ~action args =
   in
   let args = back_to_slot c args in
   let args =
-    if action = "daycare_take" && c.ditto <> `Party then
+    if action = "daycare_take" && c.ditto <> T.Party then
       set "row" (`Int second_row) args
     else args
   in
@@ -184,7 +177,7 @@ let hatch_args c args =
 let role_args c ~slot_of ~action role args =
   match role with
   | "parent" -> parent_args c ~slot_of ~action args
-  | "ditto_back" -> Ok (if c.ditto = `Daycare then None else Some args)
+  | "ditto_back" -> Ok (if c.ditto = T.Daycare then None else Some args)
   | "hatch" -> Ok (hatch_args c args)
   | "deposit" -> Ok (Some (set "species" (`List [ `String c.stored ]) args))
   | other ->

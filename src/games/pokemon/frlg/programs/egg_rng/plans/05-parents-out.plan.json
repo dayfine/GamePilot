@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "05-parents-out",
-    "title": "Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot",
+    "title": "Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent (and the Ditto, unless it stays) taken back from the Day Care lady, the parent to its living-dex slot",
     "start": {
       "map": "FourIsland",
       "tiles": [
@@ -235,7 +235,7 @@
           "species": ["blastoise"],
           "to": "living_dex"
         },
-        "why": "The parent back to its living-dex slot, which gives it back in the borrowed file, or to the slot --options parent_slot names. The Ditto stays in the party for the next egg."
+        "why": "The parent back to its living-dex slot, which gives it back in the borrowed file, or to the slot --options parent_slot names. A Ditto taken back stays in the party."
       },
       {
         "id": "to_door",
@@ -285,6 +285,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts and ends outside the Four Island Center (04-egg-deposit's end), one free party slot at least for the two taken back. The Ditto stays in the party."
+    "notes": "Starts and ends outside the Four Island Center (04-egg-deposit's end), one free party slot at least, two when the Ditto comes back too (--options ditto=party or back). It then stays in the party."
   }
 }

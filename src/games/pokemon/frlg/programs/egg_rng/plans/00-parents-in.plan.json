@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "00-parents-in",
-    "title": "Outside the Four Island Center: the parent (Blastoise, or --options parent) from its living-dex slot and the party's Ditto to the Day Care lady, left with her for its egg",
+    "title": "Outside the Four Island Center: the parent (Blastoise, or --options parent) from its living-dex slot to the Day Care lady, with the party's Ditto under --options ditto=party, left with her for its egg",
     "start": {
       "map": "FourIsland",
       "tiles": [
@@ -175,7 +175,7 @@
           "egg_role": "parent",
           "species": ["blastoise", "ditto"]
         },
-        "why": "The parent first (her first row), then the Ditto, as the plans' IV rows; both are recorded borrowed at the Day Care. With --options ditto=daycare or back the Ditto is there already and only the parent is left, in her second row. 01-egg-prep starts here, no step since."
+        "why": "The parent first (her first row), then the Ditto, as the plans' IV rows; both are recorded borrowed at the Day Care. That is --options ditto=party; without it, or with back, the Ditto is there already and only the parent is left, in her second row. 01-egg-prep starts here, no step since."
       }
     ]
   },
@@ -184,6 +184,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts outside the Four Island Center with the Ditto in the party (00-ditto-out before the first egg, else the last egg's 05-parents-out; or at the Day Care with --options ditto=daycare or back) and one free party slot. Ends across the lady's counter right after the drop-off: 01-egg-prep's start."
+    "notes": "Starts outside the Four Island Center with the Ditto at the Day Care, or in the party with --options ditto=party (00-ditto-out before the first egg) and one free party slot. Ends across the lady's counter right after the drop-off: 01-egg-prep's start."
   }
 }
