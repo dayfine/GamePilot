@@ -19,9 +19,10 @@ val load_plan :
   plan_dir:string ->
   string ->
   (Pokemon_engine.Plan.t, string) result
-(** The checkpoint's plan, loaded with the run's [options] over an egg_rng
-    plan's parent and egg (Frlg_checkpoints.Egg_parent_plan; default none) and
-    checked (Frlg_checkpoints.Checkpoint_run.check_plan). *)
+(** The checkpoint's plan, loaded with the run's [options] (default none) over
+    an egg_rng plan's parent and egg (Frlg_checkpoints.Egg_parent_plan), checked
+    (Frlg_checkpoints.Checkpoint_run.check_plan), its hunts given their time
+    limits (Frlg_actions.Hunt_time_limit). *)
 
 val promised_before :
   ?route:string ->

@@ -54,6 +54,10 @@ val arg :
     must be a target ({!of_species}): the species, and its trigger when
     ["species_option"] is given. *)
 
+val hunt_kind : options:Run_options.t -> Json_field.obj -> Hunt_defaults.kind
+(** [Roaming] when {!arg}'s trigger releases a roamer, else [Static], also for
+    args that do not read. *)
+
 val rng_target :
   log:(string -> unit) ->
   species:string ->

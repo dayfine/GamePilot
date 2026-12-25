@@ -13,6 +13,16 @@
  (libraries ounit2 matchers gamepilot.frlg_series gamepilot.repo_io))
 
 (test
+ (name test_hunt_time_limits)
+ (modules test_hunt_time_limits)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_series))
+
+(test
  (name test_run_console)
  (modules test_run_console)
  (libraries
