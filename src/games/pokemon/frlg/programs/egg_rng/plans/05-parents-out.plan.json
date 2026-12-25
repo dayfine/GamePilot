@@ -130,7 +130,7 @@
           "species": "ditto",
           "last": true
         },
-        "why": "The Ditto back; the Day Care is empty. It stays in the party, recorded borrowed there, for the next egg's 00-parents-in. --options ditto=daycare leaves it with her for the next egg and drops this event."
+        "why": "The Ditto back; the Day Care is empty. It stays in the party, recorded borrowed there, for the next egg's 00-parents-in with --options ditto=party. Without the option it stays with her for the next egg and this event is dropped."
       },
       {
         "id": "out_door",

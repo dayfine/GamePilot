@@ -17,8 +17,13 @@ living-dex slot, or in the box slot `--options parent_slot=BOX/POS` names. The r
 from the PC and leaves it with the Day Care lady; a Ditto and one of your Pokémon make an egg of the
 other's species.
 
-The first egg after taking the Ditto out of its box slot needs `--options ditto=party` on every
-step; without it the run stops in front of the lady, before anything is left with her.
+With the Ditto in your party, pass `--options ditto=party` on every step. The drop-off stops before
+anything is left with the lady if you forget; a run started at a later step doesn't check, and
+searches with the parents' IVs swapped.
+
+An egg run with `ditto=party` or `ditto=back` ends with the Ditto in your party again, so the next
+one needs `ditto=party` too. To keep it at the Day Care between eggs, leave it with the lady by
+hand, alone, before the first egg: the steps here don't do that yet.
 
 Have the Bicycle registered on Select, two free party slots, and your options on **Mono** sound
 and **Help** button mode. On the Switch, pass `--console ID` so the console's calibration applies.
@@ -157,7 +162,7 @@ Four Island's Center door, where the pass saves and `04-egg-deposit` starts.
 
 `04-egg-deposit` starts outside the Four Island Center after the hatch: it puts the shiny in its
 living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle first) and `03`'s
-pond catch in Box 4, 1 or 2, then walks back out. `05-parents-out` takes the parent back from the
+pond catch in Box 4, 1 or 2, then walks back out. The last step takes the parent back from the
 lady and puts it in its slot. The Ditto stays with her for the next egg, or comes back to the party
 with `ditto=party` or `ditto=back`.
 
@@ -215,7 +220,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to the first of Boxes 4, 1 and 2 with room, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent (and the Ditto, unless it stays) taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: dece659e558a -->
+<!-- plans: 1d79952194b9 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
