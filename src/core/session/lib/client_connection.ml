@@ -22,6 +22,7 @@ type t = {
   responses : (int, (Wire.json, Wire.error) result) Hashtbl.t;
   dones : (string, Wire.batch_done) Hashtbl.t;
   templates : (Digest.t, Effects.template_hash) Hashtbl.t;
+  point_maps : (Digest.t * Digest.t, Effects.Camera_place.map_hash) Hashtbl.t;
   mutable held : held option;
   queued : (string, unit) Hashtbl.t;
   gaps : Wire.gap Queue.t;
@@ -43,6 +44,7 @@ let create transport =
     responses = Hashtbl.create 8;
     dones = Hashtbl.create 8;
     templates = Hashtbl.create 8;
+    point_maps = Hashtbl.create 8;
     held = None;
     queued = Hashtbl.create 8;
     gaps = Queue.create ();

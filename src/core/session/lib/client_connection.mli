@@ -43,6 +43,8 @@ type t = {
   dones : (string, Wire.batch_done) Hashtbl.t;
   templates : (Digest.t, Effects.template_hash) Hashtbl.t;
       (** uploaded on this connection, by the MD5 of their PNG bytes *)
+  point_maps : (Digest.t * Digest.t, Effects.Camera_place.map_hash) Hashtbl.t;
+      (** uploaded on this connection, by the MD5s of points and descriptors *)
   mutable held : held option;
       (** the batch a [Race_held] or [Race_to_swap] left running, until a
           [Replace] or [Race_swapped] takes its place, or a [Release_held] *)
@@ -89,8 +91,8 @@ val frames_due : t -> string list -> unit
 (** After subscribing [ids]: frames are due from now, if they were not. *)
 
 val drop_results : t -> string list -> unit
-(** After unsubscribing [ids]: the latest frame drops their results; with none
-    left, no frames are due. *)
+(** After unsubscribing [ids], or swapping their probes: the latest frame drops
+    their results; with none left, no frames are due. *)
 
 val pump_until : t -> (unit -> 'a option) -> 'a
 (** Pumps until [ready] gives a value. *)
