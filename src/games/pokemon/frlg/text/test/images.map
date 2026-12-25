@@ -473,3 +473,13 @@ mart_quantity switch shift=bright110 src/games/pokemon/frlg/readers/test/images/
 mart_quantity switch shift=grey10 src/games/pokemon/frlg/readers/test/images/mart/switch/mart-20261210/retro-mail-20261124-000292.jpg|switch_lab/mart-20261210/grey10/retro-mail-20261124-000292.jpg
 mart_quantity switch shift=rplus12 src/games/pokemon/frlg/readers/test/images/mart/switch/mart-20261210/retro-mail-20261124-000292.jpg|switch_lab/mart-20261210/rplus12/retro-mail-20261124-000292.jpg
 mart_quantity switch shift=bminus12 src/games/pokemon/frlg/readers/test/images/mart/switch/mart-20261210/retro-mail-20261124-000292.jpg|switch_lab/mart-20261210/bminus12/retro-mail-20261124-000292.jpg
+relearner_list switch repo src/games/pokemon/frlg/readers/test/images/move_maniac/switch/console-a-20261225/list-row4-1080p.jpg|switch_lab/move-maniac/list-row4.jpg
+relearner_list switch shift=bright90 src/games/pokemon/frlg/readers/test/images/move_maniac/switch/console-a-20261225/list-row4-1080p.jpg|switch_lab/move-maniac/bright90/list-row4.jpg
+relearner_list switch shift=bright110 src/games/pokemon/frlg/readers/test/images/move_maniac/switch/console-a-20261225/list-row4-1080p.jpg|switch_lab/move-maniac/bright110/list-row4.jpg
+relearner_list switch shift=rplus12 src/games/pokemon/frlg/readers/test/images/move_maniac/switch/console-a-20261225/list-row4-1080p.jpg|switch_lab/move-maniac/rplus12/list-row4.jpg
+relearner_list switch shift=rminus12 src/games/pokemon/frlg/readers/test/images/move_maniac/switch/console-a-20261225/list-row4-1080p.jpg|switch_lab/move-maniac/rminus12/list-row4.jpg
+relearner_list switch shift=gplus12 src/games/pokemon/frlg/readers/test/images/move_maniac/switch/console-a-20261225/list-row4-1080p.jpg|switch_lab/move-maniac/gplus12/list-row4.jpg
+relearner_list switch shift=gminus12 src/games/pokemon/frlg/readers/test/images/move_maniac/switch/console-a-20261225/list-row4-1080p.jpg|switch_lab/move-maniac/gminus12/list-row4.jpg
+relearner_list switch shift=bplus12 src/games/pokemon/frlg/readers/test/images/move_maniac/switch/console-a-20261225/list-row4-1080p.jpg|switch_lab/move-maniac/bplus12/list-row4.jpg
+relearner_list switch shift=bminus12 src/games/pokemon/frlg/readers/test/images/move_maniac/switch/console-a-20261225/list-row4-1080p.jpg|switch_lab/move-maniac/bminus12/list-row4.jpg
+relearner_list switch shift=grey10 src/games/pokemon/frlg/readers/test/images/move_maniac/switch/console-a-20261225/list-row4-1080p.jpg|switch_lab/move-maniac/grey10/list-row4.jpg
