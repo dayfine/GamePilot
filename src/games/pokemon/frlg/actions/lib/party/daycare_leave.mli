@@ -20,6 +20,13 @@ val pick_slots : string list -> string list -> (int list, string) result
 val decode : Json_field.obj -> (string list, string) result
 (** The args' ["species"]: one slug or a list of one or two. *)
 
+val ditto_there_key : string
+(** ["ditto_there"], the arg {!ditto_there} reads. *)
+
+val ditto_there : Json_field.obj -> (bool, string) result
+(** Whether the run takes the Ditto to be at the Day Care already; [false] when
+    left out. *)
+
 val party_after : string list -> string list -> string list
 (** [party_after party species]: the party with the first member of each species
     gone, in order. Pure. *)
@@ -39,13 +46,14 @@ type game_steps = {
 (** Game reads and actions {!leave} uses. *)
 
 val leave :
+  ditto_there:bool ->
   game_steps ->
   string list ->
   (string list, Pokemon_engine.Failure.cause) result
-(** Reads the party, leaves each species from its slot ({!pick_slots}), settles
-    and reads the party again: [Ok] the party now, or [daycare_no_member] (a
-    species not in the party) or [daycare_not_left] (the party after is not
-    {!party_after}). *)
+(** Leaves each species ({!pick_slots}): [Ok] the party read after. With nothing
+    left: [daycare_ditto_in_party] (a Ditto in it despite [ditto_there]) or
+    [daycare_no_member] (a species not in it). [daycare_not_left]: the party
+    after is not {!party_after}. *)
 
 val handlers :
   log:(string -> unit) ->

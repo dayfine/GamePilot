@@ -114,13 +114,15 @@ let parents_in_tests =
       assert_that
         (args ~pairs:pikachu_party "00-parents-in" "leave_parents")
         (string {|{"species":["pikachu","ditto"]}|}) );
-    ( "no ditto option, or daycare: only the parent is left" >:: fun _ ->
+    ( "no ditto option, daycare or back: only the parent is left, the Ditto \
+       said to be there"
+    >:: fun _ ->
       List.iter
         (fun pairs ->
           assert_that
             (args ~pairs "00-parents-in" "leave_parents")
-            (string {|{"species":["hitmonlee"]}|}))
-        [ lee; lee_daycare ] );
+            (string {|{"species":["hitmonlee"],"ditto_there":true}|}))
+        [ lee; lee_daycare; ("ditto", "back") :: lee ] );
   ]
 
 let parents_out_tests =

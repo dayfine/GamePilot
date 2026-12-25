@@ -49,6 +49,11 @@ let decode args =
   | 1 | 2 -> Ok (List.map String.lowercase_ascii species)
   | n -> Error (Printf.sprintf "%sspecies names %d, not 1 or 2" where n)
 
+let ditto_there_key = "ditto_there"
+
+let ditto_there args =
+  J.bool_or ~where:"daycare_leave." ~default:false ditto_there_key args
+
 type game_steps = {
   read_party : unit -> string list;
   open_party : unit -> unit;
@@ -83,10 +88,20 @@ let store_each steps picks =
       if i < n - 1 then steps.to_next_party ())
     picks
 
-let leave steps species =
+let picks ~ditto_there before species =
+  if ditto_there && List.mem "ditto" before then
+    Error
+      (Failure.cause ~repeats:true "daycare_ditto_in_party"
+         "a Ditto is in the party; pass ditto=party")
+  else
+    Result.map_error
+      (Failure.cause "daycare_no_member")
+      (pick_slots before species)
+
+let leave ~ditto_there steps species =
   let before = steps.read_party () in
-  match pick_slots before species with
-  | Error e -> Error (Failure.cause "daycare_no_member" e)
+  match picks ~ditto_there before species with
+  | Error cause -> Error cause
   | Ok slots -> (
       steps.open_party ();
       store_each steps (List.combine slots species);
@@ -146,16 +161,22 @@ let live_game_steps ~log =
     settle = (fun () -> M.settle_back ~label:"Day Care" ~log);
   }
 
-let leave_live ~log ~party species () =
-  match leave (live_game_steps ~log) species with
+let leave_live ~log ~party ~ditto_there species () =
+  match leave ~ditto_there (live_game_steps ~log) species with
   | Ok after ->
       party := Party_roster.of_list after;
       log ("Day Care: party now " ^ String.concat ", " after ^ ".")
   | Error cause -> M.raise_error (Error cause)
 
 let run ~log ~party (_ : Pokemon_engine.Plan.event) args =
-  match decode args with
+  let decoded =
+    let* species = decode args in
+    let* ditto_there = ditto_there args in
+    Ok (species, ditto_there)
+  in
+  match decoded with
   | Error e -> Error (Failure.cause ~repeats:true "bad_args" e)
-  | Ok species -> M.run (leave_live ~log ~party species)
+  | Ok (species, ditto_there) ->
+      M.run (leave_live ~log ~party ~ditto_there species)
 
 let handlers ~log ~party = [ (name, run ~log ~party) ]

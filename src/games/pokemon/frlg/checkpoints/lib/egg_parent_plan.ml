@@ -3,6 +3,7 @@
    parent, egg, stored stage and Ditto. Events say what they stand for with
    "egg_role" in their args. GamePilot's own. *)
 
+module D = Frlg_actions.Daycare_leave
 module T = Frlg_actions.Egg_targets
 module L = Frlg_actions.Living_dex_plan
 
@@ -127,8 +128,8 @@ let source c ~slot_of species =
 
 (* A parent event: the plan's parent renamed, the Ditto dropped when it stays
    at the Day Care, a withdrawal's slots looked up again, a deposit's
-   [parent_slot] named, and the parent taken from her second row behind a Ditto
-   there first. [None]: nothing left. *)
+   [parent_slot] named, the parent taken from her second row behind a Ditto
+   there first, and a drop-off told the Ditto is there. [None]: nothing left. *)
 let parent_args c ~slot_of ~action args =
   let species =
     parent_species c
@@ -156,6 +157,8 @@ let parent_args c ~slot_of ~action args =
   let args =
     if action = "daycare_take" && c.ditto <> T.Party then
       set "row" (`Int second_row) args
+    else if action = D.name && c.ditto <> T.Party then
+      set D.ditto_there_key (`Bool true) args
     else args
   in
   Ok (if species = [] then None else Some args)

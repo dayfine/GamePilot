@@ -17,8 +17,8 @@ living-dex slot, or in the box slot `--options parent_slot=BOX/POS` names. The r
 from the PC and leaves it with the Day Care lady; a Ditto and one of your Pokémon make an egg of the
 other's species.
 
-With the Ditto still in its box slot or in the party, pass `--options ditto=party` to every step of
-the egg: without it only the parent is left with her, and no egg ever comes.
+The first egg after taking the Ditto out of its box slot needs `--options ditto=party` on every
+step; without it the run stops in front of the lady, before anything is left with her.
 
 Have the Bicycle registered on Select, two free party slots, and your options on **Mono** sound
 and **Help** button mode. On the Switch, pass `--console ID` so the console's calibration applies.
