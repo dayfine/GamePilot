@@ -1,0 +1,44 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "124-unown-liptoo",
+    "title": "On Liptoo Chamber's floor: a shiny Unown timed for the Switch, kept in the party",
+    "start": {
+      "map": "SevenIsland_TanobyRuins_LiptooChamber",
+      "tiles": [
+        [11, 14]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "unown",
+        "fragment": "sweet_scent_after_unown"
+      },
+      {
+        "id": "unown",
+        "fragment": "tanoby_chamber_catch",
+        "args": {
+          "location": "tanoby_ruins_liptoo_chamber"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "postconditions": {
+      "position": {
+        "map": "SevenIsland_TanobyRuins_LiptooChamber",
+        "tiles": [
+          [11, 14]
+        ],
+        "facing": "north"
+      }
+    },
+    "notes": "Ends where it starts, so a second hunt can follow and a failed one can run again. Needs a party of four, Spore leading and Sweet Scent last: it holds two Unown, a third hunt stops on a full party."
+  }
+}
