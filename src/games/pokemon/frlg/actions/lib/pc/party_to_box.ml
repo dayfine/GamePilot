@@ -151,7 +151,11 @@ let open_at_box (steps : M.game_steps) box =
   steps.open_move_pokemon ();
   steps.press Wire.Up;
   match M.find_named_box1 steps with
-  | Ok () -> Ok (M.scroll_title steps ~from:1 ~to_:box)
+  | Ok turns ->
+      let from =
+        ((Pc_box_walk.total_boxes - turns) mod Pc_box_walk.total_boxes) + 1
+      in
+      Ok (M.scroll_title steps ~from ~to_:box)
   | Error _ as e ->
       steps.close ();
       e

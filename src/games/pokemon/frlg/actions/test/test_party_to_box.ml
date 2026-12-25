@@ -29,12 +29,13 @@ type fake = {
   board : (int * int, string) Hashtbl.t;
   hidden : (int * int) list;  (** Occupied, but PKMN DATA does not read. *)
   blank : string list;  (** Species PKMN DATA never reads. *)
-  stars : bool;  (** Box 1 shows the Stars wallpaper. *)
-  new_names : bool;  (** The boxes are named BOX1 to BOX14. *)
+  stars : int list;  (** The boxes with the Stars wallpaper. *)
+  mutable late : int;  (** The next looks at a title that show nothing. *)
+  named : int -> bool;  (** Whether a box still has its new game's name. *)
 }
 
-let make ?(hidden = []) ?(blank = []) ?(stars = true) ?(new_names = false)
-    ~start_box ~party boxed =
+let make ?(hidden = []) ?(blank = []) ?(stars = [ 1 ]) ?(late = 0)
+    ?(named = Fun.const false) ~start_box ~party boxed =
   let board = Hashtbl.create 32 in
   List.iter (fun (b, p, sp) -> Hashtbl.replace board (b, p) sp) boxed;
   let party = Array.init 6 (fun i -> List.nth_opt party i) in
@@ -49,7 +50,8 @@ let make ?(hidden = []) ?(blank = []) ?(stars = true) ?(new_names = false)
     hidden;
     blank;
     stars;
-    new_names;
+    late;
+    named;
   }
 
 let occupant st =
@@ -161,8 +163,14 @@ let steps st : Move_pokemon.game_steps =
   {
     open_move_pokemon = (fun () -> st.area <- In_box 0);
     press = press st;
-    is_stars = (fun () -> st.stars && st.area = Title && st.cur_box = 1);
-    reads_box1 = (fun () -> st.new_names && st.area = Title && st.cur_box = 1);
+    is_stars =
+      (fun () -> st.late = 0 && st.area = Title && List.mem st.cur_box st.stars);
+    title_box =
+      (fun () ->
+        if st.late = 0 && st.area = Title && st.named st.cur_box then
+          Some st.cur_box
+        else None);
+    wait_again = (fun () -> st.late <- max 0 (st.late - 1));
     read_species = read_species st;
     read_menu_row0 = read_menu_row0 st;
     close = (fun () -> st.closed <- st.area = Title && st.holding = None);
@@ -336,18 +344,44 @@ let says want st result =
   assert_that st.closed (equal_to ~printer:flag true);
   assert_that st.holding (equal_to ~printer:opt None)
 
+let every_box = Fun.const true
+
+(* The check, then the deposit from the box it left open: Box 3 both times,
+   from every box the PC may open on. *)
+let agree ~named ~stars _ =
+  for start_box = 1 to Pc_box_walk.total_boxes do
+    let st = make ~named ~stars ~start_box ~party [] in
+    says "ok" st (check_slot st ace_partner);
+    says "ok" st (run st (S.by_species "ekans") ace_partner);
+    assert_that
+      (Hashtbl.find_opt st.board (3, 1))
+      (equal_to ~printer:opt (Some "ekans"))
+  done
+
 let box1_cases =
   [
     ( "default wallpapers and names: Box 1 by its name, stored" >:: fun _ ->
-      let st = make ~stars:false ~new_names:true ~start_box:7 ~party [] in
+      let st = make ~stars:[] ~named:every_box ~start_box:7 ~party [] in
       placed ~slot:4 ~left:"squirtle, ekans, pidgey" st
         (run st (S.by_species "ekans") target) );
     ( "no Stars, no BOX1: stopped without a retry, PC closed" >:: fun _ ->
-      let st = make ~stars:false ~start_box:3 ~party [] in
+      let st = make ~stars:[] ~start_box:3 ~party [] in
       says "box_one_unread, repeats true" st
         (run st (S.by_species "ekans") target) );
     ( "slot check, default wallpapers: empty" >:: fun _ ->
-      let st = make ~stars:false ~new_names:true ~start_box:3 ~party [] in
+      let st = make ~stars:[] ~named:every_box ~start_box:3 ~party [] in
+      says "ok" st (check_slot st ace_partner) );
+    "check, then deposit: BOX1, with Stars on BOX5"
+    >:: agree ~named:every_box ~stars:[ 5 ];
+    "check, then deposit: Stars on Box 1, renamed, and on BOX5"
+    >:: agree ~named:(fun b -> b <> 1) ~stars:[ 1; 5 ];
+    ( "BOX1, and Stars on a renamed Box 5: either may be Box 1" >:: fun _ ->
+      let st =
+        make ~named:(fun b -> b <> 5) ~stars:[ 5 ] ~start_box:1 ~party []
+      in
+      says "box_one_unread, repeats true" st (check_slot st ace_partner) );
+    ( "BOX1's picture comes late: it is looked at again" >:: fun _ ->
+      let st = make ~stars:[] ~named:every_box ~late:1 ~start_box:1 ~party [] in
       says "ok" st (check_slot st ace_partner) );
     ( "slot check: the slot held, PKMN DATA blank" >:: fun _ ->
       let st =
@@ -359,7 +393,7 @@ let box1_cases =
       let st = make ~start_box:1 ~party [ (3, 0, "abra"); (3, 2, "abra") ] in
       says "ok" st (check_slot st ace_partner) );
     ( "slot check: no Stars, no BOX1" >:: fun _ ->
-      let st = make ~stars:false ~start_box:3 ~party [] in
+      let st = make ~stars:[] ~start_box:3 ~party [] in
       says "box_one_unread, repeats true" st (check_slot st ace_partner) );
     ( "slot check: the grid unread, tried again" >:: fun _ ->
       let st = make ~start_box:3 ~party [] in

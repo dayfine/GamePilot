@@ -7,7 +7,8 @@ type game_steps = {
   open_move_pokemon : unit -> unit;
   press : Wire.button -> unit;
   is_stars : unit -> bool;
-  reads_box1 : unit -> bool;
+  title_box : unit -> int option;
+  wait_again : unit -> unit;
   read_species : unit -> string option;
   read_menu_row0 : unit -> string option;
   close : unit -> unit;
@@ -37,16 +38,47 @@ let find_box1 steps tries =
   if turn_until steps ~shows:steps.is_stars tries then Ok ()
   else fail "box_one_unread" "no box title showed the Stars wallpaper (Box 1)"
 
-(* The player has to change a wallpaper: it repeats, so no retry. *)
-let no_box1_mark =
-  Pokemon_engine.Failure.cause ~repeats:true "box_one_unread"
-    "no box shows the Stars wallpaper or the name BOX1: set Box 1's wallpaper \
-     to Stars (WALLPAPER on the box title's menu), save, and run again"
+(* The player has to change a wallpaper: these repeat, so no retry. *)
+let box1_error detail =
+  Error (Pokemon_engine.Failure.cause ~repeats:true "box_one_unread" detail)
 
+(* Whether the box shown is Box 1. A new game's name decides alone; Stars
+   counts only under a name of the player's own. A picture that comes late reads
+   as no name, so such a title is looked at twice. *)
+let shows_box1 steps =
+  let title () = (steps.title_box (), steps.is_stars ()) in
+  let is_box1 =
+    match title () with
+    | (Some _, _) as named -> named
+    | None, stars ->
+        steps.wait_again ();
+        let name, again = title () in
+        (name, stars || again)
+  in
+  match is_box1 with Some box, _ -> box = 1 | None, stars -> stars
+
+(* All 14 boxes are looked at, so the answer is the same from any of them. *)
 let find_named_box1 steps =
-  let shows () = steps.is_stars () || steps.reads_box1 () in
-  if turn_until steps ~shows (total_boxes - 1) then Ok ()
-  else Error no_box1_mark
+  let marked =
+    List.init total_boxes (fun turns ->
+        let found = shows_box1 steps in
+        steps.press Wire.Right;
+        if found then Some turns else None)
+  in
+  match List.filter_map Fun.id marked with
+  | [ turns ] -> Ok turns
+  | [] ->
+      box1_error
+        "no box reads BOX1, or shows the Stars wallpaper under a name of its \
+         own: set Box 1's wallpaper to Stars (WALLPAPER on the box title's \
+         menu), save, and run again"
+  | many ->
+      box1_error
+        (Printf.sprintf
+           "%d boxes could be Box 1 (named BOX1, or the Stars wallpaper under \
+            a name of its own): give the others another wallpaper, save, and \
+            run again"
+           (List.length many))
 
 let scroll_title steps ~from ~to_ =
   let cw = (to_ - from + total_boxes) mod total_boxes in
@@ -166,6 +198,7 @@ let hand_ms = 400
 let scroll_ms = 1000
 let menu_ms = 600
 let look_timeout_ms = 1000
+let again_ms = 500
 let mon_menu_candidates = [ "MOVE"; "PLACE"; "SHIFT" ]
 
 let press_wait ms b =
@@ -184,7 +217,11 @@ let live_is_stars () =
       | Timeout -> false)
 
 let new_game_name b = Printf.sprintf "BOX%d" b
-let new_game_names = List.init total_boxes (fun i -> new_game_name (i + 1))
+
+let new_game_boxes =
+  List.init total_boxes (fun i -> (new_game_name (i + 1), i + 1))
+
+let new_game_names = List.map fst new_game_boxes
 
 let read_row0_line line =
   match
@@ -213,8 +250,12 @@ let screen_game_steps ~log =
     open_move_pokemon = box.open_move_pokemon;
     press = press_button;
     is_stars = live_is_stars;
-    reads_box1 =
-      (fun () -> box.read_title new_game_names = Some (new_game_name 1));
+    title_box =
+      (fun () ->
+        Option.bind (box.read_title new_game_names) (fun name ->
+            List.assoc_opt name new_game_boxes));
+    wait_again =
+      (fun () -> ignore (Effects.submit [ Wire.Wait { wait_ms = again_ms } ]));
     read_species = Pc_deposit.species_shown;
     read_menu_row0 = live_read_menu_row0;
     close = box.close;

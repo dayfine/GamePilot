@@ -21,8 +21,8 @@ What the save needs:
   08-activate-and-verify).
 - The game cleared (the Hall of Fame entered): the move word groups unlock then.
 - Box 3 slots 1 and 2 empty: the ? Mail writes over slot 1, and the swap partner goes to slot 2.
-- Box 1 still named BOX1, or with the **Stars** wallpaper: the program counts the boxes from it to
-  find Box 3.
+- Box 1 still named BOX1, or renamed and with the **Stars** wallpaper: the program counts the boxes
+  from it to find Box 3. No other renamed box may have Stars.
 - Magikarp seen, for the word MAGIKARP. The program buys one ($500) unless the Pokédex already
   has it seen.
 - A party member whose mail index is 0xFF (it has not held Mail since it joined), to receive the

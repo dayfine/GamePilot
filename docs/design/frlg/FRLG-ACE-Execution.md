@@ -193,8 +193,8 @@ The pair, run for one item at a time
 3. Rename all 14 boxes to the code's names, skipping a box whose current name already reads right;
    a name the reader cannot read is retyped. Each typed name is read back. On a second item only
    Boxes 5-8 differ, so only they are typed.
-4. Read the code back without typing: all 14 names, then the checks of step 2 again, 0x0351 last,
-   since the hand on it can leave a Bad EGG in Box 13.
+4. Read the code back without typing: all 14 names, then the checks of step 2 again, 0x0351
+   before Boxes 13 and 14, since the hand on it can leave a Bad EGG in Box 13.
 5. Save, only when all of that read right. This save, "the code save", is what a failed trigger
    goes back to.
 
