@@ -592,6 +592,11 @@
   frlg_overworld_fixtures))
 
 (test
+ (name test_relearn_move)
+ (modules test_relearn_move)
+ (libraries ounit2 matchers gamepilot.pokemon_engine gamepilot.frlg_actions))
+
+(test
  (name test_talk_check)
  (modules test_talk_check)
  (libraries
