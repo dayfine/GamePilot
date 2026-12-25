@@ -161,7 +161,7 @@ and send_logged r actual =
   | Some i ->
       let n, expected = r.log.(i) in
       check r n ~expected:expected.msg ~actual;
-      r.probes <- Request_match.after r.probes actual;
+      r.probes <- Request_match.after r.probes ~expected:expected.msg ~actual;
       r.next_in <- i + 1
 
 (* The program waits for daemon output, but the recorded client sent the

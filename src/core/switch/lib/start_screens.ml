@@ -1,9 +1,17 @@
 module H = Home_screen
 
-type t = Black | Home_again | User_select_shown | Online_check | System_error
+type t =
+  | Black
+  | Home_again
+  | User_select_shown
+  | Online_check
+  | System_error
+  | Close_question
 
 let probes ~picture =
-  Check_online.probes ~picture @ System_error_dialog.probes ~picture
+  Check_online.probes ~picture
+  @ System_error_dialog.probes ~picture
+  @ Close_game_popup.probes ~picture
 
 let dialog m = Check_online.shown m || System_error_dialog.shown m
 let when_shown shown m = if shown m then Some () else None
@@ -32,6 +40,8 @@ let watch ~black =
       (after holds.watcher_ms (when_shown Check_online.shown), Online_check);
       ( after holds.watcher_ms (when_shown System_error_dialog.shown),
         System_error );
+      ( after holds.watcher_ms (when_shown Close_game_popup.shown),
+        Close_question );
     ]
   in
   fun m ->

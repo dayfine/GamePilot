@@ -23,8 +23,9 @@ val differing_field :
     same method: a subscribe may add allowed new probes, an unsubscribe may name
     the ones added so far. *)
 
-val after : probes -> Wire.message -> probes
-(** [probes] once a matched message is sent: a subscribe's new ids added. *)
+val after : probes -> expected:Wire.message -> actual:Wire.message -> probes
+(** [probes] once [actual] is sent for the log's [expected]: a subscribe's new
+    ids added. *)
 
 val unused : probes -> string list
 (** The allowed new probe ids the program never subscribed. *)

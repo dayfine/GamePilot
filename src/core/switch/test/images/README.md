@@ -23,6 +23,12 @@ it in home-system-error-2137-8028, and home-firered-playing) keep
 captures were redacted before those probes: Check_online's boxes there read
 mostly the mid-grey fill, which its theme test rejects (sum 384), and
 System_error_dialog's background reads it too (384 against 125).
+Console A's 2026-12-25 captures (home-close-other-game-question, HOME asking
+to close Violet after A on LeafGreen's tile, software-options-page, and the
+640x360 run frames eshop-loading, eshop-product-page and eshop-close-question)
+have only the strips beside the GBA picture filled with their own colour, and
+the profile's icon on the question's art and on the open game's badge made a
+checkerboard.
 In delete-save/, user-select-native (with the same pattern),
 za-page-delete-save-data-for-user (the profile's name and icon) and
 game-list-za-first (the library) are redacted to the delete-save spec's boxes

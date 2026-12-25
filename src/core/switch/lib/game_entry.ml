@@ -271,6 +271,7 @@ let start_step ~log ~user_slot ~retries = function
       press_a ();
       P.wait start_cfg.server_error_close_ms;
       Again ()
+  | Some W.Close_question -> Done (Error After_launch_press.close_question)
   | None -> (
       log "No recognizable state after 30 seconds.";
       match go_home ~log with Ok () -> Again () | Error e -> Done (Error e))
