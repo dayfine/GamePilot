@@ -121,6 +121,13 @@ let console_id_for ?consoles ~route ~plan_dir ~from_id ~to_id
 let console_id ?consoles ~plan_dir ~from_id ~to_id backend =
   console_id_for ?consoles ~route:None ~plan_dir ~from_id ~to_id backend
 
+(* An Unown letter a chamber of the range does not have, before any button. *)
+let check_letter ?(route = None)
+    ?(log = fun line -> print_endline ("[Checkpoints] " ^ line)) ~options
+    ~plan_dir ~from_id ~to_id () =
+  Frlg_actions.Unown_hunt.check_plans ~log ~options (fun () ->
+      range_plans ~route ~plan_dir ~from_id ~to_id)
+
 let live_setup program (f : Pokemon_flags.flags) ~info ~world ~backend ~target
     ~viewport ~console_id ~mode ~policy checkpoints : Live_checkpoint.setup =
   let series : Series_daemons.series =
@@ -220,6 +227,9 @@ let run_series program plan_dir (f : Pokemon_flags.flags) =
   let* () = check_from_event f mode ~checkpoints:1 in
   let* backend = daemon_backend f mode in
   let route = Plan_dir.route_of_pairs ~plan_dir f.options in
+  let* () =
+    check_letter ~route ~options:program.options ~plan_dir ~from_id ~to_id ()
+  in
   let* console_id = console_id_for ~route ~plan_dir ~from_id ~to_id backend in
   let* viewport = program.viewport in
   on_console program plan_dir backend
@@ -228,6 +238,11 @@ let run_series program plan_dir (f : Pokemon_flags.flags) =
 
 let preflight program plan_dir f =
   let* from_id = required "--from" f.from_id in
+  let* () =
+    check_letter ~options:program.options ~plan_dir ~from_id
+      ~to_id:(Option.value f.to_id ~default:from_id)
+      ()
+  in
   let* backend = daemon_backend f Checkpoint_trials.Testing in
   let* viewport = program.viewport in
   (* No configured console: nothing kept, every member read. *)

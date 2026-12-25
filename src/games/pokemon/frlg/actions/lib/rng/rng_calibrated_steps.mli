@@ -115,6 +115,11 @@ type rng_target = {
 }
 (** Common target projection shared by wild and static RNG auto-calibration. *)
 
+val miss_target :
+  seeds:string -> seed_shift:int -> rng_target -> Rng_miss_calibration.target
+(** The attempt's target in its seed table, for a search of the states near it.
+*)
+
 type spec = {
   prefix : string;  (** Log prefix, e.g. ["Wild RNG"] or ["Static RNG"]. *)
   is_switch : bool;
@@ -180,12 +185,12 @@ type run_catch =
 
 type read_summary =
   log:(string -> unit) ->
+  target:rng_target ->
   species:string ->
   slot:int ->
   read_miss:bool ->
   [ `Shiny of string | `Not_shiny of Rng_miss_calibration.summary_miss option ]
-(** How a catch's summary is read: {!Summary_shiny_check.check_caught}, or a
-    test's. *)
+(** How a catch's summary is read, [target] being the attempt's. *)
 
 val make :
   log:(string -> unit) ->

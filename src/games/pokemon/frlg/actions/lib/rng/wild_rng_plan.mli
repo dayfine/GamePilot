@@ -39,7 +39,9 @@ type t = {
   version : string;
       (** Game version (["firered"] or ["leafgreen"], default ["firered"]) that
           selects which encounter-slots table {!slots} loads. *)
-  species : string;  (** The species to catch shiny: ["ekans"]. *)
+  species : string;
+      (** The species to search for: ["ekans"], or one letter's Unown,
+          ["unown-c"] ({!Unown_hunt.aimed}). *)
   location : string;  (** The encounter table's key: ["route_10"]. *)
   tid : int;
       (** The trainer ID: the public number on the trainer card, 0..65535. *)

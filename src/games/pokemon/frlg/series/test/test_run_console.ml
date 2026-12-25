@@ -57,6 +57,17 @@ let run_console (program, from_id, to_id) args =
   Run_command.console_id ~consoles ~plan_dir:(plan_dir program) ~from_id ~to_id
     backend
 
+(* The options read before any button, on the Unown hunt's own plan. *)
+let check_letter ?log ?(id = "100-unown") options =
+  let options =
+    List.fold_left
+      (fun o (k, v) -> Run_options.set o k v)
+      Run_options.none options
+  in
+  Run_command.check_letter ?log ~options
+    ~plan_dir:(plan_dir "dex_collection")
+    ~from_id:id ~to_id:id ()
+
 let console_is id = is_ok_and_holds (is_some_and (equal_to ~printer:Fun.id id))
 let board name = [ "--backend"; "switch"; "--serial"; name; "--capture"; "1" ]
 
@@ -83,6 +94,40 @@ let () =
              assert_that
                (run_console plain_range (board "/dev/cu.board-z"))
                (is_ok_and_holds is_none) );
+           ( "a letter of the Unown's chamber runs, another is refused"
+           >:: fun _ ->
+             assert_that (check_letter []) (is_ok_and_holds (equal_to ()));
+             assert_that
+               (check_letter [ ("letter", "?") ])
+               (is_ok_and_holds (equal_to ()));
+             assert_that
+               (check_letter [ ("letter", "c") ])
+               (is_error_and_holds
+                  (equal_to ~printer:Fun.id
+                     "--options letter=c: tanoby_ruins_monean_chamber has no \
+                      Unown C, only A, ?")) );
+           ( "a letter with no Unown hunt in the range is logged" >:: fun _ ->
+             let logs = ref [] in
+             assert_that
+               (check_letter
+                  ~log:(fun line -> logs := line :: !logs)
+                  ~id:"02-voltorb"
+                  [ ("letter", "c") ])
+               (is_ok_and_holds (equal_to ()));
+             assert_that !logs
+               (elements_are
+                  [
+                    equal_to ~printer:Fun.id
+                      "--options letter=c: no Unown hunt in this range, so it \
+                       does nothing.";
+                  ]) );
+           ( "a letter needs the RNG hunt" >:: fun _ ->
+             assert_that
+               (check_letter [ ("letter", "a"); ("shiny", "false") ])
+               (is_error_and_holds
+                  (equal_to ~printer:Fun.id
+                     "--options letter needs the RNG hunt: drop shiny=false"))
+           );
            ( "mGBA has no Switch calibration" >:: fun _ ->
              assert_that (run_console rng_range []) (is_ok_and_holds is_none) );
          ])

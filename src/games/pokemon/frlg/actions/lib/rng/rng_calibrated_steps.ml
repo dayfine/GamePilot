@@ -102,6 +102,16 @@ type rng_target = {
   adapt_policy : policy -> policy;
 }
 
+let miss_target ~seeds ~seed_shift (target : rng_target) :
+    Rng_miss_calibration.target =
+  {
+    seeds;
+    seed_shift;
+    seed = target.seed;
+    delay_ms = target.table_delay_ms;
+    advance = target.advance;
+  }
+
 type spec = {
   prefix : string;
   is_switch : bool;
@@ -202,6 +212,7 @@ let keep_aim_moving ~log st (tgt : rng_target) est =
 
 type read_summary =
   log:(string -> unit) ->
+  target:rng_target ->
   species:string ->
   slot:int ->
   read_miss:bool ->
@@ -214,7 +225,7 @@ let calibrated_summary_at ~log st ~(read_summary : read_summary) slot :
     Wild_rng.summary_reading =
   let species = Capture_plan.target_name st.spec.capture.target in
   let read_miss = reads_misses st.spec in
-  match read_summary ~log ~species ~slot ~read_miss with
+  match read_summary ~log ~target:!(st.target) ~species ~slot ~read_miss with
   | `Shiny caught -> Star caught
   | `Not_shiny None -> No_star None
   | `Not_shiny (Some miss) ->
@@ -318,13 +329,15 @@ let initial_csf_offset ?saved spec =
   | None when spec.is_switch -> float_of_int (spec.initial_ingame_offset land 1)
   | None -> 0.0
 
+let read_star : read_summary =
+ fun ~log ~target:_ -> Summary_shiny_check.check_caught ~on_star:ignore ~log
+
 let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
     ?(calibrator = RC.empty) ?shiny_ball_row ?(excluded = [])
     ?(on_exclude = ignore) ?(run_catch = catch_in_battle)
     ?(read_foe = Capture_steps.read_foe_species)
     ?(finish_catch = Capture_steps.finish_catch ~log)
-    ?(read_summary = Summary_shiny_check.check_caught) (spec : spec) :
-    Wild_rng.game_steps =
+    ?(read_summary = read_star) (spec : spec) : Wild_rng.game_steps =
   let attempt = ref 0 and total = max 1 spec.total_attempts in
   let st =
     {

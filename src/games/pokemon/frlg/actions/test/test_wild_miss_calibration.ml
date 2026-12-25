@@ -211,7 +211,7 @@ let hunt ?(intro = Frlg_readers.Shiny_encounter_reader.Not_shiny) ~keep_plain
       ~run_catch:(fun ~log:_ _ _ -> caught)
       ~read_foe:(fun () -> None)
       ~finish_catch:(Fun.const true)
-      ~read_summary:(fun ~log:_ ~species:_ ~slot:_ ~read_miss:_ ->
+      ~read_summary:(fun ~log:_ ~target:_ ~species:_ ~slot:_ ~read_miss:_ ->
         List.nth summaries (!resets - 1))
       {
         spec with
