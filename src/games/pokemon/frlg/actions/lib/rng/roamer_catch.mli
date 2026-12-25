@@ -16,18 +16,17 @@ type found =
 type game_steps = {
   read_lead : unit -> (Room_policy.member, Pokemon_engine.Failure.cause) result;
       (** From the overworld: slot 1's species and moves on its summary. *)
-  ball_row : string -> (int option, Pokemon_engine.Failure.cause) result;
-      (** From the overworld and back: the ball's row in the Poké Balls pocket
-          ([None]: not held). *)
+  ball_held : string -> (bool, Pokemon_engine.Failure.cause) result;
+      (** From the overworld and back: whether the Poké Balls pocket holds the
+          ball. *)
   find_roamer : from_fly_spot:bool -> found;
       (** Fly to Celadon City (not [from_fly_spot]: already there) and turn in
           Route 7's grass, no Repel, until a battle not of Route 7's species. *)
   catch :
-    ball_row:int ->
     decide:(Pokemon_catch.Catch_state.t -> Pokemon_catch.Catch_state.command) ->
     Pokemon_catch.Catch_state.policy ->
     Pokemon_catch.Catch_runner.outcome;
-      (** The catch loop in the battle, balls thrown from [ball_row], each
+      (** The catch loop in the battle, the policy's ball thrown by name, each
           command chosen by [decide] ({!Roamer_catch_plan.decide}). *)
   foe_fled : unit -> bool;
       (** The last catch's battle showed the roamer flee ({!Foe_flight}). *)

@@ -25,7 +25,7 @@ type plan = {
   capture : Capture_plan.t;
   catch_mode : W.catch_mode;
   visual_shiny_check : bool;
-  cal_ball_row : int;
+  cal_ball_row : int option;
   catch_misses : bool;
   park_on_shiny : bool;
   shiny_ball_row : int option;
@@ -66,7 +66,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* chipper = Catch_slots.chipper ~where args in
   let* trigger = Static_encounter_presses.read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
-  let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
+  let* cal_ball_row = Capture_plan.cal_ball_row ~where ~options args in
   let* catch_misses = J.bool_or ~where ~default:true "catch_misses" args in
   let* shiny_ball_row =
     Static_targets.read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args
@@ -113,6 +113,10 @@ let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
   Action_args.decode ~action:"static_rng"
     (read ~options ~fallback ~default_frame_model)
     args
+
+let named_ball p =
+  if p.park_on_shiny || p.shiny_ball_row <> None then None
+  else Some p.capture.ball
 
 let press_sequence = Static_encounter_presses.press_sequence
 

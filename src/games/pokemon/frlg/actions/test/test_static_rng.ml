@@ -448,7 +448,8 @@ let test_cal_ball_row_and_exclude_targets () =
             {|{"species": "zapdos", "frame_model": "switch",
                "catch_mode": "spore_ball", "cal_ball_row": 1}|}))
   in
-  check_eq ~show:string_of_int "cal_ball_row" 1 p.cal_ball_row;
+  let row = Option.fold ~none:"the plan's ball" ~some:string_of_int in
+  check_eq ~show:row "cal_ball_row" (Some 1) p.cal_ball_row;
   check_eq ~show:string_of_bool "switch policy defaults visual_shiny_check" true
     p.visual_shiny_check;
   check_eq ~show:Fun.id "switch default seeds" "rng_seeds_switch_fr_eng.json"

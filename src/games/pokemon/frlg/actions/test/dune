@@ -81,6 +81,8 @@
   test_ace_code
   test_ace_name_jump
   test_ace_item
+  test_battle_ball
+  test_hunt_ball
   test_battle_catch_steps
   test_battle_medicine
   test_setup_battle_guard
@@ -156,6 +158,9 @@
   test_ace_code
   test_ace_name_jump
   test_ace_item
+  fake_ball_pocket
+  test_battle_ball
+  test_hunt_ball
   test_battle_catch_steps
   test_battle_medicine
   test_setup_battle_guard

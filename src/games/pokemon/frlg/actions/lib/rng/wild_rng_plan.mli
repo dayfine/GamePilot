@@ -84,10 +84,10 @@ type t = {
           wild battle intro to skip catch turns and balls on visual misses.
           Defaults to [true] when [frame_model = "switch"], whatever the
           [catch_mode], [false] otherwise. *)
-  cal_ball_row : int;
+  cal_ball_row : int option;
       (** 0-based row in the Poké Balls pocket thrown during fast non-shiny
-          calibration catches (default [0]; e.g. [1] for Master Ball on row 1).
-      *)
+          calibration catches (e.g. [1] for a Master Ball on row 1); [None], the
+          default: the plan's ["ball"], found by name. *)
   keep_plain : bool;
       (** ["keep_plain"] (default [false]): a catch without the star that reads
           as [species] ends the action too, kept to breed from
@@ -148,9 +148,6 @@ val max_id : int
 val seed_mask : int
 (** Bitmask for wrapping 16-bit seeds and seed shifts ([0xffff]). *)
 
-val max_cal_ball_row : int
-(** The last Poké Balls pocket row a calibration catch may throw from ([20]). *)
-
 val max_attempts : int
 (** Maximum allowed number of RNG reset attempts ([99]). *)
 
@@ -187,14 +184,6 @@ val resolved_attempts :
 (** Resolves the reset attempt count from [--options attempts=N], then
     ["attempts"] in [args], defaulting to the [kind]'s tries ({!Hunt_defaults};
     [1..max_attempts]). *)
-
-val resolved_cal_ball_row :
-  where:string ->
-  options:Run_options.t ->
-  Json_field.obj ->
-  (int, string) result
-(** Resolves the calibration ball pocket row from [--options cal_ball_row=N],
-    then ["cal_ball_row"] in [args], defaulting to [0] ([0..20]). *)
 
 val advances : where:string -> Json_field.obj -> (int * int, string) result
 (** Reads optional ["advances"] as [[min, max]] with [0 <= min <= max],
@@ -245,6 +234,10 @@ val load_trainer_ids :
 (** {!Trainer_ids.load}: the environment's ids, else [trainer_ids.json]'s (the
     console's entry for [game] first); [None] where unset, [Error] when
     malformed. *)
+
+val named_ball : t -> string option
+(** The ball the bag must hold before the hunt: the plan's; [None] in the Safari
+    Zone, whose gate gives the balls. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> t -> t
 (** Applies a persisted per-console Switch calibration entry to [t], combining
