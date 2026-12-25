@@ -42,12 +42,6 @@ let catcher_moves (plan : Roamer_catch_plan.t) (m : Room_policy.member) =
       | Ok moves -> Ok moves
       | Error why -> fail ~repeats:true "catcher_moves" "%s" why)
 
-let ball_held steps (plan : Roamer_catch_plan.t) =
-  let ball = plan.capture.ball in
-  let* held = steps.ball_held ball in
-  if held then Ok ()
-  else fail ~repeats:true "no_ball" "no %s in the Poké Balls pocket" ball
-
 let found steps = function
   | Shiny_intro -> Ok ()
   | Unread_intro ->
@@ -170,7 +164,7 @@ let rec catch steps (plan : Roamer_catch_plan.t) ~party ~fled moves =
   | outcome -> lost_catch outcome
 
 let catching steps (plan : Roamer_catch_plan.t) ~party moves =
-  let* () = ball_held steps plan in
+  let* () = Ball_in_bag.require ~held:steps.ball_held plan.capture.ball in
   let* () = found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot) in
   catch steps plan ~party ~fled:0 moves
 

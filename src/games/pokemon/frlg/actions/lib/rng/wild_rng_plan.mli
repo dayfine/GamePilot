@@ -235,6 +235,10 @@ val load_trainer_ids :
     console's entry for [game] first); [None] where unset, [Error] when
     malformed. *)
 
+val named_ball : t -> string option
+(** The ball the bag must hold before the hunt: the plan's; [None] in the Safari
+    Zone, whose gate gives the balls. *)
+
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> t -> t
 (** Applies a persisted per-console Switch calibration entry to [t], combining
     [boot_offset_ms], [seed_shift] (wrapping 16-bit), and the entry's in-game

@@ -630,10 +630,11 @@ let policy_decisions =
            (Paused { reason = "max turns reached"; summary = caught_summary })
          ~shiny:true ~party:5)
       "find, intro shiny, catch_battle => wild_rng_shiny_lost (balls=none)";
-    case "a shiny's catch out of balls: it was lost"
+    case "a shiny's catch out of balls: it stays on the screen"
       (decide_policy ~intro_verdict:Shiny
          ~catch_outcome:(No_balls caught_summary) ~shiny:true ~party:5)
-      "find, intro shiny, catch_battle => wild_rng_shiny_lost (balls=none)";
+      "find, intro shiny, catch_battle, hand_over: the bag has no ball for it \
+       => needs_takeover (balls=none)";
     case "an unknown intro's failed catch: it was lost"
       (decide_policy ~intro_verdict:Unknown
          ~catch_outcome:

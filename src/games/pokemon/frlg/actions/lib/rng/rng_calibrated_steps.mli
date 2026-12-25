@@ -42,6 +42,13 @@ val keep_if_shiny :
 type policy = Pokemon_catch.Catch_state.policy
 (** A catch policy. *)
 
+type run_catch =
+  log:(string -> unit) ->
+  Battle_catch_steps.config ->
+  policy ->
+  Pokemon_catch.Catch_runner.outcome
+(** How a catch is played: the live battle's, or a test's. *)
+
 val make_policy_catch :
   log:(string -> unit) ->
   reset_mode:Rng_reset.mode ->
@@ -50,6 +57,7 @@ val make_policy_catch :
   visual_shiny_check:bool ->
   on_miss:(party:int -> Wild_rng.miss_catch option) ->
   ?leave_shiny:(unit -> string option) ->
+  ?run_catch:run_catch ->
   config:Battle_catch_steps.config ->
   adapt:(unit -> policy -> policy) ->
   policy:policy ->
@@ -57,7 +65,7 @@ val make_policy_catch :
   Wild_rng.policy_catch_steps
 (** {!Wild_rng.policy_catch_steps} from a battle starter, an optional shiny
     detector ({!keep_if_shiny}) and the policy as [adapt ()] makes it at each
-    battle; a shiny stuck in the dialogs is handed over
+    battle; a shiny stuck in the dialogs or left with no ball is handed over
     ({!Rng_reset.hand_over}). *)
 
 val ball_row_catch :
@@ -75,6 +83,7 @@ val policy_catch_for :
   find_encounter:(unit -> bool) ->
   ?on_miss:(party:int -> Wild_rng.miss_catch option) ->
   ?leave_shiny:(unit -> string option) ->
+  ?run_catch:run_catch ->
   ?adapt:(unit -> policy -> policy) ->
   ?shiny_ball_row:int ->
   catch_mode:Wild_rng_plan.catch_mode ->
@@ -82,9 +91,10 @@ val policy_catch_for :
   Capture_plan.t ->
   Wild_rng.policy_catch_steps option
 (** Selects {!Wild_rng.policy_catch_steps} or [None] (legacy throw-only) from
-    [catch_mode] and [visual_shiny_check]; [adapt] as {!make_policy_catch}. With
-    [shiny_ball_row], the catch of an intro that may be shiny throws from that
-    row ({!ball_row_catch}). *)
+    [catch_mode] and [visual_shiny_check]; [adapt] as {!make_policy_catch}. The
+    catch of an intro that may be shiny throws the plan's ball, else the next
+    best ({!Battle_ball.named_or_next_best}); with [shiny_ball_row], that row's
+    ({!ball_row_catch}). *)
 
 val check_summary :
   log:(string -> unit) ->
@@ -178,13 +188,6 @@ type spec = {
       *)
 }
 (** Encounter-specific hooks supplied to {!make}. *)
-
-type run_catch =
-  log:(string -> unit) ->
-  Battle_catch_steps.config ->
-  policy ->
-  Pokemon_catch.Catch_runner.outcome
-(** How a calibration catch is played: the live battle's, or a test's. *)
 
 type read_summary =
   log:(string -> unit) ->

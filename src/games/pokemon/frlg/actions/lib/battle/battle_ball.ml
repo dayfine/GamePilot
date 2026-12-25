@@ -19,6 +19,7 @@ type game_steps = {
 }
 
 let master_ball = "master-ball"
+let named_or_next_best = Named_or [ "ultra-ball"; "great-ball"; "poke-ball" ]
 let named_master slug = slug = master_ball
 let reads slug shown = Option.is_some (Bag_items.display_name [ shown ] slug)
 let cancel_row = "CANCEL"

@@ -136,11 +136,13 @@ let check_intro ~label game_steps ~attempt ~total ~party
 let lost_reason = function
   | CR.Paused { reason; _ } -> Some ("the catch paused: " ^ reason)
   | CR.Failed { reason; _ } -> Some ("the catch failed: " ^ reason)
-  | CR.No_balls _ -> Some "out of the plan's balls"
+  | CR.No_balls _ -> Some "the bag has no ball for it"
   | CR.Foe_ended _ -> Some "the battle ended without a catch"
   | CR.Foe_fainted _ -> Some "the battle ended with no nickname question"
   | CR.Got_away _ -> Some "we ran from the battle"
   | CR.Caught _ -> None
+
+let out_of_balls = function CR.No_balls _ -> true | _ -> false
 
 let hand_over (pc : policy_catch_steps) reason =
   pc.hand_over reason;
@@ -176,9 +178,11 @@ let policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro = function
       { end_ = Capture_ended (Failed reason); capture = None }
 
 (* A possible shiny the catch could not finish is tried again: the next
-   attempt resets and times the same target. *)
+   attempt resets and times the same target. With no ball left, the next would
+   end the same: it stays on the screen, for a person. *)
 let after_catch game_steps pc plan ~attempt ~total ~party intro outcome =
   match (intro, lost_reason outcome) with
+  | Maybe_shiny _, Some reason when out_of_balls outcome -> hand_over pc reason
   | Maybe_shiny _, Some reason ->
       game_steps.log
         ("The shiny was lost (" ^ reason ^ "): the next attempt resets for it.");

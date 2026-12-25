@@ -8,16 +8,6 @@ let read_lead ~log () =
        ~read_moves:(fun _ -> true)
        ~slot:1)
 
-(* The bag closed back to the overworld as {!Bag_items.count} closes it. *)
-let ball_held ~log ball =
-  Menu_step.result (fun () ->
-      Bag_items.open_pocket_top Frlg_readers.Bag_screen.Poke_balls;
-      let held = Option.is_some (Bag_items.list_row ball) in
-      M.close "the bag" Frlg_readers.Bag_screen.bag_open;
-      M.await_fade_in ~code:"not_closed" "the overworld after the bag";
-      M.settle_closed ~label:"ball held" ~log;
-      held)
-
 (* The roamer's route off its AREA page; an unread page searches anyway. *)
 let roamer_route ~log ~species () =
   match Roamer_area.route ~log species with
@@ -80,7 +70,7 @@ let make ~log ~reset_mode ~fly_slot ~species : Roamer_catch.game_steps =
   let fled = ref false and fled_asleep = ref None and out = ref false in
   {
     read_lead = read_lead ~log;
-    ball_held = ball_held ~log;
+    ball_held = Ball_in_bag.held ~log;
     find_roamer = find_roamer ~log ~fly_slot ~species;
     catch = catch ~log ~species ~fled ~fled_asleep ~out;
     foe_fled = (fun () -> !fled);

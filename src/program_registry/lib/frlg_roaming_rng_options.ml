@@ -3,7 +3,7 @@
 let max_cal_ball_row = 20
 
 (* Per-save choices: the lead whose Repel keeps Route 7 off but lets the roamer meet it, and
-   the Master Ball's row for every catch, the shiny's included. *)
+   the row of the ball a miss is caught with (the shiny gets no ball). *)
 let save_options : Run_options.declared list =
   [
     {

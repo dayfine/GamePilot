@@ -152,8 +152,11 @@ catch it, check the Summary star, and save manually.
 
 - **Shiny caught and saved:** Succeeds once the catch is confirmed shiny on Summary; the runner
   then saves it.
-- **A lost shiny:** When the catch of a shiny does not get it (paused, out of balls,
-  party wiped, battle over), the next attempt resets and times the same shiny again.
+- **A lost shiny:** When the catch of a shiny does not get it (paused, party wiped,
+  battle over), the next attempt resets and times the same shiny again.
+- **No ball:** The run does not start without the ball the plan names (`no_ball`). If that ball
+  runs out during a shiny's battle, an Ultra, Great or Poké Ball is thrown instead; with none
+  left, the game is suspended on HOME with the shiny on the screen and nothing is reset.
 - **Attempts exhausted or catch paused:** Fails before saving (`static_rng_not_shiny_intro`,
   `static_rng_not_shiny`, `static_rng_shiny_lost` or `static_rng_catch_paused`), leaving your
   original save intact.

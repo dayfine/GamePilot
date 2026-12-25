@@ -236,6 +236,11 @@ let read ~options ~fallback ~default_frame_model ~where args =
     keep_plain;
   }
 
+let named_ball t =
+  match t.encounter_method with
+  | Safari _ -> None
+  | Grass | Surf | Good_rod | Super_rod -> Some t.capture.ball
+
 let apply_timing_delta ~boot_delta_ms ~ingame_delta t =
   let boot_offset_ms = t.boot_offset_ms + boot_delta_ms
   and ingame_offset = t.ingame_offset + ingame_delta in

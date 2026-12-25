@@ -1,8 +1,6 @@
-(** One ball thrown in a wild battle, chosen by the name its row reads. The
-    bag's rows move as stacks run out or are sorted, so a ball thrown by row
-    alone may be another one: a shiny Staryu went into the Great Ball on the top
-    row of a plan that named the Luxury Ball. GamePilot's own module (the fork
-    throws by row). *)
+(** One ball thrown in a wild battle, chosen by the name its row reads: rows
+    move as stacks run out or are sorted, so a row may hold another ball.
+    GamePilot's own module (the fork throws by row). *)
 
 (** Which ball a throw takes. *)
 type choice =
@@ -35,6 +33,10 @@ type game_steps = {
 
 val console_game_steps : game_steps
 (** On the console's bag, for a caller inside {!Menu_input.run}. *)
+
+val named_or_next_best : choice
+(** A possible shiny's: the ball the throw names, else an Ultra, Great or Poké
+    Ball, in that order. *)
 
 val named_master : string -> bool
 (** Whether a plan's ball slug is the Master Ball. *)

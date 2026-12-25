@@ -91,12 +91,12 @@ type end_ =
   | Capture_ended of Capture.end_  (** Anything other than [All_caught]. *)
   | Party_full  (** No slot for the catch, found before the first press. *)
   | Shiny_needs_takeover of string
-      (** Caught, but the dialogs after the catch did not end: handed to a
-          person ([hand_over]), never reset. *)
+      (** Caught, but the dialogs after the catch did not end, or the bag has no
+          ball for it: handed to a person ([hand_over]), never reset. *)
   | Shiny_lost of string
       (** The intro did not read as a miss, and the catch did not get it
-          (paused, failed, out of balls or the battle over): the next attempt
-          resets and times the same target; the end of the last one. *)
+          (paused, failed or the battle over): the next attempt resets and times
+          the same target; the end of the last one. *)
 
 type result = {
   end_ : end_;  (** Terminal outcome of the action. *)

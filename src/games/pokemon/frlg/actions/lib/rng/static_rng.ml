@@ -114,6 +114,10 @@ let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
     (read ~options ~fallback ~default_frame_model)
     args
 
+let named_ball p =
+  if p.park_on_shiny || p.shiny_ball_row <> None then None
+  else Some p.capture.ball
+
 let press_sequence = Static_encounter_presses.press_sequence
 
 let apply_calibration (entry : R.Switch_rng_calibration.entry) p =

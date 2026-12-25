@@ -90,6 +90,10 @@ val decode :
     option's key), the species is that option's value or ["species"], and its
     trigger comes from {!Static_targets} in place of ["trigger"]. *)
 
+val named_ball : plan -> string option
+(** The ball the bag must hold before the hunt: the plan's; [None] when the
+    shiny is parked, or thrown at from [shiny_ball_row]. *)
+
 val press_sequence : trigger -> Frlg_rng.Switch_rng_calibration.press_sequence
 (** The calibration's press sequence that learns [trigger]'s in-game offset
     ({!Static_encounter_presses.press_sequence}): one per trigger. *)
