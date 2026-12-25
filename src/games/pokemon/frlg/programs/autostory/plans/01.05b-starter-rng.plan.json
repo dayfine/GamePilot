@@ -34,7 +34,6 @@
     "events": [
       {
         "id": "starter_rng",
-        "time_limit_s": 3600,
         "kind": "game_action",
         "action": "gift_rng",
         "args": {

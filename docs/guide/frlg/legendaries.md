@@ -176,7 +176,7 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
 | 52-deoxys | In front of the final red triangle on Birth Island: hard reset timed for a shiny Deoxys (Lv 30), caught, summary star checked, saved |
 | 53-leave-birth-island | From Deoxys's spot on Birth Island: back to the harbor, the Seagallop to Vermilion, Deoxys stored, healed, outside the Center |
 
-<!-- plans: 4c4df919da2a -->
+<!-- plans: 019f1af81167 -->
 <!-- /generated -->
 
 ## When it stops

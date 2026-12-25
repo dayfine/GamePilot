@@ -38,7 +38,6 @@
         "then": [
           {
             "id": "snorlax_rng_venusaur",
-            "time_limit_s": 7200,
             "kind": "game_action",
             "action": "static_rng",
             "args": {
@@ -63,7 +62,6 @@
           },
           {
             "id": "snorlax_rng",
-            "time_limit_s": 7200,
             "kind": "game_action",
             "action": "static_rng",
             "args": {

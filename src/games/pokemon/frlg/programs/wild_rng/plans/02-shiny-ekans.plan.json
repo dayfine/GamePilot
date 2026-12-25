@@ -8,7 +8,6 @@
     "events": [
       {
         "id": "shiny_ekans",
-        "time_limit_s": 3600,
         "kind": "game_action",
         "action": "wild_rng",
         "args": {
@@ -19,8 +18,7 @@
           "frame_model": "mgba",
           "advances": [900, 4000],
           "ball": "poke-ball",
-          "balls": 8,
-          "attempts": 1
+          "balls": 8
         },
         "why": "The soonest shiny Ekans of the table for the run's TID and SID (passed via --options, GAMEPILOT_FRLG_TID/SID, or trainer_ids.json). seed_shift 8: what 01's end save adds to the Sevii table's seeds on mGBA, measured. Oddish, last in the party, knows Sweet Scent."
       }
@@ -29,7 +27,7 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "mGBA only: the Sevii table plus 8 holds the seeds of 01-route10-grass's end save after backend.reset; a save made another number of saves later can shift them. A miss fails the checkpoint (wild_rng_not_shiny), the catch unsaved. shiny_ekans's time_limit_s, 1 h: a wild RNG wait, the same handler whose Switch catches took up to 2550 s (2026-11-30-13-shiny-meowth-testing-3).",
+    "notes": "mGBA only: the Sevii table plus 8 holds the seeds of 01-route10-grass's end save after backend.reset; a save made another number of saves later can shift them. A miss fails the checkpoint (wild_rng_not_shiny), the catch unsaved.",
     "postconditions": {"party_includes": ["ekans"]}
   }
 }

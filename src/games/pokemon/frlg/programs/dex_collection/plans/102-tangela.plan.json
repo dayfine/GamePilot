@@ -54,7 +54,6 @@
       },
       {
         "id": "tangela.catch",
-        "time_limit_s": 5400,
         "kind": "game_action",
         "action": "wild_rng",
         "args": {"method": "grass", "species": "tangela", "location": "route_21"},

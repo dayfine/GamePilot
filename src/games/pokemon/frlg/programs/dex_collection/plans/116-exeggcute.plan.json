@@ -45,7 +45,6 @@
       },
       {
         "id": "exeggcute.catch",
-        "time_limit_s": 7200,
         "kind": "game_action",
         "action": "wild_rng",
         "args": {
