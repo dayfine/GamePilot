@@ -3,7 +3,8 @@
    on each capture with its colors shifted as another capture card might show
    them (fixtures/switch.shifted.probes.jsonl, regen_fixture.sh: brightness
    times 0.9 and 1.1, one channel plus or minus 12, 10% toward mid-grey),
-   named <shift>/<image>: each must read as the capture itself does. *)
+   named <shift>/<image>: each must read as the capture itself does, but for
+   the two eShop pages ([shop_pages]). *)
 
 open Switch
 
@@ -34,9 +35,12 @@ let home_read name () =
   let m : Wire.frame = { seq = 1; t_ms = 0.; probes = probes_of name } in
   Home_screen.to_string (Home_screen.read m)
 
-(* The eShop's page is laid out much as HOME is, and some shifts of it pass for
-   HOME. What keeps presses off it is that no shift shows a cursor on a tile:
-   then nothing is pressed (Console_park). *)
+(* The HOME reader misreads these two: some shifts of the product page pass for
+   HOME, and the closing question for a dimmed one. No shift shows a cursor on
+   a tile, so a resume presses no A on either; on the question it presses B, as
+   on a dimmed HOME (Console_park.resume). Game_entry.start_game does not look
+   at the cursor: it presses A on what reads as HOME, and on the question that
+   is the highlighted Close. *)
 let shop_pages = [ "eshop-product-page.png"; "eshop-close-question.png" ]
 let is_shop_page (name, _) = List.mem (Filename.basename name) shop_pages
 
