@@ -55,6 +55,16 @@ let orthworm_frames =
 let stairs = [ "stairs-below"; "stairs-climbing"; "stairs-top" ]
 let path = [ "overworld-mailbox"; "overworld-path" ]
 
+(* Area Zero with no minimap: a scene's end and Station 3's door. *)
+let area_zero_without_minimap =
+  [
+    "none-station-door-at";
+    "none-station-door-from-lawn";
+    "none-station-door-near";
+    "none-station-wall-from-lawn";
+    "raichu-downhill";
+  ]
+
 let minimap_overlaps =
   let ball = overlap "Overworld" "the minimap's yellow ball" in
   let north = overlap "Radar_north" "the minimap's N" in
@@ -91,6 +101,7 @@ let minimap_overlaps =
          ]);
     ball "alert-mark-shade" (All_but [ "mark-shaded-herd" ]);
     ball "walkable-ground" (Only cave_walls);
+    ball "standout-pokemon" (All_but area_zero_without_minimap);
     north "overworld" (All_but overworld_without_radar);
     north "alert-mark-shade"
       (Only
@@ -102,6 +113,18 @@ let minimap_overlaps =
            "none-cave-pack-side";
          ]);
     north "walkable-ground" (Only cave_walls_with_flag);
+    north "standout-pokemon"
+      (All_but
+         (area_zero_without_minimap
+         @ [
+             "girafarig-by-arven";
+             "none-nemona-far-sun";
+             "none-nemona-near-shoes";
+             "none-penny-far-sun";
+             "none-penny-running-sun";
+             "raichu-and-girafarig-sun";
+             "talonflame-by-nemona";
+           ]));
     arrow "overworld" (Only (orthworm_arrows @ stairs @ path));
     flag "overworld" (All_but non_flag_overworld);
     flag "alert-mark-shade"
@@ -114,7 +137,22 @@ let minimap_overlaps =
            "none-cave-red-hair-near";
          ]);
     flag "walkable-ground" (Only cave_walls_with_flag);
+    flag "standout-pokemon"
+      (Only
+         [
+           "girafarig-by-arven";
+           "none-nemona-far-sun";
+           "none-penny-far-sun";
+           "none-penny-running-sun";
+           "venomoth-and-arven-leaping";
+         ]);
     objective "overworld" (Only ("stairs-below" :: orthworm_frames));
+  ]
+
+let alert_overlaps =
+  [
+    overlap "Alert_mark" "a Girafarig's alert mark" "standout-pokemon"
+      (Only [ "girafarig-charging"; "girafarig-shade-alert" ]);
   ]
 
 let menu_overlaps =
@@ -150,6 +188,7 @@ let known_defects =
         ("map_app", 2);
         ("overworld", 4);
         ("remember-moves", 1);
+        ("standout-pokemon", 2);
         ("summary", 3);
       ];
     defect "Battle_party_menu"
@@ -175,7 +214,7 @@ let known_defects =
     defect "Ride_indicator"
       "a flat dark strip with no main menu reads as on foot: grass in deep \
        shade, a black frame"
-      [ ("alert-mark-shade", 2); ("overworld", 1) ];
+      [ ("alert-mark-shade", 2); ("overworld", 1); ("standout-pokemon", 4) ];
     defect "White_triangle"
       "a white shape on a snow slope reads as the triangle"
       [ ("remember-moves", 1) ];
@@ -189,7 +228,13 @@ let known_defects =
     defect "Box_screen"
       "dark flat bars read as the box screen: the map app, a new game's \
        screens, black"
-      [ ("main_menu", 1); ("map_app", 19); ("new-game", 7); ("overworld", 2) ];
+      [
+        ("main_menu", 1);
+        ("map_app", 19);
+        ("new-game", 7);
+        ("overworld", 2);
+        ("standout-pokemon", 1);
+      ];
     defect "Bag_menu"
       "the Options list's and the summary's headers read as the Bag's"
       [ ("options", 33); ("summary", 14) ];
@@ -207,11 +252,20 @@ let one_scene_readers : one_scene list =
          alone)";
       reason = "used in a single scene of the game, a single step of the plan";
     };
+    {
+      reader = "Standout_pokemon";
+      read_in =
+        "nothing yet; its follow-up is the walk over Area Zero's open ground, \
+         alone";
+      reason =
+        "finds whatever is not grass-coloured, so a menu, a map or a town is \
+         full of it";
+    };
   ]
 
 let lists : C.lists =
   {
-    true_overlaps = minimap_overlaps @ menu_overlaps;
+    true_overlaps = minimap_overlaps @ alert_overlaps @ menu_overlaps;
     known_defects;
     one_scene_readers;
   }

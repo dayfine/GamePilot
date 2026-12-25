@@ -1,0 +1,57 @@
+(** What {!Standout_pokemon}'s probe finds, joined into shapes: the coloured
+    pieces that touch, their box, and how much of it is each colour. *)
+
+type box = { left : float; right : float; top : float; bottom : float }
+(** Pixels of the 1920x1080 frame. *)
+
+val width : box -> float
+(** Across. *)
+
+val height : box -> float
+(** Down. *)
+
+val touch : box -> box -> bool
+(** They lie as close as the pieces of one Pokémon. *)
+
+val box_around : Wire.Blob_find.blob -> Wire.Blob_find.blob list -> box
+(** The box of a piece and the others. *)
+
+val pixels : Wire.Blob_find.blob -> float
+(** How many it found. *)
+
+val usable : Wire.Blob_find.blob -> bool
+(** Not a whole backdrop's, the minimap's or the subtitles' rows'. *)
+
+val joined : Wire.Blob_find.blob list -> Wire.Blob_find.blob list list
+(** Those that touch, together. *)
+
+type colours = {
+  warm : float;
+  red : float;
+  pink : float;
+  vivid_blue : float;
+  soft_blue : float;
+  pale : float;
+  violet : float;
+  wall_paint : float;
+}
+(** The share of a shape's pixels that each filter found, in the probe's order.
+    The violet ones are among the soft blue and pale, and the wall paint's among
+    the warm, so they only add a share. *)
+
+type shape = {
+  box : box;
+  colours : colours;
+  solid : float;  (** its pixels over its box's *)
+  best_ring : float;  (** the most ground round any piece *)
+  ringed : float;  (** the ground round every piece, over the box's outline *)
+}
+(** One thing that stands out from the ground. *)
+
+val shapes : Wire.Blob_find.blob list -> shape list
+(** The blobs joined, without the minimap's, the subtitles' rows' and those of a
+    whole backdrop. *)
+
+val light_violets : Wire.Blob_find.blob list -> Wire.Blob_find.blob list list
+(** The light violet pieces alone, those that touch together: {!shapes} has a
+    Venomoth before shaded rock or path as one shape with it. *)

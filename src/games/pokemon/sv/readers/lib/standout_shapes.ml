@@ -1,0 +1,151 @@
+type box = { left : float; right : float; top : float; bottom : float }
+
+let box_of (b : Wire.Blob_find.blob) =
+  { left = b.x; right = b.x +. b.w; top = b.y; bottom = b.y +. b.h }
+
+let join a b =
+  {
+    left = Float.min a.left b.left;
+    right = Float.max a.right b.right;
+    top = Float.min a.top b.top;
+    bottom = Float.max a.bottom b.bottom;
+  }
+
+let width b = b.right -. b.left
+let height b = b.bottom -. b.top
+
+(* A cliff or the sky joins everything before it into one box. *)
+let backdrop_side = 700.
+
+(* The minimap's corner, and the rows of subtitles and prompts. *)
+let minimap = { left = 1560.; right = 1590.; top = 720.; bottom = 755. }
+let subtitle_top = 780.
+
+let usable (b : Wire.Blob_find.blob) =
+  let x = box_of b in
+  let in_minimap =
+    x.left > minimap.left && x.right > minimap.right
+    && x.bottom > minimap.bottom
+  in
+  b.w < backdrop_side && b.h < backdrop_side && b.y < subtitle_top
+  && not in_minimap
+
+(* The pieces of one Pokémon (body, mane, legs) lie this close together. *)
+let piece_gap = 9.
+
+let touch a b =
+  a.left -. piece_gap < b.right
+  && b.left -. piece_gap < a.right
+  && a.top -. piece_gap < b.bottom
+  && b.top -. piece_gap < a.bottom
+
+let joined blobs =
+  let add groups b =
+    let near, apart =
+      List.partition
+        (List.exists (fun other -> touch (box_of b) (box_of other)))
+        groups
+    in
+    (b :: List.concat near) :: apart
+  in
+  List.fold_left add [] blobs
+
+(* The share of a shape's pixels in each colour. *)
+type colours = {
+  warm : float;
+  red : float;
+  pink : float;
+  vivid_blue : float;
+  soft_blue : float;
+  pale : float;
+  violet : float;
+  wall_paint : float;
+}
+
+type shape = {
+  box : box;
+  colours : colours;
+  solid : float;  (** its pixels over its box's *)
+  best_ring : float;  (** the most ground round any piece *)
+  ringed : float;  (** the ground round every piece, over the box's outline *)
+}
+
+let sum f = List.fold_left (fun total b -> total +. f b) 0.
+let pixels (b : Wire.Blob_find.blob) = b.fill *. b.w *. b.h
+let ring (b : Wire.Blob_find.blob) = Option.value ~default:0. b.ground
+
+(* The filter whose pixels the others' already hold. *)
+let violet_filter = 6
+let is_violet (b : Wire.Blob_find.blob) = b.filter = violet_filter
+
+let is_wall_paint (b : Wire.Blob_find.blob) =
+  b.filter = Standout_colours.wall_paint
+
+(* Pieces of the colours that other filters' pixels already hold. *)
+type held = {
+  violets : Wire.Blob_find.blob list;
+  paints : Wire.Blob_find.blob list;
+}
+
+let inside box b =
+  let x = box_of b and half v w = v +. (w /. 2.) in
+  let cx = half x.left (width x) and cy = half x.top (height x) in
+  cx >= box.left && cx <= box.right && cy >= box.top && cy <= box.bottom
+
+let colours_of held blobs =
+  let all = sum pixels blobs in
+  let share i =
+    let of_filter (b : Wire.Blob_find.blob) = b.filter = i in
+    sum pixels (List.filter of_filter blobs) /. Float.max 1. all
+  in
+  {
+    warm = share 0;
+    red = share 1;
+    pink = share 2;
+    vivid_blue = share 3;
+    soft_blue = share 4;
+    pale = share 5;
+    violet = sum pixels held.violets /. Float.max 1. all;
+    wall_paint = sum pixels held.paints /. Float.max 1. all;
+  }
+
+let box_around first rest =
+  List.fold_left (fun a b -> join a (box_of b)) (box_of first) rest
+
+let shape_of held first rest =
+  let blobs = first :: rest in
+  let box = box_around first rest in
+  let outline (b : Wire.Blob_find.blob) = b.w +. b.h in
+  {
+    box;
+    colours =
+      colours_of
+        {
+          violets = List.filter (inside box) held.violets;
+          paints = List.filter (inside box) held.paints;
+        }
+        blobs;
+    solid = sum pixels blobs /. (width box *. height box);
+    best_ring = List.fold_left (fun g b -> Float.max g (ring b)) 0. blobs;
+    ringed =
+      sum (fun b -> outline b *. ring b) blobs /. (width box +. height box);
+  }
+
+(* The filter whose joined pieces are shapes of their own. *)
+let light_violet_filter = Standout_colours.light_violet
+
+let light_violets blobs =
+  List.filter
+    (fun (b : Wire.Blob_find.blob) -> b.filter = light_violet_filter)
+    blobs
+  |> List.filter usable |> joined
+
+let shapes blobs =
+  let whole (b : Wire.Blob_find.blob) = b.filter < light_violet_filter in
+  let violets, others = List.filter whole blobs |> List.partition is_violet in
+  let held = { violets; paints = List.filter is_wall_paint blobs } in
+  let shape = function
+    | [] -> None
+    | first :: rest -> Some (shape_of held first rest)
+  in
+  List.filter usable others |> joined |> List.filter_map shape

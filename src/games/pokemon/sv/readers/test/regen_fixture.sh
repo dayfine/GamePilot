@@ -385,6 +385,11 @@
 # Walkable_ground's probes (write_probe_spec.exe walkable-ground), shifted as
 # the radar's.
 #
+# And fixtures/standout-pokemon.probes.jsonl and its .shifted.probes.jsonl:
+# images/standout-pokemon (console A's Area Zero runs of 2026-12-22 to 25 and
+# hand drives of 2026-12-14: wild Pokémon in shade and sun, and companions,
+# trees, flowers, sparkles and station walls) probed with Standout_pokemon's
+# probe (write_probe_spec.exe standout-pokemon), the same way.
 # And fixtures/alert-mark-shade.probes.jsonl and its .shifted.probes.jsonl:
 # images/alert-mark-shade (console A's and Violet's Area Zero run frames of
 # 2026-12-15 to 2026-12-23, 640x360: a "!" in the shade or against dark rock,
@@ -569,6 +574,19 @@ cp "$here"/images/cave-pokemon/*.jpg "$cp_dir"
   "$cp_dir/shifted" $(ls *.jpg))
 (cd "$cp_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/cave-pokemon.shifted.probes.jsonl"
+
+sp_dir="$work/standout-pokemon"
+mkdir -p "$sp_dir/shifted"
+for dir in "$sp_dir" "$sp_dir/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" standout-pokemon > "$dir/spec.json"
+done
+cp "$here"/images/standout-pokemon/*.jpg "$sp_dir"
+(cd "$sp_dir" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/standout-pokemon.probes.jsonl"
+(cd "$here/images/standout-pokemon" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$sp_dir/shifted" $(ls *.jpg))
+(cd "$sp_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/standout-pokemon.shifted.probes.jsonl"
 
 cs_dir="$work/corridor-surface"
 mkdir -p "$cs_dir/shifted"
