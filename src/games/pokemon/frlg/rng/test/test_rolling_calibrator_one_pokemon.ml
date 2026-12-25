@@ -29,7 +29,7 @@ let float = equal_to ~printer:string_of_float
 let one_frame_ms = 17
 
 (* Console B's misses hunting Unown C in Liptoo Chamber: every advance each
-   one's Pokémon fits, all aimed with [ingame]. The hunt landed 13 late. *)
+   one's Pokémon fits, all aimed with [ingame]. The hunt landed 12 to 14 late. *)
 let first_landing = [ 13; 23; 25; 35 ]
 
 let second_landing =
@@ -57,12 +57,7 @@ let hunt cal misses =
     (cal, None) misses
 
 let ingame_after cal misses = snd (hunt cal misses)
-let is_ingame i = equal_to ~printer:Fun.id (string_of_int i)
-
-let assert_ingame i actual =
-  assert_that
-    (Option.fold ~none:"none" ~some:string_of_int actual)
-    (is_ingame i)
+let assert_ingame i actual = assert_that actual (is_some_and (int i))
 
 let agreement_tests =
   [
@@ -71,6 +66,9 @@ let agreement_tests =
     ( "before they agree it stays" >:: fun _ ->
       let early = List.filteri (fun i _ -> i < 4) liptoo_misses in
       assert_ingame ingame (ingame_after RC.empty early) );
+    ( "two misses are too few to agree" >:: fun _ ->
+      let two = [ [ late; 40 ]; [ late; 70 ] ] in
+      assert_ingame ingame (ingame_after RC.empty two) );
     ( "the same landing again is no agreement" >:: fun _ ->
       let same = List.init 5 (fun _ -> first_landing) in
       assert_ingame ingame (ingame_after RC.empty same) );

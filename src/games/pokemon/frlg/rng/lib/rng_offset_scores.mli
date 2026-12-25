@@ -68,6 +68,6 @@ val best : ?params:params -> t -> cell
 
 val agreed_advances : ?params:params -> t -> int option
 (** The in-game offset the misses agree on whatever their frames: at least three
-    different misses name one within the advance radius, and every offset out of
-    its reach has at least one whole miss less. [None] until then. Misses that
-    name the same advances count once. *)
+    different misses name one within the advance radius, and each they name out
+    of its reach has a whole miss less; a tie goes nearest the origin. [None]
+    until then. Misses that name the same advances count once. *)
