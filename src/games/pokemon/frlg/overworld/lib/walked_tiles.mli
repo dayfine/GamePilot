@@ -65,6 +65,9 @@ val before_hold :
 (** What a count after a hold says. *)
 type verdict =
   | Walked_all  (** The leg's tiles, or no clear count. *)
+  | At_wall
+      (** At the wall, the last hold all bumps: the walk goes on once the bump
+          is over, or its turn would step a tile. *)
   | Hold_rest of int
       (** Short where someone may block a step, on a leg with wild battles (one
           {!measured} could not count), or short of a wall: the tiles walked,

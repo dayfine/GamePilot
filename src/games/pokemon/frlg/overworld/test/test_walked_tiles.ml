@@ -85,6 +85,7 @@ type cause = Pokemon_engine.Failure.cause = {
 
 type verdict = Walked_tiles.verdict =
   | Walked_all
+  | At_wall
   | Hold_rest of int
   | Stopped_short of cause
 [@@deriving show]
@@ -166,7 +167,7 @@ let () =
              assert_that
                (Walked_tiles.verdict ~may_be_blocked:false ~wild:false ~holds:2
                   east_2_to_wall ~short:(Some 0))
-               (equal_to ~printer:show_verdict Walked_all) );
+               (equal_to ~printer:show_verdict At_wall) );
            ( "held again to a wall where someone wanders: held once more"
            >:: fun _ ->
              assert_that
@@ -179,5 +180,5 @@ let () =
                (Walked_tiles.verdict ~may_be_blocked:true ~wild:false
                   ~holds:(Walked_tiles.max_retries + 1)
                   east_2_to_wall ~short:(Some 0))
-               (equal_to ~printer:show_verdict Walked_all) );
+               (equal_to ~printer:show_verdict At_wall) );
          ])
