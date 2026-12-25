@@ -1,6 +1,6 @@
 (** Options and program descriptors for [frlg.roaming_rng] (the roamer target,
-    the Fly user's slot, the low-level lead, the Master Ball's row and the
-    trainer IDs) and for [frlg.roamer_catcher], which trains its catch's
+    the tries, the Fly user's slot, the low-level lead, the Master Ball's row
+    and the trainer IDs) and for [frlg.roamer_catcher], which trains its catch's
     Haunter. *)
 
 val roaming_rng :
@@ -14,10 +14,11 @@ val roaming_rng :
   unit ->
   Descriptor.t) ->
   fly_slot:Run_options.declared ->
+  attempts:Run_options.declared ->
   trainer_ids:Run_options.declared list ->
   Descriptor.t
 (** Constructs the [frlg.roaming_rng] descriptor with the FRLG registry helper,
-    the [fly_slot] option and the [trainer_ids] options. *)
+    the [fly_slot] and [attempts] options and the [trainer_ids] options. *)
 
 val catcher :
   (id:string ->
@@ -45,6 +46,7 @@ val programs :
   unit ->
   Descriptor.t) ->
   fly_slot:Run_options.declared ->
+  attempts:Run_options.declared ->
   trainer_ids:Run_options.declared list ->
   Descriptor.t list
 (** {!roaming_rng} then {!catcher}, in the registry's order. *)

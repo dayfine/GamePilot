@@ -1,7 +1,8 @@
 (* The time limits a loaded plan's RNG hunts get (Frlg_actions.Hunt_time_limit)
    on both load paths: a series' (Plan_dir.load_plan) and `gamepilot run
    PLAN`'s (Plan_command.load_plan). The plans are written here, to a temporary
-   folder, one hunt each. No fakes: nothing here touches a daemon. *)
+   folder, one hunt each, but for the repo's own in [own_plans]. No fakes:
+   nothing here touches a daemon. *)
 
 open OUnit2
 open Matchers
@@ -119,6 +120,27 @@ let both_paths =
   assert_that alone (equal_to ~printer (Ok [ ("hunt", Some 2925) ]));
   assert_that alone (equal_to ~printer series)
 
+(* The hunts of the repo's plans, at the tries they have without options. *)
+let own_plans =
+  let hunt program id event want =
+    program ^ "'s " ^ id >:: fun _ ->
+    let plan_dir =
+      Printf.sprintf "src/games/pokemon/frlg/programs/%s/plans" program
+      |> Repo_io.Repo_files.require |> Result.get_ok
+    in
+    let limit =
+      Plan_dir.load_plan ~plan_dir id
+      |> Result.map (fun p ->
+             List.filter (fun (e, _) -> e = event) (plan_limits p))
+    in
+    assert_that limit (equal_to ~printer (Ok [ (event, Some want) ]))
+  in
+  [
+    hunt "roaming_rng" "01-roaming-rng" "roaming_rng" 18900;
+    hunt "egg_rng" "03-egg-pickup" "egg_pickup" 14500;
+  ]
+
 let () =
   run_test_tt_main
-    ("hunt_time_limits" >::: kinds @ tries @ [ in_branches; both_paths ])
+    ("hunt_time_limits"
+    >::: kinds @ tries @ [ in_branches; both_paths ] @ own_plans)

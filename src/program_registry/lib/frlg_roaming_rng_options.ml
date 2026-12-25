@@ -36,7 +36,7 @@ let roaming_rng
       backends:Descriptor.backend list ->
       ?options:Run_options.declared list ->
       unit ->
-      Descriptor.t) ~fly_slot ~trainer_ids =
+      Descriptor.t) ~fly_slot ~attempts ~trainer_ids =
   program ~id:"frlg.roaming_rng" ~name:"Roaming RNG"
     ~category:Descriptor.Shiny_hunting
     ~description:
@@ -44,8 +44,8 @@ let roaming_rng
     ~dir:"roaming_rng"
     ~backends:[ Descriptor.Mgba; Switch ]
     ~options:
-      (Frlg_actions.Static_targets.roamer_target_declared :: fly_slot
-       :: save_options
+      (Frlg_actions.Static_targets.roamer_target_declared :: attempts
+       :: fly_slot :: save_options
       @ trainer_ids)
     ()
 
@@ -70,5 +70,8 @@ let catcher
     ~backends:[ Descriptor.Mgba; Switch ]
     ~options:[ fly_slot ] ()
 
-let programs program ~fly_slot ~trainer_ids =
-  [ roaming_rng program ~fly_slot ~trainer_ids; catcher program ~fly_slot ]
+let programs program ~fly_slot ~attempts ~trainer_ids =
+  [
+    roaming_rng program ~fly_slot ~attempts ~trainer_ids;
+    catcher program ~fly_slot;
+  ]

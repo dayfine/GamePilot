@@ -4085,7 +4085,7 @@ none
 no repeat
 == egg_rng/plans/03-egg-pickup.plan.json
 frlg 03-egg-pickup from FourIsland (16, 15) north: 3 game_action
-egg_pickup: [egg_rng] game_action {"phase":"pickup","compatibility":"low","egg_species":"squirtle","species_option":"species","pickup_seed":"4AA3","pickup_advances":[2000,20000],"pair":{"held_seed":"2EC0","held_advances":[600,4000],"pickup_seeds":["4AA3","9177","4D22"],"pickup_advances":[2000,6000]},"pickup_ingame_offset":-25,"rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":20} time_limit_s 30000
+egg_pickup: [egg_rng] game_action {"phase":"pickup","compatibility":"low","egg_species":"squirtle","species_option":"species","pickup_seed":"4AA3","pickup_advances":[2000,20000],"pair":{"held_seed":"2EC0","held_advances":[600,4000],"pickup_seeds":["4AA3","9177","4D22"],"pickup_advances":[2000,6000]},"pickup_ingame_offset":-25,"rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":20}
 save_shiny: [save_game] game_action {}
 to_center: [fly] game_action {"town":"FourIsland"} => FourIsland (18, 21) south
 retries 0
@@ -4772,7 +4772,7 @@ position VermilionCity (23, 32)
 no repeat
 == roaming_rng/plans/01-roaming-rng.plan.json
 frlg 01-roaming-rng from (no start): 1 game_action
-roaming_rng: [static_rng] game_action {"species":"raikou","species_option":"target","advances":[3300,8000],"ball":"master-ball","balls":1,"attempts":50,"catch_mode":"throw_only","visual_shiny_check":true,"park_on_shiny":true,"repel":"max-repel"} time_limit_s 14400
+roaming_rng: [static_rng] game_action {"species":"raikou","species_option":"target","advances":[3300,8000],"ball":"master-ball","balls":1,"catch_mode":"throw_only","visual_shiny_check":true,"park_on_shiny":true,"repel":"max-repel"}
 retries 0
 postconditions:
 none
@@ -5203,7 +5203,7 @@ no repeat
 frlg 01-static-rng from (no start): 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true}
+static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true}
 retries 0
 postconditions:
 none

@@ -28,6 +28,17 @@
   gamepilot.repo_io))
 
 (test
+ (name test_rng_attempts_option)
+ (modules test_rng_attempts_option)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.frlg_series
+  gamepilot.pokemon_engine
+  gamepilot.program_registry
+  gamepilot.repo_io))
+
+(test
  (name test_rng_target_options)
  (modules test_rng_target_options)
  (libraries
@@ -37,6 +48,7 @@
   gamepilot.json_field
   gamepilot.frlg_actions
   gamepilot.pokemon_engine
-  gamepilot.program_registry)
+  gamepilot.program_registry
+  gamepilot.repo_io)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))

@@ -207,6 +207,13 @@ let trainer_id_options : Run_options.declared list =
       "your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json)";
   ]
 
+let attempts_option kind =
+  opt "attempts"
+    (Int_range (1, W.max_attempts))
+    (Printf.sprintf
+       "max RNG reset attempts per checkpoint (default: the plan's, or %d)"
+       (Frlg_actions.Hunt_defaults.of_kind kind).tries)
+
 (* The fork's FRLG AutoStory (its StoryData plans). *)
 let autostory =
   Frlg_autostory_options.program program ~fly_slot:fly_slot_option
@@ -232,11 +239,7 @@ let dex_collection_options : Run_options.declared list =
       (Int_range (0, W.max_cal_ball_row))
       "0-based Poké Balls pocket row for non-shiny calibration catches \
        (default 0; e.g. 1 for Master Ball)";
-    opt "attempts"
-      (Int_range (1, W.max_attempts))
-      (Printf.sprintf
-         "max RNG reset attempts per checkpoint (default: the plan's, or %d)"
-         Frlg_actions.Hunt_defaults.((of_kind Grass_or_surf).tries));
+    attempts_option Grass_or_surf;
     opt ~presence:(Default "everything") "target"
       (One_of
          [
@@ -303,7 +306,8 @@ let wild_rng =
       "Catches a chosen shiny wild Pokemon by timing the game's random numbers."
     ~dir:"wild_rng" ~backends:[ Mgba ]
     ~options:
-      ((Frlg_actions.Calibration_candies.declared :: trainer_id_options)
+      (attempts_option Grass_or_surf
+       :: Frlg_actions.Calibration_candies.declared :: trainer_id_options
       @ [ fly_slot_option ])
     ()
 
@@ -320,6 +324,7 @@ let static_rng =
          opt ~presence:(Default "99") "balls"
            (Int_range (1, bag_most))
            "max balls to throw per catch attempt";
+         attempts_option Static;
          Frlg_actions.Calibration_candies.declared;
        ]
       @ trainer_id_options)
@@ -331,7 +336,7 @@ let gift_rng =
       "Claims a shiny gift Pokemon by timing the game's random numbers."
     ~dir:"gift_rng" ~backends:[ Mgba; Switch ]
     ~options:
-      (Frlg_actions.Gift_targets.target_declared
+      (Frlg_actions.Gift_targets.target_declared :: attempts_option Gift
        :: Frlg_actions.Calibration_candies.declared :: trainer_id_options
       @ [ fly_slot_option ])
     ()
@@ -366,7 +371,7 @@ let all =
     static_rng;
   ]
   @ Frlg_roaming_rng_options.programs program ~fly_slot:fly_slot_option
-      ~trainer_ids:trainer_id_options
+      ~attempts:(attempts_option Roaming) ~trainer_ids:trainer_id_options
   @ [
       gift_rng;
       sid_finder;

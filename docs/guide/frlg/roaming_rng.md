@@ -83,6 +83,7 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `target` | raikou \| entei \| suicune | optional | the roaming legendary the save's starter gives (Squirtle: raikou, Bulbasaur: entei, Charmander: suicune; default raikou, the plan's) |
+| `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (default: the plan's, or 20) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 | `lead` | text | optional | party member of level 23 to 50 that 00-celio-west puts first, so a Repel keeps Route 7's wild Pokemon off but not the roamer (species slug; default pidgeotto, the plan's) |
 | `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row of the Master Ball that catches a missed roamer for calibration; a shiny gets no ball (default 0) |
@@ -115,7 +116,7 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
 | 02-roamer-catch | From the hunt's save, a Lv 100 Haunter in the party: Fly to Celadon City, Haunter leads, find the shiny roamer again with no Repel, Mean Look, Night Shade, Hypnosis, Luxury Balls |
 | 04-back-to-celio | From anywhere outdoors in Kanto: Fly to Vermilion, the Seagallop to One Island, below Celio |
 
-<!-- plans: ee7c37ee3c14 -->
+<!-- plans: ebb99a9bce8c -->
 <!-- /generated -->
 
 1. **Target search:** finds the earliest shiny advance between 3300 and 8000 for your TID and SID
@@ -169,7 +170,7 @@ next attempt times another target, so it does not catch the same roamer again.
 - **Catch lost:** Roar, a faint or no balls left; the save is reloaded for another try.
 - **No shiny in the save:** the catch's intro reads not shiny; it stops without retrying.
 - **Not fled:** the battle still shows after the RUNs; the checkpoint fails before saving.
-- **Attempts exhausted:** fails before saving, the original save intact.
+- **Attempts exhausted** (20, or `--options attempts=N`): fails before saving, the original save intact.
 - **The search fails:** a step of the ferry, the Fly or the bag that does not come, or 300 rounds
   without a battle, counts as an attempt without an encounter.
 

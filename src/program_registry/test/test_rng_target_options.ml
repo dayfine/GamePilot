@@ -2,7 +2,8 @@
    plans' actions through "species_option" (Gift_rng.decode,
    Static_rng.decode), with the run's options checked against each program's
    declaration, as a run's are: [target] given, or not given at all (the plan's
-   species), and each program refusing the other's kind. *)
+   species), and each program refusing the other's kind. Also the seed table
+   static_rng's own plan leaves to the backend. *)
 
 open OUnit2
 open Matchers
@@ -162,6 +163,32 @@ let static_tests =
         (is_error_and_holds (contains_substring "articuno, zapdos")) );
   ]
 
+(* 01-static-rng's own hunt, as a run on [frame_model]'s backend reads it. *)
+let static_plan_seeds frame_model =
+  let open Yojson.Safe.Util in
+  "src/games/pokemon/frlg/programs/static_rng/plans/01-static-rng.plan.json"
+  |> Repo_io.Repo_files.read_json |> Result.get_ok |> member "checkpoint"
+  |> member "events" |> to_list
+  |> List.find (fun e -> member "id" e = `String "static_rng")
+  |> member "args" |> Json_field.as_object "" |> Result.get_ok
+  |> Static_rng.decode ~fallback ~default_frame_model:frame_model
+  |> Result.map (fun (p : Static_rng.plan) -> p.seeds)
+  |> cause_text
+
+let seed_table_tests =
+  let reads name frame_model table =
+    name >:: fun _ ->
+    assert_that
+      (static_plan_seeds frame_model)
+      (is_ok_and_holds (equal_to ~printer:Fun.id table))
+  in
+  [
+    reads "static_rng: 01's hunt on the Switch reads the Switch's seed table"
+      "switch" "rng_seeds_switch_fr_eng.json";
+    reads "static_rng: 01's hunt on mGBA reads mGBA's seed table" "mgba"
+      "rng_seeds_mgba_sevii_save.json";
+  ]
+
 let is_fossil pairs =
   Fossil_revival.is_fossil_target (options "frlg.gift_rng" pairs)
 
@@ -177,4 +204,5 @@ let fossil_tests =
 
 let () =
   run_test_tt_main
-    ("rng target options" >::: decode_tests @ static_tests @ fossil_tests)
+    ("rng target options"
+    >::: decode_tests @ static_tests @ seed_table_tests @ fossil_tests)

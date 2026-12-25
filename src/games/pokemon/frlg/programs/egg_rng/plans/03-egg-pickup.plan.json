@@ -14,7 +14,6 @@
     "events": [
       {
         "id": "egg_pickup",
-        "time_limit_s": 30000,
         "kind": "game_action",
         "action": "egg_rng",
         "args": {

@@ -74,7 +74,7 @@ sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01
 sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01-static-rng --options target=articuno
 ```
 
-Up to 25 attempts, unless the plan sets `attempts`.
+Up to 25 attempts, unless `--options attempts=N` or the plan says otherwise.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -84,6 +84,7 @@ Give each as `--options KEY=VALUE`:
 | `target` | articuno \| zapdos \| moltres \| mewtwo \| electrode \| ho-oh \| lugia \| deoxys \| snorlax | optional | the static encounter to time for a shiny (default zapdos, the plan's) |
 | `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball | default `luxury-ball` | the ball to throw when catching the shiny static encounter |
 | `balls` | 1 to 999 | default `99` | max balls to throw per catch attempt |
+| `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (default: the plan's, or 25) |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back, except for a catch kept by keep_plain (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
@@ -126,10 +127,10 @@ catch it, check the Summary star, and save manually.
 |---|---|
 | 01-static-rng | In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check |
 
-<!-- plans: b68887de69e7 -->
+<!-- plans: ca8d9cd17e01 -->
 <!-- /generated -->
 
-1. **Target search:** Reads the seed table (`rng_seeds_mgba_sevii_save.json`), applies any
+1. **Target search:** Reads the seed table (the Switch's on the Switch, mGBA's on mGBA), applies any
    persisted Switch per-console calibration when running on the Switch, and finds the earliest
    shiny Method 1 advance between 900 and 4000 for your TID and SID.
 2. **Timed reset and encounter:** Hard-resets, presses A on the title screen at the target seed
@@ -170,9 +171,9 @@ catch it, check the Summary star, and save manually.
   `static_poke_flute`, `static_walk_up`, `static_talk_then_a`), since a Poké Flute tune, a step
   or Mewtwo's cry line lands the advances far from a talk. A trigger that
   has learned none starts from 0 and corrects it on its first miss.
-- Plan-level parameters (`trigger`, `attempts`, `catch_mode`, `status_move`, `wall_slot`, `medicines`,
+- Plan-level parameters (`trigger`, `catch_mode`, `status_move`, `wall_slot`, `medicines`,
   `boot_offset_ms`, `ingame_offset`, `visual_shiny_check`, `catch_misses`) are configured in the plans; `--options`
-  sets `target`, `ball`, `balls`, `tid`, and `sid`. The plan's `species` is the target when
+  sets `target`, `ball`, `balls`, `attempts`, `tid`, and `sid`. The plan's `species` is the target when
   `--options target` is not given.
 - `status_move` (1-4, default 1: Spore) is the sleeper's move in `phase1` and `phase2`: Stun Spore
   against a foe that would knock the sleeper out on a second switch-in, as paralysis lasts.
