@@ -92,6 +92,9 @@ In plain words:
    "? Mail", nine fields of `???`. It writes `BULK UP / CAPABLE / KARATE CHOP / MAGIKARP`, reads
    every word back, and only then confirms. This is the step that cannot be undone.
 4. Opens the PC again: Box 3 slot 1 now shows a male Lv 100 Pokémon.
+5. Puts slot 6's Pokémon in Box 3 slot 2, the partner `frlg.ace` swaps with, and checks that the
+   party is the five members holding Mail. Box 1 must have the **Stars** wallpaper, since the boxes
+   are counted from it.
 
 ## How long it takes
 

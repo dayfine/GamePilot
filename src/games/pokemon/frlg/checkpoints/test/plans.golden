@@ -1,7 +1,8 @@
 == ace/plans/01-enter-code.plan.json
-frlg 01-enter-code from Route4_PokemonCenter_1F (11, 2) north: 2 game_action
+frlg 01-enter-code from Route4_PokemonCenter_1F (11, 2) north: 3 game_action
 check_boxes: [ace_check_boxes] game_action {}
 enter_code: [ace_enter_code] game_action {}
+check_code: [ace_check_code] game_action {}
 retries 2
 postconditions:
 none
@@ -33,14 +34,15 @@ postconditions:
 marks mail, mail, mail, mail, mail, none
 no repeat
 == ace_setup/plans/02-write-ace-mail.plan.json
-frlg 02-write-ace-mail from Route4_PokemonCenter_1F (11, 2) north: 3 game_action
+frlg 02-write-ace-mail from Route4_PokemonCenter_1F (11, 2) north: 4 game_action
 box3_slot1_empty: [check_box_slot] game_action {"box":3,"slot":1,"occupied":false}
 write_ace_mail: [write_glitched_mail] game_action {"target_slot":6,"words":[{"group":"MOVE 2","word":"BULK UP"},{"group":"ACTIONS","word":"CAPABLE"},{"group":"MOVE 1","word":"KARATE CHOP"},{"group":"POKéMON","word":"MAGIKARP"}]}
 box3_slot1_ace: [check_box_slot] game_action {"box":3,"slot":1,"occupied":true,"level":100,"male":true}
+partner_to_box3: [pc_deposit] game_action {"member":"holding_no_mail","to":{"box":3,"pos":1}}
 retries 3
 postconditions:
 item retro-mail used 1
-marks mail, mail, mail, mail, mail, none
+marks mail, mail, mail, mail, mail
 no repeat
 == autostory/plans/01.01-new-game.plan.json
 frlg 01.01-new-game from (no start): 1 new_game, 1 game_settings

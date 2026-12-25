@@ -9,7 +9,7 @@
     wallpaper the player changed fails before anything more is pressed. *)
 
 (** What the title's bar shows. *)
-type wallpaper_read =
+type wallpaper_read = Title_wallpaper.t =
   | No_box_screen
       (** No frame came, or the frame does not show the box screen
           ({!Frlg_readers.Pc_screen.box_screen_shown}). *)
@@ -68,6 +68,17 @@ val enter_code :
     [ace_box_lost], [ace_box_wallpaper], [ace_box_unread], or as
     {!Box_rename.name_on_title} does. *)
 
+val check_code :
+  game_steps ->
+  log:(string -> unit) ->
+  Ace_presets.t ->
+  Ace_presets.item ->
+  unit
+(** The entered code read back, nothing typed: every box's title, the partner in
+    Box 3 slot 2, then {!check_boxes} last, since the hand on 0x0351 can leave a
+    Bad EGG on the code's way. Fails as [ace_code_wrong], [ace_partner_missing],
+    or as {!check_boxes} does. *)
+
 val screen_game_steps : log:(string -> unit) -> game_steps
 (** {!Ace_trigger.screen_game_steps}'s reads (the grid among them) and presses,
     {!Box_rename.screen_game_steps}'s naming, and the wallpaper read from one
@@ -77,6 +88,6 @@ val handlers :
   log:(string -> unit) ->
   options:Run_options.t ->
   (string * Pokemon_engine.Game.game_action) list
-(** [ace_check_boxes] and [ace_enter_code], no args: the code is the one of the
-    run's [item] option; an item not in the table, or no [item] option, fails as
-    [bad_args] before anything is pressed. *)
+(** [ace_check_boxes], [ace_enter_code] and [ace_check_code], no args: the code
+    is the one of the run's [item] option; an item not in the table, or no
+    [item] option, fails as [bad_args] before anything is pressed. *)

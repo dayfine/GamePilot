@@ -43,12 +43,12 @@
               "word": "KARATE CHOP"
             },
             {
-              "group": "POK\u00e9MON",
+              "group": "POKéMON",
               "word": "MAGIKARP"
             }
           ]
         },
-        "why": "Retro Mail to slot 6, the member 01 bought or withdrew (mail index 0xFF, every party mail record taken) opens the ? Mail, mail[0xFF], which lies on Box 3 slot 1. The four words make its personality 0x162E2753 and OT ID 0x2A812402: the slot decrypts as species 0x0351. MAGIKARP from the POK\u00e9MON group (0x15), not POK\u00e9MON2."
+        "why": "Retro Mail to slot 6, the member 01 bought or withdrew (mail index 0xFF, every party mail record taken) opens the ? Mail, mail[0xFF], which lies on Box 3 slot 1. The four words make its personality 0x162E2753 and OT ID 0x2A812402: the slot decrypts as species 0x0351. MAGIKARP from the POKéMON group (0x15), not POKéMON2."
       },
       {
         "id": "box3_slot1_ace",
@@ -62,6 +62,19 @@
           "male": true
         },
         "why": "The route's check: Box 3 slot 1 holds a male Lv 100 Pokemon with a garbled name and a ? picture (species 0x0351, which the screen does not name)."
+      },
+      {
+        "id": "partner_to_box3",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "member": "holding_no_mail",
+          "to": {
+            "box": 3,
+            "pos": 1
+          }
+        },
+        "why": "The Magikarp of slot 6 to Box 3 slot 2, beside 0x0351: the partner frlg.ace's trigger swaps with, so that it takes none from Box 1. frlg.ace's 01-enter-code checks the slot."
       }
     ]
   },
@@ -71,9 +84,9 @@
   "metadata": {
     "phase": "testing",
     "retries": 3,
-    "notes": "The irreversible step: confirming the ? Mail writes Box 3 slot 1. Its start state (01-buy-magikarp's end, below the Route 4 Center's PC) is the backup: on mGBA the run starts from it every time, and on the Switch nothing is saved until every check passed. Words from pomeg-letterbombers' FRLG non-JPN Post-E4 route (English). The Retro Mail is spent and slot 6 ends holding nothing (the give fails half way, as in the duplication). Checked on mGBA from RAM (not by the program): Box 3 slot 1 personality 0x162E2753, OT ID 0x2A812402, species 0x0351.",
+    "notes": "The irreversible step: confirming the ? Mail writes Box 3 slot 1. Its start state (01-buy-magikarp's end, below the Route 4 Center's PC) is the backup: on mGBA the run starts from it every time, and on the Switch nothing is saved until every check passed. Words from pomeg-letterbombers' FRLG non-JPN Post-E4 route (English). The Retro Mail is spent, slot 6 holds nothing after it (the give fails half way, as in the duplication), and its Magikarp then goes to Box 3: the party ends as the five members holding Mail. Checked on mGBA from RAM (not by the program): Box 3 slot 1 personality 0x162E2753, OT ID 0x2A812402, species 0x0351.",
     "postconditions": {
-      "marks": ["mail", "mail", "mail", "mail", "mail", "none"],
+      "marks": ["mail", "mail", "mail", "mail", "mail"],
       "items": [
         {
           "item": "retro-mail",

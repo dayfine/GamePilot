@@ -112,6 +112,13 @@ let enter item f =
   Printf.sprintf "%s; typed %d: %s" o (List.length f.typed)
     (String.concat ", " (List.rev f.typed))
 
+(* The check of an entered code: [partner] in Box 3 slot 2. *)
+let recheck ?(partner = true) ?(ace_there = true) item f =
+  if partner then f.slots.(2).(1) <- Some "MAGIKARP";
+  if not ace_there then f.slots.(2).(0) <- None;
+  let o = outcome f (fun s -> C.check_code s ~log:ignore table item) in
+  Printf.sprintf "%s; typed %d" o (List.length f.typed)
+
 let named item i = Ace_presets.box_name item (i + 1)
 let case name input expectation = { Table_test.name; input; expectation }
 
@@ -209,6 +216,30 @@ let () =
           let o = enter master f in
           o ^ "; Box 13 " ^ f.titles.(12))
         "ok; typed 1: 12:A; Box 13 A";
+      case "the entered code read back: nothing typed"
+        (fun () -> recheck master (make ~titles:(named master) ()))
+        "ok; typed 0";
+      case "one title of another item's code: named, not retyped"
+        (fun () -> recheck luxury (make ~titles:(named master) ()))
+        "ace_code_wrong: Box 5's title reads \"G……o\", not \"Q……o\"; typed 0";
+      case "a title that does not read is not the code"
+        (fun () -> recheck master (make ~titles:(named master) ~unread:5 ()))
+        "ace_code_wrong: Box 6's title reads no known name, not \"EEEJD!n\"; \
+         typed 0";
+      case "the code right, 0x0351 gone"
+        (fun () ->
+          recheck ~ace_there:false master (make ~titles:(named master) ()))
+        "ace_not_in_slot: Box 3 slot 1 does not show species 0x0351; typed 0";
+      case "the code right, no partner in Box 3 slot 2"
+        (fun () ->
+          recheck ~partner:false master (make ~titles:(named master) ()))
+        "ace_partner_missing: Box 3 slot 2 shows no partner; typed 0";
+      case "the code right, a Bad EGG on its way in Box 13"
+        (fun () ->
+          let f = make ~titles:(named master) () in
+          f.slots.(12).(7) <- Some "?";
+          recheck master f)
+        "ace_box_not_empty: Box 13 slot 8 holds a Pokémon; typed 0";
       case "no Box 1 anywhere"
         (fun () -> enter master (make ~titles:(fun _ -> "?") ()))
         "ace_box_lost: no box title reads as Box 1; typed 0: ";
