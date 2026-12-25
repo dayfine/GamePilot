@@ -7,7 +7,6 @@
     "events": [
       {
         "id": "egg_held",
-        "time_limit_s": 14400,
         "kind": "game_action",
         "action": "egg_rng",
         "args": {

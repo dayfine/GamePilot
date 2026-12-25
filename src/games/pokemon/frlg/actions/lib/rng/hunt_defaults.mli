@@ -18,7 +18,8 @@ type t = {
   tries : int;  (** Tries when neither the run nor the plan sets them. *)
   seconds_per_try : int;  (** The time budget of one try, above its mean. *)
   allowance_s : int;
-      (** Time on top of the tries, for the set-up and the final catch. *)
+      (** Time on top of the tries: the set-up, the final catch, and the held
+          phase's test eggs. *)
 }
 (** One kind's defaults. *)
 
