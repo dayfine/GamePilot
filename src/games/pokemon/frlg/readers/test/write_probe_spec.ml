@@ -8,7 +8,7 @@
    [status], Surf's mount under the player with [surf], what the battle
    steps' classifier (Frlg_battle.Battle_look) reads with [battle_look], the
    party menu's text looks with [party_menu_text], a box's slots with
-   [occupancy], the Four Island Day Care man with [daycare_man], a Center's 2F column with
+   [occupancy], a Pokémon's menu under MOVE POKéMON with [move_menu], the Four Island Day Care man with [daycare_man], a Center's 2F column with
    [upstairs_column], the Cable Club and Trade Center screens with
    [link_trade]. Boxes are relative to the game
    picture, so one spec serves every backend; [probe_images --viewport] says
@@ -57,6 +57,7 @@ let () =
         Trade_center.probes @ Cable_club.probes @ Downstairs_column.probes
         @ Upstairs_column.probes
     | [| _; "pc" |] -> Pc_screen.probes
+    | [| _; "move_menu" |] -> Pc_move_menu.probes
     | [| _; "card" |] -> Trainer_card_front.probes
     | [| _; "ace" |] ->
         Easy_chat_screen.probes @ Pc_box_screen.probes @ Pc_screen.probes

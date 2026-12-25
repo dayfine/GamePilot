@@ -19,8 +19,8 @@
 # (test_status_readers.ml, shifted too) and surf (test_surf_blob.ml, shifted
 # too) and daycare_man (test_daycare_man.ml, shifted too) and upstairs_column
 # (test_upstairs_column.ml, shifted too) and link_trade (test_link_trade_frames.ml,
-# shifted too) and occupancy (test_pc_box_occupancy.ml, shifted too) are made only
-# when named. A set with no map for a
+# shifted too) and occupancy (test_pc_box_occupancy.ml, shifted too) and move_menu
+# (test_pc_move_menu.ml, shifted too) are made only when named. A set with no map for a
 # backend skips that backend. The card set also writes card.<backend>.shifted:
 # its real frames (every image but the renders under pret-trainer-card/)
 # with their colors shifted by dev/reader_fixtures/shift_frame.py, which needs Pillow
@@ -90,7 +90,7 @@ shifted_frames() {
   card) grep -v '/pret-trainer-card/' "$2" | cut -d'|' -f2 ;;
   menus) grep '/seagallop-one-island/\|/seagallop-vermilion-\|/rng-route10-' "$2" | cut -d'|' -f2 ;;
   battle) grep '/dex-route10/' "$2" | cut -d'|' -f2 ;;
-  battle_look | ace | dex | naming | trigger | status | surf | daycare_man | upstairs_column | link_trade | wallpaper | occupancy | party_health) cut -d'|' -f2 "$2" ;;
+  battle_look | ace | dex | naming | trigger | status | surf | daycare_man | upstairs_column | link_trade | wallpaper | occupancy | move_menu | party_health) cut -d'|' -f2 "$2" ;;
   party_menu_text) grep '/same-' "$2" | cut -d'|' -f2 ;;
   esac
 }
@@ -125,7 +125,7 @@ regen() {
   probe "$set_name" switch "$spec" "${prefix}switch.probes.jsonl" --viewport "$SWITCH_VIEWPORT"
   probe "$set_name" mgba "$spec" "${prefix}mgba.probes.jsonl"
   case $set_name in
-  card | menus | battle | battle_look | ace | dex | naming | trigger | status | surf | daycare_man | upstairs_column | link_trade | wallpaper | occupancy | party_health | party_menu_text)
+  card | menus | battle | battle_look | ace | dex | naming | trigger | status | surf | daycare_man | upstairs_column | link_trade | wallpaper | occupancy | move_menu | party_health | party_menu_text)
     probe_shifted "$set_name" switch "$spec" "${prefix}switch.shifted.probes.jsonl" --viewport "$SWITCH_VIEWPORT"
     probe_shifted "$set_name" mgba "$spec" "${prefix}mgba.shifted.probes.jsonl"
     ;;

@@ -271,3 +271,15 @@
   gamepilot.effects
   gamepilot.frlg_readers
   image_probe_fixtures))
+
+(test
+ (name test_pc_move_menu)
+ (modules test_pc_move_menu)
+ (deps
+  (glob_files fixtures/move_menu.*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.frlg_readers
+  image_probe_fixtures))
