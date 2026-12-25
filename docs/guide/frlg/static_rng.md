@@ -155,7 +155,10 @@ catch it, check the Summary star, and save manually.
   then saves it.
 - **A shiny gone with its battle:** it fled, fainted, or the whole party did. The next attempt
   resets and times the same shiny again.
-- **A shiny still on the screen** is never reset away. Its battle goes on past the plan's `balls`
+- **A shiny still on the screen** is never reset away when `visual_shiny_check` is on, with one
+  exception: `park_on_shiny` resets an intro it cannot read. Without the check (the default on
+  mGBA) the intro is not read: the plan's limits apply and a failed catch is tried again from the
+  save. With it, the battle goes on past the plan's `balls`
   and turn limits and the checkpoint's time limit, while the bag has balls. With no ball left, no
   healthy Pokémon to send in, a screen the catch does not know or a step that failed, the game is
   suspended on HOME with the shiny on the screen. The run ends as `needs_takeover` with no retry,
