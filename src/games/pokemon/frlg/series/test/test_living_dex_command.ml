@@ -29,6 +29,7 @@ let mon ?(shiny = Some true) box pos species : E.entry =
     slot = pos;
     position = pos;
     species = Some species;
+    level = None;
     shiny;
   }
 

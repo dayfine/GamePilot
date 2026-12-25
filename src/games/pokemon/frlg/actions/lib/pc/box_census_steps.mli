@@ -9,6 +9,7 @@
 
 type summary = {
   species : string option;  (** The info page's species, when read. *)
+  level : int option;  (** The page's level, when read. *)
   shiny : bool;  (** {!Frlg_readers.Shiny_star.shiny}. *)
 }
 (** A summary page on screen. *)
@@ -43,6 +44,7 @@ type entry = {
   species : string option;
       (** The summary's species where one was opened, else PKMN DATA's; [None]
           when neither read. *)
+  level : int option;  (** The summary's level; [None] as [shiny], or unread. *)
   shiny : bool option;  (** [None] where no summary was opened. *)
 }
 (** One occupied slot. *)

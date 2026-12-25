@@ -17,7 +17,15 @@ let species_order =
   Frlg_text.Species_names.load path
 
 let entry ?(shiny = Some true) box pos species : E.entry =
-  { box; walked = box; slot = pos; position = pos; species; shiny }
+  {
+    box;
+    walked = box;
+    slot = pos;
+    position = pos;
+    species;
+    level = None;
+    shiny;
+  }
 
 (* Verify every move targets an empty slot and never touches frozen slots. *)
 let verify_moves entries moves =

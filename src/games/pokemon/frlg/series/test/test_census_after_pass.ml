@@ -14,6 +14,7 @@ type entry = Frlg_actions.Box_census_steps.entry = {
   slot : int;
   position : int;
   species : string option;
+  level : int option;
   shiny : bool option;
 }
 [@@deriving test_matcher, show]
@@ -29,6 +30,7 @@ let mon ~shiny box position species : E.entry =
     slot = position;
     position;
     species = Some species;
+    level = None;
     shiny = Some shiny;
   }
 
@@ -36,7 +38,7 @@ let party slot species = mon ~shiny:false (-1) slot species
 
 (* The entry of [species] at that slot, from 0 (Box -1: the party). *)
 let is_at ?(shiny = __) box position species =
-  match_entry ~walked:__ ~slot:__
+  match_entry ~walked:__ ~slot:__ ~level:__
     ~box:(equal_to ~printer:string_of_int box)
     ~position:(equal_to ~printer:string_of_int position)
     ~species:(equal_to ~printer:[%show: string option] (Some species))

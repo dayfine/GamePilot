@@ -21,6 +21,7 @@ let mon ?shiny box slot species : Box_census_steps.entry =
     slot;
     position = Pc_box_walk.slot_position slot;
     species = Some species;
+    level = None;
     shiny;
   }
 
@@ -64,6 +65,7 @@ let cases =
           slot = 0;
           position = 0;
           species = None;
+          level = None;
           shiny = None;
         }
       in

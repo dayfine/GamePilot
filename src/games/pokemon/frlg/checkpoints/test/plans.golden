@@ -7,10 +7,14 @@ postconditions:
 none
 no repeat
 == ace/plans/02-trigger.plan.json
-frlg 02-trigger from Route4_PokemonCenter_1F (11, 2) north: 4 game_action
+frlg 02-trigger from Route4_PokemonCenter_1F (11, 2) north: 8 game_action
 room: [ace_check_room] game_action {}
+pokemon_before: [ace_read_pokemon] game_action {}
+boxes_still_empty: [ace_check_boxes] game_action {}
 trigger: [ace_trigger] game_action {}
+boxes_after: [ace_check_boxes] game_action {}
 stored: [ace_check_stored] game_action {}
+pokemon_after: [ace_check_pokemon] game_action {}
 withdraw: [ace_withdraw] game_action {}
 retries 0
 postconditions:

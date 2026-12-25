@@ -109,7 +109,7 @@ let summary_look pc : P.look =
         | _ -> (None, false))
     | Title -> (None, false)
   in
-  { (look_of Other) with summary = Some { species; shiny } }
+  { (look_of Other) with summary = Some { species; level = None; shiny } }
 
 (* Pc_screen names no menu of MOVE's: a box screen, or its Pokémon's data. *)
 let menu_look row label = look_of Box_grid ~menu:{ row; label = Some label }

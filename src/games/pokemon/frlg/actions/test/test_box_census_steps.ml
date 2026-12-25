@@ -29,6 +29,7 @@ type entry = P.entry = {
   slot : int;
   position : int;
   species : string option;
+  level : int option;
   shiny : bool option;
 }
 [@@deriving show]
@@ -38,7 +39,15 @@ let entries_equal = equal_to ~printer:[%show: entry list]
 let strings_equal = equal_to ~printer:[%show: string list]
 
 let entry ?shiny b p species =
-  { box = b; walked = b; slot = R.walk_index p; position = p; species; shiny }
+  {
+    box = b;
+    walked = b;
+    slot = R.walk_index p;
+    position = p;
+    species;
+    level = None;
+    shiny;
+  }
 
 let empty_pc_presses =
   [ Wait; Box_title; Box_right ]

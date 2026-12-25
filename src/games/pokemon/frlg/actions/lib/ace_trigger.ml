@@ -170,6 +170,14 @@ let run steps ~log t =
   if not (steps.await_alive t.box3_title) then
     M.fail "ace_game_stopped" "the box title does not read after the swaps";
   log "PC: the box screen still answers.";
+  title_to_slot steps ace_box 1;
+  if not (steps.ace_at_hand ()) then
+    M.fail "ace_moved"
+      "Box 3 slot 1 does not show species 0x0351 after the code";
+  (* 0x0351's name covers the PKMN DATA strip that tells the box screen
+     ({!Pc_screen}): left from its slot, "Continue BOX operations?" reads as the
+     overworld. *)
+  slot_to_title steps ace_box 1;
   steps.close ()
 
 (* Measured on mGBA: a box scroll takes about 50 frames, a shift 40. *)

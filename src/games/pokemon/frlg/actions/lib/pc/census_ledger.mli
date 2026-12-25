@@ -72,8 +72,8 @@ val lines_of_args : where:string -> Json_field.obj -> (line list, string) result
 val to_census_json : Box_census_steps.entry list -> Yojson.Safe.t
 (** The census file: ["gamepilot-box-census/2"], each entry's absolute [box]
     (-1: the party, 1..14: PC boxes), [walked] (-1: the party, 0..13), walk
-    [slot], row-major [position], [species] and [shiny] ([null] when not read).
-*)
+    [slot], row-major [position], [species], [level] and [shiny] ([null] when
+    not read). *)
 
 val of_census_json :
   where:string -> Yojson.Safe.t -> (Box_census_steps.entry list, string) result

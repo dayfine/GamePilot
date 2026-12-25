@@ -36,6 +36,7 @@ let party_row species shiny : E.entry =
     slot = 0;
     position = 0;
     species = Some species;
+    level = None;
     shiny;
   }
 
@@ -47,6 +48,7 @@ let deposited (d : D.deposit) ~shiny (slot : Frlg_actions.Living_dex_plan.slot)
     slot = slot.pos;
     position = slot.pos;
     species = Some d.species;
+    level = None;
     shiny;
   }
 

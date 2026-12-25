@@ -11,7 +11,7 @@ module R = Box_census_route
 module Budget = Box_census_budget
 module Menu = Box_census_menu
 
-type summary = { species : string option; shiny : bool }
+type summary = { species : string option; level : int option; shiny : bool }
 type menu = Menu.t = { row : int; label : string option }
 
 type look = {
@@ -27,6 +27,7 @@ type entry = {
   slot : int;
   position : int;
   species : string option;
+  level : int option;
   shiny : bool option;
 }
 
@@ -88,8 +89,16 @@ let surveying t = match t.phase with Surveying _ -> true | _ -> false
 let go t phase (press : D.press) = ({ t with phase }, press)
 let record t entry = { t with entries = entry :: t.entries }
 
-let entry ~box ~position ~species ~shiny =
-  { box; walked = box; slot = R.walk_index position; position; species; shiny }
+let entry ?level ~box ~position ~species ~shiny () =
+  {
+    box;
+    walked = box;
+    slot = R.walk_index position;
+    position;
+    species;
+    level;
+    shiny;
+  }
 
 (* The presses on the box title to the next box: START first from a slot
    ([HandleInput_InBox_Normal]), then RIGHT ([HandleInput_BoxTitle]; the title
@@ -126,7 +135,7 @@ let shows t ~box ~position ~rest species =
     open_summary t { box; position; panel = Some species; rest }
   else
     after_slot
-      (record t (entry ~box ~position ~species:(Some species) ~shiny:None))
+      (record t (entry ~box ~position ~species:(Some species) ~shiny:None ()))
       ~box ~position rest
 
 (* Passed: an occupied slot PKMN DATA named no species for gets its summary
@@ -140,7 +149,7 @@ let passed t ~box ~position ~rest (l : W.look) =
       open_summary t { box; position; panel = l.species; rest }
   | Some false, _ ->
       after_slot
-        (record t (entry ~box ~position ~species:None ~shiny:None))
+        (record t (entry ~box ~position ~species:None ~shiny:None ()))
         ~box ~position rest
   | _ -> after_slot t ~box ~position rest
 
@@ -211,18 +220,19 @@ let choosing t ~at ~menu_looks ~waits (l : look) =
 (* The summary's info page, read twice alike (or the last read once the looks
    run out): the entry, then B back to the box. *)
 let reading t ~(at : at) ~looks ~last (l : look) =
-  let done_ species shiny =
+  let done_ ?level species shiny =
     let species = if species = None then at.panel else species in
     go
-      (record t (entry ~box:at.box ~position:at.position ~species ~shiny))
+      (record t
+         (entry ?level ~box:at.box ~position:at.position ~species ~shiny ()))
       (Returning { at; looks = 0 })
       B
   in
   match l.summary with
   | Some s when s.species <> None && s.species = last ->
-      done_ s.species (Some s.shiny)
+      done_ ?level:s.level s.species (Some s.shiny)
   | Some s when looks + 1 >= Budget.max_summary_looks ->
-      done_ s.species (Some s.shiny)
+      done_ ?level:s.level s.species (Some s.shiny)
   | Some s -> go t (Reading { at; looks = looks + 1; last = s.species }) Wait
   | None when looks + 1 >= Budget.max_summary_looks -> done_ None None
   | None -> go t (Reading { at; looks = looks + 1; last }) Wait

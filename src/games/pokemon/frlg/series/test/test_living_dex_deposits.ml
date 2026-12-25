@@ -39,6 +39,7 @@ let mon ?shiny box position species : E.entry =
     slot = position;
     position;
     species = Some species;
+    level = None;
     shiny;
   }
 

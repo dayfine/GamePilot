@@ -126,6 +126,7 @@ let entry_json (e : E.entry) =
       ("slot", `Int e.slot);
       ("position", `Int e.position);
       ("species", opt (fun s -> `String s) e.species);
+      ("level", opt (fun n -> `Int n) e.level);
       ("shiny", opt (fun b -> `Bool b) e.shiny);
     ]
 
@@ -145,7 +146,10 @@ let entry_of_json ~where (fields : J.obj) : (E.entry, string) result =
   let shiny =
     match J.find "shiny" fields with Some (`Bool b) -> Some b | _ -> None
   in
-  Ok { E.box; walked; slot; position; species; shiny }
+  let level =
+    match J.find "level" fields with Some (`Int n) -> Some n | _ -> None
+  in
+  Ok { E.box; walked; slot; position; species; level; shiny }
 
 let of_census_json ~where json =
   let* fields = J.as_object where json in

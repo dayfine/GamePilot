@@ -20,11 +20,32 @@
         "why": "The code writes the item storage's slot 30: fewer than 30 stacks stored; and the bag's count of the item plus withdraw at most 999."
       },
       {
+        "id": "pokemon_before",
+        "kind": "game_action",
+        "action": "ace_read_pokemon",
+        "args": {},
+        "why": "Every Pokémon of the party and the 14 boxes read on its summary: species, level, shiny star."
+      },
+      {
+        "id": "boxes_still_empty",
+        "kind": "game_action",
+        "action": "ace_check_boxes",
+        "args": {},
+        "why": "The hand near 0x0351 can leave a Bad EGG in Box 13, on the code's way: its slots and Box 14's empty just before the trigger."
+      },
+      {
         "id": "trigger",
         "kind": "game_action",
         "action": "ace_trigger",
         "args": {},
         "why": "The first Pokémon in Box 1 moved to Box 3 slot 2 (skipped when one is there), 0x0351 shifted with it twice: the second shift runs the box names. Box 3 is told by the run's item's code name for it. Then the box screen must still answer."
+      },
+      {
+        "id": "boxes_after",
+        "kind": "game_action",
+        "action": "ace_check_boxes",
+        "args": {},
+        "why": "Boxes 13 and 14 read again right after the code: a Bad EGG it left fails the run here, unsaved, before the long reading of every Pokémon."
       },
       {
         "id": "stored",
@@ -34,11 +55,18 @@
         "why": "The code's item: a stack of it reads x999 in ITEM STORAGE."
       },
       {
+        "id": "pokemon_after",
+        "kind": "game_action",
+        "action": "ace_check_pokemon",
+        "args": {},
+        "why": "Read again: each slot as before the code, none newly empty or filled. A difference fails the run unsaved."
+      },
+      {
         "id": "withdraw",
         "kind": "game_action",
         "action": "ace_withdraw",
         "args": {},
-        "why": "The run's withdraw count taken to the bag, the bag's count read before and after; the rest stays in the PC."
+        "why": "The run's withdraw count taken to the bag, the bag's count read before and after; the rest of the 999 read in the list right after."
       }
     ]
   },

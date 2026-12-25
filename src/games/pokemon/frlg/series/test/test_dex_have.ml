@@ -8,7 +8,15 @@ module E = Frlg_actions.Box_census_steps
 module L = Frlg_actions.Census_ledger
 
 let mon ?shiny slot species : E.entry =
-  { box = 1; walked = 0; slot; position = slot; species = Some species; shiny }
+  {
+    box = 1;
+    walked = 0;
+    slot;
+    position = slot;
+    species = Some species;
+    level = None;
+    shiny;
+  }
 
 let census =
   [

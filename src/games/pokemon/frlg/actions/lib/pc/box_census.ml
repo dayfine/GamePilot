@@ -19,7 +19,11 @@ let nothing : Pc_box_walk.look =
   }
 
 let summary_shown m : Steps.summary =
-  { species = Party_species.read_shown (); shiny = Shiny_star.shiny m }
+  {
+    species = Party_species.read_shown ();
+    level = Member_level.read_shown ();
+    shiny = Shiny_star.shiny m;
+  }
 
 let mon_menu_rows =
   [ "MOVE"; "SUMMARY"; "WITHDRAW"; "MARK"; "RELEASE"; "CANCEL" ]
@@ -145,6 +149,7 @@ let party_box = -1
 
 let member slot : Steps.entry =
   let species = Summary_paging.settled Party_species.read_shown in
+  let level = Member_level.read_shown () in
   let shiny = Option.map Shiny_star.shiny (Effects.read ()) in
   {
     box = party_box;
@@ -152,6 +157,7 @@ let member slot : Steps.entry =
     slot = slot - 1;
     position = slot - 1;
     species;
+    level;
     shiny;
   }
 

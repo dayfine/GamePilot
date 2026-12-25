@@ -55,11 +55,10 @@ val alive_timeout_ms : int
 (** 3000. *)
 
 val run : game_steps -> log:(string -> unit) -> trigger -> unit
-(** Fails as [ace_box_not_found], [ace_partner_missing] (no Pokémon where the
-    partner should be), [ace_not_in_slot] (Box 3 slot 1 is not 0x0351),
-    [ace_hand_not_quick] (SELECT did not turn the hand orange) or
-    [ace_game_stopped] (no box title after the swaps: the game hung or reset).
-*)
+(** Fails as [ace_box_not_found], [ace_partner_missing], [ace_not_in_slot] (Box
+    3 slot 1 is not 0x0351), [ace_hand_not_quick] (SELECT did not take),
+    [ace_game_stopped] (no box title after the swaps: a hang or a reset) or
+    [ace_moved] (Box 3 slot 1 is not 0x0351 any more). *)
 
 val box_reading : (Effects.measurements -> 'a option) -> 'a option
 (** A read of one frame of {!Frlg_readers.Pc_box_screen}'s probes, subscribed

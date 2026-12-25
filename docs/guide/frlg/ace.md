@@ -109,8 +109,11 @@ usually slot 8, sometimes one that shows as an empty-looking slot. 01-enter-code
 box check with `ace_box_not_empty: Box 13 slot 8 holds a Pokémon` (console B, 2026-12-16, after
 the first Rare Candy trigger; on mGBA the same on 2026-12-11).
 
-It does no harm, but the code's sled runs through Box 13 from slot 7, so it must go before the next
-run. RELEASE refuses an egg; the yellow hand removes it (shown in
+02-trigger reads Boxes 13 and 14 again right after the code: one left by its own swaps fails the run
+there, unsaved, and the next launch starts from the code save.
+
+One that is already in the save harms no Pokémon, but the code's sled runs through Box 13 from slot
+7, so it must go before the next run. RELEASE refuses an egg; the yellow hand removes it (shown in
 [this video at 30:45](https://www.youtube.com/watch?v=2gzzreka6UA&t=1845s), and in pokefirered
 SELECT toggles the box cursor's multi-move mode, `ToggleCursorMultiMoveMode` in
 `src/pokemon_storage_system_data.c`):
