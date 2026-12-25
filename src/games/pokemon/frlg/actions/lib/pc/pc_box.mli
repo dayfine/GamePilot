@@ -34,11 +34,16 @@ type game_steps = {
 }
 (** What the walk reads and presses in the game. *)
 
+val settled : wait:(unit -> unit) -> (unit -> look) -> look
+(** Looks, [wait] before each, until two in a row agree on the screen, the
+    cursor and the menu: that look, or the last of ten. A frame shown late still
+    has the hand where it was before the last press. *)
+
 val screen_game_steps : game_steps
-(** {!Pc_deposit.look}, plus for [Withdraw_item] the top menu row read on a
-    [Text] screen and {!Frlg_readers.Item_pc_screen.shown}; {!Pc_deposit.press}.
-    The caller subscribes {!Frlg_readers.Pc_screen}'s probes, and for
-    [Withdraw_item] {!Frlg_readers.Item_pc_screen}'s. *)
+(** {!Pc_deposit}'s look and press. For [Withdraw_item] the look is {!settled}
+    and has the menu's top row and the item list. The caller subscribes
+    {!Frlg_readers.Pc_screen}'s probes, and for [Withdraw_item]
+    {!Frlg_readers.Item_pc_screen}'s. *)
 
 type opening = {
   booted : bool;  (** A went in at the PC, so the overworld is not the PC. *)
@@ -61,10 +66,10 @@ type next =
       (** The press, and where the walk is once it went in. *)
 
 val open_next : target -> opening -> look -> next
-(** The next press toward the target, or [Opened] once it shows: A at the PC and
-    on the menu rows that lead to it, DOWN or UP toward such a row, B on a
-    message at its second look (a B on a message still printing could cancel the
-    menu behind it), and a wait on anything else. *)
+(** The next press toward the target, or [Opened] once it shows. B goes on a
+    message only at its second look: while it prints, B could cancel the menu
+    behind it. Out of BILL'S PC's menu, where [Withdraw_item] has no business, B
+    and the walk starts over. *)
 
 val leave_next : Pc_deposit_steps.look -> Pc_deposit_steps.press option
 (** [None] on the overworld; a wait on a fade; B on any other screen. *)

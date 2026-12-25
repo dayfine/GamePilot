@@ -47,6 +47,8 @@ let press f (b : Wire.button) =
       else f.menu <- `Quantity 1
   | `Quantity q, A ->
       f.withdrawn <- q;
+      let name, have = f.stock.(f.cursor) in
+      if q < have then f.stock.(f.cursor) <- (name, have - q);
       f.menu <- `Done
   | `Quantity q, _ -> f.menu <- `Quantity (quantity f q b)
   | `Done, A -> f.menu <- `List
@@ -175,6 +177,9 @@ let cases =
     case "50 of 999"
       (withdrawn [ ("POTION", 1); master ] 50)
       "ok: withdrew 50; 18 presses";
+    case "200 of 999: 19 RIGHTs and 9 UPs"
+      (withdrawn [ ("POTION", 1); master ] 200)
+      "ok: withdrew 200; 33 presses";
     case "999 of 999: DOWN wraps to the stack"
       (withdrawn [ ("POTION", 1); master ] 999)
       "ok: withdrew 999; 6 presses";
@@ -190,6 +195,9 @@ let cases =
     case "a stack of one: no quantity box"
       (withdrawn [ ("MASTER BALL", 1) ] 1)
       "ok: withdrew 1; 3 presses";
+    case "the last press shows late: dialled again, slower"
+      (withdrawn_through (misread_at 20 200) 200)
+      "ok: withdrew 200";
     case "more than stored"
       (withdrawn [ master ] 1000)
       "item_storage_missing: withdrew 0; -1 presses";

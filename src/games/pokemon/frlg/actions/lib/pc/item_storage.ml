@@ -30,10 +30,6 @@ let reveal steps ~taps k =
   done;
   (max taps need, if k < Bag_list_search.shown_rows then k else last_shown)
 
-let fail_unread k =
-  M.fail "item_storage_unread"
-    (Printf.sprintf "list row %d reads as no item and no CANCEL" k)
-
 let rec scan_from steps name k taps stacks =
   if k > slots then M.fail "item_storage_unread" "no CANCEL after 30 rows";
   let taps, shown = reveal steps ~taps k in
@@ -42,7 +38,9 @@ let rec scan_from steps name k taps stacks =
   | Some (Item { named = true; count }) ->
       scan_from steps name (k + 1) taps ((k, count) :: stacks)
   | Some (Item _) -> scan_from steps name (k + 1) taps stacks
-  | None -> fail_unread k
+  | None ->
+      M.fail "item_storage_unread"
+        (Printf.sprintf "list row %d reads as no item and no CANCEL" k)
 
 let scan steps name = scan_from steps name 0 0 []
 let max_quantity_presses = 200
@@ -59,24 +57,28 @@ let rec quantity_now steps rereads =
       steps.wait reread_ms;
       quantity_now steps (rereads - 1)
 
-(* A second look at the target, a moment later. *)
+(* Frames can show a press up to 2 s late on a loaded machine. *)
+let settle_ms = 2000
+
+(* A second look at the target, once a late press would show. *)
 let confirmed steps target =
-  steps.wait reread_ms;
+  steps.wait settle_ms;
   quantity_now steps max_rereads = target
 
-let quantity_stuck now target =
-  M.fail "item_storage_quantity"
-    (Printf.sprintf "the quantity stays at %d, not %d" now target)
-
-let rec set_quantity steps ~target ~stack presses =
+(* [settle]: a look at the target was a late frame, so each press from then on
+   is given the time to show. *)
+let rec set_quantity ?(settle = false) steps ~target ~stack presses =
+  if settle then steps.wait settle_ms;
   let now = quantity_now steps max_rereads in
   match Quantity_box.next_press ~now ~target ~most:stack with
   | None when confirmed steps target -> ()
-  | _ when presses = 0 -> quantity_stuck now target
-  | None -> set_quantity steps ~target ~stack (presses - 1)
+  | _ when presses = 0 ->
+      M.fail "item_storage_quantity"
+        (Printf.sprintf "the quantity stays at %d, not %d" now target)
+  | None -> set_quantity ~settle:true steps ~target ~stack (presses - 1)
   | Some b ->
       steps.press b;
-      set_quantity steps ~target ~stack (presses - 1)
+      set_quantity ~settle steps ~target ~stack (presses - 1)
 
 (* From list row [cursor] (where {!scan} left it) UP or DOWN to the stack's
    row [k], which is then on the cursor's shown row. *)
@@ -85,12 +87,27 @@ let to_stack steps name ~cursor (k, count) =
     (List.init
        (abs (k - cursor))
        (fun _ -> if k < cursor then Wire.Up else Wire.Down));
+  if k <> cursor then steps.wait settle_ms;
   match steps.cursor_row () with
   | Some r when steps.read_row r name = Some (Item { named = true; count }) ->
       ()
   | _ ->
       M.fail "item_storage_cursor"
         (Printf.sprintf "the cursor is not on %s x%d" name count)
+
+(* The list is back on the stack's row after a withdrawal: what stays of it. A
+   stack taken whole leaves the list, with nothing to read. *)
+let check_left steps ~log name left =
+  if left > 0 then (
+    steps.wait settle_ms;
+    match
+      Option.bind (steps.cursor_row ()) (fun r -> steps.read_row r name)
+    with
+    | Some (Item { named = true; count }) when count = left ->
+        log (Printf.sprintf "Item storage: %s x%d stay stored." name left)
+    | _ ->
+        M.fail "item_storage_left"
+          (Printf.sprintf "the list does not show %s x%d" name left))
 
 (* A opens WITHDRAW, GIVE, CANCEL on WITHDRAW ([sItemPcSubmenuOptions]); a stack
    of one is taken at once, a bigger one opens the quantity box at x001
@@ -113,6 +130,7 @@ let withdraw steps ~log name count =
         steps.press Wire.A);
       steps.press Wire.A;
       log (Printf.sprintf "Item storage: withdrew %d %s of %d." count name have);
+      check_left steps ~log name (have - count);
       steps.close ()
 
 type check_count = Any | Exact of int | At_least of int
@@ -129,13 +147,12 @@ let check steps ~log name want =
     M.fail "item_storage_full"
       (Printf.sprintf "%d items stored: the code's slot 30 is taken" stock.items);
   match want with
-  | Any -> ()
   | Exact n when not (List.exists (fun (_, c) -> c = n) stock.stacks) ->
       M.fail "item_storage_missing" (Printf.sprintf "no %s x%d" name n)
   | At_least n when not (List.exists (fun (_, c) -> c >= n) stock.stacks) ->
       M.fail "item_storage_missing"
         (Printf.sprintf "no %s stack of at least x%d" name n)
-  | Exact _ | At_least _ -> ()
+  | Any | Exact _ | At_least _ -> ()
 
 (* The game's steps. Presses and waits measured on mGBA. *)
 let hold_ms = 100
@@ -238,14 +255,10 @@ let item_name slug =
 let ( let* ) = Json_field.( let* )
 let ( let+ ) = Json_field.( let+ )
 
-let display_name ~where slug =
-  match item_name slug with
-  | Some n -> Ok n
-  | None -> Json_field.error "%s: no item named %s" where slug
-
 let item_name_arg ~where args =
   let* slug = Json_field.string ~where "item" args in
-  display_name ~where slug
+  Option.fold (item_name slug) ~some:Result.ok
+    ~none:(Json_field.error "%s: no item named %s" where slug)
 
 let check_count_arg ~where args =
   match (Json_field.has "count" args, Json_field.has "at_least" args) with
@@ -260,15 +273,15 @@ let check_count_arg ~where args =
   | false, false -> Ok Any
 
 (* The count is read before the item, as the pair that raised read them. *)
-let check_args ~where args =
-  let* count = check_count_arg ~where args in
+let counted read_count ~where args =
+  let* count = read_count ~where args in
   let+ name = item_name_arg ~where args in
   (name, count)
 
-let withdraw_args ~where args =
-  let* count = Json_field.int ~where "count" args in
-  let+ name = item_name_arg ~where args in
-  (name, count)
+let check_args ~where = counted check_count_arg ~where
+
+let withdraw_args ~where =
+  counted (fun ~where -> Json_field.int ~where "count") ~where
 
 let run_with ~action read perform (_ : Pokemon_engine.Plan.event) args =
   Result.bind (Action_args.decode ~action read args) (fun v ->

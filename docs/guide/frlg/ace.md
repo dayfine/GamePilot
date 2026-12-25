@@ -86,7 +86,7 @@ In plain words:
 2. Checks the item storage and the bag have room. In MOVE POKéMON it moves the first Pokémon in
    Box 1 next to 0x0351 (Box 3 slot 2), picks 0x0351 up and swaps it with that Pokémon twice:
    the second swap runs the box names. It checks the box screen still answers, opens ITEM STORAGE
-   to find the item x999, withdraws `withdraw` of it, checks the bag's count went up by that much,
+   to find the item x999, withdraws `withdraw` of it, checks the bag's and the PC's counts,
    and saves.
 
 ## When it stops
