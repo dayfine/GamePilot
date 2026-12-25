@@ -284,8 +284,8 @@ let record ?(one_pokemon = false) t ~used_boot_offset_ms ~used_ingame_offset
       | Some ingame -> decide_on t o u uncertain ingame
       | None -> Tied { t with uncertain; origin = Some o })
 
-(* GamePilot's own: the same aim at the same target tends to land on the same
-   state again, which adds nothing; another target gives other candidates. *)
+(* GamePilot's own: with the offsets unchanged, the same target tends to give the
+   same Pokémon again; another target gives other candidates. *)
 let exclusions_after_miss ~excluded ~target ~used_boot_offset_ms
     ~used_ingame_offset estimate =
   let moved e =

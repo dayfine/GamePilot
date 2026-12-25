@@ -47,6 +47,9 @@ let unit_tests =
       let m = [ cell 2 30; cell (-4) 700 ] in
       let t = OS.add (OS.add OS.empty m) (List.rev m) in
       assert_that (OS.misses t) (size_is 1) );
+    ( "a lone state again counts again" >:: fun _ ->
+      let t = OS.add (OS.add OS.empty [ cell 0 (-5) ]) [ cell 0 (-5) ] in
+      assert_that (OS.misses t) (size_is 2) );
     ( "one miss with one state: that state" >:: fun _ ->
       let t = OS.add OS.empty [ cell 4 (-250) ] in
       assert_that (OS.best t) (is_cell (cell 4 (-250))) );
