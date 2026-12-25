@@ -92,6 +92,11 @@ val prep_route :
     {!Daycare_step_route.prep_steps}, [route] for another count, or [route_on]
     after an outdoor prep. *)
 
+val hunt_kind : Json_field.obj -> Hunt_defaults.kind option
+(** The hunt the args' ["phase"] is: the held or the pickup step. [None] for the
+    prep and the hatch, which try nothing, and for a phase that does not read.
+*)
+
 val decode :
   ?options:Run_options.t ->
   ?fallback:Wild_rng_plan.trainer_ids ->

@@ -94,6 +94,13 @@ let arg ~options ~where args =
     (fun (species, t) -> (species, Option.map (fun t -> t.trigger) t))
     (Target_option.arg ~ids:(ids @ roamer_ids) ~find ~options ~where args)
 
+(* Args that do not read are reported by [arg]'s caller, not here. *)
+let hunt_kind ~options args : Hunt_defaults.kind =
+  match arg ~options ~where:"" args with
+  | Ok (_, Some trigger) when Static_encounter_presses.roaming trigger ->
+      Roaming
+  | Ok _ | Error _ -> Static
+
 (* The plan's chipper worked out against the foe the target generates. *)
 let chip_policy ~log species chipper
     (pokemon : Frlg_rng.Pokemon_generation.result) =

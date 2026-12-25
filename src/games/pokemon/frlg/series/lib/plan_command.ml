@@ -59,6 +59,9 @@ let logger = function
         output_string out (line ^ "\n");
         flush out
 
+(* The command takes no --options. *)
+let program_options = Run_options.none
+
 let options flags : Frlg_checkpoints.Checkpoint_run.options =
   {
     state = flags.state;
@@ -69,7 +72,7 @@ let options flags : Frlg_checkpoints.Checkpoint_run.options =
     grind_cap = flags.grind_cap;
     gait = (if flags.walk then Walking else Running);
     end_check_only = flags.end_check_only;
-    program_options = Run_options.none;
+    program_options;
     default_frame_model = Frlg_actions.Wild_rng_plan.default_frame_model;
     rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
     console_id = None;
@@ -91,9 +94,13 @@ let console_flag args =
   in
   go [] args
 
-let prepare ?console_id plan_file flags =
+let load_plan plan_file =
   let* plan = Frlg_checkpoints.Plan_file.load plan_file in
   let* () = Frlg_checkpoints.Checkpoint_run.check_plan plan in
+  Ok (Frlg_actions.Hunt_time_limit.fill ~options:program_options plan)
+
+let prepare ?console_id plan_file flags =
+  let* plan = load_plan plan_file in
   let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
   Ok (plan, world, { (options flags) with console_id })
 
