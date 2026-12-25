@@ -882,7 +882,7 @@
       ]
     },
     "tanoby_chamber_catch": {
-      "notes": "On a chamber's encounter floor, Sweet Scent user last: save there and catch an Unown by the wild RNG. No save after the catch: the series runner saves after the pass. catch's 90 min limit: one letter has fewer target frames than any Unown, so the wait for one is longer.",
+      "notes": "On a chamber's encounter floor, Sweet Scent user last: save there and catch an Unown by the wild RNG. No save after the catch: the series runner saves after the pass.",
       "params": {
         "location": "string"
       },
@@ -896,7 +896,6 @@
         },
         {
           "id": "catch",
-          "time_limit_s": 5400,
           "kind": "game_action",
           "action": "wild_rng",
           "args": {"method": "grass", "species": "unown", "location": "{location}"},

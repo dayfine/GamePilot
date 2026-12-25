@@ -2489,7 +2489,7 @@ no repeat
 frlg 124-unown-liptoo from SevenIsland_TanobyRuins_LiptooChamber (11, 14) north: 1 branch, 2 game_action
 unown.sweet_scent_fifth: branch when party_has_species:unown { then: [swap: [party_swap] game_action {"knows":["sweet-scent"],"target_slot":5}]; else: [] }
 unown.save_before: [save_game] game_action {}
-unown.catch: [wild_rng] game_action {"method":"grass","species":"unown","location":"tanoby_ruins_liptoo_chamber"} time_limit_s 5400
+unown.catch: [wild_rng] game_action {"method":"grass","species":"unown","location":"tanoby_ruins_liptoo_chamber"}
 retries 0
 postconditions:
 position SevenIsland_TanobyRuins_LiptooChamber (11, 14) north

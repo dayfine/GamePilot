@@ -26,9 +26,9 @@ let of_kind = function
   | Static -> { tries = 25; seconds_per_try = 150; allowance_s = 3600 }
   (* Median 730 s over 34 tries, each with the ferry, a Fly and the search. *)
   | Roaming -> { tries = 20; seconds_per_try = 900; allowance_s = 900 }
-  (* 86 s a reset in one long run; the allowance is its test eggs' hatches. *)
+  (* A reset takes 86 s; the allowance is for hatching the test eggs. *)
   | Egg_held -> { tries = 99; seconds_per_try = 100; allowance_s = 2700 }
-  (* 606 s a try in one run of 20, nearly all of it the hatch on the bike. *)
+  (* A try takes 606 s, nearly all of it the hatch on the bike. *)
   | Egg_pickup -> { tries = 20; seconds_per_try = 650; allowance_s = 1500 }
 
 let time_limit_s kind ~tries =
