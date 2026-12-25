@@ -47,6 +47,8 @@ let press f (b : Wire.button) =
       else f.menu <- `Quantity 1
   | `Quantity q, A ->
       f.withdrawn <- q;
+      let name, have = f.stock.(f.cursor) in
+      if q < have then f.stock.(f.cursor) <- (name, have - q);
       f.menu <- `Done
   | `Quantity q, _ -> f.menu <- `Quantity (quantity f q b)
   | `Done, A -> f.menu <- `List
@@ -117,6 +119,62 @@ let withdrawn_through torn count () =
   let o = outcome f run in
   Printf.sprintf "%s: withdrew %d" o f.withdrawn
 
+(* The screen [lag] ms late: a look sees the game as the presses up to then left
+   it. Time passes by a press's own pause ({!Item_storage}'s) and by [wait]. *)
+let late_steps f ~lag : S.game_steps =
+  let now = ref 0 in
+  let copy () = { f with stock = Array.copy f.stock } in
+  let states = ref [ (min_int, copy ()) ] in
+  let seen () =
+    steps (snd (List.find (fun (since, _) -> since <= !now - lag) !states))
+  in
+  let press (b : Wire.button) =
+    press f b;
+    states := (!now, copy ()) :: !states;
+    now := !now + match b with A | B -> 1600 | _ -> 600
+  in
+  let rec await_quantity left =
+    (seen ()).await_quantity ()
+    || left > 0
+       &&
+       (now := !now + 100;
+        await_quantity (left - 1))
+  in
+  {
+    (steps f) with
+    press;
+    read_row = (fun i name -> (seen ()).read_row i name);
+    cursor_row = (fun () -> (seen ()).cursor_row ());
+    await_quantity = (fun () -> await_quantity 40);
+    read_quantity = (fun () -> (seen ()).read_quantity ());
+    wait = (fun ms -> now := !now + ms);
+  }
+
+let withdrawn_late ~lag stock count () =
+  let f = make stock in
+  let o =
+    outcome f (fun _ ->
+        S.withdraw (late_steps f ~lag) ~log:ignore "MASTER BALL" count)
+  in
+  Printf.sprintf "%s: withdrew %d %s" o f.withdrawn (fst f.stock.(f.cursor))
+
+(* [withdrawn] with the first [n] looks at the list after the withdrawal
+   unread. *)
+let left_unread n count () =
+  let f = make [ master ] in
+  let left = ref n in
+  let read_row i name =
+    if f.withdrawn > 0 && !left > 0 then (
+      decr left;
+      None)
+    else (steps f).read_row i name
+  in
+  let run (st : S.game_steps) =
+    S.withdraw { st with read_row } ~log:ignore "MASTER BALL" count
+  in
+  let o = outcome f run in
+  Printf.sprintf "%s: withdrew %d" o f.withdrawn
+
 let unread_at looks look read = if List.mem look looks then None else read
 let misread_at look' value look read = if look = look' then Some value else read
 
@@ -175,6 +233,9 @@ let cases =
     case "50 of 999"
       (withdrawn [ ("POTION", 1); master ] 50)
       "ok: withdrew 50; 18 presses";
+    case "200 of 999: 19 RIGHTs and 9 UPs"
+      (withdrawn [ ("POTION", 1); master ] 200)
+      "ok: withdrew 200; 33 presses";
     case "999 of 999: DOWN wraps to the stack"
       (withdrawn [ ("POTION", 1); master ] 999)
       "ok: withdrew 999; 6 presses";
@@ -190,6 +251,24 @@ let cases =
     case "a stack of one: no quantity box"
       (withdrawn [ ("MASTER BALL", 1) ] 1)
       "ok: withdrew 1; 3 presses";
+    case "frames 0.7 s late: 200 dialled"
+      (withdrawn_late ~lag:700 [ master ] 200)
+      "ok: withdrew 200 MASTER BALL";
+    case "frames 1.9 s late: 200 dialled"
+      (withdrawn_late ~lag:1900 [ master ] 200)
+      "ok: withdrew 200 MASTER BALL";
+    case "frames 0.7 s late, the seventh of eight items"
+      (withdrawn_late ~lag:700 (filler 6 @ [ master; ("LAST", 1) ]) 50)
+      "ok: withdrew 50 MASTER BALL";
+    case "frames 1.9 s late, the seventh of twelve items"
+      (withdrawn_late ~lag:1900
+         (filler 6 @ [ master ] @ List.init 5 (fun _ -> ("LAST", 1)))
+         50)
+      "ok: withdrew 50 MASTER BALL";
+    case "what is left does not read once: looked at again" (left_unread 1 50)
+      "ok: withdrew 50";
+    case "what is left never reads: stopped" (left_unread 2 50)
+      "item_storage_left: withdrew 50";
     case "more than stored"
       (withdrawn [ master ] 1000)
       "item_storage_missing: withdrew 0; -1 presses";

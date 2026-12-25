@@ -12,7 +12,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | [AutoStory](frlg/autostory.md) | `frlg.autostory` | mGBA, the Switch | Plays the story from a new game to Lavender Town. |
 | [Sevii Story](frlg/sevii_story.md) | `frlg.sevii_story` | mGBA, the Switch | Plays the Sevii Islands story after the Cinnabar Gym. |
 | [Mail Glitch](frlg/mail_glitch.md) | `frlg.mail_glitch` | mGBA, the Switch | Turns on the Mail Glitch against Lea & Jed on Route 16 and copies one item with it. |
-| [ACE Setup](frlg/ace_setup.md) | `frlg.ace_setup` | mGBA | Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box 3 slot 1. |
+| [ACE Setup](frlg/ace_setup.md) | `frlg.ace_setup` | mGBA, the Switch | Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box 3 slot 1. |
 | [ACE](frlg/ace.md) | `frlg.ace` | mGBA, the Switch | Runs code typed as PC box names through species 0x0351: 999 of an item in the PC, some of them to the bag. |
 | [Supplies](frlg/supplies.md) | `frlg.supplies` | mGBA, the Switch | Stocks what other programs use up: Retro Mail and Super Repels, and battle medicine for legendary catches. |
 | [Team Training](frlg/team_training.md) | `frlg.team_training` | mGBA, the Switch | Copies Rare Candies with the Mail Glitch to level the team. |

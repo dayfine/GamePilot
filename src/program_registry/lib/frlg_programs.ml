@@ -102,18 +102,28 @@ let mail_glitch =
     ~dir:"mail_glitch" ~backends:[ Mgba; Switch ] ~options:mail_glitch_options
     ()
 
+(* The ACE programs hunt nothing, so the game picks only its tile. *)
+let ace_game_option : Run_options.declared =
+  {
+    Frlg_autostory_options.game_option with
+    doc = "the game played: its tile on the Switch HOME";
+  }
+
 let ace_setup =
   program ~id:"frlg.ace_setup" ~name:"ACE Setup" ~category:Glitch_setup
     ~description:
       "Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box \
        3 slot 1."
-    ~dir:"ace_setup" ~backends:[ Mgba ] ~options:[ fly_slot_option ] ()
+    ~dir:"ace_setup" ~backends:[ Mgba; Switch ]
+    ~options:[ ace_game_option; fly_slot_option ]
+    ()
 
 (* The most of one item the bag holds. *)
 let bag_most = 999
 
 let ace_options : Run_options.declared list =
   [
+    ace_game_option;
     {
       key = "item";
       value =

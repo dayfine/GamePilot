@@ -1,15 +1,15 @@
 # ACE Setup
 
-The first half of arbitrary code execution (ACE) in FireRed, after the Mail Glitch: it puts the
-glitch Pokémon the ACE payloads run through (species 0x0351, from pomeg-letterbombers' Post-E4
-route) in Box 3 slot 1. The second half, which runs code through it, is [ACE](ace.md).
+The first half of arbitrary code execution (ACE) in FireRed and LeafGreen, after the Mail Glitch: it
+puts the glitch Pokémon the ACE payloads run through (species 0x0351, from pomeg-letterbombers'
+Post-E4 route) in Box 3 slot 1. The second half, which runs code through it, is [ACE](ace.md).
 
 **What you get.** A male Lv 100 Pokémon with a ? picture and a garbled name in Box 3 slot 1, a
 Magikarp seen in the Pokédex, and one party member moved to the PC for a Magikarp (bought) or, if
 Magikarp was seen already, for the first Pokémon in the PC.
 
 <!-- generated:backends -->
-Runs on: mGBA.
+Runs on: mGBA, the Switch (in its GBA app).
 <!-- /generated -->
 
 ## Before you start
@@ -50,6 +50,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
+| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 <!-- /generated -->
 
@@ -62,6 +63,10 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
 sh run/run_checkpoints_on_mgba.sh frlg.ace_setup --from 01-buy-magikarp --to 02-write-ace-mail --mode verification
+
+# the Switch: check the save first, then run (each checkpoint once, saved when it passes)
+sh run/run_checkpoints_on_switch.sh frlg.ace_setup --from 01-buy-magikarp --to 02-write-ace-mail --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.ace_setup --from 01-buy-magikarp --to 02-write-ace-mail
 ```
 <!-- /generated -->
 
@@ -99,9 +104,10 @@ About four minutes on mGBA at normal speed.
 
 ## When it stops
 
-Nothing is confirmed until every word reads right, and on mGBA every run starts again from the
-saved start state, so a stopped run changes nothing. The second checkpoint's start state (below
-the PC, slot 6 filled) is the backup from before the ? Mail.
+Nothing is confirmed until every word reads right, and nothing is saved until a checkpoint passes,
+so a stopped run changes nothing. On mGBA every run starts again from the saved start state; the
+second checkpoint's (below the PC, slot 6 filled) is the backup from before the ? Mail. On the
+Switch the program goes back to the last save, which is 01's end when 02 stops.
 
 <!-- generated:preflight 01-buy-magikarp -->
 | Resume from | The pre-flight checks |
@@ -111,7 +117,9 @@ the PC, slot 6 filled) is the backup from before the ? Mail.
 
 ## Known limits
 
-- mGBA only for now; English FireRed (proven on version 1.1).
+- English games only. On mGBA it is proven on FireRed 1.1; LeafGreen on mGBA is not tested.
+- On the Switch, 02-write-ace-mail passed on LeafGreen (console A, 2026-12-24). 01-buy-magikarp
+  itself has not run there: that save bought its Magikarp with another plan.
 - With Magikarp seen, the withdrawn Pokémon is the first holding nothing in the box the PC
   opens on (PKMN DATA names its item otherwise); other boxes are not looked in.
 - With MIMIEN in the PC, the Mail Glitch's item duplication goes through the ? Mail: its editor

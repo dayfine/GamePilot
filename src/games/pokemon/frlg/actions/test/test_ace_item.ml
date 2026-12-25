@@ -12,12 +12,15 @@ type fake = {
   mutable cursor : int;
   mutable menu : [ `List | `Submenu | `Quantity of int ];
   lost : int;  (** balls the bag does not show after a withdrawal *)
+  gone : int;  (** balls the stored stack loses beyond the withdrawal *)
 }
 
 let withdraw f q =
   let name, have = List.nth f.stock f.cursor in
   f.stock <-
-    List.mapi (fun i s -> if i = f.cursor then (name, have - q) else s) f.stock;
+    List.mapi
+      (fun i s -> if i = f.cursor then (name, have - q - f.gone) else s)
+      f.stock;
   f.bag <- f.bag + q - f.lost;
   f.menu <- `List
 
@@ -60,8 +63,8 @@ let storage f : Item_storage.game_steps =
 let steps f : I.game_steps =
   { storage = storage f; bag_count = (fun _ -> Some f.bag) }
 
-let make ?(bag = 0) ?(lost = 0) stock =
-  { stock; bag; cursor = 0; menu = `List; lost }
+let make ?(bag = 0) ?(lost = 0) ?(gone = 0) stock =
+  { stock; bag; cursor = 0; menu = `List; lost; gone }
 
 let order n : I.order =
   { slug = "master-ball"; name = "MASTER BALL"; withdraw = n }
@@ -116,4 +119,16 @@ let () =
             (make ~lost:1 [ master 999 ])
             (fun s -> I.withdraw s ~log:ignore (order 50)))
         "ace_bag_count";
+      case "200 withdrawn from an empty bag: 799 stay stored"
+        (fun () ->
+          let f = make [ ("POTION", 1); master 999 ] in
+          let o = outcome f (fun s -> I.withdraw s ~log:ignore (order 200)) in
+          Printf.sprintf "%s; stored %d" o (List.assoc "MASTER BALL" f.stock))
+        "ok; bag 200; stored 799";
+      case "200 withdrawn, 798 stored"
+        (fun () ->
+          outcome
+            (make ~gone:1 [ master 999 ])
+            (fun s -> I.withdraw s ~log:ignore (order 200)))
+        "item_storage_left";
     ]
