@@ -426,6 +426,19 @@ let calibration_catch_of json () =
   | Ok { calibration_catch = Balls_only; _ } -> "balls only"
   | Error c -> Pokemon_engine.Failure.cause_to_string c
 
+let balls_only_with fields =
+  calibration_catch_of
+    (ekans_with ({|, "calibration_catch": "throw_only", |} ^ fields))
+
+let attacks mode =
+  "bad_args: wild_rng: calibration_catch throw_only is for a lead without \
+   Spore, but catch_mode " ^ mode
+  ^ " uses its move 1 on the shiny: use catch_mode throw_only"
+
+let unused reason =
+  "bad_args: wild_rng: calibration_catch throw_only does nothing here: "
+  ^ reason
+
 let calibration_catch_decoding =
   [
     case "a miss is caught Spore first by default"
@@ -438,6 +451,38 @@ let calibration_catch_decoding =
     case "calibration_catch takes the two names only"
       (calibration_catch_of (ekans_with {|, "calibration_catch": "tackle"|}))
       "bad_args: wild_rng: calibration_catch is tackle, not spore or throw_only";
+    case "throw_only with phase1 on another move: balls only"
+      (balls_only_with {|"catch_mode": "phase1", "status_move": 3|})
+      "balls only";
+    case "throw_only with phase1 on move 1: refused"
+      (balls_only_with {|"catch_mode": "phase1"|})
+      (attacks "phase1");
+    case "throw_only with phase2 on move 1: refused"
+      (balls_only_with {|"catch_mode": "phase2", "status_move": 1|})
+      (attacks "phase2");
+    case "throw_only with spore_ball, whatever move is named: refused"
+      (balls_only_with {|"catch_mode": "spore_ball", "status_move": 3|})
+      (attacks "spore_ball");
+    case "throw_only without the visual shiny check: refused"
+      (balls_only_with {|"visual_shiny_check": false|})
+      (unused "no miss is caught without visual_shiny_check");
+    case "throw_only on mGBA without the visual shiny check: refused"
+      (balls_only_with {|"frame_model": "mgba", "keep_plain": true|})
+      (unused "no miss is caught without visual_shiny_check");
+    case "throw_only on mGBA without keep_plain: refused"
+      (balls_only_with {|"frame_model": "mgba", "visual_shiny_check": true|})
+      (unused "no miss is caught on mGBA without keep_plain");
+    case "throw_only on mGBA with both: balls only"
+      (balls_only_with
+         {|"frame_model": "mgba", "visual_shiny_check": true,
+           "keep_plain": true|})
+      "balls only";
+    case "throw_only in the Safari Zone: refused"
+      (calibration_catch_of
+         {|{"species": "tauros", "location": "safari_zone_entrance",
+            "tid": 1, "sid": 2, "ball": "safari-ball",
+            "calibration_catch": "throw_only"}|})
+      (unused "the Safari Zone's catch has its own turns");
   ]
 
 let policy_decoding =
@@ -1391,8 +1436,9 @@ let watch_counters_cases =
       "";
   ]
 
-(* A wild miss's calibration catch: Spore first, its user never healing, up
-   to 10 balls; a Gyarados (catch rate 45) is left uncaught. *)
+(* A wild miss's calibration catch: up to 10 balls, after the lead's Spore
+   (its user never healing) or, with the balls-only opening, from the first
+   turn; a Gyarados (catch rate 45) is left uncaught either way. *)
 let calibration_catch_cases =
   let show ?opening species =
     match

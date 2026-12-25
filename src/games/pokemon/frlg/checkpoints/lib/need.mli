@@ -26,7 +26,8 @@ type t =
           the first member that knows it uses. *)
   | Lead_move of { move : string; move_slot : int; for_ : string }
       (** The lead (party slot 1) knows [move] as its move [move_slot] (from 1):
-          a Switch [wild_rng] catches a miss with the lead's Spore, move 1
+          a Switch [wild_rng] catches a miss with the lead's Spore, move 1,
+          unless its ["calibration_catch"] is ["throw_only"]
           ({!Frlg_actions.Wild_calibration_catch}). *)
   | Catcher of {
       species : string;

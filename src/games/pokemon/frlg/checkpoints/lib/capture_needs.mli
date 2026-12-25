@@ -20,7 +20,23 @@ val balls :
     else the 99% catch-probability budget ({!Frlg_actions.Catch_ball_budget}),
     else 5 (an unknown species or an [Uncaught] target). *)
 
-val spore_lead : ?shiny:bool -> string -> Json_field.obj -> Need.t option
+val check_calibration_catch :
+  options:Run_options.t ->
+  shiny:bool ->
+  where:string ->
+  string ->
+  Json_field.obj ->
+  (unit, string) result
+(** Whether a shiny [wild_rng]'s ["calibration_catch"] reads and fits its other
+    args ({!Frlg_actions.Wild_calibration_catch.decode}); [Ok] for other
+    actions. *)
+
+val spore_lead :
+  ?options:Run_options.t ->
+  ?shiny:bool ->
+  string ->
+  Json_field.obj ->
+  Need.t option
 (** The lead's Spore, move 1, for a shiny [wild_rng] that may run on the Switch
     (no [frame_model], or ["switch"]): it catches each miss
     ({!Frlg_actions.Wild_calibration_catch}). [None] for non-shiny or other

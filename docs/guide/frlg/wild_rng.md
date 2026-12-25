@@ -160,10 +160,22 @@ of any species is kept. A Safari hunt still does not catch every shiny it meets:
 neither its target nor a Safari species the save still needs is left on the screen for a person,
 or reset with `"skip_other_shinies"`, as without the option.
 
-**Catching a miss without Spore.** On the Switch a miss is caught to learn the timing from its
-summary, and the catch opens with the lead's move 1, which must be Spore. For a lead without it,
-give the action `"calibration_catch": "throw_only"`: the catch then throws balls from the first
-turn, so no attack knocks the foe out and loses the sample.
+**Catching a miss without Spore.** On the Switch, with `visual_shiny_check` on, a miss is caught to
+learn the timing from its summary, unless its catch rate is under 50. The catch opens with the
+lead's move 1, which must be Spore. For a lead without it, give the action
+`"calibration_catch": "throw_only"`: balls from the first turn, so no attack knocks the foe out.
+
+That catch throws up to 10 of the plan's ball (or the `cal_ball_row` one). If none holds, the miss
+gives no sample and the next attempt starts.
+
+The option changes only how a miss is caught. A foe that may be shiny is caught by `catch_mode`, so
+such a lead also needs `throw_only` there, the default. The run is refused before it starts if
+`catch_mode` would use the lead's move 1 on the shiny: `spore_ball`, or `phase1` and `phase2`
+without another `status_move`.
+
+It is also refused where the plan says that no miss is caught this way: with `visual_shiny_check`
+off, in the Safari Zone, and on mGBA without `keep_plain`. A plan that names no `frame_model` is
+not refused on mGBA; the option then does nothing.
 
 **On the Switch.** A plan that names no `frame_model` or `seeds` takes the backend's: on the
 Switch, `Frlg_rng.Rng_timings.switch` (two advances a frame, as the C++ counts) and

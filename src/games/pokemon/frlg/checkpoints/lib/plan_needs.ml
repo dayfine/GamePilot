@@ -3,6 +3,8 @@ module A = Frlg_actions
 open Need
 open Plan_needs_tally
 
+let ( let* ) = Result.bind
+
 let mart stocks (t : A.Mart_plan.t) acc =
   let stock = Option.value (A.Mart_plan.stock stocks t.map) ~default:[] in
   let buys = A.Mart_plan.buys stock t in
@@ -78,7 +80,7 @@ let decode_error ~where (cause : Pokemon_engine.Failure.cause) =
   where ^ cause.detail
 
 let decode_duplicate ~options ~where args =
-  let ( let* ) = Json_field.( let* ) and ( let+ ) = Json_field.( let+ ) in
+  let ( let+ ) = Json_field.( let+ ) in
   let* plan = A.Mail_glitch_use.duplication_plan ~options ~where args in
   let+ member = A.Action_args.member ~options ~where args in
   (member, plan)
@@ -172,17 +174,24 @@ let evolve_catch ~options ~where args acc =
       |> Result.map_error (decode_error ~where)
       |> Result.map (fun m -> fst (List.fold_left step (acc, m) steps))
 
+let counted_action ~options stocks ~where action args acc =
+  let shiny = A.Non_shiny_rng.is_shiny options in
+  let* () =
+    Capture_needs.check_calibration_catch ~options ~shiny ~where action args
+  in
+  game_action ~options stocks ~where action args acc
+  |> Result.map (capture_extras ~options ~shiny action args)
+
 let event ~options stocks acc (e : P.event) =
+  let where = e.id ^ ": " in
   match (e.kind, e.way) with
   | Named_action args, Some "evolve_catch" ->
-      evolve_catch ~options ~where:(e.id ^ ": ") args acc
+      evolve_catch ~options ~where args acc
   | Named_action a, Some "roamer_catch" when A.Roamer_catch_plan.banks a ->
       Ok acc
   | Named_action args, Some action ->
       let action = Capture_needs.counted_as action in
-      let shiny = A.Non_shiny_rng.is_shiny options in
-      game_action ~options stocks ~where:(e.id ^ ": ") action args acc
-      |> Result.map (capture_extras ~options ~shiny action args)
+      counted_action ~options stocks ~where action args acc
   | _ -> Ok acc
 
 let party_needs before acc =
