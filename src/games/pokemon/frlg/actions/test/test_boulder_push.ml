@@ -1,7 +1,7 @@
 (* Boulder_press: a tap read from gray shots (the map scrolled, or only the
    two tiles ahead changed); Boulder_push: a push of n tiles, two taps a tile,
-   a stopped tap tried once more, the still shot after a tap, and where a
-   push leaves the player. *)
+   a stopped tap tried once more, a last tile that is a floor switch, the still
+   shot after a tap, and where a push leaves the player. *)
 
 open OUnit2
 open Matchers
@@ -67,8 +67,9 @@ let walk = { Press.scrolled = true; boulder_moved = false }
 let push = { Press.scrolled = false; boulder_moved = true }
 let nothing = { Press.scrolled = false; boulder_moved = false }
 
-(* Fake steps: the reads in order, and how often an interrupt was cleared. *)
-let steps reads =
+(* Fake steps: the reads in order, how often an interrupt was cleared, and
+   [onto_switch]'s answer to a tap onto a switch (a push by default). *)
+let steps ?(onto_switch = Ok push) reads =
   let left = ref reads and cleared = ref 0 in
   let press _ =
     match !left with
@@ -79,6 +80,7 @@ let steps reads =
   in
   ( {
       Boulder_push.press;
+      press_onto_switch = (fun _ -> onto_switch);
       clear_interrupt =
         (fun () ->
           incr cleared;
@@ -90,6 +92,29 @@ let push_of reads tiles =
   let s, cleared = steps reads in
   let result = Boulder_push.push_tiles s South tiles in
   (result, !cleared)
+
+(* A push whose last tile is a floor switch. *)
+let switch_push ?onto_switch reads tiles =
+  Boulder_push.push_tiles ~onto_switch:true
+    (fst (steps ?onto_switch reads))
+    South tiles
+
+let switch_cases =
+  [
+    ( "a switch on the last tile: only its push is the switch's tap" >:: fun _ ->
+      assert_that
+        (switch_push [ push; walk; walk ] 2)
+        (equal_to { Boulder_push.walked = 2; failure = None }) );
+    ( "the switch's words not shown: stopped behind the boulder" >:: fun _ ->
+      assert_that
+        (switch_push ~onto_switch:(Error "not said") [ push; walk; walk ] 2)
+        (equal_to
+           { Boulder_push.walked = 1; failure = Some "tile 2 of 2: not said" })
+    );
+    ( "the boulder did not reach the switch: stopped" >:: fun _ ->
+      assert_that (switch_push ~onto_switch:(Ok nothing) [] 1).walked
+        (equal_to 0) );
+  ]
 
 let push_cases =
   [
@@ -168,8 +193,56 @@ let still_cases =
              Boulder_push.still_polls + 1 )) );
   ]
 
+let args_of json =
+  Strength_push.args_of
+    (Yojson.Safe.Util.to_assoc (Yojson.Safe.from_string json))
+
+let room_door : Pokemon_engine.Pose.observed =
+  {
+    at_map = "SevenIsland_SevaultCanyon_TanobyKey";
+    at_tile = { x = 7; y = 13 };
+    faces = Some North;
+  }
+
 let args_cases =
   [
+    ( "args: a switch and its words" >:: fun _ ->
+      assert_that
+        (args_of
+           {|{"direction": "south", "tiles": 2, "onto_switch": true,
+              "expect": ["A rumble"]}|})
+        (is_ok_and_holds
+           (equal_to
+              {
+                Strength_push.walk_first = [];
+                direction = South;
+                tiles = 2;
+                activate = false;
+                onto_switch = true;
+                expect = [ "A rumble" ];
+              })) );
+    ( "args: the walk behind the boulder" >:: fun _ ->
+      assert_that
+        (Result.map
+           (Strength_push.behind_boulder room_door)
+           (args_of
+              {|{"walk_first": [{"direction": "north", "tiles": 3},
+                                {"direction": "east", "tiles": 2}],
+                 "direction": "north", "tiles": 1}|}))
+        (is_ok_and_holds
+           (equal_to
+              { room_door with at_tile = { x = 9; y = 10 }; faces = Some East }))
+    );
+    ( "args: a walk to the boulder through a warp is bad_args" >:: fun _ ->
+      assert_that
+        (args_of
+           {|{"walk_first": [{"direction": "north", "tiles": 1, "warp": true}],
+              "direction": "north", "tiles": 1}|})
+        is_error );
+    ( "args: words with no switch are bad_args" >:: fun _ ->
+      assert_that
+        (args_of {|{"direction": "south", "tiles": 2, "expect": ["A"]}|})
+        is_error );
     ( "args: activate left out is false" >:: fun _ ->
       assert_that
         (Strength_push.args_of
@@ -177,8 +250,14 @@ let args_cases =
               (Yojson.Safe.from_string {|{"direction": "south", "tiles": 2}|})))
         (is_ok_and_holds
            (equal_to
-              { Strength_push.direction = South; tiles = 2; activate = false }))
-    );
+              {
+                Strength_push.walk_first = [];
+                direction = South;
+                tiles = 2;
+                activate = false;
+                onto_switch = false;
+                expect = [];
+              })) );
     ( "args: tiles 0 is bad_args" >:: fun _ ->
       assert_that
         (Strength_push.args_of
@@ -189,4 +268,5 @@ let args_cases =
 
 let () =
   run_test_tt_main
-    ("boulder push" >::: read_cases @ push_cases @ still_cases @ args_cases)
+    ("boulder push"
+    >::: read_cases @ push_cases @ switch_cases @ still_cases @ args_cases)

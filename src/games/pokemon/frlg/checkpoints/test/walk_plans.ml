@@ -143,11 +143,12 @@ let route_outcome ?declared world pose
           (Walked_past_trainers at, lines, tallies, steps)
       | walk -> walk)
 
-(* After a Strength push from a known pose: the player [tiles] that way,
-   behind the boulder, and the world with the boulder moved. *)
+(* After a Strength push from a known pose: the player walked behind the
+   boulder, then [tiles] that way, behind the boulder, and the world with the boulder moved. *)
 let after_push world pose (event : Plan.event) args =
   match (pose, Frlg_actions.Strength_push.args_of args) with
-  | Known (from : Pose.observed), Ok a -> (
+  | Known (start : Pose.observed), Ok a -> (
+      let from = Frlg_actions.Strength_push.behind_boulder start a in
       match Route_target.place_of world from with
       | Ok place ->
           let at =

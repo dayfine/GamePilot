@@ -1,0 +1,58 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "118-tanoby-key-door",
+    "title": "From anywhere outdoors in Kanto: over the Seagallop to the Tanoby Key's door in Seven Island's Sevault Canyon",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "tanoby_key",
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "tanoby_key",
+        "fragment": "seagallop_to_sevii",
+        "args": {
+          "island": "SevenIsland",
+          "harbor": "seven_island_harbor_sailor"
+        }
+      },
+      {
+        "id": "to_key_door",
+        "time_limit_s": 1500,
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "SevenIsland_SevaultCanyon",
+            "tiles": [
+              [7, 18]
+            ],
+            "facing": "north"
+          },
+          "fight_trainers": true
+        },
+        "why": "South from Seven Island into Sevault Canyon, to the tile below the door (7, 17)."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "postconditions": {
+      "position": {
+        "map": "SevenIsland_SevaultCanyon",
+        "tiles": [
+          [7, 18]
+        ],
+        "facing": "north"
+      }
+    },
+    "notes": "Needs the Rainbow Pass and Fly. Ends in front of the door, so the boulders can be retried from the save."
+  }
+}

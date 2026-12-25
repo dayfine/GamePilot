@@ -2157,6 +2157,20 @@ exeggcute.outside: slow fade-in after every warp: 1 variants, 0 fail
 exeggcute.outside: warp no-op once: 1 variants, 0 fail
 exeggcute.outside: warp no-op: 1 variants, 0 fail
 exeggcute.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/118-tanoby-key-door.plan.json
+tanoby_key.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+tanoby_key.south_past_woman: dropped turn tap: 1 variants, 0 fail
+tanoby_key.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
+to_key_door: wild battle: 17 variants, 1 fail; first: wild step 47 (SevenIsland_SevaultCanyon (7, 19)): FAILED: on SevenIsland_SevaultCanyon (7, 19) north, reckoned on SevenIsland_SevaultCanyon (7, 18) north
+to_key_door: wild battle, flash missed: 17 variants, 3 fail; first: wild step 13 (SevenIsland_SevaultCanyon_Entrance (14, 24)): FAILED: on SevenIsland_SevaultCanyon_Entrance (8, 23) north, reckoned on SevenIsland_SevaultCanyon (7, 18) north
+to_key_door: late warp fade: 1 variants, 0 fail
+to_key_door: slow fade-in after every warp: 1 variants, 0 fail
+to_key_door: warp no-op once: 1 variants, 0 fail
+to_key_door: warp no-op: 1 variants, 0 fail
+to_key_door: dropped turn tap: 12 variants, 5 fail; first: turn tap 10: FAILED: on SevenIsland_SevaultCanyon_Entrance (8, 23) north, reckoned on SevenIsland_SevaultCanyon (7, 18) north
+to_key_door: wild battle, flash seen late: 9 variants, 0 fail
+to_key_door: wild battle seen after a hold to a wall: 5 variants, 0 fail
+to_key_door: map-seam optical-flow drop: 1 variants, 0 fail
 == dex_collection/plans/12-super-rod.plan.json
 to_brother: late warp fade: 1 variants, 0 fail
 to_brother: slow fade-in after every warp: 1 variants, 0 fail
@@ -4747,16 +4761,16 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 2072 variants, 158 fail, on 89 route events
-== wild battle, flash missed: 2072 variants, 702 fail, on 171 route events
-== late warp fade: 542 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 542 variants, 0 fail, on 0 route events
-== warp no-op once: 719 variants, 41 fail, on 32 route events
-== warp no-op: 719 variants, 0 fail, on 0 route events
-== dropped turn tap: 2737 variants, 1196 fail, on 760 route events
-== wild battle, flash seen late: 1248 variants, 154 fail, on 60 route events
-== wild battle seen after a hold to a wall: 401 variants, 3 fail, on 3 route events
-== map-seam optical-flow drop: 66 variants, 50 fail, on 48 route events
+== wild battle: 2089 variants, 159 fail, on 90 route events
+== wild battle, flash missed: 2089 variants, 705 fail, on 172 route events
+== late warp fade: 543 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 543 variants, 0 fail, on 0 route events
+== warp no-op once: 720 variants, 41 fail, on 32 route events
+== warp no-op: 720 variants, 0 fail, on 0 route events
+== dropped turn tap: 2754 variants, 1204 fail, on 763 route events
+== wild battle, flash seen late: 1257 variants, 154 fail, on 60 route events
+== wild battle seen after a hold to a wall: 406 variants, 3 fail, on 3 route events
+== map-seam optical-flow drop: 67 variants, 50 fail, on 48 route events
 == walk_into door-turn overshoot: 42 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1145 variants, 32 fail, on 32 route events
+== unwatched trainer sightline: 1149 variants, 32 fail, on 32 route events
 == repel budget: 180 variants, 11 fail, on 11 route events

@@ -1,0 +1,532 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "119-tanoby-key-boulders",
+    "title": "The Tanoby Key: seven boulders onto seven switches, which brings Unown to the Tanoby Ruins",
+    "start": {
+      "map": "SevenIsland_SevaultCanyon",
+      "tiles": [
+        [7, 18]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "into_room",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [7, 13]
+          ],
+          "facing": "north"
+        },
+        "why": "North through the door (7, 17) onto the room's warp tile (7, 13). The room has no map in PokemonSimulation, so its walks are counted steps."
+      },
+      {
+        "id": "push_first",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "north",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 4
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ],
+          "direction": "north",
+          "tiles": 4,
+          "activate": true,
+          "onto_switch": true
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [7, 3]
+          ],
+          "facing": "north"
+        },
+        "why": "The boulder on (7, 6) onto the switch (7, 2), with Strength turned on for the room."
+      },
+      {
+        "id": "push_second_1",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 2
+            }
+          ],
+          "direction": "west",
+          "tiles": 1
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [8, 6]
+          ],
+          "facing": "west"
+        },
+        "why": "The boulder on (8, 6) to (7, 6)."
+      },
+      {
+        "id": "push_second_2",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            }
+          ],
+          "direction": "north",
+          "tiles": 2
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [7, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "The boulder on (7, 6) to (7, 4)."
+      },
+      {
+        "id": "push_second_3",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            }
+          ],
+          "direction": "west",
+          "tiles": 3,
+          "onto_switch": true
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [5, 4]
+          ],
+          "facing": "west"
+        },
+        "why": "The boulder on (7, 4) onto the switch (4, 4)."
+      },
+      {
+        "id": "push_third",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "south",
+              "tiles": 2
+            }
+          ],
+          "direction": "east",
+          "tiles": 3,
+          "onto_switch": true
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [8, 6]
+          ],
+          "facing": "east"
+        },
+        "why": "The boulder on (6, 6) onto the switch (9, 6)."
+      },
+      {
+        "id": "push_fourth_1",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "west",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            }
+          ],
+          "direction": "east",
+          "tiles": 1
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [8, 10]
+          ],
+          "facing": "east"
+        },
+        "why": "The boulder on (8, 10) to (9, 10)."
+      },
+      {
+        "id": "push_fourth_2",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "west",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            },
+            {
+              "direction": "east",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ],
+          "direction": "north",
+          "tiles": 2,
+          "onto_switch": true
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [9, 9]
+          ],
+          "facing": "north"
+        },
+        "why": "The boulder on (9, 10) onto the switch (9, 8)."
+      },
+      {
+        "id": "push_fifth_1",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "west",
+          "tiles": 1
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [8, 9]
+          ],
+          "facing": "west"
+        },
+        "why": "The boulder on (8, 9) to (7, 9)."
+      },
+      {
+        "id": "push_fifth_2",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 1
+            }
+          ],
+          "direction": "north",
+          "tiles": 5
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [7, 5]
+          ],
+          "facing": "north"
+        },
+        "why": "The boulder on (7, 9) to (7, 4)."
+      },
+      {
+        "id": "push_fifth_3",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ],
+          "direction": "east",
+          "tiles": 3,
+          "onto_switch": true
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [9, 4]
+          ],
+          "facing": "east"
+        },
+        "why": "The boulder on (7, 4) onto the switch (10, 4)."
+      },
+      {
+        "id": "push_sixth_1",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "south",
+              "tiles": 6
+            }
+          ],
+          "direction": "west",
+          "tiles": 1
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [6, 10]
+          ],
+          "facing": "west"
+        },
+        "why": "The boulder on (6, 10) to (5, 10)."
+      },
+      {
+        "id": "push_sixth_2",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "east",
+              "tiles": 3
+            },
+            {
+              "direction": "south",
+              "tiles": 2
+            },
+            {
+              "direction": "west",
+              "tiles": 4
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ],
+          "direction": "north",
+          "tiles": 2,
+          "onto_switch": true
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [5, 9]
+          ],
+          "facing": "north"
+        },
+        "why": "The boulder on (5, 10) onto the switch (5, 8)."
+      },
+      {
+        "id": "push_seventh_1",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "south",
+              "tiles": 1
+            },
+            {
+              "direction": "east",
+              "tiles": 1
+            }
+          ],
+          "direction": "north",
+          "tiles": 3
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [6, 7]
+          ],
+          "facing": "north"
+        },
+        "why": "The boulder on (6, 9) to (6, 6)."
+      },
+      {
+        "id": "push_seventh_2",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "walk_first": [
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "north",
+              "tiles": 1
+            }
+          ],
+          "direction": "west",
+          "tiles": 1,
+          "onto_switch": true,
+          "expect": ["A mysterious rumble echoed"]
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon_TanobyKey",
+          "tiles": [
+            [6, 6]
+          ],
+          "facing": "west"
+        },
+        "why": "The boulder on (6, 6) onto the switch (5, 6); the seventh switch's message proves the ruins are open."
+      },
+      {
+        "id": "out_of_room",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "east",
+              "tiles": 1
+            },
+            {
+              "direction": "south",
+              "tiles": 4
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            },
+            {
+              "direction": "south",
+              "tiles": 3
+            },
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "south",
+              "tiles": 1,
+              "warp": true,
+              "warp_settle_ms": 2500
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "SevenIsland_SevaultCanyon",
+          "tiles": [
+            [7, 18]
+          ],
+          "facing": "south"
+        },
+        "why": "Round the solved boulders to the warp tile (7, 13) and south out of the room."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "postconditions": {
+      "position": {
+        "map": "SevenIsland_SevaultCanyon",
+        "tiles": [
+          [7, 18]
+        ],
+        "facing": "south"
+      }
+    },
+    "notes": "Seven boulders, 32 pushes, from a search over the room's collision map (pokefirered data/maps/SevenIsland_SevaultCanyon_TanobyKey). The boulders go back when the player leaves an unsolved room, so a failed try is retried from the door."
+  }
+}

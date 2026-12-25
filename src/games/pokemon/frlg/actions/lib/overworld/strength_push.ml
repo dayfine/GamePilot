@@ -4,19 +4,39 @@ module Failure = Pokemon_engine.Failure
 module Press = Frlg_overworld.Boulder_press
 
 type args = {
+  walk_first : Scripted_walk.step list;
   direction : Grid_geometry.Direction.t;
   tiles : int;
   activate : bool;
+  onto_switch : bool;
+  expect : string list;
 }
 
 let ( let* ) = J.( let* )
 
+let lines_of ~where a =
+  let* lines = J.list_opt ~where "expect" a in
+  match lines with
+  | None -> Ok []
+  | Some lines -> J.strings (where ^ "expect") (`List lines)
+
+let walk_first_of ~where a =
+  let* steps = Scripted_walk.steps_field ~where "walk_first" a in
+  if List.exists (fun (s : Scripted_walk.step) -> s.warp) steps then
+    J.error "%swalk_first has a warp: the boulder is in the same room." where
+  else Ok steps
+
 let decode ~where a =
+  let* walk_first = walk_first_of ~where a in
   let* direction = Grid_maps.Grid_field.direction ~where "direction" a in
   let* tiles = J.int ~where "tiles" a in
   let* activate = J.bool_or ~where ~default:false "activate" a in
+  let* onto_switch = J.bool_or ~where ~default:false "onto_switch" a in
+  let* expect = lines_of ~where a in
   if tiles < 1 then J.error "%stiles is %d, not 1 or more." where tiles
-  else Ok { direction; tiles; activate }
+  else if expect <> [] && not onto_switch then
+    J.error "%sexpect needs onto_switch." where
+  else Ok { walk_first; direction; tiles; activate; onto_switch; expect }
 
 let args_of a = Action_args.decode ~action:"push_boulder" decode a
 
@@ -50,9 +70,8 @@ let clear_trailing_dialog ~log =
       M.settle_back ~label:"boulder" ~log
   | _ -> ()
 
-let press ~log direction : Press.read =
-  let before = shot () in
-  step_tap direction;
+(* What the tap did, from the shot before it and the still screen now. *)
+let read_tap ~log direction before : Press.read =
   match (before, still_shot ()) with
   | Some before, Some after ->
       let r = Press.read ~before ~after direction in
@@ -66,6 +85,33 @@ let press ~log direction : Press.read =
       log
         "Boulder: no shot of the screen around the tap: read as nothing moved.";
       { scrolled = false; boulder_moved = false }
+
+let press ~log direction =
+  let before = shot () in
+  step_tap direction;
+  read_tap ~log direction before
+
+(* A pressed switch holds the player for a second ([delay 60]) after the
+   boulder's slide; the words come after two more shakes and a sound. *)
+let switch_script_ms = 2000
+let words_ms = 10_000
+
+let wait_out_switch ~log = function
+  | [] ->
+      wait switch_script_ms;
+      Ok ()
+  | expect ->
+      Result.map_error
+        (fun (c : Failure.cause) -> c.detail)
+        (Talk_check.await_said ~log ~box_ms:words_ms expect)
+
+let press_onto_switch ~log ~expect direction =
+  let before = shot () in
+  step_tap direction;
+  log "Boulder: onto the switch; waiting its script out.";
+  Result.map
+    (fun () -> read_tap ~log direction before)
+    (wait_out_switch ~log expect)
 
 let wait_quiet () =
   Q.wait ~quiet_ms:Q.after_battle_quiet_ms ~timeout_ms:Q.battle_exit_timeout_ms
@@ -97,10 +143,12 @@ let clear_interrupt ~flee ~log () =
        (if quiet then "; tapping again" else ""));
   quiet
 
-let checkpoint_game_steps (t : Checkpoint_state.t) : Boulder_push.game_steps =
+let checkpoint_game_steps (t : Checkpoint_state.t) ~expect :
+    Boulder_push.game_steps =
   let log = t.config.log in
   {
     press = press ~log;
+    press_onto_switch = press_onto_switch ~log ~expect;
     clear_interrupt = clear_interrupt ~flee:t.config.flee ~log;
   }
 
@@ -113,7 +161,9 @@ let turn_to (at : Pokemon_engine.Pose.observed) direction =
 let taps t (a : args) =
   Effects.with_probes (Press.probes @ Frlg_readers.Screen_facts.probes)
     (fun () ->
-      Boulder_push.push_tiles (checkpoint_game_steps t) a.direction a.tiles)
+      Boulder_push.push_tiles ~onto_switch:a.onto_switch
+        (checkpoint_game_steps t ~expect:a.expect)
+        a.direction a.tiles)
 
 (* After a whole push, as the fork records it: the walks after it planned
    round the boulder where it stands, or past it once it fell. *)
@@ -133,11 +183,19 @@ let pushed (t : Checkpoint_state.t) at (a : args) =
   | Some why -> M.fail "boulder_push" why
   | None -> note_pushed t at a
 
+let behind_boulder at (a : args) =
+  List.fold_left
+    (fun at (s : Scripted_walk.step) ->
+      Boulder_push.walked_to at s.direction s.tiles)
+    at a.walk_first
+
 let push (t : Checkpoint_state.t) (a : args) =
   match t.at with
   | None ->
       Error (Failure.cause "no_pose" "no reckoned pose before the boulder push")
-  | Some at ->
+  | Some start ->
+      Scripted_walk.walk_steps t a.walk_first;
+      let at = behind_boulder start a in
       turn_to at a.direction;
       M.run (fun () -> pushed t at a)
 
