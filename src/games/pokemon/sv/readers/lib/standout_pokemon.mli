@@ -3,7 +3,7 @@
     object detector there. {!Overworld_pokemon} knows one sunlit yellow; this
     one takes whatever is not grass-coloured, joins the pieces that touch, and
     keeps a shape that is ringed by grass, solid, and coloured as no companion,
-    rock, tree or flower is. *)
+    rock, tree or flower is. Read it only where {!Overworld.shown} holds. *)
 
 (** What a shape's colours say it is. *)
 type kind =
