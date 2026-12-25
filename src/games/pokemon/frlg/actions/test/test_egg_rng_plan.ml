@@ -12,9 +12,11 @@ let obj json =
 let fallback : Wild_rng_plan.trainer_ids =
   { tid = Some 12345; sid = Some 54321 }
 
-let decode json =
-  Egg_rng_plan.decode ~fallback ~default_frame_model:"switch" (obj json)
+let decode ?options json =
+  Egg_rng_plan.decode ?options ~fallback ~default_frame_model:"switch"
+    (obj json)
 
+let single = Run_options.set Run_options.none "aim" "single"
 let int = equal_to ~printer:string_of_int
 let bool = equal_to ~printer:string_of_bool
 let string = equal_to ~printer:Fun.id
@@ -22,8 +24,8 @@ let pair = equal_to ~printer:(fun (a, b) -> Printf.sprintf "(%d, %d)" a b)
 let show_seed = function None -> "none" | Some s -> Printf.sprintf "%04X" s
 let seed = equal_to ~printer:show_seed
 
-let decoded json f =
-  match decode json with
+let decoded ?options json f =
+  match decode ?options json with
   | Ok p -> f p
   | Error _ -> assert_failure ("does not decode: " ^ json)
 
@@ -49,8 +51,11 @@ let decode_tests =
           assert_that p.seeds (string "rng_seeds_switch_fr_eng.json")) );
     ( "the egg species defaults to egg" >:: fun _ ->
       decoded pickup (fun p -> assert_that p.species (string "egg")) );
-    ( "rare candies default to 5" >:: fun _ ->
-      decoded pickup (fun p -> assert_that p.rare_candies (int 5)) );
+    ( "rare candies default to 10" >:: fun _ ->
+      decoded pickup (fun p -> assert_that p.rare_candies (int 10)) );
+    ( "a plan's rare candies win over the default" >:: fun _ ->
+      decoded {|{"phase": "pickup", "rare_candies": 3}|} (fun p ->
+          assert_that p.rare_candies (int 3)) );
     ( "the hatch's max_steps is read" >:: fun _ ->
       decoded {|{"phase": "hatch", "max_steps": 300}|} (fun p ->
           assert_that p.hatch_steps (int 300)) );
@@ -107,7 +112,7 @@ let seed_pin_tests =
 let pinned_target_tests =
   [
     ( "a pinned plan aims at the save's egg" >:: fun _ ->
-      decoded
+      decoded ~options:single
         {|{"phase": "pickup", "tid": 15287, "sid": 51290, "held_seed": "A91A",
            "held_advances": [594, 594], "pickup_seed": "9177",
            "pickup_advances": [2000, 20000]}|}
@@ -122,7 +127,8 @@ let pinned_target_tests =
           | Error e -> assert_failure e) );
   ]
 
-let held_plan = lazy (Result.get_ok (decode {|{"phase": "held"}|}))
+let held_plan =
+  lazy (Result.get_ok (decode ~options:single {|{"phase": "held"}|}))
 
 let held_target =
   lazy

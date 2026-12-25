@@ -27,9 +27,9 @@ let of_kind = function
   | Static -> { tries = 25; seconds_per_try = 150; allowance_s = 3600 }
   (* Median 730 s over 34 tries, each with the ferry, a Fly and the search. *)
   | Roaming -> { tries = 20; seconds_per_try = 900; allowance_s = 900 }
-  (* Mean 65 s for a reset that finds no egg, 157 s for a wrong seed. One that
-     hatches a test egg takes 1240 s, up to 1887 s, and few tries can hold
-     many of them: the allowance is for eight, at 1350 s each. *)
+  (* A reset that finds no egg takes a minute or two; one that hatches a test
+     egg takes twenty, or forty and more. The allowance is for eight of those,
+     as even a few tries can hold many. *)
   | Egg_held -> { tries = 99; seconds_per_try = 100; allowance_s = 10800 }
   (* The budget of a try that hatches, not the average: a try that misses the
      seed is far shorter, and better calibration means more tries hatch. *)

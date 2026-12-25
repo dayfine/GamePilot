@@ -127,16 +127,17 @@ TID and SID.
 ### Aiming between two shiny advances
 
 The Switch's presses land about 3 advances either side of the aim, so one shiny pickup advance is hit
-on about 14% of the tries that reach the right seed. `--options aim=pair` picks instead the egg with
-the best chance: two shiny pickup advances close together, with the aim on or between them.
+on about 14% of the tries that reach the right seed. So the program picks the egg with the best
+chance: two shiny pickup advances close together, with the aim on or between them.
+`--options aim=single` picks the soonest shiny egg instead.
 
 With the trainer ID 15287 and secret ID 51290:
 
 - low: about 24%, held 2EC0 at 2474, pickup 4D22 aimed at 4473 (shiny at 4472 and 4475);
 - medium: about 27%, held 2EC0 at 1896, pickup 4D22 aimed at 4012 (shiny at 4012 and 4013).
 
-Each reset waits 11 to 21 seconds longer. The plans' `pair` ranges keep the search to seeds next to
-the calibrated ones.
+Each reset waits 11 to 21 seconds longer than for the soonest egg. The search keeps to seeds next to
+the calibrated ones, and takes the soonest egg when they hold no such pair for your trainer IDs.
 
 Pass the same `aim` to `02` and `03`. `02` keeps it with the held frame it saved, and `03` follows
 that, so an egg already held for a single target keeps its pickup whatever `aim` says. A plain egg
@@ -144,7 +145,7 @@ from the aim itself is a miss when the aim is not shiny, and the run tries again
 
 A target with no hit of its own starts from the timing offsets the last target at the same
 compatibility learned, on each side. Only its hits are its own, so `02` still hatches a test egg to
-confirm the new held frame. The default is `single`.
+confirm the new held frame.
 
 After a shiny, `03` saves at once wherever it hatched (so a later failure keeps it), then flies to
 Four Island's Center door, where the pass saves and `04-egg-deposit` starts.
@@ -171,8 +172,8 @@ Give each as `--options KEY=VALUE`:
 | `parent_slot` | text | optional | where the parent is kept, as BOX/POS (position 0-29), when that is not its living-dex slot: taken from there and put back there (an in-game trade's Mr. Mime in Box 1) |
 | `held_seed` | text | optional | the held frame's seed (hex) 02-egg-held saved on, for 03-egg-pickup |
 | `held_advance` | 0 to 100000 | optional | the held frame's advance 02-egg-held saved on, for 03-egg-pickup |
-| `aim` | single \| pair | optional | single (the default): the soonest shiny egg; pair: an aim between two shiny pickup advances close together, likelier per try. Give 02 and 03 the same; 03 follows the one 02 saved for |
-| `attempts` | 1 to 99 | optional | pickup attempts, each a reset, the timed egg and its hatch (default: the plan's) |
+| `aim` | single \| pair | optional | pair (the default): an aim between two shiny pickup advances close together, likelier per try, or the soonest shiny egg when there is no such pair; single: always the soonest. Give 02 and 03 the same; 03 follows the one 02 saved for |
+| `attempts` | 1 to 99 | optional | resets 02-egg-held or 03-egg-pickup may use, most of the pickup's with an egg to hatch (default: the plan's) |
 | `held_save` | yes \| no | optional | the held phase saves on the commit rule (yes, the default) or only logs it (no: a first console test that keeps the save) |
 | `held_check` | yes \| no | optional | after the held phase's save, hatch a test egg to confirm the held frame (yes, about 24 min more) or leave that to the pickup's first eggs (no, the default); held_save=no always hatches it |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
@@ -205,7 +206,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to the first of Boxes 4, 1 and 2 with room, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 679598cdf9d7 -->
+<!-- plans: 9161dfd50c31 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,

@@ -4068,7 +4068,7 @@ none
 no repeat
 == egg_rng/plans/02-egg-held.plan.json
 frlg 02-egg-held from (no start): 1 game_action
-egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low","egg_species":"squirtle","species_option":"species","pickup_seed":"4AA3","pickup_advances":[2000,20000],"pair":{"held_seed":"2EC0","held_advances":[600,4000],"pickup_seeds":["4AA3","9177","4D22"],"pickup_advances":[2000,6000]},"rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":99} => FourIsland (16, 15) north
+egg_held: [egg_rng] game_action {"phase":"held","compatibility":"low","egg_species":"squirtle","species_option":"species","pickup_seed":"4AA3","pickup_advances":[2000,20000],"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":99} => FourIsland (16, 15) north
 retries 0
 postconditions:
 none
@@ -4088,7 +4088,7 @@ none
 no repeat
 == egg_rng/plans/03-egg-pickup.plan.json
 frlg 03-egg-pickup from FourIsland (16, 15) north: 3 game_action
-egg_pickup: [egg_rng] game_action {"phase":"pickup","compatibility":"low","egg_species":"squirtle","species_option":"species","pickup_seed":"4AA3","pickup_advances":[2000,20000],"pair":{"held_seed":"2EC0","held_advances":[600,4000],"pickup_seeds":["4AA3","9177","4D22"],"pickup_advances":[2000,6000]},"pickup_ingame_offset":-25,"rare_candies":10,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":20}
+egg_pickup: [egg_rng] game_action {"phase":"pickup","compatibility":"low","egg_species":"squirtle","species_option":"species","pickup_seed":"4AA3","pickup_advances":[2000,20000],"pickup_ingame_offset":-25,"parent_a_ivs":[31,26,22,28,29,29],"parent_b_ivs":[25,5,4,13,3,25],"attempts":20}
 save_shiny: [save_game] game_action {}
 to_center: [fly] game_action {"town":"FourIsland"} => FourIsland (18, 21) south
 retries 0
