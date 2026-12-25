@@ -8,14 +8,15 @@ module Pocket = Fake_ball_pocket
 let case name input expectation = { Table_test.name; input; expectation }
 
 (* Each throw's outcome, then what left the pocket and whether the bag closed. *)
-let throws ?unread_finds ?(times = 1) rows choice ball () =
-  let pocket = Pocket.make ?unread_finds rows in
+let throws ?unread_finds ?unread_names ?(times = 1) rows choice ball () =
+  let pocket = Pocket.make ?unread_finds ?unread_names rows in
   let throw _ =
     match
       Battle_ball.throw_with (Pocket.game_steps pocket) ~log:ignore choice ball
     with
     | Thrown shown -> "threw " ^ shown
-    | Not_thrown why -> why
+    | No_ball why -> why
+    | Not_thrown why -> "not thrown: " ^ why
   in
   let outcomes = List.init times throw in
   Printf.sprintf "%s; %d thrown, bag %s"
@@ -51,6 +52,13 @@ let cases =
     case "named: a list that did not read is read once more"
       (throws ~unread_finds:1 balls Named "luxury-ball")
       "threw LUXURY BALL; 1 thrown, bag closed";
+    case "a name under the cursor that did not read is read once more"
+      (throws ~unread_names:1 balls Named "luxury-ball")
+      "threw LUXURY BALL; 1 thrown, bag closed";
+    case "a name under the cursor that never reads: its ball is not thrown"
+      (throws ~unread_names:2 balls Named "luxury-ball")
+      "not thrown: the ball under the cursor does not read; 0 thrown, bag \
+       closed";
     case "named: the Master Ball the plan names"
       (throws balls Named "master-ball")
       "threw MASTER BALL; 1 thrown, bag closed";
@@ -74,8 +82,8 @@ let cases =
       "threw LUXURY BALL; 1 thrown, bag closed";
     case "a row: its Master Ball is not thrown"
       (throws balls (row 2) "row 2's ball")
-      "the row holds a Master Ball, which the plan does not name; 0 thrown, \
-       bag closed";
+      "not thrown: the row holds a Master Ball, which the plan does not name; \
+       0 thrown, bag closed";
     case "a row: its Master Ball, allowed"
       (throws balls (row ~master_ok:true 2) "row 2's ball")
       "threw MASTER BALL; 1 thrown, bag closed";

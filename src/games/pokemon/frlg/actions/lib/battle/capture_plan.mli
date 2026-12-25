@@ -23,6 +23,10 @@ type t = {
   ball : string;  (** the ball's slug: one of {!balls} *)
   pace : Grid_geometry.Direction.t;
       (** the way to step for a battle, and back ({!Pacing}) *)
+  skip_other_shinies : bool;
+      (** ["skip_other_shinies"] (default [false]): an RNG hunt resets a
+          possible shiny it does not list away, instead of leaving it on the
+          screen for a person *)
 }
 
 val default_ball : string
@@ -31,6 +35,9 @@ val default_ball : string
 val balls : string list
 (** The supported Poké Balls: ["poke-ball"], ["great-ball"], ["ultra-ball"],
     ["luxury-ball"], ["master-ball"]. *)
+
+val max_ball_bound : int
+(** The most ["balls"] may be: a whole stack, 999. *)
 
 val read : where:string -> Json_field.obj -> (t, string) result
 (** {!decode}'s reader, for an action whose args hold a capture's

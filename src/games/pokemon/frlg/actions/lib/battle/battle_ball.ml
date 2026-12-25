@@ -6,7 +6,7 @@ type choice =
   | Named_or of string list
   | On_row of { row : int; master_ok : bool }
 
-type outcome = Thrown of string | Not_thrown of string
+type outcome = Thrown of string | No_ball of string | Not_thrown of string
 
 type game_steps = {
   open_balls : unit -> unit;
@@ -40,14 +40,26 @@ let held steps choice ball =
   if found steps ball then Some ball
   else List.find_opt (found_from_top steps) (stand_ins choice)
 
+(* A name drawn late does not read: it is read once more. *)
+let cursor_name steps =
+  match steps.read_cursor () with
+  | None -> steps.read_cursor ()
+  | shown -> shown
+
+let not_thrown fmt = Printf.ksprintf (fun why -> Error (Not_thrown why)) fmt
+
+let not_in_pocket ball =
+  No_ball (Printf.sprintf "no %s found in the Poké Balls pocket" ball)
+
 let ball_under_cursor steps choice ball =
-  match (choice, steps.read_cursor ()) with
-  | _, None -> Error "the ball under the cursor does not read"
-  | _, Some shown when shown = cancel_row -> Error "no ball on that row"
+  match (choice, cursor_name steps) with
+  | _, None -> not_thrown "the ball under the cursor does not read"
+  | _, Some shown when shown = cancel_row ->
+      Error (No_ball "no ball on that row")
   | Named, Some shown when not (reads ball shown) ->
-      Error (Printf.sprintf "%s is under the cursor, not %s" shown ball)
+      not_thrown "%s is under the cursor, not %s" shown ball
   | On_row { master_ok = false; _ }, Some shown when reads master_ball shown ->
-      Error "the row holds a Master Ball, which the plan does not name"
+      not_thrown "the row holds a Master Ball, which the plan does not name"
   | _, Some shown -> Ok shown
 
 let choose steps choice ball =
@@ -55,8 +67,7 @@ let choose steps choice ball =
   | Named | Named_or _ -> (
       match held steps choice ball with
       | Some ball -> ball_under_cursor steps Named ball
-      | None ->
-          Error (Printf.sprintf "no %s found in the Poké Balls pocket" ball))
+      | None -> Error (not_in_pocket ball))
   | On_row { row; _ } ->
       steps.move_down row;
       ball_under_cursor steps choice ball
@@ -68,10 +79,12 @@ let throw_with steps ~log choice ball =
       log (Printf.sprintf "Bag: throwing the %s (asked for %s)." shown ball);
       steps.throw_at_cursor ();
       Thrown shown
-  | Error why ->
-      log ("Bag: no ball thrown: " ^ why ^ ".");
+  | Error refused ->
+      (match refused with
+      | No_ball why | Not_thrown why -> log ("Bag: no ball thrown: " ^ why ^ ".")
+      | Thrown _ -> ());
       steps.close_bag ();
-      Not_thrown why
+      refused
 
 (* The fork's taps here: 160 ms held, then 640 ms. *)
 let throw_press_ms = 640

@@ -165,7 +165,7 @@ let break_out ~throws pocket ~log (config : Battle_catch_steps.config)
           policy.ball_name
       with
       | Thrown _ -> go (left - 1)
-      | Not_thrown _ -> CR.No_balls summary
+      | No_ball _ | Not_thrown _ -> CR.No_balls summary
   in
   go throws
 
@@ -181,7 +181,7 @@ let policy_catch ?(spec = spec) ~throws pocket =
 let shiny_thrown ~throws rows =
   let pocket = Pocket.make rows in
   let _, catch = policy_catch ~throws pocket in
-  ignore (catch.catch_battle () : CR.outcome);
+  ignore (catch.catch_battle ~shiny:true : CR.outcome);
   Pocket.thrown pocket
 
 let next_best_when_gone _ =
@@ -232,6 +232,31 @@ let left_for_a_person _ =
        (Pokemon_engine.needs_takeover_code
       ^ " after 1 resets, handed over 1 times"))
 
+(* The limits a catch runs with, in a hunt whose plan stops at 5 balls. *)
+let limits ~shiny =
+  let seen = ref (0, 0) in
+  let steps =
+    Rng_calibrated_steps.make ~log:ignore ~show_counters:ignore
+      ~run_catch:(fun ~log:_ _ policy ->
+        seen := (policy.max_balls, policy.max_turns);
+        CR.No_balls summary)
+      ~read_foe:(fun () -> None)
+      { spec with capture = { capture with max_balls = 5 } }
+  in
+  let catch = Option.get steps.policy_catch in
+  ignore (catch.catch_battle ~shiny : CR.outcome);
+  !seen
+
+let balls_and_turns =
+  equal_to ~printer:(fun (balls, turns) ->
+      Printf.sprintf "%d balls, %d turns" balls turns)
+
+let shiny_past_the_limits _ =
+  assert_that (limits ~shiny:true) (balls_and_turns (999, 2997))
+
+let others_keep_the_limits _ =
+  assert_that (limits ~shiny:false) (balls_and_turns (5, 80))
+
 (* A miss caught with the ball on row 1, a Master Ball the plan does not name. *)
 let miss_thrown ~keep_plain =
   let pocket = Pocket.make [ "LUXURY BALL"; "MASTER BALL" ] in
@@ -260,6 +285,10 @@ let () =
            >:: next_best_when_gone;
            "a shiny with only an unnamed Master Ball: it is not thrown"
            >:: master_ball_kept;
+           "a shiny is thrown balls past the plan's limits"
+           >:: shiny_past_the_limits;
+           "another foe's catch keeps the plan's limits"
+           >:: others_keep_the_limits;
            "a shiny with no ball left is not reset away" >:: left_for_a_person;
            "a miss takes the row's Master Ball, the reset gives it back"
            >:: miss_takes_master;

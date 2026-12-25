@@ -3,13 +3,14 @@ module Shiny = Frlg_readers.Shiny_encounter_reader
 
 type summary_reading = Star of string | No_star of string option
 type miss_catch = { reading : summary_reading; battle : CR.summary }
+type unlisted_shiny = Skip of string | Hand_over of string
 
 type policy_catch_steps = {
   find_encounter : unit -> bool;
   detect_shiny : (unit -> Shiny.reading) option;
   on_miss : party:int -> miss_catch option;
-  leave_shiny : unit -> string option;
-  catch_battle : unit -> CR.outcome;
+  leave_shiny : unit -> unlisted_shiny option;
+  catch_battle : shiny:bool -> CR.outcome;
   finish_catch : Capture.destination -> bool;
   hand_over : string -> unit;
 }
@@ -108,18 +109,7 @@ let confirm_summary ?read_shiny game_steps plan ~attempt ~total ~party cap =
 type intro =
   | Unchecked
   | Missed of miss_catch option
-  | Not_kept of string
   | Maybe_shiny of Shiny.verdict
-
-let maybe_shiny ~label game_steps (pc : policy_catch_steps) verdict =
-  match pc.leave_shiny () with
-  | None -> Maybe_shiny verdict
-  | Some species ->
-      game_steps.log
-        (Printf.sprintf
-           "%s: the foe is %s, which this hunt does not keep: not caught." label
-           species);
-      Not_kept species
 
 let check_intro ~label game_steps ~attempt ~total ~party
     (pc : policy_catch_steps) =
@@ -127,20 +117,10 @@ let check_intro ~label game_steps ~attempt ~total ~party
   | None -> Unchecked
   | Some detect ->
       report game_steps ~attempt ~total "encounter";
-      let reading = detect () in
+      let reading = Effects.outside_time_limit detect in
       game_steps.log (label ^ ": " ^ Shiny.format_reading reading);
       if reading.verdict = Shiny.Not_shiny then Missed (pc.on_miss ~party)
-      else maybe_shiny ~label game_steps pc reading.verdict
-
-(* Why a possible shiny's catch did not get it. *)
-let lost_reason = function
-  | CR.Paused { reason; _ } -> Some ("the catch paused: " ^ reason)
-  | CR.Failed { reason; _ } -> Some ("the catch failed: " ^ reason)
-  | CR.No_balls _ -> Some "the bag has no ball for it"
-  | CR.Foe_ended _ -> Some "the battle ended without a catch"
-  | CR.Foe_fainted _ -> Some "the battle ended with no nickname question"
-  | CR.Got_away _ -> Some "we ran from the battle"
-  | CR.Caught _ -> None
+      else Maybe_shiny reading.verdict
 
 let hand_over (pc : policy_catch_steps) reason =
   pc.hand_over reason;
@@ -171,13 +151,13 @@ let policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro = function
   | CR.Got_away _ -> failed "ran from the battle"
   | CR.Failed { reason; _ } -> failed reason
 
-(* A possible shiny the catch could not finish is tried again: the next
-   attempt resets and times the same target. With no ball left, the next would
-   end the same: it stays on the screen, for a person. *)
+(* A possible shiny still on the screen is left there for a person. One gone
+   with its battle is tried again: the next attempt resets and times the same
+   target. *)
 let after_catch game_steps pc plan ~attempt ~total ~party intro outcome =
-  match (intro, outcome, lost_reason outcome) with
-  | Maybe_shiny _, CR.No_balls _, Some reason -> hand_over pc reason
-  | Maybe_shiny _, _, Some reason ->
+  match (intro, Uncaught_foe.of_outcome outcome) with
+  | Maybe_shiny _, Some (Uncaught_foe.On_screen reason) -> hand_over pc reason
+  | Maybe_shiny _, Some (Uncaught_foe.Gone reason) ->
       game_steps.log
         ("The shiny was lost (" ^ reason ^ "): the next attempt resets for it.");
       { end_ = Shiny_lost reason; capture = None }
@@ -195,19 +175,36 @@ let after_miss game_steps plan ~attempt ~total caught =
       match r.end_ with Shiny | Plain_kept -> r | _ -> missed)
   | _ -> missed
 
+(* No time limit may cut a battle that may hold a shiny. *)
+let run_shiny_catch ~label game_steps (pc : policy_catch_steps) catch =
+  Effects.outside_time_limit @@ fun () ->
+  match pc.leave_shiny () with
+  | None -> catch ~shiny:true
+  | Some (Hand_over species) ->
+      hand_over pc ("the foe is " ^ species ^ ", which this hunt does not list")
+  | Some (Skip species) ->
+      game_steps.log
+        (Printf.sprintf
+           "%s: the foe is %s, and the plan skips other shinies: not caught."
+           label species);
+      { end_ = Shiny_not_kept species; capture = None }
+
 let run_policy_catch ~label game_steps (pc : policy_catch_steps)
     (plan : Capture_plan.t) ~attempt ~total ~party =
   report game_steps ~attempt ~total "reset";
   if not (pc.find_encounter ()) then
     { end_ = Capture_ended No_encounter; capture = None }
   else
-    match check_intro ~label game_steps ~attempt ~total ~party pc with
+    let intro = check_intro ~label game_steps ~attempt ~total ~party pc in
+    let catch ~shiny =
+      report game_steps ~attempt ~total "catch";
+      after_catch game_steps pc plan ~attempt ~total ~party intro
+        (pc.catch_battle ~shiny)
+    in
+    match intro with
     | Missed caught -> after_miss game_steps plan ~attempt ~total caught
-    | Not_kept species -> { end_ = Shiny_not_kept species; capture = None }
-    | (Unchecked | Maybe_shiny _) as intro ->
-        report game_steps ~attempt ~total "catch";
-        after_catch game_steps pc plan ~attempt ~total ~party intro
-          (pc.catch_battle ())
+    | Unchecked -> catch ~shiny:false
+    | Maybe_shiny _ -> run_shiny_catch ~label game_steps pc catch
 
 let run_legacy game_steps (plan : Capture_plan.t) ~attempt ~total ~party =
   report game_steps ~attempt ~total "reset";
@@ -289,7 +286,7 @@ let message r =
   | Not_shiny_intro -> "Wild RNG: battle intro was not shiny; skipped catch."
   | Shiny_not_kept species ->
       "Wild RNG: a possible shiny " ^ species
-      ^ " was left: this hunt does not keep it."
+      ^ " was left: the plan skips other shinies."
   | Catch_paused reason -> "Wild RNG: catch paused for user: " ^ reason ^ "."
   | Capture_ended e -> "Wild RNG: the capture ended " ^ Capture.end_name e ^ "."
   | Party_full ->

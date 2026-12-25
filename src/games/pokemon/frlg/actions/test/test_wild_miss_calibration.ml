@@ -145,14 +145,18 @@ let uncaught_cases =
 
 (* A shiny Nidorino met by a hunt that keeps only Exeggcute and Rhyhorn, or a
    foe read as [foe]: what [leave_shiny] answers, and attempt 2's exclusions. *)
-let shiny_met foe =
+let shiny_met ?(skip_other_shinies = false) foe =
   let seen_exclusions = ref [] in
   let spec = uncaught_spec ~seen_exclusions in
   let keeps_shiny s = List.mem s [ "exeggcute"; "rhyhorn" ] in
   let steps =
     Rng_calibrated_steps.make ~log:ignore
       ~read_foe:(fun () -> foe)
-      { spec with keeps_shiny }
+      {
+        spec with
+        keeps_shiny;
+        capture = { spec.capture with skip_other_shinies };
+      }
   in
   let catch = Option.get steps.policy_catch in
   ignore (catch.find_encounter () : bool);
@@ -160,14 +164,22 @@ let shiny_met foe =
   ignore (catch.find_encounter () : bool);
   (left, !seen_exclusions)
 
-let left_as = equal_to ~printer:(Option.value ~default:"caught")
+let left_as =
+  equal_to ~printer:(function
+    | None -> "caught"
+    | Some (Wild_rng.Skip species) -> "reset: " ^ species
+    | Some (Hand_over species) -> "handed over: " ^ species)
 
 let not_kept_cases =
   [
-    ( "a shiny the hunt does not keep is left" >:: fun _ ->
+    ( "a shiny the hunt does not list is handed over" >:: fun _ ->
       assert_that
         (fst (shiny_met (Some "nidorino")))
-        (left_as (Some "nidorino")) );
+        (left_as (Some (Wild_rng.Hand_over "nidorino"))) );
+    ( "a shiny the plan skips is reset" >:: fun _ ->
+      assert_that
+        (fst (shiny_met ~skip_other_shinies:true (Some "nidorino")))
+        (left_as (Some (Wild_rng.Skip "nidorino"))) );
     ( "a left shiny's target is excluded from the next attempt" >:: fun _ ->
       assert_that (snd (shiny_met (Some "nidorino"))) (pairs [ (0x1E44, 1705) ])
     );
@@ -246,7 +258,7 @@ let hunt ?(intro = Frlg_readers.Shiny_encounter_reader.Not_shiny) ~keep_plain
       {
         live with
         detect_shiny = Some (Fun.const reading);
-        catch_battle = Fun.const caught;
+        catch_battle = (fun ~shiny:_ -> caught);
         finish_catch = Fun.const true;
       }
   in

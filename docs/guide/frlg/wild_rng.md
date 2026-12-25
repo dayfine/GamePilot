@@ -84,8 +84,18 @@ sh run/run_checkpoints_on_mgba.sh frlg.wild_rng --from 01-route10-grass --to 02-
 <!-- /generated -->
 
 - **No ball:** The run does not start without the ball the plan names (`no_ball`). If that ball
-  runs out during a shiny's battle, an Ultra, Great or Poké Ball is thrown instead; with none
-  left, the game is suspended on HOME with the shiny on the screen and nothing is reset.
+  runs out during a shiny's battle, an Ultra, Great or Poké Ball is thrown instead.
+- **A shiny still on the screen** is never reset away. Its battle goes on past the plan's `balls`
+  and turn limits and the checkpoint's time limit, while the bag has balls. The game is then
+  suspended on HOME with the shiny on the screen, the run ends as `needs_takeover` with no retry,
+  and the log says why. This happens when:
+  - no ball is left;
+  - the catch cannot go on: no healthy Pokémon to send in, a screen it does not know, or a step
+    that failed, such as a ball whose name did not read twice;
+  - the foe is a species the hunt does not list (Safari Zone). With `"skip_other_shinies": true`
+    in the plan, as in all of Dex Collection's Safari plans, such a shiny is reset away instead.
+- **A shiny gone with its battle:** it fled, fainted, or the whole party did. The next attempt
+  resets and times the same target; after the last one the run fails (`wild_rng_shiny_lost`).
 
 ## Known limits
 
@@ -145,7 +155,8 @@ look at its summary instead.
 
 A plain catch of another species, or one whose name does not read, is still reset. A caught shiny
 of any species is kept. A Safari hunt still does not catch every shiny it meets: one that is
-neither its target nor a Safari species the save still needs is left, as without the option.
+neither its target nor a Safari species the save still needs is left on the screen for a person,
+or reset with `"skip_other_shinies"`, as without the option.
 
 **On the Switch.** A plan that names no `frame_model` or `seeds` takes the backend's: on the
 Switch, `Frlg_rng.Rng_timings.switch` (two advances a frame, as the C++ counts) and

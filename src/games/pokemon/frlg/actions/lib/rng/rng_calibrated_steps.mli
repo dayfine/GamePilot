@@ -56,7 +56,7 @@ val make_policy_catch :
   find_encounter:(unit -> bool) ->
   visual_shiny_check:bool ->
   on_miss:(party:int -> Wild_rng.miss_catch option) ->
-  ?leave_shiny:(unit -> string option) ->
+  ?leave_shiny:(unit -> Wild_rng.unlisted_shiny option) ->
   ?run_catch:run_catch ->
   config:Battle_catch_steps.config ->
   adapt:(unit -> policy -> policy) ->
@@ -82,7 +82,7 @@ val policy_catch_for :
   ?reset_mode:Rng_reset.mode ->
   find_encounter:(unit -> bool) ->
   ?on_miss:(party:int -> Wild_rng.miss_catch option) ->
-  ?leave_shiny:(unit -> string option) ->
+  ?leave_shiny:(unit -> Wild_rng.unlisted_shiny option) ->
   ?run_catch:run_catch ->
   ?adapt:(unit -> policy -> policy) ->
   ?shiny_ball_row:int ->
@@ -145,7 +145,8 @@ type spec = {
   visual_shiny_check : bool;  (** Whether battle-intro shiny detection runs. *)
   keeps_shiny : string -> bool;
       (** Whether a shiny of this species is caught; one that is not is left and
-          its target set aside ({!Wild_rng.policy_catch_steps.leave_shiny}). *)
+          its target set aside ({!Wild_rng.policy_catch_steps.leave_shiny}):
+          left for a person, or reset when the plan skips other shinies. *)
   keep_plain : bool;
       (** {!Wild_rng.game_steps.keep_plain}. A miss is then caught and its
           Summary read and calibrated on on mGBA too. *)

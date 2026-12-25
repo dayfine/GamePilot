@@ -126,6 +126,7 @@ let rattata =
     max_balls = 5;
     ball = "poke-ball";
     pace = East;
+    skip_other_shinies = false;
   }
 
 let new_species =

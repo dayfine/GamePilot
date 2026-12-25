@@ -173,7 +173,7 @@ let fake_throw (battle : _ B.game_steps) choice name =
     | On_row { row; _ } -> row
   in
   let used = battle.use_item { pocket = Bag.Poke_balls; row; on_slot = None } in
-  Ok (if used then Battle_ball.Thrown name else Not_thrown "none")
+  Ok (if used then Battle_ball.Thrown name else No_ball "none")
 
 let make_steps ~battle =
   Battle_catch_steps.make ~battle ~throw_ball:(fake_throw battle)
@@ -639,6 +639,26 @@ let test_named_ball_not_the_top_row () =
     [ "LUXURY BALL" ];
   assert_eq "named ball: no item used by row" (get_actions ()) []
 
+(* A ball that is there and does not read is not an empty bag. *)
+let test_unread_ball_is_not_no_balls () =
+  let battle, _ = make_fake_battle [ B.Action_menu; B.Battle_over ] in
+  let throw_ball _ _ = Ok (Battle_ball.Not_thrown "the name does not read") in
+  let outcome, _ =
+    run_with_hud
+      [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ]
+      (fun () ->
+        Catch_runner.run
+          (Battle_catch_steps.make ~battle ~throw_ball ~catch_end:caught_end
+             Battle_catch_steps.default_config)
+          (Catch_policies.phase1_policy Catch_policies.default_phase1_slots))
+  in
+  assert_eq "an unread ball: the catch failed, for that reason" outcome
+    (Catch_runner.Failed
+       {
+         reason = "no ball thrown: the name does not read";
+         summary = { turns = 0; balls_thrown = 0; switches = 0; heals = 0 };
+       })
+
 let test_turns_grow_with_balls () =
   let turns ~max_balls =
     (Catch_policies.phase1_policy ~max_balls Catch_policies.default_phase1_slots)
@@ -650,6 +670,7 @@ let test_turns_grow_with_balls () =
 
 let () =
   test_named_ball_not_the_top_row ();
+  test_unread_ball_is_not_no_balls ();
   test_turns_grow_with_balls ();
   test_battle_over_after_throw_asks_the_end ();
   test_use_next_after_a_ball ();

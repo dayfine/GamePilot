@@ -209,7 +209,7 @@ and advance_throw ~deadline polls =
 
 let throw_ball ~log ball () : Capture.throw_end =
   match Battle_ball.(throw_with console_game_steps) ~log Named ball with
-  | Not_thrown _ -> No_balls
+  | No_ball _ | Not_thrown _ -> No_balls
   | Thrown _ ->
       Effects.with_probes Dialog.yes_no_probes (fun () ->
           wait_for_throw ~deadline:(Effects.now () +. float throw_timeout_ms) 1)

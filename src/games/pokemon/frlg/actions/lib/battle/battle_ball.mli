@@ -15,7 +15,11 @@ type choice =
 (** What came of one throw. *)
 type outcome =
   | Thrown of string  (** The name read on the screen (["LUXURY BALL"]). *)
-  | Not_thrown of string  (** Why; the bag is closed, nothing was used. *)
+  | No_ball of string
+      (** The pocket has none to throw: what was looked for. The bag is closed.
+      *)
+  | Not_thrown of string
+      (** Why the ball under the cursor was not thrown; the bag is closed. *)
 
 type game_steps = {
   open_balls : unit -> unit;
@@ -44,7 +48,8 @@ val named_master : string -> bool
 val throw_with :
   game_steps -> log:(string -> unit) -> choice -> string -> outcome
 (** The throw on these steps. The ball under the cursor is read before the A,
-    and logged; a ball not found is looked for once more from the top. *)
+    and logged; a name that does not read is read once more, and a ball not
+    found is looked for once more from the top. *)
 
 val throw :
   log:(string -> unit) ->

@@ -55,6 +55,7 @@ let read_wild ~options ~where args =
         max_balls;
         ball;
         pace;
+        skip_other_shinies = false;
       }
     in
     Ok (method_, Capture_plan.apply_options options plan)

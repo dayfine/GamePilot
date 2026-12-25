@@ -52,6 +52,7 @@
           "species": "exeggcute",
           "location": "safari_zone_entrance",
           "ball": "safari-ball",
+          "skip_other_shinies": true,
           "balls": 30
         },
         "why": "Timed Wild RNG encounter in the Center area, thrown at by the Safari turn table for exeggcute; a flee is a failed attempt."

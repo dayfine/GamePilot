@@ -9,6 +9,7 @@ type t = {
   max_balls : int;
   ball : string;
   pace : Grid_geometry.Direction.t;
+  skip_other_shinies : bool;
 }
 
 let balls =
@@ -80,6 +81,9 @@ let pace ~where args =
    read them, so args with two bad fields report the same one. *)
 let read ~where args =
   let* () = not_ported ~where args in
+  let* skip_other_shinies =
+    J.bool_or ~where ~default:false "skip_other_shinies" args
+  in
   let* pace = pace ~where args in
   let* ball = ball ~where args in
   let* max_balls =
@@ -93,7 +97,7 @@ let read ~where args =
     bounded ~where "catches" ~default:default_catches ~max:max_catches args
   in
   let+ target = target ~where args in
-  { target; catches; max_encounters; max_balls; ball; pace }
+  { target; catches; max_encounters; max_balls; ball; pace; skip_other_shinies }
 
 let decode args = Action_args.decode ~action:"capture" read args
 

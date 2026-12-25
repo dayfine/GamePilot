@@ -53,6 +53,12 @@ let catch_in_battle ~log config policy =
     (Battle_catch_steps.make ~log config)
     policy
 
+(* A possible shiny's limits: the bag's balls, not the plan's count. *)
+let whole_bag (policy : policy) =
+  let max_balls = Capture_plan.max_ball_bound in
+  let max_turns = Catch_policies.turns_per_ball * max_balls in
+  { policy with max_balls; max_turns }
+
 let make_policy_catch ~log ~reset_mode ~species ~find_encounter
     ~visual_shiny_check ~on_miss ?(leave_shiny = fun () -> None)
     ?(run_catch : run_catch = catch_in_battle) ~config ~adapt ~policy () :
@@ -67,7 +73,10 @@ let make_policy_catch ~log ~reset_mode ~species ~find_encounter
     detect_shiny;
     on_miss;
     leave_shiny;
-    catch_battle = (fun () -> run_catch ~log config (adapt () policy));
+    catch_battle =
+      (fun ~shiny ->
+        let policy = adapt () policy in
+        run_catch ~log config (if shiny then whole_bag policy else policy));
     finish_catch = Capture_steps.finish_catch ~log;
     hand_over = Rng_reset.hand_over ~log reset_mode;
   }
@@ -314,13 +323,15 @@ let fast_calibration_on_miss ~log st ~run_catch ~finish_catch ~summary_at ~party
       calibration_catch ~log st ~run_catch ~finish_catch ~foe_species
         ~summary_at ~party policy
 
-(* A shiny of a species the hunt does not keep is left uncaught, and its target
+(* A shiny of a species the hunt does not list is not caught, and its target
    set aside: the same aim would meet the same shiny again. *)
 let leave_shiny ~log st ~read_foe () =
   match read_foe () with
   | Some species when not (st.spec.keeps_shiny species) ->
       keep_aim_moving ~log st !(st.target) None;
-      Some species
+      Some
+        (if st.spec.capture.skip_other_shinies then Wild_rng.Skip species
+         else Hand_over species)
   | Some _ | None -> None
 
 let calibrated_catch ~log ~show_counters ~find_encounter ~prepare capture ~party

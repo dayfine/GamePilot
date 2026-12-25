@@ -2187,7 +2187,7 @@ frlg 110-chansey from anywhere outdoors: 7 game_action, 4 route, 1 heal
 chansey.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 chansey.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 chansey.save_before: [save_game] game_action {}
-chansey.catch: [wild_rng] game_action {"method":"grass","species":"chansey","location":"safari_zone_area_2_north","ball":"safari-ball","balls":30}
+chansey.catch: [wild_rng] game_action {"method":"grass","species":"chansey","location":"safari_zone_area_2_north","ball":"safari-ball","skip_other_shinies":true,"balls":30}
 chansey.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 chansey.save_catch: [save_game] game_action {}
 chansey.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2232,7 +2232,7 @@ frlg 111-chansey from anywhere outdoors: 7 game_action, 4 route, 1 heal
 chansey.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 chansey.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 chansey.save_before: [save_game] game_action {}
-chansey.catch: [wild_rng] game_action {"method":"grass","species":"chansey","location":"safari_zone_area_2_north","ball":"safari-ball","balls":30}
+chansey.catch: [wild_rng] game_action {"method":"grass","species":"chansey","location":"safari_zone_area_2_north","ball":"safari-ball","skip_other_shinies":true,"balls":30}
 chansey.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 chansey.save_catch: [save_game] game_action {}
 chansey.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2250,7 +2250,7 @@ frlg 112-kangaskhan from anywhere outdoors: 7 game_action, 4 route, 1 heal
 kangaskhan.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 kangaskhan.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 kangaskhan.save_before: [save_game] game_action {}
-kangaskhan.catch: [wild_rng] game_action {"method":"grass","species":"kangaskhan","location":"safari_zone_area_1_east","ball":"safari-ball","balls":30}
+kangaskhan.catch: [wild_rng] game_action {"method":"grass","species":"kangaskhan","location":"safari_zone_area_1_east","ball":"safari-ball","skip_other_shinies":true,"balls":30}
 kangaskhan.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 kangaskhan.save_catch: [save_game] game_action {}
 kangaskhan.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2268,7 +2268,7 @@ frlg 113-tauros from anywhere outdoors: 7 game_action, 4 route, 1 heal
 tauros.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 tauros.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 tauros.save_before: [save_game] game_action {}
-tauros.catch: [wild_rng] game_action {"method":"grass","species":"tauros","location":"safari_zone_area_3_west","ball":"safari-ball","balls":30}
+tauros.catch: [wild_rng] game_action {"method":"grass","species":"tauros","location":"safari_zone_area_3_west","ball":"safari-ball","skip_other_shinies":true,"balls":30}
 tauros.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 tauros.save_catch: [save_game] game_action {}
 tauros.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2286,7 +2286,7 @@ frlg 114-rhyhorn from anywhere outdoors: 7 game_action, 4 route, 1 heal
 rhyhorn.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 rhyhorn.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 rhyhorn.save_before: [save_game] game_action {}
-rhyhorn.catch: [wild_rng] game_action {"method":"grass","species":"rhyhorn","location":"safari_zone_entrance","ball":"safari-ball","balls":30}
+rhyhorn.catch: [wild_rng] game_action {"method":"grass","species":"rhyhorn","location":"safari_zone_entrance","ball":"safari-ball","skip_other_shinies":true,"balls":30}
 rhyhorn.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 rhyhorn.save_catch: [save_game] game_action {}
 rhyhorn.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2304,7 +2304,7 @@ frlg 115-rhyhorn from anywhere outdoors: 7 game_action, 4 route, 1 heal
 rhyhorn.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 rhyhorn.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 rhyhorn.save_before: [save_game] game_action {}
-rhyhorn.catch: [wild_rng] game_action {"method":"grass","species":"rhyhorn","location":"safari_zone_entrance","ball":"safari-ball","balls":30}
+rhyhorn.catch: [wild_rng] game_action {"method":"grass","species":"rhyhorn","location":"safari_zone_entrance","ball":"safari-ball","skip_other_shinies":true,"balls":30}
 rhyhorn.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 rhyhorn.save_catch: [save_game] game_action {}
 rhyhorn.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2322,7 +2322,7 @@ frlg 116-exeggcute from anywhere outdoors: 7 game_action, 4 route, 1 heal
 exeggcute.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 exeggcute.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 exeggcute.save_before: [save_game] game_action {}
-exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"safari_zone_entrance","ball":"safari-ball","balls":30}
+exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"safari_zone_entrance","ball":"safari-ball","skip_other_shinies":true,"balls":30}
 exeggcute.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 exeggcute.save_catch: [save_game] game_action {}
 exeggcute.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
@@ -2340,7 +2340,7 @@ frlg 117-exeggcute from anywhere outdoors: 7 game_action, 4 route, 1 heal
 exeggcute.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 exeggcute.to_gate: [run] route to FuchsiaCity_SafariZone_Entrance (4, 4) north
 exeggcute.save_before: [save_game] game_action {}
-exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"safari_zone_entrance","ball":"safari-ball","balls":30}
+exeggcute.catch: [wild_rng] game_action {"method":"grass","species":"exeggcute","location":"safari_zone_entrance","ball":"safari-ball","skip_other_shinies":true,"balls":30}
 exeggcute.retire: [safari_retire] game_action {} => FuchsiaCity_SafariZone_Entrance (4, 2) south
 exeggcute.save_catch: [save_game] game_action {}
 exeggcute.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north
