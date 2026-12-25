@@ -33,6 +33,7 @@ type t = {
   visual_shiny_check : bool;
   cal_ball_row : int option;
   keep_plain : bool;
+  calibration_catch : Wild_calibration_catch.opening;
 }
 
 type trainer_ids = Trainer_ids.t = { tid : int option; sid : int option }
@@ -194,6 +195,7 @@ let read ~options ~fallback ~default_frame_model ~where args =
   in
   let opt = opt_int ~where ~default:0 in
   let* keep_plain = J.bool_or ~where ~default:false "keep_plain" args in
+  let* calibration_catch = Wild_calibration_catch.opening_of_args ~where args in
   let* cal_ball_row = Capture_plan.cal_ball_row ~where ~options args in
   let* visual_shiny_check = visual_shiny_check ~where ~frame_model args in
   let* ingame_offset =
@@ -234,6 +236,7 @@ let read ~options ~fallback ~default_frame_model ~where args =
     visual_shiny_check;
     cal_ball_row;
     keep_plain;
+    calibration_catch;
   }
 
 let named_ball t =

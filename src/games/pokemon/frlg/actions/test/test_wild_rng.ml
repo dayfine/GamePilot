@@ -420,6 +420,26 @@ let keep_plain_decoding =
       "bad_args: wild_rng: keep_plain is not true or false.";
   ]
 
+let calibration_catch_of json () =
+  match Wild_rng_plan.decode (obj json) with
+  | Ok { calibration_catch = Spore_first; _ } -> "spore first"
+  | Ok { calibration_catch = Balls_only; _ } -> "balls only"
+  | Error c -> Pokemon_engine.Failure.cause_to_string c
+
+let calibration_catch_decoding =
+  [
+    case "a miss is caught Spore first by default"
+      (calibration_catch_of (ekans_with ""))
+      "spore first";
+    case "calibration_catch throw_only: balls only"
+      (calibration_catch_of
+         (ekans_with {|, "calibration_catch": "throw_only"|}))
+      "balls only";
+    case "calibration_catch takes the two names only"
+      (calibration_catch_of (ekans_with {|, "calibration_catch": "tackle"|}))
+      "bad_args: wild_rng: calibration_catch is tackle, not spore or throw_only";
+  ]
+
 let policy_decoding =
   let decode_mode json () =
     match Wild_rng_plan.decode (obj json) with
@@ -1374,10 +1394,11 @@ let watch_counters_cases =
 (* A wild miss's calibration catch: Spore first, its user never healing, up
    to 10 balls; a Gyarados (catch rate 45) is left uncaught. *)
 let calibration_catch_cases =
-  let show species =
+  let show ?opening species =
     match
-      Wild_calibration_catch.policy ~log:ignore ~ball:"luxury-ball"
+      Wild_calibration_catch.policy ?opening ~log:ignore ~ball:"luxury-ball"
         ~species:(fun () -> species)
+        ()
     with
     | None -> "uncaught"
     | Some (p : Pokemon_catch.Catch_state.policy) ->
@@ -1389,6 +1410,9 @@ let calibration_catch_cases =
         Printf.sprintf "caught, spore floor %s" floor
   in
   [
+    case "calibration catch, balls only: staryu"
+      (fun () -> show ~opening:Balls_only (Some "staryu"))
+      "caught, spore floor no spore";
     case "calibration catch: shellder"
       (fun () -> show (Some "shellder"))
       "caught, spore floor 0.0";
@@ -1710,7 +1734,7 @@ let caught_instead_cases =
 
 let () =
   Table_test.run "wild_rng"
-    (decoding @ keep_plain_decoding @ policy_decoding @ medicine_decoding
-   @ method_decoding @ version_slots_cases @ presses @ decisions
-   @ policy_decisions @ watch_counters_cases @ calibration_catch_cases
-   @ shiny_frame_cases @ caught_instead_cases)
+    (decoding @ keep_plain_decoding @ calibration_catch_decoding
+   @ policy_decoding @ medicine_decoding @ method_decoding @ version_slots_cases
+   @ presses @ decisions @ policy_decisions @ watch_counters_cases
+   @ calibration_catch_cases @ shiny_frame_cases @ caught_instead_cases)

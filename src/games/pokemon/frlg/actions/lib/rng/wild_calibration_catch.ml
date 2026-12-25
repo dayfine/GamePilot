@@ -11,6 +11,19 @@ let spore_move_slot = 1
 let max_balls = 10
 let min_catch_rate = 50
 
+type opening = Spore_first | Balls_only
+
+let arg = "calibration_catch"
+
+let opening_of_args ~where args =
+  let ( let* ) = Result.bind in
+  let* given = Json_field.string_opt ~where arg args in
+  match given with
+  | None | Some "spore" -> Ok Spore_first
+  | Some "throw_only" -> Ok Balls_only
+  | Some other ->
+      Json_field.error "%s%s is %s, not spore or throw_only" where arg other
+
 let hard_to_catch species =
   match Catch_ball_budget.catch_rate species with
   | Some rate -> rate < min_catch_rate
@@ -23,11 +36,18 @@ let spore_policy ~ball =
   in
   { p with status_setter = Option.map never_heal p.status_setter }
 
-let policy ~log ~ball ~species =
+let balls_only_policy ~ball =
+  let p = Catch_policies.spore_ball_policy ~ball_name:ball ~max_balls () in
+  { p with status_setter = None; reapply_status = false }
+
+let policy ?(opening = Spore_first) ~log ~ball ~species () =
   match species () with
   | Some s when hard_to_catch s ->
       log
         (Printf.sprintf "Wild RNG: a %s (catch rate under %d) is not caught." s
            min_catch_rate);
       None
-  | Some _ | None -> Some (spore_policy ~ball)
+  | Some _ | None -> (
+      match opening with
+      | Spore_first -> Some (spore_policy ~ball)
+      | Balls_only -> Some (balls_only_policy ~ball))

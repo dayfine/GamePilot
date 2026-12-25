@@ -24,7 +24,7 @@ val spore_lead : ?shiny:bool -> string -> Json_field.obj -> Need.t option
 (** The lead's Spore, move 1, for a shiny [wild_rng] that may run on the Switch
     (no [frame_model], or ["switch"]): it catches each miss
     ({!Frlg_actions.Wild_calibration_catch}). [None] for non-shiny or other
-    actions. *)
+    actions, and with ["calibration_catch": "throw_only"]. *)
 
 val roamer_repel :
   options:Run_options.t -> string -> Json_field.obj -> Need.t option

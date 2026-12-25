@@ -39,9 +39,16 @@ let may_run_on_switch args =
   | None | Some (`String "switch") -> true
   | Some _ -> false
 
+let opens_with_spore args =
+  match A.Wild_calibration_catch.opening_of_args ~where:"" args with
+  | Ok Balls_only -> false
+  | Ok Spore_first | Error _ -> true
+
 let spore_lead ?(shiny = true) action args =
-  if shiny && action = "wild_rng" && may_run_on_switch args then
-    Some (lead_spore action)
+  if
+    shiny && action = "wild_rng" && may_run_on_switch args
+    && opens_with_spore args
+  then Some (lead_spore action)
   else None
 
 let roamer_repel ~options action args =

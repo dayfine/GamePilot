@@ -82,6 +82,11 @@ let tests =
       assert_that
         (has_spore_need (needs ~extra:{|, "frame_model": "mgba"|} ()))
         (equal_to false) );
+    ( "a wild RNG that throws balls only at its misses needs none" >:: fun _ ->
+      assert_that
+        (has_spore_need
+           (needs ~extra:{|, "calibration_catch": "throw_only"|} ()))
+        (equal_to false) );
     ( "a wild RNG with shiny=false needs no Spore lead" >:: fun _ ->
       assert_that
         (has_spore_need (needs ~options:non_shiny_options ()))

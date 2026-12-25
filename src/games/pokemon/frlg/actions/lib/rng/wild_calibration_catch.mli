@@ -14,10 +14,23 @@ val spore_move_slot : int
     run on the Switch needs a lead that knows {!spore} there
     ([Frlg_checkpoints.Plan_needs]). *)
 
+type opening =
+  | Spore_first  (** The lead's {!spore}, then balls. *)
+  | Balls_only
+      (** Balls from the first turn, for a lead without Spore: whatever move it
+          has in that slot could knock the foe out, and the sample with it. *)
+
+val opening_of_args : where:string -> Json_field.obj -> (opening, string) result
+(** A [wild_rng]'s ["calibration_catch"]: ["spore"] (the default) or
+    ["throw_only"]. *)
+
 val policy :
+  ?opening:opening ->
   log:(string -> unit) ->
   ball:string ->
   species:(unit -> string option) ->
+  unit ->
   Pokemon_catch.Catch_state.policy option
-(** The catch policy for the foe [species] reads, or [None] (logged) when its
-    catch rate is under 50; an unread species is caught. *)
+(** The catch policy ([opening]: {!Spore_first} by default) for the foe
+    [species] reads, or [None] (logged) when its catch rate is under 50; an
+    unread species is caught. *)

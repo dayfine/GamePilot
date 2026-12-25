@@ -223,7 +223,10 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence
 let calibration_catch ~log (plan : P.t) =
   match (plan.encounter_method, plan.catch_mode) with
   | Safari _, Catch_policy { policy; _ } -> fun ~species:_ -> Some policy
-  | _ -> Wild_calibration_catch.policy ~log ~ball:plan.capture.ball
+  | _ ->
+      fun ~species ->
+        Wild_calibration_catch.policy ~opening:plan.calibration_catch ~log
+          ~ball:plan.capture.ball ~species ()
 
 let safari_targets =
   [ "chansey"; "exeggcute"; "kangaskhan"; "rhyhorn"; "tauros" ]

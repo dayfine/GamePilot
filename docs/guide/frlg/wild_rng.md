@@ -160,6 +160,11 @@ of any species is kept. A Safari hunt still does not catch every shiny it meets:
 neither its target nor a Safari species the save still needs is left on the screen for a person,
 or reset with `"skip_other_shinies"`, as without the option.
 
+**Catching a miss without Spore.** On the Switch a miss is caught to learn the timing from its
+summary, and the catch opens with the lead's move 1, which must be Spore. For a lead without it,
+give the action `"calibration_catch": "throw_only"`: the catch then throws balls from the first
+turn, so no attack knocks the foe out and loses the sample.
+
 **On the Switch.** A plan that names no `frame_model` or `seeds` takes the backend's: on the
 Switch, `Frlg_rng.Rng_timings.switch` (two advances a frame, as the C++ counts) and
 `rng_seeds_switch_fr_eng.json`, plus the console's offsets from `switch_rng_calibration.json` in
