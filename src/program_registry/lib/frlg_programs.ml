@@ -226,7 +226,7 @@ let dex_collection_options : Run_options.declared list =
       (Int_range (1, W.max_attempts))
       (Printf.sprintf
          "max RNG reset attempts per checkpoint (default: the plan's, or %d)"
-         W.default_attempts);
+         Frlg_actions.Hunt_defaults.((of_kind Grass_or_surf).tries));
     opt ~presence:(Default "everything") "target"
       (One_of
          [

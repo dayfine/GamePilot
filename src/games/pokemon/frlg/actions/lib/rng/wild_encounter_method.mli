@@ -32,6 +32,10 @@ val decode : where:string -> Json_field.obj -> (t, string) result
 (** Reads optional ["method"] (["grass"] | ["surf"] | ["good_rod"] |
     ["super_rod"], default [Grass]), whatever the location. *)
 
+val hunt_kind : Json_field.obj -> Hunt_defaults.kind
+(** The kind of hunt the args' ["method"] and ["location"] make; [Grass_or_surf]
+    when they do not read. *)
+
 val at_location : where:string -> location:string -> t -> (t, string) result
 (** [Grass] at a Safari Zone location is [Safari] of its area, as the fork picks
     its Safari targets by location, with its walk planned on the maps (an error

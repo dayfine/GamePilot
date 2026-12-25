@@ -1830,7 +1830,7 @@ frlg 05-growlithe from anywhere outdoors: 6 game_action, 4 route, 1 heal
 growlithe.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 growlithe.to_spot: [run] route to Route7 (11, 6) north fighting trainers
 growlithe.save_before: [save_game] game_action {}
-growlithe.catch: [wild_rng] game_action {"method":"grass","species":"growlithe","location":"route_7"} time_limit_s 5400
+growlithe.catch: [wild_rng] game_action {"method":"grass","species":"growlithe","location":"route_7"}
 growlithe.save_catch: [save_game] game_action {}
 growlithe.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north fighting trainers
 growlithe.evolve: [evolve_catch] game_action {"species":"growlithe"} time_limit_s 1200
@@ -1847,7 +1847,7 @@ frlg 06-oddish from anywhere outdoors: 6 game_action, 4 route, 1 heal
 oddish.fly: [fly] game_action {"town":"SaffronCity"} => SaffronCity (24, 39) south skip_if on_map:SaffronCity
 oddish.to_spot: [run] route to Route7 (11, 6) north fighting trainers
 oddish.save_before: [save_game] game_action {}
-oddish.catch: [wild_rng] game_action {"method":"grass","species":"oddish","location":"route_7"} time_limit_s 5400
+oddish.catch: [wild_rng] game_action {"method":"grass","species":"oddish","location":"route_7"}
 oddish.save_catch: [save_game] game_action {}
 oddish.to_pc: [run] route to SaffronCity_PokemonCenter_1F (11, 2) north fighting trainers
 oddish.evolve: [evolve_catch] game_action {"species":"oddish"} time_limit_s 1200
@@ -1865,7 +1865,7 @@ psyduck.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) 
 psyduck.to_shore: [run] route to ViridianCity (17, 27) west
 psyduck.surf: [surf] game_action {}
 psyduck.save_before: [save_game] game_action {}
-psyduck.catch: [wild_rng] game_action {"method":"surf","species":"psyduck","location":"viridian_city"} time_limit_s 5400
+psyduck.catch: [wild_rng] game_action {"method":"surf","species":"psyduck","location":"viridian_city"}
 psyduck.save_catch: [save_game] game_action {}
 psyduck.step_off: [surf_off] game_action {"direction":"east"} => ViridianCity (17, 27) west
 psyduck.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
@@ -1899,7 +1899,7 @@ shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7
 shellder.to_shore: [run] route to VermilionCity (15, 11) south
 shellder.register_rod: [register_item] game_action {"item":"super-rod"}
 shellder.save_before: [save_game] game_action {}
-shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city","advances":[1400,4000]} time_limit_s 7200
+shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city","advances":[1400,4000]}
 shellder.save_catch: [save_game] game_action {}
 shellder.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 shellder.evolve: [evolve_catch] game_action {"species":"shellder"} time_limit_s 1200
@@ -1921,7 +1921,7 @@ none
 no repeat
 == dex_collection/plans/10-scyther.plan.json
 frlg 10-scyther from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
-scyther.claim: [gift_rng] game_action {"species":"scyther","prize_row":"3"} time_limit_s 3600
+scyther.claim: [gift_rng] game_action {"species":"scyther","prize_row":"3"}
 scyther.save_claim: [save_game] game_action {}
 scyther.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 scyther.evolve: [evolve_catch] game_action {"species":"scyther"} time_limit_s 1200
@@ -1943,7 +1943,7 @@ unown.to_tanoby_shore: [run] route to SevenIsland_TanobyRuins (64, 4) south figh
 unown.surf_tanoby: [surf] game_action {} => SevenIsland_TanobyRuins (64, 5) south
 unown.to_spot: [run] route to SevenIsland_TanobyRuins_MoneanChamber (11, 14) north fighting trainers
 unown.save_before: [save_game] game_action {}
-unown.catch: [wild_rng] game_action {"method":"grass","species":"unown","location":"tanoby_ruins_monean_chamber"} time_limit_s 5400
+unown.catch: [wild_rng] game_action {"method":"grass","species":"unown","location":"tanoby_ruins_monean_chamber"}
 unown.save_in_cave: [save_game] game_action {}
 unown.escape_rope: [use_item] game_action {"item":"escape-rope"} => SevenIsland_TanobyRuins (120, 11) south
 unown.save_catch: [save_game] game_action {}
@@ -1971,7 +1971,7 @@ mantine.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor
 mantine.to_shore: [run] route to SevenIsland_TrainerTower (50, 26) north fighting trainers
 mantine.surf: [surf] game_action {}
 mantine.save_before: [save_game] game_action {}
-mantine.catch: [wild_rng] game_action {"method":"surf","species":"mantine","location":"trainer_tower"} time_limit_s 5400
+mantine.catch: [wild_rng] game_action {"method":"surf","species":"mantine","location":"trainer_tower"}
 mantine.save_catch: [save_game] game_action {}
 mantine.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
 mantine.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
@@ -2019,7 +2019,7 @@ seel.to_east_shore: [run] route to FourIsland (39, 23) north
 seel.surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
 seel.to_spot: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north fighting trainers
 seel.save_before: [save_game] game_action {}
-seel.catch: [wild_rng] game_action {"method":"grass","species":"seel","location":"icefall_cave_entrance"} time_limit_s 5400
+seel.catch: [wild_rng] game_action {"method":"grass","species":"seel","location":"icefall_cave_entrance"}
 seel.save_in_cave: [save_game] game_action {}
 seel.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
 seel.save_catch: [save_game] game_action {}
@@ -2048,7 +2048,7 @@ dewgong.to_east_shore: [run] route to FourIsland (39, 23) north
 dewgong.surf_four_island: [surf] game_action {} => FourIsland (39, 22) north
 dewgong.to_spot: [run] route to FourIsland_IcefallCave_Entrance (17, 28) north fighting trainers
 dewgong.save_before: [save_game] game_action {}
-dewgong.catch: [wild_rng] game_action {"method":"grass","species":"dewgong","location":"icefall_cave_entrance"} time_limit_s 5400
+dewgong.catch: [wild_rng] game_action {"method":"grass","species":"dewgong","location":"icefall_cave_entrance"}
 dewgong.save_in_cave: [save_game] game_action {}
 dewgong.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
 dewgong.save_catch: [save_game] game_action {}
@@ -2077,7 +2077,7 @@ ponyta.to_kindle_south_shore: [run] route to OneIsland_KindleRoad (3, 132) east
 ponyta.surf_kindle_south: [surf] game_action {} => OneIsland_KindleRoad (4, 132) east
 ponyta.to_spot: [run] route to OneIsland_KindleRoad (10, 113) north fighting trainers
 ponyta.save_before: [save_game] game_action {}
-ponyta.catch: [wild_rng] game_action {"method":"grass","species":"ponyta","location":"kindle_road"} time_limit_s 5400
+ponyta.catch: [wild_rng] game_action {"method":"grass","species":"ponyta","location":"kindle_road"}
 ponyta.save_catch: [save_game] game_action {}
 ponyta.fly_island: [fly] game_action {"town":"OneIsland"} => OneIsland (14, 6) south
 ponyta.to_harbor: [run] route to OneIsland_Harbor (8, 5) south
@@ -2097,7 +2097,7 @@ frlg 106-koffing from anywhere outdoors: 8 game_action, 4 route, 1 heal
 koffing.fly: [fly] game_action {"town":"CinnabarIsland"} => CinnabarIsland (14, 12) south skip_if on_map:CinnabarIsland
 koffing.to_spot: [run] route to PokemonMansion_1F (8, 31) north
 koffing.save_before: [save_game] game_action {}
-koffing.catch: [wild_rng] game_action {"method":"grass","species":"koffing","location":"pokemon_mansion_upper_floors"} time_limit_s 5400
+koffing.catch: [wild_rng] game_action {"method":"grass","species":"koffing","location":"pokemon_mansion_upper_floors"}
 koffing.save_catch: [save_game] game_action {}
 koffing.escape_rope: [use_item] game_action {"item":"escape-rope"} => CinnabarIsland (8, 4) south
 koffing.fly_out: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
@@ -2116,7 +2116,7 @@ frlg 107-grimer from anywhere outdoors: 8 game_action, 4 route, 1 heal
 grimer.fly: [fly] game_action {"town":"CinnabarIsland"} => CinnabarIsland (14, 12) south skip_if on_map:CinnabarIsland
 grimer.to_spot: [run] route to PokemonMansion_1F (8, 31) north
 grimer.save_before: [save_game] game_action {}
-grimer.catch: [wild_rng] game_action {"method":"grass","species":"grimer","location":"pokemon_mansion_upper_floors"} time_limit_s 5400
+grimer.catch: [wild_rng] game_action {"method":"grass","species":"grimer","location":"pokemon_mansion_upper_floors"}
 grimer.save_catch: [save_game] game_action {}
 grimer.escape_rope: [use_item] game_action {"item":"escape-rope"} => CinnabarIsland (8, 4) south
 grimer.fly_out: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
@@ -2135,7 +2135,7 @@ frlg 108-diglett from anywhere outdoors: 6 game_action, 4 route, 1 heal
 diglett.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 diglett.to_spot: [run] route to DiglettsCave_B1F (81, 71) west fighting trainers
 diglett.save_before: [save_game] game_action {}
-diglett.catch: [wild_rng] game_action {"method":"grass","species":"diglett","location":"digletts_cave"} time_limit_s 5400
+diglett.catch: [wild_rng] game_action {"method":"grass","species":"diglett","location":"digletts_cave"}
 diglett.save_catch: [save_game] game_action {}
 diglett.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north fighting trainers
 diglett.evolve: [evolve_catch] game_action {"species":"diglett"} time_limit_s 1200
@@ -2152,7 +2152,7 @@ frlg 109-dugtrio from anywhere outdoors: 6 game_action, 4 route, 1 heal
 dugtrio.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 dugtrio.to_spot: [run] route to DiglettsCave_B1F (81, 71) west fighting trainers
 dugtrio.save_before: [save_game] game_action {}
-dugtrio.catch: [wild_rng] game_action {"method":"grass","species":"dugtrio","location":"digletts_cave"} time_limit_s 5400
+dugtrio.catch: [wild_rng] game_action {"method":"grass","species":"dugtrio","location":"digletts_cave"}
 dugtrio.save_catch: [save_game] game_action {}
 dugtrio.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north fighting trainers
 dugtrio.evolve: [evolve_catch] game_action {"species":"dugtrio"} time_limit_s 1200
@@ -2517,7 +2517,7 @@ frlg 13-meowth from anywhere outdoors: 6 game_action, 4 route, 1 heal
 meowth.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 meowth.to_spot: [run] route to Route7 (11, 6) north fighting trainers
 meowth.save_before: [save_game] game_action {}
-meowth.catch: [wild_rng] game_action {"method":"grass","species":"meowth","location":"route_7"} time_limit_s 5400
+meowth.catch: [wild_rng] game_action {"method":"grass","species":"meowth","location":"route_7"}
 meowth.save_catch: [save_game] game_action {}
 meowth.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north fighting trainers
 meowth.evolve: [evolve_catch] game_action {"species":"meowth"} time_limit_s 1200
@@ -2534,7 +2534,7 @@ frlg 14-voltorb from anywhere outdoors: 6 game_action, 4 route, 1 heal
 voltorb.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 voltorb.to_spot: [run] route to Route10 (12, 8) east fighting trainers
 voltorb.save_before: [save_game] game_action {}
-voltorb.catch: [wild_rng] game_action {"method":"grass","species":"voltorb","location":"route_10"} time_limit_s 5400
+voltorb.catch: [wild_rng] game_action {"method":"grass","species":"voltorb","location":"route_10"}
 voltorb.save_catch: [save_game] game_action {}
 voltorb.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north fighting trainers
 voltorb.evolve: [evolve_catch] game_action {"species":"voltorb"} time_limit_s 1200
@@ -2551,7 +2551,7 @@ frlg 15-drowzee from anywhere outdoors: 6 game_action, 4 route, 1 heal
 drowzee.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 drowzee.to_spot: [run] route to Route11 (15, 13) east fighting trainers
 drowzee.save_before: [save_game] game_action {}
-drowzee.catch: [wild_rng] game_action {"method":"grass","species":"drowzee","location":"route_11"} time_limit_s 5400
+drowzee.catch: [wild_rng] game_action {"method":"grass","species":"drowzee","location":"route_11"}
 drowzee.save_catch: [save_game] game_action {}
 drowzee.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north fighting trainers
 drowzee.evolve: [evolve_catch] game_action {"species":"drowzee"} time_limit_s 1200
@@ -2571,7 +2571,7 @@ magnemite.surf: [surf] game_action {}
 magnemite.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
 magnemite.to_spot: [run] route to PowerPlant (5, 37) north
 magnemite.save_before: [save_game] game_action {}
-magnemite.catch: [wild_rng] game_action {"method":"grass","species":"magnemite","location":"power_plant"} time_limit_s 5400
+magnemite.catch: [wild_rng] game_action {"method":"grass","species":"magnemite","location":"power_plant"}
 magnemite.save_catch: [save_game] game_action {}
 magnemite.out: [run] route to Route10 (7, 41) south
 magnemite.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
@@ -2593,7 +2593,7 @@ pikachu.surf: [surf] game_action {}
 pikachu.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
 pikachu.to_spot: [run] route to PowerPlant (5, 37) north
 pikachu.save_before: [save_game] game_action {}
-pikachu.catch: [wild_rng] game_action {"method":"grass","species":"pikachu","location":"power_plant"} time_limit_s 5400
+pikachu.catch: [wild_rng] game_action {"method":"grass","species":"pikachu","location":"power_plant"}
 pikachu.save_catch: [save_game] game_action {}
 pikachu.out: [run] route to Route10 (7, 41) south
 pikachu.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
@@ -2615,7 +2615,7 @@ magneton.surf: [surf] game_action {}
 magneton.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
 magneton.to_spot: [run] route to PowerPlant (5, 37) north
 magneton.save_before: [save_game] game_action {}
-magneton.catch: [wild_rng] game_action {"method":"grass","species":"magneton","location":"power_plant"} time_limit_s 5400
+magneton.catch: [wild_rng] game_action {"method":"grass","species":"magneton","location":"power_plant"}
 magneton.save_catch: [save_game] game_action {}
 magneton.out: [run] route to Route10 (7, 41) south
 magneton.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
@@ -2635,7 +2635,7 @@ tentacool.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 
 tentacool.to_shore: [run] route to VermilionCity (15, 11) south
 tentacool.surf: [surf] game_action {}
 tentacool.save_before: [save_game] game_action {}
-tentacool.catch: [wild_rng] game_action {"method":"surf","species":"tentacool","location":"vermilion_city"} time_limit_s 5400
+tentacool.catch: [wild_rng] game_action {"method":"surf","species":"tentacool","location":"vermilion_city"}
 tentacool.save_catch: [save_game] game_action {}
 tentacool.step_off: [surf_off] game_action {"direction":"north"} => VermilionCity (15, 11) south
 tentacool.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
@@ -2682,7 +2682,7 @@ none
 no repeat
 == dex_collection/plans/22-dratini.plan.json
 frlg 22-dratini from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
-dratini.claim: [gift_rng] game_action {"species":"dratini","prize_row":"2"} time_limit_s 3600
+dratini.claim: [gift_rng] game_action {"species":"dratini","prize_row":"2"}
 dratini.save_claim: [save_game] game_action {}
 dratini.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 dratini.evolve: [evolve_catch] game_action {"species":"dratini"} time_limit_s 1200
@@ -2702,7 +2702,7 @@ none
 no repeat
 == dex_collection/plans/23-clefairy.plan.json
 frlg 23-clefairy from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
-clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"} time_limit_s 3600
+clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"}
 clefairy.save_claim: [save_game] game_action {}
 clefairy.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 clefairy.evolve: [evolve_catch] game_action {"species":"clefairy"} time_limit_s 1200
@@ -2717,7 +2717,7 @@ frlg 24-jigglypuff from anywhere outdoors: 6 game_action, 4 route, 1 heal
 jigglypuff.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
 jigglypuff.to_spot: [run] route to Route3 (73, 10) east fighting trainers
 jigglypuff.save_before: [save_game] game_action {}
-jigglypuff.catch: [wild_rng] game_action {"method":"grass","species":"jigglypuff","location":"route_3"} time_limit_s 5400
+jigglypuff.catch: [wild_rng] game_action {"method":"grass","species":"jigglypuff","location":"route_3"}
 jigglypuff.save_catch: [save_game] game_action {}
 jigglypuff.to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north fighting trainers
 jigglypuff.evolve: [evolve_catch] game_action {"species":"jigglypuff"} time_limit_s 1200
@@ -2735,7 +2735,7 @@ horsea.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) 
 horsea.to_shore: [run] route to VermilionCity (15, 11) south
 horsea.register_rod: [register_item] game_action {"item":"super-rod"}
 horsea.save_before: [save_game] game_action {}
-horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city","advances":[1400,4000]} time_limit_s 7200
+horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city","advances":[1400,4000]}
 horsea.save_catch: [save_game] game_action {}
 horsea.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 horsea.evolve: [evolve_catch] game_action {"species":"horsea"} time_limit_s 1200
@@ -2752,7 +2752,7 @@ frlg 33-pidgey from anywhere outdoors: 6 game_action, 4 route, 1 heal
 pidgey.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 pidgey.to_spot: [run] route to Route1 (16, 6) south fighting trainers
 pidgey.save_before: [save_game] game_action {}
-pidgey.catch: [wild_rng] game_action {"method":"grass","species":"pidgey","location":"route_1"} time_limit_s 5400
+pidgey.catch: [wild_rng] game_action {"method":"grass","species":"pidgey","location":"route_1"}
 pidgey.save_catch: [save_game] game_action {}
 pidgey.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north fighting trainers
 pidgey.evolve: [evolve_catch] game_action {"species":"pidgey"} time_limit_s 1200
@@ -2769,7 +2769,7 @@ frlg 34-rattata from anywhere outdoors: 6 game_action, 4 route, 1 heal
 rattata.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 rattata.to_spot: [run] route to Route1 (16, 6) south fighting trainers
 rattata.save_before: [save_game] game_action {}
-rattata.catch: [wild_rng] game_action {"method":"grass","species":"rattata","location":"route_1"} time_limit_s 5400
+rattata.catch: [wild_rng] game_action {"method":"grass","species":"rattata","location":"route_1"}
 rattata.save_catch: [save_game] game_action {}
 rattata.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north fighting trainers
 rattata.evolve: [evolve_catch] game_action {"species":"rattata"} time_limit_s 1200
@@ -2786,7 +2786,7 @@ frlg 35-caterpie from anywhere outdoors: 6 game_action, 4 route, 1 heal
 caterpie.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 caterpie.to_spot: [run] route to ViridianForest (5, 13) south fighting trainers
 caterpie.save_before: [save_game] game_action {}
-caterpie.catch: [wild_rng] game_action {"method":"grass","species":"caterpie","location":"viridian_forest"} time_limit_s 5400
+caterpie.catch: [wild_rng] game_action {"method":"grass","species":"caterpie","location":"viridian_forest"}
 caterpie.save_catch: [save_game] game_action {}
 caterpie.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north fighting trainers
 caterpie.evolve: [evolve_catch] game_action {"species":"caterpie"} time_limit_s 1200
@@ -2803,7 +2803,7 @@ frlg 36-metapod from anywhere outdoors: 6 game_action, 4 route, 1 heal
 metapod.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 metapod.to_spot: [run] route to ViridianForest (5, 13) south fighting trainers
 metapod.save_before: [save_game] game_action {}
-metapod.catch: [wild_rng] game_action {"method":"grass","species":"metapod","location":"viridian_forest"} time_limit_s 5400
+metapod.catch: [wild_rng] game_action {"method":"grass","species":"metapod","location":"viridian_forest"}
 metapod.save_catch: [save_game] game_action {}
 metapod.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north fighting trainers
 metapod.evolve: [evolve_catch] game_action {"species":"metapod"} time_limit_s 1200
@@ -2820,7 +2820,7 @@ frlg 37-weedle from anywhere outdoors: 6 game_action, 4 route, 1 heal
 weedle.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 weedle.to_spot: [run] route to ViridianForest (5, 13) south fighting trainers
 weedle.save_before: [save_game] game_action {}
-weedle.catch: [wild_rng] game_action {"method":"grass","species":"weedle","location":"viridian_forest"} time_limit_s 5400
+weedle.catch: [wild_rng] game_action {"method":"grass","species":"weedle","location":"viridian_forest"}
 weedle.save_catch: [save_game] game_action {}
 weedle.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north fighting trainers
 weedle.evolve: [evolve_catch] game_action {"species":"weedle"} time_limit_s 1200
@@ -2837,7 +2837,7 @@ frlg 38-kakuna from anywhere outdoors: 6 game_action, 4 route, 1 heal
 kakuna.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 kakuna.to_spot: [run] route to ViridianForest (5, 13) south fighting trainers
 kakuna.save_before: [save_game] game_action {}
-kakuna.catch: [wild_rng] game_action {"method":"grass","species":"kakuna","location":"viridian_forest"} time_limit_s 5400
+kakuna.catch: [wild_rng] game_action {"method":"grass","species":"kakuna","location":"viridian_forest"}
 kakuna.save_catch: [save_game] game_action {}
 kakuna.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north fighting trainers
 kakuna.evolve: [evolve_catch] game_action {"species":"kakuna"} time_limit_s 1200
@@ -2854,7 +2854,7 @@ frlg 39-nidoran-m from anywhere outdoors: 6 game_action, 4 route, 1 heal
 nidoran_m.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 nidoran_m.to_spot: [run] route to Route3 (73, 10) east fighting trainers
 nidoran_m.save_before: [save_game] game_action {}
-nidoran_m.catch: [wild_rng] game_action {"method":"grass","species":"nidoran-m","location":"route_3"} time_limit_s 5400
+nidoran_m.catch: [wild_rng] game_action {"method":"grass","species":"nidoran-m","location":"route_3"}
 nidoran_m.save_catch: [save_game] game_action {}
 nidoran_m.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north fighting trainers
 nidoran_m.evolve: [evolve_catch] game_action {"species":"nidoran-m"} time_limit_s 1200
@@ -2871,7 +2871,7 @@ frlg 40-nidoran-f from anywhere outdoors: 6 game_action, 4 route, 1 heal
 nidoran_f.fly: [fly] game_action {"town":"PewterCity"} => PewterCity (17, 26) south skip_if on_map:PewterCity
 nidoran_f.to_spot: [run] route to Route3 (73, 10) east fighting trainers
 nidoran_f.save_before: [save_game] game_action {}
-nidoran_f.catch: [wild_rng] game_action {"method":"grass","species":"nidoran-f","location":"route_3"} time_limit_s 5400
+nidoran_f.catch: [wild_rng] game_action {"method":"grass","species":"nidoran-f","location":"route_3"}
 nidoran_f.save_catch: [save_game] game_action {}
 nidoran_f.to_pc: [run] route to PewterCity_PokemonCenter_1F (11, 2) north fighting trainers
 nidoran_f.evolve: [evolve_catch] game_action {"species":"nidoran-f"} time_limit_s 1200
@@ -2888,7 +2888,7 @@ frlg 41-mankey from anywhere outdoors: 6 game_action, 4 route, 1 heal
 mankey.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 mankey.to_spot: [run] route to Route22 (39, 13) north fighting trainers
 mankey.save_before: [save_game] game_action {}
-mankey.catch: [wild_rng] game_action {"method":"grass","species":"mankey","location":"route_22"} time_limit_s 5400
+mankey.catch: [wild_rng] game_action {"method":"grass","species":"mankey","location":"route_22"}
 mankey.save_catch: [save_game] game_action {}
 mankey.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north fighting trainers
 mankey.evolve: [evolve_catch] game_action {"species":"mankey"} time_limit_s 1200
@@ -2905,7 +2905,7 @@ frlg 42-zubat from anywhere outdoors: 6 game_action, 4 route, 1 heal
 zubat.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
 zubat.to_spot: [run] route to MtMoon_1F (18, 36) north fighting trainers
 zubat.save_before: [save_game] game_action {}
-zubat.catch: [wild_rng] game_action {"method":"grass","species":"zubat","location":"mt_moon_1f"} time_limit_s 5400
+zubat.catch: [wild_rng] game_action {"method":"grass","species":"zubat","location":"mt_moon_1f"}
 zubat.save_catch: [save_game] game_action {}
 zubat.to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north fighting trainers
 zubat.evolve: [evolve_catch] game_action {"species":"zubat"} time_limit_s 1200
@@ -2922,7 +2922,7 @@ frlg 43-geodude from anywhere outdoors: 6 game_action, 4 route, 1 heal
 geodude.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
 geodude.to_spot: [run] route to MtMoon_1F (18, 36) north fighting trainers
 geodude.save_before: [save_game] game_action {}
-geodude.catch: [wild_rng] game_action {"method":"grass","species":"geodude","location":"mt_moon_1f"} time_limit_s 5400
+geodude.catch: [wild_rng] game_action {"method":"grass","species":"geodude","location":"mt_moon_1f"}
 geodude.save_catch: [save_game] game_action {}
 geodude.to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north fighting trainers
 geodude.evolve: [evolve_catch] game_action {"species":"geodude"} time_limit_s 1200
@@ -2939,7 +2939,7 @@ frlg 44-spearow from anywhere outdoors: 6 game_action, 4 route, 1 heal
 spearow.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 spearow.to_spot: [run] route to Route10 (12, 8) east fighting trainers
 spearow.save_before: [save_game] game_action {}
-spearow.catch: [wild_rng] game_action {"method":"grass","species":"spearow","location":"route_10"} time_limit_s 5400
+spearow.catch: [wild_rng] game_action {"method":"grass","species":"spearow","location":"route_10"}
 spearow.save_catch: [save_game] game_action {}
 spearow.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north fighting trainers
 spearow.evolve: [evolve_catch] game_action {"species":"spearow"} time_limit_s 1200
@@ -2961,7 +2961,7 @@ none
 no repeat
 == dex_collection/plans/45-abra.plan.json
 frlg 45-abra from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
-abra.claim: [gift_rng] game_action {"species":"abra","prize_row":"0"} time_limit_s 3600
+abra.claim: [gift_rng] game_action {"species":"abra","prize_row":"0"}
 abra.save_claim: [save_game] game_action {}
 abra.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 abra.evolve: [evolve_catch] game_action {"species":"abra"} time_limit_s 1200
@@ -2979,7 +2979,7 @@ electabuzz.surf: [surf] game_action {}
 electabuzz.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
 electabuzz.to_spot: [run] route to PowerPlant (5, 37) north
 electabuzz.save_before: [save_game] game_action {}
-electabuzz.catch: [wild_rng] game_action {"method":"grass","species":"electabuzz","location":"power_plant"} time_limit_s 5400
+electabuzz.catch: [wild_rng] game_action {"method":"grass","species":"electabuzz","location":"power_plant"}
 electabuzz.save_catch: [save_game] game_action {}
 electabuzz.out: [run] route to Route10 (7, 41) south
 electabuzz.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
@@ -2998,7 +2998,7 @@ frlg 47-gastly from anywhere outdoors: 6 game_action, 4 route, 1 heal
 gastly.fly: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 gastly.to_spot: [run] route to PokemonTower_3F (5, 10) east fighting trainers
 gastly.save_before: [save_game] game_action {}
-gastly.catch: [wild_rng] game_action {"method":"grass","species":"gastly","location":"pokemon_tower_3f"} time_limit_s 5400
+gastly.catch: [wild_rng] game_action {"method":"grass","species":"gastly","location":"pokemon_tower_3f"}
 gastly.save_catch: [save_game] game_action {}
 gastly.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north fighting trainers
 gastly.evolve: [evolve_catch] game_action {"species":"gastly"} time_limit_s 1200
@@ -3015,7 +3015,7 @@ frlg 48-haunter from anywhere outdoors: 6 game_action, 4 route, 1 heal
 haunter.fly: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 haunter.to_spot: [run] route to PokemonTower_7F (12, 16) east fighting trainers
 haunter.save_before: [save_game] game_action {}
-haunter.catch: [wild_rng] game_action {"method":"grass","species":"haunter","location":"pokemon_tower_7f"} time_limit_s 5400
+haunter.catch: [wild_rng] game_action {"method":"grass","species":"haunter","location":"pokemon_tower_7f"}
 haunter.save_catch: [save_game] game_action {}
 haunter.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north fighting trainers
 haunter.evolve: [evolve_catch] game_action {"species":"haunter"} time_limit_s 1200
@@ -3032,7 +3032,7 @@ frlg 49-cubone from anywhere outdoors: 6 game_action, 4 route, 1 heal
 cubone.fly: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 cubone.to_spot: [run] route to PokemonTower_7F (12, 16) east fighting trainers
 cubone.save_before: [save_game] game_action {}
-cubone.catch: [wild_rng] game_action {"method":"grass","species":"cubone","location":"pokemon_tower_7f"} time_limit_s 5400
+cubone.catch: [wild_rng] game_action {"method":"grass","species":"cubone","location":"pokemon_tower_7f"}
 cubone.save_catch: [save_game] game_action {}
 cubone.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north fighting trainers
 cubone.evolve: [evolve_catch] game_action {"species":"cubone"} time_limit_s 1200
@@ -3049,7 +3049,7 @@ frlg 50-doduo from anywhere outdoors: 6 game_action, 4 route, 1 heal
 doduo.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 doduo.to_spot: [run] route to Route18 (44, 16) south fighting trainers
 doduo.save_before: [save_game] game_action {}
-doduo.catch: [wild_rng] game_action {"method":"grass","species":"doduo","location":"route_18"} time_limit_s 5400
+doduo.catch: [wild_rng] game_action {"method":"grass","species":"doduo","location":"route_18"}
 doduo.save_catch: [save_game] game_action {}
 doduo.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north fighting trainers
 doduo.evolve: [evolve_catch] game_action {"species":"doduo"} time_limit_s 1200
@@ -3066,7 +3066,7 @@ frlg 51-venonat from anywhere outdoors: 6 game_action, 4 route, 1 heal
 venonat.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 venonat.to_spot: [run] route to Route15 (25, 10) north fighting trainers
 venonat.save_before: [save_game] game_action {}
-venonat.catch: [wild_rng] game_action {"method":"grass","species":"venonat","location":"route_15"} time_limit_s 5400
+venonat.catch: [wild_rng] game_action {"method":"grass","species":"venonat","location":"route_15"}
 venonat.save_catch: [save_game] game_action {}
 venonat.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north fighting trainers
 venonat.evolve: [evolve_catch] game_action {"species":"venonat"} time_limit_s 1200
@@ -3083,7 +3083,7 @@ frlg 52-gloom from anywhere outdoors: 6 game_action, 4 route, 1 heal
 gloom.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 gloom.to_spot: [run] route to Route15 (25, 10) north fighting trainers
 gloom.save_before: [save_game] game_action {}
-gloom.catch: [wild_rng] game_action {"method":"grass","species":"gloom","location":"route_15"} time_limit_s 5400
+gloom.catch: [wild_rng] game_action {"method":"grass","species":"gloom","location":"route_15"}
 gloom.save_catch: [save_game] game_action {}
 gloom.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north fighting trainers
 gloom.evolve: [evolve_catch] game_action {"species":"gloom"} time_limit_s 1200
@@ -3100,7 +3100,7 @@ frlg 53-pidgeotto from anywhere outdoors: 6 game_action, 4 route, 1 heal
 pidgeotto.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 pidgeotto.to_spot: [run] route to Route15 (25, 10) north fighting trainers
 pidgeotto.save_before: [save_game] game_action {}
-pidgeotto.catch: [wild_rng] game_action {"method":"grass","species":"pidgeotto","location":"route_15"} time_limit_s 5400
+pidgeotto.catch: [wild_rng] game_action {"method":"grass","species":"pidgeotto","location":"route_15"}
 pidgeotto.save_catch: [save_game] game_action {}
 pidgeotto.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north fighting trainers
 pidgeotto.evolve: [evolve_catch] game_action {"species":"pidgeotto"} time_limit_s 1200
@@ -3117,7 +3117,7 @@ frlg 54-ditto from anywhere outdoors: 6 game_action, 4 route, 1 heal
 ditto.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 ditto.to_spot: [run] route to Route15 (25, 10) north fighting trainers
 ditto.save_before: [save_game] game_action {}
-ditto.catch: [wild_rng] game_action {"method":"grass","species":"ditto","location":"route_15"} time_limit_s 5400
+ditto.catch: [wild_rng] game_action {"method":"grass","species":"ditto","location":"route_15"}
 ditto.save_catch: [save_game] game_action {}
 ditto.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north fighting trainers
 ditto.evolve: [evolve_catch] game_action {"species":"ditto"} time_limit_s 1200
@@ -3139,7 +3139,7 @@ none
 no repeat
 == dex_collection/plans/55-porygon.plan.json
 frlg 55-porygon from CeladonCity_GameCorner_PrizeRoom (4, 4) north: 4 game_action, 2 route
-porygon.claim: [gift_rng] game_action {"species":"porygon","prize_row":"4"} time_limit_s 3600
+porygon.claim: [gift_rng] game_action {"species":"porygon","prize_row":"4"}
 porygon.save_claim: [save_game] game_action {}
 porygon.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 porygon.evolve: [evolve_catch] game_action {"species":"porygon"} time_limit_s 1200
@@ -3154,7 +3154,7 @@ frlg 56-fearow from anywhere outdoors: 6 game_action, 4 route, 1 heal
 fearow.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 fearow.to_spot: [run] route to Route18 (44, 16) south fighting trainers
 fearow.save_before: [save_game] game_action {}
-fearow.catch: [wild_rng] game_action {"method":"grass","species":"fearow","location":"route_18"} time_limit_s 5400
+fearow.catch: [wild_rng] game_action {"method":"grass","species":"fearow","location":"route_18"}
 fearow.save_catch: [save_game] game_action {}
 fearow.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north fighting trainers
 fearow.evolve: [evolve_catch] game_action {"species":"fearow"} time_limit_s 1200
@@ -3171,7 +3171,7 @@ frlg 57-raticate from anywhere outdoors: 6 game_action, 4 route, 1 heal
 raticate.fly: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south skip_if on_map:FuchsiaCity
 raticate.to_spot: [run] route to Route18 (44, 16) south fighting trainers
 raticate.save_before: [save_game] game_action {}
-raticate.catch: [wild_rng] game_action {"method":"grass","species":"raticate","location":"route_18"} time_limit_s 5400
+raticate.catch: [wild_rng] game_action {"method":"grass","species":"raticate","location":"route_18"}
 raticate.save_catch: [save_game] game_action {}
 raticate.to_pc: [run] route to FuchsiaCity_PokemonCenter_1F (11, 2) north fighting trainers
 raticate.evolve: [evolve_catch] game_action {"species":"raticate"} time_limit_s 1200
@@ -3188,7 +3188,7 @@ frlg 58-arbok from anywhere outdoors: 6 game_action, 4 route, 1 heal
 arbok.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 arbok.to_spot: [run] route to VictoryRoad_2F (45, 10) west fighting trainers
 arbok.save_before: [save_game] game_action {}
-arbok.catch: [wild_rng] game_action {"method":"grass","species":"arbok","location":"victory_road_2f"} time_limit_s 5400
+arbok.catch: [wild_rng] game_action {"method":"grass","species":"arbok","location":"victory_road_2f"}
 arbok.save_catch: [save_game] game_action {}
 arbok.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north fighting trainers
 arbok.evolve: [evolve_catch] game_action {"species":"arbok"} time_limit_s 1200
@@ -3205,7 +3205,7 @@ frlg 59-golbat from anywhere outdoors: 6 game_action, 4 route, 1 heal
 golbat.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 golbat.to_spot: [run] route to VictoryRoad_2F (45, 10) west fighting trainers
 golbat.save_before: [save_game] game_action {}
-golbat.catch: [wild_rng] game_action {"method":"grass","species":"golbat","location":"victory_road_2f"} time_limit_s 5400
+golbat.catch: [wild_rng] game_action {"method":"grass","species":"golbat","location":"victory_road_2f"}
 golbat.save_catch: [save_game] game_action {}
 golbat.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north fighting trainers
 golbat.evolve: [evolve_catch] game_action {"species":"golbat"} time_limit_s 1200
@@ -3222,7 +3222,7 @@ frlg 60-machop from anywhere outdoors: 6 game_action, 4 route, 1 heal
 machop.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 machop.to_spot: [run] route to VictoryRoad_2F (45, 10) west fighting trainers
 machop.save_before: [save_game] game_action {}
-machop.catch: [wild_rng] game_action {"method":"grass","species":"machop","location":"victory_road_2f"} time_limit_s 5400
+machop.catch: [wild_rng] game_action {"method":"grass","species":"machop","location":"victory_road_2f"}
 machop.save_catch: [save_game] game_action {}
 machop.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north fighting trainers
 machop.evolve: [evolve_catch] game_action {"species":"machop"} time_limit_s 1200
@@ -3239,7 +3239,7 @@ frlg 61-machoke from anywhere outdoors: 6 game_action, 4 route, 1 heal
 machoke.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 machoke.to_spot: [run] route to VictoryRoad_2F (45, 10) west fighting trainers
 machoke.save_before: [save_game] game_action {}
-machoke.catch: [wild_rng] game_action {"method":"grass","species":"machoke","location":"victory_road_2f"} time_limit_s 5400
+machoke.catch: [wild_rng] game_action {"method":"grass","species":"machoke","location":"victory_road_2f"}
 machoke.save_catch: [save_game] game_action {}
 machoke.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north fighting trainers
 machoke.evolve: [evolve_catch] game_action {"species":"machoke"} time_limit_s 1200
@@ -3256,7 +3256,7 @@ frlg 62-onix from anywhere outdoors: 6 game_action, 4 route, 1 heal
 onix.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 onix.to_spot: [run] route to VictoryRoad_2F (45, 10) west fighting trainers
 onix.save_before: [save_game] game_action {}
-onix.catch: [wild_rng] game_action {"method":"grass","species":"onix","location":"victory_road_2f"} time_limit_s 5400
+onix.catch: [wild_rng] game_action {"method":"grass","species":"onix","location":"victory_road_2f"}
 onix.save_catch: [save_game] game_action {}
 onix.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north fighting trainers
 onix.evolve: [evolve_catch] game_action {"species":"onix"} time_limit_s 1200
@@ -3273,7 +3273,7 @@ frlg 63-marowak from anywhere outdoors: 6 game_action, 4 route, 1 heal
 marowak.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 marowak.to_spot: [run] route to VictoryRoad_2F (45, 10) west fighting trainers
 marowak.save_before: [save_game] game_action {}
-marowak.catch: [wild_rng] game_action {"method":"grass","species":"marowak","location":"victory_road_2f"} time_limit_s 5400
+marowak.catch: [wild_rng] game_action {"method":"grass","species":"marowak","location":"victory_road_2f"}
 marowak.save_catch: [save_game] game_action {}
 marowak.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north fighting trainers
 marowak.evolve: [evolve_catch] game_action {"species":"marowak"} time_limit_s 1200
@@ -3290,7 +3290,7 @@ frlg 64-primeape from anywhere outdoors: 6 game_action, 4 route, 1 heal
 primeape.fly: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7) south skip_if on_map:IndigoPlateau
 primeape.to_spot: [run] route to VictoryRoad_2F (45, 10) west fighting trainers
 primeape.save_before: [save_game] game_action {}
-primeape.catch: [wild_rng] game_action {"method":"grass","species":"primeape","location":"victory_road_2f"} time_limit_s 5400
+primeape.catch: [wild_rng] game_action {"method":"grass","species":"primeape","location":"victory_road_2f"}
 primeape.save_catch: [save_game] game_action {}
 primeape.to_pc: [run] route to IndigoPlateau_PokemonCenter_1F (17, 10) north fighting trainers
 primeape.evolve: [evolve_catch] game_action {"species":"primeape"} time_limit_s 1200
@@ -3308,7 +3308,7 @@ magikarp.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) s
 magikarp.to_shore: [run] route to CeladonCity (26, 24) north
 magikarp.register_rod: [register_item] game_action {"item":"super-rod"}
 magikarp.save_before: [save_game] game_action {}
-magikarp.catch: [wild_rng] game_action {"method":"super_rod","species":"magikarp","location":"celadon_city","advances":[1400,4000]} time_limit_s 7200
+magikarp.catch: [wild_rng] game_action {"method":"super_rod","species":"magikarp","location":"celadon_city","advances":[1400,4000]}
 magikarp.save_catch: [save_game] game_action {}
 magikarp.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 magikarp.evolve: [evolve_catch] game_action {"species":"magikarp"} time_limit_s 1200
@@ -3326,7 +3326,7 @@ poliwag.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) 
 poliwag.to_shore: [run] route to Route22 (25, 7) south
 poliwag.register_rod: [register_item] game_action {"item":"super-rod"}
 poliwag.save_before: [save_game] game_action {}
-poliwag.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwag","location":"route_22","advances":[1400,4000]} time_limit_s 7200
+poliwag.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwag","location":"route_22","advances":[1400,4000]}
 poliwag.save_catch: [save_game] game_action {}
 poliwag.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
 poliwag.evolve: [evolve_catch] game_action {"species":"poliwag"} time_limit_s 1200
@@ -3344,7 +3344,7 @@ poliwhirl.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27
 poliwhirl.to_shore: [run] route to Route22 (25, 7) south
 poliwhirl.register_rod: [register_item] game_action {"item":"super-rod"}
 poliwhirl.save_before: [save_game] game_action {}
-poliwhirl.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwhirl","location":"route_22","advances":[1400,4000]} time_limit_s 7200
+poliwhirl.catch: [wild_rng] game_action {"method":"super_rod","species":"poliwhirl","location":"route_22","advances":[1400,4000]}
 poliwhirl.save_catch: [save_game] game_action {}
 poliwhirl.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
 poliwhirl.evolve: [evolve_catch] game_action {"species":"poliwhirl"} time_limit_s 1200
@@ -3362,7 +3362,7 @@ gyarados.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27)
 gyarados.to_shore: [run] route to Route22 (25, 7) south
 gyarados.register_rod: [register_item] game_action {"item":"super-rod"}
 gyarados.save_before: [save_game] game_action {}
-gyarados.catch: [wild_rng] game_action {"method":"super_rod","species":"gyarados","location":"route_22","advances":[1400,4000]} time_limit_s 7200
+gyarados.catch: [wild_rng] game_action {"method":"super_rod","species":"gyarados","location":"route_22","advances":[1400,4000]}
 gyarados.save_catch: [save_game] game_action {}
 gyarados.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
 gyarados.evolve: [evolve_catch] game_action {"species":"gyarados"} time_limit_s 1200
@@ -3380,7 +3380,7 @@ seadra.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) s
 seadra.to_shore: [run] route to PalletTown (8, 16) south
 seadra.register_rod: [register_item] game_action {"item":"super-rod"}
 seadra.save_before: [save_game] game_action {}
-seadra.catch: [wild_rng] game_action {"method":"super_rod","species":"seadra","location":"pallet_town","advances":[1400,4000]} time_limit_s 7200
+seadra.catch: [wild_rng] game_action {"method":"super_rod","species":"seadra","location":"pallet_town","advances":[1400,4000]}
 seadra.save_catch: [save_game] game_action {}
 seadra.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
 seadra.evolve: [evolve_catch] game_action {"species":"seadra"} time_limit_s 1200
@@ -3434,7 +3434,7 @@ natu.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 natu.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 natu.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
 natu.save_before: [save_game] game_action {}
-natu.catch: [wild_rng] game_action {"method":"grass","species":"natu","location":"ruin_valley"} time_limit_s 5400
+natu.catch: [wild_rng] game_action {"method":"grass","species":"natu","location":"ruin_valley"}
 natu.save_catch: [save_game] game_action {}
 natu.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 natu.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -3459,7 +3459,7 @@ yanma.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 yanma.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 yanma.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
 yanma.save_before: [save_game] game_action {}
-yanma.catch: [wild_rng] game_action {"method":"grass","species":"yanma","location":"ruin_valley"} time_limit_s 5400
+yanma.catch: [wild_rng] game_action {"method":"grass","species":"yanma","location":"ruin_valley"}
 yanma.save_catch: [save_game] game_action {}
 yanma.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 yanma.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -3484,7 +3484,7 @@ wooper.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 wooper.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 wooper.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
 wooper.save_before: [save_game] game_action {}
-wooper.catch: [wild_rng] game_action {"method":"grass","species":"wooper","location":"ruin_valley"} time_limit_s 5400
+wooper.catch: [wild_rng] game_action {"method":"grass","species":"wooper","location":"ruin_valley"}
 wooper.save_catch: [save_game] game_action {}
 wooper.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 wooper.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -3509,7 +3509,7 @@ wobbuffet.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) sout
 wobbuffet.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 wobbuffet.to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers
 wobbuffet.save_before: [save_game] game_action {}
-wobbuffet.catch: [wild_rng] game_action {"method":"grass","species":"wobbuffet","location":"ruin_valley"} time_limit_s 5400
+wobbuffet.catch: [wild_rng] game_action {"method":"grass","species":"wobbuffet","location":"ruin_valley"}
 wobbuffet.save_catch: [save_game] game_action {}
 wobbuffet.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 wobbuffet.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -3537,7 +3537,7 @@ spinarak.surf_north: [surf] game_action {"direction":"east"} => SixIsland_WaterP
 spinarak.land_north: [run] route to SixIsland_WaterPath (7, 25) north fighting trainers
 spinarak.to_spot: [run] route to SixIsland_PatternBush (52, 23) west fighting trainers
 spinarak.save_before: [save_game] game_action {}
-spinarak.catch: [wild_rng] game_action {"method":"grass","species":"spinarak","location":"pattern_bush"} time_limit_s 5400
+spinarak.catch: [wild_rng] game_action {"method":"grass","species":"spinarak","location":"pattern_bush"}
 spinarak.save_catch: [save_game] game_action {}
 spinarak.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 spinarak.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -3565,7 +3565,7 @@ ledyba.surf_north: [surf] game_action {"direction":"east"} => SixIsland_WaterPat
 ledyba.land_north: [run] route to SixIsland_WaterPath (7, 25) north fighting trainers
 ledyba.to_spot: [run] route to SixIsland_PatternBush (52, 23) west fighting trainers
 ledyba.save_before: [save_game] game_action {}
-ledyba.catch: [wild_rng] game_action {"method":"grass","species":"ledyba","location":"pattern_bush"} time_limit_s 5400
+ledyba.catch: [wild_rng] game_action {"method":"grass","species":"ledyba","location":"pattern_bush"}
 ledyba.save_catch: [save_game] game_action {}
 ledyba.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 ledyba.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -3593,7 +3593,7 @@ heracross.surf_north: [surf] game_action {"direction":"east"} => SixIsland_Water
 heracross.land_north: [run] route to SixIsland_WaterPath (7, 25) north fighting trainers
 heracross.to_spot: [run] route to SixIsland_PatternBush (52, 23) west fighting trainers
 heracross.save_before: [save_game] game_action {}
-heracross.catch: [wild_rng] game_action {"method":"grass","species":"heracross","location":"pattern_bush"} time_limit_s 5400
+heracross.catch: [wild_rng] game_action {"method":"grass","species":"heracross","location":"pattern_bush"}
 heracross.save_catch: [save_game] game_action {}
 heracross.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 heracross.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -3619,7 +3619,7 @@ qwilfish.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8
 qwilfish.to_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers
 qwilfish.register_rod: [register_item] game_action {"item":"super-rod"}
 qwilfish.save_before: [save_game] game_action {}
-qwilfish.catch: [wild_rng] game_action {"method":"super_rod","species":"qwilfish","location":"water_path","advances":[1400,4000]} time_limit_s 7200
+qwilfish.catch: [wild_rng] game_action {"method":"super_rod","species":"qwilfish","location":"water_path","advances":[1400,4000]}
 qwilfish.save_catch: [save_game] game_action {}
 qwilfish.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 qwilfish.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -3644,7 +3644,7 @@ sentret.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 sentret.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
 sentret.to_spot: [run] route to SevenIsland_SevaultCanyon_Entrance (7, 9) south fighting trainers
 sentret.save_before: [save_game] game_action {}
-sentret.catch: [wild_rng] game_action {"method":"grass","species":"sentret","location":"sevault_canyon_entrance"} time_limit_s 5400
+sentret.catch: [wild_rng] game_action {"method":"grass","species":"sentret","location":"sevault_canyon_entrance"}
 sentret.save_catch: [save_game] game_action {}
 sentret.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
 sentret.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
@@ -3669,7 +3669,7 @@ phanpy.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 phanpy.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
 phanpy.to_spot: [run] route to SevenIsland_SevaultCanyon (8, 9) east fighting trainers
 phanpy.save_before: [save_game] game_action {}
-phanpy.catch: [wild_rng] game_action {"method":"grass","species":"phanpy","location":"sevault_canyon"} time_limit_s 5400
+phanpy.catch: [wild_rng] game_action {"method":"grass","species":"phanpy","location":"sevault_canyon"}
 phanpy.save_catch: [save_game] game_action {}
 phanpy.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
 phanpy.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
@@ -3694,7 +3694,7 @@ skarmory.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 skarmory.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
 skarmory.to_spot: [run] route to SevenIsland_SevaultCanyon (8, 9) east fighting trainers
 skarmory.save_before: [save_game] game_action {}
-skarmory.catch: [wild_rng] game_action {"method":"grass","species":"skarmory","location":"sevault_canyon"} time_limit_s 5400
+skarmory.catch: [wild_rng] game_action {"method":"grass","species":"skarmory","location":"sevault_canyon"}
 skarmory.save_catch: [save_game] game_action {}
 skarmory.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
 skarmory.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
@@ -3719,7 +3719,7 @@ larvitar.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 larvitar.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
 larvitar.to_spot: [run] route to SevenIsland_SevaultCanyon (8, 9) east fighting trainers
 larvitar.save_before: [save_game] game_action {}
-larvitar.catch: [wild_rng] game_action {"method":"grass","species":"larvitar","location":"sevault_canyon"} time_limit_s 5400
+larvitar.catch: [wild_rng] game_action {"method":"grass","species":"larvitar","location":"sevault_canyon"}
 larvitar.save_catch: [save_game] game_action {}
 larvitar.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
 larvitar.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
@@ -3744,7 +3744,7 @@ hoppip.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 hoppip.sail_out: [ferry] game_action {"to":"FiveIsland"} => FiveIsland_Harbor (8, 5) south
 hoppip.to_spot: [run] route to FiveIsland_Meadow (5, 7) north fighting trainers
 hoppip.save_before: [save_game] game_action {}
-hoppip.catch: [wild_rng] game_action {"method":"grass","species":"hoppip","location":"five_isle_meadow"} time_limit_s 5400
+hoppip.catch: [wild_rng] game_action {"method":"grass","species":"hoppip","location":"five_isle_meadow"}
 hoppip.save_catch: [save_game] game_action {}
 hoppip.fly_island: [fly] game_action {"town":"FiveIsland"} => FiveIsland (18, 7) south
 hoppip.to_harbor: [run] route to FiveIsland_Harbor (8, 5) south
@@ -3773,7 +3773,7 @@ swinub.into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 28
 swinub.surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
 swinub.to_spot: [run] route to FourIsland_IcefallCave_1F (3, 15) north fighting trainers
 swinub.save_before: [save_game] game_action {}
-swinub.catch: [wild_rng] game_action {"method":"grass","species":"swinub","location":"icefall_cave_1f"} time_limit_s 5400
+swinub.catch: [wild_rng] game_action {"method":"grass","species":"swinub","location":"icefall_cave_1f"}
 swinub.save_in_cave: [save_game] game_action {}
 swinub.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
 swinub.save_catch: [save_game] game_action {}
@@ -3804,7 +3804,7 @@ delibird.into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 
 delibird.surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
 delibird.to_spot: [run] route to FourIsland_IcefallCave_1F (3, 15) north fighting trainers
 delibird.save_before: [save_game] game_action {}
-delibird.catch: [wild_rng] game_action {"method":"grass","species":"delibird","location":"icefall_cave_1f"} time_limit_s 5400
+delibird.catch: [wild_rng] game_action {"method":"grass","species":"delibird","location":"icefall_cave_1f"}
 delibird.save_in_cave: [save_game] game_action {}
 delibird.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
 delibird.save_catch: [save_game] game_action {}
@@ -3840,7 +3840,7 @@ slugma.surf_kindle_north: [surf] game_action {} => OneIsland_KindleRoad (11, 51)
 slugma.to_kindle_north_landing: [run] route to OneIsland_KindleRoad (11, 19) north fighting trainers
 slugma.to_spot: [run] route to MtEmber_RubyPath_B2F (3, 7) east fighting trainers
 slugma.save_before: [save_game] game_action {}
-slugma.catch: [wild_rng] game_action {"method":"grass","species":"slugma","location":"mt_ember_ruby_path_b2f"} time_limit_s 5400
+slugma.catch: [wild_rng] game_action {"method":"grass","species":"slugma","location":"mt_ember_ruby_path_b2f"}
 slugma.save_in_cave: [save_game] game_action {}
 slugma.escape_rope: [use_item] game_action {"item":"escape-rope"} => MtEmber_Exterior (42, 40) south
 slugma.save_catch: [save_game] game_action {}
@@ -3949,7 +3949,7 @@ dunsparce.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) sout
 dunsparce.sail_out: [ferry] game_action {"to":"ThreeIsland"} => ThreeIsland_Harbor (8, 5) south
 dunsparce.to_spot: [run] route to ThreeIsland_Port (34, 7) east fighting trainers
 dunsparce.save_before: [save_game] game_action {}
-dunsparce.catch: [wild_rng] game_action {"method":"grass","species":"dunsparce","location":"three_isle_port"} time_limit_s 5400
+dunsparce.catch: [wild_rng] game_action {"method":"grass","species":"dunsparce","location":"three_isle_port"}
 dunsparce.save_catch: [save_game] game_action {}
 dunsparce.fly_island: [fly] game_action {"town":"ThreeIsland"} => ThreeIsland (14, 28) south
 dunsparce.to_harbor: [run] route to ThreeIsland_Harbor (8, 5) south
@@ -3976,7 +3976,7 @@ murkrow.to_west_shore: [run] route to FiveIsland (8, 10) west
 murkrow.surf_west: [surf] game_action {} => FiveIsland (7, 10) west
 murkrow.to_spot: [run] route to FiveIsland_LostCave_Room1 (7, 6) east fighting trainers
 murkrow.save_before: [save_game] game_action {}
-murkrow.catch: [wild_rng] game_action {"method":"grass","species":"murkrow","location":"lost_cave"} time_limit_s 5400
+murkrow.catch: [wild_rng] game_action {"method":"grass","species":"murkrow","location":"lost_cave"}
 murkrow.save_in_cave: [save_game] game_action {}
 murkrow.escape_rope: [use_item] game_action {"item":"escape-rope"} => FiveIsland_ResortGorgeous (64, 14) south
 murkrow.save_catch: [save_game] game_action {}
@@ -4005,7 +4005,7 @@ misdreavus.to_west_shore: [run] route to FiveIsland (8, 10) west
 misdreavus.surf_west: [surf] game_action {} => FiveIsland (7, 10) west
 misdreavus.to_spot: [run] route to FiveIsland_LostCave_Room1 (7, 6) east fighting trainers
 misdreavus.save_before: [save_game] game_action {}
-misdreavus.catch: [wild_rng] game_action {"method":"grass","species":"misdreavus","location":"lost_cave"} time_limit_s 5400
+misdreavus.catch: [wild_rng] game_action {"method":"grass","species":"misdreavus","location":"lost_cave"}
 misdreavus.save_in_cave: [save_game] game_action {}
 misdreavus.escape_rope: [use_item] game_action {"item":"escape-rope"} => FiveIsland_ResortGorgeous (64, 14) south
 misdreavus.save_catch: [save_game] game_action {}
@@ -4151,7 +4151,7 @@ no repeat
 frlg 01-gift-rng from (no start): 3 game_action
 revive_fossil: [revive_fossil] game_action {"species":"hitmonchan","species_option":"target"} skip_if target_not_fossil
 save_revived: [save_game] game_action {} skip_if target_not_fossil
-gift_rng: [gift_rng] game_action {"species":"hitmonchan","species_option":"target"} time_limit_s 3600
+gift_rng: [gift_rng] game_action {"species":"hitmonchan","species_option":"target"}
 retries 0
 postconditions:
 none

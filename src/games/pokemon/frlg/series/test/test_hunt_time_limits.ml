@@ -1,0 +1,124 @@
+(* The time limits a loaded plan's RNG hunts get (Frlg_actions.Hunt_time_limit)
+   on both load paths: a series' (Plan_dir.load_plan) and `gamepilot run
+   PLAN`'s (Plan_command.load_plan). The plans are written here, to a temporary
+   folder, one hunt each. No fakes: nothing here touches a daemon. *)
+
+open OUnit2
+open Matchers
+open Frlg_series
+module Plan = Pokemon_engine.Plan
+
+let id = "01-hunt"
+
+(* Each event's id and limit, a branch's arms after it. *)
+let rec limits (e : Plan.event) =
+  (e.id, e.time_limit_s)
+  ::
+  (match e.kind with
+  | Branch b -> List.concat_map limits (b.then_ @ b.else_)
+  | _ -> [])
+
+let plan_limits (plan : Plan.t) = List.concat_map limits plan.checkpoint.events
+
+let write ctx events =
+  let dir = bracket_tmpdir ctx in
+  let path = Filename.concat dir (id ^ ".plan.json") in
+  Out_channel.with_open_text path (fun oc ->
+      Printf.fprintf oc
+        {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+           "checkpoint": {"id": "%s", "title": "A hunt", "events": [%s]},
+           "execution": {"menu": "full"}}|}
+        id events);
+  (dir, path)
+
+let options pairs =
+  List.fold_left (fun o (k, v) -> Run_options.set o k v) Run_options.none pairs
+
+let in_series ?(run = []) ctx events =
+  let plan_dir, _ = write ctx events in
+  Result.map plan_limits
+    (Plan_dir.load_plan ~options:(options run) ~plan_dir id)
+
+let hunt ?(limit = "") action args =
+  Printf.sprintf
+    {|{"id": "hunt", %s "kind": "game_action", "action": "%s", "args": {%s}}|}
+    limit action args
+
+let gift = {|"species": "porygon", "advances": [900, 4000]|}
+let wild = {|"species": "tentacool", "location": "route_19"|}
+let own_limit = {|"time_limit_s": 1234,|}
+
+let printer = function
+  | Error e -> "Error " ^ e
+  | Ok l ->
+      String.concat "; "
+        (List.map
+           (fun (id, s) ->
+             id ^ " " ^ Option.fold ~none:"none" ~some:string_of_int s)
+           l)
+
+let limited name ?run events want =
+  name >:: fun ctx ->
+  assert_that (in_series ?run ctx events) (equal_to ~printer (Ok want))
+
+let hunt_gets name ?run ?limit action args want =
+  limited name ?run (hunt ?limit action args) [ ("hunt", want) ]
+
+let kinds =
+  [
+    hunt_gets "gift" "gift_rng" gift (Some 2925);
+    hunt_gets "surf" "wild_rng" (wild ^ {|, "method": "surf"|}) (Some 5900);
+    hunt_gets "fishing" "wild_rng"
+      (wild ^ {|, "method": "super_rod"|})
+      (Some 8700);
+    hunt_gets "Safari Zone" "wild_rng"
+      {|"species": "chansey", "location": "safari_zone_area_1_east"|}
+      (Some 6650);
+    hunt_gets "static" "static_rng" {|"species": "zapdos"|} (Some 7350);
+    hunt_gets "roaming, by the run's target"
+      ~run:[ ("target", "raikou") ]
+      "static_rng" {|"species": "zapdos", "species_option": "target"|}
+      (Some 18900);
+    hunt_gets "egg held" "egg_rng" {|"phase": "held"|} (Some 12600);
+    hunt_gets "egg pickup" "egg_rng" {|"phase": "pickup"|} (Some 14500);
+    hunt_gets "egg hatch, no hunt" "egg_rng" {|"phase": "hatch"|} None;
+    hunt_gets "another action" "party_swap"
+      {|"species": "parasect", "target_slot": 1|} None;
+  ]
+
+let tries =
+  [
+    hunt_gets "the plan's tries" "gift_rng"
+      (gift ^ {|, "attempts": 40|})
+      (Some 4500);
+    hunt_gets "the run's tries over the plan's"
+      ~run:[ ("attempts", "10") ]
+      "gift_rng"
+      (gift ^ {|, "attempts": 40|})
+      (Some 1350);
+    hunt_gets "the plan's own limit stays" ~limit:own_limit "gift_rng"
+      (gift ^ {|, "attempts": 40|})
+      (Some 1234);
+  ]
+
+let in_branches =
+  limited "both arms of a branch"
+    (Printf.sprintf
+       {|{"id": "choice", "kind": "branch", "when": "option:rng=true",
+          "then": [%s], "else": [%s]}|}
+       (hunt "gift_rng" gift)
+       {|{"id": "other", "kind": "game_action", "action": "wild_rng",
+          "args": {"species": "tentacool", "location": "route_19"}}|})
+    [ ("choice", None); ("hunt", Some 2925); ("other", Some 5900) ]
+
+let both_paths =
+  "a plan file run alone gets the series' limits" >:: fun ctx ->
+  let plan_dir, path = write ctx (hunt "gift_rng" gift) in
+  let series = Result.map plan_limits (Plan_dir.load_plan ~plan_dir id) in
+  let alone = Result.map plan_limits (Plan_command.load_plan path) in
+  assert_that alone (equal_to ~printer (Ok [ ("hunt", Some 2925) ]));
+  assert_that alone (equal_to ~printer series)
+
+let () =
+  run_test_tt_main
+    ("hunt_time_limits" >::: kinds @ tries @ [ in_branches; both_paths ])

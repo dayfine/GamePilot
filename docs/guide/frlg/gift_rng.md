@@ -169,7 +169,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
 | 00b-to-cinnabar-lab-mat | From anywhere outdoors: to the Cinnabar Lab experiment room's mat, where 01-gift-rng starts a fossil |
 | 01-gift-rng | Facing a gift Pokemon (the prize clerk, a Dojo ball), or for a fossil on the Cinnabar Lab experiment room's mat with it in the bag (handed over, out and back in, saved facing the doctor): hard reset timed for a shiny Method 1 gift, summary star check |
 
-<!-- plans: 65754ea187db -->
+<!-- plans: eae790902f0d -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (the Switch's on the Switch), applies the console's

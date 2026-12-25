@@ -31,6 +31,14 @@ let decode ~where args =
         J.error "%smethod is %s, not grass, surf, good_rod, or super_rod" where
           other)
 
+(* A field that does not read is reported by its own reader, not here. *)
+let hunt_kind args : Hunt_defaults.kind =
+  let location = Result.to_option (J.string ~where:"" "location" args) in
+  match decode ~where:"" args with
+  | Ok m when is_fishing m -> Fishing
+  | _ when Option.is_some (Option.bind location Route.of_location) -> Safari
+  | _ -> Grass_or_surf
+
 (* The fork's WildRng picks a Safari Zone target by the location; only its
    grass areas are ported. *)
 let at_location ~where ~location m =
