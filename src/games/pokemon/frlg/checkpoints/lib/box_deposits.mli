@@ -1,8 +1,6 @@
 (** What a passed FireRed checkpoint did to the PC boxes and the party, as far
-    as its plan says, in plan order: its withdrawals, its deposits to named
-    slots ([pc_deposit] with ["to"], {!Frlg_actions.Deposit_target}) and its
-    party moves ({!Party_moves}), so a box census read before it can stand for
-    the boxes after it. A Pokémon comes into the save only through an action
+    as its plan says, in plan order, so a box census read before it can stand
+    for the boxes after it. A Pokémon comes into the save only through an action
     that obtains one (a catch, a gift, a revived fossil, a prize), which the
     plan then deposits, evolved or not ([evolve_catch]). An allow-list: any
     other event may leave the boxes unknown. GamePilot's own. *)
@@ -31,6 +29,7 @@ type change =
   | Withdrawn of withdrawal  (** From a box slot to the end of the party. *)
   | Deposited of deposit  (** From the party, or a catch, to a box slot. *)
   | Moved of Party_moves.t  (** Within the party, or to or from a Day Care. *)
+  | Emptied of int  (** Every Pokémon of this box (1..14) released. *)
 
 val of_plan :
   options:Run_options.t -> Pokemon_engine.Plan.t -> (change list, string) result

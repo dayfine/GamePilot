@@ -36,7 +36,9 @@ let apply ?trades names changes file borrowed =
     (fun t -> function
       | D.Withdrawn w -> L.withdraw t w
       | D.Deposited d -> deposit ?trades names t d
-      | D.Moved m -> L.move t m)
+      | D.Moved m -> L.move t m
+      (* Only a holding or intake box is emptied: none has a living-dex slot. *)
+      | D.Emptied _ -> t)
     (L.start file borrowed) changes
 
 let summary changes unknown =

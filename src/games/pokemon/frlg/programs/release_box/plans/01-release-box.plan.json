@@ -1,0 +1,27 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-release-box",
+    "title": "Facing a Pokemon Center's PC: every throwaway Pokemon in one box released",
+    "events": [
+      {
+        "id": "release_box",
+        "time_limit_s": 1500,
+        "kind": "game_action",
+        "action": "release_box",
+        "args": {
+          "throwaway": ["wooper", "psyduck"]
+        },
+        "why": "Checks every Pokemon in the box --options box names, then checks each again and releases it; anything but a plain throwaway species stops it."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts facing a Pokemon Center's PC and ends there, the box empty. The throwaway species are the ones surfing at Four Island's pond gives while an egg is made. An egg, a shiny, a held item, a nickname or any other species in the box stops the run, and nothing is saved. The time limit covers a full box, each Pokemon's summary read twice."
+  }
+}

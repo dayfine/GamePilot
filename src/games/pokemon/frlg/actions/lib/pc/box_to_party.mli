@@ -20,6 +20,10 @@ type game_steps = {
 val screen_game_steps : log:(string -> unit) -> game_steps
 (** Live game steps over MOVE POKéMON's box screen. *)
 
+val settled_grid : game_steps -> bool list option
+(** {!game_steps.read_grid} once two reads in a row agree; [None] when they do
+    not in a few. *)
+
 type request = {
   picks : Pc_withdraw_steps.pick list;
       (** One Pokémon each, as {!Pc_withdraw_steps} takes them. *)

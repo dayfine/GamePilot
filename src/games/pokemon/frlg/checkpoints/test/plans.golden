@@ -4646,6 +4646,13 @@ item antidote gained 0
 item retro-mail gained 1
 money spent -1224
 no repeat
+== release_box/plans/01-release-box.plan.json
+frlg 01-release-box from (no start): 1 game_action
+release_box: [release_box] game_action {"throwaway":["wooper","psyduck"]} time_limit_s 1500
+retries 0
+postconditions:
+none
+no repeat
 == roamer_catcher/plans/00-gastly-to-haunter.plan.json
 frlg 00-gastly-to-haunter from anywhere outdoors: 6 game_action, 2 route
 fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6)

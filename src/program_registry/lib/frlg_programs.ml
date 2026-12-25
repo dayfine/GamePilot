@@ -348,6 +348,7 @@ let all =
     Frlg_tyrogue_evolution_options.program program ~fly_slot:fly_slot_option;
     Frlg_link_trade_options.program ~game;
     Frlg_living_dex_options.program program;
+    Frlg_release_box_options.program program;
     wild_rng;
     static_rng;
   ]
