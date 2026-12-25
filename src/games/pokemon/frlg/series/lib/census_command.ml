@@ -283,7 +283,7 @@ let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
       let* held =
         if counts_census mode then
           let* catch = catch_species ~plan_dir ids in
-          census lines catch
+          Result.bind (census lines catch) (Unown_need.counted ~options)
         else Ok []
       in
       let counts = L.shiny_counts lines held in

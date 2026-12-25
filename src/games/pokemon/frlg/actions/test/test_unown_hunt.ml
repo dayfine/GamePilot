@@ -148,6 +148,11 @@ let catch_tests =
         (reads (Letter (letter "a")));
       assert_that (of_pids [ not_shiny ])
         (reads (Unknown "no shiny Unown near the target fits its summary")) );
+    ( "the catch is named by its letter, only when it is sure" >:: fun _ ->
+      let named pids = Unown_catch.species (of_pids pids) in
+      assert_that (named [ caught_a ]) (text "unown-a");
+      assert_that (named [ caught_a; shiny_other ]) (text "unown");
+      assert_that (named []) (text "unown") );
     ( "a letter other than the one hunted is named" >:: fun _ ->
       let plan = get (aimed "?" (monean ())) in
       assert_that
@@ -235,8 +240,8 @@ let live_summary ~drop_right =
     overworld = S.screen_at screen screen.clock_ms = S.Overworld;
   }
 
-let kept_with line c =
-  assert_that c.star (is_some_and (text "unown"));
+let kept_as species line c =
+  assert_that c.star (is_some_and (text species));
   assert_that c.letter_lines (elements_are [ text line ]);
   assert_that c.overworld (equal_to ~printer:string_of_bool true)
 
@@ -244,11 +249,11 @@ let live_tests =
   [
     ( "the live steps log the letter of the shiny they caught" >:: fun _ ->
       live_summary ~drop_right:false
-      |> kept_with "Wild RNG: the shiny Unown is the letter A." );
+      |> kept_as "unown-a" "Wild RNG: the shiny Unown is the letter A." );
     ( "a summary page that never shows keeps the shiny, its letter not known"
     >:: fun _ ->
       live_summary ~drop_right:true
-      |> kept_with
+      |> kept_as "unown"
            "Wild RNG: the shiny Unown's letter is not known: its summary did \
             not read: summary page 2 did not show." );
   ]

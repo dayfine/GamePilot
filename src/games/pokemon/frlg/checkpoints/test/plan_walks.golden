@@ -854,6 +854,14 @@ below_up_grade: not walked: no start pose: to_west_room (legs) was not walked
 to_harbor: ok, on FiveIsland_Harbor (8, 5) south
 below_aide_row: ok, on VermilionCity (15, 8) north
 to_center_outside: ok, on VermilionCity (15, 7) south
+== dex_collection/plans/123-liptoo-chamber.plan.json
+tanoby.to_tanoby_shore: ok (no trainer on the sim), on SevenIsland_TanobyRuins (64, 4) south
+tanoby.to_mouth: ok (no trainer on the sim), on SevenIsland_TanobyRuins (103, 11) south
+== dex_collection/plans/125-unown-c-d-home.plan.json
+unown.to_harbor: ok, on SevenIsland_Harbor (8, 5) south
+unown.to_pc: ok, on VermilionCity_PokemonCenter_1F (11, 2) north
+heal.walk: ok, on VermilionCity_PokemonCenter_1F (7, 4) north
+outside: ok, on VermilionCity (15, 7) south
 == dex_collection/plans/13-meowth.plan.json
 meowth.to_spot: ok (no trainer on the sim), on Route7 (11, 6) north
 meowth.to_pc: not walked: no start pose: meowth.catch (wild_rng) declares no single-tile end
@@ -1700,4 +1708,4 @@ outside: ok, on CeladonCity (48, 12) south
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1424 route events: 1267 ok, 30 failed, 127 not walked
+== 1430 route events: 1273 ok, 30 failed, 127 not walked

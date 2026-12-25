@@ -37,10 +37,9 @@ val check_stored : game_steps -> log:(string -> unit) -> order -> unit
     {!Item_storage.check}. *)
 
 val withdraw : game_steps -> log:(string -> unit) -> order -> unit
-(** The bag's count read, the order's count withdrawn
-    ({!Item_storage.withdraw}), the bag read again: it must have risen by the
-    count. Fails as {!Item_storage.withdraw}, [bag_unread] or [ace_bag_count].
-*)
+(** The order's count withdrawn ({!Item_storage.withdraw}): the bag's count must
+    rise by it. Fails as {!Item_storage.withdraw} too, [bag_unread] or
+    [ace_bag_count]. *)
 
 val screen_game_steps : log:(string -> unit) -> game_steps
 (** {!Item_storage.screen_game_steps} and {!Bag_items.count}. *)

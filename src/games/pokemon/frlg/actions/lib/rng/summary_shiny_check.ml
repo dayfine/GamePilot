@@ -29,8 +29,7 @@ let shown_species ~log ~check_species ~species =
       (Summary_paging.settled Party_species.read_shown)
   else species
 
-let check_open_summary ~log ~check_species ~on_star ~species ~slot ~read_miss ()
-    =
+let check_open_summary ~log ~check_species ~named ~species ~slot ~read_miss () =
   Summary_moves.open_summary slot;
   let shiny =
     match
@@ -46,8 +45,7 @@ let check_open_summary ~log ~check_species ~on_star ~species ~slot ~read_miss ()
     if shiny then (
       let caught = shown_species ~log ~check_species ~species in
       keep_shiny_frame ~log ~species:caught "summary";
-      on_star caught;
-      `Shiny caught)
+      `Shiny (named caught))
     else if read_miss then
       `Not_shiny (Rng_miss_calibration.read_summary_miss ())
     else `Not_shiny None
@@ -55,14 +53,14 @@ let check_open_summary ~log ~check_species ~on_star ~species ~slot ~read_miss ()
   M.close_to_overworld ~label:"summary" ~log;
   result
 
-let check ~check_species ~on_star ~log ~species ~slot ~read_miss =
+let check ~check_species ~named ~log ~species ~slot ~read_miss =
   Effects.with_probes
     (Frlg_readers.Summary_screen.probes @ Frlg_readers.Shiny_star.probes)
-    (check_open_summary ~log ~check_species ~on_star ~species ~slot ~read_miss)
+    (check_open_summary ~log ~check_species ~named ~species ~slot ~read_miss)
 
 let check_summary ~log ~species ~slot ~read_miss =
   match
-    check ~check_species:false ~on_star:ignore ~log ~species ~slot ~read_miss
+    check ~check_species:false ~named:Fun.id ~log ~species ~slot ~read_miss
   with
   | `Shiny _ -> `Shiny
   | `Not_shiny _ as miss -> miss

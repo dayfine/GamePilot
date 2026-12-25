@@ -18,11 +18,12 @@ let options pairs =
        [
          {
            key = "target";
-           value = One_of [ "everything"; "specific-list" ];
+           value = One_of [ "everything"; "missing-on-dex"; "specific-list" ];
            presence = Default "everything";
            doc = "";
          };
          Frlg_actions.Census_ledger.census_declared;
+         Frlg_actions.Unown_hunt.declared;
        ]
        pairs)
 
@@ -40,7 +41,7 @@ let census =
 
 (* A census run: its record folder, the census's log lines in its story.log;
    how many ran. *)
-let fake_series runs_dir ran ~plan_dir:_ _ =
+let fake_series ?(census = census) runs_dir ran ~plan_dir:_ _ =
   incr ran;
   let name = Printf.sprintf "2026-11-30-00-box-census-testing-%d" !ran in
   let record = { Run_record.dir = Filename.concat runs_dir name; name } in
@@ -65,11 +66,32 @@ let filter ?(pairs = []) runs_dir ran =
   Census_command.filter ~cache_dir:runs_dir ~plan_dir ~options:(options pairs)
     ~run_series:(fake_series runs_dir ran) (start runs_dir) ids
 
+(* The Unown checkpoint kept, on a save whose only Unown is the shiny A in the
+   living dex's slot (Box 5 position 27). *)
+let unown_kept pairs =
+  let runs = Filename.temp_dir "census_runs_" "" in
+  let census = [ mon ~shiny:true 5 27 "unown" ] in
+  Census_command.filter ~cache_dir:runs ~plan_dir ~options:(options pairs)
+    ~run_series:(fake_series ~census runs (ref 0))
+    (start runs) [ "100-unown" ]
+  |> Result.map (List.map fst)
+
+let unown_wanted name pairs kept =
+  name >:: fun _ -> assert_that (unown_kept pairs) (equal_to (Ok kept))
+
 (* A kept checkpoint and the evolve option its copy runs with. *)
 let evolve_of (id, o) = (id, Run_options.find o "evolve")
 
 let cases =
   [
+    unown_wanted "a stored A: the hunt with no letter is met" [] [];
+    unown_wanted "a stored A: another letter's hunt is still wanted"
+      [ ("letter", "?") ]
+      [ "100-unown" ];
+    unown_wanted "so it is with target=missing-on-dex"
+      [ ("target", "missing-on-dex"); ("letter", "?") ]
+      [ "100-unown" ];
+    unown_wanted "a stored A: the A's own hunt is met" [ ("letter", "a") ] [];
     ( "a Switch with no console id: an error, no census" >:: fun _ ->
       let ran = ref 0 in
       let runs = Filename.temp_dir "census_runs_" "" in

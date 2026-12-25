@@ -11,7 +11,9 @@ let to_string t =
 let of_string s = List.find_opt (fun t -> to_string t = s) all
 let to_text t = String.uppercase_ascii (to_string t)
 let of_pid = Pokemon_generation.unown_form_of_pid
-let species t = "unown-" ^ to_string t
+let prefix = "unown-"
+let species t = prefix ^ to_string t
+let of_species s = List.find_opt (fun t -> species t = s) all
 
 let of_slots slots =
   Array.to_list slots

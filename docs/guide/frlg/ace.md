@@ -74,7 +74,7 @@ On mGBA the start state is `01-enter-code.start.ss` in `GAMEPILOT_STATES`: the s
 | 01-enter-code | The item's code typed as the 14 box names, then saved: the code save |
 | 02-trigger | The code run by the double swap: the item x999 in the PC, the asked count in the bag, saved |
 
-<!-- plans: 49baa5ac7c53 -->
+<!-- plans: 5fd6a6a18c42 -->
 <!-- /generated -->
 
 In plain words:
@@ -82,13 +82,14 @@ In plain words:
 1. Opens the PC's MOVE POKéMON, checks Box 3 slot 1 shows 0x0351, and checks the Box 13 and 14
    slots are empty. Then it goes through the boxes from Box 1 and renames each to the item's code,
    reading each name back from the box title. A box already named right is skipped, so a second
-   item retypes only Boxes 5-8. Then it goes through the boxes once more, typing nothing: all 14
-   names must read as the code, 0x0351 and its partner must be in Box 3, and the Box 13 and 14 slots
-   still empty. Only then it saves: the code save.
-2. Checks the item storage and the bag have room. In MOVE POKéMON it picks 0x0351 up and swaps it
+   item retypes only Boxes 5-8.
+2. Goes through the boxes once more, typing nothing: all 14 names must read as the code, 0x0351 and
+   its partner must be in Box 3, and the Box 13 and 14 slots still empty. Only then it saves: the
+   code save.
+3. Checks the item storage and the bag have room. In MOVE POKéMON it picks 0x0351 up and swaps it
    with its partner in Box 3 slot 2 twice: the second swap runs the box names. It checks the box
    screen still answers, opens ITEM STORAGE to find the item x999, withdraws `withdraw` of it,
-   checks the bag's count went up by that much, and saves.
+   checks the bag's and the PC's counts, and saves.
 
 ## When it stops
 

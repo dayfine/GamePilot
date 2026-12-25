@@ -1,0 +1,115 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "125-unown-c-d-home",
+    "title": "From Liptoo Chamber to Vermilion's Pokemon Center: an Unown C and an Unown D, caught in that order, stored by letter in Box 2",
+    "start": {
+      "map": "SevenIsland_TanobyRuins_LiptooChamber",
+      "tiles": [
+        [11, 14]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "unown",
+        "fragment": "tanoby_chamber_leave",
+        "args": {
+          "mouth": "tanoby_liptoo_chamber_mouth"
+        }
+      },
+      {
+        "id": "unown",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "SevenIsland",
+          "landing": "seven_island_center_outside",
+          "harbor": "seven_island_harbor_sailor",
+          "species": "unown"
+        }
+      },
+      {
+        "id": "unown",
+        "fragment": "sweet_scent_after_unown"
+      },
+      {
+        "id": "store_first",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "members": [
+            {
+              "species": "unown",
+              "target_slot": 4
+            }
+          ],
+          "to": {
+            "box": 2,
+            "pos": 2
+          }
+        },
+        "why": "The first catch, to C's position."
+      },
+      {
+        "id": "second_catch",
+        "kind": "branch",
+        "when": "party_has_species:unown",
+        "then": [
+          {
+            "id": "store_second",
+            "kind": "game_action",
+            "action": "pc_deposit",
+            "args": {
+              "members": [
+                {
+                  "species": "unown",
+                  "target_slot": 5
+                }
+              ],
+              "to": {
+                "box": 2,
+                "pos": 3
+              }
+            },
+            "why": "The second catch, one slot up since the first left, to D's position."
+          }
+        ]
+      },
+      {
+        "id": "heal",
+        "fragment": "heal_at",
+        "args": {
+          "town": "vermilion"
+        }
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "vermilion_center_outside"
+          }
+        },
+        "why": "Step outdoors where the next checkpoint starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "postconditions": {
+      "position": {
+        "map": "VermilionCity",
+        "tiles": [
+          [15, 7]
+        ],
+        "facing": "south"
+      }
+    },
+    "notes": "One trip's plan: the letters are known only while each is caught, so the plan names their positions (0-based) and the order. Another trip copies it with its own two positions and last chamber. An occupied position fails and leaves the Unown in the party."
+  }
+}

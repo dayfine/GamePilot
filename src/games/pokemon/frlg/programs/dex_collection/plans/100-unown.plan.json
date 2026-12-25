@@ -3,29 +3,14 @@
   "game": "frlg",
   "checkpoint": {
     "id": "100-unown",
-    "title": "From anywhere outdoors in Kanto: Unown in Seven Island's Tanoby Ruins Monean Chamber (100% cave, Lv 25) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "title": "From anywhere outdoors in Kanto: Unown in Seven Island's Tanoby Ruins Monean Chamber (100% cave, Lv 25) over the Seagallop, timed for the Switch, stored in its letter's slot and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"
     },
     "events": [
       {"id": "unown", "fragment": "vermilion_to_ferry_sailor"},
       {"id": "unown", "fragment": "seagallop_to_sevii", "args": {"island": "SevenIsland", "harbor": "seven_island_harbor_sailor"}},
-      {
-        "id": "unown.to_tanoby_shore",
-        "time_limit_s": 1500,
-        "kind": "route",
-        "action": "run",
-        "args": {"target": {"map": "SevenIsland_TanobyRuins", "tiles": [[64, 4]], "facing": "south"}, "fight_trainers": true},
-        "why": "South from Seven Island through Sevault Canyon to Tanoby Ruins' north beach, facing the water."
-      },
-      {
-        "id": "unown.surf_tanoby",
-        "kind": "game_action",
-        "action": "surf",
-        "args": {},
-        "declared_after": {"map": "SevenIsland_TanobyRuins", "tiles": [[64, 5]], "facing": "south"},
-        "why": "Surf south onto Tanoby Ruins' sea; the walk on surfs east to Monean Chamber's island."
-      },
+      {"id": "unown", "fragment": "seven_island_to_tanoby_sea"},
       {
         "id": "unown",
         "fragment": "sevii_wild_rng_grass_catch",
@@ -54,6 +39,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Needs the Tanoby Key boulder puzzle solved (Sevault Canyon), the Rainbow Pass (Seven Island visited, sevii_story 16), Fly (--options fly_slot=N), Surf and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. Bare species \"unown\" matches Monean Chamber's unown-a and unown-? slots in wild_rng, catch_ball_budget and pc_deposit."
+    "notes": "Needs the Tanoby Key boulder puzzle solved (Sevault Canyon), the Rainbow Pass (Seven Island visited, sevii_story 16), Fly (--options fly_slot=N), Surf and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. Bare species \"unown\" matches Monean Chamber's unown-a and unown-? slots in wild_rng and catch_ball_budget. The deposit needs the letter, which only a timed catch in this checkpoint gives: with shiny=false it stops at the PC (unown_letter_unknown) and the catch stays in the party."
   }
 }

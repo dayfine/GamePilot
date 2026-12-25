@@ -23,12 +23,13 @@ val check_summary :
     Page 1 & Page 2 stats on a miss. *)
 
 val check_caught :
-  on_star:(string -> unit) ->
+  named:(string -> string) ->
   log:(string -> unit) ->
   species:string ->
   slot:int ->
   read_miss:bool ->
   [ `Shiny of string | `Not_shiny of Rng_miss_calibration.summary_miss option ]
 (** {!check_summary} for a wild catch, which may be another slot's species: with
-    the star it reads the species on Page 1, which names [`Shiny] and the kept
-    frame ({!caught_species}); [on_star] gets it, the summary still open. *)
+    the star it reads the species on Page 1, which names the kept frame
+    ({!caught_species}). [`Shiny] carries it as [named] gives it, the summary
+    still open. *)

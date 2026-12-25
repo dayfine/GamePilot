@@ -91,7 +91,7 @@ let test_decode () =
     p_default.frame_model;
   check_eq ~show:string_of_bool "default visual_shiny_check on the switch" true
     p_default.visual_shiny_check;
-  check_eq ~show:string_of_int "default attempts" 1 p_default.attempts;
+  check_eq ~show:string_of_int "default attempts" 25 p_default.attempts;
   (match
      Static_rng.decode ~fallback
        (obj {|{"species": "zapdos", "catch_mode": "invalid"}|})

@@ -61,7 +61,13 @@ let tests =
       assert_that
         (List.filter_map Unown_letter.of_string texts)
         (equal_to Unown_letter.all);
-      assert_that (Unown_letter.of_string "A") is_none );
+      assert_that (Unown_letter.of_string "A") is_none;
+      assert_that
+        (List.filter_map
+           Unown_letter.(fun l -> of_species (species l))
+           Unown_letter.all)
+        (equal_to Unown_letter.all);
+      assert_that (Unown_letter.of_species "unown") is_none );
     ( "the seven chambers give their letters" >:: fun _ ->
       assert_that
         (List.map (fun (name, _) -> (name, letters (chamber name))) chambers)

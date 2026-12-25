@@ -40,7 +40,7 @@
       },
       {
         "id": "krabby.catch",
-        "time_limit_s": 3600,
+        "time_limit_s": 7200,
         "kind": "game_action",
         "action": "wild_rng",
         "args": {

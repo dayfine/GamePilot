@@ -55,18 +55,25 @@ let move_next o (l : Steps.look) =
   | Storage_menu, Some _ -> Press (Up, on)
   | _ -> Press (Wait, on)
 
+(* Toward the player's PC, from the PC list's row [r]. *)
+let to_player_pc r : Steps.press =
+  if r = player_pc_row then A else if r < player_pc_row then Down else Up
+
+(* A [Text] screen on the way: a menu of the player's PC, or a message. *)
+let withdraw_text o on = function
+  | Some top when top = item_storage -> Press (A, on)
+  | Some top when top = withdraw_item -> Press (A, { on with chosen = true })
+  | _ when o.chosen -> Press (Wait, on)
+  | _ -> on_message { o with booted = true }
+
 let withdraw_next o l =
   let on = { o with booted = true; message_seen = false } in
   match (l.pc.view.screen, l.pc.view.cursor) with
   | _ when l.item_list -> Opened
   | Overworld, _ when not o.booted -> Press (A, on)
-  | Pc_list, Some r when r = player_pc_row -> Press (A, on)
-  | Pc_list, Some r when r < player_pc_row -> Press (Down, on)
-  | Pc_list, Some _ -> Press (Up, on)
-  | Text, _ when l.menu_top = Some item_storage -> Press (A, on)
-  | Text, _ when l.menu_top = Some withdraw_item ->
-      Press (A, { on with chosen = true })
-  | Text, _ when not o.chosen -> on_message { o with booted = true }
+  | Pc_list, Some r -> Press (to_player_pc r, on)
+  | Storage_menu, _ -> Press (B, opening)
+  | Text, _ -> withdraw_text o on l.menu_top
   | _ -> Press (Wait, on)
 
 let open_next target o l =
@@ -127,7 +134,21 @@ let item_list_shown () =
   | Some m -> Item_pc_screen.shown m = Some true
   | None -> false
 
-let look target =
+let same_place (a : look) (b : look) =
+  a.pc.view = b.pc.view && a.menu_top = b.menu_top && a.item_list = b.item_list
+
+let max_settle_looks = 8
+
+let settled ~wait read =
+  let rec go last left =
+    wait ();
+    let l = read () in
+    if left = 0 || same_place last l then l else go l (left - 1)
+  in
+  wait ();
+  go (read ()) max_settle_looks
+
+let read_look target =
   let pc = Pc_deposit.look () in
   match target with
   | Move_pokemon -> { pc; menu_top = None; item_list = false }
@@ -137,5 +158,18 @@ let look target =
         menu_top = (if pc.view.screen = Text then menu_top () else None);
         item_list = item_list_shown ();
       }
+
+(* On a loaded machine a press shows on the frames up to 2 s late, and a DOWN
+   sent again from such a frame puts the next A on BILL'S PC. Item storage's walk
+   has no box to look at after a wrong A, so it waits this long before each of
+   its two looks. *)
+let settle_ms = 1000
+
+let look target =
+  let read () = read_look target in
+  match target with
+  | Move_pokemon -> read ()
+  | Withdraw_item ->
+      settled ~wait:(fun () -> Switch.Switch_presses.wait settle_ms) read
 
 let screen_game_steps = { look; press = Pc_deposit.press }
