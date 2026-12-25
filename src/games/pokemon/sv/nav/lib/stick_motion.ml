@@ -1,15 +1,19 @@
 module Args = Sv_rules.Walk_args
 
 (* The camera answers the right stick this much sooner than the player the
-   left. *)
+   left. Taken from the video tools (dev/sv/infer_inputs.py), with no
+   measurement on record. *)
 let walk_lag_ms = 100.
 let step_ms = 5.
 let ms_per_s = 1000.
 let half_turn = 180.
 
 (* Pushed this little along an axis, the left stick counts as not pushed along
-   it; pushed further than [runs_from] in all, the player runs. *)
+   it. A measured figure: beside a full push ahead, a side push of .10 runs
+   straight and one of .11 at its own angle. *)
 let dead_zone = 0.105
+
+(* Pushed further than this in all, the player runs. Assumed. *)
 let runs_from = 0.3
 let radians deg = deg *. Float.pi /. half_turn
 
@@ -29,6 +33,9 @@ let left_stick ~before moves ms =
 
 let counted push = if Float.abs push > dead_zone then push else 0.
 
+(* The rate is measured. The 15 ms a press under 100 ms loses is left out: that
+   was measured standing still, not on a push within a run, so a turn of one or
+   two frames may come out up to half a frame short. *)
 let turned moves ms =
   match sticks_at moves ms with
   | Some { right_stick = push, _; _ } ->
@@ -42,6 +49,8 @@ let step ~before moves (pose : Goal_walk.pose) ms : Goal_walk.pose =
   if Float.hypot side ahead <= runs_from then { pose with heading }
   else
     let way = radians heading +. Float.atan2 side ahead in
+    (* One pace everywhere is assumed: some walks in Area Zero were 2 to 10%
+       slower. *)
     let far = step_ms /. ms_per_s in
     { x = pose.x +. (far *. sin way); y = pose.y +. (far *. cos way); heading }
 

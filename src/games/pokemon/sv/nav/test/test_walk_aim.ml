@@ -27,12 +27,12 @@ let ahead push hold_ms =
 let sticks =
   matching ~msg:"no sticks" (function
     | Aim.Sticks moves -> Some moves
-    | Too_sharp _ | Nearly_there -> None)
+    | Too_sharp _ | Out_of_reach _ | Nearly_there -> None)
 
 let too_sharp =
   matching ~msg:"not too sharp" (function
     | Aim.Too_sharp off -> Some off
-    | Sticks _ | Nearly_there -> None)
+    | Sticks _ | Out_of_reach _ | Nearly_there -> None)
 
 let test_a_turn_then_straight _ =
   assert_that
@@ -79,6 +79,27 @@ let rec split ms (moves : Args.stick_move list) =
         { move with hold_ms = move.hold_ms - ms } :: rest )
   | moves -> ([], moves)
 
+let out_of_reach x y = equal_to (Aim.Out_of_reach (place x y))
+
+(* 16 degrees off and 1.0 away, inside the circle of the turn; the same bearing
+   further away is reached. *)
+let test_a_place_too_near_to_turn_to _ =
+  let start = pose 0. 0. 0. in
+  assert_that
+    (Aim.aim start [ place 0.2757 0.9613 ])
+    (out_of_reach 0.2757 0.9613);
+  assert_that
+    (Aim.aim start [ place 0.5514 1.9226 ])
+    (sticks (elements_are [ ahead 0.35 600; ahead 0. 1400 ]))
+
+(* The corner is square: 3 on, the place lies inside the circle; 4 on, not. *)
+let test_a_corner_too_tight_to_run _ =
+  let start = pose 0. 0. 0. in
+  assert_that (Aim.aim start [ place 0. 5.; place 3. 5. ]) (out_of_reach 3. 5.);
+  assert_that
+    (Aim.aim start [ place 0. 5.; place 4. 5. ])
+    (sticks (elements_are [ ahead 0. 5000; ahead 0.35 4867; ahead 0. 1067 ]))
+
 (* The longest camera turn among the sticks, degrees. *)
 let longest_turn moves =
   let turned (move : Args.stick_move) =
@@ -96,7 +117,7 @@ let sound from path =
       let last = List.nth path (List.length path - 1) in
       longest_turn moves <= 180.
       && Route.distance (place ended.x ended.y) last < 0.1
-  | _ -> true
+  | Too_sharp _ | Out_of_reach _ | Nearly_there -> true
 
 let toward ~from:(x, y) ~deg far =
   let way = deg *. Float.pi /. 180. in
@@ -137,7 +158,7 @@ let rec walk ~look ~path (player : Sv_nav.Goal_walk.pose) moves =
     let left =
       match Aim.aim (run read first) path with
       | Aim.Sticks aimed when look && total left > 0 -> aimed
-      | Sticks _ | Too_sharp _ | Nearly_there -> left
+      | Sticks _ | Too_sharp _ | Out_of_reach _ | Nearly_there -> left
     in
     let second, left = split between_looks_ms left in
     walk ~look ~path (run player (first @ second)) left
@@ -171,6 +192,8 @@ let () =
            "a path with a corner" >:: test_a_path_with_a_corner;
            "a turn over the cap" >:: test_a_turn_over_the_cap;
            "a place already passed" >:: test_a_place_already_passed;
+           "a place too near to turn to" >:: test_a_place_too_near_to_turn_to;
+           "a corner too tight to run" >:: test_a_corner_too_tight_to_run;
            "no walk in circles" >:: test_no_walk_in_circles;
            "looks hold a drifting walk to its path"
            >:: test_looks_hold_a_drifting_walk_to_its_path;

@@ -1,7 +1,8 @@
 (** Where a walk's sticks take the player on open ground: the same pace however
     far the left stick is pushed, and a camera that turns with the right stick
     alone, at {!Sv_rules.Camera_turn}'s rate. Tilt, jumps and dashes are left
-    out. GamePilot's own. *)
+    out. Which figures are measured and which assumed is said beside them.
+    GamePilot's own. *)
 
 val after :
   before:float * float ->
