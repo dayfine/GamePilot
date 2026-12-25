@@ -56,19 +56,29 @@ let living_dex_slot order species =
   match species_dex order species with
   | Some n -> Some (dex_slot n)
   | None ->
-      Option.map
-        (fun (box, pos) -> { box; pos })
-        (Living_dex_later.slot species)
+      let later =
+        match Unown_slots.of_species species with
+        | Some _ as s -> s
+        | None -> Living_dex_later.slot species
+      in
+      Option.map (fun (box, pos) -> { box; pos }) later
 
 let box_slots_of boxes =
   List.concat_map
     (fun box -> List.init slots_per_box (fun pos -> { box; pos }))
     boxes
 
+(* An Unown stored by its letter: the census names no letter, so a move could
+   put it in A's slot. *)
+let is_stored_letter (e : E.entry) =
+  e.species = Some Unown_slots.unown
+  && Unown_slots.letter_at ~box:e.box ~pos:e.position <> None
+
 let is_frozen (e : E.entry) =
   let slot = { box = e.box; pos = e.position } in
   slot = ace_slot || e.species = None
   || (e.species = Some "mr-mime" && e.shiny <> Some true)
+  || is_stored_letter e
 
 let entry_slot (e : E.entry) = { box = e.box; pos = e.position }
 let shiny_matches sp (e : E.entry) = e.species = Some sp && e.shiny = Some true

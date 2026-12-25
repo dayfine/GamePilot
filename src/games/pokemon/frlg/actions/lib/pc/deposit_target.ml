@@ -64,6 +64,10 @@ let no_slot species =
     (species
    ^ " has no living-dex slot (dex #1-#150, or an FRLG species past #151)")
 
+let letter_unknown =
+  Pokemon_engine.Failure.cause ~repeats:true "unown_letter_unknown"
+    "each Unown letter has its own slot, and this one's letter is not known"
+
 let for_stand_in ~open_stage = function
   | Living_dex | Stage _ ->
       Option.fold ~none:Living_dex ~some:(fun s -> Stage s) open_stage
@@ -72,9 +76,11 @@ let for_stand_in ~open_stage = function
 type choice = { slot : P.slot; stage : string option }
 
 let living_dex_choice names species =
-  Option.map
-    (fun slot -> { slot; stage = Some species })
-    (P.living_dex_slot names species)
+  if species = Unown_slots.unown then Error letter_unknown
+  else
+    P.living_dex_slot names species
+    |> Option.map (fun slot -> { slot; stage = Some species })
+    |> Option.to_result ~none:(no_slot species)
 
 let first_empty boxes =
   let boxes = String.concat ", then Box " (List.map string_of_int boxes) in
@@ -87,10 +93,8 @@ let box_deposit boxes =
 let choice names species = function
   | Slot s -> Ok { slot = s; stage = None }
   | Boxes boxes -> Error (box_deposit boxes)
-  | Stage stage ->
-      Option.to_result ~none:(no_slot stage) (living_dex_choice names stage)
-  | Living_dex ->
-      Option.to_result ~none:(no_slot species) (living_dex_choice names species)
+  | Stage stage -> living_dex_choice names stage
+  | Living_dex -> living_dex_choice names species
 
 let slot_text (s : P.slot) = Printf.sprintf "Box %d pos %d" s.box (s.pos + 1)
 

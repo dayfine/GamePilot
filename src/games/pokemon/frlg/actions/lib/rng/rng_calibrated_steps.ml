@@ -330,7 +330,7 @@ let initial_csf_offset ?saved spec =
   | None -> 0.0
 
 let read_star : read_summary =
- fun ~log ~target:_ -> Summary_shiny_check.check_caught ~on_star:ignore ~log
+ fun ~log ~target:_ -> Summary_shiny_check.check_caught ~named:Fun.id ~log
 
 let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
     ?(calibrator = RC.empty) ?shiny_ball_row ?(excluded = [])

@@ -162,7 +162,7 @@ let check_summary = Cal.check_summary
 
 let shiny_at ~log ~species slot =
   match
-    Summary_shiny_check.check_caught ~on_star:ignore ~log ~species ~slot
+    Summary_shiny_check.check_caught ~named:Fun.id ~log ~species ~slot
       ~read_miss:false
   with
   | `Shiny caught -> Some caught

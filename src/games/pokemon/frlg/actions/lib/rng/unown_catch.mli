@@ -25,7 +25,12 @@ val read :
 val to_text : plan:Wild_rng_plan.t -> reading -> string
 (** The reading for the log; a letter other than the one hunted says so. *)
 
+val species : reading -> string
+(** What the catch is called: ["unown-c"] once its letter is known, else
+    ["unown"], which no living-dex deposit takes ({!Deposit_target.choice}). *)
+
 val check_caught : Wild_rng_plan.t -> Rng_calibrated_steps.read_summary
 (** {!Summary_shiny_check.check_caught}, a shiny Unown's letter read from its
-    open Summary and logged. A letter that does not read is logged as not known:
-    the catch is a shiny all the same, and the Summary closes as usual. *)
+    open Summary and logged, and its {!species} the one caught. A letter that
+    does not read leaves ["unown"]: the catch is a shiny all the same, and the
+    Summary closes as usual. *)

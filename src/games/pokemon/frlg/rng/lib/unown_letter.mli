@@ -22,6 +22,9 @@ val of_pid : int -> t
 val species : t -> string
 (** The letter's encounter-slot slug: ["unown-c"]. *)
 
+val of_species : string -> t option
+(** The letter {!species} names so; [None] for ["unown"] and other species. *)
+
 val of_slots : Wild_encounter.slot array -> t list
 (** The letters a chamber's slot table gives, in order, each once; none for a
     table without Unown. *)

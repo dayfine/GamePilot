@@ -7,6 +7,9 @@ val species : string
 val declared : Run_options.declared
 (** ["letter"]: [a] to [z], [!] or [?]; optional. *)
 
+val wanted : Run_options.t -> (Frlg_rng.Unown_letter.t option, string) result
+(** The letter the run asks for, if any. *)
+
 val aimed :
   options:Run_options.t -> Wild_rng_plan.t -> (Wild_rng_plan.t, string) result
 (** An Unown plan searching for the option's letter alone (its [species] becomes

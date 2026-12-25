@@ -51,8 +51,8 @@ val choice :
   (choice, Pokemon_engine.Failure.cause) result
 (** The one slot for a member of this species: the named slot, the species'
     living-dex slot, or for [Stage] that stage's. [no_living_dex_slot] (repeats)
-    when there is none (Mew); [box_deposit] for [Boxes], whose slot the game
-    picks. *)
+    when there is none (Mew), [unown_letter_unknown] (repeats) for a bare
+    ["unown"]; [box_deposit] for [Boxes], whose slot the game picks. *)
 
 val no_slot : string -> Pokemon_engine.Failure.cause
 (** [no_living_dex_slot] (repeats): the species has no slot to store in. *)
