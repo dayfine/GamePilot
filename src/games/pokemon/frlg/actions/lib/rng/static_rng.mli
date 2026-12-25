@@ -30,7 +30,7 @@ type plan = {
   frame_model : string;  (** ["mgba"] or ["switch"]. *)
   min_advance : int;  (** Minimum RNG advance searched. *)
   max_advance : int;  (** Maximum RNG advance searched. *)
-  attempts : int;  (** Maximum reset attempts (1..99, default 1). *)
+  attempts : int;  (** Maximum reset attempts (1..99). *)
   capture : Capture_plan.t;
       (** Capture target, ball, and ball budget for the encounter. *)
   catch_mode : Wild_rng_plan.catch_mode;

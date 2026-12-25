@@ -41,7 +41,6 @@ let max_id = 0xffff
 let seed_mask = max_id
 let default_min_advance = 900
 let default_max_advance = 4000
-let default_attempts = 25
 let max_attempts = 99
 let max_ingame_offset = max_attempts
 let throw_only_max_turns = 80
@@ -156,9 +155,9 @@ let opt_or ~where ~options ~default ~low ~high name args =
   | Some n when n >= low && n <= high -> Ok n
   | _ -> opt_int ~where ~default ~low ~high name args
 
-let resolved_attempts ~where ~options =
-  opt_or ~where ~options ~default:default_attempts ~low:1 ~high:max_attempts
-    "attempts"
+let resolved_attempts ~where ~options ~kind =
+  let default = (Hunt_defaults.of_kind kind).tries in
+  opt_or ~where ~options ~default ~low:1 ~high:max_attempts "attempts"
 
 let resolved_id ~where ~options ~fallback name args =
   match (Run_options.int options name, J.find name args, fallback) with
@@ -174,7 +173,8 @@ let read_first ~options ~fallback ~default_frame_model ~where args =
   let id_of = resolved_id ~where ~options in
   let* tid = id_of ~fallback:fallback.tid "tid" args in
   let* sid = id_of ~fallback:fallback.sid "sid" args in
-  let* max_encounters = resolved_attempts ~where ~options args in
+  let kind = Wild_encounter_method.hunt_kind args in
+  let* max_encounters = resolved_attempts ~where ~options ~kind args in
   let* c = Capture_plan.read ~where args in
   let c =
     Capture_plan.apply_options options { c with max_encounters; catches = 1 }

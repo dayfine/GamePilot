@@ -22,6 +22,10 @@ val options : flags -> Frlg_checkpoints.Checkpoint_run.options
 (** The checkpoint runner's options from the flags, logging to stdout and, with
     --log, to the file. *)
 
+val load_plan : string -> (Pokemon_engine.Plan.t, string) result
+(** The plan in the file, checked, its hunts given their time limits
+    (Frlg_actions.Hunt_time_limit). *)
+
 val live :
   program_fields:(string -> (string * string) list) ->
   string ->

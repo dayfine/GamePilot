@@ -60,7 +60,7 @@ let load_plan ?route ?(options = Run_options.none) ~plan_dir id =
     Frlg_checkpoints.Plan_file.decode ~source:(Filename.basename path) json
   in
   let* () = Frlg_checkpoints.Checkpoint_run.check_plan plan in
-  Ok plan
+  Ok (Frlg_actions.Hunt_time_limit.fill ~options plan)
 
 (* What the checkpoint before [id] promised: its postconditions. *)
 let promised_before ?route ?options ~plan_dir id =

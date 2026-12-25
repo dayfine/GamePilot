@@ -77,6 +77,12 @@ let phase ~where args =
   | other ->
       J.error "%sphase is %s, not prep, held, pickup or hatch" where other
 
+let hunt_kind args : Hunt_defaults.kind option =
+  match phase ~where:"" args with
+  | Ok Held -> Some Egg_held
+  | Ok Pickup -> Some Egg_pickup
+  | Ok (Prep | Hatch) | Error _ -> None
+
 let prep_route ~after_prep ~steps =
   if after_prep then Daycare_step_route.route_on ~steps
   else if steps = Daycare_step_route.prep_steps then
@@ -131,6 +137,11 @@ let counts ~where args =
   let+ iv = iv_candies ~where args in
   (hatch, rare, iv)
 
+(* The prep and the hatch try nothing: theirs is read but not used. *)
+let attempts ~where ~options args =
+  let kind = Option.value (hunt_kind args) ~default:Hunt_defaults.Egg_pickup in
+  W.resolved_attempts ~where ~options ~kind args
+
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* phase = phase ~where args in
   let* held_advances, pickup_advances = advances ~where args in
@@ -141,7 +152,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let timed = phase = Held || phase = Pickup in
   let* aim = Egg_aim.decode ~options ~where ~timed args in
   let* model = W.frame_model ~default:default_frame_model ~where args in
-  let* attempts = W.resolved_attempts ~where ~options args in
+  let* attempts = attempts ~where ~options args in
   let* held_offsets = side_offsets ~where ~side:"held" args in
   let* pickup_offsets = side_offsets ~where ~side:"pickup" args in
   let* seed_shift =

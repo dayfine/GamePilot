@@ -148,10 +148,6 @@ val max_id : int
 val seed_mask : int
 (** Bitmask for wrapping 16-bit seeds and seed shifts ([0xffff]). *)
 
-val default_attempts : int
-(** Default number of RNG reset attempts when neither the option nor the plan
-    sets ["attempts"]. *)
-
 val max_attempts : int
 (** Maximum allowed number of RNG reset attempts ([99]). *)
 
@@ -182,11 +178,12 @@ val resolved_id :
 val resolved_attempts :
   where:string ->
   options:Run_options.t ->
+  kind:Hunt_defaults.kind ->
   Json_field.obj ->
   (int, string) result
 (** Resolves the reset attempt count from [--options attempts=N], then
-    ["attempts"] in [args], defaulting to {!default_attempts}
-    ([1..max_attempts]). *)
+    ["attempts"] in [args], defaulting to the [kind]'s tries ({!Hunt_defaults};
+    [1..max_attempts]). *)
 
 val advances : where:string -> Json_field.obj -> (int * int, string) result
 (** Reads optional ["advances"] as [[min, max]] with [0 <= min <= max],

@@ -93,7 +93,7 @@ let read ~options ~(fallback : Wild_rng_plan.trainer_ids) ~default_frame_model
   let module W = Wild_rng_plan in
   let* min_advance, max_advance = W.advances ~where args in
   let* model = W.frame_model ~default:default_frame_model ~where args in
-  let* attempts = W.resolved_attempts ~where ~options args in
+  let* attempts = W.resolved_attempts ~where ~options ~kind:Gift args in
   let* ingame_offset =
     W.opt_int ~where ~default:0 ~low:(-W.max_ingame_offset)
       ~high:W.max_ingame_offset "ingame_offset" args
