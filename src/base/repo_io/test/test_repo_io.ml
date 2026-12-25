@@ -59,6 +59,12 @@ let file_io_sys_error () =
       "error"
   | other -> shown (Result.map (fun () -> "") other)
 
+let file_io_read_missing () =
+  Result.fold
+    ~ok:(fun _ -> "read")
+    ~error:(fun _ -> "error")
+    (File_io.read missing)
+
 let file_io_unix_error () =
   shown
     (File_io.result (fun () ->
@@ -126,6 +132,7 @@ let () =
         "error stat: No such file or directory";
       case "File_io.result: a JSON error goes through json_error"
         file_io_json_error "custom";
+      case "File_io.read: a file that is missing" file_io_read_missing "error";
       case "Json_file.read: a JSON error names the file" json_file_names_file
         "named";
       case "require: a missing path says to run in the repo" require_missing

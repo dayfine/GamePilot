@@ -1,0 +1,84 @@
+open Json_field
+
+type map = {
+  place : Sv_nav.Place_log.map;
+  source : string;
+  points : string;
+  descriptors : string;
+}
+
+type t = { focal : float; maps : map list }
+
+let point_bytes = 12
+let descriptor_bytes = 128
+let file folder name = Repo_io.File_io.read (Filename.concat folder name)
+
+let number ~where key fields =
+  let* value = field ~where key fields in
+  match value with
+  | `Float f when Float.is_finite f -> Ok f
+  | `Int i -> Ok (float_of_int i)
+  | _ -> error "%s%s is not a number." where key
+
+let checked_bytes ~where points descriptors =
+  let count = String.length points / point_bytes in
+  if
+    count = 0
+    || String.length points <> count * point_bytes
+    || String.length descriptors <> count * descriptor_bytes
+  then
+    error "%s%d bytes of points and %d of descriptors are no map." where
+      (String.length points)
+      (String.length descriptors)
+  else Ok ()
+
+let known_fields ~where fields known =
+  iter_list
+    (fun (key, _) ->
+      if List.mem key known then Ok ()
+      else error "%s%s is not a field." where key)
+    fields
+
+let map_of_json folder ~where json =
+  let* fields = as_object where json in
+  let* () =
+    known_fields ~where fields
+      [ "name"; "source"; "right"; "ahead"; "turn"; "tilt" ]
+  in
+  let* name = string ~where "name" fields in
+  let* source = string ~where "source" fields in
+  let* x = number ~where "right" fields in
+  let* y = number ~where "ahead" fields in
+  let* heading = number ~where "turn" fields in
+  let* tilt = number ~where "tilt" fields in
+  let* points = file folder (name ^ ".points") in
+  let* descriptors = file folder (name ^ ".descriptors") in
+  let+ () = checked_bytes ~where points descriptors in
+  let stand : Sv_nav.Point_map_place.stand =
+    { player = { x; y; heading }; tilt }
+  in
+  { place = { name; stand }; source; points; descriptors }
+
+let distinct ~where maps =
+  let names = List.map (fun m -> m.place.Sv_nav.Place_log.name) maps in
+  if List.length (List.sort_uniq String.compare names) = List.length names then
+    Ok ()
+  else error "%smaps names a map twice." where
+
+let of_json folder ~where json =
+  let* fields = as_object where json in
+  let* () = known_fields ~where fields [ "focal"; "maps" ] in
+  let* focal = number ~where "focal" fields in
+  let* items = list_opt ~where "maps" fields in
+  let* maps =
+    mapi_list
+      (fun i -> map_of_json folder ~where:(item_where where "maps" i))
+      (Option.value items ~default:[])
+  in
+  let* () = distinct ~where maps in
+  if maps = [] then error "%smaps names no map." where else Ok { focal; maps }
+
+let read folder =
+  let name = "maps.json" in
+  let* json = Repo_io.Json_file.read (Filename.concat folder name) in
+  of_json folder ~where:(name ^ ": ") json

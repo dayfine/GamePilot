@@ -359,3 +359,13 @@
   gamepilot.sv_rules
   gamepilot.sv_walk
   image_probe_fixtures))
+
+(test
+ (name test_point_map_files)
+ (modules test_point_map_files)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.strings
+  gamepilot.sv_nav
+  gamepilot.sv_walk))
