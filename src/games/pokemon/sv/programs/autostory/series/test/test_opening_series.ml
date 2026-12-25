@@ -287,7 +287,8 @@ let party_card_ids =
 let party_cards = Replay.Allowed party_card_ids
 
 (* The dialogs a start from HOME reads since the log was recorded
-   (Switch.Start_screens: the online check and a system error). *)
+   (Switch.Start_screens: the online check, a system error and HOME's question
+   to close another game). *)
 let start_dialog_ids =
   [
     "check_online.box_top";
@@ -300,6 +301,9 @@ let start_dialog_ids =
     "system_error.details_edge";
     "system_error.top";
     "system_error.bottom";
+    "close_game.top";
+    "close_game.left";
+    "close_game.text_row";
   ]
 
 let replay_matching ?(reload = false) ?(save_end = false) ?(check_game = false)

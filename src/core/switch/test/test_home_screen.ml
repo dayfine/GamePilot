@@ -34,7 +34,32 @@ let home_read name () =
   let m : Wire.frame = { seq = 1; t_ms = 0.; probes = probes_of name } in
   Home_screen.to_string (Home_screen.read m)
 
-let shifted_cases = Image_probe_fixtures.shifted_cases ~fixtures ~shifted text
+(* The eShop's page is laid out much as HOME is, and some shifts of it pass for
+   HOME. What keeps presses off it is that no shift shows a cursor on a tile:
+   then nothing is pressed (Console_park). *)
+let shop_pages = [ "eshop-product-page.png"; "eshop-close-question.png" ]
+let is_shop_page (name, _) = List.mem (Filename.basename name) shop_pages
+
+let shifted_cases =
+  let others = List.filter (fun f -> not (is_shop_page f)) in
+  Image_probe_fixtures.shifted_cases ~fixtures:(others fixtures)
+    ~shifted:(others shifted) text
+
+let cursor_shown probes =
+  let m : Wire.frame = { seq = 1; t_ms = 0.; probes } in
+  match Home_screen.read m with
+  | Home { cursor = Some _; _ } -> "a cursor on a tile"
+  | Home _ | Home_dimmed | User_select | Elsewhere -> "no cursor"
+
+let shop_cases : Table_test.case list =
+  List.map
+    (fun (name, probes) : Table_test.case ->
+      {
+        name = "the eShop, no cursor on a tile: " ^ name;
+        input = (fun () -> cursor_shown probes);
+        expectation = "no cursor";
+      })
+    (List.filter is_shop_page (fixtures @ shifted))
 
 let case name input expectation : Table_test.case =
   { name; input = read input; expectation }
@@ -134,6 +159,14 @@ let () =
        case "FireRed's load menu" "firered-load-menu" "not HOME";
        case "X on FireRed's tile: the close-software popup"
          "home-close-software-popup" "not HOME, the close-game popup";
+       case "A on a closed game's tile while another is open: the same popup"
+         "home-close-other-game-question" "not HOME, the close-game popup";
+       case "a game's options page (PLUS on HOME)" "software-options-page"
+         "not HOME";
+       case "the eShop, loading" "eshop-loading" "not HOME";
+       case "a game's eShop page" "eshop-product-page" "not HOME";
+       case "the eShop asking to close: its dimmed page passes for HOME's"
+         "eshop-close-question" "HOME, dimmed (tiles not read)";
        case "FireRed running, back on HOME: its Playing badge"
          "home-firered-playing" "HOME (cursor on tile 0, the game's tile 0)";
        case "a launch's online license check: its dialog over a dimmed HOME"
@@ -150,4 +183,4 @@ let () =
          expectation = "HOME (cursor on tile none, the game's tile none)";
        };
      ]
-    @ shifted_cases @ viewport_cases)
+    @ shifted_cases @ shop_cases @ viewport_cases)

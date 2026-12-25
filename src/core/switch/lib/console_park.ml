@@ -84,15 +84,9 @@ let move_cursor ~log ~cursor k =
   | Holds _ -> Ok ()
   | Timeout -> Error "the cursor did not reach the game's tile"
 
-(* After A: the user select gets A (the highlighted user), until a picture
-   that is neither HOME, the user select nor black, for [steady_ms]: HOME's
-   zoom after A passes such frames before the user select shows, which would
-   read as resumed. A game's fade to black counts as black, and the card's
-   colour bars are not the game either; the runner's soft reset takes the game
-   to its last save from there. *)
-let in_game m =
-  H.read m = H.Elsewhere && (not (H.black m)) && not (No_signal.shown m)
-
+(* How long the game's picture must hold after A: HOME's zoom passes frames
+   that read as a game before the user select shows. The runner's soft reset
+   takes the game to its last save from there. *)
 let steady_ms = 1500.
 
 (* A closed game's zoom passes frames that read as a game until its user select
@@ -101,29 +95,21 @@ let steady_ms = 1500.
    the wait would only leave the player standing where wild Pokémon walk. *)
 let suspended_steady_ms = 500.
 
-(* [in_game] since [steady_ms] ago, the user select (before a launch) at once. *)
-let game_or_user_select ~steady_ms ~launched =
-  let since = ref None in
-  fun (m : Effects.measurements) ->
-    if in_game m then (
-      let start = Option.value !since ~default:m.t_ms in
-      since := Some start;
-      m.t_ms -. start >= steady_ms)
-    else (
-      since := None;
-      (not launched) && H.read m = H.User_select)
-
-let rec until_game ?(steady_ms = steady_ms) ~log ~launched () =
+(* The user select gets A (the highlighted user); no other screen gets a
+   press. *)
+let rec until_game ?(steady_ms = steady_ms) ?(user_select_done = false) ~log
+    ~game_open () =
   match
-    Effects.await ~timeout_ms:launch_wait_ms
-      (game_or_user_select ~steady_ms ~launched)
+    Screen_graph.Held_screen.wait_for ~timeout_ms:launch_wait_ms
+      (After_launch_press.watch ~steady_ms ~game_open ~user_select_done)
   with
-  | Timeout -> Error "the game did not show after A on HOME"
-  | Holds m when in_game m -> Ok (if launched then Launched else Resumed)
-  | Holds _ ->
+  | None -> Error "the game did not show after A on HOME"
+  | Some (Stopped why) -> Error why
+  | Some (Game { launched }) -> Ok (if launched then Launched else Resumed)
+  | Some User_select ->
       log "[Resume] the user select: A on the highlighted user";
       press Wire.A;
-      until_game ~log ~launched:true ()
+      until_game ~log ~game_open:false ~user_select_done:true ()
 
 (* HOME's row holds up to 12 games, then All Software: 12 presses one way
    pass every tile. *)
@@ -167,9 +153,12 @@ let rec find_game ~log ~sweeps ~presses =
 
 let from_home ~log =
   let* () = find_game ~log ~sweeps:[ Wire.Left; Wire.Right ] ~presses:0 in
-  log "[Resume] A on the game's tile";
+  let* game_open = Open_tile.under_cursor () in
+  log
+    (Printf.sprintf "[Resume] A on the game's tile (%s)"
+       (if game_open then "open" else "not open"));
   press Wire.A;
-  until_game ~log ~launched:false ()
+  until_game ~log ~game_open ()
 
 (* [on_home] from a lit HOME: the game's tile found by its colour
    ([from_home]), or the cursor's tile taken as it ([on_cursor]). *)
@@ -184,11 +173,13 @@ let rec resume_from ~on_home ~log = function
       resume_from ~on_home ~log screen
   | User_select ->
       press Wire.A;
-      until_game ~log ~launched:true ()
+      until_game ~log ~game_open:false ~user_select_done:true ()
   | Home _ -> on_home ~log
 
 let resume_with ~on_home ~log ~picture color =
-  Effects.with_probes (probes ~picture color) (fun () ->
+  Effects.with_probes
+    (probes ~picture color @ After_launch_press.probes ~picture)
+    (fun () ->
       let* () = check_signal () in
       let screen = screen () in
       log ("[Resume] " ^ H.to_string screen);
@@ -199,7 +190,7 @@ let resume = resume_with ~on_home:from_home
 let on_cursor ?steady_ms ~log () =
   log "[Resume] A on the cursor's tile";
   press Wire.A;
-  until_game ?steady_ms ~log ~launched:false ()
+  until_game ?steady_ms ~log ~game_open:true ()
 
 let resume_on_cursor = resume_with ~on_home:(fun ~log -> on_cursor ~log ())
 

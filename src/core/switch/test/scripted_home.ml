@@ -22,6 +22,13 @@ type screen =
       *)
   | Home_on_buttons  (** HOME, the cursor on the eShop button below the row *)
   | Close_popup  (** X on FireRed's tile: "Close the software...?" *)
+  | Close_question
+      (** A on a closed game's tile while another is open: HOME asks to close
+          that one, Close selected (console A, 2026-12-25) *)
+  | Software_options  (** a game's options page (PLUS on its tile) *)
+  | Shop_loading  (** the eShop before its page shows *)
+  | Shop_page  (** a game's eShop page *)
+  | Shop_close_question  (** "Close Nintendo eShop?" *)
   | User_select
   | Online_check  (** a launch's online license check over HOME *)
   | System_error  (** a server communication error over HOME *)
@@ -56,6 +63,11 @@ let screen_name = function
   | Home_scrolled_on_fire_red -> "HOME (scrolled, cursor on FireRed)"
   | Home_on_buttons -> "HOME (cursor on the buttons)"
   | Close_popup -> "the close popup"
+  | Close_question -> "the close question"
+  | Software_options -> "the software options"
+  | Shop_loading -> "the eShop, loading"
+  | Shop_page -> "the eShop page"
+  | Shop_close_question -> "the eShop's close question"
   | User_select -> "user select"
   | Online_check -> "the online check"
   | System_error -> "the system error"
@@ -135,6 +147,11 @@ let probes = function
       capture "home-scrolled-part-tile-left-cursor-on-firered"
   | Home_on_buttons -> capture "home-cursor-on-eshop-button"
   | Close_popup -> capture "home-close-software-popup"
+  | Close_question -> capture "home-close-other-game-question"
+  | Software_options -> capture "software-options-page"
+  | Shop_loading -> capture "eshop-loading"
+  | Shop_page -> capture "eshop-product-page"
+  | Shop_close_question -> capture "eshop-close-question"
   | User_select -> capture "user-select"
   | Online_check -> capture "home-online-license-check"
   | System_error -> capture "home-system-error-2137-8028"

@@ -89,7 +89,11 @@ let unexpected_screen = function
 
 let resume_from_home ~log ~picture tile =
   match Console_park.resume ~log ~picture tile with
-  | Ok r ->
+  | Ok Already_in_game ->
+      Error
+        "HOME went away before the game's tile was pressed: the screen is not \
+         known to be the game's"
+  | Ok ((Resumed | Launched) as r) ->
       log ("[Screen] " ^ Console_park.resumed_to_string r);
       Ok ()
   | Error e -> Error ("could not resume the game from HOME: " ^ e)

@@ -83,6 +83,12 @@ let license_check ?(a_on = ref []) outcomes =
         S.show t ~after:100 S.Home_on_fire_red
     | _ -> ()
 
+(* Another game is open: A on FireRed's tile asks to close it. *)
+let other_game_open t b screen =
+  match (b, screen) with
+  | Wire.A, S.Home_on_fire_red -> S.show t ~after:300 S.Close_question
+  | _ -> ()
+
 let picture = Fire_red.nso_gba_picture
 
 let run start react body () =
@@ -163,6 +169,10 @@ let () =
       case "start: tile 0 starts the cursor's tile"
         (run S.Home_on_fire_red (console ()) (start ~game_slot:0))
         "ok; B x4, A x2; ends on black";
+      case "start: HOME asks to close another game, an error and no press on it"
+        (run S.Home_on_fire_red other_game_open (start ~game_slot:0))
+        ("error: " ^ After_launch_press.close_question
+       ^ "; B x4, A; ends on the close question");
       case
         "start: the online check for 5 s, no A on it (HOME reads behind it), \
          then the black"

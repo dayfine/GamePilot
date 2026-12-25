@@ -359,6 +359,32 @@ let () =
   expect "a new probe reusing a logged id -> divergence"
     (Strings.Contains.substring e "probes differs")
 
+(* The log subscribes [q] too, but only later: [q] is new in the first
+   subscribe, and the later one matches as it is. *)
+let subscribe_q_then_unsubscribe =
+  [
+    {|{"dir":"in","t_ms":5,"msg":{"jsonrpc":"2.0","id":5,"method":"subscribe","params":{"probes":[{"id":"q","kind":"core.color_stats@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest"}]}}}|};
+    {|{"dir":"out","t_ms":5,"msg":{"jsonrpc":"2.0","id":5,"result":{"subscribed":["q"]}}}|};
+    {|{"dir":"in","t_ms":6,"msg":{"jsonrpc":"2.0","id":6,"method":"unsubscribe","params":{"ids":["q"]}}}|};
+    {|{"dir":"out","t_ms":6,"msg":{"jsonrpc":"2.0","id":6,"result":{"unsubscribed":["q"]}}}|};
+  ]
+
+let () =
+  let log =
+    log_of_lines
+      (hello @ subscribe_p_then_unsubscribe @ subscribe_q_then_unsubscribe)
+  in
+  expect "an allowed probe the log subscribes only later reads missing"
+    (not
+       (Replay.run ~new_probes:(Allowed [ "q" ]) log (fun () ->
+            let read =
+              read_p_with ~probes:[ p_probe; q_probe ]
+                ~unsubscribe_ids:[ "p"; "q" ] ()
+            in
+            ignore (Effects.subscribe [ q_probe ] : string list);
+            ignore (Effects.unsubscribe [ "q" ] : string list);
+            read)))
+
 (* The log subscribes [p; r] and unsubscribes only [p], so [r] stays in its
    frames. Unsubscribing [r] too is not a new probe's unsubscribe: a live run
    would stop reading [r]. *)
