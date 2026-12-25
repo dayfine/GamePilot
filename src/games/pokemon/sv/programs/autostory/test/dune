@@ -46,3 +46,15 @@
   gamepilot.run_options
   gamepilot.sv_actions
   gamepilot.sv_autostory))
+
+(test
+ (name test_described_routes)
+ (modules test_described_routes)
+ (deps
+  (glob_files_rec ../routes/*.json))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_plan_format))

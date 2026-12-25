@@ -11,6 +11,7 @@ module Move_type = Move_type
 module Remember_move = Remember_move
 module Mart_order = Mart_order
 module Glide = Glide
+module Described_route = Described_route
 module Transfer_zone = Transfer_zone
 module Action = Action
 
