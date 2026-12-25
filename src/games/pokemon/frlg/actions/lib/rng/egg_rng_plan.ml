@@ -38,13 +38,6 @@ type target = { egg : R.Egg_target.t; held_timings : T.t; pickup_timings : T.t }
 let ( let* ) = Result.bind
 let ( let+ ) = J.( let+ )
 
-(* The fork's minimums are 500 and 700 total advances; these leave room for
-   the presses' fixed durations on the Switch. *)
-let held_min = 600
-let held_max = 4000
-let pickup_min = 2000
-let pickup_max = 6000
-
 (* A minute either way: a boot offset past it is a wrong table, not timing. *)
 let max_boot_offset_ms = 60_000
 
@@ -63,8 +56,8 @@ let range ~where ~default key args =
 
 let advances ~where args =
   let side key default = range ~where ~default key args in
-  let* held = side "held_advances" (held_min, held_max) in
-  let+ pickup = side "pickup_advances" (pickup_min, pickup_max) in
+  let* held = side "held_advances" Egg_aim.held_advances in
+  let+ pickup = side "pickup_advances" Egg_aim.pickup_advances in
   (held, pickup)
 
 let phase ~where args =
@@ -113,9 +106,9 @@ let side_offsets ~where ~side args : (R.Egg_calibration.side, _) result =
   { R.Egg_calibration.boot_offset_ms; ingame_offset }
 
 (* ["rare_candies"]: how many a seed ID or egg search may feed (the fork's
-   MAX_RARE_CANDIES, the bag's count; a reset gives them back). 5 when unset;
+   MAX_RARE_CANDIES, the bag's count; a reset gives them back). 10 when unset;
    a bag stack holds 999 at most. *)
-let default_rare_candies = 5
+let default_rare_candies = 10
 let max_rare_candies = 999
 
 let rare_candies ~where args =

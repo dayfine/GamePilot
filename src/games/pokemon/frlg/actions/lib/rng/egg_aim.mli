@@ -12,11 +12,17 @@ type ranges = {
 }
 (** Where a pair is searched for: seeds the console's calibration reaches. *)
 
-type t = { choice : Frlg_rng.Egg_target.aim; pair : ranges option }
-(** The aim chosen, and the plan's ranges for a pair. *)
+type t = { choice : Frlg_rng.Egg_target.aim; pair : ranges }
+(** The aim chosen, and where a pair is searched for. *)
+
+val held_advances : int * int
+(** The held search's [min, max] when a plan gives none, a pair's or not. *)
+
+val pickup_advances : int * int
+(** Likewise the pickup search's. *)
 
 val single : t
-(** The soonest shiny egg, no pair ranges. *)
+(** The soonest shiny egg. *)
 
 val decode :
   options:Run_options.t ->
@@ -24,10 +30,10 @@ val decode :
   timed:bool ->
   Json_field.obj ->
   (t, string) result
-(** The run's ["aim"] option ([single], the default, or [pair]) and the args'
-    ["pair"]: ["held_seed"] (hex), ["held_advances"] ([[min, max]]),
-    ["pickup_seeds"] and ["pickup_advances"]. {!single} for a phase that is not
-    [timed] on an egg. *)
+(** The run's ["aim"] option ([pair], the default, or [single]) and, for a plan
+    that searches elsewhere than the code's ranges, the args' ["pair"]:
+    ["held_seed"] (hex), ["held_advances"], ["pickup_seeds"] and
+    ["pickup_advances"]. {!single} for a phase not [timed] on an egg. *)
 
 val find :
   t ->
@@ -39,5 +45,5 @@ val find :
   (Frlg_rng.Egg_target.t, string) result
 (** The target over the table's [seeds]. A single is searched for in the plan's
     own pins and ranges, [held] and [pickup]; a pair in the pair's, but on the
-    one held frame [held] pins, if it does. An error when there is none, or no
-    ranges for a pair. *)
+    one held frame [held] pins, if it does. With no pair there, or a table that
+    lacks its seeds, the single. An error when there is none either. *)

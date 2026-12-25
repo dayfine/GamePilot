@@ -10,10 +10,35 @@ type ranges = {
   pickup_advances : int * int;
 }
 
-type t = { choice : R.Egg_target.aim; pair : ranges option }
+type t = { choice : R.Egg_target.aim; pair : ranges }
 
 let ( let* ) = Result.bind
-let single = { choice = R.Egg_target.Single; pair = None }
+
+(* The fork's minimums are 500 and 700 total advances; these leave room for
+   the presses' fixed durations on the Switch. *)
+let held_min = 600
+let held_max = 4000
+let pickup_min = 2000
+let pickup_max = 6000
+let held_advances = (held_min, held_max)
+let pickup_advances = (pickup_min, pickup_max)
+
+(* The pickup seed the Switch is calibrated on, and its neighbours in the
+   Switch's FireRed table. *)
+let calibrated_seed = 0x9177
+let seed_before = 0x4AA3
+let seed_after = 0x4D22
+
+let pair_ranges =
+  {
+    held_seed = 0x2EC0;
+    held_advances;
+    pickup_seeds = [ seed_before; calibrated_seed; seed_after ];
+    pickup_advances;
+  }
+
+let default_choice = R.Egg_target.Pair
+let single = { choice = R.Egg_target.Single; pair = pair_ranges }
 
 let advances ~where key o =
   let* v = J.list_opt ~where key o in
@@ -46,7 +71,7 @@ let ranges ~where o =
 
 let choice ~options ~where =
   match Run_options.find options "aim" with
-  | None -> Ok R.Egg_target.Single
+  | None -> Ok default_choice
   | Some name -> Result.map_error (( ^ ) where) (R.Egg_target.aim_of_name name)
 
 let decode ~options ~where ~timed args =
@@ -55,10 +80,10 @@ let decode ~options ~where ~timed args =
     let* choice = choice ~options ~where in
     let* o = J.object_opt ~where "pair" args in
     match o with
-    | None -> Ok { choice; pair = None }
+    | None -> Ok { choice; pair = pair_ranges }
     | Some o ->
         let* pair = ranges ~where:(where ^ "pair.") o in
-        Ok { choice; pair = Some pair }
+        Ok { choice; pair }
 
 let find_single compatibility ~tid_xor_sid ~seeds ~held ~pickup =
   let none =
@@ -73,9 +98,6 @@ let find_single compatibility ~tid_xor_sid ~seeds ~held ~pickup =
   R.Egg_target.find compatibility ~tid_xor_sid ~held ~pickup
   |> Option.to_result ~none
 
-(* A pinned held seed, or a held range of one advance, is the frame a save
-   holds: it stays. When the ranges hold no shiny egg for it, [find] falls back
-   to the single search. *)
 let pair_range ~seeds pins (min_advance, max_advance) :
     (R.Egg_search.range, string) result =
   let* _ =
@@ -85,6 +107,8 @@ let pair_range ~seeds pins (min_advance, max_advance) :
   in
   Ok { R.Egg_search.seeds = pins; min_advance; max_advance }
 
+(* A pinned held seed, or a held range of one advance, is the frame a save
+   holds: it stays. An error when the table lacks a seed. *)
 let find_pair r compatibility ~tid_xor_sid ~seeds
     ~held:(pinned_seed, (first, last)) =
   let held_seed = Option.value pinned_seed ~default:r.held_seed in
@@ -95,9 +119,9 @@ let find_pair r compatibility ~tid_xor_sid ~seeds
 
 let find t compatibility ~tid_xor_sid ~seeds ~held ~pickup =
   let single () = find_single compatibility ~tid_xor_sid ~seeds ~held ~pickup in
-  match (t.choice, t.pair) with
-  | Single, _ -> single ()
-  | Pair, None -> Error "aim is pair, but the plan has no pair ranges"
-  | Pair, Some r -> (
-      let* found = find_pair r compatibility ~tid_xor_sid ~seeds ~held in
-      match found with Some egg -> Ok egg | None -> single ())
+  match t.choice with
+  | Single -> single ()
+  | Pair -> (
+      match find_pair t.pair compatibility ~tid_xor_sid ~seeds ~held with
+      | Ok (Some egg) -> Ok egg
+      | Ok None | Error _ -> single ())

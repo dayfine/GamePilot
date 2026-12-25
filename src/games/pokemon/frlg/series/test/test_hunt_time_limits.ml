@@ -141,13 +141,6 @@ let own_plans =
     hunt "egg_rng" "03-egg-pickup" "egg_pickup" 29500;
   ]
 
-module Int_order = struct
-  type t = int
-
-  let compare = Int.compare
-  let show = string_of_int
-end
-
 (* Held phases as slow as the console has been, by their resets: one that
    hatches a test egg takes some twenty times one that finds no egg. *)
 let held_covers =
@@ -155,10 +148,10 @@ let held_covers =
     Printf.sprintf "egg held: %d resets, %s" resets what >:: fun _ ->
     assert_that
       (Frlg_actions.Hunt_defaults.time_limit_s Egg_held ~tries:resets)
-      (gt (module Int_order) seconds)
+      (gt (module Int_ord) seconds)
   in
   [
-    covers "the longest that hatched" ~resets:1 1887;
+    covers "the longest test egg, not yet hatched" ~resets:1 2352;
     covers "five hatched, not yet done" ~resets:11 6895;
     covers "five hatched, cut by a limit" ~resets:15 7201;
     covers "four hatched, not yet done" ~resets:20 5150;

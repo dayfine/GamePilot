@@ -1,5 +1,5 @@
-(* The egg RNG's aim over the 02 and 03 plans' own args: the single targets
-   they always gave, the pair's when asked, one target for both steps, and 03
+(* The egg RNG's aim over the 02 and 03 plans' own args: the pair's target by
+   default, the soonest when asked, one target for both steps, and 03
    following the aim 02's commit was saved for. Console B's trainer IDs. *)
 
 open OUnit2
@@ -20,9 +20,9 @@ let args file =
 let options pairs =
   List.fold_left (fun o (k, v) -> Run_options.set o k v) Run_options.none pairs
 
-let decode_args pairs args =
+let decode_args ?(frame_model = "switch") pairs args =
   Egg_rng_plan.decode ~options:(options pairs) ~fallback:trainer
-    ~default_frame_model:"switch" args
+    ~default_frame_model:frame_model args
 
 let aimed (p : Egg_rng_plan.plan) =
   match Egg_rng_plan.target p with
@@ -39,6 +39,7 @@ let plan ?commit file pairs =
 
 let target ?commit file pairs = aimed (plan ?commit file pairs)
 let pair = ("aim", "pair")
+let single = ("aim", "single")
 let farfetchd = ("species", "farfetchd")
 
 let old =
@@ -63,17 +64,19 @@ let both_steps name pairs expected =
 let target_tests =
   List.concat
     [
-      both_steps "no option keeps the old target" [] old;
-      both_steps "aim=single is the old target" [ ("aim", "single") ] old;
-      both_steps "a medium parent keeps the soonest at medium" [ farfetchd ]
+      both_steps "no option aims at the pair" [] low_pair;
+      both_steps "no option aims at a traded parent's pair" [ farfetchd ]
+        medium_pair;
+      both_steps "aim=single is the old target" [ single ] old;
+      both_steps "aim=single at medium is the soonest" [ single; farfetchd ]
         "held DF04 advance 600, pickup 4AA3 advance 2003: PID 1647E5A9, star";
-      both_steps "a medium parent pinned to 602 keeps the old target"
-        [ farfetchd; ("held_seed", "2EC0"); ("held_advance", "602") ]
+      both_steps "a medium parent pinned to 602 with aim=single"
+        [ single; farfetchd; ("held_seed", "2EC0"); ("held_advance", "602") ]
         old;
       both_steps "aim=pair at low compatibility" [ pair ] low_pair;
       both_steps "aim=pair for a traded parent" [ pair; farfetchd ] medium_pair;
       both_steps "a pinned 602 with aim=single"
-        [ ("held_seed", "2EC0"); ("held_advance", "602"); ("aim", "single") ]
+        [ ("held_seed", "2EC0"); ("held_advance", "602"); single ]
         old;
       both_steps "a held frame pinned for the pair keeps its pickup"
         [ pair; ("held_seed", "2EC0"); ("held_advance", "2474") ]
@@ -97,8 +100,9 @@ let commit_tests =
       assert_that (after old_commit []) (string old) );
     ( "and still is when the run asks for a pair" >:: fun _ ->
       assert_that (after old_commit [ pair ]) (string old) );
-    ( "a pair's commit is aimed at its pair without the option" >:: fun _ ->
-      assert_that (after (commit 1896) []) (string medium_pair) );
+    ( "a pair's commit is aimed at its pair when the run asks for a single"
+    >:: fun _ ->
+      assert_that (after (commit 1896) [ single ]) (string medium_pair) );
     ( "a pair's commit on another frame keeps that held frame" >:: fun _ ->
       assert_that
         (String.starts_with ~prefix:"held 2EC0 advance 1897, "
@@ -120,10 +124,6 @@ let refusal_tests =
            {|{"phase": "held", "pair": {"held_seed": "2EC0",
               "held_advances": [600, 4000], "pickup_seeds": ["4D22"]}}|})
         is_error );
-    ( "a pair asked of a plan with no ranges has no target" >:: fun _ ->
-      match decoded_error [ pair ] {|{"phase": "held"}|} with
-      | Error _ -> assert_failure "does not decode"
-      | Ok p -> assert_that (Egg_rng_plan.target p) is_error );
     ( "the untimed prep takes the option and ignores it" >:: fun _ ->
       match decoded_error [ pair ] {|{"phase": "prep"}|} with
       | Error _ -> assert_failure "does not decode"
@@ -131,6 +131,33 @@ let refusal_tests =
           assert_that
             (Result.is_ok (Egg_rng_plan.target p))
             (equal_to ~printer:string_of_bool true) );
+  ]
+
+let target_of ?frame_model pairs json =
+  Yojson.Safe.from_string json
+  |> Json_field.as_object "" |> Result.get_ok
+  |> decode_args ?frame_model pairs
+  |> function
+  | Ok p -> aimed p
+  | Error _ -> "does not decode"
+
+let range_tests =
+  let held = {|{"phase": "held", "compatibility": "low"}|} in
+  [
+    ( "a plan that names no ranges aims at the code's pair" >:: fun _ ->
+      assert_that (target_of [] held) (string low_pair) );
+    ( "a plan's own ranges win over the code's" >:: fun _ ->
+      assert_that
+        (target_of []
+           {|{"phase": "held", "compatibility": "medium",
+              "pair": {"held_seed": "2EC0", "held_advances": [2474, 2474],
+                       "pickup_seeds": ["4D22"],
+                       "pickup_advances": [2000, 6000]}}|})
+        (string low_pair) );
+    ( "a table without the pair's seeds gives the soonest egg" >:: fun _ ->
+      assert_that
+        (target_of ~frame_model:"mgba" [] held)
+        (string (target_of ~frame_model:"mgba" [ single ] held)) );
   ]
 
 (* The frames 03's eggs may name after a miss, pinned by the commit: both make
@@ -155,4 +182,5 @@ let corrected_tests =
 let () =
   run_test_tt_main
     ("egg_aim"
-    >::: target_tests @ commit_tests @ corrected_tests @ refusal_tests)
+    >::: target_tests @ commit_tests @ range_tests @ corrected_tests
+         @ refusal_tests)

@@ -6,8 +6,8 @@ let attempts : Run_options.declared =
     value = Int_range (1, Frlg_actions.Wild_rng_plan.max_attempts);
     presence = Optional;
     doc =
-      "pickup attempts, each a reset, the timed egg and its hatch (default: \
-       the plan's)";
+      "resets 02-egg-held or 03-egg-pickup may use, most of the pickup's with \
+       an egg to hatch (default: the plan's)";
   }
 
 let held_save : Run_options.declared =
@@ -88,9 +88,10 @@ let aim : Run_options.declared =
     value = One_of [ "single"; "pair" ];
     presence = Optional;
     doc =
-      "single (the default): the soonest shiny egg; pair: an aim between two \
-       shiny pickup advances close together, likelier per try. Give 02 and 03 \
-       the same; 03 follows the one 02 saved for";
+      "pair (the default): an aim between two shiny pickup advances close \
+       together, likelier per try, or the soonest shiny egg when there is no \
+       such pair; single: always the soonest. Give 02 and 03 the same; 03 \
+       follows the one 02 saved for";
   }
 
 let program

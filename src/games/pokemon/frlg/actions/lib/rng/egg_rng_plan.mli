@@ -62,7 +62,7 @@ type plan = {
           unless the plan says). *)
   rare_candies : int;
       (** Rare Candies a seed ID or egg search may feed (["rare_candies"],
-          default 5): the fork's MAX_RARE_CANDIES. *)
+          default 10): the fork's MAX_RARE_CANDIES. *)
   iv_candies : int;
       (** GamePilot's own (["iv_candies"], default 0): above 0, the held phase's
           first hatched egg has its IVs read with up to this many Rare Candies
@@ -71,8 +71,8 @@ type plan = {
       (** The Day Care parents' IVs (["parent_a_ivs"], ["parent_b_ivs"]): the
           fork's [PARENT_A] and [PARENT_B]. [None]: inherited stats free. *)
   aim : Egg_aim.t;
-      (** The soonest shiny egg, or an aim between two (option ["aim"], ranges
-          ["pair"]; {!Egg_aim}). *)
+      (** An aim between two shiny eggs, or the soonest one (option ["aim"];
+          {!Egg_aim}). *)
 }
 (** Decoded arguments for one ["egg_rng"] action. *)
 

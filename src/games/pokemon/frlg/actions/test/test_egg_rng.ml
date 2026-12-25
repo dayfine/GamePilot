@@ -14,8 +14,9 @@ let check name ok =
 let fallback : Wild_rng_plan.trainer_ids =
   { tid = Some 12345; sid = Some 54321 }
 
-let decode json =
-  Egg_rng_plan.decode ~fallback ~default_frame_model:"switch" (obj json)
+let decode ?options json =
+  Egg_rng_plan.decode ?options ~fallback ~default_frame_model:"switch"
+    (obj json)
 
 let test_decode () =
   (match decode {|{"phase": "pickup", "compatibility": "medium"}|} with
@@ -43,6 +44,7 @@ let test_decode () =
 let test_pinned_target () =
   let plan =
     decode
+      ~options:(Run_options.set Run_options.none "aim" "single")
       {|{"phase": "pickup", "tid": 15287, "sid": 51290, "held_seed": "A91A",
          "held_advances": [594, 594], "pickup_seed": "9177",
          "pickup_advances": [2000, 20000]}|}
