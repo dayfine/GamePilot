@@ -14,6 +14,18 @@
   gamepilot.engine_run))
 
 (test
+ (name test_stick_motion)
+ (modules test_stick_motion)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_walk_aim)
+ (modules test_walk_aim)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
  (name test_point_map_place)
  (modules test_point_map_place)
  (preprocess

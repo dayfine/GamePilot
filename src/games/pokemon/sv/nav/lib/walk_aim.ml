@@ -1,0 +1,104 @@
+module Args = Sv_rules.Walk_args
+module Route = Sv_rules.Goal_route
+
+type limits = { turn : float; passed : float }
+
+let limits = { turn = 20.; passed = 1.0 }
+
+type t =
+  | Sticks of Args.stick_move list
+  | Too_sharp of float
+  | Out_of_reach of Route.point
+  | Nearly_there
+
+let forward = (0., 1.)
+let ms_per_s = 1000.
+let frames_per_s = 30.
+let frame_ms = ms_per_s /. frames_per_s
+let half_turn = 180.
+
+(* The weakest push the game surely counts in full: about 1 degree a frame. *)
+let gentle = 0.35
+let step_deg = gentle *. Sv_rules.Camera_turn.deg_per_ms *. frame_ms
+let nearest value = Float.to_int (Float.round value)
+
+(* A turn that can be made settles within five rounds; the rest is margin. *)
+let most_rounds = 20
+
+(* The most one turn may take, degrees. A turn carries the player sideways, so a
+   place straight behind takes more than half a circle: 206 from 8 seconds of
+   running away, 225 from 4.5. Nearer, the way there is mostly a loop. A place
+   inside the circle of the turn passes any limit. *)
+let most_turned = 225.
+let most_frames = Float.to_int (most_turned /. step_deg)
+
+let hold ~frames push : Args.stick_move list =
+  if frames = 0 then []
+  else
+    let x, y = forward in
+    let hold_ms = nearest (float_of_int frames *. frame_ms) in
+    [ { x; y; right_stick = (push, 0.); hold_ms; jump = false; dash = false } ]
+
+(* A turn is its count of frames, right positive. *)
+let frames_of deg = nearest (deg /. step_deg)
+
+let turn_moves frames =
+  hold ~frames:(abs frames) (Float.copy_sign gentle (float_of_int frames))
+
+let straight seconds =
+  hold ~frames:(nearest (seconds *. ms_per_s /. frame_ms)) 0.
+
+let run = Stick_motion.after ~before:forward
+let point (p : Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
+
+let off_course (from : Goal_walk.pose) place =
+  Route.wrap (Route.bearing (point from) place -. from.heading)
+
+(* The turn itself carries the player off the line it was reckoned from, so it
+   is reckoned again from where it ends. Two neighbouring counts can each ask
+   for the other, half a frame off: either will do. *)
+let turn_to from place =
+  let rec settle ~rounds ~before frames =
+    if abs frames > most_frames || rounds = 0 then None
+    else
+      let left = off_course (run from (turn_moves frames)) place in
+      let again = frames_of ((float_of_int frames *. step_deg) +. left) in
+      if again = frames || (again = before && abs (again - frames) = 1) then
+        Some (turn_moves frames)
+      else settle ~rounds:(rounds - 1) ~before:frames again
+  in
+  let first = frames_of (off_course from place) in
+  settle ~rounds:most_rounds ~before:first first
+
+let leg from place =
+  let on_from turn =
+    let turned = run from turn in
+    let left = off_course turned place *. Float.pi /. half_turn in
+    let far = Route.distance (point turned) place in
+    turn @ straight (far *. Float.max 0. (cos left))
+  in
+  Option.map on_from (turn_to from place)
+
+let rec legs from = function
+  | [] -> Ok []
+  | place :: rest -> (
+      match leg from place with
+      | None -> Error place
+      | Some moves ->
+          Result.map (List.append moves) (legs (run from moves) rest))
+
+let rec still_ahead from = function
+  | place :: rest when Route.distance (point from) place < limits.passed ->
+      still_ahead from rest
+  | places -> places
+
+let aim from path =
+  match still_ahead from path with
+  | [] -> Nearly_there
+  | next :: _ as places -> (
+      let off = off_course from next in
+      if Float.abs off > limits.turn then Too_sharp off
+      else
+        match legs from places with
+        | Ok moves -> Sticks moves
+        | Error place -> Out_of_reach place)
