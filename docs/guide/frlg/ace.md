@@ -83,11 +83,13 @@ In plain words:
    slots are empty. Then it goes through the boxes from Box 1 and renames each to the item's code,
    reading each name back from the box title. A box already named right is skipped, so a second
    item retypes only Boxes 5-8. Then it saves: the code save.
-2. Checks the item storage and the bag have room. In MOVE POKéMON it moves the first Pokémon in
-   Box 1 next to 0x0351 (Box 3 slot 2), picks 0x0351 up and swaps it with that Pokémon twice:
-   the second swap runs the box names. It checks the box screen still answers, opens ITEM STORAGE
-   to find the item x999, withdraws `withdraw` of it, checks the bag's count went up by that much,
-   and saves.
+2. Checks the item storage and the bag have room, and reads every Pokémon of the party and the 14
+   boxes on its summary: species, level, shiny star. In MOVE POKéMON it moves the first Pokémon in
+   Box 1 next to 0x0351 (Box 3 slot 2), picks 0x0351 up and swaps it with that Pokémon twice: the
+   second swap runs the box names. It checks the box screen still answers and the Box 13 and 14
+   slots are still empty, opens ITEM STORAGE to find the item x999, and reads every Pokémon again:
+   one that changed, went missing or appeared stops the run unsaved. Then it withdraws `withdraw` of
+   it, checks the bag's count went up by that much, and saves.
 
 ## When it stops
 
