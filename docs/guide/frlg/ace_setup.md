@@ -19,7 +19,8 @@ What the save needs:
 - The Mail Glitch active: all six party mail records taken (Mail Glitch through
   08-activate-and-verify).
 - The game cleared (the Hall of Fame entered): the move word groups unlock then.
-- Box 3 slot 1 empty: the ? Mail writes over it.
+- Box 3 slots 1 and 2 empty: the ? Mail writes over slot 1, and the swap partner goes to slot 2.
+- The **Stars** wallpaper on Box 1: the program counts the boxes from it to find Box 3.
 - Magikarp seen, for the word MAGIKARP. The program buys one ($500) unless the Pokédex already
   has it seen.
 - A party member whose mail index is 0xFF (it has not held Mail since it joined), to receive the
@@ -93,8 +94,7 @@ In plain words:
    every word back, and only then confirms. This is the step that cannot be undone.
 4. Opens the PC again: Box 3 slot 1 now shows a male Lv 100 Pokémon.
 5. Puts slot 6's Pokémon in Box 3 slot 2, the partner `frlg.ace` swaps with, and checks that the
-   party is the five members holding Mail. Box 1 must have the **Stars** wallpaper, since the boxes
-   are counted from it.
+   party is the five members holding Mail.
 
 ## How long it takes
 
