@@ -1,0 +1,45 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "123-liptoo-chamber",
+    "title": "From outside Seven Island's Pokemon Center through Sevault Canyon and over the Tanoby Ruins' sea into Liptoo Chamber",
+    "start": {
+      "map": "SevenIsland",
+      "tiles": [
+        [12, 4]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "tanoby",
+        "fragment": "seven_island_to_tanoby_sea"
+      },
+      {
+        "id": "tanoby",
+        "fragment": "tanoby_chamber_enter",
+        "args": {
+          "mouth": "tanoby_liptoo_chamber_mouth",
+          "chamber": "SevenIsland_TanobyRuins_LiptooChamber"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "postconditions": {
+      "position": {
+        "map": "SevenIsland_TanobyRuins_LiptooChamber",
+        "tiles": [
+          [11, 14]
+        ],
+        "facing": "north"
+      }
+    },
+    "notes": "Follows any plan that ends in Kanto, on Six or Seven Island or in the ruins: the runner Flies and sails to the start. Needs the Tanoby Key puzzle solved, the Rainbow Pass, Fly and Surf. The trainers on the way are fought by the lead, so beat them with a strong one first."
+  }
+}

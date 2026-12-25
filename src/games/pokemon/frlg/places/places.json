@@ -710,6 +710,42 @@
       "stand": [120, 11],
       "facing": "south"
     },
+    "tanoby_liptoo_chamber_mouth": {
+      "map": "SevenIsland_TanobyRuins",
+      "object": {"warp": "warp_1", "to_map": "SevenIsland_TanobyRuins_LiptooChamber"},
+      "stand": [103, 11],
+      "facing": "south"
+    },
+    "tanoby_weepth_chamber_mouth": {
+      "map": "SevenIsland_TanobyRuins",
+      "object": {"warp": "warp_2", "to_map": "SevenIsland_TanobyRuins_WeepthChamber"},
+      "stand": [88, 9],
+      "facing": "south"
+    },
+    "tanoby_dilford_chamber_mouth": {
+      "map": "SevenIsland_TanobyRuins",
+      "object": {"warp": "warp_3", "to_map": "SevenIsland_TanobyRuins_DilfordChamber"},
+      "stand": [44, 12],
+      "facing": "south"
+    },
+    "tanoby_scufib_chamber_mouth": {
+      "map": "SevenIsland_TanobyRuins",
+      "object": {"warp": "warp_4", "to_map": "SevenIsland_TanobyRuins_ScufibChamber"},
+      "stand": [32, 10],
+      "facing": "south"
+    },
+    "tanoby_rixy_chamber_mouth": {
+      "map": "SevenIsland_TanobyRuins",
+      "object": {"warp": "warp_5", "to_map": "SevenIsland_TanobyRuins_RixyChamber"},
+      "stand": [12, 16],
+      "facing": "south"
+    },
+    "tanoby_viapois_chamber_mouth": {
+      "map": "SevenIsland_TanobyRuins",
+      "object": {"warp": "warp_6", "to_map": "SevenIsland_TanobyRuins_ViapoisChamber"},
+      "stand": [11, 7],
+      "facing": "south"
+    },
     "trainer_tower_south_shore": {
       "map": "SevenIsland_TrainerTower",
       "object": {"not_in_maps": "Trainer Tower's south beach (x 47 to 58, y 26) at (50, 26), facing north into water (50, 25) with (51, 25) also water; clear of Dario (56, 26) and Rodette (56, 29)"},

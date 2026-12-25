@@ -189,10 +189,10 @@ let () =
     [
       case "every place's object is in the maps, usable from its stand tile"
         (fun () -> failures resolves)
-        "138 places, all pass";
+        "144 places, all pass";
       case "every place's stand tile is walked to from a warp"
         (fun () -> failures reachable)
-        "138 places, all pass";
+        "144 places, all pass";
       case "the Safari Zone walks end on the table's places" safari_places
         "shore true, grass true";
       case "every town's Fly name is one Fly knows" towns_fly
