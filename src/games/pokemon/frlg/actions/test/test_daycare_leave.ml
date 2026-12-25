@@ -83,7 +83,7 @@ let cases =
     case "a Ditto said to be there is in the party: nothing left"
       (left ~ditto_there:true ~reads:[ party ] [ "blastoise" ])
       "read -> daycare_ditto_in_party: a Ditto is in the party; pass \
-       ditto=party";
+       ditto=party, or box a spare one";
     case "a Ditto said to be there and not in the party: the parent left"
       (left ~ditto_there:true
          ~reads:[ [ "pidgeotto"; "blastoise" ]; [ "pidgeotto" ] ]
