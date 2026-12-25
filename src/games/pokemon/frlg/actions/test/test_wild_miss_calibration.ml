@@ -11,7 +11,8 @@ open Frlg_actions
 let caught species =
   Option.is_some
     (Wild_calibration_catch.policy ~log:ignore ~ball:"ultra-ball"
-       ~species:(fun () -> Some species))
+       ~species:(fun () -> Some species)
+       ())
 
 let bool = equal_to ~printer:string_of_bool
 
@@ -123,7 +124,8 @@ let fled_miss () =
       Foe_ended { turns = 1; balls_thrown = 1; switches = 0; heals = 0 })
     ~calibration_catch:(fun ~species:_ ->
       Wild_calibration_catch.policy ~log:ignore ~ball:"safari-ball"
-        ~species:(fun () -> Some "rhyhorn"))
+        ~species:(fun () -> Some "rhyhorn")
+        ())
     ()
 
 let pairs =

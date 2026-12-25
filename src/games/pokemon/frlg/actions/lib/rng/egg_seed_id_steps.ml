@@ -59,7 +59,9 @@ let reading_of ~log ~slot =
         { slot; reading = { species = m.species; observation = m.observation } }
 
 let policy ~log =
-  match Wild_calibration_catch.policy ~log ~ball ~species:(fun () -> None) with
+  match
+    Wild_calibration_catch.policy ~log ~ball ~species:(fun () -> None) ()
+  with
   | Some p -> p
   | None -> Catch_policies.spore_ball_policy ~ball_name:ball ~max_balls ()
 

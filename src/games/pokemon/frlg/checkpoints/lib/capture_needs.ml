@@ -39,9 +39,21 @@ let may_run_on_switch args =
   | None | Some (`String "switch") -> true
   | Some _ -> false
 
-let spore_lead ?(shiny = true) action args =
-  if shiny && action = "wild_rng" && may_run_on_switch args then
-    Some (lead_spore action)
+let opens_with_spore ~options args =
+  match A.Wild_calibration_catch.decode ~options ~where:"" args with
+  | Ok Balls_only -> false
+  | Ok Spore_first | Error _ -> true
+
+let check_calibration_catch ~options ~shiny ~where action args =
+  if shiny && action = "wild_rng" then
+    A.Wild_calibration_catch.decode ~options ~where args |> Result.map ignore
+  else Ok ()
+
+let spore_lead ?(options = Run_options.none) ?(shiny = true) action args =
+  if
+    shiny && action = "wild_rng" && may_run_on_switch args
+    && opens_with_spore ~options args
+  then Some (lead_spore action)
   else None
 
 let roamer_repel ~options action args =
@@ -62,7 +74,7 @@ let calibration_candies ~options action args =
 
 let add_extra ~options ~shiny action args known =
   let needs =
-    Option.to_list (spore_lead ~shiny action args)
+    Option.to_list (spore_lead ~options ~shiny action args)
     @ Option.to_list (roamer_repel ~options action args)
     @ Option.to_list (calibration_candies ~options action args)
   in

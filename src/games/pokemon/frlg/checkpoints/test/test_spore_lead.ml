@@ -28,22 +28,27 @@ let wild_rng_plan extra =
   |> Plan_file.decode ~source:"w"
   |> Result.get_ok
 
-let needs ?options ?(extra = "") () =
-  Result.get_ok
-    (Preflight.needs ?options stocks ~before:None (wild_rng_plan extra))
+let read_needs ?options extra =
+  Preflight.needs ?options stocks ~before:None (wild_rng_plan extra)
 
-let non_shiny_options =
+let needs ?options ?(extra = "") () = Result.get_ok (read_needs ?options extra)
+let balls_only = {|, "calibration_catch": "throw_only"|}
+
+let refusal ?options extra =
+  match read_needs ?options extra with Ok _ -> "accepted" | Error e -> e
+
+let one_option key values chosen =
   let decl : Run_options.declared list =
-    [
-      {
-        key = "shiny";
-        value = One_of [ "true"; "false" ];
-        presence = Default "true";
-        doc = "";
-      };
-    ]
+    [ { key; value = One_of values; presence = Optional; doc = "" } ]
   in
-  Result.get_ok (Run_options.check decl [ ("shiny", "false") ])
+  Result.get_ok (Run_options.check decl [ (key, chosen) ])
+
+let non_shiny_options = one_option "shiny" [ "true"; "false" ] "false"
+
+let refused_mode =
+  "shiny: calibration_catch throw_only is for a lead without Spore, but \
+   catch_mode spore_ball uses its move 1 on the shiny: use catch_mode \
+   throw_only"
 
 let spore_need =
   Need.Lead_move { move = "spore"; move_slot = 1; for_ = "wild_rng" }
@@ -82,6 +87,28 @@ let tests =
       assert_that
         (has_spore_need (needs ~extra:{|, "frame_model": "mgba"|} ()))
         (equal_to false) );
+    ( "a wild RNG that throws balls only at its misses needs none" >:: fun _ ->
+      assert_that
+        (has_spore_need
+           (needs ~extra:{|, "calibration_catch": "throw_only"|} ()))
+        (equal_to false) );
+    ( "balls only at a miss, the lead's move 1 at the shiny: refused"
+    >:: fun _ ->
+      assert_that
+        (refusal (balls_only ^ {|, "catch_mode": "spore_ball"|}))
+        (equal_to ~printer:Fun.id refused_mode) );
+    ( "the same by the run's catch_mode option: refused" >:: fun _ ->
+      let options =
+        one_option "catch_mode" [ "throw_only"; "spore_ball" ] "spore_ball"
+      in
+      assert_that
+        (refusal ~options balls_only)
+        (equal_to ~printer:Fun.id refused_mode) );
+    ( "an unknown calibration_catch: refused" >:: fun _ ->
+      assert_that
+        (refusal {|, "calibration_catch": "tackle"|})
+        (equal_to ~printer:Fun.id
+           "shiny: calibration_catch is tackle, not spore or throw_only") );
     ( "a wild RNG with shiny=false needs no Spore lead" >:: fun _ ->
       assert_that
         (has_spore_need (needs ~options:non_shiny_options ()))

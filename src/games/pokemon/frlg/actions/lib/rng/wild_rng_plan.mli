@@ -93,6 +93,8 @@ type t = {
           as [species] ends the action too, kept to breed from
           ({!Wild_rng.end_}'s [Plain_kept]). No reset follows, so Rare Candies
           its calibration used stay used. *)
+  calibration_catch : Wild_calibration_catch.opening;
+      (** ["calibration_catch"]: how a miss is caught for its sample. *)
 }
 (** Decoded arguments for one ["wild_rng"] action. *)
 
