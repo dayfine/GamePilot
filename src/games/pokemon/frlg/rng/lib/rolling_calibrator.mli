@@ -72,6 +72,10 @@ val scores : t -> Rng_offset_scores.t
 val uncertain_count : t -> int
 (** Misses waiting in the uncertain history. *)
 
+val saved_waiting : t -> int
+(** Those of them {!carry} brought from earlier runs: already in the console's
+    history. *)
+
 val parity_locked : t -> bool
 (** [true] when the target advance looks unreachable on a 2-advance-per-frame
     console: nothing hit it, and the last {!min_parity_lock_samples} samples

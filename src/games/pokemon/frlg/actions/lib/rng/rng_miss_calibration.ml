@@ -135,11 +135,13 @@ let rolling ~calibrator ~used_boot_offset_ms ~used_ingame_offset
     ~used_csf_offset =
   { calibrator; used_boot_offset_ms; used_ingame_offset; used_csf_offset }
 
-(* The misses a decision committed (the window's newest [attempts] samples),
-   oldest first, as the history keeps them: their shifts from the offsets the
-   attempt used. *)
+(* This run's misses a decision committed, oldest first, as the history keeps
+   them: their shifts from the offsets the attempt used. The saved ones it
+   committed too are older in the window, and stay in the history as they are. *)
 let history_misses (c : correction) state (est : R.Rolling_calibrator.estimate)
     ~attempts =
+  let waiting = R.Rolling_calibrator.saved_waiting in
+  let own = attempts - (waiting c.calibrator - waiting state) in
   let boot_shift ms = ms -. float_of_int c.used_boot_offset_ms in
   let of_sample (s : R.Rolling_calibrator.sample) =
     {
@@ -149,11 +151,11 @@ let history_misses (c : correction) state (est : R.Rolling_calibrator.estimate)
         List.map
           (fun (b, i) -> (boot_shift b, i - c.used_ingame_offset))
           s.candidates;
-      window_size = est.sample_count;
+      window_size = est.sample_count + waiting state;
     }
   in
   R.Rolling_calibrator.samples state
-  |> List.filteri (fun i _ -> i < attempts)
+  |> List.filteri (fun i _ -> i < own)
   |> List.rev_map of_sample
 
 let log_estimate ~log ~label (c : correction) state

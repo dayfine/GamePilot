@@ -36,9 +36,9 @@ type miss = {
           as [(boot ms, advances)]. *)
   window_size : int;
       (** The rolling window's sample count with this miss
-          ({!Rolling_calibrator.estimate}'s [sample_count]): the history keeps
-          as many, so it stays the window even after the window dropped older
-          samples ({!Rolling_calibrator.carry}, {!Rolling_calibrator.reset}). *)
+          ({!Rolling_calibrator.estimate}'s [sample_count]) plus the saved
+          misses still waiting ({!Rolling_calibrator.saved_waiting}): the
+          history keeps the newest that many, at most {!max_samples}. *)
 }
 (** One accepted miss, as the rolling calibration saw it. *)
 
@@ -57,7 +57,8 @@ val add :
   now_s:float -> boot_offset_ms:int -> ingame_offset:int -> miss -> t -> t
 (** [t] with [miss] added as the newest sample, recorded at [now_s]: its offsets
     are the console's [boot_offset_ms] and [ingame_offset] the attempt used,
-    moved by the miss's shifts. Keeps the newest [miss.window] fresh samples. *)
+    moved by the miss's shifts. Keeps the newest [miss.window_size] fresh
+    samples, at most {!max_samples}. *)
 
 val window :
   boot_base_ms:int -> ingame_base:int -> t -> Rolling_calibrator.sample list
