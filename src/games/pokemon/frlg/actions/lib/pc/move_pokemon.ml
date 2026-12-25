@@ -47,7 +47,7 @@ let box1_error detail =
    as no name, so such a title is looked at twice. *)
 let shows_box1 steps =
   let title () = (steps.title_box (), steps.is_stars ()) in
-  let is_box1 =
+  let mark =
     match title () with
     | (Some _, _) as named -> named
     | None, stars ->
@@ -55,30 +55,34 @@ let shows_box1 steps =
         let name, again = title () in
         (name, stars || again)
   in
-  match is_box1 with Some box, _ -> box = 1 | None, stars -> stars
+  match mark with Some box, _ -> box = 1 | None, stars -> stars
 
-(* All 14 boxes are looked at, so the answer is the same from any of them. *)
-let find_named_box1 steps =
-  let marked =
-    List.init total_boxes (fun turns ->
-        let found = shows_box1 steps in
-        steps.press Wire.Right;
-        if found then Some turns else None)
+(* Every box that may be Box 1, as RIGHTs from the one shown; 14 of them show it
+   again. *)
+let box1_candidates steps =
+  let look turns =
+    let found = shows_box1 steps in
+    steps.press Wire.Right;
+    if found then Some turns else None
   in
-  match List.filter_map Fun.id marked with
+  List.filter_map Fun.id (List.init total_boxes look)
+
+let no_box1 =
+  "no box reads BOX1, or shows the Stars wallpaper under a name of its own: \
+   set Box 1's wallpaper to Stars (WALLPAPER on the box title's menu), save, \
+   and run again"
+
+let many_box1 n =
+  Printf.sprintf
+    "%d boxes could be Box 1 (named BOX1, or the Stars wallpaper under a name \
+     of its own): give the others another wallpaper, save, and run again"
+    n
+
+let find_named_box1 steps =
+  match box1_candidates steps with
   | [ turns ] -> Ok turns
-  | [] ->
-      box1_error
-        "no box reads BOX1, or shows the Stars wallpaper under a name of its \
-         own: set Box 1's wallpaper to Stars (WALLPAPER on the box title's \
-         menu), save, and run again"
-  | many ->
-      box1_error
-        (Printf.sprintf
-           "%d boxes could be Box 1 (named BOX1, or the Stars wallpaper under \
-            a name of its own): give the others another wallpaper, save, and \
-            run again"
-           (List.length many))
+  | [] -> box1_error no_box1
+  | many -> box1_error (many_box1 (List.length many))
 
 let scroll_title steps ~from ~to_ =
   let cw = (to_ - from + total_boxes) mod total_boxes in
@@ -244,18 +248,20 @@ let row0_lines =
 
 let live_read_menu_row0 () = List.find_map read_row0_line row0_lines
 
+let live_title_box (box : Ace_trigger.game_steps) () =
+  Option.bind (box.read_title new_game_names) (fun name ->
+      List.assoc_opt name new_game_boxes)
+
+let wait_again () = ignore (Effects.submit [ Wire.Wait { wait_ms = again_ms } ])
+
 let screen_game_steps ~log =
   let box = Ace_trigger.screen_game_steps ~log in
   {
     open_move_pokemon = box.open_move_pokemon;
     press = press_button;
     is_stars = live_is_stars;
-    title_box =
-      (fun () ->
-        Option.bind (box.read_title new_game_names) (fun name ->
-            List.assoc_opt name new_game_boxes));
-    wait_again =
-      (fun () -> ignore (Effects.submit [ Wire.Wait { wait_ms = again_ms } ]));
+    title_box = live_title_box box;
+    wait_again;
     read_species = Pc_deposit.species_shown;
     read_menu_row0 = live_read_menu_row0;
     close = box.close;
