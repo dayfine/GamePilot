@@ -51,10 +51,10 @@ val max_quantity_presses : int
 *)
 
 val withdraw : game_steps -> log:(string -> unit) -> string -> int -> unit
-(** {!scan}, then [count] withdrawn from the first stack holding as many; a
-    quantity that does not read is looked at again. Fails as {!scan}, or
-    [item_storage_missing], [item_storage_cursor], [item_storage_no_quantity] or
-    [item_storage_quantity]. *)
+(** {!scan}, then [count] withdrawn from the first stack holding as many; the
+    list must then show the rest of the stack. Fails as {!scan}, or as
+    [item_storage_] and [missing], [cursor], [no_quantity], [quantity] or
+    [left]. *)
 
 (** What stack count {!check} requires for the named item. *)
 type check_count =

@@ -164,6 +164,9 @@ let withdraw_cases =
     case "withdraw: a menu whose label does not read is backed out of"
       (item_list (pc ~menu:"MAILBOX" Text))
       "item list true after [wait B A A A]";
+    case "withdraw: in BILL'S PC's menu by mistake: B, then the walk again"
+      (item_list (pc ~cursor:1 Storage_menu))
+      "item list true after [B A wait B DOWN A A A]";
     case "withdraw: a message with the PC list behind it gets a wait, not B"
       (item_list (pc ~late_list:true Overworld))
       "item list true after [A wait B wait DOWN A A A]";
@@ -232,4 +235,32 @@ let next_cases =
       "at the box screen";
   ]
 
-let () = Table_test.run "pc box" (walk_cases @ withdraw_cases @ next_cases)
+(* The PC list's row as the looks of 2026-12-24's failed run had it. *)
+let settled rows () =
+  let left = ref rows and waits = ref 0 in
+  let read () =
+    match !left with
+    | [] -> look_at Other
+    | r :: rest ->
+        left := rest;
+        look_at ~cursor:r Pc_list
+  in
+  let l = Pc_box.settled ~wait:(fun () -> incr waits) read in
+  Printf.sprintf "row %s after %d looks"
+    (Option.fold ~none:"-" ~some:string_of_int l.pc.view.cursor)
+    !waits
+
+let settled_cases =
+  [
+    case "settled: two looks agree" (settled [ 1; 1 ]) "row 1 after 2 looks";
+    case "settled: a late frame's row is not taken"
+      (settled [ 0; 1; 1 ])
+      "row 1 after 3 looks";
+    case "settled: rows still moving are passed over"
+      (settled [ 3; 2; 1; 0; 0 ])
+      "row 0 after 5 looks";
+  ]
+
+let () =
+  Table_test.run "pc box"
+    (walk_cases @ withdraw_cases @ next_cases @ settled_cases)
