@@ -79,6 +79,7 @@
   test_item_storage
   test_ace_presets
   test_ace_code
+  test_ace_name_jump
   test_ace_item
   test_battle_catch_steps
   test_battle_medicine
@@ -153,6 +154,7 @@
   test_item_storage
   test_ace_presets
   test_ace_code
+  test_ace_name_jump
   test_ace_item
   test_battle_catch_steps
   test_battle_medicine

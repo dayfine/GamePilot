@@ -67,8 +67,12 @@ delete-save icon.
 
 `src/games/pokemon/frlg/assets/ace_presets.json` targets `firered-en-1.1` only. The Switch-adjusted
 Box 10–11 exit jumps to ROM `0x08000398` (`BX LR` in FR 1.1) and species `0x0351`'s overflow target
-(`0x02070602`) depends on `gSpeciesNames` layout. Both must be verified on LeafGreen 1.0/1.1 and
-Switch LeafGreen before enabling `frlg.ace` on LG.
+(`0x02070602`) depends on `gSpeciesNames` layout.
+
+Switch LeafGreen works: `frlg.ace` with `game=leafgreen` passed on console A on 2026-12-24, so both
+addresses hold there. By pret's source the overflow target is the same in every English release
+(`test_ace_name_jump`). Still open: LeafGreen 1.0/1.1 on mGBA is not tested, and the exit address in
+those ROMs is not proven.
 
 ## Proposed design
 
@@ -119,8 +123,8 @@ Switch LeafGreen before enabling `frlg.ace` on LG.
 2. **Early AutoStory HM/catch plans (`05.01` Rattata Cutter, Route 24 Bellsprout, Route 4 grind):**
    verify Route 4 Sandshrew vs Ekans EXP and confirm whether Rattata Cutter + Bellsprout (or
    skipping Route 24 Grass catch on Bulbasaur/Squirtle) changes any battle thresholds.
-3. **ACE ROM/RAM verification on LeafGreen (`pret/pokefirered` `BPG[E]` rev 0/1):** confirm `0x0351`
-   overflow target (`0x02070602`) and ROM `BX LR` address (`0x08000398` vs LG equivalent).
+3. **ACE exit on LeafGreen for mGBA (`pret/pokefirered` `BPG[E]` rev 0/1):** confirm the ROM `BX LR`
+   address (`0x08000398` vs LG equivalent). The Switch release is proven by its console run.
 4. **LeafGreen reader fixtures:** capture LG screenshots for `trainer_card_front` (0–4 stars),
    Switch HOME green Venusaur tile, and Delete Save Data icon for `readers/test/` and
    `switch_home/test/`.

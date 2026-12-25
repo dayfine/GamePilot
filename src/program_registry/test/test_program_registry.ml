@@ -326,6 +326,23 @@ let () =
             ])
         "ok game=leafgreen sweeper=venusaur ball=great-ball \
          depleted-move=blizzard";
+      case "options: frlg.ace plays FireRed when no game is named"
+        (fun () ->
+          options_for (Some "frlg.ace")
+            [ ("item", "luxury-ball"); ("withdraw", "300") ])
+        "ok game=firered item=luxury-ball withdraw=300";
+      case "options: frlg.ace on LeafGreen"
+        (fun () ->
+          options_for (Some "frlg.ace")
+            [
+              ("game", "leafgreen"); ("item", "luxury-ball"); ("withdraw", "1");
+            ])
+        "ok game=leafgreen item=luxury-ball withdraw=1";
+      case "options: frlg.ace_setup on LeafGreen"
+        (fun () ->
+          options_for (Some "frlg.ace_setup")
+            [ ("game", "leafgreen"); ("fly_slot", "4") ])
+        "ok game=leafgreen fly_slot=4";
       case "options: frlg.dex_collection accepts luxury-ball"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("ball", "luxury-ball") ])
