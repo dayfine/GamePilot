@@ -302,6 +302,97 @@ let release_tests =
       assert_that (Hashtbl.mem st.board (4, 29)) (equal_to true) );
   ]
 
+let box_full box = List.map (fun pos -> (box, pos, wooper)) slots
+
+let held st box =
+  Hashtbl.fold (fun (b, _) _ n -> if b = box then n + 1 else n) st.board 0
+
+(* The first press on the box screen that [is_it] is missed. *)
+let first_missed is_it =
+  let missed = ref false in
+  fun screen b _ ->
+    let miss = screen = Box && (not !missed) && is_it b in
+    missed := !missed || miss;
+    miss
+
+type two_boxes = { named : int; other : int; passed : bool } [@@deriving show]
+
+(* What Box 4, the one named, and Box 2 hold after a run. *)
+let left_after st =
+  let got = run st in
+  { named = held st 4; other = held st 2; passed = got.stopped = None }
+
+let neighbours = [ 2; 3; 5; 6 ]
+
+(* The runs from [n] on, each missing its own press, that lose a Pokémon of a
+   box beside or pass with Box 4 not empty; until one makes fewer presses. *)
+let rec bad_misses n =
+  let boxed = List.concat_map box_full (4 :: neighbours) in
+  let st = make ~drops:(fun _ _ k -> k = n) boxed in
+  let passed = (run st).stopped = None in
+  let kept = List.for_all (fun box -> held st box = List.length slots) in
+  let good = kept neighbours && ((not passed) || held st 4 = 0) in
+  if st.presses <= n then []
+  else if good then bad_misses (n + 1)
+  else n :: bad_misses (n + 1)
+
+(* The hand after [presses], those [missed] has a bit for not made. *)
+let walked ~missed ~hand presses =
+  let st = { (make []) with hand; cur_box = 4 } in
+  List.iteri (fun i b -> if missed land (1 lsl i) = 0 then move st b) presses;
+  st
+
+let on_slot st = match st.hand with Slot _ -> true | Title | Button _ -> false
+
+let title_to pos =
+  match Box_hand.path ~from:Title ~to_:(Slot pos) () with
+  | Ok presses -> presses
+  | Error e -> assert_failure e
+
+let other_box_tests =
+  [
+    ( "a DOWN missed on the title: the box LEFT turns to keeps its own"
+    >:: fun _ ->
+      let drops = first_missed (( = ) Wire.Down) in
+      assert_that
+        (left_after (make ~drops [ (4, 0, wooper); (2, 0, wooper) ]))
+        (equal_to ~printer:show_two_boxes
+           { named = 1; other = 1; passed = false }) );
+    ( "any one press missed: the boxes beside keep all, a pass empties its own"
+    >:: fun _ ->
+      assert_that (bad_misses 0) (equal_to ~printer:[%show: int list] []) );
+    ( "from the title, whatever presses are missed, a box turned leaves the \
+       hand off its slots"
+    >:: fun _ ->
+      let turned_onto_a_slot hand pos =
+        let presses = title_to pos in
+        List.exists
+          (fun missed ->
+            let st = walked ~missed ~hand presses in
+            st.cur_box <> 4 && on_slot st)
+          (List.init (1 lsl List.length presses) Fun.id)
+      in
+      let starts =
+        Box_hand.[ Title; Button 0; Button 1 ]
+        @ List.map (fun p -> Box_hand.Slot p) slots
+      in
+      List.iter
+        (fun hand ->
+          assert_that
+            (List.filter (turned_onto_a_slot hand) slots)
+            (equal_to ~printer:[%show: int list] []))
+        starts );
+    ( "a shiny the first look missed: kept by the look before its release"
+    >:: fun _ ->
+      let drops = first_missed (( = ) Wire.Right) in
+      let shiny = { wooper with shiny = true } in
+      let st = make ~drops [ (4, 2, wooper); (4, 3, shiny); (4, 4, wooper) ] in
+      let got = run st in
+      assert_that got.stopped
+        (equal_to ~printer:[%show: string option] (Some "release_shiny"));
+      assert_that (Hashtbl.mem st.board (4, 3)) (equal_to true) );
+  ]
+
 let decode ?box args =
   let declared : Run_options.declared =
     { key = "box"; value = Int_range (1, 14); presence = Optional; doc = "box" }
@@ -347,5 +438,6 @@ let () =
            "emptied" >::: emptied_tests;
            "refused, nothing released" >::: refused_tests;
            "release" >::: release_tests;
+           "another box" >::: other_box_tests;
            "args" >::: args_tests;
          ])

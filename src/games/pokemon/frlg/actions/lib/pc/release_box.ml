@@ -16,15 +16,26 @@ let answer_tries = 6
 let slot_text box pos = Printf.sprintf "Box %d pos %d" box (pos + 1)
 let when_ holds = if holds then Some () else None
 
-(* The scroll cannot see a dropped press, so the title must be the box's. *)
-let on_box (steps : C.game_steps) box =
-  let named () = when_ (List.mem box (steps.title_boxes ())) in
+(* The hand on this box's title: a press missed on the way can have turned the
+   box, or left the hand on a slot. *)
+let on_title (steps : C.game_steps) box =
+  let named () =
+    when_
+      (steps.panel_occupied () = Some false
+      && List.mem box (steps.title_boxes ()))
+  in
   C.until steps ~looks:C.menu_looks named
   |> or_fail "release_wrong_box"
        (Printf.sprintf
-          "the title is none of Box %d's names (BOX%d, or one frlg.ace gives \
-           it)"
+          "the hand is not on the title of Box %d (named BOX%d, or as frlg.ace \
+           names it)"
           box box)
+
+(* START does nothing on the title, so the second makes up for one missed. *)
+let to_title (steps : C.game_steps) box =
+  steps.box.move.press Wire.Start;
+  steps.box.move.press Wire.Start;
+  on_title steps box
 
 (* The occupied slots, in the walk's order, with the hand on the title. *)
 let occupied (steps : C.game_steps) box =
@@ -34,24 +45,22 @@ let occupied (steps : C.game_steps) box =
       Ok
         (Box_census_route.targets ~grid:(Some grid) ~hand:Box_census_route.Title)
 
-(* The hand to [pos], where a Pokémon must show; once more from the title when
-   none does, as after a dropped press. *)
-let hand_onto (steps : C.game_steps) ~box ~from pos =
-  let move = steps.box.move in
-  let go from =
-    let* () = M.hand_to move ~box ~from ~to_:(Box_hand.Slot pos) in
+(* From the title read as this box's to [pos], where a Pokémon must show; once
+   more when none does. LEFT and RIGHT come last on the way, so if a missed
+   press lets them turn the box the hand is left on the title, where none
+   shows: a Pokémon shown is in this box. *)
+let hand_onto (steps : C.game_steps) ~box pos =
+  let go () =
+    let* () = to_title steps box in
+    let* () = M.from_title_to_pos steps.box.move ~box pos in
     let shown () = when_ (steps.panel_occupied () = Some true) in
     Ok (C.until steps ~looks:C.menu_looks shown)
   in
-  let* first = go from in
-  let* found =
-    if first <> None then Ok first
-    else (
-      move.press Wire.Start;
-      go Box_hand.Title)
-  in
-  if found <> None then Ok ()
-  else fail "release_hand_lost" (slot_text box pos ^ ": no Pokémon shows there")
+  let* first = go () in
+  let* found = if first = None then go () else Ok first in
+  or_fail "release_hand_lost"
+    (slot_text box pos ^ ": no Pokémon shows there")
+    found
 
 (* The cursor on YES, the question still up. *)
 let to_yes (steps : C.game_steps) ~where species =
@@ -119,16 +128,16 @@ let release (steps : C.game_steps) ~where species =
   answer C.Bye_bye ~looks:C.menu_looks gone
   |> unconfirmed "the slot is not empty"
 
-(* [visit] on each slot in turn, from [hand]; where the hand is after. *)
-let rec each_slot steps ~box ~hand visit = function
-  | [] -> Ok hand
+(* [visit] on each slot in turn. *)
+let rec each_slot steps ~box visit = function
+  | [] -> Ok ()
   | pos :: rest ->
-      let* () = hand_onto steps ~box ~from:hand pos in
+      let* () = hand_onto steps ~box pos in
       let* () = visit (slot_text box pos) in
-      each_slot steps ~box ~hand:(Box_hand.Slot pos) visit rest
+      each_slot steps ~box visit rest
 
 let check_all ~log steps (args : Release_box_args.t) slots =
-  each_slot steps ~box:args.box ~hand:Box_hand.Title
+  each_slot steps ~box:args.box
     (fun where ->
       let* species = C.check steps ~throwaway:args.throwaway ~where in
       log (Printf.sprintf "Release: %s: %s may go." where species);
@@ -136,9 +145,10 @@ let check_all ~log steps (args : Release_box_args.t) slots =
     slots
 
 (* Checked again with no move of the hand before its release: a hand press
-   dropped in the first pass could have left a slot unseen. *)
-let release_all ~log steps (args : Release_box_args.t) ~hand slots =
-  each_slot steps ~box:args.box ~hand
+   missed between two full slots shows nowhere, so {!check_all} can have looked
+   at one slot twice and at another not at all. *)
+let release_all ~log steps (args : Release_box_args.t) slots =
+  each_slot steps ~box:args.box
     (fun where ->
       let* species = C.check steps ~throwaway:args.throwaway ~where in
       let* () = release steps ~where species in
@@ -147,7 +157,7 @@ let release_all ~log steps (args : Release_box_args.t) ~hand slots =
     slots
 
 let verify_empty (steps : C.game_steps) box =
-  steps.box.move.press Wire.Start;
+  let* () = to_title steps box in
   let* left = occupied steps box in
   if left = [] then Ok ()
   else
@@ -158,14 +168,14 @@ let empty_box ~log (steps : C.game_steps) (args : Release_box_args.t) =
   let move = steps.box.move and box = args.box in
   let* () = M.find_box1 move (Pc_box_walk.total_boxes - 1) in
   M.scroll_title move ~from:1 ~to_:box;
-  let* () = on_box steps box in
+  let* () = on_title steps box in
   let* slots = occupied steps box in
   let count = List.length slots in
   log (Printf.sprintf "Release: Box %d holds %d Pokemon." box count);
   if slots = [] then Ok ()
   else
-    let* hand = check_all ~log steps args slots in
-    let* _ = release_all ~log steps args ~hand (List.rev slots) in
+    let* () = check_all ~log steps args slots in
+    let* () = release_all ~log steps args (List.rev slots) in
     let* () = verify_empty steps box in
     log (Printf.sprintf "Release: Box %d empty, %d released." box count);
     Ok ()

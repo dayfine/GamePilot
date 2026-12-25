@@ -1,8 +1,8 @@
 # Release Box
 
 Empties one PC box by releasing every Pokemon in it, for the plain Wooper and Psyduck that egg runs
-leave behind. It looks at the whole box first and releases nothing if anything in it might be worth
-keeping.
+leave behind. It looks through the box first, and checks each Pokemon again right before it lets it
+go. It stops at the first one that might be worth keeping.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
@@ -49,14 +49,14 @@ sh run/run_checkpoints_on_switch.sh frlg.release_box --from 01-release-box --to 
 |---|---|
 | 01-release-box | Facing a Pokemon Center's PC: every throwaway Pokemon in one box released |
 
-<!-- plans: 6c0c6bb95b7c -->
+<!-- plans: e84ec891ce79 -->
 <!-- /generated -->
 
 1. It opens the box and looks at every Pokemon: its species, its held item, and its summary for the shiny star.
-2. If all of them may go, it checks each one again and releases it, and makes sure its place is empty.
+2. If all of them may go, it checks each one again and releases it, and makes sure its place is empty. A missed press can hide a Pokemon from the first look, so this second check can still stop the run partway.
 3. It checks that the whole box is empty and closes the PC.
 
-A full box can take around 15 minutes, as each summary is read twice. A box that is empty already is
+A full box can take around 20 minutes, as each summary is read twice. A box that is empty already is
 left alone.
 
 ## When it stops
@@ -69,7 +69,8 @@ Nothing is saved after a stop, so loading the save brings back every Pokemon alr
 | `release_not_listed` | Another species is in the box. Move it, or release it yourself. |
 | `release_nicknamed` | A nicknamed Pokemon is in the box. Move it, or release it yourself. |
 | `release_came_back` | The game keeps the last Pokemon that knows Surf or Dive. Leave it, or catch another that knows the move. |
-| `release_wrong_box` | The box's name is not one it knows. Give the box its first name back. |
+| `release_wrong_box` | The box's name is not one it knows, or a missed press turned to another box. Check the name, load the save and run it again. |
+| `release_hand_lost`, `release_box_not_empty` | A press was missed. Load the save and run it again. |
 | `box_one_unread` | Box 1 does not show the Stars wallpaper, which it counts the boxes from. Set it on Box 1. |
 
 <!-- generated:preflight -->
@@ -82,4 +83,3 @@ Nothing is saved after a stop, so loading the save brings back every Pokemon alr
 
 - It reads English games only.
 - It releases Wooper and Psyduck only.
-cd ../../../..; git status --short; cd src; opam exec -- ocamlformat -i $(printf '') 2>/dev/null; git diff --cached --name-only --diff-filter=AM --relative | /usr/bin/grep -E '\.mli?$' | while read f; do opam exec -- ocamlformat -i $f; done; echo fmt done
