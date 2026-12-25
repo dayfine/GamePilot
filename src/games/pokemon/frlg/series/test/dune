@@ -226,3 +226,13 @@
   gamepilot.frlg_series
   image_probe_fixtures
   frlg_overworld_fixtures))
+
+(test
+ (name test_unown_need)
+ (modules test_unown_need)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.frlg_actions
+  gamepilot.frlg_series))

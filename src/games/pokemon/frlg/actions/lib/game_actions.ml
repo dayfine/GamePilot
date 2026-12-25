@@ -147,10 +147,14 @@ let after_deposit party (targets : Pc_deposit_steps.target list) =
     (Party_roster.of_list kept)
     targets
 
+(* The member as the PC's screens show it: an Unown without its letter. *)
+let as_shown (t : Pc_deposit_steps.target) =
+  { t with species = Unown_slots.shown t.species }
+
 (* The PC's own deposit: the first boxes with room, all or only of [boxes]. *)
 let pc_deposit ?boxes ctx deposit =
   let targets = deposited ctx deposit in
-  Pc_deposit.deposit_targets ?boxes ~log:ctx.log targets;
+  Pc_deposit.deposit_targets ?boxes ~log:ctx.log (List.map as_shown targets);
   ctx.party := after_deposit !(ctx.party) targets
 
 (* The member in slot [c] by MOVE POKéMON ({!Party_to_box}), or the failure:
@@ -158,7 +162,9 @@ let pc_deposit ?boxes ctx deposit =
 let move_to_choice ctx (t : Pc_deposit_steps.target) c =
   let steps = Move_pokemon.screen_game_steps ~log:ctx.log in
   let where = Deposit_target.choice_text c in
-  match Party_to_box.run ~log:ctx.log steps t c.Deposit_target.slot with
+  match
+    Party_to_box.run ~log:ctx.log steps (as_shown t) c.Deposit_target.slot
+  with
   | Ok k ->
       ctx.log (Printf.sprintf "%s stored in %s." t.species where);
       Ok (Pc_deposit_steps.in_slot ~slot:k t.species)

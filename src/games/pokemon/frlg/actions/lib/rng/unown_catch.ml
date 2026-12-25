@@ -54,6 +54,10 @@ let to_text ~(plan : Wild_rng_plan.t) = function
       ^ String.concat ", " (List.map L.to_text ls)
   | Unknown why -> "the shiny Unown's letter is not known: " ^ why
 
+let species = function
+  | Letter l -> L.species l
+  | Letters_disagree _ | Unknown _ -> Unown_hunt.species
+
 (* Page 2 not showing raises. The shiny is caught and not saved yet: a raise
    that reached the runner would reset it away. *)
 let read_miss () =
@@ -68,10 +72,14 @@ let of_open_summary plan target =
   | Error cause -> Unknown ("its summary did not read: " ^ cause.detail)
 
 let check_caught (plan : Wild_rng_plan.t) ~log ~target =
-  let on_star caught =
-    if caught = Unown_hunt.species then
-      Cal.miss_target ~seeds:plan.seeds ~seed_shift:plan.seed_shift target
-      |> of_open_summary plan |> to_text ~plan
-      |> fun text -> log ("Wild RNG: " ^ text ^ ".")
+  let named caught =
+    if caught <> Unown_hunt.species then caught
+    else
+      let reading =
+        Cal.miss_target ~seeds:plan.seeds ~seed_shift:plan.seed_shift target
+        |> of_open_summary plan
+      in
+      log ("Wild RNG: " ^ to_text ~plan reading ^ ".");
+      species reading
   in
-  Summary_shiny_check.check_caught ~on_star ~log
+  Summary_shiny_check.check_caught ~named ~log

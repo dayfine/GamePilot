@@ -45,7 +45,7 @@ sh run/run_checkpoints_on_switch.sh frlg.living_dex --from 01-organize --to 01-o
    - **Boxes 5–7:** the 65 species past #151 a FireRed or LeafGreen save can hold, in national order (Sentret first, Deoxys last); a species the save can't have yet keeps its slot empty, and the last 25 slots of Box 7 stay spare.
    - **Box 4:** intake; Box 4 and spare Box 3 give cycle-breaking scratch slots.
    - **Boxes 13–14:** reserved for ACE, never used as move targets.
-   - **Frozen (never moved):** party members, unread slots (0x0351, Bad Eggs), Box 3 slot 1, and non-shiny Mr. Mime (MIMIEN).
+   - **Frozen (never moved):** party members, unread slots (0x0351, Bad Eggs), Box 3 slot 1, non-shiny Mr. Mime (MIMIEN), and an Unown in a letter's slot (A in Box 5, the others in Box 2).
 3. Runs moves in batches of `batch` (default 10) at the PC, saving in-game after each batch and updating the kept census.
 
 ## The living dex file
