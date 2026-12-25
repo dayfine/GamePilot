@@ -1994,7 +1994,7 @@ tangela.surf: [surf] game_action {} => PalletTown (8, 17) south
 tangela.land_route21: [run] route to Route21_North (11, 3) south fighting trainers
 tangela.to_spot: [run] route to Route21_North (11, 8) south fighting trainers
 tangela.save_before: [save_game] game_action {}
-tangela.catch: [wild_rng] game_action {"method":"grass","species":"tangela","location":"route_21"} time_limit_s 3600
+tangela.catch: [wild_rng] game_action {"method":"grass","species":"tangela","location":"route_21"} time_limit_s 5400
 tangela.save_catch: [save_game] game_action {}
 tangela.fly_out: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 tangela.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
@@ -2169,7 +2169,7 @@ frlg 11-paras from anywhere outdoors: 5 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
 to_spot: [run] route to MtMoon_B1F (42, 22) east
 save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"grass","species":"paras","location":"mt_moon_b1f","ball":"luxury-ball","balls":30,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":1,"min_seed_ms":31000} time_limit_s 3600
+catch: [wild_rng] game_action {"method":"grass","species":"paras","location":"mt_moon_b1f","ball":"luxury-ball","balls":30,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":1,"min_seed_ms":31000} time_limit_s 5400
 save_catch: [save_game] game_action {}
 repel_out: [use_item] game_action {"item":"super-repel","if_held":true}
 heal_route4.walk: [run] route to Route4_PokemonCenter_1F (7, 4) north
@@ -3375,7 +3375,7 @@ krabby.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) s
 krabby.to_shore: [run] route to PalletTown (8, 16) south
 krabby.register_rod: [register_item] game_action {"item":"good-rod"}
 krabby.save_before: [save_game] game_action {}
-krabby.catch: [wild_rng] game_action {"method":"good_rod","species":"krabby","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
+krabby.catch: [wild_rng] game_action {"method":"good_rod","species":"krabby","location":"pallet_town","advances":[1400,4000]} time_limit_s 7200
 krabby.save_catch: [save_game] game_action {}
 krabby.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
 krabby.evolve: [evolve_catch] game_action {"species":"krabby"} time_limit_s 1200
@@ -3834,7 +3834,7 @@ sneasel.into_icefall_cave: [run] route to FourIsland_IcefallCave_Entrance (17, 2
 sneasel.surf_entrance: [surf] game_action {} => FourIsland_IcefallCave_Entrance (17, 27) north
 to_spot: [run] route to FourIsland_IcefallCave_1F (3, 15) north fighting trainers
 save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"sneasel","location":"icefall_cave_1f"} time_limit_s 3600
+catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"sneasel","location":"icefall_cave_1f"} time_limit_s 5400
 sneasel.save_in_cave: [save_game] game_action {}
 sneasel.escape_rope: [use_item] game_action {"item":"escape-rope"} => FourIsland (38, 13) south
 sneasel.save_catch: [save_game] game_action {}
@@ -3861,7 +3861,7 @@ marill.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
 marill.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8, 5) south
 to_spot: [run] route to SixIsland_RuinValley (42, 11) west fighting trainers time_limit_s 1500
 save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"marill","location":"ruin_valley"} time_limit_s 3600
+catch: [wild_rng] game_action {"method":"grass","version":"leafgreen","species":"marill","location":"ruin_valley"} time_limit_s 5400
 marill.save_catch: [save_game] game_action {}
 marill.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 marill.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -3887,7 +3887,7 @@ remoraid.sail_out: [ferry] game_action {"to":"SixIsland"} => SixIsland_Harbor (8
 to_shore: [run] route to SixIsland_WaterPath (12, 55) east fighting trainers time_limit_s 1500
 register_rod: [register_item] game_action {"item":"super-rod"}
 save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"super_rod","version":"leafgreen","species":"remoraid","location":"water_path","advances":[1400,4000]} time_limit_s 3600
+catch: [wild_rng] game_action {"method":"super_rod","version":"leafgreen","species":"remoraid","location":"water_path","advances":[1400,4000]} time_limit_s 7200
 remoraid.save_catch: [save_game] game_action {}
 remoraid.fly_island: [fly] game_action {"town":"SixIsland"} => SixIsland (11, 12) south
 remoraid.to_harbor: [run] route to SixIsland_Harbor (8, 5) south
@@ -4212,7 +4212,7 @@ no repeat
 frlg 16-articuno from SeafoamIslands_B4F (9, 3) north: 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1} time_limit_s 3600
+static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1} time_limit_s 7200
 retries 0
 postconditions:
 none
@@ -4281,7 +4281,7 @@ no repeat
 frlg 22-moltres from MtEmber_Summit (9, 7) north: 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"moltres","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","status_move":2,"wall_slot":4,"visual_shiny_check":true,"cal_ball_row":1} time_limit_s 3600
+static_rng: [static_rng] game_action {"species":"moltres","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","status_move":2,"wall_slot":4,"visual_shiny_check":true,"cal_ball_row":1} time_limit_s 7200
 retries 0
 postconditions:
 none
@@ -5166,7 +5166,7 @@ no repeat
 frlg 01-static-rng from (no start): 3 game_action
 cure.party: [heal_party] game_action {"status_item":"full-heal","hp_item":"hyper-potion","hp_threshold":0.75,"slots":[1,2]}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true} time_limit_s 3600
+static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true} time_limit_s 7200
 retries 0
 postconditions:
 none
