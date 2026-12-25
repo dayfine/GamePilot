@@ -1,8 +1,9 @@
 (** A long walk described as a person would: a few legs, each with its rough
     headings, what it shows and what ends it, and no places, times or sticks.
     What the legs look for is described apart ({!landmarks}). Headings are in
-    degrees, right is positive. Each section has its own zero, which its files
-    do not state (docs/design/sv/SV-Route-Legs.md). *)
+    degrees, right is positive, and 0 is the way the camera faces when the
+    player first stands outside the section's starting door, before any stick.
+*)
 
 (** How much of the ground ahead of the player is grass, in [0..1]; the boxes
     are the left, the middle and the right one. *)

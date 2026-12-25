@@ -30,7 +30,7 @@ One folder for each section, `src/games/pokemon/sv/programs/autostory/routes/<se
 | Field | Meaning |
 |---|---|
 | `leg`, `note` | A name a person would use; `note` is optional and only for the reader |
-| `go.heading_deg` | Rough headings in the order they are run. Right is positive; for 0 see below |
+| `go.heading_deg` | Rough headings in the order they are run. Right is positive; 0 is the camera's view at the door |
 | `shows` | What is seen on the leg: a share of grass, or a landmark. Required. The end counts only after it was seen |
 | `until` | What ends the leg: a share of grass, a heading, or a sight such as the scene's text box |
 
@@ -42,10 +42,13 @@ a heading outside -180 to 180, a share outside 0 to 1, a landmark or sight that 
 does not describe, and one that has no `read_by`. `read_by` is text for a person: the check is that
 it is there, not that the reader works.
 
-**The files do not say where heading 0 points.** Each section has its own zero. For Station 2 to 3 it
-comes from the maps in which the way was measured; it is not the camera's heading at the station's
-door. Those maps are not checked in, so today the headings can be compared
-with each other but not used alone. This has to be settled before a plan plays a route.
+**Heading 0 is the way the camera faces when the player first stands outside the section's starting
+door and has control, before any stick.** Every section uses this rule, so the files do not repeat it.
+
+The Python tools keep the axes of their own maps. For Station 2 to 3 the door's view lies about 1° to
+the right of the maps' 0: -0.2, 3.7, 0.7, 1.4 and 2.5° in tries 9 to 13 (median 1.4, spread 4), from the
+first places read in each run less the camera turn sent since the door. Rounded to 5°, every heading
+in `route.json` is the same number in both axes.
 
 **"Left" is a direction, not an edge.** Nothing follows the edge of the grass.
 
