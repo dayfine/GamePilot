@@ -7,8 +7,8 @@ lays out the program: presets as data, checkpoints, guardrails, the trigger and 
 missing. The naming-screen typer and the box rename action (steps 1 and 2) are built separately;
 this note only states what it needs from them.
 
-Scope: English FireRed 1.1 (BPRE rev 1), on mGBA. The Switch release and other versions are
-open questions at the end.
+Scope: English FireRed 1.1 (BPRE rev 1), on mGBA. The same code has since run on the Switch release
+of FireRed and LeafGreen (`docs/guide/frlg/ace.md`, "Known limits"); other versions are open.
 
 ## How the code runs
 
@@ -132,7 +132,7 @@ appear in one memory-written run; not chased, since the item code is what the pr
 
 ## The program
 
-`frlg.ace`, registered in `program_registry` with backends mGBA (Switch later), plans in
+`frlg.ace`, registered in `program_registry` with backends mGBA and the Switch, plans in
 `src/games/pokemon/frlg/programs/ace/plans/`.
 
 Decided in the user's review of this note (2026-11-25):
@@ -245,5 +245,5 @@ A second run for an item already in item storage adds a second stack of it there
 ## Open questions
 
 1. Money and coins: write a new code (unverified) or leave them out?
-2. The Switch: the exit jumps to a ROM address (`0x08000398`), and the rerelease's ROM is modified;
-   check it there before the first console run, after mGBA runs the whole program.
+2. LeafGreen on mGBA: the exit jumps to a ROM address (`0x08000398`), not proven in the LeafGreen
+   1.0/1.1 ROMs. On the Switch release it works in both games.

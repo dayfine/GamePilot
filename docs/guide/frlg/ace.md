@@ -1,9 +1,10 @@
 # ACE
 
-The second half of arbitrary code execution (ACE) in FireRed, after [ACE Setup](ace_setup.md):
-it types a short program as the names of the 14 PC boxes, then makes the game run them by swapping
-the glitch Pokémon 0x0351 in the PC. The program is Sleipnir17's "Get any item" code: it puts 999
-of one item in the PC's item storage. Each run makes one item; run it again for another.
+The second half of arbitrary code execution (ACE) in FireRed and LeafGreen, after
+[ACE Setup](ace_setup.md): it types a short program as the names of the 14 PC boxes, then makes the
+game run them by swapping the glitch Pokémon 0x0351 in the PC. The program is Sleipnir17's "Get any
+item" code: it puts 999 of one item in the PC's item storage. Each run makes one item; run it again
+for another.
 
 **What you get.** 999 of the chosen item in the PC (see the `Options` table under
 [Running it](#running-it) for supported `item` values), of which `withdraw` go to the bag, and the
@@ -29,8 +30,8 @@ What the save needs:
   the box title's menu.
 - Fewer than 30 kinds of item in the PC's item storage, and room in the bag: what it holds of the
   item plus `withdraw` at most 999.
-- English FireRed 1.1, or the Switch release (see "Known limits"). The code's exit jumps to an
-  address in the ROM; other versions are not checked.
+- English FireRed 1.1 on mGBA, or the Switch release of FireRed or LeafGreen (see "Known limits").
+  The code's exit jumps to an address in the ROM; other versions are not checked.
 
 What the pre-flight checks (generated from the plan):
 
@@ -47,7 +48,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
+| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME |
 | `item` | master-ball \| luxury-ball \| rare-candy \| metal-coat \| kings-rock \| sun-stone \| moon-stone | required | the item the code makes, 999 of it in the PC's item storage |
 | `withdraw` | 1 to 999 | required | how many of them go from the PC to the bag |
 <!-- /generated -->
@@ -144,10 +145,13 @@ program does not do.
 - The bag's pocket is not checked for a free slot. The Poké Balls pocket holds every kind of ball;
   a full Items pocket (Rare Candy, Metal Coat, King's Rock, Sun Stone, Moon Stone) refuses the
   withdrawal, and the run stops on the bag's count.
-- On the Switch, 01-enter-code passed on console B on 2026-12-02 (`item=rare-candy`), and codes
-  with the same exit and trigger have run there: it holds Luxury Balls, which no mart or map in
-  FireRed gives, and Rare Candies made there. Metal Coat's, King's Rock's, Sun Stone's and Moon
-  Stone's Boxes 5-8 are not typed or run on either yet.
+- On the Switch, 01-enter-code passed on console B on 2026-12-02 (`item=rare-candy`), and codes with
+  the same exit and trigger have run there: it holds Luxury Balls, which no mart or map in FireRed
+  gives, and Rare Candies made there. On LeafGreen both checkpoints passed on console A on
+  2026-12-24 (`game=leafgreen`, `item=luxury-ball`, `withdraw=200`). Metal Coat's, King's Rock's,
+  Sun Stone's and Moon Stone's Boxes 5-8 are not typed or run on either yet.
+- LeafGreen on mGBA is not tested: the jump into Box 13 is the same there by pret's source
+  (`test_ace_name_jump`), but the exit's address in that ROM is not proven.
 - A second run for an item already in the item storage adds a second stack of it.
 
 ## How it works

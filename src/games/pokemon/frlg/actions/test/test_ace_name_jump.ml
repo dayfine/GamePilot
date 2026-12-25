@@ -1,10 +1,11 @@
 (* What species 0x0351's name overwrites, computed from pret's pokefirered
    (ce6406d) rather than read from a game: src/data.c ends with gSpeciesNames
-   and gMoveNames, and both ld scripts (FireRed, LeafGreen) link
-   src/battle_bg.c's constants next. Neither file has a version branch, so the
-   numbers are both games'. The design doc's mGBA figures (FireRed 1.1,
-   docs/design/frlg/FRLG-ACE-Execution.md) are the check: a name of 157 bytes
-   that sets [monPlaceChangeFunc] to 0x02070602. *)
+   and gMoveNames, and src/battle_bg.c's constants are linked next in both ld
+   scripts: ld_script_rev10.ld (the Switch release) and ld_script.ld (the
+   earlier ones), each for FireRed and LeafGreen. Neither C file has a version
+   branch, so the numbers are every release's. The design doc's mGBA figures
+   (FireRed 1.1, docs/design/frlg/FRLG-ACE-Execution.md) are the check: a name
+   of 157 bytes that sets [monPlaceChangeFunc] to 0x02070602. *)
 
 open OUnit2
 open Matchers
