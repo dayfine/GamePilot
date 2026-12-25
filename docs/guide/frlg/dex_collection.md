@@ -200,7 +200,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 09-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
 | 10-0-scyther-to-counter | From anywhere outdoors: to the Celadon prize clerk for Scyther, saved there by the runner, where 10-scyther starts |
 | 10-scyther | Facing the Celadon prize clerk (10-0-scyther-to-counter's save): shiny Scyther prize at Celadon Game Corner, deposited |
-| 100-unown | From anywhere outdoors in Kanto: Unown in Seven Island's Tanoby Ruins Monean Chamber (100% cave, Lv 25) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
+| 100-unown | From anywhere outdoors in Kanto: Unown in Seven Island's Tanoby Ruins Monean Chamber (100% cave, Lv 25) over the Seagallop, timed for the Switch, stored in its letter's slot and healed at Vermilion |
 | 101-mantine | From anywhere outdoors in Kanto: Mantine off Seven Island's Trainer Tower (5% Surf, Lv 35-40, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 102-tangela | From anywhere outdoors: Tangela on Route 21 North (100% grass, Lv 17-28, reached on Surf from Pallet Town), timed for the Switch (or regular catch with shiny=false), deposited and healed at Viridian |
 | 103-seel | From anywhere outdoors in Kanto: Seel in Four Island's Icefall Cave Entrance (40% cave, Lv 43-47) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
@@ -305,7 +305,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 56c33c5aea37 -->
+<!-- plans: 3329c4c61478 -->
 <!-- /generated -->
 
 

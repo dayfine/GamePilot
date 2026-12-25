@@ -1,9 +1,10 @@
 (** Where [pc_deposit]'s ["to"] stores: one member in a box slot or in the
     species' living-dex slot ({!Living_dex_plan.living_dex_slot}: dex #1-#150 in
-    Boxes 8-12, the FRLG species past #151 in Boxes 5-7), placed by
-    {!Party_to_box}; or any number in the first empty slots of the boxes named,
-    for throwaway catches (Box 4, the intake box, then the holding boxes). Boxes
-    13-14 are kept for ACE ({!Living_dex_plan.reserved_boxes}). Pure. *)
+    Boxes 8-12, the FRLG species past #151 in Boxes 5-7, Unown B to ? in Box 2),
+    placed by {!Party_to_box}; or any number in the first empty slots of the
+    boxes named, for throwaway catches (Box 4, the intake box, then the holding
+    boxes). Boxes 13-14 are kept for ACE ({!Living_dex_plan.reserved_boxes}).
+    Pure. *)
 
 (** Where the member goes. *)
 type t =

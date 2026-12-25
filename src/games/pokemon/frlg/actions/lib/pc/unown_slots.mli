@@ -1,6 +1,6 @@
 (** The box slot of each Unown letter: A in the living dex's own Unown slot (Box
     5 position 27), B to Z in Box 2 positions 1-25, ! at 26 and ? at 27, from 0
-    (docs/design/frlg/FRLG-Unown.md). GamePilot's own. *)
+    (docs/design/frlg/FRLG-Shiny-Living-Dex.md, section 11). GamePilot's own. *)
 
 val unown : string
 (** ["unown"]: what the game shows for every letter. *)

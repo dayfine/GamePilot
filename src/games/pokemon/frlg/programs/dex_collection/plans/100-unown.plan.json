@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "100-unown",
-    "title": "From anywhere outdoors in Kanto: Unown in Seven Island's Tanoby Ruins Monean Chamber (100% cave, Lv 25) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion",
+    "title": "From anywhere outdoors in Kanto: Unown in Seven Island's Tanoby Ruins Monean Chamber (100% cave, Lv 25) over the Seagallop, timed for the Switch, stored in its letter's slot and healed at Vermilion",
     "start": {
       "anywhere": "outdoors"
     },
@@ -54,6 +54,6 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Needs the Tanoby Key boulder puzzle solved (Sevault Canyon), the Rainbow Pass (Seven Island visited, sevii_story 16), Fly (--options fly_slot=N), Surf and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. Bare species \"unown\" matches Monean Chamber's unown-a and unown-? slots in wild_rng, catch_ball_budget and pc_deposit."
+    "notes": "Needs the Tanoby Key boulder puzzle solved (Sevault Canyon), the Rainbow Pass (Seven Island visited, sevii_story 16), Fly (--options fly_slot=N), Surf and an Escape Rope. The party is five, the Sweet Scent user last; the catch joins as the sixth and is stored at Vermilion's PC. Bare species \"unown\" matches Monean Chamber's unown-a and unown-? slots in wild_rng and catch_ball_budget. The deposit needs the letter, which only a timed catch in this checkpoint gives: with shiny=false it stops at the PC (unown_letter_unknown) and the catch stays in the party."
   }
 }

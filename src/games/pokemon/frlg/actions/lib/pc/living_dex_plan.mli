@@ -4,7 +4,8 @@
     Boxes 8-12 and the 65 FRLG species past #151 into Boxes 5-7 (design section
     8), gather duplicates and non-shinies into holding Boxes 1-2, and keep Boxes
     13-14 clear for ACE. Party members, unread slots (0x0351, Bad Eggs), Box 3
-    position 0, and the ACE partner (non-shiny Mr. Mime) are frozen. *)
+    position 0, the ACE partner (non-shiny Mr. Mime) and an Unown in a letter's
+    slot ({!Unown_slots}) are frozen. *)
 
 type slot = {
   box : int;  (** Absolute box number (1..14). *)
@@ -36,8 +37,8 @@ val dex_slot : int -> slot
 
 val living_dex_slot : Frlg_text.Species_names.t -> string -> slot option
 (** A species' living-dex slot: {!dex_slot} for #1-#150,
-    {!Living_dex_later.slot} past #151, [None] for Mew and species no FRLG save
-    can hold. *)
+    {!Living_dex_later.slot} past #151, {!Unown_slots.slot} for a named letter
+    ([unown-c]), [None] for Mew and species no FRLG save can hold. *)
 
 val species_dex : Frlg_text.Species_names.t -> string -> int option
 (** National dex number (1..150) for a species slug, or [None] for Mew (#151)
