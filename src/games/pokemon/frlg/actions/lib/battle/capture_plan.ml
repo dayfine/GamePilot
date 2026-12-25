@@ -23,6 +23,7 @@ let balls =
   ]
 
 let default_ball = "poke-ball"
+let shiny_ball = "luxury-ball"
 
 (* The Safari Zone throws only its own balls: a run's --options ball (Dex
    Collection's Luxury Ball) leaves a Safari plan's ball alone. *)
@@ -66,10 +67,10 @@ let target ~where args =
       Uncaught names
   | _ -> species ~where args
 
-let ball ~where args =
+let ball ~where ~default args =
   let* ball = J.string_opt ~where "ball" args in
   match ball with
-  | None -> Ok default_ball
+  | None -> Ok default
   | Some b when List.mem b balls -> Ok b
   | Some b -> J.error "%sball is %s, not %s" where b (String.concat ", " balls)
 
@@ -79,13 +80,13 @@ let pace ~where args =
 
 (* The fields are read last first, the order in which the decoder that raised
    read them, so args with two bad fields report the same one. *)
-let read ~where args =
+let read_with ~default ~where args =
   let* () = not_ported ~where args in
   let* skip_other_shinies =
     J.bool_or ~where ~default:false "skip_other_shinies" args
   in
   let* pace = pace ~where args in
-  let* ball = ball ~where args in
+  let* ball = ball ~where ~default args in
   let* max_balls =
     bounded ~where "balls" ~default:default_balls ~max:max_ball_bound args
   in
@@ -99,7 +100,10 @@ let read ~where args =
   let+ target = target ~where args in
   { target; catches; max_encounters; max_balls; ball; pace; skip_other_shinies }
 
+let read = read_with ~default:default_ball
+let read_hunt = read_with ~default:shiny_ball
 let decode args = Action_args.decode ~action:"capture" read args
+let decode_hunt ~action args = Action_args.decode ~action read_hunt args
 
 let apply_options options t =
   let ball =

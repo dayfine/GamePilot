@@ -148,8 +148,12 @@ let game_action ~options stocks ~where action args acc =
         (A.Action_requests.decode ~options stocks action args)
   | _ when List.mem_assoc action field_move_users ->
       Ok (field_move action (use_badge action acc))
-  | "capture" | "wild_rng" | "static_rng" ->
+  | "capture" ->
       map (capture_action ~options action args acc) (A.Capture_plan.decode args)
+  | "wild_rng" | "static_rng" ->
+      map
+        (capture_action ~options action args acc)
+        (A.Capture_plan.decode_hunt ~action args)
   (* Its species is the gift's, read for the fossil; nobody in the party. *)
   | "revive_fossil" -> Ok acc
   | "gift_rng" | "daycare_take" ->
