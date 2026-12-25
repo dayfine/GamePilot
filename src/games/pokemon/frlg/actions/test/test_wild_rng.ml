@@ -269,9 +269,10 @@ let reading_of verdict : Frlg_readers.Shiny_encounter_reader.reading =
   { verdict; wild_intro_ms = Some 2750.; phase = Intro_complete }
 
 let decide_policy ?(found = true) ?unlisted ?intro_verdict ~catch_outcome
-    ?(finish_ok = true) ~shiny ~party () =
+    ?(finish_ok = true) ?finish_error ?summary_error ~shiny ~party () =
   let steps = ref [] in
   let add s = steps := s :: !steps in
+  let fail_with code = Menu_input.fail code "it did not come up" in
   let detect_shiny =
     Option.map
       (fun v () ->
@@ -298,6 +299,7 @@ let decide_policy ?(found = true) ?unlisted ?intro_verdict ~catch_outcome
       finish_catch =
         (fun _ ->
           add "finish_catch";
+          Option.iter fail_with finish_error;
           finish_ok);
       hand_over = (fun reason -> add ("hand_over: " ^ reason));
     }
@@ -310,6 +312,7 @@ let decide_policy ?(found = true) ?unlisted ?intro_verdict ~catch_outcome
       summary_at =
         (fun slot ->
           add (Printf.sprintf "summary %d" slot);
+          Option.iter fail_with summary_error;
           if shiny then Star "ekans" else No_star None);
       log = ignore;
       show_counters = ignore;
@@ -678,6 +681,19 @@ let policy_decisions =
          ~finish_ok:false ~shiny:true ~party:5)
       "find, intro shiny, catch_battle, finish_catch, hand_over: caught, but \
        the dialogs after it did not end => needs_takeover (balls=none)";
+    case "a caught shiny whose overworld did not come up is handed over"
+      (decide_policy ~intro_verdict:Shiny ~catch_outcome:(Caught caught_summary)
+         ~finish_error:"unsettled" ~shiny:true ~party:5)
+      "find, intro shiny, catch_battle, finish_catch, hand_over: caught, but a \
+       step after it failed: unsettled: it did not come up => needs_takeover \
+       (balls=none)";
+    case "a caught shiny whose summary did not open is handed over"
+      (decide_policy ~intro_verdict:Unknown
+         ~catch_outcome:(Caught caught_summary) ~summary_error:"no_summary"
+         ~shiny:true ~party:5)
+      "find, intro unknown, catch_battle, finish_catch, summary 6, hand_over: \
+       caught, but a step after it failed: no_summary: it did not come up => \
+       needs_takeover (balls=none)";
     case "a catch pause with no intro check pauses as before"
       (decide_policy
          ~catch_outcome:

@@ -13,11 +13,10 @@ let probes =
   Scene_readings.probes @ Party_menu.probes @ Bag_screen.probes
   @ Money_box.probes
 
-let run body =
-  match Effects.with_probes probes body with
-  | () -> Ok ()
-  | exception Action_failed c -> Error c
+let attempt body =
+  match body () with v -> Ok v | exception Action_failed c -> Error c
 
+let run body = attempt (fun () -> Effects.with_probes probes body)
 let button_hold_ms = 160
 let tap_hold_ms = 80
 let tap_release_ms = 240

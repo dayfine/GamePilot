@@ -65,8 +65,8 @@ val make_policy_catch :
   Wild_rng.policy_catch_steps
 (** {!Wild_rng.policy_catch_steps} from a battle starter, an optional shiny
     detector ({!keep_if_shiny}) and the policy as [adapt ()] makes it at each
-    battle; a shiny stuck in the dialogs or left with no ball is handed over
-    ({!Rng_reset.hand_over}). *)
+    battle; a shiny a reset would lose ({!Wild_rng.Shiny_needs_takeover}) is
+    handed over ({!Rng_reset.hand_over}). *)
 
 val ball_row_catch :
   ?master_ok:bool ->
@@ -172,8 +172,9 @@ type spec = {
   find_encounter : Frlg_rng.Rng_timings.t -> unit -> bool;
       (** Hard-resets, submits blind presses, and waits for battle. *)
   reset_mode : Rng_reset.mode;
-      (** How the game resets, and where a caught shiny stuck in its dialogs is
-          handed over ({!Rng_reset.hand_over}). *)
+      (** How the game resets, and where a shiny a reset would lose
+          ({!Wild_rng.Shiny_needs_takeover}) is handed over
+          ({!Rng_reset.hand_over}). *)
   calibrate_miss :
     label:string ->
     slot:int ->

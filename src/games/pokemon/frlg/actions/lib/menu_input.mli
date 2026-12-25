@@ -16,6 +16,10 @@ val probes : Wire.probe_spec list
 (** What the menu actions read: {!Scene_readings.probes}, the party and a
     member's menu, the bag and the money box. *)
 
+val attempt : (unit -> 'a) -> ('a, Pokemon_engine.Failure.cause) result
+(** The body's value, or [Error] with the cause it failed with. Subscribes no
+    probes. *)
+
 val run : (unit -> unit) -> (unit, Pokemon_engine.Failure.cause) result
 (** Runs the body with {!probes} subscribed; [Error] with the cause it failed
     with. *)

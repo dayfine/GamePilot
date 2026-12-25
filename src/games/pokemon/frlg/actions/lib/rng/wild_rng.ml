@@ -130,14 +130,19 @@ let failed reason = { end_ = Capture_ended (Failed reason); capture = None }
 
 let finish_policy_catch game_steps (pc : policy_catch_steps) plan ~attempt
     ~total ~party ~intro summary =
-  match (pc.finish_catch Party, intro) with
-  | true, _ ->
-      let read_shiny = intro = Maybe_shiny Shiny.Shiny in
-      confirm_summary ~read_shiny game_steps plan ~attempt ~total ~party
-        (synthetic_capture plan summary)
-  | false, Maybe_shiny _ ->
-      hand_over pc "caught, but the dialogs after it did not end"
-  | false, _ -> failed "post-catch dialog did not return"
+  let read_shiny = intro = Maybe_shiny Shiny.Shiny in
+  let confirm () =
+    confirm_summary ~read_shiny game_steps plan ~attempt ~total ~party
+      (synthetic_capture plan summary)
+  in
+  let finish () = if pc.finish_catch Party then Some (confirm ()) else None in
+  match intro with
+  | Maybe_shiny _ ->
+      After_shiny_catch.finished finish
+      |> Result.fold ~ok:Fun.id ~error:(hand_over pc)
+  | _ ->
+      Option.value (finish ())
+        ~default:(failed "post-catch dialog did not return")
 
 let policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro = function
   | CR.Caught summary ->
