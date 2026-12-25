@@ -47,6 +47,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
+| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
 | `item` | master-ball \| luxury-ball \| rare-candy \| metal-coat \| kings-rock \| sun-stone \| moon-stone | required | the item the code makes, 999 of it in the PC's item storage |
 | `withdraw` | 1 to 999 | required | how many of them go from the PC to the bag |
 <!-- /generated -->

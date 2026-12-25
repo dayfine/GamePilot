@@ -9,7 +9,7 @@ Magikarp seen in the Pokédex, and one party member moved to the PC for a Magika
 Magikarp was seen already, for the first Pokémon in the PC.
 
 <!-- generated:backends -->
-Runs on: mGBA.
+Runs on: mGBA, the Switch (in its GBA app).
 <!-- /generated -->
 
 ## Before you start
@@ -50,6 +50,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
+| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 <!-- /generated -->
 
@@ -62,6 +63,10 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
 sh run/run_checkpoints_on_mgba.sh frlg.ace_setup --from 01-buy-magikarp --to 02-write-ace-mail --mode verification
+
+# the Switch: check the save first, then run (each checkpoint once, saved when it passes)
+sh run/run_checkpoints_on_switch.sh frlg.ace_setup --from 01-buy-magikarp --to 02-write-ace-mail --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.ace_setup --from 01-buy-magikarp --to 02-write-ace-mail
 ```
 <!-- /generated -->
 
