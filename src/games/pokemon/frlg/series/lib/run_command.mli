@@ -29,6 +29,7 @@ val console_id :
 
 val check_letter :
   ?route:string option ->
+  ?log:(string -> unit) ->
   options:Run_options.t ->
   plan_dir:string ->
   from_id:string ->

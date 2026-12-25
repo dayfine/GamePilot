@@ -54,10 +54,18 @@ let to_text ~(plan : Wild_rng_plan.t) = function
       ^ String.concat ", " (List.map L.to_text ls)
   | Unknown why -> "the shiny Unown's letter is not known: " ^ why
 
+(* Page 2 not showing raises. The shiny is caught and not saved yet: a raise
+   that reached the runner would reset it away. *)
+let read_miss () =
+  let miss = ref None in
+  Menu_input.run (fun () -> miss := Rng_miss_calibration.read_summary_miss ())
+  |> Result.map (fun () -> !miss)
+
 let of_open_summary plan target =
-  match Rng_miss_calibration.read_summary_miss () with
-  | Some { observation; _ } -> read plan target observation
-  | None -> Unknown "its summary did not read"
+  match read_miss () with
+  | Ok (Some { observation; _ }) -> read plan target observation
+  | Ok None -> Unknown "its summary did not read"
+  | Error cause -> Unknown ("its summary did not read: " ^ cause.detail)
 
 let check_caught (plan : Wild_rng_plan.t) ~log ~target =
   let on_star caught =

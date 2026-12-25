@@ -14,9 +14,10 @@ val aimed :
     letters its chamber has. Any other plan, or no option: the plan as is. *)
 
 val check_plans :
+  log:(string -> unit) ->
   options:Run_options.t ->
   (unit -> (Pokemon_engine.Plan.t list, string) result) ->
   (unit, string) result
 (** Before a run presses anything: every Unown hunt of its plans (loaded only
     when the option is given) can give the letter ({!aimed}), and is timed by
-    RNG, not [shiny=false]. *)
+    RNG, not [shiny=false]. Plans with no Unown hunt: logged, not refused. *)

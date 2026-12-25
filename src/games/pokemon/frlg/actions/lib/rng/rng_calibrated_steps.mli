@@ -190,9 +190,7 @@ type read_summary =
   slot:int ->
   read_miss:bool ->
   [ `Shiny of string | `Not_shiny of Rng_miss_calibration.summary_miss option ]
-(** How a catch's summary is read, [target] being the attempt's:
-    {!Summary_shiny_check.check_caught}, {!Unown_catch.check_caught}, or a
-    test's. *)
+(** How a catch's summary is read, [target] being the attempt's. *)
 
 val make :
   log:(string -> unit) ->

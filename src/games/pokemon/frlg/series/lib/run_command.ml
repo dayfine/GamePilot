@@ -122,8 +122,10 @@ let console_id ?consoles ~plan_dir ~from_id ~to_id backend =
   console_id_for ?consoles ~route:None ~plan_dir ~from_id ~to_id backend
 
 (* An Unown letter a chamber of the range does not have, before any button. *)
-let check_letter ?(route = None) ~options ~plan_dir ~from_id ~to_id () =
-  Frlg_actions.Unown_hunt.check_plans ~options (fun () ->
+let check_letter ?(route = None)
+    ?(log = fun line -> print_endline ("[Checkpoints] " ^ line)) ~options
+    ~plan_dir ~from_id ~to_id () =
+  Frlg_actions.Unown_hunt.check_plans ~log ~options (fun () ->
       range_plans ~route ~plan_dir ~from_id ~to_id)
 
 let live_setup program (f : Pokemon_flags.flags) ~info ~world ~backend ~target

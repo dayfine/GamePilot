@@ -58,15 +58,15 @@ let run_console (program, from_id, to_id) args =
     backend
 
 (* The options read before any button, on the Unown hunt's own plan. *)
-let check_letter options =
+let check_letter ?log ?(id = "100-unown") options =
   let options =
     List.fold_left
       (fun o (k, v) -> Run_options.set o k v)
       Run_options.none options
   in
-  Run_command.check_letter ~options
+  Run_command.check_letter ?log ~options
     ~plan_dir:(plan_dir "dex_collection")
-    ~from_id:"100-unown" ~to_id:"100-unown" ()
+    ~from_id:id ~to_id:id ()
 
 let console_is id = is_ok_and_holds (is_some_and (equal_to ~printer:Fun.id id))
 let board name = [ "--backend"; "switch"; "--serial"; name; "--capture"; "1" ]
@@ -106,6 +106,21 @@ let () =
                   (equal_to ~printer:Fun.id
                      "--options letter=c: tanoby_ruins_monean_chamber has no \
                       Unown C, only A, ?")) );
+           ( "a letter with no Unown hunt in the range is logged" >:: fun _ ->
+             let logs = ref [] in
+             assert_that
+               (check_letter
+                  ~log:(fun line -> logs := line :: !logs)
+                  ~id:"02-voltorb"
+                  [ ("letter", "c") ])
+               (is_ok_and_holds (equal_to ()));
+             assert_that !logs
+               (elements_are
+                  [
+                    equal_to ~printer:Fun.id
+                      "--options letter=c: no Unown hunt in this range, so it \
+                       does nothing.";
+                  ]) );
            ( "a letter needs the RNG hunt" >:: fun _ ->
              assert_that
                (check_letter [ ("letter", "a"); ("shiny", "false") ])

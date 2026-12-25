@@ -1,12 +1,15 @@
 (* The Unown hunt's letter: --options letter narrowing the target search in
    Monean Chamber (A and ?), and the letter of a caught one read from its
-   Summary, on the shiny A caught on the Switch (seed 7458, advance 3009). *)
+   Summary, on the shiny A caught on the Switch (seed 7458, advance 3009), also
+   through the live steps on a scripted Summary. *)
 
 open OUnit2
 open Matchers
 open Frlg_actions
 module R = Frlg_rng
 module L = Frlg_rng.Unown_letter
+module S = Frlg_overworld_fixtures.Scripted_screen
+module Party = Frlg_overworld_fixtures.Scripted_party
 
 type reading = Unown_catch.reading =
   | Letter of L.t
@@ -152,4 +155,103 @@ let catch_tests =
         (text "the shiny Unown is the letter A, not the unown-? hunted") );
   ]
 
-let () = run_test_tt_main ("unown hunt" >::: option_tests @ catch_tests)
+(* The caught A's texts and gender icon on the summary's first two pages. *)
+let summary_probes (o : R.Rng_miss_search.observation) ~subscribed screen =
+  let digits id n =
+    let s = string_of_int n in
+    let last = String.length s - 1 in
+    List.init (last + 1) (fun k -> Printf.sprintf "%s.%d/%c" id k s.[last - k])
+  in
+  let stats = some o.stats in
+  let on_page_2 =
+    [ stats.atk; stats.def; stats.spa; stats.spd; stats.spe ]
+    |> List.mapi (fun row n -> digits (Printf.sprintf "summary_stat.%d" row) n)
+    |> List.concat
+    |> List.append (digits "summary_hp" stats.hp)
+  in
+  let shown =
+    match screen with
+    | S.Summary_page { page = 1; _ } -> [ "summary_nature/HARDY nature." ]
+    | S.Summary_page { page = 2; _ } -> on_page_2
+    | _ -> []
+  in
+  let answer id =
+    if String.starts_with ~prefix:"summary.gender." id then
+      Some (id, Wire.Color_count { fraction = 0.; mean = None })
+    else if
+      List.exists
+        (fun prefix -> String.starts_with ~prefix id)
+        [ "summary_nature/"; "summary_hp."; "summary_stat." ]
+    then
+      let score = if List.mem id shown then 0. else 0.3 in
+      Some (id, Wire.Template_match { score; x = 0.; y = 0. })
+    else None
+  in
+  List.filter_map answer subscribed
+
+(* [drop_right]: the game takes no RIGHT, so page 2 never shows. *)
+let party_screen ~drop_right =
+  let plan = monean () in
+  let a = pokemon plan ~seed:caught_seed ~advance:caught_advance in
+  let game = Party.react [ Party.member "UNOWN" a.level ] in
+  let react screen (p : S.press) =
+    if not (drop_right && p.buttons = [ Wire.Right ]) then game screen p
+  in
+  let screen = S.create ~react () in
+  screen.more_probes <- summary_probes (summary a);
+  screen
+
+type caught = {
+  star : string option;  (** the species the starred summary names *)
+  letter_lines : string list;  (** the log lines on the letter *)
+  overworld : bool;  (** the menus are closed *)
+}
+
+(* Slot 1's summary, a shiny, as the live hunt's steps read it. *)
+let live_summary ~drop_right =
+  let plan = monean () and logs = ref [] and star = ref None in
+  let target =
+    {
+      (get (Wild_rng_plan.target plan)) with
+      seed = caught_seed;
+      advance = caught_advance;
+    }
+  in
+  let steps =
+    Wild_rng_steps.live_calibrated_game_steps ~open_stage:(Fun.const (Ok None))
+      ~log:(fun line -> logs := line :: !logs)
+      plan target
+  in
+  let screen = party_screen ~drop_right in
+  ignore
+    (S.run screen (fun () ->
+         match steps.summary_at 1 with
+         | Star species -> star := Some species
+         | No_star _ -> ()));
+  let on_letter = String.starts_with ~prefix:"Wild RNG: the shiny Unown" in
+  {
+    star = !star;
+    letter_lines = List.filter on_letter (List.rev !logs);
+    overworld = S.screen_at screen screen.clock_ms = S.Overworld;
+  }
+
+let kept_with line c =
+  assert_that c.star (is_some_and (text "unown"));
+  assert_that c.letter_lines (elements_are [ text line ]);
+  assert_that c.overworld (equal_to ~printer:string_of_bool true)
+
+let live_tests =
+  [
+    ( "the live steps log the letter of the shiny they caught" >:: fun _ ->
+      live_summary ~drop_right:false
+      |> kept_with "Wild RNG: the shiny Unown is the letter A." );
+    ( "a summary page that never shows keeps the shiny, its letter not known"
+    >:: fun _ ->
+      live_summary ~drop_right:true
+      |> kept_with
+           "Wild RNG: the shiny Unown's letter is not known: its summary did \
+            not read: summary page 2 did not show." );
+  ]
+
+let () =
+  run_test_tt_main ("unown hunt" >::: option_tests @ catch_tests @ live_tests)

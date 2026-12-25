@@ -58,23 +58,28 @@ let check_hunt ~options args =
     Error
       (Printf.sprintf "--options %s needs the RNG hunt: drop shiny=false" key)
 
-let check_event ~options (e : Pokemon_engine.Plan.event) =
+let hunt_of (e : Pokemon_engine.Plan.event) =
   match (e.kind, e.way) with
-  | Named_action args, Some "wild_rng" when is_unown args ->
-      check_hunt ~options args
-  | _ -> Ok ()
+  | Named_action args, Some "wild_rng" when is_unown args -> Some args
+  | _ -> None
 
-let check_plan ~options (plan : Pokemon_engine.Plan.t) =
-  List.fold_left
-    (fun acc e -> Result.bind acc (fun () -> check_event ~options e))
-    (Ok ())
-    (Pokemon_engine.Plan.flatten_events plan.checkpoint.events)
+let hunts_of (plan : Pokemon_engine.Plan.t) =
+  Pokemon_engine.Plan.flatten_events plan.checkpoint.events
+  |> List.filter_map hunt_of
 
-let check_plans ~options plans =
+let check_hunts ~log ~options letter = function
+  | [] ->
+      log (given letter ^ ": no Unown hunt in this range, so it does nothing.");
+      Ok ()
+  | hunts ->
+      List.fold_left
+        (fun acc args -> Result.bind acc (fun () -> check_hunt ~options args))
+        (Ok ()) hunts
+
+let check_plans ~log ~options plans =
   let* letter = wanted options in
-  if letter = None then Ok ()
-  else
-    let* plans = plans () in
-    List.fold_left
-      (fun acc p -> Result.bind acc (fun () -> check_plan ~options p))
-      (Ok ()) plans
+  match letter with
+  | None -> Ok ()
+  | Some letter ->
+      let* plans = plans () in
+      check_hunts ~log ~options letter (List.concat_map hunts_of plans)
