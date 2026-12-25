@@ -6,6 +6,8 @@
 open OUnit2
 open Matchers
 
+let text = equal_to ~printer:Fun.id
+
 let hello_result =
   {|{"protocol":1,"daemon":"gamepilot-daemon/0.1","backend":{"kind":"switch","game_code":"","frame_rate":60,"width":1920,"height":1080,"viewport":{"x":0,"y":0,"w":1,"h":1},"game_size":{"width":1920,"height":1080}},"probe_kinds":[]}|}
 
@@ -72,10 +74,10 @@ let test_map_goes_up_once _ =
         [ first; again; upload "b" ])
   in
   assert_that hashes
-    (elements_are (List.map equal_to [ "hash of a"; "hash of a"; "hash of b" ]));
+    (elements_are (List.map text [ "hash of a"; "hash of a"; "hash of b" ]));
   assert_that (List.rev !sent)
     (elements_are
-       (List.map equal_to
+       (List.map text
           [ "hello"; "probe.upload_point_map"; "probe.upload_point_map" ]))
 
 let test_swap_does_not_wait _ =
@@ -89,8 +91,8 @@ let test_swap_does_not_wait _ =
             Effects.Camera_place.swap [ probe "place" ];
             (before, shown ())))
   in
-  assert_that before (elements_are [ equal_to "place"; equal_to "other" ]);
-  assert_that after (elements_are [ equal_to "other" ])
+  assert_that before (elements_are [ text "place"; text "other" ]);
+  assert_that after (elements_are [ text "other" ])
 
 let () =
   run_test_tt_main

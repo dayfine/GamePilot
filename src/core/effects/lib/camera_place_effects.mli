@@ -18,7 +18,7 @@ val upload_map : points:string -> descriptors:string -> map_hash
     once per connection. *)
 
 val swap : Wire.probe_spec list -> unit
-(** Puts these probes in the place of the subscribed ones with their ids, inside
-    the [with_probes] that holds the ids. Returns at the daemon's answer, with
-    no first result yet: {!Effects.read} has none until a new probe gives one,
-    and a [core.camera_place@1] read under way for the old one is lost. *)
+(** Puts these probes in the place of those with their ids. Call it inside the
+    [with_probes] that holds the ids: nothing checks that, and a probe under an
+    id not held stays subscribed. Returns at the daemon's answer; a read under
+    way is lost, and there is no result until a new probe gives one. *)
