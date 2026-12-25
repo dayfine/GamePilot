@@ -1784,7 +1784,7 @@ to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 make_room: [pc_deposit] game_action {"member":"holding_no_mail"}
 to_grass: [run] route to Route10 (12, 8) east
 save_in_grass: [save_game] game_action {}
-shiny_voltorb: [wild_rng] game_action {"species":"voltorb","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"ingame_offset":-1,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1}
+shiny_voltorb: [wild_rng] game_action {"species":"voltorb","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"ingame_offset":-1,"frame_model":"mgba","advances":[1000,4000],"balls":5,"attempts":1}
 save_catch: [save_game] game_action {}
 back_to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 deposit_catch: [pc_deposit] game_action {"species":["voltorb"]}
@@ -1800,7 +1800,7 @@ frlg 03-drowzee from anywhere outdoors: 6 game_action, 4 route, 1 heal
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 to_grass: [run] route to Route11 (15, 13) east
 save_in_grass: [save_game] game_action {}
-shiny_drowzee: [wild_rng] game_action {"species":"drowzee","location":"route_11","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":-3,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1}
+shiny_drowzee: [wild_rng] game_action {"species":"drowzee","location":"route_11","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":-3,"frame_model":"mgba","advances":[1000,4000],"balls":5,"attempts":1}
 save_catch: [save_game] game_action {}
 fly_vermilion_back: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 back_to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
@@ -1817,7 +1817,7 @@ frlg 04-ekans from anywhere outdoors: 5 game_action, 4 route, 1 heal
 fly_route10: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
 to_grass: [run] route to Route10 (12, 8) east
 save_in_grass: [save_game] game_action {}
-shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":1,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1}
+shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":1,"frame_model":"mgba","advances":[1000,4000],"balls":5,"attempts":1}
 save_catch: [save_game] game_action {}
 back_to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 deposit_catch: [pc_deposit] game_action {"species":["ekans"]}
@@ -2172,7 +2172,7 @@ frlg 11-paras from anywhere outdoors: 5 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
 to_spot: [run] route to MtMoon_B1F (42, 22) east
 save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"grass","species":"paras","location":"mt_moon_b1f","ball":"luxury-ball","balls":30,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":1,"min_seed_ms":31000}
+catch: [wild_rng] game_action {"method":"grass","species":"paras","location":"mt_moon_b1f","balls":30,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":1,"min_seed_ms":31000}
 save_catch: [save_game] game_action {}
 repel_out: [use_item] game_action {"item":"super-repel","if_held":true}
 heal_route4.walk: [run] route to Route4_PokemonCenter_1F (7, 4) north

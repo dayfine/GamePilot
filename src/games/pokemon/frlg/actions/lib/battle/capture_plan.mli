@@ -30,7 +30,10 @@ type t = {
 }
 
 val default_ball : string
-(** ["poke-ball"], the fork's. *)
+(** ["poke-ball"], the fork's: a plain capture's. *)
+
+val shiny_ball : string
+(** ["luxury-ball"], a shiny hunt's. *)
 
 val balls : string list
 (** The supported Poké Balls: ["poke-ball"], ["great-ball"], ["ultra-ball"],
@@ -40,13 +43,20 @@ val max_ball_bound : int
 (** The most ["balls"] may be: a whole stack, 999. *)
 
 val read : where:string -> Json_field.obj -> (t, string) result
-(** {!decode}'s reader, for an action whose args hold a capture's
-    (["wild_rng"]); its error names the field. *)
+(** {!decode}'s reader; its error names the field. *)
+
+val read_hunt : where:string -> Json_field.obj -> (t, string) result
+(** {!read} for a shiny hunt (["wild_rng"], ["static_rng"]), whose ["ball"] is
+    {!shiny_ball} unless its args name one. *)
 
 val decode : Json_field.obj -> (t, Pokemon_engine.Failure.cause) result
 (** ["species"] or ["uncaught"] (a list of slugs, maybe empty), not both;
     ["catches"] (1, 1..999), ["encounters"] (20, 1..9999), ["balls"] (99,
     1..999), ["ball"] (["poke-ball"]), ["pace"] (east). *)
+
+val decode_hunt :
+  action:string -> Json_field.obj -> (t, Pokemon_engine.Failure.cause) result
+(** {!decode} by {!read_hunt}, for the hunt [action]. *)
 
 val apply_options : Run_options.t -> t -> t
 (** Overrides [ball] and [max_balls] when the run's [--options] give ["ball"]

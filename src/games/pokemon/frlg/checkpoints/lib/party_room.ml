@@ -115,7 +115,7 @@ let action_effect ~where action args =
     | "capture", _ ->
         map (of_capture ~single:false) (A.Capture_plan.decode args)
     | "wild_rng", _ | "static_rng", _ ->
-        map (of_rng args) (A.Capture_plan.decode args)
+        map (of_rng args) (A.Capture_plan.decode_hunt ~action args)
     | "roamer_catch", _ -> map of_roamer_catch (A.Roamer_catch_plan.decode args)
     (* Its species is the gift's, read for the fossil: no member used. *)
     | "revive_fossil", _ -> Ok no_effect

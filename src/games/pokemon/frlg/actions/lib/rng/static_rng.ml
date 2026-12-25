@@ -49,7 +49,7 @@ let read_first ~options ~default_frame_model ~where args =
   let* advances = W.advances ~where args in
   let kind = Static_targets.hunt_kind ~options args in
   let* attempts = W.resolved_attempts ~where ~options ~kind args in
-  let* c = Capture_plan.read ~where args in
+  let* c = Capture_plan.read_hunt ~where args in
   let capture = { c with max_encounters = 1; catches = 1 } in
   let capture = Capture_plan.apply_options options capture in
   let* model = W.frame_model ~default:default_frame_model ~where args in

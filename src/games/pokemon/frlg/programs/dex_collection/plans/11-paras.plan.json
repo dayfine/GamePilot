@@ -36,7 +36,6 @@
           "method": "grass",
           "species": "paras",
           "location": "mt_moon_b1f",
-          "ball": "luxury-ball",
           "balls": 30,
           "catch_mode": "throw_only",
           "visual_shiny_check": true,

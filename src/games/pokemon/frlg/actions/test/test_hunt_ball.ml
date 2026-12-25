@@ -74,6 +74,26 @@ let static_refused _ =
        {|{"species": "zapdos", "tid": 1, "sid": 2, "ball": "luxury-ball"}|})
     (text no_luxury_ball)
 
+(* The ball asked for when the args name [ball], or none. *)
+let refused_ball action args =
+  refused action (Printf.sprintf {|{%s, "tid": 1, "sid": 2}|} args)
+
+let ekans = {|"species": "ekans", "location": "route_10"|}
+let zapdos = {|"species": "zapdos"|}
+
+let unnamed_ball action args _ =
+  assert_that (refused_ball action args) (text no_luxury_ball)
+
+let named_ball_kept _ =
+  assert_that
+    (refused_ball Checkpoint_rng_actions.wild_rng
+       (ekans ^ {|, "ball": "great-ball"|}))
+    (text "no_ball: no great-ball in the Poké Balls pocket")
+
+let plain_capture_ball _ =
+  let plan = Capture_plan.decode (obj {|{"species": "ekans"}|}) in
+  assert_that (Result.get_ok plan).ball (text "poke-ball")
+
 let fallback : Wild_rng_plan.trainer_ids = { tid = Some 1; sid = Some 2 }
 let ball = equal_to ~printer:(Option.value ~default:"none")
 
@@ -279,6 +299,13 @@ let () =
            >:: wild_refused;
            "static_rng without its ball in the bag does not start"
            >:: static_refused;
+           "wild_rng with no ball named takes a Luxury Ball"
+           >:: unnamed_ball Checkpoint_rng_actions.wild_rng ekans;
+           "static_rng with no ball named takes a Luxury Ball"
+           >:: unnamed_ball Checkpoint_rng_actions.static_rng zapdos;
+           "a hunt's named ball is kept" >:: named_ball_kept;
+           "a plain capture with no ball named takes a Poké Ball"
+           >:: plain_capture_ball;
            "a shiny to be parked needs no ball" >:: parked_needs_none;
            "a shiny caught from a row needs no ball by name" >:: row_needs_none;
            "a shiny when the plan's ball is gone: the next best"

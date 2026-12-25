@@ -791,7 +791,8 @@ let test_rng_party_room_and_needs () =
     (wild_needs
     = [
         Need.Lead_move { move = "spore"; move_slot = 1; for_ = "wild_rng" };
-        Need.Item_at_least { item = "poke-ball"; count = 17; for_ = "wild_rng" };
+        Need.Item_at_least
+          { item = "luxury-ball"; count = 17; for_ = "wild_rng" };
       ]);
   let gift_room = chain_need [ gift_plan ] in
   check "gift_rng needs 1 free slot" (Party_room.free_needed gift_room = 1);

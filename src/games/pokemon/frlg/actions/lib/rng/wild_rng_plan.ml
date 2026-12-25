@@ -174,7 +174,7 @@ let read_first ~options ~fallback ~default_frame_model ~where args =
   let* sid = id_of ~fallback:fallback.sid "sid" args in
   let kind = Wild_encounter_method.hunt_kind args in
   let* max_encounters = resolved_attempts ~where ~options ~kind args in
-  let* c = Capture_plan.read ~where args in
+  let* c = Capture_plan.read_hunt ~where args in
   let c =
     Capture_plan.apply_options options { c with max_encounters; catches = 1 }
   in

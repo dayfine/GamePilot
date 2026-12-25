@@ -54,7 +54,6 @@
           "ingame_offset": -1,
           "frame_model": "mgba",
           "advances": [1000, 4000],
-          "ball": "ultra-ball",
           "balls": 5,
           "attempts": 1
         },

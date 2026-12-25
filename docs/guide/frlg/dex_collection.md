@@ -128,10 +128,9 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the soul badge (surf)
 - the rainbow badge (push_boulder)
 - money at least ¥24000 (all the purchases)
-- luxury-ball at least x30 (wild_rng)
 - safari-ball at least x240 (wild_rng)
 - rare-candy at least x1 (mart_sell)
-- poke-ball at least x2649 (wild_rng)
+- luxury-ball at least x2694 (wild_rng)
 - escape-rope at least x13 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
@@ -317,7 +316,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: a90c84364599 -->
+<!-- plans: 1b53364d48c7 -->
 <!-- /generated -->
 
 
@@ -327,26 +326,26 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | Resume from | The pre-flight checks |
 |---|---|
 | 01-ultra-balls | a member knows fly (fly); the thunder badge (fly); money at least ¥24000 (mart); at the start, anywhere outdoors where Fly works |
-| 02-voltorb | a member holds no Mail (pc_deposit); a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 03-drowzee | a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 04-ekans | a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 05-growlithe | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 06-oddish | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 07-psyduck | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 02-voltorb | a member holds no Mail (pc_deposit); a member knows fly (fly); the thunder badge (fly); luxury-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 03-drowzee | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 04-ekans | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 05-growlithe | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 06-oddish | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 07-psyduck | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 08-wake-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 09-shellder | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 09-shellder | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 10-0-scyther-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 10-scyther | at the start, CeladonCity_GameCorner_PrizeRoom |
-| 100-unown | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x14 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 101-mantine | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 102-tangela | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 103-seel | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 104-dewgong | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x45 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 105-ponyta | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 106-koffing | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 107-grimer | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 108-diglett | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 109-dugtrio | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x72 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 100-unown | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x14 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 101-mantine | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 102-tangela | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 103-seel | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x17 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 104-dewgong | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x45 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 105-ponyta | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 106-koffing | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 107-grimer | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 108-diglett | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 109-dugtrio | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x72 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 11-paras | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x30 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 110-chansey | party includes paras; a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); safari-ball at least x30 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 110-lost-cave-incense | a member knows surf (surf); a member knows fly (fly); the soul badge (surf); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, FiveIsland |
@@ -364,86 +363,86 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 120-togepi | togepi in the party (pc_deposit); togepi holds no Mail (pc_deposit); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
 | 122-up-grade | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 | 123-liptoo-chamber | a member knows surf (surf); the soul badge (surf); at the start, SevenIsland |
-| 124-unown-liptoo | a member knows sweet-scent (party_swap); the lead's move 1 is spore (wild_rng); poke-ball at least x14 (wild_rng); at the start, SevenIsland_TanobyRuins_LiptooChamber |
+| 124-unown-liptoo | a member knows sweet-scent (party_swap); the lead's move 1 is spore (wild_rng); luxury-ball at least x14 (wild_rng); at the start, SevenIsland_TanobyRuins_LiptooChamber |
 | 125-unown-c-d-home | unown in the party (pc_deposit); unown holds no Mail (pc_deposit); a member knows fly (fly); a member knows sweet-scent (party_swap); the thunder badge (fly); at the start, SevenIsland_TanobyRuins_LiptooChamber |
-| 13-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 14-voltorb | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 15-drowzee | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 16-magnemite | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 17-pikachu | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 18-magneton | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 19-tentacool | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 13-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 14-voltorb | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 15-drowzee | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 16-magnemite | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 17-pikachu | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 18-magneton | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 19-tentacool | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 20-sell-rare-candies | a member knows fly (fly); the thunder badge (fly); rare-candy at least x1 (mart_sell); at the start, anywhere outdoors where Fly works |
 | 21-game-corner-coins | a member knows fly (fly); the thunder badge (fly); money at least ¥112000 (buy_coins); at the start, anywhere outdoors where Fly works |
 | 22-0-dratini-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 22-dratini | at the start, CeladonCity_GameCorner_PrizeRoom |
 | 23-0-clefairy-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 23-clefairy | at the start, CeladonCity_GameCorner_PrizeRoom |
-| 24-jigglypuff | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 25-horsea | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 33-pidgey | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 34-rattata | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 35-caterpie | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 36-metapod | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 37-weedle | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 38-kakuna | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 39-nidoran-m | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 40-nidoran-f | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 41-mankey | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 42-zubat | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 43-geodude | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 44-spearow | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 24-jigglypuff | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 25-horsea | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 33-pidgey | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 34-rattata | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 35-caterpie | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 36-metapod | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 37-weedle | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 38-kakuna | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 39-nidoran-m | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 40-nidoran-f | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 41-mankey | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 42-zubat | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 43-geodude | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 44-spearow | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 45-0-abra-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 45-abra | at the start, CeladonCity_GameCorner_PrizeRoom |
-| 46-electabuzz | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 47-gastly | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 48-haunter | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 49-cubone | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 50-doduo | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 51-venonat | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 52-gloom | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 53-pidgeotto | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 54-ditto | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 46-electabuzz | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 47-gastly | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 48-haunter | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 49-cubone | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 50-doduo | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 51-venonat | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 52-gloom | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 53-pidgeotto | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 54-ditto | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 55-0-porygon-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 55-porygon | at the start, CeladonCity_GameCorner_PrizeRoom |
-| 56-fearow | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 57-raticate | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x26 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 58-arbok | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 59-golbat | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 60-machop | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x18 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 61-machoke | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 62-onix | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 63-marowak | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 64-primeape | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 65-magikarp | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 66-poliwag | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 67-poliwhirl | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 68-gyarados | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 69-seadra | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 56-fearow | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 57-raticate | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x26 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 58-arbok | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 59-golbat | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 60-machop | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x18 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 61-machoke | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x37 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 62-onix | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 63-marowak | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 64-primeape | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 65-magikarp | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 66-poliwag | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 67-poliwhirl | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 68-gyarados | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 69-seadra | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 70-good-rod | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 71-krabby | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); good-rod at least x1 (promised before); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 78-natu | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 79-yanma | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 80-wooper | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 81-wobbuffet | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 82-spinarak | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 83-ledyba | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 84-heracross | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 85-qwilfish | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 86-sentret | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 87-phanpy | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 88-skarmory | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 89-larvitar | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 90-hoppip | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 91-swinub | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x14 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 92-delibird | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 93-slugma | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 94-sneasel | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x57 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 95-marill | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 96-remoraid | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 97-dunsparce | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 98-murkrow | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x99 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 99-misdreavus | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x76 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 71-krabby | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); good-rod at least x1 (promised before); luxury-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 78-natu | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 79-yanma | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 80-wooper | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 81-wobbuffet | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 82-spinarak | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 83-ledyba | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 84-heracross | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 85-qwilfish | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 86-sentret | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 87-phanpy | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x27 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 88-skarmory | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x99 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 89-larvitar | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 90-hoppip | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 91-swinub | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x14 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 92-delibird | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x76 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 93-slugma | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x17 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 94-sneasel | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x57 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 95-marill | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 96-remoraid | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 97-dunsparce | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 98-murkrow | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x99 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 99-misdreavus | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x76 (wild_rng); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each
