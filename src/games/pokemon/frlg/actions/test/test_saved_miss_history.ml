@@ -35,10 +35,12 @@ let unown_3 = miss ~pid:3l [ 300; 420 ]
 let exact = miss ~pid:4l [ 4 ]
 let load path = get (C.load_console ~path ~console_id ())
 
-(* Two Pokémon fit it: a tie, which waits in its own run and is not saved. *)
-let tie = [ hit ~pid:5l 4; hit ~pid:6l 60 ]
+(* Two Pokémon fit it, at the advances [unown_1] fits: the saved miss cannot
+   tell them apart, so it waits in its own run until another settles it. *)
+let tie = [ hit ~pid:5l 4; hit ~pid:6l 40 ]
 
-(* A run started from the file, as a hunt starts, with these misses. *)
+(* A run started from the file, as a hunt starts, with these misses, of
+   which [tie] alone leaves the offsets undecided. *)
 let run_missing path misses =
   let saved_entry = load path in
   let persistence =
@@ -59,7 +61,10 @@ let run_missing path misses =
       Rng_miss_calibration.decide ~log:ignore ~label:"Wild RNG" ~persistence
         ~force_finish:true correction hits
     with
-    | Decided (calibrator, _) -> calibrator
+    | Decided (calibrator, estimate) ->
+        assert_that (Option.is_none estimate)
+          (equal_to ~printer:string_of_bool (hits = tie));
+        calibrator
     | Undetermined -> assert_failure "a forced miss is undetermined"
   in
   let carried =
