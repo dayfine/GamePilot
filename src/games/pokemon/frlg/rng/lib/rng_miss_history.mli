@@ -38,7 +38,7 @@ type miss = {
       (** The rolling window's sample count with this miss
           ({!Rolling_calibrator.estimate}'s [sample_count]) plus the saved
           misses still waiting ({!Rolling_calibrator.saved_waiting}): the
-          history keeps as many, so it drops what the window dropped. *)
+          history keeps the newest that many, at most {!max_samples}. *)
 }
 (** One accepted miss, as the rolling calibration saw it. *)
 

@@ -35,8 +35,11 @@ let unown_3 = miss ~pid:3l [ 300; 420 ]
 let exact = miss ~pid:4l [ 4 ]
 let load path = get (C.load_console ~path ~console_id ())
 
-(* A run started from the file, as a hunt starts, that misses once. *)
-let run_missing path hits =
+(* Two Pokémon fit it: a tie, which waits in its own run and is not saved. *)
+let tie = [ hit ~pid:5l 4; hit ~pid:6l 60 ]
+
+(* A run started from the file, as a hunt starts, with these misses. *)
+let run_missing path misses =
   let saved_entry = load path in
   let persistence =
     Rng_miss_calibration.persistence ~path ~location ?saved_entry ~console_id
@@ -47,26 +50,29 @@ let run_missing path hits =
     | None -> (0, 0)
     | Some e -> (e.boot_offset_ms, C.ingame_offset ~location e Wild)
   in
-  let calibrator =
+  let miss calibrator hits =
+    let correction =
+      Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms:boot
+        ~used_ingame_offset:ingame ~used_csf_offset:0.0
+    in
+    match
+      Rng_miss_calibration.decide ~log:ignore ~label:"Wild RNG" ~persistence
+        ~force_finish:true correction hits
+    with
+    | Decided (calibrator, _) -> calibrator
+    | Undetermined -> assert_failure "a forced miss is undetermined"
+  in
+  let carried =
     Rng_miss_calibration.carried_calibrator (Some persistence)
       ~used_boot_offset_ms:boot ~used_ingame_offset:ingame
   in
-  let correction =
-    Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms:boot
-      ~used_ingame_offset:ingame ~used_csf_offset:0.0
-  in
-  match
-    Rng_miss_calibration.decide ~log:ignore ~label:"Wild RNG" ~persistence
-      ~force_finish:true correction hits
-  with
-  | Decided (_, Some _) -> ()
-  | Decided (_, None) | Undetermined -> assert_failure "the miss is undecided"
+  ignore (List.fold_left miss carried misses)
 
 (* The advances each saved miss fits, newest first. *)
-let saved_after misses =
+let saved_after runs =
   let path = Filename.temp_file "gp_saved_misses_" ".json" in
   Sys.remove path;
-  List.iter (run_missing path) misses;
+  List.iter (run_missing path) runs;
   let saved =
     match load path with
     | None -> assert_failure "nothing saved"
@@ -79,24 +85,23 @@ let tests =
   [
     ( "a newer miss keeps the waiting ones" >:: fun _ ->
       assert_that
-        (saved_after [ unown_1; unown_2; unown_3 ])
+        (saved_after [ [ unown_1 ]; [ unown_2 ]; [ unown_3 ] ])
         (elements_are [ int 2; int 2; int 2 ]) );
     ( "a waiting miss another decides is saved once" >:: fun _ ->
       assert_that
-        (saved_after [ exact; unown_1; exact ])
+        (saved_after [ [ exact ]; [ unown_1 ]; [ exact ] ])
         (elements_are [ int 1; int 2; int 1 ]) );
-    ( "a full history keeps its length" >:: fun _ ->
-      let many =
-        List.init (H.max_samples + 2) (fun i ->
-            miss ~pid:(Int32.of_int i) [ 100 * i; (100 * i) + 50 ])
+    ( "a run's own tie is saved beside a waiting miss" >:: fun _ ->
+      assert_that
+        (saved_after [ [ unown_1 ]; [ tie; exact ] ])
+        (elements_are [ int 1; int 1; int 2 ]) );
+    ( "a full history drops its oldest miss" >:: fun _ ->
+      let waiting i =
+        [ miss ~pid:(Int32.of_int i) [ 100 * i; (100 * i) + 50 ] ]
       in
-      let path = Filename.temp_file "gp_saved_misses_" ".json" in
-      Sys.remove path;
-      List.iter (run_missing path) many;
-      let entry = Option.get (load path) in
-      let saved = (C.located entry Wild location).miss_history in
-      Sys.remove path;
-      assert_that saved (size_is H.max_samples) );
+      assert_that
+        (saved_after ([ exact ] :: List.init H.max_samples waiting))
+        (elements_are (List.init H.max_samples (fun _ -> int 2))) );
   ]
 
 let () = run_test_tt_main ("saved miss history" >::: tests)
