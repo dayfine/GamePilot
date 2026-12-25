@@ -11,7 +11,8 @@ type kind =
 type t = { tries : int; seconds_per_try : int; allowance_s : int }
 
 (* The budgets are from the time between tries in Switch run records, set above
-   the mean and not at the slowest: slow and fast tries even out over a hunt. *)
+   the mean and not at the slowest: slow and fast tries even out over a hunt.
+   The egg pickup is the exception. *)
 let of_kind = function
   (* Mean 164 s over some 800 tries; the last try and its catch, up to 660 s. *)
   | Grass_or_surf -> { tries = 25; seconds_per_try = 200; allowance_s = 900 }
@@ -28,8 +29,9 @@ let of_kind = function
   | Roaming -> { tries = 20; seconds_per_try = 900; allowance_s = 900 }
   (* A reset takes 86 s; the allowance is for hatching the test eggs. *)
   | Egg_held -> { tries = 99; seconds_per_try = 100; allowance_s = 2700 }
-  (* A try takes 606 s, nearly all of it the hatch on the bike. *)
-  | Egg_pickup -> { tries = 20; seconds_per_try = 650; allowance_s = 1500 }
+  (* The budget of a try that hatches, not the average: a try that misses the
+     seed is far shorter, and better calibration means more tries hatch. *)
+  | Egg_pickup -> { tries = 20; seconds_per_try = 1400; allowance_s = 1500 }
 
 let time_limit_s kind ~tries =
   let d = of_kind kind in

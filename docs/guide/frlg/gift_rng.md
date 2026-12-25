@@ -95,7 +95,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=porygon
 ```
 
-Up to 25 attempts, unless the plan sets `attempts`.
+Up to 25 attempts, unless `--options attempts=N` or the plan says otherwise.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -103,6 +103,7 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `target` | abra \| clefairy \| dratini \| scyther \| porygon \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee \| bulbasaur \| squirtle \| charmander | optional | the gift or Game Corner prize to claim shiny (default hitmonchan, the plan's) |
+| `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (default: the plan's, or 25) |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back, except for a catch kept by keep_plain (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
@@ -180,7 +181,8 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
    and presses its last A at the target advance.
 3. **Shiny check:** Mashes B past the nickname and opens the new party member's Summary. A shiny
    passes (the runner saves it); a miss corrects the console's offsets for that dialog from the
-   Summary's nature and IVs and resets (up to 25 attempts).
+   Summary's nature and IVs and resets (up to 25 attempts;
+   `--options attempts=N` changes it).
 
 ## When it stops
 
@@ -227,8 +229,8 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
   Before the Pokédex the Start menu starts at POKéMON; the Summary check finds its row from the
   menu's top row.
 - Lapras's count of dialog pages is the one for every language but French.
-- Plan-level parameters (`attempts`, `ingame_offset`, `advances`) are configured in the plan;
-  `--options` sets `target`, `tid`, `sid` and `fly_slot`.
+- Plan-level parameters (`ingame_offset`, `advances`) are configured in the plan;
+  `--options` sets `target`, `attempts`, `tid`, `sid` and `fly_slot`.
 
 ## How it works
 

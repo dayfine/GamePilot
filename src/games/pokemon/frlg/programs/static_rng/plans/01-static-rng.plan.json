@@ -24,7 +24,6 @@
         "args": {
           "species": "zapdos",
           "species_option": "target",
-          "seeds": "rng_seeds_mgba_sevii_save.json",
           "advances": [900, 4000],
           "ball": "luxury-ball",
           "balls": 99,
