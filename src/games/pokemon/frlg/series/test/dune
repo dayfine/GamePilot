@@ -20,6 +20,7 @@
   matchers
   gamepilot.run_options
   gamepilot.pokemon_engine
+  gamepilot.frlg_actions
   gamepilot.frlg_series
   gamepilot.repo_io))
 

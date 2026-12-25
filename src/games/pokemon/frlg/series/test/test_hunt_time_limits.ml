@@ -80,7 +80,7 @@ let kinds =
       ~run:[ ("target", "raikou") ]
       "static_rng" {|"species": "zapdos", "species_option": "target"|}
       (Some 18900);
-    hunt_gets "egg held" "egg_rng" {|"phase": "held"|} (Some 12600);
+    hunt_gets "egg held" "egg_rng" {|"phase": "held"|} (Some 20700);
     hunt_gets "egg pickup" "egg_rng" {|"phase": "pickup"|} (Some 29500);
     hunt_gets "egg hatch, no hunt" "egg_rng" {|"phase": "hatch"|} None;
     hunt_gets "another action" "party_swap"
@@ -137,10 +137,35 @@ let own_plans =
   in
   [
     hunt "roaming_rng" "01-roaming-rng" "roaming_rng" 18900;
+    hunt "egg_rng" "02-egg-held" "egg_held" 20700;
     hunt "egg_rng" "03-egg-pickup" "egg_pickup" 29500;
+  ]
+
+module Int_order = struct
+  type t = int
+
+  let compare = Int.compare
+  let show = string_of_int
+end
+
+(* Held phases as slow as the console has been, by their resets: one that
+   hatches a test egg takes some twenty times one that finds no egg. *)
+let held_covers =
+  let covers what ~resets seconds =
+    Printf.sprintf "egg held: %d resets, %s" resets what >:: fun _ ->
+    assert_that
+      (Frlg_actions.Hunt_defaults.time_limit_s Egg_held ~tries:resets)
+      (gt (module Int_order) seconds)
+  in
+  [
+    covers "the longest that hatched" ~resets:1 1887;
+    covers "five hatched, not yet done" ~resets:11 6895;
+    covers "five hatched, cut by a limit" ~resets:15 7201;
+    covers "four hatched, not yet done" ~resets:20 5150;
+    covers "four hatched, out of resets" ~resets:30 6417;
   ]
 
 let () =
   run_test_tt_main
     ("hunt_time_limits"
-    >::: kinds @ tries @ [ in_branches; both_paths ] @ own_plans)
+    >::: kinds @ tries @ [ in_branches; both_paths ] @ own_plans @ held_covers)
