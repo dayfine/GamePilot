@@ -60,8 +60,8 @@ val create :
   t
 (** [events]: the checkpoint's, for {!Checkpoint_state.battle_ahead}. [start]:
     where the player stands at its start, if known. [kept_party]: the first
-    members there with their moves, for trainer battles until an event may change
-    them ({!Trainer_attackers}). [unsaved_shiny]: {!Checkpoint_state.create}. *)
+    members there and their moves, for trainer battles ({!Trainer_attackers})
+    until an event may change them. [unsaved_shiny]: see {!Checkpoint_state}. *)
 
 val game : t -> Pokemon_engine.Game.t
 

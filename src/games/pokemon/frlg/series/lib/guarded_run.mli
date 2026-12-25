@@ -1,6 +1,6 @@
 (** One run in its session and the console steps after it, never losing a shiny
-    the run caught and has not saved: every way it can fail then ends the series,
-    since the next attempt would reload the save. *)
+    the run caught and has not saved: every way it can fail then ends the
+    series, since the next attempt would reload the save. *)
 
 open Live_checkpoint
 
@@ -35,7 +35,10 @@ val steps_after :
     leaves the run for a person; a pass that did not save it logs that. *)
 
 val stop_if_licence_in_use :
-  t -> picture:Wire.box -> save_failure:(unit -> unit) -> (unit -> outcome) ->
+  t ->
+  picture:Wire.box ->
+  save_failure:(unit -> unit) ->
+  (unit -> outcome) ->
   outcome
 (** A Switch run and the console steps around it, stopped once the game was
     opened on another system ({!Switch.Licence_in_use}): a repeating failure,
@@ -50,8 +53,8 @@ val on_switch :
   save_after_pass:bool ->
   (unit -> outcome * Checkpoints_series.Console_runs.outcome) ->
   outcome
-(** A Switch run, then its steps ({!steps_after}), in
-    {!stop_if_licence_in_use}. *)
+(** A Switch run, then its steps ({!steps_after}), in {!stop_if_licence_in_use}.
+*)
 
 val when_lost : t -> (unit -> outcome) -> outcome
 (** The session's body. A lost daemon or a stalled capture goes on to

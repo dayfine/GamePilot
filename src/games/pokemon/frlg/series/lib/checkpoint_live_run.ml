@@ -65,9 +65,7 @@ let run_checkpoint setup (guarded : Guarded_run.t) ?assume_start cp watch () =
       ?from_event:cp.partial
       ?keep_event_state:(keep_event_state setup cp log)
       ~kept_party:(Party_upkeep.at_start setup cp)
-      ~unsaved_shiny:guarded.held
-      (options setup guarded cp)
-      setup.world cp.plan
+      ~unsaved_shiny:guarded.held (options setup guarded cp) setup.world cp.plan
     |> Result.map (fun at -> (goal_after cp log, at))
   with
   | Ok (goal, at) -> (Passed { goal; at }, Console_runs.Passed)
@@ -253,6 +251,6 @@ let run setup cp n ~attempt ~already_at_start ~progress =
     ?attempt:(if attempts > 1 then Some (attempt, attempts) else None)
     ?events:(events cp) ~runs_dir:setup.runs_dir ~checkpoint:cp.id
     ~mode:(mode_name setup cp) ~n
-    ~failed:(Guarded_run.session_failed held) ~ending:(ending_of setup cp name)
-    ~banner
+    ~failed:(Guarded_run.session_failed held)
+    ~ending:(ending_of setup cp name) ~banner
     (in_session setup held cp ~already_at_start ~progress)

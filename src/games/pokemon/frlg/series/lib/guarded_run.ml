@@ -40,8 +40,7 @@ let raised t e =
   let at = "raised" and reason = Printexc.to_string e in
   match hand_over t ~at reason with
   | Some outcome -> (outcome, Console_runs.Needs_takeover)
-  | None ->
-      (Failed { at; reason; repeats = false }, Console_runs.Failed_event)
+  | None -> (Failed { at; reason; repeats = false }, Console_runs.Failed_event)
 
 let note_unsaved t =
   Option.iter
@@ -65,8 +64,7 @@ let steps_after t ~next_frame steps outcome =
       outcome
   | Error reason ->
       let at = "save" in
-      Option.value
-        (hand_over t ~at reason)
+      Option.value (hand_over t ~at reason)
         ~default:(Failed { at; reason; repeats = true })
 
 let stop_if_licence_in_use t ~picture ~save_failure body =

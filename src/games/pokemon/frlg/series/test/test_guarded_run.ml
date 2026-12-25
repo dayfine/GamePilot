@@ -67,11 +67,7 @@ let ended ?(shiny = true) ?(after = S.Overworld) ?failure
   let lines = ref [] and held = Unsaved_shiny.create () in
   let log line = lines := line :: !lines in
   let guarded : Guarded_run.t =
-    {
-      log;
-      held;
-      reset_mode = Switch { picture; tile = any_tile };
-    }
+    { log; held; reset_mode = Switch { picture; tile = any_tile } }
   in
   let screen = S.create ~react:(answering_save ~after) () in
   let run () =
@@ -99,7 +95,10 @@ let ended ?(shiny = true) ?(after = S.Overworld) ?failure
   }
 
 let lost = Effects.Disconnected "eof"
-let refused = Effects.Rpc_error { code = -32000; message = "refused"; data = None }
+
+let refused =
+  Effects.Rpc_error { code = -32000; message = "refused"; data = None }
+
 let pass () = passed
 
 let kept at =
@@ -109,10 +108,13 @@ let kept at =
 
 let logs text { lines; _ } =
   let holds line =
-    try ignore (Str.search_forward (Str.regexp_string text) line 0 : int); true
+    try
+      ignore (Str.search_forward (Str.regexp_string text) line 0 : int);
+      true
     with Not_found -> false
   in
-  assert_bool (text ^ " in:\n" ^ String.concat "\n" lines)
+  assert_bool
+    (text ^ " in:\n" ^ String.concat "\n" lines)
     (List.exists holds lines)
 
 let ends expected { ending; _ } =
@@ -137,9 +139,7 @@ let tests =
       ];
     case "the daemon lost during the save after a pass"
       (fun () -> ended ~failure:lost pass)
-      [
-        ends (kept "session"); logs "SHINY NEEDS A PERSON: slowpoke"; homes 1;
-      ];
+      [ ends (kept "session"); logs "SHINY NEEDS A PERSON: slowpoke"; homes 1 ];
     case "the save after a pass fails"
       (fun () -> ended ~after:(S.Start_menu 4) pass)
       [
