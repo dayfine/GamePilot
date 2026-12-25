@@ -25,10 +25,16 @@ type game_steps = {
   doctor_talks : unit -> bool;
   hand_over : row:int -> unit;
   back_to_mat : unit -> unit;
+  hold_doctor : unit -> bool;
   log : string -> unit;
 }
 
-type end_ = Revived | Already_handed_over | Count_unread | Doctor_not_found
+type end_ =
+  | Revived
+  | Already_handed_over
+  | Count_unread
+  | Doctor_not_found
+  | Doctor_not_held
 
 let max_tries = 3
 
@@ -56,15 +62,18 @@ let rec approach steps try_ =
     steps.back_to_mat ();
     approach steps (try_ + 1))
 
+(* The fossil given, out and back in for the revival, and him shut in. *)
+let give_and_return steps ~fossil ~row =
+  steps.log (Printf.sprintf "Fossil: %s handed over (row %d)." fossil row);
+  steps.hand_over ~row;
+  steps.back_to_mat ();
+  steps.door_round_trip ();
+  steps.to_doctor ();
+  if steps.hold_doctor () then Revived else Doctor_not_held
+
 let hand_over steps ~fossil ~row =
-  if not (approach steps 1) then Doctor_not_found
-  else (
-    steps.log (Printf.sprintf "Fossil: %s handed over (row %d)." fossil row);
-    steps.hand_over ~row;
-    steps.back_to_mat ();
-    steps.door_round_trip ();
-    steps.to_doctor ();
-    Revived)
+  if approach steps 1 then give_and_return steps ~fossil ~row
+  else Doctor_not_found
 
 let run steps ~fossil =
   match steps.fossil_count fossil with
@@ -84,3 +93,4 @@ let failure_code = function
   | Revived | Already_handed_over -> None
   | Count_unread -> Some "fossil_count_unread"
   | Doctor_not_found -> Some "fossil_doctor_not_found"
+  | Doctor_not_held -> Some "fossil_doctor_not_held"

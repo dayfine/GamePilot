@@ -9,6 +9,11 @@ val to_doctor_legs : Room_legs.leg list
     facing it (or, with the doctor at (11, 3), a tap that bumps him from (10,
     3), facing him). *)
 
+val doctor_side_legs : Room_legs.leg list list
+(** The turns before each A for the doctor, from {!to_doctor_legs}' end: none
+    (the player faces east already, so a tap would step), then north, then
+    south. *)
+
 val back_to_mat_legs : Room_legs.leg list
 (** From row 3: west into the wall at (1, 3), south into the wall at (1, 9),
     east 6 onto the mat. *)

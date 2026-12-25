@@ -14,6 +14,7 @@ type end_ = Fossil_revival.end_ =
   | Already_handed_over
   | Count_unread
   | Doctor_not_found
+  | Doctor_not_held
 [@@deriving show]
 
 let is_end e = equal_to ~printer:show_end_ e
@@ -21,7 +22,7 @@ let is_steps s = equal_to ~printer:(String.concat ", ") s
 
 (* Fake steps: [counts] the bag, [answers] whether the doctor talks on each
    approach in turn; every step recorded by name. *)
-let fake ~counts ~answers =
+let fake ~held ~counts ~answers =
   let calls = ref [] and answers = ref answers in
   let call name = calls := name :: !calls in
   let steps : Fossil_revival.game_steps =
@@ -42,13 +43,17 @@ let fake ~counts ~answers =
           | [] -> false);
       hand_over = (fun ~row -> call (Printf.sprintf "hand over row %d" row));
       back_to_mat = (fun () -> call "to mat");
+      hold_doctor =
+        (fun () ->
+          call "hold";
+          held);
       log = ignore;
     }
   in
   (steps, fun () -> List.rev !calls)
 
-let run ~counts ~answers fossil =
-  let steps, calls = fake ~counts ~answers in
+let run ?(held = true) ~counts ~answers fossil =
+  let steps, calls = fake ~held ~counts ~answers in
   let end_ = Fossil_revival.run steps ~fossil in
   (end_, calls ())
 
@@ -74,7 +79,17 @@ let run_tests =
              "to mat";
              "door";
              "to doctor";
+             "hold";
            ]) );
+    ( "revived, but the doctor not shut in: its own failure" >:: fun _ ->
+      let end_, _ =
+        run ~held:false
+          ~counts:[ ("helix-fossil", 1) ]
+          ~answers:[ true ] "helix-fossil"
+      in
+      assert_that
+        (Fossil_revival.failure_code end_)
+        (equal_to (Some "fossil_doctor_not_held")) );
     ( "old amber with a dome fossil held: row 1" >:: fun _ ->
       let _, calls =
         run
@@ -210,6 +225,13 @@ let legs_tests =
       assert_that
         (walk ~doctor:(11, 3) mat Fossil_revival_steps.to_doctor_legs)
         (is_tile (10, 3)) );
+    ( "at the desk: A with no tap first, then a turn north, then south"
+    >:: fun _ ->
+      assert_that
+        (List.map
+           (List.map (fun (l : Room_legs.leg) -> (D.name l.direction, l.tiles)))
+           Fossil_revival_steps.doctor_side_legs)
+        (equal_to [ []; [ (D.name D.North, 0) ]; [ (D.name D.South, 0) ] ]) );
     ( "back to the mat from (11, 3)" >:: fun _ ->
       assert_that
         (walk ~doctor:desk (11, 3) Fossil_revival_steps.back_to_mat_legs)
@@ -226,5 +248,48 @@ let legs_tests =
         (equal_to [ (D.name D.South, 1); (D.name D.North, 1) ]) );
   ]
 
+(* Doctor_hold with a doctor who walks a tile, or stays, at each of the
+   player's steps and waits: [path] his tiles in turn, the last one kept; he
+   never walks onto the player. *)
+let hold path =
+  let player = ref (11, 3) and path = ref path in
+  let doctor () = List.hd !path in
+  let walks () =
+    match !path with
+    | _ :: next :: rest when next <> !player -> path := next :: rest
+    | _ -> ()
+  in
+  let step_player direction =
+    let next = walk ~doctor:(doctor ()) !player [ Room_legs.leg direction 1 ] in
+    let moved = next <> !player in
+    player := next;
+    walks ();
+    Some moved
+  in
+  let held = Doctor_hold.hold { step = step_player; wait = walks } in
+  (held, !player, doctor ())
+
+let hold_tests =
+  [
+    ( "he comes to (11, 3), then north: shut in at (11, 2)" >:: fun _ ->
+      assert_that
+        (hold [ desk; (11, 3); (11, 3); (11, 2) ])
+        (equal_to (true, (11, 3), (11, 2))) );
+    ( "he goes back east first: the player follows into the corner and waits \
+       again"
+    >:: fun _ ->
+      assert_that
+        (hold [ desk; (11, 3); desk; desk; desk; desk; desk; (11, 3); (11, 2) ])
+        (equal_to (true, (11, 3), (11, 2))) );
+    ( "he never comes: given up" >:: fun _ ->
+      let held, _, _ = hold [ desk ] in
+      assert_that held (equal_to false) );
+    ( "a step that does not read: given up" >:: fun _ ->
+      assert_that
+        (Doctor_hold.hold { step = (fun _ -> None); wait = ignore })
+        (equal_to false) );
+  ]
+
 let () =
-  run_test_tt_main ("fossil_revival" >::: run_tests @ row_tests @ legs_tests)
+  run_test_tt_main
+    ("fossil_revival" >::: run_tests @ row_tests @ legs_tests @ hold_tests)

@@ -47,15 +47,16 @@ let talks_ahead () =
 
 (* The walk ends at (11, 3) facing his desk (12, 3); he wanders a tile from
    it, and of his tiles only (11, 2) and (11, 4) are also next to the
-   player's, so A is tried facing east, then north, then south. *)
-let doctor_sides = [ D.East; D.North; D.South ]
+   player's. The first A takes no turn: a turn tap the way the player already
+   faces is a step, onto the desk's tile when he is off it. *)
+let doctor_side_legs = [ []; [ L.leg D.North 0 ]; [ L.leg D.South 0 ] ]
 
 let doctor_talks ~log facing () =
   List.exists
-    (fun side ->
-      L.walk_leg ~log facing (L.leg side 0);
+    (fun turn ->
+      walk ~log facing turn;
       talks_ahead ())
-    doctor_sides
+    doctor_side_legs
 
 (* pret: the doctor's YES leads to more of his pages, which the settle B's. *)
 let never_past_question (_ : Effects.measurements) = false
@@ -74,6 +75,29 @@ let hand_over ~log ~row =
     "the doctor's question";
   M.settle_back ~label:"fossil hand-over" ~log
 
+(* One step north or south, told by the screen's scroll. *)
+let step_moved ~log facing direction =
+  let before = Frlg_overworld.Walked_tiles.shot () in
+  L.walk_leg ~log facing (L.leg direction 1);
+  match (before, Frlg_overworld.Walked_tiles.shot ()) with
+  | Some before, Some after ->
+      Option.map (( = ) 1)
+        (Frlg_overworld.Walked_tiles.tiles_walked ~before ~after direction
+           ~max_tiles:1)
+  | _ -> None
+
+(* About how long the doctor stands between two of his steps. *)
+let doctor_wait_ms = 700
+
+let hold_doctor ~log facing () =
+  Doctor_hold.hold
+    {
+      step = step_moved ~log facing;
+      wait =
+        (fun () ->
+          ignore (Effects.submit [ Wire.Wait { wait_ms = doctor_wait_ms } ]));
+    }
+
 let live_game_steps ~log : Fossil_revival.game_steps =
   let facing = ref D.North in
   {
@@ -83,6 +107,7 @@ let live_game_steps ~log : Fossil_revival.game_steps =
     doctor_talks = doctor_talks ~log facing;
     hand_over = (fun ~row -> hand_over ~log ~row);
     back_to_mat = (fun () -> walk ~log facing back_to_mat_legs);
+    hold_doctor = hold_doctor ~log facing;
     log;
   }
 
