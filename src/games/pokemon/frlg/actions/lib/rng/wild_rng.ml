@@ -142,11 +142,11 @@ let lost_reason = function
   | CR.Got_away _ -> Some "we ran from the battle"
   | CR.Caught _ -> None
 
-let out_of_balls = function CR.No_balls _ -> true | _ -> false
-
 let hand_over (pc : policy_catch_steps) reason =
   pc.hand_over reason;
   { end_ = Shiny_needs_takeover reason; capture = None }
+
+let failed reason = { end_ = Capture_ended (Failed reason); capture = None }
 
 let finish_policy_catch game_steps (pc : policy_catch_steps) plan ~attempt
     ~total ~party ~intro summary =
@@ -157,9 +157,7 @@ let finish_policy_catch game_steps (pc : policy_catch_steps) plan ~attempt
         (synthetic_capture plan summary)
   | false, Maybe_shiny _ ->
       hand_over pc "caught, but the dialogs after it did not end"
-  | false, _ ->
-      let failed = Capture.Failed "post-catch dialog did not return" in
-      { end_ = Capture_ended failed; capture = None }
+  | false, _ -> failed "post-catch dialog did not return"
 
 let policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro = function
   | CR.Caught summary ->
@@ -168,22 +166,18 @@ let policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro = function
   | CR.Paused { reason; _ } -> { end_ = Catch_paused reason; capture = None }
   | CR.No_balls _ ->
       { end_ = Capture_ended (Out_of_balls None); capture = None }
-  | CR.Foe_ended _ ->
-      { end_ = Capture_ended (Failed "foe ended battle"); capture = None }
-  | CR.Foe_fainted _ ->
-      { end_ = Capture_ended (Failed "foe fainted"); capture = None }
-  | CR.Got_away _ ->
-      { end_ = Capture_ended (Failed "ran from the battle"); capture = None }
-  | CR.Failed { reason; _ } ->
-      { end_ = Capture_ended (Failed reason); capture = None }
+  | CR.Foe_ended _ -> failed "foe ended battle"
+  | CR.Foe_fainted _ -> failed "foe fainted"
+  | CR.Got_away _ -> failed "ran from the battle"
+  | CR.Failed { reason; _ } -> failed reason
 
 (* A possible shiny the catch could not finish is tried again: the next
    attempt resets and times the same target. With no ball left, the next would
    end the same: it stays on the screen, for a person. *)
 let after_catch game_steps pc plan ~attempt ~total ~party intro outcome =
-  match (intro, lost_reason outcome) with
-  | Maybe_shiny _, Some reason when out_of_balls outcome -> hand_over pc reason
-  | Maybe_shiny _, Some reason ->
+  match (intro, outcome, lost_reason outcome) with
+  | Maybe_shiny _, CR.No_balls _, Some reason -> hand_over pc reason
+  | Maybe_shiny _, _, Some reason ->
       game_steps.log
         ("The shiny was lost (" ^ reason ^ "): the next attempt resets for it.");
       { end_ = Shiny_lost reason; capture = None }

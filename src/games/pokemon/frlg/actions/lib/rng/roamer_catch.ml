@@ -164,7 +164,10 @@ let rec catch steps (plan : Roamer_catch_plan.t) ~party ~fled moves =
   | outcome -> lost_catch outcome
 
 let catching steps (plan : Roamer_catch_plan.t) ~party moves =
-  let* () = Ball_in_bag.require ~held:steps.ball_held plan.capture.ball in
+  let* () =
+    Ball_in_bag.require ~log:steps.log ~held:steps.ball_held
+      (Some plan.capture.ball)
+  in
   let* () = found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot) in
   catch steps plan ~party ~fled:0 moves
 

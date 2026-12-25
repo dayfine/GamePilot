@@ -97,14 +97,6 @@ let load_wild_rng_fallback ?console_id options =
 
 let ( let* ) = Result.bind
 
-(* The hunt's ball is looked for before its first reset: hours of resets for a
-   shiny it could not catch as the plan says are not worth starting. *)
-let check_ball ?ball_held t = function
-  | None -> Ok ()
-  | Some ball ->
-      let live = Ball_in_bag.held ~log:t.config.log in
-      Ball_in_bag.require ~held:(Option.value ball_held ~default:live) ball
-
 let shiny_wild_rng ?ball_held t options args =
   let default_frame_model = t.config.default_frame_model in
   let* fallback =
@@ -129,7 +121,10 @@ let shiny_wild_rng ?ball_held t options args =
            ~fishing:(Wild_rng_plan.is_fishing plan.encounter_method))
       ~location:plan.location plan
   in
-  let* () = check_ball ?ball_held t (Wild_rng_plan.named_ball plan) in
+  let* () =
+    Ball_in_bag.require ~log:t.config.log ?held:ball_held
+      (Wild_rng_plan.named_ball plan)
+  in
   Menu_input.run (run_wild_rng t ?persistence ~max_rare_candies plan)
 
 let wild_rng ?ball_held t (_ : Pokemon_engine.Plan.event) args =
@@ -252,7 +247,10 @@ let static_rng ?ball_held t (_ : Pokemon_engine.Plan.event) args =
       ~press_sequence:(Static_rng.press_sequence plan.trigger)
       plan
   in
-  let* () = check_ball ?ball_held t (Static_rng.named_ball plan) in
+  let* () =
+    Ball_in_bag.require ~log:t.config.log ?held:ball_held
+      (Static_rng.named_ball plan)
+  in
   Menu_input.run (run_static_rng t ?persistence ?roamer plan)
 
 let roamer_catch t (_ : Pokemon_engine.Plan.event) args =

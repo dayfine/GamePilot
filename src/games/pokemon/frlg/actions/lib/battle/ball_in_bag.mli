@@ -8,8 +8,9 @@ val held :
 *)
 
 val require :
-  held:(string -> (bool, Pokemon_engine.Failure.cause) result) ->
-  string ->
+  log:(string -> unit) ->
+  ?held:(string -> (bool, Pokemon_engine.Failure.cause) result) ->
+  string option ->
   (unit, Pokemon_engine.Failure.cause) result
-(** Fails as [no_ball], with no retry, when [held] says the ball is not there.
-*)
+(** Fails as [no_ball], with no retry, when a hunt needs a ball by name and
+    [held] (default {!held}) says it is not there. *)

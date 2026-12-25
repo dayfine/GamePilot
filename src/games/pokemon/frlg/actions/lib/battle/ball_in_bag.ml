@@ -11,11 +11,12 @@ let held ~log ball =
       M.settle_closed ~label:"ball held" ~log;
       held)
 
-let require ~held ball =
-  match held ball with
-  | Ok true -> Ok ()
-  | Ok false ->
-      Error
-        (Failure.cause ~repeats:true "no_ball"
-           (Printf.sprintf "no %s in the Poké Balls pocket" ball))
-  | Error _ as e -> e
+let missing ball =
+  Failure.cause ~repeats:true "no_ball"
+    (Printf.sprintf "no %s in the Poké Balls pocket" ball)
+
+let require ~log ?(held = held ~log) = function
+  | None -> Ok ()
+  | Some ball ->
+      Result.bind (held ball) (fun there ->
+          if there then Ok () else Error (missing ball))

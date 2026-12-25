@@ -91,10 +91,9 @@ val policy_catch_for :
   Capture_plan.t ->
   Wild_rng.policy_catch_steps option
 (** Selects {!Wild_rng.policy_catch_steps} or [None] (legacy throw-only) from
-    [catch_mode] and [visual_shiny_check]; [adapt] as {!make_policy_catch}. The
-    catch of an intro that may be shiny throws the plan's ball, else the next
-    best ({!Battle_ball.named_or_next_best}); with [shiny_ball_row], that row's
-    ({!ball_row_catch}). *)
+    [catch_mode] and [visual_shiny_check]; [adapt] as {!make_policy_catch}. A
+    shiny is thrown [shiny_ball_row]'s ball ({!ball_row_catch}), else the plan's
+    or the next best ({!Battle_ball.named_or_next_best}). *)
 
 val check_summary :
   log:(string -> unit) ->
