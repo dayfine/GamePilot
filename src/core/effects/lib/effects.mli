@@ -122,6 +122,8 @@ type _ Effect.t +=
         (** {!show_run}: publishes the checkpoint chain and trial state. *)
   | Show_counters : Wire.Watch.counter list -> unit Effect.t
         (** {!show_counters}: updates the watch page's live counters card. *)
+  | Show_boxes : Wire.Watch.boxes -> unit Effect.t
+        (** {!show_boxes}: what the program sees, drawn on the watch page. *)
 
 (** {1 Ops} *)
 
@@ -291,6 +293,12 @@ val show_run : Wire.Watch_run.t -> unit
 
 val show_counters : Wire.Watch.counter list -> unit
 (** Live key-value counters shown in the watch page's Counters card. *)
+
+val show_boxes : Wire.Watch.boxes -> unit
+(** What the program sees, as labelled boxes over the watch page's live frame,
+    in place of the last ones. Display only: nothing waits for it, and it goes
+    nowhere when the daemon is older than the note. Perform it after the sticks
+    a look decided, so that they never wait for it. *)
 
 (** {1 Helpers for readers} *)
 

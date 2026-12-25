@@ -5,7 +5,12 @@
   test_race_then
   test_timing_and_lease
   test_capture_stall)
- (modules :standard \ test_race_swap test_camera_place_effects)
+ (modules
+  :standard
+  \
+  test_race_swap
+  test_camera_place_effects
+  test_show_boxes)
  (libraries gamepilot.wire gamepilot.effects gamepilot.session yojson))
 
 (test
@@ -22,6 +27,17 @@
 (test
  (name test_camera_place_effects)
  (modules test_camera_place_effects)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.session))
+
+(test
+ (name test_show_boxes)
+ (modules test_show_boxes)
  (libraries
   ounit2
   matchers

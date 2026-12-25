@@ -13,6 +13,7 @@ let hello ~client t =
   if r.protocol <> protocol_version then
     protocol_error "daemon speaks protocol %d, we speak %d" r.protocol
       protocol_version;
+  t.watch_notes <- r.watch_notes;
   r.backend
 
 (* The daemon keeps uploads for the connection's life: each goes once. *)
@@ -144,6 +145,11 @@ let unsubscribe t ids =
   drop_results t ids;
   removed
 
+(* An older daemon would answer the note with an error and end the run. *)
+let show_boxes t boxes =
+  if List.mem "boxes" t.watch_notes then
+    t.transport.send (Wire.Notification (Wire.Watch_boxes boxes))
+
 (* The session's answer to an effect, [None] for one it does not handle. *)
 let answer : type a. t -> a Effect.t -> (unit -> a) option =
  fun t eff ->
@@ -191,6 +197,7 @@ let answer : type a. t -> a Effect.t -> (unit -> a) option =
       Some
         (fun () ->
           t.transport.send (Wire.Notification (Wire.Watch_counters items)))
+  | Effects.Show_boxes boxes -> Some (fun () -> show_boxes t boxes)
   | _ -> None
 
 (* Errors go back into the program, so its own handlers see them. *)

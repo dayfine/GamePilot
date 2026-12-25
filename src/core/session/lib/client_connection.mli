@@ -58,6 +58,8 @@ type t = {
       (** default TTL used when [Effects.renew_lease] omits [ttl_ms] *)
   mutable lease_take_over : bool;
       (** every [lease.acquire] takes the lease from another holder (v1.28) *)
+  mutable watch_notes : string list;
+      (** the newer watch notes this daemon takes, from its [hello] (v1.35) *)
 }
 (** Mutable client-side state for one daemon connection. *)
 
