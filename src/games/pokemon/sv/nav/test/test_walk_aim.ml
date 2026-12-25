@@ -108,20 +108,43 @@ let longest_turn moves =
   in
   List.fold_left (fun most move -> Float.max most (turned move)) 0. moves
 
-(* Sticks, if any are given, that turn at most half round at a time and end at
+let ends_from from moves =
+  let ended = Sv_nav.Stick_motion.after ~before:(0., 1.) from moves in
+  place ended.x ended.y
+
+(* Sticks, if any are given, that turn at most 225 degrees at a time and end at
    the path's last place. *)
 let sound from path =
   match Aim.aim from path with
   | Aim.Sticks moves ->
-      let ended = Sv_nav.Stick_motion.after ~before:(0., 1.) from moves in
       let last = List.nth path (List.length path - 1) in
-      longest_turn moves <= 180.
-      && Route.distance (place ended.x ended.y) last < 0.1
+      longest_turn moves <= 225.
+      && Route.distance (ends_from from moves) last < 0.1
   | Too_sharp _ | Out_of_reach _ | Nearly_there -> true
 
 let toward ~from:(x, y) ~deg far =
   let way = deg *. Float.pi /. 180. in
   place (x +. (far *. sin way)) (y +. (far *. cos way))
+
+(* A corner far back is run, though it takes over half a circle; one straight
+   back to a near place is not. *)
+let test_a_corner_that_turns_about _ =
+  let start = pose 0. 0. 0. in
+  let corner deg far = [ place 0. 5.; toward ~from:(0., 5.) ~deg far ] in
+  let lands_on goal =
+    matching ~msg:"no sticks"
+      (function
+        | Aim.Sticks moves -> Some (Route.distance (ends_from start moves) goal)
+        | Too_sharp _ | Out_of_reach _ | Nearly_there -> None)
+      (lt (module Float_ord) 0.15)
+  in
+  List.iter
+    (fun (deg, far) ->
+      let path = corner deg far in
+      assert_that (Aim.aim start path) (lands_on (List.nth path 1)))
+    [ (150., 8.); (170., 8.); (180., 8.); (180., 15.); (-170., 8.) ];
+  let near = toward ~from:(0., 5.) ~deg:180. 4. in
+  assert_that (Aim.aim start [ place 0. 5.; near ]) (out_of_reach near.x near.y)
 
 let test_no_walk_in_circles _ =
   let start = pose 0. 0. 0. in
@@ -194,6 +217,7 @@ let () =
            "a place already passed" >:: test_a_place_already_passed;
            "a place too near to turn to" >:: test_a_place_too_near_to_turn_to;
            "a corner too tight to run" >:: test_a_corner_too_tight_to_run;
+           "a corner that turns about" >:: test_a_corner_that_turns_about;
            "no walk in circles" >:: test_no_walk_in_circles;
            "looks hold a drifting walk to its path"
            >:: test_looks_hold_a_drifting_walk_to_its_path;

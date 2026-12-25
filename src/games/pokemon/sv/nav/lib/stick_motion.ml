@@ -1,8 +1,7 @@
 module Args = Sv_rules.Walk_args
 
 (* The camera answers the right stick this much sooner than the player the
-   left. Taken from the video tools (dev/sv/infer_inputs.py), with no
-   measurement on record. *)
+   left. No measurement on record. *)
 let walk_lag_ms = 100.
 let step_ms = 5.
 let ms_per_s = 1000.

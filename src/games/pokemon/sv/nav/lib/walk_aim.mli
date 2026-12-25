@@ -23,13 +23,14 @@ type t =
       (** The path is this many degrees off, right positive: keep the sticks
           left, and look again. *)
   | Out_of_reach of Sv_rules.Goal_route.point
-      (** The walk comes too near to this place to turn to it, and would go
-          round it in a circle, about 1.9 in radius. Keep the sticks left, and
-          look again; if it is a corner of the path, move its places apart. *)
+      (** This place takes a turn of over 225 degrees, or lies inside the circle
+          of the turn (about 1.9 in radius) and is never faced. Keep the sticks
+          left, and look again; a corner of the path needs its next place
+          further on, or less far round. *)
   | Nearly_there  (** no place is left to aim at: keep the sticks left *)
 
 val aim : Goal_walk.pose -> Sv_rules.Goal_route.point list -> t
 (** From the pose the player will have when the sticks start, running straight
     ahead, through all the places of the path still to come, or no sticks at
     all. Only the first turn is held to {!limits}: the later ones are the path's
-    own corners. None is longer than half a circle. *)
+    own corners. None is over 225 degrees. *)

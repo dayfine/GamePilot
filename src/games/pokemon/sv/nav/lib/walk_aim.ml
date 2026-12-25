@@ -25,9 +25,12 @@ let nearest value = Float.to_int (Float.round value)
 (* A turn that can be made settles within five rounds; the rest is margin. *)
 let most_rounds = 20
 
-(* No place needs more than half a circle: a longer turn is a player going round
-   a place that lies inside the circle of the turn. *)
-let most_frames = Float.to_int (half_turn /. step_deg)
+(* The most one turn may take, degrees. A turn carries the player sideways, so a
+   place straight behind takes more than half a circle: 206 from 8 seconds of
+   running away, 225 from 4.5. Nearer, the way there is mostly a loop. A place
+   inside the circle of the turn passes any limit. *)
+let most_turned = 225.
+let most_frames = Float.to_int (most_turned /. step_deg)
 
 let hold ~frames push : Args.stick_move list =
   if frames = 0 then []
