@@ -132,3 +132,42 @@ let best ?(params = default_params) t =
     (totals params t)
     (origin, Float.neg_infinity)
   |> fst
+
+(* Whole numbers, so equal agreement compares equal: [advance_radius + 1] at a
+   candidate, 1 at the radius, 0 beyond. *)
+let nearness params advances set =
+  List.fold_left
+    (fun near a -> max near (params.advance_radius + 1 - abs (a - advances)))
+    0 set
+
+let min_agreeing_misses = 3
+
+(* [a] before [b]: more agreement, then nearer the origin. *)
+let by_agreement (a, na) (b, nb) =
+  match compare nb na with 0 -> compare (abs a, a) (abs b, b) | c -> c
+
+let agreed_advances ?(params = default_params) t =
+  let advances_of m =
+    List.sort_uniq compare (List.map (fun c -> c.advances) m)
+  in
+  let sets = List.sort_uniq compare (List.map advances_of t) in
+  let agreement a =
+    List.fold_left (fun sum set -> sum + nearness params a set) 0 sets
+  in
+  let agreeing a =
+    List.length (List.filter (fun set -> nearness params a set > 0) sets)
+  in
+  let one_miss = params.advance_radius + 1 in
+  match
+    List.sort_uniq compare (List.concat sets)
+    |> List.map (fun a -> (a, agreement a))
+    |> List.sort by_agreement
+  with
+  | [] -> None
+  | (best, most) :: rest ->
+      let is_rival (a, n) =
+        abs (a - best) > params.advance_radius && n > most - one_miss
+      in
+      if agreeing best >= min_agreeing_misses && not (List.exists is_rival rest)
+      then Some best
+      else None

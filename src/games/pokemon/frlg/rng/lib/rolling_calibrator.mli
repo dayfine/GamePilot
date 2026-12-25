@@ -28,7 +28,8 @@ type estimate = {
       (** The origin's boot offset moved by the grid's best frames. *)
   ingame_offset : int;
       (** The origin's in-game offset (CSF included) moved by the grid's best
-          advances; the used one after one Pokémon at several advances. *)
+          advances; after one Pokémon at several advances, the one the misses
+          agree on, or the used one. *)
   csf_offset : float;  (** The next CSF offset in frames, from {!next_csf}. *)
   sample_count : int;  (** Misses in the window ([1..max_history]). *)
 }
@@ -98,7 +99,7 @@ type recorded =
       (** One offset won: [attempts] misses (the uncertain ones and this one)
           commit their state nearest it, and [estimate] is the scores' best. Or
           one Pokémon at several advances: this miss joins with all its states,
-          and only [estimate]'s boot offset is the scores' best. *)
+          and the in-game offset moves only if the misses agree on one. *)
 
 val record :
   ?one_pokemon:bool ->
@@ -108,10 +109,10 @@ val record :
   used_csf_offset:float ->
   hits:(int * int) list ->
   recorded
-(** One miss's hits, each [(seed_delta_frames, advance_delta)] (the first miss
-    sets the origin), decided by the fork's rule above. With [one_pokemon]
-    ({!Rng_miss_refine.one_pokemon}; default [false]), several advances update
-    the boot offset alone. *)
+(** One miss's hits, each [(seed_delta_frames, advance_delta)]; the first miss
+    sets the origin. The fork's rule above decides, or with [one_pokemon]
+    ({!Rng_miss_refine.one_pokemon}; default [false]) and several advances,
+    {!Rng_offset_scores.agreed_advances} the in-game offset. *)
 
 val next_csf : used_csf_offset:float -> advance_delta:int -> float
 (** The fork's CSF bump: a miss by one advance moves [used_csf_offset] half a
