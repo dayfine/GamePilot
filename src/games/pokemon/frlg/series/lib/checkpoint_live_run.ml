@@ -12,14 +12,15 @@ include Live_checkpoint
 let no_tile : Switch.Home_screen.tile_color =
   { min = (0, 0, 0); max = (0, 0, 0) }
 
-let options setup ?picture cp log : Frlg_checkpoints.Checkpoint_run.options =
-  let rng_reset_mode =
-    match (setup.backend, picture) with
-    | Switch _, Some picture ->
-        let tile = Option.value ~default:no_tile setup.home_tile in
-        Frlg_actions.Rng_reset.Switch { picture; tile }
-    | Mgba _, _ | Switch _, None -> Frlg_actions.Rng_reset.Mgba
-  in
+let reset_mode setup picture =
+  match setup.backend with
+  | Daemon_process.Switch _ ->
+      let tile = Option.value ~default:no_tile setup.home_tile in
+      Frlg_actions.Rng_reset.Switch { picture; tile }
+  | Mgba _ -> Frlg_actions.Rng_reset.Mgba
+
+let options setup (guarded : Guarded_run.t) cp :
+    Frlg_checkpoints.Checkpoint_run.options =
   {
     (Plan_command.options { setup.common with log_file = None }) with
     (* Each checkpoint of the series reads its party: --party is only the
@@ -28,14 +29,14 @@ let options setup ?picture cp log : Frlg_checkpoints.Checkpoint_run.options =
     program_options = cp.options;
     default_frame_model =
       (match setup.backend with Switch _ -> "switch" | Mgba _ -> "mgba");
-    rng_reset_mode;
+    rng_reset_mode = guarded.reset_mode;
     console_id = setup.console_id;
     open_stage = Living_dex_need.of_console setup.console_id;
     state =
       (match setup.backend with
       | Mgba _ -> Some cp.start_state
       | Switch _ -> None);
-    log;
+    log = guarded.log;
   }
 
 (* After a passing round of a repeating checkpoint: whether its goal holds. *)
@@ -52,7 +53,8 @@ let keep_event_state setup cp log =
       Some (Event_state_files.keep ~states:setup.states ~checkpoint:cp.id ~log)
   | Switch _ -> None
 
-let run_checkpoint setup ?picture ?assume_start ~unsaved_shiny cp watch log () =
+let run_checkpoint setup (guarded : Guarded_run.t) ?assume_start cp watch () =
+  let log = guarded.log in
   match
     Frlg_checkpoints.Checkpoint_run.run ?at:cp.at ?assume_start
       ?end_at:cp.end_at
@@ -63,8 +65,8 @@ let run_checkpoint setup ?picture ?assume_start ~unsaved_shiny cp watch log () =
       ?from_event:cp.partial
       ?keep_event_state:(keep_event_state setup cp log)
       ~kept_party:(Party_upkeep.at_start setup cp)
-      ~unsaved_shiny
-      (options setup ?picture cp log)
+      ~unsaved_shiny:guarded.held
+      (options setup guarded cp)
       setup.world cp.plan
     |> Result.map (fun at -> (goal_after cp log, at))
   with
@@ -72,31 +74,17 @@ let run_checkpoint setup ?picture ?assume_start ~unsaved_shiny cp watch log () =
   | Error failure ->
       (of_failure failure, Console_runs.outcome_of_failure failure.reason)
 
-let on_stop watch log reason =
-  log ("[Run] " ^ reason);
-  let at = Option.value (Watch_report.current watch) ~default:"start" in
-  (Failed { at; reason; repeats = true }, Console_runs.Stopped)
-
-(* A run cut off by an error, such as a lost daemon: with a shiny not saved yet
-   it is left as it is, since the next start's reload would lose it. *)
-let on_raised unsaved_shiny e =
-  let reason = Printexc.to_string e in
-  match Frlg_actions.Unsaved_shiny.reason unsaved_shiny reason with
-  | None ->
-      ( Failed { at = "raised"; reason; repeats = false },
-        Console_runs.Failed_event )
-  | Some reason ->
-      ( Failed { at = "raised"; reason; repeats = true },
-        Console_runs.Needs_takeover )
-
 (* The checkpoint, shown on the watch page as it runs; a Stop there ends it
    at the event it was in. With how it ended, for the console's steps. *)
-let checkpoint_outcome setup ?picture ?assume_start cp log =
+let checkpoint_outcome setup guarded ?assume_start cp =
   let watch = Frlg_checkpoints.Plan_watch.create cp.plan.checkpoint in
-  let unsaved_shiny = Frlg_actions.Unsaved_shiny.create () in
-  Daemon_run.guard_session ~on_stop:(on_stop watch log)
-    ~on_raised:(on_raised unsaved_shiny)
-    (run_checkpoint setup ?picture ?assume_start ~unsaved_shiny cp watch log)
+  let on_stop reason =
+    let at = Option.value (Watch_report.current watch) ~default:"start" in
+    (Guarded_run.stopped guarded ~at reason, Console_runs.Stopped)
+  in
+  Daemon_run.guard_session ~on_stop
+    ~on_raised:(Guarded_run.raised guarded)
+    (run_checkpoint setup guarded ?assume_start cp watch)
 
 let frame_path setup id =
   Frlg_checkpoints.Start_check.frame_file ~states:setup.states id
@@ -135,7 +123,9 @@ let keep_last_end setup log at =
       write_last_end setup log at
   | _ -> ()
 
-let console_run setup ~picture cp ~already_at_start log =
+let console_run setup (guarded : Guarded_run.t) ~picture cp ~already_at_start ()
+    =
+  let log = guarded.log in
   let roster =
     Frlg_actions.Party_roster.(to_list (of_string setup.common.party))
   in
@@ -160,36 +150,27 @@ let console_run setup ~picture cp ~already_at_start log =
   | Ok proven ->
       let at = Console_start.position ~carried:cp.at ~proven ~last_end in
       log_position log at;
-      checkpoint_outcome setup ~picture ~assume_start:proven { cp with at } log
-
-(* On the Switch, once the failure frame is saved: the steps after the run. *)
-let console_after setup cp log (outcome, kind) =
-  let steps =
-    Console_runs.after_run ~save_after_pass:setup.save_after_pass kind
-  in
-  let next_frame = Option.map (frame_path setup) cp.next_from_end in
-  match Console_session.after ~log ~next_frame steps with
-  | Ok () -> outcome
-  | Error reason -> Failed { at = "save"; reason; repeats = true }
+      checkpoint_outcome setup guarded ~assume_start:proven { cp with at }
 
 (* On mGBA: the in-game save after a whole pass (--save-after-pass, the
    default), before its end state is kept, so the next start holds it. *)
-let emulator_after setup cp log (outcome, kind) =
+let emulator_after setup guarded cp (outcome, kind) =
   let steps =
     Console_runs.after_emulator_run ~save_after_pass:setup.save_after_pass
       ~partial:(Option.is_some cp.partial)
       kind
   in
-  match Console_session.after ~log ~next_frame:None steps with
-  | Ok () -> outcome
-  | Error reason -> Failed { at = "save"; reason; repeats = true }
+  Guarded_run.steps_after guarded ~next_frame:None steps outcome
 
 (* In the session: the chain before and after this run, the checkpoint, then
    the outcome's saves. Each run has its own daemon, so each sends the chain
    for a page that is watching it. *)
-let emulator_run setup cp log record =
+let emulator_run setup (guarded : Guarded_run.t) cp record =
+  let log = guarded.log in
   let path = Run_record.path record in
-  let outcome = emulator_after setup cp log (checkpoint_outcome setup cp log) in
+  let outcome =
+    emulator_after setup guarded cp (checkpoint_outcome setup guarded cp)
+  in
   (match outcome with
   | Failed _ -> Daemon_run.save_failure ~log record ~save_states:true
   | Passed _
@@ -201,41 +182,33 @@ let emulator_run setup cp log record =
   | Passed _ -> ());
   outcome
 
-let stop_if_licence_in_use ~picture ~log ~save_failure body =
-  let on_stop reason =
-    log ("[Run] " ^ reason);
-    save_failure ();
-    Failed { at = "console steps"; reason; repeats = true }
-  in
-  Daemon_run.guard_session ~on_stop
-    ~on_raised:(fun e ->
-      fst (on_raised (Frlg_actions.Unsaved_shiny.create ()) e))
-    (fun () -> Switch.Licence_in_use.stop_when_shown ~picture body)
-
-let switch_run setup ~picture cp ~already_at_start log record =
+let switch_run setup (guarded : Guarded_run.t) ~picture cp ~already_at_start
+    record =
   let save_failure () =
-    Daemon_run.save_failure ~log record ~save_states:false
+    Daemon_run.save_failure ~log:guarded.log record ~save_states:false
   in
-  stop_if_licence_in_use ~picture ~log ~save_failure (fun () ->
-      let ((outcome, _) as ended) =
-        console_run setup ~picture cp ~already_at_start log
-      in
-      (match outcome with Failed _ -> save_failure () | Passed _ -> ());
-      console_after setup cp log ended)
+  Guarded_run.on_switch guarded ~picture ~save_failure
+    ~next_frame:(Option.map (frame_path setup) cp.next_from_end)
+    ~save_after_pass:setup.save_after_pass
+    (console_run setup guarded ~picture cp ~already_at_start)
 
-let in_session setup cp ~already_at_start ~progress ~log record
+let run_on_backend setup guarded ~picture cp ~already_at_start record =
+  match setup.backend with
+  | Daemon_process.Mgba _ -> emulator_run setup guarded cp record
+  | Switch _ -> switch_run setup guarded ~picture cp ~already_at_start record
+
+let in_session setup held cp ~already_at_start ~progress ~log record
     (backend : Wire.backend) =
-  let log = Watch_report.log log in
-  Effects.show_run (progress None);
-  let outcome =
-    match setup.backend with
-    | Mgba _ -> emulator_run setup cp log record
-    | Switch _ ->
-        switch_run setup ~picture:backend.viewport cp ~already_at_start log
-          record
-  in
-  Effects.show_run (progress (Some (trial outcome)));
-  outcome
+  let picture = backend.viewport in
+  let log = Watch_report.log log and reset_mode = reset_mode setup picture in
+  let guarded : Guarded_run.t = { log; held; reset_mode } in
+  Guarded_run.when_lost guarded (fun () ->
+      Effects.show_run (progress None);
+      let outcome =
+        run_on_backend setup guarded ~picture cp ~already_at_start record
+      in
+      Effects.show_run (progress (Some (trial outcome)));
+      outcome)
 
 let capped_note setup cp =
   Run_line.capped_note ~grind_cap:setup.common.grind_cap cp.plan
@@ -274,10 +247,12 @@ let ending_of setup cp name outcome =
 let run setup cp n ~attempt ~already_at_start ~progress =
   let attempts = cp.plan.retries + 1 in
   let name = run_label cp n ~attempt in
+  let held = Frlg_actions.Unsaved_shiny.create () in
   let banner = Printf.sprintf "[Run] %s from %s" name cp.start_state in
   Series_daemons.start_and_run setup.daemons
     ?attempt:(if attempts > 1 then Some (attempt, attempts) else None)
     ?events:(events cp) ~runs_dir:setup.runs_dir ~checkpoint:cp.id
-    ~mode:(mode_name setup cp) ~n ~failed ~ending:(ending_of setup cp name)
+    ~mode:(mode_name setup cp) ~n
+    ~failed:(Guarded_run.session_failed held) ~ending:(ending_of setup cp name)
     ~banner
-    (in_session setup cp ~already_at_start ~progress)
+    (in_session setup held cp ~already_at_start ~progress)

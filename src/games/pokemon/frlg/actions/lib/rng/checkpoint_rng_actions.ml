@@ -263,7 +263,7 @@ let roamer_catch t (_ : Pokemon_engine.Plan.event) args =
   Menu_input.run (fun () ->
       Menu_input.raise_error
         (Roamer_catch.run steps plan ~party:(Party_roster.size !(t.party)));
-      joined_shiny t species)
+      if plan.mode = Catch then joined_shiny t species)
 
 let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
   let log = t.config.log in

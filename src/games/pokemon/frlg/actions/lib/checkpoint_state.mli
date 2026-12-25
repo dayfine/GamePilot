@@ -56,10 +56,10 @@ val create :
   config ->
   start:Pokemon_engine.Pose.observed option ->
   t
-(** [events]: the checkpoint's, for {!battle_ahead}. [start]: where the player
-    stands at its start, if known. [kept_party]: the first members there, with
-    their moves ({!t.kept_party}). [unsaved_shiny]: where the hunts note a
-    shiny; a new one by default. *)
+(** [events] (for {!battle_ahead}) and [kept_party] (the first members at the
+    start, with their moves) are [[]] by default. [start]: where the player
+    stands at the checkpoint's start, if known. [unsaved_shiny]: where the hunts
+    note a shiny; a new one by default. *)
 
 val party : t -> Party_roster.t
 (** The party as reckoned now. *)

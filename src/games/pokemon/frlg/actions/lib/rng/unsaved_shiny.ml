@@ -17,9 +17,7 @@ let caught (end_ : Wild_rng.end_) (capture : Capture.result option) =
 
 let hold_caught t end_ capture = Option.iter (hold t) (caught end_ capture)
 
-let reason t failure =
+let reason t =
   Option.map
-    (fun name ->
-      Printf.sprintf "%s is a shiny not saved yet, and the run failed (%s)" name
-        failure)
+    (fun name -> name ^ " is a shiny not saved yet, and the run failed")
     !t

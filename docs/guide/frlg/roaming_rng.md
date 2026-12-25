@@ -166,9 +166,16 @@ next attempt times another target, so it does not catch the same roamer again.
 - **No catcher:** the pre-flight finds no Haunter of level 100 knowing Mean Look, Hypnosis and
   Night Shade in the party; nothing runs.
 - **Shiny caught:** the Luxury Ball catches it and its Summary shows the star; the run saves.
-- **A shiny caught but not saved yet:** when its dialogs do not end, or the overworld or the
-  summary does not come up, the game is suspended on HOME (`needs_takeover`), not reset, with no
-  retry. Resume it, look at the shiny and save.
+- **A catch whose summary was not reached:** when the shiny's dialogs do not end, or the overworld or
+  the summary does not come up, the game is suspended on HOME (`needs_takeover`), not reset, with no
+  retry.
+- **A shiny caught but not saved yet** is never reloaded away, on mGBA too. When anything fails
+  after it, the save itself included, the run ends as `needs_takeover` with no retry. The log names
+  the shiny, and on the Switch the game is suspended on HOME. A lost daemon or capture cannot
+  confirm that: look at the console.
+- **What you do then:** resume the game from HOME, look at the shiny's summary and save in the game.
+  Only then start another run, since every run begins by reloading the save.
+  A Stop, or a pass with `--no-save-after-pass`, leaves the shiny unsaved too, and the log says so.
 - **Catch lost:** Roar, a faint or no balls left; the save is reloaded for another try.
 - **No shiny in the save:** the catch's intro reads not shiny; it stops without retrying.
 - **Not fled:** the battle still shows after the RUNs; the checkpoint fails before saving.

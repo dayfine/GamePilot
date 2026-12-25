@@ -35,6 +35,11 @@ val guard_session :
     {!Effects.Stop_requested} through [on_stop], and maps any other exception
     through [on_raised]. *)
 
+val when_lost : (string -> unit) -> (unit -> 'o) -> 'o
+(** [when_lost report body]: a lost connection or a stalled capture in [body] is
+    told to [report], still inside the session, then goes on to {!in_session}.
+*)
+
 val finish :
   runs_dir:string ->
   Run_record.run ->

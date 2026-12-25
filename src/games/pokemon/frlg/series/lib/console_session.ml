@@ -119,19 +119,21 @@ let return_to_save ~log =
   | Ok () -> log "[Console] back at the last save"
   | Error c -> log ("[Console] could not return to the last save: " ^ cause c)
 
-let step ~log ~next_frame = function
+let save_in_game ?unsaved_shiny ~log () =
+  match Frlg_actions.Game_save.save_game ~log () with
+  | Error c -> Error ("the in-game save failed: " ^ cause c)
+  | Ok () -> Ok (Option.iter Frlg_actions.Unsaved_shiny.saved unsaved_shiny)
+
+let step ?unsaved_shiny ~log ~next_frame = function
   | Console_runs.Return_to_save -> Ok (return_to_save ~log)
   | Keep_start_frame -> Ok (Option.iter (C.keep_frame ~log) next_frame)
-  | Save_in_game ->
-      Result.map_error
-        (fun c -> "the in-game save failed: " ^ cause c)
-        (Frlg_actions.Game_save.save_game ~log ())
+  | Save_in_game -> save_in_game ?unsaved_shiny ~log ()
 
 (* Runs the steps; [Error] when the save failed (no step after it runs). *)
-let after ~log ~next_frame steps =
+let after ?unsaved_shiny ~log ~next_frame steps =
   List.fold_left
     (fun done_ s ->
       Result.bind done_ (fun () ->
           log ("[Console] " ^ Console_runs.step_name s);
-          step ~log ~next_frame s))
+          step ?unsaved_shiny ~log ~next_frame s))
     (Ok ()) steps

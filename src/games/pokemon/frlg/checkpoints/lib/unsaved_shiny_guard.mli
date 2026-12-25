@@ -7,7 +7,7 @@ val guard :
   Frlg_actions.Unsaved_shiny.t ->
   ('a, Pokemon_engine.Failure.t) result ->
   ('a, Pokemon_engine.Failure.t) result
-(** The outcome; a failure with a shiny held is handed over
+(** The outcome; a failure with a shiny held is logged, handed over
     ({!Frlg_actions.Rng_reset.hand_over}) and becomes a
     {!Pokemon_engine.needs_takeover_code} at the same event. In the effect
     context. *)

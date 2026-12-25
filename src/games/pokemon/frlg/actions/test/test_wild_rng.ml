@@ -336,10 +336,9 @@ let decide_policy ?(found = true) ?unlisted ?intro_verdict ~catch_outcome
 
 (* Two attempts, each a miss whose calibration catch reads [reading]. A miss may
    be caught with a Master Ball, which only the reset gives back: for a plain
-   catch nothing comes
-   between that catch and the next attempt's reset (find_encounter), and the
-   last attempt fails, so the run never saves (test_console_runs: a failed event
-   returns to the last save). *)
+   catch nothing comes between that catch and the next attempt's reset
+   (find_encounter), and the last attempt fails, so the run never saves
+   (test_console_runs: a failed event returns to the last save). *)
 let missed_twice ?(keep_plain = false) reading () =
   let steps = ref [] in
   let add s = steps := s :: !steps in

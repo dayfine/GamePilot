@@ -15,9 +15,10 @@ type outcome =
       *)
   | Stopped  (** Stop was pressed on the watch page. *)
   | Needs_takeover
-      (** A handler failed with {!Pokemon_engine.needs_takeover_code}: a shiny
-          in battle the program could not catch, the game suspended on HOME.
-          Nothing after it resets, reloads or saves. *)
+      (** A failure with {!Pokemon_engine.needs_takeover_code}: a shiny in
+          battle the program could not catch, or one caught that no save covers
+          yet, the game suspended on HOME. Nothing after it resets, reloads or
+          saves. *)
 
 type step =
   | Return_to_save  (** Soft reset to the last save. *)

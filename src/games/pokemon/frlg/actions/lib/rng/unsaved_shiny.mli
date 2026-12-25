@@ -19,5 +19,7 @@ val saved : t -> unit
 val held : t -> string option
 (** The shiny held, by name. *)
 
-val reason : t -> string -> string option
-(** Why a run that failed so is left for a person: [None] with nothing held. *)
+val reason : t -> string option
+(** Why a run that failed is left for a person: [None] with nothing held. It
+    does not say how the run failed: a queue looks for its [miss_reasons] in a
+    run's ending, and would try again. *)

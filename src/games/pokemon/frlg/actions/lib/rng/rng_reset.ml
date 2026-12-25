@@ -13,6 +13,9 @@ let resume_hold_ms = 80
 let switch_resume_press =
   Wire.press ~hold_ms:resume_hold_ms ~cooldown_ms:0 [ A ]
 
+let home_press =
+  Wire.press ~hold_ms:home_hold_ms ~cooldown_ms:home_cooldown_ms [ Home ]
+
 let or_fail ~stage = function
   | Ok () -> ()
   | Error msg ->
@@ -27,12 +30,7 @@ let reset_switch_to_home ~log ~picture ~tile =
   or_fail ~stage:"launch"
     (Switch.Game_entry.start_game ~log ~picture ~game_slot:0 ~user_slot:0 tile);
   log "RNG reset (Switch): pausing cold boot on HOME.";
-  ignore
-    (Effects.submit
-       [
-         Wire.press ~hold_ms:home_hold_ms ~cooldown_ms:home_cooldown_ms [ Home ];
-       ]
-      : Wire.batch_done);
+  ignore (Effects.submit [ home_press ] : Wire.batch_done);
   or_fail ~stage:"return_home" (Switch.Console_park.park ~log ~picture tile)
 
 let park_for_takeover ~log ~picture tile =
@@ -40,7 +38,7 @@ let park_for_takeover ~log ~picture tile =
   | Ok () ->
       log
         "!!! The game is suspended on HOME: resume it (A on its tile) to take \
-         over the battle."
+         over."
   | Error e -> log ("!!! Could not park on HOME (" ^ e ^ "): take over now.")
 
 let hand_over ~log mode reason =
@@ -51,6 +49,16 @@ let hand_over ~log mode reason =
   match mode with
   | Mgba -> log "!!! mGBA: the battle is left as it is."
   | Switch { picture; tile } -> park_for_takeover ~log ~picture tile
+
+let hand_over_lost ~log mode reason =
+  log ("!!! SHINY NEEDS A PERSON: " ^ reason ^ ". Nothing is reset.");
+  match mode with
+  | Mgba -> ()
+  | Switch _ ->
+      log
+        "!!! The daemon or its capture is gone: HOME is pressed in case it \
+         still answers, and nothing can check it. Look at the console.";
+      ignore (Effects.submit [ home_press ] : Wire.batch_done)
 
 let reset_and_submit ~log mode presses =
   match mode with

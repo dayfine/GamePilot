@@ -255,6 +255,14 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 | 05-parents-out | at the start, FourIsland |
 <!-- /generated -->
 
+- **A shiny hatched but not saved yet** is never reloaded away, on mGBA too. When anything fails
+  after it, the save itself included, the run ends as `needs_takeover` with no retry. The log names
+  the shiny, and on the Switch the game is suspended on HOME. A lost daemon or capture cannot
+  confirm that: look at the console.
+- **What you do then:** resume the game from HOME, look at the shiny's summary and save in the game.
+  Only then start another run, since every run begins by reloading the save.
+  A Stop, or a pass with `--no-save-after-pass`, leaves the shiny unsaved too, and the log says so.
+
 ## Known limits
 
 - After the save that keeps the egg by the Day Care man, nothing has checked which held frame it

@@ -15,17 +15,6 @@ val keep_last_end :
     end as the console's last end ({!Last_end}), where the next [gamepilot run]
     starts. *)
 
-val stop_if_licence_in_use :
-  picture:Wire.box ->
-  log:(string -> unit) ->
-  save_failure:(unit -> unit) ->
-  (unit -> outcome) ->
-  outcome
-(** A Switch run and the console steps around it, stopped once the game was
-    opened on another system ({!Switch.Licence_in_use}): a repeating failure,
-    the run's own or, in the steps around it, one made here after
-    [save_failure]. No reset, retry or relaunch follows. *)
-
 val capped_note : setup -> checkpoint -> string
 (** With --grind-battles: the run line's note of the grind cap and the
     postconditions it skipped; [""] otherwise. *)

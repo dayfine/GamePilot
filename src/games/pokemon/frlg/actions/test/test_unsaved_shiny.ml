@@ -21,7 +21,7 @@ let saved_clears _ =
   let t = Unsaved_shiny.create () in
   Unsaved_shiny.hold t "slowpoke";
   Unsaved_shiny.saved t;
-  assert_equal None (Unsaved_shiny.reason t "no_luck: nothing")
+  assert_equal None (Unsaved_shiny.reason t)
 
 let slowpoke = capture ~species:"slowpoke" ()
 

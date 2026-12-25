@@ -36,9 +36,10 @@ val before :
     kept only with [keep_frames] (the player known at the start). *)
 
 val after :
+  ?unsaved_shiny:Frlg_actions.Unsaved_shiny.t ->
   log:(string -> unit) ->
   next_frame:string option ->
   Checkpoints_series.Console_runs.step list ->
   (unit, string) result
 (** Runs the steps; [Error] when the in-game save failed (no step after it
-    runs). *)
+    runs). The save clears [unsaved_shiny]. *)

@@ -36,6 +36,13 @@ let guard_session ~on_stop ~on_raised body =
   | exception Effects.Stop_requested reason -> on_stop reason
   | exception e -> on_raised e
 
+let when_lost report body =
+  match body () with
+  | outcome -> outcome
+  | exception (Effects.Disconnected why as e) ->
+      report why;
+      raise e
+
 let finish ~runs_dir (run : Run_record.run) ~summary ending =
   print_endline ("[Run] " ^ run.record.dir ^ ": " ^ summary);
   Run_record.finish ~runs_dir run ~summary ending

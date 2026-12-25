@@ -69,8 +69,8 @@ type game_steps = {
       (** The summary of the party member in this slot. *)
   keep_plain : bool;
       (** A catch without the star ends the action too ([Plain_kept] or
-          [Star_in_doubt]) when its summary names the target's species, and so
-          does a missed intro's catch of any species with the star. *)
+          [Star_in_doubt]) when its summary names the target's species. A missed
+          intro's catch with the star ends it with or without this. *)
   log : string -> unit;  (** Writes a line to the run log. *)
   show_counters : Wire.Watch.counter list -> unit;
       (** Publishes live [watch.counters] updates to the watch page. *)

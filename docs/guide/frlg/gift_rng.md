@@ -195,6 +195,13 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
 <!-- /generated -->
 
 - **Shiny claimed:** Succeeds once the Summary shows the star; the runner saves.
+- **A shiny claimed but not saved yet** is never reloaded away, on mGBA too. When anything fails
+  after it, the save itself included, the run ends as `needs_takeover` with no retry. The log names
+  the shiny, and on the Switch the game is suspended on HOME. A lost daemon or capture cannot
+  confirm that: look at the console.
+- **What you do then:** resume the game from HOME, look at the shiny's summary and save in the game.
+  Only then start another run, since every run begins by reloading the save.
+  A Stop, or a pass with `--no-save-after-pass`, leaves the shiny unsaved too, and the log says so.
 - **Not shiny after every attempt:** Fails before saving (`gift_rng_not_shiny`, or
   `gift_rng_claim_failed` when the dialog did not settle back); the save still faces the gift.
 - **No room:** a full party fails at once (`gift_rng_party_full`).

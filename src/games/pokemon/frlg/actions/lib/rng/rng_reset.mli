@@ -31,6 +31,11 @@ val hand_over : log:(string -> unit) -> mode -> string -> unit
     ({!Effects.keep_run_frame}), and on the Switch parks the suspended game on
     HOME ({!Switch.Console_park.park}); on mGBA presses nothing. *)
 
+val hand_over_lost : log:(string -> unit) -> mode -> string -> unit
+(** {!hand_over} once the daemon or its capture is lost: no frame and no reading
+    of the screen, only HOME pressed on the Switch, which a stalled capture
+    still lets through. Raises {!Effects.Disconnected} when it does not. *)
+
 val reset_and_submit : log:(string -> unit) -> mode -> Wire.command list -> unit
 (** Resets the game according to [mode] and submits the timed blind [presses].
     Raises {!Menu_input.Action_failed} (code ["rng_reset_failed"]) if the Switch

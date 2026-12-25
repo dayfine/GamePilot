@@ -97,9 +97,16 @@ sh run/run_checkpoints_on_mgba.sh frlg.wild_rng --from 01-route10-grass --to 02-
     in the plan, as in all of Dex Collection's Safari plans, such a shiny is reset away instead.
 - **Without `visual_shiny_check`** (the default on mGBA, so also this page's Ekans hunt) the intro is
   not read: the plan's limits apply, and a failed catch is tried again from the save.
-- **A shiny caught but not saved yet**, with `visual_shiny_check` on: when its dialogs do not end,
-  or the overworld or the summary does not come up, the game is suspended on HOME the same way
-  (`needs_takeover`), not reset. Resume it, look at the shiny and save.
+- **A catch whose summary was not reached**, with `visual_shiny_check` on: when a shiny's dialogs do
+  not end, or the overworld or the summary does not come up, the game is suspended on HOME the same
+  way.
+- **A shiny caught but not saved yet** is never reloaded away, on mGBA too. When anything fails
+  after it, the save itself included, the run ends as `needs_takeover` with no retry. The log names
+  the shiny, and on the Switch the game is suspended on HOME. A lost daemon or capture cannot
+  confirm that: look at the console.
+- **What you do then:** resume the game from HOME, look at the shiny's summary and save in the game.
+  Only then start another run, since every run begins by reloading the save.
+  A Stop, or a pass with `--no-save-after-pass`, leaves the shiny unsaved too, and the log says so.
 - **A shiny gone with its battle**, with `visual_shiny_check` on: it fled, fainted, or the whole
   party did. The next attempt resets and times the same target; after the last one the run fails
   (`wild_rng_shiny_lost`).
@@ -161,7 +168,8 @@ breed from, and the log says it is plain. If the battle intro had read as shiny,
 look at its summary instead.
 
 A plain catch of another species, or one whose name does not read, is still reset. A caught shiny
-of any species is kept. A Safari hunt with `visual_shiny_check` on still does not catch every shiny
+of any species is kept with or without this option, also one caught to learn the timing whose
+summary shows the star. A Safari hunt with `visual_shiny_check` on still does not catch every shiny
 it meets: one that is neither its target nor a Safari species the save still needs is left on the
 screen for a person, or reset with `"skip_other_shinies"`, as without the option.
 

@@ -10,7 +10,14 @@ open Matchers
 open Frlg_series
 open Frlg_overworld_fixtures
 module S = Scripted_screen
-module Run = Checkpoint_live_run
+module Run = Live_checkpoint
+
+let guarded : Guarded_run.t =
+  {
+    log = ignore;
+    held = Frlg_actions.Unsaved_shiny.create ();
+    reset_mode = Mgba;
+  }
 
 let picture : Wire.box =
   { x = 0.09375; y = 0.00462963; w = 0.8125; h = 0.962963 }
@@ -38,7 +45,7 @@ let run ~error_at_ms body =
   let saved = ref 0 in
   let outcome =
     S.run screen (fun () ->
-        Run.stop_if_licence_in_use ~picture ~log:ignore
+        Guarded_run.stop_if_licence_in_use guarded ~picture
           ~save_failure:(fun () -> incr saved)
           (fun () ->
             body ();

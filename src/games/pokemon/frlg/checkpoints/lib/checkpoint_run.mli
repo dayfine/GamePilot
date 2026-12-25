@@ -87,9 +87,9 @@ val run :
   Pokemon_engine.Plan.t ->
   (Pokemon_engine.Pose.observed option, Pokemon_engine.Failure.t) result
 (** Runs the checkpoint (or [from_event]'s events), checks its postconditions,
-    returns the reckoned end. [at]: the start pose, else the declared one, or a
-    failure with [~assume_start:false]; [end_at]: the end pose; [on_saved]:
-    {!Caller_hooks}; [kept_party]: {!Frlg_actions.Checkpoint_game}. *)
+    returns the reckoned end. [at]: the start pose, else the declared one, or
+    unknown (a failure) with [~assume_start:false]; [end_at]: the end pose;
+    [on_saved], [unsaved_shiny]: {!Caller_hooks}; [kept_party]: its [create]. *)
 
 val goal_holds :
   log:(string -> unit) -> id:string -> Pokemon_engine.Postconditions.t -> bool
