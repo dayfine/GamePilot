@@ -331,7 +331,9 @@ type fake = { mutable steps : string list }
    whether each battle that ended showed the flight. *)
 let fake ?(lead_moves = known) ?lead_level ?(held = true)
     ?(found = Roamer_catch.Shiny_intro) ?(outcome = CR.Caught CR.empty_summary)
-    ?(outcomes = []) ?(fled = false) ?fled_asleep ?(status_out = false) () =
+    ?(outcomes = []) ?(fled = false) ?fled_asleep ?(status_out = false)
+    ?finish_error ?summary_error () =
+  let fail_with code = Menu_input.fail code "it did not come up" in
   let f = { steps = [] } in
   let left = ref outcomes in
   let next_outcome () =
@@ -373,6 +375,7 @@ let fake ?(lead_moves = known) ?lead_level ?(held = true)
       finish_catch =
         (fun () ->
           did "finish";
+          Option.iter fail_with finish_error;
           true);
       finish_run =
         (fun () ->
@@ -381,6 +384,7 @@ let fake ?(lead_moves = known) ?lead_level ?(held = true)
       shiny_at =
         (fun slot ->
           did (Printf.sprintf "star %d" slot);
+          Option.iter fail_with summary_error;
           true);
       hand_over = (fun _ -> did "hand over");
       log = ignore;
@@ -389,10 +393,10 @@ let fake ?(lead_moves = known) ?lead_level ?(held = true)
   (f, steps)
 
 let run ?lead_moves ?lead_level ?held ?found ?outcome ?outcomes ?fled
-    ?fled_asleep ?status_out ?extra () =
+    ?fled_asleep ?status_out ?finish_error ?summary_error ?extra () =
   let f, steps =
     fake ?lead_moves ?lead_level ?held ?found ?outcome ?outcomes ?fled
-      ?fled_asleep ?status_out ()
+      ?fled_asleep ?status_out ?finish_error ?summary_error ()
   in
   (f, Roamer_catch.run steps (plan ?extra ()) ~party:4)
 
@@ -415,6 +419,18 @@ let run_tests =
     ( "a catch passes" >:: fun _ ->
       let _, r = run () in
       assert_that (code r) (equal_to "ok") );
+    ( "caught, the overworld not up: handed over, not retried" >:: fun _ ->
+      let f, r = run ~finish_error:"unsettled" () in
+      steps_are [ "lead"; "ball"; "find"; "catch"; "finish"; "hand over" ] f;
+      assert_that (code r) (equal_to "needs_takeover");
+      assert_that (repeats r) (equal_to true) );
+    ( "caught, the summary not open: handed over, not retried" >:: fun _ ->
+      let f, r = run ~summary_error:"no_summary" () in
+      steps_are
+        [ "lead"; "ball"; "find"; "catch"; "finish"; "star 5"; "hand over" ]
+        f;
+      assert_that (code r) (equal_to "needs_takeover");
+      assert_that (repeats r) (equal_to true) );
     ( "a lead without the moves: nothing searched" >:: fun _ ->
       let f, _ = run ~lead_moves:[ "hypnosis"; "curse" ] () in
       steps_are [ "lead" ] f );

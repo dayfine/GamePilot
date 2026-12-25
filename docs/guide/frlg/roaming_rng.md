@@ -166,6 +166,9 @@ next attempt times another target, so it does not catch the same roamer again.
 - **No catcher:** the pre-flight finds no Haunter of level 100 knowing Mean Look, Hypnosis and
   Night Shade in the party; nothing runs.
 - **Shiny caught:** the Luxury Ball catches it and its Summary shows the star; the run saves.
+- **A shiny caught but not saved yet:** when its dialogs do not end, or the overworld or the
+  summary does not come up, the game is suspended on HOME (`needs_takeover`), not reset, with no
+  retry. Resume it, look at the shiny and save.
 - **Catch lost:** Roar, a faint or no balls left; the save is reloaded for another try.
 - **No shiny in the save:** the catch's intro reads not shiny; it stops without retrying.
 - **Not fled:** the battle still shows after the RUNs; the checkpoint fails before saving.

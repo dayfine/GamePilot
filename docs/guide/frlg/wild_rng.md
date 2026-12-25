@@ -84,7 +84,8 @@ sh run/run_checkpoints_on_mgba.sh frlg.wild_rng --from 01-route10-grass --to 02-
 <!-- /generated -->
 
 - **No ball:** The run does not start without the ball the plan names (`no_ball`). If that ball
-  runs out during a shiny's battle, an Ultra, Great or Poké Ball is thrown instead.
+  runs out during a shiny's battle, an Ultra, Great or Poké Ball is thrown instead, with
+  `visual_shiny_check` on or a `catch_mode` other than `throw_only`.
 - **A shiny still on the screen** is never reset away when `visual_shiny_check` is on. The battle
   goes on past the plan's `balls` and turn limits and the checkpoint's time limit, while the bag has
   balls. The game is then suspended on HOME with the shiny on the screen, the run ends as
@@ -96,11 +97,12 @@ sh run/run_checkpoints_on_mgba.sh frlg.wild_rng --from 01-route10-grass --to 02-
     in the plan, as in all of Dex Collection's Safari plans, such a shiny is reset away instead.
 - **Without `visual_shiny_check`** (the default on mGBA, so also this page's Ekans hunt) the intro is
   not read: the plan's limits apply, and a failed catch is tried again from the save.
-- **A shiny caught but not saved yet:** when its dialogs do not end, or the overworld or the
-  summary does not come up, the game is suspended on HOME the same way (`needs_takeover`), not
-  reset. Resume it, look at the shiny and save.
-- **A shiny gone with its battle:** it fled, fainted, or the whole party did. The next attempt
-  resets and times the same target; after the last one the run fails (`wild_rng_shiny_lost`).
+- **A shiny caught but not saved yet**, with `visual_shiny_check` on: when its dialogs do not end,
+  or the overworld or the summary does not come up, the game is suspended on HOME the same way
+  (`needs_takeover`), not reset. Resume it, look at the shiny and save.
+- **A shiny gone with its battle**, with `visual_shiny_check` on: it fled, fainted, or the whole
+  party did. The next attempt resets and times the same target; after the last one the run fails
+  (`wild_rng_shiny_lost`).
 
 ## Known limits
 
@@ -159,9 +161,9 @@ breed from, and the log says it is plain. If the battle intro had read as shiny,
 look at its summary instead.
 
 A plain catch of another species, or one whose name does not read, is still reset. A caught shiny
-of any species is kept. A Safari hunt still does not catch every shiny it meets: one that is
-neither its target nor a Safari species the save still needs is left on the screen for a person,
-or reset with `"skip_other_shinies"`, as without the option.
+of any species is kept. A Safari hunt with `visual_shiny_check` on still does not catch every shiny
+it meets: one that is neither its target nor a Safari species the save still needs is left on the
+screen for a person, or reset with `"skip_other_shinies"`, as without the option.
 
 **On the Switch.** A plan that names no `frame_model` or `seeds` takes the backend's: on the
 Switch, `Frlg_rng.Rng_timings.switch` (two advances a frame, as the C++ counts) and

@@ -153,8 +153,8 @@ catch it, check the Summary star, and save manually.
 
 - **Shiny caught and saved:** Succeeds once the catch is confirmed shiny on Summary; the runner
   then saves it.
-- **A shiny gone with its battle:** it fled, fainted, or the whole party did. The next attempt
-  resets and times the same shiny again.
+- **A shiny gone with its battle**, with `visual_shiny_check` on: it fled, fainted, or the whole
+  party did. The next attempt resets and times the same shiny again.
 - **A shiny still on the screen** is never reset away when `visual_shiny_check` is on. The battle
   goes on past the plan's `balls` and turn limits and the checkpoint's time limit, while the bag has
   balls. With no ball left, no healthy Pokémon to send in, a screen the catch does not know or a
@@ -163,11 +163,12 @@ catch it, check the Summary star, and save manually.
 - **Two exceptions:** `park_on_shiny` resets an intro it cannot read. Without `visual_shiny_check`
   (off by default on mGBA) the intro is not read: the plan's limits apply, and a failed catch is
   tried again from the save.
-- **A shiny caught but not saved yet:** when its dialogs do not end, or the overworld or the
-  summary does not come up, the game is suspended on HOME the same way (`needs_takeover`), not
-  reset. Resume it, look at the shiny and save.
+- **A shiny caught but not saved yet**, with `visual_shiny_check` on: when its dialogs do not end,
+  or the overworld or the summary does not come up, the game is suspended on HOME the same way
+  (`needs_takeover`), not reset. Resume it, look at the shiny and save.
 - **No ball:** The run does not start without the ball the plan names (`no_ball`). If that ball
-  runs out during a shiny's battle, an Ultra, Great or Poké Ball is thrown instead.
+  runs out during a shiny's battle, an Ultra, Great or Poké Ball is thrown instead, with
+  `visual_shiny_check` on or a `catch_mode` other than `throw_only`.
 - **Attempts exhausted or catch paused:** Fails before saving (`static_rng_not_shiny_intro`,
   `static_rng_not_shiny`, `static_rng_shiny_lost` or `static_rng_catch_paused`), leaving your
   original save intact.
