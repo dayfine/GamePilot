@@ -6,7 +6,7 @@ let fail ?repeats code detail =
   raise (Action_failed (Pokemon_engine.Failure.cause ?repeats code detail))
 
 let raise_error = function
-  | Ok () -> ()
+  | Ok value -> value
   | Error cause -> raise (Action_failed cause)
 
 let probes =
