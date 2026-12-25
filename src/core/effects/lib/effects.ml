@@ -27,7 +27,13 @@ type _ Effect.t +=
       swap : measurements -> bool;
     }
       -> raced_to_swap Effect.t
-  | Race_swapped : Wire.command list * (measurements -> bool) -> raced Effect.t
+  | Race_swapped : {
+      commands : Wire.command list;
+      stop : measurements -> bool;
+      swap : measurements -> bool;
+    }
+      -> raced_to_swap Effect.t
+  | Release_held : unit Effect.t
   | Queue : Wire.command list -> unit Effect.t
   | Now : float Effect.t
   | Read : measurements option Effect.t
@@ -64,12 +70,29 @@ let race_then commands ~stop ~then_ =
       ignore (Effect.perform (Replace (then_ m)) : Wire.batch_done);
       raced
 
+(* [then_ m], the held batch released when it raises. The program hears why
+   [then_] failed, not that the daemon was gone too. *)
+let new_sticks then_ m =
+  try then_ m
+  with e ->
+    let raised_at = Printexc.get_raw_backtrace () in
+    (try Effect.perform Release_held with Rpc_error _ | Disconnected _ -> ());
+    Printexc.raise_with_backtrace e raised_at
+
 (* As in [race_then], [then_] runs in the program, so it may perform effects: of
    the frames that come meanwhile, [Race_swapped] shows [stop] the latest. *)
 let race_swap commands ~stop ~swap ~then_ =
   match Effect.perform (Race_to_swap { commands; stop; swap }) with
   | Ended raced -> raced
-  | Swap_due m -> Effect.perform (Race_swapped (then_ m, stop))
+  | Swap_due m -> (
+      let commands = new_sticks then_ m in
+      let swap (_ : measurements) = false in
+      match Effect.perform (Race_swapped { commands; stop; swap }) with
+      | Ended raced -> raced
+      | Swap_due m -> Stopped m)
+
+let race_to_swap commands ~stop ~swap =
+  Effect.perform (Race_swapped { commands; stop; swap })
 
 let queue commands = Effect.perform (Queue commands)
 let now () = Effect.perform Now
@@ -89,15 +112,12 @@ let show_run run = Effect.perform (Show_run run)
 let show_counters items = Effect.perform (Show_counters items)
 let probe (m : measurements) id = List.assoc_opt id m.probes
 
-(* The folder of the run on this domain, if it keeps one, and how many frames
-   it kept under each stem ([keep_run_frame]). *)
-type run_folder = { dir : string; mutable kept : (string * int) list }
-
+(* The folder of the run on this domain, if it keeps one. *)
 let run_folder = Domain.DLS.new_key (fun () -> None)
 
 let with_run_folder dir f =
   let outer = Domain.DLS.get run_folder in
-  Domain.DLS.set run_folder (Some { dir; kept = [] });
+  Domain.DLS.set run_folder (Some (Kept_frame_name.folder dir));
   Fun.protect ~finally:(fun () -> Domain.DLS.set run_folder outer) f
 
 let saved path =
@@ -108,28 +128,15 @@ let saved path =
 let save_run_frame name =
   match Domain.DLS.get run_folder with
   | None -> ()
-  | Some folder -> ignore (saved (Filename.concat folder.dir name) : bool)
+  | Some folder -> ignore (saved (Kept_frame_name.path folder name) : bool)
 
-let kept_frame_prefix = "kept-"
-
-(* Lower-case letters and digits; anything else a dash. *)
-let frame_stem stem =
-  String.map
-    (fun c ->
-      match Char.lowercase_ascii c with
-      | ('a' .. 'z' | '0' .. '9') as c -> c
-      | _ -> '-')
-    stem
+let kept_frame_prefix = Kept_frame_name.prefix
 
 let keep_run_frame stem =
   match Domain.DLS.get run_folder with
   | None -> None
   | Some folder ->
-      let stem = frame_stem stem in
-      let n = 1 + Option.value ~default:0 (List.assoc_opt stem folder.kept) in
-      folder.kept <- (stem, n) :: List.remove_assoc stem folder.kept;
-      let name = Printf.sprintf "%s%s-%d.png" kept_frame_prefix stem n in
-      let path = Filename.concat folder.dir name in
+      let path = Kept_frame_name.next_path folder stem in
       if saved path then Some path else None
 
 (* The probe ids held by enclosing [with_probes] calls on this fiber: scoped
@@ -191,14 +198,6 @@ let outside_time_limit f =
   hold_time_limits true;
   Fun.protect f ~finally:(fun () -> hold_time_limits false)
 
-(* The open holds' starts and the deadline, after a hold opens or closes at [t]:
-   the deadline moves on by the whole time held. *)
-let after_hold ~held t = function
-  | starts, deadline when held -> (t :: starts, deadline)
-  | [ since ], deadline -> ([], Option.map (fun d -> d +. (t -. since)) deadline)
-  | _ :: outer, deadline -> (outer, deadline)
-  | [], deadline -> ([], deadline)
-
 let within_time ~limit_ms f =
   (* The cut: raised at [f]'s wait past the limit, and caught by this call
      alone, so a [within_time] nested in [f] cannot take it for its own. *)
@@ -209,7 +208,9 @@ let within_time ~limit_ms f =
   (* Since when each {!outside_time_limit} now open holds the clock. *)
   let held_since = ref [] in
   let hold held =
-    let starts, d = after_hold ~held (now ()) (!held_since, !deadline) in
+    let starts, d =
+      Held_deadline.after_hold ~held (now ()) (!held_since, !deadline)
+    in
     held_since := starts;
     deadline := d;
     hold_time_limits held
@@ -282,9 +283,9 @@ let watched_wait : type a. stop_watch -> a Effect.t -> (unit -> a) option =
   | Race_to_swap r ->
       let stop m = seen watch m || r.stop m in
       Some (fun () -> Effect.perform (Race_to_swap { r with stop }))
-  | Race_swapped (commands, stop) ->
-      let stop m = seen watch m || stop m in
-      Some (fun () -> Effect.perform (Race_swapped (commands, stop)))
+  | Race_swapped r ->
+      let stop m = seen watch m || r.stop m in
+      Some (fun () -> Effect.perform (Race_swapped { r with stop }))
   | _ -> None
 
 let stop_when reason f =

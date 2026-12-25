@@ -142,8 +142,9 @@ let answer : type a. t -> a Effect.t -> (unit -> a) option =
   | Effects.Replace commands -> Some (fun () -> Batch_calls.replace t commands)
   | Effects.Race_to_swap { commands; stop; swap } ->
       Some (fun () -> Batch_calls.race_to_swap t commands ~stop ~swap)
-  | Effects.Race_swapped (commands, stop) ->
-      Some (fun () -> Batch_calls.race_swapped t commands stop)
+  | Effects.Race_swapped { commands; stop; swap } ->
+      Some (fun () -> Batch_calls.race_swapped t commands ~stop ~swap)
+  | Effects.Release_held -> Some (fun () -> Batch_calls.release_held t)
   | Effects.Queue commands -> Some (fun () -> Batch_calls.queue t commands)
   | Effects.Await (pred, timeout_ms) -> Some (fun () -> await t pred timeout_ms)
   | Effects.Now -> Some (fun () -> Option.value t.now ~default:0.)

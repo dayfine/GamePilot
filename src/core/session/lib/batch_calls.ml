@@ -102,8 +102,9 @@ let hold t batch_id (f : Wire.frame) =
 (* The stopped batch runs on until [replace]. *)
 let race_held t commands stop = race_ending t commands stop (hold t)
 
-(* A frame on which both hold is a stop, so [swap] is not asked. *)
-let race_to_swap t commands ~stop ~swap =
+(* [watch] is told when the batch ends and what to do then. A frame on which
+   both hold is a stop, so [swap] is not asked. *)
+let watch_to_swap t ~stop ~swap watch =
   let swap_due = ref false in
   let ends f =
     stop f
@@ -114,9 +115,12 @@ let race_to_swap t commands ~stop ~swap =
   let after batch_id f =
     if !swap_due then hold t batch_id f else cancel_batch t batch_id
   in
-  match race_ending t commands ends after with
+  match watch ends after with
   | Effects.Stopped f when !swap_due -> Effects.Swap_due f
   | raced -> Effects.Ended raced
+
+let race_to_swap t commands ~stop ~swap =
+  watch_to_swap t ~stop ~swap (race_ending t commands)
 
 (* The latest frame, when it came after the one that held the batch (the
    program may wait on an answer while it makes the new commands) and [stop]
@@ -128,7 +132,7 @@ let stopped_while_held t held stop =
 
 (* As [replace], but watched as a race: the frames that come before the
    cancel's reply count too. *)
-let swap_held t held commands stop =
+let swap_held t held commands ends after =
   let batch_id = next_batch_id t in
   let id = send_request t (Wire.Cancel_then { batch_id; commands }) in
   let check reply =
@@ -136,17 +140,24 @@ let swap_held t held commands stop =
     forget_queued t;
     Hashtbl.remove t.dones held.batch_id
   in
-  watch_batch t ~batch_id ~id ~check stop (fun batch_id _ ->
-      cancel_batch t batch_id)
+  watch_batch t ~batch_id ~id ~check ends after
 
-let race_swapped t commands stop =
+(* A daemon that sent [stop] has dropped the batch already. *)
+let release_held t =
   match t.held with
-  | None -> race t commands stop
+  | None -> ()
+  | Some held ->
+      t.held <- None;
+      if Option.is_none t.stop then cancel_batch t held.batch_id
+
+let race_swapped t commands ~stop ~swap =
+  match t.held with
+  | None -> race_to_swap t commands ~stop ~swap
   | Some held -> (
       t.held <- None;
       check_stop t;
       match stopped_while_held t held stop with
       | Some f ->
           cancel_batch t held.batch_id;
-          Effects.Stopped f
-      | None -> swap_held t held commands stop)
+          Effects.Ended (Stopped f)
+      | None -> watch_to_swap t ~stop ~swap (swap_held t held commands))

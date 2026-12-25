@@ -45,7 +45,7 @@ type t = {
       (** uploaded on this connection, by the MD5 of their PNG bytes *)
   mutable held : held option;
       (** the batch a [Race_held] or [Race_to_swap] left running, until a
-          [Replace] or [Race_swapped] takes its place *)
+          [Replace] or [Race_swapped] takes its place, or a [Release_held] *)
   queued : (string, unit) Hashtbl.t;
       (** the batches an [Effects.Queue] sent: their [batch_done] is dropped *)
   gaps : Wire.gap Queue.t;

@@ -72,10 +72,20 @@ type _ Effect.t +=
         (** {!race_swap}'s first half: as [Race], but a frame on which only
             [swap] holds leaves the batch running until the [Race_swapped] that
             follows. Programs call {!race_swap}. *)
-  | Race_swapped : Wire.command list * (measurements -> bool) -> raced Effect.t
+  | Race_swapped : {
+      commands : Wire.command list;
+      stop : measurements -> bool;
+      swap : measurements -> bool;
+    }
+      -> raced_to_swap Effect.t
         (** {!race_swap}'s second half: the held batch's queued commands are
-            dropped with no release, and these run in their place as a [Race];
-            with none held, a plain [Race]. Programs call {!race_swap}. *)
+            dropped with no release, and these run in their place, as in
+            [Race_to_swap]; with none held, a plain [Race_to_swap]. Programs
+            call {!race_swap} or {!race_to_swap}. *)
+  | Release_held : unit Effect.t
+        (** Cancels the held batch, a release; nothing with none held, or once
+            the daemon sent a [stop], which released it. {!race_swap} performs
+            it when its [then_] raises. *)
   | Queue : Wire.command list -> unit Effect.t
         (** {!queue}: queues commands without waiting for completion. *)
   | Now : float Effect.t  (** {!now}: reads the current clock in ms. *)
@@ -147,9 +157,19 @@ val race_swap :
   then_:(measurements -> Wire.command list) ->
   raced
 (** As {!race}, but once, on the first frame [m] on which [swap] holds and
-    [stop] does not, [then_ m] takes the queued commands' place with no release
-    (protocol v1.15), [stop] watched on. Subscribe both readers' probes around
-    the whole call ({!with_probes}): they stay on across the swap. *)
+    [stop] does not, [then_ m] replaces the queued commands with no release; if
+    it raises, they are cancelled. Keep it quick: of the frames that come
+    meanwhile, [stop] sees only the latest. Wrap the call in {!with_probes}. *)
+
+val race_to_swap :
+  Wire.command list ->
+  stop:(measurements -> bool) ->
+  swap:(measurements -> bool) ->
+  raced_to_swap
+(** One link of a chain of {!race_swap}s: on [Swap_due] the batch runs on until
+    the next of these, which takes its place with no release. A program that
+    sends none lets the last batch run out. {!within_time} cuts none of them, so
+    [stop] or [swap] must bound how long the chain goes on. *)
 
 val queue : Wire.command list -> unit
 (** As {!submit}, but returns once the daemon accepted the batch, not at its
@@ -249,8 +269,8 @@ val outside_time_limit : (unit -> 'a) -> 'a
 val stop_when : (measurements -> string option) -> (unit -> 'a) -> 'a
 (** [f]'s result, but once a frame gives a reason, [f]'s next wait on the game
     or {!queue} raises {!Stop_requested} with it and sends nothing. {!await},
-    {!race} and {!race_swap} end at that frame; any other batch already sent
-    runs out, a {!race_then}'s follow-up too. *)
+    {!race}, {!race_swap} and {!race_to_swap} end at that frame; any other batch
+    already sent runs out, a {!race_then}'s follow-up too. *)
 
 (** {1 Watch page}
 

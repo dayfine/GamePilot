@@ -72,10 +72,12 @@ let scripted script =
 let hold button = [ Wire.press ~hold_ms:5000 ~cooldown_ms:0 [ button ] ]
 let old_sticks = hold Wire.Up
 let new_sticks = hold Wire.Right
+let last_sticks = hold Wire.Left
 
 let sticks_text commands =
   if commands = old_sticks then "old sticks"
   else if commands = new_sticks then "new sticks"
+  else if commands = last_sticks then "last sticks"
   else "other commands"
 
 let call_text = function
@@ -119,6 +121,7 @@ let case name script program ~ended ~calls =
        (("subscribe" :: calls) @ [ "unsubscribe" ]))
 
 let swap_call = "cancel, then new sticks"
+let last_swap_call = "cancel, then last sticks"
 let submit_call = "submit old sticks"
 
 (* [then_] waits on frames before it gives the new sticks. *)
@@ -126,15 +129,49 @@ let waiting_until seq (_ : Wire.frame) =
   ignore (Effects.await ~timeout_ms:100 (from seq) : Effects.awaited);
   new_sticks
 
-let stopping_from n () =
+let stopping_from ?then_ n () =
   Effects.stop_when
     (fun m -> if from n m then Some "asked" else None)
-    (walk never)
+    (walk ?then_ never)
 
-(* A [Race_swapped] with no batch held. *)
+let making_none (_ : Wire.frame) = failwith "no new sticks"
+
+(* The walk whose [then_] raises, its exception as text. *)
+let walk_making_none () =
+  match walk ~then_:making_none never () with
+  | ended -> ended
+  | exception Failure why -> "raised: " ^ why
+
+let daemon_stop = Session.Message (Wire.Notification (Wire.Stop "page"))
+
+let raced_to_swap_text = function
+  | Effects.Ended raced -> raced_text raced
+  | Swap_due (m : Effects.measurements) -> Printf.sprintf "swap due at %d" m.seq
+
+(* A [race_to_swap] with no batch held. *)
 let swapped_with_none_held () =
   Effects.with_probes [ p_probe ] (fun () ->
-      raced_text (Effect.perform (Effects.Race_swapped (old_sticks, from 3))))
+      raced_to_swap_text
+        (Effects.race_to_swap old_sticks ~stop:(from 3) ~swap:never))
+
+(* New sticks on frame 3 and the last on frame 6, sent only once frame
+   [last_ready] came. *)
+let twice_swapped ?(last_ready = 6) stop () =
+  let to_swap commands swap = Effects.race_to_swap commands ~stop ~swap in
+  let last_race m =
+    ignore (waiting_until last_ready m : Wire.command list);
+    to_swap last_sticks never
+  in
+  let new_race (_ : Wire.frame) =
+    match to_swap new_sticks (from 6) with
+    | Swap_due m -> last_race m
+    | Ended _ as ended -> ended
+  in
+  Effects.with_probes [ p_probe ] (fun () ->
+      raced_to_swap_text
+        (match to_swap old_sticks (from 3) with
+        | Swap_due m -> new_race m
+        | Ended _ as ended -> ended))
 
 let () =
   run_test_tt_main
@@ -172,6 +209,28 @@ let () =
              ~calls:[ submit_call ];
            case "stop_when ends the new sticks" quiet (stopping_from 6)
              ~ended:"stop requested: asked"
+             ~calls:[ submit_call; swap_call; "cancel" ];
+           case "stop_when while the new sticks are made releases the old" quiet
+             (stopping_from ~then_:(waiting_until 9) 5)
+             ~ended:"stop requested: asked" ~calls:[ submit_call; "cancel" ];
+           case "no new sticks made: the old are released" quiet
+             walk_making_none ~ended:"raised: no new sticks"
+             ~calls:[ submit_call; "cancel" ];
+           case "the daemon's stop while they are made released the old"
+             { quiet with after_submit = [ frame 3; daemon_stop ] }
+             (walk ~then_:(waiting_until 9) never)
+             ~ended:"stop requested: page" ~calls:[ submit_call ];
+           case "race_swap swaps once, though swap holds on" quiet
+             (walk ~swap:(from 3) (from 9))
+             ~ended:"stopped at 9"
+             ~calls:[ submit_call; swap_call; "cancel" ];
+           case "race_to_swap swaps the new sticks too" quiet
+             (twice_swapped (from 9))
+             ~ended:"stopped at 9"
+             ~calls:[ submit_call; swap_call; last_swap_call; "cancel" ];
+           case "a battle while the second swap is made: it is not sent" quiet
+             (twice_swapped ~last_ready:8 (from 8))
+             ~ended:"stopped at 8"
              ~calls:[ submit_call; swap_call; "cancel" ];
            case "with no batch held, a race" quiet swapped_with_none_held
              ~ended:"stopped at 3" ~calls:[ submit_call; "cancel" ];

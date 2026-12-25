@@ -1,6 +1,6 @@
 (** The calls that send the daemon a batch of commands and follow it to its end,
     a stop or a swap: what {!Session} answers [Effects.submit], [queue], [race],
-    [race_then] and [race_swap] with. All but {!queue} raise
+    [race_then] and [race_swap] with. All but {!queue} and {!release_held} raise
     [Effects.Stop_requested] once the daemon sent a [stop]. *)
 
 val submit :
@@ -45,10 +45,13 @@ val race_to_swap :
 val race_swapped :
   Client_connection.t ->
   Wire.command list ->
-  (Wire.frame -> bool) ->
-  Effects.raced
+  stop:(Wire.frame -> bool) ->
+  swap:(Wire.frame -> bool) ->
+  Effects.raced_to_swap
 (** Cancels the held batch into these commands, with no release, and goes on as
-    {!race}, frames that come before the cancel's reply included. When the test
-    holds on the latest frame, and that one came after the batch was held, the
-    batch is cancelled and the commands are not sent. With none held, {!race}.
-*)
+    {!race_to_swap}. When [stop] holds on the latest frame since the batch was
+    held, the commands are not sent. With none held, {!race_to_swap}. *)
+
+val release_held : Client_connection.t -> unit
+(** Cancels the held batch; does nothing with none held, or once the daemon sent
+    a [stop], which dropped it. *)
