@@ -169,16 +169,16 @@ let after_catch game_steps pc plan ~attempt ~total ~party intro outcome =
   | _ ->
       policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro outcome
 
-(* A miss resets, whatever its calibration catch was, unless keep_plain is on
-   and the catch is a shiny of any species, or a plain one of the target's. *)
+(* A miss resets, unless its calibration catch is a shiny of any species (the
+   intro was misread), or with keep_plain a plain one of the target's. *)
 let after_miss game_steps plan ~attempt ~total caught =
   let missed = { end_ = Not_shiny_intro; capture = None } in
   match caught with
-  | Some { reading; battle } when game_steps.keep_plain -> (
+  | None -> missed
+  | Some { reading; battle } -> (
       let cap = synthetic_capture plan battle in
       let r = judge game_steps plan ~attempt ~total cap reading in
       match r.end_ with Shiny | Plain_kept -> r | _ -> missed)
-  | _ -> missed
 
 (* No time limit may cut a battle that may hold a shiny. *)
 let run_shiny_catch ~label game_steps (pc : policy_catch_steps) catch =

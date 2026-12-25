@@ -20,6 +20,10 @@ let telling_saves on_saved (game : Game.t) =
   in
   { game with run_builtin; game_actions = List.map telling game.game_actions }
 
-let add ?on_saved ~actions (game : Game.t) =
-  Option.fold ~none:game ~some:(fun f -> telling_saves f game) on_saved
-  |> fun game -> { game with game_actions = actions @ game.game_actions }
+let add ?on_saved ~unsaved_shiny ~actions (game : Game.t) =
+  let saved at =
+    Frlg_actions.Unsaved_shiny.saved unsaved_shiny;
+    Option.iter (fun told -> told at) on_saved
+  in
+  let game = telling_saves saved game in
+  { game with game_actions = actions @ game.game_actions }

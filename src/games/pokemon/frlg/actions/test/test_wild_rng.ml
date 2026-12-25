@@ -335,7 +335,8 @@ let decide_policy ?(found = true) ?unlisted ?intro_verdict ~catch_outcome
     cap_balls
 
 (* Two attempts, each a miss whose calibration catch reads [reading]. A miss may
-   be caught with a Master Ball, which only the reset gives back: nothing comes
+   be caught with a Master Ball, which only the reset gives back: for a plain
+   catch nothing comes
    between that catch and the next attempt's reset (find_encounter), and the
    last attempt fails, so the run never saves (test_console_runs: a failed event
    returns to the last save). *)
@@ -688,10 +689,9 @@ let policy_decisions =
       (missed_twice (No_star (Some "ekans")))
       "reset, calibration catch, reset, calibration catch => \
        wild_rng_not_shiny_intro";
-    case "a miss caught with a star read: only the reset follows, no pass"
+    case "a miss caught with a star read: kept, never reset"
       (missed_twice (Star "ekans"))
-      "reset, calibration catch, reset, calibration catch => \
-       wild_rng_not_shiny_intro";
+      "reset, calibration catch => passes";
     case "keep_plain: such a catch is kept (it takes no Master Ball)"
       (missed_twice ~keep_plain:true (No_star (Some "ekans")))
       "reset, calibration catch => passes";

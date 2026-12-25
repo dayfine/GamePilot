@@ -12,8 +12,7 @@ let goal_note = function
 let capped_note ~grind_cap plan =
   let skipped cap =
     snd
-      (Frlg_checkpoints.Checkpoint_run.capped_postconditions
-         ~grind_cap:(Some cap) plan)
+      (Frlg_checkpoints.Capped_postconditions.checked ~grind_cap:(Some cap) plan)
   in
   match grind_cap with
   | None -> ""

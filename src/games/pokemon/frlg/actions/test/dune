@@ -37,6 +37,7 @@
   test_mail_glitch_use
   test_lift_ride
   test_seagallop
+  test_unsaved_shiny
   test_capture
   test_rare_candy
   test_party_identity
@@ -114,6 +115,7 @@
   test_mail_glitch_use
   test_lift_ride
   test_seagallop
+  test_unsaved_shiny
   test_capture
   test_rare_candy
   test_party_identity

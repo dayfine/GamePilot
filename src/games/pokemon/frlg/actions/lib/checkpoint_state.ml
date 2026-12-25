@@ -27,9 +27,11 @@ type t = {
   mutable party_moves : Room_policy.member list option;
   mutable kept_party : Room_policy.member list;
   walked : Frlg_overworld.Walked_trail.t;
+  unsaved_shiny : Unsaved_shiny.t;
 }
 
-let create ?(events = []) ?(kept_party = []) config ~start =
+let create ?(events = []) ?(kept_party = [])
+    ?(unsaved_shiny = Unsaved_shiny.create ()) config ~start =
   let reading = Party_reading.create ~log:config.log config.party in
   {
     config;
@@ -41,9 +43,14 @@ let create ?(events = []) ?(kept_party = []) config ~start =
     party_moves = None;
     kept_party;
     walked = Frlg_overworld.Walked_trail.create ();
+    unsaved_shiny;
   }
 
 let party t = !(t.party)
+
+let joined_shiny t species =
+  t.party := Party_roster.add !(t.party) species;
+  Unsaved_shiny.hold t.unsaved_shiny species
 
 (* After an event that passed: its declared pose, when it names one tile. A
    pose with no facing on the tile already reckoned keeps the facing reckoned

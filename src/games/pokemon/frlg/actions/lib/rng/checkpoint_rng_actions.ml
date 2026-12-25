@@ -43,7 +43,8 @@ let run_wild_rng t ?persistence ~max_rare_candies (plan : Wild_rng_plan.t) () =
   let repeats = Wild_rng.needs_takeover r.end_ in
   Option.iter
     (fun code -> Menu_input.fail ~repeats code (Wild_rng.message r))
-    (Wild_rng.failure_code r.end_)
+    (Wild_rng.failure_code r.end_);
+  Unsaved_shiny.hold_caught t.unsaved_shiny r.end_ r.capture
 
 let actions = [ "wild_rng"; "gift_rng"; "static_rng"; "egg_rng" ]
 
@@ -150,8 +151,7 @@ let run_gift_rng t ?persistence (plan : Gift_rng.plan) () =
     Gift_rng.run steps ~attempts:plan.attempts
       ~party:(Party_roster.size !(t.party))
   in
-  if r.end_ = Gift_rng.Shiny then
-    t.party := Party_roster.add !(t.party) plan.species;
+  if r.end_ = Gift_rng.Shiny then joined_shiny t plan.species;
   log (Gift_rng.message r);
   Option.iter
     (fun code -> Menu_input.fail code (Gift_rng.message r))
@@ -211,8 +211,10 @@ let run_static_rng t ?persistence ?roamer (plan : Static_rng.plan) () =
           config plan target
   in
   let party = Party_roster.size !(t.party) in
-  if plan.park_on_shiny then
-    park ~log ~roamer steps ~attempts:plan.attempts ~party
+  if plan.park_on_shiny then (
+    park ~log ~roamer steps ~attempts:plan.attempts ~party;
+    Unsaved_shiny.hold t.unsaved_shiny
+      (Capture_plan.target_name plan.capture.target))
   else
     let r = Static_rng.run steps ~attempts:plan.attempts plan.capture ~party in
     Option.iter (fun c -> t.party := Capture.party_after !(t.party) c) r.capture;
@@ -220,7 +222,8 @@ let run_static_rng t ?persistence ?roamer (plan : Static_rng.plan) () =
     let repeats = Wild_rng.needs_takeover r.end_ in
     Option.iter
       (fun code -> Menu_input.fail ~repeats code (Static_rng.message r))
-      (Static_rng.failure_code r.end_)
+      (Static_rng.failure_code r.end_);
+    Unsaved_shiny.hold_caught t.unsaved_shiny r.end_ r.capture
 
 let static_rng ?ball_held t (_ : Pokemon_engine.Plan.event) args =
   let options = t.config.program_options in
@@ -260,7 +263,7 @@ let roamer_catch t (_ : Pokemon_engine.Plan.event) args =
   Menu_input.run (fun () ->
       Menu_input.raise_error
         (Roamer_catch.run steps plan ~party:(Party_roster.size !(t.party)));
-      t.party := Party_roster.add !(t.party) species)
+      joined_shiny t species)
 
 let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
   let log = t.config.log in
@@ -274,8 +277,7 @@ let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
     | Ok r -> r
     | Error e -> Menu_input.fail "egg_rng_no_target" e
   in
-  if r.end_ = Egg_rng.Shiny then
-    t.party := Party_roster.add !(t.party) plan.species;
+  if r.end_ = Egg_rng.Shiny then joined_shiny t plan.species;
   log (Egg_rng.message r);
   Option.iter
     (fun code -> Menu_input.fail code (Egg_rng.message r))

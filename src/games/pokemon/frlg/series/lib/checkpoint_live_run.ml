@@ -52,7 +52,7 @@ let keep_event_state setup cp log =
       Some (Event_state_files.keep ~states:setup.states ~checkpoint:cp.id ~log)
   | Switch _ -> None
 
-let run_checkpoint setup ?picture ?assume_start cp watch log () =
+let run_checkpoint setup ?picture ?assume_start ~unsaved_shiny cp watch log () =
   match
     Frlg_checkpoints.Checkpoint_run.run ?at:cp.at ?assume_start
       ?end_at:cp.end_at
@@ -63,6 +63,7 @@ let run_checkpoint setup ?picture ?assume_start cp watch log () =
       ?from_event:cp.partial
       ?keep_event_state:(keep_event_state setup cp log)
       ~kept_party:(Party_upkeep.at_start setup cp)
+      ~unsaved_shiny
       (options setup ?picture cp log)
       setup.world cp.plan
     |> Result.map (fun at -> (goal_after cp log, at))
@@ -76,16 +77,26 @@ let on_stop watch log reason =
   let at = Option.value (Watch_report.current watch) ~default:"start" in
   (Failed { at; reason; repeats = true }, Console_runs.Stopped)
 
-let on_raised e =
-  ( Failed { at = "raised"; reason = Printexc.to_string e; repeats = false },
-    Console_runs.Failed_event )
+(* A run cut off by an error, such as a lost daemon: with a shiny not saved yet
+   it is left as it is, since the next start's reload would lose it. *)
+let on_raised unsaved_shiny e =
+  let reason = Printexc.to_string e in
+  match Frlg_actions.Unsaved_shiny.reason unsaved_shiny reason with
+  | None ->
+      ( Failed { at = "raised"; reason; repeats = false },
+        Console_runs.Failed_event )
+  | Some reason ->
+      ( Failed { at = "raised"; reason; repeats = true },
+        Console_runs.Needs_takeover )
 
 (* The checkpoint, shown on the watch page as it runs; a Stop there ends it
    at the event it was in. With how it ended, for the console's steps. *)
 let checkpoint_outcome setup ?picture ?assume_start cp log =
   let watch = Frlg_checkpoints.Plan_watch.create cp.plan.checkpoint in
-  Daemon_run.guard_session ~on_stop:(on_stop watch log) ~on_raised
-    (run_checkpoint setup ?picture ?assume_start cp watch log)
+  let unsaved_shiny = Frlg_actions.Unsaved_shiny.create () in
+  Daemon_run.guard_session ~on_stop:(on_stop watch log)
+    ~on_raised:(on_raised unsaved_shiny)
+    (run_checkpoint setup ?picture ?assume_start ~unsaved_shiny cp watch log)
 
 let frame_path setup id =
   Frlg_checkpoints.Start_check.frame_file ~states:setup.states id
@@ -197,7 +208,8 @@ let stop_if_licence_in_use ~picture ~log ~save_failure body =
     Failed { at = "console steps"; reason; repeats = true }
   in
   Daemon_run.guard_session ~on_stop
-    ~on_raised:(fun e -> fst (on_raised e))
+    ~on_raised:(fun e ->
+      fst (on_raised (Frlg_actions.Unsaved_shiny.create ()) e))
     (fun () -> Switch.Licence_in_use.stop_when_shown ~picture body)
 
 let switch_run setup ~picture cp ~already_at_start log record =

@@ -54,13 +54,14 @@ type t
 val create :
   ?events:Pokemon_engine.Plan.event list ->
   ?kept_party:Room_policy.member list ->
+  ?unsaved_shiny:Unsaved_shiny.t ->
   config ->
   start:Pokemon_engine.Pose.observed option ->
   t
 (** [events]: the checkpoint's, for {!Checkpoint_state.battle_ahead}. [start]:
-    where the player stands at its start, if known. [kept_party]: the first
-    members there with their moves, which trainer battles use until an event may
-    change them ({!Trainer_attackers.read_with_kept}). *)
+    where the player stands at its start. [kept_party]: the first members there,
+    used by trainer battles until an event may change them
+    ({!Trainer_attackers.read_with_kept}). *)
 
 val game : t -> Pokemon_engine.Game.t
 

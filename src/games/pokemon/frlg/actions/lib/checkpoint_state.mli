@@ -44,22 +44,28 @@ type t = {
       (** The tiles walked since the walks last knew where the player stood
           ({!Frlg_overworld.Route_walk.t}'s [walked]), kept from one walk event
           to the next. *)
+  unsaved_shiny : Unsaved_shiny.t;
+      (** The shiny caught since the last save in the game. *)
 }
 (** One checkpoint run's state. *)
 
 val create :
   ?events:Pokemon_engine.Plan.event list ->
   ?kept_party:Room_policy.member list ->
+  ?unsaved_shiny:Unsaved_shiny.t ->
   config ->
   start:Pokemon_engine.Pose.observed option ->
   t
-(** [events]: the checkpoint's events, for {!battle_ahead}; [[]] by default.
-    [start]: where the player stands at the checkpoint's start, if known.
-    [kept_party]: the first members as they stand there, with their moves
-    ({!t.kept_party}); [[]] by default. *)
+(** [events]: the checkpoint's, for {!battle_ahead}. [start]: where the player
+    stands at its start, if known. [kept_party]: the first members there, with
+    their moves ({!t.kept_party}). [unsaved_shiny]: where the hunts note a
+    shiny; a new one by default. *)
 
 val party : t -> Party_roster.t
 (** The party as reckoned now. *)
+
+val joined_shiny : t -> string -> unit
+(** A shiny of this species joined the party; no save covers it yet. *)
 
 val adopt_declared : t -> Pokemon_engine.Plan.event -> unit
 (** After an event that passed: its declared pose, when it names one tile. A

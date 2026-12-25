@@ -59,14 +59,6 @@ val start_of :
   Pokemon_engine.Plan.checkpoint -> Pokemon_engine.Pose.observed option
 (** The checkpoint's [start] when it names one tile. *)
 
-val capped_postconditions :
-  grind_cap:int option ->
-  Pokemon_engine.Plan.t ->
-  Pokemon_engine.Postconditions.t * string list
-(** The postconditions a run checks, and the ones it skips, one line each
-    (["level mr-mime at least 33 (grind capped at 8)"]): with a grind cap, the
-    [knows] and [levels] ones a capped grind does not reach; none without. *)
-
 type from_event = {
   range : Engine_run.Event_range.t;
   kept : Pokemon_engine.Saved.t;
@@ -89,15 +81,15 @@ val run :
   ?from_event:from_event ->
   ?keep_event_state:keep_event_state ->
   ?kept_party:Room_policy.member list ->
+  ?unsaved_shiny:Frlg_actions.Unsaved_shiny.t ->
   options ->
   Frlg_overworld.Frlg_steps.world ->
   Pokemon_engine.Plan.t ->
   (Pokemon_engine.Pose.observed option, Pokemon_engine.Failure.t) result
 (** Runs the checkpoint (or [from_event]'s events), checks its postconditions,
-    returns the reckoned end. [at]: the start pose, else the declared one, or
-    unknown (a failure) with [~assume_start:false]; [end_at]: the end pose;
-    [on_saved]: {!Caller_hooks}; [kept_party]: {!Frlg_actions.Checkpoint_game}.
-*)
+    returns the reckoned end. [at]: the start pose, else the declared one, or a
+    failure with [~assume_start:false]; [end_at]: the end pose; [on_saved]:
+    {!Caller_hooks}; [kept_party]: {!Frlg_actions.Checkpoint_game}. *)
 
 val goal_holds :
   log:(string -> unit) -> id:string -> Pokemon_engine.Postconditions.t -> bool

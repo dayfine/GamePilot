@@ -106,6 +106,46 @@ let last_end_after ?(after = S.Overworld) ?(start = Some at_house) backend
   assert_that result is_error;
   Last_end.load ~states ~console_id
 
+(* How a run ends whose hunt caught a shiny, then [events]; [end_at] a tile the
+   walks do not reach. *)
+let ended_after_shiny ?(after = S.Overworld) ?end_at ?(caught = true) events =
+  let unsaved_shiny = Frlg_actions.Unsaved_shiny.create () in
+  let shiny _ _ =
+    if caught then Frlg_actions.Unsaved_shiny.hold unsaved_shiny "slowpoke";
+    Ok ()
+  in
+  let catch = event ~way:"catch" "catch" (Named_action []) in
+  let plan =
+    Plan.make ~game:"frlg"
+      ~checkpoint:
+        {
+          checkpoint_id = "cp";
+          title = "cp";
+          start = Some at_house;
+          events = catch :: events;
+        }
+      ~execution:[] ()
+  in
+  let screen = S.create ~react:(answering_save ~after) () in
+  S.run screen (fun () ->
+      Checkpoint_run.run
+        ~actions:[ ("hunt", missed); ("catch", shiny) ]
+        ~unsaved_shiny ?end_at options Frlg_world.pallet plan)
+  |> function
+  | Ok _ -> "passed"
+  | Error f -> (
+      f.event_id
+      ^
+      match f.reason with
+      | Handler { code; _ } -> ": " ^ code
+      | Not_at_end _ -> ": not at the end"
+      | _ -> ": another reason")
+
+let elsewhere : Pose.grid =
+  { map = house.at_map; tiles = [ { x = 1; y = 1 } ]; facing = None }
+
+let ends text = equal_to ~printer:Fun.id text
+
 let is_at expected =
   is_ok_and_holds
     (is_some_and (equal_to ~printer:Pose.observed_to_string expected))
@@ -136,6 +176,24 @@ let tests =
     case "on mGBA the console's last end is not touched"
       (fun () -> last_end_after mgba [ save_game; hunt ])
       (is_at vermilion);
+    case "a shiny, then an event fails before the save: left for a person"
+      (fun () -> ended_after_shiny [ hunt ])
+      (ends "hunt: needs_takeover");
+    case "a shiny, then the end check fails: left for a person"
+      (fun () -> ended_after_shiny ~end_at:elsewhere [])
+      (ends "end: needs_takeover");
+    case "a shiny whose save the game cancelled: left for a person"
+      (fun () -> ended_after_shiny ~after:(S.Start_menu 4) [ save_game ])
+      (ends "save: needs_takeover");
+    case "a shiny saved by save_game, then a failure: an ordinary one"
+      (fun () -> ended_after_shiny [ save_game; hunt ])
+      (ends "hunt: no_luck");
+    case "a shiny saved by a save event, then a failure: an ordinary one"
+      (fun () -> ended_after_shiny [ save_event; hunt ])
+      (ends "hunt: no_luck");
+    case "no shiny: a failure stays what it was"
+      (fun () -> ended_after_shiny ~caught:false [ hunt ])
+      (ends "hunt: no_luck");
   ]
 
 let () = run_test_tt_main ("save_then_fail" >::: tests)

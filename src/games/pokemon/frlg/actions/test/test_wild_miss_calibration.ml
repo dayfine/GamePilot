@@ -338,6 +338,12 @@ let keep_plain_cases =
         (ends ~end_:"passes" ~resets:1
            ~line:(contains_substring "is shiny")
            [ "onix" ]) );
+    ( "without keep_plain too, and its landing is calibrated on" >:: fun _ ->
+      assert_that
+        (hunt ~keep_plain:false [ `Shiny "geodude"; onix ])
+        (ends ~end_:"passes" ~resets:1
+           ~line:(contains_substring "is shiny")
+           [ "geodude" ]) );
     ( "a missed intro whose summary has the star on another species passes, \
        named as that species"
     >:: fun _ ->

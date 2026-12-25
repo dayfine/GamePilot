@@ -134,7 +134,7 @@ let anywhere_first first () =
 (* What a run checks and skips with --grind-battles [cap]. *)
 let capped cap file () =
   let p = plan file in
-  let kept, skipped = Checkpoint_run.capped_postconditions ~grind_cap:cap p in
+  let kept, skipped = Capped_postconditions.checked ~grind_cap:cap p in
   Printf.sprintf "knows checked: %d, levels checked: %d; skipped: %s"
     (List.length kept.knows) (List.length kept.levels)
     (match skipped with [] -> "none" | l -> String.concat "; " l)
