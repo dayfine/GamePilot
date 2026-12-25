@@ -120,3 +120,16 @@
  (libraries ounit2 matchers gamepilot.frlg_rng)
  (preprocess
   (pps ppx_test_matcher)))
+
+(test
+ (name test_wild_target_runs)
+ (modules test_wild_target_runs)
+ (deps
+  ../../assets/rng_seeds_switch_fr_eng.json
+  ../../assets/encounter_slots_firered.json)
+ (libraries ounit2 matchers yojson gamepilot.frlg_rng))
+
+(test
+ (name test_rolling_calibrator_one_pokemon)
+ (modules test_rolling_calibrator_one_pokemon)
+ (libraries ounit2 matchers gamepilot.frlg_rng))

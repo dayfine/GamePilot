@@ -50,8 +50,8 @@ in-game offset. That offset should come from ordinary grass hunts.
 
 | Piece | Today | Change |
 |---|---|---|
-| Target choice (`rng/lib/wild_target.ml`) | takes the soonest shiny, which in Monean is a `?` one start point wide | prefer a wide run and aim at its middle |
-| A miss that fits many advances (`Rolling_calibrator`, `Tied`) | moves nothing, and a second miss may settle on one of many equal answers | when every match is the same Pokémon, correct the seed timing only |
+| Target choice (`rng/lib/wild_target.ml`) | weighs a run's width against its wait and aims at its middle | done |
+| A miss that fits many advances (`Rolling_calibrator`, `Tied`) | when every match is the same Pokémon, corrects the seed timing only | done |
 | The letter of a catch (`Summary_shiny_check`) | the summary reads "Unown", so a plan asking for `unown-p` would report another species | read nature and stats after the star, find the PID, derive the letter |
 | Asking for a letter | bare `unown` takes any form | a letter option on the chamber's plan |
 | Slots | one `unown` slot (`living_dex_later.ml`) | one slot a form |
