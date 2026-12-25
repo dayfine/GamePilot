@@ -3,8 +3,8 @@
 Hatches a shiny egg from the Four Island Day Care by timing the game's random numbers, as the
 PA/CC fork's Egg RNG does. An egg's PID is made in two halves: the low half on the step that rolls
 for an egg (the held advance), the high half when the Day Care man hands it over (the pickup
-advance). The program searches the seed table for the soonest pair that makes a shiny egg for your
-trainer IDs, then times each half from its own save.
+advance). The program searches seeds near the calibrated ones for the held egg most likely to turn
+out shiny for your trainer IDs, then times each half from its own save.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
