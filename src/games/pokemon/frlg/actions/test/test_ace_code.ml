@@ -79,6 +79,7 @@ let make ?(box = 2) ?(titles = fun i -> Printf.sprintf "BOX%d" (i + 1))
     ?(drop_after_rename = 0) ?(no_screen = 0) ?grid_unread () =
   let slots = Array.init 14 (fun _ -> Array.make 30 None) in
   slots.(2).(0) <- Some ace;
+  slots.(2).(1) <- Some "MAGIKARP";
   slots.(0).(0) <- Some "MIMIEN";
   Option.iter (fun (b, s) -> slots.(b - 1).(s - 1) <- Some "stray") stray;
   {
@@ -112,6 +113,13 @@ let enter item f =
   Printf.sprintf "%s; typed %d: %s" o (List.length f.typed)
     (String.concat ", " (List.rev f.typed))
 
+(* The check of an entered code: [partner] in Box 3 slot 2. *)
+let recheck ?(partner = true) ?(ace_there = true) item f =
+  if not partner then f.slots.(2).(1) <- None;
+  if not ace_there then f.slots.(2).(0) <- None;
+  let o = outcome f (fun s -> C.check_code s ~log:ignore table item) in
+  Printf.sprintf "%s; typed %d" o (List.length f.typed)
+
 let named item i = Ace_presets.box_name item (i + 1)
 let case name input expectation = { Table_test.name; input; expectation }
 
@@ -120,26 +128,32 @@ let () =
     [
       case "the boxes as ace_setup leaves them: one grid read a box"
         (fun () -> check (make ()))
-        "ok; grids read: 13 14";
+        "ok; grids read: 3 13 14";
       case "a Pokémon in Box 13 slot 9"
         (fun () -> check (make ~stray:(Some (13, 9)) ()))
-        "ace_box_not_empty: Box 13 slot 9 holds a Pokémon; grids read: 13";
+        "ace_box_not_empty: Box 13 slot 9 holds a Pokémon; grids read: 3 13";
       case "Box 13 slot 6 may hold one"
         (fun () -> check (make ~stray:(Some (13, 6)) ()))
-        "ok; grids read: 13 14";
+        "ok; grids read: 3 13 14";
       case "a Pokémon in Box 14 slot 30"
         (fun () -> check (make ~stray:(Some (14, 30)) ()))
-        "ace_box_not_empty: Box 14 slot 30 holds a Pokémon; grids read: 13 14";
+        "ace_box_not_empty: Box 14 slot 30 holds a Pokémon; grids read: 3 13 14";
       case "Box 14's grid does not read"
         (fun () -> check (make ~grid_unread:14 ()))
-        "ace_box_not_empty: Box 14's slots do not read; grids read: 13";
+        "ace_box_not_empty: Box 14's slots do not read; grids read: 3 13";
       case "no 0x0351 in Box 3 slot 1"
         (fun () ->
           let f = make () in
           f.slots.(2).(0) <- None;
           check f)
         "ace_not_in_slot: Box 3 slot 1 does not show species 0x0351; grids \
-         read: ";
+         read: 3";
+      case "no partner in Box 3 slot 2: stopped before a name is typed"
+        (fun () ->
+          let f = make () in
+          f.slots.(2).(1) <- None;
+          check f)
+        "ace_partner_missing: Box 3 slot 2 shows no partner; grids read: 3";
       case "default names: all 14 typed, from Box 1"
         (fun () -> enter master (make ~box:7 ()))
         "ok; typed 14: 1:xFUnDRRn, 2:……o/E!n, 3:EE …l‘, 4:E♀BRm, 5:G……o, \
@@ -184,7 +198,7 @@ let () =
                ()))
         "ace_box_wallpaper: Box 6 shows the Desert wallpaper, not its default \
          City: set it back to City (WALLPAPER on the box title's menu) before \
-         the code is entered; grids read: ";
+         the code is entered; grids read: 3";
       case "Box 1's wallpaper none of the four: stopped at once"
         (fun () ->
           enter master
@@ -195,7 +209,7 @@ let () =
          entered; typed 0: ";
       case "Box 1's box screen missed once: read again, the check goes on"
         (fun () -> check (make ~no_screen:1 ()))
-        "ok; grids read: 13 14";
+        "ok; grids read: 3 13 14";
       case "Box 1's box screen missed twice: unread, not a wallpaper to fix"
         (fun () -> enter master (make ~no_screen:2 ()))
         "ace_box_unread: Box 1's wallpaper was not read: the box screen did \
@@ -209,6 +223,30 @@ let () =
           let o = enter master f in
           o ^ "; Box 13 " ^ f.titles.(12))
         "ok; typed 1: 12:A; Box 13 A";
+      case "the entered code read back: nothing typed"
+        (fun () -> recheck master (make ~titles:(named master) ()))
+        "ok; typed 0";
+      case "one title of another item's code: named, not retyped"
+        (fun () -> recheck luxury (make ~titles:(named master) ()))
+        "ace_code_wrong: Box 5's title reads \"G……o\", not \"Q……o\"; typed 0";
+      case "a title that does not read is not the code"
+        (fun () -> recheck master (make ~titles:(named master) ~unread:5 ()))
+        "ace_code_wrong: Box 6's title reads no known name, not \"EEEJD!n\"; \
+         typed 0";
+      case "the code right, 0x0351 gone"
+        (fun () ->
+          recheck ~ace_there:false master (make ~titles:(named master) ()))
+        "ace_not_in_slot: Box 3 slot 1 does not show species 0x0351; typed 0";
+      case "the code right, no partner in Box 3 slot 2"
+        (fun () ->
+          recheck ~partner:false master (make ~titles:(named master) ()))
+        "ace_partner_missing: Box 3 slot 2 shows no partner; typed 0";
+      case "the code right, a Bad EGG on its way in Box 13"
+        (fun () ->
+          let f = make ~titles:(named master) () in
+          f.slots.(12).(7) <- Some "?";
+          recheck master f)
+        "ace_box_not_empty: Box 13 slot 8 holds a Pokémon; typed 0";
       case "no Box 1 anywhere"
         (fun () -> enter master (make ~titles:(fun _ -> "?") ()))
         "ace_box_lost: no box title reads as Box 1; typed 0: ";

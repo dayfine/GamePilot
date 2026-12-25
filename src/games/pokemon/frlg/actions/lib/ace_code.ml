@@ -2,7 +2,10 @@ module M = Menu_input
 module P = Ace_presets
 module W = Frlg_readers.Pc_box_screen
 
-type wallpaper_read = No_box_screen | Shows of W.wallpaper option | Stars
+type wallpaper_read = Title_wallpaper.t =
+  | No_box_screen
+  | Shows of W.wallpaper option
+  | Stars
 
 type game_steps = {
   open_move_pokemon : unit -> unit;
@@ -186,18 +189,26 @@ let check_empty steps ~log b slots =
         (Printf.sprintf "PC: Box %d slots %d-%d empty." b (List.hd slots)
            (last slots))
 
+(* The trigger swaps 0x0351 with it: missing, the code would not run. *)
+let check_partner steps ~log =
+  if Option.map (fun g -> List.nth g 1) (steps.read_grid ()) <> Some true then
+    M.fail "ace_partner_missing" "Box 3 slot 2 shows no partner";
+  log "PC: Box 3 slot 2 holds the partner."
+
 (* 0x0351 read on PKMN DATA with the hand on it, not on the grid, which reads
    an invalid species' grey question mark as empty. *)
 let check_ace steps ~log t =
   scroll steps t ~from:1 ace_box;
+  check_partner steps ~log;
   from_title steps ace_box 1;
   if not (steps.ace_at_hand ()) then
     M.fail "ace_not_in_slot" "Box 3 slot 1 does not show species 0x0351";
   log "PC: Box 3 slot 1 shows 0x0351.";
   to_title steps ace_box 1
 
-let check_boxes steps ~log t =
-  open_at_box1 steps t;
+(* From Box 1's title round to it again: 0x0351 first, since the hand on it
+   can leave a Bad EGG in Box 13, then the slots the code runs through. *)
+let check_ace_and_slots steps ~log t =
   check_ace steps ~log t;
   ignore
     (List.fold_left
@@ -206,7 +217,11 @@ let check_boxes steps ~log t =
          check_empty steps ~log b slots;
          b)
        ace_box empty_slots);
-  wrap_to_box1 steps t None;
+  wrap_to_box1 steps t None
+
+let check_boxes steps ~log t =
+  open_at_box1 steps t;
+  check_ace_and_slots steps ~log t;
   steps.close ()
 
 let name_box steps ~log t item b =
@@ -219,28 +234,35 @@ let name_box steps ~log t item b =
       log (Printf.sprintf "PC: Box %d's title reads no known name." b);
       steps.name_title ~others:[] want
 
-let enter_code steps ~log t item =
+(* From the overworld, [f] on each box's title in turn, Box 1's name read
+   again after the wrap. The hand ends on Box 1's title. *)
+let each_box steps t item f =
   open_at_box1 steps t;
   List.iter
     (fun b ->
       if b > 1 then next_box steps t b scroll_tries;
-      name_box steps ~log t item b)
+      f b)
     box_numbers;
-  wrap_to_box1 steps t (Some (P.box_name item 1));
+  wrap_to_box1 steps t (Some (P.box_name item 1))
+
+let enter_code steps ~log t item =
+  each_box steps t item (name_box steps ~log t item);
   steps.close ()
 
-(* With the hand on the title, the PKMN DATA panel shows no Pokémon, so
-   Pc_screen.box_screen_shown reads. *)
-let title_bar m =
-  if not (Frlg_readers.Pc_screen.box_screen_shown m) then None
-  else if Frlg_readers.Box_wallpaper.stars m = Some true then Some Stars
-  else Some (Shows (W.title_wallpaper m))
+let check_title steps t item b =
+  let read =
+    Option.fold ~none:"no known name" ~some:quoted (title_of steps t b)
+  in
+  let want = quoted (P.box_name item b) in
+  if read <> want then
+    M.fail "ace_code_wrong"
+      (Printf.sprintf "Box %d's title reads %s, not %s" b read want)
 
-let screen_wallpaper () =
-  Effects.with_probes
-    (Frlg_readers.Box_wallpaper.border_probe :: Frlg_readers.Pc_screen.probes)
-    (fun () ->
-      Option.value ~default:No_box_screen (Ace_trigger.box_reading title_bar))
+let check_code steps ~log t item =
+  each_box steps t item (check_title steps t item);
+  log (Printf.sprintf "PC: all %d box names read as the code." P.boxes);
+  check_ace_and_slots steps ~log t;
+  steps.close ()
 
 let screen_game_steps ~log =
   let box = Ace_trigger.screen_game_steps ~log in
@@ -249,7 +271,7 @@ let screen_game_steps ~log =
     open_move_pokemon = box.open_move_pokemon;
     press = box.press;
     read_title = box.read_title;
-    read_wallpaper = screen_wallpaper;
+    read_wallpaper = Title_wallpaper.read;
     read_grid = box.read_grid;
     ace_at_hand = box.ace_at_hand;
     name_title = Box_rename.name_on_title rename ~log;
@@ -264,10 +286,11 @@ let with_item ~options f (_ : Pokemon_engine.Plan.event) (_ : Json_field.obj) =
   | Ok (t, item) -> M.run (fun () -> f t item)
 
 let handlers ~log ~options =
-  let steps () = screen_game_steps ~log in
+  let action name f =
+    (name, with_item ~options (f (screen_game_steps ~log) ~log))
+  in
   [
-    ( "ace_check_boxes",
-      with_item ~options (fun t _ -> check_boxes (steps ()) ~log t) );
-    ( "ace_enter_code",
-      with_item ~options (fun t item -> enter_code (steps ()) ~log t item) );
+    action "ace_check_boxes" (fun steps ~log t _ -> check_boxes steps ~log t);
+    action "ace_enter_code" enter_code;
+    action "ace_check_code" check_code;
   ]

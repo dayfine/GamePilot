@@ -24,7 +24,7 @@
         "kind": "game_action",
         "action": "ace_trigger",
         "args": {},
-        "why": "The first Pokémon in Box 1 moved to Box 3 slot 2 (skipped when one is there), 0x0351 shifted with it twice: the second shift runs the box names. Box 3 is told by the run's item's code name for it. Then the box screen must still answer."
+        "why": "0x0351 swapped twice with the partner in Box 3 slot 2, frlg.ace_setup's Magikarp, which 01-enter-code checked is there (only a slot found empty gets Box 1's first Pokémon): the second shift runs the box names. Box 3 is told by the run's item's code name for it. Then the box screen must still answer."
       },
       {
         "id": "stored",

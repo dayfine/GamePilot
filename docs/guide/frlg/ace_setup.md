@@ -4,9 +4,10 @@ The first half of arbitrary code execution (ACE) in FireRed and LeafGreen, after
 puts the glitch Pokémon the ACE payloads run through (species 0x0351, from pomeg-letterbombers'
 Post-E4 route) in Box 3 slot 1. The second half, which runs code through it, is [ACE](ace.md).
 
-**What you get.** A male Lv 100 Pokémon with a ? picture and a garbled name in Box 3 slot 1, a
-Magikarp seen in the Pokédex, and one party member moved to the PC for a Magikarp (bought) or, if
-Magikarp was seen already, for the first Pokémon in the PC.
+**What you get.** A male Lv 100 Pokémon with a ? picture and a garbled name in Box 3 slot 1, and
+beside it in slot 2 the Magikarp the program bought (if Magikarp was seen already, the Pokémon it
+took from the PC). Magikarp counts as seen, the member that held no Mail is in the PC, and the
+party ends as the five members holding Mail.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
@@ -19,7 +20,9 @@ What the save needs:
 - The Mail Glitch active: all six party mail records taken (Mail Glitch through
   08-activate-and-verify).
 - The game cleared (the Hall of Fame entered): the move word groups unlock then.
-- Box 3 slot 1 empty: the ? Mail writes over it.
+- Box 3 slots 1 and 2 empty: the ? Mail writes over slot 1, and the swap partner goes to slot 2.
+- Box 1 still named BOX1, or renamed and with the **Stars** wallpaper: the program counts the boxes
+  from it to find Box 3. No other renamed box may have Stars.
 - Magikarp seen, for the word MAGIKARP. The program buys one ($500) unless the Pokédex already
   has it seen.
 - A party member whose mail index is 0xFF (it has not held Mail since it joined), to receive the
@@ -82,7 +85,7 @@ Glitch 08-activate-and-verify ends in, walked out of the Dept. Store (Fly works 
 | 01-buy-magikarp | Below the Route 4 Pokemon Center's PC with a party member holding no Mail in slot 6: from anywhere outdoors, fly there, put the member holding no Mail in the PC, and buy a Magikarp from the salesman, or, when Magikarp is already seen, withdraw a Pokemon from the PC |
 | 02-write-ace-mail | The ? Mail written BULK UP / CAPABLE / KARATE CHOP / MAGIKARP: species 0x0351 in Box 3 slot 1 |
 
-<!-- plans: db1b707b0ec3 -->
+<!-- plans: 65cf53b1caa5 -->
 <!-- /generated -->
 
 In plain words:
@@ -92,11 +95,14 @@ In plain words:
    and with it Magikarp counts as seen. When the Pokédex already has Magikarp seen (the man sells
    only one per save), it withdraws the first Pokémon holding nothing from the PC's box into slot 6 instead. Either
    way it checks that slots 1-5 hold Mail and slot 6 holds nothing.
-2. Opens the PC and checks that Box 3 slot 1 is empty.
+2. Opens the PC and checks that Box 3 slots 1 and 2 are empty, before anything is written. If it
+   cannot tell which box is Box 1, it stops here and says which wallpaper to set.
 3. Gives slot 6 a Retro Mail. Every party mail record is in use, so the game opens the
    "? Mail", nine fields of `???`. It writes `BULK UP / CAPABLE / KARATE CHOP / MAGIKARP`, reads
    every word back, and only then confirms. This is the step that cannot be undone.
 4. Opens the PC again: Box 3 slot 1 now shows a male Lv 100 Pokémon.
+5. Puts slot 6's Pokémon in Box 3 slot 2, the partner `frlg.ace` swaps with, and checks that the
+   party is the five members holding Mail.
 
 ## How long it takes
 

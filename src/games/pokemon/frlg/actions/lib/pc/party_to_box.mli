@@ -13,6 +13,12 @@ val to_free_party_slot :
     the held Pokémon, not the slot, so only the menu tells an empty one. Fails
     as [party_return_failed] when no slot offers PLACE. *)
 
+val open_at_box :
+  Move_pokemon.game_steps -> int -> (unit, Pokemon_engine.Failure.cause) result
+(** From the overworld facing the PC to this box's title in MOVE POKéMON, Box 1
+    found by {!Move_pokemon.find_named_box1}; when it is not, the PC is closed
+    and its cause returned. *)
+
 val run :
   log:(string -> unit) ->
   Move_pokemon.game_steps ->

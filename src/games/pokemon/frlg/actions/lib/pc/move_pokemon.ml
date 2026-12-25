@@ -7,6 +7,8 @@ type game_steps = {
   open_move_pokemon : unit -> unit;
   press : Wire.button -> unit;
   is_stars : unit -> bool;
+  title_box : unit -> int option;
+  wait_again : unit -> unit;
   read_species : unit -> string option;
   read_menu_row0 : unit -> string option;
   close : unit -> unit;
@@ -24,13 +26,63 @@ let repeat_press steps n btn =
     steps.press btn
   done
 
-let rec find_box1 steps tries =
-  if steps.is_stars () then Ok ()
-  else if tries = 0 then
-    fail "box_one_unread" "no box title showed the Stars wallpaper (Box 1)"
-  else (
+(* RIGHT on the title until [shows], at most [tries] presses. *)
+let rec turn_until steps ~shows tries =
+  shows ()
+  || tries > 0
+     &&
+     (steps.press Wire.Right;
+      turn_until steps ~shows (tries - 1))
+
+let find_box1 steps tries =
+  if turn_until steps ~shows:steps.is_stars tries then Ok ()
+  else fail "box_one_unread" "no box title showed the Stars wallpaper (Box 1)"
+
+(* The player has to change a wallpaper: these repeat, so no retry. *)
+let box1_error detail =
+  Error (Pokemon_engine.Failure.cause ~repeats:true "box_one_unread" detail)
+
+(* Whether the box shown is Box 1. A new game's name decides alone; Stars
+   counts only under a name of the player's own. A picture that comes late reads
+   as no name, so such a title is looked at twice. *)
+let shows_box1 steps =
+  let title () = (steps.title_box (), steps.is_stars ()) in
+  let mark =
+    match title () with
+    | (Some _, _) as named -> named
+    | None, stars ->
+        steps.wait_again ();
+        let name, again = title () in
+        (name, stars || again)
+  in
+  match mark with Some box, _ -> box = 1 | None, stars -> stars
+
+(* Every box that may be Box 1, as RIGHTs from the one shown; 14 of them show it
+   again. *)
+let box1_candidates steps =
+  let look turns =
+    let found = shows_box1 steps in
     steps.press Wire.Right;
-    find_box1 steps (tries - 1))
+    if found then Some turns else None
+  in
+  List.filter_map Fun.id (List.init total_boxes look)
+
+let no_box1 =
+  "no box reads BOX1, or shows the Stars wallpaper under a name of its own: \
+   set Box 1's wallpaper to Stars (WALLPAPER on the box title's menu), save, \
+   and run again"
+
+let many_box1 n =
+  Printf.sprintf
+    "%d boxes could be Box 1 (named BOX1, or the Stars wallpaper under a name \
+     of its own): give the others another wallpaper, save, and run again"
+    n
+
+let find_named_box1 steps =
+  match box1_candidates steps with
+  | [ turns ] -> Ok turns
+  | [] -> box1_error no_box1
+  | many -> box1_error (many_box1 (List.length many))
 
 let scroll_title steps ~from ~to_ =
   let cw = (to_ - from + total_boxes) mod total_boxes in
@@ -150,6 +202,7 @@ let hand_ms = 400
 let scroll_ms = 1000
 let menu_ms = 600
 let look_timeout_ms = 1000
+let again_ms = 500
 let mon_menu_candidates = [ "MOVE"; "PLACE"; "SHIFT" ]
 
 let press_wait ms b =
@@ -166,6 +219,13 @@ let live_is_stars () =
       match Effects.await ~timeout_ms:look_timeout_ms (fun _ -> true) with
       | Holds m -> Option.value ~default:false (Box_wallpaper.stars m)
       | Timeout -> false)
+
+let new_game_name b = Printf.sprintf "BOX%d" b
+
+let new_game_boxes =
+  List.init total_boxes (fun i -> (new_game_name (i + 1), i + 1))
+
+let new_game_names = List.map fst new_game_boxes
 
 let read_row0_line line =
   match
@@ -188,12 +248,20 @@ let row0_lines =
 
 let live_read_menu_row0 () = List.find_map read_row0_line row0_lines
 
+let live_title_box (box : Ace_trigger.game_steps) () =
+  Option.bind (box.read_title new_game_names) (fun name ->
+      List.assoc_opt name new_game_boxes)
+
+let wait_again () = ignore (Effects.submit [ Wire.Wait { wait_ms = again_ms } ])
+
 let screen_game_steps ~log =
   let box = Ace_trigger.screen_game_steps ~log in
   {
     open_move_pokemon = box.open_move_pokemon;
     press = press_button;
     is_stars = live_is_stars;
+    title_box = live_title_box box;
+    wait_again;
     read_species = Pc_deposit.species_shown;
     read_menu_row0 = live_read_menu_row0;
     close = box.close;

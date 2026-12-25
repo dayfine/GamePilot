@@ -10,6 +10,10 @@ type game_steps = {
   open_move_pokemon : unit -> unit;
   press : Wire.button -> unit;
   is_stars : unit -> bool;
+  title_box : unit -> int option;
+      (** With the hand on the title, the box whose new game's name it reads,
+          BOX1 to BOX14 ({!Frlg_text.Box_title}). *)
+  wait_again : unit -> unit;  (** Before a second look at one title. *)
   read_species : unit -> string option;
   read_menu_row0 : unit -> string option;
   close : unit -> unit;
@@ -22,6 +26,12 @@ val screen_game_steps : log:(string -> unit) -> game_steps
 val find_box1 : game_steps -> int -> (unit, Pokemon_engine.Failure.cause) result
 (** With the hand on the box title, RIGHT until the Stars wallpaper shows, at
     most this many times: Box 1. Fails as [box_one_unread]. *)
+
+val find_named_box1 : game_steps -> (int, Pokemon_engine.Failure.cause) result
+(** How many RIGHTs from the box shown to Box 1, all 14 looked at and the same
+    one shown again: the box named BOX1, or the one with Stars under a name of
+    the player's own. Fails as [box_one_unread], with no retry, when no box or
+    more than one is so marked. *)
 
 val scroll_title : game_steps -> from:int -> to_:int -> unit
 (** On the box title, from box [from] to box [to_] the shorter way round. *)
