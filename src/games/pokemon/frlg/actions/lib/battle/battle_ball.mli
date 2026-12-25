@@ -1,8 +1,8 @@
 (** One ball thrown in a wild battle, chosen by the name its row reads. The
     bag's rows move as stacks run out or are sorted, so a ball thrown by row
-    alone may be another one: a shiny Staryu went into the Great Ball on the
-    top row of a plan that named the Luxury Ball. GamePilot's own module (the
-    fork throws by row). *)
+    alone may be another one: a shiny Staryu went into the Great Ball on the top
+    row of a plan that named the Luxury Ball. GamePilot's own module (the fork
+    throws by row). *)
 
 (** Which ball a throw takes. *)
 type choice =
@@ -14,6 +14,7 @@ type choice =
       (** Whatever ball is on this row, from 0. Without [master_ok] a Master
           Ball there is not thrown. *)
 
+(** What came of one throw. *)
 type outcome =
   | Thrown of string  (** The name read on the screen (["LUXURY BALL"]). *)
   | Not_thrown of string  (** Why; the bag is closed, nothing was used. *)
@@ -29,6 +30,8 @@ type game_steps = {
   close_bag : unit -> unit;  (** Back to the action menu. *)
   throw_at_cursor : unit -> unit;  (** A, then USE, until the bag is gone. *)
 }
+(** The bag as a throw uses it: opened from the battle, its cursor moved and
+    read, and the ball thrown. *)
 
 val console_game_steps : game_steps
 (** On the console's bag, for a caller inside {!Menu_input.run}. *)

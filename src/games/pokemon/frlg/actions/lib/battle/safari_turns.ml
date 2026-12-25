@@ -52,9 +52,8 @@ let battle_steps ~log ~species ?on_frame () =
 
 (* No bag in the Safari Zone: [use_item] is the turn. *)
 let throw
-    (battle :
-      Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps) _choice
-    ball =
+    (battle : Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps)
+    _choice ball =
   let item : Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.item =
     { pocket = Poke_balls; row = 0; on_slot = None }
   in

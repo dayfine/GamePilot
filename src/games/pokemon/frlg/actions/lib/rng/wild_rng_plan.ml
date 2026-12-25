@@ -44,7 +44,6 @@ let default_max_advance = 4000
 let default_attempts = 25
 let max_attempts = 99
 let max_ingame_offset = max_attempts
-let max_cal_ball_row = 20
 let throw_only_max_turns = 80
 let no_trainer_ids = Trainer_ids.none
 let load_trainer_ids = Trainer_ids.load
@@ -161,14 +160,6 @@ let resolved_attempts ~where ~options =
   opt_or ~where ~options ~default:default_attempts ~low:1 ~high:max_attempts
     "attempts"
 
-(* -1 where neither names a row: the plan's ball is thrown by name. *)
-let resolved_cal_ball_row ~where ~options args =
-  let none = -1 and name = "cal_ball_row" in
-  let+ row =
-    opt_or ~where ~options ~default:none ~low:0 ~high:max_cal_ball_row name args
-  in
-  if row = none then None else Some row
-
 let resolved_id ~where ~options ~fallback name args =
   match (Run_options.int options name, J.find name args, fallback) with
   | Some n, _, _ -> Ok n
@@ -203,7 +194,7 @@ let read ~options ~fallback ~default_frame_model ~where args =
   in
   let opt = opt_int ~where ~default:0 in
   let* keep_plain = J.bool_or ~where ~default:false "keep_plain" args in
-  let* cal_ball_row = resolved_cal_ball_row ~where ~options args in
+  let* cal_ball_row = Capture_plan.cal_ball_row ~where ~options args in
   let* visual_shiny_check = visual_shiny_check ~where ~frame_model args in
   let* ingame_offset =
     opt ~low:(-max_ingame_offset) ~high:max_ingame_offset "ingame_offset" args

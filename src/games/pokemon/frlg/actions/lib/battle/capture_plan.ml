@@ -110,6 +110,19 @@ let apply_options options t =
   in
   { t with ball; max_balls }
 
+let max_cal_ball_row = 20
+
+let cal_ball_row ~where ~options args =
+  let name = "cal_ball_row" in
+  let allowed n = n >= 0 && n <= max_cal_ball_row in
+  match (Run_options.int options name, J.find name args) with
+  | Some n, _ when allowed n -> Ok (Some n)
+  | _, None -> Ok None
+  | _, Some _ ->
+      let* n = J.int ~where name args in
+      if allowed n then Ok (Some n)
+      else J.error "%s%s is %d, not 0..%d" where name n max_cal_ball_row
+
 let target_name = function Species s -> s | Uncaught _ -> "uncaught species"
 
 let describe t =

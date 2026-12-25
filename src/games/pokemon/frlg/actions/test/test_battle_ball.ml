@@ -17,8 +17,9 @@ let throws ?unread_finds ?(times = 1) rows choice ball () =
     | Thrown shown -> "threw " ^ shown
     | Not_thrown why -> why
   in
+  let outcomes = List.init times throw in
   Printf.sprintf "%s; %d thrown, bag %s"
-    (String.concat ", " (List.init times throw))
+    (String.concat ", " outcomes)
     (List.length (Pocket.thrown pocket))
     (if pocket.is_open then "open" else "closed")
 

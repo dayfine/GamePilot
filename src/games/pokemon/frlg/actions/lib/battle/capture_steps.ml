@@ -12,6 +12,7 @@ let presses_per_check = 4
 (* The fork's B taps here: 160 ms held, then 340 ms. *)
 let mash_release_ms = 340
 let opening_timeout_ms = 15000
+
 (* The name as the game shows it, from pret's species_names.h: the slug
    uppercased is not it for NIDORAN♂, NIDORAN♀, MR. MIME or FARFETCH'D. *)
 let shown_name names species =

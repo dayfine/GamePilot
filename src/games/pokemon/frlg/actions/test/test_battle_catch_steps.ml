@@ -168,9 +168,11 @@ let test_cfg : Battle_catch_steps.config =
 (* The throw as the fake battle's item use, its row the choice's (0 by name). *)
 let fake_throw (battle : _ B.game_steps) choice name =
   let row =
-    match choice with Battle_ball.Named -> 0 | On_row { row; _ } -> row
+    match choice with
+    | Battle_ball.Named | Named_or _ -> 0
+    | On_row { row; _ } -> row
   in
-  let used = battle.use_item { pocket = Poke_balls; row; on_slot = None } in
+  let used = battle.use_item { pocket = Bag.Poke_balls; row; on_slot = None } in
   Ok (if used then Battle_ball.Thrown name else Not_thrown "none")
 
 let make_steps ~battle =
@@ -207,9 +209,7 @@ let test_phase1_two_mon_catch () =
   in
   let outcome, sub_count =
     run_with_hud frames (fun () ->
-        let steps =
-          make_steps ~battle ~catch_end:caught_end test_cfg
-        in
+        let steps = make_steps ~battle ~catch_end:caught_end test_cfg in
         Catch_runner.run steps policy)
   in
   assert_eq "phase1 caught" outcome
@@ -238,9 +238,7 @@ let test_phase2_one_mon_catch () =
   in
   let outcome, _ =
     run_with_hud frames (fun () ->
-        let steps =
-          make_steps ~battle ~catch_end:caught_end test_cfg
-        in
+        let steps = make_steps ~battle ~catch_end:caught_end test_cfg in
         Catch_runner.run steps policy)
   in
   assert_eq "phase2 caught" outcome
@@ -256,8 +254,7 @@ let test_phase2_one_mon_catch () =
       [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ]
       (fun () ->
         Catch_runner.run
-          (make_steps ~battle:battle_nick ~catch_end:caught_end
-             test_cfg)
+          (make_steps ~battle:battle_nick ~catch_end:caught_end test_cfg)
           policy)
   in
   assert_eq "nickname prompt after ball throw is Caught" outcome_nick
@@ -290,9 +287,7 @@ let test_phase2_paralysis_catch () =
   in
   let outcome, _ =
     run_with_hud frames (fun () ->
-        let steps =
-          make_steps ~battle ~catch_end:caught_end test_cfg
-        in
+        let steps = make_steps ~battle ~catch_end:caught_end test_cfg in
         Catch_runner.run steps policy)
   in
   assert_eq "paralysis caught" outcome
@@ -311,9 +306,7 @@ let test_use_next_and_forced_switch () =
   in
   let outcome, _ =
     run_with_hud frames (fun () ->
-        let steps =
-          make_steps ~battle ~catch_end:caught_end test_cfg
-        in
+        let steps = make_steps ~battle ~catch_end:caught_end test_cfg in
         Catch_runner.run steps policy)
   in
   assert_eq "forced switch caught" outcome
@@ -334,8 +327,7 @@ let test_no_balls_and_foe_ended_and_pause () =
       [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ]
       (fun () ->
         Catch_runner.run
-          (make_steps ~battle:battle_nb ~catch_end:caught_end
-             test_cfg)
+          (make_steps ~battle:battle_nb ~catch_end:caught_end test_cfg)
           policy)
   in
   assert_eq "no balls outcome" outcome_nb
@@ -346,8 +338,7 @@ let test_no_balls_and_foe_ended_and_pause () =
   let outcome_fe, _ =
     run_with_hud [] (fun () ->
         Catch_runner.run
-          (make_steps ~battle:battle_fe ~catch_end:caught_end
-             test_cfg)
+          (make_steps ~battle:battle_fe ~catch_end:caught_end test_cfg)
           policy)
   in
   assert_eq "foe ended outcome" outcome_fe
@@ -357,8 +348,7 @@ let test_no_balls_and_foe_ended_and_pause () =
   let outcome_to, _ =
     run_with_hud [] (fun () ->
         Catch_runner.run
-          (make_steps ~battle:battle_to ~catch_end:caught_end
-             test_cfg)
+          (make_steps ~battle:battle_to ~catch_end:caught_end test_cfg)
           policy)
   in
   assert_eq "timeout pauses safely" outcome_to
@@ -488,8 +478,7 @@ let test_medicines_in_order () =
       ]
   in
   let steps =
-    make_steps ~battle ~use_medicine ~catch_end:caught_end
-      medicine_cfg
+    make_steps ~battle ~use_medicine ~catch_end:caught_end medicine_cfg
   in
   let outcome, _ =
     run_with_hud [ low; low; low ] (fun () ->
@@ -509,8 +498,7 @@ let test_unread_count_keeps_medicine () =
   let used = Ok (Battle_medicine.Used { held = None }) in
   let use_medicine, asked = fake_medicine [ used; used ] in
   let steps =
-    make_steps ~battle ~use_medicine ~catch_end:caught_end
-      medicine_cfg
+    make_steps ~battle ~use_medicine ~catch_end:caught_end medicine_cfg
   in
   ignore
     (run_with_hud [ low; low ] (fun () ->
@@ -526,8 +514,7 @@ let test_medicine_failure_fails () =
       [ Error (Pokemon_engine.Failure.cause "no_party" "USE opened nothing") ]
   in
   let steps =
-    make_steps ~battle ~use_medicine ~catch_end:caught_end
-      medicine_cfg
+    make_steps ~battle ~use_medicine ~catch_end:caught_end medicine_cfg
   in
   let result, _ =
     run_with_hud [] (fun () ->
@@ -576,9 +563,7 @@ let test_revive_on_party_row () =
 let test_heal_active_presses_nothing () =
   let battle, get_actions = make_fake_battle [] in
   let use_medicine, asked = fake_medicine [] in
-  let steps =
-    make_steps ~battle ~use_medicine ~catch_end:caught_end test_cfg
-  in
+  let steps = make_steps ~battle ~use_medicine ~catch_end:caught_end test_cfg in
   let result, _ =
     run_with_hud [] (fun () -> steps.execute Catch_state.Heal_active)
   in
@@ -606,9 +591,7 @@ let test_use_next_after_a_ball () =
           incr ends;
           Caught
         in
-        Catch_runner.run
-          (make_steps ~battle ~catch_end test_cfg)
-          policy)
+        Catch_runner.run (make_steps ~battle ~catch_end test_cfg) policy)
   in
   assert_eq "use next after a ball: caught" outcome
     (Catch_runner.Caught

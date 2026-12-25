@@ -411,8 +411,7 @@ let run_tests =
   [
     ( "a catch: its steps in order" >:: fun _ ->
       let f, _ = run () in
-      steps_are [ "lead"; "ball"; "find"; "catch"; "finish"; "star 5" ] f
-    );
+      steps_are [ "lead"; "ball"; "find"; "catch"; "finish"; "star 5" ] f );
     ( "a catch passes" >:: fun _ ->
       let _, r = run () in
       assert_that (code r) (equal_to "ok") );
@@ -471,16 +470,7 @@ let run_tests =
       in
       assert_that (code r) (equal_to "ok");
       steps_are
-        [
-          "lead";
-          "ball";
-          "find";
-          "catch";
-          "find";
-          "catch";
-          "finish";
-          "star 5";
-        ]
+        [ "lead"; "ball"; "find"; "catch"; "find"; "catch"; "finish"; "star 5" ]
         f );
     ( "flights past lost_battles are lost" >:: fun _ ->
       let f, r = run ~fled:true ~outcome:(CR.Foe_ended CR.empty_summary) () in
@@ -536,9 +526,7 @@ let bank_run_tests =
           ()
       in
       assert_that (code r) (equal_to "ok");
-      steps_are
-        [ "lead"; "find"; "catch"; "find"; "catch"; "settle" ]
-        f );
+      steps_are [ "lead"; "find"; "catch"; "find"; "catch"; "settle" ] f );
     ( "Hypnosis lands, then it flees asleep: banked, no second hunt" >:: fun _ ->
       let f, r =
         run ~fled:true ~fled_asleep:0.42 ~extra:{|"mode": "bank"|}

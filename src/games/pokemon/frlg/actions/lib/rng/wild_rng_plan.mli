@@ -152,9 +152,6 @@ val default_attempts : int
 (** Default number of RNG reset attempts when neither the option nor the plan
     sets ["attempts"]. *)
 
-val max_cal_ball_row : int
-(** The last Poké Balls pocket row a calibration catch may throw from ([20]). *)
-
 val max_attempts : int
 (** Maximum allowed number of RNG reset attempts ([99]). *)
 
@@ -190,14 +187,6 @@ val resolved_attempts :
 (** Resolves the reset attempt count from [--options attempts=N], then
     ["attempts"] in [args], defaulting to {!default_attempts}
     ([1..max_attempts]). *)
-
-val resolved_cal_ball_row :
-  where:string ->
-  options:Run_options.t ->
-  Json_field.obj ->
-  (int option, string) result
-(** Resolves the calibration ball pocket row from [--options cal_ball_row=N],
-    then ["cal_ball_row"] in [args] ([0..20]); [None] where neither names one. *)
 
 val advances : where:string -> Json_field.obj -> (int * int, string) result
 (** Reads optional ["advances"] as [[min, max]] with [0 <= min <= max],

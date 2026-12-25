@@ -55,8 +55,8 @@ type plan = {
           a person, or for a roamer fled ({!Roamer_hunt}) so the save keeps it
           roaming. *)
   shiny_ball_row : int option;
-      (** With ["shiny_ball_row": "cal"], [cal_ball_row]: the catch of an
-          intro that may be shiny throws that row's ball in place of the plan's
+      (** With ["shiny_ball_row": "cal"], [cal_ball_row]: the catch of an intro
+          that may be shiny throws that row's ball in place of the plan's
           ["ball"] (a Master Ball only when that is the plan's ball). Not with
           [park_on_shiny]. *)
   trigger : trigger;

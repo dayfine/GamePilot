@@ -65,7 +65,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* chipper = Catch_slots.chipper ~where args in
   let* trigger = Static_encounter_presses.read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
-  let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
+  let* cal_ball_row = Capture_plan.cal_ball_row ~where ~options args in
   let* catch_misses = J.bool_or ~where ~default:true "catch_misses" args in
   let* shiny_ball_row =
     Static_targets.read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args
