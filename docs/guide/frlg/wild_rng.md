@@ -94,8 +94,8 @@ sh run/run_checkpoints_on_mgba.sh frlg.wild_rng --from 01-route10-grass --to 02-
     that failed, such as a ball whose name did not read twice;
   - the foe is a species the hunt does not list (Safari Zone). With `"skip_other_shinies": true`
     in the plan, as in all of Dex Collection's Safari plans, such a shiny is reset away instead.
-- **Without `visual_shiny_check`** (the default on mGBA, so also this page's 02) the intro is not
-  read: the plan's limits apply, and a failed catch is tried again from the save.
+- **Without `visual_shiny_check`** (the default on mGBA, so also this page's Ekans hunt) the intro is
+  not read: the plan's limits apply, and a failed catch is tried again from the save.
 - **A shiny gone with its battle:** it fled, fainted, or the whole party did. The next attempt
   resets and times the same target; after the last one the run fails (`wild_rng_shiny_lost`).
 
