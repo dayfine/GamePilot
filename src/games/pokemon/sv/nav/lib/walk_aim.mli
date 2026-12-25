@@ -21,12 +21,10 @@ val limits : limits
 (** Why the sticks are asked for. *)
 type purpose =
   | Correcting of { corner : float }
-      (** The player runs straight ahead, and has drifted. [corner] is the turn
-          the path itself makes before the place {!aim} turns to, right
-          positive, 0 for none: {!limits} hold what the first turn takes beyond
-          it. That place is the first of the list at least [limits.passed] away,
-          not always the first of the list: with the player just before a
-          corner, [corner] is that corner's turn. *)
+      (** The player runs straight ahead, and has drifted. [corner] is the
+          path's own turn, right positive, before the first place at least
+          [limits.passed] away, the one {!aim} turns to; 0 for none. {!limits}
+          hold what the first turn takes beyond it. *)
   | Setting_off
       (** The player stands, as after a battle, and may face any way: their
           place and heading were just read, so the first turn may be as long as
@@ -41,11 +39,9 @@ type t =
           positive. Keep the sticks left, and look again. *)
   | Out_of_reach of Sv_rules.Goal_route.point
       (** This place takes a turn of over 225 degrees, or lies inside the circle
-          of the turn (about 1.9 in radius) and is never faced. When
-          [Correcting], keep the sticks left, and look again. When
-          [Setting_off], play no sticks left from before: they were laid for
-          another heading. Ask again with a place further on. A corner of the
-          path needs its next place further on, or less far round. *)
+          of the turn (about 1.9 in radius). [Correcting]: keep the sticks left,
+          and look again. [Setting_off]: play none of them, they were laid for
+          another heading, and ask with a place further on. *)
   | Nearly_there
       (** No place is left to aim at. When [Correcting], keep the sticks left.
           When [Setting_off], play none of them: the player is at the path's
