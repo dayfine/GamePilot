@@ -79,6 +79,49 @@ let rec split ms (moves : Args.stick_move list) =
         { move with hold_ms = move.hold_ms - ms } :: rest )
   | moves -> ([], moves)
 
+(* The longest camera turn among the sticks, degrees. *)
+let longest_turn moves =
+  let turned (move : Args.stick_move) =
+    let push = Float.abs (fst move.right_stick) in
+    push *. Sv_rules.Camera_turn.deg_per_ms *. float_of_int move.hold_ms
+  in
+  List.fold_left (fun most move -> Float.max most (turned move)) 0. moves
+
+(* Sticks, if any are given, that turn at most half round at a time and end at
+   the path's last place. *)
+let sound from path =
+  match Aim.aim from path with
+  | Aim.Sticks moves ->
+      let ended = Sv_nav.Stick_motion.after ~before:(0., 1.) from moves in
+      let last = List.nth path (List.length path - 1) in
+      longest_turn moves <= 180.
+      && Route.distance (place ended.x ended.y) last < 0.1
+  | _ -> true
+
+let toward ~from:(x, y) ~deg far =
+  let way = deg *. Float.pi /. 180. in
+  place (x +. (far *. sin way)) (y +. (far *. cos way))
+
+let test_no_walk_in_circles _ =
+  let start = pose 0. 0. 0. in
+  let fars = List.init 26 (fun i -> 1. +. (0.2 *. float_of_int i)) in
+  let unsound path = not (sound start path) in
+  let firsts =
+    List.concat_map
+      (fun deg -> List.map (fun far -> [ toward ~from:(0., 0.) ~deg far ]) fars)
+      (List.init 21 (fun i -> float_of_int ((2 * i) - 20)))
+  in
+  let corners =
+    List.concat_map
+      (fun deg ->
+        List.map
+          (fun far -> [ place 0. 5.; toward ~from:(0., 5.) ~deg far ])
+          fars)
+      (List.init 36 (fun i -> float_of_int ((10 * i) - 170)))
+  in
+  let printer paths = string_of_int (List.length paths) ^ " unsound" in
+  assert_that (List.filter unsound (firsts @ corners)) (equal_to ~printer [])
+
 let drift = 4.
 let run = Sv_nav.Stick_motion.after ~before:(0., 1.)
 let delay_ms = 800
@@ -128,6 +171,7 @@ let () =
            "a path with a corner" >:: test_a_path_with_a_corner;
            "a turn over the cap" >:: test_a_turn_over_the_cap;
            "a place already passed" >:: test_a_place_already_passed;
+           "no walk in circles" >:: test_no_walk_in_circles;
            "looks hold a drifting walk to its path"
            >:: test_looks_hold_a_drifting_walk_to_its_path;
          ])
