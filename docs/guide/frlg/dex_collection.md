@@ -97,15 +97,23 @@ Runs on: mGBA, the Switch (in its GBA app).
   solved. Its two checkpoints sail to Seven Island and stop at the room's door, then push the seven
   boulders and pass only when the game says a rumble echoed far away. Bring Fly, a member with
   Strength and one strong enough for the canyon's trainers, and do it once per save.
-- An Unown's letter depends on the chamber: Monean Chamber, the only one the program walks to so far, has
-  A and `?`. `--options letter=a` hunts only that letter; a letter the chamber does not have stops the run
+- An Unown's letter depends on the chamber: Monean Chamber has A and `?`; Liptoo Chamber has C, D, H, U
+  and O. `--options letter=a` hunts only that letter; a letter the chamber does not have stops the run
   before any button. After a shiny catch the log names its letter, or says it is in doubt.
 - Each letter has its own box slot: A in Box 5, slot 28; B to Z in Box 2, slots 2 to 26; `!` in slot 27 and
   `?` in slot 28 (slots counted from 1). Keep those free. The deposit stops, with the Unown still in the
   party, when the slot is held or the letter is in doubt: store it by hand.
+- Liptoo Chamber is hunted by trip. One checkpoint goes there from Seven Island, the next catches a
+  shiny Unown and stays, so run it once per catch, and the last carries them to Vermilion's Center.
+  Bring a party of four with the Spore user first and the Sweet Scent user last: it has room for two.
+- Catch C first (`--options letter=c`), then D (`--options letter=d`). The trip home stores by that order,
+  in C's and D's slots, and does not check the letters: if the log named another letter, or put them in
+  the other order, store them by hand instead.
+- A hunt that fails leaves the save inside the chamber: run the hunt again from there. The other five
+  chambers have no checkpoint yet.
 
 <!-- generated:needs -->
-- 1 free party slot (joining: voltorb in 02-voltorb, drowzee in 03-drowzee, ekans in 04-ekans, growlithe in 05-growlithe, oddish in 06-oddish, psyduck in 07-psyduck, shellder in 09-shellder, scyther in 10-scyther, unown in 100-unown, mantine in 101-mantine, tangela in 102-tangela, seel in 103-seel, dewgong in 104-dewgong, ponyta in 105-ponyta, koffing in 106-koffing, grimer in 107-grimer, diglett in 108-diglett, dugtrio in 109-dugtrio, paras in 11-paras, chansey in 110-chansey, chansey in 111-chansey, kangaskhan in 112-kangaskhan, tauros in 113-tauros, rhyhorn in 114-rhyhorn, rhyhorn in 115-rhyhorn, exeggcute in 116-exeggcute, exeggcute in 117-exeggcute, meowth in 13-meowth, voltorb in 14-voltorb, drowzee in 15-drowzee, magnemite in 16-magnemite, pikachu in 17-pikachu, magneton in 18-magneton, tentacool in 19-tentacool, dratini in 22-dratini, clefairy in 23-clefairy, jigglypuff in 24-jigglypuff, horsea in 25-horsea, pidgey in 33-pidgey, rattata in 34-rattata, caterpie in 35-caterpie, metapod in 36-metapod, weedle in 37-weedle, kakuna in 38-kakuna, nidoran-m in 39-nidoran-m, nidoran-f in 40-nidoran-f, mankey in 41-mankey, zubat in 42-zubat, geodude in 43-geodude, spearow in 44-spearow, abra in 45-abra, electabuzz in 46-electabuzz, gastly in 47-gastly, haunter in 48-haunter, cubone in 49-cubone, doduo in 50-doduo, venonat in 51-venonat, gloom in 52-gloom, pidgeotto in 53-pidgeotto, ditto in 54-ditto, porygon in 55-porygon, fearow in 56-fearow, raticate in 57-raticate, arbok in 58-arbok, golbat in 59-golbat, machop in 60-machop, machoke in 61-machoke, onix in 62-onix, marowak in 63-marowak, primeape in 64-primeape, magikarp in 65-magikarp, poliwag in 66-poliwag, poliwhirl in 67-poliwhirl, gyarados in 68-gyarados, seadra in 69-seadra, krabby in 71-krabby, natu in 78-natu, yanma in 79-yanma, wooper in 80-wooper, wobbuffet in 81-wobbuffet, spinarak in 82-spinarak, ledyba in 83-ledyba, heracross in 84-heracross, qwilfish in 85-qwilfish, sentret in 86-sentret, phanpy in 87-phanpy, skarmory in 88-skarmory, larvitar in 89-larvitar, hoppip in 90-hoppip, swinub in 91-swinub, delibird in 92-delibird, slugma in 93-slugma, sneasel in 94-sneasel, marill in 95-marill, remoraid in 96-remoraid, dunsparce in 97-dunsparce, murkrow in 98-murkrow, misdreavus in 99-misdreavus)
+- 1 free party slot (joining: voltorb in 02-voltorb, drowzee in 03-drowzee, ekans in 04-ekans, growlithe in 05-growlithe, oddish in 06-oddish, psyduck in 07-psyduck, shellder in 09-shellder, scyther in 10-scyther, unown in 100-unown, mantine in 101-mantine, tangela in 102-tangela, seel in 103-seel, dewgong in 104-dewgong, ponyta in 105-ponyta, koffing in 106-koffing, grimer in 107-grimer, diglett in 108-diglett, dugtrio in 109-dugtrio, paras in 11-paras, chansey in 110-chansey, chansey in 111-chansey, kangaskhan in 112-kangaskhan, tauros in 113-tauros, rhyhorn in 114-rhyhorn, rhyhorn in 115-rhyhorn, exeggcute in 116-exeggcute, exeggcute in 117-exeggcute, unown in 124-unown-liptoo, meowth in 13-meowth, voltorb in 14-voltorb, drowzee in 15-drowzee, magnemite in 16-magnemite, pikachu in 17-pikachu, magneton in 18-magneton, tentacool in 19-tentacool, dratini in 22-dratini, clefairy in 23-clefairy, jigglypuff in 24-jigglypuff, horsea in 25-horsea, pidgey in 33-pidgey, rattata in 34-rattata, caterpie in 35-caterpie, metapod in 36-metapod, weedle in 37-weedle, kakuna in 38-kakuna, nidoran-m in 39-nidoran-m, nidoran-f in 40-nidoran-f, mankey in 41-mankey, zubat in 42-zubat, geodude in 43-geodude, spearow in 44-spearow, abra in 45-abra, electabuzz in 46-electabuzz, gastly in 47-gastly, haunter in 48-haunter, cubone in 49-cubone, doduo in 50-doduo, venonat in 51-venonat, gloom in 52-gloom, pidgeotto in 53-pidgeotto, ditto in 54-ditto, porygon in 55-porygon, fearow in 56-fearow, raticate in 57-raticate, arbok in 58-arbok, golbat in 59-golbat, machop in 60-machop, machoke in 61-machoke, onix in 62-onix, marowak in 63-marowak, primeape in 64-primeape, magikarp in 65-magikarp, poliwag in 66-poliwag, poliwhirl in 67-poliwhirl, gyarados in 68-gyarados, seadra in 69-seadra, krabby in 71-krabby, natu in 78-natu, yanma in 79-yanma, wooper in 80-wooper, wobbuffet in 81-wobbuffet, spinarak in 82-spinarak, ledyba in 83-ledyba, heracross in 84-heracross, qwilfish in 85-qwilfish, sentret in 86-sentret, phanpy in 87-phanpy, skarmory in 88-skarmory, larvitar in 89-larvitar, hoppip in 90-hoppip, swinub in 91-swinub, delibird in 92-delibird, slugma in 93-slugma, sneasel in 94-sneasel, marill in 95-marill, remoraid in 96-remoraid, dunsparce in 97-dunsparce, murkrow in 98-murkrow, misdreavus in 99-misdreavus)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - togepi in the party (pc_deposit)
@@ -114,6 +122,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - a member knows fly (fly)
 - a member knows surf (surf)
 - a member knows strength (push_boulder)
+- a member knows sweet-scent (party_swap)
 - the lead's move 1 is spore (wild_rng)
 - the thunder badge (fly)
 - the soul badge (surf)
@@ -122,7 +131,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - luxury-ball at least x30 (wild_rng)
 - safari-ball at least x240 (wild_rng)
 - rare-candy at least x1 (mart_sell)
-- poke-ball at least x2635 (wild_rng)
+- poke-ball at least x2649 (wild_rng)
 - escape-rope at least x13 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
@@ -226,6 +235,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 120-dragon-scale | From anywhere outdoors in Kanto: the Dragon Scale item ball on Six Island's Water Path over the Seagallop, back outside Vermilion's Pokemon Center |
 | 120-togepi | From anywhere outdoors in Kanto: the Water Labyrinth gentleman's Togepi egg over the Seagallop, hatched on Four Island's Day Care lap and stored in Box 4, saved outside Four Island's Pokemon Center |
 | 122-up-grade | From anywhere outdoors in Kanto: the Up-Grade item ball in Five Island's Rocket Warehouse over the Seagallop, back outside Vermilion's Pokemon Center |
+| 123-liptoo-chamber | From outside Seven Island's Pokemon Center through Sevault Canyon and over the Tanoby Ruins' sea into Liptoo Chamber |
+| 124-unown-liptoo | On Liptoo Chamber's floor: a shiny Unown timed for the Switch, kept in the party |
+| 125-unown-c-d-home | From Liptoo Chamber to Vermilion's Pokemon Center: an Unown C and an Unown D, caught in that order, stored by letter in Box 2 |
 | 13-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
 | 14-voltorb | From anywhere outdoors: shiny Voltorb in Route 10's north grass, timed for the Switch, deposited and healed |
 | 15-drowzee | From anywhere outdoors: shiny Drowzee in Route 11's west grass, timed for the Switch, deposited and healed |
@@ -305,7 +317,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: ce3768b8d2ab -->
+<!-- plans: 919619428a1a -->
 <!-- /generated -->
 
 
@@ -351,6 +363,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 120-dragon-scale | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); super-rod at least x1 (promised before); at the start, anywhere outdoors where Fly works |
 | 120-togepi | togepi in the party (pc_deposit); togepi holds no Mail (pc_deposit); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |
 | 122-up-grade | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows fly (fly); the thunder badge (fly); escape-rope at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 123-liptoo-chamber | a member knows surf (surf); the soul badge (surf); at the start, SevenIsland |
+| 124-unown-liptoo | a member knows sweet-scent (party_swap); the lead's move 1 is spore (wild_rng); poke-ball at least x14 (wild_rng); at the start, SevenIsland_TanobyRuins_LiptooChamber |
+| 125-unown-c-d-home | unown in the party (pc_deposit); unown holds no Mail (pc_deposit); a member knows fly (fly); a member knows sweet-scent (party_swap); the thunder badge (fly); at the start, SevenIsland_TanobyRuins_LiptooChamber |
 | 13-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 14-voltorb | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 15-drowzee | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |

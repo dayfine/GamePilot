@@ -2475,6 +2475,43 @@ retries 0
 postconditions:
 item up-grade gained 1
 no repeat
+== dex_collection/plans/123-liptoo-chamber.plan.json
+frlg 123-liptoo-chamber from SevenIsland (12, 4) south: 2 route, 2 game_action
+tanoby.to_tanoby_shore: [run] route to SevenIsland_TanobyRuins (64, 4) south fighting trainers time_limit_s 1500
+tanoby.surf_tanoby: [surf] game_action {} => SevenIsland_TanobyRuins (64, 5) south
+tanoby.to_mouth: [run] route to SevenIsland_TanobyRuins (103, 11) south fighting trainers time_limit_s 1500
+tanoby.into_chamber: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1,"warp":true,"warp_settle_ms":2500},{"direction":"north","tiles":1}]} => SevenIsland_TanobyRuins_LiptooChamber (11, 14) north
+retries 0
+postconditions:
+position SevenIsland_TanobyRuins_LiptooChamber (11, 14) north
+no repeat
+== dex_collection/plans/124-unown-liptoo.plan.json
+frlg 124-unown-liptoo from SevenIsland_TanobyRuins_LiptooChamber (11, 14) north: 1 branch, 2 game_action
+unown.sweet_scent_fifth: branch when party_has_species:unown { then: [swap: [party_swap] game_action {"knows":["sweet-scent"],"target_slot":5}]; else: [] }
+unown.save_before: [save_game] game_action {}
+unown.catch: [wild_rng] game_action {"method":"grass","species":"unown","location":"tanoby_ruins_liptoo_chamber"} time_limit_s 5400
+retries 0
+postconditions:
+position SevenIsland_TanobyRuins_LiptooChamber (11, 14) north
+no repeat
+== dex_collection/plans/125-unown-c-d-home.plan.json
+frlg 125-unown-c-d-home from SevenIsland_TanobyRuins_LiptooChamber (11, 14) north: 5 game_action, 4 route, 2 branch, 1 heal
+unown.out_of_chamber: [scripted_walk] game_action {"steps":[{"direction":"south","tiles":1},{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => SevenIsland_TanobyRuins (103, 11) south
+unown.save_catch: [save_game] game_action {}
+unown.fly_island: [fly] game_action {"town":"SevenIsland"} => SevenIsland (12, 4) south
+unown.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
+unown.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
+unown.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+unown.sweet_scent_fifth: branch when party_has_species:unown { then: [swap: [party_swap] game_action {"knows":["sweet-scent"],"target_slot":5}]; else: [] }
+store_first: [pc_deposit] game_action {"members":[{"species":"unown","target_slot":4}],"to":{"box":2,"pos":2}}
+second_catch: branch when party_has_species:unown { then: [store_second: [pc_deposit] game_action {"members":[{"species":"unown","target_slot":5}],"to":{"box":2,"pos":3}}]; else: [] }
+heal.walk: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+heal: heal
+outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+position VermilionCity (15, 7) south
+no repeat
 == dex_collection/plans/13-meowth.plan.json
 frlg 13-meowth from anywhere outdoors: 6 game_action, 4 route, 1 heal
 meowth.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
