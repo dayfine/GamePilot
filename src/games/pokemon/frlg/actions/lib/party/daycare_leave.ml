@@ -92,7 +92,7 @@ let picks ~ditto_there before species =
   if ditto_there && List.mem "ditto" before then
     Error
       (Failure.cause ~repeats:true "daycare_ditto_in_party"
-         "a Ditto is in the party; pass ditto=party")
+         "a Ditto is in the party; pass ditto=party, or box a spare one")
   else
     Result.map_error
       (Failure.cause "daycare_no_member")
