@@ -29,8 +29,7 @@ let record1 cal ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
 let test_jitter_spike_ignored () =
   (* 3 steady samples at boot_offset_ms = -100 (seed_delta_frames = 0),
      followed by a single +2 frame cold-boot jitter spike (~33.33 ms): the
-     repeats score once, the tie goes to the start (the prior), so the offset
-     stays. *)
+     steady ones outscore it, so the offset stays. *)
   let feed cal ~boot ~seed_delta =
     record1 cal ~used_boot_offset_ms:boot ~used_ingame_offset:0
       ~used_csf_offset:0.0 ~seed_delta_frames:seed_delta ~advance_delta:0
@@ -50,7 +49,7 @@ let test_jitter_spike_ignored () =
 let test_window_cap_at_10 () =
   (* 10 samples implying boot = -100, then samples implying boot = 0 (6
      frames later): the window stays capped at 10, and the scores hold only
-     the window's misses (the same miss at the same aim counted once). *)
+     the window's misses. *)
   let feed_n cal n ~boot ~seed_delta =
     let rec loop c last k =
       if k = 0 then (c, last)
@@ -91,7 +90,7 @@ let test_window_cap_at_10 () =
     (Rolling_calibrator.count cal);
   check_eq ~show:string_of_int "the window's misses move it" 0
     est20.boot_offset_ms;
-  check_eq ~show:string_of_int "only the window's misses scored" 1
+  check_eq ~show:string_of_int "only the window's misses scored" 10
     (List.length (Rng_offset_scores.misses (Rolling_calibrator.scores cal)))
 
 let test_advance_convergence () =
