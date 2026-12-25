@@ -81,7 +81,7 @@ let kinds =
       "static_rng" {|"species": "zapdos", "species_option": "target"|}
       (Some 18900);
     hunt_gets "egg held" "egg_rng" {|"phase": "held"|} (Some 12600);
-    hunt_gets "egg pickup" "egg_rng" {|"phase": "pickup"|} (Some 14500);
+    hunt_gets "egg pickup" "egg_rng" {|"phase": "pickup"|} (Some 29500);
     hunt_gets "egg hatch, no hunt" "egg_rng" {|"phase": "hatch"|} None;
     hunt_gets "another action" "party_swap"
       {|"species": "parasect", "target_slot": 1|} None;
@@ -137,7 +137,7 @@ let own_plans =
   in
   [
     hunt "roaming_rng" "01-roaming-rng" "roaming_rng" 18900;
-    hunt "egg_rng" "03-egg-pickup" "egg_pickup" 14500;
+    hunt "egg_rng" "03-egg-pickup" "egg_pickup" 29500;
   ]
 
 let () =

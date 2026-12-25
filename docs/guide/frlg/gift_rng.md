@@ -181,7 +181,8 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 00a-old-amber --to 00b-
    and presses its last A at the target advance.
 3. **Shiny check:** Mashes B past the nickname and opens the new party member's Summary. A shiny
    passes (the runner saves it); a miss corrects the console's offsets for that dialog from the
-   Summary's nature and IVs and resets (up to 25 attempts).
+   Summary's nature and IVs and resets (up to 25 attempts;
+   `--options attempts=N` changes it).
 
 ## When it stops
 

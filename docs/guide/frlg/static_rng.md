@@ -137,9 +137,9 @@ catch it, check the Summary star, and save manually.
    delay, loads the save, opens the Start menu to freeze overworld RNG while waiting out the
    in-game delay, closes the menu, and presses A to trigger the encounter.
 3. **Visual shiny check and catch:** Watches the battle-intro timing with
-   `Shiny_encounter_detector`, up to 25 attempts. A shiny is caught with the Phase 1 catch policy,
-   its star confirmed on the Summary screen, and the runner saves the game
-   (`--no-save-after-pass` skips it).
+   `Shiny_encounter_detector`, up to 25 attempts (`--options attempts=N` changes it). A shiny is
+   caught with the Phase 1 catch policy, its star confirmed on the Summary screen, and the
+   runner saves the game (`--no-save-after-pass` skips it).
 4. **A miss:** Reset without throwing balls on mGBA, and on the Switch with
    `"catch_misses": false`; by default the Switch catches it first for its timing.
 
