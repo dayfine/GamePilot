@@ -27,6 +27,17 @@ val console_id :
     [--serial]: its RNG calibration is used. [Error] when none has the board and
     the range runs an RNG action; [Ok None] on mGBA. *)
 
+val check_letter :
+  ?route:string option ->
+  options:Run_options.t ->
+  plan_dir:string ->
+  from_id:string ->
+  to_id:string ->
+  unit ->
+  (unit, string) result
+(** {!Frlg_actions.Unown_hunt.check_plans} over the range's plans: a run and its
+    pre-flight refuse a letter its chamber does not have. *)
+
 val run_grid :
   program:program -> string -> Pokemon_flags.flags -> (int, string) result
 (** The plan folder's pre-flight (--preflight) or its series; the exit code. *)

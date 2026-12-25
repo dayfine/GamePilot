@@ -133,3 +133,9 @@
  (name test_rolling_calibrator_one_pokemon)
  (modules test_rolling_calibrator_one_pokemon)
  (libraries ounit2 matchers gamepilot.frlg_rng))
+
+(test
+ (name test_unown_letter)
+ (modules test_unown_letter)
+ (deps ../../assets/encounter_slots_firered.json)
+ (libraries ounit2 matchers yojson gamepilot.frlg_rng))

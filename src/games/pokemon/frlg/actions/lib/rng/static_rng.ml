@@ -180,23 +180,16 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?on_miss ~timings
 let miss_encounter trigger : Rng_miss_calibration.encounter =
   if Static_encounter_presses.roaming trigger then Roamer else Method1
 
-let miss_target (plan : plan) (target : Rng_calibrated_steps.rng_target) :
-    Rng_miss_calibration.target =
-  {
-    seeds = plan.seeds;
-    seed_shift = plan.seed_shift;
-    seed = target.seed;
-    delay_ms = target.table_delay_ms;
-    advance = target.advance;
-  }
-
 let calibrate_miss ~log ~persistence (plan : plan) ~label ~slot
     ~(target : Rng_calibrated_steps.rng_target) ~calibrator ~used_boot_offset_ms
     ~used_ingame_offset ~used_csf_offset
     (miss : Rng_miss_calibration.summary_miss) =
   Rng_candy_refinement.calibrate ~log ~label ~species:plan.species
     ~encounter:(miss_encounter plan.trigger)
-    ~target:(miss_target plan target) ?persistence
+    ~target:
+      (Rng_calibrated_steps.miss_target ~seeds:plan.seeds
+         ~seed_shift:plan.seed_shift target)
+    ?persistence
     ?candies:
       (Rng_candy_refinement.live ~log ~species:plan.species
          ~max_rare_candies:plan.max_rare_candies ~slot)

@@ -915,3 +915,20 @@
   gamepilot.json_field
   gamepilot.frlg_rng
   gamepilot.frlg_actions))
+
+(test
+ (name test_unown_hunt)
+ (modules test_unown_hunt)
+ (deps
+  ../../assets/rng_seeds_switch_fr_eng.json
+  ../../assets/encounter_slots_firered.json
+  ../../assets/base_stats.json)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions))

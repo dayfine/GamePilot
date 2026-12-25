@@ -105,6 +105,10 @@ let shiny_wild_rng t options args =
   let* plan =
     Wild_rng_plan.decode ~options ~fallback ~default_frame_model args
   in
+  let* plan =
+    Unown_hunt.aimed ~options plan
+    |> Result.map_error (Failure.cause ~repeats:true "bad_args")
+  in
   let* max_rare_candies =
     Calibration_candies.read ~where:"wild_rng: " ~options args
     |> Result.map_error (Failure.cause ~repeats:true "bad_args")

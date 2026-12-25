@@ -271,7 +271,8 @@ let dex_collection =
     ~description:
       "Catches Pokemon the Pokedex lacks, toward the National Pokedex."
     ~dir:"dex_collection" ~backends:[ Mgba; Switch ]
-    ~options:dex_collection_options ()
+    ~options:(dex_collection_options @ [ Frlg_actions.Unown_hunt.declared ])
+    ()
 
 (* The legendary and event-island chains, moved out of dex_collection's catch
    list (docs/design/frlg/FRLG-Dex-Plans-Audit.md): the same catch options,

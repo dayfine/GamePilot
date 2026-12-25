@@ -162,7 +162,8 @@ let check_summary = Cal.check_summary
 
 let shiny_at ~log ~species slot =
   match
-    Summary_shiny_check.check_caught ~log ~species ~slot ~read_miss:false
+    Summary_shiny_check.check_caught ~on_star:ignore ~log ~species ~slot
+      ~read_miss:false
   with
   | `Shiny caught -> Some caught
   | `Not_shiny _ -> None
@@ -182,16 +183,6 @@ let rng_target_of_wild (tgt : WT.t) : Cal.rng_target =
     adapt_policy = Fun.id;
   }
 
-let miss_target (plan : P.t) (target : Cal.rng_target) :
-    Rng_miss_calibration.target =
-  {
-    seeds = plan.seeds;
-    seed_shift = plan.seed_shift;
-    seed = target.seed;
-    delay_ms = target.table_delay_ms;
-    advance = target.advance;
-  }
-
 (* A miss of the target's species may be kept to breed from: its origin. *)
 let report_origins ~log ~label (plan : P.t)
     (miss : Rng_miss_calibration.summary_miss) =
@@ -206,7 +197,8 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence
     ?(max_rare_candies = 0) ~label ~slot ~(target : Cal.rng_target) ~calibrator
     ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
     (miss : Rng_miss_calibration.summary_miss) =
-  let species = Option.value ~default:plan.species miss.species in
+  let hunted = Capture_plan.target_name plan.capture.target in
+  let species = Option.value ~default:hunted miss.species in
   match P.slots plan with
   | Error e ->
       log (label ^ " miss search skipped: " ^ e);
@@ -217,7 +209,9 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence
       in
       let persistence = if is_switch then persistence else None in
       Rng_candy_refinement.calibrate ~log ~label ~species ~encounter
-        ~target:(miss_target plan target) ?persistence
+        ~target:
+          (Cal.miss_target ~seeds:plan.seeds ~seed_shift:plan.seed_shift target)
+        ?persistence
         ?candies:
           (Rng_candy_refinement.live ~log ~species ~max_rare_candies ~slot)
         (Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
@@ -270,6 +264,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     ?initial_csf_offset:(Rng_miss_calibration.saved_csf persistence)
     ~excluded:(Rng_miss_calibration.saved_exclusions persistence)
     ~on_exclude
+    ~read_summary:(Unown_catch.check_caught plan)
     ~calibrator:
       (Rng_miss_calibration.carried_calibrator persistence
          ~used_boot_offset_ms:plan.boot_offset_ms
