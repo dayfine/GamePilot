@@ -43,6 +43,18 @@ let check_from_game steps ~name =
         | Ok () -> why
         | Error e -> why ^ "; back to the game: " ^ e)
 
+(* HOME writes a closed game's title too, so from HOME a title says only where
+   the cursor is. *)
+let mismatch_on_home ~name = function
+  | Some other ->
+      Printf.sprintf
+        "HOME's cursor is on %s, not %s: start %s (its save at the \
+         checkpoint's start) and run again"
+        other name name
+  | None ->
+      "no known game's title shows over the cursor's tile on HOME: cannot tell \
+       that it is " ^ name
+
 let none_open ~name =
   Printf.sprintf
     "no game is open on HOME: start %s (its save at the checkpoint's start) \
@@ -60,7 +72,7 @@ let check_from_home steps ~name =
         steps.log ("[Game] " ^ name ^ " is open.");
         steps.back_to_open_game ())
       else Error (none_open ~name)
-  | other -> Error (mismatch ~name other)
+  | other -> Error (mismatch_on_home ~name other)
 
 let logged_error steps r =
   Result.iter_error (fun e -> steps.log ("[Game] " ^ e)) r;

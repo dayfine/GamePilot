@@ -1,5 +1,7 @@
-(** Run SV AutoStory from its declared in-game start through the shared
-    testing-mode Switch series and checkpoint runner. *)
+(** Run SV AutoStory through the shared Switch series and checkpoint runner. A
+    run starts in the game where its first checkpoint begins, or on HOME with
+    that game open; the new game's checkpoint starts the game from HOME itself.
+*)
 
 val load_title : plan_dir:string -> string -> (string * string, string) result
 (** The checkpoint id and title for the guide. *)

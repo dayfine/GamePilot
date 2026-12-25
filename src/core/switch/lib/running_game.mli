@@ -37,11 +37,9 @@ type game_steps = {
 (** What {!check} reads and does on the console. *)
 
 val check : game_steps -> name:string -> (unit, string) result
-(** [Ok ()] in [name]'s game, else an error naming the game that runs (or saying
-    no known title shows, or that no game is open).
-
-    From a game: HOME, the title read, back to the game. From HOME: the title
-    read, the game seen to be open, then into it, once. Logs the outcome. *)
+(** [Ok ()] in [name]'s game, else an error naming the game found. From a game:
+    HOME, the title read, back to the game. From HOME: the title read, the game
+    seen to be open, then into it, once. Logs the outcome. *)
 
 val title_wait_ms : int
 (** 2000: how long {!live_game_steps} waits for a known title once HOME shows.

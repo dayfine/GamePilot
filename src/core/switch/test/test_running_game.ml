@@ -1,9 +1,9 @@
-(* Which game runs, read on HOME (Running_game.check), on fake game steps:
-   HOME, the title over the cursor's tile, back to the game. The run's game
-   passes; another game's title, or none known, fails naming what was read
-   (console A, 2026-12-05: a Violet run played Scarlet's save). Back to the
-   game either way, so a refused run leaves the console as it found it; a
-   failed HOME reads nothing. *)
+(* Which game runs, read on HOME (Running_game.check): the run's game passes;
+   another game's title, or none known, fails naming what was read (console A,
+   2026-12-05: a Violet run played Scarlet's save). From a game: HOME, the
+   title, back to the game either way. From HOME: the title, the game seen to be
+   open, then into it; a refused run stays on HOME. On fake game steps, and the
+   live steps on a scripted console (Scripted_home). *)
 
 open Switch
 open OUnit2
@@ -111,10 +111,18 @@ let refused_on_home ?is_open running ~steps ~error =
   assert_that o.steps (is_strings steps);
   assert_that o.logged (is_strings [ "[Game] " ^ error ])
 
+let scarlet_on_home =
+  "HOME's cursor is on Pokémon Scarlet, not Pokémon Violet: start Pokémon \
+   Violet (its save at the checkpoint's start) and run again"
+
+let none_known_on_home =
+  "no known game's title shows over the cursor's tile on HOME: cannot tell \
+   that it is Pokémon Violet"
+
 let test_from_home_other_title _ =
   refused_on_home (Some "Pokémon Scarlet") ~steps:[ "light"; "read" ]
-    ~error:scarlet_runs;
-  refused_on_home None ~steps:[ "light"; "read" ] ~error:none_known
+    ~error:scarlet_on_home;
+  refused_on_home None ~steps:[ "light"; "read" ] ~error:none_known_on_home
 
 let test_from_home_none_open _ =
   refused_on_home ~is_open:(Ok false) (Some "Pokémon Violet")
@@ -180,9 +188,9 @@ let test_live_from_home _ =
 let test_live_refused_on_home _ =
   plays
     ("error: "
-   ^ "the console runs LeafGreen, not FireRed: start FireRed (its save at the \
-      checkpoint's start) and run again; no press; ends on HOME (FireRed last)"
-    )
+   ^ "HOME's cursor is on LeafGreen, not FireRed: start FireRed (its save at \
+      the checkpoint's start) and run again; no press; ends on HOME (FireRed \
+      last)")
     (live ~title:"LeafGreen" S.Home_fire_red_last (live_console ()));
   plays
     "error: no game is open on HOME: start FireRed (its save at the \
