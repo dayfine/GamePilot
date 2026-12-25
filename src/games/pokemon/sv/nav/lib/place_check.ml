@@ -50,17 +50,20 @@ let middle (around : Goal_walk.pose) (group : Goal_walk.pose list) :
         +. of_each (fun p -> Route.wrap (p.heading -. around.heading)));
   }
 
+(* The largest group of maps that agree, unless one as large is elsewhere. *)
 let agreed places =
-  let group around = (around, List.filter (is_near maps_agree around) places) in
-  let larger best next =
-    if List.compare_lengths (snd next) (snd best) > 0 then next else best
+  let group around =
+    match List.filter (is_near maps_agree around) places with
+    | _ :: _ :: _ as near -> Some (List.length near, middle around near)
+    | _ -> None
   in
-  match List.map group places with
-  | [] -> None
-  | first :: rest -> (
-      match List.fold_left larger first rest with
-      | around, (_ :: _ :: _ as places) -> Some (middle around places)
-      | _ -> None)
+  let groups = List.filter_map group places in
+  let most = List.fold_left (fun most (n, _) -> max most n) 0 groups in
+  match List.filter (fun (n, _) -> n = most) groups with
+  | (_, place) :: rest
+    when List.for_all (fun (_, other) -> is_near maps_agree place other) rest ->
+      Some place
+  | _ -> None
 
 let against expected place =
   match expected with

@@ -24,36 +24,42 @@ type near = { apart : float; turned : float  (** degrees *) }
 (** How far apart two places may be and still be one. *)
 
 val clear : clear
-(** 25 points: chance fits stay below. A rival over 0.6 of the matches means the
-    picture fits two places. 0.25 and 1.5 degrees: a wider spread leaves the
-    place open. *)
+(** Taken over from [dev/sv/pose_gap.py]; there the rival is held against the
+    points that agree. 25 points: chance fits stay below. A rival over 0.6: the
+    picture fits two places. A spread over 0.25 or 1.5 degrees: no sure place.
+*)
 
 val maps_agree : near
-(** 0.5: right maps differ by their own error, wrong ones by more. *)
+(** 0.5: well over the 0.1 to 0.2 between right maps. The 6 degrees are taken
+    over from {!as_expected}, not measured. *)
 
 val as_expected : near
-(** 0.7 and 6 degrees: a walk's sticks drift less between two readings, and a
-    reading further off is more likely wrong than the sticks. *)
+(** 0.7 and 6 degrees, from recorded walks: sticks drift less between two
+    readings, so one further off is more likely wrong. Two readings after a flee
+    are held to the same limits: borrowed there, not measured. *)
 
 (** What is known of the place before the picture. *)
 type expected =
   | Walking of Goal_walk.pose
       (** where the sticks have the player when the picture was taken *)
   | Lost of Goal_walk.pose option
-      (** nothing, as after a flee; with the reading before this one, moved on
-          by the sticks since, if there was one *)
+      (** nothing, as after a flee; with the place the picture before this one
+          gave, if it gave one, moved on by the sticks played since *)
 
 (** Why a picture gives no place. *)
 type unread =
   | Few_clear_maps  (** fewer than two maps read clearly *)
-  | Maps_disagree  (** no two clear maps put the player in one place *)
+  | Maps_disagree
+      (** no two clear maps put the player in one place, or as many put them in
+          another *)
 
 (** What to make of a picture. *)
 type verdict =
   | Believed of Goal_walk.pose  (** the player is here *)
   | Unexpected of Goal_walk.pose
-      (** The maps agree on a place the walk did not expect. It may be true (a
-          player held by a rock): ask again as [Lost (Some place)]. *)
+      (** The maps agree on a place the walk did not expect. It may be true: ask
+          again as [Lost (Some place)], the place moved on by the sticks. A
+          player who is held stays behind it, and so [Unconfirmed]. *)
   | Unconfirmed of Goal_walk.pose
       (** The first reading while lost, or one the reading before does not bear
           out: a second must agree with it. *)

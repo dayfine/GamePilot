@@ -73,6 +73,12 @@ let test_the_maps_that_agree_outvote_another _ =
        [ read 5. 5. 0.; read 0. 1. 2.; read 0.2 1. 4. ])
     (believed (at 0.1 1. 3.))
 
+let test_two_pairs_of_maps_that_disagree _ =
+  let here = [ read 4. 7. 30.; read 4. 7. 30. ] in
+  let there = [ read 6. 7. 30.; read 6. 7. 30. ] in
+  assert_that (Check.judge walking (here @ there)) (unread Maps_disagree);
+  assert_that (Check.judge walking (there @ here)) (unread Maps_disagree)
+
 let test_few_points _ =
   assert_that
     (Check.judge walking (two_maps { sure with inliers = 25 }))
@@ -142,6 +148,8 @@ let () =
            >:: test_maps_that_look_different_ways;
            "the maps that agree outvote another"
            >:: test_the_maps_that_agree_outvote_another;
+           "two pairs of maps that disagree"
+           >:: test_two_pairs_of_maps_that_disagree;
            "few points" >:: test_few_points;
            "a strong rival" >:: test_a_strong_rival;
            "a wide spread" >:: test_a_wide_spread;
