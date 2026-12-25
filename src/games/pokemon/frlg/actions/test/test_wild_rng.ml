@@ -331,6 +331,60 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
     (Option.value (Wild_rng.failure_code r.end_) ~default:"passes")
     cap_balls
 
+(* Two attempts, each a miss whose calibration catch reads [reading]. A miss may
+   be caught with a Master Ball, which only the reset gives back: nothing comes
+   between that catch and the next attempt's reset (find_encounter), and the
+   last attempt fails, so the run never saves (test_console_runs: a failed event
+   returns to the last save). *)
+let missed_twice ?(keep_plain = false) reading () =
+  let steps = ref [] in
+  let add s = steps := s :: !steps in
+  let battle : Pokemon_catch.Catch_runner.summary =
+    { turns = 1; balls_thrown = 1; switches = 0; heals = 0 }
+  in
+  let unexpected step = add ("unexpected " ^ step) in
+  let pc : Wild_rng.policy_catch_steps =
+    {
+      find_encounter =
+        (fun () ->
+          add "reset";
+          true);
+      detect_shiny = Some (fun () -> reading_of Not_shiny);
+      on_miss =
+        (fun ~party:_ ->
+          add "calibration catch";
+          Some { Wild_rng.reading; battle });
+      leave_shiny = Fun.const None;
+      catch_battle =
+        (fun () ->
+          unexpected "catch";
+          Caught battle);
+      finish_catch =
+        (fun _ ->
+          unexpected "finish";
+          true);
+      hand_over = (fun _ -> unexpected "hand-over");
+    }
+  in
+  let game_steps : Wild_rng.game_steps =
+    {
+      catch = (fun _ ~party:_ -> failwith "legacy catch should not run");
+      policy_catch = Some pc;
+      keep_plain;
+      summary_at =
+        (fun _ ->
+          unexpected "summary";
+          reading);
+      log = ignore;
+      show_counters = ignore;
+    }
+  in
+  let plan = (Result.get_ok (Wild_rng_plan.decode (obj plan_args))).capture in
+  let r = Wild_rng.run game_steps { plan with max_encounters = 2 } ~party:4 in
+  Printf.sprintf "%s => %s"
+    (String.concat ", " (List.rev !steps))
+    (Option.value (Wild_rng.failure_code r.end_) ~default:"passes")
+
 let caught_summary : Pokemon_catch.Catch_runner.summary =
   { turns = 4; balls_thrown = 2; switches = 1; heals = 0 }
 
@@ -551,6 +605,17 @@ let policy_decisions =
          ~catch_outcome:(Caught caught_summary) ~shiny:true ~party:5)
       "find, intro not_shiny, on_miss(party=5) => wild_rng_not_shiny_intro \
        (balls=none)";
+    case "a miss caught as the plain target: only the reset follows, no pass"
+      (missed_twice (No_star (Some "ekans")))
+      "reset, calibration catch, reset, calibration catch => \
+       wild_rng_not_shiny_intro";
+    case "a miss caught with a star read: only the reset follows, no pass"
+      (missed_twice (Star "ekans"))
+      "reset, calibration catch, reset, calibration catch => \
+       wild_rng_not_shiny_intro";
+    case "keep_plain: such a catch is kept (it takes no Master Ball)"
+      (missed_twice ~keep_plain:true (No_star (Some "ekans")))
+      "reset, calibration catch => passes";
     case "visual unknown still catches and checks summary star guard"
       (decide_policy ~intro_verdict:Unknown
          ~catch_outcome:(Caught caught_summary) ~shiny:false ~party:5)

@@ -6,6 +6,22 @@ module CR = Pokemon_catch.Catch_runner
 
 let pond_location = "four_island"
 let ball = "ultra-ball"
+
+(* Luxury Balls last: they are kept for shinies. A hit's save keeps the bag as
+   the check left it, so a Master Ball is never one of these. *)
+let other_balls =
+  [
+    "great-ball";
+    "poke-ball";
+    "premier-ball";
+    "timer-ball";
+    "repeat-ball";
+    "net-ball";
+    "nest-ball";
+    "dive-ball";
+    "luxury-ball";
+  ]
+
 let max_balls = 10
 let ( let* ) = Result.bind
 
@@ -52,7 +68,11 @@ let catch_steps ~log ~reset_mode =
   Rng_calibrated_steps.make_policy_catch ~log ~reset_mode ~species:"pond"
     ~find_encounter:Wild_rng_steps.battle_shows ~visual_shiny_check:true
     ~on_miss:(fun ~party:_ -> None)
-    ~config:(Battle_catch_steps.config_for policy)
+    ~config:
+      {
+        (Battle_catch_steps.config_for policy) with
+        ball = Named_or other_balls;
+      }
     ~adapt:(fun () -> Fun.id)
     ~policy ()
 

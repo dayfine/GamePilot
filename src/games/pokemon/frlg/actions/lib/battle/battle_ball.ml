@@ -1,7 +1,11 @@
 open Frlg_readers
 module M = Menu_input
 
-type choice = Named | On_row of { row : int; master_ok : bool }
+type choice =
+  | Named
+  | Named_or of string list
+  | On_row of { row : int; master_ok : bool }
+
 type outcome = Thrown of string | Not_thrown of string
 
 type game_steps = {
@@ -19,11 +23,21 @@ let named_master slug = slug = master_ball
 let reads slug shown = Option.is_some (Bag_items.display_name [ shown ] slug)
 let cancel_row = "CANCEL"
 
-(* A row drawn late reads no name: the list is read once more from its top. *)
-let found steps ball =
+let found_from_top steps ball =
+  steps.move_to_top ();
   steps.move_to_ball ball
-  || (steps.move_to_top ();
-      steps.move_to_ball ball)
+
+(* A row drawn late reads no name: the list is read once more from its top. *)
+let found steps ball = steps.move_to_ball ball || found_from_top steps ball
+
+let stand_ins = function
+  | Named_or others -> List.filter (fun b -> not (named_master b)) others
+  | Named | On_row _ -> []
+
+(* The ball the cursor is now on: the one asked for, else a stand-in. *)
+let held steps choice ball =
+  if found steps ball then Some ball
+  else List.find_opt (found_from_top steps) (stand_ins choice)
 
 let ball_under_cursor steps choice ball =
   match (choice, steps.read_cursor ()) with
@@ -37,9 +51,11 @@ let ball_under_cursor steps choice ball =
 
 let choose steps choice ball =
   match choice with
-  | Named when not (found steps ball) ->
-      Error (Printf.sprintf "no %s found in the Poké Balls pocket" ball)
-  | Named -> ball_under_cursor steps choice ball
+  | Named | Named_or _ -> (
+      match held steps choice ball with
+      | Some ball -> ball_under_cursor steps Named ball
+      | None ->
+          Error (Printf.sprintf "no %s found in the Poké Balls pocket" ball))
   | On_row { row; _ } ->
       steps.move_down row;
       ball_under_cursor steps choice ball

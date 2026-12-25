@@ -7,6 +7,9 @@
 (** Which ball a throw takes. *)
 type choice =
   | Named  (** The ball the throw names, wherever it is in the pocket. *)
+  | Named_or of string list
+      (** The ball the throw names, else the first of these in the pocket. A
+          Master Ball among them is never taken. *)
   | On_row of { row : int; master_ok : bool }
       (** Whatever ball is on this row, from 0. Without [master_ok] a Master
           Ball there is not thrown. *)

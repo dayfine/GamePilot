@@ -11,6 +11,9 @@ val pond_location : string
 val ball : string
 (** ["ultra-ball"]: the catch's ball (GamePilot's calibration ball). *)
 
+val other_balls : string list
+(** Thrown in this order when the bag has no {!ball}; never the Master Ball. *)
+
 val pond_slots : unit -> (Frlg_rng.Wild_encounter.slot array, string) result
 (** The pond's surf slots; an error when the table or the location is missing.
 *)

@@ -22,18 +22,17 @@ let throws ?unread_finds ?(times = 1) rows choice ball () =
     (List.length (Pocket.thrown pocket))
     (if pocket.is_open then "open" else "closed")
 
-let logged () =
+let logged rows choice ball () =
   let lines = ref [] in
-  let pocket = Pocket.make [ "GREAT BALL"; "LUXURY BALL" ] in
+  let pocket = Pocket.make rows in
   let log line = lines := line :: !lines in
   ignore
-    (Battle_ball.throw_with (Pocket.game_steps pocket) ~log
-       (On_row { row = 0; master_ok = false })
-       "row 0's ball"
+    (Battle_ball.throw_with (Pocket.game_steps pocket) ~log choice ball
       : Battle_ball.outcome);
   String.concat "; " (List.rev !lines)
 
 let balls = [ "GREAT BALL"; "LUXURY BALL"; "MASTER BALL" ]
+let seed_check = Battle_ball.Named_or Egg_seed_id_steps.other_balls
 let row ?(master_ok = false) row = Battle_ball.On_row { row; master_ok }
 
 let cases =
@@ -54,6 +53,21 @@ let cases =
     case "named: the Master Ball the plan names"
       (throws balls Named "master-ball")
       "threw MASTER BALL; 1 thrown, bag closed";
+    case "named or another: the named one first"
+      (throws balls (Named_or [ "great-ball" ]) "luxury-ball")
+      "threw LUXURY BALL; 1 thrown, bag closed";
+    case "egg seed check: no Ultra Ball, another ball it can name"
+      (throws balls seed_check Egg_seed_id_steps.ball)
+      "threw GREAT BALL; 1 thrown, bag closed";
+    case "egg seed check: a Luxury Ball only when nothing else is left"
+      (throws ~times:2 balls seed_check Egg_seed_id_steps.ball)
+      "threw GREAT BALL, threw LUXURY BALL; 2 thrown, bag closed";
+    case "egg seed check: only a Master Ball, none thrown"
+      (throws [ "MASTER BALL" ] seed_check Egg_seed_id_steps.ball)
+      "no ultra-ball found in the Poké Balls pocket; 0 thrown, bag closed";
+    case "named or another: a Master Ball in the list is not taken"
+      (throws [ "MASTER BALL" ] (Named_or [ "master-ball" ]) "ultra-ball")
+      "no ultra-ball found in the Poké Balls pocket; 0 thrown, bag closed";
     case "a row: the ball on it"
       (throws balls (row 1) "row 1's ball")
       "threw LUXURY BALL; 1 thrown, bag closed";
@@ -67,8 +81,12 @@ let cases =
     case "a row past the list"
       (throws balls (row 3) "row 3's ball")
       "no ball on that row; 0 thrown, bag closed";
-    case "the log names the ball the row shows" logged
+    case "the log names the ball the row shows"
+      (logged balls (row 0) "row 0's ball")
       "Bag: throwing the GREAT BALL (asked for row 0's ball).";
+    case "the log names the ball thrown for a missing one"
+      (logged balls seed_check Egg_seed_id_steps.ball)
+      "Bag: throwing the GREAT BALL (asked for ultra-ball).";
   ]
 
 let () = Table_test.run "battle_ball" cases
