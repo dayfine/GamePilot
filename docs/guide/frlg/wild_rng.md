@@ -96,6 +96,9 @@ sh run/run_checkpoints_on_mgba.sh frlg.wild_rng --from 01-route10-grass --to 02-
     in the plan, as in all of Dex Collection's Safari plans, such a shiny is reset away instead.
 - **Without `visual_shiny_check`** (the default on mGBA, so also this page's Ekans hunt) the intro is
   not read: the plan's limits apply, and a failed catch is tried again from the save.
+- **A shiny caught but not saved yet:** when its dialogs do not end, or the overworld or the
+  summary does not come up, the game is suspended on HOME the same way (`needs_takeover`), not
+  reset. Resume it, look at the shiny and save.
 - **A shiny gone with its battle:** it fled, fainted, or the whole party did. The next attempt
   resets and times the same target; after the last one the run fails (`wild_rng_shiny_lost`).
 

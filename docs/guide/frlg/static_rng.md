@@ -163,6 +163,9 @@ catch it, check the Summary star, and save manually.
 - **Two exceptions:** `park_on_shiny` resets an intro it cannot read. Without `visual_shiny_check`
   (off by default on mGBA) the intro is not read: the plan's limits apply, and a failed catch is
   tried again from the save.
+- **A shiny caught but not saved yet:** when its dialogs do not end, or the overworld or the
+  summary does not come up, the game is suspended on HOME the same way (`needs_takeover`), not
+  reset. Resume it, look at the shiny and save.
 - **No ball:** The run does not start without the ball the plan names (`no_ball`). If that ball
   runs out during a shiny's battle, an Ultra, Great or Poké Ball is thrown instead.
 - **Attempts exhausted or catch paused:** Fails before saving (`static_rng_not_shiny_intro`,

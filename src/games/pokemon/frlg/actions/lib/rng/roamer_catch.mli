@@ -41,7 +41,8 @@ type game_steps = {
       (** After "Got away safely!": back to a quiet overworld. *)
   shiny_at : int -> bool;  (** The party slot's summary shows the star. *)
   hand_over : string -> unit;
-      (** A caught shiny whose dialogs did not end: left for a person. *)
+      (** A caught shiny that a failed step kept from its save: left for a
+          person ({!After_shiny_catch}). *)
   log : string -> unit;
 }
 (** What the catch reads and does in the game. *)

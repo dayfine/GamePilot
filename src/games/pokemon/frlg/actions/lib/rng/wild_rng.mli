@@ -51,9 +51,9 @@ type policy_catch_steps = {
       *)
   hand_over : string -> unit;
       (** Leave a shiny a reset would lose to a person, for this reason: caught
-          but stuck in its dialogs, or still in its battle, uncaught. The game
-          is suspended on HOME (the Switch) and the takeover logged loudly,
-          nothing reset. *)
+          but a step before the save failed, or still in its battle, uncaught.
+          The game is suspended on HOME (the Switch) and the takeover logged
+          loudly, nothing reset. *)
 }
 (** Encounter, visual shiny pre-check, and policy-based catch steps for
     {!game_steps}. *)
@@ -98,9 +98,10 @@ type end_ =
   | Capture_ended of Capture.end_  (** Anything other than [All_caught]. *)
   | Party_full  (** No slot for the catch, found before the first press. *)
   | Shiny_needs_takeover of string
-      (** Caught, but the dialogs after the catch did not end, or still in its
-          battle uncaught (no ball left, a pause, a failed step, a species the
-          hunt does not list): handed to a person ([hand_over]), never reset. *)
+      (** Caught, but its dialogs did not end or the overworld or its summary
+          did not come up ({!After_shiny_catch}), or still in its battle
+          uncaught (no ball left, a pause, a failed step, a species the hunt
+          does not list): handed to a person ([hand_over]), never reset. *)
   | Shiny_lost of string
       (** The intro did not read as a miss, and the catch did not get it before
           its battle was over: the next attempt resets and times the same

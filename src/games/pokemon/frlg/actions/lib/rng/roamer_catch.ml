@@ -54,15 +54,20 @@ let found steps = function
 
 let caught steps (plan : Roamer_catch_plan.t) ~party =
   let species = Capture_plan.target_name plan.capture.target in
-  if not (steps.finish_catch ()) then (
-    let why = "the " ^ species ^ " is caught, but its dialogs did not end" in
-    steps.hand_over why;
-    fail ~repeats:true Pokemon_engine.needs_takeover_code "%s" why)
-  else if steps.shiny_at (party + 1) then (
-    steps.log ("Roamer catch: the shiny " ^ species ^ " is caught.");
-    Ok ())
-  else
-    fail ~repeats:true "roamer_not_shiny" "the caught %s shows no star" species
+  let finish () =
+    if steps.finish_catch () then Some (steps.shiny_at (party + 1)) else None
+  in
+  match After_shiny_catch.finished finish with
+  | Error reason ->
+      let why = species ^ ": " ^ reason in
+      steps.hand_over why;
+      fail ~repeats:true Pokemon_engine.needs_takeover_code "%s" why
+  | Ok true ->
+      steps.log ("Roamer catch: the shiny " ^ species ^ " is caught.");
+      Ok ()
+  | Ok false ->
+      fail ~repeats:true "roamer_not_shiny" "the caught %s shows no star"
+        species
 
 let lost = function
   | CR.Caught _ -> "caught"
