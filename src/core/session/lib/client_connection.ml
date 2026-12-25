@@ -30,6 +30,7 @@ type t = {
   mutable lease_ttl_ms : int option;
   mutable lease_take_over : bool;
   mutable watch_notes : string list;
+  mutable sampled : Sampled_probes.t option;
 }
 
 let create transport =
@@ -53,6 +54,7 @@ let create transport =
     lease_ttl_ms = None;
     lease_take_over = false;
     watch_notes = [];
+    sampled = None;
   }
 
 let protocol_error fmt = Printf.ksprintf (fun s -> raise (Protocol_error s)) fmt
@@ -81,9 +83,48 @@ let take_frame t (frame : Wire.frame) =
   t.now <- Some f.t_ms;
   Some f
 
+let send_request t c =
+  let id = t.next_id in
+  t.next_id <- id + 1;
+  t.transport.send (Wire.Request { id; call = c });
+  id
+
+let result_of = function
+  | Ok result -> result
+  | Error e -> raise (Effects.Rpc_error e)
+
+let without_results (f : Wire.frame) ids =
+  {
+    f with
+    probes = List.filter (fun (id, _) -> not (List.mem id ids)) f.probes;
+  }
+
+let drop_results t ids =
+  t.latest <- Option.map (fun f -> without_results f ids) t.latest;
+  match t.latest with
+  | Some { probes = []; _ } | None -> t.frame_wall_ms <- None
+  | Some _ -> ()
+
+(* The sampled set's own requests are answered here, in whatever wait the
+   program is; the others wait for who asked. *)
+let take_response t id outcome =
+  let answered s = (s, Sampled_probes.answered s id) in
+  match Option.map answered t.sampled with
+  | Some (s, Now_off) ->
+      ignore (result_of outcome);
+      drop_results t (Sampled_probes.ids s)
+  | Some (_, Now_on) -> ignore (result_of outcome)
+  | Some (_, Not_its) | None -> Hashtbl.replace t.responses id outcome
+
 let take_notification t = function
   | Wire.Frame { load; _ } when load < t.load -> None
-  | Wire.Frame { frame; _ } -> take_frame t frame
+  | Wire.Frame { frame; _ } ->
+      let taken = take_frame t frame in
+      Option.iter
+        (fun s ->
+          Option.iter (Sampled_probes.picture s ~send:(send_request t)) taken)
+        t.sampled;
+      taken
   | Wire.Gap g ->
       Queue.push g t.gaps;
       t.now <- Some g.to_t_ms;
@@ -105,7 +146,7 @@ let take_notification t = function
 let pump t =
   match t.transport.recv () with
   | Message (Wire.Response { id; outcome }) ->
-      Hashtbl.replace t.responses id outcome;
+      take_response t id outcome;
       None
   | Message (Wire.Notification n) -> take_notification t n
   | Message (Wire.Request { call; _ }) ->
@@ -144,18 +185,6 @@ let frames_due t ids =
   if ids <> [] && t.frame_wall_ms = None then
     t.frame_wall_ms <- Some (t.transport.wall_ms ())
 
-let without_results (f : Wire.frame) ids =
-  {
-    f with
-    probes = List.filter (fun (id, _) -> not (List.mem id ids)) f.probes;
-  }
-
-let drop_results t ids =
-  t.latest <- Option.map (fun f -> without_results f ids) t.latest;
-  match t.latest with
-  | Some { probes = []; _ } | None -> t.frame_wall_ms <- None
-  | Some _ -> ()
-
 let rec pump_until t ready =
   match ready () with
   | Some v -> v
@@ -170,16 +199,23 @@ let take tbl key () =
       Some v
   | None -> None
 
-let send_request t c =
-  let id = t.next_id in
-  t.next_id <- id + 1;
-  t.transport.send (Wire.Request { id; call = c });
-  id
+let sampled_over t () =
+  if Option.fold ~none:true ~some:Sampled_probes.over t.sampled then Some ()
+  else None
 
-let result_of = function
-  | Ok result -> result
-  | Error e -> raise (Effects.Rpc_error e)
+(* A set left a moment ago goes on; another one waits until it is off. *)
+let sample t ~rest_ms probes =
+  let goes_on =
+    Option.fold ~none:false
+      ~some:(fun s -> Sampled_probes.taken_up s probes)
+      t.sampled
+  in
+  if not goes_on then (
+    pump_until t (sampled_over t);
+    t.sampled <-
+      Some (Sampled_probes.start ~send:(send_request t) ~rest_ms probes))
 
+let end_sample t = Option.iter Sampled_probes.leave t.sampled
 let call t c = result_of (pump_until t (take t.responses (send_request t c)))
 let decoded_call t decode c = decoded (decode (call t c))
 

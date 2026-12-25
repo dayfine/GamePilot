@@ -60,6 +60,8 @@ type t = {
       (** every [lease.acquire] takes the lease from another holder (v1.28) *)
   mutable watch_notes : string list;
       (** the newer watch notes this daemon takes, from its [hello] (v1.35) *)
+  mutable sampled : Sampled_probes.t option;
+      (** the probes looked at now and then only *)
 }
 (** Mutable client-side state for one daemon connection. *)
 
@@ -91,6 +93,15 @@ val pump_watched : t -> Wire.frame option
 
 val frames_due : t -> string list -> unit
 (** After subscribing [ids]: frames are due from now, if they were not. *)
+
+val sample : t -> rest_ms:float -> Wire.probe_spec list -> unit
+(** Looks at these probes now and then ({!Sampled_probes}), from now to
+    {!end_sample}, whatever the program waits on. Returns at once, unless
+    another set is still going off. *)
+
+val end_sample : t -> unit
+(** Ends it, without a wait: a look under way is finished first, and a {!sample}
+    of the same probes goes on where this one was. *)
 
 val drop_results : t -> string list -> unit
 (** After unsubscribing [ids], or swapping their probes: the latest frame drops

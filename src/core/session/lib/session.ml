@@ -190,6 +190,9 @@ let answer : type a. t -> a Effect.t -> (unit -> a) option =
   | Effects.Camera_place.Swap probes -> Some (fun () -> swap_probes t probes)
   | Effects.Subscribe probes -> Some (fun () -> subscribe t probes)
   | Effects.Unsubscribe ids -> Some (fun () -> unsubscribe t ids)
+  | Effects.Sample { probes; rest_ms } ->
+      Some (fun () -> sample t ~rest_ms probes)
+  | Effects.End_sample -> Some (fun () -> end_sample t)
   | Effects.Show_plan plan ->
       Some
         (fun () -> t.transport.send (Wire.Notification (Wire.Watch_plan plan)))

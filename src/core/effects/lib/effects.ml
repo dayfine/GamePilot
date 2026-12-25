@@ -48,6 +48,8 @@ type _ Effect.t +=
   | Upload_template : string -> template_hash Effect.t
   | Subscribe : Wire.probe_spec list -> string list Effect.t
   | Unsubscribe : string list -> string list Effect.t
+  | Sample : { probes : Wire.probe_spec list; rest_ms : float } -> unit Effect.t
+  | End_sample : unit Effect.t
   | Show_plan : Wire.Watch.plan -> unit Effect.t
   | Show_log : string -> unit Effect.t
   | Show_run : Wire.Watch_run.t -> unit Effect.t
@@ -175,6 +177,10 @@ let with_probes probes f =
   | exception e ->
       release ();
       raise e
+
+let with_sampled_probes ~rest_ms probes f =
+  Effect.perform (Sample { probes; rest_ms });
+  Fun.protect ~finally:(fun () -> Effect.perform End_sample) f
 
 (* A wait on the game, where a program over its time is stopped. Replace and
    Race_swapped are not: they go on from a race the program already started. A

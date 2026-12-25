@@ -114,6 +114,9 @@ type _ Effect.t +=
         (** {!subscribe}: subscribes probes and returns their ids. *)
   | Unsubscribe : string list -> string list Effect.t
         (** {!unsubscribe}: unsubscribes probe ids and returns removed ids. *)
+  | Sample : { probes : Wire.probe_spec list; rest_ms : float } -> unit Effect.t
+        (** {!with_sampled_probes}: starts it. *)
+  | End_sample : unit Effect.t  (** {!with_sampled_probes}: ends it. *)
   | Show_plan : Wire.Watch.plan -> unit Effect.t
         (** {!show_plan}: publishes the watch page's plan summary. *)
   | Show_log : string -> unit Effect.t
@@ -259,6 +262,13 @@ val with_probes : Wire.probe_spec list -> (unit -> 'a) -> 'a
     also when [f] raises (unless the connection is gone). Calls nest, so each
     phase names every probe its readers need and pays for them only while it
     runs. *)
+
+val with_sampled_probes :
+  rest_ms:float -> Wire.probe_spec list -> (unit -> 'a) -> 'a
+(** {!with_probes} for probes too slow to read on every picture: read on one or
+    two, then not for [rest_ms], during a race too; a frame has their results
+    only when it was. One set at a time, inside a {!with_probes}; a next call
+    with the same probes goes on where this one was. *)
 
 val within_time : limit_ms:int -> (unit -> 'a) -> 'a option
 (** [within_time ~limit_ms f] is [Some] [f]'s result, or [None] when [f] waits
