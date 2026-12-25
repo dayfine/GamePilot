@@ -99,6 +99,13 @@ let decodes_landmarks _ =
               ];
           }))
 
+(* Each kind is looked up on its own, so a name may be used once in each; and
+   a landmark may be looked for on legs that do not show it. *)
+let takes landmarks _ =
+  assert_that
+    (Result.map ignore (decode ~landmarks good))
+    (equal_to ~printer:show_error (Ok ()))
+
 let refused ?landmarks route error _ =
   assert_that
     (Result.map ignore (decode ?landmarks route))
@@ -176,8 +183,11 @@ let route_refusals =
       "route.json: legs[0].shows.surface needs one of at_least and at_most." );
     ( "a surface nothing reads",
       one ~until:{|{"surface": "rock_trail", "at_least": 0.5}|} (),
-      "route.json: legs[0].until.surface: nothing reads \"rock_trail\", only \
-       grass." );
+      "route.json: legs[0].until.surface: a described route takes only grass, \
+       not \"rock_trail\"." );
+    ( "two legs of one name",
+      route_of [ first_leg; last_leg; last_leg ],
+      "route.json: two legs are named \"to the huts\"." );
     ( "a landmark that is not described",
       one ~shows:{|{"landmark": "tower"}|} (),
       "route.json: leg \"to the huts\": the landmark \"tower\" is not \
@@ -200,24 +210,43 @@ let unread_huts read_by =
          read_by)
     ()
 
+let huts_on legs =
+  landmarks_of
+    ~huts:
+      (Printf.sprintf
+         {|{"landmark": "huts", "looks": "white huts", "read_by": "hut finder",
+            "on_legs": [%s]}|}
+         legs)
+    ()
+
 let landmark_refusals =
   [
     ( "a landmark nothing reads",
       unread_huts "",
-      "route.json: leg \"to the huts\": nothing reads the landmark \"huts\"." );
+      "landmarks.json: landmark \"huts\": read_by names no reader, but the leg \
+       \"to the huts\" looks for it." );
     ( "a landmark with an empty reader",
       unread_huts {| "read_by": " ",|},
-      "route.json: leg \"to the huts\": nothing reads the landmark \"huts\"." );
+      "landmarks.json: landmark \"huts\": read_by names no reader, but the leg \
+       \"to the huts\" looks for it." );
     ( "a sight nothing reads",
       landmarks_of ~dialog:{|{"sight": "dialog", "looks": "a text box"}|} (),
-      "route.json: leg \"to the huts\": nothing reads the sight \"dialog\"." );
+      "landmarks.json: sight \"dialog\": read_by names no reader, but the leg \
+       \"to the huts\" looks for it." );
+    ( "two landmarks of one name",
+      landmarks_of ~huts:(huts ^ ", " ^ huts) (),
+      "landmarks.json: two landmarks are named \"huts\"." );
+    ( "two sights of one name",
+      landmarks_of ~dialog:(dialog ^ ", " ^ dialog) (),
+      "landmarks.json: two sights are named \"dialog\"." );
     ( "a landmark on a leg that is not there",
-      landmarks_of
-        ~huts:
-          {|{"landmark": "huts", "looks": "white huts", "read_by": "hut finder",
-             "on_legs": ["to the tower"]}|}
-        (),
-      "route.json: landmark \"huts\": the route has no leg \"to the tower\"." );
+      huts_on {|"to the huts", "to the tower"|},
+      "landmarks.json: landmark \"huts\": the route has no leg \"to the \
+       tower\"." );
+    ( "a landmark shown on a leg that on_legs leaves out",
+      huts_on {|"round the bend"|},
+      "landmarks.json: landmark \"huts\": the leg \"to the huts\" shows it, \
+       but on_legs leaves that leg out." );
     ( "an unknown field of a landmark",
       unread_huts {| "at": [1, 2],|},
       "landmarks.json: landmarks[0].at is not a known field." );
@@ -235,6 +264,16 @@ let suite =
   >::: [
          "a route decodes" >:: decodes;
          "its landmarks decode" >:: decodes_landmarks;
+         "a sight may have a landmark's name"
+         >:: takes
+               (landmarks_of
+                  ~dialog:
+                    (dialog
+                   ^ {|, {"sight": "huts", "looks": "a sign", "read_by": "x"}|}
+                    )
+                  ());
+         "a landmark may be on more legs than show it"
+         >:: takes (huts_on {|"round the bend", "to the huts"|});
        ]
        @ List.map
            (fun (name, route, error) ->

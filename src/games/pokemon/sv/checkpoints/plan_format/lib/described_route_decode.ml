@@ -31,7 +31,7 @@ let headings ~where obj =
         items
   | _ -> F.error "%sheading_deg must be a list of one or more headings." where
 
-(* The walk reads no other surface. *)
+(* The only surface a described route takes; the program reads others too. *)
 let grass ~where obj =
   let* () = known_fields_only ~where [ "surface"; "at_least"; "at_most" ] obj in
   let* surface = F.string ~where "surface" obj in
@@ -46,7 +46,8 @@ let grass ~where obj =
   | "grass", _, _ ->
       F.error "%ssurface needs one of at_least and at_most." where
   | other, _, _ ->
-      F.error "%ssurface: nothing reads %S, only grass." where other
+      F.error "%ssurface: a described route takes only grass, not %S." where
+        other
 
 let shows ~where leg =
   let* obj = Engine_plan_format.Plan_fields.object_field ~where "shows" leg in
@@ -128,8 +129,10 @@ let file name read json =
   read ~where:(name ^ ": ") obj
 
 let section ~route:route_json ~landmarks:landmarks_json =
-  let* route = file "route.json" route route_json in
-  let* landmarks = file "landmarks.json" landmarks_file landmarks_json in
+  let route_file = "route.json" and landmarks_name = "landmarks.json" in
+  let* route = file route_file route route_json in
+  let* landmarks = file landmarks_name landmarks_file landmarks_json in
   match check route landmarks with
   | Ok () -> Ok (route, landmarks)
-  | Error detail -> F.error "route.json: %s." detail
+  | Error (In_route detail) -> F.error "%s: %s." route_file detail
+  | Error (In_landmarks detail) -> F.error "%s: %s." landmarks_name detail

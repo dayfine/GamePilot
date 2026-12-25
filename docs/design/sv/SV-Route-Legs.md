@@ -35,12 +35,13 @@ One folder for each section, `src/games/pokemon/sv/programs/autostory/routes/<se
 | `until` | What ends the leg: a share of grass, a heading, or a sight such as the scene's text box |
 
 A share is `at_least` (in the box straight ahead) or `at_most` (in every box: left, middle, right).
-Grass is the only surface the walk reads.
+Grass is the only surface a described route takes.
 
 `Described_route_decode` refuses unknown fields, no legs or headings, a missing `shows` or `until`,
 a heading outside -180 to 180, a share outside 0 to 1, a landmark or sight that `landmarks.json`
 does not describe, and one that has no `read_by`. `read_by` is text for a person: the check is that
-it is there, not that the reader works.
+it is there, not that the reader works. It also refuses two legs, two landmarks or two sights of one
+name, and `on_legs` that leaves out a leg showing the landmark or names one the route does not have.
 
 **Heading 0 is the way the camera faces when the player first stands outside the section's starting
 door and has control, before any stick.** Every section uses this rule, so the files do not repeat it.

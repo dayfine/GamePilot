@@ -38,7 +38,8 @@ type landmark = {
   name : string;
   looks : string;  (** what a person sees *)
   read_by : string option;  (** what finds it; [None]: nothing does yet *)
-  on_legs : string list;  (** the legs it is looked for on, by name *)
+  on_legs : string list;
+      (** the legs it is looked for on, by name: all that show it, maybe more *)
 }
 (** Something in the scenery that a leg heads for or passes. *)
 
@@ -56,7 +57,13 @@ type landmarks = {
 }
 (** All that a section's legs may name. *)
 
-val check : route -> landmarks -> (unit, string) result
-(** [Error] when the two are of different sections, when a leg names a landmark
-    or sight that is not described or that nothing reads, or when a landmark
-    names a leg the route does not have. *)
+(** What is wrong, by the file to put right. *)
+type mistake =
+  | In_route of string  (** in the legs, or the two are of different sections *)
+  | In_landmarks of string  (** in what the legs look for *)
+
+val check : route -> landmarks -> (unit, mistake) result
+(** [Error] when the two are of different sections, when two legs, two landmarks
+    or two sights share a name, when a leg names a landmark or sight that is not
+    described or that nothing reads, or when a landmark's [on_legs] leaves out a
+    leg that shows it or names one the route does not have. *)
