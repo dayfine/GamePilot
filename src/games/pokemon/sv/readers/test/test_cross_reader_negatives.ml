@@ -55,12 +55,15 @@ let orthworm_frames =
 let stairs = [ "stairs-below"; "stairs-climbing"; "stairs-top" ]
 let path = [ "overworld-mailbox"; "overworld-path" ]
 
-(* Area Zero with no minimap: a scene's end and Station 3's door. *)
+(* Area Zero with no minimap: a scene's end, a battle's and Station 3's door. *)
 let area_zero_without_minimap =
   [
+    "girafarig-beside-player";
+    "girafarig-tail-over-grass";
     "none-station-door-at";
     "none-station-door-from-lawn";
     "none-station-door-near";
+    "none-station-door-panel";
     "none-station-wall-from-lawn";
     "raichu-downhill";
   ]
@@ -188,7 +191,7 @@ let known_defects =
         ("map_app", 2);
         ("overworld", 4);
         ("remember-moves", 1);
-        ("standout-pokemon", 2);
+        ("standout-pokemon", 4);
         ("summary", 3);
       ];
     defect "Battle_party_menu"

@@ -91,6 +91,23 @@ let expected =
     ("none-station-door-at", []);
     ("none-station-wall-from-lawn", []);
     ("none-station-door-from-lawn", []);
+    (* The same door frame, a corner of it or a piece between its ivy that has
+       as little of the walls' own hue as a Pokémon. *)
+    ("none-station-door-corner", []);
+    ("none-station-door-panel", []);
+    ("none-station-door-arriving", []);
+    (* A tail's eye has as much of that hue: its place is beside a body. *)
+    ( "girafarig-tail-over-grass",
+      [ (Standout.Warm, (1100., 835.)); (Standout.Warm, (1352., 533.)) ] );
+    ("girafarig-beside-player", [ (Standout.Warm, (476., 714.)) ]);
+    ( "raichu-tail-far",
+      [
+        (Standout.Warm, (1884., 552.));
+        (Standout.Warm, (1777., 376.));
+        (Standout.Warm, (1329., 336.));
+        (Standout.Warm, (1534., 282.));
+        (Standout.Warm, (1700., 274.));
+      ] );
     (* A Flamigo in the shade, far by its other colours and near by its pink. *)
     ("flamigo-shade-far", [ (Standout.Red_and_white, (927., 135.)) ]);
     ("flamigo-shade", [ (Standout.Vivid, (919., 284.)) ]);
@@ -125,8 +142,8 @@ let missed =
     ("volcarona-ahead", "small white ones, far", 2);
   ]
 
-(* The far Volcarona's second wing. *)
-let read_twice = 1
+(* The far Volcarona's second wing, a Girafarig's tail and a Raichu's. *)
+let read_twice = 3
 
 (* A shift drops a leg or a wing's edge from the box. *)
 let near = 30.
@@ -152,11 +169,11 @@ let frame_case (path, probes) =
   let seen = String.concat " " (List.map text (seen_in probes)) in
   assert_bool (path ^ ": " ^ seen) (right (path, probes))
 
-(* Of 513. *)
-let min_shifted_right = 287
+(* Of 567. *)
+let min_shifted_right = 321
 
-(* Of the 180 shifted frames of the pictures without a Pokémon. *)
-let max_shifted_false = 53
+(* Of the 207 shifted frames of the pictures without a Pokémon. *)
+let max_shifted_false = 58
 
 let shifted_floor _ =
   let n = List.length (List.filter right shifted) in
@@ -229,23 +246,44 @@ let could_be_one (s : Shapes.shape) =
   && Sv_readers.Standout_place.possible_but_low s.box
   && not (Sv_readers.Standout_place.part_of_a_person s.box)
 
+let paint_of_beside (s : Shapes.shape) =
+  s.paint_beside /. Float.max 1. s.warm_beside
+
+(* What the reader takes for a wall by its own hue alone. *)
+let bar_of_own = 0.69
+
 (* A yellow Pokémon and a station's yellow wall are told apart by how much of
-   the yellow is the walls' own. *)
+   the yellow is the walls' own, in the shape or, where that is as little as in
+   a tail, beside it. *)
 let headroom _ =
   let stations, others = List.partition is_station frames in
-  let paint shapes = List.map paint_of_yellow shapes in
-  let most =
-    List.fold_left Float.max 0. (paint (List.concat_map yellow_ones others))
-  and least =
-    List.fold_left Float.min 1.
-      (paint (List.filter could_be_one (List.concat_map shapes_in stations)))
+  let most = List.fold_left Float.max 0.
+  and least = List.fold_left Float.min 1. in
+  let own shapes = List.map paint_of_yellow shapes in
+  let walls = List.filter could_be_one (List.concat_map shapes_in stations) in
+  let plain, mixed =
+    List.partition (fun s -> paint_of_yellow s > bar_of_own) walls
+  in
+  let pokemon = List.concat_map yellow_ones others in
+  let much_beside (s : Shapes.shape) = s.paint_beside >= 1000. in
+  let beside shapes =
+    List.map paint_of_beside (List.filter much_beside shapes)
   in
   Printf.printf
     "standout pokemon headroom: wall paint in the yellow, most in a Pokémon \
-     %.2f, least in a station's wall %.2f (the bar is 0.69; a shape is also \
-     judged by its place, size and ring of grass)\n"
-    most least;
-  assert_bool "they are apart" (most < least)
+     %.2f, least in a station's wall %.2f (the bar is 0.69), but for %d pieces \
+     of wall with less; in the yellow beside it, most by a Pokémon %.2f, least \
+     by those %.2f (the bar is 0.60)\n"
+    (most (own pokemon))
+    (least (own plain))
+    (List.length mixed)
+    (most (beside pokemon))
+    (least (beside mixed));
+  assert_bool "apart by their own" (most (own pokemon) < least (own plain));
+  assert_bool "apart by what is beside"
+    (most (beside pokemon) < least (beside mixed));
+  assert_bool "every such piece has much beside it"
+    (List.for_all much_beside mixed)
 
 let every_frame_probed _ =
   let every = List.length expected in

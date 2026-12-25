@@ -45,6 +45,9 @@ type shape = {
   solid : float;  (** its pixels over its box's *)
   best_ring : float;  (** the most ground round any piece *)
   ringed : float;  (** the ground round every piece, over the box's outline *)
+  warm_beside : float;
+      (** the warm pixels within 200 px of the box and not in it *)
+  paint_beside : float;  (** those of the walls' paint among them *)
 }
 (** One thing that stands out from the ground. *)
 

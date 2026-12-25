@@ -204,6 +204,7 @@ let looks =
   ]
 
 let some_red = 0.001
+let paint_of_warm s = s.colours.wall_paint /. Float.max some_red s.colours.warm
 
 let fits s look =
   let c = s.colours in
@@ -221,17 +222,30 @@ let fits s look =
       (look.blues, c.vivid_blue +. c.soft_blue);
       (look.pastel, c.soft_blue +. c.pale);
       (look.violets, c.violet);
-      (look.paint_of_warm, c.wall_paint /. Float.max some_red c.warm);
+      (look.paint_of_warm, paint_of_warm s);
       (look.aspect_of_box, aspect s);
       (look.tall, height s.box);
       (look.filled, s.solid);
     ]
 
+(* A piece of a yellow wall or door frame between its ivy can have as little of
+   the walls' own hue as a Pokémon's tail (0.40 to 0.62 of its yellow), but the
+   yellow beside it is wall too: 7,300 pixels and more of that hue, 0.87 to 0.96
+   of it. Beside a tail is its body: 0.36 at most where there are over 1,000. *)
+let least_paint_of_wall = 0.3
+let least_paint_beside = 2000.
+let least_paint_of_beside = 0.6
+
+let part_of_a_wall s =
+  paint_of_warm s >= least_paint_of_wall
+  && s.paint_beside >= least_paint_beside
+  && s.paint_beside >= least_paint_of_beside *. s.warm_beside
+
 let kind_of s =
   let looks =
     if Standout_place.part_of_a_person s.box then low_looks else looks
   in
-  if stands_out s then
+  if stands_out s && not (part_of_a_wall s) then
     List.find_opt (fun (_, look) -> fits s look) looks |> Option.map fst
   else None
 
