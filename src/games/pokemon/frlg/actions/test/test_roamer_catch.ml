@@ -323,13 +323,13 @@ let bank_loop_tests =
         (equal_to false) );
   ]
 
-(* The fake game: the lead read, the ball's row, the search's find and the
+(* The fake game: the lead read, the ball held or not, the search's find and the
    catch's outcome scripted; the steps taken recorded in order. *)
 type fake = { mutable steps : string list }
 
 (* [outcome] for every catch, or [outcomes] in turn (the last kept); [fled]:
    whether each battle that ended showed the flight. *)
-let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
+let fake ?(lead_moves = known) ?lead_level ?(held = true)
     ?(found = Roamer_catch.Shiny_intro) ?(outcome = CR.Caught CR.empty_summary)
     ?(outcomes = []) ?(fled = false) ?fled_asleep ?(status_out = false) () =
   let f = { steps = [] } in
@@ -355,17 +355,17 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
               level = lead_level;
               moves = Some lead_moves;
             });
-      ball_row =
+      ball_held =
         (fun _ ->
           did "ball";
-          Ok row);
+          Ok held);
       find_roamer =
         (fun ~from_fly_spot ->
           did (if from_fly_spot then "find from the fly spot" else "find");
           found);
       catch =
-        (fun ~ball_row ~decide:_ _ ->
-          did (Printf.sprintf "catch row %d" ball_row);
+        (fun ~decide:_ _ ->
+          did "catch";
           next_outcome ());
       foe_fled = (fun () -> fled);
       foe_fled_asleep = (fun () -> fled_asleep);
@@ -388,10 +388,10 @@ let fake ?(lead_moves = known) ?lead_level ?(row = Some 2)
   in
   (f, steps)
 
-let run ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled
+let run ?lead_moves ?lead_level ?held ?found ?outcome ?outcomes ?fled
     ?fled_asleep ?status_out ?extra () =
   let f, steps =
-    fake ?lead_moves ?lead_level ?row ?found ?outcome ?outcomes ?fled
+    fake ?lead_moves ?lead_level ?held ?found ?outcome ?outcomes ?fled
       ?fled_asleep ?status_out ()
   in
   (f, Roamer_catch.run steps (plan ?extra ()) ~party:4)
@@ -411,7 +411,7 @@ let run_tests =
   [
     ( "a catch: its steps in order" >:: fun _ ->
       let f, _ = run () in
-      steps_are [ "lead"; "ball"; "find"; "catch row 2"; "finish"; "star 5" ] f
+      steps_are [ "lead"; "ball"; "find"; "catch"; "finish"; "star 5" ] f
     );
     ( "a catch passes" >:: fun _ ->
       let _, r = run () in
@@ -430,7 +430,7 @@ let run_tests =
       let _, r = run ~lead_level:100 () in
       assert_that (code r) (equal_to "ok") );
     ( "no ball: nothing searched" >:: fun _ ->
-      let f, _ = run ~row:None () in
+      let f, _ = run ~held:false () in
       steps_are [ "lead"; "ball" ] f );
     ( "a plain intro: no catch" >:: fun _ ->
       let f, _ = run ~found:Plain_intro () in
@@ -451,9 +451,9 @@ let run_tests =
           "lead";
           "ball";
           "find from the fly spot";
-          "catch row 2";
+          "catch";
           "find";
-          "catch row 2";
+          "catch";
           "finish";
           "star 5";
         ]
@@ -475,9 +475,9 @@ let run_tests =
           "lead";
           "ball";
           "find";
-          "catch row 2";
+          "catch";
           "find";
-          "catch row 2";
+          "catch";
           "finish";
           "star 5";
         ]
@@ -490,7 +490,7 @@ let run_tests =
         (equal_to 3) );
     ( "a Roar (no flight read) is not hunted again" >:: fun _ ->
       let f, _ = run ~outcome:(CR.Foe_ended CR.empty_summary) () in
-      steps_are [ "lead"; "ball"; "find"; "catch row 2" ] f );
+      steps_are [ "lead"; "ball"; "find"; "catch" ] f );
     ( "the status move out of PP: reloaded as status_move_out" >:: fun _ ->
       let f, r =
         run ~status_out:true
@@ -499,7 +499,7 @@ let run_tests =
       in
       assert_that (code r) (equal_to "status_move_out");
       assert_that (repeats r) (equal_to false);
-      steps_are [ "lead"; "ball"; "find"; "catch row 2" ] f );
+      steps_are [ "lead"; "ball"; "find"; "catch" ] f );
     ( "a roared battle is lost" >:: fun _ ->
       let _, r = run ~outcome:(CR.Foe_ended CR.empty_summary) () in
       assert_that (code r) (equal_to "roamer_catch_lost") );
@@ -519,10 +519,10 @@ let bank_run ?fled ?outcome () = run ?fled ?outcome ~extra:{|"mode": "bank"|} ()
 
 let bank_run_tests =
   [
-    ( "a bank: no ball row, run from asleep, settled, passes" >:: fun _ ->
+    ( "a bank: no ball held, run from asleep, settled, passes" >:: fun _ ->
       let f, r = bank_run ~outcome:(got_away Asleep) () in
       assert_that (code r) (equal_to "ok");
-      steps_are [ "lead"; "find"; "catch row 0"; "settle" ] f );
+      steps_are [ "lead"; "find"; "catch"; "settle" ] f );
     ( "a bank that ran from an awake roamer is lost" >:: fun _ ->
       let _, r = bank_run ~outcome:(got_away Healthy) () in
       assert_that (code r) (equal_to "roamer_catch_lost") );
@@ -537,7 +537,7 @@ let bank_run_tests =
       in
       assert_that (code r) (equal_to "ok");
       steps_are
-        [ "lead"; "find"; "catch row 0"; "find"; "catch row 0"; "settle" ]
+        [ "lead"; "find"; "catch"; "find"; "catch"; "settle" ]
         f );
     ( "Hypnosis lands, then it flees asleep: banked, no second hunt" >:: fun _ ->
       let f, r =
@@ -545,7 +545,7 @@ let bank_run_tests =
           ~outcome:(CR.Foe_ended CR.empty_summary) ()
       in
       assert_that (code r) (equal_to "ok");
-      steps_are [ "lead"; "find"; "catch row 0" ] f );
+      steps_are [ "lead"; "find"; "catch" ] f );
     ( "flights in a bank past lost_battles are lost" >:: fun _ ->
       let f, r =
         bank_run ~fled:true ~outcome:(CR.Foe_ended CR.empty_summary) ()

@@ -7,17 +7,11 @@
     or timeout. A ball counts as a catch only on the nickname question
     ({!Battle_catch_end}). Its policies are {!Catch_policies}. *)
 
-type bag_layout = {
-  ball_row : int;
-      (** 0-based row of the target Poké Ball from the top of the Poké Balls
-          pocket. *)
-}
-(** Bag row offsets used when throwing a ball in battle. *)
-
 type config = {
   initial_active_slot : int;
       (** 1-based party slot sent out at the start of the battle. *)
-  bag : bag_layout;  (** Bag pocket row offsets. *)
+  ball : Battle_ball.choice;
+      (** How each throw finds its ball; not read in the Safari Zone. *)
   medicines : string list;
       (** The policy's medicines, status cures and revives by slug, used by name
           ({!Battle_medicine}); each counts as held until its first use reads
@@ -34,7 +28,8 @@ val default_event_timeout_ms : int
 (** Default timeout in ms when waiting for the next battle event (30000 ms). *)
 
 val default_config : config
-(** Default party slot, bag rows, no medicines, and battle event timeout. *)
+(** Default party slot, the ball the policy names, no medicines, and battle
+    event timeout. *)
 
 val config_for : Pokemon_catch.Catch_state.policy -> config
 (** {!default_config} with the policy's [medicines], [status_cures] and
@@ -42,6 +37,10 @@ val config_for : Pokemon_catch.Catch_state.policy -> config
 
 val make :
   ?battle:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
+  ?throw_ball:
+    (Battle_ball.choice ->
+    string ->
+    (Battle_ball.outcome, Pokemon_engine.Failure.cause) result) ->
   ?use_medicine:
     (string -> (Battle_medicine.outcome, Pokemon_engine.Failure.cause) result) ->
   ?use_revive:
@@ -54,6 +53,6 @@ val make :
   config ->
   Pokemon_catch.Catch_runner.game_steps
 (** Build FRLG {!Pokemon_catch.Catch_runner.game_steps}, by default on
-    {!Frlg_battle.Battle_steps} (each frame to [foe_flight]) and
+    {!Frlg_battle.Battle_steps} (each frame to [foe_flight]), {!Battle_ball} and
     {!Battle_medicine} ([use_revive]: by party-list row). After a ball, the
     battle's end or a Yes/No goes to [catch_end], never the end alone. *)

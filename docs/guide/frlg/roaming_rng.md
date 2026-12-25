@@ -41,9 +41,8 @@ Repel left under the bag's cursor, with no search.
 
 Keep a Master Ball in the Poké Balls pocket: each attempt whose intro is not shiny throws one to
 catch the roamer for its Summary, which calibrates the next attempt. The roamer flees on its first
-turn, so only a Master Ball is sure; the reset gives it back. It throws the pocket's top row;
-`--options cal_ball_row=N` names another row (from 0) when the Master Ball is not on top. A shiny
-intro gets no ball.
+turn, so only a Master Ball is sure; the reset gives it back. The bag is read for it by name;
+`--options cal_ball_row=N` throws from a row (from 0) instead. A shiny intro gets no ball.
 
 On the Switch, `--options max_rare_candies=N` lets a missed catch whose Summary matches several
 RNG states use up to N Rare Candies on it, reading its stats again after each, to tell the states
@@ -85,7 +84,7 @@ Give each as `--options KEY=VALUE`:
 | `target` | raikou \| entei \| suicune | optional | the roaming legendary the save's starter gives (Squirtle: raikou, Bulbasaur: entei, Charmander: suicune; default raikou, the plan's) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 | `lead` | text | optional | party member of level 23 to 50 that 00-celio-west puts first, so a Repel keeps Route 7's wild Pokemon off but not the roamer (species slug; default pidgeotto, the plan's) |
-| `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row of the Master Ball that catches a missed roamer for calibration; a shiny gets no ball (default 0) |
+| `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row of the Master Ball that catches a missed roamer for calibration; a shiny gets no ball (default: found by name) |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back, except for a catch kept by keep_plain (default 0: none) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |

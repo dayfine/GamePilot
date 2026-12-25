@@ -84,10 +84,10 @@ type t = {
           wild battle intro to skip catch turns and balls on visual misses.
           Defaults to [true] when [frame_model = "switch"], whatever the
           [catch_mode], [false] otherwise. *)
-  cal_ball_row : int;
+  cal_ball_row : int option;
       (** 0-based row in the Poké Balls pocket thrown during fast non-shiny
-          calibration catches (default [0]; e.g. [1] for Master Ball on row 1).
-      *)
+          calibration catches (e.g. [1] for a Master Ball on row 1); [None], the
+          default: the plan's ["ball"], found by name. *)
   keep_plain : bool;
       (** ["keep_plain"] (default [false]): a catch without the star that reads
           as [species] ends the action too, kept to breed from
@@ -195,9 +195,9 @@ val resolved_cal_ball_row :
   where:string ->
   options:Run_options.t ->
   Json_field.obj ->
-  (int, string) result
+  (int option, string) result
 (** Resolves the calibration ball pocket row from [--options cal_ball_row=N],
-    then ["cal_ball_row"] in [args], defaulting to [0] ([0..20]). *)
+    then ["cal_ball_row"] in [args] ([0..20]); [None] where neither names one. *)
 
 val advances : where:string -> Json_field.obj -> (int * int, string) result
 (** Reads optional ["advances"] as [[min, max]] with [0 <= min <= max],

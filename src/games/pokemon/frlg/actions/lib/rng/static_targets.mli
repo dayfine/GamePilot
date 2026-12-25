@@ -78,9 +78,10 @@ val miss_catch :
 
 val read_shiny_ball_row :
   where:string ->
-  cal_ball_row:int ->
+  cal_ball_row:int option ->
   park_on_shiny:bool ->
   Json_field.obj ->
   (int option, string) result
 (** Reads ["shiny_ball_row": "cal"]: the shiny's catch throws the [cal_ball_row]
-    ball. An error with [park_on_shiny], which catches nothing. *)
+    ball (the plan's by name without one). An error with [park_on_shiny], which
+    catches nothing. *)

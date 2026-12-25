@@ -41,10 +41,10 @@ type plan = {
       (** When [true], run {!Frlg_readers.Shiny_encounter_detector} during the
           battle intro to skip full catch turns on visual misses. Defaults to
           [true] on ["switch"], whatever the [catch_mode], [false] otherwise. *)
-  cal_ball_row : int;
+  cal_ball_row : int option;
       (** 0-based row in the Poké Balls pocket thrown during fast non-shiny
-          calibration catches on Switch (default [0], overridable via
-          [--options cal_ball_row=N]). *)
+          calibration catches on Switch ([None], the default: the plan's
+          ["ball"]; overridable via [--options cal_ball_row=N]). *)
   catch_misses : bool;
       (** Catch each Switch miss for a calibration sample ([true] by default).
           [false]: reset at once and time another target, the offsets unchanged;
@@ -55,10 +55,10 @@ type plan = {
           a person, or for a roamer fled ({!Roamer_hunt}) so the save keeps it
           roaming. *)
   shiny_ball_row : int option;
-      (** With ["shiny_ball_row": "cal"], [Some cal_ball_row]: the catch of an
-          intro that may be shiny throws that row's ball (a Master Ball for a
-          roamer, which flees on its first turn) in place of the plan's
-          ["ball"]. Not with [park_on_shiny]. *)
+      (** With ["shiny_ball_row": "cal"], [cal_ball_row]: the catch of an
+          intro that may be shiny throws that row's ball in place of the plan's
+          ["ball"] (a Master Ball only when that is the plan's ball). Not with
+          [park_on_shiny]. *)
   trigger : trigger;
       (** What starts the encounter ([Talk] by default), which also picks the
           in-game timing. *)

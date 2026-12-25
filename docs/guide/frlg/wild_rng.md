@@ -155,8 +155,8 @@ console in `consoles.json` whose controller board `--serial` is); a Switch run o
 board is refused before any button.
 
 With `visual_shiny_check` (on by default on the Switch with a
-catch policy) a miss is caught with the `cal_ball_row` ball, its Summary stats give the seed and
-advance it really hit, and the console's offsets are refined before the next reset
+catch policy) a miss is caught with the plan's ball (or the `cal_ball_row` one), its Summary stats
+give the seed and advance it really hit, and the console's offsets are refined before the next reset
 (`Frlg_rng.Rolling_calibrator`), as the C++ calibrates. With `keep_plain`, a miss that ends the
 action is calibrated on the same way but not reset, so Rare Candies used on it stay used.
 

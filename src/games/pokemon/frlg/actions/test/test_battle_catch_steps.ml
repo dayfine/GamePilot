@@ -159,11 +159,22 @@ let run_with_hud frames f =
 let test_cfg : Battle_catch_steps.config =
   {
     initial_active_slot = 1;
-    bag = { ball_row = 2 };
+    ball = On_row { row = 2; master_ok = false };
     medicines = [];
     event_timeout_ms = 5000;
     safari_species = None;
   }
+
+(* The throw as the fake battle's item use, its row the choice's (0 by name). *)
+let fake_throw (battle : _ B.game_steps) choice name =
+  let row =
+    match choice with Battle_ball.Named -> 0 | On_row { row; _ } -> row
+  in
+  let used = battle.use_item { pocket = Poke_balls; row; on_slot = None } in
+  Ok (if used then Battle_ball.Thrown name else Not_thrown "none")
+
+let make_steps ~battle =
+  Battle_catch_steps.make ~battle ~throw_ball:(fake_throw battle)
 
 (* The screens after a ball, read as a catch (Battle_catch_end has its own
    test): what the battle's end then gives. *)
@@ -197,7 +208,7 @@ let test_phase1_two_mon_catch () =
   let outcome, sub_count =
     run_with_hud frames (fun () ->
         let steps =
-          Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg
+          make_steps ~battle ~catch_end:caught_end test_cfg
         in
         Catch_runner.run steps policy)
   in
@@ -228,7 +239,7 @@ let test_phase2_one_mon_catch () =
   let outcome, _ =
     run_with_hud frames (fun () ->
         let steps =
-          Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg
+          make_steps ~battle ~catch_end:caught_end test_cfg
         in
         Catch_runner.run steps policy)
   in
@@ -245,7 +256,7 @@ let test_phase2_one_mon_catch () =
       [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ]
       (fun () ->
         Catch_runner.run
-          (Battle_catch_steps.make ~battle:battle_nick ~catch_end:caught_end
+          (make_steps ~battle:battle_nick ~catch_end:caught_end
              test_cfg)
           policy)
   in
@@ -280,7 +291,7 @@ let test_phase2_paralysis_catch () =
   let outcome, _ =
     run_with_hud frames (fun () ->
         let steps =
-          Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg
+          make_steps ~battle ~catch_end:caught_end test_cfg
         in
         Catch_runner.run steps policy)
   in
@@ -301,7 +312,7 @@ let test_use_next_and_forced_switch () =
   let outcome, _ =
     run_with_hud frames (fun () ->
         let steps =
-          Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg
+          make_steps ~battle ~catch_end:caught_end test_cfg
         in
         Catch_runner.run steps policy)
   in
@@ -323,7 +334,7 @@ let test_no_balls_and_foe_ended_and_pause () =
       [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ]
       (fun () ->
         Catch_runner.run
-          (Battle_catch_steps.make ~battle:battle_nb ~catch_end:caught_end
+          (make_steps ~battle:battle_nb ~catch_end:caught_end
              test_cfg)
           policy)
   in
@@ -335,7 +346,7 @@ let test_no_balls_and_foe_ended_and_pause () =
   let outcome_fe, _ =
     run_with_hud [] (fun () ->
         Catch_runner.run
-          (Battle_catch_steps.make ~battle:battle_fe ~catch_end:caught_end
+          (make_steps ~battle:battle_fe ~catch_end:caught_end
              test_cfg)
           policy)
   in
@@ -346,7 +357,7 @@ let test_no_balls_and_foe_ended_and_pause () =
   let outcome_to, _ =
     run_with_hud [] (fun () ->
         Catch_runner.run
-          (Battle_catch_steps.make ~battle:battle_to ~catch_end:caught_end
+          (make_steps ~battle:battle_to ~catch_end:caught_end
              test_cfg)
           policy)
   in
@@ -369,7 +380,7 @@ let test_run_then_got_away () =
     let outcome, _ =
       run_with_hud [] (fun () ->
           Catch_runner.run ~decide
-            (Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg)
+            (make_steps ~battle ~catch_end:caught_end test_cfg)
             policy)
     in
     (outcome, actions ())
@@ -408,7 +419,7 @@ let test_battle_over_after_throw_asks_the_end () =
       [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ]
       (fun () ->
         Catch_runner.run
-          (Battle_catch_steps.make ~battle
+          (make_steps ~battle
              ~catch_end:(fun ~balls_thrown:_ : Catch_runner.event ->
                Foe_fainted)
              test_cfg)
@@ -432,7 +443,7 @@ let test_phase1_hurt_sleeper_throws () =
       [ hud_frame ~foe_filled:1 ~player_filled:1 ~asleep:true ]
       (fun () ->
         Catch_runner.run
-          (Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg)
+          (make_steps ~battle ~catch_end:caught_end test_cfg)
           policy)
   in
   assert_eq "hurt sleeper: caught" outcome
@@ -477,7 +488,7 @@ let test_medicines_in_order () =
       ]
   in
   let steps =
-    Battle_catch_steps.make ~battle ~use_medicine ~catch_end:caught_end
+    make_steps ~battle ~use_medicine ~catch_end:caught_end
       medicine_cfg
   in
   let outcome, _ =
@@ -498,7 +509,7 @@ let test_unread_count_keeps_medicine () =
   let used = Ok (Battle_medicine.Used { held = None }) in
   let use_medicine, asked = fake_medicine [ used; used ] in
   let steps =
-    Battle_catch_steps.make ~battle ~use_medicine ~catch_end:caught_end
+    make_steps ~battle ~use_medicine ~catch_end:caught_end
       medicine_cfg
   in
   ignore
@@ -515,7 +526,7 @@ let test_medicine_failure_fails () =
       [ Error (Pokemon_engine.Failure.cause "no_party" "USE opened nothing") ]
   in
   let steps =
-    Battle_catch_steps.make ~battle ~use_medicine ~catch_end:caught_end
+    make_steps ~battle ~use_medicine ~catch_end:caught_end
       medicine_cfg
   in
   let result, _ =
@@ -545,7 +556,7 @@ let test_revive_on_party_row () =
     | [] -> Error (Pokemon_engine.Failure.cause "no_bag" "no outcome left")
   in
   let steps =
-    Battle_catch_steps.make ~battle ~use_revive ~catch_end:caught_end
+    make_steps ~battle ~use_revive ~catch_end:caught_end
       { test_cfg with medicines = [ "revive" ] }
   in
   let revive = Catch_state.Revive { item = "revive"; slot = 1 } in
@@ -566,7 +577,7 @@ let test_heal_active_presses_nothing () =
   let battle, get_actions = make_fake_battle [] in
   let use_medicine, asked = fake_medicine [] in
   let steps =
-    Battle_catch_steps.make ~battle ~use_medicine ~catch_end:caught_end test_cfg
+    make_steps ~battle ~use_medicine ~catch_end:caught_end test_cfg
   in
   let result, _ =
     run_with_hud [] (fun () -> steps.execute Catch_state.Heal_active)
@@ -596,7 +607,7 @@ let test_use_next_after_a_ball () =
           Caught
         in
         Catch_runner.run
-          (Battle_catch_steps.make ~battle ~catch_end test_cfg)
+          (make_steps ~battle ~catch_end test_cfg)
           policy)
   in
   assert_eq "use next after a ball: caught" outcome
@@ -611,6 +622,40 @@ let test_use_next_after_a_ball () =
     ];
   assert_eq "the catch's end only after the battle" !ends 1
 
+(* LeafGreen, 2026-12-25: a plan named the Luxury Ball, a Great Ball lay on the
+   pocket's top row, and the shiny Staryu went into the Great Ball. *)
+let test_named_ball_not_the_top_row () =
+  let battle, get_actions = make_fake_battle [ B.Action_menu; B.Battle_over ] in
+  let pocket =
+    Fake_ball_pocket.make [ "GREAT BALL"; "LUXURY BALL"; "MASTER BALL" ]
+  in
+  let throw_ball choice name =
+    Ok
+      (Battle_ball.throw_with
+         (Fake_ball_pocket.game_steps pocket)
+         ~log:ignore choice name)
+  in
+  let policy =
+    Catch_policies.phase1_policy ~ball_name:"luxury-ball"
+      Catch_policies.default_phase1_slots
+  in
+  let outcome, _ =
+    run_with_hud
+      [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ]
+      (fun () ->
+        Catch_runner.run
+          (Battle_catch_steps.make ~battle ~throw_ball ~catch_end:caught_end
+             Battle_catch_steps.default_config)
+          policy)
+  in
+  assert_eq "named ball: caught" outcome
+    (Catch_runner.Caught
+       { turns = 1; balls_thrown = 1; switches = 0; heals = 0 });
+  assert_eq "named ball: the Luxury Ball, not the top row"
+    (Fake_ball_pocket.thrown pocket)
+    [ "LUXURY BALL" ];
+  assert_eq "named ball: no item used by row" (get_actions ()) []
+
 let test_turns_grow_with_balls () =
   let turns ~max_balls =
     (Catch_policies.phase1_policy ~max_balls Catch_policies.default_phase1_slots)
@@ -621,6 +666,7 @@ let test_turns_grow_with_balls () =
     900
 
 let () =
+  test_named_ball_not_the_top_row ();
   test_turns_grow_with_balls ();
   test_battle_over_after_throw_asks_the_end ();
   test_use_next_after_a_ball ();

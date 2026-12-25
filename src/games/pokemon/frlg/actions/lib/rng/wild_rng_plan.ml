@@ -31,7 +31,7 @@ type t = {
   capture : Capture_plan.t;
   catch_mode : catch_mode;
   visual_shiny_check : bool;
-  cal_ball_row : int;
+  cal_ball_row : int option;
   keep_plain : bool;
 }
 
@@ -161,8 +161,13 @@ let resolved_attempts ~where ~options =
   opt_or ~where ~options ~default:default_attempts ~low:1 ~high:max_attempts
     "attempts"
 
-let resolved_cal_ball_row ~where ~options =
-  opt_or ~where ~options ~default:0 ~low:0 ~high:max_cal_ball_row "cal_ball_row"
+(* -1 where neither names a row: the plan's ball is thrown by name. *)
+let resolved_cal_ball_row ~where ~options args =
+  let none = -1 and name = "cal_ball_row" in
+  let+ row =
+    opt_or ~where ~options ~default:none ~low:0 ~high:max_cal_ball_row name args
+  in
+  if row = none then None else Some row
 
 let resolved_id ~where ~options ~fallback name args =
   match (Run_options.int options name, J.find name args, fallback) with

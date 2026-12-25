@@ -61,11 +61,13 @@ val make_policy_catch :
     ({!Rng_reset.hand_over}). *)
 
 val ball_row_catch :
+  ?master_ok:bool ->
   ball_row:int ->
   Battle_catch_steps.config * policy ->
   Battle_catch_steps.config * policy
 (** The catch with its balls thrown from [ball_row] of the Poké Balls pocket,
-    whatever they are, and named ["row N's ball"] in the log. *)
+    named ["row N's ball"] until the row reads. A Master Ball there is thrown
+    only with [master_ok] (default [false]) or when the policy names it. *)
 
 val policy_catch_for :
   log:(string -> unit) ->
@@ -126,8 +128,9 @@ type spec = {
       (** When [true], enables the calibration catch of a visual miss, Summary
           miss reading, and parity-lock target skipping. *)
   total_attempts : int;  (** Total attempt budget shown in attempt logs. *)
-  cal_ball_row : int;
-      (** 0-based Poké Balls pocket row thrown on visual miss calibration. *)
+  cal_ball_row : int option;
+      (** 0-based Poké Balls pocket row thrown on visual miss calibration;
+          [None]: the ball the policy names. *)
   capture : Capture_plan.t;  (** Capture target, ball, and ball budget. *)
   catch_mode : Wild_rng_plan.catch_mode;  (** Catch strategy. *)
   visual_shiny_check : bool;  (** Whether battle-intro shiny detection runs. *)

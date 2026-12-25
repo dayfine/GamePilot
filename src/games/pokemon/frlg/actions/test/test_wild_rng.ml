@@ -465,7 +465,8 @@ let policy_decoding =
                   (Option.is_some policy.false_swiper)
                   (Option.is_some policy.wall)
                   policy.reapply_status policy.foe_hp_target
-                  policy.foe_hp_rechip t.visual_shiny_check t.cal_ball_row)
+                  policy.foe_hp_rechip t.visual_shiny_check
+                  (Option.value t.cal_ball_row ~default:(-1)))
         | Error c -> Pokemon_engine.Failure.cause_to_string c)
       "status=true swiper=false wall=false reapply=true hp=1.0/1.0 visual=true \
        cal_row=1";

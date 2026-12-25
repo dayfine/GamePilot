@@ -4,10 +4,9 @@ type found = Shiny_intro | Unread_intro | Plain_intro | No_battle
 
 type game_steps = {
   read_lead : unit -> (Room_policy.member, Pokemon_engine.Failure.cause) result;
-  ball_row : string -> (int option, Pokemon_engine.Failure.cause) result;
+  ball_held : string -> (bool, Pokemon_engine.Failure.cause) result;
   find_roamer : from_fly_spot:bool -> found;
   catch :
-    ball_row:int ->
     decide:(Pokemon_catch.Catch_state.t -> Pokemon_catch.Catch_state.command) ->
     Pokemon_catch.Catch_state.policy ->
     CR.outcome;
@@ -43,12 +42,12 @@ let catcher_moves (plan : Roamer_catch_plan.t) (m : Room_policy.member) =
       | Ok moves -> Ok moves
       | Error why -> fail ~repeats:true "catcher_moves" "%s" why)
 
-let ball_row steps (plan : Roamer_catch_plan.t) =
+let ball_held steps (plan : Roamer_catch_plan.t) =
   let ball = plan.capture.ball in
-  let* row = steps.ball_row ball in
-  match row with
-  | Some r -> Ok r
-  | None -> fail ~repeats:true "no_ball" "no %s in the Poké Balls pocket" ball
+  let* held = steps.ball_held ball in
+  if held then Ok ()
+  else
+    fail ~repeats:true "no_ball" "no %s in the Poké Balls pocket" ball
 
 let found steps = function
   | Shiny_intro -> Ok ()
@@ -119,7 +118,7 @@ let lost_catch outcome =
 let rec bank steps (plan : Roamer_catch_plan.t) ~fled moves =
   let policy = Roamer_catch_plan.policy plan moves in
   match
-    steps.catch ~ball_row:0
+    steps.catch
       ~decide:(Roamer_catch_plan.decide plan policy)
       policy
   with
@@ -151,7 +150,7 @@ let rec bank steps (plan : Roamer_catch_plan.t) ~fled moves =
 let chip steps (plan : Roamer_catch_plan.t) moves =
   let policy = Roamer_catch_plan.policy plan moves in
   match
-    steps.catch ~ball_row:0
+    steps.catch
       ~decide:(Roamer_catch_plan.decide plan policy)
       policy
   with
@@ -165,10 +164,10 @@ let chip steps (plan : Roamer_catch_plan.t) moves =
       Ok ()
   | outcome -> lost_catch outcome
 
-let rec catch steps (plan : Roamer_catch_plan.t) ~party ~row ~fled moves =
+let rec catch steps (plan : Roamer_catch_plan.t) ~party ~fled moves =
   let policy = Roamer_catch_plan.policy plan moves in
   match
-    steps.catch ~ball_row:row
+    steps.catch
       ~decide:(Roamer_catch_plan.decide plan policy)
       policy
   with
@@ -180,15 +179,15 @@ let rec catch steps (plan : Roamer_catch_plan.t) ~party ~row ~fled moves =
       steps.log
         (Printf.sprintf "%s (%d of %d)." fled_line (fled + 1) plan.lost_battles);
       let* () = found steps (steps.find_roamer ~from_fly_spot:false) in
-      catch steps plan ~party ~row ~fled:(fled + 1) moves
+      catch steps plan ~party ~fled:(fled + 1) moves
   | outcome -> lost_catch outcome
 
 let catching steps (plan : Roamer_catch_plan.t) ~party moves =
-  let* row = ball_row steps plan in
+  let* () = ball_held steps plan in
   let* () = found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot) in
-  catch steps plan ~party ~row ~fled:0 moves
+  catch steps plan ~party ~fled:0 moves
 
-(* A bank throws no ball and keeps no catch: no ball row, no party slot. *)
+(* A bank throws no ball and keeps no catch: no ball held, no party slot. *)
 let banking steps (plan : Roamer_catch_plan.t) moves =
   let* () = found steps (steps.find_roamer ~from_fly_spot:plan.from_fly_spot) in
   bank steps plan ~fled:0 moves

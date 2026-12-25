@@ -21,7 +21,8 @@ let save_options : Run_options.declared list =
       presence = Optional;
       doc =
         "0-based Poké Balls pocket row of the Master Ball that catches a \
-         missed roamer for calibration; a shiny gets no ball (default 0)";
+         missed roamer for calibration; a shiny gets no ball (default: found \
+         by name)";
     };
     Frlg_actions.Calibration_candies.declared;
   ]

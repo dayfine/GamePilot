@@ -9,20 +9,9 @@ let finish_quiet_ms = 5000
 let finish_timeout_ms = 30000
 let presses_per_check = 4
 
-(* The fork's taps here: 160 ms held, then 640 ms (throw) or 340 ms (B). *)
-let throw_press_ms = 640
-
-(* A on USE until the battle's text box is back: the fork presses it once, but
-   on mGBA the USE menu sometimes drops that A (mg-02 testing run 11: nine
-   "throws" in a row left the bag open, its ball not thrown). *)
-let use_presses = 4
+(* The fork's B taps here: 160 ms held, then 340 ms. *)
 let mash_release_ms = 340
 let opening_timeout_ms = 15000
-let menu_tap = M.hold ~hold_ms:M.tap_hold_ms ~cooldown_ms:M.tap_release_ms
-
-let tap buttons =
-  ignore (Effects.submit (List.map menu_tap buttons) : Wire.batch_done)
-
 (* The name as the game shows it, from pret's species_names.h: the slug
    uppercased is not it for NIDORAN♂, NIDORAN♀, MR. MIME or FARFETCH'D. *)
 let shown_name names species =
@@ -160,19 +149,6 @@ let flee ~log game_steps () =
 
 let press_b () = M.press ~cooldown_ms:mash_release_ms Wire.B
 
-(* BAG, the Poke Balls pocket's top, the ball's row: false if the bag has none,
-   after B back to the action menu (the fork mashes B 2 s). *)
-let ball_chosen ~log ball () =
-  tap B.Battle_cursor.bag;
-  ignore (M.await_screen ~code:"no_bag" "the bag" Bag_screen.bag_open);
-  Bag_items.pocket_top Poke_balls;
-  match Bag_items.select ball with
-  | () -> true
-  | exception M.Action_failed cause ->
-      log ("Capture: no " ^ ball ^ " found in the bag: " ^ cause.detail);
-      M.close "the bag" Bag_screen.bag_open;
-      false
-
 (* The player's HP box by its left end: the whole box bobs in and out of its
    probes with the battler, its left end does not. *)
 let player_down m =
@@ -231,14 +207,11 @@ and advance_throw ~deadline polls =
       wait_for_throw ~deadline (polls + 1)
 
 let throw_ball ~log ball () : Capture.throw_end =
-  if not (ball_chosen ~log ball ()) then No_balls
-  else (
-    (* A on the ball, then USE at the top of its menu: the throw. *)
-    M.press ~cooldown_ms:throw_press_ms Wire.A;
-    M.press_until ~max_presses:use_presses ~code:"capture_no_throw" "the throw"
-      Wire.A ~cooldown_ms:throw_press_ms Battle_screen.battle_text_box;
-    Effects.with_probes Dialog.yes_no_probes (fun () ->
-        wait_for_throw ~deadline:(Effects.now () +. float throw_timeout_ms) 1))
+  match Battle_ball.(throw_with console_game_steps) ~log Named ball with
+  | Not_thrown _ -> No_balls
+  | Thrown _ ->
+      Effects.with_probes Dialog.yes_no_probes (fun () ->
+          wait_for_throw ~deadline:(Effects.now () +. float throw_timeout_ms) 1)
 
 (* B, the fork's mash, until no battle screen has shown for [finish_quiet_ms]:
    it answers the nickname NO and turns the messages and the Pokedex page. *)

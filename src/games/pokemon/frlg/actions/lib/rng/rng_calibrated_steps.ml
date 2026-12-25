@@ -62,10 +62,12 @@ let make_policy_catch ~log ~reset_mode ~species ~find_encounter
     hand_over = Rng_reset.hand_over ~log reset_mode;
   }
 
-let ball_row_catch ~ball_row ((config : Battle_catch_steps.config), policy) =
-  let ball_name = Printf.sprintf "row %d's ball" ball_row in
-  ( { config with bag = { Battle_catch_steps.ball_row } },
-    { policy with Pokemon_catch.Catch_state.ball_name } )
+let ball_row_catch ?(master_ok = false) ~ball_row
+    ( (config : Battle_catch_steps.config),
+      (policy : Pokemon_catch.Catch_state.policy) ) =
+  let master_ok = master_ok || Battle_ball.named_master policy.ball_name in
+  ( { config with ball = On_row { row = ball_row; master_ok } },
+    { policy with ball_name = Printf.sprintf "row %d's ball" ball_row } )
 
 let policy_catch_for ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter
     ?(on_miss = fun ~party:_ -> None) ?leave_shiny ?(adapt = fun () -> Fun.id)
@@ -116,7 +118,7 @@ type spec = {
   prefix : string;
   is_switch : bool;
   total_attempts : int;
-  cal_ball_row : int;
+  cal_ball_row : int option;
   capture : Capture_plan.t;
   catch_mode : P.catch_mode;
   visual_shiny_check : bool;
@@ -267,13 +269,21 @@ let catch_in_battle ~log config policy =
     (Battle_catch_steps.make ~log config)
     policy
 
-(* A visual miss caught with row cal_ball_row's balls, its Summary read. A foe
-   that got away (a Safari foe fled) leaves no sample, as an uncaught miss. *)
+(* The plan's ball by name, or the row cal_ball_row picks. That row's Master
+   Ball is thrown only when the reset gives it back: not with [keep_plain]. *)
+let calibration_ball (spec : spec) catch =
+  match spec.cal_ball_row with
+  | None -> catch
+  | Some ball_row ->
+      ball_row_catch ~master_ok:(not spec.keep_plain) ~ball_row catch
+
+(* A visual miss caught for its Summary ({!calibration_ball}). A foe that got
+   away (a Safari foe fled) leaves no sample, as an uncaught miss. *)
 let calibration_catch ~log st ~(run_catch : run_catch) ~finish_catch
     ~foe_species ~summary_at ~party policy : Wild_rng.miss_catch option =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let config, policy =
-    ball_row_catch ~ball_row:st.spec.cal_ball_row
+    calibration_ball st.spec
       (miss_config ~foe_species st.spec.catch_mode, policy)
   in
   match run_catch ~log config policy with

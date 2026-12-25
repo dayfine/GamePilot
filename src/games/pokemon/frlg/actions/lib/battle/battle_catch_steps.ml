@@ -2,15 +2,12 @@ module B = Pokemon_battle.Battle
 module BL = Frlg_battle.Battle_look
 module BS = Frlg_battle.Battle_steps
 module Hud = Frlg_readers.Battle_hud
-module Bag = Frlg_readers.Bag_screen
 module CS = Pokemon_catch.Catch_state
 module CR = Pokemon_catch.Catch_runner
 
-type bag_layout = { ball_row : int }
-
 type config = {
   initial_active_slot : int;
-  bag : bag_layout;
+  ball : Battle_ball.choice;
   medicines : string list;
   event_timeout_ms : int;
   safari_species : string option;
@@ -21,7 +18,7 @@ let default_event_timeout_ms = 30_000
 let default_config : config =
   {
     initial_active_slot = 1;
-    bag = { ball_row = 0 };
+    ball = Named;
     medicines = [];
     event_timeout_ms = default_event_timeout_ms;
     safari_species = None;
@@ -151,20 +148,19 @@ let execute_switch ~log (battle : _ B.game_steps) tr slot =
     (switch_party ~log ~label:"Pokémon" ~count_turn:true battle.switch_to tr
        slot)
 
-let execute_throw ~log (battle : _ B.game_steps) cfg tr name =
+let execute_throw ~log throw_ball cfg tr name =
   log ("FRLG catch: Bag -> throw " ^ name);
-  let item : _ B.item =
-    { pocket = Bag.Poke_balls; row = cfg.bag.ball_row; on_slot = None }
-  in
-  if battle.use_item item then (
-    tr.balls_thrown <- tr.balls_thrown + 1;
-    tr.turns <- tr.turns + 1;
-    tr.last_action_was_throw <- true;
-    Ok ())
-  else (
-    tr.last_action_was_throw <- false;
-    tr.pending_event <- Some CR.No_balls;
-    Ok ())
+  tr.last_action_was_throw <- false;
+  match throw_ball cfg.ball name with
+  | Ok (Battle_ball.Thrown _) ->
+      tr.balls_thrown <- tr.balls_thrown + 1;
+      tr.turns <- tr.turns + 1;
+      tr.last_action_was_throw <- true;
+      Ok CR.Done
+  | Ok (Not_thrown _) ->
+      tr.pending_event <- Some CR.No_balls;
+      Ok CR.Done
+  | Error cause -> Error (Pokemon_engine.Failure.cause_to_string cause)
 
 let set_count tr name count =
   tr.medicine_counts <-
@@ -233,12 +229,11 @@ let execute_run ~log (battle : _ B.game_steps) tr =
   tr.turns <- tr.turns + 1;
   Ok CR.Done
 
-let done_ = Result.map (fun () -> CR.Done)
-
-let execute_command ~log battle (use_medicine, use_revive) cfg tr = function
+let execute_command ~log battle (throw_ball, use_medicine, use_revive) cfg tr =
+  function
   | CS.Use_move move_slot -> execute_move ~log battle tr move_slot
   | CS.Switch_to slot -> execute_switch ~log battle tr slot
-  | CS.Throw_ball name -> done_ (execute_throw ~log battle cfg tr name)
+  | CS.Throw_ball name -> execute_throw ~log throw_ball cfg tr name
   | CS.Use_medicine name -> execute_medicine ~log use_medicine tr name
   | CS.Revive { item; slot } -> execute_revive ~log use_revive tr ~item ~slot
   | CS.Use_battle_item name -> execute_battle_item ~log tr name
@@ -255,7 +250,7 @@ let send_in ~log (battle : _ B.game_steps) tr slot =
   | Ok false -> Error (Printf.sprintf "could not send in party slot %d" slot)
   | Error _ as e -> e
 
-let make ?battle ?use_medicine ?use_revive ?catch_end ?foe_flight
+let make ?battle ?throw_ball ?use_medicine ?use_revive ?catch_end ?foe_flight
     ?(log = ignore) cfg : CR.game_steps =
   let on_frame = Option.map Foe_flight.see foe_flight in
   let battle =
@@ -264,7 +259,12 @@ let make ?battle ?use_medicine ?use_revive ?catch_end ?foe_flight
     | None, Some species -> Safari_turns.battle_steps ~log ~species ?on_frame ()
     | None, None -> BS.make ?on_frame ~log ()
   in
-  let use_medicine =
+  let throw_ball =
+    let safari = Option.is_some cfg.safari_species in
+    Option.value throw_ball
+      ~default:
+        (if safari then Safari_turns.throw battle else Battle_ball.throw ~log)
+  and use_medicine =
     Option.value ~default:(Battle_medicine.use_on_active ~log) use_medicine
   and use_revive =
     Option.value ~default:(Battle_medicine.use_on_row ~log) use_revive
@@ -294,6 +294,7 @@ let make ?battle ?use_medicine ?use_revive ?catch_end ?foe_flight
     (find_battle_index tr cfg.initial_active_slot);
   {
     next_event = next_event ~log battle cfg tr;
-    execute = execute_command ~log battle (use_medicine, use_revive) cfg tr;
+    execute =
+      execute_command ~log battle (throw_ball, use_medicine, use_revive) cfg tr;
     send_in = send_in ~log battle tr;
   }

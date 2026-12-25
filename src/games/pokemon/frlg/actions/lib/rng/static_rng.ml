@@ -25,7 +25,7 @@ type plan = {
   capture : Capture_plan.t;
   catch_mode : W.catch_mode;
   visual_shiny_check : bool;
-  cal_ball_row : int;
+  cal_ball_row : int option;
   catch_misses : bool;
   park_on_shiny : bool;
   shiny_ball_row : int option;
