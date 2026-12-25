@@ -392,8 +392,9 @@ program's plan folder trip by trip, each after its trip passes on the console.
 - **Friendship.** A `candy_level` mode, or a walking loop, that levels until friendship reaches
   220 (a Luxury Ball adds 1 per gain); Golbat from Victory Road, Chansey from the Safari Zone's
   `wild_rng` (Safari Balls, not Luxury).
-- **Unown.** The letter-bound PID and the chamber tables are in `Frlg_rng`. Still needed: the Tanoby
-  Key puzzle, the way there, and the target and letter changes in [FRLG-Unown.md](FRLG-Unown.md).
+- **Unown.** The letter-bound PID and the chamber tables are in `Frlg_rng`, and the
+  hunt can aim for a letter. The Tanoby Key has its plans (`118`, `119`). Still needed: the places of
+  the six chambers past Monean and the trip plans ([FRLG-Unown.md](FRLG-Unown.md)).
 - **Entei, Suicune.** A FireRed save that chose Bulbasaur or Charmander, as for the Kanto
   starters (`requires: second save`).
 
@@ -768,8 +769,9 @@ In National order; either stage named is accepted, unevolved until it leaves for
 
 ### Code still to write
 
-- The reserved slots as data the deposits and `frlg.living_dex` read. Today they are only in a local
-  file on the lab machine, and each plan names its slot by hand.
-- `frlg.living_dex` must treat Box 2 as Unown's, with Box 1 the only holding box.
+- The Box 7 slots as data the deposits and `frlg.living_dex` read. Today they are only in a local
+  file on the lab machine, and each plan names its slot by hand. Unown's slots are in the code.
+- `frlg.living_dex` must treat Box 2 as Unown's, with Box 1 the only holding box. It leaves Unown in
+  their letters' slots, but can still put other duplicates in Box 2's free ones.
 - The Tyrogue to Hitmontop program.
-- Unown's changes, listed in [FRLG-Unown.md](FRLG-Unown.md).
+- What is left for Unown, listed in [FRLG-Unown.md](FRLG-Unown.md).
