@@ -42,6 +42,16 @@ val parent_ids : string list
 val parent_declared : Run_options.declared
 (** The [parent] option: optional, one of {!parent_ids}. *)
 
+(** Where the Ditto is around an egg. *)
+type ditto =
+  | Party  (** In the party: left after the parent, taken back with it. *)
+  | Daycare  (** Left at the Day Care before, and it stays. *)
+  | Back  (** Left there before, taken back to the party with the parent. *)
+
+val ditto_of_options : Run_options.t -> (ditto, string) result
+(** The run's [ditto] option; {!Daycare} without it, as in a run of eggs. An
+    error for another word. *)
+
 val ditto_declared : Run_options.declared
 (** The [ditto] option: ["party"], ["daycare"] or ["back"]. *)
 

@@ -16,7 +16,7 @@ let decoded json () =
   | Error e -> "error: " ^ e
 
 (* Fake steps: the party reads [reads] in turn; each step is logged. *)
-let left ~reads species () =
+let left ?(ditto_there = false) ~reads species () =
   let calls = ref [] and reads = ref reads in
   let call s = calls := s :: !calls in
   let steps : Frlg_actions.Daycare_leave.game_steps =
@@ -36,7 +36,7 @@ let left ~reads species () =
     }
   in
   let result =
-    match Frlg_actions.Daycare_leave.leave steps species with
+    match Frlg_actions.Daycare_leave.leave ~ditto_there steps species with
     | Ok party -> "ok " ^ String.concat "," party
     | Error c -> Pokemon_engine.Failure.cause_to_string c
   in
@@ -64,7 +64,7 @@ let cases =
     case "leave one: open, store, settle, read again"
       (left ~reads:[ [ "pidgeotto"; "ditto" ]; [ "pidgeotto" ] ] [ "ditto" ])
       "read; open; store 2 ditto; settle; read -> ok pidgeotto";
-    case "leave two: the second offer between the stores"
+    case "ditto=party, a Ditto present: both left, two offers"
       (left
          ~reads:[ party; [ "parasect"; "scyther"; "pidgeotto"; "oddish" ] ]
          [ "blastoise"; "ditto" ])
@@ -80,6 +80,15 @@ let cases =
     case "not in the party: nothing pressed"
       (left ~reads:[ [ "pidgeotto" ] ] [ "ditto" ])
       "read -> daycare_no_member: ditto is not in the party";
+    case "a Ditto said to be there is in the party: nothing left"
+      (left ~ditto_there:true ~reads:[ party ] [ "blastoise" ])
+      "read -> daycare_ditto_in_party: a Ditto is in the party; pass \
+       ditto=party, or box a spare one";
+    case "a Ditto said to be there and not in the party: the parent left"
+      (left ~ditto_there:true
+         ~reads:[ [ "pidgeotto"; "blastoise" ]; [ "pidgeotto" ] ]
+         [ "blastoise" ])
+      "read; open; store 2 blastoise; settle; read -> ok pidgeotto";
     case "args: a list"
       (decoded
          (`Assoc [ ("species", `List [ `String "Blastoise"; `String "ditto" ]) ]))

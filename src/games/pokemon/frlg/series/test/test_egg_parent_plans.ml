@@ -64,7 +64,9 @@ let args ?pairs id event =
 let string = equal_to ~printer:Fun.id
 let bool = equal_to ~printer:string_of_bool
 let pikachu = [ ("parent", "pikachu") ]
-let lee_daycare = [ ("parent", "hitmonlee"); ("ditto", "daycare") ]
+let pikachu_party = ("ditto", "party") :: pikachu
+let lee = [ ("parent", "hitmonlee") ]
+let lee_daycare = ("ditto", "daycare") :: lee
 
 (* The traded Mr. Mime, kept in Box 1: its living-dex slot is its egg's. *)
 let boxed_mime = [ ("parent", "mr-mime"); ("parent_slot", "1/3") ]
@@ -103,41 +105,50 @@ let parents_in_tests =
         (args "00-parents-in" "withdraw_parent")
         (string {|{"species":["blastoise"],"from":[{"box":8,"pos":8}]}|});
       assert_that
-        (args "00-parents-in" "leave_parents")
+        (args ~pairs:[ ("ditto", "party") ] "00-parents-in" "leave_parents")
         (string {|{"species":["blastoise","ditto"]}|}) );
-    ( "parent=pikachu: its slot, left with the Ditto" >:: fun _ ->
+    ( "parent=pikachu ditto=party: its slot, left with the Ditto" >:: fun _ ->
       assert_that
-        (args ~pairs:pikachu "00-parents-in" "withdraw_parent")
+        (args ~pairs:pikachu_party "00-parents-in" "withdraw_parent")
         (string {|{"species":["pikachu"],"from":[{"box":8,"pos":24}]}|});
       assert_that
-        (args ~pairs:pikachu "00-parents-in" "leave_parents")
+        (args ~pairs:pikachu_party "00-parents-in" "leave_parents")
         (string {|{"species":["pikachu","ditto"]}|}) );
-    ( "ditto=daycare: only the parent is left" >:: fun _ ->
-      assert_that
-        (args ~pairs:lee_daycare "00-parents-in" "leave_parents")
-        (string {|{"species":["hitmonlee"]}|}) );
+    ( "no ditto option, daycare or back: only the parent is left, the Ditto \
+       said to be there"
+    >:: fun _ ->
+      List.iter
+        (fun pairs ->
+          assert_that
+            (args ~pairs "00-parents-in" "leave_parents")
+            (string {|{"species":["hitmonlee"],"ditto_there":true}|}))
+        [ lee; lee_daycare; ("ditto", "back") :: lee ] );
   ]
 
 let parents_out_tests =
   [
     ( "ditto=party: the parent from her first row, the Ditto last" >:: fun _ ->
       assert_that
-        (args ~pairs:pikachu "05-parents-out" "take_parent")
+        (args ~pairs:pikachu_party "05-parents-out" "take_parent")
         (string {|{"species":"pikachu"}|});
       assert_that
-        (args ~pairs:pikachu "05-parents-out" "take_ditto")
+        (args ~pairs:pikachu_party "05-parents-out" "take_ditto")
         (string {|{"species":"ditto","last":true}|});
       assert_that
-        (args ~pairs:pikachu "05-parents-out" "deposit_parent")
+        (args ~pairs:pikachu_party "05-parents-out" "deposit_parent")
         (string {|{"species":["pikachu"],"to":"living_dex"}|}) );
-    ( "ditto=daycare: the parent from her second row, the Ditto stays"
+    ( "no ditto option, or daycare: the parent from her second row, the Ditto \
+       stays"
     >:: fun _ ->
-      assert_that
-        (args ~pairs:lee_daycare "05-parents-out" "take_parent")
-        (string {|{"species":"hitmonlee","row":2}|});
-      assert_that
-        (args ~pairs:lee_daycare "05-parents-out" "take_ditto")
-        (string "<dropped>") );
+      List.iter
+        (fun pairs ->
+          assert_that
+            (args ~pairs "05-parents-out" "take_parent")
+            (string {|{"species":"hitmonlee","row":2}|});
+          assert_that
+            (args ~pairs "05-parents-out" "take_ditto")
+            (string "<dropped>"))
+        [ lee; lee_daycare ] );
     ( "ditto=back: the parent from her second row, then the Ditto" >:: fun _ ->
       let pairs = [ ("parent", "pikachu"); ("ditto", "back") ] in
       assert_that
@@ -221,6 +232,7 @@ let load_tests =
     [
       ("no options", []);
       ("parent=pikachu", pikachu);
+      ("parent=pikachu ditto=party", pikachu_party);
       ("parent=hitmonlee ditto=daycare", lee_daycare);
       ("parent=mr-mime parent_slot=1/3", boxed_mime);
       ( "species=elekid deposit_as=electabuzz",

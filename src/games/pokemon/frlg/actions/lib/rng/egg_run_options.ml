@@ -18,6 +18,7 @@ type choice = {
 }
 
 let ( let* ) = Result.bind
+let ( let+ ) r f = Result.map f r
 let max_iv = 31
 let seed_mask = 0xffff
 
@@ -66,14 +67,11 @@ let picked ~options ~where args =
 
 (* The Ditto left at the Day Care before the parent is her first row
    (pret ShiftDaycareSlots), so the parent's row is the second. *)
-let ditto_first options =
-  match Run_options.find options "ditto" with
-  | Some ("daycare" | "back") -> true
-  | _ -> false
-
 let ordered ~options (p : S.parents) =
-  if ditto_first options then { S.parent_a = p.parent_b; parent_b = p.parent_a }
-  else p
+  let+ ditto = Egg_targets.ditto_of_options options in
+  match ditto with
+  | Daycare | Back -> { S.parent_a = p.parent_b; parent_b = p.parent_a }
+  | Party -> p
 
 let compatibility ~options (picked : Egg_targets.t option) plan =
   match (Run_options.find options "compatibility", picked) with
@@ -99,9 +97,10 @@ let parents ~options ~own ~row_ivs (plan : S.parents option) =
     | None -> Ok None
     | Some text -> Result.map Option.some (parse_ivs text)
   in
+  let ordered p = Result.map Option.some (ordered ~options p) in
   match (given, plan) with
-  | Some parent_a, Some p -> Ok (Some (ordered ~options { p with S.parent_a }))
-  | None, Some p when own -> Ok (Some (ordered ~options p))
+  | Some parent_a, Some p -> ordered { p with S.parent_a }
+  | None, Some p when own -> ordered p
   | _ -> Ok None
 
 let held_seed ~options plan =

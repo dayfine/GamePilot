@@ -119,7 +119,9 @@ let egg_plan id =
   let* plan_dir =
     Repo_io.Repo_files.require "src/games/pokemon/frlg/programs/egg_rng/plans"
   in
-  Plan_dir.load_plan ~options:Run_options.none ~plan_dir id
+  Plan_dir.load_plan
+    ~options:(Run_options.set Run_options.none "ditto" "party")
+    ~plan_dir id
 
 let day_care_tests =
   [

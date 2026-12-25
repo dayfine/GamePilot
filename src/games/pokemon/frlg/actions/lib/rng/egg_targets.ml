@@ -106,16 +106,29 @@ let parent_declared : Run_options.declared =
        squirtle egg)";
   }
 
+type ditto = Party | Daycare | Back
+
+let default_ditto = Daycare
+
+let ditto_of_options options =
+  match Run_options.find options "ditto" with
+  | None -> Ok default_ditto
+  | Some "party" -> Ok Party
+  | Some "daycare" -> Ok Daycare
+  | Some "back" -> Ok Back
+  | Some other ->
+      Error (Printf.sprintf "ditto is %s, not party, daycare or back" other)
+
 let ditto_declared : Run_options.declared =
   {
     key = "ditto";
     value = One_of [ "party"; "daycare"; "back" ];
     presence = Optional;
     doc =
-      "where the Ditto is around this egg: party (the default: left after the \
-       parent, taken back with it), daycare (left there before: only the \
-       parent goes in and out) or back (at the Day Care, taken back to the \
-       party with the parent)";
+      "where the Ditto is around this egg, the same for all of the egg's \
+       steps: daycare (the default: left there before, only the parent goes in \
+       and out), party (left after the parent, taken back with it) or back (at \
+       the Day Care, taken back to the party with the parent)";
   }
 
 (* Level evolutions an egg is candied into when its own slot is filled (pret

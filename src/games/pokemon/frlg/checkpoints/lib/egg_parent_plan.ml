@@ -3,6 +3,7 @@
    parent, egg, stored stage and Ditto. Events say what they stand for with
    "egg_role" in their args. GamePilot's own. *)
 
+module D = Frlg_actions.Daycare_leave
 module T = Frlg_actions.Egg_targets
 module L = Frlg_actions.Living_dex_plan
 
@@ -10,7 +11,7 @@ type choice = {
   parent : string;
   egg : string;
   stored : string;
-  ditto : [ `Party | `Daycare | `Back ];
+  ditto : T.ditto;
   parent_slot : L.slot option;
 }
 
@@ -21,18 +22,11 @@ let plan_choice =
     parent = "blastoise";
     egg = "squirtle";
     stored = "wartortle";
-    ditto = `Party;
+    ditto = Party;
     parent_slot = None;
   }
 
 let second_row = 2
-
-let ditto_of = function
-  | None | Some "party" -> Ok `Party
-  | Some "daycare" -> Ok `Daycare
-  | Some "back" -> Ok `Back
-  | Some other ->
-      Error (Printf.sprintf "ditto is %s, not party, daycare or back" other)
 
 (* Boxes 13-14 are kept for ACE ([L.reserved_boxes]). *)
 let last_box = 12
@@ -80,7 +74,7 @@ let stored ~egg ~plan = function
 
 let choose options =
   let find = Run_options.find options in
-  let* ditto = ditto_of (find "ditto") in
+  let* ditto = T.ditto_of_options options in
   let* parent_slot = parent_slot_of (find "parent_slot") in
   let* parent, egg = parent_and_egg find in
   let plan = find "species" = None && find "parent" = None in
@@ -97,7 +91,7 @@ let parent_species c names =
   List.filter_map
     (fun s ->
       if s = plan_choice.parent then Some c.parent
-      else if s = "ditto" && c.ditto <> `Party then None
+      else if s = "ditto" && c.ditto <> T.Party then None
       else Some s)
     names
 
@@ -134,8 +128,8 @@ let source c ~slot_of species =
 
 (* A parent event: the plan's parent renamed, the Ditto dropped when it stays
    at the Day Care, a withdrawal's slots looked up again, a deposit's
-   [parent_slot] named, and the parent taken from her second row behind a Ditto
-   there first. [None]: nothing left. *)
+   [parent_slot] named, the parent taken from her second row behind a Ditto
+   there first, and a drop-off told the Ditto is there. [None]: nothing left. *)
 let parent_args c ~slot_of ~action args =
   let species =
     parent_species c
@@ -161,8 +155,10 @@ let parent_args c ~slot_of ~action args =
   in
   let args = back_to_slot c args in
   let args =
-    if action = "daycare_take" && c.ditto <> `Party then
+    if action = "daycare_take" && c.ditto <> T.Party then
       set "row" (`Int second_row) args
+    else if action = D.name && c.ditto <> T.Party then
+      set D.ditto_there_key (`Bool true) args
     else args
   in
   Ok (if species = [] then None else Some args)
@@ -184,7 +180,7 @@ let hatch_args c args =
 let role_args c ~slot_of ~action role args =
   match role with
   | "parent" -> parent_args c ~slot_of ~action args
-  | "ditto_back" -> Ok (if c.ditto = `Daycare then None else Some args)
+  | "ditto_back" -> Ok (if c.ditto = T.Daycare then None else Some args)
   | "hatch" -> Ok (hatch_args c args)
   | "deposit" -> Ok (Some (set "species" (`List [ `String c.stored ]) args))
   | other ->

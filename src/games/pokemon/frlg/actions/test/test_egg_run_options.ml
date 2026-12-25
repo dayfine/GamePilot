@@ -58,9 +58,12 @@ let species_tests =
       decoded
         [ ("species", "pichu") ]
         (fun p -> assert_that (Option.is_none (parents p)) (bool true)) );
-    ( "parent_ivs gives the first parent, the Ditto's row stays" >:: fun _ ->
+    ( "ditto=party: parent_ivs gives the first parent, the Ditto second"
+    >:: fun _ ->
       decoded
-        [ ("species", "pichu"); ("parent_ivs", "1/2/3/4/5/6") ]
+        [
+          ("species", "pichu"); ("parent_ivs", "1/2/3/4/5/6"); ("ditto", "party");
+        ]
         (fun p ->
           match parents p with
           | Some { parent_a; parent_b } ->
@@ -131,6 +134,16 @@ let parent_tests =
         (fun p -> assert_that p.species (string "cleffa")) );
     ( "a parent the table lacks does not decode" >:: fun _ ->
       assert_that (decode [ ("parent", "mewtwo") ]) is_error );
+    ( "without the ditto option its row is first, as with daycare" >:: fun _ ->
+      let rows ditto =
+        match decode (("parent_ivs", "1/2/3/4/5/6") :: ditto) with
+        | Ok p -> parents p
+        | Error _ -> assert_failure "does not decode"
+      in
+      assert_that (rows [] = rows [ ("ditto", "daycare") ]) (bool true);
+      assert_that (rows [] = rows [ ("ditto", "party") ]) (bool false) );
+    ( "a ditto that is no place does not decode" >:: fun _ ->
+      assert_that (decode [ ("ditto", "box") ]) is_error );
     ( "ditto=daycare puts the Ditto's row first" >:: fun _ ->
       decoded
         [
@@ -164,7 +177,7 @@ let trade_iv_tests =
         [ ("parent", "farfetchd") ]
         (fun p ->
           assert_that
-            (parents p = Some { parent_a = farfetchd; parent_b = ditto })
+            (parents p = Some { parent_a = ditto; parent_b = farfetchd })
             (bool true)) );
     ( "every trade's IVs read" >:: fun _ ->
       List.iter
@@ -178,7 +191,7 @@ let trade_iv_tests =
         [ ("parent", "farfetchd"); ("parent_ivs", "1/2/3/4/5/6") ]
         (fun p ->
           assert_that
-            (parents p = Some { parent_a = pikachu; parent_b = ditto })
+            (parents p = Some { parent_a = ditto; parent_b = pikachu })
             (bool true)) );
     ( "a parent at low compatibility is not the trade's" >:: fun _ ->
       decoded

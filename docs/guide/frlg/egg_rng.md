@@ -12,14 +12,24 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Before you start
 
-Stand outside the Four Island Center with the Day Care empty and the parent in its living-dex
-slot, or in the box slot `--options parent_slot=BOX/POS` names. `00-ditto-out` takes the shiny Ditto from its slot once, before the first egg; it then stays
-in the party. `00-parents-in` takes the parent from the PC and leaves both with the Day Care lady; a Ditto and one of your Pokémon make an egg of the other's
-species. Have the Bicycle registered on Select, two free party slots, and your options on **Mono** sound
+Stand outside the Four Island Center with only the Ditto at the Day Care and the parent in its
+living-dex slot, or in the box slot `--options parent_slot=BOX/POS` names. The run takes the parent
+from the PC and leaves it with the Day Care lady; a Ditto and one of your Pokémon make an egg of the
+other's species.
+
+With the Ditto in your party, pass `--options ditto=party` on every step. The drop-off stops before
+anything is left with the lady if you forget; a run started at a later step doesn't check, and
+searches with the parents' IVs swapped.
+
+An egg run with `ditto=party` or `ditto=back` ends with the Ditto in your party again, so the next
+one needs `ditto=party` too. To keep it at the Day Care between eggs, leave it with the lady by
+hand, alone, before the first egg: the steps here don't do that yet.
+
+Have the Bicycle registered on Select, two free party slots, and your options on **Mono** sound
 and **Help** button mode. On the Switch, pass `--console ID` so the console's calibration applies.
 
 <!-- generated:needs -->
-- 2 free party slots (joining: ditto in 00-ditto-out, blastoise in 00-parents-in, blastoise in 05-parents-out, ditto in 05-parents-out)
+- 2 free party slots (joining: ditto in 00-ditto-out, blastoise in 00-parents-in, blastoise in 05-parents-out)
 - squirtle in the party (candy_level)
 - a member knows fly (fly)
 - the thunder badge (fly)
@@ -90,14 +100,14 @@ man says "fairly well").
 Electabuzz or Jynx at 30, Hitmonlee or Hitmonchan at 20, Omastar at 40); with neither `parent` nor
 `species` the plans' own Squirtle goes to Wartortle's slot as before.
 
-`--options ditto=` says where the Ditto is: `party` (the default: it goes in after the parent and
-comes back with it), `daycare` (left with the lady before, it stays: only the parent goes in and
-out, from her second row) or `back` (at the Day Care at the start, taken back with the parent:
-the last egg of a run).
+`--options ditto=` says where the Ditto is: `daycare` (the default: left with the lady before, it
+stays: only the parent goes in and out, from her second row), `party` (it goes in after the parent
+and comes back with it) or `back` (at the Day Care at the start, taken back with the parent: the
+last egg of a run). Give every step of one egg the same.
 
 With the Ditto there first its IV row is the Day Care's first, so the
-searches swap the rows. For example, Pichu with the Ditto already at the Day Care:
-`--options parent=pikachu --options ditto=daycare`.
+searches swap the rows. For example, Pichu with the Ditto in the party:
+`--options parent=pikachu --options ditto=party`.
 
 ## Running it
 
@@ -152,8 +162,9 @@ Four Island's Center door, where the pass saves and `04-egg-deposit` starts.
 
 `04-egg-deposit` starts outside the Four Island Center after the hatch: it puts the shiny in its
 living-dex slot (Squirtle's is filled, so the Squirtle is candied to Wartortle first) and `03`'s
-pond catch in Box 4, 1 or 2, then walks back out. `05-parents-out` takes both parents back from the
-lady, puts the parent back in its slot and keeps the Ditto in the party for the next egg.
+pond catch in Box 4, 1 or 2, then walks back out. The last step takes the parent back from the
+lady and puts it in its slot. The Ditto stays with her for the next egg, or comes back to the party
+with `ditto=party` or `ditto=back`.
 
 Each pass records where the two are in the save's borrowed file (`daycare` or `party`), so the living
 dex shows their slots borrowed, not empty, while they are out.
@@ -165,7 +176,7 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `parent` | azumarill \| blastoise \| bulbasaur \| chansey \| charizard \| charmander \| charmeleon \| clefairy \| eevee \| electabuzz \| farfetchd \| hitmonchan \| hitmonlee \| ivysaur \| jigglypuff \| jynx \| kabuto \| kabutops \| kangaskhan \| lickitung \| magmar \| marill \| mr-mime \| omastar \| pikachu \| togetic \| venusaur \| wobbuffet | optional | the Pokémon left with the Ditto, withdrawn from its living-dex slot or the parent_slot named; the egg is its baby (default blastoise, a squirtle egg) |
 | `species` | squirtle \| bulbasaur \| charmander \| pichu \| cleffa \| igglybuff \| elekid \| wynaut \| eevee \| omanyte \| tyrogue \| chansey \| kangaskhan \| mr-mime \| farfetchd \| togepi \| lickitung \| smoochum \| magby \| azurill \| kabuto | optional | the egg to hatch shiny, its parent left with the Ditto (default squirtle, the plans') |
-| `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg: party (the default: left after the parent, taken back with it), daycare (left there before: only the parent goes in and out) or back (at the Day Care, taken back to the party with the parent) |
+| `ditto` | party \| daycare \| back | optional | where the Ditto is around this egg, the same for all of the egg's steps: daycare (the default: left there before, only the parent goes in and out), party (left after the parent, taken back with it) or back (at the Day Care, taken back to the party with the parent) |
 | `deposit_as` | wartortle \| ivysaur \| charmeleon \| electabuzz \| hitmonlee \| hitmonchan \| omastar \| kabutops \| magmar \| jynx | optional | the stage the hatched shiny is candied to and stored as, when the egg's own slot is filled (default: the egg itself, uncandied; with neither parent nor species, wartortle as the plans) |
 | `compatibility` | low \| medium \| high | optional | the Day Care man's words for the pair (default: the species' row, or the plan's) |
 | `parent_ivs` | text | optional | the parent left with the Ditto: its IVs as HP/Atk/Def/SpA/SpD/Spe (without them: the plan's own for its species, the game's for an in-game trade at medium compatibility, else inherited stats free) |
@@ -180,6 +191,9 @@ Give each as `--options KEY=VALUE`:
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 <!-- /generated -->
+
+The commands below start with the Ditto in its box slot, so add `--options ditto=party` to them.
+When the Ditto is at the Day Care already, start one step later, without it.
 
 <!-- generated:commands -->
 ```sh
@@ -198,15 +212,15 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | Checkpoint | What its plan does |
 |---|---|
 | 00-ditto-out | Outside the Four Island Center before the first egg: the shiny Ditto from its living-dex slot to the party, back outdoors |
-| 00-parents-in | Outside the Four Island Center: the parent (Blastoise, or --options parent) from its living-dex slot and the party's Ditto to the Day Care lady, left with her for its egg |
+| 00-parents-in | Outside the Four Island Center: the parent (Blastoise, or --options parent) from its living-dex slot to the Day Care lady, with the party's Ditto under --options ditto=party, left with her for its egg |
 | 01-egg-prep | Across the Four Island Day Care lady's counter just after the second parent is dropped off: 254 wall-stopped steps inside the house, saved at (4, 6) one Down short of the egg roll |
 | 02-egg-held | From the 254-step save: hard reset timed so the Down onto the mat rolls the egg's PID low half at the held advance, the man checked for an egg, saved on the fork's commit rule |
 | 02-pond-catch-to-box | Below the Four Island Day Care man with the egg held: the held phase's pond catch to the first of Boxes 4, 1 and 2 with room at the Center's PC, back below the man |
 | 03-egg-pickup | Facing the Four Island Day Care man with the egg held: hard reset timed to take the egg at the pickup advance, hatched on the bike, summary star check, then outside the Center |
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to the first of Boxes 4, 1 and 2 with room, back outdoors |
-| 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
+| 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent (and the Ditto, unless it stays) taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 9161dfd50c31 -->
+<!-- plans: 1d79952194b9 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,
@@ -232,7 +246,7 @@ e.g. `7/8 hatch ride`. A step a run does not need is skipped.
 | Resume from | The pre-flight checks |
 |---|---|
 | 00-ditto-out | at the start, FourIsland |
-| 00-parents-in | ditto in the party (daycare_leave); at the start, FourIsland |
+| 00-parents-in | at the start, FourIsland |
 | 01-egg-prep |  |
 | 02-egg-held |  |
 | 02-pond-catch-to-box | at the start, FourIsland |
