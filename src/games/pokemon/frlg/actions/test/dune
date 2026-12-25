@@ -909,6 +909,11 @@
   (pps ppx_deriving.show)))
 
 (test
+ (name test_saved_miss_history)
+ (modules test_saved_miss_history)
+ (libraries ounit2 matchers gamepilot.frlg_rng gamepilot.frlg_actions))
+
+(test
  (name test_unown_miss)
  (modules test_unown_miss)
  (deps

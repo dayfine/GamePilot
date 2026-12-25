@@ -42,7 +42,8 @@ let add ~now_s ~boot_offset_ms ~ingame_offset miss t =
           miss.candidate_shifts;
     }
   in
-  take (max 1 miss.window_size) (sample :: fresh ~now_s t)
+  let kept = min max_samples (max 1 miss.window_size) in
+  take kept (sample :: fresh ~now_s t)
 
 let in_run ~boot_base_ms ~ingame_base s =
   let shift = shifted ~boot_ms:boot_base_ms ~ingame:ingame_base in

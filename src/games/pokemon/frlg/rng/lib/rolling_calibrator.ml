@@ -72,6 +72,8 @@ let count t = List.length t.samples
 let samples t = t.samples
 let scores t = t.scores
 let uncertain_count t = List.length t.uncertain
+let is_saved h = List.for_all (fun s -> s.hit = None) h.states
+let saved_waiting t = List.length (List.filter is_saved t.uncertain)
 
 let reset { max_history; frame_duration_ms; _ } =
   create ~max_history ~frame_duration_ms ()
