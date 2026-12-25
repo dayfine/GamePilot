@@ -90,6 +90,44 @@ type verdict = Walked_tiles.verdict =
   | Stopped_short of cause
 [@@deriving show]
 
+(* The screen shot, still at [image], in place of a daemon: what [f] returns,
+   and how long each wait nothing ended lasted, in ms. *)
+let on_still_screen (image : P.image) f =
+  let probe =
+    Wire.Gray_pixels
+      { width = image.width; height = image.height; pixels = image.pixels }
+  in
+  let frame : Effects.measurements =
+    { seq = 0; t_ms = 0.; probes = [ ((List.hd P.probes).id, probe) ] }
+  in
+  let waits = ref [] in
+  let await pred ms =
+    if pred frame || pred frame then Effects.Holds frame
+    else (
+      waits := ms :: !waits;
+      Timeout)
+  in
+  let effc (type a) (e : a Effect.t) =
+    let answer (v : a) =
+      Some
+        (fun (k : (a, _) Effect.Deep.continuation) -> Effect.Deep.continue k v)
+    in
+    match e with
+    | Effects.Await (pred, ms) -> answer (await pred ms)
+    | Effects.Subscribe _ -> answer []
+    | Effects.Unsubscribe _ -> answer []
+    | _ -> None
+  in
+  let result = Effect.Deep.try_with f () { effc } in
+  (result, List.rev !waits)
+
+(* A leg to a wall it already stands at: the hold, and the rest held again. *)
+let walked_at_wall () =
+  on_still_screen (at 0 0) (fun () ->
+      Walked_tiles.walk_rest ~log:ignore ~may_be_blocked:false ~wild:false
+        ~hold:ignore east_2_to_wall
+        ~before:(Some (at 0 0)))
+
 let stopped_short = function Stopped_short c -> Some c | _ -> None
 
 let () =
@@ -181,4 +219,10 @@ let () =
                   ~holds:(Walked_tiles.max_retries + 1)
                   east_2_to_wall ~short:(Some 0))
                (equal_to ~printer:show_verdict At_wall) );
+           ( "at a wall the walk waits out the bump, past the gap before the \
+              hold again"
+           >:: fun _ ->
+             let result, waits = walked_at_wall () in
+             assert_that (Result.is_ok result) (equal_to true);
+             assert_that waits (ints [ Walked_tiles.retry_gap_ms 1; 550 ]) );
          ])
