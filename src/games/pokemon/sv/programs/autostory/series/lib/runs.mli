@@ -1,5 +1,7 @@
-(** Run SV AutoStory from its declared in-game start through the shared
-    testing-mode Switch series and checkpoint runner. *)
+(** Run SV AutoStory through the shared Switch series and checkpoint runner. A
+    run starts in the game where its first checkpoint begins, or on HOME with
+    that game open; the new game's checkpoint starts the game from HOME itself.
+*)
 
 val load_title : plan_dir:string -> string -> (string * string, string) result
 (** The checkpoint id and title for the guide. *)
@@ -11,13 +13,10 @@ val run_series :
   string ->
   unit Run_flags.flags ->
   (int, string) result
-(** Load the selected plans and prompt asset before claiming the console; every
-    plan of the folder is read, and a walk by a ride ability no checkpoint
-    before it unlocks fails the load ({!Ability_gate}). The pre-save opening can
-    only be attempted once per prepared start. A first attempt that does not
-    follow a pass (00.00-new-game aside, which launches the game itself) first
-    checks on HOME that the run's game ([--options game], Scarlet when not
-    given) runs, and fails at ["start"] otherwise. *)
+(** Loads the selected plans and prompt asset before claiming the console, and
+    checks the whole folder's ride abilities ({!Ability_gate}). A first attempt
+    that does not follow a pass checks on HOME that the run's game
+    ([--options game]) runs, and may start there with the game open. *)
 
 val replay :
   ?reload:bool ->

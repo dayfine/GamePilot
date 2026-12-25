@@ -28,7 +28,7 @@ val run_reload_steps :
 type check_game =
   log:(string -> unit) -> picture:Wire.box -> (unit, string) result
 (** Checks that the console runs the game the run is for
-    ({!Switch.Running_game}), leaving it in the game. *)
+    ({!Switch.Running_game}): in that game when [Ok]. *)
 
 val reload_game_save :
   ?tile:Switch.Home_screen.tile_color ->

@@ -13,11 +13,9 @@ module Live_walk_and_talk = Sv_walk.Live_walk_and_talk
 let ( let* ) = Result.bind
 let load_title = Series.load_title
 
-(* 00.00-new-game launches the game from HOME; the rest start in it. *)
-let start_screen (checkpoint : Sv_engine.Plan.checkpoint) =
-  if New_game_event.starts_from_home checkpoint then
-    Switch.Initial_screen.In_game_or_home
-  else In_game_read_only
+(* The new game's checkpoint launches the game from HOME; for the rest the
+   running game's check enters the open game from there. *)
+let start_screen = Switch.Initial_screen.In_game_or_home
 
 let attempt_of = function
   | Ok () -> Trials.Attempt_passed
@@ -101,7 +99,7 @@ let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
       ~mode:(Trials.mode_to_string mode)
       ~n:trial.number ~attempt
       ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt)
-      ~expectation:(start_screen checkpoint) ?check_game ?reload_save
+      ~expectation:start_screen ?check_game ?reload_save
       ~create_report:(fun () ->
         Sv_engine.Plan_watch.create ~watch_run checkpoint)
       ~failed:Series.failed ~result_of:Series.result_of
@@ -235,13 +233,9 @@ let replay_attempt ~reload ~save_end ~check_game ~dir inputs checkpoint
     (backend : Wire.backend) =
   let log = Watch_report.log print_endline in
   let report = Sv_engine.Plan_watch.create checkpoint in
-  let expectation =
-    if reload then Switch.Initial_screen.In_game_or_home
-    else start_screen checkpoint
-  in
   let result =
     match
-      Switch.Initial_screen.check ~log ~picture:backend.viewport expectation
+      Switch.Initial_screen.check ~log ~picture:backend.viewport start_screen
     with
     | Error reason -> Series.failed ~repeats:true ~at:"start" ~reason
     | Ok () ->
