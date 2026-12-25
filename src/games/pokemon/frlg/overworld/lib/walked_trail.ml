@@ -38,10 +38,20 @@ let in_sight w ~beaten t leg =
   List.sort_uniq Connected_maps.compare_place (leg_tiles w leg @ !t)
   |> List.filter_map (seen_by w ~beaten)
 
+(* The newest tile is where the leg starts, as reckoned. *)
+let leg_start_in_sight w ~beaten t =
+  match !t with [] -> None | start :: _ -> seen_by w ~beaten start
+
 let placed_line (place : Connected_maps.place) =
   Printf.sprintf
     "Route: only %s of the tiles walked is in an unbeaten trainer's sight: the \
      player stands there."
+    (Grid_geometry.Tile_pos.to_string place.tile)
+
+let leg_start_line (place : Connected_maps.place) =
+  Printf.sprintf
+    "Route: a trainer's text before the leg's first step: the player stands on \
+     %s."
     (Grid_geometry.Tile_pos.to_string place.tile)
 
 let reckoned_line seen =
@@ -50,11 +60,15 @@ let reckoned_line seen =
      reckoned."
     (List.length seen)
 
-let place_by_battle ~log w ~beaten t leg =
-  match in_sight w ~beaten t leg with
-  | [ ((place, _) as one) ] ->
+let place_by_battle ~log w ~beaten ~before_leg t leg =
+  let start = if before_leg then leg_start_in_sight w ~beaten t else None in
+  match (start, in_sight w ~beaten t leg) with
+  | (Some (place, _) as at), _ ->
+      log (leg_start_line place);
+      at
+  | None, [ ((place, _) as one) ] ->
       log (placed_line place);
       Some one
-  | seen ->
+  | None, seen ->
       log (reckoned_line seen);
       None

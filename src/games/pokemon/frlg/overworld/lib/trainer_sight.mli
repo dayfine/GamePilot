@@ -37,6 +37,11 @@ val walked_up :
     tile beside the player toward each tile they may have looked from, as the
     fork's Overworld/PokemonFRLG_OverworldReanchor puts them. *)
 
+val away_from_home : Frlg_steps.world -> trainer -> Frlg_steps.world
+(** The world with the trainer off the tile the map puts them on, and not
+    wandering from it: they walked up to the player and stay there until the map
+    loads again. *)
+
 val notice_ms : int
 (** 1500: from the step a trainer saw to the start of their walk up, the "!"
     (the fork's Overworld/PokemonFRLG_OverworldTrainerCrossing; not measured on

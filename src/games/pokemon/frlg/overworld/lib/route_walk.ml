@@ -41,8 +41,8 @@ let mover ~running ~wild direction hold_ms =
   if wild then [ Wire.Wait { wait_ms = Walk_interrupts.flash_watch_ms } ]
   else []
 
-(* A mid-leg trainer battle places the player on the one tile walked in sight. *)
-let fight_placing t ~beaten leg () =
+(* A mid-leg trainer battle places the player ({!Walked_trail}). *)
+let fight_placing t ~beaten ~text leg () =
   let placed (place, trainers) =
     match Trainer_crossing.after_trainer ~log:t.log t.world place trainers with
     | Stopped_by_trainer { world; at; fought } ->
@@ -55,18 +55,26 @@ let fight_placing t ~beaten leg () =
   Result.map
     (fun () ->
       Option.iter placed
-        (Walked_trail.place_by_battle ~log:t.log t.world ~beaten t.walked leg))
+        (Walked_trail.place_by_battle ~log:t.log t.world ~beaten
+           ~before_leg:(Trainer_text_timing.before_any_step text)
+           t.walked leg))
     (t.fight_trainer ())
 
 let walker t ~beaten leg ~running ~wild : Grid_walker.Leg_walker.t =
   let delays = t.delays and flee = t.flee in
+  let text = Trainer_text_timing.create () in
   let interrupts =
     if t.watch_trainers then
       Walk_interrupts.for_leg_fighting ~delays ~flee ~wild
-        ~fight_trainer:(fight_placing t ~beaten leg)
+        ~fight_trainer:(fight_placing t ~beaten ~text leg)
+      |> List.map (Trainer_text_timing.watch text)
     else Walk_interrupts.for_leg ~delays ~flee ~wild
   in
-  { mover = mover ~running ~wild; interrupts; log = t.log; tracer = None }
+  let mover direction hold_ms =
+    Trainer_text_timing.holding text;
+    mover ~running ~wild direction hold_ms
+  in
+  { mover; interrupts; log = t.log; tracer = None }
 
 (* A warp's fade, preview and fade-in waited out ({!Warp_wait}), the leg held
    again ([hold_again]) when no fade comes. *)

@@ -40,6 +40,7 @@
   test_kindle_joggers
   test_kindle_swimmers
   test_loop_trainer
+  test_sevault_canyon
   test_berry_forest
   test_route12_snorlax
   test_one_island_harbor
@@ -61,6 +62,7 @@
   test_kindle_joggers
   test_kindle_swimmers
   test_loop_trainer
+  test_sevault_canyon
   test_berry_forest
   test_route12_snorlax
   test_one_island_harbor

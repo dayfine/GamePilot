@@ -26,12 +26,14 @@ val place_by_battle :
   log:(string -> unit) ->
   Frlg_steps.world ->
   beaten:Trainer_sight.trainer list ->
+  before_leg:bool ->
   t ->
   Connected_maps.place Grid_planning.Leg.t ->
   (Connected_maps.place * Trainer_sight.trainer list) option
-(** After a trainer's battle during the leg: the one tile of {!in_sight}, where
-    the player stands, with its trainers; [None] when none or more than one
-    (each said in the log). *)
+(** After a trainer's battle during the leg: where the player stands, with the
+    trainers who may see it. The leg's start when the battle was set off
+    [before_leg]'s first step ({!Trainer_text_timing}) and it is in sight; else
+    the one tile of {!in_sight}, [None] when none or several. Each is logged. *)
 
 val in_sight :
   Frlg_steps.world ->

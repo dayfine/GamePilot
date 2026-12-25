@@ -106,6 +106,10 @@ let after_trainer ~log w at trainers =
     (Printf.sprintf "Route: the trainer stands on %s; on from %s."
        (tiles_text stands)
        (Tile_pos.to_string at.Connected_maps.tile));
+  (* Of several who may have come, any may still be at home. *)
+  let w =
+    match trainers with [ tr ] -> Trainer_sight.away_from_home w tr | _ -> w
+  in
   Stopped_by_trainer
     { world = Frlg_steps.with_walked_up w stands; at; fought = trainers }
 
