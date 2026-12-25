@@ -64,7 +64,7 @@ Give each as `--options KEY=VALUE`:
 | `balls` | 1 to 999 | optional | max balls to throw per catch attempt (overrides plan default) |
 | `catch_mode` | throw_only \| phase1 \| phase2 \| spore_ball | optional | wild catch strategy (overrides each plan's catch_mode) |
 | `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row for non-shiny calibration catches (default 0; e.g. 1 for Master Ball) |
-| `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (overrides plan default) |
+| `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (default: the plan's, or 25) |
 | `target` | everything \| missing-on-dex \| version-exclusive \| version-exclusive-uncaught \| specific-list | default `everything` | which species to catch (everything, missing-on-dex: those short in the box census; version-exclusive: lines only the save's game has) |
 | `species` | text | optional | comma-separated species slugs for target=specific-list (e.g. ekans,voltorb) |
 | `sell-rare-candy` | 0 to 99 | optional | most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it) |
@@ -176,7 +176,7 @@ sh run/run_checkpoints_on_switch.sh frlg.legendaries --from 10-seafoam-west-entr
 | 52-deoxys | In front of the final red triangle on Birth Island: hard reset timed for a shiny Deoxys (Lv 30), caught, summary star checked, saved |
 | 53-leave-birth-island | From Deoxys's spot on Birth Island: back to the harbor, the Seagallop to Vermilion, Deoxys stored, healed, outside the Center |
 
-<!-- plans: c781ef7d5fcc -->
+<!-- plans: 4c4df919da2a -->
 <!-- /generated -->
 
 ## When it stops

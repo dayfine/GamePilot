@@ -224,7 +224,9 @@ let dex_collection_options : Run_options.declared list =
        (default 0; e.g. 1 for Master Ball)";
     opt "attempts"
       (Int_range (1, W.max_attempts))
-      "max RNG reset attempts per checkpoint (overrides plan default)";
+      (Printf.sprintf
+         "max RNG reset attempts per checkpoint (default: the plan's, or %d)"
+         W.default_attempts);
     opt ~presence:(Default "everything") "target"
       (One_of
          [

@@ -205,7 +205,7 @@ sh run/run_checkpoints_on_switch.sh frlg.egg_rng --from 00-ditto-out --to 05-par
 | 04-egg-deposit | Outside the Four Island Center after the hatch: the shiny (a Squirtle candied to Wartortle, or the run's egg) put in its living-dex slot, the pond catch to the first of Boxes 4, 1 and 2 with room, back outdoors |
 | 05-parents-out | Outside the Four Island Center after the egg: the Day Care man's pending egg declined, the parent and the Ditto taken back from the Day Care lady, the parent to its living-dex slot |
 
-<!-- plans: 101260320652 -->
+<!-- plans: 0bcf84049994 -->
 <!-- /generated -->
 
 The watch page's `phase` counter names the step under way as `<step>/<count> <name>`, the step's number within its plan,

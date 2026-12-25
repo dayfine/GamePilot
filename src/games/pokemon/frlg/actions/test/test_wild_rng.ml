@@ -86,14 +86,14 @@ let decoding =
   [
     case "plan args with inline ids" (decode plan_args)
       "ekans at route_10, ids 12345/54321, rng_seeds_mgba_sevii_save.json + 8 \
-       (mgba), advances 900..4000, in-game 0: 1 ekans, 1 encounters, 8 \
+       (mgba), advances 900..4000, in-game 0: 1 ekans, 25 encounters, 8 \
        poke-ball";
     case "ids from --options when omitted from plan"
       (decode
          ~options:(options_of [ ("tid", "42"); ("sid", "99") ])
          plan_args_no_ids)
       "ekans at route_10, ids 42/99, rng_seeds_mgba_sevii_save.json + 8 \
-       (mgba), advances 900..4000, in-game 0: 1 ekans, 1 encounters, 8 \
+       (mgba), advances 900..4000, in-game 0: 1 ekans, 25 encounters, 8 \
        poke-ball";
     case "ball and balls overridden by --options"
       (decode
@@ -107,7 +107,7 @@ let decoding =
               ])
          plan_args_no_ids)
       "ekans at route_10, ids 42/99, rng_seeds_mgba_sevii_save.json + 8 \
-       (mgba), advances 900..4000, in-game 0: 1 ekans, 1 encounters, 12 \
+       (mgba), advances 900..4000, in-game 0: 1 ekans, 25 encounters, 12 \
        great-ball";
     case "--options overrides plan and fallback"
       (decode
@@ -115,11 +115,11 @@ let decoding =
          ~fallback:{ tid = Some 10; sid = Some 20 }
          plan_args)
       "ekans at route_10, ids 7/8, rng_seeds_mgba_sevii_save.json + 8 (mgba), \
-       advances 900..4000, in-game 0: 1 ekans, 1 encounters, 8 poke-ball";
+       advances 900..4000, in-game 0: 1 ekans, 25 encounters, 8 poke-ball";
     case "fallback used when plan and --options omit ids"
       (decode ~fallback:{ tid = Some 10; sid = Some 20 } plan_args_no_ids)
       "ekans at route_10, ids 10/20, rng_seeds_mgba_sevii_save.json + 8 \
-       (mgba), advances 900..4000, in-game 0: 1 ekans, 1 encounters, 8 \
+       (mgba), advances 900..4000, in-game 0: 1 ekans, 25 encounters, 8 \
        poke-ball";
     case "missing tid fails clearly" (decode plan_args_no_ids)
       "bad_args: wild_rng: missing tid (pass --options tid=N, set \
@@ -133,13 +133,13 @@ let decoding =
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "frame_model": "mgba"}|})
       "ekans at route_10, ids 1/2, x.json + 0 (mgba), advances 900..4000, \
-       in-game 0: 1 ekans, 1 encounters, 99 poke-ball";
+       in-game 0: 1 ekans, 25 encounters, 99 poke-ball";
     case "an ingame_offset"
       (decode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "ingame_offset": -1, "frame_model": "mgba"}|})
       "ekans at route_10, ids 1/2, x.json + 0 (mgba), advances 900..4000, \
-       in-game -1: 1 ekans, 1 encounters, 99 poke-ball";
+       in-game -1: 1 ekans, 25 encounters, 99 poke-ball";
     case "an ingame_offset out of range"
       (decode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
@@ -257,7 +257,7 @@ let decide ~capture_end ~shiny ~party () =
   in
   let plan =
     match Wild_rng_plan.decode (obj plan_args) with
-    | Ok p -> p.capture
+    | Ok p -> { p.capture with max_encounters = 1 }
     | Error _ -> failwith "plan"
   in
   let r = Wild_rng.run game_steps plan ~party in
@@ -317,7 +317,7 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
   in
   let plan =
     match Wild_rng_plan.decode (obj plan_args) with
-    | Ok p -> p.capture
+    | Ok p -> { p.capture with max_encounters = 1 }
     | Error _ -> failwith "plan"
   in
   let r = Wild_rng.run game_steps plan ~party in

@@ -58,8 +58,7 @@
             "sp_attack": 221
           },
           "visual_shiny_check": true,
-          "cal_ball_row": 1,
-          "attempts": 25
+          "cal_ball_row": 1
         },
         "declared_after": {
           "map": "NavelRock_Summit",

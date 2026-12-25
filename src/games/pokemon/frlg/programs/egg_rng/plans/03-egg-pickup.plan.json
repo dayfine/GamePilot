@@ -34,7 +34,7 @@
           "rare_candies": 10,
           "parent_a_ivs": [31, 26, 22, 28, 29, 29],
           "parent_b_ivs": [25, 5, 4, 13, 3, 25],
-          "attempts": 10
+          "attempts": 20
         },
         "why": "The egg on the held frame the save holds (the one 02 kept in egg_held_commit.json for this species and console, else the plans' shared target; --options held_seed and held_advance override both), its shiny pickup on seed 4AA3 (the row before the calibrated 9177; 9177's own pickups wait minutes), 25 advances earlier for the late landing measured at 2000: reset, Start menu held for the in-game wait, the man's five lines and the timed YES, then the bike back and forth until it hatches (45 min at most) and the star on Summary; a plain egg resets. On a save 02 did not verify, eggs that show another held frame make it aim at that one with the attempts left; it ends (egg_rng_held_missed) when none are left or that frame has no shiny pickup."
       },

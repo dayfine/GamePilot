@@ -30,7 +30,7 @@
       },
       {
         "id": "catch",
-        "time_limit_s": 3600,
+        "time_limit_s": 5400,
         "kind": "game_action",
         "action": "wild_rng",
         "args": {
@@ -42,7 +42,6 @@
           "catch_mode": "throw_only",
           "visual_shiny_check": true,
           "cal_ball_row": 1,
-          "attempts": 25,
           "min_seed_ms": 31000
         },
         "why": "Timed Sweet Scent on B1F's cave floor for a shiny Paras. Throw-only: a Lv 5 to 10 Paras (catch rate 190) needs no weakening, and the lead's moves stay unused. The intro check skips non-shiny encounters, which are caught with the cal_ball_row ball (row 1, Master Ball) to calibrate and never saved. min_seed_ms 31000: the press for the Switch table's first row (1E1B at 30537 ms, this save's soonest target) came before the title took input on console B (2026-11-29-10-shiny-paras-testing-1)."
@@ -82,7 +81,7 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "The Switch's timing (no frame_model or seeds named): the Switch frame model, rng_seeds_switch_fr_eng.json and the console's switch_rng_calibration.json entry. Not measured on mGBA. catch's time_limit_s, 1 h: a wild RNG wait; the Paras catch took 631 s (2026-11-29-10b-shiny-paras-from-b1f-testing-2) and the same handler's catches up to 2550 s (2026-11-30-13-shiny-meowth-testing-3).",
+    "notes": "The Switch's timing (no frame_model or seeds named): the Switch frame model, rng_seeds_switch_fr_eng.json and the console's switch_rng_calibration.json entry. Not measured on mGBA. catch's time_limit_s, 1 h 30 min, fits 25 tries: a wild RNG wait; the Paras catch took 631 s (2026-11-29-10b-shiny-paras-from-b1f-testing-2) and the same handler's catches up to 2550 s (2026-11-30-13-shiny-meowth-testing-3).",
     "postconditions": {"party_includes": ["paras"]}
   }
 }
