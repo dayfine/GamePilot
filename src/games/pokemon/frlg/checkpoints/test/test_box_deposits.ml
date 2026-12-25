@@ -79,7 +79,8 @@ let order events =
     (List.map (function
       | Box_deposits.Withdrawn w -> "withdrawn " ^ w.species
       | Deposited d -> "deposited " ^ d.species
-      | Moved _ -> "moved"))
+      | Moved _ -> "moved"
+      | Emptied _ -> "emptied"))
     (changes events)
 
 let in_order expected =
@@ -141,6 +142,17 @@ let moves events =
 let moved expected =
   is_ok_and_holds (equal_to ~printer:[%show: party_move list] expected)
 
+let release ?skip () =
+  action ?skip "r" "release_box" {|{"throwaway": ["wooper"]}|}
+
+let from_box value = Run_options.set Run_options.none "box" value
+
+let emptied ?options events =
+  only
+    (function Box_deposits.Emptied b -> Some b | _ -> None)
+    (changes ?options events)
+
+let empties boxes = is_ok_and_holds (equal_to ~printer:[%show: int list] boxes)
 let unknown = is_error
 let talk = {|{"id": "talk", "kind": "talk"}|}
 
@@ -342,6 +354,20 @@ let suite =
                     {|{"species": "spearow", "receive": "farfetchd"}|};
                 ])
              unknown );
+         ( "a release empties the box the run names" >:: fun _ ->
+           assert_that (emptied [ release () ]) (empties [ 4 ]);
+           assert_that
+             (emptied ~options:(from_box "2") [ release () ])
+             (empties [ 2 ]) );
+         ( "a release keeps its place among the deposits" >:: fun _ ->
+           assert_that
+             (order [ catch; deposit "ekans"; release () ])
+             (in_order [ "deposited ekans"; "emptied" ]) );
+         ( "a release of a box it may not empty, or that may be skipped, is \
+            not known"
+         >:: fun _ ->
+           assert_that (emptied ~options:(from_box "3") [ release () ]) unknown;
+           assert_that (emptied [ release ~skip:"x" () ]) unknown );
        ]
 
 let () = run_test_tt_main suite

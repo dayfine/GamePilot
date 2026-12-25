@@ -261,6 +261,16 @@ let suite =
            let box, pos = slot_of "scyther" in
            holds None None F.Empty (row t box pos);
            stale_is true t );
+         ( "a released box leaves every row and the file up to date" >:: fun _ ->
+           let t, _ =
+             after_pass
+               [
+                 {|{"id": "r", "kind": "game_action", "action": "release_box",
+                    "args": {"throwaway": ["wooper"]}}|};
+               ]
+           in
+           holds (Some "larvitar") (Some true) F.Filled (row t 6 27);
+           stale_is false t );
          ( "the file reads back as written" >:: fun _ ->
            let t =
              F.of_entries

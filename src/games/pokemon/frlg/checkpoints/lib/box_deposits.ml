@@ -26,12 +26,14 @@ type change =
   | Withdrawn of withdrawal
   | Deposited of deposit
   | Moved of Party_moves.t
+  | Emptied of int
 
 type step =
   | Joins of { rng : bool }
   | Deposits of string * Frlg_actions.Deposit_target.t
   | Withdraws of withdrawal list
   | Evolves_catch of { evolves : bool }
+  | Empties of int
   | Changes_box of string
   | Keeps_boxes
 
@@ -122,8 +124,21 @@ let of_join (e : P.event) args action =
     Changes_box (e.id ^ ": the catch may be plain, not shiny (keep_plain)")
   else Joins { rng = List.mem action rng_catches }
 
+let of_release_box ~options (e : P.event) args =
+  match Frlg_actions.Release_box_args.decode ~options args with
+  | Ok { box; _ } -> Empties box
+  | Error cause -> Changes_box (e.id ^ ": " ^ cause.detail)
+
+(* The actions whose own args or options say what they do to a box. *)
+let own_steps =
+  [
+    (evolve_catch, fun ~options e _ -> of_evolve_catch ~options e);
+    (Frlg_actions.Release_box_args.action, of_release_box);
+  ]
+
 let of_named ~options (e : P.event) args = function
-  | Some action when action = evolve_catch -> of_evolve_catch ~options e
+  | Some action when List.mem_assoc action own_steps ->
+      List.assoc action own_steps ~options e args
   | Some action when List.mem action joins -> of_join e args action
   | Some action when List.mem action R.names -> (
       match R.decode ~options Frlg_actions.Mart_plan.empty action args with
@@ -222,13 +237,8 @@ let withdrawn (w : walk) (taken : withdrawal list) =
     changes = List.rev_append (List.map (fun t -> Withdrawn t) taken) w.changes;
   }
 
-let next (w : walk) (e : P.event) step =
-  let skipped = e.skip_if <> [] in
-  match step with
+let change_boxes (w : walk) (e : P.event) = function
   | Keeps_boxes -> Ok w
-  | (Joins _ | Deposits _ | Withdraws _ | Evolves_catch _ | Changes_box _)
-    when skipped ->
-      Error (e.id ^ ": may be skipped (skip_if)")
   | Changes_box why -> Error why
   (* A member the party held before is a row of the census, which would still
      show it unevolved. *)
@@ -237,7 +247,13 @@ let next (w : walk) (e : P.event) step =
   | Evolves_catch _ -> Ok w
   | Joins { rng } -> Ok { w with pending = rng :: w.pending }
   | Withdraws taken -> Ok (withdrawn w taken)
+  | Empties box -> Ok { w with changes = Emptied box :: w.changes }
   | Deposits (species, target) -> deposit_once w e species target
+
+let next w (e : P.event) step =
+  if e.skip_if <> [] && step <> Keeps_boxes then
+    Error (e.id ^ ": may be skipped (skip_if)")
+  else change_boxes w e step
 
 let brought_after brought : Party_moves.t -> string list = function
   | Leaves species -> List.fold_left (Fun.flip without) brought species

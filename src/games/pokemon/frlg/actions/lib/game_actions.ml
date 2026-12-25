@@ -271,6 +271,7 @@ let handlers ctx =
   @ Box_rename.handlers ~log:ctx.log
   @ Box_census.handlers ~log:ctx.log
   @ Move_pokemon.handlers ~log:ctx.log
+  @ Release_box_steps.handlers ~log:ctx.log ~options:ctx.options
   @ Ace_trigger.handlers ~log:ctx.log ~options:ctx.options
   @ Item_storage.handlers ~log:ctx.log
   @ Ace_code.handlers ~log:ctx.log ~options:ctx.options

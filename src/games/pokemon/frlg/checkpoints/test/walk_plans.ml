@@ -56,6 +56,7 @@ let menu_actions =
     "save_game";
     "evolve_catch";
     "evolve_tyrogue";
+    "release_box";
     "level";
     "league_top_up";
     "teach";

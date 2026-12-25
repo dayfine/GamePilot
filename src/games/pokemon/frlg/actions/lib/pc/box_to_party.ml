@@ -34,20 +34,23 @@ let total_boxes = Pc_box_walk.total_boxes
 (* Box 3's position 0 holds 0x0351: never visited (Move_pokemon). *)
 let ace_box = 3
 
-(* Reads of a box's grid until two read alike; past them every slot is
-   visited. *)
+(* Reads of a box's grid until two read alike. *)
 let grid_reads = 6
 
-let rec settled_grid steps last tries =
-  match steps.read_grid () with
-  | Some g when last = Some g -> Some g
-  | _ when tries <= 1 -> None
-  | g -> settled_grid steps g (tries - 1)
+let settled_grid steps =
+  let rec go last tries =
+    match steps.read_grid () with
+    | Some g when last = Some g -> Some g
+    | _ when tries <= 1 -> None
+    | g -> go g (tries - 1)
+  in
+  go None grid_reads
 
 (* The slots to visit in [box], row-major (the first of a species in the box
-   is the one taken), with the hand on its title. *)
+   is the one taken), with the hand on its title; every slot when the grid does
+   not read. *)
 let targets steps box =
-  let grid = settled_grid steps None grid_reads in
+  let grid = settled_grid steps in
   List.sort compare (R.targets ~grid ~hand:R.Title)
   |> List.filter (fun p -> not (box = ace_box && p = 0))
 

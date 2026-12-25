@@ -175,10 +175,14 @@ let apply_move acc (move : Frlg_checkpoints.Party_moves.t) =
   | Swaps (a, b) -> swap acc (`Slots (a, b))
   | Swaps_to (species, slot) -> swap acc (`Species (species, slot))
 
+let empty box (entries, borrowed) =
+  (List.filter (fun (e : E.entry) -> e.box <> box) entries, borrowed)
+
 let apply_change names acc = function
   | D.Withdrawn w -> withdraw acc w
   | D.Deposited d -> deposit names acc d
   | D.Moved m -> apply_move acc m
+  | D.Emptied box -> Ok (empty box acc)
 
 let apply names changes acc = fold_ok (apply_change names) acc changes
 
@@ -193,11 +197,12 @@ let kept_line changes =
   let stored = D.(function Deposited d -> Some d.species | _ -> None) in
   let stored = List.filter_map stored changes in
   Printf.sprintf
-    "kept census updated with %d withdrawal(s), %d deposit(s) and %d party \
-     move(s)%s"
+    "kept census updated with %d withdrawal(s), %d deposit(s), %d party \
+     move(s) and %d box(es) emptied%s"
     (count (function D.Withdrawn _ -> true | _ -> false))
     (List.length stored)
     (count (function D.Moved _ -> true | _ -> false))
+    (count (function D.Emptied _ -> true | _ -> false))
     (if stored = [] then "" else ": " ^ String.concat ", " stored)
 
 let store_changes ?cache_dir save ~id file changes =

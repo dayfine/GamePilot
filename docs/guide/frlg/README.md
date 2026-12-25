@@ -20,6 +20,7 @@ Programs for Pokémon FireRed and LeafGreen on mGBA and the Switch (NSO GBA app)
 | [Tyrogue Evolution](tyrogue_evolution.md) | `frlg.tyrogue_evolution` | mGBA, the Switch | Makes a spare shiny Tyrogue a Hitmontop with Rare Candies, Protein and Iron. |
 | [Link Trade](link_trade.md) | `frlg.link_trade` | mGBA, the Switch | Trades party Pokemon between two linked consoles, supporting straight swaps and cyclic touch-trades. |
 | [Living Dex](living_dex.md) | `frlg.living_dex` | mGBA, the Switch | Organizes boxed shinies into Boxes 8-12 and extras into Boxes 1-2. |
+| [Release Box](release_box.md) | `frlg.release_box` | mGBA, the Switch | Releases every throwaway Pokemon in one PC box. |
 | [Wild RNG](wild_rng.md) | `frlg.wild_rng` | mGBA | Catches a chosen shiny wild Pokemon by timing the game's random numbers. |
 | [Static RNG](static_rng.md) | `frlg.static_rng` | mGBA, the Switch | Catches a shiny static Pokemon by timing the game's random numbers. |
 | [Roaming RNG](roaming_rng.md) | `frlg.roaming_rng` | mGBA, the Switch | Finds a shiny roaming legendary by timing the game's random numbers. |

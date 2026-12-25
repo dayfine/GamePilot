@@ -75,6 +75,7 @@ let swap a b =
     (Printf.sprintf {|{"slot_a": %d, "slot_b": %d}|} a b)
 
 let catch = event "catch" "wild_rng" "{}"
+let release = event "release" "release_box" {|{"throwaway": ["wooper"]}|}
 
 let plan events =
   Frlg_checkpoints.Plan_file.decode ~source:"test"
@@ -260,6 +261,23 @@ let pc_tests =
            [ party 0 "pidgeot" ]
            (plan [ catch; swap 1 2; deposit "ekans" ]))
         is_error );
+    ( "a release leaves the other boxes and the party in a fresh census"
+    >:: fun _ ->
+      after_pass
+        [
+          party 0 "wooper";
+          mon ~shiny:false 1 5 "wooper";
+          mon ~shiny:false 4 0 "wooper";
+          mon ~shiny:false 4 29 "psyduck";
+          mon ~shiny:true 8 8 "blastoise";
+        ]
+        (plan [ release ])
+      |> leaves
+           [
+             is_at (-1) 0 "wooper";
+             is_at 1 5 "wooper";
+             is_at ~shiny 8 8 "blastoise";
+           ] );
   ]
 
 let () =
