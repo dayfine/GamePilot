@@ -5,6 +5,8 @@ type limits = { turn : float; passed : float }
 
 let limits = { turn = 20.; passed = 1.0 }
 
+type purpose = Correcting of { corner : float } | Setting_off
+
 type t =
   | Sticks of Args.stick_move list
   | Too_sharp of float
@@ -48,16 +50,19 @@ let turn_moves frames =
 let straight seconds =
   hold ~frames:(nearest (seconds *. ms_per_s /. frame_ms)) 0.
 
-let run = Stick_motion.after ~before:forward
+let running = Stick_motion.after ~before:forward
+let standing = Stick_motion.after ~before:(0., 0.)
 let point (p : Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
 
 let off_course (from : Goal_walk.pose) place =
   Route.wrap (Route.bearing (point from) place -. from.heading)
 
-(* The turn itself carries the player off the line it was reckoned from, so it
+(* [run] is [running] or [standing], as the player is when the leg starts.
+
+   The turn itself carries the player off the line it was reckoned from, so it
    is reckoned again from where it ends. Two neighbouring counts can each ask
    for the other, half a frame off: either will do. *)
-let turn_to from place =
+let turn_to run from place =
   let rec settle ~rounds ~before frames =
     if abs frames > most_frames || rounds = 0 then None
     else
@@ -70,22 +75,22 @@ let turn_to from place =
   let first = frames_of (off_course from place) in
   settle ~rounds:most_rounds ~before:first first
 
-let leg from place =
+let leg run from place =
   let on_from turn =
     let turned = run from turn in
     let left = off_course turned place *. Float.pi /. half_turn in
     let far = Route.distance (point turned) place in
     turn @ straight (far *. Float.max 0. (cos left))
   in
-  Option.map on_from (turn_to from place)
+  Option.map on_from (turn_to run from place)
 
-let rec legs from = function
+let rec legs run from = function
   | [] -> Ok []
   | place :: rest -> (
-      match leg from place with
+      match leg run from place with
       | None -> Error place
       | Some moves ->
-          Result.map (List.append moves) (legs (run from moves) rest))
+          Result.map (List.append moves) (legs running (run from moves) rest))
 
 let rec still_ahead from = function
   | place :: rest when Route.distance (point from) place < limits.passed ->
@@ -98,13 +103,20 @@ let beyond ~corner off =
   let least = Float.min 0. corner and most = Float.max 0. corner in
   off -. Float.min most (Float.max least off)
 
-let aim ?(corner = 0.) from path =
+let too_sharp purpose off =
+  match purpose with
+  | Correcting { corner } -> Float.abs (beyond ~corner off) > limits.turn
+  | Setting_off -> false
+
+let run_from = function Correcting _ -> running | Setting_off -> standing
+
+let aim purpose from path =
   match still_ahead from path with
   | [] -> Nearly_there
   | next :: _ as places -> (
       let off = off_course from next in
-      if Float.abs (beyond ~corner off) > limits.turn then Too_sharp off
+      if too_sharp purpose off then Too_sharp off
       else
-        match legs from places with
+        match legs (run_from purpose) from places with
         | Ok moves -> Sticks moves
         | Error place -> Out_of_reach place)
