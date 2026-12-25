@@ -3,6 +3,9 @@
     simulator) answers them. Every op is direct style: it returns when the
     handler has the answer. *)
 
+module Camera_place = Camera_place_effects
+(** Reading the camera's place beside a walk. *)
+
 type measurements = Wire.frame
 (** The latest numbers from the subscribed probes, one per frame: every
     subscribed probe's latest result, also those the frame did not repeat. *)

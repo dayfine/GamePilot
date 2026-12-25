@@ -473,6 +473,32 @@ let () =
   expect "allowing a template the log uploads -> divergence"
     (Strings.Contains.substring e "a.png is uploaded in the log already")
 
+(* [probe.upload_point_map]: a replay gives back the recorded map's hash, and
+   checks the program's bytes. *)
+
+let upload_map_a =
+  [
+    {|{"dir":"in","t_ms":2,"msg":{"jsonrpc":"2.0","id":3,"method":"probe.upload_point_map","params":{"points":"cG5nLUE=","descriptors":"cG5nLUE="}}}|};
+    Printf.sprintf
+      {|{"dir":"out","t_ms":2,"msg":{"jsonrpc":"2.0","id":3,"result":{"map":"%s"}}}|}
+      hash_a;
+  ]
+
+let upload_map descriptors () =
+  ignore (Effects.load_state "state.ss" : int);
+  Effects.Camera_place.upload_map ~points:"png-A" ~descriptors
+
+let () =
+  let log = log_of_lines (hello @ upload_map_a) in
+  expect "a point map's upload replays with its hash"
+    (Replay.run log (upload_map "png-A") = hash_a)
+
+let () =
+  let log = log_of_lines (hello @ upload_map_a) in
+  let e = divergence ~name:"another point map" log (upload_map "png-B") in
+  expect "other descriptors -> divergence"
+    (Strings.Contains.substring e "point map differs")
+
 (* v1.4: a frame carries only the results that changed; the session keeps the
    others, so a reader still sees every subscribed probe. *)
 let () =

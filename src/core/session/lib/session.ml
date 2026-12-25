@@ -15,18 +15,25 @@ let hello ~client t =
       protocol_version;
   r.backend
 
-(* The daemon keeps uploads for the connection's life: each PNG goes once. *)
-let upload_template t png =
-  let key = Digest.string png in
-  match Hashtbl.find_opt t.templates key with
+(* The daemon keeps uploads for the connection's life: each goes once. *)
+let upload_once uploaded key upload =
+  match Hashtbl.find_opt uploaded key with
   | Some hash -> hash
   | None ->
-      let hash =
-        decoded_call t Wire.upload_template_result_of_json
-          (Wire.Upload_template { png })
-      in
-      Hashtbl.replace t.templates key hash;
+      let hash = upload () in
+      Hashtbl.replace uploaded key hash;
       hash
+
+let upload_template t png =
+  upload_once t.templates (Digest.string png) (fun () ->
+      decoded_call t Wire.upload_template_result_of_json
+        (Wire.Upload_template { png }))
+
+let upload_point_map t ~points ~descriptors =
+  let key = (Digest.string points, Digest.string descriptors) in
+  upload_once t.point_maps key (fun () ->
+      decoded_call t Wire.upload_point_map_result_of_json
+        (Wire.Upload_point_map { points; descriptors }))
 
 (* One [await] call. [deadline] is in daemon time; without any frame yet, the
    clock starts at the first one. [wall_deadline] catches stalled frames. *)
@@ -119,6 +126,15 @@ let subscribe t probes =
   ignore (await t (has_results ids) first_results_timeout_ms : Effects.awaited);
   ids
 
+(* The old probes' results go only now: every frame they measured came before
+   the daemon's answer, so what the latest frame shows next is the new ones'. *)
+let swap_probes t probes =
+  let ids =
+    decoded_call t Wire.subscribe_result_of_json (Wire.Subscribe probes)
+  in
+  drop_results t ids;
+  frames_due t ids
+
 (* The latest frame keeps no result of a probe that is gone, so a later
    subscribe of the same id waits for a fresh one. *)
 let unsubscribe t ids =
@@ -158,6 +174,9 @@ let answer : type a. t -> a Effect.t -> (unit -> a) option =
   | Effects.Save_frame path ->
       Some (fun () -> save t (Wire.Save_frame { path }))
   | Effects.Upload_template png -> Some (fun () -> upload_template t png)
+  | Effects.Camera_place.Upload_map { points; descriptors } ->
+      Some (fun () -> upload_point_map t ~points ~descriptors)
+  | Effects.Camera_place.Swap probes -> Some (fun () -> swap_probes t probes)
   | Effects.Subscribe probes -> Some (fun () -> subscribe t probes)
   | Effects.Unsubscribe ids -> Some (fun () -> unsubscribe t ids)
   | Effects.Show_plan plan ->

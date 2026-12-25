@@ -1,3 +1,5 @@
+module Camera_place = Camera_place_effects
+
 type measurements = Wire.frame
 type template_hash = string
 type awaited = Holds of measurements | Timeout
@@ -147,13 +149,6 @@ type _ Effect.t += Held_probes : string list Effect.t
 let current_held () =
   try Effect.perform Held_probes with Effect.Unhandled _ -> []
 
-let first_of_each_id probes =
-  List.fold_left
-    (fun kept (p : Wire.probe_spec) ->
-      if List.exists (fun (k : Wire.probe_spec) -> k.id = p.id) kept then kept
-      else kept @ [ p ])
-    [] probes
-
 let handle_held (held : string list) (type a) (eff : a Effect.t) :
     ((a, _) Effect.Deep.continuation -> _) option =
   match eff with
@@ -166,8 +161,7 @@ let with_held_probes held f =
 
 let with_probes probes f =
   let outer = current_held () in
-  let is_fresh (p : Wire.probe_spec) = not (List.mem p.id outer) in
-  let fresh = List.filter is_fresh (first_of_each_id probes) in
+  let fresh = Fresh_probes.not_held ~held:outer probes in
   let ids = List.map (fun (p : Wire.probe_spec) -> p.id) fresh in
   if ids <> [] then ignore (subscribe fresh : string list);
   let release () = if ids <> [] then ignore (unsubscribe ids : string list) in
