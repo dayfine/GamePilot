@@ -73,6 +73,7 @@ let make_fake ~start_box initial =
       open_move_pokemon = (fun () -> ());
       press;
       is_stars = (fun () -> st.at = Title && st.cur_box = 1);
+      reads_box1 = (fun () -> false);
       read_species = (fun () -> Hashtbl.find_opt st.board (st.cur_box, pos ()));
       read_menu_row0;
       close = (fun () -> st.closed <- true);

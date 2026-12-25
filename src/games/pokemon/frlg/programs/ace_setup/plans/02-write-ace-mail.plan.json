@@ -13,6 +13,18 @@
     },
     "events": [
       {
+        "id": "box3_slot2_empty",
+        "kind": "game_action",
+        "action": "check_deposit_slot",
+        "args": {
+          "to": {
+            "box": 3,
+            "pos": 1
+          }
+        },
+        "why": "Before the ? Mail is written: Box 3 is found the way partner_to_box3 will find it, and its slot 2 is empty. After the mail, a deposit that cannot be made fails the run for good. Box 3 stays the box the PC opens on, which check_box_slot starts from."
+      },
+      {
         "id": "box3_slot1_empty",
         "kind": "game_action",
         "action": "check_box_slot",

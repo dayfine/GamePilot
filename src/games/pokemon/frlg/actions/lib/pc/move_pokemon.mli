@@ -10,6 +10,9 @@ type game_steps = {
   open_move_pokemon : unit -> unit;
   press : Wire.button -> unit;
   is_stars : unit -> bool;
+  reads_box1 : unit -> bool;
+      (** With the hand on the title, it reads BOX1, Box 1's name in a new game,
+          among the 14 boxes' ({!Frlg_text.Box_title}). *)
   read_species : unit -> string option;
   read_menu_row0 : unit -> string option;
   close : unit -> unit;
@@ -22,6 +25,11 @@ val screen_game_steps : log:(string -> unit) -> game_steps
 val find_box1 : game_steps -> int -> (unit, Pokemon_engine.Failure.cause) result
 (** With the hand on the box title, RIGHT until the Stars wallpaper shows, at
     most this many times: Box 1. Fails as [box_one_unread]. *)
+
+val find_named_box1 : game_steps -> (unit, Pokemon_engine.Failure.cause) result
+(** As {!find_box1}, all 14 boxes round, also taking a title that reads BOX1, so
+    a new game's boxes need no Stars. Fails as [box_one_unread], saying which
+    wallpaper to set; it repeats. *)
 
 val scroll_title : game_steps -> from:int -> to_:int -> unit
 (** On the box title, from box [from] to box [to_] the shorter way round. *)

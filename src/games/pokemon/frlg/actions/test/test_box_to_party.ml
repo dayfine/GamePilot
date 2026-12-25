@@ -167,6 +167,7 @@ let steps st : Box_to_party.game_steps =
         open_move_pokemon = (fun () -> st.area <- In_box 0);
         press = press st;
         is_stars = (fun () -> st.stars && st.area = Title && st.cur_box = 1);
+        reads_box1 = (fun () -> false);
         read_species = read_species st;
         read_menu_row0 = read_menu_row0 st;
         close = (fun () -> st.closed <- st.area = Title && st.holding = None);

@@ -76,7 +76,7 @@ On mGBA the start state is `01-enter-code.start.ss` in `GAMEPILOT_STATES`: the s
 | 01-enter-code | The item's code typed as the 14 box names, then saved: the code save |
 | 02-trigger | The code run by the double swap: the item x999 in the PC, the asked count in the bag, saved |
 
-<!-- plans: 5fd6a6a18c42 -->
+<!-- plans: 444a5b5428a0 -->
 <!-- /generated -->
 
 In plain words:

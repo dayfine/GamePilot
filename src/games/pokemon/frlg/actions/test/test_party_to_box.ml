@@ -3,7 +3,8 @@
    checked empty, the member found from the party's last slot, grabbed, the
    party hidden, and placed; an occupied slot refused before anything is held,
    and one PKMN DATA missed refused by SHIFT with the member put back; an egg
-   by its slot stored though PKMN DATA reads it blank. *)
+   by its slot stored though PKMN DATA reads it blank; Box 1 found by its new
+   game's name without Stars. Deposit_slot_check on the same boxes. *)
 
 open OUnit2
 open Matchers
@@ -28,9 +29,12 @@ type fake = {
   board : (int * int, string) Hashtbl.t;
   hidden : (int * int) list;  (** Occupied, but PKMN DATA does not read. *)
   blank : string list;  (** Species PKMN DATA never reads. *)
+  stars : bool;  (** Box 1 shows the Stars wallpaper. *)
+  new_names : bool;  (** The boxes are named BOX1 to BOX14. *)
 }
 
-let make ?(hidden = []) ?(blank = []) ~start_box ~party boxed =
+let make ?(hidden = []) ?(blank = []) ?(stars = true) ?(new_names = false)
+    ~start_box ~party boxed =
   let board = Hashtbl.create 32 in
   List.iter (fun (b, p, sp) -> Hashtbl.replace board (b, p) sp) boxed;
   let party = Array.init 6 (fun i -> List.nth_opt party i) in
@@ -44,6 +48,8 @@ let make ?(hidden = []) ?(blank = []) ~start_box ~party boxed =
     board;
     hidden;
     blank;
+    stars;
+    new_names;
   }
 
 let occupant st =
@@ -155,7 +161,8 @@ let steps st : Move_pokemon.game_steps =
   {
     open_move_pokemon = (fun () -> st.area <- In_box 0);
     press = press st;
-    is_stars = (fun () -> st.area = Title && st.cur_box = 1);
+    is_stars = (fun () -> st.stars && st.area = Title && st.cur_box = 1);
+    reads_box1 = (fun () -> st.new_names && st.area = Title && st.cur_box = 1);
     read_species = read_species st;
     read_menu_row0 = read_menu_row0 st;
     close = (fun () -> st.closed <- st.area = Title && st.holding = None);
@@ -307,4 +314,57 @@ let stage_cases =
     );
   ]
 
-let () = run_test_tt_main ("party to box" >::: cases @ stage_cases)
+(* The boxes of a save that never set a wallpaper, then ones with no mark of
+   Box 1 at all: named by the player, no Stars. *)
+let code_and_repeats = function
+  | Ok _ -> "ok"
+  | Error (c : Pokemon_engine.Failure.cause) ->
+      Printf.sprintf "%s, repeats %b" c.code c.repeats
+
+let ace_partner : P.slot = { box = 3; pos = 1 }
+
+let check_slot ?(grid = true) st slot =
+  let read_grid () =
+    if grid && st.area = Title then
+      Some (List.init 30 (fun p -> Hashtbl.mem st.board (st.cur_box, p)))
+    else None
+  in
+  Deposit_slot_check.run ~log:ignore { move = steps st; read_grid } slot
+
+let says want st result =
+  assert_that (code_and_repeats result) (equal_to ~printer:Fun.id want);
+  assert_that st.closed (equal_to ~printer:flag true);
+  assert_that st.holding (equal_to ~printer:opt None)
+
+let box1_cases =
+  [
+    ( "default wallpapers and names: Box 1 by its name, stored" >:: fun _ ->
+      let st = make ~stars:false ~new_names:true ~start_box:7 ~party [] in
+      placed ~slot:4 ~left:"squirtle, ekans, pidgey" st
+        (run st (S.by_species "ekans") target) );
+    ( "no Stars, no BOX1: stopped without a retry, PC closed" >:: fun _ ->
+      let st = make ~stars:false ~start_box:3 ~party [] in
+      says "box_one_unread, repeats true" st
+        (run st (S.by_species "ekans") target) );
+    ( "slot check, default wallpapers: empty" >:: fun _ ->
+      let st = make ~stars:false ~new_names:true ~start_box:3 ~party [] in
+      says "ok" st (check_slot st ace_partner) );
+    ( "slot check: the slot held, PKMN DATA blank" >:: fun _ ->
+      let st =
+        make ~hidden:[ (3, 1) ] ~start_box:1 ~party [ (3, 1, "magikarp") ]
+      in
+      says "deposit_slot_occupied, repeats true" st (check_slot st ace_partner)
+    );
+    ( "slot check: a neighbour held is no matter" >:: fun _ ->
+      let st = make ~start_box:1 ~party [ (3, 0, "abra"); (3, 2, "abra") ] in
+      says "ok" st (check_slot st ace_partner) );
+    ( "slot check: no Stars, no BOX1" >:: fun _ ->
+      let st = make ~stars:false ~start_box:3 ~party [] in
+      says "box_one_unread, repeats true" st (check_slot st ace_partner) );
+    ( "slot check: the grid unread, tried again" >:: fun _ ->
+      let st = make ~start_box:3 ~party [] in
+      says "deposit_slot_unread, repeats false" st
+        (check_slot ~grid:false st ace_partner) );
+  ]
+
+let () = run_test_tt_main ("party to box" >::: cases @ stage_cases @ box1_cases)

@@ -52,9 +52,9 @@ val empty_slots : (int * int list) list
     names). *)
 
 val check_boxes : game_steps -> log:(string -> unit) -> Ace_presets.t -> unit
-(** Box 3 slot 1 shows 0x0351 on PKMN DATA, and {!empty_slots} are empty on each
-    box's grid. Fails as [ace_box_lost] (boxes miscounted), [ace_box_wallpaper]
-    (a wallpaper not the default), [ace_box_unread] (no box screen, twice),
+(** The trigger's partner in Box 3 slot 2, 0x0351 on PKMN DATA in slot 1, and
+    {!empty_slots} empty. Fails as [ace_box_lost], [ace_box_wallpaper] or
+    [ace_box_unread] (the boxes not told apart), [ace_partner_missing],
     [ace_not_in_slot] or [ace_box_not_empty]. *)
 
 val enter_code :
@@ -74,10 +74,9 @@ val check_code :
   Ace_presets.t ->
   Ace_presets.item ->
   unit
-(** The entered code read back, nothing typed: every box's title, the partner in
-    Box 3 slot 2, then {!check_boxes} last, since the hand on 0x0351 can leave a
-    Bad EGG on the code's way. Fails as [ace_code_wrong], [ace_partner_missing],
-    or as {!check_boxes} does. *)
+(** The entered code read back, nothing typed: every box's title, then
+    {!check_boxes} last, since the hand on 0x0351 can leave a Bad EGG on the
+    code's way. Fails as [ace_code_wrong] or as {!check_boxes} does. *)
 
 val screen_game_steps : log:(string -> unit) -> game_steps
 (** {!Ace_trigger.screen_game_steps}'s reads (the grid among them) and presses,

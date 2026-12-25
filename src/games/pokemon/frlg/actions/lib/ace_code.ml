@@ -189,10 +189,17 @@ let check_empty steps ~log b slots =
         (Printf.sprintf "PC: Box %d slots %d-%d empty." b (List.hd slots)
            (last slots))
 
+(* The trigger swaps 0x0351 with it: missing, the code would not run. *)
+let check_partner steps ~log =
+  if Option.map (fun g -> List.nth g 1) (steps.read_grid ()) <> Some true then
+    M.fail "ace_partner_missing" "Box 3 slot 2 shows no partner";
+  log "PC: Box 3 slot 2 holds the partner."
+
 (* 0x0351 read on PKMN DATA with the hand on it, not on the grid, which reads
    an invalid species' grey question mark as empty. *)
 let check_ace steps ~log t =
   scroll steps t ~from:1 ace_box;
+  check_partner steps ~log;
   from_title steps ace_box 1;
   if not (steps.ace_at_hand ()) then
     M.fail "ace_not_in_slot" "Box 3 slot 1 does not show species 0x0351";
@@ -251,15 +258,8 @@ let check_title steps t item b =
     M.fail "ace_code_wrong"
       (Printf.sprintf "Box %d's title reads %s, not %s" b read want)
 
-let check_partner steps ~log =
-  if Option.map (fun g -> List.nth g 1) (steps.read_grid ()) <> Some true then
-    M.fail "ace_partner_missing" "Box 3 slot 2 shows no partner";
-  log "PC: Box 3 slot 2 holds the partner."
-
 let check_code steps ~log t item =
-  each_box steps t item (fun b ->
-      check_title steps t item b;
-      if b = ace_box then check_partner steps ~log);
+  each_box steps t item (check_title steps t item);
   log (Printf.sprintf "PC: all %d box names read as the code." P.boxes);
   check_ace_and_slots steps ~log t;
   steps.close ()

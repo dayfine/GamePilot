@@ -7,6 +7,7 @@ type game_steps = {
   open_move_pokemon : unit -> unit;
   press : Wire.button -> unit;
   is_stars : unit -> bool;
+  reads_box1 : unit -> bool;
   read_species : unit -> string option;
   read_menu_row0 : unit -> string option;
   close : unit -> unit;
@@ -24,13 +25,28 @@ let repeat_press steps n btn =
     steps.press btn
   done
 
-let rec find_box1 steps tries =
-  if steps.is_stars () then Ok ()
-  else if tries = 0 then
-    fail "box_one_unread" "no box title showed the Stars wallpaper (Box 1)"
-  else (
-    steps.press Wire.Right;
-    find_box1 steps (tries - 1))
+(* RIGHT on the title until [shows], at most [tries] presses. *)
+let rec turn_until steps ~shows tries =
+  shows ()
+  || tries > 0
+     &&
+     (steps.press Wire.Right;
+      turn_until steps ~shows (tries - 1))
+
+let find_box1 steps tries =
+  if turn_until steps ~shows:steps.is_stars tries then Ok ()
+  else fail "box_one_unread" "no box title showed the Stars wallpaper (Box 1)"
+
+(* The player has to change a wallpaper: it repeats, so no retry. *)
+let no_box1_mark =
+  Pokemon_engine.Failure.cause ~repeats:true "box_one_unread"
+    "no box shows the Stars wallpaper or the name BOX1: set Box 1's wallpaper \
+     to Stars (WALLPAPER on the box title's menu), save, and run again"
+
+let find_named_box1 steps =
+  let shows () = steps.is_stars () || steps.reads_box1 () in
+  if turn_until steps ~shows (total_boxes - 1) then Ok ()
+  else Error no_box1_mark
 
 let scroll_title steps ~from ~to_ =
   let cw = (to_ - from + total_boxes) mod total_boxes in
@@ -167,6 +183,9 @@ let live_is_stars () =
       | Holds m -> Option.value ~default:false (Box_wallpaper.stars m)
       | Timeout -> false)
 
+let new_game_name b = Printf.sprintf "BOX%d" b
+let new_game_names = List.init total_boxes (fun i -> new_game_name (i + 1))
+
 let read_row0_line line =
   match
     Text.Line_reading.read (Text_data.glyphs ()) line mon_menu_candidates
@@ -194,6 +213,8 @@ let screen_game_steps ~log =
     open_move_pokemon = box.open_move_pokemon;
     press = press_button;
     is_stars = live_is_stars;
+    reads_box1 =
+      (fun () -> box.read_title new_game_names = Some (new_game_name 1));
     read_species = Pc_deposit.species_shown;
     read_menu_row0 = live_read_menu_row0;
     close = box.close;

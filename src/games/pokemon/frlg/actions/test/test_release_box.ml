@@ -147,6 +147,7 @@ let box_steps st : Box_to_party.game_steps =
         open_move_pokemon = (fun () -> st.hand <- Slot 0);
         press = press st;
         is_stars = (fun () -> st.hand = Title && st.cur_box = 1);
+        reads_box1 = (fun () -> false);
         read_species =
           (fun () ->
             if st.screen = Summary then None

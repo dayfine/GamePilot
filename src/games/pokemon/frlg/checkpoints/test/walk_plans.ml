@@ -50,6 +50,7 @@ let menu_actions =
     "pc_deposit";
     "pc_withdraw";
     "check_box_slot";
+    "check_deposit_slot";
     "check_party_marks";
     "read_caught";
     "heal_party";

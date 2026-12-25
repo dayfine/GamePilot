@@ -32,6 +32,7 @@ let keeping_actions =
     "scripted_walk";
     "check_party_marks";
     "check_box_slot";
+    "check_deposit_slot";
     "move_item_to_top";
     "close_trainer_card";
     "talk_check";
