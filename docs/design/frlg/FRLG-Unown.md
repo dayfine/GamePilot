@@ -3,8 +3,8 @@
 The user (2026-12-24): "yes all 28, plan for it". This doc plans the catches on console B's FireRed
 save: where each form is, which shiny frames to aim at, what code is missing, what mGBA can prove
 before the Switch, and the trips. The boxes are in
-[FRLG-Shiny-Living-Dex.md](FRLG-Shiny-Living-Dex.md), section 11. No Unown has been caught by a program
-yet.
+[FRLG-Shiny-Living-Dex.md](FRLG-Shiny-Living-Dex.md), section 11. One is caught so far:
+the shiny A, on the Switch in Monean Chamber (seed 7458, advance 3009).
 
 Sources: pret pokefirered (`src/wild_encounter.c`, `src/pokemon.c`, the Tanoby map files), our
 `Frlg_rng`, and a scan of the seed table for this save's trainer IDs.
@@ -52,12 +52,12 @@ in-game offset. That offset should come from ordinary grass hunts.
 |---|---|---|
 | Target choice (`rng/lib/wild_target.ml`) | weighs a run's width against its wait and aims at its middle | done |
 | A miss that fits many advances (`Rolling_calibrator`, `Tied`) | when every match is the same Pokémon, corrects the seed timing only | done |
-| The letter of a catch (`Summary_shiny_check`) | the summary reads "Unown", so a plan asking for `unown-p` would report another species | read nature and stats after the star, find the PID, derive the letter |
-| Asking for a letter | bare `unown` takes any form | a letter option on the chamber's plan |
-| Slots | one `unown` slot (`living_dex_later.ml`) | one slot a form |
+| The letter of a catch (`Unown_catch`) | nature and stats, read after the star, give the PID and so the letter; the log says when it is in doubt | done |
+| Asking for a letter | `--options letter=c`; a letter the chamber does not have is refused at the start | done |
+| Slots (`Unown_slots`) | one slot a form, for a deposit in the checkpoint that caught it | a way to know the letter of a catch stored by a later checkpoint |
 | Places (`places.json`) | Monean only | the other six chambers |
 | Plans | one, for Monean, which carries out its catch | a trip per section 5, saving after each catch |
-| Tests | fixtures for Dilford only | `!`, `?` and a shiny in each chamber |
+| Tests | every chamber's letters, and the caught shiny A | a shiny in each of the other chambers |
 
 ## 4. What mGBA can test
 
@@ -111,7 +111,7 @@ the trainers and the puzzle are not measured. Budget again after the first trip.
 ## 7. PRs
 
 1. Target choice and tied misses, with unit tests.
-2. The letter of a catch and the letter option, with unit tests and an mGBA catch.
-3. A slot for each form, with the Box 7 extras.
+2. The letter of a catch and the letter option, with unit tests: done. The mGBA catch is left.
+3. A slot for each form: done. The Box 7 extras are left.
 4. The Tanoby Key plan, run on mGBA.
 5. The six chambers' places and the trip plans, run on mGBA, then trip 1 on the Switch.
