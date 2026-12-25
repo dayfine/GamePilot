@@ -29,8 +29,9 @@ val default_costs : costs
 type world = {
   maps : Connected_maps.t;
   hidden : Map_features.map_object -> bool;
-      (** Whether the story has hidden the object (its [hide_flag] holds): it no
-          longer stands in the way. *)
+      (** Whether the object is off the tile the map puts it on, so not in the
+          way there: hidden by the story (its [hide_flag] holds), or a trainer
+          who walked up to the player ({!Trainer_sight.away_from_home}). *)
   costs : costs;
   edge_stalls : bool;
       (** Whether the game holds the player up a tile on each step onto a

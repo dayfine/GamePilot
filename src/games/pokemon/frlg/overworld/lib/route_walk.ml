@@ -41,7 +41,7 @@ let mover ~running ~wild direction hold_ms =
   if wild then [ Wire.Wait { wait_ms = Walk_interrupts.flash_watch_ms } ]
   else []
 
-(* A mid-leg trainer battle places the player on the one tile walked in sight. *)
+(* A mid-leg trainer battle places the player ({!Walked_trail}). *)
 let fight_placing t ~beaten ~text leg () =
   let placed (place, trainers) =
     match Trainer_crossing.after_trainer ~log:t.log t.world place trainers with
