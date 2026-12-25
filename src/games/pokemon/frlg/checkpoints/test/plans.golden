@@ -2350,6 +2350,41 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/118-tanoby-key-door.plan.json
+frlg 118-tanoby-key-door from anywhere outdoors: 2 game_action, 5 route
+tanoby_key.fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
+tanoby_key.off_aide_row: [run] route to VermilionCity (15, 8) south
+tanoby_key.east_on_row_8: [run] route to VermilionCity (27, 8) east
+tanoby_key.south_past_woman: [run] route to VermilionCity (27, 14) south
+tanoby_key.to_vermilion_harbor_sailor: [run] route to VermilionCity (24, 32) south
+tanoby_key.sail_out: [ferry] game_action {"to":"SevenIsland"} => SevenIsland_Harbor (8, 5) south
+to_key_door: [run] route to SevenIsland_SevaultCanyon (7, 18) north fighting trainers time_limit_s 1500
+retries 0
+postconditions:
+position SevenIsland_SevaultCanyon (7, 18) north
+no repeat
+== dex_collection/plans/119-tanoby-key-boulders.plan.json
+frlg 119-tanoby-key-boulders from SevenIsland_SevaultCanyon (7, 18) north: 16 game_action
+into_room: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1,"warp":true,"warp_settle_ms":2500}]} => SevenIsland_SevaultCanyon_TanobyKey (7, 13) north
+push_first: [push_boulder] game_action {"walk_first":[{"direction":"north","tiles":1},{"direction":"east","tiles":2},{"direction":"north","tiles":4},{"direction":"west","tiles":2},{"direction":"north","tiles":1}],"direction":"north","tiles":4,"activate":true,"onto_switch":true} => SevenIsland_SevaultCanyon_TanobyKey (7, 3) north
+push_second_1: [push_boulder] game_action {"walk_first":[{"direction":"east","tiles":1},{"direction":"south","tiles":1},{"direction":"east","tiles":1},{"direction":"south","tiles":2}],"direction":"west","tiles":1} => SevenIsland_SevaultCanyon_TanobyKey (8, 6) west
+push_second_2: [push_boulder] game_action {"walk_first":[{"direction":"south","tiles":1},{"direction":"west","tiles":1}],"direction":"north","tiles":2} => SevenIsland_SevaultCanyon_TanobyKey (7, 5) north
+push_second_3: [push_boulder] game_action {"walk_first":[{"direction":"south","tiles":1},{"direction":"east","tiles":2},{"direction":"north","tiles":2},{"direction":"west","tiles":1}],"direction":"west","tiles":3,"onto_switch":true} => SevenIsland_SevaultCanyon_TanobyKey (5, 4) west
+push_third: [push_boulder] game_action {"walk_first":[{"direction":"south","tiles":2}],"direction":"east","tiles":3,"onto_switch":true} => SevenIsland_SevaultCanyon_TanobyKey (8, 6) east
+push_fourth_1: [push_boulder] game_action {"walk_first":[{"direction":"west","tiles":1},{"direction":"south","tiles":4}],"direction":"east","tiles":1} => SevenIsland_SevaultCanyon_TanobyKey (8, 10) east
+push_fourth_2: [push_boulder] game_action {"walk_first":[{"direction":"west","tiles":1},{"direction":"north","tiles":2},{"direction":"west","tiles":2},{"direction":"south","tiles":4},{"direction":"east","tiles":4},{"direction":"north","tiles":1}],"direction":"north","tiles":2,"onto_switch":true} => SevenIsland_SevaultCanyon_TanobyKey (9, 9) north
+push_fifth_1: [push_boulder] game_action {"direction":"west","tiles":1} => SevenIsland_SevaultCanyon_TanobyKey (8, 9) west
+push_fifth_2: [push_boulder] game_action {"walk_first":[{"direction":"south","tiles":1},{"direction":"west","tiles":1}],"direction":"north","tiles":5} => SevenIsland_SevaultCanyon_TanobyKey (7, 5) north
+push_fifth_3: [push_boulder] game_action {"walk_first":[{"direction":"south","tiles":1},{"direction":"west","tiles":2},{"direction":"north","tiles":2},{"direction":"east","tiles":1}],"direction":"east","tiles":3,"onto_switch":true} => SevenIsland_SevaultCanyon_TanobyKey (9, 4) east
+push_sixth_1: [push_boulder] game_action {"walk_first":[{"direction":"west","tiles":2},{"direction":"south","tiles":6}],"direction":"west","tiles":1} => SevenIsland_SevaultCanyon_TanobyKey (6, 10) west
+push_sixth_2: [push_boulder] game_action {"walk_first":[{"direction":"east","tiles":3},{"direction":"south","tiles":2},{"direction":"west","tiles":4},{"direction":"north","tiles":1}],"direction":"north","tiles":2,"onto_switch":true} => SevenIsland_SevaultCanyon_TanobyKey (5, 9) north
+push_seventh_1: [push_boulder] game_action {"walk_first":[{"direction":"south","tiles":1},{"direction":"east","tiles":1}],"direction":"north","tiles":3} => SevenIsland_SevaultCanyon_TanobyKey (6, 7) north
+push_seventh_2: [push_boulder] game_action {"walk_first":[{"direction":"east","tiles":1},{"direction":"north","tiles":1}],"direction":"west","tiles":1,"onto_switch":true,"expect":["A mysterious rumble echoed"]} => SevenIsland_SevaultCanyon_TanobyKey (6, 6) west
+out_of_room: [scripted_walk] game_action {"steps":[{"direction":"east","tiles":1},{"direction":"south","tiles":4},{"direction":"east","tiles":2},{"direction":"south","tiles":3},{"direction":"west","tiles":2},{"direction":"south","tiles":1,"warp":true,"warp_settle_ms":2500}]} => SevenIsland_SevaultCanyon (7, 18) south
+retries 0
+postconditions:
+position SevenIsland_SevaultCanyon (7, 18) south
+no repeat
 == dex_collection/plans/12-super-rod.plan.json
 frlg 12-super-rod from anywhere outdoors: 4 game_action, 2 route, 1 talk, 1 answer, 1 scene
 fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south

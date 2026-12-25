@@ -29,6 +29,14 @@ val check :
     showing an expected line, naming the lines expected and each page's best
     score. *)
 
+val await_said :
+  log:(string -> unit) ->
+  box_ms:int ->
+  string list ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** The same check on a box the game opens by itself, with no A to talk: waits
+    up to [box_ms] for it, and closes it once an expected line showed. *)
+
 val handlers :
   log:(string -> unit) -> (string * Pokemon_engine.Game.game_action) list
 (** [talk_check], args [{"expect": [<line>, ...]}], at least one line; a

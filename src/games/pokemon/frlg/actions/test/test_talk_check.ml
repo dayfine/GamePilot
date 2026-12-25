@@ -96,7 +96,7 @@ let suite =
          ( "no box: says no text box showed" >:: fun _ ->
            assert_that
              (detail (Lazy.force no_box))
-             (is_error_and_holds (contains_substring "no text box after A")) );
+             (is_error_and_holds (contains_substring "no text box opened")) );
          ( "pages without end: not_said" >:: fun _ ->
            assert_that
              (code (Lazy.force endless))

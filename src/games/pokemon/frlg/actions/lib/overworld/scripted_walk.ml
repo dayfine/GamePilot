@@ -31,8 +31,10 @@ let decode_step ~where args : (step, string) result =
     J.error "%swarp_settle_ms is %d, not 0 or more." where warp_settle_ms
   else Ok { direction; tiles; warp; warp_settle_ms }
 
+let steps_field ~where name args = J.records ~where name args decode_step
+
 let decode_steps ~where args =
-  let* steps = J.records ~where "steps" args decode_step in
+  let* steps = steps_field ~where "steps" args in
   if steps = [] then J.error "%ssteps is empty: name one step or more." where
   else Ok steps
 
@@ -78,9 +80,9 @@ let checkpoint_game_steps : game_steps =
     wait_warp;
   }
 
-let run (t : Checkpoint_state.t) (_ : Pokemon_engine.Plan.event) args =
-  Result.map
-    (fun steps ->
-      let facing = Option.bind t.at (fun at -> at.faces) in
-      walk ~log:t.config.log checkpoint_game_steps ~facing steps)
-    (steps_of_args args)
+let walk_steps (t : Checkpoint_state.t) steps =
+  let facing = Option.bind t.at (fun at -> at.faces) in
+  walk ~log:t.config.log checkpoint_game_steps ~facing steps
+
+let run t (_ : Pokemon_engine.Plan.event) args =
+  Result.map (walk_steps t) (steps_of_args args)

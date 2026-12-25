@@ -22,6 +22,10 @@ type game_steps = {
 (** Primitives {!walk} uses to drive the overworld (real effects or test fakes).
 *)
 
+val steps_field :
+  where:string -> string -> Json_field.obj -> (step list, string) result
+(** The steps in the array field of that name, [[]] when it is left out. *)
+
 val steps_of_args :
   Json_field.obj -> (step list, Pokemon_engine.Failure.cause) result
 (** Decodes
@@ -36,6 +40,9 @@ val walk :
   unit
 (** Walks each step in order: turns if needed, walks [tiles] one-tile taps, and
     waits out the fade when [warp] is true. *)
+
+val walk_steps : Checkpoint_state.t -> step list -> unit
+(** {!walk} on the live effects, from the way the reckoned pose faces. *)
 
 val run :
   Checkpoint_state.t ->

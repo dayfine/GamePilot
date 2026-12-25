@@ -93,6 +93,10 @@ Runs on: mGBA, the Switch (in its GBA app).
   into Diglett's Cave and down its south ladder to B1F's floor. Dugtrio (5%, Lv 29-31) is
   caught wild, not raised from a second Diglett with Rare Candies. A missed try saves the
   player in the cave, where Fly fails: walk out to Vermilion before the next checkpoint.
+- Unown appear in the Tanoby Ruins only once the Tanoby Key, a boulder puzzle in Sevault Canyon, is
+  solved. Its two checkpoints sail to Seven Island and stop at the room's door, then push the seven
+  boulders and pass only when the game says a rumble echoed far away. Bring Fly, a member with
+  Strength and one strong enough for the canyon's trainers, and do it once per save.
 
 <!-- generated:needs -->
 - 1 free party slot (joining: voltorb in 02-voltorb, drowzee in 03-drowzee, ekans in 04-ekans, growlithe in 05-growlithe, oddish in 06-oddish, psyduck in 07-psyduck, shellder in 09-shellder, scyther in 10-scyther, unown in 100-unown, mantine in 101-mantine, tangela in 102-tangela, seel in 103-seel, dewgong in 104-dewgong, ponyta in 105-ponyta, koffing in 106-koffing, grimer in 107-grimer, diglett in 108-diglett, dugtrio in 109-dugtrio, paras in 11-paras, chansey in 110-chansey, chansey in 111-chansey, kangaskhan in 112-kangaskhan, tauros in 113-tauros, rhyhorn in 114-rhyhorn, rhyhorn in 115-rhyhorn, exeggcute in 116-exeggcute, exeggcute in 117-exeggcute, meowth in 13-meowth, voltorb in 14-voltorb, drowzee in 15-drowzee, magnemite in 16-magnemite, pikachu in 17-pikachu, magneton in 18-magneton, tentacool in 19-tentacool, dratini in 22-dratini, clefairy in 23-clefairy, jigglypuff in 24-jigglypuff, horsea in 25-horsea, pidgey in 33-pidgey, rattata in 34-rattata, caterpie in 35-caterpie, metapod in 36-metapod, weedle in 37-weedle, kakuna in 38-kakuna, nidoran-m in 39-nidoran-m, nidoran-f in 40-nidoran-f, mankey in 41-mankey, zubat in 42-zubat, geodude in 43-geodude, spearow in 44-spearow, abra in 45-abra, electabuzz in 46-electabuzz, gastly in 47-gastly, haunter in 48-haunter, cubone in 49-cubone, doduo in 50-doduo, venonat in 51-venonat, gloom in 52-gloom, pidgeotto in 53-pidgeotto, ditto in 54-ditto, porygon in 55-porygon, fearow in 56-fearow, raticate in 57-raticate, arbok in 58-arbok, golbat in 59-golbat, machop in 60-machop, machoke in 61-machoke, onix in 62-onix, marowak in 63-marowak, primeape in 64-primeape, magikarp in 65-magikarp, poliwag in 66-poliwag, poliwhirl in 67-poliwhirl, gyarados in 68-gyarados, seadra in 69-seadra, krabby in 71-krabby, natu in 78-natu, yanma in 79-yanma, wooper in 80-wooper, wobbuffet in 81-wobbuffet, spinarak in 82-spinarak, ledyba in 83-ledyba, heracross in 84-heracross, qwilfish in 85-qwilfish, sentret in 86-sentret, phanpy in 87-phanpy, skarmory in 88-skarmory, larvitar in 89-larvitar, hoppip in 90-hoppip, swinub in 91-swinub, delibird in 92-delibird, slugma in 93-slugma, sneasel in 94-sneasel, marill in 95-marill, remoraid in 96-remoraid, dunsparce in 97-dunsparce, murkrow in 98-murkrow, misdreavus in 99-misdreavus)
@@ -103,9 +107,11 @@ Runs on: mGBA, the Switch (in its GBA app).
 - a member holds no Mail (pc_deposit)
 - a member knows fly (fly)
 - a member knows surf (surf)
+- a member knows strength (push_boulder)
 - the lead's move 1 is spore (wild_rng)
 - the thunder badge (fly)
 - the soul badge (surf)
+- the rainbow badge (push_boulder)
 - money at least ¥24000 (all the purchases)
 - luxury-ball at least x30 (wild_rng)
 - safari-ball at least x240 (wild_rng)
@@ -207,6 +213,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 115-rhyhorn | From anywhere outdoors: Rhyhorn in the Safari Zone's the Center area (20% grass), timed for the Switch, Safari Balls by the turn table, retired, deposited and healed at Fuchsia |
 | 116-exeggcute | From anywhere outdoors: Exeggcute in the Safari Zone's the Center area (20% grass), timed for the Switch, Safari Balls by the turn table, retired, deposited and healed at Fuchsia |
 | 117-exeggcute | From anywhere outdoors: Exeggcute in the Safari Zone's the Center area (20% grass), timed for the Switch, Safari Balls by the turn table, retired, deposited and healed at Fuchsia |
+| 118-tanoby-key-door | From anywhere outdoors in Kanto: over the Seagallop to the Tanoby Key's door in Seven Island's Sevault Canyon |
+| 119-tanoby-key-boulders | The Tanoby Key: seven boulders onto seven switches, which brings Unown to the Tanoby Ruins |
 | 12-super-rod | From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it |
 | 120-dragon-scale | From anywhere outdoors in Kanto: the Dragon Scale item ball on Six Island's Water Path over the Seagallop, back outside Vermilion's Pokemon Center |
 | 120-togepi | From anywhere outdoors in Kanto: the Water Labyrinth gentleman's Togepi egg over the Seagallop, hatched on Four Island's Day Care lap and stored in Box 4, saved outside Four Island's Pokemon Center |
@@ -290,7 +298,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: a3ed7b5c6e90 -->
+<!-- plans: 56c33c5aea37 -->
 <!-- /generated -->
 
 
@@ -330,6 +338,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 115-rhyhorn | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); safari-ball at least x30 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 116-exeggcute | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); safari-ball at least x30 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 117-exeggcute | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); safari-ball at least x30 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 118-tanoby-key-door | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 119-tanoby-key-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SevenIsland_SevaultCanyon |
 | 12-super-rod | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 120-dragon-scale | one of super-repel, max-repel; blastoise in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); super-rod at least x1 (promised before); at the start, anywhere outdoors where Fly works |
 | 120-togepi | togepi in the party (pc_deposit); togepi holds no Mail (pc_deposit); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); at the start, anywhere outdoors where Fly works |

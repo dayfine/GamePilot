@@ -812,6 +812,12 @@ exeggcute.to_gate: ok, on FuchsiaCity_SafariZone_Entrance (4, 4) north
 exeggcute.to_pc: ok, on FuchsiaCity_PokemonCenter_1F (11, 2) north
 exeggcute.to_nurse: ok, on FuchsiaCity_PokemonCenter_1F (7, 4) north
 exeggcute.outside: ok, on FuchsiaCity (25, 32) south
+== dex_collection/plans/118-tanoby-key-door.plan.json
+tanoby_key.off_aide_row: ok, on VermilionCity (15, 8) south
+tanoby_key.east_on_row_8: ok, on VermilionCity (27, 8) east
+tanoby_key.south_past_woman: ok, on VermilionCity (27, 14) south
+tanoby_key.to_vermilion_harbor_sailor: ok, on VermilionCity (24, 32) south
+to_key_door: ok (no trainer on the sim), on SevenIsland_SevaultCanyon (7, 18) north
 == dex_collection/plans/12-super-rod.plan.json
 to_brother: ok (no trainer on the sim), on Route12_FishingHouse (4, 5) north
 out_of_house: ok, on Route12 (12, 87) south
@@ -1694,4 +1700,4 @@ outside: ok, on CeladonCity (48, 12) south
 == wild_rng/plans/01-route10-grass.plan.json
 to_pc: not walked: no start pose: fly_route10 (fly) declares no single-tile end
 to_grass: ok, on Route10 (12, 8) east
-== 1419 route events: 1262 ok, 30 failed, 127 not walked
+== 1424 route events: 1267 ok, 30 failed, 127 not walked

@@ -46,11 +46,10 @@ let pages_unsaid expect pages =
 let unsaid expect pages =
   Pokemon_engine.Failure.cause "not_said"
     (match pages with
-    | [] -> "no text box after A, so nothing said " ^ expected expect
+    | [] -> "no text box opened, so nothing said " ^ expected expect
     | _ -> pages_unsaid expect pages)
 
-let check steps ~log ~expect =
-  steps.press_a ();
+let read_pages steps ~log ~expect =
   let rec next pages =
     if List.length pages >= max_pages then Error (unsaid expect pages)
     else
@@ -65,6 +64,10 @@ let check steps ~log ~expect =
   in
   next []
 
+let check steps ~log ~expect =
+  steps.press_a ();
+  read_pages steps ~log ~expect
+
 (* Live: A as {!Talk}'s; a page read once its arrow shows or an expected line
    reads, at most [page_ms] after the box opens (a last page has no arrow). *)
 let box_ms = 3000
@@ -75,7 +78,7 @@ let page_of glyphs expect m = Frlg_text.Dialog_lines.page glyphs expect m
 let page_done glyphs expect m =
   Frlg_readers.Dialog.advance_arrow m || shows (page_of glyphs expect m)
 
-let live_read_page glyphs expect () =
+let live_read_page ~box_ms glyphs expect () =
   match Effects.await ~timeout_ms:box_ms Frlg_readers.Dialog.dialog_up with
   | Timeout -> None
   | Holds _ -> (
@@ -86,7 +89,7 @@ let live_read_page glyphs expect () =
 let live_game_steps ~log glyphs expect =
   {
     press_a = a_press;
-    read_page = live_read_page glyphs expect;
+    read_page = live_read_page ~box_ms glyphs expect;
     finish =
       (fun () ->
         Scene_readings.settle Talk ~label:"talk check" ~battle_ends:true ~log);
@@ -102,6 +105,23 @@ let run ~log expect () =
   match Frlg_text.Dialog_lines.probes glyphs expect with
   | Error why -> M.fail "bad_args" ("talk_check: " ^ why)
   | Ok line_probes -> check_live ~log glyphs expect line_probes
+
+let unprompted_game_steps ~log ~box_ms glyphs expect =
+  {
+    press_a = a_press;
+    read_page = live_read_page ~box_ms glyphs expect;
+    finish = (fun () -> Ok (M.settle_back ~label:"said" ~log));
+  }
+
+let await_said ~log ~box_ms expect =
+  let glyphs = Text_data.glyphs () in
+  let read_box () =
+    read_pages (unprompted_game_steps ~log ~box_ms glyphs expect) ~log ~expect
+  in
+  match Frlg_text.Dialog_lines.probes glyphs expect with
+  | Error why -> Error (Pokemon_engine.Failure.cause "bad_args" why)
+  | Ok line_probes ->
+      Effects.with_probes (Frlg_readers.Dialog.probes @ line_probes) read_box
 
 let decode ~where args =
   let open Json_field in
