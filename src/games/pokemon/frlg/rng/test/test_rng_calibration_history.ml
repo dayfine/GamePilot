@@ -56,6 +56,28 @@ let offsets_after rows_list =
     (held_hits, []) rows_list
   |> snd |> List.rev
 
+(* A pickup with one uncertain attempt kept from an earlier
+   run, on a console whose row is the seed offset. The rows of [tries] resets. *)
+let pickup_rows ~start ~tries =
+  let select h =
+    EH.select ~log:quiet h ~seed_values:window ~seed_position:target_row
+      ~advances:0 Pickup ~previously_hit_held_frame:true ~times_not_held:0
+  in
+  let eggs =
+    { H.entries = List.init 5 (fun _ -> (cal ~seed:start (), st 106 0)) }
+  in
+  let kept =
+    { (EH.make (cal ())) with egg_uncertain = uncertain 1; pickup = eggs }
+  in
+  let rec go h n =
+    if n = 0 then []
+    else
+      let h = select h in
+      let row = Float.to_int (Float.round h.calibrations.seed_offset) in
+      row :: go (EH.update_wild ~log:quiet h [ st (106 + row) 9 ]) (n - 1)
+  in
+  go kept tries
+
 (* Before any held-frame hit: no held history, the held frame not yet hit,
    so each reset also takes the held advance bump. *)
 let select_unheld h =
@@ -253,6 +275,9 @@ let tests =
         o;
       assert_bool "stays within a row of the target"
         (List.for_all (fun x -> Float.abs x <= 1.) o) );
+    ( "late pickup seeds reach the target row with an uncertain attempt kept"
+    >:: fun _ ->
+      assert_that (pickup_rows ~start:1.8 ~tries:5) (ints [ 3; 1; 1; 1; 0 ]) );
     ( "wrong-seed hits more than five rows off are ignored" >:: fun _ ->
       assert_that (offsets_after [ 6; -6 ]) (floats [ 0.; 0. ]) );
     ( "the seed bump cycles 0, +1, -1, +2, -2 with the uncertain attempts"
