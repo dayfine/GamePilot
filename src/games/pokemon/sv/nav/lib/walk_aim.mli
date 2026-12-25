@@ -5,7 +5,9 @@
     are seconds of running. GamePilot's own. *)
 
 type limits = {
-  turn : float;  (** the most one correction turns the camera, degrees *)
+  turn : float;
+      (** the most one correction turns the camera, degrees, beside the path's own
+          corner *)
   passed : float;  (** a place nearer than this is left behind *)
 }
 (** What a correction keeps to. *)
@@ -29,8 +31,9 @@ type t =
           further on, or less far round. *)
   | Nearly_there  (** no place is left to aim at: keep the sticks left *)
 
-val aim : Goal_walk.pose -> Sv_rules.Goal_route.point list -> t
+val aim :
+  ?corner:float -> Goal_walk.pose -> Sv_rules.Goal_route.point list -> t
 (** From the pose the player will have when the sticks start, running straight
-    ahead, through all the places of the path still to come, or no sticks at
-    all. Only the first turn is held to {!limits}: the later ones are the path's
-    own corners. None is over 225 degrees. *)
+    ahead, through all the places still to come, or no sticks at all. [corner] is
+    the turn the path itself makes before the next place, right positive. Only
+    the first turn is held to {!limits}, for what it turns beyond [corner]. *)

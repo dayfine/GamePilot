@@ -57,6 +57,44 @@ let test_a_turn_over_the_cap _ =
     (Aim.aim (pose 0. 0. 0.) [ place 5. 5. ])
     (too_sharp (float_equal ~epsilon:1e-6 45.))
 
+let toward ~from:(x, y) ~deg far =
+  let way = deg *. Float.pi /. 180. in
+  place (x +. (far *. sin way)) (y +. (far *. cos way))
+
+(* The end of a leg whose path turns 24 degrees at the first place: a walk on its
+   line there, and then two that a dodge left off it, still turned a little
+   away. Each is over 20 degrees off, by the path's own corner. *)
+let test_the_paths_own_corner_is_no_correction _ =
+  let corner = 24. in
+  let from_a_dodge = [ (0., 0., 0.); (-0.45, 0., -4.); (0.3, -0.2, -9.) ] in
+  let next = toward ~from:(0., 0.) ~deg:corner 4. in
+  List.iter
+    (fun (x, y, heading) ->
+      let from = pose x y heading in
+      assert_that (Aim.aim from [ next ]) (too_sharp (gt (module Float_ord) 20.));
+      assert_that
+        (Aim.aim ~corner from [ next ])
+        (sticks (not_ (is_empty))))
+    from_a_dodge;
+  (* The walk already round it. *)
+  assert_that
+    (Aim.aim ~corner (pose 0. 0. corner) [ next ])
+    (sticks (not_ is_empty))
+
+(* The cap still holds for what is left: past the corner, or against it. *)
+let test_a_turn_over_the_cap_at_a_corner _ =
+  let corner = 24. and start = pose 0. 0. 0. in
+  let off deg =
+    Aim.aim ~corner start [ toward ~from:(0., 0.) ~deg 5. ]
+  in
+  assert_that (off 43.) (sticks (not_ is_empty));
+  assert_that (off 45.) (too_sharp (float_equal ~epsilon:1e-6 45.));
+  assert_that (off (-19.)) (sticks (not_ is_empty));
+  assert_that (off (-21.)) (too_sharp (float_equal ~epsilon:1e-6 (-21.)));
+  assert_that
+    (Aim.aim ~corner:(-24.) start [ toward ~from:(0., 0.) ~deg:(-43.) 5. ])
+    (sticks (not_ is_empty))
+
 let test_a_place_already_passed _ =
   assert_that
     (Aim.aim (pose 0. 0. 0.) [ place 0.9 0.; place 0. 3. ])
@@ -121,10 +159,6 @@ let sound from path =
       longest_turn moves <= 225.
       && Route.distance (ends_from from moves) last < 0.1
   | Too_sharp _ | Out_of_reach _ | Nearly_there -> true
-
-let toward ~from:(x, y) ~deg far =
-  let way = deg *. Float.pi /. 180. in
-  place (x +. (far *. sin way)) (y +. (far *. cos way))
 
 (* A corner far back is run, though it takes over half a circle; one straight
    back to a near place is not. *)
@@ -214,6 +248,10 @@ let () =
            "a turn to the left" >:: test_a_turn_to_the_left;
            "a path with a corner" >:: test_a_path_with_a_corner;
            "a turn over the cap" >:: test_a_turn_over_the_cap;
+           "the path's own corner is no correction"
+           >:: test_the_paths_own_corner_is_no_correction;
+           "a turn over the cap at a corner"
+           >:: test_a_turn_over_the_cap_at_a_corner;
            "a place already passed" >:: test_a_place_already_passed;
            "a place too near to turn to" >:: test_a_place_too_near_to_turn_to;
            "a corner too tight to run" >:: test_a_corner_too_tight_to_run;

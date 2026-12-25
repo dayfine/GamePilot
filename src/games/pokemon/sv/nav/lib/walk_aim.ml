@@ -92,12 +92,18 @@ let rec still_ahead from = function
       still_ahead from rest
   | places -> places
 
-let aim from path =
+(* What a turn of [off] takes beyond the path's own: nothing while it goes toward
+   the corner's side and no further, as part of it may be behind the player. *)
+let beyond ~corner off =
+  let least = Float.min 0. corner and most = Float.max 0. corner in
+  off -. Float.min most (Float.max least off)
+
+let aim ?(corner = 0.) from path =
   match still_ahead from path with
   | [] -> Nearly_there
   | next :: _ as places -> (
       let off = off_course from next in
-      if Float.abs off > limits.turn then Too_sharp off
+      if Float.abs (beyond ~corner off) > limits.turn then Too_sharp off
       else
         match legs from places with
         | Ok moves -> Sticks moves
