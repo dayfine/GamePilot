@@ -22,7 +22,6 @@ let agree_ms = 2000.
 type step = { least : float; most : float }
 
 let turn_step = { least = 3.; most = 12. }
-let tilt_step = { least = 6.; most = 8. }
 
 let bounded step by =
   if Float.abs by < step.least then 0.
@@ -69,6 +68,7 @@ let next_moves t view ahead =
     match view.edge_below with
     | None -> (0., 0.)
     (* On open ground the edge is as far up as the camera looks down. *)
-    | Some below -> (bounded tilt_step (below -. ahead.tilted), -.below)
+    | Some below ->
+        (Camera_level.step ~edge_below:below ~tilted:ahead.tilted, -.below)
   in
   Camera_pushes.while_running { turn; tilt; tilt_now } ~run_ms:ahead.run_ms

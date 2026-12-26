@@ -60,6 +60,11 @@
   gamepilot.sv_nav))
 
 (test
+ (name test_camera_level)
+ (modules test_camera_level)
+ (libraries ounit2 matchers gamepilot.sv_nav))
+
+(test
  (name test_camera_pushes)
  (modules test_camera_pushes)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))

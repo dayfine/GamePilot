@@ -378,6 +378,22 @@
   gamepilot.sv_walk))
 
 (test
+ (name test_level_while_running)
+ (modules test_level_while_running far_view_picture)
+ (deps camera_levels.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_rules
+  gamepilot.sv_nav
+  gamepilot.sv_readers
+  gamepilot.sv_walk))
+
+(test
  (name test_live_place_log)
  (modules test_live_place_log)
  (libraries

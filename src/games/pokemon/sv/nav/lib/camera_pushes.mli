@@ -15,6 +15,15 @@ val tilted : Sv_rules.Walk_args.stick_move list -> span -> tilt:float -> float
 (** The same up and down, at the rate the camera has at [tilt]: right for the
     small tilts of a run, not for one that crosses the whole range. *)
 
+val tilt_while_running :
+  Sv_rules.Walk_args.stick_move list ->
+  tilt:float ->
+  tilt_now:float ->
+  Sv_rules.Walk_args.stick_move list
+(** The same moves, the camera tilted by [tilt] in them: the gentle push of
+    {!while_running}, laid where the left stick runs and the right one is at
+    rest, so that each turn stays as it is. What does not fit is left out. *)
+
 type camera_change = {
   turn : float;
   tilt : float;
