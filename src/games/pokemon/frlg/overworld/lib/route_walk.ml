@@ -106,7 +106,7 @@ let hold_after_late t (leg : Connected_maps.place Grid_planning.Leg.t)
 (* Holds a leg; raises [Leg_blocked] when something on the way, like a sign,
    interrupted hold after hold. *)
 let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
-    (spec : Grid_walker.Leg_spec.t) ~running ~wild ~turn_first ~seen =
+    (spec : Grid_walker.Leg_spec.t) ~running ~wild ~turn_first ~count_later =
   if turn_first then
     ignore (Effects.submit (Route_legs.turn_tap spec.direction));
   let walker = walker t ~beaten leg ~running ~wild in
@@ -122,12 +122,12 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
     fade
   in
   (* Counted from the screen (Walked_tiles.counts). *)
-  let before = Walked_tiles.before_hold ~tiles:spec.tiles leg ~seen in
+  let before = Walked_tiles.before_hold ~tiles:spec.tiles leg in
   let rec do_hold spec =
     let fade = hold_spec spec in
     if leg.warps then
       wait_out_warp t ~hold_again:(fun () -> hold_spec spec) fade leg;
-    if not seen then
+    if Option.is_none count_later then
       let watch_ms =
         if wild then after_wild_leg_watch_ms else after_leg_watch_ms
       in
@@ -135,12 +135,18 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
         hold_after_late t leg spec ~again:(fun () -> do_hold spec)
   in
   do_hold spec;
-  Result.iter_error
-    (fun c -> raise (Walk_failed c))
-    (Walked_tiles.walk_rest ~log:t.log
-       ~may_be_blocked:(Walked_tiles.may_be_blocked t.world leg)
-       ~wild spec ~before ~hold:(fun rest ->
-         ignore (hold_spec rest : Grid_walker.Watch_along.t)))
+  let held : Walked_tiles.held = { spec; before; holds = 1 } in
+  let may_be_blocked = Walked_tiles.may_be_blocked t.world leg in
+  let hold rest = ignore (hold_spec rest : Grid_walker.Watch_along.t) in
+  match count_later with
+  | Some later ->
+      later :=
+        Some
+          (held, Walked_tiles.count_hold ~log:t.log ~may_be_blocked ~wild ~hold)
+  | None ->
+      Result.iter_error
+        (fun c -> raise (Walk_failed c))
+        (Walked_tiles.walk_rest ~log:t.log ~may_be_blocked ~wild ~hold held)
 
 let check_step_off t (leg : Connected_maps.place Grid_planning.Leg.t) =
   let on_w p = Frlg_steps.on_water t.world p in
@@ -152,7 +158,7 @@ let check_step_off t (leg : Connected_maps.place Grid_planning.Leg.t) =
       (fun c -> raise (Walk_failed c))
       (Surf_tiles.stepped_off ~nudge ())
 
-let walk_plain t ~beaten ?(seen = false) at
+let walk_plain t ~beaten ?count_later at
     (leg : Connected_maps.place Grid_planning.Leg.t) =
   (match Route_legs.move_of t.world t.gait ~facing:at.facing leg with
   | Error e -> fail "route_unsupported" "%s" e
@@ -167,7 +173,7 @@ let walk_plain t ~beaten ?(seen = false) at
       Walked_trail.walked t.world t.walked leg
   | Ok (Hold { spec; running; warps = _; wild; turn_first }) ->
       t.log ("Route: " ^ Grid_walker.Leg_spec.to_string spec);
-      hold t ~beaten leg spec ~running ~wild ~turn_first ~seen;
+      hold t ~beaten leg spec ~running ~wild ~turn_first ~count_later;
       Walked_trail.walked t.world t.walked leg;
       check_step_off t leg);
   { place = leg.finish; facing = Some leg.facing_after }
@@ -176,10 +182,26 @@ type walked =
   | Walked of at
   | Stopped_by_trainer of Frlg_steps.world * at * Trainer_sight.trainer list
 
+(* The piece's hold counted, or its rest held again and left to count. *)
+let count_piece later () =
+  match !later with
+  | None -> Ok Trainer_crossing.Whole
+  | Some (held, count) ->
+      Result.map
+        (fun rest ->
+          later := Option.map (fun held -> (held, count)) rest;
+          if Option.is_none rest then Trainer_crossing.Whole else Held_again)
+        (count held)
+
 let crossing_steps t ~beaten now : Trainer_crossing.game_steps =
+  let later = ref None in
   {
     walk_piece =
-      (fun ~seen piece -> now := walk_plain t ~beaten ~seen !now piece);
+      (fun ~seen piece ->
+        later := None;
+        let count_later = if seen then Some later else None in
+        now := walk_plain t ~beaten ?count_later !now piece);
+    count_piece = count_piece later;
     await_trainer = Trainer_crossing.await_on_screen;
     flee = t.flee;
     fight_trainer = t.fight_trainer;

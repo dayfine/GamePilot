@@ -166,10 +166,8 @@ let held_again_line (spec : Grid_walker.Leg_spec.t) walked n =
 (* Every hold with no warp is counted, as the fork judges each hold by the
    screen's movement (judge_movement, Overworld/PokemonFRLG_OverworldRecovery.cpp):
    a walk reckoned on its planned tiles that ended short goes on from a tile
-   the player is not on. A hold whose end a trainer's text follows is not
-   counted: the text covers the screen. *)
-let counts (leg : Connected_maps.place Grid_planning.Leg.t) ~seen =
-  (not leg.warps) && not seen
+   the player is not on. *)
+let counts (leg : Connected_maps.place Grid_planning.Leg.t) = not leg.warps
 
 let may_be_blocked w (leg : Connected_maps.place Grid_planning.Leg.t) =
   List.exists (Frlg_steps.may_wander_onto w) (Walked_trail.leg_tiles w leg)
@@ -182,8 +180,8 @@ let hopped ?tiles (leg : Connected_maps.place Grid_planning.Leg.t) =
       <> t
   | Some _ | None -> false
 
-let before_hold ?tiles leg ~seen =
-  if counts leg ~seen && not (hopped ?tiles leg) then shot () else None
+let before_hold ?tiles leg =
+  if counts leg && not (hopped ?tiles leg) then shot () else None
 
 type verdict =
   | Walked_all
@@ -212,19 +210,32 @@ let verdict ~may_be_blocked ~wild ~held_again (spec : Grid_walker.Leg_spec.t)
   | Some walked when may_be_blocked || wild || spec.to_wall -> Hold_rest walked
   | Some walked -> Stopped_short (short_cause spec walked)
 
-let walk_rest ~log ~may_be_blocked ~wild ~hold spec ~before =
-  let rec check n (spec : Grid_walker.Leg_spec.t) before =
-    let after = shot () in
-    let short = short_by spec before after in
-    match verdict ~may_be_blocked ~wild ~held_again:(n > 1) spec ~short with
-    | Walked_all -> Ok ()
-    | Stopped_short cause -> Error cause
-    | Hold_rest walked when n > max_retries -> Error (blocked_cause spec walked)
-    | Hold_rest walked ->
-        log (held_again_line spec walked n);
-        pause (retry_gap_ms n);
-        let rest = rest_of spec ~walked in
-        hold rest;
-        check (n + 1) rest after
+type held = {
+  spec : Grid_walker.Leg_spec.t;
+  before : Boulder_press.image option;
+  holds : int;
+}
+
+let count_hold ~log ~may_be_blocked ~wild ~hold { spec; before; holds } =
+  let after = Option.bind before (fun _ -> shot ()) in
+  let short = short_by spec before after in
+  match verdict ~may_be_blocked ~wild ~held_again:(holds > 1) spec ~short with
+  | Walked_all -> Ok None
+  | Stopped_short cause -> Error cause
+  | Hold_rest walked when holds > max_retries ->
+      Error (blocked_cause spec walked)
+  | Hold_rest walked ->
+      log (held_again_line spec walked holds);
+      pause (retry_gap_ms holds);
+      let rest = rest_of spec ~walked in
+      hold rest;
+      Ok (Some { spec = rest; before = after; holds = holds + 1 })
+
+let walk_rest ~log ~may_be_blocked ~wild ~hold held =
+  let rec go held =
+    match count_hold ~log ~may_be_blocked ~wild ~hold held with
+    | Ok None -> Ok ()
+    | Ok (Some held) -> go held
+    | Error cause -> Error cause
   in
-  match before with None -> Ok () | Some _ -> check 1 spec before
+  go held

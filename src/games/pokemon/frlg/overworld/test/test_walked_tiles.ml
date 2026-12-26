@@ -118,18 +118,12 @@ let () =
              assert_that rest.stalled_steps (ints []) );
            ( "rest_of: slow steps counted from the new start" >:: fun _ ->
              assert_that rest.slow_steps (ints [ 1; 3 ]) );
-           ( "a hold with no warp and no trainer's text is counted" >:: fun _ ->
-             assert_that
-               (Walked_tiles.counts pallet_east ~seen:false)
-               (equal_to true) );
+           ( "a hold with no warp is counted" >:: fun _ ->
+             assert_that (Walked_tiles.counts pallet_east) (equal_to true) );
            ( "no one may block Pallet's east 2" >:: fun _ ->
              assert_that
                (Walked_tiles.may_be_blocked
                   Frlg_overworld_fixtures.Frlg_world.pallet pallet_east)
-               (equal_to false) );
-           ( "a hold a trainer's text follows is not counted" >:: fun _ ->
-             assert_that
-               (Walked_tiles.counts pallet_east ~seen:true)
                (equal_to false) );
            ( "short where no one wanders: walk_short" >:: fun _ ->
              assert_that

@@ -16,10 +16,21 @@ type sighting =
   | Wild_battle  (** A battle with no text first, set off by the step. *)
   | Nobody  (** Nothing by the end of the watch. *)
 
+(** What counting a piece from the screen found. *)
+type piece_end =
+  | Whole  (** All its tiles walked, or no clear count. *)
+  | Held_again
+      (** Someone stood in the way: its last tiles were held again, to be
+          watched and counted in turn. *)
+
 type game_steps = {
   walk_piece : seen:bool -> Connected_maps.place Grid_planning.Leg.t -> unit;
       (** Walks a piece from its start to its end; [seen]: it ends on a tile a
-          trainer may see, so its text is not pressed through after it. *)
+          trainer may see, so its text is not pressed through after it, and its
+          tiles are left to [count_piece]. *)
+  count_piece : unit -> (piece_end, Pokemon_engine.Failure.cause) result;
+      (** Counts the last [seen] piece's tiles, no text on the screen
+          ({!Walked_tiles.count_hold}). *)
   await_trainer : watch_ms:int -> sighting;
       (** Watches for [watch_ms] for what a trainer's sight sets off. *)
   flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
@@ -91,7 +102,7 @@ val walk :
   Connected_maps.place Grid_planning.Leg.t ->
   (outcome, Pokemon_engine.Failure.cause) result
 (** Walks the leg in pieces, watching for the trainers not in [beaten]. Fails as
-    [flee] or [fight_trainer] does. *)
+    [count_piece], [flee] or [fight_trainer] does. *)
 
 val await_on_screen : watch_ms:int -> sighting
 (** [await_trainer] on the screen: the white text box, or a battle's screen with
