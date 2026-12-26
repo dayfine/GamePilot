@@ -1,7 +1,7 @@
 open Standout_shapes
 
 type rule = {
-  filter : int;
+  colour : Standout_colours.t;
   aspect : range;
   solid : range;
   least_width : float;
@@ -17,7 +17,7 @@ let any_ring = 0.
    taller. *)
 let yellow =
   {
-    filter = Standout_colours.yellow;
+    colour = Standout_colours.Yellow;
     aspect = { low = 0.25; high = 2. };
     solid = { low = 0.2; high = 1. };
     least_width = 16.;
@@ -31,7 +31,7 @@ let yellow =
    wider (1.3 and more), the arm less solid (0.3). *)
 let orange =
   {
-    filter = Standout_colours.orange;
+    colour = Standout_colours.Orange;
     aspect = { low = 0.45; high = 1.2 };
     solid = { low = 0.36; high = 1. };
     least_width = 24.;
@@ -45,7 +45,7 @@ let orange =
    grass round them. *)
 let light_blue =
   {
-    filter = Standout_colours.light_blue;
+    colour = Standout_colours.Light_blue;
     aspect = { low = 0.3; high = 0.95 };
     solid = { low = 0.2; high = 0.55 };
     least_width = 16.;
@@ -58,7 +58,7 @@ let light_blue =
 (* A Flamigo. A "!" and a light beam are narrow and solid, a pack is redder. *)
 let hot_pink =
   {
-    filter = Standout_colours.hot_pink;
+    colour = Standout_colours.Hot_pink;
     aspect = { low = 0.45; high = 2.3 };
     solid = { low = 0.25; high = 0.6 };
     least_width = 24.;
@@ -74,7 +74,7 @@ let hot_pink =
 let shaded_pink =
   {
     hot_pink with
-    filter = Standout_colours.pink;
+    colour = Standout_colours.Pink;
     aspect = { low = 0.35; high = 1. };
     least_ring = 0.81;
   }
@@ -82,10 +82,8 @@ let shaded_pink =
 (* The whole body before its bright part: the first one read is kept. *)
 let rules = [ yellow; orange; light_blue; shaded_pink; hot_pink ]
 
-let pieces filter blobs =
-  List.filter
-    (fun (b : Wire.Blob_find.blob) -> b.filter = filter && usable b)
-    blobs
+let pieces colour =
+  List.filter (fun b -> Standout_colours.is colour b && usable b)
 
 (* Arven's vest is yellow, and his pack beside it olive: in the sun half as large
    as the vest, or more, in pieces up to the vest's width away. *)
@@ -121,8 +119,8 @@ let body ~olives rule pieces =
       else None
 
 let seen blobs =
-  let olives = pieces Standout_colours.olive blobs in
+  let olives = pieces Standout_colours.Olive blobs in
   List.concat_map
     (fun rule ->
-      pieces rule.filter blobs |> joined |> List.filter_map (body ~olives rule))
+      pieces rule.colour blobs |> joined |> List.filter_map (body ~olives rule))
     rules
