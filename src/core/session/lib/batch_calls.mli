@@ -1,7 +1,8 @@
 (** The calls that send the daemon a batch of commands and follow it to its end,
     a stop or a swap: what {!Session} answers [Effects.submit], [queue], [race],
-    [race_then] and [race_swap] with. All but {!queue} and {!release_held} raise
-    [Effects.Stop_requested] once the daemon sent a [stop]. *)
+    [race_then] and [race_swap] with. All but {!release_held} raise as
+    {!Client_connection.check_wait} does once the daemon sent a [stop] or
+    refused the sampled set; {!queue} only before it sends. *)
 
 val submit :
   ?start_at_t_ms:float ->
@@ -12,7 +13,7 @@ val submit :
 
 val queue : Client_connection.t -> Wire.command list -> unit
 (** Sends the batch and returns once the daemon accepted it; its [batch_done] is
-    dropped. Raises [Effects.Stop_requested] too, before it sends. *)
+    dropped. *)
 
 val race :
   Client_connection.t ->

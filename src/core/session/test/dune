@@ -9,13 +9,14 @@
   :standard
   \
   test_race_swap
+  test_sampled_probes
   test_camera_place_effects
   test_show_boxes)
  (libraries gamepilot.wire gamepilot.effects gamepilot.session yojson))
 
-(test
- (name test_race_swap)
- (modules test_race_swap)
+(tests
+ (names test_race_swap test_sampled_probes)
+ (modules test_race_swap test_sampled_probes)
  (libraries
   ounit2
   matchers

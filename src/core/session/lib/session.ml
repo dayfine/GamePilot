@@ -64,7 +64,7 @@ let wait_verdict t w = function
       else None
 
 let rec wait_for_frames t w =
-  check_stop t;
+  check_wait t;
   match wait_verdict t w (pump_watched t) with
   | Some awaited -> awaited
   | None -> wait_for_frames t w
@@ -79,7 +79,7 @@ let await t pred timeout_ms =
       deadline = Option.map (fun now -> now +. timeout) t.now;
     }
   in
-  check_stop t;
+  check_wait t;
   match t.latest with
   | Some f when pred f -> Effects.Holds f
   | _ -> wait_for_frames t w
@@ -119,13 +119,28 @@ let first_results_timeout_ms = 1000
 let has_results ids (f : Wire.frame) =
   List.for_all (fun id -> List.mem_assoc id f.probes) ids
 
+(* The latest frame keeps no result of a probe that is gone, so a later
+   subscribe of the same id waits for a fresh one. *)
+let unsubscribe t ids =
+  let removed =
+    decoded_call t Wire.unsubscribe_result_of_json (Wire.Unsubscribe ids)
+  in
+  drop_results t ids;
+  removed
+
+(* A sampled set's refusal can end the wait: the caller holds nothing then, so
+   the probes go back here. *)
 let subscribe t probes =
+  free_of_sample t probes;
   let ids =
     decoded_call t Wire.subscribe_result_of_json (Wire.Subscribe probes)
   in
   frames_due t ids;
-  ignore (await t (has_results ids) first_results_timeout_ms : Effects.awaited);
-  ids
+  match await t (has_results ids) first_results_timeout_ms with
+  | (_ : Effects.awaited) -> ids
+  | exception (Effects.Rpc_error _ as refused) ->
+      ignore (unsubscribe t ids : string list);
+      raise refused
 
 (* The old probes' results go only now: every frame they measured came before
    the daemon's answer, so what the latest frame shows next is the new ones'. *)
@@ -136,14 +151,8 @@ let swap_probes t probes =
   drop_results t ids;
   frames_due t ids
 
-(* The latest frame keeps no result of a probe that is gone, so a later
-   subscribe of the same id waits for a fresh one. *)
-let unsubscribe t ids =
-  let removed =
-    decoded_call t Wire.unsubscribe_result_of_json (Wire.Unsubscribe ids)
-  in
-  drop_results t ids;
-  removed
+(* A note for the watch page: the daemon answers none. *)
+let send_note t note = t.transport.send (Wire.Notification note)
 
 (* JSON has no NaN or infinity: one would make the whole line unreadable. *)
 let drawable ({ at = { x; y; w; h }; _ } : Wire.Watch.box) =
@@ -153,7 +162,7 @@ let drawable ({ at = { x; y; w; h }; _ } : Wire.Watch.box) =
 let show_boxes t (boxes : Wire.Watch.boxes) =
   if List.mem "boxes" t.watch_notes then
     let items = List.filter drawable boxes.items in
-    t.transport.send (Wire.Notification (Wire.Watch_boxes { boxes with items }))
+    send_note t (Wire.Watch_boxes { boxes with items })
 
 (* The session's answer to an effect, [None] for one it does not handle. *)
 let answer : type a. t -> a Effect.t -> (unit -> a) option =
@@ -190,18 +199,15 @@ let answer : type a. t -> a Effect.t -> (unit -> a) option =
   | Effects.Camera_place.Swap probes -> Some (fun () -> swap_probes t probes)
   | Effects.Subscribe probes -> Some (fun () -> subscribe t probes)
   | Effects.Unsubscribe ids -> Some (fun () -> unsubscribe t ids)
+  | Effects.Sample { probes; rest_ms } ->
+      Some (fun () -> sample t ~rest_ms probes)
+  | Effects.End_sample -> Some (fun () -> end_sample t)
   | Effects.Show_plan plan ->
-      Some
-        (fun () -> t.transport.send (Wire.Notification (Wire.Watch_plan plan)))
-  | Effects.Show_log line ->
-      Some
-        (fun () -> t.transport.send (Wire.Notification (Wire.Watch_log line)))
-  | Effects.Show_run run ->
-      Some (fun () -> t.transport.send (Wire.Notification (Wire.Watch_run run)))
+      Some (fun () -> send_note t (Wire.Watch_plan plan))
+  | Effects.Show_log line -> Some (fun () -> send_note t (Wire.Watch_log line))
+  | Effects.Show_run run -> Some (fun () -> send_note t (Wire.Watch_run run))
   | Effects.Show_counters items ->
-      Some
-        (fun () ->
-          t.transport.send (Wire.Notification (Wire.Watch_counters items)))
+      Some (fun () -> send_note t (Wire.Watch_counters items))
   | Effects.Show_boxes boxes -> Some (fun () -> show_boxes t boxes)
   | _ -> None
 

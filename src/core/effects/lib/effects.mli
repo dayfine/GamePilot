@@ -35,7 +35,10 @@ type raced_to_swap =
       (** the first frame on which the swap reader held; the batch runs on *)
 
 exception Rpc_error of Wire.error
-(** The daemon answered a request with an error. *)
+(** The daemon answered a request with an error. A refused set of
+    {!with_sampled_probes} raises it once, at the next wait on the game or
+    sampled call, never from a save; every batch is cancelled first, so no stick
+    stays held. *)
 
 exception Disconnected of string
 (** The handler lost its source of frames (socket closed, end of log, capture
@@ -114,6 +117,9 @@ type _ Effect.t +=
         (** {!subscribe}: subscribes probes and returns their ids. *)
   | Unsubscribe : string list -> string list Effect.t
         (** {!unsubscribe}: unsubscribes probe ids and returns removed ids. *)
+  | Sample : { probes : Wire.probe_spec list; rest_ms : float } -> unit Effect.t
+        (** {!with_sampled_probes}: starts it. *)
+  | End_sample : unit Effect.t  (** {!with_sampled_probes}: ends it. *)
   | Show_plan : Wire.Watch.plan -> unit Effect.t
         (** {!show_plan}: publishes the watch page's plan summary. *)
   | Show_log : string -> unit Effect.t
@@ -256,9 +262,16 @@ val unsubscribe : string list -> string list
 
 val with_probes : Wire.probe_spec list -> (unit -> 'a) -> 'a
 (** [with_probes probes f] subscribes [probes], runs [f] and unsubscribes them,
-    also when [f] raises (unless the connection is gone). Calls nest, so each
-    phase names every probe its readers need and pays for them only while it
-    runs. *)
+    also when [f] raises (unless the connection is gone), so a phase pays only
+    for what it reads. Calls nest: a probe an enclosing call holds is left to
+    it, so one of an open {!with_sampled_probes} gets sampled results only. *)
+
+val with_sampled_probes :
+  rest_ms:float -> Wire.probe_spec list -> (unit -> 'a) -> 'a
+(** {!with_probes} for probes too slow to read on every picture: read on one or
+    two, then not for [rest_ms], also during a race. One set at a time, inside a
+    {!with_probes}; a next call with the same probes goes on where this one was,
+    with its own [rest_ms]. A refused set raises {!Rpc_error}. *)
 
 val within_time : limit_ms:int -> (unit -> 'a) -> 'a option
 (** [within_time ~limit_ms f] is [Some] [f]'s result, or [None] when [f] waits
