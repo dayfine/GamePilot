@@ -405,6 +405,34 @@
  (libraries ounit2 matchers gamepilot.sv_nav gamepilot.sv_walk))
 
 (test
+ (name test_held_dodge)
+ (modules test_held_dodge)
+ (libraries ounit2 matchers gamepilot.sv_walk))
+
+(test
+ (name test_mark_escape)
+ (modules test_mark_escape)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
+
+(test
+ (name test_planned_dodge)
+ (modules test_planned_dodge)
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_nav
+  gamepilot.sv_readers
+  gamepilot.sv_walk))
+
+(test
+ (name test_planned_dodge_looks)
+ (modules test_planned_dodge_looks)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
+
+(test
  (name test_stick_turns)
  (modules test_stick_turns)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))

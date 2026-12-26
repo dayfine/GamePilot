@@ -1,0 +1,45 @@
+(* The mark stands over its Pokémon's head, off its middle by less than this
+   share of its width. *)
+let over_head = 0.75
+
+let under (mark : Sv_readers.Alert_mark.mark) pokemon =
+  let x, y = Sv_readers.Alert_mark.centre mark in
+  let aside (s : Sv_readers.Overworld_pokemon.sighting) =
+    Float.abs (s.x +. (s.w /. 2.) -. x)
+  in
+  let below (s : Sv_readers.Overworld_pokemon.sighting) =
+    aside s <= over_head *. s.w && s.y +. s.h > y
+  in
+  List.filter below pokemon
+  |> List.sort (fun a b -> Float.compare (aside a) (aside b))
+  |> function
+  | s :: _ -> Some s
+  | [] -> None
+
+(* A "?" is as large over every Pokémon, so its size tells how deep in the view
+   it hangs: the root of its hook's box times that depth, in pixels times seconds
+   of running. The root, as a mark that opens is tall and narrow. *)
+let mark_depth = 60.
+
+let by_size ~tilt x (mark : Sv_readers.Curious_mark.mark) =
+  Tilted_camera.at_depth ~tilt x (mark_depth /. sqrt (mark.w *. mark.h))
+
+(* A "?" with no Pokémon read under it stands over a small one, whose feet are
+   about the hook's height under it: the reader misses the smallest and the
+   palest. With the camera level that row is near the horizon or over it, which
+   tells a place far off or none: only there the mark's own size tells the
+   distance. *)
+let told_by_feet = 2.
+
+let under_curious ~tilt pokemon (mark : Sv_readers.Curious_mark.mark) =
+  let x, _ = Sv_readers.Curious_mark.centre mark in
+  let read (s : Sv_readers.Overworld_pokemon.sighting) =
+    Float.abs (s.x +. (s.w /. 2.) -. x) <= (over_head *. s.w) +. mark.w
+    && s.y +. s.h > mark.y
+  in
+  if List.exists read pokemon then None
+  else
+    let by_size = by_size ~tilt x mark in
+    match Tilted_camera.on_ground ~tilt (x, mark.y +. (2. *. mark.h)) with
+    | Some by_feet when by_feet.ahead <= told_by_feet -> Some by_feet
+    | Some _ | None -> Some by_size

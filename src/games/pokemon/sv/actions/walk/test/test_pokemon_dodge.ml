@@ -277,6 +277,20 @@ let along_case (name, stick, want) =
     (position_text (Some (Pokemon_dodge.along ~stick (at 3. 1.))))
     (equal_to ~printer:Fun.id want)
 
+(* Turned aside for 2 s of a line 20 s long, with 15 s of it left to run. *)
+let goes_on_from_here _ =
+  let line =
+    Pokemon_dodge.on_path (Sv_nav.Recorded_path.straight ~length:20.)
+  in
+  let aside =
+    Pokemon_dodge.moved line ~camera_turn:0. ~stick:(0., 1.) ~dt_ms:2_000.
+      ~deg:90.
+  in
+  let from_here = Pokemon_dodge.line_from_here aside ~left:15. in
+  assert_that (Pokemon_dodge.off_line aside) (float_equal 2.);
+  assert_that (Pokemon_dodge.off_line from_here) (float_equal 0.);
+  assert_that (Pokemon_dodge.to_end_ms from_here) (float_equal 15_000.)
+
 let turned_cases =
   [
     ("no turn", 0., (0., 1.), (0., 1.));
@@ -312,6 +326,7 @@ let () =
            "two Pokémon in turn keep one side" >:: keeps_its_side;
            "a detour stops 3 s off the line" >:: detour_is_bounded;
            "a detour ends at the leg's end point" >:: heads_for_the_end_point;
+           "the line goes on from here" >:: goes_on_from_here;
            "along the stick" >::: List.map along_case along_cases;
            "turned stick" >::: List.map turned_case turned_cases;
          ])

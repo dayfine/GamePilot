@@ -20,9 +20,10 @@ type t
     left stick's run, turned by the walk's turn, along the camera's heading, and
     the right stick's turn of that heading ({!Sv_nav.Recorded_path}). *)
 
-val on_path : Sv_nav.Recorded_path.t -> t
-(** A walk that has not turned yet, at the start of its recording's path: its
-    detours end at the path's end point. *)
+val on_path :
+  ?at:Sv_nav.Recorded_path.point -> ?turned:float -> Sv_nav.Recorded_path.t -> t
+(** A walk that has not turned yet, at the start of its recording's path or [at]
+    this place on its plane: its detours end at the path's end point. *)
 
 val on_line : t
 (** A walk that has not turned yet, on a line with no end. *)
@@ -37,6 +38,16 @@ val to_end_ms : t -> float
 val off_line : t -> float
 (** Seconds of running to the right of the walk's line (the path's nearest
     part); negative to the left. *)
+
+val pose : t -> Sv_nav.Walk_pose.t
+(** The walk against its line. *)
+
+val rocks : t -> Rock_room.points
+(** The ground not to run on that was seen, on the line's plane. *)
+
+val line_from_here : t -> left:float -> t
+(** {!Sv_nav.Walk_pose.line_from_here}: the Pokémon and the ground stay where
+    they are. *)
 
 val seen_rocks : t -> pokemon list -> t
 (** The walk after a frame that shows ground not to run on (a rock, a wall, a
