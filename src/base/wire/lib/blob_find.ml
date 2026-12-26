@@ -14,6 +14,8 @@ type params = {
   masked : bool;
   hsv : bool;
   ground : (filter list * float) option;
+  ground_under : float option;
+  open_size : (float * float) option;
 }
 
 type blob = {
@@ -41,6 +43,15 @@ let ground_ok (filters, margin) =
 
 let pair_ok = function Some (w, h) -> w >= 0. && h >= 0. | None -> true
 
+let check_ground (p : params) =
+  if not (Option.fold ~none:true ~some:ground_ok p.ground) then
+    Error "core.find@1: ground needs a filter in range and a margin >= 1"
+  else if p.ground_under <> None && p.ground = None then
+    Error "core.find@1: ground_under needs a ground"
+  else if Option.fold ~none:false ~some:(fun b -> b < 0.) p.ground_under then
+    Error "core.find@1: ground_under must be >= 0"
+  else Ok p
+
 let check p =
   let area_ok =
     p.min_area >= 1.
@@ -55,12 +66,11 @@ let check p =
     Error "core.find@1: sizes must be >= 0"
   else if Option.fold ~none:false ~some:(fun m -> m < 0.) p.margin then
     Error "core.find@1: margin must be >= 0"
-  else if not (Option.fold ~none:true ~some:ground_ok p.ground) then
-    Error "core.find@1: ground needs a filter in range and a margin >= 1"
-  else Ok p
+  else if not (pair_ok p.open_size) then Error "core.find@1: open must be >= 0"
+  else check_ground p
 
 let params ?max_area ?min_size ?max_size ?margin ?shape ?(masked = false)
-    ?(hsv = false) ?ground ~filters ~min_area () =
+    ?(hsv = false) ?ground ?ground_under ?open_size ~filters ~min_area () =
   check
     {
       filters;
@@ -73,6 +83,8 @@ let params ?max_area ?min_size ?max_size ?margin ?shape ?(masked = false)
       masked;
       hsv;
       ground;
+      ground_under;
+      open_size;
     }
 
 let channels_of_json what j =
@@ -114,6 +126,8 @@ let ground_of_json what j =
   (filters, margin)
 
 let params_of_json what j =
+  let* open_size = optional_field pair_of_json what "open" j in
+  let* ground_under = optional_field to_float what "ground_under" j in
   let* ground = optional_field ground_of_json what "ground" j in
   let* hsv = optional_field space_of_json what "space" j in
   let* masked = optional_field to_bool what "masked" j in
@@ -136,6 +150,8 @@ let params_of_json what j =
     masked = Option.value ~default:false masked;
     hsv = Option.value ~default:false hsv;
     ground;
+    ground_under;
+    open_size;
   }
 
 let json_of_filter { low; high } =
@@ -165,6 +181,8 @@ let params_fields p =
   @ some "shape" (fun s -> `String s) p.shape
   @ (if p.masked then [ ("masked", `Bool true) ] else [])
   @ some "ground" json_of_ground p.ground
+  @ some "ground_under" float_json p.ground_under
+  @ some "open" json_of_pair p.open_size
 
 let blob_of_json what j =
   let num name = float_field what name j in

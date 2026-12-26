@@ -105,6 +105,10 @@ let constructor_cases =
         find_params
           ~ground:([ { low = (40, 80, 40); high = (88, 255, 255) } ], 0.5)
           ~min_area:1. ());
+    refused "a ground_under with no ground" (fun () ->
+        find_params ~ground_under:0.5 ~min_area:1. ());
+    refused "a negative opening" (fun () ->
+        find_params ~open_size:(-1., 3.) ~min_area:1. ());
   ]
 
 let result_of id = List.assoc_opt id (frame_probes ())

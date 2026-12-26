@@ -7,9 +7,11 @@
 // WaterfillTemplateMatcher.cpp with ExactImageMatcher.cpp (the template
 // score); the stray share and the shape overlap are the two blob tests of
 // PokemonLZA_StoryDialogDetector.cpp (AdvanceArrowDetector) that a colour
-// template cannot score. Two additions are GamePilot's own, for objects that
-// stand on plain ground (wild Pokemon on a meadow): the ranges read as HSV, and
-// each blob's ground share. No thresholds: the reader judges every number.
+// template cannot score. Four additions are GamePilot's own, for objects that
+// stand on plain ground (wild Pokemon on a meadow, a row of huts): the ranges
+// read as HSV, each blob's ground share, around it or right under it, and masks
+// opened before their blobs are found. No thresholds: the reader judges every
+// number.
 
 #pragma once
 
@@ -45,6 +47,14 @@ struct FindSpec {
   // game pixels wide around its box that is in one of these ranges.
   std::vector<ColorRange> ground;
   double ground_margin = 0;
+  // With a ground: tell it of the rows right under the box instead of the ring,
+  // as the share of the box's columns with ground in them. The rows are as many
+  // as `ground_margin` or this share of the box's height, whichever is more.
+  std::optional<double> ground_under;
+  // Width and height, game pixels: each filter's mask keeps only what a
+  // rectangle of this size fits in (a morphological opening), so thin joins
+  // between two blobs go.
+  std::optional<std::array<double, 2>> open;
 };
 
 // A FindSpec mapped onto frames of one size.
@@ -63,11 +73,14 @@ struct FrameFind {
   bool hsv = false;       // ranges are h, s, v of the pixel
   std::vector<ColorRange> ground;
   int ground_margin = 0;  // frame pixels
+  std::optional<double> ground_under;
+  cv::Size open;  // frame pixels; empty for masks as they are
 };
 
 // Maps a spec onto frames whose game pixels are x_scale by y_scale frame
 // pixels. Areas scale by both, truncated, and the margin by y_scale, rounded,
-// as the fork scales its 1080p numbers by the frame's height over 1080.
+// as the fork scales its 1080p numbers by the frame's height over 1080. The
+// opening's sides are rounded, at least 1.
 // `template_bgra` and `shape_bgra` are the uploaded PNGs (empty when the spec
 // names none); a shape's pixels are those with alpha 128 or more.
 FrameFind map_find(const FindSpec& spec, double x_scale, double y_scale,

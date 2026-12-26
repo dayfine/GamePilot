@@ -242,6 +242,17 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
         meadow.probes[0].find->ground.size() == 1 &&
         meadow.probes[0].find->ground[0].max[0] == 88 &&
         meadow.probes[0].find->ground_margin == 12);
+  CHECK(!meadow.probes[0].find->ground_under && !meadow.probes[0].find->open);
+
+  // v1.36: masks opened first, and each blob's ground right under it.
+  const SubscribeParams row = decode_subscribe(
+      decode_request(
+          files.at("85-subscribe.find_open_ground_under.request.json"))
+          .params);
+  CHECK(row.probes.size() == 1 && row.probes[0].find &&
+        row.probes[0].find->open && (*row.probes[0].find->open)[0] == 4.4 &&
+        (*row.probes[0].find->open)[1] == 14.7 &&
+        row.probes[0].find->ground_under == 0.5);
 
   const Request submit = decode_request(files.at("08-submit.request.json"));
   const SubmitParams batch = decode_submit(submit.params);
@@ -974,7 +985,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 84;
+  constexpr std::size_t kGoldenFiles = 86;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);

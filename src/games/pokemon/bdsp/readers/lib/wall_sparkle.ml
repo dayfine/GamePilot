@@ -82,6 +82,8 @@ let find_params =
         masked = false;
         hsv = false;
         ground = None;
+        ground_under = None;
+        open_size = None;
       }
 
 let make_probe ~picture id box =

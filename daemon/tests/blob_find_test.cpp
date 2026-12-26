@@ -432,12 +432,60 @@ void check_hsv_ground() {
   CHECK(clipped.blobs.size() == 1 && near(*clipped.blobs[0].ground, 1, 1e-9));
 }
 
+// open and ground_under: two white walls on green ground, joined by a thin
+// line, the second with a grey path under half of it. Opened, the line is gone
+// and each wall is its own blob; the ground under it is told per column of its
+// box.
+void check_open_ground_under() {
+  cv::Mat frame(30, 40, CV_8UC3, cv::Scalar(40, 200, 40));  // green
+  const cv::Scalar white(250, 250, 250);
+  frame(cv::Rect(4, 4, 8, 12)).setTo(white);
+  frame(cv::Rect(16, 4, 8, 12)).setTo(white);
+  frame(cv::Rect(12, 6, 4, 2)).setTo(white);
+  frame(cv::Rect(20, 16, 6, 14)).setTo(cv::Scalar(128, 128, 128));
+  FindSpec spec;
+  spec.filters.push_back(ColorRange{{240, 240, 240}, {255, 255, 255}});
+  spec.ground.push_back(ColorRange{{30, 180, 30}, {60, 220, 60}});
+  spec.ground_margin = 2;
+  const cv::Rect all(0, 0, frame.cols, frame.rows);
+  const auto find = [&] {
+    return find_blobs(frame, all, map_find(spec, 1, 1, cv::Mat(), cv::Mat()));
+  };
+  const FindResult joined = find();
+  CHECK(joined.blobs.size() == 1);
+  spec.open = {4, 5};
+  spec.ground_under = 0;
+  const FindResult opened = find();
+  CHECK(opened.blobs.size() == 2);
+  if (opened.blobs.size() == 2) {
+    CHECK(opened.blobs[0].box == cv::Rect(4, 4, 8, 12));
+    CHECK(opened.blobs[1].box == cv::Rect(16, 4, 8, 12));
+    CHECK(near(*opened.blobs[0].ground, 1, 1e-9));
+    CHECK(near(*opened.blobs[1].ground, 0.5, 1e-9));
+  }
+  // A grey strip 4 rows deep under the first wall: half its height reaches
+  // past it, the margin alone does not.
+  frame(cv::Rect(4, 16, 8, 4)).setTo(cv::Scalar(128, 128, 128));
+  CHECK(near(*find().blobs[0].ground, 0, 1e-9));
+  spec.ground_under = 0.5;
+  CHECK(near(*find().blobs[0].ground, 1, 1e-9));
+  // A box that ends at the frame's last row has nothing under it.
+  const FindResult cut = find_blobs(frame, cv::Rect(0, 0, frame.cols, 16),
+                                    map_find(spec, 1, 1, cv::Mat(), cv::Mat()));
+  CHECK(cut.blobs.size() == 2 && near(*cut.blobs[0].ground, 0, 1e-9));
+  // The opening's sides are rounded to frame pixels, at least 1.
+  spec.open = {4.4, 0.2};
+  const FrameFind mapped = map_find(spec, 1.5, 1.5, cv::Mat(), cv::Mat());
+  CHECK(mapped.open == cv::Size(7, 1));
+}
+
 int main() {
   check_passes();
   check_line_shares();
   check_find();
   check_masked_score();
   check_hsv_ground();
+  check_open_ground_under();
   check_template_rmsd();
   check_shape_overlap();
   check_controls_hint_rows();

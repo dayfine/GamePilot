@@ -79,6 +79,22 @@ double ground_share(const cv::Mat& ground, const cv::Rect& box, int margin) {
   return static_cast<double>(in_ring) / ring;
 }
 
+// The share of the box's columns with ground in the rows right under it, as
+// many as the margin or `of_height` of the box's height, whichever is more; 0
+// when the box ends at the mask's last row.
+double under_share(const cv::Mat& ground, const cv::Rect& box, int margin,
+                   double of_height) {
+  const int rows = std::max(margin, cvRound(of_height * box.height));
+  const cv::Rect under = cv::Rect(box.x, box.y + box.height, box.width, rows) &
+                         cv::Rect(0, 0, ground.cols, ground.rows);
+  if (under.empty()) {
+    return 0;
+  }
+  cv::Mat columns;
+  cv::reduce(ground(under), columns, 0, cv::REDUCE_MAX);
+  return static_cast<double>(cv::countNonZero(columns)) / box.width;
+}
+
 // The pixels of `image` (BGR, or HSV with its channels in h, s, v order) in
 // `range`, whose channels are r, g, b or h, s, v.
 cv::Mat range_mask(const cv::Mat& image, const ColorRange& range, bool hsv) {
@@ -90,6 +106,19 @@ cv::Mat range_mask(const cv::Mat& image, const ColorRange& range, bool hsv) {
     cv::inRange(image, bgr_of(range.min), bgr_of(range.max), mask);
   }
   return mask;
+}
+
+// The pixels of the mask that a rectangle of this size covers somewhere inside
+// it. OpenCV's own MORPH_OPEN moves the mask by a pixel for an even side: its
+// dilation does not turn the anchor about.
+cv::Mat opened(const cv::Mat& mask, cv::Size size) {
+  const cv::Mat rectangle = cv::getStructuringElement(cv::MORPH_RECT, size);
+  const cv::Point anchor(size.width / 2, size.height / 2);
+  cv::Mat out;
+  cv::erode(mask, out, rectangle, anchor);
+  cv::dilate(out, out, rectangle,
+             cv::Point(size.width - 1 - anchor.x, size.height - 1 - anchor.y));
+  return out;
 }
 
 void add_blobs(const cv::Mat& area_bgr, const cv::Mat& mask,
@@ -130,7 +159,10 @@ void add_blobs(const cv::Mat& area_bgr, const cv::Mat& mask,
       }
     }
     if (!ground.empty()) {
-      blob.ground = ground_share(ground, box, find.ground_margin);
+      blob.ground =
+          find.ground_under
+              ? under_share(ground, box, find.ground_margin, *find.ground_under)
+              : ground_share(ground, box, find.ground_margin);
     }
     if (!find.shape.empty()) {
       cv::Mat own;
@@ -164,6 +196,11 @@ FrameFind map_find(const FindSpec& spec, double x_scale, double y_scale,
   find.hsv = spec.hsv;
   find.ground = spec.ground;
   find.ground_margin = static_cast<int>(spec.ground_margin * y_scale + 0.5);
+  find.ground_under = spec.ground_under;
+  if (spec.open) {
+    find.open = cv::Size(std::max(1, cvRound((*spec.open)[0] * x_scale)),
+                         std::max(1, cvRound((*spec.open)[1] * y_scale)));
+  }
   if (!shape_bgra.empty()) {
     find.shape = opaque_mask(shape_bgra);
   }
@@ -194,7 +231,10 @@ FindResult find_blobs(const cv::Mat& bgr, const cv::Rect& pixels,
     }
   }
   for (std::size_t i = 0; i < find.filters.size(); i++) {
-    const cv::Mat mask = range_mask(ranged, find.filters[i], find.hsv);
+    cv::Mat mask = range_mask(ranged, find.filters[i], find.hsv);
+    if (!find.open.empty()) {
+      mask = opened(mask, find.open);
+    }
     add_blobs(area, mask, ground, static_cast<int>(i), find, pixels.tl(),
               result.blobs);
   }
