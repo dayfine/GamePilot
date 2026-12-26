@@ -19,5 +19,6 @@ val along :
   Goal_walk.pose ->
   Sv_rules.Walk_args.stick_move list ->
   Goal_walk.pose list
-(** The places on the way, this one first, then one each [every_ms], no further
-    than [for_ms] or the moves' end. *)
+(** The places on the way, this one first, then one each [every_ms], up to
+    [for_ms] or the moves' end. All three times are taken to the nearest 5 ms,
+    [every_ms] as 5 at least. *)

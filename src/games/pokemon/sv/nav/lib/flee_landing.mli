@@ -1,10 +1,12 @@
-(** Where a flee from a wild battle sets the player down, counted from where the
-    sticks let go of at the battle have them: behind it and to the right, by the
-    heading they ran at. A battle opens some time before the walk notices. The
-    count will do until a place is read. GamePilot's own. *)
+(** Where a flee from a wild battle sets the player down. A battle opens some
+    time before the walk notices, so the sticks sent put the player too far on:
+    the landing is behind that place and to the right, as the camera faces. It
+    is used until a place is read. GamePilot's own. *)
 
 val counted : Goal_walk.pose -> Goal_walk.pose
-(** From the pose at which the sticks were let go. The heading stays. *)
+(** The landing, from the pose the sticks sent up to the battle lead to. The
+    heading, the camera's, stays. *)
 
 val most_off : float
-(** Of six measured flees none was further off, in seconds of running. *)
+(** The most the counted place and the place read after a flee were apart, over
+    six flees, in seconds of running. *)

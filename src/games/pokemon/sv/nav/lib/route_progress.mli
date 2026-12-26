@@ -1,7 +1,9 @@
 (** How far along a route a player is: a list of places on a plane, each with a
-    line square to the way there that is crossed near or far. So a place passed
-    at some distance, as in a dodge, is behind all the same. Distances are
-    seconds of running. GamePilot's own. *)
+    line that is crossed near or far, so a place passed at some distance, as in
+    a dodge, is behind all the same. The line is square to the direction midway
+    between the way there and the way on; at a corner over 120 degrees, to the
+    way there, and at the first place to the way on. Distances are seconds of
+    running. GamePilot's own. *)
 
 type t
 (** A route, and how many of its places are behind the player. *)
@@ -10,8 +12,8 @@ val start : Sv_rules.Goal_route.point list -> t
 (** No place is behind yet. *)
 
 val moved : t -> Goal_walk.pose -> t
-(** The player is here now. A place once behind stays so. The last one never is.
-*)
+(** The player is here now. A place is behind from 0.5 before its line, and
+    stays so. The last one never is. *)
 
 val set_back : t -> Goal_walk.pose -> t
 (** Something put the player here, as a flee does: the last place behind may be
@@ -21,8 +23,9 @@ val left : t -> Sv_rules.Goal_route.point list
 (** The places still ahead, the next first; empty only for an empty route. *)
 
 val at_end : t -> Goal_walk.pose -> bool
-(** Whether the way to the last place is run: it is near, and little of it is
-    left along the way there. *)
+(** Whether the way to the last place is run: every other place is behind, it is
+    near, and little is left along the way there. Never on a route of one place,
+    which has no way there. *)
 
 val end_heading : t -> float option
 (** Of the way to the last place; [None] for a route of fewer than two. *)

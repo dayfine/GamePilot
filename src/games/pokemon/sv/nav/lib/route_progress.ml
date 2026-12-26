@@ -18,7 +18,11 @@ let way (a : Route.point) (b : Route.point) =
   let part d = if far > 0. then d /. far else 0. in
   { far; x = part (b.x -. a.x); y = part (b.y -. a.y) }
 
-(* How far past [at] the player is, along the way there and on from it. *)
+(* Two directions this far apart, 120 degrees, add up to one of length 1. Past
+   that the middle one lies so far from both that a place is passed too early. *)
+let shortest_middle = 1.
+
+(* How far past [at] the player is, square to its line. *)
 let past ~before ~next (at : Route.point) (player : Route.point) =
   let on = way at next in
   let through =
@@ -26,7 +30,10 @@ let past ~before ~next (at : Route.point) (player : Route.point) =
     | None -> on
     | Some before ->
         let there = way before at in
-        way { x = 0.; y = 0. } { x = there.x +. on.x; y = there.y +. on.y }
+        let middle =
+          way { x = 0.; y = 0. } { x = there.x +. on.x; y = there.y +. on.y }
+        in
+        if middle.far < shortest_middle then there else middle
   in
   ((player.x -. at.x) *. through.x) +. ((player.y -. at.y) *. through.y)
 

@@ -32,12 +32,14 @@ let left_stick ~before moves ms =
 
 let counted push = if Float.abs push > dead_zone then push else 0.
 
-(* The 15 ms a press under 100 ms loses is left out: that was measured standing
-   still, not on a push within a run, so a turn of one or two frames may come out
-   up to half a frame short. *)
+(* The rate is measured. The 15 ms a press under 100 ms loses is left out: that
+   was measured standing still, not on a push within a run, so a turn of one or
+   two frames may come out up to half a frame short. *)
 let turned moves ms =
-  let half = step_ms /. 2. in
-  Recorded_path.camera_turn moves ~from_ms:(ms -. half) ~to_ms:(ms +. half)
+  match sticks_at moves ms with
+  | Some { right_stick = push, _; _ } ->
+      push *. Sv_rules.Camera_turn.deg_per_ms *. step_ms
+  | None -> 0.
 
 let step ~before moves (pose : Goal_walk.pose) ms : Goal_walk.pose =
   let heading = pose.heading +. turned moves ms in
@@ -60,11 +62,11 @@ let poses ~before pose (moves : Args.stick_move list) =
     pose
     (Seq.take steps (Seq.ints 0))
 
+let wrapped (pose : Goal_walk.pose) =
+  { pose with heading = Sv_rules.Goal_route.wrap pose.heading }
+
 let after ~before pose moves =
-  let ended =
-    Seq.fold_left (fun _ pose -> pose) pose (poses ~before pose moves)
-  in
-  { ended with heading = Sv_rules.Goal_route.wrap ended.heading }
+  wrapped (Seq.fold_left (fun _ pose -> pose) pose (poses ~before pose moves))
 
 let along ~before ~every_ms ~for_ms pose moves =
   let steps ms = Float.to_int (Float.round (float_of_int ms /. step_ms)) in
@@ -73,5 +75,5 @@ let along ~before ~every_ms ~for_ms pose moves =
   |> Seq.take (steps for_ms + 1)
   |> Seq.zip (Seq.ints 0)
   |> Seq.filter_map (fun (k, pose) ->
-         if k mod each = 0 then Some pose else None)
+         if k mod each = 0 then Some (wrapped pose) else None)
   |> List.of_seq

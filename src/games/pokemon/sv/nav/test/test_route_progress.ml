@@ -18,6 +18,19 @@ let test_a_place_is_behind_across_its_line _ =
   assert_that (left [ at 0. 9.8 ]) (count 2);
   assert_that (left [ at (-4.) 15. ]) (count 2)
 
+(* Up to a corner at (0, 10) and nearly or wholly back. *)
+let test_a_sharp_corner_is_not_passed_early _ =
+  let left_by back pose =
+    Progress.start [ place 0. 0.; place 0. 10.; back ]
+    |> Fun.flip Progress.moved pose
+    |> Progress.left |> List.length
+  in
+  let about_turn = place 0. 0. and nearly_back = place 2. 0. in
+  assert_that (left_by about_turn (at 0. 0.)) (count 2);
+  assert_that (left_by about_turn (at 0. 9.8)) (count 1);
+  assert_that (left_by nearly_back (at 0. 8.)) (count 2);
+  assert_that (left_by nearly_back (at 0. 9.8)) (count 1)
+
 let test_places_run_past_at_once _ = assert_that (left [ at 12. 11. ]) (count 1)
 
 let test_what_is_behind_stays_behind _ =
@@ -44,6 +57,9 @@ let test_the_end _ =
   assert_that (ended (at 12.5 19.2)) (equal_to false);
   assert_that (Progress.at_end (after []) (at 10. 20.)) (equal_to false);
   assert_that
+    (Progress.at_end (Progress.start [ place 0. 0. ]) (at 0. 0.))
+    (equal_to false);
+  assert_that
     (Progress.end_heading on_the_last_way)
     (is_some_and (float_equal 0.))
 
@@ -60,6 +76,7 @@ let () =
     ("route progress"
     >::: [
            "behind across its line" >:: test_a_place_is_behind_across_its_line;
+           "a sharp corner" >:: test_a_sharp_corner_is_not_passed_early;
            "several at once" >:: test_places_run_past_at_once;
            "stays behind" >:: test_what_is_behind_stays_behind;
            "set back" >:: test_a_flee_may_set_the_player_back;

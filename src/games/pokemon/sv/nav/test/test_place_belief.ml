@@ -53,11 +53,6 @@ let test_a_second_that_moved_with_the_sticks _ =
     (believed Belief.As_counted);
   assert_that (last [ (5., ahead 3.); (7., ahead 3.) ]) is_none
 
-let test_the_player_is_where_the_sticks_sent_lead _ =
-  let late, _ = after (running ()) [ (5., ahead 4.5) ] in
-  assert_that (Belief.at (running ()) ~t_ms:3_000.).y (float_equal 2.9);
-  assert_that (Belief.at late ~t_ms:6_000.).y (float_equal 5.5)
-
 (* 1 off a count that is known, 3 off a guess; more with a guess that says so. *)
 let test_how_far_off_a_second_may_be _ =
   let two first off =
@@ -126,13 +121,14 @@ let test_the_count_was_off_for_one_who_stands _ =
     (believed Belief.Count_was_off)
 
 (* 30 degrees to the right from 1 s on, in 973 ms, seen half a second late. *)
+(* Straight on, 30 degrees right, straight on. *)
+let turning =
+  Belief.sent
+    (Belief.start ~t_ms:0. (pose 0. 0. 0.))
+    ~t_ms:0.
+    [ move 1000; move ~right_stick:(0.35, 0.) 973; move 60000 ]
+
 let test_a_late_picture_in_a_turn _ =
-  let turning =
-    Belief.sent
-      (Belief.start ~t_ms:0. (pose 0. 0. 0.))
-      ~t_ms:0.
-      [ move 1000; move ~right_stick:(0.35, 0.) 973; move 60000 ]
-  in
   let shown = Belief.due turning ~t_ms:1400. in
   let t, believed = after turning [ (1.9, shown) ] in
   assert_that
@@ -146,6 +142,17 @@ let test_a_late_picture_in_a_turn _ =
   assert_that
     (why_of_last (after turning [ (1.9, { shown with heading = -20. }) ]))
     is_none
+
+(* After a picture half a second late, one half a second later is due to show
+   where the player is now. *)
+let test_where_the_player_is_after_a_late_picture _ =
+  let t, _ = after turning [ (1.9, Belief.due turning ~t_ms:1400.) ] in
+  let far_on = Belief.at t ~t_ms:6000. and shown = Belief.due t ~t_ms:6500. in
+  assert_that
+    (Sv_rules.Goal_route.distance
+       { x = far_on.x; y = far_on.y }
+       { x = shown.x; y = shown.y })
+    (float_equal ~epsilon:0.06 0.)
 
 let test_set_down _ =
   let t, _ = after (running ()) [ (1., ahead 0.9); (4., ahead 20.) ] in
@@ -191,18 +198,14 @@ let made_by_python = function
       Some { late_ms = ms late; why = why_of (Json.to_string reason) }
   | _ -> None
 
-(* The tool takes the camera's turn of a step at its start, Stick_motion about
-   its middle. So one picture whose heading fits two delays about as well is
-   believed with the other delay, 100 ms apart, and the next is due up to 0.1 of
-   running and 3.1 degrees off. *)
 let same_made =
   Option.equal (fun a b ->
-      a.why = b.why && Float.abs (a.late_ms -. b.late_ms) <= 100.01)
+      a.why = b.why && Float.abs (a.late_ms -. b.late_ms) <= 0.01)
 
 let same_place (a : pose) (b : pose) =
-  Float.abs (a.x -. b.x) <= 0.1
-  && Float.abs (a.y -. b.y) <= 0.1
-  && Float.abs (Sv_rules.Goal_route.wrap (a.heading -. b.heading)) <= 3.1
+  Float.abs (a.x -. b.x) <= 0.02
+  && Float.abs (a.y -. b.y) <= 0.02
+  && Float.abs (Sv_rules.Goal_route.wrap (a.heading -. b.heading)) <= 0.5
 
 (* A picture is when it was taken and read, its place, where Python has it due,
    and Python's reason to believe it with the delay, or null. *)
@@ -261,8 +264,6 @@ let () =
            "a second that moved with the sticks"
            >:: test_a_second_that_moved_with_the_sticks;
            "how far off a second may be" >:: test_how_far_off_a_second_may_be;
-           "at the end of the sticks"
-           >:: test_the_player_is_where_the_sticks_sent_lead;
            "held" >:: test_held;
            "held until the picture is read"
            >:: test_held_until_the_picture_is_read;
@@ -271,6 +272,8 @@ let () =
            "the count was off for one who stands"
            >:: test_the_count_was_off_for_one_who_stands;
            "a late picture in a turn" >:: test_a_late_picture_in_a_turn;
+           "where the player is after a late picture"
+           >:: test_where_the_player_is_after_a_late_picture;
            "set down" >:: test_set_down;
            "the recorded walks" >:: test_the_recorded_walks;
          ])

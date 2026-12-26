@@ -10,6 +10,12 @@ module Aim = Sv_nav.Walk_aim
 module Args = Sv_rules.Walk_args
 module Route = Sv_rules.Goal_route
 
+type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
+[@@deriving test_matcher]
+
+type turn = Aim.turn = { push : float; hold_ms : int; degrees : float }
+[@@deriving test_matcher]
+
 let pose x y heading : Sv_nav.Goal_walk.pose = { x; y; heading }
 let place x y : Route.point = { x; y }
 
@@ -55,14 +61,31 @@ let test_through_however_sharp_the_turn _ =
        (Sv_nav.Stick_motion.after ~before from)
        (Aim.through ~before from [ place 6. (-3.) ]))
     (is_ok_and_holds
-       (all_of
-          [
-            field (fun p -> p.Sv_nav.Goal_walk.x) (float_equal ~epsilon:0.1 6.);
-            field
-              (fun p -> p.Sv_nav.Goal_walk.y)
-              (float_equal ~epsilon:0.1 (-3.));
-          ]));
+       (match_pose
+          ~x:(float_equal ~epsilon:0.1 6.)
+          ~y:(float_equal ~epsilon:0.1 (-3.))
+          ~heading:__));
   assert_that (Aim.through ~before from [ place 1. 0. ]) is_error
+
+(* Ten frames of 1.027 degrees are the nearest to 10. *)
+let test_one_turn _ =
+  let turned push degrees =
+    is_some_and
+      (match_turn ~push:(float_equal push)
+         ~hold_ms:(equal_to ~printer:string_of_int 333)
+         ~degrees:(float_equal ~epsilon:0.01 degrees))
+  in
+  assert_that (Aim.turn 10.) (turned 0.35 10.27);
+  assert_that (Aim.turn (-10.)) (turned (-0.35) (-10.27));
+  assert_that (Aim.turn 0.4) is_none
+
+let test_how_far_off_course_a_place_is _ =
+  assert_that
+    (Aim.off_course (pose 1. 1. 80.) (place 5. 1.))
+    (float_equal ~epsilon:0.01 10.);
+  assert_that
+    (Aim.off_course (pose 1. 1. (-170.)) (place 1. (-4.)))
+    (float_equal ~epsilon:0.01 (-10.))
 
 (* The corner at the first place is the path's own: over 20 degrees, played. *)
 let test_a_path_with_a_corner _ =
@@ -334,6 +357,8 @@ let () =
            "a turn, then straight" >:: test_a_turn_then_straight;
            "a turn to the left" >:: test_a_turn_to_the_left;
            "however sharp the turn" >:: test_through_however_sharp_the_turn;
+           "one turn" >:: test_one_turn;
+           "off course" >:: test_how_far_off_course_a_place_is;
            "a path with a corner" >:: test_a_path_with_a_corner;
            "a turn over the cap" >:: test_a_turn_over_the_cap;
            "the path's own corner is no correction"

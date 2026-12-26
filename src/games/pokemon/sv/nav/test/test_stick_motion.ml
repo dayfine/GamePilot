@@ -48,7 +48,13 @@ let test_the_places_on_the_way _ =
   in
   assert_that (along 6000)
     (elements_are [ at 0. 0. 0.; at 0. 0.5 0.; at 0. 1. 0. ]);
-  assert_that (along 500) (elements_are [ at 0. 0. 0.; at 0. 0.5 0. ])
+  assert_that (along 500) (elements_are [ at 0. 0. 0.; at 0. 0.5 0. ]);
+  (* Every 35 ms, and no heading over 180. *)
+  assert_that
+    (Sv_nav.Stick_motion.along ~before:(0., 0.) ~every_ms:33 ~for_ms:40
+       { start with heading = 179. }
+       [ sticks ~turn:1. 0. 0. 1200 ])
+    (elements_are [ at 0. 0. 179.; at 0. 0. (-177.92) ])
 
 let () =
   run_test_tt_main

@@ -35,30 +35,32 @@ let most_turned = 225.
 let most_frames = Float.to_int (most_turned /. step_deg)
 let ms_of_frames frames = nearest (float_of_int frames *. frame_ms)
 
-let hold ~frames push : Args.stick_move list =
-  if frames = 0 then []
-  else
-    let x, y = forward in
-    let hold_ms = ms_of_frames frames in
-    [ { x; y; right_stick = (push, 0.); hold_ms; jump = false; dash = false } ]
+let run_on ~push hold_ms : Args.stick_move =
+  let x, y = forward in
+  { x; y; right_stick = (push, 0.); hold_ms; jump = false; dash = false }
 
 (* A turn is its count of frames, right positive. *)
 let frames_of deg = nearest (deg /. step_deg)
 
-let turn_moves frames =
-  hold ~frames:(abs frames) (Float.copy_sign gentle (float_of_int frames))
-
 type turn = { push : float; hold_ms : int; degrees : float }
 
-let turn off =
-  let frames = frames_of off in
+let turn_of frames =
   let push = Float.copy_sign gentle (float_of_int frames) in
   let hold_ms = ms_of_frames (abs frames) in
   let degrees = float_of_int frames *. step_deg in
   if frames = 0 then None else Some { push; hold_ms; degrees }
 
+let turn off = turn_of (frames_of off)
+
+let turn_moves frames =
+  turn_of frames
+  |> Option.map (fun { push; hold_ms; _ } -> run_on ~push hold_ms)
+  |> Option.to_list
+
 let straight seconds =
-  hold ~frames:(nearest (seconds *. ms_per_s /. frame_ms)) 0.
+  match nearest (seconds *. ms_per_s /. frame_ms) with
+  | 0 -> []
+  | frames -> [ run_on ~push:0. (ms_of_frames frames) ]
 
 let running = Stick_motion.after ~before:forward
 let standing = Stick_motion.after ~before:(0., 0.)
