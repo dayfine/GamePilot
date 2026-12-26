@@ -8,6 +8,7 @@ let player = { left = 850.; right = 1070.; top = 520.; bottom = 1000. }
 (* The player's own middle alone, from the hair down: lit from a hall's lamps
    the hair is yellow, no other part is. *)
 let players_middle = { player with left = 905.; right = 1015.; top = 490. }
+let beside_player = closer_than 0. player
 
 let inside player b =
   let cx = (b.left +. b.right) *. half and cy = (b.top +. b.bottom) *. half in
@@ -30,6 +31,19 @@ let part_of_a_person b =
 
 let in_open player b = not (inside player b || cut_off b)
 let possible_but_low = in_open player
+let beside_players_middle = in_open players_middle
 let clear player b = in_open player b && not (part_of_a_person b)
 let possible = clear player
 let possible_beside_player = clear players_middle
+
+(* What reaches the picture's lower edge is beside the player's feet or behind
+   them, where a hall's painted floor is: nothing ahead that is half hidden. *)
+let picture_bottom = 1080.
+let feet_shown b = b.bottom < picture_bottom -. edge_px
+
+(* Behind the player's middle, beside or between the legs: yellow there is no
+   part of the player but the hair, which ends at the pack. *)
+let behind_players_body ~pack_top b =
+  inside players_middle b
+  && (b.top +. b.bottom) *. half > pack_top
+  && not (cut_off b)

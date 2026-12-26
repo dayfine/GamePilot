@@ -64,6 +64,7 @@ let area_zero_without_minimap =
     "none-station-door-from-lawn";
     "none-station-door-near";
     "none-station-door-panel";
+    "none-station-floor-paint";
     "none-station-wall-from-lawn";
     "raichu-downhill";
   ]
@@ -217,7 +218,7 @@ let known_defects =
     defect "Ride_indicator"
       "a flat dark strip with no main menu reads as on foot: grass in deep \
        shade, a black frame"
-      [ ("alert-mark-shade", 2); ("overworld", 1); ("standout-pokemon", 4) ];
+      [ ("alert-mark-shade", 2); ("overworld", 1); ("standout-pokemon", 5) ];
     defect "White_triangle"
       "a white shape on a snow slope reads as the triangle"
       [ ("remember-moves", 1) ];

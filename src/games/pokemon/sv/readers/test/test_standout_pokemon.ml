@@ -123,6 +123,17 @@ let expected =
     ("girafarig-low-in-sun", [ (Standout.Warm, (586., 706.)) ]);
     ("girafarig-over-player-aside", []);
     ("venomoth-at-edge-and-sparkle", [ (Standout.Violet, (90., 460.)) ]);
+    (* Yellow half hidden by the player's arm, legs or pack, or low on the
+       screen where text could be; and what is as yellow or as low without
+       being one. *)
+    ("girafarig-far-on-gravel", [ (Standout.Vivid, (780., 667.)) ]);
+    ("girafarig-behind-sleeve", [ (Standout.Vivid, (1016., 718.)) ]);
+    ("girafarig-cut-by-arm", [ (Standout.Vivid, (1018., 750.)) ]);
+    ("girafarig-at-players-arm", [ (Standout.Vivid, (1045., 777.)) ]);
+    ("girafarig-behind-hand", [ (Standout.Vivid, (1019., 820.)) ]);
+    ("raichu-before-rock", [ (Standout.Vivid, (122., 692.)) ]);
+    ("none-hair-from-the-front", []);
+    ("none-station-floor-paint", []);
   ]
 
 (* Known misses: the wild Pokémon in view that are not read, counted by eye. *)
@@ -176,11 +187,11 @@ let frame_case (path, probes) =
 
 let right (path, probes) = same_places (expected_in path) (places_in probes)
 
-(* Of 567. *)
-let min_shifted_right = 321
+(* Of 639. *)
+let min_shifted_right = 362
 
-(* Of the 207 shifted frames of the pictures without a Pokémon. *)
-let max_shifted_false = 58
+(* Of the 225 shifted frames of the pictures without a Pokémon. *)
+let max_shifted_false = 67
 
 let shifted_floor _ =
   let n = List.length (List.filter right shifted) in

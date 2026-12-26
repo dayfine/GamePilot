@@ -35,12 +35,17 @@ standout-pokemon/espeon-beside-arven.jpg
 standout-pokemon/espeon-far.jpg
 standout-pokemon/flamigo-shade-far.jpg
 standout-pokemon/flamigo-shade.jpg
+standout-pokemon/girafarig-at-players-arm.jpg
+standout-pokemon/girafarig-behind-hand.jpg
 standout-pokemon/girafarig-behind-player.jpg
+standout-pokemon/girafarig-behind-sleeve.jpg
 standout-pokemon/girafarig-beside-player.jpg
 standout-pokemon/girafarig-by-arven.jpg
 standout-pokemon/girafarig-by-waterfall.jpg
 standout-pokemon/girafarig-charging.jpg
+standout-pokemon/girafarig-cut-by-arm.jpg
 standout-pokemon/girafarig-downhill.jpg
+standout-pokemon/girafarig-far-on-gravel.jpg
 standout-pokemon/girafarig-low-in-sun.jpg
 standout-pokemon/girafarig-on-gravel.jpg
 standout-pokemon/girafarig-over-player-aside.jpg
@@ -54,6 +59,7 @@ standout-pokemon/golduck-cut-off-and-arven-vest.jpg
 standout-pokemon/masquerain-and-own-lycanroc.jpg
 standout-pokemon/none-companions-from-above.jpg
 standout-pokemon/none-companions-running.jpg
+standout-pokemon/none-hair-from-the-front.jpg
 standout-pokemon/none-light-beam.jpg
 standout-pokemon/none-nemona-far-sun.jpg
 standout-pokemon/none-nemona-near-shoes.jpg
@@ -69,6 +75,7 @@ standout-pokemon/none-station-door-corner.jpg
 standout-pokemon/none-station-door-from-lawn.jpg
 standout-pokemon/none-station-door-near.jpg
 standout-pokemon/none-station-door-panel.jpg
+standout-pokemon/none-station-floor-paint.jpg
 standout-pokemon/none-station-hall.jpg
 standout-pokemon/none-station-wall-ahead.jpg
 standout-pokemon/none-station-wall-from-lawn.jpg
@@ -76,6 +83,7 @@ standout-pokemon/none-tree-and-arven.jpg
 standout-pokemon/none-tree-close.jpg
 standout-pokemon/none-white-flowers.jpg
 standout-pokemon/raichu-and-girafarig-sun.jpg
+standout-pokemon/raichu-before-rock.jpg
 standout-pokemon/raichu-downhill.jpg
 standout-pokemon/raichu-far-shade.jpg
 standout-pokemon/raichu-tail-far.jpg
