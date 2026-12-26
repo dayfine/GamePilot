@@ -2506,8 +2506,8 @@ unown.to_harbor: [run] route to SevenIsland_Harbor (8, 5) south
 unown.sail_home: [ferry] game_action {"to":"VermilionCity"} => VermilionCity (23, 32)
 unown.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 unown.sweet_scent_fifth: branch when party_has_species:unown { then: [swap: [party_swap] game_action {"knows":["sweet-scent"],"target_slot":5}]; else: [] }
-store_first: [pc_deposit] game_action {"members":[{"species":"unown","target_slot":4}],"to":{"box":2,"pos":2}}
-second_catch: branch when party_has_species:unown { then: [store_second: [pc_deposit] game_action {"members":[{"species":"unown","target_slot":5}],"to":{"box":2,"pos":3}}]; else: [] }
+store_first: [pc_deposit] game_action {"members":[{"species":"unown","target_slot":4}],"to":{"box":7,"pos":6}}
+second_catch: branch when party_has_species:unown { then: [store_second: [pc_deposit] game_action {"members":[{"species":"unown","target_slot":5}],"to":{"box":7,"pos":7}}]; else: [] }
 heal.walk: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
 heal: heal
 outside: [run] route to VermilionCity (15, 7) south

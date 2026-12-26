@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "125-unown-c-d-home",
-    "title": "From Liptoo Chamber to Vermilion's Pokemon Center: an Unown C and an Unown D, caught in that order, stored by letter in Box 2",
+    "title": "From Liptoo Chamber to Vermilion's Pokemon Center: an Unown C and an Unown D, caught in that order, stored by letter in Box 7",
     "start": {
       "map": "SevenIsland_TanobyRuins_LiptooChamber",
       "tiles": [
@@ -45,8 +45,8 @@
             }
           ],
           "to": {
-            "box": 2,
-            "pos": 2
+            "box": 7,
+            "pos": 6
           }
         },
         "why": "The first catch, to C's position."
@@ -68,8 +68,8 @@
                 }
               ],
               "to": {
-                "box": 2,
-                "pos": 3
+                "box": 7,
+                "pos": 7
               }
             },
             "why": "The second catch, one slot up since the first left, to D's position."
