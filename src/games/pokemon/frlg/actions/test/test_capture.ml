@@ -267,8 +267,39 @@ let player_down () =
          else None)
        looks)
 
+(* The looks that ask for the caught Pokemon's nickname. *)
+let nickname_questions () =
+  String.concat "; "
+    (List.filter_map
+       (fun (image, m) ->
+         if Battle_catch_end.nickname_question m then
+           Some (List.nth (String.split_on_char ',' image) 1 |> String.trim)
+         else None)
+       looks)
+
 let throw_looks =
   [
+    (* The Growlithe's, a species already in the Pokedex, with both HP boxes up;
+       not "Use next POKEMON?", which shows the foe's alone. *)
+    case "the nickname question, for a new and a registered species"
+      nickname_questions
+      "the nickname question (frame 442473); the nickname question (frame \
+       000281); the nickname question";
+    case "both HP boxes up at the nickname question: caught"
+      (fun () ->
+        List.filter_map
+          (fun (image, m) ->
+            if String.starts_with ~prefix:"249-trade-five" image then
+              Some
+                (match Capture_steps.poll_throw m with
+                | Some Caught -> "caught"
+                | Some Broke_free -> "free"
+                | Some _ -> "other"
+                | None -> "-")
+            else None)
+          looks
+        |> String.concat " ")
+      "- - caught caught free";
     (* Not the catch's looks, nor a frame the player's bobbing box left. *)
     case "08-victory-road-rest testing-1: the player's Pokemon down" player_down
       "MR. MIME fainted (frame 445899); Use next POKEMON (frame 446100)";

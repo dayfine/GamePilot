@@ -167,15 +167,8 @@ let player_fainted () =
   | Holds _ -> false
   | Timeout -> true
 
-(* The nickname prompt ("Give a nickname to the captured ...?"): either the
-   dialog yes/no arrow or the battle yes/no box with the foe's HP box gone (not
-   "Use next POKéMON?", where the foe's box still shows). *)
-let nickname_prompt m =
-  Option.is_some (Dialog.yes_no_arrow m)
-  || (Battle_yes_no.yes_no_box m && not (Battle_screen.foe_box m))
-
 let poll_throw m : Capture.throw_end option =
-  if nickname_prompt m then Some Caught
+  if Battle_catch_end.nickname_question m then Some Caught
   else if Battle_screen.battle_menu m then Some Broke_free
   else if player_down m && player_fainted () then Some Player_fainted
   else None

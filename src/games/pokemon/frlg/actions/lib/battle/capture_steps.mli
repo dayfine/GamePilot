@@ -28,6 +28,11 @@ val player_down : Effects.measurements -> bool
 val player_down_ms : int
 (** 1 s. *)
 
+val poll_throw : Effects.measurements -> Capture.throw_end option
+(** How the throw ended by this frame, if it did: the nickname question
+    ({!Battle_catch_end.nickname_question}) is a catch, the action menu a
+    break-free, {!player_down} held for {!player_down_ms} a faint. *)
+
 val opening_line : Frlg_text.Species_names.t -> string -> string
 (** ["Wild SPEAROW appeared!"] for ["spearow"], ["Wild NIDORAN♂ appeared!"] for
     ["nidoran-m"]: the name as the game shows it. *)
