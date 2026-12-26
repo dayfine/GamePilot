@@ -112,8 +112,8 @@ val on_wild : world -> Connected_maps.place -> bool
 val held_at : world -> Connected_maps.place -> Direction.t -> bool
 (** Whether holding the direction keeps the player on the place: a wall, but not
     a sign read going north or south, a ledge, a trainer, someone who may walk
-    off or be gone (a [hide_flag]), a Strength boulder (it moves), an edge onto
-    another map, or a warp to a map not loaded. *)
+    off or be gone ({!Come_and_go_people}), a Strength boulder (it moves), an
+    edge onto another map, or a warp to a map not loaded. *)
 
 val sign_ahead : world -> Connected_maps.place -> Direction.t -> bool
 (** Whether pressing the direction from the place reads a sign: one on the next

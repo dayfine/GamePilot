@@ -239,7 +239,7 @@ let sign_read map ahead d =
 
 let stands_still (o : Map_features.map_object) =
   Option.is_none o.wander && Option.is_none o.trainer
-  && Option.is_none o.hide_flag
+  && (not (Come_and_go_people.listed o))
   && not (Moved_boulders.is_boulder o)
 
 let edge_leads_on (map : Map_data.t) d =
