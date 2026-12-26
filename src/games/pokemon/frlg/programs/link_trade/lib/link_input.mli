@@ -13,6 +13,8 @@ type config = {
   sit_tries : int;  (** How often a missed chair is tried again. *)
   screen_timeout_ms : int;  (** For one menu or prompt to show. *)
   trade_timeout_ms : int;  (** For a trade and its evolutions. *)
+  door_timeout_ms : int;  (** From the last tap to the leave question. *)
+  door_tries : int;  (** How often a missed door is tried again. *)
   leave_timeout_ms : int;  (** From the chair back to the 2F. *)
   poll_ms : int;  (** How long one wait for a new frame lasts. *)
   max_cursor_steps : int;  (** D-pad presses to bring the grid's cursor in. *)
