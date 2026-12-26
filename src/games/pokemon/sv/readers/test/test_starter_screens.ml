@@ -58,9 +58,6 @@ let overworld_expected =
     ("none-question-mark-far", blank);
     ("none-question-mark-herd", blank);
     ("none-question-mark-left", blank);
-    (* Known false positive: sunlit grass at both edges reads as the tutorial
-       card's cream (previously listed under alert-mark in cross-reader
-       negatives). *)
     ("none-question-mark-low", blank);
     ("none-run-azumarill", blank);
     ("none-run-battle-flash", blank);

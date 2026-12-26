@@ -1,5 +1,6 @@
 (** Where the grass ahead ends: on open ground its far edge is the horizon, and
-    a camera tilted until it lies mid-picture sees furthest. GamePilot's own. *)
+    a camera tilted until it lies mid-picture sees furthest. Ask only on open
+    ground: a room's floor or a menu can read as grass. GamePilot's own. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** One narrow strip in each of 44 columns left of the player and between the
