@@ -523,7 +523,6 @@
         "town": "town",
         "counter": "place",
         "species": "string",
-        "prize_row": "string",
         "end": "place"
       },
       "events": [
@@ -532,8 +531,7 @@
           "kind": "game_action",
           "action": "gift_rng",
           "args": {
-            "species": "{species}",
-            "prize_row": "{prize_row}"
+            "species": "{species}"
           },
           "why": "Timed Gift RNG prize claim for shiny {species}."
         },
@@ -1031,7 +1029,7 @@
       ]
     },
     "kindle_road_to_mt_ember": {
-      "notes": "From One Island (the call's why says from where) up Kindle Road to the north landing (11, 19) below Mt. Ember's stairs: Surf over the south channel, the land trail north between the joggers Hugh and Shea (column 13), Surf over the north channel. Needs Surf and a Super Repel. Called with no id, so its events keep these ids.",
+      "notes": "From One Island (the call's why says from where) up Kindle Road to the north landing (11, 19) below Mt. Ember's stairs: Surf over the south channel, the land trail north between the joggers Hugh and Shea (column 14, up to a rock), Surf over the north channel. Needs Surf and a Super Repel. Called with no id, so its events keep these ids.",
       "params": {},
       "events": [
         {
@@ -1066,15 +1064,15 @@
           "id": "to_kindle_joggers_gap",
           "kind": "route",
           "action": "run",
-          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[13, 66]], "facing": "north"}, "fight_trainers": true},
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[14, 66]], "facing": "north"}, "fight_trainers": true},
           "why": "North up the trail past the Ember Spa, below the gap between Black Belts Hugh (11, 64) and Shea (16, 64), who walk row 64."
         },
         {
           "id": "through_joggers_gap",
           "kind": "route",
           "action": "run",
-          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[13, 61]], "facing": "north"}, "fight_trainers": true},
-          "why": "Straight up column 13, where each jogger only reaches the end of his walk."
+          "args": {"target": {"map": "OneIsland_KindleRoad", "tiles": [[14, 59]], "facing": "north"}, "fight_trainers": true},
+          "why": "Up column 14 to the rock at (14, 58): only Shea reaches it, at the end of his walk, and the hold to the rock outlasts him. Not safe southbound, where the hold is shorter."
         },
         {
           "id": "to_kindle_north_shore",

@@ -1,0 +1,30 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "26-pinsir",
+    "title": "Facing the Celadon prize clerk (26-0-pinsir-to-counter's save): shiny Pinsir prize at Celadon Game Corner (LeafGreen only), deposited",
+    "start": {
+      "map": "CeladonCity_GameCorner_PrizeRoom",
+      "tiles": [
+        [4, 4]
+      ],
+      "facing": "north"
+    },
+    "events": [
+      {
+        "id": "pinsir",
+        "fragment": "gift_rng_prize",
+        "args": {
+          "town": "celadon",
+          "counter": "celadon_prize_room_mon_clerk",
+          "end": "celadon_prize_room_outside",
+          "species": "pinsir"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

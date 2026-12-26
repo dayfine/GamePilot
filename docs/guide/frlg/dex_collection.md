@@ -88,7 +88,15 @@ Runs on: mGBA, the Switch (in its GBA app).
   (`evolve=magcargo:38`).
 - `95-marill` (LeafGreen only) mirrors `80-wooper` in Six Island's Ruin Valley east
   grass; `96-remoraid` (LeafGreen only) mirrors `85-qwilfish` with the Super Rod on
-  the Water Path's south shore. Both load LeafGreen's encounter table.
+  the Water Path's south shore.
+- LeafGreen's own Kanto species have checkpoints too: Sandshrew on Route 11, Vulpix on Route 7,
+  Bellsprout on Route 15, Slowpoke surfing in Viridian City's pond, Staryu with the Super Rod in
+  Vermilion City's harbor, and Pinsir from the Celadon prize clerk for 2,500 coins. Run them with
+  `--options game=leafgreen`, which picks the save's encounters, prizes and version exclusives; a
+  FireRed run skips them, as a LeafGreen run skips Ekans or Growlithe.
+- Magmar (LeafGreen only) sails to One Island, takes Kindle Road (Surf, a Super Repel) and pushes two
+  boulders at the foot of Mt. Ember to the grass on its west slope. Bring a member with Strength and
+  the Rainbow Pass. The slope is outdoors, so it flies home: no Escape Rope.
 - `108-diglett` and `109-dugtrio` fly to Vermilion and walk east onto Route 11,
   into Diglett's Cave and down its south ladder to B1F's floor. Dugtrio (5%, Lv 29-31) is
   caught wild, not raised from a second Diglett with Rare Candies. A missed try saves the
@@ -113,7 +121,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   chambers have no checkpoint yet.
 
 <!-- generated:needs -->
-- 1 free party slot (joining: voltorb in 02-voltorb, drowzee in 03-drowzee, ekans in 04-ekans, growlithe in 05-growlithe, oddish in 06-oddish, psyduck in 07-psyduck, shellder in 09-shellder, scyther in 10-scyther, unown in 100-unown, mantine in 101-mantine, tangela in 102-tangela, seel in 103-seel, dewgong in 104-dewgong, ponyta in 105-ponyta, koffing in 106-koffing, grimer in 107-grimer, diglett in 108-diglett, dugtrio in 109-dugtrio, paras in 11-paras, chansey in 110-chansey, chansey in 111-chansey, kangaskhan in 112-kangaskhan, tauros in 113-tauros, rhyhorn in 114-rhyhorn, rhyhorn in 115-rhyhorn, exeggcute in 116-exeggcute, exeggcute in 117-exeggcute, unown in 124-unown-liptoo, meowth in 13-meowth, voltorb in 14-voltorb, drowzee in 15-drowzee, magnemite in 16-magnemite, pikachu in 17-pikachu, magneton in 18-magneton, tentacool in 19-tentacool, dratini in 22-dratini, clefairy in 23-clefairy, jigglypuff in 24-jigglypuff, horsea in 25-horsea, pidgey in 33-pidgey, rattata in 34-rattata, caterpie in 35-caterpie, metapod in 36-metapod, weedle in 37-weedle, kakuna in 38-kakuna, nidoran-m in 39-nidoran-m, nidoran-f in 40-nidoran-f, mankey in 41-mankey, zubat in 42-zubat, geodude in 43-geodude, spearow in 44-spearow, abra in 45-abra, electabuzz in 46-electabuzz, gastly in 47-gastly, haunter in 48-haunter, cubone in 49-cubone, doduo in 50-doduo, venonat in 51-venonat, gloom in 52-gloom, pidgeotto in 53-pidgeotto, ditto in 54-ditto, porygon in 55-porygon, fearow in 56-fearow, raticate in 57-raticate, arbok in 58-arbok, golbat in 59-golbat, machop in 60-machop, machoke in 61-machoke, onix in 62-onix, marowak in 63-marowak, primeape in 64-primeape, magikarp in 65-magikarp, poliwag in 66-poliwag, poliwhirl in 67-poliwhirl, gyarados in 68-gyarados, seadra in 69-seadra, krabby in 71-krabby, natu in 78-natu, yanma in 79-yanma, wooper in 80-wooper, wobbuffet in 81-wobbuffet, spinarak in 82-spinarak, ledyba in 83-ledyba, heracross in 84-heracross, qwilfish in 85-qwilfish, sentret in 86-sentret, phanpy in 87-phanpy, skarmory in 88-skarmory, larvitar in 89-larvitar, hoppip in 90-hoppip, swinub in 91-swinub, delibird in 92-delibird, slugma in 93-slugma, sneasel in 94-sneasel, marill in 95-marill, remoraid in 96-remoraid, dunsparce in 97-dunsparce, murkrow in 98-murkrow, misdreavus in 99-misdreavus)
+- 1 free party slot (joining: voltorb in 02-voltorb, drowzee in 03-drowzee, ekans in 04-ekans, growlithe in 05-growlithe, oddish in 06-oddish, psyduck in 07-psyduck, shellder in 09-shellder, scyther in 10-scyther, unown in 100-unown, mantine in 101-mantine, tangela in 102-tangela, seel in 103-seel, dewgong in 104-dewgong, ponyta in 105-ponyta, koffing in 106-koffing, grimer in 107-grimer, diglett in 108-diglett, dugtrio in 109-dugtrio, paras in 11-paras, chansey in 110-chansey, chansey in 111-chansey, kangaskhan in 112-kangaskhan, tauros in 113-tauros, rhyhorn in 114-rhyhorn, rhyhorn in 115-rhyhorn, exeggcute in 116-exeggcute, exeggcute in 117-exeggcute, unown in 124-unown-liptoo, meowth in 13-meowth, voltorb in 14-voltorb, drowzee in 15-drowzee, magnemite in 16-magnemite, pikachu in 17-pikachu, magneton in 18-magneton, tentacool in 19-tentacool, dratini in 22-dratini, clefairy in 23-clefairy, jigglypuff in 24-jigglypuff, horsea in 25-horsea, pinsir in 26-pinsir, pidgey in 33-pidgey, rattata in 34-rattata, caterpie in 35-caterpie, metapod in 36-metapod, weedle in 37-weedle, kakuna in 38-kakuna, nidoran-m in 39-nidoran-m, nidoran-f in 40-nidoran-f, mankey in 41-mankey, zubat in 42-zubat, geodude in 43-geodude, spearow in 44-spearow, abra in 45-abra, electabuzz in 46-electabuzz, gastly in 47-gastly, haunter in 48-haunter, cubone in 49-cubone, doduo in 50-doduo, venonat in 51-venonat, gloom in 52-gloom, pidgeotto in 53-pidgeotto, ditto in 54-ditto, porygon in 55-porygon, fearow in 56-fearow, raticate in 57-raticate, arbok in 58-arbok, golbat in 59-golbat, machop in 60-machop, machoke in 61-machoke, onix in 62-onix, marowak in 63-marowak, primeape in 64-primeape, magikarp in 65-magikarp, poliwag in 66-poliwag, poliwhirl in 67-poliwhirl, gyarados in 68-gyarados, seadra in 69-seadra, krabby in 71-krabby, sandshrew in 72-sandshrew, vulpix in 73-vulpix, bellsprout in 74-bellsprout, slowpoke in 75-slowpoke, staryu in 76-staryu, magmar in 77-magmar, natu in 78-natu, yanma in 79-yanma, wooper in 80-wooper, wobbuffet in 81-wobbuffet, spinarak in 82-spinarak, ledyba in 83-ledyba, heracross in 84-heracross, qwilfish in 85-qwilfish, sentret in 86-sentret, phanpy in 87-phanpy, skarmory in 88-skarmory, larvitar in 89-larvitar, hoppip in 90-hoppip, swinub in 91-swinub, delibird in 92-delibird, slugma in 93-slugma, sneasel in 94-sneasel, marill in 95-marill, remoraid in 96-remoraid, dunsparce in 97-dunsparce, murkrow in 98-murkrow, misdreavus in 99-misdreavus)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - togepi in the party (pc_deposit)
@@ -130,7 +138,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - money at least ¥24000 (all the purchases)
 - safari-ball at least x240 (wild_rng)
 - rare-candy at least x1 (mart_sell)
-- luxury-ball at least x2694 (wild_rng)
+- luxury-ball at least x2842 (wild_rng)
 - escape-rope at least x13 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
@@ -252,6 +260,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 23-clefairy | Facing the Celadon prize clerk (23-0-clefairy-to-counter's save): shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
 | 24-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 | 25-horsea | From anywhere outdoors: shiny Horsea with Super Rod on Vermilion City shore, timed for the Switch, deposited and healed |
+| 26-0-pinsir-to-counter | From anywhere outdoors: to the Celadon prize clerk for Pinsir (LeafGreen only), saved there by the runner, where 26-pinsir starts |
+| 26-pinsir | Facing the Celadon prize clerk (26-0-pinsir-to-counter's save): shiny Pinsir prize at Celadon Game Corner (LeafGreen only), deposited |
 | 33-pidgey | From anywhere outdoors: Pidgey on Route 1 (50% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 34-rattata | From anywhere outdoors: Rattata on Route 1 (50% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 35-caterpie | From anywhere outdoors: Caterpie in Viridian Forest (40% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
@@ -293,6 +303,12 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 69-seadra | From anywhere outdoors: Seadra in Pallet Town (4% Super Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
 | 70-good-rod | From anywhere outdoors: the Good Rod from Fuchsia City's Fishing Guru, registered on SELECT, outside his house |
 | 71-krabby | From anywhere outdoors: Krabby in Pallet Town (20% Good Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed |
+| 72-sandshrew | From anywhere outdoors: shiny Sandshrew in Route 11 grass (LeafGreen only), deposited and healed |
+| 73-vulpix | From anywhere outdoors: shiny Vulpix in Route 7 grass (LeafGreen only), deposited and healed |
+| 74-bellsprout | From anywhere outdoors: shiny Bellsprout in Route 15 grass (LeafGreen only), deposited and healed |
+| 75-slowpoke | From anywhere outdoors: shiny Slowpoke surfing in Viridian City pond (LeafGreen only), deposited and healed |
+| 76-staryu | From anywhere outdoors: shiny Staryu with Super Rod on Vermilion City shore (LeafGreen only), deposited and healed |
+| 77-magmar | From anywhere outdoors in Kanto: shiny Magmar in the grass on Mt. Ember's west slope over the Seagallop (LeafGreen only), deposited and healed at Vermilion |
 | 78-natu | From anywhere outdoors in Kanto: Natu in Six Island's Ruin Valley (25% grass, Lv 15-20) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 79-yanma | From anywhere outdoors in Kanto: Yanma in Six Island's Ruin Valley (10% grass, Lv 18) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 80-wooper | From anywhere outdoors in Kanto: Wooper in Six Island's Ruin Valley (10% grass, Lv 15, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
@@ -316,7 +332,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 15a1e9e13db2 -->
+<!-- plans: 452ce394ca39 -->
 <!-- /generated -->
 
 
@@ -380,6 +396,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 23-clefairy | at the start, CeladonCity_GameCorner_PrizeRoom |
 | 24-jigglypuff | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 25-horsea | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 26-0-pinsir-to-counter | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 26-pinsir | at the start, CeladonCity_GameCorner_PrizeRoom |
 | 33-pidgey | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 34-rattata | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 35-caterpie | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
@@ -421,6 +439,12 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 69-seadra | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 70-good-rod | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 71-krabby | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); good-rod at least x1 (promised before); luxury-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 72-sandshrew | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 73-vulpix | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 74-bellsprout | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 75-slowpoke | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 76-staryu | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 77-magmar | a member knows fly (fly); a member knows surf (surf); a member knows strength (push_boulder); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); the rainbow badge (push_boulder); luxury-ball at least x76 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 78-natu | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 79-yanma | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x45 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 80-wooper | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |

@@ -71,9 +71,9 @@ val decode :
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
 (** Decodes a ["gift_rng"] action. With ["species_option"] (a run option's key),
-    the species is that option's value or ["species"], and its dialog and prize
-    row come from {!Gift_targets}; without it, from ["dialog"] (default
-    ["prize_counter"]) and ["prize_row"]. *)
+    {!Gift_targets} gives the dialog and prize row; without it, ["dialog"]
+    (default ["prize_counter"]) and ["prize_row"] (default the species's row in
+    the run's game, {!Game_corner.prize_row}). *)
 
 val decode_non_shiny :
   ?options:Run_options.t ->

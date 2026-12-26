@@ -87,6 +87,29 @@ let test_decode () =
         "bad_args: gift_rng: prize_row is \"abc\", not a prize row (0-4)"
         (Pokemon_engine.Failure.cause_to_string c)
 
+(* With no [prize_row], the species's row in the run's game. *)
+let test_row_of_species () =
+  let row game species =
+    let options =
+      Result.get_ok
+        (Run_options.check [ Census_ledger.game_declared ] [ ("game", game) ])
+    in
+    match
+      Gift_rng.decode_non_shiny ~options
+        (obj (Printf.sprintf {|{"species": %S}|} species))
+    with
+    | Ok (_, _, row) -> string_of_int row
+    | Error c -> Pokemon_engine.Failure.cause_to_string c
+  in
+  let check name game species expected =
+    check_eq ~show:Fun.id name expected (row game species)
+  in
+  check "Dratini's row on FireRed" "firered" "dratini" "2";
+  check "Dratini's row on LeafGreen" "leafgreen" "dratini" "3";
+  check "Pinsir's row on LeafGreen" "leafgreen" "pinsir" "2";
+  check "Pinsir on FireRed" "firered" "pinsir"
+    "bad_args: gift_rng: pinsir is no Game Corner prize in firered"
+
 let test_target_and_presses () =
   let fallback : Wild_rng_plan.trainer_ids =
     { tid = Some 12345; sid = Some 54321 }
@@ -517,6 +540,7 @@ let test_attempt_logging () =
 
 let () =
   test_decode ();
+  test_row_of_species ();
   test_frame_model_auto_selection ();
   test_target_and_presses ();
   test_run ();

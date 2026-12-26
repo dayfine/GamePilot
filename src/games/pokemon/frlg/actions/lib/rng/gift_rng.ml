@@ -41,33 +41,42 @@ let parse_prize_row_string ~where s =
       J.error "%sprize_row is %S, not a prize row (0-%d)" where s
         (Game_corner.prize_slots - 1)
 
-let raw_prize_row ~where args =
-  match J.find "prize_row" args with
-  | Some (`Int n) -> Ok n
-  | Some (`String s) -> parse_prize_row_string ~where s
-  | Some _ -> J.error "%sprize_row is not an integer or string" where
-  | None -> J.error "%smissing prize_row" where
-
-let prize_row ~where args =
-  let* raw = raw_prize_row ~where args in
+let checked_prize_row ~where raw =
   if raw < 0 || raw >= Game_corner.prize_slots then
     J.error "%sprize_row is %d, not 0..%d" where raw
       (Game_corner.prize_slots - 1)
   else Ok raw
 
-(* The Game Corner's: [prize_row] read before [species], as before dialogs. *)
-let prize_counter ~where args species =
-  let* row = prize_row ~where args in
-  let+ species = species in
+(* The plan's own [prize_row], if it writes one. *)
+let written_prize_row ~where args =
+  let checked raw = Result.map Option.some (checked_prize_row ~where raw) in
+  match J.find "prize_row" args with
+  | None -> Ok None
+  | Some (`Int n) -> checked n
+  | Some (`String s) -> Result.bind (parse_prize_row_string ~where s) checked
+  | Some _ -> J.error "%sprize_row is not an integer or string" where
+
+(* The Game Corner's: a written [prize_row] read before [species], as before
+   dialogs; else the species's row in the run's game. *)
+let prize_counter ~options ~where args species =
+  let* written = written_prize_row ~where args in
+  let* species = species in
+  let+ row =
+    match written with
+    | Some row -> Ok row
+    | None ->
+        Result.map_error (( ^ ) where) (Game_corner.prize_row ~options species)
+  in
   (species, Gift_dialog.Prize_counter, row)
 
 (* The plan's [dialog] (default the Game Corner's prize counter, the one that
    reads [prize_row]) and [species]. *)
-let plan_dialog ~where args =
+let plan_dialog ~options ~where args =
   let* name = J.string_opt ~where "dialog" args in
   let species = J.string ~where "species" args in
   match Option.map (fun n -> (n, Gift_dialog.of_string n)) name with
-  | None | Some (_, Some Prize_counter) -> prize_counter ~where args species
+  | None | Some (_, Some Prize_counter) ->
+      prize_counter ~options ~where args species
   | Some (_, Some dialog) ->
       let+ species = species in
       (species, dialog, 0)
@@ -77,13 +86,13 @@ let plan_dialog ~where args =
    ({!Gift_targets.arg}), else the plan's, read as before dialogs. *)
 let species_and_dialog ~options ~where args =
   let* key = J.string_opt ~where "species_option" args in
-  if Option.is_none key then plan_dialog ~where args
+  if Option.is_none key then plan_dialog ~options ~where args
   else
     let* species, gift = Gift_targets.arg ~options ~where args in
     match gift with
     | Some gift ->
         Ok (species, Gift_targets.dialog gift, Gift_targets.prize_row gift)
-    | None -> plan_dialog ~where args
+    | None -> plan_dialog ~options ~where args
 
 (* The record's fields are read last field first, the order in which the
    decoder that raised read them, so args with two bad fields report the same

@@ -287,7 +287,7 @@ let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
         else Ok []
       in
       let counts = L.shiny_counts lines held in
-      let* exclusives = Dex_needs.exclusives game in
+      let* exclusives = Dex_needs.exclusives_of_both game in
       let* kept, skipped =
         Dex_targets.filter_checkpoints ~plan_dir ~wanted ~exclusives ~mode
           ~counts ids

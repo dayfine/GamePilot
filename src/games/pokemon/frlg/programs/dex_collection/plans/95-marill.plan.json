@@ -29,7 +29,7 @@
         "id": "catch",
         "kind": "game_action",
         "action": "wild_rng",
-        "args": {"method": "grass", "version": "leafgreen", "species": "marill", "location": "ruin_valley"},
+        "args": {"method": "grass", "species": "marill", "location": "ruin_valley"},
         "why": "Timed Wild RNG encounter and shiny catch for marill (LeafGreen encounter table)."
       },
       {

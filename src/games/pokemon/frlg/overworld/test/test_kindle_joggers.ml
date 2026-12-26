@@ -4,7 +4,14 @@
    ahead, and the player stopped on (13, 64) while the walk reckoned (13, 61).
    The screen can't tell a blocked step from a walked one, so the scripted
    screen walks every step; the trainer battle that came during the next
-   walk's first leg is what places the player. One fact a case. *)
+   walk's first leg is what places the player.
+
+   Row 64 is open from x=11 to 16. Hugh walks 11 to 13 and Shea 14 to 16, so no
+   column is clear of both. Plans go north up column 14, which only Shea
+   reaches: he is on it 32 frames of his 64, a bump holds the player as long
+   (pokefirered's WalkInPlaceSlow), and the hold from (14, 65) to the rock is
+   longer, so it always outlasts him. The overworld sim's people stand still,
+   so [with_shea] stops its holds where he is. One fact a case. *)
 
 open OUnit2
 open Matchers
@@ -87,6 +94,95 @@ let at_shore =
 let logged line lines =
   assert_that (String.concat "\n" lines) (contains_substring line)
 
+(* How the one leg from (x, y) up or down its column ends. *)
+let leg_end (x, y) to_y facing =
+  match
+    Route_target.plan w ~from:(place w kindle x y) ~facing:(Some facing)
+      (goal (x, to_y) (Some facing))
+  with
+  | Ok [ { kind = Walk { tiles; to_wall }; _ } ] ->
+      Printf.sprintf "%d tiles%s" tiles (if to_wall then " to a wall" else "")
+  | Ok legs -> Printf.sprintf "%d legs" (List.length legs)
+  | Error e -> e
+
+let leg_case name start to_y facing expected =
+  name >:: fun _ ->
+  assert_that (leg_end start to_y facing) (equal_to ~printer:Fun.id expected)
+
+module Sim = Overworld_sim
+
+let row = 64
+let frame_ms = 1000. /. 60.
+let jog_frames = 64
+let bump_ms = 533
+
+(* Whether Shea, [phase] frames into his jog at time 0, is on (14, 64): on his
+   way there from (15, 64), and until he is back on it. *)
+let shea_on_14 ~phase ms =
+  let frame =
+    (phase + int_of_float (float_of_int ms /. frame_ms)) mod jog_frames
+  in
+  frame >= jog_frames / 4 && frame < 3 * jog_frames / 4
+
+(* When a hold that comes to Shea's tile at [at] steps onto it: the game tries
+   again after each bump. *)
+let rec clear_at ~phase at =
+  if shea_on_14 ~phase at then clear_at ~phase (at + bump_ms) else at
+
+(* The sim's holds north up column 14, stopped below row 64 while Shea is on
+   it. *)
+let with_shea ~phase (sim : Sim.t) =
+  let react = sim.screen.S.react in
+  sim.screen.S.react <-
+    (fun screen (p : S.press) ->
+      let below = sim.place.tile.y - row - 1 in
+      if sim.place.tile.x <> 14 || below < 0 || not (List.mem Wire.Up p.buttons)
+      then react screen p
+      else
+        let mechanics = Grid_maps.Move_mechanics.frlg in
+        let gait =
+          if List.mem Wire.B p.buttons then mechanics.run else mechanics.walk
+        in
+        let reach =
+          below * Grid_maps.Move_mechanics.along gait.tile Direction.North
+        in
+        if p.hold_ms <= reach then react screen p
+        else (
+          if reach > 0 then react screen { p with hold_ms = reach };
+          let at_ms = clear_at ~phase (p.at_ms + reach) in
+          let hold_ms = p.at_ms + p.hold_ms - at_ms in
+          if hold_ms > 0 then react screen { p with at_ms; hold_ms }))
+
+(* The plans' two walks, to the rock and on to the north shore, with Shea
+   [phase] frames into his jog: where the player stands after them. *)
+let past_shea phase =
+  let sim =
+    Sim.create ~shows_map:true w (place w kindle 14 66) Direction.North
+  in
+  with_shea ~phase sim;
+  let t = { (walker sim.screen (ref []) (ref 0)) with flee = Sim.flee sim } in
+  let start : Route_walk.at =
+    { place = sim.place; facing = Some Direction.North }
+  in
+  Result.bind
+    (walk_to t sim.screen start (goal (14, 59) (Some Direction.North)))
+    (fun rock ->
+      walk_to t sim.screen rock (goal (11, 52) (Some Direction.North)))
+  |> Result.map (fun (_ : Route_walk.at) -> place_text w sim.place)
+
+let every_phase_case =
+  "north up column 14: past Shea at every frame of his jog" >:: fun _ ->
+  let shore = Ok (place_text w (place w kindle 11 52)) in
+  let missed =
+    List.filter
+      (fun phase -> past_shea phase <> shore)
+      (List.init jog_frames Fun.id)
+  in
+  assert_that missed
+    (equal_to
+       ~printer:(fun l -> String.concat " " (List.map string_of_int l))
+       [])
+
 let case name ~from check =
   name >:: fun _ -> check (to_the_gap_then_north ~from)
 
@@ -94,6 +190,11 @@ let () =
   run_test_tt_main
     ("kindle_joggers"
     >::: [
+           leg_case "north up column 14" (14, 66) 59 Direction.North
+             "7 tiles to a wall";
+           leg_case "north up column 13: an open end" (13, 66) 61
+             Direction.North "5 tiles";
+           every_phase_case;
            case "a battle on the walk on from the gap: on to the shore"
              ~from:(13, 66) (fun r -> assert_that r.ended at_shore);
            case "a battle on the walk on from the gap: one fought" ~from:(13, 66)

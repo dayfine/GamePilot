@@ -22,8 +22,7 @@
           "town": "celadon",
           "counter": "celadon_prize_room_mon_clerk",
           "end": "celadon_prize_room_outside",
-          "species": "dratini",
-          "prize_row": "2"
+          "species": "dratini"
         }
       }
     ]

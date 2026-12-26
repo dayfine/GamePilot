@@ -285,6 +285,19 @@
   gamepilot.frlg_readers
   gamepilot.frlg_checkpoints))
 
+(test
+ (name test_leafgreen_plans)
+ (modules test_leafgreen_plans)
+ (deps
+  (glob_files ../../programs/dex_collection/plans/*.plan.json))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints))
+
 (executable
  (name print_plans)
  (modules print_plans)

@@ -22,8 +22,7 @@
           "town": "celadon",
           "counter": "celadon_prize_room_mon_clerk",
           "end": "celadon_prize_room_outside",
-          "species": "clefairy",
-          "prize_row": "1"
+          "species": "clefairy"
         }
       }
     ]

@@ -451,7 +451,7 @@
       "species": "sandshrew",
       "wanted": 2,
       "why": "Sandslash not caught in Kanto: evolved from a copy; a LeafGreen line",
-      "checkpoint": null,
+      "checkpoint": "72-sandshrew",
       "also": ["sandslash"],
       "evolve": [
         {
@@ -516,7 +516,7 @@
       "species": "vulpix",
       "wanted": 2,
       "why": "Ninetales not caught in Kanto: evolved from a copy; a LeafGreen line",
-      "checkpoint": null,
+      "checkpoint": "73-vulpix",
       "also": ["ninetales"],
       "evolve": [
         {
@@ -679,7 +679,7 @@
       "species": "bellsprout",
       "wanted": 3,
       "why": "Weepinbell and Victreebel not caught in Kanto: evolved from a copy; a LeafGreen line",
-      "checkpoint": null,
+      "checkpoint": "74-bellsprout",
       "also": ["weepinbell", "victreebel"],
       "evolve": [
         {
@@ -739,7 +739,7 @@
       "species": "slowpoke",
       "wanted": 3,
       "why": "Slowbro not caught in Kanto: evolved from a copy; a LeafGreen line; Slowking evolves only by a link trade holding a King's Rock (the Sevault Canyon one, or a second from the Mail Glitch when Politoed used it): a third Slowpoke traded there and back, the partner with the National Dex",
-      "checkpoint": null,
+      "checkpoint": "75-slowpoke",
       "also": ["slowbro", "slowking"],
       "evolve": [
         {
@@ -976,7 +976,7 @@
       "species": "staryu",
       "wanted": 2,
       "why": "Starmie not caught in Kanto: evolved from a copy; a LeafGreen line",
-      "checkpoint": null,
+      "checkpoint": "76-staryu",
       "also": ["starmie"],
       "evolve": [
         {
@@ -1005,7 +1005,7 @@
       "species": "magmar",
       "wanted": 1,
       "why": "a LeafGreen line",
-      "checkpoint": null,
+      "checkpoint": "77-magmar",
       "later": [
         {
           "keep": "magmar",
@@ -1019,7 +1019,7 @@
       "species": "pinsir",
       "wanted": 1,
       "why": "a LeafGreen line",
-      "checkpoint": null,
+      "checkpoint": "26-pinsir",
       "only_in": "leafgreen"
     },
     {

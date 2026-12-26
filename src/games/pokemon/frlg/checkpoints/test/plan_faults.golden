@@ -2453,6 +2453,18 @@ horsea.outside: slow fade-in after every warp: 1 variants, 0 fail
 horsea.outside: warp no-op once: 1 variants, 0 fail
 horsea.outside: warp no-op: 1 variants, 0 fail
 horsea.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/26-0-pinsir-to-counter.plan.json
+pinsir.to_counter: late warp fade: 1 variants, 0 fail
+pinsir.to_counter: slow fade-in after every warp: 1 variants, 0 fail
+pinsir.to_counter: warp no-op once: 1 variants, 0 fail
+pinsir.to_counter: warp no-op: 1 variants, 0 fail
+pinsir.to_counter: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+== dex_collection/plans/26-pinsir.plan.json
+pinsir.outside: late warp fade: 1 variants, 0 fail
+pinsir.outside: slow fade-in after every warp: 1 variants, 0 fail
+pinsir.outside: warp no-op once: 1 variants, 0 fail
+pinsir.outside: warp no-op: 1 variants, 0 fail
+pinsir.outside: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on CeladonCity (41, 21) south, reckoned on CeladonCity (39, 21) south
 == dex_collection/plans/33-pidgey.plan.json
 pidgey.to_spot: wild battle: 2 variants, 0 fail
 pidgey.to_spot: wild battle, flash missed: 2 variants, 0 fail
@@ -2986,6 +2998,114 @@ krabby.outside: slow fade-in after every warp: 1 variants, 0 fail
 krabby.outside: warp no-op once: 1 variants, 0 fail
 krabby.outside: warp no-op: 1 variants, 0 fail
 krabby.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/72-sandshrew.plan.json
+sandshrew.to_spot: wild battle: 1 variants, 0 fail
+sandshrew.to_spot: wild battle, flash missed: 1 variants, 0 fail
+sandshrew.to_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on Route11 (15, 11) east, reckoned on Route11 (15, 13) east
+sandshrew.to_spot: wild battle, flash seen late: 1 variants, 0 fail
+sandshrew.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route11): FAILED: on Route11 (13, 13) east, reckoned on Route11 (15, 13) east
+sandshrew.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+sandshrew.outside: late warp fade: 1 variants, 0 fail
+sandshrew.outside: slow fade-in after every warp: 1 variants, 0 fail
+sandshrew.outside: warp no-op once: 1 variants, 0 fail
+sandshrew.outside: warp no-op: 1 variants, 0 fail
+sandshrew.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/73-vulpix.plan.json
+vulpix.to_spot: wild battle: 1 variants, 0 fail
+vulpix.to_spot: wild battle, flash missed: 1 variants, 0 fail
+vulpix.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route7 (11, 6) east, not the target
+vulpix.to_spot: wild battle, flash seen late: 1 variants, 0 fail
+vulpix.to_spot: map-seam optical-flow drop: 1 variants, 0 fail
+vulpix.to_nurse: dropped turn tap: 2 variants, 0 fail
+vulpix.outside: late warp fade: 1 variants, 0 fail
+vulpix.outside: slow fade-in after every warp: 1 variants, 0 fail
+vulpix.outside: warp no-op once: 1 variants, 0 fail
+vulpix.outside: warp no-op: 1 variants, 0 fail
+vulpix.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/74-bellsprout.plan.json
+bellsprout.to_spot: wild battle: 3 variants, 0 fail
+bellsprout.to_spot: wild battle, flash missed: 3 variants, 2 fail; first: wild step 1 (Route15 (20, 11)): FAILED: on Route15 (20, 10) north, reckoned on Route15 (25, 10) north
+bellsprout.to_spot: late warp fade: 1 variants, 0 fail
+bellsprout.to_spot: slow fade-in after every warp: 1 variants, 0 fail
+bellsprout.to_spot: warp no-op once: 2 variants, 0 fail
+bellsprout.to_spot: warp no-op: 2 variants, 0 fail
+bellsprout.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on Route15 (25, 11) north, reckoned on Route15 (25, 10) north
+bellsprout.to_spot: wild battle, flash seen late: 2 variants, 0 fail
+bellsprout.to_nurse: dropped turn tap: 2 variants, 0 fail
+bellsprout.outside: late warp fade: 1 variants, 0 fail
+bellsprout.outside: slow fade-in after every warp: 1 variants, 0 fail
+bellsprout.outside: warp no-op once: 1 variants, 0 fail
+bellsprout.outside: warp no-op: 1 variants, 0 fail
+bellsprout.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/75-slowpoke.plan.json
+slowpoke.to_shore: dropped turn tap: 1 variants, 0 fail
+slowpoke.to_pc: late warp fade: 1 variants, 0 fail
+slowpoke.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+slowpoke.to_pc: warp no-op once: 1 variants, 0 fail
+slowpoke.to_pc: warp no-op: 1 variants, 0 fail
+slowpoke.to_pc: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
+slowpoke.to_nurse: dropped turn tap: 2 variants, 0 fail
+slowpoke.outside: late warp fade: 1 variants, 0 fail
+slowpoke.outside: slow fade-in after every warp: 1 variants, 0 fail
+slowpoke.outside: warp no-op once: 1 variants, 0 fail
+slowpoke.outside: warp no-op: 1 variants, 0 fail
+slowpoke.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/76-staryu.plan.json
+staryu.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+staryu.outside: late warp fade: 1 variants, 0 fail
+staryu.outside: slow fade-in after every warp: 1 variants, 0 fail
+staryu.outside: warp no-op once: 1 variants, 0 fail
+staryu.outside: warp no-op: 1 variants, 0 fail
+staryu.outside: dropped turn tap: 1 variants, 0 fail
+== dex_collection/plans/77-magmar.plan.json
+magmar.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
+magmar.south_past_woman: dropped turn tap: 1 variants, 0 fail
+magmar.to_vermilion_harbor_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
+magmar.to_kindle_south_shore: late warp fade: 1 variants, 0 fail
+magmar.to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
+magmar.to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
+magmar.to_kindle_south_shore: warp no-op: 1 variants, 0 fail
+magmar.to_kindle_south_shore: dropped turn tap: 3 variants, 0 fail
+magmar.to_kindle_mid_landing: wild battle: 5 variants, 2 fail; first: wild step 4 (OneIsland_KindleRoad (8, 132)): FAILED: on OneIsland_KindleRoad (8, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
+magmar.to_kindle_mid_landing: wild battle, flash missed: 5 variants, 5 fail; first: wild step 1 (OneIsland_KindleRoad (5, 132)): FAILED: on OneIsland_KindleRoad (5, 127) north, reckoned on OneIsland_KindleRoad (9, 123) north
+magmar.to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
+magmar.to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
+magmar.to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
+magmar.to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (8, 105) north, reckoned on OneIsland_KindleRoad (14, 66) north
+magmar.to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (14, 66) north
+magmar.to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 6 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_short: east 3: the screen moved 2 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
+magmar.to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
+magmar.to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
+magmar.to_kindle_north_landing: wild battle, flash missed: 14 variants, 7 fail; first: wild step 22 (OneIsland_KindleRoad (8, 36)): FAILED: on OneIsland_KindleRoad (9, 19) north, reckoned on OneIsland_KindleRoad (11, 19) north
+magmar.to_kindle_north_landing: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 21) north, reckoned on OneIsland_KindleRoad (11, 19) north
+magmar.to_kindle_north_landing: wild battle, flash seen late: 8 variants, 4 fail; first: wild step 25 (OneIsland_KindleRoad (10, 35)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
+magmar.to_kindle_north_landing: wild battle seen after a hold to a wall: 2 variants, 0 fail
+to_boulder_1: late warp fade: 1 variants, 0 fail
+to_boulder_1: slow fade-in after every warp: 1 variants, 0 fail
+to_boulder_1: warp no-op once: 1 variants, 0 fail
+to_boulder_1: warp no-op: 1 variants, 0 fail
+to_boulder_1: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on MtEmber_Exterior (25, 45) west, reckoned on MtEmber_Exterior (23, 45) west
+to_boulder_2: dropped turn tap: 2 variants, 1 fail; first: turn tap 2: FAILED: on MtEmber_Exterior (20, 46) west, reckoned on MtEmber_Exterior (18, 46) west
+magmar.to_spot: wild battle: 1 variants, 0 fail
+magmar.to_spot: wild battle, flash missed: 1 variants, 0 fail
+magmar.to_spot: dropped turn tap: 2 variants, 1 fail; first: turn tap 3: FAILED: on MtEmber_Exterior (10, 45) north, reckoned on MtEmber_Exterior (10, 43) north
+magmar.to_spot: wild battle, flash seen late: 1 variants, 0 fail
+magmar.to_harbor: late warp fade: 1 variants, 0 fail
+magmar.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
+magmar.to_harbor: warp no-op once: 1 variants, 0 fail
+magmar.to_harbor: warp no-op: 1 variants, 0 fail
+magmar.to_harbor: dropped turn tap: 2 variants, 0 fail
+magmar.to_pc: late warp fade: 1 variants, 0 fail
+magmar.to_pc: slow fade-in after every warp: 1 variants, 0 fail
+magmar.to_pc: warp no-op once: 1 variants, 0 fail
+magmar.to_pc: warp no-op: 1 variants, 0 fail
+magmar.to_pc: dropped turn tap: 4 variants, 0 fail
+magmar.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
+magmar.outside: late warp fade: 1 variants, 0 fail
+magmar.outside: slow fade-in after every warp: 1 variants, 0 fail
+magmar.outside: warp no-op once: 1 variants, 0 fail
+magmar.outside: warp no-op: 1 variants, 0 fail
+magmar.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/78-natu.plan.json
 natu.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
 natu.south_past_woman: dropped turn tap: 1 variants, 0 fail
@@ -3479,9 +3599,9 @@ slugma.to_kindle_mid_landing: wild battle, flash missed: 5 variants, 5 fail; fir
 slugma.to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
 slugma.to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
 slugma.to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
-slugma.to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (8, 105) north, reckoned on OneIsland_KindleRoad (13, 66) north
-slugma.to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (13, 66) north
-slugma.to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 6 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (13, 66) north
+slugma.to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (8, 105) north, reckoned on OneIsland_KindleRoad (14, 66) north
+slugma.to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (14, 66) north
+slugma.to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 6 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_short: east 3: the screen moved 2 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 slugma.to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
 slugma.to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
 slugma.to_kindle_north_landing: wild battle, flash missed: 14 variants, 7 fail; first: wild step 22 (OneIsland_KindleRoad (8, 36)): FAILED: on OneIsland_KindleRoad (9, 19) north, reckoned on OneIsland_KindleRoad (11, 19) north
@@ -3497,7 +3617,7 @@ slugma.to_spot: warp no-op: 4 variants, 0 fail
 slugma.to_spot: dropped turn tap: 7 variants, 1 fail; first: turn tap 17: FAILED: on MtEmber_RubyPath_B2F (1, 7) east, reckoned on MtEmber_RubyPath_B2F (3, 7) east
 slugma.to_spot: wild battle, flash seen late: 13 variants, 2 fail; first: wild step 1 (MtEmber_RubyPath_1F (22, 16)): FAILED: no_warp_fade: no fade after the hold onto the warp
 slugma.to_spot: wild battle seen after a hold to a wall: 9 variants, 1 fail; first: wild step 8 (MtEmber_RubyPath_1F (22, 9)): FAILED: no_warp_fade: no fade after the hold onto the warp
-slugma.to_spot: repel budget: 40 unrepelled wild steps (first: MtEmber_RubyPath_1F (5, 5))
+slugma.to_spot: repel budget: 48 unrepelled wild steps (first: MtEmber_RubyPath_1F (10, 8))
 slugma.to_harbor: late warp fade: 1 variants, 0 fail
 slugma.to_harbor: slow fade-in after every warp: 1 variants, 0 fail
 slugma.to_harbor: warp no-op once: 1 variants, 0 fail
@@ -3919,9 +4039,9 @@ to_kindle_mid_landing: wild battle, flash missed: 5 variants, 5 fail; first: wil
 to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
 to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
 to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
-to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (8, 105) north, reckoned on OneIsland_KindleRoad (13, 66) north
-to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (13, 66) north
-to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 6 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (13, 66) north
+to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (8, 105) north, reckoned on OneIsland_KindleRoad (14, 66) north
+to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (14, 66) north
+to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 6 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_short: east 3: the screen moved 2 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
 to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
 to_kindle_north_landing: wild battle, flash missed: 14 variants, 7 fail; first: wild step 22 (OneIsland_KindleRoad (8, 36)): FAILED: on OneIsland_KindleRoad (9, 19) north, reckoned on OneIsland_KindleRoad (11, 19) north
@@ -4389,9 +4509,9 @@ to_kindle_mid_landing: wild battle, flash missed: 5 variants, 5 fail; first: wil
 to_kindle_mid_landing: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on OneIsland_KindleRoad (9, 125) north, reckoned on OneIsland_KindleRoad (9, 123) north
 to_kindle_mid_landing: wild battle, flash seen late: 3 variants, 2 fail; first: wild step 7 (OneIsland_KindleRoad (9, 130)): FAILED: on OneIsland_KindleRoad (9, 124) north, reckoned on OneIsland_KindleRoad (9, 123) north
 to_kindle_joggers_gap: wild battle: 10 variants, 0 fail
-to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (8, 105) north, reckoned on OneIsland_KindleRoad (13, 66) north
-to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (13, 66) north
-to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 6 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (13, 66) north
+to_kindle_joggers_gap: wild battle, flash missed: 10 variants, 8 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: on OneIsland_KindleRoad (8, 105) north, reckoned on OneIsland_KindleRoad (14, 66) north
+to_kindle_joggers_gap: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on OneIsland_KindleRoad (11, 69) north, reckoned on OneIsland_KindleRoad (14, 66) north
+to_kindle_joggers_gap: wild battle, flash seen late: 6 variants, 6 fail; first: wild step 1 (OneIsland_KindleRoad (10, 114)): FAILED: walk_short: east 3: the screen moved 2 of 3 tiles: the walk ended short of the leg's end, and no one wanders onto it.
 to_kindle_north_shore: dropped turn tap: 2 variants, 0 fail
 to_kindle_north_landing: wild battle: 14 variants, 1 fail; first: wild step 40 (OneIsland_KindleRoad (10, 20)): FAILED: on OneIsland_KindleRoad (11, 20) north, reckoned on OneIsland_KindleRoad (11, 19) north
 to_kindle_north_landing: wild battle, flash missed: 14 variants, 7 fail; first: wild step 22 (OneIsland_KindleRoad (8, 36)): FAILED: on OneIsland_KindleRoad (9, 19) north, reckoned on OneIsland_KindleRoad (11, 19) north
@@ -4789,16 +4909,16 @@ to_grass: warp no-op once: 1 variants, 0 fail
 to_grass: warp no-op: 1 variants, 0 fail
 to_grass: dropped turn tap: 4 variants, 3 fail; first: turn tap 4: FAILED: on Route10 (10, 21) east, reckoned on Route10 (12, 8) east
 to_grass: wild battle, flash seen late: 2 variants, 0 fail
-== wild battle: 2128 variants, 160 fail, on 91 route events
-== wild battle, flash missed: 2128 variants, 723 fail, on 174 route events
-== late warp fade: 546 variants, 0 fail, on 0 route events
-== slow fade-in after every warp: 546 variants, 0 fail, on 0 route events
-== warp no-op once: 723 variants, 41 fail, on 32 route events
-== warp no-op: 723 variants, 0 fail, on 0 route events
-== dropped turn tap: 2780 variants, 1209 fail, on 766 route events
-== wild battle, flash seen late: 1278 variants, 162 fail, on 62 route events
-== wild battle seen after a hold to a wall: 412 variants, 3 fail, on 3 route events
-== map-seam optical-flow drop: 68 variants, 50 fail, on 48 route events
+== wild battle: 2163 variants, 163 fail, on 93 route events
+== wild battle, flash missed: 2163 variants, 745 fail, on 178 route events
+== late warp fade: 560 variants, 0 fail, on 0 route events
+== slow fade-in after every warp: 560 variants, 0 fail, on 0 route events
+== warp no-op once: 738 variants, 41 fail, on 32 route events
+== warp no-op: 738 variants, 0 fail, on 0 route events
+== dropped turn tap: 2843 variants, 1236 fail, on 783 route events
+== wild battle, flash seen late: 1300 variants, 174 fail, on 65 route events
+== wild battle seen after a hold to a wall: 414 variants, 3 fail, on 3 route events
+== map-seam optical-flow drop: 70 variants, 51 fail, on 49 route events
 == walk_into door-turn overshoot: 42 variants, 23 fail, on 23 route events
-== unwatched trainer sightline: 1153 variants, 32 fail, on 32 route events
-== repel budget: 180 variants, 11 fail, on 11 route events
+== unwatched trainer sightline: 1177 variants, 32 fail, on 32 route events
+== repel budget: 192 variants, 11 fail, on 11 route events

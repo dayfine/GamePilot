@@ -109,6 +109,20 @@ let prize_coins ?(options = Run_options.none) row =
     List.nth_opt (prize_table options) row
     |> Option.map (fun p -> (p.species, p.coins))
 
+let prize_row ~options species =
+  match
+    List.find_index
+      (fun (p : prize) -> p.species = species)
+      (prize_table options)
+  with
+  | Some row -> Ok row
+  | None ->
+      let game =
+        Option.value ~default:"firered"
+          (Run_options.find options Census_ledger.game_option)
+      in
+      J.error "%s is no Game Corner prize in %s" species game
+
 (* The clerk sells no 50 once the Coin Case holds 9,950, and the gamblers'
    gifts come in tens: only a slot machine win, which the Coin Case caps at
    9,999 (pret coins.c [AddCoins]), fills it. *)

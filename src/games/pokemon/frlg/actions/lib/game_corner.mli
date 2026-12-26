@@ -65,6 +65,11 @@ val prize_coins : ?options:Run_options.t -> int -> (string * int) option
     Dratini 2,800, Scyther 5,500, Porygon 9,999 (pret
     CeladonCity_GameCorner_PrizeRoom/scripts.inc). *)
 
+val prize_row : options:Run_options.t -> string -> (int, string) result
+(** The species's row (from 0) in the prize list of [options]' game, as
+    {!prize_coins}: Dratini is 2 on FireRed and 3 on LeafGreen. [Error] when
+    that game's clerk has no such prize. *)
+
 val prize_shortfall : ?options:Run_options.t -> held:int -> int -> string option
 (** Why [held] coins don't pay for the prize on that row, or [None] when they do
     (or the row is no prize). For Porygon's 9,999 it says the last coins come

@@ -90,8 +90,9 @@ let test_counts_and_filtering () =
        ~target:3 "voltorb");
   let check_run name mode counts species expected =
     check ~show:show_bool name expected
-      (Dex_targets.should_run ~wanted ~exclusives:[ "ekans" ] ~mode ~counts
-         species)
+      (Dex_targets.should_run ~wanted
+         ~exclusives:{ own = [ "ekans" ]; other = [ "vulpix" ] }
+         ~mode ~counts species)
   in
   check_run "non-catch checkpoint always runs" (Specific_list [ "ekans" ])
     [ ("ekans", 2) ]
@@ -111,6 +112,10 @@ let test_counts_and_filtering () =
     (Some "ekans") true;
   check_run "version-exclusive skips voltorb" Version_exclusive []
     (Some "voltorb") false;
+  check_run "everything skips the other game's species" Everything []
+    (Some "vulpix") false;
+  check_run "a named species of the other game is skipped"
+    (Specific_list [ "vulpix" ]) [] (Some "vulpix") false;
   check_run "version-exclusive-uncaught keeps ekans at 1/2"
     Version_exclusive_uncaught
     [ ("ekans", 1) ]
@@ -141,7 +146,7 @@ let test_copies () =
       (fun (kept, skipped) -> (kept, List.map fst skipped))
       (Dex_targets.filter_checkpoints ~plan_dir
          ~wanted:[ ("voltorb", 3) ]
-         ~exclusives:[] ~mode ~counts ids)
+         ~exclusives:{ own = []; other = [] } ~mode ~counts ids)
   in
   check ~show:show_filter "the copies still needed, at the first catch"
     (Ok
@@ -154,7 +159,7 @@ let test_copies () =
 (* The save's game picks its version exclusives from the ledger's "only_in". *)
 let test_exclusives () =
   let runs game species =
-    let exclusives = Result.get_ok (Dex_needs.exclusives game) in
+    let exclusives = Result.get_ok (Dex_needs.exclusives_of_both game) in
     Dex_targets.should_run ~wanted:[] ~exclusives ~mode:Version_exclusive
       ~counts:[] (Some species)
   in
@@ -175,8 +180,52 @@ let test_exclusives () =
     "elekid" false;
   check_game "neither has Pikachu" Firered "pikachu" false
 
+let leafgreen_only =
+  [
+    "26-0-pinsir-to-counter";
+    "26-pinsir";
+    "72-sandshrew";
+    "73-vulpix";
+    "74-bellsprout";
+    "75-slowpoke";
+    "76-staryu";
+    "77-magmar";
+    "94-sneasel";
+    "95-marill";
+    "96-remoraid";
+    "99-misdreavus";
+    "101-mantine";
+  ]
+
+let firered_only =
+  [ "04-ekans"; "05-growlithe"; "10-0-scyther-to-counter"; "10-scyther" ]
+
+(* The plan folder is one for both games: the save's game picks its plans. *)
+let test_other_game () =
+  let kept game mode =
+    let exclusives = Result.get_ok (Dex_needs.exclusives_of_both game) in
+    let ids = leafgreen_only @ firered_only @ [ "17-pikachu" ] in
+    Result.map fst
+      (Dex_targets.filter_checkpoints ~plan_dir ~wanted:[] ~exclusives ~mode
+         ~counts:[] ids)
+  in
+  let show = show_result (String.concat ",") in
+  check ~show "a FireRed run picks no LeafGreen plan"
+    (Ok (firered_only @ [ "17-pikachu" ]))
+    (kept Firered Everything);
+  check ~show "a LeafGreen run picks no FireRed plan"
+    (Ok (leafgreen_only @ [ "17-pikachu" ]))
+    (kept Leafgreen Everything);
+  (* Scyther's walk to the counter names no catch: it runs in every mode. *)
+  check ~show "a FireRed run names a LeafGreen species in vain"
+    (Ok [ "10-0-scyther-to-counter" ])
+    (kept Firered (Specific_list [ "vulpix"; "magmar" ]));
+  check ~show "a LeafGreen run's version exclusives" (Ok leafgreen_only)
+    (kept Leafgreen Version_exclusive)
+
 let () =
   test_options ();
+  test_other_game ();
   test_exclusives ();
   test_counts_and_filtering ();
   test_copies ();
