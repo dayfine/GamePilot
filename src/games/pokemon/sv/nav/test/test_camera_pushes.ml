@@ -57,6 +57,25 @@ let test_while_running _ =
          equal_to (sticks (0., 0.) 2800);
        ])
 
+(* Around the turn, not in it, and not where the player stands. *)
+let test_tilt_while_running _ =
+  let turn = sticks (0.35, 0.) 200 in
+  let stand = { (sticks (0., 0.) 50) with y = 0. } in
+  let moves = [ stand; sticks (0., 0.) 60; turn; sticks (0., 0.) 900 ] in
+  assert_that
+    (Pushes.tilt_while_running moves ~tilt:(-3.2725) ~tilt_now:24.)
+    (elements_are
+       [
+         equal_to stand;
+         equal_to (sticks (0., 0.35) 60);
+         equal_to turn;
+         equal_to (sticks (0., 0.35) 40);
+         equal_to (sticks (0., 0.) 860);
+       ]);
+  assert_that
+    (Pushes.tilt_while_running moves ~tilt:0. ~tilt_now:24.)
+    (equal_to moves)
+
 let () =
   run_test_tt_main
     ("camera_pushes"
@@ -65,4 +84,5 @@ let () =
            "tilted" >:: test_tilted;
            "a weak push does nothing" >:: test_a_weak_push_does_nothing;
            "while running" >:: test_while_running;
+           "tilt while running" >:: test_tilt_while_running;
          ])

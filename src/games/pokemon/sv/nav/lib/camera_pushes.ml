@@ -43,28 +43,52 @@ let tilt_rate push tilt = -.push *. tilt_deg_per_ms *. factor_at tilt
 let turn_rate push = push *. Sv_rules.Camera_turn.deg_per_ms
 let answered (x, y) = if Float.hypot x y > dead_zone then (x, y) else (0., 0.)
 
+let answered_only (move : Args.stick_move) =
+  { move with right_stick = answered move.right_stick }
+
+let turned moves { from_ms; until_ms } =
+  Recorded_path.camera_turn
+    (List.map answered_only moves)
+    ~from_ms ~to_ms:until_ms
+
 (* The rate of each push, for as much of it as lies within the span. *)
-let summed (moves : Args.stick_move list) span rate =
+let tilted moves span ~tilt =
   let add (sum, began) (move : Args.stick_move) =
     let ended = began +. float_of_int move.hold_ms in
     let within =
       Float.min ended span.until_ms -. Float.max began span.from_ms
     in
-    let degrees = rate (answered move.right_stick) *. Float.max 0. within in
-    (sum +. degrees, ended)
+    let rate = tilt_rate (snd (answered move.right_stick)) tilt in
+    (sum +. (rate *. Float.max 0. within), ended)
   in
   fst (List.fold_left add (0., 0.) moves)
 
-let turned moves span = summed moves span (fun (x, _) -> turn_rate x)
-let tilted moves span ~tilt = summed moves span (fun (_, y) -> tilt_rate y tilt)
-
-(* The weakest push the game surely counts in full: about 31 degrees a second to
-   the side. *)
+(* A gentle push, well clear of the dead zone: about 31 degrees a second to the
+   side. *)
 let push = 0.35
 let least_push_ms = 20
 
 let ahead right_stick hold_ms : Args.stick_move =
   { x = 0.; y = 1.; right_stick; hold_ms; jump = false; dash = false }
+
+let tilt_push_ms ~tilt ~tilt_now =
+  Float.to_int (Float.round (Float.abs (tilt /. tilt_rate push tilt_now)))
+
+let rec push_over y ms : Args.stick_move list -> Args.stick_move list = function
+  | m :: rest when ms > 0 && m.right_stick = (0., 0.) && (m.x, m.y) <> (0., 0.)
+    ->
+      let hold_ms = min ms m.hold_ms in
+      let pushed = { m with right_stick = (0., y); hold_ms } in
+      let after = { m with hold_ms = m.hold_ms - hold_ms } in
+      let rest = push_over y (ms - hold_ms) rest in
+      if after.hold_ms > 0 then pushed :: after :: rest else pushed :: rest
+  | m :: rest -> m :: push_over y ms rest
+  | [] -> []
+
+let tilt_while_running moves ~tilt ~tilt_now =
+  let ms = tilt_push_ms ~tilt ~tilt_now in
+  if ms < least_push_ms then moves
+  else push_over (Float.copy_sign push (-.tilt)) ms moves
 
 let while_running change ~run_ms =
   let turn_ms = Float.abs change.turn /. turn_rate push in
