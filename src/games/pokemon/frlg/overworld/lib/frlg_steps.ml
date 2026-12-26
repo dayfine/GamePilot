@@ -240,7 +240,7 @@ let sign_read map ahead d =
 
 let stands_still (o : Map_features.map_object) =
   Option.is_none o.wander && Option.is_none o.trainer
-  && not (Moved_boulders.is_boulder o)
+  && not (Come_and_go_people.listed o || Moved_boulders.is_boulder o)
 
 let edge_leads_on (map : Map_data.t) d =
   List.exists (fun (c : Map_features.connection) -> c.side = d) map.connections

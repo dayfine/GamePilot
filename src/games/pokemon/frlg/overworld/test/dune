@@ -50,7 +50,8 @@
   test_five_island
   test_cerulean_cave
   test_level_change
-  test_scene_removed_people)
+  test_scene_removed_people
+  test_vermilion_aide)
  (modules
   test_route_target
   test_route_walk
@@ -72,7 +73,8 @@
   test_five_island
   test_cerulean_cave
   test_level_change
-  test_scene_removed_people)
+  test_scene_removed_people
+  test_vermilion_aide)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl
