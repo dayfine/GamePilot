@@ -470,3 +470,18 @@
   gamepilot.sv_readers
   gamepilot.sv_actions
   gamepilot.sv_walk))
+
+(test
+ (name test_stretch_start)
+ (modules test_stretch_start)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_nav
+  gamepilot.sv_walk))
+
+(test
+ (name test_next_way)
+ (modules test_next_way)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
