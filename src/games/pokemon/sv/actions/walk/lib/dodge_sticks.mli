@@ -52,11 +52,12 @@ type game_steps = {
     Wire.command list ->
     started:(float -> unit) ->
     turn:(t_ms:float -> seen -> bool) ->
+    keep:(unit -> bool) option ->
     stop option;
-      (** Send the batch: [started] gets the daemon time the sticks go out,
-          [turn] the sightings of each overworld frame the dodge's readers ran
-          on. [Some] when the battle menu showed or [turn] said to stop, [None]
-          when the batch ran out. *)
+      (** Send the batch: [started] gets the time its sticks go out, [turn] each
+          overworld frame. [Some] at a battle or when [turn] says so, [None]
+          when it ran out. A [turn]'s stop on which [keep] holds lets nothing
+          go: the sticks run on until the next race's take their place. *)
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
       (** The battle on screen met as the walk's [wild] says. *)

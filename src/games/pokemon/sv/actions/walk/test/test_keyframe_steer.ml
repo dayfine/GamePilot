@@ -157,7 +157,7 @@ let forward ms : Walk.stick_move =
 
 let fake_with_marks ~marks ~read =
   let clock = ref 0. and taps = ref [] in
-  let race (cs : Wire.command list) ~started ~turn =
+  let race (cs : Wire.command list) ~started ~turn ~keep:_ =
     let start = !clock in
     started start;
     let total =

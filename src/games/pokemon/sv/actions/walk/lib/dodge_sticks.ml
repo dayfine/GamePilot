@@ -23,6 +23,7 @@ type game_steps = {
     Wire.command list ->
     started:(float -> unit) ->
     turn:(t_ms:float -> seen -> bool) ->
+    keep:(unit -> bool) option ->
     stop option;
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
@@ -41,7 +42,7 @@ type game_steps = {
 open Dodge_walk
 open Stick_turns
 open Keyframe_tap
-open Dodge_frame
+open Dodge_batch
 module Taps = Walk_camera_taps
 module Next = Next_sticks
 
@@ -49,7 +50,8 @@ let ( let* ) = Result.bind
 let max_battles = 3
 
 let log_turn (setup : setup) steps (state : state) (w : watch) ~left ~at_ms =
-  if w.want <> state.deg then steps.log (turn_text setup w ~left ~at_ms);
+  if w.want <> state.deg then
+    steps.log (Dodge_frame.turn_text setup w ~left ~at_ms);
   match (w.tap, w.steer, setup.steer) with
   | Some t, Some (c, _), Some s ->
       steps.log
@@ -65,36 +67,6 @@ let last_moving moves =
     (fun best (m : Walk.stick_move) ->
       if Float.hypot m.x m.y >= still then Some m else best)
     None moves
-
-(* A batch's state as it starts: camera swing/tap windows and played ms. *)
-let started (setup : setup) (state : state) ~start ~hold_ms recorded =
-  (* A planned walk places what it sees with the camera's turn reckoned in. *)
-  let swing =
-    if Option.is_some setup.planned then start
-    else Taps.swing_end ~at:start recorded
-  and tapped = Taps.tap_end ~at:start state.tap in
-  let pitched =
-    match state.tap with
-    | Some t when t.up <> 0. -> tapped
-    | _ -> state.blind_until
-  in
-  let played_ms =
-    if state.tail then setup.total_ms else setup.total_ms - hold_ms
-  in
-  {
-    state with
-    tap_ready_at = max state.tap_ready_at (max tapped swing);
-    blind_until = max swing pitched;
-    played_ms;
-  }
-
-(* Recording uses progress along the line; tail uses wall clock. *)
-let left_at (state : state) ~start ~hold_ms at_ms =
-  let ms = at_ms -. start in
-  let gone =
-    if state.tail then ms else Pokemon_dodge.progress ~deg:state.deg ~ms
-  in
-  hold_ms - max 0 (min hold_ms (int_of_float gone))
 
 let too_many_battles steps =
   steps.failed "leg_interrupted"
@@ -119,39 +91,6 @@ let arrived setup steps ~left =
        left);
   Ok ()
 
-let make_batch setup (state : state) ~hold_ms recorded rest start =
-  let w =
-    {
-      gap = state.gap;
-      plan = state.plan;
-      alert = state.alert;
-      seen_at = start;
-      want = state.deg;
-      tap = None;
-      ground = None;
-      arrived = false;
-      steer = None;
-      centre = state.centre;
-      ground_center = state.ground_center;
-      last_ground = state.last_ground;
-      wall = state.wall;
-    }
-  in
-  let state = started setup state ~start ~hold_ms recorded in
-  let pose_moves = if state.steered then recorded else rest in
-  (start, w, state, on_frame setup w ~start ~state ~pose_moves rest)
-
-(* Made once at daemon stick start so probe uploads do not consume sticks. *)
-let batch_clock setup (state : state) ~hold_ms recorded rest =
-  let began = ref None in
-  fun start ->
-    match !began with
-    | Some b -> b
-    | None ->
-        let b = make_batch setup state ~hold_ms recorded rest start in
-        began := Some b;
-        b
-
 let stall_error steps held_ms =
   Error
     (steps.failed "leg_stalled"
@@ -162,70 +101,124 @@ let fall_error steps =
     (steps.failed "leg_fell"
        "cliff fall detected (player absent from torso anchor for ~2 s).")
 
+(* The overworld was not in the pictures for this long when the sticks ended: a
+   door took the player, or a loading screen, and its line is no more. *)
+let left_overworld_ms = 300.
+
+let left_overworld (setup : setup) ~asked_at ~now =
+  Option.is_some setup.planned && now -. asked_at > left_overworld_ms
+
+(* Longer than a battle's opening or a story scene's before its dialog. *)
+let unknown_screen_ms = 12_000
+
+let tapped (state : state) recorded =
+  Option.fold ~none:recorded ~some:(fun t -> Taps.with_tap t recorded) state.tap
+
+let reaim setup steps ~left =
+  match (setup.follow, setup.steer) with
+  | Some f, _ -> steps.reaim_after_flee f.landmark
+  | None, Some steer when steer.reaim ->
+      let at_ms = float_of_int (setup.total_ms - left) in
+      steps.reaim_keyframe steer ~turned:(turned setup) ~at_ms
+  | None, _ -> Ok ()
+
 let rec play_from setup steps moves ~hold_ms (state : state) =
   let recorded = Timed_sticks.last ~hold_ms moves in
-  let rest =
-    match state.tap with Some t -> Taps.with_tap t recorded | None -> recorded
-  in
+  let rest = tapped state recorded in
+  let clock = Dodge_batch.clock setup state ~hold_ms recorded rest in
   match presses state.deg rest with
   | Error why -> Error (steps.failed "stick_refused" why)
-  | Ok [] -> Ok ()
+  | Ok [] ->
+      (* No sticks left is the line's end, not the walk's. *)
+      let _, w, state, _ = clock (steps.now ()) in
+      finish setup steps moves state w
   | Ok batch ->
-      let clock = batch_clock setup state ~hold_ms recorded rest in
-      let turn ~t_ms seen =
-        let _, _, _, f = clock t_ms in
-        f ~t_ms seen
-      in
-      let stop = steps.race batch ~started:(fun s -> ignore (clock s)) ~turn in
-      let start, w, state, _ = clock (steps.now ()) in
-      after_stop setup steps moves
-        ~left:(left_at state ~start ~hold_ms)
-        state w stop
+      let asked = { into_tail = None; at_ms = 0. } in
+      let turn = turn_asked setup ~clock ~hold_ms asked in
+      let keep = keeping setup ~clock asked in
+      steps.race batch ~started:(fun s -> ignore (clock s)) ~turn ~keep
+      |> after_race setup steps moves ~hold_ms ~rest ~clock asked
 
-(* Recording ran out on a detour: hold last stick until back on the line.
-   A tail batch that ran to completion without interruption is already done. *)
-and finish setup steps moves (state : state) w =
-  if state.tail || Ground_centering.engaged w.ground_center then Ok ()
+and after_race setup steps moves ~hold_ms ~rest ~clock asked stop =
+  let now = steps.now () in
+  let start, w, state, _ = clock now in
+  let left = left_at state ~start ~hold_ms in
+  match (stop, asked.into_tail) with
+  | None, _ when left_overworld setup ~asked_at:asked.at_ms ~now ->
+      off_the_overworld setup steps moves ~left:(left asked.at_ms) state w
+  | Some (Turn at_ms), Some ms ->
+      Next.held_on setup state w ~start ~at_ms rest
+      |> into_tail setup steps moves state w ~ms
+  | _ ->
+      let turned = Next.turned setup state w ~start rest in
+      after_stop setup steps moves ~left ~turned state w stop
+
+(* The sticks may end in a battle's opening or a scene's: what opened decides,
+   not their end. A walk may also end at a door, into a scene of any length. *)
+and off_the_overworld setup steps moves ~left state w =
+  let wait = [ Wire.Wait { wait_ms = unknown_screen_ms } ] in
+  let back ~t_ms:_ _ = true in
+  match steps.race wait ~started:ignore ~turn:back ~keep:None with
+  | Some (Battle _ as opened) ->
+      let turned ~at_ms:_ = state and left _ = left in
+      after_stop setup steps moves ~left ~turned state w (Some opened)
+  | None | Some (Turn _ | Stalled _) -> stand setup steps state w
+
+(* The last stick held until back on the line. *)
+and into_tail setup steps moves state w ~ms held_on =
+  match last_moving moves with
+  | None -> stand setup steps state w
+  | Some m ->
+      steps.log (tail_msg w ~ms);
+      play_from setup steps
+        [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
+        ~hold_ms:ms
+        (held_on (Next.tail state w ~ms))
+
+and stand (setup : setup) steps state w =
+  match setup.stands with
+  | [] -> Ok ()
+  | stands ->
+      let hold_ms = Timed_sticks.total_ms stands in
+      let setup, state = Next.onto_stands setup state w in
+      play_from { setup with total_ms = hold_ms } steps stands ~hold_ms state
+
+(* A tail batch that ran out without interruption is already done. *)
+and finish (setup : setup) steps moves (state : state) w =
+  if
+    state.tail || setup.standing
+    || (Ground_centering.engaged w.ground_center && Option.is_none setup.planned)
+  then stand setup steps state w
   else
-    match (last_moving moves, Next.tail_ms setup state w) with
-    | Some m, Some ms ->
-        steps.log (tail_msg w ~ms);
-        play_from setup steps
-          [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
-          ~hold_ms:ms (Next.tail state w ~ms)
-    | _ -> Ok ()
+    match Next.tail_ms setup state w ~left:0 with
+    | Some ms -> into_tail setup steps moves state w ~ms Fun.id
+    | None -> stand setup steps state w
 
-and after_stop setup steps moves ~left state w = function
+and after_stop setup steps moves ~left ~turned state w = function
   | None -> finish setup steps moves state w
   | Some (Turn _) when Next.fell setup w -> fall_error steps
   | Some (Turn at_ms) when w.arrived -> arrived setup steps ~left:(left at_ms)
   | Some (Turn at_ms) ->
       log_turn setup steps state w ~left:(left at_ms) ~at_ms;
-      play_from setup steps moves ~hold_ms:(left at_ms)
-        (Next.turned state w ~at_ms)
+      let next = turned ~at_ms in
+      let hold_ms = Next.left_after_swap next (left at_ms) in
+      play_from setup steps (Next.moves_left next moves ~hold_ms) ~hold_ms next
   | Some (Stalled held_ms) -> stall_error steps held_ms
   | Some (Battle cut) ->
       setup.streak := Sv_rules.Keyframe_gate.no_streak;
       let* intr = steps.check_interrupt () in
-      after_battle setup steps moves ~left:(left cut.at_ms) state intr
+      after_battle setup steps moves ~left:(left cut.at_ms) state w intr
 
 (* After a battle, turn the camera back and restart the line from here. *)
-and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
-  let* () =
-    match (intr, setup.follow, setup.steer) with
-    | Battle_over, Some f, _ -> steps.reaim_after_flee f.landmark
-    | Battle_over, None, Some steer when steer.reaim ->
-        let at_ms = float_of_int (setup.total_ms - left) in
-        steps.reaim_keyframe steer ~turned:(turned setup) ~at_ms
-    | _ -> Ok ()
-  in
+and after_battle setup steps moves ~left state w (intr : Map_walk.interrupt) =
+  let* () = if intr = Battle_over then reaim setup steps ~left else Ok () in
   let resume why s =
     steps.log (Printf.sprintf "Pokémon dodging: %s, %d ms left." why left);
     play_from setup steps moves ~hold_ms:left s
   in
   match intr with
   | Talk_started | Battle_started -> Ok ()
-  | (Continue | Battle_over) when left <= 0 -> Ok ()
+  | (Continue | Battle_over) when left <= 0 -> stand setup steps state w
   | Continue ->
       resume "resuming after unheld dialog" (Next.calm setup moves state ~left)
   | Battle_over when state.battles >= max_battles ->
@@ -251,6 +244,8 @@ let play steps ?(gap = true) ?planned ?(lanes = false) ?(rim = 0.) ?follow
     {
       avoid = gap;
       planned;
+      stands = [];
+      standing = false;
       lanes;
       rim;
       follow =
@@ -267,6 +262,7 @@ let play steps ?(gap = true) ?planned ?(lanes = false) ?(rim = 0.) ?follow
       steer_reached = ref (-1);
     }
   in
+  let setup, moves = Walk_stands.runs_then_stands setup moves in
   keyframe_reached setup steps
     (play_from setup steps moves ~hold_ms:setup.total_ms
        (Next.first setup moves))

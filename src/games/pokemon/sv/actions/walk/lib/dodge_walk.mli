@@ -39,6 +39,14 @@ type seen = {
 }
 (** What a frame of the race shows. *)
 
+type runs_on = {
+  at_ms : float;  (** the frame that asked for the next sticks *)
+  into_ms : float;  (** how far into these sticks it came *)
+  turned_by : float;
+  moves : Sv_rules.Walk_args.stick_move list;
+}
+(** Sticks that run on until the next ones take their place. *)
+
 type state = {
   gap : Pokemon_dodge.t;
   plan : Planned_dodge.t;
@@ -62,6 +70,9 @@ type state = {
   last_ground : Sv_readers.Walkable_ground.reading option;
       (** the last look at the ground *)
   turned_at : float;  (** when a turn or a battle last changed the sticks *)
+  turned_off : bool;  (** a turn has taken it off its own way *)
+  runs_on : runs_on option;
+      (** the sticks before, until these start; none once they let go *)
   wall : Wall_turn.t;  (** the turn from a rock it is pressed against *)
 }
 (** A wide-gap walk between batches. *)
@@ -71,6 +82,9 @@ type setup = {
   planned : Planned_dodge.leg option;
       (** dodge by {!Planned_dodge} on this leg; none for {!Pokemon_dodge} and
           {!Alert_escape} at every picture *)
+  stands : Sv_rules.Walk_args.stick_move list;
+      (** a planned walk's moves that stand, played once its line has ended *)
+  standing : bool;  (** it stands: nothing turns it *)
   lanes : bool;
   rim : float;
   follow : Walk_camera_taps.follow option;

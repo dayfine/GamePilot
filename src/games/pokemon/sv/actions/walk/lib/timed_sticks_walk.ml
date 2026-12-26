@@ -12,7 +12,7 @@ let battle_at at_ms = Dodge_sticks.Battle { at_ms; heading_deg = None }
 
 (* The battle menu or a dialog stops the race, cut at the first frame off the
    overworld before it; so does [turn], asked on overworld frames alone. *)
-let race_dodge steps cs ~started ~turn : Dodge_sticks.stop option =
+let race_dodge steps cs ~started ~turn ~keep:_ : Dodge_sticks.stop option =
   let gone_at = ref None and stopped = ref None in
   let stop ({ screen; t_ms; battle_slot } : raced_frame) seen =
     let first_gone = Option.value ~default:t_ms !gone_at in

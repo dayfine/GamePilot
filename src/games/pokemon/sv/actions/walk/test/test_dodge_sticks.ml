@@ -71,7 +71,7 @@ let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
   in
   let next_intr = ref Sv_walk.Map_walk.Battle_over in
   let lines = ref [] in
-  let race cs ~started ~turn =
+  let race cs ~started ~turn ~keep:_ =
     let total = float_of_int (batch_ms cs) in
     (* [setup_ms]: the race's probes take that long to set up before the
        batch goes out (99.55: a key frame's uploads). *)
@@ -504,7 +504,7 @@ let stalled_fails_leg_stalled _ =
     {
       steps with
       race =
-        (fun _ ~started ~turn:_ ->
+        (fun _ ~started ~turn:_ ~keep:_ ->
           started 0.;
           Some (Dodge_sticks.Stalled 1900));
     }
@@ -538,7 +538,7 @@ let tail_without_frames_does_not_repeat _ =
   let clock = ref 0. in
   let lines = ref [] in
   let batch_n = ref 0 in
-  let race cmds ~started ~turn =
+  let race cmds ~started ~turn ~keep:_ =
     incr batch_n;
     let start = !clock in
     started start;
@@ -766,6 +766,38 @@ let takes_the_open_side ?looked _ =
 let the_open_side_holds_between_looks =
   takes_the_open_side ~looked:(fun t -> Float.rem t 300. < 2. *. frame_ms)
 
+(* Whether each race that ended early left its sticks running. *)
+let kept_running ?planned () =
+  let steps, _, _ =
+    fake ~seen:(fun t -> if t <= 1500. then [ ahead ] else []) ()
+  in
+  let kept = ref [] in
+  let race cs ~started ~turn ~keep =
+    let stop = steps.race cs ~started ~turn ~keep in
+    let runs_on = Option.fold ~none:false ~some:(fun keep -> keep ()) keep in
+    if Option.is_some stop then kept := runs_on :: !kept;
+    stop
+  in
+  assert_that
+    (Dodge_sticks.play { steps with race } ?planned [ forward 2000 ])
+    is_ok;
+  !kept
+
+let every_turn kept =
+  all_of [ not_ is_empty; each (equal_to ~printer:string_of_bool kept) ]
+
+let only_a_planned_turn_keeps_the_stick _ =
+  assert_that (kept_running ~planned ()) (every_turn true);
+  assert_that (kept_running ()) (every_turn false)
+
+(* Moves with nothing left to run are no finished walk: it stands where they
+   have it stand. *)
+let nothing_left_to_run_still_stands _ =
+  let steps, sent, _ = fake ~seen:(fun _ -> []) () in
+  let stand = { (forward 5000) with y = 0. } in
+  assert_that (Dodge_sticks.play steps ~planned [ forward 0; stand ]) is_ok;
+  assert_that (total (sent ())) (equal_to ~printer:string_of_int 5000)
+
 let a_refused_stick_fails _ =
   let steps, sent, _ = fake ~seen:(fun _ -> []) () in
   let played = Dodge_sticks.play steps [ { (forward 3000) with x = 1.2 } ] in
@@ -830,6 +862,10 @@ let () =
            "a planned dodge takes the open side" >:: takes_the_open_side;
            "the open side holds between two looks"
            >:: the_open_side_holds_between_looks;
+           "only a planned walk's turn keeps the stick held"
+           >:: only_a_planned_turn_keeps_the_stick;
+           "nothing left to run: the walk still stands"
+           >:: nothing_left_to_run_still_stands;
            "a stick the daemon refuses fails the walk" >:: a_refused_stick_fails;
            "cliff fall aborts walk immediately with leg_fell"
            >:: cliff_fall_aborts_walk_immediately;
