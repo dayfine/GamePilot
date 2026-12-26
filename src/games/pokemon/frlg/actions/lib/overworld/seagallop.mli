@@ -52,9 +52,10 @@ val arrival : trip -> Pokemon_engine.Pose.observed
     Island's too); (23, 32) of Vermilion's pier, its facing not known. *)
 
 val sail : log:(string -> unit) -> trip -> unit
-(** Facing the sailor: A, pages turned until a list shows, its cursor moved to
-    the island, A, the crossing settled. Fails as [no_seagallop_list] (no list,
-    or its cursor stuck), [seagallop_list_open], or the settle's cause. *)
+(** Facing the sailor: A, Vermilion's pages turned until a list shows (the
+    islands' sailors have none), its cursor moved to the island, A, the crossing
+    settled. Fails as [no_seagallop_list] (no list, or its cursor stuck),
+    [seagallop_list_open], or the settle's cause. *)
 
 val run :
   log:(string -> unit) ->

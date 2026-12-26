@@ -87,6 +87,17 @@ let sail ?pages ?page ~list_shows to_ () =
     (Result.get_ok
        (Seagallop.trip_of_args ~from:(Some "OneIsland_Harbor") (args to_)))
 
+(* Vermilion's sailor, who has pages before his list, played on One Island's
+   list frames: its second row. *)
+let vermilion_pages ?page pages () =
+  let list = Frlg_readers.Script_menu.seagallop_islands in
+  run_sail ?page ~pages ~list_shows:true
+    {
+      from = "VermilionCity";
+      to_ = { name = "ThreeIsland"; harbor = "ThreeIsland_Harbor" };
+      choices = [ { list; row = 1; next = None } ];
+    }
+
 (* A row that opens another list (page 0's OTHER), played on One Island's
    list frames: row 1 opens a list read from its top, row 0 there. *)
 let chained () =
@@ -206,11 +217,13 @@ let () =
         (sail ~list_shows:true "ThreeIsland")
         "ok; A, down, A, B x5";
       case "a page before the list: turned with A, then the list read"
-        (sail ~pages:1 ~list_shows:true "ThreeIsland")
-        "ok; A x2, down, A, B x5";
+        (vermilion_pages 1) "ok; A x2, down, A, B x5";
       case "a still page with no arrow (the MysticTicket's): turned with A"
-        (sail ~pages:2 ~page:S.Dialog ~list_shows:true "ThreeIsland")
+        (vermilion_pages ~page:S.Dialog 2)
         "ok; A x3, down, A, B x5";
+      case "an island's list no reader reads: no A on it, which would sail"
+        (sail ~pages:1 ~page:S.Dialog ~list_shows:true "ThreeIsland")
+        "failed no_seagallop_list: the sailor's list did not show; A";
       case "a row that opens another list: A, then that list's row, A" chained
         "ok; A, down, A x2, B x5";
       case "a list that never shows fails"
