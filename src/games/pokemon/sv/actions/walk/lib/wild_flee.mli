@@ -47,6 +47,7 @@ type off_menu =
       (** the faint prompt shows, this row lit; nothing pressed *)
 
 val off_menu :
+  ?wait_ms:int ->
   game_steps ->
   screen ->
   move:int option ->
@@ -55,8 +56,8 @@ val off_menu :
   off_menu
 (** One step off the battle menu, [move] the move menu's read: [on_moves] on the
     move menu, B through dialog, and on a screen no reader knows for 5 s the
-    faint prompt ([Lead_fainted]) or else B; a wait before that. B does not
-    leave the faint prompt. *)
+    faint prompt ([Lead_fainted]) or else B; before that a wait of [wait_ms]
+    ({!step_wait_ms}). B does not leave the faint prompt. *)
 
 val blacked_out : screen -> bool
 (** A person's grey box off the overworld: in a wild battle, only the party

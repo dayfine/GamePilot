@@ -5,7 +5,8 @@
    "Keep current moves" choice, or on a list to forget from that an A
    opened), by the
    shared Level_up's decisions on SV's level-up steps; when
-   the lead faints, Run is chosen on the next-Pokémon prompt.
+   the lead faints, Run is chosen on the next-Pokémon prompt, then the lead is
+   Auto Healed on a walk that fights, and left on a walk that runs.
 
    Fakes: [fake_game_steps] plays a scripted list of screens, one per command
    batch submitted (the last one stays), recording each button pressed ("wait"
@@ -550,6 +551,15 @@ let test_flee_policy_runs_at_once _ =
 
 (* "wild": "abort": Run at once, then the walk fails with wild_displaced, so
    a replayed stretch is not walked on from where the battle left the player. *)
+(* After Run the looks are 100 ms apart: the player stands as soon as the
+   overworld is back. *)
+let test_looks_often_after_run _ =
+  let clock = ref 0. in
+  let res, _, _ = meet ~clock Flee [ menu 3; blank; blank; blank; overworld ] in
+  let run_press_ms = 1000. in
+  assert_that res battle_over;
+  assert_that !clock (equal_to ~printer:string_of_float (run_press_ms +. 300.))
+
 let test_abort_policy_runs_then_fails _ =
   let res, pressed, lines = meet Abort run_frames in
   assert_that res (is_error_and_holds (equal_to "wild_displaced"));
@@ -955,7 +965,6 @@ let test_fainted_lead_runs_from_prompt _ =
   assert_that res battle_over;
   assert_that (no_waits pressed)
     (buttons ([ "A"; "A"; "Down"; "A"; "B" ] @ heal_presses));
-  logged "the lead fainted; fleeing, then healing it." lines;
   logged "fled wild battle; back in the overworld." lines;
   logged "the lead's card shows HP after Auto Heal." lines
 
@@ -1013,6 +1022,67 @@ let test_blackout_fails_the_flee _ =
       @ [ menu 0; menu 3; blackout_line; overworld ])
   in
   assert_that res (is_error_and_holds (equal_to "blacked_out"))
+
+(* A walk that runs from its battles, its lead knocked out as it runs: the
+   prompt shows only with another Pokémon able to battle, so the walk goes on
+   with that one, no main menu opened. [flee_faint] is that battle, the wild's
+   turn after a Run that failed. *)
+let flee_faint = (menu 3 :: faint_prompt) @ [ dialog; overworld ]
+let flee_faint_presses = [ "A"; "Down"; "A"; "B" ]
+let goes_on = "the lead fainted; going on with the next Pokémon."
+
+let test_flee_and_go_goes_on_after_a_faint _ =
+  let res, pressed, lines = meet Flee_and_go flee_faint in
+  assert_that res battle_over;
+  assert_that pressed (buttons flee_faint_presses);
+  logged goes_on lines
+
+let test_flee_goes_on_after_a_faint _ =
+  let res, pressed, lines = meet Flee flee_faint in
+  assert_that res battle_over;
+  assert_that pressed (buttons flee_faint_presses);
+  logged goes_on lines
+
+(* The battle after the faint opens with the next Pokémon: run from as any
+   other, and gone on from again when that one faints too. *)
+let test_battles_after_a_faint_are_fled _ =
+  let clock = ref 0. and fled = ref None in
+  let res, _, _ = meet ~clock ~fled Flee_and_go flee_faint in
+  assert_that res battle_over;
+  let res, pressed, _ = meet ~clock ~fled Flee_and_go run_frames in
+  assert_that res battle_over;
+  assert_that pressed (buttons run_presses);
+  let res, pressed, _ = meet ~clock ~fled Flee_and_go flee_faint in
+  assert_that res battle_over;
+  assert_that pressed (buttons flee_faint_presses)
+
+(* The battle a [Flee] walk fights off soon after a flee: a lead that faints
+   in it is not healed either. *)
+let test_flee_walks_fought_battle_goes_on_after_a_faint _ =
+  let clock = ref 0. and fled = ref None in
+  let res, _, _ = meet ~clock ~fled Flee run_frames in
+  assert_that res battle_over;
+  let res, pressed, lines =
+    meet ~clock ~fled Flee
+      ((menu 0 :: moves :: faint_prompt) @ [ dialog; overworld ])
+  in
+  assert_that res battle_over;
+  assert_that pressed (buttons [ "A"; "A"; "Down"; "A"; "B" ]);
+  logged goes_on lines
+
+(* An aborting walk is about to fail, so its fainted lead is not healed. *)
+let test_abort_does_not_heal_a_faint _ =
+  let res, pressed, _ = meet Abort flee_faint in
+  assert_that res (is_error_and_holds (equal_to "wild_displaced"));
+  assert_that pressed (buttons flee_faint_presses)
+
+(* No Pokémon left: no prompt, the blackout's line, and the walk fails. *)
+let test_flee_and_go_blackout_fails _ =
+  let res, pressed, _ =
+    meet Flee_and_go [ menu 3; blank; blackout_line; overworld ]
+  in
+  assert_that res (is_error_and_holds (equal_to "blacked_out"));
+  assert_that pressed (buttons [ "A" ])
 
 (* The prompt waits 5 s on a screen no reader knows before it is read, as B
    would. *)
@@ -1216,6 +1286,18 @@ let () =
            >:: test_flee_runs_from_prompt;
            "a fainted lead not revived by Auto Heal fails the walk"
            >:: test_fainted_lead_not_healed_fails;
+           "flee_and_go: a fainted lead does not stop the walk"
+           >:: test_flee_and_go_goes_on_after_a_faint;
+           "flee: a fainted lead does not stop the walk"
+           >:: test_flee_goes_on_after_a_faint;
+           "flee_and_go: the battles after a faint are fled"
+           >:: test_battles_after_a_faint_are_fled;
+           "flee: a faint in a battle fought off does not stop the walk"
+           >:: test_flee_walks_fought_battle_goes_on_after_a_faint;
+           "abort: a fainted lead is not healed before the failure"
+           >:: test_abort_does_not_heal_a_faint;
+           "flee_and_go: a blackout fails at once"
+           >:: test_flee_and_go_blackout_fails;
            "a dialog after Auto Heal gets B" >:: test_auto_heal_dialog_gets_b;
            "a blackout fails the fight at once"
            >:: test_blackout_fails_the_fight;
@@ -1236,6 +1318,7 @@ let () =
            >:: test_trapped_flee_runs_three_times;
            "a trapped flee fights on with Tackle"
            >:: test_trapped_flee_fights_with_tackle;
+           "looks often after Run" >:: test_looks_often_after_run;
            "wild flee: Run at once" >:: test_flee_policy_runs_at_once;
            "wild abort: Run, then fail" >:: test_abort_policy_runs_then_fails;
            "wild flee: a battle within 15 s of a flee is fought"

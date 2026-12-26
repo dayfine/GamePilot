@@ -95,7 +95,8 @@ type game_steps = {
           [talk_refusing_choice]. *)
   move_to_lead_card : unit -> (unit, string) result;
       (** {!Sv_actions.Main_menu_cursor.to_lead_card}, while the lead is Auto
-          Healed after a wild battle it fainted in ({!Lead_auto_heal}). *)
+          Healed after a wild battle it fainted in, on a walk that fights
+          ({!Lead_auto_heal}). *)
   read_lead_fainted : unit -> bool option;
       (** {!Sv_readers.Main_menu.party_fainted} of the lead's card on a fresh
           frame, after that Auto Heal. *)
