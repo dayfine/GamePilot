@@ -378,6 +378,23 @@
   gamepilot.sv_walk))
 
 (test
+ (name test_tilted_camera)
+ (modules test_tilted_camera)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
+
+(test
+ (name test_steady_tilt)
+ (modules test_steady_tilt)
+ (libraries ounit2 matchers gamepilot.sv_walk)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
+ (name test_pokemon_tracks)
+ (modules test_pokemon_tracks)
+ (libraries ounit2 matchers gamepilot.sv_walk))
+
+(test
  (name test_stick_turns)
  (modules test_stick_turns)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
