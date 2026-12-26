@@ -167,6 +167,34 @@ let test_a_dialog_is_seen_between_two_looks _ =
   let r = race_over ~frame:unlooked ~screen ~stop:(fun _ _ -> true) () in
   assert_that r.stopped (bool_is true)
 
+(* The battle menu alone, its first row lit, over what still reads as the
+   overworld: its probes are the ones held on every picture. *)
+let battle_unlooked =
+  let row slot : Wire.probe_result =
+    let mean : Wire.rgb =
+      if slot = 0 then { r = 252.; g = 211.; b = 4. }
+      else { r = 41.; g = 63.; b = 82. }
+    in
+    Color_stats { mean; stddev = { r = 1.6; g = 1.9; b = 1.7 } }
+  in
+  {
+    unlooked with
+    probes =
+      List.init 4 (fun slot -> (Sv_readers.Battle_menu.row_id slot, row slot));
+  }
+
+let test_a_battle_is_seen_between_two_looks _ =
+  let slot = ref None in
+  let r =
+    race_over ~frame:battle_unlooked ~screen:overworld
+      ~stop:(fun f _ ->
+        slot := f.battle_slot;
+        true)
+      ()
+  in
+  assert_that r.stopped (bool_is true);
+  assert_that !slot (is_some_and (equal_to ~printer:string_of_int 0))
+
 let test_the_overworld_gone_is_seen_between_two_looks _ =
   let r = race_over ~frame:unlooked ~stop:(fun _ _ -> true) () in
   assert_that r.stopped (bool_is true)
@@ -189,6 +217,8 @@ let () =
            >:: test_nothing_is_held_after_the_batch;
            "an overworld picture not looked at is passed over"
            >:: test_an_overworld_picture_not_looked_at_is_passed_over;
+           "a battle is seen between two looks"
+           >:: test_a_battle_is_seen_between_two_looks;
            "a dialog is seen between two looks"
            >:: test_a_dialog_is_seen_between_two_looks;
            "the overworld gone is seen between two looks"
