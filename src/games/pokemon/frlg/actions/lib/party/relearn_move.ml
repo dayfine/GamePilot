@@ -4,7 +4,7 @@ type request = { slot : int; move : string; forget : string }
 type list_line = Move of string | Cancel | Unread
 
 type game_steps = {
-  known_moves : unit -> string list;
+  known_moves : unit -> string list option;
   open_list : unit -> unit;
   line_at_arrow : unit -> list_line;
   arrow_down : unit -> unit;
@@ -17,6 +17,13 @@ let full_move_set = 4
 let ( let* ) = Result.bind
 let failure code fmt = Printf.ksprintf (fun d -> Error (F.cause code d)) fmt
 let listed moves = String.concat ", " moves
+
+let read_known steps req =
+  match steps.known_moves () with
+  | Some known -> Ok known
+  | None ->
+      failure "no_summary" "slot %d's moves did not read on its summary"
+        req.slot
 
 let row_to_forget req known =
   match List.find_index (String.equal req.forget) known with
@@ -57,10 +64,11 @@ let replace_move steps ~log req known =
   log (Printf.sprintf "Relearn: %s found in his list." req.move);
   steps.choose_line ();
   steps.forget_row row;
-  check_known req (steps.known_moves ())
+  let* now_known = read_known steps req in
+  check_known req now_known
 
 let relearn steps ~log req =
-  let known = steps.known_moves () in
+  let* known = read_known steps req in
   if List.mem req.move known then (
     log
       (Printf.sprintf "Relearn: slot %d already knows %s; skipped." req.slot

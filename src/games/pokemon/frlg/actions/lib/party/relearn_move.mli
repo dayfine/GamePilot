@@ -17,8 +17,9 @@ type list_line =
   | Unread  (** no move name reads there *)
 
 type game_steps = {
-  known_moves : unit -> string list;
-      (** the member's moves off its summary, from the overworld and back *)
+  known_moves : unit -> string list option;
+      (** the member's moves off its summary, from the overworld and back;
+          [None] when they do not read *)
   open_list : unit -> unit;
       (** talks to him, YES, the member, up to his list of moves *)
   line_at_arrow : unit -> list_line;
@@ -40,7 +41,7 @@ val relearn :
   log:(string -> unit) ->
   request ->
   (unit, Pokemon_engine.Failure.cause) result
-(** Does nothing when the member knows the move. [relearn_refused] before the
-    talk when it does not know [forget] or has a free move slot; [not_in_list]
-    or [list_unread] when no line reads as the move; [not_relearned] unless the
-    summary then shows the move and not [forget]. *)
+(** Does nothing when the member knows the move. Before the talk: [no_summary]
+    or [relearn_refused] ([forget] not known, a free move slot). In his list:
+    [not_in_list], [list_unread]. After it: [no_summary], or [not_relearned]
+    unless the member knows the move and not [forget]. *)
