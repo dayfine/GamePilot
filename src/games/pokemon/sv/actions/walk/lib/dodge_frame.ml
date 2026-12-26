@@ -1,6 +1,6 @@
 module Walk = Sv_rules.Walk_args
 module Taps = Walk_camera_taps
-module Input = Sv_actions.Story_input
+open Stick_turns
 
 type seen = {
   pokemon : Sv_readers.Overworld_pokemon.sighting list;
@@ -13,28 +13,6 @@ type seen = {
   corridor : Sv_readers.Corridor_surface.reading option;
   walkable_ground : Sv_readers.Walkable_ground.reading option;
 }
-
-type turn_cfg = {
-  min_turn_ms : float;
-  min_turn_change_deg : float;
-  corridor_turn_change_deg : float;
-  still : float;
-  flee_change_deg : float;
-}
-
-(* Hold a turn >= 500 ms and require >= 15 deg change (or >= 5 deg while
-   corridor-centering, or return to 0) so flickering sightings do not
-   cancel/resend stick batches and cause pauses. *)
-let tcfg =
-  {
-    min_turn_ms = 500.;
-    min_turn_change_deg = 15.;
-    corridor_turn_change_deg = 5.;
-    still = 0.2;
-    flee_change_deg = 5.;
-  }
-
-let still = tcfg.still
 
 type tap = Taps.tap
 type follow = Taps.follow
@@ -71,31 +49,6 @@ type setup = {
   recording : Walk.stick_move list;
   steer_reached : int ref;
 }
-
-let turned_move deg (m : Walk.stick_move) =
-  let x, y = Pokemon_dodge.turned deg (m.x, m.y) in
-  { m with x; y }
-
-(* The stick the recording holds [ms] into the moves. *)
-let rec stick_at ~ms = function
-  | [] -> (0., 0.)
-  | (m : Walk.stick_move) :: rest ->
-      if ms < m.hold_ms then (m.x, m.y) else stick_at ~ms:(ms - m.hold_ms) rest
-
-let rocks_along stick rocks =
-  if Float.hypot (fst stick) (snd stick) < still then []
-  else List.map (Pokemon_dodge.along ~stick) rocks
-
-let pokemon_along stick sightings =
-  if Float.hypot (fst stick) (snd stick) < still then []
-  else
-    List.filter_map Pokemon_dodge.ground_position sightings
-    |> List.map (Pokemon_dodge.along ~stick)
-
-let presses deg rest =
-  List.filter_map
-    (fun m -> Input.stick_move_press ~release_ms:0 (turned_move deg m))
-    rest
 
 (* What a batch's frames add up to: the walk's place off its line, and the
    turn the last frame asked for. *)

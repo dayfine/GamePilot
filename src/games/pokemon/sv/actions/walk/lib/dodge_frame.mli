@@ -96,12 +96,6 @@ type watch = {
     waypoint key frames' heading), and whether the walk arrived: the followed
     landmark showed past [arrive_x_px], or the key-frame gate held. *)
 
-val still : float
-(** A stick this small is a pause in the recording: nothing is run at. *)
-
-val presses : float -> Sv_rules.Walk_args.stick_move list -> Wire.command list
-(** The moves turned by this many degrees, as presses. *)
-
 val turned : setup -> Sv_rules.Keyframe_steer.turned
 (** The recording's own camera turn between two of its ms. *)
 
