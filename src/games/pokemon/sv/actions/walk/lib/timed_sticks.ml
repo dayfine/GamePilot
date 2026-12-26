@@ -84,6 +84,11 @@ let unexpected_dialog failed =
 
 (* With [no_dialog] the moves meet no talk: a dialog that cuts them is a fall's
    warp back (or a talk the plan does not know), and fails them. *)
+let rec first ms : Walk.stick_move list -> Walk.stick_move list = function
+  | m :: rest when m.hold_ms < ms -> m :: first (ms - m.hold_ms) rest
+  | m :: _ when ms > 0 -> [ { m with hold_ms = ms } ]
+  | _ -> []
+
 let no_talk ~failed check_interrupt () =
   match check_interrupt () with
   | Ok Map_walk.Talk_started -> Error (unexpected_dialog failed)

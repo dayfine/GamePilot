@@ -1,6 +1,11 @@
 module Walk = Sv_rules.Walk_args
 
-type batch = { asked_ms : float; from_ms : float; moves : Walk.stick_move list }
+type batch = {
+  asked_ms : float;
+  from_ms : float;
+  moves : Walk.stick_move list;
+  turned : bool;
+}
 
 (* Latest first. *)
 type t = batch list
@@ -19,7 +24,11 @@ let add t batch =
   let old b = batch.asked_ms -. b.asked_ms > oldest_ms in
   batch :: until_one ~old t
 
-let let_go t ~at_ms = add t { asked_ms = at_ms; from_ms = at_ms; moves = [] }
+let let_go t ~at_ms =
+  add t { asked_ms = at_ms; from_ms = at_ms; moves = []; turned = false }
+
+let asked_by t ms = List.filter (fun b -> b.asked_ms <= ms) t
+let turned_since t ms = List.exists (fun b -> b.turned && b.asked_ms > ms) t
 
 let still hold_ms : Walk.stick_move =
   {
@@ -58,3 +67,23 @@ let rec between t ~from_ms ~to_ms =
       in
       if b.from_ms <= from_ms then run
       else between earlier ~from_ms ~to_ms:b.from_ms @ run
+
+let kept t ~from_ms ~to_ms =
+  let moves = between t ~from_ms ~to_ms in
+  let add ms (m : Walk.stick_move) = ms + m.hold_ms in
+  (to_ms -. float_of_int (List.fold_left add 0 moves), moves)
+
+let standing = List.map (fun (m : Walk.stick_move) -> { m with x = 0.; y = 0. })
+
+let stands_within t ~from_ms ~ms =
+  between t ~from_ms ~to_ms:(from_ms +. ms)
+  |> List.exists (fun (m : Walk.stick_move) ->
+         (m.x, m.y) = (0., 0.) && m.right_stick = (0., 0.))
+
+let stood_until t ~from_ms ~to_ms =
+  let start_ms, moves = kept t ~from_ms ~to_ms in
+  let stand (at_ms, stood_ms) (m : Walk.stick_move) =
+    let at_ms = at_ms +. float_of_int m.hold_ms in
+    (at_ms, if (m.x, m.y) = (0., 0.) then at_ms else stood_ms)
+  in
+  snd (List.fold_left stand (start_ms, to_ms) moves)

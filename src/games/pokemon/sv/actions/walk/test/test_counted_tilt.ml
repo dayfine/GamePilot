@@ -17,7 +17,7 @@ let move ?(up = 0.) hold_ms : Walk.stick_move =
   }
 
 let batch ?(from_ms = 0.) moves sent =
-  Sent.add sent { asked_ms = from_ms; from_ms; moves }
+  Sent.add sent { asked_ms = from_ms; from_ms; moves; turned = false }
 
 let start = Counted.(start ~tilt:usual ~t_ms:0.)
 

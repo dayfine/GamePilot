@@ -94,12 +94,24 @@ let onto_stands (setup : setup) (state : state) (w : watch) =
   ( { setup with recording = setup.stands; stands = []; standing = true },
     { state with plan = Planned_dodge.standing state.plan; tail = false } )
 
+(* Less moves the player nowhere else in a stretch's time. *)
+let least_deg = 1.
+
+let turns (state : state) = function
+  | None -> false
+  | Some (r : runs_on) -> Float.abs (state.deg -. r.turned_by) >= least_deg
+
 let sent ~(before : state) (state : state) ~start moves =
   let asked_ms =
     Option.fold ~none:start ~some:(fun (r : runs_on) -> r.at_ms) before.runs_on
   in
   let batch : Sent_sticks.batch =
-    { asked_ms; from_ms = start; moves = turned_moves state.deg moves }
+    {
+      asked_ms;
+      from_ms = start;
+      moves = turned_moves state.deg moves;
+      turned = turns state before.runs_on;
+    }
   in
   { state with sent = Sent_sticks.add state.sent batch }
 
