@@ -364,3 +364,15 @@
  (name test_point_map_files)
  (modules test_point_map_files)
  (libraries ounit2 matchers gamepilot.sv_nav gamepilot.sv_walk))
+
+(test
+ (name test_live_place_log)
+ (modules test_live_place_log)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.strings
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_nav
+  gamepilot.sv_walk))

@@ -33,18 +33,32 @@ let plain_overworld (f : Walk_and_talk_steps.raced_frame) =
   && f.screen.dialog = No_dialog
   && Option.is_none f.battle_slot
 
-let race ~picture ~screen_of cs ~started ~stop =
-  let look_probes = look_probes ~picture in
-  let looks = List.map (fun (p : Wire.probe_spec) -> p.id) look_probes in
+let race_looking ~picture cs ~started ~stop =
+  Effects.with_probes (Battle_menu.probes ~picture) @@ fun () ->
+  Effects.with_sampled_probes ~rest_ms (look_probes ~picture) @@ fun () ->
+  started (Effects.now ());
+  match Effects.race cs ~stop with
+  | Effects.Stopped m -> Some m.t_ms
+  | Effects.Finished _ -> None
+
+let race ?place_log ~picture ~screen_of cs ~started ~stop =
+  let log_place f = Option.iter f place_log in
+  let looks =
+    List.map (fun (p : Wire.probe_spec) -> p.id) (look_probes ~picture)
+  in
   let stop_at (m : Effects.measurements) =
+    let battle_slot = Battle_menu.read m in
+    log_place (Live_place_log.saw m ~in_battle:(Option.is_some battle_slot));
     let frame : Walk_and_talk_steps.raced_frame =
-      { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
+      { screen = screen_of m; t_ms = m.t_ms; battle_slot }
     in
     (looked_at ~looks m || not (plain_overworld frame)) && stop frame (seen m)
   in
-  Effects.with_probes (Battle_menu.probes ~picture) @@ fun () ->
-  Effects.with_sampled_probes ~rest_ms look_probes @@ fun () ->
-  started (Effects.now ());
-  match Effects.race cs ~stop:stop_at with
-  | Effects.Stopped _ -> true
-  | Effects.Finished _ -> false
+  let started t_ms =
+    started t_ms;
+    log_place (Live_place_log.sent cs ~t_ms)
+  in
+  log_place Live_place_log.choose_maps;
+  let stopped_at = race_looking ~picture cs ~started ~stop:stop_at in
+  log_place (Live_place_log.race_ended ~stopped_at);
+  Option.is_some stopped_at

@@ -17,6 +17,9 @@ let nearest maps place =
   List.sort (fun a b -> Float.compare (off a) (off b)) maps
   |> List.filteri (fun i _ -> i < maps_read)
 
+let covered maps (place : Goal_walk.pose) =
+  List.exists (fun map -> map.stand.player.x <= place.x) maps
+
 (* [doubted]: a place read but not believed yet, moved on by the same sticks. *)
 type t = { track : Stick_track.t; doubted : Stick_track.t option; lost : bool }
 

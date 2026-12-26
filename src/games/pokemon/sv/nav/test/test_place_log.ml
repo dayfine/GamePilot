@@ -64,6 +64,15 @@ let test_nearest_three _ =
     (names (Log.nearest maps { x = 0.; y = 2.9; heading = 0. }))
     (elements_are [ equal_to "m3"; equal_to "m2"; equal_to "m4" ])
 
+(* These maps stand at right 0. *)
+let test_covered_from_the_leftmost_map_on _ =
+  let covered x = Log.covered maps { x; y = 9.; heading = 0. } in
+  let is = equal_to ~printer:string_of_bool in
+  assert_that (covered (-0.1)) (is false);
+  assert_that (covered 0.) (is true);
+  assert_that (covered 3.) (is true);
+  assert_that (Log.covered [] { x = 0.; y = 0.; heading = 0. }) (is false)
+
 let read t ms y =
   let near = Log.nearest maps (Log.due t ~t_ms:ms) in
   Log.read t ~maps:near (picture ms ~maps:near ~y)
@@ -103,6 +112,8 @@ let () =
     ("place_log"
     >::: [
            "the three nearest maps" >:: test_nearest_three;
+           "covered from the leftmost map on"
+           >:: test_covered_from_the_leftmost_map_on;
            "a believed place moves the count"
            >:: test_a_believed_place_moves_the_count;
            "an unexpected place waits for a second"

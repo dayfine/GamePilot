@@ -47,6 +47,9 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
   let memory = Live_walk_and_talk.memory () in
   let run ~on_event =
     holding_walk_probes inputs checkpoint ~backend @@ fun () ->
+    Sv_walk.Live_place_log.holding ~picture:backend.viewport ~log
+      inputs.place_maps
+    @@ fun place_log ->
     Story.run ~on_event ~save_end ~log ~backend ~l_stick_png:inputs.l_stick_png
       ~options:inputs.options
       ~new_game:(play_new_game inputs ~log ~backend)
@@ -60,8 +63,8 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
       ~rescue_legendary:
         (Sv_autostory.Live_rescue_legendary.run ~picture:backend.viewport ~log)
       ~walk_and_talk:
-        (Live_walk_and_talk.run ~memory ~picture:backend.viewport ~log
-           inputs.overworld)
+        (Live_walk_and_talk.run ~memory ?place_log ~picture:backend.viewport
+           ~log inputs.overworld)
       ~save:
         (Live_walk_and_talk.end_save ~picture:backend.viewport ~log
            inputs.overworld)

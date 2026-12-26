@@ -15,6 +15,7 @@ type t = {
   starter : Sv_actions.Starter_choice.t;
   game : Sv_actions.Game_choice.t;
   home_arts : (Sv_readers.Home_tile.game * string) list;
+  place_maps : Sv_walk.Point_map_files.t option;
 }
 
 let read_prompt () =
@@ -109,6 +110,7 @@ let read ~options (plans : Sv_engine.Plan.t list) =
   let* map_tutorial = Live_map_tutorial.read_templates ~language in
   let* overworld = Sv_walk.Live_overworld.read_templates ~language in
   let* home_arts = Running_game_check.read_arts () in
+  let* place_maps = Place_map_dir.read () in
   Ok
     {
       l_stick_png;
@@ -120,4 +122,5 @@ let read ~options (plans : Sv_engine.Plan.t list) =
       starter;
       game;
       home_arts;
+      place_maps;
     }

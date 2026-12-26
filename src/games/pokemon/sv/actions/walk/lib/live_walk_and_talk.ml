@@ -156,7 +156,7 @@ let wait_until t =
            m.t_ms >= t)
         : Effects.awaited)
 
-let run ?(memory = memory ()) ~picture ~log t play =
+let run ?(memory = memory ()) ?place_log ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
   let steps : Walk_and_talk.game_steps =
@@ -196,7 +196,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
           | Effects.Stopped _ -> true
           | Effects.Finished _ -> false);
       race_battle = race_battle_live ~picture;
-      race_dodging = Live_dodge_race.race ~picture ~screen_of;
+      race_dodging = Live_dodge_race.race ?place_log ~picture ~screen_of;
       race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;

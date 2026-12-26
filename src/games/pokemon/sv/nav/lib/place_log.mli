@@ -9,6 +9,11 @@ val nearest : map list -> Goal_walk.pose -> map list
 (** The three maps whose own players stood nearest, the nearest first; fewer
     when there are no more. *)
 
+val covered : map list -> Goal_walk.pose -> bool
+(** Whether the maps show the ground here. They start at the one furthest left:
+    the first route, Station 2 to 3, runs to the right, and its first stretch
+    has none. *)
+
 type t
 (** The walk's place as the sticks and the pictures so far tell it. *)
 
