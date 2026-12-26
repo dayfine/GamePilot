@@ -23,8 +23,9 @@ let tcfg =
 
 let still = tcfg.still
 
-(* A stick a little longer than 1 is taken along an axis but not turned toward
-   one: the game runs no faster on it. *)
+(* The daemon limits x and y each to 1, so a stick a little longer than 1 is
+   taken between the axes and refused once turned onto one. The game runs no
+   faster on it. *)
 let shortened (x, y) =
   let long = Float.hypot x y in
   if long > 1. then (x /. long, y /. long) else (x, y)

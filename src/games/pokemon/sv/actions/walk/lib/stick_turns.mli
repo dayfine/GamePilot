@@ -2,8 +2,12 @@
     and what a frame shows as seen along it. GamePilot's own. *)
 
 type turn_cfg = {
-  min_turn_ms : float;  (** a turn is held at least this long *)
-  min_turn_change_deg : float;  (** a change of turn is at least this much *)
+  min_turn_ms : float;
+      (** a turn is held at least this long before another, but not when fleeing
+          a "!" *)
+  min_turn_change_deg : float;
+      (** a change of turn is at least this much, but a turn may always go back
+          to 0 *)
   corridor_turn_change_deg : float;  (** the same while centring *)
   still : float;  (** a stick this small is a pause: nothing is run at *)
   flee_change_deg : float;  (** the least change that turns at once from a "!" *)
