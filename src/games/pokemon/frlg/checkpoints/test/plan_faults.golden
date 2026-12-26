@@ -1636,7 +1636,7 @@ out_of_center: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/03-drowzee.plan.json
 to_grass: wild battle: 1 variants, 0 fail
 to_grass: wild battle, flash missed: 1 variants, 0 fail
-to_grass: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on Route11 (15, 11) east, reckoned on Route11 (15, 13) east
+to_grass: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on VermilionCity (35, 10) east, reckoned on Route11 (15, 13) east
 to_grass: wild battle, flash seen late: 1 variants, 0 fail
 to_grass: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route11): FAILED: on Route11 (13, 13) east, reckoned on Route11 (15, 13) east
 back_to_pc: late warp fade: 1 variants, 0 fail
@@ -1758,7 +1758,7 @@ unown.to_pc: late warp fade: 1 variants, 0 fail
 unown.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 unown.to_pc: warp no-op once: 1 variants, 0 fail
 unown.to_pc: warp no-op: 1 variants, 0 fail
-unown.to_pc: dropped turn tap: 4 variants, 0 fail
+unown.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 unown.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 unown.outside: late warp fade: 1 variants, 0 fail
 unown.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -1783,7 +1783,7 @@ mantine.to_pc: late warp fade: 1 variants, 0 fail
 mantine.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 mantine.to_pc: warp no-op once: 1 variants, 0 fail
 mantine.to_pc: warp no-op: 1 variants, 0 fail
-mantine.to_pc: dropped turn tap: 4 variants, 0 fail
+mantine.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 mantine.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 mantine.outside: late warp fade: 1 variants, 0 fail
 mantine.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -1838,7 +1838,7 @@ seel.to_pc: late warp fade: 1 variants, 0 fail
 seel.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 seel.to_pc: warp no-op once: 1 variants, 0 fail
 seel.to_pc: warp no-op: 1 variants, 0 fail
-seel.to_pc: dropped turn tap: 4 variants, 0 fail
+seel.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 seel.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 seel.outside: late warp fade: 1 variants, 0 fail
 seel.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -1872,7 +1872,7 @@ dewgong.to_pc: late warp fade: 1 variants, 0 fail
 dewgong.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 dewgong.to_pc: warp no-op once: 1 variants, 0 fail
 dewgong.to_pc: warp no-op: 1 variants, 0 fail
-dewgong.to_pc: dropped turn tap: 4 variants, 0 fail
+dewgong.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 dewgong.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 dewgong.outside: late warp fade: 1 variants, 0 fail
 dewgong.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -1901,7 +1901,7 @@ ponyta.to_pc: late warp fade: 1 variants, 0 fail
 ponyta.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 ponyta.to_pc: warp no-op once: 1 variants, 0 fail
 ponyta.to_pc: warp no-op: 1 variants, 0 fail
-ponyta.to_pc: dropped turn tap: 4 variants, 0 fail
+ponyta.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 ponyta.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 ponyta.outside: late warp fade: 1 variants, 0 fail
 ponyta.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -1955,7 +1955,7 @@ diglett.to_spot: late warp fade: 1 variants, 0 fail
 diglett.to_spot: slow fade-in after every warp: 1 variants, 0 fail
 diglett.to_spot: warp no-op once: 2 variants, 0 fail
 diglett.to_spot: warp no-op: 2 variants, 0 fail
-diglett.to_spot: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on DiglettsCave_B1F (82, 71) west, reckoned on DiglettsCave_B1F (81, 71) west
+diglett.to_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 diglett.to_spot: wild battle, flash seen late: 1 variants, 0 fail
 diglett.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route11): FAILED: no_warp_fade: no fade after the hold onto the warp
 diglett.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
@@ -1971,7 +1971,7 @@ dugtrio.to_spot: late warp fade: 1 variants, 0 fail
 dugtrio.to_spot: slow fade-in after every warp: 1 variants, 0 fail
 dugtrio.to_spot: warp no-op once: 2 variants, 0 fail
 dugtrio.to_spot: warp no-op: 2 variants, 0 fail
-dugtrio.to_spot: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on DiglettsCave_B1F (82, 71) west, reckoned on DiglettsCave_B1F (81, 71) west
+dugtrio.to_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 dugtrio.to_spot: wild battle, flash seen late: 1 variants, 0 fail
 dugtrio.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route11): FAILED: no_warp_fade: no fade after the hold onto the warp
 dugtrio.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
@@ -2032,7 +2032,7 @@ incense.to_pc: late warp fade: 1 variants, 0 fail
 incense.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 incense.to_pc: warp no-op once: 1 variants, 0 fail
 incense.to_pc: warp no-op: 1 variants, 0 fail
-incense.to_pc: dropped turn tap: 4 variants, 0 fail
+incense.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 outside: late warp fade: 1 variants, 0 fail
 outside: slow fade-in after every warp: 1 variants, 0 fail
 outside: warp no-op once: 1 variants, 0 fail
@@ -2200,7 +2200,7 @@ to_harbor: late warp fade: 1 variants, 0 fail
 to_harbor: slow fade-in after every warp: 1 variants, 0 fail
 to_harbor: warp no-op once: 1 variants, 0 fail
 to_harbor: warp no-op: 1 variants, 0 fail
-below_aide_row: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on VermilionCity (15, 8) west, not the target
+below_aide_row: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on VermilionCity (17, 8) north, reckoned on VermilionCity (15, 8) north
 to_center_outside: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (15, 7) north, not the target
 == dex_collection/plans/120-togepi.plan.json
 togepi.east_on_row_8: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (25, 8) east, reckoned on VermilionCity (27, 8) east
@@ -2244,7 +2244,7 @@ to_harbor: slow fade-in after every warp: 1 variants, 0 fail
 to_harbor: warp no-op once: 1 variants, 0 fail
 to_harbor: warp no-op: 1 variants, 0 fail
 to_harbor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
-below_aide_row: dropped turn tap: 3 variants, 1 fail; first: turn tap 7: FAILED: on VermilionCity (15, 8) west, not the target
+below_aide_row: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on VermilionCity (17, 8) north, reckoned on VermilionCity (15, 8) north
 to_center_outside: dropped turn tap: 1 variants, 1 fail; first: turn tap 1: FAILED: on VermilionCity (15, 7) north, not the target
 == dex_collection/plans/123-liptoo-chamber.plan.json
 tanoby.to_tanoby_shore: wild battle: 24 variants, 0 fail
@@ -2267,7 +2267,7 @@ unown.to_pc: late warp fade: 1 variants, 0 fail
 unown.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 unown.to_pc: warp no-op once: 1 variants, 0 fail
 unown.to_pc: warp no-op: 1 variants, 0 fail
-unown.to_pc: dropped turn tap: 4 variants, 0 fail
+unown.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 heal.walk: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 outside: late warp fade: 1 variants, 0 fail
 outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -2300,7 +2300,7 @@ voltorb.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/15-drowzee.plan.json
 drowzee.to_spot: wild battle: 1 variants, 0 fail
 drowzee.to_spot: wild battle, flash missed: 1 variants, 0 fail
-drowzee.to_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on Route11 (15, 11) east, reckoned on Route11 (15, 13) east
+drowzee.to_spot: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on VermilionCity (35, 10) east, reckoned on Route11 (15, 13) east
 drowzee.to_spot: wild battle, flash seen late: 1 variants, 0 fail
 drowzee.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route11): FAILED: on Route11 (13, 13) east, reckoned on Route11 (15, 13) east
 drowzee.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
@@ -3001,7 +3001,7 @@ krabby.outside: dropped turn tap: 1 variants, 0 fail
 == dex_collection/plans/72-sandshrew.plan.json
 sandshrew.to_spot: wild battle: 1 variants, 0 fail
 sandshrew.to_spot: wild battle, flash missed: 1 variants, 0 fail
-sandshrew.to_spot: dropped turn tap: 3 variants, 2 fail; first: turn tap 4: FAILED: on Route11 (15, 11) east, reckoned on Route11 (15, 13) east
+sandshrew.to_spot: dropped turn tap: 3 variants, 3 fail; first: turn tap 1: FAILED: on VermilionCity (35, 10) east, reckoned on Route11 (15, 13) east
 sandshrew.to_spot: wild battle, flash seen late: 1 variants, 0 fail
 sandshrew.to_spot: map-seam optical-flow drop: 1 variants, 1 fail; first: connection step 1 (VermilionCity -> Route11): FAILED: on Route11 (13, 13) east, reckoned on Route11 (15, 13) east
 sandshrew.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
@@ -3099,7 +3099,7 @@ magmar.to_pc: late warp fade: 1 variants, 0 fail
 magmar.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 magmar.to_pc: warp no-op once: 1 variants, 0 fail
 magmar.to_pc: warp no-op: 1 variants, 0 fail
-magmar.to_pc: dropped turn tap: 4 variants, 0 fail
+magmar.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 magmar.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 magmar.outside: late warp fade: 1 variants, 0 fail
 magmar.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3127,7 +3127,7 @@ natu.to_pc: late warp fade: 1 variants, 0 fail
 natu.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 natu.to_pc: warp no-op once: 1 variants, 0 fail
 natu.to_pc: warp no-op: 1 variants, 0 fail
-natu.to_pc: dropped turn tap: 4 variants, 0 fail
+natu.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 natu.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 natu.outside: late warp fade: 1 variants, 0 fail
 natu.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3155,7 +3155,7 @@ yanma.to_pc: late warp fade: 1 variants, 0 fail
 yanma.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 yanma.to_pc: warp no-op once: 1 variants, 0 fail
 yanma.to_pc: warp no-op: 1 variants, 0 fail
-yanma.to_pc: dropped turn tap: 4 variants, 0 fail
+yanma.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 yanma.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 yanma.outside: late warp fade: 1 variants, 0 fail
 yanma.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3183,7 +3183,7 @@ wooper.to_pc: late warp fade: 1 variants, 0 fail
 wooper.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 wooper.to_pc: warp no-op once: 1 variants, 0 fail
 wooper.to_pc: warp no-op: 1 variants, 0 fail
-wooper.to_pc: dropped turn tap: 4 variants, 0 fail
+wooper.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 wooper.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 wooper.outside: late warp fade: 1 variants, 0 fail
 wooper.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3211,7 +3211,7 @@ wobbuffet.to_pc: late warp fade: 1 variants, 0 fail
 wobbuffet.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 wobbuffet.to_pc: warp no-op once: 1 variants, 0 fail
 wobbuffet.to_pc: warp no-op: 1 variants, 0 fail
-wobbuffet.to_pc: dropped turn tap: 4 variants, 0 fail
+wobbuffet.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 wobbuffet.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 wobbuffet.outside: late warp fade: 1 variants, 0 fail
 wobbuffet.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3248,7 +3248,7 @@ spinarak.to_pc: late warp fade: 1 variants, 0 fail
 spinarak.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 spinarak.to_pc: warp no-op once: 1 variants, 0 fail
 spinarak.to_pc: warp no-op: 1 variants, 0 fail
-spinarak.to_pc: dropped turn tap: 4 variants, 0 fail
+spinarak.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 spinarak.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 spinarak.outside: late warp fade: 1 variants, 0 fail
 spinarak.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3285,7 +3285,7 @@ ledyba.to_pc: late warp fade: 1 variants, 0 fail
 ledyba.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 ledyba.to_pc: warp no-op once: 1 variants, 0 fail
 ledyba.to_pc: warp no-op: 1 variants, 0 fail
-ledyba.to_pc: dropped turn tap: 4 variants, 0 fail
+ledyba.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 ledyba.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 ledyba.outside: late warp fade: 1 variants, 0 fail
 ledyba.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3322,7 +3322,7 @@ heracross.to_pc: late warp fade: 1 variants, 0 fail
 heracross.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 heracross.to_pc: warp no-op once: 1 variants, 0 fail
 heracross.to_pc: warp no-op: 1 variants, 0 fail
-heracross.to_pc: dropped turn tap: 4 variants, 0 fail
+heracross.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 heracross.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 heracross.outside: late warp fade: 1 variants, 0 fail
 heracross.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3346,7 +3346,7 @@ qwilfish.to_pc: late warp fade: 1 variants, 0 fail
 qwilfish.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 qwilfish.to_pc: warp no-op once: 1 variants, 0 fail
 qwilfish.to_pc: warp no-op: 1 variants, 0 fail
-qwilfish.to_pc: dropped turn tap: 4 variants, 0 fail
+qwilfish.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 qwilfish.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 qwilfish.outside: late warp fade: 1 variants, 0 fail
 qwilfish.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3375,7 +3375,7 @@ sentret.to_pc: late warp fade: 1 variants, 0 fail
 sentret.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 sentret.to_pc: warp no-op once: 1 variants, 0 fail
 sentret.to_pc: warp no-op: 1 variants, 0 fail
-sentret.to_pc: dropped turn tap: 4 variants, 0 fail
+sentret.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 sentret.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 sentret.outside: late warp fade: 1 variants, 0 fail
 sentret.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3405,7 +3405,7 @@ phanpy.to_pc: late warp fade: 1 variants, 0 fail
 phanpy.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 phanpy.to_pc: warp no-op once: 1 variants, 0 fail
 phanpy.to_pc: warp no-op: 1 variants, 0 fail
-phanpy.to_pc: dropped turn tap: 4 variants, 0 fail
+phanpy.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 phanpy.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 phanpy.outside: late warp fade: 1 variants, 0 fail
 phanpy.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3435,7 +3435,7 @@ skarmory.to_pc: late warp fade: 1 variants, 0 fail
 skarmory.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 skarmory.to_pc: warp no-op once: 1 variants, 0 fail
 skarmory.to_pc: warp no-op: 1 variants, 0 fail
-skarmory.to_pc: dropped turn tap: 4 variants, 0 fail
+skarmory.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 skarmory.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 skarmory.outside: late warp fade: 1 variants, 0 fail
 skarmory.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3465,7 +3465,7 @@ larvitar.to_pc: late warp fade: 1 variants, 0 fail
 larvitar.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 larvitar.to_pc: warp no-op once: 1 variants, 0 fail
 larvitar.to_pc: warp no-op: 1 variants, 0 fail
-larvitar.to_pc: dropped turn tap: 4 variants, 0 fail
+larvitar.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 larvitar.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 larvitar.outside: late warp fade: 1 variants, 0 fail
 larvitar.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3494,7 +3494,7 @@ hoppip.to_pc: late warp fade: 1 variants, 0 fail
 hoppip.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 hoppip.to_pc: warp no-op once: 1 variants, 0 fail
 hoppip.to_pc: warp no-op: 1 variants, 0 fail
-hoppip.to_pc: dropped turn tap: 4 variants, 0 fail
+hoppip.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 hoppip.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 hoppip.outside: late warp fade: 1 variants, 0 fail
 hoppip.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3536,7 +3536,7 @@ swinub.to_pc: late warp fade: 1 variants, 0 fail
 swinub.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 swinub.to_pc: warp no-op once: 1 variants, 0 fail
 swinub.to_pc: warp no-op: 1 variants, 0 fail
-swinub.to_pc: dropped turn tap: 4 variants, 0 fail
+swinub.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 swinub.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 swinub.outside: late warp fade: 1 variants, 0 fail
 swinub.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3578,7 +3578,7 @@ delibird.to_pc: late warp fade: 1 variants, 0 fail
 delibird.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 delibird.to_pc: warp no-op once: 1 variants, 0 fail
 delibird.to_pc: warp no-op: 1 variants, 0 fail
-delibird.to_pc: dropped turn tap: 4 variants, 0 fail
+delibird.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 delibird.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 delibird.outside: late warp fade: 1 variants, 0 fail
 delibird.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3627,7 +3627,7 @@ slugma.to_pc: late warp fade: 1 variants, 0 fail
 slugma.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 slugma.to_pc: warp no-op once: 1 variants, 0 fail
 slugma.to_pc: warp no-op: 1 variants, 0 fail
-slugma.to_pc: dropped turn tap: 4 variants, 0 fail
+slugma.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 slugma.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 slugma.outside: late warp fade: 1 variants, 0 fail
 slugma.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3669,7 +3669,7 @@ sneasel.to_pc: late warp fade: 1 variants, 0 fail
 sneasel.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 sneasel.to_pc: warp no-op once: 1 variants, 0 fail
 sneasel.to_pc: warp no-op: 1 variants, 0 fail
-sneasel.to_pc: dropped turn tap: 4 variants, 0 fail
+sneasel.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 sneasel.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 sneasel.outside: late warp fade: 1 variants, 0 fail
 sneasel.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3697,7 +3697,7 @@ marill.to_pc: late warp fade: 1 variants, 0 fail
 marill.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 marill.to_pc: warp no-op once: 1 variants, 0 fail
 marill.to_pc: warp no-op: 1 variants, 0 fail
-marill.to_pc: dropped turn tap: 4 variants, 0 fail
+marill.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 marill.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 marill.outside: late warp fade: 1 variants, 0 fail
 marill.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3721,7 +3721,7 @@ remoraid.to_pc: late warp fade: 1 variants, 0 fail
 remoraid.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 remoraid.to_pc: warp no-op once: 1 variants, 0 fail
 remoraid.to_pc: warp no-op: 1 variants, 0 fail
-remoraid.to_pc: dropped turn tap: 4 variants, 0 fail
+remoraid.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 remoraid.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 remoraid.outside: late warp fade: 1 variants, 0 fail
 remoraid.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3749,7 +3749,7 @@ dunsparce.to_pc: late warp fade: 1 variants, 0 fail
 dunsparce.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 dunsparce.to_pc: warp no-op once: 1 variants, 0 fail
 dunsparce.to_pc: warp no-op: 1 variants, 0 fail
-dunsparce.to_pc: dropped turn tap: 4 variants, 0 fail
+dunsparce.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 dunsparce.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 dunsparce.outside: late warp fade: 1 variants, 0 fail
 dunsparce.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3783,7 +3783,7 @@ murkrow.to_pc: late warp fade: 1 variants, 0 fail
 murkrow.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 murkrow.to_pc: warp no-op once: 1 variants, 0 fail
 murkrow.to_pc: warp no-op: 1 variants, 0 fail
-murkrow.to_pc: dropped turn tap: 4 variants, 0 fail
+murkrow.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 murkrow.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 murkrow.outside: late warp fade: 1 variants, 0 fail
 murkrow.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -3817,7 +3817,7 @@ misdreavus.to_pc: late warp fade: 1 variants, 0 fail
 misdreavus.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 misdreavus.to_pc: warp no-op once: 1 variants, 0 fail
 misdreavus.to_pc: warp no-op: 1 variants, 0 fail
-misdreavus.to_pc: dropped turn tap: 4 variants, 0 fail
+misdreavus.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 misdreavus.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 misdreavus.outside: late warp fade: 1 variants, 0 fail
 misdreavus.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -4028,7 +4028,7 @@ articuno.outside: warp no-op once: 1 variants, 0 fail
 articuno.outside: warp no-op: 1 variants, 0 fail
 articuno.outside: dropped turn tap: 1 variants, 0 fail
 == legendaries/plans/20-to-mt-ember.plan.json
-to_vermilion_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 to_kindle_south_shore: late warp fade: 1 variants, 0 fail
 to_kindle_south_shore: slow fade-in after every warp: 1 variants, 0 fail
 to_kindle_south_shore: warp no-op once: 1 variants, 0 fail
@@ -4099,7 +4099,7 @@ moltres.to_pc: late warp fade: 1 variants, 0 fail
 moltres.to_pc: slow fade-in after every warp: 1 variants, 0 fail
 moltres.to_pc: warp no-op once: 1 variants, 0 fail
 moltres.to_pc: warp no-op: 1 variants, 0 fail
-moltres.to_pc: dropped turn tap: 4 variants, 0 fail
+moltres.to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 moltres.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 moltres.outside: late warp fade: 1 variants, 0 fail
 moltres.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -4193,7 +4193,7 @@ to_pc: late warp fade: 1 variants, 0 fail
 to_pc: slow fade-in after every warp: 1 variants, 0 fail
 to_pc: warp no-op once: 1 variants, 0 fail
 to_pc: warp no-op: 1 variants, 0 fail
-to_pc: dropped turn tap: 4 variants, 0 fail
+to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 outside: late warp fade: 1 variants, 0 fail
 outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -4240,7 +4240,7 @@ to_pc: late warp fade: 1 variants, 0 fail
 to_pc: slow fade-in after every warp: 1 variants, 0 fail
 to_pc: warp no-op once: 1 variants, 0 fail
 to_pc: warp no-op: 1 variants, 0 fail
-to_pc: dropped turn tap: 4 variants, 0 fail
+to_pc: dropped turn tap: 4 variants, 1 fail; first: turn tap 4: FAILED: no_warp_fade: no fade after the hold onto the warp
 deoxys.to_nurse: dropped turn tap: 2 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity_PokemonCenter_1F (11, 3) north, reckoned on VermilionCity_PokemonCenter_1F (7, 4) north
 deoxys.outside: late warp fade: 1 variants, 0 fail
 deoxys.outside: slow fade-in after every warp: 1 variants, 0 fail
@@ -4413,7 +4413,7 @@ to_one_island_sailor: warp no-op once: 2 variants, 0 fail
 to_one_island_sailor: warp no-op: 2 variants, 0 fail
 to_one_island_sailor: dropped turn tap: 2 variants, 1 fail; first: turn tap 1: FAILED: no_warp_fade: no fade after the hold onto the warp
 == roaming_rng/plans/04-back-to-celio.plan.json
-to_vermilion_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 below_celio: late warp fade: 1 variants, 0 fail
 below_celio: slow fade-in after every warp: 1 variants, 0 fail
 below_celio: warp no-op once: 2 variants, 0 fail
@@ -4492,7 +4492,7 @@ to_center_west_of_trigger: warp no-op once: 2 variants, 0 fail
 to_center_west_of_trigger: warp no-op: 2 variants, 0 fail
 to_center_west_of_trigger: dropped turn tap: 2 variants, 1 fail; first: turn tap 4: FAILED: on OneIsland_PokemonCenter_1F (10, 7) east, reckoned on OneIsland_PokemonCenter_1F (11, 7) east
 == sevii_story/plans/07-celio-asks-for-ruby.plan.json
-to_vermilion_sailor: dropped turn tap: 3 variants, 1 fail; first: turn tap 4: FAILED: on VermilionCity (35, 30) south, reckoned on VermilionCity (24, 32) south
+to_vermilion_sailor: dropped turn tap: 3 variants, 2 fail; first: turn tap 1: FAILED: on VermilionCity (31, 16) south, reckoned on VermilionCity (24, 32) south
 below_celio: late warp fade: 1 variants, 0 fail
 below_celio: slow fade-in after every warp: 1 variants, 0 fail
 below_celio: warp no-op once: 2 variants, 0 fail
@@ -4915,7 +4915,7 @@ to_grass: wild battle, flash seen late: 2 variants, 0 fail
 == slow fade-in after every warp: 560 variants, 0 fail, on 0 route events
 == warp no-op once: 738 variants, 41 fail, on 32 route events
 == warp no-op: 738 variants, 0 fail, on 0 route events
-== dropped turn tap: 2843 variants, 1236 fail, on 783 route events
+== dropped turn tap: 2843 variants, 1279 fail, on 816 route events
 == wild battle, flash seen late: 1300 variants, 90 fail, on 43 route events
 == wild battle seen after a hold to a wall: 414 variants, 3 fail, on 3 route events
 == map-seam optical-flow drop: 70 variants, 51 fail, on 49 route events
