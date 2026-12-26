@@ -3,8 +3,7 @@
     tell where the next is due. One that is not there may still be right: the
     picture is late, something held the player, or the count went wrong. One
     such place proves nothing; more of them that agree do. Distances are seconds
-    of running, times the daemon's in ms. GamePilot's own, from
-    [dev/sv/lay_while_walking.py], which steered walks from outside. *)
+    of running, times the daemon's in ms. GamePilot's own. *)
 
 type t
 (** The last place believed, the sticks since, and the places doubted since. *)

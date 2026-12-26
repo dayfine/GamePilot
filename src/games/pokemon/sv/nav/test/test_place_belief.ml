@@ -2,7 +2,7 @@
    places for each rule, then three walks on the sticks our own console runs
    sent. area_zero_beliefs.json holds those sticks and the times of the pictures
    that showed a place; the places, and when they were read, are made up. What
-   dev/sv/lay_while_walking.py makes of each must be the same here. *)
+   the Python tool that steered them makes of each must be the same here. *)
 open OUnit2
 open Matchers
 module Belief = Sv_nav.Place_belief
