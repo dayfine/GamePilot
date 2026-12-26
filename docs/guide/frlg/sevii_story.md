@@ -48,6 +48,8 @@ Also:
 - For 08 to 10, a member that knows Surf and one that knows Strength; for 10, an Escape Rope
   each (in 10 Fly brings you back to One Island). No Rock Smash: every walk goes round the rocks. Super Repels help
   (fewer wild battles mid-walk) but are not required: a repel step with none in the bag is passed by.
+- **FireRed or LeafGreen, English.** For LeafGreen pass `--options game=leafgreen`, so a Switch run opens
+  LeafGreen's tile on HOME.
 - Bring a strong sweeper (default `blastoise`; pass `--options sweeper=SPECIES` for another
   starter): the program moves it to the front before Three Island's Bikers, and it fights every
   trainer battle on its own (see "Known limits").
@@ -59,6 +61,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
+| `game` | firered \| leafgreen | default `firered` | the game played: its tile on the Switch HOME and its RNG seed table |
 | `sweeper` | text | default `blastoise` | party member that leads and sweeps battles (species slug) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; without it the first member whose moves include FLY flies; each Fly checks its menu lists FLY |
 <!-- /generated -->
