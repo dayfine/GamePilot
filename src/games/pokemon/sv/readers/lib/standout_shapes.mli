@@ -31,10 +31,20 @@ type range = { low : float; high : float }
 val within : range -> float -> bool
 (** Whether a measure is in the range. *)
 
-val usable : ?near:bool -> Wire.Blob_find.blob -> bool
-(** Not a whole backdrop's, the minimap's or the subtitles' rows'; with [near]
-    what is taller than 50 px, as letters alone are not, counts in those rows
-    too. *)
+val text : Wire.Blob_find.blob list -> box option
+(** The box round all that may be letters of subtitles or a prompt: the small
+    pale pieces in their rows. *)
+
+(** Which pieces count in the rows of subtitles and prompts. *)
+type low_rows =
+  | Taller_than_letters  (** those that no letter is as tall as *)
+  | Not_text of box option
+      (** all but those that touch the {!text}; a yellow or orange one counts
+          there too *)
+
+val usable : low_rows -> Wire.Blob_find.blob -> bool
+(** Not a whole backdrop's or the minimap's, nor one that {!low_rows} leaves
+    out. *)
 
 val joined : Wire.Blob_find.blob list -> Wire.Blob_find.blob list list
 (** Those that touch, together. *)
@@ -62,6 +72,7 @@ type shape = {
   warm_beside : float;
       (** the warm pixels within 200 px of the box and not in it *)
   paint_beside : float;  (** those of the walls' paint among them *)
+  beam : bool;  (** a column of light, as stands over an item *)
 }
 (** One thing that stands out from the ground. *)
 

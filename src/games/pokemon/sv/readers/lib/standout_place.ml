@@ -6,7 +6,7 @@ let half = 0.5
 let player = { left = 850.; right = 1070.; top = 520.; bottom = 1000. }
 
 (* The player's own middle alone, from the hair down: lit from a hall's lamps
-   the hair is yellow, no other part is. *)
+   the hair is yellow. *)
 let players_middle = { player with left = 905.; right = 1015.; top = 490. }
 
 let inside player b =

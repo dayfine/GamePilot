@@ -14,27 +14,6 @@ let join a b =
 let width b = b.right -. b.left
 let height b = b.bottom -. b.top
 
-(* A cliff or the sky joins everything before it into one box. *)
-let backdrop_side = 700.
-
-(* The minimap's corner, and the rows of subtitles and prompts. *)
-let minimap = { left = 1560.; right = 1590.; top = 720.; bottom = 755. }
-let subtitle_top = 780.
-
-(* Joined letters read up to 49.5 px tall; with something pale behind them they
-   can pass this. *)
-let letter_height = 50.
-
-let usable ?(near = false) (b : Wire.Blob_find.blob) =
-  let x = box_of b in
-  let in_minimap =
-    x.left > minimap.left && x.right > minimap.right
-    && x.bottom > minimap.bottom
-  in
-  b.w < backdrop_side && b.h < backdrop_side
-  && (b.y < subtitle_top || (near && b.h > letter_height))
-  && not in_minimap
-
 (* The pieces of one Pokémon (body, mane, legs) lie this close together. *)
 let piece_gap = 9.
 
@@ -45,6 +24,52 @@ let closer_than gap a b =
   && b.top -. gap < a.bottom
 
 let touch = closer_than piece_gap
+
+let box_around first rest =
+  List.fold_left (fun a b -> join a (box_of b)) (box_of first) rest
+
+(* A cliff or the sky joins everything before it into one box. *)
+let backdrop_side = 700.
+
+(* The minimap's corner, and the rows of subtitles and prompts. *)
+let minimap = { left = 1560.; right = 1590.; top = 720.; bottom = 755. }
+let subtitle_top = 780.
+
+(* Letters are pale. Joined ones read up to 49.5 px tall; with something pale
+   behind them they can pass this. *)
+let letter_height = 50.
+let is_warm = Standout_colours.(is Warm)
+
+let is_letter (b : Wire.Blob_find.blob) =
+  Standout_colours.(is Pale) b && b.y >= subtitle_top && b.h <= letter_height
+
+let text blobs =
+  match List.filter is_letter blobs with
+  | [] -> None
+  | first :: rest -> Some (box_around first rest)
+
+type low_rows = Taller_than_letters | Not_text of box option
+
+(* No letter is orange, so an orange body counts even among them. *)
+let is_text text (b : Wire.Blob_find.blob) =
+  match text with
+  | Some area -> touch area (box_of b) && not (is_warm b)
+  | None -> false
+
+let counts_low low_rows (b : Wire.Blob_find.blob) =
+  match low_rows with
+  | Taller_than_letters -> b.h > letter_height
+  | Not_text text -> not (is_text text b)
+
+let usable low_rows (b : Wire.Blob_find.blob) =
+  let x = box_of b in
+  let in_minimap =
+    x.left > minimap.left && x.right > minimap.right
+    && x.bottom > minimap.bottom
+  in
+  b.w < backdrop_side && b.h < backdrop_side
+  && (b.y < subtitle_top || counts_low low_rows b)
+  && not in_minimap
 
 let joined blobs =
   let add groups b =
@@ -77,6 +102,7 @@ type shape = {
   ringed : float;  (** the ground round every piece, over the box's outline *)
   warm_beside : float;  (** warm pixels near the box and not in it *)
   paint_beside : float;  (** those of the walls' paint among them *)
+  beam : bool;  (** a column of light, as stands over an item *)
 }
 
 let sum f = List.fold_left (fun total b -> total +. f b) 0.
@@ -90,7 +116,6 @@ let ring (b : Wire.Blob_find.blob) = Option.value ~default:0. b.ground
 
 (* The colour whose pixels the others' already hold. *)
 let is_violet = Standout_colours.(is Violet)
-let is_warm = Standout_colours.(is Warm)
 let is_wall_paint = Standout_colours.(is Wall_paint)
 
 (* Pieces a shape is measured against, its own among them. *)
@@ -131,8 +156,17 @@ let colours_of held blobs =
     wall_paint = sum pixels held.paints /. Float.max 1. all;
   }
 
-let box_around first rest =
-  List.fold_left (fun a b -> join a (box_of b)) (box_of first) rest
+(* The light over an item is a pale column in a pink one, thin and at least half
+   full; a Flamigo's neck is wider or less full. *)
+let beam_aspect = 0.27
+let beam_fill = 0.5
+let beam_height = 30.
+
+let is_beam (b : Wire.Blob_find.blob) =
+  Standout_colours.(is Pale) b
+  && b.h >= beam_height
+  && b.w <= beam_aspect *. b.h
+  && b.fill >= beam_fill
 
 let shape_of held first rest =
   let blobs = first :: rest in
@@ -154,12 +188,13 @@ let shape_of held first rest =
       sum (fun b -> outline b *. ring b) blobs /. (width box +. height box);
     warm_beside = beside box held.warms;
     paint_beside = beside box held.paints;
+    beam = List.exists is_beam blobs;
   }
 
 (* Its joined pieces are shapes of their own. *)
 let light_violets blobs =
   List.filter Standout_colours.(is Light_violet) blobs
-  |> List.filter (fun b -> usable b)
+  |> List.filter (usable (Not_text (text blobs)))
   |> joined
 
 (* What the pieces of a whole body are found by, the violet ones among them. *)
@@ -167,7 +202,8 @@ let of_whole_body =
   Standout_colours.(
     among [ Warm; Red; Pink; Vivid_blue; Soft_blue; Pale; Violet ])
 
-let shapes ?near blobs =
+let shapes ?(near = false) blobs =
+  let low_rows = if near then Taller_than_letters else Not_text (text blobs) in
   let violets, others =
     List.filter of_whole_body blobs |> List.partition is_violet
   in
@@ -182,4 +218,4 @@ let shapes ?near blobs =
     | [] -> None
     | first :: rest -> Some (shape_of held first rest)
   in
-  List.filter (usable ?near) others |> joined |> List.filter_map shape
+  List.filter (usable low_rows) others |> joined |> List.filter_map shape
