@@ -249,15 +249,16 @@ let rec pick ~log ?(after = fun _ -> true) c =
    button wait (pret's msgbox), a page all the same. *)
 let arrowless_page_ms = 2000
 
-(* Neither list nor arrow in time: a box still up is an arrowless page, else
-   the list is still coming. *)
+let await_list trip ready =
+  M.await_screen ~timeout_ms:list_timeout_ms ~code:"no_seagallop_list"
+    "the sailor's list" ready
+  |> shown_choice trip
+
+(* Neither in time: a box still up is an arrowless page, else a late list. *)
 let after_still_box trip ready =
   match Effects.read () with
   | Some m when Dialog.dialog_up m -> None
-  | _ ->
-      shown_choice trip
-        (M.await_screen ~timeout_ms:list_timeout_ms ~code:"no_seagallop_list"
-           "the sailor's list" ready)
+  | _ -> await_list trip ready
 
 let list_or_page trip =
   let ready m = shown_choice trip m <> None || Dialog.advance_arrow m in
@@ -268,20 +269,28 @@ let list_or_page trip =
 (* Pages before the list: Vermilion's "Ah, you have a TRI-PASS."
    (VermilionCity_Text_BoardSeagallopTriPass), and a ticket's first showing
    (VermilionCity_EventScript_ShowMysticTicket), whose last page ("We'll be
-   happy to take you to NAVEL ROCK anytime.") waits with no arrow; A turns
-   each. The Sevii sailors ask at once. *)
-let rec open_list trip pages =
+   happy to take you to NAVEL ROCK anytime.") has no arrow; A turns each. *)
+let rec turn_pages trip pages =
   match list_or_page trip with
-  | Some c -> c
   | None when pages < M.max_pages ->
       M.press Wire.A ~cooldown_ms:M.page_press_ms;
-      open_list trip (pages + 1)
+      turn_pages trip (pages + 1)
+  | shown -> shown
+
+(* The Sevii sailors ask at once: an A there may pick from an unread list. *)
+let open_list trip =
+  let shown =
+    if trip.from = vermilion then turn_pages trip 0
+    else await_list trip (fun m -> shown_choice trip m <> None)
+  in
+  match shown with
+  | Some c -> c
   | None -> M.fail "no_seagallop_list" "the sailor's list did not show"
 
 let sail ~log trip =
   log (Printf.sprintf "Seagallop: %s to %s." trip.from trip.to_.name);
   M.press Wire.A ~cooldown_ms:talk_ms;
-  Effects.with_probes (probes trip) (fun () -> pick ~log (open_list trip 0));
+  Effects.with_probes (probes trip) (fun () -> pick ~log (open_list trip));
   M.raise_error
     (Scene_readings.settle ~await_fade_in:true Talk ~label:"Seagallop"
        ~battle_ends:false ~log)
