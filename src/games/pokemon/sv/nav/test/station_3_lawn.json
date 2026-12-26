@@ -1,5 +1,5 @@
 {
-  "about": "The last legs of console tries 16, 17 and 18 from Station 2 to Station 3 in Area Zero, from our own runs' pictures and sticks. right_stick: x, y, ms, from 1000 ms before the leg. pictures: ms from the leg's start, the grass's far edge in degrees below the middle, the huts in degrees right of it. laid: picture, start of the moves (ms), aim (degrees), when the huts were last sure (ms), and the right stick's x, y, ms, as dev/sv/run_to_the_huts.py gives them with a camera of 88 degrees a second. heading: the camera's at the start, chosen so that the huts lie at -35.",
+  "about": "The last legs of console tries 16, 17 and 18 from Station 2 to Station 3 in Area Zero, from our own runs' pictures and sticks. right_stick: x, y, ms, from 1000 ms before the leg. pictures: ms from the leg's start, the grass's far edge in degrees below the middle, the huts in degrees right of it. laid: picture, start of the moves (ms), aim (degrees), when the huts were last sure (ms), and the right stick's x, y, ms, as the steering used in those tries gives them with a camera of 88 degrees a second. heading: the camera's at the start, chosen so that the huts lie at -35.",
   "legs": [
     {
       "console_try": 16,

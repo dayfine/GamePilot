@@ -12,10 +12,10 @@ type t = {
 type lost = Unseen of float | Too_long of float
 type ahead = { points : float; tilted : float; run_ms : float }
 
-(* Of the general direction: other white things are not the station. *)
+(* Of the general direction: what lies further off is something else. *)
 let within_deg = 35.
 
-(* One find alone may be anything of that colour. *)
+(* One find alone may be something that only looks like the landmark. *)
 let agree_deg = 6.
 let agree_ms = 2000.
 

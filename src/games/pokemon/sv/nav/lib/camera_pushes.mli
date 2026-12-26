@@ -15,14 +15,15 @@ val tilted : Sv_rules.Walk_args.stick_move list -> span -> tilt:float -> float
 (** The same up and down, at the rate the camera has at [tilt]: right for the
     small tilts of a run, not for one that crosses the whole range. *)
 
-type by = {
+type camera_change = {
   turn : float;
   tilt : float;
   tilt_now : float;  (** how far down the camera looks before the tilt *)
 }
 (** What the camera is to do. *)
 
-val while_running : by -> run_ms:float -> Sv_rules.Walk_args.stick_move list
-(** Straight ahead for [run_ms], the left stick full up all the time, the camera
-    pushed gently at first: both ways at once for as long as both last. A push
-    of under 20 ms is left out. *)
+val while_running :
+  camera_change -> run_ms:float -> Sv_rules.Walk_args.stick_move list
+(** Straight ahead for [run_ms], or for as long as the pushes take when that is
+    longer: the left stick full up all the time, the camera pushed gently at
+    first, both ways at once for as long as both last. *)

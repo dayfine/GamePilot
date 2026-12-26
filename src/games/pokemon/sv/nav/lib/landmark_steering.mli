@@ -33,9 +33,8 @@ val start : leg -> at_ms:float -> t
 
 val look : t -> at_ms:float -> points:float -> view -> t
 (** After the picture of this time, in which the camera points to the heading
-    [points]. The landmark counts as seen when two finds in a row, at most 2 s
-    apart, agree within 6 degrees; one more than 35 degrees off the general
-    direction is something else. *)
+    [points]. The landmark counts as seen when two finds in a row, soon after
+    each other, agree; one far off the general direction is something else. *)
 
 val aim : t -> float
 (** Where to run: where the landmark was last surely seen, or the general
@@ -60,5 +59,5 @@ type ahead = {
 
 val next_moves : t -> view -> ahead -> Sv_rules.Walk_args.stick_move list
 (** The moves from there: always running, with one small turn and tilt at most.
-    A turn of under 3 degrees or a tilt of under 6 is not made; one laying turns
-    12 degrees and tilts 8 at most, and the next goes on from there. *)
+    Changes too small to matter are not made, and the next moves go on with what
+    is left of a large one. *)

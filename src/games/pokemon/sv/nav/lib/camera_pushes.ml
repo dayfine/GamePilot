@@ -1,7 +1,7 @@
 module Args = Sv_rules.Walk_args
 
 type span = { from_ms : float; until_ms : float }
-type by = { turn : float; tilt : float; tilt_now : float }
+type camera_change = { turn : float; tilt : float; tilt_now : float }
 
 (* A right stick pushed no further than this in all does not turn the camera.
    Between .089, which does nothing however long it is held, and .102, from
@@ -50,26 +50,27 @@ let summed (moves : Args.stick_move list) span rate =
     let within =
       Float.min ended span.until_ms -. Float.max began span.from_ms
     in
-    let by = rate (answered move.right_stick) *. Float.max 0. within in
-    (sum +. by, ended)
+    let degrees = rate (answered move.right_stick) *. Float.max 0. within in
+    (sum +. degrees, ended)
   in
   fst (List.fold_left add (0., 0.) moves)
 
 let turned moves span = summed moves span (fun (x, _) -> turn_rate x)
 let tilted moves span ~tilt = summed moves span (fun (_, y) -> tilt_rate y tilt)
 
-(* As in every walk so far: about 31 degrees a second to the side. *)
+(* The weakest push the game surely counts in full: about 31 degrees a second to
+   the side. *)
 let push = 0.35
 let least_push_ms = 20
 
 let ahead right_stick hold_ms : Args.stick_move =
   { x = 0.; y = 1.; right_stick; hold_ms; jump = false; dash = false }
 
-let while_running by ~run_ms =
-  let turn_ms = Float.abs by.turn /. turn_rate push in
-  let tilt_ms = Float.abs (by.tilt /. tilt_rate push by.tilt_now) in
-  let x = Float.copy_sign push by.turn in
-  let y = Float.copy_sign push (-.by.tilt) in
+let while_running change ~run_ms =
+  let turn_ms = Float.abs change.turn /. turn_rate push in
+  let tilt_ms = Float.abs (change.tilt /. tilt_rate push change.tilt_now) in
+  let x = Float.copy_sign push change.turn in
+  let y = Float.copy_sign push (-.change.tilt) in
   let both = Float.min turn_ms tilt_ms in
   let whole ms = Float.to_int (Float.round ms) in
   let pushes =
