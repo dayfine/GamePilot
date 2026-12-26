@@ -100,8 +100,8 @@ Runs on: mGBA, the Switch (in its GBA app).
 - An Unown's letter depends on the chamber: Monean Chamber has A and `?`; Liptoo Chamber has C, D, H, U
   and O. `--options letter=a` hunts only that letter; a letter the chamber does not have stops the run
   before any button. After a shiny catch the log names its letter, or says it is in doubt.
-- Each letter has its own box slot: A in Box 5, slot 28; B to Z in Box 2, slots 2 to 26; `!` in slot 27 and
-  `?` in slot 28 (slots counted from 1). Keep those free. The deposit stops, with the Unown still in the
+- Each letter has its own box slot: A in Box 5, slot 28; B to Z in Box 7, slots 6 to 30; `!` and `?` in
+  Box 2, slots 29 and 30 (slots counted from 1). Keep those free. The deposit stops, with the Unown still in the
   party, when the slot is held or the letter is in doubt: store it by hand.
 - Liptoo Chamber is hunted by trip. One checkpoint goes there from Seven Island, the next catches a
   shiny Unown and stays, so run it once per catch, and the last carries them to Vermilion's Center.
@@ -236,7 +236,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 122-up-grade | From anywhere outdoors in Kanto: the Up-Grade item ball in Five Island's Rocket Warehouse over the Seagallop, back outside Vermilion's Pokemon Center |
 | 123-liptoo-chamber | From outside Seven Island's Pokemon Center through Sevault Canyon and over the Tanoby Ruins' sea into Liptoo Chamber |
 | 124-unown-liptoo | On Liptoo Chamber's floor: a shiny Unown timed for the Switch, kept in the party |
-| 125-unown-c-d-home | From Liptoo Chamber to Vermilion's Pokemon Center: an Unown C and an Unown D, caught in that order, stored by letter in Box 2 |
+| 125-unown-c-d-home | From Liptoo Chamber to Vermilion's Pokemon Center: an Unown C and an Unown D, caught in that order, stored by letter in Box 7 |
 | 13-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
 | 14-voltorb | From anywhere outdoors: shiny Voltorb in Route 10's north grass, timed for the Switch, deposited and healed |
 | 15-drowzee | From anywhere outdoors: shiny Drowzee in Route 11's west grass, timed for the Switch, deposited and healed |
@@ -316,7 +316,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 98-murkrow | From anywhere outdoors in Kanto: Murkrow in Five Island's Lost Cave Room 1 (5% cave, Lv 22, FireRed only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 | 99-misdreavus | From anywhere outdoors in Kanto: Misdreavus in Five Island's Lost Cave Room 1 (5% cave, Lv 22, LeafGreen only) over the Seagallop, timed for the Switch (or regular catch with shiny=false), deposited and healed at Vermilion |
 
-<!-- plans: 1b53364d48c7 -->
+<!-- plans: 15a1e9e13db2 -->
 <!-- /generated -->
 
 

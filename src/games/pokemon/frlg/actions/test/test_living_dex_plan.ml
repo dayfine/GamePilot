@@ -253,7 +253,7 @@ let waiting_cases =
 let unown_cases =
   [
     stays ~trades "an Unown in its letter's slot is not taken for the A"
-      [ entry 2 3 (Some "unown") ];
+      [ entry 7 7 (Some "unown") ];
     ( "an Unown of no letter's slot goes to the A's" >:: fun _ ->
       match P.plan ~species_order ~trades [ entry 1 4 (Some "unown") ] with
       | Ok [ mv ] -> assert_that mv.to_ (equal_to { P.box = 5; pos = 27 })

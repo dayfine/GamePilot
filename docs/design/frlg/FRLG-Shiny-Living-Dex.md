@@ -432,8 +432,8 @@ and the boxes ACE keeps (13 from slot 7, 14). Only 65 species past #151 can come
 LeafGreen save at all (46 in both, 9 FireRed only, 10 LeafGreen only; section 7), so they are
 packed in national order into Boxes 5-7 (90 slots), each at a fixed position. Species the save
 can't have yet (LeafGreen only, link trades, eggs, second save) keep their slot empty, so later
-arrivals never shift the rest. The 25 spare slots stay at the end of Box 7; section 11 gives 18 of
-them to extras.
+arrivals never shift the rest. The 25 slots at the end of Box 7 hold Unown B to Z
+(section 11).
 
 | Box | Holds |
 |---|---|
@@ -694,16 +694,17 @@ from 0 (section 2). What a save holds today is in its local files (section 8), n
 | Box | Holds |
 |---|---|
 | 1 | holding: shiny duplicates, non-shinies |
-| 2 | Unown: B to Z at positions 1-25, `!` 26, `?` 27 ([FRLG-Unown.md](FRLG-Unown.md)); position 0 stays empty, as A is the living dex's own Unown |
+| 2 | extras kept for evolutions of later games (below); Unown `!` 28 and `?` 29; other shinies keep the positions left |
 | 3 | position 0 is ACE's glitch Pokémon, never moved or released; ACE swaps through position 1; the rest is spare for plain catches, never shinies |
 | 4 | intake, now full of plain catches |
 | 5-7 | #152-#386 (section 8): Box 7 uses positions 0-4 |
-| 7, positions 6-23 | extras kept for evolutions of later games (below); 5 and 24-29 stay free |
+| 7, positions 5-29 | Unown B to Z ([FRLG-Unown.md](FRLG-Unown.md)); A is the living dex's own Unown, in Box 5 |
 | 8-12 | #1-#150 |
 | 13 (slot 7 on), 14 | kept for ACE |
 
-Box 2 is a holding box until its Pokémon are moved to Box 1. `frlg.living_dex` still gathers
-duplicates into Boxes 1 and 2, so it must not run on this save until it knows these slots.
+`frlg.living_dex` still gathers duplicates into Boxes 1 and 2, so it must not run on this save until it
+knows the extras' slots. On this save Box 1 positions 11 and 13 look empty, but the game counts them as
+held: nothing can be stored there.
 
 ### Living-dex slots left: from this save
 
@@ -725,28 +726,28 @@ duplicates into Boxes 1 and 2, so it must not run on this save until it knows th
 - **Another save's choice or spare (10):** Hitmonlee, Charizard, Vaporeon, Jolteon, Flareon, Kabuto,
   Kabutops, Snorlax, Entei, Suicune.
 
-### Extras for later games: Box 7
+### Extras for later games: Box 2
 
 In National order; either stage named is accepted, unevolved until it leaves for the later game.
 
 | Position | Keep | For | From |
 |---|---|---|---|
-| 6 | Mankey or Primeape | Annihilape | wild |
-| 7 | Magnemite or Magneton | Magnezone | wild |
-| 8 | Lickitung | Lickilicky | egg |
-| 9 | Rhyhorn or Rhydon | Rhyperior | Safari Zone |
-| 10 | Tangela | Tangrowth | wild |
-| 11 | Scyther | Kleavor | Safari Zone |
-| 12 | Elekid or Electabuzz | Electivire | wild or egg |
-| 13 | Magby or Magmar | Magmortar | LeafGreen |
-| 14, 15, 16 | Eevee | Leafeon, Glaceon, Sylveon | another save, if one has them to spare |
-| 17 | Togepi or Togetic | Togekiss | a third Togepi egg |
-| 18 | Yanma | Yanmega | wild |
-| 19 | Murkrow | Honchkrow | wild |
-| 20 | Misdreavus | Mismagius | LeafGreen |
-| 21 | Dunsparce | Dudunsparce | wild |
-| 22 | Sneasel | Weavile | LeafGreen |
-| 23 | Swinub or Piloswine | Mamoswine | wild |
+| 8 | Mankey or Primeape | Annihilape | wild |
+| 10 | Magnemite or Magneton | Magnezone | wild |
+| 11 | Lickitung | Lickilicky | egg |
+| 12 | Rhyhorn or Rhydon | Rhyperior | Safari Zone |
+| 13 | Tangela | Tangrowth | wild |
+| 15 | Scyther | Kleavor | Safari Zone |
+| 16 | Elekid or Electabuzz | Electivire | wild or egg |
+| 17 | Magby or Magmar | Magmortar | LeafGreen |
+| 18, 19, 20 | Eevee | Leafeon, Glaceon, Sylveon | another save, if one has them to spare |
+| 21 | Togepi or Togetic | Togekiss | a third Togepi egg |
+| 22 | Yanma | Yanmega | wild |
+| 23 | Murkrow | Honchkrow | wild |
+| 24 | Misdreavus | Mismagius | LeafGreen |
+| 25 | Dunsparce | Dudunsparce | wild |
+| 26 | Sneasel | Weavile | LeafGreen |
+| 27 | Swinub or Piloswine | Mamoswine | wild |
 
 - Porygon-Z gets no copy (user, 2026-12-24: one more Porygon is enough).
 - The three Eevee places are only reserved. Section 9's answer stands: the later Eeveelutions can come
@@ -764,14 +765,14 @@ In National order; either stage named is accepted, unevolved until it leaves for
 2. Between the next eggs: Safari rounds for Blissey, then Porygon.
 3. Tyrogue for Hitmontop.
 4. Unown A, which also measures the time a chamber trip takes.
-5. The Box 7 extras this save can catch, and the other 27 Unown.
+5. The extras this save can catch, and the other 27 Unown.
 6. Trades with the other saves as those get there; Charmander and Charmeleon follow Charizard.
 
 ### Code still to write
 
-- The Box 7 slots as data the deposits and `frlg.living_dex` read. Today they are only in a local
+- The extras' slots as data the deposits and `frlg.living_dex` read. Today they are only in a local
   file on the lab machine, and each plan names its slot by hand. Unown's slots are in the code.
-- `frlg.living_dex` must treat Box 2 as Unown's, with Box 1 the only holding box. It leaves Unown in
-  their letters' slots, but can still put other duplicates in Box 2's free ones.
+- `frlg.living_dex` must keep the extras in Box 2. It leaves Unown in their letters' slots, but can still
+  put other duplicates in Box 2's free ones.
 - The Tyrogue to Hitmontop program.
 - What is left for Unown, listed in [FRLG-Unown.md](FRLG-Unown.md).

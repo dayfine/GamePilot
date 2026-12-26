@@ -16,7 +16,7 @@ let mon box position species : E.entry =
   }
 
 let a = mon 5 27 "unown"
-let c = mon 2 2 "unown"
+let c = mon 7 6 "unown"
 let unplaced = mon 1 0 "unown"
 let ekans = mon 8 22 "ekans"
 let places entries = List.map (fun (e : E.entry) -> (e.box, e.position)) entries

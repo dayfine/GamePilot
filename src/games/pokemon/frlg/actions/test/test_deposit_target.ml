@@ -102,10 +102,10 @@ let slots =
        slot";
     lands "larvitar" D.Living_dex "larvitar Box 6 pos 27";
     lands "unown-a" D.Living_dex "unown-a Box 5 pos 27";
-    lands "unown-b" D.Living_dex "unown-b Box 2 pos 1";
-    lands "unown-z" D.Living_dex "unown-z Box 2 pos 25";
-    lands "unown-!" D.Living_dex "unown-! Box 2 pos 26";
-    lands "unown-?" D.Living_dex "unown-? Box 2 pos 27";
+    lands "unown-b" D.Living_dex "unown-b Box 7 pos 5";
+    lands "unown-z" D.Living_dex "unown-z Box 7 pos 29";
+    lands "unown-!" D.Living_dex "unown-! Box 2 pos 28";
+    lands "unown-?" D.Living_dex "unown-? Box 2 pos 29";
     lands "unown" D.Living_dex
       "unown_letter_unknown: each Unown letter has its own slot, and this \
        one's letter is not known";

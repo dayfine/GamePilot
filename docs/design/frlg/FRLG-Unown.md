@@ -84,7 +84,7 @@ there first.
 2. Beat the trainers on the way once with a strong party (14 in Sevault Canyon with its entrance, 4 in
    the ruins), then save. The catching party lost to them on 2026-12-20.
 3. Solve the puzzle if needed (Strength in the party).
-4. Empty Box 2 into Box 1.
+4. Free Box 7 positions 5-29 and Box 2 positions 28 and 29.
 
 **Each trip:** a party of three (a Spore lead, a Surf user, a Sweet Scent user) leaves three free slots.
 Catch three, saving in the chamber after each, then store them from Seven Island's Pokémon Center.
@@ -114,6 +114,6 @@ the trainers and the puzzle are not measured. Budget again after the first trip.
 
 1. Target choice and tied misses, with unit tests.
 2. The letter of a catch and the letter option, with unit tests: done. The mGBA catch is left.
-3. A slot for each form: done. The Box 7 extras are left.
+3. A slot for each form: done. The Box 2 extras are left.
 4. The Tanoby Key plan, run on mGBA.
 5. The six chambers' places and the trip plans, run on mGBA, then trip 1 on the Switch.

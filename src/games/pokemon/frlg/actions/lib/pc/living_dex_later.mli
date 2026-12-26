@@ -2,7 +2,7 @@
     section 8): the 65 species past #151 a FireRed or LeafGreen save can hold,
     packed in national order, each at a fixed slot. A species the save can't
     have yet keeps its slot empty, so later arrivals never shift the rest; the
-    last 25 slots of Box 7 stay spare. Pure. *)
+    last 25 slots of Box 7 are Unown B to Z ({!Unown_slots}). Pure. *)
 
 val boxes : int list
 (** Boxes 5..7. *)
