@@ -21,6 +21,7 @@ val memory : unit -> memory
 
 val run :
   ?memory:memory ->
+  ?place_log:Live_place_log.t ->
   picture:Wire.box ->
   log:(string -> unit) ->
   Live_overworld.templates ->
@@ -28,8 +29,8 @@ val run :
   (unit, Engine_run.Failure.cause) result
 (** [run ~picture ~log t play] plays one event's step with the game picture at
     [picture], its probes subscribed unless held already ({!holding_probes}).
-    [memory] is what the event shares with the run's others (see
-    {!type-memory}). *)
+    The run's events share [memory] ({!type-memory}) and [place_log], which logs
+    where a dodging walk's pictures put the player. *)
 
 val olive_roll :
   Walk_and_talk.game_steps ->

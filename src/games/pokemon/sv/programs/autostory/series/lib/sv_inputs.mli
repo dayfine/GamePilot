@@ -19,6 +19,8 @@ type t = {
           other checkpoint checks that it runs. *)
   home_arts : (Sv_readers.Home_tile.game * string) list;
       (** Both games' HOME tile art PNG bytes, to tell which one runs. *)
+  place_maps : Sv_walk.Point_map_files.t option;
+      (** Maps to log a dodging walk's places by ({!Place_map_dir}). *)
 }
 (** Templates and choices read before claiming the console. *)
 
