@@ -24,8 +24,8 @@ let boxes : Wire.Watch.boxes =
       ];
   }
 
-(* The notifications the daemon got from a program that shows [boxes]. *)
-let notes_sent ~notes =
+(* The notifications the daemon got from a program that shows [shown]. *)
+let notes_sent ?(shown = boxes) ~notes () =
   let queue = Queue.create () and sent = ref [] in
   let send : Wire.message -> unit = function
     | Wire.Request { id; call = Wire.Hello _ } ->
@@ -41,7 +41,7 @@ let notes_sent ~notes =
   in
   Session.run
     { Session.send; recv; wall_ms = (fun () -> 0.) }
-    (fun () -> Effects.show_boxes boxes);
+    (fun () -> Effects.show_boxes shown);
   List.rev !sent
 
 let print notes =
@@ -52,18 +52,36 @@ let print notes =
 
 let test_listed _ =
   assert_that
-    (notes_sent ~notes:{|,"watch_notes":["boxes"]|})
+    (notes_sent ~notes:{|,"watch_notes":["boxes"]|} ())
     (equal_to ~printer:print ~msg:"a daemon that lists boxes"
        [ Wire.Watch_boxes boxes ])
 
 let test_older_daemon _ =
-  assert_that (notes_sent ~notes:"")
+  assert_that (notes_sent ~notes:"" ())
     (equal_to ~printer:print ~msg:"a daemon with no watch_notes" [])
 
 let test_other_notes_only _ =
   assert_that
-    (notes_sent ~notes:{|,"watch_notes":["something_else"]|})
+    (notes_sent ~notes:{|,"watch_notes":["something_else"]|} ())
     (equal_to ~printer:print ~msg:"a daemon that lists another note" [])
+
+(* JSON cannot hold these numbers, and the line would end the run. *)
+let test_not_finite _ =
+  let with_x x =
+    List.map
+      (fun (box : Wire.Watch.box) -> { box with at = { box.at with x } })
+      boxes.items
+  in
+  let shown =
+    {
+      boxes with
+      items = with_x Float.nan @ boxes.items @ with_x Float.infinity;
+    }
+  in
+  assert_that
+    (notes_sent ~shown ~notes:{|,"watch_notes":["boxes"]|} ())
+    (equal_to ~printer:print ~msg:"only the box with finite coordinates"
+       [ Wire.Watch_boxes boxes ])
 
 let () =
   run_test_tt_main
@@ -72,4 +90,5 @@ let () =
            "sent to a daemon that lists boxes" >:: test_listed;
            "not sent to an older daemon" >:: test_older_daemon;
            "not sent when only another note is listed" >:: test_other_notes_only;
+           "a box that is not finite is left out" >:: test_not_finite;
          ])

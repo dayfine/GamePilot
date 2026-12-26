@@ -296,9 +296,9 @@ val show_counters : Wire.Watch.counter list -> unit
 
 val show_boxes : Wire.Watch.boxes -> unit
 (** What the program sees, as labelled boxes over the watch page's live frame,
-    in place of the last ones. Display only: nothing waits for it, and it goes
-    nowhere when the daemon is older than the note. Perform it after the sticks
-    a look decided, so that they never wait for it. *)
+    in place of the last ones; one with a NaN or infinite coordinate is left
+    out. Display only, and nothing on a daemon older than the note. Perform it
+    after the sticks a look decided, so that they never wait for it. *)
 
 (** {1 Helpers for readers} *)
 

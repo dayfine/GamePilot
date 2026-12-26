@@ -145,10 +145,15 @@ let unsubscribe t ids =
   drop_results t ids;
   removed
 
+(* JSON has no NaN or infinity: one would make the whole line unreadable. *)
+let drawable ({ at = { x; y; w; h }; _ } : Wire.Watch.box) =
+  List.for_all Float.is_finite [ x; y; w; h ]
+
 (* An older daemon would answer the note with an error and end the run. *)
-let show_boxes t boxes =
+let show_boxes t (boxes : Wire.Watch.boxes) =
   if List.mem "boxes" t.watch_notes then
-    t.transport.send (Wire.Notification (Wire.Watch_boxes boxes))
+    let items = List.filter drawable boxes.items in
+    t.transport.send (Wire.Notification (Wire.Watch_boxes { boxes with items }))
 
 (* The session's answer to an effect, [None] for one it does not handle. *)
 let answer : type a. t -> a Effect.t -> (unit -> a) option =
