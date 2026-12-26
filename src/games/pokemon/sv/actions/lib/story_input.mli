@@ -90,15 +90,20 @@ val mash_plan_button :
 (** A plan's [mash_button]: [button] mashed for [duration_ms], then [wait_ms] of
     nothing. *)
 
-val stick_move_press :
-  release_ms:int -> Sv_rules.Walk_args.stick_move -> Wire.command option
-(** A plan's stick move as one press: both sticks' tilts for its time, with B
-    held when it jumps and the left stick clicked when it dashes; [None] for a
-    move of 0 ms. *)
+val stick_move_presses :
+  release_ms:int ->
+  Sv_rules.Walk_args.stick_move list ->
+  (Wire.command list, string) result
+(** A plan's stick moves, a press each: both sticks' tilts for its time, with B
+    held when it jumps and the left stick clicked when it dashes. A move of 0 ms
+    is no press; a stick the daemon would refuse is an error, never left out. *)
 
 val stick_move :
-  submit -> release_ms:int -> Sv_rules.Walk_args.stick_move -> unit
-(** {!stick_move_press} submitted on its own; a move of 0 ms sends nothing. *)
+  submit ->
+  release_ms:int ->
+  Sv_rules.Walk_args.stick_move ->
+  (unit, string) result
+(** {!stick_move_presses} of one move, submitted. *)
 
 val wait_for :
   submit:submit ->

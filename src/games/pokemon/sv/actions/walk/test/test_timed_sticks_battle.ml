@@ -332,9 +332,8 @@ let test_no_wild_move_sends_one_batch _ =
     (walk_piece ~wild:(Fight None) console)
     (is_ok_and_holds (equal_to ()));
   let piece_batch =
-    List.filter_map
-      (Sv_actions.Story_input.stick_move_press ~release_ms:0)
-      piece
+    Result.get_ok
+      (Sv_actions.Story_input.stick_move_presses ~release_ms:0 piece)
   in
   assert_that
     (console.submitted () = [ piece_batch ])

@@ -127,7 +127,7 @@ let tilt = function
   | Some (s : Wire.stick) -> (s :> float * float)
   | None -> (0., 0.)
 
-(* {!Sv_actions.Story_input.stick_move_press} read back. *)
+(* {!Sv_actions.Story_input.stick_move_presses} read back. *)
 let moves_of : Wire.command -> Sv_rules.Walk_args.stick_move list = function
   | Wait { wait_ms } -> [ still_for wait_ms ]
   | Press { buttons; left_stick; right_stick; hold_ms; cooldown_ms } ->

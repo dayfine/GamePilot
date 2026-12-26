@@ -155,15 +155,25 @@ let stick_move_press ~release_ms
   let buttons =
     (if jump then [ Wire.B ] else []) @ if dash then [ Wire.LStick ] else []
   in
-  match (Wire.stick x y, right_tilt right_stick) with
-  | Ok left, Ok right_stick when hold_ms > 0 ->
-      Some
-        (Wire.press ~left_stick:left ?right_stick ~hold_ms
-           ~cooldown_ms:release_ms buttons)
-  | _ -> None
+  let ( let* ) = Result.bind in
+  let* left_stick = Wire.stick x y in
+  let* right_stick = right_tilt right_stick in
+  Ok
+    (Wire.press ~left_stick ?right_stick ~hold_ms ~cooldown_ms:release_ms
+       buttons)
+
+let stick_move_presses ~release_ms moves =
+  let press (move : Sv_rules.Walk_args.stick_move) later =
+    if move.hold_ms <= 0 then later
+    else
+      Result.bind (stick_move_press ~release_ms move) (fun p ->
+          Result.map (List.cons p) later)
+  in
+  List.fold_right press moves (Ok [])
 
 let stick_move submit ~release_ms move =
-  Option.iter (fun p -> submit [ p ]) (stick_move_press ~release_ms move)
+  stick_move_presses ~release_ms [ move ]
+  |> Result.map (List.iter (fun p -> submit [ p ]))
 
 let wait_for ~submit ~now ~read ~timeout_ms check =
   let deadline = now () +. float_of_int timeout_ms in
