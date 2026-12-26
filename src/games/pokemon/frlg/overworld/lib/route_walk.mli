@@ -15,8 +15,8 @@ type t = {
   flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** Runs from a wild battle, back to the overworld. *)
   fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
-      (** Plays the battle of a trainer who saw the player, from their text to
-          the overworld after it. *)
+      (** Plays the battle of a trainer who saw the player, on screen, to the
+          overworld after it. *)
   watch_trainers : bool;
       (** Whether legs across a trainer's sight are walked by
           {!Trainer_crossing}; else they are held as any other, for a save that

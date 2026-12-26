@@ -3,13 +3,14 @@ open Grid_geometry
 
 type sighting = Spoke | Wild_battle | Nobody
 type piece_end = Whole | Held_again
+type text_end = Trainer_fought | Message_closed
 
 type game_steps = {
   walk_piece : seen:bool -> Connected_maps.place Grid_planning.Leg.t -> unit;
   count_piece : unit -> (piece_end, Pokemon_engine.Failure.cause) result;
   await_trainer : watch_ms:int -> sighting;
   flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
-  fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
+  answer_text : unit -> (text_end, Pokemon_engine.Failure.cause) result;
   log : string -> unit;
 }
 
@@ -75,10 +76,20 @@ let piece (leg : leg) steps ~count ~tiles ~to_wall : leg =
     finish;
   }
 
+(* Whether the text closed on [tile] was a trainer's, said in the log. *)
+let was_trainer g tile = function
+  | Trainer_fought ->
+      g.log ("Route: a trainer saw the player on " ^ tile ^ ": their battle.");
+      true
+  | Message_closed ->
+      g.log ("Route: a message on " ^ tile ^ " that no battle followed.");
+      false
+
 (* After a step onto [at]: the trainers' "!", walk up and text, watched for
-   as long as the farthest of them takes; a wild battle is fled and the watch
-   begins again. Whether a trainer spoke. *)
-let rec trainer_spoke g w ~beaten at =
+   as long as the farthest of them takes; a wild battle is fled, a text no
+   battle follows is closed, and the watch begins again. Whether a trainer was
+   fought. *)
+let rec trainer_fought g w ~beaten at =
   let sight = Trainer_sight.sight_onto w ~beaten at in
   let watch_ms = Trainer_sight.full_watch_ms ~approach_tiles:sight in
   let tile = Tile_pos.to_string at.Connected_maps.tile in
@@ -89,10 +100,11 @@ let rec trainer_spoke g w ~beaten at =
       Ok false
   | Wild_battle ->
       g.log ("Route: a wild battle on " ^ tile ^ ", fled.");
-      Result.bind (g.flee ()) (fun () -> trainer_spoke g w ~beaten at)
+      Result.bind (g.flee ()) (fun () -> trainer_fought g w ~beaten at)
   | Spoke ->
-      g.log ("Route: a trainer saw the player on " ^ tile ^ ": their battle.");
-      Ok true
+      Result.bind (g.answer_text ()) (fun ended ->
+          if was_trainer g tile ended then Ok true
+          else trainer_fought g w ~beaten at)
 
 let tiles_text places =
   String.concat " or "
@@ -115,24 +127,19 @@ let after_trainer ~log w at trainers =
   Stopped_by_trainer
     { world = Frlg_steps.with_walked_up w stands; at; fought = trainers }
 
-let fought g w at trainers =
-  Result.map
-    (fun () -> after_trainer ~log:g.log w at trainers)
-    (g.fight_trainer ())
-
 let ( let* ) = Result.bind
 
-(* Whether a trainer spoke by the end of a seen piece. A step someone stood in
-   the way of is known only once no text covers the screen; held again, it may
-   be seen this time. *)
-let rec spoke_by_end g w ~beaten at =
-  let* spoke = trainer_spoke g w ~beaten at in
-  if spoke then Ok true
+(* Whether a trainer was fought by the end of a seen piece. A step someone
+   stood in the way of is known only once no text covers the screen; held
+   again, it may be seen this time. *)
+let rec fought_by_end g w ~beaten at =
+  let* fought = trainer_fought g w ~beaten at in
+  if fought then Ok true
   else
     let* piece_end = g.count_piece () in
     match piece_end with
     | Whole -> Ok false
-    | Held_again -> spoke_by_end g w ~beaten at
+    | Held_again -> fought_by_end g w ~beaten at
 
 let rec walk_pieces g w ~beaten (leg : leg) ~tiles ~to_wall =
   let steps = leg_steps w leg tiles in
@@ -143,8 +150,8 @@ let rec walk_pieces g w ~beaten (leg : leg) ~tiles ~to_wall =
   | Some (count, s) ->
       let trainers = Trainer_sight.seeing w ~beaten s.next in
       g.walk_piece ~seen:true (piece leg steps ~count ~tiles ~to_wall);
-      let* spoke = spoke_by_end g w ~beaten s.next in
-      if spoke then fought g w s.next trainers
+      let* fought = fought_by_end g w ~beaten s.next in
+      if fought then Ok (after_trainer ~log:g.log w s.next trainers)
       else if count >= tiles then Ok Walked
       else
         let rest = tiles - count in
@@ -167,3 +174,15 @@ let await_on_screen ~watch_ms =
   | Timeout -> Nobody
   | Holds m when Frlg_readers.Dialog.dialog_up m -> Spoke
   | Holds _ -> Wild_battle
+
+let answer_on_screen ~message_ms ~fight_trainer () =
+  let battle = ref None in
+  let fight () =
+    battle := Some (fight_trainer ());
+    Ok ()
+  in
+  (Walk_interrupts.message ~delay_ms:message_ms ~fight_trainer:fight ()).clear
+    ();
+  match !battle with
+  | None -> Ok Message_closed
+  | Some fought -> Result.map (fun () -> Trainer_fought) fought

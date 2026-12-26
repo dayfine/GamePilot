@@ -94,10 +94,13 @@ let walk_with ?react ~from:(map, x, y, facing) goal () =
     (Printf.sprintf "%s; fought %d; %s" outcome !fought (S.presses_text screen)
     :: List.rev !log)
 
-(* A trainer's text 2 s after the [nth] hold's end. *)
+(* A trainer's text 2 s after the [nth] hold's end; B on it opens their
+   battle. *)
 let speaks_after ~nth screen (p : S.press) =
   if S.holds_dpad p && p.index = nth then
     S.show screen ~at_ms:(p.at_ms + p.hold_ms + 2000) S.Dialog
+  else if p.buttons = [ Wire.B ] && S.screen_at screen p.at_ms = S.Dialog then
+    S.show screen ~at_ms:(p.at_ms + 1) S.Battle
 
 let above_violet = ("ThreeIsland_BondBridge", 66, 8, Direction.East)
 let west_of_violet = goal "ThreeIsland_BondBridge" (60, 10) None
@@ -127,8 +130,8 @@ let () =
       case "Violet sees the player step onto (66, 10): her battle, then on"
         (walk_with ~react:(speaks_after ~nth:1) ~from:above_violet
            west_of_violet)
-        "at ThreeIsland_BondBridge (60, 10); fought 1; down, down 533, left, \
-         left 1468\n\
+        "at ThreeIsland_BondBridge (60, 10); fought 1; down, down 533, B, \
+         left, left 1468\n\
          Route: south 2\n\
          Route: a trainer saw the player on (66, 10): their battle.\n\
          Route: the trainer stands on (67, 10); on from (66, 10).\n\
