@@ -51,14 +51,16 @@ let test_the_last_place_is_never_behind _ =
 let test_the_end _ =
   let on_the_last_way = after [ at 10. 11. ] in
   let ended pose = Progress.at_end on_the_last_way pose in
-  assert_that (ended (at 10. 18.5)) (equal_to false);
-  assert_that (ended (at 10. 19.2)) (equal_to true);
-  assert_that (ended (at 11.5 19.2)) (equal_to true);
-  assert_that (ended (at 12.5 19.2)) (equal_to false);
-  assert_that (Progress.at_end (after []) (at 10. 20.)) (equal_to false);
+  assert_that (ended (at 10. 18.5)) (equal_to ~printer:string_of_bool false);
+  assert_that (ended (at 10. 19.2)) (equal_to ~printer:string_of_bool true);
+  assert_that (ended (at 11.5 19.2)) (equal_to ~printer:string_of_bool true);
+  assert_that (ended (at 12.5 19.2)) (equal_to ~printer:string_of_bool false);
+  assert_that
+    (Progress.at_end (after []) (at 10. 20.))
+    (equal_to ~printer:string_of_bool false);
   assert_that
     (Progress.at_end (Progress.start [ place 0. 0. ]) (at 0. 0.))
-    (equal_to false);
+    (equal_to ~printer:string_of_bool false);
   assert_that
     (Progress.end_heading on_the_last_way)
     (is_some_and (float_equal 0.))

@@ -4,9 +4,9 @@
     is used until a place is read. GamePilot's own. *)
 
 val counted : Goal_walk.pose -> Goal_walk.pose
-(** The landing, from the pose the sticks sent up to the battle lead to. The
-    heading, the camera's, stays. *)
+(** The landing, from the pose the sticks lead to by the time the walk noticed
+    the battle and let them go. The heading, the camera's, stays. *)
 
 val most_off : float
-(** The most the counted place and the place read after a flee were apart, over
-    six flees, in seconds of running. *)
+(** No further than this were the counted place and the place read after a flee
+    apart, over six flees, in seconds of running. *)

@@ -120,14 +120,14 @@ let test_the_count_was_off_for_one_who_stands _ =
     (last [ behind 20.; behind 24.; behind 28.5 ])
     (believed Belief.Count_was_off)
 
-(* 30 degrees to the right from 1 s on, in 973 ms, seen half a second late. *)
-(* Straight on, 30 degrees right, straight on. *)
+(* 30 degrees to the right from 1 s on, in 973 ms. *)
 let turning =
   Belief.sent
     (Belief.start ~t_ms:0. (pose 0. 0. 0.))
     ~t_ms:0.
     [ move 1000; move ~right_stick:(0.35, 0.) 973; move 60000 ]
 
+(* The turn, seen half a second late. *)
 let test_a_late_picture_in_a_turn _ =
   let shown = Belief.due turning ~t_ms:1400. in
   let t, believed = after turning [ (1.9, shown) ] in

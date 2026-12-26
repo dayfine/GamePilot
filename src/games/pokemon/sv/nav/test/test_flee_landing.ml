@@ -3,7 +3,7 @@ open OUnit2
 open Matchers
 
 type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
-[@@deriving test_matcher]
+[@@deriving test_matcher, show]
 
 let landing ~heading = Sv_nav.Flee_landing.counted { x = 10.; y = 20.; heading }
 

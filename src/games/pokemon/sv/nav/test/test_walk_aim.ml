@@ -11,10 +11,10 @@ module Args = Sv_rules.Walk_args
 module Route = Sv_rules.Goal_route
 
 type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
-[@@deriving test_matcher]
+[@@deriving test_matcher, show]
 
 type turn = Aim.turn = { push : float; hold_ms : int; degrees : float }
-[@@deriving test_matcher]
+[@@deriving test_matcher, show]
 
 let pose x y heading : Sv_nav.Goal_walk.pose = { x; y; heading }
 let place x y : Route.point = { x; y }

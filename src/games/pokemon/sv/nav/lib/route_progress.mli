@@ -12,8 +12,9 @@ val start : Sv_rules.Goal_route.point list -> t
 (** No place is behind yet. *)
 
 val moved : t -> Goal_walk.pose -> t
-(** The player is here now. A place is behind from 0.5 before its line, and
-    stays so. The last one never is. *)
+(** The player is here now. Places get behind in their order: the next one from
+    0.5 before its line, then maybe the one after it too. One behind stays so,
+    and the last one never is. *)
 
 val set_back : t -> Goal_walk.pose -> t
 (** Something put the player here, as a flee does: the last place behind may be
