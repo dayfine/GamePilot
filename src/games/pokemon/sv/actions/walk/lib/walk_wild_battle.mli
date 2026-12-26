@@ -2,10 +2,10 @@
     walk's [wild] says ({!Wild_battle_policy}): run from, or fought with the
     walk's move. A fight flees after 3 turns not won (moves taken, never a
     refused press), 90 s, or every move refused ({!Move_menu_watch}); a flee
-    that cannot run fights on with Tackle; a fainted lead's prompt gets Run and
-    the lead an Auto Heal ({!Lead_auto_heal.after_flee}), other unknown screens
-    B after 5 s; a blackout fails at once ({!Wild_flee.blacked_out}). A ride's
-    Rotom Phone call gets B once no evolution or move Yes/No shows. *)
+    that cannot run fights on with Tackle; a fainted lead's prompt gets Run
+    (then {!Lead_auto_heal.after_flee}), other unknown screens B after 5 s; a
+    blackout fails at once ({!Wild_flee.blacked_out}). A ride's Rotom Phone call
+    gets B once no evolution or move Yes/No shows. *)
 
 type screen = Wild_flee.screen = {
   dialog : bool;
@@ -31,7 +31,8 @@ type game_steps = {
   level_up : Pokemon_battle.Level_up.game_steps;
       (** What comes after a win ({!After_wild_win}): evolutions and moves. *)
   auto_heal : Lead_auto_heal.game_steps;
-      (** The lead healed after a battle it fainted in. *)
+      (** The lead healed after a battle it fainted in, on a walk that fights.
+      *)
   last_flee : unit -> float option;
   record_flee : float -> unit;
       (** {!Wild_battle_policy.game_steps}' two: the checkpoint run's last flee,
