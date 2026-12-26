@@ -9,6 +9,8 @@ alert-mark-shade/none-cave-pack-running.jpg
 alert-mark-shade/none-cave-pack-side.jpg
 alert-mark-shade/none-cave-red-hair-edge.jpg
 alert-mark-shade/none-cave-red-hair-near.jpg
+grass-edge/battle-menu.jpg
+grass-edge/shaded-cliff.jpg
 map-tutorial/clavell-outside-printing.jpg
 map-tutorial/mom-finished.jpg
 map-tutorial/outside-finished.jpg
@@ -91,8 +93,6 @@ standout-pokemon/venomoth-behind-companions.jpg
 standout-pokemon/venomoth-coming.jpg
 standout-pokemon/volcarona-ahead.jpg
 standout-pokemon/volcarona-far.jpg
-station-huts/none-battle-menu.jpg
-station-huts/none-shaded-cliff.jpg
 starter/clavell-dialog.jpg
 walkable-ground/cave-wall-ahead.jpg
 walkable-ground/cave-wall-blank.jpg

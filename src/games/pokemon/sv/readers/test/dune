@@ -877,10 +877,10 @@
   image_probe_fixtures))
 
 (test
- (name test_station_huts)
- (modules test_station_huts)
+ (name test_grass_edge)
+ (modules test_grass_edge)
  (deps
-  (glob_files fixtures/station-huts*.probes.jsonl))
+  (glob_files fixtures/grass-edge*.probes.jsonl))
  (libraries
   ounit2
   matchers

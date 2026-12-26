@@ -12,9 +12,3 @@ val read : Effects.measurements -> float option
 
 val degrees_below : float -> float
 (** This row, in degrees below the picture's middle; negative above it. *)
-
-val degrees_off : float -> float
-(** So many pixels of the 1920x1080 frame from its middle, in degrees. *)
-
-val grass : least_value:int -> Wire.Blob_find.filter
-(** The grass's colours as hue, saturation and value, at least so bright. *)

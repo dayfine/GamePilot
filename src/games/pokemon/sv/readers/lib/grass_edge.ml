@@ -41,16 +41,9 @@ let rule =
     at_the_top = 9.;
   }
 
-(* 0xffHHSSVV: hue, saturation, value. *)
+(* 0xffHHSSVV: hue, saturation, value. Shade is as dark as the least value. *)
 let grass_colours =
-  Switch.Find_probe.filter { min = 0xff2a3200; max = 0xff5fffff }
-
-let grass ~least_value =
-  let hue, saturation, _ = grass_colours.low in
-  { grass_colours with low = (hue, saturation, least_value) }
-
-let darkest_grass = 40
-let any_grass = grass ~least_value:darkest_grass
+  Switch.Find_probe.filter { min = 0xff2a3228; max = 0xff5fffff }
 
 let strips =
   let group from count =
@@ -63,7 +56,7 @@ let strip_name = string_of_int
 
 let probes ~picture =
   let params =
-    Wire.Blob_find.params ~hsv:true ~filters:[ any_grass ]
+    Wire.Blob_find.params ~hsv:true ~filters:[ grass_colours ]
       ~min_area:rule.least_area ()
   in
   List.concat_map
@@ -107,9 +100,9 @@ let read m =
     let edge = quantile rule.far_share edges in
     Some (if edge <= rule.at_the_top then 0. else edge)
 
-let degrees_off px =
-  let half_turn = 180. in
-  Float.atan (px /. Sv_rules.Camera_focal.full_hd_px) *. half_turn /. Float.pi
-
 let middle_row = float_of_int Switch.Native_box.frame_height /. 2.
-let degrees_below edge = degrees_off (edge -. middle_row)
+
+let degrees_below edge =
+  let half_turn = 180. in
+  Float.atan ((edge -. middle_row) /. Sv_rules.Camera_focal.full_hd_px)
+  *. half_turn /. Float.pi

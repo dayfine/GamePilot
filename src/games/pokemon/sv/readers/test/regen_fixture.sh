@@ -390,11 +390,11 @@
 # hand drives of 2026-12-14: wild Pokémon in shade and sun, and companions,
 # trees, flowers, sparkles and station walls) probed with Standout_pokemon's
 # probe (write_probe_spec.exe standout-pokemon), the same way.
-# And fixtures/station-huts.probes.jsonl and its .shifted.probes.jsonl: the
+# And fixtures/grass-edge.probes.jsonl and its .shifted.probes.jsonl: the
 # pictures listed below (the other readers' whole frames of Area Zero, menus, a
-# dialog and battles, and images/station-huts: a shaded cliff and a battle menu
-# of console A's runs of 2026-12-25) probed with Grass_edge's and
-# Station_huts's probes (write_probe_spec.exe grass-and-huts), the same way.
+# dialog and battles, and images/grass-edge: a shaded cliff and a battle menu
+# in Area Zero) probed with Grass_edge's probes (write_probe_spec.exe
+# grass-edge), the same way.
 # And fixtures/alert-mark-shade.probes.jsonl and its .shifted.probes.jsonl:
 # images/alert-mark-shade (console A's and Violet's Area Zero run frames of
 # 2026-12-15 to 2026-12-23, 640x360: a "!" in the shade or against dark rock,
@@ -632,13 +632,15 @@ cp "$here"/images/walkable-ground/*.jpg "$wg_dir"
 (cd "$wg_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/walkable-ground.shifted.probes.jsonl"
 
-sh_dir="$work/station-huts"
-mkdir -p "$sh_dir/shifted"
-"_build/default/$here/write_probe_spec.exe" grass-and-huts > "$sh_dir/spec.json"
-sh_images="
+ge_dir="$work/grass-edge"
+mkdir -p "$ge_dir/shifted"
+"_build/default/$here/write_probe_spec.exe" grass-edge > "$ge_dir/spec.json"
+ge_images="
   images/curious-mark/none-battle-hp.jpg
   images/curious-mark/q-cliff-grey.jpg
   images/curious-mark/q-dark-rock.jpg
+  images/grass-edge/battle-menu.jpg
+  images/grass-edge/shaded-cliff.jpg
   images/map-tutorial/clavell-outside-printing.jpg
   images/remember-moves/nurse-menu-cancel.jpg
   images/standout-pokemon/girafarig-low-in-sun.jpg
@@ -652,8 +654,6 @@ sh_images="
   images/standout-pokemon/venomoth-and-arven-leaping.jpg
   images/standout-pokemon/venomoth-and-chansey.jpg
   images/standout-pokemon/venomoth-before-station.jpg
-  images/station-huts/none-battle-menu.jpg
-  images/station-huts/none-shaded-cliff.jpg
   images/walkable-ground/cave-wall-ahead.jpg
   images/walkable-ground/open-meadow.jpg
   images/walkable-ground/rock-wall-ahead.jpg
@@ -665,13 +665,13 @@ sh_images="
   scenes/overworld/none-run-pack-arm-up.jpg
   scenes/summary/evolution-forget-list.jpg
 "
-(cd "$here" && "$tool" --spec "$sh_dir/spec.json" --viewport native $sh_images) \
-  > "$here/fixtures/station-huts.probes.jsonl"
+(cd "$here" && "$tool" --spec "$ge_dir/spec.json" --viewport native $ge_images) \
+  > "$here/fixtures/grass-edge.probes.jsonl"
 (cd "$here" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$sh_dir/shifted" $sh_images)
-(cd "$sh_dir/shifted" && "$tool" --spec "$sh_dir/spec.json" --viewport native \
+  "$ge_dir/shifted" $ge_images)
+(cd "$ge_dir/shifted" && "$tool" --spec "$ge_dir/spec.json" --viewport native \
   $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
-  > "$here/fixtures/station-huts.shifted.probes.jsonl"
+  > "$here/fixtures/grass-edge.shifted.probes.jsonl"
 
 ev="$work/evolution"
 mkdir -p "$ev/shifted"

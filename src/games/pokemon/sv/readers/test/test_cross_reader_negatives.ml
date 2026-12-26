@@ -150,8 +150,8 @@ let minimap_overlaps =
            "venomoth-and-arven-leaping";
          ]);
     objective "overworld" (Only ("stairs-below" :: orthworm_frames));
-    ball "station-huts" (Only [ "none-shaded-cliff" ]);
-    north "station-huts" (Only [ "none-shaded-cliff" ]);
+    ball "grass-edge" (Only [ "shaded-cliff" ]);
+    north "grass-edge" (Only [ "shaded-cliff" ]);
   ]
 
 let alert_overlaps =
@@ -160,26 +160,11 @@ let alert_overlaps =
       (Only [ "girafarig-charging"; "girafarig-shade-alert" ]);
   ]
 
-let hut_overlaps =
-  let huts = overlap "Station_huts" "Station 3's huts" in
-  [
-    huts "standout-pokemon"
-      (Only
-         [
-           "girafarig-low-in-sun";
-           "raichu-downhill";
-           "raichu-far-shade";
-           "venomoth-and-arven-leaping";
-           "venomoth-and-chansey";
-         ]);
-  ]
-
 let battle_overlaps =
-  let battle = Only [ "none-battle-menu" ] in
+  let battle = Only [ "battle-menu" ] in
   [
-    overlap "Battle_menu" "a battle's menu on Run" "station-huts" battle;
-    overlap "Wild_ball_button" "a wild battle's ball button" "station-huts"
-      battle;
+    overlap "Battle_menu" "a battle's menu on Run" "grass-edge" battle;
+    overlap "Wild_ball_button" "a wild battle's ball button" "grass-edge" battle;
   ]
 
 let menu_overlaps =
@@ -203,9 +188,6 @@ let defect reader cause wrong : defect = { reader; cause; wrong }
 (* Not fixed here: each is its reader's own follow-up. *)
 let known_defects =
   [
-    defect "Tutorial_card"
-      "a battle's bright, flat grass reads as the card's cream edges"
-      [ ("station-huts", 1) ];
     defect "Orthworm_in_sight"
       "steel-grey that is no Orthworm: a wall, a look's portrait, the alert's \
        burst"
@@ -296,8 +278,7 @@ let one_scene_readers : one_scene list =
 let lists : C.lists =
   {
     true_overlaps =
-      minimap_overlaps @ alert_overlaps @ hut_overlaps @ battle_overlaps
-      @ menu_overlaps;
+      minimap_overlaps @ alert_overlaps @ battle_overlaps @ menu_overlaps;
     known_defects;
     one_scene_readers;
   }
