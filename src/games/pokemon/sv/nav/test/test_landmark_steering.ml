@@ -1,8 +1,9 @@
 (* A leg run toward a landmark by its general direction
    (Sv_nav.Landmark_steering): made-up pictures for each rule, then the last leg
    to Station 3 of three console walks. station_3_lawn.json holds what those
-   walks' own pictures and sticks say, and the moves dev/sv/run_to_the_huts.py
-   lays from just that; the moves here must be the same. *)
+   walks' own pictures and sticks say, and the moves the
+   Python tool that steered them lays from just that; the moves here must be the
+   same. *)
 open OUnit2
 open Matchers
 module Steering = Sv_nav.Landmark_steering

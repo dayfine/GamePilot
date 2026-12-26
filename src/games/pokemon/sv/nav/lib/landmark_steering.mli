@@ -1,13 +1,10 @@
 (** How a leg over open ground is run toward a landmark when only its general
-    direction is told ({!Sv_rules.Described_route}): no place is read. The
-    player runs straight ahead all the time; what changes is the camera, a
-    little at a time. It turns toward the landmark, or in the general direction
-    as long as the landmark was not surely seen, and it tilts until the ground's
-    far edge lies about the middle of the picture. This module decides; it reads
-    and sends nothing. Headings are degrees in the route's own axes, right
-    positive; times the daemon's, in ms. GamePilot's own, from
-    [dev/sv/run_to_the_huts.py], which steered the last leg to Station 3 from
-    outside the program. *)
+    direction is told ({!Sv_rules.Described_route}) and no place is read. The
+    player always runs straight ahead; the camera turns a little at a time
+    toward the landmark, or in the general direction until it is surely seen,
+    and tilts until the ground's far edge is about mid-picture. This module only
+    decides. Headings are degrees in the route's own axes, right positive; times
+    are the daemon's, in ms. GamePilot's own. *)
 
 type leg = {
   heading : float;  (** the general direction *)

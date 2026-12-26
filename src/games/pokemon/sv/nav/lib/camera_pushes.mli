@@ -2,9 +2,7 @@
     pushes that bring it round by so much. The sideways rate is
     {!Sv_rules.Camera_turn}'s; the up and down rate, which hangs on how far down
     the camera looks, was fitted on recorded hand drives. Turns are degrees,
-    right positive; tilts degrees, down positive. GamePilot's own, from
-    [dev/sv/camera_response.py] and [run_to_the_huts.py] of the walks steered
-    from outside the program. *)
+    right positive; tilts degrees, down positive. GamePilot's own. *)
 
 type span = { from_ms : float; until_ms : float }
 (** A stretch of time, counted from the start of the moves it goes with. *)

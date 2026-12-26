@@ -4,8 +4,8 @@ type span = { from_ms : float; until_ms : float }
 type by = { turn : float; tilt : float; tilt_now : float }
 
 (* A right stick pushed no further than this in all does not turn the camera.
-   Measured on our daemon: .036 to .089 held for 5 s did nothing, .102 and more
-   turned it in proportion. *)
+   Between .089, which does nothing however long it is held, and .102, from
+   which the camera turns in proportion. *)
 let dead_zone = 0.095
 
 (* Degrees a ms at a full push, where the factor below is 1. Fitted on recorded
