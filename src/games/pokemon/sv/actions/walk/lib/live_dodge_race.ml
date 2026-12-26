@@ -48,9 +48,10 @@ let race_letting_go cs ~stop =
   | Effects.Stopped m -> Some m.t_ms
   | Effects.Finished _ -> None
 
-let race_looking ~picture cs ~started ~stop ~keep =
+let race_looking ~picture ~far_view cs ~started ~stop ~keep =
   Effects.with_probes (every_picture ~picture) @@ fun () ->
-  Effects.with_sampled_probes ~rest_ms (look_probes ~picture) @@ fun () ->
+  Effects.with_sampled_probes ~rest_ms (look_probes ~picture @ far_view)
+  @@ fun () ->
   started (Effects.now ());
   match keep with
   | Some keep -> race_keeping cs ~stop keep
@@ -70,7 +71,10 @@ let race ?place_log ~picture ~screen_of cs ~started ~stop ~keep =
     started t_ms;
     log_place (Live_place_log.sent cs ~t_ms)
   in
+  let far_view = Option.fold ~none:[] ~some:Live_place_log.far_view place_log in
   log_place Live_place_log.choose_maps;
-  let stopped_at = race_looking ~picture cs ~started ~stop:stop_at ~keep in
+  let stopped_at =
+    race_looking ~picture ~far_view cs ~started ~stop:stop_at ~keep
+  in
   log_place (Live_place_log.race_ended ~stopped_at);
   Option.is_some stopped_at

@@ -87,6 +87,26 @@ let test_few_points _ =
     (Check.judge walking (two_maps { sure with inliers = 24 }))
     (unread Few_clear_maps)
 
+let faint = { sure with inliers = 15 }
+
+let test_three_faint_maps_that_agree _ =
+  let three hit = read ~hit 4. 7. 30. :: two_maps faint in
+  assert_that (Check.judge walking (three faint)) (believed (at 4. 7. 30.));
+  assert_that
+    (Check.judge walking (three { faint with inliers = 14 }))
+    (unread Few_clear_maps);
+  assert_that
+    (Check.judge walking (read ~hit:faint 4. 8. 30. :: two_maps faint))
+    (unread Few_clear_maps);
+  assert_that (Check.tilt (three faint)) (equal_to (Some 0.))
+
+(* Clear maps go first, whatever more faint ones say. *)
+let test_clear_maps_outvote_faint_ones _ =
+  let elsewhere = List.init 3 (fun _ -> read ~hit:faint 6. 7. 30.) in
+  assert_that
+    (Check.judge walking (elsewhere @ two_maps sure))
+    (believed (at 4. 7. 30.))
+
 (* 31 of 50 first matches is too many, whatever the 100 points found later. *)
 let test_a_strong_rival _ =
   assert_that
@@ -137,6 +157,22 @@ let test_headings_across_the_half_turn _ =
        [ read 0. 0. 179.; read 0. 0. (-177.) ])
     (believed (at 0. 0. (-179.)))
 
+let looks_down ?(sure = sure) tilt =
+  read ~hit:{ sure with camera = { sure.camera with tilt } } 4. 7. 30.
+
+let test_the_tilt_is_the_middle_of_the_clear_maps _ =
+  let unclear = { sure with inliers = 3 } in
+  assert_that
+    (Check.tilt
+       [
+         looks_down 31.;
+         looks_down 34.;
+         looks_down 90.;
+         looks_down ~sure:unclear 0.;
+       ])
+    (equal_to (Some 34.));
+  assert_that (Check.tilt [ looks_down 31. ]) (equal_to None)
+
 let () =
   run_test_tt_main
     ("place_check"
@@ -151,6 +187,9 @@ let () =
            "two pairs of maps that disagree"
            >:: test_two_pairs_of_maps_that_disagree;
            "few points" >:: test_few_points;
+           "three faint maps that agree" >:: test_three_faint_maps_that_agree;
+           "clear maps outvote faint ones"
+           >:: test_clear_maps_outvote_faint_ones;
            "a strong rival" >:: test_a_strong_rival;
            "a wide spread" >:: test_a_wide_spread;
            "a tiny spread does not vouch" >:: test_a_tiny_spread_does_not_vouch;
@@ -158,4 +197,6 @@ let () =
            "lost takes two readings" >:: test_lost_takes_two_readings;
            "headings across the half turn"
            >:: test_headings_across_the_half_turn;
+           "the tilt is the middle of the clear maps"
+           >:: test_the_tilt_is_the_middle_of_the_clear_maps;
          ])

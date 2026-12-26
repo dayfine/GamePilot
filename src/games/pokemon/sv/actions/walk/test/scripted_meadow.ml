@@ -12,6 +12,7 @@ type t = {
   mutable t_ms : float;
   mutable player : point;
   mutable camera_deg : float;
+  mutable tilt : float;
   mutable others : (wild * point) list;
   running : running;
   mutable frames : int;
@@ -30,17 +31,20 @@ type t = {
   rock : rock option;
   mutable moved_ms : float;
   mutable read_from : float;
+  search : t -> Wire.probe_spec -> Wire.probe_result;
 }
 
 let frame_ms = 10.
-let tilt = 24.
+let usual_tilt = 24.
 let ms_per_s = 1000.
 
-let make ?(others = []) ?(swap_ms = 60.) ?rock each_frame =
+let make ?(others = []) ?(swap_ms = 60.) ?rock ?(tilt = usual_tilt)
+    ?(search = fun _ _ -> Wire.Other `Null) each_frame =
   {
     t_ms = 0.;
     player = { north = 0.; east = 0. };
     camera_deg = 0.;
+    tilt;
     others = List.map (fun w -> (w, w.from)) others;
     running = { queue = []; into_ms = 0. };
     frames = 0;
@@ -59,6 +63,7 @@ let make ?(others = []) ?(swap_ms = 60.) ?rock each_frame =
     rock;
     moved_ms = 0.;
     read_from = 0.;
+    search;
   }
 
 (* {1 The game} *)
@@ -87,19 +92,19 @@ let toward from goal ~by =
     }
 
 (* The camera turns as the walk's own reckoning has it. *)
-let camera_turn (rx, ry) =
-  let move : Walk.stick_move =
-    {
-      x = 0.;
-      y = 1.;
-      right_stick = (rx, ry);
-      hold_ms = 1000;
-      jump = false;
-      dash = false;
-    }
-  in
-  Sv_nav.Recorded_path.camera_turn ~yaw:Sv_rules.camera_yaw [ move ] ~from_ms:0.
-    ~to_ms:frame_ms
+let pushed right_stick : Walk.stick_move =
+  { x = 0.; y = 1.; right_stick; hold_ms = 1000; jump = false; dash = false }
+
+let camera_turn right_stick =
+  Sv_nav.Recorded_path.camera_turn ~yaw:Sv_rules.camera_yaw
+    [ pushed right_stick ]
+    ~from_ms:0. ~to_ms:frame_ms
+
+let camera_tilt ~tilt right_stick =
+  Sv_nav.Camera_pushes.tilted
+    [ pushed right_stick ]
+    { from_ms = 0.; until_ms = frame_ms }
+    ~tilt
 
 let in_rock m at =
   match m.rock with
@@ -164,6 +169,7 @@ let step m =
   let away = m.menu || m.gone in
   if not away then ran m left;
   m.camera_deg <- m.camera_deg +. camera_turn right;
+  m.tilt <- m.tilt +. camera_tilt ~tilt:m.tilt right;
   batch_step m;
   m.t_ms <- m.t_ms +. frame_ms;
   if not away then others_move m
@@ -193,8 +199,8 @@ let opens_a_battle ?(opening_ms = 4_900.) ~at m =
 let focal = Sv_rules.Camera_focal.full_hd_px
 
 let shown m at =
-  let view = Sv_walk.Tilted_camera.view ~tilt in
-  let a = Camera.radians m.camera_deg and p = Camera.radians tilt in
+  let view = Sv_walk.Tilted_camera.view ~tilt:m.tilt in
+  let a = Camera.radians m.camera_deg and p = Camera.radians m.tilt in
   let north = at.north -. m.player.north and east = at.east -. m.player.east in
   let ahead = (north *. cos a) +. (east *. sin a) +. view.behind
   and side = (east *. cos a) -. (north *. sin a) in
@@ -245,6 +251,12 @@ let grass (box : Wire.box) =
   blob 0 ~x:(box.x *. 1920.) ~y:(box.y *. 1080.) ~w:(box.w *. 1920.)
     ~h:(box.h *. 1080.)
 
+(* The meadow ends at the horizon. *)
+let below_the_horizon m (box : Wire.box) =
+  let row = 540. -. (focal *. tan (Camera.radians m.tilt)) in
+  let y = Float.max 0. (row /. 1080.) in
+  { box with y; h = box.y +. box.h -. y }
+
 (* The ground runs by while the player runs, is matched for sure while it stands,
    and is not read for 0.2 s from when the probe is turned on. *)
 let flow_warm_up_ms = 200.
@@ -266,13 +278,17 @@ let ground_motion m : Wire.probe_result =
 
 let result m (p : Wire.probe_spec) : Wire.probe_result =
   let is_ground = String.starts_with ~prefix:"sv.walkable_ground" p.id in
+  let is_far_grass = String.starts_with ~prefix:"sv.grass_edge" p.id in
   if p.kind = "core.color_stats@1" then menu_row m p.id
   else if p.id = "sv.standout_pokemon" then
     let one (w, at) = Option.fold ~none:[] ~some:(body w) (shown m at) in
     Find { blobs = List.concat_map one m.others }
+  else if is_far_grass then
+    Find { blobs = [ grass (below_the_horizon m p.box) ] }
   else if p.kind = "core.find@1" then
     Find { blobs = (if is_ground then [ grass p.box ] else []) }
   else if p.kind = "core.motion_flow@1" then ground_motion m
+  else if Option.is_some p.camera_place then m.search m p
   else Other `Null
 
 let pictures m =
@@ -294,6 +310,8 @@ let answer m = function
         (ids_text (List.map (fun (p : Wire.probe_spec) -> p.id) specs))
   | Wire.Unsubscribe ids ->
       Printf.sprintf {|{"unsubscribed":[%s]}|} (ids_text ids)
+  | Wire.Upload_point_map { points; _ } ->
+      Yojson.Safe.to_string (Wire.json_of_upload_point_map_result points)
   | _ -> "{}"
 
 let presses_a =
@@ -312,7 +330,10 @@ let obey m = function
   | Wire.Subscribe specs ->
       let flows (p : Wire.probe_spec) = p.kind = "core.motion_flow@1" in
       if List.exists flows specs then m.read_from <- m.t_ms;
-      m.held <- m.held @ specs
+      let same (p : Wire.probe_spec) =
+        List.exists (fun (q : Wire.probe_spec) -> q.id = p.id) specs
+      in
+      m.held <- List.filter (fun p -> not (same p)) m.held @ specs
   | Wire.Unsubscribe ids ->
       let kept (p : Wire.probe_spec) = not (List.mem p.id ids) in
       m.held <- List.filter kept m.held
@@ -375,7 +396,8 @@ let level_screen m : Sv_actions.Battle_level_up_steps.screen =
 
 let unread what _ = OUnit2.assert_failure ("unexpected " ^ what)
 
-let game_steps m : WT.game_steps =
+let game_steps ?place_log ?(with_way = fun ~route:_ _ -> unread "way" ()) m :
+    WT.game_steps =
   let submit cs = ignore (Effects.submit cs : Wire.batch_done) in
   (* As a console run logs: its own lines, and the watch page by an effect. *)
   let log = Watch_report.log (fun line -> m.lines <- line :: m.lines) in
@@ -413,24 +435,38 @@ let game_steps m : WT.game_steps =
     race_battle = (fun _ ~stop:_ -> unread "race that does not dodge" ());
     race_dodging =
       (fun cs ->
-        Sv_walk.Live_dodge_race.race ~picture ~screen_of:(fun _ -> screen m) cs);
+        Sv_walk.Live_dodge_race.race ?place_log ~picture
+          ~screen_of:(fun _ -> screen m)
+          cs);
     on_land = (fun ~map:_ _ -> None);
-    with_way = (fun ~route:_ _ -> unread "way" ());
+    with_way;
     race_corridor = (fun _ ~stop:_ -> unread "race_corridor" ());
     now = Effects.now;
     log;
   }
 
+let plays steps (walk : Walk.t) =
+  WT.walk steps ~name:"w" ~from:(Sv_walk.Travel_change.Known On_foot)
+    ~ends_on_foot:false walk
+  |> Result.map ignore
+  |> Result.map_error (fun (c : Engine_run.Failure.cause) ->
+         c.code ^ ": " ^ c.detail)
+
 let walk ?until m ~wild moves =
-  let walk : Walk.t =
-    { Walk.default with wild; path = Timed_sticks moves; until }
-  in
   Session.run (transport m) (fun () ->
-      WT.walk (game_steps m) ~name:"w"
-        ~from:(Sv_walk.Travel_change.Known On_foot) ~ends_on_foot:false walk
-      |> Result.map ignore
-      |> Result.map_error (fun (c : Engine_run.Failure.cause) ->
-             c.code ^ ": " ^ c.detail))
+      plays (game_steps m)
+        { Walk.default with wild; path = Timed_sticks moves; until })
+
+let walks_route ~maps ~routes m route =
+  let log line = m.lines <- line :: m.lines in
+  Session.run (transport m) @@ fun () ->
+  Sv_walk.Live_place_log.holding ~picture ~log maps @@ fun place_log ->
+  let with_way =
+    Sv_walk.Live_place_route.with_way ~picture ~place_log ~routes ~log
+  in
+  plays
+    (game_steps ?place_log ~with_way m)
+    { Walk.default with wild = Flee_and_go; path = Way_from { route } }
 
 let asks_its_way m source moves =
   Session.run (transport m) (fun () ->

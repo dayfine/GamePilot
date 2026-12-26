@@ -1,6 +1,6 @@
 (** Where the player is, read in point maps beside a checkpoint's dodging walks
-    and only logged ({!Sv_nav.Place_log}): no stick depends on it. The first
-    walk is taken to start where the maps' axes do. GamePilot's own.
+    and logged ({!Sv_nav.Place_log}). No stick depends on it but in a walk that
+    is {!leading}. The first walk is taken to start where the maps' axes do.
 
     {!Live_dodge_race} calls {!choose_maps}, {!sent}, {!saw} on each frame and
     {!race_ended}, in this order, for each batch of sticks. A batch keeps its
@@ -23,6 +23,15 @@ val holding :
 val choose_maps : t -> unit
 (** Gives the probe the maps nearest to where the player should be now, when
     they are others than it has. *)
+
+val leading : t -> Place_way.t -> Level_while_running.t -> (unit -> 'a) -> 'a
+(** While the function runs, each place read is told to this way at once, its
+    camera's tilt and the grass's end to the levelling, and the maps are those
+    near where the way has the player. *)
+
+val far_view : t -> Wire.probe_spec list
+(** What else to read while the sticks run, for the levelling of a walk that is
+    led; nothing for another. *)
 
 val sent : Wire.command list -> t_ms:float -> t -> unit
 (** These sticks go out at this daemon time. *)

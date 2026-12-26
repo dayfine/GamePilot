@@ -64,6 +64,20 @@ let test_nearest_three _ =
     (names (Log.nearest maps { x = 0.; y = 2.9; heading = 0. }))
     (elements_are [ equal_to "m3"; equal_to "m2"; equal_to "m4" ])
 
+let straight_on = List.init 12 (fun i -> map (float_of_int i))
+
+let test_others_by_turns_after_a_miss _ =
+  let after misses =
+    Log.after_misses straight_on ~course:0. ~misses
+      { x = 0.; y = 5.1; heading = 90. }
+    |> names |> String.concat " "
+  in
+  let is = equal_to ~printer:Fun.id in
+  assert_that (after 0) (is "m5 m6 m4");
+  assert_that (after 1) (is "m5 m6 m4 m3 m2 m1");
+  assert_that (after 2) (is "m5 m6 m4 m8 m7 m9");
+  assert_that (after 3) (is (after 1))
+
 (* These maps stand at right 0. *)
 let test_covered_from_the_leftmost_map_on _ =
   let covered x = Log.covered maps { x; y = 9.; heading = 0. } in
@@ -112,6 +126,7 @@ let () =
     ("place_log"
     >::: [
            "the three nearest maps" >:: test_nearest_three;
+           "others by turns after a miss" >:: test_others_by_turns_after_a_miss;
            "covered from the leftmost map on"
            >:: test_covered_from_the_leftmost_map_on;
            "a believed place moves the count"

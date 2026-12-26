@@ -32,6 +32,17 @@ val clear : clear
     picture fits two places. A spread over 0.25 or 1.5 degrees: no sure place.
 *)
 
+type agreeing = { least_points : int; maps : int }
+(** So many maps that agree on a place, with so many points each, give it. *)
+
+val clear_maps : agreeing
+(** Two, of {!clear}'s points. *)
+
+val faint_maps : agreeing
+(** Three, of 15: maps made with another tilt than the camera's find few points
+    and are right all the same. On recorded walks no three agreed on a wrong
+    place, but pairs of them did. *)
+
 val maps_agree : near
 (** 0.5: well over the 0.1 to 0.2 between right maps. The 6 degrees are taken
     over from {!as_expected}, not measured. *)
@@ -51,7 +62,7 @@ type expected =
 
 (** Why a picture gives no place. *)
 type unread =
-  | Few_clear_maps  (** fewer than two maps read clearly *)
+  | Few_clear_maps  (** fewer than two maps read clearly, or agree faintly *)
   | Maps_disagree
       (** no two clear maps put the player in one place, or as many put them in
           another *)
@@ -67,6 +78,10 @@ type verdict =
       (** The first reading while lost, or one the reading before does not bear
           out: a second must agree with it. *)
   | Unread of unread  (** the picture says nothing *)
+
+val tilt : reading list -> float option
+(** How far down the camera looks in the picture, degrees: the middle of the
+    readings of {!clear_maps}, else of {!faint_maps}; [None] with fewer. *)
 
 val judge : expected -> reading list -> verdict
 (** The verdict on one picture's readings, one for each map that found a camera.

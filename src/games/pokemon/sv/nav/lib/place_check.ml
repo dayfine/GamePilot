@@ -5,6 +5,11 @@ type clear = { points : int; rival_share : float; sd : float; angle_sd : float }
 type near = { apart : float; turned : float }
 
 let clear = { points = 25; rival_share = 0.6; sd = 0.25; angle_sd = 1.5 }
+
+type agreeing = { least_points : int; maps : int }
+
+let clear_maps = { least_points = clear.points; maps = 2 }
+let faint_maps = { least_points = 15; maps = 3 }
 let as_expected = { apart = 0.7; turned = 6. }
 let maps_agree = { apart = 0.5; turned = as_expected.turned }
 
@@ -19,8 +24,8 @@ type verdict =
 
 (* The rival counts first matches, so it is held against those, not against the
    points found later. *)
-let is_clear { hit; _ } =
-  hit.inliers >= clear.points
+let is_clear ~least_points { hit; _ } =
+  hit.inliers >= least_points
   && float_of_int hit.rival <= clear.rival_share *. float_of_int hit.matched
   && Float.max hit.sd.x hit.sd.z <= clear.sd
   && Float.max hit.sd.yaw hit.sd.tilt <= clear.angle_sd
@@ -51,11 +56,11 @@ let middle (around : Goal_walk.pose) (group : Goal_walk.pose list) :
   }
 
 (* The largest group of maps that agree, unless one as large is elsewhere. *)
-let agreed places =
+let agreed ~least places =
   let group around =
-    match List.filter (is_near maps_agree around) places with
-    | _ :: _ :: _ as near -> Some (List.length near, middle around near)
-    | _ -> None
+    let near = List.filter (is_near maps_agree around) places in
+    let count = List.length near in
+    if count >= least then Some (count, middle around near) else None
   in
   let groups = List.filter_map group places in
   let most = List.fold_left (fun most (n, _) -> max most n) 0 groups in
@@ -72,10 +77,27 @@ let against expected place =
   | Lost (Some before) when is_near as_expected before place -> Believed place
   | Lost _ -> Unconfirmed place
 
+(* With enough points each, and enough of them. *)
+let enough readings { least_points; maps } =
+  let clear = List.filter (is_clear ~least_points) readings in
+  if List.length clear >= maps then Some clear else None
+
+let first_of kinds find = List.find_map find kinds
+let kinds = [ clear_maps; faint_maps ]
+
+let tilt readings =
+  first_of kinds (enough readings)
+  |> Option.map (fun clear ->
+         median (List.map (fun r -> r.hit.camera.tilt) clear))
+
+let agreed_by readings kind =
+  Option.bind (enough readings kind) (fun clear ->
+      agreed ~least:kind.maps (List.map (fun r -> r.place) clear))
+
 let judge expected readings =
-  match List.filter is_clear readings with
-  | [] | [ _ ] -> Unread Few_clear_maps
-  | clear -> (
-      match agreed (List.map (fun r -> r.place) clear) with
-      | Some place -> against expected place
-      | None -> Unread Maps_disagree)
+  match first_of kinds (agreed_by readings) with
+  | Some place -> against expected place
+  | None ->
+      Unread
+        (if Option.is_none (enough readings clear_maps) then Few_clear_maps
+         else Maps_disagree)

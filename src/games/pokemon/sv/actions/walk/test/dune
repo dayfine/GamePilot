@@ -394,6 +394,25 @@
   gamepilot.sv_walk))
 
 (test
+ (name test_live_place_route)
+ (modules test_live_place_route scripted_meadow)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.effects
+  gamepilot.watch_report
+  gamepilot.session
+  gamepilot.wire
+  gamepilot.engine_run
+  gamepilot.strings
+  gamepilot.sv_rules
+  gamepilot.sv_nav
+  gamepilot.sv_readers
+  gamepilot.sv_actions
+  gamepilot.sv_walk))
+
+(test
  (name test_live_place_log)
  (modules test_live_place_log)
  (libraries
