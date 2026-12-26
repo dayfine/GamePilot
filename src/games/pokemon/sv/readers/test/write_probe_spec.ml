@@ -328,6 +328,8 @@ let () =
             Sv_readers.Corridor_surface.Rock_trail
         @ Sv_readers.Corridor_surface.probes ~picture:native
             Sv_readers.Corridor_surface.Cave_stone)
+  | [| _; "grass-edge" |] ->
+      print (Sv_readers.Grass_edge.probes ~picture:native)
   | [| _; "walkable-ground" |] ->
       print (Sv_readers.Walkable_ground.probes ~picture:native)
   | [| _; "evolution" |] ->
@@ -404,4 +406,4 @@ let () =
          overworld | main-menu | main_menu | wild-ball | battle-bag-icons | \
          mart | talk-menu | next-pokemon-prompt | dialog-box | blackout | \
          gym-icon | esp-training | box-screen | corridor | academy-place-list \
-         | curious-mark | item-beam | home-tile"
+         | curious-mark | item-beam | home-tile | grass-edge"

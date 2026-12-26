@@ -58,10 +58,7 @@ let overworld_expected =
     ("none-question-mark-far", blank);
     ("none-question-mark-herd", blank);
     ("none-question-mark-left", blank);
-    (* Known false positive: sunlit grass at both edges reads as the tutorial
-       card's cream (previously listed under alert-mark in cross-reader
-       negatives). *)
-    ("none-question-mark-low", { blank with tutorial = true });
+    ("none-question-mark-low", blank);
     ("none-run-azumarill", blank);
     ("none-run-battle-flash", blank);
     ("none-run-nemona", blank);
@@ -121,29 +118,34 @@ let every_overworld_shifted _ =
     (List.length overworld_shifted)
     (equal_to ~printer:string_of_int (9 * List.length overworld_expected))
 
-(* Non-starter overworld frames whose sunlit grass or sand enters
-   Tutorial_card's cream range under colour shifts; menu_lit and dialog still
-   stay false / No_dialog. *)
-let shifted_tutorial_false_positives =
-  [
-    "none-herd-calm";
-    "none-question-mark-low";
-    "none-stream";
-    "violet-sunlit-sand";
-  ]
-
 let overworld_shifted_case (path, probes) =
   path >:: fun _ ->
   let name = frame_name path in
   match List.assoc_opt name overworld_expected with
   | None -> assert_failure ("no expectation for " ^ name)
   | Some want ->
-      let got = reading probes in
-      if List.mem name shifted_tutorial_false_positives then
-        assert_that
-          { got with tutorial = want.tutorial }
-          (equal_to ~printer:show_reading want)
-      else assert_that got (equal_to ~printer:show_reading want)
+      assert_that (reading probes) (equal_to ~printer:show_reading want)
+
+(* The auto-heal tutorial's two pages, plain and in the 9 colour shifts. *)
+let every_card_read _ =
+  let pages = [ "auto-heal-card-page-2"; "auto-heal-card-page-3" ] in
+  let plain =
+    List.filter_map
+      (fun (f : Scenes.scene_frame) ->
+        if f.theme = "main_menu" then Some (f.path, f.probes) else None)
+      (load_scenes ())
+  in
+  let cards =
+    List.filter
+      (fun (path, _) -> List.mem (frame_name path) pages)
+      (plain @ fixture "main_menu.shifted")
+  in
+  assert_that (List.length cards)
+    (equal_to ~printer:string_of_int (10 * List.length pages));
+  let missed =
+    List.filter (fun (_, probes) -> not (reading probes).tutorial) cards
+  in
+  assert_that (List.map fst missed) (equal_to ~printer:(String.concat ", ") [])
 
 let expected = [ ("clavell-dialog", { blank with dialog = Printing }) ]
 let frames = fixture "starter"
@@ -242,6 +244,7 @@ let () =
     >::: [
            "overworld theme expectations" >:: overworld_theme;
            "every overworld frame shifted 9 ways" >:: every_overworld_shifted;
+           "every tutorial card read, shifted too" >:: every_card_read;
            "every non-overworld starter frame has an expectation"
            >:: every_frame_expected;
            "every non-overworld starter frame shifted 9 ways"

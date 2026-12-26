@@ -9,6 +9,8 @@ alert-mark-shade/none-cave-pack-running.jpg
 alert-mark-shade/none-cave-pack-side.jpg
 alert-mark-shade/none-cave-red-hair-edge.jpg
 alert-mark-shade/none-cave-red-hair-near.jpg
+grass-edge/battle-menu.jpg
+grass-edge/shaded-cliff.jpg
 map-tutorial/clavell-outside-printing.jpg
 map-tutorial/mom-finished.jpg
 map-tutorial/outside-finished.jpg

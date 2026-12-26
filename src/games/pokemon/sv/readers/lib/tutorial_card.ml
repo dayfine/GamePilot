@@ -13,8 +13,9 @@ let probes ~picture =
   Switch.Box_color.probe ~picture ~id:bottom_id bottom
   @ Switch.Box_color.probe ~picture ~id:left_id left
 
-(* The fork's expected colour's shares, SolidColorTest.cpp's default limits, and
-   its brightness floor. *)
+(* The fork's expected colour's shares, SolidColorTest.cpp's default distance and
+   the fork's brightness floor. A card's edge is flat; lit grass and sand of
+   about its colour are not, so the spread allowed is a third of the fork's. *)
 type cream = {
   ratio : Wire.rgb;
   max_distance : float;
@@ -26,7 +27,7 @@ let cream =
   {
     ratio = { r = 0.342282; g = 0.342282; b = 0.315436 };
     max_distance = 0.15;
-    max_stddev_sum = 120.;
+    max_stddev_sum = 40.;
     min_sum = 500.;
   }
 

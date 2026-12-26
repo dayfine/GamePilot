@@ -875,3 +875,15 @@
   gamepilot.switch
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_grass_edge)
+ (modules test_grass_edge)
+ (deps
+  (glob_files fixtures/grass-edge*.probes.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.sv_readers
+  image_probe_fixtures))

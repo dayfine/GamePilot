@@ -176,6 +176,9 @@ let not_run =
   [
     ("Battle_bag_icons", "read only while Battle_bag shows the Bag");
     ("Battle_slot_menu", "the layout Battle_menu and its kin read through");
+    ( "Grass_edge",
+      "the row where grass ends, on any picture of it: a map's green land too"
+    );
     ("Digit_shapes", "digits in a box another reader places");
     ("Gray_pgm", "a file format");
     ("Map_ground", "reads a reference map, not a frame");
