@@ -122,7 +122,7 @@ let known_moves ~log slot () =
       ~read_moves:(fun _ -> true)
       ~slot ()
   in
-  Option.value member.moves ~default:[]
+  member.moves
 
 let live_game_steps ~log slot : Relearn_move.game_steps =
   {

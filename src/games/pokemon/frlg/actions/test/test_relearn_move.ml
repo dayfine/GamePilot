@@ -27,11 +27,13 @@ type game = {
   mutable arrow : int;
   mutable chosen : string option;
   mutable talks : int;
+  mutable summaries : int;
 }
 
 type maniac = {
   lines : Relearn_move.list_line list;
   teaches : bool;  (** whether the chosen move is learned in the end *)
+  unread_summary : int option;  (** which read of the moves fails, from 1 *)
 }
 
 let take_choice maniac game row =
@@ -48,9 +50,13 @@ let choose maniac game =
   | Relearn_move.Move m -> game.chosen <- Some m
   | Cancel | Unread -> ()
 
+let read_moves maniac game =
+  game.summaries <- game.summaries + 1;
+  if maniac.unread_summary = Some game.summaries then None else Some game.moves
+
 let fake_game_steps maniac game : Relearn_move.game_steps =
   {
-    known_moves = (fun () -> game.moves);
+    known_moves = (fun () -> read_moves maniac game);
     open_list = (fun () -> game.talks <- game.talks + 1);
     line_at_arrow = (fun () -> line_at maniac game);
     arrow_down = (fun () -> game.arrow <- game.arrow + 1);
@@ -61,9 +67,9 @@ let fake_game_steps maniac game : Relearn_move.game_steps =
 type run = { game : game; outcome : (unit, F.cause) result }
 
 let run ?(moves = known) ?(lines = venusaur_list) ?(teaches = true)
-    ?(forget = "leech-seed") move =
-  let game = { moves; arrow = 0; chosen = None; talks = 0 } in
-  let steps = fake_game_steps { lines; teaches } game in
+    ?(forget = "leech-seed") ?unread_summary move =
+  let game = { moves; arrow = 0; chosen = None; talks = 0; summaries = 0 } in
+  let steps = fake_game_steps { lines; teaches; unread_summary } game in
   let outcome =
     Relearn_move.relearn steps ~log:ignore { slot = 1; move; forget }
   in
@@ -106,6 +112,16 @@ let refusal_tests =
         (run ~moves:[ "leech-seed"; "cut" ] "sleep-powder") );
   ]
 
+let unread_tests =
+  [
+    ( "the moves do not read before the talk: no_summary" >:: fun _ ->
+      fails_as "no_summary" (run ~unread_summary:1 "sleep-powder") );
+    ( "the moves do not read before the talk: no talk" >:: fun _ ->
+      assert_that (run ~unread_summary:1 "sleep-powder").game.talks (int 0) );
+    ( "the moves do not read after it: no_summary" >:: fun _ ->
+      fails_as "no_summary" (run ~unread_summary:2 "sleep-powder") );
+  ]
+
 let list_tests =
   [
     ( "CANCEL reached: not_in_list" >:: fun _ ->
@@ -132,4 +148,5 @@ let list_tests =
 
 let () =
   run_test_tt_main
-    ("relearn_move" >::: learning_tests @ refusal_tests @ list_tests)
+    ("relearn_move"
+    >::: learning_tests @ refusal_tests @ unread_tests @ list_tests)
