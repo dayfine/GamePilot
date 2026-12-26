@@ -5,6 +5,7 @@
    frame. *)
 
 open OUnit2
+open Matchers
 module Vs = Sv_walk.Visual_stall
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
@@ -89,6 +90,34 @@ let test_one_band_moving_grass_not_stalled _ =
   let _, v = Vs.update s ~t_ms:1500. (frame 1500. left right) in
   assert_equal Vs.Moving v
 
+let is_verdict =
+  equal_to ~printer:(function
+    | Vs.Moving -> "moving"
+    | Stalled ms -> Printf.sprintf "stalled %d ms" ms)
+
+(* Running over dark grass with a friend's subtitles over the left band: the
+   subtitles locked, the grass weak. *)
+let test_dark_grass_under_subtitles_not_stalled _ =
+  let left = mf ~dt_ms:200. ~speed:0.0001 ~response:0.95 () in
+  let right = mf ~dt_ms:200. ~speed:0.0002 ~response:0.57 () in
+  let s = Vs.create () in
+  let s, _ = Vs.update s ~t_ms:0. (frame 0. left right) in
+  let _, v = Vs.update s ~t_ms:1500. (frame 1500. left right) in
+  assert_that v (is_verdict Vs.Moving)
+
+let locked : Vs.band = { speed_per_s = 0.0001; response = 0.95 }
+let both : Vs.bands = { left = Some locked; right = Some locked }
+
+(* New sticks start the probes anew: the first pictures have no reading. *)
+let test_a_moment_without_a_reading_says_nothing _ =
+  let after_a_gap ms =
+    let s, _ = Vs.judge (Vs.create ()) ~t_ms:0. both in
+    let s, _ = Vs.judge s ~t_ms:ms Vs.unread in
+    snd (Vs.judge s ~t_ms:1200. both)
+  in
+  assert_that (after_a_gap 500.) (is_verdict (Vs.Stalled 1200));
+  assert_that (after_a_gap 700.) (is_verdict Vs.Moving)
+
 let () =
   run_test_tt_main
     ("Visual_stall"
@@ -103,4 +132,8 @@ let () =
            >:: test_sunlit_grass_low_peak_not_stalled;
            "one_band_moving_grass_not_stalled"
            >:: test_one_band_moving_grass_not_stalled;
+           "dark_grass_under_subtitles_not_stalled"
+           >:: test_dark_grass_under_subtitles_not_stalled;
+           "a_moment_without_a_reading_says_nothing"
+           >:: test_a_moment_without_a_reading_says_nothing;
          ])
