@@ -47,6 +47,23 @@ let test_a_turn_to_the_left _ =
     (correct (pose 2. (-1.) 100.) [ place 7. (-1.) ])
     (sticks (elements_are [ ahead (-0.35) 333; ahead 0. 4667 ]))
 
+(* A first turn no correction makes; and no way to a place in its circle. *)
+let test_through_however_sharp_the_turn _ =
+  let before = (0., 1.) and from = pose 0. 0. 0. in
+  assert_that
+    (Result.map
+       (Sv_nav.Stick_motion.after ~before from)
+       (Aim.through ~before from [ place 6. (-3.) ]))
+    (is_ok_and_holds
+       (all_of
+          [
+            field (fun p -> p.Sv_nav.Goal_walk.x) (float_equal ~epsilon:0.1 6.);
+            field
+              (fun p -> p.Sv_nav.Goal_walk.y)
+              (float_equal ~epsilon:0.1 (-3.));
+          ]));
+  assert_that (Aim.through ~before from [ place 1. 0. ]) is_error
+
 (* The corner at the first place is the path's own: over 20 degrees, played. *)
 let test_a_path_with_a_corner _ =
   assert_that
@@ -316,6 +333,7 @@ let () =
     >::: [
            "a turn, then straight" >:: test_a_turn_then_straight;
            "a turn to the left" >:: test_a_turn_to_the_left;
+           "however sharp the turn" >:: test_through_however_sharp_the_turn;
            "a path with a corner" >:: test_a_path_with_a_corner;
            "a turn over the cap" >:: test_a_turn_over_the_cap;
            "the path's own corner is no correction"

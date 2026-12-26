@@ -33,12 +33,13 @@ let most_rounds = 20
    inside the circle of the turn passes any limit. *)
 let most_turned = 225.
 let most_frames = Float.to_int (most_turned /. step_deg)
+let ms_of_frames frames = nearest (float_of_int frames *. frame_ms)
 
 let hold ~frames push : Args.stick_move list =
   if frames = 0 then []
   else
     let x, y = forward in
-    let hold_ms = nearest (float_of_int frames *. frame_ms) in
+    let hold_ms = ms_of_frames frames in
     [ { x; y; right_stick = (push, 0.); hold_ms; jump = false; dash = false } ]
 
 (* A turn is its count of frames, right positive. *)
@@ -46,6 +47,15 @@ let frames_of deg = nearest (deg /. step_deg)
 
 let turn_moves frames =
   hold ~frames:(abs frames) (Float.copy_sign gentle (float_of_int frames))
+
+type turn = { push : float; hold_ms : int; degrees : float }
+
+let turn off =
+  let frames = frames_of off in
+  let push = Float.copy_sign gentle (float_of_int frames) in
+  let hold_ms = ms_of_frames (abs frames) in
+  let degrees = float_of_int frames *. step_deg in
+  if frames = 0 then None else Some { push; hold_ms; degrees }
 
 let straight seconds =
   hold ~frames:(nearest (seconds *. ms_per_s /. frame_ms)) 0.
@@ -91,6 +101,8 @@ let rec legs run from = function
       | None -> Error place
       | Some moves ->
           Result.map (List.append moves) (legs running (run from moves) rest))
+
+let through ~before = legs (Stick_motion.after ~before)
 
 let rec still_ahead from = function
   | place :: rest when Route.distance (point from) place < limits.passed ->

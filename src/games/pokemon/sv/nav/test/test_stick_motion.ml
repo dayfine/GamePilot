@@ -41,6 +41,15 @@ let test_a_side_push _ =
     (after ~before:(0., 1.) start [ sticks 0.1 1. 1000 ])
     (at 0. 1. 0.)
 
+let test_the_places_on_the_way _ =
+  let along for_ms =
+    Sv_nav.Stick_motion.along ~before:(0., 1.) ~every_ms:500 ~for_ms start
+      [ sticks 0. 1. 1200 ]
+  in
+  assert_that (along 6000)
+    (elements_are [ at 0. 0. 0.; at 0. 0.5 0.; at 0. 1. 0. ]);
+  assert_that (along 500) (elements_are [ at 0. 0. 0.; at 0. 0.5 0. ])
+
 let () =
   run_test_tt_main
     ("stick_motion"
@@ -49,4 +58,5 @@ let () =
            "a run ends late" >:: test_a_run_ends_late;
            "a turn bends the run" >:: test_a_turn_bends_the_run;
            "a side push" >:: test_a_side_push;
+           "on the way" >:: test_the_places_on_the_way;
          ])
