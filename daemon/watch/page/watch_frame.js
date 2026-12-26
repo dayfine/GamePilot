@@ -205,7 +205,11 @@ function takeBoxes(d) {
   programBoxes = Array.isArray(d.items) ? d.items : [];
   programBoxesUntil = performance.now() + d.hold_ms;
   clearTimeout(programBoxesTimer);
-  programBoxesTimer = setTimeout(drawOverlay, d.hold_ms);
+  // Emptied here too: a timer may fire a little before programBoxesUntil.
+  programBoxesTimer = setTimeout(() => {
+    programBoxes = [];
+    drawOverlay();
+  }, d.hold_ms);
   drawOverlay();
 }
 

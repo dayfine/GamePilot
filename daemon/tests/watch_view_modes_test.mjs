@@ -402,6 +402,18 @@ test("the program's boxes are drawn with their labels until hold_ms has passed",
   drawn("takeBoxes(sent);");
   assert.equal(drawn("takeBoxes({hold_ms: 600, items: [sent.items[1]]});").boxes.length, 1);
   assert.equal(drawn("takeBoxes({hold_ms: 600, items: []});").boxes.length, 0);
+
+  // The timer clears them even when it fires before hold_ms is quite over.
+  let fire;
+  env.ctx.setTimeout = (fn) => {
+    fire = fn;
+    return 1;
+  };
+  assert.equal(drawn("takeBoxes(sent);").boxes.length, 2);
+  env.passTime(golden.hold_ms - 1);
+  env.strokes.length = 0;
+  fire();
+  assert.equal(env.strokes.length, 0);
 });
 
 test("fullscreen enters on #stage with letterboxing and syncs button state on Esc", () => {
