@@ -145,6 +145,9 @@ let unsubscribe t ids =
   drop_results t ids;
   removed
 
+(* A note for the watch page: the daemon answers none. *)
+let send_note t note = t.transport.send (Wire.Notification note)
+
 (* JSON has no NaN or infinity: one would make the whole line unreadable. *)
 let drawable ({ at = { x; y; w; h }; _ } : Wire.Watch.box) =
   List.for_all Float.is_finite [ x; y; w; h ]
@@ -153,7 +156,7 @@ let drawable ({ at = { x; y; w; h }; _ } : Wire.Watch.box) =
 let show_boxes t (boxes : Wire.Watch.boxes) =
   if List.mem "boxes" t.watch_notes then
     let items = List.filter drawable boxes.items in
-    t.transport.send (Wire.Notification (Wire.Watch_boxes { boxes with items }))
+    send_note t (Wire.Watch_boxes { boxes with items })
 
 (* The session's answer to an effect, [None] for one it does not handle. *)
 let answer : type a. t -> a Effect.t -> (unit -> a) option =
@@ -194,17 +197,11 @@ let answer : type a. t -> a Effect.t -> (unit -> a) option =
       Some (fun () -> sample t ~rest_ms probes)
   | Effects.End_sample -> Some (fun () -> end_sample t)
   | Effects.Show_plan plan ->
-      Some
-        (fun () -> t.transport.send (Wire.Notification (Wire.Watch_plan plan)))
-  | Effects.Show_log line ->
-      Some
-        (fun () -> t.transport.send (Wire.Notification (Wire.Watch_log line)))
-  | Effects.Show_run run ->
-      Some (fun () -> t.transport.send (Wire.Notification (Wire.Watch_run run)))
+      Some (fun () -> send_note t (Wire.Watch_plan plan))
+  | Effects.Show_log line -> Some (fun () -> send_note t (Wire.Watch_log line))
+  | Effects.Show_run run -> Some (fun () -> send_note t (Wire.Watch_run run))
   | Effects.Show_counters items ->
-      Some
-        (fun () ->
-          t.transport.send (Wire.Notification (Wire.Watch_counters items)))
+      Some (fun () -> send_note t (Wire.Watch_counters items))
   | Effects.Show_boxes boxes -> Some (fun () -> show_boxes t boxes)
   | _ -> None
 

@@ -70,8 +70,7 @@ let race_then commands ~stop ~then_ =
   match Effect.perform (Race_held (commands, stop)) with
   | Finished _ as raced -> raced
   | Stopped m as raced ->
-      (* [then_] runs here, in the program, not in a handler: it may log or
-         read. *)
+      (* [then_] runs in the program, not in a handler: it may log or read. *)
       ignore (Effect.perform (Replace (then_ m)) : Wire.batch_done);
       raced
 
@@ -160,8 +159,7 @@ let handle_held (held : string list) (type a) (eff : a Effect.t) :
   | _ -> None
 
 let with_held_probes held f =
-  let effc (type a) (eff : a Effect.t) = handle_held held eff in
-  Effect.Deep.try_with f () { effc }
+  Effect.Deep.try_with f () { effc = (fun eff -> handle_held held eff) }
 
 let with_probes probes f =
   let outer = current_held () in
