@@ -180,8 +180,8 @@ let () =
          FourIsland 3, FiveIsland 4>0, SixIsland 4>1, SevenIsland 4>2";
       case "from Three Island"
         (harbor_rows "ThreeIsland_Harbor")
-        "VermilionCity 0 or 0, OneIsland 1 or 1 or 0, TwoIsland 2 or 2 or 1, \
-         FourIsland 3, FiveIsland 4>0, SixIsland 4>1, SevenIsland 4>2";
+        "VermilionCity 0, OneIsland 1, TwoIsland 2, FourIsland 3, FiveIsland \
+         4>0, SixIsland 4>1, SevenIsland 4>2";
       case "from Four Island: FOUR left out, page 0 ends at THREE"
         (harbor_rows "FourIsland_Harbor")
         "VermilionCity 0, OneIsland 1, TwoIsland 2, ThreeIsland 3, FiveIsland \

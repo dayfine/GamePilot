@@ -3,8 +3,8 @@
     fork; from pokefirered data/scripts/seagallop.inc, data/maps/*/scripts.inc,
     src/script_menu.c and src/seagallop.c. With the Rainbow Pass every place
     from every harbor (both destination pages); without it the lists of
-    Vermilion and of One, Two and Three Island, with VERMILION or not; Navel
-    Rock and Birth Island with a ticket. *)
+    Vermilion and of One and Two Island, with VERMILION or not (Three Island's
+    are not read); Navel Rock and Birth Island with a ticket. *)
 
 type island = {
   name : string;  (** The island as a plan names it: ["TwoIsland"]. *)
@@ -34,8 +34,8 @@ type trip = {
 (** One Seagallop crossing. *)
 
 val islands : (string * island list) list
-(** Each harbor and its islands on the list without the Rainbow Pass, top first
-    (EXIT follows; an island's harbor may have VERMILION above them). Navel Rock
+(** Each harbor whose list is read without the Rainbow Pass and its islands, top
+    first (EXIT follows; an island's may have VERMILION above them). Navel Rock
     and Birth Island, by ticket, sail only to and from ["VermilionCity"]. *)
 
 val trip_of_args :

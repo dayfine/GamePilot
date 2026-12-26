@@ -20,7 +20,6 @@ let islands =
   [
     (one_island.harbor, [ two_island; three_island ]);
     (two_island.harbor, [ one_island; three_island ]);
-    (three_island.harbor, [ one_island; two_island ]);
     (vermilion, [ one_island; two_island; three_island ]);
   ]
 
@@ -122,12 +121,13 @@ let ticket_trip from to_name =
       else None)
     ticket_islands
 
-(* Without the Rainbow Pass: Vermilion's three islands. An island's harbor
-   lists VERMILION above its two once Bill has said goodbye on Cinnabar
-   (VAR_MAP_SCENE_CINNABAR_ISLAND 4,
+(* Without the Rainbow Pass: Vermilion's three islands. One and Two Island's
+   harbors list VERMILION above their two once Bill has said goodbye on
+   Cinnabar (VAR_MAP_SCENE_CINNABAR_ISLAND 4,
    EventScript_ChooseDestFromTwoIslandVermilionAllowed and its like), the two
    alone before. The list with VERMILION is in the window of Vermilion's own,
-   which holds the shorter one's, so it is read first. *)
+   which holds the shorter one's, so it is read first. Three Island's lists are
+   in narrower windows (no THREE ISLAND to hold), which no reader reads. *)
 let list_choices from to_name =
   let two = Option.value ~default:[] (List.assoc_opt from islands) in
   let on list places = Option.map (only list) (row_on places to_name) in
