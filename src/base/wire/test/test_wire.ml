@@ -797,6 +797,17 @@ let test_describe_other_error _ =
        { code = -32602; message = "no button Home"; data = None })
     (equal_to ~printer:Fun.id "daemon error -32602: no button Home")
 
+(* A daemon from before v1.35 lists no watch notes. *)
+let test_hello_without_watch_notes _ =
+  let hello =
+    {|{"protocol":1,"daemon":"gamepilot-daemon/0.1","backend":{"kind":"mgba","game_code":"BPRE","frame_rate":59.7275,"width":240,"height":160,"viewport":{"x":0,"y":0,"w":1,"h":1},"game_size":{"width":240,"height":160}},"probe_kinds":[]}|}
+  in
+  let result =
+    decoded (Wire.hello_result_of_json (Yojson.Safe.from_string hello))
+  in
+  assert_that result.watch_notes
+    (equal_to ~printer:(String.concat ", ") ~msg:"watch notes" [])
+
 (* watch.counters with and without the optional until_ms: the field is left
    out when absent and the list round-trips. *)
 let test_watch_counters _ =
@@ -854,5 +865,6 @@ let () =
            "v1.34 camera_place" >:: test_camera_place dir;
            "template_ncc scale" >:: test_template_ncc_scale dir;
            "gray_pixels scale" >:: test_gray_pixels_scale dir;
+           "hello without watch_notes" >:: test_hello_without_watch_notes;
            "watch.counters with and without until_ms" >:: test_watch_counters;
          ])

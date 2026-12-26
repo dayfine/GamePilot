@@ -1061,6 +1061,11 @@ pa::JsonObject hello_result(const BackendInfo& backend) {
   result["daemon"] = kDaemonName;
   result["backend"] = std::move(info);
   result["probe_kinds"] = std::move(kinds);
+  // Notes a program sends only to a daemon that lists them: one from before
+  // the note answers it with an error, which would end the run.
+  pa::JsonArray notes;
+  notes.push_back(std::string("boxes"));
+  result["watch_notes"] = std::move(notes);
   return result;
 }
 

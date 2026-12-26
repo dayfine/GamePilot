@@ -11,6 +11,7 @@ type notification =
   | Watch_log of string
   | Watch_run of Watch_run.t
   | Watch_counters of Watch.counter list
+  | Watch_boxes of Watch.boxes
   | Stop of string
   | Keepawake of { key : string; idle_ms : int }
 
@@ -45,6 +46,8 @@ let notification_of_params p = function
       Result.map (fun x -> Watch_run x) (Watch_run.of_json p)
   | `String "watch.counters" ->
       Result.map (fun x -> Watch_counters x) (Watch.counters_of_json p)
+  | `String "watch.boxes" ->
+      Result.map (fun x -> Watch_boxes x) (Watch.boxes_of_json p)
   | `String "stop" -> Result.map (fun x -> Stop x) (Watch.reason_of_json p)
   | `String "keepawake" -> keepawake_of_json p
   | m -> error "unknown notification %s" (Yojson.Safe.to_string m)
@@ -80,6 +83,10 @@ let json_of_notification = function
       [
         ("method", `String "watch.counters");
         ("params", Watch.json_of_counters items);
+      ]
+  | Watch_boxes boxes ->
+      [
+        ("method", `String "watch.boxes"); ("params", Watch.json_of_boxes boxes);
       ]
   | Stop reason ->
       [ ("method", `String "stop"); ("params", Watch.json_of_reason reason) ]

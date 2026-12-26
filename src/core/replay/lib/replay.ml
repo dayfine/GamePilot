@@ -134,7 +134,7 @@ let rec send r actual =
   match actual with
   | Wire.Notification
       ( Wire.Watch_plan _ | Wire.Watch_log _ | Wire.Watch_run _
-      | Wire.Watch_counters _ ) ->
+      | Wire.Watch_counters _ | Wire.Watch_boxes _ ) ->
       ()
   | Wire.Request { id; call = Upload_template { png } } -> (
       match New_templates.take r.templates png with

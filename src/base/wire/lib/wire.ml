@@ -132,6 +132,7 @@ type hello_result = Backend.hello_result = {
   daemon : string;
   backend : backend;
   probe_kinds : string list;
+  watch_notes : string list;
 }
 
 type submit_result = Command.submit_result = {
@@ -187,6 +188,7 @@ type notification = Jsonrpc_notification.notification =
   | Watch_log of string
   | Watch_run of Watch_run.t
   | Watch_counters of Watch.counter list
+  | Watch_boxes of Watch.boxes
   | Stop of string
   | Keepawake of { key : string; idle_ms : int }
 

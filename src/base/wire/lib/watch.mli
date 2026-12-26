@@ -83,6 +83,23 @@ val counters_of_json : json -> (counter list, string) result
 val json_of_counters : counter list -> json
 (** A [watch.counters] notification's params for these items. *)
 
+type box = {
+  label : string;  (** what the program calls it, e.g. ["Girafarig"] *)
+  at : Probe.box;  (** in fractions of the captured frame, not the picture *)
+  marked : bool;  (** the one the program is acting on: drawn to stand out *)
+}
+(** One thing the program saw, for the watch page to draw (v1.35). *)
+
+type boxes = { hold_ms : int; items : box list }
+(** What a [watch.boxes] notification shows, in place of the last one's; the
+    page drops them [hold_ms] after they came. *)
+
+val boxes_of_json : json -> (boxes, string) result
+(** A [watch.boxes] notification's params; a missing field is an [Error]. *)
+
+val json_of_boxes : boxes -> json
+(** The params, as {!boxes_of_json} reads them. *)
+
 val reason_of_json : json -> (string, string) result
 (** A [stop] notification's reason. *)
 

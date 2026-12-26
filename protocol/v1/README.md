@@ -1,4 +1,4 @@
-# Wire protocol v1.34
+# Wire protocol v1.35
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -57,6 +57,9 @@ by, kept for the connection as templates are. A v1.32 program uploads none.
 v1.34 adds `core.camera_place@1` (`82-subscribe.camera_place.request.json`,
 `83-frame.camera_place.notification.json`): where the camera stands in such maps, from one picture.
 `hello` lists it; a v1.33 program never subscribes it.
+v1.35 adds `watch.boxes` from the program (`84-watch_boxes.notification.json`, see Watch page): what
+it sees, drawn on the watch page, and `hello`'s `watch_notes`, which lists it. A daemon before v1.35
+answers the notification with an error, so a program sends it only when `watch_notes` has `boxes`.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one
@@ -141,8 +144,8 @@ size) every v1.1 message means the same in v1.2.
   queued commands when it held the lease.
 - One JSON object per line, LF-terminated, UTF-8, no embedded newlines.
 - Requests have an `id`; the daemon answers each with exactly one `result` or `error`.
-  Notifications (`frame`, `gap`, `batch_done`, `stop`; `watch.plan`, `watch.log` and `watch.run` from
-  the client)
+  Notifications (`frame`, `gap`, `batch_done`, `stop`; `watch.plan`, `watch.log`, `watch.run`,
+  `watch.counters` and `watch.boxes` from the client)
   have no `id`.
 - Responses do not name their method: JSON-RPC 2.0 ties a response to its request by `id`, and the
   client already holds each pending request by id, so a method name in the result would only repeat
@@ -169,7 +172,7 @@ size) every v1.1 message means the same in v1.2.
 
 | Method | Params | Result |
 |---|---|---|
-| `hello` | `protocol` (must be 1), `client`, optional `run` {`folder`, `checkpoint`, `record`} (v1.29, see Run records) | `protocol`, `daemon`, `backend` {`kind`, `game_code`, `frame_rate`, `width`, `height`, `viewport`, `game_size`}, `probe_kinds` |
+| `hello` | `protocol` (must be 1), `client`, optional `run` {`folder`, `checkpoint`, `record`} (v1.29, see Run records) | `protocol`, `daemon`, `backend` {`kind`, `game_code`, `frame_rate`, `width`, `height`, `viewport`, `game_size`}, `probe_kinds`, `watch_notes` (v1.35, may be missing) |
 | `backend.load_state` | `path` (a save state file; the daemon passes it to the backend unread) | `seq` after loading, the new `load` |
 | `backend.reset` | {} | `seq` after the reset, the new `load`: the machine restarts as from its power switch and boots from its cartridge save, held at its first frame until the next `submit` (or `cancel`), so that batch starts on the reset's frame (mGBA: the core's reset) |
 | `probe.upload_template` | `png`: a PNG file, base64 | `template`: the lowercase hex SHA-256 of the PNG bytes |
@@ -340,6 +343,12 @@ daemon keeps them out of the wire log; without a watch page it drops them.
   second while finished run records show the static `value`. Sent whole on each
   update; the daemon keeps the latest for new viewers and writes it to
   `watch_counters.json` in the run folder.
+- `watch.boxes` (v1.35): `hold_ms`, `items`: list of {`label`, `box`, `marked`}
+  (`84-watch_boxes.notification.json`). What the program sees, drawn over the live frame: each
+  message replaces the last one's boxes, and the page drops them `hold_ms` after they came. `box` is
+  in fractions of the captured frame, not of the game picture; `marked` is the one the program is
+  acting on. Only the pages open at that moment get it: it is not kept and not in the run folder.
+  Sent only when `hello`'s `watch_notes` lists `boxes`.
 
 ## Probe kinds
 
@@ -578,7 +587,7 @@ nothing.
 ## Wire log
 
 The daemon writes every message it sends or receives, except the client's `watch.plan`,
-`watch.log` and `watch.run`, one per line (`14-wire_log.line.json`):
+`watch.log`, `watch.run`, `watch.counters` and `watch.boxes`, one per line (`14-wire_log.line.json`):
 `dir` (`in` = from the client, `out` = to the client), `t_ms`, `conn` (the connection's number,
 from 1 in the order they came), `msg` (the message as sent, so a press's sticks are on its line);
 an input line also has `owner`, the lease's owner

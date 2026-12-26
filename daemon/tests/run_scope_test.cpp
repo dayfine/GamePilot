@@ -168,6 +168,30 @@ void check_viewport_set() {
   });
 }
 
+// A boxes note on a daemon with no watch page is dropped: no answer, no wire
+// log line, and the request after it is served.
+void check_boxes_without_a_page() {
+  const std::string dir = temp_dir("boxes");
+  const std::string folder = dir + "/run1";
+  serve(dir, [&](std::uint16_t port) {
+    Socket run = connect_local(port);
+    LineBuffer lines;
+    send_line(run, run_hello(1, folder));
+    CHECK(has(read_until(run, lines, "\"id\":1"),
+              R"("watch_notes":["boxes"])"));
+    send_line(run,
+              R"({"jsonrpc":"2.0","method":"watch.boxes","params":)"
+              R"({"hold_ms":600,"items":[]}})");
+    send_line(run, R"({"jsonrpc":"2.0","id":2,"method":"status","params":{}})");
+    CHECK(has(read_until(run, lines, "\"id\":"), "\"id\":2"));
+  });
+  const auto log = lines_of(folder + "/wire.jsonl");
+  CHECK(!log.empty());
+  for (const std::string& line : log) {
+    CHECK(!has(line, "watch.boxes"));
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -175,5 +199,6 @@ int main() {
   check_run_routed();
   check_one_run_at_a_time();
   check_viewport_set();
+  check_boxes_without_a_page();
   return TEST_RESULT();
 }
