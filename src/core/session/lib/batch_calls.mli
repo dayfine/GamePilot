@@ -1,7 +1,9 @@
 (** The calls that send the daemon a batch of commands and follow it to its end,
     a stop or a swap: what {!Session} answers [Effects.submit], [queue], [race],
     [race_then] and [race_swap] with. All but {!queue} and {!release_held} raise
-    [Effects.Stop_requested] once the daemon sent a [stop]. *)
+    [Effects.Stop_requested] once the daemon sent a [stop]. A sampled set the
+    daemon refused ends them too: they cancel the batch they follow, then raise
+    [Effects.Rpc_error]. *)
 
 val submit :
   ?start_at_t_ms:float ->

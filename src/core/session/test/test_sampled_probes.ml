@@ -20,7 +20,9 @@ type daemon = {
   mutable on : string list;
   mutable seq : int;
   mutable calls : string list;  (** latest first *)
-  refuses : bool;  (** a subscribe of the slow set *)
+  mutable refuses : bool;  (** a subscribe of the slow set *)
+  frozen_after : int;  (** pictures; then the capture stands still *)
+  mutable wall_ms : float;
   due : Session.event Queue.t;
 }
 
@@ -28,18 +30,25 @@ let ids = List.map (fun (p : Wire.probe_spec) -> p.id)
 
 let answer d : Wire.call -> string = function
   | Hello _ -> hello_result
+  | Save_frame _ -> {|{"seq":1}|}
   | Submit { batch_id; _ } ->
       Printf.sprintf {|{"batch_id":%S,"start_seq":1}|} batch_id
   | Cancel | Cancel_then _ -> {|{"released_seq":5}|}
   | Subscribe ps ->
-      d.on <- d.on @ ids ps;
-      {|{"subscribed":[]}|}
+      let kept = List.filter (fun id -> not (List.mem id (ids ps))) d.on in
+      d.on <- kept @ ids ps;
+      let quoted = List.map (Printf.sprintf "%S") (ids ps) in
+      Printf.sprintf {|{"subscribed":[%s]}|} (String.concat "," quoted)
   | Unsubscribe gone ->
       d.on <- List.filter (fun id -> not (List.mem id gone)) d.on;
       {|{"unsubscribed":[]}|}
   | _ -> "{}"
 
+(* No case needs so many: a wait that never ends fails here. *)
+let most_pictures = 1000
+
 let picture d =
+  if d.seq > most_pictures then failwith "waited for ever";
   d.seq <- d.seq + 1;
   let probes = List.map (fun id -> (id, result)) d.on in
   let frame : Wire.frame = { seq = d.seq; t_ms = float_of_int d.seq; probes } in
@@ -64,12 +73,20 @@ let transport d =
     | _ -> ()
   in
   let recv () =
-    match Queue.take_opt d.due with Some e -> e | None -> picture d
+    match Queue.take_opt d.due with
+    | Some e -> e
+    | None when d.seq < d.frozen_after -> picture d
+    | None when d.wall_ms > 2. *. Session.capture_stall_ms ->
+        failwith "waited on a stalled capture"
+    | None ->
+        d.wall_ms <- d.wall_ms +. 1000.;
+        Session.Idle
   in
-  { Session.send; recv; wall_ms = (fun () -> 0.) }
+  { Session.send; recv; wall_ms = (fun () -> d.wall_ms) }
 
-let daemon ?(refuses = false) () =
-  { on = []; seq = 0; calls = []; refuses; due = Queue.create () }
+let daemon ?(refuses = false) ?(frozen_after = max_int) () =
+  let due = Queue.create () in
+  { on = []; seq = 0; calls = []; refuses; frozen_after; wall_ms = 0.; due }
 
 let sticks = [ Wire.press ~hold_ms:5000 ~cooldown_ms:0 [ Wire.Up ] ]
 
@@ -84,10 +101,10 @@ let stop_after n =
     decr left;
     !left = 0
 
-let sampled body =
+let sampled ?(rest_ms = 2.) ?(set = "slow") body =
   Effects.with_probes
     [ probe "fast" ]
-    (fun () -> Effects.with_sampled_probes ~rest_ms:2. [ probe "slow" ] body)
+    (fun () -> Effects.with_sampled_probes ~rest_ms [ probe set ] body)
 
 let marks_of d f =
   Buffer.clear marks;
@@ -126,12 +143,159 @@ let left_on_after _ =
              race 4)));
   assert_that (String.concat " " d.on) (text "")
 
-let refused _ =
+(* The sticks change between two looks, which go on as before. *)
+let through_a_swap _ =
+  let d = daemon () in
+  let swap (m : Wire.frame) = m.seq >= 4 in
+  let race_swap () =
+    ignore
+      (Effects.race_swap sticks ~stop:(stop_after 12) ~swap ~then_:(fun _ ->
+           sticks)
+        : Effects.raced)
+  in
+  assert_that (marks_of d (fun () -> sampled race_swap)) (text "xx...xx...xx");
+  assert_that
+    (List.length (List.filter (String.equal "cancel") d.calls))
+    (equal_to ~printer:string_of_int 2)
+
+(* Seven pictures off: two in the first race, one between the races (the fast
+   probe's first), four in the second. *)
+let the_new_rest _ =
+  let d = daemon () in
+  let marks =
+    marks_of d (fun () ->
+        sampled (fun () -> race 4);
+        sampled ~rest_ms:6. (fun () -> race 6))
+  in
+  assert_that marks (text "xx......xx")
+
+(* An enclosing call reads the probe on every picture: that goes on. *)
+let held_outside _ =
+  let d = daemon () in
+  let marks =
+    marks_of d (fun () ->
+        Effects.with_probes
+          [ probe "slow" ]
+          (fun () -> sampled (fun () -> race 6)))
+  in
+  assert_that marks (text "xxxxxx")
+
+(* The set is still on when its call ends, and must not take the probe from the
+   call after it. *)
+let read_always_after _ =
+  let d = daemon () in
+  let marks =
+    marks_of d (fun () ->
+        sampled ignore;
+        Effects.with_probes [ probe "slow" ] (fun () -> race 6))
+  in
+  assert_that marks (text "xxxxxx")
+
+let error_of f =
+  match f () with
+  | _ -> "none"
+  | exception Effects.Rpc_error e -> e.message
+  | exception Effects.Disconnected why -> why
+
+let errors = equal_to ~printer:(String.concat "; ")
+let no_probe = "no such probe"
+
+let refused_again _ =
   let d = daemon ~refuses:true () in
-  match marks_of d (fun () -> sampled (fun () -> race 4)) with
-  | _ -> assert_failure "a refused set went by"
-  | exception Effects.Rpc_error e ->
-      assert_that e.message (text "no such probe")
+  let attempt () = error_of (fun () -> sampled (fun () -> race 4)) in
+  let got = ref [] in
+  ignore
+    (marks_of d (fun () ->
+         let first = attempt () in
+         got := [ first; attempt () ]));
+  assert_that !got (errors [ no_probe; no_probe ])
+
+let another_after_refused _ =
+  let d = daemon ~refuses:true () in
+  let read = ref [] in
+  let stop (m : Wire.frame) =
+    read := List.map fst m.probes;
+    true
+  in
+  ignore
+    (marks_of d (fun () ->
+         ignore (error_of (fun () -> sampled (fun () -> race 4)) : string);
+         sampled ~set:"other" (fun () ->
+             ignore (Effects.race sticks ~stop : Effects.raced))));
+  assert_that !read (errors [ "fast"; "other" ])
+
+let refused_during_a_save _ =
+  let d = daemon ~refuses:true () in
+  let kept = ref None in
+  let walk () =
+    kept := Effects.keep_run_frame "shiny";
+    race 4
+  in
+  let run () =
+    marks_of d (fun () ->
+        Effects.with_run_folder "run" (fun () -> sampled walk))
+  in
+  assert_that (error_of run) (text no_probe);
+  assert_that
+    (Option.map Filename.basename !kept)
+    (equal_to (Some "kept-shiny-1.png"))
+
+(* The sticks are let go: a cancel comes before the error. *)
+let refused_during_a_race _ =
+  let d = daemon ~refuses:true () in
+  let run () = marks_of d (fun () -> sampled (fun () -> race 4)) in
+  assert_that (error_of run) (text no_probe);
+  assert_that (List.rev d.calls)
+    (errors
+       [ "hello"; "subscribe"; "subscribe"; "submit"; "cancel"; "unsubscribe" ])
+
+(* The second look is asked for on the picture the swap is due on (the first came
+   before the race), and refused while the old sticks are held: they are let go,
+   and no new ones are sent. *)
+let refused_during_a_swap _ =
+  let d = daemon () in
+  let swap (m : Wire.frame) =
+    d.refuses <- true;
+    m.seq >= 6
+  in
+  let then_ _ =
+    Effects.save_run_frame "swap.png";
+    sticks
+  in
+  let walk () =
+    ignore
+      (Effects.race_swap sticks ~stop:(stop_after 12) ~swap ~then_
+        : Effects.raced)
+  in
+  let run () =
+    marks_of d (fun () ->
+        Effects.with_run_folder "run" (fun () -> sampled walk))
+  in
+  assert_that (error_of run) (text no_probe);
+  assert_that
+    (List.filteri (fun i _ -> i < 3) d.calls)
+    (errors [ "unsubscribe"; "cancel"; "backend.save_frame" ])
+
+(* The first set is on and would go off after a picture, which never comes. *)
+let stalled_going_off _ =
+  let d = daemon ~frozen_after:0 () in
+  let run () =
+    marks_of d (fun () ->
+        sampled ignore;
+        sampled ~set:"other" (fun () -> race 1))
+  in
+  assert_that
+    (String.starts_with ~prefix:"capture stalled" (error_of run))
+    (equal_to true)
+
+(* Waiting for the outer set to go off would never end. *)
+let one_set_at_a_time _ =
+  let d = daemon () in
+  let run () =
+    marks_of d (fun () ->
+        sampled (fun () -> sampled ~set:"other" (fun () -> race 1)))
+  in
+  assert_that (error_of run) (text "another sampled set is open")
 
 let () =
   run_test_tt_main
@@ -140,5 +304,15 @@ let () =
            "on for a look, then off" >:: on_and_off;
            "one race after another" >:: races_one_after_another;
            "none is left on" >:: left_on_after;
-           "a refusal reaches the program" >:: refused;
+           "through a swap of the sticks" >:: through_a_swap;
+           "the same set with another rest" >:: the_new_rest;
+           "a probe an enclosing call holds" >:: held_outside;
+           "a probe the next call holds" >:: read_always_after;
+           "refused, and refused again" >:: refused_again;
+           "another set after a refused one" >:: another_after_refused;
+           "refused during a save" >:: refused_during_a_save;
+           "refused during a race" >:: refused_during_a_race;
+           "refused during a swap" >:: refused_during_a_swap;
+           "a stall while a set goes off" >:: stalled_going_off;
+           "one set at a time" >:: one_set_at_a_time;
          ])

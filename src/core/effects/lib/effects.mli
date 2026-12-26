@@ -35,7 +35,10 @@ type raced_to_swap =
       (** the first frame on which the swap reader held; the batch runs on *)
 
 exception Rpc_error of Wire.error
-(** The daemon answered a request with an error. *)
+(** The daemon answered a request with an error. A refused set of
+    {!with_sampled_probes} raises it once, at the next wait on the game or
+    sampled call, never from a save; a batch that wait follows is cancelled
+    first, so no stick stays held. *)
 
 exception Disconnected of string
 (** The handler lost its source of frames (socket closed, end of log, capture
@@ -266,9 +269,9 @@ val with_probes : Wire.probe_spec list -> (unit -> 'a) -> 'a
 val with_sampled_probes :
   rest_ms:float -> Wire.probe_spec list -> (unit -> 'a) -> 'a
 (** {!with_probes} for probes too slow to read on every picture: read on one or
-    two, then not for [rest_ms], during a race too; a frame has their results
-    only when it was. One set at a time, inside a {!with_probes}; a next call
-    with the same probes goes on where this one was. *)
+    two, then not for [rest_ms], also during a race. One set at a time, inside a
+    {!with_probes}; a next call with the same probes goes on where this one was,
+    with its own [rest_ms]. A refused set raises {!Rpc_error}. *)
 
 val within_time : limit_ms:int -> (unit -> 'a) -> 'a option
 (** [within_time ~limit_ms f] is [Some] [f]'s result, or [None] when [f] waits

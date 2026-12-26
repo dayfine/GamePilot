@@ -70,7 +70,8 @@ let race_then commands ~stop ~then_ =
   match Effect.perform (Race_held (commands, stop)) with
   | Finished _ as raced -> raced
   | Stopped m as raced ->
-      (* [then_] runs in the program, not in a handler: it may log or read. *)
+      (* [then_] runs here, in the program, not in a handler: it may log or
+         read. *)
       ignore (Effect.perform (Replace (then_ m)) : Wire.batch_done);
       raced
 
@@ -144,30 +145,18 @@ let keep_run_frame stem =
       let path = Kept_frame_name.next_path folder stem in
       if saved path then Some path else None
 
-(* The probe ids held by enclosing [with_probes] calls on this fiber: scoped
-   by an effect handler so concurrent threads in one domain do not share probe
-   subscriptions. *)
-type _ Effect.t += Held_probes : string list Effect.t
-
 let current_held () =
-  try Effect.perform Held_probes with Effect.Unhandled _ -> []
+  try Effect.perform Fresh_probes.Held with Effect.Unhandled _ -> []
 
-let handle_held (held : string list) (type a) (eff : a Effect.t) :
-    ((a, _) Effect.Deep.continuation -> _) option =
-  match eff with
-  | Held_probes -> Some (fun k -> Effect.Deep.continue k held)
-  | _ -> None
-
-let with_held_probes held f =
-  Effect.Deep.try_with f () { effc = (fun eff -> handle_held held eff) }
-
-let with_probes probes f =
+(* [f] with the probes no enclosing call holds: [start] asks for them, [stop]
+   gives them back, also when [f] raises, unless the connection is gone. *)
+let with_fresh_probes probes ~start ~stop f =
   let outer = current_held () in
   let fresh = Fresh_probes.not_held ~held:outer probes in
   let ids = List.map (fun (p : Wire.probe_spec) -> p.id) fresh in
-  if ids <> [] then ignore (subscribe fresh : string list);
-  let release () = if ids <> [] then ignore (unsubscribe ids : string list) in
-  match with_held_probes (ids @ outer) f with
+  if ids <> [] then start fresh;
+  let release () = if ids <> [] then stop ids in
+  match Fresh_probes.with_held (ids @ outer) f with
   | result ->
       release ();
       result
@@ -176,9 +165,15 @@ let with_probes probes f =
       release ();
       raise e
 
+let with_probes probes f =
+  with_fresh_probes probes f
+    ~start:(fun fresh -> ignore (subscribe fresh : string list))
+    ~stop:(fun ids -> ignore (unsubscribe ids : string list))
+
 let with_sampled_probes ~rest_ms probes f =
-  Effect.perform (Sample { probes; rest_ms });
-  Fun.protect ~finally:(fun () -> Effect.perform End_sample) f
+  with_fresh_probes probes f
+    ~start:(fun probes -> Effect.perform (Sample { probes; rest_ms }))
+    ~stop:(fun _ -> Effect.perform End_sample)
 
 (* A wait on the game, where a program over its time is stopped. Replace and
    Race_swapped are not: they go on from a race the program already started. A

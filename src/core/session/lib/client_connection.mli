@@ -97,11 +97,16 @@ val frames_due : t -> string list -> unit
 val sample : t -> rest_ms:float -> Wire.probe_spec list -> unit
 (** Looks at these probes now and then ({!Sampled_probes}), from now to
     {!end_sample}, whatever the program waits on. Returns at once, unless
-    another set is still going off. *)
+    another set is still going off. Raises as {!check_wait}, and
+    [Effects.Rpc_error] while another set is open. *)
 
 val end_sample : t -> unit
 (** Ends it, without a wait: a look under way is finished first, and a {!sample}
     of the same probes goes on where this one was. *)
+
+val free_of_sample : t -> Wire.probe_spec list -> unit
+(** Before subscribing these: waits until an ended set that shares one of their
+    ids is off, as it would take the probe along. *)
 
 val drop_results : t -> string list -> unit
 (** After unsubscribing [ids], or swapping their probes: the latest frame drops
@@ -121,13 +126,15 @@ val result_of : (Wire.json, Wire.error) result -> Wire.json
 
 val call : t -> Wire.call -> Wire.json
 (** Sends the call and pumps until its answer. A plain call does not check
-    {!check_stop}: the failure path a stop starts still saves and unsubscribes.
+    {!check_wait}: the failure path a stop starts still saves and unsubscribes.
 *)
 
 val decoded_call : t -> (Wire.json -> ('a, string) result) -> Wire.call -> 'a
 (** {!call}, its answer read by [decode]; one that does not decode is a
     {!Protocol_error} ({!decoded}). *)
 
-val check_stop : t -> unit
-(** Raises [Effects.Stop_requested] once the daemon sent a [stop]: every wait on
-    the game ([submit], [race], [await]) calls it before each event it takes. *)
+val check_wait : ?release:(unit -> unit) -> t -> unit
+(** Raises [Effects.Stop_requested] once the daemon sent a [stop], and
+    [Effects.Rpc_error] once when it refused the sampled set, after [release].
+    Every wait on the game ([submit], [race], [await]) calls it before each
+    event it takes. *)

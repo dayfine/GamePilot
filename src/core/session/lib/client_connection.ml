@@ -105,15 +105,19 @@ let drop_results t ids =
   | Some { probes = []; _ } | None -> t.frame_wall_ms <- None
   | Some _ -> ()
 
-(* The sampled set's own requests are answered here, in whatever wait the
-   program is; the others wait for who asked. *)
+let frames_due t ids =
+  if ids <> [] && t.frame_wall_ms = None then
+    t.frame_wall_ms <- Some (t.transport.wall_ms ())
+
+(* The sampled set's own requests are answered here, in whatever call the
+   program is; the others wait for who asked. A refusal is not that call's
+   failure: the set keeps it for [check_wait]. *)
 let take_response t id outcome =
-  let answered s = (s, Sampled_probes.answered s id) in
+  let answered s = (s, Sampled_probes.answered s id outcome) in
   match Option.map answered t.sampled with
-  | Some (s, Now_off) ->
-      ignore (result_of outcome);
-      drop_results t (Sampled_probes.ids s)
-  | Some (_, Now_on) -> ignore (result_of outcome)
+  | Some (s, Now_off) -> drop_results t (Sampled_probes.ids s)
+  | Some (s, Now_on) -> frames_due t (Sampled_probes.ids s)
+  | Some (_, Now_refused) -> ()
   | Some (_, Not_its) | None -> Hashtbl.replace t.responses id outcome
 
 let take_notification t = function
@@ -181,10 +185,6 @@ let pump_watched t =
   | None when stalled t -> raise (Effects.Disconnected (stall_message t))
   | None -> None
 
-let frames_due t ids =
-  if ids <> [] && t.frame_wall_ms = None then
-    t.frame_wall_ms <- Some (t.transport.wall_ms ())
-
 let rec pump_until t ready =
   match ready () with
   | Some v -> v
@@ -199,28 +199,48 @@ let take tbl key () =
       Some v
   | None -> None
 
-let sampled_over t () =
-  if Option.fold ~none:true ~some:Sampled_probes.over t.sampled then Some ()
-  else None
-
-(* A set left a moment ago goes on; another one waits until it is off. *)
-let sample t ~rest_ms probes =
-  let goes_on =
-    Option.fold ~none:false
-      ~some:(fun s -> Sampled_probes.taken_up s probes)
-      t.sampled
-  in
-  if not goes_on then (
-    pump_until t (sampled_over t);
-    t.sampled <-
-      Some (Sampled_probes.start ~send:(send_request t) ~rest_ms probes))
-
-let end_sample t = Option.iter Sampled_probes.leave t.sampled
 let call t c = result_of (pump_until t (take t.responses (send_request t c)))
 let decoded_call t decode c = decoded (decode (call t c))
 
 (* After the daemon's [stop], every wait on the game (submit, race, await, a
    subscribe's first results) raises; plain requests (saves, unsubscribe) still
-   run, so the program's failure path works. *)
-let check_stop t =
-  Option.iter (fun reason -> raise (Effects.Stop_requested reason)) t.stop
+   run, so the program's failure path works. A refused set is forgotten as it is
+   reported, so the next [sample] asks again. *)
+let check_wait ?(release = ignore) t =
+  Option.iter (fun reason -> raise (Effects.Stop_requested reason)) t.stop;
+  let refused e =
+    t.sampled <- None;
+    release ();
+    raise (Effects.Rpc_error e)
+  in
+  Option.iter refused (Option.bind t.sampled Sampled_probes.refusal)
+
+let rec until_sampled_off t =
+  check_wait t;
+  if not (Option.fold ~none:true ~some:Sampled_probes.over t.sampled) then (
+    ignore (pump_watched t : Wire.frame option);
+    until_sampled_off t)
+
+let second_set : Wire.error =
+  { code = -32602; message = "another sampled set is open"; data = None }
+
+(* A set left a moment ago goes on; another one waits until it is off, which one
+   still wanted never is. *)
+let sample t ~rest_ms probes =
+  check_wait t;
+  let is_so p = Option.fold ~none:false ~some:p t.sampled in
+  if is_so Sampled_probes.wanted then raise (Effects.Rpc_error second_set);
+  if not (is_so (fun s -> Sampled_probes.take_up s ~rest_ms probes)) then (
+    until_sampled_off t;
+    t.sampled <-
+      Some (Sampled_probes.start ~send:(send_request t) ~rest_ms probes))
+
+let end_sample t = Option.iter Sampled_probes.leave t.sampled
+
+let free_of_sample t (probes : Wire.probe_spec list) =
+  let is_shared s =
+    let ids = Sampled_probes.ids s in
+    (not (Sampled_probes.wanted s))
+    && List.exists (fun (p : Wire.probe_spec) -> List.mem p.id ids) probes
+  in
+  if Option.fold ~none:false ~some:is_shared t.sampled then until_sampled_off t

@@ -64,7 +64,7 @@ let wait_verdict t w = function
       else None
 
 let rec wait_for_frames t w =
-  check_stop t;
+  check_wait t;
   match wait_verdict t w (pump_watched t) with
   | Some awaited -> awaited
   | None -> wait_for_frames t w
@@ -79,7 +79,7 @@ let await t pred timeout_ms =
       deadline = Option.map (fun now -> now +. timeout) t.now;
     }
   in
-  check_stop t;
+  check_wait t;
   match t.latest with
   | Some f when pred f -> Effects.Holds f
   | _ -> wait_for_frames t w
@@ -120,6 +120,7 @@ let has_results ids (f : Wire.frame) =
   List.for_all (fun id -> List.mem_assoc id f.probes) ids
 
 let subscribe t probes =
+  free_of_sample t probes;
   let ids =
     decoded_call t Wire.subscribe_result_of_json (Wire.Subscribe probes)
   in

@@ -10,36 +10,41 @@ let check_submitted batch_id result =
   if r.batch_id <> batch_id then
     protocol_error "submit %s answered for batch %s" batch_id r.batch_id
 
-let submit ?start_at_t_ms t commands =
-  let batch_id = next_batch_id t in
-  check_stop t;
-  check_submitted batch_id
-    (call t (Wire.Submit { batch_id; start_at_t_ms; commands }));
-  pump_until t (fun () ->
-      check_stop t;
-      take t.dones batch_id ())
-
-(* Returns once the daemon accepted the batch; its end is not waited for. *)
-let queue t commands =
-  let batch_id = next_batch_id t in
-  check_stop t;
-  Hashtbl.replace t.queued batch_id ();
-  check_submitted batch_id
-    (call t (Wire.Submit { batch_id; start_at_t_ms = None; commands }))
-
 (* A cancel drops every batch still queued, and the daemon sends no
    [batch_done] for a dropped one (server.cpp, clear_input and replace_input);
    any sent before the cancel's reply came before it. So once the reply is in,
    no [queue]d batch will end: forget them. *)
 let forget_queued t = Hashtbl.reset t.queued
 
-(* Cancels the batch [race] stopped. Its [batch_done] can still arrive before
-   the cancel's reply (it was on its way); after the reply none can, so the one
-   that came is dropped there. *)
+(* Cancels a batch that runs. Its [batch_done] can still arrive before the
+   cancel's reply (it was on its way); after the reply none can, so the one that
+   came is dropped there. *)
 let cancel_batch t batch_id =
   ignore (decoded_call t Wire.cancel_result_of_json Wire.Cancel : int);
   forget_queued t;
   Hashtbl.remove t.dones batch_id
+
+(* {!check_wait} while this batch runs: a refused sampled set lets its sticks
+   go before the program hears of it. *)
+let check_batch t batch_id =
+  check_wait t ~release:(fun () -> cancel_batch t batch_id)
+
+let submit ?start_at_t_ms t commands =
+  let batch_id = next_batch_id t in
+  check_wait t;
+  check_submitted batch_id
+    (call t (Wire.Submit { batch_id; start_at_t_ms; commands }));
+  pump_until t (fun () ->
+      check_batch t batch_id;
+      take t.dones batch_id ())
+
+(* Returns once the daemon accepted the batch; its end is not waited for. *)
+let queue t commands =
+  let batch_id = next_batch_id t in
+  check_wait t;
+  Hashtbl.replace t.queued batch_id ();
+  check_submitted batch_id
+    (call t (Wire.Submit { batch_id; start_at_t_ms = None; commands }))
 
 (* Watches the batch that request [id] started. Every frame pumped after the
    request was sent is checked against [stop], also while its reply, which
@@ -50,7 +55,7 @@ let watch_batch t ~batch_id ~id ~check stop after =
     Option.iter (fun r -> check (result_of r)) (take t.responses id ())
   in
   let rec watch () =
-    check_stop t;
+    check_batch t batch_id;
     check_reply ();
     match take t.dones batch_id () with
     | Some d -> Effects.Finished d
@@ -70,7 +75,7 @@ let watch_batch t ~batch_id ~id ~check stop after =
       raced
 
 let race_ending t commands stop after =
-  check_stop t;
+  check_wait t;
   let batch_id = next_batch_id t in
   let id =
     send_request t (Wire.Submit { batch_id; start_at_t_ms = None; commands })
@@ -93,7 +98,7 @@ let replace t commands =
       forget_queued t;
       Hashtbl.remove t.dones held.batch_id;
       pump_until t (fun () ->
-          check_stop t;
+          check_batch t next;
           take t.dones next ())
 
 let hold t batch_id (f : Wire.frame) =
@@ -155,7 +160,7 @@ let race_swapped t commands ~stop ~swap =
   | None -> race_to_swap t commands ~stop ~swap
   | Some held -> (
       t.held <- None;
-      check_stop t;
+      check_batch t held.batch_id;
       match stopped_while_held t held stop with
       | Some f ->
           cancel_batch t held.batch_id;
