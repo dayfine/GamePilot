@@ -125,8 +125,8 @@ let on_still_screen (image : P.image) f =
 let walked_at_wall () =
   on_still_screen (at 0 0) (fun () ->
       Walked_tiles.walk_rest ~log:ignore ~may_be_blocked:false ~wild:false
-        ~hold:ignore east_2_to_wall
-        ~before:(Some (at 0 0)))
+        ~hold:ignore
+        { spec = east_2_to_wall; before = Some (at 0 0); holds = 1 })
 
 let stopped_short = function Stopped_short c -> Some c | _ -> None
 
@@ -219,10 +219,11 @@ let () =
                   ~holds:(Walked_tiles.max_retries + 1)
                   east_2_to_wall ~short:(Some 0))
                (equal_to ~printer:show_verdict At_wall) );
-           ( "at a wall the walk waits out the bump, past the gap before the \
-              hold again"
+           ( "a leg to the wall it stands at: walked" >:: fun _ ->
+             assert_that (fst (walked_at_wall ())) is_ok );
+           ( "at a wall: the gap before the hold again, then the bump's end"
            >:: fun _ ->
-             let result, waits = walked_at_wall () in
-             assert_that (Result.is_ok result) (equal_to true);
-             assert_that waits (ints [ Walked_tiles.retry_gap_ms 1; 550 ]) );
+             assert_that
+               (snd (walked_at_wall ()))
+               (ints [ Walked_tiles.retry_gap_ms 1; 550 ]) );
          ])

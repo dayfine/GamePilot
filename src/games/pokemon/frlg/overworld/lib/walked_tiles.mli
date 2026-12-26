@@ -121,9 +121,10 @@ val count_hold :
   hold:(Grid_walker.Leg_spec.t -> unit) ->
   held ->
   (held option, Pokemon_engine.Failure.cause) result
-(** The {!verdict} on a new shot. [Ok None]: all walked. On [Hold_rest] the rest
-    is held again ([hold]) after {!retry_gap_ms} and returned, to be counted in
-    turn; past {!max_retries}, ["walk_blocked"]. *)
+(** The {!verdict} on a new shot. [Ok None]: all walked, or [At_wall] once the
+    bump is over. On [Hold_rest] the rest is held again ([hold]) after
+    {!retry_gap_ms} and returned, to be counted in turn; past {!max_retries},
+    ["walk_blocked"]. *)
 
 val walk_rest :
   log:(string -> unit) ->
