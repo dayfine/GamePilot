@@ -25,6 +25,10 @@ val caught_hold_ms : float
 (** How long the nickname question must read before the battle counts as a
     catch: 300 ms, as BDSP's received screen. *)
 
+val nickname_question : Effects.measurements -> bool
+(** {!Nickname_question} in one frame. A species already in the Pokédex is asked
+    about with both HP boxes still up. *)
+
 (** What the latest frame shows. *)
 type sight =
   | Nickname_question
