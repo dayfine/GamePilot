@@ -12,7 +12,10 @@ let leave_step c m =
   if on_upstairs m then Done ()
   else
     match TC.classify m with
-    | TC.Dialog_prompt { yes_no = Some _; _ }
+    | TC.Dialog_prompt { yes_no = Some false; _ } ->
+        menu c Wire.Up;
+        Continue
+    | TC.Dialog_prompt { yes_no = Some true; _ }
     | TC.Dialog_prompt { advance_arrow = true; _ } ->
         text c Wire.A;
         Continue

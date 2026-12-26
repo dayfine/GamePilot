@@ -38,3 +38,23 @@
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
  (libraries ounit2 matchers gamepilot.wire gamepilot.sv_nav))
+
+(test
+ (name test_stick_track)
+ (modules test_stick_track)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_place_log)
+ (modules test_place_log)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.strings
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_nav))

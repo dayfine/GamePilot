@@ -205,6 +205,7 @@
   ounit2
   matchers
   gamepilot.grid_geometry
+  gamepilot.grid_maps
   gamepilot.pokemon_engine
   gamepilot.frlg_overworld
   frlg_overworld_fixtures))

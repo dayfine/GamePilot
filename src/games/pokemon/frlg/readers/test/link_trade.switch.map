@@ -1,3 +1,4 @@
+repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/action-standby-b.jpg|trade-center/action__action-standby-b.jpg
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/action-summary-b.png|trade-center/action__action-summary-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/confirm-yes-a-cancel-trade.png|trade-center/confirm__confirm-yes-a-cancel-trade.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/confirm-yes-a.png|trade-center/confirm__confirm-yes-a.png
@@ -17,6 +18,10 @@ repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/table-slot1-b-
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/table-slot1-b.png|trade-center/table-slot1__table-slot1-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/table-slot2-b.png|trade-center/table-slot2__table-slot2-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/table-slot3-b.png|trade-center/table-slot3__table-slot3-b.png
+repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/table-slot4-a.jpg|trade-center/table-slot4__table-slot4-a.jpg
+repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/table-slot4-b.jpg|trade-center/table-slot4__table-slot4-b.jpg
+repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/table-slot5-a-long-name.jpg|trade-center/table-slot5__table-slot5-a-long-name.jpg
+repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/table-slot5-b.jpg|trade-center/table-slot5__table-slot5-b.jpg
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/table-slot6-b.png|trade-center/table-slot6__table-slot6-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/accept-yes-no-b.png|cable-club/link__accept-yes-no-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/desk-menu-a.png|cable-club/desk__desk-menu-a.png
@@ -31,6 +36,7 @@ repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/overwrite-yes-
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/room-b.png|cable-club/other__room-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/save-yes-no-a.png|cable-club/other__save-yes-no-a.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/talk-arrow-a.png|cable-club/other__talk-arrow-a.png
+repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/terminate-on-no-b.jpg|cable-club/other__terminate-on-no-b.jpg
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/terminate-yes-no-b.png|cable-club/other__terminate-yes-no-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/terminating-arrow-b.png|cable-club/other__terminating-arrow-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/trade-yes-no-a.png|cable-club/other__trade-yes-no-a.png

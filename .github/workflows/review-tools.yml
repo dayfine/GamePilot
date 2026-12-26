@@ -86,6 +86,7 @@ jobs:
         run: |
           python3 dev/sv/test_pose_gap.py
           python3 dev/sv/test_place_map.py
+          python3 dev/sv/test_point_map_folder.py
       - name: Check every plane file and its drawing (dev/maps/plane_svg.py)
         run: python3 dev/maps/plane_svg.py --check src
       - name: Report formatting-only changes

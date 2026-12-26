@@ -9,6 +9,8 @@
   gamepilot.engine_run
   gamepilot.pokemon_battle
   gamepilot.repo_io
+  gamepilot.json_field
+  yojson
   gamepilot.sv_rules
   gamepilot.sv_nav
   gamepilot.sv_readers

@@ -30,6 +30,7 @@ type t = {
   mutable lease_ttl_ms : int option;
   mutable lease_take_over : bool;
   mutable watch_notes : string list;
+  mutable sampled : Sampled_probes.t option;
 }
 
 let create transport =
@@ -53,6 +54,7 @@ let create transport =
     lease_ttl_ms = None;
     lease_take_over = false;
     watch_notes = [];
+    sampled = None;
   }
 
 let protocol_error fmt = Printf.ksprintf (fun s -> raise (Protocol_error s)) fmt
@@ -81,9 +83,52 @@ let take_frame t (frame : Wire.frame) =
   t.now <- Some f.t_ms;
   Some f
 
+let send_request t c =
+  let id = t.next_id in
+  t.next_id <- id + 1;
+  t.transport.send (Wire.Request { id; call = c });
+  id
+
+let result_of = function
+  | Ok result -> result
+  | Error e -> raise (Effects.Rpc_error e)
+
+let without_results (f : Wire.frame) ids =
+  {
+    f with
+    probes = List.filter (fun (id, _) -> not (List.mem id ids)) f.probes;
+  }
+
+let drop_results t ids =
+  t.latest <- Option.map (fun f -> without_results f ids) t.latest;
+  match t.latest with
+  | Some { probes = []; _ } | None -> t.frame_wall_ms <- None
+  | Some _ -> ()
+
+let frames_due t ids =
+  if ids <> [] && t.frame_wall_ms = None then
+    t.frame_wall_ms <- Some (t.transport.wall_ms ())
+
+(* The sampled set's own requests are answered here, in whatever call the
+   program is; the others wait for who asked. A refusal is not that call's
+   failure: the set keeps it for [check_wait]. *)
+let take_response t id outcome =
+  let answered s = (s, Sampled_probes.answered s id outcome) in
+  match Option.map answered t.sampled with
+  | Some (s, Now_off) -> drop_results t (Sampled_probes.ids s)
+  | Some (s, Now_on) -> frames_due t (Sampled_probes.ids s)
+  | Some (_, Now_refused) -> ()
+  | Some (_, Not_its) | None -> Hashtbl.replace t.responses id outcome
+
 let take_notification t = function
   | Wire.Frame { load; _ } when load < t.load -> None
-  | Wire.Frame { frame; _ } -> take_frame t frame
+  | Wire.Frame { frame; _ } ->
+      let taken = take_frame t frame in
+      Option.iter
+        (fun s ->
+          Option.iter (Sampled_probes.picture s ~send:(send_request t)) taken)
+        t.sampled;
+      taken
   | Wire.Gap g ->
       Queue.push g t.gaps;
       t.now <- Some g.to_t_ms;
@@ -105,7 +150,7 @@ let take_notification t = function
 let pump t =
   match t.transport.recv () with
   | Message (Wire.Response { id; outcome }) ->
-      Hashtbl.replace t.responses id outcome;
+      take_response t id outcome;
       None
   | Message (Wire.Notification n) -> take_notification t n
   | Message (Wire.Request { call; _ }) ->
@@ -140,22 +185,6 @@ let pump_watched t =
   | None when stalled t -> raise (Effects.Disconnected (stall_message t))
   | None -> None
 
-let frames_due t ids =
-  if ids <> [] && t.frame_wall_ms = None then
-    t.frame_wall_ms <- Some (t.transport.wall_ms ())
-
-let without_results (f : Wire.frame) ids =
-  {
-    f with
-    probes = List.filter (fun (id, _) -> not (List.mem id ids)) f.probes;
-  }
-
-let drop_results t ids =
-  t.latest <- Option.map (fun f -> without_results f ids) t.latest;
-  match t.latest with
-  | Some { probes = []; _ } | None -> t.frame_wall_ms <- None
-  | Some _ -> ()
-
 let rec pump_until t ready =
   match ready () with
   | Some v -> v
@@ -170,21 +199,62 @@ let take tbl key () =
       Some v
   | None -> None
 
-let send_request t c =
-  let id = t.next_id in
-  t.next_id <- id + 1;
-  t.transport.send (Wire.Request { id; call = c });
-  id
-
-let result_of = function
-  | Ok result -> result
-  | Error e -> raise (Effects.Rpc_error e)
-
 let call t c = result_of (pump_until t (take t.responses (send_request t c)))
 let decoded_call t decode c = decoded (decode (call t c))
 
+(* Whatever batch runs: a wait on the game need not know of it. None does before
+   the first is sent, and none of ours when the daemon refuses the cancel (the
+   lease is another's by then). *)
+let cancel_all t =
+  if t.next_batch > 1 then (
+    let id = send_request t Wire.Cancel in
+    ignore (pump_until t (take t.responses id) : (Wire.json, _) result);
+    t.held <- None;
+    Hashtbl.reset t.queued;
+    Hashtbl.reset t.dones)
+
+let refuse_sample t e =
+  cancel_all t;
+  raise (Effects.Rpc_error e)
+
 (* After the daemon's [stop], every wait on the game (submit, race, await, a
    subscribe's first results) raises; plain requests (saves, unsubscribe) still
-   run, so the program's failure path works. *)
-let check_stop t =
-  Option.iter (fun reason -> raise (Effects.Stop_requested reason)) t.stop
+   run, so the program's failure path works. A refused set is forgotten as it is
+   reported, so the next [sample] asks again. *)
+let check_wait t =
+  Option.iter (fun reason -> raise (Effects.Stop_requested reason)) t.stop;
+  let refused e =
+    t.sampled <- None;
+    refuse_sample t e
+  in
+  Option.iter refused (Option.bind t.sampled Sampled_probes.refusal)
+
+let rec until_sampled_off t =
+  check_wait t;
+  if not (Option.fold ~none:true ~some:Sampled_probes.over t.sampled) then (
+    ignore (pump_watched t : Wire.frame option);
+    until_sampled_off t)
+
+let second_set : Wire.error =
+  { code = -32602; message = "another sampled set is open"; data = None }
+
+(* A set left a moment ago goes on; another one waits until it is off, which one
+   still wanted never is. *)
+let sample t ~rest_ms probes =
+  check_wait t;
+  let is_so p = Option.fold ~none:false ~some:p t.sampled in
+  if is_so Sampled_probes.wanted then refuse_sample t second_set;
+  if not (is_so (fun s -> Sampled_probes.take_up s ~rest_ms probes)) then (
+    until_sampled_off t;
+    t.sampled <-
+      Some (Sampled_probes.start ~send:(send_request t) ~rest_ms probes))
+
+let end_sample t = Option.iter Sampled_probes.leave t.sampled
+
+let free_of_sample t (probes : Wire.probe_spec list) =
+  let is_shared s =
+    let ids = Sampled_probes.ids s in
+    (not (Sampled_probes.wanted s))
+    && List.exists (fun (p : Wire.probe_spec) -> List.mem p.id ids) probes
+  in
+  if Option.fold ~none:false ~some:is_shared t.sampled then until_sampled_off t

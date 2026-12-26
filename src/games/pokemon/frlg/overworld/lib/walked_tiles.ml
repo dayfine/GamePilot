@@ -166,10 +166,8 @@ let held_again_line (spec : Grid_walker.Leg_spec.t) walked n =
 (* Every hold with no warp is counted, as the fork judges each hold by the
    screen's movement (judge_movement, Overworld/PokemonFRLG_OverworldRecovery.cpp):
    a walk reckoned on its planned tiles that ended short goes on from a tile
-   the player is not on. A hold whose end a trainer's text follows is not
-   counted: the text covers the screen. *)
-let counts (leg : Connected_maps.place Grid_planning.Leg.t) ~seen =
-  (not leg.warps) && not seen
+   the player is not on. *)
+let counts (leg : Connected_maps.place Grid_planning.Leg.t) = not leg.warps
 
 let may_be_blocked w (leg : Connected_maps.place Grid_planning.Leg.t) =
   List.exists (Frlg_steps.may_wander_onto w) (Walked_trail.leg_tiles w leg)
@@ -182,8 +180,8 @@ let hopped ?tiles (leg : Connected_maps.place Grid_planning.Leg.t) =
       <> t
   | Some _ | None -> false
 
-let before_hold ?tiles leg ~seen =
-  if counts leg ~seen && not (hopped ?tiles leg) then shot () else None
+let before_hold ?tiles leg =
+  if counts leg && not (hopped ?tiles leg) then shot () else None
 
 type verdict =
   | Walked_all
@@ -201,9 +199,9 @@ let short_cause (spec : Grid_walker.Leg_spec.t) walked =
 (* A hold to a wall that ends short may have started nearer the wall than
    reckoned: the rest is held again, and a hold again that moves nothing is at
    the wall, the leg's end (the fork's judge_movement takes such a bump as
-   walked). So is the rest of a leg with wild battles: a battle mid-leg is
-   placed by its flash's timing, which the Switch's video lag (about 200 ms)
-   puts a tile too far on a running leg. *)
+   walked). So is the rest of a leg with wild battles: a battle mid-leg whose
+   tiles [measured] cannot count is placed by its flash's timing, which the
+   Switch's video lag (about 200 ms) puts a tile too far on a running leg. *)
 let verdict ~may_be_blocked ~wild ~held_again (spec : Grid_walker.Leg_spec.t)
     ~short =
   match short with
@@ -212,19 +210,57 @@ let verdict ~may_be_blocked ~wild ~held_again (spec : Grid_walker.Leg_spec.t)
   | Some walked when may_be_blocked || wild || spec.to_wall -> Hold_rest walked
   | Some walked -> Stopped_short (short_cause spec walked)
 
-let walk_rest ~log ~may_be_blocked ~wild ~hold spec ~before =
-  let rec check n (spec : Grid_walker.Leg_spec.t) before =
-    let after = shot () in
-    let short = short_by spec before after in
-    match verdict ~may_be_blocked ~wild ~held_again:(n > 1) spec ~short with
-    | Walked_all -> Ok ()
-    | Stopped_short cause -> Error cause
-    | Hold_rest walked when n > max_retries -> Error (blocked_cause spec walked)
-    | Hold_rest walked ->
-        log (held_again_line spec walked n);
-        pause (retry_gap_ms n);
-        let rest = rest_of spec ~walked in
-        hold rest;
-        check (n + 1) rest after
+(* How far a leg got, counted from the last still shot on it. *)
+type count = { from : Boulder_press.image option; walked : int }
+
+let count_from from = ref { from; walked = 0 }
+
+let measured_now count (spec : Grid_walker.Leg_spec.t) =
+  let ( let* ) = Option.bind in
+  let left = spec.tiles - !count.walked in
+  let* before = !count.from in
+  let* after = shot () in
+  let* n = tiles_walked ~before ~after spec.direction ~max_tiles:left in
+  if n < most_tiles spec.direction || n = left then (
+    let walked = !count.walked + n in
+    count := { from = Some after; walked };
+    Some walked)
+  else None
+
+let measured count spec : Grid_trace.Leg_record.Interrupt.t -> int option =
+  function
+  | Wild_battle -> measured_now count spec
+  | Dialogue | Trainer | Scene | Blocked -> None
+
+type held = {
+  spec : Grid_walker.Leg_spec.t;
+  before : Boulder_press.image option;
+  holds : int;
+}
+
+let held_from count spec =
+  { spec = rest_of spec ~walked:!count.walked; before = !count.from; holds = 1 }
+
+let count_hold ~log ~may_be_blocked ~wild ~hold { spec; before; holds } =
+  let after = Option.bind before (fun _ -> shot ()) in
+  let short = short_by spec before after in
+  match verdict ~may_be_blocked ~wild ~held_again:(holds > 1) spec ~short with
+  | Walked_all -> Ok None
+  | Stopped_short cause -> Error cause
+  | Hold_rest walked when holds > max_retries ->
+      Error (blocked_cause spec walked)
+  | Hold_rest walked ->
+      log (held_again_line spec walked holds);
+      pause (retry_gap_ms holds);
+      let rest = rest_of spec ~walked in
+      hold rest;
+      Ok (Some { spec = rest; before = after; holds = holds + 1 })
+
+let walk_rest ~log ~may_be_blocked ~wild ~hold held =
+  let rec go held =
+    match count_hold ~log ~may_be_blocked ~wild ~hold held with
+    | Ok None -> Ok ()
+    | Ok (Some held) -> go held
+    | Error cause -> Error cause
   in
-  match before with None -> Ok () | Some _ -> check 1 spec before
+  go held

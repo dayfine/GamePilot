@@ -112,15 +112,26 @@ let finished (leg : Leg_spec.t) progress : Leg_spec.result =
 (* What follows a cleared interrupt: the leg's result, or more to walk. *)
 type next = Done of Leg_spec.result | Walk_on of progress
 
-(* An open leg walks on from where the interrupt's timing puts the player. *)
-let walk_on_open walker leg progress held ~seen =
-  let walked = tiles_walked leg held ~remaining:progress.remaining in
-  let remaining = progress.remaining - walked in
-  log walker "%s, about %d tiles walked, %d to go." seen walked remaining;
+(* An open leg walks on from the tile [measured] reads on the screen, or else
+   from where the interrupt's timing puts the player. *)
+let walk_on_open walker ~measured (leg : Leg_spec.t) progress held ~seen =
+  let remaining =
+    match measured held.interrupt.kind with
+    | Some walked ->
+        let remaining = leg.tiles - walked in
+        log walker "%s, %d of %d tiles walked by the screen, %d to go." seen
+          walked leg.tiles remaining;
+        remaining
+    | None ->
+        let walked = tiles_walked leg held ~remaining:progress.remaining in
+        let remaining = progress.remaining - walked in
+        log walker "%s, about %d tiles walked, %d to go." seen walked remaining;
+        remaining
+  in
   let progress = { progress with remaining; exact = false } in
   if remaining <= 0 then Done (finished leg progress) else Walk_on progress
 
-let after_interrupt walker (leg : Leg_spec.t) progress held =
+let after_interrupt walker ~measured (leg : Leg_spec.t) progress held =
   let seen =
     Printf.sprintf "%s after %dms" held.interrupt.name held.elapsed_ms
   in
@@ -131,30 +142,33 @@ let after_interrupt walker (leg : Leg_spec.t) progress held =
        so the leg is simply held again. *)
     log walker "%s, walking to the wall again." seen;
     Walk_on progress)
-  else walk_on_open walker leg progress held ~seen
+  else walk_on_open walker ~measured leg progress held ~seen
 
-let rec walk_rest walker ~max_interruptions ~hold_watchers (leg : Leg_spec.t)
+(* The interrupt counted, then cleared. *)
+let clear_interrupt ~max_interruptions leg progress held =
+  let interruptions = progress.interruptions + 1 in
+  if interruptions > max_interruptions then
+    fail "Interrupted %d times on: %s" interruptions (Leg_spec.to_string leg);
+  held.interrupt.clear ();
+  { progress with interruptions }
+
+let rec walk_rest walker ~max_interruptions ~hold_watchers ~measured leg
     progress =
   match
     hold walker ~hold_watchers leg (Leg_timing.hold_ms leg progress.remaining)
   with
   | None -> finished leg progress
   | Some held -> (
-      let progress =
-        { progress with interruptions = progress.interruptions + 1 }
-      in
-      if progress.interruptions > max_interruptions then
-        fail "Interrupted %d times on: %s" progress.interruptions
-          (Leg_spec.to_string leg);
-      held.interrupt.clear ();
-      match after_interrupt walker leg progress held with
+      let progress = clear_interrupt ~max_interruptions leg progress held in
+      match after_interrupt walker ~measured leg progress held with
       | Done result -> result
-      | Walk_on progress ->
-          walk_rest walker ~max_interruptions ~hold_watchers leg progress)
+      | Walk_on rest ->
+          walk_rest walker ~max_interruptions ~hold_watchers ~measured leg rest)
 
 let walk_leg ?(max_interruptions = default_max_interruptions)
-    ?(hold_watchers = []) walker (leg : Leg_spec.t) =
-  walk_rest walker ~max_interruptions ~hold_watchers leg
+    ?(hold_watchers = []) ?(measured = fun _ -> None) walker (leg : Leg_spec.t)
+    =
+  walk_rest walker ~max_interruptions ~hold_watchers ~measured leg
     { remaining = leg.tiles; interruptions = 0; exact = true }
 
 (* The interrupt seen within [watch_ms], if one is: none once [settled]

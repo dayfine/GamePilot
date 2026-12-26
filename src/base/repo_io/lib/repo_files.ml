@@ -35,11 +35,7 @@ let require path =
   | Some found -> Ok found
   | None -> Error (path ^ " not found from here: run in the repo")
 
-let read_bytes path =
-  Result.bind (require path) (fun file ->
-      File_io.result (fun () ->
-          In_channel.with_open_bin file In_channel.input_all))
-
+let read_bytes path = Result.bind (require path) File_io.read
 let read_json path = Result.bind (require path) Json_file.read
 
 let daemon_basename =

@@ -47,10 +47,8 @@ val retry_gap_ms : int -> int
 val max_retries : int
 (** 3: holds again before a leg still short fails the walk. *)
 
-val counts :
-  Grid_maps.Connected_maps.place Grid_planning.Leg.t -> seen:bool -> bool
-(** Whether a hold of the leg is counted from the screen: one with no warp,
-    whose end no trainer's text follows ([seen]). *)
+val counts : Grid_maps.Connected_maps.place Grid_planning.Leg.t -> bool
+(** Whether a hold of the leg is counted from the screen: one with no warp. *)
 
 val may_be_blocked :
   Frlg_steps.world -> Grid_maps.Connected_maps.place Grid_planning.Leg.t -> bool
@@ -59,7 +57,6 @@ val may_be_blocked :
 val before_hold :
   ?tiles:int ->
   Grid_maps.Connected_maps.place Grid_planning.Leg.t ->
-  seen:bool ->
   Boulder_press.image option
 (** The screen before a hold of the leg, when it {!counts} and [tiles] (when
     given) matches the physical tile distance (a running ledge hop inflates
@@ -70,7 +67,7 @@ type verdict =
   | Walked_all  (** The leg's tiles, or no clear count. *)
   | Hold_rest of int
       (** Short where someone may block a step, on a leg with wild battles (one
-          placed by a flash seen late), or short of a wall: the tiles walked,
+          {!measured} could not count), or short of a wall: the tiles walked,
           the rest held again. *)
   | Stopped_short of Pokemon_engine.Failure.cause
       (** [walk_short]: an open leg with no wild battles, which no one wanders
@@ -87,15 +84,48 @@ val verdict :
     ([None]: all, or no clear count); a hold again to a wall that moved nothing
     is at its end. *)
 
+type count
+(** How far a leg got, counted from the last still shot on it. *)
+
+val count_from : Boulder_press.image option -> count ref
+(** No tile walked yet, from the shot before the leg ([None]: not counted). *)
+
+val measured :
+  count ref ->
+  Grid_walker.Leg_spec.t ->
+  Grid_trace.Leg_record.Interrupt.t ->
+  int option
+(** After a wild battle: the leg's tiles walked so far, read from a new shot,
+    from which the rest is then counted. [None], with nothing changed, when the
+    count is unclear and after anything else. *)
+
+type held = {
+  spec : Grid_walker.Leg_spec.t;  (** What was held. *)
+  before : Boulder_press.image option;
+      (** The screen before it; [None]: not counted. *)
+  holds : int;  (** Holds so far, this one among them: from 1. *)
+}
+(** A hold whose tiles are not counted yet. *)
+
+val held_from : count ref -> Grid_walker.Leg_spec.t -> held
+(** The leg's first hold, to be counted from its last {!measured} tile. *)
+
+val count_hold :
+  log:(string -> unit) ->
+  may_be_blocked:bool ->
+  wild:bool ->
+  hold:(Grid_walker.Leg_spec.t -> unit) ->
+  held ->
+  (held option, Pokemon_engine.Failure.cause) result
+(** The {!verdict} on a new shot. [Ok None]: all walked. On [Hold_rest] the rest
+    is held again ([hold]) after {!retry_gap_ms} and returned, to be counted in
+    turn; past {!max_retries}, ["walk_blocked"]. *)
+
 val walk_rest :
   log:(string -> unit) ->
   may_be_blocked:bool ->
   wild:bool ->
   hold:(Grid_walker.Leg_spec.t -> unit) ->
-  Grid_walker.Leg_spec.t ->
-  before:Boulder_press.image option ->
+  held ->
   (unit, Pokemon_engine.Failure.cause) result
-(** After [spec] was held from the screen [before] ([None]: not counted), the
-    {!verdict} on a new shot: on [Hold_rest], the rest held again ([hold]) after
-    {!retry_gap_ms}, up to {!max_retries} times, then ["walk_blocked"];
-    [Stopped_short]'s cause otherwise. *)
+(** {!count_hold} until the leg's tiles are all walked. *)
