@@ -46,26 +46,28 @@ let flee_steps steps : Wild_flee.game_steps =
     log = steps.log;
   }
 
-let fled steps flee =
+let fled steps ~wild flee =
   let* fled = flee in
-  let* () = Lead_auto_heal.after_flee steps.auto_heal fled in
+  let* () = Lead_auto_heal.after_flee steps.auto_heal ~wild fled in
   Ok Map_walk.Battle_over
 
-let flee steps = fled steps (Wild_flee.flee (flee_steps steps))
+let flee steps ~wild = fled steps ~wild (Wild_flee.flee (flee_steps steps))
+let flee_fainted steps row = Wild_flee.flee_fainted (flee_steps steps) row
 
 let step_toward_fight steps slot =
   if slot = fight_slot then Input.press steps.submit Wire.A
   else if slot = run_slot then Input.press steps.submit Wire.Down
   else Input.press steps.submit Wire.Up
 
-(* [moves]: the move menu's slots refused this turn ({!Move_menu_watch});
-   [expect_talk]: the walk waits for a talk ({!After_wild_win.clear});
-   [chose]: A went to a move on the menu the reader saw, since the battle menu
-   last showed; [taken]: that menu has gone since, so the move was taken and
-   the battle menu's return is a new turn. A press the game refuses leaves
-   the menu up, and B out of a move menu the reader misses chose nothing:
-   neither is a turn. GamePilot's own: the fork's walk battles count none. *)
+(* [expect_talk]: the walk waits for a talk ({!After_wild_win.clear}); [moves]:
+   the move menu's slots refused this turn ({!Move_menu_watch}); [chose]: A went
+   to a move on the menu the reader saw, since the battle menu last showed;
+   [taken]: that menu has gone since, so the move was taken and the battle
+   menu's return is a new turn. A press the game refuses leaves the menu up, and
+   B out of a move menu the reader misses chose nothing: neither is a turn.
+   GamePilot's own: the fork's walk battles count none. *)
 type fight = {
+  wild : Sv_rules.Walk_args.wild;
   expect_talk : bool;
   turns : int;
   chose : bool;
@@ -75,13 +77,9 @@ type fight = {
   moves : Move_menu_watch.t;
 }
 
-let give_up steps reason =
+let give_up steps f reason =
   steps.log (reason ^ "; fleeing.");
-  flee steps
-
-let lead_fainted steps row =
-  steps.log "the lead fainted; fleeing, then healing it.";
-  fled steps (Wild_flee.flee_fainted (flee_steps steps) row)
+  flee steps ~wild:f.wild
 
 let after_steps steps : After_wild_win.game_steps =
   {
@@ -114,7 +112,7 @@ let log_refusal steps ~before moves =
 let rec fight_on_menu steps f slot =
   let turns = if f.taken then f.turns + 1 else f.turns in
   if turns > fight_turn_limit then
-    give_up steps
+    give_up steps f
       (Printf.sprintf "wild battle not won in %d turns" fight_turn_limit)
   else (
     step_toward_fight steps slot;
@@ -135,7 +133,7 @@ and fight_until_overworld steps f =
     let* over = After_wild_win.over (after_steps steps) in
     if over then won steps f else fight_until_overworld steps f
   else if steps.now () >= f.deadline then
-    give_up steps
+    give_up steps f
       (Printf.sprintf "wild battle not won within %d s"
          (fight_limit_ms / ms_per_s))
   else
@@ -154,7 +152,7 @@ and fight_on_moves steps f step =
   in
   match step with
   | Move_menu_watch.All_refused ->
-      give_up steps "every move was refused (no PP left?)"
+      give_up steps f "every move was refused (no PP left?)"
   | Next_slot | Down_to_first -> press Wire.Down ~chose:false
   | Up_to_first -> press Wire.Up ~chose:false
   | Press_a -> press Wire.A ~chose:true
@@ -176,11 +174,12 @@ and fight_off_menu steps f s =
       with
       | Pressed_at pressed_at ->
           fight_until_overworld steps { f with pressed_at }
-      | Lead_fainted row -> lead_fainted steps row)
+      | Lead_fainted row -> fled steps ~wild:f.wild (flee_fainted steps row))
 
-let fight steps ~move ~expect_talk =
+let fight steps ~wild ~move ~expect_talk =
   fight_until_overworld steps
     {
+      wild;
       expect_talk;
       turns = 0;
       chose = false;
@@ -193,8 +192,8 @@ let fight steps ~move ~expect_talk =
 let battle steps ~wild ~expect_talk =
   Wild_battle_policy.meet
     {
-      fight = (fun ~move -> fight steps ~move ~expect_talk);
-      flee = (fun () -> flee steps);
+      fight = (fun ~move -> fight steps ~wild ~move ~expect_talk);
+      flee = (fun () -> flee steps ~wild);
       last_flee = steps.last_flee;
       record_flee = steps.record_flee;
       now = steps.now;
