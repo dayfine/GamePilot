@@ -1,6 +1,8 @@
 module TC = Frlg_readers.Trade_center
 open Link_input
 
+let ( let* ) = Result.bind
+
 (* From the west chair to the Trade Center's door. *)
 let door_taps : Link_trade.role -> Wire.button list = function
   | Left -> [ Down; Down; Right; Down; Down ]
@@ -21,7 +23,37 @@ let leave_step c m =
         Continue
     | _ -> Continue
 
+(* On the door's step the room's plain view goes: the leave question, then the
+   goodbye. *)
+let question_shows c =
+  Result.is_ok
+    (poll c ~timeout_ms:c.door_timeout_ms ~label:"door" (fun m ->
+         if TC.classify m <> TC.Other || on_upstairs m then Done ()
+         else Continue))
+
+(* Still in the room, a tap was dropped. DOWN alone reaches the door when a DOWN
+   was lost; left of the door it stops at the wall, where RIGHT is still to
+   do. *)
+let door_again c =
+  walk c Wire.Down;
+  question_shows c
+  ||
+  (List.iter (walk c) [ Wire.Right; Wire.Down ];
+   question_shows c)
+
+let rec to_door c ~tries =
+  if question_shows c then Ok ()
+  else if tries = 0 then Error "leave_trade_center: not at the door"
+  else if door_again c then Ok ()
+  else to_door c ~tries:(tries - 1)
+
+let walk_out c = function
+  | Link_trade.Right -> Ok ()
+  | Left ->
+      List.iter (walk c) (door_taps Left);
+      to_door c ~tries:c.door_tries
+
 let leave c ~role () =
-  List.iter (walk c) (door_taps role);
+  let* () = walk_out c role in
   poll c ~timeout_ms:c.leave_timeout_ms ~label:"leave_trade_center"
     (leave_step c)

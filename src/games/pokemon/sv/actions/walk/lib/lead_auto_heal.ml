@@ -83,11 +83,17 @@ let run steps =
   let now = steps.menu.now () in
   go steps ~deadline:(now +. float_of_int limit_ms) ~seen_at:now Unhealed
 
-(* Riding on with a fainted lead, the next wild battle opens with a weaker
-   member whose first move may not hurt. *)
-let after_flee steps = function
-  | Wild_flee.Fled -> Ok ()
-  | Fled_fainted -> run steps
+(* A walk that fights needs its lead: the next wild battle opens with a weaker
+   member whose first move may not hurt. One that runs needs only a member able
+   to battle, which the faint prompt has shown there is (with none left the
+   party blacks out instead). *)
+let after_flee steps ~(wild : Sv_rules.Walk_args.wild) (fled : Wild_flee.fled) =
+  match (fled, wild) with
+  | Fled, _ -> Ok ()
+  | Fled_fainted, Fight _ -> run steps
+  | Fled_fainted, (Flee | Flee_and_go | Abort) ->
+      steps.menu.log "the lead fainted; going on with the next Pokémon.";
+      Ok ()
 
 (* As Party_lead opens the menu: 3 s for a screen's reader, 1 s per press. *)
 let menu_open_ms = 3_000

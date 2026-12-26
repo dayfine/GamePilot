@@ -51,7 +51,8 @@ type phase =
   | Confirm of int
   | Anim of int * string list
   | Cancel_confirm
-  | Chair of Wire.button list * int
+  | Leaving of (int * int)  (** The left's player, up from its chair. *)
+  | Chair of int  (** The right's, seated until the link ends. *)
   | Terminate of bool  (** On YES. *)
   | Terminating
   | Escorted of int
@@ -112,7 +113,7 @@ let probes_of = function
   | Join_list -> frame "cable-club/link__join-list-a.png"
   | Awaiting _ -> frame "cable-club/link__join-awaiting-a.png"
   | Fade_in _ -> frame "trade-center/fade__fade-a-black.png"
-  | Room _ | Chair _ -> frame "cable-club/other__room-b.png"
+  | Room _ | Leaving _ | Chair _ -> frame "cable-club/other__room-b.png"
   | Seated _ -> frame "trade-center/dialog__dialog-b-please-wait.png"
   | Table (Some (TC.Slot s)) -> table_on s
   | Table (Some TC.Cancel) ->
@@ -154,27 +155,33 @@ let passive f =
 let door_tile = function LT.Left -> (5, 8) | LT.Right -> (6, 8)
 let chair = function LT.Left -> (4, 5) | LT.Right -> (7, 5)
 let table_tile (x, y) = y = 5 && (x = 5 || x = 6)
+let on_door_step (x, y) = y = 8 && (x = 5 || x = 6)
+
+(* Row 8 is wall but for the door's step. *)
+let blocked tile = table_tile tile || (snd tile >= 8 && not (on_door_step tile))
 
 let step_from (x, y) (btn : Wire.button) =
   let next =
     match btn with
     | Up -> (x, y - 1)
-    | Down -> (x, min 8 (y + 1))
+    | Down -> (x, y + 1)
     | Left -> (x - 1, y)
     | Right -> (x + 1, y)
     | _ -> (x, y)
   in
-  if table_tile next then (x, y) else next
+  if blocked next then (x, y) else next
 
-let press_room sim tile btn =
+let tap sim tile btn =
   let nth = sim.presses in
   sim.presses <- nth + 1;
-  let tile = if List.mem nth sim.drops then tile else step_from tile btn in
+  if List.mem nth sim.drops then tile else step_from tile btn
+
+let press_room sim tile btn =
+  let tile = tap sim tile btn in
   if tile = chair sim.role then Seated 0 else Room tile
 
-let door_taps = function
-  | LT.Left -> Wire.[ Down; Down; Right; Down; Down ]
-  | LT.Right -> []
+let after_trades sim =
+  match sim.role with LT.Left -> Leaving (chair LT.Left) | Right -> Chair 0
 
 let after_anim slot rest =
   match rest with [] -> Table (Some (TC.Slot slot)) | _ -> Anim (slot, rest)
@@ -276,11 +283,12 @@ let press_table sim (btn : Wire.button) =
       Some (Table (Some (TC.Slot slot)))
   | Anim (slot, f :: rest), (A | B) when not (passive f) ->
       Some (after_anim slot rest)
-  | Cancel_confirm, A -> Some (Chair ([], 0))
-  | Chair (taps, n), (Up | Down | Left | Right) -> Some (Chair (btn :: taps, n))
+  | Cancel_confirm, A -> Some (after_trades sim)
+  | Leaving tile, (Up | Down | Left | Right) ->
+      Some (Leaving (tap sim tile btn))
   | Terminate _, Up -> Some (Terminate true)
   | Terminate true, A -> Some Terminating
-  | Terminate false, A -> Some (Chair ([], 0))
+  | Terminate false, A -> Some (after_trades sim)
   | Terminating, A -> Some (Escorted 0)
   | _ -> None
 
@@ -302,12 +310,9 @@ let tick sim =
     | Seated n when n >= 3 -> Table (Some (TC.Slot 1))
     | Seated n -> Seated (n + 1)
     | Anim (slot, f :: rest) when passive f -> after_anim slot rest
-    | Chair (taps, _)
-      when sim.role = LT.Left && taps <> [] && List.rev taps = door_taps LT.Left
-      ->
-        Terminate (not sim.leave_on_no)
-    | Chair (_, n) when sim.role = LT.Right && n >= 5 -> Terminating
-    | Chair (taps, n) -> Chair (taps, n + 1)
+    | Leaving tile when on_door_step tile -> Terminate (not sim.leave_on_no)
+    | Chair n when n >= 5 -> Terminating
+    | Chair n -> Chair (n + 1)
     | Escorted n when n >= 2 -> Upstairs
     | Escorted n -> Escorted (n + 1)
     | p -> p)

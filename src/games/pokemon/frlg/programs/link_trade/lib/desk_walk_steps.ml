@@ -68,10 +68,26 @@ let exit_legs =
       leg ~warp:Fade Grid_geometry.Direction.South 1;
     ]
 
+(* A dropped tap leaves the player short of the door, still facing it. *)
+let one_more_step =
+  Frlg_actions.Room_legs.[ leg ~warp:Fade Grid_geometry.Direction.South 1 ]
+
+let door_step_tries = 3
+
 let walk_out ~log () =
   let facing = ref Grid_geometry.Direction.East in
-  Frlg_actions.Menu_input.run (fun () ->
-      List.iter (Frlg_actions.Room_legs.walk_leg ~log facing) exit_legs)
+  let walk legs =
+    Frlg_actions.Menu_input.run (fun () ->
+        List.iter (Frlg_actions.Room_legs.walk_leg ~log facing) legs)
+  in
+  let rec again tries = function
+    | Error (cause : Pokemon_engine.Failure.cause)
+      when cause.code = "no_warp_fade" && tries > 0 ->
+        log "[Door] no fade: another step south";
+        again (tries - 1) (walk one_more_step)
+    | outcome -> outcome
+  in
+  again door_step_tries (walk exit_legs)
   |> Result.map_error Pokemon_engine.Failure.cause_to_string
 
 let door_steps ~log : Door_walk.game_steps =
@@ -79,6 +95,8 @@ let door_steps ~log : Door_walk.game_steps =
     read_upstairs = read_column;
     read_downstairs;
     tap;
+    turn =
+      (fun d -> ignore (Effects.submit (Frlg_overworld.Route_legs.turn_tap d)));
     walk_out = walk_out ~log;
     log;
   }

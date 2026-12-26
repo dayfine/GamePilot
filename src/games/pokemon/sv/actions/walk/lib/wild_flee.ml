@@ -22,6 +22,9 @@ let trapped_limit_ms = 90_000
 let ms_per_s = 1000
 let step_wait_ms = 400
 
+(* The player stands from the overworld's return to the look that sees it. *)
+let after_run_wait_ms = 100
+
 (* B after this long on a screen no reader knows: it backs out of a move menu
    the reader misses and does nothing during a turn's animations. *)
 let unknown_screen_ms = 5_000
@@ -51,7 +54,7 @@ type off_menu = Pressed_at of float | Lead_fainted of int
 (* One step off the battle menu: [on_moves] on the move menu, B through
    dialog (A could answer yes to "learn a new move?") and unknown screens, but
    the faint prompt on a screen unknown for 5 s, which B does not leave. *)
-let off_menu steps s ~move ~on_moves ~pressed_at =
+let off_menu ?(wait_ms = step_wait_ms) steps s ~move ~on_moves ~pressed_at =
   let unknown = steps.now () -. pressed_at >= float_of_int unknown_screen_ms in
   match move with
   | Some _ -> Pressed_at (Input.press steps.submit on_moves |> steps.now)
@@ -62,7 +65,7 @@ let off_menu steps s ~move ~on_moves ~pressed_at =
       | Some row -> Lead_fainted row
       | None -> Pressed_at (Input.press steps.submit Wire.B |> steps.now))
   | None ->
-      Input.wait steps.submit step_wait_ms;
+      Input.wait steps.submit wait_ms;
       Pressed_at pressed_at
 
 (* Run on the faint prompt: Down to it, a look that the cursor is there, A. *)
@@ -158,8 +161,11 @@ let rec flee_until_overworld steps f =
 
 and flee_off_menu steps f s =
   let move = steps.read_move_slot () in
+  let wait_ms = if f.ran then after_run_wait_ms else step_wait_ms in
   let pressed_at, fainted =
-    match off_menu steps s ~move ~on_moves:Wire.B ~pressed_at:f.pressed_at with
+    match
+      off_menu ~wait_ms steps s ~move ~on_moves:Wire.B ~pressed_at:f.pressed_at
+    with
     | Pressed_at t -> (t, f.fainted)
     | Lead_fainted row -> (answer_prompt steps row, true)
   in

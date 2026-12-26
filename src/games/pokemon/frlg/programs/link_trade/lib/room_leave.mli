@@ -10,5 +10,7 @@ val door_taps : Link_trade.role -> Wire.button list
 
 val leave :
   Link_input.config -> role:Link_trade.role -> unit -> (unit, string) result
-(** {!door_taps}, then A through every prompt (UP first from NO) until the 2F
-    column reads ({!Frlg_readers.Upstairs_column}). *)
+(** {!door_taps}, tried again from where the player stands when the leave
+    question doesn't show (a tap was dropped), then A through every prompt (UP
+    first from NO) until the 2F column reads ({!Frlg_readers.Upstairs_column}).
+*)
