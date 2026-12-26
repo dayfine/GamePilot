@@ -14,26 +14,6 @@ let join a b =
 let width b = b.right -. b.left
 let height b = b.bottom -. b.top
 
-(* A cliff or the sky joins everything before it into one box. *)
-let backdrop_side = 700.
-
-(* The minimap's corner, and the rows of subtitles and prompts. *)
-let minimap = { left = 1560.; right = 1590.; top = 720.; bottom = 755. }
-let subtitle_top = 780.
-
-(* No letter is taller. *)
-let letter_height = 40.
-
-let usable ?(near = false) (b : Wire.Blob_find.blob) =
-  let x = box_of b in
-  let in_minimap =
-    x.left > minimap.left && x.right > minimap.right
-    && x.bottom > minimap.bottom
-  in
-  b.w < backdrop_side && b.h < backdrop_side
-  && (b.y < subtitle_top || (near && b.h > letter_height))
-  && not in_minimap
-
 (* The pieces of one Pokémon (body, mane, legs) lie this close together. *)
 let piece_gap = 9.
 
@@ -44,6 +24,66 @@ let closer_than gap a b =
   && b.top -. gap < a.bottom
 
 let touch = closer_than piece_gap
+
+let box_around first rest =
+  List.fold_left (fun a b -> join a (box_of b)) (box_of first) rest
+
+(* A cliff or the sky joins everything before it into one box. *)
+let backdrop_side = 700.
+
+(* The minimap's corner, and the rows of subtitles and prompts. *)
+let minimap = { left = 1560.; right = 1590.; top = 720.; bottom = 755. }
+let subtitle_top = 780.
+
+(* Letters are pale and small, and a yellow line runs under a speaker's name. A
+   Pokémon in the same rows is dropped only where they are, and an orange body
+   taller than a letter not even there. *)
+let least_letters = 8
+let letter_height = 40.
+let name_line_height = 8.
+let name_line_width = 60.
+let is_warm = Standout_colours.(is Warm)
+
+let is_letter (b : Wire.Blob_find.blob) =
+  Standout_colours.(is Pale) b && b.h <= letter_height
+
+let is_name_line (b : Wire.Blob_find.blob) =
+  is_warm b && b.h <= name_line_height && b.w >= name_line_width
+
+let subtitle_rows =
+  { left = 0.; right = 1920.; top = subtitle_top; bottom = 1080. }
+
+(* With a name and too few letters the text is just coming or going: it may be
+   anywhere in its rows. *)
+let text blobs =
+  let low =
+    List.filter (fun (b : Wire.Blob_find.blob) -> b.y >= subtitle_top) blobs
+  in
+  let letters = List.filter is_letter low in
+  if List.compare_length_with letters least_letters >= 0 then
+    match letters @ List.filter is_name_line low with
+    | [] -> None
+    | first :: rest -> Some (box_around first rest)
+  else if List.exists is_name_line low then Some subtitle_rows
+  else None
+
+let is_text ?(near = false) ~text (b : Wire.Blob_find.blob) =
+  match text with
+  | Some area ->
+      b.y >= subtitle_top
+      && touch area (box_of b)
+      && not ((near || is_warm b) && b.h > letter_height)
+  | None -> false
+
+let usable ?near ~text (b : Wire.Blob_find.blob) =
+  let x = box_of b in
+  let in_minimap =
+    x.left > minimap.left && x.right > minimap.right
+    && x.bottom > minimap.bottom
+  in
+  b.w < backdrop_side && b.h < backdrop_side
+  && (not (is_text ?near ~text b))
+  && not in_minimap
 
 let joined blobs =
   let add groups b =
@@ -76,6 +116,7 @@ type shape = {
   ringed : float;  (** the ground round every piece, over the box's outline *)
   warm_beside : float;  (** warm pixels near the box and not in it *)
   paint_beside : float;  (** those of the walls' paint among them *)
+  beam : bool;  (** a column of light, as stands over an item *)
 }
 
 let sum f = List.fold_left (fun total b -> total +. f b) 0.
@@ -89,7 +130,6 @@ let ring (b : Wire.Blob_find.blob) = Option.value ~default:0. b.ground
 
 (* The colour whose pixels the others' already hold. *)
 let is_violet = Standout_colours.(is Violet)
-let is_warm = Standout_colours.(is Warm)
 let is_wall_paint = Standout_colours.(is Wall_paint)
 
 (* Pieces a shape is measured against, its own among them. *)
@@ -130,8 +170,17 @@ let colours_of held blobs =
     wall_paint = sum pixels held.paints /. Float.max 1. all;
   }
 
-let box_around first rest =
-  List.fold_left (fun a b -> join a (box_of b)) (box_of first) rest
+(* The light over an item is a pale column in a pink one: 0.19 to 0.22 as wide as
+   tall and 0.6 to 0.7 full; a Flamigo's neck is 0.31 and 0.26. *)
+let beam_aspect = 0.27
+let beam_fill = 0.5
+let beam_height = 30.
+
+let is_beam (b : Wire.Blob_find.blob) =
+  Standout_colours.(is Pale) b
+  && b.h >= beam_height
+  && b.w <= beam_aspect *. b.h
+  && b.fill >= beam_fill
 
 let shape_of held first rest =
   let blobs = first :: rest in
@@ -153,12 +202,13 @@ let shape_of held first rest =
       sum (fun b -> outline b *. ring b) blobs /. (width box +. height box);
     warm_beside = beside box held.warms;
     paint_beside = beside box held.paints;
+    beam = List.exists is_beam blobs;
   }
 
 (* Its joined pieces are shapes of their own. *)
 let light_violets blobs =
   List.filter Standout_colours.(is Light_violet) blobs
-  |> List.filter (fun b -> usable b)
+  |> List.filter (usable ~text:(text blobs))
   |> joined
 
 (* What the pieces of a whole body are found by, the violet ones among them. *)
@@ -181,4 +231,5 @@ let shapes ?near blobs =
     | [] -> None
     | first :: rest -> Some (shape_of held first rest)
   in
-  List.filter (usable ?near) others |> joined |> List.filter_map shape
+  List.filter (usable ?near ~text:(text blobs)) others
+  |> joined |> List.filter_map shape

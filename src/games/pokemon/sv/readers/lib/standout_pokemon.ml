@@ -78,7 +78,7 @@ let kind_of s =
   let looks =
     if Standout_place.part_of_a_person s.box then low_looks else looks
   in
-  if stands_out s && not (part_of_a_wall s) then
+  if stands_out s && not (part_of_a_wall s || s.beam) then
     List.find_opt (fun (_, look) -> fits s look) looks |> Option.map fst
   else None
 

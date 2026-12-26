@@ -194,7 +194,7 @@ let bodies_of rule blobs =
   else List.map (fun part -> [ part ]) parts
 
 let seen all =
-  let blobs = List.filter (fun b -> usable b) all in
+  let blobs = List.filter (usable ~text:(text all)) all in
   let around =
     {
       olives = pieces Standout_colours.Olive blobs;
