@@ -45,10 +45,19 @@ let run_capture t (plan : Capture_plan.t) () =
   let log = t.config.log in
   log ("Capture: " ^ Capture_plan.describe plan ^ ".");
   let spot = ref (Pacing.on_patch (Option.bind t.at (fun at -> at.faces))) in
-  let game_steps = Capture_steps.make ~log ~spot plan in
+  let party = Party_roster.size !(t.party) in
+  let paced = Capture_steps.make ~log ~spot plan in
+  let game_steps =
+    match plan.sweet_scent_slot with
+    | None -> paced
+    | Some slot ->
+        Capture_steps.with_sweet_scent
+          ~battle:(Capture_steps.sweet_scent_battle ~log)
+          ~slot ~party paced
+  in
   let result =
     Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
-        Capture.run game_steps plan ~party:(Party_roster.size !(t.party)))
+        Capture.run game_steps plan ~party)
   in
   after_capture t plan !spot result;
   let message = Capture.message plan result in

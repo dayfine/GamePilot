@@ -49,6 +49,9 @@ let decoding =
     case "no catch asked for"
       (decode {|{"species": "rattata", "catches": 0}|})
       "bad_args: capture: catches is 0, not 1..999";
+    case "a Sweet Scent slot past the party"
+      (decode {|{"species": "oddish", "sweet_scent_slot": 7}|})
+      "bad_args: capture: sweet_scent_slot is 7, not 1..6";
     case "a weakening move, not ported"
       (decode {|{"species": "rattata", "move": 1}|})
       "bad_args: capture: move: the weakening move is not ported";
@@ -126,6 +129,7 @@ let rattata =
     max_balls = 5;
     ball = "poke-ball";
     pace = East;
+    sweet_scent_slot = None;
     skip_other_shinies = false;
   }
 
@@ -267,6 +271,29 @@ let player_down () =
          else None)
        looks)
 
+(* Sweet Scent by slot 4 of a party of 4: a catch that joins the party puts it
+   one place further from the last; one that goes to the PC does not. *)
+let sweet_scent_places () =
+  let places = ref [] in
+  let g = { seen = []; throws = []; trace = []; flees = true } in
+  let battle ~from_last =
+    places := from_last :: !places;
+    true
+  in
+  let steps =
+    Capture_steps.with_sweet_scent ~battle ~slot:4 ~party:4 (fake_game_steps g)
+  in
+  let find () = ignore (steps.find_encounter () : bool) in
+  let catch d = ignore (steps.finish_catch d : bool) in
+  find ();
+  catch Party;
+  find ();
+  catch Party;
+  find ();
+  catch Pc;
+  find ();
+  String.concat " " (List.rev_map string_of_int !places)
+
 (* The looks that ask for the caught Pokemon's nickname. *)
 let nickname_questions () =
   String.concat "; "
@@ -279,6 +306,8 @@ let nickname_questions () =
 
 let throw_looks =
   [
+    case "Sweet Scent's user, as catches join the party" sweet_scent_places
+      "0 1 2 2";
     (* The Growlithe's, a species already in the Pokedex, with both HP boxes up;
        not "Use next POKEMON?", which shows the foe's alone. *)
     case "the nickname question, for a new and a registered species"
