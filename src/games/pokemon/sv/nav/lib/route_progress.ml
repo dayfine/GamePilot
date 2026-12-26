@@ -1,0 +1,77 @@
+module Route = Sv_rules.Goal_route
+
+type t = {
+  behind : Route.point list;  (** the last passed first *)
+  left : Route.point list;
+}
+
+let start places = { behind = []; left = places }
+let left t = t.left
+let last_behind t = match t.behind with at :: _ -> Some at | [] -> None
+let point (p : Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
+
+(* The way from one point to another: its length, and as a direction. *)
+type way = { far : float; x : float; y : float }
+
+let way (a : Route.point) (b : Route.point) =
+  let far = Route.distance a b in
+  let part d = if far > 0. then d /. far else 0. in
+  { far; x = part (b.x -. a.x); y = part (b.y -. a.y) }
+
+(* How far past [at] the player is, along the way there and on from it. *)
+let past ~before ~next (at : Route.point) (player : Route.point) =
+  let on = way at next in
+  let through =
+    match before with
+    | None -> on
+    | Some before ->
+        let there = way before at in
+        way { x = 0.; y = 0. } { x = there.x +. on.x; y = there.y +. on.y }
+  in
+  ((player.x -. at.x) *. through.x) +. ((player.y -. at.y) *. through.y)
+
+(* A place this little ahead is as good as passed: turning to it takes the
+   player off the way. *)
+let nearly = 0.5
+
+let rec moved t pose =
+  match t.left with
+  | at :: (next :: _ as rest)
+    when past ~before:(last_behind t) ~next at (point pose) >= -.nearly ->
+      moved { behind = at :: t.behind; left = rest } pose
+  | _ -> t
+
+let set_back t pose =
+  match t.behind with
+  | at :: behind -> moved { behind; left = at :: t.left } pose
+  | [] -> moved t pose
+
+type near_end = { apart : float; along : float }
+
+let near_end = { apart = 2.; along = 1. }
+
+let at_end t pose =
+  match (t.behind, t.left) with
+  | before :: _, [ last ] ->
+      let there = way before last and left = way (point pose) last in
+      let along = left.far *. ((left.x *. there.x) +. (left.y *. there.y)) in
+      left.far < near_end.apart && along < near_end.along
+  | _ -> false
+
+let rec last_way = function
+  | [ a; b ] -> Some (Route.bearing a b)
+  | _ :: rest -> last_way rest
+  | [] -> None
+
+let end_heading t = last_way (Option.to_list (last_behind t) @ t.left)
+
+(* Nearer, a small error of place is a large one of heading. *)
+let at_feet = 1.5
+
+let rec direction t pose =
+  match t.left with
+  | [] -> None
+  | [ last ] -> Some (Route.bearing (point pose) last)
+  | next :: _ when Route.distance (point pose) next >= at_feet ->
+      Some (Route.bearing (point pose) next)
+  | _ :: rest -> direction { t with left = rest } pose

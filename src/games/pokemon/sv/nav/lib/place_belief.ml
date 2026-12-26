@@ -86,6 +86,7 @@ let counted t (seen : seen) until_ms : Goal_walk.pose =
       heading = Route.wrap (last.heading +. turned);
     }
 
+let at t ~t_ms = counted t t.seen t_ms
 let due t ~t_ms = counted t t.seen (earlier t_ms t.seen.late_s)
 let point (p : Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
 let apart a b = Route.distance (point a) (point b)

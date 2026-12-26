@@ -51,3 +51,28 @@ val aim : purpose -> Goal_walk.pose -> Sv_rules.Goal_route.point list -> t
 (** From the pose the player will have when the sticks start, through all the
     places of the path still to come, or no sticks at all. The turns after the
     first are the path's own corners. None is over 225 degrees. *)
+
+val through :
+  before:float * float ->
+  Goal_walk.pose ->
+  Sv_rules.Goal_route.point list ->
+  (Sv_rules.Walk_args.stick_move list, Sv_rules.Goal_route.point) result
+(** The same legs from this pose through every place, however sharp the first
+    turn; [Error] with the first place that is {!Out_of_reach}. [before] is the
+    left stick up to then. *)
+
+type turn = {
+  push : float;  (** of the right stick, right positive *)
+  hold_ms : int;  (** whole frames of the game *)
+  degrees : float;  (** the camera's turn by then, right positive *)
+}
+(** One gentle turn of the camera. *)
+
+val turn : float -> turn option
+(** The turn nearest to so many degrees; [None] when that is no frame. *)
+
+val ms_of_frames : int -> int
+(** How long so many frames of the game are. *)
+
+val off_course : Goal_walk.pose -> Sv_rules.Goal_route.point -> float
+(** How many degrees right of the camera's direction the place lies. *)

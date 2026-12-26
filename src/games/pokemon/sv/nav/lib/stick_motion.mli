@@ -11,3 +11,13 @@ val after :
   Goal_walk.pose
 (** The place at the moves' end, from the place at their start. [before] is the
     left stick up to then: its walk still goes on for a moment. *)
+
+val along :
+  before:float * float ->
+  every_ms:int ->
+  for_ms:int ->
+  Goal_walk.pose ->
+  Sv_rules.Walk_args.stick_move list ->
+  Goal_walk.pose list
+(** The places on the way, this one first, then one each [every_ms], no further
+    than [for_ms] or the moves' end. *)
