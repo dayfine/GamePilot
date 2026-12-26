@@ -21,5 +21,25 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 val create : unit -> t
 (** A fresh stall watch with no accumulated stall time. *)
 
+type band = { speed_per_s : float; response : float }
+(** One band's motion since the picture before: picture widths a second, and how
+    surely the two pictures were matched, 0 to 1. *)
+
+type bands = { left : band option; right : band option }
+(** The two bands' readings on one frame, [None] where there is none yet. *)
+
+val unread : bands
+(** No reading of either. *)
+
+val bands : Effects.measurements -> bands
+(** The frame's readings. *)
+
+val text : bands -> string
+(** Both, for a log line. *)
+
+val judge : t -> t_ms:float -> bands -> t * verdict
+(** Advance the stall watch with one frame's readings. New sticks start the
+    probes anew: a moment without a reading says nothing, neither way. *)
+
 val update : t -> t_ms:float -> Effects.measurements -> t * verdict
-(** Advance the stall watch with one frame's measurements. *)
+(** {!judge} on the frame's {!bands}. *)
