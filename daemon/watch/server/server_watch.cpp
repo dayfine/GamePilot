@@ -105,7 +105,7 @@ bool Server::take_watch_note(const pa::JsonValue& message) {
   }
   std::string json = to_line(pa::JsonValue(params->clone()));
   if (*method == "watch.boxes") {
-    // For the pages open now: gone in under a second, so not kept.
+    // For the pages open now: they drop the boxes after hold_ms, so not kept.
     if (watch_) {
       watch_->broadcast("boxes", json);
     }

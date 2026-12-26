@@ -1,8 +1,6 @@
-(** JSON-RPC notifications, messages no one answers: [frame], [gap],
-    [batch_done], [stop] and [keepawake] from the daemon, [watch.plan],
-    [watch.log], [watch.run] and [watch.counters] from the program. Moved
-    unchanged out of {!Jsonrpc}, which reads and writes the envelope around
-    them. *)
+(** JSON-RPC notifications, messages no one answers, from the daemon and from
+    the program: {!notification} lists them. {!Jsonrpc} reads and writes the
+    envelope around them. *)
 
 type json = Yojson.Safe.t
 (** A notification's method or params. *)
