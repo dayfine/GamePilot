@@ -4,6 +4,9 @@
 
 open Dodge_walk
 
+val fleeing : Alert_escape.t -> Planned_dodge.t -> t_ms:float -> bool
+(** Whether the walk runs from a "!", by either way of dodging. *)
+
 val noticed :
   watch ->
   state:state ->

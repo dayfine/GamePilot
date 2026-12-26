@@ -3,15 +3,19 @@ module Walk = Sv_rules.Walk_args
 type stop = Battle of Timed_sticks.cut | Turn of float | Stalled of int
 
 type seen = Dodge_walk.seen = {
+  looked : bool;
   pokemon : Sv_readers.Overworld_pokemon.sighting list;
   landmark : Camera_aim.sighting list;
   ground : Sv_readers.Ground_ahead.t option;
   marks : Sv_readers.Alert_mark.mark list;
+  doubtful : Sv_readers.Overworld_pokemon.sighting list;
   curious : Sv_readers.Curious_mark.mark list;
   rocks : Overworld_camera.pokemon list;
   keyframe : Sv_rules.Keyframe_gate.hit list option;
   corridor : Sv_readers.Corridor_surface.reading option;
   walkable_ground : Sv_readers.Walkable_ground.reading option;
+  pack_width : float option;
+  ground_motion : Visual_stall.bands;
 }
 
 type game_steps = {
@@ -45,7 +49,7 @@ let ( let* ) = Result.bind
 let max_battles = 3
 
 let log_turn (setup : setup) steps (state : state) (w : watch) ~left ~at_ms =
-  if w.want <> state.deg then steps.log (turn_text w ~left ~at_ms);
+  if w.want <> state.deg then steps.log (turn_text setup w ~left ~at_ms);
   match (w.tap, w.steer, setup.steer) with
   | Some t, Some (c, _), Some s ->
       steps.log
@@ -63,8 +67,11 @@ let last_moving moves =
     None moves
 
 (* A batch's state as it starts: camera swing/tap windows and played ms. *)
-let started setup (state : state) ~start ~hold_ms recorded =
-  let swing = Taps.swing_end ~at:start recorded
+let started (setup : setup) (state : state) ~start ~hold_ms recorded =
+  (* A planned walk places what it sees with the camera's turn reckoned in. *)
+  let swing =
+    if Option.is_some setup.planned then start
+    else Taps.swing_end ~at:start recorded
   and tapped = Taps.tap_end ~at:start state.tap in
   let pitched =
     match state.tap with
@@ -116,6 +123,7 @@ let make_batch setup (state : state) ~hold_ms recorded rest start =
   let w =
     {
       gap = state.gap;
+      plan = state.plan;
       alert = state.alert;
       seen_at = start;
       want = state.deg;
@@ -125,6 +133,8 @@ let make_batch setup (state : state) ~hold_ms recorded rest start =
       steer = None;
       centre = state.centre;
       ground_center = state.ground_center;
+      last_ground = state.last_ground;
+      wall = state.wall;
     }
   in
   let state = started setup state ~start ~hold_ms recorded in
@@ -187,12 +197,12 @@ and finish setup steps moves (state : state) w =
 
 and after_stop setup steps moves ~left state w = function
   | None -> finish setup steps moves state w
-  | Some (Turn _) when Ground_centering.fell w.ground_center -> fall_error steps
+  | Some (Turn _) when Next.fell setup w -> fall_error steps
   | Some (Turn at_ms) when w.arrived -> arrived setup steps ~left:(left at_ms)
   | Some (Turn at_ms) ->
       log_turn setup steps state w ~left:(left at_ms) ~at_ms;
       play_from setup steps moves ~hold_ms:(left at_ms)
-        (Next.resumed state w ~deg:w.want ~tap:w.tap)
+        (Next.turned state w ~at_ms)
   | Some (Stalled held_ms) -> stall_error steps held_ms
   | Some (Battle cut) ->
       setup.streak := Sv_rules.Keyframe_gate.no_streak;
@@ -235,11 +245,12 @@ let keyframe_reached setup steps played =
            ^ ")."))
   | _ -> played
 
-let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
-    ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw) moves =
+let play steps ?(gap = true) ?planned ?(lanes = false) ?(rim = 0.) ?follow
+    ?arrive_x_px ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw) moves =
   let setup =
     {
       avoid = gap;
+      planned;
       lanes;
       rim;
       follow =

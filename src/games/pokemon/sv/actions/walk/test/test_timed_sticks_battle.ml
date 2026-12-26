@@ -94,7 +94,11 @@ let level_screen (f : frame) : Sv_actions.Battle_level_up_steps.screen =
 
 let seen pokemon : Sv_walk.Dodge_sticks.seen =
   {
+    looked = true;
     pokemon;
+    doubtful = [];
+    pack_width = None;
+    ground_motion = Sv_walk.Visual_stall.unread;
     landmark = [];
     ground = None;
     marks = [];

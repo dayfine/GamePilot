@@ -14,6 +14,9 @@ type stop =
           ms. *)
 
 type seen = Dodge_walk.seen = {
+  looked : bool;
+      (** Whether the frame's picture was read for Pokémon, marks and ground; if
+          not, their empty readings say nothing. *)
   pokemon : Sv_readers.Overworld_pokemon.sighting list;
       (** The wild Pokémon in the walking camera's view. *)
   landmark : Camera_aim.sighting list;
@@ -22,6 +25,8 @@ type seen = Dodge_walk.seen = {
       (** The ground ahead in the map-like view, when the walk reads it. *)
   marks : Sv_readers.Alert_mark.mark list;
       (** The "!" of the Pokémon that have noticed the player. *)
+  doubtful : Sv_readers.Overworld_pokemon.sighting list;
+      (** {!Sv_readers.Standout_pokemon.doubtful} *)
   curious : Sv_readers.Curious_mark.mark list;
       (** The "?" of the Pokémon about to come at the player. *)
   rocks : Overworld_camera.pokemon list;
@@ -34,6 +39,11 @@ type seen = Dodge_walk.seen = {
   walkable_ground : Sv_readers.Walkable_ground.reading option;
       (** Symmetric walkable-ground shares and wall/cliff flags for live
           centring ({!Ground_centering}). *)
+  pack_width : float option;
+      (** How wide the player's pack stands ({!Sv_readers.Player_pack}), when
+          the walk reads it. *)
+  ground_motion : Visual_stall.bands;
+      (** How the ground beside the player moves ({!Wall_turn}). *)
 }
 (** What a frame of the race shows. *)
 
@@ -70,6 +80,7 @@ type game_steps = {
 val play :
   game_steps ->
   ?gap:bool ->
+  ?planned:Planned_dodge.leg ->
   ?lanes:bool ->
   ?rim:float ->
   ?follow:Camera_aim.landmark ->

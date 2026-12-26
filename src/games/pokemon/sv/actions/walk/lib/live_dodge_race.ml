@@ -2,8 +2,10 @@ open Sv_readers
 
 let seen m : Dodge_sticks.seen =
   {
+    looked = true;
     pokemon = Overworld_pokemon.sightings m;
     marks = Alert_mark.marks m;
+    doubtful = [];
     curious = Curious_mark.marks m;
     walkable_ground = Some (Walkable_ground.read m);
     landmark = [];
@@ -11,6 +13,8 @@ let seen m : Dodge_sticks.seen =
     rocks = [];
     keyframe = None;
     corridor = None;
+    pack_width = None;
+    ground_motion = Visual_stall.unread;
   }
 
 let look_probes ~picture =

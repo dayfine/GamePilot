@@ -59,8 +59,8 @@ let mark_at x : Sv_readers.Alert_mark.mark =
 let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
     ?(curious = fun _ -> []) ?(corridor = fun _ -> None)
     ?(walkable_ground = fun _ -> None) ?(reaim = fun _ -> Ok ())
-    ?(reaim_keyframe = fun _ ~turned:_ ~at_ms:_ -> Ok ()) ?(setup_ms = 0.) ~seen
-    () =
+    ?(reaim_keyframe = fun _ ~turned:_ ~at_ms:_ -> Ok ()) ?(setup_ms = 0.)
+    ?(looked = fun _ -> true) ~seen () =
   let clock = ref 0. in
   let sent = ref [] in
   let pending =
@@ -92,9 +92,12 @@ let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
             next_intr := intr;
             Some (Dodge_sticks.Battle { at_ms = !clock; heading_deg = None })
         | _ ->
+            let look = looked !clock in
             let seen : Dodge_sticks.seen =
               {
-                pokemon = seen !clock;
+                looked = look;
+                pokemon = (if look then seen !clock else []);
+                doubtful = [];
                 landmark = [];
                 ground = None;
                 marks = marks !clock;
@@ -102,7 +105,10 @@ let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
                 rocks = [];
                 keyframe = None;
                 corridor = corridor !clock;
-                walkable_ground = walkable_ground !clock;
+                walkable_ground =
+                  (if look then walkable_ground !clock else None);
+                pack_width = None;
+                ground_motion = Sv_walk.Visual_stall.unread;
               }
             in
             if turn ~t_ms:!clock seen then Some (Dodge_sticks.Turn !clock)
@@ -514,7 +520,11 @@ let stalled_fails_leg_stalled _ =
 let tail_without_frames_does_not_repeat _ =
   let empty_seen : Dodge_sticks.seen =
     {
+      looked = true;
       pokemon = [];
+      doubtful = [];
+      pack_width = None;
+      ground_motion = Sv_walk.Visual_stall.unread;
       landmark = [];
       ground = None;
       marks = [];
@@ -705,6 +715,57 @@ let cliff_fall_aborts_walk_immediately _ =
   in
   assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "leg_fell"))
 
+(* One side blocked, the other open. *)
+let open_on ~left ~right : Sv_readers.Walkable_ground.reading =
+  {
+    left;
+    centre = 0.7;
+    right;
+    left_hazard = left < right;
+    right_hazard = right < left;
+    player_anchor = 0.01;
+  }
+
+let planned : Sv_walk.Planned_dodge.leg =
+  { tilt = 14.; room = Sv_walk.Free_way.not_measured }
+
+(* A planned walk runs ground its recording proved while on its line, a wall
+   beside it or not: the ground's look alone turns nothing. *)
+let a_planned_walk_keeps_its_line_beside_a_wall _ =
+  let wall = { (open_on ~left:0.15 ~right:0.85) with centre = 0.35 } in
+  let steps, sent, _ =
+    fake ~walkable_ground:(fun _ -> Some wall) ~seen:(fun _ -> []) ()
+  in
+  assert_that (Dodge_sticks.play steps ~planned [ forward 2000 ]) is_ok;
+  assert_that (sent ()) (size_is 1)
+
+(* The sticks' sideways parts while a Pokémon shows ahead at [x]. *)
+let sideways_past ?looked ~x ground =
+  let steps, sent, _ =
+    fake ?looked
+      ~walkable_ground:(fun _ -> Some ground)
+      ~seen:(fun t -> if t <= 1500. then [ { ahead with x } ] else [])
+      ()
+  in
+  assert_that (Dodge_sticks.play steps ~planned [ forward 2000 ]) is_ok;
+  sent ()
+  |> List.filter (fun s -> s.at <= 1500.)
+  |> List.map (fun s -> s.stick_x)
+
+let furthest side xs = List.fold_left (fun a x -> Float.max a (side *. x)) 0. xs
+
+(* The Pokémon stands a little right of the way: the shorter way round it, on
+   the left, is blocked. *)
+let takes_the_open_side ?looked _ =
+  let xs = sideways_past ?looked ~x:960. (open_on ~left:0.1 ~right:0.9) in
+  assert_that (furthest 1. xs) (gt (module Float_ord) 0.2);
+  assert_that (furthest (-1.) xs) (le (module Float_ord) 0.2)
+
+(* A frame between two looks says nothing of the ground: the cliff of the last
+   look still stands. *)
+let the_open_side_holds_between_looks =
+  takes_the_open_side ~looked:(fun t -> Float.rem t 300. < 2. *. frame_ms)
+
 let a_refused_stick_fails _ =
   let steps, sent, _ = fake ~seen:(fun _ -> []) () in
   let played = Dodge_sticks.play steps [ { (forward 3000) with x = 1.2 } ] in
@@ -764,6 +825,11 @@ let () =
            >:: ground_centering_stays_quiet_when_center_open;
            "walkable-ground centring stays quiet when all sectors read low"
            >:: ground_centering_stays_quiet_when_all_sectors_low;
+           "a planned walk keeps its line beside a wall"
+           >:: a_planned_walk_keeps_its_line_beside_a_wall;
+           "a planned dodge takes the open side" >:: takes_the_open_side;
+           "the open side holds between two looks"
+           >:: the_open_side_holds_between_looks;
            "a stick the daemon refuses fails the walk" >:: a_refused_stick_fails;
            "cliff fall aborts walk immediately with leg_fell"
            >:: cliff_fall_aborts_walk_immediately;

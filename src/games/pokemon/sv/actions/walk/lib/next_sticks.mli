@@ -9,9 +9,13 @@ type moves := Sv_rules.Walk_args.stick_move list
 val first : setup -> moves -> state
 (** A walk that has not begun. *)
 
-val resumed :
-  state -> watch -> deg:float -> tap:Walk_camera_taps.tap option -> state
-(** The rest of the same moves by this turn, [tap] laid over them. *)
+val turned : state -> watch -> at_ms:float -> state
+(** The rest of the same moves, by the turn and the tap the frame at [at_ms]
+    asked for. *)
+
+val fell : setup -> watch -> bool
+(** The player has been out of the picture for long; never asked of a planned
+    walk. *)
 
 val tail_ms : setup -> state -> watch -> int option
 (** How long a walk off its line still runs to its end point, its moves over. *)

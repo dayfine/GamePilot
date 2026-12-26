@@ -3,6 +3,9 @@
     own. *)
 
 type seen = {
+  looked : bool;
+      (** Whether the frame's picture was read for Pokémon, marks and ground; if
+          not, their empty readings say nothing. *)
   pokemon : Sv_readers.Overworld_pokemon.sighting list;
       (** The wild Pokémon in the walking camera's view. *)
   landmark : Camera_aim.sighting list;
@@ -11,6 +14,8 @@ type seen = {
       (** The ground ahead in the map-like view, when the walk reads it. *)
   marks : Sv_readers.Alert_mark.mark list;
       (** The "!" of the Pokémon that have noticed the player. *)
+  doubtful : Sv_readers.Overworld_pokemon.sighting list;
+      (** {!Sv_readers.Standout_pokemon.doubtful} *)
   curious : Sv_readers.Curious_mark.mark list;
       (** The "?" of the Pokémon about to come at the player. *)
   rocks : Overworld_camera.pokemon list;
@@ -26,11 +31,17 @@ type seen = {
   walkable_ground : Sv_readers.Walkable_ground.reading option;
       (** Symmetric walkable-ground shares and wall/cliff flags for live
           centring ({!Ground_centering}). *)
+  pack_width : float option;
+      (** How wide the player's pack stands ({!Sv_readers.Player_pack}), when
+          the walk reads it. *)
+  ground_motion : Visual_stall.bands;
+      (** How the ground beside the player moves ({!Wall_turn}). *)
 }
 (** What a frame of the race shows. *)
 
 type state = {
   gap : Pokemon_dodge.t;
+  plan : Planned_dodge.t;
   alert : Alert_escape.t;
   deg : float;  (** the turn the batch is sent with *)
   battles : int;
@@ -48,11 +59,18 @@ type state = {
       (** smoothed corridor floor balance and camera yaw budget *)
   ground_center : Ground_centering.state;
       (** smoothed walkable-ground centring state ({!Ground_centering}) *)
+  last_ground : Sv_readers.Walkable_ground.reading option;
+      (** the last look at the ground *)
+  turned_at : float;  (** when a turn or a battle last changed the sticks *)
+  wall : Wall_turn.t;  (** the turn from a rock it is pressed against *)
 }
 (** A wide-gap walk between batches. *)
 
 type setup = {
   avoid : bool;
+  planned : Planned_dodge.leg option;
+      (** dodge by {!Planned_dodge} on this leg; none for {!Pokemon_dodge} and
+          {!Alert_escape} at every picture *)
   lanes : bool;
   rim : float;
   follow : Walk_camera_taps.follow option;
@@ -76,6 +94,7 @@ type setup = {
 
 type watch = {
   mutable gap : Pokemon_dodge.t;
+  mutable plan : Planned_dodge.t;
   mutable alert : Alert_escape.t;
   mutable seen_at : float;
   mutable want : float;
@@ -90,6 +109,9 @@ type watch = {
       (** updated corridor centring state across the batch's frames *)
   mutable ground_center : Ground_centering.state;
       (** updated walkable-ground centring state across the batch's frames *)
+  mutable last_ground : Sv_readers.Walkable_ground.reading option;
+      (** the last look at the ground *)
+  mutable wall : Wall_turn.t;  (** as the state's *)
 }
 (** What a batch's frames add up to: the walk's place off its line, the turn and
     tap the last frame asked for (toward the followed landmark, or back onto the
