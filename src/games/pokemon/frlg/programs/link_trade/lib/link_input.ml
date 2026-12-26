@@ -11,6 +11,8 @@ type config = {
   sit_tries : int;
   screen_timeout_ms : int;
   trade_timeout_ms : int;
+  door_timeout_ms : int;
+  door_tries : int;
   leave_timeout_ms : int;
   poll_ms : int;
   max_cursor_steps : int;
@@ -30,6 +32,8 @@ let default_config =
     sit_tries = 2;
     screen_timeout_ms = 30_000;
     trade_timeout_ms = 150_000;
+    door_timeout_ms = 5_000;
+    door_tries = 2;
     leave_timeout_ms = 90_000;
     poll_ms = 1000;
     max_cursor_steps = 12;
