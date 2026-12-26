@@ -33,7 +33,7 @@ let light_min_sum = 300.
 (* The floor is cream (244, 244, 178), the east wall blue (92, 144, 198); the
    Trade Center's steps (82, 108, 138) are neither. *)
 let floor_min_red_over_blue = 30.
-let wall_min_blue_over_red = 75.
+let wall_min_blue_over_red = 78.
 
 type look = Dark | Light | Unclear
 

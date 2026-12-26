@@ -24,6 +24,9 @@ val wall_min_blue_over_red : float
 (** The blue wall's blue mean is at least this far above its red mean; the Trade
     Center's steps, a duller blue, stay under it. *)
 
+val columns : int list
+(** The screen columns read: 8 to 14. *)
+
 val column_id : int -> string
 (** The probe id of screen column [c] (8 to 14). *)
 
