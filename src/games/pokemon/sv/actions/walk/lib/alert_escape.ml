@@ -21,8 +21,9 @@ let max_turn_deg = 45.
    lateral drift small. *)
 let hold_ms = 750.
 
-(* Two frames show one mark when they are this close in time and place. *)
-let same_frame_gap_ms = 120.
+(* Two frames show one mark when they are this close in time and place: two of
+   {!Live_dodge_race}'s looks in a row are. *)
+let same_frame_gap_ms = 200.
 let same_mark_deg = 6.
 
 (* A stick this small is a pause in the recording: the walk heads nowhere. *)

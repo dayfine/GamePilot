@@ -36,9 +36,9 @@ type raced_to_swap =
 
 exception Rpc_error of Wire.error
 (** The daemon answered a request with an error. A refused set of
-    {!with_sampled_probes} raises it once, at the next wait on the game or
-    sampled call, never from a save; every batch is cancelled first, so no stick
-    stays held. *)
+    {!with_sampled_probes} raises it once, at the next wait on the game,
+    {!queue} or sampled call, never from a save; every batch is cancelled first,
+    so no stick stays held. *)
 
 exception Disconnected of string
 (** The handler lost its source of frames (socket closed, end of log, capture

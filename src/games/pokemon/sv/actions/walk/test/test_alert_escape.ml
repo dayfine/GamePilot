@@ -39,6 +39,13 @@ let one_frame_is_not_a_mark _ =
   assert_that (turn t ~t_ms:16. ~want:10.) (deg 10.);
   assert_bool "not fleeing" (not (Escape.fleeing t ~t_ms:16.))
 
+(* As two looks in a row can be, the pictures between them not read. *)
+let two_frames_a_look_apart_are_a_mark _ =
+  let t = after [ (0., [ mark_at 1000. ]); (180., [ mark_at 1000. ]) ] in
+  assert_that
+    (Escape.fleeing t ~t_ms:180.)
+    (equal_to ~printer:string_of_bool true)
+
 let two_frames_far_apart_are_not_a_mark _ =
   let t = after [ (0., [ mark_at 1000. ]); (400., [ mark_at 1000. ]) ] in
   assert_that (turn t ~t_ms:416. ~want:10.) (deg 10.)
@@ -174,6 +181,8 @@ let suite =
        @ [
            "calm keeps the walk's own turn" >:: calm_keeps_the_turn;
            "one frame is not a mark" >:: one_frame_is_not_a_mark;
+           "two frames a look apart are a mark"
+           >:: two_frames_a_look_apart_are_a_mark;
            "two frames far apart are not a mark"
            >:: two_frames_far_apart_are_not_a_mark;
            "ahead on the right: left" >:: ahead_on_the_right_turns_left;

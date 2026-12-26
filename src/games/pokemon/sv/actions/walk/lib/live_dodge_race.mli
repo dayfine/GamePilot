@@ -1,7 +1,7 @@
 (** {!Walk_and_talk_steps.game_steps}' [race_dodging] on the live effect
-    handler: a batch of sticks raced with the battle menu, the wild Pokémon,
-    their "!" and "?" and the walkable ground read on each frame. GamePilot's
-    own. *)
+    handler: a batch of sticks raced with the battle menu read on each frame,
+    and the wild Pokémon, their "!" and "?" and the walkable ground, too slow
+    for that, on a dozen a second. GamePilot's own. *)
 
 val race :
   picture:Wire.box ->
@@ -10,6 +10,6 @@ val race :
   started:(float -> unit) ->
   stop:(Walk_and_talk_steps.raced_frame -> Dodge_sticks.seen -> bool) ->
   bool
-(** Holds the readers' probes for the batch alone. [started] gets the daemon
-    time once they are set up, as the sticks go out. [true] when [stop] ended
-    the batch, [false] when it ran out. *)
+(** [started] gets the daemon time as the sticks go out. [true] when [stop]
+    ended the batch. [stop] is not shown a plain overworld frame that was not
+    looked at: it would read as no Pokémon there. *)

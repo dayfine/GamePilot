@@ -65,7 +65,8 @@ sight to "!", chase speed and how far it chases, and whether a flyer shows any s
 2. **Two ranges.** Within about 4 s of running a thing is placed on the ground (the camera fit is
    solid there). Beyond that only its bearing is used: distance from the screen row is off by up to
    2x past 5 s.
-3. **Plan 3 s, decide again every tick.** Probes run in the daemon on every frame (60 per second);
+3. **Plan 3 s, decide again every tick.** The battle menu is read on every frame; the
+   dodge's probes, too slow for that, run in the daemon on about 11 frames a second;
    the walk re-decides its turn about every 100 ms. Far Pokémon only pick the side to pass on.
 4. **Never stop to look.** Camera changes happen inside a running leg, and a read waits out the
    plan's own camera swings. A leg has no standing step after its first seconds.

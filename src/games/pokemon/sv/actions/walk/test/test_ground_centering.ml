@@ -144,9 +144,9 @@ let test_cliff_fall_detects_sustained_anchor_loss _ =
         let next, _ = Gc.step st r in
         apply next rest
   in
-  let st_ledge = apply Gc.initial (List.init 40 (fun _ -> missing)) in
+  let st_ledge = apply Gc.initial (List.init 17 (fun _ -> missing)) in
   assert_that (Gc.fell st_ledge) (equal_to ~printer:string_of_bool false);
-  let st_fall = apply st_ledge (present :: List.init 37 (fun _ -> missing)) in
+  let st_fall = apply st_ledge (present :: List.init 17 (fun _ -> missing)) in
   assert_that (Gc.fell st_fall) (equal_to ~printer:string_of_bool true)
 
 let () =
