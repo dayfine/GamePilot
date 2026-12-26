@@ -41,6 +41,8 @@ type t = {
   rock : rock option;
   mutable moved_ms : float;  (** when the player last moved *)
   mutable read_from : float;  (** when the ground's motion was turned on *)
+  search : t -> Wire.probe_spec -> Wire.probe_result;
+      (** a map search's answer; a map's hash is its points *)
 }
 
 val frame_ms : float
@@ -51,6 +53,7 @@ val make :
   ?swap_ms:float ->
   ?rock:rock ->
   ?tilt:float ->
+  ?search:(t -> Wire.probe_spec -> Wire.probe_result) ->
   (t -> unit) ->
   t
 (** The function is asked before each picture is shown. The camera looks [tilt]
@@ -63,6 +66,15 @@ val walk :
   Sv_rules.Walk_args.stick_move list ->
   (unit, string) result
 (** Plays a walk of these moves to its end. *)
+
+val walks_route :
+  maps:Sv_walk.Point_map_files.t option ->
+  routes:(string * Sv_walk.Place_way.route) list ->
+  t ->
+  string ->
+  (unit, string) result
+(** Plays a plan's walk by the places of this one of the routes, as on the
+    console: these maps held, the meadow's [search] looking in them. *)
 
 val asks_its_way :
   t ->

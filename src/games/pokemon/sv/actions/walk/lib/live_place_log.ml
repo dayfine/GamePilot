@@ -1,17 +1,22 @@
 module Log = Sv_nav.Place_log
 
 type kept = { asked : Log.map list; seen : Wire.Camera_place.t }
+type looked = No_picture | No_place | Far_place | A_place
+type leader = { way : Place_way.t; level : Level_while_running.t }
 
 type t = {
   maps : Log.map list;
   probe : Log.map list -> Wire.probe_spec;
   log : string -> unit;
   mutable asked : Log.map list;
+  mutable misses : int;  (** choices of maps in a row that read no place *)
+  mutable looked : looked;  (** what the pictures since the last choice gave *)
   mutable place : Log.t option;  (** [None] before the first walk *)
   mutable kept : kept list;  (** this batch's, the newest first *)
   mutable last_seq : int option;
   mutable in_battle : bool;
   mutable told_no_maps : bool;
+  mutable led : leader option;  (** the walk its places lead now *)
 }
 
 let id = "place"
@@ -84,11 +89,14 @@ let make ~picture ~log (files : Point_map_files.t) =
         probe = probe ~picture params hashes;
         log;
         asked;
+        misses = 0;
+        looked = No_picture;
         place = None;
         kept = [];
         last_seq = None;
         in_battle = false;
         told_no_maps = false;
+        led = None;
       })
     (params first)
 
@@ -104,14 +112,41 @@ let holding ~picture ~log files f =
 let place_at t ~t_ms =
   match t.place with Some place -> place | None -> Log.start ~t_ms origin
 
+let due_at t ~t_ms =
+  match t.led with
+  | Some { way; _ } -> Place_way.player way ~t_ms
+  | None -> Log.due (place_at t ~t_ms) ~t_ms
+
+let course_at t ~t_ms (due : Sv_nav.Goal_walk.pose) =
+  Option.bind t.led (fun led -> Place_way.course led.way ~t_ms)
+  |> Option.value ~default:due.heading
+
+let leading t way level f =
+  t.led <- Some { way; level };
+  let ended = f () in
+  t.led <- None;
+  ended
+
+let far_view t =
+  Option.fold ~none:[]
+    ~some:(fun led -> Level_while_running.probes led.level)
+    t.led
+
 (* Between two batches only: during one, the session asks {!saw} inside its own
    handler, where no effect may be performed. *)
 let choose_maps t =
   let t_ms = Effects.now () in
-  let near = Log.nearest t.maps (Log.due (place_at t ~t_ms) ~t_ms) in
-  if near <> t.asked then (
-    Effects.Camera_place.swap [ t.probe near ];
-    t.asked <- near)
+  (match t.looked with
+  | No_picture | Far_place -> ()
+  | No_place -> t.misses <- t.misses + 1
+  | A_place -> t.misses <- 0);
+  t.looked <- No_picture;
+  let due = due_at t ~t_ms in
+  let course = course_at t ~t_ms due in
+  let maps = Log.after_misses t.maps due ~course ~misses:t.misses in
+  if maps <> t.asked then (
+    Effects.Camera_place.swap [ t.probe maps ];
+    t.asked <- maps)
 
 let still_for hold_ms : Sv_rules.Walk_args.stick_move =
   {
@@ -140,12 +175,39 @@ let sent cs ~t_ms t =
   let moves = List.concat_map moves_of cs in
   t.place <- Some (Log.sent (place_at t ~t_ms) ~t_ms moves)
 
+(* A place far from the count is a sign that these maps are the right ones, and
+   the ones nearest the count are not: they stay until it is believed. *)
+let looked t (seen : Wire.Camera_place.t) =
+  match (Log.place ~maps:t.asked seen, t.looked) with
+  | None, (Far_place | A_place) -> ()
+  | None, (No_picture | No_place) -> t.looked <- No_place
+  | Some place, _ ->
+      let due = due_at t ~t_ms:seen.t_ms in
+      if Log.near_the_count due place || t.misses = 0 then t.looked <- A_place
+      else t.looked <- Far_place
+
+(* Whether it fits the walk is for the way to say: it knows the sticks. *)
+let lead t (m : Effects.measurements) (seen : Wire.Camera_place.t) =
+  let tell { way; level } =
+    let read_ms = m.t_ms and taken_ms = seen.t_ms in
+    Log.place ~maps:t.asked seen
+    |> Option.iter (fun place ->
+           Place_way.place_read way { taken_ms; read_ms; place });
+    Log.tilt ~maps:t.asked seen
+    |> Option.iter (fun tilt ->
+           Level_while_running.tilt_read level ~taken_ms tilt)
+  in
+  Option.iter tell t.led
+
 let saw m ~in_battle t =
   if in_battle then t.in_battle <- true;
+  Option.iter (fun led -> Level_while_running.saw led.level m) t.led;
   match Effects.probe m id with
   | Some (Wire.Camera_place seen) when t.last_seq <> Some seen.seq ->
       t.last_seq <- Some seen.seq;
-      t.kept <- { asked = t.asked; seen } :: t.kept
+      t.kept <- { asked = t.asked; seen } :: t.kept;
+      looked t seen;
+      lead t m seen
   | _ -> ()
 
 let log_no_maps t (seen : Wire.Camera_place.t) =

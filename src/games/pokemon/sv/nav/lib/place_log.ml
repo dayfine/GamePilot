@@ -17,6 +17,28 @@ let nearest maps place =
   List.sort (fun a b -> Float.compare (off a) (off b)) maps
   |> List.filteri (fun i _ -> i < maps_read)
 
+(* Maps so far off either way still read the place of a count that is 2 to 4
+   off, on recorded walks. *)
+let widen_by = 2.5
+let sides = 2
+let half_turn = 180.
+
+let moved_along course by (p : Goal_walk.pose) : Goal_walk.pose =
+  let angle = course *. Float.pi /. half_turn in
+  { p with x = p.x +. (by *. sin angle); y = p.y +. (by *. cos angle) }
+
+(* Behind first: what holds the player leaves the count ahead. *)
+let after_misses maps place ~course ~misses =
+  let near = nearest maps place in
+  if misses <= 0 then near
+  else
+    let by = if misses mod sides = 1 then -.widen_by else widen_by in
+    let others = List.filter (fun map -> not (List.memq map near)) maps in
+    near @ nearest others (moved_along course by place)
+
+let count_holds_within = 1.
+let near_the_count due place = apart due place <= count_holds_within
+
 let covered maps (place : Goal_walk.pose) =
   List.exists (fun map -> map.stand.player.x <= place.x) maps
 
@@ -81,6 +103,16 @@ let reading (map, hit) =
     (fun (hit : Wire.Camera_place.hit) ->
       { Place_check.place = Point_map_place.player map.stand hit.camera; hit })
     hit
+
+let readings ~maps (seen : Wire.Camera_place.t) =
+  List.filter_map reading (paired maps seen.hits)
+
+let tilt ~maps seen = Place_check.tilt (readings ~maps seen)
+
+let place ~maps seen =
+  match Place_check.judge (Lost None) (readings ~maps seen) with
+  | Believed place | Unexpected place | Unconfirmed place -> Some place
+  | Unread _ -> None
 
 let read t ~maps (seen : Wire.Camera_place.t) =
   let t_ms = seen.t_ms -. picture_late_ms in
