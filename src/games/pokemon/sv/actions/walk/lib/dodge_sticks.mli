@@ -82,4 +82,5 @@ val play :
 (** The moves turned by the gap's turn, the camera at [camera_yaw]; after a
     battle the time left, [follow] or [steer] re-aimed first. [Ok] also when a
     talk or the walk's own battle starts; [leg_interrupted] after 3 battles; a
-    [keyframe] gate ends it; [steer]'s key frames keep its heading. *)
+    [keyframe] gate ends it; [steer]'s key frames keep its heading.
+    [stick_refused] for a stick the daemon would refuse. *)

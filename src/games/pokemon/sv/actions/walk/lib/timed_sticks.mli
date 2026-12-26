@@ -60,4 +60,5 @@ val play :
 (** The moves, resumed after each wild battle for the time left. [Ok] when a
     talk or the walk's own battle starts (the next leg sees it), unless
     [no_dialog]: then a talk fails them, [unexpected_dialog] (a fall's warp
-    back). [direction_unread], [leg_interrupted] after 3 resumes. *)
+    back). [direction_unread], [leg_interrupted] after 3 resumes,
+    [stick_refused] for a stick the daemon would refuse. *)

@@ -11,7 +11,7 @@ type turn_cfg = {
 (** When one turn follows another. *)
 
 val tcfg : turn_cfg
-(** The walk's. *)
+(** The times and angles every dodging walk turns by. *)
 
 val still : float
 (** [tcfg.still]. *)
@@ -35,11 +35,13 @@ val turned_moves :
   float ->
   Sv_rules.Walk_args.stick_move list ->
   Sv_rules.Walk_args.stick_move list
-(** The moves turned by this many degrees, a stick longer than 1 shortened to 1.
-*)
+(** The moves turned by this many degrees, each turned stick longer than 1
+    shortened to 1. A turn of 0 leaves the moves as they are. *)
 
 val presses :
   float ->
   Sv_rules.Walk_args.stick_move list ->
   (Wire.command list, string) result
-(** {!turned_moves} as presses; none is left out but one of 0 ms. *)
+(** {!turned_moves} as presses, by {!Sv_actions.Story_input.stick_move_presses}:
+    a move of 0 ms is no press; a stick the daemon would refuse, which only a
+    turn of 0 leaves, is an error. *)
