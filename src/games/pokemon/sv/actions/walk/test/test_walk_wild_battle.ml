@@ -549,8 +549,6 @@ let test_flee_policy_runs_at_once _ =
   assert_that pressed (buttons run_presses);
   logged "wild battle interrupted the walk; fleeing." lines
 
-(* "wild": "abort": Run at once, then the walk fails with wild_displaced, so
-   a replayed stretch is not walked on from where the battle left the player. *)
 (* After Run the looks are 100 ms apart: the player stands as soon as the
    overworld is back. *)
 let test_looks_often_after_run _ =
@@ -560,6 +558,8 @@ let test_looks_often_after_run _ =
   assert_that res battle_over;
   assert_that !clock (equal_to ~printer:string_of_float (run_press_ms +. 300.))
 
+(* "wild": "abort": Run at once, then the walk fails with wild_displaced, so
+   a replayed stretch is not walked on from where the battle left the player. *)
 let test_abort_policy_runs_then_fails _ =
   let res, pressed, lines = meet Abort run_frames in
   assert_that res (is_error_and_holds (equal_to "wild_displaced"));

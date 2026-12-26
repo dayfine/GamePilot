@@ -59,13 +59,13 @@ let step_toward_fight steps slot =
   else if slot = run_slot then Input.press steps.submit Wire.Down
   else Input.press steps.submit Wire.Up
 
-(* [expect_talk]: the walk waits for a talk ({!After_wild_win.clear}); [moves]:
-   the move menu's slots refused this turn ({!Move_menu_watch}); [chose]: A went
-   to a move on the menu the reader saw, since the battle menu last showed;
-   [taken]: that menu has gone since, so the move was taken and the battle
-   menu's return is a new turn. A press the game refuses leaves the menu up, and
-   B out of a move menu the reader misses chose nothing: neither is a turn.
-   GamePilot's own: the fork's walk battles count none. *)
+(* [moves]: the move menu's slots refused this turn ({!Move_menu_watch});
+   [expect_talk]: the walk waits for a talk ({!After_wild_win.clear});
+   [chose]: A went to a move on the menu the reader saw, since the battle menu
+   last showed; [taken]: that menu has gone since, so the move was taken and
+   the battle menu's return is a new turn. A press the game refuses leaves
+   the menu up, and B out of a move menu the reader misses chose nothing:
+   neither is a turn. GamePilot's own: the fork's walk battles count none. *)
 type fight = {
   wild : Sv_rules.Walk_args.wild;
   expect_talk : bool;

@@ -38,7 +38,8 @@ val run_slot : int
 (** The battle menu's Run row. *)
 
 val step_wait_ms : int
-(** The wait between looks when no button is due. *)
+(** The wait between looks when no button is due, but for the shorter one after
+    Run. *)
 
 (** What a step off the battle menu did. *)
 type off_menu =
@@ -56,8 +57,8 @@ val off_menu :
   off_menu
 (** One step off the battle menu, [move] the move menu's read: [on_moves] on the
     move menu, B through dialog, and on a screen no reader knows for 5 s the
-    faint prompt ([Lead_fainted]) or else B; before that a wait of [wait_ms]
-    ({!step_wait_ms}). B does not leave the faint prompt. *)
+    faint prompt ([Lead_fainted]) or else B; before that a wait of [wait_ms],
+    {!step_wait_ms} unless given. B does not leave the faint prompt. *)
 
 val blacked_out : screen -> bool
 (** A person's grey box off the overworld: in a wild battle, only the party
