@@ -189,6 +189,7 @@ let not_run =
     ("Battle_status", "read only at Battle_menu's action menu");
     ("Battle_party_health", "read only on Battle_party_menu's list");
     ("Left_stick_prompt", "needs a backend and holds state over frames");
+    ("Player_pack", "a width on Standout_pokemon's pieces, not a yes or no");
     ("Map_position", "a position on a reference map, not a yes or no");
     ("Minimap_corridor", "its 62 line probes cost 77 KB a frame in the fixture");
     ("Map_shift", "compares two frames");

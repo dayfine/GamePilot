@@ -21,13 +21,17 @@ let backdrop_side = 700.
 let minimap = { left = 1560.; right = 1590.; top = 720.; bottom = 755. }
 let subtitle_top = 780.
 
-let usable (b : Wire.Blob_find.blob) =
+(* No letter is taller. *)
+let letter_height = 40.
+
+let usable ?(near = false) (b : Wire.Blob_find.blob) =
   let x = box_of b in
   let in_minimap =
     x.left > minimap.left && x.right > minimap.right
     && x.bottom > minimap.bottom
   in
-  b.w < backdrop_side && b.h < backdrop_side && b.y < subtitle_top
+  b.w < backdrop_side && b.h < backdrop_side
+  && (b.y < subtitle_top || (near && b.h > letter_height))
   && not in_minimap
 
 (* The pieces of one Pokémon (body, mane, legs) lie this close together. *)
@@ -83,13 +87,10 @@ type range = { low : float; high : float }
 let within r v = v >= r.low && v <= r.high
 let ring (b : Wire.Blob_find.blob) = Option.value ~default:0. b.ground
 
-(* The filter whose pixels the others' already hold. *)
-let violet_filter = 6
-let is_violet (b : Wire.Blob_find.blob) = b.filter = violet_filter
-let is_warm (b : Wire.Blob_find.blob) = b.filter = 0
-
-let is_wall_paint (b : Wire.Blob_find.blob) =
-  b.filter = Standout_colours.wall_paint
+(* The colour whose pixels the others' already hold. *)
+let is_violet = Standout_colours.(is Violet)
+let is_warm = Standout_colours.(is Warm)
+let is_wall_paint = Standout_colours.(is Wall_paint)
 
 (* Pieces a shape is measured against, its own among them. *)
 type held = {
@@ -114,17 +115,17 @@ let beside box blobs =
 
 let colours_of held blobs =
   let all = sum pixels blobs in
-  let share i =
-    let of_filter (b : Wire.Blob_find.blob) = b.filter = i in
-    sum pixels (List.filter of_filter blobs) /. Float.max 1. all
+  let share colour =
+    sum pixels (List.filter (Standout_colours.is colour) blobs)
+    /. Float.max 1. all
   in
   {
-    warm = share 0;
-    red = share 1;
-    pink = share 2;
-    vivid_blue = share 3;
-    soft_blue = share 4;
-    pale = share 5;
+    warm = share Warm;
+    red = share Red;
+    pink = share Pink;
+    vivid_blue = share Vivid_blue;
+    soft_blue = share Soft_blue;
+    pale = share Pale;
     violet = sum pixels held.violets /. Float.max 1. all;
     wall_paint = sum pixels held.paints /. Float.max 1. all;
   }
@@ -154,18 +155,21 @@ let shape_of held first rest =
     paint_beside = beside box held.paints;
   }
 
-(* The filter whose joined pieces are shapes of their own. *)
-let light_violet_filter = Standout_colours.light_violet
-
+(* Its joined pieces are shapes of their own. *)
 let light_violets blobs =
-  List.filter
-    (fun (b : Wire.Blob_find.blob) -> b.filter = light_violet_filter)
-    blobs
-  |> List.filter usable |> joined
+  List.filter Standout_colours.(is Light_violet) blobs
+  |> List.filter (fun b -> usable b)
+  |> joined
 
-let shapes blobs =
-  let whole (b : Wire.Blob_find.blob) = b.filter < light_violet_filter in
-  let violets, others = List.filter whole blobs |> List.partition is_violet in
+(* What the pieces of a whole body are found by, the violet ones among them. *)
+let of_whole_body =
+  Standout_colours.(
+    among [ Warm; Red; Pink; Vivid_blue; Soft_blue; Pale; Violet ])
+
+let shapes ?near blobs =
+  let violets, others =
+    List.filter of_whole_body blobs |> List.partition is_violet
+  in
   let held =
     {
       warms = List.filter is_warm blobs;
@@ -177,4 +181,4 @@ let shapes blobs =
     | [] -> None
     | first :: rest -> Some (shape_of held first rest)
   in
-  List.filter usable others |> joined |> List.filter_map shape
+  List.filter (usable ?near) others |> joined |> List.filter_map shape

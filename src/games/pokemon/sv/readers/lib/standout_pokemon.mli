@@ -20,12 +20,6 @@ val stands_out : Standout_shapes.shape -> bool
 (** It stands on the grass as a Pokémon may, by its place, size and the grass
     round it, whatever its colours. *)
 
-val least_warm : float
-(** The least share of a yellow Pokémon's shape that is yellow or orange. *)
-
-val most_paint : float
-(** The most of that share that may be of a station wall's paint. *)
-
 val least_paint_of_beside : float
 (** The least of the yellow beside a piece of a station's wall that is paint. *)
 
@@ -41,3 +35,10 @@ val seen : Effects.measurements -> sighting list
 
 val sightings : Effects.measurements -> Overworld_pokemon.sighting list
 (** {!seen}, the boxes alone. *)
+
+val doubtful : Effects.measurements -> Overworld_pokemon.sighting list
+(** Whatever stands out low in the picture, companions too: too little to
+    believe a Pokémon by, enough to say that one known to be there still is. *)
+
+val blobs : Effects.measurements -> Wire.Blob_find.blob list
+(** The coloured pieces the probe found, for {!Player_pack}. *)
