@@ -237,9 +237,11 @@ Island's port turns it back on (`ThreeIsland_Port_OnTransition`).
 **02, the Seagallop.** The `ferry` action (`Seagallop`) talks to a harbor's sailor, reads his list
 (`Script_menu.seagallop_islands`), moves the cursor to the island and settles the crossing, which
 lands at (8, 5) of the island's harbor, facing south. Until Bill's trip home the list is the two
-other islands of One, Two and Three, then EXIT (`EventScript_ChooseDestFromOneIsland`). After it
-VERMILION tops the list; One and Two Island's are read (`Script_menu.seagallop_vermilion`). Three
-Island's lists are in narrower windows, not read without the Rainbow Pass.
+other islands of One, Two and Three, then EXIT (`EventScript_ChooseDestFromOneIsland`).
+
+**The list after Bill's trip.** VERMILION tops it; One and Two Island's are read
+(`Script_menu.seagallop_vermilion`). Three Island's lists are in narrower windows, not read without
+the Rainbow Pass.
 
 **The Rainbow Pass's lists.** With it every sailor at Vermilion and the Sevii harbors shows the
 destination pages instead (`DrawSeagallopDestinationMenu`), each leaving out the harbor sailed
