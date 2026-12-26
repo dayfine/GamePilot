@@ -109,9 +109,7 @@ let identified ?(read = false) ctx identities =
       Some (read_for_deposit ctx identities)
     else None
   in
-  match Deposit_members.resolve members identities with
-  | Ok targets -> targets
-  | Error cause -> raise (Menu_input.Action_failed cause)
+  Menu_input.raise_error (Deposit_members.resolve members identities)
 
 (* The species a deposit stores: the catch that stood in for it, when the
    plan's catch got another species ({!Party_roster.standing_in}). *)
@@ -297,4 +295,5 @@ let handlers ctx =
   @ Daycare_collect_egg.handlers ~log:ctx.log ~party:ctx.party
   @ Daycare_hatch_egg.handlers ~log:ctx.log ~party:ctx.party
   @ Teach_move.handlers ~log:ctx.log
+  @ Relearn_move_steps.handlers ~log:ctx.log
   @ [ ("fossil", fun _ _ -> Talk.answer ~log:ctx.log ~yes:true ()) ]

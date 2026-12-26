@@ -61,6 +61,7 @@ let menu_actions =
     "level";
     "league_top_up";
     "teach";
+    "relearn_move";
   ]
 
 (* An item used from the bag: all but an Escape Rope leave the player where
