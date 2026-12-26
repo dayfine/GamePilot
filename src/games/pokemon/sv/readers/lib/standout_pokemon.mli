@@ -41,3 +41,10 @@ val seen : Effects.measurements -> sighting list
 
 val sightings : Effects.measurements -> Overworld_pokemon.sighting list
 (** {!seen}, the boxes alone. *)
+
+val doubtful : Effects.measurements -> Overworld_pokemon.sighting list
+(** Whatever stands out low in the picture, companions too: too little to
+    believe a Pokémon by, enough to say that one known to be there still is. *)
+
+val blobs : Effects.measurements -> Wire.Blob_find.blob list
+(** The coloured pieces the probe found, for {!Player_pack}. *)

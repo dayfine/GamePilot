@@ -1,3 +1,4 @@
+let red = 1
 let pink = 2
 let light_violet = 7
 let yellow = 8

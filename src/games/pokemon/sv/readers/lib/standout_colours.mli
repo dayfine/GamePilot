@@ -5,6 +5,9 @@
     that tell what is no Pokémon ({!olive}, {!wall_paint}). A number here is a
     colour's place in that list. *)
 
+val red : int
+(** The player's pack, and the redder parts of people and Pokémon. *)
+
 val pink : int
 (** A Flamigo's body in the shade. A plain colour, as a person's clothes and
     skin have it too. *)
