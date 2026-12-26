@@ -24,11 +24,22 @@ type t = {
   held : float;
 }
 
-let on_path path =
-  { pose = Sv_nav.Walk_pose.on_path path; tracks = []; rocks = []; held = 0. }
+let on_path ?at ?turned path =
+  {
+    pose = Sv_nav.Walk_pose.on_path ?at ?turned path;
+    tracks = [];
+    rocks = [];
+    held = 0.;
+  }
 
 let start ~length = on_path (Path.straight ~length)
 let on_line = start ~length:Float.infinity
+let pose t = t.pose
+let rocks t = t.rocks
+
+let line_from_here t ~left =
+  { t with pose = Sv_nav.Walk_pose.line_from_here t.pose ~left }
+
 let place t = Sv_nav.Walk_pose.place t.pose
 let off_line t = (place t).across
 let on_plane t p = Sv_nav.Walk_pose.on_plane t.pose ~ahead:p.ahead ~side:p.side

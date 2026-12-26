@@ -1,0 +1,130 @@
+type t = { deg : float; side : float; clear_since : float option }
+
+(* Few and apart: a walk changes its turn by 15 degrees at least. *)
+let step_deg = 15.
+let steps = 3
+let sizes = List.init steps (fun i -> step_deg *. float_of_int (i + 1))
+let widest = List.fold_left Float.max 0. sizes
+
+(* The own way must be this much clearer than needed to end a dodge, and a
+   held turn this much too near to be given up: the places read from two
+   pictures differ by about that. *)
+let slack = 0.1
+
+let best ~by = function
+  | [] -> None
+  | first :: rest ->
+      Some (List.fold_left (fun b d -> if by d < by b then d else b) first rest)
+
+let clear ~room = List.filter (fun deg -> room deg >= 0.)
+
+(* The smallest turn, behind a walking Pokémon rather than in front of it, on
+   the side with more room. *)
+let smallest ~room ~in_front turns =
+  best ~by:(fun deg -> (in_front deg, Float.abs deg, -.room deg)) turns
+
+let widest_room ~room turns = best ~by:(fun deg -> -.room deg) turns
+
+let first_of ways =
+  List.fold_left (fun got way -> if got = None then way () else got) None ways
+
+let both = List.concat_map (fun deg -> [ -.deg; deg ]) sizes
+
+(* Past several no one turn is clear, or not for long: the turn with the best
+   way on after it, straight on between two as well. *)
+let past_them held ~through =
+  let held = Option.fold ~none:0. ~some:(fun t -> t.deg) held in
+  List.nth_opt (through ~held (0. :: both)) 0
+
+let start ~own_way ~room ~in_front =
+  first_of
+    [
+      (fun () -> smallest ~room ~in_front (clear ~room both));
+      (fun () -> widest_room ~room both);
+    ]
+  |> Option.to_list
+  |> List.find_opt (fun deg -> room deg > own_way)
+
+(* A way with this little room or less meets the Pokémon: a battle starts 0.2
+   to 0.25 apart, and the clearance is 0.6. *)
+let meets = -0.3
+
+(* The other side's way must have this much more room than the best of the held
+   side: a Pokémon almost straight ahead leaves the sides nearly even, and the
+   places read differ by about 0.1 to 0.2 from picture to picture. *)
+let other_side_better = 0.5
+
+(* The clear way to the other side, when a battle waits on every way of the held
+   one, by a Pokémon in sight, and the other is better by the margin. *)
+let to_other_side own ~room ~in_sight ~in_front =
+  let most = widest_room ~room own |> Option.fold ~none:0. ~some:room in
+  let blocked = List.for_all (fun deg -> in_sight deg <= meets) own in
+  let better deg = room deg >= Float.max 0. (most +. other_side_better) in
+  if most > meets || not blocked then None
+  else List.map Float.neg own |> List.filter better |> smallest ~room ~in_front
+
+let more_room_than held ~room deg =
+  if room deg > room held +. slack then deg else held
+
+(* The held turn while it is clear enough; else a clear one on its own side,
+   wider before less wide; else a clear one to the other side, when that is much
+   better; else the own side's with the most room. *)
+let go_on { deg = held; side = on; _ } ~room ~in_sight ~in_front =
+  let side deg = Float.copy_sign deg on in
+  let wider, narrower =
+    List.partition (fun deg -> deg > held *. Float.copy_sign 1. on) sizes
+  in
+  let own = List.map side sizes in
+  let clear_of sizes () =
+    smallest ~room ~in_front (clear ~room (List.map side sizes))
+  in
+  if room held >= -.slack then Some held
+  else
+    first_of
+      [
+        clear_of wider;
+        clear_of narrower;
+        (fun () -> to_other_side own ~room ~in_sight ~in_front);
+        (fun () ->
+          widest_room ~room own |> Option.map (more_room_than held ~room));
+      ]
+
+(* A Pokémon beside the walk leaves the picture before it is passed, and one
+   far off is read now nearer, now farther: ended sooner, a dodge would be made
+   again, maybe to the other side. *)
+let passed_ms = 1000.
+
+let waited t ~t_ms =
+  let since = Option.value t.clear_since ~default:t_ms in
+  if t_ms -. since >= passed_ms then None
+  else Some { t with clear_since = Some since }
+
+let held_on t ~t_ms ~own_way =
+  if own_way < slack then Some { t with clear_since = None } else waited t ~t_ms
+
+let on_new_line ~turn t = { t with deg = t.deg +. turn }
+
+(* Straight on between two, a dodge keeps the side it had. *)
+let turned_to held deg =
+  let side =
+    if deg <> 0. then deg else Option.fold ~none:0. ~some:(fun t -> t.side) held
+  in
+  { deg; side; clear_since = None }
+
+let turned held ~own_way ~room ~in_sight ~in_front ~through =
+  match (through, held) with
+  | Some through, _ -> past_them held ~through
+  | None, None -> start ~own_way ~room ~in_front
+  | None, Some t -> go_on t ~room ~in_sight ~in_front
+
+let next held ~t_ms ~own_way ~room ~in_sight ~in_front ~through =
+  let turned () =
+    turned held ~own_way ~room ~in_sight ~in_front ~through
+    |> Option.map (turned_to held)
+  in
+  match held with
+  | None -> if own_way >= 0. then None else turned ()
+  | Some t -> (
+      match held_on t ~t_ms ~own_way with
+      | Some { clear_since = None; _ } -> turned ()
+      | waiting -> waiting)
