@@ -111,10 +111,6 @@ let rainbow_choices from to_name =
   | Some c -> c :: through_ticket_lists from c
   | None -> []
 
-let island_list from =
-  if from = vermilion then Script_menu.seagallop_vermilion
-  else Script_menu.seagallop_islands
-
 let where = "ferry: "
 let bad e = Error (Pokemon_engine.Failure.cause ~repeats:true "bad_args" e)
 
@@ -125,18 +121,32 @@ let ticket_trip from to_name =
       else None)
     ticket_islands
 
-let list_choice from to_name =
-  let list = Option.value ~default:[] (List.assoc_opt from islands) in
-  Option.map (fun row -> only (island_list from) row) (row_on list to_name)
+(* Without the Rainbow Pass: Vermilion's three islands. One and Two Island's
+   harbors list VERMILION above their two once Bill has said goodbye on
+   Cinnabar (VAR_MAP_SCENE_CINNABAR_ISLAND 4,
+   EventScript_ChooseDestFromTwoIslandVermilionAllowed and its like), the two
+   alone before. The list with VERMILION is in the window of Vermilion's own,
+   which holds the shorter one's, so it is read first. Three Island's lists are
+   in narrower windows (no THREE ISLAND to hold), which no reader reads. *)
+let list_choices from to_name =
+  let two = Option.value ~default:[] (List.assoc_opt from islands) in
+  let on list places = Option.map (only list) (row_on places to_name) in
+  if from = vermilion then
+    Option.to_list (on Script_menu.seagallop_vermilion two)
+  else if two = [] then []
+  else
+    List.filter_map Fun.id
+      [
+        on Script_menu.seagallop_vermilion (vermilion_city :: two);
+        on Script_menu.seagallop_islands two;
+      ]
 
 let no_island from to_name =
   bad (Printf.sprintf "%s%s's list has no %s" where from to_name)
 
-(* The Rainbow Pass's pages first, then the list without it. *)
+(* The Rainbow Pass's pages first, then the lists without it. *)
 let island_trip from to_name =
-  let choices =
-    rainbow_choices from to_name @ Option.to_list (list_choice from to_name)
-  in
+  let choices = rainbow_choices from to_name @ list_choices from to_name in
   match List.find_opt (fun (i : island) -> i.name = to_name) rainbow_places with
   | Some to_ when choices <> [] -> Ok { from; to_; choices }
   | _ -> no_island from to_name

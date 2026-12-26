@@ -237,8 +237,11 @@ Island's port turns it back on (`ThreeIsland_Port_OnTransition`).
 **02, the Seagallop.** The `ferry` action (`Seagallop`) talks to a harbor's sailor, reads his list
 (`Script_menu.seagallop_islands`), moves the cursor to the island and settles the crossing, which
 lands at (8, 5) of the island's harbor, facing south. Until Bill's trip home the list is the two
-other islands of One, Two and Three, then EXIT (`EventScript_ChooseDestFromOneIsland`); the lists
-with Vermilion are other windows, not read yet.
+other islands of One, Two and Three, then EXIT (`EventScript_ChooseDestFromOneIsland`).
+
+**The list after Bill's trip.** VERMILION tops it; One and Two Island's are read
+(`Script_menu.seagallop_vermilion`). Three Island's lists are in narrower windows, not read without
+the Rainbow Pass.
 
 **The Rainbow Pass's lists.** With it every sailor at Vermilion and the Sevii harbors shows the
 destination pages instead (`DrawSeagallopDestinationMenu`), each leaving out the harbor sailed
@@ -333,7 +336,7 @@ Celio's VAR is 2 (`OneIsland_PokemonCenter_1F_EventScript_LeaveOneIslandScene`):
 
 **After 06.** One `scene` settles that; 06 ends at (21, 7) facing south. Cinnabar's VAR is now 4,
 so every Sevii harbor's list starts with VERMILION (`EventScript_ChooseDestFromOneIslandVermilionAllowed`),
-a window of four rows that `Seagallop` does not read yet. The two islanders by Three Island's
+a window of four rows that `Seagallop` reads at One and Two Island. The two islanders by Three Island's
 street hide once Lostelle is home (`ThreeIsland_EventScript_HideAntiBikers`).
 
 **07, Celio's request.** Fly does not reach the Sevii Islands, so 07 flies to Vermilion and takes

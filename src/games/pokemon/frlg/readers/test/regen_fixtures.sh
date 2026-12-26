@@ -26,7 +26,7 @@
 # with their colors shifted by dev/reader_fixtures/shift_frame.py, which needs Pillow
 # ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow python3"). The
 # menus set writes menus.<backend>.shifted likewise, from the Seagallop list's
-# frames (seagallop-one-island/) and the summaries of rng-route10-*/, and the battle set battle.<backend>.shifted
+# frames (seagallop-*/) and the summaries of rng-route10-*/, and the battle set battle.<backend>.shifted
 # from Route 10's wild battles (dex-route10/), and the party_menu_text set
 # (test_party_menu_text.ml) party_menu_text.switch.shifted from its same-party
 # frames (same-*/). battle_look
@@ -88,7 +88,7 @@ probe() {
 shifted_frames() {
   case $1 in
   card) grep -v '/pret-trainer-card/' "$2" | cut -d'|' -f2 ;;
-  menus) grep '/seagallop-one-island/\|/seagallop-vermilion-\|/rng-route10-' "$2" | cut -d'|' -f2 ;;
+  menus) grep '/seagallop-one-island/\|/seagallop-vermilion-\|/seagallop-two-island-\|/rng-route10-' "$2" | cut -d'|' -f2 ;;
   battle) grep '/dex-route10/' "$2" | cut -d'|' -f2 ;;
   battle_look | ace | dex | naming | trigger | status | surf | daycare_man | upstairs_column | link_trade | wallpaper | occupancy | party_health) cut -d'|' -f2 "$2" ;;
   party_menu_text) grep '/same-' "$2" | cut -d'|' -f2 ;;

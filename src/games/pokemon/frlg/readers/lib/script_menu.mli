@@ -37,10 +37,10 @@ val seagallop_islands : t
     language moves the window and the arrow column. *)
 
 val seagallop_vermilion : t
-(** The Vermilion Harbor sailor's list with the Tri-Pass: ONE, TWO and THREE
-    ISLAND, then EXIT (MULTICHOICE_SEAGALLOP_123). With the Rainbow Pass it
-    shows {!seagallop_destinations} instead, after a ticket's list when one is
-    held. *)
+(** A sailor's list of three places and EXIT, without the Rainbow Pass:
+    Vermilion's ONE, TWO and THREE ISLAND (MULTICHOICE_SEAGALLOP_123), or One
+    and Two Island's with VERMILION above the other two (_V23, _V13). With the
+    Pass: {!seagallop_destinations}, after a ticket's list if one is held. *)
 
 val seagallop_navel_birth : t
 (** The Vermilion sailor's list with the Rainbow Pass and both tickets: SEVII

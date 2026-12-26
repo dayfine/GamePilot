@@ -104,15 +104,15 @@ let case name input expectation = { Table_test.name; input; expectation }
 let () =
   Table_test.run "seagallop"
     [
-      case "One Island to Two: the top row"
+      case "One Island to Two: under VERMILION, or the top row"
         (trip ~from:(Some "OneIsland_Harbor") "TwoIsland")
-        "row 1 or 0; lands TwoIsland_Harbor (8, 5)";
+        "row 1 or 1 or 0; lands TwoIsland_Harbor (8, 5)";
       case "One Island to Three: the second row"
         (trip ~from:(Some "OneIsland_Harbor") "ThreeIsland")
-        "row 2 or 1; lands ThreeIsland_Harbor (8, 5)";
-      case "Two Island to One: the top row"
+        "row 2 or 2 or 1; lands ThreeIsland_Harbor (8, 5)";
+      case "Two Island to One: under VERMILION, or the top row"
         (trip ~from:(Some "TwoIsland_Harbor") "OneIsland")
-        "row 1 or 0; lands OneIsland_Harbor (8, 5)";
+        "row 1 or 1 or 0; lands OneIsland_Harbor (8, 5)";
       case
         "Vermilion to One Island: page 0's top, through a ticket's list, or \
          the Tri-Pass's"
@@ -136,9 +136,9 @@ let () =
       case "Vermilion to Birth Island: the third row with both tickets"
         (trip ~from:(Some "VermilionCity") "BirthIsland")
         "row 2 or 1; lands BirthIsland_Harbor (8, 5)";
-      case "One Island to Vermilion: the top of the Rainbow Pass's page"
+      case "One Island to Vermilion: the top of the Pass's page or of the list"
         (trip ~from:(Some "OneIsland_Harbor") "VermilionCity")
-        "row 0; lands VermilionCity (23, 32)";
+        "row 0 or 0; lands VermilionCity (23, 32)";
       case "Two Island to Four: the page's fourth row only"
         (trip ~from:(Some "TwoIsland_Harbor") "FourIsland")
         "row 3; lands FourIsland_Harbor (8, 5)";
@@ -172,12 +172,12 @@ let () =
          0>4>2 or 0>4>2";
       case "from One Island: page 0 less ONE, then the list without the pass"
         (harbor_rows "OneIsland_Harbor")
-        "VermilionCity 0, TwoIsland 1 or 0, ThreeIsland 2 or 1, FourIsland 3, \
-         FiveIsland 4>0, SixIsland 4>1, SevenIsland 4>2";
+        "VermilionCity 0 or 0, TwoIsland 1 or 1 or 0, ThreeIsland 2 or 2 or 1, \
+         FourIsland 3, FiveIsland 4>0, SixIsland 4>1, SevenIsland 4>2";
       case "from Two Island"
         (harbor_rows "TwoIsland_Harbor")
-        "VermilionCity 0, OneIsland 1 or 0, ThreeIsland 2 or 1, FourIsland 3, \
-         FiveIsland 4>0, SixIsland 4>1, SevenIsland 4>2";
+        "VermilionCity 0 or 0, OneIsland 1 or 1 or 0, ThreeIsland 2 or 2 or 1, \
+         FourIsland 3, FiveIsland 4>0, SixIsland 4>1, SevenIsland 4>2";
       case "from Three Island"
         (harbor_rows "ThreeIsland_Harbor")
         "VermilionCity 0, OneIsland 1, TwoIsland 2, FourIsland 3, FiveIsland \
