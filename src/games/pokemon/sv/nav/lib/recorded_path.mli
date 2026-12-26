@@ -24,6 +24,9 @@ val of_moves :
 val of_points : point list -> t
 (** The path through these points (heading 0 past a single one). *)
 
+val shifted : t -> point -> t
+(** The same path with every point moved by this much. *)
+
 val ends : t -> bool
 (** Whether the path has an end point (a recording) or runs on forever. *)
 

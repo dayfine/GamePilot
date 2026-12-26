@@ -114,6 +114,14 @@ let of_points points =
   let points = match dedupe points with [] -> [ (0., 0.) ] | l -> l in
   make (Array.of_list points) ~ends:true ~last_heading:0.
 
+let shifted t (dx, dy) =
+  let by (x, y) = (x +. dx, y +. dy) in
+  {
+    t with
+    points = Array.map by t.points;
+    parts = Array.map (fun s -> { s with a = by s.a; b = by s.b }) t.parts;
+  }
+
 let ends t = t.ends
 let end_point t = t.points.(Array.length t.points - 1)
 

@@ -6,14 +6,21 @@
 type t
 (** A walk's place, the camera's heading and its line. *)
 
-val on_path : Recorded_path.t -> t
-(** At the start of the path, not yet turned. *)
+val on_path : ?at:Recorded_path.point -> ?turned:float -> Recorded_path.t -> t
+(** At the start of the path, or [at] this place on its plane; the camera as the
+    path has it there, or [turned] by so many degrees. *)
 
 val at : t -> Recorded_path.point
 (** The walk's place on the path's plane. *)
 
 val heading : t -> float
 (** Where the unturned stick runs: the camera's heading and the stick's. *)
+
+val camera : t -> float
+(** The camera's heading, from its at the path's start. *)
+
+val path : t -> Recorded_path.t
+(** The path it is against. *)
 
 val place : t -> Recorded_path.place
 (** The walk against its path. *)
@@ -47,3 +54,7 @@ val along_line : t -> float
 
 val end_gap : t -> float
 (** Seconds of running to the path's end point; to the line when it has none. *)
+
+val line_from_here : t -> left:float -> t
+(** The walk on its line again where it stands: the path moved so that its point
+    [left] seconds before the end is here. *)
