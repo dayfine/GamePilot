@@ -65,6 +65,9 @@ val before_hold :
 (** What a count after a hold says. *)
 type verdict =
   | Walked_all  (** The leg's tiles, or no clear count. *)
+  | At_wall
+      (** At the wall, the last hold all bumps: the walk goes on once the bump
+          is over, or its turn would step a tile. *)
   | Hold_rest of int
       (** Short where someone may block a step, on a leg with wild battles (one
           {!measured} could not count), or short of a wall: the tiles walked,
@@ -118,9 +121,10 @@ val count_hold :
   hold:(Grid_walker.Leg_spec.t -> unit) ->
   held ->
   (held option, Pokemon_engine.Failure.cause) result
-(** The {!verdict} on a new shot. [Ok None]: all walked. On [Hold_rest] the rest
-    is held again ([hold]) after {!retry_gap_ms} and returned, to be counted in
-    turn; past {!max_retries}, ["walk_blocked"]. *)
+(** The {!verdict} on a new shot. [Ok None]: all walked, or [At_wall] once the
+    bump is over. On [Hold_rest] the rest is held again ([hold]) after
+    {!retry_gap_ms} and returned, to be counted in turn; past {!max_retries},
+    ["walk_blocked"]. *)
 
 val walk_rest :
   log:(string -> unit) ->

@@ -188,6 +188,7 @@ let before_hold ?tiles leg =
 
 type verdict =
   | Walked_all
+  | At_wall
   | Hold_rest of int
   | Stopped_short of Pokemon_engine.Failure.cause
 
@@ -212,7 +213,7 @@ let verdict ~may_be_blocked ~wild ~holds (spec : Grid_walker.Leg_spec.t) ~short
   let sure_after = if may_be_blocked then max_retries else 1 in
   match short with
   | None -> Walked_all
-  | Some 0 when spec.to_wall && holds > sure_after -> Walked_all
+  | Some 0 when spec.to_wall && holds > sure_after -> At_wall
   | Some walked when may_be_blocked || wild || spec.to_wall -> Hold_rest walked
   | Some walked -> Stopped_short (short_cause spec walked)
 
@@ -247,11 +248,19 @@ type held = {
 let held_from count spec =
   { spec = rest_of spec ~walked:!count.walked; before = !count.from; holds = 1 }
 
+(* A bump's walk in place: 32 frames (pokefirered PlayerNotOnBikeCollide).
+   Until it ends the player counts as moving, and the next leg's turn tap
+   steps a tile instead of turning (CheckMovementInputNotOnBike). *)
+let bump_ms = 550
+
 let count_hold ~log ~may_be_blocked ~wild ~hold { spec; before; holds } =
   let after = Option.bind before (fun _ -> shot ()) in
   let short = short_by spec before after in
   match verdict ~may_be_blocked ~wild ~holds spec ~short with
   | Walked_all -> Ok None
+  | At_wall ->
+      pause bump_ms;
+      Ok None
   | Stopped_short cause -> Error cause
   | Hold_rest walked when holds > max_retries ->
       Error (blocked_cause spec walked)
