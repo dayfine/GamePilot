@@ -25,6 +25,10 @@ val due : t -> t_ms:float -> Goal_walk.pose
 (** Where a picture of this time should show the player, if it is as late as the
     last believed one; not late at all after one believed as [Held]. *)
 
+val at : t -> t_ms:float -> Goal_walk.pose
+(** Where the sticks sent have the player at this time, however late a picture
+    shows it. *)
+
 type picture = {
   taken_ms : float;
   read_ms : float;  (** when its place was known *)

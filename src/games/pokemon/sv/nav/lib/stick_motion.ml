@@ -53,14 +53,27 @@ let step ~before moves (pose : Goal_walk.pose) ms : Goal_walk.pose =
     let far = step_ms /. ms_per_s in
     { x = pose.x +. (far *. sin way); y = pose.y +. (far *. cos way); heading }
 
-let after ~before pose (moves : Args.stick_move list) =
+let poses ~before pose (moves : Args.stick_move list) =
   let total = List.fold_left (fun ms m -> ms + m.Args.hold_ms) 0 moves in
   let steps = Float.to_int (Float.round (float_of_int total /. step_ms)) in
   let middle k = (float_of_int k +. 0.5) *. step_ms in
-  let ended =
-    Seq.fold_left
-      (fun pose k -> step ~before moves pose (middle k))
-      pose
-      (Seq.take steps (Seq.ints 0))
-  in
-  { ended with heading = Sv_rules.Goal_route.wrap ended.heading }
+  Seq.scan
+    (fun pose k -> step ~before moves pose (middle k))
+    pose
+    (Seq.take steps (Seq.ints 0))
+
+let wrapped (pose : Goal_walk.pose) =
+  { pose with heading = Sv_rules.Goal_route.wrap pose.heading }
+
+let after ~before pose moves =
+  wrapped (Seq.fold_left (fun _ pose -> pose) pose (poses ~before pose moves))
+
+let along ~before ~every_ms ~for_ms pose moves =
+  let steps ms = Float.to_int (Float.round (float_of_int ms /. step_ms)) in
+  let each = max 1 (steps every_ms) in
+  poses ~before pose moves
+  |> Seq.take (steps for_ms + 1)
+  |> Seq.zip (Seq.ints 0)
+  |> Seq.filter_map (fun (k, pose) ->
+         if k mod each = 0 then Some (wrapped pose) else None)
+  |> List.of_seq

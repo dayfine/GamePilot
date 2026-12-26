@@ -23,6 +23,8 @@
 (test
  (name test_walk_aim)
  (modules test_walk_aim)
+ (preprocess
+  (pps ppx_test_matcher))
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
 
 (test
@@ -77,3 +79,15 @@
  (preprocess
   (pps ppx_deriving.show))
  (libraries ounit2 matchers yojson gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_flee_landing)
+ (modules test_flee_landing)
+ (preprocess
+  (pps ppx_test_matcher))
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_route_progress)
+ (modules test_route_progress)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
