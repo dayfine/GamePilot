@@ -1,9 +1,9 @@
 (** Reader: the arrow of the Move Maniac's list of moves on Two Island
     (pokefirered learn_move.c, [sMoveRelearnerListMenuTemplate]). The list stays
     up, with its arrow, behind the screen's questions and pages. GamePilot's
-    own: the fork has no reader for it. Placed from pret's window and checked on
-    console captures. The arrow's boxes alone also read row 0 on the furniture
-    of his room, so the move's mint panel must show beside them. *)
+    own: the fork has no reader for it. Placed from pret's window. The arrow's
+    boxes alone also read row 0 on the furniture of his room, so the move's mint
+    panel must show beside them. *)
 
 val rows : int
 (** Rows the list shows at once: 7. *)

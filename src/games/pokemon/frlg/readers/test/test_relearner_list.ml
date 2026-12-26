@@ -2,7 +2,8 @@
    Island, from his offer to the mushrooms handed over: list-row<n> with the
    arrow on row n, also behind the screen's questions and pages; room-* and
    party, where no list shows; and forget-row2, the known moves to give one up
-   from, which the action reads next. The fixtures are probe_images output
+   from, which the action reads next. other-* are other screens with boxes,
+   lists and texts, read as no list. The fixtures are probe_images output
    (regen_fixtures.sh relearner); the shifted ones hold every frame in
    shift_frame.py's nine colour shifts. The test prints the panel's shares. *)
 
