@@ -223,6 +223,18 @@
   image_probe_fixtures))
 
 (test
+ (name test_relearner_list)
+ (modules test_relearner_list)
+ (deps
+  (glob_files fixtures/relearner.*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.frlg_readers
+  image_probe_fixtures))
+
+(test
  (name test_box_wallpaper)
  (modules test_box_wallpaper)
  (deps

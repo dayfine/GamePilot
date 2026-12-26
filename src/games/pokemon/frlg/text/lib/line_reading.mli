@@ -18,7 +18,7 @@ val ink : Wire.color_range
 
 val max_score : float
 (** The highest [score] (fraction of differing mask pixels) a match may have:
-    right reads score 0.0153 at most, a line showing none of the candidates
+    right reads score 0.0188 at most, a line showing none of the candidates
     0.034 at least. A word missing from the candidates can read as a near one:
     candidates must cover the line. *)
 

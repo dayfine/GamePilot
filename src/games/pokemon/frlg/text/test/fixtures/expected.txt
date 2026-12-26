@@ -2600,3 +2600,73 @@ switch_lab/egg-hatch/001879.jpg|dialog.0|SQUIRTLE hatched from the EGG!
 switch_lab/egg-hatch/001879.jpg|dialog.1|-
 switch_lab/egg-hatch/001876.jpg|dialog.0|-
 switch_lab/egg-hatch/001876.jpg|dialog.1|-
+switch_lab/move-maniac/list-row4.jpg|relearner.0|TACKLE
+switch_lab/move-maniac/list-row4.jpg|relearner.1|GROWL
+switch_lab/move-maniac/list-row4.jpg|relearner.2|VINE WHIP
+switch_lab/move-maniac/list-row4.jpg|relearner.3|POISONPOWDER
+switch_lab/move-maniac/list-row4.jpg|relearner.4|SLEEP POWDER
+switch_lab/move-maniac/list-row4.jpg|relearner.5|SWEET SCENT
+switch_lab/move-maniac/list-row4.jpg|relearner.6|GROWTH
+switch_lab/move-maniac/bright90/list-row4.jpg|relearner.0|TACKLE
+switch_lab/move-maniac/bright90/list-row4.jpg|relearner.1|GROWL
+switch_lab/move-maniac/bright90/list-row4.jpg|relearner.2|VINE WHIP
+switch_lab/move-maniac/bright90/list-row4.jpg|relearner.3|POISONPOWDER
+switch_lab/move-maniac/bright90/list-row4.jpg|relearner.4|SLEEP POWDER
+switch_lab/move-maniac/bright90/list-row4.jpg|relearner.5|SWEET SCENT
+switch_lab/move-maniac/bright90/list-row4.jpg|relearner.6|GROWTH
+switch_lab/move-maniac/bright110/list-row4.jpg|relearner.0|TACKLE
+switch_lab/move-maniac/bright110/list-row4.jpg|relearner.1|GROWL
+switch_lab/move-maniac/bright110/list-row4.jpg|relearner.2|VINE WHIP
+switch_lab/move-maniac/bright110/list-row4.jpg|relearner.3|POISONPOWDER
+switch_lab/move-maniac/bright110/list-row4.jpg|relearner.4|SLEEP POWDER
+switch_lab/move-maniac/bright110/list-row4.jpg|relearner.5|SWEET SCENT
+switch_lab/move-maniac/bright110/list-row4.jpg|relearner.6|GROWTH
+switch_lab/move-maniac/rplus12/list-row4.jpg|relearner.0|TACKLE
+switch_lab/move-maniac/rplus12/list-row4.jpg|relearner.1|GROWL
+switch_lab/move-maniac/rplus12/list-row4.jpg|relearner.2|VINE WHIP
+switch_lab/move-maniac/rplus12/list-row4.jpg|relearner.3|POISONPOWDER
+switch_lab/move-maniac/rplus12/list-row4.jpg|relearner.4|SLEEP POWDER
+switch_lab/move-maniac/rplus12/list-row4.jpg|relearner.5|SWEET SCENT
+switch_lab/move-maniac/rplus12/list-row4.jpg|relearner.6|GROWTH
+switch_lab/move-maniac/rminus12/list-row4.jpg|relearner.0|TACKLE
+switch_lab/move-maniac/rminus12/list-row4.jpg|relearner.1|GROWL
+switch_lab/move-maniac/rminus12/list-row4.jpg|relearner.2|VINE WHIP
+switch_lab/move-maniac/rminus12/list-row4.jpg|relearner.3|POISONPOWDER
+switch_lab/move-maniac/rminus12/list-row4.jpg|relearner.4|SLEEP POWDER
+switch_lab/move-maniac/rminus12/list-row4.jpg|relearner.5|SWEET SCENT
+switch_lab/move-maniac/rminus12/list-row4.jpg|relearner.6|GROWTH
+switch_lab/move-maniac/gplus12/list-row4.jpg|relearner.0|TACKLE
+switch_lab/move-maniac/gplus12/list-row4.jpg|relearner.1|GROWL
+switch_lab/move-maniac/gplus12/list-row4.jpg|relearner.2|VINE WHIP
+switch_lab/move-maniac/gplus12/list-row4.jpg|relearner.3|POISONPOWDER
+switch_lab/move-maniac/gplus12/list-row4.jpg|relearner.4|SLEEP POWDER
+switch_lab/move-maniac/gplus12/list-row4.jpg|relearner.5|SWEET SCENT
+switch_lab/move-maniac/gplus12/list-row4.jpg|relearner.6|GROWTH
+switch_lab/move-maniac/gminus12/list-row4.jpg|relearner.0|TACKLE
+switch_lab/move-maniac/gminus12/list-row4.jpg|relearner.1|GROWL
+switch_lab/move-maniac/gminus12/list-row4.jpg|relearner.2|VINE WHIP
+switch_lab/move-maniac/gminus12/list-row4.jpg|relearner.3|POISONPOWDER
+switch_lab/move-maniac/gminus12/list-row4.jpg|relearner.4|SLEEP POWDER
+switch_lab/move-maniac/gminus12/list-row4.jpg|relearner.5|SWEET SCENT
+switch_lab/move-maniac/gminus12/list-row4.jpg|relearner.6|GROWTH
+switch_lab/move-maniac/bplus12/list-row4.jpg|relearner.0|TACKLE
+switch_lab/move-maniac/bplus12/list-row4.jpg|relearner.1|GROWL
+switch_lab/move-maniac/bplus12/list-row4.jpg|relearner.2|VINE WHIP
+switch_lab/move-maniac/bplus12/list-row4.jpg|relearner.3|POISONPOWDER
+switch_lab/move-maniac/bplus12/list-row4.jpg|relearner.4|SLEEP POWDER
+switch_lab/move-maniac/bplus12/list-row4.jpg|relearner.5|SWEET SCENT
+switch_lab/move-maniac/bplus12/list-row4.jpg|relearner.6|GROWTH
+switch_lab/move-maniac/bminus12/list-row4.jpg|relearner.0|TACKLE
+switch_lab/move-maniac/bminus12/list-row4.jpg|relearner.1|GROWL
+switch_lab/move-maniac/bminus12/list-row4.jpg|relearner.2|VINE WHIP
+switch_lab/move-maniac/bminus12/list-row4.jpg|relearner.3|POISONPOWDER
+switch_lab/move-maniac/bminus12/list-row4.jpg|relearner.4|SLEEP POWDER
+switch_lab/move-maniac/bminus12/list-row4.jpg|relearner.5|SWEET SCENT
+switch_lab/move-maniac/bminus12/list-row4.jpg|relearner.6|GROWTH
+switch_lab/move-maniac/grey10/list-row4.jpg|relearner.0|TACKLE
+switch_lab/move-maniac/grey10/list-row4.jpg|relearner.1|GROWL
+switch_lab/move-maniac/grey10/list-row4.jpg|relearner.2|VINE WHIP
+switch_lab/move-maniac/grey10/list-row4.jpg|relearner.3|POISONPOWDER
+switch_lab/move-maniac/grey10/list-row4.jpg|relearner.4|SLEEP POWDER
+switch_lab/move-maniac/grey10/list-row4.jpg|relearner.5|SWEET SCENT
+switch_lab/move-maniac/grey10/list-row4.jpg|relearner.6|GROWTH

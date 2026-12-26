@@ -124,6 +124,7 @@ let screens =
       rows 5 Tm_case_lines.hm_row,
       List.filteri (fun k _ -> k >= 50) tm_moves,
       dark );
+    ("relearner_list", glyphs, rows 7 Relearner_lines.row, moves, dark);
     ("summary_moves", glyphs, rows 4 Text_lines.summary_move, moves, dark);
     ( "battle_opening",
       glyphs,
