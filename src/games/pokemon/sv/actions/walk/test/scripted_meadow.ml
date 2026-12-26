@@ -415,6 +415,7 @@ let game_steps m : WT.game_steps =
       (fun cs ->
         Sv_walk.Live_dodge_race.race ~picture ~screen_of:(fun _ -> screen m) cs);
     on_land = (fun ~map:_ _ -> None);
+    with_way = (fun ~route:_ _ -> unread "way" ());
     race_corridor = (fun _ ~stop:_ -> unread "race_corridor" ());
     now = Effects.now;
     log;

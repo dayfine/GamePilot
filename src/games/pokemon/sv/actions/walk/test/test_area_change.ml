@@ -142,6 +142,7 @@ let fake_console ?fade_at_ms ?flicker_at_ms ~load_ms () =
         (fun _ ~started:_ ~stop:_ ~keep:_ ->
           assert_failure "unexpected race_dodging");
       on_land = (fun ~map:_ _ -> None);
+      with_way = (fun ~route:_ _ -> assert_failure "unexpected with_way");
       race_corridor =
         (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
       now = (fun () -> !clock);

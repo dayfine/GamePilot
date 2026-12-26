@@ -26,7 +26,8 @@ let decode_walk args =
 let route_of (walk : Walk.t) =
   match walk.path with
   | Route r -> r
-  | Legs _ | Sticks _ | Timed_sticks _ -> failwith "not a route walk"
+  | Legs _ | Sticks _ | Timed_sticks _ | Way_from _ ->
+      failwith "not a route walk"
 
 let walk_of_json text =
   match Yojson.Safe.from_string text with

@@ -68,6 +68,12 @@ type game_steps = {
     stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
     keep:(unit -> bool) option ->
     bool;
+  with_way :
+    route:string ->
+    (Way_source.t ->
+    Sv_rules.Walk_args.stick_move list ->
+    (unit, Engine_run.Failure.cause) result) ->
+    (unit, Engine_run.Failure.cause) result;
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->

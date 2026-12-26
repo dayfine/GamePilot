@@ -137,7 +137,7 @@ let route_path ~where args =
 let has_steady = function
   | Route { waypoints; _ } ->
       List.exists (fun (w : waypoint) -> w.steady) waypoints
-  | Legs _ | Sticks _ | Timed_sticks _ -> false
+  | Legs _ | Sticks _ | Timed_sticks _ | Way_from _ -> false
 
 let check_steady ~where ~by path =
   match by with
@@ -152,11 +152,11 @@ let check_aim ~where ~by = function
   | Route { waypoints; _ }
     when by <> Ride && List.exists (fun (w : waypoint) -> w.aim) waypoints ->
       F.error "%s\"aim\" waypoints belong with by \"ride\"." where
-  | Route _ | Legs _ | Sticks _ | Timed_sticks _ -> Ok ()
+  | Route _ | Legs _ | Sticks _ | Timed_sticks _ | Way_from _ -> Ok ()
 
 let is_route = function
   | Route _ -> true
-  | Legs _ | Sticks _ | Timed_sticks _ -> false
+  | Legs _ | Sticks _ | Timed_sticks _ | Way_from _ -> false
 
 (* A dash already dashes every move; on foot there is no ride to dash. *)
 let check_dash_from ~where args ~by path =
