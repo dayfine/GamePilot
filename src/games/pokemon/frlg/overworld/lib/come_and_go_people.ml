@@ -1,8 +1,9 @@
 let flags =
   [
     (* Vermilion's aide of Oak's at (25, 7): Lt. Surge's defeat shows him
-       (VermilionCity_Gym/scripts.inc clears the flag), and the talk with him
-       sends him away for good (VermilionCity/scripts.inc sets it). *)
+       (VermilionCity_Gym/scripts.inc clears the flag), and once the player has
+       talked to him he is gone from the next visit to the city on
+       (VermilionCity/scripts.inc hides him on entry). *)
     "FLAG_HIDE_VERMILION_CITY_OAKS_AIDE";
   ]
 

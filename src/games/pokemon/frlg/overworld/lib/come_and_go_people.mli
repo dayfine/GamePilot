@@ -1,6 +1,7 @@
-(** People one scene shows and a talk takes away, on ground a walk crosses at
-    any time: they may stand there or not. A walk goes round them and never
-    holds to them as to a wall. GamePilot's own, as {!Scene_removed_people}. *)
+(** People one scene shows and who leave some time after a talk, on ground a
+    walk crosses at any time: they may stand there or not. A walk goes round
+    them and never holds to them as to a wall. GamePilot's own, as
+    {!Scene_removed_people}. *)
 
 val flags : string list
 (** Their hide flags. *)

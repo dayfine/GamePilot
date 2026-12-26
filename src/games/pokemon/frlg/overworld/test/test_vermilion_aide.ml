@@ -1,6 +1,6 @@
 (* From Vermilion's Center to the ferry sailor, past Oak's aide at (25, 7), who
-   is gone once talked to: the walk is planned with him there, and ends above
-   the sailor whether he stands or not. *)
+   is gone on the visits after the talk with him: the walk is planned with him
+   there, and ends above the sailor whether he stands or not. *)
 
 open OUnit2
 open Matchers

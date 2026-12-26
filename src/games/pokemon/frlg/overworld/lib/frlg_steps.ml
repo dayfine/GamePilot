@@ -198,8 +198,9 @@ let slid w d p =
   Ice_floor.slide_end ~on_ice:(on_ice w) p ~ahead:(fun p ->
       landing w ~surfing:false d { p with tile = Tile_pos.next p.tile d })
 
-(* The step onto [target], and any warp landed on (ladder, cave mouth); none
-   onto an avoided hole. A step onto ice slides on, a leg of its own. *)
+(* The step onto [target], taking a warp the player lands on (a ladder or cave
+   mouth warps after the step); none onto a hole while the world avoids them.
+   A step onto ice slides on, a leg of its own. *)
 let step_onto w place d target =
   Option.bind
     (landing w ~surfing:(on_water w place) d target)
@@ -239,8 +240,7 @@ let sign_read map ahead d =
 
 let stands_still (o : Map_features.map_object) =
   Option.is_none o.wander && Option.is_none o.trainer
-  && (not (Come_and_go_people.listed o))
-  && not (Moved_boulders.is_boulder o)
+  && not (Come_and_go_people.listed o || Moved_boulders.is_boulder o)
 
 let edge_leads_on (map : Map_data.t) d =
   List.exists (fun (c : Map_features.connection) -> c.side = d) map.connections
