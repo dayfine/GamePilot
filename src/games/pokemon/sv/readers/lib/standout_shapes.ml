@@ -115,6 +115,7 @@ type shape = {
   best_ring : float;  (** the most ground round any piece *)
   ringed : float;  (** the ground round every piece, over the box's outline *)
   warm_beside : float;  (** warm pixels near the box and not in it *)
+  most_warm_beside : float;  (** those of the largest piece there *)
   paint_beside : float;  (** those of the walls' paint among them *)
   beam : bool;  (** a column of light, as stands over an item *)
 }
@@ -147,11 +148,11 @@ let inside box b =
 (* A wall's next pieces past its ivy lie this near. *)
 let beside_px = 200.
 
-let beside box blobs =
-  let is_beside b =
-    closer_than beside_px box (box_of b) && not (inside box b)
-  in
-  sum pixels (List.filter is_beside blobs)
+let beside box =
+  List.filter (fun b ->
+      closer_than beside_px box (box_of b) && not (inside box b))
+
+let largest = List.fold_left (fun most b -> Float.max most (pixels b)) 0.
 
 let colours_of held blobs =
   let all = sum pixels blobs in
@@ -185,6 +186,7 @@ let is_beam (b : Wire.Blob_find.blob) =
 let shape_of held first rest =
   let blobs = first :: rest in
   let box = box_around first rest in
+  let warms_beside = beside box held.warms in
   let outline (b : Wire.Blob_find.blob) = b.w +. b.h in
   {
     box;
@@ -200,8 +202,9 @@ let shape_of held first rest =
     best_ring = List.fold_left (fun g b -> Float.max g (ring b)) 0. blobs;
     ringed =
       sum (fun b -> outline b *. ring b) blobs /. (width box +. height box);
-    warm_beside = beside box held.warms;
-    paint_beside = beside box held.paints;
+    warm_beside = sum pixels warms_beside;
+    most_warm_beside = largest warms_beside;
+    paint_beside = sum pixels (beside box held.paints);
     beam = List.exists is_beam blobs;
   }
 
