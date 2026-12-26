@@ -151,6 +151,7 @@ add_library(gamepilot_core STATIC
   src/switch_controller.cpp
   src/switch_geometry.cpp
   src/template_store.cpp
+  src/upright_quads.cpp
   src/video_capture.cpp
   src/view_backend.cpp
   src/view_source.cpp
@@ -232,7 +233,7 @@ foreach(test blob_find_test board_session_test camera_place_test
              lockstep_speed_test probes_test
              run_history_test run_scope_test stop_grace_test
              switch_backend_test
-             switch_geometry_test video_capture_test view_source_test watch_test
+             switch_geometry_test upright_quads_test video_capture_test view_source_test watch_test
              watch_registry_test)
   add_executable(${test} tests/${test}.cpp)
   target_link_libraries(${test} PRIVATE gamepilot_core)
