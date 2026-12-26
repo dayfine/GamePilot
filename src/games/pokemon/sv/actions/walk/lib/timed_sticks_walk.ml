@@ -82,11 +82,33 @@ let usual_tilt = 24.
 let planned : Planned_dodge.leg =
   { tilt = usual_tilt; room = Free_way.not_measured }
 
+(* On foot a walk that would flee a wild battle, or end at one, always dodges the
+   Pokémon in view. A ride runs over what it meets, and a walk that fights wants
+   its battle. *)
+let dodges ~by ~(wild : Walk.wild) =
+  match wild with
+  | Flee | Flee_and_go | Abort -> not (Walk.mounted by)
+  | Fight _ -> false
+
+let dodging steps ~name ~by ~until ~wild ~no_dialog moves =
+  let timed = timed_sticks_steps steps ~name ~by ~until ~wild in
+  Dodge_sticks.play ~planned (dodge_steps steps ~no_dialog timed) moves
+
 let play steps ~name ~by ~until ~wild ~no_dialog ~dodge_pokemon moves =
-  let timed () = timed_sticks_steps steps ~name ~by ~until ~wild in
   match (wild : Walk.wild) with
   | Fight None -> blind steps moves
-  | Flee_and_go when dodge_pokemon ->
-      Dodge_sticks.play ~planned (dodge_steps steps ~no_dialog (timed ())) moves
+  | (Flee | Flee_and_go | Abort) when dodge_pokemon || dodges ~by ~wild ->
+      dodging steps ~name ~by ~until ~wild ~no_dialog moves
   | Fight (Some _) | Flee | Flee_and_go | Abort ->
-      Timed_sticks.play ~no_dialog (timed ()) moves
+      Timed_sticks.play ~no_dialog
+        (timed_sticks_steps steps ~name ~by ~until ~wild)
+        moves
+
+let ahead (x, y) ~ms : Walk.stick_move =
+  { x; y; right_stick = (0., 0.); hold_ms = ms; jump = false; dash = false }
+
+let push_dodging steps ~name ~by ~until ~wild =
+  let push ~stick ~ms =
+    dodging steps ~name ~by ~until ~wild ~no_dialog:false [ ahead stick ~ms ]
+  in
+  if dodges ~by ~wild then Some push else None

@@ -76,7 +76,6 @@ type console = {
   played : unit -> ((float * float) * int) list;
   submitted : unit -> Wire.command list list;
   battle_races : unit -> int;
-  meadow_races : unit -> int;
   resumed_at : unit -> float option;
       (** The camera's heading when a stick move first played after the battle.
       *)
@@ -109,12 +108,12 @@ let seen pokemon : Sv_walk.Dodge_sticks.seen =
     walkable_ground = None;
   }
 
-let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
-    ~start_deg ~battle_after_ms () =
+let fake_console ?(intro_ms = intro_ms) ?(battle_frames = fight_frames)
+    ?(pokemon = fun _ -> []) ~start_deg ~battle_after_ms () =
   let clock = ref 0. and angle = ref (north_of_heading start_deg) in
   let phase = ref Walking and battle_at = ref None and fought = ref false in
   let played = ref [] and resumed_at = ref None and lines = ref [] in
-  let submitted = ref [] and battle_races = ref 0 and meadow_races = ref 0 in
+  let submitted = ref [] and battle_races = ref 0 in
   let frame () =
     match !phase with
     | Walking -> { blank with overworld = true }
@@ -182,8 +181,9 @@ let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
   let rec play ~stop = function
     | [] -> false
     | Wire.Wait { wait_ms } :: rest ->
-        clock := !clock +. float_of_int wait_ms;
-        play ~stop rest
+        play_press ~stop ~left_stick:None ~right_stick:None ~hold_ms:0
+          ~cooldown_ms:wait_ms
+        || play ~stop rest
     | Wire.Press { left_stick; right_stick; hold_ms; cooldown_ms; _ } :: rest ->
         if Option.is_some left_stick && Option.is_none !battle_at then
           battle_at := Some (!clock +. float_of_int battle_after_ms);
@@ -242,7 +242,6 @@ let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
               stop { screen; t_ms = !clock; battle_slot = (frame ()).slot }));
       race_dodging =
         (fun cs ~started ~stop ~keep:_ ->
-          incr meadow_races;
           started !clock;
           play cs ~stop:(fun screen ->
               stop
@@ -260,7 +259,6 @@ let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
     played = (fun () -> !played);
     submitted = (fun () -> !submitted);
     battle_races = (fun () -> !battle_races);
-    meadow_races = (fun () -> !meadow_races);
     resumed_at = (fun () -> !resumed_at);
     lines = (fun () -> List.rev !lines);
   }
@@ -368,31 +366,26 @@ let forward_past_a_pokemon ~dodge_pokemon =
 let turned_off_the_line console =
   List.exists (fun ((x, _), _) -> Float.abs x > 0.1) (console.played ())
 
-let test_dodge_pokemon_turns_the_sticks _ =
-  let console = forward_past_a_pokemon ~dodge_pokemon:true in
+let turns_the_sticks ~dodge_pokemon _ =
+  let console = forward_past_a_pokemon ~dodge_pokemon in
   assert_that
     (turned_off_the_line console)
     (equal_to ~printer:string_of_bool true);
   assert_that (console.battle_races ()) (equal_to ~printer:string_of_int 0)
 
-let test_flee_and_go_alone_keeps_the_line _ =
-  let console = forward_past_a_pokemon ~dodge_pokemon:false in
-  assert_that (console.played ())
-    (equal_to ~printer:played_printer [ ((0., 1.), 4000) ]);
-  assert_that (console.meadow_races ()) (equal_to ~printer:string_of_int 0)
-
 let test_dodge_goes_on_after_a_fled_battle _ =
   let console =
-    fake_console ~battle_frames:flee_frames ~start_deg:90. ~battle_after_ms:1500
-      ()
+    fake_console ~intro_ms:4900. ~battle_frames:flee_frames ~start_deg:90.
+      ~battle_after_ms:1500 ()
   in
   assert_that
     (walk_piece ~wild:Flee_and_go ~dodge_pokemon:true
        ~moves:[ move 0. 1. 4000 ]
        console)
     (is_ok_and_holds (equal_to ()));
+  (* Counted from the last picture of the overworld, 100 ms before the cut. *)
   assert_that (console.played ())
-    (equal_to ~printer:played_printer [ ((0., 1.), 1500); ((0., 1.), 2500) ])
+    (equal_to ~printer:played_printer [ ((0., 1.), 1500); ((0., 1.), 2600) ])
 
 let dodge_into_a_talk ~no_dialog =
   fake_console ~battle_frames:talk_frames ~start_deg:90. ~battle_after_ms:1500
@@ -448,9 +441,9 @@ let () =
            "the camera is turned back to the heading before the cut"
            >:: test_camera_turned_back_before_the_rest;
            "with dodge_pokemon a Pokémon ahead turns the sticks"
-           >:: test_dodge_pokemon_turns_the_sticks;
-           "with flee_and_go alone it does not"
-           >:: test_flee_and_go_alone_keeps_the_line;
+           >:: turns_the_sticks ~dodge_pokemon:true;
+           "with flee_and_go alone it does too"
+           >:: turns_the_sticks ~dodge_pokemon:false;
            "a dodging walk plays the moves left after a fled battle"
            >:: test_dodge_goes_on_after_a_fled_battle;
            "a talk that cuts a dodging walk ends it" >:: test_talk_ends_a_dodge;

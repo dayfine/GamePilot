@@ -205,7 +205,15 @@ let walk_on steps ~name ~travel ~ends_on_foot
     ({ by; recenter; until; wild; _ } as w : Walk.t) =
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () = play_path steps ~name w in
-  let* () = Walk_end.finish (end_steps steps ~name ~wild) until in
+  let* () =
+    Walk_end.finish
+      {
+        (end_steps steps ~name ~wild) with
+        push_dodging =
+          Timed_sticks_walk.push_dodging steps ~name ~by ~until ~wild;
+      }
+      until
+  in
   (* No ride indoors (a door puts the player on foot), nor Plus in a battle. *)
   let after : Walk.travel =
     match until with Some (Enter_door | Gym_icon_door _) -> On_foot | _ -> by

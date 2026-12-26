@@ -220,8 +220,8 @@ type t = {
   dodge_pokemon : bool;
       (** A plan's ["dodge_pokemon": true] on timed sticks with
           ["wild": "flee_and_go"]: the sticks turned around wild Pokémon and
-          from a rock that holds the player, then back to their line.
-          GamePilot's own. Default [false]. *)
+          from a rock that holds the player, then back to their line. On foot
+          every [wild] but [Fight] does so without it. GamePilot's own. *)
   follow : Camera_aim.landmark option;
       (** A plan's ["follow": {landmark}] on timed sticks with
           ["wild": "flee_and_go"]: the camera tapped toward the landmark's

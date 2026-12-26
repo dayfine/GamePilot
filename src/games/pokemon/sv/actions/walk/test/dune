@@ -451,3 +451,22 @@
  (name test_bend_played)
  (modules test_bend_played)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
+
+(tests
+ (names test_walks_dodge test_walks_from_walls)
+ (modules test_walks_dodge test_walks_from_walls scripted_meadow)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.effects
+  gamepilot.watch_report
+  gamepilot.session
+  gamepilot.wire
+  gamepilot.engine_run
+  gamepilot.strings
+  gamepilot.sv_rules
+  gamepilot.sv_nav
+  gamepilot.sv_readers
+  gamepilot.sv_actions
+  gamepilot.sv_walk))
