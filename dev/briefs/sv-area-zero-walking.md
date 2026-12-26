@@ -1,6 +1,6 @@
 ---
 class: sv-area-zero-walking
-targets: sv.autostory/20.0?-area-zero-*, sv.autostory/20.1?-area-zero-*
+targets: sv.autostory/20.0?-area-zero-*, sv.autostory/20.1?-area-zero-*, sv.autostory/99.98-area-zero-station-2-to-3
 resource: console-a
 status: checked
 ---
@@ -15,6 +15,7 @@ disabled). Checked by `sh dev/lib/brief-check.sh check`.
 
 - Accepted when: `gamepilot run sv.autostory --console console-a --mode verification` passes 3 trials in a row (`SCARCE_ACCEPT_PASSES=3`) on the target checkpoint.
 - Cost per run: 1.5 to 3.0 minutes of real-time Switch Console A time per trial (including ~35 s game reload).
+- Probe 99.98 (from Violet's save inside Station 2 to the scene before Station 3, steered by `way_from`, never saves) is accepted when the run passes and its last picture shows the scene's first dialog box, in 3 runs in a row. At most 6 tries. A fall ends the tries until its cause is known.
 - Scarce resource: `console-a` (shared Switch 1 with capture card 0 and PABotBase2 board `/dev/cu.usbmodem5C630032771`).
 
 ## 2. Cheaper tiers

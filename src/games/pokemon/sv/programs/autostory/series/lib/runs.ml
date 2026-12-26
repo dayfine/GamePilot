@@ -42,6 +42,15 @@ let holding_walk_probes (inputs : Sv_inputs.t) checkpoint
       play
   else play ()
 
+let walk_and_talk (inputs : Sv_inputs.t) ~memory ~place_log ~log
+    ~(backend : Wire.backend) =
+  let with_way =
+    Sv_walk.Live_place_route.with_way ~picture:backend.viewport ~place_log
+      ~routes:inputs.place_routes ~log
+  in
+  Live_walk_and_talk.run ~memory ?place_log ~with_way ~picture:backend.viewport
+    ~log inputs.overworld
+
 let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
     ~backend report =
   let memory = Live_walk_and_talk.memory () in
@@ -62,9 +71,7 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
           inputs.starter)
       ~rescue_legendary:
         (Sv_autostory.Live_rescue_legendary.run ~picture:backend.viewport ~log)
-      ~walk_and_talk:
-        (Live_walk_and_talk.run ~memory ?place_log ~picture:backend.viewport
-           ~log inputs.overworld)
+      ~walk_and_talk:(walk_and_talk inputs ~memory ~place_log ~log ~backend)
       ~save:
         (Live_walk_and_talk.end_save ~picture:backend.viewport ~log
            inputs.overworld)
