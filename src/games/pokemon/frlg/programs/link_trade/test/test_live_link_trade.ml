@@ -22,6 +22,7 @@ let fast_config =
     hold_ms = 10;
     walk_gap_ms = 10;
     sit_timeout_ms = 200;
+    door_timeout_ms = 200;
     menu_gap_ms = 10;
     text_gap_ms = 10;
     poll_ms = 64;
@@ -190,6 +191,26 @@ let test_never_on_the_chair _ =
     (sits (List.init 40 Fun.id))
     (equal_to (Error "seat_at_table: not on the chair"))
 
+let leaves drops =
+  let sim = Link_sim.make ~drops ~role:LT.Left ~evolve:false () in
+  sim.phase <- Link_sim.after_trades sim;
+  Link_sim.run sim (fun () ->
+      (Live.live_game_steps ~config:fast_config ~role:LT.Left ())
+        .leave_trade_center ())
+
+(* The walk to the door loses presses now and then: whichever one or two are
+   lost, the leading player still gets out. *)
+let test_leaves_with_dropped_presses _ =
+  assert_that
+    (List.map leaves
+       [ []; [ 0 ]; [ 1 ]; [ 2 ]; [ 3 ]; [ 4 ]; [ 0; 1 ]; [ 2; 3 ]; [ 3; 4 ] ])
+    (each (equal_to (Ok ())))
+
+let test_never_at_the_door _ =
+  assert_that
+    (leaves (List.init 40 Fun.id))
+    (equal_to (Error "leave_trade_center: not at the door"))
+
 let cancels ~partner_party slot =
   let sim = Link_sim.make ~partner_party ~role:LT.Right ~evolve:false () in
   sim.phase <- Link_sim.Table (Some (Frlg_readers.Trade_center.Slot slot));
@@ -348,6 +369,8 @@ let () =
            "grid_navigation" >:: test_grid_navigation;
            "two_trades_desk_to_upstairs" >:: test_two_trades_desk_to_upstairs;
            "leaves_from_no" >:: test_leaves_from_no;
+           "leaves_with_dropped_presses" >:: test_leaves_with_dropped_presses;
+           "never_at_the_door" >:: test_never_at_the_door;
            "cyclic_chain" >:: test_cyclic_chain;
            "open_chain" >:: test_open_chain;
            "refused_before_consoles" >:: test_refused_before_consoles;
