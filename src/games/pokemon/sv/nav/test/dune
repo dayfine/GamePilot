@@ -84,6 +84,31 @@
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
 
 (test
+ (name test_ground_room)
+ (modules test_ground_room)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_ways_round)
+ (modules test_ways_round)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_aimed_legs)
+ (modules test_aimed_legs)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_clear_legs)
+ (modules test_clear_legs)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
  (name test_route_progress)
  (modules test_route_progress)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_flee_way)
+ (modules test_flee_way)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
