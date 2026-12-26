@@ -163,7 +163,7 @@ Give each as `--options KEY=VALUE`:
 | `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
 | `coins` | 1 to 9999 | optional | coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two Dratini; 2800 for one; 9999 for Porygon, the last coins from slot spins) |
 | `census` | run \| reuse | default `run` | run: walk every box at Celadon's PC before the chain to count what the save holds (target=everything and missing-on-dex); reuse: the save's last census, if nothing passed since |
-| `game` | firered \| leafgreen | default `firered` | the save's game: the dex wants that game's version exclusives, not the other's |
+| `game` | firered \| leafgreen | default `firered` | the save's game: its wild encounters, Game Corner prizes and version exclusives; species only the other game has are skipped |
 | `evolve` | text | optional | evolve each catch before its deposit, <into>:<level or stone>,... (e.g. metapod:7,butterfree:10); set per copy from the census |
 | `stage` | text | optional | the living-dex stage a catch fills (e.g. alakazam): its deposit goes to that slot, a stage before a trade waiting there; set per copy from the census |
 | `max_rare_candies` | 0 to 50 | optional | Rare Candies a Switch calibration may use on a missed catch whose reading matches several RNG states, to tell them apart; the soft reset gives them back, except for a catch kept by keep_plain (default 0: none) |

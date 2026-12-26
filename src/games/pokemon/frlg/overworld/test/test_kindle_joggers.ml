@@ -94,20 +94,27 @@ let at_shore =
 let logged line lines =
   assert_that (String.concat "\n" lines) (contains_substring line)
 
-(* How the one leg from (x, y) up or down its column ends. *)
-let leg_end (x, y) to_y facing =
-  match
-    Route_target.plan w ~from:(place w kindle x y) ~facing:(Some facing)
-      (goal (x, to_y) (Some facing))
-  with
-  | Ok [ { kind = Walk { tiles; to_wall }; _ } ] ->
-      Printf.sprintf "%d tiles%s" tiles (if to_wall then " to a wall" else "")
-  | Ok legs -> Printf.sprintf "%d legs" (List.length legs)
-  | Error e -> e
+type leg_kind = Grid_planning.Leg.kind =
+  | Walk of { tiles : int; to_wall : bool }
+  | Special_step of
+      (Grid_planning.Leg.special_step
+      [@printer fun fmt _ -> Format.pp_print_string fmt "a special step"])
+  | Face
+[@@deriving show]
 
+let leg_kinds (x, y) to_y facing =
+  Route_target.plan w ~from:(place w kindle x y) ~facing:(Some facing)
+    (goal (x, to_y) (Some facing))
+  |> Result.map
+       (List.map (fun (l : _ Grid_planning.Leg.t) : leg_kind -> l.kind))
+
+(* The walk from (x, y) up its column is this one leg. *)
 let leg_case name start to_y facing expected =
   name >:: fun _ ->
-  assert_that (leg_end start to_y facing) (equal_to ~printer:Fun.id expected)
+  assert_that
+    (leg_kinds start to_y facing)
+    (is_ok_and_holds
+       (elements_are [ equal_to ~printer:show_leg_kind expected ]))
 
 module Sim = Overworld_sim
 
@@ -191,9 +198,10 @@ let () =
     ("kindle_joggers"
     >::: [
            leg_case "north up column 14" (14, 66) 59 Direction.North
-             "7 tiles to a wall";
+             (Walk { tiles = 7; to_wall = true });
            leg_case "north up column 13: an open end" (13, 66) 61
-             Direction.North "5 tiles";
+             Direction.North
+             (Walk { tiles = 5; to_wall = false });
            every_phase_case;
            case "a battle on the walk on from the gap: on to the shore"
              ~from:(13, 66) (fun r -> assert_that r.ended at_shore);

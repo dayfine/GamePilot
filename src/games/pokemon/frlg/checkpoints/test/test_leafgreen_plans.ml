@@ -24,21 +24,19 @@ let field_moves id =
        | Need.Knows_move { move; _ } -> Some move
        | _ -> None)
   |> List.sort_uniq String.compare
-  |> String.concat ", "
 
 let first_way id =
-  match (load id).checkpoint.events with
-  | { way = Some way; _ } :: _ -> way
-  | _ -> "none"
+  match (load id).checkpoint.events with first :: _ -> first.way | [] -> None
 
-let is text = equal_to ~printer:Fun.id text
+let moves_are moves = equal_to ~printer:(String.concat ", ") moves
 
 let trip (id, moves) =
   [
     ( id ^ " starts with a Fly" >:: fun _ ->
-      assert_that (first_way id) (is "fly") );
+      assert_that (first_way id) (is_some_and (equal_to ~printer:Fun.id "fly"))
+    );
     ( id ^ " needs its field moves" >:: fun _ ->
-      assert_that (field_moves id) (is moves) );
+      assert_that (field_moves id) (moves_are moves) );
   ]
 
 let () =
@@ -46,11 +44,11 @@ let () =
     ("leafgreen_plans"
     >::: List.concat_map trip
            [
-             ("26-0-pinsir-to-counter", "fly");
-             ("72-sandshrew", "fly");
-             ("73-vulpix", "fly");
-             ("74-bellsprout", "fly");
-             ("75-slowpoke", "fly, surf");
-             ("76-staryu", "fly");
-             ("77-magmar", "fly, strength, surf");
+             ("26-0-pinsir-to-counter", [ "fly" ]);
+             ("72-sandshrew", [ "fly" ]);
+             ("73-vulpix", [ "fly" ]);
+             ("74-bellsprout", [ "fly" ]);
+             ("75-slowpoke", [ "fly"; "surf" ]);
+             ("76-staryu", [ "fly" ]);
+             ("77-magmar", [ "fly"; "strength"; "surf" ]);
            ])
