@@ -23,6 +23,9 @@ type clear = {
 type near = { apart : float; turned : float  (** degrees *) }
 (** How far apart two places may be and still be one. *)
 
+val is_near : near -> Goal_walk.pose -> Goal_walk.pose -> bool
+(** Whether two places are that near, and look the same way. *)
+
 val clear : clear
 (** Taken over from [dev/sv/pose_gap.py]; there the rival is held against the
     points that agree. 25 points: chance fits stay below. A rival over 0.6: the

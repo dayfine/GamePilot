@@ -69,3 +69,11 @@
  (modules test_landmark_steering)
  (deps station_3_lawn.json)
  (libraries ounit2 matchers yojson gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_place_belief)
+ (modules test_place_belief)
+ (deps area_zero_beliefs.json)
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries ounit2 matchers yojson gamepilot.sv_rules gamepilot.sv_nav))
