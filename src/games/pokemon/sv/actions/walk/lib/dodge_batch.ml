@@ -36,6 +36,7 @@ let left_at (state : state) ~start ~hold_ms at_ms =
   hold_ms - max 0 (min hold_ms (int_of_float gone))
 
 let make setup (state : state) ~hold_ms recorded rest start =
+  let before = state in
   let state = Next.after_run_on setup state ~start in
   let w =
     {
@@ -55,6 +56,7 @@ let make setup (state : state) ~hold_ms recorded rest start =
     }
   in
   let state = started setup state ~start ~hold_ms recorded in
+  let state = Next.sent ~before state ~start rest in
   let pose_moves = if state.steered then recorded else rest in
   (start, w, state, Dodge_frame.on_frame setup w ~start ~state ~pose_moves rest)
 
@@ -69,12 +71,40 @@ let clock setup (state : state) ~hold_ms recorded rest =
         began := Some b;
         b
 
+type hand_over =
+  | Into_tail of int
+  | Onto_way of Way_source.way
+  | Lost of string
+
 (* A batch's race as it goes: what ends it, and the time it was last asked. *)
-type asked = { mutable into_tail : int option; mutable at_ms : float }
+type asked = {
+  mutable hand_over : hand_over option;
+  mutable turn_due : bool;
+  mutable at_ms : float;
+}
+
+let nothing_asked () = { hand_over = None; turn_due = false; at_ms = 0. }
+
+let way_due (setup : setup) (state : state) w ~t_ms =
+  let { sent; battles; _ } : state = state in
+  let stands_since = Wall_turn.stands_since w.wall in
+  let asked : Way_source.asked =
+    { t_ms; sent; battles; in_battle = false; stands_since }
+  in
+  match Option.map (fun n -> Next_way.ask n asked) setup.next_way with
+  | None | Some Run_on -> None
+  | Some (Take way) -> Some (Onto_way way)
+  | Some (Lost why) -> Some (Lost why)
 
 let tail_due setup (state : state) w ~left =
-  if Next.tail_due setup state w ~left then Next.tail_ms setup state w ~left
+  if Next.tail_due setup state w ~left then
+    Next.tail_ms setup state w ~left |> Option.map (fun ms -> Into_tail ms)
   else None
+
+let due_to_hand_over setup state w ~left ~t_ms =
+  match way_due setup state w ~t_ms with
+  | Some _ as due -> due
+  | None -> tail_due setup state w ~left
 
 (* A picture may come after the one that ended the batch. *)
 let turn_asked (setup : setup) ~(clock : clock) ~hold_ms asked ~t_ms seen =
@@ -82,14 +112,17 @@ let turn_asked (setup : setup) ~(clock : clock) ~hold_ms asked ~t_ms seen =
   let start, w, state, on_frame = clock t_ms in
   let turn_due = on_frame ~t_ms seen in
   let left = left_at state ~start ~hold_ms t_ms in
-  if Option.is_none asked.into_tail then
-    asked.into_tail <- tail_due setup state w ~left;
-  Option.is_some asked.into_tail || (turn_due && not setup.standing)
+  if Option.is_none asked.hand_over then (
+    asked.hand_over <- due_to_hand_over setup state w ~left ~t_ms;
+    asked.turn_due <- turn_due);
+  Option.is_some asked.hand_over || (turn_due && not setup.standing)
 
 (* Asked by the race itself, where no step of the game may be taken. *)
 let keeping (setup : setup) ~(clock : clock) asked =
   let keep () =
     let _, w, _, _ = clock asked.at_ms in
-    Next.keeps_sticks setup w
+    match asked.hand_over with
+    | Some (Lost _) -> false
+    | Some (Into_tail _ | Onto_way _) | None -> Next.keeps_sticks setup w
   in
   Option.map (fun _ -> keep) setup.planned

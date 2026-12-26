@@ -82,6 +82,7 @@ val play :
   game_steps ->
   ?gap:bool ->
   ?planned:Planned_dodge.leg ->
+  ?source:Way_source.t ->
   ?lanes:bool ->
   ?rim:float ->
   ?follow:Camera_aim.landmark ->
@@ -91,7 +92,7 @@ val play :
   ?camera_yaw:Sv_rules.camera_yaw ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
-(** The moves turned by the gap's turn, the camera at [camera_yaw]; after a
-    battle the time left, [follow] or [steer] re-aimed first. [Ok] also when a
-    talk or the walk's own battle starts; [leg_interrupted] after 3 battles; a
-    [keyframe] gate ends it; [steer]'s key frames keep its heading. *)
+(** The moves turned by the gap's turn; after a battle the time left, [follow]
+    or [steer] re-aimed first. [Ok] also when a talk or the walk's own battle
+    starts, or at a [keyframe] gate. A [planned] walk with a [source] asks its
+    way as it runs, until a talk. {!Dodge_failures} has the failures. *)

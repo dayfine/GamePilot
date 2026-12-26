@@ -453,8 +453,12 @@
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
 
 (tests
- (names test_walks_dodge test_walks_from_walls)
- (modules test_walks_dodge test_walks_from_walls scripted_meadow)
+ (names test_walks_dodge test_walks_from_walls test_walks_ask_their_way)
+ (modules
+  test_walks_dodge
+  test_walks_from_walls
+  test_walks_ask_their_way
+  scripted_meadow)
  (libraries
   ounit2
   matchers
@@ -465,6 +469,7 @@
   gamepilot.wire
   gamepilot.engine_run
   gamepilot.strings
+  gamepilot.switch
   gamepilot.sv_rules
   gamepilot.sv_nav
   gamepilot.sv_readers

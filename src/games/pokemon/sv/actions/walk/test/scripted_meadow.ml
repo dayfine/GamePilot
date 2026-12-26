@@ -430,3 +430,9 @@ let walk ?until m ~wild moves =
       |> Result.map ignore
       |> Result.map_error (fun (c : Engine_run.Failure.cause) ->
              c.code ^ ": " ^ c.detail))
+
+let asks_its_way m source moves =
+  Session.run (transport m) (fun () ->
+      Sv_walk.Timed_sticks_walk.asking (game_steps m) ~name:"w"
+        ~wild:Flee_and_go source moves
+      |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))

@@ -39,11 +39,19 @@ type seen = {
 }
 (** What a frame of the race shows. *)
 
+type new_line = {
+  way : Way_source.way;
+  turn : float;  (** {!Stretch_start.change_of_line} *)
+  dodges : bool;  (** a turn was held when it was taken *)
+}
+(** A new stretch of the walk's way, until its sticks start. *)
+
 type runs_on = {
   at_ms : float;  (** the frame that asked for the next sticks *)
   into_ms : float;  (** how far into these sticks it came *)
   turned_by : float;
   moves : Sv_rules.Walk_args.stick_move list;
+  onto : new_line option;  (** the next ones are of a new line *)
 }
 (** Sticks that run on until the next ones take their place. *)
 
@@ -74,6 +82,7 @@ type state = {
   runs_on : runs_on option;
       (** the sticks before, until these start; none once they let go *)
   wall : Wall_turn.t;  (** the turn from a rock it is pressed against *)
+  sent : Sent_sticks.t;  (** the batches so far, this one with them *)
 }
 (** A wide-gap walk between batches. *)
 
@@ -85,6 +94,9 @@ type setup = {
   stands : Sv_rules.Walk_args.stick_move list;
       (** a planned walk's moves that stand, played once its line has ended *)
   standing : bool;  (** it stands: nothing turns it *)
+  next_way : Next_way.t option;
+      (** where a planned walk asks its way as it runs; none for one that is
+          given whole *)
   lanes : bool;
   rim : float;
   follow : Walk_camera_taps.follow option;

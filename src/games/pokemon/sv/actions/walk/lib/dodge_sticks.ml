@@ -45,9 +45,9 @@ open Keyframe_tap
 open Dodge_batch
 module Taps = Walk_camera_taps
 module Next = Next_sticks
+module Fail = Dodge_failures
 
 let ( let* ) = Result.bind
-let max_battles = 3
 
 let log_turn (setup : setup) steps (state : state) (w : watch) ~left ~at_ms =
   if w.want <> state.deg then
@@ -68,13 +68,6 @@ let last_moving moves =
       if Float.hypot m.x m.y >= still then Some m else best)
     None moves
 
-let too_many_battles steps =
-  steps.failed "leg_interrupted"
-    (Printf.sprintf
-       "%d wild battles cut the wide-gap sticks; the Pokémon there are not \
-        being passed."
-       max_battles)
-
 let tail_msg w ~ms =
   Printf.sprintf
     "Pokémon dodging: %d ms more to finish the detour (%.1f s off the line)." ms
@@ -91,16 +84,6 @@ let arrived setup steps ~left =
        left);
   Ok ()
 
-let stall_error steps held_ms =
-  Error
-    (steps.failed "leg_stalled"
-       (Printf.sprintf "walk stalled (%d ms) after 1 escape sidestep." held_ms))
-
-let fall_error steps =
-  Error
-    (steps.failed "leg_fell"
-       "cliff fall detected (player absent from torso anchor for ~2 s).")
-
 (* The overworld was not in the pictures for this long when the sticks ended: a
    door took the player, or a loading screen, and its line is no more. *)
 let left_overworld_ms = 300.
@@ -108,8 +91,9 @@ let left_overworld_ms = 300.
 let left_overworld (setup : setup) ~asked_at ~now =
   Option.is_some setup.planned && now -. asked_at > left_overworld_ms
 
-(* Longer than a battle's opening or a story scene's before its dialog. *)
-let unknown_screen_ms = 12_000
+let say_ways (setup : setup) steps =
+  let say n = steps.log ("asked way: " ^ Next_way.text n) in
+  Option.iter (fun n -> List.iter say (Next_way.news n)) setup.next_way
 
 let tapped (state : state) recorded =
   Option.fold ~none:recorded ~some:(fun t -> Taps.with_tap t recorded) state.tap
@@ -122,6 +106,17 @@ let reaim setup steps ~left =
       steps.reaim_keyframe steer ~turned:(turned setup) ~at_ms
   | None, _ -> Ok ()
 
+let asked_after (state : state) ~cut_ms ~now ~battles : Way_source.asked =
+  let sent = Sent_sticks.let_go state.sent ~at_ms:cut_ms in
+  { t_ms = now; sent; battles; in_battle = false; stands_since = None }
+
+let battle_begins (setup : setup) steps (state : state) ~cut_ms =
+  let ask next =
+    asked_after state ~cut_ms ~now:(steps.now ()) ~battles:state.battles
+    |> Next_way.battle_begins next
+  in
+  Option.iter ask setup.next_way
+
 let rec play_from setup steps moves ~hold_ms (state : state) =
   let recorded = Timed_sticks.last ~hold_ms moves in
   let rest = tapped state recorded in
@@ -133,20 +128,27 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
       let _, w, state, _ = clock (steps.now ()) in
       finish setup steps moves state w
   | Ok batch ->
-      let asked = { into_tail = None; at_ms = 0. } in
+      let asked = nothing_asked () in
       let turn = turn_asked setup ~clock ~hold_ms asked in
       let keep = keeping setup ~clock asked in
       steps.race batch ~started:(fun s -> ignore (clock s)) ~turn ~keep
       |> after_race setup steps moves ~hold_ms ~rest ~clock asked
 
 and after_race setup steps moves ~hold_ms ~rest ~clock asked stop =
+  say_ways setup steps;
   let now = steps.now () in
   let start, w, state, _ = clock now in
   let left = left_at state ~start ~hold_ms in
-  match (stop, asked.into_tail) with
+  match (stop, asked.hand_over) with
   | None, _ when left_overworld setup ~asked_at:asked.at_ms ~now ->
       off_the_overworld setup steps moves ~left:(left asked.at_ms) state w
-  | Some (Turn at_ms), Some ms ->
+  | Some (Turn _), Some (Lost why) -> Error (steps.failed "way_lost" why)
+  | Some (Turn at_ms), Some (Onto_way way) ->
+      let setup, runs = Walk_stands.then_waits setup way.moves in
+      let turn_due = asked.turn_due in
+      Next.onto_way setup state w ~start ~at_ms ~turn_due rest runs way
+      |> play_from setup steps runs ~hold_ms:setup.total_ms
+  | Some (Turn at_ms), Some (Into_tail ms) ->
       Next.held_on setup state w ~start ~at_ms rest
       |> into_tail setup steps moves state w ~ms
   | _ ->
@@ -154,14 +156,17 @@ and after_race setup steps moves ~hold_ms ~rest ~clock asked stop =
       after_stop setup steps moves ~left ~turned state w stop
 
 (* The sticks may end in a battle's opening or a scene's: what opened decides,
-   not their end. A walk may also end at a door, into a scene of any length. *)
+   not their end. A walk given whole may also end at a door, into a scene of any
+   length. *)
 and off_the_overworld setup steps moves ~left state w =
-  let wait = [ Wire.Wait { wait_ms = unknown_screen_ms } ] in
+  let wait = [ Wire.Wait { wait_ms = Fail.unknown_screen_ms } ] in
   let back ~t_ms:_ _ = true in
   match steps.race wait ~started:ignore ~turn:back ~keep:None with
   | Some (Battle _ as opened) ->
       let turned ~at_ms:_ = state and left _ = left in
       after_stop setup steps moves ~left ~turned state w (Some opened)
+  | None when Option.is_some setup.next_way ->
+      Error (Fail.unknown_screen steps.failed)
   | None | Some (Turn _ | Stalled _) -> stand setup steps state w
 
 (* The last stick held until back on the line. *)
@@ -177,6 +182,7 @@ and into_tail setup steps moves state w ~ms held_on =
 
 and stand (setup : setup) steps state w =
   match setup.stands with
+  | [] when Option.is_some setup.next_way -> Error (Fail.no_way steps.failed)
   | [] -> Ok ()
   | stands ->
       let hold_ms = Timed_sticks.total_ms stands in
@@ -196,18 +202,37 @@ and finish (setup : setup) steps moves (state : state) w =
 
 and after_stop setup steps moves ~left ~turned state w = function
   | None -> finish setup steps moves state w
-  | Some (Turn _) when Next.fell setup w -> fall_error steps
+  | Some (Turn _) when Next.fell setup w -> Error (Fail.fell steps.failed)
   | Some (Turn at_ms) when w.arrived -> arrived setup steps ~left:(left at_ms)
   | Some (Turn at_ms) ->
       log_turn setup steps state w ~left:(left at_ms) ~at_ms;
       let next = turned ~at_ms in
       let hold_ms = Next.left_after_swap next (left at_ms) in
       play_from setup steps (Next.moves_left next moves ~hold_ms) ~hold_ms next
-  | Some (Stalled held_ms) -> stall_error steps held_ms
-  | Some (Battle cut) ->
+  | Some (Stalled held_ms) -> Error (Fail.stalled steps.failed held_ms)
+  | Some (Battle cut) -> (
       setup.streak := Sv_rules.Keyframe_gate.no_streak;
+      battle_begins setup steps state ~cut_ms:cut.at_ms;
       let* intr = steps.check_interrupt () in
-      after_battle setup steps moves ~left:(left cut.at_ms) state w intr
+      let left = left cut.at_ms in
+      match (setup.next_way, intr) with
+      | Some next, Battle_over when state.battles < Fail.battles_allowed setup
+        ->
+          after_flee setup next steps moves ~left state ~cut_ms:cut.at_ms
+      | _ -> after_battle setup steps moves ~left state w intr)
+
+(* Off the spot at once, by the source's way or as the walk ran before. *)
+and after_flee setup next steps moves ~left state ~cut_ms =
+  let now = steps.now () in
+  let asked = asked_after state ~cut_ms ~now ~battles:(state.battles + 1) in
+  let setup, runs =
+    match Next_way.battle_over next asked with
+    | Some way -> Walk_stands.then_waits setup way
+    | None -> Walk_stands.after_flee setup moves ~left
+  in
+  steps.log "asked way: on after a wild battle.";
+  play_from setup steps runs ~hold_ms:setup.total_ms
+    (Next.after_flee setup runs state ~cut_ms ~now)
 
 (* After a battle, turn the camera back and restart the line from here. *)
 and after_battle setup steps moves ~left state w (intr : Map_walk.interrupt) =
@@ -221,8 +246,8 @@ and after_battle setup steps moves ~left state w (intr : Map_walk.interrupt) =
   | (Continue | Battle_over) when left <= 0 -> stand setup steps state w
   | Continue ->
       resume "resuming after unheld dialog" (Next.calm setup moves state ~left)
-  | Battle_over when state.battles >= max_battles ->
-      Error (too_many_battles steps)
+  | Battle_over when state.battles >= Fail.battles_allowed setup ->
+      Error (Fail.too_many_battles steps.failed setup)
   | Battle_over ->
       resume "going on after a wild battle"
         (Next.after_battle setup moves state ~now:(steps.now ()) ~left)
@@ -231,21 +256,19 @@ let keyframe_reached setup steps played =
   match (played, setup.keyframe) with
   | Ok (), Some gate
     when not (Sv_rules.Keyframe_gate.reached gate !(setup.streak)) ->
-      Error
-        (steps.failed "keyframe_not_reached"
-           ("the timed sticks ran out before the key frames matched ("
-           ^ Sv_rules.Keyframe_gate.to_string gate
-           ^ ")."))
+      Error (Fail.keyframe_not_reached steps.failed gate)
   | _ -> played
 
-let play steps ?(gap = true) ?planned ?(lanes = false) ?(rim = 0.) ?follow
-    ?arrive_x_px ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw) moves =
+let play steps ?(gap = true) ?planned ?source ?(lanes = false) ?(rim = 0.)
+    ?follow ?arrive_x_px ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw)
+    moves =
   let setup =
     {
       avoid = gap;
       planned;
       stands = [];
       standing = false;
+      next_way = Option.map Next_way.make source;
       lanes;
       rim;
       follow =
@@ -262,7 +285,10 @@ let play steps ?(gap = true) ?planned ?(lanes = false) ?(rim = 0.) ?follow
       steer_reached = ref (-1);
     }
   in
-  let setup, moves = Walk_stands.runs_then_stands setup moves in
+  let setup, moves =
+    if Option.is_some source then Walk_stands.then_waits setup moves
+    else Walk_stands.runs_then_stands setup moves
+  in
   keyframe_reached setup steps
     (play_from setup steps moves ~hold_ms:setup.total_ms
        (Next.first setup moves))

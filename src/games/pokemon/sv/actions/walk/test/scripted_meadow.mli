@@ -56,6 +56,14 @@ val walk :
   (unit, string) result
 (** Plays a walk of these moves to its end. *)
 
+val asks_its_way :
+  t ->
+  Sv_walk.Way_source.t ->
+  Sv_rules.Walk_args.stick_move list ->
+  (unit, string) result
+(** Plays a walk that asks this source its way, these moves first, until a talk
+    ends it; the [Error] is the failure's code. *)
+
 val apart : point -> point -> float
 (** Between two places, in seconds of running. *)
 

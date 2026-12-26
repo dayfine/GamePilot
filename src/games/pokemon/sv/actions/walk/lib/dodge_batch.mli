@@ -22,12 +22,21 @@ val left_at : state -> start:float -> hold_ms:int -> float -> int
 (** The ms of the moves left at this time: a turned walk is less far along its
     line than its clock says. *)
 
+(** What ends a planned walk's batch besides a turn. *)
+type hand_over =
+  | Into_tail of int  (** its line ended off it: it runs this many ms more *)
+  | Onto_way of Way_source.way  (** the next stretch of its way *)
+  | Lost of string  (** its source gave up, for this *)
+
 type asked = {
-  mutable into_tail : int option;
-      (** a planned walk's line ended off it: it runs this many ms more *)
+  mutable hand_over : hand_over option;
+  mutable turn_due : bool;  (** the frame that did asked for a turn too *)
   mutable at_ms : float;  (** the last frame's time *)
 }
 (** What the frames of a race have asked for. *)
+
+val nothing_asked : unit -> asked
+(** Before the first frame. *)
 
 val turn_asked :
   setup ->

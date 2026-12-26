@@ -29,3 +29,29 @@ let runs_then_stands (setup : setup) moves =
       standing;
     },
     runs )
+
+(* So long its source may leave it with no way before the walk fails. *)
+let no_way_ms = 60_000
+
+let still hold_ms : Sv_rules.Walk_args.stick_move =
+  {
+    x = 0.;
+    y = 0.;
+    right_stick = (0., 0.);
+    hold_ms;
+    jump = false;
+    dash = false;
+  }
+
+let then_waits setup moves = runs_then_stands setup (moves @ [ still no_way_ms ])
+let ahead hold_ms = { (still hold_ms) with y = 1. }
+
+(* Off the spot the wild one stands on. *)
+let off_the_spot_ms = 1_000
+
+let after_flee (setup : setup) moves ~left =
+  let rest =
+    if setup.standing then [] else Timed_sticks.last ~hold_ms:left moves
+  in
+  let short = off_the_spot_ms - Timed_sticks.total_ms rest in
+  then_waits setup (if short > 0 then rest @ [ ahead short ] else rest)

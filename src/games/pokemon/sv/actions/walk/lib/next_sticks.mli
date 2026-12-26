@@ -15,6 +15,25 @@ val turned :
     asked for; a planned walk's old sticks, these moves sent at [start], run on
     until then. *)
 
+val onto_way :
+  setup ->
+  state ->
+  watch ->
+  start:float ->
+  at_ms:float ->
+  turn_due:bool ->
+  moves ->
+  moves ->
+  Way_source.way ->
+  state
+(** The start of a new stretch of the way at [at_ms], as {!turned} for the
+    sticks before it: its runs, and the way they are of. A dodge or a turn from
+    a rock under way keeps the way the player runs over the ground. *)
+
+val sent : before:state -> state -> start:float -> moves -> state
+(** With these sticks, started now, among those the walk has sent; [before] is
+    the state they were asked for in. *)
+
 val keeps_sticks : setup -> watch -> bool
 (** Whether the sticks that end here run on until the next ones start: a planned
     walk's turn does not stop the player. *)
@@ -65,3 +84,7 @@ val calm : setup -> moves -> state -> left:int -> state
 
 val after_battle : setup -> moves -> state -> now:float -> left:int -> state
 (** The same after a battle. *)
+
+val after_flee : setup -> moves -> state -> cut_ms:float -> now:float -> state
+(** The same for a walk that asks its way, with these moves to run: the battle
+    let the sticks go at [cut_ms]. *)
