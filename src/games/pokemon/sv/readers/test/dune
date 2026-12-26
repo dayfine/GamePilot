@@ -887,3 +887,28 @@
   gamepilot.effects
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_player_pack)
+ (modules test_player_pack)
+ (deps
+  (glob_files fixtures/standout-pokemon.*))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_doubtful_shapes)
+ (modules test_doubtful_shapes)
+ (deps
+  (glob_files fixtures/standout-pokemon.*))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))

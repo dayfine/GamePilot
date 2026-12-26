@@ -265,8 +265,10 @@ let with_bodies kind bodies sightings =
   in
   List.fold_left add sightings bodies
 
+let blobs m = Switch.Find_probe.read m probe_id
+
 let seen m =
-  let found = Switch.Find_probe.read m probe_id in
+  let found = blobs m in
   shapes found
   |> List.filter_map sighting_of
   |> with_bodies Violet (Violet_body.seen found)
@@ -274,3 +276,20 @@ let seen m =
   |> List.sort nearer
 
 let sightings m = List.map (fun s -> s.at) (seen m)
+
+(* What may be a near Pokémon, though letters, the picture's edge or a companion
+   hide half of it: its feet this low, its sides this long, and this share of
+   what is round it grass. *)
+type near = { feet : float; side : float; ring : float }
+
+let near = { feet = 650.; side = 24.; ring = 0.3 }
+
+let may_be_near s =
+  s.box.bottom >= near.feet
+  && Standout_place.possible_but_low s.box
+  && height s.box >= near.side
+  && width s.box >= near.side
+  && s.best_ring >= near.ring
+
+let doubtful m =
+  shapes ~near:true (blobs m) |> List.filter may_be_near |> List.map where

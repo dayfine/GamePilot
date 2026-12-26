@@ -28,8 +28,9 @@ type range = { low : float; high : float }
 val within : range -> float -> bool
 (** Whether a measure is in the range. *)
 
-val usable : Wire.Blob_find.blob -> bool
-(** Not a whole backdrop's, the minimap's or the subtitles' rows'. *)
+val usable : ?near:bool -> Wire.Blob_find.blob -> bool
+(** Not a whole backdrop's, the minimap's or the subtitles' rows'; with [near]
+    what is taller than a letter counts in those rows too. *)
 
 val joined : Wire.Blob_find.blob list -> Wire.Blob_find.blob list list
 (** Those that touch, together. *)
@@ -60,9 +61,8 @@ type shape = {
 }
 (** One thing that stands out from the ground. *)
 
-val shapes : Wire.Blob_find.blob list -> shape list
-(** The blobs joined, without the minimap's, the subtitles' rows' and those of a
-    whole backdrop. *)
+val shapes : ?near:bool -> Wire.Blob_find.blob list -> shape list
+(** The {!usable} blobs, joined. *)
 
 val light_violets : Wire.Blob_find.blob list -> Wire.Blob_find.blob list list
 (** The light violet pieces alone, those that touch together: {!shapes} has a
