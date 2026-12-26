@@ -3,8 +3,9 @@
    on B): xNN-* stand on map x = NN (checked by talking: the Direct Corner
    attendant answers on x10-*, and one tap from x09-* and x11-* reached it),
    on row 4 below the counter or, *-row5, a row lower; *-talk shows the
-   attendant's text box; none-* are outdoors at a Center's door and the
-   battle-record screen, where no column reads. The fixtures are
+   attendant's text box; none-* are outdoors at a Center's door, the
+   battle-record screen and the Trade Center (blue steps against the black),
+   where no column reads. The fixtures are
    probe_images output (regen_fixtures.sh upstairs_column); the shifted ones
    hold every frame at brightness x0.9 and x1.1, each channel +-12 and in
    grey 10 levels (dev/reader_fixtures/shift_frame.py). *)
