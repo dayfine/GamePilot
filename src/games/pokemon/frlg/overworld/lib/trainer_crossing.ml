@@ -2,9 +2,11 @@ open Grid_maps
 open Grid_geometry
 
 type sighting = Spoke | Wild_battle | Nobody
+type piece_end = Whole | Held_again
 
 type game_steps = {
   walk_piece : seen:bool -> Connected_maps.place Grid_planning.Leg.t -> unit;
+  count_piece : unit -> (piece_end, Pokemon_engine.Failure.cause) result;
   await_trainer : watch_ms:int -> sighting;
   flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
   fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
@@ -120,6 +122,18 @@ let fought g w at trainers =
 
 let ( let* ) = Result.bind
 
+(* Whether a trainer spoke by the end of a seen piece. A step someone stood in
+   the way of is known only once no text covers the screen; held again, it may
+   be seen this time. *)
+let rec spoke_by_end g w ~beaten at =
+  let* spoke = trainer_spoke g w ~beaten at in
+  if spoke then Ok true
+  else
+    let* piece_end = g.count_piece () in
+    match piece_end with
+    | Whole -> Ok false
+    | Held_again -> spoke_by_end g w ~beaten at
+
 let rec walk_pieces g w ~beaten (leg : leg) ~tiles ~to_wall =
   let steps = leg_steps w leg tiles in
   match first_seen w ~beaten steps with
@@ -129,7 +143,7 @@ let rec walk_pieces g w ~beaten (leg : leg) ~tiles ~to_wall =
   | Some (count, s) ->
       let trainers = Trainer_sight.seeing w ~beaten s.next in
       g.walk_piece ~seen:true (piece leg steps ~count ~tiles ~to_wall);
-      let* spoke = trainer_spoke g w ~beaten s.next in
+      let* spoke = spoke_by_end g w ~beaten s.next in
       if spoke then fought g w s.next trainers
       else if count >= tiles then Ok Walked
       else
