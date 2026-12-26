@@ -67,7 +67,7 @@ type verdict =
   | Walked_all  (** The leg's tiles, or no clear count. *)
   | Hold_rest of int
       (** Short where someone may block a step, on a leg with wild battles (one
-          placed by a flash seen late), or short of a wall: the tiles walked,
+          {!measured} could not count), or short of a wall: the tiles walked,
           the rest held again. *)
   | Stopped_short of Pokemon_engine.Failure.cause
       (** [walk_short]: an open leg with no wild battles, which no one wanders

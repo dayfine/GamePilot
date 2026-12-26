@@ -49,14 +49,16 @@ let legs route =
     (Frlg_overworld.Route_target.plan w ~from:route.from
        ~facing:(Some route.facing) goal)
 
-(* The battle on the leg's [battle_step]th step, its flash [lag_ms] late; the
+(* A battle on each of the leg's [battle_steps], its flash [lag_ms] late; the
    walker reckons with [flash_delay_ms], and with [shows_map] counts tiles on
    the screen. Where the walk ends. *)
-let walk ?shows_map ?(route = east_8) ~lag_ms ~flash_delay_ms battle_step =
+let walk ?shows_map ?(route = east_8) ~lag_ms ~flash_delay_ms battle_steps =
   let faults =
     {
       Sim.no_faults with
-      step = (fun n _ -> if n = battle_step then Sim.Wild_battle else Sim.Walks);
+      step =
+        (fun n _ ->
+          if List.mem n battle_steps then Sim.Wild_battle else Sim.Walks);
       battle_seen_late_ms = lag_ms;
     }
   in
@@ -99,20 +101,20 @@ let cases =
         ( Printf.sprintf "mGBA, a battle on step %d: the leg's end" battle_step
         >:: fun _ ->
           assert_that
-            (walk ~lag_ms:0 ~flash_delay_ms:mgba battle_step)
+            (walk ~lag_ms:0 ~flash_delay_ms:mgba [ battle_step ])
             (at target) );
         ( Printf.sprintf "the console, a battle on step %d: the leg's end"
             battle_step
         >:: fun _ ->
           assert_that
-            (walk ~lag_ms:console_lag_ms ~flash_delay_ms:console battle_step)
+            (walk ~lag_ms:console_lag_ms ~flash_delay_ms:console [ battle_step ])
             (at target) );
         ( Printf.sprintf
             "the console reckoned as mGBA, a battle on step %d: short"
             battle_step
         >:: fun _ ->
           let ended =
-            walk ~lag_ms:console_lag_ms ~flash_delay_ms:mgba battle_step
+            walk ~lag_ms:console_lag_ms ~flash_delay_ms:mgba [ battle_step ]
           in
           assert_bool (place_text w ended) (ended.tile.x < target.tile.x) );
       ])
@@ -128,8 +130,18 @@ let counted =
       >:: fun _ ->
       assert_that
         (walk ~shows_map:true ~route:south_10 ~lag_ms:console_lag_ms
-           ~flash_delay_ms:mgba battle_step)
+           ~flash_delay_ms:mgba [ battle_step ])
         (at south_10.target))
     [ 2; 4; 5 ]
 
-let () = run_test_tt_main ("flash_lag" >::: cases @ counted)
+(* The second battle is 8 tiles from the leg's start, too far to count from
+   there, and 5 from the first. *)
+let counted_twice =
+  "south 10, battles on steps 3 and 8: the second counted from the first"
+  >:: fun _ ->
+  assert_that
+    (walk ~shows_map:true ~route:south_10 ~lag_ms:console_lag_ms
+       ~flash_delay_ms:mgba [ 3; 8 ])
+    (at south_10.target)
+
+let () = run_test_tt_main ("flash_lag" >::: cases @ counted @ [ counted_twice ])

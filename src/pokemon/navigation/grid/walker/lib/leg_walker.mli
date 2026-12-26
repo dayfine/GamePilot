@@ -34,7 +34,7 @@ val walk_leg :
 (** Walks the leg from a standstill facing its way. [hold_watchers] see every
     hold's frames but stop nothing. [measured]: the open leg's tiles walked once
     an interrupt is cleared ([None]: by its timing). Raises
-    {!Interrupted_too_often} past {!default_max_interruptions}. *)
+    {!Interrupted_too_often} past [max_interruptions]. *)
 
 val clear_late_interrupts :
   ?max_interruptions:int ->

@@ -199,9 +199,9 @@ let short_cause (spec : Grid_walker.Leg_spec.t) walked =
 (* A hold to a wall that ends short may have started nearer the wall than
    reckoned: the rest is held again, and a hold again that moves nothing is at
    the wall, the leg's end (the fork's judge_movement takes such a bump as
-   walked). So is the rest of a leg with wild battles: a battle mid-leg is
-   placed by its flash's timing, which the Switch's video lag (about 200 ms)
-   puts a tile too far on a running leg. *)
+   walked). So is the rest of a leg with wild battles: a battle mid-leg whose
+   tiles [measured] cannot count is placed by its flash's timing, which the
+   Switch's video lag (about 200 ms) puts a tile too far on a running leg. *)
 let verdict ~may_be_blocked ~wild ~held_again (spec : Grid_walker.Leg_spec.t)
     ~short =
   match short with
