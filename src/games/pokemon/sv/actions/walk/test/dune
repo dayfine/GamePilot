@@ -366,6 +366,18 @@
  (libraries ounit2 matchers gamepilot.sv_nav gamepilot.sv_walk))
 
 (test
+ (name test_place_route_file)
+ (modules test_place_route_file)
+ (deps
+  (glob_files_rec ../../../programs/autostory/routes/*.json))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_nav
+  gamepilot.sv_walk))
+
+(test
  (name test_live_place_log)
  (modules test_live_place_log)
  (libraries
@@ -490,3 +502,20 @@
  (name test_next_way)
  (modules test_next_way)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
+
+(test
+ (name test_run_on)
+ (modules test_run_on)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
+
+(test
+ (name test_place_way)
+ (modules test_place_way)
+ (deps walk_places.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_nav
+  gamepilot.sv_walk))
