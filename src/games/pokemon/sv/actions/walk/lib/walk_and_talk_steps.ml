@@ -66,6 +66,7 @@ type game_steps = {
     Wire.command list ->
     started:(float -> unit) ->
     stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
+    keep:(unit -> bool) option ->
     bool;
   race_corridor :
     Wire.command list ->

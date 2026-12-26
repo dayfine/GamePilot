@@ -34,10 +34,9 @@ let cfg =
     step_deg = 2.5;
     anchor_missing = 0.0005;
     anchor_present = 0.002;
-    (* 32 pictures read, 11 to 15 a second (Live_dodge_race), are 2.1 to 2.9 s:
-       catches real cliff falls (4-5 s to respawn) without false-aborting on
-       brief Rotom-Phone ledge drops (~1 s). *)
-    fall_threshold = 32;
+    (* Looks in a row, about 25 s at {!Live_dodge_race}'s three a second: a
+       brief Rotom-Phone ledge drop is far shorter. *)
+    fall_threshold = 75;
     (* Only flip a Pokémon dodge onto the opposite side on severe asymmetry
        (genuine wall/cliff), not mild open-grass slope asymmetry. *)
     unsafe_dodge_ema = 0.55;

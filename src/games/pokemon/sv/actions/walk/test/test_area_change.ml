@@ -139,7 +139,8 @@ let fake_console ?fade_at_ms ?flicker_at_ms ~load_ms () =
       race = (fun cs ~stop -> play ~stop cs);
       race_battle = (fun cs ~stop:_ -> play ~stop:(fun _ -> false) cs);
       race_dodging =
-        (fun _ ~started:_ ~stop:_ -> assert_failure "unexpected race_dodging");
+        (fun _ ~started:_ ~stop:_ ~keep:_ ->
+          assert_failure "unexpected race_dodging");
       on_land = (fun ~map:_ _ -> None);
       race_corridor =
         (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");

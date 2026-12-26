@@ -32,7 +32,7 @@ let frame : Effects.measurements =
     t_ms = 500.;
     probes =
       [
-        ( "sv.overworld_pokemon",
+        ( "sv.standout_pokemon",
           Wire.Find { blobs = [ blob (400., 440.) (40., 60.) ] } );
         ( "sv.alert_mark",
           Wire.Find { blobs = [ blob (1362., 286.) (14., 49.) ] } );
@@ -51,18 +51,27 @@ type raced = {
   sampled : (string list * float) option;
       (** the sampled ones then, and their rest *)
   left : string list;  (** the probes held after it *)
+  swapped : bool;  (** the batch was left to run on until the next *)
 }
 
-let race_over ?(frame = frame) ?(screen = Sv_walk.Walk_and_talk.nothing) ~stop
-    () =
+let race_over ?(frame = frame) ?(screen = Sv_walk.Walk_and_talk.nothing) ?keep
+    ~stop () =
   let clock = ref 0. and probes = ref [] in
   let started_at = ref [] and held = ref [] in
+  let swapped = ref false in
   let sampling = ref None and sampled = ref None in
   let race_one stop : Effects.raced =
     held := !probes;
     sampled := !sampling;
     if stop frame then Stopped frame
     else Finished { batch_id = "b"; seq = 1; t_ms = frame.t_ms }
+  in
+  let race_to_swap stop swap : Effects.raced_to_swap =
+    match race_one stop with
+    | Finished _ when swap frame ->
+        swapped := true;
+        Swap_due frame
+    | ended -> Ended ended
   in
   let effc : type a.
       a Effect.t -> ((a, 'b) Effect.Deep.continuation -> 'b) option = function
@@ -88,6 +97,8 @@ let race_over ?(frame = frame) ?(screen = Sv_walk.Walk_and_talk.nothing) ~stop
           (fun k ->
             sampling := None;
             Effect.Deep.continue k ())
+    | Effects.Race_swapped { stop; swap; _ } ->
+        Some (fun k -> Effect.Deep.continue k (race_to_swap stop swap))
     | Effects.Race (_, stop) ->
         Some (fun k -> Effect.Deep.continue k (race_one stop))
     | _ -> None
@@ -97,13 +108,20 @@ let race_over ?(frame = frame) ?(screen = Sv_walk.Walk_and_talk.nothing) ~stop
       ~screen_of:(fun _ -> screen)
       [ Wire.Wait { wait_ms = 1000 } ]
       ~started:(fun t -> started_at := t :: !started_at)
-      ~stop
+      ~stop ~keep
   in
   let stopped = Effect.Deep.try_with race () { effc } in
   let left =
     !probes @ Option.fold ~none:[] ~some:(fun (ids, _) -> ids) !sampling
   in
-  { stopped; started_at = !started_at; held = !held; sampled = !sampled; left }
+  {
+    swapped = !swapped;
+    stopped;
+    started_at = !started_at;
+    held = !held;
+    sampled = !sampled;
+    left;
+  }
 
 let bool_is = equal_to ~printer:string_of_bool
 
@@ -134,33 +152,56 @@ let test_started_once_the_probes_are_set_up _ =
 
 let id_list = equal_to ~printer:(String.concat " ")
 
-let test_only_the_battle_menu_is_read_on_every_picture _ =
+let test_the_menu_and_the_ground's_motion_on_every_picture _ =
   let r = race_over ~stop:(fun _ _ -> true) () in
-  assert_that r.held (id_list (ids (Sv_readers.Battle_menu.probes ~picture)))
+  assert_that r.held
+    (id_list
+       (ids
+          (Sv_readers.Battle_menu.probes ~picture
+          @ Sv_walk.Visual_stall.probes ~picture)))
 
 let test_the_dodge's_readers_are_sampled _ =
   let r = race_over ~stop:(fun _ _ -> true) () in
   let readers =
     ids
       Sv_readers.(
-        Overworld_pokemon.probes ~picture
+        Standout_pokemon.probes ~picture
         @ Alert_mark.probes ~picture
         @ Curious_mark.probes ~picture
         @ Walkable_ground.probes ~picture)
   in
-  assert_that r.sampled (is_some_and (pair (id_list readers) (float_equal 75.)))
+  assert_that r.sampled
+    (is_some_and (pair (id_list readers) (float_equal 230.)))
 
 let test_nothing_is_held_after_the_batch _ =
   assert_that (race_over ~stop:(fun _ _ -> true) ()).left (id_list [])
 
 let overworld = { Sv_walk.Walk_and_talk.nothing with overworld = true }
 
-(* To the dodge it would say that no Pokémon and no "!" is there. *)
-let test_an_overworld_picture_not_looked_at_is_passed_over _ =
-  let r =
-    race_over ~frame:unlooked ~screen:overworld ~stop:(fun _ _ -> true) ()
+(* To the dodge it would else say that no Pokémon and no "!" is there. *)
+let test_a_picture_not_looked_at_says_so _ =
+  let looked frame =
+    let seen = ref None in
+    let stop _ (s : Sv_walk.Dodge_sticks.seen) =
+      seen := Some s.looked;
+      true
+    in
+    ignore (race_over ~frame ~screen:overworld ~stop () : raced);
+    !seen
   in
-  assert_that r.stopped (bool_is false)
+  assert_that (looked unlooked) (is_some_and (bool_is false));
+  assert_that (looked frame) (is_some_and (bool_is true))
+
+(* The batch of a race that keeps its sticks is not stopped: the daemon runs it
+   on until the next. *)
+let test_a_kept_stop_lets_nothing_go _ =
+  let swapped keep =
+    let r = race_over ~keep:(fun () -> keep) ~stop:(fun _ _ -> true) () in
+    assert_that r.stopped (bool_is true);
+    r.swapped
+  in
+  assert_that (swapped true) (bool_is true);
+  assert_that (swapped false) (bool_is false)
 
 let test_a_dialog_is_seen_between_two_looks _ =
   let screen = { overworld with dialog = Printing } in
@@ -209,14 +250,15 @@ let () =
            >:: test_batch_that_runs_out_is_not_stopped;
            "started is called once the probes are set up"
            >:: test_started_once_the_probes_are_set_up;
-           "only the battle menu is read on every picture"
-           >:: test_only_the_battle_menu_is_read_on_every_picture;
+           "the battle menu and the ground's motion are read on every picture"
+           >:: test_the_menu_and_the_ground's_motion_on_every_picture;
            "the dodge's readers are sampled"
            >:: test_the_dodge's_readers_are_sampled;
            "nothing is held after the batch"
            >:: test_nothing_is_held_after_the_batch;
-           "an overworld picture not looked at is passed over"
-           >:: test_an_overworld_picture_not_looked_at_is_passed_over;
+           "a picture not looked at says so"
+           >:: test_a_picture_not_looked_at_says_so;
+           "a kept stop lets nothing go" >:: test_a_kept_stop_lets_nothing_go;
            "a battle is seen between two looks"
            >:: test_a_battle_is_seen_between_two_looks;
            "a dialog is seen between two looks"
