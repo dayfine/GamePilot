@@ -140,6 +140,8 @@ let fields : C.reader list =
         count icons (Alert_mark.marks m));
     reader "Standout_pokemon" [ "standout-pokemon" ] (fun m ->
         count icons (Standout_pokemon.seen m));
+    reader "Station_huts" [] (fun m ->
+        shown (Station_huts.read m ~edge:(Grass_edge.read m) <> None));
     reader "Lock_plate" [] (fun m -> shown (Lock_plate.pill m <> None));
     reader "Olive_detector" [] (fun m -> shown (Olive_detector.read m <> None));
     reader "Orthworm_in_sight" [ "overworld" ] (fun m ->
@@ -176,6 +178,10 @@ let not_run =
   [
     ("Battle_bag_icons", "read only while Battle_bag shows the Bag");
     ("Battle_slot_menu", "the layout Battle_menu and its kin read through");
+    ( "Grass_edge",
+      "the row where grass ends, on any picture of it: a map's green land too"
+    );
+    ("Hut_walls", "one white wall, for Station_huts");
     ("Digit_shapes", "digits in a box another reader places");
     ("Gray_pgm", "a file format");
     ("Map_ground", "reads a reference map, not a frame");
@@ -262,6 +268,7 @@ let probes ~root =
         Dialog_box.probes ~picture;
         Esp_training_screen.probes ~picture;
         Evolution_scene.probes ~picture;
+        Grass_edge.probes ~picture;
         Switch.Home_screen.probes ~picture (Home_tile.tile_color Scarlet);
         Home_tile.probes Scarlet ~art:(file (Home_tile.art_template Scarlet));
         Home_tile.probes Violet ~art:(file (Home_tile.art_template Violet));
@@ -310,6 +317,7 @@ let probes ~root =
         Radar_north.probes ~picture ~template:(file Radar_north.template);
         Ride_indicator.probes ~picture;
         Standout_pokemon.probes ~picture;
+        Station_huts.probes ~picture;
         Summary_moves.probes ~picture;
         Talk_menu.probes ~picture;
         Tutorial_card.probes ~picture;

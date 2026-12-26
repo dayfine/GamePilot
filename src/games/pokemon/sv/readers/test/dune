@@ -875,3 +875,15 @@
   gamepilot.switch
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_station_huts)
+ (modules test_station_huts)
+ (deps
+  (glob_files fixtures/station-huts*.probes.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.sv_readers
+  image_probe_fixtures))
