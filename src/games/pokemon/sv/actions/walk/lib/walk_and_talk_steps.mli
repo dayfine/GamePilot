@@ -132,6 +132,15 @@ type game_steps = {
           now and then. [started] gets the daemon time the batch goes out;
           [keep] as {!Dodge_sticks.game_steps}' [race]. Only timed sticks with
           ["dodge_pokemon"] race it ({!Dodge_sticks}). *)
+  with_way :
+    route:string ->
+    (Way_source.t ->
+    Sv_rules.Walk_args.stick_move list ->
+    (unit, Engine_run.Failure.cause) result) ->
+    (unit, Engine_run.Failure.cause) result;
+      (** Runs a walk with this route's {!Way_source} and first sticks, its
+          places read meanwhile. Fails for a route that was not read before the
+          run, and for a walk that ended far from the route's end. *)
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->

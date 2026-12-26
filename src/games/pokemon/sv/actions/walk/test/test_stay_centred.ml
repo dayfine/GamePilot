@@ -109,6 +109,7 @@ let fake_console ?(overworld = fun _ -> true) corridor =
       race_dodging =
         (fun _ ~started:_ ~stop:_ ~keep:_ ->
           assert_failure "unexpected race_dodging");
+      with_way = (fun ~route:_ _ -> assert_failure "unexpected with_way");
       race_corridor = (fun cs ~stop -> play ~stop cs);
       on_land = (fun ~map:_ _ -> None);
       now = (fun () -> !clock);

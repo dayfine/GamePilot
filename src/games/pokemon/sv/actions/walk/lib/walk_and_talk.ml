@@ -198,6 +198,8 @@ let play_path steps ~name
   | Walk.Timed_sticks moves ->
       Timed_sticks_walk.play steps ~name ~by ~until ~wild ~no_dialog
         ~dodge_pokemon moves
+  | Walk.Way_from { route } ->
+      steps.with_way ~route (Timed_sticks_walk.asking steps ~name ~wild)
 
 let then_log steps ~name line r = Result.map (fun () -> log steps ~name line) r
 

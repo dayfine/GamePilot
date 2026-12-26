@@ -60,6 +60,7 @@ type path = Sv_rules.Walk_args.path =
   | Route of route
   | Sticks of stick_move list
   | Timed_sticks of stick_move list
+  | Way_from of { route : string }
 [@@deriving show]
 
 type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
@@ -591,6 +592,42 @@ let no_dialog_cases =
           "\"no_dialog\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
   ]
 
+let way_from_alone =
+  "\"way_from\" is on foot, with \"wild\": \"flee_and_go\" and no \"end\"."
+
+let way_from_cases =
+  [
+    "a way from a route's places"
+    >:: decodes_to "walk"
+          {|{"way_from": {"route": "over-the-hill-2"}, "wild": "flee_and_go"}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Way_from { route = "over-the-hill-2" };
+                  wild = Flee_and_go;
+                }));
+    "way_from needs flee_and_go"
+    >:: refused "walk" {|{"way_from": {"route": "a"}}|} way_from_alone;
+    "way_from is on foot"
+    >:: refused "walk"
+          {|{"way_from": {"route": "a"}, "wild": "flee_and_go", "by": "ride"}|}
+          way_from_alone;
+    "way_from has no end of its own"
+    >:: refused "walk"
+          {|{"way_from": {"route": "a"}, "wild": "flee_and_go",
+             "end": "dialog"}|}
+          way_from_alone;
+    "a route's name leads to no other folder"
+    >:: refused "walk"
+          {|{"way_from": {"route": "../a"}, "wild": "flee_and_go"}|}
+          "way_from.route is a name of small letters, digits and \"-\".";
+    "way_from with another field"
+    >:: refused "walk"
+          {|{"way_from": {"route": "a", "map": "b"}, "wild": "flee_and_go"}|}
+          "way_from.map is not a known field.";
+  ]
+
 let decode_cases =
   [
     "01.04's walk: decimal headings, the end with A mashed" >:: nemona_walk;
@@ -668,7 +705,7 @@ let decode_cases =
           {|{"legs": [[0, 500]], "map": "poco_path",
              "route": [{"name": "a", "to": [1, 2]}]}|}
           "give only one of \"legs\", \"route\", \"sticks\", \"timed_sticks\", \
-           or \"segments\".";
+           \"segments\", or \"way_from\".";
     "a confirm waypoint decodes"
     >:: decodes_to "walk"
           {|{"map": "glaseado", "by": "ride",
@@ -1209,8 +1246,8 @@ let decode_cases =
           "legs[0] is not [angle degrees, walk ms].";
     "no legs or route"
     >:: refused "walk" {|{"end": "dialog"}|}
-          "needs \"legs\", \"route\", \"sticks\", \"timed_sticks\", or \
-           \"segments\".";
+          "needs \"legs\", \"route\", \"sticks\", \"timed_sticks\", \
+           \"segments\", or \"way_from\".";
     "timed sticks: a recorded sequence, waits as (0, 0) holds"
     >:: decodes_to "walk" {|{"timed_sticks": [[0, 1, 2412], [0, 0, 3612]]}|}
           (Move
@@ -1274,7 +1311,7 @@ let decode_cases =
     >:: refused "walk"
           {|{"sticks": [[0, 1, 100]], "timed_sticks": [[0, 1, 100]]}|}
           "give only one of \"legs\", \"route\", \"sticks\", \"timed_sticks\", \
-           or \"segments\".";
+           \"segments\", or \"way_from\".";
     "indoor sticks walk"
     >:: decodes_to "walk" {|{"sticks": [[-1, 0, 3200], [0, -1, 2400]]}|}
           (Move
@@ -2687,7 +2724,7 @@ let dodge_keyframe_cases =
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ stay_centred_cases @ no_dialog_cases
+    >::: decode_cases @ stay_centred_cases @ no_dialog_cases @ way_from_cases
          @ dialog_if_any_cases @ battle_cases @ titan_cases @ barrage_cases
          @ remember_cases @ white_triangle_cases @ prompt_cases
          @ refusing_choice_cases @ pick_place_in_academy_cases

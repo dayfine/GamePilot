@@ -158,7 +158,9 @@ let list_path ~where ~key ~what decode make args =
       make moves
   | _ -> F.error "%s%s must be a list of %s." where key what
 
-let path_keys = [ "legs"; "route"; "sticks"; "timed_sticks"; "segments" ]
+let path_keys =
+  [ "legs"; "route"; "sticks"; "timed_sticks"; "segments"; "way_from" ]
+
 let decode_sticks ~where = F.mapi_list (Stick_move_decode.decode ~where)
 
 let decode_path ~where args = function
@@ -176,6 +178,7 @@ let decode_path ~where args = function
       list_path ~where ~key:"timed_sticks" ~what:"stick moves" decode_sticks
         (fun m -> Timed_sticks m)
         args
+  | "way_from" -> Way_from_decode.path ~where args
   | _ ->
       list_path ~where ~key:"segments" ~what:"segment objects"
         Segment_decode.decode_list
@@ -187,13 +190,13 @@ let path ~where args =
   | [ key ] -> decode_path ~where args key
   | [] ->
       F.error
-        "%sneeds \"legs\", \"route\", \"sticks\", \"timed_sticks\", or \
-         \"segments\"."
+        "%sneeds \"legs\", \"route\", \"sticks\", \"timed_sticks\", \
+         \"segments\", or \"way_from\"."
         where
   | _ ->
       F.error
         "%sgive only one of \"legs\", \"route\", \"sticks\", \"timed_sticks\", \
-         or \"segments\"."
+         \"segments\", or \"way_from\"."
         where
 
 let is_route = function Route _ -> true | _ -> false
@@ -205,7 +208,7 @@ let is_sticks = function Sticks _ | Timed_sticks _ -> true | _ -> false
 let ends_confirmed = function
   | Route { waypoints; _ } -> (
       match List.rev waypoints with w :: _ -> w.confirm | [] -> false)
-  | Legs _ | Sticks _ | Timed_sticks _ -> false
+  | Legs _ | Sticks _ | Timed_sticks _ | Way_from _ -> false
 
 (* Only legs have headings to steer to; an area change ends a held leg. *)
 let check_steer ~where ~steer ~until path =
@@ -218,7 +221,7 @@ let check_steer ~where ~steer ~until path =
 (* Every field a walk may give. *)
 let walk_fields =
   String.split_on_char ' '
-    "legs route sticks timed_sticks segments by recenter map start \
+    "legs route sticks timed_sticks segments way_from by recenter map start \
      start_unread dash_from_px ride_speed end mode stick aim_offset_px \
      wild_move wild stay_centred steer dodge_pokemon follow arrive_x_px lanes \
      rim no_dialog keyframe keyframe_steer corridor"
@@ -226,16 +229,14 @@ let walk_fields =
 (* What a walk's travel and end allow together. *)
 let check_by_until ~where ~by ~until path =
   match (by, until) with
-  (* A ride into a scene that starts by itself on arrival would want an end
-     kind for a trigger scene, not a ride that ends in a dialog. *)
+  (* A ride into a scene that starts by itself would want an end of its own. *)
   | (Ride | Ride_dash), Some (Dialog _ | Dialog_race _ | Dialog_if_any) ->
       F.error
         "%sa ride does not end in a dialog: ride to the spot, then walk on \
          foot to the talk."
         where
-  (* A battle that cannot be fled is walked into on a route alone: its
-     closed-loop checks hold the flee back; timed legs and sticks would flee
-     it (Walk_args.Battle). *)
+  (* On a route alone the checks hold the flee back; legs and sticks would flee
+     (Walk_args.Battle). *)
   | _, Some Battle when not (is_route path) ->
       F.error "%s\"end\": \"battle\" needs a \"route\"." where
   (* Only timed legs know when they ran out with no fade: a route's and
@@ -272,6 +273,7 @@ let walk ~where args =
   let* keyframe, keyframe_steer = Keyframe_decode.walk ~where args ~wild path in
   let* corridor = D.corridor ~where args ~wild path in
   let* () = check_by_until ~where ~by ~until path in
+  let* () = Way_from_decode.check ~where ~by ~until ~wild path in
   let module R = Route_path_decode in
   let* () = R.check_ride ~where args ~by path in
   let* () = R.check_steady ~where ~by path in

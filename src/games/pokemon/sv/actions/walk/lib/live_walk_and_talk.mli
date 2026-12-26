@@ -22,15 +22,21 @@ val memory : unit -> memory
 val run :
   ?memory:memory ->
   ?place_log:Live_place_log.t ->
+  ?with_way:
+    (route:string ->
+    (Way_source.t ->
+    Sv_rules.Walk_args.stick_move list ->
+    (unit, Engine_run.Failure.cause) result) ->
+    (unit, Engine_run.Failure.cause) result) ->
   picture:Wire.box ->
   log:(string -> unit) ->
   Live_overworld.templates ->
   (Walk_and_talk.game_steps -> (unit, Engine_run.Failure.cause) result) ->
   (unit, Engine_run.Failure.cause) result
-(** [run ~picture ~log t play] plays one event's step with the game picture at
-    [picture], its probes subscribed unless held already ({!holding_probes}).
-    The run's events share [memory] ({!type-memory}) and [place_log], which logs
-    where a dodging walk's pictures put the player. *)
+(** Plays one event's step with the game picture at [picture], its probes
+    subscribed unless held already ({!holding_probes}); a run's events share
+    [memory]. On a dodging walk's pictures [place_log] logs the player's places.
+    [with_way] is the step's own: without, no route. *)
 
 val olive_roll :
   Walk_and_talk.game_steps ->
