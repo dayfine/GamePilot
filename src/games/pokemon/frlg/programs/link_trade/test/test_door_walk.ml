@@ -1,8 +1,8 @@
 (* Door_walk on a fake console: a 2F where the player starts below the Trade
    Center's door and the stairs warp at x = 1 of row 6, and a 1F whose column
-   reads 1 to 6 and moves a tile per east or west tap; the taps numbered in
-   [drops] are lost (the console drops a tap now and then). A tap another way
-   than the player faces only turns. *)
+   reads 1 to 6 (as 2F's west end does too) and moves a tile per east or west
+   tap; the taps numbered in [drops] are lost (the console drops a tap now and
+   then). A tap another way than the player faces only turns. *)
 
 open OUnit2
 open Matchers
@@ -37,13 +37,21 @@ let tap f d =
   f.taps <- f.taps + 1;
   if not dropped then if f.facing = d then step f d else f.facing <- d
 
+let rec west_to_stairs f taps =
+  f.floor = `Down
+  || taps > 0
+     &&
+     (tap f West;
+      west_to_stairs f (taps - 1))
+
 let fake_steps f : DW.game_steps =
   {
     read_upstairs =
       (fun () -> if f.floor = `Up && f.x >= 8 then Some f.x else None);
     read_downstairs =
-      (fun () -> if f.floor = `Down && f.x <= 6 then Some f.x else None);
+      (fun () -> if f.floor <> `Out && f.x <= 6 then Some f.x else None);
     tap = tap f;
+    west_to_stairs = west_to_stairs f;
     turn = (fun d -> f.facing <- d);
     walk_out =
       (fun () ->
@@ -78,7 +86,7 @@ let test_gives_up _ =
   let f = make ~drops:(List.init 200 Fun.id) () in
   assert_that
     (DW.walk (fake_steps f))
-    (is_error_and_holds (contains_substring "1F column"))
+    (is_error_and_holds (contains_substring "stairs' fade"))
 
 let test_no_upstairs_column _ =
   let f = make () in
