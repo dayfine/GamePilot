@@ -8,10 +8,14 @@
 type game_steps = {
   read_upstairs : unit -> int option;  (** The player's x on 2F. *)
   read_downstairs : unit -> int option;
-      (** The player's x on 1F (1 to 6), waiting out the stairs. *)
+      (** The player's x on 1F (1 to 6). 2F's west wall reads the same, so it is
+          asked only after the stairs' fade. *)
   tap : Grid_geometry.Direction.t -> unit;  (** One D-pad tap. *)
   turn : Grid_geometry.Direction.t -> unit;
       (** A tap too short for a step: only turns the player. *)
+  west_to_stairs : int -> bool;
+      (** At most that many taps west along 2F's row 6, ended by the stairs'
+          fade; whether it showed. *)
   walk_out : unit -> (unit, string) result;
       (** From x = 7 on 1F's row 6 south through the door, its fade waited out.
       *)

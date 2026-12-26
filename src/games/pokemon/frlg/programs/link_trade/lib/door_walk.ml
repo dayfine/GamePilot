@@ -7,13 +7,17 @@ type game_steps = {
   read_downstairs : unit -> int option;
   tap : Direction.t -> unit;
   turn : Direction.t -> unit;
+  west_to_stairs : int -> bool;
   walk_out : unit -> (unit, string) result;
   log : string -> unit;
 }
 
 let rows_to_stairs = 2
 let stairs_x = 1
-let stairs_tries = 3
+
+(* The first tap west only turns the player; the rest stand in for dropped
+   ones. *)
+let spare_west_taps = 3
 let last_read_x = 6
 let max_column_taps = 8
 let walk_tries = 3
@@ -27,15 +31,6 @@ let repeat n f =
   for _ = 1 to n do
     f ()
   done
-
-(* West along row 6 onto the stairs, until the 1F column reads. *)
-let rec down_stairs steps tries =
-  match steps.read_downstairs () with
-  | Some x -> Ok x
-  | None when tries <= 0 -> Error "door walk: the 1F column does not read"
-  | None ->
-      steps.tap West;
-      down_stairs steps (tries - 1)
 
 let rec to_last_read steps taps_left =
   match steps.read_downstairs () with
@@ -64,13 +59,11 @@ let rec to_first_floor steps tries =
   in
   steps.log (Printf.sprintf "[Door] 2F column %d" x);
   repeat rows_to_stairs (fun () -> steps.tap South);
-  repeat (x - stairs_x) (fun () -> steps.tap West);
-  match down_stairs steps stairs_tries with
-  | Ok _ -> Ok ()
-  | Error _ when tries > 1 ->
-      back_to_counter steps;
-      to_first_floor steps (tries - 1)
-  | Error e -> Error e
+  if steps.west_to_stairs (x - stairs_x + spare_west_taps) then Ok ()
+  else if tries > 1 then (
+    back_to_counter steps;
+    to_first_floor steps (tries - 1))
+  else Error "door walk: the stairs' fade does not show"
 
 let walk steps =
   let* () = to_first_floor steps walk_tries in

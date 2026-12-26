@@ -17,10 +17,15 @@ val make :
 val with_probes : (unit -> 'a) -> 'a
 (** Runs the walk with the text box's and the 2F column's probes subscribed. *)
 
+val escort_wait_ms : int
+(** How long the attendant may take to walk the player out of the Trade Center
+    and say goodbye. *)
+
 val door_steps : log:(string -> unit) -> Door_walk.game_steps
 (** The live {!Door_walk.game_steps}: the 2F and 1F columns read from the
     frames, taps on the D-pad, the door's room legs ({!Frlg_actions.Room_legs}).
-*)
+    The 2F column counts once no text box shows and it has stayed the same. *)
 
 val with_door_probes : (unit -> 'a) -> 'a
-(** Runs the door walk with both columns' and the fade's probes subscribed. *)
+(** Runs the door walk with the text box's, both columns' and the fade's probes
+    subscribed. *)
