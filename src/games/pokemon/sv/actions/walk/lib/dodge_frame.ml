@@ -145,6 +145,7 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
   w.gap <- Pokemon_dodge.moved w.gap ~camera_turn ~stick ~dt_ms ~deg;
   w.plan <- Planned_dodge.moved w.plan ~walk:w.gap ~dt_ms;
   w.seen_at <- t_ms;
+  w.camera <- Counted_tilt.(counted w.camera state.sent ~to_ms:(shown_ms t_ms));
   choose_turn setup w ~start ~state ~t_ms ~stick seen;
   follow_tap setup w ~state ~t_ms seen;
   if Option.is_none w.tap then

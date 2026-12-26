@@ -19,7 +19,7 @@ let want w ~leg ~t_ms =
   | Some deg -> deg
   | None -> Planned_dodge.own_turn w.plan ~walk:w.gap
 
-let read w ~leg ~held ~t_ms ~stick (seen : seen) =
+let read w ~(leg : Planned_dodge.leg) ~held ~t_ms ~stick (seen : seen) =
   rocks_seen w ~stick seen;
   let picture : Planned_dodge.picture =
     {
@@ -33,6 +33,7 @@ let read w ~leg ~held ~t_ms ~stick (seen : seen) =
       ground = blocked_sides seen;
     }
   in
+  let leg = { leg with tilt = Counted_tilt.tilt w.camera } in
   w.plan <- Planned_dodge.seen w.plan ~leg ~walk:w.gap picture;
   w.want <- want w ~leg ~t_ms
 

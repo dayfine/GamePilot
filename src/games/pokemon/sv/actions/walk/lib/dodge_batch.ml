@@ -36,6 +36,7 @@ let left_at (state : state) ~start ~hold_ms at_ms =
   hold_ms - max 0 (min hold_ms (int_of_float gone))
 
 let make setup (state : state) ~hold_ms recorded rest start =
+  let before = state in
   let state = Next.after_run_on setup state ~start in
   let w =
     {
@@ -52,9 +53,11 @@ let make setup (state : state) ~hold_ms recorded rest start =
       ground_center = state.ground_center;
       last_ground = state.last_ground;
       wall = state.wall;
+      camera = state.camera;
     }
   in
   let state = started setup state ~start ~hold_ms recorded in
+  let state = Next.sent ~before state ~start rest in
   let pose_moves = if state.steered then recorded else rest in
   (start, w, state, Dodge_frame.on_frame setup w ~start ~state ~pose_moves rest)
 

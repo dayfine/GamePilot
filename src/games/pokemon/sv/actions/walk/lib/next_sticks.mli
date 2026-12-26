@@ -15,6 +15,10 @@ val turned :
     asked for; a planned walk's old sticks, these moves sent at [start], run on
     until then. *)
 
+val sent : before:state -> state -> start:float -> moves -> state
+(** With these sticks, started now, among those the walk has sent; [before] is
+    the state they were asked for in. *)
+
 val keeps_sticks : setup -> watch -> bool
 (** Whether the sticks that end here run on until the next ones start: a planned
     walk's turn does not stop the player. *)

@@ -803,6 +803,26 @@ let kept_running ?planned () =
     is_ok;
   !kept
 
+(* Whether the walk turns from a Pokémon that shows in the same pixels, once its
+   camera has been pushed so for a second. *)
+let turns_after_a_push up =
+  let push = { (forward 1000) with right_stick = (0., up) } in
+  let far = { ahead with y = 500.; w = 30.; h = 40. } in
+  let seen t = if t > 1500. && t <= 2500. then [ far ] else [] in
+  let steps, sent, _ = fake ~seen () in
+  assert_that
+    (Dodge_sticks.play steps
+       ~planned:{ planned with tilt = Sv_walk.Counted_tilt.usual }
+       [ push; forward 3000 ])
+    is_ok;
+  List.exists (fun s -> Float.abs s.stick_x > 0.2) (sent ())
+
+(* Low in a picture taken from high up is near; in one taken level it is not. *)
+let places_by_the_tilt_the_sticks_made _ =
+  let turns = equal_to ~printer:string_of_bool in
+  assert_that (turns_after_a_push (-1.)) (turns true);
+  assert_that (turns_after_a_push 1.) (turns false)
+
 let every_turn kept =
   all_of [ not_ is_empty; each (equal_to ~printer:string_of_bool kept) ]
 
@@ -882,6 +902,8 @@ let () =
            "a planned dodge takes the open side" >:: takes_the_open_side;
            "the open side holds between two looks"
            >:: the_open_side_holds_between_looks;
+           "a planned walk places by the tilt its sticks made"
+           >:: places_by_the_tilt_the_sticks_made;
            "only a planned walk's turn keeps the stick held"
            >:: only_a_planned_turn_keeps_the_stick;
            "nothing left to run: the walk still stands"

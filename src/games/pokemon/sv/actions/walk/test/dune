@@ -383,6 +383,11 @@
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
 
 (test
+ (name test_counted_tilt)
+ (modules test_counted_tilt)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))
+
+(test
  (name test_pokemon_tracks)
  (modules test_pokemon_tracks)
  (libraries ounit2 matchers gamepilot.sv_walk))

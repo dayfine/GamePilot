@@ -28,6 +28,7 @@ let resumed (state : state) (w : watch) ~deg ~tap =
     ground_center = w.ground_center;
     last_ground = w.last_ground;
     wall = w.wall;
+    camera = w.camera;
   }
 
 (* A planned walk's turn lets nothing go; its end does. *)
@@ -93,6 +94,15 @@ let onto_stands (setup : setup) (state : state) (w : watch) =
   ( { setup with recording = setup.stands; stands = []; standing = true },
     { state with plan = Planned_dodge.standing state.plan; tail = false } )
 
+let sent ~(before : state) (state : state) ~start moves =
+  let asked_ms =
+    Option.fold ~none:start ~some:(fun (r : runs_on) -> r.at_ms) before.runs_on
+  in
+  let batch : Sent_sticks.batch =
+    { asked_ms; from_ms = start; moves = turned_moves state.deg moves }
+  in
+  { state with sent = Sent_sticks.add state.sent batch }
+
 (* The old sticks ran on from the turn's frame to these ones' start. *)
 let ran_on (setup : setup) (state : state) ~start (r : runs_on) =
   let dt_ms = Float.max 0. (start -. r.at_ms) in
@@ -151,9 +161,14 @@ let after_battle setup moves state ~now ~left =
     centre = Corridor_edges.empty_centre;
     ground_center = Ground_centering.initial;
     last_ground = None;
+    camera = Counted_tilt.after_battle ~t_ms:now;
   }
 
-let first setup moves : state =
+let first (setup : setup) moves : state =
+  let tilt =
+    Option.fold setup.planned ~none:Counted_tilt.usual
+      ~some:(fun (leg : Planned_dodge.leg) -> leg.tilt)
+  in
   {
     gap = on_recording setup moves;
     plan = Planned_dodge.calm;
@@ -176,4 +191,6 @@ let first setup moves : state =
     turned_off = false;
     runs_on = None;
     wall = Wall_turn.start;
+    sent = Sent_sticks.none;
+    camera = Counted_tilt.start ~tilt ~t_ms:0.;
   }

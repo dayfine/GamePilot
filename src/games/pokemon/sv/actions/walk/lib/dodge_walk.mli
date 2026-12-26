@@ -71,14 +71,17 @@ type state = {
   runs_on : runs_on option;
       (** the sticks before, until these start; none once they let go *)
   wall : Wall_turn.t;  (** the turn from a rock it is pressed against *)
+  sent : Sent_sticks.t;  (** the batches so far, this one with them *)
+  camera : Counted_tilt.t;  (** how far down the camera looks *)
 }
 (** A wide-gap walk between batches. *)
 
 type setup = {
   avoid : bool;
   planned : Planned_dodge.leg option;
-      (** dodge by {!Planned_dodge} on this leg; none for {!Pokemon_dodge} and
-          {!Alert_escape} at every picture *)
+      (** dodge by {!Planned_dodge} on this leg, its tilt the one the walk
+          begins with; none for {!Pokemon_dodge} and {!Alert_escape} at every
+          picture *)
   stands : Sv_rules.Walk_args.stick_move list;
       (** a planned walk's moves that stand, played once its line has ended *)
   standing : bool;  (** it stands: nothing turns it *)
@@ -123,6 +126,7 @@ type watch = {
   mutable last_ground : Sv_readers.Walkable_ground.reading option;
       (** the last look at the ground *)
   mutable wall : Wall_turn.t;  (** as the state's *)
+  mutable camera : Counted_tilt.t;  (** as the last picture showed it *)
 }
 (** What a batch's frames add up to: the walk's place off its line, the turn and
     tap the last frame asked for (toward the followed landmark, or back onto the
