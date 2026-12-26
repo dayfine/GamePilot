@@ -58,3 +58,14 @@
   gamepilot.wire
   gamepilot.sv_rules
   gamepilot.sv_nav))
+
+(test
+ (name test_camera_pushes)
+ (modules test_camera_pushes)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
+ (name test_landmark_steering)
+ (modules test_landmark_steering)
+ (deps station_3_lawn.json)
+ (libraries ounit2 matchers yojson gamepilot.sv_rules gamepilot.sv_nav))
