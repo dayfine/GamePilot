@@ -52,7 +52,7 @@ val scene_box_id : string
 (** The scene text box's probe id (where the grid's slot 5 bar is). *)
 
 val slot_probe_id : int -> string
-(** Slot [1..6]'s name bar probe id, at the bar's left end. *)
+(** Slot [1..6]'s name bar probe id, over the whole bar. *)
 
 val probes : Wire.probe_spec list
 (** Every probe {!classify} reads. *)

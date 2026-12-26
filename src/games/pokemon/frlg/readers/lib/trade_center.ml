@@ -19,11 +19,11 @@ let yes_no_box_id = "trade_center.yes_no_box"
 let cancel_probe_id = "trade_center.cancel"
 let scene_box_id = "trade_center.scene_box"
 let slot_probe_id slot = Printf.sprintf "trade_center.slot%d" slot
-let bar_w = 0.0115
-let bar_h = 0.029
-let left_col_x = 0.0385
-let right_col_x = 0.269
-let top_row_y = 0.307
+let bar_w = 0.19
+let bar_h = 0.036
+let left_col_x = 0.036
+let right_col_x = 0.268
+let top_row_y = 0.303
 let row_step = 0.251
 
 let slot_box slot : Wire.box =
@@ -44,7 +44,7 @@ let own_boxes : (string * Wire.box) list =
     (action_box_id, Wire.{ x = 0.954; y = 0.832; w = 0.019; h = 0.029 });
     (yes_no_box_id, Wire.{ x = 0.885; y = 0.731; w = 0.019; h = 0.02 });
     (cancel_probe_id, Wire.{ x = 0.8365; y = 0.933; w = 0.019; h = 0.029 });
-    (scene_box_id, slot_box 5);
+    (scene_box_id, Wire.{ x = 0.0385; y = 0.809; w = 0.0115; h = 0.029 });
   ]
   @ List.map (fun s -> (slot_probe_id s, slot_box s)) slots
 
@@ -70,9 +70,7 @@ type thresholds = {
   tag_min_g : float;
   tag_max_g : float;
   tag_max_b : float;
-  bar_min_r : float;
-  bar_max_g : float;
-  bar_max_b : float;
+  bar_min_tint : float;
   cancel_min_r : float;
   cancel_min_g : float;
   white_min : float;
@@ -85,19 +83,19 @@ type thresholds = {
 }
 
 (* The name tags' orange is about (226, 170, 89); a chosen slot's name bar
-   about (255, 97, 13), the others the panel's blue (60, 63, 198); CANCEL's
-   middle about (219, 179, 73) chosen, (200, 128, 58) not; the windows' white
-   has no tint (the cream walls are yellow, the panel blue); the scenes' text
-   box is about (39, 91, 119). *)
+   about (255, 97, 13), the others the panel's blue (60, 63, 198). A ten-letter
+   name covers its whole bar, but its white and grey letters have no tint: the
+   bar's mean red less blue is above 65 chosen, below -20 not. CANCEL's middle
+   is about (219, 179, 73) chosen, (200, 128, 58) not; the windows' white has
+   no tint (the cream walls are yellow, the panel blue); the scenes' text box
+   is about (39, 91, 119). *)
 let cfg =
   {
     tag_min_r = 190.;
     tag_min_g = 120.;
     tag_max_g = 210.;
     tag_max_b = 130.;
-    bar_min_r = 200.;
-    bar_max_g = 150.;
-    bar_max_b = 70.;
+    bar_min_tint = 20.;
     cancel_min_r = 170.;
     cancel_min_g = 152.;
     white_min = 215.;
@@ -114,8 +112,7 @@ let is_tag (s : Solid_color.stats) =
   && s.mean.g <= cfg.tag_max_g && s.mean.b <= cfg.tag_max_b
 
 let is_chosen_bar (s : Solid_color.stats) =
-  s.mean.r >= cfg.bar_min_r && s.mean.g <= cfg.bar_max_g
-  && s.mean.b <= cfg.bar_max_b
+  s.mean.r -. s.mean.b >= cfg.bar_min_tint
 
 let is_chosen_cancel (s : Solid_color.stats) =
   s.mean.r >= cfg.cancel_min_r && s.mean.g >= cfg.cancel_min_g
