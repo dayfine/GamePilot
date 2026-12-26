@@ -27,12 +27,14 @@ val default_max_interruptions : int
 val walk_leg :
   ?max_interruptions:int ->
   ?hold_watchers:Watch_along.t list ->
+  ?measured:(Grid_trace.Leg_record.Interrupt.t -> int option) ->
   t ->
   Leg_spec.t ->
   Leg_spec.result
 (** Walks the leg from a standstill facing its way. [hold_watchers] see every
-    hold's frames but stop nothing. Raises {!Interrupted_too_often} past
-    [max_interruptions] (default {!default_max_interruptions}). *)
+    hold's frames but stop nothing. [measured]: the open leg's tiles walked once
+    an interrupt is cleared ([None]: by its timing). Raises
+    {!Interrupted_too_often} past {!default_max_interruptions}. *)
 
 val clear_late_interrupts :
   ?max_interruptions:int ->
