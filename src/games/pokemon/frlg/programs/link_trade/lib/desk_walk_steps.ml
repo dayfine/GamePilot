@@ -50,6 +50,35 @@ let with_probes f =
     (Frlg_readers.Dialog.probes @ Frlg_readers.Upstairs_column.probes)
     f
 
+let escort_wait_ms = 30_000
+let column_steady_ms = 1500
+
+(* The column while no text box shows. *)
+let free_column m =
+  if Frlg_readers.Dialog.dialog_up m then None
+  else Frlg_readers.Upstairs_column.player_x m
+
+(* The attendant walks the player out and says goodbye before the pad is free,
+   and the column reads for a frame or two on the way: it counts once it has
+   stayed the same. *)
+let rec settled_column ~deadline =
+  let left_ms = int_of_float (deadline -. Effects.now ()) in
+  if left_ms <= 0 then None
+  else
+    match
+      Effects.await ~timeout_ms:left_ms (fun m ->
+          Option.is_some (free_column m))
+    with
+    | Effects.Timeout -> None
+    | Effects.Holds m ->
+        let column = free_column m in
+        if holds_within column_steady_ms (fun m -> free_column m <> column) then
+          settled_column ~deadline
+        else column
+
+let read_settled_column () =
+  settled_column ~deadline:(Effects.now () +. float_of_int escort_wait_ms)
+
 let stairs_wait_ms = 4000
 
 let read_downstairs () =
@@ -92,7 +121,7 @@ let walk_out ~log () =
 
 let door_steps ~log : Door_walk.game_steps =
   {
-    read_upstairs = read_column;
+    read_upstairs = read_settled_column;
     read_downstairs;
     tap;
     turn =
@@ -103,6 +132,6 @@ let door_steps ~log : Door_walk.game_steps =
 
 let with_door_probes f =
   Effects.with_probes
-    (Frlg_readers.Upstairs_column.probes @ Frlg_readers.Downstairs_column.probes
-   @ Frlg_readers.Screen_facts.probes)
+    (Frlg_readers.Dialog.probes @ Frlg_readers.Upstairs_column.probes
+   @ Frlg_readers.Downstairs_column.probes @ Frlg_readers.Screen_facts.probes)
     f

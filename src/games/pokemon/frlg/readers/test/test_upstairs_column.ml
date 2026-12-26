@@ -3,7 +3,8 @@
    on B): xNN-* stand on map x = NN (checked by talking: the Direct Corner
    attendant answers on x10-*, and one tap from x09-* and x11-* reached it),
    on row 4 below the counter or, *-row5, a row lower; *-talk shows the
-   attendant's text box; none-* are outdoors at a Center's door, the
+   attendant's text box, *-below-trade-door the player just out of the Trade
+   Center; none-* are outdoors at a Center's door, the
    battle-record screen and the Trade Center (blue steps against the black),
    where no column reads. The 640x360 none-trade-room-* are the Trade
    Center as each player leaves it after a trade. The fixtures are

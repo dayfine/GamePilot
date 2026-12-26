@@ -1,5 +1,10 @@
 (tests
- (names test_link_trade test_live_link_trade test_desk_walk test_door_walk)
+ (names
+  test_link_trade
+  test_live_link_trade
+  test_desk_walk
+  test_door_walk
+  test_escort_wait)
  (libraries
   ounit2
   matchers
@@ -17,4 +22,5 @@
   image_probe_fixtures
   yojson)
  (deps
-  (glob_files ../../../readers/test/fixtures/link_trade.*.jsonl)))
+  (glob_files ../../../readers/test/fixtures/link_trade.*.jsonl)
+  ../../../readers/test/fixtures/upstairs_column.switch.probes.jsonl))
