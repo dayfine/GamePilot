@@ -112,19 +112,24 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
   let walker = walker t ~beaten leg ~running ~wild in
   let spec = { spec with stop_if_blocked = true } in
   let still = Leg_end_still.create () in
-  let hold_spec spec =
+  (* Counted from the screen (Walked_tiles.counts), a wild battle on the way
+     too: its flash's timing can be a tile off. *)
+  let count =
+    Walked_tiles.count_from (Walked_tiles.before_hold ~tiles:spec.tiles leg)
+  in
+  let hold_spec ?measured spec =
     let fade = Grid_walker.Watch_along.create Warp_wait.faded in
     let hold_watchers =
       if leg.warps then [ fade ] else [ Leg_end_still.hold_watcher still ]
     in
-    let result = Grid_walker.Leg_walker.walk_leg ~hold_watchers walker spec in
+    let result =
+      Grid_walker.Leg_walker.walk_leg ~hold_watchers ?measured walker spec
+    in
     if result.stopped then raise (Leg_blocked Sign_ahead);
     fade
   in
-  (* Counted from the screen (Walked_tiles.counts). *)
-  let before = Walked_tiles.before_hold ~tiles:spec.tiles leg in
   let rec do_hold spec =
-    let fade = hold_spec spec in
+    let fade = hold_spec ~measured:(Walked_tiles.measured count spec) spec in
     if leg.warps then
       wait_out_warp t ~hold_again:(fun () -> hold_spec spec) fade leg;
     if Option.is_none count_later then
@@ -135,7 +140,7 @@ let hold t ~beaten (leg : Connected_maps.place Grid_planning.Leg.t)
         hold_after_late t leg spec ~again:(fun () -> do_hold spec)
   in
   do_hold spec;
-  let held : Walked_tiles.held = { spec; before; holds = 1 } in
+  let held = Walked_tiles.held_from count spec in
   let may_be_blocked = Walked_tiles.may_be_blocked t.world leg in
   let hold rest = ignore (hold_spec rest : Grid_walker.Watch_along.t) in
   match count_later with

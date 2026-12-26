@@ -67,7 +67,7 @@ type verdict =
   | Walked_all  (** The leg's tiles, or no clear count. *)
   | Hold_rest of int
       (** Short where someone may block a step, on a leg with wild battles (one
-          placed by a flash seen late), or short of a wall: the tiles walked,
+          {!measured} could not count), or short of a wall: the tiles walked,
           the rest held again. *)
   | Stopped_short of Pokemon_engine.Failure.cause
       (** [walk_short]: an open leg with no wild battles, which no one wanders
@@ -84,6 +84,21 @@ val verdict :
     ([None]: all, or no clear count); a hold again to a wall that moved nothing
     is at its end. *)
 
+type count
+(** How far a leg got, counted from the last still shot on it. *)
+
+val count_from : Boulder_press.image option -> count ref
+(** No tile walked yet, from the shot before the leg ([None]: not counted). *)
+
+val measured :
+  count ref ->
+  Grid_walker.Leg_spec.t ->
+  Grid_trace.Leg_record.Interrupt.t ->
+  int option
+(** After a wild battle: the leg's tiles walked so far, read from a new shot,
+    from which the rest is then counted. [None], with nothing changed, when the
+    count is unclear and after anything else. *)
+
 type held = {
   spec : Grid_walker.Leg_spec.t;  (** What was held. *)
   before : Boulder_press.image option;
@@ -91,6 +106,9 @@ type held = {
   holds : int;  (** Holds so far, this one among them: from 1. *)
 }
 (** A hold whose tiles are not counted yet. *)
+
+val held_from : count ref -> Grid_walker.Leg_spec.t -> held
+(** The leg's first hold, to be counted from its last {!measured} tile. *)
 
 val count_hold :
   log:(string -> unit) ->

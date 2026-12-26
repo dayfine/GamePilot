@@ -199,9 +199,9 @@ let short_cause (spec : Grid_walker.Leg_spec.t) walked =
 (* A hold to a wall that ends short may have started nearer the wall than
    reckoned: the rest is held again, and a hold again that moves nothing is at
    the wall, the leg's end (the fork's judge_movement takes such a bump as
-   walked). So is the rest of a leg with wild battles: a battle mid-leg is
-   placed by its flash's timing, which the Switch's video lag (about 200 ms)
-   puts a tile too far on a running leg. *)
+   walked). So is the rest of a leg with wild battles: a battle mid-leg whose
+   tiles [measured] cannot count is placed by its flash's timing, which the
+   Switch's video lag (about 200 ms) puts a tile too far on a running leg. *)
 let verdict ~may_be_blocked ~wild ~held_again (spec : Grid_walker.Leg_spec.t)
     ~short =
   match short with
@@ -210,11 +210,36 @@ let verdict ~may_be_blocked ~wild ~held_again (spec : Grid_walker.Leg_spec.t)
   | Some walked when may_be_blocked || wild || spec.to_wall -> Hold_rest walked
   | Some walked -> Stopped_short (short_cause spec walked)
 
+(* How far a leg got, counted from the last still shot on it. *)
+type count = { from : Boulder_press.image option; walked : int }
+
+let count_from from = ref { from; walked = 0 }
+
+let measured_now count (spec : Grid_walker.Leg_spec.t) =
+  let ( let* ) = Option.bind in
+  let left = spec.tiles - !count.walked in
+  let* before = !count.from in
+  let* after = shot () in
+  let* n = tiles_walked ~before ~after spec.direction ~max_tiles:left in
+  if n < most_tiles spec.direction || n = left then (
+    let walked = !count.walked + n in
+    count := { from = Some after; walked };
+    Some walked)
+  else None
+
+let measured count spec : Grid_trace.Leg_record.Interrupt.t -> int option =
+  function
+  | Wild_battle -> measured_now count spec
+  | Dialogue | Trainer | Scene | Blocked -> None
+
 type held = {
   spec : Grid_walker.Leg_spec.t;
   before : Boulder_press.image option;
   holds : int;
 }
+
+let held_from count spec =
+  { spec = rest_of spec ~walked:!count.walked; before = !count.from; holds = 1 }
 
 let count_hold ~log ~may_be_blocked ~wild ~hold { spec; before; holds } =
   let after = Option.bind before (fun _ -> shot ()) in
