@@ -42,14 +42,18 @@ let holding_walk_probes (inputs : Sv_inputs.t) checkpoint
       play
   else play ()
 
+let holding_place_log (inputs : Sv_inputs.t) checkpoint ~log play =
+  let maps =
+    if Story.walks_and_talks checkpoint then inputs.place_maps else None
+  in
+  Sv_walk.Live_place_log.holding ~log maps play
+
 let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
     ~backend report =
   let memory = Live_walk_and_talk.memory () in
   let run ~on_event =
     holding_walk_probes inputs checkpoint ~backend @@ fun () ->
-    Sv_walk.Live_place_log.holding ~picture:backend.viewport ~log
-      inputs.place_maps
-    @@ fun place_log ->
+    holding_place_log inputs checkpoint ~log @@ fun place_log ->
     Story.run ~on_event ~save_end ~log ~backend ~l_stick_png:inputs.l_stick_png
       ~options:inputs.options
       ~new_game:(play_new_game inputs ~log ~backend)

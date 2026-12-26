@@ -120,9 +120,8 @@ let played ?(stops = false) ?(screen = Sv_walk.Walk_and_talk.nothing) files
     | _ -> None
   in
   let ahead =
-    match Wire.stick 0. 1. with
-    | Ok left_stick -> Wire.press ~left_stick ~hold_ms:1000 ~cooldown_ms:0 []
-    | Error e -> assert_failure e
+    let left_stick = Result.get_ok (Wire.stick 0. 1.) in
+    Wire.press ~left_stick ~hold_ms:1000 ~cooldown_ms:0 []
   in
   let race place_log _ =
     ignore
@@ -134,7 +133,7 @@ let played ?(stops = false) ?(screen = Sv_walk.Walk_and_talk.nothing) files
         : bool)
   in
   let walk () =
-    Live.holding ~picture
+    Live.holding
       ~log:(fun line -> lines := line :: !lines)
       files
       (fun place_log -> List.iter (race place_log) races)
@@ -149,13 +148,10 @@ let played ?(stops = false) ?(screen = Sv_walk.Walk_and_talk.nothing) files
 let texts = equal_to ~printer:(String.concat "\n")
 let bool_is = equal_to ~printer:string_of_bool
 
-let says text line =
-  assert_bool (line ^ "\nlacks " ^ text) (Strings.Contains.substring line text)
-
-let only_line p =
-  match p.lines with
-  | [ line ] -> line
-  | lines -> assert_failure ("not one line:\n" ^ String.concat "\n" lines)
+let says text =
+  matching ~msg:("no " ^ text)
+    (fun line -> if Strings.Contains.substring line text then Some () else None)
+    (equal_to ())
 
 let test_off_sends_only_the_races _ =
   let p = played None [ []; [] ] in
@@ -183,19 +179,19 @@ let test_maps_change_between_races_only _ =
 let test_a_place_is_logged_once _ =
   let seen = frame 9 1000. [ hit 0.8; hit (-0.2); hit (-1.2) ] in
   let p = played (Some (maps_at 0.)) [ [ seen; seen ] ] in
-  says "believed right 0.00 ahead 0.80" (only_line p)
+  assert_that p.lines (elements_are [ says "believed right 0.00 ahead 0.80" ])
 
 (* The dodge's own readers rest on the frame, which has nothing of theirs. *)
 let test_a_place_is_logged_between_two_looks _ =
   let screen = { Sv_walk.Walk_and_talk.nothing with overworld = true } in
   let seen = frame 9 1000. [ hit 0.8; hit (-0.2); hit (-1.2) ] in
   let p = played ~screen (Some (maps_at 0.)) [ [ seen ] ] in
-  says "believed right 0.00 ahead 0.80" (only_line p)
+  assert_that p.lines (elements_are [ says "believed right 0.00 ahead 0.80" ])
 
 let test_a_stopped_race_logs_its_place _ =
   let seen = frame 9 900. [ hit 0.6; hit (-0.4); hit (-1.4) ] in
   let p = played ~stops:true (Some (maps_at 0.)) [ [ seen ] ] in
-  says "believed right 0.00 ahead 0.60" (only_line p)
+  assert_that p.lines (elements_are [ says "believed right 0.00 ahead 0.60" ])
 
 let test_no_maps_is_said_once _ =
   let seen seq = frame seq (float_of_int (100 * seq)) [ None; None; None ] in
@@ -206,7 +202,7 @@ let test_maps_the_probe_refuses _ =
   let files = { (maps_at 0.) with focal = -1. } in
   let p = played (Some files) [ [] ] in
   assert_that p.wire (texts [ "race" ]);
-  says "place: not read, " (only_line p)
+  assert_that p.lines (elements_are [ says "place: not read, " ])
 
 let () =
   run_test_tt_main

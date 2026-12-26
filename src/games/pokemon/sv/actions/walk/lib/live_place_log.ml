@@ -34,7 +34,7 @@ let still =
     { left = 0.; top = 328.; right = 140.; bottom = 352. };
   ]
 
-let exclude b : Wire.Keyframe_match.box =
+let share_of_picture b : Wire.box =
   {
     x = b.left /. study_w;
     y = b.top /. study_h;
@@ -42,18 +42,11 @@ let exclude b : Wire.Keyframe_match.box =
     h = (b.bottom -. b.top) /. study_h;
   }
 
-(* Within the game's picture, wherever it sits in the frame. *)
-let box ~(picture : Wire.box) : Wire.box =
-  let b = exclude read_box in
-  {
-    x = picture.x +. (b.x *. picture.w);
-    y = picture.y +. (b.y *. picture.h);
-    w = b.w *. picture.w;
-    h = b.h *. picture.h;
-  }
+let exclude b : Wire.Keyframe_match.box =
+  let { Wire.x; y; w; h } = share_of_picture b in
+  { x; y; w; h }
 
-(* Read as often as it can be, the place held the sticks up (p99 170 ms late
-   for 73); at this pace it did not. *)
+(* Read as often as it can be, the place holds the sticks up. *)
 let min_dt_ms = 300.
 
 let upload (m : Point_map_files.map) =
@@ -61,12 +54,14 @@ let upload (m : Point_map_files.map) =
     Effects.Camera_place.upload_map ~points:m.points ~descriptors:m.descriptors
   )
 
-let probe ~picture (params : Wire.Camera_place.params) hashes maps =
+let probe (params : Wire.Camera_place.params) hashes maps =
   let hash (m : Log.map) = List.assoc_opt m.name hashes in
-  Wire.camera_place_probe ~id ~box:(box ~picture) ~delivery:Latest
+  Wire.camera_place_probe ~id
+    ~box:(share_of_picture read_box)
+    ~delivery:Latest
     { params with maps = List.filter_map hash maps }
 
-let make ~picture ~log (files : Point_map_files.t) =
+let make ~log (files : Point_map_files.t) =
   let hashes = List.map upload files.maps in
   let params =
     Wire.Camera_place.params ~exclude:(List.map exclude still) ~min_dt_ms
@@ -81,7 +76,7 @@ let make ~picture ~log (files : Point_map_files.t) =
     (fun params ->
       {
         maps;
-        probe = probe ~picture params hashes;
+        probe = probe params hashes;
         log;
         asked;
         place = None;
@@ -92,8 +87,8 @@ let make ~picture ~log (files : Point_map_files.t) =
       })
     (params first)
 
-let holding ~picture ~log files f =
-  match Option.map (make ~picture ~log) files with
+let holding ~log files f =
+  match Option.map (make ~log) files with
   | None -> f None
   | Some (Error e) ->
       log ("place: not read, " ^ e);

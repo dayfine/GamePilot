@@ -10,11 +10,7 @@ type t
 (** A checkpoint's log, its probe held. *)
 
 val holding :
-  picture:Wire.box ->
-  log:(string -> unit) ->
-  Point_map_files.t option ->
-  (t option -> 'a) ->
-  'a
+  log:(string -> unit) -> Point_map_files.t option -> (t option -> 'a) -> 'a
 (** Uploads the maps and holds one probe, ["place"], while the function runs;
     only what it is given changes that probe's maps, so they change only while
     it is held. With no maps nothing is sent. Maps the probe cannot take are
