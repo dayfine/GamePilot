@@ -57,8 +57,7 @@ val play :
   game_steps ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
-(** The moves, resumed after each wild battle for the time left. [Ok] when a
-    talk or the walk's own battle starts (the next leg sees it), unless
-    [no_dialog]: then a talk fails them, [unexpected_dialog] (a fall's warp
-    back). [direction_unread], [leg_interrupted] after 3 resumes,
-    [stick_refused] for a stick the daemon would refuse. *)
+(** The moves, resumed after each wild battle for the time left. [Ok] at a talk
+    or the walk's own battle (the next leg sees it); with [no_dialog] a talk
+    fails them, [unexpected_dialog]. [direction_unread], [leg_interrupted] after
+    3 resumes, [stick_refused] for a stick the daemon would refuse. *)

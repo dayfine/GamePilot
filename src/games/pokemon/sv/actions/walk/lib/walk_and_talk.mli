@@ -27,11 +27,10 @@ val walk :
   ends_on_foot:bool ->
   Sv_rules.Walk_args.t ->
   (Travel_change.tracked, Engine_run.Failure.cause) result
-(** The walk from [from]: its [by], [recenter], path and end; returns how the
-    player travels after (on foot through a door, or with [ends_on_foot] unless
-    it ends in a battle). Routes, ride legs and [wild_move] timed sticks fight
-    wild battles. Fails as [mount_refused], [walk_failed], [leg_interrupted],
-    [stick_refused]. *)
+(** The walk from [from]; returns how the player travels after (on foot through
+    a door, or with [ends_on_foot] unless it ends in a battle). Routes, ride
+    legs and [wild_move] timed sticks fight wild battles. Fails as
+    [mount_refused], [walk_failed], [leg_interrupted], [stick_refused]. *)
 
 val dismount :
   game_steps -> name:string -> (unit, Engine_run.Failure.cause) result

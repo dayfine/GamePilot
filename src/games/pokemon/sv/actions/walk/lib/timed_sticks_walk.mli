@@ -16,6 +16,5 @@ val play :
   (unit, Engine_run.Failure.cause) result
 (** The moves back to back: blind with [Fight None], else a battle met as [wild]
     says. [dodge_pokemon] steers them with [Flee_and_go] alone; a fall is then
-    [leg_fell]. [no_dialog] fails them, [unexpected_dialog], on a dialog: any
-    frame's when steered, else one found after a battle's cut. [stick_refused]
-    for a stick the daemon would refuse. *)
+    [leg_fell]. [no_dialog] fails them on a dialog, [unexpected_dialog]; a stick
+    the daemon would refuse, [stick_refused]. *)
