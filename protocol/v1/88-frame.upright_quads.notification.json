@@ -1,0 +1,34 @@
+{
+  "jsonrpc": "2.0",
+  "method": "frame",
+  "params": {
+    "seq": 5122,
+    "load": 0,
+    "t_ms": 85420.6,
+    "probes": {
+      "huts.panels": {
+        "kind": "core.upright_quads@1",
+        "quads": [
+          {
+            "left": 870.0,
+            "right": 918.0,
+            "top": [438.5, 436.25],
+            "bottom": [540.0, 538.75],
+            "level": 168,
+            "fit": 0.95,
+            "over": 0.125
+          },
+          {
+            "left": 918.0,
+            "right": 1038.0,
+            "top": [436.0, 441.0],
+            "bottom": [538.0, 540.5],
+            "level": 126,
+            "fit": 0.875,
+            "over": 0.0
+          }
+        ]
+      }
+    }
+  }
+}

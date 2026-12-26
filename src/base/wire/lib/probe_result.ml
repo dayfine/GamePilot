@@ -28,6 +28,7 @@ type probe_result =
   | Motion_flow of Motion_flow.t
   | Keyframe_match of Keyframe_match.t
   | Camera_place of Camera_place.t
+  | Upright_quads of Upright_quads.t
   | Other of json
 
 let color_stats_of_json what j =
@@ -97,6 +98,9 @@ let probe_result_of_json j =
   else if kind = Probe.camera_place_kind then
     let+ place = Camera_place.of_json what j in
     Camera_place place
+  else if kind = Probe.upright_quads_kind then
+    let+ quads = Upright_quads.of_json what j in
+    Upright_quads quads
   else probe_result_of_kind what j kind
 
 let json_of_color_stats mean stddev =
@@ -136,6 +140,7 @@ let json_of_probe_result = function
   | Motion_flow mf -> Motion_flow.to_json mf
   | Keyframe_match hits -> Keyframe_match.to_json hits
   | Camera_place place -> Camera_place.to_json place
+  | Upright_quads quads -> Upright_quads.to_json quads
   | Other j -> j
 
 let probes_of_json what j =

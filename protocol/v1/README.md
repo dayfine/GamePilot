@@ -1,4 +1,4 @@
-# Wire protocol v1.36
+# Wire protocol v1.37
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -65,6 +65,9 @@ v1.36 adds `open` and `ground_under` to `core.find@1`
 `86-frame.find_open_ground_under.notification.json`), both optional and GamePilot's own, for objects
 side by side on plain ground (a row of huts). A daemon before v1.36 refuses them with -32602; a v1.35
 program sends neither.
+v1.37 adds `core.upright_quads@1` (`87-subscribe.upright_quads.request.json`,
+`88-frame.upright_quads.notification.json`): pale four-sided figures with upright sides near a line.
+`hello` lists it; a v1.36 program never subscribes it.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one
@@ -492,6 +495,33 @@ choose a unit in which that is close by.
 
 It has no threshold: the program decides from these numbers, and from whether the maps agree,
 whether to believe a place.
+
+`core.upright_quads@1` (v1.37) finds four-sided figures with upright sides (walls, signs, doors) near
+a line. GamePilot's own. Lengths and places are in game pixels of the picture. `line` is one or more
+points [x, y], `x` ascending: straight between them, level beyond the ends. The search covers `box`
+from `above` over the line to `below` under it (both >= 0), on the picture resized to `scale`
+(0 < `scale` <= 1) and smoothed by a 3 x 3 median. At every level from 255 down to `first_level` in
+steps of `level_step` (integers 1..255, counted from `first_level`), each 4-connected region of pixels
+whose darkest channel is at least the level is fitted by a quad when it is at least `min_height` high
+(> 0). All of these are required, and one missing or out of range is -32602. `quads` lists the quads,
+the palest level first; one figure can come at several levels.
+
+Left out, counted in the resized picture: a region under 5 columns wide, one that reaches into the 2
+columns at either side of `box`, one that reaches the search's bottom in any column, and one whose
+quad's top is within 4 rows of the search's highest row, or within 1 row of the search's top in the
+column under its middle. Where the line jumps, the search's top may cut a figure in other columns.
+
+The daemon searches in its frame loop. Levels, `scale` and the searched area set the cost: about 10 ms
+for 18 levels of 350 rows of a 1920x1080 picture at `scale` 2/3, 0.25 to 0.55 s at 255 levels of the
+whole picture at `scale` 1 with no limit on height and fit.
+
+- `left`, `right`: the upright sides, the medians of the region's row ends. `top`, `bottom`: [at the
+  left side, at the right side]. All rounded to 1e-3.
+- `level`: the region's. `fit`: the region with its holes filled against the quad, pixels in both over
+  pixels in either (1e-6); below `min_fit` (0..1) the quad is not reported.
+- `over` (optional: a list of ranges as `core.find@1`'s `filters`, read by the optional `space` as
+  there; an empty one is -32602): `over`, the share of those colours in the quad's own height right
+  above its top (1e-6). What a figure hides is not above it: the ground above a wall says it is no wall.
 
 `core.color_count@1` takes `min` and `max`, [r, g, b] integers 0..255 with `min` <= `max` per
 channel (else -32602), and counts the box's pixels whose every channel lies in `min`..`max`, both

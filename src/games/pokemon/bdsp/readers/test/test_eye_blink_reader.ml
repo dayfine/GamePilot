@@ -25,6 +25,7 @@ type probe_spec = Wire.probe_spec = {
   motion_flow : Wire.Motion_flow.params option;
   keyframe : Wire.Keyframe_match.params option;
   camera_place : Wire.Camera_place.params option;
+  upright_quads : Wire.Upright_quads.params option;
   scale : float option;
 }
 [@@deriving test_matcher]
@@ -55,7 +56,7 @@ let test_eye_probe_spec _ =
            ~delivery:(equal_to Wire.Every) ~template:(equal_to (Some hash))
            ~ink:is_none ~skip_seams:(equal_to false) ~color_range:is_none
            ~test:is_empty ~find:is_none ~motion_flow:is_none ~keyframe:is_none
-           ~camera_place:is_none ~scale:is_none;
+           ~camera_place:is_none ~upright_quads:is_none ~scale:is_none;
        ])
 
 let frame : Wire.frame =

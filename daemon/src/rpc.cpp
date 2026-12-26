@@ -248,17 +248,39 @@ bool optional_skip_seams(const pa::JsonObject& probe, const ProbeSpec& spec) {
   return skip->to_boolean_default();
 }
 
+// One or more color ranges at `key`.
+std::vector<ColorRange> require_ranges(const pa::JsonObject& params,
+                                       const char* key,
+                                       const std::string& probe_id) {
+  std::vector<ColorRange> ranges;
+  for (const pa::JsonValue& item : require_array(params, key)) {
+    ranges.push_back(
+        require_color_range(require_object(item, "filter"), probe_id));
+  }
+  if (ranges.empty()) {
+    throw RpcError(kInvalidParams,
+                   std::string(key) + " needs a range: " + probe_id);
+  }
+  return ranges;
+}
+
+// Whether the optional `space` of a probe's ranges is hsv; rgb when absent.
+bool optional_hsv(const pa::JsonObject& probe, const std::string& probe_id) {
+  if (probe.get_value("space") == nullptr) {
+    return false;
+  }
+  const std::string space = require_string(probe, "space");
+  if (space != "hsv" && space != "rgb") {
+    throw RpcError(kInvalidParams, "space must be rgb or hsv: " + probe_id);
+  }
+  return space == "hsv";
+}
+
 // core.find@1's params.
 FindSpec require_find(const pa::JsonObject& probe,
                       const std::string& probe_id) {
   FindSpec find;
-  for (const pa::JsonValue& item : require_array(probe, "filters")) {
-    find.filters.push_back(
-        require_color_range(require_object(item, "filter"), probe_id));
-  }
-  if (find.filters.empty()) {
-    throw RpcError(kInvalidParams, "filters needs a range: " + probe_id);
-  }
+  find.filters = require_ranges(probe, "filters", probe_id);
   find.min_area = require_number(probe, "min_area");
   find.max_area = optional_size(probe, "max_area");
   if (!(find.min_area >= 1) ||
@@ -281,13 +303,7 @@ FindSpec require_find(const pa::JsonObject& probe,
     }
     find.masked = masked->to_boolean_default();
   }
-  if (probe.get_value("space") != nullptr) {
-    const std::string space = require_string(probe, "space");
-    if (space != "hsv" && space != "rgb") {
-      throw RpcError(kInvalidParams, "space must be rgb or hsv: " + probe_id);
-    }
-    find.hsv = space == "hsv";
-  }
+  find.hsv = optional_hsv(probe, probe_id);
   if (const pa::JsonValue* ground = probe.get_value("ground")) {
     const pa::JsonObject& object = require_object(*ground, "ground");
     for (const pa::JsonValue& item : require_array(object, "filters")) {
@@ -554,6 +570,63 @@ void decode_camera_place(const pa::JsonObject& probe, ProbeSpec& spec) {
   }
 }
 
+// Points [x, y] at `key`, x ascending.
+std::vector<cv::Point2d> require_line(const pa::JsonObject& probe,
+                                      const char* key,
+                                      const std::string& probe_id) {
+  std::vector<cv::Point2d> line;
+  for (const pa::JsonValue& item : require_array(probe, key)) {
+    constexpr double kNone = std::numeric_limits<double>::quiet_NaN();
+    const pa::JsonArray* pair = item.to_array();
+    const bool ok = pair != nullptr && pair->size() == 2;
+    const cv::Point2d point(ok ? (*pair)[0].to_double_default(kNone) : kNone,
+                            ok ? (*pair)[1].to_double_default(kNone) : kNone);
+    if (!std::isfinite(point.x) || !std::isfinite(point.y) ||
+        (!line.empty() && point.x <= line.back().x)) {
+      throw RpcError(kInvalidParams,
+                     std::string(key) +
+                         " needs points [x, y] with x ascending: " + probe_id);
+    }
+    line.push_back(point);
+  }
+  if (line.empty()) {
+    throw RpcError(kInvalidParams,
+                   std::string(key) + " needs a point: " + probe_id);
+  }
+  return line;
+}
+
+void decode_upright_quads(const pa::JsonObject& probe, ProbeSpec& spec) {
+  reject_unknown_keys(probe, spec.id, spec.kind,
+                      {"line", "above", "below", "first_level", "level_step",
+                       "min_height", "min_fit", "scale", "over", "space"});
+  constexpr int kMaxLevel = 255;
+  UprightQuadsSpec& quads = spec.upright_quads;
+  quads.line = require_line(probe, "line", spec.id);
+  quads.above = require_number(probe, "above");
+  quads.below = require_number(probe, "below");
+  quads.first_level = require_int(probe, "first_level");
+  quads.level_step = require_int(probe, "level_step");
+  quads.min_height = require_number(probe, "min_height");
+  quads.min_fit = require_number(probe, "min_fit");
+  quads.scale = require_number(probe, "scale");
+  if (!(quads.above >= 0) || !(quads.below >= 0) || quads.first_level < 1 ||
+      quads.first_level > kMaxLevel || quads.level_step < 1 ||
+      quads.level_step > kMaxLevel || !(quads.min_height > 0) ||
+      !(quads.min_fit >= 0) || quads.min_fit > 1 || !(quads.scale > 0) ||
+      quads.scale > 1) {
+    throw RpcError(kInvalidParams,
+                   "above and below must be >= 0, first_level and level_step "
+                   "in 1..255, min_height > 0, min_fit in [0, 1] and scale in "
+                   "(0, 1]: " +
+                       spec.id);
+  }
+  if (probe.get_value("over") != nullptr) {
+    quads.over = require_ranges(probe, "over", spec.id);
+  }
+  quads.over_hsv = optional_hsv(probe, spec.id);
+}
+
 ProbeSpec decode_probe(const pa::JsonObject& probe) {
   ProbeSpec spec;
   spec.id = require_string(probe, "id");
@@ -588,6 +661,8 @@ ProbeSpec decode_probe(const pa::JsonObject& probe) {
     decode_keyframe_match(probe, spec);
   } else if (spec.kind == kCameraPlaceKind) {
     decode_camera_place(probe, spec);
+  } else if (spec.kind == kUprightQuadsKind) {
+    decode_upright_quads(probe, spec);
   } else if (spec.kind == kColorStatsKind) {
     reject_unknown_keys(probe, spec.id, spec.kind, {});
   }
@@ -625,6 +700,24 @@ pa::JsonObject blob_json(const FindResult& found, const Blob& blob) {
   }
   if (blob.ground) {
     json["ground"] = round_to(*blob.ground, kShares);
+  }
+  return json;
+}
+
+// A quad in game pixels of the picture.
+pa::JsonObject quad_json(const UprightQuad& quad) {
+  constexpr double kPixels = 1e3;
+  constexpr double kShares = 1e6;
+  pa::JsonObject json;
+  json["left"] = round_to(quad.left, kPixels);
+  json["right"] = round_to(quad.right, kPixels);
+  json["top"] = rounded_list({quad.top.begin(), quad.top.end()}, kPixels);
+  json["bottom"] =
+      rounded_list({quad.bottom.begin(), quad.bottom.end()}, kPixels);
+  json["level"] = static_cast<std::int64_t>(quad.level);
+  json["fit"] = round_to(quad.fit, kShares);
+  if (quad.over) {
+    json["over"] = round_to(*quad.over, kShares);
   }
   return json;
 }
@@ -739,6 +832,13 @@ pa::JsonObject probe_result_json(const ProbeResult& result) {
             hits.push_back(camera_place_json(hit));
           }
           json["hits"] = std::move(hits);
+        } else if constexpr (std::is_same_v<T, UprightQuads>) {
+          json["kind"] = std::string(kUprightQuadsKind);
+          pa::JsonArray quads;
+          for (const UprightQuad& quad : value.quads) {
+            quads.push_back(quad_json(quad));
+          }
+          json["quads"] = std::move(quads);
         } else if constexpr (std::is_same_v<T, TemplateNcc>) {
           json["kind"] = std::string(kTemplateNccKind);
           json["score"] = round_to(value.score, 1e6);

@@ -3,15 +3,21 @@
 // results and notifications.
 
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <map>
+#include <opencv2/core.hpp>
 #include <optional>
 #include <string>
+#include <utility>
+#include <variant>
+#include <vector>
 
 #include "Common/Cpp/Filesystem/FileIO.h"
 #include "Common/Cpp/Filesystem/Filesystem.h"
 #include "check.h"
 #include "point_map_store.h"
+#include "probe_evaluation.h"
 #include "rpc.h"
 #include "sent_results.h"
 #include "template_store.h"
@@ -254,6 +260,19 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
         (*row.probes[0].find->open)[1] == 14.7 &&
         row.probes[0].find->ground_under == 0.5);
 
+  const SubscribeParams panels = decode_subscribe(
+      decode_request(files.at("87-subscribe.upright_quads.request.json"))
+          .params);
+  CHECK(panels.probes.size() == 1);
+  if (panels.probes.size() == 1) {
+    const UprightQuadsSpec& spec = panels.probes[0].upright_quads;
+    CHECK(panels.probes[0].kind == kUprightQuadsKind && spec.line.size() == 3 &&
+          spec.line[1] == cv::Point2d(960.5, 512) && spec.above == 270 &&
+          spec.below == 81 && spec.first_level == 42 && spec.level_step == 14 &&
+          spec.min_height == 39 && spec.min_fit == 0.75 && spec.scale == 0.5 &&
+          spec.over.size() == 1 && spec.over[0].min[0] == 42 && spec.over_hsv);
+  }
+
   const Request submit = decode_request(files.at("08-submit.request.json"));
   const SubmitParams batch = decode_submit(submit.params);
   CHECK(batch.batch_id == "b1");
@@ -419,6 +438,117 @@ void check_keepawake_set(const std::map<std::string, pa::JsonValue>& files) {
       threw = error.code() == kInvalidParams;
     }
     CHECK(threw);
+  }
+}
+
+// A core.upright_quads@1 subscribe with these fields in place of its own.
+std::string quads_subscribe(
+    const std::map<std::string, std::string>& changed = {}) {
+  std::map<std::string, std::string> fields{
+      {"box", R"({"x":0.0,"y":0.0,"w":0.5,"h":1.0})"},
+      {"line", "[[0,200]]"},
+      {"above", "150"},
+      {"below", "40"},
+      {"first_level", "60"},
+      {"level_step", "20"},
+      {"min_height", "30"},
+      {"min_fit", "0.75"},
+      {"scale", "1"}};
+  for (const auto& [name, value] : changed) {
+    fields[name] = value;
+  }
+  std::string text =
+      R"({"probes":[{"id":"p","kind":"core.upright_quads@1","delivery":"latest")";
+  for (const auto& [name, value] : fields) {
+    text += ",\"" + name + "\":" + value;
+  }
+  return text + "}]}";
+}
+
+// core.upright_quads@1 (v1.37) refuses a line that runs back or has no point,
+// and each limit out of range.
+void check_upright_quads_refusals() {
+  const auto refused = [](const std::string& name, const std::string& value) {
+    try {
+      decode_subscribe(
+          parse_message(quads_subscribe({{name, value}})).to_object_throw());
+    } catch (const RpcError& error) {
+      return error.code() == kInvalidParams;
+    }
+    return false;
+  };
+  const std::string range = R"({"min":[0,0,0],"max":[9,9,9]})";
+  const std::vector<std::pair<std::string, std::string>> taken = {
+      {"line", "[[0,5],[9,7]]"},  {"above", "0"},         {"below", "0"},
+      {"first_level", "1"},       {"first_level", "255"}, {"level_step", "1"},
+      {"level_step", "255"},      {"min_height", "0.1"},  {"min_fit", "0"},
+      {"min_fit", "1"},           {"scale", "0.1"},       {"space", R"("rgb")"},
+      {"over", "[" + range + "]"}};
+  for (const auto& [name, value] : taken) {
+    CHECK(!refused(name, value));
+  }
+  const std::vector<std::pair<std::string, std::string>> bad = {
+      {"line", "[]"},
+      {"line", "[[9,5],[9,7]]"},
+      {"line", "[[0]]"},
+      {"line", "[5]"},
+      {"above", "-1"},
+      {"below", "-1"},
+      {"first_level", "0"},
+      {"first_level", "256"},
+      {"level_step", "0"},
+      {"level_step", "256"},
+      {"min_height", "0"},
+      {"min_fit", "-0.1"},
+      {"min_fit", "1.5"},
+      {"scale", "0"},
+      {"scale", "1.1"},
+      {"over", "[]"},
+      {"space", R"("lab")"},
+      {"feet", "1"},
+      {"over", R"([{"min":[9,0,0],"max":[1,0,0]}])"}};
+  for (const auto& [name, value] : bad) {
+    CHECK(refused(name, value));
+  }
+}
+
+// The probe on a frame twice as large as the 640x360 game picture in its
+// middle: the box is of the picture and the quads are in its game pixels.
+void check_upright_quads_on_a_frame() {
+  const cv::Size game(640, 360);
+  const cv::Rect picture(cv::Point(320, 180), game * 2);
+  cv::Mat frame(game.height * 3, game.width * 3, CV_8UC3, cv::Scalar(0, 0, 0));
+  frame(picture).setTo(cv::Scalar(40, 160, 40));
+  // One wall in the left half of the picture, one in the right.
+  for (const int left : {200, 400}) {
+    const cv::Rect wall(left, 100, 80, 100);
+    frame(cv::Rect(picture.tl() + wall.tl() * 2, wall.size() * 2))
+        .setTo(cv::Scalar(200, 190, 180));
+  }
+  Viewport viewport;
+  viewport.picture = Box{1.0 / 6, 1.0 / 6, 2.0 / 3, 2.0 / 3};
+  viewport.game_width = game.width;
+  viewport.game_height = game.height;
+
+  const auto quads_in = [&](const std::string& box) {
+    const SubscribeParams asked = decode_subscribe(
+        parse_message(quads_subscribe({{"box", box}})).to_object_throw());
+    FrameProbe probe = map_probe(asked.probes.at(0), TemplateStore{}, viewport,
+                                 frame.cols, frame.rows);
+    return std::get<UprightQuads>(evaluate_probe(probe, frame).value()).quads;
+  };
+  const std::array<std::pair<const char*, double>, 2> halves = {
+      {{R"({"x":0.0,"y":0.0,"w":0.5,"h":1.0})", 200},
+       {R"({"x":0.5,"y":0.0,"w":0.5,"h":1.0})", 400}}};
+  for (const auto& [box, left] : halves) {
+    const std::vector<UprightQuad> quads = quads_in(box);
+    CHECK(quads.size() == 1);
+    if (quads.size() == 1) {
+      CHECK(std::abs(quads[0].left - left) <= 1 &&
+            std::abs(quads[0].right - left - 80) <= 1 &&
+            std::abs(quads[0].top[0] - 100) <= 1 &&
+            std::abs(quads[0].bottom[1] - 200) <= 1);
+    }
   }
 }
 
@@ -643,6 +773,23 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
   CHECK(frame_notification(1812, 0, 30200.0,
                            probe_results_json({{"place", place}})) ==
         files.at("83-frame.camera_place.notification.json"));
+  const ProbeResult panels = UprightQuads{{UprightQuad{.left = 870,
+                                                       .right = 918,
+                                                       .top = {438.5, 436.25},
+                                                       .bottom = {540, 538.75},
+                                                       .level = 168,
+                                                       .fit = 0.95,
+                                                       .over = 0.125},
+                                           UprightQuad{.left = 918,
+                                                       .right = 1038,
+                                                       .top = {436, 441},
+                                                       .bottom = {538, 540.5},
+                                                       .level = 126,
+                                                       .fit = 0.875,
+                                                       .over = 0.0}}};
+  CHECK(frame_notification(5122, 0, 85420.6,
+                           probe_results_json({{"huts.panels", panels}})) ==
+        files.at("88-frame.upright_quads.notification.json"));
   CHECK(gap_notification(1002, 1004, 16683.3, 16750.0) ==
         files.at("58-gap.notification.json"));
   CHECK(result_message(pa::JsonValue(std::int64_t{10}),
@@ -985,7 +1132,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 86;
+  constexpr std::size_t kGoldenFiles = 88;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);
@@ -1000,5 +1147,7 @@ int main() {
   check_errors();
   check_keyframe_refusals();
   check_camera_place_refusals();
+  check_upright_quads_refusals();
+  check_upright_quads_on_a_frame();
   return TEST_RESULT();
 }

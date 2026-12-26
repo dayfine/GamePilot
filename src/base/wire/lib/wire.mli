@@ -117,6 +117,8 @@ type probe_spec = Probe.probe_spec = {
   motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
   keyframe : Keyframe_match.params option;  (** [core.keyframe_match@1] only *)
   camera_place : Camera_place.params option;  (** [core.camera_place@1] only *)
+  upright_quads : Upright_quads.params option;
+      (** [core.upright_quads@1] only *)
   scale : float option;
       (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
           template's size, as a multiple of its size in frame pixels.
@@ -180,6 +182,9 @@ module Keyframe_match = Keyframe_match
 
 module Camera_place = Camera_place
 (** [core.camera_place@1]'s params and per-map cameras. *)
+
+module Upright_quads = Upright_quads
+(** [core.upright_quads@1]'s params and quads. *)
 
 module Base64 = Base64
 (** The base64 that [core.gray_pixels@1]'s pixels and uploaded templates and
@@ -252,6 +257,15 @@ val camera_place_probe :
 (** [core.camera_place@1]: where the camera stands in each uploaded point map,
     from the picture inside [box] less the params' excludes. *)
 
+val upright_quads_probe :
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  Upright_quads.params ->
+  probe_spec
+(** [core.upright_quads@1]: pale four-sided figures with upright sides near the
+    params' line, inside [box]. *)
+
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 (** A colour measured over many pixels, each channel on 0..255. *)
 
@@ -286,6 +300,8 @@ type probe_result = Probe_result.probe_result =
       (** [core.keyframe_match@1]: one fit per reference, in order. *)
   | Camera_place of Camera_place.t
       (** [core.camera_place@1]: the camera in each map, in order. *)
+  | Upright_quads of Upright_quads.t
+      (** [core.upright_quads@1]: the quads found, the palest level first. *)
   | Other of json  (** a kind this side does not know yet, kept verbatim *)
 
 type frame = Probe_result.frame = {

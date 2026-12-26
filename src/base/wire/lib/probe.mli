@@ -48,6 +48,8 @@ type probe_spec = {
   motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
   keyframe : Keyframe_match.params option;  (** [core.keyframe_match@1] only *)
   camera_place : Camera_place.params option;  (** [core.camera_place@1] only *)
+  upright_quads : Upright_quads.params option;
+      (** [core.upright_quads@1] only *)
   scale : float option;
       (** [scale] on the wire, [None] is 1.0. [core.template_ncc@1]: the
           template's size, as a multiple of its size in frame pixels.
@@ -87,6 +89,9 @@ val keyframe_match_kind : string
 
 val camera_place_kind : string
 (** ["core.camera_place@1"], the kind {!camera_place_probe} subscribes. *)
+
+val upright_quads_kind : string
+(** ["core.upright_quads@1"], the kind {!upright_quads_probe} subscribes. *)
 
 val color_stats_probe : id:string -> box:box -> delivery:delivery -> probe_spec
 (** A [core.color_stats@1] probe: the mean and standard deviation of [box]'s
@@ -185,6 +190,15 @@ val camera_place_probe :
   id:string -> box:box -> delivery:delivery -> Camera_place.params -> probe_spec
 (** A [core.camera_place@1] probe: the picture inside [box] (less the params'
     excludes) placed in each map. *)
+
+val upright_quads_probe :
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  Upright_quads.params ->
+  probe_spec
+(** A [core.upright_quads@1] probe: pale four-sided figures near the params'
+    line, inside [box]. *)
 
 val probe_spec_of_json : json -> (probe_spec, string) result
 (** One probe of a [subscribe] request; a missing field, an unknown delivery or
