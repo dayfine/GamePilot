@@ -25,7 +25,7 @@ type t = {
       (** the way to step for a battle, and back ({!Pacing}) *)
   sweet_scent_slot : int option;
       (** the party slot (1..6) whose Sweet Scent starts each battle, in place
-          of pacing; only the ["capture"] action reads it *)
+          of pacing; an RNG hunt that names one is refused *)
   skip_other_shinies : bool;
       (** ["skip_other_shinies"] (default [false]): an RNG hunt resets a
           possible shiny it does not list away, instead of leaving it on the
@@ -83,4 +83,5 @@ val target_name : target -> string
 (** ["spearow"], or ["uncaught species"]. *)
 
 val describe : t -> string
-(** ["1 spearow, 50 encounters, 10 poke-ball"]. *)
+(** ["1 spearow, 50 encounters, 10 poke-ball"], and the Sweet Scent slot if one
+    is named. *)

@@ -10,12 +10,16 @@ let case name input expectation = { Table_test.name; input; expectation }
 let obj json =
   Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
 
-let decode json () =
-  match Capture_plan.decode (obj json) with
+let decoded = function
   | Ok t ->
       Printf.sprintf "%s, pace %s" (Capture_plan.describe t)
         (Grid_geometry.Direction.name t.pace)
   | Error c -> Pokemon_engine.Failure.cause_to_string c
+
+let decode json () = decoded (Capture_plan.decode (obj json))
+
+let decode_hunt json () =
+  decoded (Capture_plan.decode_hunt ~action:"wild_rng" (obj json))
 
 let mg02_args =
   {|{"species": "spearow", "catches": 1, "encounters": 50, "balls": 10,
@@ -49,7 +53,13 @@ let decoding =
     case "no catch asked for"
       (decode {|{"species": "rattata", "catches": 0}|})
       "bad_args: capture: catches is 0, not 1..999";
-    case "a Sweet Scent slot past the party"
+    case "battles by the Sweet Scent of slot 4"
+      (decode {|{"species": "oddish", "sweet_scent_slot": 4}|})
+      "1 oddish, 20 encounters, 99 poke-ball, Sweet Scent by slot 4, pace east";
+    case "a Sweet Scent slot an RNG hunt would ignore"
+      (decode_hunt {|{"species": "oddish", "sweet_scent_slot": 4}|})
+      "bad_args: wild_rng: sweet_scent_slot is for the capture action only";
+    case "a Sweet Scent slot no party has"
       (decode {|{"species": "oddish", "sweet_scent_slot": 7}|})
       "bad_args: capture: sweet_scent_slot is 7, not 1..6";
     case "a weakening move, not ported"
@@ -281,7 +291,9 @@ let sweet_scent_places () =
     true
   in
   let steps =
-    Capture_steps.with_sweet_scent ~battle ~slot:4 ~party:4 (fake_game_steps g)
+    Result.get_ok
+      (Capture_steps.with_sweet_scent ~battle ~slot:4 ~party:4
+         (fake_game_steps g))
   in
   let find () = ignore (steps.find_encounter () : bool) in
   let catch d = ignore (steps.finish_catch d : bool) in
@@ -293,6 +305,16 @@ let sweet_scent_places () =
   catch Pc;
   find ();
   String.concat " " (List.rev_map string_of_int !places)
+
+let sweet_scent_past_party () =
+  let g = { seen = []; throws = []; trace = []; flees = true } in
+  match
+    Capture_steps.with_sweet_scent
+      ~battle:(fun ~from_last:_ -> true)
+      ~slot:5 ~party:4 (fake_game_steps g)
+  with
+  | Ok _ -> "accepted"
+  | Error message -> message
 
 (* The looks that ask for the caught Pokemon's nickname. *)
 let nickname_questions () =
@@ -308,6 +330,8 @@ let throw_looks =
   [
     case "Sweet Scent's user, as catches join the party" sweet_scent_places
       "0 1 2 2";
+    case "Sweet Scent's slot past the party" sweet_scent_past_party
+      "sweet_scent_slot is 5, but the party has 4 members";
     (* The Growlithe's, a species already in the Pokedex, with both HP boxes up;
        not "Use next POKEMON?", which shows the foe's alone. *)
     case "the nickname question, for a new and a registered species"

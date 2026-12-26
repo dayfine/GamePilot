@@ -69,7 +69,8 @@ val with_sweet_scent :
   slot:int ->
   party:int ->
   Capture.game_steps ->
-  Capture.game_steps
+  (Capture.game_steps, string) result
 (** The steps with every encounter found by [battle] ({!sweet_scent_battle}) for
     the member in party [slot], not by pacing. [party] is the party's size at
-    the start; each catch that joins it is counted. *)
+    the start; each catch that joins it is counted. An error names a [slot] past
+    the party, before anything is pressed. *)

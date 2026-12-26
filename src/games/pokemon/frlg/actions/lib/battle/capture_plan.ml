@@ -119,7 +119,13 @@ let read_with ~default ~where args =
   }
 
 let read = read_with ~default:default_ball
-let read_hunt = read_with ~default:shiny_ball
+
+(* A hunt times its own encounter, so it has no use for the slot. *)
+let read_hunt ~where args =
+  if J.has "sweet_scent_slot" args then
+    J.error "%ssweet_scent_slot is for the capture action only" where
+  else read_with ~default:shiny_ball ~where args
+
 let decode args = Action_args.decode ~action:"capture" read args
 let decode_hunt ~action args = Action_args.decode ~action read_hunt args
 
@@ -154,3 +160,7 @@ let target_name = function Species s -> s | Uncaught _ -> "uncaught species"
 let describe t =
   Printf.sprintf "%d %s, %d encounters, %d %s" t.catches (target_name t.target)
     t.max_encounters t.max_balls t.ball
+  ^
+  match t.sweet_scent_slot with
+  | None -> ""
+  | Some slot -> Printf.sprintf ", Sweet Scent by slot %d" slot

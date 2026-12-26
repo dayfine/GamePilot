@@ -248,17 +248,21 @@ let sweet_scent_battle ~log ~from_last =
       log "Capture: Sweet Scent started no battle.";
       false
 
-let with_sweet_scent ~battle ~slot ~party (steps : Capture.game_steps) :
-    Capture.game_steps =
+let by_sweet_scent ~battle ~slot ~party (steps : Capture.game_steps) =
   let size = ref party in
-  {
-    steps with
-    find_encounter = (fun () -> battle ~from_last:(!size - slot));
-    finish_catch =
-      (fun destination ->
-        if destination = Capture.Party then incr size;
-        steps.finish_catch destination);
-  }
+  let finish_catch destination =
+    if destination = Capture.Party then incr size;
+    steps.finish_catch destination
+  in
+  let find_encounter () = battle ~from_last:(!size - slot) in
+  { steps with find_encounter; finish_catch }
+
+let with_sweet_scent ~battle ~slot ~party steps =
+  if slot <= party then Ok (by_sweet_scent ~battle ~slot ~party steps)
+  else
+    Error
+      (Printf.sprintf "sweet_scent_slot is %d, but the party has %d members"
+         slot party)
 
 let make ~log ~spot (plan : Capture_plan.t) : Capture.game_steps =
   let game_steps = B.Battle_steps.make () in

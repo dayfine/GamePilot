@@ -41,20 +41,24 @@ let after_capture t (plan : Capture_plan.t) (spot : Pacing.spot) result =
   in
   t.at <- Option.map stands t.at
 
+let capture_game_steps ~log ~spot ~party (plan : Capture_plan.t) =
+  let paced = Capture_steps.make ~log ~spot plan in
+  let battle = Capture_steps.sweet_scent_battle ~log in
+  let steps =
+    match plan.sweet_scent_slot with
+    | None -> Ok paced
+    | Some slot -> Capture_steps.with_sweet_scent ~battle ~slot ~party paced
+  in
+  match steps with
+  | Ok steps -> steps
+  | Error message -> Menu_input.fail "sweet_scent_slot" message
+
 let run_capture t (plan : Capture_plan.t) () =
   let log = t.config.log in
   log ("Capture: " ^ Capture_plan.describe plan ^ ".");
   let spot = ref (Pacing.on_patch (Option.bind t.at (fun at -> at.faces))) in
   let party = Party_roster.size !(t.party) in
-  let paced = Capture_steps.make ~log ~spot plan in
-  let game_steps =
-    match plan.sweet_scent_slot with
-    | None -> paced
-    | Some slot ->
-        Capture_steps.with_sweet_scent
-          ~battle:(Capture_steps.sweet_scent_battle ~log)
-          ~slot ~party paced
-  in
+  let game_steps = capture_game_steps ~log ~spot ~party plan in
   let result =
     Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
         Capture.run game_steps plan ~party)
