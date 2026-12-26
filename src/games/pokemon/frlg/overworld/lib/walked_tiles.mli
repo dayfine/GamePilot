@@ -45,7 +45,7 @@ val retry_gap_ms : int -> int
     who walks a beat does not stand in the way at every try. *)
 
 val max_retries : int
-(** 3: holds again before a leg still short fails the walk. *)
+(** 6: holds again before a leg still short fails the walk. *)
 
 val counts : Grid_maps.Connected_maps.place Grid_planning.Leg.t -> bool
 (** Whether a hold of the leg is counted from the screen: one with no warp. *)
@@ -76,13 +76,14 @@ type verdict =
 val verdict :
   may_be_blocked:bool ->
   wild:bool ->
-  held_again:bool ->
+  holds:int ->
   Grid_walker.Leg_spec.t ->
   short:int option ->
   verdict
 (** The verdict on a hold that walked [short] tiles, fewer than the leg's
-    ([None]: all, or no clear count); a hold again to a wall that moved nothing
-    is at its end. *)
+    ([None]: all, or no clear count), the [holds]th of the leg. A hold again to
+    a wall that moved nothing is at its end; where someone may stand in the way,
+    only the last of {!max_retries} is. *)
 
 type count
 (** How far a leg got, counted from the last still shot on it. *)

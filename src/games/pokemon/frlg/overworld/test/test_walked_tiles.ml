@@ -127,20 +127,20 @@ let () =
                (equal_to false) );
            ( "short where no one wanders: walk_short" >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false
-                  ~held_again:false east_2 ~short:(Some 1))
+               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false ~holds:1
+                  east_2 ~short:(Some 1))
                (matching stopped_short
                   (match_cause ~code:(equal_to "walk_short") ~detail:__
                      ~repeats:__)) );
            ( "short where someone wanders: the rest held again" >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:true ~wild:false
-                  ~held_again:false east_2 ~short:(Some 1))
+               (Walked_tiles.verdict ~may_be_blocked:true ~wild:false ~holds:1
+                  east_2 ~short:(Some 1))
                (equal_to ~printer:show_verdict (Hold_rest 1)) );
            ( "short on a leg with wild battles: the rest held again" >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:false ~wild:true
-                  ~held_again:false east_2 ~short:(Some 1))
+               (Walked_tiles.verdict ~may_be_blocked:false ~wild:true ~holds:1
+                  east_2 ~short:(Some 1))
                (equal_to ~printer:show_verdict (Hold_rest 1)) );
            ( "a south 8 that read 6, all the shots can count: no count"
            >:: fun _ ->
@@ -159,12 +159,25 @@ let () =
                (reads 3) );
            ( "short of a wall: the rest held again" >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false
-                  ~held_again:false east_2_to_wall ~short:(Some 1))
+               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false ~holds:1
+                  east_2_to_wall ~short:(Some 1))
                (equal_to ~printer:show_verdict (Hold_rest 1)) );
            ( "held again to a wall, nothing moved: at the wall" >:: fun _ ->
              assert_that
-               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false
-                  ~held_again:true east_2_to_wall ~short:(Some 0))
+               (Walked_tiles.verdict ~may_be_blocked:false ~wild:false ~holds:2
+                  east_2_to_wall ~short:(Some 0))
+               (equal_to ~printer:show_verdict Walked_all) );
+           ( "held again to a wall where someone wanders: held once more"
+           >:: fun _ ->
+             assert_that
+               (Walked_tiles.verdict ~may_be_blocked:true ~wild:false ~holds:2
+                  east_2_to_wall ~short:(Some 0))
+               (equal_to ~printer:show_verdict (Hold_rest 0)) );
+           ( "the last hold again where someone wanders: at the wall"
+           >:: fun _ ->
+             assert_that
+               (Walked_tiles.verdict ~may_be_blocked:true ~wild:false
+                  ~holds:(Walked_tiles.max_retries + 1)
+                  east_2_to_wall ~short:(Some 0))
                (equal_to ~printer:show_verdict Walked_all) );
          ])

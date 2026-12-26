@@ -202,14 +202,17 @@ let short_cause (spec : Grid_walker.Leg_spec.t) walked =
 (* A hold to a wall that ends short may have started nearer the wall than
    reckoned: the rest is held again, and a hold again that moves nothing is at
    the wall, the leg's end (the fork's judge_movement takes such a bump as
-   walked). So is the rest of a leg with wild battles: a battle mid-leg whose
-   tiles [measured] cannot count is placed by its flash's timing, which the
-   Switch's video lag (about 200 ms) puts a tile too far on a running leg. *)
-let verdict ~may_be_blocked ~wild ~held_again (spec : Grid_walker.Leg_spec.t)
-    ~short =
+   walked). Where someone wanders, only the last hold again says so: until then
+   a person may stand in the way. The rest of a leg with wild battles is held
+   again too: a battle mid-leg whose tiles [measured] cannot count is placed by
+   its flash's timing, which the Switch's video lag (about 200 ms) puts a tile
+   too far on a running leg. *)
+let verdict ~may_be_blocked ~wild ~holds (spec : Grid_walker.Leg_spec.t) ~short
+    =
+  let sure_after = if may_be_blocked then max_retries else 1 in
   match short with
   | None -> Walked_all
-  | Some 0 when held_again && spec.to_wall -> Walked_all
+  | Some 0 when spec.to_wall && holds > sure_after -> Walked_all
   | Some walked when may_be_blocked || wild || spec.to_wall -> Hold_rest walked
   | Some walked -> Stopped_short (short_cause spec walked)
 
@@ -247,7 +250,7 @@ let held_from count spec =
 let count_hold ~log ~may_be_blocked ~wild ~hold { spec; before; holds } =
   let after = Option.bind before (fun _ -> shot ()) in
   let short = short_by spec before after in
-  match verdict ~may_be_blocked ~wild ~held_again:(holds > 1) spec ~short with
+  match verdict ~may_be_blocked ~wild ~holds spec ~short with
   | Walked_all -> Ok None
   | Stopped_short cause -> Error cause
   | Hold_rest walked when holds > max_retries ->
