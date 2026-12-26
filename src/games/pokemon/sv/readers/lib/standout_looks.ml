@@ -108,10 +108,12 @@ let large_violet_look = { violet_look with tall = { low = 45.; high = 320. } }
    yellow body is told from a person by how much of it is yellow (0.63 or more,
    a person's hair 0.48 at most), and from a sparkle by how little of that is
    greenish (0.17 at most, a sparkle's 0.5). *)
+let orange_body = 0.55
+
 let low_warm_look =
   {
     warm_look with
-    warm_share = { any with low = 0.55 };
+    warm_share = { any with low = orange_body };
     paint_of_warm = { any with high = 0.35 };
   }
 

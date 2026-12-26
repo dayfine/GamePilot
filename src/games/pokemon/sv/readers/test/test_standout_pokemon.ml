@@ -166,6 +166,29 @@ let expected =
       ] );
     ("venomoth-and-item-beam", [ (Standout.Violet, (652., 500.)) ]);
     ("none-item-beam-ahead", []);
+    (* A pack of small orange ones, far and close beside the player. *)
+    ( "pawmi-pack-far",
+      [
+        (Standout.Warm, (1107., 720.));
+        (Standout.Warm, (1140., 714.));
+        (Standout.Warm, (1188., 717.));
+      ] );
+    ( "pawmi-pack-beside-player",
+      [
+        (Standout.Warm, (632., 752.));
+        (Standout.Warm, (697., 717.));
+        (Standout.Warm, (858., 734.));
+        (Standout.Warm, (1062., 726.));
+      ] );
+    ("small-orange-beside-player", [ (Standout.Warm, (1056., 696.)) ]);
+    ( "girafarig-far-beside-player",
+      [ (Standout.Warm, (876., 645.)); (Standout.Vivid, (1550., 736.)) ] );
+    ("none-station-door-open", []);
+    ("none-station-door-shut", []);
+    (* Known misreadings: the player's hair in the sun, a sparkle beside it. *)
+    ("hair-in-the-sun", [ (Standout.Warm, (862., 594.)) ]);
+    ( "sparkle-beside-player",
+      [ (Standout.Violet, (1166., 426.)); (Standout.Warm, (868., 652.)) ] );
     (* A known misreading: two yellow plates of a station's floor. *)
     ( "station-floor-plates",
       [ (Standout.Vivid, (828., 1080.)); (Standout.Vivid, (1018., 1080.)) ] );
@@ -184,7 +207,10 @@ let missed =
     ("girafarig-over-player-aside", "Girafarig, far, in the sun", 1);
     ("golduck-cut-off-and-arven-vest", "Golduck, cut off by the edge", 1);
     ("masquerain-and-own-lycanroc", "Masquerain, in the air", 1);
+    ("pawmi-pack-far", "Pawmi, the two nearest the player", 2);
     ("raichu-downhill", "a pink one, cut off by the edge", 1);
+    ("small-orange-beside-player", "small orange ones, lower", 2);
+    ("sparkle-beside-player", "Venomoth, half behind the first", 1);
     ("talonflame-by-nemona", "a white flier, far", 1);
     ("two-venomoths-by-waterfall", "Venomoth, seen edge-on", 1);
     ("venomoth-before-station", "Venomoth, the nearer one", 1);
@@ -197,7 +223,7 @@ let missed =
 let read_twice = 3
 
 (* The known misreadings of {!expected}. *)
-let misread = 2
+let misread = 4
 
 (* A shift drops a leg or a wing's edge from the box. *)
 let near = 30.
@@ -225,11 +251,11 @@ let frame_case (path, probes) =
 
 let right (path, probes) = same_places (expected_in path) (places_in probes)
 
-(* Of 711. *)
-let min_shifted_right = 398
+(* Of 783. *)
+let min_shifted_right = 438
 
-(* Of the 234 shifted frames of the pictures without a Pokémon. *)
-let max_shifted_false = 69
+(* Of the 252 shifted frames of the pictures without a Pokémon. *)
+let max_shifted_false = 73
 
 let shifted_floor _ =
   let n = List.length (List.filter right shifted) in

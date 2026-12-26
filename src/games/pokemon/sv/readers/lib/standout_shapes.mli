@@ -68,6 +68,7 @@ type shape = {
   ringed : float;  (** the ground round every piece, over the box's outline *)
   warm_beside : float;
       (** the warm pixels within 200 px of the box and not in it *)
+  most_warm_beside : float;  (** those of the largest piece there *)
   paint_beside : float;  (** those of the walls' paint among them *)
   beam : bool;  (** a column of light, as stands over an item *)
 }

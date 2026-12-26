@@ -26,6 +26,9 @@ type look = {
 }
 (** What a kind's shape is made of; the colours as shares of its pixels. *)
 
+val orange_body : float
+(** Of an orange or yellow body, but no person, at least this share is warm. *)
+
 val least_warm : float
 (** The least share of a yellow Pokémon's shape that is yellow or orange. *)
 

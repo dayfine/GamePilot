@@ -46,6 +46,7 @@ standout-pokemon/girafarig-by-waterfall.jpg
 standout-pokemon/girafarig-charging.jpg
 standout-pokemon/girafarig-cut-by-arm.jpg
 standout-pokemon/girafarig-downhill.jpg
+standout-pokemon/girafarig-far-beside-player.jpg
 standout-pokemon/girafarig-far-on-gravel.jpg
 standout-pokemon/girafarig-low-in-sun.jpg
 standout-pokemon/girafarig-on-gravel.jpg
@@ -57,6 +58,7 @@ standout-pokemon/girafarig-shade-right.jpg
 standout-pokemon/girafarig-tail-over-grass.jpg
 standout-pokemon/golduck-and-flamigo.jpg
 standout-pokemon/golduck-cut-off-and-arven-vest.jpg
+standout-pokemon/hair-in-the-sun.jpg
 standout-pokemon/masquerain-and-own-lycanroc.jpg
 standout-pokemon/none-companions-from-above.jpg
 standout-pokemon/none-companions-running.jpg
@@ -76,7 +78,9 @@ standout-pokemon/none-station-door-at.jpg
 standout-pokemon/none-station-door-corner.jpg
 standout-pokemon/none-station-door-from-lawn.jpg
 standout-pokemon/none-station-door-near.jpg
+standout-pokemon/none-station-door-open.jpg
 standout-pokemon/none-station-door-panel.jpg
+standout-pokemon/none-station-door-shut.jpg
 standout-pokemon/none-station-floor-paint.jpg
 standout-pokemon/none-station-hall.jpg
 standout-pokemon/none-station-wall-ahead.jpg
@@ -86,13 +90,17 @@ standout-pokemon/none-tree-close.jpg
 standout-pokemon/none-white-flowers.jpg
 standout-pokemon/pawmi-pack-among-text.jpg
 standout-pokemon/pawmi-pack-and-item-beam.jpg
+standout-pokemon/pawmi-pack-beside-player.jpg
+standout-pokemon/pawmi-pack-far.jpg
 standout-pokemon/pawmi-pack-near.jpg
 standout-pokemon/raichu-and-girafarig-sun.jpg
 standout-pokemon/raichu-before-rock.jpg
 standout-pokemon/raichu-downhill.jpg
 standout-pokemon/raichu-far-shade.jpg
 standout-pokemon/raichu-tail-far.jpg
+standout-pokemon/small-orange-beside-player.jpg
 standout-pokemon/small-orange-in-text-rows.jpg
+standout-pokemon/sparkle-beside-player.jpg
 standout-pokemon/station-floor-plates.jpg
 standout-pokemon/talonflame-by-nemona.jpg
 standout-pokemon/two-venomoths-by-waterfall.jpg
