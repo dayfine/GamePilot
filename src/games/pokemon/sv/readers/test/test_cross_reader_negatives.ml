@@ -155,6 +155,8 @@ let minimap_overlaps =
            "venomoth-and-arven-leaping";
          ]);
     objective "overworld" (Only ("stairs-below" :: orthworm_frames));
+    ball "grass-edge" (Only [ "shaded-cliff" ]);
+    north "grass-edge" (Only [ "shaded-cliff" ]);
   ]
 
 let alert_overlaps =
@@ -167,6 +169,13 @@ let alert_overlaps =
            "girafarig-shade-alert";
            "pawmi-pack-near";
          ]);
+  ]
+
+let battle_overlaps =
+  let battle = Only [ "battle-menu" ] in
+  [
+    overlap "Battle_menu" "a battle's menu on Run" "grass-edge" battle;
+    overlap "Wild_ball_button" "a wild battle's ball button" "grass-edge" battle;
   ]
 
 let menu_overlaps =
@@ -279,7 +288,8 @@ let one_scene_readers : one_scene list =
 
 let lists : C.lists =
   {
-    true_overlaps = minimap_overlaps @ alert_overlaps @ menu_overlaps;
+    true_overlaps =
+      minimap_overlaps @ alert_overlaps @ battle_overlaps @ menu_overlaps;
     known_defects;
     one_scene_readers;
   }
