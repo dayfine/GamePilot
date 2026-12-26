@@ -1,5 +1,5 @@
-(* Trade_center, Cable_club and Downstairs_column on console A and B frames of
-   2026-12-20, taken through a whole link trade session (see
+(* Trade_center, Cable_club and Downstairs_column on console A and B frames
+   taken through whole link trade sessions (see
    link_trade.switch.map): <set>/<expected>__<frame>.png. trade-center/ frames
    expect a Trade_center screen, cable-club/ ones a Cable_club screen (every
    cable-club frame is also not the trade screen), center-1f/ ones a 1F column
