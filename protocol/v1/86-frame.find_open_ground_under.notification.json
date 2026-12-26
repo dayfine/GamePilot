@@ -1,0 +1,34 @@
+{
+  "jsonrpc": "2.0",
+  "method": "frame",
+  "params": {
+    "seq": 5121,
+    "load": 0,
+    "t_ms": 85403.9,
+    "probes": {
+      "huts.walls": {
+        "kind": "core.find@1",
+        "blobs": [
+          {
+            "filter": 0,
+            "x": 870.0,
+            "y": 438.0,
+            "w": 48.0,
+            "h": 102.0,
+            "fill": 0.91,
+            "ground": 1.0
+          },
+          {
+            "filter": 0,
+            "x": 1038.0,
+            "y": 441.0,
+            "w": 45.0,
+            "h": 99.0,
+            "fill": 0.88,
+            "ground": 0.733333
+          }
+        ]
+      }
+    }
+  }
+}

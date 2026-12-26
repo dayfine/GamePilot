@@ -300,6 +300,11 @@ FindSpec require_find(const pa::JsonObject& probe,
                      "ground needs a range and a margin >= 1: " + probe_id);
     }
   }
+  find.ground_under = optional_size(probe, "ground_under");
+  if (find.ground_under && find.ground.empty()) {
+    throw RpcError(kInvalidParams, "ground_under needs ground: " + probe_id);
+  }
+  find.open = optional_pair(probe, "open");
   return find;
 }
 
@@ -399,7 +404,7 @@ void decode_find(const pa::JsonObject& probe, ProbeSpec& spec) {
   reject_unknown_keys(probe, spec.id, spec.kind,
                       {"filters", "min_area", "max_area", "min_size",
                        "max_size", "margin", "template", "shape", "masked",
-                       "space", "ground"});
+                       "space", "ground", "ground_under", "open"});
   spec.find = require_find(probe, spec.id);
 }
 

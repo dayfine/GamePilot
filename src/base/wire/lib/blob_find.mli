@@ -33,6 +33,14 @@ type params = {
   ground : (filter list * float) option;
       (** (v1.30) ground-coloured ranges and a margin in game pixels; asks for
           each blob's [ground]. GamePilot's own. *)
+  ground_under : float option;
+      (** (v1.36) with a [ground]: each blob's [ground] is told of the rows
+          right under its box, not of the ring: as many as the margin or this
+          share of the box's height, whichever is more. GamePilot's own. *)
+  open_size : (float * float) option;
+      (** (v1.36) width, height: each filter's mask first keeps only what a
+          rectangle of this size fits in, so blobs a thin line joins come apart.
+          [open] on the wire. GamePilot's own. *)
 }
 (** What a [core.find@1] probe asks the daemon for: the filters, the size
     bounds, and which scores to give each blob. *)
@@ -52,7 +60,9 @@ type blob = {
   overlap : float option;
       (** with a shape: its pixels and the shape's, both over either *)
   ground : float option;
-      (** with a ground: the share of the ring around its box that is ground *)
+      (** with a ground: the share of the ring around its box that is ground;
+          with a [ground_under], the share of its box's columns with ground
+          right under it *)
 }
 (** One blob the daemon found, in game pixels of the picture, with the scores
     the params asked for. *)
@@ -66,6 +76,8 @@ val params :
   ?masked:bool ->
   ?hsv:bool ->
   ?ground:filter list * float ->
+  ?ground_under:float ->
+  ?open_size:float * float ->
   filters:filter list ->
   min_area:float ->
   unit ->
@@ -73,7 +85,7 @@ val params :
 (** The params, or why the daemon would refuse them: no filter, a range whose
     low end is above its high end or outside 0..255, [min_area] below 1 or above
     [max_area], a negative size or margin, a ground with no filter or a margin
-    below 1. *)
+    below 1, a [ground_under] that is negative or without a ground. *)
 
 val params_of_json : string -> json -> (params, string) result
 (** From the probe object; [what] names it in an [Error]. *)

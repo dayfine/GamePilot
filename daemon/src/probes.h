@@ -94,7 +94,9 @@ struct Blob {
   // With a shape: the blob's overlap with the shape over their union.
   std::optional<double> overlap;
   // With a ground: the share of the ring around the box (the box grown by the
-  // ground's margin, clipped to the probe's box, less the box) in its ranges.
+  // ground's margin, clipped to the probe's box, less the box) in its
+  // ranges; or, with ground_under, the share of the box's columns with ground
+  // right under it.
   std::optional<double> ground;
 };
 

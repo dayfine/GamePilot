@@ -1,4 +1,4 @@
-# Wire protocol v1.35
+# Wire protocol v1.36
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -60,6 +60,11 @@ v1.34 adds `core.camera_place@1` (`82-subscribe.camera_place.request.json`,
 v1.35 adds `watch.boxes` from the program (`84-watch_boxes.notification.json`, see Watch page): what
 it sees, drawn on the watch page, and `hello`'s `watch_notes`, which lists it. A daemon before v1.35
 answers the notification with an error, so a program sends it only when `watch_notes` has `boxes`.
+v1.36 adds `open` and `ground_under` to `core.find@1`
+(`85-subscribe.find_open_ground_under.request.json`,
+`86-frame.find_open_ground_under.notification.json`), both optional and GamePilot's own, for objects
+side by side on plain ground (a row of huts). A daemon before v1.36 refuses them with -32602; a v1.35
+program sends neither.
 v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
 `docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
 the run folder this connection's records go to until it disconnects (see Run records), a second one
@@ -531,6 +536,15 @@ filter order, so a reader filters by size to keep the list short.
   grown by the margin, clipped to the probe's box, less the box itself) whose pixels are in one of
   those ranges, rounded to 1e-6; 0 when clipping leaves no ring. A blob standing on the ground
   scores near 1, the same colour on a rock or a person near 0.
+- `ground_under` (v1.36, a number at least 0; needs `ground`): `ground` is then the share of the
+  columns of the blob's box with a ground pixel in the rows right under the box, not of the ring.
+  The rows are as many as `ground`'s margin or this share of the box's height, whichever is more,
+  clipped to the probe's box; 0 when clipping leaves none. Unlike in the ring, a neighbour touching
+  the blob's side does not lower it.
+- `open` (v1.36, [w, h] in game pixels, scaled by the width and the height and rounded, at least 1
+  frame pixel): each range's mask keeps only the pixels a rectangle of that size covers while inside
+  the mask (a morphological opening) before its blobs are found, so two blobs joined by a thin line
+  come apart. `fill` and `stray` count the opened mask.
 - `margin` (game pixels, scaled by the height and rounded): `stray`, the filter's pixels within
   that margin around the blob's box (inside the probe's box) that are not the blob's, over the blob's
   pixels (AdvanceArrowDetector's stray share, `PokemonLZA_StoryDialogDetector.cpp`).
