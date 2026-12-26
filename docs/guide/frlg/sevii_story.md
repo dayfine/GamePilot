@@ -310,7 +310,8 @@ default), a leg onto a tile an unbeaten trainer may see is walked in pieces
 (`Frlg_overworld.Trainer_crossing`). Each piece ends on such a tile, then the walk waits as long as
 the fork's `trainer_full_watch()`: 1.5 s, a walking tile for each tile of sight, then 1 s.
 
-**After a sighting.** A text is the trainer's: the battle is a `train` battle, the trainer is
+**After a sighting.** A text is closed first. With no battle after it (a Repel's end), the walk
+watches again and goes on. A battle after it is the trainer's, a `train` battle: they are
 beaten for the rest of the walk, and the walk is planned again from that tile round where the
 trainer may now stand (the tile beside the player toward each tile they may have looked from). The fork instead holds the whole leg and finds the player from the stop's timing; a
 wanderer may see the player from more than one tile, so here the tile is fixed first.
