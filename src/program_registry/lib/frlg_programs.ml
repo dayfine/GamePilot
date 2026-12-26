@@ -64,7 +64,8 @@ let sevii_story =
   program ~id:"frlg.sevii_story" ~name:"Sevii Story" ~category:Story
     ~description:"Plays the Sevii Islands story after the Cinnabar Gym."
     ~dir:"sevii_story" ~backends:[ Mgba; Switch ]
-    ~options:[ sweeper_option; fly_slot_option ]
+    ~options:
+      [ Frlg_autostory_options.game_option; sweeper_option; fly_slot_option ]
     ()
 
 let catch_balls = [ "poke-ball"; "great-ball"; "ultra-ball"; "luxury-ball" ]
