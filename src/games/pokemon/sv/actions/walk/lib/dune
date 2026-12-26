@@ -1,6 +1,7 @@
 (library
  (name sv_walk)
  (public_name gamepilot.sv_walk)
+ (modules_without_implementation dodge_walk)
  (libraries
   gamepilot.effects
   gamepilot.wire
