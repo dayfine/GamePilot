@@ -26,9 +26,13 @@ val run : game_steps -> (unit, Engine_run.Failure.cause) result
     minutes, or after 60 s unread. An unread HP bar is not taken as fainted. *)
 
 val after_flee :
-  game_steps -> Wild_flee.fled -> (unit, Engine_run.Failure.cause) result
-(** {!run} when the flee ran from the faint prompt, else nothing: a walk does
-    not ride on with a fainted lead. *)
+  game_steps ->
+  wild:Sv_rules.Walk_args.wild ->
+  Wild_flee.fled ->
+  (unit, Engine_run.Failure.cause) result
+(** {!run} when the lead fainted on a walk that fights its wild battles. A walk
+    that runs from them goes on at once with its lead fainted: the next battle
+    opens with the next Pokémon. *)
 
 val live_move_to_lead_card : unit -> (unit, string) result
 (** {!Sv_actions.Main_menu_cursor.to_lead_card}, reading the main menu by the
