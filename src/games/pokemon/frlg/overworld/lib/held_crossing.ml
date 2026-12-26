@@ -6,7 +6,7 @@ type cause = Pokemon_engine.Failure.cause
 
 type held =
   | Held_whole
-  | Wild_stop of { tiles : int }
+  | Stopped_short of { tiles : int }
   | Trainer_text of {
       elapsed_ms : int;
       tile_ms : int;
@@ -173,6 +173,6 @@ and walk g w ~beaten (leg : leg) =
   match g.hold_leg leg with
   | Error _ as e -> e
   | Ok Held_whole -> after_whole g w ~beaten leg
-  | Ok (Wild_stop { tiles }) -> walk_rest g w ~beaten (rest_of w leg tiles)
+  | Ok (Stopped_short { tiles }) -> walk_rest g w ~beaten (rest_of w leg tiles)
   | Ok (Trainer_text { elapsed_ms; tile_ms; fought }) ->
       stop_after_text g w ~beaten ~tile_ms ~elapsed_ms leg fought

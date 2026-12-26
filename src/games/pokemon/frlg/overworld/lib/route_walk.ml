@@ -220,7 +220,7 @@ let held_steps t (at : at) =
       gait = t.gait;
       flee = t.flee;
       fight_trainer = t.fight_trainer;
-      flash_delay_ms = t.delays.flash_ms;
+      delays = t.delays;
       log = t.log;
     }
     ~facing:at.facing

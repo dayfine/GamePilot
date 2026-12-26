@@ -174,10 +174,12 @@ let logged prefix lines =
          (fun log -> Some (List.filter (String.starts_with ~prefix) log))
          (elements_are (List.map (equal_to ~printer:Fun.id) lines)))
 
-(* A trainer's text [ms] into the [nth] hold. *)
+(* A trainer's text [ms] into the [nth] hold; B closes it onto their battle. *)
 let speaks_into ~nth ~ms screen (p : S.press) =
   if S.holds_dpad p && p.index = nth then
     S.show screen ~at_ms:(p.at_ms + ms) S.Dialog
+  else if p.buttons = [ Wire.B ] && S.screen_at screen p.at_ms = S.Dialog then
+    S.show screen ~at_ms:(p.at_ms + 1) S.Battle
 
 let off_route19_beach = ("Route19", 16, 9, Direction.South)
 let east_of_shirley = ("Route20", 98, 6, Direction.West)

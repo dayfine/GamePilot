@@ -6,7 +6,10 @@
    walk took it for one at the leg's end (8, 36), which she can't see: no
    trainer placed, the player 4 tiles behind the reckoning and the next legs
    astray. A text after a whole hold is timed from the hold's start like one
-   in it. One fact a case. *)
+   in it.
+
+   On the same column a Repel's end is a text no battle follows: the walk
+   closes it and goes on. One fact a case. *)
 
 open OUnit2
 open Matchers
@@ -27,15 +30,17 @@ type walked = {
   lines : string list;
 }
 
-(* A trainer's text [ms] into the first hold. *)
-let speaks_into ~ms screen (p : S.press) =
+(* A text [ms] into the first hold; B closes it onto [then_]. *)
+let text_into ~ms ~then_ screen (p : S.press) =
   if S.holds_dpad p && p.index = 0 then
     S.show screen ~at_ms:(p.at_ms + ms) S.Dialog
+  else if p.buttons = [ Wire.B ] && S.screen_at screen p.at_ms = S.Dialog then
+    S.show screen ~at_ms:(p.at_ms + 1) then_
 
 (* Surfing from (8, 23) south to (8, 36), a text [ms] into the hold. *)
-let down_column_8 ~ms =
+let down_column_8 ~ms ~then_ =
   let log = ref [] and fought = ref 0 in
-  let screen = S.create ~react:(speaks_into ~ms) () in
+  let screen = S.create ~react:(text_into ~ms ~then_) () in
   let t : Route_walk.t =
     {
       world = w;
@@ -72,7 +77,10 @@ let down_column_8 ~ms =
   { ended; fought = !fought; lines = List.rev !log }
 
 (* Maria's text due 3031 ms into the hold, after its 13 tiles. *)
-let maria = lazy (down_column_8 ~ms:3000)
+let maria = lazy (down_column_8 ~ms:3000 ~then_:S.Battle)
+
+(* A Repel's end 6 tiles into the hold, north of Maria's line. *)
+let repel_ends = lazy (down_column_8 ~ms:950 ~then_:S.Overworld)
 
 let logged prefix lines walked =
   assert_that
@@ -100,6 +108,17 @@ let tests =
     ( "one battle" >:: fun _ ->
       assert_that (Lazy.force maria).fought (equal_to ~printer:string_of_int 1)
     );
+    ( "a Repel's end is no trainer's battle" >:: fun _ ->
+      assert_that (Lazy.force repel_ends).fought
+        (equal_to ~printer:string_of_int 0) );
+    ( "after a Repel's end the rest of the leg is held" >:: fun _ ->
+      logged "Route: south"
+        [ "Route: south 13, held whole."; "Route: south 7, held whole." ]
+        (Lazy.force repel_ends) );
+    ( "after a Repel's end the walk reaches (8, 36)" >:: fun _ ->
+      assert_that (Lazy.force repel_ends).ended
+        (is_ok_and_holds
+           (equal_to ~printer:(place_text w) (place w kindle 8 36))) );
   ]
 
 let () = run_test_tt_main ("kindle_swimmers" >::: tests)

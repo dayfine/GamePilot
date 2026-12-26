@@ -15,9 +15,10 @@ type leg = Trainer_crossing.leg
 (** How a held leg's hold ended. *)
 type held =
   | Held_whole  (** The hold ended with nothing seen. *)
-  | Wild_stop of { tiles : int }
-      (** A wild battle stopped the hold and was fled; [tiles]: how many the
-          battle's timing says were walked. *)
+  | Stopped_short of { tiles : int }
+      (** A wild battle, fled, or a message no battle followed (a Repel's end),
+          closed, stopped the hold; [tiles]: how many its timing says were
+          walked. *)
   | Trainer_text of {
       elapsed_ms : int;  (** From the hold's start to the text read. *)
       tile_ms : int;  (** The hold's time a tile. *)
@@ -100,6 +101,6 @@ val walk :
   beaten:Trainer_sight.trainer list ->
   leg ->
   (Trainer_crossing.outcome, Pokemon_engine.Failure.cause) result
-(** Holds the leg whole; after a wild battle, the rest of it from where the
-    battle's timing puts the player. Fails as the trainer's battle does, or as
+(** Holds the leg whole; after a wild battle or a message, the rest of it from
+    where its timing puts the player. Fails as the trainer's battle does, or as
     [trainer_unplaced] when a text shows on a leg no trainer may see. *)
