@@ -281,11 +281,11 @@ let () =
         "error: --options item: this program takes no options";
       case "options: frlg.sevii_story defaults to blastoise"
         (fun () -> options_for (Some "frlg.sevii_story") [])
-        "ok sweeper=blastoise";
+        "ok game=firered sweeper=blastoise";
       case "options: frlg.sevii_story accepts another sweeper"
         (fun () ->
           options_for (Some "frlg.sevii_story") [ ("sweeper", "charizard") ])
-        "ok sweeper=charizard";
+        "ok game=firered sweeper=charizard";
       case "options: frlg.autostory defaults to squirtle with mail glitch"
         (fun () -> options_for (Some "frlg.autostory") [])
         "ok starter=squirtle use_mail_glitch=true game=firered fossil=helix \
