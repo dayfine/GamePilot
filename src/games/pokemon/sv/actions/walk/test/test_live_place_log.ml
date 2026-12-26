@@ -131,6 +131,7 @@ let played ?(stops = false) ?(screen = Sv_walk.Walk_and_talk.nothing) files
          [ ahead ]
          ~started:(fun _ -> ())
          ~stop:(fun _ _ -> stops)
+         ~keep:None
         : bool)
   in
   let walk () =

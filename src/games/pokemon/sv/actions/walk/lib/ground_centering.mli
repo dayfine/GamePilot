@@ -27,9 +27,8 @@ val engaged : state -> bool
 (** Whether lateral centring is currently engaged away from a wall or cliff. *)
 
 val fell : state -> bool
-(** Whether the player has been absent from the torso anchor for enough readings
-    (32 pictures read, about 2.5 s in {!Live_dodge_race}) to confirm a cliff
-    fall without false-aborting on brief Rotom-Phone ledge drops. *)
+(** Whether the torso anchor has shown no player for so many looks that it was
+    no brief ledge drop. A look that shows them takes two back. *)
 
 val step : state -> reading -> state * float
 (** Updates [state] from [reading] and returns [(next, deg)] where [deg] is the

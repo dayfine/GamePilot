@@ -15,6 +15,6 @@ val play :
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
 (** Blind with [Fight None], else a battle met as [wild] says. [dodge_pokemon]
-    steers with [Flee_and_go] alone; a fall is then [leg_fell]. [no_dialog]:
-    [unexpected_dialog] on any frame's dialog when steered, else on one found
-    after a battle's cut. [stick_refused]: a stick the daemon would refuse. *)
+    steers round the Pokémon in view with [Flee_and_go] alone. [no_dialog]:
+    [unexpected_dialog] for a dialog that stops them. [stick_refused]: a stick
+    the daemon would refuse. *)

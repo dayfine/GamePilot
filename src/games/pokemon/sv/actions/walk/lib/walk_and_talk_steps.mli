@@ -126,11 +126,12 @@ type game_steps = {
     Wire.command list ->
     started:(float -> unit) ->
     stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
+    keep:(unit -> bool) option ->
     bool;
       (** [race_battle] that also looks for wild Pokémon and the ground ahead,
-          now and then; [stop] is not asked of a plain overworld frame not
-          looked at. [started] gets the daemon time the batch goes out. Only
-          timed sticks with ["dodge_pokemon"] race it ({!Dodge_sticks}). *)
+          now and then. [started] gets the daemon time the batch goes out;
+          [keep] as {!Dodge_sticks.game_steps}' [race]. Only timed sticks with
+          ["dodge_pokemon"] race it ({!Dodge_sticks}). *)
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->

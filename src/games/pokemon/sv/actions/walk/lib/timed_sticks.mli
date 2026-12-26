@@ -52,6 +52,11 @@ val no_talk :
 (** A [check_interrupt] for moves that meet no talk: one it finds fails them,
     [unexpected_dialog]. *)
 
+val turn_back :
+  game_steps -> float option -> (unit, Engine_run.Failure.cause) result
+(** The camera turned back to this heading after a battle, where the walk does
+    so; [direction_unread] when it was not read. *)
+
 val play :
   ?no_dialog:bool ->
   game_steps ->
