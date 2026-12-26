@@ -82,6 +82,9 @@ let maria = lazy (down_column_8 ~ms:3000 ~then_:S.Battle)
 (* A Repel's end 6 tiles into the hold, north of Maria's line. *)
 let repel_ends = lazy (down_column_8 ~ms:950 ~then_:S.Overworld)
 
+(* A Repel's end after the whole hold, when Maria's text is due. *)
+let repel_ends_after = lazy (down_column_8 ~ms:3000 ~then_:S.Overworld)
+
 let logged prefix lines walked =
   assert_that
     (List.filter (String.starts_with ~prefix) walked.lines)
@@ -117,6 +120,13 @@ let tests =
         (Lazy.force repel_ends) );
     ( "after a Repel's end the walk reaches (8, 36)" >:: fun _ ->
       assert_that (Lazy.force repel_ends).ended
+        (is_ok_and_holds
+           (equal_to ~printer:(place_text w) (place w kindle 8 36))) );
+    ( "a Repel's end after the hold is no trainer's battle" >:: fun _ ->
+      assert_that (Lazy.force repel_ends_after).fought
+        (equal_to ~printer:string_of_int 0) );
+    ( "a Repel's end after the hold leaves the player at (8, 36)" >:: fun _ ->
+      assert_that (Lazy.force repel_ends_after).ended
         (is_ok_and_holds
            (equal_to ~printer:(place_text w) (place w kindle 8 36))) );
   ]

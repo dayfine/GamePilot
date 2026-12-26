@@ -28,7 +28,7 @@ type held =
 
 (** What the watch after a whole hold saw. *)
 type after =
-  | Quiet  (** Nothing showed. *)
+  | Quiet  (** No trainer's battle: nothing showed, or only a message. *)
   | Trainer_after of {
       elapsed_ms : int;  (** From the hold's start to the text read. *)
       tile_ms : int;  (** The hold's time a tile. *)
@@ -46,7 +46,8 @@ type game_steps = {
           error for a leg it can't hold. *)
   watch_after : unit -> after;
       (** After a whole hold: watches for a trainer's text, timed from the
-          hold's start, and flees a wild battle the last step set off. *)
+          hold's start, closes a message no battle follows, and flees a wild
+          battle the last step set off. *)
   log : string -> unit;
 }
 (** What a held crossing does in the game. *)
