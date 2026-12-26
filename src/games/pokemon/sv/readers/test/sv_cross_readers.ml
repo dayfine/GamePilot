@@ -138,6 +138,8 @@ let fields : C.reader list =
   [
     reader "Alert_mark" [ "overworld"; "alert-mark-shade" ] (fun m ->
         count icons (Alert_mark.marks m));
+    reader "Standout_pokemon" [ "standout-pokemon" ] (fun m ->
+        count icons (Standout_pokemon.seen m));
     reader "Lock_plate" [] (fun m -> shown (Lock_plate.pill m <> None));
     reader "Olive_detector" [] (fun m -> shown (Olive_detector.read m <> None));
     reader "Orthworm_in_sight" [ "overworld" ] (fun m ->
@@ -307,6 +309,7 @@ let probes ~root =
         Pokedex_screen.probes ~picture;
         Radar_north.probes ~picture ~template:(file Radar_north.template);
         Ride_indicator.probes ~picture;
+        Standout_pokemon.probes ~picture;
         Summary_moves.probes ~picture;
         Talk_menu.probes ~picture;
         Tutorial_card.probes ~picture;

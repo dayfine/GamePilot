@@ -316,6 +316,8 @@ let () =
         @ Sv_readers.Battle_move_menu.probes ~picture:native)
   | [| _; "overworld-pokemon" |] ->
       print (Sv_readers.Overworld_pokemon.probes ~picture:native)
+  | [| _; "standout-pokemon" |] ->
+      print (Sv_readers.Standout_pokemon.probes ~picture:native)
   | [| _; "cave-pokemon" |] ->
       print (Sv_readers.Overworld_pokemon.cave_probes ~picture:native)
   | [| _; "corridor-surface" |] ->
