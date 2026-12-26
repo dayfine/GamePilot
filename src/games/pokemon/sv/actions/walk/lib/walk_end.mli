@@ -23,6 +23,11 @@ type game_steps = {
   meet_wild_battle : unit -> (bool, Engine_run.Failure.cause) result;
       (** A wild battle's menu on screen met as the walk's [wild] says, [true]
           when there was one: for ["end": "dialog"]. *)
+  push_dodging :
+    (stick:float * float -> ms:int -> (unit, Engine_run.Failure.cause) result)
+    option;
+      (** The stick held for [ms] or to a talk, turned round the wild Pokémon in
+          the way: for ["end": "dialog_race"] of a walk that dodges. *)
   log : string -> unit;  (** One of the event's log lines. *)
 }
 (** What a walk's end reads and does in the game. *)

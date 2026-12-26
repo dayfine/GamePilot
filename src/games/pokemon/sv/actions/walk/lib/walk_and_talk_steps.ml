@@ -328,6 +328,7 @@ let end_steps steps ~name ~wild : Walk_end.game_steps =
     walk = walk_steps steps ~name;
     race = race_story steps;
     battle_start = battle_start_steps steps ~name;
+    push_dodging = None;
     orthworm =
       {
         read_orthworm = steps.read_orthworm;
