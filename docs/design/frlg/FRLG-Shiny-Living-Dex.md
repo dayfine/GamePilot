@@ -541,7 +541,7 @@ is this save's own and obeys.
 | Golem | Graveler | none | both | no | Geodude, `43-geodude`, Rare Candies to Lv 25 |
 | Gengar | Haunter | none | both | no | `48-haunter` |
 | Politoed | Poliwhirl | King's Rock: one ball, Sevault Canyon (18, 45) | both | yes | `67-poliwhirl` |
-| Slowking | Slowpoke | King's Rock: the same ball, so a LeafGreen save needs a second | leafgreen | yes | none yet (LeafGreen) |
+| Slowking | Slowpoke | King's Rock: the same ball, so a LeafGreen save needs a second | leafgreen | yes | `75-slowpoke` |
 | Steelix | Onix | Metal Coat: one ball, Memorial Pillar (4, 47) | both | yes | `62-onix` |
 | Scizor | Scyther | Metal Coat: a second one, copied with the Mail Glitch | firered | yes | `10-scyther` |
 | Kingdra | Seadra | Dragon Scale: one ball, Water Path (17, 87) | both | yes | `69-seadra` |
@@ -600,7 +600,7 @@ later game and need no copy here, since a shiny parent does not make a shiny egg
 | Rhyperior | 4 | Rhydon | trade holding a Protector; Protector in Legends: Arceus | both | Rhyhorn, none yet; Rare Candies to Lv 42 |
 | Tangrowth | 4 | Tangela | level up knowing Ancient Power | both | none yet |
 | Electivire | 4 | Electabuzz | trade holding an Electirizer; the item in Legends: Arceus | firered | `46-electabuzz` |
-| Magmortar | 4 | Magmar | trade holding a Magmarizer; the item in Legends: Arceus | leafgreen | none yet (LeafGreen) |
+| Magmortar | 4 | Magmar | trade holding a Magmarizer; the item in Legends: Arceus | leafgreen | `77-magmar` |
 | Porygon-Z | 4 | Porygon2 | trade holding a Dubious Disc; the item in Legends: Arceus | both | `55-porygon`, traded with a second Up-Grade (Mail Glitch) |
 | Togekiss | 4 | Togetic | Shiny Stone | both | eggs (Togepi) |
 | Yanmega | 4 | Yanma | level up knowing Ancient Power | both | `79-yanma` |

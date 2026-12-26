@@ -32,6 +32,12 @@ type wanted = (string * int) list
 (** How many shinies of each species the game wants (its living dex requirement:
     {!Dex_needs.load}); a species not listed wants 1. *)
 
+type exclusives = {
+  own : string list;  (** The species only the save's game has. *)
+  other : string list;  (** Those only the other game has. *)
+}
+(** The games' version exclusives ({!Dex_needs.exclusives}). *)
+
 val count_of : counts -> string -> int
 (** The census shiny count of [species] ([0] when absent). *)
 
@@ -44,25 +50,31 @@ val remaining : wanted:wanted -> counts:counts -> ?target:int -> string -> int
 
 val should_run :
   wanted:wanted ->
-  exclusives:string list ->
+  exclusives:exclusives ->
   mode:mode ->
   counts:counts ->
   string option ->
   bool
 (** Whether a checkpoint whose catch target is [species] ([None] for non-catch
     checkpoints such as shopping) should run under [mode] given the census
-    [counts]; [exclusives] are the save's version exclusives
-    ({!Dex_needs.exclusives}). *)
+    [counts]. A species only the [other] game has never runs, under any mode: no
+    wild slot or prize of this game gives it. *)
 
 val plan_species : Pokemon_engine.Plan.t -> string option
 (** The first [wild_rng], [capture], [gift_rng], or [static_rng] event's
     ["species"] slug in the plan, or [None] if the checkpoint does not catch a
     named species. *)
 
+val prepared_species : Pokemon_engine.Plan.t -> string option
+(** The metadata's ["prepares"]: the species whose catch, in the checkpoint
+    after it, a checkpoint that catches nothing only sets up (the walk to the
+    prize clerk for Pinsir). Such a checkpoint is skipped when only the other
+    game has that species. *)
+
 val filter_checkpoints :
   plan_dir:string ->
   wanted:wanted ->
-  exclusives:string list ->
+  exclusives:exclusives ->
   mode:mode ->
   counts:counts ->
   string list ->

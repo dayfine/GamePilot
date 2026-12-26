@@ -28,8 +28,8 @@ let game_declared : Run_options.declared =
     value = One_of [ "firered"; "leafgreen" ];
     presence = Default "firered";
     doc =
-      "the save's game: the dex wants that game's version exclusives, not the \
-       other's";
+      "the save's game: its wild encounters, Game Corner prizes and version \
+       exclusives; species only the other game has are skipped";
   }
 
 (* The line [species] counts toward: its own, else one that lists it in

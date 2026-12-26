@@ -13,6 +13,7 @@ let ( let* ) = Result.bind
 let default_target_count = 1
 
 type wanted = (string * int) list
+type exclusives = { own : string list; other : string list }
 
 let normalize slug = String.lowercase_ascii (String.trim slug)
 
@@ -58,15 +59,16 @@ let of_options options =
   | Some "specific-list" -> parse_specific species
   | Some other -> Error ("unknown target mode: " ^ other)
 
-let should_run ~wanted ~exclusives ~mode ~counts = function
+let should_run ~wanted ~exclusives:{ own; other } ~mode ~counts = function
   | None -> true
+  | Some slug when List.mem (normalize slug) other -> false
   | Some slug -> (
       let s = normalize slug in
       match mode with
       | Everything | Missing_on_dex -> remaining ~wanted ~counts s > 0
-      | Version_exclusive -> List.mem s exclusives
+      | Version_exclusive -> List.mem s own
       | Version_exclusive_uncaught ->
-          List.mem s exclusives && remaining ~wanted ~counts s > 0
+          List.mem s own && remaining ~wanted ~counts s > 0
       | Specific_list want -> List.mem s want)
 
 let event_species (e : Pokemon_engine.Plan.event) =
@@ -82,6 +84,11 @@ let event_species (e : Pokemon_engine.Plan.event) =
 let plan_species (plan : Pokemon_engine.Plan.t) =
   List.find_map event_species plan.checkpoint.events
 
+let prepared_species (plan : Pokemon_engine.Plan.t) =
+  match Option.bind plan.metadata (List.assoc_opt "prepares") with
+  | Some (`String s) -> Some (normalize s)
+  | Some _ | None -> None
+
 let quota_met_reason ~wanted ~counts species =
   Printf.sprintf "%s already met target (%d/%d shiny) in the box census" species
     (count_of counts species)
@@ -89,13 +96,14 @@ let quota_met_reason ~wanted ~counts species =
 
 let not_exclusive species = species ^ " is not this save's version exclusive"
 
-let skip_reason ~wanted ~exclusives ~mode ~counts species =
+let skip_reason ~wanted ~exclusives:{ own; other } ~mode ~counts species =
   match mode with
+  | _ when List.mem species other ->
+      species ^ " is only in the other game (--options game)"
   | Everything | Missing_on_dex -> quota_met_reason ~wanted ~counts species
   | Version_exclusive -> not_exclusive species
   | Version_exclusive_uncaught ->
-      if List.mem species exclusives then
-        quota_met_reason ~wanted ~counts species
+      if List.mem species own then quota_met_reason ~wanted ~counts species
       else not_exclusive species
   | Specific_list _ -> species ^ " not in --options species list"
 
@@ -128,13 +136,20 @@ let copies ~wanted ~mode ~counts owed id = function
   | Some s when counts_copies mode -> plan_copies ~wanted ~counts owed id s
   | Some _ | None -> { owed with kept = id :: owed.kept }
 
-let filter_one ~plan_dir ~wanted ~exclusives ~mode ~counts owed id =
+let filter_one ~plan_dir ~wanted ~(exclusives : exclusives) ~mode ~counts owed
+    id =
   let* plan = Plan_dir.load_plan ~plan_dir id in
   let species = plan_species plan in
-  if should_run ~wanted ~exclusives ~mode ~counts species then
-    Ok (copies ~wanted ~mode ~counts owed id species)
+  let serves =
+    if Option.is_some species then species else prepared_species plan
+  in
+  let other_games =
+    Option.fold ~none:false ~some:(fun s -> List.mem s exclusives.other) serves
+  in
+  if (not other_games) && should_run ~wanted ~exclusives ~mode ~counts species
+  then Ok (copies ~wanted ~mode ~counts owed id species)
   else
-    let name = Option.value species ~default:id in
+    let name = Option.value serves ~default:id in
     let why = skip_reason ~wanted ~exclusives ~mode ~counts name in
     Ok { owed with skipped = (id, why) :: owed.skipped }
 

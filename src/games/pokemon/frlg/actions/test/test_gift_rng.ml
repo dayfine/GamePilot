@@ -87,6 +87,37 @@ let test_decode () =
         "bad_args: gift_rng: prize_row is \"abc\", not a prize row (0-4)"
         (Pokemon_engine.Failure.cause_to_string c)
 
+(* With no [prize_row], the species's row in the run's game. *)
+let row game species =
+  let options =
+    Result.get_ok
+      (Run_options.check [ Census_ledger.game_declared ] [ ("game", game) ])
+  in
+  Gift_rng.decode_non_shiny ~options
+    (obj (Printf.sprintf {|{"species": %S}|} species))
+  |> Result.map (fun (_, _, row) -> row)
+
+let row_of_species =
+  let open OUnit2 in
+  let open Matchers in
+  let row_is n = is_ok_and_holds (equal_to ~printer:string_of_int n) in
+  "row_of_species"
+  >::: [
+         ( "Dratini on FireRed" >:: fun _ ->
+           assert_that (row "firered" "dratini") (row_is 2) );
+         ( "Dratini on LeafGreen" >:: fun _ ->
+           assert_that (row "leafgreen" "dratini") (row_is 3) );
+         ( "Pinsir on LeafGreen" >:: fun _ ->
+           assert_that (row "leafgreen" "pinsir") (row_is 2) );
+         ( "Pinsir on FireRed is no prize" >:: fun _ ->
+           assert_that (row "firered" "pinsir")
+             (is_error_and_holds
+                (equal_to ~printer:Pokemon_engine.Failure.cause_to_string
+                   (Pokemon_engine.Failure.cause ~repeats:true "bad_args"
+                      "gift_rng: pinsir is no Game Corner prize in firered")))
+         );
+       ]
+
 let test_target_and_presses () =
   let fallback : Wild_rng_plan.trainer_ids =
     { tid = Some 12345; sid = Some 54321 }
@@ -523,4 +554,5 @@ let () =
   test_surf_request ();
   test_miss_calibration ();
   test_attempt_logging ();
+  OUnit2.run_test_tt_main row_of_species;
   print_endline "gift_rng: all passed"

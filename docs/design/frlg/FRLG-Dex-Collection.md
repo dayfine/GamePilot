@@ -412,7 +412,7 @@ action:
 - `wild_rng_fish_catch`: params `town`, `shore` (`place`), `location`, `species` — walks to
   `{shore}` facing water, saves, runs `wild_rng` with `"method": "super_rod"`, saves, returns to
   `{town.pc}`, deposits, heals, exits.
-- `gift_rng_prize`: params `town`, `counter` (`place`), `species`, `prize_row` (`string`) — walks
+- `gift_rng_prize`: params `town`, `counter` (`place`), `species` — walks
   to Celadon Game Corner Prize Exchange (`{counter}`), saves, runs `gift_rng` (timed A press to
   claim prize + `Shiny_star` verification), saves, returns to `{town.pc}`, deposits, exits.
 

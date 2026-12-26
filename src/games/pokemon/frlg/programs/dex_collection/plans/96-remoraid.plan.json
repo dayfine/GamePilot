@@ -38,7 +38,6 @@
         "action": "wild_rng",
         "args": {
           "method": "super_rod",
-          "version": "leafgreen",
           "species": "remoraid",
           "location": "water_path",
           "advances": [1400, 4000]

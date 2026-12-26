@@ -111,7 +111,7 @@ sh run/run_checkpoints_on_switch.sh frlg.sevii_story --from 01-to-one-island --t
 | 18a-to-cerulean-cave | The Seagallop to Vermilion, Fly to Cerulean, healed; Surf down the river into Cerulean Cave |
 | 18b-mewtwo-front | Cerulean Cave: 1F, 2F and back down to B1F, below Mewtwo |
 
-<!-- plans: 00e1be748a27 -->
+<!-- plans: a695c7040b16 -->
 <!-- /generated -->
 
 ## When it stops
@@ -340,7 +340,7 @@ machine; with the National Pokedex on, he asks for the Ruby
 (`OneIsland_PokemonCenter_1F_EventScript_CelioRequestRuby`) and sets his VAR to 4.
 
 **08, the Rockets.** Kindle Road is walked as [Legendaries](legendaries.md)' Moltres trip walks it (two Surf
-crossings, the joggers' gap in column 13). The only way to the Ruby Path's mouth crosses row 43 at
+crossings, the joggers' gap in column 14). The only way to the Ruby Path's mouth crosses row 43 at
 x 37 to 39, whose coord events run the Rockets' password scene
 (`MtEmber_Exterior_EventScript_RocketPasswordScene`), so a `step` lands on it.
 

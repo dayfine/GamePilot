@@ -1,0 +1,116 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "77-magmar",
+    "title": "From anywhere outdoors in Kanto: shiny Magmar in the grass on Mt. Ember's west slope over the Seagallop (LeafGreen only), deposited and healed at Vermilion",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "magmar",
+        "fragment": "vermilion_to_ferry_sailor"
+      },
+      {
+        "id": "magmar",
+        "fragment": "seagallop_to_sevii",
+        "args": {
+          "island": "OneIsland",
+          "harbor": "one_island_harbor_sailor"
+        }
+      },
+      {
+        "id": "magmar",
+        "fragment": "kindle_road_to_mt_ember"
+      },
+      {
+        "id": "to_boulder_1",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_Exterior",
+            "tiles": [
+              [23, 45]
+            ],
+            "facing": "west"
+          },
+          "fight_trainers": true
+        },
+        "why": "Up the stairs, then east of the first Strength boulder (22, 45)."
+      },
+      {
+        "id": "push_boulder_1",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "west",
+          "tiles": 3,
+          "activate": true
+        },
+        "why": "To (19, 45), which opens row 46 past the rock at (21, 46)."
+      },
+      {
+        "id": "to_boulder_2",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "MtEmber_Exterior",
+            "tiles": [
+              [18, 46]
+            ],
+            "facing": "west"
+          },
+          "fight_trainers": true
+        },
+        "why": "Along row 46, east of the second Strength boulder (17, 46)."
+      },
+      {
+        "id": "push_boulder_2",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {
+          "direction": "west",
+          "tiles": 3
+        },
+        "why": "To (14, 46), which opens (15, 46) to (15, 45) and the west slope."
+      },
+      {
+        "id": "magmar",
+        "fragment": "sevii_wild_rng_grass_catch",
+        "args": {
+          "spot": "mt_ember_west_grass",
+          "location": "mt_ember_exterior",
+          "species": "magmar"
+        }
+      },
+      {
+        "id": "magmar",
+        "fragment": "sevii_to_vermilion_center",
+        "args": {
+          "island": "OneIsland",
+          "landing": "one_island_center_outside",
+          "harbor": "one_island_harbor_sailor",
+          "species": "magmar"
+        }
+      },
+      {
+        "id": "magmar",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "vermilion",
+          "species": "magmar"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs the Rainbow Pass, Fly, Surf, Strength and a Super Repel. The party is five, the Sweet Scent user last. Mt. Ember's slope is outdoors, so the way home is a Fly to One Island: no walk back past the boulders or Kindle Road's joggers. The Repel may still be on at the grass: Sweet Scent ignores it, but a catch with shiny=false meets nothing until it wears off."
+  }
+}

@@ -29,7 +29,7 @@
         "id": "catch",
         "kind": "game_action",
         "action": "wild_rng",
-        "args": {"method": "grass", "version": "leafgreen", "species": "sneasel", "location": "icefall_cave_1f"},
+        "args": {"method": "grass", "species": "sneasel", "location": "icefall_cave_1f"},
         "why": "Timed Wild RNG encounter and shiny catch for sneasel (LeafGreen encounter table)."
       },
       {"id": "sneasel", "fragment": "sevii_cave_escape", "args": {"exit": "icefall_cave_mouth_outside", "species": "sneasel"}},

@@ -1,0 +1,34 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "74-bellsprout",
+    "title": "From anywhere outdoors: shiny Bellsprout in Route 15 grass (LeafGreen only), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "bellsprout",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "fuchsia",
+          "spot": "route15_grass",
+          "location": "route_15",
+          "species": "bellsprout"
+        }
+      },
+      {
+        "id": "bellsprout",
+        "fragment": "store_catch_at_center",
+        "args": {
+          "town": "fuchsia",
+          "species": "bellsprout"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

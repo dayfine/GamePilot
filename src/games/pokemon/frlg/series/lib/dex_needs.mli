@@ -73,6 +73,9 @@ val exclusives : game -> (string list, string) result
 (** {!decode_exclusives} of {!asset}: what [--options target=version-exclusive]
     catches on a [game] save. *)
 
+val exclusives_of_both : game -> (Dex_targets.exclusives, string) result
+(** {!exclusives} of [game] and of the other game, for a [game] save. *)
+
 val decode_lines :
   where:string ->
   Yojson.Safe.t ->

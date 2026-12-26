@@ -156,5 +156,11 @@ let exclusives game =
   let* json = Repo_io.Repo_files.read_json asset in
   decode_exclusives ~game ~where:(Filename.basename asset ^ ": ") json
 
+let exclusives_of_both game =
+  let* own = exclusives game in
+  Result.map
+    (fun other : Dex_targets.exclusives -> { own; other })
+    (exclusives (other game))
+
 let load_lines ?game () = Result.map lines_of (load_ledger ?game ())
 let load () = Result.map wanted_of (load_lines ())

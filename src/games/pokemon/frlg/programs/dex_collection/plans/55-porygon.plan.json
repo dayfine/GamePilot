@@ -22,8 +22,7 @@
           "town": "celadon",
           "counter": "celadon_prize_room_mon_clerk",
           "end": "celadon_prize_room_outside",
-          "species": "porygon",
-          "prize_row": "4"
+          "species": "porygon"
         }
       }
     ]
