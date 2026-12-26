@@ -551,6 +551,15 @@ let test_flee_policy_runs_at_once _ =
 
 (* "wild": "abort": Run at once, then the walk fails with wild_displaced, so
    a replayed stretch is not walked on from where the battle left the player. *)
+(* After Run the looks are 100 ms apart: the player stands as soon as the
+   overworld is back. *)
+let test_looks_often_after_run _ =
+  let clock = ref 0. in
+  let res, _, _ = meet ~clock Flee [ menu 3; blank; blank; blank; overworld ] in
+  let run_press_ms = 1000. in
+  assert_that res battle_over;
+  assert_that !clock (equal_to ~printer:string_of_float (run_press_ms +. 300.))
+
 let test_abort_policy_runs_then_fails _ =
   let res, pressed, lines = meet Abort run_frames in
   assert_that res (is_error_and_holds (equal_to "wild_displaced"));
@@ -1309,6 +1318,7 @@ let () =
            >:: test_trapped_flee_runs_three_times;
            "a trapped flee fights on with Tackle"
            >:: test_trapped_flee_fights_with_tackle;
+           "looks often after Run" >:: test_looks_often_after_run;
            "wild flee: Run at once" >:: test_flee_policy_runs_at_once;
            "wild abort: Run, then fail" >:: test_abort_policy_runs_then_fails;
            "wild flee: a battle within 15 s of a flee is fought"
