@@ -43,5 +43,4 @@ val presses :
   Sv_rules.Walk_args.stick_move list ->
   (Wire.command list, string) result
 (** {!turned_moves} as presses, by {!Sv_actions.Story_input.stick_move_presses}:
-    a move of 0 ms is no press; a stick the daemon would refuse, which only a
-    turn of 0 leaves, is an error. *)
+    a move of 0 ms is no press; a stick the daemon would refuse is an error. *)

@@ -431,8 +431,8 @@ let test_no_dialog_fails_on_a_talk _ =
     (Sv_walk.Timed_sticks.play ~no_dialog:true (cut_by_talk ()) piece)
     (is_error_and_holds (field code (equal_to "unexpected_dialog")))
 
-(* A stick longer than 1 fails the walk before any stick is sent, whichever way
-   its sticks are played. *)
+(* A stick with an axis past 1 fails the walk and is not sent, whichever way its
+   sticks are played. *)
 let refused_code path wild =
   let console = fake_console ~start_deg:90. ~battle_after_ms:1500 () in
   let walk = { Sv_rules.Walk_args.default with wild; path } in
@@ -476,6 +476,6 @@ let () =
            "a talk that cuts the moves ends them" >:: test_talk_ends_the_moves;
            "with no_dialog a talk that cuts the moves fails them"
            >:: test_no_dialog_fails_on_a_talk;
-           "a stick longer than 1 fails the walk, however it is played"
+           "a stick with an axis past 1 fails the walk, however it is played"
            >:: test_a_refused_stick_fails_the_walk;
          ])
