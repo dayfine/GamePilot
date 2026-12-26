@@ -40,6 +40,7 @@ let expected =
     ("none-shaded-cliff", grass 753.);
     ("rock-wall-ahead", grass 603.);
     ("sunlit-meadow-open", grass 0.);
+    (* Huts so near that the picture's top cuts them: missed. *)
     ("venomoth-before-station", grass 126.);
     ("none-run-pack-arm-up", grass 627.);
     ("q-cliff-grey", grass 624. ~steady:false);

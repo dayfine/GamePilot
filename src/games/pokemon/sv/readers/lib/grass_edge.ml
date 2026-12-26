@@ -107,12 +107,9 @@ let read m =
     let edge = quantile rule.far_share edges in
     Some (if edge <= rule.at_the_top then 0. else edge)
 
-(* Of the picture, in pixels of the 1920x1080 frame. *)
-let focal_length = 1260.
-
 let degrees_off px =
   let half_turn = 180. in
-  Float.atan (px /. focal_length) *. half_turn /. Float.pi
+  Float.atan (px /. Sv_rules.Camera_focal.full_hd_px) *. half_turn /. Float.pi
 
 let middle_row = float_of_int Switch.Native_box.frame_height /. 2.
 let degrees_below edge = degrees_off (edge -. middle_row)

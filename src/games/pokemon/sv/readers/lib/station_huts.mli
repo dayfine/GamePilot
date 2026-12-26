@@ -19,8 +19,9 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 val read : Effects.measurements -> edge:float option -> t option
 (** The widest row of huts, or one whose middle the player's head hides. [edge]
     is where the grass ends ({!Grass_edge.read}): huts that stand clearly on
-    this side of it are something else, and without it a row needs 3 walls that
-    all show the stripe. Nothing where the probes are missing. *)
+    this side of it are something else, and without it a row needs 3 walls and
+    the stripe along most of its width. Huts cut by the picture's top may be
+    missed. Nothing where the probes are missing. *)
 
 val degrees_right : t -> float
 (** The row's middle, in degrees right of the picture's middle. *)

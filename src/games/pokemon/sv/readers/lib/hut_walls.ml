@@ -23,8 +23,6 @@ type light = {
   stripe_index : int;  (** of [stripe] in the stripes' probe *)
   least_grass_v : int;  (** of the grass at their feet *)
   between_walls : float;
-      (** at most, of a wall's height. In shade a lamp lights the wall with the
-          door, which is then missing from the row. *)
 }
 
 let sun =
