@@ -29,6 +29,7 @@ type t = {
   mutable lease_owner : string;
   mutable lease_ttl_ms : int option;
   mutable lease_take_over : bool;
+  mutable watch_notes : string list;
 }
 
 let create transport =
@@ -51,6 +52,7 @@ let create transport =
     lease_owner = "";
     lease_ttl_ms = None;
     lease_take_over = false;
+    watch_notes = [];
   }
 
 let protocol_error fmt = Printf.ksprintf (fun s -> raise (Protocol_error s)) fmt
