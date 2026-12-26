@@ -177,6 +177,7 @@ function drawOverlay() {
       octx.strokeRect(b.x - 2, b.y - 2, Math.max(4, b.w + 4), Math.max(4, b.h + 4));
     }
   }
+  drawProgramBoxes(dw, dh);
   octx.lineWidth = 1.5;
   const p = probes.find((q) => q.id === focus);
   if (!p) return;
@@ -191,6 +192,45 @@ function drawOverlay() {
   octx.fillRect(tx, ty, tw, th);
   octx.fillStyle = color;
   octx.fillText(text, tx + 4, ty + th / 2);
+}
+
+// What the program says it sees (watch.boxes): each message replaces the last
+// one's boxes, and they go hold_ms after they came. Fractions of the frame, not
+// of the game picture. Shown in every mode of the probe boxes.
+let programBoxes = [];
+let programBoxesUntil = 0;     // performance.now() at which they go
+let programBoxesTimer = 0;
+
+function takeBoxes(d) {
+  programBoxes = Array.isArray(d.items) ? d.items : [];
+  programBoxesUntil = performance.now() + d.hold_ms;
+  clearTimeout(programBoxesTimer);
+  // Emptied here too: a timer may fire a little before programBoxesUntil.
+  programBoxesTimer = setTimeout(() => {
+    programBoxes = [];
+    drawOverlay();
+  }, d.hold_ms);
+  drawOverlay();
+}
+
+function drawProgramBoxes(dw, dh) {
+  if (performance.now() >= programBoxesUntil) return;
+  octx.font = "12px ui-monospace, Menlo, Consolas, monospace";
+  octx.textBaseline = "middle";
+  // The marked one last, so that no other covers it.
+  for (const item of [...programBoxes].sort((a, b) => a.marked - b.marked)) {
+    const x = item.box.x * dw, y = item.box.y * dh;
+    octx.strokeStyle = item.marked ? "#ff5a36" : "#4de1ff";
+    octx.lineWidth = item.marked ? 4 : 2;
+    octx.strokeRect(x, y, item.box.w * dw, item.box.h * dh);
+    const th = 18, tw = octx.measureText(item.label).width + 8;
+    const tx = Math.max(0, Math.min(x, dw - tw));
+    const ty = y >= th + 2 ? y - th - 2 : Math.min(dh - th, y + item.box.h * dh + 2);
+    octx.fillStyle = "rgba(0,0,0,0.8)";
+    octx.fillRect(tx, ty, tw, th);
+    octx.fillStyle = octx.strokeStyle;
+    octx.fillText(item.label, tx + 4, ty + th / 2);
+  }
 }
 
 // The smallest shown box under a point (in displayed pixels).

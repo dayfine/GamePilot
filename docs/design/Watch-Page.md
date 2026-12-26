@@ -102,6 +102,9 @@ failed, skipped), the story log, the daemon's health, and a Stop button. It is s
 
   The baseline is the replay's video decoding and the probes. Three viewers cost what one does:
   the frame is encoded once.
+- A program can draw what it sees: `watch.boxes` (`protocol/v1/README.md`) shows labelled boxes for
+  its `hold_ms`, the marked one thicker, whatever the probe boxes' mode. They trail the picture by
+  the age of the program's look.
 - The probe boxes are drawn on a canvas over the frame at the displayed size, never into the frame,
   so labels stay sharp. A program may subscribe 80+ probes, so the page shows only the boxes whose
   value changed in the last second by default (Off / Changed / All, kept in the browser), a label

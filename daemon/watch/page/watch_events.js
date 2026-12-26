@@ -31,6 +31,7 @@ function connect() {
     lastLabel.clear();
     changedAt.clear();
     takeProbes([]);
+    takeBoxes({items: [], hold_ms: 0});
     lastPlan = null;
     currentKey = null;
     $("plan-title").textContent = "Plan";
@@ -53,6 +54,7 @@ function connect() {
     if (d.checkpoint === pastId) showPast(pastId);
   });
   on("counters", renderCounters);
+  on("boxes", takeBoxes);
   on("source", showSourceState);
   on("log", (d) => addLog(d.line));
   on("probes", (d) => takeProbes(d.probes));

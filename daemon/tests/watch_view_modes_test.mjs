@@ -109,14 +109,18 @@ function createWatchEnv(opts = {}) {
   };
 
   const strokes = [];
+  const texts = [];
+  let nowMs = 1000;
   const octx = {
     setTransform() {},
     clearRect() {},
     strokeRect(x, y, w, h) {
-      strokes.push({ x, y, w, h });
+      strokes.push({ x, y, w, h, line: octx.lineWidth });
     },
     fillRect() {},
-    fillText() {},
+    fillText(text) {
+      texts.push(text);
+    },
     measureText: (t) => ({ width: t.length * 7 }),
   };
 
@@ -232,7 +236,7 @@ function createWatchEnv(opts = {}) {
     location: { search: "", hash: "", pathname: "/", origin: "http://127.0.0.1:47901", protocol: "http:", hostname: "127.0.0.1", port: "47901" },
     URLSearchParams,
     localStorage,
-    performance: { now: () => 1000 },
+    performance: { now: () => nowMs },
     getComputedStyle: () => ({ getPropertyValue: () => "#ffcc00" }),
     requestAnimationFrame: (fn) => fn(),
     setTimeout: () => 0,
@@ -264,6 +268,10 @@ function createWatchEnv(opts = {}) {
     fsToolbarBtn,
     fsStageBtn,
     strokes,
+    texts,
+    passTime(ms) {
+      nowMs += ms;
+    },
     getRequestFsCalls: () => requestFsCalls,
     getExitFsCalls: () => exitFsCalls,
     simulateEscapeFullscreen() {
@@ -361,6 +369,51 @@ test("a blob probe's blobs are drawn on the frame at the displayed scale", () =>
   assert.ok(Math.abs(blob.x - (960 * scale - 2)) < 0.01);
   assert.ok(Math.abs(blob.y - (540 * scale - 2)) < 0.01);
   assert.equal(vm.runInContext('resultLabel({kind: "core.find@1", blobs: [{}, {}]})', env.ctx), "2 blobs");
+});
+
+test("the program's boxes are drawn with their labels until hold_ms has passed", () => {
+  const env = createWatchEnv();
+  vm.runInContext('frameW = 1920; frameH = 1080; layoutFrame(); setMode("off");', env.ctx);
+  const scale = vm.runInContext("scale", env.ctx);
+  const drawn = (code) => {
+    env.strokes.length = 0;
+    env.texts.length = 0;
+    vm.runInContext(code, env.ctx);
+    return { boxes: [...env.strokes], labels: [...env.texts] };
+  };
+  const golden = JSON.parse(
+    fs.readFileSync(path.join(pageDir, "../../../protocol/v1/84-watch_boxes.notification.json"), "utf8")
+  ).params;
+  env.ctx.sent = golden;
+
+  // The marked one comes first in the message and is drawn last, thicker.
+  const first = drawn("takeBoxes(sent);");
+  assert.deepEqual(first.labels, ["Venomoth", "Girafarig"]);
+  assert.ok(first.boxes[1].line > first.boxes[0].line);
+  assert.ok(Math.abs(first.boxes[1].x - 0.41 * 1920 * scale) < 0.01);
+  assert.ok(Math.abs(first.boxes[1].h - 0.09 * 1080 * scale) < 0.01);
+
+  env.passTime(golden.hold_ms - 1);
+  assert.equal(drawn("drawOverlay();").boxes.length, 2);
+  env.passTime(1);
+  assert.equal(drawn("drawOverlay();").boxes.length, 0);
+
+  // Each message replaces the last one's; an empty one clears them.
+  drawn("takeBoxes(sent);");
+  assert.equal(drawn("takeBoxes({hold_ms: 600, items: [sent.items[1]]});").boxes.length, 1);
+  assert.equal(drawn("takeBoxes({hold_ms: 600, items: []});").boxes.length, 0);
+
+  // The timer clears them even when it fires before hold_ms is quite over.
+  let fire;
+  env.ctx.setTimeout = (fn) => {
+    fire = fn;
+    return 1;
+  };
+  assert.equal(drawn("takeBoxes(sent);").boxes.length, 2);
+  env.passTime(golden.hold_ms - 1);
+  env.strokes.length = 0;
+  fire();
+  assert.equal(env.strokes.length, 0);
 });
 
 test("fullscreen enters on #stage with letterboxing and syncs button state on Esc", () => {
