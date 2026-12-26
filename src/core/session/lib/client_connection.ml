@@ -202,16 +202,30 @@ let take tbl key () =
 let call t c = result_of (pump_until t (take t.responses (send_request t c)))
 let decoded_call t decode c = decoded (decode (call t c))
 
+(* Whatever batch runs: a wait on the game need not know of it. None does before
+   the first is sent, and none of ours when the daemon refuses the cancel (the
+   lease is another's by then). *)
+let cancel_all t =
+  if t.next_batch > 1 then (
+    let id = send_request t Wire.Cancel in
+    ignore (pump_until t (take t.responses id) : (Wire.json, _) result);
+    t.held <- None;
+    Hashtbl.reset t.queued;
+    Hashtbl.reset t.dones)
+
+let refuse_sample t e =
+  cancel_all t;
+  raise (Effects.Rpc_error e)
+
 (* After the daemon's [stop], every wait on the game (submit, race, await, a
    subscribe's first results) raises; plain requests (saves, unsubscribe) still
    run, so the program's failure path works. A refused set is forgotten as it is
    reported, so the next [sample] asks again. *)
-let check_wait ?(release = ignore) t =
+let check_wait t =
   Option.iter (fun reason -> raise (Effects.Stop_requested reason)) t.stop;
   let refused e =
     t.sampled <- None;
-    release ();
-    raise (Effects.Rpc_error e)
+    refuse_sample t e
   in
   Option.iter refused (Option.bind t.sampled Sampled_probes.refusal)
 
@@ -229,7 +243,7 @@ let second_set : Wire.error =
 let sample t ~rest_ms probes =
   check_wait t;
   let is_so p = Option.fold ~none:false ~some:p t.sampled in
-  if is_so Sampled_probes.wanted then raise (Effects.Rpc_error second_set);
+  if is_so Sampled_probes.wanted then refuse_sample t second_set;
   if not (is_so (fun s -> Sampled_probes.take_up s ~rest_ms probes)) then (
     until_sampled_off t;
     t.sampled <-

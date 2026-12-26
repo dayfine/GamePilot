@@ -119,14 +119,28 @@ let first_results_timeout_ms = 1000
 let has_results ids (f : Wire.frame) =
   List.for_all (fun id -> List.mem_assoc id f.probes) ids
 
+(* The latest frame keeps no result of a probe that is gone, so a later
+   subscribe of the same id waits for a fresh one. *)
+let unsubscribe t ids =
+  let removed =
+    decoded_call t Wire.unsubscribe_result_of_json (Wire.Unsubscribe ids)
+  in
+  drop_results t ids;
+  removed
+
+(* A sampled set's refusal can end the wait: the caller holds nothing then, so
+   the probes go back here. *)
 let subscribe t probes =
   free_of_sample t probes;
   let ids =
     decoded_call t Wire.subscribe_result_of_json (Wire.Subscribe probes)
   in
   frames_due t ids;
-  ignore (await t (has_results ids) first_results_timeout_ms : Effects.awaited);
-  ids
+  match await t (has_results ids) first_results_timeout_ms with
+  | (_ : Effects.awaited) -> ids
+  | exception (Effects.Rpc_error _ as refused) ->
+      ignore (unsubscribe t ids : string list);
+      raise refused
 
 (* The old probes' results go only now: every frame they measured came before
    the daemon's answer, so what the latest frame shows next is the new ones'. *)
@@ -136,15 +150,6 @@ let swap_probes t probes =
   in
   drop_results t ids;
   frames_due t ids
-
-(* The latest frame keeps no result of a probe that is gone, so a later
-   subscribe of the same id waits for a fresh one. *)
-let unsubscribe t ids =
-  let removed =
-    decoded_call t Wire.unsubscribe_result_of_json (Wire.Unsubscribe ids)
-  in
-  drop_results t ids;
-  removed
 
 (* A note for the watch page: the daemon answers none. *)
 let send_note t note = t.transport.send (Wire.Notification note)

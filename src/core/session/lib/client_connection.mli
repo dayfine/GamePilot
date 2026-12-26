@@ -133,8 +133,8 @@ val decoded_call : t -> (Wire.json -> ('a, string) result) -> Wire.call -> 'a
 (** {!call}, its answer read by [decode]; one that does not decode is a
     {!Protocol_error} ({!decoded}). *)
 
-val check_wait : ?release:(unit -> unit) -> t -> unit
+val check_wait : t -> unit
 (** Raises [Effects.Stop_requested] once the daemon sent a [stop], and
-    [Effects.Rpc_error] once when it refused the sampled set, after [release].
-    Every wait on the game ([submit], [race], [await]) calls it before each
-    event it takes. *)
+    [Effects.Rpc_error] once when it refused the sampled set, every batch
+    cancelled first. Every wait on the game ([submit], [race], [await]) calls it
+    before each event it takes. *)

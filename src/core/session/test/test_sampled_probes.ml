@@ -276,6 +276,59 @@ let refused_during_a_swap _ =
     (List.filteri (fun i _ -> i < 3) d.calls)
     (errors [ "unsubscribe"; "cancel"; "backend.save_frame" ])
 
+let never (_ : Wire.frame) = false
+let wait () = ignore (Effects.await ~timeout_ms:100 never : Effects.awaited)
+
+(* A batch runs on while the program waits with a plain [await], and the second
+   look is refused there: the batch is cancelled before the error. *)
+let refused_beside_a_batch start _ =
+  let d = daemon () in
+  let wait_refused () =
+    d.refuses <- true;
+    wait ()
+  in
+  let run () = marks_of d (fun () -> sampled (fun () -> start wait_refused)) in
+  assert_that (error_of run) (text no_probe);
+  assert_that
+    (List.filteri (fun i _ -> i < 2) d.calls)
+    (errors [ "unsubscribe"; "cancel" ])
+
+let later (m : Wire.frame) = m.seq >= 3
+
+let held_by_race_then wait =
+  let then_ _ =
+    wait ();
+    sticks
+  in
+  ignore (Effects.race_then sticks ~stop:later ~then_ : Effects.raced)
+
+let between_links wait =
+  let link swap =
+    ignore
+      (Effects.race_to_swap sticks ~stop:never ~swap : Effects.raced_to_swap)
+  in
+  link later;
+  wait ();
+  link never
+
+let queued wait =
+  Effects.queue sticks;
+  wait ()
+
+(* The refusal comes while [with_probes] waits for its first results. *)
+let given_back body _ =
+  let d = daemon ~refuses:true () in
+  let run () = marks_of d body in
+  assert_that (error_of run) (text no_probe);
+  assert_that d.on (errors [])
+
+let reading () = Effects.with_probes [ probe "reader" ] wait
+let reader_in_refused () = sampled reading
+
+let reader_after_refused () =
+  Effects.with_sampled_probes ~rest_ms:2. [ probe "slow" ] ignore;
+  reading ()
+
 (* The first set is on and would go off after a picture, which never comes. *)
 let stalled_going_off _ =
   let d = daemon ~frozen_after:0 () in
@@ -297,6 +350,17 @@ let one_set_at_a_time _ =
   in
   assert_that (error_of run) (text "another sampled set is open")
 
+(* As a refusal of the daemon's, with a batch running. *)
+let second_set_beside_a_batch _ =
+  let d = daemon () in
+  let second () =
+    Effects.queue sticks;
+    sampled ~set:"other" ignore
+  in
+  let run () = marks_of d (fun () -> sampled second) in
+  assert_that (error_of run) (text "another sampled set is open");
+  assert_that (List.mem "cancel" d.calls) (equal_to true)
+
 let () =
   run_test_tt_main
     ("sampled probes"
@@ -313,6 +377,14 @@ let () =
            "refused during a save" >:: refused_during_a_save;
            "refused during a race" >:: refused_during_a_race;
            "refused during a swap" >:: refused_during_a_swap;
+           "refused while race_then's batch is held"
+           >:: refused_beside_a_batch held_by_race_then;
+           "refused between two race_to_swap links"
+           >:: refused_beside_a_batch between_links;
+           "refused beside a queued batch" >:: refused_beside_a_batch queued;
+           "with_probes in a refused set" >:: given_back reader_in_refused;
+           "with_probes after a refused set" >:: given_back reader_after_refused;
            "a stall while a set goes off" >:: stalled_going_off;
            "one set at a time" >:: one_set_at_a_time;
+           "a second set beside a batch" >:: second_set_beside_a_batch;
          ])

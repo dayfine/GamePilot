@@ -1,4 +1,5 @@
-(** Which probes a nested {!Effects.with_probes} still has to subscribe. *)
+(** Which probes a nested {!Effects.with_probes} or
+    {!Effects.with_sampled_probes} still has to ask for. *)
 
 type _ Effect.t +=
   | Held : string list Effect.t
