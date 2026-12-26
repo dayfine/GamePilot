@@ -78,21 +78,29 @@ let read_on frames =
 let printer = function None -> "none" | Some x -> string_of_int x
 let free_at = 8000.
 
+module Float_order = struct
+  type t = float
+
+  let compare = Float.compare
+  let show = string_of_float
+end
+
 let test_waits_for_the_free_player _ =
   assert_that
     (read_on
        [ (500., fading_in); (600., passing); (free_at, goodbye); (0., free) ])
-    (pair (equal_to ~printer (Some 9)) (ge free_at))
+    (pair (equal_to ~printer (Some 9)) (ge (module Float_order) free_at))
 
 let test_free_at_once _ =
   assert_that
     (read_on [ (0., free) ])
-    (pair (equal_to ~printer (Some 9)) (lt free_at))
+    (pair (equal_to ~printer (Some 9)) (lt (module Float_order) free_at))
 
 let test_never_free _ =
   assert_that
     (read_on [ (0., goodbye) ])
-    (pair (equal_to ~printer None) (ge (float_of_int Steps.escort_wait_ms)))
+    (pair (equal_to ~printer None)
+       (ge (module Float_order) (float_of_int Steps.escort_wait_ms)))
 
 let () =
   run_test_tt_main
