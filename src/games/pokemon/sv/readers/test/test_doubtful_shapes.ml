@@ -53,15 +53,16 @@ let nothing_far_off _ =
       assert_that (Standout.doubtful (List.assoc name frames)) is_empty)
     [ "girafarig-shade-far"; "girafarig-charging"; "none-river" ]
 
-(* Red's place among the probe's filters. *)
+(* Their places among the probe's filters. *)
 let red_filter = 1
+let pale_filter = 5
 
-let red_piece ~h : Wire.Blob_find.blob =
+let piece ~filter ~x ~w ~h : Wire.Blob_find.blob =
   {
-    filter = red_filter;
-    x = 600.;
+    filter;
+    x;
     y = 800.;
-    w = 60.;
+    w;
     h;
     fill = 0.6;
     stray = None;
@@ -70,14 +71,22 @@ let red_piece ~h : Wire.Blob_find.blob =
     ground = Some 0.8;
   }
 
+let letters =
+  List.init 12 (fun i ->
+      piece ~filter:pale_filter
+        ~x:(540. +. (20. *. float_of_int i))
+        ~w:14. ~h:24.)
+
+(* A piece no taller than a letter is dropped only where letters are. *)
 let among_subtitles _ =
-  let read h =
+  let read ?(text = []) h =
+    let red = piece ~filter:red_filter ~x:600. ~w:60. ~h in
     Standout.doubtful
-      (measurements
-         [ (Standout.probe_id, Wire.Find { blobs = [ red_piece ~h ] }) ])
+      (measurements [ (Standout.probe_id, Wire.Find { blobs = red :: text }) ])
   in
-  assert_that (read 36.) is_empty;
-  assert_that (read 60.) (stand_at [ (630., 860.) ])
+  assert_that (read ~text:letters 36.) is_empty;
+  assert_that (read ~text:letters 60.) (stand_at [ (630., 860.) ]);
+  assert_that (read 36.) (stand_at [ (630., 836.) ])
 
 let () =
   run_test_tt_main
