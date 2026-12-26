@@ -22,8 +22,8 @@
                    SUMMARY at the top)
      levelupN      a Rare Candy's level-up stats window on page N
      seagallopN    the Seagallop sailor's list of islands, its arrow on row N
-     vermilionN    Vermilion's Tri-Pass list of One, Two and Three Island, its
-                   arrow on row N
+     vermilionN    Vermilion's Tri-Pass list of One, Two and Three Island, or an
+                   island's with VERMILION at the top, its arrow on row N
      partyyesno    the party menu's YES/NO box (a move to delete, or to stop
                    teaching)
      jpn           a Japanese game (the icons sit elsewhere: marks not read)
@@ -35,9 +35,9 @@
    images whose tags give its answer.
 
    menus.<backend>.shifted.probes.jsonl holds the Seagallop lists' frames
-   (seagallop-one-island/, seagallop-vermilion-*/) and the summaries of rng-route10/ again with their
-   colors shifted (dev/reader_fixtures/shift_frame.py: brightness times 0.9
-   and 1.1, one channel plus or minus 12, 10% toward mid-grey), named
+   (seagallop-*/) and the summaries of rng-route10/ again with their colors
+   shifted (dev/reader_fixtures/shift_frame.py: brightness times 0.9 and 1.1,
+   one channel plus or minus 12, 10% toward mid-grey), named
    <shift>/<image>: on each, seagallop_row and shiny_star must read as on the
    frame itself. The arrow and the star are counted in color ranges, so the
    images are shifted, not the probes' numbers. *)
