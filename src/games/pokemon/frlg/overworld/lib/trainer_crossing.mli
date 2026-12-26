@@ -12,7 +12,7 @@ open Grid_maps
 
 (** What the watch after a step onto a seen tile saw. *)
 type sighting =
-  | Spoke  (** A text: a trainer saw the player. *)
+  | Spoke  (** A text: a trainer's, or a message such as a Repel's end. *)
   | Wild_battle  (** A battle with no text first, set off by the step. *)
   | Nobody  (** Nothing by the end of the watch. *)
 
@@ -22,6 +22,11 @@ type piece_end =
   | Held_again
       (** Someone stood in the way: its last tiles were held again, to be
           watched and counted in turn. *)
+
+(** What a text on the screen turned out to be, once closed. *)
+type text_end =
+  | Trainer_fought  (** A trainer's: their battle followed and is over. *)
+  | Message_closed  (** A message no battle follows, such as a Repel's end. *)
 
 type game_steps = {
   walk_piece : seen:bool -> Connected_maps.place Grid_planning.Leg.t -> unit;
@@ -35,9 +40,9 @@ type game_steps = {
       (** Watches for [watch_ms] for what a trainer's sight sets off. *)
   flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** Runs from a wild battle a step set off, back to the overworld. *)
-  fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
-      (** Plays the battle of a trainer who spoke, from their text to the
-          overworld after it. *)
+  answer_text : unit -> (text_end, Pokemon_engine.Failure.cause) result;
+      (** Closes the text on the screen and plays the battle that follows it, if
+          any, to the overworld after it. *)
   log : string -> unit;  (** Where the crossing says what it saw. *)
 }
 (** What a crossing reads and does in the game. *)
@@ -102,8 +107,17 @@ val walk :
   Connected_maps.place Grid_planning.Leg.t ->
   (outcome, Pokemon_engine.Failure.cause) result
 (** Walks the leg in pieces, watching for the trainers not in [beaten]. Fails as
-    [count_piece], [flee] or [fight_trainer] does. *)
+    [count_piece], [flee] or [answer_text] does. *)
 
 val await_on_screen : watch_ms:int -> sighting
 (** [await_trainer] on the screen: the white text box, or a battle's screen with
     no box ({!Frlg_readers.Dialog}, {!Frlg_readers.Battle_screen}). *)
+
+val answer_on_screen :
+  message_ms:int ->
+  fight_trainer:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
+  unit ->
+  (text_end, Pokemon_engine.Failure.cause) result
+(** [answer_text] on the screen, as a walk clears a message
+    ({!Walk_interrupts.message}, [message_ms] its delay): [fight_trainer] plays
+    the battle. Raises as its [clear] does. *)

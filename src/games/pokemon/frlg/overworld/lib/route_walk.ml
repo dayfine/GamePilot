@@ -209,7 +209,9 @@ let crossing_steps t ~beaten now : Trainer_crossing.game_steps =
     count_piece = count_piece later;
     await_trainer = Trainer_crossing.await_on_screen;
     flee = t.flee;
-    fight_trainer = t.fight_trainer;
+    answer_text =
+      Trainer_crossing.answer_on_screen ~message_ms:t.delays.message_ms
+        ~fight_trainer:t.fight_trainer;
     log = t.log;
   }
 
