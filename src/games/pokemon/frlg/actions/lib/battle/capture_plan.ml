@@ -9,6 +9,7 @@ type t = {
   max_balls : int;
   ball : string;
   pace : Grid_geometry.Direction.t;
+  sweet_scent_slot : int option;
   skip_other_shinies : bool;
 }
 
@@ -34,6 +35,7 @@ let default_balls = 99
 let max_catches = 999
 let max_encounter_bound = 9999
 let max_ball_bound = 999
+let party_slots = 6
 let ( let* ) = J.( let* )
 let ( let+ ) = J.( let+ )
 
@@ -78,6 +80,12 @@ let pace ~where args =
   if J.has "pace" args then Grid_maps.Grid_field.direction ~where "pace" args
   else Ok Grid_geometry.Direction.East
 
+let sweet_scent_slot ~where args =
+  if J.has "sweet_scent_slot" args then
+    Result.map Option.some
+      (bounded ~where "sweet_scent_slot" ~default:1 ~max:party_slots args)
+  else Ok None
+
 (* The fields are read last first, the order in which the decoder that raised
    read them, so args with two bad fields report the same one. *)
 let read_with ~default ~where args =
@@ -85,6 +93,7 @@ let read_with ~default ~where args =
   let* skip_other_shinies =
     J.bool_or ~where ~default:false "skip_other_shinies" args
   in
+  let* sweet_scent_slot = sweet_scent_slot ~where args in
   let* pace = pace ~where args in
   let* ball = ball ~where ~default args in
   let* max_balls =
@@ -98,10 +107,25 @@ let read_with ~default ~where args =
     bounded ~where "catches" ~default:default_catches ~max:max_catches args
   in
   let+ target = target ~where args in
-  { target; catches; max_encounters; max_balls; ball; pace; skip_other_shinies }
+  {
+    target;
+    catches;
+    max_encounters;
+    max_balls;
+    ball;
+    pace;
+    sweet_scent_slot;
+    skip_other_shinies;
+  }
 
 let read = read_with ~default:default_ball
-let read_hunt = read_with ~default:shiny_ball
+
+(* A hunt times its own encounter, so it has no use for the slot. *)
+let read_hunt ~where args =
+  if J.has "sweet_scent_slot" args then
+    J.error "%ssweet_scent_slot is for the capture action only" where
+  else read_with ~default:shiny_ball ~where args
+
 let decode args = Action_args.decode ~action:"capture" read args
 let decode_hunt ~action args = Action_args.decode ~action read_hunt args
 
@@ -136,3 +160,7 @@ let target_name = function Species s -> s | Uncaught _ -> "uncaught species"
 let describe t =
   Printf.sprintf "%d %s, %d encounters, %d %s" t.catches (target_name t.target)
     t.max_encounters t.max_balls t.ball
+  ^
+  match t.sweet_scent_slot with
+  | None -> ""
+  | Some slot -> Printf.sprintf ", Sweet Scent by slot %d" slot

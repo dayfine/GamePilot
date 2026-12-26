@@ -237,6 +237,33 @@ let finish_catch ~log (destination : Capture.destination) =
 let find_encounter ~log ~pace spot () =
   Pacing_steps.find_encounter ~log ~pace spot
 
+let sweet_scent_battle ~log ~from_last =
+  Sweet_scent_use.use ~log ~from_last ()
+  &&
+  match
+    Effects.await ~timeout_ms:opening_timeout_ms Battle_screen.battle_shows
+  with
+  | Holds _ -> true
+  | Timeout ->
+      log "Capture: Sweet Scent started no battle.";
+      false
+
+let by_sweet_scent ~battle ~slot ~party (steps : Capture.game_steps) =
+  let size = ref party in
+  let finish_catch destination =
+    if destination = Capture.Party then incr size;
+    steps.finish_catch destination
+  in
+  let find_encounter () = battle ~from_last:(!size - slot) in
+  { steps with find_encounter; finish_catch }
+
+let with_sweet_scent ~battle ~slot ~party steps =
+  if slot <= party then Ok (by_sweet_scent ~battle ~slot ~party steps)
+  else
+    Error
+      (Printf.sprintf "sweet_scent_slot is %d, but the party has %d members"
+         slot party)
+
 let make ~log ~spot (plan : Capture_plan.t) : Capture.game_steps =
   let game_steps = B.Battle_steps.make () in
   {

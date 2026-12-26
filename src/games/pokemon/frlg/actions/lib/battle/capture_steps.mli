@@ -58,3 +58,19 @@ val make :
   Capture.game_steps
 (** A wild battle is found by pacing the plan's [pace] and back from [spot],
     which the steps keep from one search to the next ({!Pacing_steps}). *)
+
+val sweet_scent_battle : log:(string -> unit) -> from_last:int -> bool
+(** Sweet Scent by the member [from_last] places before the party's last
+    ({!Sweet_scent_use.use}), then the wait for its battle, 15 s; [false] if
+    none came. *)
+
+val with_sweet_scent :
+  battle:(from_last:int -> bool) ->
+  slot:int ->
+  party:int ->
+  Capture.game_steps ->
+  (Capture.game_steps, string) result
+(** The steps with every encounter found by [battle] ({!sweet_scent_battle}) for
+    the member in party [slot], not by pacing. [party] is the party's size at
+    the start; each catch that joins it is counted. An error names a [slot] past
+    the party, before anything is pressed. *)

@@ -23,6 +23,9 @@ type t = {
   ball : string;  (** the ball's slug: one of {!balls} *)
   pace : Grid_geometry.Direction.t;
       (** the way to step for a battle, and back ({!Pacing}) *)
+  sweet_scent_slot : int option;
+      (** the party slot (1..6) whose Sweet Scent starts each battle, in place
+          of pacing; an RNG hunt that names one is refused *)
   skip_other_shinies : bool;
       (** ["skip_other_shinies"] (default [false]): an RNG hunt resets a
           possible shiny it does not list away, instead of leaving it on the
@@ -52,7 +55,8 @@ val read_hunt : where:string -> Json_field.obj -> (t, string) result
 val decode : Json_field.obj -> (t, Pokemon_engine.Failure.cause) result
 (** ["species"] or ["uncaught"] (a list of slugs, maybe empty), not both;
     ["catches"] (1, 1..999), ["encounters"] (20, 1..9999), ["balls"] (99,
-    1..999), ["ball"] (["poke-ball"]), ["pace"] (east). *)
+    1..999), ["ball"] (["poke-ball"]), ["pace"] (east), ["sweet_scent_slot"]
+    (1..6; none: pacing). *)
 
 val decode_hunt :
   action:string -> Json_field.obj -> (t, Pokemon_engine.Failure.cause) result
@@ -79,4 +83,5 @@ val target_name : target -> string
 (** ["spearow"], or ["uncaught species"]. *)
 
 val describe : t -> string
-(** ["1 spearow, 50 encounters, 10 poke-ball"]. *)
+(** ["1 spearow, 50 encounters, 10 poke-ball"], and the Sweet Scent slot if one
+    is named. *)
