@@ -14,7 +14,10 @@ type why = Belief.why = As_counted | Held | Count_was_off [@@deriving show]
 type believed = Belief.believed = { late_ms : float; why : why }
 [@@deriving show]
 
-let pose x y heading : Sv_nav.Goal_walk.pose = { x; y; heading }
+type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
+[@@deriving show]
+
+let pose x y heading : pose = { x; y; heading }
 
 let move ?(right_stick = (0., 0.)) hold_ms : Args.stick_move =
   { x = 0.; y = 1.; right_stick; hold_ms; jump = false; dash = false }
@@ -187,12 +190,10 @@ let same_made =
   Option.equal (fun a b ->
       a.why = b.why && Float.abs (a.late_ms -. b.late_ms) <= 0.01)
 
-let same_place (got : Sv_nav.Goal_walk.pose) (wanted : Sv_nav.Goal_walk.pose) =
-  assert_that got.x (float_equal ~epsilon:0.02 wanted.x);
-  assert_that got.y (float_equal ~epsilon:0.02 wanted.y);
-  assert_that
-    (Sv_rules.Goal_route.wrap (got.heading -. wanted.heading))
-    (float_equal ~epsilon:0.5 0.)
+let same_place (a : pose) (b : pose) =
+  Float.abs (a.x -. b.x) <= 0.02
+  && Float.abs (a.y -. b.y) <= 0.02
+  && Float.abs (Sv_rules.Goal_route.wrap (a.heading -. b.heading)) <= 0.5
 
 (* A picture is when it was taken and read, its place, where Python has it due,
    and Python's reason to believe it with the delay, or null. *)
@@ -201,13 +202,14 @@ let picture (t, reasons) json =
   | taken :: read :: x :: y :: heading :: due_x :: due_y :: due_heading :: made
     ->
       let taken_ms = ms taken in
-      same_place
+      let msg = Printf.sprintf "the picture taken at %.0f ms" taken_ms in
+      assert_that
         (Belief.due t ~t_ms:taken_ms)
-        (pose_of [ due_x; due_y; due_heading ]);
+        (equal_to ~msg ~cmp:same_place ~printer:show_pose
+           (pose_of [ due_x; due_y; due_heading ]));
       let place = pose_of [ x; y; heading ] in
       let t, believed = Belief.look t { taken_ms; read_ms = ms read; place } in
       let wanted = made_by_python made in
-      let msg = Printf.sprintf "the picture taken at %.0f ms" taken_ms in
       assert_that believed
         (equal_to ~msg ~cmp:same_made ~printer:show_made wanted);
       let reason = Option.map (fun b -> b.why) believed in

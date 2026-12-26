@@ -10,7 +10,9 @@ type t
 
 val start : ?error:float -> t_ms:float -> Goal_walk.pose -> t
 (** The player stands here at this time, no stick sent yet. [error] is how far
-    off the place may be, that of a place read when left out. *)
+    off the place may be, that of a place read when left out. A place up to 3
+    off can still be borne out, however small [error] is, until one is where it
+    was due. *)
 
 val sent : t -> t_ms:float -> Sv_rules.Walk_args.stick_move list -> t
 (** These moves went out at this time, in the place of the ones left. *)
@@ -21,7 +23,7 @@ val set_down : t -> error:float -> t_ms:float -> Goal_walk.pose -> t
 
 val due : t -> t_ms:float -> Goal_walk.pose
 (** Where a picture of this time should show the player, if it is as late as the
-    last believed one. *)
+    last believed one; not late at all after one believed as [Held]. *)
 
 type picture = {
   taken_ms : float;
