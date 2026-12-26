@@ -395,6 +395,16 @@
  (libraries ounit2 matchers gamepilot.sv_walk))
 
 (test
+ (name test_free_way)
+ (modules test_free_way)
+ (libraries ounit2 matchers gamepilot.sv_nav gamepilot.sv_walk))
+
+(test
+ (name test_dodge_ways)
+ (modules test_dodge_ways)
+ (libraries ounit2 matchers gamepilot.sv_nav gamepilot.sv_walk))
+
+(test
  (name test_stick_turns)
  (modules test_stick_turns)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))

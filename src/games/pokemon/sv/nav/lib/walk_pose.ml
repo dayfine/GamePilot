@@ -21,9 +21,14 @@ let still = 0.2
 (* Cap lateral distance from the path so running against a blocked slope does
    not wind up unbounded off-line drift. *)
 let max_off_line = 3.
-let on_path path = { x = 0.; y = 0.; camera = 0.; heading = 0.; path }
+
+let on_path ?at:(x, y = (0., 0.)) ?(turned = 0.) path =
+  { x; y; camera = turned; heading = turned; path }
+
 let at t = (t.x, t.y)
 let heading t = t.heading
+let camera t = t.camera
+let path t = t.path
 let place t = Path.place t.path (t.x, t.y)
 
 let on_plane t ~ahead ~side =
@@ -81,3 +86,8 @@ let end_gap t =
     let ex, ey = Path.end_point t.path in
     Float.hypot (ex -. t.x) (ey -. t.y)
   else Float.abs (place t).across
+
+let line_from_here t ~left =
+  let along = Float.max 0. (Path.length t.path -. left) in
+  let x, y = Path.point_at t.path along in
+  { t with path = Path.shifted t.path (t.x -. x, t.y -. y) }

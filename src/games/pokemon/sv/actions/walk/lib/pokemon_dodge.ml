@@ -41,26 +41,9 @@ let seen t pokemon =
     tracks = Tracks.seen ~from:(at t) t.tracks (List.map (on_plane t) pokemon);
   }
 
-(* Ground not to run on (rock, wall, a drop's edge) is kept as points on the
-   line's ground, a [rock_cell] each, while within [rock_kept]; [most_rocks]. *)
-type rock_memory = { rock_cell : float; rock_kept : float; most_rocks : int }
-
-let rock_memory = { rock_cell = 0.25; rock_kept = 2.5; most_rocks = 120 }
-let cell v = Float.round (v /. rock_memory.rock_cell) *. rock_memory.rock_cell
-
 let seen_rocks t rocks =
-  let placed =
-    List.map
-      (fun p ->
-        let x, y = on_plane t p in
-        (cell x, cell y))
-      rocks
-  in
-  let x, y = at t in
-  let near (a, c) = Float.hypot (a -. x) (c -. y) in
-  let kept = List.filter (fun r -> near r <= rock_memory.rock_kept) t.rocks in
-  let all = List.sort_uniq compare (placed @ kept) in
-  { t with rocks = List.filteri (fun i _ -> i < rock_memory.most_rocks) all }
+  let placed = List.map (on_plane t) rocks in
+  { t with rocks = Rocks_seen.add t.rocks ~walk:(at t) placed }
 
 let nearest pokemon =
   List.fold_left
@@ -131,27 +114,8 @@ let need_of t ~wide (track : Tracks.track) =
   if wide && Float.hypot va vc < walking_speed then need +. roomy.standing_room
   else need
 
-(* Ground does not move or see: less room and a shorter look ahead. *)
-type ground_room = { rock_need : float; rock_horizon : float }
-
-let ground_room = { rock_need = 0.2; rock_horizon = 1.5 }
-
-(* How far the path turned by [deg] stays from the nearest rock within its
-   look ahead, less the room it keeps. *)
 let rock_margin t deg =
-  let a = radians (heading t +. deg) and x, y = at t in
-  let da = cos a and dc = sin a in
-  List.fold_left
-    (fun least (along, across) ->
-      let ra = along -. x and rc = across -. y in
-      let at =
-        Float.max 0.
-          (Float.min ground_room.rock_horizon ((ra *. da) +. (rc *. dc)))
-      in
-      Float.min least
-        (Float.hypot (ra -. (da *. at)) (rc -. (dc *. at))
-        -. ground_room.rock_need))
-    Float.infinity t.rocks
+  Rocks_seen.margin t.rocks ~walk:(at t) ~heading:(heading t +. deg)
 
 let pokemon_margin ?(wide = false) t deg =
   List.fold_left
