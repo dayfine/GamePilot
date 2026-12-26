@@ -55,6 +55,7 @@ let read_wild ~options ~where args =
         max_balls;
         ball;
         pace;
+        sweet_scent_slot = None;
         skip_other_shinies = false;
       }
     in

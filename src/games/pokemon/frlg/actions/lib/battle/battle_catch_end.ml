@@ -52,7 +52,7 @@ let other_yes_no m =
 (* A catch always asks the nickname question first (pokefirered
    battle_script_1.s, [BattleScript_SuccessBallThrow]); a fainted foe or a
    blackout reaches the overworld without it, so the overworld is no catch. *)
-let question m =
+let nickname_question m =
   Option.is_some (Dialog.yes_no_arrow m)
   || (Battle_yes_no.yes_no_box m && not (other_yes_no m))
 
@@ -60,7 +60,7 @@ let black m =
   (Frlg_readers.Screen_facts.of_measurements m).fade = Screen_state.Fade.Black
 
 let sight_of = function
-  | Some m when question m -> Nickname_question
+  | Some m when nickname_question m -> Nickname_question
   | Some m when Battle_yes_no.yes_no_box m -> Other_yes_no
   | Some m when black m -> Black
   | Some _ | None -> Other

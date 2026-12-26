@@ -28,6 +28,11 @@ val player_down : Effects.measurements -> bool
 val player_down_ms : int
 (** 1 s. *)
 
+val poll_throw : Effects.measurements -> Capture.throw_end option
+(** How the throw ended by this frame, if it did: the nickname question
+    ({!Battle_catch_end.nickname_question}) is a catch, the action menu a
+    break-free, {!player_down} held for {!player_down_ms} a faint. *)
+
 val opening_line : Frlg_text.Species_names.t -> string -> string
 (** ["Wild SPEAROW appeared!"] for ["spearow"], ["Wild NIDORAN♂ appeared!"] for
     ["nidoran-m"]: the name as the game shows it. *)
@@ -53,3 +58,19 @@ val make :
   Capture.game_steps
 (** A wild battle is found by pacing the plan's [pace] and back from [spot],
     which the steps keep from one search to the next ({!Pacing_steps}). *)
+
+val sweet_scent_battle : log:(string -> unit) -> from_last:int -> bool
+(** Sweet Scent by the member [from_last] places before the party's last
+    ({!Sweet_scent_use.use}), then the wait for its battle, 15 s; [false] if
+    none came. *)
+
+val with_sweet_scent :
+  battle:(from_last:int -> bool) ->
+  slot:int ->
+  party:int ->
+  Capture.game_steps ->
+  (Capture.game_steps, string) result
+(** The steps with every encounter found by [battle] ({!sweet_scent_battle}) for
+    the member in party [slot], not by pacing. [party] is the party's size at
+    the start; each catch that joins it is counted. An error names a [slot] past
+    the party, before anything is pressed. *)

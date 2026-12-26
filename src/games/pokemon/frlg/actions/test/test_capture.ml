@@ -10,12 +10,16 @@ let case name input expectation = { Table_test.name; input; expectation }
 let obj json =
   Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
 
-let decode json () =
-  match Capture_plan.decode (obj json) with
+let decoded = function
   | Ok t ->
       Printf.sprintf "%s, pace %s" (Capture_plan.describe t)
         (Grid_geometry.Direction.name t.pace)
   | Error c -> Pokemon_engine.Failure.cause_to_string c
+
+let decode json () = decoded (Capture_plan.decode (obj json))
+
+let decode_hunt json () =
+  decoded (Capture_plan.decode_hunt ~action:"wild_rng" (obj json))
 
 let mg02_args =
   {|{"species": "spearow", "catches": 1, "encounters": 50, "balls": 10,
@@ -49,6 +53,15 @@ let decoding =
     case "no catch asked for"
       (decode {|{"species": "rattata", "catches": 0}|})
       "bad_args: capture: catches is 0, not 1..999";
+    case "battles by the Sweet Scent of slot 4"
+      (decode {|{"species": "oddish", "sweet_scent_slot": 4}|})
+      "1 oddish, 20 encounters, 99 poke-ball, Sweet Scent by slot 4, pace east";
+    case "a Sweet Scent slot an RNG hunt would ignore"
+      (decode_hunt {|{"species": "oddish", "sweet_scent_slot": 4}|})
+      "bad_args: wild_rng: sweet_scent_slot is for the capture action only";
+    case "a Sweet Scent slot no party has"
+      (decode {|{"species": "oddish", "sweet_scent_slot": 7}|})
+      "bad_args: capture: sweet_scent_slot is 7, not 1..6";
     case "a weakening move, not ported"
       (decode {|{"species": "rattata", "move": 1}|})
       "bad_args: capture: move: the weakening move is not ported";
@@ -126,6 +139,7 @@ let rattata =
     max_balls = 5;
     ball = "poke-ball";
     pace = East;
+    sweet_scent_slot = None;
     skip_other_shinies = false;
   }
 
@@ -267,8 +281,78 @@ let player_down () =
          else None)
        looks)
 
+(* Sweet Scent by slot 4 of a party of 4: a catch that joins the party puts it
+   one place further from the last; one that goes to the PC does not. *)
+let sweet_scent_places () =
+  let places = ref [] in
+  let g = { seen = []; throws = []; trace = []; flees = true } in
+  let battle ~from_last =
+    places := from_last :: !places;
+    true
+  in
+  let steps =
+    Result.get_ok
+      (Capture_steps.with_sweet_scent ~battle ~slot:4 ~party:4
+         (fake_game_steps g))
+  in
+  let find () = ignore (steps.find_encounter () : bool) in
+  let catch d = ignore (steps.finish_catch d : bool) in
+  find ();
+  catch Party;
+  find ();
+  catch Party;
+  find ();
+  catch Pc;
+  find ();
+  String.concat " " (List.rev_map string_of_int !places)
+
+let sweet_scent_past_party () =
+  let g = { seen = []; throws = []; trace = []; flees = true } in
+  match
+    Capture_steps.with_sweet_scent
+      ~battle:(fun ~from_last:_ -> true)
+      ~slot:5 ~party:4 (fake_game_steps g)
+  with
+  | Ok _ -> "accepted"
+  | Error message -> message
+
+(* The looks that ask for the caught Pokemon's nickname. *)
+let nickname_questions () =
+  String.concat "; "
+    (List.filter_map
+       (fun (image, m) ->
+         if Battle_catch_end.nickname_question m then
+           Some (List.nth (String.split_on_char ',' image) 1 |> String.trim)
+         else None)
+       looks)
+
 let throw_looks =
   [
+    case "Sweet Scent's user, as catches join the party" sweet_scent_places
+      "0 1 2 2";
+    case "Sweet Scent's slot past the party" sweet_scent_past_party
+      "sweet_scent_slot is 5, but the party has 4 members";
+    (* The Growlithe's, a species already in the Pokedex, with both HP boxes up;
+       not "Use next POKEMON?", which shows the foe's alone. *)
+    case "the nickname question, for a new and a registered species"
+      nickname_questions
+      "the nickname question (frame 442473); the nickname question (frame \
+       000281); the nickname question";
+    case "both HP boxes up at the nickname question: caught"
+      (fun () ->
+        List.filter_map
+          (fun (image, m) ->
+            if String.starts_with ~prefix:"249-trade-five" image then
+              Some
+                (match Capture_steps.poll_throw m with
+                | Some Caught -> "caught"
+                | Some Broke_free -> "free"
+                | Some _ -> "other"
+                | None -> "-")
+            else None)
+          looks
+        |> String.concat " ")
+      "- - caught caught free";
     (* Not the catch's looks, nor a frame the player's bobbing box left. *)
     case "08-victory-road-rest testing-1: the player's Pokemon down" player_down
       "MR. MIME fainted (frame 445899); Use next POKEMON (frame 446100)";
