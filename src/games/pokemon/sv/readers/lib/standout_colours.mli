@@ -1,37 +1,30 @@
-(** Colours {!Standout_pokemon}'s probe looks for. Its list of colour filters
-    starts with the plain ones, whose touching pieces are joined into one shape
-    of several colours ({!Standout_shapes.shapes}). After them come those looked
-    at by themselves: strong colours that are enough to tell a body, and two
-    that tell what is no Pokémon ({!olive}, {!wall_paint}). A number here is a
-    colour's place in that list. *)
+(** The colours {!Standout_pokemon}'s probe looks for: the filters, and which
+    one found a blob. *)
 
-val red : int
-(** The player's pack, and the redder parts of people and Pokémon. *)
+(** One colour, found by one filter. *)
+type t =
+  | Warm  (** Yellow and orange. *)
+  | Red  (** A person's, or with white by it a Pokémon's. *)
+  | Pink  (** A Flamigo in the shade, but also a person's red. *)
+  | Vivid_blue  (** Full blue. *)
+  | Soft_blue  (** Blue that is greyer. *)
+  | Pale  (** White and near it. *)
+  | Violet  (** Violet, and dark blue near it. *)
+  | Light_violet  (** Only what is violet and light, as a Venomoth. *)
+  | Yellow  (** A Raichu's or a Girafarig's body. *)
+  | Orange  (** A Volcarona's wings. *)
+  | Light_blue  (** A Golduck. *)
+  | Hot_pink  (** A Flamigo. *)
+  | Olive  (** Arven's pack, never a Pokémon. *)
+  | Wall_paint
+      (** A research station's yellow walls; also the edges of a yellow Pokémon.
+      *)
 
-val pink : int
-(** A Flamigo's body in the shade. A plain colour, as a person's clothes and
-    skin have it too. *)
+val filters : Wire.Blob_find.filter list
+(** All of them, in the probe's order. *)
 
-val light_violet : int
-(** The body of a Venomoth, an Espeon or a Chansey ({!Violet_body}). *)
+val is : t -> Wire.Blob_find.blob -> bool
+(** Whether this colour's filter found it. *)
 
-val yellow : int
-(** A Raichu's or a Girafarig's body. *)
-
-val orange : int
-(** A Volcarona's wings. *)
-
-val light_blue : int
-(** A Golduck. *)
-
-val hot_pink : int
-(** A Flamigo. *)
-
-val olive : int
-(** Arven's pack, never a Pokémon. *)
-
-val wall_paint : int
-(** A research station's yellow walls; also the edges of a yellow Pokémon. *)
-
-val vivid : Wire.Blob_find.filter list
-(** The filters of {!yellow} to {!olive}, in that order (OpenCV 8-bit HSV). *)
+val among : t list -> Wire.Blob_find.blob -> bool
+(** Whether one of these did. *)

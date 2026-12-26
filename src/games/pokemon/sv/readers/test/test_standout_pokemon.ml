@@ -218,6 +218,7 @@ let count_found_and_missed _ =
     found count_missed read_twice
 
 module Shapes = Sv_readers.Standout_shapes
+module Looks = Sv_readers.Standout_looks
 
 let shapes_in (_, probes) =
   Switch.Find_probe.read (measurements probes) Standout.probe_id
@@ -246,7 +247,7 @@ let yellow_ones (path, probes) =
    is what keeps it from being read as a Pokémon. *)
 let could_be_one (s : Shapes.shape) =
   Standout.stands_out s
-  && s.colours.warm >= Standout.least_warm
+  && s.colours.warm >= Looks.least_warm
   && not (Sv_readers.Standout_place.part_of_a_person s.box)
 
 let paint_of_beside (s : Shapes.shape) =
@@ -265,7 +266,7 @@ let headroom _ =
   let own shapes = List.map paint_of_yellow shapes in
   let walls = List.filter could_be_one (List.concat_map shapes_in stations) in
   let plain, mixed =
-    List.partition (fun s -> paint_of_yellow s > Standout.most_paint) walls
+    List.partition (fun s -> paint_of_yellow s > Looks.most_paint) walls
   in
   let pokemon = List.concat_map yellow_ones others in
   let much_beside (s : Shapes.shape) = s.paint_beside >= much_paint in
@@ -279,7 +280,7 @@ let headroom _ =
      by those %.2f (the bar is %.2f)\n"
     (most (own pokemon))
     (least (own plain))
-    Standout.most_paint (List.length mixed)
+    Looks.most_paint (List.length mixed)
     (most (beside pokemon))
     (least (beside mixed))
     Standout.least_paint_of_beside;

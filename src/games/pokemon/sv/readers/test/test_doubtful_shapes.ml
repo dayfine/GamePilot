@@ -53,9 +53,12 @@ let nothing_far_off _ =
       assert_that (Standout.doubtful (List.assoc name frames)) is_empty)
     [ "girafarig-shade-far"; "girafarig-charging"; "none-river" ]
 
+(* Red's place among the probe's filters. *)
+let red_filter = 1
+
 let red_piece ~h : Wire.Blob_find.blob =
   {
-    filter = Sv_readers.Standout_colours.red;
+    filter = red_filter;
     x = 600.;
     y = 800.;
     w = 60.;
