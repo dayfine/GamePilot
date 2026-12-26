@@ -13,7 +13,7 @@ type stop =
       (** Confirmed visual stall after the one escape sidestep, held this many
           ms. *)
 
-type seen = Dodge_frame.seen = {
+type seen = Dodge_walk.seen = {
   pokemon : Sv_readers.Overworld_pokemon.sighting list;
       (** The wild Pokémon in the walking camera's view. *)
   landmark : Camera_aim.sighting list;

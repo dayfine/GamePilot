@@ -2,7 +2,7 @@ module Walk = Sv_rules.Walk_args
 
 type stop = Battle of Timed_sticks.cut | Turn of float | Stalled of int
 
-type seen = Dodge_frame.seen = {
+type seen = Dodge_walk.seen = {
   pokemon : Sv_readers.Overworld_pokemon.sighting list;
   landmark : Camera_aim.sighting list;
   ground : Sv_readers.Ground_ahead.t option;
@@ -34,16 +34,15 @@ type game_steps = {
   log : string -> unit;
 }
 
-open Dodge_frame
+open Dodge_walk
 open Stick_turns
+open Keyframe_tap
+open Dodge_frame
 module Taps = Walk_camera_taps
+module Next = Next_sticks
 
 let ( let* ) = Result.bind
-
-(* At most 3 battles; detours get up to 4 s of tail, skipping tails < 150 ms. *)
 let max_battles = 3
-let max_tail_ms = 4000
-let min_tail_ms = 150
 
 let log_turn (setup : setup) steps (state : state) (w : watch) ~left ~at_ms =
   if w.want <> state.deg then steps.log (turn_text w ~left ~at_ms);
@@ -90,28 +89,6 @@ let left_at (state : state) ~start ~hold_ms at_ms =
   in
   hold_ms - max 0 (min hold_ms (int_of_float gone))
 
-let resumed (state : state) w ~deg ~tap =
-  {
-    state with
-    gap = w.gap;
-    alert = w.alert;
-    deg;
-    tap;
-    steered = Option.is_some tap && Option.is_some w.steer;
-    steered_on =
-      (match w.steer with
-      | Some (_, hits) -> Some hits
-      | None -> state.steered_on);
-    centre = w.centre;
-    ground_center = w.ground_center;
-  }
-
-let tail_ms setup (state : state) w =
-  let need = int_of_float (Pokemon_dodge.to_end_ms w.gap) in
-  if need >= min_tail_ms && state.tail_left >= min_tail_ms && setup.rim = 0.
-  then Some (min need state.tail_left)
-  else None
-
 let too_many_battles steps =
   steps.failed "leg_interrupted"
     (Printf.sprintf
@@ -119,35 +96,10 @@ let too_many_battles steps =
         being passed."
        max_battles)
 
-let tail_state state w ~ms =
-  {
-    (resumed state w ~deg:(Pokemon_dodge.to_end w.gap) ~tap:None) with
-    tail_left = state.tail_left - ms;
-    tail = true;
-  }
-
 let tail_msg w ~ms =
   Printf.sprintf
     "Pokémon dodging: %d ms more to finish the detour (%.1f s off the line)." ms
     (Pokemon_dodge.off_line w.gap)
-
-let on_recording setup moves =
-  Pokemon_dodge.on_path (Sv_nav.Recorded_path.of_moves ~yaw:setup.yaw moves)
-
-let calm_state setup moves (state : state) ~left =
-  let gap = on_recording setup (Timed_sticks.last ~hold_ms:left moves) in
-  { state with gap; alert = Alert_escape.calm; deg = 0. }
-
-let after_battle_state setup steps moves state ~left =
-  {
-    (calm_state setup moves state ~left) with
-    tap = (if setup.lanes then Some Taps.after_battle_pitch else None);
-    steered = false;
-    battles = state.battles + 1;
-    fled_at = Some (steps.now ());
-    centre = Corridor_edges.empty_centre;
-    ground_center = Ground_centering.initial;
-  }
 
 let arrived setup steps ~left =
   let why =
@@ -225,12 +177,12 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
 and finish setup steps moves (state : state) w =
   if state.tail || Ground_centering.engaged w.ground_center then Ok ()
   else
-    match (last_moving moves, tail_ms setup state w) with
+    match (last_moving moves, Next.tail_ms setup state w) with
     | Some m, Some ms ->
         steps.log (tail_msg w ~ms);
         play_from setup steps
           [ { m with hold_ms = ms; right_stick = (0., 0.) } ]
-          ~hold_ms:ms (tail_state state w ~ms)
+          ~hold_ms:ms (Next.tail state w ~ms)
     | _ -> Ok ()
 
 and after_stop setup steps moves ~left state w = function
@@ -240,7 +192,7 @@ and after_stop setup steps moves ~left state w = function
   | Some (Turn at_ms) ->
       log_turn setup steps state w ~left:(left at_ms) ~at_ms;
       play_from setup steps moves ~hold_ms:(left at_ms)
-        (resumed state w ~deg:w.want ~tap:w.tap)
+        (Next.resumed state w ~deg:w.want ~tap:w.tap)
   | Some (Stalled held_ms) -> stall_error steps held_ms
   | Some (Battle cut) ->
       setup.streak := Sv_rules.Keyframe_gate.no_streak;
@@ -265,12 +217,12 @@ and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
   | Talk_started | Battle_started -> Ok ()
   | (Continue | Battle_over) when left <= 0 -> Ok ()
   | Continue ->
-      resume "resuming after unheld dialog" (calm_state setup moves state ~left)
+      resume "resuming after unheld dialog" (Next.calm setup moves state ~left)
   | Battle_over when state.battles >= max_battles ->
       Error (too_many_battles steps)
   | Battle_over ->
       resume "going on after a wild battle"
-        (after_battle_state setup steps moves state ~left)
+        (Next.after_battle setup moves state ~now:(steps.now ()) ~left)
 
 let keyframe_reached setup steps played =
   match (played, setup.keyframe) with
@@ -304,24 +256,6 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
       steer_reached = ref (-1);
     }
   in
-  let init : state =
-    {
-      gap = on_recording setup moves;
-      alert = Alert_escape.calm;
-      deg = 0.;
-      battles = 0;
-      tail_left = max_tail_ms;
-      tail = false;
-      tap = None;
-      tap_ready_at = 0.;
-      blind_until = 0.;
-      fled_at = None;
-      played_ms = 0;
-      steered = false;
-      steered_on = None;
-      centre = Corridor_edges.empty_centre;
-      ground_center = Ground_centering.initial;
-    }
-  in
   keyframe_reached setup steps
-    (play_from setup steps moves ~hold_ms:setup.total_ms init)
+    (play_from setup steps moves ~hold_ms:setup.total_ms
+       (Next.first setup moves))
