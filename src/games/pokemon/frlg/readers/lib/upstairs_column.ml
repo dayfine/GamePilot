@@ -30,7 +30,16 @@ let probes =
 let dark_max_sum = 120.
 let light_min_sum = 300.
 
+(* The floor is cream (244, 244, 178), the east wall blue (92, 144, 198); the
+   Trade Center's steps (82, 108, 138) are neither. *)
+let floor_min_red_over_blue = 30.
+let wall_min_blue_over_red = 78.
+
 type look = Dark | Light | Unclear
+
+let room_color (mean : Wire.rgb) =
+  mean.r -. mean.b >= floor_min_red_over_blue
+  || mean.b -. mean.r >= wall_min_blue_over_red
 
 let look m c =
   match Solid_color.read m (column_id c) with
@@ -38,7 +47,7 @@ let look m c =
   | Some s ->
       let sum = Solid_color.sum s.mean in
       if sum <= dark_max_sum then Dark
-      else if sum >= light_min_sum then Light
+      else if sum >= light_min_sum && room_color s.mean then Light
       else Unclear
 
 (* Light columns, then dark ones to the end, at least one of each. *)

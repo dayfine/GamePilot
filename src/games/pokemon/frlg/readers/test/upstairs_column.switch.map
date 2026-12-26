@@ -10,3 +10,10 @@ repo src/games/pokemon/frlg/readers/test/images/overworld/switch/center-2f-20261
 repo src/games/pokemon/frlg/readers/test/images/overworld/switch/center-2f-20261220/none-a-cerulean-door.png|none-a-cerulean-door.png
 repo src/games/pokemon/frlg/readers/test/images/overworld/switch/center-2f-20261220/none-b-four-island-door.png|none-b-four-island-door.png
 repo src/games/pokemon/frlg/readers/test/images/overworld/switch/center-2f-20261220/none-b-battle-results.png|none-b-battle-results.png
+repo src/games/pokemon/frlg/readers/test/images/overworld/switch/trade-room-20261225/none-trade-room-left-chair.jpg|none-trade-room-left-chair.jpg
+repo src/games/pokemon/frlg/readers/test/images/overworld/switch/trade-room-20261225/none-trade-room-left-walk.jpg|none-trade-room-left-walk.jpg
+repo src/games/pokemon/frlg/readers/test/images/overworld/switch/trade-room-20261225/none-trade-room-left-step.jpg|none-trade-room-left-step.jpg
+repo src/games/pokemon/frlg/readers/test/images/overworld/switch/trade-room-20261225/none-trade-room-left-prompt.jpg|none-trade-room-left-prompt.jpg
+repo src/games/pokemon/frlg/readers/test/images/overworld/switch/trade-room-20261225/none-trade-room-right-seated.jpg|none-trade-room-right-seated.jpg
+repo src/games/pokemon/frlg/readers/test/images/overworld/switch/trade-room-20261225/none-trade-room-right-below-chair.jpg|none-trade-room-right-below-chair.jpg
+repo src/games/pokemon/frlg/readers/test/images/overworld/switch/trade-room-20261225/none-trade-room-right-step.jpg|none-trade-room-right-step.jpg
