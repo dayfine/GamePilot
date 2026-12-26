@@ -1,6 +1,9 @@
 open Dodge_walk
 open Stick_turns
 
+let fleeing alert plan ~t_ms =
+  Alert_escape.fleeing alert ~t_ms || Planned_dodge.escaping plan ~t_ms
+
 (* After a flee the Pokémon fled from stands by the player still, and comes
    again: the turn that clears the nearest one in the first frames, within
    this many seconds of running, is held as from one that shows a "!". *)

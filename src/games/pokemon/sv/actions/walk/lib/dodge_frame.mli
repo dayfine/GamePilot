@@ -18,5 +18,6 @@ val on_frame :
     batch for another turn or tap. The walk's pose turns with [pose_moves]'
     right stick: the batch's moves less a steering tap. *)
 
-val turn_text : watch -> left:int -> at_ms:float -> string
-(** The turn the watch asks for, for the log. *)
+val turn_text : setup -> watch -> left:int -> at_ms:float -> string
+(** The turn the watch asks for, for the log; a planned walk's with the Pokémon
+    believed in and where they stand. *)

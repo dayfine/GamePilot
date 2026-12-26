@@ -9,6 +9,7 @@ let resumed (state : state) w ~deg ~tap =
   {
     state with
     gap = w.gap;
+    plan = w.plan;
     alert = w.alert;
     deg;
     tap;
@@ -19,7 +20,12 @@ let resumed (state : state) w ~deg ~tap =
       | None -> state.steered_on);
     centre = w.centre;
     ground_center = w.ground_center;
+    last_ground = w.last_ground;
+    wall = w.wall;
   }
+
+let turned state (w : watch) ~at_ms =
+  { (resumed state w ~deg:w.want ~tap:w.tap) with turned_at = at_ms }
 
 let tail_ms setup (state : state) w =
   let need = int_of_float (Pokemon_dodge.to_end_ms w.gap) in
@@ -39,7 +45,14 @@ let on_recording setup moves =
 
 let calm setup moves (state : state) ~left =
   let gap = on_recording setup (Timed_sticks.last ~hold_ms:left moves) in
-  { state with gap; alert = Alert_escape.calm; deg = 0. }
+  {
+    state with
+    gap;
+    plan = Planned_dodge.calm;
+    alert = Alert_escape.calm;
+    deg = 0.;
+    wall = Wall_turn.start;
+  }
 
 let after_battle setup moves state ~now ~left =
   {
@@ -48,13 +61,16 @@ let after_battle setup moves state ~now ~left =
     steered = false;
     battles = state.battles + 1;
     fled_at = Some now;
+    turned_at = now;
     centre = Corridor_edges.empty_centre;
     ground_center = Ground_centering.initial;
+    last_ground = None;
   }
 
 let first setup moves : state =
   {
     gap = on_recording setup moves;
+    plan = Planned_dodge.calm;
     alert = Alert_escape.calm;
     deg = 0.;
     battles = 0;
@@ -69,4 +85,7 @@ let first setup moves : state =
     steered_on = None;
     centre = Corridor_edges.empty_centre;
     ground_center = Ground_centering.initial;
+    last_ground = None;
+    turned_at = Float.neg_infinity;
+    wall = Wall_turn.start;
   }

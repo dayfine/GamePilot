@@ -177,7 +177,10 @@ let fake_with_marks ~marks ~read =
         clock := !clock +. frame_ms;
         let seen : Dodge_sticks.seen =
           {
+            looked = true;
             pokemon = [];
+            doubtful = [];
+            ground_motion = Sv_walk.Visual_stall.unread;
             landmark = [];
             ground = None;
             marks = marks !clock;
