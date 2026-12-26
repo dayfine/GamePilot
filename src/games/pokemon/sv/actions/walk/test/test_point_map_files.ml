@@ -34,34 +34,34 @@ let folder ctxt changed =
     @ changed);
   dir
 
+let place name : Sv_nav.Place_log.map =
+  let player : Sv_nav.Goal_walk.pose = { x = 1.5; y = -2.; heading = 33. } in
+  { name; stand = { player; tilt = 12.5 } }
+
+let map name : Files.map =
+  {
+    place = place name;
+    source = "made up";
+    points = bytes 24;
+    descriptors = bytes 256;
+  }
+
 let test_a_folder_reads ctxt =
-  match Files.read (folder ctxt []) with
-  | Error e -> assert_failure e
-  | Ok { focal; maps } ->
-      let a = List.hd maps in
-      assert_that
-        (List.map (fun (m : Files.map) -> m.place.name) maps)
-        (elements_are [ equal_to "a"; equal_to "b" ]);
-      assert_that focal (float_equal 0.65625);
-      assert_that a.place.stand
-        (equal_to
-           ({ player = { x = 1.5; y = -2.; heading = 33. }; tilt = 12.5 }
-             : Sv_nav.Point_map_place.stand));
-      assert_that
-        (a.source, a.points, a.descriptors)
-        (equal_to ("made up", bytes 24, bytes 256))
+  assert_that
+    (Files.read (folder ctxt []))
+    (is_ok_and_holds
+       (equal_to ({ focal = 0.65625; maps = [ map "a"; map "b" ] } : Files.t)))
 
 let refused name changed text =
   name >:: fun ctxt ->
-  match Files.read (folder ctxt changed) with
-  | Ok _ -> assert_failure "read"
-  | Error e ->
-      assert_bool
-        (Printf.sprintf "%S lacks %S" e text)
-        (Strings.Contains.substring e text)
+  assert_that
+    (Files.read (folder ctxt changed))
+    (is_error_and_holds (contains_substring text))
 
 let test_no_folder _ =
-  assert_bool "read" (Result.is_error (Files.read "no-such-folder"))
+  assert_that
+    (Files.read "no-such-folder")
+    (is_error_and_holds (contains_substring "no-such-folder"))
 
 let refusals =
   [

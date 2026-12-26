@@ -4,8 +4,9 @@ type map = { name : string; stand : Point_map_place.stand }
 
 let maps_read = 3
 
-(* A picture shows the player where the sticks had them this much earlier. The
-   same figure as LATE_S in dev/sv/ground_from_runs.py. *)
+(* A picture shows the player where the sticks had them this much earlier. A
+   round figure: four stick changes of one console walk took about 160 ms from
+   the send to the picture. *)
 let picture_late_ms = 200.
 
 let apart (a : Goal_walk.pose) (b : Goal_walk.pose) =
@@ -15,9 +16,6 @@ let nearest maps place =
   let off map = apart map.stand.player place in
   List.sort (fun a b -> Float.compare (off a) (off b)) maps
   |> List.filteri (fun i _ -> i < maps_read)
-
-let covered maps (place : Goal_walk.pose) =
-  List.exists (fun map -> map.stand.player.x <= place.x) maps
 
 (* [doubted]: a place read but not believed yet, moved on by the same sticks. *)
 type t = { track : Stick_track.t; doubted : Stick_track.t option; lost : bool }
