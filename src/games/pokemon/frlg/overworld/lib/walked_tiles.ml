@@ -127,9 +127,12 @@ let rest_of (spec : Grid_walker.Leg_spec.t) ~walked =
     slow_steps = shifted spec.slow_steps ~walked;
   }
 
-let max_retries = 3
+(* A jogger is on the tile ahead for half of his way there and back (1067 ms on
+   Kindle Road), and holds again in step with him all meet him. Six with gaps
+   growing by 150 ms cannot, however long one hold and its count take. *)
+let max_retries = 6
 let first_gap_ms = 350
-let gap_step_ms = 450
+let gap_step_ms = 150
 let retry_gap_ms n = first_gap_ms + (gap_step_ms * (n - 1))
 
 let pause ms =
