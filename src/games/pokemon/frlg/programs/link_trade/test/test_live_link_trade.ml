@@ -94,13 +94,6 @@ let test_two_trades_desk_to_upstairs _ =
   assert_that left.phase (equal_to Link_sim.Upstairs);
   assert_that right.phase (equal_to Link_sim.Upstairs)
 
-(* The leave question open on NO: UP to YES before A. *)
-let test_leaves_from_no _ =
-  let left = Link_sim.make ~leave_on_no:true ~role:LT.Left ~evolve:false () in
-  let right = Link_sim.make ~role:LT.Right ~evolve:false () in
-  let _ = unwrap_ok (run_plan [ ("pairs", "1:1") ] ~left ~right) in
-  assert_that left.phase (equal_to Link_sim.Upstairs)
-
 (* Left slots 2 to 6 through the right's slot 1, closing the cycle. *)
 let test_cyclic_chain _ =
   let left = Link_sim.make ~role:LT.Left ~evolve:false () in
@@ -347,7 +340,6 @@ let () =
     >::: [
            "grid_navigation" >:: test_grid_navigation;
            "two_trades_desk_to_upstairs" >:: test_two_trades_desk_to_upstairs;
-           "leaves_from_no" >:: test_leaves_from_no;
            "cyclic_chain" >:: test_cyclic_chain;
            "open_chain" >:: test_open_chain;
            "refused_before_consoles" >:: test_refused_before_consoles;

@@ -36,7 +36,6 @@ repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/overwrite-yes-
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/room-b.png|cable-club/other__room-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/save-yes-no-a.png|cable-club/other__save-yes-no-a.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/talk-arrow-a.png|cable-club/other__talk-arrow-a.png
-repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/terminate-on-no-b.jpg|cable-club/other__terminate-on-no-b.jpg
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/terminate-yes-no-b.png|cable-club/other__terminate-yes-no-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/terminating-arrow-b.png|cable-club/other__terminating-arrow-b.png
 repo src/games/pokemon/frlg/readers/test/images/link_trade/switch/trade-yes-no-a.png|cable-club/other__trade-yes-no-a.png

@@ -52,7 +52,7 @@ type phase =
   | Anim of int * string list
   | Cancel_confirm
   | Chair of Wire.button list * int
-  | Terminate of bool  (** On YES. *)
+  | Terminate_yes
   | Terminating
   | Escorted of int
   | Upstairs
@@ -67,15 +67,13 @@ type t = {
   mutable picked : int;  (** The slot A was last pressed on. *)
   evolve : bool;
   partner_party : int;
-  leave_on_no : bool;  (** The leave question opens on NO. *)
   drops : int list;  (** The room's presses that do nothing, counted from 0. *)
   mutable presses : int;  (** In the room so far. *)
   mutable plans : Wire.Watch.plan list;  (** Shown, latest first. *)
   mutable logged : string list;  (** On the page, latest first. *)
 }
 
-let make ?(drops = []) ?(partner_party = 6) ?(leave_on_no = false) ~role ~evolve
-    () =
+let make ?(drops = []) ?(partner_party = 6) ~role ~evolve () =
   {
     role;
     phase = At_desk;
@@ -86,7 +84,6 @@ let make ?(drops = []) ?(partner_party = 6) ?(leave_on_no = false) ~role ~evolve
     picked = 1;
     evolve;
     partner_party;
-    leave_on_no;
     drops;
     presses = 0;
     plans = [];
@@ -124,8 +121,7 @@ let probes_of = function
       frame "trade-center/confirm__confirm-yes-b.png"
   | Anim (_, f :: _) -> frame f
   | Anim (_, []) -> frame "trade-center/fade__fade-a-black.png"
-  | Terminate true -> frame "cable-club/other__terminate-yes-no-b.png"
-  | Terminate false -> frame "cable-club/other__terminate-on-no-b.jpg"
+  | Terminate_yes -> frame "cable-club/other__terminate-yes-no-b.png"
   | Terminating -> frame "cable-club/other__terminating-arrow-b.png"
   | Escorted _ -> frame "cable-club/other__escorted-b.png"
 
@@ -278,9 +274,7 @@ let press_table sim (btn : Wire.button) =
       Some (after_anim slot rest)
   | Cancel_confirm, A -> Some (Chair ([], 0))
   | Chair (taps, n), (Up | Down | Left | Right) -> Some (Chair (btn :: taps, n))
-  | Terminate _, Up -> Some (Terminate true)
-  | Terminate true, A -> Some Terminating
-  | Terminate false, A -> Some (Chair ([], 0))
+  | Terminate_yes, A -> Some Terminating
   | Terminating, A -> Some (Escorted 0)
   | _ -> None
 
@@ -305,7 +299,7 @@ let tick sim =
     | Chair (taps, _)
       when sim.role = LT.Left && taps <> [] && List.rev taps = door_taps LT.Left
       ->
-        Terminate (not sim.leave_on_no)
+        Terminate_yes
     | Chair (_, n) when sim.role = LT.Right && n >= 5 -> Terminating
     | Chair (taps, n) -> Chair (taps, n + 1)
     | Escorted n when n >= 2 -> Upstairs
