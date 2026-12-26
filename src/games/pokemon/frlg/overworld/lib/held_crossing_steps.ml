@@ -5,7 +5,7 @@ type config = {
   gait : Route_legs.gait;
   flee : unit -> (unit, Failure.cause) result;
   fight_trainer : unit -> (unit, Failure.cause) result;
-  flash_delay_ms : int;
+  delays : Walk_interrupts.delays;
   log : string -> unit;
 }
 
@@ -15,20 +15,30 @@ type text_seen = {
   mutable fought : (unit, Failure.cause) result option;
 }
 
-let trainer_text d seen : Grid_walker.Leg_interrupt.t =
+(* A text: closed, then a battle that follows is its trainer's, fought; with
+   none it was a message (a Repel's end), and the leg goes on. *)
+let text d seen : Grid_walker.Leg_interrupt.t =
+  let fight_trainer () =
+    seen.fought <- Some (d.fight_trainer ());
+    Ok ()
+  in
+  let message =
+    Walk_interrupts.message ~delay_ms:d.delays.message_ms ~fight_trainer ()
+  in
   {
-    name = "a trainer's text";
-    kind = Trainer;
+    message with
     seen =
       (fun m ->
         let up = Frlg_readers.Dialog.dialog_up m in
         if up && Option.is_none seen.read_at then seen.read_at <- Some m.t_ms;
         up);
-    detection_delay_ms = 0;
-    clear = (fun () -> seen.fought <- Some (d.fight_trainer ()));
+    clear =
+      (fun () ->
+        message.clear ();
+        if Option.is_none seen.fought then seen.read_at <- None);
   }
 
-(* A hold on the water: wild battles fled, a trainer's text fought, the hold
+(* A hold on the water: wild battles fled, a text cleared, the hold
    watched on after its release so a battle its last step set off is timed
    from its start (as Route_walk's). *)
 let walker d seen : Grid_walker.Leg_walker.t =
@@ -39,9 +49,9 @@ let walker d seen : Grid_walker.Leg_walker.t =
         @ [ Wire.Wait { wait_ms = Walk_interrupts.flash_watch_ms } ]);
     interrupts =
       [
-        Walk_interrupts.wild_flash ~delay_ms:d.flash_delay_ms ~flee:d.flee;
+        Walk_interrupts.wild_flash ~delay_ms:d.delays.flash_ms ~flee:d.flee;
         Walk_interrupts.wild_battle ~flee:d.flee;
-        trainer_text d seen;
+        text d seen;
       ];
     log = d.log;
     tracer = None;
@@ -52,24 +62,18 @@ let fresh () = { read_at = None; fought = None }
 (* The last hold's start and its time a tile, for a text read after it. *)
 type hold_timing = { start : float; tile_ms : int }
 
-let fought seen =
-  Option.value seen.fought
-    ~default:
-      (Error
-         (Failure.cause "trainer_battle" "a trainer's text, no battle played"))
-
 let held_after seen ~start (spec : Grid_walker.Leg_spec.t)
     (result : Grid_walker.Leg_spec.result) : Held_crossing.held =
-  match seen.read_at with
-  | Some t ->
+  match (seen.read_at, seen.fought) with
+  | Some t, Some fought ->
       Trainer_text
         {
           elapsed_ms = Float.to_int (t -. start);
           tile_ms = spec.tile_ms;
-          fought = fought seen;
+          fought;
         }
-  | None when result.stopped -> Wild_stop { tiles = result.tiles }
-  | None -> Held_whole
+  | _ when result.stopped -> Stopped_short { tiles = result.tiles }
+  | _ -> Held_whole
 
 let hold_spec d ~facing leg =
   match Route_legs.move_of d.world d.gait ~facing leg with
