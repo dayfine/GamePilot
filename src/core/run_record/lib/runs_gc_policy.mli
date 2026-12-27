@@ -2,7 +2,8 @@
     holds and when its run ended; no I/O ({!Runs_gc} reads the folders and does
     it). A run's bulk (frames/, its wire log) goes after [heavy_s], the whole
     folder after [folder_s]; what is worth keeping goes to the kept folder
-    first. A folder whose run has no end is never touched. *)
+    first. A folder whose run has no end is not touched; a run that recorded no
+    result ends once its folder has gone quiet ({!end_of_idle}). *)
 
 type ttl = { heavy_s : float; folder_s : float }
 (** Seconds after a run's end before its bulk goes, and before its folder goes.
@@ -13,6 +14,14 @@ val default_ttl : ttl
 
 val day_s : float
 (** Seconds in a day. *)
+
+val idle_s : float
+(** A day: how long nothing writes to a folder before its run is over. *)
+
+val end_of_idle : now_s:float -> last_write_s:float -> float option
+(** The end of a run that recorded no result (a console session, a run that
+    died): its folder's last write, once that is {!idle_s} old; none while
+    something may still be writing there. *)
 
 val heavy_names : string list
 (** A run folder's bulk: ["frames"], ["wire.jsonl"], ["wire.jsonl.gz"]. *)

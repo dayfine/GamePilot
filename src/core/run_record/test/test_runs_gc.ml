@@ -48,6 +48,14 @@ let policy =
     check "no end, very old entries: still never touched"
       (folder ("kept-shiny.png" :: bulk))
       [];
+    ( "no result, written to within a day: no end yet" >:: fun _ ->
+      assert_that
+        (P.end_of_idle ~now_s ~last_write_s:(now_s -. (0.5 *. day)))
+        is_none );
+    ( "no result, quiet for a day: ended at its last write" >:: fun _ ->
+      assert_that
+        (P.end_of_idle ~now_s ~last_write_s:(now_s -. day))
+        (is_some_and (equal_to (now_s -. day))) );
     check "past two days: its bulk"
       (folder ~ended_days:3. ("wire.jsonl.gz" :: bulk))
       [ step (Heavy [ "frames"; "wire.jsonl"; "wire.jsonl.gz" ]) ];
@@ -158,6 +166,40 @@ let test_kept_shares_pictures _ =
     (R.Kept_files.saved ~kept_dir ~run:name)
     (equal_to ~printer:[%show: string list] [ "failure.png"; "run.json" ])
 
+(* A run with no result (one that died; a console session, whatever its
+   run.json's ended_ms says) is left alone while its folder was written to
+   within a day, and loses its bulk two days after its last write. *)
+let test_no_result _ =
+  let runs_dir = temp_dir () and kept_dir = temp_dir () in
+  let written_s = Unix.gettimeofday () in
+  let died = make_run runs_dir "2026-02-01-01-x-testing-1" ~ended_ms:None [] in
+  let session = make_run runs_dir "console-a-manual-1" ~ended_ms:None [] in
+  write
+    (Filename.concat session "run.json")
+    {|{"kind":"daemon","started_ms":1,"ended_ms":2}|};
+  let run ~days_later =
+    R.Runs_gc.run
+      {
+        runs_dir;
+        kept_dir;
+        ttl = P.default_ttl;
+        apply = true;
+        is_run = R.is_run;
+      }
+      ~now_s:(written_s +. (days_later *. day))
+  in
+  let counts ~heavy ~unended =
+    is_ok_and_holds
+      (match_report ~heavy:(equal_to heavy) ~whole:(equal_to 0) ~bytes:__
+         ~unended:(equal_to unended) ~errors:is_empty)
+  in
+  assert_that (run ~days_later:0.5) (counts ~heavy:0 ~unended:2);
+  exists (Filename.concat session "frames");
+  assert_that (run ~days_later:3.) (counts ~heavy:2 ~unended:0);
+  gone (Filename.concat died "frames");
+  gone (Filename.concat session "wire.jsonl");
+  exists (Filename.concat session "run.json")
+
 (* A run-shaped symlink in the runs folder is not a run folder: the gc never
    follows it into its target. *)
 let test_symlink _ =
@@ -207,6 +249,7 @@ let () =
          @ [
              "a scratch runs folder" >:: test_on_disk;
              "the kept folder shares pictures" >:: test_kept_shares_pictures;
+             "runs with no result" >:: test_no_result;
              "a symlinked run folder" >:: test_symlink;
              "after a run" >:: test_auto;
            ])

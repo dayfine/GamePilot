@@ -191,8 +191,9 @@ in wire logs, and 483 logs were never gzipped. A session that never ends must no
   (`--days`). Before anything goes, the run's kept, proof and failure files (`kept-*.png`,
   `proof-*.png`, `failure.png`, `failure.ss`, with `run.json`, `summary.txt` and `KEEP`) are copied
   to the kept folder (`$GAMEPILOT_KEPT/<run>/`), which nothing cleans; the runner also copies them
-  at each finish. A folder whose run has no end, a dot-folder, a symlink and a hand-made folder are
-  never touched. KEEP no longer protects a run folder: its kept files live on in the kept folder.
+  at each finish. A run that recorded no result (a console session, a run that died) ends once
+  nothing has written to its folder for a day. A folder still written to, a dot-folder, a symlink
+  and a hand-made folder are never touched. KEEP no longer protects a run folder: its kept files live on in the kept folder.
   This replaces the first plan here (`runs prune`: wire logs 2 days after a pass and 7 after
   anything else, KEEP folders kept whole, the lab's `disk_gc.sh` policy approved on 2026-11-30), at
   the user's request on 2026-12-11: "can we have a more sustainable approach? TTL by default? and
