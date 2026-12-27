@@ -22,11 +22,7 @@ let hold ?(deg = 0.) ?(camera = 0.) hold_ms : Sv_rules.Walk_args.stick_move =
   }
 
 let still hold_ms = { (hold hold_ms) with x = 0.; y = 0. }
-
-let batch ?asked_ms ~from_ms moves : Sent.batch =
-  let asked_ms = Option.value asked_ms ~default:from_ms in
-  { asked_ms; from_ms; moves }
-
+let batch ~from_ms moves : Sent.batch = { from_ms; moves }
 let sent = List.fold_left Sent.add Sent.none
 let first = batch ~from_ms:0. [ hold 4_000 ]
 
@@ -55,49 +51,10 @@ let nothing_from_a_battle_on _ =
   let sent = Sent.let_go (sent [ first ]) ~at_ms:700. in
   run sent ~from_ms:500. ~to_ms:1_000. [ hold 200; still 300 ]
 
-let when_the_stick_was_let_go_until _ =
-  let after = batch ~from_ms:2_000. [ hold 4_000 ] in
-  let stood = Sent.add (Sent.let_go (sent [ first ]) ~at_ms:700.) after in
-  let until sent = Sent.stood_until sent ~from_ms:0. ~to_ms:2_500. in
-  assert_that (until stood) (near 2_000.);
-  let again = Sent.let_go stood ~at_ms:2_200. in
-  let on = Sent.add again (batch ~from_ms:2_300. [ hold 4_000 ]) in
-  assert_that (until on) (near 2_300.);
-  assert_that (until (sent [ first ])) (near 2_500.)
-
-let only_what_was_asked_for_by_then _ =
-  let dodge = batch ~asked_ms:900. ~from_ms:1_000. [ hold ~deg:30. 900 ] in
-  let sent = sent [ first; dodge ] in
-  run (Sent.asked_by sent 800.) ~from_ms:900. ~to_ms:1_100. [ hold 200 ]
-
-let when_the_first_began _ =
-  let began = field Sent.began in
-  assert_that Sent.none (began is_none);
-  assert_that
-    (sent [ batch ~asked_ms:200. ~from_ms:500. [ hold 300 ]; first ])
-    (began (is_some_and (near 500.)))
-
-let right = hold ~deg:90. 500
-let left_of x y = pair (near x) (near y)
-
-let the_left_stick_at_a_time _ =
-  let moves = [ hold 300; right ] in
-  let sent = sent [ batch ~from_ms:1_000. moves ] in
-  let each_at (ms, x, y) =
-    assert_that (Sent.stick_at ~ms moves) (left_of x y);
-    assert_that (Sent.left_at sent (float_of_int (1_000 + ms))) (left_of x y)
-  in
-  List.iter each_at
-    [ (0, 0., 1.); (299, 0., 1.); (300, 1., 0.); (799, 1., 0.); (800, 0., 0.) ];
-  assert_that (Sent.left_at sent 999.) (left_of 0. 0.)
-
-(* A stand in which the camera still turns is none. *)
-let whether_both_are_let_go _ =
-  let turning = { (still 400) with right_stick = (0.5, 0.) } in
-  let sent = sent [ batch ~from_ms:0. [ hold 600; turning ] ] in
-  let stands ms = Sent.stands_within sent ~from_ms:0. ~ms in
-  assert_that (stands 1_000.) (equal_to false);
-  assert_that (stands 1_001.) (equal_to true)
+(* Moves are whole ms, times are not. *)
+let to_the_nearest_ms _ =
+  let sent = sent [ batch ~from_ms:0. [ hold 300; hold ~deg:90. 500 ] ] in
+  run sent ~from_ms:100.6 ~to_ms:400.4 [ hold 199; hold ~deg:90. 101 ]
 
 (* {1 Where they bring the player} *)
 
@@ -131,24 +88,40 @@ let on_from_a_place _ =
   let from = { x = 5.; y = 5.; heading = 90. } in
   assert_that (reaches ~from_ms:1_500. ~from running 2_500.) (at 6. 5. 90.)
 
-(* Pressed against a rock from 1 s to 2.5 s, told picture by picture. *)
+(* At a rock from 1 s to 2.5 s. The player answers 100 ms late: they run on for
+   that long, and as long after it they still stand. *)
 let held_they_only_turn _ =
   let turning = sent [ batch ~from_ms:0. [ hold ~camera:0.35 9_000 ] ] in
-  let to_ms = 2_500. in
-  let held = Sent.held (Sent.held turning ~from_ms:1_000. ~to_ms:2_000.) in
-  let held = held ~from_ms:1_000. ~to_ms in
-  let at_rock = reaches ~from_ms:0. held 1_100. in
-  let turned = (reaches ~from_ms:0. turning to_ms).heading in
-  assert_that (reaches ~from_ms:0. held to_ms) (at at_rock.x at_rock.y turned);
+  let held = Sent.held turning ~from_ms:1_000. ~to_ms:2_500. in
+  let place_at ms = reaches ~from_ms:0. held ms in
+  let there = place_at 1_100. in
+  let turned = (reaches ~from_ms:0. turning 2_600.).heading in
   assert_that
-    (Sent.between held ~from_ms:0. ~to_ms)
-    (equal_to (Sent.between turning ~from_ms:0. ~to_ms))
+    (reaches ~from_ms:0. turning 1_100.)
+    (at there.x there.y there.heading);
+  assert_that (place_at 2_600.) (at there.x there.y turned);
+  assert_that
+    (Sent.between held ~from_ms:0. ~to_ms:2_500.)
+    (equal_to (Sent.between turning ~from_ms:0. ~to_ms:2_500.))
 
-(* Free again, they stand for the 100 ms the player answers late. *)
+let ahead = sent [ batch ~from_ms:0. [ hold 9_000 ] ]
+
 let on_from_a_hold _ =
-  let sent = sent [ batch ~from_ms:0. [ hold 9_000 ] ] in
-  let held = Sent.held sent ~from_ms:1_000. ~to_ms:2_500. in
+  let held = Sent.held ahead ~from_ms:1_000. ~to_ms:2_500. in
   assert_that (reaches ~from_ms:2_500. held 3_000.) (at 0. 0.4 0.)
+
+let each_hold_counts _ =
+  let first held = Sent.held held ~from_ms:1_000. ~to_ms:2_000. in
+  let second held = Sent.held held ~from_ms:4_000. ~to_ms:4_500. in
+  let reached held = reaches ~from_ms:0. held 6_000. in
+  assert_that (reached (second (first ahead))) (at 0. 4.4 0.);
+  assert_that (reached (first (second ahead))) (at 0. 4.4 0.)
+
+(* Picture by picture, and once too long. *)
+let the_last_told_of_a_hold _ =
+  let told held to_ms = Sent.held held ~from_ms:1_000. ~to_ms in
+  let held = List.fold_left told ahead [ 1_500.; 3_000.; 2_000. ] in
+  assert_that (reaches ~from_ms:0. held 5_000.) (at 0. 3.9 0.)
 
 let () =
   run_test_tt_main
@@ -157,11 +130,7 @@ let () =
            "each until the next began" >:: each_until_the_next_began;
            "let go where they ran out" >:: let_go_where_they_ran_out;
            "nothing from a battle on" >:: nothing_from_a_battle_on;
-           "let go until" >:: when_the_stick_was_let_go_until;
-           "only what was asked for by then" >:: only_what_was_asked_for_by_then;
-           "when the first began" >:: when_the_first_began;
-           "the left stick at a time" >:: the_left_stick_at_a_time;
-           "whether both are let go" >:: whether_both_are_let_go;
+           "to the nearest ms" >:: to_the_nearest_ms;
            "within and past the moves" >:: within_and_past_the_moves;
            "new sticks take over" >:: new_sticks_take_over;
            "new sticks keep the places before"
@@ -169,4 +138,6 @@ let () =
            "on from a place" >:: on_from_a_place;
            "held, they only turn" >:: held_they_only_turn;
            "on from a hold" >:: on_from_a_hold;
+           "each hold counts" >:: each_hold_counts;
+           "the last told of a hold" >:: the_last_told_of_a_hold;
          ])
