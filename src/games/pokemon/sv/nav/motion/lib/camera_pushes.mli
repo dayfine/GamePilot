@@ -1,16 +1,33 @@
-(** The right-stick pushes that bring the camera round by so much while the
-    player runs, at {!Motion.on_foot}'s rates. Turns are degrees, right
-    positive; tilts degrees, down positive. GamePilot's own. *)
+(** The right-stick pushes, laid within a run, that bring the walking camera
+    round or up and down by so much, as a way to travel has it answer them.
+    Turns are degrees, right positive; tilts degrees, down positive. GamePilot's
+    own. *)
+
+val tilt_while_running :
+  Motion.t ->
+  Sv_rules.Walk_args.stick_move list ->
+  tilt:float ->
+  tilt_now:float ->
+  Sv_rules.Walk_args.stick_move list
+(** The same moves, the camera tilted by about [tilt] in them: the gentle push
+    of {!while_running}, laid where the player runs and the right stick is at
+    rest, so that each turn stays as it is. What does not fit, or is shorter
+    than 20 ms, is left out. For a few degrees: see {!camera_change}. *)
 
 type camera_change = {
   turn : float;
   tilt : float;
   tilt_now : float;  (** how far down the camera looks before the tilt *)
 }
-(** What the camera is to do. *)
+(** What the camera is to do. The push is timed by how quick the camera tilts at
+    [tilt_now], which changes on the way: right for a few degrees, less so the
+    further down it looks. *)
 
 val while_running :
-  camera_change -> run_ms:float -> Sv_rules.Walk_args.stick_move list
+  Motion.t ->
+  camera_change ->
+  run_ms:float ->
+  Sv_rules.Walk_args.stick_move list
 (** Straight ahead for [run_ms], or for as long as the pushes take when that is
     longer: the left stick full up all the time, the camera pushed gently at
     first, both ways at once for as long as both last. *)
