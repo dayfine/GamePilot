@@ -34,7 +34,8 @@ val log_of_lines : string list -> (log, string) result
     [Error] naming its line number. *)
 
 val log_of_file : string -> (log, string) result
-(** {!log_of_lines} of the file's lines. *)
+(** {!log_of_lines} of the file's lines, plain or packed
+    ({!Repo_io.Gzip_file.contents}). *)
 
 val run :
   ?new_probes:new_probes ->

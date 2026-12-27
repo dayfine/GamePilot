@@ -49,10 +49,8 @@ let log_of_lines lines =
   |> Result.map (fun parsed -> Array.of_list (program_lines parsed))
 
 let log_of_file path =
-  Result.bind
-    (Repo_io.File_io.result (fun () ->
-         In_channel.with_open_bin path In_channel.input_all))
-    (fun text -> log_of_lines (String.split_on_char '\n' text))
+  Result.bind (Repo_io.Gzip_file.contents path) (fun text ->
+      log_of_lines (String.split_on_char '\n' text))
 
 let diverge fmt = Printf.ksprintf (fun s -> raise (Divergence s)) fmt
 let is_dir dir ((_, l) : int * Wire.log_line) = l.dir = dir

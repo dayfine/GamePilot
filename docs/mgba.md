@@ -63,8 +63,9 @@ again. It takes its paths from the environment, or from `~/.config/gamepilot/env
 `--runs-dir` override them).
 
 Run folders grow fast (`frames/` and `wire.jsonl`). When a run finishes, its kept files are
-copied to `GAMEPILOT_KEPT`, and at most every 6 hours the runs folder is cleaned up: a run's
-`frames/` and wire log go 2 days after it ended, its whole folder after 30 days. A run that
+copied to `GAMEPILOT_KEPT`, and at most every 6 hours the runs folder is cleaned up: a run's wire
+log is gzipped (`wire.jsonl.gz`, which `gamepilot replay` reads as it is) an hour after it ended,
+its `frames/` and wire log go 2 days after it ended, its whole folder after 30 days. A run that
 recorded no result (a console session, a run that died) ends once nothing has written to its folder
 for a day; until then it is left alone, as other folders always are. `gamepilot runs gc` shows what a cleanup would
 free; `--apply` does it, `--heavy-days N` and `--days N` change the two limits.
