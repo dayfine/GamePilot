@@ -56,10 +56,30 @@ let test_tilt_while_running _ =
          equal_to (sticks (0., 0.) 800);
        ])
 
+(* So weak a push of the left stick leaves the player standing. *)
+let test_no_tilt_where_the_player_stands _ =
+  let weak = { (sticks (0., 0.) 500) with y = 0.2 } in
+  assert_that
+    (Pushes.tilt_while_running on_foot [ weak ] ~tilt:(-3.) ~tilt_now:24.)
+    (elements_are [ equal_to weak ])
+
+let test_a_small_tilt_comes_out_right _ =
+  let moves = [ sticks (0., 0.) 2000 ] in
+  let comes_to tilt =
+    let tilted = Pushes.tilt_while_running on_foot moves ~tilt ~tilt_now:24. in
+    Sv_motion.Motion.tilted on_foot tilted
+      { from_ms = 0.; until_ms = 2000. }
+      ~tilt:24.
+  in
+  assert_that (comes_to (-3.)) (float_equal ~epsilon:0.25 (-3.));
+  assert_that (comes_to 3.) (float_equal ~epsilon:0.25 3.)
+
 let () =
   run_test_tt_main
     ("camera_pushes"
     >::: [
            "while running" >:: test_while_running;
            "tilt while running" >:: test_tilt_while_running;
+           "a stand" >:: test_no_tilt_where_the_player_stands;
+           "a small tilt" >:: test_a_small_tilt_comes_out_right;
          ])

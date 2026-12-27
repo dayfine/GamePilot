@@ -80,6 +80,8 @@ let test_nowhere_to_run _ =
   assert_that (lay (path Turns [ place 1. 0. ])) no_moves;
   assert_that (lay (path ~heading:90. Turns [ place 0. 0. ])) no_moves;
   assert_that (lay (path Stays [ place 0. 0. ])) no_moves;
+  assert_that (lay (path Follows [ place 0. 0.2 ])) no_moves;
+  assert_that (lay (path ~ending:(After_ms 0) Turns [ place 0. 4. ])) no_moves;
   assert_that
     (lefts (lay (path Stays [ place 0. 2.; place 0. 2.; place 2. 2. ])))
     (elements_are [ equal_to (0., 1.); equal_to (1., 0.) ])
@@ -132,6 +134,35 @@ let test_sticks_of_no_path _ =
   assert_that laid (ends_at 3. 3.);
   assert_that laid.ends_facing (float_equal 90.)
 
+(* Half a push runs at full pace on foot, at half of it by the push. *)
+let test_each_way_to_travel _ =
+  let half : Args.stick_move =
+    {
+      x = 0.;
+      y = 0.5;
+      right_stick = (0., 0.);
+      hold_ms = 2_000;
+      jump = false;
+      dash = false;
+    }
+  in
+  let run motion =
+    Sticks.of_sticks motion ~before ~camera:As_it_is
+      ~from:{ x = 0.; y = 0.; heading = 0. }
+      [ half ]
+  in
+  assert_that (run Motion.on_foot) (ends_at 0. 2.);
+  assert_that (run Motion.on_foot_by_push) (ends_at 0. 1.);
+  (* From a stand the player on foot sets off 100 ms late. *)
+  let last motion =
+    Sticks.runs motion ~before:(0., 0.) (path Stays [ place 0. 3. ])
+    |> Option.map (fun (run : Path.run) ->
+           (List.nth run.places (List.length run.places - 1)).y)
+  in
+  let far y = is_some_and (float_equal ~epsilon:0.01 y) in
+  assert_that (last Motion.on_foot) (far 2.9);
+  assert_that (last Motion.on_foot_by_push) (far 3.)
+
 (* What a planner is told is what is laid. *)
 let test_it_tells_a_planner_how_it_runs _ =
   let runs = Sticks.runs Motion.on_foot ~before in
@@ -161,5 +192,6 @@ let () =
            "an end in time" >:: test_it_ends_in_time;
            "a camera wish" >:: test_a_camera_wish;
            "sticks of no path" >:: test_sticks_of_no_path;
+           "each way to travel" >:: test_each_way_to_travel;
            "for a planner" >:: test_it_tells_a_planner_how_it_runs;
          ])

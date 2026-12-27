@@ -50,16 +50,6 @@
   gamepilot.sv_ways))
 
 (test
- (name test_camera_bends)
- (modules test_camera_bends)
- (libraries
-  ounit2
-  matchers
-  gamepilot.sv_rules
-  gamepilot.sv_motion
-  gamepilot.sv_ways))
-
-(test
  (name test_path_sticks)
  (modules test_path_sticks)
  (libraries

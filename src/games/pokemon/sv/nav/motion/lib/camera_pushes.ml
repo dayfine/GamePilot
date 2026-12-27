@@ -14,23 +14,25 @@ let tilt_ms motion ~tilt ~tilt_now =
   Float.abs (tilt /. Motion.tilt_rate motion push ~tilt:tilt_now)
 
 let whole ms = Float.to_int (Float.round ms)
-let runs (m : Args.stick_move) = (m.x, m.y) <> (0., 0.)
+let runs motion (m : Args.stick_move) = (Motion.run motion (m.x, m.y)).pace > 0.
 
-let rec push_over y ms : Args.stick_move list -> Args.stick_move list = function
+let rec push_over motion y ms : Args.stick_move list -> Args.stick_move list =
+  function
   | m :: rest
-    when min ms m.hold_ms >= least_push_ms && m.right_stick = (0., 0.) && runs m
-    ->
+    when min ms m.hold_ms >= least_push_ms
+         && m.right_stick = (0., 0.)
+         && runs motion m ->
       let hold_ms = min ms m.hold_ms in
       let pushed = { m with right_stick = (0., y); hold_ms } in
       let after = { m with hold_ms = m.hold_ms - hold_ms } in
-      let rest = push_over y (ms - hold_ms) rest in
+      let rest = push_over motion y (ms - hold_ms) rest in
       if after.hold_ms > 0 then pushed :: after :: rest else pushed :: rest
-  | m :: rest -> m :: push_over y ms rest
+  | m :: rest -> m :: push_over motion y ms rest
   | [] -> []
 
 let tilt_while_running motion moves ~tilt ~tilt_now =
   let ms = whole (tilt_ms motion ~tilt ~tilt_now) in
-  push_over (Float.copy_sign push (-.tilt)) ms moves
+  push_over motion (Float.copy_sign push (-.tilt)) ms moves
 
 let while_running motion change ~run_ms =
   let turn_ms = Float.abs change.turn /. Motion.turn_rate motion push in

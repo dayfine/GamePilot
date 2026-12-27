@@ -6,7 +6,7 @@
 type camera_wish =
   | As_it_is  (** nothing: it stays at its level *)
   | Tilt of {
-      by : float;  (** degrees, down positive *)
+      by : float;  (** a few degrees, down positive *)
       from : float;  (** how far down it looks before *)
     }  (** by a gentle push, where the path does not turn it *)
 
@@ -25,8 +25,9 @@ val lay :
   Planned_path.t ->
   laid
 (** The path from its own start, [before] the left stick up to then. No moves,
-    and a line of its start alone, for a path this way to travel cannot run or
-    whose places are all where it starts. *)
+    and a line of its start alone, for a path this way to travel cannot run, one
+    whose places the player is already at, or near enough for its camera, and
+    one that ends after 0 ms. *)
 
 val of_sticks :
   Sv_motion.Motion.t ->
@@ -38,4 +39,5 @@ val of_sticks :
 (** Sticks that come from no path, as recorded ones, run from here. *)
 
 val runs : Sv_motion.Motion.t -> before:float * float -> Planned_path.runs
-(** How {!lay} would run a path: for a planner to choose by. *)
+(** How {!lay} would run a path: for a planner to choose by. [None] where {!lay}
+    has no moves, so for a path already run too. *)
