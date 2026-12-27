@@ -21,6 +21,11 @@ let rec bytes path =
         0 children
   | _ -> Ok st.st_size
 
+let bytes_of paths =
+  List.fold_left
+    (fun sum path -> sum + Result.value ~default:0 (bytes path))
+    0 paths
+
 let newest_mtime dir =
   let* own = io (fun () -> (Unix.lstat dir).st_mtime) in
   let* children = entries dir in
@@ -28,6 +33,11 @@ let newest_mtime dir =
     (fun newest child ->
       Result.map (Float.max newest) (io (fun () -> (Unix.lstat child).st_mtime)))
     own children
+
+let keeping_mtime dir change =
+  let* st = io (fun () -> Unix.stat dir) in
+  let* () = change () in
+  io (fun () -> Unix.utimes dir st.st_atime st.st_mtime)
 
 let rec remove path =
   let* st = io (fun () -> Unix.lstat path) in

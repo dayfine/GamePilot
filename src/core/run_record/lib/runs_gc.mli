@@ -34,6 +34,7 @@ type report = {
   packed : int;  (** Folders whose wire log is packed. *)
   heavy : int;  (** Folders whose bulk goes. *)
   whole : int;  (** Folders that go. *)
+  kept : int;  (** Kept folders that go ({!Runs_gc_policy.kept_plan}). *)
   bytes : int;  (** What goes, in bytes; a dry run counts no packing. *)
   over : int;  (** The bytes the folder is still over its budget. *)
   unended : int;  (** Run folders left alone: their run has no end yet. *)

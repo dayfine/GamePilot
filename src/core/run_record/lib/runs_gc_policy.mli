@@ -6,12 +6,14 @@
     touched; a run that recorded no result ends once its folder has gone quiet
     ({!end_of_idle}). *)
 
-type ttl = { pack_s : float; heavy_s : float; folder_s : float }
+type ttl = { pack_s : float; heavy_s : float; folder_s : float; kept_s : float }
 (** Seconds after a run's end before its wire log is packed, before its bulk
-    goes, and before its folder goes. *)
+    goes, before its folder goes, and before its kept folder goes
+    ({!kept_plan}). *)
 
 val default_ttl : ttl
-(** An hour to pack, two days for the bulk, fourteen for the folder. *)
+(** An hour to pack, two days for the bulk, fourteen for the folder, thirty for
+    its kept folder. *)
 
 val wire_log : string
 (** ["wire.jsonl"]: a run's wire log, plain. *)
@@ -38,6 +40,10 @@ val kept_names : string list -> string list
 val written_once : string -> bool
 (** A kept or proof frame, or a failure's picture or state: a file its run
     writes once and nothing changes after, unlike the records beside it. *)
+
+val pinned_names : string list -> string list
+(** Of a run folder's entries, those a pinned kept folder holds: as
+    {!kept_names}, and the records even with nothing else to keep. Sorted. *)
 
 type folder = {
   name : string;
@@ -88,3 +94,19 @@ val evict :
     [planned] ones: the bulk of runs that passed, then of the others, then whole
     folders, each oldest end first, until enough goes. Never a run with no end
     or one that ended within {!evict_min_age_s}. *)
+
+val pin_name : string
+(** ["PIN"]: the file a person leaves in a kept folder to keep it for good. *)
+
+type kept = {
+  of_run : string;  (** The kept folder's name: its run's. *)
+  ended : float option;  (** When the run ended. *)
+  holds : string list;  (** The names in the kept folder. *)
+  run_there : bool;  (** The run's own folder is still in the runs folder. *)
+}
+(** A kept folder, as {!kept_plan} sees it. *)
+
+val kept_plan : ttl -> now_s:float -> kept list -> string list
+(** The kept folders that go, in their order: the run ended [kept_s] ago, its
+    run folder is gone, and the folder holds no kept or proof frame and no
+    {!pin_name}: a failure's picture and state, with their records. *)

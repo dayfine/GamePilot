@@ -73,6 +73,11 @@ a cleanup would free; `--apply` does it, `--heavy-days N` and `--days N` change 
 runs that passed, then of the others, then whole folders, each the oldest end first, and never a
 run that ended in the last 6 hours.
 
+The kept folder keeps a run's kept and proof frames for good. A kept folder that holds only a
+failure's picture and state goes 30 days after its run ended (`--kept-days N`), once the run folder
+is gone. `gamepilot runs keep RUN_DIR --why TEXT` pins one: it leaves a `PIN` file with the reason,
+and a kept folder with a `PIN` is never removed.
+
 ## Run checkpoints
 
 ```sh

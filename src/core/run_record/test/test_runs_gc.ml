@@ -16,6 +16,7 @@ type report = R.Runs_gc.report = {
   packed : int;
   heavy : int;
   whole : int;
+  kept : int;
   bytes : int;
   over : int;
   unended : int;
@@ -168,6 +169,52 @@ let budget =
         (equal_to 210) );
   ]
 
+type kept = P.kept = {
+  of_run : string;
+  ended : float option;
+  holds : string list;
+  run_there : bool;
+}
+
+let failure_only = [ "failure.png"; "run.json"; "summary.txt"; "KEEP" ]
+
+let kept_of ?(run_there = false) ?ended_days holds : kept =
+  {
+    of_run = "r";
+    ended = Option.map (fun d -> now_s -. (d *. day)) ended_days;
+    holds;
+    run_there;
+  }
+
+let kept_goes name k expected =
+  name >:: fun _ ->
+  assert_that
+    (P.kept_plan P.default_ttl ~now_s [ k ])
+    (equal_to ~printer:[%show: string list] expected)
+
+let kept_folders =
+  [
+    kept_goes "a failure's, past thirty days: it goes"
+      (kept_of ~ended_days:31. failure_only)
+      [ "r" ];
+    kept_goes "a failure's, within thirty days: stays"
+      (kept_of ~ended_days:29. failure_only)
+      [];
+    kept_goes "its run folder still there: stays"
+      (kept_of ~run_there:true ~ended_days:31. failure_only)
+      [];
+    kept_goes "a frame a program kept: stays for good"
+      (kept_of ~ended_days:400. ("kept-shiny.png" :: failure_only))
+      [];
+    kept_goes "a proof frame: stays for good"
+      (kept_of ~ended_days:400. ("proof-1.png" :: failure_only))
+      [];
+    kept_goes "a person's pin: stays for good"
+      (kept_of ~ended_days:400. ("PIN" :: failure_only))
+      [];
+    kept_goes "no end known: stays" (kept_of failure_only) [];
+  ]
+
 (* OUnit runs cases in forked workers that inherit one temp-name generator
    (the module-level [temp_dir] below seeds it before the fork), so workers
    draw the same names. [Filename.temp_dir] makes the folder in one mkdir and
@@ -218,8 +265,9 @@ let test_on_disk _ =
     R.Runs_gc.make ~apply ~runs_dir ~kept_dir ~is_run:R.is_run ()
   in
   let counts ~bytes =
-    match_report ~packed:(equal_to 0) ~heavy:(equal_to 1) ~whole:(equal_to 1)
-      ~bytes ~over:(equal_to 0) ~unended:(equal_to 1) ~errors:is_empty
+    match_report ~kept:(equal_to 0) ~packed:(equal_to 0) ~heavy:(equal_to 1)
+      ~whole:(equal_to 1) ~bytes ~over:(equal_to 0) ~unended:(equal_to 1)
+      ~errors:is_empty
   in
   assert_that
     (R.Runs_gc.run (options false) ~now_s)
@@ -274,9 +322,9 @@ let test_no_result _ =
   in
   let counts ~heavy ~unended =
     is_ok_and_holds
-      (match_report ~packed:(equal_to 0) ~heavy:(equal_to heavy)
-         ~whole:(equal_to 0) ~bytes:__ ~over:(equal_to 0)
-         ~unended:(equal_to unended) ~errors:is_empty)
+      (match_report ~kept:(equal_to 0) ~packed:(equal_to 0)
+         ~heavy:(equal_to heavy) ~whole:(equal_to 0) ~bytes:__
+         ~over:(equal_to 0) ~unended:(equal_to unended) ~errors:is_empty)
   in
   assert_that (run ~days_later:0.5) (counts ~heavy:0 ~unended:2);
   exists (Filename.concat session "frames");
@@ -319,9 +367,9 @@ let test_budget _ =
   in
   let counts ~heavy ~whole ~over =
     is_ok_and_holds
-      (match_report ~packed:(equal_to 0) ~heavy:(equal_to heavy)
-         ~whole:(equal_to whole) ~bytes:__ ~over ~unended:(equal_to 1)
-         ~errors:is_empty)
+      (match_report ~kept:(equal_to 0) ~packed:(equal_to 0)
+         ~heavy:(equal_to heavy) ~whole:(equal_to whole) ~bytes:__ ~over
+         ~unended:(equal_to 1) ~errors:is_empty)
   in
   assert_that
     (run ~budget_bytes:(total - 1) ~apply:true)
@@ -354,9 +402,9 @@ let test_drop_keeps_mtime _ =
   in
   let counts ~heavy =
     is_ok_and_holds
-      (match_report ~packed:(equal_to 0) ~heavy:(equal_to heavy)
-         ~whole:(equal_to 0) ~bytes:__ ~over:(equal_to 0) ~unended:(equal_to 0)
-         ~errors:is_empty)
+      (match_report ~kept:(equal_to 0) ~packed:(equal_to 0)
+         ~heavy:(equal_to heavy) ~whole:(equal_to 0) ~bytes:__
+         ~over:(equal_to 0) ~unended:(equal_to 0) ~errors:is_empty)
   in
   assert_that (run ()) (counts ~heavy:1);
   gone (Filename.concat died "frames");
@@ -364,6 +412,52 @@ let test_drop_keeps_mtime _ =
     (Float.abs ((Unix.stat died).st_mtime -. written_s) < 1.)
     (equal_to true);
   assert_that (run ()) (counts ~heavy:0)
+
+(* Three failures' kept folders forty days after their runs ended, the run
+   folders gone: the plain one goes; the one a person pinned stays, with the
+   reason; so does one whose run folder is still there. *)
+let test_kept_folders _ =
+  let runs_dir = temp_dir () and kept_dir = temp_dir () in
+  let kept_run name =
+    let dir = Filename.concat kept_dir name in
+    Sys.mkdir dir 0o755;
+    write (Filename.concat dir "failure.png") "png";
+    write
+      (Filename.concat dir "run.json")
+      (Printf.sprintf {|{"result":"fail","ended_ms":%d}|} (ms 40.));
+    dir
+  in
+  let plain = kept_run "2026-01-01-01-x-testing-1" in
+  let pinned = kept_run "2026-01-01-01-x-testing-2" in
+  let there = kept_run "2026-01-01-01-x-testing-3" in
+  Sys.mkdir (Filename.concat runs_dir "2026-01-01-01-x-testing-3") 0o755;
+  let gone_run = Filename.concat runs_dir "2026-01-01-01-x-testing-2" in
+  assert_that
+    (R.Kept_files.pin ~kept_dir ~run_dir:gone_run ~why:"the bug of #1")
+    (is_ok_and_holds __);
+  assert_that
+    (R.Kept_files.pin ~kept_dir
+       ~run_dir:(Filename.concat runs_dir "never-ran")
+       ~why:"x")
+    (is_error_and_holds __);
+  let run ~apply =
+    R.Runs_gc.run
+      (R.Runs_gc.make ~apply ~runs_dir ~kept_dir ~is_run:R.is_run ())
+      ~now_s
+  in
+  let one_kept =
+    is_ok_and_holds
+      (match_report ~kept:(equal_to 1) ~packed:(equal_to 0) ~heavy:(equal_to 0)
+         ~whole:(equal_to 0)
+         ~bytes:(gt (module Int_ord) 0)
+         ~over:(equal_to 0) ~unended:__ ~errors:is_empty)
+  in
+  assert_that (run ~apply:false) one_kept;
+  exists plain;
+  assert_that (run ~apply:true) one_kept;
+  gone plain;
+  exists (Filename.concat pinned "PIN");
+  exists (Filename.concat there "failure.png")
 
 (* A run-shaped symlink in the runs folder is not a run folder: the gc never
    follows it into its target. *)
@@ -382,7 +476,7 @@ let test_symlink _ =
   assert_that
     (R.Runs_gc.run options ~now_s)
     (is_ok_and_holds
-       (match_report ~packed:(equal_to 0) ~heavy:(equal_to 0)
+       (match_report ~kept:(equal_to 0) ~packed:(equal_to 0) ~heavy:(equal_to 0)
           ~whole:(equal_to 0) ~bytes:__ ~over:(equal_to 0) ~unended:(equal_to 0)
           ~errors:is_empty));
   exists link;
@@ -408,8 +502,9 @@ let test_pack _ =
   in
   let packed n =
     is_ok_and_holds
-      (match_report ~packed:(equal_to n) ~heavy:(equal_to 0) ~whole:(equal_to 0)
-         ~bytes:__ ~over:(equal_to 0) ~unended:(equal_to 0) ~errors:is_empty)
+      (match_report ~kept:(equal_to 0) ~packed:(equal_to n) ~heavy:(equal_to 0)
+         ~whole:(equal_to 0) ~bytes:__ ~over:(equal_to 0) ~unended:(equal_to 0)
+         ~errors:is_empty)
   in
   assert_that (run ~apply:true ~hours_later:0.) (packed 0);
   assert_that (run ~apply:false ~hours_later:2.) (packed 1);
@@ -447,8 +542,9 @@ let test_auto _ =
 let () =
   run_test_tt_main
     ("runs_gc"
-    >::: policy @ packing @ budget
+    >::: policy @ packing @ budget @ kept_folders
          @ [
+             "kept folders past their time" >:: test_kept_folders;
              "a runs folder over its budget" >:: test_budget;
              "a scratch runs folder" >:: test_on_disk;
              "the kept folder shares pictures" >:: test_kept_shares_pictures;

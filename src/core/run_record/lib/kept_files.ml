@@ -59,3 +59,15 @@ let save ~kept_dir ~run_dir files =
 
 let save_run ~kept_dir ~run_dir =
   save ~kept_dir ~run_dir (Runs_gc_policy.kept_names (names run_dir))
+
+(* A run folder that is gone saves nothing more: its kept folder is pinned as
+   it is. *)
+let pin ~kept_dir ~run_dir ~why =
+  let dir = run_kept_dir ~kept_dir run_dir in
+  let* () =
+    save ~kept_dir ~run_dir (Runs_gc_policy.pinned_names (names run_dir))
+  in
+  if Sys.file_exists dir then
+    io (fun () ->
+        write (Filename.concat dir Runs_gc_policy.pin_name) (why ^ "\n"))
+  else Error ("nothing is kept of " ^ Filename.basename run_dir)

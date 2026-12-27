@@ -1,19 +1,19 @@
-(* gamepilot runs gc [--apply] [--heavy-days N] [--days N] [--budget-gb N]
-     [--runs-dir DIR]
+(* gamepilot runs gc [--apply] [--heavy-days N] [--days N] [--kept-days N]
+     [--budget-gb N] [--runs-dir DIR]
 
    The runs folder's cleanup (Run_record.Runs_gc): a run's wire log is packed
    an hour after it ended; its frames/ and wire log go --heavy-days after (2),
    its whole folder --days after (14), its kept files copied to the kept
-   folder first. A run with no result ends a day after its folder's last
-   write. --budget-gb: more goes until the folder fits. Dry unless --apply. *)
+   folder first; a kept folder of a failure only goes --kept-days after (30).
+   --budget-gb: more goes until the folder fits. Dry unless --apply. *)
 
 module P = Run_record.Runs_gc_policy
 
 let ( let* ) = Result.bind
 
 let usage =
-  "  gamepilot runs gc [--apply] [--heavy-days N] [--days N] [--budget-gb N]\n\
-  \                    [--runs-dir DIR]\n"
+  "  gamepilot runs gc [--apply] [--heavy-days N] [--days N] [--kept-days N]\n\
+  \                    [--budget-gb N] [--runs-dir DIR]\n"
 
 type flags = {
   cli : Console_cli.t;
@@ -42,6 +42,9 @@ let rec parse f = function
   | "--days" :: v :: rest ->
       let* folder_s = days "--days" v in
       parse { f with ttl = { f.ttl with folder_s } } rest
+  | "--kept-days" :: v :: rest ->
+      let* kept_s = days "--kept-days" v in
+      parse { f with ttl = { f.ttl with kept_s } } rest
   | "--budget-gb" :: v :: rest ->
       let* bytes = budget v in
       parse { f with budget_bytes = Some bytes } rest

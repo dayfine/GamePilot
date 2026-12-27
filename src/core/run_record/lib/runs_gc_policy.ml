@@ -1,16 +1,18 @@
-type ttl = { pack_s : float; heavy_s : float; folder_s : float }
+type ttl = { pack_s : float; heavy_s : float; folder_s : float; kept_s : float }
 
 let hour_s = 3_600.
 let day_s = 86_400.
 let pack_hours = 1.
 let heavy_days = 2.
 let folder_days = 14.
+let kept_days = 30.
 
 let default_ttl =
   {
     pack_s = pack_hours *. hour_s;
     heavy_s = heavy_days *. day_s;
     folder_s = folder_days *. day_s;
+    kept_s = kept_days *. day_s;
   }
 
 let idle_days = 1.
@@ -40,6 +42,10 @@ let kept_names entries =
          (fun n -> worth_keeping n || List.mem n record_names)
          entries)
   else []
+
+let pinned_names entries =
+  List.sort compare
+    (List.filter (fun n -> worth_keeping n || List.mem n record_names) entries)
 
 type folder = {
   name : string;
@@ -170,3 +176,29 @@ let evict ~now_s ~excess ~planned sized =
       if c.drop <> Whole && Names.mem c.run.name whole then None
       else Some { folder = c.run.name; save = unsaved c.run; drop = c.drop })
     taken
+
+let pin_name = "PIN"
+
+type kept = {
+  of_run : string;
+  ended : float option;
+  holds : string list;
+  run_there : bool;
+}
+
+(* A frame a program kept or proved something with, or a person's pin. *)
+let pinned kept =
+  List.mem pin_name kept.holds || List.exists is_kept_frame kept.holds
+
+let expired ttl ~now_s kept =
+  match kept.ended with
+  | Some ended -> now_s -. ended >= ttl.kept_s
+  | None -> false
+
+let kept_plan ttl ~now_s kept =
+  List.filter_map
+    (fun k ->
+      if (not k.run_there) && (not (pinned k)) && expired ttl ~now_s k then
+        Some k.of_run
+      else None)
+    kept
