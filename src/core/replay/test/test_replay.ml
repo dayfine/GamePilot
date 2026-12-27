@@ -761,3 +761,33 @@ let () =
   | exception Replay.Divergence e ->
       expect "submit_at mismatch -> divergence"
         (Strings.Contains.substring e "start_at_t_ms differs")
+
+(* A wire log replays the same from its file once the file is packed, by its
+   plain name and by its packed one; a machine with no gzip has nothing to
+   check. *)
+let () =
+  let lines = hello @ [ frame ~seq:501 ~load:2 ] in
+  let path = Filename.concat (Filename.temp_dir "replay" "") "wire.jsonl" in
+  Out_channel.with_open_bin path (fun out ->
+      Out_channel.output_string out (String.concat "\n" lines ^ "\n"));
+  let first_frame () =
+    ignore (Effects.load_state "state.ss" : int);
+    Effects.await ~timeout_ms:1000 (fun _ -> true)
+  in
+  let first_seq path =
+    Result.map
+      (fun log ->
+        match Replay.run log first_frame with
+        | Effects.Holds m -> m.seq
+        | Effects.Timeout -> 0)
+      (Replay.log_of_file path)
+  in
+  let plain = first_seq path in
+  let same_packed () =
+    Repo_io.Gzip_file.pack path = Ok ()
+    && first_seq path = plain
+    && first_seq (path ^ Repo_io.Gzip_file.suffix) = plain
+  in
+  expect "a packed wire log replays as the plain one"
+    (plain = Ok 501
+    && ((not (Repo_io.Gzip_file.available ())) || same_packed ()))

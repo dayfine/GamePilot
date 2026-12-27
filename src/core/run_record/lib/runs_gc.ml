@@ -13,6 +13,7 @@ type options = {
 }
 
 type report = {
+  packed : int;
   heavy : int;
   whole : int;
   bytes : int;
@@ -104,6 +105,51 @@ let count report (step : P.step) = function
       | Whole -> { report with whole = report.whole + 1 }
       | Heavy _ -> { report with heavy = report.heavy + 1 })
 
+let wire_log o name =
+  Filename.concat (Filename.concat o.runs_dir name) P.wire_log
+
+(* A log written to since its run ended is still some daemon's. *)
+let quiet o ~now_s name =
+  match io (fun () -> (Unix.stat (wire_log o name)).st_mtime) with
+  | Ok written_s -> now_s -. written_s >= o.ttl.pack_s
+  | Error _ -> false
+
+(* Packing is not the run's writing: the folder keeps its mtime, which dates
+   the end of a run that recorded none. *)
+let keeping_mtime dir pack =
+  let* st = io (fun () -> Unix.stat dir) in
+  let* () = pack () in
+  io (fun () -> Unix.utimes dir st.st_atime st.st_mtime)
+
+(* The bytes packing the folder's wire log frees: none on a dry run, which
+   packs nothing to measure. *)
+let pack_wire_log o name =
+  let path = wire_log o name in
+  if not o.apply then Ok 0
+  else
+    let* before = File_tree.bytes path in
+    let* () =
+      keeping_mtime (Filename.dirname path) (fun () ->
+          Repo_io.Gzip_file.pack path)
+    in
+    let* after = File_tree.bytes (path ^ Repo_io.Gzip_file.suffix) in
+    Ok (before - after)
+
+let count_pack report name = function
+  | Error e -> { report with errors = (name ^ ": " ^ e) :: report.errors }
+  | Ok bytes ->
+      { report with packed = report.packed + 1; bytes = report.bytes + bytes }
+
+(* On a machine with no gzip the logs stay plain. *)
+let pack_all o ~now_s report names =
+  match List.filter (quiet o ~now_s) names with
+  | [] -> report
+  | _ when not (Repo_io.Gzip_file.available ()) -> report
+  | names ->
+      List.fold_left
+        (fun report name -> count_pack report name (pack_wire_log o name))
+        report names
+
 let run o ~now_s =
   let* names = io (fun () -> Sys.readdir o.runs_dir) in
   let folders =
@@ -113,11 +159,13 @@ let run o ~now_s =
   let unended =
     List.length (List.filter (fun (f : P.folder) -> f.ended_s = None) folders)
   in
-  let empty = { heavy = 0; whole = 0; bytes = 0; unended; errors = [] } in
+  let empty =
+    { packed = 0; heavy = 0; whole = 0; bytes = 0; unended; errors = [] }
+  in
   let report =
     List.fold_left
       (fun report step -> count report step (do_step o step))
-      empty
+      (pack_all o ~now_s empty (P.pack o.ttl ~now_s folders))
       (P.plan o.ttl ~now_s folders)
   in
   Ok { report with errors = List.rev report.errors }
@@ -127,10 +175,10 @@ let gib bytes = float_of_int bytes /. bytes_per_gib
 
 let report_line ~apply r =
   Printf.sprintf
-    "runs gc: %s %.2f GiB: bulk of %d runs, %d whole folders; %d runs with no \
-     end left alone%s"
+    "runs gc: %s %.2f GiB: bulk of %d runs, %d whole folders, %d wire logs \
+     packed; %d runs with no end left alone%s"
     (if apply then "freed" else "would free")
-    (gib r.bytes) r.heavy r.whole r.unended
+    (gib r.bytes) r.heavy r.whole r.packed r.unended
     (match r.errors with
     | [] -> ""
     | errors -> "; errors: " ^ String.concat "; " errors)
@@ -165,7 +213,7 @@ let auto ~runs_dir ~is_run =
     let o = auto_options ~runs_dir ~is_run in
     match Result.bind (touch stamp ~now_s) (fun () -> run o ~now_s) with
     | Error e -> Some ("runs gc: " ^ e)
-    | Ok r when r.heavy + r.whole = 0 && r.errors = [] -> None
+    | Ok r when r.packed + r.heavy + r.whole = 0 && r.errors = [] -> None
     | Ok r -> Some (report_line ~apply:true r)
 
 let after_run ~runs_dir ~run_dir ~is_run =

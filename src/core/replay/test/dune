@@ -2,6 +2,7 @@
  (name test_replay)
  (modules test_replay)
  (libraries
+  gamepilot.repo_io
   gamepilot.wire
   gamepilot.effects
   gamepilot.replay

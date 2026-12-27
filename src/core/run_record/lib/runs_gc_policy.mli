@@ -1,16 +1,20 @@
 (** What the runs folder's cleanup deletes, decided from what each run folder
     holds and when its run ended; no I/O ({!Runs_gc} reads the folders and does
-    it). A run's bulk (frames/, its wire log) goes after [heavy_s], the whole
-    folder after [folder_s]; what is worth keeping goes to the kept folder
-    first. A folder whose run has no end is not touched; a run that recorded no
-    result ends once its folder has gone quiet ({!end_of_idle}). *)
+    it). A run's wire log is packed after [pack_s]; its bulk (frames/, its wire
+    log) goes after [heavy_s], the whole folder after [folder_s]; what is worth
+    keeping goes to the kept folder first. A folder whose run has no end is not
+    touched; a run that recorded no result ends once its folder has gone quiet
+    ({!end_of_idle}). *)
 
-type ttl = { heavy_s : float; folder_s : float }
-(** Seconds after a run's end before its bulk goes, and before its folder goes.
-*)
+type ttl = { pack_s : float; heavy_s : float; folder_s : float }
+(** Seconds after a run's end before its wire log is packed, before its bulk
+    goes, and before its folder goes. *)
 
 val default_ttl : ttl
-(** Two days for the bulk, thirty for the folder. *)
+(** An hour to pack, two days for the bulk, thirty for the folder. *)
+
+val wire_log : string
+(** ["wire.jsonl"]: a run's wire log, plain. *)
 
 val day_s : float
 (** Seconds in a day. *)
@@ -58,3 +62,8 @@ type step = {
 
 val plan : ttl -> now_s:float -> folder list -> step list
 (** A step per folder that has something to delete, in the folders' order. *)
+
+val pack : ttl -> now_s:float -> folder list -> string list
+(** The folders whose plain wire log is to be packed, in their order: the run
+    has its run.json and ended [pack_s] ago, its bulk does not go yet, and the
+    folder has no packed log. *)

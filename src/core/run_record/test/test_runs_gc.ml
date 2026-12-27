@@ -1,6 +1,6 @@
-(* The runs folder's cleanup: what Runs_gc_policy.plan deletes for each kind
-   of folder, and Runs_gc.run on a scratch runs folder (dry run, then apply,
-   with kept files copied first). *)
+(* The runs folder's cleanup: what Runs_gc_policy.plan deletes and
+   Runs_gc_policy.pack packs for each kind of folder, and Runs_gc.run on a
+   scratch runs folder (dry run, then apply, with kept files copied first). *)
 
 open OUnit2
 open Matchers
@@ -13,6 +13,7 @@ type step = P.step = { folder : string; save : string list; drop : drop }
 [@@deriving show]
 
 type report = R.Runs_gc.report = {
+  packed : int;
   heavy : int;
   whole : int;
   bytes : int;
@@ -78,6 +79,34 @@ let policy =
       [ step ~save:[ "KEEP"; "kept-shiny.png"; "proof-1.png" ] Whole ];
   ]
 
+let hours h = h /. 24.
+
+let packs name f expected =
+  name >:: fun _ ->
+  assert_that
+    (P.pack P.default_ttl ~now_s [ f ])
+    (equal_to ~printer:[%show: string list] expected)
+
+let packing =
+  [
+    packs "ended two hours ago: its wire log is packed"
+      (folder ~ended_days:(hours 2.) bulk)
+      [ "r" ];
+    packs "ended half an hour ago: not yet"
+      (folder ~ended_days:(hours 0.5) bulk)
+      [];
+    packs "no end: not packed" (folder bulk) [];
+    packs "past two days: the log goes, so it is not packed"
+      (folder ~ended_days:3. bulk)
+      [];
+    packs "a packed log beside it: left as it is"
+      (folder ~ended_days:(hours 2.) ("wire.jsonl.gz" :: bulk))
+      [];
+    packs "no run.json: left plain for its record to be made from"
+      (folder ~ended_days:(hours 2.) [ "frames"; "wire.jsonl" ])
+      [];
+  ]
+
 (* OUnit runs cases in forked workers that inherit one temp-name generator
    (the module-level [temp_dir] below seeds it before the fork), so workers
    draw the same names. [Filename.temp_dir] makes the folder in one mkdir and
@@ -128,8 +157,8 @@ let test_on_disk _ =
     { runs_dir; kept_dir; ttl = P.default_ttl; apply; is_run = R.is_run }
   in
   let counts ~bytes =
-    match_report ~heavy:(equal_to 1) ~whole:(equal_to 1) ~bytes
-      ~unended:(equal_to 1) ~errors:is_empty
+    match_report ~packed:(equal_to 0) ~heavy:(equal_to 1) ~whole:(equal_to 1)
+      ~bytes ~unended:(equal_to 1) ~errors:is_empty
   in
   assert_that
     (R.Runs_gc.run (options false) ~now_s)
@@ -190,8 +219,9 @@ let test_no_result _ =
   in
   let counts ~heavy ~unended =
     is_ok_and_holds
-      (match_report ~heavy:(equal_to heavy) ~whole:(equal_to 0) ~bytes:__
-         ~unended:(equal_to unended) ~errors:is_empty)
+      (match_report ~packed:(equal_to 0) ~heavy:(equal_to heavy)
+         ~whole:(equal_to 0) ~bytes:__ ~unended:(equal_to unended)
+         ~errors:is_empty)
   in
   assert_that (run ~days_later:0.5) (counts ~heavy:0 ~unended:2);
   exists (Filename.concat session "frames");
@@ -217,10 +247,46 @@ let test_symlink _ =
   assert_that
     (R.Runs_gc.run options ~now_s)
     (is_ok_and_holds
-       (match_report ~heavy:(equal_to 0) ~whole:(equal_to 0) ~bytes:__
-          ~unended:(equal_to 0) ~errors:is_empty));
+       (match_report ~packed:(equal_to 0) ~heavy:(equal_to 0)
+          ~whole:(equal_to 0) ~bytes:__ ~unended:(equal_to 0) ~errors:is_empty));
   exists link;
   exists (Filename.concat target "frames")
+
+(* A run that ended three hours ago. Its wire log, just written, is left
+   plain; two hours on it is packed where it is and reads back the same, the
+   folder's mtime as it was. A dry run and a second cleanup pack nothing. *)
+let test_pack _ =
+  skip_if (not (Repo_io.Gzip_file.available ())) "no gzip on this machine";
+  let runs_dir = temp_dir () and kept_dir = temp_dir () in
+  let real_now = Unix.gettimeofday () and hour = day /. 24. in
+  let ended_ms = int_of_float ((real_now -. (3. *. hour)) *. 1000.) in
+  let dir =
+    make_run runs_dir "2026-02-01-01-x-testing-1" ~ended_ms:(Some ended_ms) []
+  in
+  let wire = Filename.concat dir "wire.jsonl" in
+  let written_s = (Unix.stat dir).st_mtime in
+  let run ~apply ~hours_later =
+    R.Runs_gc.run
+      { runs_dir; kept_dir; ttl = P.default_ttl; apply; is_run = R.is_run }
+      ~now_s:(real_now +. (hours_later *. hour))
+  in
+  let packed n =
+    is_ok_and_holds
+      (match_report ~packed:(equal_to n) ~heavy:(equal_to 0) ~whole:(equal_to 0)
+         ~bytes:__ ~unended:(equal_to 0) ~errors:is_empty)
+  in
+  assert_that (run ~apply:true ~hours_later:0.) (packed 0);
+  assert_that (run ~apply:false ~hours_later:2.) (packed 1);
+  exists wire;
+  assert_that (run ~apply:true ~hours_later:2.) (packed 1);
+  gone wire;
+  assert_that
+    (Repo_io.Gzip_file.contents wire)
+    (is_ok_and_holds (equal_to (String.make 500 'w')));
+  assert_that
+    (Float.abs ((Unix.stat dir).st_mtime -. written_s) < 0.001)
+    (equal_to true);
+  assert_that (run ~apply:true ~hours_later:2.) (packed 0)
 
 (* Runs_gc.auto's kept folder: a scratch one. *)
 let () = Unix.putenv "GAMEPILOT_KEPT" (temp_dir ())
@@ -245,11 +311,12 @@ let test_auto _ =
 let () =
   run_test_tt_main
     ("runs_gc"
-    >::: policy
+    >::: policy @ packing
          @ [
              "a scratch runs folder" >:: test_on_disk;
              "the kept folder shares pictures" >:: test_kept_shares_pictures;
              "runs with no result" >:: test_no_result;
+             "packing a wire log" >:: test_pack;
              "a symlinked run folder" >:: test_symlink;
              "after a run" >:: test_auto;
            ])

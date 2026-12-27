@@ -1,11 +1,17 @@
-type ttl = { heavy_s : float; folder_s : float }
+type ttl = { pack_s : float; heavy_s : float; folder_s : float }
 
+let hour_s = 3_600.
 let day_s = 86_400.
+let pack_hours = 1.
 let heavy_days = 2.
 let folder_days = 30.
 
 let default_ttl =
-  { heavy_s = heavy_days *. day_s; folder_s = folder_days *. day_s }
+  {
+    pack_s = pack_hours *. hour_s;
+    heavy_s = heavy_days *. day_s;
+    folder_s = folder_days *. day_s;
+  }
 
 let idle_days = 1.
 let idle_s = idle_days *. day_s
@@ -13,7 +19,9 @@ let idle_s = idle_days *. day_s
 let end_of_idle ~now_s ~last_write_s =
   if now_s -. last_write_s >= idle_s then Some last_write_s else None
 
-let heavy_names = [ "frames"; "wire.jsonl"; "wire.jsonl.gz" ]
+let wire_log = "wire.jsonl"
+let packed_wire_log = wire_log ^ Repo_io.Gzip_file.suffix
+let heavy_names = [ "frames"; wire_log; packed_wire_log ]
 let record_names = [ "run.json"; "summary.txt"; "KEEP" ]
 let failure_names = [ "failure.png"; "failure.ss" ]
 
@@ -66,3 +74,22 @@ let step ttl ~now_s folder =
     (drop ttl ~now_s folder)
 
 let plan ttl ~now_s folders = List.filter_map (step ttl ~now_s) folders
+
+(* Not a log that goes now with the bulk, nor one beside a packed log: that
+   folder was used again, and its packed log is not to be written over. Nor
+   the log of a folder with no run.json, which its record is still to be made
+   from (Folder_facts). *)
+let packs ttl ~now_s folder =
+  match folder.ended_s with
+  | None -> false
+  | Some ended_s ->
+      let age = now_s -. ended_s in
+      age >= ttl.pack_s && age < ttl.heavy_s
+      && List.mem "run.json" folder.entries
+      && List.mem wire_log folder.entries
+      && not (List.mem packed_wire_log folder.entries)
+
+let pack ttl ~now_s folders =
+  List.filter_map
+    (fun folder -> if packs ttl ~now_s folder then Some folder.name else None)
+    folders

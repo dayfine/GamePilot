@@ -1,7 +1,8 @@
 (* gamepilot runs gc [--apply] [--heavy-days N] [--days N] [--runs-dir DIR]
 
-   The runs folder's cleanup (Run_record.Runs_gc): a run's frames/ and wire
-   log go once it ended --heavy-days ago (2), its whole folder after --days
+   The runs folder's cleanup (Run_record.Runs_gc): a run's wire log is packed
+   an hour after it ended; its frames/ and wire log go once it ended
+   --heavy-days ago (2), its whole folder after --days
    (30), its kept files copied to the kept folder ($GAMEPILOT_KEPT) first.
    A run with no result ends a day after its folder's last write; until
    then it is left alone. A dry run that only counts, unless --apply. *)

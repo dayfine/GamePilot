@@ -113,9 +113,64 @@ let read_json_missing () =
     ~error:Fun.id
     (Repo_files.read_json "definitely-does-not-exist-gamepilot.json")
 
+(* Gzip_file, on a scratch file; a machine with no gzip has nothing to check. *)
+let gzip_case name check expectation =
+  case name
+    (fun () -> if Gzip_file.available () then check () else expectation)
+    expectation
+
+let write path text =
+  Out_channel.with_open_bin path (fun oc -> output_string oc text)
+
+let scratch text =
+  let path = Filename.concat (Filename.temp_dir "repo_io_gzip" "") "log.txt" in
+  write path text;
+  path
+
+let lines = String.concat "\n" (List.init 200 (Printf.sprintf "line %d"))
+
+let gzip_pack () =
+  let path = scratch lines in
+  let packed = path ^ Gzip_file.suffix in
+  match Gzip_file.pack path with
+  | Error e -> "error " ^ e
+  | Ok () when Sys.file_exists path -> "the plain file is still there"
+  | Ok () when Gzip_file.contents path <> Ok lines -> "read back by its name"
+  | Ok () when Gzip_file.contents packed <> Ok lines -> "read back packed"
+  | Ok () -> "packed"
+
+let gzip_pack_taken () =
+  let path = scratch lines in
+  write (path ^ Gzip_file.suffix) "taken";
+  match Gzip_file.pack path with
+  | Error _ when Gzip_file.contents path = Ok lines -> "refused"
+  | Error _ -> "refused, and the file changed"
+  | Ok () -> "packed"
+
+let old_s = 1_000_000_000.
+
+let gzip_pack_times () =
+  let path = scratch lines in
+  Unix.utimes path old_s old_s;
+  match Gzip_file.pack path with
+  | Ok () when (Unix.stat (path ^ Gzip_file.suffix)).st_mtime = old_s -> "kept"
+  | Ok () -> "new times"
+  | Error e -> "error " ^ e
+
+let gzip_contents_plain () =
+  shown (Result.map (fun _ -> "read") (Gzip_file.contents (scratch lines)))
+
 let () =
   Table_test.run "repo_io"
     [
+      gzip_case "Gzip_file.pack: the packed file takes the plain one's place"
+        gzip_pack "packed";
+      gzip_case "Gzip_file.pack: a taken name is refused, the file as it was"
+        gzip_pack_taken "refused";
+      gzip_case "Gzip_file.pack: the packed file has the plain one's times"
+        gzip_pack_times "kept";
+      case "Gzip_file.contents: a plain file as it is" gzip_contents_plain
+        "ok read";
       case "locate finds AGENTS.md from a nested dune test directory"
         locate_found "found";
       case "locate returns None for a missing path" locate_missing "missing";
