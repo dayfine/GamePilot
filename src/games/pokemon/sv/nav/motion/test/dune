@@ -38,3 +38,8 @@
  (name test_stick_moves)
  (modules test_stick_moves)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_motion))
+
+(test
+ (name test_loop_limits)
+ (modules test_loop_limits)
+ (libraries gamepilot.sv_motion matchers ounit2))

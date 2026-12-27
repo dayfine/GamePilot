@@ -14,13 +14,14 @@ val lowered_tilt : float
     back up. *)
 
 val start :
+  Sv_motion.Loop_delays.t ->
   Sv_motion.Motion.t ->
-  picture_lag_ms:float ->
   tilt:float ->
   Sv_motion.Goal_walk.pose ->
   t
 (** The player stands here before the first sticks, the camera looking down by
-    [tilt]. A picture shows the sticks of [picture_lag_ms] earlier. *)
+    [tilt], in a loop as late as this: a picture shows the sticks of its
+    [picture_lag_ms] earlier. *)
 
 (** {1 What the walk does} *)
 
