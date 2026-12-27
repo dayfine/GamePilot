@@ -45,8 +45,9 @@ The console moves two advances a frame, so a width of 47 is about 47 frames, or 
 **A miss says less about the timing.** Its nature and stats name the Pokémon and so the seed, but many
 advances give that same Pokémon (a median of 26 in Monean). One miss can correct the seed timing, not
 the in-game offset. That offset is corrected once at least three different misses agree on one. A new
-chamber starts from the general wild offset, which can be off: Liptoo's first hunt landed 12 to 14
-advances late.
+chamber starts from the middle offset of the chambers already measured, since they land alike. Only
+when none is measured does it start from the general wild offset, which lands 12 to 14 advances late
+in Liptoo.
 
 ## 3. What is missing in the code
 
