@@ -240,6 +240,25 @@ let an_older_picture_changes_nothing _ =
   assert_that (looks t 4_000.) (float_equal 34.);
   assert_that (Estimate.tilt_known_ms t) (float_equal 3_000.)
 
+(* The push that begins at 2.5 s, from where the camera looks before it and from elsewhere. *)
+let what_the_sticks_tilt _ =
+  let t = start () |> sent [ move 2_500; move ~up:1. 100; move 9_000 ] in
+  let tilted tilt = Estimate.tilted t ~tilt ~from_ms:2_400. ~to_ms:3_000. in
+  let first = looks t 2_400. in
+  assert_that (tilted first) (float_equal (looks t 3_000. -. first));
+  assert_that (tilted first) (less (-1.));
+  let read = Estimate.tilt_read t ~taken_ms:2_400. 34. in
+  assert_that (tilted 34.) (float_equal (looks read 3_000. -. 34.));
+  assert_that
+    (Estimate.tilted t ~tilt:34. ~from_ms:3_000. ~to_ms:9_000.)
+    (float_equal 0.)
+
+let a_picture_shows_the_stick_before_it _ =
+  let lag = Sv_motion.Loop_delays.on_console.picture_lag_ms in
+  assert_that
+    (Estimate.shown_ms (start ()) 3_000.)
+    (float_equal (3_000. -. lag))
+
 let known_from_the_first_sticks _ =
   assert_that (Estimate.tilt_known_ms (start ())) (float_equal 0.);
   assert_that (Estimate.tilt_known_ms (running ())) (float_equal 1_000.)
@@ -277,6 +296,9 @@ let () =
            "a picture is late" >:: a_picture_is_late;
            "an older picture changes nothing"
            >:: an_older_picture_changes_nothing;
+           "what the sticks tilt" >:: what_the_sticks_tilt;
+           "a picture shows the stick before it"
+           >:: a_picture_shows_the_stick_before_it;
            "known from the first sticks" >:: known_from_the_first_sticks;
            "a tilt from before the flee"
            >:: a_tilt_from_before_the_flee_is_not_believed;

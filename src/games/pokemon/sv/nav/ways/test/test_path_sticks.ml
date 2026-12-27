@@ -94,8 +94,8 @@ let test_it_ends_in_time _ =
 (* Gently, after the turn: the line is the same. *)
 let test_a_camera_wish _ =
   let bend = path Turns [ place 5. 30. ] in
-  let level = lay bend
-  and tilted = lay ~camera:(Tilt { by = -3.2725; from = 24. }) bend in
+  let wish = Sticks.Tilt { by = -3.2725; from = 24. } in
+  let level = lay bend and tilted = lay ~camera:wish bend in
   let turn_ms = snd (List.hd (pushes level))
   and all_ms = Sv_motion.Stick_moves.total_ms level.moves in
   assert_that
@@ -111,7 +111,10 @@ let test_a_camera_wish _ =
   assert_that
     (Line.end_point tilted.line)
     (equal_to (Line.end_point level.line));
-  assert_that tilted.ends_facing (float_equal level.ends_facing)
+  assert_that tilted.ends_facing (float_equal level.ends_facing);
+  let laid_into wish = Sticks.tilted Motion.on_foot wish level.moves in
+  assert_that (laid_into wish) (equal_to tilted.moves);
+  assert_that (laid_into As_it_is) (equal_to level.moves)
 
 (* Run from where the player is, the way the camera looks. *)
 let test_sticks_of_no_path _ =

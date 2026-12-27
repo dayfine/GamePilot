@@ -11,8 +11,10 @@
   gamepilot.json_field
   gamepilot.sv_rules
   gamepilot.sv_motion
+  gamepilot.sv_ways
   gamepilot.sv_place
   gamepilot.sv_avoid
+  gamepilot.sv_dodging
   gamepilot.sv_walk
   gamepilot.sv_readers
   gamepilot.sv_actions))

@@ -29,6 +29,13 @@ val lay :
     whose places the player is already at, or near enough for its camera, and
     one that ends after 0 ms. *)
 
+val tilted :
+  Sv_motion.Motion.t ->
+  camera_wish ->
+  Sv_rules.Walk_args.stick_move list ->
+  Sv_rules.Walk_args.stick_move list
+(** The same moves with the wish laid into them: the player's way stays. *)
+
 val of_sticks :
   Sv_motion.Motion.t ->
   before:float * float ->
