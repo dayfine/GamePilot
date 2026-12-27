@@ -150,6 +150,10 @@ sh run/run_checkpoints_on_switch.sh frlg.roaming_rng --from 00-celio-west --to 0
    Look until the roamer sleeps, then RUN. A miss lets it run, and it is hunted again. It keeps its
    sleep in the save, the turns left included, so each catch try traps it and uses two X Accuracies
    (Hypnosis then lands 99% of the time) while it sleeps, before the first ball.
+9. **Taunt (off in the shipped plan):** it stops Roar for two turns. Teach Haunter TM12 in place of
+   a move the catch does not use, and give the `roamer_catch` step `"taunt_move": "taunt"` and
+   `"saved_sleep"`, the sleep turns the save holds. Taunt goes in on the turn the saved sleep ends
+   and on the third turn of each later sleep.
 
 ## What to expect
 

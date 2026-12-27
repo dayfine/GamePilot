@@ -115,7 +115,9 @@ let lost_catch outcome =
 
 let rec bank steps (plan : Roamer_catch_plan.t) ~fled moves =
   let policy = Roamer_catch_plan.policy plan moves in
-  match steps.catch ~decide:(Roamer_catch_plan.decide plan policy) policy with
+  match
+    steps.catch ~decide:(Roamer_catch_plan.decide plan moves policy) policy
+  with
   | CR.Got_away
       {
         foe_status = Some Pokemon_catch.Catch_state.Asleep;
@@ -143,7 +145,9 @@ let rec bank steps (plan : Roamer_catch_plan.t) ~fled moves =
    save after the event keeps the HP it lost. *)
 let chip steps (plan : Roamer_catch_plan.t) moves =
   let policy = Roamer_catch_plan.policy plan moves in
-  match steps.catch ~decide:(Roamer_catch_plan.decide plan policy) policy with
+  match
+    steps.catch ~decide:(Roamer_catch_plan.decide plan moves policy) policy
+  with
   | CR.Foe_ended _ when steps.foe_fled () ->
       steps.log
         (Printf.sprintf "Roamer: chipped with %s; it fled." plan.chip_move);
@@ -156,7 +160,9 @@ let chip steps (plan : Roamer_catch_plan.t) moves =
 
 let rec catch steps (plan : Roamer_catch_plan.t) ~party ~fled moves =
   let policy = Roamer_catch_plan.policy plan moves in
-  match steps.catch ~decide:(Roamer_catch_plan.decide plan policy) policy with
+  match
+    steps.catch ~decide:(Roamer_catch_plan.decide plan moves policy) policy
+  with
   | CR.Caught _ -> caught steps plan ~party
   | _ when steps.status_move_out () ->
       fail "status_move_out" "the %s has no PP left for %s: reload the save"
