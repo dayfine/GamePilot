@@ -6,11 +6,10 @@ module Held = Sv_avoid.Held_dodge
 
 (* The turn held after pictures of (ms, the own way's room, each turn's);
    [in_sight] is each turn's by the Pokémon read in the picture alone. *)
-let held_through ?in_sight pictures =
+let held_through ?in_sight ?(in_front = fun _ -> false) pictures =
   let next held (t_ms, own_way, room) =
     let in_sight = Option.value in_sight ~default:room in
-    Held.next held ~restarted:0. ~t_ms ~own_way ~room ~in_sight
-      ~in_front:(fun _ -> false)
+    Held.next held ~restarted:0. ~t_ms ~own_way ~room ~in_sight ~in_front
       ~through:None
   in
   List.fold_left next None pictures |> Option.map (fun (t : Held.t) -> t.deg)
@@ -26,6 +25,10 @@ let hardly_too_near deg = if deg = 15. then -0.05 else 0.2
 let hardly_better_wide deg = if deg > 15. then -0.15 else -0.2
 let clearer_the_wider deg = if deg > 15. then deg /. 100. else -0.2
 let clear_but_widest deg = if deg >= 45. then -0.5 else deg /. 100.
+let all_but_30 deg = if deg = 30. then -0.2 else 0.2
+let only_30 deg = if deg = 30. then 0.2 else -0.2
+let wide_right_least_bad deg = if deg >= 45. then -0.2 else -0.5
+let left_better_not_clear deg = if deg < 0. then -0.1 else -0.7
 let in_way = -0.3
 let hardly_clear = 0.05
 let clear_way = 0.5
@@ -40,6 +43,21 @@ let cases =
     ( "over once the way is clear a while",
       [ started; (200., clear_way, right_only); (1300., clear_way, right_only) ],
       is_none );
+    ( "not over when the way was clear in two short whiles",
+      [
+        started;
+        (200., clear_way, right_only);
+        (900., in_way, right_only);
+        (1000., clear_way, right_only);
+        (1300., clear_way, right_only);
+      ],
+      turned 15. );
+    ( "to a wider turn before a less wide one",
+      [ (0., in_way, only_30); (200., in_way, all_but_30) ],
+      turned 45. );
+    ( "to the turn with the most room when none is clear",
+      [ started; (200., in_way, wide_right_least_bad) ],
+      turned 45. );
     ( "kept while the way is hardly clear",
       [
         started;
@@ -58,6 +76,9 @@ let cases =
       turned (-15.) );
     ( "on its side when the other is hardly better",
       [ started; (200., in_way, hardly_better_left) ],
+      turned 15. );
+    ( "on its side when the other is better but not clear",
+      [ started; (200., in_way, left_better_not_clear) ],
       turned 15. );
     ( "no wider than it must",
       [ started; (200., in_way, clearer_the_wider) ],
@@ -79,6 +100,14 @@ let no_change_of_side_for_one_out_of_sight _ =
        ~in_sight:(fun _ -> clear_way)
        [ started; (200., in_way, all_meet_right) ])
     (turned 15.)
+
+let behind_a_walking_one_when_held _ =
+  let wide_right deg = if deg > 15. then 0.2 else -0.2 in
+  assert_that
+    (held_through
+       ~in_front:(fun deg -> deg = 30.)
+       [ started; (200., in_way, wide_right) ])
+    (turned 45.)
 
 (* Each new line of a bend bends 20 degrees more to the left: the turn that runs
    the old way on would be one of 75 to the right of the last. *)
@@ -143,6 +172,35 @@ let past_several _ =
     |> Option.map (fun (t : Held.t) -> (t.deg, t.side)))
     (is_turn 0. (-30.))
 
+(* Straight on between two at first, then one of them is left. *)
+let straight_on_has_no_side_yet _ =
+  let after room =
+    let straight = Some { Held.deg = 0.; side = 0.; clear_since = None } in
+    Held.next straight ~restarted:0. ~t_ms:0. ~own_way:in_way ~room
+      ~in_sight:room
+      ~in_front:(fun _ -> false)
+      ~through:None
+    |> Option.map (fun (t : Held.t) -> (t.deg, t.side))
+  in
+  assert_that (after left_only) (is_turn (-15.) (-15.));
+  assert_that (after right_only) (is_turn 15. 15.);
+  assert_that (after clear_all_round) (is_turn 0. 0.);
+  assert_that (after (fun _ -> -0.4)) (is_turn 0. 0.)
+
+(* Its order is taken over a held turn that is clear, and none ends the dodge. *)
+let the_order_past_several_decides _ =
+  let after order =
+    Held.next
+      (Some { Held.deg = 15.; side = 15.; clear_since = None })
+      ~restarted:0. ~t_ms:0. ~own_way:in_way ~room:clear_all_round
+      ~in_sight:clear_all_round
+      ~in_front:(fun _ -> false)
+      ~through:(Some (fun ~held:_ _ -> order))
+    |> Option.map (fun (t : Held.t) -> (t.deg, t.side))
+  in
+  assert_that (after [ -45.; 15. ]) (is_turn (-45.) (-45.));
+  assert_that (after []) is_none
+
 let () =
   run_test_tt_main
     ("Sv_avoid.Held_dodge"
@@ -153,5 +211,8 @@ let () =
            "a battle before a ledge" >:: a_battle_before_a_ledge;
            "the first turn" >:: the_first_turn;
            "past several" >:: past_several;
+           "the order past several" >:: the_order_past_several_decides;
+           "no side yet" >:: straight_on_has_no_side_yet;
+           "behind a walking one" >:: behind_a_walking_one_when_held;
            "never wider than any turn" >:: never_wider_than_any_turn;
          ])

@@ -11,19 +11,21 @@ let widest = List.fold_left Float.max 0. sizes
    pictures differ by about that. *)
 let slack = 0.1
 
-let best ~by = function
-  | [] -> None
-  | first :: rest ->
-      Some (List.fold_left (fun b d -> if by d < by b then d else b) first rest)
+type room = float -> float
+type order = held:float -> float list -> float list
+
+let least ~by turns =
+  let sorted = List.stable_sort (fun a b -> compare (by a) (by b)) turns in
+  List.nth_opt sorted 0
 
 let clear ~room = List.filter (fun deg -> room deg >= 0.)
 
 (* The smallest turn, behind a walking Pokémon rather than in front of it, on
    the side with more room. *)
 let smallest ~room ~in_front turns =
-  best ~by:(fun deg -> (in_front deg, Float.abs deg, -.room deg)) turns
+  least ~by:(fun deg -> (in_front deg, Float.abs deg, -.room deg)) turns
 
-let widest_room ~room turns = best ~by:(fun deg -> -.room deg) turns
+let widest_room ~room turns = least ~by:(fun deg -> -.room deg) turns
 
 let first_of ways =
   List.fold_left (fun got way -> if got = None then way () else got) None ways
@@ -45,8 +47,8 @@ let start ~own_way ~room ~in_front =
   |> Option.to_list
   |> List.find_opt (fun deg -> room deg > own_way)
 
-(* A way with this little room or less meets the Pokémon: a battle starts 0.2
-   to 0.25 apart, and the clearance is 0.6. *)
+(* A way with this little room or less meets the Pokémon: the clearance is 0.6,
+   so it passes 0.3 from it at most. *)
 let meets = -0.3
 
 (* The other side's way must have this much more room than the best of the held
@@ -60,11 +62,11 @@ let to_other_side own ~room ~in_sight ~in_front =
   let most = widest_room ~room own |> Option.fold ~none:0. ~some:room in
   let blocked = List.for_all (fun deg -> in_sight deg <= meets) own in
   let better deg = room deg >= Float.max 0. (most +. other_side_better) in
-  if most > meets || not blocked then None
+  if not blocked then None
   else List.map Float.neg own |> List.filter better |> smallest ~room ~in_front
 
-(* Less room than any Pokémon leaves (-0.6): the way runs onto ground not to run
-   on, which is worse than a battle. *)
+(* Less room than any Pokémon leaves, even run into: ground not to run on, which
+   is worse than a battle. *)
 let onto_ground = -1.
 
 let off_the_ground ~room =
@@ -79,7 +81,7 @@ let more_room_than held ~room deg =
    wider before less wide; else a clear one to the other side, when that is much
    better; else, when all of its own side run onto ground, whichever does not;
    else the own side's with the most room. *)
-let go_on { deg = held; side = on; _ } ~room ~in_sight ~in_front =
+let on_its_side { deg = held; side = on; _ } ~room ~in_sight ~in_front =
   let side deg = Float.copy_sign deg on in
   let wider, narrower =
     List.partition (fun deg -> deg > held *. Float.copy_sign 1. on) sizes
@@ -101,6 +103,12 @@ let go_on { deg = held; side = on; _ } ~room ~in_sight ~in_front =
         (fun () ->
           widest_room ~room own |> Option.map (more_room_than held ~room));
       ]
+
+(* Straight on from the start, between several, a dodge has no side yet. *)
+let go_on t ~own_way ~room ~in_sight ~in_front =
+  if t.side <> 0. then on_its_side t ~room ~in_sight ~in_front
+  else if room t.deg >= -.slack then Some t.deg
+  else Some (start ~own_way ~room ~in_front |> Option.value ~default:t.deg)
 
 (* A Pokémon beside the walk leaves the picture before it is passed, and one
    far off is read now nearer, now farther: ended sooner, a dodge would be made
@@ -126,7 +134,7 @@ let turned held ~own_way ~room ~in_sight ~in_front ~through =
   match (through, held) with
   | Some through, _ -> past_them held ~through
   | None, None -> start ~own_way ~room ~in_front
-  | None, Some t -> go_on t ~room ~in_sight ~in_front
+  | None, Some t -> go_on t ~own_way ~room ~in_sight ~in_front
 
 let next_turn held ~t_ms ~own_way ~room ~in_sight ~in_front ~through =
   let turned () =
