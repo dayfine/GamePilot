@@ -32,3 +32,13 @@
  (name test_held_dodge)
  (modules test_held_dodge)
  (libraries ounit2 matchers gamepilot.sv_avoid))
+
+(test
+ (name test_free_way)
+ (modules test_free_way)
+ (libraries gamepilot.sv_avoid gamepilot.sv_motion matchers ounit2))
+
+(test
+ (name test_rock_room)
+ (modules test_rock_room)
+ (libraries gamepilot.sv_avoid matchers ounit2))
