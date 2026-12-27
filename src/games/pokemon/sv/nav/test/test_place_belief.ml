@@ -120,14 +120,15 @@ let test_the_count_was_off_for_one_who_stands _ =
     (last [ behind 20.; behind 24.; behind 28.5 ])
     (believed Belief.Count_was_off)
 
-(* 30 degrees to the right from 1 s on, in 973 ms, seen half a second late. *)
+(* 30 degrees to the right from 1 s on, in 973 ms. *)
+let turning =
+  Belief.sent
+    (Belief.start ~t_ms:0. (pose 0. 0. 0.))
+    ~t_ms:0.
+    [ move 1000; move ~right_stick:(0.35, 0.) 973; move 60000 ]
+
+(* The turn, seen half a second late. *)
 let test_a_late_picture_in_a_turn _ =
-  let turning =
-    Belief.sent
-      (Belief.start ~t_ms:0. (pose 0. 0. 0.))
-      ~t_ms:0.
-      [ move 1000; move ~right_stick:(0.35, 0.) 973; move 60000 ]
-  in
   let shown = Belief.due turning ~t_ms:1400. in
   let t, believed = after turning [ (1.9, shown) ] in
   assert_that
@@ -141,6 +142,17 @@ let test_a_late_picture_in_a_turn _ =
   assert_that
     (why_of_last (after turning [ (1.9, { shown with heading = -20. }) ]))
     is_none
+
+(* After a picture half a second late, one half a second later is due to show
+   where the player is now. *)
+let test_where_the_player_is_after_a_late_picture _ =
+  let t, _ = after turning [ (1.9, Belief.due turning ~t_ms:1400.) ] in
+  let far_on = Belief.at t ~t_ms:6000. and shown = Belief.due t ~t_ms:6500. in
+  assert_that
+    (Sv_rules.Goal_route.distance
+       { x = far_on.x; y = far_on.y }
+       { x = shown.x; y = shown.y })
+    (float_equal ~epsilon:0.06 0.)
 
 let test_set_down _ =
   let t, _ = after (running ()) [ (1., ahead 0.9); (4., ahead 20.) ] in
@@ -260,6 +272,8 @@ let () =
            "the count was off for one who stands"
            >:: test_the_count_was_off_for_one_who_stands;
            "a late picture in a turn" >:: test_a_late_picture_in_a_turn;
+           "where the player is after a late picture"
+           >:: test_where_the_player_is_after_a_late_picture;
            "set down" >:: test_set_down;
            "the recorded walks" >:: test_the_recorded_walks;
          ])
