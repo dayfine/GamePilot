@@ -66,8 +66,7 @@ let a_place_beside_it_is_doubted _ =
   assert_that t.placed_ms (float_equal 1_000.);
   assert_that (Estimate.at estimate ~t_ms:5_000.) (at 0. 3.9 0.)
 
-(* One after the other beside the count, as the player runs on: the doubts are
-   kept, and in the end the count is what was wrong. *)
+(* The second agrees with the doubted one before it: the doubt must be kept. *)
 let but_believed_when_more_agree _ =
   let look (t, estimate, _) taken_ms =
     let y = (taken_ms -. 1_100.) /. 1_000. in
@@ -80,6 +79,16 @@ let but_believed_when_more_agree _ =
   assert_that believed (is_bool true);
   assert_that t.placed_ms (float_equal 6_200.);
   assert_that (Estimate.at estimate ~t_ms:6_200.) (at 2.5 5.1 0.)
+
+let what_a_look_keeps _ =
+  let laid : So_far.laid = { start_ms = 4_000.; by_count = true } in
+  let begun =
+    { (start running) with laid = Some laid; past_ms = Some 4_500. }
+  in
+  let t, _, _ = So_far.look begun running (picture ~y:3.9 5_000.) in
+  assert_that t.asked_ms (float_equal 1_000.);
+  assert_that t.laid (is_some_and (equal_to ~printer:show_laid laid));
+  assert_that t.past_ms (is_some_and (float_equal 4_500.))
 
 let fled = { (start running) with settled_ms = Some 4_000. }
 
@@ -130,10 +139,8 @@ let past_both =
     past_ms = Some 8_500.;
   }
 
-let set_down ?in_battle ?(asked_ms = 8_000.) () =
-  So_far.landed
-    { past_both with asked_ms }
-    after_a_battle ~in_battle ~t_ms:12_000.
+let set_down ?in_battle ?(asked_ms = 8_000.) ?(sticks = after_a_battle) () =
+  So_far.landed { past_both with asked_ms } sticks ~in_battle ~t_ms:12_000.
 
 (* 3.3 back and 1.2 to the right of 8, there when the stick was pushed again. *)
 let told_from_the_count _ =
@@ -178,6 +185,11 @@ let not_an_earlier_stop _ =
   let _, _, t = set_down ~asked_ms:11_500. () in
   assert_that t.placed_ms (float_equal 12_000.)
 
+let still_let_go _ =
+  let sticks = Estimate.let_go running ~at_ms:9_000. in
+  let _, _, t = set_down ~sticks () in
+  assert_that t.placed_ms (float_equal 12_000.)
+
 let the_last_way_may_be_changed _ =
   let changed = So_far.may_change_at_once past_both in
   assert_that changed.laid
@@ -196,6 +208,7 @@ let () =
            >:: a_place_where_it_was_due_is_believed;
            "a place beside it is doubted" >:: a_place_beside_it_is_doubted;
            "but believed when more agree" >:: but_believed_when_more_agree;
+           "what a look keeps" >:: what_a_look_keeps;
            "but believed after a flee" >:: but_believed_after_a_flee;
            "judged by when it was taken" >:: judged_by_when_it_was_taken;
            "not any place after a flee" >:: not_any_place_after_a_flee;
@@ -206,5 +219,6 @@ let () =
            "a battle too far off is not believed"
            >:: a_battle_too_far_off_is_not_believed;
            "not an earlier stop" >:: not_an_earlier_stop;
+           "still let go" >:: still_let_go;
            "the last way may be changed" >:: the_last_way_may_be_changed;
          ])

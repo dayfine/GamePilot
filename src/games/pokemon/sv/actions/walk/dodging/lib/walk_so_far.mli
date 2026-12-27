@@ -13,7 +13,9 @@ type t = {
   placed_ms : float;
       (** the picture of the last place believed; until there is one, when the
           walk began, or began anew after a flee ({!landed}) *)
-  laid : laid option;  (** the last way; [None] before the first *)
+  laid : laid option;
+      (** the last way since the start or the last flee; [None] until there is
+          one *)
   past_ms : float option;
       (** when the run on past the route's last place begins; [None] while there
           is none *)
@@ -47,10 +49,10 @@ val landed :
   in_battle:Sv_motion.Goal_walk.pose option ->
   t_ms:float ->
   Sv_place.Flee_landing.t * Sv_place.Walk_estimate.t * t
-(** The walk as if the player stood at the landing, told from the place the
-    battle's camera showed, or from the count ({!Sv_place.Flee_landing.seen}).
-    They stand there until the stick was last pushed again since [asked_ms], or
-    until [t_ms] when it was not let go since. *)
+(** The walk with the player at the landing, told from the place the battle's
+    camera showed, or from the count ({!Sv_place.Flee_landing.seen}), and no way
+    laid. They stand there until the stick was last pushed again since
+    [asked_ms]; until [t_ms] when it was not let go since, or still is. *)
 
 val may_change_at_once : t -> t
 (** The last way counts as begun, so that the next place may change it. *)
