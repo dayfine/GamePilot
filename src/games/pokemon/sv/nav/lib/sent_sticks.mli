@@ -18,6 +18,9 @@ val none : t
 val add : t -> batch -> t
 (** With this one from its start on, which is no earlier than the last one's. *)
 
+val began : t -> float option
+(** When the first batch with moves in it began. *)
+
 val let_go : t -> at_ms:float -> t
 (** Both sticks let go at this time, as when a battle opens. *)
 
