@@ -89,6 +89,13 @@ val tilt : t -> t_ms:float -> float
 (** How far down the camera looks at this time; for a time before the last tilt
     read, set by a battle or counted up to ({!on_screen}), that one. *)
 
+val tilted : t -> tilt:float -> from_ms:float -> to_ms:float -> float
+(** How far the sticks tilt a camera in this time that looks down by [tilt] at
+    its start, down positive. *)
+
+val shown_ms : t -> float -> float
+(** The time of the right stick a picture of this time shows. *)
+
 val tilt_known_ms : t -> float
 (** When the tilt was last known by more than the sticks: a picture it was read
     in, the end of a battle or the first sticks; 0 before all. *)

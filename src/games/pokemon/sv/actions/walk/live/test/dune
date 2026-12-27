@@ -51,3 +51,21 @@
  (name test_tilted_camera)
  (modules test_tilted_camera)
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk_live))
+
+(test
+ (name test_camera_leveller)
+ (modules test_camera_leveller far_view_picture)
+ (deps camera_levels.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways
+  gamepilot.sv_place
+  gamepilot.sv_dodging
+  gamepilot.sv_walk_live
+  gamepilot.sv_readers))
