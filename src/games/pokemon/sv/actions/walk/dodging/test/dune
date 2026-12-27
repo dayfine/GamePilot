@@ -11,13 +11,16 @@
   test_way_start
   test_walk_so_far
   test_way_taken
-  test_known_on_plane)
+  test_known_on_plane
+  test_dodge_ground)
  (modules
   test_next_way
   test_way_start
   test_walk_so_far
   test_way_taken
   test_known_on_plane
+  test_dodge_ground
+  known_after_a_run
   made_up_walk)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
