@@ -51,11 +51,40 @@ let the_tilt_moves_the_place _ =
   assert_that (ahead ~tilt:14.) (near 0.88);
   assert_that (ahead ~tilt:30.) (near 0.46)
 
+let on_the_ground (name, pixel, want) =
+  name >:: fun _ -> assert_that (Camera.on_ground ~tilt:14. pixel) want
+
+(* Feet with no height to go by. *)
+let pixels_on_the_ground =
+  [
+    ("at the player's feet", (960., 935.), is_some_and (stands 0. 0.));
+    ("ahead and right", (1408., 528.), is_some_and (stands 1. 0.6));
+    ("beside on the left", (391., 686.), is_some_and (stands 0.4 (-0.5)));
+    ("above the horizon", (960., 160.), is_none);
+    ("just under the horizon", (960., 240.), is_none);
+    ("a little farther under it", (960., 260.), is_some_and __);
+  ]
+
+let focal_px = Sv_rules.Camera_focal.full_hd_px
+
+(* Aside by the focal length, and ahead of the player by the camera's place. *)
+let so_deep_in_a_column _ =
+  let near = float_equal ~epsilon:0.001 in
+  let deep depth = Camera.at_depth ~tilt:14. 1660. depth in
+  let one = deep 1. and three = deep 3. in
+  assert_that one.side (near (700. /. focal_px));
+  assert_that three.side (near (3. *. 700. /. focal_px));
+  let along = cos (Sv_avoid.Overworld_camera.radians 14.) in
+  assert_that (three.ahead -. one.ahead) (near (2. *. along));
+  assert_that one.ahead (near (along -. (Camera.view ~tilt:14.).behind))
+
 let () =
   run_test_tt_main
     ("Sv_walk_live.Tilted_camera"
     >::: [
            "level ground" >::: List.map case level_ground;
            "sloping ground" >::: List.map case sloping_ground;
+           "on the ground" >::: List.map on_the_ground pixels_on_the_ground;
+           "so deep in a column" >:: so_deep_in_a_column;
            "the tilt moves the place" >:: the_tilt_moves_the_place;
          ])

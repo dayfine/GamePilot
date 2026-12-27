@@ -26,3 +26,11 @@ val ground_position :
     feet's row on level ground, kept within the depths its height on screen
     allows (one on lower or higher ground, or in the air, is drawn too low or
     too high). For feet above the horizon its height alone. *)
+
+val on_ground : tilt:float -> float * float -> pokemon option
+(** Where the ray through a pixel of the 1920x1080 frame meets level ground;
+    none when it does not come down, or too gently to tell where. *)
+
+val at_depth : tilt:float -> float -> float -> pokemon
+(** [at_depth ~tilt u depth] is what shows in the frame's column [u], halfway
+    down it, so deep in the view. *)

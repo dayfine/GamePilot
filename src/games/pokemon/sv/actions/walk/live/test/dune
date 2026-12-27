@@ -50,7 +50,37 @@
 (test
  (name test_tilted_camera)
  (modules test_tilted_camera)
- (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk_live))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_readers
+  gamepilot.sv_avoid
+  gamepilot.sv_walk_live))
+
+(test
+ (name test_picture_on_ground)
+ (modules test_picture_on_ground)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_readers
+  gamepilot.sv_avoid
+  gamepilot.sv_walk_live))
+
+(test
+ (name test_marked_pokemon)
+ (modules test_marked_pokemon)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_readers
+  gamepilot.sv_avoid
+  gamepilot.sv_walk_live))
 
 (test
  (name test_camera_leveller)
