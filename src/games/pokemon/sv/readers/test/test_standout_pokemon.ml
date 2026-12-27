@@ -166,6 +166,25 @@ let expected =
       ] );
     ("venomoth-and-item-beam", [ (Standout.Violet, (652., 500.)) ]);
     ("none-item-beam-ahead", []);
+    (* Packs of small orange ones, far off. *)
+    ( "pawmi-pack-far",
+      [
+        (Standout.Warm, (1076., 716.));
+        (Standout.Warm, (1107., 720.));
+        (Standout.Warm, (1140., 714.));
+        (Standout.Warm, (1188., 717.));
+      ] );
+    ( "pawmi-pack-uphill",
+      [
+        (Standout.Warm, (913., 384.));
+        (Standout.Warm, (1180., 374.));
+        (Standout.Warm, (1237., 366.));
+        (Standout.Warm, (1295., 408.));
+        (Standout.Violet, (131., 282.));
+        (Standout.Violet, (1283., 210.));
+        (Standout.Violet, (1653., 191.));
+      ] );
+    ("sparkles-and-girafarig", []);
     (* A known misreading: two yellow plates of a station's floor. *)
     ( "station-floor-plates",
       [ (Standout.Vivid, (828., 1080.)); (Standout.Vivid, (1018., 1080.)) ] );
@@ -190,7 +209,11 @@ let missed =
     ("golduck-cut-off-and-arven-vest", "Golduck, cut off by the edge", 1);
     ("masquerain-and-own-lycanroc", "Masquerain, in the air", 1);
     ("pawmi-pack-and-item-beam", "one of two Pawmi read as one", 1);
+    ("pawmi-pack-far", "Pawmi, the one nearest the player", 1);
+    ("pawmi-pack-uphill", "Girafarig, half behind a rock", 1);
+    ("pawmi-pack-uphill", "a dark blue one, far", 1);
     ("raichu-downhill", "a pink one, cut off by the edge", 1);
+    ("sparkles-and-girafarig", "Girafarig, far, before a rock", 1);
     ("talonflame-by-nemona", "a white flier, far", 1);
     ("two-venomoths-by-waterfall", "Venomoth, seen edge-on", 1);
     ("venomoth-before-station", "Venomoth, the nearer one", 1);
@@ -272,8 +295,8 @@ let yellow_on_the_legs_is_none _ =
 
 let right (path, probes) = same_places (expected_in path) (places_in probes)
 
-(* Of 711. *)
-let min_shifted_right = 409
+(* Of 738. *)
+let min_shifted_right = 423
 
 (* Of the 234 shifted frames of the pictures without a Pokémon. *)
 let max_shifted_false = 69
