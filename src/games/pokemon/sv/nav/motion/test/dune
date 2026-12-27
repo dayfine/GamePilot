@@ -1,0 +1,35 @@
+(test
+ (name test_walk_pose)
+ (modules test_walk_pose)
+ (libraries ounit2 matchers gamepilot.sv_motion))
+
+(test
+ (name test_motion)
+ (modules test_motion)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_motion))
+
+(test
+ (name test_sent_sticks)
+ (modules test_sent_sticks)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_motion))
+
+(test
+ (name test_stick_track)
+ (modules test_stick_track)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_motion))
+
+(test
+ (name test_camera_pushes)
+ (modules test_camera_pushes)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_motion))
+
+(test
+ (name test_plane_frame)
+ (modules test_plane_frame)
+ (libraries ounit2 matchers gamepilot.sv_motion))

@@ -6,15 +6,15 @@
     of running, times the daemon's in ms. GamePilot's own. *)
 
 type sticks = {
-  motion : Motion.t;  (** how they move the player *)
-  sent : Sent_sticks.t;
+  motion : Sv_motion.Motion.t;  (** how they move the player *)
+  sent : Sv_motion.Sent_sticks.t;
 }
 (** The sticks of the walk so far. *)
 
 type t
 (** The last place believed, and the places doubted since. *)
 
-val start : ?error:float -> t_ms:float -> Goal_walk.pose -> t
+val start : ?error:float -> t_ms:float -> Sv_motion.Goal_walk.pose -> t
 (** The player is here at this time. [error] is how far off the place may be,
     that of a place read when left out. A place up to 3 off can still be borne
     out, however small [error] is, until one is where it was due. *)
@@ -23,18 +23,18 @@ val stood : t -> until_ms:float -> t
 (** The player stood there until this time: their place is no less sure for the
     wait. *)
 
-val due : sticks -> t -> t_ms:float -> Goal_walk.pose
+val due : sticks -> t -> t_ms:float -> Sv_motion.Goal_walk.pose
 (** Where a picture of this time should show the player, if it is as late as the
     last believed one; not late at all after one believed as [Held]. *)
 
-val at : sticks -> t -> t_ms:float -> Goal_walk.pose
+val at : sticks -> t -> t_ms:float -> Sv_motion.Goal_walk.pose
 (** Where the sticks sent have the player at this time, however late a picture
     shows it. *)
 
 type picture = {
   taken_ms : float;
   read_ms : float;  (** when its place was known *)
-  place : Goal_walk.pose;
+  place : Sv_motion.Goal_walk.pose;
 }
 (** A picture that shows a place. One that shows none changes nothing. *)
 
@@ -63,7 +63,8 @@ val look : sticks -> t -> picture -> t * believed option
 
 type verdict = {
   picture : picture;
-  due : Goal_walk.pose;  (** where it was due before the look ({!due}) *)
+  due : Sv_motion.Goal_walk.pose;
+      (** where it was due before the look ({!due}) *)
   believed : believed option;
 }
 (** One look, and what came of it. *)

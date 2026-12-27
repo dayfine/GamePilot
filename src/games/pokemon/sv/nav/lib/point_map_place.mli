@@ -4,7 +4,7 @@
     seconds of running. GamePilot's own. *)
 
 type stand = {
-  player : Goal_walk.pose;
+  player : Sv_motion.Goal_walk.pose;
       (** where the player was and which way the camera looked in the map's
           reference picture *)
   tilt : float;  (** that camera's tilt, degrees, down positive *)
@@ -16,6 +16,6 @@ val camera_behind : tilt:float -> float
 (** How far the follow camera is behind the player at this tilt, along the
     ground. *)
 
-val player : stand -> Wire.Camera_place.camera -> Goal_walk.pose
+val player : stand -> Wire.Camera_place.camera -> Sv_motion.Goal_walk.pose
 (** The player's place and the camera's heading, in (-180, 180\], for a camera
     found in the map. *)

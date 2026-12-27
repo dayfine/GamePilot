@@ -1,0 +1,4 @@
+(library
+ (name sv_motion)
+ (public_name gamepilot.sv_motion)
+ (libraries gamepilot.sv_rules))

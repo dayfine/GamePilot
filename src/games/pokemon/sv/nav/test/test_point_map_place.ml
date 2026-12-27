@@ -8,7 +8,7 @@ open OUnit2
 open Matchers
 module Place = Sv_nav.Point_map_place
 
-type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
+type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving test_matcher, show]
 
 let near = float_equal ~epsilon:1e-3

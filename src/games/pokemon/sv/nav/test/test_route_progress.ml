@@ -5,7 +5,7 @@ open Matchers
 module Progress = Sv_nav.Route_progress
 module Route = Sv_rules.Goal_route
 
-let at x y : Sv_nav.Goal_walk.pose = { x; y; heading = 0. }
+let at x y : Sv_motion.Goal_walk.pose = { x; y; heading = 0. }
 let place x y : Route.point = { x; y }
 let route = [ place 0. 0.; place 0. 10.; place 10. 10.; place 10. 20. ]
 let after poses = List.fold_left Progress.moved (Progress.start route) poses

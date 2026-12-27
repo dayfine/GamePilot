@@ -47,14 +47,15 @@ type t =
           When [Setting_off], play none of them: the player is at the path's
           end, facing any way. *)
 
-val aim : purpose -> Goal_walk.pose -> Sv_rules.Goal_route.point list -> t
+val aim :
+  purpose -> Sv_motion.Goal_walk.pose -> Sv_rules.Goal_route.point list -> t
 (** From the pose the player will have when the sticks start, through all the
     places of the path still to come, or no sticks at all. The turns after the
     first are the path's own corners. None is over 225 degrees. *)
 
 val through :
   before:float * float ->
-  Goal_walk.pose ->
+  Sv_motion.Goal_walk.pose ->
   Sv_rules.Goal_route.point list ->
   (Sv_rules.Walk_args.stick_move list, Sv_rules.Goal_route.point) result
 (** The same legs from this pose through every place, however sharp the first
@@ -74,5 +75,5 @@ val turn : float -> turn option
 val ms_of_frames : int -> int
 (** How long so many frames of the game are. *)
 
-val off_course : Goal_walk.pose -> Sv_rules.Goal_route.point -> float
+val off_course : Sv_motion.Goal_walk.pose -> Sv_rules.Goal_route.point -> float
 (** How many degrees right of the camera's direction the place lies. *)

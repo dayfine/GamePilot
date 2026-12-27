@@ -5,7 +5,8 @@
     of running. GamePilot's own. *)
 
 type reading = {
-  place : Goal_walk.pose;  (** the player's place on the route's plane *)
+  place : Sv_motion.Goal_walk.pose;
+      (** the player's place on the route's plane *)
   hit : Wire.Camera_place.hit;  (** the camera it comes from *)
 }
 (** What one map says of a picture. *)
@@ -23,7 +24,8 @@ type clear = {
 type near = { apart : float; turned : float  (** degrees *) }
 (** How far apart two places may be and still be one. *)
 
-val is_near : near -> Goal_walk.pose -> Goal_walk.pose -> bool
+val is_near :
+  near -> Sv_motion.Goal_walk.pose -> Sv_motion.Goal_walk.pose -> bool
 (** Whether two places are that near, and look the same way. *)
 
 val clear : clear
@@ -43,9 +45,9 @@ val as_expected : near
 
 (** What is known of the place before the picture. *)
 type expected =
-  | Walking of Goal_walk.pose
+  | Walking of Sv_motion.Goal_walk.pose
       (** where the sticks have the player when the picture was taken *)
-  | Lost of Goal_walk.pose option
+  | Lost of Sv_motion.Goal_walk.pose option
       (** nothing, as after a flee; with the place the picture before this one
           gave, if it gave one, moved on by the sticks played since *)
 
@@ -58,12 +60,12 @@ type unread =
 
 (** What to make of a picture. *)
 type verdict =
-  | Believed of Goal_walk.pose  (** the player is here *)
-  | Unexpected of Goal_walk.pose
+  | Believed of Sv_motion.Goal_walk.pose  (** the player is here *)
+  | Unexpected of Sv_motion.Goal_walk.pose
       (** The maps agree on a place the walk did not expect. It may be true: ask
           again as [Lost (Some place)], the place moved on by the sticks. A
           player who is held stays behind it, and so [Unconfirmed]. *)
-  | Unconfirmed of Goal_walk.pose
+  | Unconfirmed of Sv_motion.Goal_walk.pose
       (** The first reading while lost, or one the reading before does not bear
           out: a second must agree with it. *)
   | Unread of unread  (** the picture says nothing *)

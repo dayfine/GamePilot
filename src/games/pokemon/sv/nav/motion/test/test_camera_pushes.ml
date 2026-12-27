@@ -1,9 +1,9 @@
 (* The pushes that bring the camera round while the player runs
-   (Sv_nav.Camera_pushes). At a push of .35 it turns 30.8 degrees a second and,
+   (Sv_motion.Camera_pushes). At a push of .35 it turns 30.8 degrees a second and,
    looking 24 degrees down, tilts 32.725. *)
 open OUnit2
 open Matchers
-module Pushes = Sv_nav.Camera_pushes
+module Pushes = Sv_motion.Camera_pushes
 
 let sticks right_stick hold_ms : Sv_rules.Walk_args.stick_move =
   { x = 0.; y = 1.; right_stick; hold_ms; jump = false; dash = false }

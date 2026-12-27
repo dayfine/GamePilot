@@ -1,7 +1,7 @@
-(* Places around someone on the plane (Sv_nav.Plane_frame). *)
+(* Places around someone on the plane (Sv_motion.Plane_frame). *)
 open OUnit2
 open Matchers
-module Frame = Sv_nav.Plane_frame
+module Frame = Sv_motion.Plane_frame
 
 let is_at (a, b) =
   let near = float_equal ~epsilon:1e-9 in

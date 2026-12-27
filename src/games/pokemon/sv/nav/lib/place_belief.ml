@@ -2,24 +2,29 @@ module Route = Sv_rules.Goal_route
 
 type seen = {
   at_ms : float;
-  place : Goal_walk.pose;
+  place : Sv_motion.Goal_walk.pose;
   late_s : float;  (** the picture showed the sticks so much later *)
   error : float;
 }
 
 type doubted = {
   taken_ms : float;
-  shown : Goal_walk.pose;
+  shown : Sv_motion.Goal_walk.pose;
   beside : Route.point;  (** the count, from there *)
 }
 
-type picture = { taken_ms : float; read_ms : float; place : Goal_walk.pose }
+type picture = {
+  taken_ms : float;
+  read_ms : float;
+  place : Sv_motion.Goal_walk.pose;
+}
+
 type why = As_counted | Held | Count_was_off
 type believed = { late_ms : float; why : why }
 
 type verdict = {
   picture : picture;
-  due : Goal_walk.pose;
+  due : Sv_motion.Goal_walk.pose;
   believed : believed option;
 }
 
@@ -34,7 +39,7 @@ type t = {
   last : verdict option;
 }
 
-type sticks = { motion : Motion.t; sent : Sent_sticks.t }
+type sticks = { motion : Sv_motion.Motion.t; sent : Sv_motion.Sent_sticks.t }
 
 let ms_per_s = 1000.
 
@@ -68,16 +73,18 @@ let earlier ms late_s = ms -. (ms_per_s *. late_s)
 let sticks_before_ms = 500.
 
 (* Where the sticks bring the player who was seen. *)
-let counted { motion; sent } (seen : seen) until_ms : Goal_walk.pose =
+let counted { motion; sent } (seen : seen) until_ms : Sv_motion.Goal_walk.pose =
   let since_ms = earlier seen.at_ms seen.late_s in
   if until_ms <= since_ms then seen.place
   else
     let from_ms = since_ms -. sticks_before_ms in
-    let run to_ms = Sent_sticks.run_on sent motion ~from_ms seen.place ~to_ms in
+    let run to_ms =
+      Sv_motion.Sent_sticks.run_on sent motion ~from_ms seen.place ~to_ms
+    in
     let first = run since_ms and last = run until_ms in
     let turned = seen.place.heading -. first.heading in
     let y, x =
-      Plane_frame.placed
+      Sv_motion.Plane_frame.placed
         { at = (seen.place.y, seen.place.x); heading = turned }
         (last.y -. first.y, last.x -. first.x)
     in
@@ -85,10 +92,10 @@ let counted { motion; sent } (seen : seen) until_ms : Goal_walk.pose =
 
 let at sticks t ~t_ms = counted sticks t.seen t_ms
 let due sticks t ~t_ms = counted sticks t.seen (earlier t_ms t.seen.late_s)
-let point (p : Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
+let point (p : Sv_motion.Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
 let apart a b = Route.distance (point a) (point b)
 
-let turned (a : Goal_walk.pose) (b : Goal_walk.pose) =
+let turned (a : Sv_motion.Goal_walk.pose) (b : Sv_motion.Goal_walk.pose) =
   Float.abs (Route.wrap (a.heading -. b.heading))
 
 (* Delays of up to .6 s, a 20th of a second apart. *)
@@ -101,7 +108,7 @@ let lates = List.init (most_late + 1) (fun k -> float_of_int k /. lates_per_s)
 let sure_turn = 2.
 let most_turn = 54.
 
-type delayed = { late_s : float; there : Goal_walk.pose; off : float }
+type delayed = { late_s : float; there : Sv_motion.Goal_walk.pose; off : float }
 
 (* The delay nearest the usual with which the picture shows the heading due. The
    heading alone tells it: a place that is off is not excused by a delay. *)

@@ -3,7 +3,7 @@
     the landing is behind that place and to the right, as the camera faces. It
     is used until a place is read. GamePilot's own. *)
 
-val counted : Goal_walk.pose -> Goal_walk.pose
+val counted : Sv_motion.Goal_walk.pose -> Sv_motion.Goal_walk.pose
 (** The landing, from the pose the sticks lead to by the time the walk noticed
     the battle and let them go. The heading, the camera's, stays. *)
 

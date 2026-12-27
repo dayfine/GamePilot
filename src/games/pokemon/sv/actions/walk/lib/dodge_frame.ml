@@ -1,6 +1,6 @@
 module Walk = Sv_rules.Walk_args
 module Taps = Walk_camera_taps
-module Motion = Sv_nav.Motion
+module Motion = Sv_motion.Motion
 open Stick_turns
 
 type seen = {

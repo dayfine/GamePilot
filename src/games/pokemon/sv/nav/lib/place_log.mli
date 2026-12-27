@@ -5,11 +5,11 @@
 type map = { name : string; stand : Point_map_place.stand }
 (** A map of the ground the walk crosses. *)
 
-val nearest : map list -> Goal_walk.pose -> map list
+val nearest : map list -> Sv_motion.Goal_walk.pose -> map list
 (** The three maps whose own players stood nearest, the nearest first; fewer
     when there are no more. *)
 
-val covered : map list -> Goal_walk.pose -> bool
+val covered : map list -> Sv_motion.Goal_walk.pose -> bool
 (** Whether the maps show the ground here. They start at the one furthest left:
     the first route, Station 2 to 3, runs to the right, and its first stretch
     has none. *)
@@ -17,7 +17,7 @@ val covered : map list -> Goal_walk.pose -> bool
 type t
 (** The walk's place as the sticks and the pictures so far tell it. *)
 
-val start : t_ms:float -> Goal_walk.pose -> t
+val start : t_ms:float -> Sv_motion.Goal_walk.pose -> t
 (** A walk from this place, standing, at this daemon time. *)
 
 val sent : t -> t_ms:float -> Sv_rules.Walk_args.stick_move list -> t
@@ -26,7 +26,7 @@ val sent : t -> t_ms:float -> Sv_rules.Walk_args.stick_move list -> t
 val lost : t -> t
 (** The sticks do not tell the place from here on, as after a flee. *)
 
-val due : t -> t_ms:float -> Goal_walk.pose
+val due : t -> t_ms:float -> Sv_motion.Goal_walk.pose
 (** Where the player should be at this time: what to choose the maps by. *)
 
 val read : t -> maps:map list -> Wire.Camera_place.t -> t * string

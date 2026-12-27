@@ -1,6 +1,6 @@
 module Route = Sv_rules.Goal_route
 
-type stand = { player : Goal_walk.pose; tilt : float }
+type stand = { player : Sv_motion.Goal_walk.pose; tilt : float }
 type measured = { tilt : float; behind : float }
 
 (* The follow camera comes nearer the player as it looks up. The same table as
@@ -40,10 +40,10 @@ let in_map (camera : Wire.Camera_place.camera) =
 (* The step from the map's own player to ours is in the map's axes, so it turns
    by the map's heading; ours would swing it by the angle between the two
    cameras. *)
-let player (stand : stand) (camera : Wire.Camera_place.camera) : Goal_walk.pose
-    =
+let player (stand : stand) (camera : Wire.Camera_place.camera) :
+    Sv_motion.Goal_walk.pose =
   let right, ahead = in_map camera in
   let ahead = ahead -. camera_behind ~tilt:stand.tilt in
   let from = stand.player in
-  let y, x = Plane_frame.(placed (of_pose from) (ahead, right)) in
+  let y, x = Sv_motion.Plane_frame.(placed (of_pose from) (ahead, right)) in
   { x; y; heading = Route.wrap (from.heading +. camera.yaw) }

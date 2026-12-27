@@ -51,7 +51,7 @@ type state = {
 }
 (** A wide-gap walk between batches. *)
 
-val motion : Sv_nav.Motion.t
+val motion : Sv_motion.Motion.t
 (** How the walk's recorded sticks are counted. *)
 
 type setup = {

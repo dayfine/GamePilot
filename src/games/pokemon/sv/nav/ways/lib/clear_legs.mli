@@ -11,7 +11,7 @@ type area = {
 val through :
   area ->
   runs:Planned_path.runs ->
-  Sv_nav.Goal_walk.pose ->
+  Sv_motion.Goal_walk.pose ->
   Sv_rules.Goal_route.point list ->
   Planned_path.t option
 (** From this pose to the last place. First places that no turn on the run leads

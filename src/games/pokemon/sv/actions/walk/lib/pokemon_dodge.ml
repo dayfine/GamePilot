@@ -1,5 +1,5 @@
 module Tracks = Pokemon_tracks
-module Path = Sv_nav.Recorded_path
+module Path = Sv_motion.Recorded_path
 
 type pokemon = Overworld_camera.pokemon = { ahead : float; side : float }
 
@@ -15,24 +15,32 @@ let safety = { contact = 0.35; margin = 0.25 }
 let need = safety.contact +. safety.margin
 
 (* The walk's place and the ground's things are kept on the plane of
-   {!Sv_nav.Recorded_path}. *)
+   {!Sv_motion.Recorded_path}. *)
 type t = {
-  pose : Sv_nav.Walk_pose.t;
+  pose : Sv_motion.Walk_pose.t;
   tracks : Tracks.track list;
   rocks : (float * float) list;  (** ground not to run on *)
   held : float;
 }
 
 let on_path path =
-  { pose = Sv_nav.Walk_pose.on_path path; tracks = []; rocks = []; held = 0. }
+  {
+    pose = Sv_motion.Walk_pose.on_path path;
+    tracks = [];
+    rocks = [];
+    held = 0.;
+  }
 
 let start ~length = on_path (Path.straight ~length)
 let on_line = start ~length:Float.infinity
-let place t = Sv_nav.Walk_pose.place t.pose
+let place t = Sv_motion.Walk_pose.place t.pose
 let off_line t = (place t).across
-let on_plane t p = Sv_nav.Walk_pose.on_plane t.pose ~ahead:p.ahead ~side:p.side
-let at t = Sv_nav.Walk_pose.at t.pose
-let heading t = Sv_nav.Walk_pose.heading t.pose
+
+let on_plane t p =
+  Sv_motion.Walk_pose.on_plane t.pose ~ahead:p.ahead ~side:p.side
+
+let at t = Sv_motion.Walk_pose.at t.pose
+let heading t = Sv_motion.Walk_pose.heading t.pose
 
 let seen t pokemon =
   {
@@ -167,13 +175,13 @@ let margin ?wide t deg =
 
 let max_turn = turns.step_deg *. float_of_int turns.max_steps
 let in_steps deg = turns.step_deg *. Float.round (deg /. turns.step_deg)
-let to_line t = clamp ~most:max_turn (Sv_nav.Walk_pose.to_line t.pose)
-let along_line t = Sv_nav.Walk_pose.along_line t.pose
+let to_line t = clamp ~most:max_turn (Sv_motion.Walk_pose.to_line t.pose)
+let along_line t = Sv_motion.Walk_pose.along_line t.pose
 
 (* The turn that heads straight for the leg's end point, behind the walk if it
    ran past it, in whole steps. *)
-let to_end t = in_steps (Sv_nav.Walk_pose.to_end t.pose)
-let end_gap t = Sv_nav.Walk_pose.end_gap t.pose
+let to_end t = in_steps (Sv_motion.Walk_pose.to_end t.pose)
+let end_gap t = Sv_motion.Walk_pose.end_gap t.pose
 let to_end_ms t = Units.Time_duration.(in_ms (of_seconds (end_gap t)))
 
 let candidates =
@@ -297,13 +305,14 @@ let least_progress = 0.4
 let progress ~deg ~ms = ms *. Float.max least_progress (cos (radians deg))
 
 let moved ?camera_turn ?stick t ~dt_ms ~deg =
-  let pose = Sv_nav.Walk_pose.moved ?camera_turn ?stick t.pose ~dt_ms ~deg in
+  let pose = Sv_motion.Walk_pose.moved ?camera_turn ?stick t.pose ~dt_ms ~deg in
   {
     t with
     pose;
     held = deg;
     tracks =
-      Tracks.moved ~walk:(Sv_nav.Walk_pose.at pose)
+      Tracks.moved
+        ~walk:(Sv_motion.Walk_pose.at pose)
         ~dt:(Units.Time_duration.of_ms dt_ms)
         t.tracks;
   }
@@ -311,12 +320,14 @@ let moved ?camera_turn ?stick t ~dt_ms ~deg =
 let origin = (0., 0.)
 
 let along ~stick:(x, y) p =
-  let heading = Sv_nav.Recorded_path.bearing origin (y, x) in
+  let heading = Sv_motion.Recorded_path.bearing origin (y, x) in
   let ahead, side =
-    Sv_nav.Plane_frame.seen_from { at = origin; heading } (p.ahead, p.side)
+    Sv_motion.Plane_frame.seen_from { at = origin; heading } (p.ahead, p.side)
   in
   { ahead; side }
 
 let turned deg (x, y) =
-  let y, x = Sv_nav.Plane_frame.placed { at = origin; heading = deg } (y, x) in
+  let y, x =
+    Sv_motion.Plane_frame.placed { at = origin; heading = deg } (y, x)
+  in
   (x, y)

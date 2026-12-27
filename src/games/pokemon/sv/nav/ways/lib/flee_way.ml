@@ -48,7 +48,7 @@ let risk ground (runs : Path.runs) path =
 let straight landing heading =
   Path.straight Stays landing ~heading ~for_ms:straight_ms
 
-let aside_of ground ~runs (landing : Sv_nav.Goal_walk.pose) ~course aside =
+let aside_of ground ~runs (landing : Sv_motion.Goal_walk.pose) ~course aside =
   let heading = course +. aside in
   let off_camera = Sv_rules.Goal_route.wrap (heading -. landing.heading) in
   let unseen =
@@ -60,7 +60,7 @@ let aside_of ground ~runs (landing : Sv_nav.Goal_walk.pose) ~course aside =
   in
   Option.map with_aside (risk ground runs path)
 
-let first ground ~runs ~course (landing : Sv_nav.Goal_walk.pose) way_on =
+let first ground ~runs ~course (landing : Sv_motion.Goal_walk.pose) way_on =
   let asides =
     List.init
       (2 * half_turn_degrees / every_degrees)

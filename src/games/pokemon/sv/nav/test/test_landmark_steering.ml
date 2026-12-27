@@ -7,7 +7,7 @@
 open OUnit2
 open Matchers
 module Steering = Sv_nav.Landmark_steering
-module Motion = Sv_nav.Motion
+module Motion = Sv_motion.Motion
 module Args = Sv_rules.Walk_args
 module Json = Yojson.Safe.Util
 

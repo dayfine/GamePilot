@@ -14,13 +14,17 @@ val lowered_tilt : float
     back up. *)
 
 val start :
-  Motion.t -> picture_lag_ms:float -> tilt:float -> Goal_walk.pose -> t
+  Sv_motion.Motion.t ->
+  picture_lag_ms:float ->
+  tilt:float ->
+  Sv_motion.Goal_walk.pose ->
+  t
 (** The player stands here before the first sticks, the camera looking down by
     [tilt]. A picture shows the sticks of [picture_lag_ms] earlier. *)
 
 (** {1 What the walk does} *)
 
-val sent : t -> Sent_sticks.batch -> t
+val sent : t -> Sv_motion.Sent_sticks.batch -> t
 (** This batch went out. *)
 
 val let_go : t -> at_ms:float -> t
@@ -42,7 +46,7 @@ val on_screen : t -> t_ms:float -> t
 val look : t -> Place_belief.picture -> t * Place_belief.believed option
 (** {!Place_belief.look}. *)
 
-val set_down : t -> error:float -> t_ms:float -> Goal_walk.pose -> t
+val set_down : t -> error:float -> t_ms:float -> Sv_motion.Goal_walk.pose -> t
 (** The player is about here from this time on, as after a flee: only a guess,
     [error] off at most. The places doubted before are forgotten. *)
 
@@ -52,7 +56,7 @@ val tilt_read : t -> taken_ms:float -> float -> t
 
 (** {1 What it all comes to} *)
 
-val at : t -> t_ms:float -> Goal_walk.pose
+val at : t -> t_ms:float -> Sv_motion.Goal_walk.pose
 (** The player's place and the camera's heading at this time. *)
 
 val tilt : t -> t_ms:float -> float

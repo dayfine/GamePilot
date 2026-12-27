@@ -1,12 +1,7 @@
 (tests
  (names test_ground_room test_ways_round test_planned_path)
  (modules test_ground_room test_ways_round test_planned_path)
- (libraries
-  ounit2
-  matchers
-  gamepilot.sv_rules
-  gamepilot.sv_nav
-  gamepilot.sv_ways))
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_ways))
 
 (tests
  (names test_clear_legs test_flee_way)
@@ -17,5 +12,5 @@
   ounit2
   matchers
   gamepilot.sv_rules
-  gamepilot.sv_nav
+  gamepilot.sv_motion
   gamepilot.sv_ways))
