@@ -62,6 +62,8 @@ let left_at t ms =
   | Some b -> stick_at ~ms:(int_of_float (ms -. b.from_ms)) b.moves
   | None -> (0., 0.)
 
+let left_until t ms = left_at t (ms -. 1.)
+
 let stands_within t ~from_ms ~ms =
   between t ~from_ms ~to_ms:(from_ms +. ms)
   |> List.exists (fun (m : Walk.stick_move) ->

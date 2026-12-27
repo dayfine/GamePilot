@@ -76,14 +76,16 @@ let when_the_stick_was_let_go_until _ =
   let battle_first = Sent.let_go Sent.none ~at_ms:300. in
   assert_that (until (Sent.add battle_first (ahead 2_000.))) (near 2_000.)
 
-let as_the_left_stick_is_held _ =
+let the_left_stick_held_until_then _ =
   let right = batch ~from_ms:1_000. [ hold 200; hold ~deg:90. 300 ] in
-  let left = Sent.left_at (sent [ first; right ]) in
+  let left = Sent.left_until (sent [ first; right ]) in
   let is (x, y) = pair (near x) (near y) in
   assert_that (left (-1.)) (is (0., 0.));
   assert_that (left 900.) (is (0., 1.));
   assert_that (left 1_300.) (is (1., 0.));
-  assert_that (left 1_600.) (is (0., 0.))
+  assert_that (left 1_600.) (is (0., 0.));
+  assert_that (left 1_200.) (is (0., 1.));
+  assert_that (left 1_201.) (is (1., 0.))
 
 let whether_they_run_out _ =
   let sent = sent [ batch ~from_ms:1_000. [ hold 500 ] ] in
@@ -208,7 +210,7 @@ let () =
            "a batch still to begin is dropped"
            >:: a_batch_still_to_begin_is_dropped;
            "let go until" >:: when_the_stick_was_let_go_until;
-           "as the left stick is held" >:: as_the_left_stick_is_held;
+           "the left stick held until then" >:: the_left_stick_held_until_then;
            "whether they run out" >:: whether_they_run_out;
            "only what was asked for by then" >:: only_what_was_asked_for_by_then;
            "within and past the moves" >:: within_and_past_the_moves;
