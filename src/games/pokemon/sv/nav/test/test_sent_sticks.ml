@@ -1,0 +1,143 @@
+(* What was run of the sticks a walk sent (Sv_nav.Sent_sticks), and where they
+   bring the player: 1 a second, 100 ms after the left stick. *)
+open OUnit2
+open Matchers
+module Sent = Sv_nav.Sent_sticks
+
+type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
+[@@deriving test_matcher, show]
+
+let near = float_equal ~epsilon:6e-3
+let at x y heading = match_pose ~x:(near x) ~y:(near y) ~heading:(near heading)
+
+let hold ?(deg = 0.) ?(camera = 0.) hold_ms : Sv_rules.Walk_args.stick_move =
+  let angle = deg *. Float.pi /. 180. in
+  {
+    x = sin angle;
+    y = cos angle;
+    right_stick = (camera, 0.);
+    hold_ms;
+    jump = false;
+    dash = false;
+  }
+
+let still hold_ms = { (hold hold_ms) with x = 0.; y = 0. }
+let batch ~from_ms moves : Sent.batch = { from_ms; moves }
+let sent = List.fold_left Sent.add Sent.none
+let first = batch ~from_ms:0. [ hold 4_000 ]
+
+(* {1 What was run} *)
+
+let run sent ~from_ms ~to_ms wanted =
+  assert_that
+    (Sent.between sent ~from_ms ~to_ms)
+    (elements_are (List.map equal_to wanted))
+
+let each_until_the_next_began _ =
+  let right = batch ~from_ms:1_000. [ hold ~deg:90. 500; hold 2_000 ] in
+  let sent = sent [ first; right ] in
+  run sent ~from_ms:600. ~to_ms:1_700. [ hold 400; hold ~deg:90. 500; hold 200 ];
+  run sent ~from_ms:1_200. ~to_ms:1_300. [ hold ~deg:90. 100 ];
+  run sent ~from_ms:1_600. ~to_ms:1_700. [ hold 100 ];
+  run sent ~from_ms:200. ~to_ms:300. [ hold 100 ]
+
+let let_go_where_they_ran_out _ =
+  let sent =
+    sent [ batch ~from_ms:0. [ hold 300 ]; batch ~from_ms:500. [ hold 300 ] ]
+  in
+  run sent ~from_ms:0. ~to_ms:900. [ hold 300; still 200; hold 300; still 100 ]
+
+let nothing_from_a_battle_on _ =
+  let sent = Sent.let_go (sent [ first ]) ~at_ms:700. in
+  run sent ~from_ms:500. ~to_ms:1_000. [ hold 200; still 300 ]
+
+(* Moves are whole ms, times are not. *)
+let to_the_nearest_ms _ =
+  let sent = sent [ batch ~from_ms:0. [ hold 300; hold ~deg:90. 500 ] ] in
+  run sent ~from_ms:100.6 ~to_ms:400.4 [ hold 199; hold ~deg:90. 101 ]
+
+(* {1 Where they bring the player} *)
+
+let origin = { x = 0.; y = 0.; heading = 0. }
+
+let reaches ?(from_ms = 1_000.) ?(from = origin) sent to_ms =
+  Sent.run_on sent Sv_nav.Motion.on_foot ~from_ms from ~to_ms
+
+let running =
+  sent [ batch ~from_ms:1_000. [ hold 2_000; hold ~camera:0.5 1_000 ] ]
+
+let within_and_past_the_moves _ =
+  assert_that (reaches running 500.) (at 0. 0. 0.);
+  assert_that (reaches running 2_000.) (at 0. 0.9 0.);
+  let ended = reaches running 5_000. in
+  assert_that (reaches running 9_000.) (at ended.x ended.y ended.heading)
+
+(* The run ahead goes on for the 100 ms the player answers late. *)
+let new_sticks_take_over _ =
+  let back =
+    Sent.add running (batch ~from_ms:2_000. [ hold ~deg:180. 1_000 ])
+  in
+  assert_that (reaches back 3_000.) (at 0. 0.1 0.)
+
+(* A picture of 1500 ms, read after the sticks of 2000 ms went out. *)
+let new_sticks_keep_the_places_before _ =
+  let stopped = Sent.let_go running ~at_ms:2_000. in
+  assert_that (reaches stopped 1_500.) (at 0. 0.4 0.)
+
+let on_from_a_place _ =
+  let from = { x = 5.; y = 5.; heading = 90. } in
+  assert_that (reaches ~from_ms:1_500. ~from running 2_500.) (at 6. 5. 90.)
+
+(* At a rock from 1 s to 2.5 s. The player answers 100 ms late: they run on for
+   that long, and as long after it they still stand. *)
+let held_they_only_turn _ =
+  let turning = sent [ batch ~from_ms:0. [ hold ~camera:0.35 9_000 ] ] in
+  let held = Sent.held turning ~from_ms:1_000. ~to_ms:2_500. in
+  let place_at ms = reaches ~from_ms:0. held ms in
+  let there = place_at 1_100. in
+  let turned = (reaches ~from_ms:0. turning 2_600.).heading in
+  assert_that
+    (reaches ~from_ms:0. turning 1_100.)
+    (at there.x there.y there.heading);
+  assert_that (place_at 2_600.) (at there.x there.y turned);
+  assert_that
+    (Sent.between held ~from_ms:0. ~to_ms:2_500.)
+    (equal_to (Sent.between turning ~from_ms:0. ~to_ms:2_500.))
+
+let ahead = sent [ batch ~from_ms:0. [ hold 9_000 ] ]
+
+let on_from_a_hold _ =
+  let held = Sent.held ahead ~from_ms:1_000. ~to_ms:2_500. in
+  assert_that (reaches ~from_ms:2_500. held 3_000.) (at 0. 0.4 0.)
+
+let each_hold_counts _ =
+  let first held = Sent.held held ~from_ms:1_000. ~to_ms:2_000. in
+  let second held = Sent.held held ~from_ms:4_000. ~to_ms:4_500. in
+  let reached held = reaches ~from_ms:0. held 6_000. in
+  assert_that (reached (second (first ahead))) (at 0. 4.4 0.);
+  assert_that (reached (first (second ahead))) (at 0. 4.4 0.)
+
+(* Picture by picture, and once too long. *)
+let the_last_told_of_a_hold _ =
+  let told held to_ms = Sent.held held ~from_ms:1_000. ~to_ms in
+  let held = List.fold_left told ahead [ 1_500.; 3_000.; 2_000. ] in
+  assert_that (reaches ~from_ms:0. held 5_000.) (at 0. 3.9 0.)
+
+let () =
+  run_test_tt_main
+    ("sent sticks"
+    >::: [
+           "each until the next began" >:: each_until_the_next_began;
+           "let go where they ran out" >:: let_go_where_they_ran_out;
+           "nothing from a battle on" >:: nothing_from_a_battle_on;
+           "to the nearest ms" >:: to_the_nearest_ms;
+           "within and past the moves" >:: within_and_past_the_moves;
+           "new sticks take over" >:: new_sticks_take_over;
+           "new sticks keep the places before"
+           >:: new_sticks_keep_the_places_before;
+           "on from a place" >:: on_from_a_place;
+           "held, they only turn" >:: held_they_only_turn;
+           "on from a hold" >:: on_from_a_hold;
+           "each hold counts" >:: each_hold_counts;
+           "the last told of a hold" >:: the_last_told_of_a_hold;
+         ])
