@@ -63,6 +63,12 @@ val tilt_read : t -> taken_ms:float -> float -> t
 
 (** {1 What it all comes to} *)
 
+val delays : t -> Sv_motion.Loop_delays.t
+(** How late the walk's loop is. *)
+
+val sticks : t -> Sv_motion.Sent_sticks.t
+(** All that were sent, and the holds told. *)
+
 val at : t -> t_ms:float -> Sv_motion.Goal_walk.pose
 (** The player's place and the camera's heading at this time. *)
 

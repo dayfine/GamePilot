@@ -25,6 +25,8 @@ let start delays motion ~tilt pose =
     tilt_read_from_ms = Float.neg_infinity;
   }
 
+let delays t = t.delays
+let sticks t = t.sent
 let for_belief { motion; sent; _ } : Place_belief.sticks = { motion; sent }
 let at t ~t_ms = Place_belief.at (for_belief t) t.belief ~t_ms
 let origin : Sv_motion.Goal_walk.pose = { x = 0.; y = 0.; heading = 0. }

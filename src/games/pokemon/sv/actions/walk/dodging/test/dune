@@ -4,3 +4,16 @@
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_dodging))
+
+(test
+ (name test_next_way)
+ (modules test_next_way)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways
+  gamepilot.sv_place
+  gamepilot.sv_dodging))
