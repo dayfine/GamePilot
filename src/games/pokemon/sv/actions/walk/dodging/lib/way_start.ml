@@ -32,6 +32,10 @@ let holds estimate ~at_ms (pose : Sv_motion.Goal_walk.pose) =
   let there = Walk_estimate.at estimate ~t_ms:at_ms in
   Float.hypot (there.x -. pose.x) (there.y -. pose.y) <= elsewhere
 
+let is_begun estimate ~t_ms ~at_ms =
+  let delays = Walk_estimate.delays estimate in
+  t_ms >= at_ms +. (Sv_motion.Loop_limits.of_delays delays).taken_by_ms
+
 let find estimate ~from_ms ~until_ms =
   straight_from (Walk_estimate.sticks estimate) ~from_ms ~to_ms:until_ms
   |> Option.map (start_at estimate)

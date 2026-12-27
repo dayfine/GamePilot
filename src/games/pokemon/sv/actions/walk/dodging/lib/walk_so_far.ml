@@ -4,7 +4,11 @@ module Progress = Sv_place.Route_progress
 module Landing = Sv_place.Flee_landing
 module Sent_sticks = Sv_motion.Sent_sticks
 
-type laid = { start_ms : float; by_count : bool }
+type laid = {
+  start_ms : float;
+  from : Sv_motion.Goal_walk.pose;
+  by_count : bool;
+}
 
 type t = {
   asked_ms : float;
@@ -18,9 +22,10 @@ type t = {
 let start places estimate ~t_ms =
   let began = Sent_sticks.began (Estimate.sticks estimate) in
   let began_ms = Option.value began ~default:t_ms in
+  let from = Estimate.at estimate ~t_ms:began_ms in
   {
     asked_ms = began_ms;
-    progress = Progress.start places;
+    progress = Progress.start ~from:{ x = from.x; y = from.y } places;
     placed_ms = began_ms;
     laid = None;
     past_ms = None;

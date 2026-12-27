@@ -24,3 +24,7 @@ val holds :
   Sv_place.Walk_estimate.t -> at_ms:float -> Sv_motion.Goal_walk.pose -> bool
 (** Whether the estimate has the player within a quarter second of running of
     this place at that time. Its heading is not compared. *)
+
+val is_begun : Sv_place.Walk_estimate.t -> t_ms:float -> at_ms:float -> bool
+(** Whether a way that was to begin at [at_ms] runs at [t_ms] if it was taken at
+    all ({!Sv_motion.Loop_limits.t}'s [taken_by_ms]). *)

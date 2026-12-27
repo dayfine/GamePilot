@@ -8,8 +8,9 @@
 type t
 (** A route, and how many of its places are behind the player. *)
 
-val start : Sv_rules.Goal_route.point list -> t
-(** No place is behind yet. *)
+val start :
+  from:Sv_rules.Goal_route.point -> Sv_rules.Goal_route.point list -> t
+(** Of a walk that begins at [from]. No place is behind yet. *)
 
 val moved : t -> Sv_motion.Goal_walk.pose -> t
 (** The player is here now. Places get behind in their order: the next one from
@@ -28,11 +29,16 @@ val behind : t -> int
 
 val at_end : t -> Sv_motion.Goal_walk.pose -> bool
 (** Whether the way to the last place is run: every other place is behind, it is
-    near, and little is left along the way there. Never on a route of one place,
-    which has no way there. *)
+    near, and little is left along the way there, from the place before it or,
+    on a route of one place, from where the walk began. *)
+
+val to_go : t -> Sv_motion.Goal_walk.pose -> bool
+(** Whether there is still way to go to the last place: another one is left, or
+    more than a little is left along the way there, or the player is well to its
+    side. Neither this nor {!at_end} holds well past it. *)
 
 val end_heading : t -> float option
-(** Of the way to the last place; [None] for a route of fewer than two. *)
+(** Of the way to the last place; [None] for an empty route. *)
 
 val direction : t -> Sv_motion.Goal_walk.pose -> float option
 (** The heading of the walk from here: to the first place left that is not at

@@ -11,23 +11,32 @@
   test_way_start
   test_walk_so_far
   test_way_taken
-  test_known_on_plane)
+  test_known_on_plane
+  test_place_way
+  test_place_way_walks)
  (modules
   test_next_way
   test_way_start
   test_walk_so_far
   test_way_taken
   test_known_on_plane
+  test_place_way
+  test_place_way_walks
+  led_by_places
   made_up_walk)
+ (deps walk_places.json)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
  (libraries
   ounit2
   matchers
+  yojson
   gamepilot.wire
+  gamepilot.effects
   gamepilot.sv_rules
   gamepilot.sv_motion
   gamepilot.sv_ways
   gamepilot.sv_place
   gamepilot.sv_avoid
+  gamepilot.sv_overworld_sim
   gamepilot.sv_dodging))

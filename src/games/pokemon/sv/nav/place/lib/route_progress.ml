@@ -1,11 +1,12 @@
 module Route = Sv_rules.Goal_route
 
 type t = {
+  from : Route.point;
   behind : Route.point list;  (** the last passed first *)
   left : Route.point list;
 }
 
-let start places = { behind = []; left = places }
+let start ~from places = { from; behind = []; left = places }
 let left t = t.left
 let behind t = List.length t.behind
 let last_behind t = match t.behind with at :: _ -> Some at | [] -> None
@@ -46,32 +47,45 @@ let rec moved t pose =
   match t.left with
   | at :: (next :: _ as rest)
     when past ~before:(last_behind t) ~next at (point pose) >= -.nearly ->
-      moved { behind = at :: t.behind; left = rest } pose
+      moved { t with behind = at :: t.behind; left = rest } pose
   | _ -> t
 
 let set_back t pose =
   match t.behind with
-  | at :: behind -> moved { behind; left = at :: t.left } pose
+  | at :: behind -> moved { t with behind; left = at :: t.left } pose
   | [] -> moved t pose
 
 type near_end = { apart : float; along : float }
 
 let near_end = { apart = 2.; along = 1. }
 
+(* Where the way to the next place begins. *)
+let last_left t = Option.value (last_behind t) ~default:t.from
+
 let at_end t pose =
-  match (t.behind, t.left) with
-  | before :: _, [ last ] ->
-      let there = way before last and left = way (point pose) last in
+  match t.left with
+  | [ last ] ->
+      let there = way (last_left t) last and left = way (point pose) last in
       let along = left.far *. ((left.x *. there.x) +. (left.y *. there.y)) in
       left.far < near_end.apart && along < near_end.along
   | _ -> false
+
+let to_go t pose =
+  match t.left with
+  | [ last ] ->
+      let there = way (last_left t) last and left = way (point pose) last in
+      let part a b = left.far *. ((left.x *. a) +. (left.y *. b)) in
+      part there.x there.y >= near_end.along
+      || Float.abs (part there.y (-.there.x)) >= near_end.apart
+  | left -> left <> []
 
 let rec last_way = function
   | [ a; b ] -> Some (Route.bearing a b)
   | _ :: rest -> last_way rest
   | [] -> None
 
-let end_heading t = last_way (Option.to_list (last_behind t) @ t.left)
+let end_heading t =
+  match t.left with [] -> None | left -> last_way (last_left t :: left)
 
 (* Nearer, a small error of place is a large one of heading. *)
 let at_feet = 1.5

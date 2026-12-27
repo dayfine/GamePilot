@@ -12,7 +12,7 @@ let at x y heading = match_pose ~x:(near x) ~y:(near y) ~heading:(near heading)
 
 module So_far = Sv_dodging.Walk_so_far
 
-type laid = So_far.laid = { start_ms : float; by_count : bool }
+type laid = So_far.laid = { start_ms : float; from : pose; by_count : bool }
 [@@deriving show]
 
 let is_bool = equal_to ~printer:string_of_bool
@@ -31,6 +31,7 @@ let picture ?(x = 0.) ?(heading = 0.) ~y taken_ms :
     Sv_place.Place_belief.picture =
   { taken_ms; read_ms = taken_ms +. 300.; place = { x; y; heading } }
 
+let standing_there : pose = { x = 0.; y = 0.; heading = 0. }
 let behind (t : So_far.t) = Progress.behind t.progress
 
 let from_its_first_sticks_on _ =
@@ -81,7 +82,9 @@ let but_believed_when_more_agree _ =
   assert_that (Estimate.at estimate ~t_ms:6_200.) (at 2.5 5.1 0.)
 
 let what_a_look_keeps _ =
-  let laid : So_far.laid = { start_ms = 4_000.; by_count = true } in
+  let laid : So_far.laid =
+    { start_ms = 4_000.; from = standing_there; by_count = true }
+  in
   let begun =
     { (start running) with laid = Some laid; past_ms = Some 4_500. }
   in
@@ -135,7 +138,7 @@ let past_both =
   {
     t with
     progress = Progress.moved t.progress there;
-    laid = Some { start_ms = 8_000.; by_count = true };
+    laid = Some { start_ms = 8_000.; from = standing_there; by_count = true };
     past_ms = Some 8_500.;
   }
 
@@ -195,7 +198,11 @@ let the_last_way_may_be_changed _ =
   assert_that changed.laid
     (is_some_and
        (equal_to ~printer:show_laid
-          { start_ms = Float.neg_infinity; by_count = true }));
+          {
+            start_ms = Float.neg_infinity;
+            from = standing_there;
+            by_count = true;
+          }));
   assert_that { changed with laid = past_both.laid } (equal_to past_both);
   assert_that (So_far.may_change_at_once fled) (equal_to fled)
 
