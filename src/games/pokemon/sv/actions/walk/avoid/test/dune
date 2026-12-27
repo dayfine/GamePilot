@@ -34,6 +34,16 @@
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_avoid))
 
 (test
+ (name test_mark_escape)
+ (modules test_mark_escape)
+ (libraries gamepilot.sv_avoid matchers ounit2))
+
+(test
+ (name test_charge)
+ (modules test_charge)
+ (libraries gamepilot.sv_avoid matchers ounit2))
+
+(test
  (name test_held_dodge)
  (modules test_held_dodge)
  (libraries ounit2 matchers gamepilot.sv_avoid))
