@@ -22,11 +22,10 @@ let agree_ms = 2000.
 type step = { least : float; most : float }
 
 let turn_step = { least = 3.; most = 12. }
-let tilt_step = { least = 6.; most = 8. }
 
-let bounded step by =
-  if Float.abs by < step.least then 0.
-  else Float.max (-.step.most) (Float.min step.most by)
+let turned by =
+  if Float.abs by < turn_step.least then 0.
+  else Float.max (-.turn_step.most) (Float.min turn_step.most by)
 
 let start leg ~at_ms = { leg; began_ms = at_ms; last_find = None; sure = None }
 let off a b = Sv_rules.Goal_route.wrap (a -. b)
@@ -64,12 +63,14 @@ let lost t ~at_ms =
   else None
 
 let next_moves t view ahead =
-  let turn = bounded turn_step (off (aim t) ahead.points) in
+  let turn = turned (off (aim t) ahead.points) in
   let tilt, tilt_now =
     match view.edge_below with
     | None -> (0., 0.)
     (* On open ground the edge is as far up as the camera looks down. *)
-    | Some below -> (bounded tilt_step (below -. ahead.tilted), -.below)
+    | Some below ->
+        ( Sv_motion.Camera_level.step ~edge_below:below ~tilted:ahead.tilted,
+          -.below )
   in
   Sv_motion.Camera_pushes.while_running Sv_motion.Motion.on_foot
     { turn; tilt; tilt_now } ~run_ms:ahead.run_ms

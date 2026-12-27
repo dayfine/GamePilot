@@ -1,4 +1,9 @@
 (test
+ (name test_camera_level)
+ (modules test_camera_level)
+ (libraries ounit2 matchers gamepilot.sv_motion))
+
+(test
  (name test_walk_pose)
  (modules test_walk_pose)
  (libraries ounit2 matchers gamepilot.sv_motion))
