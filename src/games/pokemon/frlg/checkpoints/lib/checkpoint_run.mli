@@ -95,7 +95,7 @@ val run :
   (Pokemon_engine.Pose.observed option, Pokemon_engine.Failure.t) result
 (** Runs and checks the checkpoint (or [from_event]'s events): the reckoned end.
     [at]: the start pose, else the declared one, or with [~assume_start:false]
-    unknown (fails unless {!Start_check.by_first_fly}); [end_at]: the end pose;
+    unknown (fails if {!Start_check.required}); [end_at]: the end pose;
     [on_saved]: {!Caller_hooks}; [kept_party]: {!Frlg_actions.Checkpoint_game}.
 *)
 

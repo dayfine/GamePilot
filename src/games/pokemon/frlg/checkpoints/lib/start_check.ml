@@ -68,9 +68,9 @@ let start_file ~states = function
            (Printf.sprintf "%s.%d_%d.start.frame.json" map x y))
   | Some (Grid { tiles = []; _ } | Zone _ | Anywhere _) | None -> None
 
-let by_first_fly = function
-  | Some (Pokemon_engine.Pose.Anywhere _) -> true
-  | Some (Grid _ | Zone _) | None -> false
+let required ~assume_start = function
+  | Some (Pokemon_engine.Pose.Anywhere _) -> false
+  | Some (Grid _ | Zone _) | None -> not assume_start
 
 let load_frame path =
   if not (Sys.file_exists path) then Ok None
