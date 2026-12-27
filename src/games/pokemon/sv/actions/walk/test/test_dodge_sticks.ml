@@ -618,7 +618,7 @@ let ground_centering_clamps_dodge_away_from_cliff _ =
   assert_that turned_into_cliff (equal_to ~printer:string_of_bool false)
 
 (* Walkable-ground centring away from a left wall must not ping-pong
-   (+20 deg -> -5 deg -> +20 deg) with Pokemon_dodge's back_to_line pull when
+   (+20 deg -> -5 deg -> +20 deg) with Line_place's pull back to the line when
    no Pokémon is in view. *)
 let ground_centering_does_not_oscillate_with_back_to_line _ =
   let left_wall : Sv_readers.Walkable_ground.reading =

@@ -1,5 +1,6 @@
 module Overworld_camera = Sv_avoid.Overworld_camera
 module Ground_centering = Sv_avoid.Ground_centering
+module Line_place = Sv_avoid.Line_place
 module Pokemon_dodge = Sv_avoid.Pokemon_dodge
 module Walk = Sv_rules.Walk_args
 module Taps = Walk_camera_taps
@@ -117,7 +118,8 @@ let curious_turn ~stick:(sx, sy) (seen : seen) =
   | _ -> 0.
 
 let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
-  let held = state.deg and off_line = Pokemon_dodge.off_line w.gap in
+  let held = state.deg
+  and off_line = Line_place.off_line (Pokemon_dodge.line w.gap) in
   let alert =
     Alert_escape.noticed w.alert ~t_ms ~stick ~held ~off_line seen.marks
   in
@@ -205,7 +207,7 @@ let recording_ms (state : state) ~start ~t_ms =
   float_of_int state.played_ms
   +.
   if state.tail then 0.
-  else Pokemon_dodge.progress ~deg:state.deg ~ms:(t_ms -. start)
+  else Line_place.progress ~deg:state.deg ~ms:(t_ms -. start)
 
 (* The recording's own camera turn between two of its ms. *)
 let turned setup ~from_ms ~to_ms =
@@ -377,5 +379,5 @@ let turn_text w ~left ~at_ms =
   Printf.sprintf
     "Pokémon dodging: %s %.0f deg (%.1f s off the line), %d ms left.%s" verb
     w.want
-    (Pokemon_dodge.off_line w.gap)
+    (Line_place.off_line (Pokemon_dodge.line w.gap))
     left (ground_text w.ground)

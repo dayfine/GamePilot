@@ -29,7 +29,7 @@ let not_grass (g : Ground.t) side =
 let grassier g = if not_grass g 1 <= not_grass g (-1) then 1. else -1.
 
 let back t =
-  let off = Pokemon_dodge.off_line t in
+  let off = Sv_avoid.Line_place.off_line (Pokemon_dodge.line t) in
   if off > on_line_s then -.mild else if off < -.on_line_s then mild else 0.
 
 (* The rim's rock this near beside the walk is too near. *)

@@ -1,5 +1,6 @@
 module Overworld_camera = Sv_avoid.Overworld_camera
 module Ground_centering = Sv_avoid.Ground_centering
+module Line_place = Sv_avoid.Line_place
 module Pokemon_dodge = Sv_avoid.Pokemon_dodge
 module Walk = Sv_rules.Walk_args
 
@@ -89,7 +90,7 @@ let started setup (state : state) ~start ~hold_ms recorded =
 let left_at (state : state) ~start ~hold_ms at_ms =
   let ms = at_ms -. start in
   let gone =
-    if state.tail then ms else Pokemon_dodge.progress ~deg:state.deg ~ms
+    if state.tail then ms else Line_place.progress ~deg:state.deg ~ms
   in
   hold_ms - max 0 (min hold_ms (int_of_float gone))
 
@@ -110,7 +111,7 @@ let resumed (state : state) w ~deg ~tap =
   }
 
 let tail_ms setup (state : state) w =
-  let need = int_of_float (Pokemon_dodge.to_end_ms w.gap) in
+  let need = int_of_float (Line_place.to_end_ms (Pokemon_dodge.line w.gap)) in
   if need >= min_tail_ms && state.tail_left >= min_tail_ms && setup.rim = 0.
   then Some (min need state.tail_left)
   else None
@@ -124,7 +125,10 @@ let too_many_battles steps =
 
 let tail_state state w ~ms =
   {
-    (resumed state w ~deg:(Pokemon_dodge.to_end w.gap) ~tap:None) with
+    (resumed state w
+       ~deg:(Line_place.to_end (Pokemon_dodge.line w.gap))
+       ~tap:None)
+    with
     tail_left = state.tail_left - ms;
     tail = true;
   }
@@ -132,7 +136,7 @@ let tail_state state w ~ms =
 let tail_msg w ~ms =
   Printf.sprintf
     "Pokémon dodging: %d ms more to finish the detour (%.1f s off the line)." ms
-    (Pokemon_dodge.off_line w.gap)
+    (Line_place.off_line (Pokemon_dodge.line w.gap))
 
 let on_recording moves =
   Pokemon_dodge.on_path
