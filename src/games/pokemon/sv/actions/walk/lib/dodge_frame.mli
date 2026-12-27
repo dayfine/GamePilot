@@ -51,6 +51,9 @@ type state = {
 }
 (** A wide-gap walk between batches. *)
 
+val motion : Sv_nav.Motion.t
+(** How the walk's recorded sticks are counted. *)
+
 type setup = {
   avoid : bool;
   lanes : bool;
@@ -60,7 +63,6 @@ type setup = {
   keyframe : Sv_rules.Keyframe_gate.t option;
   streak : Sv_rules.Keyframe_gate.streak ref;
       (** the gate's readings in a row, kept across batches *)
-  yaw : Sv_rules.camera_yaw;  (** how the right stick turns the camera *)
   steer : Sv_rules.Keyframe_steer.t option;
       (** waypoint key frames the camera is kept on; their fits follow the
           gate's in [seen.keyframe] ({!Sv_rules.Keyframe_steer.probe_gate}) *)

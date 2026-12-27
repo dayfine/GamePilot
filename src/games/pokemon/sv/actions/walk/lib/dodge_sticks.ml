@@ -131,16 +131,15 @@ let tail_msg w ~ms =
     "Pokémon dodging: %d ms more to finish the detour (%.1f s off the line)." ms
     (Pokemon_dodge.off_line w.gap)
 
-let on_recording setup moves =
-  Pokemon_dodge.on_path (Sv_nav.Recorded_path.of_moves ~yaw:setup.yaw moves)
+let on_recording moves = Pokemon_dodge.on_path (Sv_nav.Motion.line motion moves)
 
-let calm_state setup moves (state : state) ~left =
-  let gap = on_recording setup (Timed_sticks.last ~hold_ms:left moves) in
+let calm_state moves (state : state) ~left =
+  let gap = on_recording (Timed_sticks.last ~hold_ms:left moves) in
   { state with gap; alert = Alert_escape.calm; deg = 0. }
 
 let after_battle_state setup steps moves state ~left =
   {
-    (calm_state setup moves state ~left) with
+    (calm_state moves state ~left) with
     tap = (if setup.lanes then Some Taps.after_battle_pitch else None);
     steered = false;
     battles = state.battles + 1;
@@ -265,7 +264,7 @@ and after_battle setup steps moves ~left state (intr : Map_walk.interrupt) =
   | Talk_started | Battle_started -> Ok ()
   | (Continue | Battle_over) when left <= 0 -> Ok ()
   | Continue ->
-      resume "resuming after unheld dialog" (calm_state setup moves state ~left)
+      resume "resuming after unheld dialog" (calm_state moves state ~left)
   | Battle_over when state.battles >= max_battles ->
       Error (too_many_battles steps)
   | Battle_over ->
@@ -284,7 +283,7 @@ let keyframe_reached setup steps played =
   | _ -> played
 
 let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
-    ?keyframe ?steer ?(camera_yaw = Sv_rules.camera_yaw) moves =
+    ?keyframe ?steer moves =
   let setup =
     {
       avoid = gap;
@@ -297,7 +296,6 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
       arrive_x_px;
       keyframe;
       streak = ref Sv_rules.Keyframe_gate.no_streak;
-      yaw = camera_yaw;
       steer;
       total_ms = Timed_sticks.total_ms moves;
       recording = moves;
@@ -306,7 +304,7 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
   in
   let init : state =
     {
-      gap = on_recording setup moves;
+      gap = on_recording moves;
       alert = Alert_escape.calm;
       deg = 0.;
       battles = 0;

@@ -63,11 +63,7 @@ val camera_tap_rate : Camera_aim.tap_rate
 (** How SV's camera answers right-stick taps, for {!Action.Align_camera}: it
     turns in whole game frames, about 70 px of a far scene each. *)
 
-type camera_yaw = {
-  standing : float;
-  running : float;
-  dead_ms : float;  (** a press's first ms that turn nothing *)
-}
+type camera_yaw = { standing : float; running : float }
 (** Degrees the camera turns for each ms the right stick is held full left or
     right, standing and while the left stick runs. *)
 

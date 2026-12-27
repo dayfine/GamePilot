@@ -1,25 +1,16 @@
-(** The way a walk's recorded sticks run on open ground, and where a walk stands
-    against it: the left stick's run along the camera's heading, the right
-    stick's turn of it ({!Sv_rules.camera_yaw}). GamePilot's own: with no
-    collision the place is known from the inputs, "it's just merging the
-    vectors" (the user). Places are seconds of running from the start: [x] along
-    the camera's first heading, [y] to its right; headings are degrees from [x],
-    positive right. *)
+(** The line a walk is to run on open ground, and where a point stands against
+    it; {!Motion.line} lays it from sticks. Places are seconds of running from
+    the start: [x] along the camera's first heading, [y] to its right; headings
+    are degrees from [x], positive right. GamePilot's own. *)
 
 type point = float * float
 (** [(x, y)]. *)
 
 type t
-(** A recording's path: the points it runs through, straight on past its last
-    one. *)
+(** The points it runs through, straight on past its last one. *)
 
 val straight : length:float -> t
 (** A straight path along [x], [length] long; with no end when infinite. *)
-
-val of_moves :
-  ?yaw:Sv_rules.camera_yaw -> Sv_rules.Walk_args.stick_move list -> t
-(** The path the moves run from the origin, the camera at heading 0, turning at
-    [yaw] (default {!Sv_rules.camera_yaw}). *)
 
 val of_points : point list -> t
 (** The path through these points (heading 0 past a single one). *)
@@ -52,12 +43,3 @@ val bearing : point -> point -> float
 
 val wrap : float -> float
 (** An angle in degrees brought into [(-180, 180]]. *)
-
-val camera_turn :
-  ?yaw:Sv_rules.camera_yaw ->
-  Sv_rules.Walk_args.stick_move list ->
-  from_ms:float ->
-  to_ms:float ->
-  float
-(** Degrees the moves' right stick turns the camera between these times from
-    their start, each move's first [dead_ms] turning nothing. *)

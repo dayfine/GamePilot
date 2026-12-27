@@ -34,16 +34,12 @@ let camera_tap_rate : Camera_aim.tap_rate =
     right_moves_scene_left = true;
   }
 
-type camera_yaw = { standing : float; running : float; dead_ms : float }
+type camera_yaw = { standing : float; running : float }
 
 (* Full circles (Camera_turn): 0.088 deg/ms. The far-band reads of 0.079
    running and 0.085 standing took the focal length as 1400 px. *)
 let camera_yaw =
-  {
-    standing = Camera_turn.deg_per_ms;
-    running = Camera_turn.deg_per_ms;
-    dead_ms = 0.;
-  }
+  { standing = Camera_turn.deg_per_ms; running = Camera_turn.deg_per_ms }
 
 let ends_at _ = None
 let position () = None
