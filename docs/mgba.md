@@ -53,7 +53,7 @@ again. It takes its paths from the environment, or from `~/.config/gamepilot/env
 | `GAMEPILOT_MGBA_APP` | the mGBA app | `/Applications/mGBA.app` |
 | `GAMEPILOT_STATES` | checkpoint start states, `<ID>.start.ss` | `~/.local/share/gamepilot/states` |
 | `GAMEPILOT_RUNS` | run records, one folder per run | `~/.local/share/gamepilot/runs` |
-| `GAMEPILOT_KEPT` | what each run keeps for good (kept and proof frames, `failure.png`, `failure.ss`, `run.json`), one folder per run; never cleaned up | `~/.local/share/gamepilot/kept` |
+| `GAMEPILOT_KEPT` | what each run keeps, one folder per run: kept and proof frames for good; a failure's `failure.png` and `failure.ss` for 30 days after the run ended, unless pinned (`gamepilot runs keep`) | `~/.local/share/gamepilot/kept` |
 | `GAMEPILOT_RUNS_GC` | `off` stops the cleanup after each run | on |
 | `GAMEPILOT_BIN` | the `gamepilot` binary; unset, the run scripts build it first | `src/_build/default/bin/gamepilot.exe` |
 | `GAMEPILOT_WATCH_LISTEN` | the watch pages' address; `127.0.0.1` keeps them on this machine | `0.0.0.0` |
@@ -72,6 +72,11 @@ a cleanup would free; `--apply` does it, `--heavy-days N` and `--days N` change 
 `--budget-gb N` makes more go until the runs folder fits in N GiB: the `frames/` and wire logs of
 runs that passed, then of the others, then whole folders, each the oldest end first, and never a
 run that ended in the last 6 hours.
+
+The kept folder keeps a run's kept and proof frames for good. A kept folder that holds only a
+failure's picture and state goes 30 days after its run ended (`--kept-days N`), once the run folder
+is gone. `gamepilot runs keep RUN_DIR --why TEXT` pins one: it leaves a `PIN` file with the reason,
+and a kept folder with a `PIN` is never removed.
 
 ## Run checkpoints
 

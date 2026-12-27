@@ -17,6 +17,7 @@ type report = {
   packed : int;
   heavy : int;
   whole : int;
+  kept : int;
   bytes : int;
   over : int;
   unended : int;
@@ -28,7 +29,6 @@ let make ?(ttl = P.default_ttl) ?budget_bytes ?(apply = false) ~runs_dir
   { runs_dir; kept_dir; ttl; budget_bytes; apply; is_run }
 
 let field k = function `Assoc fields -> List.assoc_opt k fields | _ -> None
-let last_write_s dir = Result.to_option (File_tree.newest_mtime dir)
 
 (* A folder with no result may be in use whatever its run.json says: a console
    session's folder is used again without its run.json being written again. *)
@@ -36,9 +36,9 @@ let end_of_json ~now_s dir json =
   match (field "result" json, field "ended_ms" json) with
   | Some (`String r), Some (`Int ms) when r <> "" ->
       Some (float_of_int ms /. ms_per_s)
-  | Some (`String r), _ when r <> "" -> last_write_s dir
+  | Some (`String r), _ when r <> "" -> File_tree.last_write_s dir
   | _ ->
-      Option.bind (last_write_s dir) (fun last_write_s ->
+      Option.bind (File_tree.last_write_s dir) (fun last_write_s ->
           P.end_of_idle ~now_s ~last_write_s)
 
 let ended_s ~now_s dir =
@@ -47,18 +47,12 @@ let ended_s ~now_s dir =
     Option.bind
       (Result.to_option (Repo_io.Json_file.read run_json))
       (end_of_json ~now_s dir)
-  else last_write_s dir
-
-(* lstat: a symlink is not a run folder, so the gc never reaches its target. *)
-let is_dir path =
-  match io (fun () -> (Unix.lstat path).st_kind) with
-  | Ok S_DIR -> true
-  | Ok _ | Error _ -> false
+  else File_tree.last_write_s dir
 
 let is_run_folder o name =
   let dir = Filename.concat o.runs_dir name in
   (not (String.starts_with ~prefix:"." name))
-  && is_dir dir
+  && File_tree.is_dir dir
   && (o.is_run name || Sys.file_exists (Filename.concat dir "run.json"))
 
 let folder o ~now_s name : P.folder =
@@ -93,16 +87,11 @@ let total_bytes paths =
 
 (* What the cleanup changes in a folder is not the run's writing: the folder
    keeps its mtime, which dates the end of a run that recorded none. *)
-let keeping_mtime dir change =
-  let* st = io (fun () -> Unix.stat dir) in
-  let* () = change () in
-  io (fun () -> Unix.utimes dir st.st_atime st.st_mtime)
-
 let drop dir (step : P.step) paths =
   let remove () = each File_tree.remove paths in
   match step.drop with
   | Whole -> remove ()
-  | Heavy _ -> keeping_mtime dir remove
+  | Heavy _ -> File_tree.keeping_mtime dir remove
 
 (* The bytes the step frees; on --apply, kept files first, then the drop. *)
 let do_step o (step : P.step) =
@@ -141,7 +130,7 @@ let pack_wire_log o name =
   else
     let* before = File_tree.bytes path in
     let* () =
-      keeping_mtime (Filename.dirname path) (fun () ->
+      File_tree.keeping_mtime (Filename.dirname path) (fun () ->
           Repo_io.Gzip_file.pack path)
     in
     let* after = File_tree.bytes (path ^ Repo_io.Gzip_file.suffix) in
@@ -162,11 +151,6 @@ let pack_all o ~now_s report names =
         (fun report name -> count_pack report name (pack_wire_log o name))
         report names
 
-let size_of paths =
-  List.fold_left
-    (fun sum path -> sum + Result.value ~default:0 (File_tree.bytes path))
-    0 paths
-
 let passed dir =
   match Repo_io.Json_file.read (Filename.concat dir "run.json") with
   | Ok json -> field "result" json = Some (`String "pass")
@@ -174,7 +158,7 @@ let passed dir =
 
 let sized o (folder : P.folder) : P.sized =
   let dir = Filename.concat o.runs_dir folder.name in
-  let size names = size_of (List.map (Filename.concat dir) names) in
+  let size names = File_tree.bytes_of (List.map (Filename.concat dir) names) in
   let heavy, rest =
     List.partition (fun n -> List.mem n P.heavy_names) folder.entries
   in
@@ -189,7 +173,7 @@ let over_budget o ~now_s ~others ~planned folders =
   | Some budget ->
       let sized = List.map (sized o) folders in
       let other_bytes =
-        size_of (List.map (Filename.concat o.runs_dir) others)
+        File_tree.bytes_of (List.map (Filename.concat o.runs_dir) others)
       in
       let total =
         List.fold_left
@@ -219,6 +203,7 @@ let run o ~now_s =
       packed = 0;
       heavy = 0;
       whole = 0;
+      kept = 0;
       bytes = 0;
       over = 0;
       unended;
@@ -235,12 +220,17 @@ let run o ~now_s =
   let excess, more = over_budget o ~now_s ~others ~planned folders in
   let report = do_steps o report planned in
   let evicted = do_steps o { report with bytes = 0 } more in
+  let kept =
+    Kept_gc.run ~runs_dir:o.runs_dir ~kept_dir:o.kept_dir ~ttl:o.ttl
+      ~apply:o.apply ~now_s
+  in
   Ok
     {
       evicted with
-      bytes = report.bytes + evicted.bytes;
+      kept = kept.folders;
+      bytes = report.bytes + evicted.bytes + kept.bytes;
       over = max 0 (excess - evicted.bytes);
-      errors = List.rev evicted.errors;
+      errors = List.rev evicted.errors @ kept.errors;
     }
 
 let bytes_per_gib = 1_073_741_824.
@@ -248,10 +238,10 @@ let gib bytes = float_of_int bytes /. bytes_per_gib
 
 let report_line ~apply r =
   Printf.sprintf
-    "runs gc: %s %.2f GiB: bulk of %d runs, %d whole folders, %d wire logs \
-     packed; %d runs with no end left alone%s"
+    "runs gc: %s %.2f GiB: bulk of %d runs, %d whole folders, %d kept folders, \
+     %d wire logs packed; %d runs with no end left alone%s"
     (if apply then "freed" else "would free")
-    (gib r.bytes) r.heavy r.whole r.packed r.unended
+    (gib r.bytes) r.heavy r.whole r.kept r.packed r.unended
     ((if r.over > 0 then
         Printf.sprintf "; still %.2f GiB over the budget" (gib r.over)
       else "")
@@ -282,7 +272,8 @@ let auto ~runs_dir ~is_run =
     let o = make ~apply:true ~runs_dir ~kept_dir ~is_run () in
     match Result.bind (touch stamp ~now_s) (fun () -> run o ~now_s) with
     | Error e -> Some ("runs gc: " ^ e)
-    | Ok r when r.packed + r.heavy + r.whole = 0 && r.errors = [] -> None
+    | Ok r when r.packed + r.heavy + r.whole + r.kept = 0 && r.errors = [] ->
+        None
     | Ok r -> Some (report_line ~apply:true r)
 
 let after_run ~runs_dir ~run_dir ~is_run =
