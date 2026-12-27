@@ -1,0 +1,91 @@
+(* Where a way worked out now begins (Sv_dodging.Way_start), on made-up sticks. *)
+open OUnit2
+open Matchers
+open Made_up_walk
+module Start = Sv_dodging.Way_start
+
+let straight moves ~from_ms ~to_ms =
+  let sticks = Estimate.sticks (sent moves standing) in
+  Start.straight_from sticks ~from_ms ~to_ms
+
+let at_ms want = is_some_and (float_equal want)
+
+let at_once_with_the_camera_still _ =
+  let still ~to_ms = straight [ ahead 9_000 ] ~from_ms:2_000. ~to_ms in
+  assert_that (still ~to_ms:5_000.) (at_ms 2_000.);
+  assert_that (still ~to_ms:2_001.) (at_ms 2_000.)
+
+let none_in_no_time _ =
+  let still ~to_ms = straight [ ahead 9_000 ] ~from_ms:2_000. ~to_ms in
+  assert_that (still ~to_ms:2_000.) is_none;
+  assert_that (still ~to_ms:1_900.) is_none
+
+(* From 1.5 to 2 s to the left, to 2.3 up. *)
+let turns =
+  [ ahead 500; ahead ~camera:(-0.5, 0.) 500; ahead ~camera:(0., 0.5) 300 ]
+
+let after_every_push_under_way _ =
+  let from from_ms =
+    straight (turns @ [ ahead 9_000 ]) ~from_ms ~to_ms:5_000.
+  in
+  assert_that (from 1_600.) (at_ms 2_300.);
+  assert_that (from 2_200.) (at_ms 2_300.);
+  assert_that (from 2_300.) (at_ms 2_300.)
+
+(* The push is still to come: the way takes its place. *)
+let not_after_a_later_push _ =
+  assert_that (straight turns ~from_ms:1_200. ~to_ms:5_000.) (at_ms 1_200.)
+
+let a_push_that_ends_the_sticks _ =
+  assert_that (straight turns ~from_ms:1_600. ~to_ms:5_000.) (at_ms 2_300.)
+
+let none_while_the_camera_turns _ =
+  assert_that
+    (straight (turns @ [ ahead 9_000 ]) ~from_ms:1_600. ~to_ms:2_300.)
+    is_none;
+  assert_that
+    (straight (turns @ [ ahead 9_000 ]) ~from_ms:1_600. ~to_ms:2_301.)
+    (at_ms 2_300.)
+
+let once_the_sticks_ran_out _ =
+  assert_that (straight turns ~from_ms:3_000. ~to_ms:5_000.) (at_ms 3_000.)
+
+let none_with_nothing_sent _ =
+  let sticks = Estimate.sticks standing in
+  assert_that (Start.straight_from sticks ~from_ms:1_000. ~to_ms:5_000.) is_none
+
+(* The stick would go to the side at 2 s, as the camera's push ends: the way
+   that begins then takes its place. *)
+let from_where_the_player_is_by_then _ =
+  let aside = { (ahead 9_000) with x = 1.; y = 0. } in
+  let estimate =
+    sent [ ahead 800; ahead ~camera:(0.5, 0.) 200; aside ] standing
+  in
+  let find ~until_ms = Start.find estimate ~from_ms:1_900. ~until_ms in
+  assert_that (find ~until_ms:1_950.) is_none;
+  assert_that (find ~until_ms:3_000.)
+    (is_some_and
+       (all_of
+          [
+            field (fun (s : Start.t) -> s.at_ms) (float_equal 2_000.);
+            field
+              (fun (s : Start.t) -> s.pose)
+              (equal_to (Estimate.at estimate ~t_ms:2_000.));
+            field (fun (s : Start.t) -> s.before) (equal_to (0., 1.));
+          ]))
+
+let () =
+  run_test_tt_main
+    ("way start"
+    >::: [
+           "at once with the camera still" >:: at_once_with_the_camera_still;
+           "after every push under way" >:: after_every_push_under_way;
+           "not after a later push" >:: not_after_a_later_push;
+           "a push that ends the sticks" >:: a_push_that_ends_the_sticks;
+           "once the sticks ran out" >:: once_the_sticks_ran_out;
+           "none in no time" >:: none_in_no_time;
+           "none with nothing sent" >:: none_with_nothing_sent;
+           "none while the camera turns" >:: none_while_the_camera_turns;
+           "from where the player is by then"
+           >:: from_where_the_player_is_by_then;
+         ])

@@ -2,20 +2,12 @@
    up: it answers by the event's time. *)
 open OUnit2
 open Matchers
+open Made_up_walk
 module Next = Sv_dodging.Next_way
-module Estimate = Sv_place.Walk_estimate
 module Source = Sv_dodging.Way_source
-
-let ahead ?(camera = (0., 0.)) hold_ms : Sv_rules.Walk_args.stick_move =
-  { x = 0.; y = 1.; right_stick = camera; hold_ms; jump = false; dash = false }
 
 (* A walk that has sent these sticks, its source answering by the time. *)
 type asking = { mutable next : Next.t; estimate : Estimate.t }
-
-let standing =
-  Estimate.start Sv_motion.Loop_delays.on_console Sv_motion.Motion.on_foot
-    ~tilt:Estimate.lowered_tilt
-    { x = 0.; y = 0.; heading = 0. }
 
 let rec source ~camera answer : Source.t =
   {
@@ -29,11 +21,8 @@ let rec source ~camera answer : Source.t =
     camera;
   }
 
-let asks ?(sent = [ ahead 9_000 ]) ?(camera = Sv_ways.Path_sticks.As_it_is)
-    answer =
-  let batch : Sv_motion.Sent_sticks.batch =
-    { asked_ms = 0.; from_ms = 0.; moves = sent }
-  in
+let asks ?sent:(moves = [ ahead 9_000 ])
+    ?(camera = Sv_ways.Path_sticks.As_it_is) answer =
   let left_alone = Source.camera_left_alone in
   let wish _ ~on_level_ground:_ ~t_ms:_ ~start_ms:_ = (camera, left_alone) in
   let camera : Source.camera =
@@ -41,7 +30,7 @@ let asks ?(sent = [ ahead 9_000 ]) ?(camera = Sv_ways.Path_sticks.As_it_is)
   in
   {
     next = Next.make (source ~camera (fun event -> answer (Source.at_ms event)));
-    estimate = Estimate.sent standing batch;
+    estimate = sent ~from_ms:0. moves standing;
   }
 
 let on asking event =
