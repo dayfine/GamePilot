@@ -126,7 +126,7 @@ let an_answer_from_before_the_flee _ =
   assert_that (news next)
     (elements_are [ equal_to (Next.Dropped Before_the_flee) ])
 
-(* A flee's own answer has to be from after it, and never gives up. *)
+(* A flee's own answer has to be from its time or later, and never gives up. *)
 let what_a_flee_does_not_take _ =
   let says answer ~news:said =
     let next = asks (once 1_000. answer) in
@@ -165,7 +165,7 @@ let a_way_at_a_picture_after_a_battle _ =
   assert_that (first_due ~from_ms:1_100. next) (taken_at 1_400.)
 
 (* The camera is pushed until 1.2 s, the way starts at 1.1. *)
-let no_push_of_the_camera_is_cut _ =
+let not_while_the_camera_is_pushed _ =
   let answer = once 1_000. (way ~asked_ms:900. ~start_ms:1_100.) in
   let pushed camera =
     let sent = [ ahead 1_000; ahead ~camera 200; ahead 9_000 ] in
@@ -412,7 +412,7 @@ let () =
            "from before a battle" >:: from_before_a_battle;
            "at once after a battle" >:: a_way_at_once_after_a_battle;
            "at a picture after a battle" >:: a_way_at_a_picture_after_a_battle;
-           "no push of the camera is cut" >:: no_push_of_the_camera_is_cut;
+           "not while the camera is pushed" >:: not_while_the_camera_is_pushed;
            "the camera waits for what is under way"
            >:: the_camera_waits_for_what_is_under_way;
            "one way in for every event" >:: one_way_in_for_every_event;

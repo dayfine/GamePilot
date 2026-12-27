@@ -23,7 +23,7 @@ type heard = {
 
 val on : t -> Sv_place.Walk_estimate.t -> Way_source.event -> heard
 (** Tells the source and its camera. At a picture a way is due from its start
-    on, but cuts no push of the camera; one too late or too old is dropped.
+    on, but not while the camera is pushed; one too late or too old is dropped.
     After a flee no way from before holds, one told then is due at once, and the
     source cannot give up. *)
 
