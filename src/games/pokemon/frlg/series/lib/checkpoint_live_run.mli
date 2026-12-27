@@ -13,7 +13,7 @@ val keep_last_end :
   setup -> (string -> unit) -> Pokemon_engine.Pose.observed option -> unit
 (** On the Switch, after a pass saved in the game (--save-after-pass): keeps its
     end as the console's last end ({!Last_end}), where the next [gamepilot run]
-    starts. *)
+    starts; an unknown end is kept as unknown. *)
 
 val stop_if_licence_in_use :
   picture:Wire.box ->

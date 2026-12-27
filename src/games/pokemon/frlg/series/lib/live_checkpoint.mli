@@ -88,6 +88,10 @@ val partial_range : checkpoint -> Event_range.t option
 val events : checkpoint -> (string * string) option
 (** A partial run's first and last event, as run.json gives them. *)
 
+val last_passing_end : ('a * outcome) list -> Pose.observed option
+(** Where the last of the passing runs ended: [None] when none passed or that
+    end is unknown. *)
+
 val carried_position :
   setup -> checkpoint -> ('a * outcome) list -> Pose.observed option
 (** Ending position carried into the next checkpoint: the last passing run's

@@ -35,13 +35,20 @@ let write ~states ~console_id at =
 
 let place = Option.fold ~none:"an unknown place" ~some:Pose.observed_to_string
 
-let keep_save ~states ~console_id ~log at =
+let keep ~states ~console_id ~log ~saved at =
   match write ~states ~console_id at with
-  | Ok () -> log ("[Run] saved mid-run: the last end is " ^ place at)
+  | Ok () -> log ("[Run] " ^ saved ^ ": the last end is " ^ place at)
   | Error e -> log ("[Run] could not keep the last end: " ^ e)
 
 (* Whatever --save-after-pass says: it governs only the save after a pass. With
    no serial port the console is not pressed (a dry run). *)
 let on_saved ~states ~console_id ~log : Daemon_process.backend -> _ = function
-  | Switch { serial = Some _; _ } -> Some (keep_save ~states ~console_id ~log)
+  | Switch { serial = Some _; _ } ->
+      Some (keep ~states ~console_id ~log ~saved:"saved mid-run")
   | Switch { serial = None; _ } | Mgba _ -> None
+
+let after_pass ~states ~console_id ~log (backend : Daemon_process.backend) at =
+  match backend with
+  | Switch { serial = Some _; _ } ->
+      keep ~states ~console_id ~log ~saved:"saved after the pass" at
+  | Switch { serial = None; _ } | Mgba _ -> ()

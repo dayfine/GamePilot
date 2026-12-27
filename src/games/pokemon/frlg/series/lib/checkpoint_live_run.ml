@@ -113,16 +113,10 @@ let log_position log = function
   | None -> ()
 
 (* After a pass saved on the console: its end, for the next run's start. *)
-let write_last_end setup log at =
-  match Last_end.write ~states:setup.states ~console_id:setup.console_id at with
-  | Ok () -> ()
-  | Error e -> log ("[Run] could not keep the last end: " ^ e)
-
 let keep_last_end setup log at =
-  match (setup.backend, at) with
-  | Daemon_process.Switch _, Some _ when setup.save_after_pass ->
-      write_last_end setup log at
-  | _ -> ()
+  if setup.save_after_pass then
+    Last_end.after_pass ~states:setup.states ~console_id:setup.console_id ~log
+      setup.backend at
 
 let console_run setup ~picture cp ~already_at_start log =
   let roster =

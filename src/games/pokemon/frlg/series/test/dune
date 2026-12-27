@@ -175,7 +175,12 @@
 (test
  (name test_console_start)
  (modules test_console_start)
- (libraries ounit2 gamepilot.frlg_series gamepilot.pokemon_engine))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.live_run
+  gamepilot.frlg_series
+  gamepilot.pokemon_engine))
 
 (rule
  (copy ../../readers/test/fixtures/mgba.probes.jsonl mgba.probes.jsonl))

@@ -32,3 +32,14 @@ val on_saved :
 (** {!Frlg_checkpoints.Checkpoint_run.run}'s [on_saved]: a plan's own save keeps
     its place as the last end, with [--no-save-after-pass] too. [None] on mGBA
     and in a dry run, whose saves are not the console's. *)
+
+val after_pass :
+  states:string ->
+  console_id:string option ->
+  log:(string -> unit) ->
+  Daemon_process.backend ->
+  Pokemon_engine.Pose.observed option ->
+  unit
+(** Keeps where a pass that saved in the game ended. An unknown end (a roaming
+    hunt stops wherever its battle was) replaces the older one too. Nothing on
+    mGBA or in a dry run. *)
