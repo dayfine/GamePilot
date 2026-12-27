@@ -18,6 +18,8 @@ let walking ~speed:(va, vc) place : Tracks.track =
   let t = standing place in
   { t with a = { t.a with vel = va }; c = { t.c with vel = vc } }
 
+(* Seen often enough, but all within a moment. *)
+let just_seen (t : Tracks.track) = { t with seen_for = ms 50. }
 let not_seen_for time (t : Tracks.track) = { t with unseen_for = ms time }
 
 let seen_once place =
@@ -47,10 +49,14 @@ let from_where_the_walk_is_and_looks _ =
   assert_that (Ways.pokemon_room ways (-30.)) (near 0.4)
 
 let not_believed_not_minded _ =
-  let ways = ways [ seen_once (2., 0.) ] in
-  assert_that (Ways.pokemon_room ways 0.) nothing_asked;
-  assert_that (Ways.line_room ways (beside 0.)) nothing_asked;
-  assert_that (Ways.room_at ways ~after:0. (2., 0.)) nothing_asked
+  let not_minded track =
+    let ways = ways [ track ] in
+    assert_that (Ways.pokemon_room ways 0.) nothing_asked;
+    assert_that (Ways.line_room ways (beside 0.)) nothing_asked;
+    assert_that (Ways.room_at ways ~after:0. (2., 0.)) nothing_asked
+  in
+  not_minded (seen_once (2., 0.));
+  not_minded (just_seen (standing (2., 0.)))
 
 let one_left_behind_asks_nothing _ =
   let ways = ways [ standing (-0.2, 0.1) ] in
@@ -67,6 +73,13 @@ let past_one_that_walks _ =
   assert_that (Ways.line_room ways (beside 1.)) (near (-0.6));
   assert_that (Ways.room_at ways ~after:2. (2., 0.)) (near (-0.6));
   assert_that (Ways.room_at ways ~after:2. (2., 1.)) (near (-0.6))
+
+(* A speed as uncertain as this one is none: it is taken to stand. *)
+let past_one_that_may_walk _ =
+  let sure = walking ~speed:(0., -0.5) (2., 1.) in
+  let room track = Ways.pokemon_room (ways [ track ]) 0. in
+  assert_that (room sure) (near (-0.6));
+  assert_that (room { sure with speed_sigma = 0.3 }) (near 0.4)
 
 (* It comes at half the player's speed: 0.1 off at the end of what is judged. *)
 let past_one_that_comes _ =
@@ -115,6 +128,8 @@ let all_passed _ =
   assert_that (passed [ standing (-1., 0.) ]) (is false);
   assert_that (passed [ not_seen_for 500. (standing (-0.2, 0.)) ]) (is false);
   assert_that (passed ~heading:180. [ behind ]) (is false);
+  let from_farther_back = ways ~at:(-2., 0.) [ behind ] in
+  assert_that (Ways.all_passed from_farther_back) (is false);
   assert_that (passed [ not_seen_for 500. (seen_once (-1., 0.)) ]) (is false)
 
 (* One passed is taken to stand: it no longer comes after the walk. *)
@@ -146,7 +161,9 @@ let several _ =
   let several tracks = Ways.several (ways tracks) in
   assert_that (several [ standing (1., 0.) ]) (is false);
   assert_that (several [ standing (1., 0.); seen_once (2., 0.) ]) (is false);
-  assert_that (several [ standing (1., 0.); standing (2., 0.) ]) (is true)
+  assert_that (several [ standing (1., 0.); standing (2., 0.) ]) (is true);
+  let passed = not_seen_for 500. (standing (-1., 0.)) in
+  assert_that (several [ standing (1., 0.); passed ]) (is true)
 
 let () =
   run_test_tt_main
@@ -157,6 +174,7 @@ let () =
            "not believed, not minded" >:: not_believed_not_minded;
            "one left behind asks nothing" >:: one_left_behind_asks_nothing;
            "past one that walks" >:: past_one_that_walks;
+           "past one that may walk" >:: past_one_that_may_walk;
            "past one that comes" >:: past_one_that_comes;
            "in front of one of two" >:: in_front_of_one_of_two;
            "judged only so far" >:: judged_only_so_far;

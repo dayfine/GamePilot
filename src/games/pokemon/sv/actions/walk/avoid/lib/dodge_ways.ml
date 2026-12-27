@@ -20,7 +20,7 @@ let clearance = 0.6
 (* How far ahead a way is judged. *)
 let horizon = 2.6
 
-(* Further back than this and not seen for a while: it is behind the camera. *)
+(* Further back than this and not seen for a while: the walk has passed it. *)
 type passed = { behind : float; unseen_ms : float }
 
 let passed = { behind = 0.3; unseen_ms = 200. }
@@ -79,7 +79,7 @@ let pokemon_room ?horizon t deg =
 let line_step = 0.1
 
 let line_room ?(horizon = horizon) t line =
-  let line_steps = int_of_float (horizon /. line_step) in
+  let line_steps = int_of_float (Float.round (horizon /. line_step)) in
   let gap (track : Tracks.track) (va, vc) s =
     let x, y = line s in
     Float.hypot (track.along +. (va *. s) -. x) (track.across +. (vc *. s) -. y)

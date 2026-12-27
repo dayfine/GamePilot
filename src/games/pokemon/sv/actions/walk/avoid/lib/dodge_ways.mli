@@ -39,12 +39,13 @@ val room : t -> (float -> float * float) -> float
     needs less. *)
 
 val crosses_in_front : t -> float -> bool
-(** Whether the way turned so passes in front of a walking Pokémon: it comes
-    nearest while that one still comes on at it. *)
+(** Whether the way turned so passes in front of a walking Pokémon, within twice
+    {!clearance}: it comes nearest while that one still comes on at it. *)
 
 val room_at : t -> after:float -> float * float -> float
 (** The room of a place on the walk's plane so long from now: the distance to
-    the nearest believed Pokémon or rock, less what it needs. *)
+    the nearest believed Pokémon or rock, less what it needs. A walking Pokémon
+    counts both where it is now and where it will be then. *)
 
 val several : t -> bool
 (** Two or more Pokémon are believed, one just passed among them. *)
