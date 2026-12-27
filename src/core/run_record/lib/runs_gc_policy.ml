@@ -7,6 +7,12 @@ let folder_days = 30.
 let default_ttl =
   { heavy_s = heavy_days *. day_s; folder_s = folder_days *. day_s }
 
+let idle_days = 1.
+let idle_s = idle_days *. day_s
+
+let end_of_idle ~now_s ~last_write_s =
+  if now_s -. last_write_s >= idle_s then Some last_write_s else None
+
 let heavy_names = [ "frames"; "wire.jsonl"; "wire.jsonl.gz" ]
 let record_names = [ "run.json"; "summary.txt"; "KEEP" ]
 let failure_names = [ "failure.png"; "failure.ss" ]

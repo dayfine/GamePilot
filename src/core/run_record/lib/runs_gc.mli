@@ -17,15 +17,16 @@ type report = {
   heavy : int;  (** Folders whose bulk goes. *)
   whole : int;  (** Folders that go. *)
   bytes : int;  (** What goes, in bytes. *)
-  unended : int;  (** Run folders left alone: their run has no end. *)
+  unended : int;  (** Run folders left alone: their run has no end yet. *)
   errors : string list;  (** A folder each, left as it was. *)
 }
 (** What a cleanup deleted, or would. *)
 
-val ended_s : string -> float option
+val ended_s : now_s:float -> string -> float option
 (** When the run in the folder ended: run.json's [ended_ms] once it has a
-    [result], else the folder's newest mtime; with no run.json, the newest
-    mtime; none for a run.json with no result or that does not parse. *)
+    [result], else the folder's newest mtime, as with no run.json; with no
+    result, {!Runs_gc_policy.end_of_idle} of that mtime; none for a run.json
+    that does not parse. *)
 
 val run : options -> now_s:float -> (report, string) result
 (** [Error] only when the runs folder cannot be listed. *)

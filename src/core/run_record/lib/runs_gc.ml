@@ -21,22 +21,26 @@ type report = {
 }
 
 let field k = function `Assoc fields -> List.assoc_opt k fields | _ -> None
+let last_write_s dir = Result.to_option (File_tree.newest_mtime dir)
 
-let end_of_json dir json =
+(* A folder with no result may be in use whatever its run.json says: a console
+   session's folder is used again without its run.json being written again. *)
+let end_of_json ~now_s dir json =
   match (field "result" json, field "ended_ms" json) with
   | Some (`String r), Some (`Int ms) when r <> "" ->
       Some (float_of_int ms /. ms_per_s)
-  | Some (`String r), _ when r <> "" ->
-      Result.to_option (File_tree.newest_mtime dir)
-  | _ -> None
+  | Some (`String r), _ when r <> "" -> last_write_s dir
+  | _ ->
+      Option.bind (last_write_s dir) (fun last_write_s ->
+          P.end_of_idle ~now_s ~last_write_s)
 
-let ended_s dir =
+let ended_s ~now_s dir =
   let run_json = Filename.concat dir "run.json" in
   if Sys.file_exists run_json then
     Option.bind
       (Result.to_option (Repo_io.Json_file.read run_json))
-      (end_of_json dir)
-  else Result.to_option (File_tree.newest_mtime dir)
+      (end_of_json ~now_s dir)
+  else last_write_s dir
 
 (* lstat: a symlink is not a run folder, so the gc never reaches its target. *)
 let is_dir path =
@@ -50,14 +54,14 @@ let is_run_folder o name =
   && is_dir dir
   && (o.is_run name || Sys.file_exists (Filename.concat dir "run.json"))
 
-let folder o name : P.folder =
+let folder o ~now_s name : P.folder =
   let dir = Filename.concat o.runs_dir name in
   let entries =
     Result.value ~default:[] (io (fun () -> Array.to_list (Sys.readdir dir)))
   in
   {
     name;
-    ended_s = ended_s dir;
+    ended_s = ended_s ~now_s dir;
     entries;
     saved = Kept_files.saved ~kept_dir:o.kept_dir ~run:name;
   }
@@ -103,7 +107,7 @@ let count report (step : P.step) = function
 let run o ~now_s =
   let* names = io (fun () -> Sys.readdir o.runs_dir) in
   let folders =
-    List.map (folder o)
+    List.map (folder o ~now_s)
       (List.filter (is_run_folder o) (List.sort compare (Array.to_list names)))
   in
   let unended =
