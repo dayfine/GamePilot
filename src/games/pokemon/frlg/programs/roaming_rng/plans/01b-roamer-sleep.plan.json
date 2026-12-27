@@ -52,11 +52,11 @@
     ]
   },
   "execution": {
-    "menu": "full",
-    "retries": 30
+    "menu": "full"
   },
   "metadata": {
     "phase": "testing",
+    "retries": 30,
     "notes": "Run once after 01a-roamer-chip and before 02-roamer-catch: the shiny roamer asleep at ~42% HP, kept in the save, so each catch try traps and sets up while it sleeps. Needs 02's Haunter and Fly user, no balls. A lost bank reloads, up to 30 times (--retries N)."
   }
 }

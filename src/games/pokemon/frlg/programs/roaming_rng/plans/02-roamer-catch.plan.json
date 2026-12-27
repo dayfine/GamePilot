@@ -52,11 +52,11 @@
     ]
   },
   "execution": {
-    "menu": "full",
-    "retries": 30
+    "menu": "full"
   },
   "metadata": {
     "phase": "testing",
+    "retries": 30,
     "notes": "From the hunt's save, its shiny still roaming (PID, IVs and HP kept). Needs a Lv 100 Haunter knowing Mean Look, Night Shade and Hypnosis (frlg.roamer_catcher trains one), 60 Luxury Balls (--options balls=N), 2 X Accuracies, a free party slot and a Fly user (--options fly_slot=N). Each lost catch reloads the save, up to 30 times (--retries N). Run 01a-roamer-chip first to start every try from a chipped save (the roamer's HP low)."
   }
 }

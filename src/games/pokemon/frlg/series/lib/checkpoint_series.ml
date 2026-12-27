@@ -37,7 +37,7 @@ let start_and_partial (setup : Run.setup) id (plan : Plan.t) =
 (* The checkpoint [id], its end declared by [next]'s plan. *)
 let checkpoint ~plan_dir ~first ~at (setup : Run.setup) (id, options) ~next =
   let route = Plan_dir.route_of_options ~plan_dir setup.program_options in
-  let* plan = load_plan ?route ~options ~plan_dir id in
+  let* plan = load_plan ?route ?retries:setup.retries ~options ~plan_dir id in
   let apply =
     Option.map
       (Frlg_checkpoints.Plan_file.apply_postcondition_options

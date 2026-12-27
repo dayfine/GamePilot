@@ -3,13 +3,13 @@
   "game": "frlg",
   "execution": {
     "menu": "full",
-    "retries": 2,
     "supplies": {
       "lead": "after_brock"
     }
   },
   "metadata": {
     "phase": "testing",
+    "retries": 2,
     "notes": "checkpoint: Cerulean 05.02d: beat the Cerulean Rival and return to Cerulean Center. Ported from the fork's AutoStory plan (StoryData/frlg-05.02c.plan.json)."
   },
   "checkpoint": {

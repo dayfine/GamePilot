@@ -33,6 +33,8 @@ type setup = {
   from_event : (string * string option) option;
       (** --from-event and --to-event: a partial run (Engine_run.Event_range).
       *)
+  retries : int option;
+      (** --retries: each checkpoint's retries, in place of its plan's. *)
   max_rounds : int option;
       (** --max-rounds: a repeating checkpoint's rounds, in place of its plan's
           (testing a few rounds). *)

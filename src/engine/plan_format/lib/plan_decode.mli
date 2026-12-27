@@ -5,7 +5,8 @@
 
     Strict: unknown fields, kinds and built-in args, missing fields, malformed
     poses and repeated event ids are errors naming the file and the field. A
-    game action's args and the [execution] settings are the game's to check. *)
+    game action's args and the [execution] settings are the game's to check, but
+    [retries] there is an error: they belong to the metadata. *)
 
 val format : string
 (** ["gamepilot-checkpoint/1"], what a plan file names and what is written. *)

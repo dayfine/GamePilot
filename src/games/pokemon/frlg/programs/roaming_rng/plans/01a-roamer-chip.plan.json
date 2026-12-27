@@ -52,11 +52,11 @@
     ]
   },
   "execution": {
-    "menu": "full",
-    "retries": 30
+    "menu": "full"
   },
   "metadata": {
     "phase": "testing",
+    "retries": 30,
     "notes": "Run once before 02-roamer-catch: Night Shade takes the shiny roamer to ~35-40% HP, kept in the save, so every catch try spends no turn chipping. Needs 02's Haunter and Fly user, no balls and no free slot. Each lost chip reloads, up to 30 times (--retries N)."
   }
 }

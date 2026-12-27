@@ -3,13 +3,13 @@
   "game": "frlg",
   "execution": {
     "menu": "full",
-    "retries": 2,
     "supplies": {
       "lead": "after_brock"
     }
   },
   "metadata": {
     "phase": "testing",
+    "retries": 2,
     "notes": "Charmander route: Cerulean Rival before Misty. Starts at Cerulean Center (where 05.01 ends), walks north to (23, 7), beats Rival (Pidgeotto, Abra, Rattata, Squirtle), and heals at Cerulean Center."
   },
   "checkpoint": {

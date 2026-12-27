@@ -49,7 +49,7 @@ let living_dex_slot species =
   let* names = Lazy.force species_names in
   Frlg_checkpoints.Egg_parent_plan.living_dex_slot names species
 
-let load_plan ?route ?(options = Run_options.none) ~plan_dir id =
+let load_plan ?route ?retries ?(options = Run_options.none) ~plan_dir id =
   let path = plan_file_for ~route ~plan_dir id in
   let* json = Repo_io.Json_file.read path in
   let* json =
@@ -60,7 +60,7 @@ let load_plan ?route ?(options = Run_options.none) ~plan_dir id =
     Frlg_checkpoints.Plan_file.decode ~source:(Filename.basename path) json
   in
   let* () = Frlg_checkpoints.Checkpoint_run.check_plan plan in
-  Ok (Frlg_actions.Hunt_time_limit.fill ~options plan)
+  Ok (Plan.update ?retries (Frlg_actions.Hunt_time_limit.fill ~options plan))
 
 (* What the checkpoint before [id] promised: its postconditions. *)
 let promised_before ?route ?options ~plan_dir id =
