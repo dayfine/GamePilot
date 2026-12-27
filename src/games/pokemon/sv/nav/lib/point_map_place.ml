@@ -45,9 +45,5 @@ let player (stand : stand) (camera : Wire.Camera_place.camera) : Goal_walk.pose
   let right, ahead = in_map camera in
   let ahead = ahead -. camera_behind ~tilt:stand.tilt in
   let from = stand.player in
-  let turned = radians from.heading in
-  {
-    x = from.x +. (right *. cos turned) +. (ahead *. sin turned);
-    y = from.y -. (right *. sin turned) +. (ahead *. cos turned);
-    heading = Route.wrap (from.heading +. camera.yaw);
-  }
+  let y, x = Plane_frame.(placed (of_pose from) (ahead, right)) in
+  { x; y; heading = Route.wrap (from.heading +. camera.yaw) }

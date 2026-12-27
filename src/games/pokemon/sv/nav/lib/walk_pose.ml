@@ -24,8 +24,7 @@ let heading t = t.heading
 let place t = Path.place t.path (t.x, t.y)
 
 let on_plane t ~ahead ~side =
-  let c = cos (radians t.heading) and s = sin (radians t.heading) in
-  (t.x +. (ahead *. c) -. (side *. s), t.y +. (ahead *. s) +. (side *. c))
+  Plane_frame.placed { at = (t.x, t.y); heading = t.heading } (ahead, side)
 
 let clamp_to_path path (x, y) =
   let pl = Path.place path (x, y) in

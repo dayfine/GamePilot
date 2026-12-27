@@ -81,6 +81,11 @@
  (libraries ounit2 matchers yojson gamepilot.sv_rules gamepilot.sv_nav))
 
 (test
+ (name test_plane_frame)
+ (modules test_plane_frame)
+ (libraries ounit2 matchers gamepilot.sv_nav))
+
+(test
  (name test_flee_landing)
  (modules test_flee_landing)
  (preprocess

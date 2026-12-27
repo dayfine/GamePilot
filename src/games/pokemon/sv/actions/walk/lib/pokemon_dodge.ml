@@ -308,13 +308,15 @@ let moved ?camera_turn ?stick t ~dt_ms ~deg =
         t.tracks;
   }
 
+let origin = (0., 0.)
+
 let along ~stick:(x, y) p =
-  let a = Float.atan2 x y in
-  {
-    ahead = (p.ahead *. cos a) +. (p.side *. sin a);
-    side = (p.side *. cos a) -. (p.ahead *. sin a);
-  }
+  let heading = Sv_nav.Recorded_path.bearing origin (y, x) in
+  let ahead, side =
+    Sv_nav.Plane_frame.seen_from { at = origin; heading } (p.ahead, p.side)
+  in
+  { ahead; side }
 
 let turned deg (x, y) =
-  let a = radians deg in
-  ((x *. cos a) +. (y *. sin a), (y *. cos a) -. (x *. sin a))
+  let y, x = Sv_nav.Plane_frame.placed { at = origin; heading = deg } (y, x) in
+  (x, y)
