@@ -1,8 +1,9 @@
 (** The game's follow camera in the simulated overworld: how the right stick
     moves it, where it stands and what it shows. The rules are the simulator's
     own, not {!Sv_motion.Motion}'s, by which a walk counts: a test of a walk's
-    count would else prove itself. Only the measured turn rate
-    ({!Sv_rules.Camera_turn}) is the same value. GamePilot's own. *)
+    count would else prove itself. The measured turn rate alone is shared
+    ({!Sv_rules.Camera_turn}); the tilt's figures are stated anew. GamePilot's
+    own. *)
 
 type t = {
   heading : float;  (** degrees clockwise from y *)
@@ -40,7 +41,8 @@ val shown :
   box option
 (** Where a thing of this size that stands there is in the picture; none behind
     the camera, or with its middle or its feet out of the picture. Its height is
-    drawn as if it faced the camera: an upright one is taller near by. *)
+    drawn as if it faced the camera: near by, taller than an upright one shows.
+*)
 
 val horizon_row : t -> float
 (** The row at which level ground ends. *)
