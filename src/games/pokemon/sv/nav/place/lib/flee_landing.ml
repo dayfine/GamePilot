@@ -1,6 +1,6 @@
 module Check = Place_check
 
-type off = { usually : float list; rarely : float list; most : float }
+type off = { usually : float list; rarely : float list; error : float }
 type t = { place : Sv_motion.Goal_walk.pose; off : off }
 
 (* By the first places believed after recorded flees. *)
@@ -15,13 +15,13 @@ let far_off_the_battle = 1.5
 let rarely_off_the_battle = [ far_off_the_battle ]
 
 let off_the_count =
-  { usually = usually_off_the_count; rarely = rarely_off_the_count; most = 2. }
+  { usually = usually_off_the_count; rarely = rarely_off_the_count; error = 2. }
 
 let off_the_battle =
   {
     usually = usually_off_the_battle;
     rarely = rarely_off_the_battle;
-    most = far_off_the_battle;
+    error = far_off_the_battle;
   }
 
 type offset = { back : float; right : float }
