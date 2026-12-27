@@ -1,8 +1,8 @@
 // core.find@1: the fork's fixed blob pipeline on one box of a frame. Colour
 // filter (one mask per RGB range, OpenCV inRange), then waterfill (4-connected
-// components, as the fork's Kernels/Waterfill fills; OpenCV
-// connectedComponentsWithStats), then a size filter, then per blob the scores
-// a reader asked for. It mirrors CommonTools/Images/WaterfillUtilities.cpp
+// components, as the fork's Kernels/Waterfill fills; patches_of in
+// mask_patches.h), then a size filter, then per blob the scores a reader asked
+// for. It mirrors CommonTools/Images/WaterfillUtilities.cpp
 // (match_template_by_waterfill) and CommonTools/ImageMatch/
 // WaterfillTemplateMatcher.cpp with ExactImageMatcher.cpp (the template
 // score); the stray share and the shape overlap are the two blob tests of
