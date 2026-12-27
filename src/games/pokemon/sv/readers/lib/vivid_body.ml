@@ -11,6 +11,13 @@ type rule = {
   possible : box -> bool;
 }
 
+(* What else the picture holds, to tell a body from. *)
+type around = {
+  olives : Wire.Blob_find.blob list;
+  warms : Wire.Blob_find.blob list;
+  paints : Wire.Blob_find.blob list;
+}
+
 let any_ring = 0.
 
 (* Yellow is a Raichu's or a Girafarig's body; a hall's painted floor is
@@ -81,9 +88,7 @@ let shaded_pink =
 
 (* The whole body before its bright part: the first one read is kept. *)
 let rules = [ yellow; orange; light_blue; shaded_pink; hot_pink ]
-
-let pieces colour =
-  List.filter (fun b -> Standout_colours.is colour b && usable b)
+let of_colour colour = List.filter (Standout_colours.is colour)
 
 (* Arven's vest is yellow, and his pack beside it olive: in the sun half as large
    as the vest, or more, in pieces up to the vest's width away. *)
@@ -101,26 +106,52 @@ let most_ring =
       Float.max most (Option.value ~default:0. b.ground))
     0.
 
-let fits rule box ~px ~ring =
+(* A companion's shoe or pack is as low and as short as a Pokémon half hidden by
+   the player or a hill's edge, but not so yellow: more of it is as green as
+   paint. *)
+let most_paint = Standout_looks.low_warm_look.paint_of_warm
+
+let unpainted around box =
+  let sum_in blobs = pixels_of_all (List.filter (inside box) blobs) in
+  within most_paint (sum_in around.paints /. Float.max 1. (sum_in around.warms))
+
+let possible rule around box =
+  rule.possible box
+  || rule.colour = Standout_colours.Yellow
+     && Standout_place.possible_beside_hair_and_pack box
+     && unpainted around box
+
+let fits rule around box ~px ~ring =
   let w = width box and h = height box in
   within rule.aspect (w /. h)
   && within rule.solid (px /. (w *. h))
   && within rule.tall h && w >= rule.least_width && px >= rule.least_px
-  && ring >= rule.least_ring && rule.possible box
+  && ring >= rule.least_ring && possible rule around box
 
-let body ~olives rule pieces =
+let body around rule pieces =
   let px = pixels_of_all pieces and ring = most_ring pieces in
   match pieces with
   | [] -> None
   | first :: rest ->
       let box = box_around first rest in
-      if fits rule box ~px ~ring && not (on_a_pack ~olives ~px box) then
-        Some box
+      if
+        fits rule around box ~px ~ring
+        && not (on_a_pack ~olives:around.olives ~px box)
+      then Some box
       else None
 
-let seen blobs =
-  let olives = pieces Standout_colours.Olive blobs in
+let seen all =
+  let blobs = List.filter (fun b -> usable b) all in
+  let around =
+    {
+      olives = of_colour Standout_colours.Olive blobs;
+      warms = of_colour Standout_colours.Warm all;
+      paints = of_colour Standout_colours.Wall_paint all;
+    }
+  in
   List.concat_map
     (fun rule ->
-      pieces rule.colour blobs |> joined |> List.filter_map (body ~olives rule))
+      of_colour rule.colour blobs
+      |> joined
+      |> List.filter_map (body around rule))
     rules

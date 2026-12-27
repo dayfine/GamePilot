@@ -14,3 +14,8 @@ val possible_but_low : Standout_shapes.box -> bool
 val possible_beside_player : Standout_shapes.box -> bool
 (** The same for a colour the player has none of: a Pokémon half behind the
     player counts. *)
+
+val possible_beside_hair_and_pack : Standout_shapes.box -> bool
+(** {!possible_beside_player} or a {!part_of_a_person}, but not where the
+    player's hair or pack may be: a Pokémon half behind the player counts only
+    beside the legs. *)
