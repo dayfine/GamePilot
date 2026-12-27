@@ -101,6 +101,24 @@ let a_plane_laid_anew _ =
     (Planned.believed plan ~walk)
     (elements_are (List.map same_place before))
 
+(* A quarter turn round while one read too near comes up: how the player ran is
+   still known, so it is not taken to walk, and no turn wider than 30 follows. *)
+let a_pace_outlives_a_plane_laid_anew _ =
+  let laid_anew run =
+    let from = Pose.player (Line.pose run.walk) in
+    let onto = Pose.player (Line.pose line_to_the_right) in
+    {
+      run with
+      walk = line_to_the_right;
+      plan = Planned.carried run.plan ~from ~onto;
+    }
+  in
+  let see (run, wild) i =
+    too_near ((if i = 25 then laid_anew run else run), wild) i
+  in
+  let run, _ = List.fold_left see (start Line.on_line, (3., 0.6)) (ticks 200) in
+  assert_that (widest_dodge run) (float_equal 30.)
+
 let () =
   run_test_tt_main
     ("a dodge on a new stretch"
@@ -110,4 +128,5 @@ let () =
            "a mark outlives it" >:: a_mark_outlives_a_new_stretch;
            "a speed outlives it" >:: a_speed_outlives_a_new_stretch;
            "a plane laid anew" >:: a_plane_laid_anew;
+           "a pace outlives it" >:: a_pace_outlives_a_plane_laid_anew;
          ])

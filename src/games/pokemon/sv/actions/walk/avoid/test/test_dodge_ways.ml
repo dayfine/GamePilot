@@ -17,9 +17,9 @@ let not_seen_for time (t : Tracks.track) = { t with unseen_for = ms time }
 let seen_once place =
   Tracks.standing ~along:(fst place) ~across:(snd place) ~hits:1
 
-let ways ?(at = (0., 0.)) ?(heading = 0.) ?(rocks = []) ?(known = []) tracks :
-    Ways.t =
-  { at; heading; tracks; rocks; known }
+let ways ?(at = (0., 0.)) ?(heading = 0.) ?(pace = (0., 0.)) ?(rocks = [])
+    ?(known = []) tracks : Ways.t =
+  { at; heading; pace; tracks; rocks; known }
 
 (* Straight on, this far to the right of the walk's line. *)
 let beside across after = (after, across)
@@ -72,6 +72,14 @@ let past_one_that_may_walk _ =
   let room track = Ways.pokemon_room (ways [ track ]) 0. in
   assert_that (room sure) (near (-0.6));
   assert_that (room { sure with speed_sigma = 0.3 }) (near 0.4)
+
+(* Read too near by a player who runs to the right of the line, it seems to come
+   along: it is judged where it stands. *)
+let past_one_that_runs_along _ =
+  let along = walking ~speed:(0.3, 0.4) (2., -1.2) in
+  let room pace = Ways.pokemon_room (ways ~pace [ along ]) 0. in
+  assert_that (room (0.6, 0.8)) (near 0.6);
+  assert_that (room (0.6, -0.8)) (lt (module Float_ord) 0.)
 
 (* It comes at half the player's speed: 0.1 off at the end of what is judged. *)
 let past_one_that_comes _ =
@@ -167,6 +175,7 @@ let () =
            "one left behind asks nothing" >:: one_left_behind_asks_nothing;
            "past one that walks" >:: past_one_that_walks;
            "past one that may walk" >:: past_one_that_may_walk;
+           "past one that runs along" >:: past_one_that_runs_along;
            "past one that comes" >:: past_one_that_comes;
            "in front of one of two" >:: in_front_of_one_of_two;
            "judged only so far" >:: judged_only_so_far;

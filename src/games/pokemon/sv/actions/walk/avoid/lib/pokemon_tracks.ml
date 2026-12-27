@@ -80,7 +80,7 @@ let finished ?(sure = false) ~axes ~hits ~unseen_for ~seen_for a c =
 
 (* A Pokémon coming at the walk is believed sooner than one going its way:
    its speed counts once it stands out by [closing_sigmas], another's by [other_sigmas]. *)
-let speed ?(scale = fixed) ~walk:(x, y) track =
+let speed ?(scale = fixed) ?(pace = (0., 0.)) ~walk:(x, y) track =
   let va, vc = Frame.along_axes (-.track.axes) (track.a.vel, track.c.vel) in
   let closing =
     ((track.along -. x) *. va) +. ((track.across -. y) *. vc) < 0.
@@ -88,7 +88,7 @@ let speed ?(scale = fixed) ~walk:(x, y) track =
   let sigmas = if closing then scale.closing_sigmas else scale.other_sigmas in
   if
     track.seen_for >= Time_duration.of_ms scale.speed_after_ms
-    && Float.hypot va vc > sigmas *. track.speed_sigma
+    && Player_pace.beyond pace (va, vc) > sigmas *. track.speed_sigma
   then (va, vc)
   else (0., 0.)
 

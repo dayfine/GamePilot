@@ -3,6 +3,7 @@ module Tracks = Pokemon_tracks
 type t = {
   at : float * float;
   heading : float;
+  pace : float * float;
   tracks : Tracks.track list;
   rocks : Rock_room.points;
   known : Rock_room.points;
@@ -37,7 +38,8 @@ let stands = (0., 0.)
 
 (* One passed stands, as far as anyone knows. *)
 let speed t track =
-  if is_passed t track then stands else Tracks.speed ~scale ~walk:t.at track
+  if is_passed t track then stands
+  else Tracks.speed ~scale ~pace:t.pace ~walk:t.at track
 
 (* A speed is a guess from a few pictures: it may ask for more room, and never
    for less than the Pokémon needs if it stands where it is. *)

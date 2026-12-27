@@ -56,6 +56,18 @@ let turned_to want =
 
 let clear_of_it = at_least (Sv_avoid.Dodge_ways.clearance -. 0.1)
 
+(* Read much too near it seems to run along, and it stands: the first turn is
+   enough, and none wider follows. *)
+let one_turn_from_one_read_too_near _ =
+  let widest line place =
+    let run, _ = List.fold_left too_near (start line, place) (ticks 200) in
+    widest_dodge run
+  in
+  assert_that
+    (List.map (widest Line.on_line) [ (4., 0.6); (4., -0.6); (5., 0.3) ])
+    (each (float_equal 15.));
+  assert_that (widest line_to_the_right (4., 0.6)) (float_equal 15.)
+
 let none_for_one_beside_the_way _ =
   let none wilds =
     let run, _, _ = past ~n:40 wilds in
@@ -447,6 +459,7 @@ let () =
            "stays in its room" >:: stays_in_its_room;
            "only the other side is free" >:: only_the_other_side_is_free;
            "two are passed on one side" >:: two_are_passed_on_one_side;
+           "one turn from one read too near" >:: one_turn_from_one_read_too_near;
            "never across one read as two" >:: never_across_one_read_as_two;
            "not into a boulder" >:: not_into_a_boulder;
            "not over a known ledge" >:: not_over_a_known_ledge;

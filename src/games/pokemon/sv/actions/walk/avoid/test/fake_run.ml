@@ -55,3 +55,25 @@ let look ?(ms = step_ms) ?(stick = (0., 1.)) ?(ground = wide) run things =
 
 let picture ?ms ?ground run places =
   look ?ms ?ground run { nothing with pokemon = List.map place places }
+
+let look_ms = 33.
+
+(* A look at one that stands [ahead] and [side] of the player, read at less than
+   half as far and never twice alike; then where it stands from there. *)
+let too_near (run, (ahead, side)) i =
+  let share = 0.4 +. (0.06 *. sin (float_of_int i /. 3.)) in
+  let read = if ahead > 0. then [ (share *. ahead, share *. side) ] else [] in
+  let run = picture ~ms:look_ms run read in
+  let a = Sv_avoid.Overworld_camera.radians (List.hd run.turns)
+  and ran = look_ms /. 1000. in
+  (run, (ahead -. (ran *. cos a), side -. (ran *. sin a)))
+
+(* The widest turn made from a Pokémon. *)
+let widest_dodge run =
+  List.fold_left Float.max 0. (List.map Float.abs run.dodged)
+
+(* A line that leads to the right of its plane's own way, the player on it. *)
+let line_to_the_right =
+  Line.moved
+    (Line.on_path (Path.of_points [ (0., 0.); (0., 30.) ]))
+    ~camera_turn:90. ~dt_ms:0. ~deg:0.
