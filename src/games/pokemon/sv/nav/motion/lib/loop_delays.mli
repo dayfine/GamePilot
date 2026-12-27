@@ -1,7 +1,7 @@
 (** How late the loop from a picture to the sticks is on one setup: a console,
-    its capture card and its daemon. An input of a walk, which derives what it
-    waits for from it; another setup, a replay and a scripted daemon each differ
-    in these. GamePilot's own. *)
+    its capture card and its daemon. An input of a walk: how long one waits
+    follows from it ({!Loop_limits}). Another setup, a replay and a scripted
+    daemon each differ in these. GamePilot's own. *)
 
 type t = {
   picture_lag_ms : float;

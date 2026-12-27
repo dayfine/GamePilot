@@ -14,6 +14,14 @@ let those_that_hold_the_swap _ =
   assert_that on_console.turn_ahead_s (ms 0.24);
   assert_that on_console.runs_out_ms (ms 1_000.)
 
+let those_that_do_not _ =
+  assert_that on_console.ahead_ms (ms 350.);
+  assert_that on_console.latest_ms (ms 300.);
+  assert_that on_console.taken_by_ms (ms 350.);
+  assert_that on_console.oldest_ms (ms 3_000.);
+  assert_that on_console.oldest_taken_ms (ms 3_500.);
+  assert_that on_console.on_one_picture_ms (ms 4_000.)
+
 let a_slower_swap_moves_them _ =
   let slower = Limits.of_delays { Delays.on_console with swap_ms = 260 } in
   assert_that slower.turn_ahead_s (ms 0.34);
@@ -35,6 +43,7 @@ let () =
     ("loop limits"
     >::: [
            "the swap in them" >:: those_that_hold_the_swap;
+           "the fixed ones" >:: those_that_do_not;
            "a slower swap" >:: a_slower_swap_moves_them;
            "a picture's age" >:: a_picture_ages_in_order;
            "one way at a time" >:: a_way_is_taken_or_dropped_before_the_next;

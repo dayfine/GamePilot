@@ -19,7 +19,8 @@ type t = private {
           [latest_ms] together: the oldest way laid may still be late. *)
   on_one_picture_ms : float;
       (** no way lasts longer than this after its picture. Above
-          [oldest_taken_ms] and a swap: a way taken has sticks left to run. *)
+          [oldest_taken_ms] and a swap of less than 500 ms: a way taken has
+          sticks left to run. *)
   runs_out_ms : float;
       (** with less left to run, the walk is led on: time for a way's start, for
           it to be late and for the swap *)
