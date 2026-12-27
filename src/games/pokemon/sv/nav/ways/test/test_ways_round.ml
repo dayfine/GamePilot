@@ -95,9 +95,35 @@ let test_from_right_at_a_rock _ =
     (from [ rock ] start [ place (-2.96) 2.04 ])
     (elements_are [ keeps ~start [ rock ] ~room:0.1 (gt (module Int_ord) 1) ])
 
+let crosses hazards way =
+  let rec go = function
+    | a :: (b :: _ as rest) -> Room.crosses (Room.known hazards) a b || go rest
+    | _ -> false
+  in
+  go way
+
+(* The place to run to is on the other side of a line right beside the player.
+   *)
+let test_round_the_end_of_a_line _ =
+  let ways kind x =
+    let across = [ hazard kind [ (1., -3.); (1., 3.) ] ] in
+    let start = place x 0. in
+    from across start [ place 4. 0.5 ]
+    |> List.map (fun way -> crosses across (start :: way))
+  in
+  let beside = [ 0.5; 0.8; 0.85; 0.9; 0.95; 0.98 ] in
+  let round = each (elements_are [ equal_to false ]) in
+  assert_that (List.map (ways Drop) beside) round;
+  assert_that (List.map (ways Wall) beside) round
+
+(* One of the next three, unless it is further than 9. *)
 let test_joins_a_later_place _ =
   let near = [ place 0. 2.; place 0. 8.; place 0. 20. ] in
-  assert_that (from [] (place 0. 0.) near) (size_is 2)
+  assert_that (from [] (place 0. 0.) near) (size_is 2);
+  assert_that
+    (from [] (place 0. 0.)
+       (List.init 5 (fun k -> place 0. (float_of_int k +. 1.))))
+    (size_is 3)
 
 (* Straight to the second place, which costs less than by the first. *)
 let test_the_cheapest_first _ =
@@ -118,6 +144,7 @@ let () =
            "a drop" >:: test_keeps_off_a_drop;
            "no way out" >:: test_no_way_out;
            "right at a rock" >:: test_from_right_at_a_rock;
+           "round a line's end" >:: test_round_the_end_of_a_line;
            "a later place" >:: test_joins_a_later_place;
            "near the line" >:: test_near_the_line;
            "the cheapest first" >:: test_the_cheapest_first;

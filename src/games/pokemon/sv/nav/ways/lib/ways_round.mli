@@ -1,7 +1,7 @@
 (** Ways round the known rocks from where the player is to the places of a
     route, searched on a grid of cells and pulled tight to a few straight legs:
-    short, with room to every rock and drop, near the route's own line.
-    GamePilot's own. *)
+    short, with room to every rock and drop, never across a wall or a drop, near
+    the route's own line. GamePilot's own. *)
 
 val from :
   Ground_room.ground ->

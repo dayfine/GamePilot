@@ -89,6 +89,23 @@ let at ground p =
 let drops = List.filter (fun o -> o.kind = Route.Drop)
 let rocks = List.filter (fun o -> o.kind <> Route.Drop)
 
+(* Which side of the line through a and b, by its sign. *)
+let side_of ((a, b) : side) (p : Route.point) =
+  ((b.x -. a.x) *. (p.y -. a.y)) -. ((b.y -. a.y) *. (p.x -. a.x))
+
+(* From off the line to it or past it, between its ends. *)
+let meets from upto ((a, b) as line) =
+  let before = side_of line from in
+  before <> 0.
+  && before *. side_of line upto <= 0.
+  && side_of (from, upto) a > 0. <> (side_of (from, upto) b > 0.)
+
+let crosses ground from upto =
+  List.exists
+    (fun { kind; sides; _ } ->
+      kind <> Route.Rock && List.exists (meets from upto) sides)
+    ground
+
 type look = { every_ms : int; for_ms : int }
 
 let looked_along = { every_ms = 50; for_ms = 6_000 }
@@ -99,31 +116,32 @@ type stuck = { deepest : float; free_within_ms : int; as_near : float }
 
 let stuck = { deepest = 0.4; free_within_ms = 1_000; as_near = 0.02 }
 
-(* The rooms from the first free one on, how many come before it, and the least
-   of those. *)
+(* The places with their rooms from the first free one on, how many come before
+   it, and the least room of those. *)
 let rec free ?(n = 0) ?(least = infinity) = function
-  | room :: _ as rest when room >= touches -> Some (n, least, rest)
-  | room :: rest -> free ~n:(n + 1) ~least:(Float.min least room) rest
+  | (_, room) :: _ as rest when room >= touches -> Some (n, least, rest)
+  | (_, room) :: rest -> free ~n:(n + 1) ~least:(Float.min least room) rest
   | [] -> None
 
-let gets_free ~first (n, least, _) =
+let gets_free ground (start, first) (n, least, rest) =
   n * looked_along.every_ms <= stuck.free_within_ms
   && least >= first -. stuck.as_near
+  && match rest with (p, _) :: _ -> not (crosses ground start p) | [] -> true
 
-let without_the_start = function
-  | first :: _ as rooms when first > -.stuck.deepest && first < touches ->
-      Option.bind (free rooms) (fun found ->
-          let _, _, rest = found in
-          if gets_free ~first found then Some rest else None)
-      |> Option.value ~default:rooms
-  | rooms -> rooms
+let without_the_start ground = function
+  | ((_, room) as first) :: _ as way
+    when room > -.stuck.deepest && room < touches -> (
+      match free way with
+      | Some ((_, _, rest) as found) when gets_free ground first found -> rest
+      | Some _ | None -> way)
+  | way -> way
 
 let along ground places =
   if is_open ground then infinity
   else
-    List.map (at ground) places
-    |> without_the_start
-    |> List.fold_left Float.min infinity
+    List.map (fun p -> (p, at ground p)) places
+    |> without_the_start ground
+    |> List.fold_left (fun least (_, room) -> Float.min least room) infinity
 
 let places_on_a_ring = 8
 

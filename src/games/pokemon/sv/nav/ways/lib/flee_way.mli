@@ -1,7 +1,8 @@
 (** The first way after a flee, when only the counted landing says where the
     player is: it may be a second of running off, and now and then far more. The
-    way that leads into a known rock or over a drop from the fewest of the
-    landings that may be. GamePilot's own. *)
+    fewer of those landings a way meets a known rock or a drop from, the better,
+    a drop being worst; against that it weighs how far the way turns aside, and
+    that the camera does not show it. GamePilot's own. *)
 
 val first :
   Ground_room.ground ->

@@ -17,6 +17,12 @@ val touches : float
 val at : ground -> Sv_rules.Goal_route.point -> float
 (** From this place to the nearest; [infinity] on open ground. *)
 
+val crosses :
+  ground -> Sv_rules.Goal_route.point -> Sv_rules.Goal_route.point -> bool
+(** Whether straight on from the first place to the second the player comes to
+    the line of a wall or a drop. From a place on the line itself they do not.
+*)
+
 val drops : ground -> ground
 (** Those of it the player falls over. *)
 
@@ -38,7 +44,7 @@ val looked_along : look
 val along : ground -> Sv_rules.Goal_route.point list -> float
 (** The least over these places of a way. For a player who touches something
     already it counts from where they are free, if they come no nearer until
-    then and are free soon. *)
+    then, are free soon and have crossed no wall or drop. *)
 
 val from_around :
   ground -> rings:float list -> Sv_rules.Goal_route.point list -> float list

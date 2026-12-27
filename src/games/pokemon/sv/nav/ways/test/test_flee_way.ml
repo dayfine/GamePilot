@@ -33,9 +33,9 @@ let straight : Path.t =
     ending = Last_point;
   }
 
-let first ?way_on hazards =
-  Sv_ways.Flee_way.first (Room.known hazards) ~runs:Straight_runs.runs
-    ~course:0. landing way_on
+let first ?way_on ?(course = 0.) hazards =
+  Sv_ways.Flee_way.first (Room.known hazards) ~runs:Straight_runs.runs ~course
+    landing way_on
 
 (* Its one point, as a direction. *)
 let sideways check =
@@ -57,6 +57,10 @@ let test_away_from_a_rock_the_landing_may_be_near _ =
   assert_that
     (first ~way_on:straight [ square Drop ~left:0.3 ~right:4. ])
     (sideways (lt (module Float_ord) (-10.)))
+
+(* The camera shows no way further aside than 60. *)
+let test_where_the_camera_looks _ =
+  assert_that (first ~course:90. []) (sideways (float_equal ~epsilon:0.01 60.))
 
 (* A rock rather than a drop, also behind the camera. *)
 let test_a_rock_rather_than_a_drop _ =
@@ -88,6 +92,7 @@ let () =
     >::: [
            "free" >:: test_the_way_on_where_it_is_free;
            "a rock" >:: test_away_from_a_rock_the_landing_may_be_near;
+           "the camera" >:: test_where_the_camera_looks;
            "a drop" >:: test_a_rock_rather_than_a_drop;
            "not to be run" >:: test_a_way_that_cannot_be_run_is_left_out;
          ])

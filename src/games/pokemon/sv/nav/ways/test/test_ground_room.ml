@@ -61,6 +61,38 @@ let test_from_a_place_not_well_known _ =
   assert_that (List.filter (fun room -> room < 0.) (from 0.6)) (size_is 1);
   assert_that (List.hd (from 0.6)) (near 0.5)
 
+let test_a_start_inside_is_left_out _ =
+  let from hazard =
+    Room.from_around (Room.known [ hazard ]) ~rings:[ 0.; 0.5 ]
+      [ place 1.55 5.; place 0. 5. ]
+  in
+  assert_that (from rock) (size_is 8);
+  assert_that (from (hazard Drop [ (2.05, 4.); (2.05, 6.) ])) (size_is 8)
+
+let test_across_a_line _ =
+  let bent kind = Room.known [ hazard kind [ (0., 0.); (2., 2.); (4., 0.) ] ] in
+  let over ?(kind = Route.Drop) from upto =
+    Room.crosses (bent kind) from upto
+  in
+  let across = equal_to true and not_across = equal_to false in
+  assert_that (over (place 1. 2.) (place 1. 0.)) across;
+  assert_that (over ~kind:Wall (place 1. 2.) (place 1. 0.)) across;
+  assert_that (over ~kind:Rock (place 1. 2.) (place 1. 0.)) not_across;
+  assert_that (over (place 2. 3.) (place 2. 1.)) across;
+  assert_that (over (place 1. 2.) (place 1. 1.)) across;
+  assert_that (over (place 1. 1.) (place 1. 0.)) not_across;
+  assert_that (over (place 1. 2.) (place 1. 1.1)) not_across;
+  assert_that (over (place (-1.) 2.) (place (-1.) (-2.))) not_across
+
+(* From .02 beside it, in steps of .05: nowhere nearer than at the start. *)
+let test_over_a_drop_from_right_beside_it _ =
+  let drop = hazard Drop [ (-3., 0.); (3., 0.) ] in
+  let along heading =
+    Room.along (Room.known [ drop ]) (ahead (0., -0.02, heading) 3.)
+  in
+  assert_that (along 0.) (lt (module Float_ord) 0.);
+  assert_that (along 180.) (ge (module Float_ord) 0.1)
+
 let () =
   run_test_tt_main
     ("ground room"
@@ -69,5 +101,8 @@ let () =
            "a line" >:: test_a_line_has_no_inside;
            "a way" >:: test_a_way_past_a_rock;
            "around" >:: test_from_a_place_not_well_known;
+           "around, inside" >:: test_a_start_inside_is_left_out;
+           "across" >:: test_across_a_line;
+           "over a drop" >:: test_over_a_drop_from_right_beside_it;
            "from beside" >:: test_from_beside_a_rock;
          ])

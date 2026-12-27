@@ -25,14 +25,18 @@ type cost = {
 let cost =
   { room = 0.7; close = 4.; on_line = 0.8; off_line = 2.; furthest = 3. }
 
-(* Closer than this no way leads, but from beside a rock the first second may,
-   if it comes no nearer. *)
+(* Closer than this no way leads, but the first second may from beside a rock, if
+   it comes no nearer, and from beside a wall or a drop, if it stays on this
+   side. *)
 let clear = 0.1
 let least_room = Ground_room.touches +. clear
 let feet = 1.
 let deepest = -0.4
 
 type grid = {
+  here : Route.point;
+  crosses : Route.point -> Route.point -> bool;
+      (** the way between crosses a wall or a drop *)
   low : Route.point;
   columns : int;
   rows : int;
@@ -69,7 +73,8 @@ let point_of grid k : Route.point =
     y = grid.low.y +. (cell_s *. float_of_int (k / grid.columns));
   }
 
-let make cost_at ~margin (spots : Route.point list) =
+let make ground cost_at ~margin here others =
+  let spots = here :: others in
   let bound pick within = List.fold_left within (pick (List.hd spots)) in
   let of_all pick within = bound pick within (List.map pick spots) in
   let x (p : Route.point) = p.x and y (p : Route.point) = p.y in
@@ -81,7 +86,16 @@ let make cost_at ~margin (spots : Route.point list) =
   in
   let columns = cells (of_all x Float.max) low.x
   and rows = cells (of_all y Float.max) low.y in
-  let grid = { low; columns; rows; costs = [||] } in
+  let grid =
+    {
+      here;
+      crosses = Ground_room.crosses ground;
+      low;
+      columns;
+      rows;
+      costs = [||];
+    }
+  in
   let cost k = lazy (cost_at (point_of grid k)) in
   { grid with costs = Array.init (columns * rows) cost }
 
@@ -108,7 +122,7 @@ let leg_cost grid (a : Route.point) (b : Route.point) =
   let rec sum k total =
     if k > n || total = infinity then total else sum (k + 1) (total +. at k)
   in
-  far *. sum 0 0. /. float_of_int (n + 1)
+  if grid.crosses a b then infinity else far *. sum 0 0. /. float_of_int (n + 1)
 
 let around =
   let one = [ -1; 0; 1 ] in
@@ -138,11 +152,18 @@ type search = {
   came : int array;
 }
 
+(* Only by the player's feet are cells free on both sides of a line, so near to
+   it. *)
+let steps_over grid ~start from k =
+  let place k = if k = start then grid.here else point_of grid k in
+  Route.distance (place k) grid.here < feet +. cell_s
+  && grid.crosses (place from) (place k)
+
 (* On to a neighbour, if no cheaper way there is known. *)
-let reach grid { far; came } from next (k, half) =
+let reach grid ~start { far; came } from next (k, half) =
   let costs = half *. (cost grid from +. cost grid k) in
   let there = far.(from) +. costs in
-  if there < far.(k) then (
+  if there < far.(k) && not (steps_over grid ~start from k) then (
     far.(k) <- there;
     came.(k) <- from;
     Nearest.add (there, k) next)
@@ -155,7 +176,7 @@ let search grid start goals =
     { far = Array.make cells infinity; came = Array.make cells start }
   in
   let on k next =
-    List.fold_left (reach grid found k) next (neighbours grid k)
+    List.fold_left (reach grid ~start found k) next (neighbours grid k)
   in
   let rec go goals next =
     match (goals, Nearest.min_elt_opt next) with
@@ -216,7 +237,7 @@ let from ground ~line ~off_drops here places =
   let goals = goals here places in
   let cost_at = cell_cost ground ~line ~off_drops here in
   let found margin =
-    let grid = make cost_at ~margin (here :: List.map fst goals) in
+    let grid = make ground cost_at ~margin here (List.map fst goals) in
     let start = cell_of grid here in
     free_to_leave grid start;
     let found =
