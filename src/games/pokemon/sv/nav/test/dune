@@ -21,6 +21,13 @@
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
 
 (test
+ (name test_sent_sticks)
+ (modules test_sent_sticks)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_nav))
+
+(test
  (name test_walk_aim)
  (modules test_walk_aim)
  (preprocess
