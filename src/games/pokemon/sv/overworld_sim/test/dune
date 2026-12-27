@@ -1,4 +1,15 @@
 (test
  (name test_overworld_world)
  (modules test_overworld_world)
- (libraries ounit2 gamepilot.wire gamepilot.sv_overworld_sim))
+ (libraries ounit2 matchers gamepilot.wire gamepilot.sv_overworld_sim))
+
+(test
+ (name test_overworld_camera)
+ (modules test_overworld_camera)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_walk
+  gamepilot.sv_overworld_sim))

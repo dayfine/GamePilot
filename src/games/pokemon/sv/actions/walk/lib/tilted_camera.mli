@@ -9,6 +9,17 @@ type pokemon = Overworld_camera.pokemon = {
 }
 (** Where a Pokémon stands on the ground, from the player. *)
 
+type view = {
+  behind : float;  (** the camera behind the player *)
+  height : float;  (** the camera over the player's feet *)
+  pitch_deg : float;  (** down positive *)
+}
+(** The camera's geometry. *)
+
+val view : tilt:float -> view
+(** The follow camera at this tilt: it stands higher and farther back the more
+    it looks down. *)
+
 val ground_position :
   tilt:float -> Sv_readers.Overworld_pokemon.sighting -> pokemon
 (** Where a sighting stands, the camera tilted down by [tilt] degrees: by its
