@@ -1,9 +1,14 @@
 module Args = Sv_rules.Walk_args
 
+(* How fast a pushed left stick runs the player: the same however far it is
+   pushed, or in proportion to the push and no more than a full one. *)
+type pace = Full | By_push
+
 type run_figures = {
   lag_ms : float;  (** the run answers the left stick so much later *)
   dead_zone : float;  (** a push this little along an axis is none along it *)
   runs_from : float;  (** pushed so far in all, the player runs *)
+  pace : pace;
 }
 
 type factor = { down : float; factor : float }
@@ -28,7 +33,8 @@ type t = {
   camera : camera_figures;
   steps : steps;
   nearest_ms : float;
-      (** the times at which the sticks change count to the nearest such *)
+      (** the times at which the sticks change count to the nearest such; 0 for
+          exact ones *)
 }
 
 (* The turn leaves two things out: a press under 100 ms loses 15 ms when the
@@ -56,27 +62,39 @@ let still_push = 0.3
 let on_foot =
   {
     run =
-      { lag_ms = 100.; dead_zone = 0.105; runs_from = Float.succ still_push };
+      {
+        lag_ms = 100.;
+        dead_zone = 0.105;
+        runs_from = Float.succ still_push;
+        pace = Full;
+      };
     camera;
     steps = { step_ms = 5.; turn_share = 1. };
     nearest_ms = 5.;
+  }
+
+let on_foot_by_push =
+  {
+    run = { lag_ms = 0.; dead_zone = 0.; runs_from = 0.2; pace = By_push };
+    camera;
+    steps = { step_ms = 20.; turn_share = 0.5 };
+    nearest_ms = 0.;
   }
 
 let ms_per_s = 1000.
 let half_turn = 180.
 let radians deg = deg *. Float.pi /. half_turn
 
-type run = {
-  pace : float;  (** seconds of running a second; 0 for a stand *)
-  aside : float;  (** its direction from the camera's *)
-}
-(** The run a left stick gives. *)
+type run = { pace : float; aside : float }
 
 let run { run = figures; _ } (x, y) =
   let counted push = if Float.abs push > figures.dead_zone then push else 0. in
   let side = counted x and ahead = counted y in
   let push = Float.hypot side ahead in
-  let pace = if push < figures.runs_from then 0. else 1. in
+  let pace =
+    if push < figures.runs_from then 0.
+    else match figures.pace with Full -> 1. | By_push -> Float.min 1. push
+  in
   { pace; aside = Float.atan2 side ahead *. half_turn /. Float.pi }
 
 let turn_rate t push = push *. t.camera.turn_deg_per_ms
@@ -132,7 +150,10 @@ let rec beside lefts rights =
 
 (* The moves, each with how long it counts. *)
 let timed t moves =
-  let counted at_ms = Float.round (at_ms /. t.nearest_ms) *. t.nearest_ms in
+  let counted at_ms =
+    if t.nearest_ms = 0. then at_ms
+    else Float.round (at_ms /. t.nearest_ms) *. t.nearest_ms
+  in
   let add began (m : Args.stick_move) =
     let ended = began +. float_of_int m.hold_ms in
     (ended, (m, counted ended -. counted began))
@@ -156,6 +177,11 @@ let pose_after t ~before pose moves : Goal_walk.pose =
     Seq.fold_left (fun _ at -> at) pose (places t ~before pose moves)
   in
   { ended with heading = Sv_rules.Goal_route.wrap ended.heading }
+
+let line t moves =
+  places t ~before:(0., 0.) { x = 0.; y = 0.; heading = 0. } moves
+  |> Seq.map (fun { Goal_walk.x; y; _ } -> (y, x))
+  |> List.of_seq |> Recorded_path.of_points
 
 type span = { from_ms : float; until_ms : float }
 

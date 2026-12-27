@@ -15,9 +15,6 @@ let radians d = d *. Float.pi /. half_turn
 (* How far on along the line the way back heads. *)
 let look_ahead = 3.
 
-(* A stick this small does not move the player. *)
-let still = 0.2
-
 (* Cap lateral distance from the path so running against a blocked slope does
    not wind up unbounded off-line drift. *)
 let max_off_line = 3.
@@ -39,17 +36,16 @@ let clamp_to_path path (x, y) =
     (x +. (excess *. sin h), y -. (excess *. cos h))
 
 let moved ?(camera_turn = 0.) ?(stick = (0., 1.)) t ~dt_ms ~deg =
-  let camera = t.camera +. camera_turn and sx, sy = stick in
-  let tilt = Float.min 1. (Float.hypot sx sy) in
-  let stick_deg = Float.atan2 sx sy *. half_turn /. Float.pi in
-  if tilt < still then { t with camera; heading = t.heading +. camera_turn }
+  let camera = t.camera +. camera_turn in
+  let { Motion.pace; aside } = Motion.(run on_foot_by_push) stick in
+  if pace = 0. then { t with camera; heading = t.heading +. camera_turn }
   else
-    let a = radians (t.camera +. (camera_turn /. 2.) +. stick_deg +. deg)
-    and s = tilt *. dt_ms /. ms_per_s in
+    let a = radians (t.camera +. (camera_turn /. 2.) +. aside +. deg)
+    and s = pace *. dt_ms /. ms_per_s in
     let x, y =
       clamp_to_path t.path (t.x +. (cos a *. s), t.y +. (sin a *. s))
     in
-    { t with x; y; camera; heading = camera +. stick_deg }
+    { t with x; y; camera; heading = camera +. aside }
 
 let toward t p = Path.wrap (Path.bearing (t.x, t.y) p -. t.heading)
 

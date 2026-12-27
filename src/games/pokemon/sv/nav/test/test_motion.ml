@@ -42,14 +42,19 @@ let test_a_side_push _ =
     (after ~before:(0., 1.) start [ sticks 0.1 1. 1000 ])
     (at 0. 1. 0.)
 
-(* A push of .3 leaves the player standing. *)
+(* A push of .3 leaves the player standing; one of .2 by the push does not. *)
 let test_just_pushed_enough _ =
   assert_that
     (after ~before:(0., 0.) start [ sticks 0. 0.3 1000 ])
     (at 0. 0. 0.);
   assert_that
     (after ~before:(0., 0.) start [ sticks 0. 0.31 1000 ])
-    (at 0. 0.9 0.)
+    (at 0. 0.9 0.);
+  assert_that
+    (Motion.(pose_after on_foot_by_push)
+       ~before:(0., 0.) start
+       [ sticks 0. 0.19 1000; sticks 0. 0.2 1000 ])
+    (at 0. 0.2 0.)
 
 let test_no_heading_over_180 _ =
   assert_that
@@ -86,6 +91,28 @@ let test_tilt_rate _ =
   assert_that (tilted 30.) (close 14.96);
   assert_that (tilted 60.) (close 1.87)
 
+(* Recorded sticks run at once, and half pushed at half the pace. *)
+let test_by_the_push _ =
+  let ends motion =
+    Motion.pose_after motion ~before:(0., 0.) start [ sticks 0. 0.5 1000 ]
+  in
+  assert_that (ends Motion.on_foot_by_push) (at 0. 0.5 0.);
+  assert_that (ends Motion.on_foot) (at 0. 0.9 0.)
+
+(* Along the camera first, then to its side; a quarter turn at 88 degrees a
+   second is an arc of about 1.02 s, .651 across each way. *)
+let test_the_line _ =
+  let line = Motion.(line on_foot_by_push) in
+  let ends_at along side = pair (near along) (near side) in
+  let end_point moves = Sv_nav.Recorded_path.end_point (line moves) in
+  assert_that
+    (end_point [ sticks 0. 1. 1000; sticks 1. 0. 500 ])
+    (ends_at 1. 0.5);
+  assert_that (end_point [ sticks ~turn:1. 0. 1. 1023 ]) (ends_at 0.651 0.651);
+  assert_that
+    (Sv_nav.Recorded_path.length (line [ sticks 0. 0.1 500 ]))
+    (close 1.)
+
 let () =
   run_test_tt_main
     ("motion"
@@ -98,4 +125,6 @@ let () =
            "no heading over 180" >:: test_no_heading_over_180;
            "turned" >:: test_turned;
            "tilt rate" >:: test_tilt_rate;
+           "by the push" >:: test_by_the_push;
+           "the line" >:: test_the_line;
          ])

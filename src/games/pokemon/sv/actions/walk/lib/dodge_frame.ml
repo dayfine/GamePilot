@@ -1,5 +1,6 @@
 module Walk = Sv_rules.Walk_args
 module Taps = Walk_camera_taps
+module Motion = Sv_nav.Motion
 open Stick_turns
 
 type seen = {
@@ -13,6 +14,8 @@ type seen = {
   corridor : Sv_readers.Corridor_surface.reading option;
   walkable_ground : Sv_readers.Walkable_ground.reading option;
 }
+
+let motion = Motion.on_foot_by_push
 
 type tap = Taps.tap
 type follow = Taps.follow
@@ -43,7 +46,6 @@ type setup = {
   arrive_x_px : int option;
   keyframe : Sv_rules.Keyframe_gate.t option;
   streak : Sv_rules.Keyframe_gate.streak ref;
-  yaw : Sv_rules.camera_yaw;
   steer : Sv_rules.Keyframe_steer.t option;
   total_ms : int;
   recording : Walk.stick_move list;
@@ -204,8 +206,7 @@ let recording_ms (state : state) ~start ~t_ms =
 
 (* The recording's own camera turn between two of its ms. *)
 let turned setup ~from_ms ~to_ms =
-  Sv_nav.Recorded_path.camera_turn ~yaw:setup.yaw setup.recording ~from_ms
-    ~to_ms
+  Motion.turned motion setup.recording { from_ms; until_ms = to_ms }
 
 (* The camera tapped back onto the heading the waypoint key frames want
    (Sv_rules.Keyframe_steer), once the last tap has settled, on a reading not
@@ -224,11 +225,11 @@ let steer_reading (setup : setup) steer ~at_ms hits =
     read;
   read
 
-let steering_tap (setup : setup) deg : tap =
+let steering_tap deg : tap =
   {
     side = (if deg > 0. then 1. else -1.);
     up = 0.;
-    ms = S.tap_ms ~rate_deg_per_ms:setup.yaw.running deg;
+    ms = S.tap_ms ~rate_deg_per_ms:(Motion.turn_rate motion 1.) deg;
   }
 
 (* Only fire small camera steering taps when walking close to straight ahead so
@@ -245,7 +246,7 @@ let steer_from (setup : setup) (w : watch) ~(state : state) steer ~at_ms hits =
          || Float.abs c.off_deg >= urgent_steer_deg ->
       Option.iter
         (fun deg ->
-          w.tap <- Some (steering_tap setup deg);
+          w.tap <- Some (steering_tap deg);
           w.steer <- Some (c, hits))
         (S.steer_deg steer c)
   | _ -> ()
@@ -330,8 +331,8 @@ let on_frame setup w ~start ~(state : state) ~pose_moves rest ~t_ms
   let deg = state.deg in
   let stick = stick_at ~ms:(int_of_float (t_ms -. start)) rest in
   let camera_turn =
-    Sv_nav.Recorded_path.camera_turn ~yaw:setup.yaw pose_moves
-      ~from_ms:(w.seen_at -. start) ~to_ms:(t_ms -. start)
+    Motion.turned motion pose_moves
+      { from_ms = w.seen_at -. start; until_ms = t_ms -. start }
   in
   w.gap <-
     Pokemon_dodge.moved w.gap ~camera_turn ~stick ~dt_ms:(t_ms -. w.seen_at)

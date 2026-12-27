@@ -18,7 +18,7 @@ val ground_position : Sv_readers.Overworld_pokemon.sighting -> pokemon option
 type t
 (** Where the walk is against its line, integrated from every stick held: the
     left stick's run, turned by the walk's turn, along the camera's heading, and
-    the right stick's turn of that heading ({!Sv_nav.Recorded_path}). *)
+    the right stick's turn of that heading ({!Sv_nav.Motion}). *)
 
 val on_path : Sv_nav.Recorded_path.t -> t
 (** A walk that has not turned yet, at the start of its recording's path: its
