@@ -1,7 +1,7 @@
 type tilt_at = { at_ms : float; tilt : float }
 
 type t = {
-  picture_lag_ms : float;
+  delays : Sv_motion.Loop_delays.t;
   motion : Sv_motion.Motion.t;
   sent : Sv_motion.Sent_sticks.t;
   belief : Place_belief.t;
@@ -14,9 +14,9 @@ let usual_tilt = 24.
 let lowered_tilt = 36.
 let level_tilt = 15.
 
-let start motion ~picture_lag_ms ~tilt pose =
+let start delays motion ~tilt pose =
   {
-    picture_lag_ms;
+    delays;
     motion;
     sent = Sv_motion.Sent_sticks.none;
     belief = Place_belief.start ~t_ms:0. pose;
@@ -74,7 +74,7 @@ let tilt t ~t_ms =
   if t_ms <= at_ms then tilt
   else tilt +. tilted t ~tilt ~from_ms:at_ms ~to_ms:t_ms
 
-let shown_ms t at_ms = at_ms -. t.picture_lag_ms
+let shown_ms t at_ms = at_ms -. t.delays.picture_lag_ms
 
 let on_screen t ~t_ms =
   let at_ms = shown_ms t t_ms in

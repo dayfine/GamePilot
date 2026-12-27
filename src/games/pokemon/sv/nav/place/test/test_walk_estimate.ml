@@ -26,7 +26,7 @@ let move ?(up = 0.) hold_ms : Walk.stick_move =
   }
 
 let start ?(tilt = Estimate.usual_tilt) () =
-  Estimate.start Motion.on_foot ~picture_lag_ms:180. ~tilt
+  Estimate.start Sv_motion.Loop_delays.on_console Motion.on_foot ~tilt
     { x = 0.; y = 0.; heading = 0. }
 
 let sent ?(from_ms = 0.) moves t =
