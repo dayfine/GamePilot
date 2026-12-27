@@ -67,3 +67,24 @@ val pack : ttl -> now_s:float -> folder list -> string list
 (** The folders whose plain wire log is to be packed, in their order: the run
     has its run.json and ended [pack_s] ago, its bulk does not go yet, and the
     folder has no packed log. *)
+
+val evict_min_age_s : float
+(** Six hours: a run that ended within them is not evicted for the budget. *)
+
+type sized = {
+  folder : folder;
+  passed : bool;  (** Its run.json's result is a pass. *)
+  heavy_bytes : int;  (** The size of its {!heavy_names}. *)
+  bytes : int;  (** The size of the whole folder. *)
+}
+(** A run folder and its sizes, as {!evict} sees it. *)
+
+val freed : step list -> sized list -> int
+(** The bytes the steps free of these folders. *)
+
+val evict :
+  now_s:float -> excess:int -> planned:step list -> sized list -> step list
+(** More steps, for a runs folder [excess] bytes over its budget after the
+    [planned] ones: the bulk of runs that passed, then of the others, then whole
+    folders, each oldest end first, until enough goes. Never a run with no end
+    or one that ended within {!evict_min_age_s}. *)

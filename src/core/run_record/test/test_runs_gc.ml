@@ -17,6 +17,7 @@ type report = R.Runs_gc.report = {
   heavy : int;
   whole : int;
   bytes : int;
+  over : int;
   unended : int;
   errors : string list;
 }
@@ -107,6 +108,66 @@ let packing =
       [];
   ]
 
+type sized = P.sized = {
+  folder : P.folder;
+  passed : bool;
+  heavy_bytes : int;
+  bytes : int;
+}
+
+(* A run folder of 110 bytes, 100 of them its bulk. *)
+let run_of ?(passed = true) ?ended_days name : sized =
+  {
+    folder = { (folder ?ended_days bulk) with name };
+    passed;
+    heavy_bytes = 100;
+    bytes = 110;
+  }
+
+let stored =
+  [
+    run_of "old-pass" ~ended_days:1.5;
+    run_of "old-fail" ~passed:false ~ended_days:1.8;
+    run_of "new-pass" ~ended_days:1.;
+    run_of "fresh" ~ended_days:(hours 2.);
+    run_of "live";
+  ]
+
+let bulk_of folder =
+  { folder; save = []; drop = Heavy [ "frames"; "wire.jsonl" ] }
+
+let whole folder = { folder; save = []; drop = Whole }
+
+let evicts name ?(planned = []) ~excess expected =
+  name >:: fun _ ->
+  assert_that
+    (P.evict ~now_s ~excess ~planned stored)
+    (equal_to ~printer:[%show: step list] expected)
+
+let budget =
+  [
+    evicts "within the budget: nothing" ~excess:0 [];
+    evicts "a byte over: the bulk of the oldest run that passed" ~excess:1
+      [ bulk_of "old-pass" ];
+    evicts "more: the next run that passed, before an older one that failed"
+      ~excess:101
+      [ bulk_of "old-pass"; bulk_of "new-pass" ];
+    evicts "more still: the bulk of the run that failed" ~excess:201
+      [ bulk_of "old-pass"; bulk_of "new-pass"; bulk_of "old-fail" ];
+    evicts "every bulk gone: whole folders, the oldest end first" ~excess:301
+      [ bulk_of "old-pass"; bulk_of "new-pass"; whole "old-fail" ];
+    evicts "far over: a fresh run and one with no end still stay" ~excess:10_000
+      [ whole "old-fail"; whole "old-pass"; whole "new-pass" ];
+    evicts "a bulk the TTL takes already is not counted again"
+      ~planned:[ bulk_of "old-pass" ]
+      ~excess:1
+      [ bulk_of "new-pass" ];
+    ( "the bytes steps free: a bulk and a whole folder" >:: fun _ ->
+      assert_that
+        (P.freed [ bulk_of "old-pass"; whole "old-fail" ] stored)
+        (equal_to 210) );
+  ]
+
 (* OUnit runs cases in forked workers that inherit one temp-name generator
    (the module-level [temp_dir] below seeds it before the fork), so workers
    draw the same names. [Filename.temp_dir] makes the folder in one mkdir and
@@ -153,12 +214,12 @@ let test_on_disk _ =
   let hand = Filename.concat runs_dir "notes" in
   Sys.mkdir hand 0o755;
   write (Filename.concat hand "todo.txt") "hand-made";
-  let options apply : R.Runs_gc.options =
-    { runs_dir; kept_dir; ttl = P.default_ttl; apply; is_run = R.is_run }
+  let options apply =
+    R.Runs_gc.make ~apply ~runs_dir ~kept_dir ~is_run:R.is_run ()
   in
   let counts ~bytes =
     match_report ~packed:(equal_to 0) ~heavy:(equal_to 1) ~whole:(equal_to 1)
-      ~bytes ~unended:(equal_to 1) ~errors:is_empty
+      ~bytes ~over:(equal_to 0) ~unended:(equal_to 1) ~errors:is_empty
   in
   assert_that
     (R.Runs_gc.run (options false) ~now_s)
@@ -208,20 +269,14 @@ let test_no_result _ =
     {|{"kind":"daemon","started_ms":1,"ended_ms":2}|};
   let run ~days_later =
     R.Runs_gc.run
-      {
-        runs_dir;
-        kept_dir;
-        ttl = P.default_ttl;
-        apply = true;
-        is_run = R.is_run;
-      }
+      (R.Runs_gc.make ~apply:true ~runs_dir ~kept_dir ~is_run:R.is_run ())
       ~now_s:(written_s +. (days_later *. day))
   in
   let counts ~heavy ~unended =
     is_ok_and_holds
       (match_report ~packed:(equal_to 0) ~heavy:(equal_to heavy)
-         ~whole:(equal_to 0) ~bytes:__ ~unended:(equal_to unended)
-         ~errors:is_empty)
+         ~whole:(equal_to 0) ~bytes:__ ~over:(equal_to 0)
+         ~unended:(equal_to unended) ~errors:is_empty)
   in
   assert_that (run ~days_later:0.5) (counts ~heavy:0 ~unended:2);
   exists (Filename.concat session "frames");
@@ -229,6 +284,57 @@ let test_no_result _ =
   gone (Filename.concat died "frames");
   gone (Filename.concat session "wire.jsonl");
   exists (Filename.concat session "run.json")
+
+(* Over its budget by a byte, the folder loses the bulk of the run that
+   passed and keeps the failed run's. With no room at all both folders go; the
+   run that ended an hour ago and the one with no end stay, and what they hold
+   is reported as still over. *)
+let test_budget _ =
+  let runs_dir = temp_dir () and kept_dir = temp_dir () in
+  let run_at n ended_ms =
+    make_run runs_dir
+      (Printf.sprintf "2026-02-01-01-x-testing-%d" n)
+      ~ended_ms []
+  in
+  let passed = run_at 1 (Some (ms 1.)) in
+  let failed = run_at 2 (Some (ms 1.5)) in
+  write
+    (Filename.concat failed "run.json")
+    (Printf.sprintf {|{"result":"fail","ended_ms":%d}|} (ms 1.5));
+  let fresh = run_at 3 (Some (ms (hours 1.))) in
+  let live = run_at 4 None in
+  let run ~budget_bytes ~apply =
+    R.Runs_gc.run
+      (R.Runs_gc.make ~budget_bytes ~apply ~runs_dir ~kept_dir ~is_run:R.is_run
+         ())
+      ~now_s
+  in
+  let dry = run ~budget_bytes:0 ~apply:false in
+  assert_that dry (is_ok_and_holds __);
+  let total =
+    Result.fold
+      ~ok:(fun (r : report) -> r.bytes + r.over)
+      ~error:(fun _ -> 0)
+      dry
+  in
+  let counts ~heavy ~whole ~over =
+    is_ok_and_holds
+      (match_report ~packed:(equal_to 0) ~heavy:(equal_to heavy)
+         ~whole:(equal_to whole) ~bytes:__ ~over ~unended:(equal_to 1)
+         ~errors:is_empty)
+  in
+  assert_that
+    (run ~budget_bytes:(total - 1) ~apply:true)
+    (counts ~heavy:1 ~whole:0 ~over:(equal_to 0));
+  gone (Filename.concat passed "frames");
+  exists (Filename.concat failed "frames");
+  assert_that
+    (run ~budget_bytes:0 ~apply:true)
+    (counts ~heavy:0 ~whole:2 ~over:(gt (module Int_ord) 0));
+  gone passed;
+  gone failed;
+  exists (Filename.concat fresh "frames");
+  exists (Filename.concat live "frames")
 
 (* A run with no result, last written three days ago, loses its bulk and its
    folder keeps its mtime, so the next cleanup still takes the run as ended. *)
@@ -243,19 +349,14 @@ let test_drop_keeps_mtime _ =
     @ [ died ]);
   let run () =
     R.Runs_gc.run
-      {
-        runs_dir;
-        kept_dir;
-        ttl = P.default_ttl;
-        apply = true;
-        is_run = R.is_run;
-      }
+      (R.Runs_gc.make ~apply:true ~runs_dir ~kept_dir ~is_run:R.is_run ())
       ~now_s:real_now
   in
   let counts ~heavy =
     is_ok_and_holds
       (match_report ~packed:(equal_to 0) ~heavy:(equal_to heavy)
-         ~whole:(equal_to 0) ~bytes:__ ~unended:(equal_to 0) ~errors:is_empty)
+         ~whole:(equal_to 0) ~bytes:__ ~over:(equal_to 0) ~unended:(equal_to 0)
+         ~errors:is_empty)
   in
   assert_that (run ()) (counts ~heavy:1);
   gone (Filename.concat died "frames");
@@ -275,14 +376,15 @@ let test_symlink _ =
   in
   let link = Filename.concat runs_dir "2026-01-01-01-x-testing-1" in
   Unix.symlink target link;
-  let options : R.Runs_gc.options =
-    { runs_dir; kept_dir; ttl = P.default_ttl; apply = true; is_run = R.is_run }
+  let options =
+    R.Runs_gc.make ~apply:true ~runs_dir ~kept_dir ~is_run:R.is_run ()
   in
   assert_that
     (R.Runs_gc.run options ~now_s)
     (is_ok_and_holds
        (match_report ~packed:(equal_to 0) ~heavy:(equal_to 0)
-          ~whole:(equal_to 0) ~bytes:__ ~unended:(equal_to 0) ~errors:is_empty));
+          ~whole:(equal_to 0) ~bytes:__ ~over:(equal_to 0) ~unended:(equal_to 0)
+          ~errors:is_empty));
   exists link;
   exists (Filename.concat target "frames")
 
@@ -301,13 +403,13 @@ let test_pack _ =
   let written_s = (Unix.stat dir).st_mtime in
   let run ~apply ~hours_later =
     R.Runs_gc.run
-      { runs_dir; kept_dir; ttl = P.default_ttl; apply; is_run = R.is_run }
+      (R.Runs_gc.make ~apply ~runs_dir ~kept_dir ~is_run:R.is_run ())
       ~now_s:(real_now +. (hours_later *. hour))
   in
   let packed n =
     is_ok_and_holds
       (match_report ~packed:(equal_to n) ~heavy:(equal_to 0) ~whole:(equal_to 0)
-         ~bytes:__ ~unended:(equal_to 0) ~errors:is_empty)
+         ~bytes:__ ~over:(equal_to 0) ~unended:(equal_to 0) ~errors:is_empty)
   in
   assert_that (run ~apply:true ~hours_later:0.) (packed 0);
   assert_that (run ~apply:false ~hours_later:2.) (packed 1);
@@ -345,8 +447,9 @@ let test_auto _ =
 let () =
   run_test_tt_main
     ("runs_gc"
-    >::: policy @ packing
+    >::: policy @ packing @ budget
          @ [
+             "a runs folder over its budget" >:: test_budget;
              "a scratch runs folder" >:: test_on_disk;
              "the kept folder shares pictures" >:: test_kept_shares_pictures;
              "runs with no result" >:: test_no_result;

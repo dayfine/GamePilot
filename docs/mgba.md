@@ -67,8 +67,11 @@ copied to `GAMEPILOT_KEPT`, and at most every 6 hours the runs folder is cleaned
 log is gzipped (`wire.jsonl.gz`, which `gamepilot replay` reads as it is) an hour after it ended,
 its `frames/` and wire log go 2 days after it ended, its whole folder after 14 days. A run that
 recorded no result (a console session, a run that died) ends once nothing has written to its folder
-for a day; until then it is left alone, as other folders always are. `gamepilot runs gc` shows what a cleanup would
-free; `--apply` does it, `--heavy-days N` and `--days N` change the two limits.
+for a day; until then it is left alone, as other folders always are. `gamepilot runs gc` shows what
+a cleanup would free; `--apply` does it, `--heavy-days N` and `--days N` change the two limits.
+`--budget-gb N` makes more go until the runs folder fits in N GiB: the `frames/` and wire logs of
+runs that passed, then of the others, then whole folders, each the oldest end first, and never a
+run that ended in the last 6 hours.
 
 ## Run checkpoints
 

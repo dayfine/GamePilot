@@ -4,20 +4,38 @@
     at: a real directory (not a symlink) whose name [is_run] accepts or that
     holds a run.json; dot-folders never. *)
 
-type options = {
+type options = private {
   runs_dir : string;
   kept_dir : string;
   ttl : Runs_gc_policy.ttl;
+  budget_bytes : int option;
+      (** The size the runs folder is to fit in ({!Runs_gc_policy.evict}). *)
   apply : bool;  (** False: a dry run that only counts. *)
   is_run : string -> bool;
 }
-(** Where and how to clean up. *)
+(** Where and how to clean up; built with {!make}. *)
+
+val make :
+  ?ttl:Runs_gc_policy.ttl ->
+  ?budget_bytes:int ->
+  ?apply:bool ->
+  runs_dir:string ->
+  kept_dir:string ->
+  is_run:(string -> bool) ->
+  unit ->
+  options
+(** The limits default to {!Runs_gc_policy.default_ttl}, with no budget; [apply]
+    to false. *)
+
+val bytes_per_gib : float
+(** The bytes of a GiB, the unit of {!report_line}. *)
 
 type report = {
   packed : int;  (** Folders whose wire log is packed. *)
   heavy : int;  (** Folders whose bulk goes. *)
   whole : int;  (** Folders that go. *)
   bytes : int;  (** What goes, in bytes; a dry run counts no packing. *)
+  over : int;  (** The bytes the folder is still over its budget. *)
   unended : int;  (** Run folders left alone: their run has no end yet. *)
   errors : string list;  (** A folder each, left as it was. *)
 }
