@@ -30,7 +30,7 @@ let goes_on (known : Walk_so_far.t) estimate ~t_ms ~believed =
       not (believed && still_to_go known estimate ~t_ms)
   | Some _ | None -> false
 
-(* A stand later than a new way could begin is left. *)
+(* A stand in the run's last [ahead_ms] is left: it is too short to matter. *)
 let stops_early (known : Walk_so_far.t) estimate ~t_ms =
   let { Limits.ahead_ms; runs_out_ms; _ } =
     Limits.of_delays (Estimate.delays estimate)

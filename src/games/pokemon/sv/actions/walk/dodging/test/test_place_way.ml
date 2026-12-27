@@ -561,8 +561,8 @@ let test_a_run_on_that_was_not_taken_is_laid_again _ =
     (at_the_end ~sent t 10_400.)
     (gives_up (contains_substring "no scene"))
 
-(* The sticks end at 10.1 s, .25 s before the run does: a new way would begin
-   later. *)
+(* The sticks end at 10.1 s, .25 s before the run does: so short a stand is
+   left. *)
 let test_a_stand_at_the_end_of_the_run_is_left _ =
   let t = running_past_the_end () in
   let ends = batch ~from_ms:8_300. [ ahead 1_800 ] in

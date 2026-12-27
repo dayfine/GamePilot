@@ -26,8 +26,9 @@ val goes_on :
 
 val stops_early :
   Walk_so_far.t -> Sv_place.Walk_estimate.t -> t_ms:float -> bool
-(** Whether the sticks are about to run out though the run has time left, as
-    when it was never taken; [false] when none was laid. *)
+(** Whether the sticks are about to run out though the run has more than
+    {!Sv_motion.Loop_limits.t.ahead_ms} left, as when it was never taken;
+    [false] when none was laid. *)
 
 val is_over : Walk_so_far.t -> t_ms:float -> bool
 (** Whether it has lasted its time; [false] when none was laid. *)
