@@ -31,7 +31,8 @@ type verdict = {
 type t = {
   seen : seen;
   known : bool;
-      (** a place was where it was due: until then [seen] may be a guess *)
+      (** a place was where it was due, or was taken: until then [seen] may be a
+          guess *)
   odd : seen option;  (** the place of the picture before, when doubted *)
   stays : doubted list;  (** the doubted that show one place, oldest first *)
   stays_near_count : bool;  (** the count was near when they began *)

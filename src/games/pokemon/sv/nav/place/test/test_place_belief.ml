@@ -201,9 +201,10 @@ let test_taken_whatever_the_sticks_say _ =
   let why = Option.map (fun b -> b.Belief.why) verdict.believed in
   assert_that why (believed Belief.Taken);
   assert_that (due t ~t_ms:7000.).y (float_equal ~epsilon:0.05 4.);
-  (* No longer a guess, so one 2 off is doubted. *)
-  let _, beside = after t [ (7., pose 11. 4. 0.) ] in
-  assert_that beside is_none
+  (* No longer a guess, so a second one 2 off does not bear out the first. *)
+  assert_that
+    (why_of_last (after t [ (7., pose 11. 4. 0.); (8., pose 11. 5. 0.) ]))
+    is_none
 
 (* The recorded walks. *)
 
