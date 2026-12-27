@@ -52,3 +52,8 @@
  (name test_dodge_ways)
  (modules test_dodge_ways)
  (libraries gamepilot.units gamepilot.sv_avoid matchers ounit2))
+
+(test
+ (name test_visual_stall)
+ (modules test_visual_stall)
+ (libraries ounit2 matchers gamepilot.sv_avoid))
