@@ -1,5 +1,5 @@
 (* Sv_readers.Standout_pokemon over real frames of Area Zero's open ground:
-   console A's runs of 2026-12-22 to 25, with wild Pokémon in shade and sun, or
+   console A's runs of 2026-12-22 to 26, with wild Pokémon in shade and sun, or
    with companions, trees, flowers, sparkles, water, station walls or the
    player's own Pokémon; and seven of the hand drives of 2026-12-14 (640 wide,
    enlarged) with companions on sunlit grass. What it misses in them is listed
@@ -69,7 +69,8 @@ let expected =
     ("venomoth-before-shaded-path", [ (Standout.Violet, (1001., 300.)) ]);
     ("venomoth-coming", [ (Standout.Violet, (1042., 375.)) ]);
     ("two-venomoths-by-waterfall", [ (Standout.Violet, (1480., 268.)) ]);
-    ("venomoth-before-station", [ (Standout.Violet, (746., 166.)) ]);
+    ( "venomoth-before-station",
+      [ (Standout.Violet, (746., 166.)); (Standout.Warm, (1112., 210.)) ] );
     ("venomoth-before-shaded-rock", [ (Standout.Violet, (1242., 324.)) ]);
     ("none-river", []);
     ("none-light-beam", []);
@@ -217,7 +218,7 @@ let missed =
     ("talonflame-by-nemona", "a white flier, far", 1);
     ("two-venomoths-by-waterfall", "Venomoth, seen edge-on", 1);
     ("venomoth-before-station", "Venomoth, the nearer one", 1);
-    ("venomoth-before-station", "small orange ones, far", 3);
+    ("venomoth-before-station", "small orange ones, far", 2);
     ("venomoth-behind-companions", "Corviknight and Braviary, in the air", 2);
     ("volcarona-ahead", "small white ones, far", 2);
   ]

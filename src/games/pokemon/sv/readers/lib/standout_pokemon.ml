@@ -52,9 +52,10 @@ let stands stance s =
 
 let stands_out = stands stance
 
-(* Far off a small orange Pokémon is a dot. *)
+(* Far off a small orange Pokémon is a dot, of any width: seen from behind or
+   half hidden it is thin. *)
 let far_stance =
-  { stance with heights = { stance.heights with low = 12. }; min_width = 9. }
+  { stance with heights = { stance.heights with low = 12. }; min_width = 0. }
 
 (* A sparkle is such a dot too, less of it orange. *)
 let far_look = { low_warm_look with warm_share = { any with low = 0.75 } }
@@ -82,8 +83,9 @@ let part_of_a_wall s =
   && s.paint_beside >= least_paint_beside
   && s.paint_beside >= least_paint_of_beside *. s.warm_beside
 
-(* A Raichu's tail is such a dot too, by a body six times as large; the others
-   of a pack are less than four times as large as one. *)
+(* The yellow squares beside a speaker's name are such dots too, by the longer
+   yellow line under it, and so is a Raichu's tail, by a body six times as large.
+   The others of a pack are less than four times as large as one. *)
 let body_beside = 4.
 
 let part_of_a_body s =
