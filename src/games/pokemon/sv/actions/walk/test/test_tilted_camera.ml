@@ -10,9 +10,7 @@ let sighting (feet_x, feet_y, h) : Sv_readers.Overworld_pokemon.sighting =
 
 let place (p : Camera.pokemon) = (p.ahead, p.side)
 let near v = float_equal ~epsilon:0.06 v
-
-let stands ahead side =
-  is_some_and (field place (pair (near ahead) (near side)))
+let stands ahead side = field place (pair (near ahead) (near side))
 
 let case (name, feet, want) =
   name >:: fun _ ->
@@ -48,11 +46,10 @@ let sloping_ground =
 (* The same picture means a nearer Pokémon under a camera looking down more. *)
 let the_tilt_moves_the_place _ =
   let ahead ~tilt =
-    Camera.ground_position ~tilt (sighting (960., 550., 150.))
-    |> Option.map (fun (p : Camera.pokemon) -> p.ahead)
+    (Camera.ground_position ~tilt (sighting (960., 550., 150.))).ahead
   in
-  assert_that (ahead ~tilt:14.) (is_some_and (near 0.88));
-  assert_that (ahead ~tilt:30.) (is_some_and (near 0.46))
+  assert_that (ahead ~tilt:14.) (near 0.88);
+  assert_that (ahead ~tilt:30.) (near 0.46)
 
 let () =
   run_test_tt_main

@@ -30,6 +30,8 @@ type t = {
   camera : camera;
   view : view;
   confirm_over_ms : float;
+  confirm_within_ms : float;
+  forget_in_view_ms : float;
   forget_out_of_view_ms : float;
   speed_after_ms : float;
   closing_sigmas : float;
@@ -45,6 +47,8 @@ let fixed =
     camera = fixed_camera;
     view = { slope = 0.55; slope_from = 0.; from = 0.8 };
     confirm_over_ms = 0.;
+    confirm_within_ms = 300.;
+    forget_in_view_ms = 500.;
     forget_out_of_view_ms = 5000.;
     speed_after_ms = 0.;
     closing_sigmas = 1.;
@@ -61,7 +65,9 @@ let same_line = 0.35
 
 (* Distances by the tilt are shorter: the camera about 0.5 s above the ground
    and 0.7 s behind the player. A blob read many times from one picture is one
-   sighting, and a track kept long out of view travels along beside the walk. *)
+   sighting, and a track kept long out of view travels along beside the walk.
+   A first sighting lasts to the next look, a believed Pokémon through one that
+   misses it. *)
 let by_tilt =
   {
     camera =
@@ -73,6 +79,8 @@ let by_tilt =
       };
     view = { slope = 0.65; slope_from = 0.7; from = 0. };
     confirm_over_ms = 150.;
+    confirm_within_ms = 450.;
+    forget_in_view_ms = 850.;
     forget_out_of_view_ms = 1500.;
     speed_after_ms = 600.;
     closing_sigmas = 2.;

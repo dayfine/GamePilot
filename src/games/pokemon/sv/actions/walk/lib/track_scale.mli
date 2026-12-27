@@ -22,6 +22,10 @@ type t = {
   camera : camera;
   view : view;
   confirm_over_ms : float;  (** its sightings are spread over this at least *)
+  confirm_within_ms : float;
+      (** one not believed yet is forgotten after so long unseen *)
+  forget_in_view_ms : float;
+      (** a believed one, unseen where the camera shows it *)
   forget_out_of_view_ms : float;  (** unseen beside or behind the player *)
   speed_after_ms : float;  (** seen this long before its speed counts *)
   closing_sigmas : float;  (** and sure to this, when it comes at the walk *)
@@ -40,10 +44,10 @@ type t = {
 (** One way of placing sightings. *)
 
 val fixed : t
-(** Places by {!Overworld_camera}. *)
+(** For places by {!Overworld_camera}, looked at many times a second. *)
 
 val by_tilt : t
-(** Places by {!Tilted_camera}. *)
+(** For places by {!Tilted_camera}, for looks up to 0.4 s apart. *)
 
 val measured_variance : camera -> float * float -> float * float
 (** The variance, along and across the line, of a sighting that far from the

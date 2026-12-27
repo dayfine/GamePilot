@@ -97,6 +97,41 @@ let a_hidden_one_is_forgotten _ = assert_that (hidden ~glimpses:[]) is_empty
 let a_glimpsed_one_is_kept _ =
   assert_that (hidden ~glimpses:[ (2.1, 0.) ]) (elements_are [ at 2. 0. ])
 
+(* Seen again after 1.2 s of glimpses: all of that time counts as watched. *)
+let glimpses_do_not_hide_time _ =
+  let again =
+    Tracks.moved ~scale ~walk:(0., 0.) ~dt_ms:200.
+      (Tracks.seen ~scale [] [ (2., 0.) ])
+    |> fun first ->
+    List.map
+      (fun (t : Tracks.track) -> { t with hits = 3; seen_over_ms = 200. })
+      first
+  in
+  let step tracks _ =
+    Tracks.glimpsed ~scale
+      (Tracks.moved ~scale ~walk:(0., 0.) ~dt_ms:200. tracks)
+      [ (2., 0.) ]
+  in
+  let tracks = List.fold_left step again (List.init 5 Fun.id) in
+  let watched (t : Tracks.track) = t.seen_over_ms in
+  assert_that
+    (Tracks.seen ~scale tracks [ (2., 0.) ])
+    (elements_are [ field watched (float_equal 1400.) ])
+
+(* The dodge's own scale: the first of these is nearer the second track, which
+   the other sighting is nearer still. *)
+let nearest_pair_first _ =
+  let stands across = Tracks.standing ~along:2. ~across ~hits:3 in
+  assert_that
+    (Tracks.seen [ stands 0.; stands 0.6 ] [ (2., 0.35); (2., 0.7) ])
+    (size_is 2)
+
+(* A lone sighting of the dodge's own scale is gone before 0.4 s. *)
+let the_dodge_forgets_a_stray_soon _ =
+  assert_that
+    (Tracks.moved ~walk:(0., 0.) ~dt_ms:400. (Tracks.seen [] [ (2., 0.) ]))
+    is_empty
+
 let () =
   run_test_tt_main
     ("Sv_walk.Pokemon_tracks"
@@ -108,4 +143,7 @@ let () =
            "a sure one is believed at once" >:: a_sure_one_is_believed_at_once;
            "a hidden one is forgotten" >:: a_hidden_one_is_forgotten;
            "a glimpsed one is kept" >:: a_glimpsed_one_is_kept;
+           "glimpses do not hide time" >:: glimpses_do_not_hide_time;
+           "the nearest pair first" >:: nearest_pair_first;
+           "the dodge forgets a stray soon" >:: the_dodge_forgets_a_stray_soon;
          ])

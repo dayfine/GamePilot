@@ -32,16 +32,8 @@ let ms_per_s = 1000.
    for a Pokémon in a frame now and then, seldom three times running. *)
 let confirm_hits = 3
 
-type memory = {
-  confirm_within_ms : float;  (** a first sighting not repeated: a stray blob *)
-  forget_in_view_ms : float;  (** unseen where the camera shows it *)
-  forget_behind : float;  (** passed by this much *)
-}
-
-(* Looks come 0.3 to 0.4 s apart: a first sighting lasts to the next one, a
-   believed Pokémon through one look that misses it. *)
-let memory =
-  { confirm_within_ms = 450.; forget_in_view_ms = 850.; forget_behind = 3.5 }
+(* Passed by this much, a track is forgotten. *)
+let forget_behind = 3.5
 
 type scale = Track_scale.t
 
@@ -111,12 +103,12 @@ let drift ~dt_ms track =
   { moved with last_at = track.last_at; unsure_ms = track.unsure_ms +. dt_ms }
 
 let forget_after (scale : Track_scale.t) walk track =
-  if not (confirmed ~scale track) then memory.confirm_within_ms
-  else if in_view scale.view walk track then memory.forget_in_view_ms
+  if not (confirmed ~scale track) then scale.confirm_within_ms
+  else if in_view scale.view walk track then scale.forget_in_view_ms
   else scale.forget_out_of_view_ms
 
 let keep scale ((gone, _) as walk) track =
-  track.along -. gone >= -.memory.forget_behind
+  track.along -. gone >= -.forget_behind
   && track.unseen_ms <= forget_after scale walk track
 
 let moved ?(scale = fixed) ~walk ~dt_ms tracks =
@@ -144,13 +136,13 @@ let distance (scale : Track_scale.t) (va, vc) track (along, across) =
 
 let seen_again track (va, vc) (along, across) =
   finished ~sure:track.sure ~hits:(track.hits + 1) ~unseen_ms:0.
-    ~seen_over_ms:(track.seen_over_ms +. track.unseen_ms)
+    ~seen_over_ms:(track.seen_over_ms +. track.unsure_ms)
     (Axis_filter.update track.a along va)
     (Axis_filter.update track.c across vc)
 
-(* A sighting [unseen_ms] after the last, as unsure as its new part. *)
+(* A sighting [unsure_ms] after the last, as unsure as its new part. *)
 let repeated (scale : Track_scale.t) track (va, vc) =
-  let since = Float.max 1. track.unseen_ms in
+  let since = Float.max 1. track.unsure_ms in
   let wider = Float.max 1. (scale.new_after_ms /. since) in
   (va *. wider, vc *. wider)
 
@@ -231,7 +223,7 @@ let started scale ~from ~hits ~seen_over_ms ((along, across) as p) =
 let place_left scale ~from m p =
   match in_line scale from m.unseen p with
   | Some t ->
-      let seen_over_ms = t.seen_over_ms +. t.unseen_ms in
+      let seen_over_ms = t.seen_over_ms +. t.unsure_ms in
       found_again m p t (started scale ~from ~hits:(t.hits + 1) ~seen_over_ms p)
   | None -> found_at m p (started scale ~from ~hits:1 ~seen_over_ms:0. p)
 
@@ -260,27 +252,3 @@ let glimpsed ?(scale = fixed) tracks places =
     else track
   in
   List.map still tracks
-
-let on_new_line ~at:(x, y) ~heading ~onto:(ahead, side) tracks =
-  let rad = Overworld_camera.radians heading in
-  let c = cos rad and s = sin rad in
-  let turned t =
-    let a, across =
-      Axis_filter.turned ~c ~s
-        { t.a with pos = t.a.pos -. x }
-        { t.c with pos = t.c.pos -. y }
-    in
-    let along = fst t.last_at -. x and beside = snd t.last_at -. y in
-    let last_at =
-      ( (c *. along) +. (s *. beside) +. ahead,
-        (c *. beside) -. (s *. along) +. side )
-    in
-    let on_line =
-      finished ~sure:t.sure ~hits:t.hits ~unseen_ms:t.unseen_ms
-        ~seen_over_ms:t.seen_over_ms
-        { a with pos = a.pos +. ahead }
-        { across with pos = across.pos +. side }
-    in
-    { on_line with last_at; unsure_ms = t.unsure_ms }
-  in
-  List.map turned tracks

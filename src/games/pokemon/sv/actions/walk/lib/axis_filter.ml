@@ -51,22 +51,3 @@ let update x z var =
     pv = (1. -. k1) *. x.pv;
     vv = x.vv -. (k2 *. x.pv);
   }
-
-let turned ~c ~s a b =
-  let c2 = c *. c and s2 = s *. s in
-  let mixed f = (c2 *. f a) +. (s2 *. f b) in
-  let mixed_other f = (s2 *. f a) +. (c2 *. f b) in
-  ( {
-      pos = (c *. a.pos) +. (s *. b.pos);
-      vel = (c *. a.vel) +. (s *. b.vel);
-      pp = mixed (fun x -> x.pp);
-      pv = mixed (fun x -> x.pv);
-      vv = mixed (fun x -> x.vv);
-    },
-    {
-      pos = (c *. b.pos) -. (s *. a.pos);
-      vel = (c *. b.vel) -. (s *. a.vel);
-      pp = mixed_other (fun x -> x.pp);
-      pv = mixed_other (fun x -> x.pv);
-      vv = mixed_other (fun x -> x.vv);
-    } )

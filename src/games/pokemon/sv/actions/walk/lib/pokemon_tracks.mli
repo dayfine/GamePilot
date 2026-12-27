@@ -42,11 +42,11 @@ type scale
     shows, and how long a track is believed and kept. *)
 
 val fixed : scale
-(** Places by {!Overworld_camera}: the default. *)
+(** For places by {!Overworld_camera}: the default. *)
 
 val by_tilt : scale
-(** Places by {!Tilted_camera}. A track is believed only once its sightings are
-    spread over a moment, and forgotten sooner out of view. *)
+(** For places by {!Tilted_camera}. A track is believed only once its sightings
+    are spread over a moment, and forgotten sooner out of view. *)
 
 val speed : ?scale:scale -> walk:float * float -> track -> float * float
 (** The speed to plan with, for the walk at [walk] (along, across): none until
@@ -79,16 +79,6 @@ val moved :
 (** The tracks [dt_ms] on, each moved by its speed, with the walk now at [walk]
     (along, across): passed ones, and ones not seen again for long enough
     (sooner when the camera should show them), forgotten. *)
-
-val on_new_line :
-  at:float * float ->
-  heading:float ->
-  onto:float * float ->
-  track list ->
-  track list
-(** The tracks on the plane of a new line along [heading] (degrees, positive
-    right), where the player at [at] on this one is at [onto]: each stands and
-    moves as before. *)
 
 val ms_per_s : float
 (** Milliseconds a second. *)

@@ -91,11 +91,10 @@ let ground_position ~tilt (s : Sv_readers.Overworld_pokemon.sighting) =
   let nearest = focal_px *. shortest /. s.h
   and farthest = focal_px *. tallest /. s.h in
   let place ~from_camera ~depth =
-    Some
-      {
-        ahead = from_camera -. view.behind;
-        side = (u -. centre_x) *. depth /. focal_px;
-      }
+    {
+      ahead = from_camera -. view.behind;
+      side = (u -. centre_x) *. depth /. focal_px;
+    }
   in
   match on_level_ground view v with
   | None ->
@@ -106,20 +105,3 @@ let ground_position ~tilt (s : Sv_readers.Overworld_pokemon.sighting) =
       let depth_read = nearer_by_size ~dip ~by_feet:depth ~by_size in
       let kept = Float.min farthest (Float.max nearest depth_read) in
       place ~from_camera:(from_camera *. kept /. depth) ~depth:kept
-
-let on_ground ~tilt (u, v) =
-  let view = view ~tilt in
-  let place (from_camera, depth) =
-    {
-      ahead = from_camera -. view.behind;
-      side = (u -. centre_x) *. depth /. focal_px;
-    }
-  in
-  Option.map place (on_level_ground view v)
-
-let at_depth ~tilt u depth =
-  let view = view ~tilt in
-  {
-    ahead = (depth *. cos (radians view.pitch_deg)) -. view.behind;
-    side = (u -. centre_x) *. depth /. focal_px;
-  }
