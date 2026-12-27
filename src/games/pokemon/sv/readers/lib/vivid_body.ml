@@ -106,9 +106,9 @@ let most_ring =
       Float.max most (Option.value ~default:0. b.ground))
     0.
 
-(* A companion's shoe or pack is as low and as short as a Pokémon half hidden by
-   the player or a hill's edge, but not so yellow: more of it is as green as
-   paint. *)
+(* A companion's vest under a pack's strap is as low and as short as a Pokémon
+   half hidden by the player or a hill's edge, but not so yellow: more of it is
+   as green as paint. *)
 let most_paint = Standout_looks.low_warm_look.paint_of_warm
 
 let unpainted around box =
@@ -140,8 +140,10 @@ let body around rule pieces =
       then Some box
       else None
 
+(* Yellow and orange pieces that touch the text are left out: with them, more is
+   read that is no Pokémon. *)
 let seen all =
-  let blobs = List.filter (fun b -> usable b) all in
+  let blobs = List.filter (usable (Not_text (text all))) all in
   let around =
     {
       olives = of_colour Standout_colours.Olive blobs;

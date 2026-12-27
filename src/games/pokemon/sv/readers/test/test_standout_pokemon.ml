@@ -124,8 +124,8 @@ let expected =
     ("girafarig-over-player-aside", []);
     ("venomoth-at-edge-and-sparkle", [ (Standout.Violet, (90., 460.)) ]);
     (* Yellow, low on the screen or half hidden by the player: beside the legs
-       it is read, beside the pack it is not told from one. The hair and a
-       hall's floor are as yellow. *)
+       it is read, a short piece beside the pack is not told from one. The hair
+       and a hall's floor are as yellow. *)
     ("girafarig-far-on-gravel", [ (Standout.Vivid, (780., 667.)) ]);
     ("girafarig-behind-sleeve", []);
     ("girafarig-cut-by-arm", []);
@@ -134,6 +134,41 @@ let expected =
     ("raichu-before-rock", [ (Standout.Vivid, (122., 692.)) ]);
     ("none-hair-from-the-front", []);
     ("none-station-floor-paint", []);
+    (* Low in the picture, beside and under subtitles, or with none there. *)
+    ( "pawmi-pack-among-text",
+      [
+        (Standout.Warm, (350., 884.));
+        (Standout.Warm, (699., 945.));
+        (Standout.Warm, (1177., 936.));
+        (Standout.Warm, (1138., 834.));
+      ] );
+    ( "pawmi-pack-near",
+      [
+        (Standout.Warm, (212., 975.));
+        (Standout.Warm, (724., 1080.));
+        (Standout.Warm, (1288., 882.));
+        (Standout.Warm, (1463., 1080.));
+      ] );
+    ( "small-orange-in-text-rows",
+      [
+        (Standout.Warm, (864., 1080.));
+        (Standout.Warm, (1449., 981.));
+        (Standout.Warm, (1100., 804.));
+      ] );
+    ("girafarig-behind-legs", []);
+    (* The red light that stands over an item. *)
+    ( "pawmi-pack-and-item-beam",
+      [
+        (Standout.Warm, (288., 940.));
+        (Standout.Warm, (767., 862.));
+        (Standout.Warm, (1118., 850.));
+        (Standout.Warm, (495., 822.));
+      ] );
+    ("venomoth-and-item-beam", [ (Standout.Violet, (652., 500.)) ]);
+    ("none-item-beam-ahead", []);
+    (* A known misreading: two yellow plates of a station's floor. *)
+    ( "station-floor-plates",
+      [ (Standout.Vivid, (828., 1080.)); (Standout.Vivid, (1018., 1080.)) ] );
   ]
 
 (* Known misses: the wild Pokémon in view that are not read, counted by eye. *)
@@ -144,6 +179,8 @@ let missed =
     ("flamigo-shade", "Golduck, its tail makes it too thin", 1);
     ("flamigo-shade-far", "the same Golduck", 1);
     ("girafarig-at-players-arm", "Girafarig, beside the pack", 1);
+    ("girafarig-behind-legs", "Girafarig, behind the player", 1);
+    ("girafarig-behind-legs", "a violet flier, far", 1);
     ("girafarig-behind-sleeve", "Girafarig, beside the pack", 1);
     ("girafarig-by-arven", "Venomoth, large, half behind the minimap", 1);
     ("girafarig-cut-by-arm", "Girafarig, beside the pack", 1);
@@ -152,6 +189,7 @@ let missed =
     ("girafarig-over-player-aside", "Girafarig, far, in the sun", 1);
     ("golduck-cut-off-and-arven-vest", "Golduck, cut off by the edge", 1);
     ("masquerain-and-own-lycanroc", "Masquerain, in the air", 1);
+    ("pawmi-pack-and-item-beam", "one of two Pawmi read as one", 1);
     ("raichu-downhill", "a pink one, cut off by the edge", 1);
     ("talonflame-by-nemona", "a white flier, far", 1);
     ("two-venomoths-by-waterfall", "Venomoth, seen edge-on", 1);
@@ -163,6 +201,9 @@ let missed =
 
 (* The far Volcarona's second wing, a Girafarig's tail and a Raichu's. *)
 let read_twice = 3
+
+(* The known misreadings of {!expected}. *)
+let misread = 2
 
 (* A shift drops a leg or a wing's edge from the box. *)
 let near = 30.
@@ -208,12 +249,12 @@ let piece colour (x, y) (w, h) : Wire.Blob_find.blob =
   in
   List.mapi (fun i _ -> blob i) Colours.filters |> List.find (Colours.is colour)
 
-let yellow_at place size =
-  let blobs =
-    [ piece Colours.Yellow place size; piece Colours.Warm place size ]
-  in
+let kinds_in blobs =
   seen_in [ (Standout.probe_id, Wire.Find { blobs }) ]
   |> List.map (fun (s : Standout.sighting) -> s.kind)
+
+let yellow_at place size =
+  kinds_in [ piece Colours.Yellow place size; piece Colours.Warm place size ]
 
 let kinds = equal_to ~printer:[%show: kind list]
 
@@ -226,13 +267,16 @@ let a_yellow_pack_is_no_pokemon _ =
 let yellow_beside_the_legs_is_one _ =
   assert_that (yellow_at (1003.5, 770.) (36., 60.)) (kinds [ Vivid ])
 
+let yellow_on_the_legs_is_none _ =
+  assert_that (yellow_at (940., 770.) (36., 60.)) (kinds [])
+
 let right (path, probes) = same_places (expected_in path) (places_in probes)
 
-(* Of 639. *)
-let min_shifted_right = 368
+(* Of 711. *)
+let min_shifted_right = 409
 
-(* Of the 225 shifted frames of the pictures without a Pokémon. *)
-let max_shifted_false = 67
+(* Of the 234 shifted frames of the pictures without a Pokémon. *)
+let max_shifted_false = 69
 
 let shifted_floor _ =
   let n = List.length (List.filter right shifted) in
@@ -254,11 +298,12 @@ let shifted_false_sightings _ =
 
 let sum = List.fold_left ( + ) 0
 
-(* {!frame_case} holds every sighting to a Pokémon of {!expected}, so none is
-   false; this says how many that is, and how many are missed. *)
+(* {!frame_case} holds every sighting to {!expected}, so none is false but the
+   {!misread} ones; this says how many that is, and how many are missed. *)
 let count_found_and_missed _ =
   let found =
-    sum (List.map (fun (_, p) -> List.length (seen_in p)) frames) - read_twice
+    sum (List.map (fun (_, p) -> List.length (seen_in p)) frames)
+    - read_twice - misread
   and count_missed = sum (List.map (fun (_, _, n) -> n) missed) in
   let names = List.map (fun (name, _, _) -> name) missed in
   let no_picture =
@@ -266,8 +311,9 @@ let count_found_and_missed _ =
   in
   assert_that no_picture (equal_to ~printer:(String.concat ", ") []);
   Printf.printf
-    "standout pokemon: %d wild Pokémon found, %d missed, %d of them read twice\n"
-    found count_missed read_twice
+    "standout pokemon: %d wild Pokémon found, %d missed, %d of them read \
+     twice; %d sightings of something else\n"
+    found count_missed read_twice misread
 
 module Shapes = Sv_readers.Standout_shapes
 module Looks = Sv_readers.Standout_looks
@@ -305,8 +351,9 @@ let could_be_one (s : Shapes.shape) =
 let paint_of_beside (s : Shapes.shape) =
   s.paint_beside /. Float.max 1. s.warm_beside
 
-(* Pixels of the walls' hue. *)
-let much_paint = 1000.
+(* Pixels of the walls' hue; the line under a subtitle's speaker has up to
+   1,600. *)
+let much_paint = 2000.
 
 (* A yellow Pokémon and a station's yellow wall are told apart by how much of
    the yellow is the walls' own, in the shape or, where that is as little as in
@@ -362,4 +409,5 @@ let () =
          :: ("headroom" >:: headroom)
          :: ("a yellow pack is no Pokémon" >:: a_yellow_pack_is_no_pokemon)
          :: ("yellow beside the legs is one" >:: yellow_beside_the_legs_is_one)
+         :: ("yellow on the legs is none" >:: yellow_on_the_legs_is_none)
          :: List.map frame_case frames)
