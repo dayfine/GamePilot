@@ -18,15 +18,7 @@ let within_deg = 35.
 (* One find alone may be something that only looks like the landmark. *)
 let agree_deg = 6.
 let agree_ms = 2000.
-
-type step = { least : float; most : float }
-
-let turn_step = { least = 3.; most = 12. }
-
-let turned by =
-  if Float.abs by < turn_step.least then 0.
-  else Float.max (-.turn_step.most) (Float.min turn_step.most by)
-
+let turn_step : Sv_motion.Bounded_step.t = { least = 3.; most = 12. }
 let start leg ~at_ms = { leg; began_ms = at_ms; last_find = None; sure = None }
 let off a b = Sv_rules.Goal_route.wrap (a -. b)
 
@@ -63,7 +55,9 @@ let lost t ~at_ms =
   else None
 
 let next_moves t view ahead =
-  let turn = turned (off (aim t) ahead.points) in
+  let turn =
+    Sv_motion.Bounded_step.toward turn_step (off (aim t) ahead.points)
+  in
   let tilt, tilt_now =
     match view.edge_below with
     | None -> (0., 0.)

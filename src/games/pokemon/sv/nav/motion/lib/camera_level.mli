@@ -1,8 +1,8 @@
 (** How far to tilt the walking camera while the player runs, so that the
     horizon comes to about the middle of the picture. The horizon is taken from
-    where the grass ahead ends ([Grass_edge]), in degrees below the picture's
-    middle. A little at a time, and nothing for a small error. Degrees; a tilt
-    down is positive. GamePilot's own. *)
+    where the grass ahead ends ([Sv_readers.Grass_edge]), in degrees below the
+    picture's middle. A little at a time, and nothing for a small error.
+    Degrees; a tilt down is positive. GamePilot's own. *)
 
 val step : edge_below:float -> tilted:float -> float
 (** The tilt that brings the grass's end toward the middle: for open ground,
@@ -16,7 +16,7 @@ type ground =
 
 val step_if_horizon :
   ground -> edge_below:float -> tilt:float -> tilted:float -> float
-(** {!step} where the grass's end can be the horizon, else 0: about as far up as
-    the camera looks down in the picture, [tilt]. Grass to the picture's top
-    counts when the ground is [Level] or the camera hardly looks down; it is
-    then never tilted up past level. *)
+(** {!step} where the grass's end can be the horizon, else 0; never up past
+    level. It can be if it is at most 7 degrees below the horizon of a camera
+    that looks down by [tilt] in the picture. On [Level] ground grass to the
+    picture's top counts from any tilt. *)
