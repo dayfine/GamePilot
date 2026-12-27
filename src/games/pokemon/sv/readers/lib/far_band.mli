@@ -1,7 +1,7 @@
 (** Reader: camera yaw against a kept upper-frame band (top 480 rows shrunk to
     160x40 gray via [core.gray_pixels@1]). Built for Area Zero wild-battle
     recovery (a fled battle keeps the battle camera's yaw, so a walk turns back
-    to the kept view) and visual stall checks. No C++ counterpart. *)
+    to the kept view). No C++ counterpart. *)
 
 val id : string
 (** Probe id (["sv.far_band"]). *)
