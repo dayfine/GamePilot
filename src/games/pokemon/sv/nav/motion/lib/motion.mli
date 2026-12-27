@@ -31,8 +31,19 @@ val pose_after : t -> before:stick -> Goal_walk.pose -> moves -> Goal_walk.pose
 (** The place at the moves' end, from the place at their start. [before] is the
     left stick up to then: its run still goes on for a moment. *)
 
-val line : t -> moves -> Recorded_path.t
-(** The path the moves run from its origin, the player standing before them. *)
+val along :
+  t ->
+  before:stick ->
+  every_ms:int ->
+  for_ms:int ->
+  Goal_walk.pose ->
+  moves ->
+  Goal_walk.pose list
+(** The places on the way, this one first, then one each [every_ms] (1 at
+    least), up to [for_ms] or the moves' end. *)
+
+val line : t -> before:stick -> Goal_walk.pose -> moves -> Recorded_path.t
+(** The path run from this pose; [before] as in {!pose_after}. *)
 
 type span = { from_ms : float; until_ms : float }
 (** A stretch of time, counted from the start of the moves it goes with. *)

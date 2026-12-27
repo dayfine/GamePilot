@@ -132,10 +132,13 @@ let tail_msg w ~ms =
     (Pokemon_dodge.off_line w.gap)
 
 let on_recording moves =
-  Pokemon_dodge.on_path (Sv_motion.Motion.line motion moves)
+  Pokemon_dodge.on_path
+    (Sv_motion.Motion.line motion ~before:(0., 0.)
+       { x = 0.; y = 0.; heading = 0. }
+       moves)
 
 let calm_state moves (state : state) ~left =
-  let gap = on_recording (Timed_sticks.last ~hold_ms:left moves) in
+  let gap = on_recording (Sv_motion.Stick_moves.last ~hold_ms:left moves) in
   { state with gap; alert = Alert_escape.calm; deg = 0. }
 
 let after_battle_state setup steps moves state ~left =
@@ -201,7 +204,7 @@ let fall_error steps =
        "cliff fall detected (player absent from torso anchor for ~2 s).")
 
 let rec play_from setup steps moves ~hold_ms (state : state) =
-  let recorded = Timed_sticks.last ~hold_ms moves in
+  let recorded = Sv_motion.Stick_moves.last ~hold_ms moves in
   let rest =
     match state.tap with Some t -> Taps.with_tap t recorded | None -> recorded
   in
@@ -298,7 +301,7 @@ let play steps ?(gap = true) ?(lanes = false) ?(rim = 0.) ?follow ?arrive_x_px
       keyframe;
       streak = ref Sv_rules.Keyframe_gate.no_streak;
       steer;
-      total_ms = Timed_sticks.total_ms moves;
+      total_ms = Sv_motion.Stick_moves.total_ms moves;
       recording = moves;
       steer_reached = ref (-1);
     }

@@ -109,6 +109,22 @@ let test_tilted _ =
   assert_that (tilted (-1.) 3000 24.) (close 19.);
   assert_that (tilted 0.095 3000 24.) (close 0.)
 
+let test_the_places_on_the_way _ =
+  let along for_ms =
+    Motion.(along on_foot)
+      ~before:(0., 1.) ~every_ms:500 ~for_ms start
+      [ sticks 0. 1. 1200 ]
+  in
+  assert_that (along 6000)
+    (elements_are [ at 0. 0. 0.; at 0. 0.5 0.; at 0. 1. 0. ]);
+  assert_that (along 500) (elements_are [ at 0. 0. 0.; at 0. 0.5 0. ]);
+  assert_that
+    (Motion.(along on_foot)
+       ~before:(0., 0.) ~every_ms:35 ~for_ms:40
+       { start with heading = 179. }
+       [ sticks ~turn:1. 0. 0. 1200 ])
+    (elements_are [ at 0. 0. 179.; at 0. 0. (-177.92) ])
+
 (* Recorded sticks run at once, and half pushed at half the pace. *)
 let test_by_the_push _ =
   let ends motion =
@@ -120,7 +136,7 @@ let test_by_the_push _ =
 (* Along the camera first, then to its side; a quarter turn at 88 degrees a
    second is an arc of about 1.02 s, .651 across each way. *)
 let test_the_line _ =
-  let line = Motion.(line on_foot_by_push) in
+  let line = Motion.(line on_foot_by_push) ~before:(0., 0.) start in
   let ends_at along side = pair (near along) (near side) in
   let end_point moves = Sv_motion.Recorded_path.end_point (line moves) in
   assert_that
@@ -129,7 +145,18 @@ let test_the_line _ =
   assert_that (end_point [ sticks ~turn:1. 0. 1. 1023 ]) (ends_at 0.651 0.651);
   assert_that
     (Sv_motion.Recorded_path.length (line [ sticks 0. 0.1 500 ]))
-    (close 1.)
+    (close 1.);
+  let from = { x = 2.; y = 1.; heading = 90. } in
+  assert_that
+    (Sv_motion.Recorded_path.end_point
+       (Motion.(line on_foot) ~before:(0., 0.) from [ sticks 0. 1. 1100 ]))
+    (ends_at 1. 3.);
+  (* Who only stands has a line the way they look. *)
+  let stood =
+    Motion.(line on_foot) ~before:(0., 0.) from [ sticks 0. 0. 500 ]
+  in
+  let place = Sv_motion.Recorded_path.place stood (1., 2.) in
+  assert_that (place.heading, place.across) (pair (close 90.) (close 0.))
 
 let () =
   run_test_tt_main
@@ -144,6 +171,7 @@ let () =
            "turned" >:: test_turned;
            "tilt rate" >:: test_tilt_rate;
            "tilted" >:: test_tilted;
+           "on the way" >:: test_the_places_on_the_way;
            "by the push" >:: test_by_the_push;
            "the line" >:: test_the_line;
          ])

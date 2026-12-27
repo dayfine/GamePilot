@@ -1,4 +1,4 @@
-module Walk = Sv_rules.Walk_args
+module Stick_moves = Sv_motion.Stick_moves
 module Input = Sv_actions.Story_input
 
 type cut = { at_ms : float; heading_deg : float option }
@@ -15,17 +15,6 @@ type game_steps = {
 
 let ( let* ) = Result.bind
 let max_resumes = 3
-
-let total_ms moves =
-  List.fold_left (fun a (m : Walk.stick_move) -> a + m.hold_ms) 0 moves
-
-let rec drop ~skip_ms = function
-  | [] -> []
-  | (m : Walk.stick_move) :: rest when m.hold_ms <= skip_ms ->
-      drop ~skip_ms:(skip_ms - m.hold_ms) rest
-  | m :: rest -> { m with hold_ms = m.hold_ms - skip_ms } :: rest
-
-let last ~hold_ms moves = drop ~skip_ms:(total_ms moves - hold_ms) moves
 
 let interrupted steps =
   steps.failed "leg_interrupted"
@@ -47,7 +36,9 @@ let turn_back steps heading_deg =
       face deg
 
 let rec play_from steps moves ~hold_ms ~resumes =
-  match Input.stick_move_presses ~release_ms:0 (last ~hold_ms moves) with
+  match
+    Input.stick_move_presses ~release_ms:0 (Stick_moves.last ~hold_ms moves)
+  with
   | Error why -> Error (steps.failed "stick_refused" why)
   | Ok [] -> Ok ()
   | Ok presses -> (
@@ -98,4 +89,4 @@ let play ?(no_dialog = false) steps moves =
       }
     else steps
   in
-  play_from steps moves ~hold_ms:(total_ms moves) ~resumes:0
+  play_from steps moves ~hold_ms:(Stick_moves.total_ms moves) ~resumes:0
