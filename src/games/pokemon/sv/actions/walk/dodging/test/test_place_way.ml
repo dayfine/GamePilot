@@ -417,6 +417,17 @@ let test_a_wall_far_on_does_not_change_how_it_sets_off _ =
   let beside = through [ place 3. 6.; place 3. 30. ] { route with hazards } in
   assert_that (opening beside) (ends_at (near_place 0.85 1.7))
 
+(* A rock 1 to the left: where the route begins the place is certain, so the way
+   to the first place is free. *)
+let test_a_rock_near_the_start_does_not_change_it _ =
+  let points = [ place (-1.) (-1.); place (-1.) 3.; place (-2.) 1. ] in
+  let rock : Route.hazard =
+    { id = "rock"; kind = Rock; points = points @ [ List.hd points ] }
+  in
+  let hazards = [ rock; wall_across ~y:25. ] in
+  let beside = through [ place 3. 6.; place 3. 30. ] { route with hazards } in
+  assert_that (opening beside) (ends_at (near_place 0.85 1.7))
+
 let test_it_sets_off_where_the_route_begins _ =
   let from = pose 3. 1. 90. in
   let path = opening_path (through [ place 20. 1. ] { route with from }) in
@@ -557,6 +568,25 @@ let test_a_stand_at_the_end_of_the_run_is_left _ =
   let ends = batch ~from_ms:8_300. [ ahead 1_800 ] in
   let sent = [ round_the_corner (); ends ] in
   assert_that (at_the_end ~sent t 9_600.) nothing_new
+
+(* The sticks sent from 8.3 s end or stand somewhere, but not soon: at 8.35 s
+   those that end are good for 1.15 s, and the stand is over by 8.5 s. *)
+let test_a_stand_not_near_changes_nothing _ =
+  let asks_nothing moves t_ms =
+    let sent = [ round_the_corner (); batch ~from_ms:8_300. moves ] in
+    assert_that (at_the_end ~sent (running_past_the_end ()) t_ms) nothing_new
+  in
+  asks_nothing [ ahead 1_200 ] 8_350.;
+  asks_nothing [ { (ahead 100) with y = 0. }; ahead 30_000 ] 8_500.
+
+(* They stand from 9.4 s, and then the camera is turned until 10.5 s: the next
+   way could begin only after the run is over. *)
+let test_a_run_on_with_no_time_left_is_not_laid_again _ =
+  let t = running_past_the_end () in
+  let stand = { (ahead 100) with y = 0. } in
+  let moves = [ ahead 1_100; stand; ahead ~camera:(0.35, 0.) 1_000 ] in
+  let sent = [ round_the_corner (); batch ~from_ms:8_300. moves ] in
+  assert_that (at_the_end ~sent t 9_350.) nothing_new
 
 (* From (0, 0) straight to (0, 6). *)
 let test_a_route_of_one_place_ends_too _ =
@@ -793,6 +823,12 @@ let () =
   run_test_tt_main
     ("place way"
     >::: [
+           "a rock near the start does not change it"
+           >:: test_a_rock_near_the_start_does_not_change_it;
+           "a stand not near changes nothing"
+           >:: test_a_stand_not_near_changes_nothing;
+           "a run on with no time left is not laid again"
+           >:: test_a_run_on_with_no_time_left_is_not_laid_again;
            "a wall far on does not change how it sets off"
            >:: test_a_wall_far_on_does_not_change_how_it_sets_off;
            "by the count alone it does not go back"

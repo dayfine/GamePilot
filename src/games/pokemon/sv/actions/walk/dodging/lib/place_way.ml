@@ -152,18 +152,13 @@ let from_place t (known : So_far.t) estimate ~t_ms (picture : Belief.picture) =
       without_place t known estimate ~t_ms
         ~why:(Unknown "too late to go on from the picture's place")
 
-let past_the_end t known estimate ~t_ms =
+(* The run on, or the rest of one: its time counts from where it first began. *)
+let past_the_end t (known : So_far.t) estimate ~t_ms path_of =
   let ( let* ) = Option.bind in
   let* start = start_after estimate ~t_ms ~taken_ms:t_ms in
-  let* path = Past_the_end.path known start in
-  let known = { known with past_ms = Some start.at_ms } in
-  Some (run t known ~asked_ms:t_ms ~by_count:false start path)
-
-(* The run on was not taken, or a dodge used its sticks up. *)
-let rest_past_the_end t known estimate ~t_ms =
-  let ( let* ) = Option.bind in
-  let* start = start_after estimate ~t_ms ~taken_ms:t_ms in
-  let* path = Past_the_end.rest known start in
+  let* path = path_of known start in
+  let from_ms = Option.value known.past_ms ~default:start.at_ms in
+  let known = { known with past_ms = Some from_ms } in
   Some (run t known ~asked_ms:t_ms ~by_count:false start path)
 
 let waits_to_begin (known : So_far.t) estimate ~t_ms =
@@ -235,12 +230,13 @@ let by_the_news t (known : So_far.t) estimate ~t_ms news =
   let goes_on = Past_the_end.goes_on known estimate ~t_ms ~believed in
   let known = if goes_on then known else { known with past_ms = None } in
   let t = { t with known = Some known } in
+  let past_the_end = past_the_end t known estimate ~t_ms in
   if goes_on && Past_the_end.stops_early known estimate ~t_ms then
-    rest_past_the_end t known estimate ~t_ms
+    past_the_end Past_the_end.rest
     |> Option.value ~default:(Way_source.Nothing_new, t)
   else if goes_on then (Nothing_new, t)
   else
-    match past_the_end t known estimate ~t_ms with
+    match past_the_end Past_the_end.path with
     | Some way -> way
     | None -> on_the_way t known estimate ~t_ms news
 
