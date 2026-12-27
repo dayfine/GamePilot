@@ -192,6 +192,94 @@ let not_over_a_known_ledge _ =
   assert_that (turned []) (turned_to [ Left ]);
   assert_that (turned ledge) (turned_to [ Right ])
 
+(* Led off its line to the left, where a ledge begins farther on: the way back
+   is steep enough to pass it. *)
+let back_before_a_known_ledge _ =
+  let off = Line.moved Line.on_line ~dt_ms:1200. ~deg:(-30.) in
+  let ledge = List.init 40 (fun i -> (1.9 +. (0.1 *. float_of_int i), -0.35)) in
+  let nearest known =
+    let ground = { wide with known } in
+    let one (run, least) _ =
+      let run = picture ~ground run [] in
+      let x, y = Sv_motion.Walk_pose.at (Line.pose run.walk) in
+      let gap (a, c) = Float.hypot (a -. x) (c -. y) in
+      (run, List.fold_left Float.min least (List.map gap ledge))
+    in
+    List.fold_left one (start off, Float.infinity) (ticks 25)
+  in
+  assert_that (snd (nearest [])) (at_most 0.2);
+  assert_that (nearest ledge)
+    (pair (field off_line (float_equal ~epsilon:0.1 0.)) (at_least 0.25))
+
+(* {1 The way back beside known ground} *)
+
+(* Led off its line, to the left unless told: the turn back there, with known
+   points this far from the player, each this much to the right of the turn made
+   without any. *)
+let turn_back_past ?(led = -30.) points =
+  let walk = Line.moved Line.on_line ~dt_ms:1200. ~deg:led in
+  let run = picture (start walk) [] in
+  let back known =
+    Planned.own_turn run.plan ~ground:{ wide with known } ~walk:run.walk
+  in
+  let pose = Line.pose run.walk in
+  let known (far, deg) =
+    let heading = Pose.heading pose +. back [] +. deg in
+    Sv_motion.Plane_frame.placed { at = Pose.at pose; heading } (far, 0.)
+  in
+  back (List.map known points) -. back []
+
+let steeper_by deg = float_equal ~epsilon:0.01 deg
+
+let known_ground_looked_for_this_far _ =
+  assert_that (turn_back_past [ (1., 0.) ]) (gt (module Float_ord) 0.);
+  assert_that (turn_back_past [ (1.6, 0.) ]) (steeper_by 0.)
+
+let the_same_on_either_side _ =
+  let to_the_right = turn_back_past [ (1., 0.) ] in
+  assert_that
+    (turn_back_past ~led:30. [ (1., 0.) ])
+    (steeper_by (-.to_the_right))
+
+(* 0.4 to the left of the way: more than it needs. *)
+let no_steeper_than_needed _ =
+  assert_that (turn_back_past [ (0.72, -33.7) ]) (steeper_by 0.)
+
+(* Known points across the turns tried, the widest gap between them 20 degrees
+   to the right: too narrow. *)
+let the_roomiest_when_none_is_clear _ =
+  let across = [ 0.; 40.; 50. ] in
+  assert_that
+    (turn_back_past (List.map (fun deg -> (0.8, deg)) across))
+    (steeper_by 20.)
+
+(* Known points too near every turn tried: the farther a turn is from them, the
+   roomier, and the way back stays within 45 degrees on either side. *)
+let never_wider_than_the_widest_dodge _ =
+  let way_back ~led ~side =
+    let walk = Line.moved Line.on_line ~dt_ms:1200. ~deg:led in
+    let run = picture (start walk) [] in
+    let unturned = Planned.own_turn run.plan ~ground:wide ~walk:run.walk in
+    let points = List.map (fun deg -> (0.8, side *. deg)) [ 0.; 10.; 20. ] in
+    side *. (unturned +. turn_back_past ~led points)
+  in
+  let nearly_45 = all_of [ gt (module Float_ord) 40.; at_most 45. ] in
+  assert_that (way_back ~led:(-30.) ~side:1.) nearly_45;
+  assert_that (way_back ~led:30. ~side:(-1.)) nearly_45
+
+(* Far off its line, the camera a degree away from the line's heading and no
+   ground known: whole steps from that heading would come to 46 degrees. *)
+let no_wider_with_the_camera_off_the_line _ =
+  let way_back side =
+    let far = Line.moved Line.on_line ~dt_ms:6000. ~deg:(-30. *. side) in
+    let walk = Line.moved far ~camera_turn:(-.side) ~dt_ms:0. ~deg:0. in
+    let run = picture (start walk) [] in
+    side *. Planned.own_turn run.plan ~ground:wide ~walk:run.walk
+  in
+  let widest = float_equal ~epsilon:0.01 45. in
+  assert_that (way_back 1.) widest;
+  assert_that (way_back (-1.)) widest
+
 (* Run toward the camera, the walk sees nothing of its way: a turn made before
    is over. *)
 let over_once_the_way_is_out_of_view _ =
@@ -463,6 +551,16 @@ let () =
            "never across one read as two" >:: never_across_one_read_as_two;
            "not into a boulder" >:: not_into_a_boulder;
            "not over a known ledge" >:: not_over_a_known_ledge;
+           "back before a known ledge" >:: back_before_a_known_ledge;
+           "known ground looked for this far"
+           >:: known_ground_looked_for_this_far;
+           "the way back is the same on either side" >:: the_same_on_either_side;
+           "no steeper than needed" >:: no_steeper_than_needed;
+           "the roomiest when none is clear" >:: the_roomiest_when_none_is_clear;
+           "never wider than the widest dodge"
+           >:: never_wider_than_the_widest_dodge;
+           "no wider with the camera off the line"
+           >:: no_wider_with_the_camera_off_the_line;
            "over once the way is out of view"
            >:: over_once_the_way_is_out_of_view;
            "back to its line, whatever took it off"

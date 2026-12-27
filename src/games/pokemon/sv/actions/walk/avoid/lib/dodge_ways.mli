@@ -52,5 +52,11 @@ val room_at : t -> after:float -> float * float -> float
     the nearest believed Pokémon or rock, less what it needs. A walking Pokémon
     counts both where it is now and where it will be then. *)
 
+val known_room :
+  Rock_room.points -> Sv_motion.Walk_pose.t -> horizon:float -> float -> float
+(** The least room from known ground of the straight way turned by this many
+    degrees, looked along for [horizon] seconds of running: {!Rock_room.along},
+    less what known ground needs. Negative when too near. *)
+
 val several : t -> bool
 (** Two or more Pokémon are believed, one just passed among them. *)

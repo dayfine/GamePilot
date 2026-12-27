@@ -46,9 +46,10 @@ val turn : t -> ground:ground -> walk:Line_place.t -> t_ms:float -> float option
 (** The turn planned, or the one beside the line once the room is used up; none
     to run the walk's own way. *)
 
-val own_turn : t -> walk:Line_place.t -> float
-(** The turn with none planned: back to the line while {!away}, else none, as
-    the recorded sticks make the line's own bends. *)
+val own_turn : t -> ground:ground -> walk:Line_place.t -> float
+(** The turn with none planned. While {!away}, back to the line, more steeply
+    when known ground lies on that way, at most as wide as {!Line_place.turns}.
+    Otherwise none, as the recorded sticks make the line's own bends. *)
 
 val out_of_room : t -> ground:ground -> walk:Line_place.t -> held:float -> bool
 (** Whether the turn held now takes the walk past its room. *)

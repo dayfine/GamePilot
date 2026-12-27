@@ -269,7 +269,10 @@ let no_steep_way_back_beside_a_bend _ =
     let own =
       Planned.turn run.plan ~ground:wide ~walk:run.walk ~t_ms:run.at_ms = None
     in
-    (run, if beside && own then Planned.own_turn run.plan ~walk:run.walk else 0.)
+    ( run,
+      if beside && own then
+        Planned.own_turn run.plan ~ground:wide ~walk:run.walk
+      else 0. )
   in
   let run, own =
     List.fold_left_map one (start (Line.on_path bend)) (List.init 45 Fun.id)

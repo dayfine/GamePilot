@@ -245,15 +245,43 @@ let seen t ~ground ~walk ~t_ms ~stick ~held (things : Things_seen.t) =
     let dodge = Option.map (with_edge t ground walk) held in
     returned { t with dodge } ~walk ~t_ms
 
-(* Beside its line by no more than [beside_line], the way back is at most this
-   steep: at the line's end point its bearing grows and grows. *)
+(* Off its line by no more than [beside_line], the way back is at most this
+   steep before known ground is looked at: at the line's end point its bearing
+   grows and grows. *)
 let nearly_back_deg = 10.
+let widest = Line.turns.step_deg *. float_of_int Line.turns.max_steps
 
-let own_turn t ~walk =
-  let deg = Line.turn walk in
+(* [Line.turn]'s whole steps count from the line's heading: with the camera off
+   the line it can be a little wider than [widest]. *)
+let way_back walk =
+  let beside = Float.abs (Line.off_line walk) <= beside_line in
+  let most = if beside then nearly_back_deg else widest in
+  Float.max (-.most) (Float.min most (Line.turn walk))
+
+(* Seconds of running the way back is looked along for known ground. *)
+let back_horizon = 1.2
+
+(* The first turn toward the line that keeps clear of known ground, or the
+   roomiest: beside a bend the slow way back may run over a ledge. None is wider
+   than the widest dodge. *)
+let clear_of_known known walk deg =
+  let toward = Float.copy_sign Line.turns.step_deg (-.Line.off_line walk) in
+  let turns =
+    List.init Line.turns.max_steps (fun i -> deg +. (toward *. float_of_int i))
+    |> List.filter (fun deg -> Float.abs deg <= widest)
+  in
+  let room =
+    Dodge_ways.known_room known (Line.pose walk) ~horizon:back_horizon
+  in
+  let clear deg = room deg >= 0. in
+  let roomier best deg = if room deg > room best then deg else best in
+  match List.find_opt clear turns with
+  | Some deg -> deg
+  | None -> List.fold_left roomier deg turns
+
+let own_turn t ~(ground : ground) ~walk =
   if not t.away then 0.
-  else if Float.abs (Line.off_line walk) > beside_line then deg
-  else Float.max (-.nearly_back_deg) (Float.min nearly_back_deg deg)
+  else clear_of_known (near (Line.pose walk) ground.known) walk (way_back walk)
 
 let believed t ~walk =
   let heading = Pose.heading (Line.pose walk) in
