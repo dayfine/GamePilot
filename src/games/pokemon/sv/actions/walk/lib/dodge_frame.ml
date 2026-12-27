@@ -143,12 +143,6 @@ let actively_dodging w ~t_ms =
   || Pokemon_dodge.avoiding w.gap
      && Float.abs w.want >= tcfg.min_turn_change_deg
 
-let center_clear_min = 0.45
-
-let ground_override_ready (r : Ground_centering.reading) =
-  r.center_walkable < center_clear_min
-  && Float.max r.left_walkable r.right_walkable >= center_clear_min
-
 let apply_ground_centering w ~(state : state) ~t_ms (seen : seen) =
   match seen.walkable_ground with
   | None -> ()
@@ -157,10 +151,9 @@ let apply_ground_centering w ~(state : state) ~t_ms (seen : seen) =
       let next_gc, gc_deg = Ground_centering.step w.ground_center r in
       w.ground_center <- next_gc;
       let dodging = actively_dodging w ~t_ms in
-      if
-        (not dodging) && ground_override_ready r && t_ms >= state.blind_until
-        && gc_deg <> 0.
-      then w.want <- gc_deg;
+      let centred = gc_deg <> 0. && Ground_centering.only_a_side_is_clear r in
+      if centred && (not dodging) && t_ms >= state.blind_until then
+        w.want <- gc_deg;
       w.want <-
         (if dodging then
            Ground_centering.safe_dodge_deg w.ground_center r w.want
