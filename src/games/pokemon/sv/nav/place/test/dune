@@ -22,17 +22,13 @@
   gamepilot.sv_motion
   gamepilot.sv_place))
 
-(test
- (name test_place_log)
- (modules test_place_log)
- (preprocess
-  (pps ppx_test_matcher ppx_deriving.show))
+(tests
+ (names test_place_log test_place_maps)
+ (modules test_place_log test_place_maps)
  (libraries
   ounit2
   matchers
-  gamepilot.strings
   gamepilot.wire
-  gamepilot.sv_rules
   gamepilot.sv_motion
   gamepilot.sv_place))
 

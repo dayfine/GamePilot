@@ -50,6 +50,9 @@ val look : t -> Place_belief.picture -> t * Place_belief.believed option
 val take : t -> Place_belief.picture -> t
 (** {!Place_belief.take}. *)
 
+val due : t -> t_ms:float -> Sv_motion.Goal_walk.pose
+(** {!Place_belief.due}. *)
+
 val set_down : t -> error:float -> t_ms:float -> Sv_motion.Goal_walk.pose -> t
 (** The player is about here from this time on, as after a flee: only a guess,
     [error] off at most. The places doubted before are forgotten. *)

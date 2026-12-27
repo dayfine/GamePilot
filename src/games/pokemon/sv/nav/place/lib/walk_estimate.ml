@@ -106,6 +106,8 @@ let look t picture =
 let take t picture =
   { t with belief = Place_belief.take (for_belief t) t.belief picture }
 
+let due t ~t_ms = Place_belief.due (for_belief t) t.belief ~t_ms
+
 let set_down t ~error ~t_ms pose =
   { t with belief = Place_belief.start ~error ~t_ms pose }
 

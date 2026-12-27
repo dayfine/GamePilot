@@ -93,8 +93,7 @@ let counted { motion; sent } (seen : seen) until_ms : Sv_motion.Goal_walk.pose =
 
 let at sticks t ~t_ms = counted sticks t.seen t_ms
 let due sticks t ~t_ms = counted sticks t.seen (earlier t_ms t.seen.late_s)
-let point (p : Sv_motion.Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
-let apart a b = Route.distance (point a) (point b)
+let apart = Place_check.apart
 
 let turned (a : Sv_motion.Goal_walk.pose) (b : Sv_motion.Goal_walk.pose) =
   Float.abs (Route.wrap (a.heading -. b.heading))
