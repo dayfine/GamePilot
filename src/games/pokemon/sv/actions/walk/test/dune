@@ -361,7 +361,7 @@
   ounit2
   matchers
   gamepilot.sv_motion
-  gamepilot.sv_nav
+  gamepilot.sv_place
   gamepilot.sv_walk))
 
 (test

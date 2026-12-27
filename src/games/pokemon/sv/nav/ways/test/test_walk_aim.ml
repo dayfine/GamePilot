@@ -1,4 +1,4 @@
-(* The sticks from a place back onto the path (Sv_nav.Walk_aim). The wanted
+(* The sticks from a place back onto the path (Sv_ways.Walk_aim). The wanted
    sticks follow this rule: a push of .35 turns the camera 1.027 degrees a frame
    of 33.3 ms, for the frames that leave it facing the next place once the turn
    is over; the straight then lasts the distance left, in whole frames. The
@@ -6,7 +6,7 @@
    by a fixed drift, moved by Sv_motion.Motion and read without error. *)
 open OUnit2
 open Matchers
-module Aim = Sv_nav.Walk_aim
+module Aim = Sv_ways.Walk_aim
 module Args = Sv_rules.Walk_args
 module Route = Sv_rules.Goal_route
 

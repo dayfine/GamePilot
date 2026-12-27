@@ -1,8 +1,8 @@
-(* How far along a route the player is (Sv_nav.Route_progress): from (0, 0)
+(* How far along a route the player is (Sv_place.Route_progress): from (0, 0)
    to a corner at (0, 10), then right to (10, 10) and on up. *)
 open OUnit2
 open Matchers
-module Progress = Sv_nav.Route_progress
+module Progress = Sv_place.Route_progress
 module Route = Sv_rules.Goal_route
 
 let at x y : Sv_motion.Goal_walk.pose = { x; y; heading = 0. }

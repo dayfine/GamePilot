@@ -1,8 +1,8 @@
-(* The log of places beside a walk (Sv_nav.Place_log), on made-up maps along a
+(* The log of places beside a walk (Sv_place.Place_log), on made-up maps along a
    straight run north and hits that put the player where a case wants them. *)
 open OUnit2
 open Matchers
-module Log = Sv_nav.Place_log
+module Log = Sv_place.Place_log
 
 type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving test_matcher, show]

@@ -1,12 +1,12 @@
 (* The player's place on a route's plane from a camera found in a point map
-   (Sv_nav.Point_map_place). The numbers are made up; the wanted places follow
+   (Sv_place.Point_map_place). The numbers are made up; the wanted places follow
    this rule: the player is ahead of a camera, along its heading, by the
    distance for its tilt. The step from the map's own player to the one found,
    told in the map's axes, is turned right by the map's heading and added to the
    map's own place. The headings add up. *)
 open OUnit2
 open Matchers
-module Place = Sv_nav.Point_map_place
+module Place = Sv_place.Point_map_place
 
 type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving test_matcher, show]

@@ -1,4 +1,4 @@
-module Log = Sv_nav.Place_log
+module Log = Sv_place.Place_log
 
 type kept = { asked : Log.map list; seen : Wire.Camera_place.t }
 

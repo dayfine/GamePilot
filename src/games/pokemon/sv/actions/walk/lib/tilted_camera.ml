@@ -31,7 +31,7 @@ let height_at tilt =
 
 let view ~tilt : view =
   {
-    behind = Sv_nav.Point_map_place.camera_behind ~tilt;
+    behind = Sv_place.Point_map_place.camera_behind ~tilt;
     height = height_at tilt;
     pitch_deg = tilt;
   }
