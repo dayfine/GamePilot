@@ -27,8 +27,6 @@ let race_dodge steps cs ~started ~turn : Dodge_sticks.stop option =
   let (_ : bool) = steps.race_dodging cs ~started ~stop in
   !stopped
 
-(* The two re-aims are for a followed landmark and for waypoint key frames; a
-   walk that only dodges has neither, so nothing calls them. *)
 let dodge_steps steps ~no_dialog (s : Timed_sticks.game_steps) :
     Dodge_sticks.game_steps =
   {
@@ -36,8 +34,6 @@ let dodge_steps steps ~no_dialog (s : Timed_sticks.game_steps) :
     check_interrupt =
       (if no_dialog then Timed_sticks.no_talk ~failed:s.failed s.check_interrupt
        else s.check_interrupt);
-    reaim_after_flee = (fun _ -> Ok ());
-    reaim_keyframe = (fun _ ~turned:_ ~at_ms:_ -> Ok ());
     now = s.now;
     failed = s.failed;
     log = s.log;

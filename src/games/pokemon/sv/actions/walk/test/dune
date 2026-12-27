@@ -253,7 +253,6 @@
  (libraries
   ounit2
   matchers
-  gamepilot.camera_aim
   gamepilot.wire
   gamepilot.sv_rules
   gamepilot.sv_readers
@@ -263,16 +262,7 @@
 (test
  (name test_keyframe_steer)
  (modules test_keyframe_steer)
- (deps
-  (glob_files keyframe_replays/*.jsonl))
- (libraries
-  ounit2
-  matchers
-  yojson
-  gamepilot.wire
-  gamepilot.engine_run
-  gamepilot.sv_rules
-  gamepilot.sv_walk))
+ (libraries ounit2 matchers gamepilot.sv_rules))
 
 (test
  (name test_corridor_edges)

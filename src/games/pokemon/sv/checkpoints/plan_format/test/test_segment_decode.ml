@@ -18,12 +18,6 @@ type stick_move = Walk.stick_move = {
 
 type stick_moves = stick_move list [@@deriving show]
 
-let show_corridor_opt = function
-  | None -> "None"
-  | Some Walk.Grass -> "Some Grass"
-  | Some Walk.Cave_stone -> "Some Cave_stone"
-  | Some Walk.Rock_trail -> "Some Rock_trail"
-
 let show_result show_ok = function
   | Ok v -> "Ok " ^ show_ok v
   | Error e -> "Error " ^ e
@@ -111,7 +105,7 @@ let test_sequence_flattens =
 let test_with_timed_sticks_options _ =
   let text =
     {|{"segments": [{"walk_ms": 1000}], "wild": "flee_and_go",
-       "dodge_pokemon": true, "no_dialog": true, "corridor": "grass"}|}
+       "dodge_pokemon": true, "no_dialog": true}|}
   in
   assert_that (decode_moves text)
     (equal_to ~printer:(show_result show_stick_moves) (Ok [ mk (0., 1.) 1000 ]));
@@ -119,10 +113,7 @@ let test_with_timed_sticks_options _ =
     (Result.map
        (fun (w : Walk.t) -> (w.dodge_pokemon, w.no_dialog))
        (decode_walk text))
-    (equal_to (Ok (true, true)));
-  assert_that
-    (Result.map (fun (w : Walk.t) -> w.corridor) (decode_walk text))
-    (equal_to ~printer:(show_result show_corridor_opt) (Ok (Some Walk.Grass)))
+    (equal_to (Ok (true, true)))
 
 let suite =
   "segment_decode"

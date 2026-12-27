@@ -11,9 +11,6 @@ let to_top_pitch = { side = 0.; up = -1.; ms = top_pitch_ms }
    fled from is a second battle, and 90-deg top-down blinds forward sight. *)
 let after_battle_pitch = { to_top_pitch with ms = 260 }
 
-(* The camera keeps swinging after a tap, and the frames lag. *)
-let tap_settle_ms = 350.
-
 let toward (f : follow) off =
   let right = if f.rate.right_moves_scene_left then off > 0 else off < 0 in
   {
@@ -40,20 +37,6 @@ let rec with_tap (tap : tap) = function
       { m with right_stick = (tap.side, tap.up); hold_ms = tap.ms }
       :: { m with hold_ms = m.hold_ms - tap.ms }
       :: rest
-
-let rec camera_lead_ms = function
-  | (m : Walk.stick_move) :: rest when m.right_stick <> (0., 0.) ->
-      m.hold_ms + camera_lead_ms rest
-  | _ -> 0
-
-let swing_end ~at moves =
-  match camera_lead_ms moves with
-  | 0 -> at
-  | ms -> at +. float_of_int ms +. tap_settle_ms
-
-let tap_end ~at = function
-  | Some t -> at +. float_of_int t.ms +. tap_settle_ms
-  | None -> at
 
 let text t =
   Printf.sprintf "camera %s %d ms"

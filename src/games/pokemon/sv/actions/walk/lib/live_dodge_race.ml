@@ -6,11 +6,7 @@ let seen m : Dodge_sticks.seen =
     marks = Alert_mark.marks m;
     curious = Curious_mark.marks m;
     walkable_ground = Some (Walkable_ground.read m);
-    landmark = [];
-    ground = None;
     rocks = [];
-    keyframe = None;
-    corridor = None;
   }
 
 let look_probes ~picture =

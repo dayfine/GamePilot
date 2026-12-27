@@ -1,10 +1,8 @@
 (** A place known by key frames: reference pictures taken there, each matched to
     the frame by [core.keyframe_match@1] (SIFT features, a similarity fitted to
     them), and the windows the fits must fall in. The daemon measures; the
-    thresholds are here, from the plan. A walk's ["end": "keyframe"] stops when
-    the gate holds on [frames] readings in a row; a ["keyframe_pose"] step fails
-    unless it holds while standing. GamePilot's own: the fork walks Area Zero by
-    a trained object detector's landmarks. *)
+    thresholds are here. GamePilot's own: the fork walks Area Zero by a trained
+    object detector's landmarks. *)
 
 type window = { low : float; high : float }
 (** An inclusive range. *)

@@ -9,28 +9,16 @@
 type stop =
   | Battle of Timed_sticks.cut  (** The battle's action menu showed. *)
   | Turn of float  (** [turn] asked for another turn, at this daemon time. *)
-  | Stalled of int
-      (** Confirmed visual stall after the one escape sidestep, held this many
-          ms. *)
 
 type seen = Dodge_frame.seen = {
   pokemon : Sv_readers.Overworld_pokemon.sighting list;
       (** The wild Pokémon in the walking camera's view. *)
-  landmark : Camera_aim.sighting list;
-      (** A followed landmark's placements; none when none is followed. *)
-  ground : Sv_readers.Ground_ahead.t option;
-      (** The ground ahead in the map-like view, when the walk reads it. *)
   marks : Sv_readers.Alert_mark.mark list;
       (** The "!" of the Pokémon that have noticed the player. *)
   curious : Sv_readers.Curious_mark.mark list;
       (** The "?" of the Pokémon about to come at the player. *)
   rocks : Sv_avoid.Overworld_camera.pokemon list;
       (** Ground not to run on in the walking view, placed from the player. *)
-  keyframe : Sv_rules.Keyframe_gate.hit list option;
-      (** The key-frame probe's fits, when the walk has a ["keyframe"] end. *)
-  corridor : Sv_readers.Corridor_surface.reading option;
-      (** Corridor floor coverage across left, centre and right sectors, when
-          the walk reads it. *)
   walkable_ground : Sv_readers.Walkable_ground.reading option;
       (** Symmetric walkable-ground shares and wall/cliff flags for live
           centring ({!Sv_avoid.Ground_centering}). *)
@@ -50,17 +38,6 @@ type game_steps = {
   check_interrupt :
     unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
       (** The battle on screen met as the walk's [wild] says. *)
-  reaim_after_flee :
-    Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
-      (** The camera turned back to the followed landmark's target after a fled
-          battle ({!Flee_reaim}). *)
-  reaim_keyframe :
-    Sv_rules.Keyframe_steer.t ->
-    turned:Sv_rules.Keyframe_steer.turned ->
-    at_ms:float ->
-    (unit, Engine_run.Failure.cause) result;
-      (** The camera turned back onto the waypoint key frame nearest the
-          recording's [at_ms] after a fled battle ({!Keyframe_reaim}). *)
   now : unit -> float;  (** The daemon's clock, ms. *)
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;
@@ -69,16 +46,8 @@ type game_steps = {
 
 val play :
   game_steps ->
-  ?gap:bool ->
-  ?lanes:bool ->
-  ?rim:float ->
-  ?follow:Camera_aim.landmark ->
-  ?arrive_x_px:int ->
-  ?keyframe:Sv_rules.Keyframe_gate.t ->
-  ?steer:Sv_rules.Keyframe_steer.t ->
   Sv_rules.Walk_args.stick_move list ->
   (unit, Engine_run.Failure.cause) result
-(** The moves turned by the gap's turn, the camera's heading kept by [steer];
-    after a battle the time left, re-aimed by [follow] or [steer]. [Ok] also at
-    a talk, the walk's own battle or a [keyframe] gate; [leg_interrupted] after
-    3 battles, [stick_refused] for a refused stick. *)
+(** The moves turned by the gap's turn; after a battle the time left. [Ok] also
+    at a talk or the walk's own battle; [leg_interrupted] after 3 battles,
+    [stick_refused] for a refused stick. *)

@@ -22,16 +22,9 @@ let frame_ms = 100.
 let ahead : Sv_readers.Overworld_pokemon.sighting =
   { x = 940.; y = 440.; w = 40.; h = 60.; grass = 0.8 }
 
-(* A batch: its first press's sticks, how long it would run, and when it was
+(* A batch: its first press's left stick, how long it would run, and when it was
    sent. *)
-type sent = {
-  stick_x : float;
-  stick_y : float;
-  camera_x : float;
-  camera_y : float;
-  ms : int;
-  at : float;
-}
+type sent = { stick_x : float; stick_y : float; ms : int; at : float }
 
 let batch_ms cs =
   List.fold_left
@@ -43,11 +36,10 @@ let pair = function
   | Some s -> (s : Wire.stick :> float * float)
   | None -> (0., 0.)
 
-let first_sticks cs =
+let first_stick cs =
   match (cs : Wire.command list) with
-  | Press { left_stick; right_stick; _ } :: _ ->
-      (pair left_stick, pair right_stick)
-  | _ -> ((0., 0.), (0., 0.))
+  | Press { left_stick; _ } :: _ -> pair left_stick
+  | _ -> (0., 0.)
 
 (* A "!" whose bar's centre is [x] pixels across the frame. *)
 let mark_at x : Sv_readers.Alert_mark.mark =
@@ -57,10 +49,8 @@ let mark_at x : Sv_readers.Alert_mark.mark =
    that show at daemon time [t]; [battle_at] the time the battle menu comes up,
    once; [interrupts] a scripted sequence of (time, interrupt) stops. *)
 let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
-    ?(curious = fun _ -> []) ?(corridor = fun _ -> None)
-    ?(walkable_ground = fun _ -> None) ?(reaim = fun _ -> Ok ())
-    ?(reaim_keyframe = fun _ ~turned:_ ~at_ms:_ -> Ok ()) ?(setup_ms = 0.) ~seen
-    () =
+    ?(curious = fun _ -> []) ?(walkable_ground = fun _ -> None) ?(setup_ms = 0.)
+    ~seen () =
   let clock = ref 0. in
   let sent = ref [] in
   let pending =
@@ -74,14 +64,12 @@ let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
   let race cs ~started ~turn =
     let total = float_of_int (batch_ms cs) in
     (* [setup_ms]: the race's probes take that long to set up before the
-       batch goes out (99.55: a key frame's uploads). *)
+       batch goes out. *)
     clock := !clock +. setup_ms;
     let start = !clock in
     started start;
-    let (stick_x, stick_y), (camera_x, camera_y) = first_sticks cs in
-    sent :=
-      { stick_x; stick_y; camera_x; camera_y; ms = batch_ms cs; at = start }
-      :: !sent;
+    let stick_x, stick_y = first_stick cs in
+    sent := { stick_x; stick_y; ms = batch_ms cs; at = start } :: !sent;
     let rec frames () =
       if !clock -. start >= total then None
       else (
@@ -95,13 +83,9 @@ let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
             let seen : Dodge_sticks.seen =
               {
                 pokemon = seen !clock;
-                landmark = [];
-                ground = None;
                 marks = marks !clock;
                 curious = curious !clock;
                 rocks = [];
-                keyframe = None;
-                corridor = corridor !clock;
                 walkable_ground = walkable_ground !clock;
               }
             in
@@ -114,8 +98,6 @@ let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
     {
       race;
       check_interrupt = (fun () -> Ok !next_intr);
-      reaim_after_flee = reaim;
-      reaim_keyframe;
       now = (fun () -> !clock);
       failed =
         (fun code detail ->
@@ -309,87 +291,9 @@ let runs_from_the_pokemon_fled_from _ =
       assert_bool "on the next frame" (fled.at -. after.at <= 2. *. frame_ms)
   | _ -> assert_failure "no turn after the battle"
 
-(* In lanes mode the camera goes back to the top pitch while the walk runs. *)
-let no_standing_after_a_battle_in_lanes _ =
-  let steps, sent, _ = fake ~battle_at:1000. ~seen:(fun _ -> []) () in
-  assert_bool "played"
-    (Result.is_ok (Dodge_sticks.play steps ~lanes:true [ forward 3000 ]));
-  match sent () with
-  | [ _; after ] ->
-      assert_bool "running" (after.stick_y > 0.9);
-      assert_bool "camera going up" (after.camera_y < -0.9);
-      assert_that after.ms (equal_to ~printer:string_of_int 2000)
-  | l -> assert_failure (Printf.sprintf "%d batches" (List.length l))
-
-let followed : Camera_aim.landmark =
-  {
-    template = "area-zero-station-2-second-tree.png";
-    area = { x = 0; y = 0; w = 1920; h = 600 };
-    target_x = 900;
-    tolerance_px = 40;
-    matcher = Grey_ncc { min_score = 0.6; scales = [ 1.0 ] };
-  }
-
-(* The re-aims a walk asks for, each with the batches sent before it. *)
-let counting_reaim ?(result = Ok ()) () =
-  let asked = ref [] in
-  ( (fun (l : Camera_aim.landmark) ->
-      asked := l.template :: !asked;
-      result),
-    fun () -> List.rev !asked )
-
-(* No followed landmark: a fled battle goes on as before, no re-aim. *)
-let no_follow_no_reaim _ =
-  let reaim, asked = counting_reaim () in
-  let steps, sent, _ = fake ~reaim ~battle_at:1000. ~seen:(fun _ -> []) () in
-  assert_bool "played" (Result.is_ok (Dodge_sticks.play steps [ forward 3000 ]));
-  assert_that (List.length (asked ())) (equal_to ~printer:string_of_int 0);
-  assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 2)
-
-(* A followed landmark: the camera is re-aimed once after the flee, then the
-   time left goes on. *)
-let follow_reaims_after_a_flee _ =
-  let reaim, asked = counting_reaim () in
-  let steps, sent, _ = fake ~reaim ~battle_at:1000. ~seen:(fun _ -> []) () in
-  assert_bool "played"
-    (Result.is_ok (Dodge_sticks.play steps ~follow:followed [ forward 3000 ]));
-  assert_that (asked ())
-    (equal_to ~printer:(String.concat ",") [ followed.template ]);
-  assert_that
-    (List.map (fun s -> s.ms) (sent ()))
-    (equal_to
-       ~printer:(fun l -> String.concat "," (List.map string_of_int l))
-       [ 3000; 2000 ])
-
-(* No battle, no re-aim, even with a followed landmark. *)
-let follow_no_battle_no_reaim _ =
-  let reaim, asked = counting_reaim () in
-  let steps, _, _ = fake ~reaim ~seen:(fun _ -> []) () in
-  assert_bool "played"
-    (Result.is_ok (Dodge_sticks.play steps ~follow:followed [ forward 3000 ]));
-  assert_that (List.length (asked ())) (equal_to ~printer:string_of_int 0)
-
-(* A landmark lost after the flee fails the walk before any blind stick. *)
-let lost_landmark_fails_the_walk _ =
-  let lost =
-    {
-      Engine_run.Failure.code = "landmark_lost_after_flee";
-      detail = "not seen";
-      repeats = false;
-    }
-  in
-  let reaim, _ = counting_reaim ~result:(Error lost) () in
-  let steps, sent, _ = fake ~reaim ~battle_at:1000. ~seen:(fun _ -> []) () in
-  (match Dodge_sticks.play steps ~follow:followed [ forward 3000 ] with
-  | Ok () -> assert_failure "walked on blind"
-  | Error c ->
-      assert_that c.code (equal_to ~printer:Fun.id "landmark_lost_after_flee"));
-  assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 1)
-
 (* Unheld dialog stops (Continue) resume without counting toward the wild-battle
-   limit or triggering a post-flee re-aim. *)
+   limit. *)
 let unheld_dialog_does_not_count_as_battle _ =
-  let reaim, asked = counting_reaim () in
   let interrupts =
     Sv_walk.Map_walk.
       [
@@ -399,11 +303,8 @@ let unheld_dialog_does_not_count_as_battle _ =
         (4000., Continue);
       ]
   in
-  let steps, sent, lines = fake ~reaim ~interrupts ~seen:(fun _ -> []) () in
-  assert_that (Dodge_sticks.play steps ~follow:followed [ forward 6000 ]) is_ok;
-  assert_that (asked ())
-    (equal_to ~printer:(String.concat ",")
-       [ followed.template; followed.template ]);
+  let steps, sent, lines = fake ~interrupts ~seen:(fun _ -> []) () in
+  assert_that (Dodge_sticks.play steps [ forward 6000 ]) is_ok;
   assert_that
     (List.map (fun s -> s.ms) (sent ()) |> List.filter (fun ms -> ms >= 500))
     (equal_to
@@ -417,31 +318,6 @@ let unheld_dialog_does_not_count_as_battle _ =
          "Pokémon dodging: going on after a wild battle, 3000 ms left.";
          "Pokémon dodging: resuming after unheld dialog, 2000 ms left.";
        ])
-
-(* With keyframe steering, Continue does not call reaim_keyframe while
-   Battle_over still does. *)
-let unheld_dialog_skips_keyframe_reaim _ =
-  let reaimed_at = ref [] in
-  let reaim_keyframe _ ~turned:_ ~at_ms =
-    reaimed_at := at_ms :: !reaimed_at;
-    Ok ()
-  in
-  let steer : Sv_rules.Keyframe_steer.t = { waypoints = []; reaim = true } in
-  let interrupts =
-    Sv_walk.Map_walk.
-      [
-        (1000., Battle_over);
-        (2000., Continue);
-        (3000., Battle_over);
-        (4000., Continue);
-      ]
-  in
-  let steps, _, _ = fake ~reaim_keyframe ~interrupts ~seen:(fun _ -> []) () in
-  assert_that (Dodge_sticks.play steps ~steer [ forward 6000 ]) is_ok;
-  assert_that (List.rev !reaimed_at)
-    (equal_to
-       ~printer:(fun l -> String.concat "," (List.map string_of_float l))
-       [ 1000.; 3000. ])
 
 (* Exceeding max_battles (3) with real wild battles still fails leg_interrupted. *)
 let too_many_wild_battles_fail _ =
@@ -463,65 +339,15 @@ let too_many_wild_battles_fail _ =
     (is_error_and_holds (equal_to ~printer:Fun.id "leg_interrupted"));
   assert_that (List.length (sent ())) (equal_to ~printer:string_of_int 4)
 
-let corridor_centres_and_taps_within_budget _ =
-  let left_wall =
-    Some
-      { Sv_readers.Corridor_surface.left = 0.05; centre = 0.50; right = 0.55 }
-  in
-  let steps, sent, _ =
-    fake ~corridor:(fun _ -> left_wall) ~seen:(fun _ -> []) ()
-  in
-  assert_that (Dodge_sticks.play steps [ forward 4000 ]) is_ok;
-  let batches = List.filter (fun s -> s.at < 4000.) (sent ()) in
-  let xs = List.map (fun s -> s.stick_x) batches in
-  assert_that (List.fold_left Float.max 0. xs) (gt (module Float_ord) 0.1);
-  assert_that xs (each (ge (module Float_ord) 0.));
-  let right_taps = List.filter (fun s -> s.camera_x > 0.5) batches in
-  assert_that (List.length right_taps) (ge (module Int_ord) 1);
-  assert_that (List.length right_taps) (le (module Int_ord) 4)
-
-let corridor_clamp_blocks_dodge_into_wall _ =
-  let left_wall =
-    Some
-      { Sv_readers.Corridor_surface.left = 0.20; centre = 0.40; right = 0.55 }
-  in
-  let seen t = if t <= 1000. then [ ahead ] else [] in
-  let steps, sent, _ = fake ~corridor:(fun _ -> left_wall) ~seen () in
-  assert_that (Dodge_sticks.play steps [ forward 3000 ]) is_ok;
-  let during_leg = List.filter (fun s -> s.at < 3000.) (sent ()) in
-  let xs = List.map (fun s -> s.stick_x) during_leg in
-  assert_that xs (each (ge (module Float_ord) 0.))
-
-let stalled_fails_leg_stalled _ =
-  let steps, _, _ = fake ~seen:(fun _ -> []) () in
-  let stalled_steps =
-    {
-      steps with
-      race =
-        (fun _ ~started ~turn:_ ->
-          started 0.;
-          Some (Dodge_sticks.Stalled 1900));
-    }
-  in
-  let res =
-    Dodge_sticks.play stalled_steps [ forward 3000 ]
-    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
-  in
-  assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "leg_stalled"))
-
 (* A detour tail that completes without a frame callback must not re-schedule
    the same tail over and over. *)
 let tail_without_frames_does_not_repeat _ =
   let empty_seen : Dodge_sticks.seen =
     {
       pokemon = [];
-      landmark = [];
-      ground = None;
       marks = [];
       curious = [];
       rocks = [];
-      keyframe = None;
-      corridor = None;
       walkable_ground = None;
     }
   in
@@ -557,8 +383,6 @@ let tail_without_frames_does_not_repeat _ =
     {
       race;
       check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Continue);
-      reaim_after_flee = (fun _ -> Ok ());
-      reaim_keyframe = (fun _ ~turned:_ ~at_ms:_ -> Ok ());
       now = (fun () -> !clock);
       failed =
         (fun code detail ->
@@ -733,25 +557,10 @@ let () =
            >:: ignores_side_and_airborne_question_marks;
            "after a flee: away from the Pokémon fled from"
            >:: runs_from_the_pokemon_fled_from;
-           "after a battle in lanes: no standing step"
-           >:: no_standing_after_a_battle_in_lanes;
-           "no follow: no re-aim after a flee" >:: no_follow_no_reaim;
-           "follow: re-aimed after a flee" >:: follow_reaims_after_a_flee;
-           "follow, no battle: no re-aim" >:: follow_no_battle_no_reaim;
-           "follow: a lost landmark fails the walk"
-           >:: lost_landmark_fails_the_walk;
-           "unheld dialog Continue does not count as a battle or re-aim"
+           "unheld dialog Continue does not count as a battle"
            >:: unheld_dialog_does_not_count_as_battle;
-           "unheld dialog Continue skips keyframe re-aim"
-           >:: unheld_dialog_skips_keyframe_reaim;
            "more than 3 real wild battles fail leg_interrupted"
            >:: too_many_wild_battles_fail;
-           "corridor centring steers toward open floor and taps within budget"
-           >:: corridor_centres_and_taps_within_budget;
-           "corridor wall clamp blocks wild-Pokémon dodge into narrow wall"
-           >:: corridor_clamp_blocks_dodge_into_wall;
-           "confirmed visual stall fails leg_stalled"
-           >:: stalled_fails_leg_stalled;
            "detour tail without frames does not repeat"
            >:: tail_without_frames_does_not_repeat;
            "walkable-ground centring steers away from left wall"

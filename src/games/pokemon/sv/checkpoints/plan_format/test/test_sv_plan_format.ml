@@ -90,50 +90,6 @@ type wild = Sv_rules.Walk_args.wild =
 type stay_centred = Sv_rules.Walk_args.stay_centred = { max_ratio : float }
 [@@deriving show]
 
-type corridor_surface = Sv_rules.Walk_args.corridor_surface =
-  | Grass
-  | Rock_trail
-  | Cave_stone
-[@@deriving show]
-
-type keyframe_window = Sv_rules.Keyframe_gate.window = {
-  low : float;
-  high : float;
-}
-[@@deriving show]
-
-type keyframe_reference = Sv_rules.Keyframe_gate.reference = {
-  image : string;
-  min_inliers : int;
-  scale : keyframe_window option;
-  yaw_deg : keyframe_window option;
-}
-[@@deriving show]
-
-type keyframe_gate = Sv_rules.Keyframe_gate.t = {
-  references : keyframe_reference list;
-  frames : int;
-}
-[@@deriving show]
-
-type keyframe_waypoint = Sv_rules.Keyframe_steer.waypoint = {
-  image : string;
-  min_inliers : int;
-  scale : keyframe_window option;
-  from_ms : int;
-  until_ms : int;
-  heading_deg : float * float;
-  tolerance_deg : float;
-  hold_until_next : bool;
-}
-[@@deriving show]
-
-type keyframe_steer = Sv_rules.Keyframe_steer.t = {
-  waypoints : keyframe_waypoint list;
-  reaim : bool;
-}
-[@@deriving show]
-
 type landmark_box = Camera_aim.box = { x : int; y : int; w : int; h : int }
 [@@deriving show]
 
@@ -160,14 +116,7 @@ type walk = Sv_rules.Walk_args.t = {
   stay_centred : stay_centred option;
   steer : bool;
   dodge_pokemon : bool;
-  follow : landmark option;
-  arrive_x_px : int option;
-  lanes : bool;
-  rim : float;
   no_dialog : bool;
-  keyframe : keyframe_gate option;
-  keyframe_steer : keyframe_steer option;
-  corridor : corridor_surface option;
 }
 [@@deriving test_matcher, show]
 
@@ -490,11 +439,7 @@ let nemona_walk _ =
              ~stay_centred:is_none
              ~steer:(equal_to ~printer:string_of_bool false)
              ~dodge_pokemon:(equal_to ~printer:string_of_bool false)
-             ~follow:is_none ~arrive_x_px:is_none
-             ~lanes:(equal_to ~printer:string_of_bool false)
-             ~rim:(equal_to ~printer:string_of_float 0.)
-             ~no_dialog:(equal_to ~printer:string_of_bool false)
-             ~keyframe:is_none ~keyframe_steer:is_none ~corridor:is_none)))
+             ~no_dialog:(equal_to ~printer:string_of_bool false))))
 
 (* A 6th element "dash" holds the left stick's click with the move, as the
    hand drives dash; 5 elements stay a plain move. *)
@@ -2590,13 +2535,12 @@ let stick_up hold_ms : stick_move =
     dash = false;
   }
 
-let dodge_keyframe_cases =
+let dodge_cases =
   [
-    "dodge_pokemon, lanes, rim, corridor on timed_sticks with flee_and_go"
+    "dodge_pokemon on timed_sticks with flee_and_go"
     >:: decodes_to "walk"
           {|{"timed_sticks": [[0, 1, 0, 0, 1000]], "wild": "flee_and_go",
-             "dodge_pokemon": true, "lanes": true, "rim": "right",
-             "corridor": "grass"}|}
+             "dodge_pokemon": true}|}
           (Move
              (Walk
                 {
@@ -2604,84 +2548,12 @@ let dodge_keyframe_cases =
                   path = Timed_sticks [ stick_up 1000 ];
                   wild = Flee_and_go;
                   dodge_pokemon = true;
-                  lanes = true;
-                  rim = 1.;
-                  corridor = Some Grass;
                 }));
-    "rim without lanes refused"
-    >:: refused "walk"
-          {|{"timed_sticks": [[0, 1, 0, 0, 1000]], "wild": "flee_and_go",
-             "rim": "left"}|}
-          "\"rim\" needs \"lanes\": true.";
     "dodge_pokemon without flee_and_go refused"
     >:: refused "walk"
           {|{"timed_sticks": [[0, 1, 0, 0, 1000]], "dodge_pokemon": true}|}
           "\"dodge_pokemon\" needs \"timed_sticks\" and \"wild\": \
            \"flee_and_go\".";
-    "keyframe_steer on timed_sticks with flee_and_go"
-    >:: decodes_to "walk"
-          {|{"timed_sticks": [[0, 1, 0, 0, 5000]], "wild": "flee_and_go",
-             "keyframe_steer": {
-               "waypoints": [{
-                 "image": "pin.png", "min_inliers": 20, "scale": [0.7, 1.3],
-                 "from_ms": 500, "until_ms": 4000, "heading_deg": [0, 0],
-                 "tolerance_deg": 5
-               }],
-               "reaim": true
-             }}|}
-          (Move
-             (Walk
-                {
-                  Sv_rules.Walk_args.default with
-                  path = Timed_sticks [ stick_up 5000 ];
-                  wild = Flee_and_go;
-                  keyframe_steer =
-                    Some
-                      {
-                        waypoints =
-                          [
-                            {
-                              image = "pin.png";
-                              min_inliers = 20;
-                              scale = Some { low = 0.7; high = 1.3 };
-                              from_ms = 500;
-                              until_ms = 4000;
-                              heading_deg = (0., 0.);
-                              tolerance_deg = 5.;
-                              hold_until_next = false;
-                            };
-                          ];
-                        reaim = true;
-                      };
-                }));
-    "end keyframe with gate"
-    >:: decodes_to "walk"
-          {|{"timed_sticks": [[0, 1, 0, 0, 5000]], "wild": "flee_and_go",
-             "end": "keyframe",
-             "keyframe": {
-               "references": [{"image": "gate.png", "min_inliers": 30}]
-             }}|}
-          (Move
-             (Walk
-                {
-                  Sv_rules.Walk_args.default with
-                  path = Timed_sticks [ stick_up 5000 ];
-                  wild = Flee_and_go;
-                  keyframe =
-                    Some
-                      {
-                        references =
-                          [
-                            {
-                              image = "gate.png";
-                              min_inliers = 30;
-                              scale = None;
-                              yaw_deg = None;
-                            };
-                          ];
-                        frames = 2;
-                      };
-                }));
   ]
 
 let () =
@@ -2690,8 +2562,7 @@ let () =
     >::: decode_cases @ stay_centred_cases @ no_dialog_cases
          @ dialog_if_any_cases @ battle_cases @ titan_cases @ barrage_cases
          @ remember_cases @ white_triangle_cases @ prompt_cases
-         @ refusing_choice_cases @ pick_place_in_academy_cases
-         @ dodge_keyframe_cases
+         @ refusing_choice_cases @ pick_place_in_academy_cases @ dodge_cases
          @ [
              enter_door_case;
              gym_icon_door_text_case;

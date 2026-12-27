@@ -122,7 +122,6 @@ let with_aim ~where aim until =
 (* [end]: see [build_until]; [mode] and [stick] only go with an [end]. *)
 let until ~where args =
   let* word = F.string_opt ~where "end" args in
-  let word = if word = Some "keyframe" then None else word in
   let* mode = mode ~where args in
   let* stick = stick_opt ~where args in
   let* aim = aim_offset_opt ~where args in
@@ -220,8 +219,7 @@ let walk_fields =
   String.split_on_char ' '
     "legs route sticks timed_sticks segments by recenter map start \
      start_unread dash_from_px ride_speed end mode stick aim_offset_px \
-     wild_move wild stay_centred steer dodge_pokemon follow arrive_x_px lanes \
-     rim no_dialog keyframe keyframe_steer corridor"
+     wild_move wild stay_centred steer dodge_pokemon no_dialog"
 
 (* What a walk's travel and end allow together. *)
 let check_by_until ~where ~by ~until path =
@@ -264,13 +262,7 @@ let walk ~where args =
   let* wild = Move_slots_decode.wild ~where args in
   let module D = Dodge_pokemon_decode in
   let* dodge_pokemon = D.dodge_pokemon ~where args ~wild path in
-  let* follow = D.follow ~where args ~wild path in
-  let* arrive_x_px = D.arrive_x_px ~where args ~follow in
-  let* lanes = D.lanes ~where args ~wild path in
-  let* rim = D.rim ~where args ~lanes in
   let* no_dialog = D.no_dialog ~where args ~wild path in
-  let* keyframe, keyframe_steer = Keyframe_decode.walk ~where args ~wild path in
-  let* corridor = D.corridor ~where args ~wild path in
   let* () = check_by_until ~where ~by ~until path in
   let module R = Route_path_decode in
   let* () = R.check_ride ~where args ~by path in
@@ -287,12 +279,5 @@ let walk ~where args =
     stay_centred;
     steer;
     dodge_pokemon;
-    follow;
-    arrive_x_px;
-    lanes;
-    rim;
     no_dialog;
-    keyframe;
-    keyframe_steer;
-    corridor;
   }
