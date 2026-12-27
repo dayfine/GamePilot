@@ -2,8 +2,13 @@
     the route it is, and from when on the next place counts. Where the player
     is, the walk's estimate tells. GamePilot's own. *)
 
-type laid = { start_ms : float; by_count : bool }
-(** One way: when it begins, and whether no place was known for it. *)
+type laid = {
+  start_ms : float;
+  from : Sv_motion.Goal_walk.pose;
+  by_count : bool;
+}
+(** One way: when and where it begins, and whether the count or a landing led
+    it, not a place read or the route's end. *)
 
 type t = {
   asked_ms : float;

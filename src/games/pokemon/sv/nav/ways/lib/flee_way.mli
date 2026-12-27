@@ -19,6 +19,10 @@ val first :
   Sv_motion.Goal_walk.pose ->
   Planned_path.t option ->
   Planned_path.t
-(** From the landing: the way on that is given, if any, or 6 s straight in the
-    direction [course] or in one aside of it, the camera left as it is. One that
-    [runs] refuses is left out; were all refused, straight on. *)
+(** From the landing: the way on that is given, if any, or {!straight_ms}
+    straight in the direction [course] or in one aside of it, the camera left as
+    it is. One that [runs] refuses is left out; were all refused, straight on.
+*)
+
+val straight_ms : int
+(** How long a way straight from the landing runs. *)
