@@ -127,7 +127,7 @@ What these runs do not show:
 
 - No plan can name a route, and no step plays one.
 - It does not work out a way or lay sticks from places while it walks.
-- `Corridor_surface` reads grass, but nothing connects it to a leg's `shows` or `until`.
+- No reader connects the ground in the picture to a leg's `shows` or `until`.
 - It has no reader for the huts.
 - It does not tell which leg it is on, or that a leg has failed.
 

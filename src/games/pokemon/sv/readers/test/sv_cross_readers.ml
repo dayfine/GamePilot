@@ -194,7 +194,6 @@ let not_run =
     ("Map_shift", "compares two frames");
     ("Minimap_position", "a position on a reference map, not a yes or no");
     ("Minimap_heading", "an angle on a reference map, not a yes or no");
-    ("Corridor_surface", "walkable-floor HSV share per sector, not a yes or no");
     ( "Walkable_ground",
       "walkable-ground shares and hazard flags per sector, not a yes or no" );
   ]
