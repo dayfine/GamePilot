@@ -39,11 +39,9 @@ val yaw_deg : hit -> float
 (** [atan (dx / focal)] in degrees: positive when the frame's centre lands right
     of the reference's, the camera turned right of the reference's heading. *)
 
-val reference_holds : reference -> hit -> bool
-(** The fit has enough inliers and lies in the reference's windows. *)
-
 val holds : t -> hit list -> bool
-(** Every reference holds on its hit (one per reference, in order). *)
+(** Every reference holds on its hit (one per reference, in order): the fit has
+    enough inliers and lies in the reference's windows. *)
 
 val check : t -> (t, string) result
 (** [Error] for no reference, more than 8, a negative [min_inliers], a window
