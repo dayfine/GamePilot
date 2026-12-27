@@ -9,72 +9,39 @@ let radians = radians
 type hazard_kind = Rock | Drop | Wall
 type hazard = { id : string; what : hazard_kind; points : vec list }
 
-type camera = {
-  focal : float;
-  behind : float;
-  pitch_deg : float;
-  feet_row : float;
-  turn_deg_per_ms : float;
-  press_dead_ms : float;
-  tap_spread : float;
-}
-
-let fitted =
-  {
-    focal = Sv_rules.Camera_focal.full_hd_px;
-    behind = Sv_walk.Overworld_camera.fit.behind;
-    pitch_deg = Sv_walk.Overworld_camera.fit.pitch_deg;
-    feet_row = 870.;
-    turn_deg_per_ms = 0.092;
-    press_dead_ms = 60.;
-    tap_spread = 0.;
-  }
-
-let measured =
-  {
-    fitted with
-    turn_deg_per_ms = Sv_rules.Camera_turn.deg_per_ms;
-    press_dead_ms = 0.;
-    tap_spread = 0.02;
-  }
-
 type t = {
   mutable t_ms : float;
   mutable player : vec;
-  mutable camera : float;
-  mutable turn_gain : float;
+  mutable camera : Sim_camera.t;
   mutable moving : float;
+  mutable moved_ms : float;
   mutable fell : string option;
   mutable wedged_ms : float;
   mutable friend_ms : float;
-  mutable trace : vec list;
+  mutable trace : (float * vec) list;
   speed : float;
-  cam : camera;
-  tilt : vec;
   things : thing list;
   hazards : hazard list;
-  herd_colour : kind -> float;
   rng : Random.State.t;
 }
 
-let make ?(cam = fitted) ?(speed = 1.) ?(camera = 0.)
-    ?(tilt = { x = 0.; y = 0. }) ~herd_colour ~rng ~hazards things =
+let usual_tilt = 24.
+
+let make ?(speed = 1.) ?(tilt = usual_tilt) ?(rng = Random.State.make [| 0 |])
+    ?(hazards = []) things =
   {
     t_ms = 0.;
     player = { x = 0.; y = 0. };
-    camera;
-    turn_gain = 1.;
-    moving = camera;
+    camera = { heading = 0.; tilt };
+    moving = 0.;
+    moved_ms = 0.;
     fell = None;
     wedged_ms = 0.;
     friend_ms = 0.;
     trace = [];
     speed;
-    cam;
-    tilt;
     things;
     hazards;
-    herd_colour;
     rng;
   }
 
@@ -144,28 +111,43 @@ let slide w ~from next ~dt_ms =
     | Some p -> w.player <- p
     | None -> ())
 
-let move_player w ~left:(lx, ly) ~dt_ms =
-  let tilt = Float.hypot lx ly in
-  if tilt >= still && Option.is_none w.fell then (
-    let heading = w.camera +. heading_of { x = lx; y = ly } in
-    let run = Float.min 1. tilt *. w.speed *. dt_ms /. ms_per_s in
-    let from = w.player in
-    let next = add from (scale run (dir heading)) in
-    w.moving <- heading;
-    match meets w ~from next Drop with
-    | Some h -> w.fell <- Some h.id
-    | None -> (
-        match friend_in_way w ~from next with
-        | Some t when free w ~from next -> round_friend w ~from next t ~dt_ms
-        | _ -> slide w ~from next ~dt_ms))
+let pushed (x, y) = Float.hypot x y >= still
+let way ~heading (x, y) = heading +. heading_of { x; y }
+
+let run ~heading ~left:(x, y) ~dt_ms =
+  if pushed (x, y) then
+    let far = Float.min 1. (Float.hypot x y) *. dt_ms /. ms_per_s in
+    scale far (dir (way ~heading (x, y)))
+  else { x = 0.; y = 0. }
+
+let onto w ~from next ~dt_ms =
+  match (meets w ~from next Drop, friend_in_way w ~from next) with
+  | Some h, _ -> w.fell <- Some h.id
+  | None, Some t when free w ~from next -> round_friend w ~from next t ~dt_ms
+  | None, _ -> slide w ~from next ~dt_ms
+
+(* Of a step's run this much at least is getting on. *)
+let gets_on = 0.1
+
+let move_player w ~left ~dt_ms =
+  if pushed left && Option.is_none w.fell then (
+    let from = w.player and heading = w.camera.heading in
+    let step = scale w.speed (run ~heading ~left ~dt_ms) in
+    w.moving <- way ~heading left;
+    onto w ~from (add from step) ~dt_ms;
+    let gone = distance from w.player in
+    if gone > 0. && gone >= gets_on *. norm step then w.moved_ms <- w.t_ms)
 
 let asking w thing = Sim_actors.asking ~t_ms:w.t_ms thing
 
-let step w ~left ~right:(rx, _) ~dt_ms =
+let hold w ~right ~dt_ms =
   w.t_ms <- w.t_ms +. dt_ms;
-  w.camera <- w.camera +. (rx *. w.cam.turn_deg_per_ms *. w.turn_gain *. dt_ms);
+  w.camera <- Sim_camera.after w.camera ~right ~dt_ms
+
+let step w ~left ~right ~dt_ms =
+  hold w ~right ~dt_ms;
   move_player w ~left ~dt_ms;
-  w.trace <- w.player :: w.trace;
+  w.trace <- (w.t_ms, w.player) :: w.trace;
   List.iter
     (Sim_actors.move ~t_ms:w.t_ms ~player:w.player ~moving:w.moving
        ~trace:w.trace ~dt_ms)

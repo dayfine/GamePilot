@@ -8,12 +8,13 @@ type kind =
   | Companion  (** a friend walking along *)
   | Item  (** an item's beam *)
 
-type size = { tall : float; wide : float; base : float }
+type size = Sim_camera.size = { tall : float; wide : float; base : float }
 (** A thing's height, width and height off the ground (a flyer's), in seconds of
     running. *)
 
 val size : kind -> size
-(** A kind's size, as run frames show it. *)
+(** A kind's size. Only a [Herd] one's fits run frames at this camera; the
+    others are too big for it. *)
 
 type notice = {
   range : float;
@@ -42,8 +43,9 @@ type motion =
       (** a friend walking with the player *)
   | Charge of { until_ms : float; speed : float; heading : float }
       (** runs straight at where the player was when it noticed *)
-  | Home of { until_ms : float; speed : float }
-      (** comes at where the player is, every step *)
+  | Home of { from_ms : float; until_ms : float; speed : float }
+      (** stands, then from [from_ms] on comes at where the player is, every
+          step *)
   | Ambush of { at_ms : float }
       (** at [at_ms] it is where the player is: an unseen battle *)
 
@@ -76,9 +78,6 @@ val thing :
   thing
 (** A thing standing at a place. *)
 
-val frame_ms : float
-(** One simulator frame's length in milliseconds. *)
-
 val alert_ms : float
 (** How long an alert "!" mark stays visible after noticing. *)
 
@@ -89,11 +88,12 @@ val move :
   t_ms:float ->
   player:Sim_geometry.vec ->
   moving:float ->
-  trace:Sim_geometry.vec list ->
+  trace:(float * Sim_geometry.vec) list ->
   dt_ms:float ->
   thing ->
   unit
-(** Advance one thing's state and position by [dt_ms]. *)
+(** Advance one thing's state and position by [dt_ms]. [trace]: when the player
+    was where, the latest first. *)
 
 val wild : thing -> bool
 (** Whether contacting this thing triggers a wild battle. *)

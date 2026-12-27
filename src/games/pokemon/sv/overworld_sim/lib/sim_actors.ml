@@ -1,12 +1,13 @@
 open Sim_geometry
 
 type kind = Herd | Pale | Companion | Item
-type size = { tall : float; wide : float; base : float }
+type size = Sim_camera.size = { tall : float; wide : float; base : float }
 
-(* Sizes in seconds of running, from run frames: the player is 0.43 tall; a
-   Girafarig beside the player 280 to 370 pixels; a friend's pack 30 to 60. *)
+(* Sizes in seconds of running. A Girafarig is 1.5 m, and beside the player, 0.9
+   from the camera at its usual tilt, 280 to 370 pixels in run frames. The others
+   were sized from a camera taken to stand nearly twice as far off. *)
 let size = function
-  | Herd -> { tall = 0.3; wide = 0.2; base = 0. }
+  | Herd -> { tall = 0.2; wide = 0.2; base = 0. }
   | Pale -> { tall = 0.25; wide = 0.3; base = 0.4 }
   | Companion -> { tall = 0.08; wide = 0.15; base = 0. }
   | Item -> { tall = 0.15; wide = 0.07; base = 0. }
@@ -32,7 +33,7 @@ type motion =
   | Follow of { ahead : float; side : float }
   | Trail of { lag_ms : float; side : float }
   | Charge of { until_ms : float; speed : float; heading : float }
-  | Home of { until_ms : float; speed : float }
+  | Home of { from_ms : float; until_ms : float; speed : float }
   | Ambush of { at_ms : float }
 
 type thing = {
@@ -70,7 +71,6 @@ let thing ?notice ?curious ?(facing = 0.) ?(motion = Stand)
   }
 
 let ms_per_s = 1000.
-let frame_ms = 50.
 let friend_keep = 0.45
 let follower_speed = 1.2
 let alert_ms = 700.
@@ -128,18 +128,18 @@ let follow ~player ~moving ~dt_ms thing ~ahead ~side =
   in
   toward thing slot ~speed:follower_speed ~dt_ms
 
-let player_ago ~player ~trace ~lag_ms =
-  let back = int_of_float (lag_ms /. frame_ms) in
-  match List.nth_opt trace back with
-  | Some p -> p
-  | None -> ( match List.rev trace with p :: _ -> p | [] -> player)
+let player_ago ~t_ms ~player ~trace ~lag_ms =
+  let old (at_ms, _) = at_ms <= t_ms -. lag_ms in
+  match List.find_opt old trace with
+  | Some (_, place) -> place
+  | None -> List.fold_left (fun _ (_, place) -> place) player trace
 
-let trail ~player ~moving ~trace ~dt_ms thing ~lag_ms ~side =
+let trail ~t_ms ~player ~moving ~trace ~dt_ms thing ~lag_ms ~side =
   if distance thing.at player >= sets_off then thing.awake <- true;
   if thing.awake then
     let slot =
       add
-        (player_ago ~player ~trace ~lag_ms)
+        (player_ago ~t_ms ~player ~trace ~lag_ms)
         (scale side (dir (right_of moving)))
     in
     let gap = sub slot player in
@@ -155,15 +155,20 @@ let wonders ~t_ms ~player thing =
   | Some c, None when distance thing.at player <= c.within ->
       thing.curious_at <- Some t_ms
   | Some c, Some at when t_ms >= at +. c.ask_ms && thing.motion = Stand ->
-      if t_ms < at +. c.ask_ms +. c.home_ms then
-        thing.motion <-
-          Home { until_ms = at +. c.ask_ms +. c.home_ms; speed = c.home_speed }
+      let from_ms = at +. c.ask_ms in
+      let until_ms = from_ms +. c.home_ms in
+      if t_ms < until_ms then
+        thing.motion <- Home { from_ms; until_ms; speed = c.home_speed }
   | _ -> ()
 
 let asking ~t_ms thing =
   match (thing.curious, thing.curious_at) with
   | Some c, Some at -> t_ms < at +. c.ask_ms
   | _ -> false
+
+let comes ~t_ms ~player ~dt_ms thing ~from_ms ~until_ms ~speed =
+  if t_ms >= until_ms then thing.motion <- Stand
+  else if t_ms >= from_ms then toward thing player ~speed ~dt_ms
 
 let move ~t_ms ~player ~moving ~trace ~dt_ms thing =
   notices ~t_ms ~player thing;
@@ -175,16 +180,15 @@ let move ~t_ms ~player ~moving ~trace ~dt_ms thing =
       walk_on ~player ~dt_ms thing ~heading ~speed ~wakes_within
   | Follow { ahead; side } -> follow ~player ~moving ~dt_ms thing ~ahead ~side
   | Trail { lag_ms; side } ->
-      trail ~player ~moving ~trace ~dt_ms thing ~lag_ms ~side
+      trail ~t_ms ~player ~moving ~trace ~dt_ms thing ~lag_ms ~side
   | Charge { until_ms; speed; heading } ->
       if t_ms >= until_ms then thing.motion <- Stand
       else (
         thing.facing <- heading;
         thing.at <-
           add thing.at (scale (speed *. dt_ms /. ms_per_s) (dir heading)))
-  | Home { until_ms; speed } ->
-      if t_ms >= until_ms then thing.motion <- Stand
-      else toward thing player ~speed ~dt_ms
+  | Home { from_ms; until_ms; speed } ->
+      comes ~t_ms ~player ~dt_ms thing ~from_ms ~until_ms ~speed
   | Ambush { at_ms } ->
       if t_ms >= at_ms then (
         thing.at <- player;
