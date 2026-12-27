@@ -27,9 +27,11 @@ val turning : t -> bool
 (** Whether there is one. *)
 
 val stands_since : t -> float option
-(** Since when the ground is still though the sticks push, told once it makes
-    the walk turn from a wall and while that turn lasts; [None] when it moves.
-*)
+(** Since when the ground has stood still, while a turn from a wall is under way
+    and the last picture shows it so for {!Visual_stall.stall_ms}; else [None],
+    also for a picture without a reading. The time can lie before the walk's own
+    sticks were pushed. *)
 
 val text : t -> deg:float -> string
-(** The side of this turn and both bands' readings, for the log. *)
+(** The start of a log line: both bands' readings and the side of this turn. It
+    ends in "at", for the caller to add the angle. *)

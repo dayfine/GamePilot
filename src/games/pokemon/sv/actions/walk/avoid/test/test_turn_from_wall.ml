@@ -6,37 +6,36 @@ open Matchers
 module Stall = Sv_avoid.Visual_stall
 module Turn = Sv_avoid.Turn_from_wall
 
-(* A frame's time, the time since the one before it, and each band's speed and
-   response. *)
-type reading = float * float * (float * float) * (float * float)
+(* A frame's time, and each band's speed and response. *)
+type reading = float * (float * float) * (float * float)
 
 (* Running until 49.7 s, then pressed on a boulder. *)
 let onto_a_boulder : reading list =
   [
-    (49050., 202., (0.0009, 0.58), (0.0020, 0.34));
-    (49300., 244., (0.3092, 0.15), (0.0046, 0.34));
-    (49500., 201., (0.3362, 0.14), (0.0040, 0.33));
-    (49740., 242., (0.0012, 0.68), (0.0017, 0.46));
-    (49940., 203., (0.0003, 0.63), (0.0003, 0.41));
-    (50140., 203., (0.0011, 1.00), (0.0030, 1.00));
-    (50350., 207., (0.0003, 1.00), (0.0008, 1.00));
-    (50620., 267., (0.0003, 0.99), (0.0013, 1.00));
-    (50820., 203., (0.0004, 0.87), (0.0003, 1.00));
-    (51030., 205., (0.0002, 0.76), (0.0003, 1.00));
-    (51280., 250., (0.0005, 0.85), (0.0000, 1.00));
+    (49050., (0.0009, 0.58), (0.0020, 0.34));
+    (49300., (0.3092, 0.15), (0.0046, 0.34));
+    (49500., (0.3362, 0.14), (0.0040, 0.33));
+    (49740., (0.0012, 0.68), (0.0017, 0.46));
+    (49940., (0.0003, 0.63), (0.0003, 0.41));
+    (50140., (0.0011, 1.00), (0.0030, 1.00));
+    (50350., (0.0003, 1.00), (0.0008, 1.00));
+    (50620., (0.0003, 0.99), (0.0013, 1.00));
+    (50820., (0.0004, 0.87), (0.0003, 1.00));
+    (51030., (0.0002, 0.76), (0.0003, 1.00));
+    (51280., (0.0005, 0.85), (0.0000, 1.00));
   ]
 
 (* Running over dark grass, a friend's subtitles over the left band. *)
 let under_subtitles : reading list =
   [
-    (121160., 202., (0.0049, 0.23), (0.0014, 0.39));
-    (121420., 255., (0.0016, 0.40), (0.0015, 0.57));
-    (121620., 205., (0.0005, 0.65), (0.0027, 0.53));
-    (121840., 215., (0.0004, 0.82), (0.0019, 0.48));
-    (122080., 240., (0.0008, 0.87), (0.0008, 0.53));
-    (122280., 205., (0.0004, 0.93), (0.0009, 0.46));
-    (122550., 263., (0.0008, 0.95), (0.0005, 0.53));
-    (122750., 204., (0.0478, 0.16), (0.0023, 0.43));
+    (121160., (0.0049, 0.23), (0.0014, 0.39));
+    (121420., (0.0016, 0.40), (0.0015, 0.57));
+    (121620., (0.0005, 0.65), (0.0027, 0.53));
+    (121840., (0.0004, 0.82), (0.0019, 0.48));
+    (122080., (0.0008, 0.87), (0.0008, 0.53));
+    (122280., (0.0004, 0.93), (0.0009, 0.46));
+    (122550., (0.0008, 0.95), (0.0005, 0.53));
+    (122750., (0.0478, 0.16), (0.0023, 0.43));
   ]
 
 let bands (left, right) : Stall.bands =
@@ -45,7 +44,7 @@ let bands (left, right) : Stall.bands =
 
 (* Each frame's time and the turn after it. *)
 let turns ?(steering = fun _ -> Turn.Own) readings =
-  let frame (stall, turn, seen) (t_ms, _, left, right) =
+  let frame (stall, turn, seen) (t_ms, left, right) =
     let stall, verdict = Stall.judge stall ~t_ms (bands (left, right)) in
     let turn = Turn.look turn ~restarted:0. ~t_ms (steering t_ms) verdict in
     let deg = Option.value (Turn.turned_deg turn ~restarted:0.) ~default:0. in
@@ -68,7 +67,7 @@ let changes seen =
 let frames ~from_ms ~to_ms bands : reading list =
   List.init
     (((to_ms - from_ms) / 200) + 1)
-    (fun i -> (float_of_int (from_ms + (i * 200)), 200., bands, bands))
+    (fun i -> (float_of_int (from_ms + (i * 200)), bands, bands))
 
 let still = (0.0003, 0.99)
 let running = (0.2, 0.2)
@@ -98,6 +97,54 @@ let test_the_dodge_ends_a_turn _ =
   assert_that
     (changes (turns ~steering (frames ~from_ms:0 ~to_ms:2000 still)))
     (elements_are (List.map turn_at [ (1000., 120.); (1600., 0.) ]))
+
+(* From 1 s to 2.5 s it turns, though cut short at 1.6 s by a dodge: a stall
+   within 6 s of that end is the same wall's. *)
+let test_a_turn_cut_short_was_one_too _ =
+  let steering t_ms =
+    if t_ms >= 1500. && t_ms < 1900. then Turn.Elsewhere else Turn.Own
+  in
+  let stalled_again_at ms =
+    let frames =
+      frames ~from_ms:0 ~to_ms:1000 still
+      @ frames ~from_ms:1200 ~to_ms:(ms - 1200) running
+      @ frames ~from_ms:(ms - 1000) ~to_ms:ms still
+    in
+    changes (turns ~steering frames)
+  in
+  let first = [ (1000., 120.); (1600., 0.) ] in
+  assert_that (stalled_again_at 7600)
+    (elements_are (List.map turn_at (first @ [ (7600., -120.) ])));
+  assert_that (stalled_again_at 7800)
+    (elements_are (List.map turn_at (first @ [ (7800., 120.) ])))
+
+(* A dodge after the turn is over does not make the turn end later. *)
+let test_a_later_dodge_does_not_move_its_end _ =
+  let steering t_ms =
+    if t_ms >= 4000. && t_ms < 4500. then Turn.Elsewhere else Turn.Own
+  in
+  let frames =
+    frames ~from_ms:0 ~to_ms:1000 still
+    @ frames ~from_ms:1200 ~to_ms:7400 running
+    @ frames ~from_ms:7600 ~to_ms:8600 still
+  in
+  assert_that
+    (changes (turns ~steering frames))
+    (elements_are
+       (List.map turn_at [ (1000., 120.); (2600., 0.); (8600., 120.) ]))
+
+(* Still again since 1.8 s, in the turn: its own stick, back from 2.6 s, has a
+   second of its own. *)
+let test_after_a_turn_its_own_stick_has_a_second _ =
+  let seen =
+    turns
+      (frames ~from_ms:0 ~to_ms:1000 still
+      @ frames ~from_ms:1200 ~to_ms:1600 running
+      @ frames ~from_ms:1800 ~to_ms:3600 still)
+  in
+  assert_that (changes seen)
+    (elements_are
+       (List.map turn_at [ (1000., 120.); (2600., 0.); (3600., -120.) ]))
 
 let test_loose_again_it_runs_on_as_before _ =
   let seen =
@@ -168,6 +215,11 @@ let () =
            >:: test_no_turn_while_something_else_steers;
            "a_still_menu_is_no_wall" >:: test_a_still_menu_is_no_wall;
            "the_dodge_ends_a_turn" >:: test_the_dodge_ends_a_turn;
+           "a_turn_cut_short_was_one_too" >:: test_a_turn_cut_short_was_one_too;
+           "a_later_dodge_does_not_move_its_end"
+           >:: test_a_later_dodge_does_not_move_its_end;
+           "after_a_turn_its_own_stick_has_a_second"
+           >:: test_after_a_turn_its_own_stick_has_a_second;
            "loose_again_it_runs_on_as_before"
            >:: test_loose_again_it_runs_on_as_before;
            "still_held_it_tries_the_other_side_for_longer"

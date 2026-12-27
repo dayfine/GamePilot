@@ -19,9 +19,9 @@ let deg t ~restarted = Turn_from_wall.turned_deg t.turn ~restarted
 let stands_since t = t.stands_since
 let turning t = Option.is_some (deg t ~restarted:0.)
 
-(* A walk is asked on every picture of the overworld. After a longer time
-   without one (a battle's opening, a scene, a dialog) nothing counts from
-   before it. *)
+(* The caller must ask on every picture of the overworld: after a longer time
+   without one, taken for a battle's opening, a scene or a dialog, nothing
+   counts from before it. *)
 let longest_unasked_ms = 500.
 
 (* A dodge that has just let go may have led along the rock: the player is held

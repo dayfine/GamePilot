@@ -54,7 +54,9 @@ let half_a_second_without_a_picture _ =
 let a_new_stretch_keeps_the_way_run _ =
   let wall = looks ~restarted:10. Wall.start (until 1000) in
   assert_that (Wall.deg wall ~restarted:10.) (turn 120.);
-  assert_that (Wall.deg wall ~restarted:30.) (turn 100.)
+  assert_that (Wall.deg wall ~restarted:30.) (turn 100.);
+  (* Turned 70 left since, the stick now points left of it by the short way. *)
+  assert_that (Wall.deg wall ~restarted:(-60.)) (turn (-170.))
 
 let stands_since_the_gap _ =
   let wall = looks Wall.start (until 800) in
@@ -69,7 +71,11 @@ let since_when_it_stands _ =
   assert_that (since wall) (is_some_and (float_equal 200.));
   let wall = look wall 1400. in
   assert_that (since wall) (is_some_and (float_equal 200.));
-  assert_that (since (look ~bands:running wall 1600.)) is_none
+  assert_that (since (look ~bands:running wall 1600.)) is_none;
+  let unread = look ~bands:Stall.unread wall 1600. in
+  assert_that (since unread) is_none;
+  assert_that (Wall.turning unread) (is true);
+  assert_that (since (look unread 1800.)) (is_some_and (float_equal 200.))
 
 (* The ground stood still while a dodge steered: it tells nothing until the
    walk's own sticks have found the wall too. *)

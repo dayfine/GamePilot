@@ -21,10 +21,10 @@ val start : t
 val look :
   t -> restarted:float -> t_ms:float -> steering -> Visual_stall.verdict -> t
 (** One frame's verdict ([restarted]: {!Sv_motion.Walk_pose.restarted}). A stall
-    counts only from when the present sticks were first pushed: a battle's still
-    menu before them says nothing, and a turn has {!Visual_stall.stall_ms} to
-    get the player loose. *)
+    counts only from when the walk got its own sticks back, from something else
+    or from a turn, or from when the turn began: each has
+    {!Visual_stall.stall_ms} to get the player loose. *)
 
 val turned_deg : t -> restarted:float -> float option
 (** How far the left stick is turned now from the unturned one, in degrees
-    clockwise; none when it is not. *)
+    clockwise, at most 180 to either side; none when it is not. *)

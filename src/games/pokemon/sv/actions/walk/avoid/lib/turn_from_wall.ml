@@ -1,9 +1,9 @@
 (* [deg]: plus {!Sv_motion.Walk_pose.restarted} when it was made. *)
 type turn = { deg : float; until_ms : float }
 
-(* [pushed_ms]: since when the sticks sent now are pushed, none while something
-   else steers. [tried]: how many turns at this wall; [last_ms]: the end of the
-   last one. *)
+(* [pushed_ms]: when the turn began, or the walk last got its own sticks back;
+   none while something else steers. [tried]: how many turns at this wall;
+   [last_ms]: when the last one ends or was cut short. *)
 type t = {
   pushed_ms : float option;
   turn : turn option;
@@ -19,8 +19,9 @@ let start = { pushed_ms = None; turn = None; tried = 0; last_ms = 0. }
    rest passes a boulder. Chosen, not measured. *)
 let away_deg = 120.
 
-(* The first turn, about 1.3 s of running aside. Each later one is longer by the
-   same: it first undoes the one before it. Chosen, not measured. *)
+(* The first turn, about 1.3 s of running aside. The second and the third are
+   each longer by the same: they first undo the one before. Chosen, not
+   measured. *)
 let away_ms = 1500.
 let sides = 2
 
@@ -28,7 +29,8 @@ let sides = 2
 let longest = 3
 
 (* A stall this long after the last turn is another wall's. The way back to the
-   same wall takes about the turn's own time, and the stall 1 s to be seen. *)
+   same wall takes about half the turn's time, at most 2.3 s, and the stall 1 s
+   to be seen. *)
 let same_wall_ms = 6000.
 
 (* The right side first; nothing here knows which side is open. *)
@@ -50,15 +52,23 @@ let held_up ~since ~t_ms = function
 
 let over ~t_ms turn = t_ms >= turn.until_ms
 
+let cut_short t ~t_ms =
+  let last_ms =
+    if Option.is_some t.turn then Float.min t_ms t.last_ms else t.last_ms
+  in
+  { t with pushed_ms = None; turn = None; last_ms }
+
 let look t ~restarted ~t_ms steering verdict =
   match (steering, t.pushed_ms) with
-  | Elsewhere, _ -> { t with pushed_ms = None; turn = None }
+  | Elsewhere, _ -> cut_short t ~t_ms
   | Own, None -> { t with pushed_ms = Some t_ms }
   | Own, Some since ->
       if held_up ~since ~t_ms verdict then next t ~restarted ~t_ms
       else if Option.fold ~none:false ~some:(over ~t_ms) t.turn then
-        { t with turn = None }
+        { t with turn = None; pushed_ms = Some t_ms }
       else t
 
 let turned_deg t ~restarted =
-  Option.map (fun turn -> turn.deg -. restarted) t.turn
+  Option.map
+    (fun turn -> Sv_rules.Goal_route.wrap (turn.deg -. restarted))
+    t.turn
