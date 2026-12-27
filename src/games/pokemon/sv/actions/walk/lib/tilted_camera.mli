@@ -1,0 +1,17 @@
+(** The walking camera at the tilt a walk carries: where a sighting stands on
+    the ground, for the tilt the camera has. The tilt differs from walk to walk
+    and moves a Pokémon's place by more than its distance. Distances are seconds
+    of running; GamePilot's own. *)
+
+type pokemon = Overworld_camera.pokemon = {
+  ahead : float;  (** along the camera's view from the player *)
+  side : float;  (** to the right of it *)
+}
+(** Where a Pokémon stands on the ground, from the player. *)
+
+val ground_position :
+  tilt:float -> Sv_readers.Overworld_pokemon.sighting -> pokemon
+(** Where a sighting stands, the camera tilted down by [tilt] degrees: by its
+    feet's row on level ground, kept within the depths its height on screen
+    allows (one on lower or higher ground, or in the air, is drawn too low or
+    too high). For feet above the horizon its height alone. *)
