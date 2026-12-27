@@ -1,3 +1,5 @@
+module Moves = Sv_motion.Stick_moves
+
 type t = {
   runs_ms : int;
   stands : Sv_rules.Walk_args.stick_move list;
@@ -22,37 +24,27 @@ let runs_then_stands moves =
   let runs, stands, standing =
     match runs with [] -> (stands, [], true) | _ :: _ -> (runs, stands, false)
   in
-  ({ runs_ms = Sv_motion.Stick_moves.total_ms runs; stands; standing }, runs)
+  ({ runs_ms = Moves.total_ms runs; stands; standing }, runs)
 
 (* So long its source may leave it with no way before the walk fails. *)
 let no_way_ms = 60_000
+let then_waits moves = runs_then_stands (moves @ [ Moves.still no_way_ms ])
+let ahead hold_ms = { (Moves.still hold_ms) with y = 1. }
 
-let still hold_ms : Sv_rules.Walk_args.stick_move =
-  {
-    x = 0.;
-    y = 0.;
-    right_stick = (0., 0.);
-    hold_ms;
-    jump = false;
-    dash = false;
-  }
-
-let then_waits moves = runs_then_stands (moves @ [ still no_way_ms ])
-let ahead hold_ms = { (still hold_ms) with y = 1. }
+let rec until_a_stand = function
+  | m :: rest when not (stands m) ->
+      let runs, rest = until_a_stand rest in
+      (m :: runs, rest)
+  | rest -> ([], rest)
 
 (* Off the spot the wild one stands on. *)
 let off_the_spot_ms = 1_000
 
 let after_flee t moves ~left =
-  let rest =
-    if t.standing then [] else Sv_motion.Stick_moves.last ~hold_ms:left moves
-  in
-  let short = off_the_spot_ms - Sv_motion.Stick_moves.total_ms rest in
-  then_waits (if short > 0 then rest @ [ ahead short ] else rest)
+  let left = if t.standing then [] else Moves.last ~hold_ms:left moves in
+  let runs, rest = until_a_stand left in
+  let short = off_the_spot_ms - Moves.total_ms runs in
+  then_waits (runs @ (if short > 0 then [ ahead short ] else []) @ rest)
 
 let standing_now t =
-  {
-    runs_ms = Sv_motion.Stick_moves.total_ms t.stands;
-    stands = [];
-    standing = true;
-  }
+  { runs_ms = Moves.total_ms t.stands; stands = []; standing = true }

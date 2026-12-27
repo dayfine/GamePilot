@@ -4,10 +4,21 @@ open OUnit2
 open Matchers
 open Sv_dodging.Batch_turn
 
+type turn = t = private {
+  deg : float;
+  want : float;
+  since_ms : float;
+  off_its_way : bool;
+  asked_ms : float option;
+}
+[@@deriving test_matcher, show]
+
 let is ~deg ~want ~since_ms ~off_its_way ~asked_ms t =
-  assert_that
-    (t.deg, t.want, t.since_ms, t.off_its_way, t.asked_ms)
-    (equal_to (deg, want, since_ms, off_its_way, asked_ms))
+  assert_that t
+    (match_turn ~deg:(float_equal deg) ~want:(float_equal want)
+       ~since_ms:(float_equal since_ms)
+       ~off_its_way:(equal_to ~printer:string_of_bool off_its_way)
+       ~asked_ms:(equal_to ~printer:[%show: float option] asked_ms))
 
 let never = Float.neg_infinity
 
@@ -44,6 +55,8 @@ let the_same_turn_anew _ =
 
 let once_the_sticks_let_go _ =
   is (by turning ~deg:10.) ~deg:10. ~want:10. ~since_ms:1_000. ~off_its_way:true
+    ~asked_ms:None;
+  is (by start ~deg:10.) ~deg:10. ~want:10. ~since_ms:never ~off_its_way:false
     ~asked_ms:None
 
 let sticks_that_run_on _ =
@@ -58,6 +71,11 @@ let onto_a_new_line _ =
     ~asked_ms:(Some 2_000.);
   is (onto ~turn_due:false) ~deg:5. ~want:5. ~since_ms:1_000. ~off_its_way:false
     ~asked_ms:(Some 2_000.)
+
+let onto_a_line_it_is_off _ =
+  is
+    (onto_way start ~deg:5. ~off_its_way:true ~at_ms:2_000. ~turn_due:true)
+    ~deg:5. ~want:5. ~since_ms:2_000. ~off_its_way:true ~asked_ms:(Some 2_000.)
 
 let a_stand_forgets _ =
   is (calm turning) ~deg:0. ~want:0. ~since_ms:1_000. ~off_its_way:false
@@ -81,6 +99,7 @@ let () =
            "once the sticks let go" >:: once_the_sticks_let_go;
            "sticks that run on" >:: sticks_that_run_on;
            "onto a new line" >:: onto_a_new_line;
+           "onto a line it is off" >:: onto_a_line_it_is_off;
            "a stand forgets" >:: a_stand_forgets;
            "a battle counts as a change" >:: a_battle_counts_as_a_change;
          ])

@@ -1,5 +1,15 @@
 module Walk = Sv_rules.Walk_args
 
+let still hold_ms : Walk.stick_move =
+  {
+    x = 0.;
+    y = 0.;
+    right_stick = (0., 0.);
+    hold_ms;
+    jump = false;
+    dash = false;
+  }
+
 let total_ms moves =
   List.fold_left (fun a (m : Walk.stick_move) -> a + m.hold_ms) 0 moves
 

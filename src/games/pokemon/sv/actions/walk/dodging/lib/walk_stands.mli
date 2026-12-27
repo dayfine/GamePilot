@@ -22,8 +22,9 @@ val then_waits : moves -> t * moves
     for a minute. *)
 
 val after_flee : t -> moves -> left:int -> t * moves
-(** The same for the last [left] ms of the moves a battle cut, and straight
-    ahead for what they lack of a second: off the spot at once. *)
+(** {!then_waits} for the last [left] ms of the moves a battle cut; for none of
+    them when the walk was standing. Where they do not run for a second before
+    they first stand, straight ahead for what is missing, then the stand. *)
 
 val standing_now : t -> t
 (** Once its line has ended. *)

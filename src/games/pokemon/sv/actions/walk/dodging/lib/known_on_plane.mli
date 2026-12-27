@@ -8,7 +8,7 @@ type t = private {
       (** not to run on, as known before the walk *)
   plan : Sv_avoid.Planned_dodge.t;
       (** the Pokémon, and the dodge around them *)
-  at_ms : float;  (** the time both are of *)
+  at_ms : float;  (** the time the player and the Pokémon are of *)
 }
 (** The walk's plane at one time. *)
 
@@ -27,10 +27,10 @@ val moved_on :
   stick:float * float ->
   deg:float ->
   t
-(** Brought on to [to_ms], the unturned [stick] now turned by [deg]. Where the
-    estimate has since corrected the player at [at_ms], the Pokémon move with
-    the player's error: they were placed from the player. The line and the known
-    ground do not: they were not. *)
+(** Brought on to [to_ms], or left at its time when that is later, the unturned
+    [stick] now turned by [deg]. Where the estimate has since corrected the
+    player at [at_ms], the Pokémon, placed from the player, move by the same
+    error. The line and the known ground stay. *)
 
 val with_gap : t -> Sv_avoid.Line_place.t -> t
 (** The same time: the line was laid anew. *)

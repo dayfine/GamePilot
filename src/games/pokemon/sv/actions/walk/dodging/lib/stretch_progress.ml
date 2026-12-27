@@ -6,7 +6,6 @@ type t = {
   ends_facing : float;
 }
 
-(* A detour is finished in up to 4 s. *)
 let max_tail_ms = 4000
 
 let start parts ~ends_facing =

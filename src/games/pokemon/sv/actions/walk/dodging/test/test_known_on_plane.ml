@@ -85,6 +85,29 @@ let the_stick_and_its_turn _ =
   assert_that (Line.held known.gap) (near 15.);
   assert_that (Pose.heading (Line.pose known.gap)) (near 90.)
 
+let starts_at_its_time _ =
+  let line = Line.start ~length:20. in
+  let known =
+    Known.start Sv_motion.Loop_delays.on_console line ~ground:[ rock ]
+      ~at_ms:700.
+  in
+  assert_that known.at_ms (near 700.);
+  assert_that (on running ~to_ms:300. known).at_ms (near 700.)
+
+(* A line slanted by 30 degrees, from (1, 1), and a stick that a new stretch has
+   turned by 20: the player beside the line, and the turn told, are kept. *)
+let its_line_and_stretches_stay _ =
+  let line = Sv_motion.Recorded_path.of_points [ (1., 1.); (9.66, 6.) ] in
+  let stick = Line.turned 20. (0., 1.) in
+  let walk = Line.onto (Line.on_path line) ~stick line in
+  let known =
+    Known.start Sv_motion.Loop_delays.on_console walk ~ground:[] ~at_ms:0.
+  in
+  let known = Known.moved_on running known ~to_ms:2_000. ~stick ~deg:0. in
+  assert_that (Pose.at (Line.pose known.gap)) (pair (near 2.) (near 0.));
+  assert_that (Line.off_line known.gap) (near (-1.366));
+  assert_that (Pose.restarted (Line.pose known.gap)) (near 20.)
+
 (* A picture may be older than what is known. *)
 let never_back_in_time _ =
   let known = on running ~to_ms:1_000. (after_two_seconds ()) in
@@ -155,6 +178,8 @@ let () =
     >::: [
            "the player nears what was seen" >:: the_player_nears_what_was_seen;
            "the stick and its turn" >:: the_stick_and_its_turn;
+           "starts at its time" >:: starts_at_its_time;
+           "its line and stretches stay" >:: its_line_and_stretches_stay;
            "never back in time" >:: never_back_in_time;
            "forgotten unless out of view" >:: forgotten_unless_out_of_view;
            "on a line laid anew" >:: on_a_line_laid_anew;

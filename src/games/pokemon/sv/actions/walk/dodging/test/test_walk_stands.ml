@@ -12,11 +12,26 @@ let aside = move 1. 0.
 let still = move 0. 0.
 let a_minute = still 60_000
 
+type parts = t = private {
+  runs_ms : int;
+  stands : Sv_rules.Walk_args.stick_move list;
+  standing : bool;
+}
+[@@deriving test_matcher]
+
+let moves_are want =
+  let show (m : Sv_rules.Walk_args.stick_move) =
+    Printf.sprintf "(%g, %g) %d ms" m.x m.y m.hold_ms
+  in
+  equal_to ~printer:(fun moves -> String.concat "; " (List.map show moves)) want
+
 let comes_to ~runs_ms ~stands ~standing ~runs (t, first) =
-  assert_that
-    (t.runs_ms, t.stands, t.standing)
-    (equal_to (runs_ms, stands, standing));
-  assert_that first (equal_to runs)
+  assert_that t
+    (match_parts
+       ~runs_ms:(equal_to ~printer:string_of_int runs_ms)
+       ~stands:(moves_are stands)
+       ~standing:(equal_to ~printer:string_of_bool standing));
+  assert_that first (moves_are runs)
 
 (* Only the stands at the end are stood through; the camera may turn in one. *)
 let the_last_stands_come_after _ =
@@ -57,6 +72,23 @@ let just_a_second_is_enough _ =
   |> comes_to ~runs_ms:1_000 ~stands:[ a_minute ] ~standing:false
        ~runs:[ aside 1_000 ]
 
+(* The battle cut a stand, or a run too short before one: a second of running
+   comes before the stand, and the moves are all still there. *)
+let runs_before_it_stands _ =
+  let cut moves ~left = after_flee (fst (runs_then_stands moves)) moves ~left in
+  let moves = [ ahead 500; still 2_000; aside 400 ] in
+  cut moves ~left:2_400
+  |> comes_to ~runs_ms:3_400 ~stands:[ a_minute ] ~standing:false
+       ~runs:[ ahead 1_000; still 2_000; aside 400 ];
+  cut moves ~left:2_700
+  |> comes_to ~runs_ms:3_400 ~stands:[ a_minute ] ~standing:false
+       ~runs:[ ahead 300; ahead 700; still 2_000; aside 400 ];
+  cut [ ahead 500; still 3_000 ] ~left:3_000
+  |> comes_to ~runs_ms:1_000
+       ~stands:[ still 3_000; a_minute ]
+       ~standing:false
+       ~runs:[ ahead 1_000 ]
+
 (* What it stood through is not run again. *)
 let from_a_stand _ =
   after_flee (standing_now run_before) [ still 5_000 ] ~left:4_000
@@ -80,6 +112,7 @@ let () =
            "straight on for the rest of a second"
            >:: straight_on_for_the_rest_of_a_second;
            "just a second is enough" >:: just_a_second_is_enough;
+           "runs before it stands" >:: runs_before_it_stands;
            "from a stand" >:: from_a_stand;
            "the stands are played" >:: the_stands_are_played;
          ])

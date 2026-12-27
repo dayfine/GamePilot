@@ -14,7 +14,6 @@ let start delays gap ~ground ~at_ms =
 let with_gap t gap = { t with gap }
 let with_plan t plan = { t with plan }
 
-(* The Pokémon move with the player's error: see the interface. *)
 let corrected gap plan ~was =
   let from = Sv_motion.Walk_pose.player (Sv_avoid.Line_place.pose gap)
   and onto = Frame.of_pose was in

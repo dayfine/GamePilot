@@ -14,14 +14,31 @@ let stretch =
   in
   start parts ~ends_facing:30.
 
-let is ~played_ms ~tail ~tail_left t =
-  assert_that
-    (t.played_ms, t.tail, t.tail_left)
-    (equal_to (played_ms, tail, tail_left))
+type progress = t = private {
+  parts : Sv_dodging.Walk_stands.t;
+  played_ms : int;
+  tail : bool;
+  tail_left : int;
+  ends_facing : float;
+}
+[@@deriving test_matcher]
 
-let starts _ =
-  is stretch ~played_ms:0 ~tail:false ~tail_left:4_000;
-  assert_that stretch.ends_facing (float_equal 30.)
+let number = equal_to ~printer:string_of_int
+let truth = equal_to ~printer:string_of_bool
+
+let is ?(parts = stretch.parts) ?(ends_facing = 30.) ~played_ms ~tail ~tail_left
+    t =
+  assert_that t
+    (match_progress
+       ~parts:
+         (equal_to
+            ~printer:(fun (p : Sv_dodging.Walk_stands.t) ->
+              Printf.sprintf "runs of %d ms, standing: %b" p.runs_ms p.standing)
+            parts)
+       ~played_ms:(number played_ms) ~tail:(truth tail)
+       ~tail_left:(number tail_left) ~ends_facing:(float_equal ends_facing))
+
+let starts _ = is stretch ~played_ms:0 ~tail:false ~tail_left:4_000
 
 let what_is_not_left_was_played _ =
   is
@@ -38,14 +55,17 @@ let runs_past_the_end _ =
 
 let stands_at_the_end _ =
   let t = onto_stands (into_tail stretch ~ms:1_500) in
-  assert_that (t.parts.standing, t.parts.runs_ms) (equal_to (true, 400));
-  is (batch_begins t ~hold_ms:300) ~played_ms:100 ~tail:false ~tail_left:2_500
+  assert_that t.parts.standing (truth true);
+  assert_that t.parts.runs_ms (number 400);
+  is
+    (batch_begins t ~hold_ms:300)
+    ~parts:(Sv_dodging.Walk_stands.standing_now stretch.parts)
+    ~played_ms:100 ~tail:false ~tail_left:2_500
 
 let a_new_line_keeps_the_rest _ =
   let t = batch_begins (into_tail stretch ~ms:1_500) ~hold_ms:1_500 in
   let on = along t ~ends_facing:(-10.) in
-  is on ~played_ms:3_000 ~tail:true ~tail_left:2_500;
-  assert_that (on.ends_facing, on.parts) (equal_to (-10., t.parts))
+  is on ~ends_facing:(-10.) ~played_ms:3_000 ~tail:true ~tail_left:2_500
 
 let () =
   run_test_tt_main

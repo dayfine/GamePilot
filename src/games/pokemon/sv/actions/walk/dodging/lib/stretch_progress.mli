@@ -11,6 +11,10 @@ type t = private {
 }
 (** A stretch as it runs. *)
 
+val max_tail_ms : int
+(** How long a walk may run past the end of its moves in all, to finish a
+    detour. *)
+
 val start : Walk_stands.t -> ends_facing:float -> t
 (** Nothing played. *)
 
@@ -18,7 +22,8 @@ val batch_begins : t -> hold_ms:int -> t
 (** With this much of the runs, or of the tail, left. *)
 
 val into_tail : t -> ms:int -> t
-(** The runs are over: [ms] more to finish the detour. *)
+(** The runs are over: [ms] more to finish the detour, taken from [tail_left],
+    which the caller keeps to. *)
 
 val onto_stands : t -> t
 (** The line has ended: the stands are run in the place of the runs. *)
