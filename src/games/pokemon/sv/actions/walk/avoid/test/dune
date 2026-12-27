@@ -67,3 +67,13 @@
  (name test_visual_stall)
  (modules test_visual_stall)
  (libraries ounit2 matchers gamepilot.sv_avoid))
+
+(test
+ (name test_turn_from_wall)
+ (modules test_turn_from_wall)
+ (libraries ounit2 matchers gamepilot.sv_avoid))
+
+(test
+ (name test_wall_turn)
+ (modules test_wall_turn)
+ (libraries ounit2 matchers gamepilot.sv_avoid))
