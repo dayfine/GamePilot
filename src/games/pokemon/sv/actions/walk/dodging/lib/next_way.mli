@@ -1,0 +1,71 @@
+(** The next stretch of a walk's way while the last still runs: its source asked
+    at every picture, and the way it gives kept until it is due. GamePilot's
+    own. *)
+
+type t
+(** A walk's source, and the way that waits for its start. *)
+
+(** What the walk is to do after an event. *)
+type due =
+  | Run_on  (** what runs goes on; after a flee, what ran before it *)
+  | Take of Way_source.run  (** it goes out now *)
+  | Lost of string  (** the source gives up, for this *)
+
+val make : Way_source.t -> t
+(** Nothing waits yet. *)
+
+type heard = {
+  due : due;
+  estimate : Sv_place.Walk_estimate.t;  (** as the source leaves it *)
+  next : t;  (** from now on *)
+}
+(** What an event comes to. *)
+
+val on : t -> Sv_place.Walk_estimate.t -> Way_source.event -> heard
+(** Tells the source and its camera. At a picture a way is due from its start
+    on, but cuts no turn of the camera; one too late or too old is dropped.
+    After a flee no way from before holds, one told then is due at once, and the
+    source cannot give up. *)
+
+val ground : t -> Sv_avoid.Rock_room.points
+(** {!Way_source.t}'s [ground]. *)
+
+val course : t -> Sv_place.Walk_estimate.t -> t_ms:float -> float option
+(** {!Way_source.t}'s. *)
+
+val camera :
+  t ->
+  Sv_place.Walk_estimate.t ->
+  t_ms:float ->
+  start_ms:float ->
+  Sv_ways.Path_sticks.camera_wish * t
+(** What the source wishes of the camera in a stretch that starts then. *)
+
+val camera_meanwhile :
+  t ->
+  Sv_place.Walk_estimate.t ->
+  t_ms:float ->
+  start_ms:float ->
+  Sv_ways.Path_sticks.camera_wish * t
+(** The same for what is left of the stretch that runs, sent anew from then on:
+    [As_it_is] while a way waits or the camera is pushed. *)
+
+(** Why a way was dropped; the figures are ms. *)
+type dropped =
+  | Before_the_flee  (** its picture is from before the last battle *)
+  | Too_old of float  (** the age of its picture *)
+  | Too_late of float  (** after its start *)
+
+(** What became of the source's answers. *)
+type news =
+  | Taken of { at_ms : float; worked_out : Way_source.worked_out }
+      (** its sticks went out at this time *)
+  | Dropped of dropped  (** a way that was never run *)
+  | Not_known of string  (** the source's reason, once while it stays so *)
+
+val news : t -> news list * t
+(** What was not taken from it before, in order: for the log, once the race is
+    over. *)
+
+val text : news -> string
+(** For the log. *)

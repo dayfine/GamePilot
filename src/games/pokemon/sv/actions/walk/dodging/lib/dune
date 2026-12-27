@@ -1,4 +1,11 @@
 (library
  (name sv_dodging)
  (public_name gamepilot.sv_dodging)
- (libraries gamepilot.sv_rules gamepilot.sv_motion))
+ (libraries
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways
+  gamepilot.sv_place
+  gamepilot.sv_avoid))
