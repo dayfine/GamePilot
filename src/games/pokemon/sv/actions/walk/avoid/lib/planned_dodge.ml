@@ -249,11 +249,33 @@ let seen t ~ground ~walk ~t_ms ~stick ~held (things : Things_seen.t) =
    steep: at the line's end point its bearing grows and grows. *)
 let nearly_back_deg = 10.
 
-let own_turn t ~walk =
+let way_back walk =
   let deg = Line.turn walk in
-  if not t.away then 0.
-  else if Float.abs (Line.off_line walk) > beside_line then deg
+  if Float.abs (Line.off_line walk) > beside_line then deg
   else Float.max (-.nearly_back_deg) (Float.min nearly_back_deg deg)
+
+(* The way back is looked along for known ground this far. *)
+let back_horizon = 1.2
+
+(* A line that bends round a ledge is led back to more steeply: the slow way
+   back may run over the ledge. *)
+let clear_of_known known walk deg =
+  let toward = Float.copy_sign Line.turns.step_deg (-.Line.off_line walk) in
+  let turns =
+    List.init Line.turns.max_steps (fun i -> deg +. (toward *. float_of_int i))
+  in
+  let room =
+    Dodge_ways.known_room known (Line.pose walk) ~horizon:back_horizon
+  in
+  let clear deg = room deg >= 0. in
+  let roomier best deg = if room deg > room best then deg else best in
+  match List.find_opt clear turns with
+  | Some deg -> deg
+  | None -> List.fold_left roomier deg turns
+
+let own_turn t ~(ground : ground) ~walk =
+  if not t.away then 0.
+  else clear_of_known (near (Line.pose walk) ground.known) walk (way_back walk)
 
 let believed t ~walk =
   let heading = Pose.heading (Line.pose walk) in

@@ -192,6 +192,61 @@ let not_over_a_known_ledge _ =
   assert_that (turned []) (turned_to [ Left ]);
   assert_that (turned ledge) (turned_to [ Right ])
 
+(* Led off its line to the left, where a ledge begins farther on: the way back
+   is steep enough to pass it. *)
+let back_before_a_known_ledge _ =
+  let off = Line.moved Line.on_line ~dt_ms:1200. ~deg:(-30.) in
+  let ledge = List.init 40 (fun i -> (1.9 +. (0.1 *. float_of_int i), -0.35)) in
+  let nearest known =
+    let ground = { wide with known } in
+    let one (run, least) _ =
+      let run = picture ~ground run [] in
+      let x, y = Sv_motion.Walk_pose.at (Line.pose run.walk) in
+      let gap (a, c) = Float.hypot (a -. x) (c -. y) in
+      (run, List.fold_left Float.min least (List.map gap ledge))
+    in
+    List.fold_left one (start off, Float.infinity) (ticks 25)
+  in
+  assert_that (snd (nearest [])) (at_most 0.2);
+  assert_that (nearest ledge)
+    (pair (field off_line (float_equal ~epsilon:0.1 0.)) (at_least 0.25))
+
+(* {1 The way back beside known ground} *)
+
+(* Led off its line to the left: the turn back there, with known points this far
+   from the player, each this much to the right of the turn made without any. *)
+let turn_back_past points =
+  let walk = Line.moved Line.on_line ~dt_ms:1200. ~deg:(-30.) in
+  let run = picture (start walk) [] in
+  let back known =
+    Planned.own_turn run.plan ~ground:{ wide with known } ~walk:run.walk
+  in
+  let x, y = Pose.at (Line.pose run.walk) in
+  let heading = Pose.heading (Line.pose run.walk) in
+  let known (far, deg) =
+    let a = radians (heading +. back [] +. deg) in
+    (x +. (far *. cos a), y +. (far *. sin a))
+  in
+  back (List.map known points) -. back []
+
+let steeper_by deg = float_equal ~epsilon:0.01 deg
+
+let known_ground_looked_for_this_far _ =
+  assert_that (turn_back_past [ (1., 0.) ]) (gt (module Float_ord) 0.);
+  assert_that (turn_back_past [ (1.6, 0.) ]) (steeper_by 0.)
+
+(* 0.4 to the left of the way: more than it needs. *)
+let no_steeper_than_needed _ =
+  assert_that (turn_back_past [ (0.72, -33.7) ]) (steeper_by 0.)
+
+(* Points all round, the widest gap 20 degrees to the right: too narrow, and no
+   other is as wide. *)
+let the_roomiest_when_none_is_clear _ =
+  let all_round = [ -20.; -10.; 0.; 40.; 50.; 60. ] in
+  assert_that
+    (turn_back_past (List.map (fun deg -> (0.8, deg)) all_round))
+    (steeper_by 20.)
+
 (* Run toward the camera, the walk sees nothing of its way: a turn made before
    is over. *)
 let over_once_the_way_is_out_of_view _ =
@@ -463,6 +518,11 @@ let () =
            "never across one read as two" >:: never_across_one_read_as_two;
            "not into a boulder" >:: not_into_a_boulder;
            "not over a known ledge" >:: not_over_a_known_ledge;
+           "back before a known ledge" >:: back_before_a_known_ledge;
+           "known ground looked for this far"
+           >:: known_ground_looked_for_this_far;
+           "no steeper than needed" >:: no_steeper_than_needed;
+           "the roomiest when none is clear" >:: the_roomiest_when_none_is_clear;
            "over once the way is out of view"
            >:: over_once_the_way_is_out_of_view;
            "back to its line, whatever took it off"

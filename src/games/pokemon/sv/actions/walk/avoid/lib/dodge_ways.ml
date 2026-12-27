@@ -118,6 +118,12 @@ let room_at t ~after (x, y) =
        (Rock_room.at t.rocks (x, y))
        (Rock_room.at t.known (x, y) -. known_needs))
 
+let known_room known pose ~horizon deg =
+  let x, y = Sv_motion.Walk_pose.at pose
+  and a = radians (Sv_motion.Walk_pose.heading pose +. deg) in
+  let straight s = (x +. (s *. cos a), y +. (s *. sin a)) in
+  Rock_room.along ~horizon known straight -. known_needs
+
 let several t = match believed t with _ :: _ :: _ -> true | _ -> false
 
 let rock_room t line =

@@ -42,7 +42,7 @@ let look ?(ms = step_ms) ?(stick = (0., 1.)) ?(ground = wide) run things =
   in
   let dodge = Planned.turn plan ~ground ~walk:run.walk ~t_ms in
   let deg =
-    Option.value dodge ~default:(Planned.own_turn plan ~walk:run.walk)
+    Option.value dodge ~default:(Planned.own_turn plan ~ground ~walk:run.walk)
   in
   let walk = Line.moved ~stick run.walk ~dt_ms:ms ~deg in
   {
