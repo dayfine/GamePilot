@@ -245,8 +245,9 @@ let seen t ~ground ~walk ~t_ms ~stick ~held (things : Things_seen.t) =
     let dodge = Option.map (with_edge t ground walk) held in
     returned { t with dodge } ~walk ~t_ms
 
-(* Beside its line by no more than [beside_line], the way back is at most this
-   steep: at the line's end point its bearing grows and grows. *)
+(* Off its line by no more than [beside_line], the way back is at most this
+   steep before known ground is looked at: at the line's end point its bearing
+   grows and grows. *)
 let nearly_back_deg = 10.
 
 let way_back walk =
@@ -254,15 +255,18 @@ let way_back walk =
   if Float.abs (Line.off_line walk) > beside_line then deg
   else Float.max (-.nearly_back_deg) (Float.min nearly_back_deg deg)
 
-(* The way back is looked along for known ground this far. *)
+(* Seconds of running the way back is looked along for known ground. *)
 let back_horizon = 1.2
 
-(* A line that bends round a ledge is led back to more steeply: the slow way
-   back may run over the ledge. *)
+(* The first turn toward the line that keeps clear of known ground, or the
+   roomiest: beside a bend the slow way back may run over a ledge. None is wider
+   than the widest dodge. *)
 let clear_of_known known walk deg =
   let toward = Float.copy_sign Line.turns.step_deg (-.Line.off_line walk) in
+  let widest = Line.turns.step_deg *. float_of_int Line.turns.max_steps in
   let turns =
     List.init Line.turns.max_steps (fun i -> deg +. (toward *. float_of_int i))
+    |> List.filter (fun deg -> Float.abs deg <= widest)
   in
   let room =
     Dodge_ways.known_room known (Line.pose walk) ~horizon:back_horizon
