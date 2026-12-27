@@ -280,7 +280,8 @@ let run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
         Option.map (fun p -> (p, observe)) (PE.Postconditions.at_end checked)
       in
       Pokemon_engine.Runner.run ?end_at ?end_state ~on_event ?events
-        ~require_start:(not assume_start) game checkpoint
+        ~require_start:(Start_check.required ~assume_start checkpoint.start)
+        game checkpoint
       |> Result.map (fun () -> game.position ()))
 
 let run ?at ?(assume_start = true) ?end_at ?on_event ?on_saved ?(actions = [])

@@ -41,6 +41,11 @@ val start_file :
     renamed or split off (mg-04 to mg-04a) finds the frame kept where it starts.
     [None] for no start, a whole map or a zone. *)
 
+val required : assume_start:bool -> Pokemon_engine.Pose.declared option -> bool
+(** Whether a run must know that it stands at this start: not when it is assumed
+    ([assume_start]), nor anywhere outdoors, where the first Fly is the check
+    (the game will not fly from indoors). *)
+
 val load_frame : string -> (Frlg_readers.Start_frame.t option, string) result
 (** [Ok None] when the file does not exist. *)
 

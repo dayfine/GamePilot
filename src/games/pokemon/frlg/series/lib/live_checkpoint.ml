@@ -103,9 +103,12 @@ let carries_position setup cp =
       setup.common.grind_cap = None
       && Event_range.keeps_end (partial_range cp) setup.policy
 
+(* The last pass's end even when unknown: an earlier pass ended elsewhere. *)
+let last_passing_end runs =
+  List.fold_left
+    (fun last (_, outcome) ->
+      match outcome with Passed { at; _ } -> at | Failed _ -> last)
+    None runs
+
 let carried_position setup cp runs =
-  if not (carries_position setup cp) then None
-  else
-    List.find_map
-      (fun (_, o) -> match o with Passed { at; _ } -> at | Failed _ -> None)
-      (List.rev runs)
+  if carries_position setup cp then last_passing_end runs else None

@@ -244,7 +244,8 @@ let static_rng ?ball_held t (_ : Pokemon_engine.Plan.event) args =
       plan
   in
   let* () = check_ball ?ball_held t (Static_rng.named_ball plan) in
-  Menu_input.run (run_static_rng t ?persistence ?roamer plan)
+  let outcome = Menu_input.run (run_static_rng t ?persistence ?roamer plan) in
+  if Option.is_some roamer then wandered t outcome else outcome
 
 let roamer_catch t (_ : Pokemon_engine.Plan.event) args =
   let options = t.config.program_options in
@@ -261,6 +262,7 @@ let roamer_catch t (_ : Pokemon_engine.Plan.event) args =
       Menu_input.raise_error
         (Roamer_catch.run steps plan ~party:(Party_roster.size !(t.party)));
       t.party := Party_roster.add !(t.party) species)
+  |> wandered t
 
 let run_egg_rng t ?persistence (plan : Egg_rng_plan.plan) () =
   let log = t.config.log in

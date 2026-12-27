@@ -5,6 +5,7 @@
    temporary folder. *)
 
 open OUnit2
+open Matchers
 open Frlg_series
 module Pose = Pokemon_engine.Pose
 
@@ -18,6 +19,24 @@ let five_island : Pose.t =
 
 let celadon = at "CeladonCity" 39 21
 let printer = Option.fold ~none:"unknown" ~some:Pose.observed_to_string
+let route_7 = at "Route7" 13 5
+let at_place = equal_to ~printer:Pose.observed_to_string
+
+let switch_on serial =
+  Live_run.Daemon_process.Switch { serial; frames = Capture "0" }
+
+let switch = switch_on (Some "/dev/cu.board")
+let dry_run = switch_on None
+let mgba = Live_run.Daemon_process.Mgba { port = 0 }
+
+(* The last end after a pass ended at [at], Celadon City before it. *)
+let after_pass (backend, at) =
+  let states = Filename.temp_dir "last_end_" "" in
+  let console_id = Some "console-b" in
+  Result.bind (Last_end.write ~states ~console_id (Some celadon)) (fun () ->
+      Last_end.after_pass ~states ~console_id ~log:ignore backend at;
+      Last_end.load ~states ~console_id)
+
 let position_is expected actual = assert_equal ~printer expected actual
 
 let tests =
@@ -81,6 +100,32 @@ let tests =
       assert_equal (Ok None) (Last_end.load ~states ~console_id);
       assert_equal (Ok ()) (Last_end.write ~states ~console_id (Some celadon));
       assert_equal (Ok (Some celadon)) (Last_end.load ~states ~console_id) );
+    ( "a pass's end replaces the last end on the Switch, an unknown one too"
+    >:: fun _ ->
+      assert_that
+        (List.map after_pass [ (switch, Some route_7); (switch, None) ])
+        (elements_are
+           [
+             is_ok_and_holds (is_some_and (at_place route_7));
+             is_ok_and_holds is_none;
+           ]) );
+    ( "a pass in a dry run or on mGBA leaves the last end" >:: fun _ ->
+      assert_that
+        (List.map after_pass [ (dry_run, None); (mgba, None) ])
+        (each (is_ok_and_holds (is_some_and (at_place celadon)))) );
+    ( "the last pass's end is carried, not an earlier pass's" >:: fun _ ->
+      let passed at = ((), Live_checkpoint.Passed { goal = None; at }) in
+      let failed =
+        ((), Live_checkpoint.Failed { at = "x"; reason = "x"; repeats = false })
+      in
+      assert_that
+        (Live_checkpoint.last_passing_end
+           [ passed (Some celadon); passed (Some route_7); failed ])
+        (is_some_and (at_place route_7));
+      assert_that
+        (Live_checkpoint.last_passing_end
+           [ passed (Some celadon); passed None ])
+        is_none );
   ]
 
 let () = run_test_tt_main ("console_start" >::: tests)
