@@ -213,10 +213,11 @@ let back_before_a_known_ledge _ =
 
 (* {1 The way back beside known ground} *)
 
-(* Led off its line to the left: the turn back there, with known points this far
-   from the player, each this much to the right of the turn made without any. *)
-let turn_back_past points =
-  let walk = Line.moved Line.on_line ~dt_ms:1200. ~deg:(-30.) in
+(* Led off its line, to the left unless told: the turn back there, with known
+   points this far from the player, each this much to the right of the turn made
+   without any. *)
+let turn_back_past ?(led = -30.) points =
+  let walk = Line.moved Line.on_line ~dt_ms:1200. ~deg:led in
   let run = picture (start walk) [] in
   let back known =
     Planned.own_turn run.plan ~ground:{ wide with known } ~walk:run.walk
@@ -234,6 +235,12 @@ let steeper_by deg = float_equal ~epsilon:0.01 deg
 let known_ground_looked_for_this_far _ =
   assert_that (turn_back_past [ (1., 0.) ]) (gt (module Float_ord) 0.);
   assert_that (turn_back_past [ (1.6, 0.) ]) (steeper_by 0.)
+
+let the_same_on_either_side _ =
+  let to_the_right = turn_back_past [ (1., 0.) ] in
+  assert_that
+    (turn_back_past ~led:30. [ (1., 0.) ])
+    (steeper_by (-.to_the_right))
 
 (* 0.4 to the left of the way: more than it needs. *)
 let no_steeper_than_needed _ =
@@ -521,6 +528,7 @@ let () =
            "back before a known ledge" >:: back_before_a_known_ledge;
            "known ground looked for this far"
            >:: known_ground_looked_for_this_far;
+           "the way back is the same on either side" >:: the_same_on_either_side;
            "no steeper than needed" >:: no_steeper_than_needed;
            "the roomiest when none is clear" >:: the_roomiest_when_none_is_clear;
            "over once the way is out of view"
