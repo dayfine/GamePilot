@@ -9,6 +9,9 @@ type point = Recorded_path.point
 type t = { at : point; heading : float }
 (** Someone who stands there and looks that way. *)
 
+val radians : float -> float
+(** Degrees in radians. *)
+
 val of_pose : Goal_walk.pose -> t
 (** The player, looking as the camera does. *)
 
@@ -20,3 +23,6 @@ val placed : t -> point -> point
 
 val carried : from:t -> onto:t -> point -> point
 (** The place that is seen from [onto] as this one is from [from]. *)
+
+val along_axes : float -> point -> point
+(** A place or a speed of the plane along this heading, and to its right. *)

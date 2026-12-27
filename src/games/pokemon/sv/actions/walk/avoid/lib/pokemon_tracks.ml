@@ -1,8 +1,10 @@
-(* Each track is a constant-speed Kalman filter, one per axis (along and
-   across the line). A sighting's error is that of the camera: the feet's row
-   read a few pixels off puts a far Pokémon much farther off (the range error
-   grows with the square of its distance), while its side is good. *)
+(* Each track is a constant-speed Kalman filter, one per axis (along the
+   camera's view at the last look, and across it). A sighting's error is that of
+   the camera: the feet's row read a few pixels off puts a far Pokémon much
+   farther off (the range error grows with the square of its distance), while its
+   side is good. *)
 
+module Frame = Sv_motion.Plane_frame
 module Time_duration = Units.Time_duration
 
 type axis = Axis_filter.t = {
@@ -22,6 +24,7 @@ type track = {
   seen_for : Time_duration.t;
   sigma : float;
   speed_sigma : float;
+  axes : float;
   a : axis;
   c : axis;
   last_at : float * float;
@@ -53,29 +56,34 @@ type gate = { sigmas : float; always : float }
 
 let gate = { sigmas = 3.; always = 0.4 }
 
-let finished ?(sure = false) ~hits ~unseen_for ~seen_for a c =
+(* Where filters along this heading have it, on the plane. *)
+let on_plane axes a c = Frame.along_axes (-.axes) (a.pos, c.pos)
+
+let finished ?(sure = false) ~axes ~hits ~unseen_for ~seen_for a c =
   let speed_sigma = sqrt ((a.vv +. c.vv) /. 2.) in
+  let ((along, across) as last_at) = on_plane axes a c in
   {
-    along = a.pos;
-    across = c.pos;
+    along;
+    across;
     hits;
     unseen_for;
     unsure_for = no_time;
     seen_for;
     sigma = sqrt (a.pp +. c.pp);
     speed_sigma;
+    axes;
     a;
     c;
-    last_at = (a.pos, c.pos);
+    last_at;
     sure;
   }
 
 (* A Pokémon coming at the walk is believed sooner than one going its way:
    its speed counts once it stands out by [closing_sigmas], another's by [other_sigmas]. *)
-let speed ?(scale = fixed) ~walk:(gone, off_line) track =
-  let va = track.a.vel and vc = track.c.vel in
+let speed ?(scale = fixed) ~walk:(x, y) track =
+  let va, vc = Frame.along_axes (-.track.axes) (track.a.vel, track.c.vel) in
   let closing =
-    ((track.along -. gone) *. va) +. ((track.across -. off_line) *. vc) < 0.
+    ((track.along -. x) *. va) +. ((track.across -. y) *. vc) < 0.
   in
   let sigmas = if closing then scale.closing_sigmas else scale.other_sigmas in
   if
@@ -89,18 +97,17 @@ let standing ~along ~across ~hits =
   let var = side *. side in
   let a = { (Axis_filter.fresh along var) with vv = 0. }
   and c = { (Axis_filter.fresh across var) with vv = 0. } in
-  finished ~hits ~unseen_for:no_time
+  finished ~axes:0. ~hits ~unseen_for:no_time
     ~seen_for:(Time_duration.of_ms Float.infinity)
     a c
 
-let in_view (view : Track_scale.view) (gone, off_line) track =
-  let ahead = track.along -. gone and side = track.across -. off_line in
+let in_view (view : Track_scale.view) (ahead, side) =
   ahead > view.from && Float.abs side < (ahead +. view.slope_from) *. view.slope
 
 let drift ~dt track =
   let dt_s = Time_duration.in_seconds dt in
   let moved =
-    finished ~sure:track.sure ~hits:track.hits
+    finished ~sure:track.sure ~axes:track.axes ~hits:track.hits
       ~unseen_for:Time_duration.(track.unseen_for + dt)
       ~seen_for:track.seen_for
       (Axis_filter.predict ~dt:dt_s track.a)
@@ -112,25 +119,36 @@ let drift ~dt track =
     unsure_for = Time_duration.(track.unsure_for + dt);
   }
 
-let forget_after (scale : Track_scale.t) walk track =
+let forget_after (scale : Track_scale.t) seen_at track =
   Time_duration.of_ms
     (if not (confirmed ~scale track) then scale.confirm_within_ms
-     else if in_view scale.view walk track then scale.forget_in_view_ms
+     else if in_view scale.view seen_at then scale.forget_in_view_ms
      else scale.forget_out_of_view_ms)
 
-let keep scale ((gone, _) as walk) track =
-  track.along -. gone >= -.forget_behind
-  && track.unseen_for <= forget_after scale walk track
+let keep scale from track =
+  let ((ahead, _) as seen_at) =
+    Frame.seen_from from (track.along, track.across)
+  in
+  ahead >= -.forget_behind
+  && track.unseen_for <= forget_after scale seen_at track
 
-let moved ?(scale = fixed) ~walk ~dt tracks =
-  List.filter (keep scale walk) (List.map (drift ~dt) tracks)
+let moved ?(scale = fixed) ~from ~dt tracks =
+  List.filter (keep scale from) (List.map (drift ~dt) tracks)
+
+(* The filters along this heading: where a camera looks, its errors lie. *)
+let facing heading t =
+  if heading = t.axes then t
+  else
+    let by = Frame.radians (heading -. t.axes) in
+    let a, c = Axis_filter.turned ~c:(cos by) ~s:(sin by) t.a t.c in
+    { t with axes = heading; a; c }
 
 (* How far a sighting is from a track, in its standard deviations; none
    outside the gate. A few readings can give a speed that is not so: then the
    next sighting is nearer to where it was seen last than to where that speed
    takes it. *)
 let distance (scale : Track_scale.t) (va, vc) track (along, across) =
-  let from (a, c) = (along -. a, across -. c) in
+  let from (a, c) = Frame.along_axes track.axes (along -. a, across -. c) in
   let moves = from (track.along, track.across)
   and stands = from track.last_at in
   let off (ya, yc) = Float.hypot ya yc in
@@ -145,8 +163,10 @@ let distance (scale : Track_scale.t) (va, vc) track (along, across) =
   else if plain > scale.never || d > gate.sigmas then None
   else Some d
 
-let seen_again track (va, vc) (along, across) =
-  finished ~sure:track.sure ~hits:(track.hits + 1) ~unseen_for:no_time
+let seen_again track (va, vc) place =
+  let along, across = Frame.along_axes track.axes place in
+  finished ~sure:track.sure ~axes:track.axes ~hits:(track.hits + 1)
+    ~unseen_for:no_time
     ~seen_for:Time_duration.(track.seen_for + track.unsure_for)
     (Axis_filter.update track.a along va)
     (Axis_filter.update track.c across vc)
@@ -174,11 +194,13 @@ let nearest (scale : Track_scale.t) var tracks places =
    when wings or legs move, and when the camera tilts. *)
 let least_distance = 0.1
 
-let beside_line_of_sight (scale : Track_scale.t) (gone, off_line) track
-    (along, across) =
-  let a0 = gone -. scale.camera.behind in
-  let ta = track.along -. a0 and tc = track.across -. off_line in
-  let pa = along -. a0 and pc = across -. off_line in
+let beside_line_of_sight (scale : Track_scale.t) from track place =
+  let from_camera p =
+    let ahead, side = Frame.seen_from from p in
+    (ahead +. scale.camera.behind, side)
+  in
+  let ta, tc = from_camera (track.along, track.across)
+  and pa, pc = from_camera place in
   Float.abs ((ta *. pc) -. (tc *. pa))
   /. Float.max least_distance (Float.hypot ta tc)
 
@@ -199,8 +221,8 @@ type matching = {
   sure : (float * float) list;  (** those that are a Pokémon's for certain *)
 }
 
-let variance (scale : Track_scale.t) ~from:(gone, off_line) (along, across) =
-  Track_scale.measured_variance scale.camera (along -. gone, across -. off_line)
+let variance (scale : Track_scale.t) ~from place =
+  Track_scale.measured_variance scale.camera (Frame.seen_from from place)
 
 let found_at m p (track : track) =
   let track =
@@ -225,9 +247,10 @@ let rec place_all (scale : Track_scale.t) ~from m =
       place_all scale ~from (found_again { m with left } p track again)
 
 (* As one seen for the first time: its speed is not known. *)
-let started scale ~from ~hits ~seen_for ((along, across) as p) =
+let started scale ~(from : Frame.t) ~hits ~seen_for p =
   let va, vc = variance scale ~from p in
-  finished ~hits ~unseen_for:no_time ~seen_for
+  let along, across = Frame.along_axes from.heading p in
+  finished ~axes:from.heading ~hits ~unseen_for:no_time ~seen_for
     (Axis_filter.fresh along va)
     (Axis_filter.fresh across vc)
 
@@ -238,10 +261,10 @@ let place_left scale ~from m p =
       found_again m p t (started scale ~from ~hits:(t.hits + 1) ~seen_for p)
   | None -> found_at m p (started scale ~from ~hits:1 ~seen_for:no_time p)
 
-let seen ?(scale = fixed) ?(from = (0., 0.)) ?(sure = []) tracks places =
+let seen ?(scale = fixed) ~(from : Frame.t) ?(sure = []) tracks places =
   let all =
-    place_all scale ~from
-      { unseen = tracks; found = []; left = sure @ places; sure }
+    let unseen = List.map (facing from.heading) tracks in
+    place_all scale ~from { unseen; found = []; left = sure @ places; sure }
   in
   let m = List.fold_left (place_left scale ~from) all all.left in
   m.found @ m.unseen
@@ -263,3 +286,15 @@ let glimpsed ?(scale = fixed) tracks places =
     else track
   in
   List.map still tracks
+
+let carried ~(from : Frame.t) ~(onto : Frame.t) tracks =
+  let carried t =
+    let at = Frame.carried ~from ~onto in
+    let ((along, across) as place) = at (t.along, t.across)
+    and axes = t.axes +. onto.heading -. from.heading in
+    let a, c = Frame.along_axes axes place in
+    let last_at = at t.last_at in
+    let a = { t.a with pos = a } and c = { t.c with pos = c } in
+    { t with along; across; axes; a; c; last_at }
+  in
+  List.map carried tracks

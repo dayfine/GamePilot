@@ -36,8 +36,15 @@ let carried_to_another _ =
   assert_that (Frame.seen_from from (0.5, 5.)) (is_at (3., 0.5));
   assert_that (Frame.carried ~from ~onto (0.5, 5.)) (is_at (7., 19.5))
 
+let along_a_heading _ =
+  assert_that (Frame.along_axes 90. (1., 3.)) (is_at (3., -1.))
+
 let () =
   run_test_tt_main
     ("plane frame"
-    >::: [ "a pose" >:: a_pose; "carried to another" >:: carried_to_another ]
+    >::: [
+           "a pose" >:: a_pose;
+           "carried to another" >:: carried_to_another;
+           "along a heading" >:: along_a_heading;
+         ]
          @ List.map case cases)
