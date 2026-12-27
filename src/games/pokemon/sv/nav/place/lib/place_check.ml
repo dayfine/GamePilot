@@ -6,9 +6,14 @@ type near = { apart : float; turned : float }
 
 let clear = { points = 25; rival_share = 0.6; sd = 0.25; angle_sd = 1.5 }
 
+(* So many maps that agree on a place, with so many points each, give it. *)
 type agreeing = { least_points : int; maps : int }
 
 let clear_maps = { least_points = clear.points; maps = 2 }
+
+(* Maps made with another tilt than the camera's find few points and are right
+   all the same. On recorded walks no three agreed on a wrong place, but pairs of
+   them did. *)
 let faint_maps = { least_points = 15; maps = 3 }
 let as_expected = { apart = 0.7; turned = 6. }
 let maps_agree = { apart = 0.5; turned = as_expected.turned }
@@ -24,10 +29,11 @@ let is_clear ~least_points { hit; _ } =
   && Float.max hit.sd.yaw hit.sd.tilt <= clear.angle_sd
 
 let point (p : Sv_motion.Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
+let apart a b = Route.distance (point a) (point b)
 
 let is_near (near : near) (a : Sv_motion.Goal_walk.pose)
     (b : Sv_motion.Goal_walk.pose) =
-  Route.distance (point a) (point b) <= near.apart
+  apart a b <= near.apart
   && Float.abs (Route.wrap (a.heading -. b.heading)) <= near.turned
 
 let median values =

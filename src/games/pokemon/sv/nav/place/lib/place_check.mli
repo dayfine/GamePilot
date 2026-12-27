@@ -18,11 +18,14 @@ type clear = {
   sd : float;  (** largest spread along the ground *)
   angle_sd : float;  (** largest spread of the heading and tilt, degrees *)
 }
-(** What a map's reading must keep to. The spread only refuses: a small one says
-    nothing. *)
+(** What a clear map's reading must keep to. The spread only refuses: a small
+    one says nothing. *)
 
 type near = { apart : float; turned : float  (** degrees *) }
 (** How far apart two places may be and still be one. *)
+
+val apart : Sv_motion.Goal_walk.pose -> Sv_motion.Goal_walk.pose -> float
+(** The way from one place to the other, whichever way they look. *)
 
 val is_near :
   near -> Sv_motion.Goal_walk.pose -> Sv_motion.Goal_walk.pose -> bool
@@ -30,20 +33,9 @@ val is_near :
 
 val clear : clear
 (** Taken over from [dev/sv/pose_gap.py]; there the rival is held against the
-    points that agree. 25 points: chance fits stay below. A rival over 0.6: the
-    picture fits two places. A spread over 0.25 or 1.5 degrees: no sure place.
-*)
-
-type agreeing = { least_points : int; maps : int }
-(** So many maps that agree on a place, with so many points each, give it. *)
-
-val clear_maps : agreeing
-(** Two, of {!clear}'s points. *)
-
-val faint_maps : agreeing
-(** Three, of 15: maps made with another tilt than the camera's find few points
-    and are right all the same. On recorded walks no three agreed on a wrong
-    place, but pairs of them did. *)
+    points that agree. Under 25 points a map alone may fit by chance. A rival
+    over 0.6: the picture fits two places. A spread over 0.25 or 1.5 degrees: no
+    sure place. *)
 
 val maps_agree : near
 (** 0.5: well over the 0.1 to 0.2 between right maps. The 6 degrees are taken
@@ -55,11 +47,14 @@ val as_expected : near
 
 (** Why a picture gives no place. *)
 type unread =
-  | Few_clear_maps  (** fewer than two maps read clearly, or agree faintly *)
+  | Few_clear_maps
+      (** fewer than two maps read clearly, and no three faint ones agree *)
   | Maps_disagree
       (** no two clear maps put the player in one place, or as many put them in
           another *)
 
 val judge : reading list -> (Sv_motion.Goal_walk.pose, unread) result
 (** The place of one picture, by one reading for each map that found a camera:
-    the middle of the largest group of clear maps that agree. *)
+    the middle of the largest group that agrees, of two clear maps or more.
+    Where those give none, of three or more that keep to {!clear} but for their
+    points, 15 or more each. *)

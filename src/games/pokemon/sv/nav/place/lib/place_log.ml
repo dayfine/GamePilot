@@ -9,16 +9,13 @@ type told =
     }
   | Unread of Place_check.unread
 
-let apart (a : Sv_motion.Goal_walk.pose) (b : Sv_motion.Goal_walk.pose) =
-  Sv_rules.Goal_route.distance { x = a.x; y = a.y } { x = b.x; y = b.y }
-
 let pose_text (p : Sv_motion.Goal_walk.pose) =
   Printf.sprintf "right %.2f ahead %.2f turn %.1f" p.x p.y p.heading
 
 let told_text told =
   let judged word place ~due =
     Printf.sprintf "%s %s, %.2f from the sticks' count" word (pose_text place)
-      (apart due place)
+      (Place_check.apart due place)
   in
   match told with
   | Believed { place; due } -> judged "believed" place ~due

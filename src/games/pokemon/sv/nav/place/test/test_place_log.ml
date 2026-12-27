@@ -1,5 +1,4 @@
-(* The log line of a picture read in point maps (Sv_place.Place_log), which tools
-   parse: each kind word for word. *)
+(* The log line of a picture read in point maps (Sv_place.Place_log): each kind word for word. *)
 open OUnit2
 open Matchers
 module Log = Sv_place.Place_log

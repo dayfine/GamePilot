@@ -47,9 +47,13 @@ let hit z : Wire.Camera_place.hit option =
       sd = { flat with tilt = 0. };
     }
 
-(* A frame whose place was read in the picture [seq] at [t_ms]. *)
-let frame seq t_ms hits : Effects.measurements =
-  { seq; t_ms; probes = [ ("place", Wire.Camera_place { seq; t_ms; hits }) ] }
+(* A frame of [t_ms] whose place was read in the picture [seq], taken then or at
+   [taken_ms]. *)
+let frame ?taken_ms seq t_ms hits : Effects.measurements =
+  let place : Wire.Camera_place.t =
+    { seq; t_ms = Option.value taken_ms ~default:t_ms; hits }
+  in
+  { seq; t_ms; probes = [ ("place", Wire.Camera_place place) ] }
 
 type played = {
   wire : string list;  (** what the daemon was asked, in order *)
@@ -229,6 +233,35 @@ let test_a_believed_place_moves_the_count _ =
   says "believed right 0.00 ahead 1.30" (only_line p);
   assert_that (swaps p) (texts [ "swap m1,m2,m0" ])
 
+(* Taken at 600 ms, where the count is 0.5: by the second race, at 1 s, the
+   player is 0.4 past it. *)
+let test_a_place_is_where_its_picture_was_taken _ =
+  let seen = frame ~taken_ms:600. 9 1000. [ hit 1.15; hit 0.15; hit (-0.85) ] in
+  let p = played (Some (maps_at 0.)) [ [ seen ]; [] ] in
+  says "believed right 0.00 ahead 1.15 turn 0.0, 0.65 from" (only_line p);
+  assert_that (swaps p) (texts [ "swap m2,m1,m3" ])
+
+(* Three pictures show the player at one place, 1 ahead, though the sticks push.
+   The last is read at 4.9 s: held until then, it is 1.1 ahead at 5 s. *)
+let test_a_held_player_runs_on_once_that_is_read _ =
+  let stands ?taken_ms seq t_ms maps =
+    frame ?taken_ms seq t_ms
+      (List.map (fun m -> hit (1. -. float_of_int m)) maps)
+  in
+  let p =
+    played
+      (Some (maps_at 0.))
+      [
+        [];
+        [ stands 1 2000. [ 1; 0; 2 ] ];
+        [ stands 2 3000. [ 2; 1; 3 ] ];
+        [];
+        [ stands ~taken_ms:4000. 3 4900. [ 4; 3; 5 ] ];
+        [];
+      ]
+  in
+  assert_that (List.nth (swaps p) 4) (equal_to ~printer:Fun.id "swap m1,m2,m0")
+
 let test_an_unexpected_place_does_not _ =
   let p = played (Some (maps_at 0.)) [ [ place_at 9 1000. 3. ]; [] ] in
   says "unexpected right 0.00 ahead 3.00" (only_line p);
@@ -320,6 +353,30 @@ let test_no_maps_is_said_again_after_ground_that_has_some _ =
     (texts
        [ "place at 500 ms: no maps here"; "place at 3600 ms: no maps here" ])
 
+(* A flee's landing may be 2 off, and 8 s on more: of two places beside the
+   count there, the second is believed 3.6 off, which it is not after a sure
+   start, and not 5 off. *)
+let test_after_a_flee_a_place_far_off_is_believed _ =
+  let second_line right =
+    let beside seq t_ms ahead =
+      let in_map m = right_by right (hit (ahead -. float_of_int m)) in
+      frame seq t_ms (List.map in_map [ 9; 8; 7 ])
+    in
+    let nothing = List.init 7 (fun _ -> []) in
+    let p =
+      played
+        (Some (maps_at 0.))
+        ([ []; []; []; []; [ battle 5000. ] ]
+        @ nothing
+        @ [ [ beside 1 13000. 9.6; beside 2 13300. 9.9 ] ])
+    in
+    match p.lines with
+    | [ _; second ] -> second
+    | lines -> assert_failure ("not two lines:\n" ^ String.concat "\n" lines)
+  in
+  says "believed right 4.80" (second_line 4.8);
+  says "unexpected right 6.20" (second_line 6.2)
+
 let test_the_probe_reads_every_300_ms _ =
   let p = played (Some (maps_at 0.)) [ [] ] in
   assert_that p.every_ms (is_some_and (float_equal 300.))
@@ -340,6 +397,12 @@ let () =
            >:: test_a_stopped_race_logs_its_place;
            "a believed place moves the count"
            >:: test_a_believed_place_moves_the_count;
+           "a place is where its picture was taken"
+           >:: test_a_place_is_where_its_picture_was_taken;
+           "a held player runs on once that is read"
+           >:: test_a_held_player_runs_on_once_that_is_read;
+           "after a flee a place far off is believed"
+           >:: test_after_a_flee_a_place_far_off_is_believed;
            "an unexpected place does not" >:: test_an_unexpected_place_does_not;
            "places are judged in their order"
            >:: test_places_are_judged_in_their_order;

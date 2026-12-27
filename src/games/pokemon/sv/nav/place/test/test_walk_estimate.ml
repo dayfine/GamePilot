@@ -67,6 +67,21 @@ let a_doubted_place_does_not _ =
   assert_that believed is_none;
   assert_that (Estimate.at t ~t_ms:5_000.) (at 0. 3.9 0.)
 
+(* Turning fast, a picture of 3 s shows the player as of 2.7 s: later ones are
+   taken to be as late. *)
+let due_as_late_as_the_last_picture _ =
+  let turning = { (move 60_000) with right_stick = (1., 0.) } in
+  let t = start () |> sent ~from_ms:1_000. [ turning ] in
+  let place = Estimate.at t ~t_ms:2_700. in
+  let t, believed =
+    Estimate.look t { taken_ms = 3_000.; read_ms = 3_100.; place }
+  in
+  assert_that believed (is_some_and __);
+  let due = Estimate.due t ~t_ms:4_000.
+  and then_ = Estimate.at t ~t_ms:3_700. in
+  assert_that due (at then_.x then_.y then_.heading);
+  assert_that due.heading (not_ (near (Estimate.at t ~t_ms:4_000.).heading))
+
 let one_taken_moves_it_however_far_off _ =
   let t =
     Estimate.take (running ())
@@ -242,6 +257,7 @@ let () =
            "from its first sticks on" >:: from_its_first_sticks_on;
            "a believed place moves it" >:: a_believed_place_moves_it;
            "a doubted place does not" >:: a_doubted_place_does_not;
+           "due as late as the last picture" >:: due_as_late_as_the_last_picture;
            "one taken moves it" >:: one_taken_moves_it_however_far_off;
            "set down elsewhere" >:: set_down_elsewhere;
            "no less sure for having stood" >:: no_less_sure_for_having_stood;

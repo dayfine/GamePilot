@@ -1,14 +1,9 @@
-module Route = Sv_rules.Goal_route
-
 type map = { name : string; stand : Point_map_place.stand }
 
 let maps_read = 3
 
-let apart (a : Sv_motion.Goal_walk.pose) (b : Sv_motion.Goal_walk.pose) =
-  Route.distance { x = a.x; y = a.y } { x = b.x; y = b.y }
-
 let nearest maps place =
-  let off map = apart map.stand.player place in
+  let off map = Place_check.apart map.stand.player place in
   List.sort (fun a b -> Float.compare (off a) (off b)) maps
   |> List.filteri (fun i _ -> i < maps_read)
 
