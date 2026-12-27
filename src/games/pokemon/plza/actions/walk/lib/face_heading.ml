@@ -21,14 +21,9 @@ let turn_reads = 10
 let turn_read_gap_ms = 100
 let arrow_wait_ms = 40_000
 let arrow_poll_ms = 100
-let half_turn = 180.
-let full_turn = 360.
 
 let turn_to now heading =
-  let t = Float.rem (heading -. now) full_turn in
-  if t > half_turn then t -. full_turn
-  else if t <= -.half_turn then t +. full_turn
-  else t
+  (Units.Degrees.(turn ~from:(of_float now) ~to_:(of_float heading)) :> float)
 
 let wait (steps : game_steps) ms = steps.submit (Walk_inputs.wait ms)
 
