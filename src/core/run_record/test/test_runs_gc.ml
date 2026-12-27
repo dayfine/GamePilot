@@ -70,11 +70,11 @@ let policy =
           ~save:[ "failure.png"; "run.json"; "summary.txt" ]
           (Heavy [ "frames"; "wire.jsonl" ]);
       ];
-    check "past thirty days: the whole folder"
-      (folder ~ended_days:31. [ "run.json"; "story.log" ])
+    check "past fourteen days: the whole folder"
+      (folder ~ended_days:15. [ "run.json"; "story.log" ])
       [ step Whole ];
-    check "past thirty days: kept files not yet saved go first"
-      (folder ~ended_days:31. ~saved:[ "run.json" ]
+    check "past fourteen days: kept files not yet saved go first"
+      (folder ~ended_days:15. ~saved:[ "run.json" ]
          [ "run.json"; "kept-shiny.png"; "proof-1.png"; "KEEP" ])
       [ step ~save:[ "KEEP"; "kept-shiny.png"; "proof-1.png" ] Whole ];
   ]

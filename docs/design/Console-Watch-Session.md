@@ -189,8 +189,9 @@ in wire logs, and 483 logs were never gzipped. A session that never ends must no
   delete), also run by the runner after each run's finish, at most every 6 h (`.gc-stamp` in the
   runs folder; `GAMEPILOT_RUNS_GC=off` turns it off). A run's wire log is gzipped an hour after the
   run ended; its `frames/` and wire log go 2 days after the run ended (`--heavy-days`), whatever
-  its result; the whole folder goes after 30 days (`--days`). Before anything goes, the run's
-  kept, proof and failure files (`kept-*.png`, `proof-*.png`, `failure.png`, `failure.ss`, with
+  its result; the whole folder goes after 14 days (`--days`; 30 until
+  2026-12-26, when run folders with no bulk left were still 17 GiB of the lab Mac's disk). Before
+  anything goes, the run's kept, proof and failure files (`kept-*.png`, `proof-*.png`, `failure.png`, `failure.ss`, with
   `run.json`, `summary.txt` and `KEEP`) are copied to the kept folder (`$GAMEPILOT_KEPT/<run>/`),
   which nothing cleans; the runner also copies them at each finish. A run that recorded no result
   (a console session, a run that died) ends once nothing has written to its folder for a day. A
