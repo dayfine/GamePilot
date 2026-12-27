@@ -16,6 +16,16 @@
   gamepilot.sv_ways))
 
 (test
+ (name test_aimed_legs)
+ (modules test_aimed_legs)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways))
+
+(test
  (name test_walk_aim)
  (modules test_walk_aim)
  (preprocess
