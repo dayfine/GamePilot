@@ -19,3 +19,8 @@ val straight_from :
 val find :
   Sv_place.Walk_estimate.t -> from_ms:float -> until_ms:float -> t option
 (** The start at {!straight_from}'s time; [None] with it. *)
+
+val holds :
+  Sv_place.Walk_estimate.t -> at_ms:float -> Sv_motion.Goal_walk.pose -> bool
+(** Whether the estimate has the player within a quarter second of running of
+    this place at that time. Its heading is not compared. *)

@@ -23,9 +23,9 @@ type heard = {
 
 val on : t -> Sv_place.Walk_estimate.t -> Way_source.event -> heard
 (** Tells the source and its camera. At a picture a way is due from its start
-    on, but not while the camera is pushed; one too late or too old is dropped.
-    After a flee no way from before holds, one told then is due at once, and the
-    source cannot give up. *)
+    on, but not while the camera is pushed; one that is too late or too old, or
+    begins elsewhere, is dropped. After a flee no way from before holds, one
+    told then is due at once, and the source cannot give up. *)
 
 val ground : t -> Sv_avoid.Rock_room.points
 (** {!Way_source.t}'s [ground]. *)
@@ -55,6 +55,9 @@ type dropped =
   | Before_the_flee  (** its picture is from before the last battle was over *)
   | Too_old of float  (** the age of its picture *)
   | Too_late of float  (** after its start *)
+  | From_elsewhere
+      (** the walk is not reckoned to be where its path begins
+          ({!Way_start.holds}) *)
 
 (** What is worth a line in the log. Not told: a way that a later one replaced,
     and one from before a flee that waited then or came with it. *)

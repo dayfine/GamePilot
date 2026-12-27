@@ -100,6 +100,52 @@ let too_late_or_too_old _ =
     (once 5_000. (way ~asked_ms:1_000. ~start_ms:5_000.))
     (Next.Too_old 4_000.)
 
+(* A path worked out at 1 s to begin at 1.35, this far to the side of where the
+   walk will be. *)
+let path ~aside =
+  let estimate = (asks (fun _ -> Source.Nothing_new)).estimate in
+  let pose = Estimate.at estimate ~t_ms:1_350. in
+  let from = { pose with x = pose.x +. aside } in
+  let path =
+    Sv_ways.Planned_path.straight Turns from ~heading:0. ~for_ms:2_000
+  in
+  Source.Run
+    {
+      stretch = Path path;
+      worked_out = { asked_ms = 1_000.; start_ms = 1_350. };
+    }
+
+let a_path_from_elsewhere _ =
+  assert_that
+    (first_due (asks (once 1_000. (path ~aside:0.2))))
+    (taken_at 1_400.);
+  dropped (once 1_000. (path ~aside:0.3)) Next.From_elsewhere;
+  dropped (once 2_000. (path ~aside:0.3)) Next.From_elsewhere
+
+(* Not kept until its start: another may be worked out at once. *)
+let dropped_before_its_start _ =
+  let next = asks (once 1_000. (path ~aside:0.3)) in
+  assert_that (on next (picture 1_000.)) (equal_to Next.Run_on);
+  assert_that (news next)
+    (elements_are [ equal_to (Next.Dropped From_elsewhere) ])
+
+(* It fits when it is given; then the player is found to be elsewhere, before the
+   path's start. *)
+let dropped_while_it_waits _ =
+  let next = asks (once 1_000. (path ~aside:0.)) in
+  assert_that (on next (picture 1_000.)) (equal_to Next.Run_on);
+  assert_that (news next) is_empty;
+  let was = Estimate.at next.estimate ~t_ms:1_100. in
+  let estimate =
+    Estimate.set_down next.estimate ~error:0. ~t_ms:1_100.
+      { was with x = was.x +. 0.4 }
+  in
+  let moved = { next with estimate } in
+  assert_that (on moved (picture 1_200.)) (equal_to Next.Run_on);
+  assert_that
+    (fst (Next.news moved.next))
+    (elements_are [ equal_to (Next.Dropped From_elsewhere) ])
+
 let from_before_a_battle _ =
   let next = asks (once 1_000. (way ~asked_ms:1_000. ~start_ms:1_100.)) in
   assert_that (on next (picture 1_000.)) (equal_to Next.Run_on);
@@ -230,6 +276,7 @@ let told_in_the_log _ =
          Dropped Before_the_flee;
          Dropped (Too_old 3_600.);
          Dropped (Too_late 350.);
+         Dropped From_elsewhere;
          Not_known "no edge";
        ])
     (equal_to
@@ -239,6 +286,7 @@ let told_in_the_log _ =
           over.";
          "the next way is dropped: its picture is 3600 ms old.";
          "the next way is dropped: it comes 350 ms late.";
+         "the next way is dropped: the walk will not be where it begins.";
          "no way known: no edge.";
        ]
        ~printer:(String.concat "\n"))
@@ -398,6 +446,9 @@ let () =
            "each event gives the next" >:: each_event_gives_the_next;
            "told in the log" >:: told_in_the_log;
            "what it passes on" >:: what_it_passes_on;
+           "a path from elsewhere" >:: a_path_from_elsewhere;
+           "dropped before its start" >:: dropped_before_its_start;
+           "dropped while it waits" >:: dropped_while_it_waits;
            "from before a battle" >:: from_before_a_battle;
            "at once after a battle" >:: a_way_at_once_after_a_battle;
            "at a picture after a battle" >:: a_way_at_a_picture_after_a_battle;

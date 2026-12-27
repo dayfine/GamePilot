@@ -1,4 +1,8 @@
-type dropped = Before_the_flee | Too_old of float | Too_late of float
+type dropped =
+  | Before_the_flee
+  | Too_old of float
+  | Too_late of float
+  | From_elsewhere
 
 type news =
   | Taken of { at_ms : float; worked_out : Way_source.worked_out }
@@ -39,6 +43,8 @@ let text = function
       Printf.sprintf "the next way is dropped: its picture is %.0f ms old." ms
   | Dropped (Too_late ms) ->
       Printf.sprintf "the next way is dropped: it comes %.0f ms late." ms
+  | Dropped From_elsewhere ->
+      "the next way is dropped: the walk will not be where it begins."
   | Not_known why -> Printf.sprintf "no way known: %s." why
 
 type verdict = Not_yet | Due | Drop of dropped
@@ -51,14 +57,23 @@ let camera_pushed estimate ~t_ms ~until_ms =
   |> List.exists (fun (m : Sv_rules.Walk_args.stick_move) ->
          m.right_stick <> (0., 0.))
 
+(* Given moves name no place they begin at. *)
+let begins_there estimate (run : Way_source.run) =
+  match run.stretch with
+  | Moves _ -> true
+  | Path path ->
+      Way_start.holds estimate ~at_ms:run.worked_out.start_ms path.from
+
 (* A way begins where the player is reckoned to be by then: the older the
    picture, the farther off. *)
-let judge t estimate ~t_ms ({ asked_ms; start_ms } : Way_source.worked_out) =
+let judge t estimate ~t_ms (run : Way_source.run) =
+  let { Way_source.asked_ms; start_ms } = run.worked_out in
   let limits =
     Sv_motion.Loop_limits.of_delays (Sv_place.Walk_estimate.delays estimate)
   in
   let late = t_ms -. start_ms and age = t_ms -. asked_ms in
   if asked_ms < t.fled_ms then Drop Before_the_flee
+  else if not (begins_there estimate run) then Drop From_elsewhere
   else if late < 0. then Not_yet
   else if age > limits.oldest_taken_ms then Drop (Too_old age)
   else if late > limits.latest_ms then Drop (Too_late late)
@@ -73,7 +88,7 @@ let waiting_due t estimate ~t_ms =
   match t.waiting with
   | None -> (Run_on, t)
   | Some run -> (
-      match judge t estimate ~t_ms run.worked_out with
+      match judge t estimate ~t_ms run with
       | Not_yet -> (Run_on, t)
       | Drop why -> (Run_on, note { t with waiting = None } (Dropped why))
       | Due -> take t ~t_ms run)
