@@ -1,19 +1,6 @@
-(** What right-stick pushes laid within a run do to the walking camera, and the
-    pushes that bring it round by so much. The sideways rate is
-    {!Sv_rules.Camera_turn}'s; the up and down rate, which hangs on how far down
-    the camera looks, was fitted on recorded hand drives. Turns are degrees,
-    right positive; tilts degrees, down positive. GamePilot's own. *)
-
-type span = { from_ms : float; until_ms : float }
-(** A stretch of time, counted from the start of the moves it goes with. *)
-
-val turned : Sv_rules.Walk_args.stick_move list -> span -> float
-(** How far these moves, played one after the other, turn the camera in the
-    span. A push too weak for the game to answer turns nothing. *)
-
-val tilted : Sv_rules.Walk_args.stick_move list -> span -> tilt:float -> float
-(** The same up and down, at the rate the camera has at [tilt]: right for the
-    small tilts of a run, not for one that crosses the whole range. *)
+(** The right-stick pushes that bring the camera round by so much while the
+    player runs, at {!Motion.on_foot}'s rates. Turns are degrees, right
+    positive; tilts degrees, down positive. GamePilot's own. *)
 
 type camera_change = {
   turn : float;

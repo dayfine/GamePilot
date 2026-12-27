@@ -1,0 +1,101 @@
+(* Where sticks take the player (Sv_nav.Motion), on made-up sticks. On foot
+   the wanted places follow this rule: the player runs 1 a second toward the left
+   stick, 100 ms after it moves; the camera turns 88 degrees a second at a full
+   right stick, at once, and the run bends with it. *)
+open OUnit2
+open Matchers
+module Motion = Sv_nav.Motion
+
+type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
+[@@deriving test_matcher, show]
+
+let near = float_equal ~epsilon:2e-3
+let at x y heading = match_pose ~x:(near x) ~y:(near y) ~heading:(near heading)
+let start = { x = 0.; y = 0.; heading = 0. }
+
+let sticks ?(turn = 0.) x y hold_ms : Sv_rules.Walk_args.stick_move =
+  { x; y; right_stick = (turn, 0.); hold_ms; jump = false; dash = false }
+
+let after = Motion.(pose_after on_foot)
+
+let test_a_run_starts_late _ =
+  assert_that
+    (after ~before:(0., 0.)
+       { x = 1.; y = 2.; heading = 90. }
+       [ sticks 0. 1. 2000 ])
+    (at 2.9 2. 90.)
+
+let test_a_run_ends_late _ =
+  assert_that
+    (after ~before:(0., 1.) start [ sticks 0. 1. 1000; sticks 0. 0.2 1000 ])
+    (at 0. 1.1 0.)
+
+let test_a_turn_bends_the_run _ =
+  assert_that
+    (after ~before:(0., 1.) start
+       [ sticks ~turn:0.35 0. 1. 1000; sticks 0. 1. 1000 ])
+    (at 0.7757 1.8111 30.8)
+
+let test_a_side_push _ =
+  assert_that (after ~before:(1., 0.) start [ sticks 1. 0. 1000 ]) (at 1. 0. 0.);
+  assert_that
+    (after ~before:(0., 1.) start [ sticks 0.1 1. 1000 ])
+    (at 0. 1. 0.)
+
+(* A push of .3 leaves the player standing. *)
+let test_just_pushed_enough _ =
+  assert_that
+    (after ~before:(0., 0.) start [ sticks 0. 0.3 1000 ])
+    (at 0. 0. 0.);
+  assert_that
+    (after ~before:(0., 0.) start [ sticks 0. 0.31 1000 ])
+    (at 0. 0.9 0.)
+
+let test_no_heading_over_180 _ =
+  assert_that
+    (after ~before:(0., 0.)
+       { start with heading = 179. }
+       [ sticks ~turn:1. 0. 0. 35 ])
+    (at 0. 0. (-177.92))
+
+let close = float_equal ~epsilon:1e-3
+
+let test_turned _ =
+  let turned from_ms until_ms =
+    Motion.(turned on_foot)
+      [
+        sticks 0. 1. 1000;
+        sticks ~turn:0.5 0. 1. 400;
+        sticks ~turn:(-0.25) 0. 1. 1000;
+      ]
+      { from_ms; until_ms }
+  in
+  assert_that (turned 0. 1000.) (close 0.);
+  assert_that (turned 0. 1400.) (close 17.6);
+  assert_that (turned 1300. 1500.) (close 2.2);
+  assert_that (turned 1400. 9000.) (close (-22.));
+  assert_that (turned 1300. 1200.) (close 0.)
+
+(* Half a push down for .4 s: 93.5 degrees a second times a factor of 1.5 with
+   the camera level, 1.0 at 24 degrees down, .6 at 36 and .1 from 45. *)
+let test_tilt_rate _ =
+  let tilted tilt = 400. *. Motion.(tilt_rate on_foot) (-0.5) ~tilt in
+  assert_that (tilted 0.) (close 28.05);
+  assert_that (tilted (-40.)) (close 28.05);
+  assert_that (tilted 24.) (close 18.7);
+  assert_that (tilted 30.) (close 14.96);
+  assert_that (tilted 60.) (close 1.87)
+
+let () =
+  run_test_tt_main
+    ("motion"
+    >::: [
+           "a run starts late" >:: test_a_run_starts_late;
+           "a run ends late" >:: test_a_run_ends_late;
+           "a turn bends the run" >:: test_a_turn_bends_the_run;
+           "a side push" >:: test_a_side_push;
+           "just pushed enough" >:: test_just_pushed_enough;
+           "no heading over 180" >:: test_no_heading_over_180;
+           "turned" >:: test_turned;
+           "tilt rate" >:: test_tilt_rate;
+         ])
