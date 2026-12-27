@@ -21,10 +21,10 @@ val read_position_live :
   map:string ->
   last:Stick_walk.Map_leg.point option ->
   (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
-(** {!Walk_and_talk_steps.game_steps}' [read_position]: the player on [map] on a
-    fresh frame, searched near [last] (an event's first read: near [memory]'s,
-    if on [map] and under 20 s old, and that position taken when the read
-    fails); records [map] and the position found in the two refs. *)
+(** {!Sv_walk.Walk_and_talk_steps.game_steps}' [read_position]: the player on
+    [map] on a fresh frame, searched near [last] (an event's first read: near
+    [memory]'s, if on [map] and under 20 s old, and that position taken when the
+    read fails); records [map] and the position found in the two refs. *)
 
 val read_map_position_live :
   log:(string -> unit) ->
@@ -33,8 +33,8 @@ val read_map_position_live :
   map:string ->
   around:Sv_readers.Minimap_position.point * float ->
   Sv_readers.Minimap_position.match_result option
-(** {!Walk_and_talk_steps.game_steps}' [read_map_position]: the open map's
-    window against [map]'s reference on a fresh frame. *)
+(** {!Sv_walk.Walk_and_talk_steps.game_steps}' [read_map_position]: the open
+    map's window against [map]'s reference on a fresh frame. *)
 
 val read_north_by_map_live :
   picture:Wire.box ->
@@ -43,13 +43,15 @@ val read_north_by_map_live :
   Sv_readers.Minimap_position.point option ref ->
   unit ->
   float option
-(** {!Walk_and_talk_steps.game_steps}' [read_north_by_map]: the radar's N, or
-    the minimap matched against the last read's map near its last position. *)
+(** {!Sv_walk.Walk_and_talk_steps.game_steps}' [read_north_by_map]: the radar's
+    N, or the minimap matched against the last read's map near its last
+    position. *)
 
 val on_land_live :
   (string, Sv_readers.Minimap_position.reference) Hashtbl.t ->
   map:string ->
   Stick_walk.Map_leg.point ->
   bool option
-(** {!Walk_and_talk_steps.game_steps}' [on_land]: {!Sv_readers.Map_ground} on
-    [map]'s reference; [None] when it does not load. *)
+(** {!Sv_walk.Walk_and_talk_steps.game_steps}' [on_land]:
+    {!Sv_readers.Map_ground} on [map]'s reference; [None] when it does not load.
+*)

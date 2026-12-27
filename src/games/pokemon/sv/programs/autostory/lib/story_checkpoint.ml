@@ -199,7 +199,8 @@ let run_minigame ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~name :
         (Opening_movie.run ~backend ~l_stick_png)
   | Olive_roll ->
       walk_and_talk
-        (Live_walk_and_talk.olive_roll ~picture:backend.viewport ~name)
+        (Sv_walk_live.Live_walk_and_talk.olive_roll ~picture:backend.viewport
+           ~name)
   | Esp_training -> walk_and_talk (esp_training ~backend)
   | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
       walk_and_talk (star_barrage ~name ~steps ~lets_go_wait_ms ~end_wait_ms)

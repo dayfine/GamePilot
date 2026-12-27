@@ -28,8 +28,9 @@ val engaged : state -> bool
 
 val fell : state -> bool
 (** Whether the player has been absent from the torso anchor for enough readings
-    (32 pictures read, about 2.5 s in {!Sv_walk.Live_dodge_race}) to confirm a
-    cliff fall without false-aborting on brief Rotom-Phone ledge drops. *)
+    (32 pictures read, about 2.5 s in {!Sv_walk_live.Live_dodge_race}) to
+    confirm a cliff fall without false-aborting on brief Rotom-Phone ledge
+    drops. *)
 
 val step : state -> reading -> state * float
 (** Updates [state] from [reading] and returns [(next, deg)] where [deg] is the

@@ -1,5 +1,5 @@
 (* The simulator's own camera, held against what the walk counts and reads by:
-   {!Sv_motion.Motion}'s count of the right stick and {!Sv_walk.Tilted_camera}'s
+   {!Sv_motion.Motion}'s count of the right stick and {!Sv_walk_live.Tilted_camera}'s
    way back from a body in the picture to the ground. *)
 
 open OUnit2
@@ -7,7 +7,7 @@ open Matchers
 module World = Sv_overworld_sim.Sim_world
 module Camera = Sv_overworld_sim.Sim_camera
 module Motion = Sv_motion.Motion
-module Tilted = Sv_walk.Tilted_camera
+module Tilted = Sv_walk_live.Tilted_camera
 
 let frame_ms = 10.
 

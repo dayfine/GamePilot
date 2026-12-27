@@ -11,7 +11,7 @@ type t = {
       (** Templates for [change_settings]. *)
   map_tutorial : Sv_autostory.Live_map_tutorial.templates;
       (** Templates for [map_tutorial]. *)
-  overworld : Sv_walk.Live_overworld.templates;
+  overworld : Sv_walk_live.Live_overworld.templates;
       (** Templates for overworld walks and menus. *)
   starter : Sv_actions.Starter_choice.t;  (** Starter choice for the run. *)
   game : Sv_actions.Game_choice.t;
@@ -19,7 +19,7 @@ type t = {
           other checkpoint checks that it runs. *)
   home_arts : (Sv_readers.Home_tile.game * string) list;
       (** Both games' HOME tile art PNG bytes, to tell which one runs. *)
-  place_maps : Sv_walk.Point_map_files.t option;
+  place_maps : Sv_walk_live.Point_map_files.t option;
       (** Maps to log a dodging walk's places by ({!Place_map_dir}). *)
 }
 (** Templates and choices read before claiming the console. *)

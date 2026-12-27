@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes a section's point maps as the folder that Sv_walk.Point_map_files reads.
+"""Writes a section's point maps as the folder that Sv_walk_live.Point_map_files reads.
 
     point_map_folder.py MAPS.npz FOLDER
 

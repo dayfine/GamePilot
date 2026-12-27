@@ -1,9 +1,9 @@
-(* The point map folder (Sv_walk.Point_map_files), on small made-up maps written
+(* The point map folder (Sv_walk_live.Point_map_files), on small made-up maps written
    to a temporary folder; each refusal changes one thing of a folder that
    reads. *)
 open OUnit2
 open Matchers
-module Files = Sv_walk.Point_map_files
+module Files = Sv_walk_live.Point_map_files
 
 let item ?(more = "") name =
   Printf.sprintf

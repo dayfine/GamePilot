@@ -3,7 +3,7 @@ open Live_minimap_position
 
 let menu_shown m = Main_menu.cursor m <> None || Menu_highlight.shown m
 
-let screen_of m : Walk_and_talk.screen =
+let screen_of m : Sv_walk.Walk_and_talk.screen =
   {
     menu_open = menu_shown m;
     dialog = Dialog_box.read m;
@@ -17,7 +17,7 @@ let screen_of m : Walk_and_talk.screen =
   }
 
 let read_screen () =
-  Option.fold ~none:Walk_and_talk.nothing ~some:screen_of
+  Option.fold ~none:Sv_walk.Walk_and_talk.nothing ~some:screen_of
     (Switch.Fresh_frame.read ())
 
 let probes ~picture (t : Live_overworld.templates) =
@@ -128,7 +128,8 @@ let read_talk_menu_live ~picture () =
 (* The battle menu's probes only while timed sticks with a [wild_move] or a
    [wild] race it: walks' recorded wire logs hold none. *)
 let race_battle_live ~picture cs ~stop =
-  let frame (m : Effects.measurements) : Walk_and_talk_steps.raced_frame =
+  let frame (m : Effects.measurements) : Sv_walk.Walk_and_talk_steps.raced_frame
+      =
     { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
   in
   Effects.with_probes (Battle_menu.probes ~picture) (fun () ->
@@ -159,7 +160,7 @@ let wait_until t =
 let run ?(memory = memory ()) ?place_log ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
-  let steps : Walk_and_talk.game_steps =
+  let steps : Sv_walk.Walk_and_talk.game_steps =
     {
       read_screen;
       read_position =
@@ -181,8 +182,8 @@ let run ?(memory = memory ()) ?place_log ~picture ~log t play =
       read_objective_marker = read_objective_marker_live ~picture t;
       read_wild_ball = read_wild_ball_live ~picture t;
       read_talk_menu = read_talk_menu_live ~picture;
-      move_to_lead_card = Lead_auto_heal.live_move_to_lead_card;
-      read_lead_fainted = Lead_auto_heal.live_read_lead_fainted;
+      move_to_lead_card = Sv_walk.Lead_auto_heal.live_move_to_lead_card;
+      read_lead_fainted = Sv_walk.Lead_auto_heal.live_read_lead_fainted;
       last_flee = (fun () -> memory.last_flee_ms);
       record_flee = (fun ms -> memory.last_flee_ms <- Some ms);
       minimap_unlocked = (fun () -> memory.minimap_unlocked);
@@ -205,26 +206,27 @@ let run ?(memory = memory ()) ?place_log ~picture ~log t play =
   in
   holding_probes ~picture t (fun () -> play steps)
 
-let olive_steps (steps : Walk_and_talk.game_steps) ~name : Olive_roll.game_steps
-    =
+let olive_steps (steps : Sv_walk.Walk_and_talk.game_steps) ~name :
+    Sv_walk.Olive_roll.game_steps =
   {
     read_olive =
       (fun () -> Option.bind (Effects.read ()) Sv_readers.Olive_detector.read);
     read_overworld = (fun () -> (steps.read_screen ()).overworld);
-    face = Walk_and_talk.face_heading steps ~name;
+    face = Sv_walk.Walk_and_talk.face_heading steps ~name;
     submit = steps.submit;
     log = steps.log;
   }
 
 let olive_roll steps ~picture ~name =
   Effects.with_probes (Sv_readers.Olive_detector.probes ~picture) (fun () ->
-      Olive_course.run (olive_steps steps ~name))
+      Sv_walk.Olive_course.run (olive_steps steps ~name))
 
 (* A save that works sends what it always did, so recorded replays match. *)
 let end_save ~picture ~log t () =
   let save = Sv_actions.Live_tutorial_save.run ~picture ~log in
   let clear steps =
-    Walk_wild_battle.clear (Walk_and_talk.battle_steps steps ~name:"end save")
+    Sv_walk.Walk_wild_battle.clear
+      (Sv_walk.Walk_and_talk.battle_steps steps ~name:"end save")
   in
   match save () with
   | Ok () -> Ok ()

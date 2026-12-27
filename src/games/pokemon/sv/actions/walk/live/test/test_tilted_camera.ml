@@ -1,8 +1,8 @@
-(* Sv_walk.Tilted_camera: where a sighting stands on the ground, by the tilt.
+(* Sv_walk_live.Tilted_camera: where a sighting stands on the ground, by the tilt.
    The sightings are made up. *)
 open OUnit2
 open Matchers
-module Camera = Sv_walk.Tilted_camera
+module Camera = Sv_walk_live.Tilted_camera
 
 (* A box so tall whose feet are at this pixel of the 1920x1080 frame. *)
 let sighting (feet_x, feet_y, h) : Sv_readers.Overworld_pokemon.sighting =
@@ -53,7 +53,7 @@ let the_tilt_moves_the_place _ =
 
 let () =
   run_test_tt_main
-    ("Sv_walk.Tilted_camera"
+    ("Sv_walk_live.Tilted_camera"
     >::: [
            "level ground" >::: List.map case level_ground;
            "sloping ground" >::: List.map case sloping_ground;

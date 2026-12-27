@@ -1,4 +1,4 @@
-(* Sv_walk.Live_dodge_race: the batch raced with the readers' probes held.
+(* Sv_walk_live.Live_dodge_race: the batch raced with the readers' probes held.
    Fake: [race_over] handles [Effects] with a daemon that takes 400 ms to
    subscribe, takes the sampled probes at once, then answers the race with one
    frame at 500 ms: the frame stops the batch when [stop] says so, else the
@@ -93,7 +93,7 @@ let race_over ?(frame = frame) ?(screen = Sv_walk.Walk_and_talk.nothing) ~stop
     | _ -> None
   in
   let race () =
-    Sv_walk.Live_dodge_race.race ~picture
+    Sv_walk_live.Live_dodge_race.race ~picture
       ~screen_of:(fun _ -> screen)
       [ Wire.Wait { wait_ms = 1000 } ]
       ~started:(fun t -> started_at := t :: !started_at)
