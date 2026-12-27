@@ -93,6 +93,34 @@ let test_over_a_drop_from_right_beside_it _ =
   assert_that (along 0.) (lt (module Float_ord) 0.);
   assert_that (along 180.) (ge (module Float_ord) 0.1)
 
+(* Its corners and points between them, a tenth apart at most, on the walk's
+   plane: ahead, then right. *)
+let test_the_outline_as_points _ =
+  let points kind corners = Room.outline (Room.known [ hazard kind corners ]) in
+  let drop = points Drop [ (2., 4.); (2., 4.22) ] in
+  assert_that drop
+    (elements_are
+       (List.map
+          (fun ahead -> pair (near ahead) (near 2.))
+          [ 4.; 4.073; 4.147; 4.22 ]));
+  assert_that
+    (points Drop [ (2., 4.); (2.18, 4.18) ])
+    (elements_are
+       (List.map
+          (fun off -> pair (near (4. +. off)) (near (2. +. off)))
+          [ 0.; 0.06; 0.12; 0.18 ]));
+  assert_that
+    (points Wall [ (2., 4.); (2., 4.) ])
+    (elements_are [ pair (near 4.) (near 2.) ]);
+  let square = [ (2., 4.); (4., 4.); (4., 6.); (2., 6.) ] in
+  let left_side = List.filter (fun (_, right) -> right = 2.) in
+  assert_that (left_side (points Rock square)) (size_is 23);
+  assert_that (left_side (points Wall square)) (size_is 2);
+  assert_that (Room.outline Room.open_ground) is_empty;
+  assert_that
+    (Room.outline (Room.known [ rock; hazard Wall line ]))
+    (size_is 105)
+
 let () =
   run_test_tt_main
     ("ground room"
@@ -105,4 +133,5 @@ let () =
            "across" >:: test_across_a_line;
            "over a drop" >:: test_over_a_drop_from_right_beside_it;
            "from beside" >:: test_from_beside_a_rock;
+           "outline" >:: test_the_outline_as_points;
          ])

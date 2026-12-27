@@ -86,6 +86,22 @@ let at ground p =
       else Float.min least (off p o))
     infinity ground
 
+(* No way fits between two points this far apart. *)
+let outline_every = 0.1
+
+let outline ground =
+  let along ((a, b) : side) =
+    let parts =
+      Float.ceil (Route.distance a b /. outline_every) |> Float.to_int
+    in
+    let at i =
+      let k = float_of_int i /. float_of_int (max 1 parts) in
+      (a.y +. (k *. (b.y -. a.y)), a.x +. (k *. (b.x -. a.x)))
+    in
+    List.init (parts + 1) at
+  in
+  List.concat_map (fun o -> List.concat_map along o.sides) ground
+
 let drops = List.filter (fun o -> o.kind = Route.Drop)
 let rocks = List.filter (fun o -> o.kind <> Route.Drop)
 
