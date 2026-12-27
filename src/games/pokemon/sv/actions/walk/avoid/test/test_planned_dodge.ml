@@ -267,6 +267,19 @@ let never_wider_than_the_widest_dodge _ =
   assert_that (way_back ~led:(-30.) ~side:1.) nearly_45;
   assert_that (way_back ~led:30. ~side:(-1.)) nearly_45
 
+(* Far off its line, the camera a degree away from the line's heading and no
+   ground known: whole steps from that heading would come to 46 degrees. *)
+let no_wider_with_the_camera_off_the_line _ =
+  let way_back side =
+    let far = Line.moved Line.on_line ~dt_ms:6000. ~deg:(-30. *. side) in
+    let walk = Line.moved far ~camera_turn:(-.side) ~dt_ms:0. ~deg:0. in
+    let run = picture (start walk) [] in
+    side *. Planned.own_turn run.plan ~ground:wide ~walk:run.walk
+  in
+  let widest = float_equal ~epsilon:0.01 45. in
+  assert_that (way_back 1.) widest;
+  assert_that (way_back (-1.)) widest
+
 (* Run toward the camera, the walk sees nothing of its way: a turn made before
    is over. *)
 let over_once_the_way_is_out_of_view _ =
@@ -546,6 +559,8 @@ let () =
            "the roomiest when none is clear" >:: the_roomiest_when_none_is_clear;
            "never wider than the widest dodge"
            >:: never_wider_than_the_widest_dodge;
+           "no wider with the camera off the line"
+           >:: no_wider_with_the_camera_off_the_line;
            "over once the way is out of view"
            >:: over_once_the_way_is_out_of_view;
            "back to its line, whatever took it off"

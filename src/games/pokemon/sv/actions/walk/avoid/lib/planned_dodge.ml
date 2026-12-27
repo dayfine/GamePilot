@@ -249,11 +249,14 @@ let seen t ~ground ~walk ~t_ms ~stick ~held (things : Things_seen.t) =
    steep before known ground is looked at: at the line's end point its bearing
    grows and grows. *)
 let nearly_back_deg = 10.
+let widest = Line.turns.step_deg *. float_of_int Line.turns.max_steps
 
+(* [Line.turn]'s whole steps count from the line's heading: with the camera off
+   the line it can be a little wider than [widest]. *)
 let way_back walk =
-  let deg = Line.turn walk in
-  if Float.abs (Line.off_line walk) > beside_line then deg
-  else Float.max (-.nearly_back_deg) (Float.min nearly_back_deg deg)
+  let beside = Float.abs (Line.off_line walk) <= beside_line in
+  let most = if beside then nearly_back_deg else widest in
+  Float.max (-.most) (Float.min most (Line.turn walk))
 
 (* Seconds of running the way back is looked along for known ground. *)
 let back_horizon = 1.2
@@ -263,7 +266,6 @@ let back_horizon = 1.2
    than the widest dodge. *)
 let clear_of_known known walk deg =
   let toward = Float.copy_sign Line.turns.step_deg (-.Line.off_line walk) in
-  let widest = Line.turns.step_deg *. float_of_int Line.turns.max_steps in
   let turns =
     List.init Line.turns.max_steps (fun i -> deg +. (toward *. float_of_int i))
     |> List.filter (fun deg -> Float.abs deg <= widest)
