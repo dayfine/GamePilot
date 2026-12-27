@@ -26,6 +26,7 @@ let start delays motion ~tilt pose =
   }
 
 let delays t = t.delays
+let motion t = t.motion
 let sticks t = t.sent
 let for_belief { motion; sent; _ } : Place_belief.sticks = { motion; sent }
 let at t ~t_ms = Place_belief.at (for_belief t) t.belief ~t_ms

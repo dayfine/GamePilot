@@ -66,6 +66,9 @@ val tilt_read : t -> taken_ms:float -> float -> t
 val delays : t -> Sv_motion.Loop_delays.t
 (** How late the walk's loop is. *)
 
+val motion : t -> Sv_motion.Motion.t
+(** How sticks move the player and the camera. *)
+
 val sticks : t -> Sv_motion.Sent_sticks.t
 (** All that were sent, and the holds told. *)
 
