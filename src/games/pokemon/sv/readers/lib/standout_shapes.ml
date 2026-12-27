@@ -21,13 +21,17 @@ let backdrop_side = 700.
 let minimap = { left = 1560.; right = 1590.; top = 720.; bottom = 755. }
 let subtitle_top = 780.
 
-let usable (b : Wire.Blob_find.blob) =
+(* Letters read up to 42 px tall, two of them joined. *)
+let letter_height = 50.
+
+let usable ?(near = false) (b : Wire.Blob_find.blob) =
   let x = box_of b in
   let in_minimap =
     x.left > minimap.left && x.right > minimap.right
     && x.bottom > minimap.bottom
   in
-  b.w < backdrop_side && b.h < backdrop_side && b.y < subtitle_top
+  b.w < backdrop_side && b.h < backdrop_side
+  && (b.y < subtitle_top || (near && b.h > letter_height))
   && not in_minimap
 
 (* The pieces of one Pokémon (body, mane, legs) lie this close together. *)
@@ -154,14 +158,15 @@ let shape_of held first rest =
 (* Its joined pieces are shapes of their own. *)
 let light_violets blobs =
   List.filter Standout_colours.(is Light_violet) blobs
-  |> List.filter usable |> joined
+  |> List.filter (fun b -> usable b)
+  |> joined
 
 (* What the pieces of a whole body are found by, the violet ones among them. *)
 let of_whole_body =
   Standout_colours.(
     among [ Warm; Red; Pink; Vivid_blue; Soft_blue; Pale; Violet ])
 
-let shapes blobs =
+let shapes ?near blobs =
   let violets, others =
     List.filter of_whole_body blobs |> List.partition is_violet
   in
@@ -176,4 +181,4 @@ let shapes blobs =
     | [] -> None
     | first :: rest -> Some (shape_of held first rest)
   in
-  List.filter usable others |> joined |> List.filter_map shape
+  List.filter (usable ?near) others |> joined |> List.filter_map shape
