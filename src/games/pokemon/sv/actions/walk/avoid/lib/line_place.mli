@@ -45,7 +45,8 @@ type turns = {
   max_steps : int;
       (** capped at 45 deg so a dodge never walks sideways off a ledge *)
 }
-(** The turns a walk takes: whole steps, at most so many to each side. *)
+(** The step turns are taken in, and how many of them the widest dodge or way
+    back to the line is. *)
 
 val turns : turns
 (** The walk's. *)

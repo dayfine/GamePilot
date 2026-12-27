@@ -26,7 +26,7 @@
 (test
  (name test_line_place)
  (modules test_line_place)
- (libraries ounit2 matchers gamepilot.sv_avoid))
+ (libraries gamepilot.sv_avoid gamepilot.sv_motion matchers ounit2))
 
 (test
  (name test_pokemon_dodge)

@@ -43,13 +43,36 @@ let to_end_is_in_whole_steps _ =
   let walk = ran ~on:(Line_place.start ~length:1.) 1000. (-56.) in
   assert_that (Line_place.to_end walk) (degrees 60.)
 
-(* The camera turned 20 degrees right in a run of a second: the walk is a
-   little right of its line, which now lies 20 degrees to the left. *)
+(* The camera turns this far right during the run: the line then lies as far to
+   the left. *)
+let ran_as_the_camera_turned camera_turn ms =
+  Line_place.moved Line_place.on_line ~camera_turn ~dt_ms:ms ~deg:0.
+
+(* One step back to the line, counted from the line's own heading. *)
 let back_is_off_the_line's_heading _ =
-  let walk =
-    Line_place.moved Line_place.on_line ~camera_turn:20. ~dt_ms:1000. ~deg:0.
+  assert_that
+    (Line_place.turn (ran_as_the_camera_turned 22. 1000.))
+    (degrees (-27.))
+
+let on_its_line_along_the_line's_heading _ =
+  assert_that
+    (Line_place.turn (ran_as_the_camera_turned 20. 100.))
+    (degrees (-20.))
+
+(* A second straight on, then three at 30 degrees to the right; the walk ran
+   straight on for two. *)
+let on_a_bent_line _ =
+  let bent =
+    Sv_motion.Recorded_path.of_points [ (0., 0.); (1., 0.); (3.6, 1.5) ]
   in
-  assert_that (Line_place.turn walk) (degrees (-25.))
+  let walk = ran ~on:(Line_place.on_path bent) 2000. 0. in
+  assert_that (Line_place.off_line walk) (degrees (-0.5));
+  assert_that (Line_place.turn walk) (degrees 45.)
+
+let the_end_point_is_behind_one_past_it _ =
+  let walk = ran ~on:(Line_place.start ~length:1.) 1500. 0. in
+  assert_that (Float.abs (Line_place.to_end walk)) (degrees 180.);
+  assert_that (Line_place.to_end_ms walk) (float_equal ~epsilon:1. 500.)
 
 let runs_where_the_stick_points _ =
   let walk =
@@ -58,7 +81,8 @@ let runs_where_the_stick_points _ =
   assert_that (Line_place.off_line walk) (degrees 1.)
 
 let the_way_back_is_at_most_the_widest _ =
-  assert_that (Line_place.to_line near_its_end) (degrees 45.)
+  assert_that (Line_place.to_line near_its_end) (degrees 45.);
+  assert_that (Line_place.turn near_its_end) (degrees 45.)
 
 (* With no end, the way to it is the way to the line. *)
 let no_end_point _ =
@@ -121,6 +145,10 @@ let () =
            "the end point" >:: the_end_point;
            "to the end in whole steps" >:: to_end_is_in_whole_steps;
            "back is off the line's heading" >:: back_is_off_the_line's_heading;
+           "on the line, along its heading"
+           >:: on_its_line_along_the_line's_heading;
+           "on a bent line" >:: on_a_bent_line;
+           "past the end point" >:: the_end_point_is_behind_one_past_it;
            "it runs where the stick points" >:: runs_where_the_stick_points;
            "no wider than the widest turn"
            >:: the_way_back_is_at_most_the_widest;
