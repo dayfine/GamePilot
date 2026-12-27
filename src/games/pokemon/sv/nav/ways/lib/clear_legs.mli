@@ -1,0 +1,20 @@
+(** The path through the places left of a route, straight where that keeps off
+    the known rocks and drops, else round them ({!Ways_round}). The player
+    always runs. GamePilot's own. *)
+
+type area = {
+  ground : Ground_room.ground;
+  line : Sv_rules.Goal_route.point list;  (** all places of the route *)
+}
+(** What the way runs over. *)
+
+val through :
+  area ->
+  runs:Planned_path.runs ->
+  Sv_nav.Goal_walk.pose ->
+  Sv_rules.Goal_route.point list ->
+  Planned_path.t option
+(** From this pose to the last place. First places that no turn on the run leads
+    to are left out. Where every way touches something, the one with the most
+    room; never one over a wall or a drop. [None] when no other is found, or
+    only one aside of the camera and too near a drop. *)
