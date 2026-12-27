@@ -42,3 +42,8 @@
  (name test_rock_room)
  (modules test_rock_room)
  (libraries gamepilot.sv_avoid matchers ounit2))
+
+(test
+ (name test_dodge_ways)
+ (modules test_dodge_ways)
+ (libraries gamepilot.units gamepilot.sv_avoid matchers ounit2))
