@@ -38,6 +38,18 @@ let now_where_an_estimate_has_it _ =
     (pair (degrees 2.) (degrees 0.3));
   assert_that (Sv_motion.Walk_pose.heading (Line_place.pose walk)) (degrees 80.)
 
+(* A second to the right of an endless line, then against one 4 s long that
+   starts and runs as it did: its place and the turn held stay. *)
+let against_another_line _ =
+  let walk = ran 1000. 90. in
+  let shorter =
+    Sv_motion.Walk_pose.path (Line_place.pose (Line_place.start ~length:4.))
+  in
+  let laid = Line_place.laid walk shorter in
+  assert_that (Line_place.held laid) (degrees 90.);
+  assert_that (Line_place.off_line laid) (degrees 1.);
+  assert_that (Line_place.to_end_ms laid) (float_equal ~epsilon:1. 4123.)
+
 let off_line_is_to_the_right _ =
   assert_that (Line_place.off_line (ran 1000. 30.)) (degrees 0.5);
   assert_that (Line_place.off_line (ran 1000. (-30.))) (degrees (-0.5))
@@ -156,6 +168,7 @@ let () =
            "the turn" >::: List.map turn_case turn_cases;
            "the last turn is held" >:: holds_the_last_turn;
            "now where an estimate has it" >:: now_where_an_estimate_has_it;
+           "against another line" >:: against_another_line;
            "off the line is to the right" >:: off_line_is_to_the_right;
            "the end point" >:: the_end_point;
            "to the end in whole steps" >:: to_end_is_in_whole_steps;

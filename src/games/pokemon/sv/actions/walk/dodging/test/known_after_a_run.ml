@@ -37,6 +37,13 @@ let after_seeing things =
   in
   Known.with_plan known plan
 
+(* The player this far to the right of where it was; left for a negative one. *)
+let off by known =
+  let side = if by < 0. then -1. else 1. in
+  let dt_ms = Float.abs by *. 1_000. in
+  Line.moved known.Known.walk ~stick:(side, 0.) ~dt_ms ~deg:0.
+  |> Known.with_walk known
+
 (* A Pokémon seen then, 2 s ahead. *)
 let after_two_seconds ?(side = -0.5) () =
   after_seeing { nothing_seen with pokemon = [ { ahead = 2.; side } ] }

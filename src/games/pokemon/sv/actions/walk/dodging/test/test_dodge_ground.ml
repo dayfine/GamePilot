@@ -2,34 +2,15 @@
 open OUnit2
 open Matchers
 open Known_after_a_run
+open Made_up_ground
 module Ground = Sv_dodging.Dodge_ground
 
 let near v = float_equal ~epsilon:0.001 v
 let is want = equal_to ~printer:string_of_bool want
 
-(* The shares of ground to run on in the three parts of the view. *)
-let reading ?(left_hazard = false) ?(right_hazard = false) left center right :
-    Sv_avoid.Ground_centering.reading =
-  {
-    left_walkable = left;
-    center_walkable = center;
-    right_walkable = right;
-    left_hazard;
-    right_hazard;
-    player_anchor = 1.;
-  }
-
 (* Open to the left: the ground alone asks for 10 degrees left. *)
 let open_left = reading 0.9 0.2 0.1
 let open_right = reading 0.1 0.2 0.9
-
-(* A walk this far to the right of its line; left for a negative one. *)
-let off by (known : Known.t) =
-  let side = if by < 0. then -1. else 1. in
-  let dt_ms = Float.abs by *. 1_000. in
-  Line.moved known.walk ~stick:(side, 0.) ~dt_ms ~deg:0.
-  |> Known.with_walk known
-
 let nothing = after_seeing nothing_seen
 let well_off = off 0.5 nothing
 let began_ms = 1_000.
