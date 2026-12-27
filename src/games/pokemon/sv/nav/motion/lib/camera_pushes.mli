@@ -20,8 +20,8 @@ type camera_change = {
   tilt_now : float;  (** how far down the camera looks before the tilt *)
 }
 (** What the camera is to do. The push is timed by how quick the camera tilts at
-    [tilt_now], which changes on the way: a tilt of 3 degrees comes out right to
-    a quarter of a degree, one of 10 is some degrees off. *)
+    [tilt_now], which changes on the way: right for a few degrees, less so the
+    further down it looks. *)
 
 val while_running :
   Motion.t ->
