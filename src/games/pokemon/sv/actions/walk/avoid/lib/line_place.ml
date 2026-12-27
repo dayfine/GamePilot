@@ -54,6 +54,9 @@ let least_progress = 0.4
 let progress ~deg ~ms =
   ms *. Float.max least_progress (cos (Overworld_camera.radians deg))
 
+let onto t ~stick path =
+  { t with pose = Sv_motion.Walk_pose.onto t.pose ~stick path }
+
 let moved ?camera_turn ?stick t ~dt_ms ~deg =
   {
     pose = Sv_motion.Walk_pose.moved ?camera_turn ?stick t.pose ~dt_ms ~deg;
