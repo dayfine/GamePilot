@@ -95,13 +95,13 @@ frame -> probes (daemon) -> readers (sightings) -> tracks -> world model
 |---|---|---|---|
 | Probes | `core.find@1` with HSV ranges and each blob's ring share of a second colour | `daemon/` | merged (#1706) |
 | Herd reader | orange-yellow blobs ringed by grass, feet on grass | `Sv_readers.Overworld_pokemon` | draft (#1707) |
-| Ground grid | top pitch, cells of grass or not grass ahead | `Sv_readers.Ground_ahead` | on `az-console` |
+| Ground grid | top pitch, cells of grass or not grass ahead | not in the code | removed; plan 20.04 steered by it on a branch |
 | Alert mark | pink-red bar and dot with a white ring | `Sv_readers.Alert_mark` | offline prototype |
 | Other colour classes | dark, pale, pink, lilac; shade | the herd reader, extended | offline only |
 | Flyers | dark shape against cliff or sky, or its shadow | new | not started |
 | Tracks | sightings joined across frames, with velocity | new, pure OCaml | offline only |
 | World model | player-centred, units of running seconds; companions masked | new, pure OCaml | camera fit offline |
-| Planner | lane, dodge, alert reaction, back to the line | `Pokemon_dodge`, `Ground_lanes` today | partly built |
+| Planner | lane, dodge, alert reaction, back to the line | `Pokemon_dodge` today | partly built |
 | Sticks | turns in steps, leg clock by progress, no stop | `Dodge_sticks` | WIP (#1708) |
 
 ### Sensing

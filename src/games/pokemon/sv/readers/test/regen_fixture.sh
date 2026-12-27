@@ -593,19 +593,6 @@ cp "$here"/images/standout-pokemon/*.jpg "$sp_dir"
 (cd "$sp_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/standout-pokemon.shifted.probes.jsonl"
 
-cs_dir="$work/corridor-surface"
-mkdir -p "$cs_dir/shifted"
-for dir in "$cs_dir" "$cs_dir/shifted"; do
-  "_build/default/$here/write_probe_spec.exe" corridor-surface > "$dir/spec.json"
-done
-cp "$here"/images/corridor-surface/*.jpg "$cs_dir"
-(cd "$cs_dir" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/corridor-surface.probes.jsonl"
-(cd "$here/images/corridor-surface" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$cs_dir/shifted" $(ls *.jpg))
-(cd "$cs_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/corridor-surface.shifted.probes.jsonl"
-
 am_dir="$work/alert-mark-shade"
 mkdir -p "$am_dir/shifted"
 for dir in "$am_dir" "$am_dir/shifted"; do

@@ -320,14 +320,6 @@ let () =
       print (Sv_readers.Standout_pokemon.probes ~picture:native)
   | [| _; "cave-pokemon" |] ->
       print (Sv_readers.Overworld_pokemon.cave_probes ~picture:native)
-  | [| _; "corridor-surface" |] ->
-      print
-        (Sv_readers.Corridor_surface.probes ~picture:native
-           Sv_readers.Corridor_surface.Grass
-        @ Sv_readers.Corridor_surface.probes ~picture:native
-            Sv_readers.Corridor_surface.Rock_trail
-        @ Sv_readers.Corridor_surface.probes ~picture:native
-            Sv_readers.Corridor_surface.Cave_stone)
   | [| _; "grass-edge" |] ->
       print (Sv_readers.Grass_edge.probes ~picture:native)
   | [| _; "walkable-ground" |] ->
