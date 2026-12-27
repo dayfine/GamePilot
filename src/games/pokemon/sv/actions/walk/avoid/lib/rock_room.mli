@@ -9,7 +9,8 @@ type points = Sv_motion.Recorded_path.point list
 
 val at : points -> float * float -> float
 (** The room of a place: the distance to the nearest point, less what it needs;
-    far below any Pokémon's where the player's body would touch one. *)
+    far below any Pokémon's where the player's body would touch one. Infinity
+    without points. *)
 
 val along : ?horizon:float -> points -> (float -> float * float) -> float
 (** The least room of a way, where it is this many seconds from now, looked

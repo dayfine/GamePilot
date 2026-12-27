@@ -37,15 +37,18 @@ let radians = Overworld_camera.radians
 let off_heading t deg =
   Path.wrap (Pose.heading t.pose +. deg -. (Pose.place t.pose).heading)
 
+(* How fast the way turned so leaves the line, to the right. *)
+let drift t deg = sin (radians (off_heading t deg))
+
+(* The room from there to the side it drifts to; below 0 past it. *)
+let left_over t ~drift ~across =
+  if drift > 0. then t.room.right -. across else t.room.left +. across
+
 (* When the way has used up its side's room: at once when it is past it. *)
 let used_up_from t ~across deg =
-  let drift = sin (radians (off_heading t deg)) in
+  let drift = drift t deg in
   if drift = 0. then Float.infinity
-  else
-    let left_over =
-      if drift > 0. then t.room.right -. across else t.room.left +. across
-    in
-    Float.max 0. (left_over /. Float.abs drift)
+  else Float.max 0. (left_over t ~drift ~across /. Float.abs drift)
 
 let used_up t deg = used_up_from t ~across:(Pose.place t.pose).across deg
 
@@ -53,14 +56,15 @@ let used_up t deg = used_up_from t ~across:(Pose.place t.pose).across deg
    heading a few degrees out, too little for a new turn, goes on drifting. *)
 let back_in_deg = 10.
 
-let back_in t =
-  let across = (Pose.place t.pose).across in
-  if across > t.room.right then -.back_in_deg
-  else if across < -.t.room.left then back_in_deg
-  else 0.
+(* Only from past the edge the way drifts to: one that crosses the line from
+   past the other edge comes to its own from inside. *)
+let back_in t deg =
+  let drift = drift t deg in
+  if left_over t ~drift ~across:(Pose.place t.pose).across >= 0. then 0.
+  else -.Float.copy_sign back_in_deg drift
 
 let along_edge t deg =
-  let along = Path.wrap (Pose.along_line t.pose +. back_in t) in
+  let along = Path.wrap (Pose.along_line t.pose +. back_in t deg) in
   if used_up t deg = Float.infinity then deg else along
 
 let turn t deg ~after = if after < used_up t deg then deg else along_edge t deg
@@ -70,18 +74,15 @@ let turn t deg ~after = if after < used_up t deg then deg else along_edge t deg
 let still_edge = 0.2
 
 let at_edge t deg ~after ~was =
-  let across = (Pose.place t.pose).across
-  and drift = sin (radians (off_heading t deg)) in
-  let left_over =
-    if drift > 0. then t.room.right -. across else t.room.left +. across
-  in
-  after >= used_up t deg || (was && drift <> 0. && left_over < still_edge)
+  let across = (Pose.place t.pose).across and drift = drift t deg in
+  after >= used_up t deg
+  || (was && drift <> 0. && left_over t ~drift ~across < still_edge)
 
 let on_plane t (along, across) =
-  let path = Pose.path t.pose and pl = Pose.place t.pose in
-  let x, y = Path.point_at path (pl.along +. along)
-  and h = radians pl.heading in
-  (x -. (across *. sin h), y +. (across *. cos h))
+  let path = Pose.path t.pose in
+  let at = Path.point_at path ((Pose.place t.pose).along +. along) in
+  let { Path.heading; _ } = Path.place path at in
+  Sv_motion.Plane_frame.placed { at; heading } (0., across)
 
 let beside_line t (from, across) deg ~after =
   let off = radians (off_heading t deg) in

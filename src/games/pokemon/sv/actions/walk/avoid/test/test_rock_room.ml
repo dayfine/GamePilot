@@ -25,7 +25,8 @@ let the_least_along_a_way _ =
 let only_so_far _ =
   let ahead = [ (3., 0.) ] in
   assert_that (Rock_room.along ahead straight_on) (near 1.3);
-  assert_that (Rock_room.along ~horizon:2.5 ahead straight_on) (near 0.3)
+  assert_that (Rock_room.along ~horizon:2.5 ahead straight_on) (near 0.3);
+  assert_that (Rock_room.along ~horizon:0.3 ahead straight_on) (near 2.5)
 
 (* What the walk stands at does not count on a way that leaves it; the rest
    does. *)

@@ -46,9 +46,28 @@ let back_in_from_past_the_edge _ =
   assert_that (Way.turn (way (beside 0.7)) 30. ~after:0.) (near (-10.));
   assert_that (Way.turn (way (beside 0.7)) (-30.) ~after:0.) (near (-30.));
   assert_that (Way.turn (way (beside (-0.7))) (-30.) ~after:0.) (near 10.);
-  assert_that (Way.along_edge (way (beside 0.7)) 0.) (near 0.)
+  assert_that (Way.along_edge (way (beside 0.7)) 0.) (near 0.);
+  assert_that (Way.along_edge (way (beside (-0.7))) 0.) (near 0.)
 
-(* Turns are from the stick's way, the room beside the line's. *)
+(* From past the right edge across the line: 2.4 s to the left one, and from
+   there along the line, not further out. *)
+let across_from_past_the_other_edge _ =
+  let from_right = way (beside 0.7) and from_left = way (beside (-0.7)) in
+  assert_that (Way.turn from_right (-30.) ~after:2.3) (near (-30.));
+  assert_that (Way.turn from_right (-30.) ~after:2.5) (near 0.);
+  assert_that (Way.turn from_left 30. ~after:2.5) (near 0.);
+  assert_that
+    (Way.place from_right (-30.) ~after:3.)
+    (pair (near 2.68) (near (-0.5)))
+
+(* The stick runs 20 degrees right of the line: turned 30 more, 0.5 to the side
+   takes 0.65 s, and along the line is 20 back. *)
+let from_a_stick_off_the_line _ =
+  let way = way (Pose.now_at straight { x = 0.; y = 0.; heading = 20. }) in
+  assert_that (Way.turn way 30. ~after:0.6) (near 30.);
+  assert_that (Way.turn way 30. ~after:0.7) (near (-20.));
+  assert_that (Way.place way 30. ~after:1.) (pair (near 0.77) (near 0.5))
+
 let on_a_line_across _ =
   let across = Path.of_points [ (0., 0.); (0., 20.) ] in
   let from : Sv_motion.Goal_walk.pose = { x = 0.; y = -0.2; heading = 90. } in
@@ -77,6 +96,13 @@ let places_beside_the_line_on_the_plane _ =
     (on_plane across { x = 3.; y = 0.2; heading = 90. })
     (pair (near (-0.5)) (near 4.))
 
+(* The line bends right 5 along it; the walk is 4 along. *)
+let past_a_bend_beside_the_line_there _ =
+  let bent = Path.of_points [ (0., 0.); (5., 0.); (5., 5.) ] in
+  let way = way (Pose.on_path ~from:{ x = 0.; y = 4.; heading = 0. } bent) in
+  assert_that (Way.on_plane way (0.5, 0.5)) (pair (near 4.5) (near 0.5));
+  assert_that (Way.on_plane way (2., 0.5)) (pair (near 4.5) (near 1.))
+
 let at_the_edge_until_clearly_inside _ =
   let at_edge across ~was =
     Way.at_edge (way (beside across)) 30. ~after:0.2 ~was
@@ -101,7 +127,10 @@ let () =
            "from a place beside the line" >:: on_from_a_place_beside_the_line;
            "on a line across" >:: on_a_line_across;
            "on the plane" >:: places_beside_the_line_on_the_plane;
+           "past a bend" >:: past_a_bend_beside_the_line_there;
+           "from a stick off the line" >:: from_a_stick_off_the_line;
            "back in from past the edge" >:: back_in_from_past_the_edge;
+           "across from past the other edge" >:: across_from_past_the_other_edge;
            "at the edge until clearly inside"
            >:: at_the_edge_until_clearly_inside;
          ])

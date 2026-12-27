@@ -20,21 +20,21 @@ val body : float
 (** The player's own half width. *)
 
 val seen_room : measured -> look -> room
-(** Each side's measured room less the player's own half width, whatever the
-    picture shows; without one, enough to pass one Pokémon on the line, and next
-    to none when blocked. *)
+(** Each side's measured room less the player's own half width, at least 0,
+    whatever the picture shows; without one, enough to pass one Pokémon on the
+    line, and next to none when blocked. *)
 
 type t = { pose : Sv_motion.Walk_pose.t; room : room }
 (** Where the walk is, and its room. *)
 
 val turn : t -> float -> after:float -> float
 (** The turn held [after] this long on the way turned by so many degrees: that,
-    or the one along the line once the room is used up, a little back in when
-    past it. *)
+    or {!along_edge}'s once the room on the side it drifts to is used up. *)
 
 val along_edge : t -> float -> float
 (** That turn once the room is used up: along the line, a little back in when
-    past the room. *)
+    the walk is past the edge the turn drifts to. One that already runs along
+    the line stays as it is, also past an edge. *)
 
 val at_edge : t -> float -> after:float -> was:bool -> bool
 (** Whether the way turned so uses up its room within [after]; once it did
@@ -42,10 +42,12 @@ val at_edge : t -> float -> after:float -> was:bool -> bool
 
 val beside_line : t -> float * float -> float -> after:float -> float * float
 (** Where the way turned so is then, from a place beside the line: how far on
-    along it, and how far off it, to the right. *)
+    along it, and how far off it, to the right. Once the room is used up it
+    keeps its distance to the line: the little back in is left out. *)
 
 val on_plane : t -> float * float -> Sv_motion.Recorded_path.point
-(** Such a place on the walk's plane. *)
+(** Such a place on the walk's plane, so far on from the walk: beside the line
+    as it runs there, also past a bend. *)
 
 val place : t -> float -> after:float -> Sv_motion.Recorded_path.point
-(** Where that way is then, on the walk's plane. *)
+(** Where {!beside_line} is then from the walk's own place, on its plane. *)
