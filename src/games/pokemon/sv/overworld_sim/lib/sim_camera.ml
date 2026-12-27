@@ -40,7 +40,7 @@ let after t ~right:(side, up) ~dt_ms =
       tilt = Float.min lowest (Float.max highest (t.tilt -. raised));
     }
 
-type rig = { behind : float; height : float }
+type view = { behind : float; height : float }
 
 let foot t ~behind ~player = sub player (scale behind (dir t.heading))
 
@@ -51,26 +51,33 @@ let focal = Sv_rules.Camera_focal.full_hd_px
 let middle = { x = 960.; y = 540. }
 
 (* Where a thing still is in the picture: its middle and its feet. *)
-type edges = { left_most : float; right_most : float; lowest_row : float }
+type edges = {
+  left_most : float;
+  right_most : float;
+  highest_row : float;
+  lowest_row : float;
+}
 
-let edges = { left_most = 20.; right_most = 1900.; lowest_row = 1060. }
+let edges =
+  { left_most = 20.; right_most = 1900.; highest_row = 20.; lowest_row = 1060. }
 
 (* Nearer than this to the camera nothing is shown. *)
 let nearest = 0.1
 let half = 0.5
 
-let shown t rig ~player ~at size =
-  let from_camera = sub at (foot t ~behind:rig.behind ~player) in
+let shown t view ~player ~at size =
+  let from_camera = sub at (foot t ~behind:view.behind ~player) in
   let ahead = dot from_camera (dir t.heading)
   and side = dot from_camera (dir (right_of t.heading))
-  and under = rig.height -. size.base
+  and under = view.height -. size.base
   and down = radians t.tilt in
   let depth = (ahead *. cos down) +. (under *. sin down) in
   let px far = focal *. far /. depth in
   let x = middle.x +. px side
   and feet = middle.y +. px ((under *. cos down) -. (ahead *. sin down)) in
   let in_picture =
-    x >= edges.left_most && x <= edges.right_most && feet <= edges.lowest_row
+    x >= edges.left_most && x <= edges.right_most && feet >= edges.highest_row
+    && feet <= edges.lowest_row
   in
   if ahead <= nearest || depth <= nearest || not in_picture then None
   else

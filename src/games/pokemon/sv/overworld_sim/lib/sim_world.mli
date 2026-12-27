@@ -24,7 +24,8 @@ type size = Sim_camera.size = { tall : float; wide : float; base : float }
     running. *)
 
 val size : kind -> size
-(** A kind's size, as run frames show it. *)
+(** A kind's size. Only a [Herd] one's fits run frames at this camera; the
+    others are too big for it. *)
 
 type notice = {
   range : float;
@@ -122,9 +123,6 @@ type t = {
 }
 (** The overworld at a moment. *)
 
-val usual_tilt : float
-(** How far down the camera looks on most walks. *)
-
 val make :
   ?speed:float ->
   ?tilt:float ->
@@ -133,8 +131,8 @@ val make :
   thing list ->
   t
 (** The player at the plane's origin among these things, the camera looking
-    along y and [tilt] down. The things are the world's own from here on: they
-    move. *)
+    along y and [tilt] down (24 degrees, as on most walks, if not given). The
+    things are the world's own from here on: they move. *)
 
 val still : float
 (** A stick this small does not move the player. *)

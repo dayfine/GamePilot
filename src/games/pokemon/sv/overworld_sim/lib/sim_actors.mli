@@ -13,7 +13,8 @@ type size = Sim_camera.size = { tall : float; wide : float; base : float }
     running. *)
 
 val size : kind -> size
-(** A kind's size, as run frames show it. *)
+(** A kind's size. Only a [Herd] one's fits run frames at this camera; the
+    others are too big for it. *)
 
 type notice = {
   range : float;

@@ -135,7 +135,8 @@ let move_player w ~left ~dt_ms =
     let step = scale w.speed (run ~heading ~left ~dt_ms) in
     w.moving <- way ~heading left;
     onto w ~from (add from step) ~dt_ms;
-    if distance from w.player >= gets_on *. norm step then w.moved_ms <- w.t_ms)
+    let gone = distance from w.player in
+    if gone > 0. && gone >= gets_on *. norm step then w.moved_ms <- w.t_ms)
 
 let asking w thing = Sim_actors.asking ~t_ms:w.t_ms thing
 

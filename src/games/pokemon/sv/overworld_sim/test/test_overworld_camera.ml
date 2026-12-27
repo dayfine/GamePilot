@@ -83,6 +83,19 @@ let behind_it_nothing_shows _ =
        ~player:{ x = 0.; y = 0. } ~at (World.size Herd))
     is_none
 
+(* The camera at its lowest, over a player at the origin. *)
+let from_above ~right ~ahead =
+  let tilt = 43. in
+  let { Tilted.behind; height; _ } = Tilted.view ~tilt in
+  Camera.shown { heading = 0.; tilt } { behind; height }
+    ~player:{ x = 0.; y = 0. } ~at:{ x = right; y = ahead } (World.size Herd)
+
+let past_an_edge_nothing_shows _ =
+  assert_that (from_above ~right:0. ~ahead:0.5) (not_ is_none);
+  List.iter
+    (fun (right, ahead) -> assert_that (from_above ~right ~ahead) is_none)
+    [ (0., 2.5); (0., 4.); (0., -0.5); (1.5, 0.5); (-1.5, 0.5) ]
+
 (* {1 The world round it} *)
 
 let comes_at ms =
@@ -144,6 +157,7 @@ let () =
            "it stops" >:: it_stops;
            "a body is where it stands" >:: a_body_is_where_it_stands;
            "behind it nothing shows" >:: behind_it_nothing_shows;
+           "past an edge nothing shows" >:: past_an_edge_nothing_shows;
            "it runs where the camera looks" >:: it_runs_where_the_camera_looks;
            "its foot is behind the player" >:: its_foot_is_behind_the_player;
            "the horizon drops as it looks up"
