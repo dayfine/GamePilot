@@ -70,6 +70,33 @@ let reader_tests =
         (records ~where "items" (obj {|{"items": [1]}|}) (fun ~where o ->
              int ~where "n" o))
         (fails_with "test.json: items[0] is not a JSON object.") );
+    ( "required_records reads each item" >:: fun _ ->
+      assert_that
+        (required_records ~where "items"
+           (obj {|{"items": [{"n": 1}, {"n": 2}]}|}) (fun ~where o ->
+             int ~where "n" o))
+        (reads [ 1; 2 ]) );
+    ( "required_records rejects a missing list" >:: fun _ ->
+      assert_that
+        (required_records ~where "items" (obj {|{}|}) (fun ~where o ->
+             int ~where "n" o))
+        (fails_with "test.json: items is missing.") );
+    ( "number reads integers and fractions" >:: fun _ ->
+      let two = obj {|{"a": 2, "b": -2.5}|} in
+      assert_that (number ~where "a" two) (reads 2.);
+      assert_that (number ~where "b" two) (reads (-2.5)) );
+    ( "number rejects a missing field, a string and no end" >:: fun _ ->
+      let three = obj {|{"a": "2", "b": 1e999}|} in
+      assert_that (number ~where "a" three)
+        (fails_with "test.json: a is not a number.");
+      assert_that (number ~where "b" three)
+        (fails_with "test.json: b is not a number.");
+      assert_that (number ~where "c" three)
+        (fails_with "test.json: c is missing.") );
+    ( "number_value names the value itself" >:: fun _ ->
+      assert_that
+        (number_value "at[0]" `Null)
+        (fails_with "at[0] is not a number.") );
     ( "strings reads string list" >:: fun _ ->
       assert_that (strings "tags" (parse {|["a","b"]|})) (reads [ "a"; "b" ]) );
     ( "strings rejects non-string element" >:: fun _ ->

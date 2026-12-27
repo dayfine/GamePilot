@@ -10,4 +10,7 @@
 include Engine_plan_format.Plan_format.PLAN_FORMAT with module T = Sv_rules
 
 module Described_route_decode = Described_route_decode
-(** {!Described_route_decode}: a section's described route, from its files. *)
+(** {!Described_route_decode}: a route's walk as described, from its file. *)
+
+module Goal_route_decode = Goal_route_decode
+(** {!Goal_route_decode}: a route and its ground, from their files. *)

@@ -102,6 +102,16 @@
   gamepilot.sv_plan_format))
 
 (test
+ (name test_goal_route_decode)
+ (modules test_goal_route_decode)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_plan_format))
+
+(test
  (name test_described_route)
  (modules test_described_route)
  (libraries

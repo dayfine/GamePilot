@@ -13,13 +13,6 @@ let point_bytes = 12
 let descriptor_bytes = 128
 let file folder name = Repo_io.File_io.read (Filename.concat folder name)
 
-let number ~where key fields =
-  let* value = field ~where key fields in
-  match value with
-  | `Float f when Float.is_finite f -> Ok f
-  | `Int i -> Ok (float_of_int i)
-  | _ -> error "%s%s is not a number." where key
-
 let checked_bytes ~where points descriptors =
   let count = String.length points / point_bytes in
   if

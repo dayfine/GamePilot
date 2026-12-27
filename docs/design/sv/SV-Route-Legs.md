@@ -1,8 +1,8 @@
 # SV: a long walk as a few legs that can be checked
 
-Status (2026-12-25): **the format is decided and checked in, with Station 2 to 3 as its first
-route. No plan plays these files yet.** The program reads and checks them in a test. On the console
-they were walked by Python tools beside the program, which are not on `main`. Maps:
+Status (2026-12-27): **a route is one file, with Station 2 to 3 as the first. No plan plays it yet:
+the program reads and checks it in a test.** The console runs below were steered by Python tools
+beside the program, which are not on `main`. Maps:
 [Area Zero atlas](../../roadmap/sv-area-zero-atlas.md).
 
 ## Why
@@ -13,10 +13,38 @@ going, so nothing can tell that it went wrong. A leg says it.
 
 ## The files
 
-One folder for each section, `src/games/pokemon/sv/programs/autostory/routes/<section>/`:
+Under `src/games/pokemon/sv/programs/autostory/`:
 
-- `route.json`: the legs in order, as a person would describe them;
-- `landmarks.json`: what the legs look for, what it looks like, and what reads it.
+- `routes/<name>.json`: one walk. `read_by` says what tells where the player is (today only
+  `"maps"`, the maps of points found in the picture), `ground` names the ground it runs over, then
+  come the places from the start (`from`, `via`, `goal`), how long it may run with no place
+  believed (`unplaced_s`), and the same walk as a person would describe it (`described`).
+- `grounds/<name>.json`: what stands on an area's plane (rocks, drops, walls), and the id of the
+  set of `maps` that has this plane. Every route over the area names this one file.
+
+```json
+{
+  "read_by": "maps",
+  "ground": "from-station-2",
+  "from": {"right": 0, "ahead": 0, "heading": 0},
+  "via": [{"right": 37.94, "ahead": 12.35, "level_after": true}],
+  "goal": {"right": 29.2, "ahead": 50.1},
+  "unplaced_s": 25,
+  "described": {"legs": [], "landmarks": [], "sights": []}
+}
+```
+
+(One of the twelve `via` places is shown, and the lists of `described` are left out.)
+
+`right` and `ahead` are seconds of running on the ground's plane, from an origin that all its routes
+share; `from.heading` is measured from that plane's ahead. For Station 2 to 3 the origin is the
+walk's own start. `level_after` marks the one place from which the ground is level to the end.
+
+The maps lie outside the repo. Places read in another set would lie elsewhere, so the ground keeps
+the set's id, a digest of its files. Nothing works out the id of the maps at hand or compares it yet.
+
+`described` holds the `legs` in order, and the `landmarks` and `sights` they look for: what each
+looks like, and what reads it. A leg:
 
 ```json
 {
@@ -37,19 +65,19 @@ One folder for each section, `src/games/pokemon/sv/programs/autostory/routes/<se
 A share is `at_least` (in the box straight ahead) or `at_most` (in every box: left, middle, right).
 Grass is the only surface a described route takes.
 
-`Described_route_decode` refuses unknown fields, no legs or headings, a missing `shows` or `until`,
-a heading outside -180 to 180, a share outside 0 to 1, a landmark or sight that `landmarks.json`
-does not describe, and one that has no `read_by`. `read_by` is text for a person: the check is that
-it is there, not that the reader works. It also refuses two legs, two landmarks or two sights of one
-name, and `on_legs` that leaves out a leg showing the landmark or names one the route does not have.
+`Described_route_decode` refuses unknown fields, missing ones other than `note` and `read_by`, no
+legs or headings, a heading outside -180 to 180, a share outside 0 to 1, and a landmark or sight
+that a leg looks for but that is not described or has no `read_by`. Here `read_by` is text for a
+person: the check is that it is there, not that the reader works. It also refuses two legs, two
+landmarks or two sights of one name, and `on_legs` that leaves out a leg showing the landmark or names one that is not there.
 
-**Heading 0 is the way the camera faces when the player first stands outside the section's starting
-door and has control, before any stick.** Every section uses this rule, so the files do not repeat it.
+**In `described`, heading 0 is the way the camera faces when the player first stands outside the
+section's starting door and has control, before any stick.** Every section uses this rule, so the files do not repeat it.
 
 The Python tools keep the axes of their own maps. For Station 2 to 3 the door's view lies about 1° to
 the right of the maps' 0: -0.2, 3.7, 0.7, 1.4 and 2.5° in tries 9 to 13 (median 1.4, spread 4), from the
 first places read in each run less the camera turn sent since the door. Rounded to 5°, every heading
-in `route.json` is the same number in both axes.
+of the described legs is the same number in both axes.
 
 **"Left" is a direction, not an edge.** Nothing follows the edge of the grass.
 
@@ -63,15 +91,16 @@ what is better worked out:
    measured ground. `room` has a left and a right.
 3. `shows` is on every leg and may name a landmark. Not seeing it in time counts as a failed leg.
 4. `until` may also be a heading or a named sight. A stretch without a known picture does not fail
-   a leg: the walk runs on without a place.
+   a leg: the walk runs on without a place, for at most `unplaced_s`.
 5. Time is counted in seconds of running. A dodge counts neither toward the time nor as a wrong
    direction.
 6. There is no earliest time: an end counts only after the leg has shown its own ground.
 7. There are no `inputs` and no `if_lost`: the sticks are laid from the places while the walk runs.
 
-The measured ground (walked places, rocks, ledges) is not checked in. The source of some rock
-outlines is not recorded, and they may rest on a walkthrough video. Near the start the tools also
-read the player's place in maps made from that video.
+The measured ground (rocks, drops) is in the ground's file. It and the maps it is drawn on come from
+our own hand drive and runs only. The runs below used an older ground, in which the source of some
+rock outlines is not recorded and may be a walkthrough video, and near the start they read the
+player's place in maps made from that video.
 
 ## On the console
 
@@ -111,5 +140,5 @@ What these runs do not show:
 ## Next
 
 1. Station 1 to 2, then the entrance to Station 1: each route in its own PR, once it has passed on
-   the console. A new folder is enough; the test decodes every one.
-2. The parts above move into the program, and a plan step that plays a route comes last.
+   the console, with its ground if that is new. A test reads every route of the folder.
+2. The program follows the described legs, one part above at a time.

@@ -1,14 +1,10 @@
-(** A section's described route ({!Sv_rules.Described_route}) from its two
-    files: [route.json], the legs, and [landmarks.json], what they look for
+(** The ["described"] of a route's file ({!Sv_rules.Described_route}): its
+    [legs], and the [landmarks] and [sights] they look for
     ([docs/design/sv/SV-Route-Legs.md]). *)
 
-val section :
-  route:Yojson.Safe.t ->
-  landmarks:Yojson.Safe.t ->
-  ( Sv_rules.Described_route.route * Sv_rules.Described_route.landmarks,
-    string )
-  result
-(** Both files read and checked against each other
-    ({!Sv_rules.Described_route.check}). An unknown or missing field, no legs or
-    headings, a heading outside -180..180, a share outside 0..1 and a surface
-    other than grass are an [Error] too; it names the file and the field. *)
+val described :
+  where:string -> Json_field.obj -> (Sv_rules.Described_route.t, string) result
+(** Read and checked ({!Sv_rules.Described_route.check}). An unknown field, a
+    missing one other than [note] and [read_by], no legs or headings, a heading
+    outside -180..180, a share outside 0..1 and a surface other than grass are
+    an [Error] too; it names the field. *)

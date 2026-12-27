@@ -44,6 +44,15 @@ let int ~where key obj =
   | `Int n -> Ok n
   | _ -> error "%s%s is not an integer." where key
 
+let number_value where : Yojson.Safe.t -> (float, string) result = function
+  | `Float n when Float.is_finite n -> Ok n
+  | `Int n -> Ok (float_of_int n)
+  | _ -> error "%s is not a number." where
+
+let number ~where key obj =
+  let* value = field ~where key obj in
+  number_value (where ^ key) value
+
 let string ~where key obj =
   let* value = field ~where key obj in
   match value with
@@ -82,6 +91,10 @@ let records ~where key obj read =
   in
   let* items = list_opt ~where key obj in
   mapi_list read_item (Option.value ~default:[] items)
+
+let required_records ~where key obj read =
+  let* _ = field ~where key obj in
+  records ~where key obj read
 
 let string_item where i : Yojson.Safe.t -> (string, string) result = function
   | `String text -> Ok text
