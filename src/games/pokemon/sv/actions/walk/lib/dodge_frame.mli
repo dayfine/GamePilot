@@ -13,7 +13,7 @@ type seen = {
       (** The "!" of the Pokémon that have noticed the player. *)
   curious : Sv_readers.Curious_mark.mark list;
       (** The "?" of the Pokémon about to come at the player. *)
-  rocks : Overworld_camera.pokemon list;
+  rocks : Sv_avoid.Overworld_camera.pokemon list;
       (** Ground not to run on (rock, wall, a drop's edge) in the walking view,
           placed from the player like a Pokémon's feet; none until a reader
           gives them. *)
@@ -25,12 +25,12 @@ type seen = {
           the walk reads it. *)
   walkable_ground : Sv_readers.Walkable_ground.reading option;
       (** Symmetric walkable-ground shares and wall/cliff flags for live
-          centring ({!Ground_centering}). *)
+          centring ({!Sv_avoid.Ground_centering}). *)
 }
 (** What a frame of the race shows. *)
 
 type state = {
-  gap : Pokemon_dodge.t;
+  gap : Sv_avoid.Pokemon_dodge.t;
   alert : Alert_escape.t;
   deg : float;  (** the turn the batch is sent with *)
   battles : int;
@@ -46,8 +46,9 @@ type state = {
       (** the key-frame reading the last steering tap answered *)
   centre : Corridor_edges.centre_state;
       (** smoothed corridor floor balance and camera yaw budget *)
-  ground_center : Ground_centering.state;
-      (** smoothed walkable-ground centring state ({!Ground_centering}) *)
+  ground_center : Sv_avoid.Ground_centering.state;
+      (** smoothed walkable-ground centring state ({!Sv_avoid.Ground_centering})
+      *)
 }
 (** A wide-gap walk between batches. *)
 
@@ -77,7 +78,7 @@ type setup = {
     that ends it. *)
 
 type watch = {
-  mutable gap : Pokemon_dodge.t;
+  mutable gap : Sv_avoid.Pokemon_dodge.t;
   mutable alert : Alert_escape.t;
   mutable seen_at : float;
   mutable want : float;
@@ -90,7 +91,7 @@ type watch = {
       (** the steering tap's reading, when [tap] is one *)
   mutable centre : Corridor_edges.centre_state;
       (** updated corridor centring state across the batch's frames *)
-  mutable ground_center : Ground_centering.state;
+  mutable ground_center : Sv_avoid.Ground_centering.state;
       (** updated walkable-ground centring state across the batch's frames *)
 }
 (** What a batch's frames add up to: the walk's place off its line, the turn and

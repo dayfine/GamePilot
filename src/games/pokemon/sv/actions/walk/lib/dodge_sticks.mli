@@ -1,6 +1,6 @@
 (** A walk's ["timed_sticks"] with ["dodge_pokemon": true]: the recorded sticks
     played back, turned off their line around the wild Pokémon in view and back
-    onto it ({!Pokemon_dodge}), turned away from one that shows a "!"
+    onto it ({!Sv_avoid.Pokemon_dodge}), turned away from one that shows a "!"
     ({!Alert_escape}), and gone on with at once after a battle that starts
     anyway. GamePilot's own: the fork walks Area Zero's overworld by a trained
     object detector's landmarks. *)
@@ -24,7 +24,7 @@ type seen = Dodge_frame.seen = {
       (** The "!" of the Pokémon that have noticed the player. *)
   curious : Sv_readers.Curious_mark.mark list;
       (** The "?" of the Pokémon about to come at the player. *)
-  rocks : Overworld_camera.pokemon list;
+  rocks : Sv_avoid.Overworld_camera.pokemon list;
       (** Ground not to run on in the walking view, placed from the player. *)
   keyframe : Sv_rules.Keyframe_gate.hit list option;
       (** The key-frame probe's fits, when the walk has a ["keyframe"] end. *)
@@ -33,7 +33,7 @@ type seen = Dodge_frame.seen = {
           the walk reads it. *)
   walkable_ground : Sv_readers.Walkable_ground.reading option;
       (** Symmetric walkable-ground shares and wall/cliff flags for live
-          centring ({!Ground_centering}). *)
+          centring ({!Sv_avoid.Ground_centering}). *)
 }
 (** What a frame of the race shows. *)
 

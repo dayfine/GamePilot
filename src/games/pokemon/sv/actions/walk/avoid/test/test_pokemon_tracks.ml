@@ -1,9 +1,9 @@
-(* Sv_walk.Pokemon_tracks, placed by the camera's tilt: one Pokémon stays one
+(* Sv_avoid.Pokemon_tracks, placed by the camera's tilt: one Pokémon stays one
    track, and two stay two. The places are made up, as a reader would give
    them. *)
 open OUnit2
 open Matchers
-module Tracks = Sv_walk.Pokemon_tracks
+module Tracks = Sv_avoid.Pokemon_tracks
 
 let ms = Units.Time_duration.of_ms
 let scale = Tracks.by_tilt
@@ -135,7 +135,7 @@ let the_dodge_forgets_a_stray_soon _ =
 
 let () =
   run_test_tt_main
-    ("Sv_walk.Pokemon_tracks"
+    ("Sv_avoid.Pokemon_tracks"
     >::: [
            "read farther off, still one" >:: read_farther_off;
            "one a little beyond the other" >:: one_beyond_the_other;

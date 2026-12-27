@@ -1,0 +1,8 @@
+(library
+ (name sv_avoid)
+ (public_name gamepilot.sv_avoid)
+ (libraries
+  gamepilot.units
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_readers))

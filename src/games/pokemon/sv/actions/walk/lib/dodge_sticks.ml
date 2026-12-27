@@ -1,3 +1,6 @@
+module Overworld_camera = Sv_avoid.Overworld_camera
+module Ground_centering = Sv_avoid.Ground_centering
+module Pokemon_dodge = Sv_avoid.Pokemon_dodge
 module Walk = Sv_rules.Walk_args
 
 type stop = Battle of Timed_sticks.cut | Turn of float | Stalled of int

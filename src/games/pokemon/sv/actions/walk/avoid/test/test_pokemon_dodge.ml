@@ -1,8 +1,8 @@
-(* Sv_walk.Pokemon_dodge: where a sighting stands on the ground, and the turn a
+(* Sv_avoid.Pokemon_dodge: where a sighting stands on the ground, and the turn a
    walk takes around the Pokémon ahead and back to its line. *)
 open OUnit2
 open Matchers
-module Pokemon_dodge = Sv_walk.Pokemon_dodge
+module Pokemon_dodge = Sv_avoid.Pokemon_dodge
 
 (* A sighting whose feet are at a pixel, [h] pixels tall. *)
 let sighting ~feet_x ~feet_y ~h : Sv_readers.Overworld_pokemon.sighting =
@@ -60,7 +60,7 @@ let seen_enough t pokemon =
   List.fold_left
     (fun t _ -> Pokemon_dodge.seen t pokemon)
     t
-    (List.init Sv_walk.Pokemon_tracks.confirm_hits Fun.id)
+    (List.init Sv_avoid.Pokemon_tracks.confirm_hits Fun.id)
 
 let turn pokemon =
   Pokemon_dodge.turn (seen_enough Pokemon_dodge.on_line pokemon) pokemon

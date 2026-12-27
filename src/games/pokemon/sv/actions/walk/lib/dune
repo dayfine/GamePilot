@@ -15,5 +15,6 @@
   gamepilot.sv_rules
   gamepilot.sv_motion
   gamepilot.sv_place
+  gamepilot.sv_avoid
   gamepilot.sv_readers
   gamepilot.sv_actions))
