@@ -24,6 +24,14 @@ let start_at estimate at_ms =
     before = Sent_sticks.left_until (Walk_estimate.sticks estimate) at_ms;
   }
 
+(* Half a second of running turned by 30 degrees ends about this far from where
+   it would have ended straight on. *)
+let elsewhere = 0.25
+
+let holds estimate ~at_ms (pose : Sv_motion.Goal_walk.pose) =
+  let there = Walk_estimate.at estimate ~t_ms:at_ms in
+  Float.hypot (there.x -. pose.x) (there.y -. pose.y) <= elsewhere
+
 let find estimate ~from_ms ~until_ms =
   straight_from (Walk_estimate.sticks estimate) ~from_ms ~to_ms:until_ms
   |> Option.map (start_at estimate)

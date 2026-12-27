@@ -10,6 +10,8 @@ type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 type start = Start.t = { at_ms : float; pose : pose; before : float * float }
 [@@deriving test_matcher, show]
 
+let is want = equal_to ~printer:string_of_bool want
+
 let straight moves ~from_ms ~to_ms =
   let sticks = Estimate.sticks (sent moves standing) in
   Start.straight_from sticks ~from_ms ~to_ms
@@ -76,6 +78,20 @@ let from_where_the_player_is_by_then _ =
             (equal_to ~printer:show_pose (Estimate.at estimate ~t_ms:2_000.))
           ~before:(equal_to ~printer:[%show: float * float] (0., 1.))))
 
+(* At 2 s the player is there; a second later nowhere near. *)
+let holds_near_where_the_player_is_by_then _ =
+  let estimate = sent [ ahead 9_000 ] standing in
+  let there = Estimate.at estimate ~t_ms:2_000. in
+  let holds ?(at_ms = 2_000.) x y =
+    Start.holds estimate ~at_ms
+      { x = there.x +. x; y = there.y +. y; heading = 90. }
+  in
+  let near = [ (0., 0.); (0.24, 0.); (-0.24, 0.); (0., 0.24); (0., -0.24) ]
+  and off = [ (0.26, 0.); (-0.26, 0.); (0., 0.26); (0., -0.26); (0.2, 0.2) ] in
+  assert_that (List.map (fun (x, y) -> holds x y) near) (each (is true));
+  assert_that (List.map (fun (x, y) -> holds x y) off) (each (is false));
+  assert_that (holds ~at_ms:3_000. 0. 0.) (is false)
+
 let () =
   run_test_tt_main
     ("way start"
@@ -90,4 +106,6 @@ let () =
            "none while the camera turns" >:: none_while_the_camera_turns;
            "from where the player is by then"
            >:: from_where_the_player_is_by_then;
+           "holds near where the player is by then"
+           >:: holds_near_where_the_player_is_by_then;
          ])
