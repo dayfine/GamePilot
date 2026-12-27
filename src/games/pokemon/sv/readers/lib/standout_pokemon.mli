@@ -35,3 +35,8 @@ val seen : Effects.measurements -> sighting list
 
 val sightings : Effects.measurements -> Overworld_pokemon.sighting list
 (** {!seen}, the boxes alone. *)
+
+val doubtful : Effects.measurements -> Overworld_pokemon.sighting list
+(** Whatever stands out low in the picture with some grass round it, people and
+    stones too, but not in the player's place: too little to believe a Pokémon
+    by, enough to say that one known to be there still is. *)
