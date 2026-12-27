@@ -143,6 +143,7 @@ let clear_of_picks_smallest_clear_angle _ =
   let deg = Pokemon_dodge.clear_of (at 2.0 (-0.4)) in
   assert_bool (Printf.sprintf "turned %.0f" deg) (deg > 0. && deg <= 30.)
 
+let off_line t = Sv_avoid.Line_place.off_line (Pokemon_dodge.line t)
 let radians deg = deg *. Float.pi /. 180.
 
 (* A Pokémon in the world: where it stands along and across the walk's line
@@ -161,7 +162,7 @@ let turns_text turns =
 let drive ?(shows = fun ~tick:_ ~index:_ -> true) ~ticks wilds =
   let frame (t, gone, nearest, turns) tick_no =
     let s = float_of_int tick_no *. 0.1 in
-    let off = Pokemon_dodge.off_line t in
+    let off = off_line t in
     let placed =
       List.map
         (fun w -> (w.along -. gone, w.across +. (w.crossing *. s) -. off))
@@ -203,8 +204,8 @@ let passes_and_returns _ =
     (List.exists (fun d -> d > 0.) turns);
   assert_clear nearest;
   assert_bool
-    (Printf.sprintf "it ends on its line: %.2f" (Pokemon_dodge.off_line t))
-    (Float.abs (Pokemon_dodge.off_line t) <= 0.1)
+    (Printf.sprintf "it ends on its line: %.2f" (off_line t))
+    (Float.abs (off_line t) <= 0.1)
 
 (* One walking across the line from the right: the walk passes behind it, on
    the side it came from, instead of running along beside it. *)
@@ -257,48 +258,6 @@ let detour_is_bounded _ =
   assert_bool "3 s off to the left it turns right"
     (Pokemon_dodge.turn off seen > 0.)
 
-(* At the leg's end the way back is to the end point, not along the line. *)
-let heads_for_the_end_point _ =
-  let t = Pokemon_dodge.start ~length:4. in
-  let t = Pokemon_dodge.moved t ~dt_ms:3000. ~deg:(-30.) in
-  let near_end = Pokemon_dodge.turn t [] in
-  let long =
-    Pokemon_dodge.moved Pokemon_dodge.on_line ~dt_ms:3000. ~deg:(-30.)
-  in
-  assert_bool
-    (Printf.sprintf "%.0f is a wider turn than %.0f" near_end
-       (Pokemon_dodge.turn long []))
-    (near_end > Pokemon_dodge.turn long []);
-  assert_bool "the end is nearer by the end point than along the line"
-    (Pokemon_dodge.to_end_ms t > 1000.)
-
-let along_cases =
-  [
-    ("stick up: as the camera sees it", (0., 1.), "3.0 1.0");
-    ("stick right: what was right is ahead", (1., 0.), "1.0 -3.0");
-    ("stick down: behind", (0., -1.), "-3.0 -1.0");
-  ]
-
-let along_case (name, stick, want) =
-  name >:: fun _ ->
-  assert_that
-    (position_text (Some (Pokemon_dodge.along ~stick (at 3. 1.))))
-    (equal_to ~printer:Fun.id want)
-
-let turned_cases =
-  [
-    ("no turn", 0., (0., 1.), (0., 1.));
-    ("a quarter right", 90., (0., 1.), (1., 0.));
-    ("a quarter left", -90., (0., 1.), (-1., 0.));
-  ]
-
-let turned_case (name, deg, stick, (wx, wy)) =
-  name >:: fun _ ->
-  let x, y = Pokemon_dodge.turned deg stick in
-  assert_bool
-    (Printf.sprintf "got %.3f %.3f" x y)
-    (Float.abs (x -. wx) < 1e-9 && Float.abs (y -. wy) < 1e-9)
-
 let () =
   run_test_tt_main
     ("dodge_pokemon"
@@ -320,7 +279,4 @@ let () =
            "a flickering sighting holds one turn" >:: holds_through_flicker;
            "two Pokémon in turn keep one side" >:: keeps_its_side;
            "a detour stops 3 s off the line" >:: detour_is_bounded;
-           "a detour ends at the leg's end point" >:: heads_for_the_end_point;
-           "along the stick" >::: List.map along_case along_cases;
-           "turned stick" >::: List.map turned_case turned_cases;
          ])

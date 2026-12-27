@@ -117,7 +117,8 @@ let curious_turn ~stick:(sx, sy) (seen : seen) =
   | _ -> 0.
 
 let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
-  let held = state.deg and off_line = Pokemon_dodge.off_line w.gap in
+  let held = state.deg
+  and off_line = Sv_avoid.Line_place.off_line (Pokemon_dodge.line w.gap) in
   let alert =
     Alert_escape.noticed w.alert ~t_ms ~stick ~held ~off_line seen.marks
   in
@@ -205,7 +206,7 @@ let recording_ms (state : state) ~start ~t_ms =
   float_of_int state.played_ms
   +.
   if state.tail then 0.
-  else Pokemon_dodge.progress ~deg:state.deg ~ms:(t_ms -. start)
+  else Sv_avoid.Line_place.progress ~deg:state.deg ~ms:(t_ms -. start)
 
 (* The recording's own camera turn between two of its ms. *)
 let turned setup ~from_ms ~to_ms =
@@ -377,5 +378,5 @@ let turn_text w ~left ~at_ms =
   Printf.sprintf
     "Pokémon dodging: %s %.0f deg (%.1f s off the line), %d ms left.%s" verb
     w.want
-    (Pokemon_dodge.off_line w.gap)
+    (Sv_avoid.Line_place.off_line (Pokemon_dodge.line w.gap))
     left (ground_text w.ground)
