@@ -8,6 +8,7 @@
 
 #include "blob_find.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <opencv2/imgcodecs.hpp>
@@ -366,6 +367,28 @@ void check_chevron() {
 
 }  // namespace
 
+// The later filters' blobs stand higher in the picture.
+void check_filters_in_order() {
+  cv::Mat frame(30, 20, CV_8UC3, cv::Scalar(0, 0, 0));
+  const std::vector<cv::Rect> boxes{{2, 22, 5, 4}, {8, 12, 6, 3}, {1, 2, 4, 5}};
+  const std::vector<cv::Scalar> colours{{0, 0, 255}, {0, 255, 0}, {255, 0, 0}};
+  FindSpec spec;
+  spec.filters = {ColorRange{{200, 0, 0}, {255, 50, 50}},
+                  ColorRange{{0, 200, 0}, {50, 255, 50}},
+                  ColorRange{{0, 0, 200}, {50, 50, 255}}};
+  for (size_t at = 0; at < boxes.size(); at++)
+    frame(boxes[at]).setTo(colours[at]);
+  const std::vector<Blob> blobs =
+      find_blobs(frame, cv::Rect(0, 0, 20, 30),
+                 map_find(spec, 1, 1, cv::Mat(), cv::Mat()))
+          .blobs;
+  CHECK(blobs.size() == boxes.size());
+  for (size_t at = 0; at < std::min(blobs.size(), boxes.size()); at++) {
+    CHECK(blobs[at].filter == static_cast<int>(at));
+    CHECK(blobs[at].box == boxes[at]);
+  }
+}
+
 // masked: the blob's box scored with the pixels outside the range black, as
 // the fork's filter_by_mask. A red ring around a grey centre scores 0 against
 // a ring on black only when masked.
@@ -483,6 +506,7 @@ int main() {
   check_passes();
   check_line_shares();
   check_find();
+  check_filters_in_order();
   check_masked_score();
   check_hsv_ground();
   check_open_ground_under();

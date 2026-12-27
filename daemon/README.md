@@ -144,6 +144,7 @@ runs frames` uses it to show a run's recorded frames.
 | `src/mgba_backend.*` | mGBA through the bridge's line protocol |
 | `src/probes.*` | probe kinds (`core.color_stats@1`, `core.template_match@1` with its optional ink masks, `core.color_count@1`, `core.line_shares@1`) on frame pixels |
 | `src/blob_find.*` | `core.find@1`: colour filter, 4-connected blobs, size filter, stray share, template score, shape overlap |
+| `src/mask_patches.*` | the patches of touching pixels in a mask, for `src/blob_find.*` |
 | `src/viewport.*` | where the game picture sits in the frame: picture boxes to frame pixels, template scale |
 | `src/work_picture.*` | the gray, resized picture and feature mask that `core.keyframe_match@1` and `core.camera_place@1` share |
 | `src/camera_place.*` | `core.camera_place@1`: SIFT features matched to a point map's points, a camera fitted to them |

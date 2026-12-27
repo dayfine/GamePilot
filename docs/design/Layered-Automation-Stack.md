@@ -94,7 +94,7 @@ on frames and returns raw results with no judgment.
 | `model` (on request) | boxes, labels, scores | tens of milliseconds |
 
 The probes are written on OpenCV (`meanStdDev`, `absdiff`, `matchTemplate` or a port of
-PA's RMSD formula, `inRange` + `connectedComponentsWithStats`). PA's image primitives
+PA's RMSD formula, `inRange` + our own joining of its runs of pixels). PA's image primitives
 (`Kernels`, 129 files whose SIMD flags live in the main `CMakeLists.txt`, `ImageMatch`,
 waterfill) are not compiled: carrying their source list and flags would be the heaviest
 overlay. Only `CoreLib` comes from PA, through upstream's own `SourceFiles.cmake` and

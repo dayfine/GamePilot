@@ -4,6 +4,8 @@
 #include <cmath>
 #include <opencv2/imgproc.hpp>
 
+#include "mask_patches.h"
+
 namespace gamepilot {
 
 namespace {
@@ -15,7 +17,6 @@ constexpr int kOpaqueAlpha = 128;
 constexpr double kMinBrightness = 0.85;
 constexpr double kMaxBrightness = 1.15;
 constexpr int kChannelMax = 255;
-constexpr int kConnectivity = 4;  // waterfill fills left, right, up, down
 
 cv::Scalar bgr_of(const std::array<std::uint8_t, 3>& rgb) {
   return cv::Scalar(rgb[2], rgb[1], rgb[0]);
@@ -121,24 +122,18 @@ cv::Mat opened(const cv::Mat& mask, cv::Size size) {
   return out;
 }
 
+// The fork's waterfill fills left, right, up and down, as patches_of joins.
 void add_blobs(const cv::Mat& area_bgr, const cv::Mat& mask,
                const cv::Mat& ground, int filter, const FrameFind& find,
                const cv::Point& offset, std::vector<Blob>& blobs) {
-  cv::Mat labels;
-  cv::Mat stats;
-  cv::Mat centroids;
-  const int count = cv::connectedComponentsWithStats(
-      mask, labels, stats, centroids, kConnectivity, CV_32S);
-  for (int label = 1; label < count; label++) {
-    const int area = stats.at<int>(label, cv::CC_STAT_AREA);
+  const MaskPatches found = patches_of(mask);
+  for (std::size_t i = 0; i < found.patches.size(); i++) {
+    const cv::Rect box = found.patches[i].box;
+    const int area = found.patches[i].area;
     const auto size = static_cast<std::size_t>(area);
     if (size < find.min_area || (find.max_area != 0 && size > find.max_area)) {
       continue;
     }
-    const cv::Rect box(stats.at<int>(label, cv::CC_STAT_LEFT),
-                       stats.at<int>(label, cv::CC_STAT_TOP),
-                       stats.at<int>(label, cv::CC_STAT_WIDTH),
-                       stats.at<int>(label, cv::CC_STAT_HEIGHT));
     if (!size_passes(find, box)) {
       continue;
     }
@@ -165,9 +160,8 @@ void add_blobs(const cv::Mat& area_bgr, const cv::Mat& mask,
               : ground_share(ground, box, find.ground_margin);
     }
     if (!find.shape.empty()) {
-      cv::Mat own;
-      cv::compare(labels(box), label, own, cv::CMP_EQ);
-      blob.overlap = shape_overlap(own, find.shape);
+      blob.overlap =
+          shape_overlap(patch_mask(found, static_cast<int>(i)), find.shape);
     }
     blobs.push_back(blob);
   }
@@ -230,13 +224,23 @@ FindResult find_blobs(const cv::Mat& bgr, const cv::Rect& pixels,
       cv::bitwise_or(ground, one, ground);
     }
   }
-  for (std::size_t i = 0; i < find.filters.size(); i++) {
-    cv::Mat mask = range_mask(ranged, find.filters[i], find.hsv);
-    if (!find.open.empty()) {
-      mask = opened(mask, find.open);
-    }
-    add_blobs(area, mask, ground, static_cast<int>(i), find, pixels.tl(),
-              result.blobs);
+  // The filters at the same time; their blobs stay in the filters' order.
+  std::vector<std::vector<Blob>> found(find.filters.size());
+  cv::parallel_for_(
+      cv::Range(0, static_cast<int>(find.filters.size())),
+      [&](const cv::Range& some) {
+        for (int i = some.start; i < some.end; i++) {
+          const auto at = static_cast<std::size_t>(i);
+          cv::Mat mask = range_mask(ranged, find.filters[at], find.hsv);
+          if (!find.open.empty()) {
+            mask = opened(mask, find.open);
+          }
+          add_blobs(area, mask, ground, i, find, pixels.tl(), found[at]);
+        }
+      },
+      static_cast<double>(find.filters.size()));
+  for (std::vector<Blob>& blobs : found) {
+    result.blobs.insert(result.blobs.end(), blobs.begin(), blobs.end());
   }
   return result;
 }

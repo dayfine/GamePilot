@@ -131,6 +131,7 @@ add_library(gamepilot_core STATIC
   src/keyframe_match.cpp
   src/live_schedule.cpp
   src/log_tail.cpp
+  src/mask_patches.cpp
   src/mgba_backend.cpp
   src/net.cpp
   src/point_map_store.cpp
@@ -227,6 +228,7 @@ foreach(test blob_find_test board_session_test camera_place_test
              holder_watch_test
              input_lease_test input_record_test keep_awake_test
              keyframe_match_test
+             mask_patches_test
              lockstep_speed_test probes_test
              run_history_test run_scope_test stop_grace_test
              switch_backend_test
