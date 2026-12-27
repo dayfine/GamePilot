@@ -6,12 +6,18 @@
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_dodging))
 
 (tests
- (names test_next_way test_way_start test_walk_so_far test_way_taken)
+ (names
+  test_next_way
+  test_way_start
+  test_walk_so_far
+  test_way_taken
+  test_known_on_plane)
  (modules
   test_next_way
   test_way_start
   test_walk_so_far
   test_way_taken
+  test_known_on_plane
   made_up_walk)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
@@ -23,4 +29,5 @@
   gamepilot.sv_motion
   gamepilot.sv_ways
   gamepilot.sv_place
+  gamepilot.sv_avoid
   gamepilot.sv_dodging))
