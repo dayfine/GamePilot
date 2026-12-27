@@ -88,7 +88,7 @@ let shaded_pink =
 
 (* The whole body before its bright part: the first one read is kept. *)
 let rules = [ yellow; orange; light_blue; shaded_pink; hot_pink ]
-let pieces colour = List.filter (Standout_colours.is colour)
+let of_colour colour = List.filter (Standout_colours.is colour)
 
 (* Arven's vest is yellow, and his pack beside it olive: in the sun half as large
    as the vest, or more, in pieces up to the vest's width away. *)
@@ -110,96 +110,48 @@ let most_ring =
    the player or a hill's edge, but not so yellow: more of it is as green as
    paint. *)
 let most_paint = Standout_looks.low_warm_look.paint_of_warm
-let sum_in box blobs = pixels_of_all (List.filter (inside box) blobs)
-let warm_in around box = Float.max 1. (sum_in box around.warms)
 
 let unpainted around box =
-  let paint = sum_in box around.paints in
-  within most_paint (paint /. warm_in around box)
+  let sum_in blobs = pixels_of_all (List.filter (inside box) blobs) in
+  within most_paint (sum_in around.paints /. Float.max 1. (sum_in around.warms))
 
-(* The player's brown hair shines yellow on about a third of it, seen from the
-   front in a station's hall; most of a Raichu's or a Girafarig's body is. *)
-let least_yellow_of_warm = 0.5
-
-let behind_player around box ~px =
-  Standout_place.behind_players_legs box
-  && px >= least_yellow_of_warm *. warm_in around box
-
-let yellow_though_hidden around box ~px =
-  (Standout_place.beside_players_middle box || behind_player around box ~px)
-  && Standout_place.feet_shown box
-  && unpainted around box
-
-let possible rule around box ~px =
+let possible rule around box =
   rule.possible box
   || rule.colour = Standout_colours.Yellow
-     && yellow_though_hidden around box ~px
+     && Standout_place.possible_beside_hair_and_pack box
+     && unpainted around box
 
-(* What the arm hides of a body is not a part of it that is hollow. *)
-let shown =
-  let area b = width b *. height b in
-  List.fold_left (fun a part -> a +. area part) 0.
-
-let fits rule around box ~parts ~px ~ring =
+let fits rule around box ~px ~ring =
   let w = width box and h = height box in
   within rule.aspect (w /. h)
-  && within rule.solid (px /. shown parts)
+  && within rule.solid (px /. (w *. h))
   && within rule.tall h && w >= rule.least_width && px >= rule.least_px
-  && ring >= rule.least_ring
-  && possible rule around box ~px
+  && ring >= rule.least_ring && possible rule around box
 
-let box_of_part = function
-  | [] -> None
-  | first :: rest -> Some (box_around first rest)
-
-let body around rule parts =
-  let pieces = List.concat parts in
+let body around rule pieces =
   let px = pixels_of_all pieces and ring = most_ring pieces in
   match pieces with
   | [] -> None
   | first :: rest ->
       let box = box_around first rest in
-      let parts = List.filter_map box_of_part parts in
       if
-        fits rule around box ~parts ~px ~ring
+        fits rule around box ~px ~ring
         && not (on_a_pack ~olives:around.olives ~px box)
       then Some box
       else None
-
-(* The player's arm swings before a Pokémon behind it and cuts it in two. *)
-let arm_px = 24.
-
-let past_arm a b =
-  let one_body p q =
-    let p = box_around p [] and q = box_around q [] in
-    Standout_place.beside_player p
-    && Standout_place.beside_player q
-    && closer_than arm_px p q
-  in
-  List.exists (fun p -> List.exists (one_body p) b) a
-
-(* Each body as the parts of it that show. *)
-let joined_past_arm parts =
-  let add bodies part =
-    let same, others = List.partition (List.exists (past_arm part)) bodies in
-    (part :: List.concat same) :: others
-  in
-  List.fold_left add [] parts
-
-let bodies_of rule blobs =
-  let parts = pieces rule.colour blobs |> joined in
-  if rule.colour = Standout_colours.Yellow then joined_past_arm parts
-  else List.map (fun part -> [ part ]) parts
 
 let seen all =
   let blobs = List.filter (fun b -> usable b) all in
   let around =
     {
-      olives = pieces Standout_colours.Olive blobs;
-      warms = pieces Standout_colours.Warm all;
-      paints = pieces Standout_colours.Wall_paint all;
+      olives = of_colour Standout_colours.Olive blobs;
+      warms = of_colour Standout_colours.Warm all;
+      paints = of_colour Standout_colours.Wall_paint all;
     }
   in
   List.concat_map
-    (fun rule -> bodies_of rule blobs |> List.filter_map (body around rule))
+    (fun rule ->
+      of_colour rule.colour blobs
+      |> joined
+      |> List.filter_map (body around rule))
     rules

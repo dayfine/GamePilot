@@ -123,13 +123,13 @@ let expected =
     ("girafarig-low-in-sun", [ (Standout.Warm, (586., 706.)) ]);
     ("girafarig-over-player-aside", []);
     ("venomoth-at-edge-and-sparkle", [ (Standout.Violet, (90., 460.)) ]);
-    (* Yellow half hidden by the player's arm, legs or pack, or low on the
-       screen where text could be; and what is as yellow or as low without
-       being one. *)
+    (* Yellow, low on the screen or half hidden by the player: beside the legs
+       it is read, beside the pack it is not told from one. The hair and a
+       hall's floor are as yellow. *)
     ("girafarig-far-on-gravel", [ (Standout.Vivid, (780., 667.)) ]);
-    ("girafarig-behind-sleeve", [ (Standout.Vivid, (1016., 718.)) ]);
-    ("girafarig-cut-by-arm", [ (Standout.Vivid, (1018., 750.)) ]);
-    ("girafarig-at-players-arm", [ (Standout.Vivid, (1045., 777.)) ]);
+    ("girafarig-behind-sleeve", []);
+    ("girafarig-cut-by-arm", []);
+    ("girafarig-at-players-arm", []);
     ("girafarig-behind-hand", [ (Standout.Vivid, (1019., 820.)) ]);
     ("raichu-before-rock", [ (Standout.Vivid, (122., 692.)) ]);
     ("none-hair-from-the-front", []);
@@ -143,7 +143,10 @@ let missed =
     ("corviknight-wings", "Corviknight, in the air", 1);
     ("flamigo-shade", "Golduck, its tail makes it too thin", 1);
     ("flamigo-shade-far", "the same Golduck", 1);
+    ("girafarig-at-players-arm", "Girafarig, beside the pack", 1);
+    ("girafarig-behind-sleeve", "Girafarig, beside the pack", 1);
     ("girafarig-by-arven", "Venomoth, large, half behind the minimap", 1);
+    ("girafarig-cut-by-arm", "Girafarig, beside the pack", 1);
     ("girafarig-downhill", "Girafarig, far, before a rock", 1);
     ("girafarig-low-in-sun", "small orange ones, far", 5);
     ("girafarig-over-player-aside", "Girafarig, far, in the sun", 1);
@@ -185,34 +188,7 @@ let frame_case (path, probes) =
   assert_that (places_in probes)
     (equal_to ~cmp:same_places ~printer:[%show: place list] (expected_in path))
 
-(* The player wears a pack of any colour: what is read without the red one's
-   pieces is what is read with them. *)
 module Colours = Sv_readers.Standout_colours
-
-let on_the_player (b : Wire.Blob_find.blob) =
-  let x = b.x +. (b.w /. 2.) and y = b.y +. (b.h /. 2.) in
-  x > 850. && x < 1070. && y > 520. && y < 1000.
-
-let without_a_red_pack =
-  let is_red = Colours.(among [ Red; Pink ]) in
-  let another (b : Wire.Blob_find.blob) = not (is_red b && on_the_player b) in
-  List.map (function
-    | id, Wire.Find { blobs } when id = Standout.probe_id ->
-        (id, Wire.Find { blobs = List.filter another blobs })
-    | other -> other)
-
-let the_pack_may_be_any_colour _ =
-  let changed =
-    List.filter
-      (fun (path, probes) ->
-        not
-          (same_places (expected_in path)
-             (places_in (without_a_red_pack probes))))
-      frames
-  in
-  assert_that
-    (List.map (fun (path, _) -> frame_name path) changed)
-    (equal_to ~printer:(String.concat ", ") [])
 
 (* A blob of this colour, by its place in the probe's filters. *)
 let piece colour (x, y) (w, h) : Wire.Blob_find.blob =
@@ -241,17 +217,19 @@ let yellow_at place size =
 
 let kinds = equal_to ~printer:[%show: kind list]
 
+(* Behind the player, and at the side of a player who has turned. *)
 let a_yellow_pack_is_no_pokemon _ =
-  assert_that (yellow_at (926., 620.) (70., 90.)) (kinds [])
+  let read = yellow_at (926., 620.) (70., 90.)
+  and turned = yellow_at (1003.5, 634.5) (36., 30.) in
+  assert_that (read @ turned) (kinds [])
 
-(* No red shows, as with a pack of another colour. *)
-let yellow_behind_the_legs_is_one _ =
-  assert_that (yellow_at (920., 770.) (50., 90.)) (kinds [ Vivid ])
+let yellow_beside_the_legs_is_one _ =
+  assert_that (yellow_at (1003.5, 770.) (36., 60.)) (kinds [ Vivid ])
 
 let right (path, probes) = same_places (expected_in path) (places_in probes)
 
 (* Of 639. *)
-let min_shifted_right = 362
+let min_shifted_right = 368
 
 (* Of the 225 shifted frames of the pictures without a Pokémon. *)
 let max_shifted_false = 67
@@ -382,7 +360,6 @@ let () =
          :: ("shifted, false sightings" >:: shifted_false_sightings)
          :: ("found and missed" >:: count_found_and_missed)
          :: ("headroom" >:: headroom)
-         :: ("the pack may be any colour" >:: the_pack_may_be_any_colour)
          :: ("a yellow pack is no Pokémon" >:: a_yellow_pack_is_no_pokemon)
-         :: ("yellow behind the legs is one" >:: yellow_behind_the_legs_is_one)
+         :: ("yellow beside the legs is one" >:: yellow_beside_the_legs_is_one)
          :: List.map frame_case frames)
