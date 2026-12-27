@@ -24,8 +24,7 @@ let heading t = t.heading
 let place t = Path.place t.path (t.x, t.y)
 
 let on_plane t ~ahead ~side =
-  let c = cos (radians t.heading) and s = sin (radians t.heading) in
-  (t.x +. (ahead *. c) -. (side *. s), t.y +. (ahead *. s) +. (side *. c))
+  Plane_frame.placed { at = (t.x, t.y); heading = t.heading } (ahead, side)
 
 let clamp_to_path path (x, y) =
   let pl = Path.place path (x, y) in
@@ -61,10 +60,10 @@ let to_line t =
       Float.min look_ahead (Path.length t.path -. pl.along)
     else look_ahead
   in
-  let h = radians pl.heading in
   toward t
-    ( t.x +. (pl.across *. sin h) +. (ahead *. cos h),
-      t.y -. (pl.across *. cos h) +. (ahead *. sin h) )
+    (Plane_frame.placed
+       { at = (t.x, t.y); heading = pl.heading }
+       (ahead, -.pl.across))
 
 (* The camera may have turned more or less than the recording did. *)
 let along_line t = Float.round (Path.wrap ((place t).heading -. t.heading))

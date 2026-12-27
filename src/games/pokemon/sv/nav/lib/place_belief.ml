@@ -58,11 +58,6 @@ let from seen =
 
 let start ?error ~t_ms place = from (seen ?error t_ms place)
 let earlier ms late_s = ms -. (ms_per_s *. late_s)
-let half_turn = 180.
-
-let turn_by degrees (x, y) =
-  let angle = degrees *. Float.pi /. half_turn in
-  ((x *. cos angle) +. (y *. sin angle), (y *. cos angle) -. (x *. sin angle))
 
 (* The player runs a moment after the stick is pushed, so the count begins this
    much before the place, for the sticks still at work there. *)
@@ -77,12 +72,12 @@ let counted { motion; sent } (seen : seen) until_ms : Goal_walk.pose =
     let run to_ms = Sent_sticks.run_on sent motion ~from_ms seen.place ~to_ms in
     let first = run since_ms and last = run until_ms in
     let turned = seen.place.heading -. first.heading in
-    let x, y = turn_by turned (last.x -. first.x, last.y -. first.y) in
-    {
-      x = seen.place.x +. x;
-      y = seen.place.y +. y;
-      heading = Route.wrap (last.heading +. turned);
-    }
+    let y, x =
+      Plane_frame.placed
+        { at = (seen.place.y, seen.place.x); heading = turned }
+        (last.y -. first.y, last.x -. first.x)
+    in
+    { x; y; heading = Route.wrap (last.heading +. turned) }
 
 let at sticks t ~t_ms = counted sticks t.seen t_ms
 let due sticks t ~t_ms = counted sticks t.seen (earlier t_ms t.seen.late_s)
