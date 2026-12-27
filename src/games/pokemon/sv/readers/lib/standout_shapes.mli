@@ -10,6 +10,9 @@ val width : box -> float
 val height : box -> float
 (** Down. *)
 
+val inside : box -> Wire.Blob_find.blob -> bool
+(** Whether a piece's middle is in the box. *)
+
 val touch : box -> box -> bool
 (** They lie as close as the pieces of one Pokémon. *)
 

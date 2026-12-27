@@ -33,3 +33,10 @@ let possible_but_low = in_open player
 let clear player b = in_open player b && not (part_of_a_person b)
 let possible = clear player
 let possible_beside_player = clear players_middle
+
+(* Where the middle of the hair or of the pack is as the player turns: either may
+   be yellow. *)
+let hair_and_pack = { player with top = 490.; bottom = 760. }
+
+let possible_beside_hair_and_pack b =
+  in_open players_middle b && in_open hair_and_pack b
