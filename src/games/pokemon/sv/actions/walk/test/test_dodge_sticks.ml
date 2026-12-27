@@ -705,6 +705,14 @@ let cliff_fall_aborts_walk_immediately _ =
   in
   assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "leg_fell"))
 
+let a_refused_stick_fails _ =
+  let steps, sent, _ = fake ~seen:(fun _ -> []) () in
+  let played = Dodge_sticks.play steps [ { (forward 3000) with x = 1.2 } ] in
+  assert_that
+    (Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code) played)
+    (is_error_and_holds (equal_to ~printer:Fun.id "stick_refused"));
+  assert_that (sent ()) is_empty
+
 let () =
   run_test_tt_main
     ("dodge_sticks"
@@ -756,6 +764,7 @@ let () =
            >:: ground_centering_stays_quiet_when_center_open;
            "walkable-ground centring stays quiet when all sectors read low"
            >:: ground_centering_stays_quiet_when_all_sectors_low;
+           "a stick the daemon refuses fails the walk" >:: a_refused_stick_fails;
            "cliff fall aborts walk immediately with leg_fell"
            >:: cliff_fall_aborts_walk_immediately;
          ])

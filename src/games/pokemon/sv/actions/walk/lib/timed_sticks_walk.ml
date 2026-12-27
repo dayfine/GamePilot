@@ -3,10 +3,10 @@ module Input = Sv_actions.Story_input
 open Walk_and_talk_steps
 
 let blind steps moves =
-  (match List.filter_map (Input.stick_move_press ~release_ms:0) moves with
-  | [] -> ()
-  | presses -> steps.submit presses);
-  Ok ()
+  match Input.stick_move_presses ~release_ms:0 moves with
+  | Error why -> Error (Engine_run.Failure.cause "stick_refused" why)
+  | Ok [] -> Ok ()
+  | Ok presses -> Ok (steps.submit presses)
 
 let battle_at at_ms = Dodge_sticks.Battle { at_ms; heading_deg = None }
 

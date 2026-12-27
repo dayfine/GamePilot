@@ -21,7 +21,8 @@ let play_sticks steps ~name moves =
     ~on_stop:(fun () ->
       log steps ~name "reached the talk; the sticks left are skipped.")
     (fun move ->
-      Ok (Input.stick_move steps.submit move ~release_ms:indoor_release_ms))
+      Input.stick_move steps.submit move ~release_ms:indoor_release_ms
+      |> Result.map_error (Engine_run.Failure.cause "stick_refused"))
     moves
 
 let camera_heading steps ~name =

@@ -47,11 +47,10 @@ let turn_back steps heading_deg =
       face deg
 
 let rec play_from steps moves ~hold_ms ~resumes =
-  match
-    List.filter_map (Input.stick_move_press ~release_ms:0) (last ~hold_ms moves)
-  with
-  | [] -> Ok ()
-  | presses -> (
+  match Input.stick_move_presses ~release_ms:0 (last ~hold_ms moves) with
+  | Error why -> Error (steps.failed "stick_refused" why)
+  | Ok [] -> Ok ()
+  | Ok presses -> (
       let start = steps.now () in
       match steps.race_until_battle presses with
       | None -> Ok ()

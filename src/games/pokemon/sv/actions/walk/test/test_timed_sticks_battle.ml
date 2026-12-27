@@ -332,9 +332,8 @@ let test_no_wild_move_sends_one_batch _ =
     (walk_piece ~wild:(Fight None) console)
     (is_ok_and_holds (equal_to ()));
   let piece_batch =
-    List.filter_map
-      (Sv_actions.Story_input.stick_move_press ~release_ms:0)
-      piece
+    Result.get_ok
+      (Sv_actions.Story_input.stick_move_presses ~release_ms:0 piece)
   in
   assert_that
     (console.submitted () = [ piece_batch ])
@@ -432,6 +431,27 @@ let test_no_dialog_fails_on_a_talk _ =
     (Sv_walk.Timed_sticks.play ~no_dialog:true (cut_by_talk ()) piece)
     (is_error_and_holds (field code (equal_to "unexpected_dialog")))
 
+(* A stick with an axis past 1 fails the walk and is not sent, whichever way its
+   sticks are played. *)
+let refused_code path wild =
+  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 () in
+  let walk = { Sv_rules.Walk_args.default with wild; path } in
+  let res =
+    WT.walk console.steps ~name:"w" ~from:(Sv_walk.Travel_change.Known On_foot)
+      ~ends_on_foot:false walk
+    |> Result.map ignore
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that (console.played ()) is_empty;
+  res
+
+let test_a_refused_stick_fails_the_walk _ =
+  let sticks = [ move 1.2 1. 1000 ] in
+  let refused = is_error_and_holds (equal_to ~printer:Fun.id "stick_refused") in
+  assert_that (refused_code (Timed_sticks sticks) (Fight (Some 0))) refused;
+  assert_that (refused_code (Timed_sticks sticks) (Fight None)) refused;
+  assert_that (refused_code (Sticks sticks) (Fight None)) refused
+
 let () =
   run_test_tt_main
     ("timed sticks over a wild battle"
@@ -456,4 +476,6 @@ let () =
            "a talk that cuts the moves ends them" >:: test_talk_ends_the_moves;
            "with no_dialog a talk that cuts the moves fails them"
            >:: test_no_dialog_fails_on_a_talk;
+           "a stick with an axis past 1 fails the walk, however it is played"
+           >:: test_a_refused_stick_fails_the_walk;
          ])

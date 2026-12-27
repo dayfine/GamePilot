@@ -35,6 +35,7 @@ type game_steps = {
 }
 
 open Dodge_frame
+open Stick_turns
 module Taps = Walk_camera_taps
 
 let ( let* ) = Result.bind
@@ -205,8 +206,9 @@ let rec play_from setup steps moves ~hold_ms (state : state) =
     match state.tap with Some t -> Taps.with_tap t recorded | None -> recorded
   in
   match presses state.deg rest with
-  | [] -> Ok ()
-  | batch ->
+  | Error why -> Error (steps.failed "stick_refused" why)
+  | Ok [] -> Ok ()
+  | Ok batch ->
       let clock = batch_clock setup state ~hold_ms recorded rest in
       let turn ~t_ms seen =
         let _, _, _, f = clock t_ms in
