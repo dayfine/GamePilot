@@ -27,6 +27,23 @@ let start motion ~picture_lag_ms ~tilt pose =
 
 let for_belief { motion; sent; _ } : Place_belief.sticks = { motion; sent }
 let at t ~t_ms = Place_belief.at (for_belief t) t.belief ~t_ms
+let origin : Sv_motion.Goal_walk.pose = { x = 0.; y = 0.; heading = 0. }
+
+(* Both run from one place, so a place read since [asked_ms] moves both. *)
+let reckoned t ~asked_ms ~start_ms ~now_ms : Sv_motion.Goal_walk.pose =
+  let run sent ~to_ms =
+    Sv_motion.Sent_sticks.run_on sent t.motion ~from_ms:asked_ms origin ~to_ms
+  in
+  let then_ =
+    run (Sv_motion.Sent_sticks.asked_by t.sent asked_ms) ~to_ms:start_ms
+  and ran = run t.sent ~to_ms:now_ms
+  and now = at t ~t_ms:now_ms in
+  let y, x =
+    Sv_motion.Plane_frame.(carried ~from:(of_pose ran) ~onto:(of_pose now))
+      (then_.y, then_.x)
+  in
+  let heading = now.heading +. then_.heading -. ran.heading in
+  { x; y; heading = Sv_rules.Goal_route.wrap heading }
 
 (* The player stands where the walk starts until its first sticks. *)
 let begun t ~t_ms =
@@ -85,6 +102,9 @@ let tilt_read t ~taken_ms tilt =
 let look t picture =
   let belief, believed = Place_belief.look (for_belief t) t.belief picture in
   ({ t with belief }, believed)
+
+let take t picture =
+  { t with belief = Place_belief.take (for_belief t) t.belief picture }
 
 let set_down t ~error ~t_ms pose =
   { t with belief = Place_belief.start ~error ~t_ms pose }

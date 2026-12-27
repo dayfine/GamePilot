@@ -46,6 +46,9 @@ val on_screen : t -> t_ms:float -> t
 val look : t -> Place_belief.picture -> t * Place_belief.believed option
 (** {!Place_belief.look}. *)
 
+val take : t -> Place_belief.picture -> t
+(** {!Place_belief.take}. *)
+
 val set_down : t -> error:float -> t_ms:float -> Sv_motion.Goal_walk.pose -> t
 (** The player is about here from this time on, as after a flee: only a guess,
     [error] off at most. The places doubted before are forgotten. *)
@@ -58,6 +61,16 @@ val tilt_read : t -> taken_ms:float -> float -> t
 
 val at : t -> t_ms:float -> Sv_motion.Goal_walk.pose
 (** The player's place and the camera's heading at this time. *)
+
+val reckoned :
+  t ->
+  asked_ms:float ->
+  start_ms:float ->
+  now_ms:float ->
+  Sv_motion.Goal_walk.pose
+(** Where the sticks asked for up to [asked_ms] alone would have had the player
+    at [start_ms], on the plane as the estimate knows it at [now_ms]: where a
+    stretch of sticks worked out then begins. *)
 
 val tilt : t -> t_ms:float -> float
 (** How far down the camera looks at this time; for a time before the last tilt

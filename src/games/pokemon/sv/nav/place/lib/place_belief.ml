@@ -19,7 +19,7 @@ type picture = {
   place : Sv_motion.Goal_walk.pose;
 }
 
-type why = As_counted | Held | Count_was_off
+type why = As_counted | Held | Count_was_off | Taken
 type believed = { late_ms : float; why : why }
 
 type verdict = {
@@ -31,7 +31,8 @@ type verdict = {
 type t = {
   seen : seen;
   known : bool;
-      (** a place was where it was due: until then [seen] may be a guess *)
+      (** a place was where it was due, or was taken: until then [seen] may be a
+          guess *)
   odd : seen option;  (** the place of the picture before, when doubted *)
   stays : doubted list;  (** the doubted that show one place, oldest first *)
   stays_near_count : bool;  (** the count was near when they began *)
@@ -249,9 +250,10 @@ let believe t picture ~late_s why =
   let seen =
     match why with
     | Held -> seen picture.read_ms picture.place
-    | As_counted | Count_was_off -> seen ~late_s picture.taken_ms picture.place
+    | As_counted | Count_was_off | Taken ->
+        seen ~late_s picture.taken_ms picture.place
   in
-  let known = t.known || why = As_counted in
+  let known = t.known || why = As_counted || why = Taken in
   ({ (from seen) with known }, Some { late_ms = ms_per_s *. late_s; why })
 
 (* A place that is not where it was due, [there]. *)
@@ -284,5 +286,10 @@ let look sticks t (picture : picture) =
   let due = due sticks t ~t_ms:picture.taken_ms in
   let t, believed = judged sticks t picture in
   ({ t with last = Some { picture; due; believed } }, believed)
+
+let take sticks t (picture : picture) =
+  let due = due sticks t ~t_ms:picture.taken_ms in
+  let t, believed = believe t picture ~late_s:t.seen.late_s Taken in
+  { t with last = Some { picture; due; believed } }
 
 let last_verdict t = t.last

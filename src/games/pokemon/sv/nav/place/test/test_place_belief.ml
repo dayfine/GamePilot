@@ -9,7 +9,8 @@ module Belief = Sv_place.Place_belief
 module Args = Sv_rules.Walk_args
 module Json = Yojson.Safe.Util
 
-type why = Belief.why = As_counted | Held | Count_was_off [@@deriving show]
+type why = Belief.why = As_counted | Held | Count_was_off | Taken
+[@@deriving show]
 
 type believed = Belief.believed = { late_ms : float; why : why }
 [@@deriving show]
@@ -21,7 +22,9 @@ type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 type walk = { sticks : Belief.sticks; belief : Belief.t }
 
 let walk ?error moves =
-  let sent = Sv_motion.Sent_sticks.(add none { from_ms = 0.; moves }) in
+  let sent =
+    Sv_motion.Sent_sticks.(add none { asked_ms = 0.; from_ms = 0.; moves })
+  in
   {
     sticks = { motion = Sv_motion.Motion.on_foot; sent };
     belief = Belief.start ?error ~t_ms:0. { x = 0.; y = 0.; heading = 0. };
@@ -186,6 +189,23 @@ let test_set_down _ =
   (* The place doubted before bears nothing out. *)
   assert_that (why_of_last (after t [ (6., ahead 21.9) ])) is_none
 
+(* Six off the guess, which would be doubted. *)
+let test_taken_whatever_the_sticks_say _ =
+  let t, _ = after (running ()) [ (1., ahead 0.9) ] in
+  let t = set_down t ~error:0.6 ~t_ms:5000. (pose 9. 9. 0.) in
+  let picture : Belief.picture =
+    { taken_ms = 6000.; read_ms = 6300.; place = pose 9. 3. 0. }
+  in
+  let t = { t with belief = Belief.take t.sticks t.belief picture } in
+  let verdict = Option.get (Belief.last_verdict t.belief) in
+  let why = Option.map (fun b -> b.Belief.why) verdict.believed in
+  assert_that why (believed Belief.Taken);
+  assert_that (due t ~t_ms:7000.).y (float_equal ~epsilon:0.05 4.);
+  (* No longer a guess, so a second one 2 off does not bear out the first. *)
+  assert_that
+    (why_of_last (after t [ (7., pose 11. 4. 0.); (8., pose 11. 5. 0.) ]))
+    is_none
+
 (* The recorded walks. *)
 
 let ms json = float_of_int (Json.to_int json)
@@ -295,5 +315,6 @@ let () =
            >:: test_where_the_player_is_after_a_late_picture;
            "the last verdict" >:: test_the_last_verdict;
            "set down" >:: test_set_down;
+           "taken" >:: test_taken_whatever_the_sticks_say;
            "the recorded walks" >:: test_the_recorded_walks;
          ])

@@ -13,3 +13,5 @@ let seen_from { at = x, y; heading } (along, across) =
 let placed { at = x, y; heading } (ahead, side) =
   let c = cos (radians heading) and s = sin (radians heading) in
   (x +. (ahead *. c) -. (side *. s), y +. (ahead *. s) +. (side *. c))
+
+let carried ~from ~onto p = placed onto (seen_from from p)

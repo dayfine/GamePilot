@@ -17,3 +17,6 @@ val seen_from : t -> point -> point
 
 val placed : t -> point -> point
 (** The place that far ahead and to the right: {!seen_from} back. *)
+
+val carried : from:t -> onto:t -> point -> point
+(** The place that is seen from [onto] as this one is from [from]. *)

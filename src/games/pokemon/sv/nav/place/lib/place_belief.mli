@@ -17,7 +17,8 @@ type t
 val start : ?error:float -> t_ms:float -> Sv_motion.Goal_walk.pose -> t
 (** The player is here at this time. [error] is how far off the place may be,
     that of a place read when left out. A place up to 3 off can still be borne
-    out, however small [error] is, until one is where it was due. *)
+    out, however small [error] is, until one is where it was due or is taken
+    ({!take}). *)
 
 val stood : t -> until_ms:float -> t
 (** The player stood there until this time: their place is no less sure for the
@@ -47,11 +48,12 @@ type why =
   | Count_was_off
       (** the last places moved as the sticks did, all as far beside the count
       *)
+  | Taken  (** whatever the sticks say ({!take}) *)
 
 type believed = {
   late_ms : float;
       (** how much later than sent the picture shows the sticks, told by the
-          heading it was due to show *)
+          heading it was due to show; for one [Taken], as late as the last *)
   why : why;
 }
 (** What is made of a picture whose place is believed. *)
@@ -60,6 +62,10 @@ val look : sticks -> t -> picture -> t * believed option
 (** After this picture; [None] when its place is doubted. The count goes on from
     a believed place: from the picture's time, or for a player who is [Held]
     from [read_ms], as the sticks did not move them until then. *)
+
+val take : sticks -> t -> picture -> t
+(** After this picture, believed whatever the sticks say: for the first since a
+    {!start} that is known to be further off than a place read. *)
 
 type verdict = {
   picture : picture;
@@ -70,5 +76,5 @@ type verdict = {
 (** One look, and what came of it. *)
 
 val last_verdict : t -> verdict option
-(** What {!look} made of the last picture, for the log; [None] before the first
-    one. *)
+(** What {!look} or {!take} made of the last picture, for the log; [None] before
+    the first one. *)
