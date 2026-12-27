@@ -21,7 +21,8 @@ let backdrop_side = 700.
 let minimap = { left = 1560.; right = 1590.; top = 720.; bottom = 755. }
 let subtitle_top = 780.
 
-(* Letters read up to 42 px tall, two of them joined. *)
+(* Joined letters read up to 49.5 px tall; with something pale behind them they
+   can pass this. *)
 let letter_height = 50.
 
 let usable ?(near = false) (b : Wire.Blob_find.blob) =

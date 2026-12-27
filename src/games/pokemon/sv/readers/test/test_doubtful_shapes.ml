@@ -70,6 +70,7 @@ let nothing_low _ =
       "golduck-and-flamigo";
       "none-river";
       "none-station-door-from-lawn";
+      "none-station-door-panel";
       "raichu-and-girafarig-sun";
       "raichu-far-shade";
       "venomoth-and-chansey";
@@ -101,18 +102,22 @@ let shifted_frames = fixture "standout-pokemon.shifted"
 (* Where the subtitles' rows begin. *)
 let subtitle_top = 780.
 
-(* Its subtitle has the tallest letters. *)
+(* Where the text begins. In the first its letters join when the colours shift;
+   the second has two that are joined and taller. *)
+let subtitles =
+  [ ("girafarig-behind-player", 0.); ("girafarig-by-waterfall", 500.) ]
+
 let no_letters _ =
-  let of_the_talk = List.filter (fun (n, _) -> n = "girafarig-behind-player") in
-  let in_rows (s : Sv_readers.Overworld_pokemon.sighting) =
-    s.y >= subtitle_top
+  let in_text left (s : Sv_readers.Overworld_pokemon.sighting) =
+    s.x >= left && s.y >= subtitle_top
   in
-  let read (_, m) =
-    List.filter in_rows (Standout.doubtful m) |> List.map feet
+  let read (name, left) =
+    List.filter (fun (n, _) -> n = name) (frames @ shifted_frames)
+    |> List.concat_map (fun (_, m) -> Standout.doubtful m)
+    |> List.filter (in_text left)
+    |> List.map feet
   in
-  assert_that
-    (List.concat_map read (of_the_talk (frames @ shifted_frames)))
-    is_empty
+  assert_that (List.concat_map read subtitles) is_empty
 
 let shifted_floor _ =
   let of_wild =

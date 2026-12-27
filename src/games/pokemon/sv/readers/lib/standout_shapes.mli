@@ -30,7 +30,8 @@ val within : range -> float -> bool
 
 val usable : ?near:bool -> Wire.Blob_find.blob -> bool
 (** Not a whole backdrop's, the minimap's or the subtitles' rows'; with [near]
-    what is taller than 50 px, as no letter is, counts in those rows too. *)
+    what is taller than 50 px, as letters alone are not, counts in those rows
+    too. *)
 
 val joined : Wire.Blob_find.blob list -> Wire.Blob_find.blob list list
 (** Those that touch, together. *)
