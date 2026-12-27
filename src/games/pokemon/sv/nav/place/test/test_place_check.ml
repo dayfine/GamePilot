@@ -141,6 +141,32 @@ let test_headings_across_the_half_turn _ =
     (Check.judge [ read 0. 0. 179.; read 0. 0. (-177.) ])
     (agreed (at 0. 0. (-179.)))
 
+let looks_down ?(sure = sure) tilt =
+  read ~hit:{ sure with camera = { sure.camera with tilt } } 4. 7. 30.
+
+let test_the_tilt_is_the_middle_of_the_clear_maps _ =
+  let unclear = { sure with inliers = 3 } in
+  assert_that
+    (Check.tilt
+       [
+         looks_down 31.;
+         looks_down 34.;
+         looks_down 90.;
+         looks_down ~sure:unclear 0.;
+       ])
+    (equal_to (Some 34.));
+  assert_that (Check.tilt [ looks_down 31. ]) (equal_to None)
+
+let test_the_tilt_of_faint_maps _ =
+  let faint = looks_down ~sure:{ sure with inliers = 15 } in
+  assert_that
+    (Check.tilt [ faint 31.; faint 33.; faint 60. ])
+    (equal_to (Some 33.));
+  assert_that (Check.tilt [ faint 31.; faint 33. ]) (equal_to None);
+  assert_that
+    (Check.tilt [ faint 60.; looks_down 30.; looks_down 32. ])
+    (equal_to (Some 31.))
+
 let () =
   run_test_tt_main
     ("place_check"
@@ -161,6 +187,9 @@ let () =
            "a strong rival" >:: test_a_strong_rival;
            "a wide spread" >:: test_a_wide_spread;
            "any spread too wide" >:: test_any_spread_too_wide;
+           "the tilt is the middle of the clear maps"
+           >:: test_the_tilt_is_the_middle_of_the_clear_maps;
+           "the tilt of faint maps" >:: test_the_tilt_of_faint_maps;
            "the larger group wins" >:: test_the_larger_group_wins;
            "a tiny spread does not vouch" >:: test_a_tiny_spread_does_not_vouch;
            "headings across the half turn"
