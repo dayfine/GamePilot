@@ -15,7 +15,8 @@ module Round = Roamer_round
 type config = {
   fly_slot : int;
   repels : string list;
-  roamer_route : (unit -> int option) option;
+  roamer_route :
+    (unit -> (int option, Pokemon_engine.Failure.cause) result) option;
 }
 
 let search_route = 7
@@ -177,9 +178,10 @@ and through ~log config ~reading r repel tries =
   else through ~log config ~reading r repel (tries + 1)
 
 (* With the roamer's route read (the catch's), the grass only while it is on
-   Route 7, else the gate again: {!Roamer_area} says why. Not in the fork. *)
+   Route 7, else the gate again: {!Roamer_area} says why. A route not read is
+   searched anyway; a Pokédex still open ends the search. Not in the fork. *)
 and outside ~log config ~reading r repel =
-  match Option.map (fun read -> read ()) config.roamer_route with
+  match Option.map (fun ask -> M.raise_error (ask ())) config.roamer_route with
   | Some (Some n) when n <> search_route ->
       rounds ~log config ~reading { r with n = r.n + 1; repel }
   | Some (Some _) -> up ~log config ~reading { r with here = true } repel

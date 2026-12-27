@@ -17,6 +17,13 @@ val route :
   string ->
   (int option, Pokemon_engine.Failure.cause) result
 (** The roamer's route (1 to 25) by the species' slug; [Ok None] when the page
-    marks none or no single route. From and back to the overworld. [Error] as
-    [roamer_area_unread] when the list or its row did not read, or as the step's
-    cause. *)
+    marks no single route or did not read. From and back to the overworld; on
+    [Error] ([pokedex_not_closed], or [roamer_area_unread] for no species' slug)
+    the Pokédex may still be open: do not walk. *)
+
+val or_back_out :
+  log:(string -> unit) ->
+  ((int option, string) result, Pokemon_engine.Failure.cause) result ->
+  (int option, Pokemon_engine.Failure.cause) result
+(** {!route}'s answer from the read's: the outer [Error] a step that failed with
+    the Pokédex open, the inner one a page that did not read, closed again. *)

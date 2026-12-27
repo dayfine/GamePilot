@@ -8,18 +8,14 @@ let read_lead ~log () =
        ~read_moves:(fun _ -> true)
        ~slot:1)
 
-(* The roamer's route off its AREA page; an unread page searches anyway. *)
-let roamer_route ~log ~species () =
-  match Roamer_area.route ~log species with
-  | Ok route -> route
-  | Error cause ->
-      log ("Roamer: " ^ Pokemon_engine.Failure.cause_to_string cause);
-      None
-
 let find_roamer ~log ~fly_slot ~species ~from_fly_spot : Roamer_catch.found =
   let reading = ref None in
   let config : Roamer_search.config =
-    { fly_slot; repels = []; roamer_route = Some (roamer_route ~log ~species) }
+    {
+      fly_slot;
+      repels = [];
+      roamer_route = Some (fun () -> Roamer_area.route ~log species);
+    }
   in
   if not (Roamer_search.search ~from_fly_spot ~log config ~reading ()) then
     No_battle
