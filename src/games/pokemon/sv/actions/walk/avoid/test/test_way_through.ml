@@ -1,20 +1,12 @@
-(* Sv_avoid.Way_through: which turn to make first past several made-up Pokémon,
-   from a walk on a straight line. *)
+(* Sv_avoid.Way_through: which turn to make first past several made-up Pokémon. *)
 open OUnit2
 open Matchers
+open Made_up_tracks
 module Ways = Sv_avoid.Dodge_ways
 module Way = Sv_avoid.Free_way
 module Through = Sv_avoid.Way_through
-module Tracks = Sv_avoid.Pokemon_tracks
 module Pose = Sv_motion.Walk_pose
 module Path = Sv_motion.Recorded_path
-
-let standing (along, across) =
-  Tracks.standing ~along ~across ~hits:Tracks.confirm_hits
-
-let walking ~speed:(va, vc) place : Tracks.track =
-  let t = standing place in
-  { t with a = { t.a with vel = va }; c = { t.c with vel = vc } }
 
 let on_line = Pose.on_path (Path.straight ~length:20.)
 let beside across = Pose.now_at on_line { x = across; y = 0.; heading = 0. }
@@ -23,7 +15,13 @@ let wide : Way.room = { left = 1.5; right = 1.5 }
 
 let best ?(pose = on_line) ?(room = wide) ?(held = 0.) ?(rocks = []) tracks =
   let ways : Ways.t =
-    { at = Pose.at pose; heading = 0.; tracks; rocks; known = [] }
+    {
+      at = Pose.at pose;
+      heading = Pose.heading pose;
+      tracks;
+      rocks;
+      known = [];
+    }
   in
   Through.best ~late_s:0.3 (Through.make ways { pose; room }) ~held turns
 
@@ -115,6 +113,26 @@ let the_held_turn_goes_on_at_first _ =
   assert_that (best ~held:15. one) (first 45.)
 
 (* What a turn passes on its way counts, not only where it leads. *)
+(* The line bends to the right: straight on leaves it for the outside. *)
+let round_a_bend _ =
+  let pose = Pose.on_path (Path.of_points [ (0., 0.); (1., 0.); (1., 5.) ]) in
+  assert_that (best ~pose [ standing (0.8, 0.8) ]) (first (-15.))
+
+(* The stick points 30 degrees off the line: a turn is from the stick. *)
+let from_a_stick_off_the_line _ =
+  let pose = Pose.now_at on_line { x = 0.; y = 0.; heading = 30. } in
+  assert_that (best ~pose [ standing (1.8, 0.2) ]) (first 15.)
+
+(* The only way is along the very edge of the room. *)
+let to_the_edge_of_the_room _ =
+  assert_that
+    (best ~room:{ left = 0.1; right = 0.55 } [ standing (1.8, -0.1) ])
+    (first 15.)
+
+(* It is in the way already while the turn is being made. *)
+let a_walking_one_during_the_turn _ =
+  assert_that (best [ walking ~speed:(-1., -1.) (0.8, 0.8) ]) (first (-30.))
+
 let what_it_passes_while_turning _ =
   assert_that (best [ standing (0.6, 0.1) ]) (all [ -45. ]);
   assert_that (best [ standing (0.3, 0.2) ]) (first 0.)
@@ -136,5 +154,9 @@ let () =
            "from past its room" >:: from_past_its_room;
            "a held turn ends with the room" >:: a_held_turn_ends_with_the_room;
            "the held turn goes on at first" >:: the_held_turn_goes_on_at_first;
+           "round a bend" >:: round_a_bend;
+           "from a stick off the line" >:: from_a_stick_off_the_line;
+           "to the edge of the room" >:: to_the_edge_of_the_room;
+           "a walking one during the turn" >:: a_walking_one_during_the_turn;
            "what it passes while turning" >:: what_it_passes_while_turning;
          ])

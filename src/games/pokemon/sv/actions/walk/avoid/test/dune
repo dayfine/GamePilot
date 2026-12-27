@@ -48,12 +48,12 @@
  (modules test_rock_room)
  (libraries gamepilot.sv_avoid matchers ounit2))
 
-(test
- (name test_dodge_ways)
- (modules test_dodge_ways)
- (libraries gamepilot.units gamepilot.sv_avoid matchers ounit2))
-
-(test
- (name test_way_through)
- (modules test_way_through)
- (libraries gamepilot.sv_avoid gamepilot.sv_motion matchers ounit2))
+(tests
+ (names test_dodge_ways test_way_through)
+ (modules test_dodge_ways test_way_through made_up_tracks)
+ (libraries
+  gamepilot.units
+  gamepilot.sv_avoid
+  gamepilot.sv_motion
+  matchers
+  ounit2))
