@@ -15,7 +15,7 @@ val ahead : Sv_motion.Goal_walk.pose -> Planned_path.t
 (** Straight on where the camera looks. *)
 
 val longest_ms : int
-(** Of one such run. *)
+(** How long {!ahead} runs, and the longest run of {!path}. *)
 
 val free :
   Ground_room.ground ->
@@ -23,6 +23,7 @@ val free :
   since_ms:float ->
   Planned_path.t ->
   bool
-(** Whether the path keeps off all that is known, wherever the player may be by
-    now: its start is counted from a place believed so long ago. Never for one
-    that cannot be run. *)
+(** Whether the path keeps off every rock, wall and drop known, wherever the
+    player may be by now: its start is counted from a place believed so long
+    ago. The start counts too, so close beside a rock none is free, not even
+    away from it. Never for a path that cannot be run. *)

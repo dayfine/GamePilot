@@ -2,8 +2,7 @@ module Path = Planned_path
 
 type runs = { longest : int; long : int; short : int; shortest : int }
 
-(* The longest that is free, in ms. After a shorter one than the last the player
-   stood a moment before the next. *)
+(* How long a run lasts, in ms: the longest that is free. *)
 let runs = { longest = 2_000; long = 1_500; short = 1_000; shortest = 800 }
 let runs_ms = [ runs.longest; runs.long; runs.short; runs.shortest ]
 let longest_ms = runs.longest
@@ -40,8 +39,9 @@ let path (pose : Sv_motion.Goal_walk.pose) ~course ~free =
   in
   List.find_map of_length runs_ms
 
-(* Seconds of running: how far off a place believed may be, and how much more
-   for each second counted since; and the room a run on keeps. *)
+(* Seconds of running: how far off a believed place may be, and how far off each
+   second counted since may be, the two errors unrelated: together the root of
+   their squares. And the room a run keeps from the place counted. *)
 type counted = { believed : float; each_s : float; room : float }
 
 let counted = { believed = 0.3; each_s = 0.18; room = 0.3 }
@@ -50,12 +50,11 @@ let ms_per_s = 1_000.
 let free ground ~(runs : Path.runs) ~since_ms path =
   let since_s = since_ms /. ms_per_s in
   let off = Float.hypot counted.believed (counted.each_s *. since_s) in
-  let rings = [ 0.; off /. 2.; off ] in
   let clear (run : Path.run) =
-    match Ground_room.from_around ground ~rings run.places with
-    | here :: around ->
-        here >= counted.room
-        && List.for_all (fun room -> room >= Ground_room.touches) around
-    | [] -> false
+    let rooms rings = Ground_room.from_around ground ~rings run.places in
+    let here = rooms [ 0. ] and around = rooms [ off /. 2.; off ] in
+    here @ around <> []
+    && List.for_all (fun room -> room >= counted.room) here
+    && List.for_all (fun room -> room >= Ground_room.touches) around
   in
   Option.fold ~none:false ~some:clear (runs path)
