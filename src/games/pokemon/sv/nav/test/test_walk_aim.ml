@@ -3,7 +3,7 @@
    of 33.3 ms, for the frames that leave it facing the next place once the turn
    is over; the straight then lasts the distance left, in whole frames. The
    simulated walk is a fake player whose way differs from its camera's heading
-   by a fixed drift, moved by Sv_nav.Stick_motion and read without error. *)
+   by a fixed drift, moved by Sv_nav.Motion and read without error. *)
 open OUnit2
 open Matchers
 module Aim = Sv_nav.Walk_aim
@@ -58,7 +58,7 @@ let test_through_however_sharp_the_turn _ =
   let before = (0., 1.) and from = pose 0. 0. 0. in
   assert_that
     (Result.map
-       (Sv_nav.Stick_motion.after ~before from)
+       (Sv_nav.Motion.(pose_after on_foot) ~before from)
        (Aim.through ~before from [ place 6. (-3.) ]))
     (is_ok_and_holds
        (match_pose
@@ -187,7 +187,7 @@ let longest_turn moves =
   List.fold_left (fun most move -> Float.max most (turned move)) 0. moves
 
 let ends_from ?(before = (0., 1.)) from moves =
-  let ended = Sv_nav.Stick_motion.after ~before from moves in
+  let ended = Sv_nav.Motion.(pose_after on_foot) ~before from moves in
   place ended.x ended.y
 
 (* Sticks, if any are given, that turn at most 225 degrees at a time and end at
@@ -311,7 +311,7 @@ let test_no_walk_in_circles _ =
   assert_that (List.filter unsound (firsts @ corners)) (equal_to ~printer [])
 
 let drift = 4.
-let run = Sv_nav.Stick_motion.after ~before:(0., 1.)
+let run = Sv_nav.Motion.(pose_after on_foot) ~before:(0., 1.)
 let delay_ms = 800
 let between_looks_ms = 2200
 

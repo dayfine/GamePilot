@@ -1,0 +1,171 @@
+module Args = Sv_rules.Walk_args
+
+type run_figures = {
+  lag_ms : float;  (** the run answers the left stick so much later *)
+  dead_zone : float;  (** a push this little along an axis is none along it *)
+  runs_from : float;  (** pushed so far in all, the player runs *)
+}
+
+type factor = { down : float; factor : float }
+(** How quick the camera tilts when it looks so far down. *)
+
+type camera_figures = {
+  turn_deg_per_ms : float;  (** at a full push to the side *)
+  tilt_deg_per_ms : float;  (** at a full push up or down, the factor 1 *)
+  factors : factor list;  (** by tilt, the highest look first *)
+}
+
+(* How a turning camera is followed. *)
+type steps = {
+  step_ms : float;
+  turn_share : float;
+      (** a step's run goes by the camera's heading after this share of the
+          step's turn *)
+}
+
+type t = {
+  run : run_figures;
+  camera : camera_figures;
+  steps : steps;
+  nearest_ms : float;
+      (** the times at which the sticks change count to the nearest such *)
+}
+
+(* The turn leaves two things out: a press under 100 ms loses 15 ms when the
+   player stands, and a push of .089 or less turns nothing. The tilt is quick
+   when level, nearly stopped at its lowest. *)
+let camera =
+  {
+    turn_deg_per_ms = Sv_rules.Camera_turn.deg_per_ms;
+    tilt_deg_per_ms = 0.0935;
+    factors =
+      [
+        { down = 12.; factor = 1.5 };
+        { down = 24.; factor = 1.0 };
+        { down = 36.; factor = 0.6 };
+        { down = 45.; factor = 0.1 };
+      ];
+  }
+
+(* On foot a push of this much still leaves the player standing. *)
+let still_push = 0.3
+
+(* The dead zone is measured: beside a full push ahead, a side push of .10 runs
+   straight and one of .11 at its own angle. The rest is assumed: the lag, that
+   the player runs when pushed further than .3, and one pace everywhere. *)
+let on_foot =
+  {
+    run =
+      { lag_ms = 100.; dead_zone = 0.105; runs_from = Float.succ still_push };
+    camera;
+    steps = { step_ms = 5.; turn_share = 1. };
+    nearest_ms = 5.;
+  }
+
+let ms_per_s = 1000.
+let half_turn = 180.
+let radians deg = deg *. Float.pi /. half_turn
+
+type run = {
+  pace : float;  (** seconds of running a second; 0 for a stand *)
+  aside : float;  (** its direction from the camera's *)
+}
+(** The run a left stick gives. *)
+
+let run { run = figures; _ } (x, y) =
+  let counted push = if Float.abs push > figures.dead_zone then push else 0. in
+  let side = counted x and ahead = counted y in
+  let push = Float.hypot side ahead in
+  let pace = if push < figures.runs_from then 0. else 1. in
+  { pace; aside = Float.atan2 side ahead *. half_turn /. Float.pi }
+
+let turn_rate t push = push *. t.camera.turn_deg_per_ms
+
+let between a b tilt =
+  let share = (tilt -. a.down) /. (b.down -. a.down) in
+  a.factor +. (share *. (b.factor -. a.factor))
+
+let rec factor_at tilt = function
+  | a :: _ when tilt <= a.down -> a.factor
+  | a :: (b :: _ as rest) ->
+      if tilt < b.down then between a b tilt else factor_at tilt rest
+  | [ last ] -> last.factor
+  | [] -> 0.
+
+(* Up on the stick looks up. *)
+let tilt_rate { camera; _ } push ~tilt =
+  -.push *. camera.tilt_deg_per_ms *. factor_at tilt camera.factors
+
+(* Both sticks held for a time, the left one as the player answers it, the right
+   one by its push to the side. *)
+type held = { ran : run; side : float; ms : float }
+
+let hold t { Goal_walk.x; y; heading } { ran; side; ms } : Goal_walk.pose =
+  let turn = turn_rate t side *. ms in
+  let way = radians (heading +. (turn *. t.steps.turn_share) +. ran.aside) in
+  let far = ran.pace *. ms /. ms_per_s in
+  let to_side = sin way and ahead = cos way in
+  {
+    x = x +. (far *. to_side);
+    y = y +. (far *. ahead);
+    heading = heading +. turn;
+  }
+
+let rec in_steps ({ step_ms; _ } as steps) held =
+  if held.side = 0. || held.ms <= step_ms then [ held ]
+  else
+    { held with ms = step_ms }
+    :: in_steps steps { held with ms = held.ms -. step_ms }
+
+(* The left sticks run late beside the right ones. *)
+let rec beside lefts rights =
+  match (lefts, rights) with
+  | (_, ms) :: lefts, _ when ms <= 0. -> beside lefts rights
+  | _, (_, ms) :: rights when ms <= 0. -> beside lefts rights
+  | (ran, left_ms) :: lefts, (side, right_ms) :: rights ->
+      let ms = Float.min left_ms right_ms in
+      { ran; side; ms }
+      :: beside
+           ((ran, left_ms -. ms) :: lefts)
+           ((side, right_ms -. ms) :: rights)
+  | [], _ | _, [] -> []
+
+(* The moves, each with how long it counts. *)
+let timed t moves =
+  let counted at_ms = Float.round (at_ms /. t.nearest_ms) *. t.nearest_ms in
+  let add began (m : Args.stick_move) =
+    let ended = began +. float_of_int m.hold_ms in
+    (ended, (m, counted ended -. counted began))
+  in
+  snd (List.fold_left_map add 0. moves)
+
+(* The places run through, the first one included. *)
+let places t ~before pose moves =
+  let moves = timed t moves in
+  let left ((m : Args.stick_move), ms) = (run t (m.x, m.y), ms)
+  and right ((m : Args.stick_move), ms) = (fst m.right_stick, ms) in
+  beside
+    ((run t before, t.run.lag_ms) :: List.map left moves)
+    (List.map right moves)
+  |> List.concat_map (in_steps t.steps)
+  |> List.to_seq
+  |> Seq.scan (hold t) pose
+
+let pose_after t ~before pose moves : Goal_walk.pose =
+  let ended =
+    Seq.fold_left (fun _ at -> at) pose (places t ~before pose moves)
+  in
+  { ended with heading = Sv_rules.Goal_route.wrap ended.heading }
+
+type span = { from_ms : float; until_ms : float }
+
+let turned t moves { from_ms; until_ms } =
+  let add (began, sum) (m : Args.stick_move) =
+    let held = float_of_int m.hold_ms in
+    let ms =
+      Float.min (until_ms -. began) held -. Float.max (from_ms -. began) 0.
+    in
+    let turn = turn_rate t (fst m.right_stick) *. Float.max 0. ms in
+    (began +. held, sum +. turn)
+  in
+  snd (List.fold_left add (0., 0.) moves)

@@ -1,5 +1,5 @@
 (** Where the sticks sent so far have the player at any daemon time, on open
-    ground ({!Stick_motion}): the count a walk keeps between two places read
+    ground ({!Motion.on_foot}): the count a walk keeps between two places read
     from pictures. GamePilot's own. *)
 
 type t

@@ -43,7 +43,7 @@ let moved_on t t_ms =
   let played, moves = split ms t.moves in
   {
     t_ms = t.t_ms +. float_of_int ms;
-    pose = Stick_motion.after ~before:t.before t.pose played;
+    pose = Motion.(pose_after on_foot) ~before:t.before t.pose played;
     before = left_stick_at_end ~before:t.before played;
     moves;
   }

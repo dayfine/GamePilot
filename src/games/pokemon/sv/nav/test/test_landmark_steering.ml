@@ -7,6 +7,7 @@
 open OUnit2
 open Matchers
 module Steering = Sv_nav.Landmark_steering
+module Motion = Sv_nav.Motion
 module Args = Sv_rules.Walk_args
 module Json = Yojson.Safe.Util
 
@@ -139,21 +140,28 @@ let same_as wanted (got : laid) =
   assert_that got.aim (float_equal ~epsilon:0.011 wanted.aim);
   assert_that got.moves (elements_are (List.map equal_to wanted.moves))
 
+(* How far the sticks tilt the camera in the span, at its rate at [tilt]. *)
+let tilted sticks (span : Motion.span) ~tilt =
+  let add (began, sum) (m : Args.stick_move) =
+    let ended = began +. float_of_int m.hold_ms in
+    let ms = Float.min ended span.until_ms -. Float.max began span.from_ms in
+    let rate = Motion.(tilt_rate on_foot) (snd m.right_stick) ~tilt in
+    (ended, sum +. (rate *. Float.max 0. ms))
+  in
+  snd (List.fold_left add (0., 0.) sticks)
+
 let run_again json =
   let sticks = List.map right_stick (list_of "right_stick" json) in
   let heading = Json.to_number (Json.member "heading" json) in
-  let span from until : Sv_nav.Camera_pushes.span =
+  let span from until : Motion.span =
     { from_ms = from -. sticks_from_ms; until_ms = until -. sticks_from_ms }
   in
   let points until =
-    heading
-    +. Sv_nav.Camera_pushes.turned sticks (span (-.picture_lag_ms) until)
+    heading +. Motion.(turned on_foot) sticks (span (-.picture_lag_ms) until)
   in
   let next t view at_ms start_ms =
     let shown = at_ms -. picture_lag_ms in
-    let tilted =
-      Sv_nav.Camera_pushes.tilted sticks (span shown start_ms) ~tilt:usual_tilt
-    in
+    let tilted = tilted sticks (span shown start_ms) ~tilt:usual_tilt in
     let run_ms = on_one_picture_ms -. (start_ms -. at_ms) in
     Steering.next_moves t view { points = points start_ms; tilted; run_ms }
   in
