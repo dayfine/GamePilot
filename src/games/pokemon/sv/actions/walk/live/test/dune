@@ -7,6 +7,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.sv_walk
   gamepilot.sv_walk_live))
 
 (test
@@ -19,6 +20,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_rules
+  gamepilot.sv_walk
   gamepilot.sv_walk_live
   image_probe_fixtures))
 
@@ -41,6 +43,8 @@
   gamepilot.strings
   gamepilot.effects
   gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_walk
   gamepilot.sv_walk_live))
 
 (test

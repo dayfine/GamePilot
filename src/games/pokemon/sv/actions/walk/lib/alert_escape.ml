@@ -22,7 +22,7 @@ let max_turn_deg = 45.
 let hold_ms = 750.
 
 (* Two frames show one mark when they are this close in time and place: two of
-   {!Live_dodge_race}'s looks in a row are. *)
+   {!Sv_walk_live.Live_dodge_race}'s looks in a row are. *)
 let same_frame_gap_ms = 200.
 let same_mark_deg = 6.
 
