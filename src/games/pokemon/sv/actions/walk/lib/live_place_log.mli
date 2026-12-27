@@ -33,5 +33,5 @@ val saw : Effects.measurements -> in_battle:bool -> t -> unit
 val race_ended : stopped_at:float option -> t -> unit
 (** Logs the places kept, a line each, and "no maps here" once where the ground
     has none. [stopped_at] is when the sticks were let go, [None] when they ran
-    out. A battle moves the player, so after one the sticks do not tell the
-    place. *)
+    out. A battle moves the player, so after one the log goes on from
+    {!Sv_place.Flee_landing.counted}. *)

@@ -1,7 +1,7 @@
 open Json_field
 
 type map = {
-  place : Sv_place.Place_log.map;
+  place : Sv_place.Place_maps.map;
   source : string;
   points : string;
   descriptors : string;
@@ -60,7 +60,7 @@ let map_of_json folder ~where json =
   { place = { name; stand }; source; points; descriptors }
 
 let distinct ~where maps =
-  let names = List.map (fun m -> m.place.Sv_place.Place_log.name) maps in
+  let names = List.map (fun m -> m.place.Sv_place.Place_maps.name) maps in
   if List.length (List.sort_uniq String.compare names) = List.length names then
     Ok ()
   else error "%smaps names a map twice." where

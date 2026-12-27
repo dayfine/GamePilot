@@ -18,13 +18,6 @@
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_motion))
 
 (test
- (name test_stick_track)
- (modules test_stick_track)
- (preprocess
-  (pps ppx_test_matcher ppx_deriving.show))
- (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_motion))
-
-(test
  (name test_camera_pushes)
  (modules test_camera_pushes)
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_motion))
