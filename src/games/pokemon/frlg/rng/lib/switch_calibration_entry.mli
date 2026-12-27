@@ -74,10 +74,10 @@ val with_location :
     empty), the others kept. *)
 
 val ingame_offset : ?location:string -> entry -> press_sequence -> int
-(** [sequence]'s in-game offset at [location] on this console, else its
-    console-wide one, else the one of the sequence it starts from
-    ({!Press_sequence.starts_from}), else 0: other sequences differ by tens of
-    advances, and the calibration corrects a 0 on its first hit. *)
+(** [sequence]'s in-game offset at [location] on this console, else the middle
+    one of its measured siblings ({!Sibling_locations}), else the console-wide
+    one, else the one of the sequence it starts from
+    ({!Press_sequence.starts_from}), else 0. *)
 
 val with_ingame_offset :
   ?location:string -> entry -> press_sequence -> int -> entry
@@ -85,10 +85,10 @@ val with_ingame_offset :
     others kept. *)
 
 val csf_offset : ?location:string -> entry -> press_sequence -> float option
-(** [sequence]'s saved CSF offset at [location]; when the location learned an
-    in-game offset but no CSF offset, [None] (start from its parity); when it
-    learned nothing, the console-wide one, else the one of the sequence it
-    starts from, as {!ingame_offset}; [None] when there is none. *)
+(** [sequence]'s saved CSF offset at [location]; when the location, or a sibling
+    it starts from, learned an in-game offset but it has no CSF offset, [None]
+    (start from its parity); when neither did, the console-wide one, else the
+    one of the sequence it starts from; [None] when there is none. *)
 
 val with_csf_offset :
   ?location:string -> entry -> press_sequence -> float -> entry

@@ -116,7 +116,7 @@ val record :
 (** One miss's hits, each [(seed_delta_frames, advance_delta)]; the first miss
     sets the origin. The fork's rule above decides, or with [one_pokemon]
     ({!Rng_miss_refine.one_pokemon}; default [false]) and several advances,
-    {!Rng_offset_scores.agreed_advances} the in-game offset. *)
+    {!Ingame_offset_agreement.agreed} the in-game offset. *)
 
 val next_csf : used_csf_offset:float -> advance_delta:int -> float
 (** The fork's CSF bump: a miss by one advance moves [used_csf_offset] half a

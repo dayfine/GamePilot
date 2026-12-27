@@ -139,3 +139,10 @@
  (modules test_unown_letter)
  (deps ../../assets/encounter_slots_firered.json)
  (libraries ounit2 matchers yojson gamepilot.frlg_rng))
+
+(test
+ (name test_ingame_offset_agreement)
+ (modules test_ingame_offset_agreement unown_hunt_misses)
+ (libraries ounit2 matchers gamepilot.frlg_rng)
+ (preprocess
+  (pps ppx_deriving.show ppx_deriving.eq ppx_deriving.ord)))

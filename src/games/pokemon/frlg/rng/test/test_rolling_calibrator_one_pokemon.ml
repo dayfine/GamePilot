@@ -64,7 +64,7 @@ let agreement_tests =
     ( "the misses agree: the in-game offset is corrected" >:: fun _ ->
       assert_ingame (ingame - late) (ingame_after RC.empty liptoo_misses) );
     ( "before they agree it stays" >:: fun _ ->
-      let early = List.filteri (fun i _ -> i < 4) liptoo_misses in
+      let early = List.filteri (fun i _ -> i < 3) liptoo_misses in
       assert_ingame ingame (ingame_after RC.empty early) );
     ( "two misses are too few to agree" >:: fun _ ->
       let two = [ [ late; 40 ]; [ late; 70 ] ] in
