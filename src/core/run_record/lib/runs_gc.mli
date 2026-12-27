@@ -4,7 +4,7 @@
     at: a real directory (not a symlink) whose name [is_run] accepts or that
     holds a run.json; dot-folders never. *)
 
-type options = {
+type options = private {
   runs_dir : string;
   kept_dir : string;
   ttl : Runs_gc_policy.ttl;
@@ -13,7 +13,22 @@ type options = {
   apply : bool;  (** False: a dry run that only counts. *)
   is_run : string -> bool;
 }
-(** Where and how to clean up. *)
+(** Where and how to clean up; built with {!make}. *)
+
+val make :
+  ?ttl:Runs_gc_policy.ttl ->
+  ?budget_bytes:int ->
+  ?apply:bool ->
+  runs_dir:string ->
+  kept_dir:string ->
+  is_run:(string -> bool) ->
+  unit ->
+  options
+(** The limits default to {!Runs_gc_policy.default_ttl}, with no budget; [apply]
+    to false. *)
+
+val bytes_per_gib : float
+(** The bytes of a GiB, the unit of {!report_line}. *)
 
 type report = {
   packed : int;  (** Folders whose wire log is packed. *)

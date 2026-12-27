@@ -94,8 +94,8 @@ let pack ttl ~now_s folders =
     (fun folder -> if packs ttl ~now_s folder then Some folder.name else None)
     folders
 
-let floor_hours = 6.
-let floor_s = floor_hours *. hour_s
+let evict_min_age_hours = 6.
+let evict_min_age_s = evict_min_age_hours *. hour_s
 
 type sized = { folder : folder; passed : bool; heavy_bytes : int; bytes : int }
 
@@ -132,7 +132,7 @@ let heavy_of folder =
   List.filter (fun n -> List.mem n folder.entries) heavy_names
 
 (* A whole folder comes after every bulk, so its bulk is gone by then. *)
-let both ~ended_s ~planned (s : sized) =
+let bulk_and_whole ~ended_s ~planned (s : sized) =
   let candidate tier drop frees =
     { tier; ended_s; run = s.folder; drop; frees }
   in
@@ -145,8 +145,8 @@ let both ~ended_s ~planned (s : sized) =
 let candidates ~now_s ~planned (s : sized) =
   match (s.folder.ended_s, Names.find_opt s.folder.name planned) with
   | None, _ | _, Some Whole -> []
-  | Some ended_s, _ when now_s -. ended_s < floor_s -> []
-  | Some ended_s, planned -> both ~ended_s ~planned s
+  | Some ended_s, _ when now_s -. ended_s < evict_min_age_s -> []
+  | Some ended_s, planned -> bulk_and_whole ~ended_s ~planned s
 
 let rec take ~excess = function
   | c :: rest when excess > 0 -> c :: take ~excess:(excess - c.frees) rest

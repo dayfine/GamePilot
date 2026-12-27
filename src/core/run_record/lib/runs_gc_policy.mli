@@ -68,7 +68,7 @@ val pack : ttl -> now_s:float -> folder list -> string list
     has its run.json and ended [pack_s] ago, its bulk does not go yet, and the
     folder has no packed log. *)
 
-val floor_s : float
+val evict_min_age_s : float
 (** Six hours: a run that ended within them is not evicted for the budget. *)
 
 type sized = {
@@ -87,4 +87,4 @@ val evict :
 (** More steps, for a runs folder [excess] bytes over its budget after the
     [planned] ones: the bulk of runs that passed, then of the others, then whole
     folders, each oldest end first, until enough goes. Never a run with no end
-    or one that ended within {!floor_s}. *)
+    or one that ended within {!evict_min_age_s}. *)

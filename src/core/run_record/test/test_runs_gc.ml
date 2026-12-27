@@ -214,15 +214,8 @@ let test_on_disk _ =
   let hand = Filename.concat runs_dir "notes" in
   Sys.mkdir hand 0o755;
   write (Filename.concat hand "todo.txt") "hand-made";
-  let options apply : R.Runs_gc.options =
-    {
-      runs_dir;
-      kept_dir;
-      ttl = P.default_ttl;
-      budget_bytes = None;
-      apply;
-      is_run = R.is_run;
-    }
+  let options apply =
+    R.Runs_gc.make ~apply ~runs_dir ~kept_dir ~is_run:R.is_run ()
   in
   let counts ~bytes =
     match_report ~packed:(equal_to 0) ~heavy:(equal_to 1) ~whole:(equal_to 1)
@@ -276,14 +269,7 @@ let test_no_result _ =
     {|{"kind":"daemon","started_ms":1,"ended_ms":2}|};
   let run ~days_later =
     R.Runs_gc.run
-      {
-        runs_dir;
-        kept_dir;
-        ttl = P.default_ttl;
-        budget_bytes = None;
-        apply = true;
-        is_run = R.is_run;
-      }
+      (R.Runs_gc.make ~apply:true ~runs_dir ~kept_dir ~is_run:R.is_run ())
       ~now_s:(written_s +. (days_later *. day))
   in
   let counts ~heavy ~unended =
@@ -319,20 +305,17 @@ let test_budget _ =
   let live = run_at 4 None in
   let run ~budget_bytes ~apply =
     R.Runs_gc.run
-      {
-        runs_dir;
-        kept_dir;
-        ttl = P.default_ttl;
-        budget_bytes = Some budget_bytes;
-        apply;
-        is_run = R.is_run;
-      }
+      (R.Runs_gc.make ~budget_bytes ~apply ~runs_dir ~kept_dir ~is_run:R.is_run
+         ())
       ~now_s
   in
+  let dry = run ~budget_bytes:0 ~apply:false in
+  assert_that dry (is_ok_and_holds __);
   let total =
-    match run ~budget_bytes:0 ~apply:false with
-    | Ok r -> r.bytes + r.over
-    | Error e -> assert_failure e
+    Result.fold
+      ~ok:(fun (r : report) -> r.bytes + r.over)
+      ~error:(fun _ -> 0)
+      dry
   in
   let counts ~heavy ~whole ~over =
     is_ok_and_holds
@@ -366,14 +349,7 @@ let test_drop_keeps_mtime _ =
     @ [ died ]);
   let run () =
     R.Runs_gc.run
-      {
-        runs_dir;
-        kept_dir;
-        ttl = P.default_ttl;
-        budget_bytes = None;
-        apply = true;
-        is_run = R.is_run;
-      }
+      (R.Runs_gc.make ~apply:true ~runs_dir ~kept_dir ~is_run:R.is_run ())
       ~now_s:real_now
   in
   let counts ~heavy =
@@ -400,15 +376,8 @@ let test_symlink _ =
   in
   let link = Filename.concat runs_dir "2026-01-01-01-x-testing-1" in
   Unix.symlink target link;
-  let options : R.Runs_gc.options =
-    {
-      runs_dir;
-      kept_dir;
-      ttl = P.default_ttl;
-      budget_bytes = None;
-      apply = true;
-      is_run = R.is_run;
-    }
+  let options =
+    R.Runs_gc.make ~apply:true ~runs_dir ~kept_dir ~is_run:R.is_run ()
   in
   assert_that
     (R.Runs_gc.run options ~now_s)
@@ -434,14 +403,7 @@ let test_pack _ =
   let written_s = (Unix.stat dir).st_mtime in
   let run ~apply ~hours_later =
     R.Runs_gc.run
-      {
-        runs_dir;
-        kept_dir;
-        ttl = P.default_ttl;
-        budget_bytes = None;
-        apply;
-        is_run = R.is_run;
-      }
+      (R.Runs_gc.make ~apply ~runs_dir ~kept_dir ~is_run:R.is_run ())
       ~now_s:(real_now +. (hours_later *. hour))
   in
   let packed n =

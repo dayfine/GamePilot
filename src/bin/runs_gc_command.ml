@@ -22,11 +22,10 @@ type flags = {
   budget_bytes : int option;
 }
 
-let bytes_per_gib = 1_073_741_824.
-
 let budget v =
   match float_of_string_opt v with
-  | Some gib when gib >= 0. -> Ok (int_of_float (gib *. bytes_per_gib))
+  | Some gib when gib >= 0. ->
+      Ok (int_of_float (gib *. Run_record.Runs_gc.bytes_per_gib))
   | _ -> Error (Printf.sprintf "bad --budget-gb %s" v)
 
 let days flag v =
@@ -62,15 +61,12 @@ let main args =
       }
       args
   in
-  let options : Run_record.Runs_gc.options =
-    {
-      runs_dir = Console_cli.runs_dir_or_default f.cli;
-      kept_dir = Run_record.Kept_files.default_dir ();
-      ttl = f.ttl;
-      budget_bytes = f.budget_bytes;
-      apply = f.apply;
-      is_run = Run_record.is_run;
-    }
+  let options =
+    Run_record.Runs_gc.make ~ttl:f.ttl ?budget_bytes:f.budget_bytes
+      ~apply:f.apply
+      ~runs_dir:(Console_cli.runs_dir_or_default f.cli)
+      ~kept_dir:(Run_record.Kept_files.default_dir ())
+      ~is_run:Run_record.is_run ()
   in
   let* report = Run_record.Runs_gc.run options ~now_s:(Unix.gettimeofday ()) in
   print_endline (Run_record.Runs_gc.report_line ~apply:f.apply report);

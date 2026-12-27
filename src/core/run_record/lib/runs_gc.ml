@@ -23,6 +23,10 @@ type report = {
   errors : string list;
 }
 
+let make ?(ttl = P.default_ttl) ?budget_bytes ?(apply = false) ~runs_dir
+    ~kept_dir ~is_run () =
+  { runs_dir; kept_dir; ttl; budget_bytes; apply; is_run }
+
 let field k = function `Assoc fields -> List.assoc_opt k fields | _ -> None
 let last_write_s dir = Result.to_option (File_tree.newest_mtime dir)
 
@@ -179,11 +183,14 @@ let sized o (folder : P.folder) : P.sized =
 
 (* What the runs folder is over its budget once the planned steps are done,
    and the steps that take it back under; none with no budget. *)
-let over_budget o ~now_s ~other_bytes ~planned folders =
+let over_budget o ~now_s ~others ~planned folders =
   match o.budget_bytes with
   | None -> (0, [])
   | Some budget ->
       let sized = List.map (sized o) folders in
+      let other_bytes =
+        size_of (List.map (Filename.concat o.runs_dir) others)
+      in
       let total =
         List.fold_left
           (fun sum (s : P.sized) -> sum + s.bytes)
@@ -225,8 +232,7 @@ let run o ~now_s =
     else folders
   in
   let planned = P.plan o.ttl ~now_s folders in
-  let other_bytes = size_of (List.map (Filename.concat o.runs_dir) others) in
-  let excess, more = over_budget o ~now_s ~other_bytes ~planned folders in
+  let excess, more = over_budget o ~now_s ~others ~planned folders in
   let report = do_steps o report planned in
   let evicted = do_steps o { report with bytes = 0 } more in
   Ok
@@ -261,16 +267,6 @@ let due stamp ~now_s =
   | Ok mtime -> now_s -. mtime >= auto_interval_s
   | Error _ -> true
 
-let auto_options ~runs_dir ~is_run =
-  {
-    runs_dir;
-    kept_dir = Kept_files.default_dir ();
-    ttl = P.default_ttl;
-    budget_bytes = None;
-    apply = true;
-    is_run;
-  }
-
 let touch stamp ~now_s =
   io (fun () ->
       Out_channel.with_open_bin stamp (fun out ->
@@ -282,7 +278,8 @@ let auto ~runs_dir ~is_run =
   if Sys.getenv_opt "GAMEPILOT_RUNS_GC" = Some "off" || not (due stamp ~now_s)
   then None
   else
-    let o = auto_options ~runs_dir ~is_run in
+    let kept_dir = Kept_files.default_dir () in
+    let o = make ~apply:true ~runs_dir ~kept_dir ~is_run () in
     match Result.bind (touch stamp ~now_s) (fun () -> run o ~now_s) with
     | Error e -> Some ("runs gc: " ^ e)
     | Ok r when r.packed + r.heavy + r.whole = 0 && r.errors = [] -> None
