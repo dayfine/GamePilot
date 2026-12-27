@@ -1,11 +1,11 @@
-(* Units.Milliseconds and Units.Degrees: the conversions, and the turns at their
+(* Units.Time_duration and Units.Degrees: the conversions, and the turns at their
    edges, each compared exactly. *)
 open OUnit2
 open Matchers
 open Units
 
 let exactly want = equal_to ~printer:string_of_float want
-let ms (t : Milliseconds.t) = (t :> float)
+let ms = Time_duration.in_ms
 let deg (t : Degrees.t) = (t :> float)
 
 let turn from to_ =
@@ -14,18 +14,18 @@ let turn from to_ =
 let apart a b = deg (Degrees.apart (Degrees.of_float a) (Degrees.of_float b))
 
 let seconds_both_ways _ =
-  assert_that (ms (Milliseconds.of_seconds 1.5)) (exactly 1500.);
+  assert_that (ms (Time_duration.of_seconds 1.5)) (exactly 1500.);
   assert_that
-    (Milliseconds.in_seconds (Milliseconds.of_float 250.))
+    (Time_duration.in_seconds (Time_duration.of_ms 250.))
     (exactly 0.25)
 
 let whole_milliseconds _ =
-  assert_that (ms (Milliseconds.of_int 400)) (exactly 400.)
+  assert_that (ms (Time_duration.of_whole_ms 400)) (exactly 400.)
 
 let sums_and_gaps _ =
-  let a = Milliseconds.of_float 700. and b = Milliseconds.of_float 200. in
-  assert_that (ms Milliseconds.(a + b)) (exactly 900.);
-  assert_that (ms Milliseconds.(a - b)) (exactly 500.)
+  let a = Time_duration.of_ms 700. and b = Time_duration.of_ms 200. in
+  assert_that (ms Time_duration.(a + b)) (exactly 900.);
+  assert_that (ms Time_duration.(a - b)) (exactly 500.)
 
 let the_shorter_way _ =
   assert_that (turn 10. 40.) (exactly 30.);

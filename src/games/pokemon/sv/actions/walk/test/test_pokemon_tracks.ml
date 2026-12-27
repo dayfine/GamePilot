@@ -5,7 +5,7 @@ open OUnit2
 open Matchers
 module Tracks = Sv_walk.Pokemon_tracks
 
-let ms = Units.Milliseconds.of_float
+let ms = Units.Time_duration.of_ms
 let scale = Tracks.by_tilt
 
 type walk = { tracks : Tracks.track list; gone : float }
@@ -15,8 +15,8 @@ type walk = { tracks : Tracks.track list; gone : float }
 let read walk (places, dt) =
   let from = (walk.gone, 0.) in
   let tracks = Tracks.seen ~scale ~from walk.tracks places in
-  let gone = walk.gone +. Units.Milliseconds.in_seconds dt in
-  { tracks = Tracks.moved ~scale ~walk:(gone, 0.) ~dt_ms:dt tracks; gone }
+  let gone = walk.gone +. Units.Time_duration.in_seconds dt in
+  { tracks = Tracks.moved ~scale ~walk:(gone, 0.) ~dt tracks; gone }
 
 (* A picture every 0.2 s, read three times. *)
 let readings = [ ms 1.; ms 1.; ms 198. ]
@@ -87,7 +87,7 @@ let a_sure_one_is_believed_at_once _ =
 (* Unseen for 1.2 s where the camera should show it, a picture every 0.2 s. *)
 let hidden ~glimpses =
   let step tracks _ =
-    Tracks.moved ~scale ~walk:(0., 0.) ~dt_ms:(ms 200.) tracks |> fun tracks ->
+    Tracks.moved ~scale ~walk:(0., 0.) ~dt:(ms 200.) tracks |> fun tracks ->
     Tracks.glimpsed ~scale tracks glimpses
   in
   let stands = Tracks.standing ~along:2. ~across:0. ~hits:Tracks.confirm_hits in
@@ -101,20 +101,20 @@ let a_glimpsed_one_is_kept _ =
 (* Seen again after 1.2 s of glimpses: all of that time counts as watched. *)
 let glimpses_do_not_hide_time _ =
   let again =
-    Tracks.moved ~scale ~walk:(0., 0.) ~dt_ms:(ms 200.)
+    Tracks.moved ~scale ~walk:(0., 0.) ~dt:(ms 200.)
       (Tracks.seen ~scale [] [ (2., 0.) ])
     |> fun first ->
     List.map
-      (fun (t : Tracks.track) -> { t with hits = 3; seen_over_ms = ms 200. })
+      (fun (t : Tracks.track) -> { t with hits = 3; seen_for = ms 200. })
       first
   in
   let step tracks _ =
     Tracks.glimpsed ~scale
-      (Tracks.moved ~scale ~walk:(0., 0.) ~dt_ms:(ms 200.) tracks)
+      (Tracks.moved ~scale ~walk:(0., 0.) ~dt:(ms 200.) tracks)
       [ (2., 0.) ]
   in
   let tracks = List.fold_left step again (List.init 5 Fun.id) in
-  let watched (t : Tracks.track) = (t.seen_over_ms :> float) in
+  let watched (t : Tracks.track) = Units.Time_duration.in_ms t.seen_for in
   assert_that
     (Tracks.seen ~scale tracks [ (2., 0.) ])
     (elements_are [ field watched (float_equal 1400.) ])
@@ -130,7 +130,7 @@ let nearest_pair_first _ =
 (* A lone sighting of the dodge's own scale is gone before 0.4 s. *)
 let the_dodge_forgets_a_stray_soon _ =
   assert_that
-    (Tracks.moved ~walk:(0., 0.) ~dt_ms:(ms 400.) (Tracks.seen [] [ (2., 0.) ]))
+    (Tracks.moved ~walk:(0., 0.) ~dt:(ms 400.) (Tracks.seen [] [ (2., 0.) ]))
     is_empty
 
 let () =

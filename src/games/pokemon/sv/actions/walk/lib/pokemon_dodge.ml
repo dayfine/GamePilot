@@ -174,7 +174,7 @@ let along_line t = Sv_nav.Walk_pose.along_line t.pose
    ran past it, in whole steps. *)
 let to_end t = in_steps (Sv_nav.Walk_pose.to_end t.pose)
 let end_gap t = Sv_nav.Walk_pose.end_gap t.pose
-let to_end_ms t = (Units.Milliseconds.of_seconds (end_gap t) :> float)
+let to_end_ms t = Units.Time_duration.(in_ms (of_seconds (end_gap t)))
 
 let candidates =
   List.init
@@ -304,7 +304,7 @@ let moved ?camera_turn ?stick t ~dt_ms ~deg =
     held = deg;
     tracks =
       Tracks.moved ~walk:(Sv_nav.Walk_pose.at pose)
-        ~dt_ms:(Units.Milliseconds.of_float dt_ms)
+        ~dt:(Units.Time_duration.of_ms dt_ms)
         t.tracks;
   }
 
