@@ -1,3 +1,4 @@
+module Pokemon_dodge = Sv_avoid.Pokemon_dodge
 module Ground = Sv_readers.Ground_ahead
 
 (* A cell with this much not grass is not run through. *)

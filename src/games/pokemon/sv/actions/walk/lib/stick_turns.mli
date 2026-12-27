@@ -25,14 +25,14 @@ val stick_at : ms:int -> Sv_rules.Walk_args.stick_move list -> float * float
 
 val rocks_along :
   float * float ->
-  Overworld_camera.pokemon list ->
-  Overworld_camera.pokemon list
+  Sv_avoid.Overworld_camera.pokemon list ->
+  Sv_avoid.Overworld_camera.pokemon list
 (** Ground seen from the player, as from this stick's way; none at a pause. *)
 
 val pokemon_along :
   float * float ->
   Sv_readers.Overworld_pokemon.sighting list ->
-  Overworld_camera.pokemon list
+  Sv_avoid.Overworld_camera.pokemon list
 (** The same for the Pokémon in the picture. *)
 
 val turned_moves :

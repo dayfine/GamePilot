@@ -3,7 +3,7 @@
     and moves a Pokémon's place by more than its distance. Distances are seconds
     of running; GamePilot's own. *)
 
-type pokemon = Overworld_camera.pokemon = {
+type pokemon = Sv_avoid.Overworld_camera.pokemon = {
   ahead : float;  (** along the camera's view from the player *)
   side : float;  (** to the right of it *)
 }

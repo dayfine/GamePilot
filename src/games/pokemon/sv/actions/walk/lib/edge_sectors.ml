@@ -1,3 +1,5 @@
+module Overworld_camera = Sv_avoid.Overworld_camera
+
 type what = Open | Drop | Wall
 type sector = { what : what; ahead : float }
 type t = { left : sector; centre : sector; right : sector }

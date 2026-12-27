@@ -1,3 +1,4 @@
+module Pokemon_dodge = Sv_avoid.Pokemon_dodge
 module Walk = Sv_rules.Walk_args
 module Input = Sv_actions.Story_input
 

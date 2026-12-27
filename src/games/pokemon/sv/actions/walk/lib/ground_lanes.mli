@@ -2,10 +2,11 @@
     GamePilot's own: the turn a person makes when the way ahead shows a rock, a
     ledge or a wild Pokémon, and the turn back onto the line once it is clear.
 
-    A turn is in degrees, positive to the right, as {!Pokemon_dodge}'s. *)
+    A turn is in degrees, positive to the right, as {!Sv_avoid.Pokemon_dodge}'s.
+*)
 
 val turn :
-  Pokemon_dodge.t ->
+  Sv_avoid.Pokemon_dodge.t ->
   rim:float ->
   held:float ->
   Sv_readers.Ground_ahead.t ->

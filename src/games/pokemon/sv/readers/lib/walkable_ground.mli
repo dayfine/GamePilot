@@ -4,7 +4,7 @@
     grass+trail HSV boxes ([y = 26%..59%]) so smooth blue-gray rock walls and
     water cannot masquerade as walkable floor. Only grass, tan trail and bright
     stone count: a cave floor reads near 0, not walkable, and so does grass in
-    very dark shade. Used by [Sv_walk.Ground_centering] to stay centered away
+    very dark shade. Used by [Sv_avoid.Ground_centering] to stay centered away
     from rock walls and cliff edges. GamePilot's own. *)
 
 type reading = {

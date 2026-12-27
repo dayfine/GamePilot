@@ -1,3 +1,5 @@
+module Overworld_camera = Sv_avoid.Overworld_camera
+
 type pokemon = Overworld_camera.pokemon = { ahead : float; side : float }
 type view = { behind : float; height : float; pitch_deg : float }
 type measured = { tilt : float; height : float }

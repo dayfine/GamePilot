@@ -1,10 +1,10 @@
-(* Unit tests for Sv_walk.Ground_centering: deadband silence, single-frame
+(* Unit tests for Sv_avoid.Ground_centering: deadband silence, single-frame
    spike damping, left/right hazard steering capped at 20 deg, hysteresis hold
    and release, hard clamp against turning into a hazard, and dark-frame
    preservation. *)
 open OUnit2
 open Matchers
-module Gc = Sv_walk.Ground_centering
+module Gc = Sv_avoid.Ground_centering
 
 let mk ?(lh = false) ?(rh = false) ?(anchor = 0.01) left_walkable
     center_walkable right_walkable : Gc.reading =

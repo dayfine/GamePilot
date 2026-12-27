@@ -1,8 +1,8 @@
 (** Where the walkable ground ends ahead, by screen sector: a drop (a ledge or
     cliff edge fallen over) or a wall (rock slid along), as a ground reader of
     the walking camera would give it, turned into ground not to run on for
-    {!Pokemon_dodge.seen_rocks}. GamePilot's own: a person running on Area
-    Zero's open grass steers away from the side where the grass ends.
+    {!Sv_avoid.Pokemon_dodge.seen_rocks}. GamePilot's own: a person running on
+    Area Zero's open grass steers away from the side where the grass ends.
 
     Distances are seconds of running from the player. *)
 
@@ -38,7 +38,7 @@ val sector_of : float -> [ `Left | `Centre | `Right ] option
 (** The sector a bearing (degrees, > 0 right of the view) falls in; [None]
     outside the view's three sectors. *)
 
-val rocks : t -> Overworld_camera.pokemon list
+val rocks : t -> Sv_avoid.Overworld_camera.pokemon list
 (** Points along the end of the ground across each sector that is not [Open], at
     its distance, a quarter second apart. *)
 
