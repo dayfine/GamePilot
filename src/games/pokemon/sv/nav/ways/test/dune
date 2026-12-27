@@ -14,3 +14,27 @@
   gamepilot.sv_rules
   gamepilot.sv_motion
   gamepilot.sv_ways))
+
+(test
+ (name test_walk_aim)
+ (modules test_walk_aim)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways))
+
+(test
+ (name test_landmark_steering)
+ (modules test_landmark_steering)
+ (deps station_3_lawn.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways))

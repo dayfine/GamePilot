@@ -1,5 +1,5 @@
 (** Where the player is, read in point maps beside a checkpoint's dodging walks
-    and only logged ({!Sv_nav.Place_log}): no stick depends on it. The first
+    and only logged ({!Sv_place.Place_log}): no stick depends on it. The first
     walk is taken to start where the maps' axes do. GamePilot's own.
 
     {!Live_dodge_race} calls {!choose_maps}, {!sent}, {!saw} on each frame and

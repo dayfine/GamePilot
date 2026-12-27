@@ -1,8 +1,8 @@
-(* Where a walk has the player and its camera (Sv_nav.Walk_estimate), on made-up
+(* Where a walk has the player and its camera (Sv_place.Walk_estimate), on made-up
    sticks: what each correction changes, for all that is asked later. *)
 open OUnit2
 open Matchers
-module Estimate = Sv_nav.Walk_estimate
+module Estimate = Sv_place.Walk_estimate
 module Motion = Sv_motion.Motion
 module Walk = Sv_rules.Walk_args
 

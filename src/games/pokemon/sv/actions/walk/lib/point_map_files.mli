@@ -5,7 +5,7 @@
     bytes as [probe.upload_point_map] takes them. GamePilot's own. *)
 
 type map = {
-  place : Sv_nav.Place_log.map;  (** its name and where it lies *)
+  place : Sv_place.Place_log.map;  (** its name and where it lies *)
   source : string;  (** the recording it was made from *)
   points : string;  (** n x 3 little-endian float32 *)
   descriptors : string;  (** n x 128 bytes *)

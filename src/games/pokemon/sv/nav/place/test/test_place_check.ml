@@ -1,9 +1,9 @@
-(* Which places read in point maps are believed (Sv_nav.Place_check). The
+(* Which places read in point maps are believed (Sv_place.Place_check). The
    readings are made up: each is a place and a camera hit with the counts and
    spread a case is about, [sure] unless it says otherwise. *)
 open OUnit2
 open Matchers
-module Check = Sv_nav.Place_check
+module Check = Sv_place.Place_check
 
 type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving test_matcher, show]
