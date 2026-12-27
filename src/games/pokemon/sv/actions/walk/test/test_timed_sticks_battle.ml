@@ -93,17 +93,7 @@ let level_screen (f : frame) : Sv_actions.Battle_level_up_steps.screen =
   }
 
 let seen pokemon : Sv_walk.Dodge_sticks.seen =
-  {
-    pokemon;
-    landmark = [];
-    ground = None;
-    marks = [];
-    curious = [];
-    rocks = [];
-    keyframe = None;
-    corridor = None;
-    walkable_ground = None;
-  }
+  { pokemon; marks = []; curious = []; rocks = []; walkable_ground = None }
 
 let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
     ~start_deg ~battle_after_ms () =

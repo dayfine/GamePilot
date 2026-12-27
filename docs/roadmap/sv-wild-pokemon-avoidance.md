@@ -70,10 +70,10 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | # | Item | Proof | State |
 |---|---|---|---|
 | N1 | `dodge_pokemon`: turn around what is in view, then back | simulator 53-85% battles: weak, likely replaced by N4 | draft WIP ([#1708](https://github.com/dayfine/GamePilot/pull/1708)) |
-| N2 | `lanes` and `rim`: near dodge on the ground grid, a rim never turned toward | 20.04 passes; E7 on its ledge legs | branch; `rim` reads only the centre and rim-side cells and always turns to the open side, so it turned into 7 Pokémon standing there (E3): to fix |
-| N3 | Alert reaction: head away from a mark within about 25 degrees of the heading; run on past one far to the side | simulator with alerts; E7 | branch `az-console`: `Alert_escape`, read by every steered leg (`dodge_pokemon`, `lanes`). Any mark less than 60 degrees off the way ahead is turned from at once, by what is missing, held 2 s past the mark's last frame; one farther to the side is run past, with no turn toward it; a mark counts on two frames in a row (first a 25 degree cone: the replay showed the hand drive turning from a mark 29 degrees off). Rule and loop tests. Replayed over drive 4's marks with the real code it picks the side the hand drive took each time (left 49 degrees against 29 by hand in 1.5 s, right 57 against 70, right 31 against 91). Console: not shown, both saves are past the bright_ground. From E3: 9 of 13 marks followed by a battle were within 25 degrees, 20 of 30 escapes were further to the side |
+| N2 | `lanes` and `rim`: near dodge on the ground grid, a rim never turned toward | 20.04 passes; E7 on its ledge legs | removed: no plan set them. Was: branch; `rim` reads only the centre and rim-side cells and always turns to the open side, so it turned into 7 Pokémon standing there (E3): to fix |
+| N3 | Alert reaction: head away from a mark within about 25 degrees of the heading; run on past one far to the side | simulator with alerts; E7 | branch `az-console`: `Alert_escape`, read by every steered leg (`dodge_pokemon`). Any mark less than 60 degrees off the way ahead is turned from at once, by what is missing, held 2 s past the mark's last frame; one farther to the side is run past, with no turn toward it; a mark counts on two frames in a row (first a 25 degree cone: the replay showed the hand drive turning from a mark 29 degrees off). Rule and loop tests. Replayed over drive 4's marks with the real code it picks the side the hand drive took each time (left 49 degrees against 29 by hand in 1.5 s, right 57 against 70, right 31 against 91). Console: not shown, both saves are past the bright_ground. From E3: 9 of 13 marks followed by a battle were within 25 degrees, 20 of 30 escapes were further to the side |
 | N4 | Lane choice: pass the herd wide from first sight | simulator 23-45% on a timed line, 4-20% with a goal | offline |
-| N5 | Goal-seeking legs: a landmark's bearing or a pinned heading instead of a timed replay | 20.03's overworld leg reaches the stream without a replay | branch (`follow`, one landmark) |
+| N5 | Goal-seeking legs: a landmark's bearing or a pinned heading instead of a timed replay | 20.03's overworld leg reaches the stream without a replay | removed: no plan set it. Was: branch (`follow`, one landmark) |
 | N6 | One planner module, called by the walk, the replay and the simulator | the same numbers from all three on one clip | todo |
 
 ### C. Control
@@ -94,7 +94,7 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | R3 | Look around while the battle menu is up, set the heading from the goal landmark, then Run | heading after a flee within tolerance of before | todo |
 | R4 | End checks that fail a lost walk: start pin, absent-landmark after a fall | false passes of 20.03 and 20.04 caught | branch |
 | R5 | Reset by the fall's warp | 20.03 ends at the river rocks pose | branch |
-| R6 | After a flee, run at once and away from the Pokémon beside the player | no second battle within 5 s of a flee (7 in E3; in `lanes` mode the walk stood 0.9 s, then turned back toward it) | branch `az-console`: no standing step after a battle (in `lanes` the camera goes back to its top pitch while the walk runs); in the first half second the turn that clears the nearest Pokémon within 2.5 s of running is taken and held 2 s, as from a "!". Loop tests. Sees only what the herd reader sees (no moths yet, P5). Console: not shown |
+| R6 | After a flee, run at once and away from the Pokémon beside the player | no second battle within 5 s of a flee (7 in E3; in `lanes` mode the walk stood 0.9 s, then turned back toward it) | branch `az-console`: no standing step after a battle; in the first half second the turn that clears the nearest Pokémon within 2.5 s of running is taken and held 2 s, as from a "!". Loop tests. Sees only what the herd reader sees (no moths yet, P5). Console: not shown |
 | R7 | Every step watches for a battle, camera steps and the wait before a run included | contact noticed within 2 s (E3: 4.7 s median on walks, 12-58 s on legs with no watch, never on camera steps) | todo |
 | R8 | Run or fight, chosen by cost | E3: a flee costs 10 s, a won fight 25 s median, two unwon fights about 170 s | todo |
 
@@ -102,7 +102,7 @@ The tools go in `dev/eval/`, beside the route pace eval.
 
 | # | Item | Proof | State |
 |---|---|---|---|
-| I1 | 20.04's ledge legs with `lanes` | three passes in a row from a fresh save, each game | branch: 7 of 8 then 9 of 12 on Scarlet, 2 of 2 walks on Violet |
+| I1 | 20.04's ledge legs with `lanes` | three passes in a row from a fresh save, each game | `lanes` is removed: no plan set it. Was: branch: 7 of 8 then 9 of 12 on Scarlet, 2 of 2 walks on Violet |
 | I2 | 20.03's overworld leg: goal-seeking, lane, alert reaction | battle in at most 2 of 10 runs | todo |
 | I3 | Research Station 2 and on | a recorded hand drive first | todo |
 | I4 | `az-console` carved into reviewable PRs (readers alone, walk options with tests) | the branch is empty against main | todo |

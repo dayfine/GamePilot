@@ -71,7 +71,7 @@ sight to "!", chase speed and how far it chases, and whether a flyer shows any s
 4. **Never stop to look.** Camera changes happen inside a running leg, and a read waits out the
    plan's own camera swings. A leg has no standing step after its first seconds.
 5. **A leg seeks a goal, it does not replay time.** A detour is self-cancelling only if the leg
-   knows where it is going: a landmark's bearing (`follow`), a pinned heading, or a line whose
+   knows where it is going: a landmark's bearing, a pinned heading, or a line whose
    clock advances with progress along it. A timed replay can dodge and come back over a second or
    two; it cannot pass a herd wide.
 6. **"!" means run away from it.** The mark's screen position is the bearing to leave; this
@@ -135,7 +135,7 @@ frame -> probes (daemon) -> readers (sightings) -> tracks -> world model
 
 In priority order, each a term of one planner:
 
-1. **Hazard.** Never turn toward a declared rim or drop (`rim`).
+1. **Hazard.** Never turn toward a declared rim or drop.
 2. **Alert.** A mark in view: head away from its bearing, keep running.
 3. **Near dodge.** The way ahead is not grass within about 2 s: the smallest turn whose way is
    clear, on the side already held.
