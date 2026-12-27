@@ -17,6 +17,10 @@ val touches : float
 val at : ground -> Sv_rules.Goal_route.point -> float
 (** From this place to the nearest; [infinity] on open ground. *)
 
+val outline : ground -> Sv_motion.Recorded_path.point list
+(** Points on every line of it, on the walk's plane (ahead, then right), too
+    near together for the player to pass between two. *)
+
 val crosses :
   ground -> Sv_rules.Goal_route.point -> Sv_rules.Goal_route.point -> bool
 (** Whether straight on from the first place to the second the player comes to
