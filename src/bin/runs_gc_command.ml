@@ -1,20 +1,33 @@
-(* gamepilot runs gc [--apply] [--heavy-days N] [--days N] [--runs-dir DIR]
+(* gamepilot runs gc [--apply] [--heavy-days N] [--days N] [--budget-gb N]
+     [--runs-dir DIR]
 
    The runs folder's cleanup (Run_record.Runs_gc): a run's wire log is packed
-   an hour after it ended; its frames/ and wire log go once it ended
-   --heavy-days ago (2), its whole folder after --days
-   (14), its kept files copied to the kept folder ($GAMEPILOT_KEPT) first.
-   A run with no result ends a day after its folder's last write; until
-   then it is left alone. A dry run that only counts, unless --apply. *)
+   an hour after it ended; its frames/ and wire log go --heavy-days after (2),
+   its whole folder --days after (14), its kept files copied to the kept
+   folder first. A run with no result ends a day after its folder's last
+   write. --budget-gb: more goes until the folder fits. Dry unless --apply. *)
 
 module P = Run_record.Runs_gc_policy
 
 let ( let* ) = Result.bind
 
 let usage =
-  "  gamepilot runs gc [--apply] [--heavy-days N] [--days N] [--runs-dir DIR]\n"
+  "  gamepilot runs gc [--apply] [--heavy-days N] [--days N] [--budget-gb N]\n\
+  \                    [--runs-dir DIR]\n"
 
-type flags = { cli : Console_cli.t; apply : bool; ttl : P.ttl }
+type flags = {
+  cli : Console_cli.t;
+  apply : bool;
+  ttl : P.ttl;
+  budget_bytes : int option;
+}
+
+let bytes_per_gib = 1_073_741_824.
+
+let budget v =
+  match float_of_string_opt v with
+  | Some gib when gib >= 0. -> Ok (int_of_float (gib *. bytes_per_gib))
+  | _ -> Error (Printf.sprintf "bad --budget-gb %s" v)
 
 let days flag v =
   match float_of_string_opt v with
@@ -30,6 +43,9 @@ let rec parse f = function
   | "--days" :: v :: rest ->
       let* folder_s = days "--days" v in
       parse { f with ttl = { f.ttl with folder_s } } rest
+  | "--budget-gb" :: v :: rest ->
+      let* bytes = budget v in
+      parse { f with budget_bytes = Some bytes } rest
   | args -> (
       match Console_cli.step ~runs_dir:true f.cli args with
       | Some (cli, rest) -> parse { f with cli } rest
@@ -37,13 +53,21 @@ let rec parse f = function
 
 let main args =
   let* f =
-    parse { cli = Console_cli.empty; apply = false; ttl = P.default_ttl } args
+    parse
+      {
+        cli = Console_cli.empty;
+        apply = false;
+        ttl = P.default_ttl;
+        budget_bytes = None;
+      }
+      args
   in
   let options : Run_record.Runs_gc.options =
     {
       runs_dir = Console_cli.runs_dir_or_default f.cli;
       kept_dir = Run_record.Kept_files.default_dir ();
       ttl = f.ttl;
+      budget_bytes = f.budget_bytes;
       apply = f.apply;
       is_run = Run_record.is_run;
     }

@@ -8,6 +8,8 @@ type options = {
   runs_dir : string;
   kept_dir : string;
   ttl : Runs_gc_policy.ttl;
+  budget_bytes : int option;
+      (** The size the runs folder is to fit in ({!Runs_gc_policy.evict}). *)
   apply : bool;  (** False: a dry run that only counts. *)
   is_run : string -> bool;
 }
@@ -18,6 +20,7 @@ type report = {
   heavy : int;  (** Folders whose bulk goes. *)
   whole : int;  (** Folders that go. *)
   bytes : int;  (** What goes, in bytes; a dry run counts no packing. *)
+  over : int;  (** The bytes the folder is still over its budget. *)
   unended : int;  (** Run folders left alone: their run has no end yet. *)
   errors : string list;  (** A folder each, left as it was. *)
 }

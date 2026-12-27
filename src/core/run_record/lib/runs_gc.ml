@@ -8,6 +8,7 @@ type options = {
   runs_dir : string;
   kept_dir : string;
   ttl : P.ttl;
+  budget_bytes : int option;
   apply : bool;
   is_run : string -> bool;
 }
@@ -17,6 +18,7 @@ type report = {
   heavy : int;
   whole : int;
   bytes : int;
+  over : int;
   unended : int;
   errors : string list;
 }
@@ -156,25 +158,84 @@ let pack_all o ~now_s report names =
         (fun report name -> count_pack report name (pack_wire_log o name))
         report names
 
+let size_of paths =
+  List.fold_left
+    (fun sum path -> sum + Result.value ~default:0 (File_tree.bytes path))
+    0 paths
+
+let passed dir =
+  match Repo_io.Json_file.read (Filename.concat dir "run.json") with
+  | Ok json -> field "result" json = Some (`String "pass")
+  | Error _ -> false
+
+let sized o (folder : P.folder) : P.sized =
+  let dir = Filename.concat o.runs_dir folder.name in
+  let size names = size_of (List.map (Filename.concat dir) names) in
+  let heavy, rest =
+    List.partition (fun n -> List.mem n P.heavy_names) folder.entries
+  in
+  let heavy_bytes = size heavy in
+  { folder; passed = passed dir; heavy_bytes; bytes = heavy_bytes + size rest }
+
+(* What the runs folder is over its budget once the planned steps are done,
+   and the steps that take it back under; none with no budget. *)
+let over_budget o ~now_s ~other_bytes ~planned folders =
+  match o.budget_bytes with
+  | None -> (0, [])
+  | Some budget ->
+      let sized = List.map (sized o) folders in
+      let total =
+        List.fold_left
+          (fun sum (s : P.sized) -> sum + s.bytes)
+          other_bytes sized
+      in
+      let excess = total - P.freed planned sized - budget in
+      if excess <= 0 then (0, [])
+      else (excess, P.evict ~now_s ~excess ~planned sized)
+
+let do_steps o report steps =
+  List.fold_left
+    (fun report step -> count report step (do_step o step))
+    report steps
+
 let run o ~now_s =
   let* names = io (fun () -> Sys.readdir o.runs_dir) in
-  let folders =
-    List.map (folder o ~now_s)
-      (List.filter (is_run_folder o) (List.sort compare (Array.to_list names)))
+  let run_names, others =
+    List.partition (is_run_folder o) (List.sort compare (Array.to_list names))
   in
+  let folders = List.map (folder o ~now_s) run_names in
   let unended =
     List.length (List.filter (fun (f : P.folder) -> f.ended_s = None) folders)
   in
   let empty =
-    { packed = 0; heavy = 0; whole = 0; bytes = 0; unended; errors = [] }
+    {
+      packed = 0;
+      heavy = 0;
+      whole = 0;
+      bytes = 0;
+      over = 0;
+      unended;
+      errors = [];
+    }
   in
-  let report =
-    List.fold_left
-      (fun report step -> count report step (do_step o step))
-      (pack_all o ~now_s empty (P.pack o.ttl ~now_s folders))
-      (P.plan o.ttl ~now_s folders)
+  let report = pack_all o ~now_s empty (P.pack o.ttl ~now_s folders) in
+  (* A packed log has a new name and size. *)
+  let folders =
+    if o.apply && report.packed > 0 then List.map (folder o ~now_s) run_names
+    else folders
   in
-  Ok { report with errors = List.rev report.errors }
+  let planned = P.plan o.ttl ~now_s folders in
+  let other_bytes = size_of (List.map (Filename.concat o.runs_dir) others) in
+  let excess, more = over_budget o ~now_s ~other_bytes ~planned folders in
+  let report = do_steps o report planned in
+  let evicted = do_steps o { report with bytes = 0 } more in
+  Ok
+    {
+      evicted with
+      bytes = report.bytes + evicted.bytes;
+      over = max 0 (excess - evicted.bytes);
+      errors = List.rev evicted.errors;
+    }
 
 let bytes_per_gib = 1_073_741_824.
 let gib bytes = float_of_int bytes /. bytes_per_gib
@@ -185,7 +246,11 @@ let report_line ~apply r =
      packed; %d runs with no end left alone%s"
     (if apply then "freed" else "would free")
     (gib r.bytes) r.heavy r.whole r.packed r.unended
-    (match r.errors with
+    ((if r.over > 0 then
+        Printf.sprintf "; still %.2f GiB over the budget" (gib r.over)
+      else "")
+    ^
+    match r.errors with
     | [] -> ""
     | errors -> "; errors: " ^ String.concat "; " errors)
 
@@ -201,6 +266,7 @@ let auto_options ~runs_dir ~is_run =
     runs_dir;
     kept_dir = Kept_files.default_dir ();
     ttl = P.default_ttl;
+    budget_bytes = None;
     apply = true;
     is_run;
   }
