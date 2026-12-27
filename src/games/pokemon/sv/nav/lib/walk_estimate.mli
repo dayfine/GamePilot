@@ -37,7 +37,7 @@ val battle_over : t -> t_ms:float -> t
 
 val on_screen : t -> t_ms:float -> t
 (** A picture of this time is on screen: the tilt is counted up to what it
-    shows. Changes the estimate by rounding only. *)
+    shows. The tilt of later times changes by rounding only. *)
 
 val look : t -> Place_belief.picture -> t * Place_belief.believed option
 (** {!Place_belief.look}. *)
@@ -47,7 +47,8 @@ val set_down : t -> error:float -> t_ms:float -> Goal_walk.pose -> t
     [error] off at most. The places doubted before are forgotten. *)
 
 val tilt_read : t -> taken_ms:float -> float -> t
-(** The picture of this time shows the camera looking so far down. *)
+(** The picture of this time shows the camera looking so far down. Told after
+    that of a later picture, it changes nothing. *)
 
 (** {1 What it all comes to} *)
 
@@ -56,7 +57,7 @@ val at : t -> t_ms:float -> Goal_walk.pose
 
 val tilt : t -> t_ms:float -> float
 (** How far down the camera looks at this time; for a time before the last tilt
-    known, that one. *)
+    read, set by a battle or counted up to ({!on_screen}), that one. *)
 
 val tilt_known_ms : t -> float
 (** When the tilt was last known by more than the sticks: a picture it was read

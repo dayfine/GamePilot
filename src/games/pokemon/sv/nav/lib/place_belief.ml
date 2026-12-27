@@ -57,6 +57,10 @@ let from seen =
   }
 
 let start ?error ~t_ms place = from (seen ?error t_ms place)
+
+let stood t ~until_ms =
+  { t with seen = { t.seen with at_ms = Float.max t.seen.at_ms until_ms } }
+
 let earlier ms late_s = ms -. (ms_per_s *. late_s)
 
 (* The player runs a moment after the stick is pushed, so the count begins this

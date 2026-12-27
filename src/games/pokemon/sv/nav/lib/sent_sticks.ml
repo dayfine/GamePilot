@@ -11,7 +11,8 @@ let add t batch = { t with batches = batch :: t.batches }
 let let_go t ~at_ms = add t { from_ms = at_ms; moves = [] }
 
 let began t =
-  List.fold_left (fun _ (b : batch) -> Some b.from_ms) None t.batches
+  List.filter (fun (b : batch) -> b.moves <> []) t.batches
+  |> List.fold_left (fun _ (b : batch) -> Some b.from_ms) None
 
 (* One hold grows picture by picture. *)
 let held t ~from_ms ~to_ms =

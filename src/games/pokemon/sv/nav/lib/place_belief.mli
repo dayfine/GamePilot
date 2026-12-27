@@ -19,6 +19,10 @@ val start : ?error:float -> t_ms:float -> Goal_walk.pose -> t
     that of a place read when left out. A place up to 3 off can still be borne
     out, however small [error] is, until one is where it was due. *)
 
+val stood : t -> until_ms:float -> t
+(** The player stood there until this time: their place is no less sure for the
+    wait. *)
+
 val due : sticks -> t -> t_ms:float -> Goal_walk.pose
 (** Where a picture of this time should show the player, if it is as late as the
     last believed one; not late at all after one believed as [Held]. *)

@@ -89,6 +89,17 @@ let no_less_sure_for_having_stood _ =
   let t = start () |> sent ~from_ms:60_000. [ move 60_000 ] in
   assert_that (believes_5_beside t ~from_ms:60_000.) (equal_to false)
 
+(* Set down, the sticks let go, before any were sent. *)
+let as_unsure_when_the_sticks_begin _ =
+  let guessed error =
+    let t = Estimate.let_go (start ()) ~at_ms:400. in
+    Estimate.set_down t ~error ~t_ms:500. { x = 3.; y = 1.; heading = 0. }
+    |> sent ~from_ms:60_000. [ move 60_000 ]
+  in
+  assert_that (believes_5_beside (guessed 4.) ~from_ms:60_000.) (equal_to true);
+  assert_that (believes_5_beside (guessed 1.) ~from_ms:60_000.) (equal_to false);
+  assert_that (Estimate.tilt_known_ms (guessed 1.)) (float_equal 60_000.)
+
 let as_unsure_as_the_guess _ =
   let guessed error =
     Estimate.set_down (running ()) ~error ~t_ms:9_000.
@@ -163,7 +174,10 @@ let an_older_picture_changes_nothing _ =
   let t = start () |> sent [ move 2_500; move ~up:1. 100; move 9_000 ] in
   let t = Estimate.tilt_read t ~taken_ms:3_000. 34. in
   let t = Estimate.on_screen t ~t_ms:2_000. in
-  assert_that (looks t 4_000.) (float_equal 34.)
+  assert_that (looks t 4_000.) (float_equal 34.);
+  let t = Estimate.tilt_read t ~taken_ms:2_000. 20. in
+  assert_that (looks t 4_000.) (float_equal 34.);
+  assert_that (Estimate.tilt_known_ms t) (float_equal 3_000.)
 
 let known_from_the_first_sticks _ =
   assert_that (Estimate.tilt_known_ms (start ())) (float_equal 0.);
@@ -185,6 +199,7 @@ let () =
            "set down elsewhere" >:: set_down_elsewhere;
            "no less sure for having stood" >:: no_less_sure_for_having_stood;
            "as unsure as the guess" >:: as_unsure_as_the_guess;
+           "as unsure when the sticks begin" >:: as_unsure_when_the_sticks_begin;
            "held, it is not counted on" >:: held_it_is_not_counted_on;
            "stays with no push" >:: stays_with_no_push;
            "up and down" >:: up_and_down;

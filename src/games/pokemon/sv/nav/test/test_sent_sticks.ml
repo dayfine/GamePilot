@@ -111,6 +111,13 @@ let from_the_first_batch _ =
     (Sent.began (sent [ first; batch ~from_ms:900. [ hold 500 ] ]))
     (is_some_and (float_equal 400.))
 
+let not_from_sticks_let_go _ =
+  let t = Sent.let_go (sent []) ~at_ms:200. in
+  assert_that (Sent.began t) is_none;
+  assert_that
+    (Sent.began (Sent.add t (batch ~from_ms:400. [ hold 500 ])))
+    (is_some_and (float_equal 400.))
+
 let ahead = sent [ batch ~from_ms:0. [ hold 9_000 ] ]
 
 let on_from_a_hold _ =
@@ -135,6 +142,7 @@ let () =
     ("sent sticks"
     >::: [
            "from the first batch" >:: from_the_first_batch;
+           "not from sticks let go" >:: not_from_sticks_let_go;
            "each until the next began" >:: each_until_the_next_began;
            "let go where they ran out" >:: let_go_where_they_ran_out;
            "nothing from a battle on" >:: nothing_from_a_battle_on;

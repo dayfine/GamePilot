@@ -7,7 +7,7 @@ type t = {
   belief : Place_belief.t;
   tilt_at : tilt_at;
   tilt_known_ms : float;
-  fled_ms : float;
+  tilt_read_from_ms : float;  (** no older picture tells the tilt *)
 }
 
 let usual_tilt = 24.
@@ -22,7 +22,7 @@ let start motion ~picture_lag_ms ~tilt pose =
     belief = Place_belief.start ~t_ms:0. pose;
     tilt_at = { at_ms = 0.; tilt };
     tilt_known_ms = 0.;
-    fled_ms = Float.neg_infinity;
+    tilt_read_from_ms = Float.neg_infinity;
   }
 
 let for_belief { motion; sent; _ } : Place_belief.sticks = { motion; sent }
@@ -33,7 +33,7 @@ let begun t ~t_ms =
   match Sent_sticks.began t.sent with
   | Some _ -> t
   | None ->
-      let belief = Place_belief.start ~t_ms (at t ~t_ms) in
+      let belief = Place_belief.stood t.belief ~until_ms:t_ms in
       { t with belief; tilt_known_ms = Float.max t.tilt_known_ms t_ms }
 
 let sent t (batch : Sent_sticks.batch) =
@@ -68,16 +68,17 @@ let battle_over t ~t_ms =
     t with
     tilt_at = { at_ms = t_ms; tilt = level_tilt };
     tilt_known_ms = t_ms;
-    fled_ms = t_ms;
+    tilt_read_from_ms = t_ms;
   }
 
 let tilt_read t ~taken_ms tilt =
-  if taken_ms < t.fled_ms then t
+  if taken_ms < t.tilt_read_from_ms then t
   else
     {
       t with
       tilt_at = { at_ms = shown_ms t taken_ms; tilt };
       tilt_known_ms = Float.max t.tilt_known_ms taken_ms;
+      tilt_read_from_ms = taken_ms;
     }
 
 let look t picture =
