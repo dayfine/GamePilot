@@ -13,8 +13,17 @@ type doubted = {
   beside : Route.point;  (** the count, from there *)
 }
 
+type picture = { taken_ms : float; read_ms : float; place : Goal_walk.pose }
+type why = As_counted | Held | Count_was_off
+type believed = { late_ms : float; why : why }
+
+type verdict = {
+  picture : picture;
+  due : Goal_walk.pose;
+  believed : believed option;
+}
+
 type t = {
-  sticks : Stick_track.t;  (** for its sticks: every count starts at a [seen] *)
   seen : seen;
   known : bool;
       (** a place was where it was due: until then [seen] may be a guess *)
@@ -22,11 +31,10 @@ type t = {
   stays : doubted list;  (** the doubted that show one place, oldest first *)
   stays_near_count : bool;  (** the count was near when they began *)
   along : doubted list;  (** the doubted as far beside the count, the same *)
+  last : verdict option;
 }
 
-type picture = { taken_ms : float; read_ms : float; place : Goal_walk.pose }
-type why = As_counted | Held | Count_was_off
-type believed = { late_ms : float; why : why }
+type sticks = { motion : Motion.t; sent : Sent_sticks.t }
 
 let ms_per_s = 1000.
 
@@ -37,24 +45,18 @@ let error_per_s = 0.1
 let seen ?(error = read_error) ?(late_s = 0.) at_ms place =
   { at_ms; place; late_s; error }
 
-let from sticks seen =
+let from seen =
   {
-    sticks;
     seen;
     known = false;
     odd = None;
     stays = [];
     stays_near_count = false;
     along = [];
+    last = None;
   }
 
-let start ?error ~t_ms place =
-  from (Stick_track.start ~t_ms place) (seen ?error t_ms place)
-
-let sent t ~t_ms moves =
-  { t with sticks = Stick_track.sent t.sticks ~t_ms moves }
-
-let set_down t ~error ~t_ms place = from t.sticks (seen ~error t_ms place)
+let start ?error ~t_ms place = from (seen ?error t_ms place)
 let earlier ms late_s = ms -. (ms_per_s *. late_s)
 let half_turn = 180.
 
@@ -67,17 +69,13 @@ let turn_by degrees (x, y) =
 let sticks_before_ms = 500.
 
 (* Where the sticks bring the player who was seen. *)
-let counted t (seen : seen) until_ms : Goal_walk.pose =
+let counted { motion; sent } (seen : seen) until_ms : Goal_walk.pose =
   let since_ms = earlier seen.at_ms seen.late_s in
   if until_ms <= since_ms then seen.place
   else
-    let run =
-      Stick_track.placed t.sticks
-        ~t_ms:(since_ms -. sticks_before_ms)
-        seen.place
-    in
-    let first = Stick_track.at run since_ms
-    and last = Stick_track.at run until_ms in
+    let from_ms = since_ms -. sticks_before_ms in
+    let run to_ms = Sent_sticks.run_on sent motion ~from_ms seen.place ~to_ms in
+    let first = run since_ms and last = run until_ms in
     let turned = seen.place.heading -. first.heading in
     let x, y = turn_by turned (last.x -. first.x, last.y -. first.y) in
     {
@@ -86,8 +84,8 @@ let counted t (seen : seen) until_ms : Goal_walk.pose =
       heading = Route.wrap (last.heading +. turned);
     }
 
-let at t ~t_ms = counted t t.seen t_ms
-let due t ~t_ms = counted t t.seen (earlier t_ms t.seen.late_s)
+let at sticks t ~t_ms = counted sticks t.seen t_ms
+let due sticks t ~t_ms = counted sticks t.seen (earlier t_ms t.seen.late_s)
 let point (p : Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
 let apart a b = Route.distance (point a) (point b)
 
@@ -146,7 +144,7 @@ let held_unnoticed_ms = 3000.
 let held_step_ms = 250.
 let held_rounding_ms = 10.
 
-let can_be t at_ms place =
+let can_be sticks t at_ms place =
   let since_ms = at_ms -. t.seen.at_ms in
   let error =
     t.seen.error +. (error_per_s *. Float.max 0. since_ms /. ms_per_s)
@@ -159,22 +157,22 @@ let can_be t at_ms place =
   let most_ms = Float.min held_unnoticed_ms since_ms in
   let rec look held_ms =
     held_ms < most_ms +. held_rounding_ms
-    && (apart place (due t ~t_ms:(at_ms -. held_ms)) <= within
+    && (apart place (due sticks t ~t_ms:(at_ms -. held_ms)) <= within
        || look (held_ms +. held_step_ms))
   in
   look 0.
 
 (* Where the place was due: by the last believed one or, where that does not fit,
    by the doubted one before. *)
-let nearest_due t at_ms place =
+let nearest_due sticks t at_ms place =
   let by_count_from (from : seen) late_s =
-    counted t from (earlier at_ms late_s)
+    counted sticks from (earlier at_ms late_s)
   in
   let nearest = by_heading ~usual:t.seen.late_s place in
   let first = nearest (by_count_from t.seen) in
   let fits = Place_check.(is_near as_expected) place first.there in
   match t.odd with
-  | Some odd when (not fits) && can_be t at_ms place ->
+  | Some odd when (not fits) && can_be sticks t at_ms place ->
       nearest (fun late_s -> by_count_from { odd with late_s } late_s)
   | Some _ | None -> first
 
@@ -247,16 +245,13 @@ let believe t picture ~late_s why =
     | Held -> seen picture.read_ms picture.place
     | As_counted | Count_was_off -> seen ~late_s picture.taken_ms picture.place
   in
-  let longest_s = List.fold_left Float.max 0. lates in
-  let needed_ms = earlier picture.taken_ms longest_s -. sticks_before_ms in
-  let sticks = Stick_track.placed t.sticks ~t_ms:needed_ms picture.place in
   let known = t.known || why = As_counted in
-  ({ (from sticks seen) with known }, Some { late_ms = ms_per_s *. late_s; why })
+  ({ (from seen) with known }, Some { late_ms = ms_per_s *. late_s; why })
 
 (* A place that is not where it was due, [there]. *)
-let doubt t (picture : picture) ~late_s there =
+let doubt sticks t (picture : picture) ~late_s there =
   let { taken_ms; place; _ } = picture in
-  let count = counted t t.seen (earlier taken_ms late_s) in
+  let count = counted sticks t.seen (earlier taken_ms late_s) in
   let beside : Route.point =
     { x = place.x -. count.x; y = place.y -. count.y }
   in
@@ -271,8 +266,17 @@ let doubt t (picture : picture) ~late_s there =
     believe t picture ~late_s Count_was_off
   else (t, None)
 
-let look t (picture : picture) =
-  let { late_s; there; _ } = nearest_due t picture.taken_ms picture.place in
+let judged sticks t (picture : picture) =
+  let { late_s; there; _ } =
+    nearest_due sticks t picture.taken_ms picture.place
+  in
   if Place_check.(is_near as_expected) picture.place there then
     believe t picture ~late_s As_counted
-  else doubt t picture ~late_s there
+  else doubt sticks t picture ~late_s there
+
+let look sticks t (picture : picture) =
+  let due = due sticks t ~t_ms:picture.taken_ms in
+  let t, believed = judged sticks t picture in
+  ({ t with last = Some { picture; due; believed } }, believed)
+
+let last_verdict t = t.last
