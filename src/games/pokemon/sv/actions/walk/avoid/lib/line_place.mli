@@ -73,11 +73,6 @@ val onto : t -> stick:float * float -> Sv_motion.Recorded_path.t -> t
 (** The walk on the line of a new stretch of its sticks, whose first moving one
     is this ({!Sv_motion.Walk_pose.onto}). *)
 
-val now_at :
-  ?stick:float * float -> t -> Sv_motion.Goal_walk.pose -> deg:float -> t
-(** The player now there, holding this turn of the unturned [stick]
-    ({!Sv_motion.Walk_pose.now_at}). *)
-
 val moved :
   ?camera_turn:float ->
   ?stick:float * float ->

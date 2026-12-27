@@ -57,9 +57,6 @@ let progress ~deg ~ms =
 let onto t ~stick path =
   { t with pose = Sv_motion.Walk_pose.onto t.pose ~stick path }
 
-let now_at ?stick t place ~deg =
-  { pose = Sv_motion.Walk_pose.now_at ?stick t.pose place; held = deg }
-
 let moved ?camera_turn ?stick t ~dt_ms ~deg =
   {
     pose = Sv_motion.Walk_pose.moved ?camera_turn ?stick t.pose ~dt_ms ~deg;

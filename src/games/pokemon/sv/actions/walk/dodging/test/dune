@@ -4,17 +4,3 @@
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
  (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_dodging))
-
-(test
- (name test_known_on_plane)
- (modules test_known_on_plane)
- (preprocess
-  (pps ppx_test_matcher ppx_deriving.show))
- (libraries
-  ounit2
-  matchers
-  gamepilot.sv_rules
-  gamepilot.sv_motion
-  gamepilot.sv_place
-  gamepilot.sv_avoid
-  gamepilot.sv_dodging))

@@ -24,20 +24,6 @@ let holds_the_last_turn _ =
   assert_that (Line_place.held Line_place.on_line) (degrees 0.);
   assert_that (Line_place.held (ran 100. 20.)) (degrees 20.)
 
-(* The stick points right of a camera that looks 10 left of the line. *)
-let now_where_an_estimate_has_it _ =
-  let walk =
-    Line_place.now_at (ran 1000. 20.) ~stick:(1., 0.)
-      { x = 0.3; y = 2.; heading = -10. }
-      ~deg:(-15.)
-  in
-  assert_that (Line_place.held walk) (degrees (-15.));
-  assert_that (Line_place.off_line walk) (degrees 0.3);
-  assert_that
-    (Sv_motion.Walk_pose.at (Line_place.pose walk))
-    (pair (degrees 2.) (degrees 0.3));
-  assert_that (Sv_motion.Walk_pose.heading (Line_place.pose walk)) (degrees 80.)
-
 let off_line_is_to_the_right _ =
   assert_that (Line_place.off_line (ran 1000. 30.)) (degrees 0.5);
   assert_that (Line_place.off_line (ran 1000. (-30.))) (degrees (-0.5))
@@ -155,7 +141,6 @@ let () =
     >::: [
            "the turn" >::: List.map turn_case turn_cases;
            "the last turn is held" >:: holds_the_last_turn;
-           "now where an estimate has it" >:: now_where_an_estimate_has_it;
            "off the line is to the right" >:: off_line_is_to_the_right;
            "the end point" >:: the_end_point;
            "to the end in whole steps" >:: to_end_is_in_whole_steps;
