@@ -230,6 +230,40 @@ let test_no_result _ =
   gone (Filename.concat session "wire.jsonl");
   exists (Filename.concat session "run.json")
 
+(* A run with no result, last written three days ago, loses its bulk and its
+   folder keeps its mtime, so the next cleanup still takes the run as ended. *)
+let test_drop_keeps_mtime _ =
+  let runs_dir = temp_dir () and kept_dir = temp_dir () in
+  let died = make_run runs_dir "2026-02-01-01-x-testing-1" ~ended_ms:None [] in
+  let real_now = Unix.gettimeofday () in
+  let written_s = real_now -. (3. *. day) in
+  List.iter
+    (fun path -> Unix.utimes path written_s written_s)
+    (List.map (Filename.concat died) [ "frames"; "wire.jsonl"; "run.json" ]
+    @ [ died ]);
+  let run () =
+    R.Runs_gc.run
+      {
+        runs_dir;
+        kept_dir;
+        ttl = P.default_ttl;
+        apply = true;
+        is_run = R.is_run;
+      }
+      ~now_s:real_now
+  in
+  let counts ~heavy =
+    is_ok_and_holds
+      (match_report ~packed:(equal_to 0) ~heavy:(equal_to heavy)
+         ~whole:(equal_to 0) ~bytes:__ ~unended:(equal_to 0) ~errors:is_empty)
+  in
+  assert_that (run ()) (counts ~heavy:1);
+  gone (Filename.concat died "frames");
+  assert_that
+    (Float.abs ((Unix.stat died).st_mtime -. written_s) < 1.)
+    (equal_to true);
+  assert_that (run ()) (counts ~heavy:0)
+
 (* A run-shaped symlink in the runs folder is not a run folder: the gc never
    follows it into its target. *)
 let test_symlink _ =
@@ -316,6 +350,7 @@ let () =
              "a scratch runs folder" >:: test_on_disk;
              "the kept folder shares pictures" >:: test_kept_shares_pictures;
              "runs with no result" >:: test_no_result;
+             "a dropped bulk keeps the folder's mtime" >:: test_drop_keeps_mtime;
              "packing a wire log" >:: test_pack;
              "a symlinked run folder" >:: test_symlink;
              "after a run" >:: test_auto;

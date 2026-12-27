@@ -85,6 +85,19 @@ let total_bytes paths =
       Result.map (( + ) sum) (File_tree.bytes p))
     (Ok 0) paths
 
+(* What the cleanup changes in a folder is not the run's writing: the folder
+   keeps its mtime, which dates the end of a run that recorded none. *)
+let keeping_mtime dir change =
+  let* st = io (fun () -> Unix.stat dir) in
+  let* () = change () in
+  io (fun () -> Unix.utimes dir st.st_atime st.st_mtime)
+
+let drop dir (step : P.step) paths =
+  let remove () = each File_tree.remove paths in
+  match step.drop with
+  | Whole -> remove ()
+  | Heavy _ -> keeping_mtime dir remove
+
 (* The bytes the step frees; on --apply, kept files first, then the drop. *)
 let do_step o (step : P.step) =
   let dir = Filename.concat o.runs_dir step.folder in
@@ -93,7 +106,7 @@ let do_step o (step : P.step) =
   if not o.apply then Ok bytes
   else
     let* () = Kept_files.save ~kept_dir:o.kept_dir ~run_dir:dir step.save in
-    let* () = each File_tree.remove paths in
+    let* () = drop dir step paths in
     Ok bytes
 
 let count report (step : P.step) = function
@@ -113,13 +126,6 @@ let quiet o ~now_s name =
   match io (fun () -> (Unix.stat (wire_log o name)).st_mtime) with
   | Ok written_s -> now_s -. written_s >= o.ttl.pack_s
   | Error _ -> false
-
-(* Packing is not the run's writing: the folder keeps its mtime, which dates
-   the end of a run that recorded none. *)
-let keeping_mtime dir pack =
-  let* st = io (fun () -> Unix.stat dir) in
-  let* () = pack () in
-  io (fun () -> Unix.utimes dir st.st_atime st.st_mtime)
 
 (* The bytes packing the folder's wire log frees: none on a dry run, which
    packs nothing to measure. *)
