@@ -166,28 +166,55 @@ let timed t moves =
   in
   snd (List.fold_left_map add 0. moves)
 
-(* The places run through, the first one included. *)
-let places t ~before pose moves =
+let holds t ~before moves =
   let moves = timed t moves in
   let left ((m : Args.stick_move), ms) = (run t (m.x, m.y), ms)
   and right ((m : Args.stick_move), ms) = (fst m.right_stick, ms) in
   beside
     ((run t before, t.run.lag_ms) :: List.map left moves)
     (List.map right moves)
-  |> List.concat_map (in_steps t.steps)
+
+let wrapped (pose : Goal_walk.pose) =
+  { pose with heading = Sv_rules.Goal_route.wrap pose.heading }
+
+let played t pose holds =
+  List.fold_left (hold t) pose (List.concat_map (in_steps t.steps) holds)
+
+let pose_after t ~before pose moves =
+  wrapped (played t pose (holds t ~before moves))
+
+(* The holds of the first [ms] and those after; none when they end before. *)
+let rec split ms = function
+  | holds when ms <= 0. -> Some ([], holds)
+  | [] -> None
+  | first :: rest when first.ms <= ms ->
+      split (ms -. first.ms) rest
+      |> Option.map (fun (played, left) -> (first :: played, left))
+  | first :: rest ->
+      Some ([ { first with ms } ], { first with ms = first.ms -. ms } :: rest)
+
+let along t ~before ~every_ms ~for_ms pose moves =
+  let every_ms = max 1 every_ms in
+  let rec from pose holds left =
+    let next =
+      if left <= 0 then None else split (float_of_int every_ms) holds
+    in
+    let on =
+      match next with
+      | None -> []
+      | Some (first, rest) -> from (played t pose first) rest (left - 1)
+    in
+    wrapped pose :: on
+  in
+  from pose (holds t ~before moves) (for_ms / every_ms)
+
+let line t ~before (pose : Goal_walk.pose) moves =
+  List.concat_map (in_steps t.steps) (holds t ~before moves)
   |> List.to_seq
   |> Seq.scan (hold t) pose
-
-let pose_after t ~before pose moves : Goal_walk.pose =
-  let ended =
-    Seq.fold_left (fun _ at -> at) pose (places t ~before pose moves)
-  in
-  { ended with heading = Sv_rules.Goal_route.wrap ended.heading }
-
-let line t moves =
-  places t ~before:(0., 0.) { x = 0.; y = 0.; heading = 0. } moves
   |> Seq.map (fun { Goal_walk.x; y; _ } -> (y, x))
-  |> List.of_seq |> Recorded_path.of_points
+  |> List.of_seq
+  |> Recorded_path.of_points ~heading:pose.heading
 
 type span = { from_ms : float; until_ms : float }
 

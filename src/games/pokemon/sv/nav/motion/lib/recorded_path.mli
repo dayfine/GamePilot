@@ -1,6 +1,6 @@
 (** The line a walk is to run on open ground, and where a point stands against
-    it; {!Motion.line} lays it from sticks. Places are seconds of running from
-    the start: [x] along the camera's first heading, [y] to its right; headings
+    it; {!Motion.line} lays it from sticks. Places are seconds of running on the
+    walk's plane: [x] along its heading 0, [y] to the right of that; headings
     are degrees from [x], positive right. GamePilot's own. *)
 
 type point = float * float
@@ -12,8 +12,9 @@ type t
 val straight : length:float -> t
 (** A straight path along [x], [length] long; with no end when infinite. *)
 
-val of_points : point list -> t
-(** The path through these points (heading 0 past a single one). *)
+val of_points : ?heading:float -> point list -> t
+(** The path through these points; along [heading], 0 when left out, past a
+    single one. *)
 
 val ends : t -> bool
 (** Whether the path has an end point (a recording) or runs on forever. *)

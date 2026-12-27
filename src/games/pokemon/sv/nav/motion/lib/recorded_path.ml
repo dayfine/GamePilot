@@ -22,7 +22,7 @@ let bearing (x0, y0) (x1, y1) = degrees (Float.atan2 (y1 -. y0) (x1 -. x0))
 let gap (x0, y0) (x1, y1) = Float.hypot (x1 -. x0) (y1 -. y0)
 
 (* The path's parts, each with how far along the path it starts; a path of one
-   point is a part along heading 0. *)
+   point is a part along the heading given. *)
 let pairs points =
   let n = max 0 (Array.length points - 1) in
   let all = List.init n (fun i -> (points.(i), points.(i + 1))) in
@@ -34,14 +34,15 @@ let rec chain from = function
       let len = gap a b in
       { a; b; from; len } :: chain (from +. len) rest
 
-let parts_of points =
-  let x, y = points.(0) in
+let parts_of ?(heading = 0.) points =
+  let x, y = points.(0) and dx, dy = dir heading in
   let pairs =
-    match pairs points with [] -> [ ((x, y), (x +. 1., y)) ] | l -> l
+    match pairs points with [] -> [ ((x, y), (x +. dx, y +. dy)) ] | l -> l
   in
   Array.of_list (chain 0. pairs)
 
-let make points ~ends = { points; parts = parts_of points; ends }
+let make ?heading points ~ends =
+  { points; parts = parts_of ?heading points; ends }
 
 let straight ~length =
   if Float.is_finite length then make [| (0., 0.); (length, 0.) |] ~ends:true
@@ -52,9 +53,9 @@ let rec dedupe = function
   | a :: rest -> a :: dedupe rest
   | [] -> []
 
-let of_points points =
+let of_points ?heading points =
   let points = match dedupe points with [] -> [ (0., 0.) ] | l -> l in
-  make (Array.of_list points) ~ends:true
+  make ?heading (Array.of_list points) ~ends:true
 
 let ends t = t.ends
 let end_point t = t.points.(Array.length t.points - 1)

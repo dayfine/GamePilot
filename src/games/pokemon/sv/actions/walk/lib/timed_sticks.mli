@@ -34,16 +34,6 @@ type game_steps = {
 }
 (** What a timed sticks piece reads and does in the game. *)
 
-val total_ms : Sv_rules.Walk_args.stick_move list -> int
-(** The moves' holds, summed: the piece's time. *)
-
-val last :
-  hold_ms:int ->
-  Sv_rules.Walk_args.stick_move list ->
-  Sv_rules.Walk_args.stick_move list
-(** The last [hold_ms] of the moves: those before dropped, the one the cut falls
-    in shortened to its rest. *)
-
 val no_talk :
   failed:(string -> string -> Engine_run.Failure.cause) ->
   (unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result) ->
