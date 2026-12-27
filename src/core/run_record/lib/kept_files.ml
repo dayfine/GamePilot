@@ -24,11 +24,33 @@ let copy ~src ~dst =
   let* () = io (fun () -> write part bytes) in
   io (fun () -> Sys.rename part dst)
 
+let remove_if_there path =
+  if Sys.file_exists path then io (fun () -> Sys.remove path) else Ok ()
+
+(* A second name for the same file. A rename onto another name of the file it
+   names does nothing, so the temporary name is removed after it. *)
+let link ~src ~dst =
+  let part = dst ^ ".part" in
+  let* () = remove_if_there part in
+  let* () = io (fun () -> Unix.link src part) in
+  let* () = io (fun () -> Sys.rename part dst) in
+  remove_if_there part
+
+(* A picture or state is written once, so the kept folder shares its bytes; a
+   record may be written again, so it gets its own. A folder that cannot be
+   linked from (another disk, a file system with no links) is copied. *)
+let keep ~src ~dst name =
+  if Runs_gc_policy.written_once name then
+    match link ~src ~dst with Ok () -> Ok () | Error _ -> copy ~src ~dst
+  else copy ~src ~dst
+
 let save ~kept_dir ~run_dir files =
   let dir = run_kept_dir ~kept_dir run_dir in
   let copy_one acc name =
     let* () = acc in
-    copy ~src:(Filename.concat run_dir name) ~dst:(Filename.concat dir name)
+    keep
+      ~src:(Filename.concat run_dir name)
+      ~dst:(Filename.concat dir name) name
   in
   if files = [] then Ok ()
   else

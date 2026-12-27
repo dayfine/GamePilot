@@ -139,6 +139,25 @@ let test_on_disk _ =
   exists (Filename.concat runs_dir ".watch");
   exists (Filename.concat hand "todo.txt")
 
+(* The kept folder shares a picture's bytes with the run folder and holds its
+   own copy of a record; saving again leaves the same names and no other. *)
+let test_kept_shares_pictures _ =
+  let runs_dir = temp_dir () and kept_dir = temp_dir () in
+  let name = "2026-02-01-01-x-testing-1" in
+  let run_dir =
+    make_run runs_dir name ~ended_ms:(Some (ms 1.)) [ "failure.png" ]
+  in
+  let save () = R.Kept_files.save_run ~kept_dir ~run_dir in
+  let names_of path = (Unix.stat path).st_nlink in
+  let kept file = Filename.concat (Filename.concat kept_dir name) file in
+  assert_that (save ()) (is_ok_and_holds __);
+  assert_that (save ()) (is_ok_and_holds __);
+  assert_that (names_of (kept "failure.png")) (equal_to 2);
+  assert_that (names_of (kept "run.json")) (equal_to 1);
+  assert_that
+    (R.Kept_files.saved ~kept_dir ~run:name)
+    (equal_to ~printer:[%show: string list] [ "failure.png"; "run.json" ])
+
 (* A run-shaped symlink in the runs folder is not a run folder: the gc never
    follows it into its target. *)
 let test_symlink _ =
@@ -187,6 +206,7 @@ let () =
     >::: policy
          @ [
              "a scratch runs folder" >:: test_on_disk;
+             "the kept folder shares pictures" >:: test_kept_shares_pictures;
              "a symlinked run folder" >:: test_symlink;
              "after a run" >:: test_auto;
            ])

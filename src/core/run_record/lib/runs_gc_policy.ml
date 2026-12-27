@@ -17,6 +17,7 @@ let is_kept_frame name =
   && Filename.check_suffix name ".png"
 
 let worth_keeping name = is_kept_frame name || List.mem name failure_names
+let written_once = worth_keeping
 
 let kept_names entries =
   if List.exists worth_keeping entries then
