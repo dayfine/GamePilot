@@ -17,9 +17,11 @@ type t = {
   lost_battles : int;
   mode : mode;
   x_accuracy : int;
+  taunt_move : string option;
+  saved_sleep : int;
 }
 
-type moves = { trap : int; chip : int; status : int }
+type moves = { trap : int; chip : int; status : int; taunt : int option }
 
 let default_chip_above_percent = 67
 let default_lost_battles = 30
@@ -60,11 +62,10 @@ let mode ~where args =
   | Some "chip" -> Ok Chip
   | Some other -> J.error "%smode %S is not catch, bank or chip" where other
 
-let x_accuracy ~where args =
-  let* n =
-    if J.has "x_accuracy" args then J.int ~where "x_accuracy" args else Ok 0
-  in
-  if n < 0 then J.error "%sx_accuracy %d is below 0" where n else Ok n
+(* An optional count, 0 when absent. *)
+let count ~where key args =
+  let* n = if J.has key args then J.int ~where key args else Ok 0 in
+  if n < 0 then J.error "%s%s %d is below 0" where key n else Ok n
 
 let medicines ~where args =
   match J.find "medicines" args with
@@ -73,7 +74,9 @@ let medicines ~where args =
 
 let read ~options ~where args =
   let* mode = mode ~where args in
-  let* x_accuracy = x_accuracy ~where args in
+  let* x_accuracy = count ~where "x_accuracy" args in
+  let* taunt_move = J.string_opt ~where "taunt_move" args in
+  let* saved_sleep = count ~where "saved_sleep" args in
   let* medicines = medicines ~where args in
   let* status_cures = Catch_medicines.status_cures_of_args ~where args in
   let* lost_battles = lost_battles ~where args in
@@ -101,6 +104,8 @@ let read ~options ~where args =
     from_fly_spot;
     mode;
     x_accuracy;
+    taunt_move;
+    saved_sleep;
   }
 
 let banks args =
@@ -129,9 +134,13 @@ let unknown t known wanted =
 
 let moves t known =
   let wanted = [ t.trap_move; t.chip_move; t.status_move ] in
-  match List.map (slot_of known) wanted with
-  | [ Some trap; Some chip; Some status ] -> Ok { trap; chip; status }
-  | _ -> unknown t known wanted
+  let taunts = Option.to_list t.taunt_move in
+  match (List.map (slot_of known) wanted, List.map (slot_of known) taunts) with
+  | [ Some trap; Some chip; Some status ], [] ->
+      Ok { trap; chip; status; taunt = None }
+  | [ Some trap; Some chip; Some status ], [ Some taunt ] ->
+      Ok { trap; chip; status; taunt = Some taunt }
+  | _ -> unknown t known (wanted @ taunts)
 
 (* Each ball takes a turn, and the status and its misses some more. *)
 let turns_per_ball = 4
@@ -228,17 +237,31 @@ let sleep_first (policy : CS.policy) (s : CS.t) cmd =
       CS.Use_move setter.move_slot
   | _ -> cmd
 
-let catch_decide boosts policy s =
-  match Pokemon_catch.Catch_policy.decide policy s with
-  | CS.Throw_ball _ when !boosts > 0 ->
+(* The Taunt due now, while its user can use it. *)
+let taunt_due taunts moves (s : CS.t) =
+  let due = Taunt_turns.due taunts s in
+  match moves.taunt with
+  | Some m
+    when due
+         && (not (CS.move_out s catcher_slot m))
+         && not (CS.move_blocked s catcher_slot m) ->
+      Some m
+  | Some _ | None -> None
+
+let catch_decide ~taunts ~boosts moves policy s =
+  let taunt = taunt_due taunts moves s in
+  match (Pokemon_catch.Catch_policy.decide policy s, taunt) with
+  | CS.Throw_ball _, Some m -> CS.Use_move m
+  | CS.Throw_ball _, None when !boosts > 0 ->
       decr boosts;
       CS.Use_battle_item x_accuracy_item
-  | cmd -> sleep_first policy s cmd
+  | cmd, _ -> sleep_first policy s cmd
 
-let decide t policy =
+let decide t moves policy =
   let boosts = ref t.x_accuracy in
+  let taunts = Taunt_turns.start ~saved_sleep:t.saved_sleep in
   fun s ->
     match t.mode with
-    | Catch -> catch_decide boosts policy s
+    | Catch -> catch_decide ~taunts ~boosts moves policy s
     | Bank -> bank_decide t policy s
     | Chip -> chip_decide policy s

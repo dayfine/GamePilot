@@ -76,7 +76,9 @@ let state ?(setup = 0) ?(balls = 0) ?(misses = 0) ~foe status : CS.t =
 (* Through the plan's own [decide]: catch mode is the shared policy. *)
 let decide_in p s =
   CS.describe_command
-    (Roamer_catch_plan.decide p (Roamer_catch_plan.policy p (moves ())) s)
+    (Roamer_catch_plan.decide p (moves ())
+       (Roamer_catch_plan.policy p (moves ()))
+       s)
 
 let decide = decide_in (plan ())
 let bank_plan () = plan ~extra:{|"mode": "bank"|} ()
@@ -127,7 +129,10 @@ let policy_tests =
 
 (* One battle's decide, asked at each state in turn. *)
 let decides p states =
-  let d = Roamer_catch_plan.decide p (Roamer_catch_plan.policy p (moves ())) in
+  let d =
+    Roamer_catch_plan.decide p (moves ())
+      (Roamer_catch_plan.policy p (moves ()))
+  in
   List.map (fun s -> describe (d s)) states
 
 let accuracy_plan () = plan ~extra:{|"x_accuracy": 2|} ()
@@ -200,6 +205,77 @@ let accuracy_tests =
       assert_that (decides p [ asleep ]) (equal_to [ "use x-accuracy" ]) );
   ]
 
+let taunt_plan () =
+  plan ~extra:{|"x_accuracy": 2, "taunt_move": "taunt", "saved_sleep": 3|} ()
+
+let taunt_known = [ "hypnosis"; "night-shade"; "taunt"; "mean-look" ]
+
+(* One battle of the Taunt plan: the foe's status at each turn's menu. *)
+let taunt_battle ?(change = fun s -> s) statuses =
+  let p = taunt_plan () in
+  let m = Result.get_ok (Roamer_catch_plan.moves p taunt_known) in
+  let d = Roamer_catch_plan.decide p m (Roamer_catch_plan.policy p m) in
+  List.mapi
+    (fun turn status ->
+      let setup = min turn 1 in
+      describe (d (change { (state ~setup ~foe:0.42 status) with turn })))
+    statuses
+
+let ball = describe (Throw_ball "luxury-ball")
+
+let trap_then_boosts =
+  [ describe (Use_move 4); "use x-accuracy"; "use x-accuracy" ]
+
+let commands_are expected got =
+  assert_that got (elements_are (List.map equal_to expected))
+
+let taunt_tests =
+  [
+    ( "a catcher without the plan's Taunt fails" >:: fun _ ->
+      assert_that
+        (Result.is_error (Roamer_catch_plan.moves (taunt_plan ()) known))
+        (equal_to true) );
+    ( "Taunt on the turn the saved sleep ends, then balls" >:: fun _ ->
+      taunt_battle [ Asleep; Asleep; Asleep; Asleep; Asleep; Asleep ]
+      |> commands_are (trap_then_boosts @ [ describe (Use_move 3); ball; ball ])
+    );
+    ( "after a wake: Hypnosis, two balls, Taunt, balls" >:: fun _ ->
+      taunt_battle
+        [
+          Asleep;
+          Asleep;
+          Asleep;
+          Asleep;
+          Healthy;
+          Asleep;
+          Asleep;
+          Asleep;
+          Asleep;
+        ]
+      |> commands_are
+           (trap_then_boosts
+           @ [
+               describe (Use_move 3);
+               describe (Use_move 1);
+               ball;
+               ball;
+               describe (Use_move 3);
+               ball;
+             ]) );
+    ( "Taunt out of PP: a ball in its place" >:: fun _ ->
+      taunt_battle
+        ~change:(fun s -> { s with moves_out = [ (1, 3) ] })
+        [ Asleep; Asleep; Asleep; Asleep ]
+      |> commands_are (trap_then_boosts @ [ ball ]) );
+    ( "a menu asked again is one sleeping turn" >:: fun _ ->
+      let t = Taunt_turns.start ~saved_sleep:0 in
+      let asleep turn = { (state ~foe:0.42 Asleep) with turn } in
+      assert_that
+        (List.map (fun n -> Taunt_turns.due t (asleep n)) [ 1; 2; 2; 3; 3; 4 ])
+        (elements_are
+           (List.map equal_to [ false; false; false; true; true; false ])) );
+  ]
+
 let bank_tests =
   [
     ( "mode bank decodes" >:: fun _ ->
@@ -267,7 +343,7 @@ let banked_battle menus =
   let p = bank_plan () in
   let policy = Roamer_catch_plan.policy p (moves ()) in
   let outcome =
-    CR.run ~decide:(Roamer_catch_plan.decide p policy) steps policy
+    CR.run ~decide:(Roamer_catch_plan.decide p (moves ()) policy) steps policy
   in
   (List.rev !given, outcome)
 
@@ -601,5 +677,5 @@ let status_out_tests =
 let () =
   run_test_tt_main
     ("roamer_catch"
-    >::: decode_tests @ policy_tests @ accuracy_tests @ bank_tests
+    >::: decode_tests @ policy_tests @ accuracy_tests @ taunt_tests @ bank_tests
          @ bank_loop_tests @ run_tests @ bank_run_tests @ status_out_tests)

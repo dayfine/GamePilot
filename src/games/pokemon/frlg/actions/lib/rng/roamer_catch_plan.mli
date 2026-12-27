@@ -45,11 +45,18 @@ type t = {
   x_accuracy : int;
       (** ["x_accuracy"], default 0: X Accuracies a catch uses in each battle
           before its first ball. *)
+  taunt_move : string option;
+      (** ["taunt_move"], e.g. taunt: a catch uses it on the turns the roamer
+          may wake and Roar ({!Taunt_turns}); none by default. *)
+  saved_sleep : int;
+      (** ["saved_sleep"], default 0: the sleep turns the save holds for the
+          roamer. *)
 }
 (** One roamer catch: what is caught with what, and by whom. *)
 
-type moves = { trap : int; chip : int; status : int }
-(** The three moves' slots (from 1) on the catcher's move list. *)
+type moves = { trap : int; chip : int; status : int; taunt : int option }
+(** The moves' slots (from 1) on the catcher's move list; [taunt] only with a
+    [taunt_move]. *)
 
 val default_lost_battles : int
 (** 30: flights hunted again before the catch reloads. *)
@@ -82,10 +89,11 @@ val banked : t -> Pokemon_catch.Catch_state.t -> bool
 
 val decide :
   t ->
+  moves ->
   Pokemon_catch.Catch_state.policy ->
   Pokemon_catch.Catch_state.t ->
   Pokemon_catch.Catch_state.command
 (** The command at an action menu, for one battle: the policy's, but a catch
-    uses its [x_accuracy] X Accuracies where its first balls would go, a bank
-    runs once {!banked} (on turn 1 from a banked save) and pauses where the
-    policy would throw a ball. *)
+    puts a due [taunt_move] ({!Taunt_turns.due}), then its [x_accuracy] X
+    Accuracies, in its balls' place; a bank runs once {!banked} (on turn 1 from
+    a banked save) and pauses in theirs. *)
