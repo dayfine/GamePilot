@@ -12,13 +12,6 @@ module Camera_focal = Camera_focal
 module Camera_turn = Camera_turn
 (** {!Camera_turn}: how far a right-stick press turns the camera. *)
 
-module Keyframe_gate = Keyframe_gate
-(** {!Keyframe_gate}: a place known by key frames, and the fits that say the
-    frame is there. *)
-
-module Keyframe_steer = Keyframe_steer
-(** {!Keyframe_steer}: a walk's heading kept on waypoint key frames. *)
-
 module Goal_route = Goal_route
 (** {!Goal_route}: a walk to a point over an area's plane. *)
 

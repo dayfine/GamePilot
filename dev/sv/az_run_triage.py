@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import contact_sheet  # noqa: E402
 from contact_sheet import TILE_H, TILE_W  # noqa: E402
 
-# --- Constants matching SV OCaml readers & Keyframe_gate ---
+# --- Constants matching the SV OCaml readers and Camera_focal ---
 FRAME_W = 1920.0
 FRAME_H = 1080.0
 FOCAL_WIDTHS = 1260.0 / 1920.0  # Camera_focal.widths

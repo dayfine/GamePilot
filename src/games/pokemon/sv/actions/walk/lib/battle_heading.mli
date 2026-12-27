@@ -1,7 +1,6 @@
 (** Turn the camera back onto the view a walk had just before a wild battle,
-    using the far band ({!Sv_readers.Far_band}). Unlike landmark re-aiming it
-    needs no landmark: the walk's last overworld view is the reference.
-    GamePilot's own. *)
+    using the far band ({!Sv_readers.Far_band}). It needs no landmark: the
+    walk's last overworld view is the reference. GamePilot's own. *)
 
 (** Where the camera is turned back. *)
 type stage =
