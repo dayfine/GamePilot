@@ -115,7 +115,7 @@ let never_across_one_read_as_two _ =
   assert_that runs
     (each (field (fun r -> List.length (sides r)) (le (module Int_ord) 1)))
 
-(* A picture every 200 ms: 2.58 s away is in reach and 2.73 s is not, and the
+(* Each place is read twice, 100 ms apart: 2.58 s away is in reach and 2.73 s is not, and the
    turn made at the first is kept. *)
 let held_while_the_distance_wobbles _ =
   let see run (ahead, side) =
@@ -335,7 +335,6 @@ let from_a_mark_in_view _ =
   assert_that (turned (0., 1.)) (is true);
   assert_that (turned (0., -1.)) (is false)
 
-(* The picture shows no ground on that side, and no room is known. *)
 (* The stick points 45 right in the picture: a mark 20 right of the picture's
    middle is on the left of the way run. *)
 let from_a_mark_beside_a_slanted_stick _ =
@@ -348,6 +347,7 @@ let from_a_mark_beside_a_slanted_stick _ =
   in
   assert_that run.dodged (elements_are [ float_equal 45. ])
 
+(* The picture shows no ground on that side, and no room is known. *)
 let not_to_a_side_without_ground _ =
   let turned sides =
     let one run i =
@@ -399,6 +399,41 @@ let the_room_ends_the_turn_held _ =
   assert_that (out narrow 30.) (is false);
   assert_that (out wide (-30.)) (is false)
 
+(* 0.6 free on the left: a dodge to that side runs along the edge, and is held
+   for a while once its Pokémon is passed. *)
+let along_the_left_edge () =
+  let ground = free_by ~left:0.6 ~right:1.9 () in
+  let see (run, gone) _ =
+    let shown = (2.6 -. gone, 0.3 -. off_line run) in
+    let run = picture ~ground run (if fst shown > 0. then [ shown ] else []) in
+    (run, gone +. (step_ms /. 1000. *. cos (radians (List.hd run.turns))))
+  in
+  (ground, fst (List.fold_left see (start Line.on_line, 0.) (ticks 29)))
+
+(* Another one shows a "!" meanwhile, ahead on the left. *)
+let from_a_mark_while_along_the_edge _ =
+  let ground, run = along_the_left_edge () in
+  assert_that (Planned.dodging run.plan) (is true);
+  assert_that run.turns (field List.hd (float_equal 0.));
+  let near = place (1.4, -0.5) in
+  let alert : Sv_avoid.Things_seen.alert =
+    { bearing_deg = -20.; under = Some near }
+  in
+  let run =
+    look ~ground run { nothing with pokemon = [ near ]; alert = Some alert }
+  in
+  assert_that run.turns (field List.hd (at_least 15.))
+
+(* Pushed past the edge, the dodge leads back in: that turn stays in the room. *)
+let the_turn_back_in_stays_in_the_room _ =
+  let ground, run = along_the_left_edge () in
+  let walk = Line.moved run.walk ~dt_ms:200. ~deg:(-90.) in
+  let turn = Planned.turn run.plan ~ground ~walk ~t_ms:run.at_ms in
+  let out held = Planned.out_of_room run.plan ~ground ~walk ~held in
+  assert_that turn (is_some_and (at_least 5.));
+  assert_that (Option.map out turn) (is_some_and (is false));
+  assert_that (out (-15.)) (is true)
+
 let () =
   run_test_tt_main
     ("Sv_avoid.Planned_dodge"
@@ -436,4 +471,8 @@ let () =
            "away until back on the line" >:: away_until_back_on_the_line;
            "nothing dodged from its stand" >:: nothing_dodged_from_its_stand;
            "the room ends the turn held" >:: the_room_ends_the_turn_held;
+           "from a mark while along the edge"
+           >:: from_a_mark_while_along_the_edge;
+           "the turn back in stays in the room"
+           >:: the_turn_back_in_stays_in_the_room;
          ])

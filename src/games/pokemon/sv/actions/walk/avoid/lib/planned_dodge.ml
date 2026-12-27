@@ -5,14 +5,18 @@ module Pose = Sv_motion.Walk_pose
 module Frame = Sv_motion.Plane_frame
 module Time_duration = Units.Time_duration
 
+type dodge = {
+  held : Held_dodge.t;
+  at_edge : bool;  (** its turn has used up the room on its side *)
+}
+
 type t = {
   ahead_s : float;  (** {!Sv_motion.Loop_limits.t}' [turn_ahead_s] *)
   tracks : Tracks.track list;
-  dodge : Held_dodge.t option;  (** the turn from one on the walk's way *)
+  dodge : dodge option;  (** the turn from one on the walk's way *)
   escape : Mark_escape.t;
   sides : Free_way.look;  (** what the last picture shows of them *)
   away : bool;  (** it turns, or is off its line and not back yet *)
-  at_edge : bool;  (** the dodge's turn has used up its side's room *)
 }
 
 type ground = {
@@ -31,7 +35,6 @@ let start delays =
     escape = Mark_escape.calm;
     sides = free_sides;
     away = false;
-    at_edge = false;
   }
 
 let scale = Tracks.by_tilt
@@ -48,7 +51,7 @@ let carried t ~from ~onto =
 let standing (t : t) =
   { t with dodge = None; escape = Mark_escape.calm; away = false }
 
-(* No way is judged farther than this. *)
+(* Known ground farther off than this is left out. *)
 let known_within = 3.
 
 let near pose =
@@ -82,13 +85,12 @@ let along_line pose s =
 
 (* Off its line by more than this, the walk's own way is the way back. *)
 let beside_line = 0.3
-let widest = Held_dodge.widest
-let to_line pose = Float.max (-.widest) (Float.min widest (Pose.to_line pose))
 
-let own_room ?horizon pose ways =
+let own_room ?horizon walk ways =
+  let pose = Line.pose walk in
   if Float.abs (Pose.place pose).across <= beside_line then
     Dodge_ways.line_room ?horizon ways (along_line pose)
-  else Dodge_ways.pokemon_room ?horizon ways (to_line pose)
+  else Dodge_ways.pokemon_room ?horizon ways (Line.to_line walk)
 
 (* What a new turn is made from. Farther off a Pokémon's speed is not known, and
    one gone from the picture is not run from. *)
@@ -117,13 +119,15 @@ let on_the_way dodge (ways : Dodge_ways.t) =
   | None -> { ways with tracks = List.filter (starts_one ways) ways.tracks }
 
 let dodged t ~ground ~walk ~t_ms =
-  let pose = Line.pose walk and ways = ways ground walk t.tracks in
+  let ways = ways ground walk t.tracks in
   let seen_now = { ways with tracks = List.filter in_sight ways.tracks } in
   let horizon = Option.map (fun _ -> Dodge_ways.ending_horizon) t.dodge in
   if Dodge_ways.all_passed ways then None
   else
-    Held_dodge.next t.dodge ~restarted:(Pose.restarted pose) ~t_ms
-      ~own_way:(own_room ?horizon pose (on_the_way t.dodge ways))
+    Held_dodge.next
+      (Option.map (fun dodge -> dodge.held) t.dodge)
+      ~restarted:(restarted walk) ~t_ms
+      ~own_way:(own_room ?horizon walk (on_the_way t.dodge ways))
       ~room:(free_room t ground walk ways)
       ~in_sight:(free_room t ground walk seen_now)
       ~in_front:(Dodge_ways.crosses_in_front ways)
@@ -164,20 +168,20 @@ let tracked t ~walk ~stick (things : Things_seen.t) =
   in
   { t with tracks = Tracks.glimpsed ~scale tracks (placed things.doubtful) }
 
+let turned_in_room t ground walk deg =
+  Free_way.turn (free t ground walk) deg ~after:t.ahead_s
+
 (* A walk runs past the edge of its room and is led back in. Turned out again as
    soon as it is inside, it would swing beside one Pokémon. *)
-let turned_in_room t ground walk deg =
-  let free = free t ground walk in
-  if t.at_edge then Free_way.along_edge free deg
-  else Free_way.turn free deg ~after:t.ahead_s
+let dodge_turn t ground walk dodge =
+  let deg = Held_dodge.turn dodge.held ~restarted:(restarted walk) in
+  if dodge.at_edge then Free_way.along_edge (free t ground walk) deg
+  else turned_in_room t ground walk deg
 
 let turn t ~ground ~walk ~t_ms =
-  let run = turned_in_room t ground walk and restarted = restarted walk in
-  match (Mark_escape.plan t.escape ~restarted ~t_ms, t.dodge) with
-  | Some (Turn deg), _ -> Some (run deg)
-  | (Some Run_on | None), Some dodge ->
-      Some (run (Held_dodge.turn dodge ~restarted))
-  | (Some Run_on | None), None -> None
+  match Mark_escape.plan t.escape ~restarted:(restarted walk) ~t_ms with
+  | Some (Turn deg) -> Some (turned_in_room t ground walk deg)
+  | Some Run_on | None -> Option.map (dodge_turn t ground walk) t.dodge
 
 let out_of_room t ~ground ~walk ~held =
   turned_in_room t ground walk held <> held
@@ -196,18 +200,20 @@ let returned t ~walk ~t_ms =
   and strayed = Float.abs (Line.off_line walk) > beside_line in
   { t with away = made || strayed || (t.away && off_line walk) }
 
-let at_edge t ground walk =
-  match t.dodge with
-  | Some dodge ->
-      let deg = Held_dodge.turn dodge ~restarted:(restarted walk) in
-      Free_way.at_edge (free t ground walk) deg ~after:t.ahead_s ~was:t.at_edge
-  | None -> false
+let with_edge t ground walk held =
+  let deg = Held_dodge.turn held ~restarted:(restarted walk)
+  and was = match t.dodge with Some dodge -> dodge.at_edge | None -> false in
+  let at_edge =
+    Free_way.at_edge (free t ground walk) deg ~after:t.ahead_s ~was
+  in
+  { held; at_edge }
 
 (* A stick pushed less than this does not move the player. *)
 let still = 0.2
 
 (* Run toward the camera the walk's way is not in the picture, only what lies
-   behind it: nothing there is a reason to turn, or to go on turning. *)
+   behind it: nothing there is a reason to turn, and a dodge ends. A turn from a
+   "!" made before runs its time out. *)
 let in_view (x, y) = Float.hypot x y >= still && y >= 0.
 
 let seen t ~ground ~walk ~t_ms ~stick ~held (things : Things_seen.t) =
@@ -223,8 +229,9 @@ let seen t ~ground ~walk ~t_ms ~stick ~held (things : Things_seen.t) =
       Mark_escape.noticed t.escape ~restarted:(restarted walk) ~t_ms look
     in
     let t = { t with escape } in
-    let t = { t with dodge = dodged t ~ground ~walk ~t_ms } in
-    returned { t with at_edge = at_edge t ground walk } ~walk ~t_ms
+    let held = dodged t ~ground ~walk ~t_ms in
+    let dodge = Option.map (with_edge t ground walk) held in
+    returned { t with dodge } ~walk ~t_ms
 
 (* Beside its line by no more than [beside_line], the way back is at most this
    steep: at the line's end point its bearing grows and grows. *)

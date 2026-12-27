@@ -46,7 +46,7 @@ val turn : t -> ground:ground -> walk:Line_place.t -> t_ms:float -> float option
     to run the walk's own way. *)
 
 val own_turn : t -> walk:Line_place.t -> float
-(** The turn with none planned: back to the line after a dodge, else none, as
+(** The turn with none planned: back to the line while {!away}, else none, as
     the recorded sticks make the line's own bends. *)
 
 val out_of_room : t -> ground:ground -> walk:Line_place.t -> held:float -> bool
@@ -62,4 +62,5 @@ val believed : t -> walk:Line_place.t -> Overworld_camera.pokemon list
 (** The Pokémon believed in, from the player as the unturned stick points. *)
 
 val away : t -> bool
-(** Whether a turn took the walk off its line and it is not back yet. *)
+(** Whether the walk turns from a Pokémon, or is off its line and not back yet,
+    whatever took it off. *)

@@ -22,7 +22,7 @@ type t = {
           is not forgotten, and none is made of it *)
   alert : alert option;  (** the nearest one *)
   sides : Free_way.look option;
-      (** the sides that show no ground to run on; none when that was not read
-      *)
+      (** the sides that show no ground to run on; none when that was not read:
+          neither counts as blocked then *)
 }
 (** All of one picture. An empty list says that none is in view. *)
