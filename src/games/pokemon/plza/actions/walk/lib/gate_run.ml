@@ -1,4 +1,5 @@
 module Failure = Engine_run.Failure
+module Milliseconds = Units.Milliseconds
 
 let slice_ms = 250
 let gone_ms = 400
@@ -35,13 +36,14 @@ let rec run_slices steps ~timeout_ms ~ran ~gone_since ~prompt_before =
   else
     let* () = slice steps in
     let (look : Walk_screen.t) = steps.read_screen () in
+    let at = Milliseconds.of_float look.at_ms in
     let gone_since =
       if look.player_can_move then None
-      else Some (Option.value gone_since ~default:look.at_ms)
+      else Some (Option.value gone_since ~default:at)
     in
     match gone_since with
     | _ when look.interact_prompt && prompt_before -> Ok Prompt
-    | Some since when look.at_ms -. since >= float_of_int gone_ms ->
+    | Some since when Milliseconds.(at - since >= of_int gone_ms) ->
         Ok Day_night
     | _ ->
         run_slices steps ~timeout_ms ~ran:(ran + slice_ms) ~gone_since

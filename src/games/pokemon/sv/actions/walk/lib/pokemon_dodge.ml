@@ -5,7 +5,6 @@ type pokemon = Overworld_camera.pokemon = { ahead : float; side : float }
 
 let ground_position = Overworld_camera.ground_position
 let radians = Overworld_camera.radians
-let ms_per_s = Tracks.ms_per_s
 
 (* Player and Pokémon are discs on the ground. A battle starts when their
    centres come within [contact]; the walk keeps [margin] more, two and a half
@@ -175,7 +174,7 @@ let along_line t = Sv_nav.Walk_pose.along_line t.pose
    ran past it, in whole steps. *)
 let to_end t = in_steps (Sv_nav.Walk_pose.to_end t.pose)
 let end_gap t = Sv_nav.Walk_pose.end_gap t.pose
-let to_end_ms t = end_gap t *. ms_per_s
+let to_end_ms t = (Units.Milliseconds.of_seconds (end_gap t) :> float)
 
 let candidates =
   List.init
@@ -303,7 +302,10 @@ let moved ?camera_turn ?stick t ~dt_ms ~deg =
     t with
     pose;
     held = deg;
-    tracks = Tracks.moved ~walk:(Sv_nav.Walk_pose.at pose) ~dt_ms t.tracks;
+    tracks =
+      Tracks.moved ~walk:(Sv_nav.Walk_pose.at pose)
+        ~dt_ms:(Units.Milliseconds.of_float dt_ms)
+        t.tracks;
   }
 
 let along ~stick:(x, y) p =

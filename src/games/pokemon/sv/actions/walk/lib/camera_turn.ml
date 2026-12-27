@@ -12,7 +12,6 @@ type game_steps = {
 
 let full_turn = 2. *. Float.pi
 let degrees_per_turn = 360.
-let half_turn_deg = 180.
 
 (* The N sits clockwise of the minimap's top by as much as the camera faces
    anticlockwise of north. *)
@@ -36,8 +35,7 @@ let gap ~current ~target =
   else d
 
 let heading_gap_deg a b =
-  let d = Float.rem (Float.abs (b -. a)) degrees_per_turn in
-  if d > half_turn_deg then degrees_per_turn -. d else d
+  (Units.Degrees.(apart (of_float a) (of_float b)) :> float)
 
 (* Within 0.1 rad of north. *)
 let north_margin = 0.1

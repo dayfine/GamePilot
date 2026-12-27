@@ -3,6 +3,8 @@
    read a few pixels off puts a far Pokémon much farther off (the range error
    grows with the square of its distance), while its side is good. *)
 
+module Milliseconds = Units.Milliseconds
+
 type axis = Axis_filter.t = {
   pos : float;
   vel : float;
@@ -15,9 +17,9 @@ type track = {
   along : float;
   across : float;
   hits : int;
-  unseen_ms : float;
-  unsure_ms : float;
-  seen_over_ms : float;
+  unseen_ms : Milliseconds.t;
+  unsure_ms : Milliseconds.t;
+  seen_over_ms : Milliseconds.t;
   sigma : float;
   speed_sigma : float;
   a : axis;
@@ -26,7 +28,7 @@ type track = {
   sure : bool;
 }
 
-let ms_per_s = 1000.
+let no_time = Milliseconds.of_float 0.
 
 (* A track is believed after three sightings: a friend or an item is taken
    for a Pokémon in a frame now and then, seldom three times running. *)
@@ -42,7 +44,8 @@ let by_tilt = Track_scale.by_tilt
 
 let confirmed ?(scale = fixed) track =
   track.sure
-  || (track.hits >= confirm_hits && track.seen_over_ms >= scale.confirm_over_ms)
+  || track.hits >= confirm_hits
+     && track.seen_over_ms >= Milliseconds.of_float scale.confirm_over_ms
 
 (* A gate in standard deviations, and the nearest a sighting is always that
    track's. *)
@@ -57,7 +60,7 @@ let finished ?(sure = false) ~hits ~unseen_ms ~seen_over_ms a c =
     across = c.pos;
     hits;
     unseen_ms;
-    unsure_ms = 0.;
+    unsure_ms = no_time;
     seen_over_ms;
     sigma = sqrt (a.pp +. c.pp);
     speed_sigma;
@@ -76,7 +79,7 @@ let speed ?(scale = fixed) ~walk:(gone, off_line) track =
   in
   let sigmas = if closing then scale.closing_sigmas else scale.other_sigmas in
   if
-    track.seen_over_ms >= scale.speed_after_ms
+    track.seen_over_ms >= Milliseconds.of_float scale.speed_after_ms
     && Float.hypot va vc > sigmas *. track.speed_sigma
   then (va, vc)
   else (0., 0.)
@@ -86,26 +89,34 @@ let standing ~along ~across ~hits =
   let var = side *. side in
   let a = { (Axis_filter.fresh along var) with vv = 0. }
   and c = { (Axis_filter.fresh across var) with vv = 0. } in
-  finished ~hits ~unseen_ms:0. ~seen_over_ms:Float.infinity a c
+  finished ~hits ~unseen_ms:no_time
+    ~seen_over_ms:(Milliseconds.of_float Float.infinity)
+    a c
 
 let in_view (view : Track_scale.view) (gone, off_line) track =
   let ahead = track.along -. gone and side = track.across -. off_line in
   ahead > view.from && Float.abs side < (ahead +. view.slope_from) *. view.slope
 
 let drift ~dt_ms track =
-  let dt = dt_ms /. ms_per_s in
+  let dt = Milliseconds.in_seconds dt_ms in
   let moved =
     finished ~sure:track.sure ~hits:track.hits
-      ~unseen_ms:(track.unseen_ms +. dt_ms) ~seen_over_ms:track.seen_over_ms
+      ~unseen_ms:Milliseconds.(track.unseen_ms + dt_ms)
+      ~seen_over_ms:track.seen_over_ms
       (Axis_filter.predict ~dt track.a)
       (Axis_filter.predict ~dt track.c)
   in
-  { moved with last_at = track.last_at; unsure_ms = track.unsure_ms +. dt_ms }
+  {
+    moved with
+    last_at = track.last_at;
+    unsure_ms = Milliseconds.(track.unsure_ms + dt_ms);
+  }
 
 let forget_after (scale : Track_scale.t) walk track =
-  if not (confirmed ~scale track) then scale.confirm_within_ms
-  else if in_view scale.view walk track then scale.forget_in_view_ms
-  else scale.forget_out_of_view_ms
+  Milliseconds.of_float
+    (if not (confirmed ~scale track) then scale.confirm_within_ms
+     else if in_view scale.view walk track then scale.forget_in_view_ms
+     else scale.forget_out_of_view_ms)
 
 let keep scale ((gone, _) as walk) track =
   track.along -. gone >= -.forget_behind
@@ -135,14 +146,14 @@ let distance (scale : Track_scale.t) (va, vc) track (along, across) =
   else Some d
 
 let seen_again track (va, vc) (along, across) =
-  finished ~sure:track.sure ~hits:(track.hits + 1) ~unseen_ms:0.
-    ~seen_over_ms:(track.seen_over_ms +. track.unsure_ms)
+  finished ~sure:track.sure ~hits:(track.hits + 1) ~unseen_ms:no_time
+    ~seen_over_ms:Milliseconds.(track.seen_over_ms + track.unsure_ms)
     (Axis_filter.update track.a along va)
     (Axis_filter.update track.c across vc)
 
 (* A sighting [unsure_ms] after the last, as unsure as its new part. *)
 let repeated (scale : Track_scale.t) track (va, vc) =
-  let since = Float.max 1. track.unsure_ms in
+  let since = Float.max 1. (track.unsure_ms :> float) in
   let wider = Float.max 1. (scale.new_after_ms /. since) in
   (va *. wider, vc *. wider)
 
@@ -216,16 +227,16 @@ let rec place_all (scale : Track_scale.t) ~from m =
 (* As one seen for the first time: its speed is not known. *)
 let started scale ~from ~hits ~seen_over_ms ((along, across) as p) =
   let va, vc = variance scale ~from p in
-  finished ~hits ~unseen_ms:0. ~seen_over_ms
+  finished ~hits ~unseen_ms:no_time ~seen_over_ms
     (Axis_filter.fresh along va)
     (Axis_filter.fresh across vc)
 
 let place_left scale ~from m p =
   match in_line scale from m.unseen p with
   | Some t ->
-      let seen_over_ms = t.seen_over_ms +. t.unsure_ms in
+      let seen_over_ms = Milliseconds.(t.seen_over_ms + t.unsure_ms) in
       found_again m p t (started scale ~from ~hits:(t.hits + 1) ~seen_over_ms p)
-  | None -> found_at m p (started scale ~from ~hits:1 ~seen_over_ms:0. p)
+  | None -> found_at m p (started scale ~from ~hits:1 ~seen_over_ms:no_time p)
 
 let seen ?(scale = fixed) ?(from = (0., 0.)) ?(sure = []) tracks places =
   let all =
@@ -246,9 +257,9 @@ let glimpsed ?(scale = fixed) tracks places =
   let still track =
     if
       confirmed ~scale track
-      && track.unsure_ms <= glimpsed_ms
+      && track.unsure_ms <= Milliseconds.of_float glimpsed_ms
       && List.exists (at track) places
-    then { track with unseen_ms = 0. }
+    then { track with unseen_ms = no_time }
     else track
   in
   List.map still tracks

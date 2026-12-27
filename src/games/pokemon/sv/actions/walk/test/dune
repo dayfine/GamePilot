@@ -385,7 +385,7 @@
 (test
  (name test_pokemon_tracks)
  (modules test_pokemon_tracks)
- (libraries ounit2 matchers gamepilot.sv_walk))
+ (libraries ounit2 matchers gamepilot.units gamepilot.sv_walk))
 
 (test
  (name test_stick_turns)

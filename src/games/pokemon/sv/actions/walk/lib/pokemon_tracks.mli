@@ -17,9 +17,10 @@ type track = {
   along : float;
   across : float;
   hits : int;  (** sightings so far *)
-  unseen_ms : float;  (** since the last, or a glimpse of it *)
-  unsure_ms : float;  (** since the last, whatever was glimpsed *)
-  seen_over_ms : float;  (** from the first to the last *)
+  unseen_ms : Units.Milliseconds.t;  (** since the last, or a glimpse of it *)
+  unsure_ms : Units.Milliseconds.t;
+      (** since the last, whatever was glimpsed *)
+  seen_over_ms : Units.Milliseconds.t;  (** from the first to the last *)
   sigma : float;  (** how far off its place may be, one standard deviation *)
   speed_sigma : float;  (** the same for its speed *)
   a : axis;  (** the filter along the line *)
@@ -75,10 +76,11 @@ val glimpsed : ?scale:scale -> track list -> (float * float) list -> track list
     now: something is still there, if not read as a Pokémon. *)
 
 val moved :
-  ?scale:scale -> walk:float * float -> dt_ms:float -> track list -> track list
+  ?scale:scale ->
+  walk:float * float ->
+  dt_ms:Units.Milliseconds.t ->
+  track list ->
+  track list
 (** The tracks [dt_ms] on, each moved by its speed, with the walk now at [walk]
     (along, across): passed ones, and ones not seen again for long enough
     (sooner when the camera should show them), forgotten. *)
-
-val ms_per_s : float
-(** Milliseconds a second. *)
