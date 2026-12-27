@@ -66,6 +66,10 @@ let lands t at outcome =
   if Result.is_ok outcome then t.at <- Some at;
   outcome
 
+let wandered t outcome =
+  if Result.is_ok outcome then t.at <- None;
+  outcome
+
 let declared t event = Result.map (fun () -> adopt_declared t event)
 
 let uses_earlier_move_read (event : Pokemon_engine.Plan.event) =

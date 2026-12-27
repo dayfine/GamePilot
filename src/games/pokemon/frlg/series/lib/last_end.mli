@@ -41,5 +41,5 @@ val after_pass :
   Pokemon_engine.Pose.observed option ->
   unit
 (** Keeps where a pass that saved in the game ended. An unknown end (a roaming
-    hunt stops wherever its battle was) replaces the older one too. Nothing on
-    mGBA or in a dry run. *)
+    hunt's, {!Frlg_actions.Checkpoint_state.wandered}) replaces the older one
+    too. Nothing on mGBA or in a dry run. *)

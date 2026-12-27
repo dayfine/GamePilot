@@ -235,9 +235,8 @@ let keeping_states ?on_event ~keep ~first
     | _ -> ());
     Option.iter (fun f -> f index progress) on_event
 
-(* The overworld's probes stay subscribed through the run; a walk, a menu
-   action and a battle add their own. [end_at] is where the walks reckon the
-   player: FireRed reads no position. *)
+(* The overworld's probes stay subscribed; a walk, a menu action and a battle
+   add theirs. [end_at]: where walks reckon the player (no position is read). *)
 let run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
     ?from_event ?keep_event_state ?kept_party options ~center world
     (plan : PE.Plan.t) =
@@ -280,7 +279,9 @@ let run_with_center ?at ~assume_start ?end_at ?on_event ?on_saved ~actions
         Option.map (fun p -> (p, observe)) (PE.Postconditions.at_end checked)
       in
       Pokemon_engine.Runner.run ?end_at ?end_state ~on_event ?events
-        ~require_start:(not assume_start) game checkpoint
+        ~require_start:
+          (not (assume_start || Start_check.by_first_fly checkpoint.start))
+        game checkpoint
       |> Result.map (fun () -> game.position ()))
 
 let run ?at ?(assume_start = true) ?end_at ?on_event ?on_saved ?(actions = [])

@@ -134,6 +134,34 @@ let test_handoff_indoors_to_grid_start _ =
   in
   assert_that end2 (is_pose pallet_door_observed)
 
+(* The place not known, as after a roaming hunt: [start]'s run, and whether its
+   Fly was pressed. *)
+let run_from_unknown start =
+  let flew = ref false in
+  let stub_fly =
+    ( "fly",
+      fun _ _ ->
+        flew := true;
+        Ok () )
+  in
+  let end_ =
+    S.run (S.create ~react ()) (fun () ->
+        Checkpoint_run.run ~assume_start:false ~actions:[ stub_fly ]
+          (options ()) Frlg_world.pallet
+          (plan ~id:"cp" ~start:(Some start) [ fly_event ]))
+  in
+  (end_, !flew)
+
+let test_unknown_place_flies_from_anywhere _ =
+  assert_that
+    (run_from_unknown (Anywhere Outdoors))
+    (pair (is_ok_and_holds is_none) (equal_to ~printer:string_of_bool true))
+
+let test_unknown_place_fails_a_tile_start _ =
+  assert_that
+    (run_from_unknown (Grid pallet_door_grid))
+    (pair is_error (equal_to ~printer:string_of_bool false))
+
 let () =
   run_test_tt_main
     ("start_handoff"
@@ -142,4 +170,8 @@ let () =
             checkpoint 2" >:: test_handoff_indoors_to_anywhere_outdoors;
            "checkpoint 1 ending indoors hands off ?at to grid-start checkpoint \
             2" >:: test_handoff_indoors_to_grid_start;
+           "an unknown place: a start anywhere outdoors flies"
+           >:: test_unknown_place_flies_from_anywhere;
+           "an unknown place: a start on a tile fails"
+           >:: test_unknown_place_fails_a_tile_start;
          ])

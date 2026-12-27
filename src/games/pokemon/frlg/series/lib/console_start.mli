@@ -2,8 +2,8 @@
     from the checkpoint before it in this series ([carried]), the declared start
     when its kept frame proved the place ([proven]), the place the console's
     last save stands ({!Last_end}). With none the position is unknown, and the
-    start check fails rather than taking the start as holding
-    (Frlg_checkpoints.Checkpoint_run.run's [assume_start]). *)
+    start check fails rather than taking the start as holding, but for a start
+    anywhere outdoors (Frlg_checkpoints.Checkpoint_run.run's [assume_start]). *)
 
 open Pokemon_engine
 

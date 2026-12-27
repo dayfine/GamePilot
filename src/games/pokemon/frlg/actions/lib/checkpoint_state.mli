@@ -77,6 +77,10 @@ val lands :
   t -> Pokemon_engine.Pose.observed -> (unit, 'e) result -> (unit, 'e) result
 (** The outcome, the player reckoned at the pose when it passed. *)
 
+val wandered : t -> (unit, 'e) result -> (unit, 'e) result
+(** The outcome, the player's place unknown when it passed: a hunt that flies
+    and walks after a roamer stops wherever it met it. *)
+
 val battle_ahead : t -> Pokemon_engine.Plan.event -> bool
 (** Whether a later event of the checkpoint is a battle that needs the party's
     moves read before it starts: a plan's battle or a [setup_battle], in either
