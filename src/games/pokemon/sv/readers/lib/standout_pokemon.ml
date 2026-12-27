@@ -41,7 +41,7 @@ let stance =
     min_solid = 0.2;
   }
 
-let stands_out s =
+let stands stance s =
   Standout_place.possible_but_low s.box
   && s.best_ring >= stance.min_best_ring
   && s.ringed >= stance.min_ringed
@@ -50,6 +50,15 @@ let stands_out s =
   && width s.box >= stance.min_width
   && s.solid > stance.min_solid
 
+let stands_out = stands stance
+
+(* Far off a small orange Pokémon is a dot, of any width: seen from behind or
+   half hidden it is thin. *)
+let far_stance =
+  { stance with heights = { stance.heights with low = 12. }; min_width = 0. }
+
+(* A sparkle is such a dot too, less of it orange. *)
+let far_look = { low_warm_look with warm_share = { any with low = 0.75 } }
 let low_looks = [ (Warm, low_warm_look) ]
 
 let looks =
@@ -74,12 +83,24 @@ let part_of_a_wall s =
   && s.paint_beside >= least_paint_beside
   && s.paint_beside >= least_paint_of_beside *. s.warm_beside
 
+(* The yellow squares beside a speaker's name are such dots too, by the longer
+   yellow line under it, and so is a Raichu's tail, by a body six times as large.
+   The others of a pack are less than four times as large as one. *)
+let body_beside = 4.
+
+let part_of_a_body s =
+  s.most_warm_beside >= body_beside *. s.solid *. width s.box *. height s.box
+
+let far_off s = stands far_stance s && fits s far_look && not (part_of_a_body s)
+
 let kind_of s =
   let looks =
     if Standout_place.part_of_a_person s.box then low_looks else looks
   in
-  if stands_out s && not (part_of_a_wall s || s.beam) then
+  if part_of_a_wall s || s.beam then None
+  else if stands_out s then
     List.find_opt (fun (_, look) -> fits s look) looks |> Option.map fst
+  else if far_off s then Some Warm
   else None
 
 let where s : Overworld_pokemon.sighting =

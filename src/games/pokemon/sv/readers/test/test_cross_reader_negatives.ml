@@ -235,7 +235,7 @@ let known_defects =
     defect "Ride_indicator"
       "a flat dark strip with no main menu reads as on foot: grass in deep \
        shade, a black frame"
-      [ ("alert-mark-shade", 2); ("overworld", 1); ("standout-pokemon", 6) ];
+      [ ("alert-mark-shade", 2); ("overworld", 1); ("standout-pokemon", 8) ];
     defect "White_triangle"
       "a white shape on a snow slope reads as the triangle"
       [ ("remember-moves", 1) ];
@@ -254,7 +254,7 @@ let known_defects =
         ("map_app", 19);
         ("new-game", 7);
         ("overworld", 2);
-        ("standout-pokemon", 1);
+        ("standout-pokemon", 2);
       ];
     defect "Bag_menu"
       "the Options list's and the summary's headers read as the Bag's"

@@ -88,13 +88,16 @@ standout-pokemon/none-tree-close.jpg
 standout-pokemon/none-white-flowers.jpg
 standout-pokemon/pawmi-pack-among-text.jpg
 standout-pokemon/pawmi-pack-and-item-beam.jpg
+standout-pokemon/pawmi-pack-far.jpg
 standout-pokemon/pawmi-pack-near.jpg
+standout-pokemon/pawmi-pack-uphill.jpg
 standout-pokemon/raichu-and-girafarig-sun.jpg
 standout-pokemon/raichu-before-rock.jpg
 standout-pokemon/raichu-downhill.jpg
 standout-pokemon/raichu-far-shade.jpg
 standout-pokemon/raichu-tail-far.jpg
 standout-pokemon/small-orange-in-text-rows.jpg
+standout-pokemon/sparkles-and-girafarig.jpg
 standout-pokemon/station-floor-plates.jpg
 standout-pokemon/talonflame-by-nemona.jpg
 standout-pokemon/two-venomoths-by-waterfall.jpg

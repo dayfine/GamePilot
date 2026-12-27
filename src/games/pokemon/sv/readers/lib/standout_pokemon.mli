@@ -18,7 +18,7 @@ type sighting = { kind : kind; at : Overworld_pokemon.sighting }
 
 val stands_out : Standout_shapes.shape -> bool
 (** It stands on the grass as a Pokémon may, by its place, size and the grass
-    round it, whatever its colours. *)
+    round it, whatever its colours. {!seen} also takes smaller orange ones. *)
 
 val least_paint_of_beside : float
 (** The least of the yellow beside a piece of a station's wall that is paint. *)
