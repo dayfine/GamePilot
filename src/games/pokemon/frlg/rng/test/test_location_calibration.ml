@@ -124,6 +124,16 @@ let chambers =
     outdoor
     [ ("liptoo", -23); ("rixy", -40); ("scufib", -21) ]
 
+(* The encounter table's own names for the seven. *)
+let chambers_in_the_table () =
+  Yojson.Safe.from_file "../../assets/encounter_slots_firered.json"
+  |> Yojson.Safe.Util.member "grass"
+  |> Yojson.Safe.Util.keys
+  |> List.filter (String.starts_with ~prefix:"tanoby_ruins_")
+
+let siblings_and_itself location =
+  List.sort String.compare (location :: Sibling_locations.of_location location)
+
 let sibling_tests =
   let dilford = chamber "dilford" in
   [
@@ -151,6 +161,12 @@ let sibling_tests =
       assert_that
         (C.ingame_offset ~location:dilford outdoor Wild)
         (equal_to ~printer:show_int (-11)) );
+    ( "the table's seven chambers are siblings of each other" >:: fun _ ->
+      let all = List.sort String.compare (chambers_in_the_table ()) in
+      assert_that (List.length all) (equal_to ~printer:show_int 7);
+      assert_that
+        (List.map siblings_and_itself all)
+        (each (equal_to ~printer:(String.concat ", ") all)) );
     ( "a place without siblings is not moved by the chambers" >:: fun _ ->
       assert_that
         (C.ingame_offset ~location:route chambers Wild)
