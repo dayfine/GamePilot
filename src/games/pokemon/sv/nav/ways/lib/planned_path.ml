@@ -4,7 +4,7 @@ type camera = Turns | Follows | Stays
 type ending = Last_point | After_ms of int
 
 type t = {
-  from : Sv_nav.Goal_walk.pose;
+  from : Sv_motion.Goal_walk.pose;
   points : Route.point list;
   camera : camera;
   ending : ending;
@@ -14,7 +14,7 @@ type t = {
 let far_ahead = 100.
 let half_turn = 180.
 
-let straight camera (from : Sv_nav.Goal_walk.pose) ~heading ~for_ms =
+let straight camera (from : Sv_motion.Goal_walk.pose) ~heading ~for_ms =
   let angle = heading *. Float.pi /. half_turn in
   let far : Route.point =
     {
@@ -40,9 +40,9 @@ let rest_from t (at : Route.point) =
   let start : Route.point = { x = t.from.x; y = t.from.y } in
   let on_line (p : Route.point) = (p.y, p.x) in
   let line =
-    Sv_nav.Recorded_path.of_points (List.map on_line (start :: t.points))
+    Sv_motion.Recorded_path.of_points (List.map on_line (start :: t.points))
   in
-  let passed = (Sv_nav.Recorded_path.place line (on_line at)).along in
+  let passed = (Sv_motion.Recorded_path.place line (on_line at)).along in
   { t with points = from_along 0. start passed t.points }
 
 type run = { places : Route.point list; lasts_ms : int }

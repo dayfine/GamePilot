@@ -6,7 +6,7 @@ module Room = Sv_ways.Ground_room
 module Path = Sv_ways.Planned_path
 
 type path = Path.t = {
-  from : Sv_nav.Goal_walk.pose;
+  from : Sv_motion.Goal_walk.pose;
   points : Sv_rules.Goal_route.point list;
   camera : Path.camera;
   ending : Path.ending;
@@ -23,7 +23,7 @@ let hazard kind points : Sv_rules.Goal_route.hazard =
 let square kind ~left ~right =
   hazard kind [ (left, 3.); (right, 3.); (right, 4.); (left, 4.); (left, 3.) ]
 
-let landing : Sv_nav.Goal_walk.pose = { x = 0.; y = 0.; heading = 0. }
+let landing : Sv_motion.Goal_walk.pose = { x = 0.; y = 0.; heading = 0. }
 
 let straight : Path.t =
   {

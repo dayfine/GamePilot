@@ -71,4 +71,5 @@ let next_moves t view ahead =
     (* On open ground the edge is as far up as the camera looks down. *)
     | Some below -> (bounded tilt_step (below -. ahead.tilted), -.below)
   in
-  Camera_pushes.while_running { turn; tilt; tilt_now } ~run_ms:ahead.run_ms
+  Sv_motion.Camera_pushes.while_running { turn; tilt; tilt_now }
+    ~run_ms:ahead.run_ms

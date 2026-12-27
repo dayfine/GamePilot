@@ -15,7 +15,7 @@ type t = {
 }
 
 let id = "place"
-let origin : Sv_nav.Goal_walk.pose = { x = 0.; y = 0.; heading = 0. }
+let origin : Sv_motion.Goal_walk.pose = { x = 0.; y = 0.; heading = 0. }
 
 (* Boxes in 640 x 360 pixels: the game's picture less its frame, and what
    stands still on it: the player, the minimap, the line of text and the

@@ -1,8 +1,8 @@
-(* Dead-reckoned poses (Sv_nav.Walk_pose) along recorded paths
-   (Sv_nav.Recorded_path). *)
+(* Dead-reckoned poses (Sv_motion.Walk_pose) along recorded paths
+   (Sv_motion.Recorded_path). *)
 open OUnit2
-module P = Sv_nav.Recorded_path
-module Pose = Sv_nav.Walk_pose
+module P = Sv_motion.Recorded_path
+module Pose = Sv_motion.Walk_pose
 
 let cmp =
   assert_equal ~printer:string_of_float ~cmp:(fun a b ->

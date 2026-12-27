@@ -21,7 +21,7 @@ type ending =
           before it *)
 
 type t = {
-  from : Sv_nav.Goal_walk.pose;
+  from : Sv_motion.Goal_walk.pose;
       (** where the player is taken to be at its start, and the camera's heading
       *)
   points : Sv_rules.Goal_route.point list;  (** to run through, in order *)
@@ -31,7 +31,7 @@ type t = {
 (** One path. *)
 
 val straight :
-  camera -> Sv_nav.Goal_walk.pose -> heading:float -> for_ms:int -> t
+  camera -> Sv_motion.Goal_walk.pose -> heading:float -> for_ms:int -> t
 (** On at this heading: its one point is far off. *)
 
 val first : int -> t -> t

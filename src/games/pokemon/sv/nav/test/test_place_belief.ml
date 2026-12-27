@@ -14,16 +14,16 @@ type why = Belief.why = As_counted | Held | Count_was_off [@@deriving show]
 type believed = Belief.believed = { late_ms : float; why : why }
 [@@deriving show]
 
-type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
+type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving show]
 
 (* The belief with the sticks it is asked with. *)
 type walk = { sticks : Belief.sticks; belief : Belief.t }
 
 let walk ?error moves =
-  let sent = Sv_nav.Sent_sticks.(add none { from_ms = 0.; moves }) in
+  let sent = Sv_motion.Sent_sticks.(add none { from_ms = 0.; moves }) in
   {
-    sticks = { motion = Sv_nav.Motion.on_foot; sent };
+    sticks = { motion = Sv_motion.Motion.on_foot; sent };
     belief = Belief.start ?error ~t_ms:0. { x = 0.; y = 0.; heading = 0. };
   }
 

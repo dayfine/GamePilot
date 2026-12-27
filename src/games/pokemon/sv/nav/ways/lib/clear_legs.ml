@@ -61,7 +61,7 @@ let ways_round area (from : Route.point) places =
   if Ground_room.is_open (Ground_room.drops area.ground) then ways 0.
   else ways 0. @ ways rooms.off_drops
 
-let round area ~(runs : Path.runs) (pose : Sv_nav.Goal_walk.pose) places =
+let round area ~(runs : Path.runs) (pose : Sv_motion.Goal_walk.pose) places =
   let here : Route.point = { x = pose.x; y = pose.y } in
   let ways = ways_round area here places in
   let drops = Ground_room.drops area.ground in

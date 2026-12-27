@@ -1,10 +1,10 @@
-(* What was run of the sticks a walk sent (Sv_nav.Sent_sticks), and where they
+(* What was run of the sticks a walk sent (Sv_motion.Sent_sticks), and where they
    bring the player: 1 a second, 100 ms after the left stick. *)
 open OUnit2
 open Matchers
-module Sent = Sv_nav.Sent_sticks
+module Sent = Sv_motion.Sent_sticks
 
-type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
+type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving test_matcher, show]
 
 let near = float_equal ~epsilon:6e-3
@@ -61,7 +61,7 @@ let to_the_nearest_ms _ =
 let origin = { x = 0.; y = 0.; heading = 0. }
 
 let reaches ?(from_ms = 1_000.) ?(from = origin) sent to_ms =
-  Sent.run_on sent Sv_nav.Motion.on_foot ~from_ms from ~to_ms
+  Sent.run_on sent Sv_motion.Motion.on_foot ~from_ms from ~to_ms
 
 let running =
   sent [ batch ~from_ms:1_000. [ hold 2_000; hold ~camera:0.5 1_000 ] ]

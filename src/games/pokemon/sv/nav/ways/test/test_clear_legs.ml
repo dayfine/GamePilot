@@ -8,7 +8,7 @@ module Route = Sv_rules.Goal_route
 module Path = Sv_ways.Planned_path
 
 type path = Path.t = {
-  from : Sv_nav.Goal_walk.pose;
+  from : Sv_motion.Goal_walk.pose;
   points : Route.point list;
   camera : Path.camera;
   ending : Path.ending;
@@ -16,7 +16,7 @@ type path = Path.t = {
 [@@deriving test_matcher]
 
 let place x y : Route.point = { x; y }
-let pose x y heading : Sv_nav.Goal_walk.pose = { x; y; heading }
+let pose x y heading : Sv_motion.Goal_walk.pose = { x; y; heading }
 let runs = Straight_runs.runs
 
 let rock : Route.hazard =
@@ -26,8 +26,8 @@ let rock : Route.hazard =
     points = [ place (-1.) 7.; place 1. 7.; place 1. 9.; place (-1.) 9. ];
   }
 
-let through ?(ground = [ rock ]) ?(runs = runs) (from : Sv_nav.Goal_walk.pose)
-    places =
+let through ?(ground = [ rock ]) ?(runs = runs)
+    (from : Sv_motion.Goal_walk.pose) places =
   Legs.through
     { ground = Room.known ground; line = place from.x from.y :: places }
     ~runs from places

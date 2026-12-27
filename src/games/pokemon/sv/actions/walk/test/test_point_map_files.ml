@@ -35,7 +35,7 @@ let folder ctxt changed =
   dir
 
 let place name : Sv_nav.Place_log.map =
-  let player : Sv_nav.Goal_walk.pose = { x = 1.5; y = -2.; heading = 33. } in
+  let player : Sv_motion.Goal_walk.pose = { x = 1.5; y = -2.; heading = 33. } in
   { name; stand = { player; tilt = 12.5 } }
 
 let map name : Files.map =

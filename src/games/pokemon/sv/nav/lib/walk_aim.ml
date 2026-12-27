@@ -13,7 +13,7 @@ type t =
   | Out_of_reach of Route.point
   | Nearly_there
 
-let motion = Motion.on_foot
+let motion = Sv_motion.Motion.on_foot
 let forward = (0., 1.)
 let ms_per_s = 1000.
 let frames_per_s = 30.
@@ -22,7 +22,7 @@ let half_turn = 180.
 
 (* The weakest push the game surely counts in full: about 1 degree a frame. *)
 let gentle = 0.35
-let step_deg = Motion.turn_rate motion gentle *. frame_ms
+let step_deg = Sv_motion.Motion.turn_rate motion gentle *. frame_ms
 let nearest value = Float.to_int (Float.round value)
 
 (* A turn that can be made settles within five rounds; the rest is margin. *)
@@ -63,11 +63,11 @@ let straight seconds =
   | 0 -> []
   | frames -> [ run_on ~push:0. (ms_of_frames frames) ]
 
-let running = Motion.pose_after motion ~before:forward
-let standing = Motion.pose_after motion ~before:(0., 0.)
-let point (p : Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
+let running = Sv_motion.Motion.pose_after motion ~before:forward
+let standing = Sv_motion.Motion.pose_after motion ~before:(0., 0.)
+let point (p : Sv_motion.Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
 
-let off_course (from : Goal_walk.pose) place =
+let off_course (from : Sv_motion.Goal_walk.pose) place =
   Route.wrap (Route.bearing (point from) place -. from.heading)
 
 (* [run] is [running] or [standing], as the player is when the leg starts.
@@ -105,7 +105,7 @@ let rec legs run from = function
       | Some moves ->
           Result.map (List.append moves) (legs running (run from moves) rest))
 
-let through ~before = legs (Motion.pose_after motion ~before)
+let through ~before = legs (Sv_motion.Motion.pose_after motion ~before)
 
 let rec still_ahead from = function
   | place :: rest when Route.distance (point from) place < limits.passed ->

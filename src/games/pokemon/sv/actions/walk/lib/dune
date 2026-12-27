@@ -13,6 +13,7 @@
   gamepilot.json_field
   yojson
   gamepilot.sv_rules
+  gamepilot.sv_motion
   gamepilot.sv_nav
   gamepilot.sv_readers
   gamepilot.sv_actions))

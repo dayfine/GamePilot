@@ -1,12 +1,12 @@
-(* Where sticks take the player (Sv_nav.Motion), on made-up sticks. On foot
+(* Where sticks take the player (Sv_motion.Motion), on made-up sticks. On foot
    the wanted places follow this rule: the player runs 1 a second toward the left
    stick, 100 ms after it moves; the camera turns 88 degrees a second at a full
    right stick, at once, and the run bends with it. *)
 open OUnit2
 open Matchers
-module Motion = Sv_nav.Motion
+module Motion = Sv_motion.Motion
 
-type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
+type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving test_matcher, show]
 
 let near = float_equal ~epsilon:2e-3
@@ -122,13 +122,13 @@ let test_by_the_push _ =
 let test_the_line _ =
   let line = Motion.(line on_foot_by_push) in
   let ends_at along side = pair (near along) (near side) in
-  let end_point moves = Sv_nav.Recorded_path.end_point (line moves) in
+  let end_point moves = Sv_motion.Recorded_path.end_point (line moves) in
   assert_that
     (end_point [ sticks 0. 1. 1000; sticks 1. 0. 500 ])
     (ends_at 1. 0.5);
   assert_that (end_point [ sticks ~turn:1. 0. 1. 1023 ]) (ends_at 0.651 0.651);
   assert_that
-    (Sv_nav.Recorded_path.length (line [ sticks 0. 0.1 500 ]))
+    (Sv_motion.Recorded_path.length (line [ sticks 0. 0.1 500 ]))
     (close 1.)
 
 let () =

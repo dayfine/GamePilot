@@ -2,8 +2,8 @@ type tilt_at = { at_ms : float; tilt : float }
 
 type t = {
   picture_lag_ms : float;
-  motion : Motion.t;
-  sent : Sent_sticks.t;
+  motion : Sv_motion.Motion.t;
+  sent : Sv_motion.Sent_sticks.t;
   belief : Place_belief.t;
   tilt_at : tilt_at;
   tilt_known_ms : float;
@@ -18,7 +18,7 @@ let start motion ~picture_lag_ms ~tilt pose =
   {
     picture_lag_ms;
     motion;
-    sent = Sent_sticks.none;
+    sent = Sv_motion.Sent_sticks.none;
     belief = Place_belief.start ~t_ms:0. pose;
     tilt_at = { at_ms = 0.; tilt };
     tilt_known_ms = 0.;
@@ -30,24 +30,25 @@ let at t ~t_ms = Place_belief.at (for_belief t) t.belief ~t_ms
 
 (* The player stands where the walk starts until its first sticks. *)
 let begun t ~t_ms =
-  match Sent_sticks.began t.sent with
+  match Sv_motion.Sent_sticks.began t.sent with
   | Some _ -> t
   | None ->
       let belief = Place_belief.stood t.belief ~until_ms:t_ms in
       { t with belief; tilt_known_ms = Float.max t.tilt_known_ms t_ms }
 
-let sent t (batch : Sent_sticks.batch) =
+let sent t (batch : Sv_motion.Sent_sticks.batch) =
   let t = begun t ~t_ms:batch.from_ms in
-  { t with sent = Sent_sticks.add t.sent batch }
+  { t with sent = Sv_motion.Sent_sticks.add t.sent batch }
 
-let let_go t ~at_ms = { t with sent = Sent_sticks.let_go t.sent ~at_ms }
+let let_go t ~at_ms =
+  { t with sent = Sv_motion.Sent_sticks.let_go t.sent ~at_ms }
 
 let held t ~from_ms ~to_ms =
-  { t with sent = Sent_sticks.held t.sent ~from_ms ~to_ms }
+  { t with sent = Sv_motion.Sent_sticks.held t.sent ~from_ms ~to_ms }
 
 let tilted t ~tilt ~from_ms ~to_ms =
-  Motion.tilted t.motion
-    (Sent_sticks.between t.sent ~from_ms ~to_ms)
+  Sv_motion.Motion.tilted t.motion
+    (Sv_motion.Sent_sticks.between t.sent ~from_ms ~to_ms)
     { from_ms = 0.; until_ms = Float.infinity }
     ~tilt
 

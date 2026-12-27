@@ -8,7 +8,7 @@ val first :
   Ground_room.ground ->
   runs:Planned_path.runs ->
   course:float ->
-  Sv_nav.Goal_walk.pose ->
+  Sv_motion.Goal_walk.pose ->
   Planned_path.t option ->
   Planned_path.t
 (** From the counted landing: the way on that is given, if any, or 6 s straight

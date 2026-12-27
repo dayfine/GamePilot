@@ -1,10 +1,10 @@
-(* The count of the sticks between two places (Sv_nav.Stick_track), on made-up
+(* The count of the sticks between two places (Sv_motion.Stick_track), on made-up
    sticks: a run at 1 a second that follows the left stick 100 ms late. *)
 open OUnit2
 open Matchers
-module Track = Sv_nav.Stick_track
+module Track = Sv_motion.Stick_track
 
-type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
+type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving test_matcher, show]
 
 let near = float_equal ~epsilon:6e-3

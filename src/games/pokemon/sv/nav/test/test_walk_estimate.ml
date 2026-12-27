@@ -3,10 +3,10 @@
 open OUnit2
 open Matchers
 module Estimate = Sv_nav.Walk_estimate
-module Motion = Sv_nav.Motion
+module Motion = Sv_motion.Motion
 module Walk = Sv_rules.Walk_args
 
-type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
+type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving test_matcher, show]
 
 let near = float_equal ~epsilon:0.01

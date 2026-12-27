@@ -131,7 +131,8 @@ let tail_msg w ~ms =
     "Pokémon dodging: %d ms more to finish the detour (%.1f s off the line)." ms
     (Pokemon_dodge.off_line w.gap)
 
-let on_recording moves = Pokemon_dodge.on_path (Sv_nav.Motion.line motion moves)
+let on_recording moves =
+  Pokemon_dodge.on_path (Sv_motion.Motion.line motion moves)
 
 let calm_state moves (state : state) ~left =
   let gap = on_recording (Timed_sticks.last ~hold_ms:left moves) in
