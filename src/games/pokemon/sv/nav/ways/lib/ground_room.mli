@@ -23,6 +23,9 @@ val crosses :
     the line of a wall or a drop. From a place on the line itself they do not.
 *)
 
+val crosses_along : ground -> Sv_rules.Goal_route.point list -> bool
+(** Whether the player does anywhere from the first of these to the last. *)
+
 val drops : ground -> ground
 (** Those of it the player falls over. *)
 

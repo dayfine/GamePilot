@@ -26,7 +26,8 @@ let rock : Route.hazard =
     points = [ place (-1.) 7.; place 1. 7.; place 1. 9.; place (-1.) 9. ];
   }
 
-let through ?(ground = [ rock ]) (from : Sv_nav.Goal_walk.pose) places =
+let through ?(ground = [ rock ]) ?(runs = runs) (from : Sv_nav.Goal_walk.pose)
+    places =
   Legs.through
     { ground = Room.known ground; line = place from.x from.y :: places }
     ~runs from places
@@ -106,6 +107,46 @@ let test_not_aside_of_the_camera_along_a_drop _ =
     (through ~ground:[ drop ] (pose 0. 0. 0.) [ place 1. (-0.5) ])
     is_none
 
+(* The turn on the run leads over the drop on every way round, and aside of the
+   camera they come too near to it. *)
+let test_never_over_a_drop _ =
+  let drop = drop [ place 0.34 (-2.24); place 0.34 2.77 ] in
+  let from = pose 0. 0. 0. in
+  let over path =
+    let run = Option.get (runs path) in
+    Room.crosses_along (Room.known [ drop ]) run.places
+  in
+  assert_that (through ~ground:[ drop ] from [ place 0.6 2.65 ]) is_none;
+  assert_that
+    (through ~ground:[ drop ] from [ place 0.6 2.65; place 0.6 8. ])
+    (is_some_and (field over (equal_to false)))
+
+(* The points keep off the drop, but turning on the run the player swings out
+   over it. *)
+let test_nor_by_the_curve_of_a_turn _ =
+  let drop = drop [ place 2. (-3.); place 2. 3. ] in
+  let swings (path : Path.t) =
+    let out (run : Path.run) =
+      match (path.camera, run.places) with
+      | Turns, here :: way -> { run with places = here :: place 4. 1. :: way }
+      | _ -> run
+    in
+    Option.map out (runs path)
+  in
+  assert_that
+    (through ~ground:[ drop ] ~runs:swings (pose 0. 0. 0.) [ place 0. 20. ])
+    (is_some_and (field (fun path -> path.camera) (equal_to Path.Follows)))
+
+(* Straight on leads over the drop only after more than is looked along. *)
+let test_nor_over_one_far_off _ =
+  let drop = drop [ place (-2.) 12.; place 2. 12. ] in
+  let over path =
+    Room.crosses_along (Room.known [ drop ]) (place 0. 0. :: path.points)
+  in
+  assert_that
+    (through ~ground:[ drop ] (pose 0. 0. 0.) [ place 0. 20. ])
+    (is_some_and (field over (equal_to false)))
+
 let test_nowhere_to_run _ = assert_that (through (pose 0. 0. 0.) []) is_none
 
 let () =
@@ -118,6 +159,9 @@ let () =
            "off a drop" >:: test_round_the_side_without_the_drop;
            "aside, further off" >:: test_aside_of_the_camera_further_off_a_drop;
            "aside by a drop" >:: test_not_aside_of_the_camera_along_a_drop;
+           "never over a drop" >:: test_never_over_a_drop;
+           "nor by a curve" >:: test_nor_by_the_curve_of_a_turn;
+           "nor one far off" >:: test_nor_over_one_far_off;
            "too near" >:: test_a_place_too_near_to_turn_to;
            "left out" >:: test_a_first_place_no_turn_leads_to_is_left_out;
            "nowhere" >:: test_nowhere_to_run;

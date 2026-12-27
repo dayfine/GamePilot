@@ -10,7 +10,7 @@ val from :
   Sv_rules.Goal_route.point ->
   Sv_rules.Goal_route.point list ->
   Sv_rules.Goal_route.point list list
-(** From this point through the places left: the places to run through instead,
-    the cheapest way first, one for each of the next three places it can join
-    the route at. Empty where no way is free. [line] is the whole route's,
+(** From this point through the places left: the ways to run instead, cheapest
+    first, one for each of the next three places it can join the route at. None
+    crosses a wall or a drop, even after it joins. [line] is the whole route's,
     [off_drops] the room to keep from every drop. *)

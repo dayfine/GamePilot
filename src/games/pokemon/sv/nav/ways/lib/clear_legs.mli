@@ -16,5 +16,5 @@ val through :
   Planned_path.t option
 (** From this pose to the last place. First places that no turn on the run leads
     to are left out. Where every way touches something, the one with the most
-    room. [None] when no place can be run to, or only aside of the camera and
-    too near a drop. *)
+    room; never one over a wall or a drop. [None] when no other is found, or
+    only one aside of the camera and too near a drop. *)

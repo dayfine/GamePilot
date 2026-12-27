@@ -95,12 +95,7 @@ let test_from_right_at_a_rock _ =
     (from [ rock ] start [ place (-2.96) 2.04 ])
     (elements_are [ keeps ~start [ rock ] ~room:0.1 (gt (module Int_ord) 1) ])
 
-let crosses hazards way =
-  let rec go = function
-    | a :: (b :: _ as rest) -> Room.crosses (Room.known hazards) a b || go rest
-    | _ -> false
-  in
-  go way
+let crosses hazards = Room.crosses_along (Room.known hazards)
 
 (* The place to run to is on the other side of a line right beside the player.
    *)
@@ -115,6 +110,34 @@ let test_round_the_end_of_a_line _ =
   let round = each (elements_are [ equal_to false ]) in
   assert_that (List.map (ways Drop) beside) round;
   assert_that (List.map (ways Wall) beside) round
+
+(* The middle of the place's own cell is on the player's side of the line. *)
+let test_a_place_just_behind_a_line _ =
+  let ways kind y =
+    from
+      [ hazard kind [ (0.05, -3.); (0.05, 3.) ] ]
+      (place 0. 0.)
+      [ place 0.09 y ]
+  in
+  assert_that
+    [ ways Drop 0.; ways Drop 0.5; ways Wall 0.; ways Wall 0.5 ]
+    (each is_empty)
+
+(* Straight from the first place to the last leads over the drop: only the way
+   that joins at the last is left. *)
+let test_the_places_after_the_join _ =
+  let ground = [ hazard Drop [ (-2., 5.5); (2., 5.5) ] ] in
+  let start = place 0. 0. and last = place 0. 8.5 in
+  assert_that
+    (from ground start [ place 0. 3.; last ])
+    (elements_are
+       [
+         all_of
+           [
+             field (fun way -> crosses ground (start :: way)) (equal_to false);
+             field (List.mem last) (equal_to true);
+           ];
+       ])
 
 (* One of the next three, unless it is further than 9. *)
 let test_joins_a_later_place _ =
@@ -145,6 +168,8 @@ let () =
            "no way out" >:: test_no_way_out;
            "right at a rock" >:: test_from_right_at_a_rock;
            "round a line's end" >:: test_round_the_end_of_a_line;
+           "just behind a line" >:: test_a_place_just_behind_a_line;
+           "after the join" >:: test_the_places_after_the_join;
            "a later place" >:: test_joins_a_later_place;
            "near the line" >:: test_near_the_line;
            "the cheapest first" >:: test_the_cheapest_first;

@@ -256,12 +256,14 @@ let from ground ~line ~off_drops here places =
         | [] -> between @ [ goal ]
         | legs -> legs
       in
-      (costs, tight @ rest)
+      let way = tight @ rest in
+      if
+        Float.is_finite costs
+        && not (Ground_room.crosses_along ground (here :: way))
+      then Some (costs, way)
+      else None
     in
-    List.filter
-      (fun (goal, _) -> Float.is_finite found.far.(cell_of grid goal))
-      goals
-    |> List.map way
+    List.filter_map way goals
   in
   let ways =
     match found margins.small with [] -> found margins.large | ways -> ways

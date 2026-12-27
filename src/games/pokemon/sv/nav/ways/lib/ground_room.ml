@@ -106,6 +106,10 @@ let crosses ground from upto =
       kind <> Route.Rock && List.exists (meets from upto) sides)
     ground
 
+let rec crosses_along ground = function
+  | a :: (b :: _ as rest) -> crosses ground a b || crosses_along ground rest
+  | [ _ ] | [] -> false
+
 type look = { every_ms : int; for_ms : int }
 
 let looked_along = { every_ms = 50; for_ms = 6_000 }
