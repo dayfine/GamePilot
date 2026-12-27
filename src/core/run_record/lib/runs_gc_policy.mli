@@ -22,6 +22,10 @@ val kept_names : string list -> string list
     proof-*.png, failure.png and failure.ss, with run.json, summary.txt and KEEP
     beside them; none when the folder has nothing of the first four. Sorted. *)
 
+val written_once : string -> bool
+(** A kept or proof frame, or a failure's picture or state: a file its run
+    writes once and nothing changes after, unlike the records beside it. *)
+
 type folder = {
   name : string;
   ended_s : float option;  (** When the run ended; none while it has no end. *)
