@@ -140,6 +140,8 @@ let body around rule pieces =
       then Some box
       else None
 
+(* Yellow and orange pieces that touch the text are left out: with them, more is
+   read that is no Pokémon. *)
 let seen all =
   let blobs = List.filter (usable (Not_text (text all))) all in
   let around =

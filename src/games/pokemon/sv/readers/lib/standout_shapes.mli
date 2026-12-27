@@ -39,8 +39,8 @@ val text : Wire.Blob_find.blob list -> box option
 type low_rows =
   | Taller_than_letters  (** those that no letter is as tall as *)
   | Not_text of box option
-      (** all but those that touch the {!text}; a yellow or orange one counts
-          there too *)
+      (** all but those that touch the {!text}; one that the [Warm] filter found
+          counts there too *)
 
 val usable : low_rows -> Wire.Blob_find.blob -> bool
 (** Not a whole backdrop's or the minimap's, nor one that {!low_rows} leaves
@@ -77,7 +77,8 @@ type shape = {
 (** One thing that stands out from the ground. *)
 
 val shapes : ?near:bool -> Wire.Blob_find.blob list -> shape list
-(** The {!usable} blobs, joined. *)
+(** The {!usable} blobs, joined. In the rows of subtitles, [near] takes those
+    {!Taller_than_letters}, and otherwise those that are {!Not_text}. *)
 
 val light_violets : Wire.Blob_find.blob list -> Wire.Blob_find.blob list list
 (** The light violet pieces alone, those that touch together: {!shapes} has a

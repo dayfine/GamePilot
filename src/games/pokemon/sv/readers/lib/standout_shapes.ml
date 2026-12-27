@@ -50,7 +50,7 @@ let text blobs =
 
 type low_rows = Taller_than_letters | Not_text of box option
 
-(* No letter is orange, so an orange body counts even among them. *)
+(* No letter is warm, so a warm body counts even among them. *)
 let is_text text (b : Wire.Blob_find.blob) =
   match text with
   | Some area -> touch area (box_of b) && not (is_warm b)
@@ -156,17 +156,13 @@ let colours_of held blobs =
     wall_paint = sum pixels held.paints /. Float.max 1. all;
   }
 
-(* The light over an item is a pale column in a pink one, thin and at least half
-   full; a Flamigo's neck is wider or less full. *)
-let beam_aspect = 0.27
-let beam_fill = 0.5
-let beam_height = 30.
+(* The light over an item is a thin pink column. A Flamigo's neck is as thin,
+   but its pink is the whole bird. *)
+let beam_aspect = 0.35
 
-let is_beam (b : Wire.Blob_find.blob) =
-  Standout_colours.(is Pale) b
-  && b.h >= beam_height
-  && b.w <= beam_aspect *. b.h
-  && b.fill >= beam_fill
+let is_beam =
+  List.exists (fun (b : Wire.Blob_find.blob) ->
+      Standout_colours.(is Pink) b && b.w <= beam_aspect *. b.h)
 
 let shape_of held first rest =
   let blobs = first :: rest in
@@ -188,7 +184,7 @@ let shape_of held first rest =
       sum (fun b -> outline b *. ring b) blobs /. (width box +. height box);
     warm_beside = beside box held.warms;
     paint_beside = beside box held.paints;
-    beam = List.exists is_beam blobs;
+    beam = is_beam blobs;
   }
 
 (* Its joined pieces are shapes of their own. *)
