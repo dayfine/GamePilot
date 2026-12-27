@@ -17,21 +17,36 @@ type believed = Belief.believed = { late_ms : float; why : why }
 type pose = Sv_nav.Goal_walk.pose = { x : float; y : float; heading : float }
 [@@deriving show]
 
+(* The belief with the sticks it is asked with. *)
+type walk = { sticks : Belief.sticks; belief : Belief.t }
+
+let walk ?error moves =
+  let sent = Sv_nav.Sent_sticks.(add none { from_ms = 0.; moves }) in
+  {
+    sticks = { motion = Sv_nav.Motion.on_foot; sent };
+    belief = Belief.start ?error ~t_ms:0. { x = 0.; y = 0.; heading = 0. };
+  }
+
+let due t = Belief.due t.sticks t.belief
+
+let set_down t ~error ~t_ms place =
+  { t with belief = Belief.start ~error ~t_ms place }
+
+let look_at t picture =
+  let belief, believed = Belief.look t.sticks t.belief picture in
+  ({ t with belief }, believed)
+
 let pose x y heading : pose = { x; y; heading }
 
 let move ?(right_stick = (0., 0.)) hold_ms : Args.stick_move =
   { x = 0.; y = 1.; right_stick; hold_ms; jump = false; dash = false }
 
 (* Runs straight ahead from (0, 0), one a second but for the first .1 s. *)
-let running ?error () =
-  Belief.sent
-    (Belief.start ?error ~t_ms:0. (pose 0. 0. 0.))
-    ~t_ms:0.
-    [ move 60000 ]
+let running ?error () = walk ?error [ move 60000 ]
 
 let look (t, _) (at_s, place) =
   let taken_ms = 1000. *. at_s in
-  Belief.look t { taken_ms; read_ms = taken_ms +. 500.; place }
+  look_at t { taken_ms; read_ms = taken_ms +. 500.; place }
 
 let after t looks = List.fold_left look (t, None) looks
 let why_of_last (_, believed) = Option.map (fun b -> b.why) believed
@@ -86,8 +101,8 @@ let test_held_until_the_picture_is_read _ =
     after (running ())
       ((1., ahead 0.9) :: held [ ahead 0.4; ahead 0.5; ahead 0.45 ])
   in
-  assert_that (Belief.due t ~t_ms:7700.).y (float_equal ~epsilon:0.01 0.45);
-  assert_that (Belief.due t ~t_ms:8800.).y (float_equal ~epsilon:0.02 1.45)
+  assert_that (due t ~t_ms:7700.).y (float_equal ~epsilon:0.01 0.45);
+  assert_that (due t ~t_ms:8800.).y (float_equal ~epsilon:0.02 1.45)
 
 let test_held_right_after_a_guess _ =
   let there at_s = (at_s, ahead 0.) in
@@ -107,12 +122,7 @@ let test_the_count_was_off _ =
 
 (* 13 behind the count, and standing as the sticks have them. *)
 let test_the_count_was_off_for_one_who_stands _ =
-  let standing =
-    Belief.sent
-      (Belief.start ~t_ms:0. (pose 0. 0. 0.))
-      ~t_ms:0.
-      [ { (move 60000) with y = 0. } ]
-  in
+  let standing = walk [ { (move 60000) with y = 0. } ] in
   let behind at_s = (at_s, ahead (-13.)) in
   let last looks = why_of_last (after standing ((1., ahead 0.) :: looks)) in
   assert_that (last [ behind 20.; behind 24.; behind 27. ]) is_none;
@@ -121,20 +131,16 @@ let test_the_count_was_off_for_one_who_stands _ =
     (believed Belief.Count_was_off)
 
 (* 30 degrees to the right from 1 s on, in 973 ms. *)
-let turning =
-  Belief.sent
-    (Belief.start ~t_ms:0. (pose 0. 0. 0.))
-    ~t_ms:0.
-    [ move 1000; move ~right_stick:(0.35, 0.) 973; move 60000 ]
+let turning = walk [ move 1000; move ~right_stick:(0.35, 0.) 973; move 60000 ]
 
 (* The turn, seen half a second late. *)
 let test_a_late_picture_in_a_turn _ =
-  let shown = Belief.due turning ~t_ms:1400. in
+  let shown = due turning ~t_ms:1400. in
   let t, believed = after turning [ (1.9, shown) ] in
   assert_that
     (Option.map (fun b -> b.late_ms) believed)
     (is_some_and (float_equal ~epsilon:50.1 500.));
-  assert_that (Belief.due t ~t_ms:4000.).heading (float_equal ~epsilon:3. 30.);
+  assert_that (due t ~t_ms:4000.).heading (float_equal ~epsilon:3. 30.);
   (* No delay excuses a place that is off, or a heading no turn gives. *)
   assert_that
     (why_of_last (after turning [ (1.9, { shown with x = 3. }) ]))
@@ -146,18 +152,37 @@ let test_a_late_picture_in_a_turn _ =
 (* After a picture half a second late, one half a second later is due to show
    where the player is now. *)
 let test_where_the_player_is_after_a_late_picture _ =
-  let t, _ = after turning [ (1.9, Belief.due turning ~t_ms:1400.) ] in
-  let far_on = Belief.at t ~t_ms:6000. and shown = Belief.due t ~t_ms:6500. in
+  let t, _ = after turning [ (1.9, due turning ~t_ms:1400.) ] in
+  let far_on = Belief.at t.sticks t.belief ~t_ms:6000.
+  and shown = due t ~t_ms:6500. in
   assert_that
     (Sv_rules.Goal_route.distance
        { x = far_on.x; y = far_on.y }
        { x = shown.x; y = shown.y })
     (float_equal ~epsilon:0.06 0.)
 
+(* It is due 1.9 ahead at 2 s, whatever is read then. *)
+let test_the_last_verdict _ =
+  let last looks =
+    Belief.last_verdict (fst (after (running ()) looks)).belief
+  in
+  assert_that (last []) is_none;
+  let verdict place =
+    match last [ (2., place) ] with
+    | None -> assert_failure "no verdict"
+    | Some v -> v
+  in
+  let right = verdict (ahead 2.2) and wrong = verdict (ahead 5.) in
+  assert_that right.picture.taken_ms (float_equal 2000.);
+  assert_that right.due.y (float_equal ~epsilon:0.02 1.9);
+  assert_that (Option.map (fun b -> b.why) right.believed) (believed As_counted);
+  assert_that wrong.due.y (float_equal ~epsilon:0.02 1.9);
+  assert_that wrong.believed is_none
+
 let test_set_down _ =
   let t, _ = after (running ()) [ (1., ahead 0.9); (4., ahead 20.) ] in
-  let t = Belief.set_down t ~error:0.6 ~t_ms:5000. (pose 9. 9. 0.) in
-  assert_that (Belief.due t ~t_ms:6000.).y (float_equal ~epsilon:0.01 10.);
+  let t = set_down t ~error:0.6 ~t_ms:5000. (pose 9. 9. 0.) in
+  assert_that (due t ~t_ms:6000.).y (float_equal ~epsilon:0.01 10.);
   (* The place doubted before bears nothing out. *)
   assert_that (why_of_last (after t [ (6., ahead 21.9) ])) is_none
 
@@ -215,12 +240,11 @@ let picture (t, reasons) json =
     ->
       let taken_ms = ms taken in
       let msg = Printf.sprintf "the picture taken at %.0f ms" taken_ms in
-      assert_that
-        (Belief.due t ~t_ms:taken_ms)
+      assert_that (due t ~t_ms:taken_ms)
         (equal_to ~msg ~cmp:same_place ~printer:show_pose
            (pose_of [ due_x; due_y; due_heading ]));
       let place = pose_of [ x; y; heading ] in
-      let t, believed = Belief.look t { taken_ms; read_ms = ms read; place } in
+      let t, believed = look_at t { taken_ms; read_ms = ms read; place } in
       let wanted = made_by_python made in
       assert_that believed
         (equal_to ~msg ~cmp:same_made ~printer:show_made wanted);
@@ -230,16 +254,11 @@ let picture (t, reasons) json =
 
 (* A walk goes on from each set-down with the sticks sent before. *)
 let run_again json =
-  let t =
-    Belief.sent
-      (Belief.start ~t_ms:0. (pose 0. 0. 0.))
-      ~t_ms:0.
-      (List.map stick_move (list_of "sticks" json))
-  in
+  let t = walk (List.map stick_move (list_of "sticks" json)) in
   let part (t, reasons) json =
     let error = Json.to_number (Json.member "error" json) in
     let t_ms = ms (Json.member "from_ms" json) in
-    let t = Belief.set_down t ~error ~t_ms (pose_of (list_of "place" json)) in
+    let t = set_down t ~error ~t_ms (pose_of (list_of "place" json)) in
     List.fold_left picture (t, reasons) (list_of "pictures" json)
   in
   snd (List.fold_left part (t, []) (list_of "parts" json))
@@ -274,6 +293,7 @@ let () =
            "a late picture in a turn" >:: test_a_late_picture_in_a_turn;
            "where the player is after a late picture"
            >:: test_where_the_player_is_after_a_late_picture;
+           "the last verdict" >:: test_the_last_verdict;
            "set down" >:: test_set_down;
            "the recorded walks" >:: test_the_recorded_walks;
          ])

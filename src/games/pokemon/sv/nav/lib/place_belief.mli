@@ -5,27 +5,25 @@
     such place proves nothing; more of them that agree do. Distances are seconds
     of running, times the daemon's in ms. GamePilot's own. *)
 
+type sticks = {
+  motion : Motion.t;  (** how they move the player *)
+  sent : Sent_sticks.t;
+}
+(** The sticks of the walk so far. *)
+
 type t
-(** The last place believed, the sticks since, and the places doubted since. *)
+(** The last place believed, and the places doubted since. *)
 
 val start : ?error:float -> t_ms:float -> Goal_walk.pose -> t
-(** The player stands here at this time, no stick sent yet. [error] is how far
-    off the place may be, that of a place read when left out. A place up to 3
-    off can still be borne out, however small [error] is, until one is where it
-    was due. *)
+(** The player is here at this time. [error] is how far off the place may be,
+    that of a place read when left out. A place up to 3 off can still be borne
+    out, however small [error] is, until one is where it was due. *)
 
-val sent : t -> t_ms:float -> Sv_rules.Walk_args.stick_move list -> t
-(** These moves went out at this time, in the place of the ones left. *)
-
-val set_down : t -> error:float -> t_ms:float -> Goal_walk.pose -> t
-(** The player is about here from this time on, as after a flee: only a guess,
-    [error] off at most. The sticks sent stay; what was doubted is forgotten. *)
-
-val due : t -> t_ms:float -> Goal_walk.pose
+val due : sticks -> t -> t_ms:float -> Goal_walk.pose
 (** Where a picture of this time should show the player, if it is as late as the
     last believed one; not late at all after one believed as [Held]. *)
 
-val at : t -> t_ms:float -> Goal_walk.pose
+val at : sticks -> t -> t_ms:float -> Goal_walk.pose
 (** Where the sticks sent have the player at this time, however late a picture
     shows it. *)
 
@@ -54,7 +52,17 @@ type believed = {
 }
 (** What is made of a picture whose place is believed. *)
 
-val look : t -> picture -> t * believed option
+val look : sticks -> t -> picture -> t * believed option
 (** After this picture; [None] when its place is doubted. The count goes on from
     a believed place: from the picture's time, or for a player who is [Held]
     from [read_ms], as the sticks did not move them until then. *)
+
+type verdict = {
+  picture : picture;
+  due : Goal_walk.pose;  (** where it was due before the look ({!due}) *)
+  believed : believed option;
+}
+(** One look, and what came of it. *)
+
+val last_verdict : t -> verdict option
+(** What {!look} made of the last picture: for the log. *)
