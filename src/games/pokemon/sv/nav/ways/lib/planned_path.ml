@@ -12,16 +12,9 @@ type t = {
 
 (* Seconds of running: a point so far ahead gives a direction. *)
 let far_ahead = 100.
-let half_turn = 180.
 
 let straight camera (from : Sv_motion.Goal_walk.pose) ~heading ~for_ms =
-  let angle = heading *. Float.pi /. half_turn in
-  let far : Route.point =
-    {
-      x = from.x +. (far_ahead *. sin angle);
-      y = from.y +. (far_ahead *. cos angle);
-    }
-  in
+  let far = Route.further { x = from.x; y = from.y } ~heading ~by:far_ahead in
   { from; points = [ far ]; camera; ending = After_ms for_ms }
 
 let first ms t =

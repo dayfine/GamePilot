@@ -53,6 +53,11 @@ type unread =
       (** no two clear maps put the player in one place, or as many put them in
           another *)
 
+val tilt : reading list -> float option
+(** How far down the camera looks in the picture, degrees: the middle of the
+    clear maps' readings if there are two, else of the faint ones' if there are
+    three; [None] with fewer. *)
+
 val judge : reading list -> (Sv_motion.Goal_walk.pose, unread) result
 (** The place of one picture, by one reading for each map that found a camera:
     the middle of the largest group that agrees, of two clear maps or more.

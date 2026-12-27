@@ -75,12 +75,19 @@ let enough readings { least_points; maps } =
   let clear = List.filter (is_clear ~least_points) readings in
   if List.length clear >= maps then Some clear else None
 
+let kinds = [ clear_maps; faint_maps ]
+
+let tilt readings =
+  List.find_map (enough readings) kinds
+  |> Option.map (fun clear ->
+         median (List.map (fun r -> r.hit.camera.tilt) clear))
+
 let agreed_by readings kind =
   Option.bind (enough readings kind) (fun clear ->
       agreed ~least:kind.maps (List.map (fun r -> r.place) clear))
 
 let judge readings =
-  match List.find_map (agreed_by readings) [ clear_maps; faint_maps ] with
+  match List.find_map (agreed_by readings) kinds with
   | Some place -> Ok place
   | None ->
       Error

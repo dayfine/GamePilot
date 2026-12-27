@@ -23,5 +23,9 @@ val distance : point -> point -> float
 val bearing : point -> point -> float
 (** The heading from the first point to the second, degrees clockwise from y. *)
 
+val further : point -> heading:float -> by:float -> point
+(** The point so many seconds of running from this one at this heading; behind
+    it when [by] is negative. *)
+
 val wrap : float -> float
 (** An angle brought into (-180, 180\]. *)
