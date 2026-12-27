@@ -47,11 +47,10 @@ val landed :
   in_battle:Sv_motion.Goal_walk.pose option ->
   t_ms:float ->
   Sv_place.Flee_landing.t * Sv_place.Walk_estimate.t * t
-(** The walk as if the player stood at the landing since the battle, told from
-    the place its camera showed; without one, or with one too far from the
-    count, from the count ({!Sv_place.Flee_landing.seen}). They stand there from
-    when the stick was pushed again: the last time since [asked_ms], or [t_ms]
-    when it was not let go since. *)
+(** The walk as if the player stood at the landing, told from the place the
+    battle's camera showed, or from the count ({!Sv_place.Flee_landing.seen}).
+    They stand there until the stick was last pushed again since [asked_ms], or
+    until [t_ms] when it was not let go since. *)
 
 val may_change_at_once : t -> t
 (** The last way counts as begun, so that the next place may change it. *)
