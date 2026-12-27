@@ -24,7 +24,7 @@ disabled). Checked by `sh dev/lib/brief-check.sh check`.
   - Cannot test: real Switch pixel lighting, Scarlet/Violet colour differences, wild-Pokémon spawn timing, or 3D ledge/camera physics.
   - Predicts above: catches 100% of steering-math and plan-format regressions before touching Tier 1 or Console A.
 - Tier: Tier 1 real-frame sequence replay (`python3 dev/sv/eval_corridor_recordings.py --benchmark-default`, ~5 s)
-  - Can test: deterministic surface floor coverage (`grass`, `rock_trail`, `cave_stone`), 3-sector `Edge_sectors` asymmetry, grass-to-rock and grass-to-cave transitions, `Station_huts` beacons, and `motion_flow` stall onset on recorded Console A frames and walkthrough waypoints.
+  - Can test: deterministic surface floor coverage (`grass`, `rock_trail`, `cave_stone`), 3-sector asymmetry, grass-to-rock and grass-to-cave transitions, `Station_huts` beacons, and `motion_flow` stall onset on recorded Console A frames and walkthrough waypoints.
   - Cannot test: closed-loop camera auto-follow response or unseen wild-spawn collisions.
   - Predicts above: calibrated HSV masks separate S1–S6 biomes at 82–88% median coverage with <4% cross-talk and reproduce stalls on pinned `20.06` (`testing-50`) and `20.10` (`testing-23`) failure recordings.
 

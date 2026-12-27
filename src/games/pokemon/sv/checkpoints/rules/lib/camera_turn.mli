@@ -15,8 +15,3 @@ val short_tap : short_tap
 
 val turned_ms : float -> float
 (** The ms of a press of [hold_ms] that turn the camera. *)
-
-val hold_ms : rate_deg_per_ms:float -> float -> float
-(** The press that turns [deg] (either way) at [rate_deg_per_ms], its short-tap
-    loss made up; a turn that falls between a short tap's most and [under_ms] is
-    held [under_ms]. *)

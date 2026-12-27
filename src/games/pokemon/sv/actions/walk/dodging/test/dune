@@ -12,6 +12,7 @@
   test_walk_so_far
   test_way_taken
   test_known_on_plane
+  test_dodge_ground
   test_place_way
   test_place_way_walks)
  (modules
@@ -20,6 +21,8 @@
   test_walk_so_far
   test_way_taken
   test_known_on_plane
+  test_dodge_ground
+  known_after_a_run
   test_place_way
   test_place_way_walks
   led_by_places

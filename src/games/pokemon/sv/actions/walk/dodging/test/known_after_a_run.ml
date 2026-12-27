@@ -1,0 +1,42 @@
+(* What a walk knows after two seconds of running ahead, with what it then sees. *)
+open Made_up_walk
+module Known = Sv_dodging.Known_on_plane
+module Line = Sv_avoid.Line_place
+module Planned = Sv_avoid.Planned_dodge
+
+(* It has run ahead from the origin since 0, and got going in 0.1 s. *)
+let running = sent ~from_ms:0. [ ahead 60_000 ] standing
+
+let on estimate ~to_ms known =
+  Known.moved_on estimate known ~to_ms ~stick:(0., 1.) ~deg:0.
+
+(* Ground known before. *)
+let rock = (3., 0.5)
+
+let nothing_seen : Sv_avoid.Things_seen.t =
+  { pokemon = []; certain = []; doubtful = []; alert = None; sides = None }
+
+let after_seeing things =
+  let line = Line.start ~length:20. in
+  let known =
+    on running ~to_ms:2_000.
+      (Known.start Sv_motion.Loop_delays.on_console line ~ground:[ rock ]
+         ~at_ms:0.)
+  in
+  let walk = known.walk in
+  let ground : Planned.ground =
+    { room = Sv_avoid.Free_way.not_measured; rocks = []; known = known.ground }
+  in
+  (* Looked at for 400 ms with the player kept at 2 s, for plain numbers. *)
+  let look plan t_ms =
+    Planned.seen plan ~ground ~walk ~t_ms ~stick:(0., 1.) ~held:0. things
+  in
+  let later plan = Planned.moved plan ~walk ~dt_ms:200. in
+  let plan =
+    look (later (look (later (look known.plan 2_000.)) 2_200.)) 2_400.
+  in
+  Known.with_plan known plan
+
+(* A Pokémon seen then, 2 s ahead. *)
+let after_two_seconds ?(side = -0.5) () =
+  after_seeing { nothing_seen with pokemon = [ { ahead = 2.; side } ] }

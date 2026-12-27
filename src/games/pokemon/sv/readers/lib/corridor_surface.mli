@@ -1,8 +1,6 @@
 (** Walkable corridor floor coverage in the three lower sectors (left, centre,
     right) of the walking camera's view, parameterized by Area Zero surface
-    palette ({!surface}). Used both to feed live obstacle/drop sectors to
-    steering and to detect surface transitions (e.g. grass onto rocky ramp,
-    grass into blue cave stone). GamePilot's own. *)
+    palette ({!surface}). GamePilot's own. *)
 
 (** Walkable Area Zero floor palette. *)
 type surface =

@@ -57,6 +57,13 @@ let clamp_away_from_hazard (r : reading) deg =
   else if deg > 0. && r.right_hazard then 0.
   else deg
 
+(* The share of ground to run on that makes a part of the view clear. *)
+let clear_share = 0.45
+
+let only_a_side_is_clear (r : reading) =
+  r.center_walkable < clear_share
+  && Float.max r.left_walkable r.right_walkable >= clear_share
+
 let side_unsafe hazard engaged ema_unsafe = hazard || (engaged && ema_unsafe)
 
 let deflect ~blocked ~other deg =

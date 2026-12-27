@@ -41,6 +41,11 @@ val clamp_away_from_hazard : reading -> float -> float
 (** Blocks a requested steering angle in degrees when it would turn into a
     flagged left or right wall/cliff. *)
 
+val only_a_side_is_clear : reading -> bool
+(** Whether the way ahead is not clear and that on a side, or on both, is: under
+    [0.45] of the centre is ground to run on, and at least that much of a side.
+*)
+
 val safe_dodge_deg : state -> reading -> float -> float
 (** Redirects a Pokémon dodge angle away from an unsafe side (flagged hazard or
     severe walkable-ground asymmetry, [|ema| >= 0.55]) onto the open opposite

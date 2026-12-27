@@ -17,6 +17,17 @@ let mk ?(lh = false) ?(rh = false) ?(anchor = 0.01) left_walkable
     player_anchor = anchor;
   }
 
+let test_only_a_side_is_clear _ =
+  let is want = equal_to ~printer:string_of_bool want in
+  let clear left center right =
+    Gc.only_a_side_is_clear (mk left center right)
+  in
+  assert_that (clear 0.9 0.44 0.1) (is true);
+  assert_that (clear 0.9 0.46 0.1) (is false);
+  assert_that (clear 0.46 0.2 0.05) (is true);
+  assert_that (clear 0.05 0.2 0.46) (is true);
+  assert_that (clear 0.44 0.2 0.44) (is false)
+
 let test_balanced_deadband_silent _ =
   let st, d1 = Gc.step Gc.initial (mk 0.80 0.90 0.82) in
   assert_that d1 (equal_to ~printer:string_of_float 0.);
@@ -153,6 +164,7 @@ let () =
   run_test_tt_main
     ("Ground_centering"
     >::: [
+           "only a side is clear" >:: test_only_a_side_is_clear;
            "balanced_deadband_silent" >:: test_balanced_deadband_silent;
            "single_transient_spike_damped"
            >:: test_single_transient_spike_damped;
