@@ -61,8 +61,7 @@ type shape = {
 (** One thing that stands out from the ground. *)
 
 val shapes : Wire.Blob_find.blob list -> shape list
-(** The blobs joined, without the minimap's, the subtitles' rows' and those of a
-    whole backdrop. *)
+(** The {!usable} blobs, joined. *)
 
 val light_violets : Wire.Blob_find.blob list -> Wire.Blob_find.blob list list
 (** The light violet pieces alone, those that touch together: {!shapes} has a
