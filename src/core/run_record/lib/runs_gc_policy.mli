@@ -11,7 +11,7 @@ type ttl = { pack_s : float; heavy_s : float; folder_s : float }
     goes, and before its folder goes. *)
 
 val default_ttl : ttl
-(** An hour to pack, two days for the bulk, thirty for the folder. *)
+(** An hour to pack, two days for the bulk, fourteen for the folder. *)
 
 val wire_log : string
 (** ["wire.jsonl"]: a run's wire log, plain. *)

@@ -4,7 +4,7 @@ let hour_s = 3_600.
 let day_s = 86_400.
 let pack_hours = 1.
 let heavy_days = 2.
-let folder_days = 30.
+let folder_days = 14.
 
 let default_ttl =
   {
