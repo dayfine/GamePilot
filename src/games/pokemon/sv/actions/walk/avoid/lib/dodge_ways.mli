@@ -19,6 +19,10 @@ val clearance : float
 val horizon : float
 (** How far ahead a way is judged, seconds of running. *)
 
+val ending_horizon : float
+(** How many seconds the walk's own way must be clear for before a dodge ends;
+    longer than {!horizon}, which other ways are judged over. *)
+
 val all_passed : t -> bool
 (** Whether every believed Pokémon is behind the walk and out of the picture: a
     dodge from them is over, and none is begun. False when there is none, as one

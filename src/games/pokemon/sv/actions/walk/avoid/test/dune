@@ -28,6 +28,20 @@
  (modules test_line_place)
  (libraries gamepilot.sv_avoid gamepilot.sv_motion matchers ounit2))
 
+(tests
+ (names
+  test_planned_dodge
+  test_planned_dodge_scenes
+  test_dodge_on_new_stretch)
+ (modules
+  test_planned_dodge
+  test_planned_dodge_scenes
+  test_dodge_on_new_stretch
+  fake_run)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries gamepilot.sv_avoid gamepilot.sv_motion matchers ounit2))
+
 (test
  (name test_pokemon_dodge)
  (modules test_pokemon_dodge)

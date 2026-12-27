@@ -17,8 +17,10 @@ let scale = Tracks.by_tilt
    be run from. *)
 let clearance = 0.6
 
-(* How far ahead a way is judged. *)
+(* How far ahead a way is judged, and the walk's own before a dodge ends: a
+   Pokémon at the edge of the first is read now inside it, now outside. *)
 let horizon = 2.6
+let ending_horizon = 3.5
 
 (* Further back than this and not seen for a while: the walk has passed it. *)
 type passed = { behind : float; unseen_ms : float }
