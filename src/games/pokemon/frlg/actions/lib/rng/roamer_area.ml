@@ -72,8 +72,17 @@ let read ~log ~number ~name =
   steps.close_list ();
   r
 
-let unread detail =
-  Pokemon_engine.Failure.cause ~repeats:true "roamer_area_unread" detail
+(* A list or a row that did not read closed the Pokédex behind it (logged); a
+   step that failed left it open. *)
+let or_back_out ~log = function
+  | Ok (Ok route) -> Ok route
+  | Ok (Error (_ : string)) -> Ok None
+  | Error cause ->
+      log
+        ("Roamer: "
+        ^ Pokemon_engine.Failure.cause_to_string cause
+        ^ "; closing the Pokedex.");
+      Result.map (fun () -> None) (Pokedex_back_out.run ~log)
 
 let probed_read ~log ~number ~name =
   let read () = read ~log ~number ~name in
@@ -85,6 +94,8 @@ let route ~log slug =
   match
     (Entry.national_number_of species slug, List.assoc_opt slug species)
   with
-  | Some number, Some name ->
-      Result.bind (probed_read ~log ~number ~name) (Result.map_error unread)
-  | _ -> Error (unread (slug ^ " is no Pokedex species"))
+  | Some number, Some name -> or_back_out ~log (probed_read ~log ~number ~name)
+  | _ ->
+      Error
+        (Pokemon_engine.Failure.cause ~repeats:true "roamer_area_unread"
+           (slug ^ " is no Pokedex species"))
