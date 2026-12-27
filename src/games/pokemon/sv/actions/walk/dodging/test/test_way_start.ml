@@ -4,16 +4,22 @@ open Matchers
 open Made_up_walk
 module Start = Sv_dodging.Way_start
 
+type pose = Sv_motion.Goal_walk.pose = { x : float; y : float; heading : float }
+[@@deriving show]
+
+type start = Start.t = { at_ms : float; pose : pose; before : float * float }
+[@@deriving test_matcher, show]
+
 let straight moves ~from_ms ~to_ms =
   let sticks = Estimate.sticks (sent moves standing) in
   Start.straight_from sticks ~from_ms ~to_ms
 
-let at_ms want = is_some_and (float_equal want)
+let begins_at want = is_some_and (float_equal want)
 
 let at_once_with_the_camera_still _ =
   let still ~to_ms = straight [ ahead 9_000 ] ~from_ms:2_000. ~to_ms in
-  assert_that (still ~to_ms:5_000.) (at_ms 2_000.);
-  assert_that (still ~to_ms:2_001.) (at_ms 2_000.)
+  assert_that (still ~to_ms:5_000.) (begins_at 2_000.);
+  assert_that (still ~to_ms:2_001.) (begins_at 2_000.)
 
 let none_in_no_time _ =
   let still ~to_ms = straight [ ahead 9_000 ] ~from_ms:2_000. ~to_ms in
@@ -28,16 +34,16 @@ let after_every_push_under_way _ =
   let from from_ms =
     straight (turns @ [ ahead 9_000 ]) ~from_ms ~to_ms:5_000.
   in
-  assert_that (from 1_600.) (at_ms 2_300.);
-  assert_that (from 2_200.) (at_ms 2_300.);
-  assert_that (from 2_300.) (at_ms 2_300.)
+  assert_that (from 1_600.) (begins_at 2_300.);
+  assert_that (from 2_200.) (begins_at 2_300.);
+  assert_that (from 2_300.) (begins_at 2_300.)
 
 (* The push is still to come: the way takes its place. *)
 let not_after_a_later_push _ =
-  assert_that (straight turns ~from_ms:1_200. ~to_ms:5_000.) (at_ms 1_200.)
+  assert_that (straight turns ~from_ms:1_200. ~to_ms:5_000.) (begins_at 1_200.)
 
 let a_push_that_ends_the_sticks _ =
-  assert_that (straight turns ~from_ms:1_600. ~to_ms:5_000.) (at_ms 2_300.)
+  assert_that (straight turns ~from_ms:1_600. ~to_ms:5_000.) (begins_at 2_300.)
 
 let none_while_the_camera_turns _ =
   assert_that
@@ -45,10 +51,10 @@ let none_while_the_camera_turns _ =
     is_none;
   assert_that
     (straight (turns @ [ ahead 9_000 ]) ~from_ms:1_600. ~to_ms:2_301.)
-    (at_ms 2_300.)
+    (begins_at 2_300.)
 
 let once_the_sticks_ran_out _ =
-  assert_that (straight turns ~from_ms:3_000. ~to_ms:5_000.) (at_ms 3_000.)
+  assert_that (straight turns ~from_ms:3_000. ~to_ms:5_000.) (begins_at 3_000.)
 
 let none_with_nothing_sent _ =
   let sticks = Estimate.sticks standing in
@@ -65,14 +71,10 @@ let from_where_the_player_is_by_then _ =
   assert_that (find ~until_ms:1_950.) is_none;
   assert_that (find ~until_ms:3_000.)
     (is_some_and
-       (all_of
-          [
-            field (fun (s : Start.t) -> s.at_ms) (float_equal 2_000.);
-            field
-              (fun (s : Start.t) -> s.pose)
-              (equal_to (Estimate.at estimate ~t_ms:2_000.));
-            field (fun (s : Start.t) -> s.before) (equal_to (0., 1.));
-          ]))
+       (match_start ~at_ms:(float_equal 2_000.)
+          ~pose:
+            (equal_to ~printer:show_pose (Estimate.at estimate ~t_ms:2_000.))
+          ~before:(equal_to ~printer:[%show: float * float] (0., 1.))))
 
 let () =
   run_test_tt_main

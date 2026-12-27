@@ -3,7 +3,7 @@
     is, the walk's estimate tells. GamePilot's own. *)
 
 type laid = { start_ms : float; by_count : bool }
-(** The last way: when it begins, and whether no place was known for it. *)
+(** One way: when it begins, and whether no place was known for it. *)
 
 type t = {
   asked_ms : float;
@@ -11,10 +11,12 @@ type t = {
           caller sets *)
   progress : Sv_place.Route_progress.t;
   placed_ms : float;
-      (** the picture of the last place believed, or when the walk last began *)
-  laid : laid option;
+      (** the picture of the last place believed; until there is one, when the
+          walk began, or began anew after a flee ({!landed}) *)
+  laid : laid option;  (** the last way; [None] before the first *)
   past_ms : float option;
-      (** when the run on past the route's last place begins *)
+      (** when the run on past the route's last place begins; [None] while there
+          is none *)
   settled_ms : float option;
       (** after a flee, until a place is believed: when the camera is back *)
 }
@@ -22,7 +24,8 @@ type t = {
 
 val start :
   Sv_rules.Goal_route.point list -> Sv_place.Walk_estimate.t -> t_ms:float -> t
-(** Of a walk along these places that is asked for the first time now. *)
+(** Of a walk along these places. It began with its first sticks, or begins at
+    [t_ms] when none were sent. *)
 
 val look :
   t ->
@@ -34,8 +37,9 @@ val look :
     ({!Sv_place.Flee_landing.may_be}). *)
 
 val too_soon : t -> Sv_place.Place_belief.picture -> bool
-(** Whether it is from before the last place believed, or, after a flee, from
-    before the camera is back from the battle. *)
+(** Whether it is from before the last place believed (before the walk began,
+    until there is one), or, after a flee, from before the camera is back from
+    the battle. *)
 
 val landed :
   t ->
@@ -45,7 +49,9 @@ val landed :
   Sv_place.Flee_landing.t * Sv_place.Walk_estimate.t * t
 (** The walk as if the player stood at the landing since the battle, told from
     the place its camera showed; without one, or with one too far from the
-    count, from the count ({!Sv_place.Flee_landing.seen}). *)
+    count, from the count ({!Sv_place.Flee_landing.seen}). They stand there from
+    when the stick was pushed again: the last time since [asked_ms], or [t_ms]
+    when it was not let go since. *)
 
 val may_change_at_once : t -> t
 (** The last way counts as begun, so that the next place may change it. *)
