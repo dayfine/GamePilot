@@ -72,11 +72,86 @@ let test_pose_clamps_offline_drift _ =
   assert_that pl_rot.across (near (-3.));
   assert_that (Pose.at rot_left) (pair (near 3.) (near along_45))
 
+open Matchers
+
+let near x = float_equal ~epsilon:1e-6 x
+let line = P.straight ~length:20.
+let to_the_right = (1., 0.)
+let pose x y heading : Sv_motion.Goal_walk.pose = { x; y; heading }
+
+(* The unturned stick's way, the camera's, and the turns of new stretches. *)
+let looks heading camera restarted =
+  all_of
+    [
+      field Pose.heading (near heading);
+      field Pose.camera (near camera);
+      field Pose.restarted (near restarted);
+    ]
+
+let test_starts_where_told _ =
+  let from = Pose.on_path ~from:(pose 1. 2. 30.) line in
+  assert_that (Pose.at from) (pair (near 2.) (near 1.));
+  assert_that from (looks 30. 30. 0.);
+  assert_that (Pose.at (Pose.on_path line)) (pair (near 0.) (near 0.))
+
+let test_now_at_an_estimated_place _ =
+  let start = Pose.on_path line in
+  let right = Pose.now_at ~stick:to_the_right start (pose 3. 4. 170.) in
+  assert_that (Pose.at right) (pair (near 4.) (near 3.));
+  assert_that right (looks 260. 170. 0.);
+  let turned_on = Pose.now_at right (pose 3. 4. (-170.)) in
+  assert_that turned_on (looks 280. (-170.) 0.);
+  assert_that (Pose.player turned_on).heading (near (-170.));
+  let same_way = Pose.onto turned_on ~stick:to_the_right line in
+  assert_that same_way (looks (-80.) (-170.) 0.)
+
+(* The same player: against a line across, and with a stretch to the right. *)
+let test_another_line _ =
+  let across = P.of_points [ (0., 0.); (0., 20.) ] in
+  let start = Pose.on_path ~from:(pose 3. 4. 10.) line in
+  let laid = Pose.laid start across in
+  assert_that (Pose.place laid).along (near 3.);
+  assert_that (P.length (Pose.path laid)) (near 20.);
+  assert_that laid (looks 10. 10. 0.);
+  let onto = Pose.onto start ~stick:to_the_right across in
+  assert_that (Pose.place onto).along (near 3.);
+  assert_that onto (looks 100. 10. 90.);
+  let again = Pose.onto onto ~stick:(0., 1.) line in
+  assert_that again (looks 10. 10. 0.);
+  let more = Pose.onto (Pose.laid onto line) ~stick:to_the_right line in
+  assert_that more (looks 100. 10. 90.);
+  assert_that (Pose.onto onto ~stick:(0., 0.) line) (looks 100. 10. 90.)
+
+let test_things_seen_along_the_stick _ =
+  let right =
+    Pose.now_at ~stick:to_the_right (Pose.on_path line) (pose 3. 4. 0.)
+  in
+  assert_that (Pose.on_plane right (2., 1.)) (pair (near 3.) (near 5.))
+
+(* Running, or standing while the camera turns. *)
+let test_moved_with_the_camera _ =
+  let start = Pose.onto (Pose.on_path line) ~stick:to_the_right line in
+  let turned stick =
+    Pose.moved ~camera_turn:20. ~stick start ~dt_ms:1000. ~deg:0.
+  in
+  assert_that (turned (0., 0.)) (looks 110. 20. 90.);
+  assert_that (Pose.at (turned (0., 0.))) (pair (near 0.) (near 0.));
+  assert_that (turned (0., 1.)) (looks 20. 20. 90.);
+  let half = 10. *. Float.pi /. 180. in
+  assert_that
+    (Pose.at (turned (0., 1.)))
+    (pair (near (cos half)) (near (sin half)))
+
 let () =
   run_test_tt_main
     ("walk pose"
     >::: [
            "pursuit" >:: test_pose_pursuit;
            "detour within cap" >:: test_pose_detour_within_cap;
+           "starts where told" >:: test_starts_where_told;
+           "now at" >:: test_now_at_an_estimated_place;
+           "another line" >:: test_another_line;
+           "things seen" >:: test_things_seen_along_the_stick;
+           "moved with the camera" >:: test_moved_with_the_camera;
            "clamps offline drift" >:: test_pose_clamps_offline_drift;
          ])

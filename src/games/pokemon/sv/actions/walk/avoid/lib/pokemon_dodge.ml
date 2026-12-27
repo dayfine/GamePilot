@@ -35,10 +35,7 @@ let start ~length = on_path (Path.straight ~length)
 let on_line = start ~length:Float.infinity
 let place t = Sv_motion.Walk_pose.place t.pose
 let off_line t = (place t).across
-
-let on_plane t p =
-  Sv_motion.Walk_pose.on_plane t.pose ~ahead:p.ahead ~side:p.side
-
+let on_plane t p = Sv_motion.Walk_pose.on_plane t.pose (p.ahead, p.side)
 let at t = Sv_motion.Walk_pose.at t.pose
 let heading t = Sv_motion.Walk_pose.heading t.pose
 

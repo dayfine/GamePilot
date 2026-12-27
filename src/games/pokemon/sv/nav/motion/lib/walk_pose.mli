@@ -1,26 +1,51 @@
-(** Where a walk is against its recording's path ({!Recorded_path}), from every
-    stick it held: the left stick's run, turned by the walk's turn, along the
-    camera's heading, and the right stick's turn of that heading; and the turn
-    back onto the path, by pursuit. GamePilot's own. *)
+(** The player on the walk's plane against the line the walk's sticks are to run
+    ({!Recorded_path}), and the turn back onto the line, by pursuit. Where the
+    player is comes from every stick held ({!moved}) or from an estimate
+    ({!now_at}). GamePilot's own. *)
 
 type t
-(** A walk's place, the camera's heading and its line. *)
+(** The player, the way the unturned stick runs them, and the line. *)
 
-val on_path : Recorded_path.t -> t
-(** At the start of the path, not yet turned. *)
+val on_path : ?from:Goal_walk.pose -> Recorded_path.t -> t
+(** The player there, at the plane's origin when left out; the unturned stick
+    straight up. *)
+
+val now_at : ?stick:float * float -> t -> Goal_walk.pose -> t
+(** The player now there, this the unturned stick. With one that rests, or none
+    given, the unturned stick's way keeps its angle to the camera. *)
+
+val laid : t -> Recorded_path.t -> t
+(** Against another line of the same plane, the stick as it was. *)
+
+val onto : t -> stick:float * float -> Recorded_path.t -> t
+(** The same for a new stretch of sticks, whose first moving one is this. *)
+
+val player : t -> Plane_frame.t
+(** The player, looking as the camera does. *)
 
 val at : t -> Recorded_path.point
-(** The walk's place on the path's plane. *)
+(** The player's place on the plane. *)
 
 val heading : t -> float
 (** Where the unturned stick runs: the camera's heading and the stick's. *)
 
-val place : t -> Recorded_path.place
-(** The walk against its path. *)
+val camera : t -> float
+(** The camera's heading. *)
 
-val on_plane : t -> ahead:float -> side:float -> Recorded_path.point
-(** A thing seen [ahead] and to the [side] of the unturned stick, on the plane.
-*)
+val restarted : t -> float
+(** How far new stretches ({!onto}) have turned the unturned stick in all,
+    degrees right: a turn from the stick, plus this, says the same before and
+    after one. *)
+
+val path : t -> Recorded_path.t
+(** The line. *)
+
+val place : t -> Recorded_path.place
+(** The player against the line. *)
+
+val on_plane : t -> Plane_frame.point -> Recorded_path.point
+(** A thing seen so far ahead and to the right along the unturned stick's way,
+    on the plane. *)
 
 val moved :
   ?camera_turn:float ->
