@@ -217,8 +217,7 @@ let commit t o state (s, used_ingame) =
   let advance_obs = take t.max_history (obs @ state.advance_obs) in
   join t o { state with advance_obs } s.offsets [ s.offsets ]
 
-let estimate t o u ~advance_delta state =
-  let best = OS.best state.scores in
+let estimate t o u (best : OS.cell) ~advance_delta state =
   {
     boot_offset_ms =
       o.boot_ms + round_int (float_of_int best.frames *. t.frame_duration_ms);
@@ -241,29 +240,30 @@ let decide_on t o u uncertain ingame =
       { t with uncertain = []; origin = Some o }
       chosen
   in
+  let best = OS.best state.scores in
+  let advance_delta = newest_advance_delta chosen in
   Updated
     {
       state;
-      estimate =
-        estimate t o u ~advance_delta:(newest_advance_delta chosen) state;
+      estimate = estimate t o u best ~advance_delta state;
       attempts = List.length chosen;
     }
 
-(* The in-game offsets each of the newest misses implies: the window's, then the
-   waiting ones', so a saved run's leave as this run's come in. *)
-let newest_ingame t state =
-  let states (h : held) = List.map (fun s -> s.offsets) h.states in
-  List.map sample_offsets state.samples @ List.rev_map states t.uncertain
-  |> take t.max_history |> List.map distinct_ingame
+(* The window's misses and the waiting ones, a saved run's among them. *)
+let all_misses t o state =
+  let cells h = List.map (fun s -> cell t o s.offsets) h.states in
+  List.fold_left (fun acc h -> OS.add acc (cells h)) state.scores t.uncertain
 
 (* GamePilot's own. One Pokémon at several advances joins the window with all of
    them. Its seed row moves the aim at once, its advance when misses agree. *)
 let decide_seed t o u candidates nearest =
   let state = join t o { t with origin = Some o } nearest candidates in
-  let estimate = estimate t o u ~advance_delta:0 state in
-  let used = u.ingame_used in
-  let agreed = Ingame_offset_agreement.agreed ~used (newest_ingame t state) in
-  let ingame_offset = Option.value agreed ~default:used in
+  let best = OS.best state.scores in
+  let estimate = estimate t o u best ~advance_delta:0 state in
+  let ingame_offset =
+    OS.agreed_advances (all_misses t o state)
+    |> Option.fold ~none:u.ingame_used ~some:(( + ) o.ingame)
+  in
   Updated { state; estimate = { estimate with ingame_offset }; attempts = 1 }
 
 let record ?(one_pokemon = false) t ~used_boot_offset_ms ~used_ingame_offset
