@@ -1,17 +1,16 @@
-(** Where a walk gets the way to run now, while it runs: a leg's landmarks, a
-    list of places on a map, the middle of a street. The walker that asks knows
-    none of these, and meets battles, wild Pokémon and rocks by itself. A source
-    is a value: each event gives the next one. GamePilot's own. *)
+(** Where a walk gets the way to run, while it runs. A source is a value: each
+    event gives the next one. GamePilot's own. *)
 
 (** What happens to the walk. Times are the daemon's, in ms. *)
 type event =
   | Picture of Effects.measurements
       (** one of the overworld, several times a second *)
   | Battle_began of float
-      (** The game waits. What is worked out now is ready when the walk goes on;
-          the answer is not used. Only here a source may wait for the game. *)
+      (** The game waits, so a source may too. The answer is not used, and no
+          way asked for before the flee is taken. *)
   | Fled of float
-      (** The battle is over: it moved the player and the camera. *)
+      (** The battle is over: it moved the player and the camera. A way must be
+          asked for at this time or later, and [Give_up] is not heeded. *)
 
 val at_ms : event -> float
 (** When it happened. *)
@@ -36,7 +35,8 @@ type run = { stretch : stretch; worked_out : worked_out }
 type answer =
   | Nothing_new  (** what runs is right, or the answer is still worked on *)
   | Unknown of string
-      (** why the picture tells no way; the walk goes on along what runs *)
+      (** why the picture tells no way; the walk goes on along what runs, or
+          takes the way that waits *)
   | Run of run  (** in the place of what runs, from its start on *)
   | Give_up of string  (** not known for too long: the walk fails, for this *)
 
@@ -49,8 +49,8 @@ type camera = {
     t_ms:float ->
     start_ms:float ->
     Sv_ways.Path_sticks.camera_wish * camera;
-      (** Asked at [t_ms] for sticks that start at [start_ms], and at the
-          pictures in between: what it wishes is laid into them. *)
+      (** What it wishes, asked at [t_ms], of the sticks that start at
+          [start_ms]. *)
 }
 (** What the way wishes of the walk's camera. *)
 

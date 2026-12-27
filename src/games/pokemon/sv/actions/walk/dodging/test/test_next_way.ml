@@ -1,20 +1,13 @@
 (* Sv_dodging.Next_way: when the way a source gives is taken. The source is made
-   up: it answers by the picture's time. *)
+   up: it answers by the event's time. *)
 open OUnit2
 open Matchers
 module Next = Sv_dodging.Next_way
 module Estimate = Sv_place.Walk_estimate
 module Source = Sv_dodging.Way_source
 
-let ahead ?(camera = 0.) hold_ms : Sv_rules.Walk_args.stick_move =
-  {
-    x = 0.;
-    y = 1.;
-    right_stick = (camera, 0.);
-    hold_ms;
-    jump = false;
-    dash = false;
-  }
+let ahead ?(camera = (0., 0.)) hold_ms : Sv_rules.Walk_args.stick_move =
+  { x = 0.; y = 1.; right_stick = camera; hold_ms; jump = false; dash = false }
 
 (* A walk that has sent these sticks, its source answering by the time. *)
 type asking = { mutable next : Next.t; estimate : Estimate.t }
@@ -164,11 +157,22 @@ let a_way_at_once_after_a_battle _ =
          | Next.Take { stretch = Moves moves; _ } -> Some moves | _ -> None)
        (size_is 1))
 
-(* The camera turns until 1.2 s, the way starts at 1.1. *)
-let no_turn_of_the_camera_is_cut _ =
-  let sent = [ ahead 1_000; ahead ~camera:0.5 200; ahead 9_000 ]
-  and answer = once 1_000. (way ~asked_ms:900. ~start_ms:1_100.) in
-  assert_that (first_due (asks ~sent answer)) (taken_at 1_200.)
+(* A source slow to answer: the way it then gives is asked for at the flee's own
+   time. *)
+let a_way_at_a_picture_after_a_battle _ =
+  let next = asks (once 1_400. (way ~asked_ms:1_000. ~start_ms:1_350.)) in
+  assert_that (on next (Fled 1_000.)) (equal_to Next.Run_on);
+  assert_that (first_due ~from_ms:1_100. next) (taken_at 1_400.)
+
+(* The camera is pushed until 1.2 s, the way starts at 1.1. *)
+let no_push_of_the_camera_is_cut _ =
+  let answer = once 1_000. (way ~asked_ms:900. ~start_ms:1_100.) in
+  let pushed camera =
+    let sent = [ ahead 1_000; ahead ~camera 200; ahead 9_000 ] in
+    assert_that (first_due (asks ~sent answer)) (taken_at 1_200.)
+  in
+  pushed (0.5, 0.);
+  pushed (0., 0.5)
 
 (* The way it waited for still holds, and the reason is said once. *)
 let not_known_runs_on _ =
@@ -242,11 +246,13 @@ let told_in_the_log _ =
     (equal_to
        [
          "the next way at 1400 ms: 50 late, by the picture of 900.";
-         "the next way is dropped: its picture is from before the battle.";
+         "the next way is dropped: its picture is from before the battle was \
+          over.";
          "the next way is dropped: its picture is 3600 ms old.";
          "the next way is dropped: it comes 350 ms late.";
          "no way known: no edge.";
-       ])
+       ]
+       ~printer:(String.concat "\n"))
 
 let the_source_gives_up _ =
   let next = asks (once 700. (Give_up "no edge for 5 s")) in
@@ -254,25 +260,35 @@ let the_source_gives_up _ =
     (is_some_and
        (matching ~msg:"not lost"
           (function _, Next.Lost why -> Some why | _ -> None)
-          (equal_to "no edge for 5 s")))
+          (equal_to ~printer:Fun.id "no edge for 5 s")))
 
 (* What runs is not sent anew for the camera while a way waits, or while the
-   camera is pushed until the new sticks would start. *)
+   camera is pushed until the new sticks would start; the camera is then not
+   asked, and wishes the same later. One asked wishes nothing after. *)
 let the_camera_waits_for_what_is_under_way _ =
   let tilt = Sv_ways.Path_sticks.Tilt { by = -6.; from = 24. } in
   let wished ?sent ask =
     let next = asks ?sent ~camera:tilt ask in
     ignore (on next (picture 1_000.));
-    Next.camera_meanwhile next.next next.estimate ~t_ms:1_000. ~start_ms:1_160.
-    |> fst
+    let t_ms = 1_000. and start_ms = 1_160. in
+    let now, after =
+      Next.camera_meanwhile next.next next.estimate ~t_ms ~start_ms
+    in
+    (now, fst (Next.camera after next.estimate ~t_ms ~start_ms))
   in
+  let asked = equal_to (tilt, Sv_ways.Path_sticks.As_it_is)
+  and unasked = equal_to (Sv_ways.Path_sticks.As_it_is, tilt) in
   let nothing _ = Source.Nothing_new in
-  assert_that (wished nothing) (equal_to tilt);
+  assert_that (wished nothing) asked;
   assert_that
     (wished (once 1_000. (way ~asked_ms:1_000. ~start_ms:1_350.)))
-    (equal_to Sv_ways.Path_sticks.As_it_is);
-  let sent = [ ahead 1_100; ahead ~camera:0.5 200; ahead 9_000 ] in
-  assert_that (wished ~sent nothing) (equal_to Sv_ways.Path_sticks.As_it_is)
+    unasked;
+  let pushed_from ms camera =
+    wished ~sent:[ ahead ms; ahead ~camera 200; ahead 9_000 ] nothing
+  in
+  assert_that (pushed_from 1_100 (0.5, 0.)) unasked;
+  assert_that (pushed_from 1_160 (0., 0.5)) unasked;
+  assert_that (pushed_from 1_161 (0.5, 0.)) asked
 
 (* What the source and its camera are asked with, and what the walk gets. *)
 let what_it_passes_on _ =
@@ -395,7 +411,8 @@ let () =
            "what it passes on" >:: what_it_passes_on;
            "from before a battle" >:: from_before_a_battle;
            "at once after a battle" >:: a_way_at_once_after_a_battle;
-           "no turn of the camera is cut" >:: no_turn_of_the_camera_is_cut;
+           "at a picture after a battle" >:: a_way_at_a_picture_after_a_battle;
+           "no push of the camera is cut" >:: no_push_of_the_camera_is_cut;
            "the camera waits for what is under way"
            >:: the_camera_waits_for_what_is_under_way;
            "one way in for every event" >:: one_way_in_for_every_event;

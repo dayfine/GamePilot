@@ -23,7 +23,7 @@ type heard = {
 
 val on : t -> Sv_place.Walk_estimate.t -> Way_source.event -> heard
 (** Tells the source and its camera. At a picture a way is due from its start
-    on, but cuts no turn of the camera; one too late or too old is dropped.
+    on, but cuts no push of the camera; one too late or too old is dropped.
     After a flee no way from before holds, one told then is due at once, and the
     source cannot give up. *)
 
@@ -52,20 +52,20 @@ val camera_meanwhile :
 
 (** Why a way was dropped; the figures are ms. *)
 type dropped =
-  | Before_the_flee  (** its picture is from before the last battle *)
+  | Before_the_flee  (** its picture is from before the last battle was over *)
   | Too_old of float  (** the age of its picture *)
   | Too_late of float  (** after its start *)
 
-(** What became of the source's answers. *)
+(** What is worth a line in the log. Not told: a way that a later one replaced,
+    and one from before a flee that waited then or came with it. *)
 type news =
   | Taken of { at_ms : float; worked_out : Way_source.worked_out }
-      (** its sticks went out at this time *)
+      (** given to the walk to run, at the event of this time *)
   | Dropped of dropped  (** a way that was never run *)
   | Not_known of string  (** the source's reason, once while it stays so *)
 
 val news : t -> news list * t
-(** What was not taken from it before, in order: for the log, once the race is
-    over. *)
+(** What was not taken from it before, in order. *)
 
 val text : news -> string
 (** For the log. *)

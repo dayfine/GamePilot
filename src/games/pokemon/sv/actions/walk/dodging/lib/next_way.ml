@@ -34,7 +34,7 @@ let text = function
         "the next way at %.0f ms: %.0f late, by the picture of %.0f." at_ms
         (at_ms -. start_ms) asked_ms
   | Dropped Before_the_flee ->
-      "the next way is dropped: its picture is from before the battle."
+      "the next way is dropped: its picture is from before the battle was over."
   | Dropped (Too_old ms) ->
       Printf.sprintf "the next way is dropped: its picture is %.0f ms old." ms
   | Dropped (Too_late ms) ->
@@ -43,7 +43,9 @@ let text = function
 
 type verdict = Not_yet | Due | Drop of dropped
 
-let camera_turns estimate ~t_ms ~until_ms =
+(* [between] leaves out its end: a millisecond more, and the stick held at
+   [until_ms] counts. *)
+let camera_pushed estimate ~t_ms ~until_ms =
   let sent = Sv_place.Walk_estimate.sticks estimate in
   Sv_motion.Sent_sticks.between sent ~from_ms:t_ms ~to_ms:(until_ms +. 1.)
   |> List.exists (fun (m : Sv_rules.Walk_args.stick_move) ->
@@ -60,7 +62,7 @@ let judge t estimate ~t_ms ({ asked_ms; start_ms } : Way_source.worked_out) =
   else if late < 0. then Not_yet
   else if age > limits.oldest_taken_ms then Drop (Too_old age)
   else if late > limits.latest_ms then Drop (Too_late late)
-  else if camera_turns estimate ~t_ms ~until_ms:t_ms then Not_yet
+  else if camera_pushed estimate ~t_ms ~until_ms:t_ms then Not_yet
   else Due
 
 let take t ~t_ms (run : Way_source.run) =
@@ -118,6 +120,6 @@ let camera t estimate ~t_ms ~start_ms =
   (wish, { t with source })
 
 let camera_meanwhile t estimate ~t_ms ~start_ms =
-  if Option.is_some t.waiting || camera_turns estimate ~t_ms ~until_ms:start_ms
+  if Option.is_some t.waiting || camera_pushed estimate ~t_ms ~until_ms:start_ms
   then (Sv_ways.Path_sticks.As_it_is, t)
   else camera t estimate ~t_ms ~start_ms
