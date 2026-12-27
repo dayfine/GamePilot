@@ -1,9 +1,8 @@
 (* The ways are followed on a grid beside the line, a place [s] seconds along it
    taken to be reached [s] seconds from now, though a turned walk comes there
-   later. A walk is taken to go one
-   cell across for two along at most, though it can turn twice as far: a turn
-   comes late, by a look and the time until the sticks change, and what is left
-   for later must still be done then. *)
+   later. A walk is taken to go one cell across for two along at most, though it
+   can turn twice as far: a turn comes late, by a look and the time until the
+   sticks change, and what is left for later must still be done then. *)
 let grid = 0.05
 let cells far = int_of_float (Float.round (far /. grid))
 let steps = 2 * cells (Dodge_ways.horizon /. 2.)

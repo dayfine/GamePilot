@@ -112,7 +112,6 @@ let the_held_turn_goes_on_at_first _ =
   assert_that (best one) (first (-30.));
   assert_that (best ~held:15. one) (first 45.)
 
-(* What a turn passes on its way counts, not only where it leads. *)
 (* The line bends to the right: straight on leaves it for the outside. *)
 let round_a_bend _ =
   let pose = Pose.on_path (Path.of_points [ (0., 0.); (1., 0.); (1., 5.) ]) in
@@ -123,7 +122,7 @@ let from_a_stick_off_the_line _ =
   let pose = Pose.now_at on_line { x = 0.; y = 0.; heading = 30. } in
   assert_that (best ~pose [ standing (1.8, 0.2) ]) (first 15.)
 
-(* The only way is along the very edge of the room. *)
+(* The very edge of the room has the most room. *)
 let to_the_edge_of_the_room _ =
   assert_that
     (best ~room:{ left = 0.1; right = 0.55 } [ standing (1.8, -0.1) ])
@@ -133,6 +132,7 @@ let to_the_edge_of_the_room _ =
 let a_walking_one_during_the_turn _ =
   assert_that (best [ walking ~speed:(-1., -1.) (0.8, 0.8) ]) (first (-30.))
 
+(* What a turn passes on its way counts, not only where it leads. *)
 let what_it_passes_while_turning _ =
   assert_that (best [ standing (0.6, 0.1) ]) (all [ -45. ]);
   assert_that (best [ standing (0.3, 0.2) ]) (first 0.)

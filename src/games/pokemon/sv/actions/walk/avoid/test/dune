@@ -51,9 +51,4 @@
 (tests
  (names test_dodge_ways test_way_through)
  (modules test_dodge_ways test_way_through made_up_tracks)
- (libraries
-  gamepilot.units
-  gamepilot.sv_avoid
-  gamepilot.sv_motion
-  matchers
-  ounit2))
+ (libraries gamepilot.units gamepilot.sv_avoid matchers ounit2))
