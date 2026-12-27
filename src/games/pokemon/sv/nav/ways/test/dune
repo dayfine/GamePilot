@@ -1,0 +1,21 @@
+(tests
+ (names test_ground_room test_ways_round test_planned_path)
+ (modules test_ground_room test_ways_round test_planned_path)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_nav
+  gamepilot.sv_ways))
+
+(tests
+ (names test_clear_legs test_flee_way)
+ (modules test_clear_legs test_flee_way straight_runs)
+ (preprocess
+  (pps ppx_test_matcher))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_nav
+  gamepilot.sv_ways))
