@@ -124,6 +124,20 @@ void check_warmup_waits_out_seconds_of_black() {
   CHECK(frame.at<cv::Vec3b>(0, 0) == cv::Vec3b(120, 140, 160));
 }
 
+// Issue #1134: limited-range black is 16 per channel, not 0; it is skipped too.
+void check_warmup_skips_limited_range_black() {
+  ManualClock clock;
+  SequenceFrameSource source({solid_frame(16, 16, 16), solid_frame(17, 16, 18),
+                              solid_frame(80, 90, 100)},
+                             &clock, 16.0);
+  cv::Mat frame;
+  int blacks = 0;
+  CHECK(read_warmup_frame(source, clock, frame, kWarmupMaxFrames,
+                          kWarmupTimeoutMs, &blacks));
+  CHECK(blacks == 2);
+  CHECK(frame.at<cv::Vec3b>(0, 0) == cv::Vec3b(80, 90, 100));
+}
+
 void check_warmup_keeps_last_frame_on_eof() {
   ManualClock clock;
   SequenceFrameSource source({solid_frame(0, 0, 0), solid_frame(1, 2, 3)},
@@ -153,6 +167,7 @@ int main() {
   check_warmup_stops_at_max_frames();
   check_warmup_stops_at_timeout();
   check_warmup_waits_out_seconds_of_black();
+  check_warmup_skips_limited_range_black();
   check_warmup_keeps_last_frame_on_eof();
   check_warmup_empty_source_fails();
   return TEST_RESULT();

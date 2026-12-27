@@ -30,9 +30,9 @@ bool is_black_frame(const cv::Mat& frame) {
   for (int c = 0; c < channels; c++) {
     sum += mean[c];
   }
-  // Treat all-zero and near-black HDMI lock-in frames (average < 5 per channel)
-  // as black.
-  constexpr double kBlackMeanSum = 15.0;
+  // Black is not always 0: a card that sends limited-range video has its black
+  // at 16 per channel (a sum of 48), so the limit is 20 per channel.
+  constexpr double kBlackMeanSum = 60.0;
   return sum < kBlackMeanSum;
 }
 
