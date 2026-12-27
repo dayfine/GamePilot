@@ -34,7 +34,7 @@ val began : t -> float option
 val asked_by : t -> float -> t
 (** Without the batches asked for after this time: what the sticks would have
     done without them. Every hold stays, a later one too: it is of the ground,
-    not of the sticks. *)
+    not of the sticks. A {!let_go} counts as asked for at its own time. *)
 
 val between : t -> from_ms:float -> to_ms:float -> moves
 (** What the sticks did in this time, or will do if nothing more is sent; none
@@ -58,8 +58,8 @@ val run_on :
 
 val stands_within : t -> from_ms:float -> ms:float -> bool
 (** Whether both sticks are let go at some time in the next [ms]. The time
-    before the first batch does not count: a walk about to set off has not run
-    out of sticks. *)
+    before the first batch or {!let_go} does not count: a walk about to set off
+    has not run out of sticks. *)
 
 val stood_until : t -> from_ms:float -> to_ms:float -> float
 (** When the left stick was last let go until, as in a battle; [to_ms] when it

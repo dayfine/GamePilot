@@ -9,7 +9,8 @@ module Belief = Sv_place.Place_belief
 module Args = Sv_rules.Walk_args
 module Json = Yojson.Safe.Util
 
-type why = Belief.why = As_counted | Held | Count_was_off [@@deriving show]
+type why = Belief.why = As_counted | Held | Count_was_off | Taken
+[@@deriving show]
 
 type believed = Belief.believed = { late_ms : float; why : why }
 [@@deriving show]
@@ -196,7 +197,13 @@ let test_taken_whatever_the_sticks_say _ =
     { taken_ms = 6000.; read_ms = 6300.; place = pose 9. 3. 0. }
   in
   let t = { t with belief = Belief.take t.sticks t.belief picture } in
-  assert_that (due t ~t_ms:7000.).y (float_equal ~epsilon:0.05 4.)
+  let verdict = Option.get (Belief.last_verdict t.belief) in
+  let why = Option.map (fun b -> b.Belief.why) verdict.believed in
+  assert_that why (believed Belief.Taken);
+  assert_that (due t ~t_ms:7000.).y (float_equal ~epsilon:0.05 4.);
+  (* No longer a guess, so one 2 off is doubted. *)
+  let _, beside = after t [ (7., pose 11. 4. 0.) ] in
+  assert_that beside is_none
 
 (* The recorded walks. *)
 

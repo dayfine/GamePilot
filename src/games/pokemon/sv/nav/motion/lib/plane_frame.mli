@@ -20,6 +20,3 @@ val placed : t -> point -> point
 
 val carried : from:t -> onto:t -> point -> point
 (** The place that is seen from [onto] as this one is from [from]. *)
-
-val along_axes : float -> point -> point
-(** A place or a speed of the plane along this heading, and to its right. *)

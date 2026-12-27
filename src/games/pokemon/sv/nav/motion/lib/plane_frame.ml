@@ -15,4 +15,3 @@ let placed { at = x, y; heading } (ahead, side) =
   (x +. (ahead *. c) -. (side *. s), y +. (ahead *. s) +. (side *. c))
 
 let carried ~from ~onto p = placed onto (seen_from from p)
-let along_axes heading p = seen_from { at = (0., 0.); heading } p

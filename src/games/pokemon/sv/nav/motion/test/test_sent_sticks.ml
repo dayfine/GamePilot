@@ -91,13 +91,21 @@ let whether_they_run_out _ =
   let is want = equal_to ~printer:string_of_bool want in
   assert_that (stands ~from_ms:1_050.) (is false);
   assert_that (stands ~from_ms:1_200.) (is true);
-  assert_that (stands ~from_ms:800.) (is false)
+  assert_that (stands ~from_ms:800.) (is false);
+  let looking =
+    batch ~from_ms:0. [ { (still 500) with right_stick = (1., 0.) } ]
+  in
+  assert_that
+    (Sent.stands_within (Sent.add Sent.none looking) ~from_ms:0. ~ms:400.)
+    (is false)
 
 (* A hold told of later is still in them. *)
 let only_what_was_asked_for_by_then _ =
   let dodge = batch ~asked_ms:900. ~from_ms:1_000. [ hold ~deg:30. 900 ] in
   let sent = sent [ first; dodge ] in
   run (Sent.asked_by sent 800.) ~from_ms:900. ~to_ms:1_100. [ hold 200 ];
+  run (Sent.asked_by sent 900.) ~from_ms:900. ~to_ms:1_100.
+    [ hold 100; hold ~deg:30. 100 ];
   let held = Sent.held sent ~from_ms:1_000. ~to_ms:1_500. in
   let place =
     Sent.run_on (Sent.asked_by held 800.) Sv_motion.Motion.on_foot ~from_ms:0.

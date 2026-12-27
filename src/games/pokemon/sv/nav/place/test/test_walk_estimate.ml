@@ -141,6 +141,13 @@ let begins_where_the_old_sticks_led _ =
   assert_that (Estimate.at t ~t_ms:4_000.) (at 0.8 2.1 0.);
   assert_that (reckoned t ~start_ms:4_000. ~now_ms:4_000.) (at 0. 2.9 0.)
 
+(* A dodge that turned the camera too: the old sticks still lead straight on. *)
+let begins_unturned_by_a_dodge _ =
+  let turning = { (move 60_000) with right_stick = (0.35, 0.) } in
+  let t = running () |> sent ~from_ms:3_100. [ turning ] in
+  assert_that (Estimate.at t ~t_ms:4_000.).heading (gt (module Float_ord) 5.);
+  assert_that (reckoned t ~start_ms:4_000. ~now_ms:4_000.) (at 0. 2.9 0.)
+
 (* A place read since moves it as it moves the player. *)
 let begins_beside_a_corrected_player _ =
   let place = { x = 0.2; y = 1.9; heading = 5. } in
@@ -242,6 +249,7 @@ let () =
            "as unsure when the sticks begin" >:: as_unsure_when_the_sticks_begin;
            "held, it is not counted on" >:: held_it_is_not_counted_on;
            "begins where the old sticks led" >:: begins_where_the_old_sticks_led;
+           "begins unturned by a dodge" >:: begins_unturned_by_a_dodge;
            "begins beside a corrected player"
            >:: begins_beside_a_corrected_player;
            "stays with no push" >:: stays_with_no_push;
