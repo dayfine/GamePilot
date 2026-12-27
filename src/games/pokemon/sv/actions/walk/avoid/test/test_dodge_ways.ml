@@ -2,21 +2,13 @@
    walk at the start of a straight line. *)
 open OUnit2
 open Matchers
+open Made_up_tracks
 module Ways = Sv_avoid.Dodge_ways
-module Tracks = Sv_avoid.Pokemon_tracks
 
 let near v = float_equal ~epsilon:0.02 v
 let is want = equal_to ~printer:string_of_bool want
 let nothing_asked = equal_to ~printer:string_of_float Float.infinity
 let ms = Units.Time_duration.of_ms
-
-let standing (along, across) =
-  Tracks.standing ~along ~across ~hits:Tracks.confirm_hits
-
-(* One known to walk at this speed. *)
-let walking ~speed:(va, vc) place : Tracks.track =
-  let t = standing place in
-  { t with a = { t.a with vel = va }; c = { t.c with vel = vc } }
 
 (* Seen often enough, but all within a moment. *)
 let just_seen (t : Tracks.track) = { t with seen_for = ms 50. }
