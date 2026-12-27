@@ -62,6 +62,14 @@ let seen_enough t pokemon =
     t
     (List.init Sv_avoid.Pokemon_tracks.confirm_hits Fun.id)
 
+(* Unseen for 1.5 s, but behind the walk, where the camera does not show it. *)
+let one_passed_is_remembered _ =
+  let t = seen_enough Pokemon_dodge.on_line [ at 1. 0.3 ] in
+  let later = Pokemon_dodge.moved t ~dt_ms:1500. ~deg:0. in
+  assert_that
+    (Pokemon_dodge.avoiding later)
+    (equal_to ~printer:string_of_bool true)
+
 let turn pokemon =
   Pokemon_dodge.turn (seen_enough Pokemon_dodge.on_line pokemon) pokemon
 
@@ -299,6 +307,7 @@ let () =
            "sloping ground" >::: List.map ground_case sloping_ground_cases;
            "no turn" >::: List.map no_turn_case no_turn_cases;
            "seen once is not believed" >:: seen_once_is_not_believed;
+           "one passed is remembered" >:: one_passed_is_remembered;
            "the side turned to" >::: List.map side_case side_cases;
            "dead ahead is turned from" >:: turns_from_dead_ahead;
            "a wall of them takes a wide turn" >:: wall_takes_a_wide_turn;

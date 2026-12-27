@@ -20,3 +20,8 @@ val predict : dt:float -> t -> t
 val update : t -> float -> float -> t
 (** Seen at a place, with that variance. One far off the prediction changed
     pace: its speed is opened up again, so the next sightings set it at once. *)
+
+val turned : c:float -> s:float -> t -> t -> t * t
+(** Both axes of a plane turned by the angle with this cosine and sine. The
+    rotation's shares of the two variances; what the axes then know of each
+    other is not kept. *)

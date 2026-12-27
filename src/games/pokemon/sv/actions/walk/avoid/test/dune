@@ -1,7 +1,22 @@
 (test
  (name test_pokemon_tracks)
  (modules test_pokemon_tracks)
- (libraries ounit2 matchers gamepilot.units gamepilot.sv_avoid))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.units
+  gamepilot.sv_motion
+  gamepilot.sv_avoid))
+
+(test
+ (name test_tracks_on_plane)
+ (modules test_tracks_on_plane)
+ (libraries
+  gamepilot.units
+  gamepilot.sv_motion
+  gamepilot.sv_avoid
+  matchers
+  ounit2))
 
 (test
  (name test_ground_centering)

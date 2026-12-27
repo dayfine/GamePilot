@@ -1,8 +1,8 @@
-(** The wild Pokémon a walk has seen, kept on the ground along its line after
-    they leave the view, with the speed each walks at. GamePilot's own.
+(** The wild Pokémon a walk has seen, kept where they stand on the walk's plane
+    after they leave the view, with the speed each walks at. GamePilot's own.
 
-    A place is ([along], [across]): seconds of running along the walk's line
-    from the leg's start, and to its right. *)
+    A place is ([along], [across]): seconds of running along the plane's heading
+    0, and to the right of it ({!Sv_motion.Plane_frame}). *)
 
 type axis = Axis_filter.t = {
   pos : float;
@@ -23,7 +23,8 @@ type track = {
   seen_for : Units.Time_duration.t;  (** from the first to the last *)
   sigma : float;  (** how far off its place may be, one standard deviation *)
   speed_sigma : float;  (** the same for its speed *)
-  a : axis;  (** the filter along the line *)
+  axes : float;  (** the filters' heading: the camera's at the last look *)
+  a : axis;  (** the filter along that heading *)
   c : axis;  (** across it *)
   last_at : float * float;  (** its place when it was seen last *)
   sure : bool;
@@ -50,10 +51,10 @@ val by_tilt : scale
     sightings are spread over a moment, and forgotten sooner out of view. *)
 
 val speed : ?scale:scale -> walk:float * float -> track -> float * float
-(** The speed to plan with, for the walk at [walk] (along, across): none until
-    it stands out of its own uncertainty, sooner for one coming at the walk.
-    With {!by_tilt} it must stand out by more, and none counts in a track's
-    first moment: far places wobble by more than a Pokémon walks. *)
+(** The speed on the plane to plan with, for the walk at [walk]: none until it
+    stands out of its own uncertainty, sooner for one coming at the walk. With
+    {!by_tilt} it must stand out by more, and none counts in a track's first
+    moment. *)
 
 val confirmed : ?scale:scale -> track -> bool
 (** Seen {!confirm_hits} times, with {!by_tilt} also over a moment, or once when
@@ -61,15 +62,15 @@ val confirmed : ?scale:scale -> track -> bool
 
 val seen :
   ?scale:scale ->
-  ?from:float * float ->
+  from:Sv_motion.Plane_frame.t ->
   ?sure:(float * float) list ->
   track list ->
   (float * float) list ->
   track list
-(** The tracks after a frame's sightings, seen by the walk at [from] (along,
-    across): one within a track's gate is that Pokémon again; with {!by_tilt} so
-    is one on the line of sight to a track not seen now. The others are new.
-    Those at [sure], given beside the others, are believed at once. *)
+(** The tracks after a frame's sightings, seen by the player at [from]: one
+    within a track's gate is that Pokémon again; with {!by_tilt} so is one on
+    the line of sight to a track not seen now. The others are new. Those at
+    [sure], given beside the others, are believed at once. *)
 
 val glimpsed : ?scale:scale -> track list -> (float * float) list -> track list
 (** A believed track with one of these places at its own is not forgotten for
@@ -77,10 +78,18 @@ val glimpsed : ?scale:scale -> track list -> (float * float) list -> track list
 
 val moved :
   ?scale:scale ->
-  walk:float * float ->
+  from:Sv_motion.Plane_frame.t ->
   dt:Units.Time_duration.t ->
   track list ->
   track list
-(** The tracks [dt] on, each moved by its speed, with the walk now at [walk]
-    (along, across): passed ones, and ones not seen again for long enough
-    (sooner when the camera should show them), forgotten. *)
+(** The tracks [dt] on, each moved by its speed, with the player now at [from]:
+    passed ones, and ones not seen again for long enough (sooner when the camera
+    should show them), forgotten. *)
+
+val carried :
+  from:Sv_motion.Plane_frame.t ->
+  onto:Sv_motion.Plane_frame.t ->
+  track list ->
+  track list
+(** The tracks when the walk's plane is laid anew: each is seen from [onto], and
+    moves, as it was from [from]. *)

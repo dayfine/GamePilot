@@ -39,10 +39,17 @@ let on_plane t p = Sv_motion.Walk_pose.on_plane t.pose (p.ahead, p.side)
 let at t = Sv_motion.Walk_pose.at t.pose
 let heading t = Sv_motion.Walk_pose.heading t.pose
 
+(* The tracks are kept along the plane's heading 0, whichever way the walk
+   looks. *)
+let line_frame pose : Sv_motion.Plane_frame.t =
+  { at = Sv_motion.Walk_pose.at pose; heading = 0. }
+
 let seen t pokemon =
   {
     t with
-    tracks = Tracks.seen ~from:(at t) t.tracks (List.map (on_plane t) pokemon);
+    tracks =
+      Tracks.seen ~from:(line_frame t.pose) t.tracks
+        (List.map (on_plane t) pokemon);
   }
 
 (* Ground not to run on (rock, wall, a drop's edge) is kept as points on the
@@ -308,8 +315,7 @@ let moved ?camera_turn ?stick t ~dt_ms ~deg =
     pose;
     held = deg;
     tracks =
-      Tracks.moved
-        ~walk:(Sv_motion.Walk_pose.at pose)
+      Tracks.moved ~from:(line_frame pose)
         ~dt:(Units.Time_duration.of_ms dt_ms)
         t.tracks;
   }
