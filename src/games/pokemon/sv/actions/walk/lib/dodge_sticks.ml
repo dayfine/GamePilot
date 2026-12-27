@@ -46,7 +46,7 @@ let ( let* ) = Result.bind
 
 (* At most 3 battles; detours get up to 4 s of tail, skipping tails < 150 ms. *)
 let max_battles = 3
-let max_tail_ms = 4000
+let max_tail_ms = Sv_dodging.Stretch_progress.max_tail_ms
 let min_tail_ms = 150
 
 let log_turn (setup : setup) steps (state : state) (w : watch) ~left ~at_ms =

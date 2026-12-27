@@ -21,16 +21,6 @@ let began t = first_ms (List.filter (fun b -> b.moves <> []) t.batches)
 let asked_by t ms =
   { t with batches = List.filter (fun b -> b.asked_ms <= ms) t.batches }
 
-let still hold_ms : Walk.stick_move =
-  {
-    x = 0.;
-    y = 0.;
-    right_stick = (0., 0.);
-    hold_ms;
-    jump = false;
-    dash = false;
-  }
-
 let rec without_first ms : Walk.stick_move list -> Walk.stick_move list =
   function
   | m :: rest when m.hold_ms <= ms -> without_first (ms - m.hold_ms) rest
@@ -39,7 +29,7 @@ let rec without_first ms : Walk.stick_move list -> Walk.stick_move list =
 
 let rec first ms : Walk.stick_move list -> Walk.stick_move list = function
   | _ when ms <= 0 -> []
-  | [] -> [ still ms ]
+  | [] -> [ Stick_moves.still ms ]
   | m :: rest ->
       { m with hold_ms = min ms m.hold_ms } :: first (ms - m.hold_ms) rest
 

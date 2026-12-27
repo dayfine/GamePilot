@@ -1,0 +1,6 @@
+(tests
+ (names test_walk_stands test_stretch_progress test_batch_turn)
+ (modules test_walk_stands test_stretch_progress test_batch_turn)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_dodging))

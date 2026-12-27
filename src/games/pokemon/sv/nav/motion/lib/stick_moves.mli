@@ -1,6 +1,9 @@
 (** A walk's stick moves cut to a time ({!Sv_rules.Walk_args.stick_move}).
     GamePilot's own. *)
 
+val still : int -> Sv_rules.Walk_args.stick_move
+(** Both sticks let go for so many ms. *)
+
 val total_ms : Sv_rules.Walk_args.stick_move list -> int
 (** The moves' holds, summed. *)
 

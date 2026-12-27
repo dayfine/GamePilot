@@ -117,28 +117,21 @@ let choose_maps t =
     Effects.Camera_place.swap [ t.probe near ];
     t.asked <- near)
 
-let still_for hold_ms : Sv_rules.Walk_args.stick_move =
-  {
-    x = 0.;
-    y = 0.;
-    right_stick = (0., 0.);
-    hold_ms;
-    jump = false;
-    dash = false;
-  }
-
 let tilt = function
   | Some (s : Wire.stick) -> (s :> float * float)
   | None -> (0., 0.)
 
 (* {!Sv_actions.Story_input.stick_move_presses} read back. *)
 let moves_of : Wire.command -> Sv_rules.Walk_args.stick_move list = function
-  | Wait { wait_ms } -> [ still_for wait_ms ]
+  | Wait { wait_ms } -> [ Sv_motion.Stick_moves.still wait_ms ]
   | Press { buttons; left_stick; right_stick; hold_ms; cooldown_ms } ->
       let x, y = tilt left_stick and right_stick = tilt right_stick in
       let jump = List.mem Wire.B buttons
       and dash = List.mem Wire.LStick buttons in
-      [ { x; y; right_stick; hold_ms; jump; dash }; still_for cooldown_ms ]
+      [
+        { x; y; right_stick; hold_ms; jump; dash };
+        Sv_motion.Stick_moves.still cooldown_ms;
+      ]
 
 let sent cs ~t_ms t =
   let moves = List.concat_map moves_of cs in
