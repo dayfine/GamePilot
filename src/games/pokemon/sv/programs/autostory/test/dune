@@ -51,7 +51,8 @@
  (name test_described_routes)
  (modules test_described_routes)
  (deps
-  (glob_files_rec ../routes/*.json))
+  (glob_files ../routes/*.json)
+  (glob_files ../grounds/*.json))
  (libraries
   ounit2
   matchers

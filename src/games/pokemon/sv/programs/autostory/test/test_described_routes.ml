@@ -1,43 +1,65 @@
-(* Every described route checked in under ../routes, one folder per section,
-   decodes and belongs to its folder; and the Station 2 to 3 route says what its
-   file says. Nothing is faked: these are the program's own files. *)
+(* Every route under ../routes decodes with the ground it names under
+   ../grounds, and the Station 2 to 3 route says what its file says. Nothing is
+   faked: these are the program's own files. *)
 
 open OUnit2
 open Matchers
 open Sv_rules.Described_route
+module Goal_route = Sv_rules.Goal_route
+module Decode = Sv_plan_format.Goal_route_decode
 
-let routes = "../routes"
-let sections = List.sort compare (Array.to_list (Sys.readdir routes))
+let json folder name =
+  Yojson.Safe.from_file (Printf.sprintf "../%s/%s.json" folder name)
 
-let decode section =
-  let file name =
-    Yojson.Safe.from_file (String.concat "/" [ routes; section; name ])
-  in
-  Sv_plan_format.Described_route_decode.section ~route:(file "route.json")
-    ~landmarks:(file "landmarks.json")
+let ground name = Decode.ground ~where:(name ^ ": ") (json "grounds" name)
+let route name = Decode.route ~where:(name ^ ": ") ~ground (json "routes" name)
 
-let show_section = function
-  | Ok name -> "section " ^ name
-  | Error e -> "Error " ^ e
+let names =
+  Sys.readdir "../routes" |> Array.to_list
+  |> List.map Filename.remove_extension
+  |> List.sort compare
 
-let decodes section _ =
+let decodes name _ =
   assert_that
-    (Result.map (fun ((route : route), _) -> route.section) (decode section))
-    (equal_to ~printer:show_section (Ok section))
+    (Result.map (fun _ -> name) (route name))
+    (is_ok_and_holds (equal_to name))
 
-let station_2_to_3 f _ =
-  match decode "station-2-to-3" with
-  | Ok (route, landmarks) -> f route landmarks
-  | Error e -> failwith e
+let of_station_2_to_3 f _ =
+  match route "station-2-to-3" with
+  | Ok route -> f route
+  | Error e -> assert_failure e
+
+let station_2_to_3 f =
+  of_station_2_to_3 (fun (route : Goal_route.t) -> f route.described)
+
+let places =
+  of_station_2_to_3 (fun route ->
+      assert_that route
+        (all_of
+           [
+             field
+               (fun (r : Goal_route.t) -> r.from)
+               (equal_to ({ x = 0.; y = 0.; heading = 0. } : Goal_route.pose));
+             field (fun r -> List.length (Goal_route.places r)) (equal_to 13);
+             field
+               (fun (r : Goal_route.t) -> r.goal)
+               (equal_to ({ x = 29.2; y = 50.1 } : Goal_route.point));
+             field
+               (fun (r : Goal_route.t) -> r.level_ground)
+               (equal_to (Goal_route.After 8));
+             field
+               (fun (r : Goal_route.t) -> List.length r.hazards)
+               (equal_to 30);
+           ]))
 
 let headings =
-  station_2_to_3 (fun route _ ->
+  station_2_to_3 (fun route ->
       assert_that
         (List.map (fun l -> l.headings_deg) route.legs)
         (equal_to [ [ 70.; 95.; 55. ]; [ 30. ]; [ 20.; -35. ]; [ -35. ] ]))
 
 let shown =
-  station_2_to_3 (fun route _ ->
+  station_2_to_3 (fun route ->
       assert_that
         (List.map (fun l -> l.shows) route.legs)
         (equal_to
@@ -49,7 +71,7 @@ let shown =
            ]))
 
 let ends =
-  station_2_to_3 (fun route _ ->
+  station_2_to_3 (fun route ->
       assert_that
         (List.map (fun l -> l.until) route.legs)
         (equal_to
@@ -61,7 +83,7 @@ let ends =
            ]))
 
 let described =
-  station_2_to_3 (fun _ { landmarks; sights; _ } ->
+  station_2_to_3 (fun { landmarks; sights; _ } ->
       assert_that
         ( List.map (fun (l : landmark) -> l.name) landmarks,
           List.map (fun (s : sight) -> s.name) sights )
@@ -69,8 +91,9 @@ let described =
 
 let suite =
   "described_routes"
-  >::: List.map (fun s -> s ^ " decodes" >:: decodes s) sections
+  >::: List.map (fun name -> name ^ " decodes" >:: decodes name) names
        @ [
+           "station-2-to-3 places" >:: places;
            "station-2-to-3 headings" >:: headings;
            "station-2-to-3 shows" >:: shown;
            "station-2-to-3 ends" >:: ends;

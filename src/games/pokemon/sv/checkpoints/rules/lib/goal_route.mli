@@ -1,6 +1,6 @@
-(** Places on an area's plane, which is measured in seconds of running from a
-    start: x to the right and y along the heading there, headings in degrees
-    clockwise from y. *)
+(** A walk to a point over an area's plane, which is measured in seconds of
+    running from a start: x to the right and y along the heading there, headings
+    in degrees clockwise from y. *)
 
 type pose = { x : float; y : float; heading : float }
 (** A place on the plane and the camera's heading there. *)
@@ -15,7 +15,37 @@ type hazard_kind =
   | Wall  (** a line slid along *)
 
 type hazard = { id : string; kind : hazard_kind; points : point list }
-(** A hazard drawn on the plane: a polyline, or a rock's outline. *)
+(** A hazard as the ground's file draws it: a polyline, or a rock's outline. *)
+
+val hazard_kind_of_name : string -> hazard_kind option
+(** ["rock"], ["drop"] or ["wall"], as the ground's file writes it. *)
+
+(** From where on the ground is level to the walk's end. *)
+type level_ground =
+  | Nowhere  (** from no place the route names *)
+  | After of int  (** once so many of {!places} are behind *)
+
+(** What tells where the player is while the walk runs. *)
+type read_by =
+  | Maps of { set : string }
+      (** maps of points found in the picture; [set] is the id of the set the
+          route is drawn on, a digest of its files *)
+
+type t = {
+  read_by : read_by;
+  from : pose;  (** where the player stands at the start *)
+  via : point list;  (** run through first, in order *)
+  goal : point;
+  hazards : hazard list;  (** the known rocks, drops and walls *)
+  level_ground : level_ground;
+  unplaced_ms : float;
+      (** the longest to run on with no place believed: then the walk fails *)
+  described : Described_route.t;  (** the walk as a person would describe it *)
+}
+(** A walk to [goal] through [via]. *)
+
+val places : t -> point list
+(** [via], then [goal]. *)
 
 val distance : point -> point -> float
 (** Seconds of running between two points. *)

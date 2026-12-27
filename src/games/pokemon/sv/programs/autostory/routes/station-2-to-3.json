@@ -1,0 +1,138 @@
+{
+  "read_by": "maps",
+  "ground": "from-station-2",
+  "from": {
+    "right": 0,
+    "ahead": 0,
+    "heading": 0
+  },
+  "via": [
+    {
+      "right": 6.94,
+      "ahead": 2.35
+    },
+    {
+      "right": 10.19,
+      "ahead": 2.35
+    },
+    {
+      "right": 15.69,
+      "ahead": 0.85
+    },
+    {
+      "right": 22.44,
+      "ahead": 1.1
+    },
+    {
+      "right": 24.69,
+      "ahead": 2.85
+    },
+    {
+      "right": 28.44,
+      "ahead": 4.6
+    },
+    {
+      "right": 34.69,
+      "ahead": 9.1
+    },
+    {
+      "right": 37.94,
+      "ahead": 12.35,
+      "level_after": true
+    },
+    {
+      "right": 38.69,
+      "ahead": 14.85
+    },
+    {
+      "right": 41.19,
+      "ahead": 17.6
+    },
+    {
+      "right": 42.44,
+      "ahead": 20.1
+    },
+    {
+      "right": 43.44,
+      "ahead": 25.35
+    }
+  ],
+  "goal": {
+    "right": 29.2,
+    "ahead": 50.1
+  },
+  "unplaced_s": 25,
+  "described": {
+    "legs": [
+      {
+        "leg": "down the slope to the river",
+        "note": "right along the slope, then half left past the last boulder",
+        "go": {
+          "heading_deg": [70, 95, 55]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_least": 0.5
+        },
+        "until": {
+          "surface": "grass",
+          "at_most": 0.2
+        }
+      },
+      {
+        "leg": "over the river to the tree",
+        "go": {
+          "heading_deg": [30]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_most": 0.2
+        },
+        "until": {
+          "surface": "grass",
+          "at_least": 0.5
+        }
+      },
+      {
+        "leg": "round the left bend",
+        "go": {
+          "heading_deg": [20, -35]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_least": 0.5
+        },
+        "until": {
+          "heading_deg": -35
+        }
+      },
+      {
+        "leg": "over the lawn to the huts",
+        "go": {
+          "heading_deg": [-35]
+        },
+        "shows": {
+          "landmark": "huts"
+        },
+        "until": {
+          "sight": "dialog"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "landmark": "huts",
+        "looks": "the station's white huts, each with a dark stripe along its wall",
+        "read_by": "far_view.huts",
+        "on_legs": ["over the lawn to the huts"]
+      }
+    ],
+    "sights": [
+      {
+        "sight": "dialog",
+        "looks": "the text box of the scene at the station's gate",
+        "read_by": "the walk itself: a dialog box that stays up for 0.3 s ends it"
+      }
+    ]
+  }
+}

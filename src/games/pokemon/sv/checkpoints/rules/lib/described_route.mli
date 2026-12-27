@@ -1,9 +1,9 @@
 (** A long walk described as a person would: a few legs, each with its rough
     headings, what it shows and what ends it, and no places, times or sticks.
-    What the legs look for is described apart ({!landmarks}). Headings are in
-    degrees, right is positive, and 0 is the way the camera faces when the
-    player first stands outside the section's starting door, before any stick.
-*)
+    What the legs look for is described beside them. Headings are in degrees,
+    right is positive, and 0 is the way the camera faces when the player first
+    stands outside the walk's starting door, before any stick. No walk steers or
+    stops by them yet. *)
 
 (** How much of the ground ahead of the player is grass, in [0..1]; the boxes
     are the left, the middle and the right one. *)
@@ -14,13 +14,13 @@ type share =
 (** What is seen on a leg. Its end counts only after this was seen. *)
 type shows =
   | Shows_grass of share  (** The ground the leg runs over. *)
-  | Shows_landmark of string  (** A {!landmark} of the section, by name. *)
+  | Shows_landmark of string  (** A {!landmark} of the walk, by name. *)
 
 (** What ends a leg. *)
 type until =
   | Until_grass of share  (** The ground changes. *)
   | Until_heading of float  (** The player runs in this direction, roughly. *)
-  | Until_sight of string  (** A {!sight} of the section, by name. *)
+  | Until_sight of string  (** A {!sight} of the walk, by name. *)
 
 type leg = {
   name : string;  (** as a person would say it: "round the left bend" *)
@@ -30,9 +30,6 @@ type leg = {
   until : until;
 }
 (** One stretch of the walk. *)
-
-type route = { name : string; section : string; legs : leg list }
-(** A section's walk, its legs in order; [section] is the name of its folder. *)
 
 type landmark = {
   name : string;
@@ -50,20 +47,15 @@ type sight = {
 }
 (** Something the game shows once, such as a text box. *)
 
-type landmarks = {
-  section : string;
+type t = {
+  legs : leg list;  (** in order *)
   landmarks : landmark list;
   sights : sight list;
 }
-(** All that a section's legs may name. *)
+(** A walk's legs, and all that they may name. *)
 
-(** What is wrong, by the file to put right. *)
-type mistake =
-  | In_route of string  (** in the legs, or the two are of different sections *)
-  | In_landmarks of string  (** in what the legs look for *)
-
-val check : route -> landmarks -> (unit, mistake) result
-(** [Error] when the two are of different sections, when two legs, two landmarks
-    or two sights share a name, when a leg names a landmark or sight that is not
-    described or that nothing reads, or when a landmark's [on_legs] leaves out a
-    leg that shows it or names one the route does not have. *)
+val check : t -> (unit, string) result
+(** [Error] when two legs, two landmarks or two sights share a name, when a leg
+    names a landmark or sight that is not described or that nothing reads, or
+    when a landmark's [on_legs] leaves out a leg that shows it or names one that
+    is not there. *)

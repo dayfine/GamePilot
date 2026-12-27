@@ -54,6 +54,13 @@ val field : where:string -> string -> obj -> (Yojson.Safe.t, string) result
 val int : where:string -> string -> obj -> (int, string) result
 (** The integer field; an error if it is missing or not an integer. *)
 
+val number_value : string -> Yojson.Safe.t -> (float, string) result
+(** A finite number, written as an integer or not; [where] names the value
+    itself. *)
+
+val number : where:string -> string -> obj -> (float, string) result
+(** The field's {!number_value}; an error if it is missing or no such number. *)
+
 val string : where:string -> string -> obj -> (string, string) result
 (** The string field; an error if it is missing or not a string. *)
 
@@ -87,6 +94,14 @@ val records :
 (** Each object of the array field [key] read by the function, which gets the
     item's prefix; [[]] when the field is left out. The first item that fails is
     the error. *)
+
+val required_records :
+  where:string ->
+  string ->
+  obj ->
+  (where:string -> obj -> ('a, string) result) ->
+  ('a list, string) result
+(** {!records}, but an error if the field is missing. *)
 
 val strings : string -> Yojson.Safe.t -> (string list, string) result
 (** An array of strings; [where] names the array itself. *)

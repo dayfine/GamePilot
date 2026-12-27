@@ -14,9 +14,9 @@ let number_within ~where ~low ~high name json =
 let heading ~where =
   number_within ~where ~low:(-.half_turn_deg) ~high:half_turn_deg
 
-(* [F.records], but the list must be there and hold something. *)
+(* The list must hold something. *)
 let some_records ~where key obj read =
-  let* items = F.records ~where key obj read in
+  let* items = F.required_records ~where key obj read in
   if items = [] then F.error "%s%s must not be empty." where key else Ok items
 
 let headings ~where obj =
@@ -87,13 +87,6 @@ let leg ~where obj : (leg, string) result =
   let+ until = until ~where obj in
   { name; note; headings_deg; shows; until }
 
-let route ~where obj : (route, string) result =
-  let* () = known_fields_only ~where [ "route"; "section"; "legs" ] obj in
-  let* name = F.string ~where "route" obj in
-  let* section = F.string ~where "section" obj in
-  let+ legs = some_records ~where "legs" obj leg in
-  { name; section; legs }
-
 (* An empty [read_by] names no reader. *)
 let read_by ~where obj =
   let+ reader = F.string_opt ~where "read_by" obj in
@@ -117,22 +110,16 @@ let sight ~where obj : (sight, string) result =
   let+ read_by = read_by ~where obj in
   { name; looks; read_by }
 
-let landmarks_file ~where obj : (landmarks, string) result =
-  let* () = known_fields_only ~where [ "section"; "landmarks"; "sights" ] obj in
-  let* section = F.string ~where "section" obj in
-  let* landmarks = F.records ~where "landmarks" obj landmark in
-  let+ sights = F.records ~where "sights" obj sight in
-  { section; landmarks; sights }
-
-let file name read json =
-  let* obj = F.as_object name json in
-  read ~where:(name ^ ": ") obj
-
-let section ~route:route_json ~landmarks:landmarks_json =
-  let route_file = "route.json" and landmarks_name = "landmarks.json" in
-  let* route = file route_file route route_json in
-  let* landmarks = file landmarks_name landmarks_file landmarks_json in
-  match check route landmarks with
-  | Ok () -> Ok (route, landmarks)
-  | Error (In_route detail) -> F.error "%s: %s." route_file detail
-  | Error (In_landmarks detail) -> F.error "%s: %s." landmarks_name detail
+let described ~where obj : (t, string) result =
+  let* obj =
+    Engine_plan_format.Plan_fields.object_field ~where "described" obj
+  in
+  let whole = where ^ "described: " and where = where ^ "described." in
+  let* () = known_fields_only ~where [ "legs"; "landmarks"; "sights" ] obj in
+  let* legs = some_records ~where "legs" obj leg in
+  let* landmarks = F.required_records ~where "landmarks" obj landmark in
+  let* sights = F.required_records ~where "sights" obj sight in
+  let described = { legs; landmarks; sights } in
+  match check described with
+  | Ok () -> Ok described
+  | Error detail -> F.error "%s%s." whole detail
