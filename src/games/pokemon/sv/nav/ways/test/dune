@@ -58,3 +58,13 @@
   gamepilot.sv_rules
   gamepilot.sv_motion
   gamepilot.sv_ways))
+
+(test
+ (name test_run_on)
+ (modules test_run_on)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways))
