@@ -4,7 +4,7 @@ module Line_place = Sv_avoid.Line_place
 module Pokemon_dodge = Sv_avoid.Pokemon_dodge
 module Walk = Sv_rules.Walk_args
 module Motion = Sv_motion.Motion
-open Stick_turns
+open Sv_dodging.Stick_turns
 
 type seen = {
   pokemon : Sv_readers.Overworld_pokemon.sighting list;
@@ -81,6 +81,17 @@ let curious_turn ~stick:(sx, sy) (seen : seen) =
         let want = off -. (side *. curious_clear_deg) in
         Float.max (-.curious_max_deg) (Float.min curious_max_deg want)
   | _ -> 0.
+
+(* Seen from the player, as from this stick's way; none at a pause. *)
+let rocks_along stick rocks =
+  if Float.hypot (fst stick) (snd stick) < still then []
+  else List.map (Line_place.along ~stick) rocks
+
+let pokemon_along stick sightings =
+  if Float.hypot (fst stick) (snd stick) < still then []
+  else
+    List.filter_map Pokemon_dodge.ground_position sightings
+    |> List.map (Line_place.along ~stick)
 
 let noticed w ~(state : state) ~t_ms ~stick (seen : seen) =
   let held = state.deg
@@ -163,7 +174,9 @@ let apply_ground_centering w ~(state : state) ~t_ms (seen : seen) =
    for another turn. *)
 let on_frame w ~start ~(state : state) moves ~t_ms (seen : seen) =
   let deg = state.deg in
-  let stick = stick_at ~ms:(int_of_float (t_ms -. start)) moves in
+  let stick =
+    Sv_motion.Sent_sticks.stick_at ~ms:(int_of_float (t_ms -. start)) moves
+  in
   let camera_turn =
     Motion.turned motion moves
       { from_ms = w.seen_at -. start; until_ms = t_ms -. start }

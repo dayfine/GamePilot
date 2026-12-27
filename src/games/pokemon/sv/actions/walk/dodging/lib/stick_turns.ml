@@ -1,4 +1,3 @@
-module Pokemon_dodge = Sv_avoid.Pokemon_dodge
 module Walk = Sv_rules.Walk_args
 module Input = Sv_actions.Story_input
 
@@ -36,22 +35,6 @@ let turned_move deg (m : Walk.stick_move) =
   else
     let x, y = shortened (Sv_avoid.Line_place.turned deg (m.x, m.y)) in
     { m with x; y }
-
-(* The stick the recording holds [ms] into the moves. *)
-let rec stick_at ~ms = function
-  | [] -> (0., 0.)
-  | (m : Walk.stick_move) :: rest ->
-      if ms < m.hold_ms then (m.x, m.y) else stick_at ~ms:(ms - m.hold_ms) rest
-
-let rocks_along stick rocks =
-  if Float.hypot (fst stick) (snd stick) < still then []
-  else List.map (Sv_avoid.Line_place.along ~stick) rocks
-
-let pokemon_along stick sightings =
-  if Float.hypot (fst stick) (snd stick) < still then []
-  else
-    List.filter_map Pokemon_dodge.ground_position sightings
-    |> List.map (Sv_avoid.Line_place.along ~stick)
 
 let turned_moves deg = List.map (turned_move deg)
 

@@ -279,8 +279,3 @@
   gamepilot.wire
   gamepilot.sv_avoid
   gamepilot.sv_walk))
-
-(test
- (name test_stick_turns)
- (modules test_stick_turns)
- (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_walk))

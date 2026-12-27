@@ -8,4 +8,5 @@
   gamepilot.sv_motion
   gamepilot.sv_ways
   gamepilot.sv_place
-  gamepilot.sv_avoid))
+  gamepilot.sv_avoid
+  gamepilot.sv_actions))

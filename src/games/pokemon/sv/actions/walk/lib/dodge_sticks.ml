@@ -28,7 +28,7 @@ type game_steps = {
 }
 
 open Dodge_frame
-open Stick_turns
+open Sv_dodging.Stick_turns
 
 let ( let* ) = Result.bind
 

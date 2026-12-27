@@ -41,6 +41,9 @@ val between : t -> from_ms:float -> to_ms:float -> moves
     before the first batch, and let go where one ran out. A hold is not in it.
 *)
 
+val stick_at : ms:int -> moves -> float * float
+(** The left stick so far into the moves; let go once they ran out. *)
+
 val left_until : t -> float -> float * float
 (** The left stick held just before this time, a dodge's turn in it: what new
     sticks that begin then take over from. *)

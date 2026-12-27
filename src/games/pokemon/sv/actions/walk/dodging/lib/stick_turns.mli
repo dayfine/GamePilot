@@ -1,5 +1,5 @@
-(** A wide-gap walk's left stick: where it points at a time, its moves turned,
-    and what a frame shows as seen along it. GamePilot's own. *)
+(** A wide-gap walk's left stick turned off its line, and when one turn follows
+    another. GamePilot's own. *)
 
 type turn_cfg = {
   min_turn_ms : float;
@@ -19,21 +19,6 @@ val tcfg : turn_cfg
 
 val still : float
 (** [tcfg.still]. *)
-
-val stick_at : ms:int -> Sv_rules.Walk_args.stick_move list -> float * float
-(** The left stick the moves hold this many ms in. *)
-
-val rocks_along :
-  float * float ->
-  Sv_avoid.Overworld_camera.pokemon list ->
-  Sv_avoid.Overworld_camera.pokemon list
-(** Ground seen from the player, as from this stick's way; none at a pause. *)
-
-val pokemon_along :
-  float * float ->
-  Sv_readers.Overworld_pokemon.sighting list ->
-  Sv_avoid.Overworld_camera.pokemon list
-(** The same for the Pokémon in the picture. *)
 
 val turned_moves :
   float ->
