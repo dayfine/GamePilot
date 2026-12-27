@@ -62,21 +62,25 @@ let near_end = { apart = 2.; along = 1. }
 (* Where the way to the next place begins. *)
 let last_left t = Option.value (last_behind t) ~default:t.from
 
+(* How far the last place is still ahead, along the way to it, and to a side. *)
+let ahead_and_aside t pose last =
+  let there = way (last_left t) last and left = way (point pose) last in
+  let part a b = left.far *. ((left.x *. a) +. (left.y *. b)) in
+  (part there.x there.y, Float.abs (part there.y (-.there.x)))
+
 let at_end t pose =
   match t.left with
   | [ last ] ->
-      let there = way (last_left t) last and left = way (point pose) last in
-      let along = left.far *. ((left.x *. there.x) +. (left.y *. there.y)) in
-      left.far < near_end.apart && along < near_end.along
+      let ahead, _ = ahead_and_aside t pose last in
+      Route.distance (point pose) last < near_end.apart
+      && ahead < near_end.along
   | _ -> false
 
 let to_go t pose =
   match t.left with
   | [ last ] ->
-      let there = way (last_left t) last and left = way (point pose) last in
-      let part a b = left.far *. ((left.x *. a) +. (left.y *. b)) in
-      part there.x there.y >= near_end.along
-      || Float.abs (part there.y (-.there.x)) >= near_end.apart
+      let ahead, aside = ahead_and_aside t pose last in
+      ahead >= near_end.along || aside >= near_end.apart
   | left -> left <> []
 
 let rec last_way = function

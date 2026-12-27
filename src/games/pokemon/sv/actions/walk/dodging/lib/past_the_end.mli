@@ -9,15 +9,25 @@ val path : Walk_so_far.t -> Way_start.t -> Sv_ways.Planned_path.t option
     starts there starts at the route's end ({!Sv_place.Route_progress.at_end});
     [None] elsewhere. It does not look at the ground. *)
 
+val rest : Walk_so_far.t -> Way_start.t -> Sv_ways.Planned_path.t option
+(** The same way on for what is left of its time at that start; [None] when none
+    is left, or when no run was laid. *)
+
 val goes_on :
   Walk_so_far.t ->
   Sv_place.Walk_estimate.t ->
   t_ms:float ->
   believed:bool ->
   bool
-(** Whether it runs by now and is to be left so. A place just [believed] ends it
-    when there is still way to go ({!Sv_place.Route_progress.to_go}): the count,
-    or a flee's landing, had the player at the end too early. *)
+(** Whether it runs by now, if it was taken at all, and is to go on. A place
+    just [believed] ends it when there is still way to go
+    ({!Sv_place.Route_progress.to_go}): the count, or a flee's landing, had the
+    player at the end too early. *)
+
+val stops_early :
+  Walk_so_far.t -> Sv_place.Walk_estimate.t -> t_ms:float -> bool
+(** Whether the sticks are about to run out though the run has time left, as
+    when it was never taken; [false] when none was laid. *)
 
 val is_over : Walk_so_far.t -> t_ms:float -> bool
 (** Whether it has lasted its time; [false] when none was laid. *)

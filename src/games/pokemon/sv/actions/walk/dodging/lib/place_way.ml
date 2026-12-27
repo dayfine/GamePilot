@@ -21,7 +21,7 @@ type t = {
   read_in_battle : unit -> Sv_motion.Goal_walk.pose option;
   shown_ms : float;  (** when the last picture read was taken *)
   unread : Belief.picture option;
-  known : So_far.t option;  (** [None] before the first event *)
+  known : So_far.t option;  (** [None] before the first picture or flee *)
   in_battle : Sv_motion.Goal_walk.pose option;
       (** where its camera showed the player *)
   ready : Path.t option;  (** worked out in a battle, for the landing after it *)
@@ -87,16 +87,18 @@ let run t (known : So_far.t) ~asked_ms ~by_count (start : Start.t) path :
   ( Run { stretch = Path path; worked_out = { asked_ms; start_ms } },
     { t with known = Some known } )
 
-(* On in the walk's direction; where that is not free or the camera shows too
-   little of it, by the legs, and at the last straight ahead. *)
+(* On in the walk's direction, where that is free and the camera shows enough of
+   it. *)
+let in_its_direction t motion progress (start : Start.t) ~since_ms =
+  let free = Sv_ways.Run_on.free t.ground ~runs:(runs motion start) ~since_ms in
+  Option.bind (Progress.direction progress start.pose) (fun course ->
+      Sv_ways.Run_on.path start.pose ~course ~free)
+
+(* In its direction, else by the legs, and at the last straight ahead. *)
 let on_by_count t motion (known : So_far.t) (start : Start.t) =
   let progress = Progress.moved known.progress start.pose in
-  let along course =
-    let since_ms = start.at_ms -. known.placed_ms in
-    Sv_ways.Run_on.path start.pose ~course
-      ~free:(Sv_ways.Run_on.free t.ground ~runs:(runs motion start) ~since_ms)
-  in
-  match Option.bind (Progress.direction progress start.pose) along with
+  let since_ms = start.at_ms -. known.placed_ms in
+  match in_its_direction t motion progress start ~since_ms with
   | Some path -> path
   | None ->
       legs t motion start (Progress.left progress)
@@ -155,6 +157,13 @@ let past_the_end t known estimate ~t_ms =
   let* start = start_after estimate ~t_ms ~taken_ms:t_ms in
   let* path = Past_the_end.path known start in
   let known = { known with past_ms = Some start.at_ms } in
+  Some (run t known ~asked_ms:t_ms ~by_count:false start path)
+
+(* The run on was not taken, or a dodge used its sticks up. *)
+let rest_past_the_end t known estimate ~t_ms =
+  let ( let* ) = Option.bind in
+  let* start = start_after estimate ~t_ms ~taken_ms:t_ms in
+  let* path = Past_the_end.rest known start in
   Some (run t known ~asked_ms:t_ms ~by_count:false start path)
 
 let waits_to_begin (known : So_far.t) estimate ~t_ms =
@@ -226,7 +235,10 @@ let by_the_news t (known : So_far.t) estimate ~t_ms news =
   let goes_on = Past_the_end.goes_on known estimate ~t_ms ~believed in
   let known = if goes_on then known else { known with past_ms = None } in
   let t = { t with known = Some known } in
-  if goes_on then (Way_source.Nothing_new, t)
+  if goes_on && Past_the_end.stops_early known estimate ~t_ms then
+    rest_past_the_end t known estimate ~t_ms
+    |> Option.value ~default:(Way_source.Nothing_new, t)
+  else if goes_on then (Nothing_new, t)
   else
     match past_the_end t known estimate ~t_ms with
     | Some way -> way
@@ -278,10 +290,12 @@ let rec source t ~camera : Way_source.t =
 let opening t motion =
   let from = t.route.from in
   let start : Start.t = { at_ms = 0.; pose = from; before = (0., 0.) } in
+  let places = Route.places t.route in
   let progress =
-    Progress.start ~from:{ x = from.x; y = from.y } (Route.places t.route)
+    Progress.moved (Progress.start ~from:{ x = from.x; y = from.y } places) from
   in
-  legs t motion start (Progress.left (Progress.moved progress from))
-  |> Option.fold
-       ~none:(Sv_ways.Run_on.ahead from)
-       ~some:(Path.first (Float.to_int set_off_ms))
+  match legs t motion start (Progress.left progress) with
+  | Some path -> Path.first (Float.to_int set_off_ms) path
+  | None ->
+      in_its_direction t motion progress start ~since_ms:0.
+      |> Option.value ~default:(Sv_ways.Run_on.ahead from)

@@ -410,6 +410,13 @@ let test_it_sets_off_from_a_stand _ =
   let beside = through [ place 3. (-0.5) ] { route with hazards } in
   assert_that (opening beside) (ends_at (near_place 2.65 (-0.6)))
 
+(* No way leads past the wall to the goal: it sets off to the first place, 27
+   degrees to the right, not straight ahead or to the goal. *)
+let test_a_wall_far_on_does_not_change_how_it_sets_off _ =
+  let hazards = [ wall_across ~y:25. ] in
+  let beside = through [ place 3. 6.; place 3. 30. ] { route with hazards } in
+  assert_that (opening beside) (ends_at (near_place 0.85 1.7))
+
 let test_it_sets_off_where_the_route_begins _ =
   let from = pose 3. 1. 90. in
   let path = opening_path (through [ place 20. 1. ] { route with from }) in
@@ -509,6 +516,47 @@ let test_places_at_the_end_change_nothing _ =
   nothing_by 9_300. 4.6 5.1;
   nothing_by 9_800. (-9.) 4.;
   assert_that (at_the_end t 10_400.) (gives_up (contains_substring "no scene"))
+
+(* Its sticks lead back from the end, but no place believed says so: by the count
+   alone the run is not laid again. *)
+let test_by_the_count_alone_it_does_not_go_back _ =
+  let t = running_past_the_end () in
+  let back = batch ~from_ms:8_300. [ { (ahead 30_000) with y = -1. } ] in
+  let sent = [ round_the_corner (); back ] in
+  assert_that (at_the_end ~sent t 10_000.) nothing_new;
+  let back_by_then = Estimate.at !(t.estimate) ~t_ms:10_000. in
+  assert_that back_by_then.x (le (module Float_ord) 2.9);
+  read t ~at_ms:10_100. ~heading:89. (-9.) 4.;
+  assert_that (at_the_end ~sent t 10_100.) nothing_new;
+  assert_that
+    (at_the_end ~sent t 10_400.)
+    (gives_up (contains_substring "no scene"))
+
+(* The run on, from 7.85 s, was not taken, and the sticks end at 8.5 s: it is
+   laid for what is left of its 2.5 s, and no longer. *)
+let test_a_run_on_that_was_not_taken_is_laid_again _ =
+  let t = running_past_the_end () in
+  let ends = batch ~from_ms:8_300. [ ahead 200 ] in
+  let sent = [ round_the_corner (); ends ] in
+  assert_that
+    (at_the_end ~sent t 8_350.)
+    (all_of
+       [
+         way t (field length_ms (int 1_650));
+         heads (float_equal ~epsilon:1. 90.);
+       ]);
+  assert_that (at_the_end ~sent t 8_400.) nothing_new;
+  assert_that
+    (at_the_end ~sent t 10_400.)
+    (gives_up (contains_substring "no scene"))
+
+(* The sticks end at 10.1 s, .25 s before the run does: a new way would begin
+   later. *)
+let test_a_stand_at_the_end_of_the_run_is_left _ =
+  let t = running_past_the_end () in
+  let ends = batch ~from_ms:8_300. [ ahead 1_800 ] in
+  let sent = [ round_the_corner (); ends ] in
+  assert_that (at_the_end ~sent t 9_600.) nothing_new
 
 (* From (0, 0) straight to (0, 6). *)
 let test_a_route_of_one_place_ends_too _ =
@@ -745,6 +793,14 @@ let () =
   run_test_tt_main
     ("place way"
     >::: [
+           "a wall far on does not change how it sets off"
+           >:: test_a_wall_far_on_does_not_change_how_it_sets_off;
+           "by the count alone it does not go back"
+           >:: test_by_the_count_alone_it_does_not_go_back;
+           "a run on that was not taken is laid again"
+           >:: test_a_run_on_that_was_not_taken_is_laid_again;
+           "a stand at the end of the run is left"
+           >:: test_a_stand_at_the_end_of_the_run_is_left;
            "a path through the places left"
            >:: test_a_path_through_the_places_left;
            "from a place" >:: test_a_way_from_a_place;

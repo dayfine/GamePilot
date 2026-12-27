@@ -21,7 +21,8 @@ val make :
 val opening : t -> Sv_motion.Motion.t -> Sv_ways.Planned_path.t
 (** The path to set off on, from a stand where the route begins, for a walk that
     travels so: through the first places, for 3 s at most. Where no way leads to
-    them, straight ahead ({!Sv_ways.Run_on.ahead}). *)
+    the last place, on in their direction ({!Sv_ways.Run_on.path}), and where
+    that is not free, straight ahead. *)
 
 val source : t -> camera:Way_source.camera -> Way_source.t
 (** A way is laid once the one before it runs, or cannot begin where it was to:
