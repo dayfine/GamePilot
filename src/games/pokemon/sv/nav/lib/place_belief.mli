@@ -65,4 +65,5 @@ type verdict = {
 (** One look, and what came of it. *)
 
 val last_verdict : t -> verdict option
-(** What {!look} made of the last picture: for the log. *)
+(** What {!look} made of the last picture, for the log; [None] before the first
+    one. *)

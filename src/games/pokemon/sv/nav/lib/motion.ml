@@ -18,6 +18,9 @@ type camera_figures = {
   turn_deg_per_ms : float;  (** at a full push to the side *)
   tilt_deg_per_ms : float;  (** at a full push up or down, the factor 1 *)
   factors : factor list;  (** by tilt, the highest look first *)
+  tilts_from : float;  (** a right stick pushed no more does not tilt it *)
+  highest : float;  (** the tilts the camera stops at *)
+  lowest : float;
 }
 
 (* How a turning camera is followed. *)
@@ -51,6 +54,9 @@ let camera =
         { down = 36.; factor = 0.6 };
         { down = 45.; factor = 0.1 };
       ];
+    tilts_from = 0.095;
+    highest = -10.;
+    lowest = 43.;
   }
 
 (* On foot a push of this much still leaves the player standing. *)
@@ -185,13 +191,33 @@ let line t moves =
 
 type span = { from_ms : float; until_ms : float }
 
-let turned t moves { from_ms; until_ms } =
-  let add (began, sum) (m : Args.stick_move) =
-    let held = float_of_int m.hold_ms in
-    let ms =
-      Float.min (until_ms -. began) held -. Float.max (from_ms -. began) 0.
-    in
-    let turn = turn_rate t (fst m.right_stick) *. Float.max 0. ms in
-    (began +. held, sum +. turn)
+(* The right sticks held in the span, each with how long. *)
+let within (moves : Args.stick_move list) { from_ms; until_ms } =
+  let add began (m : Args.stick_move) =
+    let ended = began +. float_of_int m.hold_ms in
+    let ms = Float.min ended until_ms -. Float.max began from_ms in
+    (ended, (m.right_stick, Float.max 0. ms))
   in
-  snd (List.fold_left add (0., 0.) moves)
+  snd (List.fold_left_map add 0. moves)
+
+let turned t moves span =
+  List.fold_left
+    (fun sum ((side, _), ms) -> sum +. (turn_rate t side *. ms))
+    0. (within moves span)
+
+(* A tilting camera's rate is looked up anew after each such step. *)
+let tilt_step_ms = 20.
+
+let rec tilt_after t push ms tilt =
+  if push = 0. || ms <= 0. then tilt
+  else
+    let by = tilt_rate t push ~tilt *. Float.min tilt_step_ms ms in
+    Float.max t.camera.highest (Float.min t.camera.lowest (tilt +. by))
+    |> tilt_after t push (ms -. tilt_step_ms)
+
+let tilted t moves span ~tilt =
+  let after tilt ((side, up), ms) =
+    let answered = Float.hypot side up > t.camera.tilts_from in
+    if answered then tilt_after t up ms tilt else tilt
+  in
+  List.fold_left after tilt (within moves span) -. tilt

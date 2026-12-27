@@ -91,6 +91,24 @@ let test_tilt_rate _ =
   assert_that (tilted 30.) (close 14.96);
   assert_that (tilted 60.) (close 1.87)
 
+let pushes up hold_ms = { (sticks 0. 1. hold_ms) with right_stick = (0., up) }
+
+(* The same push, the rate looked up anew each 20 ms, between the stops at -10
+   and 43; one of .095 does nothing. *)
+let test_tilted _ =
+  let tilted ?(until_ms = 5000.) up hold_ms tilt =
+    Motion.(tilted on_foot)
+      [ sticks 0. 1. 1000; pushes up hold_ms ]
+      { from_ms = 0.; until_ms } ~tilt
+  in
+  assert_that (tilted (-0.5) 400 0.) (close 25.1515);
+  assert_that (tilted (-0.5) 400 24.) (close 14.0122);
+  assert_that (tilted (-0.5) 400 30.) (close 10.766);
+  assert_that (tilted ~until_ms:1000. (-0.5) 400 24.) (close 0.);
+  assert_that (tilted 1. 3000 24.) (close (-34.));
+  assert_that (tilted (-1.) 3000 24.) (close 19.);
+  assert_that (tilted 0.095 3000 24.) (close 0.)
+
 (* Recorded sticks run at once, and half pushed at half the pace. *)
 let test_by_the_push _ =
   let ends motion =
@@ -125,6 +143,7 @@ let () =
            "no heading over 180" >:: test_no_heading_over_180;
            "turned" >:: test_turned;
            "tilt rate" >:: test_tilt_rate;
+           "tilted" >:: test_tilted;
            "by the push" >:: test_by_the_push;
            "the line" >:: test_the_line;
          ])

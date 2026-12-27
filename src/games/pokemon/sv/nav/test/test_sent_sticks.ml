@@ -104,6 +104,13 @@ let held_they_only_turn _ =
     (Sent.between held ~from_ms:0. ~to_ms:2_500.)
     (equal_to (Sent.between turning ~from_ms:0. ~to_ms:2_500.))
 
+let from_the_first_batch _ =
+  let first = batch ~from_ms:400. [ hold 500 ] in
+  assert_that (Sent.began (sent [])) is_none;
+  assert_that
+    (Sent.began (sent [ first; batch ~from_ms:900. [ hold 500 ] ]))
+    (is_some_and (float_equal 400.))
+
 let ahead = sent [ batch ~from_ms:0. [ hold 9_000 ] ]
 
 let on_from_a_hold _ =
@@ -127,6 +134,7 @@ let () =
   run_test_tt_main
     ("sent sticks"
     >::: [
+           "from the first batch" >:: from_the_first_batch;
            "each until the next began" >:: each_until_the_next_began;
            "let go where they ran out" >:: let_go_where_they_ran_out;
            "nothing from a battle on" >:: nothing_from_a_battle_on;

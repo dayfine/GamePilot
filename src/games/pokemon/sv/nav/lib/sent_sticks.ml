@@ -10,6 +10,9 @@ let none = { batches = []; held = [] }
 let add t batch = { t with batches = batch :: t.batches }
 let let_go t ~at_ms = add t { from_ms = at_ms; moves = [] }
 
+let began t =
+  List.fold_left (fun _ (b : batch) -> Some b.from_ms) None t.batches
+
 (* One hold grows picture by picture. *)
 let held t ~from_ms ~to_ms =
   let others = List.filter (fun (s : span) -> s.from_ms <> from_ms) t.held in

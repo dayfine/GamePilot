@@ -41,6 +41,10 @@ val turned : t -> moves -> span -> float
 (** How far the moves turn the camera in the span. A push too weak for the game
     to answer is counted too. *)
 
+val tilted : t -> moves -> span -> tilt:float -> float
+(** How far they tilt it in the span, at whose start it looks down by [tilt]. A
+    push too weak for the game to answer does not. *)
+
 val turn_rate : t -> float -> float
 (** Degrees a ms for a right stick pushed so far to the side. *)
 
