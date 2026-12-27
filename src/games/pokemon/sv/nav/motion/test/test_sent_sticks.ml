@@ -87,6 +87,15 @@ let the_left_stick_held_until_then _ =
   assert_that (left 1_200.) (is (0., 1.));
   assert_that (left 1_201.) (is (1., 0.))
 
+let the_left_stick_that_far_in _ =
+  let at ms = Sent.stick_at ~ms [ hold 200; hold ~deg:90. 300 ] in
+  let is (x, y) = pair (near x) (near y) in
+  assert_that (at 0) (is (0., 1.));
+  assert_that (at 199) (is (0., 1.));
+  assert_that (at 200) (is (1., 0.));
+  assert_that (at 499) (is (1., 0.));
+  assert_that (at 500) (is (0., 0.))
+
 let whether_they_run_out _ =
   let sent = sent [ batch ~from_ms:1_000. [ hold 500 ] ] in
   let stands ~from_ms = Sent.stands_within sent ~from_ms ~ms:400. in
@@ -211,6 +220,7 @@ let () =
            >:: a_batch_still_to_begin_is_dropped;
            "let go until" >:: when_the_stick_was_let_go_until;
            "the left stick held until then" >:: the_left_stick_held_until_then;
+           "the left stick that far in" >:: the_left_stick_that_far_in;
            "whether they run out" >:: whether_they_run_out;
            "only what was asked for by then" >:: only_what_was_asked_for_by_then;
            "within and past the moves" >:: within_and_past_the_moves;
