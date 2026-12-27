@@ -13,6 +13,7 @@ type dodge = {
 type t = {
   ahead_s : float;  (** {!Sv_motion.Loop_limits.t}' [turn_ahead_s] *)
   tracks : Tracks.track list;
+  pace : Player_pace.t;
   dodge : dodge option;  (** the turn from one on the walk's way *)
   escape : Mark_escape.t;
   sides : Free_way.look;  (** what the last picture shows of them *)
@@ -31,6 +32,7 @@ let start delays =
   {
     ahead_s = (Sv_motion.Loop_limits.of_delays delays).turn_ahead_s;
     tracks = [];
+    pace = Player_pace.unknown;
     dodge = None;
     escape = Mark_escape.calm;
     sides = free_sides;
@@ -43,10 +45,19 @@ let restarted walk = Pose.restarted (Line.pose walk)
 
 let moved t ~walk ~dt_ms =
   let dt = Time_duration.of_ms dt_ms in
-  { t with tracks = Tracks.moved ~scale ~from:(player walk) ~dt t.tracks }
+  let from = player walk in
+  {
+    t with
+    tracks = Tracks.moved ~scale ~from ~dt t.tracks;
+    pace = Player_pace.moved t.pace ~at:from.at ~dt;
+  }
 
 let carried t ~from ~onto =
-  { t with tracks = Tracks.carried ~from ~onto t.tracks }
+  {
+    t with
+    tracks = Tracks.carried ~from ~onto t.tracks;
+    pace = Player_pace.carried ~from ~onto t.pace;
+  }
 
 let standing (t : t) =
   { t with dodge = None; escape = Mark_escape.calm; away = false }
@@ -58,11 +69,12 @@ let near pose =
   let x, y = Pose.at pose in
   List.filter (fun (a, c) -> Float.hypot (a -. x) (c -. y) <= known_within)
 
-let ways ground walk tracks : Dodge_ways.t =
+let ways (t : t) ground walk tracks : Dodge_ways.t =
   let pose = Line.pose walk in
   {
     at = Pose.at pose;
     heading = Pose.heading pose;
+    pace = Player_pace.speed t.pace;
     tracks;
     rocks = ground.rocks;
     known = near pose ground.known;
@@ -119,7 +131,7 @@ let on_the_way dodge (ways : Dodge_ways.t) =
   | None -> { ways with tracks = List.filter (starts_one ways) ways.tracks }
 
 let dodged t ~ground ~walk ~t_ms =
-  let ways = ways ground walk t.tracks in
+  let ways = ways t ground walk t.tracks in
   let seen_now = { ways with tracks = List.filter in_sight ways.tracks } in
   let horizon = Option.map (fun _ -> Dodge_ways.ending_horizon) t.dodge in
   if Dodge_ways.all_passed ways then None
@@ -150,7 +162,7 @@ let look t ~ground ~walk ~stick ~held (alert : Things_seen.alert) :
         Float.hypot (track.along -. along) (track.across -. across) > same_place
     | None -> true
   in
-  let others = ways ground walk (List.filter other t.tracks) in
+  let others = ways t ground walk (List.filter other t.tracks) in
   {
     bearing = from_stick stick alert.bearing_deg;
     marked;

@@ -50,11 +50,16 @@ val by_tilt : scale
 (** For places by {!Sv_walk.Tilted_camera}. A track is believed only once its
     sightings are spread over a moment, and forgotten sooner out of view. *)
 
-val speed : ?scale:scale -> walk:float * float -> track -> float * float
-(** The speed on the plane to plan with, for the walk at [walk]: none until it
-    stands out of its own uncertainty, sooner for one coming at the walk. With
-    {!by_tilt} it must stand out by more, and none counts in a track's first
-    moment. *)
+val speed :
+  ?scale:scale ->
+  ?pace:float * float ->
+  walk:float * float ->
+  track ->
+  float * float
+(** The speed on the plane, for the walk at [walk]: none until it stands out of
+    its uncertainty, sooner for one coming at the walk; with {!by_tilt} by more,
+    and none in a track's first moment. {!Player_pace.beyond} [pace] says how
+    much of it has to, without [pace] all; the speed given is the whole one. *)
 
 val confirmed : ?scale:scale -> track -> bool
 (** Seen {!confirm_hits} times, with {!by_tilt} also over a moment, or once when

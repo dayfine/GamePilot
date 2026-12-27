@@ -19,6 +19,16 @@
   ounit2))
 
 (test
+ (name test_player_pace)
+ (modules test_player_pace)
+ (libraries
+  gamepilot.units
+  gamepilot.sv_motion
+  gamepilot.sv_avoid
+  matchers
+  ounit2))
+
+(test
  (name test_ground_centering)
  (modules test_ground_centering)
  (libraries gamepilot.sv_avoid ounit2 matchers))

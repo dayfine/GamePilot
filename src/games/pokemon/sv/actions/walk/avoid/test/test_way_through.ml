@@ -18,6 +18,7 @@ let best ?(pose = on_line) ?(room = wide) ?(held = 0.) ?(rocks = []) tracks =
     {
       at = Pose.at pose;
       heading = Pose.heading pose;
+      pace = (0., 0.);
       tracks;
       rocks;
       known = [];

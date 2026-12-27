@@ -5,7 +5,7 @@
     own. *)
 
 type t
-(** The Pokémon seen and the turns planned for them. *)
+(** The Pokémon seen, the player's pace, and the turns planned. *)
 
 type ground = {
   room : Free_way.measured;
@@ -20,7 +20,7 @@ val start : Sv_motion.Loop_delays.t -> t
 (** Nothing seen, by a walk whose sticks come this late. *)
 
 val moved : t -> walk:Line_place.t -> dt_ms:float -> t
-(** The Pokémon [dt_ms] on, the walk now at [walk]. *)
+(** The Pokémon and the player's pace [dt_ms] on, the walk now at [walk]. *)
 
 val seen :
   t ->
@@ -36,7 +36,8 @@ val seen :
 
 val carried :
   t -> from:Sv_motion.Plane_frame.t -> onto:Sv_motion.Plane_frame.t -> t
-(** {!Pokemon_tracks.carried} for the Pokémon seen. *)
+(** {!Pokemon_tracks.carried} for the Pokémon seen, and the same for the
+    player's pace. *)
 
 val standing : t -> t
 (** The walk has come to its stand: nothing is dodged from there. *)

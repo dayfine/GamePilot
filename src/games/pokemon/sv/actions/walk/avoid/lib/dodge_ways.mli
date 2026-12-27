@@ -6,6 +6,7 @@
 type t = {
   at : float * float;  (** the walk's place on the walk's plane *)
   heading : float;  (** where the unturned stick runs *)
+  pace : float * float;  (** {!Player_pace.speed} *)
   tracks : Pokemon_tracks.track list;  (** the confirmed ones count *)
   rocks : Rock_room.points;  (** ground not to run on, as seen *)
   known : Rock_room.points;
