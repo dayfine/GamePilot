@@ -47,8 +47,8 @@ val fixed : scale
 (** For places by {!Overworld_camera}: the default. *)
 
 val by_tilt : scale
-(** For places by {!Sv_walk.Tilted_camera}. A track is believed only once its
-    sightings are spread over a moment, and forgotten sooner out of view. *)
+(** For places by {!Sv_walk_live.Tilted_camera}. A track is believed only once
+    its sightings are spread over a moment, and forgotten sooner out of view. *)
 
 val speed :
   ?scale:scale ->

@@ -47,7 +47,7 @@ val fixed : t
 (** For places by {!Overworld_camera}, looked at many times a second. *)
 
 val by_tilt : t
-(** For places by {!Sv_walk.Tilted_camera}, for looks up to 0.4 s apart. *)
+(** For places by {!Sv_walk_live.Tilted_camera}, for looks up to 0.4 s apart. *)
 
 val measured_variance : camera -> float * float -> float * float
 (** The variance, along and across the camera's view, of a sighting that far

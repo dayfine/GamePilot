@@ -1,4 +1,4 @@
-(* The ride row read live ({!Sv_walk.Live_walk_and_talk}) by a travel change
+(* The ride row read live ({!Sv_walk_live.Live_walk_and_talk}) by a travel change
    when the main menu closes by itself before the row is read, as on the 12.02
    ride to Alfornada Cavern (Violet, 2026-12-12): the row's probe came back with
    the menu open and the strip yellow (riding), and the next frame, 33 ms later,
@@ -107,7 +107,7 @@ let answer : type a. game -> a Effect.t -> (unit -> a) option =
   | Effects.Upload_template name -> Some (fun () -> name)
   | _ -> None
 
-let templates : Sv_walk.Live_overworld.templates =
+let templates : Sv_walk_live.Live_overworld.templates =
   {
     north = "north";
     exit = "exit";
@@ -145,7 +145,7 @@ let presses ~menu ~field ~from ~into =
       (answer g eff)
   in
   let run () =
-    Sv_walk.Live_walk_and_talk.run ~picture ~log:ignore templates
+    Sv_walk_live.Live_walk_and_talk.run ~picture ~log:ignore templates
       (change ~from ~into)
   in
   match Effect.Deep.try_with run () { effc } with

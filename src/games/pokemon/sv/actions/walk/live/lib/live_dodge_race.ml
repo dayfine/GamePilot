@@ -1,6 +1,6 @@
 open Sv_readers
 
-let seen m : Dodge_sticks.seen =
+let seen m : Sv_walk.Dodge_sticks.seen =
   {
     pokemon = Overworld_pokemon.sightings m;
     marks = Alert_mark.marks m;
@@ -17,14 +17,14 @@ let look_probes ~picture =
 
 (* One look takes the daemon longer than the time between two pictures. This is
    rest enough for it to catch up, and short enough that two looks in a row are
-   within {!Alert_escape}'s gap for one "!". *)
+   within {!Sv_walk.Alert_escape}'s gap for one "!". *)
 let rest_ms = 75.
 
 let looked_at ~looks (m : Effects.measurements) =
   List.exists (fun (id, _) -> List.mem id looks) m.probes
 
 (* No battle menu, dialog or fade: without a look the picture says nothing. *)
-let plain_overworld (f : Walk_and_talk_steps.raced_frame) =
+let plain_overworld (f : Sv_walk.Walk_and_talk_steps.raced_frame) =
   f.screen.overworld
   && f.screen.dialog = No_dialog
   && Option.is_none f.battle_slot
@@ -45,7 +45,7 @@ let race ?place_log ~picture ~screen_of cs ~started ~stop =
   let stop_at (m : Effects.measurements) =
     let battle_slot = Battle_menu.read m in
     log_place (Live_place_log.saw m ~in_battle:(Option.is_some battle_slot));
-    let frame : Walk_and_talk_steps.raced_frame =
+    let frame : Sv_walk.Walk_and_talk_steps.raced_frame =
       { screen = screen_of m; t_ms = m.t_ms; battle_slot }
     in
     (looked_at ~looks m || not (plain_overworld frame)) && stop frame (seen m)

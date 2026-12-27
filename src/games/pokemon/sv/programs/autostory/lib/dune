@@ -9,6 +9,7 @@
   gamepilot.sv_readers
   gamepilot.sv_actions
   gamepilot.sv_walk
+  gamepilot.sv_walk_live
   gamepilot.engine_run
   gamepilot.effects
   gamepilot.wire

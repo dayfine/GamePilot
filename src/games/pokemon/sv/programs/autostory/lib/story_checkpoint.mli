@@ -9,10 +9,9 @@
 
 val walks_and_talks : Sv_engine.Plan.checkpoint -> bool
 (** Whether any of the checkpoint's events plays a {!Sv_walk.Walk_and_talk}
-    step, whose probes (the save's among them) a live run then holds for the
-    whole checkpoint ({!Sv_walk.Live_walk_and_talk.holding_probes}). A [save]
-    alone does not: a checkpoint of a save and other steps keeps no walk probes
-    held. *)
+    step: a live run then holds its probes for the whole checkpoint
+    ({!Sv_walk_live.Live_walk_and_talk.holding_probes}). A [save] alone does
+    not. *)
 
 val run :
   ?on_event:(int -> string Engine_run.Event_progress.t -> unit) ->

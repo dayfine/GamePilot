@@ -9,12 +9,8 @@
   gamepilot.stick_walk
   gamepilot.engine_run
   gamepilot.pokemon_battle
-  gamepilot.repo_io
-  gamepilot.json_field
-  yojson
   gamepilot.sv_rules
   gamepilot.sv_motion
-  gamepilot.sv_place
   gamepilot.sv_avoid
   gamepilot.sv_dodging
   gamepilot.sv_readers

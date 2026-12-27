@@ -1,4 +1,4 @@
-(* Sv_walk.Live_place_log beside Sv_walk.Live_dodge_race, on made-up maps.
+(* Sv_walk_live.Live_place_log beside Sv_walk_live.Live_dodge_race, on made-up maps.
    Fake: [played] handles [Effects] with a daemon whose clock moves 1 s a race
    and which answers each race with the frames a case gives. As the session
    does, it asks [stop] inside its own handler, so an effect performed there
@@ -6,8 +6,8 @@
 
 open OUnit2
 open Matchers
-module Live = Sv_walk.Live_place_log
-module Files = Sv_walk.Point_map_files
+module Live = Sv_walk_live.Live_place_log
+module Files = Sv_walk_live.Point_map_files
 
 let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
@@ -137,7 +137,7 @@ let played ?(stops = false) ?(screen = Sv_walk.Walk_and_talk.nothing) files
   in
   let race place_log _ =
     ignore
-      (Sv_walk.Live_dodge_race.race ?place_log ~picture
+      (Sv_walk_live.Live_dodge_race.race ?place_log ~picture
          ~screen_of:(fun _ -> screen)
          [ ahead ]
          ~started:(fun _ -> ())

@@ -8,7 +8,7 @@ module Live_new_game = Sv_autostory.Live_new_game
 module Live_settings = Sv_autostory.Live_change_settings
 module Live_map_tutorial = Sv_autostory.Live_map_tutorial
 module Live_pick_starter = Sv_autostory.Live_pick_starter
-module Live_walk_and_talk = Sv_walk.Live_walk_and_talk
+module Live_walk_and_talk = Sv_walk_live.Live_walk_and_talk
 
 let ( let* ) = Result.bind
 let load_title = Series.load_title
@@ -47,7 +47,7 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
   let memory = Live_walk_and_talk.memory () in
   let run ~on_event =
     holding_walk_probes inputs checkpoint ~backend @@ fun () ->
-    Sv_walk.Live_place_log.holding ~picture:backend.viewport ~log
+    Sv_walk_live.Live_place_log.holding ~picture:backend.viewport ~log
       inputs.place_maps
     @@ fun place_log ->
     Story.run ~on_event ~save_end ~log ~backend ~l_stick_png:inputs.l_stick_png

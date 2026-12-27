@@ -11,5 +11,5 @@
   matchers
   gamepilot.sv_rules
   gamepilot.sv_motion
-  gamepilot.sv_walk
+  gamepilot.sv_walk_live
   gamepilot.sv_overworld_sim))
