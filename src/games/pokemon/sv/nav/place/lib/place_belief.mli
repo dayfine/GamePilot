@@ -61,6 +61,10 @@ val look : sticks -> t -> picture -> t * believed option
     a believed place: from the picture's time, or for a player who is [Held]
     from [read_ms], as the sticks did not move them until then. *)
 
+val take : sticks -> t -> picture -> t
+(** After this picture, believed whatever the sticks say: for the first since a
+    {!start} that is known to be further off than a place read. *)
+
 type verdict = {
   picture : picture;
   due : Sv_motion.Goal_walk.pose;

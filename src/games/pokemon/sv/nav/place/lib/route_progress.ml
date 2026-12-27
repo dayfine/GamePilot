@@ -7,6 +7,7 @@ type t = {
 
 let start places = { behind = []; left = places }
 let left t = t.left
+let behind t = List.length t.behind
 let last_behind t = match t.behind with at :: _ -> Some at | [] -> None
 let point (p : Sv_motion.Goal_walk.pose) : Route.point = { x = p.x; y = p.y }
 

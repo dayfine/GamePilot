@@ -29,7 +29,9 @@ let start ?(tilt = Estimate.usual_tilt) () =
   Estimate.start Motion.on_foot ~picture_lag_ms:180. ~tilt
     { x = 0.; y = 0.; heading = 0. }
 
-let sent ?(from_ms = 0.) moves t = Estimate.sent t { from_ms; moves }
+let sent ?(from_ms = 0.) moves t =
+  Estimate.sent t { asked_ms = from_ms; from_ms; moves }
+
 let ahead_at t t_ms = (Estimate.at t ~t_ms).y
 
 (* {1 The place} *)
@@ -64,6 +66,17 @@ let a_doubted_place_does_not _ =
   in
   assert_that believed is_none;
   assert_that (Estimate.at t ~t_ms:5_000.) (at 0. 3.9 0.)
+
+let one_taken_moves_it_however_far_off _ =
+  let t =
+    Estimate.take (running ())
+      {
+        taken_ms = 3_000.;
+        read_ms = 3_300.;
+        place = { x = 5.; y = 2.; heading = 0. };
+      }
+  in
+  assert_that (Estimate.at t ~t_ms:5_000.) (at 5. 4. 0.)
 
 let set_down_elsewhere _ =
   let there = { x = 3.; y = 1.; heading = 90. } in
@@ -113,6 +126,32 @@ let held_it_is_not_counted_on _ =
   let t = Estimate.held (running ()) ~from_ms:4_000. ~to_ms:6_000. in
   assert_that (ahead_at t 6_000. -. ahead_at t 4_000.) (near 0.1);
   assert_that (ahead_at t 7_000. -. ahead_at t 6_000.) (near 0.9)
+
+(* {1 Where a stretch worked out ahead begins} *)
+
+let turned_right : Walk.stick_move = { (move 60_000) with x = 1.; y = 0. }
+
+let reckoned t ~start_ms ~now_ms =
+  Estimate.reckoned t ~asked_ms:3_000. ~start_ms ~now_ms
+
+(* Worked out by the sticks asked for until 3 s, for 4 s: straight on. A dodge
+   has run to the right since 3.1 s, and it is not where the stretch begins. *)
+let begins_where_the_old_sticks_led _ =
+  let t = running () |> sent ~from_ms:3_100. [ turned_right ] in
+  assert_that (Estimate.at t ~t_ms:4_000.) (at 0.8 2.1 0.);
+  assert_that (reckoned t ~start_ms:4_000. ~now_ms:4_000.) (at 0. 2.9 0.)
+
+(* A place read since moves it as it moves the player. *)
+let begins_beside_a_corrected_player _ =
+  let place = { x = 0.2; y = 1.9; heading = 5. } in
+  let t, believed =
+    Estimate.look (running ()) { taken_ms = 3_000.; read_ms = 3_100.; place }
+  in
+  assert_that believed (is_some_and __);
+  let ran = Estimate.at t ~t_ms:4_000. in
+  assert_that
+    (reckoned t ~start_ms:4_000. ~now_ms:3_500.)
+    (at ran.x ran.y ran.heading)
 
 (* {1 The camera} *)
 
@@ -196,11 +235,15 @@ let () =
            "from its first sticks on" >:: from_its_first_sticks_on;
            "a believed place moves it" >:: a_believed_place_moves_it;
            "a doubted place does not" >:: a_doubted_place_does_not;
+           "one taken moves it" >:: one_taken_moves_it_however_far_off;
            "set down elsewhere" >:: set_down_elsewhere;
            "no less sure for having stood" >:: no_less_sure_for_having_stood;
            "as unsure as the guess" >:: as_unsure_as_the_guess;
            "as unsure when the sticks begin" >:: as_unsure_when_the_sticks_begin;
            "held, it is not counted on" >:: held_it_is_not_counted_on;
+           "begins where the old sticks led" >:: begins_where_the_old_sticks_led;
+           "begins beside a corrected player"
+           >:: begins_beside_a_corrected_player;
            "stays with no push" >:: stays_with_no_push;
            "up and down" >:: up_and_down;
            "lowered from anywhere" >:: lowered_from_anywhere;

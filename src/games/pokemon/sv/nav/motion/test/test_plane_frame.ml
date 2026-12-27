@@ -29,6 +29,22 @@ let a_pose _ =
   let frame = Frame.of_pose { x = 2.; y = 1.; heading = 90. } in
   assert_that (Frame.placed frame (4., 3.)) (is_at (-2., 6.))
 
+(* From 1 along and 2 across, looking right: what lies farther right is ahead. *)
+let carried_to_another _ =
+  let from : Frame.t = { at = (1., 2.); heading = 90. } in
+  let onto : Frame.t = { at = (0., 0.); heading = 0. } in
+  assert_that (Frame.seen_from from (0.5, 5.)) (is_at (3., 0.5));
+  assert_that (Frame.carried ~from ~onto (0.5, 5.)) (is_at (3., 0.5))
+
+let along_a_heading _ =
+  assert_that (Frame.along_axes 90. (1., 3.)) (is_at (3., -1.))
+
 let () =
   run_test_tt_main
-    ("plane frame" >::: ("a pose" >:: a_pose) :: List.map case cases)
+    ("plane frame"
+    >::: [
+           "a pose" >:: a_pose;
+           "carried to another" >:: carried_to_another;
+           "along a heading" >:: along_a_heading;
+         ]
+         @ List.map case cases)

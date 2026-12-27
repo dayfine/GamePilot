@@ -23,6 +23,9 @@ val set_back : t -> Sv_motion.Goal_walk.pose -> t
 val left : t -> Sv_rules.Goal_route.point list
 (** The places still ahead, the next first; empty only for an empty route. *)
 
+val behind : t -> int
+(** How many of its places are behind. *)
+
 val at_end : t -> Sv_motion.Goal_walk.pose -> bool
 (** Whether the way to the last place is run: every other place is behind, it is
     near, and little is left along the way there. Never on a route of one place,

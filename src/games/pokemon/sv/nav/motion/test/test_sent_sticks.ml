@@ -22,7 +22,11 @@ let hold ?(deg = 0.) ?(camera = 0.) hold_ms : Sv_rules.Walk_args.stick_move =
   }
 
 let still hold_ms = { (hold hold_ms) with x = 0.; y = 0. }
-let batch ~from_ms moves : Sent.batch = { from_ms; moves }
+
+let batch ?asked_ms ~from_ms moves : Sent.batch =
+  let asked_ms = Option.value asked_ms ~default:from_ms in
+  { asked_ms; from_ms; moves }
+
 let sent = List.fold_left Sent.add Sent.none
 let first = batch ~from_ms:0. [ hold 4_000 ]
 
@@ -55,6 +59,52 @@ let nothing_from_a_battle_on _ =
 let to_the_nearest_ms _ =
   let sent = sent [ batch ~from_ms:0. [ hold 300; hold ~deg:90. 500 ] ] in
   run sent ~from_ms:100.6 ~to_ms:400.4 [ hold 199; hold ~deg:90. 101 ]
+
+let a_batch_still_to_begin_is_dropped _ =
+  let sent = Sent.let_go (sent [ first; batch ~from_ms:800. [ hold 900 ] ]) in
+  run (sent ~at_ms:700.) ~from_ms:500. ~to_ms:1_000. [ hold 200; still 300 ]
+
+(* From the first batch on: before it the player stood, but not in a battle. *)
+let when_the_stick_was_let_go_until _ =
+  let ahead from_ms = batch ~from_ms [ hold 4_000 ] in
+  let first = sent [ ahead 300. ] in
+  let stood = Sent.add (Sent.let_go first ~at_ms:700.) (ahead 2_000.) in
+  let until sent = Sent.stood_until sent ~from_ms:0. ~to_ms:2_500. in
+  assert_that (until stood) (near 2_000.);
+  assert_that (until first) (near 2_500.);
+  assert_that (until Sent.none) (near 2_500.);
+  let battle_first = Sent.let_go Sent.none ~at_ms:300. in
+  assert_that (until (Sent.add battle_first (ahead 2_000.))) (near 2_000.)
+
+let as_the_left_stick_is_held _ =
+  let right = batch ~from_ms:1_000. [ hold 200; hold ~deg:90. 300 ] in
+  let left = Sent.left_at (sent [ first; right ]) in
+  let is (x, y) = pair (near x) (near y) in
+  assert_that (left (-1.)) (is (0., 0.));
+  assert_that (left 900.) (is (0., 1.));
+  assert_that (left 1_300.) (is (1., 0.));
+  assert_that (left 1_600.) (is (0., 0.))
+
+let whether_they_run_out _ =
+  let sent = sent [ batch ~from_ms:1_000. [ hold 500 ] ] in
+  let stands ~from_ms = Sent.stands_within sent ~from_ms ~ms:400. in
+  let is want = equal_to ~printer:string_of_bool want in
+  assert_that (stands ~from_ms:1_050.) (is false);
+  assert_that (stands ~from_ms:1_200.) (is true);
+  assert_that (stands ~from_ms:800.) (is false)
+
+(* A hold told of later is still in them. *)
+let only_what_was_asked_for_by_then _ =
+  let dodge = batch ~asked_ms:900. ~from_ms:1_000. [ hold ~deg:30. 900 ] in
+  let sent = sent [ first; dodge ] in
+  run (Sent.asked_by sent 800.) ~from_ms:900. ~to_ms:1_100. [ hold 200 ];
+  let held = Sent.held sent ~from_ms:1_000. ~to_ms:1_500. in
+  let place =
+    Sent.run_on (Sent.asked_by held 800.) Sv_motion.Motion.on_foot ~from_ms:0.
+      { x = 0.; y = 0.; heading = 0. }
+      ~to_ms:2_000.
+  in
+  assert_that place (at 0. 1.4 0.)
 
 (* {1 Where they bring the player} *)
 
@@ -147,6 +197,12 @@ let () =
            "let go where they ran out" >:: let_go_where_they_ran_out;
            "nothing from a battle on" >:: nothing_from_a_battle_on;
            "to the nearest ms" >:: to_the_nearest_ms;
+           "a batch still to begin is dropped"
+           >:: a_batch_still_to_begin_is_dropped;
+           "let go until" >:: when_the_stick_was_let_go_until;
+           "as the left stick is held" >:: as_the_left_stick_is_held;
+           "whether they run out" >:: whether_they_run_out;
+           "only what was asked for by then" >:: only_what_was_asked_for_by_then;
            "within and past the moves" >:: within_and_past_the_moves;
            "new sticks take over" >:: new_sticks_take_over;
            "new sticks keep the places before"

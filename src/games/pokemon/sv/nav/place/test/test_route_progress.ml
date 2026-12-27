@@ -14,6 +14,7 @@ let count = equal_to ~printer:string_of_int
 
 let test_a_place_is_behind_across_its_line _ =
   assert_that (left [ at 0. 5. ]) (count 3);
+  assert_that (Progress.behind (after [ at 0. 9.8 ])) (count 2);
   assert_that (left [ at 0. 9. ]) (count 3);
   assert_that (left [ at 0. 9.8 ]) (count 2);
   assert_that (left [ at (-4.) 15. ]) (count 2)

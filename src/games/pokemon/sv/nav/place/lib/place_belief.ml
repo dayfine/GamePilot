@@ -285,4 +285,9 @@ let look sticks t (picture : picture) =
   let t, believed = judged sticks t picture in
   ({ t with last = Some { picture; due; believed } }, believed)
 
+let take sticks t (picture : picture) =
+  let due = due sticks t ~t_ms:picture.taken_ms in
+  let t, believed = believe t picture ~late_s:t.seen.late_s As_counted in
+  { t with last = Some { picture; due; believed } }
+
 let last_verdict t = t.last
