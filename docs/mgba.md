@@ -53,7 +53,7 @@ again. It takes its paths from the environment, or from `~/.config/gamepilot/env
 | `GAMEPILOT_MGBA_APP` | the mGBA app | `/Applications/mGBA.app` |
 | `GAMEPILOT_STATES` | checkpoint start states, `<ID>.start.ss` | `~/.local/share/gamepilot/states` |
 | `GAMEPILOT_RUNS` | run records, one folder per run | `~/.local/share/gamepilot/runs` |
-| `GAMEPILOT_KEPT` | what each run keeps for good (kept and proof frames, `failure.png`, `failure.ss`, `run.json`), one folder per run; never cleaned up | `~/.local/share/gamepilot/kept` |
+| `GAMEPILOT_KEPT` | what each run keeps, one folder per run: kept and proof frames for good; a failure's `failure.png` and `failure.ss` for 30 days after the run ended, unless pinned (`gamepilot runs keep`) | `~/.local/share/gamepilot/kept` |
 | `GAMEPILOT_RUNS_GC` | `off` stops the cleanup after each run | on |
 | `GAMEPILOT_BIN` | the `gamepilot` binary; unset, the run scripts build it first | `src/_build/default/bin/gamepilot.exe` |
 | `GAMEPILOT_WATCH_LISTEN` | the watch pages' address; `127.0.0.1` keeps them on this machine | `0.0.0.0` |

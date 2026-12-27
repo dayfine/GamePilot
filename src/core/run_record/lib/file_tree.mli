@@ -10,6 +10,13 @@ val bytes_of : string list -> int
 val newest_mtime : string -> (float, string) result
 (** The latest mtime of a folder and its own entries (not deeper). *)
 
+val last_write_s : string -> float option
+(** {!newest_mtime}, or none when it cannot be read. *)
+
+val is_dir : string -> bool
+(** A real directory; a symlink to one is not, so a cleanup never reaches its
+    target. *)
+
 val keeping_mtime :
   string -> (unit -> (unit, string) result) -> (unit, string) result
 (** [keeping_mtime dir change] runs [change] and gives [dir] back the mtime it

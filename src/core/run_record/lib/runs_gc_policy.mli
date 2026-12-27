@@ -108,5 +108,6 @@ type kept = {
 
 val kept_plan : ttl -> now_s:float -> kept list -> string list
 (** The kept folders that go, in their order: the run ended [kept_s] ago, its
-    run folder is gone, and the folder holds no kept or proof frame and no
-    {!pin_name}: a failure's picture and state, with their records. *)
+    run folder is gone, and the folder holds a failure's picture or state, no
+    kept or proof frame and no {!pin_name}. A folder with none of these, such as
+    one made by hand, stays. *)

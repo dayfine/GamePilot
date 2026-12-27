@@ -190,6 +190,11 @@ type kept = {
 let pinned kept =
   List.mem pin_name kept.holds || List.exists is_kept_frame kept.holds
 
+(* A folder someone made there by hand has neither: it is not a run's to
+   remove. *)
+let holds_failure kept =
+  List.exists (fun name -> List.mem name failure_names) kept.holds
+
 let expired ttl ~now_s kept =
   match kept.ended with
   | Some ended -> now_s -. ended >= ttl.kept_s
@@ -198,7 +203,10 @@ let expired ttl ~now_s kept =
 let kept_plan ttl ~now_s kept =
   List.filter_map
     (fun k ->
-      if (not k.run_there) && (not (pinned k)) && expired ttl ~now_s k then
-        Some k.of_run
+      if
+        holds_failure k && (not k.run_there)
+        && (not (pinned k))
+        && expired ttl ~now_s k
+      then Some k.of_run
       else None)
     kept

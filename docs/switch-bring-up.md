@@ -331,7 +331,8 @@ and `--no-record` turns it off. `--record-every-ms 100 --record-width 1280` on `
 records ten frames a second at twice the width, for a run a reader's work is judged on afterwards
 (about 1.3 MB a second). At about 41 KB a frame, that is about 150 MB an hour of console time,
 so the frames and the wire log go 2 days after the run ended (`gamepilot runs gc`, `docs/mgba.md`);
-the failure frame and kept frames stay in `$GAMEPILOT_KEPT`.
+kept frames stay in `$GAMEPILOT_KEPT` for good, the failure frame for 30 days unless pinned
+(`gamepilot runs keep`).
 The hub's page of a finished run scrubs through them (`docs/design/Watch-Page.md`, Past runs).
 `gamepilot runs frames RUN_DIR [--step S] [--from S] [--to S] [--out FILE]` puts them in one image,
 a grid of 320x180 frames labelled with their time and event: at most 48, spread over the run or one

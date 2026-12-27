@@ -18,4 +18,5 @@ val run :
   report
 (** Removes the kept folders past their time ([apply] false: only counts);
     nothing when there is no kept folder yet. A run folder counts as gone when
-    it is at this call: {!Runs_gc} calls it after the run folders' own steps. *)
+    it is at this call: {!Runs_gc} calls it after the run folders' own steps, so
+    a dry run, which leaves those folders in place, can count fewer. *)

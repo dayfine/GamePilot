@@ -213,6 +213,12 @@ let kept_folders =
       (kept_of ~ended_days:400. ("PIN" :: failure_only))
       [];
     kept_goes "no end known: stays" (kept_of failure_only) [];
+    kept_goes "made by hand, no failure in it: stays"
+      (kept_of ~ended_days:400. [ "route.png"; "notes.md" ])
+      [];
+    kept_goes "a run's records alone: stays"
+      (kept_of ~ended_days:400. [ "run.json"; "summary.txt" ])
+      [];
   ]
 
 (* OUnit runs cases in forked workers that inherit one temp-name generator
@@ -415,7 +421,8 @@ let test_drop_keeps_mtime _ =
 
 (* Three failures' kept folders forty days after their runs ended, the run
    folders gone: the plain one goes; the one a person pinned stays, with the
-   reason; so does one whose run folder is still there. *)
+   reason; so does one whose run folder is still there, and a folder someone
+   made there by hand. *)
 let test_kept_folders _ =
   let runs_dir = temp_dir () and kept_dir = temp_dir () in
   let kept_run name =
@@ -431,6 +438,12 @@ let test_kept_folders _ =
   let pinned = kept_run "2026-01-01-01-x-testing-2" in
   let there = kept_run "2026-01-01-01-x-testing-3" in
   Sys.mkdir (Filename.concat runs_dir "2026-01-01-01-x-testing-3") 0o755;
+  let by_hand = Filename.concat kept_dir "route-pictures" in
+  Sys.mkdir by_hand 0o755;
+  write (Filename.concat by_hand "route.png") "png";
+  let old_s = now_s -. (40. *. day) in
+  Unix.utimes (Filename.concat by_hand "route.png") old_s old_s;
+  Unix.utimes by_hand old_s old_s;
   let gone_run = Filename.concat runs_dir "2026-01-01-01-x-testing-2" in
   assert_that
     (R.Kept_files.pin ~kept_dir ~run_dir:gone_run ~why:"the bug of #1")
@@ -457,7 +470,19 @@ let test_kept_folders _ =
   assert_that (run ~apply:true) one_kept;
   gone plain;
   exists (Filename.concat pinned "PIN");
-  exists (Filename.concat there "failure.png")
+  exists (Filename.concat there "failure.png");
+  exists (Filename.concat by_hand "route.png")
+
+(* "." from inside a run folder pins that run, not the kept folder's root. *)
+let test_pin_here _ =
+  let runs_dir = temp_dir () and kept_dir = temp_dir () in
+  let name = "2026-01-01-01-x-testing-1" in
+  let dir = make_run runs_dir name ~ended_ms:(Some (ms 1.)) [] in
+  assert_that
+    (R.Kept_files.pin ~kept_dir ~run_dir:(Filename.concat dir ".") ~why:"x")
+    (is_ok_and_holds __);
+  exists (Filename.concat (Filename.concat kept_dir name) "PIN");
+  gone (Filename.concat kept_dir "PIN")
 
 (* A run-shaped symlink in the runs folder is not a run folder: the gc never
    follows it into its target. *)
@@ -545,6 +570,7 @@ let () =
     >::: policy @ packing @ budget @ kept_folders
          @ [
              "kept folders past their time" >:: test_kept_folders;
+             "a pin of the folder one is in" >:: test_pin_here;
              "a runs folder over its budget" >:: test_budget;
              "a scratch runs folder" >:: test_on_disk;
              "the kept folder shares pictures" >:: test_kept_shares_pictures;

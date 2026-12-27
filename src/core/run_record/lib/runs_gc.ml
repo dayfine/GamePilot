@@ -29,7 +29,6 @@ let make ?(ttl = P.default_ttl) ?budget_bytes ?(apply = false) ~runs_dir
   { runs_dir; kept_dir; ttl; budget_bytes; apply; is_run }
 
 let field k = function `Assoc fields -> List.assoc_opt k fields | _ -> None
-let last_write_s dir = Result.to_option (File_tree.newest_mtime dir)
 
 (* A folder with no result may be in use whatever its run.json says: a console
    session's folder is used again without its run.json being written again. *)
@@ -37,9 +36,9 @@ let end_of_json ~now_s dir json =
   match (field "result" json, field "ended_ms" json) with
   | Some (`String r), Some (`Int ms) when r <> "" ->
       Some (float_of_int ms /. ms_per_s)
-  | Some (`String r), _ when r <> "" -> last_write_s dir
+  | Some (`String r), _ when r <> "" -> File_tree.last_write_s dir
   | _ ->
-      Option.bind (last_write_s dir) (fun last_write_s ->
+      Option.bind (File_tree.last_write_s dir) (fun last_write_s ->
           P.end_of_idle ~now_s ~last_write_s)
 
 let ended_s ~now_s dir =
@@ -48,18 +47,12 @@ let ended_s ~now_s dir =
     Option.bind
       (Result.to_option (Repo_io.Json_file.read run_json))
       (end_of_json ~now_s dir)
-  else last_write_s dir
-
-(* lstat: a symlink is not a run folder, so the gc never reaches its target. *)
-let is_dir path =
-  match io (fun () -> (Unix.lstat path).st_kind) with
-  | Ok S_DIR -> true
-  | Ok _ | Error _ -> false
+  else File_tree.last_write_s dir
 
 let is_run_folder o name =
   let dir = Filename.concat o.runs_dir name in
   (not (String.starts_with ~prefix:"." name))
-  && is_dir dir
+  && File_tree.is_dir dir
   && (o.is_run name || Sys.file_exists (Filename.concat dir "run.json"))
 
 let folder o ~now_s name : P.folder =

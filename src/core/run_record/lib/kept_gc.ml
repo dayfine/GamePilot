@@ -6,8 +6,6 @@ let ms_per_s = 1000.
 
 type report = { folders : int; bytes : int; errors : string list }
 
-let last_write_s dir = Result.to_option (File_tree.newest_mtime dir)
-
 let ended_ms = function
   | `Assoc fields -> List.assoc_opt "ended_ms" fields
   | _ -> None
@@ -19,15 +17,11 @@ let ended dir =
       (Repo_io.Json_file.read (Filename.concat dir "run.json"))
   with
   | Ok (Some (`Int ms)) -> Some (float_of_int ms /. ms_per_s)
-  | Ok _ | Error _ -> last_write_s dir
+  | Ok _ | Error _ -> File_tree.last_write_s dir
 
-(* lstat: a symlink is not a kept folder. *)
 let is_kept_folder ~kept_dir name =
   (not (String.starts_with ~prefix:"." name))
-  &&
-  match io (fun () -> (Unix.lstat (Filename.concat kept_dir name)).st_kind) with
-  | Ok S_DIR -> true
-  | Ok _ | Error _ -> false
+  && File_tree.is_dir (Filename.concat kept_dir name)
 
 let kept ~runs_dir ~kept_dir name : P.kept =
   {

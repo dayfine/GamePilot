@@ -34,6 +34,13 @@ let newest_mtime dir =
       Result.map (Float.max newest) (io (fun () -> (Unix.lstat child).st_mtime)))
     own children
 
+let last_write_s dir = Result.to_option (newest_mtime dir)
+
+let is_dir path =
+  match io (fun () -> (Unix.lstat path).st_kind) with
+  | Ok S_DIR -> true
+  | Ok _ | Error _ -> false
+
 let keeping_mtime dir change =
   let* st = io (fun () -> Unix.stat dir) in
   let* () = change () in
