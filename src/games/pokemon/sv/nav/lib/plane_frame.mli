@@ -1,6 +1,6 @@
-(** Someone standing on an area's plane and looking a way: where the places
-    around them are, ahead and to their right. A point is (along the plane's
-    heading 0, to its right), in seconds of running: a {!Goal_walk.pose}'s [y]
+(** Someone standing on a plane and looking a way: where the places around them
+    are, ahead and to their right. A point is (along the plane's heading 0, to
+    its right), in any one unit; on an area's plane, a {!Goal_walk.pose}'s [y]
     and [x]. Headings are degrees, right positive. GamePilot's own. *)
 
 type point = Recorded_path.point
