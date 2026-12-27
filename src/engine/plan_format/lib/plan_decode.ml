@@ -191,6 +191,12 @@ struct
         | Some n when n >= 0 -> Ok n
         | Some n -> F.error "%sretries is %d, not 0 or more." where n)
 
+  (* Retries belong to the metadata; under "execution" nothing reads them. *)
+  let no_execution_retries ~where execution =
+    if Option.is_some (F.find "retries" execution) then
+      F.error "%sexecution.retries is not read: put it in metadata." where
+    else Ok ()
+
   let promises ~where obj = C.postconditions_of_plan ~where obj
 
   let repeat_of ~where obj : (Plan.repeat, string) result =
@@ -263,6 +269,7 @@ struct
     let* retries = retries ~where:(metadata_where ^ "metadata.") metadata in
     let* postconditions = postconditions ~where:metadata_where metadata in
     let* execution = object_field ~where "execution" obj in
+    let* () = no_execution_retries ~where execution in
     (* The game before the events: their readers check args against it. *)
     let* game = F.string ~where "game" obj in
     let* checkpoint = checkpoint ~game ~where:inner_where inner in

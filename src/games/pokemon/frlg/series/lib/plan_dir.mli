@@ -15,14 +15,15 @@ val route_of_pairs : plan_dir:string -> (string * string) list -> string option
 
 val load_plan :
   ?route:string ->
+  ?retries:int ->
   ?options:Run_options.t ->
   plan_dir:string ->
   string ->
   (Pokemon_engine.Plan.t, string) result
-(** The checkpoint's plan, loaded with the run's [options] (default none) over
-    an egg_rng plan's parent and egg (Frlg_checkpoints.Egg_parent_plan), checked
-    (Frlg_checkpoints.Checkpoint_run.check_plan), its hunts given their time
-    limits (Frlg_actions.Hunt_time_limit). *)
+(** The checkpoint's plan, checked (Frlg_checkpoints.Checkpoint_run.check_plan):
+    [options] (default none) over an egg_rng plan's parent and egg
+    (Egg_parent_plan), hunts given their time limits (Hunt_time_limit), and
+    [retries] ([--retries]) in place of the plan's own. *)
 
 val promised_before :
   ?route:string ->

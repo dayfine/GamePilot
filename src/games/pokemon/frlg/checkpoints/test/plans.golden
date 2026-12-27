@@ -339,7 +339,7 @@ cerulean_east_wall: [run] route to CeruleanCity (26, 21) east
 cerulean_nurse_pre: [run] route to CeruleanCity_PokemonCenter_1F (7, 4) north
 heal_cerulean_pre: heal
 back_below_rival_bulbasaur: [run] route to CeruleanCity (23, 7) north
-retries 0
+retries 2
 postconditions:
 none
 no repeat
@@ -353,7 +353,7 @@ below_cerulean_ledge: [walk] route to CeruleanCity (25, 21)
 cerulean_sign_anchor: [walk] route to CeruleanCity (26, 21) east
 cerulean_nurse: [walk] route to CeruleanCity_PokemonCenter_1F (7, 4) north
 heal_cerulean: heal
-retries 0
+retries 2
 postconditions:
 none
 no repeat
@@ -4931,7 +4931,7 @@ frlg 01a-roamer-chip from anywhere outdoors: 3 game_action
 fly_celadon: [fly] game_action {"town":"CeladonCity"}
 haunter_lead: [party_swap] game_action {"species":"haunter","target_slot":1}
 chip_roamer: [roamer_catch] game_action {"species":"raikou","species_option":"target","ball":"luxury-ball","balls":60,"catcher":"haunter","catcher_level":100,"trap_move":"mean-look","chip_move":"night-shade","status_move":"hypnosis","chip_above_percent":67,"medicines":["full-restore","max-potion","hyper-potion"],"from_fly_spot":true,"mode":"chip"} time_limit_s 3600
-retries 0
+retries 30
 postconditions:
 none
 no repeat
@@ -4940,7 +4940,7 @@ frlg 01b-roamer-sleep from anywhere outdoors: 3 game_action
 fly_celadon: [fly] game_action {"town":"CeladonCity"}
 haunter_lead: [party_swap] game_action {"species":"haunter","target_slot":1}
 sleep_roamer: [roamer_catch] game_action {"species":"raikou","species_option":"target","ball":"luxury-ball","balls":60,"catcher":"haunter","catcher_level":100,"trap_move":"mean-look","chip_move":"night-shade","status_move":"hypnosis","chip_above_percent":67,"medicines":["full-restore","max-potion","hyper-potion"],"from_fly_spot":true,"mode":"bank"} time_limit_s 3600
-retries 0
+retries 30
 postconditions:
 none
 no repeat
@@ -4949,7 +4949,7 @@ frlg 02-roamer-catch from anywhere outdoors: 3 game_action
 fly_celadon: [fly] game_action {"town":"CeladonCity"}
 haunter_lead: [party_swap] game_action {"species":"haunter","target_slot":1}
 catch_roamer: [roamer_catch] game_action {"species":"raikou","species_option":"target","ball":"luxury-ball","balls":60,"catcher":"haunter","catcher_level":100,"trap_move":"mean-look","chip_move":"night-shade","status_move":"hypnosis","x_accuracy":2,"chip_above_percent":67,"medicines":["full-restore","max-potion","hyper-potion"],"from_fly_spot":true} time_limit_s 3600
-retries 0
+retries 30
 postconditions:
 none
 no repeat

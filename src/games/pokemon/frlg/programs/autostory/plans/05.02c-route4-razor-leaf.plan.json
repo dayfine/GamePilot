@@ -3,13 +3,13 @@
   "game": "frlg",
   "execution": {
     "menu": "full",
-    "retries": 2,
     "supplies": {
       "lead": "after_brock"
     }
   },
   "metadata": {
     "phase": "testing",
+    "retries": 2,
     "notes": "checkpoint: Bulbasaur route only: Route 4's grass west of Cerulean until Ivysaur reaches Lv24 (Razor Leaf at Lv22, in place of Growl), healing at the Cerulean Center every 10 battles, then the Center's heal and back to (23, 7), below the rival's trigger, for 05.02d."
   },
   "checkpoint": {

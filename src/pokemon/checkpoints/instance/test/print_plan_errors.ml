@@ -226,6 +226,8 @@ let repeat_cases =
           {|, "metadata": {"repeat": {"until": {"badges": 3}, "max_rounds": 3}}|}
         [] );
     ("negative retries", plan ~checkpoint:{|, "metadata": {"retries": -1}|} []);
+    ( "retries outside the metadata",
+      plan ~envelope:{|"execution": {"retries": 3}|} [] );
   ]
 
 let message text =

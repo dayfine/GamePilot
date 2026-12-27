@@ -151,6 +151,7 @@ let live_setup program (f : Pokemon_flags.flags) ~info ~world ~backend ~target
     save_after_pass = f.save_after_pass;
     close_game = f.close_game;
     home_tile = program.home_tile;
+    retries = f.retries;
     max_rounds = f.max_rounds;
     from_event = from_event f;
     console_id;
@@ -167,6 +168,7 @@ let run_census ~setup_for ~policy ~plan_dir ids =
         setup with
         save_after_pass = false;
         close_game = false;
+        retries = None;
         from_event = None;
       }
       ids ~after:None

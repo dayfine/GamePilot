@@ -63,6 +63,18 @@ let () =
   run_test_tt_main
     ("series_plans"
     >::: [
+           ( "load_plan: the plan's own retries, or --retries in their place"
+           >:: fun _ ->
+             let retries ?retries () =
+               Result.map
+                 (fun (plan : Pokemon_engine.Plan.t) -> plan.retries)
+                 (Plan_dir.load_plan ?retries ~plan_dir:(plan_dir "roaming_rng")
+                    "02-roamer-catch")
+             in
+             let are n = is_ok_and_holds (equal_to ~printer:string_of_int n) in
+             assert_that (retries ()) (are 30);
+             assert_that (retries ~retries:0 ()) (are 0);
+             assert_that (retries ~retries:4 ()) (are 4) );
            goal "goal_note: met" (Some true) " (goal met)";
            goal "goal_note: not met yet" (Some false) " (goal not met yet)";
            goal "goal_note: no goal" None "";

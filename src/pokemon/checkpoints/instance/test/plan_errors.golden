@@ -195,3 +195,5 @@ a repeat goal with an unknown field
   p.plan.json: checkpoint.metadata.repeat.until.badges is not a known field.
 negative retries
   p.plan.json: checkpoint.metadata.retries is -1, not 0 or more.
+retries outside the metadata
+  p.plan.json: execution.retries is not read: put it in metadata.
