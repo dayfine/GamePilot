@@ -37,12 +37,13 @@ let likely ground places =
   ((1. -. off.rarely) *. from [ 0.; off.near; off.usual ])
   +. (off.rarely *. from [ off.far; off.farthest ])
 
+(* None for a way that cannot be run. *)
 let risk ground (runs : Path.runs) path =
-  let places =
-    Option.fold ~none:[] ~some:(fun r -> r.Path.places) (runs path)
+  let of_run { Path.places; _ } =
+    (costs.fall *. likely (Ground_room.drops ground) places)
+    +. (costs.rock *. likely (Ground_room.rocks ground) places)
   in
-  (costs.fall *. likely (Ground_room.drops ground) places)
-  +. (costs.rock *. likely (Ground_room.rocks ground) places)
+  Option.map of_run (runs path)
 
 let straight landing heading =
   Path.straight Stays landing ~heading ~for_ms:straight_ms
@@ -54,7 +55,10 @@ let aside_of ground ~runs (landing : Sv_nav.Goal_walk.pose) ~course aside =
     if Float.abs off_camera > unseen_from then costs.unseen else 0.
   in
   let path = straight landing heading in
-  (risk ground runs path +. unseen +. (Float.abs aside /. costs.quarter), path)
+  let with_aside risk =
+    (risk +. unseen +. (Float.abs aside /. costs.quarter), path)
+  in
+  Option.map with_aside (risk ground runs path)
 
 let first ground ~runs ~course (landing : Sv_nav.Goal_walk.pose) way_on =
   let asides =
@@ -62,9 +66,12 @@ let first ground ~runs ~course (landing : Sv_nav.Goal_walk.pose) way_on =
       (2 * half_turn_degrees / every_degrees)
       (fun k -> float_of_int ((k * every_degrees) - half_turn_degrees))
   in
-  let on = Option.map (fun path -> (risk ground runs path, path)) way_on in
+  let on =
+    Option.bind way_on (fun path ->
+        Option.map (fun risk -> (risk, path)) (risk ground runs path))
+  in
   let cheaper (a, way) (b, other) = if b < a then (b, other) else (a, way) in
-  let ways = List.map (aside_of ground ~runs landing ~course) asides in
+  let ways = List.filter_map (aside_of ground ~runs landing ~course) asides in
   let first =
     Option.value on ~default:(infinity, straight landing landing.heading)
   in

@@ -26,13 +26,17 @@ let rock : Route.hazard =
     points = [ place (-1.) 7.; place 1. 7.; place 1. 9.; place (-1.) 9. ];
   }
 
-let through ?(ground = [ rock ]) from places =
-  Legs.through { ground = Room.known ground; line = places } ~runs from places
+let through ?(ground = [ rock ]) (from : Sv_nav.Goal_walk.pose) places =
+  Legs.through
+    { ground = Room.known ground; line = place from.x from.y :: places }
+    ~runs from places
 
 (* The least room on the way. *)
-let room path =
+let room_to hazards path =
   let run = Option.get (runs path) in
-  Room.along (Room.known [ rock ]) run.places
+  Room.along (Room.known hazards) run.places
+
+let room = room_to [ rock ]
 
 let test_straight_where_there_is_room _ =
   let places = [ place 2. 5.; place 2. 20. ] and from = pose 2. 0. 0. in
@@ -65,10 +69,42 @@ let test_a_first_place_no_turn_leads_to_is_left_out _ =
     (through ~ground:[] (pose 0. 0. 0.) [ place 1. 0.; place 0. 20. ])
     (is_some_and (field (fun path -> path.points) (equal_to [ place 0. 20. ])))
 
-(* No turn leads off the rock right ahead: the player runs all the same. *)
+(* From 0.1 inside the rock every way touches it; straight on leads 0.7 deep
+   into it. *)
 let test_the_most_room_where_none_is_free _ =
-  let from = pose 0. 6.8 0. in
-  assert_that (through from [ place 0. 20. ]) (is_some_and __)
+  assert_that
+    (through (pose 0.3 7.1 0.) [ place 0. 20. ])
+    (is_some_and
+       (field room
+          (all_of [ gt (module Float_ord) (-0.2); lt (module Float_ord) 0.1 ])))
+
+let drop points : Route.hazard = { id = "drop"; kind = Drop; points }
+
+(* Between the rock and the drop is the shorter way, 0.35 from both. *)
+let test_round_the_side_without_the_drop _ =
+  let drop = drop [ place 1.7 0.; place 1.7 12. ] in
+  assert_that
+    (through ~ground:[ rock; drop ] (pose 0.6 0. 0.) [ place 0. 20. ])
+    (is_some_and
+       (all_of
+          [
+            field room (ge (module Float_ord) 0.3);
+            field (room_to [ drop ]) (ge (module Float_ord) 0.8);
+          ]))
+
+(* The shortest way there starts out too near to the drop. *)
+let test_aside_of_the_camera_further_off_a_drop _ =
+  let drop = drop [ place 0.02 (-0.38); place 0.99 (-4.18) ] in
+  assert_that
+    (through ~ground:[ drop ] (pose 0. 0. 0.) [ place (-0.92) (-0.57) ])
+    (is_some_and (field (fun path -> path.camera) (equal_to Path.Follows)))
+
+(* The place to run to aside of the camera, but for the drop beside it. *)
+let test_not_aside_of_the_camera_along_a_drop _ =
+  let drop = drop [ place 1.3 (-3.); place 1.3 3. ] in
+  assert_that
+    (through ~ground:[ drop ] (pose 0. 0. 0.) [ place 1. (-0.5) ])
+    is_none
 
 let test_nowhere_to_run _ = assert_that (through (pose 0. 0. 0.) []) is_none
 
@@ -79,6 +115,9 @@ let () =
            "straight" >:: test_straight_where_there_is_room;
            "round" >:: test_round_a_rock_on_the_run;
            "no way free" >:: test_the_most_room_where_none_is_free;
+           "off a drop" >:: test_round_the_side_without_the_drop;
+           "aside, further off" >:: test_aside_of_the_camera_further_off_a_drop;
+           "aside by a drop" >:: test_not_aside_of_the_camera_along_a_drop;
            "too near" >:: test_a_place_too_near_to_turn_to;
            "left out" >:: test_a_first_place_no_turn_leads_to_is_left_out;
            "nowhere" >:: test_nowhere_to_run;

@@ -91,6 +91,11 @@ let cell_of grid (p : Route.point) =
   let along v low = Float.to_int (Float.round ((v -. low) /. cell_s)) in
   (along p.y grid.low.y * grid.columns) + along p.x grid.low.x
 
+(* The player stands in this cell, so a way may begin in it, however near its
+   middle is to a rock. *)
+let free_to_leave grid k =
+  if cost grid k = infinity then grid.costs.(k) <- lazy 1.
+
 (* What the straight leg costs. *)
 let leg_cost grid (a : Route.point) (b : Route.point) =
   let far = Route.distance a b in
@@ -135,8 +140,7 @@ type search = {
 
 (* On to a neighbour, if no cheaper way there is known. *)
 let reach grid { far; came } from next (k, half) =
-  let or_one cost = if Float.is_finite cost then cost else 1. in
-  let costs = half *. (or_one (cost grid from) +. cost grid k) in
+  let costs = half *. (cost grid from +. cost grid k) in
   let there = far.(from) +. costs in
   if there < far.(k) then (
     far.(k) <- there;
@@ -214,6 +218,7 @@ let from ground ~line ~off_drops here places =
   let found margin =
     let grid = make cost_at ~margin (here :: List.map fst goals) in
     let start = cell_of grid here in
+    free_to_leave grid start;
     let found =
       search grid start (List.map (fun (goal, _) -> cell_of grid goal) goals)
     in
@@ -227,7 +232,7 @@ let from ground ~line ~off_drops here places =
       in
       let tight =
         match pulled_tight grid here (between @ [ goal ]) with
-        | [] -> [ goal ]
+        | [] -> between @ [ goal ]
         | legs -> legs
       in
       (costs, tight @ rest)

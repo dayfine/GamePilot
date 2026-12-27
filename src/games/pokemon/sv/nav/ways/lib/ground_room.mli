@@ -44,4 +44,4 @@ val from_around :
   ground -> rings:float list -> Sv_rules.Goal_route.point list -> float list
 (** For a start not well known: the least over the way's places, moved to begin
     on rings so wide round its first, 0 being the way itself; those that begin
-    inside a rock are left out. *)
+    inside a rock or on a drop's line are left out. *)

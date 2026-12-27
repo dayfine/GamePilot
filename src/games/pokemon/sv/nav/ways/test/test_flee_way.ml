@@ -67,6 +67,21 @@ let test_a_rock_rather_than_a_drop _ =
     (first [ across Drop 3.; across Rock (-4.5) ])
     (sideways (field Float.abs (gt (module Float_ord) 70.)))
 
+(* The way on would go over the drop, and starts too near to turn to. *)
+let test_a_way_that_cannot_be_run_is_left_out _ =
+  let near =
+    { straight with points = [ { x = 0.; y = 1. }; { x = 0.; y = 5. } ] }
+  in
+  let drop = hazard Drop [ (-9., 3.); (9., 3.) ] in
+  assert_that
+    (first ~way_on:near [ drop ])
+    (sideways (field Float.abs (gt (module Float_ord) 60.)));
+  assert_that
+    (Sv_ways.Flee_way.first Room.open_ground
+       ~runs:(fun _ -> None)
+       ~course:90. landing (Some near))
+    (sideways (float_equal 0.))
+
 let () =
   run_test_tt_main
     ("flee way"
@@ -74,4 +89,5 @@ let () =
            "free" >:: test_the_way_on_where_it_is_free;
            "a rock" >:: test_away_from_a_rock_the_landing_may_be_near;
            "a drop" >:: test_a_rock_rather_than_a_drop;
+           "not to be run" >:: test_a_way_that_cannot_be_run_is_left_out;
          ])

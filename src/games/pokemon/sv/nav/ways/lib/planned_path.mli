@@ -37,7 +37,7 @@ val straight :
 val first : int -> t -> t
 (** No more than so many ms of it. *)
 
-val left : t -> Sv_rules.Goal_route.point -> t
+val rest_from : t -> Sv_rules.Goal_route.point -> t
 (** The path for a player who is here by now: without the points already behind,
     but always with the last. *)
 

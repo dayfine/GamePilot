@@ -12,4 +12,4 @@ val first :
   Planned_path.t
 (** From the counted landing: the way on that is given, if any, or 6 s straight
     in the direction [course] or in one aside of it, the camera left as it is.
-*)
+    One that [runs] refuses is left out; were all refused, straight on. *)

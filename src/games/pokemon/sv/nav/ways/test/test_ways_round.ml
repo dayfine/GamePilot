@@ -14,7 +14,7 @@ let hazard kind points : Route.hazard =
 let rock = hazard Rock [ (-1., 4.); (1., 4.); (1., 6.); (-1., 6.) ]
 let line = [ place 0. 0.; place 0. 10.; place 0. 20. ]
 
-let from ?(off_drops = 0.) ground =
+let from ?(off_drops = 0.) ?(line = line) ground =
   Ways.from (Room.known ground) ~line ~off_drops
 
 let at x y = equal_to (place x y)
@@ -44,9 +44,9 @@ let room ground way =
   in
   List.fold_left Float.min infinity (go way)
 
-let keeps ground ~room:least =
+let keeps ?(start = place 0. 0.) ground ~room:least =
   matching ~msg:"touches it" (fun way ->
-      let least_met = room ground (place 0. 0. :: way) in
+      let least_met = room ground (start :: way) in
       if least_met >= least then Some (List.length way) else None)
 
 let test_round_a_rock _ =
@@ -54,28 +54,60 @@ let test_round_a_rock _ =
     (from [ rock ] (place 0. 0.) left)
     (elements_are [ keeps [ rock ] ~room:0.3 (le (module Int_ord) 5) ])
 
-(* A drop to the right of the rock, 1.5 off it: the way goes left. *)
+(* Where the way passes the rock: right of it, or left. *)
+let sideways check =
+  field
+    (fun way ->
+      let x (p : Route.point) = p.x in
+      List.fold_left
+        (fun far x -> if Float.abs x > Float.abs far then x else far)
+        0. (List.map x way))
+    check
+
+let to_the_right = sideways (gt (module Float_ord) 1.)
+let to_the_left = sideways (lt (module Float_ord) (-1.))
+
+(* A drop to the right of the rock, 1.5 off it: the shortest way runs between
+   them, and to the left where more room to the drop is asked for. *)
 let test_keeps_off_a_drop _ =
-  let ground = [ rock; hazard Drop [ (2.5, 0.); (2.5, 12.) ] ] in
+  let drop = hazard Drop [ (2.5, 0.); (2.5, 12.) ] in
+  let start = place 0.5 0. in
+  assert_that (from [ rock; drop ] start left) (elements_are [ to_the_right ]);
   assert_that
-    (from ~off_drops:0.8 ground (place 0.5 0.) left)
-    (each (keeps ground ~room:0.3 __))
+    (from ~off_drops:1.2 [ rock; drop ] start left)
+    (elements_are
+       [ all_of [ to_the_left; keeps ~start [ drop ] ~room:1.2 __ ] ])
+
+let test_near_the_line _ =
+  let by x = [ place 0. 0.; place x 5.; place 0. 10. ] in
+  let way x = from ~line:(by x) [ rock ] (place 0. 0.) [ place 0. 10. ] in
+  assert_that (way 1.8) (elements_are [ to_the_right ]);
+  assert_that (way (-1.8)) (elements_are [ to_the_left ])
 
 let test_no_way_out _ =
   let wall = [ (-2., -2.); (2., -2.); (2., 2.); (-2., 2.); (-2., -2.) ] in
   assert_that (from [ hazard Wall wall ] (place 0. 0.) left) is_empty
 
-(* The middle of the player's own cell is too near to the rock, so no leg from
-   there has a cost: straight on, for others to judge. *)
+(* The middle of the player's own cell is too near to the rock. *)
 let test_from_right_at_a_rock _ =
-  let goal = place (-2.96) 2.04 in
+  let start = place 1.13 6.13 in
   assert_that
-    (from [ rock ] (place 1.13 6.13) [ goal ])
-    (elements_are [ equal_to [ goal ] ])
+    (from [ rock ] start [ place (-2.96) 2.04 ])
+    (elements_are [ keeps ~start [ rock ] ~room:0.1 (gt (module Int_ord) 1) ])
 
 let test_joins_a_later_place _ =
   let near = [ place 0. 2.; place 0. 8.; place 0. 20. ] in
   assert_that (from [] (place 0. 0.) near) (size_is 2)
+
+(* Straight to the second place, which costs less than by the first. *)
+let test_the_cheapest_first _ =
+  assert_that
+    (from [] (place 0. 0.) [ place 3. 4.; place 0. 8. ])
+    (elements_are
+       [
+         elements_are [ at 0. 8. ];
+         field (List.mem (place 3. 4.)) (equal_to true);
+       ])
 
 let () =
   run_test_tt_main
@@ -87,4 +119,6 @@ let () =
            "no way out" >:: test_no_way_out;
            "right at a rock" >:: test_from_right_at_a_rock;
            "a later place" >:: test_joins_a_later_place;
+           "near the line" >:: test_near_the_line;
+           "the cheapest first" >:: test_the_cheapest_first;
          ])

@@ -41,7 +41,7 @@ let test_the_first_part _ =
   assert_that (Path.first 3_000 two) (equal_to two)
 
 let test_the_points_left _ =
-  let left x y = points (Path.left path (place x y)) in
+  let left x y = points (Path.rest_from path (place x y)) in
   assert_that (left 1. 2.) (equal_to path.points);
   assert_that (left 2. 4.2) (equal_to [ place 5. 4.; place 5. 9. ]);
   assert_that (left 5. 6.) (equal_to [ place 5. 9. ]);

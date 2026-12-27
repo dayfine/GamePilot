@@ -36,7 +36,7 @@ let rec from_along along at passed = function
   | last -> last
 
 (* The axes of a line are the other way round. *)
-let left t (at : Route.point) =
+let rest_from t (at : Route.point) =
   let start : Route.point = { x = t.from.x; y = t.from.y } in
   let on_line (p : Route.point) = (p.y, p.x) in
   let line =
