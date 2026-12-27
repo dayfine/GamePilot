@@ -10,7 +10,7 @@
 type t = {
   ingame_offset : int option;
       (** The location's own in-game offset; [None]: it has learned none, and
-          the sequence's console-wide one applies. *)
+          {!Switch_calibration_entry.ingame_offset} says which one applies. *)
   csf_offset : float option;
       (** The CSF offset the rolling calibration left here; [None]: none. *)
   miss_history : Rng_miss_history.t;

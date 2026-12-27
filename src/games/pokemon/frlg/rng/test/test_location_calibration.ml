@@ -2,8 +2,8 @@
    and the version 3 file's "locations"): Sweet Scent at Victory Road 2F lands
    near -22 on console B, outdoor routes near -11, so the "wild" sequence keeps
    each location's in-game offset, CSF offset, misses and landing record apart;
-   a location that learned nothing falls back to the plain "wild" entry, as an
-   old file's. *)
+   a location that learned nothing falls back to its measured siblings', then to
+   the plain "wild" entry, as an old file's. *)
 
 open OUnit2
 open Matchers
@@ -114,6 +114,65 @@ let with_temp_path f =
       Sys.rmdir dir)
     (fun () -> f path)
 
+let chamber name = Printf.sprintf "tanoby_ruins_%s_chamber" name
+
+(* Three chambers measured, one of them far off. *)
+let chambers =
+  List.fold_left
+    (fun e (name, offset) ->
+      C.with_ingame_offset ~location:(chamber name) e Wild offset)
+    outdoor
+    [ ("liptoo", -23); ("rixy", -40); ("scufib", -21) ]
+
+(* The encounter table's own names for the seven. *)
+let chambers_in_the_table () =
+  Yojson.Safe.from_file "../../assets/encounter_slots_firered.json"
+  |> Yojson.Safe.Util.member "grass"
+  |> Yojson.Safe.Util.keys
+  |> List.filter (String.starts_with ~prefix:"tanoby_ruins_")
+
+let siblings_and_itself location =
+  List.sort String.compare (location :: Sibling_locations.of_location location)
+
+let sibling_tests =
+  let dilford = chamber "dilford" in
+  [
+    ( "a new chamber starts from the middle of its siblings" >:: fun _ ->
+      assert_that
+        (C.ingame_offset ~location:dilford chambers Wild)
+        (equal_to ~printer:show_int (-23)) );
+    ( "from the lower middle of two" >:: fun _ ->
+      let two =
+        C.with_ingame_offset ~location:(chamber "liptoo")
+          (C.with_ingame_offset ~location:(chamber "rixy") outdoor Wild (-24))
+          Wild (-22)
+      in
+      assert_that
+        (C.ingame_offset ~location:dilford two Wild)
+        (equal_to ~printer:show_int (-24)) );
+    ( "and from that offset's parity" >:: fun _ ->
+      assert_that (C.csf_offset ~location:dilford chambers Wild) is_none );
+    ( "its own offset comes first" >:: fun _ ->
+      let own = C.with_ingame_offset ~location:dilford chambers Wild (-26) in
+      assert_that
+        (C.ingame_offset ~location:dilford own Wild)
+        (equal_to ~printer:show_int (-26)) );
+    ( "with no chamber measured it reads the plain wild offset" >:: fun _ ->
+      assert_that
+        (C.ingame_offset ~location:dilford outdoor Wild)
+        (equal_to ~printer:show_int (-11)) );
+    ( "the table's seven chambers are siblings of each other" >:: fun _ ->
+      let all = List.sort String.compare (chambers_in_the_table ()) in
+      assert_that (List.length all) (equal_to ~printer:show_int 7);
+      assert_that
+        (List.map siblings_and_itself all)
+        (each (equal_to ~printer:(String.concat ", ") all)) );
+    ( "a place without siblings is not moved by the chambers" >:: fun _ ->
+      assert_that
+        (C.ingame_offset ~location:route chambers Wild)
+        (equal_to ~printer:show_int (-11)) );
+  ]
+
 let file_tests =
   [
     ( "locations round-trip through the version 3 file" >:: fun _ ->
@@ -214,4 +273,5 @@ let exclusion_tests =
 
 let () =
   run_test_tt_main
-    ("location_calibration" >::: lookup_tests @ file_tests @ exclusion_tests)
+    ("location_calibration"
+    >::: lookup_tests @ sibling_tests @ file_tests @ exclusion_tests)

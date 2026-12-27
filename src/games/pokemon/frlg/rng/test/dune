@@ -107,6 +107,7 @@
 (test
  (name test_location_calibration)
  (modules test_location_calibration)
+ (deps ../../assets/encounter_slots_firered.json)
  (libraries ounit2 matchers yojson gamepilot.frlg_rng))
 
 (test

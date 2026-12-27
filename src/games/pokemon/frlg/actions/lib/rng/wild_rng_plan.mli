@@ -245,7 +245,7 @@ val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> t -> t
 (** Applies a persisted per-console Switch calibration entry to [t], combining
     [boot_offset_ms], [seed_shift] (wrapping 16-bit), and the entry's in-game
     offset for its method's sequence ({!Frlg_rng.Press_sequence.wild}) at
-    [t.location], else the sequence's console-wide one (0 when none). *)
+    [t.location], as {!Frlg_rng.Switch_rng_calibration.ingame_offset}. *)
 
 val apply_timing_delta : boot_delta_ms:int -> ingame_delta:int -> t -> t
 (** Adds [boot_delta_ms] to [t.boot_offset_ms] and [ingame_delta] to

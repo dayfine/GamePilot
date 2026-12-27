@@ -80,13 +80,29 @@ let learned values sequence =
 let sequence_ingame_offset entry sequence =
   Option.value (learned entry.ingame_offsets sequence) ~default:0
 
-(* The location's own value, else the sequence's console-wide one. *)
-let ingame_offset ?location entry sequence =
-  let own =
-    Option.bind location (fun l ->
-        (located entry sequence l).Location_calibration.ingame_offset)
+let own_ingame_offset entry sequence location =
+  (located entry sequence location).Location_calibration.ingame_offset
+
+(* The middle offset of the location's siblings that have one (the lower of two
+   middles). *)
+let sibling_ingame_offset entry sequence location =
+  let measured =
+    Sibling_locations.of_location location
+    |> List.filter_map (own_ingame_offset entry sequence)
+    |> List.sort compare
   in
-  match own with Some n -> n | None -> sequence_ingame_offset entry sequence
+  List.nth_opt measured ((List.length measured - 1) / 2)
+
+(* The location's own value, else its siblings'. *)
+let location_ingame_offset entry sequence location =
+  match own_ingame_offset entry sequence location with
+  | Some n -> Some n
+  | None -> sibling_ingame_offset entry sequence location
+
+let ingame_offset ?location entry sequence =
+  match Option.bind location (location_ingame_offset entry sequence) with
+  | Some n -> n
+  | None -> sequence_ingame_offset entry sequence
 
 (* [offsets] with [sequence]'s set to [value], in {!Press_sequence.all} order. *)
 let with_offset offsets sequence value =
@@ -108,14 +124,17 @@ let with_ingame_offset ?location entry sequence offset =
         ingame_offsets = with_offset entry.ingame_offsets sequence offset;
       }
 
-(* A location that learned its own in-game offset keeps its own CSF offset
-   (none: the offset's parity); one that learned nothing takes the sequence's
-   pair. *)
+(* A CSF offset goes with its in-game offset: a location with one of its own or
+   its siblings' has its own CSF offset or none (the in-game offset's parity);
+   any other takes the sequence's pair. *)
 let csf_offset ?location entry sequence =
-  match Option.map (located entry sequence) location with
-  | Some { csf_offset = Some c; _ } -> Some c
-  | Some { ingame_offset = Some _; _ } -> None
-  | _ -> learned entry.csf_offsets sequence
+  let own l = (located entry sequence l).Location_calibration.csf_offset in
+  match Option.bind location own with
+  | Some c -> Some c
+  | None -> (
+      match Option.bind location (location_ingame_offset entry sequence) with
+      | Some _ -> None
+      | None -> learned entry.csf_offsets sequence)
 
 let with_csf_offset ?location entry sequence csf =
   match location with
