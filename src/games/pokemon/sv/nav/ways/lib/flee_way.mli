@@ -1,16 +1,24 @@
-(** The first way after a flee, when only the counted landing says where the
-    player is: it may be a second of running off, and now and then far more. The
-    fewer of those landings a way meets a known rock or a drop from, the better,
-    a drop being worst; against that it weighs how far the way turns aside, and
+(** The first way after a flee, before a place is read: the player may stand a
+    second of running from the landing, and now and then far more. The fewer of
+    those places a way meets a known rock or a drop from, the better, a drop
+    being worst; a rock counts most in the first second, as a place read by then
+    changes the way. Against that it weighs how far the way turns aside, and
     that the camera does not show it. GamePilot's own. *)
+
+type off = {
+  usually : float list;
+  rarely : float list;  (** about one time in eight *)
+}
+(** How far from the landing the player may stand, in seconds of running. *)
 
 val first :
   Ground_room.ground ->
+  off:off ->
   runs:Planned_path.runs ->
   course:float ->
   Sv_motion.Goal_walk.pose ->
   Planned_path.t option ->
   Planned_path.t
-(** From the counted landing: the way on that is given, if any, or 6 s straight
-    in the direction [course] or in one aside of it, the camera left as it is.
-    One that [runs] refuses is left out; were all refused, straight on. *)
+(** From the landing: the way on that is given, if any, or 6 s straight in the
+    direction [course] or in one aside of it, the camera left as it is. One that
+    [runs] refuses is left out; were all refused, straight on. *)

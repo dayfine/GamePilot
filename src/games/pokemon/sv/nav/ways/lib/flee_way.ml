@@ -1,16 +1,8 @@
 module Path = Planned_path
 
-type off = {
-  near : float;
-  usual : float;
-  far : float;
-  farthest : float;
-  rarely : float;  (** how likely the player stands as far off as these two *)
-}
+type off = { usually : float list; rarely : float list }
 
-(* How far off the counted landing the player may stand, in seconds of running.
-   *)
-let off = { near = 0.53; usual = 1.05; far = 2.; farthest = 3.6; rarely = 0.12 }
+let how_rarely = 0.12
 
 type costs = { fall : float; rock : float; unseen : float; quarter : float }
 
@@ -32,23 +24,35 @@ let share rooms =
   | _ -> float_of_int (List.length met) /. float_of_int (List.length rooms)
 
 (* How likely the way comes to one of these. *)
-let likely ground places =
+let likely ground off places =
   let from rings = Ground_room.from_around ground ~rings places |> share in
-  ((1. -. off.rarely) *. from [ 0.; off.near; off.usual ])
-  +. (off.rarely *. from [ off.far; off.farthest ])
+  ((1. -. how_rarely) *. from off.usually) +. (how_rarely *. from off.rarely)
 
-(* None for a way that cannot be run. *)
-let risk ground (runs : Path.runs) path =
+(* The first place changes the way about so long after the flee; seldom does none
+   come. *)
+let until_a_place_ms = 1_000
+let no_place = 0.1
+
+let before_a_place places =
+  let { Ground_room.every_ms; _ } = Ground_room.looked_along in
+  List.filteri (fun i _ -> i * every_ms <= until_a_place_ms) places
+
+(* None for a way that cannot be run. A walk gets off a rock it touches, so a far
+   one counts less; a drop ends it. *)
+let risk ground off (runs : Path.runs) path =
   let of_run { Path.places; _ } =
-    (costs.fall *. likely (Ground_room.drops ground) places)
-    +. (costs.rock *. likely (Ground_room.rocks ground) places)
+    let rock = likely (Ground_room.rocks ground) off in
+    (costs.fall *. likely (Ground_room.drops ground) off places)
+    +. (costs.rock *. rock (before_a_place places))
+    +. (costs.rock *. no_place *. rock places)
   in
   Option.map of_run (runs path)
 
 let straight landing heading =
   Path.straight Stays landing ~heading ~for_ms:straight_ms
 
-let aside_of ground ~runs (landing : Sv_motion.Goal_walk.pose) ~course aside =
+let aside_of ground ~off ~runs (landing : Sv_motion.Goal_walk.pose) ~course
+    aside =
   let heading = course +. aside in
   let off_camera = Sv_rules.Goal_route.wrap (heading -. landing.heading) in
   let unseen =
@@ -58,9 +62,10 @@ let aside_of ground ~runs (landing : Sv_motion.Goal_walk.pose) ~course aside =
   let with_aside risk =
     (risk +. unseen +. (Float.abs aside /. costs.quarter), path)
   in
-  Option.map with_aside (risk ground runs path)
+  Option.map with_aside (risk ground off runs path)
 
-let first ground ~runs ~course (landing : Sv_motion.Goal_walk.pose) way_on =
+let first ground ~off ~runs ~course (landing : Sv_motion.Goal_walk.pose) way_on
+    =
   let asides =
     List.init
       (2 * half_turn_degrees / every_degrees)
@@ -68,10 +73,12 @@ let first ground ~runs ~course (landing : Sv_motion.Goal_walk.pose) way_on =
   in
   let on =
     Option.bind way_on (fun path ->
-        Option.map (fun risk -> (risk, path)) (risk ground runs path))
+        Option.map (fun risk -> (risk, path)) (risk ground off runs path))
   in
   let cheaper (a, way) (b, other) = if b < a then (b, other) else (a, way) in
-  let ways = List.filter_map (aside_of ground ~runs landing ~course) asides in
+  let ways =
+    List.filter_map (aside_of ground ~off ~runs landing ~course) asides
+  in
   let first =
     Option.value on ~default:(infinity, straight landing landing.heading)
   in

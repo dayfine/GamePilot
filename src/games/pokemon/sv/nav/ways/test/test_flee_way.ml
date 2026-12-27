@@ -33,9 +33,13 @@ let straight : Path.t =
     ending = Last_point;
   }
 
+(* As far off as the counted landing is. *)
+let off : Sv_ways.Flee_way.off =
+  { usually = [ 0.; 0.53; 1.05 ]; rarely = [ 2.; 3.6 ] }
+
 let first ?way_on ?(course = 0.) hazards =
-  Sv_ways.Flee_way.first (Room.known hazards) ~runs:Straight_runs.runs ~course
-    landing way_on
+  Sv_ways.Flee_way.first (Room.known hazards) ~off ~runs:Straight_runs.runs
+    ~course landing way_on
 
 (* Its one point, as a direction. *)
 let sideways check =
@@ -71,6 +75,18 @@ let test_a_rock_rather_than_a_drop _ =
     (first [ across Drop 3.; across Rock (-4.5) ])
     (sideways (field Float.abs (gt (module Float_ord) 70.)))
 
+(* A place comes before the walk is at the far one. *)
+let test_from_the_nearer_of_two_rocks _ =
+  let across y ~left ~right =
+    hazard Rock
+      [ (left, y); (right, y); (right, y +. 0.5); (left, y +. 0.5); (left, y) ]
+  in
+  let near = across 1.6 ~left:(-3.) ~right:0.4 in
+  let far = across 5. ~left:0.5 ~right:9. in
+  assert_that
+    (first ~way_on:straight [ near; far ])
+    (sideways (gt (module Float_ord) 10.))
+
 (* The way on would go over the drop, and starts too near to turn to. *)
 let test_a_way_that_cannot_be_run_is_left_out _ =
   let near =
@@ -81,7 +97,7 @@ let test_a_way_that_cannot_be_run_is_left_out _ =
     (first ~way_on:near [ drop ])
     (sideways (field Float.abs (gt (module Float_ord) 60.)));
   assert_that
-    (Sv_ways.Flee_way.first Room.open_ground
+    (Sv_ways.Flee_way.first Room.open_ground ~off
        ~runs:(fun _ -> None)
        ~course:90. landing (Some near))
     (sideways (float_equal 0.))
@@ -94,5 +110,6 @@ let () =
            "a rock" >:: test_away_from_a_rock_the_landing_may_be_near;
            "the camera" >:: test_where_the_camera_looks;
            "a drop" >:: test_a_rock_rather_than_a_drop;
+           "the nearer rock" >:: test_from_the_nearer_of_two_rocks;
            "not to be run" >:: test_a_way_that_cannot_be_run_is_left_out;
          ])
