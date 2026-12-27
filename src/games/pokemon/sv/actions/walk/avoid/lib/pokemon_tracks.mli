@@ -53,7 +53,8 @@ val by_tilt : scale
 val speed : ?scale:scale -> walk:float * float -> track -> float * float
 (** The speed on the plane to plan with, for the walk at [walk]: none until it
     stands out of its own uncertainty, sooner for one coming at the walk. With
-    {!by_tilt} it must stand out by more, and none counts in a first moment. *)
+    {!by_tilt} it must stand out by more, and none counts in a track's first
+    moment. *)
 
 val confirmed : ?scale:scale -> track -> bool
 (** Seen {!confirm_hits} times, with {!by_tilt} also over a moment, or once when
@@ -90,4 +91,5 @@ val carried :
   onto:Sv_motion.Plane_frame.t ->
   track list ->
   track list
-(** Each as far from [onto], and moving so from there, as it was from [from]. *)
+(** The tracks when the walk's plane is laid anew: each is seen from [onto], and
+    moves, as it was from [from]. *)

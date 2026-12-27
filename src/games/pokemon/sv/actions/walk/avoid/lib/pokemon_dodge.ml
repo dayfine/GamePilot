@@ -42,7 +42,8 @@ let on_plane t p =
 let at t = Sv_motion.Walk_pose.at t.pose
 let heading t = Sv_motion.Walk_pose.heading t.pose
 
-(* The tracks are kept along the walk's line, whichever way the walk looks. *)
+(* The tracks are kept along the plane's heading 0, whichever way the walk
+   looks. *)
 let line_frame pose : Sv_motion.Plane_frame.t =
   { at = Sv_motion.Walk_pose.at pose; heading = 0. }
 

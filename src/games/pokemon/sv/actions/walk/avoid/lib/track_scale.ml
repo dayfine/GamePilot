@@ -91,8 +91,8 @@ let by_tilt =
     or_stands = true;
   }
 
-(* The variance of a sighting at ([ra], [rc]) from the walk, along and across
-   the line. *)
+(* The variance, along and across the camera's view, of a sighting [ra] ahead of
+   the player and [rc] to their side. *)
 let measured_variance camera (ra, rc) =
   let z = Float.hypot ra rc +. camera.behind in
   let range = camera.feet_px *. z *. z /. camera.px_range

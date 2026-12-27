@@ -62,11 +62,13 @@ let seen_enough t pokemon =
     t
     (List.init Sv_avoid.Pokemon_tracks.confirm_hits Fun.id)
 
-(* Passed 1.5 s ago, it is behind the walk and not gone from its view alone. *)
+(* Unseen for 1.5 s, but behind the walk, where the camera does not show it. *)
 let one_passed_is_remembered _ =
   let t = seen_enough Pokemon_dodge.on_line [ at 1. 0.3 ] in
   let later = Pokemon_dodge.moved t ~dt_ms:1500. ~deg:0. in
-  assert_bool "remembered" (Pokemon_dodge.avoiding later)
+  assert_that
+    (Pokemon_dodge.avoiding later)
+    (equal_to ~printer:string_of_bool true)
 
 let turn pokemon =
   Pokemon_dodge.turn (seen_enough Pokemon_dodge.on_line pokemon) pokemon

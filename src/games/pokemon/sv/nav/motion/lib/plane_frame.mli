@@ -9,9 +9,6 @@ type point = Recorded_path.point
 type t = { at : point; heading : float }
 (** Someone who stands there and looks that way. *)
 
-val radians : float -> float
-(** Degrees in radians. *)
-
 val of_pose : Goal_walk.pose -> t
 (** The player, looking as the camera does. *)
 

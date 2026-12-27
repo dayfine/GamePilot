@@ -139,7 +139,7 @@ let moved ?(scale = fixed) ~from ~dt tracks =
 let facing heading t =
   if heading = t.axes then t
   else
-    let by = Frame.radians (heading -. t.axes) in
+    let by = Overworld_camera.radians (heading -. t.axes) in
     let a, c = Axis_filter.turned ~c:(cos by) ~s:(sin by) t.a t.c in
     { t with axes = heading; a; c }
 

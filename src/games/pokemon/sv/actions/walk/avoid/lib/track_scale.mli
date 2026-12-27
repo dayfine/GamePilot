@@ -50,5 +50,5 @@ val by_tilt : t
 (** For places by {!Sv_walk.Tilted_camera}, for looks up to 0.4 s apart. *)
 
 val measured_variance : camera -> float * float -> float * float
-(** The variance, along and across the line, of a sighting that far from the
-    walk along and across it. *)
+(** The variance, along and across the camera's view, of a sighting that far
+    ahead of the player and to their side. *)
