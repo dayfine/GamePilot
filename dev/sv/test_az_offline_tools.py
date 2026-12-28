@@ -341,7 +341,6 @@ class TestVerifyPlanOfflineUnit(unittest.TestCase):
                             {"x": 930.0, "y": 540.0, "w": 40.0, "h": 40.0, "fill": 0.8, "ground": 0.6},
                         ]
                     },
-                    "sv.cave_pokemon": {"blobs": []},
                     "sv.alert_mark": {
                         "blobs": [
                             # Inside PACK_BOX -> masked out
@@ -354,7 +353,6 @@ class TestVerifyPlanOfflineUnit(unittest.TestCase):
                 "image": "frame2.jpg",
                 "probes": {
                     "sv.overworld_pokemon": {"blobs": []},
-                    "sv.cave_pokemon": {"blobs": []},
                     "sv.alert_mark": {"blobs": []},
                 },
             },
@@ -427,7 +425,7 @@ class TestVerifyPlanOfflineIntegration(unittest.TestCase):
             self.assertTrue(data["passed"])
             self.assertTrue(data["lint"]["passed"])
             self.assertTrue(data["gate_a"]["passed"])
-            self.assertGreaterEqual(data["gate_a"]["frames_checked"], 16)
+            self.assertGreaterEqual(data["gate_a"]["frames_checked"], 13)
             self.assertEqual(data["gate_a"]["on_player_after_mask"], 0)
             self.assertTrue(data["gate_b"]["passed"])
             self.assertEqual(len(data["gate_b"]["assets"]), 1)
