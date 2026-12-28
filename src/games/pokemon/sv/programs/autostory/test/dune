@@ -59,3 +59,19 @@
   yojson
   gamepilot.sv_rules
   gamepilot.sv_plan_format))
+
+(test
+ (name test_routes_can_be_walked)
+ (modules test_routes_can_be_walked)
+ (deps
+  (glob_files ../routes/*.json)
+  (glob_files ../grounds/*.json))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways
+  gamepilot.sv_place
+  gamepilot.sv_plan_format))
