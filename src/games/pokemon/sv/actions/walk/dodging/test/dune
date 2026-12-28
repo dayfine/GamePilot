@@ -25,6 +25,7 @@
   test_planned_turn
   test_next_sticks
   test_walk_afresh
+  test_dodge_batch
   test_place_way
   test_place_way_walks)
  (modules
@@ -42,6 +43,7 @@
   test_next_sticks
   made_up_source
   test_walk_afresh
+  test_dodge_batch
   test_place_way
   test_place_way_walks
   led_by_places

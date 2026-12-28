@@ -9,7 +9,9 @@ type weighed = {
       (** with the tilt counted up to this frame's picture, and told of a rock
           that holds the player *)
   walk : state;  (** what it knows then; the turn asked for is [turn.want] *)
-  turn_due : bool;  (** whether to stop the batch for the turn asked for *)
+  turn_due : bool;
+      (** whether the turn asked for is due; true for a walk that stands too,
+          which is not to be stopped for it *)
 }
 (** What a frame comes to. *)
 

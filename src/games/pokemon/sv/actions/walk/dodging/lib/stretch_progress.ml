@@ -21,4 +21,8 @@ let into_tail t ~ms = { t with tail = true; tail_left = t.tail_left - ms }
 let onto_stands t =
   { t with parts = Walk_stands.standing_now t.parts; tail = false }
 
+let ms_left ~hold_ms ~tail ~deg ~ms =
+  let gone = if tail then ms else Sv_avoid.Line_place.progress ~deg ~ms in
+  hold_ms - max 0 (min hold_ms (int_of_float gone))
+
 let along t ~ends_facing = { t with ends_facing }

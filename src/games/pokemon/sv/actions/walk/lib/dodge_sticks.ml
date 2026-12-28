@@ -66,13 +66,9 @@ let last_moving moves =
 let started (state : state) ~start moves =
   { state with blind_until = max (swing_end ~at:start moves) state.blind_until }
 
-(* Recording uses progress along the line; tail uses wall clock. *)
 let left_at (state : state) ~start ~hold_ms at_ms =
-  let ms = at_ms -. start in
-  let gone =
-    if state.tail then ms else Line_place.progress ~deg:state.deg ~ms
-  in
-  hold_ms - max 0 (min hold_ms (int_of_float gone))
+  Sv_dodging.Stretch_progress.ms_left ~hold_ms ~tail:state.tail ~deg:state.deg
+    ~ms:(at_ms -. start)
 
 let resumed (state : state) w ~deg =
   {
