@@ -78,3 +78,8 @@
   gamepilot.sv_rules
   gamepilot.sv_motion
   gamepilot.sv_ways))
+
+(test
+ (name test_leg_progress)
+ (modules test_leg_progress)
+ (libraries ounit2 matchers gamepilot.sv_rules gamepilot.sv_ways))

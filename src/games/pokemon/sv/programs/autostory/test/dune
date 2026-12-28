@@ -1,4 +1,19 @@
 (test
+ (name test_legs_on_recorded_walks)
+ (modules test_legs_on_recorded_walks)
+ (deps
+  leg_walks.json
+  (glob_files ../routes/*.json)
+  (glob_files ../grounds/*.json))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_ways
+  gamepilot.sv_plan_format))
+
+(test
  (name test_opening_movie)
  (modules test_opening_movie)
  (deps ../plans/00.01-opening-movie.plan.json bedroom.probes.jsonl)
