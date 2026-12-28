@@ -127,7 +127,7 @@ let test_line (path, probes) =
         (equal_to ~printer:string_of_bool (Option.is_some (wanted path).edge))
 
 (* How many of the line's columns move further than [edge_moves_at_most] in one
-   shift or another: at trees, at rocks and bodies in the grass, and where the
+   shift or another, or lose the line: at trees, at rocks and bodies in the grass, and where the
    ground behind them is green in some. *)
 let columns_that_jump =
   [
@@ -137,7 +137,7 @@ let columns_that_jump =
     ("shaded-cliff", 5);
     ("station-2-from-lawn", 3);
     ("station-2-from-terrace", 13);
-    ("nurse-menu-cancel", 17);
+    ("nurse-menu-cancel", 26);
     ("girafarig-low-in-sun", 29);
     ("none-white-flowers", 0);
     ("raichu-downhill", 11);
@@ -164,19 +164,24 @@ let jumps_mid_picture =
     "nurse-menu-cancel";
   ]
 
-(* The line's points with the furthest each moves in the shifted copies. *)
+(* The line's points with the furthest each moves in the shifted copies,
+   endlessly far where a copy has no line. *)
 let moves (path, probes) =
   let copies =
     List.filter_map
       (fun (copy, probes) ->
-        if name_of copy = name_of path then line probes else None)
+        if name_of copy = name_of path then
+          Some (Option.value ~default:[] (line probes))
+        else None)
       shifted
   in
   let furthest (x, y) =
     let moved copy =
-      Option.map (fun row -> Float.abs (row -. y)) (Grass_edge.row_at copy x)
+      match Grass_edge.row_at copy x with
+      | Some row -> Float.abs (row -. y)
+      | None -> Float.infinity
     in
-    (x, List.fold_left Float.max 0. (List.filter_map moved copies))
+    (x, List.fold_left Float.max 0. (List.map moved copies))
   in
   List.map furthest (Option.value ~default:[] (line probes))
 
