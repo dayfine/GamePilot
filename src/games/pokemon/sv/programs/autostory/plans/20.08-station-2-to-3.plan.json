@@ -1,0 +1,99 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the walk: places read on a map of our own runs; the battle: fork AutoStory segment 37 checkpoint 98",
+    "notes": "Starts inside Research Station 2, before Lock 2's console, and ends before Research Station 3's door. The walk needs GAMEPILOT_SV_PLACE_MAPS, the folder of the route's maps: it steers itself from the places its pictures show and dodges wild Pok\u00e9mon."
+  },
+  "checkpoint": {
+    "id": "20.08-station-2-to-3",
+    "title": "Area Zero: Research Station 2 to Research Station 3",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is inside Research Station 2, before Lock 2's console.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward out of the station's door.",
+        "args": {
+          "by": "on_foot",
+          "segments": [
+            {
+              "back_ms": 3200
+            }
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "Wait out the loading screen.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside_station_2",
+        "kind": "ensure_overworld",
+        "why": "Outside Research Station 2, facing the slope down.",
+        "args": {}
+      },
+      {
+        "id": "camera_low",
+        "kind": "walk",
+        "why": "Camera low, standing.",
+        "args": {
+          "by": "on_foot",
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "segments": [
+            {
+              "pitch": "low"
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_station_3",
+        "kind": "walk",
+        "why": "The route's places lead it down the slope and round the rocks to the scene before Station 3, and it ends once the scene's first dialog box is up.",
+        "args": {
+          "by": "on_foot",
+          "route": "station-2-to-3",
+          "wild": "flee_and_go",
+          "end": "dialog_race"
+        }
+      },
+      {
+        "id": "station_3_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 600,
+        "why": "Great Tusk in Scarlet, Iron Treads in Violet, fought beside Arven. The lead is the one the League left in front: Liquidation, then Play Rough.",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [2, 0]
+        }
+      },
+      {
+        "id": "scene_over",
+        "kind": "mash_until_overworld",
+        "why": "A through the talk after the battle, to the overworld before Station 3's door.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
