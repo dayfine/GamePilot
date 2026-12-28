@@ -1,9 +1,8 @@
 # SV: a long walk as a few legs that can be checked
 
-Status (2026-12-28): **a route is one file. Checkpoints 20.04, 20.06 and 20.08 walk three of them
-through their places. The described legs are read and checked, and steer nothing yet.** The console
-runs below are older: Python tools beside the program, which are not on `main`, steered them. Maps:
-[Area Zero atlas](../../roadmap/sv-area-zero-atlas.md).
+This page is the design. How much of it is built stands in the
+[roadmap](../../roadmap/sv-wild-pokemon-avoidance.md), rows P9 to P11; which walks run by their
+places, and the maps, stand in the [Area Zero atlas](../../roadmap/sv-area-zero-atlas.md).
 
 ## Why
 
@@ -15,10 +14,10 @@ going, so nothing can tell that it went wrong. A leg says it.
 
 Under `src/games/pokemon/sv/programs/autostory/`:
 
-- `routes/<name>.json`: one walk. `read_by` says what tells where the player is (today only
-  `"maps"`, the maps of points found in the picture), `ground` names the ground it runs over, then
-  come the places from the start (`from`, `via`, `goal`), how long it may run with no place
-  believed (`unplaced_s`), and the same walk as a person would describe it (`described`).
+- `routes/<name>.json`: one walk. `read_by` says what tells where the player is: `"maps"`, the maps of
+  points found in the picture. `ground` names the ground it runs over. Then come the places from the
+  start (`from`, `via`, `goal`), how long it may run with no place believed (`unplaced_s`), and the
+  same walk as a person would describe it (`described`).
 - `grounds/<name>.json`: what stands on an area's plane (rocks, drops, walls), and the id of the
   set of `maps` that has this plane. Every route over the area names this one file.
 
@@ -77,12 +76,12 @@ like, and what reads it. A leg:
 Only `leg`, `go` and `until` are required.
 
 `Described_route_decode` refuses unknown fields and words, no legs or headings, a heading outside
--180 to 180, two legs, landmarks or sights of one name, a landmark or sight that a leg names but that
-is not described, and a landmark that no leg names. A landmark or sight that ends a leg must have a
-`read_by`; a landmark that only confirms may be without. Here `read_by` is text for a person: the check is that it is
-there, not that the reader works.
+-180 to 180, two legs, landmarks or sights of one name, a landmark or sight that a leg names but
+that is not described, and a landmark that no leg names. A landmark or sight that ends a leg must
+have a `read_by`; a landmark that only confirms may be without. The decoder checks only that it is
+there: a `read_by` that no reader goes by is text for a person.
 
-**In `described`, heading 0 is the ahead of the ground's plane.** On the three routes so far that is
+**In `described`, heading 0 is the ahead of the ground's plane.** On the routes so far that is
 the way the camera faces at the start, before any stick. For Station 2 to 3 the camera's view lay
 about 1° to the right of it: -0.2, 3.7, 0.7, 1.4 and 2.5° in tries 9 to 13 (median 1.4, spread 4).
 
@@ -101,7 +100,8 @@ what is better worked out:
 5. Time is counted in seconds of running. A dodge counts neither toward the time nor as a wrong
    direction.
 6. There is no earliest time.
-7. There are no `inputs` and no `if_lost`: the sticks are laid from the places while the walk runs.
+7. There are no `inputs` and no `if_lost`: the sticks are laid while the walk runs, from the places
+   or, where there is none, from the leg.
 
 The measured ground (rocks, drops) is in the ground's file. It and the maps it is drawn on come from
 our own hand drive and runs only. The runs below used an older ground, in which the source of some
@@ -110,6 +110,7 @@ player's place in maps made from that video.
 
 ## On the console
 
+These runs were steered by Python tools beside the program, which are not on `main`.
 Station 2 to 3 in Violet, on 2026-12-25, with four legs in an earlier wording. Each run went from the save inside
 Station 2 into Station 3, nothing was saved, and nobody helped on the way. Run names are
 `2026-12-25-99.92-area-zero-s2-s3-in-one-run-testing-<n>`.
@@ -129,20 +130,26 @@ What these runs do not show:
   That was changed afterwards and has not been on the console since.
 - One section, one game, one save, one day. Scarlet and the other sections are untested.
 
-## What the program itself does not do yet
+## How a walk uses its legs
 
-- The described legs do not steer a walk; the places do.
-- Nothing keeps a walk in its corridor by the picture alone, or connects the picture to a leg's
-  `until`.
-- A reader finds the huts (`Station_huts`), but no walk uses it.
-- It does not tell which leg it is on, or that a leg has failed.
+1. **The places steer wherever one is believed.** The legs are for the stretches where none is.
+2. **A walk is on one leg at a time, in order, and never stands still to decide.** The player runs on
+   along the leg while its `until` is read picture after picture, and goes over to the next leg, still
+   running, once enough pictures in a row agree, so that one odd picture ends nothing. A `sight` ends
+   the leg at once.
+3. **Without a place it runs along the leg's heading and stays in the corridor.** What blocks one
+   side makes it lean to the other. Of the edges, only a `drop` that the leg names may make it turn
+   or slow down.
+4. **A landmark gives the heading while it is in view.** It is read again in every picture as the
+   player runs, and the heading follows it. The last leg to a station heads for the huts.
+5. **Each kind of landmark has a reader of its own**, which goes by the name in `read_by`. A walk is
+   given the readers and asks only those its leg names, so a new kind changes no other code than the
+   list of readers.
+6. **Each part is logged before it steers.** It reads beside a walk that the places steer, and steers
+   once what it logged is right.
 
 ## Questions answered
 
 1. **Passed checkpoints** stay as they are. Descriptive legs are separate copies.
 2. **When a walk goes wrong** it recovers in the same run; it does not go back to the station.
 3. **The cavern to Station 4** comes later, from inferred inputs. No hand drive is needed.
-
-## Next
-
-The program follows the described legs, one part above at a time.

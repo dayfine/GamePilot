@@ -44,6 +44,7 @@ type t = {
   mutable read_from : float;  (** when the ground's motion was turned on *)
   search : t -> Wire.probe_spec -> Wire.probe_result;
       (** a map search's answer; a map's hash is its points *)
+  grass_ahead : t -> bool;  (** whether the ground ahead shows as grass *)
 }
 
 val frame_ms : float
@@ -56,6 +57,7 @@ val make :
   ?rock:rock ->
   ?tilt:float ->
   ?search:(t -> Wire.probe_spec -> Wire.probe_result) ->
+  ?grass_ahead:(t -> bool) ->
   (t -> unit) ->
   t
 (** The function is asked before each picture is shown. The camera looks [tilt]

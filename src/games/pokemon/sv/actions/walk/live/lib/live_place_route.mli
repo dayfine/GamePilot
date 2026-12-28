@@ -1,10 +1,12 @@
 (** A walk by a route's places on the console: {!Sv_dodging.Place_way} on the
-    places {!Place_reader} reads while the walk runs. GamePilot's own. *)
+    places {!Place_reader} reads while the walk runs, with {!Leg_log}.
+    GamePilot's own. *)
 
 val with_way :
   delays:Sv_motion.Loop_delays.t ->
   picture:Wire.box ->
   reader:Place_reader.t option ->
+  legs:Leg_log.t ->
   routes:(string * Sv_rules.Goal_route.t) list ->
   log:(string -> unit) ->
   route:string ->
