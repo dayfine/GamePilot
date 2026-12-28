@@ -206,6 +206,14 @@ held() { # name: the design doc written by design() goes to the user
 design 'It ends on `Map_walk.Battle_over`\nand reads `src/a.ml`.\n' \
     'It ends on `Walk_interrupt.Battle_over` and\nreads `src/b/a.ml`.\n'
 has "a design doc with renamed code names, wrapped anew, merges" "exit 0" "$(merge 7 --message m)"
+design '[`Old.t`](../../src/old.mli)\n' '[`New.t`](../../src/new.mli)\n'
+has "a design doc with a renamed code name and its link merges" "exit 0" "$(merge 7 --message m)"
+design '[`Old.t`](a.md)\n' '[`New.t`](b.md)\n'
+held "a design doc that links another page"
+design '`Old.t`: [this module](../../src/a.ml).\n' '`New.t`: [this module](../../src/b.ml).\n'
+held "a design doc whose words link another module"
+design '`Old.t`: [`src/a.ml`](../../src/a.ml).\n' '`New.t`: [`src/a.ml`](../../src/b.ml).\n'
+held "a design doc whose path links another file"
 design 'It ends on `Old.t`.\n' 'It never ends on `New.t`.\n'
 held "a design doc with other words"
 design '`Rules` uses `Plan`.\n' '`Plan` uses `Rules`.\n'
