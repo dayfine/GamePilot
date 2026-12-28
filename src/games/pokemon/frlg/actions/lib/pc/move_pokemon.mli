@@ -27,6 +27,11 @@ val find_box1 : game_steps -> int -> (unit, Pokemon_engine.Failure.cause) result
 (** With the hand on the box title, RIGHT until the Stars wallpaper shows, at
     most this many times: Box 1. Fails as [box_one_unread]. *)
 
+val shows_box1 : game_steps -> bool
+(** With the hand on the title, whether the box shown is marked as Box 1: named
+    BOX1, or Stars under a name of the player's own. Another box may carry the
+    mark too, until {!find_named_box1} has found one only. *)
+
 val find_named_box1 : game_steps -> (int, Pokemon_engine.Failure.cause) result
 (** How many RIGHTs from the box shown to Box 1, all 14 looked at and the same
     one shown again: the box named BOX1, or the one with Stars under a name of

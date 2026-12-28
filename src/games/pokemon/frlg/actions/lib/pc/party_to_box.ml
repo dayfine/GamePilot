@@ -147,22 +147,40 @@ let place ~log (steps : M.game_steps) species (to_ : P.slot) =
   log (Printf.sprintf "PC move: %s party -> %s." species where);
   Ok ()
 
-let open_at_box (steps : M.game_steps) box =
+type last_box = int option ref
+
+(* Box 1 the shorter way from the box the PC was left on, its mark checked
+   (Move_pokemon.shows_box1); None when it is not there. *)
+let revisit_box1 (steps : M.game_steps) last_box =
+  Option.bind last_box (fun from ->
+      M.scroll_title steps ~from ~to_:1;
+      if M.shows_box1 steps then Some 1 else None)
+
+(* The box shown, all 14 looked at. *)
+let search_boxes steps =
+  let total = Pc_box_walk.total_boxes in
+  Result.map
+    (fun turns -> ((total - turns) mod total) + 1)
+    (M.find_named_box1 steps)
+
+let open_at_box ~(last_box : last_box) (steps : M.game_steps) box =
   steps.open_move_pokemon ();
   steps.press Wire.Up;
-  match M.find_named_box1 steps with
-  | Ok turns ->
-      let from =
-        ((Pc_box_walk.total_boxes - turns) mod Pc_box_walk.total_boxes) + 1
-      in
-      Ok (M.scroll_title steps ~from ~to_:box)
+  let shown =
+    match revisit_box1 steps !last_box with
+    | Some box1 -> Ok box1
+    | None -> search_boxes steps
+  in
+  last_box := Option.map (Fun.const box) (Result.to_option shown);
+  match shown with
+  | Ok from -> Ok (M.scroll_title steps ~from ~to_:box)
   | Error _ as e ->
       steps.close ();
       e
 
-let run ~log (steps : M.game_steps) (t : Pc_deposit_steps.target) (to_ : P.slot)
-    =
-  let* () = open_at_box steps to_.box in
+let run ~log ~last_box (steps : M.game_steps) (t : Pc_deposit_steps.target)
+    (to_ : P.slot) =
+  let* () = open_at_box ~last_box steps to_.box in
   let* () = M.from_title_to_pos steps ~box:to_.box to_.pos in
   let* () = check_empty steps to_ in
   let* () = M.from_pos_to_title steps ~box:to_.box to_.pos in

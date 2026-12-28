@@ -28,9 +28,11 @@ type pc = {
   mutable which_pc : bool;  (** "Which PC should be accessed?" printing. *)
   stuck : bool;
   late_list : bool;
+  box : S.screen;  (** What the box screen reads as. *)
 }
 
-let pc ?(stuck = false) ?(late_list = false) ?(cursor = 0) ?menu screen =
+let pc ?(stuck = false) ?(late_list = false) ?(cursor = 0) ?(box = S.Box_grid)
+    ?menu screen =
   {
     screen;
     cursor;
@@ -40,6 +42,7 @@ let pc ?(stuck = false) ?(late_list = false) ?(cursor = 0) ?menu screen =
     which_pc = false;
     stuck;
     late_list;
+    box;
   }
 
 let label g =
@@ -96,7 +99,7 @@ let press g (p : P.press) =
     | Pc_list, A when g.cursor = 1 -> menu g "ITEM STORAGE"
     | Pc_list, Up -> g.cursor <- max 0 (g.cursor - 1)
     | Pc_list, Down -> g.cursor <- g.cursor + 1
-    | Storage_menu, A when g.cursor = 2 -> go g Box_grid 0
+    | Storage_menu, A when g.cursor = 2 -> go g g.box 0
     | Storage_menu, Down -> g.cursor <- g.cursor + 1
     | Storage_menu, Up -> g.cursor <- g.cursor - 1
     | Storage_menu, B -> go g Overworld 0
@@ -129,6 +132,10 @@ let walk_cases =
     case "open: the PC list's cursor on another PC goes up"
       (walk Pc_box.to_box_screen (pc ~cursor:1 Pc_list))
       (S.screen_name Box_grid ^ " after [UP A DOWN DOWN A]");
+    case
+      "open: a box whose wallpaper reads as the box chooser is the box screen"
+      (walk Pc_box.to_box_screen (pc ~cursor:2 ~box:Box_chooser Storage_menu))
+      (S.screen_name Box_chooser ^ " after [A]");
     case "open: a screen that never settles fails after the looks"
       (walk Pc_box.to_box_screen (pc ~stuck:true Overworld))
       (failure "the box screen did not open");

@@ -129,6 +129,7 @@ let action_context t : Game_actions.context =
     options = t.config.program_options;
     console_id = t.config.console_id;
     open_stage = t.config.open_stage;
+    last_box = ref None;
   }
 
 (* A game action that passed leaves the player where its [declared_after]

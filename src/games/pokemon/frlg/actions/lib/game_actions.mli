@@ -15,6 +15,8 @@ type context = {
           (the SID Finder's trainer ids). *)
   open_stage : string -> (string option, string) result;
       (** {!Checkpoint_game.config}. *)
+  last_box : Party_to_box.last_box;
+      (** The box this run's last store to a chosen slot left the PC on. *)
 }
 
 val perform :

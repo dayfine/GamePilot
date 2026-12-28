@@ -20,7 +20,7 @@ let rec read_grid steps tries =
   | read -> read
 
 let run ~log steps (slot : P.slot) =
-  let* () = Party_to_box.open_at_box steps.move slot.box in
+  let* () = Party_to_box.open_at_box ~last_box:(ref None) steps.move slot.box in
   let grid = read_grid steps grid_reads in
   steps.move.close ();
   match Option.map (fun g -> List.nth_opt g slot.pos) grid with
