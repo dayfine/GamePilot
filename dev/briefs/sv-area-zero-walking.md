@@ -1,6 +1,6 @@
 ---
 class: sv-area-zero-walking
-targets: sv.autostory/20.0?-area-zero-*, sv.autostory/20.08-station-2-to-3, sv.autostory/20.1?-area-zero-*
+targets: sv.autostory/20.0?-area-zero-*, sv.autostory/20.06-station-1-to-2, sv.autostory/20.08-station-2-to-3, sv.autostory/20.1?-area-zero-*
 resource: console-a
 status: checked
 ---

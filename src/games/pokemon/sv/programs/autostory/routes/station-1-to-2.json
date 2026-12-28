@@ -1,0 +1,135 @@
+{
+  "read_by": "maps",
+  "ground": "from-station-1",
+  "from": {
+    "right": 0,
+    "ahead": 0,
+    "heading": 0
+  },
+  "via": [
+    {
+      "right": 0.2,
+      "ahead": 3.4
+    },
+    {
+      "right": -2.0,
+      "ahead": 9.2
+    },
+    {
+      "right": -3.6,
+      "ahead": 10.8
+    },
+    {
+      "right": -10.8,
+      "ahead": 13.6
+    },
+    {
+      "right": -18.0,
+      "ahead": 17.6
+    },
+    {
+      "right": -21.0,
+      "ahead": 18.4
+    },
+    {
+      "right": -29.8,
+      "ahead": 18.2
+    },
+    {
+      "right": -36.4,
+      "ahead": 16.2
+    },
+    {
+      "right": -44.8,
+      "ahead": 13.4
+    },
+    {
+      "right": -50.8,
+      "ahead": 11.6
+    },
+    {
+      "right": -52.55,
+      "ahead": 10.35
+    },
+    {
+      "right": -53.4,
+      "ahead": 9.55
+    },
+    {
+      "right": -54.1,
+      "ahead": 9.38
+    },
+    {
+      "right": -55.2,
+      "ahead": 9.15
+    },
+    {
+      "right": -56.8,
+      "ahead": 8.4
+    },
+    {
+      "right": -63.4,
+      "ahead": 5.2
+    }
+  ],
+  "goal": {
+    "right": -65.78,
+    "ahead": 3.17
+  },
+  "unplaced_s": 25,
+  "described": {
+    "legs": [
+      {
+        "leg": "along the rim to the bare ground",
+        "note": "left round the terrace with the chasm on the left, past the slab and the big tree",
+        "go": {
+          "heading_deg": [0, -20, -70, -60, -90, -105]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_least": 0.5
+        },
+        "until": {
+          "surface": "grass",
+          "at_most": 0.2
+        }
+      },
+      {
+        "leg": "down the rocky ramp to the lawn",
+        "note": "between the rock piles on the right and the chasm on the left",
+        "go": {
+          "heading_deg": [-105, -120]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_most": 0.2
+        },
+        "until": {
+          "surface": "grass",
+          "at_least": 0.5
+        }
+      },
+      {
+        "leg": "over the lawn to the huts",
+        "go": {
+          "heading_deg": [-120, -125]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_least": 0.5
+        },
+        "until": {
+          "sight": "dialog"
+        }
+      }
+    ],
+    "landmarks": [],
+    "sights": [
+      {
+        "sight": "dialog",
+        "looks": "the text box of the scene before Research Station 2",
+        "read_by": "the walk itself: a dialog box that stays up for 0.3 s ends it"
+      }
+    ]
+  }
+}
