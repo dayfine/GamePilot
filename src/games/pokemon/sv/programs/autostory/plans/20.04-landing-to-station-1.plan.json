@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "retries": 0,
-    "source": "the walk: places read on maps of our own runs; the battle: the fork's Area Zero segment, Station 1",
+    "source": "the walk: places read on maps of our own runs; the battle: fork AutoStory segment 35 checkpoint 94",
     "notes": "Starts where the glide of 20.02 lands and ends before Research Station 1's door. The walk needs GAMEPILOT_SV_PLACE_MAPS, a folder with the route's maps: it steers itself from the places its pictures show and dodges wild Pok\u00e9mon."
   },
   "checkpoint": {

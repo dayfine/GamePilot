@@ -133,7 +133,7 @@
           "at_least": 0.5
         },
         "until": {
-          "heading_deg": -70
+          "heading_deg": -45
         }
       },
       {
@@ -154,7 +154,7 @@
         "leg": "down the dirt slope to the huts",
         "note": "round the end of the fence, then down with the edge on the right",
         "go": {
-          "heading_deg": [23, 53, 49]
+          "heading_deg": [18, 53, 83, 56]
         },
         "shows": {
           "landmark": "huts"

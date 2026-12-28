@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "hand probe on console A (Scarlet, 2026-12-14) from 20.01's end; the stick shapes match the fork's checkpoint 93 tail",
-    "notes": "From 20.01's end in the Zero Gate hall: on foot up, then up-right along the yellow floor arrows into the elevator, which rides down by itself; forward to the door until the Professor's check, then A through the scene on the platform and the glide down. Ends on the crater floor by the first research station."
+    "notes": "From 20.01's end in the Zero Gate hall: on foot up, then up-right along the yellow floor arrows into the elevator, which rides down by itself; forward to the door until the Professor's check, then A through the scene on the platform and the glide down. Ends on the crater's first lawn."
   },
   "checkpoint": {
     "id": "20.02-zero-gate-descent",
