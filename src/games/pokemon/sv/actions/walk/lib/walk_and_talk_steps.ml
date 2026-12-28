@@ -25,7 +25,11 @@ let nothing =
     north = None;
   }
 
-type raced_frame = { screen : screen; t_ms : float; battle_slot : int option }
+type raced_frame = {
+  screen : screen;
+  measured : Effects.measurements;
+  battle_slot : int option;
+}
 
 type game_steps = {
   read_screen : unit -> screen;
@@ -57,6 +61,7 @@ type game_steps = {
   record_flee : float -> unit;
   minimap_unlocked : unit -> bool;
   record_minimap_unlocked : unit -> unit;
+  delays : Sv_motion.Loop_delays.t;
   submit : Wire.command list -> unit;
   queue : Wire.command list -> unit;
   wait_until : float -> unit;
@@ -64,8 +69,11 @@ type game_steps = {
   race_battle : Wire.command list -> stop:(raced_frame -> bool) -> bool;
   race_dodging :
     Wire.command list ->
+    walk:Sv_dodging.Frame_listener.walk ->
+    probes:Wire.probe_spec list ->
     started:(float -> unit) ->
-    stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
+    stop:(raced_frame -> Sv_avoid.Seen_on_run.t -> bool) ->
+    keep:(unit -> bool) option ->
     bool;
   race_corridor :
     Wire.command list ->
@@ -259,13 +267,13 @@ let hold_steps steps ~name ~by ~until ~wild ~face_heading :
    it across the piece's resumes). *)
 let race_until_battle steps heading cs : Timed_sticks.cut option =
   let gone_at = ref None in
-  let stop ({ screen; t_ms; battle_slot } : raced_frame) =
+  let stop ({ screen; measured; battle_slot } : raced_frame) =
     if screen.overworld then (
       gone_at := None;
       Option.iter
         (fun n -> heading := Some (Camera_turn.heading_of_north_angle n))
         screen.north)
-    else if Option.is_none !gone_at then gone_at := Some t_ms;
+    else if Option.is_none !gone_at then gone_at := Some measured.t_ms;
     Option.is_some battle_slot
   in
   if steps.race_battle cs ~stop then
@@ -327,6 +335,7 @@ let end_steps steps ~name ~wild : Walk_end.game_steps =
     walk = walk_steps steps ~name;
     race = race_story steps;
     battle_start = battle_start_steps steps ~name;
+    push_dodging = None;
     orthworm =
       {
         read_orthworm = steps.read_orthworm;

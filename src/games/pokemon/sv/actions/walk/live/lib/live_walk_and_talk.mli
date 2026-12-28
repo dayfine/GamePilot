@@ -19,16 +19,16 @@ val memory : unit -> memory
 
 val run :
   ?memory:memory ->
-  ?place_log:Live_place_log.t ->
+  ?listeners:Sv_dodging.Frame_listener.t list ->
+  delays:Sv_motion.Loop_delays.t ->
   picture:Wire.box ->
   log:(string -> unit) ->
   Live_overworld.templates ->
   (Sv_walk.Walk_and_talk.game_steps -> (unit, Engine_run.Failure.cause) result) ->
   (unit, Engine_run.Failure.cause) result
-(** [run ~picture ~log t play] plays one event's step with the game picture at
-    [picture], its probes subscribed unless held already ({!holding_probes}).
-    The run's events share [memory] ({!type-memory}) and [place_log], which logs
-    where a dodging walk's pictures put the player. *)
+(** Plays one event's step with the game picture at [picture], its probes
+    subscribed unless held already ({!holding_probes}); a run's events share
+    [memory]. The [listeners] hear of a dodging walk's frames. *)
 
 val olive_roll :
   Sv_walk.Walk_and_talk.game_steps ->
@@ -39,6 +39,7 @@ val olive_roll :
     {!Sv_walk.Olive_course.run} inside the Cortondo Olive Roll arena. *)
 
 val end_save :
+  delays:Sv_motion.Loop_delays.t ->
   picture:Wire.box ->
   log:(string -> unit) ->
   Live_overworld.templates ->

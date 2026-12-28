@@ -1,6 +1,13 @@
 (* The mark stands over its Pokémon's head, off its middle by less than this
    share of its width. *)
 let over_head = 0.75
+let half_turn_deg = 180.
+let centre_x = Sv_rules.Camera_focal.full_hd_width_px /. 2.
+
+let bearing mark =
+  let x, _ = Sv_readers.Alert_mark.centre mark in
+  atan ((x -. centre_x) /. Sv_rules.Camera_focal.full_hd_px)
+  *. half_turn_deg /. Float.pi
 
 let under (mark : Sv_readers.Alert_mark.mark) pokemon =
   let x, y = Sv_readers.Alert_mark.centre mark in

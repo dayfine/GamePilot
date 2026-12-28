@@ -213,9 +213,9 @@ type t = {
           no camera turn. Default [false]: the camera turns to each leg. *)
   dodge_pokemon : bool;
       (** A plan's ["dodge_pokemon": true] on timed sticks with
-          ["wild": "flee_and_go"]: the sticks turned around wild Pokémon, and
-          off walls and ledges even with none in view; a fall fails the walk,
-          [leg_fell]. GamePilot's own. Default [false]. *)
+          ["wild": "flee_and_go"]: the sticks turned around wild Pokémon and
+          from a rock that holds the player, then back to their line. On foot
+          every [wild] but [Fight] does so without it. GamePilot's own. *)
   no_dialog : bool;
       (** A plan's ["no_dialog": true] on timed sticks with
           ["wild": "flee_and_go"]: a dialog that cuts the leg (on open ground, a

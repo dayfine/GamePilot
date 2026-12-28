@@ -145,8 +145,8 @@ let presses ~menu ~field ~from ~into =
       (answer g eff)
   in
   let run () =
-    Sv_walk_live.Live_walk_and_talk.run ~picture ~log:ignore templates
-      (change ~from ~into)
+    Sv_walk_live.Live_walk_and_talk.run ~delays:Sv_motion.Loop_delays.on_console
+      ~picture ~log:ignore templates (change ~from ~into)
   in
   match Effect.Deep.try_with run () { effc } with
   | Ok () -> g.pressed

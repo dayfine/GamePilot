@@ -29,7 +29,7 @@ val nothing : screen
 
 type raced_frame = {
   screen : screen;
-  t_ms : float;  (** The frame's daemon time. *)
+  measured : Effects.measurements;  (** All that was read of it. *)
   battle_slot : int option;  (** {!Sv_readers.Battle_menu.read}. *)
 }
 (** A frame of {!game_steps}' [race_battle] and [race_dodging]. *)
@@ -109,6 +109,8 @@ type game_steps = {
           unlocked ({!Camera_turn.game_steps}); [false] before. *)
   record_minimap_unlocked : unit -> unit;
       (** Keeps that proof for [minimap_unlocked]. *)
+  delays : Sv_motion.Loop_delays.t;
+      (** How late this setup's loop is, for the walks that dodge. *)
   submit : Wire.command list -> unit;
   queue : Wire.command list -> unit;
       (** {!Effects.queue}: returns once the daemon took the commands. *)
@@ -124,13 +126,16 @@ type game_steps = {
           a [wild_move] or a [wild] that do not dodge ({!Timed_sticks}). *)
   race_dodging :
     Wire.command list ->
+    walk:Sv_dodging.Frame_listener.walk ->
+    probes:Wire.probe_spec list ->
     started:(float -> unit) ->
-    stop:(raced_frame -> Dodge_sticks.seen -> bool) ->
+    stop:(raced_frame -> Sv_avoid.Seen_on_run.t -> bool) ->
+    keep:(unit -> bool) option ->
     bool;
       (** [race_battle] that also looks for wild Pokémon and the ground ahead,
-          now and then; [stop] is not asked of a plain overworld frame not
-          looked at. [started] gets the daemon time the batch goes out. Only
-          timed sticks with ["dodge_pokemon"] race it ({!Dodge_sticks}). *)
+          and at [probes]. [walk] sends it, for the listeners. [started] gets
+          the daemon time the batch goes out; [keep] as
+          {!Sv_dodging.Dodge_sticks.game_steps}' [race]. *)
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->

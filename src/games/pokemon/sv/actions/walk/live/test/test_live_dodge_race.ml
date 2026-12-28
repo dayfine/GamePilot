@@ -1,14 +1,18 @@
 (* Sv_walk_live.Live_dodge_race: the batch raced with the readers' probes held.
    Fake: [race_over] handles [Effects] with a daemon that takes 400 ms to
-   subscribe, takes the sampled probes at once, then answers the race with one
+   subscribe, then answers the race with one
    frame at 500 ms: the frame stops the batch when [stop] says so, else the
    batch runs out. *)
 
 open OUnit2
 open Matchers
+module Estimate = Sv_place.Walk_estimate
 
 let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let subscribed_ms = 400.
+
+(* How far down the walk's camera looks. *)
+let tilt = 24.
 
 (* A blob as the daemon finds it, well ringed by what it asks for. *)
 let blob (x, y) (w, h) : Wire.Blob_find.blob =
@@ -32,7 +36,7 @@ let frame : Effects.measurements =
     t_ms = 500.;
     probes =
       [
-        ( "sv.overworld_pokemon",
+        ( "sv.standout_pokemon",
           Wire.Find { blobs = [ blob (400., 440.) (40., 60.) ] } );
         ( "sv.alert_mark",
           Wire.Find { blobs = [ blob (1362., 286.) (14., 49.) ] } );
@@ -41,28 +45,38 @@ let frame : Effects.measurements =
 
 let ids = List.map (fun (p : Wire.probe_spec) -> p.id)
 
-(* The same picture while the sampled probes rest. *)
+(* The same picture before the probes gave a result. *)
 let unlooked = { frame with probes = [] }
 
 type raced = {
   stopped : bool;
   started_at : float list;
   held : string list;  (** the probes held when the batch went out *)
-  sampled : (string list * float) option;
-      (** the sampled ones then, and their rest *)
   left : string list;  (** the probes held after it *)
+  swapped : bool;  (** the batch was left to run on until the next *)
 }
 
-let race_over ?(frame = frame) ?(screen = Sv_walk.Walk_and_talk.nothing) ~stop
-    () =
+let at_the_start =
+  Estimate.start Sv_motion.Loop_delays.on_console Sv_motion.Motion.on_foot ~tilt
+    { x = 0.; y = 0.; heading = 0. }
+
+let race_over ?(frame = frame) ?(screen = Sv_walk.Walk_and_talk.nothing) ?keep
+    ?(listeners = []) ?(probes = []) ?(sent = []) ~stop () =
+  let own = probes in
   let clock = ref 0. and probes = ref [] in
   let started_at = ref [] and held = ref [] in
-  let sampling = ref None and sampled = ref None in
+  let swapped = ref false in
   let race_one stop : Effects.raced =
     held := !probes;
-    sampled := !sampling;
     if stop frame then Stopped frame
     else Finished { batch_id = "b"; seq = 1; t_ms = frame.t_ms }
+  in
+  let race_to_swap stop swap : Effects.raced_to_swap =
+    match race_one stop with
+    | Finished _ when swap frame ->
+        swapped := true;
+        Swap_due frame
+    | ended -> Ended ended
   in
   let effc : type a.
       a Effect.t -> ((a, 'b) Effect.Deep.continuation -> 'b) option = function
@@ -78,32 +92,28 @@ let race_over ?(frame = frame) ?(screen = Sv_walk.Walk_and_talk.nothing) ~stop
           (fun k ->
             probes := List.filter (fun p -> not (List.mem p gone)) !probes;
             Effect.Deep.continue k gone)
-    | Effects.Sample { probes; rest_ms } ->
-        Some
-          (fun k ->
-            sampling := Some (ids probes, rest_ms);
-            Effect.Deep.continue k ())
-    | Effects.End_sample ->
-        Some
-          (fun k ->
-            sampling := None;
-            Effect.Deep.continue k ())
+    | Effects.Race_swapped { stop; swap; _ } ->
+        Some (fun k -> Effect.Deep.continue k (race_to_swap stop swap))
     | Effects.Race (_, stop) ->
         Some (fun k -> Effect.Deep.continue k (race_one stop))
     | _ -> None
   in
   let race () =
-    Sv_walk_live.Live_dodge_race.race ~picture
+    Sv_walk_live.Live_dodge_race.race ~listeners ~picture
       ~screen_of:(fun _ -> screen)
       [ Wire.Wait { wait_ms = 1000 } ]
+      ~walk:
+        {
+          estimate = ref (List.fold_left Estimate.sent at_the_start sent);
+          course = (fun ~t_ms:_ -> None);
+        }
+      ~probes:own
       ~started:(fun t -> started_at := t :: !started_at)
-      ~stop
+      ~stop ~keep
   in
   let stopped = Effect.Deep.try_with race () { effc } in
-  let left =
-    !probes @ Option.fold ~none:[] ~some:(fun (ids, _) -> ids) !sampling
-  in
-  { stopped; started_at = !started_at; held = !held; sampled = !sampled; left }
+  let left = !probes in
+  { swapped = !swapped; stopped; started_at = !started_at; held = !held; left }
 
 let bool_is = equal_to ~printer:string_of_bool
 
@@ -112,18 +122,80 @@ let test_stop_sees_the_frame's_pokemon_and_marks _ =
   let r =
     race_over
       ~stop:(fun f s ->
-        seen := Some (f.t_ms, s);
+        seen := Some (f.measured.t_ms, s);
         true)
       ()
   in
   assert_that r.stopped (bool_is true);
   match !seen with
   | None -> assert_failure "stop was not asked"
-  | Some (t_ms, s) ->
+  | Some (t_ms, (s : Sv_avoid.Seen_on_run.t)) ->
       assert_that t_ms (float_equal 500.);
-      assert_that (List.length s.pokemon) (equal_to ~printer:string_of_int 1);
-      assert_that (List.length s.marks) (equal_to ~printer:string_of_int 1);
-      assert_that (Option.is_some s.walkable_ground) (bool_is true)
+      let shown =
+        Sv_walk_live.Picture_on_ground.things ~tilt
+          ~pokemon:(Sv_readers.Standout_pokemon.sightings frame)
+          ~marks:(Sv_readers.Alert_mark.marks frame)
+          ~walkable_ground:(Sv_readers.Walkable_ground.read frame)
+          ()
+      in
+      assert_that shown.pokemon (size_is 1);
+      assert_that shown.alert (is_some_and __);
+      assert_that s.ground
+        (is_some_and
+           (equal_to
+              (Sv_walk_live.Picture_on_ground.ground
+                 (Sv_readers.Walkable_ground.read frame))));
+      assert_that s.things (is_some_and (equal_to shown))
+
+let things_seen ?sent frame =
+  let seen = ref None in
+  let stop _ (s : Sv_avoid.Seen_on_run.t) =
+    seen := s.things;
+    true
+  in
+  ignore (race_over ~frame ?sent ~stop () : raced);
+  Option.get !seen
+
+(* One near the player that may be a Pokémon, and a "?" with none under it. *)
+let test_stop_sees_what_is_doubtful_and_certain _ =
+  let hook = { (blob (1300., 300.) (40., 50.)) with fill = 0.4 } in
+  let frame =
+    {
+      frame with
+      probes =
+        [
+          ( "sv.standout_pokemon",
+            Wire.Find { blobs = [ blob (700., 640.) (90., 90.) ] } );
+          ( "sv.curious_mark",
+            Wire.Find { blobs = [ { hook with stray = Some 0.1 } ] } );
+        ];
+    }
+  in
+  let things = things_seen frame in
+  assert_that things.doubtful (size_is 1);
+  assert_that things.certain (size_is 1)
+
+(* The camera is pushed up 330 ms in. The picture of 500 ms shows what stood
+   there at 320: the camera as it was. *)
+let test_a_picture_is_placed_by_the_tilt_it_shows _ =
+  let up : Sv_rules.Walk_args.stick_move =
+    {
+      x = 0.;
+      y = 1.;
+      right_stick = (0., 1.);
+      hold_ms = 500;
+      jump = false;
+      dash = false;
+    }
+  in
+  let push : Sv_motion.Sent_sticks.batch =
+    { asked_ms = 330.; from_ms = 330.; moves = [ up ] }
+  in
+  let pushed = Estimate.sent at_the_start push in
+  assert_that (Estimate.tilt pushed ~t_ms:500.) (lt (module Float_ord) 20.);
+  let things = things_seen ~sent:[ push ] frame in
+  assert_that things.pokemon (size_is 1);
+  assert_that things.pokemon (equal_to (things_seen frame).pokemon)
 
 let test_batch_that_runs_out_is_not_stopped _ =
   assert_that (race_over ~stop:(fun _ _ -> false) ()).stopped (bool_is false)
@@ -134,33 +206,95 @@ let test_started_once_the_probes_are_set_up _ =
 
 let id_list = equal_to ~printer:(String.concat " ")
 
-let test_only_the_battle_menu_is_read_on_every_picture _ =
+let test_every_picture_is_looked_at _ =
   let r = race_over ~stop:(fun _ _ -> true) () in
-  assert_that r.held (id_list (ids (Sv_readers.Battle_menu.probes ~picture)))
-
-let test_the_dodge's_readers_are_sampled _ =
-  let r = race_over ~stop:(fun _ _ -> true) () in
-  let readers =
-    ids
-      Sv_readers.(
-        Overworld_pokemon.probes ~picture
-        @ Alert_mark.probes ~picture
-        @ Curious_mark.probes ~picture
-        @ Walkable_ground.probes ~picture)
-  in
-  assert_that r.sampled (is_some_and (pair (id_list readers) (float_equal 75.)))
+  assert_that r.held
+    (id_list
+       (ids
+          (Sv_readers.Battle_menu.probes ~picture
+          @ Sv_walk.Ground_flow.probes ~picture
+          @ Sv_readers.Standout_pokemon.probes ~picture
+          @ Sv_readers.Alert_mark.probes ~picture
+          @ Sv_readers.Curious_mark.probes ~picture
+          @ Sv_readers.Walkable_ground.probes ~picture)))
 
 let test_nothing_is_held_after_the_batch _ =
   assert_that (race_over ~stop:(fun _ _ -> true) ()).left (id_list [])
 
 let overworld = { Sv_walk.Walk_and_talk.nothing with overworld = true }
 
-(* To the dodge it would say that no Pokémon and no "!" is there. *)
-let test_an_overworld_picture_not_looked_at_is_passed_over _ =
-  let r =
-    race_over ~frame:unlooked ~screen:overworld ~stop:(fun _ _ -> true) ()
+(* To the dodge it would else say that no Pokémon and no "!" is there. *)
+let test_a_picture_not_looked_at_says_so _ =
+  let looked frame =
+    let seen = ref None in
+    let stop _ (s : Sv_avoid.Seen_on_run.t) =
+      assert_that (Option.is_some s.ground) (bool_is (Option.is_some s.things));
+      seen := Some (Option.is_some s.things);
+      true
+    in
+    ignore (race_over ~frame ~screen:overworld ~stop () : raced);
+    !seen
   in
-  assert_that r.stopped (bool_is false)
+  assert_that (looked unlooked) (is_some_and (bool_is false));
+  assert_that (looked frame) (is_some_and (bool_is true))
+
+(* The batch of a race that keeps its sticks is not stopped: the daemon runs it
+   on until the next. *)
+let test_a_kept_stop_lets_nothing_go _ =
+  let swapped keep =
+    let r = race_over ~keep:(fun () -> keep) ~stop:(fun _ _ -> true) () in
+    assert_that r.stopped (bool_is true);
+    r.swapped
+  in
+  assert_that (swapped true) (bool_is true);
+  assert_that (swapped false) (bool_is false)
+
+(* Each hears of the batch and of its frame in the list's order, the walk last;
+   what they read comes after the dodge's own. *)
+let test_every_listener_hears _ =
+  let heard = ref [] in
+  let say text = heard := text :: !heard in
+  let probe_of name =
+    { (List.hd (Sv_readers.Grass_edge.probes ~picture)) with id = name }
+  in
+  let listener name : Sv_dodging.Frame_listener.t =
+    {
+      probes = [ probe_of name ];
+      begins = (fun _ -> say (name ^ " begins"));
+      saw = (fun m -> say (Printf.sprintf "%s saw %.0f" name m.t_ms));
+      ended = (fun () -> say (name ^ " ended"));
+    }
+  in
+  let r =
+    race_over
+      ~listeners:[ listener "a"; listener "b" ]
+      ~stop:(fun _ _ ->
+        say "stop";
+        true)
+      ()
+  in
+  assert_that (List.rev !heard)
+    (id_list
+       [
+         "a begins";
+         "b begins";
+         "a saw 500";
+         "b saw 500";
+         "stop";
+         "a ended";
+         "b ended";
+       ]);
+  assert_that
+    (List.filter (fun id -> id = "a" || id = "b") r.held)
+    (id_list [ "a"; "b" ])
+
+let test_the_walk's_own_probes_are_held _ =
+  let own =
+    { (List.hd (Sv_readers.Grass_edge.probes ~picture)) with id = "own" }
+  in
+  let r = race_over ~probes:[ own ] ~stop:(fun _ _ -> true) () in
+  assert_that (List.mem "own" r.held) (bool_is true);
+  assert_that r.left (id_list [])
 
 let test_a_dialog_is_seen_between_two_looks _ =
   let screen = { overworld with dialog = Printing } in
@@ -205,18 +339,23 @@ let () =
     >::: [
            "stop sees the frame's Pokémon, marks and ground"
            >:: test_stop_sees_the_frame's_pokemon_and_marks;
+           "stop sees what is doubtful and what is certain"
+           >:: test_stop_sees_what_is_doubtful_and_certain;
+           "a picture is placed by the tilt it shows"
+           >:: test_a_picture_is_placed_by_the_tilt_it_shows;
+           "the walk's own probes are held"
+           >:: test_the_walk's_own_probes_are_held;
            "a batch that runs out is not stopped"
            >:: test_batch_that_runs_out_is_not_stopped;
            "started is called once the probes are set up"
            >:: test_started_once_the_probes_are_set_up;
-           "only the battle menu is read on every picture"
-           >:: test_only_the_battle_menu_is_read_on_every_picture;
-           "the dodge's readers are sampled"
-           >:: test_the_dodge's_readers_are_sampled;
+           "every picture is looked at" >:: test_every_picture_is_looked_at;
            "nothing is held after the batch"
            >:: test_nothing_is_held_after_the_batch;
-           "an overworld picture not looked at is passed over"
-           >:: test_an_overworld_picture_not_looked_at_is_passed_over;
+           "a picture not looked at says so"
+           >:: test_a_picture_not_looked_at_says_so;
+           "every listener hears" >:: test_every_listener_hears;
+           "a kept stop lets nothing go" >:: test_a_kept_stop_lets_nothing_go;
            "a battle is seen between two looks"
            >:: test_a_battle_is_seen_between_two_looks;
            "a dialog is seen between two looks"
