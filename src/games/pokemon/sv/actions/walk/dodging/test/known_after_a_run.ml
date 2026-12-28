@@ -16,6 +16,10 @@ let rock = (3., 0.5)
 let nothing_seen : Sv_avoid.Things_seen.t =
   { pokemon = []; certain = []; doubtful = []; alert = None; sides = None }
 
+(* Neither looked at nor read. *)
+let unread : Sv_avoid.Seen_on_run.t =
+  { things = None; ground = None; ground_motion = Sv_avoid.Visual_stall.unread }
+
 let unknown = Sv_avoid.Free_way.not_measured
 
 let room left right : Sv_avoid.Free_way.measured =

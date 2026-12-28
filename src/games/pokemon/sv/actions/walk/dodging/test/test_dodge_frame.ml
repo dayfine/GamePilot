@@ -10,11 +10,6 @@ module Ground = Sv_dodging.Dodge_ground
 
 let near v = float_equal ~epsilon:0.01 v
 let is want = equal_to ~printer:string_of_bool want
-
-(* Neither looked at nor read. *)
-let unread : Sv_avoid.Seen_on_run.t =
-  { things = None; ground = None; ground_motion = Sv_avoid.Visual_stall.unread }
-
 let looked things = { unread with things = Some things }
 
 let on_frame ?(room = unknown) ?(estimate = running) ?(batch = batch)

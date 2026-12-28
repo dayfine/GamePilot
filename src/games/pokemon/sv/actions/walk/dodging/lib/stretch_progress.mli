@@ -33,3 +33,8 @@ val onto_stands : t -> t
 
 val along : t -> ends_facing:float -> t
 (** What is left of the moves runs along a new line. *)
+
+val ms_left : hold_ms:int -> tail:bool -> deg:float -> ms:float -> int
+(** Of [hold_ms] of moves, those left after sticks turned by [deg] were held for
+    [ms]. Turned off its line a walk gets on along it more slowly
+    ({!Sv_avoid.Line_place.progress}); a [tail] goes by the clock. *)

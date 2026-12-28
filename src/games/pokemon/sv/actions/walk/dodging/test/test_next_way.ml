@@ -12,11 +12,7 @@ type asking = { mutable next : Next.t; estimate : Estimate.t }
 
 let asks ?sent:(moves = [ ahead 9_000 ])
     ?(camera = Sv_ways.Path_sticks.As_it_is) answer =
-  let left_alone = Source.camera_left_alone in
-  let wish _ ~on_level_ground:_ ~t_ms:_ ~start_ms:_ = (camera, left_alone) in
-  let camera : Source.camera =
-    { left_alone with wish; on = (fun _ -> { left_alone with wish }) }
-  in
+  let camera = wishes_once (fun ~t_ms:_ ~start_ms:_ -> camera) in
   {
     next = Next.make (source ~camera (fun event -> answer (Source.at_ms event)));
     estimate = sent ~from_ms:0. moves standing;

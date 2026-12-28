@@ -67,6 +67,15 @@ let a_new_line_keeps_the_rest _ =
   let on = along t ~ends_facing:(-10.) in
   is on ~ends_facing:(-10.) ~played_ms:3_000 ~tail:true ~tail_left:2_500
 
+(* Twice as slow along the line at 60 degrees; not past its end. *)
+let what_is_left_by_the_turn _ =
+  let left ?(tail = false) deg ms = ms_left ~hold_ms:2_000 ~tail ~deg ~ms in
+  assert_that (left 0. 500.) (number 1_500);
+  assert_that (left 60. 1_001.) (number 1_500);
+  assert_that (left ~tail:true 60. 1_001.) (number 999);
+  assert_that (left 0. (-100.)) (number 2_000);
+  assert_that (left 0. 2_100.) (number 0)
+
 let () =
   run_test_tt_main
     ("stretch progress"
@@ -75,5 +84,6 @@ let () =
            "what is not left was played" >:: what_is_not_left_was_played;
            "runs past the end" >:: runs_past_the_end;
            "stands at the end" >:: stands_at_the_end;
+           "what is left by the turn" >:: what_is_left_by_the_turn;
            "a new line keeps the rest" >:: a_new_line_keeps_the_rest;
          ])
