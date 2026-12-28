@@ -117,6 +117,7 @@ let hand_over_text : Batch.hand_over -> string = function
       Printf.sprintf "onto a way from %g ms" start_ms
   | Camera wish -> tilt_text wish
   | Lost why -> "lost: " ^ why
+  | At_the_end -> "at the end"
 
 let handed_over =
   equal_to ~printer:(Option.fold ~none:"no hand-over" ~some:hand_over_text)
@@ -215,6 +216,10 @@ let its_way_goes_first _ =
   hands_over (Some (Lost "dark")) lost;
   assert_that lost.ends (is true);
   assert_that (Batch.runs_on lost.now) (is false);
+  let at_the_end = with_way At_the_end in
+  hands_over (Some At_the_end) at_the_end;
+  assert_that at_the_end.ends (is true);
+  assert_that (Batch.runs_on at_the_end.now) (is false);
   hands_over (Some (Into_tail 1_000)) (with_way Nothing_new)
 
 let the_first_asked_for_stays _ =

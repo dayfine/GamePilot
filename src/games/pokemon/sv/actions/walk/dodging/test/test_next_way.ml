@@ -146,7 +146,8 @@ let an_answer_from_before_the_flee _ =
   assert_that (news next)
     (elements_are [ equal_to (Next.Dropped Before_the_flee) ])
 
-(* A flee's own answer has to be from its time or later, and never gives up. *)
+(* A flee's own answer has to be from its time or later, and is never the walk's
+   end. *)
 let what_a_flee_does_not_take _ =
   let says answer ~news:said =
     let next = asks (once 1_000. answer) in
@@ -155,6 +156,7 @@ let what_a_flee_does_not_take _ =
   in
   says (way ~asked_ms:999. ~start_ms:1_100.) ~news:[];
   says (Give_up "no edge") ~news:[];
+  says At_the_end ~news:[];
   says (Unknown "no edge") ~news:[ Next.Not_known "no edge" ]
 
 (* The later way stands in the place of the one that waits. *)
@@ -283,6 +285,10 @@ let the_source_gives_up _ =
        (matching ~msg:"not lost"
           (function _, Next.Lost why -> Some why | _ -> None)
           (equal_to ~printer:Fun.id "no edge for 5 s")))
+
+let the_source_is_at_the_end _ =
+  let next = asks (once 700. At_the_end) in
+  assert_that (first_due next) (is_some_and (equal_to (700., Next.At_the_end)))
 
 (* What runs is not sent anew for the camera while a way waits, or while the
    camera is pushed until the new sticks would start; the camera is then not
@@ -443,4 +449,5 @@ let () =
            "one way in for every event" >:: one_way_in_for_every_event;
            "not known runs on" >:: not_known_runs_on;
            "the source gives up" >:: the_source_gives_up;
+           "the source is at the end" >:: the_source_is_at_the_end;
          ])

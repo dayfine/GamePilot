@@ -29,4 +29,4 @@ val source : t -> camera:Way_source.camera -> Way_source.t
 (** A way is laid once the one before it runs, or cannot begin where it was to:
     from the last place believed, a flee's landing, or the count alone. The
     estimate it is given must begin where the route does. At the last place it
-    runs on ({!Past_the_end}), then gives up. *)
+    runs on ({!Past_the_end}), then is [At_the_end]. *)

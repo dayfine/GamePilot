@@ -6,6 +6,7 @@ type hand_over =
   | Onto_way of Way_source.run
   | Camera of Sv_ways.Path_sticks.camera_wish
   | Lost of string
+  | At_the_end
 
 type t = {
   batch : batch;
@@ -84,6 +85,7 @@ let hand_over_due estimate t (m : Effects.measurements) =
     match due with
     | Take run -> (Some (Onto_way run), walk)
     | Lost why -> (Some (Lost why), walk)
+    | At_the_end -> (Some At_the_end, walk)
     | Run_on -> own_hand_over estimate t walk ~t_ms:m.t_ms
   in
   (estimate, { t with walk; hand_over })
@@ -102,7 +104,8 @@ let on_frame ~room estimate t (m : Effects.measurements) seen =
 
 let runs_on t =
   match t.hand_over with
-  | Some (Lost _) -> false
+  | Some (Lost _ | At_the_end) -> false
   | Some (Into_tail _ | Onto_way _ | Camera _) | None -> true
 
 let with_walk t walk = { t with walk }
+let last_seen_ms t = Float.max t.batch.began_ms t.last_frame_ms

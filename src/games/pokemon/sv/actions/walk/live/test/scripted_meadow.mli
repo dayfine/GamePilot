@@ -77,6 +77,7 @@ val walk :
 (** Plays a walk of these moves to its end. *)
 
 val walks_route :
+  ?until:Sv_rules.Walk_args.until ->
   maps:Sv_walk_live.Point_map_files.t option ->
   routes:(string * Sv_rules.Goal_route.t) list ->
   t ->

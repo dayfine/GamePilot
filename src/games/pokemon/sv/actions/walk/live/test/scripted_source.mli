@@ -18,7 +18,8 @@ type way = {
   worked_out : worked_out;
 }
 
-(** {!Sv_dodging.Way_source.answer}, its stretches all of sticks. *)
+(** {!Sv_dodging.Way_source.answer} without its [At_the_end], its stretches all
+    of sticks. *)
 type answer = Nothing_new | Unknown of string | Run of way | Give_up of string
 
 val source :

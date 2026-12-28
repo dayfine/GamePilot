@@ -2,6 +2,10 @@ open Dodge_walk
 
 let stick_refused failed why = failed "stick_refused" why
 let way_lost failed why = failed "way_lost" why
+
+let no_scene failed =
+  way_lost failed "the way is at its end, and no scene came."
+
 let battles_allowed walk = if Option.is_some walk.way then 8 else 3
 
 let too_many_battles failed walk =

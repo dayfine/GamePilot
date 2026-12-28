@@ -103,7 +103,7 @@ let read t ~at_ms ?(heading = 0.) x y =
 let way t =
   matching ~msg:"no way" (function
     | Source.Run run -> Some (laid t run)
-    | Nothing_new | Unknown _ | Give_up _ -> None)
+    | Nothing_new | Unknown _ | Give_up _ | At_the_end -> None)
 
 let path =
   matching ~msg:"no path" (function
@@ -116,12 +116,14 @@ let nothing_new answer = assert_that answer (equal_to Source.Nothing_new)
 let unknown =
   matching ~msg:"not unknown" (function
     | Source.Unknown why -> Some why
-    | Run _ | Nothing_new | Give_up _ -> None)
+    | Run _ | Nothing_new | Give_up _ | At_the_end -> None)
 
 let gives_up =
   matching ~msg:"goes on" (function
     | Source.Give_up why -> Some why
-    | Run _ | Nothing_new | Unknown _ -> None)
+    | Run _ | Nothing_new | Unknown _ | At_the_end -> None)
+
+let is_at_the_end answer = assert_that answer (equal_to Source.At_the_end)
 
 let opening_path route =
   Way.opening

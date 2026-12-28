@@ -9,6 +9,9 @@ val stick_refused : 'a failed -> string -> 'a
 val way_lost : 'a failed -> string -> 'a
 (** [way_lost]: the walk's source gave up, for this reason. *)
 
+val no_scene : 'a failed -> 'a
+(** [way_lost]: the way was run to its end, where a scene had to come. *)
+
 val battles_allowed : Dodge_walk.state -> int
 (** How many wild battles the walk goes on after. More for one that asks its
     way, whose source may say where to run after each. *)

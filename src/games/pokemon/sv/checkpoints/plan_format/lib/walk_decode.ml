@@ -206,11 +206,14 @@ let is_legs = function Legs _ -> true | _ -> false
 let is_sticks = function Sticks _ | Timed_sticks _ -> true | _ -> false
 
 (* A walk that may pass with no talk stands on its arrival alone: its route's
-   last waypoint is a confirm one, read twice at the pin (Confirm_arrival). *)
-let ends_confirmed = function
+   last waypoint is a confirm one, read twice at the pin (Confirm_arrival). A
+   named route's walk tells its own end, by the places read or the count
+   alone, and fails when that is far from the goal (Live_place_route). *)
+let knows_its_arrival = function
   | Route { waypoints; _ } -> (
       match List.rev waypoints with w :: _ -> w.confirm | [] -> false)
-  | Legs _ | Sticks _ | Timed_sticks _ | Named_route _ -> false
+  | Named_route _ -> true
+  | Legs _ | Sticks _ | Timed_sticks _ -> false
 
 (* Only legs have headings to steer to; an area change ends a held leg. *)
 let check_steer ~where ~steer ~until path =
@@ -246,11 +249,11 @@ let check_by_until ~where ~by ~until path =
      sticks' holds are their own (Walk_args.Area_change). *)
   | _, Some Area_change when not (is_legs path) ->
       F.error "%s\"end\": \"area_change\" needs \"legs\"." where
-  | _, Some Dialog_if_any when not (ends_confirmed path) ->
+  | _, Some Dialog_if_any when not (knows_its_arrival path) ->
       F.error
-        "%s\"end\": \"dialog_if_any\" needs a \"route\" whose last waypoint \
-         has \"confirm\": true, so a walk with no talk passes on a confirmed \
-         arrival."
+        "%s\"end\": \"dialog_if_any\" needs a named \"route\" or one whose \
+         last waypoint has \"confirm\": true, so a walk with no talk passes on \
+         its arrival alone."
         where
   (* Stick moves play camera-relative holds; a dash wants a heading. *)
   | Ride_dash, _ when is_sticks path ->

@@ -17,7 +17,7 @@ type t = {
   news : news list;  (** latest first *)
 }
 
-type due = Run_on | Take of Way_source.run | Lost of string
+type due = Run_on | Take of Way_source.run | Lost of string | At_the_end
 type heard = { due : due; estimate : Sv_place.Walk_estimate.t; next : t }
 
 let make source =
@@ -100,6 +100,7 @@ let not_known t why =
 let at_a_picture t estimate ~t_ms (answer : Way_source.answer) =
   match answer with
   | Give_up why -> (Lost why, t)
+  | At_the_end -> (At_the_end, t)
   | Nothing_new -> waiting_due t estimate ~t_ms
   | Unknown why -> waiting_due (not_known t why) estimate ~t_ms
   | Run run ->
@@ -112,7 +113,7 @@ let after_a_flee t ~t_ms (answer : Way_source.answer) =
   | Run run when run.worked_out.asked_ms >= t_ms ->
       take { t with unknown = None } ~t_ms run
   | Unknown why -> (Run_on, not_known t why)
-  | Run _ | Give_up _ | Nothing_new -> (Run_on, t)
+  | Run _ | Give_up _ | At_the_end | Nothing_new -> (Run_on, t)
 
 let on t estimate (event : Way_source.event) =
   let { Way_source.answer; estimate; next } =

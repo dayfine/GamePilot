@@ -469,7 +469,7 @@ let test_past_the_last_place_it_runs_on_a_moment _ =
        ]);
   assert_that (at_the_end t 8_250.) nothing_new;
   assert_that (at_the_end t 10_300.) nothing_new;
-  assert_that (at_the_end t 10_400.) (gives_up __)
+  is_at_the_end (at_the_end t 10_400.)
 
 (* The camera has turned to 77 degrees only. *)
 let test_past_the_last_place_it_runs_the_route's_way _ =
@@ -495,10 +495,10 @@ let test_a_run_past_the_end_that_cannot_begin_is_laid_again _ =
     (way t (field (fun w -> w.worked_out.start_ms) (float_equal 8_650.)));
   let sent = sent @ [ batch ~from_ms:8_650. [ ahead 9_000 ] ] in
   assert_that (at_the_end ~sent t 11_000.) nothing_new;
-  assert_that (at_the_end ~sent t 11_200.) (gives_up __)
+  is_at_the_end (at_the_end ~sent t 11_200.)
 
 (* So far back that the end is not about reached any more: the walk goes on to it,
-   and does not give up for want of a scene. *)
+   and is not at its end yet. *)
 let test_put_back_from_the_end_it_goes_on_to_it _ =
   let t = lead (round_a_corner { route with unplaced_ms = 60_000. }) in
   assert_that (at_the_end t 5_000.) nothing_new;
@@ -526,7 +526,7 @@ let test_places_at_the_end_change_nothing _ =
   nothing_by 8_300. 3.5 5.1;
   nothing_by 9_300. 4.6 5.1;
   nothing_by 9_800. (-9.) 4.;
-  assert_that (at_the_end t 10_400.) (gives_up (contains_substring "no scene"))
+  is_at_the_end (at_the_end t 10_400.)
 
 (* Its sticks lead back from the end, but no place believed says so: by the count
    alone the run is not laid again. *)
@@ -539,9 +539,7 @@ let test_by_the_count_alone_it_does_not_go_back _ =
   assert_that back_by_then.x (le (module Float_ord) 2.9);
   read t ~at_ms:10_100. ~heading:89. (-9.) 4.;
   assert_that (at_the_end ~sent t 10_100.) nothing_new;
-  assert_that
-    (at_the_end ~sent t 10_400.)
-    (gives_up (contains_substring "no scene"))
+  is_at_the_end (at_the_end ~sent t 10_400.)
 
 (* The run on, from 7.85 s, was not taken, and the sticks end at 8.5 s: it is
    laid for what is left of its 2.5 s, and no longer. *)
@@ -557,9 +555,7 @@ let test_a_run_on_that_was_not_taken_is_laid_again _ =
          heads (float_equal ~epsilon:1. 90.);
        ]);
   assert_that (at_the_end ~sent t 8_400.) nothing_new;
-  assert_that
-    (at_the_end ~sent t 10_400.)
-    (gives_up (contains_substring "no scene"))
+  is_at_the_end (at_the_end ~sent t 10_400.)
 
 (* The sticks end at 10.1 s, .25 s before the run does: so short a stand is
    left. *)

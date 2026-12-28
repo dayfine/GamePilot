@@ -10,7 +10,8 @@ type event =
           way asked for before the flee is taken. *)
   | Fled of float
       (** The battle is over: it moved the player and the camera. A way must be
-          asked for at this time or later, and [Give_up] is not heeded. *)
+          asked for at this time or later, and [Give_up] and [At_the_end] are
+          not heeded. *)
 
 val at_ms : event -> float
 (** When it happened. *)
@@ -39,6 +40,7 @@ type answer =
           takes the way that waits *)
   | Run of run  (** in the place of what runs, from its start on *)
   | Give_up of string  (** not known for too long: the walk fails, for this *)
+  | At_the_end  (** the whole way is run, and no scene has ended the walk *)
 
 type camera = {
   probes : Wire.probe_spec list;  (** as the source's *)

@@ -44,14 +44,20 @@ val play :
     told all that is sent. Fails by [stick_refused], [leg_interrupted]
     ({!Dodge_failures}) and as [check_interrupt] does. *)
 
+(** Whether a scene is sure to start where a way ends. *)
+type scene =
+  | Must_come  (** without one the walk fails *)
+  | May_come  (** a save past it has none: the walk has arrived *)
+
 val play_asking :
   game_steps ->
   room:Sv_avoid.Free_way.measured ->
   estimate:Sv_place.Walk_estimate.t ref ->
+  scene:scene ->
   Way_source.t ->
   Way_source.stretch ->
   (unit, Engine_run.Failure.cause) result
 (** The same for a walk that asks its way as it runs: it sets off on this until
-    the first way its source gives is taken. [Ok] only at a talk or a battle
-    that ends the walk. Fails by [way_lost] too, when that gives up, and by
+    its source's first way. [Ok] only at a talk or battle that ends it, or at
+    the way's end if a scene [May_come]. Fails too by [way_lost], or by
     [unknown_screen] and [no_way] ({!Dodge_failures}). *)

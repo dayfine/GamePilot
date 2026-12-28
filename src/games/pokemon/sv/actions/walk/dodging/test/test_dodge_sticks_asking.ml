@@ -50,14 +50,36 @@ let no_way_for_a_minute _ =
   fails walk "no_way";
   sends walk [ went 160. (0.00, 1.00) 3000; went 3320. (0.00, 0.00) 60000 ]
 
-(* Its sticks are let go. *)
+(* Its sticks are let go. A lost way is no arrival where a scene may be missing
+   either. *)
 let the_source_gives_up _ =
-  let walk =
-    asks quiet (picture_at 1_000. (fun _ -> Source.Give_up "no edge"))
+  let gives_up scene =
+    let source =
+      Made_up_source.source ~camera:Source.camera_left_alone
+        (picture_at 1_000. (fun _ -> Source.Give_up "no edge"))
+    in
+    let walk = walk quiet (asking ~scene source [ ahead 3_000 ]) in
+    fails walk "way_lost" ~saying:"no edge";
+    assert_that walk.ended_ms (near 1_060.);
+    assert_that walk.kept (elements_are [ is false ])
   in
-  fails walk "way_lost";
-  assert_that walk.ended_ms (near 1_060.);
-  assert_that walk.kept (elements_are [ is false ])
+  List.iter gives_up [ Must_come; May_come ]
+
+(* Its sticks are let go there too; only where a scene may be missing is that
+   the walk's end. *)
+let its_way_is_at_its_end _ =
+  let to_the_end scene =
+    let source =
+      Made_up_source.source ~camera:Source.camera_left_alone
+        (picture_at 1_000. (fun _ -> Source.At_the_end))
+    in
+    let walk = walk quiet (asking ~scene source [ ahead 3_000 ]) in
+    assert_that walk.ended_ms (near 1_060.);
+    assert_that walk.kept (elements_are [ is false ]);
+    walk
+  in
+  ignore (ends_ok (to_the_end May_come) : outcome);
+  fails (to_the_end Must_come) "way_lost" ~saying:"no scene came"
 
 (* The estimate its source corrects is the walk's, at a picture and at a flee. *)
 let its_source_corrects_the_estimate _ =
@@ -263,6 +285,9 @@ let by_the_way_told_at_the_flee _ =
 let gives_up_at_the_flee _ =
   assert_that (after_a_flee_told (fun _ -> Give_up "no edge")) (is false)
 
+let at_the_end_at_the_flee _ =
+  assert_that (after_a_flee_told (fun _ -> At_the_end)) (is false)
+
 let the_camera_moves_after_a_flee _ =
   let walk =
     asks ~camera:(lowers_at 1_060.) (stops_at [ over 1_000.; talk ]) silent
@@ -333,6 +358,7 @@ let () =
            "it takes the way told" >:: takes_the_way_told;
            "no way for a minute" >:: no_way_for_a_minute;
            "the source gives up" >:: the_source_gives_up;
+           "its way is at its end" >:: its_way_is_at_its_end;
            "its source corrects the estimate"
            >:: its_source_corrects_the_estimate;
            "it takes a path told" >:: takes_a_path_told;
@@ -349,6 +375,7 @@ let () =
            "on after a battle" >:: on_after_a_battle;
            "by the way told at the flee" >:: by_the_way_told_at_the_flee;
            "the source gives up at the flee" >:: gives_up_at_the_flee;
+           "at the end at the flee" >:: at_the_end_at_the_flee;
            "the camera moves after a flee" >:: the_camera_moves_after_a_flee;
            "the ninth battle fails" >:: the_ninth_battle_fails;
            "on after a dialog" >:: on_after_a_dialog;

@@ -112,7 +112,8 @@ type path =
   | Named_route of { route : string }
       (** A plan's ["route": "station-2-to-3"]: the route in the program's file
           of this name ({!Goal_route}), by what the file says the place is read
-          by, until a talk. On foot, with [Flee_and_go] and a [Dialog_race]. *)
+          by, until a talk or, with [Dialog_if_any], the route's end. On foot,
+          with [Flee_and_go], and a [Dialog_race] or [Dialog_if_any]. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =
@@ -131,9 +132,9 @@ type until =
           a dialog box shows. A walk that dodges, in mode {!Directional}, turns
           the stick round wild Pokémon and stops once a box stayed 300 ms. *)
   | Dialog_if_any
-      (** A plan's ["end": "dialog_if_any"] (on foot, after a [route] ending on
-          a confirm waypoint): as [Dialog]'s route, a talk stops it; with no
-          talk the confirmed arrival stands, for a scene a save past it skips
+      (** A plan's ["end": "dialog_if_any"] (on foot, after a named [route] or
+          one ending on a confirm waypoint): as [Dialog]'s route, a talk stops
+          it; with no talk the arrival stands, for a scene a save past it skips
           ({!Walk_end}; its events' [skip_if] ["no_talk_shows"]). *)
   | Enter_door
       (** A plan's ["end": "enter_door"]: push straight forward until the

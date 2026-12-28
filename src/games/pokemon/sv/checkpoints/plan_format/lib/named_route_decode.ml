@@ -12,17 +12,17 @@ let path ~where route args =
   | None ->
       F.error "%sroute is a name of small letters, digits and \"-\"." where
 
-(* It asks its way until a talk, and off again after a flee. *)
+(* It asks its way until a talk or its end, and off again after a flee. *)
 let check ~where ~by ~until ~wild path =
   match (path, by, until, wild) with
   | ( Named_route _,
       On_foot,
-      Some (Dialog_race { mode = Directional; _ }),
+      Some (Dialog_race { mode = Directional; _ } | Dialog_if_any),
       Flee_and_go ) ->
       Ok ()
   | Named_route _, _, _, _ ->
       F.error
         "%sa named \"route\" is on foot, with \"wild\": \"flee_and_go\" and \
-         \"end\": \"dialog_race\"."
+         \"end\": \"dialog_race\" or \"dialog_if_any\"."
         where
   | _ -> Ok ()
