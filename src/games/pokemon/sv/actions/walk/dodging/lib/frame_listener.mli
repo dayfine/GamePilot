@@ -12,8 +12,9 @@ type walk = {
 (** The walk that sends a batch. *)
 
 type t = {
-  probes : Wire.probe_spec list;  (** what it reads, like the wild Pokémon *)
   begins : walk -> unit;  (** This walk sends a batch next. *)
+  probes : unit -> Wire.probe_spec list;
+      (** What it reads through the race, asked after every [begins]. *)
   saw : Effects.measurements -> unit;
       (** A frame, before the walk gets it. The session asks inside its own
           handler: no effect may be performed here. *)

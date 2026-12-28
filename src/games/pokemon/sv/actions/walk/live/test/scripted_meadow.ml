@@ -457,7 +457,7 @@ let walks_route ?until ~maps ~routes m route =
   Session.run (transport m) @@ fun () ->
   Sv_walk_live.Place_reader.holding ~delays ~picture ~log maps @@ fun reader ->
   Sv_walk_live.Live_place_log.beside reader ~log @@ fun listeners ->
-  let legs = Sv_walk_live.Leg_log.make ~picture ~log in
+  let legs = Sv_walk_live.Leg_log.make ~picture ~readers:[] ~log in
   let listeners = listeners @ [ Sv_walk_live.Leg_log.listener legs ] in
   let with_way =
     Sv_walk_live.Live_place_route.with_way ~delays ~picture ~reader ~legs

@@ -259,7 +259,10 @@ let test_every_listener_hears _ =
   in
   let listener name : Sv_dodging.Frame_listener.t =
     {
-      probes = [ probe_of name ];
+      probes =
+        (fun () ->
+          say (name ^ " asked");
+          [ probe_of name ]);
       begins = (fun _ -> say (name ^ " begins"));
       saw = (fun m -> say (Printf.sprintf "%s saw %.0f" name m.t_ms));
       ended = (fun () -> say (name ^ " ended"));
@@ -278,6 +281,8 @@ let test_every_listener_hears _ =
        [
          "a begins";
          "b begins";
+         "a asked";
+         "b asked";
          "a saw 500";
          "b saw 500";
          "stop";

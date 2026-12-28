@@ -63,7 +63,11 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
       (inputs.place_maps checkpoint.checkpoint_id)
     @@ fun reader ->
     Sv_walk_live.Live_place_log.beside reader ~log @@ fun listeners ->
-    let legs = Sv_walk_live.Leg_log.make ~picture:backend.viewport ~log in
+    let legs =
+      Sv_walk_live.Leg_log.make ~picture:backend.viewport
+        ~readers:[ (module Sv_walk_live.Huts_ahead) ]
+        ~log
+    in
     let listeners =
       if Option.is_none reader then listeners
       else listeners @ [ Sv_walk_live.Leg_log.listener legs ]

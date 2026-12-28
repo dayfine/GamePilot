@@ -242,7 +242,7 @@ let saw_frame t m =
 
 let listener t : Sv_dodging.Frame_listener.t =
   {
-    probes = [];
+    probes = (fun () -> []);
     begins = choose_for_the_led t;
     saw = saw_frame t;
     ended = ignore;

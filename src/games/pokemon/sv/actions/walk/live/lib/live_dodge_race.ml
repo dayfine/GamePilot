@@ -64,10 +64,10 @@ let race ~listeners ~picture ~screen_of cs ~walk ~probes ~started ~stop ~keep =
     in
     stop frame (seen !(walk.Sv_dodging.Frame_listener.estimate) m)
   in
-  let theirs =
-    List.concat_map (fun l -> l.Sv_dodging.Frame_listener.probes) listeners
-  in
   each (fun l -> l.begins walk);
+  let theirs =
+    List.concat_map (fun l -> l.Sv_dodging.Frame_listener.probes ()) listeners
+  in
   let stopped_at =
     race_looking ~picture ~probes:(probes @ theirs) cs ~started ~stop:stop_at
       ~keep

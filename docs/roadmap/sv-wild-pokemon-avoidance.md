@@ -55,7 +55,7 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | P6 | Tracks: sightings joined across frames, velocity, persistence | track continuity on the clips | offline |
 | P7 | Flyers: dark shape against cliff or sky, or its shadow | recall on the clips with a flyer | violet-white flyers by colour (P5's rule: 44 of 55 pale and lilac flying boxes); dark flyers 2 of 9, their colour is the companions' clothes; shadows not tried |
 | P8 | Companions masked out of the near readings | false sightings near the player in E2 | todo; P5's rule leaves 3 on companions (hair, a shoe) in 160 frames, a dark-violet filter 36 |
-| P9 | Landmark readers for a leg's goal (a station's huts by their walls) | real frames as tests | main (`Station_huts`), no walk uses it; aim step merged ([#1711](https://github.com/dayfine/GamePilot/pull/1711)) |
+| P9 | Landmark readers for a leg's goal (a station's huts by their walls) | real frames as tests | main (`Station_huts`), a walk only logs what it finds; aim step merged ([#1711](https://github.com/dayfine/GamePilot/pull/1711)) |
 | P10 | Which described leg a walk is on ([design](../design/sv/SV-Route-Legs.md)) | the log beside walks the places steer | the log tells it by the ground and the heading; a landmark or sight does not end a leg, and nothing tells that a leg has failed |
 | P11 | The described legs steer where no place is believed | recorded walks with the places taken away | todo |
 

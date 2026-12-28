@@ -4,8 +4,8 @@ type walk = {
 }
 
 type t = {
-  probes : Wire.probe_spec list;
   begins : walk -> unit;
+  probes : unit -> Wire.probe_spec list;
   saw : Effects.measurements -> unit;
   ended : unit -> unit;
 }
