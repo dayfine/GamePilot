@@ -190,6 +190,10 @@ let test_talk_probe_waits_for_the_box _ =
     (SW.talk_probe ~race:(fun _ ~stop:_ -> true) steps)
     (equal_to (Ok ()))
 
+(* [race], with an overworld that holds once it shows. *)
+let then_holding race cs ~stop =
+  match cs with [ Wire.Wait _ ] -> false | _ -> race cs ~stop
+
 let test_mash_race_stops_on_overworld _ =
   let submits = ref 0 in
   let races = ref 0 in
@@ -211,7 +215,9 @@ let test_mash_race_stops_on_overworld _ =
     assert_that (stop SW.{ dialog = false; overworld = true }) (equal_to true);
     true
   in
-  let res = SW.mash_until_overworld ~race steps ~limit_ms:10_000 in
+  let res =
+    SW.mash_until_overworld ~race:(then_holding race) steps ~limit_ms:10_000
+  in
   assert_that res (equal_to (Ok ()));
   assert_that !submits (equal_to ~printer:string_of_int 0);
   assert_that !races (equal_to ~printer:string_of_int 1);
@@ -232,10 +238,58 @@ let test_mash_race_skips_when_already_overworld _ =
     incr races;
     true
   in
-  let res = SW.mash_until_overworld ~race steps ~limit_ms:10_000 in
+  let res =
+    SW.mash_until_overworld ~race:(then_holding race) steps ~limit_ms:10_000
+  in
   assert_that res (equal_to (Ok ()));
   assert_that !submits (equal_to ~printer:string_of_int 0);
   assert_that !races (equal_to ~printer:string_of_int 0)
+
+(* A scene shown picture by picture, one to a race: a mash stops where the
+   overworld shows, a wait where it goes. *)
+let overworld_in_a_scene ~first pictures =
+  let left = ref pictures and now = ref first and sent = ref [] in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> !now);
+      submit = (fun _ -> assert_failure "everything goes through the race");
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race cs ~stop =
+    sent :=
+      (match cs with [ Wire.Wait { wait_ms } ] -> `Wait wait_ms | _ -> `Mash)
+      :: !sent;
+    match !left with
+    | [] -> assert_failure "raced past the scene's end"
+    | next :: rest ->
+        left := rest;
+        now := next;
+        stop next
+  in
+  let result = SW.mash_until_overworld ~race steps ~limit_ms:10_000 in
+  (result, List.rev !sent)
+
+let on_the_map = SW.{ dialog = false; overworld = true }
+let in_a_scene = SW.{ dialog = false; overworld = false }
+let in_a_box = SW.{ dialog = true; overworld = true }
+
+(* As inside Research Station 4: the minimap for one frame between two boxes. *)
+let test_mash_goes_on_after_a_flash_of_the_map _ =
+  List.iter
+    (fun after_the_flash ->
+      assert_that
+        (overworld_in_a_scene ~first:in_a_scene
+           [ on_the_map; after_the_flash; on_the_map; on_the_map ])
+        (equal_to (Ok (), [ `Mash; `Wait 300; `Mash; `Wait 300 ])))
+    [ in_a_scene; in_a_box ]
+
+let test_mash_begun_on_a_flash_of_the_map _ =
+  assert_that
+    (overworld_in_a_scene ~first:on_the_map
+       [ in_a_scene; on_the_map; on_the_map ])
+    (equal_to (Ok (), [ `Wait 300; `Mash; `Wait 300 ]))
 
 let test_mash_race_timeout _ =
   let clock = ref 0. in
@@ -321,7 +375,9 @@ let test_talk_presses_a_until_dialog_then_races _ =
     assert_that (stop SW.{ dialog = false; overworld = true }) (equal_to true);
     true
   in
-  assert_that (SW.talk ~race steps ~limit_ms:10_000) (equal_to (Ok ()));
+  assert_that
+    (SW.talk ~race:(then_holding race) steps ~limit_ms:10_000)
+    (equal_to (Ok ()));
   assert_that !presses
     (equal_to [ ([ Wire.A ], 160, 840); ([ Wire.A ], 160, 840) ]);
   assert_that !races (equal_to ~printer:string_of_int 1)
@@ -1422,6 +1478,10 @@ let () =
              >:: test_mash_race_stops_on_overworld;
              "mash_until_overworld with race skips when already in overworld"
              >:: test_mash_race_skips_when_already_overworld;
+             "a flash of the map does not end the mash"
+             >:: test_mash_goes_on_after_a_flash_of_the_map;
+             "a mash begun on a flash of the map"
+             >:: test_mash_begun_on_a_flash_of_the_map;
              "mash_until_overworld with race returns overworld_failed on \
               timeout" >:: test_mash_race_timeout;
              "mash_until_overworld's timeout names the button"

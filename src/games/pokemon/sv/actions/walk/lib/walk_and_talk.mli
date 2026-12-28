@@ -46,10 +46,9 @@ val mash_until_overworld :
   b_after_a:bool ->
   stop_on_overworld:bool ->
   (unit, Engine_run.Failure.cause) result
-(** [button] mashed until the overworld ([overworld_failed] after [limit_ms],
-    default 360 s), with B after each 2 s when [b_after_a]
-    ({!Story_walk.mash_until_overworld}). When [stop_on_overworld] is [true],
-    cancels the batch on the first overworld frame without dialog. *)
+(** {!Story_walk.mash_until_overworld} with [button], [overworld_failed] after
+    [limit_ms] (default 360 s); [stop_on_overworld] gives it a race, which stops
+    on the first overworld frame that holds. *)
 
 val mash_until_prompt :
   game_steps ->
