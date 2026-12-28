@@ -10,7 +10,7 @@ type limits = {
   foot_off_edge : float;
       (** of the panel's height: its foot above or below the grass's edge *)
   corners_apart : float;
-      (** of the height: two joined panels' facing corners *)
+      (** of the height: how much higher one of two facing corners may be *)
   least_likeness : float;
       (** the smaller panel's width, height to the larger's *)
   overlap : float;  (** px: two panels of one row may cover each other *)
@@ -78,8 +78,9 @@ let stands_on_grass line (p : panel) =
   height p >= limits.least_height
   && Option.fold ~none:false ~some:near (edge_under line p)
 
-(* [b] is joined to [a]'s right side: about the same size, and the corners that
-   face each other meet, as two sides of one box do. *)
+(* [b] is in [a]'s row, to its right: about the same size, with the corners that
+   face each other equally high. Between them there is room for one wall that was
+   not read. *)
 let joined (a : panel) (b : panel) =
   let low = Float.min (height a) (height b) in
   let narrow, wide =

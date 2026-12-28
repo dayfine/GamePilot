@@ -20,11 +20,11 @@ let expected =
     ("close-from-below", Huts (540, 1434));
     ("q-dark-rock", Huts (309, 705));
     ("none-run-pack-arm-up", Huts (765, 1920));
-    ("raichu-downhill", Huts (920, 1360));
-    ("raichu-far-shade", Huts (1164, 1360));
-    ("venomoth-and-chansey", Huts (1032, 1245));
+    ("raichu-downhill", Huts (706, 1360));
+    ("raichu-far-shade", Huts (1050, 1360));
+    ("venomoth-and-chansey", Huts (920, 1245));
     ("none-nemona-near-shoes", Huts (1200, 1890));
-    ("open-meadow", Huts (1149, 1386));
+    ("open-meadow", Huts (1029, 1386));
     ("violet-level-meadow", Huts (1040, 1365));
     ("station-2-from-lawn", Huts (503, 998));
     ("station-2-from-terrace", Huts (514, 756));
@@ -156,7 +156,11 @@ let test_joined _ =
   let twice_as_high = { a with top = (200., 400.) } in
   let up_to far = { b with top = (400., far) } in
   reads [ twice_as_high; up_to 398. ] 2;
-  reads [ twice_as_high; up_to 405. ] 0
+  reads [ twice_as_high; up_to 405. ] 0;
+  (* The smaller panel's height sets how far apart the corners may be. *)
+  let smaller foot = { b with top = (400., 370.); bottom = (foot, 500.) } in
+  reads [ twice_as_high; smaller 489. ] 2;
+  reads [ twice_as_high; smaller 485. ] 0
 
 let test_which_row _ =
   let left_of quads =
