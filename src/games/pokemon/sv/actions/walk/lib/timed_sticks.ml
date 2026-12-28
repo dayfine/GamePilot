@@ -6,7 +6,7 @@ type cut = { at_ms : float; heading_deg : float option }
 type game_steps = {
   race_until_battle : Wire.command list -> cut option;
   check_interrupt :
-    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
   face_heading : (float -> (unit, Engine_run.Failure.cause) result) option;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -52,7 +52,8 @@ let rec play_from steps moves ~hold_ms ~resumes =
 
 (* What the battle menu led to: the moves left resume after a wild battle,
    the camera turned back first; a talk or the walk's own battle ends them. *)
-and after_cut steps moves ~left ~resumes cut (intr : Map_walk.interrupt) =
+and after_cut steps moves ~left ~resumes cut
+    (intr : Sv_actions.Walk_interrupt.t) =
   match intr with
   | Talk_started | Battle_started -> Ok ()
   | (Continue | Battle_over) when left <= 0 -> Ok ()
@@ -77,7 +78,8 @@ let unexpected_dialog failed =
    warp back (or a talk the plan does not know), and fails them. *)
 let no_talk ~failed check_interrupt () =
   match check_interrupt () with
-  | Ok Map_walk.Talk_started -> Error (unexpected_dialog failed)
+  | Ok Sv_actions.Walk_interrupt.Talk_started ->
+      Error (unexpected_dialog failed)
   | r -> r
 
 let play ?(no_dialog = false) steps moves =

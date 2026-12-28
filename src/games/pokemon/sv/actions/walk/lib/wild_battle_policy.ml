@@ -1,7 +1,8 @@
 type game_steps = {
   fight :
-    move:int option -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
-  flee : unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+    move:int option ->
+    (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
+  flee : unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
   last_flee : unit -> float option;
   record_flee : float -> unit;
   now : unit -> float;

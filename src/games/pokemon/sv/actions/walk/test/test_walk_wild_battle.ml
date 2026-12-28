@@ -174,7 +174,9 @@ let check ?(ride = false) ?wild_move frames =
   in
   (res, pressed (), lines ())
 
-let battle_over = is_ok_and_holds (equal_to Sv_walk.Map_walk.Battle_over)
+let battle_over =
+  is_ok_and_holds (equal_to Sv_actions.Walk_interrupt.Battle_over)
+
 let buttons = equal_to ~printer:(String.concat " ")
 let first n l = List.filteri (fun i _ -> i < n) l
 let after n l = List.filteri (fun i _ -> i >= n) l
@@ -362,7 +364,8 @@ let test_late_evolution_is_not_the_talk _ =
   (* The resumed leg reads where it is and turns the camera: about 3 s. *)
   List.iter steps.submit
     (List.init 8 (fun _ -> [ Wire.Wait { wait_ms = 400 } ]));
-  assert_that (look ()) (is_ok_and_holds (equal_to Sv_walk.Map_walk.Continue));
+  assert_that (look ())
+    (is_ok_and_holds (equal_to Sv_actions.Walk_interrupt.Continue));
   assert_that (no_waits (pressed ())) (buttons [ "A"; "A"; "B"; "A"; "A"; "A" ])
 
 (* The overworld back after the win, with no dialog: the walk resumes about
@@ -406,7 +409,7 @@ let test_late_dialog_on_the_resumed_walk_gets_a _ =
   assert_that (look_on_ride steps) battle_over;
   walk_on steps;
   assert_that (look_on_ride steps)
-    (is_ok_and_holds (equal_to Sv_walk.Map_walk.Continue));
+    (is_ok_and_holds (equal_to Sv_actions.Walk_interrupt.Continue));
   walk_on steps;
   assert_that (look_on_ride steps) battle_over;
   assert_that (no_waits (pressed ())) (buttons [ "A"; "A"; "B"; "A"; "A"; "A" ]);
@@ -491,13 +494,15 @@ let test_long_fade_is_not_the_talk _ =
    for a talk, at the 12 s deadline, with nothing pressed. *)
 let test_teal_box_is_the_talk_at_the_deadline _ =
   let res, pressed = look_for_talk [ fade ] in
-  assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Talk_started));
+  assert_that res
+    (is_ok_and_holds (equal_to Sv_actions.Walk_interrupt.Talk_started));
   assert_that (no_waits pressed) (equal_to [])
 
 (* The talk itself, a person's grey box, reads as a dialog at once. *)
 let test_talk_dialog_is_the_talk _ =
   let res, pressed = look_for_talk [ dialog ] in
-  assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Talk_started));
+  assert_that res
+    (is_ok_and_holds (equal_to Sv_actions.Walk_interrupt.Talk_started));
   assert_that pressed (equal_to [])
 
 (* Dark tall grass by the Poison base's fence (05.20 testing-7's wire log:
@@ -508,15 +513,18 @@ let grass_band = { overworld with dialog = true }
 
 let test_grass_band_is_not_the_talk _ =
   let res, _ = look_for_talk [ grass_band; overworld ] in
-  assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Continue));
+  assert_that res
+    (is_ok_and_holds (equal_to Sv_actions.Walk_interrupt.Continue));
   let res, _ = look_for_talk [ grass_band; grass_band; overworld ] in
-  assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Continue))
+  assert_that res
+    (is_ok_and_holds (equal_to Sv_actions.Walk_interrupt.Continue))
 
 (* A talk over the overworld holds on both confirming reads, the stick forward
    300 ms before each. *)
 let test_talk_over_overworld_holds _ =
   let res, pressed = look_for_talk [ grass_band ] in
-  assert_that res (is_ok_and_holds (equal_to Sv_walk.Map_walk.Talk_started));
+  assert_that res
+    (is_ok_and_holds (equal_to Sv_actions.Walk_interrupt.Talk_started));
   (* The stick is no button: nothing pressed, nothing answered. *)
   assert_that (no_waits pressed) (equal_to [])
 

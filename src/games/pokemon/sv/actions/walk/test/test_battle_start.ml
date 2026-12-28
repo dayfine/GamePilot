@@ -10,7 +10,6 @@
 open OUnit2
 open Matchers
 module BS = Sv_walk.Battle_start
-module MW = Sv_walk.Map_walk
 
 type frame = Overworld | Cutscene | Dialog | Battle_menu
 type sent = { mutable inputs : int; mutable walks : int list }
@@ -55,7 +54,7 @@ let fake_game_steps frames =
   (steps, sent)
 
 let interrupt_printer = function
-  | MW.Continue -> "Continue"
+  | Sv_actions.Walk_interrupt.Continue -> "Continue"
   | Talk_started -> "Talk_started"
   | Battle_started -> "Battle_started"
   | Battle_over -> "Battle_over"
@@ -70,7 +69,8 @@ let overworld_continues _ =
   let steps, sent = fake_game_steps [ Overworld ] in
   assert_that
     (BS.check_interrupt steps ())
-    (is_ok_and_holds (equal_to ~printer:interrupt_printer MW.Continue));
+    (is_ok_and_holds
+       (equal_to ~printer:interrupt_printer Sv_actions.Walk_interrupt.Continue));
   assert_that sent.inputs (equal_to 0)
 
 (* A cutscene, a line of dialog (one A), then the battle's menu: the route
@@ -81,14 +81,17 @@ let cutscene_dialog_battle _ =
   in
   assert_that
     (BS.check_interrupt steps ())
-    (is_ok_and_holds (equal_to ~printer:interrupt_printer MW.Battle_started));
+    (is_ok_and_holds
+       (equal_to ~printer:interrupt_printer
+          Sv_actions.Walk_interrupt.Battle_started));
   assert_that sent.inputs (equal_to 3)
 
 let dialog_back_to_overworld _ =
   let steps, _ = fake_game_steps [ Dialog; Overworld ] in
   assert_that
     (BS.check_interrupt steps ())
-    (is_ok_and_holds (equal_to ~printer:interrupt_printer MW.Continue))
+    (is_ok_and_holds
+       (equal_to ~printer:interrupt_printer Sv_actions.Walk_interrupt.Continue))
 
 let no_battle_within_wait _ =
   let steps, sent = fake_game_steps [ Cutscene ] in

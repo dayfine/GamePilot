@@ -38,7 +38,7 @@ let rec hold_from steps ~send ~hold_ms ~resumes =
 
 (* What showed when the overworld went: a battle's end resumes the hold, the
    overworld back with no battle (or a screen still off it) is the fade. *)
-and after_cut steps ~send ~left ~resumes (intr : Map_walk.interrupt) =
+and after_cut steps ~send ~left ~resumes (intr : Sv_actions.Walk_interrupt.t) =
   match intr with
   | Continue | Talk_started | Battle_started -> faded steps.hold ~left
   | Battle_over ->

@@ -26,7 +26,7 @@ type ending =
           (** The route's point before the leg the hold was cut on. *)
       left : Stick_walk.Map_leg.waypoint list;
           (** The points not reached, the cut leg's first. *)
-      interrupt : Map_walk.interrupt;  (** What the screen showed. *)
+      interrupt : Sv_actions.Walk_interrupt.t;  (** What the screen showed. *)
     }  (** The hold ended early, or something showed after it. *)
 
 val ride :

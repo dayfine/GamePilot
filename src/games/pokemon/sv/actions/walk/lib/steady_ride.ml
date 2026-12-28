@@ -175,7 +175,7 @@ and after_fix r next ~check at =
   | Unchecked -> go r next at
 
 and after_hold r pos near ~check at = function
-  | Map_walk.Talk_started | Battle_started -> Ok (pos, true)
+  | Sv_actions.Walk_interrupt.Talk_started | Battle_started -> Ok (pos, true)
   | Battle_over when at.resumes >= Map_walk.max_resumes ->
       Error
         (Map_walk_failure.interrupted ~name:r.name r.waypoints.(at.passed)

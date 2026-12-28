@@ -11,5 +11,6 @@ type game_steps = {
 }
 (** What going through the call reads and does in the game. *)
 
-val clear : game_steps -> (Map_walk.interrupt, Engine_run.Failure.cause) result
+val clear :
+  game_steps -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result
 (** B until the overworld shows: [Battle_over]; [call_not_over] after 60 s. *)

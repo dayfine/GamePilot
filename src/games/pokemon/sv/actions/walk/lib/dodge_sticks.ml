@@ -21,7 +21,7 @@ type game_steps = {
     turn:(t_ms:float -> seen -> bool) ->
     stop option;
   check_interrupt :
-    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
   log : string -> unit;
@@ -194,7 +194,7 @@ and after_stop steps moves ~left state w = function
       after_battle steps moves ~left:(left cut.at_ms) state intr
 
 (* After a battle, restart the line from here. *)
-and after_battle steps moves ~left state (intr : Map_walk.interrupt) =
+and after_battle steps moves ~left state (intr : Sv_actions.Walk_interrupt.t) =
   let resume why s =
     steps.log (Printf.sprintf "Pokémon dodging: %s, %d ms left." why left);
     play_from steps moves ~hold_ms:left s

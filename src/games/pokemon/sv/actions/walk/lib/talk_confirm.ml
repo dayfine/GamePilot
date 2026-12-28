@@ -17,7 +17,7 @@ let rec confirmed steps reads =
    steps.read_dialog () && confirmed steps (reads - 1))
 
 let held steps =
-  if confirmed steps limits.reads then Map_walk.Talk_started
+  if confirmed steps limits.reads then Sv_actions.Walk_interrupt.Talk_started
   else (
     steps.log "a dialog read did not hold; walking on.";
-    Map_walk.Continue)
+    Sv_actions.Walk_interrupt.Continue)

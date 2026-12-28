@@ -45,7 +45,9 @@ val battle_wait_ms : int
 (** 60 s: how long the fork waits for the battle once the minimap goes. *)
 
 val check_interrupt :
-  game_steps -> unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result
+  game_steps ->
+  unit ->
+  (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result
 (** Between a route's moves: [Continue] in the overworld; else up to
     {!battle_wait_ms} for the battle menu ([Battle_started]), A on each dialog
     box, or [Continue] once the overworld is back; [battle_not_started] past the

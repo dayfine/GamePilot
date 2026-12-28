@@ -56,10 +56,10 @@ let fake ?battle_at ?(interrupts = []) ?(marks = fun _ -> [])
   let pending =
     ref
       (match battle_at with
-      | Some at -> (at, Sv_walk.Map_walk.Battle_over) :: interrupts
+      | Some at -> (at, Sv_actions.Walk_interrupt.Battle_over) :: interrupts
       | None -> interrupts)
   in
-  let next_intr = ref Sv_walk.Map_walk.Battle_over in
+  let next_intr = ref Sv_actions.Walk_interrupt.Battle_over in
   let lines = ref [] in
   let race cs ~started ~turn =
     let total = float_of_int (batch_ms cs) in
@@ -295,7 +295,7 @@ let runs_from_the_pokemon_fled_from _ =
    limit. *)
 let unheld_dialog_does_not_count_as_battle _ =
   let interrupts =
-    Sv_walk.Map_walk.
+    Sv_actions.Walk_interrupt.
       [
         (1000., Battle_over);
         (2000., Continue);
@@ -322,7 +322,7 @@ let unheld_dialog_does_not_count_as_battle _ =
 (* Exceeding max_battles (3) with real wild battles still fails leg_interrupted. *)
 let too_many_wild_battles_fail _ =
   let interrupts =
-    Sv_walk.Map_walk.
+    Sv_actions.Walk_interrupt.
       [
         (1000., Battle_over);
         (2000., Battle_over);
@@ -382,7 +382,7 @@ let tail_without_frames_does_not_repeat _ =
   let steps : Dodge_sticks.game_steps =
     {
       race;
-      check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Continue);
+      check_interrupt = (fun () -> Ok Sv_actions.Walk_interrupt.Continue);
       now = (fun () -> !clock);
       failed =
         (fun code detail ->

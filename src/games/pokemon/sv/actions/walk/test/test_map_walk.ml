@@ -54,16 +54,18 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
               interrupts := rest;
               Ok next
           | [] ->
-              if always_over then Ok MW.Battle_over
+              if always_over then Ok Sv_actions.Walk_interrupt.Battle_over
               else if !battle_shown then (
                 battle_shown := false;
-                Ok MW.Battle_over)
-              else if !step_count >= talk_after then Ok MW.Talk_started
-              else if !step_count >= battle_after then Ok MW.Battle_started
+                Ok Sv_actions.Walk_interrupt.Battle_over)
+              else if !step_count >= talk_after then
+                Ok Sv_actions.Walk_interrupt.Talk_started
+              else if !step_count >= battle_after then
+                Ok Sv_actions.Walk_interrupt.Battle_started
               else if !step_count = flee_on_step && not !fled_once then (
                 fled_once := true;
-                Ok MW.Battle_over)
-              else Ok MW.Continue);
+                Ok Sv_actions.Walk_interrupt.Battle_over)
+              else Ok Sv_actions.Walk_interrupt.Continue);
       read_camera_heading;
       face =
         (fun ~heading_deg ->
@@ -564,9 +566,16 @@ let test_endless_interrupts_fail _ =
 (* Five battles at each of two waypoints: ten in the walk, over the cap, but
    five per waypoint, so each stays under it. *)
 let test_each_waypoint_counts_its_own_interrupts _ =
-  let over5 = List.init 5 (fun _ -> MW.Battle_over) in
+  let over5 = List.init 5 (fun _ -> Sv_actions.Walk_interrupt.Battle_over) in
   let interrupts =
-    ref (over5 @ [ MW.Continue; MW.Continue; MW.Continue ] @ over5)
+    ref
+      (over5
+      @ [
+          Sv_actions.Walk_interrupt.Continue;
+          Sv_actions.Walk_interrupt.Continue;
+          Sv_actions.Walk_interrupt.Continue;
+        ]
+      @ over5)
   in
   let steps, _, _ =
     fake_game_steps ~interrupts
@@ -583,7 +592,9 @@ let test_each_waypoint_counts_its_own_interrupts _ =
 (* Seven battles on one leg (a strong wild one met again and again): the
    waypoint is still reached. *)
 let test_seven_interrupts_on_one_leg_walk_on _ =
-  let interrupts = ref (List.init 7 (fun _ -> MW.Battle_over)) in
+  let interrupts =
+    ref (List.init 7 (fun _ -> Sv_actions.Walk_interrupt.Battle_over))
+  in
   let steps, _, _ =
     fake_game_steps ~interrupts
       (List.init 8 (fun _ -> Some (pt 100. 100.)) @ [ Some (pt 100. 71.) ])
@@ -1050,7 +1061,8 @@ let ice_ride ?(read_on_map = no_map) ?(held = [ 3000 ]) ~interrupts ~lasts reads
   let res = MW.walk_route steps ~name:"test" ~by:Ride [ ice_02 ] in
   (res, List.rev !turns, List.rev !walks, List.rev !lasts)
 
-let battle_in_first_hold = [ MW.Continue; MW.Battle_over ]
+let battle_in_first_hold =
+  [ Sv_actions.Walk_interrupt.Continue; Sv_actions.Walk_interrupt.Battle_over ]
 
 (* No read after the battle: the walk goes on from where the 3000 ms ridden
    took the player, not from the leg's start. *)
@@ -1102,7 +1114,12 @@ let test_ice_02_battles_replayed _ =
   let lasts = ref [] in
   let res, turns, walks, _ =
     ice_ride ~held:[ 3000; 2000 ]
-      ~interrupts:(battle_in_first_hold @ [ MW.Continue; MW.Battle_over ])
+      ~interrupts:
+        (battle_in_first_hold
+        @ [
+            Sv_actions.Walk_interrupt.Continue;
+            Sv_actions.Walk_interrupt.Battle_over;
+          ])
       ~lasts
       [
         None;
@@ -1125,7 +1142,12 @@ let test_ice_02_battles_replayed _ =
 let test_capped_holds_keep_the_correction_budget _ =
   let steps, _, walks =
     fake_game_steps ~held:(ref [ 1000 ])
-      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      ~interrupts:
+        (ref
+           [
+             Sv_actions.Walk_interrupt.Continue;
+             Sv_actions.Walk_interrupt.Battle_over;
+           ])
       [
         Some (pt 100. 300.);
         None;
@@ -1145,7 +1167,8 @@ let test_capped_holds_keep_the_correction_budget _ =
    is checked as a hold's end is, and the walk goes on from where it was. *)
 let test_battle_before_a_walk_checks_the_read _ =
   let steps, turns, _ =
-    fake_game_steps ~interrupts:(ref [ MW.Battle_over ])
+    fake_game_steps
+      ~interrupts:(ref [ Sv_actions.Walk_interrupt.Battle_over ])
       [
         Some (pt 100. 100.);
         Some (pt 300. 300.);
@@ -1170,7 +1193,12 @@ let test_09_09_jump_after_a_battle_is_checked_on_the_map _ =
   let calls, read_on_map = map_reads (Ok (pt 1505. 684.)) in
   let steps, turns, _ =
     fake_game_steps ~read_on_map
-      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      ~interrupts:
+        (ref
+           [
+             Sv_actions.Walk_interrupt.Continue;
+             Sv_actions.Walk_interrupt.Battle_over;
+           ])
       [
         Some (pt 1502. 674.);
         Some (pt 1555. 675.);
@@ -1201,7 +1229,12 @@ let test_walk_rejoins_the_leg_line_after_a_battle _ =
   let _, read_on_map = map_reads (Ok (pt 130. 262.)) in
   let steps, turns, _ =
     fake_game_steps ~read_on_map ~held:(ref [ 3000 ])
-      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      ~interrupts:
+        (ref
+           [
+             Sv_actions.Walk_interrupt.Continue;
+             Sv_actions.Walk_interrupt.Battle_over;
+           ])
       [
         Some (pt 100. 300.);
         Some (pt 130. 262.);
@@ -1311,7 +1344,12 @@ let test_map_read_after_a_battle_is_not_checked_again _ =
   let calls, read_on_map = map_reads (Ok (pt 130. 262.)) in
   let steps, _, _ =
     fake_game_steps ~read_on_map ~held:(ref [ 3000 ])
-      ~interrupts:(ref [ MW.Continue; MW.Battle_over ])
+      ~interrupts:
+        (ref
+           [
+             Sv_actions.Walk_interrupt.Continue;
+             Sv_actions.Walk_interrupt.Battle_over;
+           ])
       [
         Some (pt 100. 300.);
         Some (pt 300. 300.);
@@ -1585,7 +1623,7 @@ module Steered = struct
             c.clock <- c.clock +. 20_000.;
             Option.iter (fun p -> c.at <- p) c.battle_leaves_at;
             c.trail_at_battle <- List.length c.trail;
-            Ok Sv_walk.Map_walk.Battle_over)
+            Ok Sv_actions.Walk_interrupt.Battle_over)
           else Ok Continue);
       read_camera_heading =
         (fun () ->

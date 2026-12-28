@@ -21,20 +21,6 @@ val physics_of :
 (** Physics for an SV move method: {!Stick_walk.Move_method.Walk}, [Ride] and
     [Ride_dash]. *)
 
-(** Result of checking the screen between walk moves. *)
-type interrupt =
-  | Continue  (** Normal overworld; keep walking. *)
-  | Talk_started
-      (** A story dialog or cutscene started; skip remaining waypoints. *)
-  | Battle_started
-      (** A battle the walk ends in (a walk's [end]: ["battle"]) showed its
-          action menu; skip remaining waypoints. *)
-  | Battle_over
-      (** A wild battle (won or fled) or a call interrupted the walk and is
-          over; restart the current waypoint leg from a read checked against
-          where the hold had taken the player, else from that dead-reckoned
-          spot, an estimate. *)
-
 type game_steps = {
   read_position :
     last:Stick_walk.Map_leg.point option ->
@@ -43,7 +29,8 @@ type game_steps = {
           map, near [last], where the walk believes it is (a read or a
           dead-reckoned spot); [Ok None] when the minimap is temporarily
           unreadable. *)
-  check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
+  check_interrupt :
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
       (** What the screen shows between two moves of the walk. *)
   read_camera_heading : unit -> float option;
       (** The camera's compass heading from the minimap's N; [None] when the N

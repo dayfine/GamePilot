@@ -21,12 +21,11 @@ let physics_of = function
   | Method.Run | Method.Glide | Method.Fly ->
       Error "SV has map physics for walk, ride and dash alone."
 
-type interrupt = Continue | Talk_started | Battle_started | Battle_over
-
 type game_steps = {
   read_position :
     last:Leg.point option -> (Leg.point option, Engine_run.Failure.cause) result;
-  check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
+  check_interrupt :
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
   read_camera_heading : unit -> float option;
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
   walk_forward : stick_deg:float -> hold_ms:int -> int;
@@ -41,7 +40,7 @@ let keep_heading_deg = Camera_turn.keep_heading_deg
 
 let face_on_error steps ~name ~check_interrupt facing ~heading_deg e =
   match check_interrupt () with
-  | Ok Battle_over ->
+  | Ok Sv_actions.Walk_interrupt.Battle_over ->
       let* () = steps.face ~heading_deg in
       Ok (facing := Some heading_deg)
   | Ok Continue ->
@@ -135,7 +134,8 @@ let along_of ~confirm line = { watch = Stall_watch.create (); line; confirm }
 
 let stop_early steps ~name pos reckoned intr =
   let msg =
-    if intr = Talk_started then "reached the talk" else "a battle started"
+    if intr = Sv_actions.Walk_interrupt.Talk_started then "reached the talk"
+    else "a battle started"
   in
   log steps ~name (msg ^ "; the route left is skipped.");
   Ok (pos, true, reckoned)

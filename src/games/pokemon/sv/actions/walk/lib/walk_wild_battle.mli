@@ -50,7 +50,7 @@ val check_interrupt :
   ride:bool ->
   expect_talk:bool ->
   unit ->
-  (Map_walk.interrupt, Engine_run.Failure.cause) result
+  (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result
 (** When a walk or ride leaves the overworld: a wild battle, met as [wild] says
     ({!Wild_battle_policy.meet}), ended ([Battle_over]); the expected dialog
     ([Talk_started], {!Talk_confirm.held} if over the overworld); other dialog

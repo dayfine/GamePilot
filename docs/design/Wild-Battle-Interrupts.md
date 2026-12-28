@@ -84,8 +84,8 @@ move menu); turns are action menus; which button plays text on is the adapter's.
   overworld goes, expected talk, the Rotom Phone call, the dialog over the overworld after a win
   (`After_wild_win`: SV draws the evolution over the minimap), the end save's ball wheel
   (`Walk_wild_battle.clear`); FRLG's flash timing and tile placement (`Walk_interrupts`);
-- what the walk does after: SV's `Map_walk.Battle_over`, a fresh position read and the camera turned
-  again (#865); FRLG's walker, back on the same tile facing the same way.
+- what the walk does after: SV's `Walk_interrupt.Battle_over`, a fresh position read and the camera
+  turned again (#865); FRLG's walker, back on the same tile facing the same way.
 
 These are where the game is different, and sharing them would make a record of game-specific
 hooks with one implementation each. They stay.

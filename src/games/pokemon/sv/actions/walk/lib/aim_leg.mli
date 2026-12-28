@@ -11,7 +11,7 @@ type game_steps = {
   hold_forward : hold_ms:int -> int;
       (** Hold the left stick forward; the ms held before the overworld went. *)
   check_interrupt :
-    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
       (** What the screen shows after a hold. *)
   reads : Walk_reads.game_steps;
       (** The map check that reads where a hold got to, and the walk's log. *)
@@ -35,7 +35,7 @@ type outcome =
           confirm, or a map that did not read). The next leg starts there. *)
   | Cut of {
       at : Stick_walk.Map_leg.point;  (** The cut hold's reckoned end. *)
-      interrupt : Map_walk.interrupt;  (** What the screen showed. *)
+      interrupt : Sv_actions.Walk_interrupt.t;  (** What the screen showed. *)
       tries : int;  (** The leg's tries so far. *)
     }  (** A hold ended early, or something showed after it. *)
 

@@ -1,7 +1,7 @@
 type game_steps = {
   race : Wire.command list -> stop:(Story_walk.screen -> bool) -> bool;
   check_interrupt :
-    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
   face_heading : unit -> (unit, Engine_run.Failure.cause) result;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -85,7 +85,8 @@ let interrupted steps =
 
 (* What showed when the overworld went: the hold resumes for [left] ms after
    a wild battle (turned back first) or a brief loss, else ends. *)
-let rec after_cut steps ~send ~left ~resumes (intr : Map_walk.interrupt) =
+let rec after_cut steps ~send ~left ~resumes
+    (intr : Sv_actions.Walk_interrupt.t) =
   match intr with
   | Talk_started | Battle_started -> Ok ()
   | (Continue | Battle_over) when left <= 0 -> Ok ()
