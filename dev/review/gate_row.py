@@ -2,8 +2,8 @@
 """Reads one PR as `gh pr view N --json number,title,headRefOid,reviews,statusCheckRollup,mergeable`
 prints on stdin and prints its gate row: NUMBER CI STRUCT NEXT DRAFT, tab-separated, then the title. An
 optional argument names a file of the PR's changed files, one REST `{path, status, additions,
-deletions, commentOnly}` object per line (pr_gate_status.sh pages them, since `--json files` stops at
-100); it replaces any `files` on stdin.
+deletions, commentOnly, codeRenameOnly}` object per line (pr_gate_status.sh pages them, since
+`--json files` stops at 100); it replaces any `files` on stdin.
 
 CI is pass / fail / pending / none, over the checks at the PR's tip; for a PR of prose only (every
 file a .md added or modified outside docs/guide/ and .agents/), over the review-tools check alone
@@ -13,8 +13,8 @@ stale(<sha>) when the latest verdict was given at an older commit, none, or skip
 NEXT is the one next step: "merge main" first when the PR conflicts with main; once CI is green and
 the verdict is ok (or skip), "merge" (Tier 1 or docs-only), "merge (tier 0: <reason>)" (non-docs
 Tier 0), "merge (structural: <reason>)" (Tier 2), or "user review (<reason>)" (Tier 3: reworked
-twice, design doc, gate/policy, or review:user label; AGENTS.md, "PR gate loop", and
-.agents/rules/autosubmission-policy.md). A PR reworked twice with the console:tested label (its body
+twice, design doc (unless only code names were renamed in it: annotate_doc_renames.py), gate/policy,
+or review:user label; AGENTS.md, "PR gate loop", and .agents/rules/autosubmission-policy.md). A PR reworked twice with the console:tested label (its body
 links a console run of the change) is Tier 2 instead: "merge (structural: reworked twice, console
 tested)", unless another Tier 3 reason holds. Before a merge or the user's review, any
 unresolved review thread (unresolvedThreads, from dev/review/add_unresolved_threads.py) makes NEXT
@@ -190,7 +190,8 @@ def owner_reason(pr):
         if not has_label(pr, CONSOLE_TESTED_LABEL):
             return "reworked twice"
         held = CONSOLE_TESTED_REWORK
-    design = [f["path"] for f in files if f["path"].startswith("docs/design/")]
+    design = [f["path"] for f in files
+              if f["path"].startswith("docs/design/") and f.get("codeRenameOnly") is not True]
     if design:
         return "design doc: " + design[0]
     policy = [f["path"] for f in files if is_gate_policy(f["path"])]
@@ -319,7 +320,7 @@ def rest_files(lines):
     out = []
     for r in rows:
         item = {"path": r["path"], "changeType": REST_CHANGE.get(r["status"], "MODIFIED")}
-        for key in ("additions", "deletions", "commentOnly"):
+        for key in ("additions", "deletions", "commentOnly", "codeRenameOnly"):
             if key in r:
                 item[key] = r[key]
         out.append(item)

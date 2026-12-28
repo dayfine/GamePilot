@@ -146,8 +146,8 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
 
 PRs follow the risk-based autosubmission policy in `.agents/rules/autosubmission-policy.md`
 (Tiers 0–3). Each PR goes through, in order: **CI green → qc-structural at the tip (skipped for
-Tier 0) → squash merge**. A Tier 3 PR — a design doc (`docs/design/`), a PR reworked twice, a
-`gate/policy` change (`AGENTS.md`, `dev/review/`, `.agents/checks/`, `.github/workflows/`, or gate
+Tier 0) → squash merge**. A Tier 3 PR — a design doc (`docs/design/`, unless only code
+names were renamed in it), a PR reworked twice, a `gate/policy` change (`AGENTS.md`, `dev/review/`, `.agents/checks/`, `.github/workflows/`, or gate
 rule files), or a PR labeled `review:user` — waits for the user's review instead; once the user
 approves it (in chat or on GitHub), the main session adds the `user:approved` label and the gate
 merges it like any other at an APPROVED verdict. A PR reworked twice whose body shows a console run of the
