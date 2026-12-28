@@ -48,7 +48,8 @@ val load : ?path:string -> unit -> (t, string) result
 
 val find : t -> string -> entry option
 (** Looks up a species by slug (case-insensitive, trimmed). A plain [deoxys]
-    finds [deoxys-attack], FireRed's forme. *)
+    finds [deoxys-attack], FireRed's forme; a LeafGreen caller asks for
+    [deoxys-defense]. *)
 
 val nature_names : string array
 (** The 25 Gen 3 natures in standard Gen 3 order ([pid mod 25]): [0] = ["Hardy"]

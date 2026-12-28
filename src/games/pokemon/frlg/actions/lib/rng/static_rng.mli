@@ -18,6 +18,9 @@ type trigger = Static_encounter_presses.trigger =
 
 type plan = {
   species : string;  (** The static encounter species, e.g. ["zapdos"]. *)
+  stats_species : string;
+      (** Whose base stats a miss is searched with
+          ({!Static_targets.stats_species}). *)
   tid : int;  (** Trainer ID, 0..65535. *)
   sid : int;  (** Secret ID, 0..65535. *)
   seeds : string;
@@ -137,6 +140,22 @@ val live_game_steps :
 (** Builds live {!Wild_rng.game_steps} for [plan] and [timings], pairing
     {!find_encounter} with {!Wild_rng_steps.policy_catch_for} or
     {!Wild_rng_steps.legacy_catch}. *)
+
+val calibrate_miss :
+  log:(string -> unit) ->
+  persistence:Rng_miss_calibration.persistence option ->
+  plan ->
+  label:string ->
+  slot:int ->
+  target:Rng_calibrated_steps.rng_target ->
+  calibrator:Frlg_rng.Rolling_calibrator.t ->
+  used_boot_offset_ms:int ->
+  used_ingame_offset:int ->
+  used_csf_offset:float ->
+  Rng_miss_calibration.summary_miss ->
+  Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate option
+(** {!Rng_calibrated_steps.spec}'s [calibrate_miss] for [plan]: the miss is
+    searched with the stats of [plan]'s [stats_species]. *)
 
 val live_calibrated_game_steps :
   log:(string -> unit) ->

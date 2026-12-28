@@ -699,6 +699,20 @@
   (pps ppx_deriving.show)))
 
 (test
+ (name test_deoxys_forme)
+ (modules test_deoxys_forme)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.json_field
+  gamepilot.run_options
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_league_party_moves)
  (modules test_league_party_moves)
  (deps

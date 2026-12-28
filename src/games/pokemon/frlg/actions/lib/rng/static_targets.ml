@@ -94,6 +94,12 @@ let arg ~options ~where args =
     (fun (species, t) -> (species, Option.map (fun t -> t.trigger) t))
     (Target_option.arg ~ids:(ids @ roamer_ids) ~find ~options ~where args)
 
+let stats_species ~options species =
+  match (species, Wild_rng_plan.version_of_options options) with
+  | "deoxys", "leafgreen" -> "deoxys-defense"
+  | "deoxys", _ -> "deoxys-attack"
+  | _ -> species
+
 (* Args that do not read are reported by [arg]'s caller, not here. *)
 let hunt_kind ~options args : Hunt_defaults.kind =
   match arg ~options ~where:"" args with
