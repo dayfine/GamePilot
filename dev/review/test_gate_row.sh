@@ -97,9 +97,11 @@ check "a design doc goes to the user" "user review (design doc: docs/design/a.md
 renamed='{"path": "docs/design/a.md", "codeRenameOnly": true}'
 check "code names renamed in a design doc do not hold the PR" merge \
     "$(pr "$renamed, $code" "$green" "$(review "$tip" APPROVED)" | column 4)"
+check "a design doc with renamed code names alone needs a verdict" "run qc-structural" \
+    "$(pr "$renamed" "$green" "" | column 4)"
 reworded='{"path": "docs/design/b.md", "codeRenameOnly": false}'
 check "another design doc with other changes still does" "user review (design doc: docs/design/b.md)" \
-    "$(pr "$renamed, $reworded" "$green" "" | column 4)"
+    "$(pr "$renamed, $reworded" "$green" "$(review "$tip" APPROVED)" | column 4)"
 check "a new lib module merges, marked structural" "merge (structural: module added: src/x/lib/a.ml)" \
     "$(pr '{"path": "src/x/lib/a.ml", "changeType": "ADDED"}' "$green" "$(review "$tip" APPROVED)" | column 4)"
 check "a renamed dune file merges, marked structural" "merge (structural: module renamed: src/x/lib/dune)" \

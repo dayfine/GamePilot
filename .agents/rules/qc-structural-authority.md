@@ -198,8 +198,9 @@ were noise beside an implementation change (R34).
 
 - GamePilot's lints and their waiver file (above).
 - The risk-based autosubmission policy (`.agents/rules/autosubmission-policy.md`, Tiers 0–3):
-  Tier 0 PRs skip this gate (docs-only, `.ml` comment-only within `<= 20` files / `<= 400` lines,
-  or waiver-shrink-only on `dev/lint/ocaml_lint_exceptions.conf`); CI is still required. A PR that
+  Tier 0 PRs skip this gate (docs-only, unless only code names changed in a design doc of it; `.ml`
+  comment-only within `<= 20` files / `<= 400` lines; or waiver-shrink-only on
+  `dev/lint/ocaml_lint_exceptions.conf`); CI is still required. A PR that
   changes dev tools (`dev/`, `.agents/`, workflows) is not Tier 0 and gets every row.
 - That the user spot checks Tier 2 structural changes (including `src/engine/` shared `.mli`s and
   large diffs `> 15` files / `> 400` lines): an APPROVED structural PR merges, the main session
