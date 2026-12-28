@@ -79,6 +79,37 @@ let test_the_most_room_where_none_is_free _ =
        (field room
           (all_of [ gt (module Float_ord) (-0.2); lt (module Float_ord) 0.1 ])))
 
+(* Out of a dead end between two rocks: on through the gap of twice [half]
+   between them, beside a drop, or back to [back], out to [out] and round one of
+   them, well off the drop. *)
+let out_of_a_dead_end ~half ~back ~out =
+  let rock id side : Route.hazard =
+    let at x y = place (side *. x) y in
+    let points =
+      [ at half 7.; at 2. 7.; at 2. back; at out back; at out 8.; at half 8. ]
+    in
+    { id; kind = Rock; points }
+  in
+  let drop : Route.hazard =
+    { id = "drop"; kind = Drop; points = [ place 0.4 7.2; place 0.4 7.8 ] }
+  in
+  let ground = [ rock "left" (-1.); rock "right" 1.; drop ] in
+  Option.map (room_to ground) (through ~ground (pose 0. 4. 0.) [ place 0. 20. ])
+
+let free = is_some_and (ge (module Float_ord) 0.1)
+
+let test_grazes_rather_than_runs_far_round _ =
+  assert_that
+    (out_of_a_dead_end ~half:0.05 ~back:(-4.) ~out:8.)
+    (is_some_and
+       (all_of [ gt (module Float_ord) (-0.1); lt (module Float_ord) 0.1 ]))
+
+let test_runs_a_little_round_rather_than_grazes _ =
+  assert_that (out_of_a_dead_end ~half:0.05 ~back:3. ~out:2.5) free
+
+let test_runs_far_round_rather_than_into_a_rock _ =
+  assert_that (out_of_a_dead_end ~half:(-0.2) ~back:(-4.) ~out:8.) free
+
 let drop points : Route.hazard = { id = "drop"; kind = Drop; points }
 
 (* Between the rock and the drop is the shorter way, 0.35 from both. *)
@@ -156,6 +187,9 @@ let () =
            "straight" >:: test_straight_where_there_is_room;
            "round" >:: test_round_a_rock_on_the_run;
            "no way free" >:: test_the_most_room_where_none_is_free;
+           "grazes, not far round" >:: test_grazes_rather_than_runs_far_round;
+           "a little round" >:: test_runs_a_little_round_rather_than_grazes;
+           "far round" >:: test_runs_far_round_rather_than_into_a_rock;
            "off a drop" >:: test_round_the_side_without_the_drop;
            "aside, further off" >:: test_aside_of_the_camera_further_off_a_drop;
            "aside by a drop" >:: test_not_aside_of_the_camera_along_a_drop;

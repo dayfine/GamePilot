@@ -30,6 +30,15 @@ let cost =
    side. *)
 let clear = 0.1
 let least_room = Ground_room.touches +. clear
+
+(* But the route's own line leads through a gap between rocks or walls that it was
+   laid through: a cell this near to it, as one is to every place on it, needs
+   only be free of them. Its room to a drop stays. *)
+let by_line = cell_s /. Float.sqrt 2.
+
+let laid_through ~to_line ~room ~drop =
+  to_line <= by_line && room > 0. && drop >= least_room
+
 let feet = 1.
 let deepest = -0.4
 
@@ -57,14 +66,17 @@ let cell_cost ground ~line ~off_drops (here : Route.point) =
   in
   fun (p : Route.point) ->
     let room = Ground_room.at ground p and drop = Ground_room.at drops p in
-    let by_feet = Route.distance p here < feet in
+    let by_feet = Route.distance p here < feet
+    and to_line = Ground_room.at line p in
     let stops =
-      room < least_room && not (by_feet && as_near room own && own > deepest)
+      room < least_room
+      && (not (laid_through ~to_line ~room ~drop))
+      && not (by_feet && as_near room own && own > deepest)
     and falls = drop < off_drops && not (by_feet && as_near drop own_drop) in
     if stops || falls then infinity
     else
       let close = clip 0. cost.room (cost.room -. room) /. cost.room in
-      let off = Ground_room.at line p -. cost.on_line in
+      let off = to_line -. cost.on_line in
       1. +. (cost.close *. close) +. (cost.off_line *. clip 0. cost.furthest off)
 
 let point_of grid k : Route.point =
