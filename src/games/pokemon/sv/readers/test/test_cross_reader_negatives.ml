@@ -287,11 +287,11 @@ let one_scene_readers : one_scene list =
     {
       reader = "Standout_pokemon";
       read_in =
-        "nothing yet; its follow-up is the walk over Area Zero's open ground, \
-         alone";
+        "the walks that dodge (Live_dodge_race subscribes its probe for each \
+         batch of sticks alone)";
       reason =
-        "finds whatever is not grass-coloured, so a menu, a map or a town is \
-         full of it";
+        "the lawn's finds whatever is not grass-coloured, so a menu, a map or \
+         a town is full of it";
     };
   ]
 

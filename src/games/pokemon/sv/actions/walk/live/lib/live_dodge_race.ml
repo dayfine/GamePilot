@@ -1,16 +1,18 @@
 open Sv_readers
 module Estimate = Sv_place.Walk_estimate
 
+let area = Standout_lawn.area
+
 let things estimate (m : Effects.measurements) =
   Picture_on_ground.things
     ~tilt:Estimate.(tilt estimate ~t_ms:(shown_ms estimate m.t_ms))
-    ~pokemon:(Standout_pokemon.sightings m)
+    ~pokemon:(Standout_pokemon.sightings area m)
     ~marks:(Alert_mark.marks m)
-    ~doubtful:(Standout_pokemon.doubtful m)
+    ~doubtful:(Standout_pokemon.doubtful area m)
     ~curious:(Curious_mark.marks m) ~walkable_ground:(Walkable_ground.read m) ()
 
 let seen estimate m : Sv_avoid.Seen_on_run.t =
-  let looked = Option.is_some (Effects.probe m Standout_pokemon.probe_id) in
+  let looked = Standout_pokemon.looked area m in
   {
     things = (if looked then Some (things estimate m) else None);
     ground =
@@ -20,7 +22,7 @@ let seen estimate m : Sv_avoid.Seen_on_run.t =
   }
 
 let look_probes ~picture =
-  Standout_pokemon.probes ~picture
+  Standout_pokemon.probes area ~picture
   @ Alert_mark.probes ~picture
   @ Curious_mark.probes ~picture
   @ Walkable_ground.probes ~picture

@@ -1,5 +1,5 @@
-(** The colours {!Standout_pokemon}'s probe looks for: the filters, and which
-    one found a blob. *)
+(** The colours {!Standout_lawn}'s probe looks for: the filters, and which one
+    found a blob. *)
 
 (** One colour, found by one filter. *)
 type t =

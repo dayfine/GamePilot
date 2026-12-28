@@ -3,6 +3,9 @@
 open OUnit2
 open Matchers
 module Standout = Sv_readers.Standout_pokemon
+
+let lawn = Sv_readers.Standout_lawn.area
+
 module Shapes = Sv_readers.Standout_shapes
 
 let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
@@ -23,8 +26,8 @@ let stand_at places =
 (* A companion close by is no Pokémon, but something that stands there. *)
 let companions_count _ =
   let penny = List.assoc "none-penny-near" frames in
-  assert_that (Standout.sightings penny) is_empty;
-  assert_that (Standout.doubtful penny) (stand_at [ (1314., 1080.) ])
+  assert_that (Standout.sightings lawn penny) is_empty;
+  assert_that (Standout.doubtful lawn penny) (stand_at [ (1314., 1080.) ])
 
 (* The wild Pokémon first, by its feet, a leg or its tail, two of them far off
    down the hill; the others are its other parts, the player's shoes, sunlit
@@ -44,20 +47,22 @@ let low_pokemon =
 let low_pokemon_count _ =
   List.iter
     (fun (name, places) ->
-      assert_that (Standout.doubtful (List.assoc name frames)) (stand_at places))
+      assert_that
+        (Standout.doubtful lawn (List.assoc name frames))
+        (stand_at places))
     low_pokemon
 
 (* A Girafarig with gravel round it, where only the player counts, and one in
    the player's own box. *)
 let known_misses _ =
-  let doubtful name = Standout.doubtful (List.assoc name frames) in
+  let doubtful name = Standout.doubtful lawn (List.assoc name frames) in
   assert_that (doubtful "girafarig-on-gravel") (stand_at [ (1129., 1032.) ]);
   assert_that (doubtful "girafarig-behind-player") is_empty
 
 let nothing_low _ =
   List.iter
     (fun name ->
-      assert_that (Standout.doubtful (List.assoc name frames)) is_empty)
+      assert_that (Standout.doubtful lawn (List.assoc name frames)) is_empty)
     [
       "braviary-by-fence";
       "corviknight-wings";
@@ -113,7 +118,7 @@ let no_letters _ =
   in
   let read (name, left) =
     List.filter (fun (n, _) -> n = name) (frames @ shifted_frames)
-    |> List.concat_map (fun (_, m) -> Standout.doubtful m)
+    |> List.concat_map (fun (_, m) -> Standout.doubtful lawn m)
     |> List.filter (in_text left)
     |> List.map feet
   in
@@ -129,7 +134,7 @@ let shifted_floor _ =
   let kept =
     List.filter
       (fun (place, m) ->
-        List.exists (is_at place) (List.map feet (Standout.doubtful m)))
+        List.exists (is_at place) (List.map feet (Standout.doubtful lawn m)))
       of_wild
     |> List.length
   in
@@ -143,7 +148,7 @@ let box_feet (b : Shapes.box) = ((b.left +. b.right) /. 2., b.bottom)
    round the one on gravel, which is missed. *)
 let headroom _ =
   let ring name place =
-    Switch.Find_probe.read (List.assoc name frames) Standout.probe_id
+    Switch.Find_probe.read (List.assoc name frames) lawn.id
     |> Shapes.shapes ~near:true
     |> List.filter (fun (s : Shapes.shape) -> is_at place (box_feet s.box))
     |> List.fold_left
@@ -180,9 +185,8 @@ let red_piece ~h : Wire.Blob_find.blob =
 
 let among_subtitles _ =
   let read h =
-    Standout.doubtful
-      (measurements
-         [ (Standout.probe_id, Wire.Find { blobs = [ red_piece ~h ] }) ])
+    Standout.doubtful lawn
+      (measurements [ (lawn.id, Wire.Find { blobs = [ red_piece ~h ] }) ])
   in
   assert_that (read 36.) is_empty;
   assert_that (read 60.) (stand_at [ (630., 860.) ])

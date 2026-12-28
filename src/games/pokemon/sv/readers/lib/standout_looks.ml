@@ -46,7 +46,7 @@ let most_paint = 0.69
 
 (* A companion's face or orange tie is too small a share of them. A station's
    yellow wall is mostly of its paint's hue (0.71 or more), a Pokémon less so
-   (0.67 at most); [Standout_pokemon.part_of_a_wall] takes the pieces of wall with less. *)
+   (0.67 at most); [Standout_lawn.part_of_a_wall] takes the pieces of wall with less. *)
 let warm_look =
   {
     any_look with

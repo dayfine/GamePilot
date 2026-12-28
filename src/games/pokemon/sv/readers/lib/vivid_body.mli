@@ -1,5 +1,5 @@
 (** Bodies of a colour so strong that nothing plain has it, whatever stands
-    behind, for {!Standout_pokemon}: yellow (Raichu, Girafarig), orange
+    behind, for {!Standout_lawn}: yellow (Raichu, Girafarig), orange
     (Volcarona), and on grass light blue (Golduck) and hot pink (Flamigo, darker
     in the shade). Rock, gravel, water and companions are told apart by shape
     and by what is round them. *)
