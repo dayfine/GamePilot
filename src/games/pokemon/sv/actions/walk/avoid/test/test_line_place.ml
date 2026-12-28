@@ -95,6 +95,16 @@ let on_a_bent_line _ =
   assert_that (Line_place.off_line walk) (degrees (-0.5));
   assert_that (Line_place.turn walk) (degrees 45.)
 
+(* 0.5 to the right of a line 3 long and 1 along it, the camera 90 to the right:
+   the end lies 14 left of the line's heading. *)
+let from_a_place_beside_the_line _ =
+  let path = Sv_motion.Recorded_path.straight ~length:3. in
+  let walk = Line_place.on_path ~from:{ x = 0.5; y = 1.; heading = 90. } path in
+  assert_that (Line_place.off_line walk) (degrees 0.5);
+  assert_that (Line_place.held walk) (degrees 0.);
+  assert_that (Line_place.to_end_ms walk) (float_equal ~epsilon:1. 2062.);
+  assert_that (Line_place.to_end walk) (degrees (-105.))
+
 let the_end_point_is_behind_one_past_it _ =
   let walk = ran ~on:(Line_place.start ~length:1.) 1500. 0. in
   assert_that (Float.abs (Line_place.to_end walk)) (degrees 180.);
@@ -176,6 +186,7 @@ let () =
            "on the line, along its heading"
            >:: on_its_line_along_the_line's_heading;
            "on a bent line" >:: on_a_bent_line;
+           "from a place beside the line" >:: from_a_place_beside_the_line;
            "past the end point" >:: the_end_point_is_behind_one_past_it;
            "it runs where the stick points" >:: runs_where_the_stick_points;
            "no wider than the widest turn"

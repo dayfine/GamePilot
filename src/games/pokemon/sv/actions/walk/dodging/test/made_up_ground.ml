@@ -1,4 +1,4 @@
-(* Made-up looks at the ground beside a walk. *)
+(* Made-up looks at the ground beside a walk, and at how the picture moves. *)
 
 (* The shares of ground to run on in the three parts of the view. *)
 let reading ?(left_hazard = false) ?(right_hazard = false) left center right :
