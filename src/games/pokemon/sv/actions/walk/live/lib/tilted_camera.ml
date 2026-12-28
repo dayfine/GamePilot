@@ -57,7 +57,7 @@ let tallest = 0.34
 let usual = 0.2
 
 (* Where the feet's ray meets level ground, from the camera's foot, and how
-   deep in the view; none for a ray that does not come down. *)
+   deep in the view; none for a ray that hardly comes down, or not at all. *)
 let on_level_ground view v =
   let pitch = radians view.pitch_deg and slope = (v -. centre_y) /. focal_px in
   let dip = sin pitch +. (slope *. cos pitch) in
@@ -87,23 +87,31 @@ let nearer_by_size ~dip ~by_feet ~by_size =
     let share = size /. (size +. feet) in
     by_feet *. Float.pow (by_size /. by_feet) share
 
+let place (view : view) u ~from_camera ~depth =
+  {
+    ahead = from_camera -. view.behind;
+    side = (u -. centre_x) *. depth /. focal_px;
+  }
+
+let on_ground ~tilt (u, v) =
+  let view = view ~tilt in
+  on_level_ground view v
+  |> Option.map (fun (from_camera, depth) -> place view u ~from_camera ~depth)
+
+let at_depth ~tilt u depth =
+  let view = view ~tilt in
+  place view u ~from_camera:(depth *. cos (radians view.pitch_deg)) ~depth
+
 (* On lower ground the feet read much too near: the size bounds the depth. *)
 let ground_position ~tilt (s : Sv_readers.Overworld_pokemon.sighting) =
   let view = view ~tilt and u, v = Sv_readers.Overworld_pokemon.feet s in
   let nearest = focal_px *. shortest /. s.h
-  and farthest = focal_px *. tallest /. s.h in
-  let place ~from_camera ~depth =
-    {
-      ahead = from_camera -. view.behind;
-      side = (u -. centre_x) *. depth /. focal_px;
-    }
-  in
+  and farthest = focal_px *. tallest /. s.h
+  and by_size = focal_px *. usual /. s.h in
   match on_level_ground view v with
-  | None ->
-      let depth = focal_px *. usual /. s.h in
-      place ~from_camera:(depth *. cos (radians view.pitch_deg)) ~depth
+  | None -> at_depth ~tilt u by_size
   | Some (from_camera, depth) ->
-      let by_size = focal_px *. usual /. s.h and dip = view.height /. depth in
+      let dip = view.height /. depth in
       let depth_read = nearer_by_size ~dip ~by_feet:depth ~by_size in
       let kept = Float.min farthest (Float.max nearest depth_read) in
-      place ~from_camera:(from_camera *. kept /. depth) ~depth:kept
+      place view u ~from_camera:(from_camera *. kept /. depth) ~depth:kept
