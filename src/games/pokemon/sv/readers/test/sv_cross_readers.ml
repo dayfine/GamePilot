@@ -179,6 +179,8 @@ let not_run =
     ( "Grass_edge",
       "the row where grass ends, on any picture of it: a map's green land too"
     );
+    ( "Station_huts",
+      "its probe needs the grass edge of the same picture: a second pass" );
     ("Digit_shapes", "digits in a box another reader places");
     ("Gray_pgm", "a file format");
     ("Map_ground", "reads a reference map, not a frame");

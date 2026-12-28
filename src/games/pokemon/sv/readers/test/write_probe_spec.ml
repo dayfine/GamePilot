@@ -65,7 +65,9 @@
    curious wild Pokémon ({!Sv_readers.Curious_mark}); given [item-beam], the
    pink-red pillar over an item on the ground ({!Sv_readers.Item_beam}); given
    [home-tile], HOME's tiles ({!Switch.Home_screen}) and both games' tile art
-   on them ({!Sv_readers.Home_tile}). Each
+   on them ({!Sv_readers.Home_tile}); given [station-huts], the grass edge's
+   strips ({!Sv_readers.Grass_edge.line_probes}) and, with their results and a
+   picture's name, the huts' probe there ({!Sv_readers.Station_huts}). Each
    template is named by its file, which the script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
@@ -224,6 +226,18 @@ let home_tile_probes () =
         Home_tile.probes g ~art:(Filename.basename (Home_tile.art_template g)))
       [ Home_tile.Scarlet; Violet ]
 
+(* The grass edge's strips; given their results on a picture, also the huts'
+   probe near the edge they found there. *)
+let station_huts_probes ~first_pass =
+  let open Sv_readers in
+  let near_edge probes =
+    match Grass_edge.line { seq = 1; t_ms = 0.; probes } with
+    | Some line -> Station_huts.probe ~picture:native line
+    | None -> []
+  in
+  Grass_edge.line_probes ~picture:native
+  @ Option.fold ~none:[] ~some:near_edge first_pass
+
 let new_game_probes tag =
   let open Sv_readers in
   Language_list.probes ~picture:native
@@ -377,6 +391,12 @@ let () =
   | [| _; "curious-mark" |] ->
       print (Sv_readers.Curious_mark.probes ~picture:native)
   | [| _; "item-beam" |] -> print (Sv_readers.Item_beam.probes ~picture:native)
+  | [| _; "station-huts" |] -> print (station_huts_probes ~first_pass:None)
+  | [| _; "station-huts"; results; image |] ->
+      let first_pass =
+        List.assoc_opt image (Image_probe_fixtures.read_image_probes results)
+      in
+      print (station_huts_probes ~first_pass)
   | [| _; "home-tile" |] -> print (home_tile_probes ())
   | [| _; "esp-training" |] ->
       print (Sv_readers.Esp_training_screen.probes ~picture:native)
@@ -398,4 +418,5 @@ let () =
          overworld | main-menu | main_menu | wild-ball | battle-bag-icons | \
          mart | talk-menu | next-pokemon-prompt | dialog-box | blackout | \
          gym-icon | esp-training | box-screen | corridor | academy-place-list \
-         | curious-mark | item-beam | home-tile | grass-edge"
+         | curious-mark | item-beam | home-tile | grass-edge | station-huts \
+         [RESULTS IMAGE]"
