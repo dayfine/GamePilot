@@ -9,7 +9,6 @@ let reading ?(left_hazard = false) ?(right_hazard = false) left center right :
     right_walkable = right;
     left_hazard;
     right_hazard;
-    player_anchor = 1.;
   }
 
 (* Only the right is clear. *)

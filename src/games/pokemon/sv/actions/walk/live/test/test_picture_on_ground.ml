@@ -129,7 +129,6 @@ let the_ground_keeps_its_sides _ =
   assert_that ground.left_walkable (near 0.1);
   assert_that ground.center_walkable (near 0.6);
   assert_that ground.right_walkable (near 0.85);
-  assert_that ground.player_anchor (near 0.01);
   assert_that ground.left_hazard (is true);
   assert_that ground.right_hazard (is false)
 

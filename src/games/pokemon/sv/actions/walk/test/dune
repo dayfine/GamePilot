@@ -270,20 +270,3 @@
   gamepilot.wire
   gamepilot.sv_avoid
   gamepilot.sv_walk))
-
-(test
- (name test_alert_escape)
- (modules test_alert_escape)
- (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
-
-(test
- (name test_dodge_sticks)
- (modules test_dodge_sticks)
- (libraries
-  ounit2
-  matchers
-  gamepilot.wire
-  gamepilot.sv_rules
-  gamepilot.sv_readers
-  gamepilot.sv_walk
-  gamepilot.engine_run))

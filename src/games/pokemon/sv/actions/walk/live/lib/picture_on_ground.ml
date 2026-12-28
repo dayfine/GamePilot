@@ -15,7 +15,6 @@ let ground (g : Sv_readers.Walkable_ground.reading) :
     right_walkable = g.right;
     left_hazard = g.left_hazard;
     right_hazard = g.right_hazard;
-    player_anchor = g.player_anchor;
   }
 
 (* A "?" with no Pokémon read under it is believed the first time it is read:

@@ -43,9 +43,6 @@ type t = {
 }
 (** One way of placing sightings. *)
 
-val fixed : t
-(** For places by {!Overworld_camera}, looked at many times a second. *)
-
 val by_tilt : t
 (** For places by {!Sv_walk_live.Tilted_camera}, for looks up to 0.4 s apart. *)
 

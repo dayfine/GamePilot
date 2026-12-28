@@ -10,27 +10,17 @@ type reading = {
   right_walkable : float;  (** Right lower-sector walkable share, in [0..1]. *)
   left_hazard : bool;  (** Whether a wall or cliff drop borders the left. *)
   right_hazard : bool;  (** Whether a wall or cliff drop borders the right. *)
-  player_anchor : float;
-      (** Player red backpack share in torso anchor ([0.] during a cliff fall).
-      *)
 }
-(** Per-frame walkable-ground shares, side wall/cliff flags, and player anchor.
-*)
+(** Per-frame walkable-ground shares and side wall/cliff flags. *)
 
 type state
-(** Smoothed lateral balance, hysteresis engagement, and cliff-fall state. *)
+(** Smoothed lateral balance and hysteresis engagement. *)
 
 val initial : state
 (** Unengaged balanced state at the start of a corridor leg. *)
 
 val engaged : state -> bool
 (** Whether lateral centring is currently engaged away from a wall or cliff. *)
-
-val fell : state -> bool
-(** Whether the player has been absent from the torso anchor for enough readings
-    (32 pictures read, about 2.5 s in {!Sv_walk_live.Live_dodge_race}) to
-    confirm a cliff fall without false-aborting on brief Rotom-Phone ledge
-    drops. *)
 
 val step : state -> reading -> state * float
 (** Updates [state] from [reading] and returns [(next, deg)] where [deg] is the
@@ -46,8 +36,3 @@ val only_a_side_is_clear : reading -> bool
 (** Whether the way ahead is not clear and that on a side, or on both, is: under
     [0.45] of the centre is ground to run on, and at least that much of a side.
 *)
-
-val safe_dodge_deg : state -> reading -> float -> float
-(** Redirects a Pokémon dodge angle away from an unsafe side (flagged hazard or
-    severe walkable-ground asymmetry, [|ema| >= 0.55]) onto the open opposite
-    side, or [0.] when both sides are unsafe. *)
