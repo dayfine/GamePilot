@@ -13,6 +13,7 @@ type hand_over =
   | Camera of Sv_ways.Path_sticks.camera_wish
       (** the rest of the same moves, the camera moved in them *)
   | Lost of string  (** its source gave up, for this *)
+  | At_the_end  (** its way is run to its end *)
 
 type t = private {
   batch : batch;
@@ -59,7 +60,12 @@ val on_frame :
     that a turn alone ended it is for the caller to remember. *)
 
 val runs_on : t -> bool
-(** Whether its sticks run on until the next start: not once the way is lost. *)
+(** Whether its sticks run on until the next start: not once the way is lost or
+    at its end. *)
 
 val with_walk : t -> state -> t
 (** The same batch with this walk in it. *)
+
+val last_seen_ms : t -> float
+(** When it was last seen to run: at its last picture of the overworld, or as it
+    began when none came. *)

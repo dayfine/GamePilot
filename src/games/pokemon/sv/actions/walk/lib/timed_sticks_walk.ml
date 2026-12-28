@@ -105,12 +105,16 @@ let play steps ~name ~by ~until ~wild ~no_dialog ~dodge_pokemon moves =
         (timed_sticks_steps steps ~name ~by ~until ~wild)
         moves
 
-let asking steps ~name ~wild source ~estimate opening =
+let scene : Walk.until option -> Sv_dodging.Dodge_sticks.scene = function
+  | Some Dialog_if_any -> May_come
+  | _ -> Must_come
+
+let asking steps ~name ~until ~wild source ~estimate opening =
   let by = Walk.On_foot in
   let probes = Sv_dodging.Way_source.probes source in
   let timed = timed_sticks_steps steps ~name ~by ~until:None ~wild in
   Sv_dodging.Dodge_sticks.play_asking ~room:Sv_avoid.Free_way.not_measured
-    ~estimate
+    ~estimate ~scene:(scene until)
     (dodge_steps steps ~no_dialog:false ~estimate ~probes timed)
     source opening
 

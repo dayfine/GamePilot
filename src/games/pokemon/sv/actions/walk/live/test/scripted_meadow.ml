@@ -444,7 +444,7 @@ let walk ?until m ~wild moves =
       plays (game_steps m)
         { Walk.default with wild; path = Timed_sticks moves; until })
 
-let walks_route ~maps ~routes m route =
+let walks_route ?until ~maps ~routes m route =
   let log line = m.lines <- line :: m.lines in
   Session.run (transport m) @@ fun () ->
   Sv_walk_live.Place_reader.holding ~delays ~picture ~log maps @@ fun reader ->
@@ -454,7 +454,12 @@ let walks_route ~maps ~routes m route =
   in
   plays
     (game_steps ~listeners ~with_way m)
-    { Walk.default with wild = Flee_and_go; path = Named_route { route } }
+    {
+      Walk.default with
+      wild = Flee_and_go;
+      path = Named_route { route };
+      until;
+    }
 
 let asks_its_way ?(camera = fun _ ~start_ms:_ -> Sv_ways.Path_sticks.As_it_is) m
     ask moves =
@@ -467,7 +472,7 @@ let asks_its_way ?(camera = fun _ ~start_ms:_ -> Sv_ways.Path_sticks.As_it_is) m
   in
   let source = Scripted_source.source ~wish:camera ask in
   Session.run (transport m) (fun () ->
-      Sv_walk.Timed_sticks_walk.asking (game_steps m) ~name:"w"
+      Sv_walk.Timed_sticks_walk.asking (game_steps m) ~name:"w" ~until:None
         ~wild:Flee_and_go source ~estimate (Moves moves)
       |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
 

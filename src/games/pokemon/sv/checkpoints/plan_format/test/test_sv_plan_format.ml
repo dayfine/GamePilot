@@ -539,7 +539,7 @@ let no_dialog_cases =
 
 let named_route_alone =
   "a named \"route\" is on foot, with \"wild\": \"flee_and_go\" and \"end\": \
-   \"dialog_race\"."
+   \"dialog_race\" or \"dialog_if_any\"."
 
 let named_route_cases =
   [
@@ -555,6 +555,17 @@ let named_route_cases =
                   wild = Flee_and_go;
                   until =
                     Some (Dialog_race { mode = Directional; stick = (0., 1.) });
+                }));
+    "a named route to a scene that may not come"
+    >:: decodes_to "walk"
+          {|{"route": "a", "wild": "flee_and_go", "end": "dialog_if_any"}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Named_route { route = "a" };
+                  wild = Flee_and_go;
+                  until = Some Dialog_if_any;
                 }));
     "a named route needs flee_and_go"
     >:: refused "walk" {|{"route": "a", "end": "dialog_race"}|}
@@ -2551,14 +2562,14 @@ let dialog_if_any_cases =
           {|{"map": "m", "end": "dialog_if_any",
              "route": [{"name": "a", "to": [1, 2], "confirm": true},
                        {"name": "b", "to": [3, 4]}]}|}
-          "\"end\": \"dialog_if_any\" needs a \"route\" whose last waypoint \
-           has \"confirm\": true, so a walk with no talk passes on a confirmed \
-           arrival.";
+          "\"end\": \"dialog_if_any\" needs a named \"route\" or one whose \
+           last waypoint has \"confirm\": true, so a walk with no talk passes \
+           on its arrival alone.";
     "dialog_if_any after legs refused"
     >:: refused "walk" {|{"legs": [[0, 500]], "end": "dialog_if_any"}|}
-          "\"end\": \"dialog_if_any\" needs a \"route\" whose last waypoint \
-           has \"confirm\": true, so a walk with no talk passes on a confirmed \
-           arrival.";
+          "\"end\": \"dialog_if_any\" needs a named \"route\" or one whose \
+           last waypoint has \"confirm\": true, so a walk with no talk passes \
+           on its arrival alone.";
     "dialog_if_any on a ride refused"
     >:: refused "walk"
           {|{"map": "m", "by": "ride", "end": "dialog_if_any",

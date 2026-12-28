@@ -75,7 +75,7 @@ let fought walk ~from_ms =
   let batches = ahead :: batch ~from_ms [] :: walk.batches in
   { walk with batches; track = [] }
 
-(* The whole walk, and why it ended. *)
+(* The whole walk, to the end of its way. *)
 let walked ?battle_at route =
   let t = lead route in
   let world = World.make ~speed:pace [] in
@@ -91,7 +91,8 @@ let walked ?battle_at route =
     let event = if flees then Source.Fled t_ms else picture t_ms in
     read_picture t walk n t_ms;
     match path_on ~batches:(List.rev walk.batches) t event with
-    | Give_up why -> (walk, why)
+    | At_the_end -> walk
+    | Give_up why -> assert_failure why
     | Run run ->
         let { moves; worked_out } = laid t run in
         let next = batch ~from_ms:worked_out.start_ms moves in
@@ -119,19 +120,15 @@ let with_bends =
     ]
     route
 
-let ends (walk, why) =
-  assert_that why (contains_substring "no scene came");
-  walk
-
 let test_a_whole_walk _ =
-  let walk = ends (walked with_bends) in
+  let walk = walked with_bends in
   assert_that
     (List.map (passes walk.track) (Route.places with_bends))
     (each (lt (module Float_ord) 0.8))
 
 (* At 20 s, about (20, 2). *)
 let test_a_walk_with_a_battle _ =
-  let walk = ends (walked ~battle_at:200 with_bends) in
+  let walk = walked ~battle_at:200 with_bends in
   assert_that
     (List.map (passes walk.track)
        (List.filter
@@ -144,7 +141,7 @@ let test_a_walk_with_a_battle _ =
 let test_a_walk_round_a_rock _ =
   let points = [ place 31. 7.; place 33. 7.; place 33. 9.; place 31. 9. ] in
   let hazards : Route.hazard list = [ { id = "rock"; kind = Rock; points } ] in
-  let walk = ends (walked { with_bends with hazards }) in
+  let walk = walked { with_bends with hazards } in
   let rock = Sv_ways.Ground_room.known hazards in
   let room (_, (p : Sv_motion.Goal_walk.pose)) =
     Sv_ways.Ground_room.at rock { x = p.x; y = p.y }
@@ -229,7 +226,7 @@ let ways walk =
     | Run run ->
         let { moves; worked_out = { start_ms; _ } } = laid t run in
         Some { read_ms = picture.read_ms; start_ms; moves }
-    | Nothing_new | Unknown _ | Give_up _ -> None
+    | Nothing_new | Unknown _ | Give_up _ | At_the_end -> None
   in
   List.filter_map at (list_of "pictures" picture_of walk)
 

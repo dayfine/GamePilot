@@ -19,4 +19,4 @@ val check :
   Sv_rules.Walk_args.path ->
   (unit, string) result
 (** Refuses such a path but on foot, with [Flee_and_go] and ended by a
-    directional [Dialog_race]. *)
+    directional [Dialog_race] or by [Dialog_if_any]. *)

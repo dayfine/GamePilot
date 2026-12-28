@@ -241,8 +241,7 @@ let by_the_news t (known : So_far.t) estimate ~t_ms news =
     | None -> on_the_way t known estimate ~t_ms news
 
 let going_on t known estimate ~t_ms : Way_source.answer * t * Estimate.t =
-  if Past_the_end.is_over known ~t_ms then
-    (Give_up "the way is at its end, and no scene came", t, estimate)
+  if Past_the_end.is_over known ~t_ms then (At_the_end, t, estimate)
   else if waits_to_begin known estimate ~t_ms then (Nothing_new, t, estimate)
   else
     let known, estimate, news = take_in t known estimate in

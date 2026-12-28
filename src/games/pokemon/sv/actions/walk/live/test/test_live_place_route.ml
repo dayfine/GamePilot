@@ -109,8 +109,8 @@ let to_a_scene : Route.t =
 
 let routes = [ ("over-the-hill", to_a_scene) ]
 
-let walks ?(maps = Some maps) ?(routes = routes) m =
-  walks_route ~maps ~routes m "over-the-hill"
+let walks ?until ?(maps = Some maps) ?(routes = routes) m =
+  walks_route ?until ~maps ~routes m "over-the-hill"
 
 (* A scene that starts by itself around the route's last place. *)
 let scene m =
@@ -197,6 +197,17 @@ let test_a_talk_far_from_the_end _ =
   let talks m = if m.world.t_ms >= 6_000. then m.talk <- true in
   fails_for "talk_off_route" (beside 0. talks) ()
 
+(* The save is past the scene. *)
+let test_no_scene_where_one_may_be_missing _ =
+  let m = beside 1. ignore in
+  assert_that (walks ~until:Dialog_if_any m) is_ok;
+  assert_that (World.distance m.world.player { x = 5.; y = 25. }) (below 4.)
+
+let test_a_scene_where_one_may_be_missing _ =
+  let m = beside 1. scene in
+  assert_that (walks ~until:Dialog_if_any m) is_ok;
+  assert_that (let_go_ms m) is_empty
+
 (* The talk is seen within half a second of its start. *)
 let talks_from_the_end s m =
   if World.distance m.world.player { x = 5.; y = 25. } < s then m.talk <- true
@@ -214,6 +225,17 @@ let test_no_maps _ =
   let m = beside 0. ignore in
   fails_for "no_place_maps" m ~maps:None ();
   runs_no_stick m
+
+let test_no_scene_where_one_must_come _ =
+  let race =
+    Sv_rules.Walk_args.Dialog_race { mode = Directional; stick = (0., 1.) }
+  in
+  let fails until =
+    assert_that
+      (walks ?until (beside 1. ignore))
+      (is_error_and_holds (contains_substring "no scene came"))
+  in
+  List.iter fails [ None; Some race ]
 
 let test_no_such_route _ =
   let m = beside 0. ignore in
@@ -323,6 +345,11 @@ let () =
            "the maps ahead first after a flee"
            >:: test_the_maps_ahead_first_after_a_flee;
            "a scene that fades out" >:: test_a_scene_that_fades_out;
+           "no scene where one may be missing"
+           >:: test_no_scene_where_one_may_be_missing;
+           "a scene where one may be missing"
+           >:: test_a_scene_where_one_may_be_missing;
+           "no scene where one must come" >:: test_no_scene_where_one_must_come;
            "a talk far from the end" >:: test_a_talk_far_from_the_end;
            "a talk just past the limit" >:: test_a_talk_past_the_limit;
            "a talk just within the limit" >:: test_a_talk_within_the_limit;

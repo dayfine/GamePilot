@@ -52,10 +52,7 @@ let dialog_race steps ~mode ~stick =
 let dialog_if_any steps =
   if Story_walk.talk_within steps.walk ~limit_ms:talk_watch_ms then
     steps.log talk_starts
-  else
-    steps.log
-      "no talk came: the route's last waypoint is confirmed; this save is past \
-       the scene.";
+  else steps.log "no talk came at the route's end: this save is past the scene.";
   Ok ()
 
 let finish steps = function

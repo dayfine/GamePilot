@@ -1,4 +1,3 @@
-module Walk = Sv_rules.Walk_args
 module Estimate = Sv_place.Walk_estimate
 
 type stop = Battle of float | Turn of float
@@ -18,6 +17,8 @@ type game_steps = {
   log : string -> unit;
 }
 
+type scene = Must_come | May_come
+
 open Dodge_walk
 module Batch = Dodge_batch
 module Next = Next_sticks
@@ -31,6 +32,7 @@ type setup = {
   steps : game_steps;
   room : Sv_avoid.Free_way.measured;
   estimate : Estimate.t ref;
+  scene : scene;
 }
 
 let log_turn steps (walk : state) (next : state) ~left_ms ~at_ms =
@@ -39,7 +41,7 @@ let log_turn steps (walk : state) (next : state) ~left_ms ~at_ms =
 
 let last_moving moves =
   List.fold_left
-    (fun best (m : Walk.stick_move) ->
+    (fun best (m : Sv_rules.Walk_args.stick_move) ->
       if Stick_turns.pushed (m.x, m.y) then Some m else best)
     None moves
 
@@ -48,17 +50,12 @@ let tail_msg walk ~ms =
     "Pokémon dodging: %d ms more to finish the detour (%.1f s off the line)." ms
     (Sv_avoid.Line_place.off_line walk.known.walk)
 
-(* When the batch was last seen to run: at its last picture of the overworld, or
-   as it began when none came. *)
-let last_seen_ms (batch : Batch.t) =
-  Float.max batch.batch.began_ms batch.last_frame_ms
-
 (* The overworld was not in the pictures for this long when the sticks ended: a
    door took the player, or a loading screen, or a battle is opening. *)
 let left_overworld_ms = 300.
 
 let left_overworld (batch : Batch.t) ~now =
-  now -. last_seen_ms batch > left_overworld_ms
+  now -. Batch.last_seen_ms batch > left_overworld_ms
 
 let say_ways steps walk =
   let news, walk = Asked_way.news walk in
@@ -140,19 +137,24 @@ and after_race setup (batch : Batch.t) stop ~now =
   let walk = batch.walk in
   match (stop, batch.hand_over) with
   | None, _ when left_overworld batch ~now -> off_the_overworld setup batch
-  | Some (Turn _), Some (Lost why) ->
-      Error (Fail.way_lost setup.steps.failed why)
-  | Some (Turn at_ms), Some (Onto_way run) -> onto_way setup batch run ~at_ms
-  | Some (Turn at_ms), Some (Camera wish) ->
+  | Some (Turn at_ms), Some hand_over -> hand_on setup batch hand_over ~at_ms
+  | Some (Turn at_ms), None ->
+      Next.turned walk ~at_ms
+      |> go_on setup batch ~wish:Sv_ways.Path_sticks.As_it_is ~at_ms
+  | Some (Battle at_ms), _ -> into_battle setup batch at_ms
+  | None, _ -> finish setup batch
+
+and hand_on setup ({ walk; _ } as batch : Batch.t) hand_over ~at_ms =
+  match hand_over with
+  | Lost why -> Error (Fail.way_lost setup.steps.failed why)
+  | At_the_end when setup.scene = May_come -> Ok ()
+  | At_the_end -> Error (Fail.no_scene setup.steps.failed)
+  | Onto_way run -> onto_way setup batch run ~at_ms
+  | Camera wish ->
       (if batch.turn_due then Next.turned walk ~at_ms
        else Next.on_as_it_ran walk ~at_ms)
       |> go_on setup batch ~wish ~at_ms
-  | Some (Turn at_ms), Some (Into_tail ms) ->
-      into_tail setup batch ~ms (Next.held_on ~at_ms)
-  | Some (Turn at_ms), None ->
-      Next.turned walk ~at_ms |> go_on setup batch ~wish:As_it_is ~at_ms
-  | Some (Battle at_ms), _ -> into_battle setup batch at_ms
-  | None, _ -> finish setup batch
+  | Into_tail ms -> into_tail setup batch ~ms (Next.held_on ~at_ms)
 
 and onto_way setup ({ batch; walk; turn_due; _ } : Batch.t) run ~at_ms =
   let starts_ms = Next.starts_ms !(setup.estimate) ~at_ms in
@@ -178,7 +180,7 @@ and off_the_overworld setup ({ walk; _ } as batch : Batch.t) =
       ~turn:(fun _ _ -> true)
       ~keep:None
   with
-  | Some (Battle _) -> into_battle setup batch (last_seen_ms batch)
+  | Some (Battle _) -> into_battle setup batch (Batch.last_seen_ms batch)
   | None when Option.is_some walk.way ->
       Error (Fail.unknown_screen steps.failed)
   | None | Some (Turn _) -> stand setup walk
@@ -247,7 +249,7 @@ and after_flee setup batch walk ~left =
   let parts, laid =
     match due with
     | Take run -> Way_taken.from_a_stand estimate ~now ~camera run.stretch
-    | Run_on | Lost _ ->
+    | Run_on | Lost _ | At_the_end ->
         let parts = walk.stretch.parts in
         let parts, runs = Walk_stands.after_flee parts batch.moves ~left in
         (parts, Way_taken.from_here estimate ~now ~camera runs)
@@ -287,12 +289,12 @@ let play steps ~room ~estimate moves =
   let now = steps.now () in
   let parts, runs = Walk_stands.runs_then_stands moves in
   Way_taken.from_here !estimate ~now ~camera:As_it_is runs
-  |> set_off { steps; room; estimate } ~way:None ~now parts
+  |> set_off { steps; room; estimate; scene = May_come } ~way:None ~now parts
 
-let play_asking steps ~room ~estimate source opening =
+let play_asking steps ~room ~estimate ~scene source opening =
   let now = steps.now () in
   let parts, laid =
     Way_taken.from_a_stand !estimate ~now ~camera:As_it_is opening
   in
   let way = Some (Next_way.make source) in
-  set_off { steps; room; estimate } ~way ~now parts laid
+  set_off { steps; room; estimate; scene } ~way ~now parts laid

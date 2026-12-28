@@ -161,8 +161,9 @@ let walk ?(estimate = Made_up_walk.standing) (script : script) play =
 let given ?(room = Known_after_a_run.unknown) moves steps ~estimate =
   Dodge_sticks.play steps ~room ~estimate moves
 
-let asking ?(room = Known_after_a_run.unknown) source opening steps ~estimate =
-  Dodge_sticks.play_asking steps ~room ~estimate source
+let asking ?(room = Known_after_a_run.unknown) ?(scene = Dodge_sticks.Must_come)
+    source opening steps ~estimate =
+  Dodge_sticks.play_asking steps ~room ~estimate ~scene source
     (Sv_dodging.Way_source.Moves opening)
 
 (* It ends well. *)

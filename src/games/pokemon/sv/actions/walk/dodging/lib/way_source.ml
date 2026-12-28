@@ -16,7 +16,13 @@ type stretch =
   | Path of Sv_ways.Planned_path.t
 
 type run = { stretch : stretch; worked_out : worked_out }
-type answer = Nothing_new | Unknown of string | Run of run | Give_up of string
+
+type answer =
+  | Nothing_new
+  | Unknown of string
+  | Run of run
+  | Give_up of string
+  | At_the_end
 
 type camera = {
   probes : Wire.probe_spec list;
