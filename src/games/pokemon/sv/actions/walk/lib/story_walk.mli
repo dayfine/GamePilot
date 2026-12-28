@@ -74,10 +74,16 @@ val talk_probe :
     or at once when a push leaves the overworld with no dialog (a wild battle,
     left on screen for the caller to fight). *)
 
-val talk_within : game_steps -> limit_ms:int -> bool
-(** Whether a talk (a dialog box, or no overworld: a scene) shows within
-    [limit_ms], read every poll ({!Sv_actions.Story_input}) with nothing
-    pressed. *)
+val talk_within :
+  game_steps ->
+  off_overworld:
+    (unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result) ->
+  limit_ms:int ->
+  (bool, Engine_run.Failure.cause) result
+(** Whether a talk shows within [limit_ms], nothing pressed: a dialog box over
+    the overworld, or what [off_overworld] calls [Talk_started] once the
+    overworld is gone. After its other answers (a wild battle met) the watch
+    starts again; its failure is passed on. *)
 
 val until_overworld :
   game_steps -> limit_ms:int -> (unit, Engine_run.Failure.cause) result

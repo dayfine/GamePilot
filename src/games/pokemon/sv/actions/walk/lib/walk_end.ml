@@ -11,6 +11,8 @@ type game_steps = {
     (unit -> (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result;
   meet_wild_battle : unit -> (bool, Engine_run.Failure.cause) result;
+  off_overworld :
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
   push_dodging :
     (stick:float * float -> ms:int -> (unit, Engine_run.Failure.cause) result)
     option;
@@ -50,10 +52,15 @@ let dialog_race steps ~mode ~stick =
   | _ -> push_to_talk steps (race_to_dialog ~mode ~stick)
 
 let dialog_if_any steps =
-  if Story_walk.talk_within steps.walk ~limit_ms:talk_watch_ms then
-    steps.log talk_starts
-  else steps.log "no talk came at the route's end: this save is past the scene.";
-  Ok ()
+  let* talks =
+    Story_walk.talk_within steps.walk ~off_overworld:steps.off_overworld
+      ~limit_ms:talk_watch_ms
+  in
+  let line =
+    if talks then talk_starts
+    else "no talk came at the route's end: this save is past the scene."
+  in
+  Ok (steps.log line)
 
 let finish steps = function
   | None -> Ok ()

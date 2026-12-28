@@ -23,6 +23,10 @@ type game_steps = {
   meet_wild_battle : unit -> (bool, Engine_run.Failure.cause) result;
       (** A wild battle's menu on screen met as the walk's [wild] says, [true]
           when there was one: for ["end": "dialog"]. *)
+  off_overworld :
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
+      (** What took the overworld away at the end: a wild battle met as the
+          walk's [wild] says, or the talk: for ["end": "dialog_if_any"]. *)
   push_dodging :
     (stick:float * float -> ms:int -> (unit, Engine_run.Failure.cause) result)
     option;

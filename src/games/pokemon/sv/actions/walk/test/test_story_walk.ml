@@ -1318,44 +1318,58 @@ let leg_cases =
     >:: ride_check_fights_a_wild_battle;
   ]
 
-(* [talk_within]: a fake clock that each wait moves on; the screen turns to
-   [later] once [at_ms] have passed. *)
-let watched_steps ~later ~at_ms =
-  let clock = ref 0. in
+(* [talk_within]: a fake clock that each wait moves on; [screen] is what shows
+   at a time. [off_overworld] takes [met_ms] and gives [answer]. *)
+let watched ?(answer = Ok Sv_actions.Walk_interrupt.Talk_started) ?(met_ms = 0.)
+    screen =
+  let clock = ref 0. and met = ref 0 in
   let steps : SW.game_steps =
     {
-      read_screen =
-        (fun () ->
-          if !clock >= at_ms then later
-          else SW.{ dialog = false; overworld = true });
+      read_screen = (fun () -> screen !clock);
       submit = (fun _ -> clock := !clock +. 250.);
       now = (fun () -> !clock);
       failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
     }
   in
-  steps
+  let off_overworld () =
+    incr met;
+    clock := !clock +. met_ms;
+    answer
+  in
+  let talks = SW.talk_within steps ~off_overworld ~limit_ms:3000 in
+  (Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code) talks, !met)
 
 let talk_within_cases =
-  let talk = SW.{ dialog = true; overworld = true } in
-  let scene = SW.{ dialog = false; overworld = false } in
   let free = SW.{ dialog = false; overworld = true } in
+  let box = SW.{ dialog = true; overworld = true } in
+  let gone = SW.{ dialog = false; overworld = false } in
+  let from ms later t = if t >= ms then later else free in
+  let case name ?answer ?met_ms screen expected =
+    "talk_within: " ^ name >:: fun _ ->
+    assert_equal ~printer:[%show: (bool, string) result * int] expected
+      (watched ?answer ?met_ms screen)
+  in
+  let battle_over = Ok Sv_actions.Walk_interrupt.Battle_over in
+  let battle_then later t =
+    if t < 1_000. then free else if t < 6_000. then gone else later t
+  in
   [
-    ( "talk_within: a dialog box 1 s in" >:: fun _ ->
-      assert_that
-        (SW.talk_within (watched_steps ~later:talk ~at_ms:1000.) ~limit_ms:3000)
-        (equal_to true) );
-    ( "talk_within: a scene (no minimap) counts as a talk" >:: fun _ ->
-      assert_that
-        (SW.talk_within (watched_steps ~later:scene ~at_ms:0.) ~limit_ms:3000)
-        (equal_to true) );
-    ( "talk_within: the free overworld for the whole watch" >:: fun _ ->
-      assert_that
-        (SW.talk_within (watched_steps ~later:free ~at_ms:0.) ~limit_ms:3000)
-        (equal_to false) );
-    ( "talk_within: a talk after the watch is not seen" >:: fun _ ->
-      assert_that
-        (SW.talk_within (watched_steps ~later:talk ~at_ms:5000.) ~limit_ms:3000)
-        (equal_to false) );
+    case "a dialog box 1 s in" (from 1_000. box) (Ok true, 0);
+    case "a scene that took the overworld" (from 1_000. gone) (Ok true, 1);
+    case "the free overworld for the whole watch" (fun _ -> free) (Ok false, 0);
+    case "a talk after the watch is not seen" (from 5_000. box) (Ok false, 0);
+    case "a wild battle is no talk" ~answer:battle_over ~met_ms:5_000.
+      (battle_then (fun _ -> free))
+      (Ok false, 1);
+    case "a box in a battle is no talk" ~answer:battle_over ~met_ms:5_000.
+      (fun t -> if t < 5_000. then { gone with dialog = true } else free)
+      (Ok false, 1);
+    case "a talk 2 s after a wild battle" ~answer:battle_over ~met_ms:5_000.
+      (battle_then (from 8_000. box))
+      (Ok true, 1);
+    case "a battle's failure is passed on"
+      ~answer:(Error (Engine_run.Failure.cause "blackout" "lost"))
+      (from 1_000. gone) (Error "blackout", 1);
   ]
 
 let () =
