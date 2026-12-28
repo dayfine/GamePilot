@@ -10,17 +10,6 @@ type camera = {
   least_side : float;
 }
 
-(* The camera about 1.07 s above the ground. *)
-let fixed_camera =
-  {
-    px_range = 1500.;
-    feet_px = 5.;
-    side_px = 3.;
-    focal_px = 1400.;
-    behind = 1.9;
-    least_side = 0.05;
-  }
-
 (* Half the camera's view across, as a slope from [slope_from] behind the
    player, and the nearest it shows ahead, with a margin for a Pokémon cut by
    the frame's side. *)
@@ -42,40 +31,24 @@ type t = {
   or_stands : bool;
 }
 
-let fixed =
-  {
-    camera = fixed_camera;
-    view = { slope = 0.55; slope_from = 0.; from = 0.8 };
-    confirm_over_ms = 0.;
-    confirm_within_ms = 300.;
-    forget_in_view_ms = 500.;
-    forget_out_of_view_ms = 5000.;
-    speed_after_ms = 0.;
-    closing_sigmas = 1.;
-    other_sigmas = 2.;
-    new_after_ms = 0.;
-    never = 3.;
-    in_line = None;
-    or_stands = false;
-  }
-
 (* How far across the line of sight to a track a sighting may be and still be
    of it. *)
 let same_line = 0.35
 
-(* Distances by the tilt are shorter: the camera about 0.5 s above the ground
-   and 0.7 s behind the player. A blob read many times from one picture is one
-   sighting, and a track kept long out of view travels along beside the walk.
-   A first sighting lasts to the next look, a believed Pokémon through one that
-   misses it. *)
+(* The camera about 0.5 s above the ground and 0.7 s behind the player. A blob
+   read many times from one picture is one sighting, and a track kept long out
+   of view travels along beside the walk. A first sighting lasts to the next
+   look, a believed Pokémon through one that misses it. *)
 let by_tilt =
   {
     camera =
       {
-        fixed_camera with
         px_range = 630.;
+        feet_px = 5.;
+        side_px = 3.;
         focal_px = Sv_rules.Camera_focal.full_hd_px;
         behind = 0.7;
+        least_side = 0.05;
       };
     view = { slope = 0.65; slope_from = 0.7; from = 0. };
     confirm_over_ms = 150.;

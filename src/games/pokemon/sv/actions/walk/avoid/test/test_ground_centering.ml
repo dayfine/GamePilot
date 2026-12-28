@@ -6,15 +6,14 @@ open OUnit2
 open Matchers
 module Gc = Sv_avoid.Ground_centering
 
-let mk ?(lh = false) ?(rh = false) ?(anchor = 0.01) left_walkable
-    center_walkable right_walkable : Gc.reading =
+let mk ?(lh = false) ?(rh = false) left_walkable center_walkable right_walkable
+    : Gc.reading =
   {
     left_walkable;
     center_walkable;
     right_walkable;
     left_hazard = lh;
     right_hazard = rh;
-    player_anchor = anchor;
   }
 
 let test_only_a_side_is_clear _ =
@@ -109,56 +108,7 @@ let test_dual_hazard_clamps_both_sides _ =
     (equal_to ~printer:string_of_float 0.);
   assert_that
     (Gc.clamp_away_from_hazard narrow 10.)
-    (equal_to ~printer:string_of_float 0.);
-  assert_that
-    (Gc.safe_dodge_deg Gc.initial narrow (-28.))
     (equal_to ~printer:string_of_float 0.)
-
-let test_safe_dodge_redirects_away_from_cliff_asymmetry _ =
-  (* Severe left wall/cliff asymmetry (|ema| >= 0.55) redirects -28 -> +28. *)
-  let left_cliff = mk 0.10 0.50 0.95 in
-  let rec steps st r n =
-    if n <= 0 then st else steps (fst (Gc.step st r)) r (n - 1)
-  in
-  let st = steps Gc.initial left_cliff 5 in
-  assert_that
-    (Gc.safe_dodge_deg st left_cliff (-28.))
-    (equal_to ~printer:string_of_float 28.);
-  assert_that
-    (Gc.safe_dodge_deg st left_cliff 28.)
-    (equal_to ~printer:string_of_float 28.);
-  (* Mirror: severe right rock wall redirects +28 right dodge to -28 left. *)
-  let right_wall = mk 0.95 0.50 0.10 in
-  let rs = steps Gc.initial right_wall 5 in
-  assert_that
-    (Gc.safe_dodge_deg rs right_wall 28.)
-    (equal_to ~printer:string_of_float (-28.));
-  (* Mild open-grass slope asymmetry (e.g. L=0.58, R=0.99 -> ema ~0.26) must
-     NOT invert a Pokémon dodge back into the Pokémon. *)
-  let mild_slope = mk 0.58 0.66 0.99 in
-  let ms = steps Gc.initial mild_slope 5 in
-  assert_that
-    (Gc.safe_dodge_deg ms mild_slope (-28.))
-    (equal_to ~printer:string_of_float (-28.));
-  (* Balanced ground keeps dodge direction unchanged. *)
-  let open_field = mk 0.80 0.85 0.82 in
-  assert_that
-    (Gc.safe_dodge_deg Gc.initial open_field (-28.))
-    (equal_to ~printer:string_of_float (-28.))
-
-let test_cliff_fall_detects_sustained_anchor_loss _ =
-  let missing = mk ~anchor:0. 0.5 0.5 0.5 in
-  let present = mk ~anchor:0.008 0.5 0.5 0.5 in
-  let rec apply st = function
-    | [] -> st
-    | r :: rest ->
-        let next, _ = Gc.step st r in
-        apply next rest
-  in
-  let st_ledge = apply Gc.initial (List.init 17 (fun _ -> missing)) in
-  assert_that (Gc.fell st_ledge) (equal_to ~printer:string_of_bool false);
-  let st_fall = apply st_ledge (present :: List.init 17 (fun _ -> missing)) in
-  assert_that (Gc.fell st_fall) (equal_to ~printer:string_of_bool true)
 
 let () =
   run_test_tt_main
@@ -178,8 +128,4 @@ let () =
            "dark_frame_preserves_state" >:: test_dark_frame_preserves_state;
            "dual_hazard_clamps_both_sides"
            >:: test_dual_hazard_clamps_both_sides;
-           "safe_dodge_redirects_away_from_cliff_asymmetry"
-           >:: test_safe_dodge_redirects_away_from_cliff_asymmetry;
-           "cliff_fall_detects_sustained_anchor_loss"
-           >:: test_cliff_fall_detects_sustained_anchor_loss;
          ])

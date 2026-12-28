@@ -43,15 +43,12 @@ type scale
 (** How sightings are placed, which says how sure a place is, what the camera
     shows, and how long a track is believed and kept. *)
 
-val fixed : scale
-(** For places by {!Overworld_camera}: the default. *)
-
 val by_tilt : scale
 (** For places by {!Sv_walk_live.Tilted_camera}. A track is believed only once
     its sightings are spread over a moment, and forgotten sooner out of view. *)
 
 val speed :
-  ?scale:scale ->
+  scale:scale ->
   ?pace:float * float ->
   walk:float * float ->
   track ->
@@ -61,12 +58,12 @@ val speed :
     and none in a track's first moment. {!Player_pace.beyond} [pace] says how
     much of it has to, without [pace] all; the speed given is the whole one. *)
 
-val confirmed : ?scale:scale -> track -> bool
+val confirmed : scale:scale -> track -> bool
 (** Seen {!confirm_hits} times, with {!by_tilt} also over a moment, or once when
     [sure]: another lone frame's blob is not acted on. *)
 
 val seen :
-  ?scale:scale ->
+  scale:scale ->
   from:Sv_motion.Plane_frame.t ->
   ?sure:(float * float) list ->
   track list ->
@@ -77,12 +74,12 @@ val seen :
     the line of sight to a track not seen now. The others are new. Those at
     [sure], given beside the others, are believed at once. *)
 
-val glimpsed : ?scale:scale -> track list -> (float * float) list -> track list
+val glimpsed : scale:scale -> track list -> (float * float) list -> track list
 (** A believed track with one of these places at its own is not forgotten for
     now: something is still there, if not read as a Pokémon. *)
 
 val moved :
-  ?scale:scale ->
+  scale:scale ->
   from:Sv_motion.Plane_frame.t ->
   dt:Units.Time_duration.t ->
   track list ->
