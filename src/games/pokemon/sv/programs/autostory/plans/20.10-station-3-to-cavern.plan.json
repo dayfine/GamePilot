@@ -1,0 +1,72 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the walk: places read on a map of our own runs; the scene: the 2026-12-21 console run",
+    "notes": "Starts inside Research Station 3, before Lock 3's console, and ends at the start of the Crystal Cavern. The walk needs GAMEPILOT_SV_PLACE_MAPS, a folder with the route's maps: it steers itself from the places its pictures show and dodges wild Pok\u00e9mon."
+  },
+  "checkpoint": {
+    "id": "20.10-station-3-to-cavern",
+    "title": "Area Zero: Research Station 3 to the Crystal Cavern",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is inside Research Station 3, before Lock 3's console.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward out of the station's door.",
+        "args": {
+          "by": "on_foot",
+          "wild": "flee_and_go",
+          "segments": [
+            {
+              "back_ms": 3200
+            }
+          ]
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "Wait out the loading screen.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside_station_3",
+        "kind": "ensure_overworld",
+        "why": "Outside Research Station 3, facing the cave mouth.",
+        "args": {}
+      },
+      {
+        "id": "walk_to_the_railing",
+        "kind": "walk",
+        "why": "The route's places lead it over the lawn, down the tunnel and between two pillars to the railing, and it ends once the scene's first dialog box is up.",
+        "args": {
+          "by": "on_foot",
+          "route": "station-3-to-cavern",
+          "wild": "flee_and_go",
+          "end": "dialog_race"
+        }
+      },
+      {
+        "id": "scene_over",
+        "kind": "mash_until_overworld",
+        "why": "A through the first sight of the cavern, to the overworld at its start.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
