@@ -7,6 +7,7 @@ type told =
       place : Sv_motion.Goal_walk.pose;
       due : Sv_motion.Goal_walk.pose;
     }
+  | Passed_over of Sv_motion.Goal_walk.pose
   | Unread of Place_check.unread
 
 let pose_text (p : Sv_motion.Goal_walk.pose) =
@@ -20,6 +21,7 @@ let told_text told =
   match told with
   | Believed { place; due } -> judged "believed" place ~due
   | Unexpected { place; due } -> judged "unexpected" place ~due
+  | Passed_over place -> "passed over " ^ pose_text place
   | Unread Few_clear_maps -> "unread, fewer than two clear maps"
   | Unread Maps_disagree -> "unread, the maps disagree"
 

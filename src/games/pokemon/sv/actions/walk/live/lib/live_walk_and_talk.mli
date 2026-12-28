@@ -20,6 +20,13 @@ val memory : unit -> memory
 val run :
   ?memory:memory ->
   ?listeners:Sv_dodging.Frame_listener.t list ->
+  ?with_way:
+    (route:string ->
+    (Sv_dodging.Way_source.t ->
+    estimate:Sv_place.Walk_estimate.t ref ->
+    Sv_dodging.Way_source.stretch ->
+    (unit, Engine_run.Failure.cause) result) ->
+    (unit, Engine_run.Failure.cause) result) ->
   delays:Sv_motion.Loop_delays.t ->
   picture:Wire.box ->
   log:(string -> unit) ->
@@ -28,7 +35,8 @@ val run :
   (unit, Engine_run.Failure.cause) result
 (** Plays one event's step with the game picture at [picture], its probes
     subscribed unless held already ({!holding_probes}); a run's events share
-    [memory]. The [listeners] hear of a dodging walk's frames. *)
+    [memory]. The [listeners] hear of a dodging walk's frames. [with_way] is the
+    step's own: without, no route. *)
 
 val olive_roll :
   Sv_walk.Walk_and_talk.game_steps ->

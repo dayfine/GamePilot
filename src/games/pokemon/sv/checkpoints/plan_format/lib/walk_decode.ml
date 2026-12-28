@@ -160,8 +160,14 @@ let list_path ~where ~key ~what decode make args =
 let path_keys = [ "legs"; "route"; "sticks"; "timed_sticks"; "segments" ]
 let decode_sticks ~where = F.mapi_list (Stick_move_decode.decode ~where)
 
+(* A route is a named file's, or its waypoints on a minimap. *)
+let decode_route ~where args =
+  match List.assoc_opt "route" args with
+  | Some (`String name) -> Named_route_decode.path ~where name args
+  | _ -> Route_path_decode.route_path ~where args
+
 let decode_path ~where args = function
-  | "route" -> Route_path_decode.route_path ~where args
+  | "route" -> decode_route ~where args
   | _ when has_field "map" args ->
       F.error "%s\"map\" only belongs with \"route\"." where
   | "legs" ->
@@ -204,7 +210,7 @@ let is_sticks = function Sticks _ | Timed_sticks _ -> true | _ -> false
 let ends_confirmed = function
   | Route { waypoints; _ } -> (
       match List.rev waypoints with w :: _ -> w.confirm | [] -> false)
-  | Legs _ | Sticks _ | Timed_sticks _ -> false
+  | Legs _ | Sticks _ | Timed_sticks _ | Named_route _ -> false
 
 (* Only legs have headings to steer to; an area change ends a held leg. *)
 let check_steer ~where ~steer ~until path =
@@ -264,6 +270,7 @@ let walk ~where args =
   let* dodge_pokemon = D.dodge_pokemon ~where args ~wild path in
   let* no_dialog = D.no_dialog ~where args ~wild path in
   let* () = check_by_until ~where ~by ~until path in
+  let* () = Named_route_decode.check ~where ~by ~until ~wild path in
   let module R = Route_path_decode in
   let* () = R.check_ride ~where args ~by path in
   let* () = R.check_steady ~where ~by path in

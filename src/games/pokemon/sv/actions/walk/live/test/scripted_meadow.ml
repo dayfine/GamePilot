@@ -5,6 +5,9 @@ module Camera = Sv_overworld_sim.Sim_camera
 
 type played = { at_ms : float; left : float * float; right : float * float }
 type rock = { near : float; far : float; left : float; right : float }
+
+let boulder = { near = 3.; far = 3.8; left = -0.5; right = 0.5 }
+
 type running = { mutable queue : Wire.command list; mutable into_ms : float }
 
 type t = {
@@ -375,7 +378,8 @@ let level_screen m : Sv_actions.Battle_level_up_steps.screen =
 
 let unread what _ = OUnit2.assert_failure ("unexpected " ^ what)
 
-let game_steps ?(listeners = []) m : WT.game_steps =
+let game_steps ?(listeners = []) ?(with_way = fun ~route:_ _ -> unread "way" ())
+    m : WT.game_steps =
   let submit cs = ignore (Effects.submit cs : Wire.batch_done) in
   (* As a console run logs: its own lines, and the watch page by an effect. *)
   let log = Watch_report.log (fun line -> m.lines <- line :: m.lines) in
@@ -422,6 +426,7 @@ let game_steps ?(listeners = []) m : WT.game_steps =
           ~screen_of:(fun _ -> screen m)
           cs);
     on_land = (fun ~map:_ _ -> None);
+    with_way;
     race_corridor = (fun _ ~stop:_ -> unread "race_corridor" ());
     now = Effects.now;
     log;
@@ -438,3 +443,43 @@ let walk ?until m ~wild moves =
   Session.run (transport m) (fun () ->
       plays (game_steps m)
         { Walk.default with wild; path = Timed_sticks moves; until })
+
+let walks_route ~maps ~routes m route =
+  let log line = m.lines <- line :: m.lines in
+  Session.run (transport m) @@ fun () ->
+  Sv_walk_live.Place_reader.holding ~delays ~picture ~log maps @@ fun reader ->
+  Sv_walk_live.Live_place_log.beside reader ~log @@ fun listeners ->
+  let with_way =
+    Sv_walk_live.Live_place_route.with_way ~delays ~picture ~reader ~routes ~log
+  in
+  plays
+    (game_steps ~listeners ~with_way m)
+    { Walk.default with wild = Flee_and_go; path = Named_route { route } }
+
+let asks_its_way ?(camera = fun _ ~start_ms:_ -> Sv_ways.Path_sticks.As_it_is) m
+    ask moves =
+  let estimate =
+    let tilt = Sv_place.Walk_estimate.lowered_tilt in
+    let on_foot = Sv_motion.Motion.on_foot in
+    ref
+      (Sv_place.Walk_estimate.start delays on_foot ~tilt
+         Sv_motion.Walk_pose.origin)
+  in
+  let source = Scripted_source.source ~wish:camera ask in
+  Session.run (transport m) (fun () ->
+      Sv_walk.Timed_sticks_walk.asking (game_steps m) ~name:"w"
+        ~wild:Flee_and_go source ~estimate (Moves moves)
+      |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+
+let ahead hold_ms : Sv_rules.Walk_args.stick_move =
+  {
+    x = 0.;
+    y = 1.;
+    right_stick = (0., 0.);
+    hold_ms;
+    jump = false;
+    dash = false;
+  }
+
+let above = Matchers.gt (module Matchers.Float_ord)
+let below = Matchers.lt (module Matchers.Float_ord)

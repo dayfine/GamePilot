@@ -109,6 +109,10 @@ type path =
           back with no rest (the fork's Snow Slope Run, Segment_30.cpp, stops
           when the minimap goes); [(0, 0)] waits. With a [wild_move], a wild
           battle's menu cuts it and the rest plays after the battle. *)
+  | Named_route of { route : string }
+      (** A plan's ["route": "station-2-to-3"]: the route in the program's file
+          of this name ({!Goal_route}), by what the file says the place is read
+          by, until a talk. On foot, with [Flee_and_go] and a [Dialog_race]. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =

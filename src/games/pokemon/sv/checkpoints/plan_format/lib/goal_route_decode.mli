@@ -24,5 +24,5 @@ val route :
     level ground from two places on. *)
 
 val is_file_name : string -> bool
-(** Whether a ground may have this name: of small letters, digits and ["-"], so
-    it leads to no other folder. *)
+(** Whether a route or a ground may have this name: of small letters, digits and
+    ["-"], so it leads to no other folder. *)

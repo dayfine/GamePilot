@@ -13,6 +13,9 @@ type rock = { near : float; far : float; left : float; right : float }
 (** A block of ground: from [near] to [far] ahead of the walk's start, from
     [left] to [right] of it. *)
 
+val boulder : rock
+(** One on the way straight ahead, 3 s from the start, 0.5 to each side. *)
+
 type running
 type played = { at_ms : float; left : float * float; right : float * float }
 
@@ -73,6 +76,26 @@ val walk :
   (unit, string) result
 (** Plays a walk of these moves to its end. *)
 
+val walks_route :
+  maps:Sv_walk_live.Point_map_files.t option ->
+  routes:(string * Sv_rules.Goal_route.t) list ->
+  t ->
+  string ->
+  (unit, string) result
+(** Plays a plan's walk by the places of this one of the routes, as on the
+    console: these maps held, the meadow's [search] looking in them. *)
+
+val asks_its_way :
+  ?camera:
+    (Scripted_source.asked -> start_ms:float -> Sv_ways.Path_sticks.camera_wish) ->
+  t ->
+  (Scripted_source.asked -> Scripted_source.answer) ->
+  Sv_rules.Walk_args.stick_move list ->
+  (unit, string) result
+(** Plays a walk that asks this its way, on foot from a lowered camera, these
+    moves first, its camera moved as [camera] wishes, until a talk ends it; the
+    [Error] is the failure's code. *)
+
 val let_go_ms : ?until:float -> t -> float list
 (** When the left stick was let go before [until], from its first push to its
     last. *)
@@ -80,3 +103,9 @@ val let_go_ms : ?until:float -> t -> float list
 val opens_a_battle : ?opening_ms:float -> at:float -> t -> unit
 (** For [each_frame]: a wild battle's opening from [at] on. The overworld goes,
     the menu comes after [opening_ms] (4.9 s unless told). *)
+
+val ahead : int -> Sv_rules.Walk_args.stick_move
+(** The left stick straight up for these ms, the camera left alone. *)
+
+val above : float -> float Matchers.matcher
+val below : float -> float Matchers.matcher

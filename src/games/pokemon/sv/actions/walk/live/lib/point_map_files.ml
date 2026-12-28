@@ -7,7 +7,7 @@ type map = {
   descriptors : string;
 }
 
-type t = { focal : float; maps : map list }
+type t = { id : string; focal : float; maps : map list }
 
 let point_bytes = 12
 let descriptor_bytes = 128
@@ -58,7 +58,16 @@ let distinct ~where maps =
     Ok ()
   else error "%smaps names a map twice." where
 
-let of_json folder ~where json =
+(* The digest of each file's digest, so bytes that move from one file to the next
+   change it. *)
+let id_of ~index maps =
+  let files =
+    index :: List.concat_map (fun map -> [ map.points; map.descriptors ]) maps
+  in
+  String.concat "" (List.map Digest.string files)
+  |> Digest.string |> Digest.to_hex
+
+let of_json folder ~where ~index json =
   let* fields = as_object where json in
   let* () = known_fields ~where fields [ "focal"; "maps" ] in
   let* focal = number ~where "focal" fields in
@@ -69,9 +78,14 @@ let of_json folder ~where json =
       (Option.value items ~default:[])
   in
   let* () = distinct ~where maps in
-  if maps = [] then error "%smaps names no map." where else Ok { focal; maps }
+  if maps = [] then error "%smaps names no map." where
+  else Ok { id = id_of ~index maps; focal; maps }
 
 let read folder =
   let name = "maps.json" in
-  let* json = Repo_io.Json_file.read (Filename.concat folder name) in
-  of_json folder ~where:(name ^ ": ") json
+  let where = name ^ ": " in
+  let* index = file folder name in
+  let* json =
+    Repo_io.Json_file.of_string index |> Result.map_error (fun e -> where ^ e)
+  in
+  of_json folder ~where ~index json

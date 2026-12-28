@@ -1,4 +1,21 @@
 (test
+ (name test_place_routes)
+ (modules test_place_routes)
+ (deps
+  (glob_files ../../routes/*.json)
+  (glob_files ../../grounds/*.json))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways
+  gamepilot.sv_dodging
+  gamepilot.sv_engine
+  gamepilot.sv_autostory_series))
+
+(test
  (name test_ability_gate)
  (modules test_ability_gate)
  (deps

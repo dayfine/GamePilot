@@ -136,6 +136,17 @@ type game_steps = {
           and at [probes]. [walk] sends it, for the listeners. [started] gets
           the daemon time the batch goes out; [keep] as
           {!Sv_dodging.Dodge_sticks.game_steps}' [race]. *)
+  with_way :
+    route:string ->
+    (Sv_dodging.Way_source.t ->
+    estimate:Sv_place.Walk_estimate.t ref ->
+    Sv_dodging.Way_source.stretch ->
+    (unit, Engine_run.Failure.cause) result) ->
+    (unit, Engine_run.Failure.cause) result;
+      (** Runs a walk with this route's {!Sv_dodging.Way_source}, the walk's
+          estimate, begun where the route begins, and the first stretch, its
+          places read meanwhile. Fails for a route that was not read before the
+          run, and for a walk that ended far from the route's end. *)
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->
