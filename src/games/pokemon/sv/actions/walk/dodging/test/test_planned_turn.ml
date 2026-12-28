@@ -4,33 +4,16 @@ open OUnit2
 open Matchers
 open Made_up_walk
 open Known_after_a_run
+open Made_up_state
 module Turn = Sv_dodging.Planned_turn
-module Walk = Sv_dodging.Dodge_walk
-module Batch_turn = Sv_dodging.Batch_turn
 module Stretch = Sv_dodging.Stretch_progress
 module Stall = Sv_avoid.Visual_stall
-module Wall = Sv_avoid.Wall_turn
 
 let near v = float_equal ~epsilon:0.01 v
 let is want = equal_to ~printer:string_of_bool want
-let moves = [ ahead 10_000 ]
 
-(* A walk that knows this; its last frame asked for [want]. *)
-let walking ?(want = 7.) known : Walk.state =
-  let parts, _ = Sv_dodging.Walk_stands.runs_then_stands moves in
-  {
-    known;
-    ground = Sv_dodging.Dodge_ground.start;
-    wall = Wall.start;
-    turn = Batch_turn.wants Batch_turn.start want;
-    stretch = Stretch.start parts ~ends_facing:0.;
-    way = None;
-    battles = 0;
-  }
-
-let held deg (walk : Walk.state) =
-  { walk with turn = Batch_turn.by walk.turn ~deg }
-
+(* Its last frame asked for 7 degrees, unless told otherwise. *)
+let walking ?(want = 7.) known = Made_up_state.walking ~want known
 let asks_for deg = field (fun (walk : Walk.state) -> walk.turn.want) (near deg)
 
 (* {1 The dodge and the walk's own way} *)
@@ -47,15 +30,6 @@ let read ?(room = unknown) ?(stick = (0., 1.)) ?(t_ms = t_ms) things walk =
 
 (* A wild one 2 s ahead, a little to the left of the way. *)
 let one_ahead = { nothing_seen with certain = [ { ahead = 2.; side = -0.2 } ] }
-let seen_nothing = after_seeing nothing_seen
-
-(* After this long with every stick so turned, no ground known. *)
-let ran ?(deg = 0.) ms =
-  let turned = Sv_dodging.Stick_turns.turned_moves deg moves in
-  let estimate = sent ~from_ms:0. turned standing in
-  Known.start Sv_motion.Loop_delays.on_console (Line.start ~length:9.9)
-    ~ground:[] ~at_ms:0.
-  |> Known.moved_on estimate ~to_ms:ms ~stick:(0., 1.) ~deg
 
 let turns_from_one_on_its_way _ =
   let walk = read one_ahead (walking seen_nothing) in
@@ -154,20 +128,9 @@ let past_the_room _ =
 let estimate =
   sent ~from_ms:0. (Sv_dodging.Stick_turns.turned_moves 30. moves) standing
 
-let batch : Walk.batch =
-  {
-    began_ms = 0.;
-    moves;
-    sent = moves;
-    hold_ms = 10_000;
-    plan_before = (ran 0.).plan;
-    ground_before = Sv_dodging.Dodge_ground.start;
-  }
+let stands = Made_up_ground.stands
 
-(* The ground read on the left alone: at rest, and half a picture a second. *)
-let stands : Stall.bands =
-  { left = Some { speed_per_s = 0.; response = 1. }; right = None }
-
+(* The ground read on the left alone, at half a picture a second. *)
 let runs : Stall.bands =
   { left = Some { speed_per_s = 0.5; response = 1. }; right = None }
 

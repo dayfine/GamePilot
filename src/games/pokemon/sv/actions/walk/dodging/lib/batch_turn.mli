@@ -6,7 +6,8 @@ type t = private {
   want : float;  (** the one the last frame asked for *)
   since_ms : float;  (** what the wait before the next turn counts from *)
   off_its_way : bool;
-      (** a turn a frame asked for has taken the walk off its own way *)
+      (** a turn a frame asked for has taken the walk off its own way, or it was
+          beside its line when it was given a new one *)
   asked_ms : float option;
       (** the frame that asked for these sticks, the ones before running on
           until they start; none when those had let go *)

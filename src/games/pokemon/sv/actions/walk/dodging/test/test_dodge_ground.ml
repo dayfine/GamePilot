@@ -11,8 +11,7 @@ let is want = equal_to ~printer:string_of_bool want
 (* Open to the left: the ground alone asks for 10 degrees left. *)
 let open_left = reading 0.9 0.2 0.1
 let open_right = reading 0.1 0.2 0.9
-let nothing = after_seeing nothing_seen
-let well_off = off 0.5 nothing
+let well_off = off 0.5 seen_nothing
 let began_ms = 1_000.
 let look ?(ground = Ground.start) r = Ground.seen ground r
 
@@ -27,11 +26,11 @@ let to_the_open_side _ =
   assert_that (turn well_off open_right) (near 10.)
 
 let only_well_off_the_line _ =
-  assert_that (turn nothing open_left) (near 5.);
-  assert_that (turn (off 0.27 nothing) open_left) (near 5.);
-  assert_that (turn (off (-0.27) nothing) open_left) (near 5.);
-  assert_that (turn (off 0.33 nothing) open_left) (near (-10.));
-  assert_that (turn (off (-0.33) nothing) open_left) (near (-10.))
+  assert_that (turn seen_nothing open_left) (near 5.);
+  assert_that (turn (off 0.27 seen_nothing) open_left) (near 5.);
+  assert_that (turn (off (-0.27) seen_nothing) open_left) (near 5.);
+  assert_that (turn (off 0.33 seen_nothing) open_left) (near (-10.));
+  assert_that (turn (off (-0.33) seen_nothing) open_left) (near (-10.))
 
 let not_where_the_ground_ahead_is_clear _ =
   assert_that (turn well_off (reading 0.9 0.9 0.1)) (near 5.)
@@ -46,10 +45,10 @@ let once_the_sticks_have_started _ =
 let never_towards_a_wall _ =
   let wall_right = reading ~right_hazard:true 0.9 0.9 0.9 in
   let wall_left = reading ~left_hazard:true 0.9 0.9 0.9 in
-  assert_that (turn nothing wall_right) (near 0.);
-  assert_that (turn nothing wall_left) (near 5.);
-  assert_that (turn ~want:(-5.) nothing wall_left) (near 0.);
-  assert_that (turn ~want:(-5.) nothing wall_right) (near (-5.));
+  assert_that (turn seen_nothing wall_right) (near 0.);
+  assert_that (turn seen_nothing wall_left) (near 5.);
+  assert_that (turn ~want:(-5.) seen_nothing wall_left) (near 0.);
+  assert_that (turn ~want:(-5.) seen_nothing wall_right) (near (-5.));
   assert_that (turn ~t_ms:999. well_off wall_right) (near 0.)
 
 (* A narrow passage: neither centred nor turned, whichever side is open. *)
@@ -134,14 +133,14 @@ let after_a_dodge_the_ground_seen_in_it_counts _ =
   let t_ms = 2_400. in
   assert_that (turn_by ~t_ms ~want:30. dodging ground) (near 30.);
   assert_that (turn_by ~t_ms ~want:30. well_off ground) (near (-10.));
-  assert_that (turn_by ~t_ms ~want:30. nothing ground) (near 0.)
+  assert_that (turn_by ~t_ms ~want:30. seen_nothing ground) (near 0.)
 
 (* {1 Whether it centres} *)
 
 let centres_off_the_line_on_leaning_ground _ =
   let leaning = look open_left in
   assert_that (Ground.centres leaning well_off) (is true);
-  assert_that (Ground.centres leaning nothing) (is false);
+  assert_that (Ground.centres leaning seen_nothing) (is false);
   assert_that (Ground.centres Ground.start well_off) (is false);
   let even = look (reading 0.9 0.2 0.9) in
   assert_that (Ground.centres even well_off) (is false);

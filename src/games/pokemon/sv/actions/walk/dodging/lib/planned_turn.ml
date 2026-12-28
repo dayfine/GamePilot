@@ -72,9 +72,8 @@ let laid_from_the_player estimate batch walk ~stick ~t_ms =
 (* A dodge's turn goes first. After the turn from the rock the walk goes on from
    where the player is: its old line leads to the rock again. *)
 let from_wall estimate batch walk ~t_ms ~stick bands =
-  let pushed = Float.hypot (fst stick) (snd stick) >= still in
   let steering : Sv_avoid.Turn_from_wall.steering =
-    if pushed && not (dodge_steers walk ~t_ms) then Own else Elsewhere
+    if pushed stick && not (dodge_steers walk ~t_ms) then Own else Elsewhere
   in
   let turning = Sv_avoid.Wall_turn.turning walk.wall in
   let restarted =

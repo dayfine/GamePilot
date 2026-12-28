@@ -37,6 +37,8 @@ let after_seeing things =
   in
   Known.with_plan known plan
 
+let seen_nothing = after_seeing nothing_seen
+
 (* The player this far to the right of where it was; left for a negative one. *)
 let off by known =
   let side = if by < 0. then -1. else 1. in

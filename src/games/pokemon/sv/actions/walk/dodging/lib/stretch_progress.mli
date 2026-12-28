@@ -15,6 +15,9 @@ val max_tail_ms : int
 (** How long a walk may run past the end of its moves in all, to finish a
     detour. *)
 
+val min_tail_ms : int
+(** A run past the end shorter than this is not worth new sticks. *)
+
 val start : Walk_stands.t -> ends_facing:float -> t
 (** Nothing played. *)
 
