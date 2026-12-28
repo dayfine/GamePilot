@@ -11,6 +11,8 @@ alert-mark-shade/none-cave-red-hair-edge.jpg
 alert-mark-shade/none-cave-red-hair-near.jpg
 grass-edge/battle-menu.jpg
 grass-edge/shaded-cliff.jpg
+grass-edge/station-2-from-lawn.jpg
+grass-edge/station-2-from-terrace.jpg
 map-tutorial/clavell-outside-printing.jpg
 map-tutorial/mom-finished.jpg
 map-tutorial/outside-finished.jpg

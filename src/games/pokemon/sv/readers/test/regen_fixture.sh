@@ -392,9 +392,9 @@
 # probe (write_probe_spec.exe standout-pokemon), the same way.
 # And fixtures/grass-edge.probes.jsonl and its .shifted.probes.jsonl: the
 # pictures listed below (the other readers' whole frames of Area Zero, menus, a
-# dialog and battles, and images/grass-edge: a shaded cliff and a battle menu
-# in Area Zero) probed with Grass_edge's probes (write_probe_spec.exe
-# grass-edge), the same way.
+# dialog and battles, and images/grass-edge: a shaded cliff, a battle menu and
+# Research Station 2 from two places in Area Zero) probed with Grass_edge's
+# line_probes (write_probe_spec.exe grass-edge), the same way.
 # And fixtures/alert-mark-shade.probes.jsonl and its .shifted.probes.jsonl:
 # images/alert-mark-shade (console A's and Violet's Area Zero run frames of
 # 2026-12-15 to 2026-12-23, 640x360: a "!" in the shade or against dark rock,
@@ -628,6 +628,8 @@ ge_images="
   images/curious-mark/q-dark-rock.jpg
   images/grass-edge/battle-menu.jpg
   images/grass-edge/shaded-cliff.jpg
+  images/grass-edge/station-2-from-lawn.jpg
+  images/grass-edge/station-2-from-terrace.jpg
   images/map-tutorial/clavell-outside-printing.jpg
   images/remember-moves/nurse-menu-cancel.jpg
   images/standout-pokemon/girafarig-low-in-sun.jpg

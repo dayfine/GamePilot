@@ -321,7 +321,7 @@ let () =
   | [| _; "cave-pokemon" |] ->
       print (Sv_readers.Overworld_pokemon.cave_probes ~picture:native)
   | [| _; "grass-edge" |] ->
-      print (Sv_readers.Grass_edge.probes ~picture:native)
+      print (Sv_readers.Grass_edge.line_probes ~picture:native)
   | [| _; "walkable-ground" |] ->
       print (Sv_readers.Walkable_ground.probes ~picture:native)
   | [| _; "evolution" |] ->
