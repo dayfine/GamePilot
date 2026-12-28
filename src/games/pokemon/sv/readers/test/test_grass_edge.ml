@@ -92,17 +92,24 @@ let test_degrees _ =
   assert_that (Grass_edge.degrees_below 540.) (near 0.);
   assert_that (Grass_edge.degrees_below 0.) (near (-23.2))
 
-(* Where the grass ends at a column the player stands in front of. *)
-let behind_player_x = 973.
+(* The line at a column mid-picture, where the player stands in most of these;
+   station-2-from-terrace shows no player. *)
+let mid_picture_x = 973.
 
-let edge_behind_player =
+let row_mid_picture =
   [
     ("battle-menu", 454.);
     ("none-white-flowers", 540.);
-    ("open-meadow", 201.);
-    ("raichu-far-shade", 54.);
     ("station-2-from-lawn", 478.);
     ("station-2-from-terrace", 648.);
+    (* No grass there: the row between the columns beside it. *)
+    ("nurse-menu-cancel", 558.);
+    (* The player hides the edge, about 600 by eye. *)
+    ("girafarig-low-in-sun", 978.);
+    (* The top of a tree at the lawn's end; the lawn ends at about 267, 141 and
+       268 by eye. *)
+    ("open-meadow", 201.);
+    ("raichu-far-shade", 54.);
     ("violet-level-meadow", 189.);
   ]
 
@@ -110,14 +117,82 @@ let line probes = Grass_edge.line { seq = 1; t_ms = 0.; probes }
 
 let test_line (path, probes) =
   path >:: fun _ ->
-  match (line probes, List.assoc_opt (name_of path) edge_behind_player) with
+  match (line probes, List.assoc_opt (name_of path) row_mid_picture) with
   | Some line, Some row ->
       assert_that
-        (Grass_edge.row_at line behind_player_x)
+        (Grass_edge.row_at line mid_picture_x)
         (is_some_and (float_equal ~epsilon:3. row))
   | line, _ ->
       assert_that (Option.is_some line)
         (equal_to ~printer:string_of_bool (Option.is_some (wanted path).edge))
+
+(* How many of the line's columns move further than [edge_moves_at_most] in one
+   shift or another: at trees, at rocks and bodies in the grass, and where the
+   ground behind them is green in some. *)
+let columns_that_jump =
+  [
+    ("q-cliff-grey", 22);
+    ("q-dark-rock", 5);
+    ("battle-menu", 3);
+    ("shaded-cliff", 5);
+    ("station-2-from-lawn", 3);
+    ("station-2-from-terrace", 13);
+    ("nurse-menu-cancel", 17);
+    ("girafarig-low-in-sun", 29);
+    ("none-white-flowers", 0);
+    ("raichu-downhill", 11);
+    ("raichu-far-shade", 9);
+    ("two-venomoths-by-waterfall", 19);
+    ("venomoth-and-arven-leaping", 19);
+    ("venomoth-and-chansey", 12);
+    ("venomoth-before-station", 19);
+    ("open-meadow", 11);
+    ("rock-wall-ahead", 5);
+    ("sunlit-meadow-open", 12);
+    ("violet-level-meadow", 8);
+    ("none-run-pack-arm-up", 14);
+  ]
+
+(* Mid-picture the line jumps only where the player hides the edge, under huts
+   with plants on their walls, and in a room. *)
+let jumps_mid_picture =
+  [
+    "shaded-cliff";
+    "raichu-downhill";
+    "girafarig-low-in-sun";
+    "none-run-pack-arm-up";
+    "nurse-menu-cancel";
+  ]
+
+(* The line's points with the furthest each moves in the shifted copies. *)
+let moves (path, probes) =
+  let copies =
+    List.filter_map
+      (fun (copy, probes) ->
+        if name_of copy = name_of path then line probes else None)
+      shifted
+  in
+  let furthest (x, y) =
+    let moved copy =
+      Option.map (fun row -> Float.abs (row -. y)) (Grass_edge.row_at copy x)
+    in
+    (x, List.fold_left Float.max 0. (List.filter_map moved copies))
+  in
+  List.map furthest (Option.value ~default:[] (line probes))
+
+let holds (_, moved) = moved <= edge_moves_at_most
+
+let test_shifted_line ((path, _) as picture) =
+  path >:: fun _ ->
+  let name = name_of path in
+  let moves = moves picture in
+  let jumping = List.filter (fun column -> not (holds column)) moves in
+  let count = equal_to ~printer:string_of_int in
+  assert_that (List.length jumping)
+    (count (Option.value ~default:0 (List.assoc_opt name columns_that_jump)));
+  assert_that
+    (List.exists (fun (x, _) -> x = mid_picture_x) jumping)
+    (equal_to ~printer:string_of_bool (List.mem name jumps_mid_picture))
 
 (* The probe gives a column's grass in no promised order. *)
 let test_any_order _ =
@@ -159,8 +234,20 @@ let print_headroom () =
     (List.length steady_shifted)
     edge_moves_at_most
 
+let print_line_headroom () =
+  let columns = List.concat_map moves pictures in
+  let held = List.filter holds columns in
+  Printf.printf
+    "grass-edge: with shifted colours %d of the line's %d columns hold, moving \
+     %.0f px at most (%.0f allowed)\n\
+     %!"
+    (List.length held) (List.length columns)
+    (List.fold_left (fun m (_, moved) -> Float.max m moved) 0. held)
+    edge_moves_at_most
+
 let () =
   print_headroom ();
+  print_line_headroom ();
   run_test_tt_main
     ("sv grass_edge"
     >::: [
@@ -172,4 +259,6 @@ let () =
            "the line" >::: List.map test_line pictures;
            "pictures" >::: List.map test_picture pictures;
            "shifted colours" >::: List.map test_shifted steady_shifted;
+           "the line in shifted colours"
+           >::: List.map test_shifted_line pictures;
          ])

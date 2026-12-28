@@ -3,7 +3,8 @@
     ground: a room's floor or a menu can read as grass. GamePilot's own. *)
 
 val grass_colours : Wire.Blob_find.filter
-(** Hue, saturation and value of grass in the sun and in shade. *)
+(** Hue, saturation and value of grass in the sun and in shade; light-green
+    leaves are in it too. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** One narrow strip in each of 44 columns left of the player and between the
@@ -22,9 +23,10 @@ val line_probes : picture:Wire.box -> Wire.probe_spec list
 (** {!probes} and more strips behind the player, for {!line}. *)
 
 val line : Effects.measurements -> line option
-(** The grass's edge from the picture's left to the minimap, also behind the
-    player; [None] where {!read} is. Where a body hides the grass, the line
-    drops to it. *)
+(** The grass's edge from the picture's left to the minimap; [None] where
+    {!read} is. A light-green tree at the lawn's end reads as grass: the line
+    goes over it. Where a body hides the grass, the line drops to the grass
+    under it, by 380 pixels or so behind a player close to the camera. *)
 
 val row_at : line -> float -> float option
 (** The line's row in this column; [None] for a line of no points. *)
