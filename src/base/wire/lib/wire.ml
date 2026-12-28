@@ -211,14 +211,23 @@ let load_state_result_of_json = Backend.load_state_result_of_json
 let json_of_load_state_result = Backend.json_of_load_state_result
 let save_result_of_json = Backend.save_result_of_json
 let json_of_save_result = Backend.json_of_save_result
-let upload_template_result_of_json = Probe.upload_template_result_of_json
-let json_of_upload_template_result = Probe.json_of_upload_template_result
-let upload_point_map_result_of_json = Probe.upload_point_map_result_of_json
-let json_of_upload_point_map_result = Probe.json_of_upload_point_map_result
-let subscribe_result_of_json = Probe.subscribe_result_of_json
-let json_of_subscribe_result = Probe.json_of_subscribe_result
-let unsubscribe_result_of_json = Probe.unsubscribe_result_of_json
-let json_of_unsubscribe_result = Probe.json_of_unsubscribe_result
+
+let upload_template_result_of_json =
+  Probe_call_results.upload_template_result_of_json
+
+let json_of_upload_template_result =
+  Probe_call_results.json_of_upload_template_result
+
+let upload_point_map_result_of_json =
+  Probe_call_results.upload_point_map_result_of_json
+
+let json_of_upload_point_map_result =
+  Probe_call_results.json_of_upload_point_map_result
+
+let subscribe_result_of_json = Probe_call_results.subscribe_result_of_json
+let json_of_subscribe_result = Probe_call_results.json_of_subscribe_result
+let unsubscribe_result_of_json = Probe_call_results.unsubscribe_result_of_json
+let json_of_unsubscribe_result = Probe_call_results.json_of_unsubscribe_result
 let submit_result_of_json = Command.submit_result_of_json
 let json_of_submit_result = Command.json_of_submit_result
 let cancel_result_of_json = Command.cancel_result_of_json
