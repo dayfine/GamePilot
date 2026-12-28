@@ -16,7 +16,9 @@ let too_many_battles failed walk =
        (battles_allowed walk))
 
 let ms_per_s = 1000
-let unknown_screen_ms = 12_000
+
+(* A story scene can run for 22 s before its first text box. *)
+let unknown_screen_ms = 40_000
 
 let unknown_screen failed =
   failed "unknown_screen"
