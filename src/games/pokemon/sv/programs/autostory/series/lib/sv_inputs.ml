@@ -15,7 +15,7 @@ type t = {
   starter : Sv_actions.Starter_choice.t;
   game : Sv_actions.Game_choice.t;
   home_arts : (Sv_readers.Home_tile.game * string) list;
-  place_maps : Sv_walk_live.Point_map_files.t option;
+  place_maps : string -> Sv_walk_live.Point_map_files.t option;
   place_routes : (string * Sv_rules.Goal_route.t) list;
 }
 
@@ -89,6 +89,13 @@ let check_refused ~options ~choices plans =
   then Error refused_starter
   else Ok ()
 
+let read_places plans =
+  let* held = Place_map_dir.read () in
+  let maps = List.map (fun (m : Sv_walk_live.Point_map_files.t) -> m.id) held in
+  let* routes = Place_routes.read ~maps plans in
+  let* sets = Place_routes.sets routes plans in
+  Ok (Place_map_dir.of_checkpoint ~sets held, routes)
+
 let read ~options (plans : Sv_engine.Plan.t list) =
   let* l_stick_png = read_prompt () in
   let* found =
@@ -111,11 +118,7 @@ let read ~options (plans : Sv_engine.Plan.t list) =
   let* map_tutorial = Live_map_tutorial.read_templates ~language in
   let* overworld = Sv_walk_live.Live_overworld.read_templates ~language in
   let* home_arts = Running_game_check.read_arts () in
-  let* place_maps = Place_map_dir.read () in
-  let maps =
-    Option.map (fun (m : Sv_walk_live.Point_map_files.t) -> m.id) place_maps
-  in
-  let* place_routes = Place_routes.read ~maps plans in
+  let* place_maps, place_routes = read_places plans in
   Ok
     {
       l_stick_png;

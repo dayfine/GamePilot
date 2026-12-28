@@ -16,6 +16,16 @@
   gamepilot.sv_autostory_series))
 
 (test
+ (name test_place_map_dir)
+ (modules test_place_map_dir)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_place
+  gamepilot.sv_walk_live
+  gamepilot.sv_autostory_series))
+
+(test
  (name test_ability_gate)
  (modules test_ability_gate)
  (deps

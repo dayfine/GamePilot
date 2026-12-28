@@ -19,6 +19,9 @@ type t = {
 }
 (** A section's maps. *)
 
+val index_file : string
+(** The name of a set's index file; a folder with one holds a set. *)
+
 val read : string -> (t, string) result
 (** The folder's maps; the first thing wrong is the [Error]: a file that is
     missing or does not decode, an unknown or repeated name, a map without a

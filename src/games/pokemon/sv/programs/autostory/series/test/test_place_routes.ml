@@ -42,18 +42,18 @@ let maps_of route =
   let ground = field_of (folder ^ "routes/" ^ route ^ ".json") "ground" in
   field_of (folder ^ "grounds/" ^ ground ^ ".json") "maps"
 
-let maps = Some (maps_of "station-2-to-3")
+let maps = [ maps_of "station-1-to-2"; maps_of "station-2-to-3" ]
 
 let test_each_route_once _ =
   assert_that
     (Routes.read ~maps [ by "station-2-to-3"; by_sticks; by "station-2-to-3" ])
     (is_ok_and_holds (field names (elements_are [ equal_to "station-2-to-3" ])))
 
+let walk id args =
+  Printf.sprintf {|{"id": "%s", "kind": "walk", "why": "w", "args": %s}|} id
+    args
+
 let in_branch ~then_ ~else_ =
-  let walk id args =
-    Printf.sprintf {|{"id": "%s", "kind": "walk", "why": "w", "args": %s}|} id
-      args
-  in
   plan_of
     (Printf.sprintf
        {|{"id": "either", "kind": "branch", "why": "w", "when": "poisoned",
@@ -73,11 +73,37 @@ let test_in_either_arm _ =
     holds_it
 
 let test_none_without_maps _ =
-  assert_that (Routes.read ~maps:None [ by_sticks ]) (is_ok_and_holds is_empty)
+  assert_that (Routes.read ~maps:[] [ by_sticks ]) (is_ok_and_holds is_empty)
 
 let refused ~maps plans words _ =
   assert_that (Routes.read ~maps plans)
     (is_error_and_holds (all_of (List.map contains_substring words)))
+
+let walk_of id route = walk id (walk_by route)
+
+let sets_of plans =
+  Result.bind (Routes.read ~maps plans) (fun routes -> Routes.sets routes plans)
+
+let test_the_set_of_each_checkpoint _ =
+  assert_that
+    (sets_of [ by_sticks; by "station-1-to-2" ])
+    (is_ok_and_holds (equal_to [ ("99.01-over", maps_of "station-1-to-2") ]));
+  assert_that
+    (sets_of [ by "station-2-to-3" ])
+    (is_ok_and_holds (equal_to [ ("99.01-over", maps_of "station-2-to-3") ]))
+
+let test_two_sets_in_a_checkpoint _ =
+  let both =
+    plan_of
+      (walk_of "one" "station-1-to-2" ^ "," ^ walk_of "two" "station-2-to-3")
+  in
+  assert_that (sets_of [ both ])
+    (is_error_and_holds
+       (all_of
+          (List.map contains_substring
+             [
+               "99.01-over"; maps_of "station-1-to-2"; maps_of "station-2-to-3";
+             ])))
 
 let routes =
   Array.to_list (Sys.readdir (folder ^ "routes"))
@@ -94,7 +120,7 @@ let test_its_opening_keeps_clear route _ =
            Room.along (Room.known read.hazards) run.places)
   in
   assert_that
-    (Routes.read ~maps:(Some (maps_of route)) [ by route ])
+    (Routes.read ~maps:[ maps_of route ] [ by route ])
     (is_ok_and_holds
        (field (List.assoc route)
           (field room (is_some_and (gt (module Float_ord) Room.touches)))))
@@ -107,13 +133,19 @@ let () =
            "in either arm of a branch" >:: test_in_either_arm;
            "none without maps" >:: test_none_without_maps;
            "no maps"
-           >:: refused ~maps:None
+           >:: refused ~maps:[]
                  [ by "station-2-to-3" ]
                  [ "99.01-over, over"; "GAMEPILOT_SV_PLACE_MAPS" ];
            "another set of maps"
-           >:: refused ~maps:(Some "1234")
+           >:: refused ~maps:[ "1234"; "5678" ]
                  [ by "station-2-to-3" ]
-                 [ Option.get maps; "GAMEPILOT_SV_PLACE_MAPS"; "1234" ];
+                 [
+                   maps_of "station-2-to-3";
+                   "GAMEPILOT_SV_PLACE_MAPS";
+                   "1234, 5678";
+                 ];
+           "the set of each checkpoint" >:: test_the_set_of_each_checkpoint;
+           "two sets in a checkpoint" >:: test_two_sets_in_a_checkpoint;
            "no such file"
            >:: refused ~maps
                  [ by "over-the-hill" ]

@@ -60,7 +60,7 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
   let run ~on_event =
     holding_walk_probes inputs checkpoint ~backend @@ fun () ->
     Sv_walk_live.Place_reader.holding ~delays ~picture:backend.viewport ~log
-      inputs.place_maps
+      (inputs.place_maps checkpoint.checkpoint_id)
     @@ fun reader ->
     Sv_walk_live.Live_place_log.beside reader ~log @@ fun listeners ->
     Story.run ~on_event ~save_end ~log ~backend ~l_stick_png:inputs.l_stick_png
