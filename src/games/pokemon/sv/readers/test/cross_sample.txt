@@ -9,6 +9,13 @@ alert-mark-shade/none-cave-pack-running.jpg
 alert-mark-shade/none-cave-pack-side.jpg
 alert-mark-shade/none-cave-red-hair-edge.jpg
 alert-mark-shade/none-cave-red-hair-near.jpg
+grass-ahead/lawn-below-ramp.jpg
+grass-ahead/lawn-by-huts.jpg
+grass-ahead/ramp-grass-patch.jpg
+grass-ahead/rim-above-cliff.jpg
+grass-ahead/river-ahead.jpg
+grass-ahead/rocky-ramp.jpg
+grass-ahead/slope-in-shade.jpg
 grass-edge/battle-menu.jpg
 grass-edge/shaded-cliff.jpg
 grass-edge/station-2-from-lawn.jpg

@@ -871,6 +871,18 @@
   image_probe_fixtures))
 
 (test
+ (name test_grass_ahead)
+ (modules test_grass_ahead)
+ (deps
+  (glob_files fixtures/grass-ahead*.probes.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_doubtful_shapes)
  (modules test_doubtful_shapes)
  (deps
