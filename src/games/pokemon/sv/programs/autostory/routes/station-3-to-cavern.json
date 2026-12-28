@@ -1,0 +1,143 @@
+{
+  "read_by": "maps",
+  "ground": "from-station-3",
+  "from": {
+    "right": 0,
+    "ahead": 0,
+    "heading": 0
+  },
+  "via": [
+    {
+      "right": 0,
+      "ahead": 2
+    },
+    {
+      "right": -0.6,
+      "ahead": 5.5
+    },
+    {
+      "right": -1.7,
+      "ahead": 8.9
+    },
+    {
+      "right": -2.85,
+      "ahead": 11.4
+    },
+    {
+      "right": -3.7,
+      "ahead": 14.05
+    },
+    {
+      "right": -4.5,
+      "ahead": 16.65
+    },
+    {
+      "right": -5.3,
+      "ahead": 18.3
+    },
+    {
+      "right": -6.1,
+      "ahead": 19.9
+    },
+    {
+      "right": -6.95,
+      "ahead": 21.4
+    },
+    {
+      "right": -7.4,
+      "ahead": 23
+    },
+    {
+      "right": -8,
+      "ahead": 25
+    },
+    {
+      "right": -8,
+      "ahead": 27
+    },
+    {
+      "right": -8.8,
+      "ahead": 28.4
+    },
+    {
+      "right": -8.6,
+      "ahead": 29.7
+    },
+    {
+      "right": -8.4,
+      "ahead": 31
+    },
+    {
+      "right": -8.2,
+      "ahead": 33
+    },
+    {
+      "right": -7.9,
+      "ahead": 34.1
+    },
+    {
+      "right": -7.2,
+      "ahead": 34.9
+    },
+    {
+      "right": -6.2,
+      "ahead": 36.3
+    },
+    {
+      "right": -5.1,
+      "ahead": 36.8
+    }
+  ],
+  "goal": {
+    "right": -3.0,
+    "ahead": 37.0
+  },
+  "unplaced_s": 25,
+  "described": {
+    "legs": [
+      {
+        "leg": "over the lawn into the cave mouth",
+        "go": {
+          "heading_deg": [-5, -20]
+        },
+        "confirm": ["cave mouth"],
+        "until": {
+          "ground": "bare"
+        }
+      },
+      {
+        "leg": "down the tunnel, past the boulder",
+        "note": "the boulder stands on the right where the tunnel bends right",
+        "go": {
+          "heading_deg": [-20, 10, 40]
+        },
+        "until": {
+          "heading_deg": 65
+        }
+      },
+      {
+        "leg": "between the two pillars to the railing",
+        "note": "the scene starts by itself at the railing over the hall",
+        "go": {
+          "heading_deg": [65]
+        },
+        "until": {
+          "sight": "dialog"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "landmark": "cave mouth",
+        "looks": "a pale rock arch over a dark opening, at the lawn's end"
+      }
+    ],
+    "sights": [
+      {
+        "sight": "dialog",
+        "looks": "the text box of the scene at the railing",
+        "read_by": "the walk itself: a dialog box that stays up for 0.3 s ends it"
+      }
+    ]
+  }
+}

@@ -84,6 +84,12 @@ let grounds =
         (None, None, [ Right ], []);
         (None, Some Down, [ Right ], [ "huts" ]);
       ] );
+    ( "station-3-to-cavern",
+      [
+        (None, None, [], [ "cave mouth" ]);
+        (None, None, [], []);
+        (None, None, [], []);
+      ] );
   ]
 
 let leg_grounds (name, expected) =
