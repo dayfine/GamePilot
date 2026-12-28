@@ -23,6 +23,7 @@ let route : Route.t =
     from = pose 0. 0. 0.;
     via = [];
     goal = place 0. 30.;
+    floor = Lawn;
     hazards = [];
     level_ground = Nowhere;
     unplaced_ms = 6_000.;

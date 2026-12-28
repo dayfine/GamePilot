@@ -53,6 +53,7 @@ let test_a_route_decodes _ =
             field (fun r -> r.via) (equal_to [ { x = 3.; y = 4. } ]);
             field (fun r -> r.goal) (equal_to { x = 3.; y = 9. });
             field places (equal_to [ { x = 3.; y = 4. }; { x = 3.; y = 9. } ]);
+            field (fun r -> r.floor) (equal_to Lawn);
             field (fun r -> r.hazards) (equal_to [ rock ]);
             field (fun r -> r.level_ground) (equal_to Nowhere);
             field (fun r -> r.unplaced_ms) (float_equal 25_000.);
@@ -85,6 +86,17 @@ let test_file_names _ =
 let marked = {|, "level_after": true|}
 let level_via = Printf.sprintf {|[{"right": 3, "ahead": 4%s}]|} marked
 let level_goal = Printf.sprintf {|{"right": 3, "ahead": 9%s}|} marked
+
+let test_floor _ =
+  let on name =
+    decode
+      ~lawn:
+        (Printf.sprintf {|{"maps": "1", "floor": "%s", "hazards": []}|} name)
+      (file ())
+  in
+  let is floor = is_ok_and_holds (field (fun r -> r.floor) (equal_to floor)) in
+  assert_that (on "cave") (is Cave);
+  assert_that (on "lawn") (is Lawn)
 
 let test_level_ground _ =
   let reads text expected =
@@ -157,6 +169,9 @@ let ground_refusals =
   [
     refused_ground "no maps named" {|{"hazards": []}|} "maps is missing.";
     refused_ground "no hazards named" {|{"maps": "1234"}|} "hazards is missing.";
+    refused_ground "another floor"
+      {|{"maps": "1234", "floor": "sand", "hazards": []}|}
+      "floor is \"lawn\" or \"cave\".";
     refused_ground "an unknown field"
       {|{"maps": "1234", "hazards": [], "x": 1}|} "x is not a known field.";
     refused_ground "an unknown field of a hazard"
@@ -198,6 +213,7 @@ let () =
            "a route decodes" >:: test_a_route_decodes;
            "each kind of hazard" >:: test_each_kind_of_hazard;
            "names of files" >:: test_file_names;
+           "floor" >:: test_floor;
            "level ground" >:: test_level_ground;
            "refusals" >::: refusals;
            "a field left out" >::: missing;
