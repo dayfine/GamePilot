@@ -11,7 +11,6 @@ let goal = {|{"right": 3, "ahead": 9}|}
 
 let described =
   {|{"legs": [{"leg": "on", "go": {"heading_deg": [0]},
-     "shows": {"surface": "grass", "at_least": 0.5},
      "until": {"heading_deg": 0}}], "landmarks": [], "sights": []}|}
 
 let file ?(read_by = "maps") ?(ground = "lawn") ?(from = from) ?(via = via)

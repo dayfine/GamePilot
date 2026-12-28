@@ -1,61 +1,57 @@
-(** A long walk described as a person would: a few legs, each with its rough
-    headings, what it shows and what ends it, and no places, times or sticks.
-    What the legs look for is described beside them. Headings are in degrees,
-    right is positive, and 0 is the way the camera faces when the player first
-    stands outside the walk's starting door, before any stick. No walk steers or
-    stops by them yet. *)
+(** A long walk described as a person would: a few legs, each with its general
+    direction, what to know about the ground and what ends it, and no places,
+    times or sticks. A walk keeps to its corridor and keeps going, so a leg says
+    neither. Headings are in degrees, right is positive, and 0 is the ahead of
+    the ground's plane ({!Goal_route}). No walk steers or stops by them yet. *)
 
-(** How much of the ground ahead of the player is grass, in [0..1]; the boxes
-    are the left, the middle and the right one. *)
-type share =
-  | At_least of float  (** The box straight ahead shows this share or more. *)
-  | At_most of float  (** None of the boxes ahead shows more than this. *)
+(** A side of the way, as the player runs. *)
+type side = Left  (** To the left. *) | Right  (** To the right. *)
 
-(** What is seen on a leg. Its end counts only after this was seen. *)
-type shows =
-  | Shows_grass of share  (** The ground the leg runs over. *)
-  | Shows_landmark of string  (** A {!landmark} of the walk, by name. *)
+(** Where the ground of a leg leads. *)
+type slope =
+  | Down  (** The way on lies below: hidden until the camera looks down. *)
+  | Up  (** The way on lies above. *)
+
+(** What the ground looks like, as far as a leg tells grounds apart. *)
+type ground =
+  | Grass  (** Mostly green. *)
+  | Bare  (** Rock, gravel or shallow water: anything but grass. *)
 
 (** What ends a leg. *)
 type until =
-  | Until_grass of share  (** The ground changes. *)
+  | Until_ground of ground  (** The ground changes to this. *)
   | Until_heading of float  (** The player runs in this direction, roughly. *)
-  | Until_sight of string  (** A {!sight} of the walk, by name. *)
+  | Until_landmark of string
+      (** One of the walk's landmarks comes into view. *)
+  | Until_sight of string  (** One of the walk's sights shows. *)
 
 type leg = {
   name : string;  (** as a person would say it: "round the left bend" *)
   note : string option;  (** more for the reader of the file *)
   headings_deg : float list;  (** rough, in the order they are run *)
-  shows : shows;
+  keep : side option;  (** the side to take where there is a choice *)
+  slope : slope option;  (** [None]: nothing to know about it *)
+  drop : side list;  (** the sides where an edge lies close to the way *)
+  confirm : string list;  (** landmarks seen on the right way, by name *)
   until : until;
 }
 (** One stretch of the walk. *)
 
-type landmark = {
+type cue = {
   name : string;
   looks : string;  (** what a person sees *)
   read_by : string option;  (** what finds it; [None]: nothing does yet *)
-  on_legs : string list;
-      (** the legs it is looked for on, by name: all that show it, maybe more *)
 }
-(** Something in the scenery that a leg heads for or passes. *)
-
-type sight = {
-  name : string;
-  looks : string;  (** what a person sees *)
-  read_by : string option;  (** what notices it; [None]: nothing does yet *)
-}
-(** Something the game shows once, such as a text box. *)
+(** Something to look for. *)
 
 type t = {
   legs : leg list;  (** in order *)
-  landmarks : landmark list;
-  sights : sight list;
+  landmarks : cue list;  (** in the scenery: a tree, a station's huts *)
+  sights : cue list;  (** on the screen: a text box *)
 }
 (** A walk's legs, and all that they may name. *)
 
 val check : t -> (unit, string) result
 (** [Error] when two legs, two landmarks or two sights share a name, when a leg
-    names a landmark or sight that is not described or that nothing reads, or
-    when a landmark's [on_legs] leaves out a leg that shows it or names one that
-    is not there. *)
+    names a landmark or sight that is not described, when nothing reads the one
+    that ends it, or when no leg names a landmark. *)
