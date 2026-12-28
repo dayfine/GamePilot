@@ -9,7 +9,8 @@ CI is pass / fail / pending / none, over the checks at the PR's tip; for a PR of
 file a .md added or modified outside docs/guide/ and .agents/), over the review-tools check alone
 when it ran. STRUCT is the qc-structural verdict at the tip: ok (APPROVED), rework (NEEDS_REWORK),
 stale(<sha>) when the latest verdict was given at an older commit, none, or skip for a Tier 0 PR
-(docs-only, .ml comment-only within <= 20 files / <= 400 lines, or waiver-shrink-only).
+(docs-only, unless it has a design doc marked codeRenameOnly; .ml comment-only within <= 20 files /
+<= 400 lines; or waiver-shrink-only).
 NEXT is the one next step: "merge main" first when the PR conflicts with main; once CI is green and
 the verdict is ok (or skip), "merge" (Tier 1 or docs-only), "merge (tier 0: <reason>)" (non-docs
 Tier 0), "merge (structural: <reason>)" (Tier 2), or "user review (<reason>)" (Tier 3: reworked
@@ -203,7 +204,11 @@ def owner_reason(pr):
 
 
 def docs_only(files):
+    """Whether the PR skips qc-structural as docs. A design doc that the user does not read, as only
+    code names changed in it, is read there."""
     paths = [f["path"] for f in files]
+    if any(f.get("codeRenameOnly") is True for f in files):
+        return False
     return bool(paths) and all(p.endswith(".md") or p.startswith("docs/") for p in paths)
 
 

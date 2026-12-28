@@ -198,7 +198,7 @@ design() { # before, after: the PR's one design doc at its base and at its head
     printf '%b' "$1" >"$fake/blobs/$old/docs/design/a.md"
     printf '%b' "$2" >"$fake/blobs/$tip/docs/design/a.md"
     files docs/design/a.md
-    pr 7 "$green" "" "$open \"baseRefOid\": \"$old\","
+    pr 7 "$green" "$(review "$tip" APPROVED)" "$open \"baseRefOid\": \"$old\","
 }
 held() { # name: the design doc written by design() goes to the user
     refused "$1" "\"user review (design doc: docs/design/a.md)\""
@@ -222,10 +222,82 @@ design 'The limit is `20`, the way `flee`.\n' 'The limit is `30`, the way `fight
 held "a design doc with another value in backticks"
 design '`A.run` is one step.\nDone.\n' '`B.run` is one step.\n\nDone.\n'
 held "a design doc with its paragraphs changed"
+design 'See `A_mod.x`.\n\n- Never:\n  - a\n- b\n' \
+    'See `B_mod.x`.\n\n- Never:\n  - a\n  - b\n'
+held "a design doc with a list item under another"
+design 'See `A_mod.x`.\n\n- a\n- b\n' \
+    'See `B_mod.x`.\n\n- a - b\n'
+held "a design doc with two list items made one"
+design 'See `A_mod.x`.\n\n# Limits\nNone.\n' \
+    'See `B_mod.x`.\n\n# Limits None.\n'
+held "a design doc with a line taken into the heading"
+design 'See `A_mod.x`.\n\n| a |\n| b |\n' \
+    'See `B_mod.x`.\n\n| a | | b |\n'
+held "a design doc with two table rows made one"
+design 'See `A_mod.x`.\n\n```\nif a:\n  b\nc\n```\n' \
+    'See `B_mod.x`.\n\n```\nif a:\n  b\n  c\n```\n'
+held "a design doc with a line moved in a code block"
+design 'See `A_mod.x`.\n\nText.\n' \
+    'See `B_mod.x`.\n\n    Text.\n'
+held "a design doc with a paragraph made code"
+design 'It needs `3/3` runs.\n' \
+    'It needs `1/3` runs.\n'
+held "a design doc with another count"
+design 'Press `A` there.\n' \
+    'Press `B` there.\n'
+held "a design doc with another button"
+design 'It is `True`.\n' \
+    'It is `False`.\n'
+held "a design doc with another truth value"
+design 'It reads `src/a.ml`.\n' \
+    'It reads `Foo`.\n'
+held "a design doc with a path made a name"
+design 'From `origin/main`.\n' \
+    'From `gamepilot/base`.\n'
+held "a design doc with another branch"
+design '`Session` decides; `Replay.run` reads.\n' \
+    '`Replay` decides; `Replay.run` reads.\n'
+held "a design doc with a name whose module it already spoke of"
+design '`Session` decides. Replay reads.\n' \
+    '`Replay` decides. Replay reads.\n'
+held "a design doc with a name it already spoke of in prose"
+design '`Session` decides.\n```\nSession\n```\n' \
+    '`Replay` decides.\n```\nSession\n```\n'
+held "a design doc with the old name left in a diagram"
+design 'See `A_mod.x`.\n\n1. a\n2. b\n' \
+    'See `B_mod.x`.\n\n1. a 2. b\n'
+held "a design doc with two numbered items made one"
+design 'See `A_mod.x`.\n\nText.\n---\n' \
+    'See `B_mod.x`.\n\nText. ---\n'
+held "a design doc with a rule taken into the text"
+design 'See `A_mod.x`.\n\nText.\n```\nx\n```\n' \
+    'See `B_mod.x`.\n\nText. ```\nx\n```\n'
+held "a design doc with a code block taken into the text"
+design 'See `A_mod.x`.\n\n```\na\nb\n```\n' \
+    'See `B_mod.x`.\n\n```\na b\n```\n'
+held "a design doc with two lines of a code block made one"
+design 'See `A_mod.x`.\n\n    a\n    b\n' \
+    'See `B_mod.x`.\n\n    a b\n'
+held "a design doc with two lines of indented code made one"
+design 'It takes `1/0.5`.\n' \
+    'It takes `1/0.8`.\n'
+held "a design doc with another fraction"
+design 'It prints ``A.run``.\n' \
+    'It prints ``B.run``.\n'
+held "a design doc with other text in double backticks"
+design '`A.run`\n' '`A.run`\n'
+held "a design doc with nothing renamed"
+design 'A `Session` ends; MySession and Sessions do not.\n' \
+    'A `Replay` ends; MySession and Sessions do not.\n'
+has "a design doc that keeps longer words with the old name in them merges" "exit 0" "$(merge 7 --message m)"
 design '`A.run`\n' '`B.run`\n'
 rm -f "$fake/blobs/$old/docs/design/a.md"
 held "a design doc that could not be read"
+design '- It ends on `Old_mod.t` and\n  goes on.\n' '- It ends on `New_mod.t`\n  and goes on.\n'
+has "a design doc with a renamed code name in a wrapped list item merges" "exit 0" "$(merge 7 --message m)"
 design '`A.run`\n' '`B.run`\n'
+pr 7 "$green" "" "$open \"baseRefOid\": \"$old\","
+refused "a design doc with renamed code names and no verdict" "\"run qc-structural\""
 files docs/design/a.md renamed
 held "a design doc moved to another path"
 
