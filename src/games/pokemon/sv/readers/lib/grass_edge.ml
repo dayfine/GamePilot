@@ -13,6 +13,8 @@ type rule = {
   strips_left : int;
   right_of_player : int;  (** the first there, up to the minimap *)
   strips_right : int;
+  behind_player : int;  (** the first strip there *)
+  strips_behind : int;
   from_row : int;  (** grass is followed upward from here *)
   begins_within : float;  (** above [from_row], or the column shows none *)
   gap : float;  (** of another colour within the grass: blue shade, flowers *)
@@ -32,6 +34,8 @@ let rule =
     strips_left = 26;
     right_of_player = 1140;
     strips_right = 18;
+    behind_player = 804;
+    strips_behind = 14;
     from_row = 990;
     begins_within = 126.;
     gap = 42.;
@@ -45,26 +49,30 @@ let rule =
 let grass_colours =
   Switch.Find_probe.filter { min = 0xff2a3228; max = 0xff5fffff }
 
-let strips =
-  let group from count =
-    List.init count (fun i -> from + (i * rule.strip_step))
-  in
-  group rule.left_of_player rule.strips_left
-  @ group rule.right_of_player rule.strips_right
+let strips_from first count =
+  List.init count (fun i -> first + (i * rule.strip_step))
 
+let strips =
+  strips_from rule.left_of_player rule.strips_left
+  @ strips_from rule.right_of_player rule.strips_right
+
+(* The player hides the foot of these, so they do not say where grass begins. *)
+let strips_behind_player = strips_from rule.behind_player rule.strips_behind
 let strip_name = string_of_int
 
+let grass_in ~picture ~down_to x =
+  blobs_in ~picture (strip_name x)
+    { x; y = 0; w = rule.strip_width; h = down_to }
+    (Wire.Blob_find.params ~hsv:true ~filters:[ grass_colours ]
+       ~min_area:rule.least_area ())
+
 let probes ~picture =
-  let params =
-    Wire.Blob_find.params ~hsv:true ~filters:[ grass_colours ]
-      ~min_area:rule.least_area ()
-  in
-  List.concat_map
-    (fun x ->
-      blobs_in ~picture (strip_name x)
-        { x; y = 0; w = rule.strip_width; h = rule.from_row }
-        params)
-    strips
+  List.concat_map (grass_in ~picture ~down_to:rule.from_row) strips
+
+let line_probes ~picture =
+  let down_to = Switch.Native_box.frame_height in
+  probes ~picture
+  @ List.concat_map (grass_in ~picture ~down_to) strips_behind_player
 
 (* The top of the grass that begins at the column's foot. *)
 let edge_of_strip m x =
@@ -93,12 +101,59 @@ let quantile share values =
   let next = sorted.(min last (i + 1)) in
   sorted.(i) +. ((at -. float_of_int i) *. (next -. sorted.(i)))
 
+let edges m =
+  let seen =
+    List.filter_map
+      (fun x -> Option.map (fun edge -> (x, edge)) (edge_of_strip m x))
+      strips
+  in
+  if List.length seen < rule.least_columns then None else Some seen
+
+type line = (float * float) list
+
+let rec row_at line x =
+  match line with
+  | (x0, y0) :: ((x1, y1) :: _ as rest) ->
+      if x <= x0 then Some y0
+      else if x < x1 then Some (y0 +. ((y1 -. y0) *. (x -. x0) /. (x1 -. x0)))
+      else row_at rest x
+  | [ (_, y) ] -> Some y
+  | [] -> None
+
+(* The top of the highest grass that reaches below [row], where the columns
+   beside the player put the edge; [row] without any. *)
+let edge_behind_player m row x =
+  let tops =
+    List.filter_map
+      (fun (b : Wire.Blob_find.blob) ->
+        if bottom b > row then Some b.y else None)
+      (blobs m (strip_name x))
+  in
+  match tops with
+  | [] -> row
+  | top :: others -> List.fold_left Float.min top others
+
+let line_through m edges =
+  let middle x = float_of_int (x + (rule.strip_width / 2)) in
+  let beside = List.map (fun (x, edge) -> (middle x, edge)) edges in
+  let behind x =
+    Option.map
+      (fun row -> (middle x, edge_behind_player m row x))
+      (row_at beside (middle x))
+  in
+  List.merge
+    (fun (a, _) (b, _) -> Float.compare a b)
+    beside
+    (List.filter_map behind strips_behind_player)
+
+let line m = Option.map (line_through m) (edges m)
+
 let read m =
-  let edges = List.filter_map (edge_of_strip m) strips in
-  if List.length edges < rule.least_columns then None
-  else
-    let edge = quantile rule.far_share edges in
-    Some (if edge <= rule.at_the_top then 0. else edge)
+  Option.map
+    (fun edges ->
+      let edge = quantile rule.far_share (List.map snd edges) in
+      if edge <= rule.at_the_top then 0. else edge)
+    (edges m)
 
 let middle_row = float_of_int Switch.Native_box.frame_height /. 2.
 

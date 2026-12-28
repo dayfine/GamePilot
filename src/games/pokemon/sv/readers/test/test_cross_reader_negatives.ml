@@ -153,8 +153,8 @@ let minimap_overlaps =
            "venomoth-and-arven-leaping";
          ]);
     objective "overworld" (Only ("stairs-below" :: orthworm_frames));
-    ball "grass-edge" (Only [ "shaded-cliff" ]);
-    north "grass-edge" (Only [ "shaded-cliff" ]);
+    ball "grass-edge" (All_but [ "battle-menu" ]);
+    north "grass-edge" (All_but [ "battle-menu" ]);
   ]
 
 let alert_overlaps =

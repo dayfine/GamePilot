@@ -28,6 +28,9 @@ let expected =
     ("none-white-flowers", grass 512.);
     ("battle-menu", grass 436.);
     ("shaded-cliff", grass 753.);
+    ("station-2-from-lawn", grass 450.);
+    (* Gravel at the player's feet. *)
+    ("station-2-from-terrace", grass 662. ~steady:false);
     ("rock-wall-ahead", grass 603.);
     ("sunlit-meadow-open", grass 0.);
     ("venomoth-before-station", grass 126.);
@@ -89,6 +92,56 @@ let test_degrees _ =
   assert_that (Grass_edge.degrees_below 540.) (near 0.);
   assert_that (Grass_edge.degrees_below 0.) (near (-23.2))
 
+(* Where the grass ends at a column the player stands in front of. *)
+let behind_player_x = 973.
+
+let edge_behind_player =
+  [
+    ("battle-menu", 454.);
+    ("none-white-flowers", 540.);
+    ("open-meadow", 201.);
+    ("raichu-far-shade", 54.);
+    ("station-2-from-lawn", 478.);
+    ("station-2-from-terrace", 648.);
+    ("violet-level-meadow", 189.);
+  ]
+
+let line probes = Grass_edge.line { seq = 1; t_ms = 0.; probes }
+
+let test_line (path, probes) =
+  path >:: fun _ ->
+  match (line probes, List.assoc_opt (name_of path) edge_behind_player) with
+  | Some line, Some row ->
+      assert_that
+        (Grass_edge.row_at line behind_player_x)
+        (is_some_and (float_equal ~epsilon:3. row))
+  | line, _ ->
+      assert_that (Option.is_some line)
+        (equal_to ~printer:string_of_bool (Option.is_some (wanted path).edge))
+
+(* The probe gives a column's grass in no promised order. *)
+let test_any_order _ =
+  let reversed (id, result) =
+    match result with
+    | Wire.Find { blobs } -> (id, Wire.Find { blobs = List.rev blobs })
+    | other -> (id, other)
+  in
+  let same_line (_, probes) =
+    let as_probed = Option.value ~default:[] (line probes) in
+    assert_that
+      (line (List.map reversed probes))
+      (if as_probed = [] then is_none else is_some_and (equal_to as_probed))
+  in
+  List.iter same_line pictures
+
+let test_row_at _ =
+  let row = Grass_edge.row_at [ (100., 500.); (200., 600.) ] in
+  let near y = is_some_and (float_equal ~epsilon:0.01 y) in
+  assert_that (row 0.) (near 500.);
+  assert_that (row 125.) (near 525.);
+  assert_that (row 300.) (near 600.);
+  assert_that (Grass_edge.row_at [] 100.) is_none
+
 let print_headroom () =
   let moved (path, probes) =
     match ((wanted path).edge, read probes) with
@@ -114,6 +167,9 @@ let () =
            "every picture is there" >:: test_every_picture;
            "nothing without the probes" >:: test_no_probes;
            "degrees" >:: test_degrees;
+           "a line's row" >:: test_row_at;
+           "grass in any order" >:: test_any_order;
+           "the line" >::: List.map test_line pictures;
            "pictures" >::: List.map test_picture pictures;
            "shifted colours" >::: List.map test_shifted steady_shifted;
          ])
