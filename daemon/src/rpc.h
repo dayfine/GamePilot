@@ -18,6 +18,7 @@
 #include "input_lease.h"
 #include "probes.h"
 #include "schedule.h"
+#include "upright_quads.h"
 
 namespace gamepilot {
 
@@ -130,6 +131,8 @@ struct ProbeSpec {
   KeyframeSpec keyframe;
   // core.camera_place@1 only.
   CameraPlaceSpec camera_place;
+  // core.upright_quads@1 only.
+  UprightQuadsSpec upright_quads;
 };
 
 struct SubscribeParams {

@@ -91,6 +91,10 @@ FrameFind map_find(const FindSpec& spec, double x_scale, double y_scale,
 FindResult find_blobs(const cv::Mat& bgr, const cv::Rect& pixels,
                       const FrameFind& find);
 
+// The pixels of `image` in `range` as an 8-bit mask, 255 inside. The image is
+// BGR and the range r, g, b; with `hsv` both are h, s, v.
+cv::Mat range_mask(const cv::Mat& image, const ColorRange& range, bool hsv);
+
 // The fork's ExactImageMatcher::rmsd: `image` (BGR) resized to the template's
 // size, the template's colours scaled by the ratio of the two images' mean
 // colours over the template's opaque pixels (alpha 128 or more; each channel's

@@ -96,19 +96,6 @@ double under_share(const cv::Mat& ground, const cv::Rect& box, int margin,
   return static_cast<double>(cv::countNonZero(columns)) / box.width;
 }
 
-// The pixels of `image` (BGR, or HSV with its channels in h, s, v order) in
-// `range`, whose channels are r, g, b or h, s, v.
-cv::Mat range_mask(const cv::Mat& image, const ColorRange& range, bool hsv) {
-  cv::Mat mask;
-  if (hsv) {
-    cv::inRange(image, cv::Scalar(range.min[0], range.min[1], range.min[2]),
-                cv::Scalar(range.max[0], range.max[1], range.max[2]), mask);
-  } else {
-    cv::inRange(image, bgr_of(range.min), bgr_of(range.max), mask);
-  }
-  return mask;
-}
-
 // The pixels of the mask that a rectangle of this size covers somewhere inside
 // it. OpenCV's own MORPH_OPEN moves the mask by a pixel for an even side: its
 // dilation does not turn the anchor about.
@@ -168,6 +155,17 @@ void add_blobs(const cv::Mat& area_bgr, const cv::Mat& mask,
 }
 
 }  // namespace
+
+cv::Mat range_mask(const cv::Mat& image, const ColorRange& range, bool hsv) {
+  cv::Mat mask;
+  if (hsv) {
+    cv::inRange(image, cv::Scalar(range.min[0], range.min[1], range.min[2]),
+                cv::Scalar(range.max[0], range.max[1], range.max[2]), mask);
+  } else {
+    cv::inRange(image, bgr_of(range.min), bgr_of(range.max), mask);
+  }
+  return mask;
+}
 
 FrameFind map_find(const FindSpec& spec, double x_scale, double y_scale,
                    const cv::Mat& template_bgra, const cv::Mat& shape_bgra) {

@@ -218,6 +218,26 @@ struct CameraPlace {
   std::vector<std::optional<CameraPlaceHit>> hits;
 };
 
+// core.upright_quads@1: a figure near the line, in game pixels of the picture.
+// Not cut by the box's sides or the search's bottom, nor by its top under the
+// figure's middle. The same figure can come at several levels.
+struct UprightQuad {
+  double left = 0;
+  double right = 0;
+  std::array<double, 2> top{};     // y at the left and at the right side
+  std::array<double, 2> bottom{};  // the same
+  int level = 0;                   // the region's pixels are at least this pale
+  // The region with its holes filled against the quad: pixels in both over
+  // pixels in either.
+  double fit = 0;
+  // The share of `over`'s colors in the quad's own height right above it.
+  std::optional<double> over;
+};
+
+struct UprightQuads {
+  std::vector<UprightQuad> quads;  // the palest level first
+};
+
 using ProbeResult =
     std::variant<ColorStats, TemplateMatch, TemplateNcc, ColorCount, LineShares,
                  FindResult, GrayPixels, MotionFlowResult, KeyframeMatch,
@@ -233,6 +253,7 @@ inline constexpr std::string_view kGrayPixelsKind = "core.gray_pixels@1";
 inline constexpr std::string_view kMotionFlowKind = "core.motion_flow@1";
 inline constexpr std::string_view kKeyframeMatchKind = "core.keyframe_match@1";
 inline constexpr std::string_view kCameraPlaceKind = "core.camera_place@1";
+inline constexpr std::string_view kUprightQuadsKind = "core.upright_quads@1";
 
 // The probe kinds this daemon evaluates, for hello and subscribe.
 const std::vector<std::string>& probe_kinds();
