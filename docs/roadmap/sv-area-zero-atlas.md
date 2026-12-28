@@ -2,7 +2,7 @@
 
 Maps of the way through Area Zero for the Scarlet and Violet AutoStory checkpoints 20.01 to 20.13. They are drawn from one [walkthrough video of Pokémon Scarlet](https://www.youtube.com/watch?v=smTTrRm2fbg), without a console. The tracks come from picture motion measured by code. Sides, ground and Pokémon were read by eye.
 
-The numbers are in seconds of running, because the video gives no other length. “Draft” means a plan that is not on `main` yet; it was read on 2026-12-23 and may have changed since.
+The numbers are in seconds of running, because the video gives no other length. “Draft” means the plans as they stood off `main` on 2026-12-23, or a plan that is still not on `main`.
 
 ## Overview
 
@@ -160,11 +160,11 @@ The video’s player never heals between the stations. Beds are visible in Stati
 | 20.01 | main | Ride to the gate, walk in, gate scene with A | Nothing contradicts the video | The dorm call and the ride from the academy |
 | 20.02 | main | Elevator walk, Sada’s check, then A until free | After the check the video has a free walk of about 3 s on the platform, with the minimap shown (9:10), and the prompt “Ready for the worst?” (9:16). The plan has one A step from the check to the crater floor and says that the scene runs on by itself, timed on a console on 12-14. Look at that recording at the platform | Text and answers of both Yes/No prompts |
 | 20.03 | draft | Replay of a hand drive to the river, then off the cliff so that the fall warps back to the river rocks | Not in the video, which crosses the river and walks on. The warp is known from our own drives only | The direct route from the landing to the river |
-| 20.04 | draft | River rocks to Station 1, battle, scene | One opponent, as the plan’s double-battle step expects | The long way round: 78 s from the river to the station, where the draft’s short cut down the rock takes 48 s. Glimmora’s level (62), 3 Glimmet Crystals |
+| 20.04 | main | Landing to Station 1 by places, without the river warp of draft 20.03; battle, scene | One opponent, as the plan’s double-battle step expects | Glimmora’s level (62), 3 Glimmet Crystals |
 | 20.05 | draft | Door, talk, console, lock | Agrees. The console asks Yes/No; Yes is first | “Three of four locks” as an end check |
-| 20.06 | draft | Four arrows to Station 2, battle | The plan says the battle is beside Nemona; the video shows Penny (Umbreon) | Scream Tail’s level (62); “Go Back Up” in the pit; Max Ether |
-| 20.07 | draft | Door, talk, console, lock | The book is received here (27:44), after the lock text | “Two of four locks” as an end check |
-| 20.08 | draft | Five arrows to Station 3, battle beside Arven | From leg 5 on the draft runs straight where the video bends left: see the table of draft legs | Great Tusk’s level (62); 2 Elixir |
+| 20.06 | main | Out of Station 1, by places to Station 2, battle, scene | The battle is beside Penny (Umbreon) | Scream Tail’s level (62); “Go Back Up” in the pit; Max Ether |
+| 20.07 | main | Door, talk, console, lock | The book is received here (27:44), after the lock text | “Two of four locks” as an end check |
+| 20.08 | main | Out of Station 2, by places to Station 3, battle beside Arven, scene | Bends left into the grass corridor as the video does | Great Tusk’s level (62); 2 Elixir |
 | 20.09 | draft | Door, talk, 1.6 s forward, A twice, lock | Agrees. The short walk to the door (32:18) is real | “Only one remains now” as an end check |
 | 20.10 | draft | Six legs to the cavern scene | Agrees well; the scene starts at 36:26, before the plan’s last leg is used up | The rock pair just before the scene |
 | 20.11 | draft | Nine legs to Station 4, talk, lock 4 | Agrees that there is no battle. The legs add up to 71 s of running against 109 s: see the table of draft legs | “All locks disabled” as an end check |

@@ -16,11 +16,12 @@ Station 1 in 137 s with no battle).
 
 ## Where it stands (2026-12-15)
 
-Both games are saved inside Research Station 1, reached by program. Plan 20.04 (river rocks to the
-station) steers by a ground grid and passed 7 of 8 runs, then lost 3 of 12 to a battle on the
-ledge. Plan 20.03 (through the herd's overworld) has no avoidance and meets a battle in most runs.
-Nothing reads the "!" on console yet. No planned console comparison of avoidance on against off
-exists; the recorded runs give a first, rough one (below).
+Both games are saved inside Research Station 1, reached by program. In this page, plan 20.04 is the
+draft of that time (river rocks to the station), not the plan of that number on `main`. It steers by
+a ground grid and passed 7 of 8 runs, then lost 3 of 12 to a battle on the ledge. Plan 20.03
+(through the herd's overworld) has no avoidance and meets a battle in most runs. Nothing reads the
+"!" on console yet. No planned console comparison of avoidance on against off exists; the recorded
+runs give a first, rough one (below).
 
 ## Work tracks
 
@@ -54,7 +55,7 @@ The tools go in `dev/eval/`, beside the route pace eval.
 | P6 | Tracks: sightings joined across frames, velocity, persistence | track continuity on the clips | offline |
 | P7 | Flyers: dark shape against cliff or sky, or its shadow | recall on the clips with a flyer | violet-white flyers by colour (P5's rule: 44 of 55 pale and lilac flying boxes); dark flyers 2 of 9, their colour is the companions' clothes; shadows not tried |
 | P8 | Companions masked out of the near readings | false sightings near the player in E2 | todo; P5's rule leaves 3 on companions (hair, a shoe) in 160 frames, a dark-violet filter 36 |
-| P9 | Landmark readers for a leg's goal (Station 1's huts by stripe colour) | real frames as tests | branch (`Station_huts`); aim step in draft ([#1711](https://github.com/dayfine/GamePilot/pull/1711)) |
+| P9 | Landmark readers for a leg's goal (a station's huts by their walls) | real frames as tests | main (`Station_huts`), no walk uses it; aim step merged ([#1711](https://github.com/dayfine/GamePilot/pull/1711)) |
 
 ### W. World model and prediction
 

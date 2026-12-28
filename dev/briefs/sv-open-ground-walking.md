@@ -1,6 +1,6 @@
 ---
 class: sv-open-ground-walking
-targets: sv.autostory/20.03*, sv.autostory/20.04*, sv.autostory/20.06*, sv.autostory/20.08*, sv.autostory/20.10*, sv.autostory/20.11*, sv.autostory/20.12*, sv.autostory/99.*-area-zero-*
+targets: sv.autostory/99.*-area-zero-*
 resource: console-a
 status: draft
 ---
@@ -9,9 +9,9 @@ status: draft
 
 SV AutoStory walks on open ground with no usable minimap: Area Zero from Research Station 1
 onward. The code, plans, planes and simulator live on the draft branch of #1834
-(`sv/autostory-area-zero-overnight`), not on main; paths below are on that branch. Targets
-cover both forms `console_run.sh` gives a checkpoint (`sv.autostory/20.06` as typed, or the
-full id). The locks (20.05, 20.07, 20.09) and the finale (20.13) are not walks: not covered.
+(`sv/autostory-area-zero-overnight`), not on main; paths below are on that branch. This
+brief targets the 99.x test plans only: the story's own checkpoints (20.x) belong to
+`dev/briefs/sv-area-zero-walking.md`.
 Rule: `.agents/rules/ramp-up-brief.md`.
 
 ## 1. Acceptance verifier
