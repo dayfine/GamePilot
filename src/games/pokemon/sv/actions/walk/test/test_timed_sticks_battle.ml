@@ -21,6 +21,8 @@ open OUnit2
 open Matchers
 module WT = Sv_walk.Walk_and_talk
 
+let measured_at t_ms : Effects.measurements = { seq = 0; t_ms; probes = [] }
+
 type frame = {
   overworld : bool;
   dialog : bool;
@@ -76,7 +78,6 @@ type console = {
   played : unit -> ((float * float) * int) list;
   submitted : unit -> Wire.command list list;
   battle_races : unit -> int;
-  meadow_races : unit -> int;
   resumed_at : unit -> float option;
       (** The camera's heading when a stick move first played after the battle.
       *)
@@ -92,15 +93,24 @@ let level_screen (f : frame) : Sv_actions.Battle_level_up_steps.screen =
     forget_cursor = None;
   }
 
-let seen pokemon : Sv_walk.Dodge_sticks.seen =
-  { pokemon; marks = []; curious = []; rocks = []; walkable_ground = None }
+let seen (walk : Sv_dodging.Frame_listener.walk) ~t_ms pokemon :
+    Sv_avoid.Seen_on_run.t =
+  let tilt =
+    Sv_place.Walk_estimate.(
+      tilt !(walk.estimate) ~t_ms:(shown_ms !(walk.estimate) t_ms))
+  in
+  {
+    things = Some (Sv_walk_live.Picture_on_ground.things ~tilt ~pokemon ());
+    ground = None;
+    ground_motion = Sv_avoid.Visual_stall.unread;
+  }
 
-let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
-    ~start_deg ~battle_after_ms () =
+let fake_console ?(intro_ms = intro_ms) ?(battle_frames = fight_frames)
+    ?(pokemon = fun _ -> []) ~start_deg ~battle_after_ms () =
   let clock = ref 0. and angle = ref (north_of_heading start_deg) in
   let phase = ref Walking and battle_at = ref None and fought = ref false in
   let played = ref [] and resumed_at = ref None and lines = ref [] in
-  let submitted = ref [] and battle_races = ref 0 and meadow_races = ref 0 in
+  let submitted = ref [] and battle_races = ref 0 in
   let frame () =
     match !phase with
     | Walking -> { blank with overworld = true }
@@ -168,8 +178,9 @@ let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
   let rec play ~stop = function
     | [] -> false
     | Wire.Wait { wait_ms } :: rest ->
-        clock := !clock +. float_of_int wait_ms;
-        play ~stop rest
+        play_press ~stop ~left_stick:None ~right_stick:None ~hold_ms:0
+          ~cooldown_ms:wait_ms
+        || play ~stop rest
     | Wire.Press { left_stick; right_stick; hold_ms; cooldown_ms; _ } :: rest ->
         if Option.is_some left_stick && Option.is_none !battle_at then
           battle_at := Some (!clock +. float_of_int battle_after_ms);
@@ -217,6 +228,7 @@ let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
       record_flee = ignore;
       minimap_unlocked = (fun () -> false);
       record_minimap_unlocked = ignore;
+      delays = Sv_motion.Loop_delays.on_console;
       submit;
       queue = submit;
       wait_until = ignore;
@@ -225,15 +237,23 @@ let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
         (fun cs ~stop ->
           incr battle_races;
           play cs ~stop:(fun screen ->
-              stop { screen; t_ms = !clock; battle_slot = (frame ()).slot }));
+              stop
+                {
+                  screen;
+                  measured = measured_at !clock;
+                  battle_slot = (frame ()).slot;
+                }));
       race_dodging =
-        (fun cs ~started ~stop ->
-          incr meadow_races;
+        (fun cs ~walk ~probes:_ ~started ~stop ~keep:_ ->
           started !clock;
           play cs ~stop:(fun screen ->
               stop
-                { screen; t_ms = !clock; battle_slot = (frame ()).slot }
-                (seen (pokemon !clock))));
+                {
+                  screen;
+                  measured = measured_at !clock;
+                  battle_slot = (frame ()).slot;
+                }
+                (seen walk ~t_ms:!clock (pokemon !clock))));
       on_land = (fun ~map:_ _ -> None);
       race_corridor =
         (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
@@ -246,7 +266,6 @@ let fake_console ?(battle_frames = fight_frames) ?(pokemon = fun _ -> [])
     played = (fun () -> !played);
     submitted = (fun () -> !submitted);
     battle_races = (fun () -> !battle_races);
-    meadow_races = (fun () -> !meadow_races);
     resumed_at = (fun () -> !resumed_at);
     lines = (fun () -> List.rev !lines);
   }
@@ -263,17 +282,19 @@ let piece =
 let heading_before_cut = 90. -. (0.25 /. 0.117 /. 64. *. 1000.)
 
 let walk_piece ?(wild = Sv_rules.Walk_args.Fight (Some 0))
-    ?(dodge_pokemon = false) ?(no_dialog = false) ?(moves = piece) console =
+    ?(by = Sv_rules.Walk_args.On_foot) ?(dodge_pokemon = false)
+    ?(no_dialog = false) ?(moves = piece) console =
   let walk : Sv_rules.Walk_args.t =
     {
       Sv_rules.Walk_args.default with
+      by;
       wild;
       dodge_pokemon;
       no_dialog;
       path = Timed_sticks moves;
     }
   in
-  WT.walk console.steps ~name:"w" ~from:(Sv_walk.Travel_change.Known On_foot)
+  WT.walk console.steps ~name:"w" ~from:(Sv_walk.Travel_change.Known by)
     ~ends_on_foot:false walk
   |> Result.map ignore
   |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
@@ -297,9 +318,7 @@ let test_battle_fought_with_the_walks_move _ =
        (console.lines ()))
     (equal_to ~printer:string_of_bool true)
 
-let test_camera_turned_back_before_the_rest _ =
-  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 () in
-  ignore (walk_piece console);
+let turned_back_before_the_rest console =
   match console.resumed_at () with
   | None -> assert_failure "no stick move played after the battle"
   | Some deg ->
@@ -313,6 +332,19 @@ let test_camera_turned_back_before_the_rest _ =
              let show = string_of_float
            end)
            1.)
+
+let test_camera_turned_back_before_the_rest _ =
+  let console = fake_console ~start_deg:90. ~battle_after_ms:1500 () in
+  ignore (walk_piece console);
+  turned_back_before_the_rest console
+
+let test_a_dodging_walk_turns_it_back_too _ =
+  let console =
+    fake_console ~battle_frames:flee_frames ~start_deg:90. ~battle_after_ms:1500
+      ()
+  in
+  assert_that (walk_piece ~wild:Flee console) (is_ok_and_holds (equal_to ()));
+  turned_back_before_the_rest console
 
 (* The Snow Slope Run's case: no [wild_move], so a battle menu that shows
    mid-piece stops nothing; the piece goes out as one batch. *)
@@ -339,13 +371,13 @@ let ahead_at_first t : Sv_readers.Overworld_pokemon.sighting list =
 
 let no_battle_ms = 1_000_000
 
-let forward_past_a_pokemon ~dodge_pokemon =
+let forward_past_a_pokemon ?by ~dodge_pokemon () =
   let console =
     fake_console ~pokemon:ahead_at_first ~start_deg:90.
       ~battle_after_ms:no_battle_ms ()
   in
   assert_that
-    (walk_piece ~wild:Flee_and_go ~dodge_pokemon
+    (walk_piece ?by ~wild:Flee_and_go ~dodge_pokemon
        ~moves:[ move 0. 1. 4000 ]
        console)
     (is_ok_and_holds (equal_to ()));
@@ -354,31 +386,43 @@ let forward_past_a_pokemon ~dodge_pokemon =
 let turned_off_the_line console =
   List.exists (fun ((x, _), _) -> Float.abs x > 0.1) (console.played ())
 
-let test_dodge_pokemon_turns_the_sticks _ =
-  let console = forward_past_a_pokemon ~dodge_pokemon:true in
+let turns_the_sticks ?by ~dodge_pokemon _ =
+  let console = forward_past_a_pokemon ?by ~dodge_pokemon () in
   assert_that
     (turned_off_the_line console)
     (equal_to ~printer:string_of_bool true);
   assert_that (console.battle_races ()) (equal_to ~printer:string_of_int 0)
 
-let test_flee_and_go_alone_keeps_the_line _ =
-  let console = forward_past_a_pokemon ~dodge_pokemon:false in
+let test_a_ride_runs_over_what_it_meets _ =
+  let console = forward_past_a_pokemon ~by:Ride ~dodge_pokemon:false () in
   assert_that (console.played ())
-    (equal_to ~printer:played_printer [ ((0., 1.), 4000) ]);
-  assert_that (console.meadow_races ()) (equal_to ~printer:string_of_int 0)
+    (equal_to ~printer:played_printer [ ((0., 1.), 4000) ])
+
+let test_the_push_dodges_as_the_walk_does _ =
+  let console = fake_console ~start_deg:90. ~battle_after_ms:no_battle_ms () in
+  let dodging by wild =
+    Sv_walk.Timed_sticks_walk.push_dodging console.steps ~name:"w" ~by
+      ~until:None ~wild
+    |> Option.is_some
+  in
+  let is want = equal_to ~printer:string_of_bool want in
+  assert_that (dodging On_foot Flee_and_go) (is true);
+  assert_that (dodging Ride Flee_and_go) (is false);
+  assert_that (dodging On_foot (Fight (Some 0))) (is false)
 
 let test_dodge_goes_on_after_a_fled_battle _ =
   let console =
-    fake_console ~battle_frames:flee_frames ~start_deg:90. ~battle_after_ms:1500
-      ()
+    fake_console ~intro_ms:4900. ~battle_frames:flee_frames ~start_deg:90.
+      ~battle_after_ms:1500 ()
   in
   assert_that
     (walk_piece ~wild:Flee_and_go ~dodge_pokemon:true
        ~moves:[ move 0. 1. 4000 ]
        console)
     (is_ok_and_holds (equal_to ()));
+  (* Counted from the last picture of the overworld, 100 ms before the cut. *)
   assert_that (console.played ())
-    (equal_to ~printer:played_printer [ ((0., 1.), 1500); ((0., 1.), 2500) ])
+    (equal_to ~printer:played_printer [ ((0., 1.), 1500); ((0., 1.), 2600) ])
 
 let dodge_into_a_talk ~no_dialog =
   fake_console ~battle_frames:talk_frames ~start_deg:90. ~battle_after_ms:1500
@@ -446,6 +490,14 @@ let () =
   run_test_tt_main
     ("timed sticks over a wild battle"
     >::: [
+           "a dodging walk that flees turns it back too"
+           >:: test_a_dodging_walk_turns_it_back_too;
+           "a ride with flee_and_go alone runs over what it meets"
+           >:: test_a_ride_runs_over_what_it_meets;
+           "a ride with dodge_pokemon turns its sticks"
+           >:: turns_the_sticks ~by:Ride ~dodge_pokemon:true;
+           "the push to a talk dodges where the walk does"
+           >:: test_the_push_dodges_as_the_walk_does;
            "with no wild_move the piece is one batch, unwatched"
            >:: test_no_wild_move_sends_one_batch;
            "the moves after the cut are sent, the cut move split"
@@ -455,9 +507,9 @@ let () =
            "the camera is turned back to the heading before the cut"
            >:: test_camera_turned_back_before_the_rest;
            "with dodge_pokemon a Pokémon ahead turns the sticks"
-           >:: test_dodge_pokemon_turns_the_sticks;
-           "with flee_and_go alone it does not"
-           >:: test_flee_and_go_alone_keeps_the_line;
+           >:: turns_the_sticks ~dodge_pokemon:true;
+           "with flee_and_go alone it does too"
+           >:: turns_the_sticks ~dodge_pokemon:false;
            "a dodging walk plays the moves left after a fled battle"
            >:: test_dodge_goes_on_after_a_fled_battle;
            "a talk that cuts a dodging walk ends it" >:: test_talk_ends_a_dodge;

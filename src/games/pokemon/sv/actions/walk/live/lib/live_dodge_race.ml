@@ -1,60 +1,76 @@
 open Sv_readers
+module Estimate = Sv_place.Walk_estimate
 
-let seen m : Sv_walk.Dodge_sticks.seen =
+let things estimate (m : Effects.measurements) =
+  Picture_on_ground.things
+    ~tilt:Estimate.(tilt estimate ~t_ms:(shown_ms estimate m.t_ms))
+    ~pokemon:(Standout_pokemon.sightings m)
+    ~marks:(Alert_mark.marks m)
+    ~doubtful:(Standout_pokemon.doubtful m)
+    ~curious:(Curious_mark.marks m) ~walkable_ground:(Walkable_ground.read m) ()
+
+let seen estimate m : Sv_avoid.Seen_on_run.t =
+  let looked = Option.is_some (Effects.probe m Standout_pokemon.probe_id) in
   {
-    pokemon = Overworld_pokemon.sightings m;
-    marks = Alert_mark.marks m;
-    curious = Curious_mark.marks m;
-    walkable_ground = Some (Walkable_ground.read m);
-    rocks = [];
+    things = (if looked then Some (things estimate m) else None);
+    ground =
+      (if looked then Some (Picture_on_ground.ground (Walkable_ground.read m))
+       else None);
+    ground_motion = Sv_walk.Ground_flow.bands m;
   }
 
 let look_probes ~picture =
-  Overworld_pokemon.probes ~picture
+  Standout_pokemon.probes ~picture
   @ Alert_mark.probes ~picture
   @ Curious_mark.probes ~picture
   @ Walkable_ground.probes ~picture
 
-(* One look takes the daemon longer than the time between two pictures. This is
-   rest enough for it to catch up, and short enough that two looks in a row are
-   within {!Sv_walk.Alert_escape}'s gap for one "!". *)
-let rest_ms = 75.
+let race_probes ~picture =
+  Battle_menu.probes ~picture
+  @ Sv_walk.Ground_flow.probes ~picture
+  @ look_probes ~picture
 
-let looked_at ~looks (m : Effects.measurements) =
-  List.exists (fun (id, _) -> List.mem id looks) m.probes
+(* [stop] is asked once a frame: the swap goes by its answer. *)
+let race_keeping cs ~stop keep =
+  let stopped = ref false in
+  let stop m =
+    stopped := stop m;
+    !stopped && not (keep ())
+  in
+  match Effects.race_to_swap cs ~stop ~swap:(fun _ -> !stopped) with
+  | Swap_due m | Ended (Stopped m) -> Some m.t_ms
+  | Ended (Finished _) -> None
 
-(* No battle menu, dialog or fade: without a look the picture says nothing. *)
-let plain_overworld (f : Sv_walk.Walk_and_talk_steps.raced_frame) =
-  f.screen.overworld
-  && f.screen.dialog = No_dialog
-  && Option.is_none f.battle_slot
-
-let race_looking ~picture cs ~started ~stop =
-  Effects.with_probes (Battle_menu.probes ~picture) @@ fun () ->
-  Effects.with_sampled_probes ~rest_ms (look_probes ~picture) @@ fun () ->
-  started (Effects.now ());
+let race_letting_go cs ~stop =
   match Effects.race cs ~stop with
   | Effects.Stopped m -> Some m.t_ms
   | Effects.Finished _ -> None
 
-let race ?place_log ~picture ~screen_of cs ~started ~stop =
-  let log_place f = Option.iter f place_log in
-  let looks =
-    List.map (fun (p : Wire.probe_spec) -> p.id) (look_probes ~picture)
+let race_looking ~picture ~probes cs ~started ~stop ~keep =
+  Effects.with_probes (race_probes ~picture @ probes) @@ fun () ->
+  started (Effects.now ());
+  match keep with
+  | Some keep -> race_keeping cs ~stop keep
+  | None -> race_letting_go cs ~stop
+
+let race ~listeners ~picture ~screen_of cs ~walk ~probes ~started ~stop ~keep =
+  let each tell =
+    List.iter tell (listeners : Sv_dodging.Frame_listener.t list)
   in
   let stop_at (m : Effects.measurements) =
-    let battle_slot = Battle_menu.read m in
-    log_place (Live_place_log.saw m ~in_battle:(Option.is_some battle_slot));
+    each (fun l -> l.saw m);
     let frame : Sv_walk.Walk_and_talk_steps.raced_frame =
-      { screen = screen_of m; t_ms = m.t_ms; battle_slot }
+      { screen = screen_of m; measured = m; battle_slot = Battle_menu.read m }
     in
-    (looked_at ~looks m || not (plain_overworld frame)) && stop frame (seen m)
+    stop frame (seen !(walk.Sv_dodging.Frame_listener.estimate) m)
   in
-  let started t_ms =
-    started t_ms;
-    log_place (Live_place_log.sent cs ~t_ms)
+  let theirs =
+    List.concat_map (fun l -> l.Sv_dodging.Frame_listener.probes) listeners
   in
-  log_place Live_place_log.choose_maps;
-  let stopped_at = race_looking ~picture cs ~started ~stop:stop_at in
-  log_place (Live_place_log.race_ended ~stopped_at);
+  each (fun l -> l.begins walk);
+  let stopped_at =
+    race_looking ~picture ~probes:(probes @ theirs) cs ~started ~stop:stop_at
+      ~keep
+  in
+  each (fun l -> l.ended ());
   Option.is_some stopped_at

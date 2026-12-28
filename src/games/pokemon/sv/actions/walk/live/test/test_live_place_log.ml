@@ -8,7 +8,9 @@ open OUnit2
 open Matchers
 module Live = Sv_walk_live.Live_place_log
 module Files = Sv_walk_live.Point_map_files
+module Estimate = Sv_place.Walk_estimate
 
+let delays = Sv_motion.Loop_delays.on_console
 let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
 (* Maps every run-second ahead, from 0 to 9, all standing at this right. *)
@@ -67,10 +69,21 @@ let maps_of (p : Wire.probe_spec) =
   | Some params -> " " ^ String.concat "," params.maps
   | None -> ""
 
+let ahead_for_a_second : Sv_rules.Walk_args.stick_move =
+  {
+    x = 0.;
+    y = 1.;
+    right_stick = (0., 0.);
+    hold_ms = 1000;
+    jump = false;
+    dash = false;
+  }
+
 (* Each race runs ahead for a second over its frames; the last frame stops it
-   when [stops]. *)
-let played ?(stops = false) ?(screen = Sv_walk.Walk_and_talk.nothing) files
-    races =
+   when [stops]. From the race [second_walk] on, counted from 0, they are
+   another walk's. *)
+let played ?(stops = false) ?second_walk
+    ?(screen = Sv_walk.Walk_and_talk.nothing) files races =
   let clock = ref 0. and held = ref [] and frames = ref races in
   let wire = ref [] and lines = ref [] and swapped_unheld = ref false in
   let every_ms = ref None in
@@ -113,8 +126,6 @@ let played ?(stops = false) ?(screen = Sv_walk.Walk_and_talk.nothing) files
             if List.mem "place" gone then ask "let go";
             held := List.filter (fun id -> not (List.mem id gone)) !held;
             Effect.Deep.continue k gone)
-    | Effects.Sample _ -> Some (fun k -> Effect.Deep.continue k ())
-    | Effects.End_sample -> Some (fun k -> Effect.Deep.continue k ())
     | Effects.Camera_place.Upload_map { points; _ } ->
         Some (fun k -> Effect.Deep.continue k points)
     | Effects.Camera_place.Swap ps ->
@@ -135,20 +146,40 @@ let played ?(stops = false) ?(screen = Sv_walk.Walk_and_talk.nothing) files
     | Ok left_stick -> Wire.press ~left_stick ~hold_ms:1000 ~cooldown_ms:0 []
     | Error e -> assert_failure e
   in
-  let race place_log _ =
+  let from : Sv_motion.Goal_walk.pose = { x = 0.; y = 0.; heading = 0. } in
+  let new_walk () =
+    ref
+      (Estimate.start delays Sv_motion.Motion.on_foot ~tilt:Estimate.usual_tilt
+         from)
+  in
+  let first = new_walk () and second = new_walk () in
+  let started estimate t_ms =
+    estimate :=
+      Estimate.sent !estimate
+        { asked_ms = t_ms; from_ms = t_ms; moves = [ ahead_for_a_second ] }
+  in
+  (* As the walk does, it tells its estimate when the sticks were let go. *)
+  let stop estimate (frame : Sv_walk.Walk_and_talk_steps.raced_frame) _ =
+    if stops then
+      estimate := Estimate.let_go !estimate ~at_ms:frame.measured.t_ms;
+    stops
+  in
+  let race listeners i _ =
+    let later = Option.fold second_walk ~none:false ~some:(fun n -> i >= n) in
+    let estimate = if later then second else first in
     ignore
-      (Sv_walk_live.Live_dodge_race.race ?place_log ~picture
+      (Sv_walk_live.Live_dodge_race.race ~listeners ~picture
          ~screen_of:(fun _ -> screen)
          [ ahead ]
-         ~started:(fun _ -> ())
-         ~stop:(fun _ _ -> stops)
+         ~walk:{ estimate; course = (fun ~t_ms:_ -> None) }
+         ~probes:[] ~started:(started estimate) ~stop:(stop estimate) ~keep:None
         : bool)
   in
   let walk () =
-    Live.holding ~picture
+    Live.holding ~delays ~picture
       ~log:(fun line -> lines := line :: !lines)
       files
-      (fun place_log -> List.iter (race place_log) races)
+      (fun listeners -> List.iteri (race listeners) races)
   in
   Effect.Deep.try_with walk () { effc };
   {
@@ -261,6 +292,12 @@ let test_a_held_player_runs_on_once_that_is_read _ =
       ]
   in
   assert_that (List.nth (swaps p) 4) (equal_to ~printer:Fun.id "swap m1,m2,m0")
+
+(* The first walk has the player 1.9 ahead when the second begins. *)
+let test_another_walk_goes_on_from_there _ =
+  let p = played ~second_walk:2 (Some (maps_at 0.)) [ []; []; []; [] ] in
+  assert_that (swaps p)
+    (texts [ "swap m1,m0,m2"; "swap m2,m1,m3"; "swap m3,m2,m4" ])
 
 let test_an_unexpected_place_does_not _ =
   let p = played (Some (maps_at 0.)) [ [ place_at 9 1000. 3. ]; [] ] in
@@ -397,6 +434,8 @@ let () =
            >:: test_a_stopped_race_logs_its_place;
            "a believed place moves the count"
            >:: test_a_believed_place_moves_the_count;
+           "another walk goes on from there"
+           >:: test_another_walk_goes_on_from_there;
            "a place is where its picture was taken"
            >:: test_a_place_is_where_its_picture_was_taken;
            "a held player runs on once that is read"

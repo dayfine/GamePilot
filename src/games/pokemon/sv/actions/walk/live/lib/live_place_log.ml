@@ -1,4 +1,5 @@
 module Maps = Sv_place.Place_maps
+module Belief = Sv_place.Place_belief
 module Estimate = Sv_place.Walk_estimate
 
 type kept = {
@@ -12,7 +13,8 @@ type t = {
   probe : Maps.map list -> Wire.probe_spec;
   log : string -> unit;
   mutable asked : Maps.map list;
-  mutable walk : Estimate.t;
+  mutable walk : Estimate.t ref option;  (** whose sticks go out *)
+  mutable belief : Belief.t;  (** the log's own, by those sticks *)
   mutable kept : kept list;  (** this batch's, the newest first *)
   mutable last_seq : int option;
   mutable in_battle : bool;
@@ -57,8 +59,6 @@ let box ~(picture : Wire.box) : Wire.box =
     h = b.h *. picture.h;
   }
 
-let delays = Sv_motion.Loop_delays.on_console
-
 let upload (m : Point_map_files.map) =
   ( m.place.name,
     Effects.Camera_place.upload_map ~points:m.points ~descriptors:m.descriptors
@@ -69,11 +69,8 @@ let probe ~picture (params : Wire.Camera_place.params) hashes maps =
   Wire.camera_place_probe ~id ~box:(box ~picture) ~delivery:Latest
     { params with maps = List.filter_map hash maps }
 
-let walk_begins =
-  Estimate.start delays Sv_motion.Motion.on_foot ~tilt:Estimate.usual_tilt
-    origin
-
-let make ~picture ~log (files : Point_map_files.t) =
+let make ~(delays : Sv_motion.Loop_delays.t) ~picture ~log
+    (files : Point_map_files.t) =
   let hashes = List.map upload files.maps in
   let params =
     Wire.Camera_place.params ~exclude:(List.map exclude still)
@@ -91,7 +88,8 @@ let make ~picture ~log (files : Point_map_files.t) =
         probe = probe ~picture params hashes;
         log;
         asked;
-        walk = walk_begins;
+        walk = None;
+        belief = Belief.start ~t_ms:0. origin;
         kept = [];
         last_seq = None;
         in_battle = false;
@@ -99,46 +97,33 @@ let make ~picture ~log (files : Point_map_files.t) =
       })
     (params first)
 
-let holding ~picture ~log files f =
-  match Option.map (make ~picture ~log) files with
-  | None -> f None
-  | Some (Error e) ->
-      log ("place: not read, " ^ e);
-      f None
-  | Some (Ok t) ->
-      Effects.with_probes [ t.probe t.asked ] (fun () -> f (Some t))
+let sticks t : Belief.sticks =
+  let sent =
+    Option.fold t.walk ~none:Sv_motion.Sent_sticks.none ~some:(fun estimate ->
+        Estimate.sticks !estimate)
+  in
+  { motion = Sv_motion.Motion.on_foot; sent }
 
-(* Between two batches only: during one, the session asks {!saw} inside its own
-   handler, where no effect may be performed. *)
+let at t ~t_ms = Belief.at (sticks t) t.belief ~t_ms
+
 let choose_maps t =
-  let t_ms = Effects.now () in
-  let near = Maps.nearest t.maps (Estimate.at t.walk ~t_ms) in
+  let near = Maps.nearest t.maps (at t ~t_ms:(Effects.now ())) in
   if near <> t.asked then (
     Effects.Camera_place.swap [ t.probe near ];
     t.asked <- near)
 
-let tilt = function
-  | Some (s : Wire.stick) -> (s :> float * float)
-  | None -> (0., 0.)
+(* Another walk counts its own sticks: the log goes on from where the last one's
+   have the player. *)
+let begins t (walk : Sv_dodging.Frame_listener.walk) =
+  let same = Option.fold t.walk ~none:false ~some:(( == ) walk.estimate) in
+  if not same then (
+    let t_ms = Effects.now () in
+    t.belief <- Belief.start ~t_ms (at t ~t_ms);
+    t.walk <- Some walk.estimate);
+  choose_maps t
 
-(* {!Sv_actions.Story_input.stick_move_presses} read back. *)
-let moves_of : Wire.command -> Sv_rules.Walk_args.stick_move list = function
-  | Wait { wait_ms } -> [ Sv_motion.Stick_moves.still wait_ms ]
-  | Press { buttons; left_stick; right_stick; hold_ms; cooldown_ms } ->
-      let x, y = tilt left_stick and right_stick = tilt right_stick in
-      let jump = List.mem Wire.B buttons
-      and dash = List.mem Wire.LStick buttons in
-      [
-        { x; y; right_stick; hold_ms; jump; dash };
-        Sv_motion.Stick_moves.still cooldown_ms;
-      ]
-
-let sent cs ~t_ms t =
-  let moves = List.concat_map moves_of cs in
-  t.walk <- Estimate.sent t.walk { asked_ms = t_ms; from_ms = t_ms; moves }
-
-let saw m ~in_battle t =
-  if in_battle then t.in_battle <- true;
+let saw t (m : Effects.measurements) =
+  if Option.is_some (Sv_readers.Battle_menu.read m) then t.in_battle <- true;
   match Effects.probe m id with
   | Some (Wire.Camera_place seen) when t.last_seq <> Some seen.seq ->
       t.last_seq <- Some seen.seq;
@@ -150,40 +135,45 @@ let log_no_maps t (seen : Wire.Camera_place.t) =
     t.log (Printf.sprintf "place at %.0f ms: no maps here" seen.t_ms);
   t.told_no_maps <- true
 
-(* What becomes of the place a picture shows, and the walk from there. *)
-let judged walk { asked; seen; read_ms } =
+(* What becomes of the place a picture shows; the log goes on from there. *)
+let judge t { asked; seen; read_ms } : Sv_place.Place_log.told =
   match Maps.place ~maps:asked seen with
-  | Error why -> (walk, Sv_place.Place_log.Unread why)
-  | Ok place -> (
-      let taken_ms = seen.t_ms in
-      let due = Estimate.due walk ~t_ms:taken_ms in
-      match Estimate.look walk { taken_ms; read_ms; place } with
-      | walk, Some _ -> (walk, Believed { place; due })
-      | walk, None -> (walk, Unexpected { place; due }))
+  | Error why -> Unread why
+  | Ok place ->
+      let taken_ms = seen.t_ms and sticks = sticks t in
+      let due = Belief.due sticks t.belief ~t_ms:taken_ms in
+      let belief, believed =
+        Belief.look sticks t.belief { taken_ms; read_ms; place }
+      in
+      t.belief <- belief;
+      if Option.is_some believed then Believed { place; due }
+      else Unexpected { place; due }
 
-let log_kept t walk kept =
-  let { asked; seen; _ } = kept in
-  if Maps.covered t.maps (Estimate.at walk ~t_ms:seen.t_ms) then (
-    let walk, told = judged walk kept in
+let log_kept t ({ asked; seen; _ } as kept) =
+  if Maps.covered t.maps (at t ~t_ms:seen.t_ms) then (
     t.told_no_maps <- false;
-    t.log (Sv_place.Place_log.line ~maps:asked seen told);
-    walk)
-  else (
-    log_no_maps t seen;
-    walk)
+    t.log (Sv_place.Place_log.line ~maps:asked seen (judge t kept)))
+  else log_no_maps t seen
 
-let after_battle walk =
+let after_battle t =
   let t_ms = Effects.now () in
-  let landing = Sv_place.Flee_landing.counted (Estimate.at walk ~t_ms) in
-  Estimate.set_down walk ~error:landing.off.error ~t_ms landing.place
+  let landing = Sv_place.Flee_landing.counted (at t ~t_ms) in
+  t.belief <- Belief.start ~error:landing.off.error ~t_ms landing.place
 
-let race_ended ~stopped_at t =
-  let walk = List.fold_left (log_kept t) t.walk (List.rev t.kept) in
-  let walk =
-    Option.fold ~none:walk
-      ~some:(fun at_ms -> Estimate.let_go walk ~at_ms)
-      stopped_at
-  in
-  t.walk <- (if t.in_battle then after_battle walk else walk);
+let ended t () =
+  List.iter (log_kept t) (List.rev t.kept);
+  if t.in_battle then after_battle t;
   t.kept <- [];
   t.in_battle <- false
+
+let listener t : Sv_dodging.Frame_listener.t =
+  { probes = []; begins = begins t; saw = saw t; ended = ended t }
+
+let holding ~delays ~picture ~log files f =
+  match Option.map (make ~delays ~picture ~log) files with
+  | None -> f []
+  | Some (Error e) ->
+      log ("place: not read, " ^ e);
+      f []
+  | Some (Ok t) ->
+      Effects.with_probes [ t.probe t.asked ] (fun () -> f [ listener t ])
