@@ -4,7 +4,8 @@
 
 type walk = {
   estimate : Sv_place.Walk_estimate.t ref;
-      (** the walk's own, up to date whenever a listener is told something *)
+      (** the walk's own; that a battle let go of the sticks is told to it only
+          after [ended] *)
   course : t_ms:float -> float option;
       (** the heading it runs in ({!Way_source.t}), as its batch begins *)
 }
