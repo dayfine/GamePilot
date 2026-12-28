@@ -189,7 +189,9 @@ let bus_stop_to_mossui_plan =
    recorded before the HP-bar send-in, whose probes the battle subscribes.
    terarium: 02.16-terarium's
    Scarlet pass (zh-Hant, 2026-12-05, testing-8: through the ticket gates, the
-   destination panel, down the tunnel, Lacey's tour, the end saved). back_to_cortondo: 02.17-back-to-cortondo's
+   destination panel, down the tunnel, Lacey's tour, the end saved); the 300 ms
+   wait that ends each of its two mashes is added to it by hand, answered at
+   once, and the ids after it are moved up to fit. back_to_cortondo: 02.17-back-to-cortondo's
    Violet pass (English, 2026-12-06, testing-2: the fly from the Terarium's
    overlook to Cortondo West Pokécenter across the Blueberry-to-Paldea map
    switch, the end saved). *)
@@ -666,7 +668,7 @@ let () =
             save's way out)"
            >:: replay_to_save_exit ~new_probes:party_cards ~save_end:true
                  ~plan:terarium_plan ~options:[ "language=zh-Hant" ]
-                 "terarium.wire.jsonl" ~line:5557;
+                 "terarium.wire.jsonl" ~line:5563;
            "fly from Blueberry to the academy: diverges at the menu's probes"
            >:: diverges_at_fly ~new_probes:party_cards
                  ~plan:fly_blueberry_to_academy_plan

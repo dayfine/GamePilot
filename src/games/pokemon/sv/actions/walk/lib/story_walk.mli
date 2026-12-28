@@ -99,12 +99,9 @@ val mash_until_overworld :
   limit_ms:int ->
   (unit, Engine_run.Failure.cause) result
 (** [button] (default [Wire.A]) mashed until the overworld shows without a
-    dialog box; [overworld_failed] after [limit_ms]. With [b_after_a] (default
-    false), B is mashed after each 2 s: when the talk ends facing someone A
-    talks to again, B closes that new talk so the overworld can show. When
-    [race] is given, submits continuous mash chunks through [race] and stops on
-    the exact frame [overworld && not dialog] appears instead of finishing a 2 s
-    burst. *)
+    dialog box, else [overworld_failed]. [b_after_a] (default false) mashes B
+    after each 2 s, closing a talk A began again. [race] stops the mash on the
+    first such frame, and mashes on unless it holds for 300 ms. *)
 
 val talk :
   race:(Wire.command list -> stop:(screen -> bool) -> bool) ->

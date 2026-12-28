@@ -236,6 +236,7 @@ let until_overworld steps ~limit_ms =
 let mash_chunk_ms = 2000
 let race_mash_chunk_ms = 5000
 let is_overworld s = s.overworld && not s.dialog
+let overworld_hold = [ Wire.Wait { wait_ms = 300 } ]
 
 let race_mash_batch ~button ~b_after_a chunk_ms =
   let tap b = Wire.press ~hold_ms:a_tap_ms ~cooldown_ms:a_tap_ms [ b ] in
@@ -248,27 +249,27 @@ let race_mash_batch ~button ~b_after_a chunk_ms =
 let race_mash_until_overworld ~race ~button ~b_after_a steps ~limit_ms ~message
     =
   let deadline = steps.now () +. float_of_int limit_ms in
+  let holds () = not (race overworld_hold ~stop:(Fun.negate is_overworld)) in
   let rec go () =
-    if is_overworld (steps.read_screen ()) then Ok ()
+    if is_overworld (steps.read_screen ()) && holds () then Ok ()
     else
       let remaining_ms = int_of_float (deadline -. steps.now ()) in
       if remaining_ms <= 0 then Error (steps.failed "overworld_failed" message)
       else
         let chunk_ms = min race_mash_chunk_ms remaining_ms in
         let batch = race_mash_batch ~button ~b_after_a chunk_ms in
-        if race batch ~stop:is_overworld then Ok () else go ()
+        if race batch ~stop:is_overworld && holds () then Ok () else go ()
   in
   go ()
 
 let mash_until_overworld ?(button = Wire.A) ?(b_after_a = false) ?race steps
     ~limit_ms =
-  let pressed =
-    if b_after_a then Wire.string_of_button button ^ " and B"
-    else Wire.string_of_button button
-  in
+  let then_b = if b_after_a then " and B" else "" in
   let message =
-    Printf.sprintf "no overworld within %d s of mashing %s." (seconds limit_ms)
-      pressed
+    Printf.sprintf "no overworld within %d s of mashing %s%s."
+      (seconds limit_ms)
+      (Wire.string_of_button button)
+      then_b
   in
   match race with
   | Some race ->

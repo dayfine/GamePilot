@@ -118,8 +118,8 @@ type dialog =
     }
       (** A plan's [mash_until_overworld]: mash [button] (default [A]) until the
           overworld; [b_after_a] adds B after each batch; [stop_on_overworld]
-          cancels on the first dialog-free overworld frame; [limit_ms] caps
-          total time (default 360000 ms). *)
+          cancels on the first dialog-free overworld frame, and mashes on if
+          that does not hold; [limit_ms] caps total time (default 360000 ms). *)
   | Mash_until_white_triangle of { button : button; limit_ms : int }
       (** A plan's [mash_until_white_triangle]: mash [button] (["A"] or ["B"])
           until the Levincia gym's hide-and-seek triangle shows at the top
