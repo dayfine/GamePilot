@@ -99,6 +99,8 @@ check "code names renamed in a design doc do not hold the PR" merge \
     "$(pr "$renamed, $code" "$green" "$(review "$tip" APPROVED)" | column 4)"
 check "a design doc with renamed code names alone needs a verdict" "run qc-structural" \
     "$(pr "$renamed" "$green" "" | column 4)"
+check "beside another doc it needs a verdict too" "run qc-structural" \
+    "$(pr "$renamed, $doc" "$green" "" | column 4)"
 reworded='{"path": "docs/design/b.md", "codeRenameOnly": false}'
 check "another design doc with other changes still does" "user review (design doc: docs/design/b.md)" \
     "$(pr "$renamed, $reworded" "$green" "$(review "$tip" APPROVED)" | column 4)"

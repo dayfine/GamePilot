@@ -81,7 +81,8 @@ and `dev/review/pr_gate_status.sh` shows it as `skip`:
 - **Docs-only**: every file is a `.md` or under `docs/`. One case is reviewed all the same: a design
   doc (`docs/design/`) in which only code names changed, since the user does not read it then. For
   each name, check that the old one is gone from the code at the tip, that the new one is there, and
-  that it is the same thing, renamed. If not → **FAIL** (S5).
+  that it is the same thing, renamed. If not → **FAIL** (S5). Check the same of such a doc in a PR
+  that also changes code.
 - **`.ml` comment-only**: every file is a modified `.ml`, `<= 20` files, `<= 400` changed lines,
   verified by `dev/lint/lib/comment_only.ml` (via `dev/review/annotate_comment_only.py`).
 - **Waiver-shrink-only**: modifies only `dev/lint/ocaml_lint_exceptions.conf` with deletions only.

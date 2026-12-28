@@ -3,7 +3,8 @@
 the gate (gate_row.py) does not hold the PR for the user as a design doc change.
 
 A code name is a `code span` holding an OCaml name (`Walk_interrupt.Battle_over`) or a file's path
-with its extension (`src/base/wire.ml`). A doc counts when it is modified in place, it is
+with its extension (`src/base/wire.ml`); the OCaml name has a dot or a lower-case letter, so a
+button (`A`) is none. A doc counts when it is modified in place, it is
 otherwise the same but for where lines of prose wrap, and every changed name is a rename: one name of
 the same kind stands for one other, the old one is nowhere in the new doc, and the new one was
 nowhere in the old. So two names swapped, or one put in the place of another the doc also speaks of,

@@ -15,9 +15,8 @@ NEXT is the one next step: "merge main" first when the PR conflicts with main; o
 the verdict is ok (or skip), "merge" (Tier 1 or docs-only), "merge (tier 0: <reason>)" (non-docs
 Tier 0), "merge (structural: <reason>)" (Tier 2), or "user review (<reason>)" (Tier 3: reworked
 twice, design doc (unless only code names were renamed in it: annotate_doc_renames.py), gate/policy,
-or review:user label; AGENTS.md, "PR gate loop", and .agents/rules/autosubmission-policy.md). A PR
-reworked twice with the console:tested label (its body links a console run of the change) is Tier 2
-instead: "merge (structural: reworked twice, console
+or review:user label; AGENTS.md, "PR gate loop", and .agents/rules/autosubmission-policy.md). A PR reworked twice with the console:tested label (its body
+links a console run of the change) is Tier 2 instead: "merge (structural: reworked twice, console
 tested)", unless another Tier 3 reason holds. Before a merge or the user's review, any
 unresolved review thread (unresolvedThreads, from dev/review/add_unresolved_threads.py) makes NEXT
 "answer comments (<n>)". DRAFT is what the PR's draft flag should be: ready when NEXT
