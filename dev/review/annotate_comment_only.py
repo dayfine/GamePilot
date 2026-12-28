@@ -64,7 +64,7 @@ def _resolve_checker():
     return exe if os.path.isfile(exe) else None
 
 
-def _fetch_blob(repo: str, path: str, sha: str) -> bytes:
+def fetch_blob(repo: str, path: str, sha: str) -> bytes:
     quoted = urllib.parse.quote(path, safe="/")
     res = subprocess.run(
         [
@@ -109,8 +109,8 @@ def annotate_pr(repo: str, base_sha: str, head_sha: str, files_jsonl: str) -> in
             r["commentOnly"] = False
             continue
         try:
-            before = _fetch_blob(repo, r["path"], base_sha)
-            after = _fetch_blob(repo, r["path"], head_sha)
+            before = fetch_blob(repo, r["path"], base_sha)
+            after = fetch_blob(repo, r["path"], head_sha)
             r["commentOnly"] = _check_pair(checker, before, after)
         except (OSError, subprocess.SubprocessError):
             r["commentOnly"] = False

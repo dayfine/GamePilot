@@ -94,6 +94,12 @@ check "ok on a plain change merges" merge \
 check "a guide-only PR merges" merge "$(pr "$doc" "$green" "" | column 4)"
 check "a design doc goes to the user" "user review (design doc: docs/design/a.md)" \
     "$(pr '{"path": "docs/design/a.md"}' "$green" "" | column 4)"
+renamed='{"path": "docs/design/a.md", "codeRenameOnly": true}'
+check "code names renamed in a design doc do not hold the PR" merge \
+    "$(pr "$renamed, $code" "$green" "$(review "$tip" APPROVED)" | column 4)"
+reworded='{"path": "docs/design/b.md", "codeRenameOnly": false}'
+check "another design doc with other changes still does" "user review (design doc: docs/design/b.md)" \
+    "$(pr "$renamed, $reworded" "$green" "" | column 4)"
 check "a new lib module merges, marked structural" "merge (structural: module added: src/x/lib/a.ml)" \
     "$(pr '{"path": "src/x/lib/a.ml", "changeType": "ADDED"}' "$green" "$(review "$tip" APPROVED)" | column 4)"
 check "a renamed dune file merges, marked structural" "merge (structural: module renamed: src/x/lib/dune)" \

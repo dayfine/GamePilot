@@ -31,6 +31,7 @@ for pr in $(gh pr list --repo "$repo" --state merged --limit "$count" --json num
     base_sha=$(field 'p.get("baseRefOid") or ""')
     head_sha=$(field 'p.get("headRefOid") or ""')
     python3 -I "$here/annotate_comment_only.py" "$repo" "$base_sha" "$head_sha" "$files"
+    python3 -I "$here/annotate_doc_renames.py" "$repo" "$base_sha" "$head_sha" "$files"
     row=$(python3 -I "$here/gate_row.py" "$files" <"$view")
     struct=$(printf '%s\n' "$row" | cut -f 3)
     case $struct in ok | skip) continue ;; esac

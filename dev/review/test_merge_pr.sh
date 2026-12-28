@@ -192,6 +192,43 @@ got=$(GAMEPILOT_COMMENT_ONLY_BIN="$fake/missing_bin" merge 7 --message m)
 has "missing comment-only checker falls back conservatively" "exit 1" "$got"
 has "missing comment-only checker asks for qc-structural" "\"run qc-structural\"" "$got"
 
+# A design doc in which only code names were renamed (annotate_doc_renames.py) is not held.
+mkdir -p "$fake/blobs/$old/docs/design" "$fake/blobs/$tip/docs/design"
+design() { # before, after: the PR's one design doc at its base and at its head
+    printf '%b' "$1" >"$fake/blobs/$old/docs/design/a.md"
+    printf '%b' "$2" >"$fake/blobs/$tip/docs/design/a.md"
+    files docs/design/a.md
+    pr 7 "$green" "" "$open \"baseRefOid\": \"$old\","
+}
+held() { # name: the design doc written by design() goes to the user
+    refused "$1" "\"user review (design doc: docs/design/a.md)\""
+}
+design 'It ends on `Map_walk.Battle_over`\nand reads `src/a.ml`.\n' \
+    'It ends on `Walk_interrupt.Battle_over` and\nreads `src/b/a.ml`.\n'
+has "a design doc with renamed code names, wrapped anew, merges" "exit 0" "$(merge 7 --message m)"
+design 'It ends on `Old.t`.\n' 'It never ends on `New.t`.\n'
+held "a design doc with other words"
+design '`Rules` uses `Plan`.\n' '`Plan` uses `Rules`.\n'
+held "a design doc with two names swapped"
+design '`A.run` calls `B.run`; `A.run` ends.\n' '`C.run` calls `B.run`; `D.run` ends.\n'
+held "a design doc with one name made two"
+design '`A.run` calls `B.run`.\n' '`C.run` calls `C.run`.\n'
+held "a design doc with two names made one"
+design '`A.run` calls `B.run`; `A.run` ends.\n' '`C.run` calls `B.run`; `A.run` ends.\n'
+held "a design doc that keeps the old name too"
+design '`A.run` calls `B.run`; `C.run` ends.\n' '`A.run` calls `C.run`; `C.run` ends.\n'
+held "a design doc given a name it already had"
+design 'The limit is `20`, the way `flee`.\n' 'The limit is `30`, the way `fight`.\n'
+held "a design doc with another value in backticks"
+design '`A.run` is one step.\nDone.\n' '`B.run` is one step.\n\nDone.\n'
+held "a design doc with its paragraphs changed"
+design '`A.run`\n' '`B.run`\n'
+rm -f "$fake/blobs/$old/docs/design/a.md"
+held "a design doc that could not be read"
+design '`A.run`\n' '`B.run`\n'
+files docs/design/a.md renamed
+held "a design doc moved to another path"
+
 # Tier 3: gate/policy and review:user are refused even when APPROVED.
 files dev/review/gate_row.py
 pr 7 "$green" "$(review "$tip" APPROVED)" "$open"
