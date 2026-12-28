@@ -114,6 +114,13 @@ standout-pokemon/venomoth-behind-companions.jpg
 standout-pokemon/venomoth-coming.jpg
 standout-pokemon/volcarona-ahead.jpg
 standout-pokemon/volcarona-far.jpg
+station-huts/at-cliff-foot.jpg
+station-huts/beside-tree.jpg
+station-huts/close-from-below.jpg
+station-huts/far-over-dark-ridge.jpg
+station-huts/none-pale-cliff-foot.jpg
+station-huts/station-2-near.jpg
+station-huts/station-2-over-sunlit-lawn.jpg
 starter/clavell-dialog.jpg
 walkable-ground/cave-wall-ahead.jpg
 walkable-ground/cave-wall-blank.jpg

@@ -1,0 +1,28 @@
+(** A research station's white huts by their shape. A hut is a plain box, so its
+    walls and doors show as pale flat panels: four straight sides, the left and
+    right ones upright. Huts are read where two or more such panels are joined
+    side by side and stand where the grass ends. Other things make such a row
+    now and then (a pale rock wall, subtitle letters, an alert mark's bubble,
+    fence posts), so one reading is no proof. GamePilot's own. *)
+
+type row = {
+  box : Switch.Native_box.t;  (** around the panels read *)
+  panels : Wire.Upright_quads.quad list;  (** two or more, left to right *)
+}
+(** Huts in view, in pixels of the 1920x1080 frame: the panels that were read,
+    often not every wall. *)
+
+val probe_id : string
+(** {!probe}'s id. *)
+
+val probe : picture:Wire.box -> Grass_edge.line -> Wire.probe_spec list
+(** The pale four-sided panels near this edge of the grass. *)
+
+val read : Grass_edge.line -> Effects.measurements -> row option
+(** The huts in view on this edge, the one {!probe} was given; [None] when no
+    two panels are joined there, or without the probe. *)
+
+val degrees_right : row -> float
+(** The direction to the middle of the panels read, in degrees right of the
+    picture's middle; negative to its left. Walls that were not read pull it
+    aside: under 5 degrees in most test pictures, 13 at worst. *)

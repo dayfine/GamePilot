@@ -395,6 +395,13 @@
 # dialog and battles, and images/grass-edge: a shaded cliff, a battle menu and
 # Research Station 2 from two places in Area Zero) probed with Grass_edge's
 # line_probes (write_probe_spec.exe grass-edge), the same way.
+# And fixtures/station-huts.probes.jsonl and its .shifted.probes.jsonl: the
+# pictures listed below (the other readers' whole frames, and
+# images/station-huts: the huts of Research Stations 2 and 3, and a pale cliff
+# foot, in Area Zero runs of 2026-12-26 and 2026-12-27) probed twice: for the
+# edge of the grass, then with Station_huts's probe near the edge found in that
+# picture (write_probe_spec.exe station-huts [RESULTS IMAGE]), shifted the same
+# way.
 # And fixtures/alert-mark-shade.probes.jsonl and its .shifted.probes.jsonl:
 # images/alert-mark-shade (console A's and Violet's Area Zero run frames of
 # 2026-12-15 to 2026-12-23, 640x360: a "!" in the shade or against dark rock,
@@ -661,6 +668,60 @@ ge_images="
 (cd "$ge_dir/shifted" && "$tool" --spec "$ge_dir/spec.json" --viewport native \
   $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
   > "$here/fixtures/grass-edge.shifted.probes.jsonl"
+
+sh_dir="$work/station-huts"
+mkdir -p "$sh_dir/shifted"
+write_spec="$PWD/_build/default/$here/write_probe_spec.exe"
+"$write_spec" station-huts > "$sh_dir/edge.json"
+sh_images="
+  images/curious-mark/q-cliff-grey.jpg
+  images/curious-mark/q-dark-rock.jpg
+  images/grass-edge/battle-menu.jpg
+  images/grass-edge/shaded-cliff.jpg
+  images/grass-edge/station-2-from-lawn.jpg
+  images/grass-edge/station-2-from-terrace.jpg
+  images/remember-moves/nurse-menu-cancel.jpg
+  images/standout-pokemon/girafarig-low-in-sun.jpg
+  images/standout-pokemon/none-nemona-near-shoes.jpg
+  images/standout-pokemon/none-river.jpg
+  images/standout-pokemon/none-station-door-from-lawn.jpg
+  images/standout-pokemon/none-station-wall-from-lawn.jpg
+  images/standout-pokemon/none-white-flowers.jpg
+  images/standout-pokemon/raichu-downhill.jpg
+  images/standout-pokemon/raichu-far-shade.jpg
+  images/standout-pokemon/two-venomoths-by-waterfall.jpg
+  images/standout-pokemon/venomoth-and-arven-leaping.jpg
+  images/standout-pokemon/venomoth-and-chansey.jpg
+  images/standout-pokemon/venomoth-before-station.jpg
+  images/station-huts/at-cliff-foot.jpg
+  images/station-huts/beside-tree.jpg
+  images/station-huts/close-from-below.jpg
+  images/station-huts/far-over-dark-ridge.jpg
+  images/station-huts/none-pale-cliff-foot.jpg
+  images/station-huts/station-2-near.jpg
+  images/station-huts/station-2-over-sunlit-lawn.jpg
+  images/walkable-ground/boulder-center.jpg
+  images/walkable-ground/cave-wall-ahead.jpg
+  images/walkable-ground/open-meadow.jpg
+  images/walkable-ground/river-rock-wall.jpg
+  images/walkable-ground/rock-wall-ahead.jpg
+  images/walkable-ground/sunlit-meadow-open.jpg
+  images/walkable-ground/violet-level-meadow.jpg
+  scenes/overworld/none-run-pack-arm-up.jpg
+"
+# In the current folder: each image's edge first, then all its probes.
+probe_huts() {
+  "$tool" --spec "$sh_dir/edge.json" --viewport native "$@" > "$sh_dir/edges.jsonl"
+  for image in "$@"; do
+    "$write_spec" station-huts "$sh_dir/edges.jsonl" "$image" > "$sh_dir/spec.json"
+    "$tool" --spec "$sh_dir/spec.json" --viewport native "$image"
+  done
+}
+(cd "$here" && probe_huts $sh_images) > "$here/fixtures/station-huts.probes.jsonl"
+(cd "$here" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$sh_dir/shifted" $sh_images)
+(cd "$sh_dir/shifted" && probe_huts $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
+  > "$here/fixtures/station-huts.shifted.probes.jsonl"
 
 ev="$work/evolution"
 mkdir -p "$ev/shifted"
