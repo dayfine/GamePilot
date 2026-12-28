@@ -46,7 +46,6 @@ PACK_BOX = (840.0, 580.0, 1080.0, 1080.0)
 OP_MIN_GRASS = 0.3
 OP_MAX_ASPECT = 5.0
 OP_BOTTOM_ROWS = 930.0
-CAVE_MIN_AREA = 300.0
 
 ALERT_MIN_W = 7.0
 ALERT_MIN_H = 27.0
@@ -108,10 +107,10 @@ def _in_box(cx: float, cy: float, box: tuple[float, float, float, float]) -> boo
     return box[0] <= cx <= box[2] and box[1] <= cy <= box[3]
 
 
-def blob_on_player(b: dict[str, Any], *, include_head: bool = True) -> bool:
+def blob_on_player(b: dict[str, Any]) -> bool:
     cx = float(b["x"]) + 0.5 * float(b["w"])
     cy = float(b["y"]) + 0.5 * float(b["h"])
-    return _in_box(cx, cy, PLAYER_BOX) or (include_head and _in_box(cx, cy, PLAYER_HEAD_BOX))
+    return _in_box(cx, cy, PLAYER_BOX) or _in_box(cx, cy, PLAYER_HEAD_BOX)
 
 
 def blob_on_pack(b: dict[str, Any]) -> bool:
@@ -142,24 +141,7 @@ def is_overworld_pokemon(b: dict[str, Any], *, mask_player: bool) -> bool:
         return False
     if not blob_on_ground(b):
         return False
-    if mask_player and blob_on_player(b, include_head=True):
-        return False
-    return True
-
-
-def is_cave_pokemon(b: dict[str, Any], *, mask_player: bool) -> bool:
-    w, h = float(b.get("w", 0.0)), float(b.get("h", 0.0))
-    fill = float(b.get("fill", 0.0))
-    ground = b.get("ground")
-    if h <= 0.0 or w / h >= OP_MAX_ASPECT:
-        return False
-    if fill * w * h < CAVE_MIN_AREA:
-        return False
-    if ground is None or float(ground) < OP_MIN_GRASS:
-        return False
-    if not blob_on_ground(b):
-        return False
-    if mask_player and blob_on_player(b, include_head=False):
+    if mask_player and blob_on_player(b):
         return False
     return True
 
@@ -305,7 +287,6 @@ def analyze_wire_full(run_dir: Path) -> dict[str, Any]:
 
     blob_stats: dict[str, dict[str, Any]] = {
         "sv.overworld_pokemon": {"raw_xs": [], "raw_ys": [], "player_xs": [], "masked_hits": 0, "on_player_hits": 0},
-        "sv.cave_pokemon": {"raw_xs": [], "raw_ys": [], "player_xs": [], "masked_hits": 0, "on_player_hits": 0},
         "sv.alert_mark": {"raw_xs": [], "raw_ys": [], "player_xs": [], "masked_hits": 0, "on_player_hits": 0},
     }
 
@@ -408,20 +389,6 @@ def analyze_wire_full(run_dir: Path) -> dict[str, Any]:
                         st = blob_stats[pid]
                         for b in pv.get("blobs") or []:
                             if is_overworld_pokemon(b, mask_player=False):
-                                cx = float(b["x"]) + 0.5 * float(b["w"])
-                                cy = float(b["y"]) + 0.5 * float(b["h"])
-                                st["raw_xs"].append(cx)
-                                st["raw_ys"].append(cy)
-                                if blob_on_player(b):
-                                    st["on_player_hits"] += 1
-                                    st["player_xs"].append(cx)
-                                else:
-                                    st["masked_hits"] += 1
-
-                    elif pid == "sv.cave_pokemon" and kind == "core.find@1":
-                        st = blob_stats[pid]
-                        for b in pv.get("blobs") or []:
-                            if is_cave_pokemon(b, mask_player=False):
                                 cx = float(b["x"]) + 0.5 * float(b["w"])
                                 cy = float(b["y"]) + 0.5 * float(b["h"])
                                 st["raw_xs"].append(cx)

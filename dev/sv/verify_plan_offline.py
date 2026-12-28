@@ -8,7 +8,7 @@ Enforces three gates before any Switch console run:
        keyframe, keyframe_steer, or follow anchor.
      - Verifies every referenced landmark asset exists under the landmarks asset directory.
   2. Gate A (Cross-Game Reader False-Positive Gate):
-     - Runs sv.overworld_pokemon, sv.cave_pokemon, and sv.alert_mark via C++ probe_images
+     - Runs sv.overworld_pokemon and sv.alert_mark via C++ probe_images
        on committed Pokemon-free Scarlet fixtures (and an optional Violet sample run via
        --violet-sample or GAMEPILOT_VIOLET_SAMPLE_RUN), asserting 0 on_player-masked
        self-detections.
@@ -59,22 +59,6 @@ READER_PROBES: list[dict[str, Any]] = [
         "min_area": 100.0,
         "filters": [{"min": [16, 116, 91], "max": [28, 255, 255]}],
         "ground": {"filters": [{"min": [34, 55, 30], "max": [92, 255, 255]}], "margin": 12.0},
-    },
-    {
-        "id": "sv.cave_pokemon",
-        "kind": "core.find@1",
-        "box": {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0},
-        "delivery": "every",
-        "space": "hsv",
-        "min_area": 100.0,
-        "min_size": [14.0, 14.0],
-        "filters": [
-            {"min": [11, 50, 95], "max": [32, 255, 255]},
-            {"min": [164, 28, 140], "max": [179, 85, 220]},
-            {"min": [0, 28, 140], "max": [6, 85, 220]},
-            {"min": [114, 42, 115], "max": [148, 190, 255]},
-        ],
-        "ground": {"filters": [{"min": [94, 80, 55], "max": [110, 255, 180]}], "margin": 12.0},
     },
     {
         "id": "sv.alert_mark",
@@ -297,11 +281,8 @@ def collect_gate_a_samples(
     """Collect committed Pokemon-free Scarlet fixtures and optional Violet sample frames."""
     samples: list[tuple[str, Path]] = []
     images_root = repo_root / "src" / "games" / "pokemon" / "sv" / "readers" / "test" / "images"
-    for sub in ("overworld-pokemon", "cave-pokemon"):
-        sub_dir = images_root / sub
-        if sub_dir.is_dir():
-            for p in sorted(sub_dir.glob("none-*.jpg")):
-                samples.append((f"scarlet_{sub}", p))
+    for p in sorted((images_root / "overworld-pokemon").glob("none-*.jpg")):
+        samples.append(("scarlet_overworld-pokemon", p))
 
     if violet_sample is not None and violet_sample.is_dir():
         if (violet_sample / "frames").is_dir():
@@ -342,16 +323,14 @@ def evaluate_gate_a_rows(
 
     for (_, _), row in zip(samples, rows):
         probes = row.get("probes") or {}
-        for pid, is_fn in (
-            ("sv.overworld_pokemon", triage.is_overworld_pokemon),
-            ("sv.cave_pokemon", triage.is_cave_pokemon),
-        ):
-            blobs = (probes.get(pid) or {}).get("blobs") or []
-            for b in blobs:
-                if is_fn(b, mask_player=False) and triage.blob_on_player(b):
-                    raw_on_player_caught += 1
-                if is_fn(b, mask_player=True) and triage.blob_on_player(b):
-                    on_player_after_mask += 1
+        blobs = (probes.get("sv.overworld_pokemon") or {}).get("blobs") or []
+        for b in blobs:
+            if not triage.blob_on_player(b):
+                continue
+            if triage.is_overworld_pokemon(b, mask_player=False):
+                raw_on_player_caught += 1
+            if triage.is_overworld_pokemon(b, mask_player=True):
+                on_player_after_mask += 1
         alert_blobs = (probes.get("sv.alert_mark") or {}).get("blobs") or []
         for b in alert_blobs:
             if triage.is_alert_mark(b, mask_pack=True) and triage.blob_on_pack(b):
