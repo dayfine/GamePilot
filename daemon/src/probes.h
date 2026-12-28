@@ -241,7 +241,7 @@ struct UprightQuads {
 using ProbeResult =
     std::variant<ColorStats, TemplateMatch, TemplateNcc, ColorCount, LineShares,
                  FindResult, GrayPixels, MotionFlowResult, KeyframeMatch,
-                 CameraPlace>;
+                 CameraPlace, UprightQuads>;
 
 inline constexpr std::string_view kColorStatsKind = "core.color_stats@1";
 inline constexpr std::string_view kTemplateMatchKind = "core.template_match@1";

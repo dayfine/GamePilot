@@ -1,0 +1,39 @@
+{
+  "jsonrpc": "2.0",
+  "id": 87,
+  "method": "subscribe",
+  "params": {
+    "probes": [
+      {
+        "id": "huts.panels",
+        "kind": "core.upright_quads@1",
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        },
+        "delivery": "every",
+        "line": [
+          [0.5, 560],
+          [960.5, 512],
+          [1900.5, 540]
+        ],
+        "above": 270,
+        "below": 81,
+        "first_level": 42,
+        "level_step": 14,
+        "min_height": 39,
+        "min_fit": 0.75,
+        "scale": 0.5,
+        "over": [
+          {
+            "min": [42, 50, 40],
+            "max": [95, 255, 255]
+          }
+        ],
+        "space": "hsv"
+      }
+    ]
+  }
+}

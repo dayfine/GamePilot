@@ -41,6 +41,7 @@ type probe_spec = {
   motion_flow : Motion_flow.params option;
   keyframe : Keyframe_match.params option;
   camera_place : Camera_place.params option;
+  upright_quads : Upright_quads.params option;
   scale : float option;
 }
 
@@ -54,6 +55,7 @@ let gray_pixels_kind = "core.gray_pixels@1"
 let motion_flow_kind = "core.motion_flow@1"
 let keyframe_match_kind = "core.keyframe_match@1"
 let camera_place_kind = "core.camera_place@1"
+let upright_quads_kind = Upright_quads.kind
 
 let bare ~id ~kind ~box ~delivery =
   {
@@ -70,6 +72,7 @@ let bare ~id ~kind ~box ~delivery =
     motion_flow = None;
     keyframe = None;
     camera_place = None;
+    upright_quads = None;
     scale = None;
   }
 
@@ -188,6 +191,12 @@ let camera_place_probe ~id ~box ~delivery params =
     camera_place = Some params;
   }
 
+let upright_quads_probe ~id ~box ~delivery params =
+  {
+    (bare ~id ~kind:upright_quads_kind ~box ~delivery) with
+    upright_quads = Some params;
+  }
+
 (* The settings only probes of [settings_kind] have. *)
 let if_kind settings_kind params_of_json kind j =
   if kind = settings_kind then Result.map Option.some (params_of_json "probe" j)
@@ -197,6 +206,7 @@ let find_of_json = if_kind find_kind Blob_find.params_of_json
 let motion_flow_of_json = if_kind motion_flow_kind Motion_flow.params_of_json
 let keyframe_of_json = if_kind keyframe_match_kind Keyframe_match.params_of_json
 let camera_place_of_json = if_kind camera_place_kind Camera_place.params_of_json
+let quads_of_json = if_kind upright_quads_kind Upright_quads.params_of_json
 
 let scale_of_json what kind j =
   if kind = template_ncc_kind || kind = gray_pixels_kind then
@@ -224,6 +234,7 @@ let probe_spec_of_json j =
   let what = "probe" in
   let* kind = string_field what "kind" j in
   let* scale = scale_of_json what kind j in
+  let* upright_quads = quads_of_json kind j in
   let* camera_place = camera_place_of_json kind j in
   let* keyframe = keyframe_of_json kind j in
   let* motion_flow, find, test, color_range, skip_seams, ink =
@@ -249,6 +260,7 @@ let probe_spec_of_json j =
     motion_flow;
     keyframe;
     camera_place;
+    upright_quads;
     scale;
   }
 
@@ -272,4 +284,5 @@ let json_of_probe_spec p =
     @ Option.fold ~none:[] ~some:color_range_fields p.color_range
     @ test @ find @ mf
     @ Option.fold ~none:[] ~some:Keyframe_match.params_fields p.keyframe
-    @ Option.fold ~none:[] ~some:Camera_place.params_fields p.camera_place)
+    @ Option.fold ~none:[] ~some:Camera_place.params_fields p.camera_place
+    @ Option.fold ~none:[] ~some:Upright_quads.params_fields p.upright_quads)

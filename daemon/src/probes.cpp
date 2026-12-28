@@ -25,7 +25,8 @@ const std::vector<std::string>& probe_kinds() {
       std::string(kTemplateNccKind),  std::string(kColorCountKind),
       std::string(kLineSharesKind),   std::string(kFindKind),
       std::string(kGrayPixelsKind),   std::string(kMotionFlowKind),
-      std::string(kKeyframeMatchKind), std::string(kCameraPlaceKind)};
+      std::string(kKeyframeMatchKind), std::string(kCameraPlaceKind),
+      std::string(kUprightQuadsKind)};
   return kinds;
 }
 

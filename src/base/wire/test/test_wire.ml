@@ -694,6 +694,112 @@ let test_v1_32 dir _ =
   refused ~msg:"exclude off the picture"
     (K.params ~exclude:[ { x = 0.9; y = 0.; w = 0.2; h = 1. } ] [ "a" ])
 
+(* v1.37: core.upright_quads@1. *)
+let quads_params ?(line = [ (0.5, 560.); (960.5, 512.); (1900.5, 540.) ])
+    ?(above = 270.) ?(below = 81.) ?(first_level = 42) ?(level_step = 14)
+    ?(min_height = 39.) ?(min_fit = 0.75) ?(scale = 0.5)
+    ?(over = [ { Wire.Blob_find.low = (42, 50, 40); high = (95, 255, 255) } ])
+    () =
+  Wire.Upright_quads.params ~over ~hsv:true ~line ~above ~below ~first_level
+    ~level_step ~min_height ~min_fit ~scale ()
+
+let test_upright_quads dir _ =
+  let module Q = Wire.Upright_quads in
+  let params = Result.get_ok (quads_params ()) in
+  let box = { Wire.x = 0.; y = 0.; w = 1.; h = 1. } in
+  assert_that
+    (golden_message dir "87-subscribe.upright_quads.request.json")
+    (matching ~msg:"upright_quads subscribe decoded wrong" subscribed
+       (elements_are
+          [
+            equal_to ~printer:spec_text ~msg:"upright_quads probe differs"
+              (Wire.upright_quads_probe ~id:"huts.panels" ~box ~delivery:Every
+                 params);
+          ]));
+  assert_that
+    (golden_message dir "88-frame.upright_quads.notification.json")
+    (matching ~msg:"upright_quads frame decoded wrong" frame_probes
+       (elements_are
+          [
+            probe "huts.panels"
+              (matching ~msg:"not upright_quads"
+                 (function Wire.Upright_quads q -> Some q | _ -> None)
+                 (equal_to
+                    [
+                      {
+                        Q.left = 870.;
+                        right = 918.;
+                        top = (438.5, 436.25);
+                        bottom = (540., 538.75);
+                        level = 168;
+                        fit = 0.95;
+                        over = Some 0.125;
+                      };
+                      {
+                        left = 918.;
+                        right = 1038.;
+                        top = (436., 441.);
+                        bottom = (538., 540.5);
+                        level = 126;
+                        fit = 0.875;
+                        over = Some 0.;
+                      };
+                    ]));
+          ]))
+
+let test_upright_quads_limits _ =
+  let ok = List.map Result.is_ok in
+  let all =
+    equal_to ~printer:(fun l -> String.concat " " (List.map string_of_bool l))
+  in
+  let taken =
+    [
+      quads_params ();
+      quads_params ~above:0. ~below:0. ();
+      quads_params ~first_level:1 ~level_step:1 ();
+      quads_params ~first_level:255 ~level_step:255 ();
+      quads_params ~min_height:0.1 ();
+      quads_params ~min_fit:0. ();
+      quads_params ~min_fit:1. ();
+      quads_params ~scale:1. ();
+      quads_params ~over:[] ();
+    ]
+  in
+  assert_that (ok taken) (all (List.map (fun _ -> true) taken));
+  let refused =
+    [
+      quads_params ~line:[] ();
+      quads_params ~line:[ (9., 5.); (9., 7.) ] ();
+      quads_params ~line:[ (0., Float.nan) ] ();
+      quads_params ~above:(-1.) ();
+      quads_params ~below:(-1.) ();
+      quads_params ~first_level:0 ();
+      quads_params ~first_level:256 ();
+      quads_params ~level_step:0 ();
+      quads_params ~level_step:256 ();
+      quads_params ~min_height:0. ();
+      quads_params ~min_fit:(-0.1) ();
+      quads_params ~min_fit:1.5 ();
+      quads_params ~scale:0. ();
+      quads_params ~scale:1.1 ();
+      quads_params ~over:[ { low = (9, 0, 0); high = (1, 0, 0) } ] ();
+    ]
+  in
+  assert_that (ok refused) (all (List.map (fun _ -> false) refused))
+
+(* On the wire [over] is left out or has a range, as the daemon takes it. *)
+let test_upright_quads_over _ =
+  let module Q = Wire.Upright_quads in
+  let fields = Q.params_fields (Result.get_ok (quads_params ~over:[] ())) in
+  let decoded fields = Q.params_of_json "probe" (`Assoc fields) in
+  assert_that
+    (List.mem_assoc "over" fields)
+    (equal_to ~printer:string_of_bool false);
+  assert_bool "without over" (Result.is_ok (decoded fields));
+  assert_that
+    (decoded (("over", `List []) :: fields))
+    (equal_to (Error "probe: over needs a range"))
+
 (* v1.34: core.camera_place@1. *)
 let test_camera_place dir _ =
   let module C = Wire.Camera_place in
@@ -863,6 +969,9 @@ let () =
            "v1.27 motion_flow" >:: test_v1_27 dir;
            "v1.31 keyframe_match" >:: test_v1_32 dir;
            "v1.34 camera_place" >:: test_camera_place dir;
+           "v1.37 upright_quads" >:: test_upright_quads dir;
+           "upright_quads limits" >:: test_upright_quads_limits;
+           "upright_quads over" >:: test_upright_quads_over;
            "template_ncc scale" >:: test_template_ncc_scale dir;
            "gray_pixels scale" >:: test_gray_pixels_scale dir;
            "hello without watch_notes" >:: test_hello_without_watch_notes;

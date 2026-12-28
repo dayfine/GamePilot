@@ -121,6 +121,10 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
         map_camera_place(probe, point_maps, mapped.picture));
     return mapped;
   }
+  if (probe.kind == kUprightQuadsKind) {
+    mapped.picture = box_to_pixels(viewport.picture, width, height);
+    return mapped;
+  }
   if (probe.kind == kMotionFlowKind) {
     constexpr int kMinCellPx = 16;
     const MotionFlowSpec& mf = probe.motion_flow;
@@ -259,6 +263,12 @@ std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
     found.picture_x = probe.viewport.picture.x * frame.cols;
     found.picture_y = probe.viewport.picture.y * frame.rows;
     return found;
+  }
+  if (probe.spec.kind == kUprightQuadsKind) {
+    const cv::Size game(probe.viewport.game_width, probe.viewport.game_height);
+    return upright_quads(frame(probe.picture), game,
+                         box_to_pixels(probe.spec.box, game.width, game.height),
+                         probe.spec.upright_quads);
   }
   if (probe.spec.kind == kGrayPixelsKind) {
     return gray_pixels(frame, probe.pixels, probe.game_size);
