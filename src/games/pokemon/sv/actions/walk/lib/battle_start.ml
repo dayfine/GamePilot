@@ -28,8 +28,8 @@ let rec await steps ~deadline =
   let s = steps.read_screen () in
   if Option.is_some (steps.read_battle_slot ()) then (
     steps.log "the battle's menu shows: the walk ends in the battle.";
-    Ok Map_walk.Battle_started)
-  else if is_overworld s then Ok Map_walk.Continue
+    Ok Sv_actions.Walk_interrupt.Battle_started)
+  else if is_overworld s then Ok Sv_actions.Walk_interrupt.Continue
   else if steps.now () >= deadline then
     not_started steps
       (Printf.sprintf "no battle menu within %d s of the minimap going."
@@ -44,7 +44,8 @@ let await_battle steps =
   await steps ~deadline:(steps.now () +. float_of_int battle_wait_ms)
 
 let check_interrupt steps () =
-  if is_overworld (steps.read_screen ()) then Ok Map_walk.Continue
+  if is_overworld (steps.read_screen ()) then
+    Ok Sv_actions.Walk_interrupt.Continue
   else await_battle steps
 
 let walk_on steps ~deadline =
@@ -65,8 +66,9 @@ let until_battle steps =
       Result.bind (walk_on steps ~deadline) go
     else
       match await_battle steps with
-      | Ok Map_walk.Battle_started -> Ok ()
-      | Ok (Map_walk.Continue | Talk_started | Battle_over) -> go ()
+      | Ok Sv_actions.Walk_interrupt.Battle_started -> Ok ()
+      | Ok (Sv_actions.Walk_interrupt.Continue | Talk_started | Battle_over) ->
+          go ()
       | Error _ as e -> e
   in
   go ()

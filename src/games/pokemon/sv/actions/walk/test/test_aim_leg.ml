@@ -24,8 +24,8 @@ let rad deg = deg *. Float.pi /. 180.
    it; 0: held against a rock). [held n]: the share of hold [n] held before
    the overworld went. [map_reads]: whether the map check reads. *)
 let fake_game_steps ?(covered = fun _ -> 1.) ?(held = fun _ -> 1.)
-    ?(after_hold = fun _ -> MW.Continue) ?(map_reads = true) r : Aim.game_steps
-    =
+    ?(after_hold = fun _ -> Sv_actions.Walk_interrupt.Continue)
+    ?(map_reads = true) r : Aim.game_steps =
   let hold_forward ~hold_ms =
     let n = List.length r.holds + 1 in
     let px = physics.speed *. float_of_int hold_ms /. 1000. in
@@ -73,7 +73,7 @@ let ridge ?(confirm = true) ?(last = false) () : Aim.leg =
     last;
   }
 
-type interrupt = MW.interrupt =
+type interrupt = Sv_actions.Walk_interrupt.t =
   | Continue
   | Talk_started
   | Battle_started
@@ -255,7 +255,11 @@ let test_cut_hold_is_handed_back _ =
    check. *)
 let test_battle_after_a_hold_cuts _ =
   let r = ride_at 0. 0. in
-  let steps = fake_game_steps ~after_hold:(fun _ -> MW.Battle_over) r in
+  let steps =
+    fake_game_steps
+      ~after_hold:(fun _ -> Sv_actions.Walk_interrupt.Battle_over)
+      r
+  in
   let outcome = rode steps (ridge ()) in
   assert_that outcome (cut_at 60. 0.);
   assert_that outcome (cut_by Battle_over);

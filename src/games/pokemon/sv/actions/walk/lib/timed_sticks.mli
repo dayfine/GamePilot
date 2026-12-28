@@ -21,7 +21,7 @@ type game_steps = {
       (** Send the batch, stopping on the first frame the battle's action menu
           shows: [Some] the cut, [None] when the batch ran out. *)
   check_interrupt :
-    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
       (** The battle on screen met as the walk's [wild] says, as a route walk
           checks it ({!Walk_wild_battle.check_interrupt}). *)
   face_heading : (float -> (unit, Engine_run.Failure.cause) result) option;
@@ -36,9 +36,9 @@ type game_steps = {
 
 val no_talk :
   failed:(string -> string -> Engine_run.Failure.cause) ->
-  (unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result) ->
+  (unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result) ->
   unit ->
-  (Map_walk.interrupt, Engine_run.Failure.cause) result
+  (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result
 (** A [check_interrupt] for moves that meet no talk: one it finds fails them,
     [unexpected_dialog]. *)
 

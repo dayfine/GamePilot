@@ -10,7 +10,7 @@ type ending =
       at : Leg.point;
       prev : Leg.point;
       left : Leg.waypoint list;
-      interrupt : Map_walk.interrupt;
+      interrupt : Sv_actions.Walk_interrupt.t;
     }
 
 type leg = {

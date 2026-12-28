@@ -6,7 +6,7 @@ type game_steps = {
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
   hold_forward : hold_ms:int -> int;
   check_interrupt :
-    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
   reads : Walk_reads.game_steps;
 }
 
@@ -20,7 +20,11 @@ type leg = {
 
 type outcome =
   | Arrived of Leg.point
-  | Cut of { at : Leg.point; interrupt : Map_walk.interrupt; tries : int }
+  | Cut of {
+      at : Leg.point;
+      interrupt : Sv_actions.Walk_interrupt.t;
+      tries : int;
+    }
 
 (* How near its pin a confirm's read arrives: the point's stop radius, this at
    least (the map read repeats to a few px, a hold's end to more). *)

@@ -402,7 +402,7 @@ let cut_by_talk () : Sv_walk.Timed_sticks.game_steps =
   {
     race_until_battle =
       (fun _ -> Some { Sv_walk.Timed_sticks.at_ms = 500.; heading_deg = None });
-    check_interrupt = (fun () -> Ok Sv_walk.Map_walk.Talk_started);
+    check_interrupt = (fun () -> Ok Sv_actions.Walk_interrupt.Talk_started);
     face_heading = None;
     now = (fun () -> 0.);
     failed = (fun code detail -> Engine_run.Failure.cause code detail);

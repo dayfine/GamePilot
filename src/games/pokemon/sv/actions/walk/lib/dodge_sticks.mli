@@ -36,7 +36,7 @@ type game_steps = {
           on. [Some] when the battle menu showed or [turn] said to stop, [None]
           when the batch ran out. *)
   check_interrupt :
-    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
       (** The battle on screen met as the walk's [wild] says. *)
   now : unit -> float;  (** The daemon's clock, ms. *)
   failed : string -> string -> Engine_run.Failure.cause;

@@ -179,7 +179,7 @@ let battle_start_steps steps ~name =
    the path; a menu with a ball button is a wild battle, met as [wild] says. *)
 let titan_interrupt steps ~name ~by ~wild () =
   match Battle_start.check_interrupt (battle_start_steps steps ~name) () with
-  | Ok Map_walk.Battle_started when steps.read_wild_ball () ->
+  | Ok Sv_actions.Walk_interrupt.Battle_started when steps.read_wild_ball () ->
       Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild
         ~ride:(Walk.mounted by) ~expect_talk:false ()
   | r -> r
@@ -318,7 +318,7 @@ let meet_wild_battle steps ~name ~wild () =
   if Option.is_none (steps.read_battle_slot ()) then Ok false
   else
     Result.map
-      (fun (_ : Map_walk.interrupt) -> true)
+      (fun (_ : Sv_actions.Walk_interrupt.t) -> true)
       (Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild
          ~ride:false ~expect_talk:false ())
 

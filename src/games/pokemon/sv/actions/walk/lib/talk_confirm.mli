@@ -24,7 +24,7 @@ type limits = {
 val limits : limits
 (** The confirmation's limits. *)
 
-val held : game_steps -> Map_walk.interrupt
+val held : game_steps -> Sv_actions.Walk_interrupt.t
 (** [Talk_started] when the dialog reads on each of {!limits}' reads, each after
     the stick forward for its [stick_ms]; [Continue] (logged) when one misses.
 *)

@@ -29,7 +29,7 @@ let clear steps =
      press, for a forced choice).";
   let deadline = steps.now () +. float_of_int call_limit_ms in
   let rec go n =
-    if steps.read_overworld () then Ok Map_walk.Battle_over
+    if steps.read_overworld () then Ok Sv_actions.Walk_interrupt.Battle_over
     else if steps.now () >= deadline then call_timeout steps
     else (
       Input.press steps.submit

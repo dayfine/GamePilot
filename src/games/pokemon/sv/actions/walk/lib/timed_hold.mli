@@ -7,7 +7,7 @@ type game_steps = {
   race : Wire.command list -> stop:(Story_walk.screen -> bool) -> bool;
       (** {!Walk_and_talk.game_steps}' [race]: [true] when [stop] ended it. *)
   check_interrupt :
-    unit -> (Map_walk.interrupt, Engine_run.Failure.cause) result;
+    unit -> (Sv_actions.Walk_interrupt.t, Engine_run.Failure.cause) result;
       (** What showed when the overworld went, as a route walk checks it. *)
   face_heading : unit -> (unit, Engine_run.Failure.cause) result;
       (** Turn back to the hold's heading after a battle. *)

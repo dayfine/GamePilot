@@ -49,7 +49,7 @@ let flee_steps steps : Wild_flee.game_steps =
 let fled steps ~wild flee =
   let* fled = flee in
   let* () = Lead_auto_heal.after_flee steps.auto_heal ~wild fled in
-  Ok Map_walk.Battle_over
+  Ok Sv_actions.Walk_interrupt.Battle_over
 
 let flee steps ~wild = fled steps ~wild (Wild_flee.flee (flee_steps steps))
 let flee_fainted steps row = Wild_flee.flee_fainted (flee_steps steps) row
@@ -97,7 +97,7 @@ let won steps f =
     (Printf.sprintf "won wild battle in %d turn(s); back in the overworld."
        f.turns);
   Result.map
-    (fun () -> Map_walk.Battle_over)
+    (fun () -> Sv_actions.Walk_interrupt.Battle_over)
     (After_wild_win.clear (after_steps steps) ~expect_talk:f.expect_talk)
 
 (* Logs the slot this look found refused, if any. *)
@@ -221,7 +221,7 @@ let talk_off_overworld steps (s : screen) = s.dialog && steps.read_grey_box ()
    no reader knows) would cancel it, so the shared Level_up answers it first. *)
 let at_deadline steps ~wild ~expect_talk (s : screen) =
   let* answered = After_wild_win.answer_shown (after_steps steps) in
-  if answered then Ok Map_walk.Battle_over
+  if answered then Ok Sv_actions.Walk_interrupt.Battle_over
   else if s.dialog then Rotom_call.clear (call_steps steps)
   else battle steps ~wild ~expect_talk
 
@@ -229,12 +229,13 @@ let at_deadline steps ~wild ~expect_talk (s : screen) =
    began): the fight's B on a screen no reader knows backs out to it. *)
 let rec resolve_non_overworld steps ~wild ~expect_talk ~deadline =
   let s = steps.read_screen () in
-  if s.overworld then Ok Map_walk.Continue
+  if s.overworld then Ok Sv_actions.Walk_interrupt.Continue
   else if expect_talk && talk_off_overworld steps s then
-    Ok Map_walk.Talk_started
+    Ok Sv_actions.Walk_interrupt.Talk_started
   else if Option.is_some (steps.read_battle_slot ()) then
     battle steps ~wild ~expect_talk
-  else if steps.now () >= deadline && expect_talk then Ok Map_walk.Talk_started
+  else if steps.now () >= deadline && expect_talk then
+    Ok Sv_actions.Walk_interrupt.Talk_started
   else if steps.now () >= deadline then at_deadline steps ~wild ~expect_talk s
   else (
     Input.wait steps.submit step_wait_ms;
@@ -251,12 +252,12 @@ let check_interrupt steps ~wild ~ride ~expect_talk () =
            log = steps.log;
          })
   else if expect_talk && talk_off_overworld steps s then
-    Ok Map_walk.Talk_started
+    Ok Sv_actions.Walk_interrupt.Talk_started
   else if s.overworld && s.dialog then
     Result.map
-      (fun () -> Map_walk.Battle_over)
+      (fun () -> Sv_actions.Walk_interrupt.Battle_over)
       (After_wild_win.clear_dialog (after_steps steps))
-  else if s.overworld then Ok Map_walk.Continue
+  else if s.overworld then Ok Sv_actions.Walk_interrupt.Continue
   else
     let ms = if ride then ride_battle_detect_ms else walk_battle_detect_ms in
     resolve_non_overworld steps ~wild ~expect_talk
@@ -287,7 +288,7 @@ let end_battle steps ~wild =
   if (steps.read_screen ()).overworld then false
   else
     match check_interrupt steps ~wild ~ride:true ~expect_talk:false () with
-    | Ok Map_walk.Battle_over -> true
+    | Ok Sv_actions.Walk_interrupt.Battle_over -> true
     | _ -> false
 
 let rec retry_over_battle steps ~wild ~battles f =
