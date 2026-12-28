@@ -22,6 +22,7 @@
   test_known_on_plane
   test_dodge_ground
   test_planned_turn
+  test_next_sticks
   test_place_way
   test_place_way_walks)
  (modules
@@ -34,6 +35,8 @@
   test_planned_turn
   known_after_a_run
   made_up_ground
+  made_up_state
+  test_next_sticks
   test_place_way
   test_place_way_walks
   led_by_places

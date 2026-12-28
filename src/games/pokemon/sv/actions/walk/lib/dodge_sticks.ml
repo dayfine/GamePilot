@@ -35,7 +35,7 @@ let ( let* ) = Result.bind
 (* At most 3 battles; detours get up to 4 s of tail, skipping tails < 150 ms. *)
 let max_battles = 3
 let max_tail_ms = Sv_dodging.Stretch_progress.max_tail_ms
-let min_tail_ms = 150
+let min_tail_ms = Sv_dodging.Stretch_progress.min_tail_ms
 
 (* The camera keeps swinging after the stick is let go, and the frames lag. *)
 let swing_settle_ms = 350.

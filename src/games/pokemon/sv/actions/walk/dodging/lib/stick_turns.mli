@@ -20,6 +20,9 @@ val tcfg : turn_cfg
 val still : float
 (** [tcfg.still]. *)
 
+val pushed : float * float -> bool
+(** Whether this stick moves the player: no less than {!still}. *)
+
 val turned_moves :
   float ->
   Sv_rules.Walk_args.stick_move list ->

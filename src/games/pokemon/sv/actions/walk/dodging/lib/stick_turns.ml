@@ -22,6 +22,7 @@ let tcfg =
   }
 
 let still = tcfg.still
+let pushed (x, y) = Float.hypot x y >= still
 
 (* The daemon limits x and y each to 1, so a stick a little longer than 1 is
    taken between the axes and refused once turned onto one. The game runs no

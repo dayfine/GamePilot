@@ -7,6 +7,7 @@ type t = {
 }
 
 let max_tail_ms = 4000
+let min_tail_ms = 150
 
 let start parts ~ends_facing =
   { parts; played_ms = 0; tail = false; tail_left = max_tail_ms; ends_facing }
