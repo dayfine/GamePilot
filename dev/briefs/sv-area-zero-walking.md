@@ -1,6 +1,6 @@
 ---
 class: sv-area-zero-walking
-targets: sv.autostory/20.0?-area-zero-*, sv.autostory/20.06-station-1-to-2, sv.autostory/20.08-station-2-to-3, sv.autostory/20.1?-area-zero-*
+targets: sv.autostory/20.0?-area-zero-*, sv.autostory/20.04-landing-to-station-1, sv.autostory/20.06-station-1-to-2, sv.autostory/20.08-station-2-to-3, sv.autostory/20.1?-area-zero-*
 resource: console-a
 status: checked
 ---
@@ -44,7 +44,7 @@ disabled). Checked by `sh dev/lib/brief-check.sh check`.
 
 ## 6. Restore point
 
-- Restore point: indoor Research Station save loaded via `reload-game` (Violet inside Station 1 for `20.06`–`20.09`, Scarlet inside Station 3 for `20.10`–`20.13`; `--no-save-after-pass` mandatory on all non-verification runs).
+- Restore point: a save loaded via `reload-game`: in the open where the glide of `20.02` lands for `20.04` (neither game has one yet), else indoors in a Research Station (inside Station 1 for `20.06`, inside Station 2 for `20.08`, Scarlet inside Station 3 for `20.10`–`20.13`; `--no-save-after-pass` mandatory on all non-verification runs).
 - Replay cost: ~35 s boot/load plus 10–45 s to reach the failing leg with stall/milestone fail-fast.
 
 ## 7. Stop rules and budget

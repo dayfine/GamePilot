@@ -1,0 +1,183 @@
+{
+  "read_by": "maps",
+  "ground": "from-entrance",
+  "from": {
+    "right": 0,
+    "ahead": 0,
+    "heading": 0
+  },
+  "via": [
+    {
+      "right": 0.2,
+      "ahead": 6.2
+    },
+    {
+      "right": -5.75,
+      "ahead": 15.55
+    },
+    {
+      "right": -10.5,
+      "ahead": 19.6
+    },
+    {
+      "right": -19.3,
+      "ahead": 29.3
+    },
+    {
+      "right": -22.4,
+      "ahead": 31.9
+    },
+    {
+      "right": -25.7,
+      "ahead": 34.4
+    },
+    {
+      "right": -26.9,
+      "ahead": 42.6
+    },
+    {
+      "right": -28.8,
+      "ahead": 49.6
+    },
+    {
+      "right": -30.2,
+      "ahead": 51.2
+    },
+    {
+      "right": -37.0,
+      "ahead": 52.4
+    },
+    {
+      "right": -41.7,
+      "ahead": 57.4
+    },
+    {
+      "right": -41.9,
+      "ahead": 60.6
+    },
+    {
+      "right": -41.3,
+      "ahead": 62.4
+    },
+    {
+      "right": -39.2,
+      "ahead": 64.0
+    },
+    {
+      "right": -36.4,
+      "ahead": 64.6
+    },
+    {
+      "right": -33.4,
+      "ahead": 64.7
+    }
+  ],
+  "goal": {
+    "right": -30.9,
+    "ahead": 66.4
+  },
+  "unplaced_s": 25,
+  "described": {
+    "legs": [
+      {
+        "leg": "over the first lawn to the crystal tree",
+        "note": "past the pointed rock on the left, between the left fence and the crystal tree",
+        "go": {
+          "heading_deg": [0, -30]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_least": 0.5
+        },
+        "until": {
+          "heading_deg": -46
+        }
+      },
+      {
+        "leg": "down the slope to the river",
+        "note": "cliff on the left, rim on the right",
+        "go": {
+          "heading_deg": [-46]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_least": 0.5
+        },
+        "until": {
+          "surface": "grass",
+          "at_most": 0.2
+        }
+      },
+      {
+        "leg": "through the shallow river",
+        "note": "left of the big rocks in the water",
+        "go": {
+          "heading_deg": [-48]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_most": 0.2
+        },
+        "until": {
+          "surface": "grass",
+          "at_least": 0.5
+        }
+      },
+      {
+        "leg": "along the long lawn",
+        "go": {
+          "heading_deg": [-9]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_least": 0.5
+        },
+        "until": {
+          "heading_deg": -45
+        }
+      },
+      {
+        "leg": "left round the bend to the dirt slope",
+        "go": {
+          "heading_deg": [-49, -80, -45, -10]
+        },
+        "shows": {
+          "surface": "grass",
+          "at_least": 0.5
+        },
+        "until": {
+          "surface": "grass",
+          "at_most": 0.2
+        }
+      },
+      {
+        "leg": "down the dirt slope to the huts",
+        "note": "round the end of the fence, then down with the edge on the right",
+        "go": {
+          "heading_deg": [18, 53, 83, 56]
+        },
+        "shows": {
+          "landmark": "huts"
+        },
+        "until": {
+          "sight": "dialog"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "landmark": "huts",
+        "looks": "the station's white huts, each with a dark stripe along its wall",
+        "read_by": "far_view.huts",
+        "on_legs": ["down the dirt slope to the huts"]
+      }
+    ],
+    "sights": [
+      {
+        "sight": "dialog",
+        "looks": "the text box of the scene before the station's huts",
+        "read_by": "the walk itself: a dialog box that stays up for 0.3 s ends it"
+      }
+    ]
+  }
+}
