@@ -38,22 +38,34 @@ let on_message o =
 let pc_top (l : Steps.look) =
   List.exists (fun t -> l.label = Some t) Steps.pc_list_tops
 
+(* Toward the storage system, the PC list's top row. *)
+let pc_list_next on (l : Steps.look) =
+  match l.view.cursor with
+  | Some 0 when pc_top l -> Press (A, on)
+  | Some _ -> Press (Up, on)
+  | None -> Press (Wait, on)
+
+(* Toward MOVE POKéMON. *)
+let storage_menu_next on (l : Steps.look) =
+  match l.view.cursor with
+  | Some c when c = move_row && l.label = Some move_label ->
+      Press (A, { on with chosen = true })
+  | Some c when c < move_row -> Press (Down, on)
+  | Some _ -> Press (Up, on)
+  | None -> Press (Wait, on)
+
 (* Once MOVE POKéMON was chosen, a settled frame read as the overworld is the
    box screen with a Pokémon's data shown, and one read as the box chooser is a
    box with a yellow-green wallpaper (Savanna): nothing opens a chooser here. *)
 let move_next o (l : Steps.look) =
   let on = { o with booted = true; message_seen = false } in
-  match (l.view.screen, l.view.cursor) with
-  | Box_grid, _ -> Opened
-  | (Overworld | Box_chooser), _ when o.chosen -> Opened
-  | Overworld, _ when not o.booted -> Press (A, on)
-  | Text, _ -> on_message { o with booted = true }
-  | Pc_list, Some 0 when pc_top l -> Press (A, on)
-  | Pc_list, Some _ -> Press (Up, on)
-  | Storage_menu, Some c when c = move_row && l.label = Some move_label ->
-      Press (A, { on with chosen = true })
-  | Storage_menu, Some c when c < move_row -> Press (Down, on)
-  | Storage_menu, Some _ -> Press (Up, on)
+  match l.view.screen with
+  | Box_grid -> Opened
+  | (Overworld | Box_chooser) when o.chosen -> Opened
+  | Overworld when not o.booted -> Press (A, on)
+  | Text -> on_message { o with booted = true }
+  | Pc_list -> pc_list_next on l
+  | Storage_menu -> storage_menu_next on l
   | _ -> Press (Wait, on)
 
 (* Toward the player's PC, from the PC list's row [r]. *)
