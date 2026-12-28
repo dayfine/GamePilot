@@ -274,10 +274,10 @@ let run_then_stand = given [ ahead 1_000; Sv_motion.Stick_moves.still 500 ]
 
 (* It is waited for once the pictures lacked it for over 300 ms. *)
 let waits_for_what_opens _ =
-  let walk = ends_ok (walk (gone_between 800. 13_400.) run_then_stand) in
+  let walk = ends_ok (walk (gone_between 800. 41_400.) run_then_stand) in
   assert_that walk.waits
-    (elements_are [ equal_to ~printer:string_of_int 12_000 ]);
-  sends walk [ went 160. (0.00, 1.00) 1000; went 13480. (0.00, 0.00) 500 ];
+    (elements_are [ equal_to ~printer:string_of_int 40_000 ]);
+  sends walk [ went 160. (0.00, 1.00) 1000; went 41480. (0.00, 0.00) 500 ];
   let shortly =
     ends_ok (Made_up_game.walk (gone_between 900. 1_200.) run_then_stand)
   in
@@ -286,10 +286,10 @@ let waits_for_what_opens _ =
   let longer =
     ends_ok
       (Made_up_game.walk
-         (gone_between 900. 13_400.)
+         (gone_between 900. 41_400.)
          (given [ ahead 1_050; Sv_motion.Stick_moves.still 500 ]))
   in
-  sends longer [ went 160. (0.00, 1.00) 1050; went 13530. (0.00, 0.00) 500 ]
+  sends longer [ went 160. (0.00, 1.00) 1050; went 41530. (0.00, 0.00) 500 ]
 
 let waits_until_it_is_back _ =
   let walk = ends_ok (walk (gone_between 800. 3_000.) run_then_stand) in

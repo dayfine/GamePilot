@@ -347,9 +347,9 @@ let a_battle_opens_as_it_ends _ =
 let a_screen_nobody_knows _ =
   let script = { quiet with gone = (fun t_ms -> t_ms > 1_000.) } in
   let walk = asks script silent in
-  fails walk "unknown_screen" ~saying:"in 12 s";
+  fails walk "unknown_screen" ~saying:"in 40 s";
   assert_that walk.waits
-    (elements_are [ equal_to ~printer:string_of_int 12_000 ])
+    (elements_are [ equal_to ~printer:string_of_int 40_000 ])
 
 let () =
   run_test_tt_main

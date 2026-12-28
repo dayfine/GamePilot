@@ -203,6 +203,14 @@ let a_scene_ends_it _ =
   in
   ends_ok m (straight_on ())
 
+let a_scene_slow_to_speak_ends_it _ =
+  let m =
+    make (fun m ->
+        gone_from 6_000. m;
+        talk_at 28_000. m)
+  in
+  ends_ok m (straight_on ())
+
 let a_screen_nobody_knows _ =
   fails (make (gone_from 6_000.)) (straight_on ()) "unknown_screen"
 
@@ -227,5 +235,6 @@ let () =
            "a stretch from before the dodge" >:: a_stretch_from_before_the_dodge;
            "turns from a rock" >:: turns_from_a_rock;
            "a scene ends it" >:: a_scene_ends_it;
+           "a scene slow to speak ends it" >:: a_scene_slow_to_speak_ends_it;
            "a screen nobody knows" >:: a_screen_nobody_knows;
          ])
