@@ -138,6 +138,8 @@ let fields : C.reader list =
   [
     reader "Alert_mark" [ "overworld"; "alert-mark-shade" ] (fun m ->
         count icons (Alert_mark.marks m));
+    reader "Standout_cave" [ "cave-pokemon" ] (fun m ->
+        count icons (Standout_pokemon.sightings Standout_cave.area m));
     reader "Standout_pokemon" [ "standout-pokemon" ] (fun m ->
         count icons (Standout_pokemon.sightings Standout_lawn.area m));
     reader "Lock_plate" [] (fun m -> shown (Lock_plate.pill m <> None));
@@ -264,6 +266,7 @@ let probes ~root =
         Battle_party_menu.probes ~picture;
         Battle_status_card.probes ~picture ~targets:[];
         bars (Box_screen.probes ~picture);
+        Standout_pokemon.probes Standout_cave.area ~picture;
         Dialog_box.probes ~picture;
         Esp_training_screen.probes ~picture;
         Evolution_scene.probes ~picture;

@@ -1,9 +1,6 @@
-(** Reader: wild Pokémon seen from the overworld camera in Area Zero, both on
-    grass ({!probes}/{!sightings}, Girafarig's yellow) and on blue cave stone
-    ({!cave_probes}/{!cave_sightings}, warm tan/yellow, pink Scream Tail, and
-    violet Venomoth/Glimmet). GamePilot's own; the fork uses a trained object
-    detector there. Both exclude the centred player sprite (head on grass, full
-    body on cave stone). *)
+(** Reader: wild Pokémon seen from the overworld camera on Area Zero's grass, by
+    Girafarig's yellow. GamePilot's own; the fork uses a trained object detector
+    there. The centred player sprite is left out. *)
 
 type sighting = {
   x : float;
@@ -11,8 +8,7 @@ type sighting = {
   w : float;
   h : float;
   grass : float;
-      (** share of the ring around the box that matches the ground surface
-          (grass for {!sightings}, blue cave stone for {!cave_sightings}) *)
+      (** how much of what is round it, or right under it, is the ground *)
 }
 (** One Pokémon's bounding box in pixels of the 1920x1080 frame. *)
 
@@ -37,11 +33,3 @@ val is_pokemon : Wire.Blob_find.blob -> bool
 
 val sighting_of : Wire.Blob_find.blob -> sighting
 (** A blob's box as a sighting. *)
-
-val cave_probes : picture:Wire.box -> Wire.probe_spec list
-(** Ground-contrast probe ([sv.cave_pokemon]) for wild Pokémon on Area Zero's
-    blue cave stone (warm tan/yellow, pink Scream Tail, violet Glimmet/Glimmora,
-    excluding the centred player box). *)
-
-val cave_sightings : Effects.measurements -> sighting list
-(** Wild Pokémon ringed by blue cave stone, nearest first. *)
