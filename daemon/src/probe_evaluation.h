@@ -23,8 +23,8 @@ struct FrameProbe {
   int frame_width = 0;   // frame dimensions this probe was mapped against
   int frame_height = 0;
   cv::Rect pixels;  // the box in frame pixels
-  // core.keyframe_match@1, core.camera_place@1 and core.upright_quads@1 only:
-  // the game picture in frame pixels.
+  // core.keyframe_match@1 and core.camera_place@1 only: the game picture in
+  // frame pixels.
   cv::Rect picture;
   // core.template_match@1 (BGR, or with ink its mask) and core.template_ncc@1
   // (8-bit grayscale): the template scaled to frame pixels, and for

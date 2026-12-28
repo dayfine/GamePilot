@@ -218,8 +218,9 @@ struct CameraPlace {
   std::vector<std::optional<CameraPlaceHit>> hits;
 };
 
-// core.upright_quads@1: a figure whole inside the searched band, in game pixels
-// of the picture. The same figure can come at several levels.
+// core.upright_quads@1: a figure near the line, in game pixels of the picture.
+// Not cut by the box's sides or the search's bottom, nor by its top under the
+// figure's middle. The same figure can come at several levels.
 struct UprightQuad {
   double left = 0;
   double right = 0;

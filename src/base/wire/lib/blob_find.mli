@@ -96,6 +96,12 @@ val filter_of_json : string -> json -> (filter, string) result
 val json_of_filter : filter -> json
 (** The range as {!filter_of_json} reads it. *)
 
+val pair_of_json : string -> json -> (float * float, string) result
+(** A list of two numbers; [what] names it in an [Error]. *)
+
+val json_of_pair : float * float -> json
+(** The two numbers as {!pair_of_json} reads them. *)
+
 val space_of_json : string -> json -> (bool, string) result
 (** A probe's [space]: whether its ranges are h, s, v. *)
 

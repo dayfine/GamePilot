@@ -57,12 +57,21 @@ let check (p : params) =
   | Some (_, broken) -> error "%s: %s" kind broken
   | None -> Ok p
 
-let json_of_pair (a, b) = `List [ `Float a; `Float b ]
-
-let pair_of_json what j =
-  let* l = to_list what j in
-  let* l = map_list (to_float what) l in
-  match l with [ a; b ] -> Ok (a, b) | _ -> error "%s: expected a pair" what
+let params ?(over = []) ?(hsv = false) ~line ~above ~below ~first_level
+    ~level_step ~min_height ~min_fit ~scale () =
+  check
+    {
+      line;
+      above;
+      below;
+      first_level;
+      level_step;
+      min_height;
+      min_fit;
+      scale;
+      over;
+      hsv;
+    }
 
 let list_of_json read what j =
   let* items = to_list what j in
@@ -70,7 +79,7 @@ let list_of_json read what j =
 
 let params_of_json what j =
   let* line = field what "line" j in
-  let* line = list_of_json pair_of_json (what ^ ".line") line in
+  let* line = list_of_json Blob_find.pair_of_json (what ^ ".line") line in
   let* above = float_field what "above" j in
   let* below = float_field what "below" j in
   let* first_level = int_field what "first_level" j in
@@ -82,23 +91,14 @@ let params_of_json what j =
     optional_field (list_of_json Blob_find.filter_of_json) what "over" j
   in
   let* hsv = optional_field Blob_find.space_of_json what "space" j in
-  check
-    {
-      line;
-      above;
-      below;
-      first_level;
-      level_step;
-      min_height;
-      min_fit;
-      scale;
-      over = Option.value ~default:[] over;
-      hsv = Option.value ~default:false hsv;
-    }
+  if over = Some [] then error "%s: over needs a range" what
+  else
+    params ?over ?hsv ~line ~above ~below ~first_level ~level_step ~min_height
+      ~min_fit ~scale ()
 
 let params_fields (p : params) =
   [
-    ("line", `List (List.map json_of_pair p.line));
+    ("line", `List (List.map Blob_find.json_of_pair p.line));
     ("above", `Float p.above);
     ("below", `Float p.below);
     ("first_level", `Int p.first_level);
@@ -114,7 +114,7 @@ let params_fields (p : params) =
 let quad_of_json what j =
   let side name =
     let* v = field what name j in
-    pair_of_json (what ^ "." ^ name) v
+    Blob_find.pair_of_json (what ^ "." ^ name) v
   in
   let* left = float_field what "left" j in
   let* right = float_field what "right" j in
@@ -134,8 +134,8 @@ let json_of_quad q =
     ([
        ("left", `Float q.left);
        ("right", `Float q.right);
-       ("top", json_of_pair q.top);
-       ("bottom", json_of_pair q.bottom);
+       ("top", Blob_find.json_of_pair q.top);
+       ("bottom", Blob_find.json_of_pair q.bottom);
        ("level", `Int q.level);
        ("fit", `Float q.fit);
      ]

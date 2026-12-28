@@ -4,6 +4,7 @@
 #include "upright_quads.h"
 
 #include <cmath>
+#include <limits>
 #include <opencv2/imgproc.hpp>
 #include <vector>
 
@@ -144,6 +145,72 @@ void check_refusals() {
   CHECK(quads(meadow_with_wall(), below).empty());
 }
 
+cv::Mat meadow_with_box(int left, int right, int top, int bottom) {
+  cv::Mat picture = meadow();
+  draw(picture, {{left, top}, {right, top}, {right, bottom}, {left, bottom}},
+       kWall);
+  return picture;
+}
+
+// Each limit just met and just missed.
+void check_limits() {
+  UprightQuadsSpec spec = wall_spec();
+  CHECK(quads(meadow_with_box(300, 304, 100, 199), spec).size() == 1);
+  CHECK(quads(meadow_with_box(300, 303, 100, 199), spec).empty());
+  CHECK(quads(meadow_with_box(2, 99, 100, 199), spec).size() == 1);
+  CHECK(quads(meadow_with_box(1, 99, 100, 199), spec).empty());
+  CHECK(quads(meadow_with_box(540, 637, 100, 199), spec).size() == 1);
+  CHECK(quads(meadow_with_box(540, 638, 100, 199), spec).empty());
+
+  // Searched from the picture's top, whose rows are blurred.
+  spec.above = 200;
+  CHECK(quads(meadow_with_box(200, 299, 5, 199), spec).size() == 1);
+  CHECK(quads(meadow_with_box(200, 299, 4, 199), spec).empty());
+  spec = wall_spec();
+
+  // 38 rows are 19 at half size, less than half of 39.
+  const cv::Mat low = meadow_with_box(200, 299, 160, 197);
+  spec.scale = 0.5;
+  spec.min_height = 38;
+  CHECK(!quads(low, spec).empty());
+  spec.min_height = 39;
+  CHECK(quads(low, spec).empty());
+}
+
+// Numbers an int cannot hold.
+void check_huge_numbers() {
+  constexpr double kHuge = 1e300;
+  UprightQuadsSpec spec = wall_spec();
+  spec.above = kHuge;
+  spec.below = kHuge;
+  CHECK(quads(meadow_with_wall(), spec).size() == 1);
+  spec.min_height = kHuge;
+  CHECK(quads(meadow_with_wall(), spec).empty());
+
+  spec = wall_spec();
+  for (const double y : {kHuge, -kHuge}) {
+    spec.line = {{0, y}};
+    CHECK(quads(meadow_with_wall(), spec).empty());
+    spec.line = {{0, 200}, {300, 200}, {301, y}};
+    CHECK(quads(meadow_with_wall(), spec).size() == 1);
+  }
+  constexpr double kLargest = std::numeric_limits<double>::max();
+  spec.line = {{-kLargest, -kLargest}, {kLargest, kLargest}};
+  CHECK(quads(meadow_with_wall(), spec).empty());
+}
+
+// The line jumps under the wall's left end, so the band's top cuts the wall in
+// those columns; it is still told by the rest.
+void check_cut_beside_its_middle() {
+  UprightQuadsSpec spec = wall_spec();
+  spec.line = {{0, 290}, {210, 290}, {211, 200}};
+  const std::vector<UprightQuad> found =
+      quads(meadow_with_box(200, 299, 100, 199), spec);
+  CHECK(found.size() == 1);
+  CHECK(!found.empty() && near(found[0].left, 200, 2) &&
+        near(found[0].top[0], 100, 2));
+}
+
 // The band follows the line: straight between its points, level beyond them.
 void check_line() {
   UprightQuadsSpec spec = wall_spec();
@@ -179,6 +246,9 @@ int main() {
   check_levels();
   check_hole();
   check_refusals();
+  check_limits();
+  check_huge_numbers();
+  check_cut_beside_its_middle();
   check_line();
   check_over();
   return TEST_RESULT();

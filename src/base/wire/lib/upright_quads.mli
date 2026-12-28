@@ -1,7 +1,10 @@
 (** The params and quads of [core.upright_quads@1] (protocol v1.37): four-sided
     figures with upright sides near a line, each a region at least as pale as
     some level (a pixel's paleness is its darkest channel). Lengths are game
-    pixels; the daemon judges nothing. *)
+    pixels. The daemon leaves out figures under 5 columns wide or within 2
+    columns of the box's sides, counted in the picture as searched. It searches
+    in its frame loop: many levels on much of the picture at full size hold the
+    frames up. *)
 
 type json = Yojson.Safe.t
 (** A decoded JSON value: a probe object's fields or a result object. *)
@@ -39,7 +42,9 @@ type quad = {
       (** the share of the params' [over] colours in the quad's own height right
           above it *)
 }
-(** A figure whole inside the searched band. *)
+(** A figure not cut by the box's sides or the search's bottom, nor by its top
+    under the figure's middle; elsewhere the top may cut it where the line
+    jumps. *)
 
 type t = quad list
 (** The palest level first; one figure can come at several levels. *)
@@ -47,8 +52,23 @@ type t = quad list
 val kind : string
 (** ["core.upright_quads@1"]. *)
 
-val check : params -> (params, string) result
-(** The params, or why the daemon would refuse them. *)
+val params :
+  ?over:Blob_find.filter list ->
+  ?hsv:bool ->
+  line:point list ->
+  above:float ->
+  below:float ->
+  first_level:int ->
+  level_step:int ->
+  min_height:float ->
+  min_fit:float ->
+  scale:float ->
+  unit ->
+  (params, string) result
+(** The params, or why the daemon would refuse them: a line with no point or
+    whose x does not ascend, a negative [above] or [below], a level or step off
+    1..255, a [min_height] or [scale] not above 0, a [min_fit] or [scale] above
+    1, or a range of [over] off 0..255. An empty [over] asks for none. *)
 
 val params_of_json : string -> json -> (params, string) result
 (** From the probe object, checked; [what] names it in an [Error]. *)

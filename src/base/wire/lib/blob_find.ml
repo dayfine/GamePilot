@@ -110,7 +110,9 @@ let filter_of_json what j =
 let pair_of_json what j =
   let* l = to_list what j in
   let* l = map_list (to_float what) l in
-  match l with [ w; h ] -> Ok (w, h) | _ -> error "%s: expected [w, h]" what
+  match l with
+  | [ a; b ] -> Ok (a, b)
+  | _ -> error "%s: expected two numbers" what
 
 let space_of_json what j =
   let* s = to_string what j in

@@ -13,14 +13,20 @@ namespace gamepilot {
 namespace {
 
 constexpr int kPalest = 255;
-// A region this near the picture's border may go on beyond it.
+// A region in this many columns at the band's side may go on beyond it.
 constexpr int kBorder = 2;
-// Smoothing blurs this many rows under the picture's top.
+// Smoothing blurs this many rows under the band's top.
 constexpr int kBlurredTop = 3;
-// Fewer columns than this give no slope.
-constexpr int kMinColumns = 4;
+// A region of fewer columns gives no slope.
+constexpr int kMinColumns = 5;
 
 int rounded(double value) { return static_cast<int>(std::lround(value)); }
+
+// `value` without its fraction, kept in [low, high]: a caller's number may be
+// too large for an int.
+int whole_within(double value, int low, int high) {
+  return static_cast<int>(std::clamp<double>(value, low, high));
+}
 
 // The line's y at every column of [left, right).
 std::vector<double> line_heights(const std::vector<cv::Point2d>& line, int left,
@@ -38,7 +44,7 @@ std::vector<double> line_heights(const std::vector<cv::Point2d>& line, int left,
     } else {
       const cv::Point2d& a = line[next - 1];
       const cv::Point2d& b = line[next];
-      heights.push_back(a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
+      heights.push_back(std::lerp(a.y, b.y, (x - a.x) / (b.x - a.x)));
     }
   }
   return heights;
@@ -79,10 +85,8 @@ std::optional<Band> band_near_line(const cv::Mat& picture, cv::Size game,
                                    const UprightQuadsSpec& spec) {
   const std::vector<double> line = line_heights(spec.line, box.x, box.br().x);
   const auto [highest, lowest] = std::minmax_element(line.begin(), line.end());
-  const int top =
-      static_cast<int>(std::max<double>(box.y, *highest - spec.above));
-  const int bottom =
-      static_cast<int>(std::min<double>(box.br().y, *lowest + spec.below));
+  const int top = whole_within(*highest - spec.above, box.y, box.br().y);
+  const int bottom = whole_within(*lowest + spec.below, box.y, box.br().y);
   if (bottom <= top) {
     return std::nullopt;
   }
@@ -102,11 +106,10 @@ std::optional<Band> band_near_line(const cv::Mat& picture, cv::Size game,
     const std::size_t column =
         std::min(line.size() - 1, static_cast<std::size_t>(x / spec.scale));
     const auto row = [&](double y) {
-      return static_cast<int>((y - top) * spec.scale);
+      return whole_within((y - top) * spec.scale, 0, size.height);
     };
-    band.top.push_back(std::max(0, row(line[column] - spec.above)));
-    band.bottom.push_back(
-        std::min(size.height, row(line[column] + spec.below)));
+    band.top.push_back(row(line[column] - spec.above));
+    band.bottom.push_back(row(line[column] + spec.below));
   }
   return band;
 }
@@ -328,8 +331,10 @@ double overlap(const cv::Mat& mask, const Outline& outline) {
   return both / static_cast<double>(drawn + cv::countNonZero(mask) - both);
 }
 
-// Whether the band's top or bottom may have cut the outline, by the column
-// under its middle. `corner` is the mask's place in the band.
+// Whether the band's top or bottom may have cut the outline, told by the column
+// under its middle alone: where the line jumps under a figure, the band's top
+// may cut a few of its columns and the rest still shows its shape. `corner` is
+// the mask's place in the band.
 bool is_cut(const Band& band, const cv::Point& corner, const Outline& outline) {
   const int width = outline.right - outline.left;
   const auto middle = static_cast<std::size_t>(std::min(
@@ -371,9 +376,9 @@ double share_over(const cv::Mat& picture, cv::Size game,
 std::optional<UprightQuad> quad_of(const Band& band, PaleRegions& regions,
                                    int root, const UprightQuadsSpec& spec) {
   const PaleRegions::Region& region = regions.region(root);
-  const int height = region.last.y - region.first.y + 1;
-  if (region.cut || height < static_cast<int>(spec.min_height * spec.scale) ||
-      region.last.x - region.first.x < kMinColumns) {
+  const cv::Point span = region.last - region.first;  // one less than its size
+  if (region.cut || span.y + 1 < spec.min_height * spec.scale ||
+      span.x + 1 < kMinColumns) {
     return std::nullopt;
   }
   const cv::Mat mask = regions.filled(root);

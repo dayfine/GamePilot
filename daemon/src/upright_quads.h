@@ -2,8 +2,14 @@
 // doors) near a line in the picture. A figure is a connected region of pixels
 // at least as pale as some level, where paleness is a pixel's darkest channel:
 // every level the caller asks for is tried, so a figure is found at the level
-// where it parts from what is behind it. GamePilot's own. No thresholds: the
-// caller gives every limit and judges every number.
+// where it parts from what is behind it. GamePilot's own. The caller gives the
+// limits and judges every number; the search itself only leaves out figures too
+// narrow or too near its sides to fit.
+//
+// It runs in the frame loop, so its cost is the caller's to keep down: 18
+// levels of a band of 350 rows at scale 2/3 take about 10 ms on a 1920x1080
+// picture; every level of the whole picture at scale 1, with no limit on height
+// and fit, about 0.3 s, and up to 0.5 s on some pictures.
 
 #pragma once
 
@@ -31,7 +37,11 @@ struct UprightQuadsSpec {
 };
 
 // The quads of `picture`, a BGR game picture of any size whose size in game
-// pixels is `game`, with no part outside `box` (game pixels).
+// pixels is `game`, searched inside `box` (game pixels). At the searched size
+// (`scale`) a region must be at least 5 columns wide, stay out of the 2 columns
+// at each side of the box and end above the search's bottom in every column.
+// The search's top is only checked under the quad's middle: where the line
+// jumps, it may cut other columns of the figure.
 UprightQuads upright_quads(const cv::Mat& picture, cv::Size game,
                            const cv::Rect& box, const UprightQuadsSpec& spec);
 
