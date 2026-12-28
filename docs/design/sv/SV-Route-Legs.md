@@ -69,7 +69,7 @@ like, and what reads it. A leg:
 | `leg`, `note` | A name a person would use; `note` is only for the reader of the file |
 | `go.heading_deg` | Rough headings in the order they are run. Right is positive |
 | `keep` | `left` or `right`: the side to take where the way divides or the ground is open |
-| `slope` | `down` or `up`. The way on is hidden until the camera is turned to it |
+| `slope` | `down` or `up`. Down, the way on is hidden until the camera looks down |
 | `drop` | The sides where an edge lies close to the way. An edge that no leg names is no reason to turn or stop |
 | `confirm` | Landmarks seen on the right way. Not seeing one does not end the leg |
 | `until` | What ends the leg: the `ground` turns to `grass` or `bare`, a `heading_deg`, a `landmark` in view, or a `sight` such as the scene's text box |
@@ -78,8 +78,8 @@ Only `leg`, `go` and `until` are required.
 
 `Described_route_decode` refuses unknown fields and words, no legs or headings, a heading outside
 -180 to 180, two legs, landmarks or sights of one name, a landmark or sight that a leg names but that
-is not described, and a landmark that no leg names. What ends a leg must have a `read_by`; a landmark
-that only confirms may be without. Here `read_by` is text for a person: the check is that it is
+is not described, and a landmark that no leg names. A landmark or sight that ends a leg must have a
+`read_by`; a landmark that only confirms may be without. Here `read_by` is text for a person: the check is that it is
 there, not that the reader works.
 
 **In `described`, heading 0 is the ahead of the ground's plane.** On the three routes so far that is
@@ -132,7 +132,8 @@ What these runs do not show:
 ## What the program itself does not do yet
 
 - The described legs do not steer a walk; the places do.
-- Nothing finds the corridor in the picture, or connects the picture to a leg's `until`.
+- Nothing keeps a walk in its corridor by the picture alone, or connects the picture to a leg's
+  `until`.
 - A reader finds the huts (`Station_huts`), but no walk uses it.
 - It does not tell which leg it is on, or that a leg has failed.
 

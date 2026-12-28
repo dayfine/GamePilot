@@ -5,5 +5,6 @@
 val described :
   where:string -> Json_field.obj -> (Sv_rules.Described_route.t, string) result
 (** Read and checked ({!Sv_rules.Described_route.check}). An unknown field or
-    word, a missing ["leg"], ["go"], ["until"] or ["looks"], no legs or headings
-    and a heading outside -180..180 are an [Error] too; it names the field. *)
+    word, a missing required field, an ["until"] with no end or two, no legs or
+    headings and a heading outside -180..180 are an [Error] too; it names the
+    field. *)
