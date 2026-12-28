@@ -3,7 +3,9 @@ module Path = Sv_motion.Recorded_path
 type pokemon = Overworld_camera.pokemon = { ahead : float; side : float }
 type t = { pose : Sv_motion.Walk_pose.t; held : float }
 
-let on_path path = { pose = Sv_motion.Walk_pose.on_path path; held = 0. }
+let on_path ?from path =
+  { pose = Sv_motion.Walk_pose.on_path ?from path; held = 0. }
+
 let start ~length = on_path (Path.straight ~length)
 let on_line = start ~length:Float.infinity
 let pose t = t.pose

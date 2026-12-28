@@ -94,13 +94,6 @@ let a_stick_aside_moves_no_pokemon _ =
     (elements_are [ there (-0.5, -2.) ])
 
 let its_dodge_has_the_delays_given _ =
-  let slow =
-    {
-      Sv_motion.Loop_delays.on_console with
-      picture_lag_ms = 900.;
-      swap_ms = 700;
-    }
-  in
   let known = Known.start slow (Line.start ~length:20.) ~ground:[] ~at_ms:0. in
   assert_that
     (known.plan = Planned.start slow)

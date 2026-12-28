@@ -13,9 +13,9 @@ type pokemon = Overworld_camera.pokemon = {
 type t
 (** Where the walk is on its plane against its line, and the turn it holds. *)
 
-val on_path : Sv_motion.Recorded_path.t -> t
-(** A walk that has not turned yet, at the start of its recording's path: its
-    detours end at the path's end point. *)
+val on_path : ?from:Sv_motion.Goal_walk.pose -> Sv_motion.Recorded_path.t -> t
+(** A walk that has not turned yet, the player there, at the plane's origin when
+    left out: its detours end at the path's end point. *)
 
 val on_line : t
 (** A walk that has not turned yet, on a line with no end. *)

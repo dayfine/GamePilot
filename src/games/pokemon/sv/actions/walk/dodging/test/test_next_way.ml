@@ -3,23 +3,12 @@
 open OUnit2
 open Matchers
 open Made_up_walk
+open Made_up_source
 module Next = Sv_dodging.Next_way
 module Source = Sv_dodging.Way_source
 
 (* A walk that has sent these sticks, its source answering by the time. *)
 type asking = { mutable next : Next.t; estimate : Estimate.t }
-
-let rec source ~camera answer : Source.t =
-  {
-    probes = [];
-    on =
-      (fun estimate event ->
-        { answer = answer event; estimate; next = source ~camera answer });
-    course = (fun _ ~t_ms:_ -> None);
-    on_level_ground = (fun _ ~t_ms:_ -> false);
-    ground = [];
-    camera;
-  }
 
 let asks ?sent:(moves = [ ahead 9_000 ])
     ?(camera = Sv_ways.Path_sticks.As_it_is) answer =
