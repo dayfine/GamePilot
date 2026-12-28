@@ -139,6 +139,32 @@ let test_the_places_after_the_join _ =
            ];
        ])
 
+(* The gap is narrower than the grid's cells need, between rocks or between walls:
+   only the route's own line leads through it, at each of these slants. *)
+let test_through_a_narrow_gap_on_the_line _ =
+  let start = place 0. 0. in
+  let gap kind (goal : Route.point) =
+    let pile near far =
+      hazard kind [ (near, 4.4); (far, 4.4); (far, 4.6); (near, 4.6) ]
+    in
+    let middle = goal.x /. 2. in
+    [ pile (middle -. 0.17) (-30.); pile (middle +. 0.17) 30. ]
+  in
+  let through_to kind goal =
+    let ground = gap kind goal and beside = place (goal.x +. 1.) goal.y in
+    assert_that
+      (from ~line:[ start; goal ] ground start [ goal ])
+      (elements_are [ keeps ground ~room:0. (ge (module Int_ord) 1) ]);
+    assert_that
+      (from ~line:[ place 1. 0.; beside ] ground start [ goal ])
+      (size_is 0)
+  in
+  List.iter
+    (fun x ->
+      through_to Rock (place x 9.);
+      through_to Wall (place x 9.))
+    [ 0.1; 0.3; 0.5; 0.7; 0.9; 1.1; 1.3; 1.5 ]
+
 (* One of the next three, unless it is further than 9. *)
 let test_joins_a_later_place _ =
   let near = [ place 0. 2.; place 0. 8.; place 0. 20. ] in
@@ -170,6 +196,7 @@ let () =
            "round a line's end" >:: test_round_the_end_of_a_line;
            "just behind a line" >:: test_a_place_just_behind_a_line;
            "after the join" >:: test_the_places_after_the_join;
+           "a narrow gap" >:: test_through_a_narrow_gap_on_the_line;
            "a later place" >:: test_joins_a_later_place;
            "near the line" >:: test_near_the_line;
            "the cheapest first" >:: test_the_cheapest_first;

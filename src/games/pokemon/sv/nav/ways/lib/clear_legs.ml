@@ -22,6 +22,9 @@ type costs = { no_room : float; aside : float }
 let extra = { no_room = 10.; aside = 1. }
 let ms_per_s = 1000.
 
+(* Room to a drop is worth a way round so many seconds longer, no more. *)
+let longer_off_drops = 6.
+
 type tried = { path : Path.t; room : float; costs : float }
 
 (* A run is looked at for its first seconds only, its path to the end. *)
@@ -58,8 +61,14 @@ let ways_round area (from : Route.point) places =
   let ways off_drops =
     Ways_round.from area.ground ~line:area.line ~off_drops from places
   in
-  if Ground_room.is_open (Ground_room.drops area.ground) then ways 0.
-  else ways 0. @ ways rooms.off_drops
+  let shortest = ways 0. in
+  if Ground_room.is_open (Ground_room.drops area.ground) then shortest
+  else
+    let length way = Ways_round.length (from :: way) in
+    let least = List.fold_left (fun a w -> Float.min a (length w)) infinity in
+    let longest = least shortest +. longer_off_drops in
+    shortest
+    @ List.filter (fun way -> length way <= longest) (ways rooms.off_drops)
 
 let round area ~(runs : Path.runs) (pose : Sv_motion.Goal_walk.pose) places =
   let here : Route.point = { x = pose.x; y = pose.y } in
