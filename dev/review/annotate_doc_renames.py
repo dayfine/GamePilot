@@ -4,12 +4,14 @@ the gate (gate_row.py) does not hold the PR for the user as a design doc change.
 
 A code name is a `code span` holding an OCaml name (`Walk_interrupt.Battle_over`) or a file's path
 with its extension (`src/base/wire.ml`); the OCaml name has a dot or a lower-case letter, so a
-button (`A`) is none. A doc counts when it is modified in place, it is
-otherwise the same but for where lines of prose wrap, and every changed name is a rename: one name of
-the same kind stands for one other, the old one is nowhere in the new doc, and the new one was
-nowhere in the old. So two names swapped, or one put in the place of another the doc also speaks of,
-still go to the user. Any error leaves the doc unmarked. Whether the code was renamed too is for
-qc-structural: gate_row.py asks for its verdict on a marked doc.
+button (`A`) is none. Where a link to an .ml or .mli points is left out of the comparison when the
+link's whole text is an OCaml name: dev/lint/lint_doc_links.py checks the one against the other. A
+doc counts when it is modified in place, it is otherwise the same but for where lines of prose wrap,
+and every changed name is a rename: one name of the same kind stands for one other, the old one is
+nowhere in the new doc, and the new one was nowhere in the old. So two names swapped, or one put in
+the place of another the doc also speaks of, still go to the user. Any error leaves the doc
+unmarked. Whether the code was renamed too is for qc-structural: gate_row.py asks for its verdict on
+a marked doc.
 
 Usage:
   python3 -I dev/review/annotate_doc_renames.py <repo> <base_sha> <head_sha> <files_jsonl>
@@ -27,6 +29,7 @@ DESIGN_DOCS = "docs/design/"
 PATH = re.compile(r"(?:[\w.-]+/)+[\w.-]*\.[A-Za-z]\w*")
 OCAML_NAME = re.compile(r"(?:[A-Z]\w*\.)*[A-Z]\w*(?:\.[a-z_]\w*)?")
 SPAN = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
+NAME_LINK = re.compile(r"\[`NAME`\]\((?!\w+:)[^)\s]+\.mli?\)")
 # A line that begins something of its own: a list item, a heading, a quote, a table row, a rule.
 OWN_LINE = re.compile(r"\s*(?:[-*+] |\d+[.)] |#|>|\||[-=*_]{3,}\s*$)")
 TAKES_NO_MORE = re.compile(r"\s*(?:#|>|\||[-=*_]{3,}\s*$)")
@@ -43,10 +46,11 @@ def kind(span):
 
 
 def shape(text):
-    """The text with its code names blanked, and each run of prose on one line."""
-    blanked = SPAN.sub(lambda m: "`NAME`" if kind(m[1]) else m[0], text)
+    """The text with its code names, and where linked names point, blanked; each run of prose on one
+    line."""
+    blanked = SPAN.sub(lambda m: {"name": "`NAME`", "path": "`PATH`"}.get(kind(m[1]), m[0]), text)
     units, fenced, joins = [], False, False
-    for line in blanked.split("\n"):
+    for line in NAME_LINK.sub("[`NAME`](CODE)", blanked).split("\n"):
         fence = bool(FENCE.match(line))
         alone = fence or not line.strip() or OWN_LINE.match(line)
         if joins and not alone:
