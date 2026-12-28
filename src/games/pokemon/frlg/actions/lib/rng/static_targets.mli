@@ -54,6 +54,11 @@ val arg :
     must be a target ({!of_species}): the species, and its trigger when
     ["species_option"] is given. *)
 
+val stats_species : options:Run_options.t -> string -> string
+(** The {!Frlg_rng.Base_stats} slug of this species in the run's game
+    ({!Wild_rng_plan.version_of_options}): Deoxys is [deoxys-defense] in
+    LeafGreen and [deoxys-attack] in FireRed; any other species is itself. *)
+
 val hunt_kind : options:Run_options.t -> Json_field.obj -> Hunt_defaults.kind
 (** [Roaming] when {!arg}'s trigger releases a roamer, else [Static], also for
     args that do not read. *)

@@ -12,6 +12,7 @@ type trigger = Static_encounter_presses.trigger =
 
 type plan = {
   species : string;
+  stats_species : string;
   tid : int;
   sid : int;
   seeds : string;
@@ -56,6 +57,10 @@ let read_first ~options ~default_frame_model ~where args =
   let+ mode = W.catch_mode ~where ~options capture args in
   (advances, attempts, capture, model, mode)
 
+let finds_misses ~where ~catch_misses ~visual_shiny_check =
+  if catch_misses || visual_shiny_check then Ok ()
+  else J.error "%scatch_misses false needs visual_shiny_check" where
+
 (* Fields read last first, as the decoder that raised read them: same error. *)
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* (min_advance, max_advance), attempts, capture, frame_model, catch_mode =
@@ -72,10 +77,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     Static_targets.read_shiny_ball_row ~where ~cal_ball_row ~park_on_shiny args
   in
   let* visual_shiny_check = W.visual_shiny_check ~where ~frame_model args in
-  let* () =
-    if catch_misses || visual_shiny_check then Ok ()
-    else J.error "%scatch_misses false needs visual_shiny_check" where
-  in
+  let* () = finds_misses ~where ~catch_misses ~visual_shiny_check in
   let most = W.max_ingame_offset and boot = max_boot_offset_ms in
   let* ingame_offset = opt "ingame_offset" ~low:(-most) ~high:most in
   let* seed_shift = opt "seed_shift" ~low:0 ~high:W.max_id in
@@ -86,6 +88,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let+ species, listed = Static_targets.arg ~options ~where args in
   {
     species;
+    stats_species = Static_targets.stats_species ~options species;
     tid;
     sid;
     seeds = W.seeds_or_default ~options frame_model seeds;
@@ -189,7 +192,7 @@ let calibrate_miss ~log ~persistence (plan : plan) ~label ~slot
     ~(target : Rng_calibrated_steps.rng_target) ~calibrator ~used_boot_offset_ms
     ~used_ingame_offset ~used_csf_offset
     (miss : Rng_miss_calibration.summary_miss) =
-  Rng_candy_refinement.calibrate ~log ~label ~species:plan.species
+  Rng_candy_refinement.calibrate ~log ~label ~species:plan.stats_species
     ~encounter:(miss_encounter plan.trigger)
     ~target:
       (Rng_calibrated_steps.miss_target ~seeds:plan.seeds
