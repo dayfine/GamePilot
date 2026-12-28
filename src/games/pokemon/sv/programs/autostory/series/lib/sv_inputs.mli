@@ -19,8 +19,10 @@ type t = {
           other checkpoint checks that it runs. *)
   home_arts : (Sv_readers.Home_tile.game * string) list;
       (** Both games' HOME tile art PNG bytes, to tell which one runs. *)
-  place_maps : Sv_walk_live.Point_map_files.t option;
-      (** Maps to read a dodging walk's places in ({!Place_map_dir}). *)
+  place_maps : string -> Sv_walk_live.Point_map_files.t option;
+      (** The maps to read a checkpoint's places in, by the checkpoint's id
+          ({!Place_map_dir}): its routes' set, or with no such route the only
+          set held. *)
   place_routes : (string * Sv_rules.Goal_route.t) list;
       (** The routes walked by those places ({!Place_routes}). *)
 }

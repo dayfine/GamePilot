@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "the walk: places read on a map of our own runs; the battle: fork AutoStory segment 37 checkpoint 98",
-    "notes": "Starts inside Research Station 2, before Lock 2's console, and ends before Research Station 3's door. The walk needs GAMEPILOT_SV_PLACE_MAPS, the folder of the route's maps: it steers itself from the places its pictures show and dodges wild Pok\u00e9mon."
+    "notes": "Starts inside Research Station 2, before Lock 2's console, and ends before Research Station 3's door. The walk needs GAMEPILOT_SV_PLACE_MAPS, a folder with the route's maps: it steers itself from the places its pictures show and dodges wild Pok\u00e9mon."
   },
   "checkpoint": {
     "id": "20.08-station-2-to-3",

@@ -9,6 +9,7 @@ type map = {
 
 type t = { id : string; focal : float; maps : map list }
 
+let index_file = "maps.json"
 let point_bytes = 12
 let descriptor_bytes = 128
 let file folder name = Repo_io.File_io.read (Filename.concat folder name)
@@ -82,9 +83,8 @@ let of_json folder ~where ~index json =
   else Ok { id = id_of ~index maps; focal; maps }
 
 let read folder =
-  let name = "maps.json" in
-  let where = name ^ ": " in
-  let* index = file folder name in
+  let where = index_file ^ ": " in
+  let* index = file folder index_file in
   let* json =
     Repo_io.Json_file.of_string index |> Result.map_error (fun e -> where ^ e)
   in
