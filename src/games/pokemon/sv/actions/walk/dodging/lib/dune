@@ -5,6 +5,7 @@
  (libraries
   gamepilot.effects
   gamepilot.wire
+  gamepilot.engine_run
   gamepilot.sv_rules
   gamepilot.sv_motion
   gamepilot.sv_ways

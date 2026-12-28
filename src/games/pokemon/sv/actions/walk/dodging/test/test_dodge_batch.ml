@@ -184,7 +184,7 @@ let asks_with wish_at answer walk : Walk.state =
   { walk with way = Some (Next_way.make source) }
 
 let asks ?(camera = Path_sticks.As_it_is) =
-  asks_with (fun ~t_ms:_ ~start_ms:_ -> camera)
+  asks_with (fun _ ~t_ms:_ ~start_ms:_ -> camera)
 
 let run_from start_ms : Source.run =
   {
@@ -282,13 +282,10 @@ let its_camera_wishes_once _ =
 
 (* A camera that wishes by where it is told the player is. *)
 let its_camera_hears_the_place_its_way_gave _ =
-  let left_alone = Source.camera_left_alone in
-  let wish estimate ~on_level_ground:_ ~t_ms ~start_ms:_ =
-    let by = Float.round (Estimate.at estimate ~t_ms).x in
-    (Path_sticks.Tilt { by; from = 36. }, left_alone)
-  in
   let camera =
-    { left_alone with wish; on = (fun _ -> { left_alone with wish }) }
+    Made_up_source.wishes_once (fun estimate ~t_ms ~start_ms:_ ->
+        let by = Float.round (Estimate.at estimate ~t_ms).x in
+        Tilt { by; from = 36. })
   in
   let walk = puts_it_right ~camera Nothing_new (from_the_start ()) in
   hands_over
@@ -305,7 +302,7 @@ let the_camera_moved_as_it_runs _ =
 (* A camera that wishes by the times it is told. *)
 let tells_its_times =
   asks_with
-    (fun ~t_ms ~start_ms -> Path_sticks.Tilt { by = start_ms; from = t_ms })
+    (fun _ ~t_ms ~start_ms -> Path_sticks.Tilt { by = start_ms; from = t_ms })
     Source.Nothing_new
 
 let by_when_new_sticks_would_start _ =
