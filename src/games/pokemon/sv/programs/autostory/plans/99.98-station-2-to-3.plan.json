@@ -1,0 +1,79 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "no fork checkpoint: a walk by places read on a map",
+    "notes": "Run it with --no-save-after-pass: it ends in the scene's dialog box, where the game cannot save, and the end save would press on into the scene. Start it from a save inside Research Station 2, with GAMEPILOT_SV_PLACE_MAPS naming the folder of the route's maps. The walk steers itself from the places its pictures show, dodges wild Pok\u00e9mon, and ends at the scene before Station 3."
+  },
+  "checkpoint": {
+    "id": "99.98-station-2-to-3",
+    "title": "Probe: walk from Research Station 2 to the scene before Station 3 by the route's places",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is inside Research Station 2, before Lock 2's console.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward out of the station's door.",
+        "args": {
+          "by": "on_foot",
+          "segments": [
+            {
+              "back_ms": 3200
+            }
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "Wait out the loading screen.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside_station_2",
+        "kind": "ensure_overworld",
+        "why": "Outside Research Station 2, facing the slope down.",
+        "args": {}
+      },
+      {
+        "id": "camera_low",
+        "kind": "walk",
+        "why": "Camera low, standing.",
+        "args": {
+          "by": "on_foot",
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "segments": [
+            {
+              "pitch": "low"
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_station_3",
+        "kind": "walk",
+        "why": "The route's places lead it down the slope and round the rocks to the scene before Station 3, and it ends once the scene's first dialog box is up. The box is left up.",
+        "args": {
+          "by": "on_foot",
+          "route": "station-2-to-3",
+          "wild": "flee_and_go",
+          "end": "dialog_race"
+        }
+      }
+    ]
+  }
+}

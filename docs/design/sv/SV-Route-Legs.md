@@ -1,8 +1,8 @@
 # SV: a long walk as a few legs that can be checked
 
-Status (2026-12-27): **a route is one file, with Station 2 to 3 as the first. No plan plays it yet:
-the program reads and checks it in a test.** The console runs below were steered by Python tools
-beside the program, which are not on `main`. Maps:
+Status (2026-12-27): **a route is one file, with Station 2 to 3 as the first. A probe plan walks it
+through its places; the described legs are read and checked, and steer nothing yet.** The console runs below
+are older: Python tools beside the program, which are not on `main`, steered them. Maps:
 [Area Zero atlas](../../roadmap/sv-area-zero-atlas.md).
 
 ## Why
@@ -40,8 +40,18 @@ Under `src/games/pokemon/sv/programs/autostory/`:
 share; `from.heading` is measured from that plane's ahead. For Station 2 to 3 the origin is the
 walk's own start. `level_after` marks the one place from which the ground is level to the end.
 
-The maps lie outside the repo. Places read in another set would lie elsewhere, so the ground keeps
-the set's id, a digest of its files. Nothing works out the id of the maps at hand or compares it yet.
+The maps lie outside the repo, in the folder that `GAMEPILOT_SV_PLACE_MAPS` names. Places read in
+another set would lie elsewhere, so the ground keeps the set's id, a digest of its files. A run whose
+plans name a route is refused before it starts when there are no maps, or maps with another id.
+
+A plan's walk names the route by its file:
+
+```json
+{"route": "station-2-to-3", "wild": "flee_and_go", "end": "dialog_race"}
+```
+
+It is on foot, goes on after a wild battle it fled, and with this `end` a talk ends it. It passes
+only when that is near the route's goal.
 
 `described` holds the `legs` in order, and the `landmarks` and `sights` they look for: what each
 looks like, and what reads it. A leg:
@@ -125,8 +135,7 @@ What these runs do not show:
 
 ## What the program itself does not do yet
 
-- No plan can name a route, and no step plays one.
-- It does not work out a way or lay sticks from places while it walks.
+- The described legs do not steer a walk; the places do.
 - No reader connects the ground in the picture to a leg's `shows` or `until`.
 - It has no reader for the huts.
 - It does not tell which leg it is on, or that a leg has failed.

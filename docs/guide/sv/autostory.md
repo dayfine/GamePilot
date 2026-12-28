@@ -72,10 +72,12 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 
 The runner opens the main menu when saving after a checkpoint. With saving disabled, a checkpoint that checks for free control leaves the game in the overworld.
 
+The walk from Research Station 2 to Station 3 finds its way on maps that are not in the repository: a run that includes it stops before its first checkpoint unless `GAMEPILOT_SV_PLACE_MAPS` names their folder. Without the maps, end the run at an earlier checkpoint. A run that starts with the new game takes no retries: give it `--retries 0`.
+
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 99.97-artazon-to-levincia --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 99.98-station-2-to-3 --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -88,12 +90,12 @@ If the cursor is on the run's game (`--options game=violet` for Violet, Scarlet 
 
 After a refusal, start the run's game from its save, then run again. A reload within the run restarts the game it checked. Attempts chained from a pass are not checked again.
 
-A checkpoint that passes saves the game where it ends, after its end checks, so the game can be closed between checkpoints and the next one starts from that save. 00.00-new-game is the exception: it ends in the opening movie, before the game can save. `--no-save-after-pass` skips the end save. Replaying a recorded attempt (below) makes no end save, because the attempts recorded so far had none.
+A checkpoint that passes saves the game where it ends, after its end checks, so the game can be closed between checkpoints and the next one starts from that save. Two do not: the new game ends in the opening movie, before the game can save, and the walk from Research Station 2 to Station 3 ends in a scene, so run that one on its own with `--no-save-after-pass`. `--no-save-after-pass` skips the end save. Replaying a recorded attempt (below) makes no end save, because the attempts recorded so far had none.
 
 For an offline run, give the Switch backend a video file. GamePilot uses its fake controller and records the same checkpoint events and wire log.
 
 ```sh
-gamepilot run sv.autostory --mode testing --backend switch --replay opening.mkv
+gamepilot run sv.autostory --from 00.00-new-game --to 00.01-opening-movie --mode testing --backend switch --replay opening.mkv
 ```
 
 To check a recorded attempt offline, run the following from the repository root, replacing `RUN/wire.jsonl` with the log from the checkpoint’s run folder.
@@ -270,8 +272,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.95-fly-to-artazon | Fly from Levincia to Artazon and heal |
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
+| 99.98-station-2-to-3 | Probe: walk from Research Station 2 to the scene before Station 3 by the route's places |
 
-<!-- plans: f9971101d6c5 -->
+<!-- plans: d10cf8beea56 -->
 <!-- /generated -->
 
 ## When it stops
