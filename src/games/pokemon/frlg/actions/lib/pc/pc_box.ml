@@ -39,12 +39,13 @@ let pc_top (l : Steps.look) =
   List.exists (fun t -> l.label = Some t) Steps.pc_list_tops
 
 (* Once MOVE POKéMON was chosen, a settled frame read as the overworld is the
-   box screen with a Pokémon's data shown. *)
+   box screen with a Pokémon's data shown, and one read as the box chooser is a
+   box with a yellow-green wallpaper (Savanna): nothing opens a chooser here. *)
 let move_next o (l : Steps.look) =
   let on = { o with booted = true; message_seen = false } in
   match (l.view.screen, l.view.cursor) with
   | Box_grid, _ -> Opened
-  | Overworld, _ when o.chosen -> Opened
+  | (Overworld | Box_chooser), _ when o.chosen -> Opened
   | Overworld, _ when not o.booted -> Press (A, on)
   | Text, _ -> on_message { o with booted = true }
   | Pc_list, Some 0 when pc_top l -> Press (A, on)

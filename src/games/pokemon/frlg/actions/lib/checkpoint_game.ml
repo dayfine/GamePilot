@@ -115,8 +115,7 @@ let heal t () =
       Result.bind (walk_to t nurse) (fun () ->
           Menu_input.run (Heal_and_save.heal_at_nurse ~log:t.config.log))
 
-(* The game saved from the Start menu, as between loop rounds: what a hard
-   reset ({!Effects.reset}) boots from. *)
+(* Saved from the Start menu: what a hard reset ({!Effects.reset}) boots from. *)
 let save_game t (_ : Pokemon_engine.Plan.event) (_ : Json_field.obj) =
   Game_save.save_game ~log:t.config.log ()
 
@@ -129,6 +128,7 @@ let action_context t : Game_actions.context =
     options = t.config.program_options;
     console_id = t.config.console_id;
     open_stage = t.config.open_stage;
+    last_box = ref None;
   }
 
 (* A game action that passed leaves the player where its [declared_after]

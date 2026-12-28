@@ -4,7 +4,8 @@
    party hidden, and placed; an occupied slot refused before anything is held,
    and one PKMN DATA missed refused by SHIFT with the member put back; an egg
    by its slot stored though PKMN DATA reads it blank; Box 1 found by its new
-   game's name without Stars. Deposit_slot_check on the same boxes. *)
+   game's name without Stars; a later store by way of Box 1 from the box the
+   last one left. Deposit_slot_check on the same boxes. *)
 
 open OUnit2
 open Matchers
@@ -25,6 +26,7 @@ type fake = {
   mutable holding : string option;
   mutable menu_open : bool;
   mutable closed : bool;
+  mutable turns : int;  (** Boxes turned on the title. *)
   party : string option array;
   board : (int * int, string) Hashtbl.t;
   hidden : (int * int) list;  (** Occupied, but PKMN DATA does not read. *)
@@ -45,6 +47,7 @@ let make ?(hidden = []) ?(blank = []) ?(stars = [ 1 ]) ?(late = 0)
     holding = None;
     menu_open = false;
     closed = false;
+    turns = 0;
     party;
     board;
     hidden;
@@ -79,7 +82,9 @@ let compact st =
   let members = List.filter_map Fun.id (Array.to_list st.party) in
   Array.iteri (fun i _ -> st.party.(i) <- List.nth_opt members i) st.party
 
-let turn st d = st.cur_box <- ((st.cur_box - 1 + d + 14) mod 14) + 1
+let turn st d =
+  st.turns <- st.turns + 1;
+  st.cur_box <- ((st.cur_box - 1 + d + 14) mod 14) + 1
 
 let spot = function
   | Title -> Some Box_hand.Title
@@ -176,7 +181,9 @@ let steps st : Move_pokemon.game_steps =
     close = (fun () -> st.closed <- st.area = Title && st.holding = None);
   }
 
-let run st target to_ = Party_to_box.run ~log:ignore (steps st) target to_
+let run ?(last_box = ref None) st target to_ =
+  Party_to_box.run ~log:ignore ~last_box (steps st) target to_
+
 let target : P.slot = { box = 9; pos = 13 }
 let party = [ "squirtle"; "ekans"; "pidgey"; "ekans" ]
 let opt = Option.fold ~none:"None" ~some:Fun.id
@@ -401,4 +408,44 @@ let box1_cases =
         (check_slot ~grid:false st ace_partner) );
   ]
 
-let () = run_test_tt_main ("party to box" >::: cases @ stage_cases @ box1_cases)
+(* The turns of a store at [pos] of Box [box], which must succeed. *)
+let store_turns ~last_box st species box pos =
+  st.turns <- 0;
+  says "ok" st (run ~last_box st (S.by_species species) { P.box; pos });
+  assert_that
+    (Hashtbl.find_opt st.board (box, pos))
+    (equal_to ~printer:opt (Some species));
+  st.turns
+
+let turns_are want got = assert_that got (equal_to ~printer:string_of_int want)
+
+(* Every box looked at, then from Box 7 back to Box 4. *)
+let searched_from_7_to_4 = 14 + 3
+
+let last_box_cases =
+  [
+    ( "a second store in Box 4 goes by Box 1 only" >:: fun _ ->
+      let st = make ~start_box:7 ~party [] in
+      let last_box = ref None in
+      turns_are searched_from_7_to_4 (store_turns ~last_box st "ekans" 4 0);
+      turns_are 6 (store_turns ~last_box st "pidgey" 4 1);
+      turns_are 6 (store_turns ~last_box st "squirtle" 12 13) );
+    ( "the PC opens on another box than it was left on: all looked at"
+    >:: fun _ ->
+      let st = make ~start_box:7 ~party [] in
+      let last_box = ref None in
+      ignore (store_turns ~last_box st "ekans" 4 0 : int);
+      st.cur_box <- 10;
+      let turns = store_turns ~last_box st "pidgey" 4 1 in
+      assert_that (turns >= 14) (equal_to ~printer:flag true) );
+    ( "Box 1 not found: nothing is remembered" >:: fun _ ->
+      let st = make ~stars:[] ~start_box:3 ~party [] in
+      let last_box = ref (Some 3) in
+      says "box_one_unread, repeats true" st
+        (run ~last_box st (S.by_species "ekans") target);
+      assert_that !last_box (equal_to None) );
+  ]
+
+let () =
+  run_test_tt_main
+    ("party to box" >::: cases @ stage_cases @ box1_cases @ last_box_cases)

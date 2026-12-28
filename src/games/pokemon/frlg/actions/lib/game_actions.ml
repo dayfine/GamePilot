@@ -8,6 +8,7 @@ type context = {
   options : Run_options.t;
   console_id : string option;
   open_stage : string -> (string option, string) result;
+  last_box : Party_to_box.last_box;
 }
 
 let resolve ctx member =
@@ -160,9 +161,8 @@ let pc_deposit ?boxes ctx deposit =
 let move_to_choice ctx (t : Pc_deposit_steps.target) c =
   let steps = Move_pokemon.screen_game_steps ~log:ctx.log in
   let where = Deposit_target.choice_text c in
-  match
-    Party_to_box.run ~log:ctx.log steps (as_shown t) c.Deposit_target.slot
-  with
+  let store = Party_to_box.run ~log:ctx.log ~last_box:ctx.last_box steps in
+  match store (as_shown t) c.Deposit_target.slot with
   | Ok k ->
       ctx.log (Printf.sprintf "%s stored in %s." t.species where);
       Ok (Pc_deposit_steps.in_slot ~slot:k t.species)

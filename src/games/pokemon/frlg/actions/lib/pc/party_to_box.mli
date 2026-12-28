@@ -13,14 +13,24 @@ val to_free_party_slot :
     the held Pokémon, not the slot, so only the menu tells an empty one. Fails
     as [party_return_failed] when no slot offers PLACE. *)
 
+type last_box = int option ref
+(** The box this run last left the PC on, set once a look at all 14 boxes found
+    one Box 1; [None] before that. The PC opens on the box it was left on
+    (pokefirered [StorageGetCurrentBox]). *)
+
 val open_at_box :
-  Move_pokemon.game_steps -> int -> (unit, Pokemon_engine.Failure.cause) result
-(** From the overworld facing the PC to this box's title in MOVE POKéMON, Box 1
-    found by {!Move_pokemon.find_named_box1}; when it is not, the PC is closed
-    and its cause returned. *)
+  last_box:last_box ->
+  Move_pokemon.game_steps ->
+  int ->
+  (unit, Pokemon_engine.Failure.cause) result
+(** From the overworld facing the PC to this box's title in MOVE POKéMON, by way
+    of Box 1: straight from [last_box], else (or when Box 1 is not there, after
+    a reset or another PC action) found among all 14; when it is not, the PC is
+    closed and its cause returned. *)
 
 val run :
   log:(string -> unit) ->
+  last_box:last_box ->
   Move_pokemon.game_steps ->
   Pc_deposit_steps.target ->
   Living_dex_plan.slot ->
