@@ -16,6 +16,14 @@ let rock = (3., 0.5)
 let nothing_seen : Sv_avoid.Things_seen.t =
   { pokemon = []; certain = []; doubtful = []; alert = None; sides = None }
 
+let unknown = Sv_avoid.Free_way.not_measured
+
+let room left right : Sv_avoid.Free_way.measured =
+  { left_room = Some left; right_room = Some right }
+
+(* A wild one 2 s ahead, a little to the left of the way. *)
+let one_ahead = { nothing_seen with certain = [ { ahead = 2.; side = -0.2 } ] }
+
 let after_seeing things =
   let line = Line.start ~length:20. in
   let known =
@@ -25,7 +33,7 @@ let after_seeing things =
   in
   let walk = known.walk in
   let ground : Planned.ground =
-    { room = Sv_avoid.Free_way.not_measured; rocks = []; known = known.ground }
+    { room = unknown; rocks = []; known = known.ground }
   in
   (* Looked at for 400 ms with the player kept at 2 s, for plain numbers. *)
   let look plan t_ms =

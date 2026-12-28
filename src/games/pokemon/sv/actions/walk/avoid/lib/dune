@@ -1,7 +1,7 @@
 (library
  (name sv_avoid)
  (public_name gamepilot.sv_avoid)
- (modules_without_implementation things_seen)
+ (modules_without_implementation seen_on_run things_seen)
  (libraries
   gamepilot.units
   gamepilot.sv_rules

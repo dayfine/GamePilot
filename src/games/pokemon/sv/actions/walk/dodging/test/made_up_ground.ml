@@ -12,6 +12,9 @@ let reading ?(left_hazard = false) ?(right_hazard = false) left center right :
     player_anchor = 1.;
   }
 
+(* Only the right is clear. *)
+let open_right = reading 0.1 0.2 0.9
+
 (* The picture's motion, read on the left alone: the ground stands still. *)
 let stands : Sv_avoid.Visual_stall.bands =
   { left = Some { speed_per_s = 0.; response = 1. }; right = None }

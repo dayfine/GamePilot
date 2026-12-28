@@ -43,6 +43,33 @@ let out_of_range_is_an_error _ =
     (Result.is_error (Sv_dodging.Stick_turns.presses 0. [ move (1.2, 1.) ]))
     (equal_to ~printer:string_of_bool true)
 
+let is want = equal_to ~printer:string_of_bool want
+
+let another_from_15_degrees _ =
+  let another ?(centring = false) =
+    Sv_dodging.Stick_turns.is_another ~centring
+  in
+  assert_that (another ~deg:10. 25.) (is true);
+  assert_that (another ~deg:10. (-4.)) (is false);
+  assert_that (another ~deg:10. (-5.)) (is true);
+  assert_that (another ~deg:3. 0.) (is true);
+  assert_that (another ~deg:0. 0.) (is false);
+  assert_that (another ~centring:true ~deg:10. 15.) (is true);
+  assert_that (another ~centring:true ~deg:10. 14.) (is false)
+
+let flees_at_once_from_5_degrees _ =
+  let flees = Sv_dodging.Stick_turns.flees_at_once ~was_fleeing:false in
+  assert_that (flees ~deg:20. 25.) (is true);
+  assert_that (flees ~deg:20. 24.) (is false);
+  assert_that (flees ~deg:20. (-20.)) (is true)
+
+let not_to_the_other_side_in_one_flight _ =
+  let flees = Sv_dodging.Stick_turns.flees_at_once ~was_fleeing:true in
+  assert_that (flees ~deg:20. (-20.)) (is false);
+  assert_that (flees ~deg:(-20.) 20.) (is false);
+  assert_that (flees ~deg:20. 45.) (is true);
+  assert_that (flees ~deg:20. 0.) (is true)
+
 let () =
   run_test_tt_main
     ("stick_turns"
@@ -54,4 +81,8 @@ let () =
                   sticks;
            "no turn: as recorded" >:: unturned_goes_out_as_recorded;
            "a stick out of range is an error" >:: out_of_range_is_an_error;
+           "another from 15 degrees" >:: another_from_15_degrees;
+           "flees at once from 5 degrees" >:: flees_at_once_from_5_degrees;
+           "not to the other side in one flight"
+           >:: not_to_the_other_side_in_one_flight;
          ])

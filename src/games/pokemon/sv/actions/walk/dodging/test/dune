@@ -15,6 +15,7 @@
 
 (tests
  (names
+  test_dodge_frame
   test_next_way
   test_way_start
   test_walk_so_far
@@ -27,6 +28,7 @@
   test_place_way
   test_place_way_walks)
  (modules
+  test_dodge_frame
   test_next_way
   test_way_start
   test_walk_so_far

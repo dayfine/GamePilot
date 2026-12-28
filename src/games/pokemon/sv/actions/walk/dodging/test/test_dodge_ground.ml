@@ -10,7 +10,6 @@ let is want = equal_to ~printer:string_of_bool want
 
 (* Open to the left: the ground alone asks for 10 degrees left. *)
 let open_left = reading 0.9 0.2 0.1
-let open_right = reading 0.1 0.2 0.9
 let well_off = off 0.5 seen_nothing
 let began_ms = 1_000.
 let look ?(ground = Ground.start) r = Ground.seen ground r
