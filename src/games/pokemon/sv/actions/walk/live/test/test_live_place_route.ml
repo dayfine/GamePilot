@@ -208,6 +208,47 @@ let test_a_scene_where_one_may_be_missing _ =
   assert_that (walks ~until:Dialog_if_any m) is_ok;
   assert_that (let_go_ms m) is_empty
 
+(* When the walk has stood at the route's end for half a second. *)
+let at_the_end () =
+  let at = ref infinity in
+  let ended = String.starts_with ~prefix:"way: ended" in
+  let look m =
+    if !at = infinity && List.exists ended m.lines then
+      at := m.world.t_ms +. 500.
+  in
+  (at, look)
+
+let about_the_talk m =
+  let says text line = Strings.Contains.substring line text in
+  List.filter
+    (fun line -> says "no talk came" line || says "the talk starts" line)
+    m.lines
+
+(* A wild Pokémon meets the player as it waits at the end for a talk. *)
+let test_a_battle_where_a_scene_may_be_missing _ =
+  let at, look = at_the_end () in
+  let m =
+    beside 1. (fun m ->
+        look m;
+        opens_a_battle ~at:!at m)
+  in
+  assert_that (walks ~until:Dialog_if_any m) is_ok;
+  assert_that m.world.t_ms (above !at);
+  assert_that (m.gone || m.menu) (equal_to false);
+  assert_that (about_the_talk m) (one (contains_substring "no talk came"))
+
+let test_a_fade_where_a_scene_may_be_missing _ =
+  let at, look = at_the_end () in
+  let m =
+    beside 1. (fun m ->
+        look m;
+        m.gone <- m.world.t_ms >= !at;
+        m.talk <- m.world.t_ms >= !at +. 3_000.)
+  in
+  assert_that (walks ~until:Dialog_if_any m) is_ok;
+  assert_that (about_the_talk m) (one (contains_substring "the talk starts"));
+  assert_that m.world.t_ms (below (!at +. 5_000.))
+
 (* The talk is seen within half a second of its start. *)
 let talks_from_the_end s m =
   if World.distance m.world.player { x = 5.; y = 25. } < s then m.talk <- true
@@ -349,6 +390,10 @@ let () =
            >:: test_no_scene_where_one_may_be_missing;
            "a scene where one may be missing"
            >:: test_a_scene_where_one_may_be_missing;
+           "a battle where a scene may be missing"
+           >:: test_a_battle_where_a_scene_may_be_missing;
+           "a fade where a scene may be missing"
+           >:: test_a_fade_where_a_scene_may_be_missing;
            "no scene where one must come" >:: test_no_scene_where_one_must_come;
            "a talk far from the end" >:: test_a_talk_far_from_the_end;
            "a talk just past the limit" >:: test_a_talk_past_the_limit;

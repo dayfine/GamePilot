@@ -361,5 +361,8 @@ let end_steps steps ~name ~wild : Walk_end.game_steps =
       };
     retry_over_wild_battle = retry_on_wild_battle steps ~name ~wild;
     meet_wild_battle = meet_wild_battle steps ~name ~wild;
+    off_overworld =
+      Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~wild
+        ~ride:false ~expect_talk:true;
     log = log steps ~name;
   }

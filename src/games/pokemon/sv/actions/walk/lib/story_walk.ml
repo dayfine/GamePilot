@@ -203,18 +203,26 @@ let talk_probe ~race steps =
       (steps.failed "walk_failed"
          "no dialog box after pushing forward pressing A, left and right.")
 
-(* A talk is a dialog box, or a scene that took the minimap away. *)
-let talk_shows (s : screen) = s.dialog || not s.overworld
-
-let rec watch_for_talk steps ~deadline =
-  if talk_shows (steps.read_screen ()) then true
-  else if steps.now () >= deadline then false
+(* The first screen by [deadline] with a dialog box or without the minimap: a
+   talk, a scene, or a wild battle. *)
+let rec interrupted_by steps ~deadline =
+  let screen = steps.read_screen () in
+  if screen.dialog || not screen.overworld then Some screen
+  else if steps.now () >= deadline then None
   else (
     Input.wait steps.submit Input.poll_ms;
-    watch_for_talk steps ~deadline)
+    interrupted_by steps ~deadline)
 
-let talk_within steps ~limit_ms =
-  watch_for_talk steps ~deadline:(steps.now () +. float_of_int limit_ms)
+let rec talk_within steps ~off_overworld ~limit_ms =
+  let deadline = steps.now () +. float_of_int limit_ms in
+  match interrupted_by steps ~deadline with
+  | None -> Ok false
+  | Some { overworld = true; _ } -> Ok true
+  | Some _ -> (
+      match off_overworld () with
+      | Error _ as failed -> failed
+      | Ok Sv_actions.Walk_interrupt.Talk_started -> Ok true
+      | Ok _ -> talk_within steps ~off_overworld ~limit_ms)
 
 let until_overworld steps ~limit_ms =
   repeat_until steps ~limit_ms
