@@ -78,10 +78,10 @@ let alerts ?pokemon marks bearing under =
           ]))
 
 let the_first_mark_is_the_alert _ =
-  (* 400 pixels to the right by a focal length of 1400. *)
+  (* 400 pixels to the right by a focal length of 1260. *)
   alerts ~pokemon:[ ahead; at_the_right ]
     [ over at_the_right; over ahead ]
-    15.945
+    17.613
     (is_some_and (place_of at_the_right))
 
 let an_alert_over_none_read _ = alerts [ over ahead ] 0. is_none
@@ -114,6 +114,24 @@ let the_ground_tells_its_blocked_sides _ =
   assert_that (sides false true)
     (is_some_and (match_look ~left_blocked:(is false) ~right_blocked:(is true)))
 
+let the_ground_keeps_its_sides _ =
+  let read : Sv_readers.Walkable_ground.reading =
+    {
+      left = 0.1;
+      centre = 0.6;
+      right = 0.85;
+      left_hazard = true;
+      right_hazard = false;
+      player_anchor = 0.01;
+    }
+  in
+  let ground = Ground.ground read in
+  assert_that ground.left_walkable (near 0.1);
+  assert_that ground.center_walkable (near 0.6);
+  assert_that ground.right_walkable (near 0.85);
+  assert_that ground.left_hazard (is true);
+  assert_that ground.right_hazard (is false)
+
 let () =
   run_test_tt_main
     ("Sv_walk_live.Picture_on_ground"
@@ -127,4 +145,5 @@ let () =
            >:: a_question_mark_shows_one_for_certain;
            "the ground tells its blocked sides"
            >:: the_ground_tells_its_blocked_sides;
+           "the ground keeps its sides" >:: the_ground_keeps_its_sides;
          ])

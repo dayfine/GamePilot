@@ -1,4 +1,8 @@
-(** Which wild Pokémon a mark over the overworld stands for. GamePilot's own. *)
+(** Where a mark over the overworld is, and which wild Pokémon it stands for.
+    GamePilot's own. *)
+
+val bearing : Sv_readers.Alert_mark.mark -> float
+(** Degrees right of straight on in the picture. *)
 
 val under :
   Sv_readers.Alert_mark.mark ->

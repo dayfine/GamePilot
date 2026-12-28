@@ -15,3 +15,7 @@ val things :
     the [marks] ("!") is the alert; each [curious] ("?") with no Pokémon read
     under it shows one for certain. A list left out is empty; without the
     [walkable_ground] the sides are not told. *)
+
+val ground :
+  Sv_readers.Walkable_ground.reading -> Sv_avoid.Ground_centering.reading
+(** How free the ground ahead and to each side is, as centring takes it. *)

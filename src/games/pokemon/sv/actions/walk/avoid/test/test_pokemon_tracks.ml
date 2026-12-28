@@ -116,21 +116,21 @@ let glimpses_do_not_hide_time _ =
     (Tracks.seen ~scale ~from:(from 0.) tracks [ (2., 0.) ])
     (elements_are [ field watched (float_equal 1400.) ])
 
-(* The dodge's own scale: the first of these is nearer the second track, which
-   the other sighting is nearer still. *)
+(* The first of these is nearer the second track, which the other sighting is
+   nearer still. *)
 let nearest_pair_first _ =
   let stands across = Tracks.standing ~along:2. ~across ~hits:3 in
   assert_that
-    (Tracks.seen ~from:(from 0.)
+    (Tracks.seen ~scale ~from:(from 0.)
        [ stands 0.; stands 0.6 ]
        [ (2., 0.35); (2., 0.7) ])
     (size_is 2)
 
-(* A lone sighting of the dodge's own scale is gone before 0.4 s. *)
-let the_dodge_forgets_a_stray_soon _ =
+(* A lone sighting is gone before 0.5 s. *)
+let a_stray_is_forgotten_soon _ =
   let from = from 0. in
-  let stray = Tracks.seen ~from [] [ (2., 0.) ] in
-  assert_that (Tracks.moved ~from ~dt:(ms 400.) stray) is_empty
+  let stray = Tracks.seen ~scale ~from [] [ (2., 0.) ] in
+  assert_that (Tracks.moved ~scale ~from ~dt:(ms 500.) stray) is_empty
 
 let () =
   run_test_tt_main
@@ -145,5 +145,5 @@ let () =
            "a glimpsed one is kept" >:: a_glimpsed_one_is_kept;
            "glimpses do not hide time" >:: glimpses_do_not_hide_time;
            "the nearest pair first" >:: nearest_pair_first;
-           "the dodge forgets a stray soon" >:: the_dodge_forgets_a_stray_soon;
+           "a stray is forgotten soon" >:: a_stray_is_forgotten_soon;
          ])

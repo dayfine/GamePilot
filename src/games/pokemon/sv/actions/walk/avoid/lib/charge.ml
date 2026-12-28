@@ -14,6 +14,9 @@ type chase = {
 }
 
 let chase = { speed = 0.9; lag_s = 0.3; lasts_s = 2. }
+
+(* Centres this near, in seconds of running: a battle starts. *)
+let contact = 0.35
 let step_s = 0.05
 let radians = Overworld_camera.radians
 
@@ -30,7 +33,7 @@ let apart ((x, y), (px, py)) = Float.hypot (x -. px) (y -. py)
 let contact_s runner deg =
   let rec run at places =
     if at >= chase.lasts_s then Float.infinity
-    else if apart places < Pokemon_dodge.safety.contact then at
+    else if apart places < contact then at
     else
       let now =
         if at < chase.lag_s then runner.held

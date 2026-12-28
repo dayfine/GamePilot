@@ -109,6 +109,10 @@ type path =
           back with no rest (the fork's Snow Slope Run, Segment_30.cpp, stops
           when the minimap goes); [(0, 0)] waits. With a [wild_move], a wild
           battle's menu cuts it and the rest plays after the battle. *)
+  | Named_route of { route : string }
+      (** A plan's ["route": "station-2-to-3"]: the route in the program's file
+          of this name ({!Goal_route}), by what the file says the place is read
+          by, until a talk. On foot, with [Flee_and_go] and a [Dialog_race]. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =
@@ -124,7 +128,8 @@ type until =
   | Dialog_race of { mode : mode; stick : float * float }
       (** A plan's ["end": "dialog_race"]: one continuous stick hold in [stick]
           (default [(0., 1.)] forward), cancelled via [Effects.race] the moment
-          a dialog box shows. *)
+          a dialog box shows. A walk that dodges, in mode {!Directional}, turns
+          the stick round wild Pokémon and stops once a box stayed 300 ms. *)
   | Dialog_if_any
       (** A plan's ["end": "dialog_if_any"] (on foot, after a [route] ending on
           a confirm waypoint): as [Dialog]'s route, a talk stops it; with no
@@ -213,9 +218,9 @@ type t = {
           no camera turn. Default [false]: the camera turns to each leg. *)
   dodge_pokemon : bool;
       (** A plan's ["dodge_pokemon": true] on timed sticks with
-          ["wild": "flee_and_go"]: the sticks turned around wild Pokémon, and
-          off walls and ledges even with none in view; a fall fails the walk,
-          [leg_fell]. GamePilot's own. Default [false]. *)
+          ["wild": "flee_and_go"]: the sticks turned around wild Pokémon and
+          from a rock that holds the player, then back to their line. On foot
+          every [wild] but [Fight] does so without it. GamePilot's own. *)
   no_dialog : bool;
       (** A plan's ["no_dialog": true] on timed sticks with
           ["wild": "flee_and_go"]: a dialog that cuts the leg (on open ground, a

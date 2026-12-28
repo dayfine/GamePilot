@@ -7,22 +7,53 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers
+  gamepilot.sv_motion
+  gamepilot.sv_place
+  gamepilot.sv_avoid
+  gamepilot.sv_dodging
   gamepilot.sv_walk
   gamepilot.sv_walk_live))
 
 (test
- (name test_ride_row_read)
- (modules test_ride_row_read)
- (deps ride_row_frames.jsonl)
+ (name test_live_place_log)
+ (modules test_live_place_log)
  (libraries
   ounit2
   matchers
+  gamepilot.strings
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_place
+  gamepilot.sv_readers
+  gamepilot.sv_walk
+  gamepilot.sv_walk_live))
+
+(test
+ (name test_live_place_route)
+ (modules test_live_place_route scripted_meadow scripted_source)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.effects
+  gamepilot.watch_report
+  gamepilot.session
+  gamepilot.wire
+  gamepilot.engine_run
+  gamepilot.strings
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways
+  gamepilot.sv_place
+  gamepilot.sv_avoid
+  gamepilot.sv_dodging
   gamepilot.sv_walk
   gamepilot.sv_walk_live
-  image_probe_fixtures))
+  gamepilot.sv_overworld_sim
+  gamepilot.sv_readers
+  gamepilot.sv_actions))
 
 (test
  (name test_point_map_files)
@@ -35,17 +66,22 @@
   gamepilot.sv_walk_live))
 
 (test
- (name test_live_place_log)
- (modules test_live_place_log)
+ (name test_camera_leveller)
+ (modules test_camera_leveller far_view_picture)
+ (deps camera_levels.json)
  (libraries
   ounit2
   matchers
-  gamepilot.strings
+  yojson
   gamepilot.effects
   gamepilot.wire
-  gamepilot.sv_readers
-  gamepilot.sv_walk
-  gamepilot.sv_walk_live))
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways
+  gamepilot.sv_place
+  gamepilot.sv_dodging
+  gamepilot.sv_walk_live
+  gamepilot.sv_readers))
 
 (test
  (name test_tilted_camera)
@@ -83,19 +119,67 @@
   gamepilot.sv_walk_live))
 
 (test
- (name test_camera_leveller)
- (modules test_camera_leveller far_view_picture)
- (deps camera_levels.json)
+ (name test_ride_row_read)
+ (modules test_ride_row_read)
+ (deps ride_row_frames.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_walk
+  gamepilot.sv_walk_live
+  image_probe_fixtures))
+
+(tests
+ (names
+  test_walks_dodge
+  test_walks_dodge_on_a_bend
+  test_walks_from_walls
+  test_walks_ask_their_way
+  test_tilts_on_the_run)
+ (modules
+  test_walks_dodge
+  test_walks_dodge_on_a_bend
+  test_walks_from_walls
+  test_walks_ask_their_way
+  test_tilts_on_the_run
+  scripted_meadow
+  scripted_source)
  (libraries
   ounit2
   matchers
   yojson
   gamepilot.effects
+  gamepilot.watch_report
+  gamepilot.session
   gamepilot.wire
+  gamepilot.engine_run
+  gamepilot.strings
+  gamepilot.switch
   gamepilot.sv_rules
   gamepilot.sv_motion
   gamepilot.sv_ways
   gamepilot.sv_place
+  gamepilot.sv_avoid
   gamepilot.sv_dodging
+  gamepilot.sv_walk
   gamepilot.sv_walk_live
-  gamepilot.sv_readers))
+  gamepilot.sv_overworld_sim
+  gamepilot.sv_readers
+  gamepilot.sv_actions))
+
+(test
+ (name test_planned_dodge_looks)
+ (modules test_planned_dodge_looks)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_readers
+  gamepilot.sv_motion
+  gamepilot.sv_avoid
+  gamepilot.sv_walk_live))

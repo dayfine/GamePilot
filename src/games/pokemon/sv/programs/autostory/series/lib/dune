@@ -4,7 +4,10 @@
  (libraries
   gamepilot.sv_autostory
   gamepilot.sv_actions
+  gamepilot.sv_motion
   gamepilot.sv_walk_live
+  gamepilot.sv_rules
+  gamepilot.sv_plan_format
   gamepilot.pokemon_new_game
   gamepilot.engine_expand
   gamepilot.sv_engine

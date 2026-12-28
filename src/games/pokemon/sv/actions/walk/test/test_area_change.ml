@@ -133,14 +133,17 @@ let fake_console ?fade_at_ms ?flicker_at_ms ~load_ms () =
       record_flee = ignore;
       minimap_unlocked = (fun () -> false);
       record_minimap_unlocked = ignore;
+      delays = Sv_motion.Loop_delays.on_console;
       submit;
       queue = submit;
       wait_until = ignore;
       race = (fun cs ~stop -> play ~stop cs);
       race_battle = (fun cs ~stop:_ -> play ~stop:(fun _ -> false) cs);
       race_dodging =
-        (fun _ ~started:_ ~stop:_ -> assert_failure "unexpected race_dodging");
+        (fun _ ~walk:_ ~probes:_ ~started:_ ~stop:_ ~keep:_ ->
+          assert_failure "unexpected race_dodging");
       on_land = (fun ~map:_ _ -> None);
+      with_way = (fun ~route:_ _ -> assert_failure "unexpected with_way");
       race_corridor =
         (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
       now = (fun () -> !clock);

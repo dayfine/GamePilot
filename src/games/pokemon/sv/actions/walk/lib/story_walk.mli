@@ -26,6 +26,9 @@ type mode = Sv_rules.Walk_args.mode =
   | Directional  (** The stick only. *)
   | Directional_spam_a  (** The stick held while A is mashed. *)
 
+val no_dialog_message : int -> string
+(** The failure's text when no dialog box showed within this many ms. *)
+
 val until_dialog :
   ?stick:float * float ->
   ?meet_battle:(unit -> (bool, Engine_run.Failure.cause) result) ->

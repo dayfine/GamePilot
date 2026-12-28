@@ -33,7 +33,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import video_odometry as vo
 
-# Calibrated SV third-person ground projection at 640x360 (from Overworld_camera.fitted)
+# Calibrated SV third-person ground projection at 640x360
 CAM_HEIGHT_S = 0.72    # camera height above ground in walking-seconds (~3.2 m)
 CAM_PITCH_DEG = 14.0   # downward pitch from horizontal
 CAM_BEHIND_S = 1.05    # camera distance behind player feet

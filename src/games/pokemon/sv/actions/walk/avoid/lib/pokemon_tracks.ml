@@ -42,10 +42,9 @@ let forget_behind = 3.5
 
 type scale = Track_scale.t
 
-let fixed = Track_scale.fixed
 let by_tilt = Track_scale.by_tilt
 
-let confirmed ?(scale = fixed) track =
+let confirmed ~(scale : scale) track =
   track.sure
   || track.hits >= confirm_hits
      && track.seen_for >= Time_duration.of_ms scale.confirm_over_ms
@@ -80,7 +79,7 @@ let finished ?(sure = false) ~axes ~hits ~unseen_for ~seen_for a c =
 
 (* A Pokémon coming at the walk is believed sooner than one going its way:
    its speed counts once it stands out by [closing_sigmas], another's by [other_sigmas]. *)
-let speed ?(scale = fixed) ?(pace = (0., 0.)) ~walk:(x, y) track =
+let speed ~(scale : scale) ?(pace = (0., 0.)) ~walk:(x, y) track =
   let va, vc = Frame.along_axes (-.track.axes) (track.a.vel, track.c.vel) in
   let closing =
     ((track.along -. x) *. va) +. ((track.across -. y) *. vc) < 0.
@@ -93,7 +92,7 @@ let speed ?(scale = fixed) ?(pace = (0., 0.)) ~walk:(x, y) track =
   else (0., 0.)
 
 let standing ~along ~across ~hits =
-  let side = Track_scale.fixed.camera.least_side in
+  let side = Track_scale.by_tilt.camera.least_side in
   let var = side *. side in
   let a = { (Axis_filter.fresh along var) with vv = 0. }
   and c = { (Axis_filter.fresh across var) with vv = 0. } in
@@ -132,7 +131,7 @@ let keep scale from track =
   ahead >= -.forget_behind
   && track.unseen_for <= forget_after scale seen_at track
 
-let moved ?(scale = fixed) ~from ~dt tracks =
+let moved ~(scale : scale) ~from ~dt tracks =
   List.filter (keep scale from) (List.map (drift ~dt) tracks)
 
 (* The filters along this heading: where a camera looks, its errors lie. *)
@@ -261,7 +260,7 @@ let place_left scale ~from m p =
       found_again m p t (started scale ~from ~hits:(t.hits + 1) ~seen_for p)
   | None -> found_at m p (started scale ~from ~hits:1 ~seen_for:no_time p)
 
-let seen ?(scale = fixed) ~(from : Frame.t) ?(sure = []) tracks places =
+let seen ~(scale : scale) ~(from : Frame.t) ?(sure = []) tracks places =
   let all =
     let unseen = List.map (facing from.heading) tracks in
     place_all scale ~from { unseen; found = []; left = sure @ places; sure }
@@ -273,7 +272,7 @@ let seen ?(scale = fixed) ~(from : Frame.t) ?(sure = []) tracks places =
    not kept for ever where a companion runs. *)
 let glimpsed_ms = 1500.
 
-let glimpsed ?(scale = fixed) tracks places =
+let glimpsed ~(scale : scale) tracks places =
   let at track (along, across) =
     Float.hypot (track.along -. along) (track.across -. across) <= gate.always
   in

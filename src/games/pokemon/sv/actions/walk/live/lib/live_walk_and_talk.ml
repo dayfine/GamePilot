@@ -130,7 +130,7 @@ let read_talk_menu_live ~picture () =
 let race_battle_live ~picture cs ~stop =
   let frame (m : Effects.measurements) : Sv_walk.Walk_and_talk_steps.raced_frame
       =
-    { screen = screen_of m; t_ms = m.t_ms; battle_slot = Battle_menu.read m }
+    { screen = screen_of m; measured = m; battle_slot = Battle_menu.read m }
   in
   Effects.with_probes (Battle_menu.probes ~picture) (fun () ->
       match Effects.race cs ~stop:(fun m -> stop (frame m)) with
@@ -157,7 +157,15 @@ let wait_until t =
            m.t_ms >= t)
         : Effects.awaited)
 
-let run ?(memory = memory ()) ?place_log ~picture ~log t play =
+let race_live cs ~stop =
+  match Effects.race cs ~stop:(fun m -> stop (screen_of m)) with
+  | Effects.Stopped _ -> true
+  | Effects.Finished _ -> false
+
+let no_routes ~route _ = Live_place_route.not_read ~route
+
+let run ?(memory = memory ()) ?(listeners = []) ?(with_way = no_routes) ~delays
+    ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
   let steps : Sv_walk.Walk_and_talk.game_steps =
@@ -188,16 +196,14 @@ let run ?(memory = memory ()) ?place_log ~picture ~log t play =
       record_flee = (fun ms -> memory.last_flee_ms <- Some ms);
       minimap_unlocked = (fun () -> memory.minimap_unlocked);
       record_minimap_unlocked = (fun () -> memory.minimap_unlocked <- true);
+      delays;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       queue = Effects.queue;
       wait_until;
-      race =
-        (fun cs ~stop ->
-          match Effects.race cs ~stop:(fun m -> stop (screen_of m)) with
-          | Effects.Stopped _ -> true
-          | Effects.Finished _ -> false);
+      race = race_live;
       race_battle = race_battle_live ~picture;
-      race_dodging = Live_dodge_race.race ?place_log ~picture ~screen_of;
+      race_dodging = Live_dodge_race.race ~listeners ~picture ~screen_of;
+      with_way;
       race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;
@@ -222,7 +228,7 @@ let olive_roll steps ~picture ~name =
       Sv_walk.Olive_course.run (olive_steps steps ~name))
 
 (* A save that works sends what it always did, so recorded replays match. *)
-let end_save ~picture ~log t () =
+let end_save ~delays ~picture ~log t () =
   let save = Sv_actions.Live_tutorial_save.run ~picture ~log in
   let clear steps =
     Sv_walk.Walk_wild_battle.clear
@@ -231,6 +237,6 @@ let end_save ~picture ~log t () =
   match save () with
   | Ok () -> Ok ()
   | Error _ as failed -> (
-      match run ~picture ~log t clear with
+      match run ~delays ~picture ~log t clear with
       | Ok () -> save ()
       | Error _ -> failed)

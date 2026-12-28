@@ -30,7 +30,7 @@ let motion t = t.motion
 let sticks t = t.sent
 let for_belief { motion; sent; _ } : Place_belief.sticks = { motion; sent }
 let at t ~t_ms = Place_belief.at (for_belief t) t.belief ~t_ms
-let origin : Sv_motion.Goal_walk.pose = { x = 0.; y = 0.; heading = 0. }
+let origin = Sv_motion.Walk_pose.origin
 
 (* Both run from one place, so a place read since [asked_ms] moves both. *)
 let reckoned t ~asked_ms ~start_ms ~now_ms : Sv_motion.Goal_walk.pose =
@@ -110,6 +110,7 @@ let take t picture =
   { t with belief = Place_belief.take (for_belief t) t.belief picture }
 
 let due t ~t_ms = Place_belief.due (for_belief t) t.belief ~t_ms
+let last_verdict t = Place_belief.last_verdict t.belief
 
 let set_down t ~error ~t_ms pose =
   { t with belief = Place_belief.start ~error ~t_ms pose }

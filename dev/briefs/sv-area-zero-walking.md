@@ -20,7 +20,7 @@ disabled). Checked by `sh dev/lib/brief-check.sh check`.
 ## 2. Cheaper tiers
 
 - Tier: Tier 0 OCaml unit and kinematic tests (`dune runtest games/pokemon/sv`, ~2 s)
-  - Can test: `Yaw_compass` far-band integration, `Battle_heading` post-flee taps, `Dodge_sticks` / `Pokemon_dodge` steering math, visual `Stall_watch` state machine, and plan-format decoding.
+  - Can test: `Yaw_compass` far-band integration, `Battle_heading` post-flee taps, `Dodge_sticks` / `Planned_dodge` steering math, visual `Stall_watch` state machine, and plan-format decoding.
   - Cannot test: real Switch pixel lighting, Scarlet/Violet colour differences, wild-Pokémon spawn timing, or 3D ledge/camera physics.
   - Predicts above: catches 100% of steering-math and plan-format regressions before touching Tier 1 or Console A.
 - Tier: Tier 1 real-frame sequence replay (`python3 dev/sv/eval_corridor_recordings.py --benchmark-default`, ~5 s)
