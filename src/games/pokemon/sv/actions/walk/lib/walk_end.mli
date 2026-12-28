@@ -27,7 +27,8 @@ type game_steps = {
     (stick:float * float -> ms:int -> (unit, Engine_run.Failure.cause) result)
     option;
       (** The stick held for [ms] or to a talk, turned round the wild Pokémon in
-          the way: for ["end": "dialog_race"] of a walk that dodges. *)
+          the way: for ["end": "dialog_race"] of a walk that dodges, in mode
+          ["directional"]. *)
   log : string -> unit;  (** One of the event's log lines. *)
 }
 (** What a walk's end reads and does in the game. *)
@@ -39,7 +40,7 @@ val finish :
   game_steps ->
   Sv_rules.Walk_args.until option ->
   (unit, Engine_run.Failure.cause) result
-(** The walk's end, [Ok ()] at once for [None] and, after {!talk_watch_ms}'s
-    watch, for [Dialog_if_any]; a dialog box waited 20 s at most, the overworld
-    after an [Area_change] 30 s. Fails as the end's own check does
-    ([walk_failed], [door_failed], [overworld_failed], [walk_no_end]). *)
+(** The walk's end: nothing for [None], {!talk_watch_ms}'s watch for
+    [Dialog_if_any], the stick held 20 s at most for a dialog box, the overworld
+    after an [Area_change] waited 30 s. Fails as the end's own check does, or as
+    [push_dodging] does. *)

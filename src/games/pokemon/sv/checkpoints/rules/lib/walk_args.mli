@@ -124,7 +124,8 @@ type until =
   | Dialog_race of { mode : mode; stick : float * float }
       (** A plan's ["end": "dialog_race"]: one continuous stick hold in [stick]
           (default [(0., 1.)] forward), cancelled via [Effects.race] the moment
-          a dialog box shows. *)
+          a dialog box shows. A walk that dodges, in mode {!Directional}, turns
+          the stick round wild Pokémon and stops once a box stayed 300 ms. *)
   | Dialog_if_any
       (** A plan's ["end": "dialog_if_any"] (on foot, after a [route] ending on
           a confirm waypoint): as [Dialog]'s route, a talk stops it; with no

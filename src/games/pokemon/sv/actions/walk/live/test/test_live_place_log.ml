@@ -158,10 +158,9 @@ let played ?(stops = false) ?second_walk
       Estimate.sent !estimate
         { asked_ms = t_ms; from_ms = t_ms; moves = [ ahead_for_a_second ] }
   in
-  (* As the walk does, it tells its estimate when the sticks were let go. *)
-  let stop estimate (frame : Sv_walk.Walk_and_talk_steps.raced_frame) _ =
-    if stops then
-      estimate := Estimate.let_go !estimate ~at_ms:frame.measured.t_ms;
+  let stopped_ms = ref None in
+  let stop (frame : Sv_walk.Walk_and_talk_steps.raced_frame) _ =
+    if stops then stopped_ms := Some frame.measured.t_ms;
     stops
   in
   let race listeners i _ =
@@ -172,8 +171,13 @@ let played ?(stops = false) ?second_walk
          ~screen_of:(fun _ -> screen)
          [ ahead ]
          ~walk:{ estimate; course = (fun ~t_ms:_ -> None) }
-         ~probes:[] ~started:(started estimate) ~stop:(stop estimate) ~keep:None
-        : bool)
+         ~probes:[] ~started:(started estimate) ~stop ~keep:None
+        : bool);
+    (* As the walk does, after the race. *)
+    Option.iter
+      (fun at_ms -> estimate := Estimate.let_go !estimate ~at_ms)
+      !stopped_ms;
+    stopped_ms := None
   in
   let walk () =
     Live.holding ~delays ~picture
