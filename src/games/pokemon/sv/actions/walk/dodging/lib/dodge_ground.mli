@@ -22,6 +22,9 @@ val turn :
     it, {!centres} holds and the sticks sent last have started, at [began_ms].
     Otherwise [want], or none when that leads towards a wall or a drop. *)
 
+val dodges : Known_on_plane.t -> t_ms:float -> bool
+(** Whether the walk dodges a Pokémon or runs from a "!" then. *)
+
 val centres : t -> Known_on_plane.t -> bool
 (** Whether the ground seen so far leans to one side, or has a wall or a drop on
     one side only, and the walk is well off its line. Near the line it is never

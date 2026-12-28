@@ -69,6 +69,10 @@ val progress : deg:float -> ms:float -> float
     running straight: at least a share of [ms], so a walk turned aside for long
     still ends by its clock. *)
 
+val laid : t -> Sv_motion.Recorded_path.t -> t
+(** The walk against another line of the same plane, its stick and the turn held
+    as they were ({!Sv_motion.Walk_pose.laid}). *)
+
 val onto : t -> stick:float * float -> Sv_motion.Recorded_path.t -> t
 (** The walk on the line of a new stretch of its sticks, whose first moving one
     is this ({!Sv_motion.Walk_pose.onto}). *)
