@@ -181,6 +181,7 @@ let not_run =
     );
     ( "Station_huts",
       "its probe needs the grass edge of the same picture: a second pass" );
+    ("Grass_ahead", "shares of grass by direction, not a yes or no");
     ("Digit_shapes", "digits in a box another reader places");
     ("Gray_pgm", "a file format");
     ("Map_ground", "reads a reference map, not a frame");

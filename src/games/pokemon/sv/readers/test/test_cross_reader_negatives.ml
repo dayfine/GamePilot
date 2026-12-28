@@ -155,7 +155,9 @@ let minimap_overlaps =
     objective "overworld" (Only ("stairs-below" :: orthworm_frames));
     ball "grass-edge" (All_but [ "battle-menu" ]);
     north "grass-edge" (All_but [ "battle-menu" ]);
+    ball "grass-ahead" All;
     ball "station-huts" (All_but [ "close-from-below" ]);
+    north "grass-ahead" All;
     north "station-huts" (All_but [ "close-from-below" ]);
   ]
 
@@ -208,6 +210,7 @@ let known_defects =
     defect "Lock_plate" "a pale pill-sized patch reads as the level pill"
       [
         ("alert-mark-shade", 1);
+        ("grass-ahead", 1);
         ("map_app", 2);
         ("overworld", 4);
         ("remember-moves", 1);
