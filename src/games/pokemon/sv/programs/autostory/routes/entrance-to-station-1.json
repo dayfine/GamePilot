@@ -85,10 +85,7 @@
         "go": {
           "heading_deg": [0, -30]
         },
-        "shows": {
-          "surface": "grass",
-          "at_least": 0.5
-        },
+        "drop": ["right"],
         "until": {
           "heading_deg": -46
         }
@@ -99,13 +96,10 @@
         "go": {
           "heading_deg": [-46]
         },
-        "shows": {
-          "surface": "grass",
-          "at_least": 0.5
-        },
+        "slope": "down",
+        "drop": ["right"],
         "until": {
-          "surface": "grass",
-          "at_most": 0.2
+          "ground": "bare"
         }
       },
       {
@@ -114,13 +108,8 @@
         "go": {
           "heading_deg": [-48]
         },
-        "shows": {
-          "surface": "grass",
-          "at_most": 0.2
-        },
         "until": {
-          "surface": "grass",
-          "at_least": 0.5
+          "ground": "grass"
         }
       },
       {
@@ -128,10 +117,7 @@
         "go": {
           "heading_deg": [-9]
         },
-        "shows": {
-          "surface": "grass",
-          "at_least": 0.5
-        },
+        "drop": ["right"],
         "until": {
           "heading_deg": -45
         }
@@ -141,13 +127,9 @@
         "go": {
           "heading_deg": [-49, -80, -45, -10]
         },
-        "shows": {
-          "surface": "grass",
-          "at_least": 0.5
-        },
+        "drop": ["right"],
         "until": {
-          "surface": "grass",
-          "at_most": 0.2
+          "ground": "bare"
         }
       },
       {
@@ -156,9 +138,9 @@
         "go": {
           "heading_deg": [18, 53, 83, 56]
         },
-        "shows": {
-          "landmark": "huts"
-        },
+        "slope": "down",
+        "drop": ["right"],
+        "confirm": ["huts"],
         "until": {
           "sight": "dialog"
         }
@@ -168,8 +150,7 @@
       {
         "landmark": "huts",
         "looks": "the station's white huts, each with a dark stripe along its wall",
-        "read_by": "far_view.huts",
-        "on_legs": ["down the dirt slope to the huts"]
+        "read_by": "station_huts"
       }
     ],
     "sights": [

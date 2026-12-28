@@ -58,16 +58,16 @@ let headings =
         (List.map (fun l -> l.headings_deg) route.legs)
         (equal_to [ [ 70.; 95.; 55. ]; [ 30. ]; [ 20.; -35. ]; [ -35. ] ]))
 
-let shown =
+let warnings =
   station_2_to_3 (fun route ->
       assert_that
-        (List.map (fun l -> l.shows) route.legs)
+        (List.map (fun l -> (l.keep, l.slope, l.drop, l.confirm)) route.legs)
         (equal_to
            [
-             Shows_grass (At_least 0.5);
-             Shows_grass (At_most 0.2);
-             Shows_grass (At_least 0.5);
-             Shows_landmark "huts";
+             (None, Some Down, [ Left ], []);
+             (None, None, [], []);
+             (None, None, [], []);
+             (None, None, [], [ "huts" ]);
            ]))
 
 let ends =
@@ -76,8 +76,8 @@ let ends =
         (List.map (fun l -> l.until) route.legs)
         (equal_to
            [
-             Until_grass (At_most 0.2);
-             Until_grass (At_least 0.5);
+             Until_ground Bare;
+             Until_ground Grass;
              Until_heading (-35.);
              Until_sight "dialog";
            ]))
@@ -85,8 +85,8 @@ let ends =
 let described =
   station_2_to_3 (fun { landmarks; sights; _ } ->
       assert_that
-        ( List.map (fun (l : landmark) -> l.name) landmarks,
-          List.map (fun (s : sight) -> s.name) sights )
+        ( List.map (fun (l : cue) -> l.name) landmarks,
+          List.map (fun (s : cue) -> s.name) sights )
         (equal_to ([ "huts" ], [ "dialog" ])))
 
 let suite =
@@ -95,7 +95,7 @@ let suite =
        @ [
            "station-2-to-3 places" >:: places;
            "station-2-to-3 headings" >:: headings;
-           "station-2-to-3 shows" >:: shown;
+           "station-2-to-3 warnings" >:: warnings;
            "station-2-to-3 ends" >:: ends;
            "station-2-to-3 landmarks and sights" >:: described;
          ]

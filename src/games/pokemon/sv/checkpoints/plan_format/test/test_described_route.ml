@@ -8,38 +8,56 @@ open Sv_rules.Described_route
 
 let first_leg =
   {|{"leg": "to the river", "note": "past the boulder",
-     "go": {"heading_deg": [70, -35.5]},
-     "shows": {"surface": "grass", "at_least": 0.5},
-     "until": {"surface": "grass", "at_most": 0.2}}|}
+     "go": {"heading_deg": [70, -35.5]}, "keep": "left", "slope": "down",
+     "drop": ["left", "right"], "confirm": ["tree"],
+     "until": {"ground": "bare"}}|}
 
 let turning_leg =
-  {|{"leg": "round the bend", "go": {"heading_deg": [-180]},
-     "shows": {"surface": "grass", "at_most": 1},
-     "until": {"heading_deg": 180}}|}
+  {|{"leg": "round the bend", "go": {"heading_deg": [-180]}, "keep": "right",
+     "slope": "up", "drop": [], "until": {"heading_deg": 180}}|}
+
+let lawn_leg =
+  {|{"leg": "over the lawn", "go": {"heading_deg": [0]},
+     "until": {"landmark": "huts"}}|}
 
 let last_leg =
   {|{"leg": "to the huts", "go": {"heading_deg": [0]},
-     "shows": {"landmark": "huts"}, "until": {"sight": "dialog"}}|}
+     "until": {"sight": "dialog"}}|}
 
 let route_of legs = Printf.sprintf {|"legs": [%s]|} (String.concat ", " legs)
 
 let huts =
-  {|{"landmark": "huts", "looks": "white huts", "read_by": "hut finder",
-     "on_legs": ["to the huts"]}|}
+  {|{"landmark": "huts", "looks": "white huts", "read_by": "hut finder"}|}
+
+let tree = {|{"landmark": "tree", "looks": "a tree by a beam of light"}|}
 
 let dialog =
   {|{"sight": "dialog", "looks": "a text box", "read_by": "dialog reader"}|}
 
-let landmarks_of ?(huts = huts) ?(dialog = dialog) () =
-  Printf.sprintf {|"landmarks": [%s], "sights": [%s]|} huts dialog
+let landmarks_of ?(landmarks = [ huts; tree ]) ?(sights = [ dialog ]) () =
+  Printf.sprintf {|"landmarks": [%s], "sights": [%s]|}
+    (String.concat ", " landmarks)
+    (String.concat ", " sights)
 
 let decode ?(landmarks = landmarks_of ()) route =
   Printf.sprintf {|{"described": {%s, %s}}|} route landmarks
   |> Yojson.Safe.from_string |> Yojson.Safe.Util.to_assoc
   |> Sv_plan_format.Described_route_decode.described ~where:"f: "
 
-let good = route_of [ first_leg; turning_leg; last_leg ]
+let good = route_of [ first_leg; turning_leg; lawn_leg; last_leg ]
 let show_error = function Ok () -> "Ok" | Error e -> "Error " ^ e
+
+let plain name =
+  {
+    name;
+    note = None;
+    headings_deg = [ 0. ];
+    keep = None;
+    slope = None;
+    drop = [];
+    confirm = [];
+    until = Until_ground Grass;
+  }
 
 let decodes _ =
   assert_that
@@ -51,23 +69,21 @@ let decodes _ =
               name = "to the river";
               note = Some "past the boulder";
               headings_deg = [ 70.; -35.5 ];
-              shows = Shows_grass (At_least 0.5);
-              until = Until_grass (At_most 0.2);
+              keep = Some Left;
+              slope = Some Down;
+              drop = [ Left; Right ];
+              confirm = [ "tree" ];
+              until = Until_ground Bare;
             };
             {
-              name = "round the bend";
-              note = None;
+              (plain "round the bend") with
               headings_deg = [ -180. ];
-              shows = Shows_grass (At_most 1.);
+              keep = Some Right;
+              slope = Some Up;
               until = Until_heading 180.;
             };
-            {
-              name = "to the huts";
-              note = None;
-              headings_deg = [ 0. ];
-              shows = Shows_landmark "huts";
-              until = Until_sight "dialog";
-            };
+            { (plain "over the lawn") with until = Until_landmark "huts" };
+            { (plain "to the huts") with until = Until_sight "dialog" };
           ]))
 
 let decodes_landmarks _ =
@@ -82,7 +98,11 @@ let decodes_landmarks _ =
                 name = "huts";
                 looks = "white huts";
                 read_by = Some "hut finder";
-                on_legs = [ "to the huts" ];
+              };
+              {
+                name = "tree";
+                looks = "a tree by a beam of light";
+                read_by = None;
               };
             ],
             [
@@ -93,8 +113,7 @@ let decodes_landmarks _ =
               };
             ] )))
 
-(* Each kind is looked up on its own, so a name may be used once in each; and
-   a landmark may be looked for on legs that do not show it. *)
+(* Each kind is looked up on its own, so a name may be used once in each. *)
 let takes landmarks _ =
   assert_that
     (Result.map ignore (decode ~landmarks good))
@@ -106,14 +125,12 @@ let refused ?landmarks route error _ =
     (equal_to ~printer:show_error (Error error))
 
 (* A route of one leg, whose parts are given or good. *)
-let one ?(go = {|{"heading_deg": [0]}|})
-    ?(shows = {|{"surface": "grass", "at_least": 0.5}|})
-    ?(until = {|{"heading_deg": 0}|}) ?(more = "") () =
+let one ?(go = {|{"heading_deg": [0]}|}) ?(until = {|{"heading_deg": 0}|})
+    ?(more = {|"confirm": ["huts", "tree"]|}) () =
   route_of
     [
-      Printf.sprintf
-        {|{"leg": "to the huts", "go": %s, "shows": %s, "until": %s%s}|} go
-        shows until more;
+      Printf.sprintf {|{"leg": "to the huts", "go": %s, "until": %s, %s}|} go
+        until more;
     ]
 
 let heading_error n =
@@ -137,23 +154,26 @@ let needs key =
     (equal_to ~printer:show_error
        (Error (Printf.sprintf "f: described.%s is missing." key)))
 
+let one_end =
+  "f: described.legs[0].until must have one of ground, heading_deg, landmark \
+   and sight."
+
 let route_refusals =
   [
     ( "an unknown field",
       good ^ {|, "room": 1|},
       "f: described.room is not a known field." );
     ( "an unknown field of a leg",
-      one ~more:{|, "pass": []|} (),
-      "f: described.legs[0].pass is not a known field." );
+      one ~more:{|"shows": {"landmark": "huts"}|} (),
+      "f: described.legs[0].shows is not a known field." );
     ( "an unknown field of go",
       one ~go:{|{"heading_deg": [0], "bends": "left"}|} (),
       "f: described.legs[0].go.bends is not a known field." );
-    ( "an unknown field of a surface",
-      one ~shows:{|{"surface": "grass", "at_least": 0.5, "for_s": 1}|} (),
-      "f: described.legs[0].shows.for_s is not a known field." );
     ( "a second kind of end",
       one ~until:{|{"heading_deg": 0, "sight": "dialog"}|} (),
-      "f: described.legs[0].until.sight is not a known field." );
+      one_end );
+    ("an end of no known kind", one ~until:{|{"surface": "grass"}|} (), one_end);
+    ("an end that says nothing", one ~until:"{}" (), one_end);
     ("no legs", route_of [], "f: described.legs must not be empty.");
     ("no headings", one ~go:{|{"heading_deg": []}|} (), no_headings);
     ("a heading outside a list", one ~go:{|{"heading_deg": 30}|} (), no_headings);
@@ -167,97 +187,76 @@ let route_refusals =
       one ~until:{|{"heading_deg": 181}|} (),
       "f: described.legs[0].until.heading_deg must be a number from -180 to \
        180." );
-    ( "no shows",
-      route_of
-        [
-          {|{"leg": "to the huts", "go": {"heading_deg": [0]},
-             "until": {"heading_deg": 0}}|};
-        ],
-      "f: described.legs[0].shows is missing." );
     ( "no until",
-      route_of
-        [
-          {|{"leg": "to the huts", "go": {"heading_deg": [0]},
-             "shows": {"landmark": "huts"}}|};
-        ],
+      route_of [ {|{"leg": "to the huts", "go": {"heading_deg": [0]}}|} ],
       "f: described.legs[0].until is missing." );
-    ( "a share over 1",
-      one ~shows:{|{"surface": "grass", "at_least": 1.1}|} (),
-      "f: described.legs[0].shows.at_least must be a number from 0 to 1." );
-    ( "a share under 0",
-      one ~until:{|{"surface": "grass", "at_most": -0.1}|} (),
-      "f: described.legs[0].until.at_most must be a number from 0 to 1." );
-    ( "a surface without a share",
-      one ~shows:{|{"surface": "grass"}|} (),
-      "f: described.legs[0].shows.surface needs one of at_least and at_most." );
-    ( "a surface nothing reads",
-      one ~until:{|{"surface": "rock_trail", "at_least": 0.5}|} (),
-      "f: described.legs[0].until.surface: a described route takes only grass, \
-       not \"rock_trail\"." );
+    ( "a ground that has no name here",
+      one ~until:{|{"ground": "sand"}|} (),
+      "f: described.legs[0].until.ground must be grass or bare, not \"sand\"."
+    );
+    ( "a side to keep that is no side",
+      one ~more:{|"keep": "middle"|} (),
+      "f: described.legs[0].keep must be left or right, not \"middle\"." );
+    ( "a slope that is neither down nor up",
+      one ~more:{|"slope": "steep"|} (),
+      "f: described.legs[0].slope must be down or up, not \"steep\"." );
+    ( "a drop on no side",
+      one ~more:{|"drop": ["left", "ahead"]|} (),
+      "f: described.legs[0].drop must be left or right, not \"ahead\"." );
     ( "two legs of one name",
       route_of [ first_leg; last_leg; last_leg ],
       "f: described: two legs are named \"to the huts\"." );
-    ( "a landmark that is not described",
-      one ~shows:{|{"landmark": "tower"}|} (),
+    ( "a landmark to confirm that is not described",
+      one ~more:{|"confirm": ["huts", "tower"]|} (),
       "f: described: leg \"to the huts\": the landmark \"tower\" is not \
        described." );
+    ( "a landmark as the end that is not described",
+      one ~until:{|{"landmark": "tower"}|} (),
+      "f: described: leg \"to the huts\": the landmark \"tower\" is not \
+       described." );
+    ( "a landmark as the end that nothing reads",
+      one ~until:{|{"landmark": "tree"}|} (),
+      "f: described: landmark \"tree\": read_by names no reader, but it ends \
+       the leg \"to the huts\"." );
     ( "a sight that is not described",
       one ~until:{|{"sight": "fade"}|} (),
       "f: described: leg \"to the huts\": the sight \"fade\" is not described."
     );
   ]
 
-let unread_huts read_by =
-  landmarks_of
-    ~huts:
-      (Printf.sprintf
-         {|{"landmark": "huts", "looks": "white huts",%s
-            "on_legs": ["to the huts"]}|}
-         read_by)
-    ()
-
-let huts_on legs =
-  landmarks_of
-    ~huts:
-      (Printf.sprintf
-         {|{"landmark": "huts", "looks": "white huts", "read_by": "hut finder",
-            "on_legs": [%s]}|}
-         legs)
-    ()
-
 let landmark_refusals =
   [
-    ( "a landmark nothing reads",
-      unread_huts "",
-      "f: described: landmark \"huts\": read_by names no reader, but the leg \
-       \"to the huts\" looks for it." );
-    ( "a landmark with an empty reader",
-      unread_huts {| "read_by": " ",|},
-      "f: described: landmark \"huts\": read_by names no reader, but the leg \
-       \"to the huts\" looks for it." );
+    ( "an end whose reader has no name",
+      landmarks_of
+        ~landmarks:
+          [ {|{"landmark": "huts", "looks": "huts", "read_by": " "}|}; tree ]
+        (),
+      "f: described: landmark \"huts\": read_by names no reader, but it ends \
+       the leg \"over the lawn\"." );
     ( "a sight nothing reads",
-      landmarks_of ~dialog:{|{"sight": "dialog", "looks": "a text box"}|} (),
-      "f: described: sight \"dialog\": read_by names no reader, but the leg \
-       \"to the huts\" looks for it." );
+      landmarks_of ~sights:[ {|{"sight": "dialog", "looks": "a text box"}|} ] (),
+      "f: described: sight \"dialog\": read_by names no reader, but it ends \
+       the leg \"to the huts\"." );
     ( "two landmarks of one name",
-      landmarks_of ~huts:(huts ^ ", " ^ huts) (),
+      landmarks_of ~landmarks:[ huts; tree; huts ] (),
       "f: described: two landmarks are named \"huts\"." );
     ( "two sights of one name",
-      landmarks_of ~dialog:(dialog ^ ", " ^ dialog) (),
+      landmarks_of ~sights:[ dialog; dialog ] (),
       "f: described: two sights are named \"dialog\"." );
-    ( "a landmark on a leg that is not there",
-      huts_on {|"to the huts", "to the tower"|},
-      "f: described: landmark \"huts\": there is no leg \"to the tower\"." );
-    ( "a landmark shown on a leg that on_legs leaves out",
-      huts_on {|"round the bend"|},
-      "f: described: landmark \"huts\": the leg \"to the huts\" shows it, but \
-       on_legs leaves that leg out." );
+    ( "a landmark no leg names",
+      landmarks_of
+        ~landmarks:[ huts; tree; {|{"landmark": "tower", "looks": "tall"}|} ]
+        (),
+      "f: described: landmark \"tower\": no leg names it." );
     ( "an unknown field of a landmark",
-      unread_huts {| "at": [1, 2],|},
+      landmarks_of
+        ~landmarks:[ {|{"landmark": "huts", "looks": "huts", "at": [1, 2]}|} ]
+        (),
       "f: described.landmarks[0].at is not a known field." );
     ( "an unknown field of a sight",
       landmarks_of
-        ~dialog:{|{"sight": "dialog", "looks": "a text box", "for_s": 1}|} (),
+        ~sights:[ {|{"sight": "dialog", "looks": "a text box", "for_s": 1}|} ]
+        (),
       "f: described.sights[0].for_s is not a known field." );
   ]
 
@@ -269,13 +268,12 @@ let suite =
          "a sight may have a landmark's name"
          >:: takes
                (landmarks_of
-                  ~dialog:
-                    (dialog
-                   ^ {|, {"sight": "huts", "looks": "a sign", "read_by": "x"}|}
-                    )
+                  ~sights:
+                    [
+                      dialog;
+                      {|{"sight": "huts", "looks": "a sign", "read_by": "x"}|};
+                    ]
                   ());
-         "a landmark may be on more legs than show it"
-         >:: takes (huts_on {|"round the bend", "to the huts"|});
        ]
        @ List.map needs [ "legs"; "landmarks"; "sights" ]
        @ List.map

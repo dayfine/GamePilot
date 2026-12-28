@@ -85,13 +85,11 @@
         "go": {
           "heading_deg": [0, -20, -70, -60, -90, -105]
         },
-        "shows": {
-          "surface": "grass",
-          "at_least": 0.5
-        },
+        "keep": "left",
+        "drop": ["left"],
+        "confirm": ["tree with the beam"],
         "until": {
-          "surface": "grass",
-          "at_most": 0.2
+          "ground": "bare"
         }
       },
       {
@@ -100,13 +98,10 @@
         "go": {
           "heading_deg": [-105, -120]
         },
-        "shows": {
-          "surface": "grass",
-          "at_most": 0.2
-        },
+        "slope": "down",
+        "drop": ["left"],
         "until": {
-          "surface": "grass",
-          "at_least": 0.5
+          "ground": "grass"
         }
       },
       {
@@ -114,16 +109,24 @@
         "go": {
           "heading_deg": [-120, -125]
         },
-        "shows": {
-          "surface": "grass",
-          "at_least": 0.5
-        },
+        "drop": ["left", "right"],
+        "confirm": ["huts"],
         "until": {
           "sight": "dialog"
         }
       }
     ],
-    "landmarks": [],
+    "landmarks": [
+      {
+        "landmark": "tree with the beam",
+        "looks": "a tree on the left, with a beam of light close to its right"
+      },
+      {
+        "landmark": "huts",
+        "looks": "the station's white huts, each with a dark stripe along its wall",
+        "read_by": "station_huts"
+      }
+    ],
     "sights": [
       {
         "sight": "dialog",

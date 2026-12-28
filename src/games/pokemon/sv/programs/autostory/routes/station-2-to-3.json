@@ -70,13 +70,10 @@
         "go": {
           "heading_deg": [70, 95, 55]
         },
-        "shows": {
-          "surface": "grass",
-          "at_least": 0.5
-        },
+        "slope": "down",
+        "drop": ["left"],
         "until": {
-          "surface": "grass",
-          "at_most": 0.2
+          "ground": "bare"
         }
       },
       {
@@ -84,23 +81,14 @@
         "go": {
           "heading_deg": [30]
         },
-        "shows": {
-          "surface": "grass",
-          "at_most": 0.2
-        },
         "until": {
-          "surface": "grass",
-          "at_least": 0.5
+          "ground": "grass"
         }
       },
       {
         "leg": "round the left bend",
         "go": {
           "heading_deg": [20, -35]
-        },
-        "shows": {
-          "surface": "grass",
-          "at_least": 0.5
         },
         "until": {
           "heading_deg": -35
@@ -111,9 +99,7 @@
         "go": {
           "heading_deg": [-35]
         },
-        "shows": {
-          "landmark": "huts"
-        },
+        "confirm": ["huts"],
         "until": {
           "sight": "dialog"
         }
@@ -123,8 +109,7 @@
       {
         "landmark": "huts",
         "looks": "the station's white huts, each with a dark stripe along its wall",
-        "read_by": "far_view.huts",
-        "on_legs": ["over the lawn to the huts"]
+        "read_by": "station_huts"
       }
     ],
     "sights": [

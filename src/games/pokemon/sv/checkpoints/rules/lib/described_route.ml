@@ -1,28 +1,26 @@
-type share = At_least of float | At_most of float
-type shows = Shows_grass of share | Shows_landmark of string
+type side = Left | Right
+type slope = Down | Up
+type ground = Grass | Bare
 
 type until =
-  | Until_grass of share
+  | Until_ground of ground
   | Until_heading of float
+  | Until_landmark of string
   | Until_sight of string
 
 type leg = {
   name : string;
   note : string option;
   headings_deg : float list;
-  shows : shows;
+  keep : side option;
+  slope : slope option;
+  drop : side list;
+  confirm : string list;
   until : until;
 }
 
-type landmark = {
-  name : string;
-  looks : string;
-  read_by : string option;
-  on_legs : string list;
-}
-
-type sight = { name : string; looks : string; read_by : string option }
-type t = { legs : leg list; landmarks : landmark list; sights : sight list }
+type cue = { name : string; looks : string; read_by : string option }
+type t = { legs : leg list; landmarks : cue list; sights : cue list }
 
 let ( let* ) = Result.bind
 let error format = Printf.ksprintf Result.error format
@@ -39,52 +37,47 @@ let rec twice = function
   | name :: rest -> if List.mem name rest then Some name else twice rest
 
 let check_names { legs; landmarks; sights } =
-  let legs = List.map (fun (l : leg) -> l.name) legs in
-  let landmarks = List.map (fun (l : landmark) -> l.name) landmarks in
-  let sights = List.map (fun (s : sight) -> s.name) sights in
-  match (twice legs, twice landmarks, twice sights) with
+  let cues = List.map (fun (cue : cue) -> cue.name) in
+  let legs = List.map (fun (leg : leg) -> leg.name) legs in
+  match (twice legs, twice (cues landmarks), twice (cues sights)) with
   | Some name, _, _ -> error "two legs are named %S" name
   | None, Some name, _ -> error "two landmarks are named %S" name
   | None, None, Some name -> error "two sights are named %S" name
   | None, None, None -> Ok ()
 
-let read ~leg ~kind name = function
+let described ~leg ~kind cues name =
+  match List.find_opt (fun (cue : cue) -> cue.name = name) cues with
+  | None -> error "leg %S: the %s %S is not described" leg kind name
+  | Some cue -> Ok cue
+
+let described_and_read ~leg ~kind cues name =
+  let* cue = described ~leg ~kind cues name in
+  match cue.read_by with
   | Some _ -> Ok ()
   | None ->
-      error "%s %S: read_by names no reader, but the leg %S looks for it" kind
-        name leg
+      error "%s %S: read_by names no reader, but it ends the leg %S" kind name
+        leg
 
-let check_shown landmarks ~leg name =
-  match List.find_opt (fun (l : landmark) -> l.name = name) landmarks with
-  | None -> error "leg %S: the landmark %S is not described" leg name
-  | Some landmark ->
-      let* () = read ~leg ~kind:"landmark" name landmark.read_by in
-      if List.mem leg landmark.on_legs then Ok ()
-      else
-        error
-          "landmark %S: the leg %S shows it, but on_legs leaves that leg out"
-          name leg
+let check_end t ~leg = function
+  | Until_ground _ | Until_heading _ -> Ok ()
+  | Until_landmark name ->
+      described_and_read ~leg ~kind:"landmark" t.landmarks name
+  | Until_sight name -> described_and_read ~leg ~kind:"sight" t.sights name
 
-let check_end sights ~leg name =
-  match List.find_opt (fun (s : sight) -> s.name = name) sights with
-  | None -> error "leg %S: the sight %S is not described" leg name
-  | Some sight -> read ~leg ~kind:"sight" name sight.read_by
-
-let check_leg { landmarks; sights; _ } (leg : leg) =
-  let* () =
-    match leg.shows with
-    | Shows_grass _ -> Ok ()
-    | Shows_landmark name -> check_shown landmarks ~leg:leg.name name
+let check_leg t (leg : leg) =
+  let confirms name =
+    Result.map ignore
+      (described ~leg:leg.name ~kind:"landmark" t.landmarks name)
   in
-  match leg.until with
-  | Until_grass _ | Until_heading _ -> Ok ()
-  | Until_sight name -> check_end sights ~leg:leg.name name
+  let* () = each confirms leg.confirm in
+  check_end t ~leg:leg.name leg.until
 
-let check_landmark legs (landmark : landmark) =
-  let known name = List.exists (fun (l : leg) -> l.name = name) legs in
-  match List.find_opt (fun name -> not (known name)) landmark.on_legs with
-  | Some name -> error "landmark %S: there is no leg %S" landmark.name name
-  | None -> Ok ()
+let names_it name (leg : leg) =
+  List.mem name leg.confirm || leg.until = Until_landmark name
+
+let check_landmark legs ({ name; _ } : cue) =
+  if List.exists (names_it name) legs then Ok ()
+  else error "landmark %S: no leg names it" name
 
 let check t =
   let* () = check_names t in
