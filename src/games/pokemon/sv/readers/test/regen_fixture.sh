@@ -395,6 +395,10 @@
 # dialog and battles, and images/grass-edge: a shaded cliff and a battle menu
 # in Area Zero) probed with Grass_edge's probes (write_probe_spec.exe
 # grass-edge), the same way.
+# And fixtures/grass-ahead.probes.jsonl and its .shifted.probes.jsonl:
+# images/grass-ahead (Violet's Area Zero run frames of 2026-12-27, 1280x720:
+# grass, gravel and rock) and the pictures listed below probed with
+# Grass_ahead's probes (write_probe_spec.exe grass-ahead), the same way.
 # And fixtures/alert-mark-shade.probes.jsonl and its .shifted.probes.jsonl:
 # images/alert-mark-shade (console A's and Violet's Area Zero run frames of
 # 2026-12-15 to 2026-12-23, 640x360: a "!" in the shade or against dark rock,
@@ -659,6 +663,31 @@ ge_images="
 (cd "$ge_dir/shifted" && "$tool" --spec "$ge_dir/spec.json" --viewport native \
   $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
   > "$here/fixtures/grass-edge.shifted.probes.jsonl"
+
+ga_dir="$work/grass-ahead"
+mkdir -p "$ga_dir/shifted"
+"_build/default/$here/write_probe_spec.exe" grass-ahead > "$ga_dir/spec.json"
+ga_images="
+  $(cd "$here" && ls images/grass-ahead/*.jpg)
+  images/grass-edge/shaded-cliff.jpg
+  images/standout-pokemon/none-river.jpg
+  images/standout-pokemon/none-station-hall.jpg
+  images/standout-pokemon/none-white-flowers.jpg
+  images/standout-pokemon/raichu-downhill.jpg
+  images/standout-pokemon/raichu-far-shade.jpg
+  images/walkable-ground/cave-wall-ahead.jpg
+  images/walkable-ground/open-meadow.jpg
+  images/walkable-ground/rock-wall-ahead.jpg
+  images/walkable-ground/sunlit-meadow-open.jpg
+  images/walkable-ground/violet-level-meadow.jpg
+"
+(cd "$here" && "$tool" --spec "$ga_dir/spec.json" --viewport native $ga_images) \
+  > "$here/fixtures/grass-ahead.probes.jsonl"
+(cd "$here" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$ga_dir/shifted" $ga_images)
+(cd "$ga_dir/shifted" && "$tool" --spec "$ga_dir/spec.json" --viewport native \
+  $(find . -name '*.jpg' | sed 's|^\./||' | sort)) \
+  > "$here/fixtures/grass-ahead.shifted.probes.jsonl"
 
 ev="$work/evolution"
 mkdir -p "$ev/shifted"

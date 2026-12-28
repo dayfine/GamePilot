@@ -179,6 +179,7 @@ let not_run =
     ( "Grass_edge",
       "the row where grass ends, on any picture of it: a map's green land too"
     );
+    ("Grass_ahead", "shares of grass by direction, not a yes or no");
     ("Digit_shapes", "digits in a box another reader places");
     ("Gray_pgm", "a file format");
     ("Map_ground", "reads a reference map, not a frame");

@@ -2,6 +2,9 @@
     a camera tilted until it lies mid-picture sees furthest. Ask only on open
     ground: a room's floor or a menu can read as grass. GamePilot's own. *)
 
+val colours : Wire.Blob_find.filter
+(** Area Zero's grass in sun and shade, as hue, saturation and value. *)
+
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** One narrow strip in each of 44 columns left of the player and between the
     player and the minimap. *)
