@@ -53,6 +53,10 @@ val take : t -> Place_belief.picture -> t
 val due : t -> t_ms:float -> Sv_motion.Goal_walk.pose
 (** {!Place_belief.due}. *)
 
+val last_verdict : t -> Place_belief.verdict option
+(** {!Place_belief.last_verdict}; [None] again once the player is {!set_down}.
+*)
+
 val set_down : t -> error:float -> t_ms:float -> Sv_motion.Goal_walk.pose -> t
 (** The player is about here from this time on, as after a flee: only a guess,
     [error] off at most. The places doubted before are forgotten. *)

@@ -60,6 +60,7 @@ type path = Sv_rules.Walk_args.path =
   | Route of route
   | Sticks of stick_move list
   | Timed_sticks of stick_move list
+  | Named_route of { route : string }
 [@@deriving show]
 
 type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
@@ -534,6 +535,52 @@ let no_dialog_cases =
     >:: refused "walk"
           {|{"legs": [[90, 500]], "wild": "flee_and_go", "no_dialog": true}|}
           "\"no_dialog\" needs \"timed_sticks\" and \"wild\": \"flee_and_go\".";
+  ]
+
+let named_route_alone =
+  "a named \"route\" is on foot, with \"wild\": \"flee_and_go\" and \"end\": \
+   \"dialog_race\"."
+
+let named_route_cases =
+  [
+    "a route by its file's name"
+    >:: decodes_to "walk"
+          {|{"route": "over-the-hill-2", "wild": "flee_and_go",
+             "end": "dialog_race"}|}
+          (Move
+             (Walk
+                {
+                  Sv_rules.Walk_args.default with
+                  path = Named_route { route = "over-the-hill-2" };
+                  wild = Flee_and_go;
+                  until =
+                    Some (Dialog_race { mode = Directional; stick = (0., 1.) });
+                }));
+    "a named route needs flee_and_go"
+    >:: refused "walk" {|{"route": "a", "end": "dialog_race"}|}
+          named_route_alone;
+    "a named route is on foot"
+    >:: refused "walk"
+          {|{"route": "a", "wild": "flee_and_go", "by": "ride",
+             "end": "dialog_race"}|}
+          "a ride does not end in a dialog: ride to the spot, then walk on \
+           foot to the talk.";
+    "a named route says its end"
+    >:: refused "walk" {|{"route": "a", "wild": "flee_and_go"}|}
+          named_route_alone;
+    "a named route ends in no other way"
+    >:: refused "walk"
+          {|{"route": "a", "wild": "flee_and_go", "end": "dialog"}|}
+          named_route_alone;
+    "a route's name leads to no other folder"
+    >:: refused "walk"
+          {|{"route": "../a", "wild": "flee_and_go", "end": "dialog_race"}|}
+          "route is a name of small letters, digits and \"-\".";
+    "a named route with a minimap's map"
+    >:: refused "walk"
+          {|{"route": "a", "map": "poco_path", "wild": "flee_and_go",
+             "end": "dialog_race"}|}
+          "\"map\" does not go with a named \"route\".";
   ]
 
 let decode_cases =
@@ -2559,7 +2606,7 @@ let dodge_cases =
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ stay_centred_cases @ no_dialog_cases
+    >::: decode_cases @ stay_centred_cases @ no_dialog_cases @ named_route_cases
          @ dialog_if_any_cases @ battle_cases @ titan_cases @ barrage_cases
          @ remember_cases @ white_triangle_cases @ prompt_cases
          @ refusing_choice_cases @ pick_place_in_academy_cases @ dodge_cases

@@ -162,7 +162,10 @@ let race_live cs ~stop =
   | Effects.Stopped _ -> true
   | Effects.Finished _ -> false
 
-let run ?(memory = memory ()) ?(listeners = []) ~delays ~picture ~log t play =
+let no_routes ~route _ = Live_place_route.not_read ~route
+
+let run ?(memory = memory ()) ?(listeners = []) ?(with_way = no_routes) ~delays
+    ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
   let steps : Sv_walk.Walk_and_talk.game_steps =
@@ -200,6 +203,7 @@ let run ?(memory = memory ()) ?(listeners = []) ~delays ~picture ~log t play =
       race = race_live;
       race_battle = race_battle_live ~picture;
       race_dodging = Live_dodge_race.race ~listeners ~picture ~screen_of;
+      with_way;
       race_corridor = race_corridor_live ~picture;
       on_land = on_land_live cache;
       now = Effects.now;

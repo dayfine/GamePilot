@@ -16,8 +16,6 @@ let run_ms = 8_000
 (* A battle starts this near. *)
 let contact = 0.15
 let quiet _ = ()
-let above = gt (module Float_ord)
-let below = lt (module Float_ord)
 let log_text m = String.concat "\n" (List.rev m.lines)
 let ends_ok ?until m ~wild moves = assert_that (walk ?until m ~wild moves) is_ok
 

@@ -77,9 +77,8 @@ let dodge_steps steps ~no_dialog ~estimate ~probes (s : Timed_sticks.game_steps)
 
 (* A walk whose sticks are given whole, from the plan. *)
 let given_whole (steps : game_steps) =
-  let from : Sv_motion.Goal_walk.pose = { x = 0.; y = 0.; heading = 0. } in
   Estimate.start steps.delays Sv_motion.Motion.on_foot_by_push
-    ~tilt:Estimate.usual_tilt from
+    ~tilt:Estimate.usual_tilt Sv_motion.Walk_pose.origin
 
 (* On foot a walk that would flee a wild battle, or end at one, always dodges the
    Pokémon in view. A ride runs over what it meets, and a walk that fights wants
@@ -105,6 +104,15 @@ let play steps ~name ~by ~until ~wild ~no_dialog ~dodge_pokemon moves =
       Timed_sticks.play ~no_dialog
         (timed_sticks_steps steps ~name ~by ~until ~wild)
         moves
+
+let asking steps ~name ~wild source ~estimate opening =
+  let by = Walk.On_foot in
+  let probes = Sv_dodging.Way_source.probes source in
+  let timed = timed_sticks_steps steps ~name ~by ~until:None ~wild in
+  Sv_dodging.Dodge_sticks.play_asking ~room:Sv_avoid.Free_way.not_measured
+    ~estimate
+    (dodge_steps steps ~no_dialog:false ~estimate ~probes timed)
+    source opening
 
 let ahead (x, y) ~ms : Walk.stick_move =
   { x; y; right_stick = (0., 0.); hold_ms = ms; jump = false; dash = false }

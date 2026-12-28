@@ -31,6 +31,31 @@
   gamepilot.sv_walk_live))
 
 (test
+ (name test_live_place_route)
+ (modules test_live_place_route scripted_meadow scripted_source)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.effects
+  gamepilot.watch_report
+  gamepilot.session
+  gamepilot.wire
+  gamepilot.engine_run
+  gamepilot.strings
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_ways
+  gamepilot.sv_place
+  gamepilot.sv_avoid
+  gamepilot.sv_dodging
+  gamepilot.sv_walk
+  gamepilot.sv_walk_live
+  gamepilot.sv_overworld_sim
+  gamepilot.sv_readers
+  gamepilot.sv_actions))
+
+(test
  (name test_point_map_files)
  (modules test_point_map_files)
  (libraries
@@ -109,8 +134,20 @@
   image_probe_fixtures))
 
 (tests
- (names test_walks_dodge test_walks_from_walls)
- (modules test_walks_dodge test_walks_from_walls scripted_meadow)
+ (names
+  test_walks_dodge
+  test_walks_dodge_on_a_bend
+  test_walks_from_walls
+  test_walks_ask_their_way
+  test_tilts_on_the_run)
+ (modules
+  test_walks_dodge
+  test_walks_dodge_on_a_bend
+  test_walks_from_walls
+  test_walks_ask_their_way
+  test_tilts_on_the_run
+  scripted_meadow
+  scripted_source)
  (libraries
   ounit2
   matchers

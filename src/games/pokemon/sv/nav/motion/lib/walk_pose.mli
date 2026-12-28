@@ -6,6 +6,9 @@
 type t
 (** The player, the way the unturned stick runs them, and the line. *)
 
+val origin : Goal_walk.pose
+(** The plane's origin, the camera along the route. *)
+
 val on_path : ?from:Goal_walk.pose -> Recorded_path.t -> t
 (** The player there, at the plane's origin when left out; the unturned stick
     straight up. *)

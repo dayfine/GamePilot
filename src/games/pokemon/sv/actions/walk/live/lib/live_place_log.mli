@@ -1,15 +1,16 @@
-(** Where the player is, read in point maps beside a checkpoint's dodging walks
-    and only logged ({!Sv_place.Place_log}): no stick depends on it. The first
-    walk is taken to start where the maps' axes do. GamePilot's own. *)
+(** The log of the places read beside a checkpoint's dodging walks
+    ({!Sv_place.Place_log}): a line for each picture, and "no maps here" once
+    where the ground has none. A walk that goes by the places has judged them,
+    and the log says what it made of each. For another the log judges them
+    itself, by the same rules ({!Sv_place.Place_belief}); the first is taken to
+    start where the maps' axes do. No stick depends on it. *)
 
-val holding :
-  delays:Sv_motion.Loop_delays.t ->
-  picture:Wire.box ->
+val beside :
+  Place_reader.t option ->
   log:(string -> unit) ->
-  Point_map_files.t option ->
   (Sv_dodging.Frame_listener.t list -> 'a) ->
   'a
-(** Uploads the maps and holds one probe, ["place"], while the function runs,
-    given what hears of each race: a line is logged for each place. A battle
-    moves the player to {!Sv_place.Flee_landing.counted}. With no maps, or maps
-    the probe cannot take, nothing hears of the races. *)
+(** Runs the function with what is to hear of each race: the reader, then the
+    log; nothing without a reader. The lines come after each race, in the
+    pictures' order. The newest place waits for the walk's verdict, until the
+    next race's end if need be; the last are logged when the function ends. *)

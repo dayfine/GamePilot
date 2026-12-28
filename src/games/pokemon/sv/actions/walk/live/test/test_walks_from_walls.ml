@@ -5,28 +5,15 @@ open OUnit2
 open Matchers
 open Scripted_meadow
 
-let forward hold_ms : Sv_rules.Walk_args.stick_move =
-  {
-    x = 0.;
-    y = 1.;
-    right_stick = (0., 0.);
-    hold_ms;
-    jump = false;
-    dash = false;
-  }
-
-(* 0.5 to each side of the line, from 3 s on. *)
-let boulder = { near = 3.; far = 3.8; left = -0.5; right = 0.5 }
 let has part line = Strings.Contains.substring line part
 let blocked m = List.filter (has "blocked (") (List.rev m.lines)
-let above = gt (module Float_ord)
 
 (* These walks are asked to turn with less of their sticks left than a swap
    takes ({!Sv_motion.Loop_delays.on_console}: 160 ms), and at 160 ms the stick
    rests for the rest of it. Only on a quicker daemon is it never let go; the one
    that dodges too needs its pictures at once. *)
 let quick_swap_ms = 60
-let runs m ~ms = assert_that (walk m ~wild:Flee_and_go [ forward ms ]) is_ok
+let runs m ~ms = assert_that (walk m ~wild:Flee_and_go [ ahead ms ]) is_ok
 
 (* 120 degrees to the right of straight on, and to the left. *)
 let from_it = (0.866, -0.5)

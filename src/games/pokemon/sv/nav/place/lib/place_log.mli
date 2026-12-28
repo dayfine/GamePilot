@@ -11,6 +11,9 @@ type told =
       place : Sv_motion.Goal_walk.pose;
       due : Sv_motion.Goal_walk.pose;
     }  (** doubted, until more places bear it out *)
+  | Passed_over of Sv_motion.Goal_walk.pose
+      (** The walk never judged it: a newer one came first, it was taken in a
+          battle or too soon after one, or the walk ended. *)
   | Unread of Place_check.unread  (** the maps give no place *)
 
 val line : maps:Place_maps.map list -> Wire.Camera_place.t -> told -> string

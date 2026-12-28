@@ -75,6 +75,13 @@ type game_steps = {
     stop:(raced_frame -> Sv_avoid.Seen_on_run.t -> bool) ->
     keep:(unit -> bool) option ->
     bool;
+  with_way :
+    route:string ->
+    (Sv_dodging.Way_source.t ->
+    estimate:Sv_place.Walk_estimate.t ref ->
+    Sv_dodging.Way_source.stretch ->
+    (unit, Engine_run.Failure.cause) result) ->
+    (unit, Engine_run.Failure.cause) result;
   race_corridor :
     Wire.command list ->
     stop:(screen -> Sv_readers.Minimap_corridor.t option -> bool) ->

@@ -13,6 +13,7 @@ type map = {
 (** One map. *)
 
 type t = {
+  id : string;  (** the set's: the same bytes in the same order, the same id *)
   focal : float;  (** focal length, as a share of the picture's width *)
   maps : map list;  (** at least one *)
 }

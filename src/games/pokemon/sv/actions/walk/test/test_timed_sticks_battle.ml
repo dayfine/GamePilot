@@ -255,6 +255,7 @@ let fake_console ?(intro_ms = intro_ms) ?(battle_frames = fight_frames)
                 }
                 (seen walk ~t_ms:!clock (pokemon !clock))));
       on_land = (fun ~map:_ _ -> None);
+      with_way = (fun ~route:_ _ -> assert_failure "unexpected with_way");
       race_corridor =
         (fun _ ~stop:_ -> assert_failure "unexpected race_corridor");
       now = (fun () -> !clock);

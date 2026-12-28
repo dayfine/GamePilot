@@ -50,7 +50,26 @@ let test_a_folder_reads ctxt =
   assert_that
     (Files.read (folder ctxt []))
     (is_ok_and_holds
-       (equal_to ({ focal = 0.65625; maps = [ map "a"; map "b" ] } : Files.t)))
+       (all_of
+          [
+            field (fun (f : Files.t) -> f.focal) (equal_to 0.65625);
+            field (fun (f : Files.t) -> f.maps) (equal_to [ map "a"; map "b" ]);
+            field
+              (fun (f : Files.t) -> f.id)
+              (equal_to "5260fc0d5b7c3f38d1a093582f173647");
+          ]))
+
+let id ctxt changed =
+  match Files.read (folder ctxt changed) with
+  | Ok files -> files.id
+  | Error e -> assert_failure e
+
+(* The same bytes elsewhere are the same set; one byte or the order is not. *)
+let test_the_id_is_of_the_bytes ctxt =
+  let another = not_ (equal_to (id ctxt [])) in
+  assert_that (id ctxt []) (equal_to (id ctxt []));
+  assert_that (id ctxt [ ("a.descriptors", String.make 256 'x') ]) another;
+  assert_that (id ctxt [ ("maps.json", index [ item "b"; item "a" ]) ]) another
 
 let refused name changed text =
   name >:: fun ctxt ->
@@ -90,5 +109,6 @@ let () =
   run_test_tt_main
     ("point_map_files"
     >::: ("a folder reads" >:: test_a_folder_reads)
+         :: ("the id is of the bytes" >:: test_the_id_is_of_the_bytes)
          :: ("no folder" >:: test_no_folder)
          :: refusals)

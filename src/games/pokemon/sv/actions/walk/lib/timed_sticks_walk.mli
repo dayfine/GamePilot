@@ -29,3 +29,16 @@ val push_dodging :
   option
 (** One stick held for [ms] as {!play} holds a walk's that dodges; none for a
     walk that rides, or fights what it meets. *)
+
+val asking :
+  Walk_and_talk_steps.game_steps ->
+  name:string ->
+  wild:Sv_rules.Walk_args.wild ->
+  Sv_dodging.Way_source.t ->
+  estimate:Sv_place.Walk_estimate.t ref ->
+  Sv_dodging.Way_source.stretch ->
+  (unit, Engine_run.Failure.cause) result
+(** A walk on foot that asks this source its way as it runs, until a talk
+    ({!Sv_dodging.Dodge_sticks.play_asking}); it runs this until the first
+    answer. The estimate, which the source knows the player by, is told all the
+    walk sends. *)

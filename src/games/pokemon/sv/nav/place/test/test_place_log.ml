@@ -37,6 +37,7 @@ let test_each_kind _ =
     (Believed { place; due });
   says "unexpected right 1.00 ahead 2.30 turn -4.3, 0.30 from the sticks' count"
     (Unexpected { place; due });
+  says "passed over right 1.00 ahead 2.30 turn -4.3" (Passed_over place);
   says "unread, fewer than two clear maps" (Unread Few_clear_maps);
   says "unread, the maps disagree" (Unread Maps_disagree)
 

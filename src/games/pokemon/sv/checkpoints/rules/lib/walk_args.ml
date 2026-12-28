@@ -37,6 +37,7 @@ type path =
   | Route of route
   | Sticks of stick_move list
   | Timed_sticks of stick_move list
+  | Named_route of { route : string }
 
 type mode = Directional | Directional_spam_a
 
@@ -176,6 +177,7 @@ let path_words = function
          @ Option.to_list (Option.map ride_speed_text ride_speed))
   | Sticks moves -> List.map stick_text moves
   | Timed_sticks moves -> "timed" :: List.map stick_text moves
+  | Named_route { route } -> [ Printf.sprintf "route_file(%s)" route ]
 
 let travel_words = function
   | On_foot -> []
