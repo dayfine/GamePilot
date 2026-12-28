@@ -18,18 +18,10 @@ let asks_for deg = field (fun (walk : Walk.state) -> walk.turn.want) (near deg)
 
 (* {1 The dodge and the walk's own way} *)
 
-let unknown = Sv_avoid.Free_way.not_measured
-
-let room left right : Sv_avoid.Free_way.measured =
-  { left_room = Some left; right_room = Some right }
-
 let t_ms = 2_400.
 
 let read ?(room = unknown) ?(stick = (0., 1.)) ?(t_ms = t_ms) things walk =
   Turn.read walk ~room ~t_ms ~stick things
-
-(* A wild one 2 s ahead, a little to the left of the way. *)
-let one_ahead = { nothing_seen with certain = [ { ahead = 2.; side = -0.2 } ] }
 
 let turns_from_one_on_its_way _ =
   let walk = read one_ahead (walking seen_nothing) in
@@ -73,7 +65,6 @@ let around_known_ground_on_the_way_back _ =
 
 (* {1 Between looks} *)
 
-let dodging = walking (after_two_seconds ~side:(-0.2) ())
 let keep room walk = Turn.keep_to_room walk ~room ~t_ms
 
 let a_held_turn_ends_with_the_room _ =

@@ -121,19 +121,11 @@ let read_frame w ~(state : state) ~t_ms ~stick (seen : seen) =
   if t_ms >= state.blind_until then read_avoid w ~stick seen
 
 let turn_changed w ~deg =
-  let min_change =
-    if Ground_centering.engaged w.ground_center then
-      tcfg.corridor_turn_change_deg
-    else tcfg.min_turn_change_deg
-  in
-  (w.want = 0. && deg <> 0.) || Float.abs (w.want -. deg) >= min_change
+  is_another ~centring:(Ground_centering.engaged w.ground_center) ~deg w.want
 
 let should_stop_batch w ~start ~deg ~was_fleeing ~t_ms =
-  let reversed = was_fleeing && deg *. w.want < 0. in
   let at_once =
-    Alert_escape.fleeing w.alert ~t_ms
-    && (not reversed)
-    && Float.abs (w.want -. deg) >= tcfg.flee_change_deg
+    Alert_escape.fleeing w.alert ~t_ms && flees_at_once ~was_fleeing ~deg w.want
   in
   Ground_centering.fell w.ground_center
   || (turn_changed w ~deg && (at_once || t_ms -. start >= tcfg.min_turn_ms))

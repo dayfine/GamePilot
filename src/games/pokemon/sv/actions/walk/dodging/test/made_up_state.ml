@@ -21,6 +21,9 @@ let walking ?(moves = moves) ?(want = 0.) known : Walk.state =
     battles = 0;
   }
 
+(* It asks for 45 degrees, away from a Pokémon a little to the left. *)
+let dodging = walking (Known_after_a_run.after_two_seconds ~side:(-0.2) ())
+
 let held deg (walk : Walk.state) =
   { walk with turn = Batch_turn.by walk.turn ~deg }
 

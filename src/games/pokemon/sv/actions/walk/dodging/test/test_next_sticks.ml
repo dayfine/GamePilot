@@ -156,7 +156,7 @@ let laid : Sv_ways.Path_sticks.laid =
 let onto ?(batch = batch) ?(turn_due = false) ?(at_ms = t_ms) walk =
   Next.onto_way batch walk ~at_ms ~turn_due new_parts laid
 
-let dodging = held 40. (walking (after_two_seconds ~side:(-0.2) ()))
+let dodging = held 40. dodging
 
 let escaping =
   let alert : Sv_avoid.Things_seen.alert = { bearing_deg = 0.; under = None } in

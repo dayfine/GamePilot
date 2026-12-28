@@ -24,6 +24,16 @@ let tcfg =
 let still = tcfg.still
 let pushed (x, y) = Float.hypot x y >= still
 
+let is_another ~centring ~deg want =
+  let least =
+    if centring then tcfg.corridor_turn_change_deg else tcfg.min_turn_change_deg
+  in
+  (want = 0. && deg <> 0.) || Float.abs (want -. deg) >= least
+
+let flees_at_once ~was_fleeing ~deg want =
+  let reversed = was_fleeing && deg *. want < 0. in
+  (not reversed) && Float.abs (want -. deg) >= tcfg.flee_change_deg
+
 (* The daemon limits x and y each to 1, so a stick a little longer than 1 is
    taken between the axes and refused once turned onto one. The game runs no
    faster on it. *)
