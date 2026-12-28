@@ -1,0 +1,61 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "fork AutoStory segment 36 checkpoint 96, from the door on; one straight push to the door in place of its door detector",
+    "notes": "Starts before Research Station 2's door and ends inside, before Lock 2's console. Pressing A answers the console's question with Yes and reads through the scene of the book."
+  },
+  "checkpoint": {
+    "id": "20.07-station-2-lock",
+    "title": "Area Zero: Research Station 2's lock",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is in the overworld before Research Station 2's door.",
+        "args": {}
+      },
+      {
+        "id": "into_station_2",
+        "kind": "walk",
+        "why": "Forward through the door until the talk inside starts.",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "entering_talk",
+        "kind": "mash_until_overworld",
+        "why": "The talk inside the station, to free control.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_lock_2",
+        "kind": "walk",
+        "why": "Forward, pressing A, until Lock 2's console asks its question.",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "lock_2_off",
+        "kind": "mash_until_overworld",
+        "why": "Yes to the console, then the scene of the book, to free control inside Research Station 2.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

@@ -72,7 +72,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 
 The runner opens the main menu when saving after a checkpoint. With saving disabled, a checkpoint that checks for free control leaves the game in the overworld.
 
-The walks from the landing in the crater to Research Station 1, from Station 1 to Station 2 and from Station 2 to Station 3 find their way on maps that are not in the repository. A run that includes one stops before its first checkpoint unless `GAMEPILOT_SV_PLACE_MAPS` names a folder with that walk's maps. Each walk has its own folder of maps: name that one, or a folder that holds all three, which serves any of them. Without the maps, end the run at an earlier checkpoint. The steps inside the stations have no checkpoints yet, so play the second and third walk each in its own run: the second from a save inside Research Station 1, before its console, and the third from a save inside Research Station 2. For the same reason the command below for every checkpoint cannot get past Station 1's door.
+The walks from the landing in the crater to Research Station 1, from Station 1 to Station 2 and from Station 2 to Station 3 find their way on maps that are not in the repository. A run that includes one stops before its first checkpoint unless `GAMEPILOT_SV_PLACE_MAPS` names a folder with that walk's maps. Each walk has its own folder of maps: name that one, or a folder that holds all three, which serves any of them. Without the maps, end the run at an earlier checkpoint. The steps inside Station 1 have no checkpoint yet, so start the walk from Station 1 in a run of its own, from a save inside Research Station 1, before its console. For the same reason the command below for every checkpoint cannot get past Station 1's door.
 
 <!-- generated:commands -->
 ```sh
@@ -268,6 +268,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 20.02-zero-gate-descent | Down from the Zero Gate into Area Zero |
 | 20.04-landing-to-station-1 | Area Zero: the landing to Research Station 1 |
 | 20.06-station-1-to-2 | Area Zero: Research Station 1 to Research Station 2 |
+| 20.07-station-2-lock | Area Zero: Research Station 2's lock |
 | 20.08-station-2-to-3 | Area Zero: Research Station 2 to Research Station 3 |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
 | 99.93-fly-ruchbah-to-glaseado-center | Detour: fly from Ruchbah base to the Glaseado Gym Pokecenter |
@@ -276,7 +277,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: e8c619751128 -->
+<!-- plans: ce198b4ab889 -->
 <!-- /generated -->
 
 ## When it stops
