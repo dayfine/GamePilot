@@ -36,7 +36,7 @@ let walk ~delays ~picture ~legs reader (route : Route.t) ~log play =
       ~camera:(Camera_leveller.camera (Camera_leveller.make ~picture))
   in
   let* () =
-    Leg_log.following legs route.described.legs estimate @@ fun () ->
+    Leg_log.following legs route.described estimate @@ fun () ->
     Place_reader.leading reader estimate (fun () ->
         play source ~estimate
           (Sv_dodging.Way_source.Path (Sv_dodging.Place_way.opening way motion)))

@@ -1,6 +1,7 @@
 (library
  (name sv_walk_live)
  (public_name gamepilot.sv_walk_live)
+ (modules_without_implementation landmark_reader)
  (libraries
   gamepilot.effects
   gamepilot.wire

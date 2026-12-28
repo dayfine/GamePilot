@@ -30,12 +30,42 @@
   gamepilot.sv_walk
   gamepilot.sv_walk_live))
 
+(library
+ (name huts_in_a_picture)
+ (modules huts_in_a_picture)
+ (libraries gamepilot.effects gamepilot.wire gamepilot.sv_readers))
+
+(test
+ (name test_huts_ahead)
+ (modules test_huts_ahead)
+ (libraries
+  ounit2
+  matchers
+  huts_in_a_picture
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_walk_live))
+
+(test
+ (name test_landmarks_ahead)
+ (modules test_landmarks_ahead)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_readers
+  gamepilot.sv_walk_live))
+
 (test
  (name test_leg_log)
  (modules test_leg_log)
  (libraries
   ounit2
   matchers
+  huts_in_a_picture
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_rules

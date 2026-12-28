@@ -102,11 +102,20 @@ let leg name until : Described.leg =
 
 let last = leg "last" (Until_sight "dialog")
 
+let huts : Described.cue =
+  { name = "huts"; looks = "white huts"; read_by = Some "station_huts" }
+
+let described legs : Described.t = { legs; landmarks = [ huts ]; sights = [] }
+
 (* What is logged in one race of these pictures, a fifth of a second apart from
    0 on, and in one of the pictures [after] once the walk is over. *)
 let lines ?(after = []) ~sticks legs pictures =
   let said = ref [] in
-  let log = Log.make ~picture ~log:(fun line -> said := line :: !said) in
+  let log =
+    Log.make ~picture
+      ~readers:[ (module Sv_walk_live.Huts_ahead) ]
+      ~log:(fun line -> said := line :: !said)
+  in
   let heard = Log.listener log in
   let race from pictures =
     let saw i grass =
@@ -116,7 +125,7 @@ let lines ?(after = []) ~sticks legs pictures =
     heard.ended ()
   in
   clock_at_0 (fun () ->
-      Log.following log legs
+      Log.following log (described legs)
         (ref (estimate sticks))
         (fun () -> race 0. pictures));
   race (200. *. float_of_int (List.length pictures)) after;
@@ -207,6 +216,55 @@ let test_nothing_after_the_walk _ =
        [ to_bare; last ] (for_2_s all) ~after:(for_2_s none))
     (names [ "first" ])
 
+let looks_for_huts (heard : Sv_dodging.Frame_listener.t) =
+  List.exists
+    (fun (p : Wire.probe_spec) -> p.id = Sv_readers.Station_huts.probe_id)
+    (heard.probes ())
+
+(* Two races, each with two pictures of huts 10 degrees to the right: the first
+   has no edge of the grass to look near yet. A third shows none. *)
+let huts_told leg =
+  let said = ref [] in
+  let log =
+    Log.make ~picture
+      ~readers:[ (module Sv_walk_live.Huts_ahead) ]
+      ~log:(fun line -> said := line :: !said)
+  in
+  let heard = Log.listener log in
+  let estimate = ref (estimate [ (0., Runs 0.) ]) in
+  let asked = ref [] in
+  let race ?(shows = Huts_in_a_picture.huts ~right:10.) from =
+    heard.begins { estimate; course = (fun ~t_ms:_ -> None) };
+    asked := looks_for_huts heard :: !asked;
+    let saw t_ms =
+      let m = frame ~grass:all t_ms in
+      heard.saw
+        { m with probes = m.probes @ Huts_in_a_picture.grass ~picture @ shows }
+    in
+    List.iter saw [ from; from +. 200. ];
+    heard.ended ()
+  in
+  clock_at_0 (fun () ->
+      Log.following log (described [ leg ]) estimate (fun () ->
+          race 0.;
+          race 400.;
+          race ~shows:[] 800.));
+  (List.rev !asked, List.filter (String.starts_with ~prefix:"huts") !said)
+
+let asked expected =
+  elements_are (List.map (equal_to ~printer:string_of_bool) expected)
+
+let test_huts_on_a_leg_that_names_them _ =
+  let races, told = huts_told { last with confirm = [ "huts" ] } in
+  assert_that races (asked [ false; true; true ]);
+  assert_that told
+    (elements_are [ contains_substring "huts at heading 10 at 600 ms, " ])
+
+let test_no_huts_on_another_leg _ =
+  let races, told = huts_told last in
+  assert_that races (asked [ false; false; false ]);
+  assert_that told is_empty
+
 let () =
   run_test_tt_main
     ("the log of a walk's legs"
@@ -222,4 +280,7 @@ let () =
            "a stand ends no leg" >:: test_a_stand_ends_no_leg;
            "two legs in one race" >:: test_two_legs_in_one_race;
            "nothing after the walk" >:: test_nothing_after_the_walk;
+           "huts on a leg that names them"
+           >:: test_huts_on_a_leg_that_names_them;
+           "no huts on another leg" >:: test_no_huts_on_another_leg;
          ])

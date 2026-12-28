@@ -157,13 +157,15 @@ let ended t () =
     after_battle t)
   else log_but t (not_judged t t.waiting)
 
+let no_probes () = []
+
 let beside reader ~log f =
   match reader with
   | None -> f []
   | Some reader ->
       let t = make reader ~log in
       let listener : Sv_dodging.Frame_listener.t =
-        { probes = []; begins = begins t; saw = saw t; ended = ended t }
+        { probes = no_probes; begins = begins t; saw = saw t; ended = ended t }
       in
       let result = f [ Place_reader.listener reader; listener ] in
       log_all t;
