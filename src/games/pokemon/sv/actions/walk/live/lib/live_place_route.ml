@@ -21,7 +21,7 @@ let check_end (route : Route.t) estimate ~log =
   if off > near_the_end then failed "talk_off_route" ("The walk " ^ text)
   else Ok ()
 
-let walk ~delays ~picture reader (route : Route.t) ~log play =
+let walk ~delays ~picture ~legs reader (route : Route.t) ~log play =
   let motion = Sv_motion.Motion.on_foot in
   let estimate =
     ref (Estimate.start delays motion ~tilt:Estimate.lowered_tilt route.from)
@@ -36,6 +36,7 @@ let walk ~delays ~picture reader (route : Route.t) ~log play =
       ~camera:(Camera_leveller.camera (Camera_leveller.make ~picture))
   in
   let* () =
+    Leg_log.following legs route.described.legs estimate @@ fun () ->
     Place_reader.leading reader estimate (fun () ->
         play source ~estimate
           (Sv_dodging.Way_source.Path (Sv_dodging.Place_way.opening way motion)))
@@ -46,9 +47,10 @@ let not_read ~route =
   failed "no_route"
     (Printf.sprintf "the route %S was not read before the run." route)
 
-let with_way ~delays ~picture ~reader ~routes ~log ~route:name play =
+let with_way ~delays ~picture ~reader ~legs ~routes ~log ~route:name play =
   match (reader, List.assoc_opt name routes) with
   | None, _ ->
       failed "no_place_maps" "no maps to read the walk's places in are held."
   | _, None -> not_read ~route:name
-  | Some reader, Some route -> walk ~delays ~picture reader route ~log play
+  | Some reader, Some route ->
+      walk ~delays ~picture ~legs reader route ~log play

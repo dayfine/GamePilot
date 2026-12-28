@@ -31,6 +31,21 @@
   gamepilot.sv_walk_live))
 
 (test
+ (name test_leg_log)
+ (modules test_leg_log)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_motion
+  gamepilot.sv_place
+  gamepilot.sv_readers
+  gamepilot.sv_dodging
+  gamepilot.sv_walk_live))
+
+(test
  (name test_live_place_route)
  (modules test_live_place_route scripted_meadow scripted_source)
  (libraries

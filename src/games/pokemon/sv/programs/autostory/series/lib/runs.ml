@@ -45,11 +45,11 @@ let holding_walk_probes (inputs : Sv_inputs.t) checkpoint
 (* A series runs on the console. *)
 let delays = Sv_motion.Loop_delays.on_console
 
-let walk_and_talk (inputs : Sv_inputs.t) ~memory ~reader ~listeners ~log
+let walk_and_talk (inputs : Sv_inputs.t) ~memory ~reader ~legs ~listeners ~log
     ~(backend : Wire.backend) =
   let with_way =
     Sv_walk_live.Live_place_route.with_way ~delays ~picture:backend.viewport
-      ~reader ~routes:inputs.place_routes ~log
+      ~reader ~legs ~routes:inputs.place_routes ~log
   in
   Live_walk_and_talk.run ~memory ~listeners ~with_way ~delays
     ~picture:backend.viewport ~log inputs.overworld
@@ -63,6 +63,11 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
       (inputs.place_maps checkpoint.checkpoint_id)
     @@ fun reader ->
     Sv_walk_live.Live_place_log.beside reader ~log @@ fun listeners ->
+    let legs = Sv_walk_live.Leg_log.make ~picture:backend.viewport ~log in
+    let listeners =
+      if Option.is_none reader then listeners
+      else listeners @ [ Sv_walk_live.Leg_log.listener legs ]
+    in
     Story.run ~on_event ~save_end ~log ~backend ~l_stick_png:inputs.l_stick_png
       ~options:inputs.options
       ~new_game:(play_new_game inputs ~log ~backend)
@@ -76,7 +81,7 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
       ~rescue_legendary:
         (Sv_autostory.Live_rescue_legendary.run ~picture:backend.viewport ~log)
       ~walk_and_talk:
-        (walk_and_talk inputs ~memory ~reader ~listeners ~log ~backend)
+        (walk_and_talk inputs ~memory ~reader ~legs ~listeners ~log ~backend)
       ~save:
         (Live_walk_and_talk.end_save ~delays ~picture:backend.viewport ~log
            inputs.overworld)

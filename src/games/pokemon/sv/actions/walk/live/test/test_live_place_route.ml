@@ -377,6 +377,89 @@ let test_dodges_keep_off_a_drop _ =
   assert_that !most_left (above edge);
   assert_that m.nearest (above 0.25)
 
+(* {1 The log of the described legs} *)
+
+let leg name headings_deg until : Sv_rules.Described_route.leg =
+  {
+    name;
+    note = None;
+    headings_deg;
+    keep = None;
+    slope = None;
+    drop = [];
+    confirm = [];
+    until;
+  }
+
+(* As the route runs: ahead over grass, on over bare ground, then half right. *)
+let told : Route.t =
+  let half_right = Route.bearing { x = 0.; y = 10. } to_a_scene.goal in
+  let legs =
+    [
+      leg "over the grass" [ 0. ] (Until_ground Bare);
+      leg "on ahead" [ 0.; half_right ] (Until_heading half_right);
+      leg "to the talk" [ half_right ] (Until_sight "dialog");
+    ]
+  in
+  { to_a_scene with described = { legs; landmarks = []; sights = [] } }
+
+let of_the_legs m =
+  List.rev_map String.trim m.lines
+  |> List.filter (String.starts_with ~prefix:"leg")
+
+(* The number, the name and how far ahead, of a leg's first line. *)
+let begun line =
+  try
+    Scanf.sscanf line "leg %d of 3 at %_f ms, right %_f ahead %f: %s@!"
+      (fun n ahead name -> Some (n, name, ahead))
+  with Scanf.Scan_failure _ | End_of_file | Failure _ -> None
+
+let begins n name ahead =
+  all_of
+    [
+      field (fun (n, _, _) -> n) (equal_to n);
+      field (fun (_, name, _) -> name) (equal_to name);
+      field (fun (_, _, ahead) -> ahead) ahead;
+    ]
+
+let walks_told ~grass_ahead each_frame =
+  let m = make ~search:(searching ()) ~grass_ahead each_frame in
+  assert_that (walks ~routes:[ ("over-the-hill", told) ] m) is_ok;
+  of_the_legs m
+
+(* The ground ahead is bare from 5 s on: 1.5 s of it end the first leg. *)
+let test_the_legs_are_logged _ =
+  let grass_ahead m = m.world.player.y < 5. in
+  let lines = walks_told ~grass_ahead scene in
+  assert_that
+    (List.filter_map begun lines)
+    (elements_are
+       [
+         begins 1 "over the grass" (float_equal 0. ~epsilon:0.05);
+         begins 2 "on ahead" (all_of [ above 6.3; below 7.5 ]);
+         begins 3 "to the talk" (all_of [ above 11.; below 14. ]);
+       ]);
+  assert_that
+    (List.filter (String.starts_with ~prefix:"legs:") lines)
+    (elements_are [ equal_to "legs: the walk ended on leg 3 of 3." ])
+
+(* The battle's pictures show no grass, for 5 s and more. *)
+let test_a_battle_ends_no_leg _ =
+  let grass_ahead m = not (m.gone || m.menu) in
+  let lines =
+    walks_told ~grass_ahead (fun m ->
+        opens_a_battle ~at:4_000. m;
+        scene m)
+  in
+  assert_that
+    (List.filter_map begun lines)
+    (elements_are [ begins 1 "over the grass" (float_equal 0. ~epsilon:0.05) ])
+
+let test_no_legs_no_lines _ =
+  let m = beside 0. scene in
+  assert_that (walks m) is_ok;
+  assert_that (of_the_legs m) is_empty
+
 let () =
   run_test_tt_main
     ("a walk by a route's places"
@@ -403,6 +486,9 @@ let () =
            "held at a rock" >:: test_held_at_a_rock;
            "dodges keep off a drop" >:: test_dodges_keep_off_a_drop;
            "the camera is levelled" >:: test_the_camera_is_levelled;
+           "the legs are logged" >:: test_the_legs_are_logged;
+           "a battle ends no leg" >:: test_a_battle_ends_no_leg;
+           "no legs, no lines" >:: test_no_legs_no_lines;
            "no maps" >:: test_no_maps;
            "no such route" >:: test_no_such_route;
            "no place for too long" >:: test_no_place_for_too_long;

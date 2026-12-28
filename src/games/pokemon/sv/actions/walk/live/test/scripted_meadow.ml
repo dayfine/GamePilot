@@ -31,6 +31,7 @@ type t = {
   mutable late : (float * (unit -> unit)) option;
   mutable read_from : float;
   search : t -> Wire.probe_spec -> Wire.probe_result;
+  grass_ahead : t -> bool;
 }
 
 let frame_ms = 10.
@@ -46,7 +47,8 @@ let hazard { near; far; left; right } : World.hazard =
 
 let make ?(others = []) ?(swap_ms = delays.swap_ms)
     ?(lag_ms = delays.picture_lag_ms) ?rock ?tilt
-    ?(search = fun _ _ -> Wire.Other `Null) each_frame =
+    ?(search = fun _ _ -> Wire.Other `Null) ?(grass_ahead = fun _ -> true)
+    each_frame =
   let hazards = List.map hazard (Option.to_list rock) in
   {
     world = World.make ?tilt ~hazards others;
@@ -69,6 +71,7 @@ let make ?(others = []) ?(swap_ms = delays.swap_ms)
     late = None;
     read_from = 0.;
     search;
+    grass_ahead;
   }
 
 let attacker ?(kind = World.Herd) ?(from = { World.x = 0.1; y = 4. })
@@ -236,13 +239,18 @@ let ground_motion m : Wire.probe_result =
 
 let result m (p : Wire.probe_spec) : Wire.probe_result =
   let is_ground = String.starts_with ~prefix:"sv.walkable_ground" p.id in
+  let is_grass_ahead = String.starts_with ~prefix:"sv.grass_ahead" p.id in
   let is_far_grass = String.starts_with ~prefix:"sv.grass_edge" p.id in
   if p.kind = "core.color_stats@1" then menu_row m p.id
+  else if p.id = "sv.overworld_ball" then
+    let fraction = if m.menu || m.gone then 0. else 0.2 in
+    Color_count { fraction; mean = None }
   else if p.id = "sv.standout_pokemon" then Find { blobs = bodies m }
   else if is_far_grass then
     Find { blobs = [ grass (below_the_horizon m p.box) ] }
   else if p.kind = "core.find@1" then
-    Find { blobs = (if is_ground then [ grass p.box ] else []) }
+    let green = is_ground || (is_grass_ahead && m.grass_ahead m) in
+    Find { blobs = (if green then [ grass p.box ] else []) }
   else if p.kind = "core.motion_flow@1" then ground_motion m
   else if Option.is_some p.camera_place then m.search m p
   else Other `Null
@@ -449,8 +457,11 @@ let walks_route ?until ~maps ~routes m route =
   Session.run (transport m) @@ fun () ->
   Sv_walk_live.Place_reader.holding ~delays ~picture ~log maps @@ fun reader ->
   Sv_walk_live.Live_place_log.beside reader ~log @@ fun listeners ->
+  let legs = Sv_walk_live.Leg_log.make ~picture ~log in
+  let listeners = listeners @ [ Sv_walk_live.Leg_log.listener legs ] in
   let with_way =
-    Sv_walk_live.Live_place_route.with_way ~delays ~picture ~reader ~routes ~log
+    Sv_walk_live.Live_place_route.with_way ~delays ~picture ~reader ~legs
+      ~routes ~log
   in
   plays
     (game_steps ~listeners ~with_way m)
