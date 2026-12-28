@@ -1,0 +1,99 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 0,
+    "source": "the walk: places read on a map of our own runs; the battle: fork AutoStory segment 36 checkpoint 96",
+    "notes": "Starts inside Research Station 1, before Lock 1's console, and ends before Research Station 2's door. The walk needs GAMEPILOT_SV_PLACE_MAPS, the folder of the route's maps: it steers itself from the places its pictures show and dodges wild Pok\u00e9mon."
+  },
+  "checkpoint": {
+    "id": "20.06-station-1-to-2",
+    "title": "Area Zero: Research Station 1 to Research Station 2",
+    "events": [
+      {
+        "id": "start",
+        "kind": "ensure_overworld",
+        "why": "The save is inside Research Station 1, before Lock 1's console.",
+        "args": {}
+      },
+      {
+        "id": "back_out",
+        "kind": "walk",
+        "why": "Backward out of the station's door.",
+        "args": {
+          "by": "on_foot",
+          "segments": [
+            {
+              "back_ms": 3200
+            }
+          ],
+          "wild": "flee_and_go"
+        }
+      },
+      {
+        "id": "door_load",
+        "kind": "mash_button",
+        "why": "Wait out the loading screen.",
+        "args": {
+          "button": "L",
+          "duration_ms": 200,
+          "wait_ms": 9000
+        }
+      },
+      {
+        "id": "outside_station_1",
+        "kind": "ensure_overworld",
+        "why": "Outside Research Station 1, facing the first tree.",
+        "args": {}
+      },
+      {
+        "id": "camera_low",
+        "kind": "walk",
+        "why": "Camera low, standing.",
+        "args": {
+          "by": "on_foot",
+          "wild": "flee_and_go",
+          "no_dialog": true,
+          "segments": [
+            {
+              "pitch": "low"
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_station_2",
+        "kind": "walk",
+        "why": "The route's places lead it left round the terrace, down the ramp and over the lawn to the scene before Station 2, and it ends once the scene's first dialog box is up.",
+        "args": {
+          "by": "on_foot",
+          "route": "station-1-to-2",
+          "wild": "flee_and_go",
+          "end": "dialog_race"
+        }
+      },
+      {
+        "id": "station_2_battle",
+        "kind": "trainer_battle",
+        "time_limit_s": 600,
+        "why": "Scream Tail in Scarlet, Iron Bundle in Violet, fought beside Penny. The lead is the one the League left in front: Liquidation, then Play Rough.",
+        "args": {
+          "double": true,
+          "confirm_intro": true,
+          "end_on_dialog": true,
+          "moves": [2, 0]
+        }
+      },
+      {
+        "id": "scene_over",
+        "kind": "mash_until_overworld",
+        "why": "A through the talk after the battle, to the overworld before Station 2's door.",
+        "args": {
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

@@ -72,7 +72,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 
 The runner opens the main menu when saving after a checkpoint. With saving disabled, a checkpoint that checks for free control leaves the game in the overworld.
 
-The walk from Research Station 2 to Station 3 finds its way on maps that are not in the repository: a run that includes it stops before its first checkpoint unless `GAMEPILOT_SV_PLACE_MAPS` names their folder. Without the maps, end the run at an earlier checkpoint. The part of Area Zero before it has no checkpoints yet, so start that walk by itself, from a save inside Research Station 2.
+The walks from Research Station 1 to Station 2 and from Station 2 to Station 3 find their way on maps that are not in the repository. A run that includes one stops before its first checkpoint unless `GAMEPILOT_SV_PLACE_MAPS` names the folder of that walk's maps. Each walk has its own folder and a run takes one, so play the two walks in separate runs: the command below for every checkpoint does not start, because its range holds both. Without the maps, end the run at an earlier checkpoint. The way from the landing in the crater to Station 1, and the steps inside the stations, have no checkpoints yet: start the first from a save inside Research Station 1, before its console, and the second from a save inside Research Station 2.
 
 <!-- generated:commands -->
 ```sh
@@ -266,6 +266,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 19.11-arven | Arven at the lighthouse |
 | 20.01-zero-gate | Ride to the Zero Gate |
 | 20.02-zero-gate-descent | Down from the Zero Gate into Area Zero |
+| 20.06-station-1-to-2 | Area Zero: Research Station 1 to Research Station 2 |
 | 20.08-station-2-to-3 | Area Zero: Research Station 2 to Research Station 3 |
 | 99.71-dondozo-look-around | Probe: look round from the rock by Casseroya Watchtower No. 3 |
 | 99.93-fly-ruchbah-to-glaseado-center | Detour: fly from Ruchbah base to the Glaseado Gym Pokecenter |
@@ -274,7 +275,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 99.96-artazon-gym-again | Walk from Artazon (West) Pokecenter into the gym |
 | 99.97-artazon-to-levincia | Fly back from Artazon Gym to Levincia and heal |
 
-<!-- plans: fad2bd51c48b -->
+<!-- plans: 2d96c1cbe789 -->
 <!-- /generated -->
 
 ## When it stops
